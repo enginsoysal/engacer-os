@@ -883,7 +883,16 @@ static void check_thread_priority(void){
        GetThreadPriority(0)!=INT32_MAX||GetLastError()!=6)
         ExitProcess(252);
 }
+__declspec(dllimport) unsigned SignalObjectAndWait(Handle,Handle,unsigned,int);
+static void check_signal_wait(void){
+    Handle event=CreateEventW(0,0,0,0),other=CreateEventW(0,0,0,0);
+    if(!event||!other||SignalObjectAndWait(event,other,0,0)!=258||
+       WaitForSingleObject(event,0)||SignalObjectAndWait(other,other,0,0)||
+       WaitForSingleObject(other,0)!=258||!CloseHandle(other)||!CloseHandle(event))
+        ExitProcess(253);
+}
 void entry(void) {
+    check_signal_wait();
     check_thread_priority();
     if((GetEnabledXStateFeatures()&3)!=3)ExitProcess(245);
     check_thread_context();

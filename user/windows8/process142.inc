@@ -88,6 +88,12 @@ static int MS f_SetThreadPriority(HANDLE thread,int priority){
  if(status<0){last8((unsigned)-status);return 0;}
  return 1;
 }
+static unsigned MS f_SignalObjectAndWait(HANDLE signal,HANDLE wait,unsigned timeout,int alertable){
+ (void)alertable; // Win32 APC delivery is unavailable.
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,signal,10,wait,timeout,0);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ return (unsigned)result;
+}
 typedef struct {int32_t offset;uint32_t length;} context_chunk1411;
 typedef struct {
  context_chunk1411 all,legacy,xstate;
