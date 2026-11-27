@@ -27,6 +27,8 @@ __declspec(dllimport) unsigned GetSystemDirectoryW(uint16_t *, unsigned);
 __declspec(dllimport) void SetLastError(unsigned);
 __declspec(dllimport) Handle GetProcessHeap(void);
 __declspec(dllimport) unsigned GetConsoleCP(void);
+__declspec(dllimport) void *EncodePointer(const void *);
+__declspec(dllimport) void *DecodePointer(const void *);
 typedef struct {const unsigned *record;void *context;} ExceptionPointers;
 __declspec(dllimport) void *AddVectoredExceptionHandler(unsigned,int (*)(ExceptionPointers *));
 __declspec(dllimport) int SetThreadStackGuarantee(unsigned *);
@@ -59,8 +61,10 @@ __declspec(dllimport) Handle GetStdHandle(int);
 __declspec(dllimport) int WriteFile(Handle, const void *, unsigned, unsigned *, void *);
 
 static const char *volatile modules[] = {"NoThreadCallbacks.dll", "ThreadCallbacks.dll"};
+static void *encoded_main_pointer;
 static unsigned worker(void *context) {
-    (void)context;
+    if (EncodePointer(context) != encoded_main_pointer ||
+        DecodePointer(encoded_main_pointer) != context) ExitProcess(19);
     unsigned bytes = 0;
     if (!SetThreadStackGuarantee(&bytes) || bytes) ExitProcess(21);
     bytes = 1;
@@ -168,10 +172,14 @@ void entry(void) {
     Count muted_calls = (Count)GetProcAddress(muted, "callback_counts");
     Count enabled_calls = (Count)GetProcAddress(enabled, "callback_counts");
     if (!muted_calls || !enabled_calls || muted_calls() || enabled_calls()) ExitProcess(82);
-    Handle thread = CreateThread(0, 0, worker, 0, 0, 0);
+    void *value = (void *)(uintptr_t)UINT64_C(0xfedcba9876543210);
+    encoded_main_pointer = EncodePointer(value);
+    if (encoded_main_pointer == value || DecodePointer(encoded_main_pointer) != value ||
+        DecodePointer(EncodePointer(0)) != 0) ExitProcess(18);
+    Handle thread = CreateThread(0, 0, worker, value, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_CONSOLE_AND_PROCESS_APIS_PASS\n";
+    static const char success[] = "M1411_POINTER_ENCODING_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
