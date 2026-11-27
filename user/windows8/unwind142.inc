@@ -79,6 +79,21 @@ int seh_c_specific142(w8_exception_record142*record,uint64_t frame,w8_context142
 static unsigned exception_dispatch_mode148(w8_exception_record142*record,w8_context142*context,unsigned software){
  unsigned thread=tid142()&255u;if(thread>=16)return 0;seh_state142 state={.previous=seh_states142[thread],.original=context,.software148=software};seh_states142[thread]=&state;w8_context142 walk=*context;unsigned caller=software;
  consolidation1411 *boundary=consolidations1411[thread];
+ if(software&&record->code==0xe06d7363u&&record->count==4&&record->arguments[3]&&!boundary){
+  w8_context142 trace=walk;
+  print8("C++ exception image offsets:");
+  for(unsigned depth=0;depth<16&&trace.rip;++depth){
+   uint64_t pc=trace.rip-1;
+   module141 *module=unwind_image142(pc);
+   if(!module)break;
+   print8(" ");print8(module->name);print8("+");number8(pc-(uintptr_t)module->base);
+   unwind_frame142 frame;
+   uint64_t rsp=trace.rsp;
+   virtual_unwind142(&trace,pc,&frame);
+   if(trace.rsp<=rsp||trace.rsp-rsp>8*1024*1024)break;
+  }
+  print8("\n");
+ }
  for(unsigned depth=0;depth<256;++depth){consolidation_cross1411(&walk,&caller,&boundary);if(!walk.rip)break;uint64_t pc=walk.rip-(caller?1:0);if(!unwind_image142(pc))break;w8_context142 before=walk;unwind_frame142 frame;virtual_unwind142(&walk,pc,&frame);if(frame.handler&&(frame.handler_flags&1)){dispatcher_context142 d=dispatcher142(&frame,&before,0);int result=((int(MS*)(w8_exception_record142*,uint64_t,w8_context142*,dispatcher_context142*))(uintptr_t)frame.handler)(record,frame.establisher,context,&d);if(!result){seh_states142[thread]=state.previous;return 1;}if(result!=1)unwind_fail142("The exception language-handler disposition is unsupported.");if(state.chosen)break;}if(walk.rsp<=before.rsp||walk.rsp-before.rsp>8*1024*1024)unwind_fail142("The Windows virtual unwind did not advance its stack.");caller=1;}
  if(!state.chosen){seh_states142[thread]=state.previous;return 0;}walk=*context;caller=software;unsigned old_flags=record->flags;
  boundary=consolidations1411[thread];
