@@ -78,7 +78,7 @@ def notification_probe(out):
                "CreateFileMappingW MapViewOfFile FlushViewOfFile UnmapViewOfFile "
                "SearchPathW GetNLSVersionEx GetSystemDefaultLCID SetNamedPipeHandleState TransactNamedPipe "
                "CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatus "
-               "GetThreadLocale SetThreadLocale "
+               "GetThreadLocale SetThreadLocale FlushProcessWriteBuffers "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

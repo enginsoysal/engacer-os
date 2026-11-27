@@ -40,6 +40,7 @@ __declspec(dllimport) void *VirtualAlloc(void *,uint64_t,unsigned,unsigned);
 __declspec(dllimport) int VirtualProtect(void *,uint64_t,unsigned,unsigned *);
 __declspec(dllimport) int VirtualFree(void *,uint64_t,unsigned);
 __declspec(dllimport) int FlushInstructionCache(Handle,const void *,uint64_t);
+__declspec(dllimport) void FlushProcessWriteBuffers(void);
 __declspec(dllimport) Handle CreateMutexW(void *,int,const uint16_t *);
 __declspec(dllimport) Handle OpenMutexW(unsigned,int,const uint16_t *);
 __declspec(dllimport) int ReleaseMutex(Handle);
@@ -793,6 +794,7 @@ static void check_thread_locale(void){
         ExitProcess(232);
 }
 void entry(void) {
+    FlushProcessWriteBuffers();
     check_thread_locale();
     check_completion_port();
     check_nls_version();

@@ -54,6 +54,10 @@ static int MS f_FlushInstructionCache(HANDLE handle,const void *address,size_t b
  if(status<0){last8((unsigned)-status);return 0;}
  return 1;
 }
+static void MS f_FlushProcessWriteBuffers(void){
+ // The Windows scheduler dispatches every thread on the desktop CPU.
+ __asm__ volatile("mfence" ::: "memory");
+}
 static int MS f_IsProcessInJob(HANDLE process,HANDLE job,int *member){
  int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,6,job,(uintptr_t)member,0);
  if(status<0){last8((unsigned)-status);return 0;}
