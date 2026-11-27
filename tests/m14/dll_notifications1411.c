@@ -699,7 +699,24 @@ static void check_search_path(void){
     if (SearchPathW(0,u"EngacerMissingFixture-c5f4aa",u".dll",512,result,0) ||
         GetLastError()!=2) ExitProcess(216);
 }
+__declspec(dllimport) int GetNLSVersionEx(unsigned,const uint16_t *,void *);
+__declspec(dllimport) unsigned GetSystemDefaultLCID(void);
+static void check_nls_version(void){
+    unsigned full[8]={sizeof(full)},legacy[4]={12,0,0,0xbeef};
+    if(!GetNLSVersionEx(1,u"",full)||!full[1]||!full[2]||full[3]!=0x7f||
+       !GetNLSVersionEx(1,u"",legacy)||legacy[1]!=full[1]||
+       legacy[2]!=full[2]||legacy[3]!=0xbeef)
+        ExitProcess(217);
+    if(!GetNLSVersionEx(1,u"!x-sys-default-locale",full)||full[3]!=GetSystemDefaultLCID())
+        ExitProcess(218);
+    legacy[0]=16;
+    if(GetNLSVersionEx(1,0,legacy)||GetLastError()!=122||
+       GetNLSVersionEx(0,0,full)||GetLastError()!=1004||
+       GetNLSVersionEx(1,0,0)||GetLastError()!=87)
+        ExitProcess(219);
+}
 void entry(void) {
+    check_nls_version();
     check_search_path();
     check_mapping_flush();
     check_disk_space();

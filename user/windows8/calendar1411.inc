@@ -1,3 +1,41 @@
+typedef struct {
+ unsigned size,version,defined_version,effective_id;
+ uint8_t sort_id[16];
+} NlsVersion1411;
+
+static int MS f_GetNLSVersionEx(unsigned function,const WCHAR *name,NlsVersion1411 *out){
+ if(function!=1){last8(1004);return 0;}
+ if(!out){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(out->size),1,0,0)){last8(998);return 0;}
+ unsigned size=out->size;
+ if(size!=12&&size!=sizeof(*out)){last8(122);return 0;}
+
+ unsigned locale=f_GetUserDefaultLCID();
+ if(name){
+  WCHAR normalized[85];
+  unsigned n;
+  for(n=0;n<85;++n){
+   if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+n),sizeof(*name),1,0,0)){last8(998);return 0;}
+   WCHAR c=name[n];
+   normalized[n]=c>=u'A'&&c<=u'Z'?c+(u'a'-u'A'):c;
+   if(!c)break;
+  }
+  if(n==85){last8(87);return 0;}
+  if(!n)locale=0x7f;
+  else if(n==5&&!memcmp(normalized,u"en-us",6*sizeof(WCHAR)))locale=0x409;
+  else if(n==21&&!memcmp(normalized,u"!x-sys-default-locale",22*sizeof(WCHAR)))
+   locale=f_GetSystemDefaultLCID();
+  else{last8(87);return 0;}
+ }
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,size,2,0,0)){last8(998);return 0;}
+ // Identify Engacer's locale profile independently of Windows sorting data.
+ NlsVersion1411 version={size,0x00010000,0x00010000,locale,
+                         {0x63,0xbf,0x92,0xe5,0x19,0x52,0x3a,0x46,
+                          0xae,0x19,0x48,0xd1,0x14,0xe3,0x2b,0x67}};
+ memcpy(out,&version,size);
+ return 1;
+}
+
 static unsigned locale_profile1411(unsigned locale){
  if(locale==0x400||locale==0xc00||locale==0x1000||locale==0x1400)return f_GetUserDefaultLCID();
  if(locale==0x800)return f_GetSystemDefaultLCID();
