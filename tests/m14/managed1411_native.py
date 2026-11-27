@@ -61,7 +61,7 @@ def notification_probe(out):
                "GetConsoleCP GetConsoleOutputCP GetConsoleMode WriteConsoleW ReadConsoleW "
                "SetThreadStackGuarantee AddVectoredExceptionHandler EncodePointer DecodePointer "
                "CreateMutexW OpenMutexW ReleaseMutex "
-               "VirtualQuery VirtualAlloc VirtualProtect VirtualFree GetFullPathNameW")
+               "VirtualQuery VirtualAlloc VirtualProtect VirtualFree GetFullPathNameW FlushInstructionCache")
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(imports.split()) + "\n",
                           encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}", f"/out:{lib}"],
@@ -304,7 +304,7 @@ def main():
         notify_state, notify_message, notify_output = output(guest)
         assert notify_state[0] == 2 and notify_state[2] == 0, (
             notify_state, notify_message, notify_output)
-        assert "M1411_FULL_PATH_AND_PROCESS_APIS_PASS" in notify_output, notify_output
+        assert "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS" in notify_output, notify_output
         assert "M1411_STACK_GUARANTEE_OVERFLOW_HANDLED" in notify_output, notify_output
         assert "CP: \u00e9 \U0001f600" in notify_output, notify_output
         (out / "notify-serial.log").write_text(guest.log(), encoding="utf-8")

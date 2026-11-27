@@ -39,6 +39,7 @@ __declspec(dllimport) uint64_t VirtualQuery(const void *, MemoryBasic *, uint64_
 __declspec(dllimport) void *VirtualAlloc(void *,uint64_t,unsigned,unsigned);
 __declspec(dllimport) int VirtualProtect(void *,uint64_t,unsigned,unsigned *);
 __declspec(dllimport) int VirtualFree(void *,uint64_t,unsigned);
+__declspec(dllimport) int FlushInstructionCache(Handle,const void *,uint64_t);
 __declspec(dllimport) Handle CreateMutexW(void *,int,const uint16_t *);
 __declspec(dllimport) Handle OpenMutexW(unsigned,int,const uint16_t *);
 __declspec(dllimport) int ReleaseMutex(Handle);
@@ -258,7 +259,30 @@ static void check_full_path(void) {
     for (unsigned i=0;i<required;++i)
         if (buffer[i]!=path[i]) ExitProcess(125);
 }
+static void check_instruction_cache(void) {
+    volatile unsigned char *code = VirtualAlloc(0,4096,0x3000,4);
+    if (!code) ExitProcess(126);
+    code[0]=0xb8;
+    code[1]=17;
+    code[2]=code[3]=code[4]=0;
+    code[5]=0xc3;
+    unsigned old;
+    unsigned (*invoke)(void) = (unsigned (*)(void))(uintptr_t)code;
+    if (!VirtualProtect((void *)(uintptr_t)code,4096,0x20,&old) ||
+        !FlushInstructionCache(GetCurrentProcess(),(const void *)(uintptr_t)code,6) ||
+        invoke()!=17 ||
+        !VirtualProtect((void *)(uintptr_t)code,4096,4,&old)) ExitProcess(127);
+    code[1]=37;
+    Handle self = OpenProcess(0x400,0,GetCurrentProcessId());
+    if (!self) ExitProcess(128);
+    if (!VirtualProtect((void *)(uintptr_t)code,4096,0x20,&old)) ExitProcess(129);
+    if (!FlushInstructionCache(self,0,0)) ExitProcess(130);
+    if (invoke()!=37) ExitProcess(131);
+    if (!CloseHandle(self)) ExitProcess(132);
+    if (!VirtualFree((void *)(uintptr_t)code,0,0x8000)) ExitProcess(134);
+}
 void entry(void) {
+    check_instruction_cache();
     check_full_path();
     check_url_classification();
     check_virtual_query();
@@ -285,7 +309,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, value, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_FULL_PATH_AND_PROCESS_APIS_PASS\n";
+    static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
