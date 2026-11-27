@@ -834,6 +834,7 @@ __declspec(dllimport) uint64_t GetEnabledXStateFeatures(void);
 __declspec(dllimport) int InitializeContext(void *,unsigned,w8_context142 **,unsigned *);
 __declspec(dllimport) int SetXStateFeaturesMask(w8_context142 *,uint64_t);
 __declspec(dllimport) int GetXStateFeaturesMask(const w8_context142 *,uint64_t *);
+__declspec(dllimport) int CopyContext(w8_context142 *,unsigned,const w8_context142 *);
 __declspec(dllimport) unsigned ResumeThread(Handle);
 static unsigned context_worker(void *unused){
     (void)unused;
@@ -857,6 +858,13 @@ static void check_thread_context(void){
     if(!thread||!GetThreadContext(thread,ctx)||!ctx->rip||!ctx->rsp)ExitProcess(242);
     ctx->flags=0x100002;
     ctx->rax=UINT64_C(0xaabbccddeeff0011);
+    static unsigned char copy_buffer[1400];
+    w8_context142 *copy;
+    length=sizeof(copy_buffer);
+    if(!InitializeContext(copy_buffer,0x100003,&copy,&length))ExitProcess(249);
+    copy->rsp=42;
+    if(!CopyContext(copy,0x100003,ctx)||copy->rax!=ctx->rax||copy->rsp!=42)
+        ExitProcess(250);
     if(!SetThreadContext(thread,ctx))ExitProcess(243);
     ctx->rax=0;
     if(!GetThreadContext(thread,ctx)||ctx->rax!=UINT64_C(0xaabbccddeeff0011)||

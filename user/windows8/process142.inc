@@ -131,6 +131,42 @@ static int MS f_GetXStateFeaturesMask(const w8_context142 *context,uint64_t *fea
  *features=(context->flags&8)?f_GetEnabledXStateFeatures():0;
  return 1;
 }
+
+static int MS f_CopyContext(w8_context142 *destination,unsigned flags,const w8_context142 *source){
+ if(!destination||!source||(flags&~0x5fu)!=0x100000u){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)source,sizeof(*source),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)destination,sizeof(*destination),3,0,0)){
+  last8(998);return 0;
+ }
+ w8_context142 saved=*source;
+ unsigned groups=flags&saved.flags&0x1f;
+ if(groups&1){
+  destination->cs=saved.cs;destination->ss=saved.ss;destination->eflags=saved.eflags;
+  destination->rsp=saved.rsp;destination->rip=saved.rip;
+ }
+ if(groups&2){
+  memcpy(&destination->rax,&saved.rax,4*sizeof(uint64_t));
+  memcpy(&destination->rbp,&saved.rbp,11*sizeof(uint64_t));
+ }
+ if(groups&4){
+  destination->ds=saved.ds;destination->es=saved.es;
+  destination->fs=saved.fs;destination->gs=saved.gs;
+ }
+ if(groups&8){
+  destination->mxcsr=saved.mxcsr;
+  memcpy(destination->fx,saved.fx,sizeof(saved.fx));
+ }
+ if(groups&16){
+  memcpy(destination->debug,saved.debug,sizeof(saved.debug));
+  destination->debug_control=saved.debug_control;
+  destination->last_branch_to=saved.last_branch_to;
+  destination->last_branch_from=saved.last_branch_from;
+  destination->last_exception_to=saved.last_exception_to;
+  destination->last_exception_from=saved.last_exception_from;
+ }
+ destination->flags|=groups;
+ return 1;
+}
 static int MS f_IsProcessInJob(HANDLE process,HANDLE job,int *member){
  int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,6,job,(uintptr_t)member,0);
  if(status<0){last8((unsigned)-status);return 0;}
