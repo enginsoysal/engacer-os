@@ -10,6 +10,14 @@ static HANDLE MS f_CreateMutexW(void *security,int initial,const WCHAR *name){
  return sync_create_api142(4,initial!=0,1,0,name,0,0);
 }
 static HANDLE MS f_CreateWaitableTimerW(void*security,int manual,const WCHAR*name){if(security){last8(50);return 0;}return sync_create_api142(3,0,1,manual!=0,name,0,0);}
+static HANDLE MS f_CreateMemoryResourceNotification(unsigned type){
+ if(type>1){last8(87);return 0;}
+ return sync_create_api142(5,(int)type,1,1,0,0,0);
+}
+static int MS f_QueryMemoryResourceNotification(HANDLE handle,int *state){
+ if(!state){last8(87);return 0;}
+ return sync_operate_api142(handle,7,(uintptr_t)state,0);
+}
 static HANDLE sync_open_api142(unsigned kind,unsigned access,int inherit,const WCHAR*name){if(!name||!name[0]||inherit||(access&~0x1f0003u)){last8(87);return 0;}return sync_create_api142(kind,0,1,0,name,access,1);}
 static HANDLE MS f_OpenEventW(unsigned access,int inherit,const WCHAR*name){return sync_open_api142(1,access,inherit,name);}
 static HANDLE MS f_OpenSemaphoreW(unsigned access,int inherit,const WCHAR*name){return sync_open_api142(2,access,inherit,name);}

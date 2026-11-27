@@ -70,6 +70,7 @@ def notification_probe(out):
                "IsProcessInJob QueryInformationJobObject "
                "WaitNamedPipeW PeekNamedPipe CreatePipe CreateNamedPipeW ConnectNamedPipe DisconnectNamedPipe "
                "CreateThreadpoolTimer SetThreadpoolTimer CloseThreadpoolTimer CreateEventW SetEvent "
+               "CreateMemoryResourceNotification QueryMemoryResourceNotification "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

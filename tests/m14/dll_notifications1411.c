@@ -541,7 +541,23 @@ static void check_threadpool_timer(void) {
     CloseThreadpoolTimer(timer);
     if (!CloseHandle(event)) ExitProcess(184);
 }
+__declspec(dllimport) Handle CreateMemoryResourceNotification(unsigned);
+__declspec(dllimport) int QueryMemoryResourceNotification(Handle,int *);
+static void check_memory_notification(void) {
+    if (CreateMemoryResourceNotification(2) || GetLastError()!=87) ExitProcess(185);
+    Handle low=CreateMemoryResourceNotification(0),high=CreateMemoryResourceNotification(1);
+    if (!low || !high) ExitProcess(186);
+    int low_state=-1,high_state=-1;
+    if (!QueryMemoryResourceNotification(low,&low_state) ||
+        !QueryMemoryResourceNotification(high,&high_state) ||
+        (low_state!=0 && low_state!=1) || (high_state!=0 && high_state!=1))
+        ExitProcess(187);
+    if (WaitForSingleObject(low,0)!=(low_state?0u:258u) ||
+        WaitForSingleObject(high,0)!=(high_state?0u:258u) ||
+        !CloseHandle(low) || !CloseHandle(high)) ExitProcess(188);
+}
 void entry(void) {
+    check_memory_notification();
     check_threadpool_timer();
     check_named_pipe();
     check_pipe_peek();

@@ -40,7 +40,8 @@ static void mutex_acquire1411(sync_object142 *object,uint64_t thread){
  object->abandoned=0;
 }
 static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_only){
- w8_sync_request142 r;w8_sync_result142 result={0};if(user8(request,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1)||open_only>1)return -87;unsigned error=sync_name142(r.name);if(error)return -(int64_t)error;if(r.kind<1||r.kind>4||r.manual>1||(r.access&~0x1f0003u))return -87;
+ w8_sync_request142 r;w8_sync_result142 result={0};if(user8(request,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1)||open_only>1)return -87;unsigned error=sync_name142(r.name);if(error)return -(int64_t)error;if(r.kind<1||r.kind>5||r.manual>1||(r.access&~0x1f0003u))return -87;
+ if(r.kind==5&&(r.name[0]||open_only||!r.manual))return -87;
  if(open_only&&!r.name[0])return -87;if(!open_only&&((r.kind==2&&(r.manual||r.count<0||r.maximum<=0||r.count>r.maximum))||(r.kind!=2&&(r.count<0||r.count>1||r.maximum!=1))))return -87;
 
 #ifdef ENGINE_M14
@@ -51,6 +52,12 @@ static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_onl
  result.handle=sync_reference142(object,open_only?r.access:0x1f0003);if(!result.handle){if(created){memset(sync_object_at142(object),0,sizeof(sync_object142));sync_used142[object]=0;free_sync_page142(object);}return -8;}return user8(output,&result,sizeof(result),1)?-87:0;
 }
 static void update_sync_timer142(sync_object142*o,uint64_t now){if(o->kind!=3||!o->active||now<o->due)return;o->count=1;if(o->period){uint64_t steps=(now-o->due)/o->period+1;if(steps>(UINT64_MAX-o->due)/o->period)o->active=0;else o->due+=steps*o->period;}else o->active=0;}
+static unsigned memory_notification_signaled1411(const sync_object142 *object){
+ uint64_t total=pages_stats().total_pages,current=pages_stats().current_pages;
+ uint64_t free=total>current?total-current:0;
+ /* Keep a middle band in which neither signal is active. */
+ return object->count?free>total/4:free<=total/10;
+}
 /* Returns -1 while unsatisfied, other negative values encode API errors. */
 static int64_t evaluate_wait142(thread142*t,unsigned consume){
 #ifdef ENGINE_M14
@@ -62,7 +69,8 @@ static int64_t evaluate_wait142(thread142*t,unsigned consume){
     mutex_reap_owner1411(o);
     signaled=!o->mutex_depth||(o->mutex_process==input8.process_id&&o->mutex_thread==waiting);
     if(signaled&&o->mutex_depth==UINT32_MAX)return -8;
-   }else{update_sync_timer142(o,now);signaled=o->count>0;}}
+   }else if(o->kind==5)signaled=memory_notification_signaled1411(o);
+   else{update_sync_timer142(o,now);signaled=o->count>0;}}
   else if((h&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG){int64_t status=process_status142(h,0,0);if(status<0)return status==-5?-5:-6;signaled=status==0;}
   else if(h==UINT64_MAX)signaled=0;
   else if(h==UINT64_MAX-1||(h&UINT64_C(0xffffffffc0000000))==UINT64_C(0x40000000)){int slot=h==UINT64_MAX-1?(int)(t-threads142):thread_slot142(h);if(slot<0)return -6;signaled=threads142[slot].state==T142_EXITED;}
@@ -88,7 +96,7 @@ static unsigned sync_deadline_needed142(void){unsigned saved=active_space142,nee
 #ifdef ENGINE_M14
  if(t->wait_all==2&&ui_message_timer_deadline148(i,(unsigned)t->wait_handles[0])!=UINT64_MAX){needed=1;break;}
 #endif
- for(unsigned n=0;n<t->wait_count;++n){int slot=sync_slot142(t->wait_handles[n]);if(slot>=0){sync_object142*o=sync_object_at142(spaces142[p]->sync_handles[slot].object);if(o->kind==3&&o->active){needed=1;break;}}}}}active_space142=saved;return needed;}
+ for(unsigned n=0;n<t->wait_count;++n){int slot=sync_slot142(t->wait_handles[n]);if(slot>=0){sync_object142*o=sync_object_at142(spaces142[p]->sync_handles[slot].object);if((o->kind==3&&o->active)||o->kind==5){needed=1;break;}}}}}active_space142=saved;return needed;}
 static int64_t wait_objects142(trap_frame*f,uint64_t address){
  w8_wait_request142 r;if(user8(address,&r,sizeof(r),0))return -87;
 #ifdef ENGINE_M14
@@ -99,6 +107,11 @@ static int64_t wait_objects142(trap_frame*f,uint64_t address){
 }
 static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint64_t argument){
  int slot=sync_slot142(h);if(slot<0)return -6;sync_cap142*cap=spaces142[active_space142]->sync_handles+slot;sync_object142*o=sync_object_at142(cap->object);
+ if(operation==7){
+  if(o->kind!=5||!value||argument)return -87;
+  unsigned signaled=memory_notification_signaled1411(o);
+  return user8(value,&signaled,sizeof(signaled),1)?-998:0;
+ }
  if(operation==6){
   if(o->kind!=4)return -6;
   if(!o->mutex_depth||o->mutex_process!=input8.process_id||
