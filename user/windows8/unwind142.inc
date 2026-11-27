@@ -65,7 +65,7 @@ static unsigned exception_dispatch_mode148(w8_exception_record142*record,w8_cont
  if(!state.chosen){seh_states142[thread]=state.previous;return 0;}walk=*context;caller=software;unsigned old_flags=record->flags;
  for(unsigned depth=0;depth<256;++depth){uint64_t pc=walk.rip-(caller?1:0);w8_context142 before=walk;unwind_frame142 frame;virtual_unwind142(&walk,pc,&frame);unsigned target=frame.establisher==state.frame&&(uint64_t)frame.function==state.function;record->flags=old_flags|2|(target?32u:0u);
   if(frame.handler&&(frame.handler_flags&2)){dispatcher_context142 d=dispatcher142(&frame,&before,state.target);int result=((int(MS*)(w8_exception_record142*,uint64_t,w8_context142*,dispatcher_context142*))(uintptr_t)frame.handler)(record,frame.establisher,context,&d);if(result!=1)unwind_fail142("The unwind language-handler disposition is unsupported.");}
-  if(target){*context=state.selected;context->rsp=state.frame;context->rip=state.target;context->rax=record->code;record->flags=old_flags;seh_states142[thread]=state.previous;return 1;}caller=1;
+  if(target){*context=state.selected;context->rsp=state.frame;context->rip=state.target;context->rax=record->code;record->flags=old_flags;seh_states142[thread]=state.previous;return 2;}caller=1;
  }unwind_fail142("The selected Windows unwind target was not reached.");
 }
 
@@ -110,9 +110,12 @@ NORETURN void pe8_rtl_unwind148(uint64_t target,uint64_t ip,w8_exception_record1
    seh_states142[thread]=state->previous;
    if(consolidate){
     /* Keep the original stack storage alive while invoking the catch callback. */
+    print8("Unwind consolidation callback RVA=");number8(callback-(uintptr_t)unwind_image142(callback)->base);
+    print8(" target RVA=");number8(frame.pc-(uintptr_t)frame.module->base);print8("\n");
     ip=((uint64_t(MS*)(w8_exception_record142*))(uintptr_t)callback)(record);
     if(!ip||sys8(W8_SYS_ACCESS,ip,1,5,0,0)||!unwind_image142(ip))
      unwind_fail142("The unwind consolidation returned an invalid continuation address.");
+    print8("Unwind consolidation continuation RVA=");number8(ip-(uintptr_t)unwind_image142(ip)->base);print8("\n");
     before.rip=ip;
     *output=before;
    }
