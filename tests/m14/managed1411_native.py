@@ -222,6 +222,7 @@ def main():
 
     dll, launcher, framework_probe, hosting_probe, registry_probe = optional_probe(out, compiler, source)
     runtime_files = {}
+    runtime_system_files = {}
     windows_hosting_output = None
     if "--framework-start" in sys.argv:
         native_reference = out / "framework-start-reference.exe"
@@ -232,6 +233,12 @@ def main():
         assert "M1411_RUNTIME_START_HRESULT=00000000" in windows_hosting_output
         runtime_files = {name: (compiler.parent / name).read_bytes()
                          for name in ("clr.dll", "clrjit.dll", "mscorlib.dll")}
+        system32 = Path(os.environ["WINDIR"]) / "System32"
+        runtime_system_files = {
+            name: (system32 / name).read_bytes()
+            for name in ("vcruntime140_1_clr0400.dll", "vcruntime140_clr0400.dll",
+                         "ucrtbase_clr0400.dll")
+        }
     volume = StoppedDisk(disk, library())
     try:
         volume.put(product + "/Managed.dll", dll)
@@ -278,10 +285,13 @@ def main():
             volume.mkdir(framework_dir)
             framework_dir += "/" + segment
         volume.mkdir(framework_dir)
-        if "--framework-system-shim" in sys.argv:
+        if "--framework-system-shim" in sys.argv or runtime_system_files:
             system = product + "/System/System32"
             volume.mkdir(system)
-            volume.put(system + "/mscoree.dll", framework_shim)
+            if "--framework-system-shim" in sys.argv:
+                volume.put(system + "/mscoree.dll", framework_shim)
+            for name, binary in runtime_system_files.items():
+                volume.put(system + "/" + name, binary)
         framework_binary = (compiler.parent / "mscoreei.dll").read_bytes()
         if runtime_files:
             assert hashlib.sha256(framework_binary).hexdigest() == (
@@ -389,6 +399,10 @@ def main():
               "framework_system_shim": "--framework-system-shim" in sys.argv,
               "framework_runtime_files": {name: hashlib.sha256(binary).hexdigest()
                                           for name, binary in runtime_files.items()},
+              "framework_runtime_system_files": {
+                  name: hashlib.sha256(binary).hexdigest()
+                  for name, binary in runtime_system_files.items()
+              },
               "windows_hosting_output": windows_hosting_output,
               "thread_notification_output": notify_output}
     result = json.dumps(report, indent=2) + "\n"
