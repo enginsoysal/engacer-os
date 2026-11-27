@@ -63,6 +63,17 @@ static int MS f_ProcessIdToSessionId(unsigned pid,unsigned *session){
  if(status<0){last8((unsigned)-status);return 0;}
  return 1;
 }
+static int thread_context_api1411(HANDLE thread,const w8_context142 *context,unsigned write){
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,thread,8,(uintptr_t)context,write,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}
+static int MS f_SetThreadContext(HANDLE thread,const w8_context142 *context){
+ return thread_context_api1411(thread,context,1);
+}
+static int MS f_GetThreadContext(HANDLE thread,w8_context142 *context){
+ return thread_context_api1411(thread,context,0);
+}
 static int MS f_IsProcessInJob(HANDLE process,HANDLE job,int *member){
  int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,6,job,(uintptr_t)member,0);
  if(status<0){last8((unsigned)-status);return 0;}

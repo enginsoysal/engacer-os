@@ -484,6 +484,9 @@ static void registry_bundle_removed1410(const char *path){
 #endif
 static void free_owned8(uint64_t page){for(unsigned i=0;i<count8;++i)if(owned8[i]==page){owned8[i]=owned8[--count8];page_free(page);return;}}
 #include "exception142.inc"
+#ifdef ENGINE_M14
+#include "thread-context1411.inc"
+#endif
 #include "vm-query1411.inc"
 #include "write-watch1411.inc"
 static int64_t virtual_lock1411(uint64_t base,uint64_t bytes,unsigned unlock){
@@ -667,6 +670,7 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  }
  case W8_SYS_PROCESSES148:{
+  if(b==8)return d>1||e?-87:thread_context1411(a,c,(unsigned)d);
   if(b==2)return e?-87:open_process148((unsigned)a,(unsigned)c,(unsigned)d);
   if(b==3)return d||e?-87:process_image148(a,c);
   if(b==4)return d||e?-87:read_process_memory1411(a,c);

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "../../include/engine/wincontext142.h"
 
 #ifdef NOTIFICATION_DLL
 static unsigned notifications;
@@ -827,7 +828,28 @@ static void check_overlapped_file(void){
        buffer[0]!='B'||buffer[1]!='C'||!CloseHandle(file)||!CloseHandle(event)||
        !DeleteFileW(path))ExitProcess(239);
 }
+__declspec(dllimport) int SetThreadContext(Handle,const w8_context142 *);
+__declspec(dllimport) int GetThreadContext(Handle,w8_context142 *);
+__declspec(dllimport) unsigned ResumeThread(Handle);
+static unsigned context_worker(void *unused){
+    (void)unused;
+    return 0;
+}
+static void check_thread_context(void){
+    Handle thread=CreateThread(0,0,context_worker,0,4,0);
+    static w8_context142 ctx;
+    ctx.flags=0x100003;
+    if(!thread||!GetThreadContext(thread,&ctx)||!ctx.rip||!ctx.rsp)ExitProcess(242);
+    ctx.flags=0x100002;
+    ctx.rax=UINT64_C(0xaabbccddeeff0011);
+    if(!SetThreadContext(thread,&ctx))ExitProcess(243);
+    ctx.rax=0;
+    if(!GetThreadContext(thread,&ctx)||ctx.rax!=UINT64_C(0xaabbccddeeff0011)||
+       ResumeThread(thread)!=1||WaitForSingleObject(thread,4000)||!CloseHandle(thread))
+        ExitProcess(244);
+}
 void entry(void) {
+    check_thread_context();
     check_overlapped_file();
     check_process_session();
     FlushProcessWriteBuffers();

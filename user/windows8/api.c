@@ -1034,6 +1034,7 @@ static const api8 api8_table[]={
  API8(GetThreadLocale,1),API8(SetThreadLocale,1),
  API8(FlushProcessWriteBuffers,1),API8(ProcessIdToSessionId,1),
  API8(GetOverlappedResult,1),
+ API8(SetThreadContext,1),API8(GetThreadContext,1),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
