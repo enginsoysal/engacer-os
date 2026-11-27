@@ -556,7 +556,25 @@ static void check_memory_notification(void) {
         WaitForSingleObject(high,0)!=(high_state?0u:258u) ||
         !CloseHandle(low) || !CloseHandle(high)) ExitProcess(188);
 }
+__declspec(dllimport) void InitializeSListHead(void *);
+__declspec(dllimport) void *InterlockedPushEntrySList(void *,void *);
+__declspec(dllimport) void *InterlockedPopEntrySList(void *);
+__declspec(dllimport) void *InterlockedFlushSList(void *);
+static void check_slist(void) {
+    _Alignas(16) uint64_t header[2], nodes[3][2];
+    InitializeSListHead(header);
+    if (InterlockedPopEntrySList(header) ||
+        InterlockedPushEntrySList(header,nodes[0]) ||
+        InterlockedPushEntrySList(header,nodes[1])!=nodes[0] ||
+        InterlockedPopEntrySList(header)!=nodes[1] ||
+        InterlockedPushEntrySList(header,nodes[2])!=nodes[0] ||
+        InterlockedFlushSList(header)!=nodes[2] ||
+        nodes[2][0]!=(uintptr_t)nodes[0] || nodes[0][0] ||
+        InterlockedPopEntrySList(header))
+        ExitProcess(189);
+}
 void entry(void) {
+    check_slist();
     check_memory_notification();
     check_threadpool_timer();
     check_named_pipe();
