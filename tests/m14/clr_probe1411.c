@@ -27,6 +27,29 @@ void entry(void) {
 #else
 static const char *volatile shim = "mscoree.dll";
 
+#ifdef TRACE_PRIVATE_REGISTRY
+__declspec(dllimport) int RegOpenKeyExW(Handle,const uint16_t *,unsigned,unsigned,Handle *);
+__declspec(dllimport) int RegQueryValueExW(Handle,const uint16_t *,void *,unsigned *,void *,unsigned *);
+__declspec(dllimport) int RegCloseKey(Handle);
+static void check_framework_registry(void) {
+    const Handle machine = UINT64_C(0xffffffff80000002);
+    static const uint16_t *key = (const uint16_t *)L"Software\\Microsoft\\.NETFramework";
+    static const uint16_t *name = (const uint16_t *)L"InstallRoot";
+    static const uint16_t root[] = L"C:\\Windows\\Microsoft.NET\\Framework64\\";
+    Handle opened;
+    if (RegOpenKeyExW(machine,key,0,0x101,&opened)) ExitProcess(82);
+    unsigned bytes=sizeof(root),type=0;
+    uint16_t actual[sizeof(root)/sizeof(root[0])];
+    if (RegQueryValueExW(opened,name,0,&type,actual,&bytes) ||
+        type!=1 || bytes!=sizeof(root) || RegCloseKey(opened)) ExitProcess(83);
+    for (unsigned i=0;i<sizeof(root)/sizeof(root[0]);++i)
+        if (actual[i]!=root[i]) ExitProcess(84);
+    static const char pass[]="M1411_PRIVATE_FRAMEWORK_INSTALL_ROOT_PASS\n";
+    unsigned written;
+    if (!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&written,0)) ExitProcess(85);
+}
+#endif
+
 void entry(void) {
     Handle module = LoadLibraryA(shim);
     if (!module) ExitProcess(GetLastError());
@@ -54,6 +77,9 @@ void entry(void) {
     unsigned written;
     if (!WriteFile(GetStdHandle(-11),private_path,sizeof(private_path)-1,&written,0)) ExitProcess(96);
     if (!WriteFile(GetStdHandle(-11),begin,sizeof(begin)-1,&written,0)) ExitProcess(93);
+    #ifdef TRACE_PRIVATE_REGISTRY
+    check_framework_registry();
+    #endif
     void *meta_host = 0;
     unsigned result = create(&clsid,&iid,&meta_host);
     char report[] = "M1411_CLR_CREATE_INSTANCE_HRESULT=00000000\n";

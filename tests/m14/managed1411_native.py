@@ -25,15 +25,23 @@ def optional_probe(out, compiler, source):
                           "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\n", encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
                     f"/out:{lib}"], check=True)
+    registry_def = out / "framework-advapi.def"
+    registry_lib = out / "framework-advapi.lib"
+    registry_def.write_text(
+        "LIBRARY advapi32.dll\nEXPORTS\nRegOpenKeyExW\nRegQueryValueExW\nRegCloseKey\n",
+        encoding="ascii")
+    subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{registry_def}",
+                    f"/out:{registry_lib}"], check=True)
     launchers = []
-    for flags in ([], ["-DTRACE_FRAMEWORK"], ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING"]):
+    for flags in ([], ["-DTRACE_FRAMEWORK"], ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING"],
+                  ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING", "-DTRACE_PRIVATE_REGISTRY"]):
         subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                         "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
                         *flags, "-c", str(ROOT / "tests/m14/clr_probe1411.c"), "-o", str(obj)],
                        check=True)
         subprocess.run(["lld-link", "/nodefaultlib", "/timestamp:0", "/subsystem:console",
                         "/entry:entry", "/dynamicbase", "/fixed:no",
-                        f"/out:{exe}", str(obj), str(lib)], check=True)
+                        f"/out:{exe}", str(obj), str(lib), str(registry_lib)], check=True)
         launchers.append(exe.read_bytes())
     return dll.read_bytes(), *launchers
 
@@ -144,7 +152,7 @@ def main():
         assert "CLR directory is invalid" in invalid_message + invalid_text
         (out / "serial.log").write_text(guest.log(), encoding="utf-8")
 
-    dll, launcher, framework_probe, hosting_probe = optional_probe(out, compiler, source)
+    dll, launcher, framework_probe, hosting_probe, registry_probe = optional_probe(out, compiler, source)
     volume = StoppedDisk(disk, library())
     try:
         volume.put(product + "/Managed.dll", dll)
@@ -216,6 +224,47 @@ def main():
         assert "caller=0x0000000110026310" not in host_output, host_output
         (out / "hosting-serial.log").write_text(guest.log(), encoding="utf-8")
 
+    volume = StoppedDisk(disk, library())
+    try:
+        # Seed the stopped test image as an installation receipt. Running apps
+        # retain the existing restriction against machine-registry writes.
+        principal = b"/Machine/64"
+        key = b"Software\\Microsoft\\.NETFramework"
+        name = b"InstallRoot"
+        canonical_key, canonical_name = key.lower(), name.lower()
+        def digest(value):
+            return hashlib.sha256(value).hexdigest()[:32]
+        folder = product
+        for segment in (".Engacer", "Registry", digest(principal), "k" + digest(canonical_key)):
+            folder += "/" + segment
+            volume.mkdir(folder)
+        volume.put(folder + "/$key", struct.pack("<QQ256s768s768s",
+                   0x314B52454734314D, 0, principal, canonical_key, key))
+        data = ("C:\\Windows\\Microsoft.NET\\Framework64\\\0").encode("utf-16le")
+        volume.put(folder + "/v" + digest(canonical_name),
+                   struct.pack("<QII256s768s256s256s", 0x315652454734314D,
+                               1, len(data), principal, canonical_key, canonical_name, name) + data)
+        volume.put(product + "/7z.exe", registry_probe)
+    finally:
+        volume.close()
+
+    with boot("framework-registry") as guest:
+        pointer = desktop(guest)
+        start = len(guest.log())
+        pointer.desktop(12005, True, settle=False)
+        deadline = time.monotonic() + 180
+        while time.monotonic() < deadline:
+            if any(line in guest.log()[start:] for line in ("M8_JOB_DONE", "M8_JOB_FAILED")):
+                break
+            time.sleep(.1)
+        else:
+            raise TimeoutError("Private Framework registry probe did not exit")
+        pointer.drain()
+        registry_state, registry_message, registry_output = output(guest)
+        assert "M1411_PRIVATE_FRAMEWORK_INSTALL_ROOT_PASS" in registry_output, (
+            registry_state, registry_message, registry_output)
+        (out / "framework-registry-serial.log").write_text(guest.log(), encoding="utf-8")
+
     notify_dll, notify_app = notification_probe(out)
     volume = StoppedDisk(disk, library())
     try:
@@ -253,6 +302,8 @@ def main():
               "framework_runtime_file_sha256": hashlib.sha256(framework_binary).hexdigest(),
               "framework_hosting_exit_status": host_state[2],
               "framework_hosting_output": host_output,
+              "framework_registry_exit_status": registry_state[2],
+              "framework_registry_output": registry_output,
               "thread_notification_output": notify_output}
     result = json.dumps(report, indent=2) + "\n"
     (out / "results.json").write_text(result, encoding="utf-8")
