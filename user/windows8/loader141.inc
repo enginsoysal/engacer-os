@@ -42,7 +42,7 @@ static unsigned system_candidate141(const char *name,char *path){
 }
 #endif
 #include "resource144.inc"
-static uint64_t load141(const char*,unsigned);
+static uint64_t load141(const char*,unsigned,unsigned*);
 static uint64_t dependency141(int owner,const char*name){
  if(owner<0||!leaf141(name))return 0;uint64_t found=pe8_module(name);
  if(!found){char folder[256],path[256];copy8(folder,modules141[owner].path,256);char*end=folder+len8(folder);while(end>folder&&end[-1]!='/')--end;if(end<=folder)return 0;end[-1]=0;
@@ -51,7 +51,7 @@ static uint64_t dependency141(int owner,const char*name){
    &&!system_candidate141(name,path)
 #endif
    )return 0;}
-  found=load141(path,0);
+  found=load141(path,0,0);
  }
  int child=slot141(found);if(child>=0)modules141[owner].dependencies|=UINT32_C(1)<<(unsigned)child;return found;
 }
@@ -88,11 +88,11 @@ static uint64_t address141(uint32_t size){uint64_t at=ARENA141;for(unsigned pass
 static void attach141(unsigned index){module141*m=modules141+index;if(!m->state||m->attached)return;m->attached=1;for(unsigned i=0;i<MODULES141;++i)if(m->dependencies&(UINT32_C(1)<<i))attach141(i);tls_notify_impl142(m,1);if(m->dll&&m->entry){if(!((int(MS*)(void*,unsigned,void*))(m->base+m->entry))(m->base,1,0))fail8("The Windows DLL rejected process attachment.");}m->sequence=++sequence141;}
 #ifdef ENGINE_M14
 /* A CLR header describes metadata and entry-point semantics, not a native entry. */
-static void managed_image1411(int file,uint64_t length,uint32_t image_size,uint32_t rva,uint32_t bytes,
+static unsigned managed_image1411(int file,uint64_t length,uint32_t image_size,uint32_t rva,uint32_t bytes,
                               const uint8_t sections[32][40],unsigned count){
  enum { CLR_HEADER_BYTES=72 };
  uint8_t header[CLR_HEADER_BYTES];
- if(!rva&&!bytes)return;
+ if(!rva&&!bytes)return 0;
  if(!rva||bytes<sizeof(header))fail8("The Windows CLR directory is invalid.");
  for(unsigned i=0;i<count;++i){
   const uint8_t *section=sections[i];
@@ -103,7 +103,7 @@ static void managed_image1411(int file,uint64_t length,uint32_t image_size,uint3
      !range141(u32(header+8),u32(header+12),image_size))
    fail8("The Windows CLR header is invalid.");
   if(close8(file))fail8("The Windows image could not be closed.");
-  if(!inspect141)fail8("This Windows image requires CLR activation, which is not available.");
+  if(!inspect141)return 1;
   print8("Inspection only: CLR header present. Use runtime configuration and activation evidence to identify the required runtime. No app code was executed.\n");
   exit8(0);
  }
@@ -111,7 +111,8 @@ static void managed_image1411(int file,uint64_t length,uint32_t image_size,uint3
 }
 #endif
 
-static uint64_t load141(const char*path,unsigned external){
+static uint64_t load141(const char*path,unsigned external,unsigned*error){
+ (void)error;
  const char*name=basename141(path);if(!leaf141(name)||len8(path)>=256)fail8("The Windows module path exceeds its bound.");
 #ifdef ENGINE_M14
  if(modules141[0].state&&!dependency_path_owned141(path))return 0;
@@ -130,7 +131,10 @@ static uint64_t load141(const char*path,unsigned external){
  uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
  read141(file,info.size,(uint64_t)offset+24+options,sections,number*40);
 #ifdef ENGINE_M14
- managed_image1411(file,info.size,size,u32(optional+224),u32(optional+228),sections,number);
+ if(managed_image1411(file,info.size,size,u32(optional+224),u32(optional+228),sections,number)){
+  if(index&&error){*error=50;return 0;}
+  fail8("This Windows image requires CLR activation, which is not available.");
+ }
 #endif
  if(u32(optional+32)!=4096||(size&4095))fail8("The Windows image has unsupported native section alignment.");
  uint32_t previous=(headers+4095u)&~4095u;
@@ -159,13 +163,13 @@ NORETURN void pe8_exit(unsigned code){lock_enter142(&loader_lock142);sys8(W8_SYS
 fls_thread_exit147();
 #endif
 pe8_shutdown();exit8(code);}
-static uint64_t pe8_load_impl142(const char*path){return terminating142?0:load141(path,1);}
-static uint64_t pe8_named_impl142(const char*name){
- if(terminating142||!leaf141(name))return 0;uint64_t loaded=pe8_module(name);if(loaded)return load141(pe8_path(loaded),1);
+static uint64_t pe8_load_impl142(const char*path,unsigned*error){return terminating142?0:load141(path,1,error);}
+static uint64_t pe8_named_impl142(const char*name,unsigned*error){
+ if(terminating142||!leaf141(name))return 0;uint64_t loaded=pe8_module(name);if(loaded)return load141(pe8_path(loaded),1,error);
  char folder[256],path[256];if(!modules141[0].state)return 0;copy8(folder,modules141[0].path,256);char*end=folder+len8(folder);while(end>folder&&end[-1]!='/')--end;if(end<=folder)return 0;end[-1]=0;
- if(candidate141(folder,name,path))return load141(path,1);
+ if(candidate141(folder,name,path))return load141(path,1,error);
 #ifdef ENGINE_M14
- if(system_candidate141(name,path))return load141(path,1);
+ if(system_candidate141(name,path))return load141(path,1,error);
 #endif
  return 0;
 }
@@ -173,7 +177,7 @@ static int pe8_release_impl142(uint64_t base){if(terminating142)return 0;int ind
  for(unsigned pass=0;pass<MODULES141;++pass){uint32_t next=reachable;for(unsigned i=0;i<MODULES141;++i)if(reachable&(UINT32_C(1)<<i))next|=modules141[i].dependencies;if(next==reachable)break;reachable=next;}
  for(unsigned pass=0;pass<MODULES141;++pass){int chosen=-1;for(unsigned i=1;i<MODULES141;++i)if(modules141[i].state&&!(reachable&(UINT32_C(1)<<i))&&(chosen<0||modules141[i].sequence>modules141[chosen].sequence))chosen=(int)i;if(chosen<0)break;module141*m=modules141+chosen;if(m->attached)tls_notify_impl142(m,0);if(m->attached&&m->dll&&m->entry)(void)((int(MS*)(void*,unsigned,void*))(m->base+m->entry))(m->base,0,0);tls_release_module142((unsigned)chosen);resource_release144((uint64_t)(uintptr_t)m->base);if(sys8(W8_SYS_UNMAP,(uint64_t)(uintptr_t)m->base,m->size,0,0,0))fail8("The Windows module could not be released.");for(unsigned i=0;i<MODULES141;++i)modules141[i].dependencies&=~(UINT32_C(1)<<chosen);memset(m,0,sizeof(*m));}return 1;
 }
-void pe8_inspect(const char*path){inspect141=1;pe8_load(path);uint64_t values[4];if(sys8(W8_SYS_VMINFO,(uint64_t)values,0,0,0,0))fail8("The Windows memory observation could not be read.");print8("Memory pages: reserved=");number8(values[0]);print8(" owned=");number8(values[1]);print8(" demand-commits=");number8(values[2]);print8(" physical-quota=");number8(values[3]);print8("\nMapping inspection completed. Running this app is a separate compatibility test.\n");exit8(0);}
+void pe8_inspect(const char*path){inspect141=1;pe8_load(path,0);uint64_t values[4];if(sys8(W8_SYS_VMINFO,(uint64_t)values,0,0,0,0))fail8("The Windows memory observation could not be read.");print8("Memory pages: reserved=");number8(values[0]);print8(" owned=");number8(values[1]);print8(" demand-commits=");number8(values[2]);print8(" physical-quota=");number8(values[3]);print8("\nMapping inspection completed. Running this app is a separate compatibility test.\n");exit8(0);}
 static void process_image_register148(const char*path){
 #ifdef ENGINE_M14
  if((int64_t)sys8(W8_SYS_PROCESSES148,(uint64_t)(uintptr_t)path,1,0,0,0)<0)fail8("The executable process identity could not be registered.");
@@ -181,10 +185,10 @@ static void process_image_register148(const char*path){
  (void)path;
 #endif
 }
-void pe8_run(const char*path,const char*arguments){(void)arguments;uint64_t base=pe8_load(path);module141*m=modules141;if(m->dll||(m->subsystem!=3&&m->subsystem!=2))fail8("This Windows executable subsystem is not supported. The app was not started.");process_image_register148(path);print8(equal8(path,"/System/Windows/Installer/msiexec.exe")?"Running the native Engacer MSI service in a protected process.\n\n":"Running the original Windows executable in a protected process.\n\n");((void(MS*)(void))(uintptr_t)(base+m->entry))();pe8_exit(0);}
+void pe8_run(const char*path,const char*arguments){(void)arguments;uint64_t base=pe8_load(path,0);module141*m=modules141;if(m->dll||(m->subsystem!=3&&m->subsystem!=2))fail8("This Windows executable subsystem is not supported. The app was not started.");process_image_register148(path);print8(equal8(path,"/System/Windows/Installer/msiexec.exe")?"Running the native Engacer MSI service in a protected process.\n\n":"Running the original Windows executable in a protected process.\n\n");((void(MS*)(void))(uintptr_t)(base+m->entry))();pe8_exit(0);}
 
-uint64_t pe8_load(const char*path){lock_enter142(&loader_lock142);uint64_t result=pe8_load_impl142(path);lock_leave142(&loader_lock142);return result;}
-uint64_t pe8_named(const char*name){lock_enter142(&loader_lock142);uint64_t result=pe8_named_impl142(name);lock_leave142(&loader_lock142);return result;}
+uint64_t pe8_load(const char*path,unsigned*error){lock_enter142(&loader_lock142);uint64_t result=pe8_load_impl142(path,error);lock_leave142(&loader_lock142);return result;}
+uint64_t pe8_named(const char*name,unsigned*error){lock_enter142(&loader_lock142);uint64_t result=pe8_named_impl142(name,error);lock_leave142(&loader_lock142);return result;}
 int pe8_release(uint64_t base){lock_enter142(&loader_lock142);int result=pe8_release_impl142(base);lock_leave142(&loader_lock142);return result;}
 
 void*pe8_import(const char*dll,const char*name,unsigned ordinal){lock_enter142(&loader_lock142);void*result=pe8_import_impl142(dll,name,ordinal);lock_leave142(&loader_lock142);return result;}
