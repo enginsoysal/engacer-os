@@ -18,6 +18,9 @@ __declspec(dllexport) unsigned callback_counts(void) {
 typedef uint64_t Handle;
 typedef unsigned (*Count)(void);
 
+__declspec(dllimport) Handle GetModuleHandleW(const uint16_t *);
+__declspec(dllimport) int QueryActCtxW(unsigned, Handle, const void *, unsigned, void *,
+                                    uint64_t, uint64_t *);
 __declspec(dllimport) Handle GetCurrentProcess(void);
 __declspec(dllimport) unsigned GetCurrentProcessId(void);
 __declspec(dllimport) unsigned GetLastError(void);
@@ -54,8 +57,22 @@ static void check_process_memory(void) {
         ExitProcess(75);
     if (!CloseHandle(read_grant) || !CloseHandle(query_grant)) ExitProcess(76);
 }
+static void check_activation_context(void) {
+    uint64_t size = 0;
+    unsigned char output[64];
+    Handle image = GetModuleHandleW(0);
+    if (!image || QueryActCtxW(4, 0, 0, 1, 0, 0, &size) ||
+        GetLastError() != 122 || size != 16) ExitProcess(61);
+    if (!QueryActCtxW(8, image, 0, 2, output, sizeof(output), &size) ||
+        size != sizeof(output)) ExitProcess(62);
+    for (unsigned j = 0; j < sizeof(output); ++j)
+        if (output[j]) ExitProcess(63);
+    if (!QueryActCtxW(16, (Handle)(uintptr_t)check_process_memory, 0, 5,
+                     output, sizeof(output), &size) || size != 12) ExitProcess(64);
+}
 void entry(void) {
     check_process_memory();
+    check_activation_context();
     Handle muted = LoadLibraryA(modules[0]);
     Handle enabled = LoadLibraryA(modules[1]);
     if (!muted || !enabled || !DisableThreadLibraryCalls(muted) || DisableThreadLibraryCalls(0))
@@ -66,7 +83,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, 0, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_PROCESS_READ_AND_THREAD_CALLBACKS_PASS\n";
+    static const char success[] = "M1411_PROCESS_AND_ACTIVATION_CONTEXT_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
