@@ -62,6 +62,7 @@ def notification_probe(out):
                "GetCurrentProcess GetCurrentProcessId GetLastError OpenProcess ReadProcessMemory "
                "QueryActCtxW CreateActCtxW ActivateActCtx DeactivateActCtx ReleaseActCtx GetModuleHandleW "
                "GetModuleFileNameA GetModuleHandleExW RtlPcToFileHeader FreeLibrary "
+               "GetModuleFileNameW CreateFileW ReadFile "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

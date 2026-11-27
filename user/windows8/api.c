@@ -199,8 +199,9 @@ static int64_t file_api143(HANDLE handle,unsigned operation,uint64_t a,uint64_t 
  int64_t result=(int64_t)sys8(W8_SYS_FILE_OP143,handle,operation,a,b,0);if(result<0)last8((unsigned)-result);return result;
 }
 static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,void*security,unsigned creation,unsigned flags,HANDLE template){
- if(security||template){last8(50);return UINT64_MAX;}if(access&~0xc0010180u||share&~7u){last8(87);return UINT64_MAX;}
- if(flags&~0x0c0000a7u){last8(50);return UINT64_MAX;}if(flags&0x08000000u){last8(50);return UINT64_MAX;}
+ if(security||template){last8(50);return UINT64_MAX;}if(access&~0xc0030180u||share&~7u){last8(87);return UINT64_MAX;}
+ if(flags&~0x1c0000a7u){last8(50);return UINT64_MAX;}if(flags&0x08000000u){last8(50);return UINT64_MAX;}
+ /* READ_CONTROL grants no data I/O. RANDOM_ACCESS is an advisory cache hint. */
  w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040000a7u};
  if(!nativepath8(name,request.path))return UINT64_MAX;
  w8_file_info info;int exists=!stat8(request.path,&info);

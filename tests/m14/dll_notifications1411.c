@@ -369,7 +369,22 @@ static void check_module_reference(void) {
         !FreeLibrary(handle) || GetModuleHandleW(u"ThreadCallbacks.dll"))
         ExitProcess(145);
 }
+__declspec(dllimport) unsigned GetModuleFileNameW(Handle,uint16_t *,unsigned);
+__declspec(dllimport) Handle CreateFileW(const uint16_t *,unsigned,unsigned,void *,unsigned,unsigned,Handle);
+__declspec(dllimport) int ReadFile(Handle,void *,unsigned,unsigned *,void *);
+static void check_file_metadata_open(void) {
+    uint16_t image[260];
+    unsigned length=GetModuleFileNameW(0,image,260);
+    if (!length || length>=260) ExitProcess(147);
+    Handle file=CreateFileW(image,0x20000,7,0,3,0x10000000,0);
+    if (file==(Handle)(uintptr_t)-1) ExitProcess(148);
+    char byte;
+    unsigned read=1;
+    if (ReadFile(file,&byte,1,&read,0) || GetLastError()!=5 || !CloseHandle(file))
+        ExitProcess(149);
+}
 void entry(void) {
+    check_file_metadata_open();
     check_module_reference();
     check_event_provider();
     check_ansi_file_search();
