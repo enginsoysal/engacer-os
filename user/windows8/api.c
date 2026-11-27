@@ -834,6 +834,7 @@ static void MS f_type_info_destructor(void*p){(void)p; /* type_info carries no c
 #include "resource-api144.inc"
 #include "actctx-api1411.inc"
 #include "etw1411.inc"
+#include "threadpool-timer1411.inc"
 #ifdef ENGINE_M14
 #include "font-object148.inc"
 #endif
@@ -925,6 +926,7 @@ static const api8 api8_table[]={
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
  API8(VirtualLock,1),API8(VirtualUnlock,1),
+ API8(CreateThreadpoolTimer,1),API8(SetThreadpoolTimer,1),API8(CloseThreadpoolTimer,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),

@@ -514,7 +514,35 @@ static void check_named_pipe(void) {
     if (!CloseHandle(client) || !DisconnectNamedPipe(server)) ExitProcess(177);
     if (!CloseHandle(server)) ExitProcess(178);
 }
+__declspec(dllimport) Handle CreateEventW(void *,int,int,const uint16_t *);
+__declspec(dllimport) int SetEvent(Handle);
+__declspec(dllimport) Handle CreateThreadpoolTimer(void (*)(void *,void *,Handle),void *,void *);
+__declspec(dllimport) void SetThreadpoolTimer(Handle,const int64_t *,unsigned,unsigned);
+__declspec(dllimport) void CloseThreadpoolTimer(Handle);
+static volatile unsigned timer_calls;
+static void timer_callback(void *instance,void *event,Handle timer) {
+    if (!instance || !timer) ExitProcess(179);
+    __atomic_add_fetch(&timer_calls,1,__ATOMIC_RELEASE);
+    if (!SetEvent((Handle)(uintptr_t)event)) ExitProcess(180);
+}
+static void check_threadpool_timer(void) {
+    Handle event=CreateEventW(0,0,0,0);
+    Handle timer=CreateThreadpoolTimer(timer_callback,(void *)(uintptr_t)event,0);
+    if (!event || !timer) ExitProcess(181);
+    int64_t due=-10000000;
+    SetThreadpoolTimer(timer,&due,0,0);
+    SetThreadpoolTimer(timer,0,0,0);
+    if (WaitForSingleObject(event,30)!=258 || __atomic_load_n(&timer_calls,__ATOMIC_ACQUIRE))
+        ExitProcess(182);
+    due=-50000;
+    SetThreadpoolTimer(timer,&due,0,0);
+    if (WaitForSingleObject(event,4000) || __atomic_load_n(&timer_calls,__ATOMIC_ACQUIRE)!=1)
+        ExitProcess(183);
+    CloseThreadpoolTimer(timer);
+    if (!CloseHandle(event)) ExitProcess(184);
+}
 void entry(void) {
+    check_threadpool_timer();
     check_named_pipe();
     check_pipe_peek();
     check_virtual_lock();
