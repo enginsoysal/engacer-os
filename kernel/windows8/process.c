@@ -35,6 +35,7 @@ typedef struct {
  unsigned state,generation,code,closed,exiting,exception_depth;
  int priority;
  uint64_t created_time,exit_time,scheduled_ticks;
+ unsigned message_wait_mask;
  uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all,stack_guarantee;
 } thread142;
 typedef struct {unsigned live,generation,object,kind,access;} process_handle142;

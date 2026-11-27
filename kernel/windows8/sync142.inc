@@ -61,7 +61,11 @@ static unsigned memory_notification_signaled1411(const sync_object142 *object){
 /* Returns -1 while unsatisfied, other negative values encode API errors. */
 static int64_t evaluate_wait142(thread142*t,unsigned consume){
 #ifdef ENGINE_M14
- if(t->wait_all==2)return ui_message_ready148((unsigned)(t-threads142),t->wait_handles[0])?0:-1;
+ unsigned messages=(t->wait_all&2)!=0;
+ unsigned message_ready=messages&&ui_message_ready148((unsigned)(t-threads142),
+                                      t->message_wait_mask,t->wait_all&4);
+#else
+ unsigned messages=0,message_ready=0;
 #endif
  unsigned ready=0,first=UINT32_MAX;uint64_t waiting=thread_token142((unsigned)(t-threads142));sync_object142*objects[32]={0};uint64_t now=m3_clock_ticks()*10;
  for(unsigned i=0;i<t->wait_count;++i){uint64_t h=t->wait_handles[i];int signaled=0;
@@ -77,24 +81,26 @@ static int64_t evaluate_wait142(thread142*t,unsigned consume){
   else return -6;
   if(signaled){++ready;if(first==UINT32_MAX)first=i;}
  }
- if((t->wait_all&&ready==t->wait_count)||(!t->wait_all&&ready)){
+ unsigned all=t->wait_all&1;
+ if(message_ready&&first==UINT32_MAX)first=t->wait_count;
+ if((all&&ready+message_ready==t->wait_count+messages)||(!all&&first!=UINT32_MAX)){
   unsigned abandoned=UINT32_MAX;
   for(unsigned i=0;i<t->wait_count;++i){
    sync_object142 *object=objects[i];
-   if(!object||(!t->wait_all&&i!=first))continue;
+   if(!object||(!all&&i!=first))continue;
    if(object->kind==4){
     if(object->abandoned&&abandoned==UINT32_MAX)abandoned=i;
     if(consume)mutex_acquire1411(object,waiting);
    }else if(consume&&(object->kind==2||!object->manual))--object->count;
   }
-  return abandoned!=UINT32_MAX?128+abandoned:t->wait_all?0:first;
+  return abandoned!=UINT32_MAX?128+abandoned:all?0:first;
  }
  return -1;
 }
 static void refresh_sync_waits142(void){unsigned saved=active_space142;uint64_t now=m3_clock_ticks()*10;for(unsigned p=0;p<SPACES142;++p)if(spaces142[p]){active_space142=p;for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if(t->state!=T142_OBJECT)continue;int64_t result=evaluate_wait142(t,1);if(result==-1&&t->deadline!=UINT64_MAX&&now>=t->deadline)result=258;if(result!=-1){t->state=T142_READY;t->frame.rax=(uint64_t)result;}}}active_space142=saved;}
 static unsigned sync_deadline_needed142(void){unsigned saved=active_space142,needed=0;for(unsigned p=0;p<SPACES142&&!needed;++p)if(spaces142[p]){active_space142=p;for(unsigned i=0;i<THREADS142&&!needed;++i){thread142*t=threads142+i;if(t->state!=T142_OBJECT)continue;if(t->deadline!=UINT64_MAX){needed=1;break;}
 #ifdef ENGINE_M14
- if(t->wait_all==2&&ui_message_timer_deadline148(i,(unsigned)t->wait_handles[0])!=UINT64_MAX){needed=1;break;}
+ if((t->wait_all&2)&&ui_message_timer_deadline148(i,t->message_wait_mask)!=UINT64_MAX){needed=1;break;}
 #endif
  for(unsigned n=0;n<t->wait_count;++n){int slot=sync_slot142(t->wait_handles[n]);if(slot>=0){sync_object142*o=sync_object_at142(spaces142[p]->sync_handles[slot].object);if((o->kind==3&&o->active)||o->kind==5){needed=1;break;}}}}}active_space142=saved;return needed;}
 static int64_t finish_wait142(trap_frame *frame,thread142 *thread,unsigned timeout){
@@ -108,9 +114,14 @@ static int64_t finish_wait142(trap_frame *frame,thread142 *thread,unsigned timeo
 static int64_t wait_objects142(trap_frame*f,uint64_t address){
  w8_wait_request142 r;if(user8(address,&r,sizeof(r),0))return -87;
 #ifdef ENGINE_M14
- if(r.all==2){if(r.count||(r.pad&~0x1dffu))return -87;wui_queue144*q=ui_queue144(active_space142,current142,1);if(!q)return -8;thread142*t=threads142+current142;t->wait_count=0;t->wait_all=2;t->wait_handles[0]=r.pad;if(ui_message_ready148(current142,r.pad))return 0;if(!r.timeout)return 258;t->state=T142_OBJECT;t->deadline=r.timeout==UINT32_MAX?UINT64_MAX:m3_clock_ticks()*10+r.timeout;context8=*f;context8.rax=0;w8_active=0;w8_escape();}
+ if(r.all&2){
+  if(r.count>31||r.all>7||(r.pad&~0x1dffu))return -87;
+  if(!ui_queue144(active_space142,current142,1))return -8;
+  threads142[current142].message_wait_mask=r.pad;
+ }else
 #endif
- if(!r.count||r.count>32||r.all>1||r.pad)return -87;for(unsigned i=0;i<r.count;++i)for(unsigned j=0;j<i;++j)if(r.handles[i]==r.handles[j])return -87;
+ if(!r.count||r.count>32||r.all>1||r.pad)return -87;
+ for(unsigned i=0;i<r.count;++i)for(unsigned j=0;j<i;++j)if(r.handles[i]==r.handles[j])return -87;
  thread142*t=threads142+current142;t->wait_count=r.count;t->wait_all=r.all;memcpy(t->wait_handles,r.handles,r.count*8);
  return finish_wait142(f,t,r.timeout);
 }
