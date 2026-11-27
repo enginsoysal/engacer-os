@@ -72,7 +72,7 @@ static unsigned validate_private_heap1411(const heap148 *heap,const void *pointe
       !block->size||(block->size&15)||block->size>bytes-offset-sizeof(*block)||
       block->free>1||block->reserved||block->requested>block->size||
       (block->free&&block->requested))return 0;
-   if(pointer==block+1&&!block->free)found=1;
+   if(pointer==block+1&&!block->free)return 1;
    offset+=sizeof(*block)+block->size;
    block=block->next;
   }
@@ -81,13 +81,12 @@ static unsigned validate_private_heap1411(const heap148 *heap,const void *pointe
  return !remaining&&found;
 }
 static int MS f_HeapValidate(HANDLE handle,unsigned flags,const void *pointer){
- if(flags&~1u){last8(87);return 0;}
+ if(flags&~1u)return 0;
  if(handle==PROCESS_HEAP144)return validate_process_heap1411(pointer);
  lock_enter142(&heap_api_lock148);
  heap148 *heap=heap_find148(handle);
  unsigned valid=heap&&validate_private_heap1411(heap,pointer);
  lock_leave142(&heap_api_lock148);
- if(!heap)last8(6);
  return valid;
 }
 static void*MS f_HeapReAlloc(HANDLE handle,unsigned flags,void*p,size_t bytes){

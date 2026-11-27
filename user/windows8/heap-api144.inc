@@ -19,6 +19,8 @@ static int MS f_rand(void){lock_enter142(&random_lock144);random144=random144*21
 static unsigned MS f_lstrlenW(const WCHAR*text){return wlen8(text);}
 static unsigned MS f_GetUserDefaultLangID(void){return 0x409;}
 static unsigned MS f_GetSystemDefaultLangID(void){return 0x409;}
+static unsigned MS f_GetSystemDefaultLCID(void){return f_GetSystemDefaultLangID();}
+static unsigned MS f_GetUserDefaultLCID(void){return f_GetUserDefaultLangID();}
 static void *MS f_CoTaskMemAlloc(size_t bytes){return alloc8(bytes);}
 static void MS f_CoTaskMemFree(void*pointer){free8(pointer);}
 static void *MS f_CoTaskMemRealloc(void*pointer,size_t bytes){return realloc8(pointer,bytes);}

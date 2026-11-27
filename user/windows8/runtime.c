@@ -58,7 +58,7 @@ unsigned validate_process_heap1411(const void *pointer){
   if((uintptr_t)block!=cursor||heap_end8-cursor<sizeof(*block)||
      !block->size||(block->size&15)||block->size>heap_end8-cursor-sizeof(*block)||
      block->free>1||block->reserved){valid=0;break;}
-  if(pointer==block+1&&!block->free)found=1;
+  if(pointer==block+1&&!block->free){found=1;block=0;break;}
   cursor+=sizeof(*block)+block->size;
   block=block->next;
  }
