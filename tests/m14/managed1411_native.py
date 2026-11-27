@@ -13,6 +13,31 @@ sys.meta_path.insert(0, replay7.ReplayLoader())
 from inspect_native2 import ROOT, StoppedDisk, c, check, clone, library, output, t, ui
 
 
+def optional_probe(out, compiler, source):
+    dll = out / "Managed.dll"
+    subprocess.run([str(compiler), "/nologo", "/platform:x64", "/target:library",
+                    f"/out:{dll}", str(source)], check=True)
+    definition = out / "kernel32.def"
+    obj = out / "optional.obj"
+    lib = out / "kernel32.lib"
+    exe = out / "optional.exe"
+    definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nLoadLibraryA\nGetLastError\n"
+                          "ExitProcess\nGetStdHandle\nWriteFile\n", encoding="ascii")
+    subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
+                    f"/out:{lib}"], check=True)
+    launchers = []
+    for flags in ([], ["-DTRACE_FRAMEWORK"]):
+        subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
+                        "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
+                        *flags, "-c", str(ROOT / "tests/m14/clr_probe1411.c"), "-o", str(obj)],
+                       check=True)
+        subprocess.run(["lld-link", "/nodefaultlib", "/timestamp:0", "/subsystem:console",
+                        "/entry:entry", "/dynamicbase", "/fixed:no",
+                        f"/out:{exe}", str(obj), str(lib)], check=True)
+        launchers.append(exe.read_bytes())
+    return dll.read_bytes(), *launchers
+
+
 def main():
     stage = ROOT / "build/m14-native/stage11"
     out = stage / "clr-fixture"
@@ -85,13 +110,56 @@ def main():
         assert "CLR directory is invalid" in invalid_message + invalid_text
         (out / "serial.log").write_text(guest.log(), encoding="utf-8")
 
+    dll, launcher, framework_probe = optional_probe(out, compiler, source)
+    volume = StoppedDisk(disk, library())
+    try:
+        volume.put(product + "/Managed.dll", dll)
+        volume.put(product + "/7z.exe", launcher)
+    finally:
+        volume.close()
+
+    with boot("optional-managed") as guest:
+        pointer = desktop(guest)
+        start = len(guest.log())
+        pointer.desktop(12005, True, settle=False)
+        guest.wait("M8_JOB_DONE", start, 180)
+        pointer.drain()
+        optional_state, optional_message, optional_output = output(guest)
+        assert optional_state[0] == 2 and optional_state[2] == 0, (
+            optional_state, optional_message, optional_output)
+        assert "M1411_OPTIONAL_CLR_PROBE_CONTINUED" in optional_output, optional_output
+        (out / "optional-serial.log").write_text(guest.log(), encoding="utf-8")
+
+    framework_shim = (Path(os.environ["WINDIR"]) / "System32/mscoree.dll").read_bytes()
+    volume = StoppedDisk(disk, library())
+    try:
+        volume.put(product + "/mscoree.dll", framework_shim)
+        volume.put(product + "/7z.exe", framework_probe)
+    finally:
+        volume.close()
+
+    with boot("framework-shim") as guest:
+        pointer = desktop(guest)
+        start = len(guest.log())
+        pointer.desktop(12005, True, settle=False)
+        guest.wait("M8_JOB_FAILED", start, 180)
+        pointer.drain()
+        shim_state, shim_message, shim_output = output(guest)
+        assert shim_state[0] == 3 and "Mapped original image: mscoree.dll" in shim_output, (
+            shim_state, shim_message, shim_output)
+        assert "Unsupported import:" in shim_output, shim_output
+        (out / "framework-serial.log").write_text(guest.log(), encoding="utf-8")
+
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],
               "iso_sha256": meta["artifacts"]["EngacerOS-M14STAGE11.iso"]["sha256"],
               "observer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "fixture_sha256": hashlib.sha256(data).hexdigest(), "windows_exit_status": 37,
               "inspection": inspection,
               "execution_status": state[2], "execution_message": message, "execution_output": execution,
-              "malformed_directory_message": invalid_message}
+              "malformed_directory_message": invalid_message,
+              "optional_probe_output": optional_output,
+              "framework_shim_sha256": hashlib.sha256(framework_shim).hexdigest(),
+              "framework_shim_output": shim_output}
     result = json.dumps(report, indent=2) + "\n"
     (out / "results.json").write_text(result, encoding="utf-8")
     print(result, end="")

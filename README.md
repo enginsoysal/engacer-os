@@ -13,7 +13,7 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 - [Release scope and limits](docs/releases/m1410-v0.14.10.md)
 - [Documentation and downloads](https://engaceros.brixcanvas.com/blog/downloads)
 
-Arbitrary EXE/MSI installers, the PDF reader, Notepad++ editor, full graphical archive tasks and Firefox execution remain unqualified. The fixtures are not the full product scope. M14.9 contracts and reference lab are complete. M14.11-M14.16 remain planned.
+Arbitrary EXE/MSI installers, the PDF reader, Notepad++ editor, full graphical archive tasks and Firefox execution remain unqualified. The fixtures are not the full product scope. M14.9 contracts and reference lab are complete. M14.11 is in development. M14.12-M14.16 remain planned.
 
 All 25 M14.10 GitHub assets passed independent download and SHA-256 verification. The public downloads and release documentation show M14.10. The BrixCanvas homepage still displays M14.7 after the editor returned a website-read error. [Publication readback](evidence/M14/10/publication-results.json).
 
@@ -29,7 +29,7 @@ owner-bound lifecycle. This is a plan, not a shipped M14.8 feature.
 
 Build fdb650a0e4cff632bd4945cc1b024567 binds compiled source bd12730bf19eee5a4ab496d798a7c0435728fed0 and 825 exact inputs. [Acceptance](evidence/M14/8/acceptance-results.json), [resources](evidence/M14/8/resources.json), [stage gates](docs/milestones/m14-8.md). Windows instructions execute through the own kernel and compatibility APIs, without an embedded Windows guest.
 
-The [approved M14.9-M14.16 program](docs/milestones/m14-consolidated.md) covers the full Windows 7/8/8.1/10/11 x64 landscape and necessary dependencies. [M14.9](docs/milestones/m14-9.md) records the completed design and lab. M14.10 is next.
+The [approved M14.9-M14.16 program](docs/milestones/m14-consolidated.md) covers the full Windows 7/8/8.1/10/11 x64 landscape and necessary dependencies. [M14.9](docs/milestones/m14-9.md) records the completed design and lab. M14.10 is released and M14.11 is in development.
 
 ## Use, customize and contribute
 

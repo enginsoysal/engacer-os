@@ -1,0 +1,164 @@
+{
+  "scope": "Direct and delay-load PE declarations on the Windows host",
+  "inventory_tool": "tests/m14/clr_imports1411.py",
+  "images": [
+    {
+      "family": "framework",
+      "image": "mscoree.dll",
+      "architecture": "x86_64",
+      "sha256": "07f1ea065c452d37da2ad56ce505184e41947c42a560d8235276e0fb8b758701",
+      "modules_and_symbol_counts": {
+        "direct": {
+          "KERNEL32.dll": 126
+        },
+        "delay": {
+          "USER32.dll": 4,
+          "ADVAPI32.dll": 10,
+          "SHLWAPI.dll": 3,
+          "VERSION.dll": 3,
+          "OLEAUT32.dll": 2,
+          "urlmon.dll": 1
+        }
+      }
+    },
+    {
+      "family": "framework",
+      "image": "clr.dll",
+      "architecture": "x86_64",
+      "sha256": "121b975d4242a069be2f46e59b661b95c7c468e30c0a9820da1066d8e40df524",
+      "modules_and_symbol_counts": {
+        "direct": {
+          "KERNEL32.dll": 248,
+          "VCRUNTIME140_1_CLR0400.dll": 1,
+          "VCRUNTIME140_CLR0400.dll": 16,
+          "ucrtbase_clr0400.dll": 106,
+          "ntdll.dll": 14,
+          "USER32.dll": 10,
+          "SHLWAPI.dll": 24,
+          "ADVAPI32.dll": 80
+        },
+        "delay": {
+          "mscoree.dll": 6,
+          "ole32.dll": 25,
+          "OLEAUT32.dll": 45,
+          "WINTRUST.dll": 1,
+          "CRYPT32.dll": 35,
+          "ncrypt.dll": 11,
+          "urlmon.dll": 3,
+          "api-ms-win-core-winrt-string-l1-1-0.dll": 8,
+          "api-ms-win-core-winrt-l1-1-0.dll": 3,
+          "api-ms-win-core-winrt-roparameterizediid-l1-1-0.dll": 1,
+          "api-ms-win-ro-typeresolution-l1-1-0.dll": 1,
+          "Cabinet.dll": 3,
+          "WININET.dll": 10,
+          "MPR.dll": 1,
+          "VERSION.dll": 3,
+          "WTSAPI32.dll": 2,
+          "RstrtMgr.DLL": 4,
+          "msi.dll": 4
+        }
+      }
+    },
+    {
+      "family": "framework",
+      "image": "clrjit.dll",
+      "architecture": "x86_64",
+      "sha256": "42e639f355f2da2254431200fa20d0496000269fa91700fe8ea080d501b8523e",
+      "modules_and_symbol_counts": {
+        "direct": {
+          "ADVAPI32.dll": 3,
+          "KERNEL32.dll": 25,
+          "VCRUNTIME140_1_CLR0400.dll": 1,
+          "VCRUNTIME140_CLR0400.dll": 8,
+          "ucrtbase_clr0400.dll": 44
+        }
+      }
+    },
+    {
+      "family": "modern_dotnet",
+      "image": "hostfxr.dll",
+      "architecture": "x86_64",
+      "sha256": "5b9358572daa76176f97f1bb80fe764b24ee1bc2cce0579230e7f9a28e3fbbed",
+      "modules_and_symbol_counts": {
+        "direct": {
+          "ADVAPI32.dll": 3,
+          "KERNEL32.dll": 62,
+          "api-ms-win-crt-runtime-l1-1-0.dll": 15,
+          "api-ms-win-crt-heap-l1-1-0.dll": 5,
+          "api-ms-win-crt-string-l1-1-0.dll": 7,
+          "api-ms-win-crt-stdio-l1-1-0.dll": 8,
+          "api-ms-win-crt-convert-l1-1-0.dll": 2,
+          "api-ms-win-crt-time-l1-1-0.dll": 3,
+          "api-ms-win-crt-locale-l1-1-0.dll": 2,
+          "api-ms-win-crt-math-l1-1-0.dll": 1
+        }
+      }
+    },
+    {
+      "family": "modern_dotnet",
+      "image": "hostpolicy.dll",
+      "architecture": "x86_64",
+      "sha256": "84275dc570382246b4b36ebb3094c2b38190c2fd80998d1da20b95dfcae1c546",
+      "modules_and_symbol_counts": {
+        "direct": {
+          "ADVAPI32.dll": 3,
+          "KERNEL32.dll": 72,
+          "api-ms-win-crt-runtime-l1-1-0.dll": 16,
+          "api-ms-win-crt-string-l1-1-0.dll": 9,
+          "api-ms-win-crt-heap-l1-1-0.dll": 5,
+          "api-ms-win-crt-stdio-l1-1-0.dll": 10,
+          "api-ms-win-crt-filesystem-l1-1-0.dll": 2,
+          "api-ms-win-crt-convert-l1-1-0.dll": 2,
+          "api-ms-win-crt-time-l1-1-0.dll": 3,
+          "api-ms-win-crt-locale-l1-1-0.dll": 9,
+          "api-ms-win-crt-math-l1-1-0.dll": 1
+        }
+      }
+    },
+    {
+      "family": "modern_dotnet",
+      "image": "coreclr.dll",
+      "architecture": "x86_64",
+      "sha256": "1bc65b8d45474b19adf3ca85ce881087aff599ffc72b2c1a323e878227757b65",
+      "modules_and_symbol_counts": {
+        "direct": {
+          "KERNEL32.dll": 174,
+          "ADVAPI32.dll": 19,
+          "ole32.dll": 17,
+          "OLEAUT32.dll": 27,
+          "USER32.dll": 1,
+          "api-ms-win-crt-string-l1-1-0.dll": 30,
+          "api-ms-win-crt-heap-l1-1-0.dll": 5,
+          "api-ms-win-crt-convert-l1-1-0.dll": 9,
+          "api-ms-win-crt-stdio-l1-1-0.dll": 17,
+          "api-ms-win-crt-environment-l1-1-0.dll": 1,
+          "api-ms-win-crt-utility-l1-1-0.dll": 1,
+          "api-ms-win-crt-runtime-l1-1-0.dll": 15,
+          "api-ms-win-crt-math-l1-1-0.dll": 49,
+          "api-ms-win-crt-time-l1-1-0.dll": 1
+        },
+        "delay": {
+          "VERSION.dll": 3,
+          "api-ms-win-core-winrt-l1-1-0.dll": 2
+        }
+      }
+    },
+    {
+      "family": "modern_dotnet",
+      "image": "clrjit.dll",
+      "architecture": "x86_64",
+      "sha256": "e33038c23f32074683e170b0ea74dae6ee74a05bb5e8ef6c9fd4cc43771b34cf",
+      "modules_and_symbol_counts": {
+        "direct": {
+          "KERNEL32.dll": 44,
+          "api-ms-win-crt-stdio-l1-1-0.dll": 13,
+          "api-ms-win-crt-convert-l1-1-0.dll": 1,
+          "api-ms-win-crt-runtime-l1-1-0.dll": 12,
+          "api-ms-win-crt-math-l1-1-0.dll": 51,
+          "api-ms-win-crt-string-l1-1-0.dll": 7,
+          "api-ms-win-crt-heap-l1-1-0.dll": 4
+        }
+      }
+    }
+  ]
+}
