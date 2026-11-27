@@ -429,7 +429,21 @@ static void check_write_watch(void) {
     if (GetWriteWatch(0,base,12288,pages,&count,&granularity) || count ||
         !VirtualFree(base,0,0x8000)) ExitProcess(159);
 }
+__declspec(dllimport) int SetConsoleTitleW(const uint16_t *);
+__declspec(dllimport) unsigned GetConsoleTitleW(uint16_t *,unsigned);
+static void check_console_title(void) {
+    uint16_t saved[512],full[32],short_title[4];
+    static const uint16_t title[]=u"Engacer \u00e9";
+    unsigned original=GetConsoleTitleW(saved,512);
+    if (original>=512 || !SetConsoleTitleW(title)) ExitProcess(160);
+    unsigned length=sizeof(title)/sizeof(title[0])-1;
+    int valid=GetConsoleTitleW(full,32)==length && GetConsoleTitleW(short_title,4)==length &&
+              short_title[0]=='E' && short_title[1]=='n' && short_title[2]=='g' && !short_title[3];
+    for (unsigned i=0;i<=length;++i) if (full[i]!=title[i]) valid=0;
+    if (!SetConsoleTitleW(saved) || !valid) ExitProcess(161);
+}
 void entry(void) {
+    check_console_title();
     check_write_watch();
     check_processor_topology();
     check_file_metadata_open();

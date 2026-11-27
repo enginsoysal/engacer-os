@@ -442,6 +442,48 @@ static int MS f_SetThreadStackGuarantee(unsigned *size){
 static void MS f_Sleep(unsigned timeout){sys8(W8_SYS_SLEEP,timeout,0,0,0,0);}
 static int MS f_GetProcessTimes(HANDLE h,FILETIME*a,FILETIME*b,FILETIME*c,FILETIME*d){(void)h;(void)a;(void)b;(void)c;(void)d;last8(50);return 0;}
 static int MS f_GetConsoleMode(HANDLE h,unsigned*mode){if(h<1||h>3||!mode){last8(6);return 0;}*mode=console_mode8[h-1];return 1;}
+static lock142 console_title_lock1411;
+static WCHAR *console_title1411;
+static unsigned console_title_length1411;
+
+static int MS f_SetConsoleTitleW(const WCHAR *title){
+ if(!title){last8(87);return 0;}
+ unsigned length=0;
+ for(;length<32767;++length){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(title+length),sizeof(*title),1,0,0)){
+   last8(998);return 0;
+  }
+  if(!title[length])break;
+ }
+ if(length==32767){last8(87);return 0;}
+ WCHAR *copy=0;
+ if(length){
+  copy=alloc8((length+1)*sizeof(*copy));
+  if(!copy){last8(8);return 0;}
+  memcpy(copy,title,length*sizeof(*copy));
+  copy[length]=0;
+ }
+ lock_enter142(&console_title_lock1411);
+ WCHAR *previous=console_title1411;
+ console_title1411=copy;
+ console_title_length1411=length;
+ lock_leave142(&console_title_lock1411);
+ free8(previous);
+ return 1;
+}
+
+static unsigned MS f_GetConsoleTitleW(WCHAR *out,unsigned capacity){
+ if(!capacity)return 0;
+ lock_enter142(&console_title_lock1411);
+ unsigned length=console_title_length1411,copy=length<capacity?length:capacity-1;
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,(copy+1)*sizeof(*out),2,0,0)){
+  lock_leave142(&console_title_lock1411);last8(998);return 0;
+ }
+ if(copy)memcpy(out,console_title1411,copy*sizeof(*out));
+ out[copy]=0;
+ lock_leave142(&console_title_lock1411);
+ return length;
+}
 static int MS f_SetConsoleMode(HANDLE h,unsigned mode){if(h<1||h>3){last8(6);return 0;}console_mode8[h-1]=mode;return 1;}
 static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){if((h!=2&&h!=3)||!out){last8(6);return 0;}int16_t*data=out;memset(data,0,22);data[0]=120;data[1]=50;data[4]=7;data[7]=119;data[8]=49;data[9]=120;data[10]=50;return 1;}
 static uint64_t console_handlers8[16];static unsigned ignore_console8;
@@ -774,6 +816,7 @@ static const api8 api8_table[]={
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
+ API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),
  API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
