@@ -801,6 +801,48 @@ static unsigned url_scheme_matches1411(const WCHAR *url,unsigned units,const cha
  return i==units&&!scheme[i];
 }
 static unsigned url_separator1411(WCHAR ch){return ch=='/'||ch=='\\';}
+static int url_hex1411(WCHAR value){
+ unsigned c=lower8(value);
+ if(c>='0'&&c<='9')return (int)(c-'0');
+ if(c>='a'&&c<='f')return (int)(c-'a'+10);
+ return -1;
+}
+static int MS f_UrlUnescapeW(WCHAR *url,WCHAR *out,unsigned *capacity,unsigned flags){
+ unsigned inplace=flags&0x00100000u;
+ if(!url||(!inplace&&(!out||!capacity)))return (int)0x80070057u;
+ if(flags&~0x02100000u)return (int)0x80004001u;
+ if(!inplace&&sys8(W8_SYS_ACCESS,(uintptr_t)capacity,sizeof(*capacity),3,0,0))
+  return (int)0x80004003u;
+ WCHAR source[2084],decoded[2084];
+ unsigned length=0;
+ for(;length<2084;++length){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(url+length),sizeof(*url),1,0,0))
+   return (int)0x80004003u;
+  source[length]=url[length];
+  if(!source[length])break;
+ }
+ if(length==2084)return (int)0x80070057u;
+ unsigned size=0,decode=1;
+ for(unsigned i=0;i<length;++i){
+  WCHAR c=source[i];
+  if((flags&0x02000000u)&&(c=='?'||c=='#'))decode=0;
+  if(decode&&c=='%'&&length-i>=3){
+   int high=url_hex1411(source[i+1]),low=url_hex1411(source[i+2]);
+   if(high>=0&&low>=0){c=(WCHAR)((high<<4)|low);i+=2;}
+  }
+  decoded[size++]=c;
+ }
+ decoded[size]=0;
+ if(inplace)out=url;
+ else if(*capacity<=size){*capacity=size+1;return (int)0x80004003u;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,(size+1)*sizeof(*out),2,0,0))
+  return (int)0x80004003u;
+ memcpy(out,decoded,(size+1)*sizeof(*out));
+ if(!inplace)*capacity=size;
+ return 0;
+}
+static int MS f_StrCmpW(const WCHAR *a,const WCHAR *b){return f_wcscmp(a,b);}
+static WCHAR *MS f_StrStrW(const WCHAR *a,const WCHAR *b){return a&&b?f_wcsstr(a,b):0;}
 static int MS f_UrlCanonicalizeW(const WCHAR *url,WCHAR *out,unsigned *capacity,unsigned flags){
  if(!url||!out||!capacity)return (int)0x80070057u;
  if(flags&~0x08000000u)return (int)0x80004001u;
@@ -1189,6 +1231,7 @@ static const api8 api8_table[]={
  API8(GetProcessWindowStation,4),API8(GetUserObjectInformationW,4),
  API8(InSendMessage,4),
  API8(PathAddBackslashW,20),
+ API8(UrlUnescapeW,20),API8(StrCmpW,20),API8(StrStrW,20),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
