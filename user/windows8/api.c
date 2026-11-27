@@ -554,6 +554,12 @@ static int MS f_GetModuleHandleExW(unsigned flags,const WCHAR *name,HANDLE *out)
  if(error)last8(error);
  return !error;
 }
+static void *MS f_RtlPcToFileHeader(const void *address,void **image){
+ if(!image||sys8(W8_SYS_ACCESS,(uintptr_t)image,sizeof(*image),2,0,0))return 0;
+ uint64_t base=0;
+ pe8_module_handle1411(0,(uintptr_t)address,6,0,&base);
+ return *image=(void*)(uintptr_t)base;
+}
 static void *MS f_GetProcAddress(HANDLE module,const char*name){
  if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){void*p=resolve8(provider_names145[(module-0x70000000)/65536],(uintptr_t)name<65536?0:name,(uintptr_t)name<65536?(unsigned)(uintptr_t)name:0);if(guard_address144(p)||guard_address145(p))p=0;if(!p)last8(127);return p;}
 
@@ -722,7 +728,7 @@ static const api8 api8_table[]={
  API8(CreateActCtxW,1),API8(ActivateActCtx,1),API8(DeactivateActCtx,1),API8(ReleaseActCtx,1),
  API8(FindFirstFileExA,1),API8(FindNextFileA,1),
  API8(EventRegister,5),API8(EventUnregister,5),API8(EventWrite,5),API8(EventWriteTransfer,5),
- API8(GetModuleHandleExW,1),
+ API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),
  API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),

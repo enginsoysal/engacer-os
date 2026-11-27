@@ -350,6 +350,7 @@ static void check_event_provider(void) {
 }
 
 __declspec(dllimport) int GetModuleHandleExW(unsigned,const uint16_t *,Handle *);
+__declspec(dllimport) void *RtlPcToFileHeader(const void *,void **);
 __declspec(dllimport) int FreeLibrary(Handle);
 static void check_module_reference(void) {
     static const uint16_t name[]=u"ThreadCallbacks";
@@ -358,6 +359,10 @@ static void check_module_reference(void) {
         !GetModuleHandleExW(6,(const uint16_t *)(uintptr_t)check_module_reference,&handle) ||
         handle!=main)
         ExitProcess(144);
+    void *image=0;
+    if (RtlPcToFileHeader((const void *)(uintptr_t)check_module_reference,&image)!=(void *)(uintptr_t)main ||
+        image!=(void *)(uintptr_t)main || RtlPcToFileHeader((const void *)(uintptr_t)1,&image) || image)
+        ExitProcess(146);
     Handle dll=LoadLibraryA("ThreadCallbacks.dll");
     if (!dll || !GetModuleHandleExW(0,name,&handle) || handle!=dll ||
         !FreeLibrary(dll) || GetModuleHandleW(u"ThreadCallbacks.dll")!=handle ||

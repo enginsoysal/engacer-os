@@ -34,8 +34,10 @@ def optional_probe(out, compiler, source):
                     f"/out:{registry_lib}"], check=True)
     launchers = []
     override = ["-DTRACE_FRAMEWORK_ENVIRONMENT"] if "--framework-env" in sys.argv else []
-    for flags in ([], ["-DTRACE_FRAMEWORK"], ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING"],
-                  ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING", "-DTRACE_PRIVATE_REGISTRY", *override]):
+    runtime = ["-DTRACE_RUNTIME_START"] if "--framework-start" in sys.argv else []
+    hosting = ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING", *runtime]
+    for flags in ([], ["-DTRACE_FRAMEWORK"], hosting,
+                  [*hosting, "-DTRACE_PRIVATE_REGISTRY", *override]):
         subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                         "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
                         *flags, "-c", str(ROOT / "tests/m14/clr_probe1411.c"), "-o", str(obj)],
@@ -55,7 +57,8 @@ def notification_probe(out):
                "WaitForSingleObject CloseHandle ExitProcess GetStdHandle WriteFile "
                "GetCurrentProcess GetCurrentProcessId GetLastError OpenProcess ReadProcessMemory "
                "QueryActCtxW CreateActCtxW ActivateActCtx DeactivateActCtx ReleaseActCtx GetModuleHandleW "
-               "GetModuleFileNameA GetModuleHandleExW FreeLibrary FindFirstFileExA FindNextFileA FindClose "
+               "GetModuleFileNameA GetModuleHandleExW RtlPcToFileHeader FreeLibrary "
+               "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "
                "GetWindowsDirectoryW GetSystemDirectoryW SetLastError HeapSetInformation "
@@ -193,6 +196,17 @@ def main():
         (out / "serial.log").write_text(guest.log(), encoding="utf-8")
 
     dll, launcher, framework_probe, hosting_probe, registry_probe = optional_probe(out, compiler, source)
+    runtime_files = {}
+    windows_hosting_output = None
+    if "--framework-start" in sys.argv:
+        native_reference = out / "framework-start-reference.exe"
+        native_reference.write_bytes(hosting_probe)
+        reference = subprocess.run([str(native_reference)], cwd=out, capture_output=True,
+                                   text=True, check=True, timeout=30)
+        windows_hosting_output = reference.stdout
+        assert "M1411_RUNTIME_START_HRESULT=00000000" in windows_hosting_output
+        runtime_files = {name: (compiler.parent / name).read_bytes()
+                         for name in ("clr.dll", "clrjit.dll", "mscorlib.dll")}
     volume = StoppedDisk(disk, library())
     try:
         volume.put(product + "/Managed.dll", dll)
@@ -241,6 +255,8 @@ def main():
         volume.mkdir(framework_dir)
         framework_binary = (compiler.parent / "mscoreei.dll").read_bytes()
         volume.put(framework_dir + "/mscoreei.dll", framework_binary)
+        for name, binary in runtime_files.items():
+            volume.put(framework_dir + "/" + name, binary)
         volume.put(product + "/7z.exe", hosting_probe)
     finally:
         volume.close()
@@ -336,6 +352,10 @@ def main():
               "framework_environment_selected": "--framework-env" in sys.argv,
               "framework_registry_exit_status": registry_state[2],
               "framework_registry_output": registry_output,
+              "framework_runtime_start_requested": "--framework-start" in sys.argv,
+              "framework_runtime_files": {name: hashlib.sha256(binary).hexdigest()
+                                          for name, binary in runtime_files.items()},
+              "windows_hosting_output": windows_hosting_output,
               "thread_notification_output": notify_output}
     result = json.dumps(report, indent=2) + "\n"
     (out / "results.json").write_text(result, encoding="utf-8")

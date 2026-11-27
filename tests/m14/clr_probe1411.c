@@ -27,6 +27,54 @@ void entry(void) {
 #else
 static const char *volatile shim = "mscoree.dll";
 
+#ifdef TRACE_HOSTING
+typedef struct {uint32_t a;uint16_t b,c;uint8_t d[8];} Guid;
+typedef unsigned (*Release)(void *);
+static void report_hresult(char *report,unsigned length,unsigned result) {
+    static const char hex[]="0123456789abcdef";
+    for (unsigned i=0;i<8;++i) report[length-2-i]=hex[(result>>(i*4))&15];
+    unsigned written;
+    if (!WriteFile(GetStdHandle(-11),report,length,&written,0)) ExitProcess(94);
+}
+#ifdef TRACE_RUNTIME_START
+static unsigned start_runtime(void *meta_host) {
+    static const Guid iid_info={0xbd39d1d2,0xba2f,0x486a,{0x89,0xb0,0xb4,0xb0,0xcb,0x46,0x68,0x91}};
+    static const Guid clsid_host={0x90f1a06e,0x7712,0x4762,{0x86,0xb5,0x7a,0x5e,0xba,0x6b,0xdb,0x02}};
+    static const Guid iid_host={0x90f1a06c,0x7712,0x4762,{0x86,0xb5,0x7a,0x5e,0xba,0x6b,0xdb,0x02}};
+    typedef unsigned (*GetRuntime)(void *,const uint16_t *,const Guid *,void **);
+    typedef unsigned (*GetInterface)(void *,const Guid *,const Guid *,void **);
+    typedef unsigned (*Start)(void *);
+    void **vtable=*(void ***)meta_host;
+    void *info=0,*host=0;
+    static const char get_runtime[]="M1411_GET_RUNTIME_ENTER\n";
+    static const char get_interface[]="M1411_GET_INTERFACE_ENTER\n";
+    static const char start[]="M1411_RUNTIME_START_ENTER\n";
+    unsigned written;
+    WriteFile(GetStdHandle(-11),get_runtime,sizeof(get_runtime)-1,&written,0);
+    unsigned result=((GetRuntime)vtable[3])(meta_host,u"v4.0.30319",&iid_info,&info);
+    char runtime_report[]="M1411_GET_RUNTIME_HRESULT=00000000\n";
+    report_hresult(runtime_report,sizeof(runtime_report)-1,result);
+    if (result&0x80000000u) return result;
+    if (!info) return 97;
+    vtable=*(void ***)info;
+    WriteFile(GetStdHandle(-11),get_interface,sizeof(get_interface)-1,&written,0);
+    result=((GetInterface)vtable[9])(info,&clsid_host,&iid_host,&host);
+    char interface_report[]="M1411_GET_INTERFACE_HRESULT=00000000\n";
+    report_hresult(interface_report,sizeof(interface_report)-1,result);
+    ((Release)vtable[2])(info);
+    if (result&0x80000000u) return result;
+    if (!host) return 98;
+    vtable=*(void ***)host;
+    WriteFile(GetStdHandle(-11),start,sizeof(start)-1,&written,0);
+    result=((Start)vtable[3])(host);
+    char start_report[]="M1411_RUNTIME_START_HRESULT=00000000\n";
+    report_hresult(start_report,sizeof(start_report)-1,result);
+    ((Release)vtable[2])(host);
+    return result;
+}
+#endif
+#endif
+
 #ifdef TRACE_PRIVATE_REGISTRY
 __declspec(dllimport) int VirtualProtect(void *,uint64_t,unsigned,unsigned *);
 __declspec(dllimport) void SetLastError(unsigned);
@@ -112,7 +160,6 @@ void entry(void) {
                                              unsigned,unsigned,Handle);
     __declspec(dllimport) int ReadFile(Handle,void *,unsigned,unsigned *,void *);
     __declspec(dllimport) int CloseHandle(Handle);
-    typedef struct {uint32_t a;uint16_t b,c;uint8_t d[8];} Guid;
     typedef unsigned (*Create)(const Guid *,const Guid *,void **);
     static const Guid clsid = {0x9280188d,0x0e8e,0x4867,{0xb3,0x0c,0x7f,0xa8,0x38,0x84,0xe8,0xde}};
     static const Guid iid = {0xd332db9e,0xb9b3,0x4125,{0x82,0x07,0xa1,0x48,0x84,0xf5,0x32,0x16}};
@@ -137,13 +184,12 @@ void entry(void) {
     void *meta_host = 0;
     unsigned result = create(&clsid,&iid,&meta_host);
     char report[] = "M1411_CLR_CREATE_INSTANCE_HRESULT=00000000\n";
-    static const char hex[] = "0123456789abcdef";
-    for (unsigned i=0;i<8;++i)
-        report[sizeof(report)-3-i]=hex[(result>>(i*4))&15];
-    if (!WriteFile(GetStdHandle(-11),report,sizeof(report)-1,&written,0)) ExitProcess(94);
+    report_hresult(report,sizeof(report)-1,result);
     if (!(result&0x80000000u) && meta_host) {
-        typedef unsigned (*Release)(void *);
         void **vtable = *(void ***)meta_host;
+#ifdef TRACE_RUNTIME_START
+        result=start_runtime(meta_host);
+#endif
         ((Release)vtable[2])(meta_host);
     }
     ExitProcess(result);
