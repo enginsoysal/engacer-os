@@ -67,6 +67,24 @@ size_t largest_free_heap1411(void){
  lock_leave142(&heap_lock142);
  return largest;
 }
+unsigned process_heap_walk1411(heap_walk_entry1411 *entry){
+ lock_enter142(&heap_lock142);
+ check_process_heap1411();
+ const block8 *block=heap8;
+ unsigned status=259;
+ if(entry->data){
+  while(block&&(uintptr_t)(block+1)!=entry->data)block=block->next;
+  if(block)block=block->next;
+  else status=87;
+ }
+ if(block){
+  *entry=(heap_walk_entry1411){.data=(uintptr_t)(block+1),.bytes=(uint32_t)block->size,
+                              .overhead=sizeof(*block),.flags=block->free?0:4};
+  status=0;
+ }
+ lock_leave142(&heap_lock142);
+ return status;
+}
 size_t allocation_size8(const void*p){size_t result=SIZE_MAX;lock_enter142(&heap_lock142);check_process_heap1411();for(block8*b=heap8;b;b=b->next)if((const void*)(b+1)==p&&!b->free){result=b->size;break;}lock_leave142(&heap_lock142);return result;}
 unsigned validate_process_heap1411(const void *pointer){
  lock_enter142(&heap_lock142);

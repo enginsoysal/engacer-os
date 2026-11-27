@@ -28,6 +28,15 @@ void lock_enter142(lock142*);
 void lock_leave142(lock142*);
 void *alloc8(size_t);
 size_t largest_free_heap1411(void);
+typedef struct {
+ uintptr_t data;
+ uint32_t bytes;
+ uint8_t overhead,region;
+ uint16_t flags;
+ uint64_t details[3];
+} heap_walk_entry1411;
+_Static_assert(sizeof(heap_walk_entry1411)==40,"AMD64 PROCESS_HEAP_ENTRY ABI");
+unsigned process_heap_walk1411(heap_walk_entry1411 *);
 void free8(void*);
 size_t allocation_size8(const void*);
 unsigned validate_process_heap1411(const void*);

@@ -1041,7 +1041,7 @@ static const api8 api8_table[]={
  API8(SignalObjectAndWait,1),
  API8(IsThreadAFiber,1),API8(GetThreadTimes,1),
  API8(Beep,1),API8(SetLocalTime,1),
- API8(HeapCompact,1),
+ API8(HeapCompact,1),API8(HeapWalk,1),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14

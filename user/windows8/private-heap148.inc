@@ -74,6 +74,36 @@ static size_t MS f_HeapCompact(HANDLE handle,unsigned flags){
  lock_leave142(&heap_api_lock148);
  return largest;
 }
+static int MS f_HeapWalk(HANDLE handle,heap_walk_entry1411 *entry){
+ if(!entry){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)entry,sizeof(*entry),3,0,0)){last8(998);return 0;}
+ unsigned status;
+ if(handle==PROCESS_HEAP144)status=process_heap_walk1411(entry);
+ else{
+  lock_enter142(&heap_api_lock148);
+  heap148 *heap=heap_find148(handle);
+  status=6;
+  if(heap){
+   check_private_heap1411(heap);
+   status=entry->data?87:259;
+   unsigned following=!entry->data;
+   unsigned region=0;
+   for(const heap_segment148 *segment=heap->segments;segment&&status;segment=segment->next,++region)
+    for(const heap_block148 *block=segment->first;block;block=block->next){
+     if(following){
+      *entry=(heap_walk_entry1411){.data=(uintptr_t)(block+1),
+       .bytes=(uint32_t)(block->free?block->size:block->requested),
+       .overhead=sizeof(*block),.region=(uint8_t)region,.flags=block->free?0:4};
+      status=0;break;
+     }
+     if((uintptr_t)(block+1)==entry->data){following=1;status=259;}
+    }
+  }
+  lock_leave142(&heap_api_lock148);
+ }
+ if(status){last8(status);return 0;}
+ return 1;
+}
 static unsigned validate_private_heap1411(const heap148 *heap,const void *pointer){
  size_t remaining=heap->committed;
  unsigned found=!pointer;
