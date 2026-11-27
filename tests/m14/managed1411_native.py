@@ -85,6 +85,31 @@ def notification_probe(out):
     return dll.read_bytes(), exe.read_bytes()
 
 
+def provision_registry(volume, product, include_policy):
+    principal = b"/Machine/64"
+    framework = rb"Software\Microsoft\.NETFramework"
+
+    def digest(value):
+        return hashlib.sha256(value).hexdigest()[:32]
+
+    def put_value(key, name, text):
+        canonical_key, canonical_name = key.lower(), name.lower()
+        folder = product
+        for segment in (".Engacer", "Registry", digest(principal), "k" + digest(canonical_key)):
+            folder += "/" + segment
+            volume.mkdir(folder)
+        volume.put(folder + "/$key", struct.pack("<QQ256s768s768s",
+                   0x314B52454734314D, 0, principal, canonical_key, key))
+        data = (text + "\0").encode("utf-16le")
+        volume.put(folder + "/v" + digest(canonical_name),
+                   struct.pack("<QII256s768s256s256s", 0x315652454734314D,
+                               1, len(data), principal, canonical_key, canonical_name, name) + data)
+
+    put_value(framework, b"InstallRoot", "C:\\Windows\\Microsoft.NET\\Framework64\\")
+    if include_policy:
+        put_value(framework + rb"\policy\v4.0", b"30319", "30319-30319")
+
+
 def main():
     stage = ROOT / "build/m14-native/stage11"
     out = stage / "clr-fixture"
@@ -233,22 +258,7 @@ def main():
     try:
         # Seed the stopped test image as an installation receipt. Running apps
         # retain the existing restriction against machine-registry writes.
-        principal = b"/Machine/64"
-        key = b"Software\\Microsoft\\.NETFramework"
-        name = b"InstallRoot"
-        canonical_key, canonical_name = key.lower(), name.lower()
-        def digest(value):
-            return hashlib.sha256(value).hexdigest()[:32]
-        folder = product
-        for segment in (".Engacer", "Registry", digest(principal), "k" + digest(canonical_key)):
-            folder += "/" + segment
-            volume.mkdir(folder)
-        volume.put(folder + "/$key", struct.pack("<QQ256s768s768s",
-                   0x314B52454734314D, 0, principal, canonical_key, key))
-        data = ("C:\\Windows\\Microsoft.NET\\Framework64\\\0").encode("utf-16le")
-        volume.put(folder + "/v" + digest(canonical_name),
-                   struct.pack("<QII256s768s256s256s", 0x315652454734314D,
-                               1, len(data), principal, canonical_key, canonical_name, name) + data)
+        provision_registry(volume, product, "--framework-policy" in sys.argv)
         volume.put(product + "/7z.exe", registry_probe)
     finally:
         volume.close()
@@ -312,6 +322,7 @@ def main():
               "framework_runtime_file_sha256": hashlib.sha256(framework_binary).hexdigest(),
               "framework_hosting_exit_status": host_state[2],
               "framework_hosting_output": host_output,
+              "framework_policy_seeded": "--framework-policy" in sys.argv,
               "framework_registry_exit_status": registry_state[2],
               "framework_registry_output": registry_output,
               "thread_notification_output": notify_output}
