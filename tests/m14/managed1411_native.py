@@ -77,6 +77,7 @@ def notification_probe(out):
                "GetDiskFreeSpaceA GetDiskFreeSpaceW "
                "CreateFileMappingW MapViewOfFile FlushViewOfFile UnmapViewOfFile "
                "SearchPathW GetNLSVersionEx GetSystemDefaultLCID SetNamedPipeHandleState TransactNamedPipe "
+               "CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatus "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

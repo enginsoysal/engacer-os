@@ -488,6 +488,9 @@ static void MS f_DeleteCriticalSection(critical8*c){if(c->owner||c->recursion)fa
 #include "process-snapshot148.inc"
 #endif
 #include "sync142.inc"
+#ifdef ENGINE_M14
+#include "completion-port1411.inc"
+#endif
 static unsigned MS f_ResumeThread(HANDLE h){int64_t result=(int64_t)sys8(W8_SYS_THREAD_RESUME,h,0,0,0,0);if(result<0)last8(6);return (unsigned)result;}
 static void actctx_thread_exit1411(void);
 static NORETURN void MS f_ExitThread(unsigned code){if(sys8(W8_SYS_THREAD_BEGIN_EXIT,0,0,0,0,0)==1)pe8_exit(code);cleanup_thread144();pe8_thread_detach();
@@ -968,6 +971,7 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),
  API8(PeekNamedPipe,1),API8(SetNamedPipeHandleState,1),API8(TransactNamedPipe,1),
+ API8(CreateIoCompletionPort,1),API8(PostQueuedCompletionStatus,1),API8(GetQueuedCompletionStatus,1),
  API8(FlushViewOfFile,1),
  API8(SearchPathW,1),
  API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),

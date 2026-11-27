@@ -750,7 +750,32 @@ static void check_nls_version(void){
        GetNLSVersionEx(1,0,0)||GetLastError()!=87)
         ExitProcess(219);
 }
+__declspec(dllimport) Handle CreateIoCompletionPort(Handle,Handle,uintptr_t,unsigned);
+__declspec(dllimport) int PostQueuedCompletionStatus(Handle,unsigned,uintptr_t,void *);
+__declspec(dllimport) int GetQueuedCompletionStatus(Handle,unsigned *,uintptr_t *,void **,unsigned);
+static unsigned completion_sender(void *context){
+    Handle port=(Handle)(uintptr_t)context;
+    if(!PostQueuedCompletionStatus(port,19,UINT64_C(0x1234567887654321),(void *)1)||
+       !PostQueuedCompletionStatus(port,23,41,0))ExitProcess(226);
+    return 0;
+}
+static void check_completion_port(void){
+    Handle port=CreateIoCompletionPort((Handle)(uintptr_t)-1,0,0,0);
+    unsigned bytes;
+    uintptr_t key;
+    void *overlapped=(void *)1;
+    if(!port||GetQueuedCompletionStatus(port,&bytes,&key,&overlapped,0)||
+       GetLastError()!=258||overlapped)ExitProcess(227);
+    Handle thread=CreateThread(0,0,completion_sender,(void *)(uintptr_t)port,0,0);
+    if(!thread||!GetQueuedCompletionStatus(port,&bytes,&key,&overlapped,4000)||
+       bytes!=19||key!=UINT64_C(0x1234567887654321)||overlapped!=(void *)1||
+       !GetQueuedCompletionStatus(port,&bytes,&key,&overlapped,4000)||
+       bytes!=23||key!=41||overlapped)ExitProcess(228);
+    if(WaitForSingleObject(thread,4000)||!CloseHandle(thread)||!CloseHandle(port)||
+       PostQueuedCompletionStatus(port,0,0,0)||GetLastError()!=6)ExitProcess(229);
+}
 void entry(void) {
+    check_completion_port();
     check_nls_version();
     check_search_path();
     check_mapping_flush();
