@@ -793,7 +793,16 @@ static void check_thread_locale(void){
        !SetThreadLocale(initial))
         ExitProcess(232);
 }
+__declspec(dllimport) int ProcessIdToSessionId(unsigned,unsigned *);
+static void check_process_session(void){
+    unsigned session=0xffffffffu;
+    if(!ProcessIdToSessionId(GetCurrentProcessId(),&session)||session==0xffffffffu)
+        ExitProcess(233);
+    if(ProcessIdToSessionId(0xffffffffu,&session)||GetLastError()!=87)
+        ExitProcess(234);
+}
 void entry(void) {
+    check_process_session();
     FlushProcessWriteBuffers();
     check_thread_locale();
     check_completion_port();

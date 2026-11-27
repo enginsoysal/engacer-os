@@ -14,12 +14,28 @@ static uint64_t new_process_handle142(unsigned object,unsigned kind){
 }
 static int64_t close_process_handle142(uint64_t handle){int slot=process_handle_slot142(handle);if(slot<0)return -1;process_handle142*h=spaces142[active_space142]->handles+slot;unsigned object=h->object;h->live=0;--process_objects142[object].refs;drop_process_object142(object);return 0;}
 #ifdef ENGINE_M14
+static int64_t query_process_space1411(unsigned pid){
+ if(!pid)return -87;
+ for(unsigned i=0;i<SPACES142;++i){
+  const private_space142 *space=spaces142[i];
+  if(!space)continue;
+  const process_object142 *object=process_objects142+space->object;
+  if(!object->live||object->pid!=pid)continue;
+  return equal8(space->named_owner1410,spaces142[active_space142]->named_owner1410)?
+         (int64_t)i:-5;
+ }
+ return -87;
+}
 static int64_t open_process148(unsigned pid,unsigned access,unsigned inherit){
  if(!pid)return -87;if(inherit||access&~0x101410u)return -50;
- for(unsigned i=0;i<SPACES142;++i){private_space142*p=spaces142[i];if(!p)continue;process_object142*o=process_objects142+p->object;if(o->pid!=pid||!o->live)continue;if(!equal8(p->named_owner1410,spaces142[active_space142]->named_owner1410))return -5;
-  if((access&0x10u)&&i!=active_space142)return -50;
-  uint64_t handle=new_process_handle142(p->object,1);if(!handle)return -8;int slot=process_handle_slot142(handle);spaces142[active_space142]->handles[slot].access=access;return (int64_t)handle;
- }return -87;
+ int64_t target=query_process_space1411(pid);
+ if(target<0)return target;
+ if((access&0x10u)&&target!=active_space142)return -50;
+ uint64_t handle=new_process_handle142(spaces142[target]->object,1);
+ if(!handle)return -8;
+ int slot=process_handle_slot142(handle);
+ spaces142[active_space142]->handles[slot].access=access;
+ return (int64_t)handle;
 }
 static int64_t process_self_access1411(uint64_t handle,unsigned access){
  if(handle==UINT64_MAX)return 0;

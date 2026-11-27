@@ -663,6 +663,14 @@ static int64_t dispatch8(trap_frame*f){
   if(b==4)return d||e?-87:read_process_memory1411(a,c);
   if(b==5)return c||d||e?-87:flush_process_instructions1411(a);
   if(b==6)return e?-87:process_job_membership1411(a,c,d);
+  if(b==7){
+   if(a>UINT32_MAX||!c||d||e)return -87;
+   int64_t target=query_process_space1411((unsigned)a);
+   if(target<0)return target;
+   // All Windows processes run in the interactive desktop session.
+   const uint32_t session=1;
+   return user8(c,(void *)&session,sizeof(session),1)?-998:0;
+  }
   _Static_assert(SPACES142==W8_PROCESS_SNAPSHOT_MAX148,"Process inventory must cover every Windows space");
   if(c||d||e||b>1)return -87;
   if(b==1){if(string8(a,path,256))return -998;if(!path_content1410(path))return -5;unsigned error=child_image142(path);if(error)return -(int64_t)error;
