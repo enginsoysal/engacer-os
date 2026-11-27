@@ -54,7 +54,7 @@ def notification_probe(out):
     imports = ("LoadLibraryA GetProcAddress DisableThreadLibraryCalls CreateThread "
                "WaitForSingleObject CloseHandle ExitProcess GetStdHandle WriteFile "
                "GetCurrentProcess GetCurrentProcessId GetLastError OpenProcess ReadProcessMemory "
-               "QueryActCtxW GetModuleHandleW "
+               "QueryActCtxW CreateActCtxW ActivateActCtx DeactivateActCtx ReleaseActCtx GetModuleHandleW "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "
                "GetWindowsDirectoryW GetSystemDirectoryW SetLastError HeapSetInformation "

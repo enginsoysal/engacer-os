@@ -104,7 +104,31 @@ static void check_process_memory(void) {
         ExitProcess(75);
     if (!CloseHandle(read_grant) || !CloseHandle(query_grant)) ExitProcess(76);
 }
+__declspec(dllimport) Handle CreateActCtxW(const void *);
+__declspec(dllimport) int ActivateActCtx(Handle,uint64_t *);
+__declspec(dllimport) int DeactivateActCtx(unsigned,uint64_t);
+__declspec(dllimport) void ReleaseActCtx(Handle);
+
+static void check_activation_stack(void) {
+    struct {
+        unsigned size, flags;
+        const uint16_t *source;
+        uint16_t arch, language;
+        const void *directory, *resource, *application;
+        Handle module;
+    } input = {sizeof(input), 0, 0, 0, 0, 0, 0, 0, 0};
+    if (CreateActCtxW(&input)!=(Handle)(uintptr_t)-1 || GetLastError()!=87)
+        ExitProcess(135);
+    uint64_t first=0, second=0;
+    if (!ActivateActCtx(0,&first) || !ActivateActCtx(0,&second) ||
+        !first || !second || first==second ||
+        !DeactivateActCtx(0,second) || !DeactivateActCtx(0,first))
+        ExitProcess(136);
+    ReleaseActCtx(0);
+}
+
 static void check_activation_context(void) {
+    check_activation_stack();
     uint64_t size = 0;
     unsigned char output[64];
     Handle image = GetModuleHandleW(0);
