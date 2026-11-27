@@ -18,6 +18,13 @@ __declspec(dllexport) unsigned callback_counts(void) {
 typedef uint64_t Handle;
 typedef unsigned (*Count)(void);
 
+__declspec(dllimport) unsigned GetSystemDefaultLCID(void);
+__declspec(dllimport) unsigned GetUserDefaultLCID(void);
+__declspec(dllimport) uint16_t GetSystemDefaultLangID(void);
+__declspec(dllimport) uint16_t GetUserDefaultLangID(void);
+__declspec(dllimport) unsigned GetWindowsDirectoryW(uint16_t *, unsigned);
+__declspec(dllimport) unsigned GetSystemDirectoryW(uint16_t *, unsigned);
+__declspec(dllimport) void SetLastError(unsigned);
 __declspec(dllimport) Handle GetProcessHeap(void);
 __declspec(dllimport) Handle HeapCreate(unsigned, uint64_t, uint64_t);
 __declspec(dllimport) int HeapDestroy(Handle);
@@ -76,6 +83,18 @@ static void check_activation_context(void) {
     if (!QueryActCtxW(16, (Handle)(uintptr_t)check_process_memory, 0, 5,
                      output, sizeof(output), &size) || size != 12) ExitProcess(64);
 }
+static void check_locale_and_directory(void) {
+    if ((GetSystemDefaultLCID() & 0xffff) != GetSystemDefaultLangID() ||
+        (GetUserDefaultLCID() & 0xffff) != GetUserDefaultLangID()) ExitProcess(41);
+    uint16_t windows[260], system[260], too_small = 0x1234;
+    unsigned length = GetWindowsDirectoryW(windows, 260);
+    unsigned system_length = GetSystemDirectoryW(system, 260);
+    if (!length || length >= 260 || system_length != length + 9 ||
+        GetWindowsDirectoryW(&too_small, 1) != length + 1 ||
+        too_small != 0x1234 || windows[length] || system[system_length]) ExitProcess(42);
+    for (unsigned i = 0; i < length; ++i)
+        if (system[i] != windows[i]) ExitProcess(43);
+}
 static void check_heap(void) {
     Handle process = GetProcessHeap();
     Handle private_heap = HeapCreate(0, 4096, 0);
@@ -87,12 +106,15 @@ static void check_heap(void) {
     if (!HeapValidate(process, 0, a) || !HeapValidate(process, 0, 0) ||
         !HeapValidate(private_heap, 0, b) || !HeapValidate(private_heap, 0, c) ||
         !HeapValidate(private_heap, 0, 0)) ExitProcess(53);
-    if (HeapValidate(private_heap, 0, a) || HeapValidate(process, 0, b)) ExitProcess(54);
+    SetLastError(0xad25u);
+    if (HeapValidate(private_heap, 0, a) || HeapValidate(process, 0, b) ||
+        GetLastError() != 0xad25u) ExitProcess(54);
     if (!HeapFree(process, 0, a) || !HeapFree(private_heap, 0, b) ||
         !HeapFree(private_heap, 0, c) || !HeapValidate(private_heap, 0, 0) ||
         !HeapDestroy(private_heap)) ExitProcess(55);
 }
 void entry(void) {
+    check_locale_and_directory();
     check_heap();
     check_process_memory();
     check_activation_context();
@@ -106,7 +128,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, 0, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_HEAP_PROCESS_AND_ACTIVATION_CONTEXT_PASS\n";
+    static const char success[] = "M1411_LOCALE_DIRECTORY_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
