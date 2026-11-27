@@ -12,5 +12,19 @@ static int pipe_read147(HANDLE h,void*out,unsigned size,unsigned*got){unsigned n
 static int pipe_write147(HANDLE h,const void*data,unsigned size,unsigned*written){unsigned at=0;do{unsigned n=size-at;if(n>4096)n=4096;int64_t result=pipe_api147(WPIPE_WRITE147,h,(uint64_t)(uintptr_t)data+at,n);if(result<0){*written=at;return 0;}if(n&&!result){*written=at;last8(29);return 0;}at+=(unsigned)result;}while(at<size);*written=at;return 1;}
 static int MS f_SetStdHandle(int32_t which,HANDLE value){unsigned at=which==-10?0:which==-11?1:which==-12?2:3;if(at==3){last8(87);return 0;}__atomic_store_n(std_handles147+at,value,__ATOMIC_RELEASE);return 1;}
 static unsigned MS f_GetFileType(HANDLE h){if(console_slot1411(h)>=0)return 2;if(pipe_handle147(h))return pipe_api147(WPIPE_QUERY147,h,0,0)<0?0:3;int64_t result=(int64_t)sys8(W8_SYS_FILE_OP143,h,4,0,0,0);if(result<0){last8((unsigned)-result);return 0;}return 1;}
+static int MS f_PeekNamedPipe(HANDLE handle,void *buffer,unsigned bytes,
+                              unsigned *read,unsigned *available,unsigned *left){
+ if((read&&sys8(W8_SYS_ACCESS,(uintptr_t)read,sizeof(*read),2,0,0))||
+    (available&&sys8(W8_SYS_ACCESS,(uintptr_t)available,sizeof(*available),2,0,0))||
+    (left&&sys8(W8_SYS_ACCESS,(uintptr_t)left,sizeof(*left),2,0,0))){
+  last8(998);return 0;
+ }
+ int64_t result=pipe_api147(WPIPE_PEEK1411,handle,(uintptr_t)buffer,bytes);
+ if(result<0)return 0;
+ if(read)*read=(unsigned)result;
+ if(available)*available=(unsigned)((uint64_t)result>>32);
+ if(left)*left=0;
+ return 1;
+}
 
 static unsigned MS f_GetPriorityClass(HANDLE process){if((int64_t)sys8(W8_SYS_PROCESS_ID,process,0,0,0,0)<0){last8(6);return 0;}return 0x20u;}

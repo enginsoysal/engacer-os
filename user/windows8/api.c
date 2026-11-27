@@ -31,6 +31,17 @@ static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()
 #endif
 static unsigned MS f_lstrlenA(const char*text){return len8(text);}
 static unsigned lower8(unsigned c){return c>='A'&&c<='Z'?c+32:c;}
+static int MS f_WaitNamedPipeW(const WCHAR *name,unsigned timeout){
+ static const char local[]="\\\\.\\pipe\\";
+ (void)timeout;
+ if(!name){last8(87);return 0;}
+ for(unsigned i=0;i<sizeof(local);++i){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+i),sizeof(*name),1,0,0)){last8(998);return 0;}
+  if(!local[i]){last8(name[i]?2:87);return 0;}
+  if(lower8(name[i])!=(unsigned char)local[i]){last8(161);return 0;}
+ }
+ return 0;
+}
 static void widecopy8(WCHAR*out,const WCHAR*in,unsigned cap){unsigned n=0;while(n+1<cap&&in&&in[n]){out[n]=in[n];++n;}if(cap)out[n]=0;}
 static void winpath8(const char*native,char*out,unsigned cap){
 #ifdef ENGINE_M14
@@ -866,7 +877,9 @@ static const api8 api8_table[]={
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),
+ API8(PeekNamedPipe,1),
 #endif
+ API8(WaitNamedPipeW,1),
  API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),

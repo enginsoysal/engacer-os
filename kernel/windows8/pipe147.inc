@@ -47,6 +47,17 @@ static int64_t pipe_call147(uint64_t operation,uint64_t a,uint64_t b,uint64_t c,
  if(operation==WPIPE_CLOSE147)return b||c?-87:-(int64_t)pipe_close147(process,a);
  if(operation==WPIPE_QUERY147)return b||c?-87:(int64_t)cap->inherit;
  if(operation==WPIPE_FLAGS147){if(b&~1u||c&~1u)return -87;cap->inherit=(cap->inherit&~(unsigned)b)|((unsigned)c&(unsigned)b);return 0;}
+ if(operation==WPIPE_PEEK1411){
+  if(cap->kind!=1||!(cap->access&1))return -5;
+  pipe_object147 *o=pipe_objects147[cap->object];
+  if(!o->count&&!o->writers)return -109;
+  unsigned count=!b?0:c<o->count?(unsigned)c:o->count;
+  unsigned first=PIPE_CAPACITY147-o->head;
+  if(first>count)first=count;
+  if(count&&(!user_range8(b,count)||user8(b,o->data+o->head,first,1)||
+             (count>first&&user8(b+first,o->data,count-first,1))))return -998;
+  return (int64_t)(((uint64_t)o->count<<32)|count);
+ }
  if(operation!=WPIPE_READ147&&operation!=WPIPE_WRITE147)return -87;
  if(c>4096)return -87;unsigned required=operation==WPIPE_READ147?1u:2u;if(cap->kind!=required||!(cap->access&required))return -5;if(!c)return 0;pipe_object147*o=pipe_objects147[cap->object];unsigned n=(unsigned)c;
  if(operation==WPIPE_READ147){

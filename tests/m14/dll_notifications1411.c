@@ -478,7 +478,24 @@ static void check_virtual_lock(void) {
     if (!VirtualUnlock(pages,4096) || !VirtualLock(pages+4095,2) ||
         !VirtualUnlock(pages,8192) || !VirtualFree(pages,0,0x8000)) ExitProcess(170);
 }
+__declspec(dllimport) int WaitNamedPipeW(const uint16_t *,unsigned);
+__declspec(dllimport) int CreatePipe(Handle *,Handle *,void *,unsigned);
+__declspec(dllimport) int PeekNamedPipe(Handle,void *,unsigned,unsigned *,unsigned *,unsigned *);
+static void check_pipe_peek(void) {
+    if (WaitNamedPipeW(u"\\\\.\\PIPE\\engacer-absent-c4fe9171",0xffffffffu) ||
+        GetLastError()!=2 || WaitNamedPipeW(u"ordinary.txt",1) || GetLastError()!=161)
+        ExitProcess(171);
+    Handle read,write;
+    unsigned copied,available;
+    char peek[3],payload[4];
+    if (!CreatePipe(&read,&write,0,0) || !WriteFile(write,"pipe",4,&copied,0) || copied!=4 ||
+        !PeekNamedPipe(read,peek,3,&copied,&available,0) || copied!=3 || available!=4 ||
+        peek[0]!='p' || peek[2]!='p' ||
+        !ReadFile(read,payload,4,&copied,0) || copied!=4 || payload[3]!='e' ||
+        !CloseHandle(write) || !CloseHandle(read)) ExitProcess(172);
+}
 void entry(void) {
+    check_pipe_peek();
     check_virtual_lock();
     check_job_query();
     check_console_title();
