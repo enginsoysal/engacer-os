@@ -707,6 +707,7 @@ static void check_disk_space(void){
 }
 __declspec(dllimport) Handle CreateFileMappingW(Handle,void *,unsigned,unsigned,unsigned,const uint16_t *);
 __declspec(dllimport) void *MapViewOfFile(Handle,unsigned,unsigned,unsigned,uint64_t);
+__declspec(dllimport) void *MapViewOfFileEx(Handle,unsigned,unsigned,unsigned,uint64_t,void *);
 __declspec(dllimport) int FlushViewOfFile(const void *,uint64_t);
 __declspec(dllimport) int UnmapViewOfFile(void *);
 static void check_mapping_flush(void){
@@ -714,7 +715,12 @@ static void check_mapping_flush(void){
     if (!map) ExitProcess(210);
     char *writer=MapViewOfFile(map,2,0,0,4096);
     const char *reader=MapViewOfFile(map,4,0,0,4096);
-    if (!writer || !reader || !CloseHandle(map)) ExitProcess(211);
+    if (!writer || !reader) ExitProcess(211);
+    if(MapViewOfFileEx(map,4,0,0,4096,writer)||GetLastError()!=487)
+        ExitProcess(240);
+    if(!UnmapViewOfFile((void *)reader)||
+       MapViewOfFileEx(map,4,0,0,4096,(void *)reader)!=reader||!CloseHandle(map))
+        ExitProcess(241);
     writer[17]='z';
     if (!FlushViewOfFile(writer+17,0) || reader[17]!='z' ||
         FlushViewOfFile(writer,4097) || GetLastError()!=487) ExitProcess(212);

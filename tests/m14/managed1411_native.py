@@ -75,7 +75,7 @@ def notification_probe(out):
                "SwitchToThread GetTickCount ResumeThread "
                "EnumTimeFormatsW EnumCalendarInfoExW GetCalendarInfoW "
                "GetDiskFreeSpaceA GetDiskFreeSpaceW "
-               "CreateFileMappingW MapViewOfFile FlushViewOfFile UnmapViewOfFile "
+               "CreateFileMappingW MapViewOfFile MapViewOfFileEx FlushViewOfFile UnmapViewOfFile "
                "SearchPathW GetNLSVersionEx GetSystemDefaultLCID SetNamedPipeHandleState TransactNamedPipe "
                "CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatus "
                "GetThreadLocale SetThreadLocale FlushProcessWriteBuffers ProcessIdToSessionId "
