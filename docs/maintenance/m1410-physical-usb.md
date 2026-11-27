@@ -1,8 +1,9 @@
 # M14.10 physical USB boot report
 
 On 27 November 2026 the owner reported a black screen after attempting a
-physical USB boot. The machine model, UEFI version, Secure Boot state,
-downloaded artifact and USB writer settings have yet to be established.
+physical USB boot. The owner identified a Dell Precision 7520 and reported writing both the
+ISO and IMG with Rufus. The UEFI version, Secure Boot state
+and exact Rufus write mode have yet to be established.
 The last visible output is unknown beyond the reported black screen.
 
 M14.10 release media is unsigned and the published qualification used
