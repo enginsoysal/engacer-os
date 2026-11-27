@@ -38,6 +38,31 @@ def optional_probe(out, compiler, source):
     return dll.read_bytes(), *launchers
 
 
+def notification_probe(out):
+    source = ROOT / "tests/m14/dll_notifications1411.c"
+    definition = out / "notify-kernel32.def"
+    lib = out / "notify-kernel32.lib"
+    imports = ("LoadLibraryA GetProcAddress DisableThreadLibraryCalls CreateThread "
+               "WaitForSingleObject CloseHandle ExitProcess GetStdHandle WriteFile")
+    definition.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(imports.split()) + "\n",
+                          encoding="ascii")
+    subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}", f"/out:{lib}"],
+                   check=True)
+    dll = out / "notify.dll"
+    exe = out / "notify.exe"
+    obj = out / "notify.obj"
+    for image, flags, options in (
+        (dll, ["-DNOTIFICATION_DLL"], ["/dll", "/entry:dll_entry"]),
+        (exe, [], ["/subsystem:console", "/entry:entry", str(lib)]),
+    ):
+        subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
+                        "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
+                        *flags, "-c", str(source), "-o", str(obj)], check=True)
+        subprocess.run(["lld-link", "/nodefaultlib", "/timestamp:0", "/dynamicbase", "/fixed:no",
+                        f"/out:{image}", str(obj), *options], check=True)
+    return dll.read_bytes(), exe.read_bytes()
+
+
 def main():
     stage = ROOT / "build/m14-native/stage11"
     out = stage / "clr-fixture"
@@ -148,7 +173,29 @@ def main():
         assert shim_state[0] == 3 and "Mapped original image: mscoree.dll" in shim_output, (
             shim_state, shim_message, shim_output)
         assert "Unsupported import:" in shim_output, shim_output
+        assert "Unsupported import: KERNEL32.dll!DisableThreadLibraryCalls" not in shim_output
         (out / "framework-serial.log").write_text(guest.log(), encoding="utf-8")
+
+    notify_dll, notify_app = notification_probe(out)
+    volume = StoppedDisk(disk, library())
+    try:
+        for name in ("NoThreadCallbacks.dll", "ThreadCallbacks.dll"):
+            volume.put(product + "/" + name, notify_dll)
+        volume.put(product + "/7z.exe", notify_app)
+    finally:
+        volume.close()
+
+    with boot("dll-notifications") as guest:
+        pointer = desktop(guest)
+        start = len(guest.log())
+        pointer.desktop(12005, True, settle=False)
+        guest.wait("M8_JOB_DONE", start, 180)
+        pointer.drain()
+        notify_state, notify_message, notify_output = output(guest)
+        assert notify_state[0] == 2 and notify_state[2] == 0, (
+            notify_state, notify_message, notify_output)
+        assert "M1411_THREAD_CALLBACK_OPT_OUT_PASS" in notify_output, notify_output
+        (out / "notify-serial.log").write_text(guest.log(), encoding="utf-8")
 
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],
               "iso_sha256": meta["artifacts"]["EngacerOS-M14STAGE11.iso"]["sha256"],
@@ -159,7 +206,8 @@ def main():
               "malformed_directory_message": invalid_message,
               "optional_probe_output": optional_output,
               "framework_shim_sha256": hashlib.sha256(framework_shim).hexdigest(),
-              "framework_shim_output": shim_output}
+              "framework_shim_output": shim_output,
+              "thread_notification_output": notify_output}
     result = json.dumps(report, indent=2) + "\n"
     (out / "results.json").write_text(result, encoding="utf-8")
     print(result, end="")
