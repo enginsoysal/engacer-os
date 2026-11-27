@@ -42,6 +42,7 @@ static unsigned system_candidate141(const char *name,char *path){
 }
 #endif
 #include "resource144.inc"
+#include "actctx-loader1411.inc"
 static uint64_t load141(const char*,unsigned,unsigned*);
 static uint64_t dependency141(int owner,const char*name){
  if(owner<0||!leaf141(name))return 0;uint64_t found=pe8_module(name);
