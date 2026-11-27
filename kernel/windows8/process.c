@@ -630,6 +630,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_PROCESSES148:{
   if(b==2)return e?-87:open_process148((unsigned)a,(unsigned)c,(unsigned)d);
   if(b==3)return d||e?-87:process_image148(a,c);
+  if(b==4)return d||e?-87:read_process_memory1411(a,c);
   _Static_assert(SPACES142==W8_PROCESS_SNAPSHOT_MAX148,"Process inventory must cover every Windows space");
   if(c||d||e||b>1)return -87;
   if(b==1){if(string8(a,path,256))return -998;if(!path_content1410(path))return -5;unsigned error=child_image142(path);if(error)return -(int64_t)error;

@@ -40,6 +40,13 @@ static int MS f_GetExitCodeProcess(HANDLE handle,unsigned*code){if(!code){last8(
 static unsigned MS f_GetProcessId(HANDLE handle){int64_t id=(int64_t)sys8(W8_SYS_PROCESS_ID,handle,0,0,0,0);if(id<0){last8(id==-1?6:(unsigned)-id);return 0;}return (unsigned)id;}
 #ifdef ENGINE_M14
 static HANDLE MS f_OpenProcess(unsigned access,int inherit,unsigned pid){int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,pid,2,access,inherit!=0,0);if(result<0){last8((unsigned)-result);return 0;}return(HANDLE)result;}
+static int MS f_ReadProcessMemory(HANDLE handle,const void*source,void*destination,size_t bytes,size_t*transferred){
+ w8_process_read1411 request={(uint64_t)(uintptr_t)source,(uint64_t)(uintptr_t)destination,
+                              bytes,(uint64_t)(uintptr_t)transferred};
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,handle,4,(uint64_t)(uintptr_t)&request,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
 static int MS f_QueryFullProcessImageNameW(HANDLE handle,unsigned flags,WCHAR*out,unsigned*capacity){
  if(!capacity||!out){last8(87);return 0;}if(flags){last8(flags==1?50:87);return 0;}if(sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)capacity,4,3,0,0)||*capacity>INT32_MAX||(*capacity&&sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)out,(uint64_t)*capacity*2,2,0,0))){last8(998);return 0;}
  char native[256],windows[512];int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,handle,3,(uint64_t)(uintptr_t)native,0,0);if(result<0){last8((unsigned)-result);return 0;}winpath8(native,windows,512);WCHAR wide[512];int count=utf8_to16(windows,wide,512);if(count<0){last8(1113);return 0;}if((unsigned)count>=*capacity){last8(122);return 0;}memcpy(out,wide,((unsigned)count+1)*2);*capacity=(unsigned)count;return 1;

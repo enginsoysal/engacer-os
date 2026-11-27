@@ -15,10 +15,54 @@ static uint64_t new_process_handle142(unsigned object,unsigned kind){
 static int64_t close_process_handle142(uint64_t handle){int slot=process_handle_slot142(handle);if(slot<0)return -1;process_handle142*h=spaces142[active_space142]->handles+slot;unsigned object=h->object;h->live=0;--process_objects142[object].refs;drop_process_object142(object);return 0;}
 #ifdef ENGINE_M14
 static int64_t open_process148(unsigned pid,unsigned access,unsigned inherit){
- if(!pid)return -87;if(inherit||access&~0x101400u)return -50;
+ if(!pid)return -87;if(inherit||access&~0x101410u)return -50;
  for(unsigned i=0;i<SPACES142;++i){private_space142*p=spaces142[i];if(!p)continue;process_object142*o=process_objects142+p->object;if(o->pid!=pid||!o->live)continue;if(!equal8(p->named_owner1410,spaces142[active_space142]->named_owner1410))return -5;
+  if((access&0x10u)&&i!=active_space142)return -50;
   uint64_t handle=new_process_handle142(p->object,1);if(!handle)return -8;int slot=process_handle_slot142(handle);spaces142[active_space142]->handles[slot].access=access;return (int64_t)handle;
  }return -87;
+}
+static int64_t process_self_read1411(uint64_t handle){
+ if(handle==UINT64_MAX)return 0;
+ int slot=process_handle_slot142(handle);
+ if(slot<0)return -6;
+ const private_space142 *space=spaces142[active_space142];
+ const process_handle142 *grant=space->handles+slot;
+ if(grant->kind!=1)return -6;
+ if(!(grant->access&0x10u))return -5;
+ return grant->object==space->object?0:-50;
+}
+static unsigned readable_process_range1411(uint64_t address,uint64_t bytes,unsigned write){
+ if(!bytes)return 1;
+ if(!user_range8(address,bytes))return 0;
+ for(uint64_t page=address&~UINT64_C(4095);page<address+bytes;page+=4096){
+  uint64_t *entry=pte8(page,0);
+  if(!entry||!(*entry&(1|RESERVED141))||(write&&!(*entry&2)))return 0;
+ }
+ return 1;
+}
+static int64_t read_process_memory1411(uint64_t handle,uint64_t request){
+ int64_t result=process_self_read1411(handle);
+ if(result)return result;
+ w8_process_read1411 r;
+ if(user8(request,&r,sizeof(r),0))return -998;
+ uint64_t copied=0;
+ if(r.transferred&&user8(r.transferred,&copied,sizeof(copied),1))return -998;
+ if(!readable_process_range1411(r.source,r.bytes,0)||
+    !readable_process_range1411(r.destination,r.bytes,1))return -299;
+ unsigned reverse=r.destination>r.source&&r.destination-r.source<r.bytes;
+ uint8_t scratch[256];
+ while(copied<r.bytes){
+  uint64_t remaining=r.bytes-copied;
+  unsigned chunk=remaining>sizeof(scratch)?sizeof(scratch):(unsigned)remaining;
+  uint64_t offset=reverse?remaining-chunk:copied;
+  if(user8(r.source+offset,scratch,chunk,0)||
+     user8(r.destination+offset,scratch,chunk,1)){
+   result=-299;break;
+  }
+  copied+=chunk;
+ }
+ if(r.transferred&&user8(r.transferred,&copied,sizeof(copied),1))return -998;
+ return result;
 }
 static int64_t process_image148(uint64_t handle,uint64_t output){
  unsigned object=spaces142[active_space142]->object;if(handle!=UINT64_MAX){int slot=process_handle_slot142(handle);if(slot<0)return -6;process_handle142*h=spaces142[active_space142]->handles+slot;if(h->kind!=1)return -6;if(!(h->access&0x1400u))return -5;object=h->object;}

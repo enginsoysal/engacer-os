@@ -50,6 +50,7 @@ typedef struct {char source[256],command[1200],directory[256];uint32_t flags;uin
 typedef struct {uint64_t process,thread;uint32_t process_id,thread_id;} w8_process_result;
 typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t access;uint16_t name[96];} w8_sync_request142;
 typedef struct {uint64_t handle;uint32_t existed,pad;} w8_sync_result142;
+typedef struct {uint64_t source,destination,bytes,transferred;} w8_process_read1411;
 typedef struct {uint64_t handles[32];uint32_t count,all,timeout,pad;} w8_wait_request142;
 
 typedef struct {char native[256];uint16_t windows[512];} w8_path_result143;
