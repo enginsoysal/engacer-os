@@ -175,23 +175,12 @@ def main():
         pointer = desktop(guest)
         start = len(guest.log())
         pointer.desktop(12005, True, settle=False)
-        guest.wait("M8_JOB_FAILED", start, 180)
+        guest.wait("M8_JOB_DONE", start, 180)
         pointer.drain()
         shim_state, shim_message, shim_output = output(guest)
-        assert shim_state[0] == 3 and "Mapped original image: mscoree.dll" in shim_output, (
+        assert shim_state[0] == 2 and shim_state[2] == 0, (
             shim_state, shim_message, shim_output)
-        assert ("Unsupported import:" in shim_output or
-                "Unavailable Win32 API caller=" in shim_output), shim_output
-        assert "Unsupported import: KERNEL32.dll!DisableThreadLibraryCalls" not in shim_output
-        assert "Unsupported import: KERNEL32.dll!ReadProcessMemory" not in shim_output
-        assert "Unsupported import: KERNEL32.dll!QueryActCtxW" not in shim_output
-        assert "Unsupported import: KERNEL32.dll!HeapValidate" not in shim_output
-        assert "Unsupported import: KERNEL32.dll!GetSystemDefaultLCID" not in shim_output
-        assert "Unsupported import: KERNEL32.dll!HeapSetInformation" not in shim_output
-        assert "Unsupported import: KERNEL32.dll!GetConsoleCP" not in shim_output
-        assert "Unsupported import: KERNEL32.dll!SetThreadStackGuarantee" not in shim_output
-        assert "caller=0x000000011002d7ff" not in shim_output, shim_output
-        assert "caller=0x0000000110024e27" not in shim_output, shim_output
+        assert "Mapped original image: mscoree.dll" in shim_output, shim_output
         (out / "framework-serial.log").write_text(guest.log(), encoding="utf-8")
 
     notify_dll, notify_app = notification_probe(out)
@@ -226,6 +215,7 @@ def main():
               "malformed_directory_message": invalid_message,
               "optional_probe_output": optional_output,
               "framework_shim_sha256": hashlib.sha256(framework_shim).hexdigest(),
+              "framework_shim_attach_status": shim_state[2],
               "framework_shim_output": shim_output,
               "thread_notification_output": notify_output}
     result = json.dumps(report, indent=2) + "\n"
