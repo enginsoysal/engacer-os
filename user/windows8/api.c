@@ -939,6 +939,7 @@ static const api8 api8_table[]={
  API8(SetWindowSubclass,6),API8(GetWindowSubclass,6),API8(RemoveWindowSubclass,6),API8(DefSubclassProc,6),
  API8(IsValidCodePage,1),API8(GetCPInfo,1),API8(IsDBCSLeadByte,1),API8(IsDBCSLeadByteEx,1),
  API8(GetSystemDirectoryW,1),API8(GetWindowsDirectoryW,1),
+ API8(GetSystemDirectoryA,1),API8(GetWindowsDirectoryA,1),
  API8(LoadLibraryExA,1),API8(DisableThreadLibraryCalls,1),API8(QueryActCtxW,1),
  API8(CreateActCtxW,1),API8(ActivateActCtx,1),API8(DeactivateActCtx,1),API8(ReleaseActCtx,1),
  API8(FindFirstFileExA,1),API8(FindNextFileA,1),

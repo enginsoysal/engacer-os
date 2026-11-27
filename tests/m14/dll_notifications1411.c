@@ -167,6 +167,8 @@ static void check_activation_context(void) {
                      output, sizeof(output), &size) || size != 12) ExitProcess(64);
 }
 static void check_locale_and_directory(void) {
+    __declspec(dllimport) unsigned GetWindowsDirectoryA(char *,unsigned);
+    __declspec(dllimport) unsigned GetSystemDirectoryA(char *,unsigned);
     if ((GetSystemDefaultLCID() & 0xffff) != GetSystemDefaultLangID() ||
         (GetUserDefaultLCID() & 0xffff) != GetUserDefaultLangID()) ExitProcess(41);
     uint16_t windows[260], system[260], too_small = 0x1234;
@@ -177,6 +179,13 @@ static void check_locale_and_directory(void) {
         too_small != 0x1234 || windows[length] || system[system_length]) ExitProcess(42);
     for (unsigned i = 0; i < length; ++i)
         if (system[i] != windows[i]) ExitProcess(43);
+    char ansi[260];
+    if (GetSystemDirectoryA(ansi,1)!=system_length+1 ||
+        GetSystemDirectoryA(ansi,260)!=system_length) ExitProcess(205);
+    for (unsigned i=0;i<=system_length;++i) if ((uint8_t)ansi[i]!=system[i]) ExitProcess(206);
+    if (GetWindowsDirectoryA(ansi,1)!=length+1 ||
+        GetWindowsDirectoryA(ansi,260)!=length) ExitProcess(207);
+    for (unsigned i=0;i<=length;++i) if ((uint8_t)ansi[i]!=windows[i]) ExitProcess(208);
 }
 static void check_heap(void) {
     if (!HeapSetInformation(0, 1, 0, 0)) ExitProcess(50);
