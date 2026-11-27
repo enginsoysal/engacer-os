@@ -945,6 +945,10 @@ static int MS f_UrlCombineW(const WCHAR *base,const WCHAR *relative,WCHAR *out,
  memcpy(combined+prefix,relative,(b+1)*sizeof(WCHAR));
  return f_UrlCanonicalizeW(combined,out,capacity,flags);
 }
+static int MS f_PathIsURLW(const WCHAR *url){
+ unsigned length=url_bounded_length1411(url);
+ return length<2084&&url_scheme_end1411(url,length)>2;
+}
 static int MS f_UrlIsW(const WCHAR *url,unsigned kind){
  if(!url||kind>6||kind==4)return 0;
  unsigned units=0;
@@ -1280,6 +1284,8 @@ static const api8 api8_table[]={
  API8(InSendMessage,4),
  API8(PathAddBackslashW,20),
  API8(UrlUnescapeW,20),API8(StrCmpW,20),API8(StrStrW,20),API8(UrlCombineW,20),
+ API8(PathIsURLW,20),API8(PathFindExtensionW,20),API8(PathRemoveExtensionW,20),
+ API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14

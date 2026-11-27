@@ -1,5 +1,28 @@
 /* Pure MAX_PATH shell string operation: no filesystem access or authority. */
 static unsigned pathappend_length148(const WCHAR*s){unsigned n=0;if(!s)return 260;while(n<260&&s[n])++n;return n;}
+static WCHAR *MS f_PathFindExtensionW(WCHAR *path){
+ if(!path)return 0;
+ WCHAR *extension=0;
+ for(;*path;++path){
+  if(*path=='\\'||*path==' ')extension=0;
+  else if(*path=='.')extension=path;
+ }
+ return extension?extension:path;
+}
+static void MS f_PathRemoveExtensionW(WCHAR *path){
+ WCHAR *extension=f_PathFindExtensionW(path);
+ if(extension)*extension=0;
+}
+static int MS f_PathIsRelativeW(const WCHAR *path){
+ return !path||!*path||(*path!='\\'&&path[1]!=':');
+}
+static WCHAR *MS f_StrRChrW(const WCHAR *start,const WCHAR *end,WCHAR match){
+ if(!start)return 0;
+ const WCHAR *found=0;
+ for(;(!end||(uintptr_t)start<(uintptr_t)end)&&*start;++start)
+  if(*start==match)found=start;
+ return (WCHAR *)found;
+}
 static WCHAR *MS f_PathAddBackslashW(WCHAR *path){
  if(!path)return 0;
  unsigned length=0;
