@@ -263,6 +263,7 @@ def main():
         registry_state, registry_message, registry_output = output(guest)
         assert "M1411_PRIVATE_FRAMEWORK_INSTALL_ROOT_PASS" in registry_output, (
             registry_state, registry_message, registry_output)
+        assert "Invalid frame establishment operation." not in registry_output, registry_output
         (out / "framework-registry-serial.log").write_text(guest.log(), encoding="utf-8")
 
     notify_dll, notify_app = notification_probe(out)
