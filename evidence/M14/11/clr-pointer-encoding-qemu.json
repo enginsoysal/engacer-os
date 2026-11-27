@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "source_commit": "d0664a14bfb4bba06464e6dc817c45b7d84022ab",
+  "build_id": "6b9144175be59ac1b03605b60a98714a",
+  "iso_sha256": "1c4373f1cddfbc89ba523604344e9410931ec92f5356b80ed9a413e6a22f2ef2",
+  "observer_sha256": "09093fe446dec21e5bec10ec1f40cdd4c6b050115855731d4bc6a3f4617d82e9",
+  "fixture_sha256": "c491e5cf63697d9f979d1bead953d217c51703d4d40d33680b7607dac9e3a3ab",
+  "windows_exit_status": 37,
+  "inspection": "Inspection only: CLR header present. Use runtime configuration and activation evidence to identify the required runtime. No app code was executed.\n",
+  "execution_status": 1,
+  "execution_message": "This Windows image requires CLR activation, which is not available.",
+  "execution_output": "\nEngacer OS: This Windows image requires CLR activation, which is not available.\n",
+  "malformed_directory_message": "The Windows CLR directory is invalid.",
+  "optional_probe_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=2196258531\nRunning the original Windows executable in a protected process.\n\nM1411_OPTIONAL_CLR_PROBE_CONTINUED\n",
+  "framework_shim_sha256": "07f1ea065c452d37da2ad56ce505184e41947c42a560d8235276e0fb8b758701",
+  "framework_shim_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=3029907321\nRunning the original Windows executable in a protected process.\n\nMapped original image: mscoree.dll bytes=446464 source-fnv32=3367087815\nUnavailable Win32 API caller=0x0000000110024e27 main=0x0000000110000000\nABI GPR arguments: 0x0000000000000000 0x0000000000000000 0x0000000000000000 0x00000001200026b0\n\nEngacer OS: Required Windows API is unavailable; see the call-site diagnostic.\n",
+  "thread_notification_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=451928839\nRunning the original Windows executable in a protected process.\n\nCP: \u00e9 \ud83d\ude00\nMapped original image: NoThreadCallbacks.dll bytes=20480 source-fnv32=1425483869\nMapped original image: ThreadCallbacks.dll bytes=20480 source-fnv32=1425483869\nM1411_POINTER_ENCODING_AND_PROCESS_APIS_PASS\nM1411_STACK_GUARANTEE_OVERFLOW_HANDLED\n"
+}
