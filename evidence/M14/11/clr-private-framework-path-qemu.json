@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "source_commit": "c8afee6211a5ebee206236ff4a59df23987b2373",
+  "build_id": "2e1520ac800d3b240e3bb9fdc6809e27",
+  "iso_sha256": "b8f35671407b381ced518129df94be19d94b0f6ada6c1a6328402b13c9fd0538",
+  "observer_sha256": "69e1a6fecb5580541c819b8c4a718aa8f5209d7f1b6b163f2ec1becd250ba402",
+  "fixture_sha256": "314d29a9f69aaafa74920de2dc0b9c94d86ecc0ba8ec3e06105fae8d4b192fd0",
+  "windows_exit_status": 37,
+  "inspection": "Inspection only: CLR header present. Use runtime configuration and activation evidence to identify the required runtime. No app code was executed.\n",
+  "execution_status": 1,
+  "execution_message": "This Windows image requires CLR activation, which is not available.",
+  "execution_output": "\nEngacer OS: This Windows image requires CLR activation, which is not available.\n",
+  "malformed_directory_message": "The Windows CLR directory is invalid.",
+  "optional_probe_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=2196258531\nRunning the original Windows executable in a protected process.\n\nM1411_OPTIONAL_CLR_PROBE_CONTINUED\n",
+  "framework_shim_sha256": "07f1ea065c452d37da2ad56ce505184e41947c42a560d8235276e0fb8b758701",
+  "framework_shim_attach_status": 0,
+  "framework_shim_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=3830089770\nRunning the original Windows executable in a protected process.\n\nMapped original image: mscoree.dll bytes=446464 source-fnv32=3367087815\n",
+  "framework_runtime_file_sha256": "836ae4528b1ad06b2f1b79cc47b3c1966cde6f7a05bb1f3447cd358e9486ec47",
+  "framework_hosting_exit_status": 1,
+  "framework_hosting_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=2567824409\nRunning the original Windows executable in a protected process.\n\nMapped original image: mscoree.dll bytes=446464 source-fnv32=3367087815\nM1411_FRAMEWORK_PATH_READ_PASS\nM1411_CLR_CREATE_INSTANCE_ENTER\nUnavailable Win32 API caller=0x0000000110026310 main=0x0000000110000000\nABI GPR arguments: 0x000000011008a000 0x000000010a7ff480 0x0000000000000030 0x00000000000000e8\n\nEngacer OS: Required Windows API is unavailable; see the call-site diagnostic.\n",
+  "thread_notification_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=551130939\nRunning the original Windows executable in a protected process.\n\nCP: \u00e9 \ud83d\ude00\nMapped original image: NoThreadCallbacks.dll bytes=20480 source-fnv32=1425483869\nMapped original image: ThreadCallbacks.dll bytes=20480 source-fnv32=1425483869\nM1411_MUTEX_AND_PROCESS_APIS_PASS\nM1411_STACK_GUARANTEE_OVERFLOW_HANDLED\n"
+}
