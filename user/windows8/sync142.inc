@@ -5,11 +5,19 @@ static HANDLE sync_create_api142(unsigned kind,int count,int maximum,unsigned ma
 static int sync_operate_api142(HANDLE handle,unsigned operation,uint64_t value,uint64_t argument){int64_t result=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,operation,value,argument,0);if(result<0){last8((unsigned)-result);return 0;}return 1;}
 static HANDLE MS f_CreateEventW(void*security,int manual,int initial,const WCHAR*name){if(security){last8(50);return 0;}return sync_create_api142(1,initial!=0,1,manual!=0,name,0,0);}
 static HANDLE MS f_CreateSemaphoreW(void*security,int initial,int maximum,const WCHAR*name){if(security){last8(50);return 0;}if(initial<0||maximum<=0||initial>maximum){last8(87);return 0;}return sync_create_api142(2,initial,maximum,0,name,0,0);}
+static HANDLE MS f_CreateMutexW(void *security,int initial,const WCHAR *name){
+ if(security){last8(50);return 0;}
+ return sync_create_api142(4,initial!=0,1,0,name,0,0);
+}
 static HANDLE MS f_CreateWaitableTimerW(void*security,int manual,const WCHAR*name){if(security){last8(50);return 0;}return sync_create_api142(3,0,1,manual!=0,name,0,0);}
 static HANDLE sync_open_api142(unsigned kind,unsigned access,int inherit,const WCHAR*name){if(!name||!name[0]||inherit||(access&~0x1f0003u)){last8(87);return 0;}return sync_create_api142(kind,0,1,0,name,access,1);}
 static HANDLE MS f_OpenEventW(unsigned access,int inherit,const WCHAR*name){return sync_open_api142(1,access,inherit,name);}
 static HANDLE MS f_OpenSemaphoreW(unsigned access,int inherit,const WCHAR*name){return sync_open_api142(2,access,inherit,name);}
 static HANDLE MS f_OpenWaitableTimerW(unsigned access,int inherit,const WCHAR*name){return sync_open_api142(3,access,inherit,name);}
+static HANDLE MS f_OpenMutexW(unsigned access,int inherit,const WCHAR *name){
+ return sync_open_api142(4,access,inherit,name);
+}
+static int MS f_ReleaseMutex(HANDLE mutex){return sync_operate_api142(mutex,6,0,0);}
 static int MS f_SetEvent(HANDLE handle){return sync_operate_api142(handle,1,0,0);}
 static int MS f_ResetEvent(HANDLE handle){return sync_operate_api142(handle,2,0,0);}
 static int MS f_ReleaseSemaphore(HANDLE handle,int count,int*previous){return sync_operate_api142(handle,3,(uint64_t)(int64_t)count,(uint64_t)previous);}
