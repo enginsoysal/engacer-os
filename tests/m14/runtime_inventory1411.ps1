@@ -14,6 +14,19 @@ foreach ($path in $Image) {
         if (Test-Path -LiteralPath $runtimeConfig -PathType Leaf) {
             $runtime = (Get-Content -LiteralPath $runtimeConfig -Raw | ConvertFrom-Json).runtimeOptions
         }
+        $legacyRuntime = @()
+        $frameworkConfig = $file.FullName + '.config'
+        if (Test-Path -LiteralPath $frameworkConfig -PathType Leaf) {
+            $settings = [System.Xml.XmlReaderSettings]::new()
+            $settings.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
+            $configReader = [System.Xml.XmlReader]::Create($frameworkConfig, $settings)
+            try {
+                $config = [System.Xml.XmlDocument]::new()
+                $config.Load($configReader)
+                $legacyRuntime = @($config.SelectNodes('/configuration/startup/supportedRuntime') |
+                    ForEach-Object { @{ version = $_.GetAttribute('version'); sku = $_.GetAttribute('sku') } })
+            } finally { $configReader.Dispose() }
+        }
         $metadata = if ($reader.HasMetadata) {
             [System.Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($reader).MetadataVersion
         }
@@ -26,6 +39,7 @@ foreach ($path in $Image) {
             has_clr_header = $null -ne $clr
             clr_flags = $flags
             metadata_version = $metadata
+            declared_framework_runtime = $legacyRuntime
             declared_tfm = $runtime.tfm
             declared_frameworks = @($runtime.framework, $runtime.frameworks, $runtime.includedFrameworks |
                 Where-Object { $null -ne $_ } | ForEach-Object { $_ })
