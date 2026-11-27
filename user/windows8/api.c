@@ -566,6 +566,16 @@ static int MS f_RtlDeleteCriticalSection(critical8 *section){
  f_DeleteCriticalSection(section);
  return 0;
 }
+static unsigned MS f_vDbgPrintExWithPrefix(const char *prefix,unsigned component,
+                                             unsigned level,const char *format,const void *arguments){
+ (void)prefix;
+ (void)component;
+ (void)level;
+ (void)format;
+ (void)arguments;
+ // No kernel debugger subscribes to protected Windows process diagnostics.
+ return 0;
+}
 #endif
 #ifdef ENGINE_M14
 #include "process-snapshot148.inc"
@@ -1082,6 +1092,7 @@ static const api8 api8_table[]={
  API8(GetNumberOfConsoleInputEvents,1),API8(PeekConsoleInputA,1),API8(ReadConsoleInputW,1),
  API8(RtlInitializeCriticalSection,30),API8(RtlEnterCriticalSection,30),
  API8(RtlLeaveCriticalSection,30),API8(RtlDeleteCriticalSection,30),API8(RtlUnwindEx,30),
+ API8(vDbgPrintExWithPrefix,30),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
