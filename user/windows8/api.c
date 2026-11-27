@@ -536,7 +536,7 @@ static const api8 api8_table[]={
  API8(GetSystemDirectoryW,1),API8(GetWindowsDirectoryW,1),
  API8(LoadLibraryExA,1),API8(DisableThreadLibraryCalls,1),API8(QueryActCtxW,1),
  API8(PathAppendW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
- API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),
+ API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SHGetFolderPathW,10),API8(SHFileOperationW,10),
  API8(CreateToolhelp32Snapshot,1),API8(Process32FirstW,1),API8(Process32NextW,1),

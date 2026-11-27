@@ -47,8 +47,18 @@ void lock_leave142(lock142*lock){if(lock->owner!=tid142()||!lock->depth)fail8("W
  if(!--lock->depth){__atomic_store_n(&lock->owner,0,__ATOMIC_RELEASE);sys8(W8_SYS_WAKE,(uint64_t)(uintptr_t)&lock->owner,UINT32_MAX,0,0,0);}
 }
 static lock142 heap_lock142;
-void *alloc8(size_t bytes){lock_enter142(&heap_lock142);void*p=allocate142(bytes);lock_leave142(&heap_lock142);return p;}
-size_t allocation_size8(const void*p){size_t result=SIZE_MAX;lock_enter142(&heap_lock142);for(block8*b=heap8;b;b=b->next)if((const void*)(b+1)==p&&!b->free){result=b->size;break;}lock_leave142(&heap_lock142);return result;}
+static unsigned heap_termination1411;
+void enable_heap_termination1411(void){__atomic_store_n(&heap_termination1411,1,__ATOMIC_RELEASE);}
+unsigned heap_termination_enabled1411(void){return __atomic_load_n(&heap_termination1411,__ATOMIC_ACQUIRE);}
+NORETURN void heap_corruption1411(void){
+ print8("Windows heap metadata corruption detected.\n");
+ exit8(0xc0000374u);
+}
+static void check_process_heap1411(void){
+ if(heap_termination_enabled1411()&&!validate_process_heap1411(0))heap_corruption1411();
+}
+void *alloc8(size_t bytes){lock_enter142(&heap_lock142);check_process_heap1411();void*p=allocate142(bytes);lock_leave142(&heap_lock142);return p;}
+size_t allocation_size8(const void*p){size_t result=SIZE_MAX;lock_enter142(&heap_lock142);check_process_heap1411();for(block8*b=heap8;b;b=b->next)if((const void*)(b+1)==p&&!b->free){result=b->size;break;}lock_leave142(&heap_lock142);return result;}
 unsigned validate_process_heap1411(const void *pointer){
  lock_enter142(&heap_lock142);
  uint64_t cursor=W8_HEAP;
@@ -65,7 +75,7 @@ unsigned validate_process_heap1411(const void *pointer){
  lock_leave142(&heap_lock142);
  return valid&&!block&&found;
 }
-void free8(void*p){lock_enter142(&heap_lock142);release142(p);lock_leave142(&heap_lock142);}
+void free8(void*p){lock_enter142(&heap_lock142);check_process_heap1411();release142(p);lock_leave142(&heap_lock142);}
 void *realloc8(void*p,size_t n){if(!p)return alloc8(n);if(!n){free8(p);return 0;}block8*b=(block8*)p-1;if(b->size>=n)return p;void*q=alloc8(n);if(!q)return 0;memcpy(q,p,b->size);free8(p);return q;}
 void *calloc8(size_t n,size_t s){if(n&&s>SIZE_MAX/n)return 0;void*p=alloc8(n*s);if(p)memset(p,0,n*s);return p;}
 int utf16_to8(const WCHAR*s,char*out,unsigned cap){unsigned at=0;if(!cap)return -1;for(unsigned i=0;s&&s[i];++i){unsigned v=s[i];if(v>=0xd800&&v<=0xdbff){unsigned lo=s[++i];if(lo<0xdc00||lo>0xdfff)return -1;v=0x10000+((v-0xd800)<<10)+(lo-0xdc00);}else if(v>=0xdc00&&v<=0xdfff)return -1;
