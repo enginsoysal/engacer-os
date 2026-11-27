@@ -468,7 +468,18 @@ static void check_job_query(void) {
     if (QueryInformationJobObject((Handle)1,9,limits,sizeof(limits),0) || GetLastError()!=6)
         ExitProcess(167);
 }
+__declspec(dllimport) int VirtualLock(void *,uint64_t);
+__declspec(dllimport) int VirtualUnlock(void *,uint64_t);
+static void check_virtual_lock(void) {
+    char *pages=VirtualAlloc(0,8192,0x3000,4);
+    if (!pages || VirtualUnlock(pages,4096) || GetLastError()!=158) ExitProcess(168);
+    if (!VirtualLock(pages,4096) || !VirtualLock(pages,4096) ||
+        VirtualUnlock(pages,8192) || GetLastError()!=158) ExitProcess(169);
+    if (!VirtualUnlock(pages,4096) || !VirtualLock(pages+4095,2) ||
+        !VirtualUnlock(pages,8192) || !VirtualFree(pages,0,0x8000)) ExitProcess(170);
+}
 void entry(void) {
+    check_virtual_lock();
     check_job_query();
     check_console_title();
     check_write_watch();

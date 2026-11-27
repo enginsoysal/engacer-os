@@ -65,7 +65,7 @@ def notification_probe(out):
                "GetModuleFileNameW CreateFileW ReadFile "
                "GetCurrentThread SetThreadGroupAffinity SetThreadIdealProcessor "
                "GetCurrentProcessorNumber GetLogicalProcessorInformation "
-               "GetWriteWatch ResetWriteWatch "
+               "GetWriteWatch ResetWriteWatch VirtualLock VirtualUnlock "
                "GetConsoleTitleW SetConsoleTitleW FreeConsole AllocConsole "
                "IsProcessInJob QueryInformationJobObject "
                "FindFirstFileExA FindNextFileA FindClose "

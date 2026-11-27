@@ -18,6 +18,7 @@ extern void *memmove(void*,const void*,size_t);
 #define RESERVED141 UINT64_C(0x200)
 #define WRITE_WATCH1411 UINT64_C(0x800)
 #define PAGE_DIRTY1411 UINT64_C(0x40)
+#define PAGE_LOCKED1411 (UINT64_C(1)<<52)
 #define VIRTUAL141_PAGES 32768u
 #define OWN8 10000u
 #define WRITE8_PAGES 2048u
@@ -485,6 +486,22 @@ static void free_owned8(uint64_t page){for(unsigned i=0;i<count8;++i)if(owned8[i
 #include "exception142.inc"
 #include "vm-query1411.inc"
 #include "write-watch1411.inc"
+static int64_t virtual_lock1411(uint64_t base,uint64_t bytes,unsigned unlock){
+ if(!bytes||bytes>32*1024*1024||!user_range8(base,bytes))return -87;
+ uint64_t first=base&~UINT64_C(4095),end=(base+bytes+4095)&~UINT64_C(4095);
+ for(uint64_t page=first;page<end;page+=4096){
+  const uint64_t *pte=pte8(page,0);
+  if(!pte||!(*pte&1))return -487;
+  if(unlock&&!(*pte&PAGE_LOCKED1411))return -158;
+ }
+ /* Committed guest pages already remain resident until their mapping is freed. */
+ for(uint64_t page=first;page<end;page+=4096){
+  uint64_t *pte=pte8(page,0);
+  if(unlock)*pte&=~PAGE_LOCKED1411;
+  else *pte|=PAGE_LOCKED1411;
+ }
+ return 0;
+}
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  if(!app_context_current1410(spaces142[active_space142]))return -5;
@@ -536,6 +553,7 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  case W8_SYS_VM_QUERY1411:return vm_query1411(a,b,c,d,e);
  case W8_SYS_WRITE_WATCH1411:return write_watch1411(a,b,c,d,e);
+ case W8_SYS_VM_LOCK1411:return c>1||d||e?-87:virtual_lock1411(a,b,(unsigned)c);
  case W8_SYS_VMINFO:{uint64_t values[4]={virtual_pages141,count8,lazy_faults141,OWN8};return user8(a,values,sizeof(values),1)?-1:0;}
  case W8_SYS_UNMAP:case W8_SYS_PROTECT:{
   if(!b||(a&4095)||(b&4095)||!user_range8(a,b)||b>32*1024*1024)return -1;
@@ -545,7 +563,7 @@ static int64_t dispatch8(trap_frame*f){
  if((*p&MAP_SHARED146)&&(f->rax==W8_SYS_UNMAP||!mapping_protect146(at,(unsigned)c)))return -1;
 #endif
  }
-  for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0),physical=*p&UINT64_C(0x000ffffffffff000);if(f->rax==W8_SYS_UNMAP){unsigned present=*p&1;*p=0;if(present)free_owned8(physical);--virtual_pages141;}else *p=physical|(*p&(WRITE_WATCH1411|PAGE_DIRTY1411))|
+  for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0),physical=*p&UINT64_C(0x000ffffffffff000);if(f->rax==W8_SYS_UNMAP){unsigned present=*p&1;*p=0;if(present)free_owned8(physical);--virtual_pages141;}else *p=physical|(*p&(WRITE_WATCH1411|PAGE_DIRTY1411|PAGE_LOCKED1411))|
 #ifdef ENGINE_M14
  (*p&MAP_SHARED146)|
 #endif

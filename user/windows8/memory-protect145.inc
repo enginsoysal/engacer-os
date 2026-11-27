@@ -32,6 +32,13 @@ static unsigned MS f_ResetWriteWatch(void *base,size_t bytes){
  if(result<0){last8((unsigned)-result);return UINT32_MAX;}
  return 0;
 }
+static int virtual_lock_call1411(void *base,size_t bytes,unsigned unlock){
+ int64_t status=(int64_t)sys8(W8_SYS_VM_LOCK1411,(uintptr_t)base,bytes,unlock,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
+static int MS f_VirtualLock(void *base,size_t bytes){return virtual_lock_call1411(base,bytes,0);}
+static int MS f_VirtualUnlock(void *base,size_t bytes){return virtual_lock_call1411(base,bytes,1);}
 static size_t MS f_VirtualQuery(const void *pointer,void *info,size_t bytes){
  if(bytes<sizeof(w8_memory_basic1411)){last8(24);return 0;}
  uint64_t address=(uint64_t)(uintptr_t)pointer;
