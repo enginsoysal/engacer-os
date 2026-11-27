@@ -778,6 +778,9 @@ static int MS f_FreeLibrary(HANDLE module){for(unsigned id=1;id<PROVIDERS145;++i
 static unsigned MS f_GetModuleFileNameW(HANDLE module,WCHAR*out,unsigned cap){if(!cap||!out){last8(87);return 0;}const char*path=pe8_path(module?module:pe8_main());if(!path){last8(126);return 0;}char win[512];winpath8(path,win,512);WCHAR wide[512];int n=utf8_to16(win,wide,512);if(n<0){last8(206);return 0;}if((unsigned)n>=cap){widecopy8(out,wide,cap);last8(122);return cap;}widecopy8(out,wide,cap);return (unsigned)n;}
 static unsigned MS f_GetModuleFileNameA(HANDLE module,char*out,unsigned cap){WCHAR wide[512];unsigned n=f_GetModuleFileNameW(module,wide,512);if(!n)return 0;char value[1024];if(utf16_to8(wide,value,1024)<0)return 0;unsigned bytes=len8(value);if(cap<=bytes){copy8(out,value,cap);last8(122);return cap;}copy8(out,value,cap);return bytes;}
 #ifdef ENGINE_M14
+#include "search-path1411.inc"
+#endif
+#ifdef ENGINE_M14
 #include "argv148.inc"
 #include "long-path148.inc"
 #include "sid148.inc"
@@ -966,6 +969,7 @@ static const api8 api8_table[]={
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),
  API8(PeekNamedPipe,1),
  API8(FlushViewOfFile,1),
+ API8(SearchPathW,1),
  API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),
 #endif
  API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),

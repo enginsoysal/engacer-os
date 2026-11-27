@@ -685,7 +685,22 @@ static void check_mapping_flush(void){
     if (!UnmapViewOfFile(writer) || FlushViewOfFile(writer,1) || GetLastError()!=487 ||
         !UnmapViewOfFile((void *)reader)) ExitProcess(213);
 }
+__declspec(dllimport) unsigned SearchPathW(const uint16_t *,const uint16_t *,const uint16_t *,
+                                          unsigned,uint16_t *,uint16_t **);
+static void check_search_path(void){
+    uint16_t result[512],*part=0;
+    static const uint16_t leaf[]=u"ThreadCallbacks.dll";
+    unsigned length=SearchPathW(0,u"ThreadCallbacks",u".dll",512,result,&part);
+    if (!length || length>=512 || !part ||
+        SearchPathW(0,leaf,0,1,result,0)!=length+1)
+        ExitProcess(214);
+    for(unsigned i=0;i<sizeof(leaf)/sizeof(leaf[0]);++i)
+        if(part[i]!=leaf[i]) ExitProcess(215);
+    if (SearchPathW(0,u"EngacerMissingFixture-c5f4aa",u".dll",512,result,0) ||
+        GetLastError()!=2) ExitProcess(216);
+}
 void entry(void) {
+    check_search_path();
     check_mapping_flush();
     check_disk_space();
     check_calendar_query();
