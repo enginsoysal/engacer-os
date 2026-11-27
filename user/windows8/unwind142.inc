@@ -40,7 +40,7 @@ static void virtual_unwind142(w8_context142*c,uint64_t pc,unwind_frame142*out){
     if(op==0){if(!nonvolatile142(reg))unwind_fail142("Invalid saved nonvolatile register.");*context_register142(c,reg)=stack_word142(c->rsp);c->rsp+=8;}
     else if(op==1)c->rsp+=reg?operand:operand*8;
     else if(op==2)c->rsp+=reg*8+8;
-    else if(op==3){if(reg||!frame)unwind_fail142("Invalid frame establishment operation.");c->rsp=*context_register142(c,frame)-frame_offset*16u;}
+    else if(op==3){if(!frame)unwind_fail142("Invalid frame establishment operation.");c->rsp=*context_register142(c,frame)-frame_offset*16u;}
     else if(op==4||op==5){if(!nonvolatile142(reg))unwind_fail142("Invalid nonvolatile save operation.");*context_register142(c,reg)=stack_word142(c->rsp+operand*(op==4?8:1));}
     else{if(reg<6)unwind_fail142("Invalid saved nonvolatile XMM register.");checked_unwind_read142(c->rsp+operand*(op==8?16:1),c->fx+160+reg*16,16);}
    }i+=slots;
