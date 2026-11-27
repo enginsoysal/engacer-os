@@ -592,7 +592,29 @@ static void check_switch_to_thread(void){
     }
     if (WaitForSingleObject(thread,4000) || !CloseHandle(thread)) ExitProcess(192);
 }
+__declspec(dllimport) int EnumTimeFormatsW(int (*)(uint16_t *),unsigned,unsigned);
+static unsigned time_format_count,time_format_mode;
+static int check_time_format(uint16_t *format) {
+    static const uint16_t expected[][12]={u"h:mm:ss tt",u"hh:mm:ss tt",u"H:mm:ss",u"HH:mm:ss"};
+    const uint16_t *value=time_format_mode?u"HH:mm":expected[time_format_count];
+    for(unsigned i=0;;++i){
+        if(format[i]!=value[i]) ExitProcess(193);
+        if(!value[i])break;
+    }
+    ++time_format_count;
+    if(time_format_count>4) ExitProcess(194);
+    return !time_format_mode;
+}
+static void check_time_enumeration(void){
+    if (!EnumTimeFormatsW(check_time_format,0x409,0) || time_format_count!=4) ExitProcess(195);
+    time_format_count=0;
+    time_format_mode=1;
+    if (!EnumTimeFormatsW(check_time_format,0x7f,2) || time_format_count!=1 ||
+        EnumTimeFormatsW(check_time_format,0x409,1) || GetLastError()!=1004)
+        ExitProcess(196);
+}
 void entry(void) {
+    check_time_enumeration();
     check_switch_to_thread();
     check_slist();
     check_memory_notification();

@@ -831,6 +831,27 @@ static void MS f_type_info_destructor(void*p){(void)p; /* type_info carries no c
 #include "shell-notify148.inc"
 #endif
 #include "heap-api144.inc"
+static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsigned flags){
+ static const WCHAR long_us[][12]={u"h:mm:ss tt",u"hh:mm:ss tt",u"H:mm:ss",u"HH:mm:ss"};
+ static const WCHAR short_us[][12]={u"h:mm tt",u"hh:mm tt",u"H:mm",u"HH:mm"};
+ static const WCHAR short_invariant[][12]={u"HH:mm",u"hh:mm tt",u"H:mm",u"h:mm tt"};
+ if(!callback||sys8(W8_SYS_ACCESS,(uintptr_t)callback,1,5,0,0)){
+  last8(87);return 0;
+ }
+ if(locale==0x400||locale==0xc00||locale==0x1000||locale==0x1400)
+  locale=f_GetUserDefaultLCID();
+ if(locale==0x800)locale=f_GetSystemDefaultLCID();
+ if(locale!=0x409&&locale!=0x7f){last8(87);return 0;}
+ if(flags&~0x40000002u){last8(1004);return 0;}
+ const WCHAR (*formats)[12]=flags&2?(locale==0x7f?short_invariant:short_us):long_us;
+ unsigned count=locale==0x7f&&!(flags&2)?1:4;
+ for(unsigned i=0;i<count;++i){
+  WCHAR value[12];
+  memcpy(value,formats[locale==0x7f&&!(flags&2)?3:i],sizeof(value));
+  if(!callback(value))break;
+ }
+ return 1;
+}
 #include "global-memory146.inc"
 #include "resource-api144.inc"
 #include "actctx-api1411.inc"
@@ -931,6 +952,7 @@ static const api8 api8_table[]={
  API8(CreateThreadpoolTimer,1),API8(SetThreadpoolTimer,1),API8(CloseThreadpoolTimer,1),
  API8(CreateMemoryResourceNotification,1),API8(QueryMemoryResourceNotification,1),
  API8(SwitchToThread,1),
+ API8(EnumTimeFormatsW,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),
