@@ -38,7 +38,7 @@ static void tls_thread_notify142(unsigned reason){
  for(unsigned pass=0;pass<MODULES141;++pass){int chosen=-1;
   for(unsigned i=0;i<MODULES141;++i){module141*m=modules141+i;if(!m->state||!m->attached)continue;if(reason==2){if(m->sequence>previous&&(chosen<0||m->sequence<modules141[chosen].sequence))chosen=(int)i;}else if(m->sequence<previous&&(chosen<0||m->sequence>modules141[chosen].sequence))chosen=(int)i;}
   if(chosen<0)break;module141*m=modules141+chosen;previous=m->sequence;
-  tls_notify_impl142(m,reason);if(m->dll&&m->entry)(void)((int(MS*)(void*,unsigned,void*))(m->base+m->entry))(m->base,reason,0);
+  tls_notify_impl142(m,reason);if(m->dll&&m->entry&&!m->skip_thread_notifications)(void)((int(MS*)(void*,unsigned,void*))(m->base+m->entry))(m->base,reason,0);
  }
 }
 void pe8_thread_attach(void){lock_enter142(&loader_lock142);unsigned row=tid142()&255;for(unsigned i=0;i<MODULES141;++i)if(modules141[i].state)tls_allocate142(modules141+i,i,row);tls_vector_bind142();tls_attaching142[row]=1;tls_thread_notify142(2);tls_attaching142[row]=0;lock_leave142(&loader_lock142);}

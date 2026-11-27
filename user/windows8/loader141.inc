@@ -189,6 +189,18 @@ void pe8_run(const char*path,const char*arguments){(void)arguments;uint64_t base
 
 uint64_t pe8_load(const char*path,unsigned*error){lock_enter142(&loader_lock142);uint64_t result=pe8_load_impl142(path,error);lock_leave142(&loader_lock142);return result;}
 uint64_t pe8_named(const char*name,unsigned*error){lock_enter142(&loader_lock142);uint64_t result=pe8_named_impl142(name,error);lock_leave142(&loader_lock142);return result;}
+unsigned pe8_disable_thread_notifications(uint64_t base){
+ lock_enter142(&loader_lock142);
+ int index=slot141(base);
+ unsigned error=6;
+ if(index>=0&&modules141[index].dll){
+  module141*m=modules141+index;
+  error=87;
+  if(!m->tls_present){m->skip_thread_notifications=1;error=0;}
+ }
+ lock_leave142(&loader_lock142);
+ return error;
+}
 int pe8_release(uint64_t base){lock_enter142(&loader_lock142);int result=pe8_release_impl142(base);lock_leave142(&loader_lock142);return result;}
 
 void*pe8_import(const char*dll,const char*name,unsigned ordinal){lock_enter142(&loader_lock142);void*result=pe8_import_impl142(dll,name,ordinal);lock_leave142(&loader_lock142);return result;}
