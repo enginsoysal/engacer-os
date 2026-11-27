@@ -97,6 +97,13 @@ static void check_framework_registry(void) {
 #endif
 
 void entry(void) {
+#ifdef TRACE_FRAMEWORK_ENVIRONMENT
+    __declspec(dllimport) int SetEnvironmentVariableW(const uint16_t *,const uint16_t *);
+    if (!SetEnvironmentVariableW((const uint16_t *)L"COMPlus_InstallRoot",
+           (const uint16_t *)L"C:\\Windows\\Microsoft.NET\\Framework64\\") ||
+        !SetEnvironmentVariableW((const uint16_t *)L"COMPlus_Version",
+           (const uint16_t *)L"v4.0.30319")) ExitProcess(89);
+#endif
     Handle module = LoadLibraryA(shim);
     if (!module) ExitProcess(GetLastError());
 #ifdef TRACE_HOSTING

@@ -22,7 +22,7 @@ def optional_probe(out, compiler, source):
     lib = out / "kernel32.lib"
     exe = out / "optional.exe"
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nLoadLibraryA\nGetLastError\n"
-                          "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\nVirtualProtect\nSetLastError\n", encoding="ascii")
+                          "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\nVirtualProtect\nSetLastError\nSetEnvironmentVariableW\n", encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
                     f"/out:{lib}"], check=True)
     registry_def = out / "framework-advapi.def"
@@ -33,8 +33,9 @@ def optional_probe(out, compiler, source):
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{registry_def}",
                     f"/out:{registry_lib}"], check=True)
     launchers = []
+    override = ["-DTRACE_FRAMEWORK_ENVIRONMENT"] if "--framework-env" in sys.argv else []
     for flags in ([], ["-DTRACE_FRAMEWORK"], ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING"],
-                  ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING", "-DTRACE_PRIVATE_REGISTRY"]):
+                  ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING", "-DTRACE_PRIVATE_REGISTRY", *override]):
         subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                         "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
                         *flags, "-c", str(ROOT / "tests/m14/clr_probe1411.c"), "-o", str(obj)],
@@ -323,6 +324,7 @@ def main():
               "framework_hosting_exit_status": host_state[2],
               "framework_hosting_output": host_output,
               "framework_policy_seeded": "--framework-policy" in sys.argv,
+              "framework_environment_selected": "--framework-env" in sys.argv,
               "framework_registry_exit_status": registry_state[2],
               "framework_registry_output": registry_output,
               "thread_notification_output": notify_output}
