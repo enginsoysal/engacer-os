@@ -586,6 +586,25 @@ static void MS f_Sleep(unsigned timeout){sys8(W8_SYS_SLEEP,timeout,0,0,0,0);}
 static int MS f_SwitchToThread(void){return sys8(W8_SYS_YIELD,1,0,0,0,0)==1;}
 static int MS f_GetProcessTimes(HANDLE h,FILETIME*a,FILETIME*b,FILETIME*c,FILETIME*d){(void)h;(void)a;(void)b;(void)c;(void)d;last8(50);return 0;}
 static int MS f_GetConsoleMode(HANDLE h,unsigned*mode){int slot=console_slot1411(h);if(slot<0||!mode){last8(6);return 0;}*mode=console_mode8[slot];return 1;}
+#ifdef ENGINE_M14
+static int MS f_GetNumberOfConsoleInputEvents(HANDLE input,unsigned *count){
+ if(console_slot1411(input)!=0){last8(6);return 0;}
+ if(!count){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)count,sizeof(*count),2,0,0)){last8(998);return 0;}
+ // Engacer's output console currently has no input event source.
+ *count=0;
+ return 1;
+}
+static int MS f_PeekConsoleInputA(HANDLE input,void *records,unsigned capacity,unsigned *count){
+ if(capacity&&!records){last8(87);return 0;}
+ return f_GetNumberOfConsoleInputEvents(input,count);
+}
+static int MS f_ReadConsoleInputW(HANDLE input,void *records,unsigned capacity,unsigned *count){
+ if(!f_PeekConsoleInputA(input,records,capacity,count))return 0;
+ if(capacity){last8(50);return 0;}
+ return 1;
+}
+#endif
 static lock142 console_title_lock1411;
 static WCHAR *console_title1411;
 static unsigned console_title_length1411;
@@ -1042,6 +1061,7 @@ static const api8 api8_table[]={
  API8(IsThreadAFiber,1),API8(GetThreadTimes,1),
  API8(Beep,1),API8(SetLocalTime,1),
  API8(HeapCompact,1),API8(HeapWalk,1),
+ API8(GetNumberOfConsoleInputEvents,1),API8(PeekConsoleInputA,1),API8(ReadConsoleInputW,1),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
