@@ -521,6 +521,39 @@ static unsigned provider8(const char*name){if(!case8(name,"kernelbase.dll"))retu
 
 static HANDLE MS f_GetModuleHandleA(const char*name){if(!name)return pe8_main();uint64_t real=pe8_module(name);if(real)return real;unsigned id=provider8(name);if(id)return 0x70000000+id*0x10000;last8(126);return 0;}
 static HANDLE MS f_GetModuleHandleW(const WCHAR*name){if(!name)return pe8_main();char text[256];if(utf16_to8(name,text,256)<0){last8(206);return 0;}return f_GetModuleHandleA(text);}
+static int MS f_GetModuleHandleExW(unsigned flags,const WCHAR *name,HANDLE *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}
+ *out=0;
+ if((flags&~7u)||(flags&3u)==3u||((flags&4u)&&!name)){last8(87);return 0;}
+ unsigned error;
+ if((flags&4u)||!name)error=pe8_module_handle1411(0,(uintptr_t)name,flags,0,out);
+ else{
+  char text[256],path[256];
+  int length=utf16_to8(name,text,sizeof(text));
+  if(length<0){last8(206);return 0;}
+  int full_path=0,dot=0;
+  for(int i=0;i<length;++i){
+   if(text[i]=='/'||text[i]=='\\'||text[i]==':'){full_path=1;dot=0;}
+   else if(text[i]=='.')dot=1;
+  }
+  if(!length){last8(126);return 0;}
+  if(full_path){
+   if(!nativepath8(name,path)){last8(126);return 0;}
+   length=(int)len8(path);
+  }else copy8(path,text,sizeof(path));
+  if(!dot){
+   if((unsigned)length+sizeof(".dll")>sizeof(path)){last8(206);return 0;}
+   append8(path,".dll",sizeof(path));
+  }else if(length&&path[length-1]=='.')path[length-1]=0;
+  error=pe8_module_handle1411(path,0,flags,full_path,out);
+  if(error==126&&!full_path){
+   unsigned provider=provider8(path);
+   if(provider){*out=0x70000000+provider*0x10000;error=0;}
+  }
+ }
+ if(error)last8(error);
+ return !error;
+}
 static void *MS f_GetProcAddress(HANDLE module,const char*name){
  if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){void*p=resolve8(provider_names145[(module-0x70000000)/65536],(uintptr_t)name<65536?0:name,(uintptr_t)name<65536?(unsigned)(uintptr_t)name:0);if(guard_address144(p)||guard_address145(p))p=0;if(!p)last8(127);return p;}
 
@@ -689,6 +722,7 @@ static const api8 api8_table[]={
  API8(CreateActCtxW,1),API8(ActivateActCtx,1),API8(DeactivateActCtx,1),API8(ReleaseActCtx,1),
  API8(FindFirstFileExA,1),API8(FindNextFileA,1),
  API8(EventRegister,5),API8(EventUnregister,5),API8(EventWrite,5),API8(EventWriteTransfer,5),
+ API8(GetModuleHandleExW,1),
  API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),

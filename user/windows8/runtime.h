@@ -63,6 +63,7 @@ void pe8_inspect(const char*);
 uint64_t pe8_find_resource(uint64_t,const WCHAR*,const WCHAR*,unsigned,unsigned,unsigned*);
 unsigned pe8_resource_data(uint64_t,uint64_t,const void**,unsigned*);
 uint64_t pe8_module(const char*);
+unsigned pe8_module_handle1411(const char*,uint64_t,unsigned,int,uint64_t*);
 const char *pe8_path(uint64_t);
 uint64_t pe8_main(void);
 int64_t pe8_protect145(uint64_t,uint64_t,unsigned,uint64_t);

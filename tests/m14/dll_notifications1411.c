@@ -349,7 +349,23 @@ static void check_event_provider(void) {
         ExitProcess(143);
 }
 
+__declspec(dllimport) int GetModuleHandleExW(unsigned,const uint16_t *,Handle *);
+__declspec(dllimport) int FreeLibrary(Handle);
+static void check_module_reference(void) {
+    static const uint16_t name[]=u"ThreadCallbacks";
+    Handle main=0,handle=0;
+    if (!GetModuleHandleExW(2,0,&main) || !main ||
+        !GetModuleHandleExW(6,(const uint16_t *)(uintptr_t)check_module_reference,&handle) ||
+        handle!=main)
+        ExitProcess(144);
+    Handle dll=LoadLibraryA("ThreadCallbacks.dll");
+    if (!dll || !GetModuleHandleExW(0,name,&handle) || handle!=dll ||
+        !FreeLibrary(dll) || GetModuleHandleW(u"ThreadCallbacks.dll")!=handle ||
+        !FreeLibrary(handle) || GetModuleHandleW(u"ThreadCallbacks.dll"))
+        ExitProcess(145);
+}
 void entry(void) {
+    check_module_reference();
     check_event_provider();
     check_ansi_file_search();
     check_instruction_cache();
