@@ -73,6 +73,19 @@ static int64_t flush_process_instructions1411(uint64_t handle){
  __asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(0u):"memory");
  return 0;
 }
+static int64_t process_job_membership1411(uint64_t handle,uint64_t job,uint64_t output){
+ if(handle!=UINT64_MAX){
+  int slot=process_handle_slot142(handle);
+  if(slot<0)return -6;
+  const process_handle142 *grant=spaces142[active_space142]->handles+slot;
+  if(grant->kind!=1)return -6;
+  if(!(grant->access&0x1400u))return -5;
+ }
+ /* The native execution task is not a Win32 job object. */
+ if(job)return -6;
+ unsigned member=0;
+ return user8(output,&member,sizeof(member),1)?-998:0;
+}
 static int64_t process_image148(uint64_t handle,uint64_t output){
  unsigned object=spaces142[active_space142]->object;if(handle!=UINT64_MAX){int slot=process_handle_slot142(handle);if(slot<0)return -6;process_handle142*h=spaces142[active_space142]->handles+slot;if(h->kind!=1)return -6;if(!(h->access&0x1400u))return -5;object=h->object;}
  process_object142*o=process_objects142+object;if(!o->live||o->slot>=SPACES142||!spaces142[o->slot])return -6;private_space142*target=spaces142[o->slot];const char*path=target->exe_context148&&o->slot==0?"/System/Windows/runtime8.elf":target->input.source;

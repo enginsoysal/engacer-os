@@ -54,6 +54,22 @@ static int MS f_FlushInstructionCache(HANDLE handle,const void *address,size_t b
  if(status<0){last8((unsigned)-status);return 0;}
  return 1;
 }
+static int MS f_IsProcessInJob(HANDLE process,HANDLE job,int *member){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,6,job,(uintptr_t)member,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
+static int MS f_QueryInformationJobObject(HANDLE job,unsigned type,void *out,
+                                          unsigned length,unsigned *written){
+ (void)job;
+ (void)type;
+ (void)out;
+ (void)length;
+ (void)written;
+ /* No Win32 job handle or implicit process membership is available. */
+ last8(6);
+ return 0;
+}
 static int MS f_QueryFullProcessImageNameW(HANDLE handle,unsigned flags,WCHAR*out,unsigned*capacity){
  if(!capacity||!out){last8(87);return 0;}if(flags){last8(flags==1?50:87);return 0;}if(sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)capacity,4,3,0,0)||*capacity>INT32_MAX||(*capacity&&sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)out,(uint64_t)*capacity*2,2,0,0))){last8(998);return 0;}
  char native[256],windows[512];int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,handle,3,(uint64_t)(uintptr_t)native,0,0);if(result<0){last8((unsigned)-result);return 0;}winpath8(native,windows,512);WCHAR wide[512];int count=utf8_to16(windows,wide,512);if(count<0){last8(1113);return 0;}if((unsigned)count>=*capacity){last8(122);return 0;}memcpy(out,wide,((unsigned)count+1)*2);*capacity=(unsigned)count;return 1;

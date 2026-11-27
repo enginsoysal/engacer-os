@@ -452,7 +452,24 @@ static void check_console_lifetime(void) {
         ExitProcess(163);
     if (!AllocConsole() || !GetConsoleMode(GetStdHandle(-11),&mode)) ExitProcess(164);
 }
+__declspec(dllimport) int IsProcessInJob(Handle,Handle,int *);
+__declspec(dllimport) int QueryInformationJobObject(Handle,unsigned,void *,unsigned,unsigned *);
+static void check_job_query(void) {
+    int member=-1;
+    uint64_t limits[18];
+    unsigned used=0;
+    if (!IsProcessInJob(GetCurrentProcess(),0,&member) || (member!=0 && member!=1) ||
+        !!QueryInformationJobObject(0,9,limits,sizeof(limits),&used)!=member ||
+        (member && used!=sizeof(limits)))
+        ExitProcess(165);
+    Handle restricted=OpenProcess(0x10,0,GetCurrentProcessId());
+    if (!restricted || IsProcessInJob(restricted,0,&member) || GetLastError()!=5 ||
+        !CloseHandle(restricted)) ExitProcess(166);
+    if (QueryInformationJobObject((Handle)1,9,limits,sizeof(limits),0) || GetLastError()!=6)
+        ExitProcess(167);
+}
 void entry(void) {
+    check_job_query();
     check_console_title();
     check_write_watch();
     check_processor_topology();
