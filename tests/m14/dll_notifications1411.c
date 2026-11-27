@@ -830,6 +830,7 @@ static void check_overlapped_file(void){
 }
 __declspec(dllimport) int SetThreadContext(Handle,const w8_context142 *);
 __declspec(dllimport) int GetThreadContext(Handle,w8_context142 *);
+__declspec(dllimport) uint64_t GetEnabledXStateFeatures(void);
 __declspec(dllimport) unsigned ResumeThread(Handle);
 static unsigned context_worker(void *unused){
     (void)unused;
@@ -849,6 +850,7 @@ static void check_thread_context(void){
         ExitProcess(244);
 }
 void entry(void) {
+    if((GetEnabledXStateFeatures()&3)!=3)ExitProcess(245);
     check_thread_context();
     check_overlapped_file();
     check_process_session();

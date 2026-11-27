@@ -74,6 +74,10 @@ static int MS f_SetThreadContext(HANDLE thread,const w8_context142 *context){
 static int MS f_GetThreadContext(HANDLE thread,w8_context142 *context){
  return thread_context_api1411(thread,context,0);
 }
+static uint64_t MS f_GetEnabledXStateFeatures(void){
+ // The Windows scheduler saves x87 and SSE state using FXSAVE64.
+ return UINT64_C(3);
+}
 static int MS f_IsProcessInJob(HANDLE process,HANDLE job,int *member){
  int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,6,job,(uintptr_t)member,0);
  if(status<0){last8((unsigned)-status);return 0;}
