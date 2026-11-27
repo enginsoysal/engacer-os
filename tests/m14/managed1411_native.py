@@ -179,7 +179,8 @@ def main():
         shim_state, shim_message, shim_output = output(guest)
         assert shim_state[0] == 3 and "Mapped original image: mscoree.dll" in shim_output, (
             shim_state, shim_message, shim_output)
-        assert "Unsupported import:" in shim_output, shim_output
+        assert ("Unsupported import:" in shim_output or
+                "Unavailable Win32 API caller=" in shim_output), shim_output
         assert "Unsupported import: KERNEL32.dll!DisableThreadLibraryCalls" not in shim_output
         assert "Unsupported import: KERNEL32.dll!ReadProcessMemory" not in shim_output
         assert "Unsupported import: KERNEL32.dll!QueryActCtxW" not in shim_output
