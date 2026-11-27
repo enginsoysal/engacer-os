@@ -54,6 +54,42 @@ static size_t MS f_HeapSize(HANDLE handle,unsigned flags,const void*p){
  if(flags&~1u){last8(87);return SIZE_MAX;}lock_enter142(&heap_api_lock148);heap148*h=heap_find148(handle);heap_block148*b=h?heap_block_find148(h,p):0;
  size_t result=b?b->size:SIZE_MAX;lock_leave142(&heap_api_lock148);if(!b)last8(h?87:6);return result;
 }
+static unsigned validate_private_heap1411(const heap148 *heap,const void *pointer){
+ size_t remaining=heap->committed;
+ unsigned found=!pointer;
+ for(const heap_segment148 *segment=heap->segments;segment;segment=segment->next){
+  uint64_t start=(uintptr_t)segment;
+  if(remaining<4096||(start&4095)||
+     sys8(W8_SYS_ACCESS,start,sizeof(*segment),1,0,0))return 0;
+  size_t bytes=segment->bytes;
+  if(!bytes||(bytes&4095)||bytes>remaining||segment->reserved||
+     sys8(W8_SYS_ACCESS,start,bytes,1,0,0))return 0;
+  remaining-=bytes;
+  size_t offset=sizeof(*segment);
+  const heap_block148 *block=segment->first;
+  while(offset<bytes){
+   if((uintptr_t)block!=start+offset||bytes-offset<sizeof(*block)||
+      !block->size||(block->size&15)||block->size>bytes-offset-sizeof(*block)||
+      block->free>1||block->reserved||block->requested>block->size||
+      (block->free&&block->requested))return 0;
+   if(pointer==block+1&&!block->free)found=1;
+   offset+=sizeof(*block)+block->size;
+   block=block->next;
+  }
+  if(block)return 0;
+ }
+ return !remaining&&found;
+}
+static int MS f_HeapValidate(HANDLE handle,unsigned flags,const void *pointer){
+ if(flags&~1u){last8(87);return 0;}
+ if(handle==PROCESS_HEAP144)return validate_process_heap1411(pointer);
+ lock_enter142(&heap_api_lock148);
+ heap148 *heap=heap_find148(handle);
+ unsigned valid=heap&&validate_private_heap1411(heap,pointer);
+ lock_leave142(&heap_api_lock148);
+ if(!heap)last8(6);
+ return valid;
+}
 static void*MS f_HeapReAlloc(HANDLE handle,unsigned flags,void*p,size_t bytes){
  if((flags&~25u)||!p){last8(!p?87:50);return 0;}
  if(handle==PROCESS_HEAP144){size_t old=allocation_size8(p);if(old==SIZE_MAX){last8(87);return 0;}if(bytes>old&&(flags&16))return 0;void*result=realloc8(p,bytes?bytes:1);if(result&&(flags&8)&&bytes>old)memset((uint8_t*)result+old,0,bytes-old);return result;}

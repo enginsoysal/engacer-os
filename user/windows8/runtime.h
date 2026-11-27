@@ -29,6 +29,7 @@ void lock_leave142(lock142*);
 void *alloc8(size_t);
 void free8(void*);
 size_t allocation_size8(const void*);
+unsigned validate_process_heap1411(const void*);
 void *realloc8(void*,size_t);
 void *calloc8(size_t,size_t);
 void *memcpy(void*,const void*,size_t);
