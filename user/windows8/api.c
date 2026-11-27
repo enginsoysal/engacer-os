@@ -36,9 +36,9 @@ static void winpath8(const char*native,char*out,unsigned cap){
     (!native[product]||native[product]=='/')){
   const char *suffix=native+product,*alias=job8->windows_root;
 #ifdef ENGINE_M14
-  const char *directories[]={"/System/System32","/System/SysWOW64"};
-  const char *aliases[]={"C:\\Windows\\System32","C:\\Windows\\SysWOW64"};
-  for(unsigned i=0;i<2;++i){
+  const char *directories[]={"/System/System32","/System/SysWOW64","/System/Microsoft.NET"};
+  const char *aliases[]={"C:\\Windows\\System32","C:\\Windows\\SysWOW64","C:\\Windows\\Microsoft.NET"};
+  for(unsigned i=0;i<sizeof(directories)/sizeof(directories[0]);++i){
    unsigned n=len8(directories[i]);
    if(bytes-product>=n&&!memcmp(suffix,directories[i],n)&&(!suffix[n]||suffix[n]=='/')){
     suffix+=n;alias=aliases[i];break;

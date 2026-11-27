@@ -95,6 +95,13 @@ static unsigned path_policy_with_temp1410(const path_context143*ctx,const char*i
 #ifdef ENGINE_M14
  const char*common="C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs";
  unsigned common_skip=0;if(path_prefix143(clean,common,&common_skip))return path_resolve143(ctx,"/Data/Windows/Common/Programs",clean+common_skip,flags,out->native);
+ unsigned framework_skip=0;
+ if(path_prefix143(clean,"C:\\Windows\\Microsoft.NET",&framework_skip)){
+  char framework[256];
+  unsigned e=path_copy143(framework,ctx->product,sizeof(framework));
+  if(!e)e=path_append143(framework,"/System/Microsoft.NET",sizeof(framework));
+  return e?e:path_resolve143(ctx,framework,clean+framework_skip,flags,out->native);
+ }
  const char*systems[]={"C:\\Windows\\System32","C:\\Windows\\SysWOW64"};
  for(unsigned i=0;i<2;++i){unsigned used=0;if(!path_prefix143(clean,systems[i],&used))continue;
   const char*leaf=clean+used;const char*names[]={"\\cmd.exe","\\xcopy.exe"};
