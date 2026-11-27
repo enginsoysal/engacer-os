@@ -832,6 +832,8 @@ __declspec(dllimport) int SetThreadContext(Handle,const w8_context142 *);
 __declspec(dllimport) int GetThreadContext(Handle,w8_context142 *);
 __declspec(dllimport) uint64_t GetEnabledXStateFeatures(void);
 __declspec(dllimport) int InitializeContext(void *,unsigned,w8_context142 **,unsigned *);
+__declspec(dllimport) int SetXStateFeaturesMask(w8_context142 *,uint64_t);
+__declspec(dllimport) int GetXStateFeaturesMask(const w8_context142 *,uint64_t *);
 __declspec(dllimport) unsigned ResumeThread(Handle);
 static unsigned context_worker(void *unused){
     (void)unused;
@@ -846,6 +848,12 @@ static void check_thread_context(void){
        length<sizeof(*ctx)||length>=sizeof(buffer))ExitProcess(246);
     if(!InitializeContext(buffer+1,0x100003,&ctx,&length)||
        !ctx||((uintptr_t)ctx&15)||ctx->flags!=0x100003)ExitProcess(247);
+    uint64_t features;
+    if(!GetXStateFeaturesMask(ctx,&features)||features||
+       !SetXStateFeaturesMask(ctx,1)||!GetXStateFeaturesMask(ctx,&features)||features!=3||
+       SetXStateFeaturesMask(ctx,4)||GetLastError()!=87)
+        ExitProcess(248);
+    ctx->flags=0x100003;
     if(!thread||!GetThreadContext(thread,ctx)||!ctx->rip||!ctx->rsp)ExitProcess(242);
     ctx->flags=0x100002;
     ctx->rax=UINT64_C(0xaabbccddeeff0011);

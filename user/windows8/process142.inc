@@ -109,6 +109,28 @@ static int MS f_InitializeContext(void *buffer,unsigned flags,w8_context142 **co
  if(context)*context=result;
  return 1;
 }
+
+static int MS f_SetXStateFeaturesMask(w8_context142 *context,uint64_t features){
+ if(!context||(features&~f_GetEnabledXStateFeatures())){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)&context->flags,sizeof(context->flags),3,0,0)){
+  last8(998);return 0;
+ }
+ if((context->flags&~0x1fu)!=0x100000u){last8(87);return 0;}
+ // AMD64 CONTEXT_FLOATING_POINT selects x87 and SSE together.
+ if(features)context->flags|=8;
+ return 1;
+}
+
+static int MS f_GetXStateFeaturesMask(const w8_context142 *context,uint64_t *features){
+ if(!context||!features){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)&context->flags,sizeof(context->flags),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)features,sizeof(*features),2,0,0)){
+  last8(998);return 0;
+ }
+ if((context->flags&~0x1fu)!=0x100000u){last8(87);return 0;}
+ *features=(context->flags&8)?f_GetEnabledXStateFeatures():0;
+ return 1;
+}
 static int MS f_IsProcessInJob(HANDLE process,HANDLE job,int *member){
  int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,6,job,(uintptr_t)member,0);
  if(status<0){last8((unsigned)-status);return 0;}
