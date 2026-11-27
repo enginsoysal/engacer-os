@@ -159,8 +159,19 @@ static uint64_t process_pointer_cookie1411(void){
  uint64_t cookie=__atomic_load_n(&pointer_cookie1411,__ATOMIC_ACQUIRE);
  if(cookie)return cookie;
  uint64_t generated;
- if(!f_SystemFunction036(&generated,sizeof(generated))||!generated)
-  fail8("Process pointer encoding could not acquire entropy.");
+ if(!f_SystemFunction036(&generated,sizeof(generated))||!generated){
+  uint32_t low,high;
+  __asm__ volatile("rdtsc":"=a"(low),"=d"(high));
+  /* Pointer encoding remains available on CPUs without hardware randomness.
+   * This timing-based obfuscation is not an entropy source for other APIs. */
+  generated=((uint64_t)high<<32)|low;
+  generated^=sys8(W8_SYS_TIME,1,0,0,0,0);
+  generated^=(uint64_t)job8->process_id*UINT64_C(0x9e3779b97f4a7c15);
+  generated=(generated^(generated>>30))*UINT64_C(0xbf58476d1ce4e5b9);
+  generated=(generated^(generated>>27))*UINT64_C(0x94d049bb133111eb);
+  generated^=generated>>31;
+  if(!generated)generated=1;
+ }
  if(__atomic_compare_exchange_n(&pointer_cookie1411,&cookie,generated,0,
                                  __ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))return generated;
  return cookie;
