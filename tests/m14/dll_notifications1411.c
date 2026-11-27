@@ -27,6 +27,9 @@ __declspec(dllimport) unsigned GetSystemDirectoryW(uint16_t *, unsigned);
 __declspec(dllimport) void SetLastError(unsigned);
 __declspec(dllimport) Handle GetProcessHeap(void);
 __declspec(dllimport) unsigned GetConsoleCP(void);
+typedef struct {const unsigned *record;void *context;} ExceptionPointers;
+__declspec(dllimport) void *AddVectoredExceptionHandler(unsigned,int (*)(ExceptionPointers *));
+__declspec(dllimport) int SetThreadStackGuarantee(unsigned *);
 __declspec(dllimport) unsigned GetConsoleOutputCP(void);
 __declspec(dllimport) int GetConsoleMode(Handle, unsigned *);
 __declspec(dllimport) int WriteConsoleW(Handle, const uint16_t *, unsigned, unsigned *, void *);
@@ -58,6 +61,11 @@ __declspec(dllimport) int WriteFile(Handle, const void *, unsigned, unsigned *, 
 static const char *volatile modules[] = {"NoThreadCallbacks.dll", "ThreadCallbacks.dll"};
 static unsigned worker(void *context) {
     (void)context;
+    unsigned bytes = 0;
+    if (!SetThreadStackGuarantee(&bytes) || bytes) ExitProcess(21);
+    bytes = 1;
+    if (!SetThreadStackGuarantee(&bytes) || bytes) ExitProcess(22);
+    if (!SetThreadStackGuarantee(&bytes) || bytes != 8192) ExitProcess(23);
     return 0;
 }
 
@@ -133,7 +141,21 @@ static void check_console(void) {
     uint16_t buffer;
     if (ReadConsoleW(output, &buffer, 1, &written, 0) || !GetLastError()) ExitProcess(33);
 }
+static int overflow_handler(ExceptionPointers *exception) {
+    if (*exception->record != 0xc00000fdu) ExitProcess(25);
+    volatile unsigned char reserve[8192];
+    for (unsigned i = 0; i < sizeof(reserve); i += 4096) reserve[i] = (unsigned char)i;
+    static const char success[] = "M1411_STACK_GUARANTEE_OVERFLOW_HANDLED\n";
+    unsigned written;
+    if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
+        written != sizeof(success) - 1) ExitProcess(26);
+    ExitProcess(0);
+    return 0;
+}
 void entry(void) {
+    unsigned guarantee = 24577;
+    if (!SetThreadStackGuarantee(&guarantee) || guarantee ||
+        !SetThreadStackGuarantee(&guarantee) || guarantee != 28672) ExitProcess(24);
     check_console();
     check_locale_and_directory();
     check_heap();
@@ -153,6 +175,8 @@ void entry(void) {
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
-    ExitProcess(0);
+    if (!AddVectoredExceptionHandler(1, overflow_handler)) ExitProcess(27);
+    __asm__ volatile("1: subq $4096, %%rsp\n\tmovb $0, (%%rsp)\n\tjmp 1b" ::: "memory");
+    ExitProcess(28);
 }
 #endif
