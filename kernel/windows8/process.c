@@ -481,6 +481,7 @@ static void registry_bundle_removed1410(const char *path){
 #endif
 static void free_owned8(uint64_t page){for(unsigned i=0;i<count8;++i)if(owned8[i]==page){owned8[i]=owned8[--count8];page_free(page);return;}}
 #include "exception142.inc"
+#include "vm-query1411.inc"
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  if(!app_context_current1410(spaces142[active_space142]))return -5;
@@ -526,6 +527,7 @@ static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  case W8_SYS_EXE148:return exe_syscall148(f,a,b,c,d,e);
 #endif
+ case W8_SYS_VM_QUERY1411:return vm_query1411(a,b,c,d,e);
  case W8_SYS_VMINFO:{uint64_t values[4]={virtual_pages141,count8,lazy_faults141,OWN8};return user8(a,values,sizeof(values),1)?-1:0;}
  case W8_SYS_UNMAP:case W8_SYS_PROTECT:{
   if(!b||(a&4095)||(b&4095)||!user_range8(a,b)||b>32*1024*1024)return -1;

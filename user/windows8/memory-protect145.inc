@@ -9,7 +9,28 @@ static void *MS f_VirtualAlloc(void*requested,size_t size,unsigned flags,unsigne
  if(base<UINT64_C(0x128000000)||base>=UINT64_C(0x138000000)||bytes>UINT64_C(0x138000000)-base||(base&4095)){lock_leave142(&virtual_lock145);last8(487);return 0;}
  unsigned slot=0;while(slot<128&&virtual_blocks8[slot].live)++slot;
  if(slot==128||sys8(W8_SYS_MAP,base,bytes,protect==4?3:1,0,0)){lock_leave142(&virtual_lock145);last8(8);return 0;}
- virtual_blocks8[slot]=(virtual8){base,bytes,1};if(!requested)next_virtual8=base+((bytes+65535)&~UINT64_C(65535));lock_leave142(&virtual_lock145);return (void*)(uintptr_t)base;
+ virtual_blocks8[slot]=(virtual8){base,bytes,1,protect};if(!requested)next_virtual8=base+((bytes+65535)&~UINT64_C(65535));lock_leave142(&virtual_lock145);return (void*)(uintptr_t)base;
+}
+static size_t MS f_VirtualQuery(const void *pointer,void *info,size_t bytes){
+ if(bytes<sizeof(w8_memory_basic1411)){last8(24);return 0;}
+ uint64_t address=(uint64_t)(uintptr_t)pointer;
+ if(address<W8_BASE||address>=W8_LIMIT){last8(87);return 0;}
+ uint64_t output=(uint64_t)(uintptr_t)info;
+ int64_t status=0;
+ unsigned found=0;
+ lock_enter142(&virtual_lock145);
+ for(unsigned i=0;i<128;++i){
+  const virtual8 *block=virtual_blocks8+i;
+  if(!block->live||address<block->base||address-block->base>=block->size)continue;
+  found=1;
+  status=(int64_t)sys8(W8_SYS_VM_QUERY1411,address,block->base,block->base+block->size,
+                        output,0x20000u|block->protect);
+  break;
+ }
+ lock_leave142(&virtual_lock145);
+ if(!found)status=pe8_query_memory1411(address,output);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return sizeof(w8_memory_basic1411);
 }
 static int MS f_VirtualFree(void*p,size_t size,unsigned type){
  uint64_t base=(uint64_t)(uintptr_t)p;lock_enter142(&virtual_lock145);

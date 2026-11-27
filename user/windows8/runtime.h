@@ -67,6 +67,7 @@ const char *pe8_path(uint64_t);
 uint64_t pe8_main(void);
 int64_t pe8_protect145(uint64_t,uint64_t,unsigned,uint64_t);
 int pe8_release(uint64_t);
+int64_t pe8_query_memory1411(uint64_t,uint64_t);
 unsigned pe8_disable_thread_notifications(uint64_t);
 unsigned pe8_empty_activation_context(uint64_t,unsigned);
 void pe8_shutdown(void);

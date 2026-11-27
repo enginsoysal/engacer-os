@@ -209,6 +209,16 @@ void*pe8_symbol(uint64_t base,const char*name,unsigned ordinal){lock_enter142(&l
 
 #include "unwind142.inc"
 
+int64_t pe8_query_memory1411(uint64_t address,uint64_t out){
+ lock_enter142(&loader_lock142);
+ module141 *module=unwind_image142(address);
+ uint64_t base=module?(uint64_t)(uintptr_t)module->base:0;
+ int64_t status=(int64_t)sys8(W8_SYS_VM_QUERY1411,address,base,base?base+module->size:0,
+                              out,base?0x1000080u:0);
+ lock_leave142(&loader_lock142);
+ return status;
+}
+
 /* The loader lock keeps the matching image alive across the atomic kernel change. */
 int64_t pe8_protect145(uint64_t address,uint64_t bytes,unsigned permissions,uint64_t old){
  lock_enter142(&loader_lock142);int64_t result=-487;
