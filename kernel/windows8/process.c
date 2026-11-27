@@ -33,6 +33,7 @@ typedef struct {
  trap_frame frame;_Alignas(16) uint8_t fx[512];
  uint64_t deadline,address,teb,low,top;
  unsigned state,generation,code,closed,exiting,exception_depth;
+ int priority;
  uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all,stack_guarantee;
 } thread142;
 typedef struct {unsigned live,generation,object,kind,access;} process_handle142;
@@ -131,8 +132,18 @@ static void save_thread142(void){threads142[current142].frame=context8;memcpy(th
 static int choose_thread142(void){
  uint64_t now=m3_clock_ticks()*10;
  for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if((t->state==T142_SLEEP||t->state==T142_PARK||t->state==T144_GUI)&&t->deadline!=UINT64_MAX&&now>=t->deadline){t->frame.rax=t->state==T142_PARK?258:0;t->state=T142_READY;}}
- for(unsigned n=0;n<THREADS142;++n){unsigned i=(cursor142+n)%THREADS142;if(threads142[i].state==T142_READY){current142=i;cursor142=(i+1)%THREADS142;context8=threads142[i].frame;memcpy(fx8,threads142[i].fx,512);return 1;}}
- return 0;
+ unsigned selected=THREADS142;
+ for(unsigned n=0;n<THREADS142;++n){
+  unsigned i=(cursor142+n)%THREADS142;
+  if(threads142[i].state==T142_READY&&
+     (selected==THREADS142||threads142[i].priority>threads142[selected].priority))
+   selected=i;
+ }
+ if(selected==THREADS142)return 0;
+ current142=selected;cursor142=(selected+1)%THREADS142;
+ context8=threads142[selected].frame;
+ memcpy(fx8,threads142[selected].fx,512);
+ return 1;
 }
 extern void w8_enter(trap_frame*,uint64_t);
 extern NORETURN void w8_escape(void);
@@ -670,6 +681,17 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  }
  case W8_SYS_PROCESSES148:{
+  if(b==9){
+   if(d>1||e||c>UINT32_MAX||(!d&&c))return -87;
+   int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
+   if(slot<0)return -6;
+   if(d){
+    int priority=(int32_t)c;
+    if((priority< -2||priority>2)&&priority!= -15&&priority!=15)return -87;
+    threads142[slot].priority=priority;
+   }
+   return threads142[slot].priority+15;
+  }
   if(b==8)return d>1||e?-87:thread_context1411(a,c,(unsigned)d);
   if(b==2)return e?-87:open_process148((unsigned)a,(unsigned)c,(unsigned)d);
   if(b==3)return d||e?-87:process_image148(a,c);

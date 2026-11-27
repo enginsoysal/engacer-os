@@ -78,6 +78,16 @@ static uint64_t MS f_GetEnabledXStateFeatures(void){
  // The Windows scheduler saves x87 and SSE state using FXSAVE64.
  return UINT64_C(3);
 }
+static int MS f_GetThreadPriority(HANDLE thread){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,thread,9,0,0,0);
+ if(status<0){last8((unsigned)-status);return INT32_MAX;}
+ return (int)status-15;
+}
+static int MS f_SetThreadPriority(HANDLE thread,int priority){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,thread,9,(uint32_t)priority,1,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
 typedef struct {int32_t offset;uint32_t length;} context_chunk1411;
 typedef struct {
  context_chunk1411 all,legacy,xstate;

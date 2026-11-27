@@ -80,7 +80,7 @@ def notification_probe(out):
                "CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatus "
                "GetThreadLocale SetThreadLocale FlushProcessWriteBuffers ProcessIdToSessionId "
                "GetOverlappedResult DeleteFileW SetThreadContext GetThreadContext GetEnabledXStateFeatures InitializeContext "
-               "SetXStateFeaturesMask GetXStateFeaturesMask CopyContext "
+               "SetXStateFeaturesMask GetXStateFeaturesMask CopyContext GetThreadPriority SetThreadPriority "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

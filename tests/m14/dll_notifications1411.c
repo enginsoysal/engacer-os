@@ -871,7 +871,20 @@ static void check_thread_context(void){
        ResumeThread(thread)!=1||WaitForSingleObject(thread,4000)||!CloseHandle(thread))
         ExitProcess(244);
 }
+__declspec(dllimport) int GetThreadPriority(Handle);
+__declspec(dllimport) int SetThreadPriority(Handle,int);
+static void check_thread_priority(void){
+    Handle thread=CreateThread(0,0,context_worker,0,4,0);
+    if(!thread||GetThreadPriority(thread)!=0||
+       !SetThreadPriority(thread,-2)||GetThreadPriority(thread)!=-2||
+       !SetThreadPriority(thread,2)||GetThreadPriority(thread)!=2)
+        ExitProcess(251);
+    if(ResumeThread(thread)!=1||WaitForSingleObject(thread,4000)||!CloseHandle(thread)||
+       GetThreadPriority(0)!=INT32_MAX||GetLastError()!=6)
+        ExitProcess(252);
+}
 void entry(void) {
+    check_thread_priority();
     if((GetEnabledXStateFeatures()&3)!=3)ExitProcess(245);
     check_thread_context();
     check_overlapped_file();
