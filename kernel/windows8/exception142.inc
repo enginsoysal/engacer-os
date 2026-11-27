@@ -67,7 +67,12 @@ static int64_t return_exception142(trap_frame*f,uint64_t packet){
 #define RESTORE142(name) f->name=c.name
  RESTORE142(rax);RESTORE142(rcx);RESTORE142(rdx);RESTORE142(rbx);RESTORE142(rsp);RESTORE142(rbp);RESTORE142(rsi);RESTORE142(rdi);RESTORE142(r8);RESTORE142(r9);RESTORE142(r10);RESTORE142(r11);RESTORE142(r12);RESTORE142(r13);RESTORE142(r14);RESTORE142(r15);RESTORE142(rip);
 #undef RESTORE142
- f->cs=0x1b;f->ss=0x23;f->rflags=(c.eflags&0x240dd5u)|0x202u;--t->exception_depth;__asm__ volatile("fxrstor64 %0"::"m"(c.fx):"memory");return (int64_t)c.rax;
+ f->cs=0x1b;f->ss=0x23;f->rflags=(c.eflags&0x240dd5u)|0x202u;
+ --t->exception_depth;
+ /* A nested handler can transfer past older dispatch frames on the exception stack. */
+ while(t->exception_depth&&(c.rsp<t->exception_stack||c.rsp>=t->exception_packets[t->exception_depth-1]))
+  --t->exception_depth;
+ __asm__ volatile("fxrstor64 %0"::"m"(c.fx):"memory");return (int64_t)c.rax;
 }
 
 /* Software raises start at the original PE caller, outside the ELF API thunk. */

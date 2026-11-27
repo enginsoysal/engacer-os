@@ -4,6 +4,23 @@ _Static_assert(sizeof(dispatcher_context142)==80,"Windows dispatcher context ABI
 typedef struct {module141*module;uint8_t*function;uint64_t pc,establisher,handler,data;unsigned handler_flags;} unwind_frame142;
 typedef struct seh_state142 {struct seh_state142*previous;w8_context142*original;uint64_t target,frame,function;w8_context142 selected;unsigned chosen,software148,unwinding148;} seh_state142;
 static seh_state142*seh_states142[16];
+typedef struct consolidation1411 {
+ struct consolidation1411 *previous;
+ w8_context142 caller;
+} consolidation1411;
+static consolidation1411 *consolidations1411[16];
+extern const char consolidation_return1411[];
+__attribute__((naked)) static uint64_t MS consolidation_call1411(uint64_t callback,w8_exception_record142 *record){
+ __asm__ volatile("sub $40,%rsp; mov %rcx,%rax; mov %rdx,%rcx; call *%rax;"
+                  ".globl consolidation_return1411; consolidation_return1411: add $40,%rsp; ret");
+}
+static void consolidation_cross1411(w8_context142 *walk,unsigned *caller,consolidation1411 **boundary){
+ while(*boundary&&walk->rip==(uintptr_t)consolidation_return1411){
+  *walk=(*boundary)->caller;
+  *boundary=(*boundary)->previous;
+  *caller=1;
+ }
+}
 static NORETURN void unwind_fail142(const char*message){print8(message);print8("\n");exit8(0xc0000027u);}
 static void checked_unwind_read142(uint64_t address,void*out,unsigned bytes){if(!bytes||sys8(W8_SYS_ACCESS,address,bytes,1,0,0))unwind_fail142("The Windows unwind stack or metadata is unreadable.");memcpy(out,(void*)(uintptr_t)address,bytes);}
 static uint64_t stack_word142(uint64_t address){uint64_t value;checked_unwind_read142(address,&value,8);return value;}
@@ -61,11 +78,13 @@ int seh_c_specific142(w8_exception_record142*record,uint64_t frame,w8_context142
 }
 static unsigned exception_dispatch_mode148(w8_exception_record142*record,w8_context142*context,unsigned software){
  unsigned thread=tid142()&255u;if(thread>=16)return 0;seh_state142 state={.previous=seh_states142[thread],.original=context,.software148=software};seh_states142[thread]=&state;w8_context142 walk=*context;unsigned caller=software;
- for(unsigned depth=0;depth<256;++depth){if(!walk.rip)break;uint64_t pc=walk.rip-(caller?1:0);if(!unwind_image142(pc))break;w8_context142 before=walk;unwind_frame142 frame;virtual_unwind142(&walk,pc,&frame);if(frame.handler&&(frame.handler_flags&1)){dispatcher_context142 d=dispatcher142(&frame,&before,0);int result=((int(MS*)(w8_exception_record142*,uint64_t,w8_context142*,dispatcher_context142*))(uintptr_t)frame.handler)(record,frame.establisher,context,&d);if(!result){seh_states142[thread]=state.previous;return 1;}if(result!=1)unwind_fail142("The exception language-handler disposition is unsupported.");if(state.chosen)break;}if(walk.rsp<=before.rsp||walk.rsp-before.rsp>8*1024*1024)unwind_fail142("The Windows virtual unwind did not advance its stack.");caller=1;}
+ consolidation1411 *boundary=consolidations1411[thread];
+ for(unsigned depth=0;depth<256;++depth){consolidation_cross1411(&walk,&caller,&boundary);if(!walk.rip)break;uint64_t pc=walk.rip-(caller?1:0);if(!unwind_image142(pc))break;w8_context142 before=walk;unwind_frame142 frame;virtual_unwind142(&walk,pc,&frame);if(frame.handler&&(frame.handler_flags&1)){dispatcher_context142 d=dispatcher142(&frame,&before,0);int result=((int(MS*)(w8_exception_record142*,uint64_t,w8_context142*,dispatcher_context142*))(uintptr_t)frame.handler)(record,frame.establisher,context,&d);if(!result){seh_states142[thread]=state.previous;return 1;}if(result!=1)unwind_fail142("The exception language-handler disposition is unsupported.");if(state.chosen)break;}if(walk.rsp<=before.rsp||walk.rsp-before.rsp>8*1024*1024)unwind_fail142("The Windows virtual unwind did not advance its stack.");caller=1;}
  if(!state.chosen){seh_states142[thread]=state.previous;return 0;}walk=*context;caller=software;unsigned old_flags=record->flags;
- for(unsigned depth=0;depth<256;++depth){uint64_t pc=walk.rip-(caller?1:0);w8_context142 before=walk;unwind_frame142 frame;virtual_unwind142(&walk,pc,&frame);unsigned target=frame.establisher==state.frame&&(uint64_t)frame.function==state.function;record->flags=old_flags|2|(target?32u:0u);
+ boundary=consolidations1411[thread];
+ for(unsigned depth=0;depth<256;++depth){consolidation_cross1411(&walk,&caller,&boundary);uint64_t pc=walk.rip-(caller?1:0);w8_context142 before=walk;unwind_frame142 frame;virtual_unwind142(&walk,pc,&frame);unsigned target=frame.establisher==state.frame&&(uint64_t)frame.function==state.function;record->flags=old_flags|2|(target?32u:0u);
   if(frame.handler&&(frame.handler_flags&2)){dispatcher_context142 d=dispatcher142(&frame,&before,state.target);int result=((int(MS*)(w8_exception_record142*,uint64_t,w8_context142*,dispatcher_context142*))(uintptr_t)frame.handler)(record,frame.establisher,context,&d);if(result!=1)unwind_fail142("The unwind language-handler disposition is unsupported.");}
-  if(target){*context=state.selected;context->rsp=state.frame;context->rip=state.target;context->rax=record->code;record->flags=old_flags;seh_states142[thread]=state.previous;return 2;}caller=1;
+  if(target){*context=state.selected;context->rsp=state.frame;context->rip=state.target;context->rax=record->code;record->flags=old_flags;seh_states142[thread]=state.previous;consolidations1411[thread]=boundary;return 2;}caller=1;
  }unwind_fail142("The selected Windows unwind target was not reached.");
 }
 
@@ -93,7 +112,9 @@ NORETURN void pe8_rtl_unwind148(uint64_t target,uint64_t ip,w8_exception_record1
  if(!consolidate&&(!ip||sys8(W8_SYS_ACCESS,ip,1,5,0,0)||!unwind_image142(ip)))
   unwind_fail142("The target unwind address is not executable PE code.");
  state->unwinding148=1;w8_context142 walk=*state->original;unsigned caller=state->software148,old_flags=record->flags;
+ consolidation1411 *boundary=consolidations1411[thread];
  for(unsigned depth=0;depth<256;++depth){
+  consolidation_cross1411(&walk,&caller,&boundary);
   uint64_t pc=walk.rip-(caller?1:0);if(!walk.rip||!unwind_image142(pc))break;
   w8_context142 before=walk;unwind_frame142 frame;virtual_unwind142(&walk,pc,&frame);unsigned at=frame.establisher==target;
   if(at&&!consolidate&&(frame.module!=unwind_image142(ip)||!frame.function||ip<(uint64_t)frame.module->base+u32(frame.function)||ip>=(uint64_t)frame.module->base+u32(frame.function+4)))unwind_fail142("The target unwind crosses an unsupported image boundary.");
@@ -108,11 +129,15 @@ NORETURN void pe8_rtl_unwind148(uint64_t target,uint64_t ip,w8_exception_record1
    if(!consolidate)before.rip=ip;
    *output=before;
    seh_states142[thread]=state->previous;
+   consolidations1411[thread]=boundary;
    if(consolidate){
     /* Keep the original stack storage alive while invoking the catch callback. */
     print8("Unwind consolidation callback RVA=");number8(callback-(uintptr_t)unwind_image142(callback)->base);
     print8(" target RVA=");number8(frame.pc-(uintptr_t)frame.module->base);print8("\n");
-    ip=((uint64_t(MS*)(w8_exception_record142*))(uintptr_t)callback)(record);
+    consolidation1411 active={.previous=boundary,.caller=walk};
+    consolidations1411[thread]=&active;
+    ip=consolidation_call1411(callback,record);
+    consolidations1411[thread]=boundary;
     if(!ip||sys8(W8_SYS_ACCESS,ip,1,5,0,0)||!unwind_image142(ip))
      unwind_fail142("The unwind consolidation returned an invalid continuation address.");
     print8("Unwind consolidation continuation RVA=");number8(ip-(uintptr_t)unwind_image142(ip)->base);print8("\n");
