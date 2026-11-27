@@ -42,6 +42,18 @@ static unsigned locale_profile1411(unsigned locale){
  return locale;
 }
 
+static unsigned MS f_GetThreadLocale(void){
+ unsigned locale=*(volatile uint32_t*)(uintptr_t)(teb142()+0x108);
+ return locale?locale:f_GetUserDefaultLCID();
+}
+
+static int MS f_SetThreadLocale(unsigned locale){
+ locale=locale_profile1411(locale);
+ if(locale!=0x409&&locale!=0x7f){last8(87);return 0;}
+ *(volatile uint32_t*)(uintptr_t)(teb142()+0x108)=locale;
+ return 1;
+}
+
 static const WCHAR *const *calendar_values1411(unsigned profile,unsigned type,const WCHAR **single){
  static const WCHAR *const common[0x3b]={
   [2]=u"Gregorian Calendar",[4]=u"A.D.",

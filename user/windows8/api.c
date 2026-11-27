@@ -966,6 +966,7 @@ static const api8 api8_table[]={
  API8(SwitchToThread,1),
  API8(EnumTimeFormatsW,1),
  API8(EnumCalendarInfoExW,1),API8(GetCalendarInfoW,1),API8(GetNLSVersionEx,1),
+ API8(GetThreadLocale,1),API8(SetThreadLocale,1),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14

@@ -774,7 +774,26 @@ static void check_completion_port(void){
     if(WaitForSingleObject(thread,4000)||!CloseHandle(thread)||!CloseHandle(port)||
        PostQueuedCompletionStatus(port,0,0,0)||GetLastError()!=6)ExitProcess(229);
 }
+__declspec(dllimport) unsigned GetThreadLocale(void);
+__declspec(dllimport) int SetThreadLocale(unsigned);
+static unsigned locale_worker(void *unused){
+    (void)unused;
+    if(GetThreadLocale()!=GetUserDefaultLCID()||!SetThreadLocale(0x409)||GetThreadLocale()!=0x409)
+        ExitProcess(230);
+    return 0;
+}
+static void check_thread_locale(void){
+    unsigned initial=GetThreadLocale();
+    if(initial!=GetUserDefaultLCID()||!SetThreadLocale(0x7f)||GetThreadLocale()!=0x7f)
+        ExitProcess(231);
+    Handle thread=CreateThread(0,0,locale_worker,0,0,0);
+    if(!thread||WaitForSingleObject(thread,4000)||!CloseHandle(thread)||
+       GetThreadLocale()!=0x7f||SetThreadLocale(0xffffffffu)||GetLastError()!=87||
+       !SetThreadLocale(initial))
+        ExitProcess(232);
+}
 void entry(void) {
+    check_thread_locale();
     check_completion_port();
     check_nls_version();
     check_search_path();
