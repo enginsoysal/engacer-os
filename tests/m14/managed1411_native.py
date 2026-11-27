@@ -22,7 +22,8 @@ def optional_probe(out, compiler, source):
     lib = out / "kernel32.lib"
     exe = out / "optional.exe"
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nLoadLibraryA\nGetLastError\n"
-                          "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\nVirtualProtect\nSetLastError\nSetEnvironmentVariableW\n", encoding="ascii")
+                          "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\nVirtualProtect\nSetLastError\nSetEnvironmentVariableW\n"
+                          "AddVectoredExceptionHandler\nRemoveVectoredExceptionHandler\n", encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
                     f"/out:{lib}"], check=True)
     registry_def = out / "framework-advapi.def"

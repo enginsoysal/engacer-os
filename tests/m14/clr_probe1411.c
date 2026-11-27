@@ -37,6 +37,28 @@ static void report_hresult(char *report,unsigned length,unsigned result) {
     if (!WriteFile(GetStdHandle(-11),report,length,&written,0)) ExitProcess(94);
 }
 #ifdef TRACE_RUNTIME_START
+typedef struct {
+    unsigned code,flags;
+    uint64_t next,address;
+    unsigned count,pad;
+    uint64_t arguments[15];
+} RuntimeException;
+typedef struct {const RuntimeException *record;const void *context;} RuntimeExceptionPointers;
+__declspec(dllimport) void *AddVectoredExceptionHandler(unsigned,int (*)(RuntimeExceptionPointers *));
+__declspec(dllimport) unsigned RemoveVectoredExceptionHandler(void *);
+static int observe_runtime_exception(RuntimeExceptionPointers *pointers) {
+    const RuntimeException *record=pointers->record;
+    if(record->code!=0xe06d7363u) return 0;
+    char report[]="M1411_CPP_THROW_PC=0000000000000000 IMAGE=0000000000000000\n";
+    static const char hex[]="0123456789abcdef";
+    for(unsigned i=0;i<16;++i) {
+        report[34-i]=hex[(record->address>>(i*4))&15];
+        if(record->count==4) report[57-i]=hex[(record->arguments[3]>>(i*4))&15];
+    }
+    unsigned written;
+    WriteFile(GetStdHandle(-11),report,sizeof(report)-1,&written,0);
+    return 0;
+}
 static unsigned start_runtime(void *meta_host) {
     static const Guid iid_info={0xbd39d1d2,0xba2f,0x486a,{0x89,0xb0,0xb4,0xb0,0xcb,0x46,0x68,0x91}};
     static const Guid clsid_host={0x90f1a06e,0x7712,0x4762,{0x86,0xb5,0x7a,0x5e,0xba,0x6b,0xdb,0x02}};
@@ -51,7 +73,10 @@ static unsigned start_runtime(void *meta_host) {
     static const char start[]="M1411_RUNTIME_START_ENTER\n";
     unsigned written;
     WriteFile(GetStdHandle(-11),get_runtime,sizeof(get_runtime)-1,&written,0);
+    void *observer=AddVectoredExceptionHandler(1,observe_runtime_exception);
+    if(!observer) return 99;
     unsigned result=((GetRuntime)vtable[3])(meta_host,u"v4.0.30319",&iid_info,&info);
+    if(!RemoveVectoredExceptionHandler(observer)) return 100;
     char runtime_report[]="M1411_GET_RUNTIME_HRESULT=00000000\n";
     report_hresult(runtime_report,sizeof(runtime_report)-1,result);
     if (result&0x80000000u) return result;
