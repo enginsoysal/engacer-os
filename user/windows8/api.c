@@ -1093,6 +1093,7 @@ static const api8 api8_table[]={
  API8(RtlInitializeCriticalSection,30),API8(RtlEnterCriticalSection,30),
  API8(RtlLeaveCriticalSection,30),API8(RtlDeleteCriticalSection,30),API8(RtlUnwindEx,30),
  API8(vDbgPrintExWithPrefix,30),
+ API8(RtlVirtualUnwind,30),API8(RtlLookupFunctionEntry,30),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14

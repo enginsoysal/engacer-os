@@ -9,3 +9,14 @@ NORETURN void exception_resume148(w8_context142*context){
  sys8(W8_SYS_EXCEPTION_RETURN,packet,0,0,0,0);exit8(0xc0000028u);
 }
 static NORETURN void MS f_RtlUnwindEx(uint64_t target,uint64_t ip,w8_exception_record142*record,uint64_t value,w8_context142*context,uint64_t history){pe8_rtl_unwind148(target,ip,record,value,context,history);}
+#ifdef ENGINE_M14
+static uint64_t MS f_RtlVirtualUnwind(unsigned type,uint64_t base,uint64_t pc,const void *function,
+                                      w8_context142 *context,uint64_t *data,uint64_t *frame,
+                                      void *pointers){
+ return pe8_virtual_unwind1411(type,base,pc,function,context,data,frame,pointers);
+}
+static const void *MS f_RtlLookupFunctionEntry(uint64_t pc,uint64_t *base,void *history){
+ (void)history;
+ return pe8_lookup_function1411(pc,base);
+}
+#endif

@@ -29,37 +29,42 @@ static uint64_t*context_register142(w8_context142*c,unsigned reg){if(reg>15)unwi
 static uint8_t*unwind_data142(module141*m,uint64_t rva,unsigned bytes){if(!range141(rva,bytes,m->size)||(bytes&&sys8(W8_SYS_ACCESS,(uint64_t)m->base+rva,bytes,1,0,0)))unwind_fail142("Windows unwind data is outside readable image pages.");return m->base+rva;}
 static module141*unwind_image142(uint64_t pc){for(unsigned i=0;i<MODULES141;++i){module141*m=modules141+i;uint64_t base=(uint64_t)m->base;if(m->state==2&&pc>=base&&pc-base<m->size)return m;}return 0;}
 static uint8_t*unwind_function142(module141*m,uint64_t pc){unsigned low=0,high=m->unwind_bytes/12;uint32_t offset=(uint32_t)(pc-(uint64_t)m->base);while(low<high){unsigned at=low+(high-low)/2;uint8_t*f=unwind_data142(m,(uint64_t)m->unwind_rva+at*12,12);if(offset<u32(f))high=at;else if(offset>=u32(f+4))low=at+1;else return f;}return 0;}
-static unsigned epilog_unwind142(module141*m,uint64_t pc,w8_context142*c){
+typedef struct {uint64_t xmm[16],integer[16];} unwind_pointers1411;
+static unsigned epilog_unwind142(module141*m,uint64_t pc,w8_context142*c,unwind_pointers1411 *pointers){
+ unwind_pointers1411 saved={0};
  uint64_t rva=pc-(uint64_t)m->base;if(!range141(rva,1,m->size))return 0;w8_context142 work=*c;unsigned bytes=0,pops=0;
  for(unsigned step=0;step<18;++step){if(!range141(rva+bytes,8,m->size))return 0;uint8_t*b=unwind_data142(m,rva+bytes,8);unsigned used=0;
   if(!step&&b[0]==0x48&&b[1]==0x83&&b[2]==0xc4){work.rsp+=(uint8_t)b[3];used=4;}
   else if(!step&&b[0]==0x48&&b[1]==0x81&&b[2]==0xc4){work.rsp+=u32(b+3);used=7;}
   else if(!step&&(b[0]==0x48||b[0]==0x49)&&b[1]==0x8d&&(b[2]&0x38)==0x20&&(b[2]&7)!=4&&(b[2]>>6==1||b[2]>>6==2)){unsigned reg=(b[2]&7)|((b[0]&1)?8:0);int64_t offset=b[2]>>6==1?(int8_t)b[3]:(int32_t)u32(b+3);work.rsp=*context_register142(&work,reg)+offset;used=b[2]>>6==1?4:7;}
-  else if(b[0]>=0x58&&b[0]<=0x5f){unsigned reg=b[0]-0x58;if(!nonvolatile142(reg))return 0;*context_register142(&work,reg)=stack_word142(work.rsp);work.rsp+=8;used=1;++pops;}
-  else if(b[0]==0x41&&b[1]>=0x58&&b[1]<=0x5f){unsigned reg=b[1]-0x58+8;if(!nonvolatile142(reg))return 0;*context_register142(&work,reg)=stack_word142(work.rsp);work.rsp+=8;used=2;++pops;}
-  else if(b[0]==0xc3){work.rip=stack_word142(work.rsp);work.rsp+=8;*c=work;return 1;}
+  else if(b[0]>=0x58&&b[0]<=0x5f){unsigned reg=b[0]-0x58;if(!nonvolatile142(reg))return 0;saved.integer[reg]=work.rsp;*context_register142(&work,reg)=stack_word142(work.rsp);work.rsp+=8;used=1;++pops;}
+  else if(b[0]==0x41&&b[1]>=0x58&&b[1]<=0x5f){unsigned reg=b[1]-0x58+8;if(!nonvolatile142(reg))return 0;saved.integer[reg]=work.rsp;*context_register142(&work,reg)=stack_word142(work.rsp);work.rsp+=8;used=2;++pops;}
+  else if(b[0]==0xc3){work.rip=stack_word142(work.rsp);work.rsp+=8;*c=work;
+   if(pointers)for(unsigned i=0;i<16;++i)if(saved.integer[i])pointers->integer[i]=saved.integer[i];
+   return 1;}
   else return 0;
   bytes+=used;if(bytes>64||pops>8)return 0;
  }return 0;
 }
-static void virtual_unwind142(w8_context142*c,uint64_t pc,unwind_frame142*out){
- memset(out,0,sizeof(*out));module141*m=unwind_image142(pc);if(!m)unwind_fail142("Unwinding through an unsupported compatibility-runtime frame is unavailable.");out->module=m;out->pc=pc;uint8_t*function=unwind_function142(m,pc);out->function=function;out->establisher=c->rsp;
+static void unwind_frame_apply1411(w8_context142*c,uint64_t pc,module141*m,uint8_t*function,
+                                   unwind_frame142*out,unwind_pointers1411 *pointers){
+ memset(out,0,sizeof(*out));out->module=m;out->pc=pc;out->function=function;out->establisher=c->rsp;
  if(!function){c->rip=stack_word142(c->rsp);c->rsp+=8;return;}
  uint32_t data=u32(function+8);uint8_t*initial=unwind_data142(m,data,4);if((initial[0]&7)!=1)unwind_fail142("This Windows unwind metadata version is unsupported.");
  /* A caller walk names the pre-return call site; its epilog has not run. */
- if(pc==c->rip&&pc-(uint64_t)m->base-u32(function)>=initial[1]&&epilog_unwind142(m,pc,c))return;
+ if(pc==c->rip&&pc-(uint64_t)m->base-u32(function)>=initial[1]&&epilog_unwind142(m,pc,c,pointers))return;
  for(unsigned chain=0;chain<32;++chain){uint8_t*info=unwind_data142(m,data,4);unsigned version=info[0]&7,flags=info[0]>>3,count=info[2],frame=info[3]&15,frame_offset=info[3]>>4;if(version!=1||(flags&~7u)||((flags&4)&&(flags&3))||(frame&&!nonvolatile142(frame)))unwind_fail142("Windows unwind flags or frame register are invalid.");
   uint8_t*codes=unwind_data142(m,(uint64_t)data+4,((count+1)&~1u)*2+((flags&4)?12:(flags&3)?4:0));uint64_t control=pc-(uint64_t)m->base-u32(function);unsigned previous=256;
   if(frame){unsigned established=control>=info[1];for(unsigned i=0;i<count;){unsigned op=codes[i*2+1]&15,reg=codes[i*2+1]>>4,slots=op==1?(reg==0?2:reg==1?3:0):(op==4||op==8)?2:(op==5||op==9)?3:1;if(!slots||slots>count-i)unwind_fail142("Invalid frame-pointer unwind operands.");if(op==3&&codes[i*2]<=control)established=1;i+=slots;}if(established)out->establisher=*context_register142(c,frame)-frame_offset*16u;}
   for(unsigned i=0;i<count;){unsigned offset=codes[i*2],op=codes[i*2+1]&15,reg=codes[i*2+1]>>4,slots=1;if(offset>previous||offset>info[1])unwind_fail142("Windows unwind codes are not ordered within the prolog.");previous=offset;
    if(op==1)slots=reg==0?2:reg==1?3:0;else if(op==4||op==8)slots=2;else if(op==5||op==9)slots=3;else if(op!=0&&op!=2&&op!=3)slots=0;if(!slots||slots>count-i)unwind_fail142("The Windows unwind operation or operand is unsupported.");
    if(offset<=control){uint64_t operand=slots==2?u16(codes+(i+1)*2):slots==3?u32(codes+(i+1)*2):0;
-    if(op==0){if(!nonvolatile142(reg))unwind_fail142("Invalid saved nonvolatile register.");*context_register142(c,reg)=stack_word142(c->rsp);c->rsp+=8;}
+    if(op==0){if(!nonvolatile142(reg))unwind_fail142("Invalid saved nonvolatile register.");if(pointers)pointers->integer[reg]=c->rsp;*context_register142(c,reg)=stack_word142(c->rsp);c->rsp+=8;}
     else if(op==1)c->rsp+=reg?operand:operand*8;
     else if(op==2)c->rsp+=reg*8+8;
     else if(op==3){if(!frame)unwind_fail142("Invalid frame establishment operation.");c->rsp=*context_register142(c,frame)-frame_offset*16u;}
-    else if(op==4||op==5){if(!nonvolatile142(reg))unwind_fail142("Invalid nonvolatile save operation.");*context_register142(c,reg)=stack_word142(c->rsp+operand*(op==4?8:1));}
-    else{if(reg<6)unwind_fail142("Invalid saved nonvolatile XMM register.");checked_unwind_read142(c->rsp+operand*(op==8?16:1),c->fx+160+reg*16,16);}
+    else if(op==4||op==5){if(!nonvolatile142(reg))unwind_fail142("Invalid nonvolatile save operation.");uint64_t address=c->rsp+operand*(op==4?8:1);if(pointers)pointers->integer[reg]=address;*context_register142(c,reg)=stack_word142(address);}
+    else{if(reg<6)unwind_fail142("Invalid saved nonvolatile XMM register.");uint64_t address=c->rsp+operand*(op==8?16:1);if(pointers)pointers->xmm[reg]=address;checked_unwind_read142(address,c->fx+160+reg*16,16);}
    }i+=slots;
   }
   unsigned padded=((count+1)&~1u)*2;if(flags&4){function=codes+padded;data=u32(function+8);continue;}
@@ -67,6 +72,39 @@ static void virtual_unwind142(w8_context142*c,uint64_t pc,unwind_frame142*out){
   c->rip=stack_word142(c->rsp);c->rsp+=8;return;
  }unwind_fail142("The Windows chained unwind metadata is cyclic or too deep.");
 }
+static void virtual_unwind142(w8_context142*c,uint64_t pc,unwind_frame142*out){
+ module141*m=unwind_image142(pc);
+ if(!m)unwind_fail142("Unwinding through an unsupported compatibility-runtime frame is unavailable.");
+ unwind_frame_apply1411(c,pc,m,unwind_function142(m,pc),out,0);
+}
+#ifdef ENGINE_M14
+uint64_t pe8_virtual_unwind1411(unsigned type,uint64_t base,uint64_t pc,const void *function,
+                               w8_context142 *context,uint64_t *data,uint64_t *establisher,
+                               void *pointers){
+ module141 *module=unwind_image142(pc);
+ if(type>2||!module||(uintptr_t)module->base!=base||!function||
+    function!=unwind_function142(module,pc)||!context||!data||!establisher||
+    sys8(W8_SYS_ACCESS,(uintptr_t)context,sizeof(*context),3,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)data,sizeof(*data),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)establisher,sizeof(*establisher),2,0,0)||
+    (pointers&&sys8(W8_SYS_ACCESS,(uintptr_t)pointers,sizeof(unwind_pointers1411),2,0,0)))
+  return 0;
+ w8_context142 working=*context;
+ unwind_frame142 frame;
+ unwind_frame_apply1411(&working,pc,module,(uint8_t *)function,&frame,pointers);
+ *context=working;
+ *establisher=frame.establisher;
+ *data=(frame.handler_flags&type)?frame.data:0;
+ return (frame.handler_flags&type)?frame.handler:0;
+}
+const void *pe8_lookup_function1411(uint64_t pc,uint64_t *base){
+ module141 *module=unwind_image142(pc);
+ if(!module||!base||sys8(W8_SYS_ACCESS,(uintptr_t)base,sizeof(*base),2,0,0))return 0;
+ const void *function=unwind_function142(module,pc);
+ if(function)*base=(uintptr_t)module->base;
+ return function;
+}
+#endif
 static dispatcher_context142 dispatcher142(unwind_frame142*f,w8_context142*c,uint64_t target){return (dispatcher_context142){f->pc,(uint64_t)f->module->base,(uint64_t)f->function,f->establisher,target,(uint64_t)c,f->handler,f->data,0,0,0};}
 int seh_c_specific142(w8_exception_record142*record,uint64_t frame,w8_context142*context,void*dispatcher){
  (void)context;dispatcher_context142*d=dispatcher;seh_state142*state=seh_states142[tid142()&255u];if(!state)unwind_fail142("The C scope handler has no owned dispatcher.");uint32_t count;checked_unwind_read142(d->handler_data,&count,4);if(count>4096)unwind_fail142("The C exception scope quota was exceeded.");uint64_t relative=d->control_pc-d->image_base;
