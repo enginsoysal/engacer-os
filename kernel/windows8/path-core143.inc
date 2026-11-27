@@ -60,6 +60,13 @@ static unsigned path_normalize143(const char*input,const char*cwd,unsigned flags
   unsigned slash=used>3;if(used+slash+bytes>=1024)return 206;if(slash)out[used++]='\\';memcpy(out+used,raw+begin,bytes);used+=bytes;
   if(extended&&raw[at]=='\\')++at;
  }
+ if((flags&2)&&used>3){
+  unsigned tail=path_length143(raw,sizeof(raw));
+  if(tail&&raw[tail-1]=='\\'){
+   if(used+1>=1024)return 206;
+   out[used++]='\\';
+  }
+ }
  out[used]=0;return 0;
 }
 static unsigned path_resolve143(const path_context143*ctx,const char*root,const char*tail,unsigned flags,char*out){

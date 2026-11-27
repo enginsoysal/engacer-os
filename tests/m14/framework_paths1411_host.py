@@ -36,6 +36,11 @@ def main():
             assert normalize(br"C:\Windows\Microsoft.NET-other\mscoreei.dll",
                              br"C:\Program Files\App", 0, b"/Users/Owner", owner,
                              br"C:\Program Files\App", None, 0, c.byref(result)) == 5
+        path_with_separator = br"C:\Windows\Microsoft.NET\Framework64" + bytes((92,))
+        assert normalize(path_with_separator, br"C:\Program Files\App", 2, b"/Users/Owner",
+                         owners[0], br"C:\Program Files\App", None, 0, c.byref(result)) == 0
+        assert bytes(result.windows)[:len(path_with_separator)*2] == (
+            path_with_separator.decode("ascii").encode("utf-16le"))
         del normalize
         c.windll.kernel32.FreeLibrary(c.c_void_p(loaded._handle))
     print("Private Framework path policy passed for two bundle roots.")
