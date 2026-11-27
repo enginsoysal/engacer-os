@@ -63,6 +63,8 @@ def notification_probe(out):
                "QueryActCtxW CreateActCtxW ActivateActCtx DeactivateActCtx ReleaseActCtx GetModuleHandleW "
                "GetModuleFileNameA GetModuleHandleExW RtlPcToFileHeader FreeLibrary "
                "GetModuleFileNameW CreateFileW ReadFile "
+               "GetCurrentThread SetThreadGroupAffinity SetThreadIdealProcessor "
+               "GetCurrentProcessorNumber GetLogicalProcessorInformation "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

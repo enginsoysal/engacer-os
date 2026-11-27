@@ -136,6 +136,47 @@ static void MS f_GetSystemInfo(void*out){memset(out,0,48);*(uint16_t*)out=9;*(ui
 static int MS f_GetProcessAffinityMask(HANDLE p,uint64_t*process,uint64_t*system){if(p!=UINT64_MAX||!process||!system){last8(87);return 0;}*process=*system=1;return 1;}
 static int MS f_SetProcessAffinityMask(HANDLE p,uint64_t mask){if(p!=UINT64_MAX||mask!=1){last8(87);return 0;}return 1;}
 static uint64_t MS f_SetThreadAffinityMask(HANDLE p,uint64_t mask){if((p!=UINT64_MAX-1&&p!=1)||mask!=1){last8(87);return 0;}return 1;}
+typedef struct {uint64_t mask;uint16_t group,reserved[3];} group_affinity1411;
+typedef struct {uint64_t mask;uint32_t relationship,padding;uint64_t data[2];} processor_relation1411;
+
+static int active_affinity_thread1411(HANDLE thread){
+ return (int64_t)sys8(W8_SYS_THREAD_STATUS,thread,0,0,0,0)==259;
+}
+
+static int MS f_SetThreadGroupAffinity(HANDLE thread,const group_affinity1411 *input,
+                                      group_affinity1411 *previous){
+ if(!input||sys8(W8_SYS_ACCESS,(uintptr_t)input,sizeof(*input),1,0,0)||
+    (previous&&sys8(W8_SYS_ACCESS,(uintptr_t)previous,sizeof(*previous),2,0,0))){
+  last8(998);return 0;
+ }
+ if(input->group||input->mask>1||input->reserved[0]||input->reserved[1]||input->reserved[2]){
+  last8(87);return 0;
+ }
+ if(!active_affinity_thread1411(thread)){last8(6);return 0;}
+ if(previous)*previous=(group_affinity1411){.mask=1};
+ return 1;
+}
+
+static unsigned MS f_SetThreadIdealProcessor(HANDLE thread,unsigned processor){
+ if(processor&&processor!=64){last8(87);return UINT32_MAX;}
+ if(!active_affinity_thread1411(thread)){last8(6);return UINT32_MAX;}
+ return 0;
+}
+
+static unsigned MS f_GetCurrentProcessorNumber(void){return 0;}
+
+static int MS f_GetLogicalProcessorInformation(processor_relation1411 *out,unsigned *bytes){
+ static const processor_relation1411 relations[]={
+  {.mask=1,.relationship=0}, {.mask=1,.relationship=1}, {.mask=1,.relationship=3}
+ };
+ if(!bytes||sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0)){last8(998);return 0;}
+ unsigned capacity=*bytes;
+ *bytes=sizeof(relations);
+ if(!out||capacity<sizeof(relations)){last8(122);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(relations),2,0,0)){last8(998);return 0;}
+ memcpy(out,relations,sizeof(relations));
+ return 1;
+}
 static int MS f_GlobalMemoryStatusEx(void*out){if(!out||*(uint32_t*)out!=64){last8(87);return 0;}uint64_t total=sys8(W8_SYS_INFO,1,0,0,0,0),free=sys8(W8_SYS_INFO,2,0,0,0,0);uint64_t*v=(uint64_t*)out;*(uint32_t*)((uint8_t*)out+4)=total?(uint32_t)((total-free)*100/total):0;v[1]=total;v[2]=free;v[3]=total;v[4]=free;v[5]=32*1024*1024;v[6]=32*1024*1024;v[7]=0;return 1;}
 static uint64_t MS f_GetLargePageMinimum(void){return 0;}
 #include "memory-protect145.inc"
@@ -730,6 +771,8 @@ static const api8 api8_table[]={
  API8(FindFirstFileExA,1),API8(FindNextFileA,1),
  API8(EventRegister,5),API8(EventUnregister,5),API8(EventWrite,5),API8(EventWriteTransfer,5),
  API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),
+ API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
+ API8(GetLogicalProcessorInformation,1),
  API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),

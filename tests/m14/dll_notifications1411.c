@@ -383,7 +383,31 @@ static void check_file_metadata_open(void) {
     if (ReadFile(file,&byte,1,&read,0) || GetLastError()!=5 || !CloseHandle(file))
         ExitProcess(149);
 }
+__declspec(dllimport) Handle GetCurrentThread(void);
+__declspec(dllimport) int SetThreadGroupAffinity(Handle,const void *,void *);
+__declspec(dllimport) unsigned SetThreadIdealProcessor(Handle,unsigned);
+__declspec(dllimport) unsigned GetCurrentProcessorNumber(void);
+__declspec(dllimport) int GetLogicalProcessorInformation(void *,unsigned *);
+static void check_processor_topology(void) {
+    unsigned bytes=0;
+    if (GetLogicalProcessorInformation(0,&bytes) || GetLastError()!=122 || !bytes || bytes%32)
+        ExitProcess(150);
+    uint64_t *topology=VirtualAlloc(0,bytes,0x3000,4);
+    if (!topology || !GetLogicalProcessorInformation(topology,&bytes)) ExitProcess(151);
+    unsigned core=0;
+    for (unsigned i=0;i<bytes/8;i+=4) if ((uint32_t)topology[i+1]==0 && topology[i]) ++core;
+    if (!core || !VirtualFree(topology,0,0x8000)) ExitProcess(152);
+    Handle thread=GetCurrentThread();
+    struct { uint64_t mask; uint16_t group,reserved[3]; } affinity={.mask=1,.group=65535};
+    if (SetThreadGroupAffinity(thread,&affinity,0) || GetLastError()!=87 ||
+        SetThreadIdealProcessor(thread,64)>=64 || GetCurrentProcessorNumber()>=64)
+        ExitProcess(153);
+    affinity.mask=0;
+    affinity.group=0;
+    if (!SetThreadGroupAffinity(thread,&affinity,0)) ExitProcess(154);
+}
 void entry(void) {
+    check_processor_topology();
     check_file_metadata_open();
     check_module_reference();
     check_event_provider();
