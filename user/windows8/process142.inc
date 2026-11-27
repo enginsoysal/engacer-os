@@ -104,6 +104,12 @@ static int MS f_Beep(unsigned frequency,unsigned duration){
  last8(frequency<37||frequency>32767?87:50);
  return 0;
 }
+static int MS f_SetLocalTime(const void *time){
+ if(!time){last8(87);return 0;}
+ // Protected Windows processes have no system clock mutation privilege.
+ last8(1314);
+ return 0;
+}
 static int MS f_GetThreadTimes(HANDLE thread,void *created,void *exited,
                                void *kernel,void *user){
  void *outputs[]={created,exited,kernel,user};
