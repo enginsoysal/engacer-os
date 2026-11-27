@@ -1129,6 +1129,7 @@ static const api8 api8_table[]={
  API8(VerSetConditionMask,30),
  API8(RtlNtStatusToDosError,30),
  API8(RtlInstallFunctionTableCallback,30),API8(RtlDeleteFunctionTable,30),
+ API8(RtlCaptureContext,30),API8(RtlCaptureContext,1),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14

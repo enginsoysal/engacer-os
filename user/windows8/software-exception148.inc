@@ -10,6 +10,18 @@ NORETURN void exception_resume148(w8_context142*context){
 }
 static NORETURN void MS f_RtlUnwindEx(uint64_t target,uint64_t ip,w8_exception_record142*record,uint64_t value,w8_context142*context,uint64_t history){pe8_rtl_unwind148(target,ip,record,value,context,history);}
 #ifdef ENGINE_M14
+__attribute__((naked)) static void MS f_RtlCaptureContext(w8_context142 *context){
+ __asm__ volatile(
+  "mov %rax,120(%rcx); mov %rcx,128(%rcx); mov %rdx,136(%rcx); mov %rbx,144(%rcx);"
+  "lea 8(%rsp),%rax; mov %rax,152(%rcx); mov %rbp,160(%rcx);"
+  "mov %rsi,168(%rcx); mov %rdi,176(%rcx);"
+  "mov %r8,184(%rcx); mov %r9,192(%rcx); mov %r10,200(%rcx); mov %r11,208(%rcx);"
+  "mov %r12,216(%rcx); mov %r13,224(%rcx); mov %r14,232(%rcx); mov %r15,240(%rcx);"
+  "mov (%rsp),%rax; mov %rax,248(%rcx); pushfq; pop %rax; mov %eax,68(%rcx);"
+  "mov %cs,56(%rcx); mov %ds,58(%rcx); mov %es,60(%rcx);"
+  "mov %fs,62(%rcx); mov %gs,64(%rcx); mov %ss,66(%rcx);"
+  "fxsave64 256(%rcx); stmxcsr 52(%rcx); movl $0x10000f,48(%rcx); ret");
+}
 static uint64_t MS f_RtlVirtualUnwind(unsigned type,uint64_t base,uint64_t pc,const void *function,
                                       w8_context142 *context,uint64_t *data,uint64_t *frame,
                                       void *pointers){
