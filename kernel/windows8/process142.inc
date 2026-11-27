@@ -21,14 +21,14 @@ static int64_t open_process148(unsigned pid,unsigned access,unsigned inherit){
   uint64_t handle=new_process_handle142(p->object,1);if(!handle)return -8;int slot=process_handle_slot142(handle);spaces142[active_space142]->handles[slot].access=access;return (int64_t)handle;
  }return -87;
 }
-static int64_t process_self_read1411(uint64_t handle){
+static int64_t process_self_access1411(uint64_t handle,unsigned access){
  if(handle==UINT64_MAX)return 0;
  int slot=process_handle_slot142(handle);
  if(slot<0)return -6;
  const private_space142 *space=spaces142[active_space142];
  const process_handle142 *grant=space->handles+slot;
  if(grant->kind!=1)return -6;
- if(!(grant->access&0x10u))return -5;
+ if(access&~grant->access)return -5;
  return grant->object==space->object?0:-50;
 }
 static unsigned readable_process_range1411(uint64_t address,uint64_t bytes,unsigned write){
@@ -41,7 +41,7 @@ static unsigned readable_process_range1411(uint64_t address,uint64_t bytes,unsig
  return 1;
 }
 static int64_t read_process_memory1411(uint64_t handle,uint64_t request){
- int64_t result=process_self_read1411(handle);
+ int64_t result=process_self_access1411(handle,0x10u);
  if(result)return result;
  w8_process_read1411 r;
  if(user8(request,&r,sizeof(r),0))return -998;
@@ -63,6 +63,15 @@ static int64_t read_process_memory1411(uint64_t handle,uint64_t request){
  }
  if(r.transferred&&user8(r.transferred,&copied,sizeof(copied),1))return -998;
  return result;
+}
+static int64_t flush_process_instructions1411(uint64_t handle){
+ int64_t result=process_self_access1411(handle,0);
+ if(result)return result;
+ /* x86 has coherent caches. Serialize instruction fetch on the single
+  * worker CPU that executes the protected Windows processes. */
+ uint32_t a,b,c,d;
+ __asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(0u):"memory");
+ return 0;
 }
 static int64_t process_image148(uint64_t handle,uint64_t output){
  unsigned object=spaces142[active_space142]->object;if(handle!=UINT64_MAX){int slot=process_handle_slot142(handle);if(slot<0)return -6;process_handle142*h=spaces142[active_space142]->handles+slot;if(h->kind!=1)return -6;if(!(h->access&0x1400u))return -5;object=h->object;}
