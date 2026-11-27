@@ -892,7 +892,14 @@ static void check_signal_wait(void){
         ExitProcess(253);
 }
 __declspec(dllimport) int IsThreadAFiber(void);
+__declspec(dllimport) int GetThreadTimes(Handle,void *,void *,void *,void *);
 void entry(void) {
+    Handle timed=CreateThread(0,0,context_worker,0,0,0);
+    uint64_t created,exited,kernel,user;
+    if(!timed||WaitForSingleObject(timed,4000)||
+       !GetThreadTimes(timed,&created,&exited,&kernel,&user)||
+       !created||exited<created||!CloseHandle(timed))
+        ExitProcess(255);
     if(IsThreadAFiber())ExitProcess(254);
     check_signal_wait();
     check_thread_priority();

@@ -98,6 +98,19 @@ static int MS f_IsThreadAFiber(void){
  // The runtime currently exposes threads only.
  return 0;
 }
+static int MS f_GetThreadTimes(HANDLE thread,void *created,void *exited,
+                               void *kernel,void *user){
+ void *outputs[]={created,exited,kernel,user};
+ for(unsigned i=0;i<4;++i){
+  if(!outputs[i]){last8(87);return 0;}
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)outputs[i],8,2,0,0)){last8(998);return 0;}
+ }
+ uint64_t times[4];
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,thread,11,(uintptr_t)times,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ for(unsigned i=0;i<4;++i)memcpy(outputs[i],times+i,8);
+ return 1;
+}
 typedef struct {int32_t offset;uint32_t length;} context_chunk1411;
 typedef struct {
  context_chunk1411 all,legacy,xstate;

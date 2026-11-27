@@ -34,6 +34,7 @@ typedef struct {
  uint64_t deadline,address,teb,low,top;
  unsigned state,generation,code,closed,exiting,exception_depth;
  int priority;
+ uint64_t created_time,exit_time,scheduled_ticks;
  uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all,stack_guarantee;
 } thread142;
 typedef struct {unsigned live,generation,object,kind,access;} process_handle142;
@@ -411,6 +412,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  memset(fx8,0,sizeof(fx8));*(uint16_t*)fx8=0x37f;*(uint32_t*)(fx8+24)=0x1f80;cancel8=0;
 
  threads142[0].state=request&&(request->flags&4)?T142_SUSPENDED:T142_READY;threads142[0].generation=++generation142;
+ threads142[0].created_time=now8();
  threads142[0].teb=teb_address;threads142[0].low=stack_low;threads142[0].top=stack_top;
  current142=cursor142=0;save_thread142();
  if(!compat_x86){uint64_t id=thread_token142(0);if(user8(W8_TEB+0x48,&id,8,1))goto failure;}
@@ -451,7 +453,9 @@ void w8_pump(void){
  if(!w8_pending()||!choose_space142())return;uint64_t flags;__asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");__asm__ volatile("movq %%cr3,%0":"=r"(w8_kernel_cr3));
  uint32_t lo,hi;__asm__ volatile("rdmsr":"=a"(lo),"=d"(hi):"c"(0xc0000101u));old_gs8=((uint64_t)hi<<32)|lo;__asm__ volatile("wrmsr"::"a"((uint32_t)threads142[current142].teb),"d"((uint32_t)(threads142[current142].teb>>32)),"c"(0xc0000101u));
  pic8=in8(0x21);out8(0x21,pic8&~1u);interrupts_set_kernel_stack(TRAP8+16384);quantum8=0;w8_active=1;
+ uint64_t started=m3_clock_ticks();
  __asm__ volatile("fxrstor64 %0"::"m"(fx8):"memory");w8_enter(&context8,cr3_8);__asm__ volatile("fxsave64 %0":"=m"(fx8)::"memory");save_thread142();
+ threads142[current142].scheduled_ticks+=m3_clock_ticks()-started;
  __asm__ volatile("wrmsr"::"a"((uint32_t)old_gs8),"d"((uint32_t)(old_gs8>>32)),"c"(0xc0000101u));out8(0x21,pic8);interrupts_set_kernel_stack(KERNEL_STACK_TOP);if(flags&512)__asm__ volatile("sti":::"memory");
  if(active_space142)++info8.quanta;++root_info142->quanta;peak8();
  if(info8.state!=1){unsigned code=info8.status,slot=active_space142;if(info8.status&&created_root8){unsigned cleanup=rollback8();copy8(info8.message,cleanup==2?"Installation stopped. Its transaction was kept; choose Recover / remove.":cleanup==3?"The recovery record needs inspection. Files were kept; no automatic rollback was performed.":cleanup?"Installation stopped and cleanup was interrupted; use Recover / remove.":"Installation stopped. Its new files were removed. Restore resources, then choose Install again.",sizeof(info8.message));}end_space142(slot,code);}
@@ -660,6 +664,7 @@ static int64_t dispatch8(trap_frame*f){
   if(map8(top-16384,16384,3))return -1;
   if(map8(teb,8192,3)){for(uint64_t v=top-16384;v<top;v+=4096){uint64_t*p=pte8(v,0);free_owned8(*p&UINT64_C(0x000ffffffffff000));*p=0;--virtual_pages141;}return -1;}
   memset(t,0,sizeof(*t));t->generation=++generation142;t->state=d?T142_SUSPENDED:T142_READY;t->low=low;t->top=top;t->teb=teb;
+  t->created_time=now8();
   uint64_t id=thread_token142(slot),pid=input8.process_id;
   if(user8(teb+0x40,&pid,8,1)||user8(teb+0x30,&teb,8,1)||user8(teb+8,&top,8,1)||user8(teb+16,&low,8,1)||user8(teb+0x48,&id,8,1))return -1;
   t->frame.cs=0x1b;t->frame.ss=0x23;t->frame.rflags=0x202;t->frame.rip=a;t->frame.rsp=top-8;t->frame.rdi=b;t->frame.rsi=c;
@@ -681,6 +686,15 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  }
  case W8_SYS_PROCESSES148:{
+  if(b==11){
+   if(d||e)return -87;
+   int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
+   if(slot<0)return -6;
+   const thread142 *thread=threads142+slot;
+   uint64_t times[4]={thread->created_time,thread->exit_time,0,
+                      thread->scheduled_ticks*UINT64_C(100000)};
+   return user8(c,times,sizeof(times),1)?-998:0;
+  }
   if(b==10)return d>UINT32_MAX||e?-87:signal_and_wait1411(f,a,c,(unsigned)d);
   if(b==9){
    if(d>1||e||c>UINT32_MAX||(!d&&c))return -87;
@@ -721,7 +735,7 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_THREAD_LIST:{w8_thread_snapshot result[THREADS142];memset(result,0,sizeof(result));unsigned count=0;for(unsigned i=0;i<THREADS142;++i)if(threads142[i].state&&threads142[i].state!=T142_EXITED){result[i]=(w8_thread_snapshot){threads142[i].teb,(uint32_t)thread_token142(i),threads142[i].state};++count;}return user8(a,result,sizeof(result),1)?-1:(int64_t)count;}
  case W8_SYS_ACCESS:{if(!b||!user_range8(a,b)||!c||(c&~7u))return -1;for(uint64_t at=a&~UINT64_C(4095);at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141))||((c&2)&&!(*p&2))||((c&4)&&(*p&NX)))return -1;}return 0;}
- case W8_SYS_QUIESCE:for(unsigned i=0;i<THREADS142;++i)if(i!=current142&&threads142[i].state){threads142[i].state=T142_EXITED;threads142[i].code=(unsigned)a;}return 0;
+ case W8_SYS_QUIESCE:for(unsigned i=0;i<THREADS142;++i)if(i!=current142&&threads142[i].state){if(threads142[i].state!=T142_EXITED)threads142[i].exit_time=now8();threads142[i].state=T142_EXITED;threads142[i].code=(unsigned)a;}return 0;
  case W8_SYS_THREAD_CLOSE:{int slot=thread_slot142(a);if(slot<0)return -1;threads142[slot].closed=1;return 0;}
  case W8_SYS_THREAD_RESUME:{if((a&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG)return resume_process_thread142(a);int slot=thread_slot142(a);if(slot<0||threads142[slot].state==T142_EXITED)return -1;unsigned suspended=threads142[slot].state==T142_SUSPENDED;if(suspended)threads142[slot].state=T142_READY;return suspended;}
  case W8_SYS_THREAD_STATUS:{if((a&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG)return process_status142(a,b,2);int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);if(slot<0)return -1;thread142*t=threads142+slot;if(b&&user8(b,&t->code,4,1))return -1;return t->state==T142_EXITED?0:259;}
@@ -731,7 +745,7 @@ static int64_t dispatch8(trap_frame*f){
   if(live==1)return 1;t->exiting=1;return 0;
  }
  case W8_SYS_THREAD_EXIT:{
-  ui_thread_release144(active_space142,current142);threads142[current142].state=T142_EXITED;threads142[current142].code=(unsigned)a;if(!current142){process_object142*o=process_objects142+spaces142[active_space142]->object;o->primary_done=1;o->primary_code=(unsigned)a;wake_process_waiters142();}
+  ui_thread_release144(active_space142,current142);threads142[current142].state=T142_EXITED;threads142[current142].exit_time=now8();threads142[current142].code=(unsigned)a;if(!current142){process_object142*o=process_objects142+spaces142[active_space142]->object;o->primary_done=1;o->primary_code=(unsigned)a;wake_process_waiters142();}
   ++spaces142[active_space142]->wait_epoch;for(unsigned i=0;i<THREADS142;++i)if(threads142[i].state==T142_PARK){threads142[i].state=T142_READY;threads142[i].frame.rax=0;}
   refresh_sync_waits142();unsigned live=0;for(unsigned i=0;i<THREADS142;++i)if(threads142[i].state&&threads142[i].state!=T142_EXITED)++live;
   if(!live){threads142[current142].state=T142_READY;return 1;}context8=*f;w8_active=0;w8_escape();break;

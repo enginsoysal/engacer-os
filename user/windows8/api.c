@@ -1039,7 +1039,7 @@ static const api8 api8_table[]={
  API8(CopyContext,1),
  API8(GetThreadPriority,1),API8(SetThreadPriority,1),
  API8(SignalObjectAndWait,1),
- API8(IsThreadAFiber,1),
+ API8(IsThreadAFiber,1),API8(GetThreadTimes,1),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
