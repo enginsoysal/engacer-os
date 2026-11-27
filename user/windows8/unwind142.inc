@@ -79,7 +79,14 @@ NORETURN void pe8_rtl_unwind148(uint64_t target,uint64_t ip,w8_exception_record1
  seh_state142*state=seh_states142[thread];
  if(!state||state->unwinding148||!target||!ip||history||!output||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)output,sizeof(*output),3,0,0))unwind_fail142("Only active-exception target unwinds without a history table are supported.");
  w8_exception_record142*owned=(w8_exception_record142*)((uint8_t*)state->original-offsetof(w8_exception_packet142,context)+offsetof(w8_exception_packet142,record));
- if(record&&record!=owned)unwind_fail142("The target unwind exception record is not the active record.");record=owned;
+ if(record&&record!=owned){
+  if(!sys8(W8_SYS_ACCESS,(uintptr_t)record,sizeof(*record),1,0,0)){
+   print8("Target unwind code=");number8(record->code);print8(" flags=");number8(record->flags);
+   print8(" parameters=");number8(record->count);print8(" active code=");number8(owned->code);print8("\n");
+  }
+  unwind_fail142("The target unwind exception record is not the active record.");
+ }
+ record=owned;
  if(sys8(W8_SYS_ACCESS,ip,1,5,0,0)||!unwind_image142(ip))unwind_fail142("The target unwind address is not executable PE code.");
  state->unwinding148=1;w8_context142 walk=*state->original;unsigned caller=state->software148,old_flags=record->flags;
  for(unsigned depth=0;depth<256;++depth){
