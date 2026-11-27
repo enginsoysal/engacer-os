@@ -19,4 +19,12 @@ static const void *MS f_RtlLookupFunctionEntry(uint64_t pc,uint64_t *base,void *
  (void)history;
  return pe8_lookup_function1411(pc,base);
 }
+static uint8_t MS f_RtlInstallFunctionTableCallback(uint64_t id,uint64_t base,unsigned bytes,
+                                                    const void *(MS *callback)(uint64_t,void *),
+                                                    void *context,const WCHAR *external){
+ return !external&&pe8_register_unwind1411(id,base,bytes,callback,context);
+}
+static uint8_t MS f_RtlDeleteFunctionTable(const void *id){
+ return pe8_delete_unwind1411((uintptr_t)id);
+}
 #endif

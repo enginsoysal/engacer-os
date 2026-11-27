@@ -78,12 +78,75 @@ static void virtual_unwind142(w8_context142*c,uint64_t pc,unwind_frame142*out){
  unwind_frame_apply1411(c,pc,m,unwind_function142(m,pc),out,0);
 }
 #ifdef ENGINE_M14
+typedef const void *(MS *unwind_callback1411)(uint64_t,void *);
+typedef struct {
+ uint64_t id,base,bytes;
+ unwind_callback1411 callback;
+ void *context;
+} unwind_registration1411;
+static unwind_registration1411 unwind_tables1411[64];
+static lock142 unwind_tables_lock1411;
+
+unsigned pe8_register_unwind1411(uint64_t id,uint64_t base,unsigned bytes,
+                                 unwind_callback1411 callback,void *context){
+ if((id&3)!=3||!bytes||base<W8_BASE||base>=W8_LIMIT||bytes>W8_LIMIT-base||
+    !callback||sys8(W8_SYS_ACCESS,(uintptr_t)callback,1,5,0,0))return 0;
+ lock_enter142(&unwind_tables_lock1411);
+ unsigned empty=64;
+ for(unsigned i=0;i<64;++i){
+  if(unwind_tables1411[i].id==id){
+   lock_leave142(&unwind_tables_lock1411);
+   return 0;
+  }
+  if(!unwind_tables1411[i].id&&empty==64)empty=i;
+ }
+ if(empty<64)unwind_tables1411[empty]=(unwind_registration1411){id,base,bytes,callback,context};
+ lock_leave142(&unwind_tables_lock1411);
+ return empty<64;
+}
+unsigned pe8_delete_unwind1411(uint64_t id){
+ if(!id)return 0;
+ lock_enter142(&unwind_tables_lock1411);
+ unsigned i=0;
+ while(i<64&&unwind_tables1411[i].id!=id)++i;
+ if(i<64)unwind_tables1411[i]=(unwind_registration1411){0};
+ lock_leave142(&unwind_tables_lock1411);
+ return i<64;
+}
+static unwind_registration1411 lookup_unwind_table1411(uint64_t pc){
+ unwind_registration1411 result={0};
+ lock_enter142(&unwind_tables_lock1411);
+ for(unsigned i=0;i<64;++i){
+  const unwind_registration1411 *entry=unwind_tables1411+i;
+  if(entry->id&&pc>=entry->base&&pc-entry->base<entry->bytes){
+   result=*entry;break;
+  }
+ }
+ lock_leave142(&unwind_tables_lock1411);
+ return result;
+}
+static unsigned dynamic_function_valid1411(const unwind_registration1411 *table,
+                                            uint64_t pc,const void *function){
+ if(!table->id||!function||sys8(W8_SYS_ACCESS,(uintptr_t)function,12,1,0,0))return 0;
+ const uint8_t *entry=function;
+ uint64_t offset=pc-table->base;
+ return offset>=u32(entry)&&offset<u32(entry+4)&&u32(entry+4)<=table->bytes&&
+        u32(entry+8)<=W8_LIMIT-table->base-4;
+}
 uint64_t pe8_virtual_unwind1411(unsigned type,uint64_t base,uint64_t pc,const void *function,
                                w8_context142 *context,uint64_t *data,uint64_t *establisher,
                                void *pointers){
  module141 *module=unwind_image142(pc);
- if(type>2||!module||(uintptr_t)module->base!=base||!function||
-    function!=unwind_function142(module,pc)||!context||!data||!establisher||
+ module141 dynamic={0};
+ if(!module){
+  unwind_registration1411 table=lookup_unwind_table1411(pc);
+  if(base!=table.base||!dynamic_function_valid1411(&table,pc,function))return 0;
+  dynamic.base=(void *)(uintptr_t)base;
+  dynamic.size=W8_LIMIT-base;
+  module=&dynamic;
+ }else if((uintptr_t)module->base!=base||!function||function!=unwind_function142(module,pc))
+  return 0;
+ if(type>2||!context||!data||!establisher||
     sys8(W8_SYS_ACCESS,(uintptr_t)context,sizeof(*context),3,0,0)||
     sys8(W8_SYS_ACCESS,(uintptr_t)data,sizeof(*data),2,0,0)||
     sys8(W8_SYS_ACCESS,(uintptr_t)establisher,sizeof(*establisher),2,0,0)||
@@ -98,10 +161,18 @@ uint64_t pe8_virtual_unwind1411(unsigned type,uint64_t base,uint64_t pc,const vo
  return (frame.handler_flags&type)?frame.handler:0;
 }
 const void *pe8_lookup_function1411(uint64_t pc,uint64_t *base){
+ if(!base||sys8(W8_SYS_ACCESS,(uintptr_t)base,sizeof(*base),2,0,0))return 0;
  module141 *module=unwind_image142(pc);
- if(!module||!base||sys8(W8_SYS_ACCESS,(uintptr_t)base,sizeof(*base),2,0,0))return 0;
- const void *function=unwind_function142(module,pc);
- if(function)*base=(uintptr_t)module->base;
+ if(module){
+  const void *function=unwind_function142(module,pc);
+  if(function)*base=(uintptr_t)module->base;
+  return function;
+ }
+ unwind_registration1411 table=lookup_unwind_table1411(pc);
+ if(!table.id||sys8(W8_SYS_ACCESS,(uintptr_t)table.callback,1,5,0,0))return 0;
+ const void *function=table.callback(pc,table.context);
+ if(!dynamic_function_valid1411(&table,pc,function))return 0;
+ *base=table.base;
  return function;
 }
 #endif

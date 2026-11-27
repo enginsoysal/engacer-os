@@ -97,6 +97,9 @@ int seh_c_specific142(w8_exception_record142*,uint64_t,w8_context142*,void*);
 uint64_t pe8_virtual_unwind1411(unsigned,uint64_t,uint64_t,const void *,w8_context142 *,
                                uint64_t *,uint64_t *,void *);
 const void *pe8_lookup_function1411(uint64_t,uint64_t *);
+unsigned pe8_register_unwind1411(uint64_t,uint64_t,unsigned,
+                                 const void *(MS *)(uint64_t,void *),void *);
+unsigned pe8_delete_unwind1411(uint64_t);
 void msi8_execute(void);
 #ifdef ENGINE_M14
 unsigned exe148_source(const char*);
