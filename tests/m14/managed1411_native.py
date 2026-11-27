@@ -23,7 +23,8 @@ def optional_probe(out, compiler, source):
     exe = out / "optional.exe"
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nLoadLibraryA\nGetLastError\n"
                           "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\nVirtualProtect\nSetLastError\nSetEnvironmentVariableW\n"
-                          "AddVectoredExceptionHandler\nRemoveVectoredExceptionHandler\n", encoding="ascii")
+                          "AddVectoredExceptionHandler\nRemoveVectoredExceptionHandler\nGetModuleHandleW\n",
+                          encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
                     f"/out:{lib}"], check=True)
     registry_def = out / "framework-advapi.def"
@@ -35,6 +36,8 @@ def optional_probe(out, compiler, source):
                     f"/out:{registry_lib}"], check=True)
     launchers = []
     override = ["-DTRACE_FRAMEWORK_ENVIRONMENT"] if "--framework-env" in sys.argv else []
+    if "--framework-system-shim" in sys.argv:
+        override.append("-DTRACE_SYSTEM_SHIM")
     runtime = ["-DTRACE_RUNTIME_START"] if "--framework-start" in sys.argv else []
     hosting = ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING", *runtime]
     for flags in ([], ["-DTRACE_FRAMEWORK"], hosting,
@@ -254,7 +257,15 @@ def main():
             volume.mkdir(framework_dir)
             framework_dir += "/" + segment
         volume.mkdir(framework_dir)
+        if "--framework-system-shim" in sys.argv:
+            system = product + "/System/System32"
+            volume.mkdir(system)
+            volume.put(system + "/mscoree.dll", framework_shim)
         framework_binary = (compiler.parent / "mscoreei.dll").read_bytes()
+        if runtime_files:
+            assert hashlib.sha256(framework_binary).hexdigest() == (
+                "836ae4528b1ad06b2f1b79cc47b3c1966cde6f7a05bb1f3447cd358e9486ec47"), (
+                    "The engine IAT trace requires the recorded Framework engine shim")
         volume.put(framework_dir + "/mscoreei.dll", framework_binary)
         for name, binary in runtime_files.items():
             volume.put(framework_dir + "/" + name, binary)
@@ -354,6 +365,7 @@ def main():
               "framework_registry_exit_status": registry_state[2],
               "framework_registry_output": registry_output,
               "framework_runtime_start_requested": "--framework-start" in sys.argv,
+              "framework_system_shim": "--framework-system-shim" in sys.argv,
               "framework_runtime_files": {name: hashlib.sha256(binary).hexdigest()
                                           for name, binary in runtime_files.items()},
               "windows_hosting_output": windows_hosting_output,

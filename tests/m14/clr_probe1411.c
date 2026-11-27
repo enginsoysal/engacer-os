@@ -25,7 +25,11 @@ void entry(void) {
     ExitProcess(0);
 }
 #else
+#ifdef TRACE_SYSTEM_SHIM
+static const char *volatile shim = "C:\\Windows\\System32\\mscoree.dll";
+#else
 static const char *volatile shim = "mscoree.dll";
+#endif
 
 #ifdef TRACE_HOSTING
 typedef struct {uint32_t a;uint16_t b,c;uint8_t d[8];} Guid;
@@ -105,8 +109,14 @@ __declspec(dllimport) int VirtualProtect(void *,uint64_t,unsigned,unsigned *);
 __declspec(dllimport) void SetLastError(unsigned);
 typedef unsigned (*FullPath)(const uint16_t *,unsigned,uint16_t *,uint16_t **);
 typedef Handle (*FirstFile)(const uint16_t *,void *);
+#ifdef TRACE_RUNTIME_START
+typedef unsigned (*ModuleFileName)(Handle,uint16_t *,unsigned);
+#endif
 static FullPath original_full_path;
 static FirstFile original_find_file;
+#ifdef TRACE_RUNTIME_START
+static ModuleFileName original_module_filename;
+#endif
 static void trace_path(const char *api,unsigned prefix,const uint16_t *path,uint64_t result,
                        unsigned error){
     static const char hex[]="0123456789abcdef";
@@ -135,6 +145,23 @@ static Handle traced_find_file(const uint16_t *name,void *out){
     trace_path("FindFirstFile: ",15,name,result,GetLastError());
     return result;
 }
+#ifdef TRACE_RUNTIME_START
+static unsigned traced_module_filename(Handle module,uint16_t *out,unsigned capacity){
+    unsigned result=original_module_filename(module,out,capacity);
+    unsigned error=GetLastError();
+    trace_path("EngineModuleHandle: ",20,0,module,error);
+    trace_path("EngineModulePath: ",18,result&&result<capacity?out:0,result,error);
+    return result;
+}
+static void observe_engine_path_calls(Handle module){
+    ModuleFileName *filename=(ModuleFileName *)(uintptr_t)(module+0x64048);
+    unsigned old,ignored;
+    if(!VirtualProtect(filename,8,4,&old))ExitProcess(101);
+    original_module_filename=*filename;
+    *filename=traced_module_filename;
+    if(!VirtualProtect(filename,8,old,&ignored))ExitProcess(102);
+}
+#endif
 static void observe_shim_path_calls(Handle module){
     /* The observer checks the original shim SHA-256 before using these IAT RVAs. */
     FullPath *full_path=(FullPath *)(uintptr_t)(module+0x4dcd8);
@@ -213,6 +240,12 @@ void entry(void) {
     if (!(result&0x80000000u) && meta_host) {
         void **vtable = *(void ***)meta_host;
 #ifdef TRACE_RUNTIME_START
+#ifdef TRACE_PRIVATE_REGISTRY
+        __declspec(dllimport) Handle GetModuleHandleW(const uint16_t *);
+        Handle engine=GetModuleHandleW(u"mscoreei.dll");
+        if(!engine) ExitProcess(103);
+        observe_engine_path_calls(engine);
+#endif
         result=start_runtime(meta_host);
 #endif
         ((Release)vtable[2])(meta_host);
