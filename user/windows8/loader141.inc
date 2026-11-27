@@ -124,15 +124,17 @@ static uint64_t load141(const char*path,unsigned external){
  if(u16(header+4)==0x014c)fail8("This image targets Windows x86. This runtime currently executes x64 code.");
  if(u16(header+4)!=0x8664)fail8("This image uses an unsupported Windows processor architecture.");
  unsigned number=u16(header+6),options=u16(header+20);if(!number||number>32||options<240||options>sizeof(optional))fail8("The Windows image has an unsupported section/header count.");read141(file,info.size,(uint64_t)offset+24,optional,options);
- if(u16(optional)!=0x20b||u32(optional+32)!=4096||u32(optional+108)<16)fail8("The Windows image is not a supported PE32+ layout.");
+ if(u16(optional)!=0x20b||u32(optional+108)<16)fail8("The Windows image is not a supported PE32+ layout.");
  for(unsigned directory=0;directory<16;++directory){uint32_t rva=u32(optional+112+directory*8),bytes=u32(optional+116+directory*8);if(!rva&&bytes)fail8("The Windows data directory has no address.");if(rva&&bytes&&!range141(rva,bytes,directory==4?info.size:u32(optional+56)))fail8("The Windows data directory is outside its image or file.");}
  if(!inspect141&&index==0&&((u16(header+22)&0x2000)||(u16(optional+68)!=3&&u16(optional+68)!=2)))fail8("This Windows executable subsystem is not supported. The app was not started.");
- uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||(size&4095)||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
- read141(file,info.size,(uint64_t)offset+24+options,sections,number*40);uint32_t previous=(headers+4095u)&~4095u;
- for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),span=u32(s+8)>raw?u32(s+8):raw,rva=u32(s+12),flags=u32(s+36);if(!span)continue;if((rva&4095)||rva<previous||!range141(rva,span,size)||!range141(u32(s+20),raw,info.size)||((flags&0xa0000000u)==0xa0000000u))fail8("The Windows image has overlapping, writable-executable or invalid sections.");previous=(rva+span+4095u)&~4095u;}
+ uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
+ read141(file,info.size,(uint64_t)offset+24+options,sections,number*40);
 #ifdef ENGINE_M14
  managed_image1411(file,info.size,size,u32(optional+224),u32(optional+228),sections,number);
 #endif
+ if(u32(optional+32)!=4096||(size&4095))fail8("The Windows image has unsupported native section alignment.");
+ uint32_t previous=(headers+4095u)&~4095u;
+ for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),span=u32(s+8)>raw?u32(s+8):raw,rva=u32(s+12),flags=u32(s+36);if(!span)continue;if((rva&4095)||rva<previous||!range141(rva,span,size)||!range141(u32(s+20),raw,info.size)||((flags&0xa0000000u)==0xa0000000u))fail8("The Windows image has overlapping, writable-executable or invalid sections.");previous=(rva+span+4095u)&~4095u;}
  uint64_t address=address141(size);if(sys8(W8_SYS_RESERVE,address,size,3,0,0))fail8("The Windows image could not reserve its bounded address range.");module141*m=modules141+index;memset(m,0,sizeof(*m));m->base=(void*)(uintptr_t)address;m->size=size;m->entry=entry;m->state=1;m->dll=(u16(header+22)&0x2000)!=0;m->subsystem=u16(optional+68);m->references=external;if(module_generation144==UINT32_MAX)fail8("The Windows module generation quota was reached.");m->generation=++module_generation144;m->resources=u32(optional+128);m->resource_bytes=u32(optional+132);copy8(m->name,name,96);copy8(m->path,path,256);++loading141;
  uint32_t fingerprint=2166136261u;read141(file,info.size,0,m->base,headers);for(unsigned j=0;j<headers;++j)fingerprint=(fingerprint^m->base[j])*16777619u;
  for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),rva=u32(s+12);if(raw){read141(file,info.size,u32(s+20),m->base+rva,raw);for(unsigned j=0;j<raw;++j)fingerprint=(fingerprint^m->base[rva+j])*16777619u;}}
