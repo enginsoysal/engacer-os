@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "source_commit": "0abdf1d76dabc37ba4a46f28514fcf3da378a387",
+  "build_id": "cfac2fc85ff29695539fec6ea44ef8c1",
+  "iso_sha256": "99a9f5dde766b09c8e89c5f8e49b44a558c24b7615d95022be1e8e343bc90a8d",
+  "observer_sha256": "02f76ab813bb916cf780913886bad2aa9f5158389bf0cb08330161453f399881",
+  "fixture_sha256": "da2c43db2189520e21fe3b456726a585ab37d7077f5393404e25780c94a60ae9",
+  "windows_exit_status": 37,
+  "inspection": "Inspection only: CLR header present. Use runtime configuration and activation evidence to identify the required runtime. No app code was executed.\n",
+  "execution_status": 1,
+  "execution_message": "This Windows image requires CLR activation, which is not available.",
+  "execution_output": "\nEngacer OS: This Windows image requires CLR activation, which is not available.\n",
+  "malformed_directory_message": "The Windows CLR directory is invalid.",
+  "optional_probe_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=2196258531\nRunning the original Windows executable in a protected process.\n\nM1411_OPTIONAL_CLR_PROBE_CONTINUED\n",
+  "framework_shim_sha256": "07f1ea065c452d37da2ad56ce505184e41947c42a560d8235276e0fb8b758701",
+  "framework_shim_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=3029907321\nRunning the original Windows executable in a protected process.\n\nMapped original image: mscoree.dll bytes=446464 source-fnv32=3367087815\nUnsupported import: KERNEL32.dll!ReadProcessMemory\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "thread_notification_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=2583720178\nRunning the original Windows executable in a protected process.\n\nMapped original image: NoThreadCallbacks.dll bytes=20480 source-fnv32=1425483869\nMapped original image: ThreadCallbacks.dll bytes=20480 source-fnv32=1425483869\nM1411_THREAD_CALLBACK_OPT_OUT_PASS\n"
+}
