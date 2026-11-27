@@ -897,6 +897,54 @@ static int MS f_UrlCanonicalizeW(const WCHAR *url,WCHAR *out,unsigned *capacity,
  *capacity=write;
  return 0;
 }
+static unsigned url_bounded_length1411(const WCHAR *url){
+ for(unsigned i=0;url&&i<2084;++i){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(url+i),sizeof(*url),1,0,0))break;
+  if(!url[i])return i;
+ }
+ return 2084;
+}
+static unsigned url_scheme_end1411(const WCHAR *url,unsigned length){
+ for(unsigned i=0;i<length;++i){
+  unsigned c=lower8(url[i]);
+  if(c==':'&&i)return i+1;
+  if((c<'a'||c>'z')&&(!i||((c<'0'||c>'9')&&c!='+'&&c!='-'&&c!='.')))break;
+ }
+ return 0;
+}
+static int MS f_UrlCombineW(const WCHAR *base,const WCHAR *relative,WCHAR *out,
+                            unsigned *capacity,unsigned flags){
+ unsigned a=url_bounded_length1411(base),b=url_bounded_length1411(relative);
+ if(a==2084||b==2084)return (int)0x80070057u;
+ if(url_scheme_end1411(relative,b))return f_UrlCanonicalizeW(relative,out,capacity,flags);
+ if(!b)return f_UrlCanonicalizeW(base,out,capacity,flags);
+ unsigned scheme=url_scheme_end1411(base,a),root=scheme;
+ if(a-root>=2&&base[root]=='/'&&base[root+1]=='/'){
+  root+=2;
+  while(root<a&&base[root]!='/'&&base[root]!='?'&&base[root]!='#')++root;
+ }
+ unsigned prefix=root,slash=0;
+ if(relative[0]=='/'&&b>1&&relative[1]=='/')prefix=scheme;
+ else if(relative[0]!='/'){
+  unsigned end=root;
+  while(end<a&&base[end]!='?'&&base[end]!='#')++end;
+  if(relative[0]=='#'){
+   while(end<a&&base[end]!='#')++end;
+   prefix=end;
+  }else if(relative[0]=='?')prefix=end;
+  else{
+   prefix=end;
+   while(prefix>root&&base[prefix-1]!='/')--prefix;
+   slash=prefix==root&&root>scheme;
+  }
+ }
+ if(prefix+slash+b>=2084)return (int)0x80070057u;
+ WCHAR combined[2084];
+ memcpy(combined,base,prefix*sizeof(WCHAR));
+ if(slash)combined[prefix++]='/';
+ memcpy(combined+prefix,relative,(b+1)*sizeof(WCHAR));
+ return f_UrlCanonicalizeW(combined,out,capacity,flags);
+}
 static int MS f_UrlIsW(const WCHAR *url,unsigned kind){
  if(!url||kind>6||kind==4)return 0;
  unsigned units=0;
@@ -1231,7 +1279,7 @@ static const api8 api8_table[]={
  API8(GetProcessWindowStation,4),API8(GetUserObjectInformationW,4),
  API8(InSendMessage,4),
  API8(PathAddBackslashW,20),
- API8(UrlUnescapeW,20),API8(StrCmpW,20),API8(StrStrW,20),
+ API8(UrlUnescapeW,20),API8(StrCmpW,20),API8(StrStrW,20),API8(UrlCombineW,20),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
