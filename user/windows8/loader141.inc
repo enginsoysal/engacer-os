@@ -86,6 +86,31 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
 static uint64_t address141(uint32_t size){uint64_t at=ARENA141;for(unsigned pass=0;pass<=MODULES141;++pass){unsigned overlap=0;for(unsigned i=0;i<MODULES141;++i){module141*m=modules141+i;if(!m->state)continue;uint64_t start=(uint64_t)(uintptr_t)m->base,end=start+((m->size+65535u)&~UINT64_C(65535))+65536;if(at<end&&start<at+size+65536){at=(end+65535)&~UINT64_C(65535);overlap=1;break;}}if(!overlap){if(at>=W8_HEAP||size+UINT64_C(65536)>W8_HEAP-at)break;return at;}}fail8("The Windows image address-space quota was reached.");}
 #include "tls142.inc"
 static void attach141(unsigned index){module141*m=modules141+index;if(!m->state||m->attached)return;m->attached=1;for(unsigned i=0;i<MODULES141;++i)if(m->dependencies&(UINT32_C(1)<<i))attach141(i);tls_notify_impl142(m,1);if(m->dll&&m->entry){if(!((int(MS*)(void*,unsigned,void*))(m->base+m->entry))(m->base,1,0))fail8("The Windows DLL rejected process attachment.");}m->sequence=++sequence141;}
+#ifdef ENGINE_M14
+/* A CLR header describes metadata and entry-point semantics, not a native entry. */
+static void managed_image1411(int file,uint64_t length,uint32_t image_size,uint32_t rva,uint32_t bytes,
+                              const uint8_t sections[32][40],unsigned count){
+ enum { CLR_HEADER_BYTES=72 };
+ uint8_t header[CLR_HEADER_BYTES];
+ if(!rva&&!bytes)return;
+ if(!rva||bytes<sizeof(header))fail8("The Windows CLR directory is invalid.");
+ for(unsigned i=0;i<count;++i){
+  const uint8_t *section=sections[i];
+  uint32_t base=u32(section+12),raw=u32(section+16);
+  if(rva<base||!range141(rva-base,bytes,raw))continue;
+  read141(file,length,(uint64_t)u32(section+20)+(rva-base),header,sizeof(header));
+  if(u32(header)<sizeof(header)||u32(header)>bytes||!u32(header+8)||!u32(header+12)||
+     !range141(u32(header+8),u32(header+12),image_size))
+   fail8("The Windows CLR header is invalid.");
+  if(close8(file))fail8("The Windows image could not be closed.");
+  if(!inspect141)fail8("This Windows image requires CLR activation, which is not available.");
+  print8("Inspection only: CLR header present. Use runtime configuration and activation evidence to identify the required runtime. No app code was executed.\n");
+  exit8(0);
+ }
+ fail8("The Windows CLR directory is not backed by a file section.");
+}
+#endif
+
 static uint64_t load141(const char*path,unsigned external){
  const char*name=basename141(path);if(!leaf141(name)||len8(path)>=256)fail8("The Windows module path exceeds its bound.");
 #ifdef ENGINE_M14
@@ -105,6 +130,9 @@ static uint64_t load141(const char*path,unsigned external){
  uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||(size&4095)||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
  read141(file,info.size,(uint64_t)offset+24+options,sections,number*40);uint32_t previous=(headers+4095u)&~4095u;
  for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),span=u32(s+8)>raw?u32(s+8):raw,rva=u32(s+12),flags=u32(s+36);if(!span)continue;if((rva&4095)||rva<previous||!range141(rva,span,size)||!range141(u32(s+20),raw,info.size)||((flags&0xa0000000u)==0xa0000000u))fail8("The Windows image has overlapping, writable-executable or invalid sections.");previous=(rva+span+4095u)&~4095u;}
+#ifdef ENGINE_M14
+ managed_image1411(file,info.size,size,u32(optional+224),u32(optional+228),sections,number);
+#endif
  uint64_t address=address141(size);if(sys8(W8_SYS_RESERVE,address,size,3,0,0))fail8("The Windows image could not reserve its bounded address range.");module141*m=modules141+index;memset(m,0,sizeof(*m));m->base=(void*)(uintptr_t)address;m->size=size;m->entry=entry;m->state=1;m->dll=(u16(header+22)&0x2000)!=0;m->subsystem=u16(optional+68);m->references=external;if(module_generation144==UINT32_MAX)fail8("The Windows module generation quota was reached.");m->generation=++module_generation144;m->resources=u32(optional+128);m->resource_bytes=u32(optional+132);copy8(m->name,name,96);copy8(m->path,path,256);++loading141;
  uint32_t fingerprint=2166136261u;read141(file,info.size,0,m->base,headers);for(unsigned j=0;j<headers;++j)fingerprint=(fingerprint^m->base[j])*16777619u;
  for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),rva=u32(s+12);if(raw){read141(file,info.size,u32(s+20),m->base+rva,raw);for(unsigned j=0;j<raw;++j)fingerprint=(fingerprint^m->base[rva+j])*16777619u;}}
