@@ -831,6 +831,7 @@ static void check_overlapped_file(void){
 __declspec(dllimport) int SetThreadContext(Handle,const w8_context142 *);
 __declspec(dllimport) int GetThreadContext(Handle,w8_context142 *);
 __declspec(dllimport) uint64_t GetEnabledXStateFeatures(void);
+__declspec(dllimport) int InitializeContext(void *,unsigned,w8_context142 **,unsigned *);
 __declspec(dllimport) unsigned ResumeThread(Handle);
 static unsigned context_worker(void *unused){
     (void)unused;
@@ -838,14 +839,19 @@ static unsigned context_worker(void *unused){
 }
 static void check_thread_context(void){
     Handle thread=CreateThread(0,0,context_worker,0,4,0);
-    static w8_context142 ctx;
-    ctx.flags=0x100003;
-    if(!thread||!GetThreadContext(thread,&ctx)||!ctx.rip||!ctx.rsp)ExitProcess(242);
-    ctx.flags=0x100002;
-    ctx.rax=UINT64_C(0xaabbccddeeff0011);
-    if(!SetThreadContext(thread,&ctx))ExitProcess(243);
-    ctx.rax=0;
-    if(!GetThreadContext(thread,&ctx)||ctx.rax!=UINT64_C(0xaabbccddeeff0011)||
+    static unsigned char buffer[1400];
+    w8_context142 *ctx=0;
+    unsigned length=0;
+    if(InitializeContext(0,0x100003,0,&length)||GetLastError()!=122||
+       length<sizeof(*ctx)||length>=sizeof(buffer))ExitProcess(246);
+    if(!InitializeContext(buffer+1,0x100003,&ctx,&length)||
+       !ctx||((uintptr_t)ctx&15)||ctx->flags!=0x100003)ExitProcess(247);
+    if(!thread||!GetThreadContext(thread,ctx)||!ctx->rip||!ctx->rsp)ExitProcess(242);
+    ctx->flags=0x100002;
+    ctx->rax=UINT64_C(0xaabbccddeeff0011);
+    if(!SetThreadContext(thread,ctx))ExitProcess(243);
+    ctx->rax=0;
+    if(!GetThreadContext(thread,ctx)||ctx->rax!=UINT64_C(0xaabbccddeeff0011)||
        ResumeThread(thread)!=1||WaitForSingleObject(thread,4000)||!CloseHandle(thread))
         ExitProcess(244);
 }

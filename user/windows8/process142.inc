@@ -78,6 +78,37 @@ static uint64_t MS f_GetEnabledXStateFeatures(void){
  // The Windows scheduler saves x87 and SSE state using FXSAVE64.
  return UINT64_C(3);
 }
+typedef struct {int32_t offset;uint32_t length;} context_chunk1411;
+typedef struct {
+ context_chunk1411 all,legacy,xstate;
+ uint64_t padding;
+} context_extension1411;
+
+static int MS f_InitializeContext(void *buffer,unsigned flags,w8_context142 **context,
+                                  unsigned *length){
+ if(!length||(flags&~0x5fu)!=0x100000u){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)length,sizeof(*length),3,0,0)){last8(998);return 0;}
+ unsigned needed=sizeof(w8_context142)+sizeof(context_extension1411)+15;
+ unsigned supplied=*length;
+ *length=needed;
+ if(!buffer||supplied<needed){last8(122);return 0;}
+ uintptr_t base=(uintptr_t)buffer;
+ if(base>UINTPTR_MAX-needed||
+    sys8(W8_SYS_ACCESS,base,needed,2,0,0)||
+    (context&&sys8(W8_SYS_ACCESS,(uintptr_t)context,sizeof(*context),2,0,0))){
+  last8(998);return 0;
+ }
+ w8_context142 *result=(void *)((base+15)&~(uintptr_t)15);
+ result->flags=flags&~0x40u;
+ context_extension1411 *extension=(void *)(result+1);
+ *extension=(context_extension1411){
+  .all={-(int32_t)sizeof(*result),sizeof(*result)+sizeof(*extension)},
+  .legacy={-(int32_t)sizeof(*result),sizeof(*result)},
+  .xstate={33,0}
+ };
+ if(context)*context=result;
+ return 1;
+}
 static int MS f_IsProcessInJob(HANDLE process,HANDLE job,int *member){
  int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,6,job,(uintptr_t)member,0);
  if(status<0){last8((unsigned)-status);return 0;}
