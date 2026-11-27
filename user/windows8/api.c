@@ -154,6 +154,27 @@ static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d,ext
 static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));if(feature==6)return !!(d&(1u<<25));if(feature==10)return !!(d&(1u<<26));if(feature==13)return !!(d&(1u<<0));if(feature==17)return !!(c&(1u<<0));if(feature==23)return !!(c&(1u<<23));return 0;}
 #endif
 static int MS f_SystemFunction036(void*out,unsigned bytes){uint32_t a,b,c,d;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));if(!(c&(1u<<30)))return 0;uint8_t*p=out;while(bytes){uint64_t v=0;unsigned char ok=0;for(unsigned retry=0;retry<16&&!ok;++retry)__asm__ volatile("rdrand %0; setc %1":"=r"(v),"=qm"(ok));if(!ok)return 0;unsigned n=bytes>8?8:bytes;memcpy(p,&v,n);p+=n;bytes-=n;}return 1;}
+static uint64_t pointer_cookie1411;
+static uint64_t process_pointer_cookie1411(void){
+ uint64_t cookie=__atomic_load_n(&pointer_cookie1411,__ATOMIC_ACQUIRE);
+ if(cookie)return cookie;
+ uint64_t generated;
+ if(!f_SystemFunction036(&generated,sizeof(generated))||!generated)
+  fail8("Process pointer encoding could not acquire entropy.");
+ if(__atomic_compare_exchange_n(&pointer_cookie1411,&cookie,generated,0,
+                                 __ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))return generated;
+ return cookie;
+}
+static void *MS f_EncodePointer(const void *pointer){
+ uint64_t cookie=process_pointer_cookie1411(),value=(uintptr_t)pointer^cookie;
+ unsigned count=(unsigned)cookie&63;
+ return (void*)(uintptr_t)((value>>count)|(value<<((64-count)&63)));
+}
+static void *MS f_DecodePointer(const void *pointer){
+ uint64_t cookie=process_pointer_cookie1411(),value=(uintptr_t)pointer;
+ unsigned count=(unsigned)cookie&63;
+ return (void*)(uintptr_t)(((value<<count)|(value>>((64-count)&63)))^cookie);
+}
 static void *MS f_SysAllocStringByteLen(const char*s,unsigned bytes){if(bytes>16*1024*1024)return 0;uint8_t*p=alloc8((size_t)bytes+6);if(!p)return 0;*(uint32_t*)p=bytes;if(s)memcpy(p+4,s,bytes);else memset(p+4,0,bytes);p[4+bytes]=p[5+bytes]=0;return p+4;}
 static WCHAR *MS f_SysAllocStringLen(const WCHAR*s,unsigned len){if(len>8*1024*1024)return 0;return f_SysAllocStringByteLen((const char*)s,len*2);}
 static WCHAR *MS f_SysAllocString(const WCHAR*s){return s?f_SysAllocStringLen(s,wlen8(s)):0;}
@@ -600,7 +621,7 @@ static const api8 api8_table[]={
  API8(InitializeSRWLock,1),API8(AcquireSRWLockExclusive,1),API8(AcquireSRWLockShared,1),API8(ReleaseSRWLockExclusive,1),API8(ReleaseSRWLockShared,1),API8(TryAcquireSRWLockExclusive,1),API8(TryAcquireSRWLockShared,1),
  API8(FlsAlloc,1),API8(FlsFree,1),API8(FlsGetValue,1),API8(FlsSetValue,1),
 #endif
- API8(GetProcessHeap,1),API8(HeapAlloc,1),API8(HeapFree,1),API8(HeapSize,1),API8(LocalAlloc,1),API8(lstrlenW,1),API8(lstrlenA,1),API8(lstrcatW,1),API8(GetUserDefaultLangID,1),API8(GetSystemDefaultLangID,1),API8(GetSystemDefaultLCID,1),API8(GetUserDefaultLCID,1),API8(wcslen,2),API8(srand,2),API8(rand,2),API8(CoTaskMemAlloc,9),API8(CoTaskMemFree,9),API8(CoTaskMemRealloc,9),
+ API8(EncodePointer,1),API8(DecodePointer,1),API8(GetProcessHeap,1),API8(HeapAlloc,1),API8(HeapFree,1),API8(HeapSize,1),API8(LocalAlloc,1),API8(lstrlenW,1),API8(lstrlenA,1),API8(lstrcatW,1),API8(GetUserDefaultLangID,1),API8(GetSystemDefaultLangID,1),API8(GetSystemDefaultLCID,1),API8(GetUserDefaultLCID,1),API8(wcslen,2),API8(srand,2),API8(rand,2),API8(CoTaskMemAlloc,9),API8(CoTaskMemFree,9),API8(CoTaskMemRealloc,9),
  API8(LoadIconW,4),API8(LoadBitmapW,4),API8(LoadImageW,4),API8(DestroyIcon,4),API8(DeleteObject,8),API8(ImageList_Create,6),API8(ImageList_Destroy,6),API8(ImageList_GetImageCount,6),API8(ImageList_ReplaceIcon,6),API8(ImageList_AddMasked,6),
  API8(FindResourceW,1),API8(FindResourceExW,1),API8(LoadResource,1),API8(LockResource,1),API8(SizeofResource,1),API8(FreeResource,1),API8(LoadStringW,4),
  API8(RegisterClassW,4),API8(GetClassInfoW,4),API8(RegisterClassExW,4),API8(GetClassInfoExW,4),API8(UnregisterClassW,4),API8(CallWindowProcW,4),API8(SendMessageW,4),API8(CreateWindowExW,4),API8(DestroyWindow,4),API8(PostMessageW,4),API8(PostQuitMessage,4),API8(PeekMessageW,4),API8(GetMessageW,4),API8(DispatchMessageW,4),API8(TranslateMessage,4),API8(DefWindowProcW,4),API8(SetWindowTextW,4),API8(GetWindowTextW,4),API8(GetWindowTextLengthW,4),API8(GetWindowLongPtrW,4),API8(SetWindowLongPtrW,4),API8(ShowWindow,4),API8(GetParent,4),API8(IsWindow,4),
