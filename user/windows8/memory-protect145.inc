@@ -1,15 +1,36 @@
 /* Real process-private page permissions. Unsupported modes fail explicitly. */
 static lock142 virtual_lock145;
 static void *MS f_VirtualAlloc(void*requested,size_t size,unsigned flags,unsigned protect){
- if(!size||size>24*1024*1024||(flags&~0x3000u)||!(flags&0x1000u)||(protect!=4&&protect!=2)){last8(50);return 0;}
+ unsigned watch=(flags&0x200000u)!=0;
+ if(!size||size>24*1024*1024||(flags&~0x203000u)||!(flags&0x1000u)||
+    (watch&&!(flags&0x2000u))||(protect!=4&&protect!=2)){last8(50);return 0;}
  uint64_t bytes=(size+4095)&~UINT64_C(4095);lock_enter142(&virtual_lock145);uint64_t base=requested?(uint64_t)(uintptr_t)requested:next_virtual8;
 #ifdef ENGINE_M14
  if(!requested){int64_t skipped=(int64_t)sys8(W8_SYS_MAPPING146,WMAP_SKIP146,base,bytes,0,0);if(skipped<0){lock_leave142(&virtual_lock145);last8((unsigned)-skipped);return 0;}base=(uint64_t)skipped;}
 #endif
  if(base<UINT64_C(0x128000000)||base>=UINT64_C(0x138000000)||bytes>UINT64_C(0x138000000)-base||(base&4095)){lock_leave142(&virtual_lock145);last8(487);return 0;}
  unsigned slot=0;while(slot<128&&virtual_blocks8[slot].live)++slot;
- if(slot==128||sys8(W8_SYS_MAP,base,bytes,protect==4?3:1,0,0)){lock_leave142(&virtual_lock145);last8(8);return 0;}
+ if(slot==128||sys8(W8_SYS_MAP,base,bytes,protect==4?3:1,watch,0)){lock_leave142(&virtual_lock145);last8(8);return 0;}
  virtual_blocks8[slot]=(virtual8){base,bytes,1,protect};if(!requested)next_virtual8=base+((bytes+65535)&~UINT64_C(65535));lock_leave142(&virtual_lock145);return (void*)(uintptr_t)base;
+}
+static unsigned MS f_GetWriteWatch(unsigned flags,void *base,size_t bytes,
+                                   void **pages,size_t *count,unsigned *granularity){
+ if(flags>1||!count||!granularity||
+    sys8(W8_SYS_ACCESS,(uintptr_t)count,sizeof(*count),3,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)granularity,sizeof(*granularity),2,0,0)){
+  last8(87);return UINT32_MAX;
+ }
+ int64_t result=(int64_t)sys8(W8_SYS_WRITE_WATCH1411,(uintptr_t)base,bytes,
+                               (uintptr_t)pages,*count,flags);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ *count=(size_t)result;
+ *granularity=4096;
+ return 0;
+}
+static unsigned MS f_ResetWriteWatch(void *base,size_t bytes){
+ int64_t result=(int64_t)sys8(W8_SYS_WRITE_WATCH1411,(uintptr_t)base,bytes,0,0,2);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ return 0;
 }
 static size_t MS f_VirtualQuery(const void *pointer,void *info,size_t bytes){
  if(bytes<sizeof(w8_memory_basic1411)){last8(24);return 0;}

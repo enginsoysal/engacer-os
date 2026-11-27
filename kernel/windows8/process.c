@@ -16,6 +16,8 @@ static unsigned exe_hash_file148(const char*,uint64_t,const char*);
 extern void *memmove(void*,const void*,size_t);
 #define NX (UINT64_C(1)<<63)
 #define RESERVED141 UINT64_C(0x200)
+#define WRITE_WATCH1411 UINT64_C(0x800)
+#define PAGE_DIRTY1411 UINT64_C(0x40)
 #define VIRTUAL141_PAGES 32768u
 #define OWN8 10000u
 #define WRITE8_PAGES 2048u
@@ -203,7 +205,7 @@ static unsigned commit141(uint64_t va,unsigned write,unsigned execute){
 static unsigned user8(uint64_t va,void*buffer,unsigned bytes,unsigned to_user){
  if(!user_range8(va,bytes))return 1;uint8_t*b=buffer;
  while(bytes){uint64_t*p=pte8(va,0);if(p&&!(*p&1)&&(*p&RESERVED141)&&commit141(va,to_user,0))return 1;if(!p||!(*p&1)||(to_user&&!(*p&2)))return 1;unsigned n=4096-(unsigned)(va&4095);if(n>bytes)n=bytes;void*physical=(void*)(uintptr_t)((*p&UINT64_C(0x000ffffffffff000))+(va&4095));
-  if(to_user)memcpy(physical,b,n);else memcpy(b,physical,n);b+=n;va+=n;bytes-=n;}return 0;
+  if(to_user){memcpy(physical,b,n);if(*p&WRITE_WATCH1411)*p|=PAGE_DIRTY1411;}else memcpy(b,physical,n);b+=n;va+=n;bytes-=n;}return 0;
 }
 static unsigned string8(uint64_t va,char*out,unsigned cap){for(unsigned i=0;i<cap;++i){if(user8(va+i,out+i,1,0))return 1;if(!out[i])return 0;}return 1;}
 #ifdef ENGINE_M14
@@ -482,6 +484,7 @@ static void registry_bundle_removed1410(const char *path){
 static void free_owned8(uint64_t page){for(unsigned i=0;i<count8;++i)if(owned8[i]==page){owned8[i]=owned8[--count8];page_free(page);return;}}
 #include "exception142.inc"
 #include "vm-query1411.inc"
+#include "write-watch1411.inc"
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  if(!app_context_current1410(spaces142[active_space142]))return -5;
@@ -513,7 +516,11 @@ static int64_t dispatch8(trap_frame*f){
   for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);*p=(*p&~(NX|UINT64_C(2)))|((c&2)?2:0)|((c&4)?0:NX);__asm__ volatile("invlpg (%0)"::"r"(at):"memory");}
   return 0;
  }
- case W8_SYS_MAP:return map8(a,b,(unsigned)c);
+ case W8_SYS_MAP:
+  if(d>1||e)return -87;
+  if(map8(a,b,(unsigned)c))return 1;
+  if(d)for(uint64_t at=a;at<a+b;at+=4096)*pte8(at,0)|=WRITE_WATCH1411;
+  return 0;
  case W8_SYS_RESERVE:return reserve141(a,b,(unsigned)c,1);
  case W8_SYS_SYNC_CREATE:return create_sync142(a,b,c);
  case W8_SYS_SYNC_OPERATION:return operate_sync142(a,b,c,d);
@@ -528,6 +535,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_EXE148:return exe_syscall148(f,a,b,c,d,e);
 #endif
  case W8_SYS_VM_QUERY1411:return vm_query1411(a,b,c,d,e);
+ case W8_SYS_WRITE_WATCH1411:return write_watch1411(a,b,c,d,e);
  case W8_SYS_VMINFO:{uint64_t values[4]={virtual_pages141,count8,lazy_faults141,OWN8};return user8(a,values,sizeof(values),1)?-1:0;}
  case W8_SYS_UNMAP:case W8_SYS_PROTECT:{
   if(!b||(a&4095)||(b&4095)||!user_range8(a,b)||b>32*1024*1024)return -1;
@@ -537,7 +545,7 @@ static int64_t dispatch8(trap_frame*f){
  if((*p&MAP_SHARED146)&&(f->rax==W8_SYS_UNMAP||!mapping_protect146(at,(unsigned)c)))return -1;
 #endif
  }
-  for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0),physical=*p&UINT64_C(0x000ffffffffff000);if(f->rax==W8_SYS_UNMAP){unsigned present=*p&1;*p=0;if(present)free_owned8(physical);--virtual_pages141;}else *p=physical|
+  for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0),physical=*p&UINT64_C(0x000ffffffffff000);if(f->rax==W8_SYS_UNMAP){unsigned present=*p&1;*p=0;if(present)free_owned8(physical);--virtual_pages141;}else *p=physical|(*p&(WRITE_WATCH1411|PAGE_DIRTY1411))|
 #ifdef ENGINE_M14
  (*p&MAP_SHARED146)|
 #endif

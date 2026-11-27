@@ -406,7 +406,31 @@ static void check_processor_topology(void) {
     affinity.group=0;
     if (!SetThreadGroupAffinity(thread,&affinity,0)) ExitProcess(154);
 }
+__declspec(dllimport) unsigned GetWriteWatch(unsigned,void *,uint64_t,void **,uint64_t *,unsigned *);
+__declspec(dllimport) unsigned ResetWriteWatch(void *,uint64_t);
+static void check_write_watch(void) {
+    char *base=VirtualAlloc(0,12288,0x203000,4);
+    if (!base) ExitProcess(155);
+    volatile char *data=base;
+    void *pages[3];
+    uint64_t count=3;
+    unsigned granularity=0;
+    if (GetWriteWatch(0,base,12288,pages,&count,&granularity) || count || granularity!=4096)
+        ExitProcess(156);
+    data[0]=1;
+    data[8192]=2;
+    count=1;
+    if (GetWriteWatch(1,base,12288,pages,&count,&granularity) || count!=1 || pages[0]!=base)
+        ExitProcess(157);
+    count=3;
+    if (GetWriteWatch(0,base,12288,pages,&count,&granularity) || count!=1 || pages[0]!=base+8192 ||
+        ResetWriteWatch(base+8192,4096)) ExitProcess(158);
+    count=3;
+    if (GetWriteWatch(0,base,12288,pages,&count,&granularity) || count ||
+        !VirtualFree(base,0,0x8000)) ExitProcess(159);
+}
 void entry(void) {
+    check_write_watch();
     check_processor_topology();
     check_file_metadata_open();
     check_module_reference();

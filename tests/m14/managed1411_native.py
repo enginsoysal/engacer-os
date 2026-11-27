@@ -65,6 +65,7 @@ def notification_probe(out):
                "GetModuleFileNameW CreateFileW ReadFile "
                "GetCurrentThread SetThreadGroupAffinity SetThreadIdealProcessor "
                "GetCurrentProcessorNumber GetLogicalProcessorInformation "
+               "GetWriteWatch ResetWriteWatch "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "
