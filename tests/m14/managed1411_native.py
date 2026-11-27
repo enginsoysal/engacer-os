@@ -68,7 +68,7 @@ def notification_probe(out):
                "GetWriteWatch ResetWriteWatch VirtualLock VirtualUnlock "
                "GetConsoleTitleW SetConsoleTitleW FreeConsole AllocConsole "
                "IsProcessInJob QueryInformationJobObject "
-               "WaitNamedPipeW PeekNamedPipe CreatePipe "
+               "WaitNamedPipeW PeekNamedPipe CreatePipe CreateNamedPipeW ConnectNamedPipe DisconnectNamedPipe "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

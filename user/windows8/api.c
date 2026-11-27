@@ -31,17 +31,59 @@ static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()
 #endif
 static unsigned MS f_lstrlenA(const char*text){return len8(text);}
 static unsigned lower8(unsigned c){return c>='A'&&c<='Z'?c+32:c;}
-static int MS f_WaitNamedPipeW(const WCHAR *name,unsigned timeout){
+#ifdef ENGINE_M14
+static unsigned named_pipe_name1411(const WCHAR *name,wpipe_named1411 *request){
  static const char local[]="\\\\.\\pipe\\";
- (void)timeout;
- if(!name){last8(87);return 0;}
- for(unsigned i=0;i<sizeof(local);++i){
-  if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+i),sizeof(*name),1,0,0)){last8(998);return 0;}
-  if(!local[i]){last8(name[i]?2:87);return 0;}
-  if(lower8(name[i])!=(unsigned char)local[i]){last8(161);return 0;}
+ if(!name)return 87;
+ for(unsigned i=0;i<sizeof(local)-1;++i){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+i),sizeof(*name),1,0,0))return 998;
+  if(lower8(name[i])!=(unsigned char)local[i])return 161;
  }
- return 0;
+ name+=sizeof(local)-1;
+ for(unsigned i=0;i<sizeof(request->name);++i){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+i),sizeof(*name),1,0,0))return 998;
+  unsigned ch=name[i];
+  if(!ch){request->name[i]=0;return i?0:87;}
+  if(ch<32||ch>126||ch=='\\'||ch=='/')return 123;
+  request->name[i]=(char)lower8(ch);
+ }
+ return 206;
 }
+static HANDLE MS f_CreateNamedPipeW(const WCHAR *name,unsigned access,unsigned mode,
+                                   unsigned instances,unsigned output,unsigned input,
+                                   unsigned timeout,const pipe_security147 *security){
+ (void)output;
+ (void)input;
+ (void)timeout;
+ wpipe_named1411 request={.access=access&3u};
+ unsigned error=named_pipe_name1411(name,&request);
+ if(!error&&(access&~0x80003u||mode&~8u||instances!=1||security))error=50;
+ if(error){last8(error);return UINT64_MAX;}
+ int64_t status=pipe_api147(WPIPE_NAMED_CREATE1411,(uintptr_t)&request,0,0);
+ return status<0?UINT64_MAX:(HANDLE)status;
+}
+static int MS f_WaitNamedPipeW(const WCHAR *name,unsigned timeout){
+ wpipe_named1411 request={0};
+ unsigned error=named_pipe_name1411(name,&request);
+ if(error){last8(error);return 0;}
+ uint64_t start=sys8(W8_SYS_TIME,0,0,0,0,0);
+ if(!timeout)timeout=50;
+ for(;;){
+  int64_t result=(int64_t)sys8(W8_SYS_PIPE147,WPIPE_NAMED_WAIT1411,(uintptr_t)&request,0,0,0);
+  if(!result)return 1;
+  if(result!=-231){last8((unsigned)-result);return 0;}
+  if(timeout!=UINT32_MAX&&sys8(W8_SYS_TIME,0,0,0,0,0)-start>=timeout){last8(121);return 0;}
+  sys8(W8_SYS_SLEEP,1,0,0,0,0);
+ }
+}
+static int MS f_ConnectNamedPipe(HANDLE pipe,void *overlapped){
+ if(overlapped){last8(50);return 0;}
+ return pipe_api147(WPIPE_NAMED_CONNECT1411,pipe,0,0)>=0;
+}
+static int MS f_DisconnectNamedPipe(HANDLE pipe){
+ return pipe_api147(WPIPE_NAMED_DISCONNECT1411,pipe,0,0)>=0;
+}
+#endif
 static void widecopy8(WCHAR*out,const WCHAR*in,unsigned cap){unsigned n=0;while(n+1<cap&&in&&in[n]){out[n]=in[n];++n;}if(cap)out[n]=0;}
 static void winpath8(const char*native,char*out,unsigned cap){
 #ifdef ENGINE_M14
@@ -259,6 +301,15 @@ static int64_t file_api143(HANDLE handle,unsigned operation,uint64_t a,uint64_t 
 }
 static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,void*security,unsigned creation,unsigned flags,HANDLE template){
  if(security||template){last8(50);return UINT64_MAX;}if(access&~0xc0030180u||share&~7u){last8(87);return UINT64_MAX;}
+#ifdef ENGINE_M14
+ wpipe_named1411 pipe={.access=((access>>31)&1u)|((access>>29)&2u)};
+ unsigned pipe_error=named_pipe_name1411(name,&pipe);
+ if(pipe_error!=161){
+  if(pipe_error||creation!=3||flags&~128u){last8(pipe_error?pipe_error:50);return UINT64_MAX;}
+  int64_t status=pipe_api147(WPIPE_NAMED_OPEN1411,(uintptr_t)&pipe,0,0);
+  return status<0?UINT64_MAX:(HANDLE)status;
+ }
+#endif
  if(flags&~0x1c0000a7u){last8(50);return UINT64_MAX;}if(flags&0x08000000u){last8(50);return UINT64_MAX;}
  /* READ_CONTROL grants no data I/O. RANDOM_ACCESS is an advisory cache hint. */
  w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040000a7u};
@@ -878,8 +929,8 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),
  API8(PeekNamedPipe,1),
+ API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),
 #endif
- API8(WaitNamedPipeW,1),
  API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),

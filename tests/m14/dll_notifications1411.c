@@ -494,7 +494,28 @@ static void check_pipe_peek(void) {
         !ReadFile(read,payload,4,&copied,0) || copied!=4 || payload[3]!='e' ||
         !CloseHandle(write) || !CloseHandle(read)) ExitProcess(172);
 }
+__declspec(dllimport) Handle CreateNamedPipeW(const uint16_t *,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,const void *);
+__declspec(dllimport) int ConnectNamedPipe(Handle,void *);
+__declspec(dllimport) int DisconnectNamedPipe(Handle);
+static void check_named_pipe(void) {
+    static const uint16_t name[]=u"\\\\.\\pipe\\engacer-native-test-f0c11273";
+    Handle server=CreateNamedPipeW(name,3,8,1,512,512,50,0);
+    if (server==(Handle)(uintptr_t)-1 || !WaitNamedPipeW(name,10)) ExitProcess(173);
+    Handle client=CreateFileW(name,0xc0000000u,0,0,3,0,0);
+    if (client==(Handle)(uintptr_t)-1 || ConnectNamedPipe(server,0) || GetLastError()!=535)
+        ExitProcess(174);
+    unsigned amount=0;
+    char byte=0;
+    if (WaitNamedPipeW(name,5) || GetLastError()!=121) ExitProcess(175);
+    if (!WriteFile(client,"x",1,&amount,0) || amount!=1 ||
+        !ReadFile(server,&byte,1,&amount,0) || amount!=1 || byte!='x' ||
+        !WriteFile(server,"y",1,&amount,0) || amount!=1 ||
+        !ReadFile(client,&byte,1,&amount,0) || amount!=1 || byte!='y') ExitProcess(176);
+    if (!CloseHandle(client) || !DisconnectNamedPipe(server)) ExitProcess(177);
+    if (!CloseHandle(server)) ExitProcess(178);
+}
 void entry(void) {
+    check_named_pipe();
     check_pipe_peek();
     check_virtual_lock();
     check_job_query();
