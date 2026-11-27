@@ -613,7 +613,30 @@ static void check_time_enumeration(void){
         EnumTimeFormatsW(check_time_format,0x409,1) || GetLastError()!=1004)
         ExitProcess(196);
 }
+__declspec(dllimport) int EnumCalendarInfoExW(int (*)(uint16_t *,unsigned),unsigned,unsigned,unsigned);
+static unsigned calendar_calls,calendar_mode;
+static int check_calendar_value(uint16_t *value,unsigned id){
+    static const uint16_t iso_date[]=u"yyyy-MM-dd";
+    if (calendar_mode){
+        if(id!=1) ExitProcess(197);
+        if(calendar_calls==1)
+            for(unsigned i=0;i<sizeof(iso_date)/sizeof(iso_date[0]);++i)
+                if(value[i]!=iso_date[i]) ExitProcess(198);
+    }else if (id!=calendar_calls+1 || value[0]!='0'+id || value[1]) ExitProcess(199);
+    ++calendar_calls;
+    return 1;
+}
+static void check_calendar_enumeration(void){
+    if (!EnumCalendarInfoExW(check_calendar_value,0x409,UINT32_MAX,1) || calendar_calls!=2)
+        ExitProcess(200);
+    calendar_mode=1;
+    calendar_calls=0;
+    if (!EnumCalendarInfoExW(check_calendar_value,0x7f,1,5) || calendar_calls!=2 ||
+        EnumCalendarInfoExW(check_calendar_value,0x7f,2,1) || GetLastError()!=87)
+        ExitProcess(201);
+}
 void entry(void) {
+    check_calendar_enumeration();
     check_time_enumeration();
     check_switch_to_thread();
     check_slist();

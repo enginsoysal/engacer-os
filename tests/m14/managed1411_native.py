@@ -73,7 +73,7 @@ def notification_probe(out):
                "CreateMemoryResourceNotification QueryMemoryResourceNotification "
                "InitializeSListHead InterlockedPushEntrySList InterlockedPopEntrySList InterlockedFlushSList "
                "SwitchToThread GetTickCount ResumeThread "
-               "EnumTimeFormatsW "
+               "EnumTimeFormatsW EnumCalendarInfoExW "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

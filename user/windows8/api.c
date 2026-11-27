@@ -831,6 +831,7 @@ static void MS f_type_info_destructor(void*p){(void)p; /* type_info carries no c
 #include "shell-notify148.inc"
 #endif
 #include "heap-api144.inc"
+#include "calendar1411.inc"
 static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsigned flags){
  static const WCHAR long_us[][12]={u"h:mm:ss tt",u"hh:mm:ss tt",u"H:mm:ss",u"HH:mm:ss"};
  static const WCHAR short_us[][12]={u"h:mm tt",u"hh:mm tt",u"H:mm",u"HH:mm"};
@@ -838,9 +839,7 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
  if(!callback||sys8(W8_SYS_ACCESS,(uintptr_t)callback,1,5,0,0)){
   last8(87);return 0;
  }
- if(locale==0x400||locale==0xc00||locale==0x1000||locale==0x1400)
-  locale=f_GetUserDefaultLCID();
- if(locale==0x800)locale=f_GetSystemDefaultLCID();
+ locale=locale_profile1411(locale);
  if(locale!=0x409&&locale!=0x7f){last8(87);return 0;}
  if(flags&~0x40000002u){last8(1004);return 0;}
  const WCHAR (*formats)[12]=flags&2?(locale==0x7f?short_invariant:short_us):long_us;
@@ -953,6 +952,7 @@ static const api8 api8_table[]={
  API8(CreateMemoryResourceNotification,1),API8(QueryMemoryResourceNotification,1),
  API8(SwitchToThread,1),
  API8(EnumTimeFormatsW,1),
+ API8(EnumCalendarInfoExW,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),
