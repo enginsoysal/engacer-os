@@ -330,7 +330,27 @@ static void check_instruction_cache(void) {
     if (!CloseHandle(self)) ExitProcess(132);
     if (!VirtualFree((void *)(uintptr_t)code,0,0x8000)) ExitProcess(134);
 }
+__declspec(dllimport) unsigned EventRegister(const void *,const void *,void *,uint64_t *);
+__declspec(dllimport) unsigned EventUnregister(uint64_t);
+__declspec(dllimport) unsigned EventWrite(uint64_t,const void *,unsigned,const void *);
+__declspec(dllimport) unsigned EventWriteTransfer(uint64_t,const void *,const void *,
+                                                  const void *,unsigned,const void *);
+
+static void check_event_provider(void) {
+    static const uint64_t provider[2]={0xe841a42dd931bb61ull,0x272cf577d09169aeull};
+    static const uint64_t event[2]={1,0};
+    uint64_t first=0,second=0;
+    if (EventRegister(provider,0,0,&first) || !first ||
+        EventWrite(first,event,0,0) || EventWriteTransfer(first,event,0,0,0,0))
+        ExitProcess(142);
+    if (EventUnregister(first) || EventWrite(first,event,0,0)!=6 ||
+        EventUnregister(first)!=6 || EventRegister(provider,0,0,&second) ||
+        !second || first==second || EventWrite(second,event,0,0) || EventUnregister(second))
+        ExitProcess(143);
+}
+
 void entry(void) {
+    check_event_provider();
     check_ansi_file_search();
     check_instruction_cache();
     check_full_path();

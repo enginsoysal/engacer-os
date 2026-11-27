@@ -72,12 +72,20 @@ def notification_probe(out):
     shell_definition.write_text("LIBRARY shlwapi.dll\nEXPORTS\nUrlIsW\n", encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{shell_definition}",
                     f"/out:{shell_lib}"], check=True)
+    trace_definition = out / "notify-advapi32.def"
+    trace_lib = out / "notify-advapi32.lib"
+    trace_definition.write_text("LIBRARY advapi32.dll\nEXPORTS\n"
+                                "EventRegister\nEventUnregister\nEventWrite\nEventWriteTransfer\n",
+                                encoding="ascii")
+    subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{trace_definition}",
+                    f"/out:{trace_lib}"], check=True)
     dll = out / "notify.dll"
     exe = out / "notify.exe"
     obj = out / "notify.obj"
     for image, flags, options in (
         (dll, ["-DNOTIFICATION_DLL"], ["/dll", "/entry:dll_entry"]),
-        (exe, [], ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib), str(shell_lib)]),
+        (exe, [], ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib),
+                   str(shell_lib), str(trace_lib)]),
     ):
         subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                         "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
