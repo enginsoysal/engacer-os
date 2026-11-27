@@ -1188,6 +1188,7 @@ static const api8 api8_table[]={
  API8(MsgWaitForMultipleObjectsEx,4),
  API8(GetProcessWindowStation,4),API8(GetUserObjectInformationW,4),
  API8(InSendMessage,4),
+ API8(PathAddBackslashW,20),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
