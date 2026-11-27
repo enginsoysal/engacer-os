@@ -896,9 +896,16 @@ __declspec(dllimport) int Beep(unsigned,unsigned);
 __declspec(dllimport) int GetThreadTimes(Handle,void *,void *,void *,void *);
 void entry(void) {
     __declspec(dllimport) void RtlCaptureContext(w8_context142 *);
+    __declspec(dllimport) void RtlRestoreContext(w8_context142 *,void *);
     static w8_context142 captured;
+    static volatile unsigned restored;
     RtlCaptureContext(&captured);
     if(!captured.rsp||!captured.rip||(captured.flags&0x10000b)!=0x10000b)ExitProcess(257);
+    if(!restored){
+        restored=1;
+        RtlRestoreContext(&captured,0);
+        ExitProcess(258);
+    }
     if(!Beep(1,1)&&GetLastError()!=87)ExitProcess(256);
     Handle timed=CreateThread(0,0,context_worker,0,0,0);
     uint64_t created,exited,kernel,user;

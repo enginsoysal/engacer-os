@@ -10,6 +10,16 @@ NORETURN void exception_resume148(w8_context142*context){
 }
 static NORETURN void MS f_RtlUnwindEx(uint64_t target,uint64_t ip,w8_exception_record142*record,uint64_t value,w8_context142*context,uint64_t history){pe8_rtl_unwind148(target,ip,record,value,context,history);}
 #ifdef ENGINE_M14
+static NORETURN void MS f_RtlRestoreContext(w8_context142 *context,const w8_exception_record142 *record){
+ if(record){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)record,sizeof(*record),1,0,0))
+   exit8(0xc0000028u);
+  if(record->code==0x80000026u||record->code==0x80000029u)
+   fail8("This exception-specific context restore is unavailable.");
+ }
+ sys8(W8_SYS_PROCESSES148,(uintptr_t)context,12,0,0,0);
+ exit8(0xc0000028u);
+}
 __attribute__((naked)) static void MS f_RtlCaptureContext(w8_context142 *context){
  __asm__ volatile(
   "mov %rax,120(%rcx); mov %rcx,128(%rcx); mov %rdx,136(%rcx); mov %rbx,144(%rcx);"

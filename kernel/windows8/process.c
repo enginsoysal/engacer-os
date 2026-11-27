@@ -686,6 +686,7 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  }
  case W8_SYS_PROCESSES148:{
+  if(b==12)return c||d||e||f->cs!=0x1b?-87:restore_context1411(f,a,0);
   if(b==11){
    if(d||e)return -87;
    int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);

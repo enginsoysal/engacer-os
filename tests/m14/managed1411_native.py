@@ -81,7 +81,7 @@ def notification_probe(out):
                "GetThreadLocale SetThreadLocale FlushProcessWriteBuffers ProcessIdToSessionId "
                "GetOverlappedResult DeleteFileW SetThreadContext GetThreadContext GetEnabledXStateFeatures InitializeContext "
                "SetXStateFeaturesMask GetXStateFeaturesMask CopyContext GetThreadPriority SetThreadPriority SignalObjectAndWait "
-               "IsThreadAFiber GetThreadTimes Beep RtlCaptureContext "
+               "IsThreadAFiber GetThreadTimes Beep RtlCaptureContext RtlRestoreContext "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

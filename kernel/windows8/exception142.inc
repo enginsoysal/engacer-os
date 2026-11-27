@@ -60,19 +60,24 @@ static unsigned enter_exception142(trap_frame*f,uint64_t address){
  if(user8(packet,&value,sizeof(value),1))return 0;uint64_t zero=0;if(user8(packet-8,&zero,8,1))return 0;
  t->exception_packets[t->exception_depth++]=packet;f->rip=entry;f->rsp=packet-8;f->rdi=packet;f->rflags=0x202;return 1;
 }
-static int64_t return_exception142(trap_frame*f,uint64_t packet){
- thread142*t=threads142+current142;if(!t->exception_depth||t->exception_packets[t->exception_depth-1]!=packet){finish8(0xc0000028u);return -1;}
- w8_context142 c;if(user8(packet+offsetof(w8_exception_packet142,context),&c,sizeof(c),0)||!access_exception142(c.rip,4)||!c.rsp||!access_exception142(c.rsp-1,2)){finish8(0xc0000028u);return -1;}
+static int64_t restore_context1411(trap_frame*f,uint64_t address,unsigned pop_exception){
+ thread142*t=threads142+current142;
+ w8_context142 c;if(user8(address,&c,sizeof(c),0)||!access_exception142(c.rip,4)||!c.rsp||!access_exception142(c.rsp-1,2)){finish8(0xc0000028u);return -1;}
  _Alignas(16) uint8_t trusted_fx[512];__asm__ volatile("fxsave64 %0":"=m"(trusted_fx));uint32_t mask;memcpy(&mask,trusted_fx+28,4);if(!mask)mask=0xffbf;if(c.mxcsr&~mask){finish8(0xc0000028u);return -1;}memcpy(c.fx+24,&c.mxcsr,4);
 #define RESTORE142(name) f->name=c.name
  RESTORE142(rax);RESTORE142(rcx);RESTORE142(rdx);RESTORE142(rbx);RESTORE142(rsp);RESTORE142(rbp);RESTORE142(rsi);RESTORE142(rdi);RESTORE142(r8);RESTORE142(r9);RESTORE142(r10);RESTORE142(r11);RESTORE142(r12);RESTORE142(r13);RESTORE142(r14);RESTORE142(r15);RESTORE142(rip);
 #undef RESTORE142
  f->cs=0x1b;f->ss=0x23;f->rflags=(c.eflags&0x240dd5u)|0x202u;
- --t->exception_depth;
+ if(pop_exception)--t->exception_depth;
  /* A nested handler can transfer past older dispatch frames on the exception stack. */
  while(t->exception_depth&&(c.rsp<t->exception_stack||c.rsp>=t->exception_packets[t->exception_depth-1]))
   --t->exception_depth;
  __asm__ volatile("fxrstor64 %0"::"m"(c.fx):"memory");return (int64_t)c.rax;
+}
+static int64_t return_exception142(trap_frame*f,uint64_t packet){
+ thread142*t=threads142+current142;
+ if(!t->exception_depth||t->exception_packets[t->exception_depth-1]!=packet){finish8(0xc0000028u);return -1;}
+ return restore_context1411(f,packet+offsetof(w8_exception_packet142,context),1);
 }
 
 /* Software raises start at the original PE caller, outside the ELF API thunk. */
