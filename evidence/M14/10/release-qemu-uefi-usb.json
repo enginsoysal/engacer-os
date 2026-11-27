@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "build_id": "bae8fd2c36b99b9aa0f9934dbd833bb1",
+  "firmware": "uefi",
+  "media": "usb",
+  "owned_fixture": "f75a4a59a1d14caf83a026a95415eeb9",
+  "scope": "Exact stage-ten boot bundle through ordinary BIOS/UEFI installation and disk boots.",
+  "media_sha256": "c1556998deda9f1cfa274deafba93e21ceb1dd523cd6f6721ac77b8c342b326f",
+  "checks": [
+    "Ordinary wizard installs and Finish reaches the persistent desktop on the exact live module.",
+    "Two independent no-media starts use ordinary firmware discovery without forced boot order."
+  ],
+  "installed_runtime_sha256": "5e4be0611170664c137c5e3d9ac0e25584f0c2b08450c1113ce1088098f527f0"
+}

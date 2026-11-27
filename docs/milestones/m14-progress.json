@@ -171,7 +171,7 @@
       "id": "M14.11",
       "title": "Private runtimes, services and dependency activation",
       "deliver": "Execute private runtimes, COM/services/helpers and transitive dependency activation, including real .NET family/version behavior.",
-      "status": "planned",
+      "status": "in_progress",
       "document": "docs/milestones/m14-11.md",
       "how_and_why": "A private directory or registry version flag is not a working CLR or service; implement and test actual dependencies.",
       "acceptance": "Original runtime/helper tasks activate correctly, late/optional failures are distinguished and two apps retain independent components and service state.",

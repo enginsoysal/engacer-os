@@ -161,3 +161,12 @@ this window open." The public homepage continued to show M14.7. The downloads
 and M14.10 milestone pages served the current GitHub release after publishing;
 the existing homepage Download button still opens the current downloads page.
 See evidence/M14/10/publication-results.json for the readback.
+
+Owner handoff, 27 November 2026. BrixCanvas's docs/editor-large-site-save.md
+records a similar November 10 incident. The native homepage Save sent the
+whole page document including blog articles. The deployed fix at the time
+raised the Next.js Server Actions body limit from 1 MiB to 4 MB. The current
+BrixCanvas main branch still specifies 4 MB. A larger request is a hypothesis
+for the current failure. Record the actual transmitted byte count, status,
+error digest and corresponding production exception before changing limits.
+The owner will handle this separately in the BrixCanvas chat.

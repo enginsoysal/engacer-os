@@ -1,13 +1,13 @@
-"""Exact stage-seven boot bundle through ordinary BIOS/UEFI installation and disk boots."""
+"""Exact M14 stage boot bundle through ordinary BIOS/UEFI installation and disk boots."""
 import argparse,hashlib,json,sys,traceback
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--firmware',choices=['bios','uefi'],default='bios');parser.add_argument('--media',choices=['iso','usb'],default='iso');args=parser.parse_args();sys.argv=[str(__file__),'--stage','7','--profile','compact']
+ parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,choices=(7,10),default=7);parser.add_argument('--firmware',choices=['bios','uefi'],default='bios');parser.add_argument('--media',choices=['iso','usb'],default='iso');args=parser.parse_args();sys.argv=[str(__file__),'--stage',str(args.stage),'--profile','compact']
  import native1 as n
- ui=n.ui;out=ROOT/'build/m14-native/stage7'/('firmware-'+args.firmware+'-'+args.media);out.mkdir(parents=True,exist_ok=True);meta=json.loads(ui.manifest_path12().read_text(encoding='utf-8'));work=ui.q.new_work('m147-firmware-'+args.firmware+'-'+args.media);disk=ui.q.sparse_disk(work/'owned.img',2*1024**3)
- report=dict(passed=False,build_id=meta['build_id'],firmware=args.firmware,media=args.media,owned_fixture=work.name,scope=__doc__,media_sha256=meta['artifacts']['EngacerOS-M14STAGE7'+('.iso'if args.media=='iso'else '-usb.img')]['sha256'],checks=[])
+ ui=n.ui;out=ROOT/f'build/m14-native/stage{args.stage}'/('firmware-'+args.firmware+'-'+args.media);out.mkdir(parents=True,exist_ok=True);meta=json.loads(ui.manifest_path12().read_text(encoding='utf-8'));work=ui.q.new_work(f'm14{args.stage}-firmware-'+args.firmware+'-'+args.media);disk=ui.q.sparse_disk(work/'owned.img',2*1024**3)
+ report=dict(passed=False,build_id=meta['build_id'],firmware=args.firmware,media=args.media,owned_fixture=work.name,scope=__doc__,media_sha256=meta['artifacts'][f'EngacerOS-M14STAGE{args.stage}'+('.iso'if args.media=='iso'else '-usb.img')]['sha256'],checks=[])
  try:
   with ui.guest(work/'install',disk,firmware=args.firmware,media=args.media,resolution=(1280,800),ram=128)as g:
    p=ui.Pointer(g);p.drain();assert 'M147_BOOT_SERVICE_DIGESTS_OK' in g.log();n.shot(g,out,'welcome');n.wizard(g,p,2);n.wizard(g,p,50011)
