@@ -319,6 +319,38 @@ static int MS f_FindNextFileW(HANDLE handle,void*out){
  if(!out){last8(87);return 0;}lock_enter142(&find_lock143);int slot=find_slot143(handle);if(slot<0||finds8[slot].stream){lock_leave142(&find_lock143);last8(6);return 0;}int found=next_find8(finds8+slot,out);lock_leave142(&find_lock143);if(!found)last8(18);return found>0;
 }
 static int MS f_FindClose(HANDLE handle){lock_enter142(&find_lock143);int slot=find_slot143(handle);if(slot<0){lock_leave142(&find_lock143);last8(6);return 0;}memset(finds8+slot,0,sizeof(find8));lock_leave142(&find_lock143);return 1;}
+static unsigned file_oem8;
+static int find_data_ansi1411(const void *wide,void *out,unsigned codepage){
+ const uint8_t *source=wide;
+ uint8_t data[320]={0};
+ memcpy(data,source,44);
+ if(!f_WideCharToMultiByte(codepage,0,(const WCHAR*)(source+44),-1,
+                           (char*)data+44,260,0,0))return 0;
+ memcpy(out,data,sizeof(data));
+ return 1;
+}
+static HANDLE MS f_FindFirstFileExA(const char *name,unsigned level,void *out,
+                                    unsigned operation,void *filter,unsigned flags){
+ if(!name||!out||level>1||operation>2||filter||(flags&~7u)){
+  last8(87);return UINT64_MAX;
+ }
+ if(operation==2||(flags&1u)){last8(50);return UINT64_MAX;}
+ unsigned codepage=file_oem8?1:0;
+ WCHAR path[512];
+ if(!f_MultiByteToWideChar(codepage,0,name,-1,path,512))return UINT64_MAX;
+ unsigned length=wlen8(path);
+ if(!length||path[length-1]=='\\'||path[length-1]=='/'){last8(2);return UINT64_MAX;}
+ uint32_t wide[148];
+ HANDLE handle=f_FindFirstFileW(path,wide);
+ if(handle==UINT64_MAX||find_data_ansi1411(wide,out,codepage))return handle;
+ f_FindClose(handle);
+ return UINT64_MAX;
+}
+static int MS f_FindNextFileA(HANDLE handle,void *out){
+ if(!out){last8(87);return 0;}
+ uint32_t wide[148];
+ return f_FindNextFileW(handle,wide)&&find_data_ansi1411(wide,out,file_oem8?1:0);
+}
 static HANDLE MS f_FindFirstStreamW(const WCHAR*name,unsigned level,void*out,unsigned flags){
  if(!out){last8(87);return UINT64_MAX;}if(level||flags){last8(50);return UINT64_MAX;}w8_file_info info;if(!file_path_api143(15,name,&info,0))return UINT64_MAX;if(info.kind!=1){last8(50);return UINT64_MAX;}
  lock_enter142(&find_lock143);unsigned slot=0;while(slot<16&&finds8[slot].live)++slot;if(slot==16||find_generation143==0xffffffu){lock_leave142(&find_lock143);last8(4);return UINT64_MAX;}
@@ -370,7 +402,7 @@ static int MS f_GetProcessTimes(HANDLE h,FILETIME*a,FILETIME*b,FILETIME*c,FILETI
 static int MS f_GetConsoleMode(HANDLE h,unsigned*mode){if(h<1||h>3||!mode){last8(6);return 0;}*mode=console_mode8[h-1];return 1;}
 static int MS f_SetConsoleMode(HANDLE h,unsigned mode){if(h<1||h>3){last8(6);return 0;}console_mode8[h-1]=mode;return 1;}
 static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){if((h!=2&&h!=3)||!out){last8(6);return 0;}int16_t*data=out;memset(data,0,22);data[0]=120;data[1]=50;data[4]=7;data[7]=119;data[8]=49;data[9]=120;data[10]=50;return 1;}
-static uint64_t console_handlers8[16];static unsigned ignore_console8,file_oem8;
+static uint64_t console_handlers8[16];static unsigned ignore_console8;
 static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){if(!callback){ignore_console8=add!=0;return 1;}if(add){for(unsigned i=0;i<16;++i)if(!console_handlers8[i]){console_handlers8[i]=callback;return 1;}last8(8);return 0;}for(unsigned i=0;i<16;++i)if(console_handlers8[i]==callback){console_handlers8[i]=0;return 1;}last8(87);return 0;}
 static void MS f_SetFileApisToOEM(void){file_oem8=1;}
 #include "codepage147.inc"
@@ -654,6 +686,7 @@ static const api8 api8_table[]={
  API8(GetSystemDirectoryW,1),API8(GetWindowsDirectoryW,1),
  API8(LoadLibraryExA,1),API8(DisableThreadLibraryCalls,1),API8(QueryActCtxW,1),
  API8(CreateActCtxW,1),API8(ActivateActCtx,1),API8(DeactivateActCtx,1),API8(ReleaseActCtx,1),
+ API8(FindFirstFileExA,1),API8(FindNextFileA,1),
  API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),

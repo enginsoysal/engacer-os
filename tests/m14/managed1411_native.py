@@ -55,6 +55,7 @@ def notification_probe(out):
                "WaitForSingleObject CloseHandle ExitProcess GetStdHandle WriteFile "
                "GetCurrentProcess GetCurrentProcessId GetLastError OpenProcess ReadProcessMemory "
                "QueryActCtxW CreateActCtxW ActivateActCtx DeactivateActCtx ReleaseActCtx GetModuleHandleW "
+               "GetModuleFileNameA FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "
                "GetWindowsDirectoryW GetSystemDirectoryW SetLastError HeapSetInformation "

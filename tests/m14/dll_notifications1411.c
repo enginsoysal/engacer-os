@@ -127,6 +127,31 @@ static void check_activation_stack(void) {
     ReleaseActCtx(0);
 }
 
+__declspec(dllimport) unsigned GetModuleFileNameA(Handle,char *,unsigned);
+__declspec(dllimport) Handle FindFirstFileExA(const char *,unsigned,void *,unsigned,void *,unsigned);
+__declspec(dllimport) int FindNextFileA(Handle,void *);
+__declspec(dllimport) int FindClose(Handle);
+
+static void check_ansi_file_search(void) {
+    char path[260];
+    unsigned size=GetModuleFileNameA(0,path,sizeof(path)), leaf=size;
+    static const char pattern[]="*ThreadCallbacks.dll";
+    if (!size || size>=sizeof(path)) ExitProcess(137);
+    while (leaf && path[leaf-1]!='\\') --leaf;
+    if (!leaf || leaf+sizeof(pattern)>sizeof(path)) ExitProcess(138);
+    for (unsigned i=0;i<sizeof(pattern);++i) path[leaf+i]=pattern[i];
+    struct { unsigned metadata[11]; char name[260], alternate[14], padding[2]; } data;
+    Handle search=FindFirstFileExA(path,1,&data,0,0,2);
+    if (search==(Handle)(uintptr_t)-1) ExitProcess(139);
+    unsigned count=0;
+    do {
+        if ((data.metadata[0]&16) || !data.metadata[8] || data.alternate[0] ||
+            (data.name[0]!='T' && data.name[0]!='N')) ExitProcess(140);
+        count|=data.name[0]=='T'?1:2;
+    } while (FindNextFileA(search,&data));
+    if (count!=3 || GetLastError()!=18 || !FindClose(search)) ExitProcess(141);
+}
+
 static void check_activation_context(void) {
     check_activation_stack();
     uint64_t size = 0;
@@ -306,6 +331,7 @@ static void check_instruction_cache(void) {
     if (!VirtualFree((void *)(uintptr_t)code,0,0x8000)) ExitProcess(134);
 }
 void entry(void) {
+    check_ansi_file_search();
     check_instruction_cache();
     check_full_path();
     check_url_classification();
