@@ -1,10 +1,51 @@
 /* Checked fault packets on lazy, private exception stacks. */
-#define EXCEPTION_LOW142(i) (UINT64_C(0x108000000)+(uint64_t)(i)*0x10000)
+#define EXCEPTION_DEFAULT142 32768u
+#define EXCEPTION_OVERHEAD1411 16384u
+static unsigned ensure_exception_stack1411(thread142 *thread,unsigned bytes,unsigned commit){
+ uint64_t top=EXCEPTION_TOP142(current142),low=top-bytes;
+ uint64_t existing=thread->exception_stack?thread->exception_stack:top;
+ if(low<existing){
+  if(reserve141(low,existing-low,3,!commit))return 0;
+  thread->exception_stack=low;
+ }
+ if(commit)for(uint64_t page=low;page<top;page+=4096){
+  uint64_t *entry=pte8(page,0);
+  if(!entry||(!(*entry&1)&&commit141(page,1,0)))return 0;
+ }
+ return 1;
+}
+static int64_t set_stack_guarantee1411(uint64_t pointer){
+ unsigned requested;
+ if(user8(pointer,&requested,sizeof(requested),0))return -998;
+ thread142 *thread=threads142+current142;
+ unsigned previous=thread->stack_guarantee;
+ if(user8(pointer,&previous,sizeof(previous),1))return -998;
+ if(!requested||requested<=previous)return 0;
+ uint64_t rounded=((uint64_t)requested+4095)&~UINT64_C(4095);
+ if(rounded<8192)rounded=8192;
+ if(rounded>thread->top-thread->low||rounded>0x200000-EXCEPTION_OVERHEAD1411)return -87;
+ unsigned backing=(unsigned)rounded+EXCEPTION_OVERHEAD1411;
+ if(backing<EXCEPTION_DEFAULT142)backing=EXCEPTION_DEFAULT142;
+ if(!ensure_exception_stack1411(thread,backing,1))return -8;
+ thread->stack_guarantee=(unsigned)rounded;
+ return 0;
+}
+static unsigned exception_code1411(const trap_frame *frame,uint64_t address){
+ if(frame->vector==14){
+  const thread142 *thread=threads142+current142;
+  if(frame->cs!=0x3b&&thread->stack_guarantee&&!(frame->error&1)&&
+     frame->rsp>=thread->low-4096&&frame->rsp<thread->low+4096&&
+     address>=thread->low-4096&&address<thread->low)return 0xc00000fdu;
+  return 0xc0000005u;
+ }
+ return frame->vector==6?0xc000001du:frame->vector==0?0xc0000094u:0xc0000001u;
+}
 static unsigned access_exception142(uint64_t address,unsigned permissions){uint64_t*p=pte8(address,0);return address>=W8_BASE&&address<W8_LIMIT&&p&&(*p&(1|RESERVED141))&&(!(permissions&2)||(*p&2))&&(!(permissions&4)||!(*p&NX));}
 static unsigned enter_exception142(trap_frame*f,uint64_t address){
  thread142*t=threads142+current142;uint64_t entry=spaces142[active_space142]->exception_entry;if(!entry||t->exception_depth==4||!access_exception142(entry,4))return 0;
- uint64_t low=EXCEPTION_LOW142(current142),top=low+32768;
- if(!t->exception_stack){if(reserve141(low,32768,3,1))return 0;t->exception_stack=low;}
+ uint64_t top=EXCEPTION_TOP142(current142);
+ if(!ensure_exception_stack1411(t,EXCEPTION_DEFAULT142,0))return 0;
+ uint64_t low=t->exception_stack;
  uint64_t ceiling=t->exception_depth?f->rsp:top;if(ceiling>top||ceiling<low+8192)return 0;
  uint64_t packet=(ceiling-sizeof(w8_exception_packet142)-256)&~UINT64_C(15);if(packet<low+4096)return 0;
  w8_exception_packet142 value={0};w8_context142*c=&value.context;
@@ -13,8 +54,8 @@ static unsigned enter_exception142(trap_frame*f,uint64_t address){
  SAVE142(rax);SAVE142(rcx);SAVE142(rdx);SAVE142(rbx);SAVE142(rsp);SAVE142(rbp);SAVE142(rsi);SAVE142(rdi);SAVE142(r8);SAVE142(r9);SAVE142(r10);SAVE142(r11);SAVE142(r12);SAVE142(r13);SAVE142(r14);SAVE142(r15);SAVE142(rip);
 #undef SAVE142
  __asm__ volatile("fxsave64 %0":"=m"(c->fx)::"memory");memcpy(&c->mxcsr,c->fx+24,4);
- value.record.code=f->vector==14?0xc0000005u:f->vector==6?0xc000001du:f->vector==0?0xc0000094u:0xc0000001u;value.record.address=f->rip;
- if(f->vector==14){value.record.count=2;value.record.arguments[0]=(f->error&16)?8:(f->error&2)?1:0;value.record.arguments[1]=address;}
+ value.record.code=exception_code1411(f,address);value.record.address=f->rip;
+ if(value.record.code==0xc0000005u){value.record.count=2;value.record.arguments[0]=(f->error&16)?8:(f->error&2)?1:0;value.record.arguments[1]=address;}
  value.pointers.record=packet+offsetof(w8_exception_packet142,record);value.pointers.context=packet+offsetof(w8_exception_packet142,context);
  if(user8(packet,&value,sizeof(value),1))return 0;uint64_t zero=0;if(user8(packet-8,&zero,8,1))return 0;
  t->exception_packets[t->exception_depth++]=packet;f->rip=entry;f->rsp=packet-8;f->rdi=packet;f->rflags=0x202;return 1;

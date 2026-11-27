@@ -23,13 +23,14 @@ extern void *memmove(void*,const void*,size_t);
 typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy;} file8;
 #define THREADS142 16u
 #define THREAD_STACK142(i) (UINT64_C(0x104000000)+(uint64_t)(i)*0x200000)
+#define EXCEPTION_TOP142(i) (UINT64_C(0x108000000)+((uint64_t)(i)+1)*0x200000)
 #define THREAD_TEB142(i) (W8_TEB+(uint64_t)(i)*0x10000)
 enum {T142_FREE,T142_READY,T142_SLEEP,T142_PARK,T142_SUSPENDED,T142_EXITED,T142_OBJECT,T143_FILELOCK,T144_GUI,T147_PIPE};
 typedef struct {
  trap_frame frame;_Alignas(16) uint8_t fx[512];
  uint64_t deadline,address,teb,low,top;
  unsigned state,generation,code,closed,exiting,exception_depth;
- uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all;
+ uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all,stack_guarantee;
 } thread142;
 typedef struct {unsigned live,generation,object,kind,access;} process_handle142;
 typedef struct {unsigned live,generation,object,access;} sync_cap142;
@@ -258,7 +259,7 @@ static void release8(void){if(!spaces142[active_space142])return;ui_release144()
 
 static void reap_threads142(void){
  for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if(t->state!=T142_EXITED)continue;ui_thread_release144(active_space142,i);
-  if(t->teb){for(unsigned range=0;range<3;++range){uint64_t low=range==2?t->exception_stack:range?t->teb:t->low,top=range==2?(low?low+32768:0):range?t->teb+8192:t->top;
+  if(t->teb){for(unsigned range=0;range<3;++range){uint64_t low=range==2?t->exception_stack:range?t->teb:t->low,top=range==2?(low?EXCEPTION_TOP142(i):0):range?t->teb+8192:t->top;
    for(uint64_t va=low;va<top;va+=4096){uint64_t*p=pte8(va,0);if(p&&(*p&(1|RESERVED141))){if(*p&1)free_owned8(*p&UINT64_C(0x000ffffffffff000));*p=0;--virtual_pages141;}}
   }t->teb=t->low=t->top=t->exception_stack=0;t->exception_depth=0;}
   if(i&&t->closed)memset(t,0,sizeof(*t));
@@ -518,6 +519,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_SYNC_CLOSE:return close_sync142(a);
  case W8_SYS_WAIT_OBJECTS:return wait_objects142(f,a);
  case W8_SYS_PROCESS_EPOCH:return (int64_t)spaces142[active_space142]->wait_epoch;
+ case W8_SYS_STACK_GUARANTEE1411:return b||c||d||e?-87:set_stack_guarantee1411(a);
  case W8_SYS_EXCEPTION_REGISTER:if(!access_exception142(a,4))return -1;spaces142[active_space142]->exception_entry=a;return 0;
  case W8_SYS_EXCEPTION_RETURN:return return_exception142(f,a);
  case W8_SYS_SOFTWARE148:return software_exception148(f,a,b,c,d);
@@ -703,5 +705,5 @@ trap_frame *w8_trap(trap_frame*f){
  if(f->cs==0x3b&&pe32_deliver_exception1410(f,fault_address))return f;
 #endif
  if(f->cs!=0x3b&&(f->vector==14||f->vector==6||f->vector==0)&&enter_exception142(f,fault_address))return f;
- copy8(info8.message,"The Windows process stopped after an unsupported operation or memory fault.",sizeof(info8.message));info8.state=3;info8.status=f->vector==14?0xc0000005u:f->vector==6?0xc000001du:f->vector==0?0xc0000094u:0xc0000001u;w8_active=0;w8_escape();
+ copy8(info8.message,"The Windows process stopped after an unsupported operation or memory fault.",sizeof(info8.message));info8.state=3;info8.status=exception_code1411(f,fault_address);w8_active=0;w8_escape();
 }
