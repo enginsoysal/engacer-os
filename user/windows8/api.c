@@ -576,6 +576,38 @@ static unsigned MS f_vDbgPrintExWithPrefix(const char *prefix,unsigned component
  // No kernel debugger subscribes to protected Windows process diagnostics.
  return 0;
 }
+static unsigned MS f_RtlNtStatusToDosError(uint32_t status){
+ if((status>>16)==0xc007u||(status>>16)==0x8007u)return status&0xffffu;
+ if((status>>28)==0xdu)status&=~0x10000000u;
+ if(status&0x20000000u)return status;
+ switch(status){
+  case 0:return 0;
+  case 0x102:return 1460;
+  case 0x103:return 997;
+  case 0x80000005:return 234;
+  case 0x80000006:return 18;
+  case 0xc0000001:return 31;
+  case 0xc0000002:return 1;
+  case 0xc0000005:return 998;
+  case 0xc0000008:return 6;
+  case 0xc000000d:return 87;
+  case 0xc0000011:return 38;
+  case 0xc0000017:return 8;
+  case 0xc0000022:return 5;
+  case 0xc0000034:return 2;
+  case 0xc0000035:return 183;
+  case 0xc000003a:return 3;
+  case 0xc0000043:return 32;
+  case 0xc0000061:return 1314;
+  case 0xc000007b:return 193;
+  case 0xc000009a:return 1450;
+  case 0xc00000bb:return 50;
+  case 0xc0000120:return 995;
+  case 0xc0000135:return 126;
+  case 0xc0000139:return 127;
+  default:return 317;
+ }
+}
 #endif
 #ifdef ENGINE_M14
 #include "process-snapshot148.inc"
@@ -1095,6 +1127,7 @@ static const api8 api8_table[]={
  API8(vDbgPrintExWithPrefix,30),
  API8(RtlVirtualUnwind,30),API8(RtlLookupFunctionEntry,30),
  API8(VerSetConditionMask,30),
+ API8(RtlNtStatusToDosError,30),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
