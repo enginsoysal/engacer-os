@@ -52,6 +52,7 @@ def main():
         pointer = desktop(guest)
         start = len(guest.log())
         pointer.desktop(12001, True)
+        pointer.desktop(12003, True, settle=False)
         guest.wait("M8_JOB_DONE", start, 180)
 
     data = fixture.read_bytes()
