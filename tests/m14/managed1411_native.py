@@ -22,7 +22,7 @@ def optional_probe(out, compiler, source):
     lib = out / "kernel32.lib"
     exe = out / "optional.exe"
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nLoadLibraryA\nGetLastError\n"
-                          "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\n", encoding="ascii")
+                          "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\nVirtualProtect\nSetLastError\n", encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
                     f"/out:{lib}"], check=True)
     registry_def = out / "framework-advapi.def"
@@ -253,6 +253,9 @@ def main():
     finally:
         volume.close()
 
+    assert hashlib.sha256(framework_shim).hexdigest() == (
+        "07f1ea065c452d37da2ad56ce505184e41947c42a560d8235276e0fb8b758701"), (
+            "The IAT trace offsets require the recorded Windows Framework shim")
     with boot("framework-registry") as guest:
         pointer = desktop(guest)
         start = len(guest.log())
