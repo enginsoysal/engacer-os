@@ -27,6 +27,7 @@ __declspec(dllimport) unsigned GetSystemDirectoryW(uint16_t *, unsigned);
 __declspec(dllimport) void SetLastError(unsigned);
 __declspec(dllimport) Handle GetProcessHeap(void);
 __declspec(dllimport) unsigned GetConsoleCP(void);
+__declspec(dllimport) int UrlIsW(const uint16_t *,unsigned);
 typedef struct {
     void *base, *allocation;
     unsigned allocation_protect, padding;
@@ -222,7 +223,32 @@ static void check_virtual_query(void) {
         info.state != 0x10000 || info.allocation)
         ExitProcess(105);
 }
+static void check_url_classification(void) {
+    static const struct {
+        const uint16_t *text;
+        unsigned matches;
+    } cases[] = {
+        {0, 0},
+        {(const uint16_t *)L"", 0},
+        {(const uint16_t *)L"C:\\Windows\\Microsoft.NET\\Framework64", 0},
+        {(const uint16_t *)L"C:relative", 0},
+        {(const uint16_t *)L"FiLe:///C:/Framework/", 0x29},
+        {(const uint16_t *)L"file://server", 0x29},
+        {(const uint16_t *)L"file:///C:/Framework/clr.dll", 0x9},
+        {(const uint16_t *)L"https://example.org/path?query", 0x41},
+        {(const uint16_t *)L"mailto:user?subject=x", 0x3},
+        {(const uint16_t *)L"javascript:example", 0x7},
+        {(const uint16_t *)L"scheme+one:token", 0x1},
+        {(const uint16_t *)L"https://example.org/path/", 0x21},
+        {(const uint16_t *)L"https://example.org/?", 0x21},
+    };
+    for (unsigned i=0;i<sizeof(cases)/sizeof(cases[0]);++i)
+        for (unsigned kind=0;kind<=6;++kind)
+            if (!!UrlIsW(cases[i].text,kind) != ((cases[i].matches>>kind)&1))
+                ExitProcess(110+i);
+}
 void entry(void) {
+    check_url_classification();
     check_virtual_query();
     check_mutex();
     unsigned guarantee = 24577;
@@ -247,7 +273,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, value, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_VIRTUAL_QUERY_AND_PROCESS_APIS_PASS\n";
+    static const char success[] = "M1411_URL_CLASSIFICATION_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);

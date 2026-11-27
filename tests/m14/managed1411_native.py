@@ -65,12 +65,17 @@ def notification_probe(out):
                           encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}", f"/out:{lib}"],
                    check=True)
+    shell_definition = out / "notify-shlwapi.def"
+    shell_lib = out / "notify-shlwapi.lib"
+    shell_definition.write_text("LIBRARY shlwapi.dll\nEXPORTS\nUrlIsW\n", encoding="ascii")
+    subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{shell_definition}",
+                    f"/out:{shell_lib}"], check=True)
     dll = out / "notify.dll"
     exe = out / "notify.exe"
     obj = out / "notify.obj"
     for image, flags, options in (
         (dll, ["-DNOTIFICATION_DLL"], ["/dll", "/entry:dll_entry"]),
-        (exe, [], ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib)]),
+        (exe, [], ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib), str(shell_lib)]),
     ):
         subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                         "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
@@ -264,6 +269,7 @@ def main():
         assert "M1411_PRIVATE_FRAMEWORK_INSTALL_ROOT_PASS" in registry_output, (
             registry_state, registry_message, registry_output)
         assert "Invalid frame establishment operation." not in registry_output, registry_output
+        assert "SHLWAPI.dll symbol: UrlIsW" not in registry_output, registry_output
         (out / "framework-registry-serial.log").write_text(guest.log(), encoding="utf-8")
 
     notify_dll, notify_app = notification_probe(out)
@@ -284,7 +290,7 @@ def main():
         notify_state, notify_message, notify_output = output(guest)
         assert notify_state[0] == 2 and notify_state[2] == 0, (
             notify_state, notify_message, notify_output)
-        assert "M1411_VIRTUAL_QUERY_AND_PROCESS_APIS_PASS" in notify_output, notify_output
+        assert "M1411_URL_CLASSIFICATION_AND_PROCESS_APIS_PASS" in notify_output, notify_output
         assert "M1411_STACK_GUARANTEE_OVERFLOW_HANDLED" in notify_output, notify_output
         assert "CP: \u00e9 \U0001f600" in notify_output, notify_output
         (out / "notify-serial.log").write_text(guest.log(), encoding="utf-8")
