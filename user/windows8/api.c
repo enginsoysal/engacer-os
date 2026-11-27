@@ -952,7 +952,7 @@ static const api8 api8_table[]={
  API8(CreateMemoryResourceNotification,1),API8(QueryMemoryResourceNotification,1),
  API8(SwitchToThread,1),
  API8(EnumTimeFormatsW,1),
- API8(EnumCalendarInfoExW,1),
+ API8(EnumCalendarInfoExW,1),API8(GetCalendarInfoW,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),

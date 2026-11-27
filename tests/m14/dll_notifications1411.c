@@ -635,7 +635,23 @@ static void check_calendar_enumeration(void){
         EnumCalendarInfoExW(check_calendar_value,0x7f,2,1) || GetLastError()!=87)
         ExitProcess(201);
 }
+__declspec(dllimport) int GetCalendarInfoW(unsigned,unsigned,unsigned,uint16_t *,int,unsigned *);
+static void check_calendar_query(void){
+    uint16_t text[16];
+    unsigned number=0;
+    static const uint16_t expected[]=u"MM/dd/yyyy";
+    unsigned length=sizeof(expected)/sizeof(expected[0]);
+    if (GetCalendarInfoW(0x7f,1,5,0,0,0)!=(int)length ||
+        GetCalendarInfoW(0x7f,1,5,text,1,0) || GetLastError()!=122 ||
+        GetCalendarInfoW(0x7f,1,5,text,16,0)!=(int)length)
+        ExitProcess(202);
+    for (unsigned i=0;i<length;++i) if (text[i]!=expected[i]) ExitProcess(203);
+    if (GetCalendarInfoW(0x409,2,0x20000001,0,0,&number)!=2 || number!=2 ||
+        GetCalendarInfoW(0x409,1,0x20000005,0,0,&number) || GetLastError()!=1004)
+        ExitProcess(204);
+}
 void entry(void) {
+    check_calendar_query();
     check_calendar_enumeration();
     check_time_enumeration();
     check_switch_to_thread();
