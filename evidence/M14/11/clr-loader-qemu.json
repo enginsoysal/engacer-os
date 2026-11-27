@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "source_commit": "83efd632e13ed68db070b0e7fc41ea5edcafd385",
+  "build_id": "413ab2e225bfddd062a9da5a3ec00d0a",
+  "iso_sha256": "fb2e634b4acc4d8d0024c259418fd9855583c8d1f0d34bc474d6d735dac77d65",
+  "observer_sha256": "10a5a573477c2dcf422a677a3196d877f41cb4976972710a51a6b3de2f9d83da",
+  "fixture_sha256": "9824b95a1f3450fb838cc99717294cb964f7aecb38fb2b516230bd55468ce885",
+  "windows_exit_status": 37,
+  "inspection": "Inspection only: CLR header present. Use runtime configuration and activation evidence to identify the required runtime. No app code was executed.\n",
+  "execution_status": 1,
+  "execution_message": "This Windows image requires CLR activation, which is not available.",
+  "execution_output": "\nEngacer OS: This Windows image requires CLR activation, which is not available.\n",
+  "malformed_directory_message": "The Windows CLR directory is invalid."
+}

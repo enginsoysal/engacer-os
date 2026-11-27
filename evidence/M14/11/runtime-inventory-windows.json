@@ -1,0 +1,74 @@
+{
+  "host": "Windows x64",
+  "observed_powershell_runtime_modules": [
+    {
+      "name": "hostfxr.dll",
+      "version": "10,0,1426,52326 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa"
+    },
+    {
+      "name": "hostpolicy.dll",
+      "version": "10,0,1426,52326 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa"
+    },
+    {
+      "name": "coreclr.dll",
+      "version": "10,0,1426,52326 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa"
+    },
+    {
+      "name": "clrjit.dll",
+      "version": "10,0,1426,52326 @Commit: 0427b9abbead3fa64c6655eb4290c537397131fa"
+    }
+  ],
+  "inventory": [
+    {
+      "image": "Managed.exe",
+      "sha256": "9824b95a1f3450fb838cc99717294cb964f7aecb38fb2b516230bd55468ce885",
+      "machine": "Amd64",
+      "pe_format": "PE32Plus",
+      "has_clr_header": true,
+      "clr_flags": "ILOnly",
+      "metadata_version": "v4.0.30319",
+      "declared_framework_runtime": [
+        {
+          "version": "v4.0",
+          "sku": ".NETFramework,Version=v4.8"
+        }
+      ],
+      "declared_tfm": null,
+      "declared_frameworks": []
+    },
+    {
+      "image": "pwsh.exe",
+      "sha256": "2a6769a3330dc1084d0154bfde7d164ab750ca7f700f313f9d417c1be78b2233",
+      "machine": "Amd64",
+      "pe_format": "PE32Plus",
+      "has_clr_header": false,
+      "clr_flags": null,
+      "metadata_version": null,
+      "declared_framework_runtime": [],
+      "declared_tfm": "net10.0",
+      "declared_frameworks": [
+        {
+          "name": "Microsoft.NETCore.App",
+          "version": "10.0.14"
+        },
+        {
+          "name": "Microsoft.WindowsDesktop.App",
+          "version": "10.0.14"
+        }
+      ]
+    },
+    {
+      "image": "System.Management.Automation.dll",
+      "sha256": "e767f5c26347b254dd06fa0b65e18424cc4eb93fc3102c5a8fdd9dd88355db97",
+      "machine": "Amd64",
+      "pe_format": "PE32Plus",
+      "has_clr_header": true,
+      "clr_flags": "ILLibrary, StrongNameSigned",
+      "metadata_version": "v4.0.30319",
+      "declared_framework_runtime": [],
+      "declared_tfm": null,
+      "declared_frameworks": []
+    }
+  ],
+  "scope": "Host runtime inventory and loaded-module snapshot of the running PowerShell apphost"
+}
