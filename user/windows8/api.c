@@ -416,6 +416,49 @@ static int MS f_ReadConsoleW(HANDLE handle,WCHAR *text,unsigned units,
 #include "srw148.inc"
 #include "system-directory148.inc"
 #include "pathappend148.inc"
+static unsigned url_scheme_matches1411(const WCHAR *url,unsigned units,const char *scheme){
+ unsigned i=0;
+ for(;i<units&&scheme[i];++i)if(lower8(url[i])!=(unsigned char)scheme[i])return 0;
+ return i==units&&!scheme[i];
+}
+static unsigned url_separator1411(WCHAR ch){return ch=='/'||ch=='\\';}
+static int MS f_UrlIsW(const WCHAR *url,unsigned kind){
+ if(!url||kind>6||kind==4)return 0;
+ unsigned units=0;
+ while(units<2084&&url[units])++units;
+ if(!units||units==2084)return 0;
+ unsigned scheme=0;
+ while(scheme<units&&url[scheme]!=':'){
+  unsigned ch=lower8(url[scheme]);
+  if(!((ch>='a'&&ch<='z')||(ch>='0'&&ch<='9')||ch=='+'||ch=='-'||ch=='.'))return 0;
+  ++scheme;
+ }
+ if(scheme<2||scheme==units)return 0;
+ if(!kind)return 1;
+ unsigned file=url_scheme_matches1411(url,scheme,"file");
+ if(kind==3)return file;
+ unsigned script=url_scheme_matches1411(url,scheme,"javascript")||
+                 url_scheme_matches1411(url,scheme,"vbscript")||
+                 url_scheme_matches1411(url,scheme,"about");
+ unsigned opaque=script||url_scheme_matches1411(url,scheme,"mailto")||
+                        url_scheme_matches1411(url,scheme,"shell");
+ if(kind==1)return opaque;
+ if(kind==2)return script||url_scheme_matches1411(url,scheme,"mk")||
+                          url_scheme_matches1411(url,scheme,"res");
+ unsigned tail=scheme+1;
+ if(kind==6){
+  if(opaque)return 0;
+  for(unsigned i=tail;i+1<units;++i)
+   if(url[i]=='?')return url[i+1]!='#';
+  return 0;
+ }
+ unsigned last=tail;
+ while(last<units&&url[last]!='?'&&url[last]!='#')++last;
+ if(last==tail||url_separator1411(url[last-1]))return 1;
+ if(last-tail<2||!url_separator1411(url[tail])||!url_separator1411(url[tail+1]))return 0;
+ for(unsigned i=tail+2;i<last;++i)if(url_separator1411(url[i]))return 0;
+ return 1;
+}
 #include "error-mode148.inc"
 #include "shell-folders148.inc"
 #endif
@@ -609,7 +652,7 @@ static const api8 api8_table[]={
  API8(IsValidCodePage,1),API8(GetCPInfo,1),API8(IsDBCSLeadByte,1),API8(IsDBCSLeadByteEx,1),
  API8(GetSystemDirectoryW,1),API8(GetWindowsDirectoryW,1),
  API8(LoadLibraryExA,1),API8(DisableThreadLibraryCalls,1),API8(QueryActCtxW,1),
- API8(PathAppendW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
+ API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SHGetFolderPathW,10),API8(SHFileOperationW,10),
