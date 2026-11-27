@@ -442,6 +442,16 @@ static void check_console_title(void) {
     for (unsigned i=0;i<=length;++i) if (full[i]!=title[i]) valid=0;
     if (!SetConsoleTitleW(saved) || !valid) ExitProcess(161);
 }
+__declspec(dllimport) int FreeConsole(void);
+__declspec(dllimport) int AllocConsole(void);
+static void check_console_lifetime(void) {
+    Handle old=GetStdHandle(-11);
+    unsigned mode;
+    if (!GetConsoleMode(old,&mode) || AllocConsole() || GetLastError()!=5) ExitProcess(162);
+    if (!FreeConsole() || !FreeConsole() || GetConsoleMode(old,&mode) || GetLastError()!=6)
+        ExitProcess(163);
+    if (!AllocConsole() || !GetConsoleMode(GetStdHandle(-11),&mode)) ExitProcess(164);
+}
 void entry(void) {
     check_console_title();
     check_write_watch();
@@ -481,6 +491,7 @@ void entry(void) {
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
+    check_console_lifetime();
     if (!AddVectoredExceptionHandler(1, overflow_handler)) ExitProcess(27);
     __asm__ volatile("1: subq $4096, %%rsp\n\tmovb $0, (%%rsp)\n\tjmp 1b" ::: "memory");
     ExitProcess(28);

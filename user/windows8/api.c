@@ -11,6 +11,11 @@ static void *guard_lookup144(unsigned,const char*,unsigned);
 static unsigned guard_address144(void*);
 static unsigned guard_address145(void*);
 static unsigned argc8,console_mode8[3]={7,3,3};
+static uint64_t console_base1411,console_generation1411;
+static int console_slot1411(HANDLE handle){
+ uint64_t base=__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE);
+ return base!=UINT64_MAX&&handle>base&&handle-base<=3?(int)(handle-base-1):-1;
+}
 static unsigned app_type8,exit_count8;static uint64_t exit_callbacks8[64],matherr8;
 static uint32_t fmode8,commode8;static char **initenv8;
 typedef struct {uint64_t ptr;uint32_t count,pad;uint64_t base;uint32_t flags,file,charbuf,bufsiz;uint64_t tmp;} crt_file8;
@@ -108,7 +113,9 @@ static HANDLE MS f_GetStdHandle(int32_t kind){
 #ifdef ENGINE_M14
  unsigned at=kind==-10?0:kind==-11?1:kind==-12?2:3;if(at==3){last8(87);return UINT64_MAX;}return __atomic_load_n(std_handles147+at,__ATOMIC_ACQUIRE);
 #else
- return kind==-10?1:kind==-11?2:kind==-12?3:UINT64_MAX;
+ uint64_t base=__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE);
+ unsigned slot=kind==-10?1:kind==-11?2:kind==-12?3:0;
+ return !slot?UINT64_MAX:base==UINT64_MAX?0:base+slot;
 #endif
 }
 static uint32_t MS f_GetTickCount(void){return (uint32_t)sys8(W8_SYS_TIME,0,0,0,0,0);}
@@ -254,7 +261,7 @@ static int MS f_ReadFile(HANDLE h,void*out,unsigned size,unsigned*got,void*overl
 #ifdef ENGINE_M14
  if(pipe_handle147(h))return pipe_read147(h,out,size,got);
 #endif
- if(h==1)return 1;
+ if(console_slot1411(h)==0)return 1;
  unsigned total=0;while(total<size){unsigned count=size-total;if(count>4096)count=4096;int64_t read=file_api143(h,1,(uint64_t)(uintptr_t)((uint8_t*)out+total),count);if(read<0){*got=total;return 0;}total+=(unsigned)read;if((unsigned)read<count)break;}
  if(!size&&file_api143(h,1,(uint64_t)(uintptr_t)out,0)<0)return 0;*got=total;return 1;
 }
@@ -263,7 +270,7 @@ static int MS f_WriteFile(HANDLE h,const void*in,unsigned size,unsigned*written,
 #ifdef ENGINE_M14
  if(pipe_handle147(h))return pipe_write147(h,in,size,written);
 #endif
- if(h==2||h==3){const uint8_t*p=in;unsigned remain=size;while(remain){unsigned n=remain>4096?4096:remain;if((int64_t)sys8(W8_SYS_OUTPUT,(uint64_t)p,n,0,0,0)<0){last8(29);return 0;}p+=n;remain-=n;}*written=size;return 1;}
+ if(console_slot1411(h)>0){const uint8_t*p=in;unsigned remain=size;while(remain){unsigned n=remain>4096?4096:remain;if((int64_t)sys8(W8_SYS_OUTPUT,(uint64_t)p,n,0,0,0)<0){last8(29);return 0;}p+=n;remain-=n;}*written=size;return 1;}
 #ifdef ENGINE_M14
  if(size>65536){int64_t result=file_api143(h,W8_FILE_WRITE148,(uint64_t)(uintptr_t)in,size);if(result!=-50){if(result<0)return 0;*written=(unsigned)result;return 1;}}
 #endif
@@ -441,7 +448,7 @@ static int MS f_SetThreadStackGuarantee(unsigned *size){
 }
 static void MS f_Sleep(unsigned timeout){sys8(W8_SYS_SLEEP,timeout,0,0,0,0);}
 static int MS f_GetProcessTimes(HANDLE h,FILETIME*a,FILETIME*b,FILETIME*c,FILETIME*d){(void)h;(void)a;(void)b;(void)c;(void)d;last8(50);return 0;}
-static int MS f_GetConsoleMode(HANDLE h,unsigned*mode){if(h<1||h>3||!mode){last8(6);return 0;}*mode=console_mode8[h-1];return 1;}
+static int MS f_GetConsoleMode(HANDLE h,unsigned*mode){int slot=console_slot1411(h);if(slot<0||!mode){last8(6);return 0;}*mode=console_mode8[slot];return 1;}
 static lock142 console_title_lock1411;
 static WCHAR *console_title1411;
 static unsigned console_title_length1411;
@@ -464,6 +471,9 @@ static int MS f_SetConsoleTitleW(const WCHAR *title){
   copy[length]=0;
  }
  lock_enter142(&console_title_lock1411);
+ if(console_base1411==UINT64_MAX){
+  lock_leave142(&console_title_lock1411);free8(copy);last8(6);return 0;
+ }
  WCHAR *previous=console_title1411;
  console_title1411=copy;
  console_title_length1411=length;
@@ -475,6 +485,7 @@ static int MS f_SetConsoleTitleW(const WCHAR *title){
 static unsigned MS f_GetConsoleTitleW(WCHAR *out,unsigned capacity){
  if(!capacity)return 0;
  lock_enter142(&console_title_lock1411);
+ if(console_base1411==UINT64_MAX){lock_leave142(&console_title_lock1411);last8(6);return 0;}
  unsigned length=console_title_length1411,copy=length<capacity?length:capacity-1;
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,(copy+1)*sizeof(*out),2,0,0)){
   lock_leave142(&console_title_lock1411);last8(998);return 0;
@@ -484,17 +495,52 @@ static unsigned MS f_GetConsoleTitleW(WCHAR *out,unsigned capacity){
  lock_leave142(&console_title_lock1411);
  return length;
 }
-static int MS f_SetConsoleMode(HANDLE h,unsigned mode){if(h<1||h>3){last8(6);return 0;}console_mode8[h-1]=mode;return 1;}
-static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){if((h!=2&&h!=3)||!out){last8(6);return 0;}int16_t*data=out;memset(data,0,22);data[0]=120;data[1]=50;data[4]=7;data[7]=119;data[8]=49;data[9]=120;data[10]=50;return 1;}
+static int MS f_SetConsoleMode(HANDLE h,unsigned mode){int slot=console_slot1411(h);if(slot<0){last8(6);return 0;}console_mode8[slot]=mode;return 1;}
+static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){if(console_slot1411(h)<=0||!out){last8(6);return 0;}int16_t*data=out;memset(data,0,22);data[0]=120;data[1]=50;data[4]=7;data[7]=119;data[8]=49;data[9]=120;data[10]=50;return 1;}
 static uint64_t console_handlers8[16];static unsigned ignore_console8;
+static int MS f_FreeConsole(void){
+ lock_enter142(&console_title_lock1411);
+ uint64_t previous=console_base1411;
+ if(previous!=UINT64_MAX){
+#ifdef ENGINE_M14
+  for(unsigned i=0;i<3;++i){
+   HANDLE expected=__atomic_load_n(std_handles147+i,__ATOMIC_ACQUIRE);
+   if(console_slot1411(expected)>=0)
+    __atomic_compare_exchange_n(std_handles147+i,&expected,0,0,__ATOMIC_RELEASE,__ATOMIC_RELAXED);
+  }
+#endif
+  __atomic_store_n(&console_base1411,UINT64_MAX,__ATOMIC_RELEASE);
+  memset(console_handlers8,0,sizeof(console_handlers8));
+  ignore_console8=0;
+ }
+ WCHAR *title=console_title1411;
+ console_title1411=0;
+ console_title_length1411=0;
+ lock_leave142(&console_title_lock1411);
+ free8(title);
+ return 1;
+}
+static int MS f_AllocConsole(void){
+ lock_enter142(&console_title_lock1411);
+ if(console_base1411!=UINT64_MAX){lock_leave142(&console_title_lock1411);last8(5);return 0;}
+ if(console_generation1411>=UINT32_MAX){lock_leave142(&console_title_lock1411);last8(8);return 0;}
+ uint64_t base=UINT64_C(0x434f000000000000)|(++console_generation1411<<2);
+ console_mode8[0]=7;console_mode8[1]=console_mode8[2]=3;
+ __atomic_store_n(&console_base1411,base,__ATOMIC_RELEASE);
+#ifdef ENGINE_M14
+ for(unsigned i=0;i<3;++i)__atomic_store_n(std_handles147+i,base+i+1,__ATOMIC_RELEASE);
+#endif
+ lock_leave142(&console_title_lock1411);
+ return 1;
+}
 static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){if(!callback){ignore_console8=add!=0;return 1;}if(add){for(unsigned i=0;i<16;++i)if(!console_handlers8[i]){console_handlers8[i]=callback;return 1;}last8(8);return 0;}for(unsigned i=0;i<16;++i)if(console_handlers8[i]==callback){console_handlers8[i]=0;return 1;}last8(87);return 0;}
 static void MS f_SetFileApisToOEM(void){file_oem8=1;}
 #include "codepage147.inc"
-static unsigned MS f_GetConsoleCP(void){return f_GetOEMCP();}
-static unsigned MS f_GetConsoleOutputCP(void){return f_GetOEMCP();}
+static unsigned MS f_GetConsoleCP(void){if(__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE)==UINT64_MAX){last8(6);return 0;}return f_GetOEMCP();}
+static unsigned MS f_GetConsoleOutputCP(void){return f_GetConsoleCP();}
 static int MS f_WriteConsoleW(HANDLE handle,const WCHAR *text,unsigned units,
                                 unsigned *written,void *reserved){
- if(handle!=2&&handle!=3){last8(6);return 0;}
+ if(console_slot1411(handle)<=0){last8(6);return 0;}
  if(reserved){last8(87);return 0;}
  if((written&&sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)written,sizeof(*written),2,0,0))||
     (units&&sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)text,(uint64_t)units*2,1,0,0))){
@@ -518,7 +564,7 @@ static int MS f_WriteConsoleW(HANDLE handle,const WCHAR *text,unsigned units,
 }
 static int MS f_ReadConsoleW(HANDLE handle,WCHAR *text,unsigned units,
                               unsigned *read,void *control){
- if(handle!=1){last8(6);return 0;}
+ if(console_slot1411(handle)!=0){last8(6);return 0;}
  if(control){last8(50);return 0;}
  if(!read||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)read,sizeof(*read),2,0,0)||
     (units&&sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)text,(uint64_t)units*2,2,0,0))){
@@ -816,7 +862,7 @@ static const api8 api8_table[]={
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
- API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),
+ API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
  API8(PathAppendW,20),API8(UrlIsW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
