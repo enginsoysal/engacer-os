@@ -77,29 +77,47 @@ unsigned pe8_software_dispatch148(w8_exception_record142*r,w8_context142*c){retu
 NORETURN void pe8_rtl_unwind148(uint64_t target,uint64_t ip,w8_exception_record142*record,uint64_t value,w8_context142*output,uint64_t history){
  unsigned thread=tid142()&255u;if(thread>=16)unwind_fail142("The unwind thread is outside the supported profile.");
  seh_state142*state=seh_states142[thread];
- if(!state||state->unwinding148||!target||!ip||history||!output||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)output,sizeof(*output),3,0,0))unwind_fail142("Only active-exception target unwinds without a history table are supported.");
+ if(!state||state->unwinding148||!target||history||!output||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)output,sizeof(*output),3,0,0))unwind_fail142("Only active-exception target unwinds without a history table are supported.");
  w8_exception_record142*owned=(w8_exception_record142*)((uint8_t*)state->original-offsetof(w8_exception_packet142,context)+offsetof(w8_exception_packet142,record));
+ unsigned consolidate=0;
+ uint64_t callback=0;
  if(record&&record!=owned){
-  if(!sys8(W8_SYS_ACCESS,(uintptr_t)record,sizeof(*record),1,0,0)){
-   print8("Target unwind code=");number8(record->code);print8(" flags=");number8(record->flags);
-   print8(" parameters=");number8(record->count);print8(" active code=");number8(owned->code);print8("\n");
-  }
-  unwind_fail142("The target unwind exception record is not the active record.");
- }
- record=owned;
- if(sys8(W8_SYS_ACCESS,ip,1,5,0,0)||!unwind_image142(ip))unwind_fail142("The target unwind address is not executable PE code.");
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)record,sizeof(*record),3,0,0)||
+     record->code!=0x80000029u||!record->count||record->count>15)
+   unwind_fail142("The separate target unwind record is not a valid consolidation record.");
+  consolidate=1;
+  callback=record->arguments[0];
+  if(!callback||sys8(W8_SYS_ACCESS,callback,1,5,0,0)||!unwind_image142(callback))
+   unwind_fail142("The unwind consolidation callback is not executable PE code.");
+ }else record=owned;
+ if(!consolidate&&(!ip||sys8(W8_SYS_ACCESS,ip,1,5,0,0)||!unwind_image142(ip)))
+  unwind_fail142("The target unwind address is not executable PE code.");
  state->unwinding148=1;w8_context142 walk=*state->original;unsigned caller=state->software148,old_flags=record->flags;
  for(unsigned depth=0;depth<256;++depth){
   uint64_t pc=walk.rip-(caller?1:0);if(!walk.rip||!unwind_image142(pc))break;
   w8_context142 before=walk;unwind_frame142 frame;virtual_unwind142(&walk,pc,&frame);unsigned at=frame.establisher==target;
-  if(at&&(frame.module!=unwind_image142(ip)||!frame.function||ip<(uint64_t)frame.module->base+u32(frame.function)||ip>=(uint64_t)frame.module->base+u32(frame.function+4)))unwind_fail142("The target unwind crosses an unsupported image boundary.");
+  if(at&&!consolidate&&(frame.module!=unwind_image142(ip)||!frame.function||ip<(uint64_t)frame.module->base+u32(frame.function)||ip>=(uint64_t)frame.module->base+u32(frame.function+4)))unwind_fail142("The target unwind crosses an unsupported image boundary.");
   record->flags=old_flags|2u|(at?32u:0u);
   if(frame.handler&&(frame.handler_flags&2)){
    dispatcher_context142 d=dispatcher142(&frame,&before,ip);
    int result=((int(MS*)(w8_exception_record142*,uint64_t,w8_context142*,dispatcher_context142*))(uintptr_t)frame.handler)(record,frame.establisher,state->original,&d);
    if(result!=1)unwind_fail142("Collided or unsupported target-unwind disposition.");
   }
-  if(at){before.rsp=target;before.rip=ip;before.rax=value;record->flags=old_flags;*output=before;*state->original=before;seh_states142[thread]=state->previous;exception_resume148(state->original);}
+  if(at){
+   before.rsp=target;before.rax=value;
+   if(!consolidate)before.rip=ip;
+   *output=before;
+   seh_states142[thread]=state->previous;
+   if(consolidate){
+    /* Keep the original stack storage alive while invoking the catch callback. */
+    ip=((uint64_t(MS*)(w8_exception_record142*))(uintptr_t)callback)(record);
+    if(!ip||sys8(W8_SYS_ACCESS,ip,1,5,0,0)||!unwind_image142(ip))
+     unwind_fail142("The unwind consolidation returned an invalid continuation address.");
+    before.rip=ip;
+    *output=before;
+   }
+   record->flags=old_flags;*state->original=before;exception_resume148(state->original);
+  }
   if(walk.rsp<=before.rsp||walk.rsp-before.rsp>8*1024*1024)unwind_fail142("The target unwind did not advance its stack.");caller=1;
  }
  unwind_fail142("The target unwind frame was not reached.");
