@@ -550,6 +550,24 @@ static int MS f_TryEnterCriticalSection(critical8*c){uint64_t self=tid142(),owne
 static void MS f_LeaveCriticalSection(critical8*c){if(c->owner!=tid142()||c->recursion<=0)fail8("A Windows critical section was released without ownership.");if(!--c->recursion){c->lock=-1;__atomic_store_n(&c->owner,0,__ATOMIC_RELEASE);sys8(W8_SYS_WAKE,(uint64_t)(uintptr_t)&c->owner,UINT32_MAX,0,0,0);}}
 static void MS f_DeleteCriticalSection(critical8*c){if(c->owner||c->recursion)fail8("A Windows process deleted an owned critical section.");memset(c,0,sizeof(*c));}
 #ifdef ENGINE_M14
+static int MS f_RtlInitializeCriticalSection(critical8 *section){
+ f_InitializeCriticalSection(section);
+ return 0;
+}
+static int MS f_RtlEnterCriticalSection(critical8 *section){
+ f_EnterCriticalSection(section);
+ return 0;
+}
+static int MS f_RtlLeaveCriticalSection(critical8 *section){
+ f_LeaveCriticalSection(section);
+ return 0;
+}
+static int MS f_RtlDeleteCriticalSection(critical8 *section){
+ f_DeleteCriticalSection(section);
+ return 0;
+}
+#endif
+#ifdef ENGINE_M14
 #include "process-snapshot148.inc"
 #endif
 #include "sync142.inc"
@@ -1062,6 +1080,8 @@ static const api8 api8_table[]={
  API8(Beep,1),API8(SetLocalTime,1),
  API8(HeapCompact,1),API8(HeapWalk,1),
  API8(GetNumberOfConsoleInputEvents,1),API8(PeekConsoleInputA,1),API8(ReadConsoleInputW,1),
+ API8(RtlInitializeCriticalSection,30),API8(RtlEnterCriticalSection,30),
+ API8(RtlLeaveCriticalSection,30),API8(RtlDeleteCriticalSection,30),API8(RtlUnwindEx,30),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
