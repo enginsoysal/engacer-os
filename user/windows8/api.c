@@ -509,6 +509,7 @@ static int MS f_SetThreadStackGuarantee(unsigned *size){
  return 1;
 }
 static void MS f_Sleep(unsigned timeout){sys8(W8_SYS_SLEEP,timeout,0,0,0,0);}
+static int MS f_SwitchToThread(void){return sys8(W8_SYS_YIELD,1,0,0,0,0)==1;}
 static int MS f_GetProcessTimes(HANDLE h,FILETIME*a,FILETIME*b,FILETIME*c,FILETIME*d){(void)h;(void)a;(void)b;(void)c;(void)d;last8(50);return 0;}
 static int MS f_GetConsoleMode(HANDLE h,unsigned*mode){int slot=console_slot1411(h);if(slot<0||!mode){last8(6);return 0;}*mode=console_mode8[slot];return 1;}
 static lock142 console_title_lock1411;
@@ -929,6 +930,7 @@ static const api8 api8_table[]={
  API8(VirtualLock,1),API8(VirtualUnlock,1),
  API8(CreateThreadpoolTimer,1),API8(SetThreadpoolTimer,1),API8(CloseThreadpoolTimer,1),
  API8(CreateMemoryResourceNotification,1),API8(QueryMemoryResourceNotification,1),
+ API8(SwitchToThread,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),

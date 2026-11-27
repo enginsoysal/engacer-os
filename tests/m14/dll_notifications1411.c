@@ -573,7 +573,27 @@ static void check_slist(void) {
         InterlockedPopEntrySList(header))
         ExitProcess(189);
 }
+__declspec(dllimport) int SwitchToThread(void);
+__declspec(dllimport) unsigned GetTickCount(void);
+static volatile unsigned yield_observed;
+static unsigned yield_worker(void *unused){
+    (void)unused;
+    __atomic_store_n(&yield_observed,1,__ATOMIC_RELEASE);
+    return 0;
+}
+static void check_switch_to_thread(void){
+    Handle thread=CreateThread(0,0,yield_worker,0,4,0);
+    __declspec(dllimport) unsigned ResumeThread(Handle);
+    if (!thread || ResumeThread(thread)!=1) ExitProcess(190);
+    unsigned start=GetTickCount();
+    while (!__atomic_load_n(&yield_observed,__ATOMIC_ACQUIRE)){
+        SwitchToThread();
+        if (GetTickCount()-start>=4000) ExitProcess(191);
+    }
+    if (WaitForSingleObject(thread,4000) || !CloseHandle(thread)) ExitProcess(192);
+}
 void entry(void) {
+    check_switch_to_thread();
     check_slist();
     check_memory_notification();
     check_threadpool_timer();

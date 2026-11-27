@@ -703,7 +703,24 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_WAKE:{unsigned woke=0;for(unsigned i=0;i<THREADS142&&woke<b;++i)if(threads142[i].state==T142_PARK&&threads142[i].address==a){threads142[i].state=T142_READY;threads142[i].frame.rax=0;++woke;}return woke;}
  case W8_SYS_EXIT:finish8((unsigned)a);break;
  case W8_SYS_TIME:return a?((int64_t)now8()):(int64_t)(m3_clock_ticks()*10);
- case W8_SYS_YIELD:snapshot8();context8=*f;context8.rax=0;w8_active=0;w8_escape();break;
+ case W8_SYS_YIELD:{
+  if(a>1||b||c||d||e)return -87;
+  if(a){
+   refresh_sync_waits142();
+   unsigned ready=0;
+   uint64_t now=m3_clock_ticks()*10;
+   for(unsigned p=0;p<SPACES142&&!ready;++p)if(spaces142[p])
+    for(unsigned i=0;i<THREADS142&&!ready;++i){
+     if(p==active_space142&&i==current142)continue;
+     const thread142 *thread=spaces142[p]->threads+i;
+     unsigned state=thread->state;
+     ready=state==T142_READY||
+      ((state==T142_SLEEP||state==T142_PARK||state==T144_GUI)&&thread->deadline<=now);
+    }
+   if(!ready)return 0;
+  }else snapshot8();
+  context8=*f;context8.rax=a;w8_active=0;w8_escape();break;
+ }
  case W8_SYS_METADATA:{
   if(a>=32||!files8[a].live||b>1)return -1;file_object143*object=file_objects143[files8[a].object];w8_file_info data;memset(&data,0,sizeof(data));
   if(b){if(!path8(files8[a].path,1)||user8(c,&data,sizeof(data),0))return -1;return file_set_metadata143(object,&data)?-1:0;}

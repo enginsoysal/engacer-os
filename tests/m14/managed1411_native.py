@@ -72,6 +72,7 @@ def notification_probe(out):
                "CreateThreadpoolTimer SetThreadpoolTimer CloseThreadpoolTimer CreateEventW SetEvent "
                "CreateMemoryResourceNotification QueryMemoryResourceNotification "
                "InitializeSListHead InterlockedPushEntrySList InterlockedPopEntrySList InterlockedFlushSList "
+               "SwitchToThread GetTickCount ResumeThread "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "
