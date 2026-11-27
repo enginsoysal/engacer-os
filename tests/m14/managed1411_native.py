@@ -22,7 +22,7 @@ def optional_probe(out, compiler, source):
     lib = out / "kernel32.lib"
     exe = out / "optional.exe"
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nLoadLibraryA\nGetLastError\n"
-                          "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\n", encoding="ascii")
+                          "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\n", encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
                     f"/out:{lib}"], check=True)
     launchers = []
@@ -185,6 +185,13 @@ def main():
 
     volume = StoppedDisk(disk, library())
     try:
+        framework_dir = product + "/System"
+        for segment in ("Microsoft.NET", "Framework64", "v4.0.30319"):
+            volume.mkdir(framework_dir)
+            framework_dir += "/" + segment
+        volume.mkdir(framework_dir)
+        framework_binary = (compiler.parent / "mscoreei.dll").read_bytes()
+        volume.put(framework_dir + "/mscoreei.dll", framework_binary)
         volume.put(product + "/7z.exe", hosting_probe)
     finally:
         volume.close()
@@ -203,6 +210,7 @@ def main():
             raise TimeoutError("Framework hosting did not exit")
         pointer.drain()
         host_state, host_message, host_output = output(guest)
+        assert "M1411_FRAMEWORK_PATH_READ_PASS" in host_output, host_output
         assert "M1411_CLR_CREATE_INSTANCE_ENTER" in host_output, (host_state, host_message, host_output)
         (out / "hosting-serial.log").write_text(guest.log(), encoding="utf-8")
 
@@ -240,6 +248,7 @@ def main():
               "framework_shim_sha256": hashlib.sha256(framework_shim).hexdigest(),
               "framework_shim_attach_status": shim_state[2],
               "framework_shim_output": shim_output,
+              "framework_runtime_file_sha256": hashlib.sha256(framework_binary).hexdigest(),
               "framework_hosting_exit_status": host_state[2],
               "framework_hosting_output": host_output,
               "thread_notification_output": notify_output}

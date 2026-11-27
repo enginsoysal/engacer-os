@@ -32,14 +32,27 @@ void entry(void) {
     if (!module) ExitProcess(GetLastError());
 #ifdef TRACE_HOSTING
     __declspec(dllimport) void *GetProcAddress(Handle,const char *);
+    __declspec(dllimport) Handle CreateFileW(const uint16_t *,unsigned,unsigned,void *,
+                                             unsigned,unsigned,Handle);
+    __declspec(dllimport) int ReadFile(Handle,void *,unsigned,unsigned *,void *);
+    __declspec(dllimport) int CloseHandle(Handle);
     typedef struct {uint32_t a;uint16_t b,c;uint8_t d[8];} Guid;
     typedef unsigned (*Create)(const Guid *,const Guid *,void **);
     static const Guid clsid = {0x9280188d,0x0e8e,0x4867,{0xb3,0x0c,0x7f,0xa8,0x38,0x84,0xe8,0xde}};
     static const Guid iid = {0xd332db9e,0xb9b3,0x4125,{0x82,0x07,0xa1,0x48,0x84,0xf5,0x32,0x16}};
     Create create = (Create)GetProcAddress(module,"CLRCreateInstance");
     if (!create) ExitProcess(92);
+    Handle source = CreateFileW((const uint16_t *)L"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscoreei.dll",
+                                0x80000000u,1,0,3,0,0);
+    unsigned char magic[2];
+    unsigned read;
+    if (source == UINT64_MAX || !ReadFile(source,magic,2,&read,0) ||
+        read != 2 || magic[0] != 'M' || magic[1] != 'Z' || !CloseHandle(source))
+        ExitProcess(95);
+    static const char private_path[] = "M1411_FRAMEWORK_PATH_READ_PASS\n";
     static const char begin[] = "M1411_CLR_CREATE_INSTANCE_ENTER\n";
     unsigned written;
+    if (!WriteFile(GetStdHandle(-11),private_path,sizeof(private_path)-1,&written,0)) ExitProcess(96);
     if (!WriteFile(GetStdHandle(-11),begin,sizeof(begin)-1,&written,0)) ExitProcess(93);
     void *meta_host = 0;
     unsigned result = create(&clsid,&iid,&meta_host);
