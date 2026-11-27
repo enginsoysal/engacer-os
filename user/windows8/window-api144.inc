@@ -2,6 +2,35 @@
 typedef struct {int left,top,right,bottom;} win_rect144;
 static unsigned window_metrics144(wui_metrics144*out){int64_t status=ui_call144(WUI_METRICS144,0,out,0);if(status<0){last8((unsigned)-status);return 0;}return 1;}
 static HANDLE MS f_GetDesktopWindow(void){wui_metrics144 metrics;return window_metrics144(&metrics)?DESKTOP_HANDLE148:0;}
+#ifdef ENGINE_M14
+#define WINDOW_STATION1411 UINT64_C(0x5753540000000001)
+static HANDLE MS f_GetProcessWindowStation(void){
+ wui_metrics144 metrics;
+ if(!window_metrics144(&metrics)){last8(6);return 0;}
+ return WINDOW_STATION1411;
+}
+static int MS f_GetUserObjectInformationW(HANDLE object,int index,void *output,
+                                          unsigned capacity,unsigned *needed){
+ if(object!=WINDOW_STATION1411){last8(6);return 0;}
+ unsigned flags[3]={0,0,1};
+ const void *value;
+ unsigned bytes;
+ switch(index){
+ case 1:value=flags;bytes=sizeof(flags);break;
+ case 2:value=u"WinSta0";bytes=sizeof(u"WinSta0");break;
+ case 3:value=u"WindowStation";bytes=sizeof(u"WindowStation");break;
+ default:last8(87);return 0;
+ }
+ if(needed){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)needed,sizeof(*needed),2,0,0)){last8(998);return 0;}
+  *needed=bytes;
+ }
+ if(!output||capacity<bytes){last8(122);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)output,bytes,2,0,0)){last8(998);return 0;}
+ memcpy(output,value,bytes);
+ return 1;
+}
+#endif
 static int MS f_GetSystemMetrics(int index){wui_metrics144 metrics;if(!window_metrics144(&metrics))return 0;switch(index){case 0:case 78:return(int)metrics.width;case 1:case 79:return(int)metrics.height;case 76:case 77:case 42:return 0;case 80:case 81:return 1;default:last8(50);return 0;}}
 static int MS f_AdjustWindowRectEx(win_rect144*out,unsigned style,int menu,unsigned exstyle){
  if(!out||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)out,sizeof(*out),3,0,0)){last8(87);return 0;}
