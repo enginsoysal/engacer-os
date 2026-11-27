@@ -336,6 +336,43 @@ static uint64_t console_handlers8[16];static unsigned ignore_console8,file_oem8;
 static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){if(!callback){ignore_console8=add!=0;return 1;}if(add){for(unsigned i=0;i<16;++i)if(!console_handlers8[i]){console_handlers8[i]=callback;return 1;}last8(8);return 0;}for(unsigned i=0;i<16;++i)if(console_handlers8[i]==callback){console_handlers8[i]=0;return 1;}last8(87);return 0;}
 static void MS f_SetFileApisToOEM(void){file_oem8=1;}
 #include "codepage147.inc"
+static unsigned MS f_GetConsoleCP(void){return f_GetOEMCP();}
+static unsigned MS f_GetConsoleOutputCP(void){return f_GetOEMCP();}
+static int MS f_WriteConsoleW(HANDLE handle,const WCHAR *text,unsigned units,
+                                unsigned *written,void *reserved){
+ if(handle!=2&&handle!=3){last8(6);return 0;}
+ if(reserved){last8(87);return 0;}
+ if((written&&sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)written,sizeof(*written),2,0,0))||
+    (units&&sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)text,(uint64_t)units*2,1,0,0))){
+  last8(998);return 0;
+ }
+ if(written)*written=0;
+ unsigned total=0;
+ char utf8[1024];
+ while(total<units){
+  unsigned chunk=units-total;
+  if(chunk>256)chunk=256;
+  if(chunk<units-total&&text[total+chunk-1]>=0xd800&&text[total+chunk-1]<=0xdbff)--chunk;
+  int bytes=f_WideCharToMultiByte(65001,0,text+total,(int)chunk,utf8,sizeof(utf8),0,0);
+  if(!bytes)return 0;
+  unsigned sent;
+  if(!f_WriteFile(handle,utf8,(unsigned)bytes,&sent,0))return 0;
+  total+=chunk;
+  if(written)*written=total;
+ }
+ return 1;
+}
+static int MS f_ReadConsoleW(HANDLE handle,WCHAR *text,unsigned units,
+                              unsigned *read,void *control){
+ if(handle!=1){last8(6);return 0;}
+ if(control){last8(50);return 0;}
+ if(!read||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)read,sizeof(*read),2,0,0)||
+    (units&&sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)text,(uint64_t)units*2,2,0,0))){
+  last8(998);return 0;
+ }
+ /* The job console has no interactive input. Match the byte stream's EOF. */
+ return f_ReadFile(handle,text,0,read,0);
+}
 #ifdef ENGINE_M14
 #include "version147.inc"
 #include "atom147.inc"
@@ -572,7 +609,7 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(CreatePipe,1),API8(DuplicateHandle,1),API8(GetHandleInformation,1),API8(SetHandleInformation,1),API8(SetStdHandle,1),API8(GetFileType,1),API8(GetPriorityClass,1),
 #endif
- API8(InitializeCriticalSection,1),API8(InitializeCriticalSectionAndSpinCount,1),API8(InitializeCriticalSectionEx,1),API8(EnterCriticalSection,1),API8(TryEnterCriticalSection,1),API8(LeaveCriticalSection,1),API8(DeleteCriticalSection,1),API8(CreateWaitableTimerW,1),API8(SetWaitableTimer,1),API8(CancelWaitableTimer,1),API8(CreateEventW,1),API8(CreateSemaphoreW,1),API8(SetEvent,1),API8(ResetEvent,1),API8(ReleaseSemaphore,1),API8(OpenEventW,1),API8(OpenSemaphoreW,1),API8(OpenWaitableTimerW,1),API8(WaitForSingleObject,1),API8(WaitForMultipleObjects,1),API8(CloseHandle,1),API8(CreateThread,1),API8(ExitThread,1),API8(GetExitCodeThread,1),API8(GetThreadId,1),API8(ResumeThread,1),API8(Sleep,1),API8(GetProcessTimes,1),API8(GetConsoleMode,1),API8(SetConsoleMode,1),API8(GetConsoleScreenBufferInfo,1),API8(SetConsoleCtrlHandler,1),API8(SetFileApisToOEM,1),API8(GetOEMCP,1),API8(GetACP,1),API8(MultiByteToWideChar,1),API8(WideCharToMultiByte,1),API8(FormatMessageW,1),API8(LocalFree,1),API8(FileTimeToSystemTime,1),API8(FileTimeToDosDateTime,1),API8(DosDateTimeToFileTime,1),API8(FileTimeToLocalFileTime,1),API8(LocalFileTimeToFileTime,1),API8(CompareFileTime,1),API8(GetModuleHandleA,1),API8(GetModuleHandleW,1),API8(GetProcAddress,1),API8(LoadLibraryExW,1),API8(LoadLibraryW,1),API8(LoadLibraryA,1),API8(FreeLibrary,1),API8(GetModuleFileNameW,1),API8(GetModuleFileNameA,1),API8(IsDebuggerPresent,1),
+ API8(InitializeCriticalSection,1),API8(InitializeCriticalSectionAndSpinCount,1),API8(InitializeCriticalSectionEx,1),API8(EnterCriticalSection,1),API8(TryEnterCriticalSection,1),API8(LeaveCriticalSection,1),API8(DeleteCriticalSection,1),API8(CreateWaitableTimerW,1),API8(SetWaitableTimer,1),API8(CancelWaitableTimer,1),API8(CreateEventW,1),API8(CreateSemaphoreW,1),API8(SetEvent,1),API8(ResetEvent,1),API8(ReleaseSemaphore,1),API8(OpenEventW,1),API8(OpenSemaphoreW,1),API8(OpenWaitableTimerW,1),API8(WaitForSingleObject,1),API8(WaitForMultipleObjects,1),API8(CloseHandle,1),API8(CreateThread,1),API8(ExitThread,1),API8(GetExitCodeThread,1),API8(GetThreadId,1),API8(ResumeThread,1),API8(Sleep,1),API8(GetProcessTimes,1),API8(GetConsoleCP,1),API8(GetConsoleOutputCP,1),API8(WriteConsoleW,1),API8(ReadConsoleW,1),API8(GetConsoleMode,1),API8(SetConsoleMode,1),API8(GetConsoleScreenBufferInfo,1),API8(SetConsoleCtrlHandler,1),API8(SetFileApisToOEM,1),API8(GetOEMCP,1),API8(GetACP,1),API8(MultiByteToWideChar,1),API8(WideCharToMultiByte,1),API8(FormatMessageW,1),API8(LocalFree,1),API8(FileTimeToSystemTime,1),API8(FileTimeToDosDateTime,1),API8(DosDateTimeToFileTime,1),API8(FileTimeToLocalFileTime,1),API8(LocalFileTimeToFileTime,1),API8(CompareFileTime,1),API8(GetModuleHandleA,1),API8(GetModuleHandleW,1),API8(GetProcAddress,1),API8(LoadLibraryExW,1),API8(LoadLibraryW,1),API8(LoadLibraryA,1),API8(FreeLibrary,1),API8(GetModuleFileNameW,1),API8(GetModuleFileNameA,1),API8(IsDebuggerPresent,1),
  API8(CreateFileMappingW,1),API8(OpenFileMappingW,1),API8(MapViewOfFile,1),API8(UnmapViewOfFile,1),
  API8(CreateMenu,4),API8(CreatePopupMenu,4),API8(IsMenu,4),API8(InsertMenuItemW,4),API8(SetMenuItemInfoW,4),API8(GetMenuItemInfoW,4),API8(GetMenuItemCount,4),API8(GetSubMenu,4),API8(GetMenuItemID,4),API8(DestroyMenu,4),API8(RemoveMenu,4),API8(AppendMenuW,4),API8(EnableMenuItem,4),API8(CheckMenuItem,4),API8(GetMenu,4),API8(SetMenu,4),API8(DrawMenuBar,4),API8(LoadMenuW,4),
  API8(LoadAcceleratorsW,4),API8(CreateAcceleratorTableW,4),API8(CopyAcceleratorTableW,4),API8(DestroyAcceleratorTable,4),API8(TranslateAcceleratorW,4),API8(GetWindowPlacement,4),API8(SetWindowPlacement,4),API8(GetFocus,4),API8(SetFocus,4),API8(GetCapture,4),API8(SetCapture,4),API8(ReleaseCapture,4),API8(SetTimer,4),API8(KillTimer,4),API8(CreateStatusWindowW,6),API8(SetParent,4),API8(CreateToolbarEx,6),API8(SHGetSpecialFolderLocation,10),API8(SHGetFileInfoW,10),API8(SHGetSpecialFolderPathW,10),
