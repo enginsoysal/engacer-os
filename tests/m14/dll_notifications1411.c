@@ -659,7 +659,18 @@ static void check_calendar_query(void){
         GetCalendarInfoW(0x409,1,0x20000005,0,0,&number) || GetLastError()!=1004)
         ExitProcess(204);
 }
+__declspec(dllimport) int GetDiskFreeSpaceA(const char *,unsigned *,unsigned *,unsigned *,unsigned *);
+__declspec(dllimport) int GetDiskFreeSpaceW(const uint16_t *,unsigned *,unsigned *,unsigned *,unsigned *);
+static void check_disk_space(void){
+    unsigned a[4],w[4];
+    if (!GetDiskFreeSpaceA("C:\\",a,a+1,a+2,a+3) ||
+        !GetDiskFreeSpaceW(u"C:\\",w,w+1,w+2,w+3) ||
+        !a[0] || !a[1] || a[2]>a[3] || a[0]!=w[0] || a[1]!=w[1] || a[3]!=w[3] ||
+        !GetDiskFreeSpaceA(0,a,a+1,a+2,a+3))
+        ExitProcess(209);
+}
 void entry(void) {
+    check_disk_space();
     check_calendar_query();
     check_calendar_enumeration();
     check_time_enumeration();

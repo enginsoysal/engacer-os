@@ -406,6 +406,13 @@ static int MS f_SetCurrentDirectoryW(const WCHAR*name){
 #include "temporary143.inc"
 static int MS f_GetDiskFreeSpaceExW(const WCHAR*root,uint64_t*available,uint64_t*total,uint64_t*free){if(root&&((root[0]!='C'&&root[0]!='c')||root[1]!=':')){last8(3);return 0;}uint64_t space=sys8(W8_SYS_INFO,3,0,0,0,0);if(available)*available=space;if(free)*free=space;if(total)*total=sys8(W8_SYS_INFO,4,0,0,0,0);return 1;}
 static int MS f_GetDiskFreeSpaceW(const WCHAR*root,unsigned*sectors,unsigned*bytes,unsigned*free,unsigned*total){uint64_t a=0,b=0;if(!f_GetDiskFreeSpaceExW(root,&a,&b,0))return 0;if(sectors)*sectors=8;if(bytes)*bytes=512;if(free)*free=(unsigned)(a/4096);if(total)*total=(unsigned)(b/4096);return 1;}
+static unsigned file_oem8;
+static int MS f_GetDiskFreeSpaceA(const char *root,unsigned *sectors,unsigned *bytes,
+                                 unsigned *free,unsigned *total){
+ WCHAR wide[512];
+ if(root&&!f_MultiByteToWideChar(file_oem8?1:0,0,root,-1,wide,512))return 0;
+ return f_GetDiskFreeSpaceW(root?wide:0,sectors,bytes,free,total);
+}
 static unsigned MS f_GetLogicalDriveStringsW(unsigned cap,WCHAR*out){if(cap<5)return 5;out[0]='C';out[1]=':';out[2]='\\';out[3]=out[4]=0;return 4;}
 typedef struct {unsigned live,index,single,stream,generation;char folder[256],pattern[256];w8_file_info item;} find8;
 static find8 finds8[16];static lock142 find_lock143;static unsigned find_generation143;
@@ -430,7 +437,6 @@ static int MS f_FindNextFileW(HANDLE handle,void*out){
  if(!out){last8(87);return 0;}lock_enter142(&find_lock143);int slot=find_slot143(handle);if(slot<0||finds8[slot].stream){lock_leave142(&find_lock143);last8(6);return 0;}int found=next_find8(finds8+slot,out);lock_leave142(&find_lock143);if(!found)last8(18);return found>0;
 }
 static int MS f_FindClose(HANDLE handle){lock_enter142(&find_lock143);int slot=find_slot143(handle);if(slot<0){lock_leave142(&find_lock143);last8(6);return 0;}memset(finds8+slot,0,sizeof(find8));lock_leave142(&find_lock143);return 1;}
-static unsigned file_oem8;
 static int find_data_ansi1411(const void *wide,void *out,unsigned codepage){
  const uint8_t *source=wide;
  uint8_t data[320]={0};
@@ -954,6 +960,7 @@ static const api8 api8_table[]={
  API8(SwitchToThread,1),
  API8(EnumTimeFormatsW,1),
  API8(EnumCalendarInfoExW,1),API8(GetCalendarInfoW,1),
+ API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),

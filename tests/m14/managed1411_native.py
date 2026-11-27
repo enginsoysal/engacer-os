@@ -74,6 +74,7 @@ def notification_probe(out):
                "InitializeSListHead InterlockedPushEntrySList InterlockedPopEntrySList InterlockedFlushSList "
                "SwitchToThread GetTickCount ResumeThread "
                "EnumTimeFormatsW EnumCalendarInfoExW GetCalendarInfoW "
+               "GetDiskFreeSpaceA GetDiskFreeSpaceW "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "
