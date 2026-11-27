@@ -17,3 +17,8 @@ static void*MS f_MapViewOfFile(HANDLE mapping,unsigned access,unsigned high,unsi
  if(status<0){last8((unsigned)-status);return 0;}return(void*)(uintptr_t)result.handle;
 }
 static int MS f_UnmapViewOfFile(void*base){int64_t status=(int64_t)sys8(W8_SYS_MAPPING146,WMAP_UNMAP146,(uint64_t)(uintptr_t)base,0,0,0);if(status<0){last8((unsigned)-status);return 0;}return 1;}
+static int MS f_FlushViewOfFile(const void *base,size_t bytes){
+ int64_t status=(int64_t)sys8(W8_SYS_MAPPING146,WMAP_FLUSH1411,(uintptr_t)base,bytes,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}

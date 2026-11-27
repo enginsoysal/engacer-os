@@ -669,7 +669,24 @@ static void check_disk_space(void){
         !GetDiskFreeSpaceA(0,a,a+1,a+2,a+3))
         ExitProcess(209);
 }
+__declspec(dllimport) Handle CreateFileMappingW(Handle,void *,unsigned,unsigned,unsigned,const uint16_t *);
+__declspec(dllimport) void *MapViewOfFile(Handle,unsigned,unsigned,unsigned,uint64_t);
+__declspec(dllimport) int FlushViewOfFile(const void *,uint64_t);
+__declspec(dllimport) int UnmapViewOfFile(void *);
+static void check_mapping_flush(void){
+    Handle map=CreateFileMappingW((Handle)(uintptr_t)-1,0,4,0,4096,0);
+    if (!map) ExitProcess(210);
+    char *writer=MapViewOfFile(map,2,0,0,4096);
+    const char *reader=MapViewOfFile(map,4,0,0,4096);
+    if (!writer || !reader || !CloseHandle(map)) ExitProcess(211);
+    writer[17]='z';
+    if (!FlushViewOfFile(writer+17,0) || reader[17]!='z' ||
+        FlushViewOfFile(writer,4097) || GetLastError()!=487) ExitProcess(212);
+    if (!UnmapViewOfFile(writer) || FlushViewOfFile(writer,1) || GetLastError()!=487 ||
+        !UnmapViewOfFile((void *)reader)) ExitProcess(213);
+}
 void entry(void) {
+    check_mapping_flush();
     check_disk_space();
     check_calendar_query();
     check_calendar_enumeration();

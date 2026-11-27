@@ -74,8 +74,30 @@ static void mapping_release146(void){
  mapping_process146*p=mapping_process_get146(0);if(!p)return;for(unsigned i=0;i<MAP_VIEWS146;++i)if(p->views[i].live){uint64_t base=p->views[i].base;(void)mapping_unmap146(base);p=mapping_process_get146(0);if(!p)return;}
  for(unsigned i=0;i<64;++i)if(p->handles[i].live){uint64_t h=WMAP_TAG146|((uint64_t)p->handles[i].generation<<6)|i;(void)mapping_close146(h);p=mapping_process_get146(0);if(!p)return;}mapping_process_trim146();
 }
+static const mapping_view146 *mapping_find_view1411(uint64_t base,uint64_t bytes){
+ mapping_process146 *process=mapping_process_get146(0);
+ if(!process)return 0;
+ for(unsigned i=0;i<MAP_VIEWS146;++i){
+  const mapping_view146 *view=process->views+i;
+  if(view->live&&base>=view->base&&base-view->base<view->bytes&&
+     bytes<=view->bytes-(base-view->base))return view;
+ }
+ return 0;
+}
 static int64_t mapping_call146(uint64_t operation,uint64_t value,uint64_t result,uint64_t extra){
- if(extra)return -87;if(operation==WMAP_QUERY146){if(!result||value<W8_BASE||value>=W8_LIMIT||result>W8_LIMIT-value)return -87;mapping_process146*p=mapping_process_get146(0);if(!p)return 0;for(unsigned i=0;i<MAP_VIEWS146;++i){mapping_view146*v=p->views+i;if(v->live&&value>=v->base&&value-v->base<v->bytes&&result<=v->bytes-(value-v->base))return v->writable?3:1;}return 0;}if(operation==WMAP_CREATE146||operation==WMAP_OPEN146)return mapping_create146(value,result,operation==WMAP_OPEN146);
+ if(extra)return -87;
+ if(operation==WMAP_QUERY146){
+  if(!result||value<W8_BASE||value>=W8_LIMIT||result>W8_LIMIT-value)return -87;
+  const mapping_view146 *view=mapping_find_view1411(value,result);
+  return view?(view->writable?3:1):0;
+ }
+ if(operation==WMAP_FLUSH1411){
+  if(!mapping_find_view1411(value,result))return -487;
+  /* Supported mappings share resident RAM pages and have no disk backing. */
+  __asm__ volatile("mfence":::"memory");
+  return 0;
+ }
+ if(operation==WMAP_CREATE146||operation==WMAP_OPEN146)return mapping_create146(value,result,operation==WMAP_OPEN146);
  if(operation==WMAP_VIEW146)return mapping_view146_call(value,result);
  if(operation==WMAP_SKIP146){if(!result||result>24*1024*1024||value<W8_BASE||value>=W8_LIMIT||result>W8_LIMIT-value)return -87;uint64_t base=mapping_skip146(value,result);return base<W8_LIMIT&&result<=W8_LIMIT-base?(int64_t)base:-487;}
  if(result)return -87;if(operation==WMAP_CLOSE146)return mapping_close146(value);if(operation==WMAP_UNMAP146)return mapping_unmap146(value);return -87;
