@@ -28,6 +28,7 @@ __declspec(dllimport) void SetLastError(unsigned);
 __declspec(dllimport) Handle GetProcessHeap(void);
 __declspec(dllimport) unsigned GetConsoleCP(void);
 __declspec(dllimport) int UrlIsW(const uint16_t *,unsigned);
+__declspec(dllimport) unsigned GetFullPathNameW(const uint16_t *,unsigned,uint16_t *,uint16_t **);
 typedef struct {
     void *base, *allocation;
     unsigned allocation_protect, padding;
@@ -247,7 +248,18 @@ static void check_url_classification(void) {
             if (!!UrlIsW(cases[i].text,kind) != ((cases[i].matches>>kind)&1))
                 ExitProcess(110+i);
 }
+static void check_full_path(void) {
+    static const uint16_t path[] = L"C:\\Windows\\Microsoft.NET\\Framework64\\";
+    unsigned required = GetFullPathNameW(path,0,0,0);
+    uint16_t buffer[260],*part=0;
+    unsigned written = GetFullPathNameW(path,260,buffer,&part);
+    if (required != sizeof(path)/sizeof(path[0]) || written+1 != required ||
+        !written || written>=260 || part) ExitProcess(124);
+    for (unsigned i=0;i<required;++i)
+        if (buffer[i]!=path[i]) ExitProcess(125);
+}
 void entry(void) {
+    check_full_path();
     check_url_classification();
     check_virtual_query();
     check_mutex();
@@ -273,7 +285,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, value, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_URL_CLASSIFICATION_AND_PROCESS_APIS_PASS\n";
+    static const char success[] = "M1411_FULL_PATH_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
