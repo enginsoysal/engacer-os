@@ -94,6 +94,10 @@ static unsigned MS f_SignalObjectAndWait(HANDLE signal,HANDLE wait,unsigned time
  if(result<0){last8((unsigned)-result);return UINT32_MAX;}
  return (unsigned)result;
 }
+static int MS f_IsThreadAFiber(void){
+ // The runtime currently exposes threads only.
+ return 0;
+}
 typedef struct {int32_t offset;uint32_t length;} context_chunk1411;
 typedef struct {
  context_chunk1411 all,legacy,xstate;

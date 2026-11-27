@@ -891,7 +891,9 @@ static void check_signal_wait(void){
        WaitForSingleObject(other,0)!=258||!CloseHandle(other)||!CloseHandle(event))
         ExitProcess(253);
 }
+__declspec(dllimport) int IsThreadAFiber(void);
 void entry(void) {
+    if(IsThreadAFiber())ExitProcess(254);
     check_signal_wait();
     check_thread_priority();
     if((GetEnabledXStateFeatures()&3)!=3)ExitProcess(245);
