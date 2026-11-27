@@ -27,6 +27,9 @@ __declspec(dllimport) unsigned GetSystemDirectoryW(uint16_t *, unsigned);
 __declspec(dllimport) void SetLastError(unsigned);
 __declspec(dllimport) Handle GetProcessHeap(void);
 __declspec(dllimport) unsigned GetConsoleCP(void);
+__declspec(dllimport) Handle CreateMutexW(void *,int,const uint16_t *);
+__declspec(dllimport) Handle OpenMutexW(unsigned,int,const uint16_t *);
+__declspec(dllimport) int ReleaseMutex(Handle);
 __declspec(dllimport) void *EncodePointer(const void *);
 __declspec(dllimport) void *DecodePointer(const void *);
 typedef struct {const unsigned *record;void *context;} ExceptionPointers;
@@ -156,7 +159,36 @@ static int overflow_handler(ExceptionPointers *exception) {
     ExitProcess(0);
     return 0;
 }
+static unsigned mutex_worker(void *context) {
+    Handle mutex = (Handle)(uintptr_t)context;
+    if (ReleaseMutex(mutex) || GetLastError() != 288 ||
+        WaitForSingleObject(mutex, 0) != 258) ExitProcess(16);
+    return 0;
+}
+static unsigned abandon_mutex(void *context) {
+    Handle mutex = (Handle)(uintptr_t)context;
+    if (WaitForSingleObject(mutex, 1000)) ExitProcess(17);
+    return 0;
+}
+static void check_mutex(void) {
+    static const uint16_t name[] = {'M','1','4','1','1','-','M','u','t','e','x',0};
+    Handle original = CreateMutexW(0, 1, name);
+    if (!original) ExitProcess(11);
+    Handle reopened = CreateMutexW(0, 1, name);
+    if (!reopened || GetLastError() != 183) ExitProcess(12);
+    Handle wait_handle = OpenMutexW(0x100000, 0, name);
+    if (!wait_handle || WaitForSingleObject(wait_handle, 0)) ExitProcess(13);
+    Handle thread = CreateThread(0, 0, mutex_worker, (void *)(uintptr_t)wait_handle, 0, 0);
+    if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(14);
+    if (!ReleaseMutex(original) || !ReleaseMutex(reopened) || ReleaseMutex(original)) ExitProcess(15);
+    thread = CreateThread(0, 0, abandon_mutex, (void *)(uintptr_t)wait_handle, 0, 0);
+    if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread) ||
+        WaitForSingleObject(wait_handle, 0) != 128 || !ReleaseMutex(original) ||
+        !CloseHandle(wait_handle) || !CloseHandle(reopened) || !CloseHandle(original))
+        ExitProcess(10);
+}
 void entry(void) {
+    check_mutex();
     unsigned guarantee = 24577;
     if (!SetThreadStackGuarantee(&guarantee) || guarantee ||
         !SetThreadStackGuarantee(&guarantee) || guarantee != 28672) ExitProcess(24);
@@ -179,7 +211,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, value, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_POINTER_ENCODING_AND_PROCESS_APIS_PASS\n";
+    static const char success[] = "M1411_MUTEX_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
