@@ -945,6 +945,65 @@ static int MS f_UrlCombineW(const WCHAR *base,const WCHAR *relative,WCHAR *out,
  memcpy(combined+prefix,relative,(b+1)*sizeof(WCHAR));
  return f_UrlCanonicalizeW(combined,out,capacity,flags);
 }
+static int MS f_UrlGetPartW(const WCHAR *url,WCHAR *out,unsigned *capacity,
+                             unsigned part,unsigned flags){
+ unsigned length=url_bounded_length1411(url);
+ if(length==2084||!out||!capacity||part<1||part>6||(flags&~1u))
+  return (int)0x80070057u;
+ unsigned scheme=url_scheme_end1411(url,length);
+ if(!scheme)return (int)0x80004005u;
+ unsigned first=0,last=0;
+ if(part==1)last=scheme-1;
+ else if(part==6){
+  first=scheme;
+  while(first<length&&url[first]!='?'&&url[first]!='#')++first;
+  if(first<length&&url[first]=='?'){
+   last=++first;
+   while(last<length&&url[last]!='#')++last;
+  }else last=first;
+ }else{
+  if(length-scheme<2||url[scheme]!='/'||url[scheme+1]!='/')return (int)0x80004005u;
+  unsigned start=scheme+2,end=start,user_end=start,host=start;
+  while(end<length&&url[end]!='/'&&url[end]!='?'&&url[end]!='#'){
+   if(url[end]=='@'){user_end=end;host=end+1;}
+   ++end;
+  }
+  unsigned host_end=host;
+  if(host_end<end&&url[host_end]=='['){
+   while(host_end<end&&url[host_end]!=']')++host_end;
+   if(host_end<end)++host_end;
+  }
+  while(host_end<end&&url[host_end]!=':')++host_end;
+  if(part==2){first=host;last=host_end;}
+  else if(part==5){
+   if(host_end==end)return (int)0x80070057u;
+   first=host_end+1;last=end;
+  }else{
+   if(user_end==start)return (int)0x80070057u;
+   unsigned colon=start;
+   while(colon<user_end&&url[colon]!=':')++colon;
+   if(part==3){first=start;last=colon;}
+   else{
+    if(colon==user_end)return (int)0x80070057u;
+    first=colon+1;last=user_end;
+   }
+  }
+ }
+ unsigned prefix=(flags&1)&&part>1&&part<6&&last>first?scheme:0;
+ unsigned units=prefix+last-first;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)capacity,sizeof(*capacity),3,0,0))
+  return (int)0x80004003u;
+ if(*capacity<=units){*capacity=units+1;return (int)0x80004003u;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,(units+1)*sizeof(*out),2,0,0))
+  return (int)0x80004003u;
+ WCHAR result[2084];
+ for(unsigned i=0;i<prefix;++i)result[i]=(WCHAR)lower8(url[i]);
+ for(unsigned i=first;i<last;++i)result[prefix+i-first]=part==1?(WCHAR)lower8(url[i]):url[i];
+ result[units]=0;
+ memcpy(out,result,(units+1)*sizeof(*out));
+ *capacity=units;
+ return 0;
+}
 static int MS f_PathIsURLW(const WCHAR *url){
  unsigned length=url_bounded_length1411(url);
  return length<2084&&url_scheme_end1411(url,length)>2;
@@ -1285,6 +1344,7 @@ static const api8 api8_table[]={
  API8(PathAddBackslashW,20),
  API8(UrlUnescapeW,20),API8(StrCmpW,20),API8(StrStrW,20),API8(UrlCombineW,20),
  API8(PathIsURLW,20),API8(PathFindExtensionW,20),API8(PathRemoveExtensionW,20),
+ API8(UrlGetPartW,20),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
