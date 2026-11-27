@@ -31,6 +31,7 @@ __declspec(dllimport) int HeapDestroy(Handle);
 __declspec(dllimport) void *HeapAlloc(Handle, unsigned, uint64_t);
 __declspec(dllimport) int HeapFree(Handle, unsigned, void *);
 __declspec(dllimport) int HeapValidate(Handle, unsigned, const void *);
+__declspec(dllimport) int HeapSetInformation(Handle, unsigned, const void *, uint64_t);
 __declspec(dllimport) Handle GetModuleHandleW(const uint16_t *);
 __declspec(dllimport) int QueryActCtxW(unsigned, Handle, const void *, unsigned, void *,
                                     uint64_t, uint64_t *);
@@ -96,6 +97,7 @@ static void check_locale_and_directory(void) {
         if (system[i] != windows[i]) ExitProcess(43);
 }
 static void check_heap(void) {
+    if (!HeapSetInformation(0, 1, 0, 0)) ExitProcess(50);
     Handle process = GetProcessHeap();
     Handle private_heap = HeapCreate(0, 4096, 0);
     if (!process || !private_heap) ExitProcess(51);
@@ -128,7 +130,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, 0, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_LOCALE_DIRECTORY_AND_PROCESS_APIS_PASS\n";
+    static const char success[] = "M1411_HEAP_POLICY_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
