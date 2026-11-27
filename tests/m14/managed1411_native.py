@@ -51,7 +51,8 @@ def notification_probe(out):
                "GetWindowsDirectoryW GetSystemDirectoryW SetLastError HeapSetInformation "
                "GetConsoleCP GetConsoleOutputCP GetConsoleMode WriteConsoleW ReadConsoleW "
                "SetThreadStackGuarantee AddVectoredExceptionHandler EncodePointer DecodePointer "
-               "CreateMutexW OpenMutexW ReleaseMutex")
+               "CreateMutexW OpenMutexW ReleaseMutex "
+               "VirtualQuery VirtualAlloc VirtualProtect VirtualFree")
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(imports.split()) + "\n",
                           encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}", f"/out:{lib}"],
@@ -212,6 +213,7 @@ def main():
         host_state, host_message, host_output = output(guest)
         assert "M1411_FRAMEWORK_PATH_READ_PASS" in host_output, host_output
         assert "M1411_CLR_CREATE_INSTANCE_ENTER" in host_output, (host_state, host_message, host_output)
+        assert "caller=0x0000000110026310" not in host_output, host_output
         (out / "hosting-serial.log").write_text(guest.log(), encoding="utf-8")
 
     notify_dll, notify_app = notification_probe(out)
@@ -232,7 +234,7 @@ def main():
         notify_state, notify_message, notify_output = output(guest)
         assert notify_state[0] == 2 and notify_state[2] == 0, (
             notify_state, notify_message, notify_output)
-        assert "M1411_MUTEX_AND_PROCESS_APIS_PASS" in notify_output, notify_output
+        assert "M1411_VIRTUAL_QUERY_AND_PROCESS_APIS_PASS" in notify_output, notify_output
         assert "M1411_STACK_GUARANTEE_OVERFLOW_HANDLED" in notify_output, notify_output
         assert "CP: \u00e9 \U0001f600" in notify_output, notify_output
         (out / "notify-serial.log").write_text(guest.log(), encoding="utf-8")

@@ -27,6 +27,16 @@ __declspec(dllimport) unsigned GetSystemDirectoryW(uint16_t *, unsigned);
 __declspec(dllimport) void SetLastError(unsigned);
 __declspec(dllimport) Handle GetProcessHeap(void);
 __declspec(dllimport) unsigned GetConsoleCP(void);
+typedef struct {
+    void *base, *allocation;
+    unsigned allocation_protect, padding;
+    uint64_t bytes;
+    unsigned state, protect, type, reserved;
+} MemoryBasic;
+__declspec(dllimport) uint64_t VirtualQuery(const void *, MemoryBasic *, uint64_t);
+__declspec(dllimport) void *VirtualAlloc(void *,uint64_t,unsigned,unsigned);
+__declspec(dllimport) int VirtualProtect(void *,uint64_t,unsigned,unsigned *);
+__declspec(dllimport) int VirtualFree(void *,uint64_t,unsigned);
 __declspec(dllimport) Handle CreateMutexW(void *,int,const uint16_t *);
 __declspec(dllimport) Handle OpenMutexW(unsigned,int,const uint16_t *);
 __declspec(dllimport) int ReleaseMutex(Handle);
@@ -187,7 +197,33 @@ static void check_mutex(void) {
         !CloseHandle(wait_handle) || !CloseHandle(reopened) || !CloseHandle(original))
         ExitProcess(10);
 }
+static void check_virtual_query(void) {
+    MemoryBasic info;
+    const void *code = (const void *)(uintptr_t)check_virtual_query;
+    if (VirtualQuery(code,&info,sizeof(info)) != sizeof(info) ||
+        (Handle)(uintptr_t)info.allocation != GetModuleHandleW(0) ||
+        info.state != 0x1000 || info.protect != 0x20 || info.type != 0x1000000)
+        ExitProcess(101);
+    unsigned char *block = VirtualAlloc(0,8192,0x3000,4);
+    unsigned old;
+    if (!block || !VirtualProtect(block+4096,4096,2,&old) || old != 4)
+        ExitProcess(102);
+    if (VirtualQuery(block+17,&info,sizeof(info)) != sizeof(info) ||
+        info.base != block || info.allocation != block || info.bytes != 4096 ||
+        info.state != 0x1000 || info.type != 0x20000 ||
+        info.allocation_protect != 4 || info.protect != 4)
+        ExitProcess(103);
+    if (VirtualQuery(block+4096,&info,sizeof(info)) != sizeof(info) ||
+        info.base != block+4096 || info.allocation != block || info.bytes != 4096 ||
+        info.protect != 2 || info.allocation_protect != 4)
+        ExitProcess(104);
+    if (!VirtualFree(block,0,0x8000) ||
+        VirtualQuery(block,&info,sizeof(info)) != sizeof(info) ||
+        info.state != 0x10000 || info.allocation)
+        ExitProcess(105);
+}
 void entry(void) {
+    check_virtual_query();
     check_mutex();
     unsigned guarantee = 24577;
     if (!SetThreadStackGuarantee(&guarantee) || guarantee ||
@@ -211,7 +247,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, value, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_MUTEX_AND_PROCESS_APIS_PASS\n";
+    static const char success[] = "M1411_VIRTUAL_QUERY_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
