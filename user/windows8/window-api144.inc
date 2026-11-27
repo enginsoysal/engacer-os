@@ -4,6 +4,10 @@ static unsigned window_metrics144(wui_metrics144*out){int64_t status=ui_call144(
 static HANDLE MS f_GetDesktopWindow(void){wui_metrics144 metrics;return window_metrics144(&metrics)?DESKTOP_HANDLE148:0;}
 #ifdef ENGINE_M14
 #define WINDOW_STATION1411 UINT64_C(0x5753540000000001)
+static int MS f_InSendMessage(void){
+ // The window dispatcher accepts synchronous sends only on the owning thread.
+ return 0;
+}
 static HANDLE MS f_GetProcessWindowStation(void){
  wui_metrics144 metrics;
  if(!window_metrics144(&metrics)){last8(6);return 0;}
