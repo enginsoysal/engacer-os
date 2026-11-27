@@ -79,6 +79,7 @@ def notification_probe(out):
                "SearchPathW GetNLSVersionEx GetSystemDefaultLCID SetNamedPipeHandleState TransactNamedPipe "
                "CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatus "
                "GetThreadLocale SetThreadLocale FlushProcessWriteBuffers ProcessIdToSessionId "
+               "GetOverlappedResult DeleteFileW "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "

@@ -597,6 +597,15 @@ static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
    case W8_FILE_COPY148:return d||e?-87:file_copy148((unsigned)slot,c);
    case W8_FILE_WRITE148:return e||d>UINT32_MAX?-87:file_write_large148((unsigned)slot,c,(unsigned)d);
+   case W8_FILE_READ_AT1411:case W8_FILE_WRITE_AT1411:{
+    if(d>4096)return -87;
+    uint64_t saved=grant->position;
+    grant->position=e;
+    int64_t count=b==W8_FILE_READ_AT1411?file_read143((unsigned)slot,c,(unsigned)d):
+                                         file_write143((unsigned)slot,c,(unsigned)d);
+    grant->position=saved;
+    return count;
+   }
 #endif
    case 12:case 13:return d||e?-87:file_lock_call143(f,(unsigned)slot,a,c,b==13);
    default:return -50;

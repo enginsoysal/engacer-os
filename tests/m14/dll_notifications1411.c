@@ -801,7 +801,28 @@ static void check_process_session(void){
     if(ProcessIdToSessionId(0xffffffffu,&session)||GetLastError()!=87)
         ExitProcess(234);
 }
+typedef struct {uintptr_t status,bytes;unsigned offset,offset_high;Handle event;} FileOverlapped;
+__declspec(dllimport) int GetOverlappedResult(Handle,FileOverlapped *,unsigned *,int);
+__declspec(dllimport) int DeleteFileW(const uint16_t *);
+static void check_overlapped_file(void){
+    static const uint16_t path[]=u"overlapped-fixture-5d0e.bin";
+    Handle file=CreateFileW(path,0xc0000000u,0,0,2,0x40000080u,0);
+    Handle event=CreateEventW(0,1,0,0);
+    if(file==(Handle)(uintptr_t)-1||!event)ExitProcess(235);
+    FileOverlapped write={.offset=5,.event=event};
+    unsigned bytes=0;
+    if(!WriteFile(file,"ABC",3,0,&write)&&GetLastError()!=997)ExitProcess(236);
+    if(!GetOverlappedResult(file,&write,&bytes,1)||bytes!=3||
+       WaitForSingleObject(event,0))ExitProcess(237);
+    FileOverlapped read={.offset=6,.event=event};
+    char buffer[4]={0};
+    if(!ReadFile(file,buffer,sizeof(buffer),0,&read)&&GetLastError()!=997)ExitProcess(238);
+    if(!GetOverlappedResult(file,&read,&bytes,1)||bytes!=2||
+       buffer[0]!='B'||buffer[1]!='C'||!CloseHandle(file)||!CloseHandle(event)||
+       !DeleteFileW(path))ExitProcess(239);
+}
 void entry(void) {
+    check_overlapped_file();
     check_process_session();
     FlushProcessWriteBuffers();
     check_thread_locale();

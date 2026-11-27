@@ -299,6 +299,62 @@ static int MS f_VariantCopy(void*out,const void*in){if(!out||!in)return (int)0x8
 static int64_t file_api143(HANDLE handle,unsigned operation,uint64_t a,uint64_t b){
  int64_t result=(int64_t)sys8(W8_SYS_FILE_OP143,handle,operation,a,b,0);if(result<0)last8((unsigned)-result);return result;
 }
+typedef struct {uint64_t internal,high;uint32_t offset,offset_high;uint64_t event;} overlapped143;
+#ifdef ENGINE_M14
+static int MS f_SetEvent(HANDLE handle);
+static int MS f_ResetEvent(HANDLE handle);
+
+static int file_overlapped1411(HANDLE handle,void *buffer,unsigned size,unsigned *transferred,
+                               overlapped143 *overlapped,unsigned write){
+ if((handle&UINT64_C(0xfffffffff0000000))!=W8_FILE_TAG143){last8(50);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)overlapped,sizeof(*overlapped),3,0,0)||
+    (transferred&&sys8(W8_SYS_ACCESS,(uintptr_t)transferred,sizeof(*transferred),2,0,0))||
+    (size&&sys8(W8_SYS_ACCESS,(uintptr_t)buffer,size,write?1:2,0,0))){
+  last8(998);return 0;
+ }
+ if(transferred)*transferred=0;
+ uint64_t start=((uint64_t)overlapped->offset_high<<32)|overlapped->offset;
+ if(size>UINT64_MAX-start){last8(87);return 0;}
+ HANDLE event=overlapped->event;
+ if(event&&!f_ResetEvent(event))return 0;
+ unsigned total=0,error=0;
+ do{
+  unsigned chunk=size-total;
+  if(chunk>4096)chunk=4096;
+  int64_t count=(int64_t)sys8(W8_SYS_FILE_OP143,handle,
+                             write?W8_FILE_WRITE_AT1411:W8_FILE_READ_AT1411,
+                             (uintptr_t)buffer+total,chunk,start+total);
+  if(count<0){error=(unsigned)-count;break;}
+  total+=(unsigned)count;
+  if((unsigned)count<chunk){
+   if(!total)error=write?29:38;
+   break;
+  }
+ }while(total<size);
+ overlapped->high=total;
+ overlapped->internal=error?0xc0070000u|error:0;
+ if(transferred)*transferred=total;
+ if(event)f_SetEvent(event);
+ if(error){last8(error);return 0;}
+ return 1;
+}
+
+static int MS f_GetOverlappedResult(HANDLE handle,const overlapped143 *overlapped,
+                                     unsigned *transferred,int wait){
+ (void)wait;
+ if(!overlapped||!transferred){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)overlapped,sizeof(*overlapped),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)transferred,sizeof(*transferred),2,0,0)){
+  last8(998);return 0;
+ }
+ if(file_api143(handle,4,0,0)<0)return 0;
+ unsigned status=(unsigned)overlapped->internal;
+ if(status==0x103){last8(996);return 0;}
+ *transferred=(unsigned)overlapped->high;
+ if(status){last8((status>>16)==0xc007?status&0xffff:31);return 0;}
+ return 1;
+}
+#endif
 static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,void*security,unsigned creation,unsigned flags,HANDLE template){
  if(security||template){last8(50);return UINT64_MAX;}if(access&~0xc0030180u||share&~7u){last8(87);return UINT64_MAX;}
 #ifdef ENGINE_M14
@@ -310,7 +366,11 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
   return status<0?UINT64_MAX:(HANDLE)status;
  }
 #endif
- if(flags&~0x1c0000a7u){last8(50);return UINT64_MAX;}if(flags&0x08000000u){last8(50);return UINT64_MAX;}
+ unsigned allowed_flags=0x1c0000a7u;
+#ifdef ENGINE_M14
+ allowed_flags|=0x40000000u;
+#endif
+ if(flags&~allowed_flags){last8(50);return UINT64_MAX;}if(flags&0x08000000u){last8(50);return UINT64_MAX;}
  /* READ_CONTROL grants no data I/O. RANDOM_ACCESS is an advisory cache hint. */
  w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040000a7u};
  if(!nativepath8(name,request.path))return UINT64_MAX;
@@ -319,6 +379,9 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  last8(exists&&(creation==2||creation==4)?183:0);return (HANDLE)result;
 }
 static int MS f_ReadFile(HANDLE h,void*out,unsigned size,unsigned*got,void*overlapped){
+#ifdef ENGINE_M14
+ if(overlapped)return file_overlapped1411(h,out,size,got,overlapped,0);
+#endif
  if(got)*got=0;if(!got||overlapped){last8(87);return 0;}
 #ifdef ENGINE_M14
  if(pipe_handle147(h))return pipe_read147(h,out,size,got);
@@ -328,6 +391,9 @@ static int MS f_ReadFile(HANDLE h,void*out,unsigned size,unsigned*got,void*overl
  if(!size&&file_api143(h,1,(uint64_t)(uintptr_t)out,0)<0)return 0;*got=total;return 1;
 }
 static int MS f_WriteFile(HANDLE h,const void*in,unsigned size,unsigned*written,void*overlapped){
+#ifdef ENGINE_M14
+ if(overlapped)return file_overlapped1411(h,(void *)in,size,written,overlapped,1);
+#endif
  if(written)*written=0;if(!written||overlapped){last8(87);return 0;}
 #ifdef ENGINE_M14
  if(pipe_handle147(h))return pipe_write147(h,in,size,written);
@@ -348,7 +414,6 @@ static unsigned MS f_GetFileSize(HANDLE h,unsigned*high){int64_t result=file_api
 static int MS f_GetFileSizeEx(HANDLE h,uint64_t*out){if(!out){last8(87);return 0;}int64_t result=file_api143(h,4,0,0);if(result<0)return 0;*out=(uint64_t)result;return 1;}
 static int MS f_SetEndOfFile(HANDLE h){return file_api143(h,5,0,0)>=0;}
 static int MS f_FlushFileBuffers(HANDLE h){return file_api143(h,6,0,0)>=0;}
-typedef struct {uint64_t internal,high;uint32_t offset,offset_high;uint64_t event;} overlapped143;
 static int MS f_LockFileEx(HANDLE h,unsigned flags,unsigned reserved,unsigned low,unsigned high,overlapped143*overlapped){
  if(!overlapped||reserved||(flags&~3u)){last8(87);return 0;}if(overlapped->event){last8(50);return 0;}
  w8_file_lock_request143 request={.offset=((uint64_t)overlapped->offset_high<<32)|overlapped->offset,.length=((uint64_t)high<<32)|low,.flags=flags};return file_api143(h,12,(uint64_t)&request,0)>=0;
@@ -968,6 +1033,7 @@ static const api8 api8_table[]={
  API8(EnumCalendarInfoExW,1),API8(GetCalendarInfoW,1),API8(GetNLSVersionEx,1),
  API8(GetThreadLocale,1),API8(SetThreadLocale,1),
  API8(FlushProcessWriteBuffers,1),API8(ProcessIdToSessionId,1),
+ API8(GetOverlappedResult,1),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
