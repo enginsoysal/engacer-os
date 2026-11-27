@@ -55,9 +55,9 @@ static HANDLE MS f_CreateNamedPipeW(const WCHAR *name,unsigned access,unsigned m
  (void)output;
  (void)input;
  (void)timeout;
- wpipe_named1411 request={.access=access&3u};
+ wpipe_named1411 request={.access=access&3u,.mode=mode&6u};
  unsigned error=named_pipe_name1411(name,&request);
- if(!error&&(access&~0x80003u||mode&~8u||instances!=1||security))error=50;
+ if(!error&&(access&~0x80003u||mode&~14u||instances!=1||security))error=50;
  if(error){last8(error);return UINT64_MAX;}
  int64_t status=pipe_api147(WPIPE_NAMED_CREATE1411,(uintptr_t)&request,0,0);
  return status<0?UINT64_MAX:(HANDLE)status;
@@ -967,7 +967,7 @@ static const api8 api8_table[]={
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),
- API8(PeekNamedPipe,1),
+ API8(PeekNamedPipe,1),API8(SetNamedPipeHandleState,1),API8(TransactNamedPipe,1),
  API8(FlushViewOfFile,1),
  API8(SearchPathW,1),
  API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),

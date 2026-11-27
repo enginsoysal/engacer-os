@@ -3,15 +3,15 @@
 #define PIPE_OBJECTS147 32u
 #define PIPE_CAPACITY147 3968u
 typedef struct {unsigned readers,writers,head,count;uint8_t data[PIPE_CAPACITY147];} pipe_object147;
-typedef struct {uint64_t handle;unsigned object,kind,access,inherit;} pipe_cap147;
+typedef struct {uint64_t handle;unsigned object,kind,access,inherit,message_read;} pipe_cap147;
 typedef struct {pipe_cap147 caps[32];unsigned count;} pipe_process147;
 _Static_assert(sizeof(pipe_object147)<=4096&&sizeof(pipe_process147)<=4096,"Pipe state exceeds one lazy page");
 static pipe_object147*pipe_objects147[PIPE_OBJECTS147];static pipe_process147*pipe_processes147[SPACES142];static uint32_t pipe_generation147;
 static uint64_t pipe_waits147,pipe_wakes147;
-typedef struct {unsigned head,count;uint8_t data[1536];} named_ring1411;
+typedef struct {unsigned head,count,payload;uint8_t data[1536];} named_ring1411;
 typedef struct {
  char name[256],owner[256];
- unsigned server,client,connected,access;
+ unsigned server,client,connected,access,message;
  named_ring1411 rings[2];
 } named_pipe1411;
 static named_pipe1411 *named_pipes1411[PIPE_OBJECTS147];
@@ -23,7 +23,7 @@ static pipe_cap147*pipe_find147(unsigned process,uint64_t handle){if(process>=SP
 static void pipe_trim147(unsigned process){pipe_process147*p=pipe_processes147[process];if(p&&!p->count){pipe_processes147[process]=0;pipe_free147(p);}}
 static uint64_t pipe_reference147(unsigned process,unsigned object,unsigned kind,unsigned access,unsigned inherit){
  if(process>=SPACES142||!spaces142[process]||pipe_generation147==UINT32_MAX)return 0;pipe_process147*p=pipe_processes147[process];if(!p){p=(void*)(uintptr_t)pipe_page147();if(!p)return 0;pipe_processes147[process]=p;}
- unsigned slot=0;while(slot<32&&p->caps[slot].handle)++slot;if(slot==32)return 0;uint64_t handle=WPIPE_TAG147|((uint64_t)++pipe_generation147<<8)|slot;p->caps[slot]=(pipe_cap147){handle,object,kind,access,inherit};++p->count;if(kind==1)++pipe_objects147[object]->readers;else if(kind==2)++pipe_objects147[object]->writers;else if(kind==3)++named_pipes1411[object]->server;else ++named_pipes1411[object]->client;return handle;
+ unsigned slot=0;while(slot<32&&p->caps[slot].handle)++slot;if(slot==32)return 0;uint64_t handle=WPIPE_TAG147|((uint64_t)++pipe_generation147<<8)|slot;p->caps[slot]=(pipe_cap147){handle,object,kind,access,inherit,0};++p->count;if(kind==1)++pipe_objects147[object]->readers;else if(kind==2)++pipe_objects147[object]->writers;else if(kind==3)++named_pipes1411[object]->server;else ++named_pipes1411[object]->client;return handle;
 }
 static unsigned pipe_close147(unsigned process,uint64_t handle){
  pipe_cap147 *cap=pipe_find147(process,handle);
@@ -52,7 +52,8 @@ static int pipe_ready147(unsigned process,thread142*t){
   unsigned read=t->wait_count==WPIPE_READ147;
   named_ring1411 *ring=pipe->rings+((cap->kind==3)==read);
   return !pipe->connected||!pipe->server||!pipe->client||
-         (read?ring->count!=0:ring->count<sizeof(ring->data));
+         (read?ring->count!=0:t->wait_count==WPIPE_NAMED_MESSAGE_WRITE1411?
+          !ring->count:ring->count<sizeof(ring->data));
  }
  pipe_object147 *o=pipe_objects147[cap->object];
  return t->wait_count==WPIPE_READ147?o->count||!o->writers:o->count<PIPE_CAPACITY147||!o->readers;
@@ -88,6 +89,7 @@ static int64_t pipe_call147(uint64_t operation,uint64_t a,uint64_t b,uint64_t c,
  if(operation==WPIPE_CLOSE147)return b||c?-87:-(int64_t)pipe_close147(process,a);
  if(operation==WPIPE_QUERY147)return b||c?-87:(int64_t)cap->inherit;
  if(cap->kind>=3)return named_pipe_io1411(cap,(unsigned)operation,b,c,f);
+ if(operation==WPIPE_NAMED_MODE1411||operation==WPIPE_NAMED_TRANSACTION_CHECK1411)return -6;
  if(operation==WPIPE_FLAGS147){if(b&~1u||c&~1u)return -87;cap->inherit=(cap->inherit&~(unsigned)b)|((unsigned)c&(unsigned)b);return 0;}
  if(operation==WPIPE_PEEK1411){
   if(cap->kind!=1||!(cap->access&1))return -5;

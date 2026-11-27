@@ -506,6 +506,41 @@ static void check_pipe_peek(void) {
 __declspec(dllimport) Handle CreateNamedPipeW(const uint16_t *,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,const void *);
 __declspec(dllimport) int ConnectNamedPipe(Handle,void *);
 __declspec(dllimport) int DisconnectNamedPipe(Handle);
+__declspec(dllimport) int SetNamedPipeHandleState(Handle,const unsigned *,const unsigned *,const unsigned *);
+__declspec(dllimport) int TransactNamedPipe(Handle,const void *,unsigned,void *,unsigned,unsigned *,void *);
+static unsigned transaction_server(void *context){
+    Handle server=(Handle)(uintptr_t)context;
+    char request[4];
+    unsigned bytes;
+    if(!ReadFile(server,request,sizeof(request),&bytes,0)||bytes!=4||
+       request[0]!='p'||request[3]!='g'||
+       !WriteFile(server,"reply",5,&bytes,0)||bytes!=5)
+        ExitProcess(220);
+    return 0;
+}
+static void check_pipe_transaction(void){
+    static const uint16_t name[]=u"\\\\.\\pipe\\engacer-transaction-73efc2a5";
+    Handle server=CreateNamedPipeW(name,3,6,1,512,512,50,0);
+    if(server==(Handle)(uintptr_t)-1)ExitProcess(221);
+    Handle client=CreateFileW(name,0xc0000000u,0,0,3,0,0);
+    unsigned bytes,mode=2;
+    char reply[3];
+    if(client==(Handle)(uintptr_t)-1||!SetNamedPipeHandleState(client,&mode,0,0))
+        ExitProcess(222);
+    Handle thread=CreateThread(0,0,transaction_server,(void *)(uintptr_t)server,0,0);
+    if(!thread||TransactNamedPipe(client,"ping",4,reply,2,&bytes,0)||
+       GetLastError()!=234||bytes!=2||reply[0]!='r'||reply[1]!='e')
+        ExitProcess(223);
+    unsigned available,left;
+    if(!PeekNamedPipe(client,reply,1,&bytes,&available,&left)||
+       bytes!=1||available!=3||left!=2||reply[0]!='p'||
+       !ReadFile(client,reply,sizeof(reply),&bytes,0)||bytes!=3||
+       reply[0]!='p'||reply[1]!='l'||reply[2]!='y')
+        ExitProcess(224);
+    if(WaitForSingleObject(thread,4000)||!CloseHandle(thread)||
+       !CloseHandle(client)||!DisconnectNamedPipe(server)||!CloseHandle(server))
+        ExitProcess(225);
+}
 static void check_named_pipe(void) {
     static const uint16_t name[]=u"\\\\.\\pipe\\engacer-native-test-f0c11273";
     Handle server=CreateNamedPipeW(name,3,8,1,512,512,50,0);
@@ -728,6 +763,7 @@ void entry(void) {
     check_memory_notification();
     check_threadpool_timer();
     check_named_pipe();
+    check_pipe_transaction();
     check_pipe_peek();
     check_virtual_lock();
     check_job_query();

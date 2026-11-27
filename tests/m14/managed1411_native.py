@@ -76,7 +76,7 @@ def notification_probe(out):
                "EnumTimeFormatsW EnumCalendarInfoExW GetCalendarInfoW "
                "GetDiskFreeSpaceA GetDiskFreeSpaceW "
                "CreateFileMappingW MapViewOfFile FlushViewOfFile UnmapViewOfFile "
-               "SearchPathW GetNLSVersionEx GetSystemDefaultLCID "
+               "SearchPathW GetNLSVersionEx GetSystemDefaultLCID SetNamedPipeHandleState TransactNamedPipe "
                "FindFirstFileExA FindNextFileA FindClose "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "
