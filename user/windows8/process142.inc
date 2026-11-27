@@ -98,6 +98,12 @@ static int MS f_IsThreadAFiber(void){
  // The runtime currently exposes threads only.
  return 0;
 }
+static int MS f_Beep(unsigned frequency,unsigned duration){
+ (void)duration;
+ // The HDA playback path currently accepts PCM files.
+ last8(frequency<37||frequency>32767?87:50);
+ return 0;
+}
 static int MS f_GetThreadTimes(HANDLE thread,void *created,void *exited,
                                void *kernel,void *user){
  void *outputs[]={created,exited,kernel,user};

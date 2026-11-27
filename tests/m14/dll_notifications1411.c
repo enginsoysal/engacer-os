@@ -892,8 +892,10 @@ static void check_signal_wait(void){
         ExitProcess(253);
 }
 __declspec(dllimport) int IsThreadAFiber(void);
+__declspec(dllimport) int Beep(unsigned,unsigned);
 __declspec(dllimport) int GetThreadTimes(Handle,void *,void *,void *,void *);
 void entry(void) {
+    if(!Beep(1,1)&&GetLastError()!=87)ExitProcess(256);
     Handle timed=CreateThread(0,0,context_worker,0,0,0);
     uint64_t created,exited,kernel,user;
     if(!timed||WaitForSingleObject(timed,4000)||
