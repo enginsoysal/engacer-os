@@ -48,7 +48,8 @@ def notification_probe(out):
                "QueryActCtxW GetModuleHandleW "
                "GetProcessHeap HeapCreate HeapDestroy HeapAlloc HeapFree HeapValidate "
                "GetSystemDefaultLCID GetUserDefaultLCID GetSystemDefaultLangID GetUserDefaultLangID "
-               "GetWindowsDirectoryW GetSystemDirectoryW SetLastError HeapSetInformation")
+               "GetWindowsDirectoryW GetSystemDirectoryW SetLastError HeapSetInformation "
+               "GetConsoleCP GetConsoleOutputCP GetConsoleMode WriteConsoleW ReadConsoleW")
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(imports.split()) + "\n",
                           encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}", f"/out:{lib}"],
@@ -184,6 +185,7 @@ def main():
         assert "Unsupported import: KERNEL32.dll!HeapValidate" not in shim_output
         assert "Unsupported import: KERNEL32.dll!GetSystemDefaultLCID" not in shim_output
         assert "Unsupported import: KERNEL32.dll!HeapSetInformation" not in shim_output
+        assert "Unsupported import: KERNEL32.dll!GetConsoleCP" not in shim_output
         (out / "framework-serial.log").write_text(guest.log(), encoding="utf-8")
 
     notify_dll, notify_app = notification_probe(out)
@@ -204,7 +206,8 @@ def main():
         notify_state, notify_message, notify_output = output(guest)
         assert notify_state[0] == 2 and notify_state[2] == 0, (
             notify_state, notify_message, notify_output)
-        assert "M1411_HEAP_POLICY_AND_PROCESS_APIS_PASS" in notify_output, notify_output
+        assert "M1411_CONSOLE_AND_PROCESS_APIS_PASS" in notify_output, notify_output
+        assert "CP: \u00e9 \U0001f600" in notify_output, notify_output
         (out / "notify-serial.log").write_text(guest.log(), encoding="utf-8")
 
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],

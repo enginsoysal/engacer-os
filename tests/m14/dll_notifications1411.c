@@ -26,6 +26,11 @@ __declspec(dllimport) unsigned GetWindowsDirectoryW(uint16_t *, unsigned);
 __declspec(dllimport) unsigned GetSystemDirectoryW(uint16_t *, unsigned);
 __declspec(dllimport) void SetLastError(unsigned);
 __declspec(dllimport) Handle GetProcessHeap(void);
+__declspec(dllimport) unsigned GetConsoleCP(void);
+__declspec(dllimport) unsigned GetConsoleOutputCP(void);
+__declspec(dllimport) int GetConsoleMode(Handle, unsigned *);
+__declspec(dllimport) int WriteConsoleW(Handle, const uint16_t *, unsigned, unsigned *, void *);
+__declspec(dllimport) int ReadConsoleW(Handle, uint16_t *, unsigned, unsigned *, void *);
 __declspec(dllimport) Handle HeapCreate(unsigned, uint64_t, uint64_t);
 __declspec(dllimport) int HeapDestroy(Handle);
 __declspec(dllimport) void *HeapAlloc(Handle, unsigned, uint64_t);
@@ -115,7 +120,21 @@ static void check_heap(void) {
         !HeapFree(private_heap, 0, c) || !HeapValidate(private_heap, 0, 0) ||
         !HeapDestroy(private_heap)) ExitProcess(55);
 }
+static void check_console(void) {
+    static const uint16_t message[] = {'C','P',':',' ',0x00e9,' ',0xd83d,0xde00,'\n'};
+    Handle output = GetStdHandle(-11);
+    unsigned mode, written = 0;
+    if (GetConsoleMode(output, &mode)) {
+        if (!GetConsoleCP() || !GetConsoleOutputCP() ||
+            !WriteConsoleW(output, message, sizeof(message) / sizeof(message[0]), &written, 0) ||
+            written != sizeof(message) / sizeof(message[0])) ExitProcess(31);
+    } else if (WriteConsoleW(output, message, sizeof(message) / sizeof(message[0]), &written, 0) ||
+               !GetLastError()) ExitProcess(32);
+    uint16_t buffer;
+    if (ReadConsoleW(output, &buffer, 1, &written, 0) || !GetLastError()) ExitProcess(33);
+}
 void entry(void) {
+    check_console();
     check_locale_and_directory();
     check_heap();
     check_process_memory();
@@ -130,7 +149,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, 0, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_HEAP_POLICY_AND_PROCESS_APIS_PASS\n";
+    static const char success[] = "M1411_CONSOLE_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
