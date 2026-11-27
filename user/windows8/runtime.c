@@ -58,6 +58,15 @@ static void check_process_heap1411(void){
  if(heap_termination_enabled1411()&&!validate_process_heap1411(0))heap_corruption1411();
 }
 void *alloc8(size_t bytes){lock_enter142(&heap_lock142);check_process_heap1411();void*p=allocate142(bytes);lock_leave142(&heap_lock142);return p;}
+size_t largest_free_heap1411(void){
+ size_t largest=0;
+ lock_enter142(&heap_lock142);
+ check_process_heap1411();
+ for(const block8 *block=heap8;block;block=block->next)
+  if(block->free&&block->size>largest)largest=block->size;
+ lock_leave142(&heap_lock142);
+ return largest;
+}
 size_t allocation_size8(const void*p){size_t result=SIZE_MAX;lock_enter142(&heap_lock142);check_process_heap1411();for(block8*b=heap8;b;b=b->next)if((const void*)(b+1)==p&&!b->free){result=b->size;break;}lock_leave142(&heap_lock142);return result;}
 unsigned validate_process_heap1411(const void *pointer){
  lock_enter142(&heap_lock142);

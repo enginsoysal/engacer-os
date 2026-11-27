@@ -59,6 +59,21 @@ static size_t MS f_HeapSize(HANDLE handle,unsigned flags,const void*p){
  if(flags&~1u){last8(87);return SIZE_MAX;}lock_enter142(&heap_api_lock148);heap148*h=heap_find148(handle);if(h)check_private_heap1411(h);heap_block148*b=h?heap_block_find148(h,p):0;
  size_t result=b?b->size:SIZE_MAX;lock_leave142(&heap_api_lock148);if(!b)last8(h?87:6);return result;
 }
+static size_t MS f_HeapCompact(HANDLE handle,unsigned flags){
+ if(flags&~1u){last8(87);return 0;}
+ if(handle==PROCESS_HEAP144)return largest_free_heap1411();
+ lock_enter142(&heap_api_lock148);
+ heap148 *heap=heap_find148(handle);
+ if(!heap){lock_leave142(&heap_api_lock148);last8(6);return 0;}
+ check_private_heap1411(heap);
+ heap_coalesce148(heap);
+ size_t largest=0;
+ for(const heap_segment148 *segment=heap->segments;segment;segment=segment->next)
+  for(const heap_block148 *block=segment->first;block;block=block->next)
+   if(block->free&&block->size>largest)largest=block->size;
+ lock_leave142(&heap_api_lock148);
+ return largest;
+}
 static unsigned validate_private_heap1411(const heap148 *heap,const void *pointer){
  size_t remaining=heap->committed;
  unsigned found=!pointer;

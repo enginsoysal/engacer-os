@@ -27,6 +27,7 @@ unsigned tid142(void);
 void lock_enter142(lock142*);
 void lock_leave142(lock142*);
 void *alloc8(size_t);
+size_t largest_free_heap1411(void);
 void free8(void*);
 size_t allocation_size8(const void*);
 unsigned validate_process_heap1411(const void*);
