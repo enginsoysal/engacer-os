@@ -18,6 +18,11 @@ __declspec(dllexport) unsigned callback_counts(void) {
 typedef uint64_t Handle;
 typedef unsigned (*Count)(void);
 
+__declspec(dllimport) Handle GetCurrentProcess(void);
+__declspec(dllimport) unsigned GetCurrentProcessId(void);
+__declspec(dllimport) unsigned GetLastError(void);
+__declspec(dllimport) Handle OpenProcess(unsigned, int, unsigned);
+__declspec(dllimport) int ReadProcessMemory(Handle, const void *, void *, uint64_t, uint64_t *);
 __declspec(dllimport) Handle LoadLibraryA(const char *);
 __declspec(dllimport) void *GetProcAddress(Handle, const char *);
 __declspec(dllimport) int DisableThreadLibraryCalls(Handle);
@@ -34,7 +39,23 @@ static unsigned worker(void *context) {
     return 0;
 }
 
+static void check_process_memory(void) {
+    uint64_t source = UINT64_C(0x6ed3ea663c7de3f2);
+    uint64_t result = 0, bytes = 0;
+    if (!ReadProcessMemory(GetCurrentProcess(), &source, &result, sizeof(source), &bytes) ||
+        bytes != sizeof(source) || result != source) ExitProcess(71);
+    Handle read_grant = OpenProcess(0x10, 0, GetCurrentProcessId());
+    Handle query_grant = OpenProcess(0x400, 0, GetCurrentProcessId());
+    if (!read_grant || !query_grant) ExitProcess(72);
+    if (!ReadProcessMemory(read_grant, &source, &result, sizeof(source), 0)) ExitProcess(73);
+    if (ReadProcessMemory(query_grant, &source, &result, sizeof(source), 0) || GetLastError() != 5)
+        ExitProcess(74);
+    if (ReadProcessMemory(read_grant, 0, &result, sizeof(source), &bytes) || bytes != 0)
+        ExitProcess(75);
+    if (!CloseHandle(read_grant) || !CloseHandle(query_grant)) ExitProcess(76);
+}
 void entry(void) {
+    check_process_memory();
     Handle muted = LoadLibraryA(modules[0]);
     Handle enabled = LoadLibraryA(modules[1]);
     if (!muted || !enabled || !DisableThreadLibraryCalls(muted) || DisableThreadLibraryCalls(0))
@@ -45,7 +66,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, 0, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
-    static const char success[] = "M1411_THREAD_CALLBACK_OPT_OUT_PASS\n";
+    static const char success[] = "M1411_PROCESS_READ_AND_THREAD_CALLBACKS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
         written != sizeof(success) - 1) ExitProcess(85);
