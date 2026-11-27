@@ -1,5 +1,43 @@
 /* Pure MAX_PATH shell string operation: no filesystem access or authority. */
 static unsigned pathappend_length148(const WCHAR*s){unsigned n=0;if(!s)return 260;while(n<260&&s[n])++n;return n;}
+static WCHAR *MS f_PathRemoveBackslashW(WCHAR *path){
+ if(!path)return 0;
+ unsigned length=0;
+ for(;length<260;++length){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(path+length),sizeof(*path),1,0,0))return 0;
+  if(!path[length])break;
+ }
+ if(length==260)return 0;
+ if(!length)return path;
+ WCHAR *last=path+length-1;
+ if(*last=='\\'&&length>1&&!(length==3&&path[1]==':')){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)last,sizeof(*last),2,0,0))return 0;
+  *last=0;
+ }
+ return last;
+}
+static WCHAR *MS f_StrChrW(const WCHAR *text,WCHAR match){
+ if(!text)return 0;
+ while(*text&&*text!=match)++text;
+ return *text==match?(WCHAR *)text:0;
+}
+static int MS f_StrCmpNW(const WCHAR *a,const WCHAR *b,int count){
+ while(count>0){
+  if(*a!=*b)return (int)*a-(int)*b;
+  if(!*a)return 0;
+  ++a;++b;--count;
+ }
+ return 0;
+}
+static int MS f_StrToIntW(const WCHAR *text){
+ if(!text)return 0;
+ while(*text==' '||(*text>='\t'&&*text<='\r'))++text;
+ unsigned negative=*text=='-';
+ if(*text=='-'||*text=='+')++text;
+ uint32_t value=0;
+ while(*text>='0'&&*text<='9')value=value*10+(*text++-'0');
+ return (int32_t)(negative?0u-value:value);
+}
 static WCHAR *MS f_PathFindExtensionW(WCHAR *path){
  if(!path)return 0;
  WCHAR *extension=0;

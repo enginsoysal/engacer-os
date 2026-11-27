@@ -1342,6 +1342,7 @@ static const api8 api8_table[]={
  API8(GetProcessWindowStation,4),API8(GetUserObjectInformationW,4),
  API8(InSendMessage,4),
  API8(PathAddBackslashW,20),
+ API8(PathRemoveBackslashW,20),API8(StrChrW,20),API8(StrCmpNW,20),API8(StrToIntW,20),
  API8(UrlUnescapeW,20),API8(StrCmpW,20),API8(StrStrW,20),API8(UrlCombineW,20),
  API8(PathIsURLW,20),API8(PathFindExtensionW,20),API8(PathRemoveExtensionW,20),
  API8(UrlGetPartW,20),
