@@ -28,6 +28,34 @@ void entry(void) {
 static const char *volatile shim = "mscoree.dll";
 
 void entry(void) {
-    ExitProcess(LoadLibraryA(shim) ? 0 : GetLastError());
+    Handle module = LoadLibraryA(shim);
+    if (!module) ExitProcess(GetLastError());
+#ifdef TRACE_HOSTING
+    __declspec(dllimport) void *GetProcAddress(Handle,const char *);
+    typedef struct {uint32_t a;uint16_t b,c;uint8_t d[8];} Guid;
+    typedef unsigned (*Create)(const Guid *,const Guid *,void **);
+    static const Guid clsid = {0x9280188d,0x0e8e,0x4867,{0xb3,0x0c,0x7f,0xa8,0x38,0x84,0xe8,0xde}};
+    static const Guid iid = {0xd332db9e,0xb9b3,0x4125,{0x82,0x07,0xa1,0x48,0x84,0xf5,0x32,0x16}};
+    Create create = (Create)GetProcAddress(module,"CLRCreateInstance");
+    if (!create) ExitProcess(92);
+    static const char begin[] = "M1411_CLR_CREATE_INSTANCE_ENTER\n";
+    unsigned written;
+    if (!WriteFile(GetStdHandle(-11),begin,sizeof(begin)-1,&written,0)) ExitProcess(93);
+    void *meta_host = 0;
+    unsigned result = create(&clsid,&iid,&meta_host);
+    char report[] = "M1411_CLR_CREATE_INSTANCE_HRESULT=00000000\n";
+    static const char hex[] = "0123456789abcdef";
+    for (unsigned i=0;i<8;++i)
+        report[sizeof(report)-3-i]=hex[(result>>(i*4))&15];
+    if (!WriteFile(GetStdHandle(-11),report,sizeof(report)-1,&written,0)) ExitProcess(94);
+    if (!(result&0x80000000u) && meta_host) {
+        typedef unsigned (*Release)(void *);
+        void **vtable = *(void ***)meta_host;
+        ((Release)vtable[2])(meta_host);
+    }
+    ExitProcess(result);
+#else
+    ExitProcess(0);
+#endif
 }
 #endif

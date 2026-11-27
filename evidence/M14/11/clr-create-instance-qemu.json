@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "source_commit": "2e91523ac5b61631edb77adbaff92823b39ce2e1",
+  "build_id": "2ed3ca4389610890d3fadbba0607f7f0",
+  "iso_sha256": "48505379fc158420d3e8ee16c74ff81319eb0347469c7e89ce44d3693c82f907",
+  "observer_sha256": "a71149134cc1a6d536b9684524d54a54df93ad10f7adfa4bb9754f75d12155f0",
+  "fixture_sha256": "25d61e9e824d1be509762c2789b6d375725bb30af1eec693c9a9d0fa9aa82767",
+  "windows_exit_status": 37,
+  "inspection": "Inspection only: CLR header present. Use runtime configuration and activation evidence to identify the required runtime. No app code was executed.\n",
+  "execution_status": 1,
+  "execution_message": "This Windows image requires CLR activation, which is not available.",
+  "execution_output": "\nEngacer OS: This Windows image requires CLR activation, which is not available.\n",
+  "malformed_directory_message": "The Windows CLR directory is invalid.",
+  "optional_probe_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=2196258531\nRunning the original Windows executable in a protected process.\n\nM1411_OPTIONAL_CLR_PROBE_CONTINUED\n",
+  "framework_shim_sha256": "07f1ea065c452d37da2ad56ce505184e41947c42a560d8235276e0fb8b758701",
+  "framework_shim_attach_status": 0,
+  "framework_shim_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=3830089770\nRunning the original Windows executable in a protected process.\n\nMapped original image: mscoree.dll bytes=446464 source-fnv32=3367087815\n",
+  "framework_hosting_exit_status": 1,
+  "framework_hosting_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=2552419993\nRunning the original Windows executable in a protected process.\n\nMapped original image: mscoree.dll bytes=446464 source-fnv32=3367087815\nM1411_CLR_CREATE_INSTANCE_ENTER\nUnavailable Win32 API caller=0x0000000110026310 main=0x0000000110000000\nABI GPR arguments: 0x000000011008a000 0x000000010a7ff4a0 0x0000000000000030 0x00000000000000e8\n\nEngacer OS: Required Windows API is unavailable; see the call-site diagnostic.\n",
+  "thread_notification_output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=551130939\nRunning the original Windows executable in a protected process.\n\nCP: \u00e9 \ud83d\ude00\nMapped original image: NoThreadCallbacks.dll bytes=20480 source-fnv32=1425483869\nMapped original image: ThreadCallbacks.dll bytes=20480 source-fnv32=1425483869\nM1411_MUTEX_AND_PROCESS_APIS_PASS\nM1411_STACK_GUARANTEE_OVERFLOW_HANDLED\n"
+}

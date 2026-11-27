@@ -22,11 +22,11 @@ def optional_probe(out, compiler, source):
     lib = out / "kernel32.lib"
     exe = out / "optional.exe"
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nLoadLibraryA\nGetLastError\n"
-                          "ExitProcess\nGetStdHandle\nWriteFile\n", encoding="ascii")
+                          "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\n", encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
                     f"/out:{lib}"], check=True)
     launchers = []
-    for flags in ([], ["-DTRACE_FRAMEWORK"]):
+    for flags in ([], ["-DTRACE_FRAMEWORK"], ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING"]):
         subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                         "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
                         *flags, "-c", str(ROOT / "tests/m14/clr_probe1411.c"), "-o", str(obj)],
@@ -143,7 +143,7 @@ def main():
         assert "CLR directory is invalid" in invalid_message + invalid_text
         (out / "serial.log").write_text(guest.log(), encoding="utf-8")
 
-    dll, launcher, framework_probe = optional_probe(out, compiler, source)
+    dll, launcher, framework_probe, hosting_probe = optional_probe(out, compiler, source)
     volume = StoppedDisk(disk, library())
     try:
         volume.put(product + "/Managed.dll", dll)
@@ -183,6 +183,29 @@ def main():
         assert "Mapped original image: mscoree.dll" in shim_output, shim_output
         (out / "framework-serial.log").write_text(guest.log(), encoding="utf-8")
 
+    volume = StoppedDisk(disk, library())
+    try:
+        volume.put(product + "/7z.exe", hosting_probe)
+    finally:
+        volume.close()
+
+    with boot("framework-hosting") as guest:
+        pointer = desktop(guest)
+        start = len(guest.log())
+        pointer.desktop(12005, True, settle=False)
+        import time
+        deadline = time.monotonic() + 180
+        while time.monotonic() < deadline:
+            if any(line in guest.log()[start:] for line in ("M8_JOB_DONE", "M8_JOB_FAILED")):
+                break
+            time.sleep(.1)
+        else:
+            raise TimeoutError("Framework hosting did not exit")
+        pointer.drain()
+        host_state, host_message, host_output = output(guest)
+        assert "M1411_CLR_CREATE_INSTANCE_ENTER" in host_output, (host_state, host_message, host_output)
+        (out / "hosting-serial.log").write_text(guest.log(), encoding="utf-8")
+
     notify_dll, notify_app = notification_probe(out)
     volume = StoppedDisk(disk, library())
     try:
@@ -217,6 +240,8 @@ def main():
               "framework_shim_sha256": hashlib.sha256(framework_shim).hexdigest(),
               "framework_shim_attach_status": shim_state[2],
               "framework_shim_output": shim_output,
+              "framework_hosting_exit_status": host_state[2],
+              "framework_hosting_output": host_output,
               "thread_notification_output": notify_output}
     result = json.dumps(report, indent=2) + "\n"
     (out / "results.json").write_text(result, encoding="utf-8")
