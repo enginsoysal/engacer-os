@@ -120,6 +120,14 @@ static int observe_runtime_exception(RuntimeExceptionPointers *pointers) {
            read_throw_data(object,data,sizeof(data))){
             char status[]="M1411_CPP_OBJECT_WORD4=00000000\n";
             report_hresult(status,sizeof(status)-1,data[4]);
+            if(record->arguments[2]-observed_clr_base==0x908a68){
+                /* EEFileLoadException::GetHR in the recorded CLR image. */
+                uint32_t hresult;
+                if(read_throw_data(object+0x40,&hresult,sizeof(hresult))){
+                    char file_status[]="M1411_FILE_LOAD_HRESULT=00000000\n";
+                    report_hresult(file_status,sizeof(file_status)-1,hresult);
+                }
+            }
         }
     }
     char report[]="M1411_CPP_THROW_PC=0000000000000000 IMAGE=0000000000000000\n";
