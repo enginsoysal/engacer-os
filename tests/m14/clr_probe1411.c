@@ -53,6 +53,13 @@ __declspec(dllimport) unsigned RemoveVectoredExceptionHandler(void *);
 __declspec(dllimport) Handle GetModuleHandleW(const uint16_t *);
 __declspec(dllimport) void *GetProcAddress(Handle,const char *);
 static uint64_t observed_clr_base;
+__declspec(dllimport) Handle GetCurrentProcess(void);
+__declspec(dllimport) int ReadProcessMemory(Handle,const void *,void *,uint64_t,uint64_t *);
+static int read_throw_data(uint64_t address,void *out,uint64_t size){
+    uint64_t read=0;
+    return ReadProcessMemory(GetCurrentProcess(),(const void *)(uintptr_t)address,out,size,&read)
+        && read==size;
+}
 #ifdef TRACE_MANAGED_METHOD
 __declspec(dllimport) unsigned GetFullPathNameW(const uint16_t *,unsigned,uint16_t *,uint16_t **);
 static unsigned execute_managed_method(void *host,void **vtable) {
@@ -93,6 +100,15 @@ static int observe_runtime_exception(RuntimeExceptionPointers *pointers) {
         return 0;
     }
     if(record->code!=0xe06d7363u) return 0;
+    if(record->count==4&&record->arguments[3]==observed_clr_base){
+        uint64_t object=0;
+        uint32_t data[6];
+        if(read_throw_data(record->arguments[1],&object,sizeof(object))&&object&&
+           read_throw_data(object,data,sizeof(data))){
+            char status[]="M1411_CPP_OBJECT_WORD4=00000000\n";
+            report_hresult(status,sizeof(status)-1,data[4]);
+        }
+    }
     char report[]="M1411_CPP_THROW_PC=0000000000000000 IMAGE=0000000000000000\n";
     static const char hex[]="0123456789abcdef";
     for(unsigned i=0;i<16;++i) {
