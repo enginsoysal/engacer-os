@@ -235,6 +235,8 @@ def main():
     dll, launcher, framework_probe, hosting_probe, registry_probe = optional_probe(out, compiler, source)
     runtime_files = {}
     runtime_system_files = {}
+    gac_identity = Path("assembly/GAC_64/mscorlib/v4.0_4.0.0.0__b77a5c561934e089/mscorlib.dll")
+    gac_core = None
     windows_hosting_output = None
     if "--framework-start" in sys.argv:
         native_reference = out / "framework-start-reference.exe"
@@ -250,7 +252,9 @@ def main():
         assert hashlib.sha256(runtime_files["clr.dll"]).hexdigest() == (
             "121b975d4242a069be2f46e59b661b95c7c468e30c0a9820da1066d8e40df524"), (
                 "The CLR IAT trace requires the recorded runtime image")
-        system32 = Path(os.environ["WINDIR"]) / "System32"
+        windows = Path(os.environ["WINDIR"])
+        gac_core = (windows / "Microsoft.NET" / gac_identity).read_bytes()
+        system32 = windows / "System32"
         runtime_system_files = {
             name: (system32 / name).read_bytes()
             for name in ("vcruntime140_1_clr0400.dll", "vcruntime140_clr0400.dll",
@@ -317,6 +321,12 @@ def main():
         volume.put(framework_dir + "/mscoreei.dll", framework_binary)
         for name, binary in runtime_files.items():
             volume.put(framework_dir + "/" + name, binary)
+        if gac_core is not None:
+            gac_dir = product + "/System/Microsoft.NET"
+            for part in gac_identity.parts[:-1]:
+                gac_dir += "/" + part
+                volume.mkdir(gac_dir)
+            volume.put(gac_dir + "/" + gac_identity.name, gac_core)
         volume.put(product + "/7z.exe", hosting_probe)
     finally:
         volume.close()
@@ -422,6 +432,8 @@ def main():
               },
               "windows_hosting_output": windows_hosting_output,
               "thread_notification_output": notify_output}
+    if gac_core is not None:
+        report["framework_private_gac"] = {gac_identity.as_posix(): hashlib.sha256(gac_core).hexdigest()}
     if managed_method:
         report["managed_method_passed"] = (
             registry_state[2] == 0 and "M1411_MANAGED_METHOD_PASS" in registry_output)
