@@ -700,8 +700,10 @@ static void thread_entry142(uint64_t entry,void*arg){
  unsigned code=((unsigned(MS*)(void*))(uintptr_t)entry)(arg);f_ExitThread(code);
 }
 static HANDLE MS f_CreateThread(void*security,size_t stack,uint64_t entry,void*arg,unsigned flags,unsigned*id){
- if(security||stack>0x100000||!entry||(flags&~4u)){last8(50);return 0;}
- int64_t token=(int64_t)sys8(W8_SYS_THREAD_CREATE,(uint64_t)(uintptr_t)thread_entry142,entry,(uint64_t)(uintptr_t)arg,(flags&4)!=0,0);
+ if(security||stack>0x100000||!entry||(flags&~0x10004u)){last8(50);return 0;}
+ if(id&&sys8(W8_SYS_ACCESS,(uintptr_t)id,sizeof(*id),2,0,0)){last8(998);return 0;}
+ unsigned mode=((flags&4)!=0)|((flags&0x10000u)?2:0);
+ int64_t token=(int64_t)sys8(W8_SYS_THREAD_CREATE,(uintptr_t)thread_entry142,entry,(uintptr_t)arg,mode,stack);
  if(token<0){last8(8);return 0;}if(id)*id=(unsigned)token;return (HANDLE)token;
 }
 static NORETURN void MS f__endthreadex(unsigned code){f_ExitThread(code);}

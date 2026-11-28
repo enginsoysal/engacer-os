@@ -740,12 +740,23 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_OUTPUT:{if(b>4096||user8(a,io8,(unsigned)b,0))return -1;output8((char*)io8,(unsigned)b);return (int64_t)b;}
  case W8_SYS_THREAD_CREATE:{
   /* Runtime trampoline is required to lie in an executable user mapping. */
-  uint64_t*entry=pte8(a,0);if(!entry||!(*entry&1)||(*entry&NX)||d>1)return -1;
+  uint64_t*entry=pte8(a,0);if(!entry||!(*entry&1)||(*entry&NX)||d>3||e>0x100000)return -1;
   unsigned slot=1;while(slot<THREADS142&&threads142[slot].state)++slot;if(slot==THREADS142||generation142>=0x3fffffu)return -1;
-  thread142*t=threads142+slot;uint64_t low=THREAD_STACK142(slot),top=low+0x100000,teb=THREAD_TEB142(slot);
-  if(map8(top-16384,16384,3))return -1;
-  if(map8(teb,8192,3)){for(uint64_t v=top-16384;v<top;v+=4096){uint64_t*p=pte8(v,0);free_owned8(*p&UINT64_C(0x000ffffffffff000));*p=0;--virtual_pages141;}return -1;}
-  memset(t,0,sizeof(*t));t->generation=++generation142;t->state=d?T142_SUSPENDED:T142_READY;t->low=low;t->top=top;t->committed_stack_low=top-16384;t->teb=teb;
+  thread142*t=threads142+slot;
+  uint64_t top=THREAD_STACK142(slot)+0x100000,teb=THREAD_TEB142(slot);
+  uint64_t reserve=(d&2)&&e?(e+65535)&~UINT64_C(65535):0x100000;
+  uint64_t commit=!(d&2)&&e>16384?(e+4095)&~UINT64_C(4095):16384;
+  uint64_t low=top-reserve;
+  if(map8(top-commit,commit,3))return -1;
+  if(map8(teb,8192,3)){
+   for(uint64_t v=top-commit;v<top;v+=4096){
+    uint64_t *p=pte8(v,0);free_owned8(*p&UINT64_C(0x000ffffffffff000));*p=0;--virtual_pages141;
+   }
+   return -1;
+  }
+  memset(t,0,sizeof(*t));t->generation=++generation142;
+  t->state=(d&1)?T142_SUSPENDED:T142_READY;t->low=low;t->top=top;
+  t->committed_stack_low=top-commit;t->teb=teb;
   t->created_time=now8();
   uint64_t id=thread_token142(slot),pid=input8.process_id;
   uint64_t peb=W8_PEB;
