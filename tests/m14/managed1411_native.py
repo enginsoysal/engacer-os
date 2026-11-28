@@ -23,7 +23,7 @@ def optional_probe(out, compiler, source):
     exe = out / "optional.exe"
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nLoadLibraryA\nGetLastError\n"
                           "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\nVirtualProtect\nSetLastError\nSetEnvironmentVariableW\n"
-                          "AddVectoredExceptionHandler\nRemoveVectoredExceptionHandler\nGetModuleHandleW\nGetFullPathNameW\nGetCurrentProcess\nReadProcessMemory\n",
+                          "AddVectoredExceptionHandler\nRemoveVectoredExceptionHandler\nGetModuleHandleW\nGetModuleFileNameW\nGetCurrentProcess\nReadProcessMemory\n",
                           encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
                     f"/out:{lib}"], check=True)

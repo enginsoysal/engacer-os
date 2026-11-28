@@ -65,14 +65,20 @@ static int read_throw_data(uint64_t address,void *out,uint64_t size){
         && read==size;
 }
 #ifdef TRACE_MANAGED_METHOD
-__declspec(dllimport) unsigned GetFullPathNameW(const uint16_t *,unsigned,uint16_t *,uint16_t **);
+__declspec(dllimport) unsigned GetModuleFileNameW(Handle,uint16_t *,unsigned);
 static unsigned execute_managed_method(void *host,void **vtable) {
     typedef unsigned (*Execute)(void *,const uint16_t *,const uint16_t *,const uint16_t *,
                                 const uint16_t *,unsigned *);
     uint16_t assembly[260];
-    unsigned length=GetFullPathNameW(u"Managed.dll",260,assembly,0);
+    unsigned length=GetModuleFileNameW(0,assembly,260);
     if(!length||length>=260) return 104;
+    unsigned directory=length;
+    while(directory&&assembly[directory-1]!=u'\\'&&assembly[directory-1]!=u'/')--directory;
+    static const uint16_t leaf[]=u"Managed.dll";
+    if(!directory||directory+sizeof(leaf)/sizeof(leaf[0])>260)return 104;
+    for(unsigned i=0;i<sizeof(leaf)/sizeof(leaf[0]);++i)assembly[directory+i]=leaf[i];
 #ifdef TRACE_PRIVATE_REGISTRY
+    length=directory+sizeof(leaf)/sizeof(leaf[0])-1;
     trace_path("CLR Managed assembly: ",22,assembly,length,0);
 #endif
     unsigned value=0;
