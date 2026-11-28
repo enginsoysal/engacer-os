@@ -366,6 +366,46 @@ static unsigned MS f_SysStringByteLen(const void*s){return s?*(const uint32_t*)(
 static int MS f_VariantClear(void*v){if(!v)return (int)0x80070057u;if(*(uint16_t*)v==8)f_SysFreeString(*(void**)((uint8_t*)v+8));memset(v,0,16);return 0;}
 static int MS f_VariantCopy(void*out,const void*in){if(!out||!in)return (int)0x80070057u;if(out==in)return 0;f_VariantClear(out);memcpy(out,in,16);if(*(const uint16_t*)in==8){void*s=*(void*const*)((const uint8_t*)in+8);void*copy=f_SysAllocStringByteLen(s,f_SysStringByteLen(s));if(s&&!copy){memset(out,0,16);return (int)0x8007000eu;}*(void**)((uint8_t*)out+8)=copy;}return 0;}
 
+#ifdef ENGINE_M14
+typedef struct {uint16_t reserved;uint8_t scale,sign;uint32_t high;uint64_t low;} decimal1411;
+static int MS f_VarCyFromDec(const decimal1411 *input,int64_t *out){
+ if(!input||!out||sys8(W8_SYS_ACCESS,(uintptr_t)input,sizeof(*input),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return (int)0x80070057u;
+ decimal1411 value=*input;
+ if(value.scale>28||(value.sign&~128u))return (int)0x80070057u;
+ const int overflow=(int)0x8002000au;
+ uint64_t limit=value.sign?UINT64_C(0x8000000000000000):INT64_MAX;
+ uint64_t magnitude=value.low;
+ if(value.scale<4){
+  if(value.high)return overflow;
+  for(unsigned scale=value.scale;scale<4;++scale){
+   if(magnitude>limit/10)return overflow;
+   magnitude*=10;
+  }
+ }else if(value.scale>4){
+  uint32_t limbs[]={(uint32_t)value.low,(uint32_t)(value.low>>32),value.high};
+  unsigned sticky=0,remainder=0;
+  for(unsigned scale=value.scale;scale>4;--scale){
+   sticky|=remainder;
+   remainder=0;
+   for(unsigned i=3;i;--i){
+    uint64_t partial=((uint64_t)remainder<<32)|limbs[i-1];
+    limbs[i-1]=(uint32_t)(partial/10);
+    remainder=(unsigned)(partial%10);
+   }
+  }
+  if(limbs[2])return overflow;
+  magnitude=((uint64_t)limbs[1]<<32)|limbs[0];
+  unsigned round=remainder>5||(remainder==5&&(sticky||(magnitude&1)));
+  if(magnitude>limit||(round&&magnitude==limit))return overflow;
+  magnitude+=round;
+ }else if(value.high)return overflow;
+ if(magnitude>limit)return overflow;
+ *out=value.sign?(int64_t)(UINT64_C(0)-magnitude):(int64_t)magnitude;
+ return 0;
+}
+#endif
+
 static int64_t file_api143(HANDLE handle,unsigned operation,uint64_t a,uint64_t b){
  int64_t result=(int64_t)sys8(W8_SYS_FILE_OP143,handle,operation,a,b,0);if(result<0)last8((unsigned)-result);return result;
 }
@@ -1995,7 +2035,11 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  dll=api_set_target1411(dll);
 #endif
- unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){switch(ordinal){case 2:return f_SysAllocString;case 4:return f_SysAllocStringLen;case 6:return f_SysFreeString;case 7:return f_SysStringLen;case 9:return f_VariantClear;case 10:return f_VariantCopy;case 149:return f_SysStringByteLen;case 150:return f_SysAllocStringByteLen;}if(name){if(equal8(name,"SysAllocString"))return f_SysAllocString;if(equal8(name,"SysAllocStringLen"))return f_SysAllocStringLen;if(equal8(name,"SysFreeString"))return f_SysFreeString;if(equal8(name,"SysStringLen"))return f_SysStringLen;if(equal8(name,"SysStringByteLen"))return f_SysStringByteLen;if(equal8(name,"SysAllocStringByteLen"))return f_SysAllocStringByteLen;if(equal8(name,"VariantClear"))return f_VariantClear;if(equal8(name,"VariantCopy"))return f_VariantCopy;}return guard_lookup145(provider,name,ordinal);}
+ unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){
+#ifdef ENGINE_M14
+ if(ordinal==228||(name&&equal8(name,"VarCyFromDec")))return f_VarCyFromDec;
+#endif
+ switch(ordinal){case 2:return f_SysAllocString;case 4:return f_SysAllocStringLen;case 6:return f_SysFreeString;case 7:return f_SysStringLen;case 9:return f_VariantClear;case 10:return f_VariantCopy;case 149:return f_SysStringByteLen;case 150:return f_SysAllocStringByteLen;}if(name){if(equal8(name,"SysAllocString"))return f_SysAllocString;if(equal8(name,"SysAllocStringLen"))return f_SysAllocStringLen;if(equal8(name,"SysFreeString"))return f_SysFreeString;if(equal8(name,"SysStringLen"))return f_SysStringLen;if(equal8(name,"SysStringByteLen"))return f_SysStringByteLen;if(equal8(name,"SysAllocStringByteLen"))return f_SysAllocStringByteLen;if(equal8(name,"VariantClear"))return f_VariantClear;if(equal8(name,"VariantCopy"))return f_VariantCopy;}return guard_lookup145(provider,name,ordinal);}
  if(provider==6&&!name&&ordinal==17)return f_InitCommonControls;
 #ifdef ENGINE_M14
  if(provider==6&&!name){switch(ordinal){case 410:return f_SetWindowSubclass;case 411:return f_GetWindowSubclass;case 412:return f_RemoveWindowSubclass;case 413:return f_DefSubclassProc;}}

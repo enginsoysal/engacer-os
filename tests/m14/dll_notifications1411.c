@@ -940,6 +940,23 @@ static void check_condition_variable(void){
     probe.release(&probe.lock);
     if(WaitForSingleObject(worker,4000)||!CloseHandle(worker))ExitProcess(347);
 }
+static void check_decimal_currency(void){
+    typedef struct {uint16_t reserved;uint8_t scale,sign;uint32_t high;uint64_t low;} Decimal;
+    Handle ole=LoadLibraryA("oleaut32.dll");
+    int (*convert)(const Decimal *,int64_t *)=GetProcAddress(ole,"VarCyFromDec");
+    if(!convert||GetProcAddress(ole,(const char *)(uintptr_t)228)!=(void *)convert)ExitProcess(350);
+    static const struct {Decimal value;int result;int64_t currency;} cases[]={
+        {{0,5,0,0,25},0,2},{{0,5,0,0,35},0,4},{{0,5,128,0,35},0,-4},
+        {{0,6,0,0,251},0,3},{{0,4,128,0,UINT64_C(0x8000000000000000)},0,INT64_MIN},
+        {{0,4,0,0,UINT64_C(0x8000000000000000)},(int)0x8002000au,999},
+        {{0,0,0,1,0},(int)0x8002000au,999},{{0,31,0,0,1},(int)0x80070057u,999}
+    };
+    for(unsigned i=0;i<sizeof(cases)/sizeof(*cases);++i){
+        int64_t currency=999;
+        if(convert(&cases[i].value,&currency)!=cases[i].result||currency!=cases[i].currency)
+            ExitProcess(351);
+    }
+}
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -1600,6 +1617,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, value, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
+    check_decimal_currency();
     check_private_com();
     check_condition_variable();
     static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";
