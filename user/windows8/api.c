@@ -1676,6 +1676,7 @@ static const api8 api8_table[]={
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),
  API8(SHGetFolderPathW,10),API8(SHFileOperationW,10),
  API8(CreateToolhelp32Snapshot,1),API8(Process32FirstW,1),API8(Process32NextW,1),
+ API8(WTSEnumerateProcessesW,31),API8(WTSFreeMemory,31),
  API8(GdiplusStartup,16),API8(GdiplusShutdown,16),API8(GdipAlloc,16),API8(GdipFree,16),
  API8(GdipCreateBitmapFromScan0,16),API8(GdipDisposeImage,16),API8(GdipGetImageWidth,16),API8(GdipGetImageHeight,16),API8(GdipBitmapGetPixel,16),API8(GdipBitmapSetPixel,16),
  API8(GdipDrawImageI,16),

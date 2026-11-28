@@ -818,12 +818,13 @@ static int64_t dispatch8(trap_frame*f){
    return user8(c,(void *)&session,sizeof(session),1)?-998:0;
   }
   _Static_assert(SPACES142==W8_PROCESS_SNAPSHOT_MAX148,"Process inventory must cover every Windows space");
-  if(c||d||e||b>1)return -87;
+  if(c||d||e||(b>1&&b!=13))return -87;
   if(b==1){if(string8(a,path,256))return -998;if(!path_content1410(path))return -5;unsigned error=child_image142(path);if(error)return -(int64_t)error;
    const char*name=path;for(unsigned j=0;path[j];++j)if(path[j]=='/')name=path+j+1;char*current=spaces142[active_space142]->image_name148;
    if(current[0]&&!equal8(current,name))return -5;copy8(current,name,64);return 0;
   }w8_process_snapshot148 snapshot={0};
   for(unsigned i=0;i<SPACES142;++i){private_space142*p=spaces142[i];if(!p)continue;process_object142*o=process_objects142+p->object;if(!o->used||!o->live)continue;
+   if(b==13&&!equal8(p->input.user_root,input8.user_root))continue;
    w8_process_record148*r=snapshot.records+snapshot.count++;r->pid=o->pid;r->parent=o->parent_pid;
    for(unsigned j=0;j<THREADS142;++j)if(p->threads[j].state&&p->threads[j].state!=T142_EXITED)++r->threads;
    const char*name=p->image_name148;if(!name[0]){name=p->input.source;for(unsigned j=0;p->input.source[j];++j)if(p->input.source[j]=='/')name=p->input.source+j+1;}copy8(r->name,name,sizeof(r->name));
