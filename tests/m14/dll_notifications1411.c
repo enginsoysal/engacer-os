@@ -791,6 +791,7 @@ static void check_file_url_binding(void){
     typedef unsigned (*Release)(void *);
     static const void *const sink_methods[]={0,0,0,0,bind_progress,bind_data,bind_result};
     static const uint16_t url[]=u"file://localhost/C:/Program%20Files/7-Zip/ThreadCallbacks.dll";
+    static const uint16_t path[]=u"c:/Program Files/7-Zip/ThreadCallbacks.dll";
     FileProtocolSink sink={sink_methods,0,0,0};
     Handle library=GetModuleHandleW(u"urlmon.dll");
     GetSession get=(GetSession)GetProcAddress(library,"CoInternetGetSession");
@@ -799,7 +800,7 @@ static void check_file_url_binding(void){
     const void *const *methods=*(const void *const **)session;
     Create create=(Create)methods[7];
     if(create(session,0,u"https://example.invalid/Managed.dll",0,0,&protocol,0)>=0||protocol||
-       create(session,0,url,0,0,&protocol,0)||!protocol) ExitProcess(299);
+       create(session,0,path,0,0,&protocol,0)||!protocol) ExitProcess(299);
     ((Release)methods[2])(session);
     methods=*(const void *const **)protocol;
     unsigned char bytes[2];
