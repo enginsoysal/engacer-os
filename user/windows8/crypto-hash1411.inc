@@ -93,10 +93,9 @@ static int MS f_CryptVerifySignatureW(HANDLE hash_handle,const uint8_t *signatur
  }
  lock_leave142(&crypto_lock1411);
  if(!error){
-  static const uint8_t oid[]={BR_HASH_OID_SHA256};
   br_rsa_public_key public_key={modulus,bytes,exponent,sizeof(exponent)};
   uint8_t actual[32];
-  if(!br_rsa_i31_pkcs1_vrfy(encoded,bytes,oid,sizeof(actual),&public_key,actual)||
+  if(!br_rsa_i31_pkcs1_vrfy(encoded,bytes,BR_HASH_OID_SHA256,sizeof(actual),&public_key,actual)||
      memcmp(actual,digest,sizeof(digest)))error=0x80090006u;
  }
  if(error)last8(error);
