@@ -1148,7 +1148,17 @@ static void *MS f_GetProcAddress(HANDLE module,const char*name){
 
  void*p=pe8_symbol(module,(uintptr_t)name<65536?0:name,(uintptr_t)name<65536?(unsigned)(uintptr_t)name:0);if(guard_address144(p)||guard_address145(p))p=0;if(!p)last8(127);return p;
 }
-static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){if(file||(flags&~8u)){last8(50);return 0;}char text[256];if(utf16_to8(name,text,256)<0){last8(206);return 0;}unsigned id=provider8(text);if(id)return 0x70000000+id*0x10000;char path[256];unsigned separator=0;for(unsigned i=0;text[i];++i)if(text[i]=='/'||text[i]=='\\')separator=1;
+static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){if(file||(flags&~8u)){last8(50);return 0;}char text[256];if(utf16_to8(name,text,256)<0){last8(206);return 0;}
+ unsigned separator=0,dot=0,i=0;
+ for(;text[i];++i){
+  if(text[i]=='/'||text[i]=='\\'){separator=1;dot=0;}
+  else if(text[i]=='.')dot=1;
+ }
+ if(!separator&&!dot&&i){
+  if(i>sizeof(text)-sizeof(".dll")){last8(206);return 0;}
+  memcpy(text+i,".dll",sizeof(".dll"));
+ }
+ unsigned id=provider8(text);if(id)return 0x70000000+id*0x10000;char path[256];
  unsigned error=126;if(!separator){HANDLE found=pe8_named(text,&error);if(!found)last8(error);return found;}else if(!nativepath8(name,path)){last8(126);return 0;}w8_file_info info;if(stat8(path,&info)){last8(126);return 0;}HANDLE found=pe8_load(path,&error);if(!found)last8(error);return found;}
 static int MS f_DisableThreadLibraryCalls(HANDLE module){
  unsigned error=pe8_disable_thread_notifications(module);
