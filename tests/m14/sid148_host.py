@@ -39,6 +39,22 @@ def main():
    finally:
     if left:own.release148(left)
     if right:win.FreeSid(right)
- report=dict(passed=not differences,scope=__doc__,checks=checks,differences=differences,sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in ['user/windows8/sid148.inc','tests/m14/sid148_host.c','tests/m14/sid148_host.py']})
+ own.parse148.argtypes=win.ConvertStringSidToSidW.argtypes=[c.c_wchar_p,c.POINTER(c.c_void_p)]
+ local_free=c.WinDLL('kernel32').LocalFree
+ local_free.argtypes=[c.c_void_p];local_free.restype=c.c_void_p
+ for value in ('S-1-5-32-545','S-1-1-0','S-1-5-4294967295','S-1-5'+'-1'*15,
+               'S-1-5-','invalid'):
+  left=c.c_void_p();right=c.c_void_p();checks+=1
+  try:
+   actual=bool(own.parse148(value,c.byref(left)))
+   expected=bool(win.ConvertStringSidToSidW(value,c.byref(right)))
+   if actual!=expected or (actual and not own.equal148(left,right)):
+    differences.append(dict(value=value,actual=actual,expected=expected))
+  finally:
+   if left:own.release148(left)
+   if right:local_free(right)
+ oversized=c.c_void_p()
+ assert not own.parse148('S-1-5'+'-1'*16,c.byref(oversized)) and not oversized
+ report=dict(passed=not differences,scope=__doc__,checks=checks,differences=differences,oversized_sid_rejected=True,sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in ['user/windows8/sid148.inc','tests/m14/sid148_host.c','tests/m14/sid148_host.py']})
  (out/'results.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8');print(json.dumps(report,indent=2));assert not differences
 if __name__=='__main__':main()

@@ -1373,6 +1373,7 @@ static const api8 api8_table[]={
  API8(DeleteAce,5),API8(GetAce,5),API8(InitializeAcl,5),API8(SaferCloseLevel,5),
  API8(AddAccessAllowedAce,5),API8(CopySid,5),API8(GetSidSubAuthority,5),
  API8(GetSidSubAuthorityCount,5),API8(GetSidIdentifierAuthority,5),
+ API8(ConvertStringSidToSidW,5),
  API8(SetTokenInformation,5),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),

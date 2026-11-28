@@ -35,6 +35,66 @@ static int MS f_CopySid(unsigned capacity,void *destination,const void *source){
  memmove(destination,source,bytes);
  return 1;
 }
+static int sid_number148(const uint16_t **cursor,unsigned base,uint64_t limit,
+                         uint64_t *value){
+ const uint16_t *start=*cursor;
+ *value=0;
+ for(;;++*cursor){
+  unsigned c=**cursor,digit;
+  if(c>='0'&&c<='9')digit=c-'0';
+  else if(c>='a'&&c<='f')digit=c-'a'+10;
+  else if(c>='A'&&c<='F')digit=c-'A'+10;
+  else break;
+  if(digit>=base||*value>(limit-digit)/base)return 0;
+  *value=*value*base+digit;
+ }
+ return *cursor!=start;
+}
+static int MS f_ConvertStringSidToSidW(const uint16_t *string,void **out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(87);return 0;
+ }
+ *out=0;
+ uint16_t input[192];
+ unsigned i=0;
+ for(;string&&i<sizeof(input)/sizeof(input[0]);++i){
+  uintptr_t address=(uintptr_t)string+i*sizeof(*string);
+  if(address<(uintptr_t)string||sys8(W8_SYS_ACCESS,address,2,1,0,0))goto invalid;
+  input[i]=*(const uint16_t *)address;
+  if(!input[i])break;
+ }
+ if(i>=5&&i<sizeof(input)/sizeof(input[0])&&!input[i]&&
+    (input[0]=='S'||input[0]=='s')&&input[1]=='-'&&input[2]=='1'&&input[3]=='-'){
+  const uint16_t *p=input+4;
+  unsigned base=10;
+  if(p[0]=='0'&&(p[1]=='x'||p[1]=='X')){p+=2;base=16;}
+  uint64_t authority;
+  if(sid_number148(&p,base,UINT64_C(0xffffffffffff),&authority)){
+   uint32_t parts[15];
+   unsigned count=0;
+   while(*p=='-'&&count<15){
+    uint64_t part;
+    ++p;
+    if(!sid_number148(&p,10,UINT32_MAX,&part))goto invalid;
+    parts[count++]=(uint32_t)part;
+   }
+   if(!*p&&count){
+    unsigned bytes=8+count*4;
+    uint8_t *sid=alloc8(bytes);
+    if(!sid){last8(8);return 0;}
+    sid[0]=1;
+    sid[1]=(uint8_t)count;
+    for(i=0;i<6;++i)sid[2+i]=(uint8_t)(authority>>(8*(5-i)));
+    memcpy(sid+8,parts,count*4);
+    *out=sid;
+    return 1;
+   }
+  }
+ }
+invalid:
+ last8(1337);
+ return 0;
+}
 static int MS f_CheckTokenMembership(HANDLE token,const void*pointer,int*out){
  if(!out||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)out,4,2,0,0)){last8(87);return 0;}*out=0;if(token){last8(50);return 0;}unsigned bytes=sid_size148(pointer);if(!bytes){last8(1337);return 0;}
  int64_t profile=(int64_t)sys8(W8_SYS_SECURITY148,0,0,0,0,0);if(profile<0){last8((unsigned)-profile);return 0;}const uint8_t*sid=pointer;uint8_t prefix=0;for(unsigned i=2;i<7;++i)prefix|=sid[i];unsigned sub[2]={0,0};if(bytes>=12)memcpy(sub,sid+8,4);if(bytes>=16)memcpy(sub+1,sid+12,4);
