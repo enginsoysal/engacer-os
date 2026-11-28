@@ -1150,15 +1150,17 @@ static int MS f_IsDebuggerPresent(void){return 0;}
 static int MS f_LookupPrivilegeValueW(const WCHAR*system,const WCHAR*name,void*luid){(void)system;(void)name;(void)luid;last8(1313);return 0;}
 #ifdef ENGINE_M14
 static lock142 token_lock1411;
-static struct {HANDLE handle;unsigned access;} tokens1411[32];
+static struct {HANDLE handle;unsigned access,type,level;} tokens1411[32];
 static unsigned token_generation1411;
-static unsigned token_create1411(unsigned access,HANDLE *out){
+static unsigned token_create1411(unsigned access,unsigned type,unsigned level,HANDLE *out){
  unsigned i=0;
  while(i<32&&tokens1411[i].handle)++i;
  if(i==32||token_generation1411==UINT32_MAX)return 8;
  *out=UINT64_C(0x5754000000000000)|((uint64_t)++token_generation1411<<5)|i;
  tokens1411[i].handle=*out;
  tokens1411[i].access=access;
+ tokens1411[i].type=type;
+ tokens1411[i].level=level;
  return 0;
 }
 static int token_close1411(HANDLE handle){
@@ -1180,7 +1182,7 @@ static int MS f_OpenProcessToken(HANDLE process,unsigned access,HANDLE *out){
  int64_t profile=(int64_t)sys8(W8_SYS_SECURITY148,0,0,0,0,0);
  if(profile<0){last8((unsigned)-profile);return 0;}
  lock_enter142(&token_lock1411);
- unsigned error=token_create1411(access,out);
+ unsigned error=token_create1411(access,1,0,out);
  lock_leave142(&token_lock1411);
  if(error)last8(error);
  return !error;
@@ -1194,10 +1196,52 @@ static int MS f_DuplicateToken(HANDLE token,unsigned level,HANDLE *out){
  unsigned i=token&31;
  lock_enter142(&token_lock1411);
  unsigned error=!token||tokens1411[i].handle!=token?6:
-                !(tokens1411[i].access&2)?5:token_create1411(8,out);
+                !(tokens1411[i].access&2)?5:token_create1411(8,2,level,out);
  lock_leave142(&token_lock1411);
  if(error)last8(error);
  return !error;
+}
+static int MS f_GetTokenInformation(HANDLE token,unsigned kind,void *out,
+                                    unsigned bytes,unsigned *required){
+ if(!required||sys8(W8_SYS_ACCESS,(uintptr_t)required,sizeof(*required),2,0,0)){
+  last8(87);return 0;
+ }
+ unsigned i=token&31,error=0,value=0;
+ lock_enter142(&token_lock1411);
+ if(!token||tokens1411[i].handle!=token)error=6;
+ else if(!(tokens1411[i].access&8))error=5;
+ else if(kind==8)value=tokens1411[i].type;
+ else if(kind==9&&tokens1411[i].type==2)value=tokens1411[i].level;
+ else error=kind==9?1349:50;
+ lock_leave142(&token_lock1411);
+ if(!error){
+  *required=sizeof(value);
+  if(bytes<sizeof(value))error=122;
+  else if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(value),2,0,0))error=998;
+  else memcpy(out,&value,sizeof(value));
+ }
+ if(error)last8(error);
+ return !error;
+}
+static int MS f_ImpersonateLoggedOnUser(HANDLE token){
+ (void)token;
+ last8(50);
+ return 0;
+}
+static int MS f_SetThreadToken(const HANDLE *thread,HANDLE token){
+ if(!thread&&!token)return 1;
+ last8(50);
+ return 0;
+}
+static int MS f_RevertToSelf(void){return 1;}
+static int MS f_OpenThreadToken(HANDLE thread,unsigned access,int as_self,HANDLE *out){
+ (void)access;(void)as_self;
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(87);return 0;
+ }
+ *out=0;
+ last8(thread==UINT64_MAX-1?1008:6);
+ return 0;
 }
 #else
 static int MS f_OpenProcessToken(HANDLE process,unsigned access,HANDLE*out){(void)process;(void)access;if(out)*out=0;last8(50);return 0;}
@@ -1474,6 +1518,8 @@ static const api8 api8_table[]={
  API8(CryptExportKey,5),
  API8(RegQueryInfoKeyA,5),
  API8(DuplicateToken,5),
+ API8(GetTokenInformation,5),API8(ImpersonateLoggedOnUser,5),
+ API8(SetThreadToken,5),API8(RevertToSelf,5),API8(OpenThreadToken,5),
  API8(RegisterEventSourceW,5),API8(DeregisterEventSource,5),API8(ReportEventW,5),
  API8(CryptSetKeyParam,5),API8(CryptGetKeyParam,5),
  API8(DeleteAce,5),API8(GetAce,5),API8(InitializeAcl,5),API8(SaferCloseLevel,5),
