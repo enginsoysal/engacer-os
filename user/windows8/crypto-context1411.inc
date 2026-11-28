@@ -103,6 +103,22 @@ static int MS f_CryptGenRandom(HANDLE handle,unsigned bytes,void *output){
  if(!f_SystemFunction036(output,bytes)){last8(0x80090020u);return 0;}
  return 1;
 }
+static int MS f_CryptGenKey(HANDLE provider,unsigned algorithm,unsigned flags,HANDLE *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(87);return 0;
+ }
+ *out=0;
+ if(algorithm<0x660eu||algorithm>0x6610u){last8(0x80090008u);return 0;}
+ unsigned size=16+8*(algorithm-0x660eu);
+ if(flags&&flags!=((size*8u)<<16)){last8(0x80090009u);return 0;}
+ uint8_t blob[44]={8,2};
+ memcpy(blob+4,&algorithm,4);
+ memcpy(blob+8,&size,4);
+ int result=f_CryptGenRandom(provider,size,blob+12)&&
+            f_CryptImportKey(provider,blob,12+size,0,0,out);
+ crypto_wipe1411(blob,sizeof(blob));
+ return result;
+}
 static int MS f_CryptSetProvParam(HANDLE handle,unsigned parameter,const void *data,unsigned flags){
  (void)parameter;(void)data;(void)flags;
  lock_enter142(&crypto_lock1411);
