@@ -22,11 +22,13 @@ static void *virtual_alloc_error145(void *base,size_t bytes,unsigned flags,
  last8(error);
  return 0;
 }
-static void *MS f_VirtualAlloc(void*requested,size_t size,unsigned flags,unsigned protect){
+static void *virtual_allocate145(void*requested,size_t size,unsigned flags,unsigned protect,
+                                 unsigned executable_heap){
  unsigned watch=(flags&0x200000u)!=0;
  if(!size||size>24*1024*1024||(flags&~0x203000u)||!(flags&0x3000u)||
     (watch&&!(flags&0x2000u))||
-    (protect!=4&&protect!=2&&(protect!=1||(flags&0x3000u)!=0x2000u))){
+    (protect!=4&&protect!=2&&(protect!=1||(flags&0x3000u)!=0x2000u)&&
+     !(executable_heap&&protect==64&&!requested&&flags==0x3000u))){
   return virtual_alloc_error145(requested,size,flags,protect,50);
  }
  uint64_t base=requested?(uint64_t)(uintptr_t)requested:0;
@@ -55,11 +57,14 @@ static void *MS f_VirtualAlloc(void*requested,size_t size,unsigned flags,unsigne
   lock_leave142(&virtual_lock145);return virtual_alloc_error145(requested,size,flags,protect,487);
  }
  unsigned slot=0;while(slot<128&&virtual_blocks8[slot].live)++slot;
- if(slot==128||((flags&0x1000u)?sys8(W8_SYS_MAP,base,bytes,protect==4?3:1,watch,0):
+ if(slot==128||((flags&0x1000u)?sys8(W8_SYS_MAP,base,bytes,protect==64?7:protect==4?3:1,watch,0):
     sys8(W8_SYS_RESERVE,base,bytes,protect==4?3:1,1,watch))){
   lock_leave142(&virtual_lock145);return virtual_alloc_error145(requested,size,flags,protect,8);
  }
  virtual_blocks8[slot]=(virtual8){base,bytes,1,protect};if(!requested)next_virtual8=base+((bytes+65535)&~UINT64_C(65535));lock_leave142(&virtual_lock145);return (void*)(uintptr_t)base;
+}
+static void *MS f_VirtualAlloc(void *requested,size_t size,unsigned flags,unsigned protect){
+ return virtual_allocate145(requested,size,flags,protect,0);
 }
 static unsigned MS f_GetWriteWatch(unsigned flags,void *base,size_t bytes,
                                    void **pages,size_t *count,unsigned *granularity){

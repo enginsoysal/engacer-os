@@ -204,7 +204,7 @@ static uint64_t *pte8(uint64_t va,unsigned create){
 }
 static void free_owned8(uint64_t page);
 static unsigned reserve141(uint64_t va,uint64_t bytes,unsigned permissions,unsigned lazy){
- if(!bytes||(va&4095)||(bytes&4095)||!user_range8(va,bytes)||bytes>32*1024*1024||(permissions!=1&&permissions!=3&&permissions!=5))return 1;
+ if(!bytes||(va&4095)||(bytes&4095)||!user_range8(va,bytes)||bytes>32*1024*1024||(permissions!=1&&permissions!=3&&permissions!=5&&permissions!=7))return 1;
  if(bytes/4096>VIRTUAL141_PAGES-virtual_pages141)return 1;
  for(uint64_t at=va;at<va+bytes;at+=4096){uint64_t*p=pte8(at,1);if(!p||*p)return 1;}
  uint64_t end=va;for(;end<va+bytes;end+=4096){uint64_t*p=pte8(end,0),physical=lazy?0:allocate8();if(!lazy&&!physical)break;*p=physical|(lazy?RESERVED141|4:5)|((permissions&2)?2:0)|((permissions&4)?0:NX);}
@@ -569,11 +569,13 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_MAP:
   if(d>1||e)return -87;
+  if(c==7&&(d||a<UINT64_C(0x128000000)||
+     a>=UINT64_C(0x138000000)||b>UINT64_C(0x138000000)-a))return -87;
   if(map8(a,b,(unsigned)c))return 1;
   if(d)for(uint64_t at=a;at<a+b;at+=4096)*pte8(at,0)|=WRITE_WATCH1411;
   return 0;
  case W8_SYS_RESERVE:{
-  if(!d&&!e)return reserve141(a,b,(unsigned)c,1);
+  if(!d&&!e)return c==7?-87:reserve141(a,b,(unsigned)c,1);
   if(d>2||!d||e>1||(d==2&&e)||!b||b>32*1024*1024||
      (a&4095)||(b&4095)||a<UINT64_C(0x128000000)||
      a>=UINT64_C(0x138000000)||b>UINT64_C(0x138000000)-a||(c!=1&&c!=3))return -87;

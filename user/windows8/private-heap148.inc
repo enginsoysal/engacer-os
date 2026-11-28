@@ -9,7 +9,8 @@ static heap148 heaps148[8];static unsigned heap_generation148;static lock142 hea
 static heap148*heap_find148(HANDLE handle){for(unsigned i=0;i<8;++i)if(heaps148[i].handle==handle&&handle)return heaps148+i;return 0;}
 static heap_segment148*heap_segment_add148(heap148*h,size_t bytes){
  bytes=(bytes+4095)&~(size_t)4095;if(bytes>HEAP_LIMIT148-h->committed)return 0;
- heap_segment148*s=f_VirtualAlloc(0,bytes,0x3000,4);if(!s)return 0;
+ unsigned executable=!!(h->flags&0x40000u);
+ heap_segment148*s=virtual_allocate145(0,bytes,0x3000,executable?64:4,executable);if(!s)return 0;
  s->next=h->segments;s->bytes=bytes;s->first=(void*)(s+1);s->reserved=0;
  *s->first=(heap_block148){bytes-sizeof(*s)-sizeof(heap_block148),0,0,1,0};h->segments=s;h->committed+=bytes;return s;
 }
@@ -30,7 +31,7 @@ static void*heap_allocate148(heap148*h,unsigned flags,size_t bytes){
  heap_split148(found,aligned);found->free=0;found->requested=bytes;void*p=found+1;if(flags&8)memset(p,0,bytes);return p;
 }
 static HANDLE MS f_HeapCreate(unsigned flags,size_t initial,size_t maximum){
- if((flags&~1u)||maximum){last8(50);return 0;}if(initial>HEAP_LIMIT148){last8(8);return 0;}
+ if((flags&~0x40001u)||maximum){last8(50);return 0;}if(initial>HEAP_LIMIT148){last8(8);return 0;}
  lock_enter142(&heap_api_lock148);unsigned slot=0;while(slot<8&&heaps148[slot].handle)++slot;
  if(slot==8||heap_generation148==0x1fffff){lock_leave142(&heap_api_lock148);last8(8);return 0;}
  heap148*h=heaps148+slot;memset(h,0,sizeof(*h));h->flags=flags;
