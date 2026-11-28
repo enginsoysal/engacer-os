@@ -225,6 +225,13 @@ static unsigned MS f_SetThreadIdealProcessor(HANDLE thread,unsigned processor){
 }
 
 static unsigned MS f_GetCurrentProcessorNumber(void){return 0;}
+static int MS f_GetNumaHighestNodeNumber(unsigned *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(87);return 0;
+ }
+ *out=0; /* The compatibility profile exposes one logical processor. */
+ return 1;
+}
 
 static int MS f_GetLogicalProcessorInformation(processor_relation1411 *out,unsigned *bytes){
  static const processor_relation1411 relations[]={
@@ -1550,6 +1557,7 @@ static const api8 api8_table[]={
  API8(SetWindowSubclass,6),API8(GetWindowSubclass,6),API8(RemoveWindowSubclass,6),API8(DefSubclassProc,6),
  API8(IsValidCodePage,1),API8(GetCPInfo,1),API8(IsDBCSLeadByte,1),API8(IsDBCSLeadByteEx,1),
  API8(GetSystemDirectoryW,1),API8(GetWindowsDirectoryW,1),
+ API8(GetSystemWindowsDirectoryW,1),
  API8(GetSystemDirectoryA,1),API8(GetWindowsDirectoryA,1),
  API8(LoadLibraryExA,1),API8(DisableThreadLibraryCalls,1),API8(QueryActCtxW,1),
  API8(CreateActCtxW,1),API8(ActivateActCtx,1),API8(DeactivateActCtx,1),API8(ReleaseActCtx,1),
@@ -1557,6 +1565,7 @@ static const api8 api8_table[]={
  API8(EventRegister,5),API8(EventUnregister,5),API8(EventWrite,5),API8(EventWriteTransfer,5),
  API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
+ API8(GetNumaHighestNodeNumber,1),
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
  API8(VirtualLock,1),API8(VirtualUnlock,1),

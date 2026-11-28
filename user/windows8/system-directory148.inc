@@ -4,6 +4,9 @@ static unsigned copy_system_directory1411(WCHAR*out,unsigned capacity,const WCHA
  unsigned length=wlen8(path);
  if(capacity<=length)return length+1;
  if(!out){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,(length+1)*sizeof(*out),2,0,0)){
+  last8(998);return 0;
+ }
  memcpy(out,path,(length+1)*sizeof(*out));return length;
 }
 static const WCHAR system_directory1411[]=u"C:\\Windows\\System32";
@@ -13,6 +16,9 @@ static unsigned MS f_GetSystemDirectoryW(WCHAR*out,unsigned capacity){
 }
 static unsigned MS f_GetWindowsDirectoryW(WCHAR*out,unsigned capacity){
  return copy_system_directory1411(out,capacity,windows_directory1411);
+}
+static unsigned MS f_GetSystemWindowsDirectoryW(WCHAR *out,unsigned capacity){
+ return f_GetWindowsDirectoryW(out,capacity);
 }
 static unsigned copy_system_directory_ansi1411(char *out,unsigned capacity,const WCHAR *path){
  unsigned length=wlen8(path);
