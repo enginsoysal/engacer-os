@@ -257,6 +257,13 @@ static void protected_hash143(const char*,char*);
 static unsigned protected_prepare143(const char*);
 #endif
 #include "path-access147.inc"
+#ifdef ENGINE_M14
+static unsigned assembly_download_parent1411(const char *parent){
+ if(!app_temp_enabled1410())return 0;
+ char assembly[256];app_work_root1411("Assembly/",assembly);
+ return prefix8(parent,assembly)&&prefix8(parent+length8(assembly),"/dl3");
+}
+#endif
 static const v6_entry *find8(const char*p){v6_volume*v=m6_volume();if(!v)return 0;for(unsigned i=0;i<V6_ENTRIES;++i)if(v->entries[i].kind&&equal8(v->entries[i].path,p))return v->entries+i;return 0;}
 #include "path143.inc"
 static unsigned exact8(const char*p,uint64_t off,void*out,unsigned n){unsigned got=0;return v6_read(m6_volume(),p,off,out,n,&got)||got!=n;}
@@ -718,7 +725,22 @@ static int64_t dispatch8(trap_frame*f){
 #endif
     return -145;
    }}return -(int64_t)file_delete143(path);}
-   if(entry)return -183;char parent[256];copy8(parent,path,256);unsigned n=length8(parent);while(n&&parent[n-1]!='/')--n;if(!n)return -3;parent[n-1]=0;const v6_entry*directory=find8(parent);if(!directory||directory->kind!=2)return -3;return v6_mkdir(m6_volume(),path)?-1117:0;}
+   if(entry)return -183;
+   char parent[256];copy8(parent,path,256);unsigned n=length8(parent);
+   while(n&&parent[n-1]!='/')--n;
+   if(!n)return -3;
+   parent[n-1]=0;
+   const v6_entry*directory=find8(parent);
+#ifdef ENGINE_M14
+   /* Fusion provides its randomized download-cache path before populating it. */
+   if(!directory&&assembly_download_parent1411(parent)){
+    unsigned error=protected_prepare143(parent);
+    if(error)return -(int64_t)error;
+    directory=find8(parent);
+   }
+#endif
+   if(!directory||directory->kind!=2)return -3;
+   return v6_mkdir(m6_volume(),path)?-1117:0;}
   if(string8(d,target,256))return -998;return -(int64_t)file_move143(path,target,(unsigned)e);}int slot=file_handle143(a);if(slot<0)return -6;file8*grant=files8+slot;file_object143*object=file_objects143[grant->object];
   switch(b){case 1:return d>4096?-87:file_read143((unsigned)slot,c,(unsigned)d);case 2:return d>4096?-87:file_write143((unsigned)slot,c,(unsigned)d);
    case 3:return file_seek143((unsigned)slot,(int64_t)c,(unsigned)d);case 4:return (int64_t)object->size;
