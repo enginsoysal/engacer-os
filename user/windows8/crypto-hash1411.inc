@@ -1,0 +1,117 @@
+#include <engine/sha256.h>
+
+typedef struct {
+ HANDLE handle,provider;
+ unsigned finished;
+ engine_sha256_context state;
+ uint8_t digest[32];
+} crypto_hash1411;
+static crypto_hash1411 crypto_hashes1411[32];
+static unsigned hash_generation1411;
+
+static crypto_hash1411 *crypto_hash_find1411(HANDLE handle){
+ crypto_hash1411 *hash=crypto_hashes1411+(handle&31);
+ return handle&&hash->handle==handle?hash:0;
+}
+static void crypto_release_hashes1411(HANDLE provider){
+ for(unsigned i=0;i<32;++i)
+  if(crypto_hashes1411[i].provider==provider)
+   crypto_wipe1411(crypto_hashes1411+i,sizeof(crypto_hashes1411[i]));
+}
+static int MS f_CryptCreateHash(HANDLE provider,unsigned algorithm,HANDLE key,
+                                unsigned flags,HANDLE *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}
+ *out=0;
+ if(algorithm!=0x800cu||key||flags){last8(0x80090008u);return 0;}
+ lock_enter142(&crypto_lock1411);
+ unsigned slot=0,error=0;
+ if(!crypto_live1411(provider))error=0x80090001u;
+ else{
+  while(slot<32&&crypto_hashes1411[slot].handle)++slot;
+  if(slot==32||hash_generation1411==UINT32_MAX)error=8;
+ }
+ if(!error){
+  crypto_hash1411 *hash=crypto_hashes1411+slot;
+  hash->handle=UINT64_C(0x4348000000000000)|((uint64_t)++hash_generation1411<<5)|slot;
+  hash->provider=provider;
+  engine_sha256_init(&hash->state);
+  *out=hash->handle;
+ }
+ lock_leave142(&crypto_lock1411);
+ if(error)last8(error);
+ return !error;
+}
+static int MS f_CryptHashData(HANDLE handle,const void *data,unsigned bytes,unsigned flags){
+ if(flags){last8(0x80090009u);return 0;}
+ if(bytes&&sys8(W8_SYS_ACCESS,(uintptr_t)data,bytes,1,0,0)){last8(998);return 0;}
+ lock_enter142(&crypto_lock1411);
+ crypto_hash1411 *hash=crypto_hash_find1411(handle);
+ unsigned error=!hash?0x80090002u:hash->finished?0x8009000cu:
+                engine_sha256_update(&hash->state,data,bytes)?0:0x80090004u;
+ lock_leave142(&crypto_lock1411);
+ if(error)last8(error);
+ return !error;
+}
+static int MS f_CryptDestroyHash(HANDLE handle){
+ lock_enter142(&crypto_lock1411);
+ crypto_hash1411 *hash=crypto_hash_find1411(handle);
+ if(hash)crypto_wipe1411(hash,sizeof(*hash));
+ lock_leave142(&crypto_lock1411);
+ if(!hash)last8(0x80090002u);
+ return hash!=0;
+}
+static unsigned crypto_finish_hash1411(crypto_hash1411 *hash){
+ if(hash->finished)return 1;
+ hash->finished=engine_sha256_final(&hash->state,hash->digest);
+ return hash->finished;
+}
+static int MS f_CryptGetHashParam(HANDLE handle,unsigned param,void *out,unsigned *bytes,unsigned flags){
+ if(flags||param<1||param>4||param==3){last8(0x80090009u);return 0;}
+ if(!bytes||sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0)){last8(87);return 0;}
+ unsigned capacity=*bytes,required=param==2?32:4,error=0;
+ lock_enter142(&crypto_lock1411);
+ crypto_hash1411 *hash=crypto_hash_find1411(handle);
+ if(!hash)error=0x80090002u;
+ else{
+  *bytes=required;
+  if(out){
+   if(capacity<required)error=234;
+   else if(sys8(W8_SYS_ACCESS,(uintptr_t)out,required,2,0,0))error=998;
+   else if(param==2){
+    if(!crypto_finish_hash1411(hash))error=0x80090020u;
+    else memcpy(out,hash->digest,required);
+   }else{
+    unsigned value=param==1?0x800cu:32;
+    memcpy(out,&value,required);
+   }
+  }
+ }
+ lock_leave142(&crypto_lock1411);
+ if(error)last8(error);
+ return !error;
+}
+static int MS f_CryptDeriveKey(HANDLE provider,unsigned algorithm,HANDLE source,
+                                unsigned flags,HANDLE *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}
+ *out=0;
+ if(algorithm<0x660e||algorithm>0x6610){last8(0x80090008u);return 0;}
+ unsigned size=16+8*(algorithm-0x660e);
+ if(flags&&(flags!=(size*8u)<<16)){last8(0x80090009u);return 0;}
+ lock_enter142(&crypto_lock1411);
+ crypto_hash1411 *hash=crypto_hash_find1411(source);
+ unsigned error=!crypto_live1411(provider)?0x80090001u:
+                (!hash||hash->provider!=provider)?0x80090002u:
+                !crypto_finish_hash1411(hash)?0x80090020u:0;
+ int result=0;
+ if(!error){
+  uint8_t blob[44]={8,2};
+  memcpy(blob+4,&algorithm,4);
+  memcpy(blob+8,&size,4);
+  memcpy(blob+12,hash->digest,size);
+  result=f_CryptImportKey(provider,blob,12+size,0,0,out);
+  crypto_wipe1411(blob,sizeof(blob));
+ }
+ lock_leave142(&crypto_lock1411);
+ if(error)last8(error);
+ return result;
+}
