@@ -1,6 +1,7 @@
 /* Volatile provider contexts are confined to this Windows process. */
 static lock142 crypto_lock1411;
 static HANDLE crypto_contexts1411[32];
+static unsigned crypto_types1411[32];
 static unsigned crypto_generation1411;
 
 static unsigned crypto_live1411(HANDLE handle){
@@ -51,6 +52,7 @@ static int MS f_CryptAcquireContextW(HANDLE *out,const WCHAR *container,const WC
  }
  HANDLE handle=UINT64_C(0x4350000000000000)|((uint64_t)++crypto_generation1411<<5)|i;
  crypto_contexts1411[i]=handle;
+ crypto_types1411[i]=type;
  *out=handle;
  lock_leave142(&crypto_lock1411);
  return 1;
@@ -67,6 +69,7 @@ static int MS f_CryptReleaseContext(HANDLE handle,unsigned flags){
   crypto_release_keys1411(handle);
   crypto_release_hashes1411(handle);
   crypto_contexts1411[handle&31]=0;
+  crypto_types1411[handle&31]=0;
  }
  lock_leave142(&crypto_lock1411);
  if(!live)last8(0x80090001u);
@@ -89,4 +92,37 @@ static int MS f_CryptSetProvParam(HANDLE handle,unsigned parameter,const void *d
  // Verification contexts have no persistent key container or provider UI.
  last8(live?0x80090009u:0x80090001u);
  return 0;
+}
+static int MS f_CryptGetProvParam(HANDLE handle,unsigned parameter,void *out,
+                                  unsigned *bytes,unsigned flags){
+ if(flags){last8(0x80090009u);return 0;}
+ if(!bytes||sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0)){
+  last8(87);return 0;
+ }
+ lock_enter142(&crypto_lock1411);
+ unsigned type=crypto_live1411(handle)?crypto_types1411[handle&31]:0;
+ lock_leave142(&crypto_lock1411);
+ if(!type){last8(0x80090001u);return 0;}
+ unsigned capacity=*bytes,required=sizeof(unsigned),value;
+ const void *data=&value;
+ char name[48];
+ switch(parameter){
+ case 3: value=2;break; /* CRYPT_IMPL_SOFTWARE */
+ case 4: {
+  const WCHAR *wide=crypto_provider_name1411(type);
+  required=wlen8(wide)+1;
+  for(unsigned i=0;i<required;++i)name[i]=(char)wide[i];
+  data=name;
+  break;
+ }
+ case 16: value=type;break;
+ case 27: value=0;break; /* No machine keyset for verification contexts. */
+ default: last8(0x8009000au);return 0;
+ }
+ *bytes=required;
+ if(!out)return 1;
+ if(capacity<required){last8(234);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,required,2,0,0)){last8(998);return 0;}
+ memcpy(out,data,required);
+ return 1;
 }

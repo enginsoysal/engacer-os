@@ -1388,7 +1388,7 @@ static const api8 api8_table[]={
  API8(UrlGetPartW,20),
  API8(PathIsUNCW,20),API8(PathFindFileNameW,20),API8(PathCanonicalizeW,20),API8(PathCombineW,20),
  API8(CryptAcquireContextA,5),API8(CryptAcquireContextW,5),API8(CryptReleaseContext,5),
- API8(CryptGenRandom,5),API8(CryptSetProvParam,5),
+ API8(CryptGenRandom,5),API8(CryptSetProvParam,5),API8(CryptGetProvParam,5),
  API8(CryptImportKey,5),API8(CryptDestroyKey,5),API8(CryptEncrypt,5),API8(CryptDecrypt,5),
  API8(CryptGetDefaultProviderW,5),
  API8(CryptCreateHash,5),API8(CryptHashData,5),API8(CryptGetHashParam,5),
