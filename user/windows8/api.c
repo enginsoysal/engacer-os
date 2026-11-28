@@ -1516,7 +1516,7 @@ static const api8 api8_table[]={
  API8(CryptDestroyHash,5),API8(CryptDeriveKey,5),
  API8(CryptSetHashParam,5),API8(CryptSignHashW,5),API8(CryptGetUserKey,5),
  API8(CryptExportKey,5),
- API8(RegQueryInfoKeyA,5),
+ API8(RegQueryInfoKeyA,5),API8(RegQueryValueW,5),
  API8(DuplicateToken,5),
  API8(GetTokenInformation,5),API8(ImpersonateLoggedOnUser,5),
  API8(SetThreadToken,5),API8(RevertToSelf,5),API8(OpenThreadToken,5),

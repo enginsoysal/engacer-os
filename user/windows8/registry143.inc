@@ -76,6 +76,34 @@ static int MS f_RegEnumKeyExW(HANDLE handle,unsigned index,WCHAR*name,unsigned*n
 }
 static int MS f_RegFlushKey(HANDLE handle){HANDLE view=0;int status=registry_root_view143(handle,1,0,&view);if(status)return status;w8_registry_request143 request={.root=view};status=registry_api143(8,&request,0);if(view!=handle)f_RegCloseKey(view);return status;}
 #ifdef ENGINE_M14
+static int MS f_RegQueryValueW(HANDLE handle,const WCHAR *subkey,WCHAR *out,
+                               int32_t *bytes){
+ if(!bytes)return 87;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0))return 998;
+ if(out&&*bytes<0)return 87;
+ unsigned capacity=out?(unsigned)*bytes:0;
+ if(out&&capacity&&sys8(W8_SYS_ACCESS,(uintptr_t)out,capacity,2,0,0))return 998;
+ HANDLE opened=handle;
+ if(subkey){
+  int status=f_RegOpenKeyExW(handle,subkey,0,1,&opened);
+  if(status)return status;
+ }
+ WCHAR value[1025];
+ unsigned type=0,required=sizeof(value)-sizeof(*value);
+ int status=f_RegQueryValueExW(opened,0,0,&type,value,&required);
+ if(subkey)f_RegCloseKey(opened);
+ if(status)return status;
+ if(type!=1||(required%sizeof(*value)))return 13;
+ if(!required||value[required/sizeof(*value)-1]){
+  value[required/sizeof(*value)]=0;
+  required+=sizeof(*value);
+ }
+ *bytes=(int32_t)required;
+ if(!out)return 0;
+ if(capacity<required)return 234;
+ memcpy(out,value,required);
+ return 0;
+}
 static int MS f_RegQueryInfoKeyW(HANDLE handle,WCHAR*class_name,unsigned*class_units,unsigned*reserved,unsigned*subkeys,unsigned*max_subkey,unsigned*max_class,unsigned*values,unsigned*max_value_name,unsigned*max_value_bytes,unsigned*security_bytes,FILETIME*last_write){
  if(reserved||(class_name&&!class_units))return 87;if(security_bytes||last_write)return 50;
  unsigned*outputs[]={class_units,subkeys,max_subkey,max_class,values,max_value_name,max_value_bytes};for(unsigned i=0;i<7;++i)if(outputs[i]&&sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)outputs[i],4,3,0,0))return 998;
