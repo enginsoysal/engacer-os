@@ -2,14 +2,14 @@
   "passed": true,
   "baseline": false,
   "stage": "M14.11",
-  "build_id": "1319dc1ea33c444f5d536ac2335cccda",
-  "iso_sha256": "66a37329cccc2343a697582327c86526f3f8b51b5a9a616e164f95b13116e286",
+  "build_id": "e23bc45caa6be324134cd842f6dbabe1",
+  "iso_sha256": "d436404175acc223babd2ed0d809a4b87edda46254c224fc3c25e81a019bb1ff",
   "physical": [
     1280,
     800
   ],
   "configured_guest_mib": 128,
-  "owned_fixture": "1011514e06eb46298c56d4774f37a8b7",
+  "owned_fixture": "aa8c8b55e1224b7e991c833fc8f60973",
   "checks": [
     "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
     "Two independent no-ISO startups use ordinary firmware discovery"
@@ -19,7 +19,7 @@
     "managed_stats": [
       1047,
       1047,
-      17685,
+      17684,
       5
     ],
     "framebuffer_bytes": 4096000,
@@ -27,18 +27,18 @@
   },
   "idle_observations": [
     {
-      "before": 27,
-      "after": 27,
+      "before": 28,
+      "after": 28,
       "halted": 2
     },
     {
-      "before": 27,
-      "after": 27,
+      "before": 28,
+      "after": 28,
       "halted": 2
     },
     {
-      "before": 27,
-      "after": 27,
+      "before": 28,
+      "after": 28,
       "halted": 2
     }
   ]
