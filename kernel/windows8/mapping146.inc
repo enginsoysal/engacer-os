@@ -69,7 +69,19 @@ static int64_t mapping_unmap146(uint64_t base){
  mapping_view146*v=p->views+index;for(uint64_t at=v->base;at<v->base+v->bytes;at+=4096){uint64_t*entry=pte8(at,0);if(entry)*entry=0;__asm__ volatile("invlpg (%0)"::"r"(at):"memory");}virtual_pages141-=v->bytes/4096;unsigned object=v->object;memset(v,0,sizeof(*v));--mapping_objects146[object]->refs;mapping_drop146(object);mapping_process_trim146();return 0;
 }
 static unsigned mapping_protect146(uint64_t address,unsigned permission){mapping_process146*p=mapping_process_get146(0);if(!p)return 0;for(unsigned i=0;i<MAP_VIEWS146;++i){mapping_view146*v=p->views+i;if(v->live&&address>=v->base&&address-v->base<v->bytes)return !(permission&4)&&(!(permission&2)||v->writable);}return 0;}
-static uint64_t mapping_skip146(uint64_t base,uint64_t bytes){mapping_process146*p=mapping_process_get146(0);if(!p)return base;for(unsigned round=0;round<MAP_VIEWS146;++round){unsigned moved=0;for(unsigned i=0;i<MAP_VIEWS146;++i){mapping_view146*v=p->views+i;if(v->live&&base<v->base+v->bytes&&base+bytes>v->base){base=(v->base+v->bytes+65535)&~UINT64_C(65535);moved=1;}}if(!moved)return base;}return base;}
+static uint64_t mapping_skip146(uint64_t base,uint64_t bytes){
+ const uint64_t limit=UINT64_C(0x138000000);
+ while(base<limit&&bytes<=limit-base){
+  uint64_t at=base;
+  for(;at<base+bytes;at+=4096){
+   const uint64_t *pte=pte8(at,0);
+   if(pte&&*pte)break;
+  }
+  if(at==base+bytes)return base;
+  base=(at+65536)&~UINT64_C(65535);
+ }
+ return 0;
+}
 static void mapping_release146(void){
  mapping_process146*p=mapping_process_get146(0);if(!p)return;for(unsigned i=0;i<MAP_VIEWS146;++i)if(p->views[i].live){uint64_t base=p->views[i].base;(void)mapping_unmap146(base);p=mapping_process_get146(0);if(!p)return;}
  for(unsigned i=0;i<64;++i)if(p->handles[i].live){uint64_t h=WMAP_TAG146|((uint64_t)p->handles[i].generation<<6)|i;(void)mapping_close146(h);p=mapping_process_get146(0);if(!p)return;}mapping_process_trim146();
@@ -99,6 +111,12 @@ static int64_t mapping_call146(uint64_t operation,uint64_t value,uint64_t result
  }
  if(operation==WMAP_CREATE146||operation==WMAP_OPEN146)return mapping_create146(value,result,operation==WMAP_OPEN146);
  if(operation==WMAP_VIEW146)return mapping_view146_call(value,result);
- if(operation==WMAP_SKIP146){if(!result||result>24*1024*1024||value<W8_BASE||value>=W8_LIMIT||result>W8_LIMIT-value)return -87;uint64_t base=mapping_skip146(value,result);return base<W8_LIMIT&&result<=W8_LIMIT-base?(int64_t)base:-487;}
+ if(operation==WMAP_SKIP146){
+  const uint64_t first=UINT64_C(0x128000000),limit=UINT64_C(0x138000000);
+  if(!result||result>24*1024*1024||(result&4095)||value<first||value>limit||(value&65535))return -87;
+  uint64_t base=mapping_skip146(value,result);
+  if(!base&&value!=first)base=mapping_skip146(first,result);
+  return base?(int64_t)base:-487;
+ }
  if(result)return -87;if(operation==WMAP_CLOSE146)return mapping_close146(value);if(operation==WMAP_UNMAP146)return mapping_unmap146(value);return -87;
 }
