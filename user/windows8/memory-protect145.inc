@@ -1,10 +1,25 @@
 /* Real process-private page permissions. Unsupported modes fail explicitly. */
 static lock142 virtual_lock145;
+#ifdef ENGINE_M14
+static unsigned virtual_alloc_reports1411;
+static void virtual_alloc_failure1411(uintptr_t base,size_t bytes,unsigned flags,
+                                       unsigned protection,unsigned error){
+ unsigned seen=__atomic_load_n(&virtual_alloc_reports1411,__ATOMIC_RELAXED);
+ if(seen>=16||!__atomic_compare_exchange_n(&virtual_alloc_reports1411,&seen,seen+1,
+                                          0,__ATOMIC_RELAXED,__ATOMIC_RELAXED))return;
+ print8("VirtualAlloc failed: base=");number8(base);
+ print8(" bytes=");number8(bytes);print8(" flags=");number8(flags);
+ print8(" protect=");number8(protection);print8(" error=");number8(error);print8("\n");
+}
+#endif
 static void *MS f_VirtualAlloc(void*requested,size_t size,unsigned flags,unsigned protect){
  unsigned watch=(flags&0x200000u)!=0;
  if(!size||size>24*1024*1024||(flags&~0x203000u)||!(flags&0x3000u)||
     (watch&&!(flags&0x2000u))||
     (protect!=4&&protect!=2&&(protect!=1||(flags&0x3000u)!=0x2000u))){
+#ifdef ENGINE_M14
+  virtual_alloc_failure1411((uintptr_t)requested,size,flags,protect,50);
+#endif
   last8(50);return 0;
  }
  uint64_t base=requested?(uint64_t)(uintptr_t)requested:0;
