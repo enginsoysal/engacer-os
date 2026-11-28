@@ -367,6 +367,7 @@ static int MS f_VariantClear(void*v){if(!v)return (int)0x80070057u;if(*(uint16_t
 static int MS f_VariantCopy(void*out,const void*in){if(!out||!in)return (int)0x80070057u;if(out==in)return 0;f_VariantClear(out);memcpy(out,in,16);if(*(const uint16_t*)in==8){void*s=*(void*const*)((const uint8_t*)in+8);void*copy=f_SysAllocStringByteLen(s,f_SysStringByteLen(s));if(s&&!copy){memset(out,0,16);return (int)0x8007000eu;}*(void**)((uint8_t*)out+8)=copy;}return 0;}
 
 #ifdef ENGINE_M14
+#include "ole-error1411.inc"
 typedef struct {uint16_t reserved;uint8_t scale,sign;uint32_t high;uint64_t low;} decimal1411;
 static int MS f_VarCyFromDec(const decimal1411 *input,int64_t *out){
  if(!input||!out||sys8(W8_SYS_ACCESS,(uintptr_t)input,sizeof(*input),1,0,0)||
@@ -2038,6 +2039,9 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){
 #ifdef ENGINE_M14
  if(ordinal==228||(name&&equal8(name,"VarCyFromDec")))return f_VarCyFromDec;
+ if(ordinal==200||(name&&equal8(name,"GetErrorInfo")))return f_GetErrorInfo;
+ if(ordinal==201||(name&&equal8(name,"SetErrorInfo")))return f_SetErrorInfo;
+ if(ordinal==202||(name&&equal8(name,"CreateErrorInfo")))return f_CreateErrorInfo;
 #endif
  switch(ordinal){case 2:return f_SysAllocString;case 4:return f_SysAllocStringLen;case 6:return f_SysFreeString;case 7:return f_SysStringLen;case 9:return f_VariantClear;case 10:return f_VariantCopy;case 149:return f_SysStringByteLen;case 150:return f_SysAllocStringByteLen;}if(name){if(equal8(name,"SysAllocString"))return f_SysAllocString;if(equal8(name,"SysAllocStringLen"))return f_SysAllocStringLen;if(equal8(name,"SysFreeString"))return f_SysFreeString;if(equal8(name,"SysStringLen"))return f_SysStringLen;if(equal8(name,"SysStringByteLen"))return f_SysStringByteLen;if(equal8(name,"SysAllocStringByteLen"))return f_SysAllocStringByteLen;if(equal8(name,"VariantClear"))return f_VariantClear;if(equal8(name,"VariantCopy"))return f_VariantCopy;}return guard_lookup145(provider,name,ordinal);}
  if(provider==6&&!name&&ordinal==17)return f_InitCommonControls;

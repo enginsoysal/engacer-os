@@ -940,6 +940,32 @@ static void check_condition_variable(void){
     probe.release(&probe.lock);
     if(WaitForSingleObject(worker,4000)||!CloseHandle(worker))ExitProcess(347);
 }
+static void check_automation_error_info(void){
+    static const uint8_t iid[16]={0x20,0xb1,0xf2,0x1c,0x7d,0x54,0x1b,0x10,0x8e,0x65,8,0,0x2b,0x2b,0xd1,0x19};
+    Handle ole=LoadLibraryA("oleaut32.dll");
+    int (*create)(void **)=GetProcAddress(ole,(const char *)(uintptr_t)202);
+    int (*set)(unsigned,void *)=GetProcAddress(ole,(const char *)(uintptr_t)201);
+    int (*get)(unsigned,void **)=GetProcAddress(ole,(const char *)(uintptr_t)200);
+    void (*free_string)(void *)=GetProcAddress(ole,"SysFreeString");
+    void *builder=0,*published=0,*received=0;
+    if(!create||!set||!get||!free_string||get(0,&received)!=1||received||
+       create(&builder)||!builder)ExitProcess(352);
+    const void *const *methods=*(const void *const **)builder;
+    if(((int (*)(void *,const uint16_t *))methods[5])(builder,u"CoreCLR")||
+       ((int (*)(void *,const void *,void **))methods[0])(builder,iid,&published)||
+       !published||set(0,published))ExitProcess(353);
+    ((unsigned (*)(void *))methods[2])(builder);
+    methods=*(const void *const **)published;
+    ((unsigned (*)(void *))methods[2])(published);
+    uint16_t *description=0;
+    if(get(0,&received)||received!=published||
+       ((int (*)(void *,uint16_t **))methods[5])(received,&description)||
+       !description||description[0]!='C'||description[6]!='R'||description[7])
+        ExitProcess(354);
+    free_string(description);
+    ((unsigned (*)(void *))methods[2])(received);
+    if(get(0,&received)!=1||received)ExitProcess(355);
+}
 static void check_decimal_currency(void){
     typedef struct {uint16_t reserved;uint8_t scale,sign;uint32_t high;uint64_t low;} Decimal;
     Handle ole=LoadLibraryA("oleaut32.dll");
@@ -1618,6 +1644,7 @@ void entry(void) {
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
     check_decimal_currency();
+    check_automation_error_info();
     check_private_com();
     check_condition_variable();
     static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";
