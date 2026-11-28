@@ -187,6 +187,22 @@ static uint64_t mapping_skip146(uint64_t base,uint64_t bytes,uint64_t limit){
  }
  return 0;
 }
+static uint64_t mapping_top_down1411(uint64_t first,uint64_t limit,uint64_t bytes){
+ uint64_t base=(limit-bytes)&~UINT64_C(65535);
+ while(base>=first){
+  uint64_t overlap=base+bytes;
+  while(overlap>base){
+   overlap-=4096;
+   const uint64_t *entry=pte8(overlap,0);
+   if(entry&&*entry)break;
+  }
+  const uint64_t *entry=pte8(overlap,0);
+  if(!entry||!*entry)return base;
+  if(overlap-first<bytes)return 0;
+  base=(overlap-bytes)&~UINT64_C(65535);
+ }
+ return 0;
+}
 static void mapping_release146(void){
  mapping_process146*p=mapping_process_get146(0);if(!p)return;for(unsigned i=0;i<MAP_VIEWS146;++i)if(p->views[i].live){uint64_t base=p->views[i].base;(void)mapping_unmap146(base);p=mapping_process_get146(0);if(!p)return;}
  for(unsigned i=0;i<64;++i)if(p->handles[i].live){uint64_t h=WMAP_TAG146|((uint64_t)p->handles[i].generation<<6)|i;(void)mapping_close146(h);p=mapping_process_get146(0);if(!p)return;}mapping_process_trim146();
@@ -202,7 +218,7 @@ static const mapping_view146 *mapping_find_view1411(uint64_t base,uint64_t bytes
  return 0;
 }
 static int64_t mapping_call146(uint64_t operation,uint64_t value,uint64_t result,uint64_t extra){
- if(extra)return -87;
+ if(extra&&(operation!=WMAP_SKIP146||extra!=1))return -87;
  if(operation==WMAP_QUERY146){
   if(!result||value<W8_BASE||value>=W8_LIMIT||result>W8_LIMIT-value)return -87;
   const mapping_view146 *view=mapping_find_view1411(value,result);
@@ -222,6 +238,11 @@ static int64_t mapping_call146(uint64_t operation,uint64_t value,uint64_t result
   const uint64_t limit=large?W8_LIMIT:UINT64_C(0x138000000);
   if(!result||result>(large?W8_LARGE_VM_MAX1411:24u*1024u*1024u)||
      (result&4095)||value<first||value>limit||(value&65535))return -87;
+  if(result>limit-first)return -487;
+  if(extra){
+   uint64_t top=mapping_top_down1411(first,limit,result);
+   return top?(int64_t)top:-487;
+  }
   uint64_t base=mapping_skip146(value,result,limit);
   if(!base&&value!=first)base=mapping_skip146(first,result,limit);
   return base?(int64_t)base:-487;
