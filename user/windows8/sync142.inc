@@ -63,6 +63,9 @@ static unsigned MS f_WaitForMultipleObjectsEx(unsigned count,const HANDLE *handl
  if(alertable){last8(50);return UINT32_MAX;}
  return f_WaitForMultipleObjects(count,handles,all,timeout);
 }
+static unsigned MS f_WaitForSingleObjectEx(HANDLE handle,unsigned timeout,int alertable){
+ return f_WaitForMultipleObjectsEx(1,&handle,0,timeout,alertable);
+}
 #ifdef ENGINE_M14
 static int iocp_handle1411(HANDLE);
 static int iocp_close1411(HANDLE);
