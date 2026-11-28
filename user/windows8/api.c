@@ -909,6 +909,7 @@ static int MS f_ReadConsoleW(HANDLE handle,WCHAR *text,unsigned units,
 #include "version147.inc"
 #include "atom147.inc"
 #include "srw148.inc"
+#include "condition1411.inc"
 #include "system-directory148.inc"
 #include "pathappend148.inc"
 static unsigned url_scheme_matches1411(const WCHAR *url,unsigned units,const char *scheme){
@@ -1907,6 +1908,8 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),
  API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),API8(AreFileApisANSI,1),
+ API8(InitializeConditionVariable,1),API8(WakeConditionVariable,1),API8(WakeAllConditionVariable,1),
+ API8(SleepConditionVariableCS,1),API8(SleepConditionVariableSRW,1),
  API8(FlsGetValue2,1),API8(GetTempPath2W,1),API8(GetSystemTimePreciseAsFileTime,1),
  API8(SystemTimeToFileTime,1),API8(GetLocalTime,1),API8(GetTimeZoneInformation,1),
  API8(SystemTimeToTzSpecificLocalTime,1),API8(TzSpecificLocalTimeToSystemTime,1),

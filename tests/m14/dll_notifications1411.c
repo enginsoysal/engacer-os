@@ -865,6 +865,38 @@ static void check_url_escape(void){
     if(escape(path,output,&capacity,0x1000)||capacity!=needed-1)ExitProcess(309);
     for(unsigned i=0;i<needed;++i)if(output[i]!=expected[i])ExitProcess(310);
 }
+typedef struct {
+    uint64_t condition,lock;
+    void (*acquire)(uint64_t *);
+    void (*release)(uint64_t *);
+    void (*wake)(uint64_t *);
+    unsigned ready;
+} ConditionProbe;
+static unsigned condition_worker(void *argument){
+    ConditionProbe *probe=argument;
+    probe->acquire(&probe->lock);
+    probe->ready=1;
+    probe->wake(&probe->condition);
+    probe->release(&probe->lock);
+    return 0;
+}
+static void check_condition_variable(void){
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    ConditionProbe probe={0};
+    probe.acquire=GetProcAddress(kernel,"AcquireSRWLockExclusive");
+    probe.release=GetProcAddress(kernel,"ReleaseSRWLockExclusive");
+    probe.wake=GetProcAddress(kernel,"WakeAllConditionVariable");
+    int (*sleep)(uint64_t *,uint64_t *,unsigned,unsigned)=
+        GetProcAddress(kernel,"SleepConditionVariableSRW");
+    if(!probe.acquire||!probe.release||!probe.wake||!sleep)ExitProcess(343);
+    probe.acquire(&probe.lock);
+    if(sleep(&probe.condition,&probe.lock,0,0)||GetLastError()!=1460)ExitProcess(344);
+    Handle worker=CreateThread(0,0,condition_worker,&probe,0,0);
+    if(!worker)ExitProcess(345);
+    while(!probe.ready)if(!sleep(&probe.condition,&probe.lock,4000,0))ExitProcess(346);
+    probe.release(&probe.lock);
+    if(WaitForSingleObject(worker,4000)||!CloseHandle(worker))ExitProcess(347);
+}
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -1515,6 +1547,7 @@ void entry(void) {
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
     check_private_com();
+    check_condition_variable();
     static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
