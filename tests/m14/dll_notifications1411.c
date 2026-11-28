@@ -831,6 +831,7 @@ static void check_file_url_binding(void){
     typedef unsigned (*Release)(void *);
     typedef int (*SecurityManager)(void *,void **,unsigned);
     typedef int (*MapZone)(void *,const uint16_t *,unsigned *,unsigned);
+    typedef int (*SecurityId)(void *,const uint16_t *,unsigned char *,unsigned *,uintptr_t);
     static const void *const sink_methods[]={0,0,0,0,bind_progress,bind_data,bind_result};
     static const uint16_t url[]=u"file://localhost/C:/Program%20Files/7-Zip/ThreadCallbacks.dll";
     static const uint16_t path[]=u"c:/Program Files/7-Zip/ThreadCallbacks.dll";
@@ -841,10 +842,20 @@ static void check_file_url_binding(void){
     if(!security||security(0,&manager,0)||!manager)ExitProcess(311);
     const void *const *security_methods=*(const void *const **)manager;
     MapZone map_zone=(MapZone)security_methods[5];
+    SecurityId security_id=(SecurityId)security_methods[6];
     unsigned zone=~0u;
+    static const uint16_t escaped_dll[]=u"C:%5CProgram%20Files%5C7-Zip%5CThreadCallbacks.dll";
     if(map_zone(manager,u"C:%5CProgram%20Files%5C7-Zip%5CThreadCallbacks.dll",&zone,0)||zone!=0||
-       map_zone(manager,u"https://example.invalid/Managed.dll",&zone,0)>=0||zone!=~0u||
-       ((Release)security_methods[2])(manager))ExitProcess(312);
+       map_zone(manager,u"https://example.invalid/Managed.dll",&zone,0)>=0||zone!=~0u)
+        ExitProcess(312);
+    unsigned char id[16];
+    static const unsigned char local_id[]={'f','i','l','e',':',0,0,0,0};
+    unsigned id_size=3;
+    if(security_id(manager,escaped_dll,id,&id_size,0)!=(int)0x8007007au||
+       id_size!=sizeof(local_id)||security_id(manager,escaped_dll,id,&id_size,0)||
+       id_size!=sizeof(local_id))ExitProcess(313);
+    for(unsigned i=0;i<sizeof(local_id);++i)if(id[i]!=local_id[i])ExitProcess(314);
+    if(((Release)security_methods[2])(manager))ExitProcess(315);
     GetSession get=(GetSession)GetProcAddress(library,"CoInternetGetSession");
     void *session=0,*protocol=0;
     if(!get||get(0,&session,0)||!session) ExitProcess(298);

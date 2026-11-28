@@ -228,13 +228,31 @@ static int MS urlmon_map_zone1411(urlmon_object1411 *manager,const WCHAR *url,
  *zone=0;
  return urlmon_trace1411("MapUrlToZone",url,0);
 }
+static int MS urlmon_security_id1411(urlmon_object1411 *manager,const WCHAR *url,
+                                     uint8_t *id,unsigned *capacity,uintptr_t reserved){
+ if(reserved)return (int)0x80070057u;
+ if(!capacity||sys8(W8_SYS_ACCESS,(uintptr_t)capacity,sizeof(*capacity),3,0,0))
+  return (int)0x80004003u;
+ unsigned zone;
+ int status=urlmon_map_zone1411(manager,url,&zone,0);
+ if(status)return status;
+ static const uint8_t local_id[]={'f','i','l','e',':',0,0,0,0};
+ if(*capacity<sizeof(local_id)){
+  *capacity=sizeof(local_id);
+  return (int)0x8007007au;
+ }
+ if(!id||sys8(W8_SYS_ACCESS,(uintptr_t)id,sizeof(local_id),2,0,0))
+  return (int)0x80004003u;
+ memcpy(id,local_id,sizeof(local_id));
+ *capacity=sizeof(local_id);
+ return urlmon_trace1411("GetSecurityId",url,0);
+}
 #define URLMON_SECURITY_UNSUPPORTED(name) \
  static int MS urlmon_security_##name##1411(void){ \
   return urlmon_trace1411(#name,0,(int)0x80004001u); \
  }
 URLMON_SECURITY_UNSUPPORTED(SetSecuritySite)
 URLMON_SECURITY_UNSUPPORTED(GetSecuritySite)
-URLMON_SECURITY_UNSUPPORTED(GetSecurityId)
 URLMON_SECURITY_UNSUPPORTED(ProcessUrlAction)
 URLMON_SECURITY_UNSUPPORTED(QueryCustomPolicy)
 URLMON_SECURITY_UNSUPPORTED(SetZoneMapping)
@@ -243,7 +261,7 @@ URLMON_SECURITY_UNSUPPORTED(GetZoneMappings)
 static const void *const urlmon_security_table1411[]={
  urlmon_security_query1411,urlmon_addref1411,urlmon_release1411,
  urlmon_security_SetSecuritySite1411,urlmon_security_GetSecuritySite1411,urlmon_map_zone1411,
- urlmon_security_GetSecurityId1411,urlmon_security_ProcessUrlAction1411,
+ urlmon_security_id1411,urlmon_security_ProcessUrlAction1411,
  urlmon_security_QueryCustomPolicy1411,urlmon_security_SetZoneMapping1411,
  urlmon_security_GetZoneMappings1411
 };
