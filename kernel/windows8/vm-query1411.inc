@@ -14,7 +14,8 @@ static int64_t vm_query1411(uint64_t address,uint64_t allocation,uint64_t end,
  if(allocation){
   if((allocation&4095)||(end&4095)||allocation>base||end<=base||
      !user_range8(allocation,end-allocation)||
-     (descriptor!=0x1000080u&&descriptor!=0x20002u&&descriptor!=0x20004u))return -87;
+     (descriptor!=0x1000080u&&descriptor!=0x20001u&&
+      descriptor!=0x20002u&&descriptor!=0x20004u))return -87;
  }else{
   if(end||descriptor)return -87;
   end=W8_LIMIT;

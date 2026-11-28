@@ -3,7 +3,10 @@ static lock142 virtual_lock145;
 static void *MS f_VirtualAlloc(void*requested,size_t size,unsigned flags,unsigned protect){
  unsigned watch=(flags&0x200000u)!=0;
  if(!size||size>24*1024*1024||(flags&~0x203000u)||!(flags&0x3000u)||
-    (watch&&!(flags&0x2000u))||(protect!=4&&protect!=2)){last8(50);return 0;}
+    (watch&&!(flags&0x2000u))||
+    (protect!=4&&protect!=2&&(protect!=1||(flags&0x3000u)!=0x2000u))){
+  last8(50);return 0;
+ }
  uint64_t base=requested?(uint64_t)(uintptr_t)requested:0;
  if(requested){
   unsigned alignment=flags&0x2000u?65536:4096;
