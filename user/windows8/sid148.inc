@@ -35,6 +35,48 @@ static int MS f_CopySid(unsigned capacity,void *destination,const void *source){
  memmove(destination,source,bytes);
  return 1;
 }
+static uint16_t *sid_decimal148(uint16_t *out,uint32_t value){
+ uint16_t reverse[10];
+ unsigned count=0;
+ do{reverse[count++]=(uint16_t)('0'+value%10);value/=10;}while(value);
+ while(count)*out++=reverse[--count];
+ return out;
+}
+static int MS f_ConvertSidToStringSidW(const void *pointer,uint16_t **out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(87);return 0;
+ }
+ unsigned bytes=sid_size148(pointer);
+ if(!bytes){*out=0;last8(1337);return 0;}
+ const uint8_t *sid=pointer;
+ uint16_t buffer[192],*end=buffer;
+ *end++='S';*end++='-';*end++='1';*end++='-';
+ if(sid[2]||sid[3]){
+  static const char hex[]="0123456789abcdef";
+  *end++='0';*end++='x';
+  uint16_t *digits=end;
+  for(unsigned i=0;i<12;++i){
+   unsigned nibble=(sid[2+i/2]>>(i%2?0:4))&15;
+   if(nibble||end!=digits)*end++=(uint16_t)hex[nibble];
+  }
+ }else{
+  uint32_t authority=0;
+  for(unsigned i=4;i<8;++i)authority=(authority<<8)|sid[i];
+  end=sid_decimal148(end,authority);
+ }
+ for(unsigned i=8;i<bytes;i+=4){
+  uint32_t part;
+  memcpy(&part,sid+i,sizeof(part));
+  *end++='-';
+  end=sid_decimal148(end,part);
+ }
+ *end++=0;
+ size_t size=(size_t)(end-buffer)*sizeof(*end);
+ *out=alloc8(size);
+ if(!*out){last8(8);return 0;}
+ memcpy(*out,buffer,size);
+ return 1;
+}
 static int sid_number148(const uint16_t **cursor,unsigned base,uint64_t limit,
                          uint64_t *value){
  const uint16_t *start=*cursor;

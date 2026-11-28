@@ -17,6 +17,9 @@ def main():
   actual.argtypes=expected.argtypes=types
   actual.restype=expected.restype=c.c_void_p
  own.copy148.argtypes=win.CopySid.argtypes=[c.c_uint,c.c_void_p,c.c_void_p]
+ own.format148.argtypes=win.ConvertSidToStringSidW.argtypes=[c.c_void_p,c.POINTER(c.c_void_p)]
+ local_free=c.WinDLL('kernel32').LocalFree
+ local_free.argtypes=[c.c_void_p];local_free.restype=c.c_void_p
  differences=[];checks=0
  for authority in [(0,0,0,0,0,5),(0,0,0,0,0,1),(1,2,3,4,5,6)]:
   a=(c.c_ubyte*6)(*authority);values=(c.c_uint*8)(32,544,0xffffffff,0,1,0x11223344,9,10)
@@ -36,12 +39,19 @@ def main():
      assert not own.copy148(size-1,left_copy,left) and not win.CopySid(size-1,right_copy,right)
      assert own.copy148(size,left_copy,left) and win.CopySid(size,right_copy,right)
      assert left_copy.raw==right_copy.raw
+     own_text=c.c_void_p();win_text=c.c_void_p()
+     try:
+      assert own.format148(left,c.byref(own_text))
+      assert win.ConvertSidToStringSidW(right,c.byref(win_text))
+      actual=c.wstring_at(own_text);expected=c.wstring_at(win_text)
+      assert actual==expected,(actual,expected)
+     finally:
+      if own_text:own.release148(own_text)
+      if win_text:local_free(win_text)
    finally:
     if left:own.release148(left)
     if right:win.FreeSid(right)
  own.parse148.argtypes=win.ConvertStringSidToSidW.argtypes=[c.c_wchar_p,c.POINTER(c.c_void_p)]
- local_free=c.WinDLL('kernel32').LocalFree
- local_free.argtypes=[c.c_void_p];local_free.restype=c.c_void_p
  for value in ('S-1-5-32-545','S-1-1-0','S-1-5-4294967295','S-1-5'+'-1'*15,
                'S-1-5-','invalid'):
   left=c.c_void_p();right=c.c_void_p();checks+=1
