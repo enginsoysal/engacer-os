@@ -71,11 +71,14 @@ static void shell_tables148(void){
  shell_link_vtable148[6]=(void*)shell_desc_get148;shell_link_vtable148[7]=(void*)shell_desc_set148;shell_link_vtable148[8]=(void*)shell_work_get148;shell_link_vtable148[9]=(void*)shell_work_set148;shell_link_vtable148[10]=(void*)shell_args_get148;shell_link_vtable148[11]=(void*)shell_args_set148;shell_link_vtable148[14]=(void*)shell_show_get148;shell_link_vtable148[15]=(void*)shell_show_set148;shell_link_vtable148[16]=(void*)shell_icon_get148;shell_link_vtable148[17]=(void*)shell_icon_set148;shell_link_vtable148[20]=(void*)shell_path_set148;
  shell_persist_vtable148[0]=(void*)shell_query148;shell_persist_vtable148[1]=(void*)shell_addref148;shell_persist_vtable148[2]=(void*)shell_release148;shell_persist_vtable148[3]=(void*)shell_class148;shell_persist_vtable148[4]=(void*)shell_dirty148;shell_persist_vtable148[6]=(void*)shell_save148;
 }
+#include "com-private1411.inc"
 static int MS f_CoCreateInstance(const void*clsid,void*outer,unsigned context,const void*iid,void**out){
  if(!shell_access148(out,8,1))return(int)0x80004003u;*out=0;if(!shell_access148(clsid,16,0)||!shell_access148(iid,16,0))return(int)0x80004003u;
  if(outer)return(int)0x80040110u;if(!(context&1u)||(context&~0x17u))return(int)0x80040154u;
- lock_enter142(&apartment_lock144);unsigned initialized=apartment_find144(tid142())!=0;lock_leave142(&apartment_lock144);if(!initialized)return(int)0x800401f0u;
- if(memcmp(clsid,shell_clsid148,16))return(int)0x80040154u;
+ lock_enter142(&apartment_lock144);apartment144 *apartment=apartment_find144(tid142());
+ unsigned initialized=apartment!=0,model=initialized?apartment->model:0;
+ lock_leave142(&apartment_lock144);if(!initialized)return(int)0x800401f0u;
+ if(memcmp(clsid,shell_clsid148,16))return com_private_create1411(clsid,iid,out,model);
  if(memcmp(iid,shell_iid148,16)&&memcmp(iid,unknown_iid148,16)&&memcmp(iid,persist_iid148,16)&&memcmp(iid,persist_base_iid148,16))return(int)0x80004002u;
  lock_enter142(&shell_link_lock148);unsigned slot=0;while(slot<32&&shell_links148[slot])++slot;if(slot==32){lock_leave142(&shell_link_lock148);return(int)0x8007000eu;}
  shell_link148*s=calloc8(1,sizeof(*s));if(!s){lock_leave142(&shell_link_lock148);return(int)0x8007000eu;}shell_tables148();s->link=shell_link_vtable148;s->persist=shell_persist_vtable148;s->refs=1;s->show=1;shell_links148[slot]=s;*out=(!memcmp(iid,persist_iid148,16)||!memcmp(iid,persist_base_iid148,16))?(void*)&s->persist:s;lock_leave142(&shell_link_lock148);return 0;
