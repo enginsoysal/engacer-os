@@ -209,3 +209,40 @@ static int MS f_CoInternetGetSession(unsigned mode,void **output,unsigned reserv
  *output=session;
  return 0;
 }
+static int MS urlmon_security_query1411(urlmon_object1411 *object,const uint8_t *id,void **out){
+ return urlmon_query1411(object,id,out,0xee,0);
+}
+static int MS urlmon_map_zone1411(urlmon_object1411 *manager,const WCHAR *url,
+                                  unsigned *zone,unsigned flags){
+ (void)manager;
+ if(!zone||sys8(W8_SYS_ACCESS,(uintptr_t)zone,sizeof(*zone),2,0,0))
+  return (int)0x80004003u;
+ *zone=~0u;
+ if(flags&~1u)return (int)0x80070057u;
+ WCHAR path[260];unsigned units=260;
+ int status=urlmon_local_path1411(url,path,&units);
+ if(status)return urlmon_trace1411("MapUrlToZone path",url,status);
+ for(unsigned i=2;i<units;++i)
+  if(path[i]==':')return (int)0x80070057u;
+ /* Zone lookup classifies the local protocol. File access remains app-scoped. */
+ *zone=0;
+ return urlmon_trace1411("MapUrlToZone",url,0);
+}
+static const void *const urlmon_security_table1411[]={
+ urlmon_security_query1411,urlmon_addref1411,urlmon_release1411,
+ urlmon_unsupported1411,urlmon_unsupported1411,urlmon_map_zone1411,
+ urlmon_unsupported1411,urlmon_unsupported1411,urlmon_unsupported1411,
+ urlmon_unsupported1411,urlmon_unsupported1411
+};
+static int MS f_CoInternetCreateSecurityManager(void *provider,void **output,unsigned reserved){
+ if(!output||sys8(W8_SYS_ACCESS,(uintptr_t)output,sizeof(*output),2,0,0))
+  return (int)0x80004003u;
+ *output=0;
+ if(reserved)return (int)0x80070057u;
+ if(provider)return (int)0x80004001u;
+ urlmon_object1411 *manager=alloc8(sizeof(*manager));
+ if(!manager)return (int)0x8007000eu;
+ *manager=(urlmon_object1411){urlmon_security_table1411,1};
+ *output=manager;
+ return 0;
+}

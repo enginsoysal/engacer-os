@@ -829,11 +829,22 @@ static void check_file_url_binding(void){
     typedef int (*Read)(void *,void *,unsigned,unsigned *);
     typedef int (*Terminate)(void *,unsigned);
     typedef unsigned (*Release)(void *);
+    typedef int (*SecurityManager)(void *,void **,unsigned);
+    typedef int (*MapZone)(void *,const uint16_t *,unsigned *,unsigned);
     static const void *const sink_methods[]={0,0,0,0,bind_progress,bind_data,bind_result};
     static const uint16_t url[]=u"file://localhost/C:/Program%20Files/7-Zip/ThreadCallbacks.dll";
     static const uint16_t path[]=u"c:/Program Files/7-Zip/ThreadCallbacks.dll";
     FileProtocolSink sink={.vtable=sink_methods};
     Handle library=GetModuleHandleW(u"urlmon.dll");
+    SecurityManager security=(SecurityManager)GetProcAddress(library,"CoInternetCreateSecurityManager");
+    void *manager=0;
+    if(!security||security(0,&manager,0)||!manager)ExitProcess(311);
+    const void *const *security_methods=*(const void *const **)manager;
+    MapZone map_zone=(MapZone)security_methods[5];
+    unsigned zone=~0u;
+    if(map_zone(manager,u"C:%5CProgram%20Files%5C7-Zip%5CThreadCallbacks.dll",&zone,0)||zone!=0||
+       map_zone(manager,u"https://example.invalid/Managed.dll",&zone,0)>=0||zone!=~0u||
+       ((Release)security_methods[2])(manager))ExitProcess(312);
     GetSession get=(GetSession)GetProcAddress(library,"CoInternetGetSession");
     void *session=0,*protocol=0;
     if(!get||get(0,&session,0)||!session) ExitProcess(298);
