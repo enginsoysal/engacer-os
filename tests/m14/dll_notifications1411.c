@@ -1156,7 +1156,29 @@ static void check_unwind_callback(void){
         ExitProcess(289);
 }
 
+static int test_top_level_filter(w8_exception_pointers142 *pointers){
+    const w8_exception_record142 *record=(const w8_exception_record142 *)(uintptr_t)pointers->record;
+    return record->code==0xe1234567u?-1:0;
+}
+static void check_top_level_filter(void){
+    typedef int (*Filter)(w8_exception_pointers142 *);
+    typedef Filter (*SetFilter)(Filter);
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    Filter dispatch=(Filter)GetProcAddress(kernel,"UnhandledExceptionFilter");
+    SetFilter set=(SetFilter)GetProcAddress(kernel,"SetUnhandledExceptionFilter");
+    if(!dispatch||!set) ExitProcess(301);
+    Filter previous=set(test_top_level_filter);
+    static w8_exception_record142 record={0};
+    static w8_context142 context={0};
+    w8_exception_pointers142 pointers={(uintptr_t)&record,(uintptr_t)&context};
+    record.code=0xe1234567u;
+    if(dispatch(&pointers)!=-1||set(0)!=test_top_level_filter||dispatch(&pointers)!=1)
+        ExitProcess(302);
+    set(previous);
+}
+
 void entry(void) {
+    check_top_level_filter();
     check_unwind_callback();
     check_amd64_stack_probes();
     check_dynamic_tls();
