@@ -894,7 +894,37 @@ static void check_signal_wait(void){
 __declspec(dllimport) int IsThreadAFiber(void);
 __declspec(dllimport) int Beep(unsigned,unsigned);
 __declspec(dllimport) int GetThreadTimes(Handle,void *,void *,void *,void *);
+__declspec(dllimport) int CryptGetDefaultProviderW(unsigned,void *,unsigned,uint16_t *,unsigned *);
+__declspec(dllimport) int CryptAcquireContextW(Handle *,const uint16_t *,const uint16_t *,unsigned,unsigned);
+__declspec(dllimport) int CryptImportKey(Handle,const void *,unsigned,Handle,unsigned,Handle *);
+__declspec(dllimport) int CryptEncrypt(Handle,Handle,int,unsigned,void *,unsigned *,unsigned);
+__declspec(dllimport) int CryptDecrypt(Handle,Handle,int,unsigned,void *,unsigned *);
+__declspec(dllimport) int CryptDestroyKey(Handle);
+__declspec(dllimport) int CryptReleaseContext(Handle,unsigned);
+static void check_crypto_aes(void){
+    static const uint8_t blob[28]={8,2,0,0,0x0e,0x66,0,0,16};
+    static const uint8_t encrypted[16]={
+        0x66,0xe9,0x4b,0xd4,0xef,0x8a,0x2c,0x3b,0x88,0x4c,0xfa,0x59,0xca,0x34,0x2b,0x2e
+    };
+    uint16_t name[128];
+    unsigned bytes=0;
+    Handle provider=0,key=0;
+    if(!CryptGetDefaultProviderW(24,0,2,0,&bytes)||bytes>sizeof(name)||
+       !CryptGetDefaultProviderW(24,0,2,name,&bytes)||
+       !CryptAcquireContextW(&provider,0,name,24,0xf0000000u)||
+       !CryptImportKey(provider,blob,sizeof(blob),0,0,&key))
+        ExitProcess(259);
+    uint8_t data[32]={0};
+    bytes=16;
+    if(!CryptEncrypt(key,0,1,0,data,&bytes,sizeof(data))||bytes!=32)
+        ExitProcess(260);
+    for(unsigned i=0;i<16;++i)if(data[i]!=encrypted[i])ExitProcess(261);
+    if(!CryptDecrypt(key,0,1,0,data,&bytes)||bytes!=16)ExitProcess(262);
+    for(unsigned i=0;i<16;++i)if(data[i])ExitProcess(263);
+    if(!CryptDestroyKey(key)||!CryptReleaseContext(provider,0))ExitProcess(264);
+}
 void entry(void) {
+    check_crypto_aes();
     __declspec(dllimport) void RtlCaptureContext(w8_context142 *);
     __declspec(dllimport) void RtlRestoreContext(w8_context142 *,void *);
     static w8_context142 captured;

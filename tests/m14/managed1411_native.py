@@ -103,7 +103,9 @@ def notification_probe(out):
     trace_definition = out / "notify-advapi32.def"
     trace_lib = out / "notify-advapi32.lib"
     trace_definition.write_text("LIBRARY advapi32.dll\nEXPORTS\n"
-                                "EventRegister\nEventUnregister\nEventWrite\nEventWriteTransfer\n",
+                                "EventRegister\nEventUnregister\nEventWrite\nEventWriteTransfer\n"
+                                "CryptGetDefaultProviderW\nCryptAcquireContextW\nCryptImportKey\n"
+                                "CryptEncrypt\nCryptDecrypt\nCryptDestroyKey\nCryptReleaseContext\n",
                                 encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{trace_definition}",
                     f"/out:{trace_lib}"], check=True)

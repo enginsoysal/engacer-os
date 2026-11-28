@@ -6,6 +6,26 @@ static unsigned crypto_generation1411;
 static unsigned crypto_live1411(HANDLE handle){
  return handle&&crypto_contexts1411[handle&31]==handle;
 }
+static const WCHAR *crypto_provider_name1411(unsigned type){
+ if(type==1)return u"Engacer Verification Provider";
+ if(type==24)return u"Engacer AES Verification Provider";
+ return 0;
+}
+static int MS f_CryptGetDefaultProviderW(unsigned type,const unsigned *reserved,
+                                         unsigned flags,WCHAR *out,unsigned *bytes){
+ const WCHAR *name=crypto_provider_name1411(type);
+ if(!name||reserved||(flags!=1&&flags!=2)||!bytes||
+    sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0)){
+  last8(87);return 0;
+ }
+ unsigned required=(wlen8(name)+1)*sizeof(*out),capacity=*bytes;
+ *bytes=required;
+ if(!out)return 1;
+ if(capacity<required){last8(234);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,required,2,0,0)){last8(998);return 0;}
+ memcpy(out,name,required);
+ return 1;
+}
 #include "crypto-aes1411.inc"
 static int MS f_CryptAcquireContextW(HANDLE *out,const WCHAR *container,const WCHAR *provider,
                                      unsigned type,unsigned flags){
@@ -13,8 +33,14 @@ static int MS f_CryptAcquireContextW(HANDLE *out,const WCHAR *container,const WC
   last8(87);return 0;
  }
  *out=0;
- if(container||provider||(flags&~0x40u)!=0xf0000000u||(type!=1&&type!=24)){
+ const WCHAR *name=crypto_provider_name1411(type);
+ if(container||!name||(flags&~0x40u)!=0xf0000000u){
   last8(0x80090009u);return 0;
+ }
+ if(provider){
+  unsigned bytes=(wlen8(name)+1)*sizeof(*provider);
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)provider,bytes,1,0,0)||
+     memcmp(provider,name,bytes)){last8(0x80090013u);return 0;}
  }
  lock_enter142(&crypto_lock1411);
  unsigned i=0;
