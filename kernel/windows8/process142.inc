@@ -47,6 +47,15 @@ static int64_t process_self_access1411(uint64_t handle,unsigned access){
  if(access&~grant->access)return -5;
  return grant->object==space->object?0:-50;
 }
+static int64_t process_memory_counters1411(uint64_t handle,uint64_t output){
+ int64_t status=process_self_access1411(handle,0x400);
+ if(status==-5)status=process_self_access1411(handle,0x1000);
+ if(status)return status;
+ const private_space142 *space=spaces142[active_space142];
+ uint64_t counters[]={space->lazy_faults,space->resident_pages,space->peak_resident_pages,
+                     space->commit_pages,space->peak_commit_pages};
+ return user8(output,counters,sizeof(counters),1)?-998:0;
+}
 static unsigned readable_process_range1411(uint64_t address,uint64_t bytes,unsigned write){
  if(!bytes)return 1;
  if(!user_range8(address,bytes))return 0;

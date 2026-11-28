@@ -114,6 +114,23 @@ static unsigned worker(void *context) {
 }
 
 static void check_process_memory(void) {
+    typedef struct {uint32_t size,faults;uint64_t values[9];} MemoryCounters;
+    Handle module=GetModuleHandleW(u"kernel32.dll");
+    int (*memory_info)(Handle,MemoryCounters *,unsigned)=GetProcAddress(module,"K32GetProcessMemoryInfo");
+    MemoryCounters before,allocated,freed;
+    if(!memory_info||!memory_info(GetCurrentProcess(),&before,sizeof(before))||
+       !before.values[1]||before.values[0]<before.values[1])ExitProcess(346);
+    volatile uint8_t *pages=VirtualAlloc(0,8192,0x3000,4);
+    if(!pages)ExitProcess(347);
+    pages[0]=1;
+    pages[4096]=1;
+    if(!memory_info(GetCurrentProcess(),&allocated,sizeof(allocated))||
+       allocated.values[8]!=before.values[8]+8192||
+       allocated.values[0]<allocated.values[1])ExitProcess(348);
+    if(!VirtualFree((void *)pages,0,0x8000)||
+       !memory_info(GetCurrentProcess(),&freed,sizeof(freed))||
+       freed.values[8]!=before.values[8]||freed.values[0]<allocated.values[0])ExitProcess(349);
+
     Handle kernel=GetModuleHandleW(u"kernel32.dll");
     void *(*alloc_numa)(Handle,void *,uint64_t,unsigned,unsigned,unsigned)=
         GetProcAddress(kernel,"VirtualAllocExNuma");

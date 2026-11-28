@@ -167,12 +167,12 @@ static int64_t mapping_view146_call(uint64_t input,uint64_t output){
   *entry=page|5|MAP_SHARED146|permissions;
   __asm__ volatile("invlpg (%0)"::"r"(base+at):"memory");
  }
- p->views[view]=(mapping_view146){base,bytes,r.offset,1,c->object,writable,0};++o->refs;virtual_pages141+=bytes/4096;result.handle=base;result.bytes=bytes;
+ p->views[view]=(mapping_view146){base,bytes,r.offset,1,c->object,writable,0};++o->refs;virtual_pages141+=bytes/4096;account_memory1411((int)(bytes/4096),0);result.handle=base;result.bytes=bytes;
  if(user8(output,&result,sizeof(result),1)){mapping_unmap146(base);return -998;}return 0;
 }
 static int64_t mapping_unmap146(uint64_t base){
  mapping_process146*p=mapping_process_get146(0);if(!p)return -487;unsigned index=0;while(index<MAP_VIEWS146&&(!p->views[index].live||p->views[index].base!=base))++index;if(index==MAP_VIEWS146)return -487;
- mapping_view146*v=p->views+index;for(uint64_t at=v->base;at<v->base+v->bytes;at+=4096){uint64_t*entry=pte8(at,0);if(entry)*entry=0;__asm__ volatile("invlpg (%0)"::"r"(at):"memory");}virtual_pages141-=v->bytes/4096;unsigned object=v->object;memset(v,0,sizeof(*v));--mapping_objects146[object]->refs;mapping_drop146(object);mapping_process_trim146();return 0;
+ mapping_view146*v=p->views+index;for(uint64_t at=v->base;at<v->base+v->bytes;at+=4096){uint64_t*entry=pte8(at,0);if(entry)*entry=0;__asm__ volatile("invlpg (%0)"::"r"(at):"memory");}virtual_pages141-=v->bytes/4096;account_memory1411(-(int)(v->bytes/4096),0);unsigned object=v->object;memset(v,0,sizeof(*v));--mapping_objects146[object]->refs;mapping_drop146(object);mapping_process_trim146();return 0;
 }
 static unsigned mapping_protect146(uint64_t address,unsigned permission){mapping_process146*p=mapping_process_get146(0);if(!p)return 0;for(unsigned i=0;i<MAP_VIEWS146;++i){mapping_view146*v=p->views+i;if(v->live&&address>=v->base&&address-v->base<v->bytes)return !(permission&4)&&(!(permission&2)||v->writable);}return 0;}
 static uint64_t mapping_skip146(uint64_t base,uint64_t bytes,uint64_t limit){

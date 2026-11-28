@@ -48,6 +48,7 @@ typedef struct {unsigned live,generation,object,access;} registry_cap143;
 typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86;} process_object142;
 typedef struct {
  uint64_t owned[OWN8],cr3,pd,entry,virtual_pages,lazy_faults;
+ unsigned resident_pages,peak_resident_pages,commit_pages,peak_commit_pages;
  unsigned count,cancel,created_root,current,cursor,object;
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
@@ -230,21 +231,31 @@ static uint64_t *pte8(uint64_t va,unsigned create){
  if(!page&&create){page=allocate8();if(!page)return 0;pd[at]=page|7;}return page?(uint64_t*)(uintptr_t)page+((va>>12)&511):0;
 }
 static void free_owned8(uint64_t page);
+static void account_memory1411(int resident,int committed){
+ private_space142 *space=spaces142[active_space142];
+ space->resident_pages+=resident;
+ space->commit_pages+=committed;
+ if(space->resident_pages>space->peak_resident_pages)
+  space->peak_resident_pages=space->resident_pages;
+ if(space->commit_pages>space->peak_commit_pages)
+  space->peak_commit_pages=space->commit_pages;
+}
 static unsigned reserve141(uint64_t va,uint64_t bytes,unsigned permissions,unsigned lazy){
  if(!bytes||(va&4095)||(bytes&4095)||!user_range8(va,bytes)||
     bytes>(lazy==2?W8_LARGE_VM_MAX1411:32u*1024u*1024u)||
     (permissions!=1&&permissions!=3&&permissions!=5&&permissions!=7))return 1;
  if(bytes/4096>VIRTUAL141_PAGES-virtual_pages141)return 1;
  for(uint64_t at=va;at<va+bytes;at+=4096){uint64_t*p=pte8(at,1);if(!p||*p)return 1;}
- uint64_t end=va;for(;end<va+bytes;end+=4096){uint64_t*p=pte8(end,0),physical=lazy?0:allocate8();if(!lazy&&!physical)break;*p=physical|(lazy?RESERVED141|4:5)|((permissions&2)?2:0)|((permissions&4)?0:NX);}
+ uint64_t end=va;for(;end<va+bytes;end+=4096){uint64_t*p=pte8(end,0),physical=lazy?0:allocate8();if(!lazy&&!physical)break;*p=physical|(lazy?RESERVED141|4|(lazy==2?PAGE_UNCOMMITTED1411:0):5)|((permissions&2)?2:0)|((permissions&4)?0:NX);}
  if(end<va+bytes){for(uint64_t at=va;at<end;at+=4096){uint64_t*p=pte8(at,0);if(*p&1)free_owned8(*p&UINT64_C(0x000ffffffffff000));*p=0;}return 1;}
  virtual_pages141+=bytes/4096;
+ account_memory1411(lazy?0:(int)(bytes/4096),lazy==2?0:(int)(bytes/4096));
  return 0;
 }
 static unsigned map8(uint64_t va,uint64_t bytes,unsigned permissions){return reserve141(va,bytes,permissions,0);}
 static unsigned commit141(uint64_t va,unsigned write,unsigned execute){
  uint64_t*p=pte8(va,0);if(!p||(*p&1)||!(*p&RESERVED141)||(*p&PAGE_UNCOMMITTED1411)||(write&&!(*p&2))||(execute&&(*p&NX)))return 1;
- uint64_t physical=allocate8();if(!physical)return 1;*p=physical|(*p&(NX|6|WRITE_WATCH1411))|1;++lazy_faults141;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");return 0;
+ uint64_t physical=allocate8();if(!physical)return 1;*p=physical|(*p&(NX|6|WRITE_WATCH1411))|1;++lazy_faults141;account_memory1411(1,0);__asm__ volatile("invlpg (%0)"::"r"(va):"memory");return 0;
 }
 static unsigned user8(uint64_t va,void*buffer,unsigned bytes,unsigned to_user){
  if(!user_range8(va,bytes))return 1;uint8_t*b=buffer;
@@ -313,7 +324,7 @@ static void release8(void){if(!spaces142[active_space142])return;ui_release144()
 static void reap_threads142(void){
  for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if(t->state!=T142_EXITED)continue;ui_thread_release144(active_space142,i);
   if(t->teb){for(unsigned range=0;range<3;++range){uint64_t low=range==2?t->exception_stack:range?t->teb:t->low,top=range==2?(low?EXCEPTION_TOP142(i):0):range?t->teb+8192:t->top;
-   for(uint64_t va=low;va<top;va+=4096){uint64_t*p=pte8(va,0);if(p&&(*p&(1|RESERVED141))){if(*p&1)free_owned8(*p&UINT64_C(0x000ffffffffff000));*p=0;--virtual_pages141;}}
+   for(uint64_t va=low;va<top;va+=4096){uint64_t*p=pte8(va,0);if(p&&(*p&(1|RESERVED141))){if(*p&1)free_owned8(*p&UINT64_C(0x000ffffffffff000));account_memory1411(-!!(*p&1),-!(*p&PAGE_UNCOMMITTED1411));*p=0;--virtual_pages141;}}
   }t->teb=t->low=t->top=t->exception_stack=0;t->exception_depth=0;}
   if(i&&t->closed){
    const private_space142 *space=spaces142[active_space142];
@@ -661,7 +672,7 @@ static int64_t dispatch8(trap_frame*f){
      (a&4095)||(b&4095)||a<UINT64_C(0x128000000)||
      a>=end||b>end-a||(c!=1&&c!=3&&c!=7))return -87;
   if(d==1){
-   if(reserve141(a,b,(unsigned)c,large?2:1))return -8;
+   if(reserve141(a,b,(unsigned)c,2))return -8;
    for(uint64_t at=a;at<a+b;at+=4096)
     *pte8(at,0)|=PAGE_UNCOMMITTED1411|(e?WRITE_WATCH1411:0);
    return 0;
@@ -675,8 +686,10 @@ static int64_t dispatch8(trap_frame*f){
   }
   for(uint64_t at=a;at<a+b;at+=4096){
    uint64_t *pte=pte8(at,0);
-   if(*pte&PAGE_UNCOMMITTED1411)
+   if(*pte&PAGE_UNCOMMITTED1411){
     *pte=(*pte&~(PAGE_UNCOMMITTED1411|2|NX))|((c&2)?2:0)|((c&4)?0:NX);
+    account_memory1411(0,1);
+   }
   }
   return 0;
  }
@@ -705,7 +718,7 @@ static int64_t dispatch8(trap_frame*f){
  if((*p&MAP_SHARED146)&&(f->rax==W8_SYS_UNMAP||!mapping_protect146(at,(unsigned)c)))return -1;
 #endif
  }
-  for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0),physical=*p&UINT64_C(0x000ffffffffff000);if(f->rax==W8_SYS_UNMAP){unsigned present=*p&1;*p=0;if(present)free_owned8(physical);--virtual_pages141;}else *p=physical|(*p&(WRITE_WATCH1411|PAGE_DIRTY1411|PAGE_LOCKED1411))|
+  for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0),physical=*p&UINT64_C(0x000ffffffffff000);if(f->rax==W8_SYS_UNMAP){unsigned present=*p&1;account_memory1411(-(int)present,-!(*p&PAGE_UNCOMMITTED1411));*p=0;if(present)free_owned8(physical);--virtual_pages141;}else *p=physical|(*p&(WRITE_WATCH1411|PAGE_DIRTY1411|PAGE_LOCKED1411|PAGE_UNCOMMITTED1411))|
 #ifdef ENGINE_M14
  (*p&MAP_SHARED146)|
 #endif
@@ -811,7 +824,7 @@ static int64_t dispatch8(trap_frame*f){
   if(map8(top-commit,commit,3))return -1;
   if(map8(teb,8192,3)){
    for(uint64_t v=top-commit;v<top;v+=4096){
-    uint64_t *p=pte8(v,0);free_owned8(*p&UINT64_C(0x000ffffffffff000));*p=0;--virtual_pages141;
+    uint64_t *p=pte8(v,0);free_owned8(*p&UINT64_C(0x000ffffffffff000));account_memory1411(-1,-1);*p=0;--virtual_pages141;
    }
    return -1;
   }
@@ -864,6 +877,7 @@ static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
   if(b==17)return d||e?-87:process_wow64_status1411(a,c);
   if(b==18)return c||d||e?-87:process_self_access1411(a,8);
+  if(b==19)return d||e?-87:process_memory_counters1411(a,c);
 #endif
   if(b==15){
    if(e)return -87;

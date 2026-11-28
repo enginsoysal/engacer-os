@@ -70,6 +70,7 @@ static int64_t commit_stack1411(uint64_t base,uint64_t bytes,uint64_t rsp){
   if(!*entry)*entry=RESERVED141|6|NX;
  }
  virtual_pages141+=pages;
+ account_memory1411(0,(int)pages);
  update_stack_limit142(thread,thread==threads142+current142?rsp:thread->frame.rsp);
  return 0;
 }

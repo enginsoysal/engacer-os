@@ -47,6 +47,30 @@ static int MS f_IsWow64Process(HANDLE process,int *result){
 #endif
 #ifdef ENGINE_M14
 static HANDLE MS f_OpenProcess(unsigned access,int inherit,unsigned pid){int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,pid,2,access,inherit!=0,0);if(result<0){last8((unsigned)-result);return 0;}return(HANDLE)result;}
+#ifdef ENGINE_M14
+typedef struct {
+ uint32_t size,faults;
+ uint64_t peak_working_set,working_set,peak_paged_pool,paged_pool;
+ uint64_t peak_nonpaged_pool,nonpaged_pool,commit,peak_commit,private_usage;
+} process_memory_counters1411;
+_Static_assert(sizeof(process_memory_counters1411)==80,"Win64 process memory counters ABI");
+static int MS f_K32GetProcessMemoryInfo(HANDLE process,process_memory_counters1411 *out,
+                                        unsigned bytes){
+ if(bytes<72){last8(122);return 0;}
+ unsigned size=bytes>=sizeof(*out)?sizeof(*out):72;
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,size,2,0,0)){last8(998);return 0;}
+ uint64_t values[5];
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,19,(uintptr_t)values,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ process_memory_counters1411 result={
+  .size=size,.faults=(uint32_t)values[0],
+  .working_set=values[1]*4096,.peak_working_set=values[2]*4096,
+  .commit=values[3]*4096,.peak_commit=values[4]*4096,.private_usage=values[3]*4096
+ };
+ memcpy(out,&result,size);
+ return 1;
+}
+#endif
 static int MS f_ReadProcessMemory(HANDLE handle,const void*source,void*destination,size_t bytes,size_t*transferred){
  w8_process_read1411 request={(uint64_t)(uintptr_t)source,(uint64_t)(uintptr_t)destination,
                               bytes,(uint64_t)(uintptr_t)transferred};
