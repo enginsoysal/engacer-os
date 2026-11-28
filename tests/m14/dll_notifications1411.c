@@ -636,13 +636,22 @@ __declspec(dllimport) unsigned GetTickCount(void);
 static volatile unsigned yield_observed;
 static unsigned yield_worker(void *unused){
     (void)unused;
+    uintptr_t top,sp;
+    __asm__ volatile("movq %%gs:8, %0" : "=r"(top));
+    __asm__ volatile("movq %%rsp, %0" : "=r"(sp));
+    MemoryBasic info;
+    if(VirtualQuery((const void *)sp,&info,sizeof(info))!=sizeof(info)||
+       top-(uintptr_t)info.allocation!=0x80000||info.state!=0x1000)
+        ExitProcess(290);
     __atomic_store_n(&yield_observed,1,__ATOMIC_RELEASE);
     return 0;
 }
 static void check_switch_to_thread(void){
-    Handle thread=CreateThread(0,0,yield_worker,0,4,0);
+    Handle thread=CreateThread(0,0x80000,yield_worker,0,0x10004,0);
     __declspec(dllimport) unsigned ResumeThread(Handle);
-    if (!thread || ResumeThread(thread)!=1) ExitProcess(190);
+    if (!thread || WaitForSingleObject(thread,0)!=258 ||
+        __atomic_load_n(&yield_observed,__ATOMIC_ACQUIRE) ||
+        ResumeThread(thread)!=1) ExitProcess(190);
     unsigned start=GetTickCount();
     while (!__atomic_load_n(&yield_observed,__ATOMIC_ACQUIRE)){
         SwitchToThread();
