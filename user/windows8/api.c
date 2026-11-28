@@ -1666,7 +1666,7 @@ static const api8 api8_table[]={
  API8(CopyContext,1),
  API8(GetThreadPriority,1),API8(SetThreadPriority,1),
  API8(SignalObjectAndWait,1),
- API8(IsThreadAFiber,1),API8(GetThreadTimes,1),
+ API8(IsThreadAFiber,1),API8(GetThreadTimes,1),API8(QueryThreadCycleTime,1),
  API8(Beep,1),API8(SetLocalTime,1),
  API8(HeapCompact,1),API8(HeapWalk,1),
  API8(GetNumberOfConsoleInputEvents,1),API8(PeekConsoleInputA,1),API8(ReadConsoleInputW,1),

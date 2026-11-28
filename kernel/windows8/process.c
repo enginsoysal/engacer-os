@@ -35,7 +35,7 @@ typedef struct {
  uint64_t deadline,address,teb,low,top,committed_stack_low;
  unsigned state,generation,code,closed,exiting,exception_depth;
  int priority;
- uint64_t created_time,exit_time,scheduled_ticks;
+ uint64_t created_time,exit_time,scheduled_ticks,scheduled_cycles;
  unsigned message_wait_mask;
  uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all,stack_guarantee;
 } thread142;
@@ -491,12 +491,20 @@ unsigned w8_runnable(void){
 }
 unsigned w8_clock_event142(void){return timer_needed142;}
 const w8_info *w8_current(void){return root_info142;}
+static uint64_t thread_cycles1411(void){
+ uint32_t high,low;
+ __asm__ volatile("lfence; rdtsc":"=a"(low),"=d"(high)::"memory");
+ return ((uint64_t)high<<32)|low;
+}
+static uint64_t thread_enter_cycles1411;
 void w8_pump(void){
  if(!w8_pending()||!choose_space142())return;uint64_t flags;__asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");__asm__ volatile("movq %%cr3,%0":"=r"(w8_kernel_cr3));
  uint32_t lo,hi;__asm__ volatile("rdmsr":"=a"(lo),"=d"(hi):"c"(0xc0000101u));old_gs8=((uint64_t)hi<<32)|lo;__asm__ volatile("wrmsr"::"a"((uint32_t)threads142[current142].teb),"d"((uint32_t)(threads142[current142].teb>>32)),"c"(0xc0000101u));
  pic8=in8(0x21);out8(0x21,pic8&~1u);interrupts_set_kernel_stack(TRAP8+16384);quantum8=0;w8_active=1;
  uint64_t started=m3_clock_ticks();
+ thread_enter_cycles1411=thread_cycles1411();
  __asm__ volatile("fxrstor64 %0"::"m"(fx8):"memory");w8_enter(&context8,cr3_8);__asm__ volatile("fxsave64 %0":"=m"(fx8)::"memory");save_thread142();
+ threads142[current142].scheduled_cycles+=thread_cycles1411()-thread_enter_cycles1411;
  threads142[current142].scheduled_ticks+=m3_clock_ticks()-started;
  __asm__ volatile("wrmsr"::"a"((uint32_t)old_gs8),"d"((uint32_t)(old_gs8>>32)),"c"(0xc0000101u));out8(0x21,pic8);interrupts_set_kernel_stack(KERNEL_STACK_TOP);if(flags&512)__asm__ volatile("sti":::"memory");
  if(active_space142)++info8.quanta;++root_info142->quanta;peak8();
@@ -794,6 +802,14 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  }
  case W8_SYS_PROCESSES148:{
+  if(b==14){
+   if(d||e)return -87;
+   int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
+   if(slot<0)return -6;
+   uint64_t cycles=threads142[slot].scheduled_cycles;
+   if(slot==(int)current142)cycles+=thread_cycles1411()-thread_enter_cycles1411;
+   return user8(c,&cycles,sizeof(cycles),1)?-998:0;
+  }
   if(b==12)return c||d||e||f->cs!=0x1b?-87:restore_context1411(f,a,0);
   if(b==11){
    if(d||e)return -87;
