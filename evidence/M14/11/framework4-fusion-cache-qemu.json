@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "build_id": "621a2ffc19811d8a711b89addee93536",
+  "iso_sha256": "430b0455b6a255c8dd804f3e445e6a9911a4fbb99ad926c6a64cc2fed9a6eeb1",
+  "owned_fixture": "e747d00baac04e9ebf657059703301dc",
+  "assembly_sha256": "315e7e0e41be95299da0f51057b4728f0167c9de9817c9c7445831b9a3f95613",
+  "cache_path": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/.Engacer/Assembly/0c137590566279cf9aa0d442a1c7fd09/dl3/3YWJ3V04.ZBK/RWY0TPPH.WB8/0a540527/00000000_00000000/Managed.dll",
+  "cache_info_present": true,
+  "temporary_assembly_absent": true,
+  "lock_file_absent": true
+}
