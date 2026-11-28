@@ -610,6 +610,7 @@ static int64_t dispatch8(trap_frame*f){
   if(d)for(uint64_t at=a;at<a+b;at+=4096)*pte8(at,0)|=WRITE_WATCH1411;
   return 0;
  case W8_SYS_RESERVE:{
+  if(d==3)return e||c!=3||f->cs==0x3b?-87:commit_stack1411(a,b,f->rsp);
   if(!d&&!e)return c==7?-87:reserve141(a,b,(unsigned)c,1);
   unsigned large=a>=W8_LARGE_VM_BASE1411;
   uint64_t end=large?W8_LIMIT:UINT64_C(0x138000000);

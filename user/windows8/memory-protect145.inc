@@ -39,6 +39,11 @@ static void *virtual_allocate145(void*requested,size_t size,unsigned flags,unsig
   base&=~(uint64_t)(alignment-1);
  }
  uint64_t bytes=(size+4095)&~UINT64_C(4095);
+ if(requested&&flags==0x1000u&&protect==4&&base>=W8_BASE&&base<UINT64_C(0x128000000)){
+  int64_t result=(int64_t)sys8(W8_SYS_RESERVE,base,bytes,3,3,0);
+  if(result<0)return virtual_alloc_error145(requested,size,flags,protect,(unsigned)-result);
+  return (void *)(uintptr_t)base;
+ }
  lock_enter142(&virtual_lock145);
  if(!requested)base=bytes>24u*1024u*1024u?W8_LARGE_VM_BASE1411:next_virtual8;
 #ifdef ENGINE_M14

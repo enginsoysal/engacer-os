@@ -35,17 +35,43 @@ static void update_stack_limit142(thread142 *thread,uint64_t rsp){
  uint64_t low=thread->committed_stack_low;
  while(low>thread->low){
   uint64_t *page=pte8(low-4096,0);
-  if(!page||!(*page&1))break;
+  if(!page||!(*page&(1|RESERVED141))||(*page&PAGE_UNCOMMITTED1411))break;
   low-=4096;
  }
  thread->committed_stack_low=low;
  uint64_t bounds[]={thread->top,low};
- uint64_t emergency_top=EXCEPTION_TOP142(current142);
+ uint64_t emergency_top=EXCEPTION_TOP142((unsigned)(thread-threads142));
  if(thread->exception_stack&&rsp>=thread->exception_stack&&rsp<emergency_top){
   bounds[0]=emergency_top;
   bounds[1]=thread->exception_stack;
  }
  (void)user8(thread->teb+8,bounds,sizeof(bounds),1);
+}
+static int64_t commit_stack1411(uint64_t base,uint64_t bytes,uint64_t rsp){
+ if(!bytes||(base&4095)||(bytes&4095)||!user_range8(base,bytes))return -87;
+ thread142 *thread=0;
+ for(unsigned i=0;i<THREADS142;++i){
+  thread142 *candidate=threads142+i;
+  if(candidate->teb&&base>=candidate->low&&base<candidate->top&&bytes<=candidate->top-base){
+   thread=candidate;
+   break;
+  }
+ }
+ if(!thread)return -487;
+ unsigned pages=0;
+ for(uint64_t page=base;page<base+bytes;page+=4096){
+  uint64_t *entry=pte8(page,1);
+  if(!entry)return -8;
+  if(!*entry)++pages;
+ }
+ if(pages>VIRTUAL141_PAGES-virtual_pages141)return -8;
+ for(uint64_t page=base;page<base+bytes;page+=4096){
+  uint64_t *entry=pte8(page,0);
+  if(!*entry)*entry=RESERVED141|6|NX;
+ }
+ virtual_pages141+=pages;
+ update_stack_limit142(thread,thread==threads142+current142?rsp:thread->frame.rsp);
+ return 0;
 }
 static unsigned exception_code1411(const trap_frame *frame,uint64_t address){
  if(frame->vector==14){
