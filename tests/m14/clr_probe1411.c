@@ -113,7 +113,9 @@ static unsigned start_runtime(void *meta_host) {
     Handle shim=GetModuleHandleW(u"mscoree.dll");
     static const char ordinal_found[]="M1411_SHIM_ORDINAL_24_PRESENT\n";
     static const char ordinal_missing[]="M1411_SHIM_ORDINAL_24_MISSING\n";
-    if(shim&&GetProcAddress(shim,(const char *)(uintptr_t)24))
+    typedef unsigned (*ShimQuery)(const Guid *,void **);
+    ShimQuery shim_query=shim?(ShimQuery)GetProcAddress(shim,(const char *)(uintptr_t)24):0;
+    if(shim_query)
         WriteFile(GetStdHandle(-11),ordinal_found,sizeof(ordinal_found)-1,&written,0);
     else
         WriteFile(GetStdHandle(-11),ordinal_missing,sizeof(ordinal_missing)-1,&written,0);
@@ -124,6 +126,14 @@ static unsigned start_runtime(void *meta_host) {
     if(!RemoveVectoredExceptionHandler(observer)) return 100;
     char start_report[]="M1411_RUNTIME_START_HRESULT=00000000\n";
     report_hresult(start_report,sizeof(start_report)-1,result);
+    if(shim_query){
+        static const Guid iid_filter={0xf4d25df3,0xe9b3,0x439c,{0x8b,0x2b,0xc8,0x14,0xe3,0x6f,0x94,0x04}};
+        void *filter=0;
+        unsigned status=shim_query(&iid_filter,&filter);
+        char query_report[]="M1411_SHIM_ORDINAL_24_HRESULT=00000000\n";
+        report_hresult(query_report,sizeof(query_report)-1,status);
+        if(!(status&0x80000000u)&&filter)((Release)(*(void ***)filter)[2])(filter);
+    }
     ((Release)vtable[2])(host);
     return result;
 }
