@@ -1,0 +1,18 @@
+{
+  "passed": false,
+  "build_id": "97e0350b29d3f42b3025d2768316f984",
+  "iso_sha256": "80a00de05ee5c6c3f8666c6a5df1b30ce2e255bace2f03aa8def4c9ca66eee38",
+  "framework_version": "8.0.34",
+  "apphost_sha256": "ff28795345ab7ac7e95e8c840b2077d01e85d1951da2ed454cf4f0918a5056fc",
+  "hostfxr_sha256": "ebeab9f4bbd35a009d3850752cb1373d01b848cfcbde6ae91d6dc4f95020e8d0",
+  "crt_sha256": {
+    "ucrtbase.dll": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+    "vcruntime140.dll": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+    "vcruntime140_1.dll": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+    "msvcp140.dll": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca"
+  },
+  "windows_exit_status": 37,
+  "guest_exit_status": 1,
+  "guest_message": "A required Windows function is not available yet.",
+  "guest_output": "Mapped original image: 7z.exe bytes=172032 source-fnv32=2894008327\nMapped original image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nUnsupported import: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlPcToFileHeader\n\nEngacer OS: A required Windows function is not available yet.\n"
+}

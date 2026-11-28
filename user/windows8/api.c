@@ -1272,6 +1272,7 @@ static void MS f_GetSystemTime(uint16_t*out){
  if(!out||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)out,16,2,0,0))fail8("GetSystemTime requires a writable SYSTEMTIME output.");
  uint64_t time=sys8(W8_SYS_TIME,1,0,0,0,0);if(!time||!f_FileTimeToSystemTime(&time,out))fail8("The UTC system clock could not be read.");
 }
+#include "time-zone1411.inc"
 #endif
 static int MS f_FileTimeToDosDateTime(const uint64_t*time,uint16_t*date,uint16_t*clock){uint16_t s[8];if(!date||!clock||!f_FileTimeToSystemTime(time,s)||s[0]<1980||s[0]>2107)return 0;*date=(uint16_t)(((s[0]-1980)<<9)|(s[1]<<5)|s[3]);*clock=(uint16_t)((s[4]<<11)|(s[5]<<5)|(s[6]/2));return 1;}
 static int MS f_DosDateTimeToFileTime(unsigned date,unsigned time,uint64_t*out){unsigned year=1980+(date>>9),month=(date>>5)&15,day=date&31,hour=time>>11,minute=(time>>5)&63,second=(time&31)*2;static const unsigned lengths[]={31,28,31,30,31,30,31,31,30,31,30,31};if(!out||month<1||month>12||!day||day>lengths[month-1]+(month==2&&leap8(year))||hour>23||minute>59||second>59){last8(87);return 0;}uint64_t days=0;for(unsigned y=1601;y<year;++y)days+=365+(unsigned)leap8(y);for(unsigned m=1;m<month;++m)days+=lengths[m-1]+(m==2&&leap8(year));days+=day-1;*out=(days*86400+hour*3600+minute*60+second)*10000000;return 1;}
@@ -1803,7 +1804,7 @@ static const api8 api8_table[]={
  API8(CreateActCtxW,1),API8(ActivateActCtx,1),API8(DeactivateActCtx,1),API8(ReleaseActCtx,1),
  API8(FindFirstFileExA,1),API8(FindNextFileA,1),
  API8(EventRegister,5),API8(EventUnregister,5),API8(EventWrite,5),API8(EventWriteTransfer,5),
- API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),
+ API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),API8(RtlPcToFileHeader,30),
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
  API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),
@@ -1879,6 +1880,8 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),
  API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),
+ API8(SystemTimeToFileTime,1),API8(GetLocalTime,1),API8(GetTimeZoneInformation,1),
+ API8(SystemTimeToTzSpecificLocalTime,1),API8(TzSpecificLocalTimeToSystemTime,1),
  API8(GetLogicalDrives,1),API8(GetDriveTypeW,1),API8(FreeLibraryAndExitThread,1),
  API8(PeekNamedPipe,1),API8(SetNamedPipeHandleState,1),API8(TransactNamedPipe,1),
  API8(CreateIoCompletionPort,1),API8(PostQueuedCompletionStatus,1),API8(GetQueuedCompletionStatus,1),

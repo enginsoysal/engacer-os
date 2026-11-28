@@ -98,16 +98,27 @@ static void*pe8_symbol_impl142(uint64_t base,const char*name,unsigned ordinal){
  return rva141(m,result,1);
 }
 static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned delay,unsigned bind){
- if(!address){if(bytes)fail8("The Windows import directory has no address.");return 0;}unsigned stride=delay?32:20,terminated=0,count=0;
+ if(!address){if(bytes)fail8("The Windows import directory has no address.");return 0;}unsigned stride=delay?32:20,terminated=0,count=0,missing=0;
  rva141(m,address,bytes);
  for(uint64_t off=0;off+stride<=bytes;off+=stride){uint8_t*d=rva141(m,(uint64_t)address+off,stride);unsigned any=0;for(unsigned i=0;i<stride;i+=4)any|=u32(d+i);if(!any){terminated=1;break;}
   uint32_t name=delay?u32(d+4):u32(d+12),iat=delay?u32(d+12):u32(d+16),lookup=delay?u32(d+16):u32(d);if(delay&&u32(d)!=1)fail8("Unsupported Windows delay-import address format.");if(!lookup&&!delay)lookup=iat;if(!lookup||!iat)fail8("The Windows import arrays are missing.");const char*dll=name141(m,name);if(!leaf141(dll))fail8("The Windows import DLL name is invalid.");
   if(delay){if(u32(d+8))rva141(m,u32(d+8),8);if(u32(d+20))rva141(m,u32(d+20),8);if(u32(d+24))rva141(m,u32(d+24),8);}
   unsigned ended=0;for(unsigned i=0;i<4096;++i){uint64_t thunk=u64(rva141(m,(uint64_t)lookup+(uint64_t)i*8,8));rva141(m,(uint64_t)iat+(uint64_t)i*8,8);if(!thunk){ended=1;break;}
    unsigned ordinal=0;const char*symbol=0;if(thunk>>63){if(thunk&UINT64_C(0x7fffffffffff0000))fail8("The Windows ordinal import is invalid.");ordinal=(unsigned)(thunk&65535);if(!ordinal)fail8("The Windows ordinal import is zero.");}else{if(thunk>UINT32_MAX-2)fail8("The Windows name import is invalid.");rva141(m,thunk,2);symbol=name141(m,thunk+2);}
-   ++count;if(bind&&!delay){void*fn=resolve8(dll,symbol,ordinal);if(!fn){print8("Unsupported import: ");print8(dll);print8("!");if(symbol)print8(symbol);else number8(ordinal);print8("\n");fail8("A required Windows function is not available yet.");}*(uint64_t*)rva141(m,(uint64_t)iat+(uint64_t)i*8,8)=(uint64_t)(uintptr_t)fn;}
+   ++count;
+   if(bind&&!delay){
+    void *fn=resolve8(dll,symbol,ordinal);
+    if(!fn){
+     print8("Unsupported import: ");print8(dll);print8("!");
+     if(symbol)print8(symbol);else number8(ordinal);print8("\n");
+     if(++missing==12)fail8("A required Windows function is not available yet.");
+    }else *(uint64_t*)rva141(m,(uint64_t)iat+(uint64_t)i*8,8)=(uint64_t)(uintptr_t)fn;
+   }
   }if(!ended)fail8("The Windows import array is not terminated.");
- }if(!terminated)fail8("The Windows import directory is not terminated.");return count;
+ }
+ if(!terminated)fail8("The Windows import directory is not terminated.");
+ if(missing)fail8("A required Windows function is not available yet.");
+ return count;
 }
 static uint64_t address141(uint32_t size){uint64_t at=ARENA141;for(unsigned pass=0;pass<=MODULES141;++pass){unsigned overlap=0;for(unsigned i=0;i<MODULES141;++i){module141*m=modules141+i;if(!m->state)continue;uint64_t start=(uint64_t)(uintptr_t)m->base,end=start+((m->size+65535u)&~UINT64_C(65535))+65536;if(at<end&&start<at+size+65536){at=(end+65535)&~UINT64_C(65535);overlap=1;break;}}if(!overlap){if(at>=W8_HEAP||size+UINT64_C(65536)>W8_HEAP-at)break;return at;}}fail8("The Windows image address-space quota was reached.");}
 #include "tls142.inc"

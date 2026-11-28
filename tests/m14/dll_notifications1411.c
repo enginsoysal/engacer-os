@@ -764,6 +764,19 @@ static void check_calendar_enumeration(void){
 }
 __declspec(dllimport) int GetCalendarInfoW(unsigned,unsigned,unsigned,uint16_t *,int,unsigned *);
 static void check_calendar_query(void){
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    int (*to_file)(const uint16_t *,uint64_t *)=GetProcAddress(kernel,"SystemTimeToFileTime");
+    int (*to_system)(const uint64_t *,uint16_t *)=GetProcAddress(kernel,"FileTimeToSystemTime");
+    int (*to_local)(const void *,const uint16_t *,uint16_t *)=
+        GetProcAddress(kernel,"SystemTimeToTzSpecificLocalTime");
+    uint16_t date[]={2000,2,0,29,12,34,56,789},converted[8];
+    uint64_t file=0;
+    int32_t zone[43]={-120};
+    if(!to_file||!to_system||!to_local||!to_file(date,&file)||!to_system(&file,converted)||
+       converted[0]!=2000||converted[1]!=2||converted[3]!=29||converted[7]!=789||
+       !to_local(zone,date,converted)||converted[4]!=14||converted[5]!=34)ExitProcess(340);
+    date[0]=1900;
+    if(to_file(date,&file)||GetLastError()!=87)ExitProcess(341);
     uint16_t text[16];
     unsigned number=0;
     static const uint16_t expected[]=u"MM/dd/yyyy";
