@@ -1256,6 +1256,7 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #include "shell-link148.inc"
 #include "shell-file148.inc"
 #include "security-api144.inc"
+#include "crypto-context1411.inc"
 #include "shell-icons144.inc"
 #include "shell-folders145.inc"
 #include "change-notify145.inc"
@@ -1347,6 +1348,8 @@ static const api8 api8_table[]={
  API8(PathIsURLW,20),API8(PathFindExtensionW,20),API8(PathRemoveExtensionW,20),
  API8(UrlGetPartW,20),
  API8(PathIsUNCW,20),API8(PathFindFileNameW,20),API8(PathCanonicalizeW,20),API8(PathCombineW,20),
+ API8(CryptAcquireContextA,5),API8(CryptAcquireContextW,5),API8(CryptReleaseContext,5),
+ API8(CryptGenRandom,5),API8(CryptSetProvParam,5),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
