@@ -940,6 +940,7 @@ static void check_signal_wait(void){
 __declspec(dllimport) int IsThreadAFiber(void);
 __declspec(dllimport) int Beep(unsigned,unsigned);
 __declspec(dllimport) int GetThreadTimes(Handle,void *,void *,void *,void *);
+__declspec(dllimport) int QueryThreadCycleTime(Handle,uint64_t *);
 __declspec(dllimport) int CryptGetDefaultProviderW(unsigned,void *,unsigned,uint16_t *,unsigned *);
 __declspec(dllimport) int CryptAcquireContextW(Handle *,const uint16_t *,const uint16_t *,unsigned,unsigned);
 __declspec(dllimport) int CryptImportKey(Handle,const void *,unsigned,Handle,unsigned,Handle *);
@@ -1099,8 +1100,14 @@ void entry(void) {
     uint64_t created,exited,kernel,user;
     if(!timed||WaitForSingleObject(timed,4000)||
        !GetThreadTimes(timed,&created,&exited,&kernel,&user)||
-       !created||exited<created||!CloseHandle(timed))
+       !created||exited<created)
         ExitProcess(255);
+    uint64_t cycles,before,after;
+    if(!QueryThreadCycleTime(timed,&cycles)||!cycles||!CloseHandle(timed)||
+       QueryThreadCycleTime(timed,&cycles)||GetLastError()!=6||
+       !QueryThreadCycleTime(GetCurrentThread(),&before)||
+       !QueryThreadCycleTime(GetCurrentThread(),&after)||after<=before)
+        ExitProcess(291);
     if(IsThreadAFiber())ExitProcess(254);
     check_signal_wait();
     check_thread_priority();
