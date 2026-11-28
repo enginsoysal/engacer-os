@@ -40,6 +40,31 @@ static unsigned system_candidate141(const char *name,char *path){
  append8(directory,"/System/System32",sizeof(directory));
  return candidate141(directory,name,path);
 }
+static struct {uint64_t cookie;char path[256];} dll_directories1411[8];
+static uint64_t dll_directory_sequence1411;
+uint64_t pe8_add_directory1411(const char *path){
+ if(!dependency_path_owned141(path))return 0;
+ lock_enter142(&loader_lock142);
+ unsigned slot=0;
+ while(slot<8&&dll_directories1411[slot].cookie)++slot;
+ uint64_t cookie=0;
+ if(slot<8&&dll_directory_sequence1411<UINT64_MAX-1){
+  cookie=++dll_directory_sequence1411;
+  copy8(dll_directories1411[slot].path,path,256);
+  dll_directories1411[slot].cookie=cookie;
+ }
+ lock_leave142(&loader_lock142);
+ return cookie;
+}
+unsigned pe8_remove_directory1411(uint64_t cookie){
+ if(!cookie)return 0;
+ lock_enter142(&loader_lock142);
+ unsigned slot=0;
+ while(slot<8&&dll_directories1411[slot].cookie!=cookie)++slot;
+ if(slot<8)dll_directories1411[slot].cookie=0;
+ lock_leave142(&loader_lock142);
+ return slot<8;
+}
 #endif
 #include "resource144.inc"
 #include "actctx-loader1411.inc"
@@ -165,12 +190,17 @@ fls_thread_exit147();
 #endif
 pe8_shutdown();exit8(code);}
 static uint64_t pe8_load_impl142(const char*path,unsigned*error){return terminating142?0:load141(path,1,error);}
-static uint64_t pe8_named_impl142(const char*name,unsigned*error){
+static uint64_t pe8_named_impl142(const char*name,unsigned*error,unsigned flags){
  if(terminating142||!leaf141(name))return 0;uint64_t loaded=pe8_module(name);if(loaded)return load141(pe8_path(loaded),1,error);
  char folder[256],path[256];if(!modules141[0].state)return 0;copy8(folder,modules141[0].path,256);char*end=folder+len8(folder);while(end>folder&&end[-1]!='/')--end;if(end<=folder)return 0;end[-1]=0;
- if(candidate141(folder,name,path))return load141(path,1,error);
+ if((!flags||(flags&0x200u))&&candidate141(folder,name,path))return load141(path,1,error);
 #ifdef ENGINE_M14
- if(system_candidate141(name,path))return load141(path,1,error);
+ if(flags&0x400u){
+  for(unsigned i=0;i<8;++i)
+   if(dll_directories1411[i].cookie&&candidate141(dll_directories1411[i].path,name,path))
+    return load141(path,1,error);
+ }
+ if((!flags||(flags&0x800u))&&system_candidate141(name,path))return load141(path,1,error);
 #endif
  return 0;
 }
@@ -189,7 +219,7 @@ static void process_image_register148(const char*path){
 void pe8_run(const char*path,const char*arguments){(void)arguments;uint64_t base=pe8_load(path,0);module141*m=modules141;if(m->dll||(m->subsystem!=3&&m->subsystem!=2))fail8("This Windows executable subsystem is not supported. The app was not started.");process_image_register148(path);print8(equal8(path,"/System/Windows/Installer/msiexec.exe")?"Running the native Engacer MSI service in a protected process.\n\n":"Running the original Windows executable in a protected process.\n\n");((void(MS*)(void))(uintptr_t)(base+m->entry))();pe8_exit(0);}
 
 uint64_t pe8_load(const char*path,unsigned*error){lock_enter142(&loader_lock142);uint64_t result=pe8_load_impl142(path,error);lock_leave142(&loader_lock142);return result;}
-uint64_t pe8_named(const char*name,unsigned*error){lock_enter142(&loader_lock142);uint64_t result=pe8_named_impl142(name,error);lock_leave142(&loader_lock142);return result;}
+uint64_t pe8_named(const char*name,unsigned*error,unsigned flags){lock_enter142(&loader_lock142);uint64_t result=pe8_named_impl142(name,error,flags);lock_leave142(&loader_lock142);return result;}
 unsigned pe8_module_handle1411(const char *name,uint64_t address,unsigned flags,
                                int full_path,uint64_t *out){
  lock_enter142(&loader_lock142);

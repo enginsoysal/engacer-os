@@ -1209,7 +1209,31 @@ static void *MS f_GetProcAddress(HANDLE module,const char*name){
 
  void*p=pe8_symbol(module,(uintptr_t)name<65536?0:name,(uintptr_t)name<65536?(unsigned)(uintptr_t)name:0);if(guard_address144(p)||guard_address145(p))p=0;if(!p)last8(127);return p;
 }
-static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){if(file||(flags&~8u)){last8(50);return 0;}char text[256];if(utf16_to8(name,text,256)<0){last8(206);return 0;}
+#ifdef ENGINE_M14
+static HANDLE MS f_AddDllDirectory(const WCHAR *name){
+ char path[256];
+ w8_file_info info;
+ if(!name||!nativepath8(name,path)){last8(87);return 0;}
+ if(stat8(path,&info)||info.kind!=2){last8(3);return 0;}
+ HANDLE cookie=pe8_add_directory1411(path);
+ if(!cookie)last8(5);
+ return cookie;
+}
+static int MS f_RemoveDllDirectory(HANDLE cookie){
+ unsigned removed=pe8_remove_directory1411(cookie);
+ if(!removed)last8(87);
+ return removed;
+}
+#endif
+static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){
+ unsigned search=flags&0x1e00u;
+#ifdef ENGINE_M14
+ if(file||(flags&~0x1e08u)||((flags&8u)&&search)){last8(50);return 0;}
+#else
+ if(file||(flags&~8u)){last8(50);return 0;}
+#endif
+ if(search&0x1000u)search|=0xe00u;
+ char text[256];if(!name||utf16_to8(name,text,256)<0){last8(206);return 0;}
  unsigned separator=0,dot=0,i=0;
  for(;text[i];++i){
   if(text[i]=='/'||text[i]=='\\'){separator=1;dot=0;}
@@ -1220,7 +1244,7 @@ static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){i
   dll_leaf_suffix8(text,text);
  }
  unsigned id=provider8(text);if(id)return 0x70000000+id*0x10000;char path[256];
- unsigned error=126;if(!separator){HANDLE found=pe8_named(text,&error);if(!found)last8(error);return found;}else if(!nativepath8(name,path)){last8(126);return 0;}w8_file_info info;if(stat8(path,&info)){last8(126);return 0;}HANDLE found=pe8_load(path,&error);if(!found)last8(error);return found;}
+ unsigned error=126;if(!separator){HANDLE found=pe8_named(text,&error,search);if(!found)last8(error);return found;}else if(search){last8(50);return 0;}else if(!nativepath8(name,path)){last8(126);return 0;}w8_file_info info;if(stat8(path,&info)){last8(126);return 0;}HANDLE found=pe8_load(path,&error);if(!found)last8(error);return found;}
 static int MS f_DisableThreadLibraryCalls(HANDLE module){
  unsigned error=pe8_disable_thread_notifications(module);
  if(error)last8(error);
@@ -1568,6 +1592,7 @@ static const api8 api8_table[]={
  API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
+ API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
  API8(VirtualLock,1),API8(VirtualUnlock,1),
