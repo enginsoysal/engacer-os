@@ -983,6 +983,14 @@ static void check_amd64_stack_probes(void) {
         : "=a"(deepest) : : "rcx", "cc", "memory");
     __asm__ volatile("movq %%gs:0x10, %0" : "=r"(after) : : "memory");
     if (after >= before || after != (deepest & ~(uintptr_t)4095)) ExitProcess(276);
+    MemoryBasic active, reserved;
+    if (VirtualQuery((const void *)after, &active, sizeof(active)) != sizeof(active) ||
+        active.state != 0x1000 || active.type != 0x20000 || !active.allocation ||
+        (uintptr_t)active.allocation >= after ||
+        VirtualQuery(active.allocation, &reserved, sizeof(reserved)) != sizeof(reserved) ||
+        reserved.allocation != active.allocation || reserved.state != 0x2000 ||
+        reserved.type != 0x20000 || reserved.protect != 0)
+        ExitProcess(277);
 }
 void entry(void) {
     check_amd64_stack_probes();
