@@ -275,7 +275,14 @@ static Handle traced_clr_open(const uint16_t *path,unsigned access,unsigned shar
                               unsigned disposition,unsigned flags,Handle template){
     Handle result=original_clr_open(path,access,share,security,disposition,flags,template);
     unsigned error=GetLastError();
-    if(trace_clr_file()) trace_path("CLR CreateFile: ",16,path,result,error);
+    if(trace_clr_file()){
+        trace_path("CLR CreateFile: ",16,path,result,error);
+        if(result==(Handle)-1&&error==50){
+            trace_path("CLR Open access/share: ",23,0,((uint64_t)access<<32)|share,error);
+            trace_path("CLR Open mode/flags: ",21,0,((uint64_t)disposition<<32)|flags,error);
+            trace_path("CLR Open security/template: ",28,0,((uint64_t)(security!=0)<<32)|(template!=0),error);
+        }
+    }
     return result;
 }
 static Handle traced_clr_mapping(Handle file,void *security,unsigned protection,unsigned high,
