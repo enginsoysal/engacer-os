@@ -340,6 +340,18 @@ static void check_instruction_cache(void) {
     if (invoke()!=37) ExitProcess(131);
     if (!CloseHandle(self)) ExitProcess(132);
     if (!VirtualFree((void *)(uintptr_t)code,0,0x8000)) ExitProcess(134);
+    unsigned char *reserved=VirtualAlloc(0,8192,0x2000,1);
+    if(!reserved||VirtualAlloc(reserved+4096,4096,0x1000,64)!=reserved+4096)
+        ExitProcess(286);
+    static const unsigned char constant_function[]={0xb8,37,0,0,0,0xc3};
+    for(unsigned i=0;i<sizeof(constant_function);++i)reserved[4096+i]=constant_function[i];
+    invoke=(unsigned (*)(void))(uintptr_t)(reserved+4096);
+    MemoryBasic info;
+    if(VirtualQuery(reserved+4096,&info,sizeof(info))!=sizeof(info)||
+       info.allocation!=reserved||info.protect!=64||
+       !FlushInstructionCache(GetCurrentProcess(),reserved+4096,sizeof(constant_function))||
+       invoke()!=37||!VirtualFree(reserved,0,0x8000))
+        ExitProcess(287);
 }
 __declspec(dllimport) unsigned EventRegister(const void *,const void *,void *,uint64_t *);
 __declspec(dllimport) unsigned EventUnregister(uint64_t);
