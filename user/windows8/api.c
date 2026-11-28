@@ -1350,6 +1350,7 @@ static const api8 api8_table[]={
  API8(PathIsUNCW,20),API8(PathFindFileNameW,20),API8(PathCanonicalizeW,20),API8(PathCombineW,20),
  API8(CryptAcquireContextA,5),API8(CryptAcquireContextW,5),API8(CryptReleaseContext,5),
  API8(CryptGenRandom,5),API8(CryptSetProvParam,5),
+ API8(CryptImportKey,5),API8(CryptDestroyKey,5),API8(CryptEncrypt,5),API8(CryptDecrypt,5),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),

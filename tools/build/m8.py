@@ -21,6 +21,14 @@ def runtime(work, tools, common):
     if '-DENGINE_M14' in common:
         sources.append('exe148')
     objects = []
+    dependencies = ['runtime/sha256.c', 'third_party/libmspack/lzxd.c']
+    if '-DENGINE_M14' in common:
+        dependencies.extend('third_party/bearssl/src/symcipher/' + name + '.c'
+                            for name in ('aes_ct64', 'aes_ct64_enc', 'aes_ct64_dec',
+                                         'aes_ct64_cbcenc', 'aes_ct64_cbcdec',
+                                         'aes_common'))
+        dependencies.extend('third_party/bearssl/src/codec/' + name + '.c'
+                            for name in ('ccopy', 'dec32le', 'enc32le'))
     for name in sources:
         source = ROOT / 'user/windows8' / (name + '.c')
         if not source.is_file():
@@ -32,12 +40,13 @@ def runtime(work, tools, common):
                  '-I', ROOT / 'third_party/libmspack-port', '-I', ROOT / 'third_party/libmspack',
                  '-I', ROOT / 'user/windows8', '-c', source, '-o', obj])
         objects.append(obj)
-    for source in ('runtime/sha256.c', 'third_party/libmspack/lzxd.c'):
+    for source in dependencies:
         obj = work / ('windows8-' + Path(source).stem + '.o')
         command([tools['clang'], '--target=x86_64-unknown-none-elf', *common,
                  '-mcmodel=large', '-fno-pic', '-fno-pie', '-fno-asynchronous-unwind-tables',
                  '-DMSPACK_NO_DEFAULT_SYSTEM', '-DSIZEOF_OFF_T=8', '-DDEBUG=0',
                  '-I', ROOT / 'third_party/libmspack-port', '-I', ROOT / 'third_party/libmspack',
+                 '-I', ROOT / 'third_party/bearssl/src',
                  '-c', ROOT / source, '-o', obj])
         objects.append(obj)
     command([tools['ld.lld'], '-T', ROOT / 'user/windows8/linker.ld', '--build-id=none',

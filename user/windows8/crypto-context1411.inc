@@ -6,6 +6,7 @@ static unsigned crypto_generation1411;
 static unsigned crypto_live1411(HANDLE handle){
  return handle&&crypto_contexts1411[handle&31]==handle;
 }
+#include "crypto-aes1411.inc"
 static int MS f_CryptAcquireContextW(HANDLE *out,const WCHAR *container,const WCHAR *provider,
                                      unsigned type,unsigned flags){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
@@ -35,7 +36,7 @@ static int MS f_CryptReleaseContext(HANDLE handle,unsigned flags){
  if(flags){last8(0x80090009u);return 0;}
  lock_enter142(&crypto_lock1411);
  unsigned live=crypto_live1411(handle);
- if(live)crypto_contexts1411[handle&31]=0;
+ if(live){crypto_release_keys1411(handle);crypto_contexts1411[handle&31]=0;}
  lock_leave142(&crypto_lock1411);
  if(!live)last8(0x80090001u);
  return live;
