@@ -23,8 +23,8 @@ static crt_file8 iob8[3];
 static uint64_t process_started8;
 typedef struct {uint64_t base,size;unsigned live,protect;} virtual8;
 static virtual8 virtual_blocks8[128];static uint64_t next_virtual8=UINT64_C(0x128000000);
-enum { TLS_SLOTS8=1088 };
-static uint64_t tls_values8[16][TLS_SLOTS8],tls_used8[TLS_SLOTS8/64];
+enum { TLS_FIXED8=64, TLS_SLOTS8=1088 };
+static uint64_t tls_values8[16][TLS_SLOTS8-TLS_FIXED8],tls_used8[TLS_SLOTS8/64];
 static unsigned thread_error_modes1411[16];
 static lock142 tls_lock142;
 static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()+0x68)=e;}
@@ -252,6 +252,11 @@ static uint64_t MS f_GetLargePageMinimum(void){return 0;}
 static int tls_live8(unsigned i){
  return i<TLS_SLOTS8&&(tls_used8[i/64]&(UINT64_C(1)<<(i%64)));
 }
+/* Native AMD64 code may read the dynamic TLS slots directly through GS. */
+static uint64_t *tls_value_slot8(uint64_t teb,unsigned row,unsigned i){
+ if(i<TLS_FIXED8)return (uint64_t*)(uintptr_t)(teb+0x1480)+i;
+ return tls_values8[row]+(i-TLS_FIXED8);
+}
 static unsigned MS f_TlsAlloc(void){
  lock_enter142(&tls_lock142);
  for(unsigned word=0;word<TLS_SLOTS8/64;++word){
@@ -271,14 +276,41 @@ static int MS f_TlsFree(unsigned i){
  int valid=tls_live8(i);
  if(valid){
   tls_used8[i/64]&=~(UINT64_C(1)<<(i%64));
-  for(unsigned t=0;t<16;++t)tls_values8[t][i]=0;
+  if(i<TLS_FIXED8){
+   w8_thread_snapshot threads[16];
+   if((int64_t)sys8(W8_SYS_THREAD_LIST,(uintptr_t)threads,0,0,0,0)<0)
+    fail8("Windows dynamic TLS ownership could not be read.");
+   for(unsigned t=0;t<16;++t)
+    if(threads[t].teb)*tls_value_slot8(threads[t].teb,0,i)=0;
+  }else{
+   for(unsigned t=0;t<16;++t)tls_values8[t][i-TLS_FIXED8]=0;
+  }
  }
  lock_leave142(&tls_lock142);
  if(!valid)last8(87);
  return valid;
 }
-static uint64_t MS f_TlsGetValue(unsigned i){lock_enter142(&tls_lock142);int valid=tls_live8(i);uint64_t value=valid?tls_values8[tid142()&255][i]:0;lock_leave142(&tls_lock142);last8(valid?0:87);return value;}
-static int MS f_TlsSetValue(unsigned i,uint64_t value){lock_enter142(&tls_lock142);int valid=tls_live8(i);if(valid)tls_values8[tid142()&255][i]=value;lock_leave142(&tls_lock142);if(!valid)last8(87);return valid;}
+static uint64_t MS f_TlsGetValue(unsigned i){
+ lock_enter142(&tls_lock142);
+ int valid=tls_live8(i);
+ uint64_t value=valid?*tls_value_slot8(teb142(),tid142()&255,i):0;
+ lock_leave142(&tls_lock142);
+ last8(valid?0:87);
+ return value;
+}
+static int MS f_TlsSetValue(unsigned i,uint64_t value){
+ lock_enter142(&tls_lock142);
+ int valid=tls_live8(i);
+ if(valid){
+  uint64_t teb=teb142();
+  unsigned row=tid142()&255;
+  if(i>=TLS_FIXED8)*(uint64_t*)(uintptr_t)(teb+0x1780)=(uintptr_t)tls_values8[row];
+  *tls_value_slot8(teb,row,i)=value;
+ }
+ lock_leave142(&tls_lock142);
+ if(!valid)last8(87);
+ return valid;
+}
 #ifdef ENGINE_M14
 #include "fls147.inc"
 #endif
