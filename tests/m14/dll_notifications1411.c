@@ -1045,8 +1045,19 @@ static void check_signal_wait(void){
     Handle event=CreateEventW(0,0,0,0),other=CreateEventW(0,0,0,0);
     if(!event||!other||SignalObjectAndWait(event,other,0,0)!=258||
        WaitForSingleObject(event,0)||SignalObjectAndWait(other,other,0,0)||
-       WaitForSingleObject(other,0)!=258||!CloseHandle(other)||!CloseHandle(event))
+       WaitForSingleObject(other,0)!=258)
         ExitProcess(253);
+    typedef unsigned (*MsgWait)(unsigned,const Handle *,unsigned,unsigned,unsigned);
+    Handle user=GetModuleHandleW(u"user32.dll");
+    MsgWait wait=(MsgWait)GetProcAddress(user,"MsgWaitForMultipleObjectsEx");
+    if(!wait||!QueueUserAPC(observe_apc,GetCurrentThread(),1)||
+       SignalObjectAndWait(event,other,0,1)!=192||apc_value!=1||
+       WaitForSingleObject(event,0)!=0||
+       !QueueUserAPC(observe_apc,GetCurrentThread(),2)||
+       wait(1,&other,0,0,2)!=192||apc_value!=12||
+       !CloseHandle(other)||!CloseHandle(event))
+        ExitProcess(307);
+    apc_value=0;
 }
 __declspec(dllimport) int IsThreadAFiber(void);
 __declspec(dllimport) int Beep(unsigned,unsigned);
