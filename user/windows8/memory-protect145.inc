@@ -71,7 +71,7 @@ static int MS f_VirtualProtect(void*pointer,size_t size,unsigned protection,unsi
  uint64_t first=address&~UINT64_C(4095),end=(address+size+4095)&~UINT64_C(4095),bytes=end-first;
 #ifdef ENGINE_M14
  if(protection==64){
-  /* A private executable image can enter a non-executable write phase. */
+  /* Legacy runtimes execute their own private code while patching it. */
   int64_t status=pe8_protect145(first,bytes,11,(uint64_t)(uintptr_t)old);
   if(status<0){last8((unsigned)-status);return 0;}
   return 1;

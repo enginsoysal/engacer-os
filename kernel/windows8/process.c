@@ -546,17 +546,17 @@ static int64_t dispatch8(trap_frame*f){
   if(c==11){
    if(a<UINT64_C(0x110000000)||b!=4096)return -50;
    image_write=1;
-   c=3;
+   c=7;
   }
 #endif
-  if(c!=1&&c!=3&&c!=5)return -50;
+  if(c!=1&&c!=3&&c!=5&&!image_write)return -50;
   unsigned old=0;
   for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141)))return -487;
 #ifdef ENGINE_M14
  if((*p&MAP_SHARED146)&&(image_write||!mapping_protect146(at,(unsigned)c)))return -5;
 #endif
  if(image_write&&((*p&(NX|2|1))!=1))return -50;
- if(at==a)old=(*p&NX)?((*p&2)?4:2):32;}
+ if(at==a)old=(*p&NX)?((*p&2)?4:2):((*p&2)?64:32);}
   if(user8(d,&old,sizeof(old),1))return -998;
   for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);*p=(*p&~(NX|UINT64_C(2)))|((c&2)?2:0)|((c&4)?0:NX);__asm__ volatile("invlpg (%0)"::"r"(at):"memory");}
   return 0;
