@@ -340,7 +340,15 @@ static void check_instruction_cache(void) {
     if (invoke()!=37) ExitProcess(131);
     if (!CloseHandle(self)) ExitProcess(132);
     if (!VirtualFree((void *)(uintptr_t)code,0,0x8000)) ExitProcess(134);
-    unsigned char *reserved=VirtualAlloc(0,8192,0x2000,1);
+    unsigned char *highest=VirtualAlloc(0,8192,0x102000,64);
+    unsigned char *reserved=VirtualAlloc(0,8192,0x102000,64);
+    MemoryBasic top_info;
+    if(!highest||!reserved||(uintptr_t)highest<(uintptr_t)reserved+8192||
+       ((uintptr_t)reserved&65535)||
+       VirtualQuery(highest,&top_info,sizeof(top_info))!=sizeof(top_info)||
+       top_info.state!=0x2000||top_info.allocation_protect!=64||
+       !VirtualFree(highest,0,0x8000))
+        ExitProcess(292);
     if(!reserved||VirtualAlloc(reserved+4096,4096,0x1000,64)!=reserved+4096)
         ExitProcess(286);
     static const unsigned char constant_function[]={0xb8,37,0,0,0,0xc3};
