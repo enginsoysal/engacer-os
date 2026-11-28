@@ -147,8 +147,10 @@ static NORETURN void MS ui_guard144_131(unsigned code,unsigned flags,unsigned co
  fail8("Not implemented: kernel32.dll!RaiseException");
 }
 static NORETURN void MS ui_guard144_132(void){fail8("Not implemented: kernel32.dll!UnhandledExceptionFilter");}
+#ifndef ENGINE_M14
 static NORETURN void MS ui_guard144_133(void){fail8("Not implemented: kernel32.dll!RtlVirtualUnwind");}
 static NORETURN void MS ui_guard144_134(void){fail8("Not implemented: kernel32.dll!RtlLookupFunctionEntry");}
+#endif
 static NORETURN void MS ui_guard144_135(void){fail8("Not implemented: kernel32.dll!RtlCaptureContext");}
 static NORETURN void MS ui_guard144_136(void){fail8("Not implemented: mpr.dll!WNetEnumResourceW");}
 static NORETURN void MS ui_guard144_137(void){fail8("Not implemented: mpr.dll!WNetAddConnection2W");}
@@ -294,8 +296,10 @@ static const guard_export144 guards144[]={
 {1,0,"LocalAlloc",ui_guard144_130},
 {1,0,"RaiseException",ui_guard144_131},
 {1,0,"UnhandledExceptionFilter",ui_guard144_132},
+#ifndef ENGINE_M14
 {1,0,"RtlVirtualUnwind",ui_guard144_133},
 {1,0,"RtlLookupFunctionEntry",ui_guard144_134},
+#endif
 {1,0,"RtlCaptureContext",ui_guard144_135},
 {11,0,"WNetEnumResourceW",ui_guard144_136},
 {11,0,"WNetAddConnection2W",ui_guard144_137},
