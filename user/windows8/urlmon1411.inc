@@ -107,6 +107,15 @@ static int urlmon_trace1411(const char *operation,const WCHAR *url,int status){
  if(used>=5&&lower8(short_url[0])=='f'&&lower8(short_url[1])=='i'&&
     lower8(short_url[2])=='l'&&lower8(short_url[3])=='e'&&short_url[4]==':')local=1;
  if(local&&utf16_to8(short_url,text,sizeof(text))>=0){print8(" URL=");print8(text);}
+ if(!local){
+  unsigned scheme=url_scheme_end1411(short_url,used);
+  print8(" scheme=");
+  if(scheme&&scheme<=24){
+   short_url[scheme-1]=0;
+   if(utf16_to8(short_url,text,sizeof(text))>=0)print8(text);
+  }else print8("none");
+  print8(" units=");number8(url_bounded_length1411(url));
+ }
  print8("\n");
  return status;
 }
