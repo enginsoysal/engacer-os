@@ -186,20 +186,22 @@ static int64_t file_lock_call143(trap_frame*frame,unsigned slot,uint64_t handle,
 static void registry_bundle_removed1410(const char *path);
 static unsigned removable_bundle_tree1410(const char *path){
  if(!installer_remove_authority1410()||!equal8(path,input8.product_root))return 0;
- char control[256],registry[256],temporary[256];
+ char control[256],registry[256],temporary[256],assembly[256];
  copy8(control,path,sizeof(control));
  path_append143(control,"/.Engacer",sizeof(control));
  copy8(registry,control,sizeof(registry));
  path_append143(registry,"/Registry",sizeof(registry));
  copy8(temporary,control,sizeof(temporary));
  path_append143(temporary,"/Temp",sizeof(temporary));
- if(!find8(registry)&&!find8(temporary))return 0;
+ copy8(assembly,control,sizeof(assembly));
+ path_append143(assembly,"/Assembly",sizeof(assembly));
+ if(!find8(registry)&&!find8(temporary)&&!find8(assembly))return 0;
  v6_volume *volume=m6_volume();
  for(unsigned i=0;i<V6_ENTRIES;++i){
   const v6_entry *entry=volume->entries+i;
   if(entry->kind&&prefix8(entry->path,path)&&!equal8(entry->path,path)&&
      !equal8(entry->path,control)&&!prefix8(entry->path,registry)&&
-     !prefix8(entry->path,temporary))return 0;
+     !prefix8(entry->path,temporary)&&!prefix8(entry->path,assembly))return 0;
  }
  return 1;
 }

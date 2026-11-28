@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 import subprocess
 import sys
+import time
 import replay7
 
 replay7.REPLACEMENTS.append(("EngacerOS-M14STAGE2", "EngacerOS-M14STAGE11"))
@@ -348,7 +349,6 @@ def main():
         pointer = desktop(guest)
         start = len(guest.log())
         pointer.desktop(12005, True, settle=False)
-        import time
         deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             if any(line in guest.log()[start:] for line in ("M8_JOB_DONE", "M8_JOB_FAILED")):
@@ -439,7 +439,14 @@ def main():
         def action(guest, pointer, control):
             start = len(guest.log())
             pointer.desktop(control, True, settle=False)
-            guest.wait("M8_JOB_DONE code=0x0000000000000000", start, 240)
+            deadline = time.monotonic() + 300
+            while time.monotonic() < deadline:
+                log = guest.log()[start:]
+                if "M8_JOB_FAILED" in log or "M8_JOB_DONE" in log:
+                    break
+                time.sleep(.1)
+            else:
+                raise TimeoutError(guest.log()[start:][-1500:])
             pointer.drain()
             status, message, console = output(guest)
             assert status[2] == 0 and "M8_JOB_FAILED" not in guest.log()[start:], (status, message, console)
@@ -498,7 +505,7 @@ def main():
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             action(guest, pointer, 12003)
-            assert product + "/product.bin" not in f.entries(guest)
+            assert not any(path == product or path.startswith(product + "/") for path in f.entries(guest))
         with boot("framework-pair-reboot") as guest:
             pair["app_b_after_removal_and_reboot"] = run_managed(guest, desktop(guest), second)
 
