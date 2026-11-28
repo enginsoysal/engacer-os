@@ -23,9 +23,12 @@ def main():
                               c.c_char_p, c.POINTER(Entry), c.c_uint, c.POINTER(Result)]
         owners = (b"/Applications/Windows/App-A", b"/Applications/Windows/App-B")
         path = b"/System/Microsoft.NET/Framework64/v4.0.30319/mscoreei.dll"
+        gac = b"/assembly/GAC_64/mscorlib/v4.0_4.0.0.0__b77a5c561934e089/mscorlib.dll"
+        windows_gac = br"C:\Windows\Microsoft.Net" + gac.replace(b"/", bytes((92,)))
         for owner in owners:
             result = Result()
             for request, expected in [
+                (windows_gac, owner + b"/System/Microsoft.NET" + gac),
                 (br"c:\windows\microsoft.net\Framework64\v4.0.30319\mscoreei.dll", owner + path),
                 (br"C:\Windows\Microsoft.NET\..\System32\mscoree.dll",
                  owner + b"/System/System32/mscoree.dll"),
