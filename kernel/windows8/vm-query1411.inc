@@ -30,11 +30,35 @@ static int64_t vm_query1411(uint64_t address,uint64_t allocation,uint64_t end,
   }
 #endif
  }
+ unsigned stack=0;
+ if(!allocation){
+  for(unsigned i=0;i<THREADS142;++i){
+   const thread142 *thread=threads142+i;
+   if(!thread->teb)continue;
+   if(base>=thread->low&&base<thread->top){
+    allocation=thread->low;
+    end=thread->top;
+   }else if(thread->exception_stack&&base>=thread->exception_stack&&base<EXCEPTION_TOP142(i)){
+    allocation=thread->exception_stack;
+    end=EXCEPTION_TOP142(i);
+   }else continue;
+   type=0x20000u;
+   initial=4;
+   stack=1;
+   break;
+  }
+ }
  unsigned protection=vm_page_protection1411(base);
+ if(stack&&!protection)protection=256;
  if(!protection&&allocation)return -487;
  if(protection&&!allocation){allocation=base;initial=protection;type=0x20000u;}
  uint64_t limit=base+4096;
- while(limit<end&&vm_page_protection1411(limit)==protection)limit+=4096;
+ while(limit<end){
+  unsigned next=vm_page_protection1411(limit);
+  if(stack&&!next)next=256;
+  if(next!=protection)break;
+  limit+=4096;
+ }
  w8_memory_basic1411 info={.base=base,.allocation=allocation,.allocation_protect=initial,
   .bytes=limit-base,.state=protection==256?0x2000u:protection?0x1000u:0x10000u,
   .protect=protection==256?0:protection,.type=type};
