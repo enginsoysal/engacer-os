@@ -101,6 +101,10 @@ static unsigned path_policy_with_temp1410(const path_context143*ctx,const char*i
   if(assembly&&path_prefix143(clean,user,&used)&&
      path_prefix143(clean+used,"\\AppData\\Local\\assembly",&folder))
    return path_resolve143(ctx,assembly,clean+used+folder,flags,out->native);
+  if(assembly&&path_prefix143(clean,user,&used)&&
+     path_prefix143(clean+used,"\\AppData\\Local\\FusionDownloadCacheLockV3.dat",&folder)&&
+     !clean[used+folder])
+   return path_resolve143(ctx,assembly,"\\FusionDownloadCacheLockV3.dat",flags,out->native);
  }
 #ifdef ENGINE_M14
  const char*common="C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs";

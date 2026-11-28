@@ -53,7 +53,7 @@ static unsigned file_source143(void*context,uint64_t offset,void*out,unsigned by
 }
 static unsigned file_flush_metadata143(file_object143*object){if(!object->metadata_dirty)return 0;unsigned error=metadata_save143(&object->metadata);if(!error)object->metadata_dirty=0;return error;}
 static unsigned file_set_metadata143(file_object143*object,const w8_file_info*information){
- if(information->attributes&~0xa7u)return 50;file_metadata143 previous=object->metadata;unsigned dirty=object->metadata_dirty;
+ if(information->attributes&~0x1a7u)return 50;file_metadata143 previous=object->metadata;unsigned dirty=object->metadata_dirty;
  if(!memcmp(previous.times,information->time,sizeof(previous.times))&&previous.attributes==information->attributes)return 0;
  memcpy(object->metadata.times,information->time,sizeof(object->metadata.times));object->metadata.attributes=information->attributes?information->attributes:128;object->metadata_dirty=1;
  unsigned error=file_flush_metadata143(object);if(error){object->metadata=previous;object->metadata_dirty=dirty;}return error;
@@ -90,7 +90,7 @@ static int64_t file_open143(const char*path,unsigned access,unsigned share,unsig
 #ifdef ENGINE_M14
  if(((access&22)||creation==2||creation==5)&&exe_image_pinned148(path))return -32;
 #endif
- if(flags&~0x040000a7u)return -50;if((flags&0x04000000u)&&!(access&4))return -5;
+ if(flags&~0x040001a7u)return -50;if((flags&0x04000000u)&&!(access&4))return -5;
  const v6_entry*entry=find8(path);unsigned object=file_object_slot143(path);file_object143*value=object<FILE_OBJECTS143?file_objects143[object]:0;
  unsigned exists=entry||value;
  if(value&&value->delete_pending)return -303;
@@ -105,7 +105,7 @@ static int64_t file_open143(const char*path,unsigned access,unsigned share,unsig
   uint64_t page=file_page143();if(!page)return -8;value=(void*)(uintptr_t)page;copy8(value->path,path,256);
   value->size=value->backing_size=entry?entry->size:0;value->existed=entry!=0;value->crc=entry?entry->crc:0;
   unsigned error=metadata_load143(path,1,&value->metadata);if(error&&entry){file_free_page143(page);return -(int64_t)error;}
-  if(!entry){metadata_default143(path,1,&value->metadata);for(unsigned i=0;i<3;++i)value->metadata.times[i]=now8();unsigned attributes=flags&0xa7u;value->metadata.attributes=(attributes&~128u)?attributes&~128u:32;value->metadata_dirty=metadata_scope148(path);}
+  if(!entry){metadata_default143(path,1,&value->metadata);for(unsigned i=0;i<3;++i)value->metadata.times[i]=now8();unsigned attributes=flags&0x1a7u;if(attributes&256u)attributes|=32u;value->metadata.attributes=(attributes&~128u)?attributes&~128u:32;value->metadata_dirty=metadata_scope148(path);}
   if(entry&&((access&2)||(flags&0x04000000u))&&(value->metadata.attributes&1)){file_free_page143(page);return -5;}
   file_objects143[object]=value;allocated=1;
  }
@@ -248,7 +248,7 @@ static unsigned file_move143(const char*source,const char*destination,unsigned r
 static unsigned file_attributes143(const char*path,unsigned attributes){
  if(!path8(path,1))return 5;if(attributes&~0xb7u)return 50;const v6_entry*entry=find8(path);if(!entry)return 2;
  unsigned object=file_object_slot143(path);file_metadata143 record;unsigned error=0;if(object<FILE_OBJECTS143)record=file_objects143[object]->metadata;else error=metadata_load143(path,entry->kind,&record);if(error)return error;
- unsigned selected=attributes&0xa7u;if(!selected)selected=128;if((selected&~128u)||entry->kind==2)selected&=~128u;selected|=entry->kind==2?16u:0u;if(selected==record.attributes)return 0;record.attributes=selected;error=metadata_save143(&record);
+ unsigned selected=attributes&0x1a7u;if(!selected)selected=128;if((selected&~128u)||entry->kind==2)selected&=~128u;selected|=entry->kind==2?16u:0u;if(selected==record.attributes)return 0;record.attributes=selected;error=metadata_save143(&record);
  if(!error&&object<FILE_OBJECTS143){file_objects143[object]->metadata=record;file_objects143[object]->metadata_dirty=0;}return error;
 }
 

@@ -31,15 +31,15 @@ static uint32_t pe32_write1410(const uint32_t *args){
 }
 static uint32_t pe32_create_file1410(const uint32_t *args){
  unsigned access=args[1],share=args[2],creation=args[4],flags=args[5];
- if(args[3]||args[6]||(flags&~0x040000a7u))return pe32_error1410(50,UINT32_MAX);
+ if(args[3]||args[6]||(flags&~0x1c0001a7u))return pe32_error1410(50,UINT32_MAX);
  if(access&~0xc0010180u||share&~7u)return pe32_error1410(87,UINT32_MAX);
  unsigned grant=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|
-                ((access&0x10000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u);
+                ((access&0x10000u)||(flags&0x04000000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u);
  w8_path_result143 path;
  int64_t status=path_user_resolve1410(args[0],0,&path,0);
  if(status)return pe32_error1410((unsigned)-status,UINT32_MAX);
  unsigned existed=find8(path.native)!=0;
- status=file_open143(path.native,grant,share,creation,flags,0);
+ status=file_open143(path.native,grant,share,creation,flags&0x040001a7u,0);
  if(status<0)return pe32_error1410((unsigned)-status,UINT32_MAX);
  return pe32_error1410(existed&&(creation==2||creation==4)?183:0,
                        (uint32_t)file_token143((unsigned)status));

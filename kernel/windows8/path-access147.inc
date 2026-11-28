@@ -51,7 +51,8 @@ static unsigned path8(const char*p,unsigned write){
  if(bundle_control_path1410(p))return app_work_grant1411(p);
  if(app_temp_enabled1410()&&prefix8(p,input8.user_root)&&
     (prefix8(p+length8(input8.user_root),"/AppData/Temp")||
-     prefix8(p+length8(input8.user_root),"/AppData/Local/assembly")))return 0;
+     prefix8(p+length8(input8.user_root),"/AppData/Local/assembly")||
+     equal8(p+length8(input8.user_root),"/AppData/Local/FusionDownloadCacheLockV3.dat")))return 0;
 #endif
  if(!write)return prefix8(p,input8.user_root)||prefix8(p,input8.product_root)||equal8(p,input8.source)
 #ifdef ENGINE_M14

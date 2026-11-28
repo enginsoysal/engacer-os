@@ -433,13 +433,13 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
   return status<0?UINT64_MAX:(HANDLE)status;
  }
 #endif
- unsigned allowed_flags=0x1c0000a7u;
+ unsigned allowed_flags=0x1c0001a7u;
 #ifdef ENGINE_M14
  allowed_flags|=0x40000000u;
 #endif
  if(flags&~allowed_flags){last8(50);return UINT64_MAX;}
  /* READ_CONTROL grants no data I/O. Sequential and random access are cache hints. */
- w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040000a7u};
+ w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)||(flags&0x04000000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040001a7u};
  if(!nativepath8(name,request.path))return UINT64_MAX;
  w8_file_info info;int exists=!stat8(request.path,&info);
  int64_t result=(int64_t)sys8(W8_SYS_FILE_OPEN143,(uint64_t)&request,0,0,0,0);if(result<0){last8((unsigned)-result);return UINT64_MAX;}
@@ -537,8 +537,13 @@ static int MS f_SetCurrentDirectoryW(const WCHAR*name){
 }
 #include "temporary143.inc"
 static int MS f_GetDiskFreeSpaceExW(const WCHAR*root,uint64_t*available,uint64_t*total,uint64_t*free){if(root&&((root[0]!='C'&&root[0]!='c')||root[1]!=':')){last8(3);return 0;}uint64_t space=sys8(W8_SYS_INFO,3,0,0,0,0);if(available)*available=space;if(free)*free=space;if(total)*total=sys8(W8_SYS_INFO,4,0,0,0,0);return 1;}
-static int MS f_GetDiskFreeSpaceW(const WCHAR*root,unsigned*sectors,unsigned*bytes,unsigned*free,unsigned*total){uint64_t a=0,b=0;if(!f_GetDiskFreeSpaceExW(root,&a,&b,0))return 0;if(sectors)*sectors=8;if(bytes)*bytes=512;if(free)*free=(unsigned)(a/4096);if(total)*total=(unsigned)(b/4096);return 1;}
 static unsigned file_oem8;
+static int MS f_GetDiskFreeSpaceExA(const char *root,uint64_t *available,uint64_t *total,uint64_t *free){
+ WCHAR wide[512];
+ if(root&&!f_MultiByteToWideChar(file_oem8?1:0,0,root,-1,wide,512))return 0;
+ return f_GetDiskFreeSpaceExW(root?wide:0,available,total,free);
+}
+static int MS f_GetDiskFreeSpaceW(const WCHAR*root,unsigned*sectors,unsigned*bytes,unsigned*free,unsigned*total){uint64_t a=0,b=0;if(!f_GetDiskFreeSpaceExW(root,&a,&b,0))return 0;if(sectors)*sectors=8;if(bytes)*bytes=512;if(free)*free=(unsigned)(a/4096);if(total)*total=(unsigned)(b/4096);return 1;}
 static int MS f_GetDiskFreeSpaceA(const char *root,unsigned *sectors,unsigned *bytes,
                                  unsigned *free,unsigned *total){
  WCHAR wide[512];
@@ -1842,7 +1847,7 @@ static const api8 api8_table[]={
  API8(ConvertStringSidToSidW,5),API8(ConvertSidToStringSidW,5),
  API8(SetTokenInformation,5),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
- API8(GetDiskFreeSpaceA,1),
+ API8(GetDiskFreeSpaceA,1),API8(GetDiskFreeSpaceExA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),

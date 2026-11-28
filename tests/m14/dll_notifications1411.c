@@ -1058,6 +1058,10 @@ static void check_sequential_file(void){
     if(file==(Handle)-1||!ReadFile(file,buffer,sizeof(buffer),&read,0)||read!=3||
        buffer[0]!='A'||buffer[1]!='B'||buffer[2]!='C'||!CloseHandle(file)||!DeleteFileW(path))
         ExitProcess(325);
+    file=CreateFileW(path,0x40000000u,0,0,2,0x04000104u,0);
+    if(file==(Handle)-1||!CloseHandle(file))ExitProcess(326);
+    if(CreateFileW(path,0x80000000u,1,0,3,0x80,0)!=(Handle)-1||GetLastError()!=2)
+        ExitProcess(327);
 }
 static void check_overlapped_file(void){
     static const uint16_t path[]=u"overlapped-fixture-5d0e.bin";

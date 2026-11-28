@@ -14,7 +14,7 @@ static void metadata_default143(const char*path,unsigned kind,file_metadata143*o
 static unsigned metadata_load143(const char*path,unsigned kind,file_metadata143*out){
  metadata_default143(path,kind,out);if(!metadata_scope148(path))return 0;char source[256];metadata_path143(path,source);const v6_entry*entry=find8(source);if(!entry)return 0;
  unsigned got=0;if(entry->kind!=1||entry->size!=sizeof(*out)||v6_verify(m6_volume(),source)||v6_read(m6_volume(),source,0,out,sizeof(*out),&got)||got!=sizeof(*out))return 13;
- if(out->magic!=FILE_METADATA_MAGIC143||out->reserved||!terminated142(out->user,256)||!terminated142(out->path,256)||!equal8(out->user,input8.user_root)||!equal8(out->path,path)||(out->attributes&~0xb7u)||(kind&&((out->attributes&16)!=0)!=(kind==2)))return 13;return 0;
+ if(out->magic!=FILE_METADATA_MAGIC143||out->reserved||!terminated142(out->user,256)||!terminated142(out->path,256)||!equal8(out->user,input8.user_root)||!equal8(out->path,path)||(out->attributes&~0x1b7u)||(kind&&((out->attributes&16)!=0)!=(kind==2)))return 13;return 0;
 }
 static unsigned metadata_save143(const file_metadata143*record){
  if(!metadata_scope148(record->path))return 5;char directory[256],path[256];protected_root143("Files",directory);unsigned error=protected_prepare143(directory);if(error)return error;
