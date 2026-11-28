@@ -15,6 +15,30 @@ static void MS f_GetCurrentProcessorNumberEx(processor_number1411 *out){
   fail8("GetCurrentProcessorNumberEx requires a writable processor number.");
  *out=(processor_number1411){0};
 }
+static int MS f_GetThreadIdealProcessorEx(HANDLE thread,processor_number1411 *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return 0;}
+ if(!active_affinity_thread1411(thread)){last8(6);return 0;}
+ *out=(processor_number1411){0};
+ return 1;
+}
+static int MS f_SetThreadIdealProcessorEx(HANDLE thread,const processor_number1411 *input,
+                                          processor_number1411 *previous){
+ if(!input||sys8(W8_SYS_ACCESS,(uintptr_t)input,sizeof(*input),1,0,0)||
+    (previous&&sys8(W8_SYS_ACCESS,(uintptr_t)previous,sizeof(*previous),2,0,0))){
+  last8(998);return 0;
+ }
+ if(input->group||input->number||input->reserved){last8(87);return 0;}
+ if(!active_affinity_thread1411(thread)){last8(6);return 0;}
+ if(previous)*previous=(processor_number1411){0};
+ return 1;
+}
+static int MS f_GetNumaProcessorNodeEx(const processor_number1411 *input,uint16_t *node){
+ if(!input||!node||sys8(W8_SYS_ACCESS,(uintptr_t)input,sizeof(*input),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)node,sizeof(*node),2,0,0)){last8(998);return 0;}
+ if(input->group||input->number||input->reserved){last8(87);return 0;}
+ *node=0;
+ return 1;
+}
 static int MS f_GetThreadGroupAffinity(HANDLE thread,group_affinity1411 *out){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return 0;}
  if(!active_affinity_thread1411(thread)){last8(6);return 0;}

@@ -466,6 +466,18 @@ static void check_processor_topology(void) {
     affinity.mask=0;
     affinity.group=0;
     if (!SetThreadGroupAffinity(thread,&affinity,0)) ExitProcess(154);
+    typedef struct {uint16_t group;uint8_t number,reserved;} ProcessorNumber;
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    int (*get_ideal)(Handle,ProcessorNumber *)=GetProcAddress(kernel,"GetThreadIdealProcessorEx");
+    int (*set_ideal)(Handle,const ProcessorNumber *,ProcessorNumber *)=
+        GetProcAddress(kernel,"SetThreadIdealProcessorEx");
+    int (*numa_node)(const ProcessorNumber *,uint16_t *)=GetProcAddress(kernel,"GetNumaProcessorNodeEx");
+    ProcessorNumber ideal,previous;
+    uint16_t node=65535;
+    if(!get_ideal||!set_ideal||!numa_node||!get_ideal(thread,&ideal)||
+       !set_ideal(thread,&ideal,&previous)||!numa_node(&ideal,&node)||node==65535||
+       ideal.group!=previous.group||ideal.number!=previous.number)ExitProcess(341);
+
 }
 __declspec(dllimport) unsigned GetWriteWatch(unsigned,void *,uint64_t,void **,uint64_t *,unsigned *);
 __declspec(dllimport) unsigned ResetWriteWatch(void *,uint64_t);
