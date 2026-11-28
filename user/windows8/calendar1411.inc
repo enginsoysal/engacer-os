@@ -102,6 +102,17 @@ static int MS f_GetLocaleInfoEx(const WCHAR *name,unsigned type,WCHAR *out,int c
  return locale_copy1411(value,wlen8(value)+1,out,capacity);
 }
 
+static int MS f_GetLocaleInfoW(unsigned locale,unsigned type,WCHAR *out,int capacity){
+ locale=locale_profile1411(locale);
+ if(locale!=0x409&&locale!=0x7f){last8(87);return 0;}
+ type&=~0x10000000u; /* LOCALE_USE_CP_ACP has no effect on UTF-16 output. */
+ if((type&~0xa0000000u)==1){
+  if(type&0x20000000u)return locale_copy1411(&locale,2,out,capacity);
+  return locale_copy1411(locale==0x7f?u"007f":u"0409",5,out,capacity);
+ }
+ return f_GetLocaleInfoEx(locale==0x7f?u"":u"en-US",type,out,capacity);
+}
+
 static unsigned MS f_GetThreadLocale(void){
  unsigned locale=*(volatile uint32_t*)(uintptr_t)(teb142()+0x108);
  return locale?locale:f_GetUserDefaultLCID();
