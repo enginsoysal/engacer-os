@@ -931,12 +931,20 @@ trap_frame *w8_trap(trap_frame*f){
   serial_text(" stack_low=");serial_hex(thread->low);
   serial_text(" exception_low=");serial_hex(thread->exception_stack);
   serial_text(" depth=");serial_hex(thread->exception_depth);
+  uint64_t stack_word;
+  if(!user8(f->rsp,&stack_word,sizeof(stack_word),0)){
+   serial_text(" stack_word=");serial_hex(stack_word);
+  }
   for(unsigned n=0;n<thread->exception_depth;++n){
    w8_exception_record142 record;
    uint64_t location=thread->exception_packets[n]+offsetof(w8_exception_packet142,record);
    if(user8(location,&record,sizeof(record),0))break;
    serial_text(" parent_code=");serial_hex(record.code);
    serial_text(" parent_ip=");serial_hex(record.address);
+   if(record.code==0xe06d7363u&&record.count==4){
+    serial_text(" parent_throw_info=");serial_hex(record.arguments[2]);
+    serial_text(" parent_throw_image=");serial_hex(record.arguments[3]);
+   }
   }
  }
 #else
