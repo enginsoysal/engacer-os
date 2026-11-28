@@ -236,7 +236,7 @@ def main():
         windows_hosting_output = reference.stdout
         assert "M1411_RUNTIME_START_HRESULT=00000000" in windows_hosting_output
         runtime_files = {name: (compiler.parent / name).read_bytes()
-                         for name in ("clr.dll", "clrjit.dll", "mscorlib.dll")}
+                         for name in ("clr.dll", "clrjit.dll", "mscorlib.dll", "mscordacwks.dll")}
         system32 = Path(os.environ["WINDIR"]) / "System32"
         runtime_system_files = {
             name: (system32 / name).read_bytes()
