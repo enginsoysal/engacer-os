@@ -1,0 +1,109 @@
+"""Exercise the original AMD64 .NET apphost and a private framework tree."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+
+from managed1411_native import ROOT, StoppedDisk, c, clone, library, output, t, ui
+
+
+def main():
+    stage = ROOT / "build/m14-native/stage11"
+    out = stage / "modern-dotnet"
+    project = out / "source"
+    payload = out / "payload"
+    project.mkdir(parents=True, exist_ok=True)
+    payload.mkdir(parents=True, exist_ok=True)
+    (project / "DotnetProbe.csproj").write_text(
+        '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>'
+        '<OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>'
+        '<PlatformTarget>x64</PlatformTarget><NuGetAudit>false</NuGetAudit>'
+        '</PropertyGroup></Project>', encoding="utf-8")
+    (project / "Program.cs").write_text(
+        'System.Console.WriteLine("M1411_MODERN_DOTNET_PASS"); return 37;\n', encoding="utf-8")
+    subprocess.run(["dotnet", "publish", str(project), "--no-self-contained", "-o", str(payload)],
+                   check=True)
+
+    dotnet = Path(shutil.which("dotnet")).parent
+    framework_root = dotnet / "shared/Microsoft.NETCore.App"
+    version = max((entry.name for entry in framework_root.iterdir() if entry.name.startswith("8.0.")),
+                  key=lambda label: tuple(map(int, label.split("."))))
+    host = dotnet / "host/fxr" / version / "hostfxr.dll"
+    shutil.copyfile(host, payload / host.name)
+    framework = payload / "shared/Microsoft.NETCore.App" / version
+    shutil.copytree(framework_root / version, framework, dirs_exist_ok=True)
+    reference = subprocess.run([str(payload / "DotnetProbe.exe")], capture_output=True, text=True)
+    assert reference.returncode == 37 and "M1411_MODERN_DOTNET_PASS" in reference.stdout, reference.stderr
+
+    manifest = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
+    baseline = json.loads((stage / "compact/results.json").read_text(encoding="utf-8"))
+    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    baseline_disk = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage11-compact"
+                     / baseline["owned_fixture"] / "owned.img")
+    work, disk, _ = clone(ui, baseline_disk, "m1411-modern-dotnet")
+    root = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
+
+    def boot(name):
+        guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY",
+                         ram=512, extra=["-cpu", "max,x2apic=off,rdrand=on"])
+        ui.s.normal_boot(guest)
+        return guest
+
+    def front(guest):
+        pointer = ui.Pointer(guest)
+        pointer.drain()
+        c.key(guest, "esc")
+        t.close_all(guest, pointer)
+        t.launch(guest, pointer, "windows apps", 19)
+        return pointer
+
+    with boot("install") as guest:
+        pointer = front(guest)
+        pointer.desktop(12001, True)
+        start = len(guest.log())
+        pointer.desktop(12003, True, settle=False)
+        guest.wait("M8_JOB_DONE", start, 240)
+    disk_volume = StoppedDisk(disk, library())
+    try:
+        for directory in (payload / "shared", framework.parent, framework):
+            disk_volume.mkdir(root + "/" + directory.relative_to(payload).as_posix())
+        for item in sorted(payload.iterdir()):
+            if item.suffix in (".dll", ".json"):
+                disk_volume.put(root + "/" + item.name, item.read_bytes())
+        for item in sorted(framework.iterdir()):
+            if item.is_file() and len(item.name) <= 63:
+                disk_volume.put(root + "/" + item.relative_to(payload).as_posix(), item.read_bytes())
+        disk_volume.put(root + "/7z.exe", (payload / "DotnetProbe.exe").read_bytes())
+    finally:
+        disk_volume.close()
+
+    with boot("activate") as guest:
+        pointer = front(guest)
+        start = len(guest.log())
+        pointer.desktop(12005, True, settle=False)
+        guest.wait("M142_ROOT_EXIT", start, 240)
+        pointer.drain()
+        state, message, console = output(guest)
+        (out / "serial.log").write_text(guest.log(), encoding="utf-8")
+    report = {
+        "passed": state[2] == 37 and "M1411_MODERN_DOTNET_PASS" in console,
+        "build_id": manifest["build_id"],
+        "iso_sha256": baseline["iso_sha256"],
+        "framework_version": version,
+        "apphost_sha256": hashlib.sha256((payload / "DotnetProbe.exe").read_bytes()).hexdigest(),
+        "hostfxr_sha256": hashlib.sha256(host.read_bytes()).hexdigest(),
+        "windows_exit_status": reference.returncode,
+        "guest_exit_status": state[2],
+        "guest_message": message,
+        "guest_output": console,
+    }
+    result = json.dumps(report, indent=2) + "\n"
+    (out / "results.json").write_text(result, encoding="utf-8")
+    print(result, end="")
+    assert report["passed"], "Original modern .NET execution remains incomplete"
+
+
+if __name__ == "__main__":
+    main()
