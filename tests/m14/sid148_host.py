@@ -9,6 +9,14 @@ def main():
  own.sid148.argtypes=[c.c_void_p,c.c_ubyte,c.c_void_p,c.POINTER(c.c_void_p)];own.release148.argtypes=[c.c_void_p]
  own.size148.argtypes=own.valid148.argtypes=[c.c_void_p];own.size148.restype=c.c_uint;own.equal148.argtypes=[c.c_void_p,c.c_void_p]
  win.AllocateAndInitializeSid.argtypes=[c.c_void_p,c.c_ubyte]+[c.c_uint]*8+[c.POINTER(c.c_void_p)];win.FreeSid.argtypes=[c.c_void_p];win.FreeSid.restype=c.c_void_p
+ for actual,expected,types in [
+  (own.authority148,win.GetSidIdentifierAuthority,[c.c_void_p]),
+  (own.count148,win.GetSidSubAuthorityCount,[c.c_void_p]),
+  (own.part148,win.GetSidSubAuthority,[c.c_void_p,c.c_uint]),
+ ]:
+  actual.argtypes=expected.argtypes=types
+  actual.restype=expected.restype=c.c_void_p
+ own.copy148.argtypes=win.CopySid.argtypes=[c.c_uint,c.c_void_p,c.c_void_p]
  differences=[];checks=0
  for authority in [(0,0,0,0,0,5),(0,0,0,0,0,1),(1,2,3,4,5,6)]:
   a=(c.c_ubyte*6)(*authority);values=(c.c_uint*8)(32,544,0xffffffff,0,1,0x11223344,9,10)
@@ -19,6 +27,15 @@ def main():
     elif x:
      size=8+count*4;assert own.valid148(left) and own.size148(left)==size and own.equal148(left,left)
      if c.string_at(left,size)!=c.string_at(right,size):differences.append(dict(count=count,actual=c.string_at(left,size).hex(),expected=c.string_at(right,size).hex()))
+     assert c.string_at(own.authority148(left),6)==c.string_at(win.GetSidIdentifierAuthority(right),6)
+     assert c.string_at(own.count148(left),1)==c.string_at(win.GetSidSubAuthorityCount(right),1)
+     for i in range(count):
+      assert c.string_at(own.part148(left,i),4)==c.string_at(win.GetSidSubAuthority(right,i),4)
+     left_copy=c.create_string_buffer(size)
+     right_copy=c.create_string_buffer(size)
+     assert not own.copy148(size-1,left_copy,left) and not win.CopySid(size-1,right_copy,right)
+     assert own.copy148(size,left_copy,left) and win.CopySid(size,right_copy,right)
+     assert left_copy.raw==right_copy.raw
    finally:
     if left:own.release148(left)
     if right:win.FreeSid(right)

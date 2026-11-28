@@ -12,6 +12,10 @@ static void*MS f_FreeSid(void*pointer){if(!pointer)return 0;if(allocation_size8(
 static int MS f_IsValidSid(const void*sid){return sid_size148(sid)!=0;}
 static unsigned MS f_GetLengthSid(const void*sid){unsigned size=sid_size148(sid);if(!size)last8(1337);return size;}
 static int MS f_EqualSid(const void*a,const void*b){unsigned first=sid_size148(a),second=sid_size148(b);if(!first||!second){last8(1337);return 0;}return first==second&&!memcmp(a,b,first);}
+static uint8_t *MS f_GetSidIdentifierAuthority(void *sid){
+ if(!sid_size148(sid)){last8(1337);return 0;}
+ return (uint8_t *)sid+2;
+}
 static uint8_t *MS f_GetSidSubAuthorityCount(void *sid){
  if(!sid_size148(sid)){last8(1337);return 0;}
  return (uint8_t *)sid+1;

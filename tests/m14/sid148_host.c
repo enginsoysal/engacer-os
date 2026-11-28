@@ -17,5 +17,9 @@ __declspec(dllexport) unsigned size148(const void*p){return f_GetLengthSid(p);}
 __declspec(dllexport) int valid148(const void*p){return f_IsValidSid(p);}
 __declspec(dllexport) int equal148(const void*a,const void*b){return f_EqualSid(a,b);}
 __declspec(dllexport) void release148(void*p){f_FreeSid(p);}
+__declspec(dllexport) uint8_t *authority148(void*p){return f_GetSidIdentifierAuthority(p);}
+__declspec(dllexport) uint8_t *count148(void*p){return f_GetSidSubAuthorityCount(p);}
+__declspec(dllexport) uint32_t *part148(void*p,unsigned i){return f_GetSidSubAuthority(p,i);}
+__declspec(dllexport) int copy148(unsigned n,void*d,const void*s){return f_CopySid(n,d,s);}
 /* The Windows-reference driver exercises serialization only, not this shim. */
 __declspec(dllexport) int membership148(HANDLE token,const void*p,int*out){return f_CheckTokenMembership(token,p,out);}
