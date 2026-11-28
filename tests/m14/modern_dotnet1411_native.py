@@ -49,7 +49,8 @@ def main():
 
     def boot(name):
         guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY",
-                         ram=512, extra=["-cpu", "max,x2apic=off,rdrand=on"])
+                         resolution=(1920, 1080), ram=512,
+                         extra=["-cpu", "max,x2apic=off,rdrand=on"])
         ui.s.normal_boot(guest)
         return guest
 
@@ -57,7 +58,6 @@ def main():
         pointer = ui.Pointer(guest)
         pointer.drain()
         c.key(guest, "esc")
-        t.close_all(guest, pointer)
         t.launch(guest, pointer, "windows apps", 19)
         return pointer
 
