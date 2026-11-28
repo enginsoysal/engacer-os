@@ -423,11 +423,25 @@ static int MS f_GetOverlappedResult(HANDLE handle,const overlapped143 *overlappe
 }
 #endif
 static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,void*security,unsigned creation,unsigned flags,HANDLE template){
- if(security||template){last8(50);return UINT64_MAX;}if(access&~0xc0030180u||share&~7u){last8(87);return UINT64_MAX;}
+ unsigned inherit=0;
+ if(template){last8(50);return UINT64_MAX;}
+ if(security){
+#ifdef ENGINE_M14
+  const pipe_security147 *attributes=security;
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)attributes,sizeof(*attributes),1,0,0)){last8(998);return UINT64_MAX;}
+  if(attributes->size!=sizeof(*attributes)){last8(87);return UINT64_MAX;}
+  if(attributes->descriptor){last8(50);return UINT64_MAX;}
+  inherit=attributes->inherit!=0;
+#else
+  last8(50);return UINT64_MAX;
+#endif
+ }
+ if(access&~0xc0030180u||share&~7u){last8(87);return UINT64_MAX;}
 #ifdef ENGINE_M14
  wpipe_named1411 pipe={.access=((access>>31)&1u)|((access>>29)&2u)};
  unsigned pipe_error=named_pipe_name1411(name,&pipe);
  if(pipe_error!=161){
+  if(inherit){last8(50);return UINT64_MAX;}
   if(pipe_error||creation!=3||flags&~128u){last8(pipe_error?pipe_error:50);return UINT64_MAX;}
   int64_t status=pipe_api147(WPIPE_NAMED_OPEN1411,(uintptr_t)&pipe,0,0);
   return status<0?UINT64_MAX:(HANDLE)status;
@@ -440,6 +454,7 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  if(flags&~allowed_flags){last8(50);return UINT64_MAX;}
  /* READ_CONTROL grants no data I/O. Sequential and random access are cache hints. */
  w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)||(flags&0x04000000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040001a7u};
+ if(inherit)request.flags|=W8_FILE_OPEN_INHERIT1411;
  if(!nativepath8(name,request.path))return UINT64_MAX;
  w8_file_info info;int exists=!stat8(request.path,&info);
  int64_t result=(int64_t)sys8(W8_SYS_FILE_OPEN143,(uint64_t)&request,0,0,0,0);if(result<0){last8((unsigned)-result);return UINT64_MAX;}
@@ -851,6 +866,7 @@ static int MS f_AllocConsole(void){
 }
 static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){if(!callback){ignore_console8=add!=0;return 1;}if(add){for(unsigned i=0;i<16;++i)if(!console_handlers8[i]){console_handlers8[i]=callback;return 1;}last8(8);return 0;}for(unsigned i=0;i<16;++i)if(console_handlers8[i]==callback){console_handlers8[i]=0;return 1;}last8(87);return 0;}
 static void MS f_SetFileApisToOEM(void){file_oem8=1;}
+static int MS f_AreFileApisANSI(void){return !file_oem8;}
 #include "codepage147.inc"
 static unsigned MS f_GetConsoleCP(void){if(__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE)==UINT64_MAX){last8(6);return 0;}return f_GetOEMCP();}
 static unsigned MS f_GetConsoleOutputCP(void){return f_GetConsoleCP();}
@@ -1890,7 +1906,7 @@ static const api8 api8_table[]={
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),
- API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),
+ API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),API8(AreFileApisANSI,1),
  API8(FlsGetValue2,1),API8(GetTempPath2W,1),API8(GetSystemTimePreciseAsFileTime,1),
  API8(SystemTimeToFileTime,1),API8(GetLocalTime,1),API8(GetTimeZoneInformation,1),
  API8(SystemTimeToTzSpecificLocalTime,1),API8(TzSpecificLocalTimeToSystemTime,1),

@@ -85,6 +85,8 @@ static unsigned file_resize143(file_object143*object,uint64_t size){
  }object->size=size;object->dirty=1;file_modified143(object);return 0;
 }
 static int64_t file_open143(const char*path,unsigned access,unsigned share,unsigned creation,unsigned flags,unsigned legacy){
+ unsigned inherit=(flags&W8_FILE_OPEN_INHERIT1411)!=0;
+ flags&=~W8_FILE_OPEN_INHERIT1411;
  if(access&~31u||share&~7u||creation<1||creation>5)return -87;
  if(!path_content1410(path)||((access&22)&&!path8(path,1)))return -5;
 #ifdef ENGINE_M14
@@ -116,14 +118,51 @@ static int64_t file_open143(const char*path,unsigned access,unsigned share,unsig
  if(error){if(allocated){if(!exists&&!legacy&&value->existed&&v6_remove(m6_volume(),path))error=1117;file_clear_dirty143(value);file_objects143[object]=0;file_free_page143((uint64_t)(uintptr_t)value);}return -(int64_t)error;}
  file8*grant=files8+slot;memset(grant,0,sizeof(*grant));grant->live=1;grant->write=(access&2)!=0;grant->access=access;grant->share=share;grant->object=object;grant->generation=++file_generation143;
  grant->size=value->size;grant->legacy=legacy;copy8(grant->path,path,256);++value->refs;if(flags&0x04000000u)value->delete_pending=1;
+ grant->inherit=inherit;
  return slot;
 }
 static uint64_t file_token143(unsigned slot){return W8_FILE_TAG143|((uint64_t)files8[slot].generation<<5)|slot;}
 static int file_handle143(uint64_t handle){unsigned slot=(unsigned)(handle&31);return (handle&UINT64_C(0xfffffffff0000000))==W8_FILE_TAG143&&files8[slot].live&&!files8[slot].legacy&&files8[slot].generation==((handle&0x0fffffffu)>>5)?(int)slot:-1;}
+static uint64_t *file_position143(file8 *grant){
+ if(grant->shared){
+  for(unsigned p=0;p<SPACES142;++p)if(spaces142[p])
+   for(unsigned i=0;i<32;++i){
+    file8 *other=spaces142[p]->files+i;
+    if(other->live&&other->generation==grant->generation)return &other->position;
+   }
+ }
+ return &grant->position;
+}
+#ifdef ENGINE_M14
+static void file_inherit1411(unsigned caller,unsigned target){
+ for(unsigned i=0;i<32;++i){
+  file8 *source=spaces142[caller]->files+i;
+  if(!source->live||source->legacy||!source->inherit)continue;
+  uint64_t position=*file_position143(source);
+  file8 *out=spaces142[target]->files+i;
+  source->shared=1;
+  *out=*source;
+  out->position=position;
+  ++file_objects143[source->object]->refs;
+ }
+}
+#endif
 static unsigned close8(unsigned slot,unsigned commit){
  if(slot>=32||!files8[slot].live)return 6;file8*grant=files8+slot;unsigned object=grant->object;file_object143*value=file_objects143[object];
  unsigned error=commit&&grant->write?file_flush143(value):0;if(error)return error;
- for(unsigned i=0;i<16;++i)if(value->locks[i].live&&value->locks[i].owner==grant->generation)memset(value->locks+i,0,sizeof(file_lock143));
+ unsigned remaining=0;
+ if(grant->shared){
+  uint64_t position=*file_position143(grant);
+  for(unsigned p=0;p<SPACES142;++p)if(spaces142[p])
+   for(unsigned i=0;i<32;++i){
+    file8 *other=spaces142[p]->files+i;
+    if(other!=grant&&other->live&&other->generation==grant->generation){
+     other->position=position;
+     remaining=1;
+    }
+   }
+ }
+ if(!remaining)for(unsigned i=0;i<16;++i)if(value->locks[i].live&&value->locks[i].owner==grant->generation)memset(value->locks+i,0,sizeof(file_lock143));
  memset(grant,0,sizeof(*grant));if(--value->refs){file_refresh_waits143();return 0;}
  if(value->delete_pending&&value->existed){if(v6_remove(m6_volume(),value->path))error=1117;else error=metadata_remove143(value->path);}
  file_clear_dirty143(value);file_objects143[object]=0;file_free_page143((uint64_t)(uintptr_t)value);file_refresh_waits143();return error;
@@ -131,26 +170,26 @@ static unsigned close8(unsigned slot,unsigned commit){
 static void file_release143(void){for(unsigned i=0;i<32;++i)if(files8[i].live)(void)close8(i,0);}
 static int64_t file_read143(unsigned slot,uint64_t output,unsigned bytes){
  if(slot>=32||!files8[slot].live)return -6;file8*grant=files8+slot;if(!(grant->access&1))return -5;if(bytes>4096)return -87;
- file_object143*value=file_objects143[grant->object];unsigned count=0;if(grant->position<value->size){uint64_t remaining=value->size-grant->position;count=remaining<bytes?(unsigned)remaining:bytes;}
- unsigned error=file_io_lock143(value,grant->generation,grant->position,count,0);if(error)return -(int64_t)error;
- if(file_source143(value,grant->position,io8,count))return -30;if(count&&user8(output,io8,count,1))return -998;grant->position+=count;return count;
+ file_object143*value=file_objects143[grant->object];unsigned count=0;if((*file_position143(grant))<value->size){uint64_t remaining=value->size-(*file_position143(grant));count=remaining<bytes?(unsigned)remaining:bytes;}
+ unsigned error=file_io_lock143(value,grant->generation,(*file_position143(grant)),count,0);if(error)return -(int64_t)error;
+ if(file_source143(value,(*file_position143(grant)),io8,count))return -30;if(count&&user8(output,io8,count,1))return -998;(*file_position143(grant))+=count;return count;
 }
 static int64_t file_write143(unsigned slot,uint64_t input,unsigned bytes){
  if(slot>=32||!files8[slot].live)return -6;file8*grant=files8+slot;if(!(grant->access&2))return -5;
- if(bytes>4096)return -87;if(grant->position>64*1024*1024||bytes>64*1024*1024-grant->position)return -223;
+ if(bytes>4096)return -87;if((*file_position143(grant))>64*1024*1024||bytes>64*1024*1024-(*file_position143(grant)))return -223;
  if(bytes&&user8(input,io8,bytes,0))return -998;if(!bytes)return 0;file_object143*value=file_objects143[grant->object];
- unsigned error=file_io_lock143(value,grant->generation,grant->position,bytes,1);if(error)return -(int64_t)error;
+ unsigned error=file_io_lock143(value,grant->generation,(*file_position143(grant)),bytes,1);if(error)return -(int64_t)error;
  /* At most two pages are touched. Reserve both before changing visible bytes. */
- unsigned first=(unsigned)(grant->position/4096),last=(unsigned)((grant->position+bytes-1)/4096);
+ unsigned first=(unsigned)((*file_position143(grant))/4096),last=(unsigned)(((*file_position143(grant))+bytes-1)/4096);
  uint64_t pages[2];pages[0]=file_dirty143(value,first,1);pages[1]=last==first?pages[0]:file_dirty143(value,last,1);if(!pages[0]||!pages[1])return -8;
- unsigned offset=(unsigned)(grant->position&4095),part=4096-offset;if(part>bytes)part=bytes;
+ unsigned offset=(unsigned)((*file_position143(grant))&4095),part=4096-offset;if(part>bytes)part=bytes;
  memcpy((void*)(uintptr_t)(pages[0]+offset),io8,part);if(part<bytes)memcpy((void*)(uintptr_t)pages[1],io8+part,bytes-part);
- grant->position+=bytes;if(grant->position>value->size)value->size=grant->position;value->dirty=1;file_modified143(value);return bytes;
+ (*file_position143(grant))+=bytes;if((*file_position143(grant))>value->size)value->size=(*file_position143(grant));value->dirty=1;file_modified143(value);return bytes;
 }
 static int64_t file_seek143(unsigned slot,int64_t offset,unsigned method){
  if(slot>=32||!files8[slot].live)return -6;if(method>2)return -87;file8*grant=files8+slot;file_object143*value=file_objects143[grant->object];
- int64_t base=method==0?0:method==1?(int64_t)grant->position:(int64_t)value->size,position;
- if(__builtin_add_overflow(base,offset,&position)||position<0||position>64*1024*1024)return -87;grant->position=(uint64_t)position;return position;
+ int64_t base=method==0?0:method==1?(int64_t)(*file_position143(grant)):(int64_t)value->size,position;
+ if(__builtin_add_overflow(base,offset,&position)||position<0||position>64*1024*1024)return -87;(*file_position143(grant))=(uint64_t)position;return position;
 }
 static unsigned file_try_lock143(unsigned slot,uint64_t offset,uint64_t length,unsigned exclusive){
  file8*grant=files8+slot;if(!(grant->access&3))return 5;file_object143*object=file_objects143[grant->object];unsigned empty=16;
@@ -331,7 +370,7 @@ static int64_t file_write_large148(unsigned slot,uint64_t input,unsigned bytes){
  if(slot>=32||!files8[slot].live)return -6;file8*grant=files8+slot;
  if(!(grant->access&2)||!path8(grant->path,1))return -5;
  if(bytes>64u*1024u*1024u)return -223;
- file_object143*object=file_objects143[grant->object];if(bytes<=65536||grant->position||object->size)return -50;
+ file_object143*object=file_objects143[grant->object];if(bytes<=65536||(*file_position143(grant))||object->size)return -50;
  if(input<W8_BASE||input>=W8_LIMIT||bytes>W8_LIMIT-input)return -998;
  for(uint64_t at=input&~UINT64_C(4095);at<input+bytes;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141)))return -998;}
  unsigned error=file_io_lock143(object,grant->generation,0,bytes,1);if(error)return -(int64_t)error;
@@ -340,7 +379,7 @@ static int64_t file_write_large148(unsigned slot,uint64_t input,unsigned bytes){
  file_memory148 source={input,0};unsigned status=v6_put(m6_volume(),object->path,bytes,file_memory_source148,&source);
  if(source.error)return -(int64_t)source.error;if(status)return status==V6_FULL?-112:status==V6_RO?-19:-1117;
  const v6_entry*entry=find8(object->path);if(!entry)return -1117;
- file_clear_dirty143(object);object->size=bytes;object->backing_size=bytes;object->crc=entry->crc;object->existed=1;object->dirty=0;object->staged=0;grant->position=bytes;file_modified143(object);
+ file_clear_dirty143(object);object->size=bytes;object->backing_size=bytes;object->crc=entry->crc;object->existed=1;object->dirty=0;object->staged=0;(*file_position143(grant))=bytes;file_modified143(object);
  return bytes;
 }
 #endif

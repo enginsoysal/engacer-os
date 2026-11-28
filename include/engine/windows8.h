@@ -72,6 +72,9 @@ typedef struct {uint64_t offset,length;uint32_t flags,reserved;} w8_file_lock_re
 #define W8_FILE_WRITE148 25u
 #define W8_FILE_READ_AT1411 26u
 #define W8_FILE_WRITE_AT1411 27u
+#define W8_FILE_GET_INHERIT1411 28u
+#define W8_FILE_SET_INHERIT1411 29u
+#define W8_FILE_OPEN_INHERIT1411 UINT32_C(0x80000000)
 #define W8_FILE_TAG143 UINT64_C(0x10000000)
 #define W8_REGISTRY_TAG143 UINT64_C(0xa0000000)
 typedef struct {uint64_t root,name,data,result;uint32_t access,flags,bytes,type,index,name_capacity;uint64_t name_output;} w8_registry_request143;

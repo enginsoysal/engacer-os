@@ -1,0 +1,18 @@
+{
+  "passed": false,
+  "build_id": "07322cce87cf2fe6b9e611c4f945b4c0",
+  "iso_sha256": "46a12857b5c726f5a1c970ef3a036ac718b3621da47cb95e7380fda1647fa3a4",
+  "framework_version": "8.0.34",
+  "apphost_sha256": "0ea52306c06d802d8ff7d277c14b950811fe56449ebc2f710aff537c2bf05b03",
+  "hostfxr_sha256": "ebeab9f4bbd35a009d3850752cb1373d01b848cfcbde6ae91d6dc4f95020e8d0",
+  "crt_sha256": {
+    "ucrtbase.dll": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+    "vcruntime140.dll": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+    "vcruntime140_1.dll": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+    "msvcp140.dll": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca"
+  },
+  "windows_exit_status": 37,
+  "guest_exit_status": 3221225477,
+  "guest_message": "",
+  "guest_output": "Mapped original image: 7z.exe bytes=172032 source-fnv32=1889771695\nMapped original image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nRunning the original Windows executable in a protected process.\n\nMapped original image: hostfxr.dll bytes=376832 source-fnv32=1145507521\nUnavailable provider export: kernel32.dll!AreFileApisANSI\nUnavailable provider export: kernel32.dll!CompareStringEx\nUnavailable provider export: kernel32.dll!EnumSystemLocalesEx\nUnavailable provider export: kernel32.dll!GetDateFormatEx\nUnavailable provider export: kernel32.dll!GetTimeFormatEx\nUnavailable provider export: kernel32.dll!IsValidLocaleName\nUnavailable provider export: kernel32.dll!LCMapStringEx\nCannot use file stream for [C:\\Program Files\\7-Zip\\DotnetProbe.runtimeconfig.json]: Invalid argument\r\nInvalid runtimeconfig.json [C:\\Program Files\\7-Zip\\DotnetProbe.runtimeconfig.json] [C:\\Program Files\\7-Zip\\DotnetProbe.runtimeconfig.dev.json]\r\nLow-address access violation image offsets: ucrtbase.dll+550740 ucrtbase.dll+657349 7z.exe+72382\nUnhandled exception code=3221225477 flags=0 parameters=2\nThe Windows process ended after an unhandled native exception.\n"
+}

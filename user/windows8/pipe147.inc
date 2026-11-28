@@ -12,8 +12,22 @@ static int MS f_DuplicateHandle(HANDLE source_process,HANDLE source,HANDLE targe
   *out=(HANDLE)result;return 1;
  }
  if(source_process!=UINT64_MAX||target_process!=UINT64_MAX||!pipe_handle147(source)){last8(50);return 0;}if(flags&~2u){last8(50);return 0;}if(!(flags&2)&&(access&~0xc0000000u)){last8(87);return 0;}wpipe_duplicate147 request={.source=source,.inherit=inherit!=0,.flags=flags,.access=((access&0x80000000u)?1u:0u)|((access&0x40000000u)?2u:0u)};if(pipe_api147(WPIPE_DUPLICATE147,(uint64_t)(uintptr_t)&request,0,0)<0)return 0;*out=request.result;return 1;}
-static int MS f_GetHandleInformation(HANDLE h,unsigned*out){if(!out){last8(87);return 0;}if(!pipe_handle147(h)){last8(50);return 0;}int64_t value=pipe_api147(WPIPE_QUERY147,h,0,0);if(value<0)return 0;*out=(unsigned)value;return 1;}
-static int MS f_SetHandleInformation(HANDLE h,unsigned mask,unsigned flags){if(!pipe_handle147(h)){last8(50);return 0;}return pipe_api147(WPIPE_FLAGS147,h,mask,flags)>=0;}
+static int MS f_GetHandleInformation(HANDLE h,unsigned*out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}
+ int64_t value;
+ if(pipe_handle147(h))value=pipe_api147(WPIPE_QUERY147,h,0,0);
+ else value=(int64_t)sys8(W8_SYS_FILE_OP143,h,W8_FILE_GET_INHERIT1411,0,0,0);
+ if(value<0){last8((unsigned)-value);return 0;}
+ *out=(unsigned)value;return 1;
+}
+static int MS f_SetHandleInformation(HANDLE h,unsigned mask,unsigned flags){
+ if(pipe_handle147(h))return pipe_api147(WPIPE_FLAGS147,h,mask,flags)>=0;
+ if(mask&~1u){last8(87);return 0;}
+ int64_t status=(int64_t)sys8(W8_SYS_FILE_OP143,h,
+    mask?W8_FILE_SET_INHERIT1411:W8_FILE_GET_INHERIT1411,mask&flags,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
 static int pipe_read147(HANDLE h,void*out,unsigned size,unsigned*got){unsigned n=size>4096?4096:size;int64_t result=pipe_api147(WPIPE_READ147,h,(uint64_t)(uintptr_t)out,n);if(result<0)return 0;*got=(unsigned)result;if((uint64_t)result>>32){last8(234);return 0;}return 1;}
 static int pipe_write147(HANDLE h,const void*data,unsigned size,unsigned*written){unsigned at=0;do{unsigned n=size-at;if(n>4096)n=4096;int64_t result=pipe_api147(WPIPE_WRITE147,h,(uint64_t)(uintptr_t)data+at,n);if(result<0){*written=at;return 0;}if(n&&!result){*written=at;last8(29);return 0;}at+=(unsigned)result;}while(at<size);*written=at;return 1;}
 static int MS f_SetStdHandle(int32_t which,HANDLE value){unsigned at=which==-10?0:which==-11?1:which==-12?2:3;if(at==3){last8(87);return 0;}__atomic_store_n(std_handles147+at,value,__ATOMIC_RELEASE);return 1;}

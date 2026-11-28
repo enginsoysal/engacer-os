@@ -1122,7 +1122,14 @@ __declspec(dllimport) int GetOverlappedResult(Handle,FileOverlapped *,unsigned *
 __declspec(dllimport) int DeleteFileW(const uint16_t *);
 static void check_sequential_file(void){
     static const uint16_t path[]=u"sequential-fixture-5d0e.bin";
-    Handle file=CreateFileW(path,0x40000000u,0,0,1,0x08000000u,0);
+    struct {unsigned size;void *descriptor;int inherit;} attributes={sizeof(attributes),0,1};
+    Handle file=CreateFileW(path,0x40000000u,0,&attributes,1,0x08000000u,0);
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    int (*get_flags)(Handle,unsigned *)=GetProcAddress(kernel,"GetHandleInformation");
+    int (*set_flags)(Handle,unsigned,unsigned)=GetProcAddress(kernel,"SetHandleInformation");
+    unsigned flags=0;
+    if(file==(Handle)-1||!get_flags||!set_flags||!get_flags(file,&flags)||flags!=1||
+       !set_flags(file,1,0)||!get_flags(file,&flags)||flags)ExitProcess(342);
     unsigned written=0;
     if(file==(Handle)-1||!WriteFile(file,"ABC",3,&written,0)||written!=3||!CloseHandle(file))
         ExitProcess(324);

@@ -24,7 +24,7 @@ extern void *memmove(void*,const void*,size_t);
 #define OWN8 10000u
 #define WRITE8_PAGES 2048u
 #define TRAP8 (KERNEL_STACK+0x80000)
-typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy;} file8;
+typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy,inherit,shared;} file8;
 #define THREADS142 16u
 #define THREAD_APCS1411 16u
 #define THREAD_STACK142(i) (UINT64_C(0x104000000)+(uint64_t)(i)*0x200000)
@@ -745,22 +745,26 @@ static int64_t dispatch8(trap_frame*f){
   if(string8(d,target,256))return -998;return -(int64_t)file_move143(path,target,(unsigned)e);}int slot=file_handle143(a);if(slot<0)return -6;file8*grant=files8+slot;file_object143*object=file_objects143[grant->object];
   switch(b){case 1:return d>4096?-87:file_read143((unsigned)slot,c,(unsigned)d);case 2:return d>4096?-87:file_write143((unsigned)slot,c,(unsigned)d);
    case 3:return file_seek143((unsigned)slot,(int64_t)c,(unsigned)d);case 4:return (int64_t)object->size;
-   case 5:return !(grant->access&2)?-5:-(int64_t)file_resize143(object,grant->position);
+   case 5:return !(grant->access&2)?-5:-(int64_t)file_resize143(object,(*file_position143(grant)));
    case 6:return !(grant->access&2)?-5:-(int64_t)file_flush143(object);
    case 7:return -(int64_t)close8((unsigned)slot,1);
    case 8:case 9:{w8_file_info info;memset(&info,0,sizeof(info));
     if(b==9){if(!(grant->access&18)||!path8(grant->path,1))return -5;if(user8(c,&info,sizeof(info),0))return -998;return -(int64_t)file_set_metadata143(object,&info);}
     info.size=object->size;info.kind=1;info.attributes=object->metadata.attributes;memcpy(info.time,object->metadata.times,sizeof(info.time));const v6_entry*entry=find8(object->path);info.identity=entry?(uint64_t)(entry-m6_volume()->entries)+1:0;return user8(c,&info,sizeof(info),1)?-998:0;}
 #ifdef ENGINE_M14
+   case W8_FILE_GET_INHERIT1411:return c||d||e?-87:(int64_t)grant->inherit;
+   case W8_FILE_SET_INHERIT1411:
+    if(c>1||d||e)return -87;
+    grant->inherit=(unsigned)c;return 0;
    case W8_FILE_COPY148:return d||e?-87:file_copy148((unsigned)slot,c);
    case W8_FILE_WRITE148:return e||d>UINT32_MAX?-87:file_write_large148((unsigned)slot,c,(unsigned)d);
    case W8_FILE_READ_AT1411:case W8_FILE_WRITE_AT1411:{
     if(d>4096)return -87;
-    uint64_t saved=grant->position;
-    grant->position=e;
+    uint64_t saved=(*file_position143(grant));
+    (*file_position143(grant))=e;
     int64_t count=b==W8_FILE_READ_AT1411?file_read143((unsigned)slot,c,(unsigned)d):
                                          file_write143((unsigned)slot,c,(unsigned)d);
-    grant->position=saved;
+    (*file_position143(grant))=saved;
     return count;
    }
 #endif

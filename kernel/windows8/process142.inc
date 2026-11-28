@@ -226,7 +226,10 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  spaces142[target]->exe_context148=spaces142[caller]->exe_context148;
  if(spaces142[target]->exe_context148){const v6_entry*image=find8(request.source);spaces142[target]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;spaces142[target]->input.reserved147=spaces142[caller]->input.reserved147;spaces142[target]->input.profile147=W8_PROFILE_EXE148;}
  error=pipe_inherit147(caller,target,&request);if(error){active_space142=target;info8.status=error;info8.state=3;end_space142(target,error);active_space142=caller;return -(int64_t)error;}
- if(request.inherit147)sync_inherit1411(caller,target);
+ if(request.inherit147){
+  sync_inherit1411(caller,target);
+  file_inherit1411(caller,target);
+ }
  spaces142[target]->input.startup_flags147=request.startup_flags147;memcpy(spaces142[target]->input.std_handles147,request.std_handles147,sizeof(request.std_handles147));copy8(spaces142[target]->input.windows_root,spaces142[caller]->input.windows_root,256);
  spaces142[target]->input.error_mode148=(request.flags&0x04000000u)?0:request.error_mode148;
  active_space142=target;error=!compat_x86&&user8(W8_MAILBOX,&input8,sizeof(input8),1)?998:0;active_space142=caller;if(error){active_space142=target;info8.status=error;info8.state=3;end_space142(target,error);active_space142=caller;return -(int64_t)error;}
