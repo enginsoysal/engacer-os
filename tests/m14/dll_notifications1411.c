@@ -1041,7 +1041,36 @@ static void check_amd64_stack_probes(void) {
     pages[4096] = 0xa5;
     if (pages[0] != 0x5a || pages[4096] != 0xa5) ExitProcess(280);
 }
+static const uint32_t test_runtime_entry[]={0,16,16};
+
+static const void *test_unwind_callback(uint64_t pc,void *context){
+    if(pc!=(uintptr_t)context+1) return 0;
+    return test_runtime_entry;
+}
+
+static void check_unwind_callback(void){
+    typedef const void *(*Callback)(uint64_t,void *);
+    typedef uint8_t (*Install)(uint64_t,uint64_t,unsigned,Callback,void *,const uint16_t *);
+    typedef uint8_t (*Delete)(const void *);
+    typedef const void *(*Lookup)(uint64_t,uint64_t *,void *);
+    Handle ntdll=GetModuleHandleW(u"ntdll.dll");
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    Install install=(Install)GetProcAddress(ntdll,"RtlInstallFunctionTableCallback");
+    Delete remove=(Delete)GetProcAddress(ntdll,"RtlDeleteFunctionTable");
+    Lookup lookup=(Lookup)GetProcAddress(kernel,"RtlLookupFunctionEntry");
+    void *code=VirtualAlloc(0,4096,0x2000,1);
+    uint64_t address=(uintptr_t)code,found=0;
+    if(!install||!remove||!lookup||!code||
+       !install(address|3,address,4096,test_unwind_callback,code,u"ExampleDebugger.dll"))
+        ExitProcess(288);
+    if(lookup(address+1,&found,0)!=test_runtime_entry||found!=address||
+       !remove((const void *)(uintptr_t)(address|3))||
+       lookup(address+1,&found,0)||!VirtualFree(code,0,0x8000))
+        ExitProcess(289);
+}
+
 void entry(void) {
+    check_unwind_callback();
     check_amd64_stack_probes();
     check_dynamic_tls();
     check_crypto_aes();
