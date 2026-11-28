@@ -95,7 +95,7 @@ static int MS f_CryptGetKeyParam(HANDLE handle,unsigned param,void *out,unsigned
   if(out&&capacity<required)error=234;
   else if(out&&sys8(W8_SYS_ACCESS,(uintptr_t)out,required,2,0,0))error=998;
   else if(out){
-   unsigned value=param==7?0x660e+(key->bytes-16)/8:param==8?128:param==9?key->bytes*8:1;
+   unsigned value=param==7?0x660eu+(key->bytes-16)/8:param==8?128:param==9?key->bytes*8:1;
    memcpy(out,param==1?(const void *)key->iv:&value,required);
   }
  }
