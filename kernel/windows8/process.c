@@ -404,9 +404,14 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
   for(unsigned p=0;p<pages;++p){unsigned n=s.filesz>(uint64_t)p*4096?(unsigned)(s.filesz-(uint64_t)p*4096):0;if(n>4096)n=4096;uint64_t*leaf=pte8(s.vaddr+(uint64_t)p*4096,0);if(n&&exact8("/System/Windows/runtime8.elf",s.offset+(uint64_t)p*4096,(void*)(uintptr_t)(*leaf&UINT64_C(0x000ffffffffff000)),n))goto failure;*leaf=(*leaf&UINT64_C(0x000ffffffffff000))|5|((s.flags&2)?2:0)|((s.flags&1)?0:NX);}
   if((s.flags&1)&&header.entry>=s.vaddr&&header.entry<s.vaddr+s.filesz)executable=1;
  }
- if(!executable||map8(W8_MAILBOX,4096,3)||map8(W8_STACK_TOP-16384,16384,3)||map8(W8_TEB,8192,3))goto failure;
+ if(!executable||map8(W8_MAILBOX,4096,3)||map8(W8_STACK_TOP-16384,16384,3)||map8(W8_TEB,8192,3)||map8(W8_PEB,4096,3))goto failure;
  if(user8(W8_MAILBOX,&input8,sizeof(input8),1))goto failure;
  uint64_t self=W8_TEB,stack=W8_STACK_TOP,limit=W8_STACK_LOW,pid=input8.process_id;if(user8(W8_TEB+0x40,&pid,8,1)||user8(W8_TEB+0x30,&self,8,1)||user8(W8_TEB+8,&stack,8,1)||user8(W8_TEB+16,&limit,8,1))goto failure;
+ uint64_t peb=W8_PEB;
+ /* NT relative time in 100 ns units, shared by the process's AMD64 TEBs. */
+ int64_t critical_timeout=-INT64_C(25920000000000);
+ if(user8(W8_TEB+0x60,&peb,sizeof(peb),1)||
+    user8(W8_PEB+0xc0,&critical_timeout,sizeof(critical_timeout),1))goto failure;
  start_ip=header.entry;
  }
  memset(&context8,0,sizeof(context8));context8.cs=code_selector;context8.ss=0x23;
@@ -700,7 +705,8 @@ static int64_t dispatch8(trap_frame*f){
   memset(t,0,sizeof(*t));t->generation=++generation142;t->state=d?T142_SUSPENDED:T142_READY;t->low=low;t->top=top;t->teb=teb;
   t->created_time=now8();
   uint64_t id=thread_token142(slot),pid=input8.process_id;
-  if(user8(teb+0x40,&pid,8,1)||user8(teb+0x30,&teb,8,1)||user8(teb+8,&top,8,1)||user8(teb+16,&low,8,1)||user8(teb+0x48,&id,8,1))return -1;
+  uint64_t peb=W8_PEB;
+  if(user8(teb+0x40,&pid,8,1)||user8(teb+0x30,&teb,8,1)||user8(teb+8,&top,8,1)||user8(teb+16,&low,8,1)||user8(teb+0x48,&id,8,1)||user8(teb+0x60,&peb,sizeof(peb),1))return -1;
   t->frame.cs=0x1b;t->frame.ss=0x23;t->frame.rflags=0x202;t->frame.rip=a;t->frame.rsp=top-8;t->frame.rdi=b;t->frame.rsi=c;
   *(uint16_t*)t->fx=0x37f;*(uint32_t*)(t->fx+24)=0x1f80;return (int64_t)id;
  }

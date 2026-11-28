@@ -20,6 +20,7 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
 #define W8_STACK_LOW UINT64_C(0x10a000000)
 #define W8_STACK_TOP UINT64_C(0x10a800000)
 #define W8_TEB UINT64_C(0x100a00000)
+#define W8_PEB UINT64_C(0x100910000)
 #define W8_HEAP UINT64_C(0x120000000)
 #define W8_MAGIC 0x38574f53u
 #define W8_IO 4096u
