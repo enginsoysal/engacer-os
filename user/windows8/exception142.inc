@@ -16,6 +16,19 @@ static void* MS f_AddVectoredContinueHandler(unsigned first,uint64_t callback){r
 static unsigned MS f_RemoveVectoredExceptionHandler(void*handle){return remove_exception_handler142(handle,1);}
 static unsigned MS f_RemoveVectoredContinueHandler(void*handle){return remove_exception_handler142(handle,2);}
 static uint64_t MS f_SetUnhandledExceptionFilter(uint64_t callback){if(callback&&sys8(W8_SYS_ACCESS,callback,1,5,0,0)){last8(87);return 0;}lock_enter142(&exception_lock142);uint64_t old=unhandled_filter142;unhandled_filter142=callback;lock_leave142(&exception_lock142);return old;}
+#ifdef ENGINE_M14
+static int MS f_UnhandledExceptionFilter(w8_exception_pointers142 *pointers){
+ if(!pointers||sys8(W8_SYS_ACCESS,(uintptr_t)pointers,sizeof(*pointers),1,0,0))return 0;
+ lock_enter142(&exception_lock142);
+ uint64_t filter=unhandled_filter142;
+ lock_leave142(&exception_lock142);
+ if(filter&&!sys8(W8_SYS_ACCESS,filter,1,5,0,0)){
+  int result=((int(MS*)(w8_exception_pointers142*))(uintptr_t)filter)(pointers);
+  if(result==-1||result==1)return result;
+ }
+ return 1;
+}
+#endif
 static unsigned snapshot_exception_handlers142(unsigned kind,exception_handler142*out){
  unsigned count=0;lock_enter142(&exception_lock142);for(unsigned i=0;i<64;++i)if(exception_handlers142[i].live&&(exception_handlers142[i].kind&3)==kind)out[count++]=exception_handlers142[i];lock_leave142(&exception_lock142);
  for(unsigned i=1;i<count;++i){exception_handler142 value=out[i];unsigned j=i;while(j){exception_handler142 previous=out[j-1];unsigned before=(value.kind&4)?(!(previous.kind&4)||value.generation>previous.generation):(!(previous.kind&4)&&value.generation<previous.generation);if(!before)break;out[j]=previous;--j;}out[j]=value;}return count;

@@ -146,7 +146,9 @@ static NORETURN void MS ui_guard144_131(unsigned code,unsigned flags,unsigned co
  }
  fail8("Not implemented: kernel32.dll!RaiseException");
 }
+#ifndef ENGINE_M14
 static NORETURN void MS ui_guard144_132(void){fail8("Not implemented: kernel32.dll!UnhandledExceptionFilter");}
+#endif
 #ifndef ENGINE_M14
 static NORETURN void MS ui_guard144_133(void){fail8("Not implemented: kernel32.dll!RtlVirtualUnwind");}
 static NORETURN void MS ui_guard144_134(void){fail8("Not implemented: kernel32.dll!RtlLookupFunctionEntry");}
@@ -295,7 +297,9 @@ static const guard_export144 guards144[]={
 {1,0,"GetVolumeInformationW",ui_guard144_129},
 {1,0,"LocalAlloc",ui_guard144_130},
 {1,0,"RaiseException",ui_guard144_131},
+#ifndef ENGINE_M14
 {1,0,"UnhandledExceptionFilter",ui_guard144_132},
+#endif
 #ifndef ENGINE_M14
 {1,0,"RtlVirtualUnwind",ui_guard144_133},
 {1,0,"RtlLookupFunctionEntry",ui_guard144_134},

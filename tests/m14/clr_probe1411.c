@@ -180,12 +180,12 @@ static unsigned start_runtime(void *meta_host) {
     if(!observer) return 99;
     WriteFile(GetStdHandle(-11),start,sizeof(start)-1,&written,0);
     result=((Start)vtable[3])(host);
-    if(!RemoveVectoredExceptionHandler(observer)) return 100;
     char start_report[]="M1411_RUNTIME_START_HRESULT=00000000\n";
     report_hresult(start_report,sizeof(start_report)-1,result);
 #ifdef TRACE_MANAGED_METHOD
     if(!result) result=execute_managed_method(host,vtable);
 #endif
+    if(!RemoveVectoredExceptionHandler(observer)) return 100;
     if(shim_query){
         static const Guid iid_filter={0xf4d25df3,0xe9b3,0x439c,{0x8b,0x2b,0xc8,0x14,0xe3,0x6f,0x94,0x04}};
         void *filter=0;
