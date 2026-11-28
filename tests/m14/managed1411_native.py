@@ -181,9 +181,12 @@ def main():
     work, disk, _ = clone(ui, original, "m1411-managed")
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
 
+    framework_cpu = "max,x2apic=off,rdrand=on" if "--framework-rdrand" in sys.argv else None
+
     def boot(name):
+        extra = ["-cpu", framework_cpu] if framework_cpu and name == "framework-registry" else []
         vm = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY",
-                      resolution=(1920, 1080), ram=512)
+                      resolution=(1920, 1080), ram=512, extra=extra)
         ui.s.normal_boot(vm)
         return vm
 
@@ -429,6 +432,7 @@ def main():
               "framework_environment_selected": "--framework-env" in sys.argv,
               "framework_registry_exit_status": None if registry_timed_out else registry_state[2],
               "framework_registry_timed_out": registry_timed_out,
+              "framework_registry_qemu_cpu": framework_cpu,
               "framework_registry_output": registry_output,
               "framework_runtime_start_requested": "--framework-start" in sys.argv,
               "framework_system_shim": "--framework-system-shim" in sys.argv,
