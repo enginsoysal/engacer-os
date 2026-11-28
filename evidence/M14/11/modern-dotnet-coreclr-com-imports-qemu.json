@@ -1,0 +1,18 @@
+{
+  "passed": false,
+  "build_id": "a67e5c07bfa374e516ed751a05b78e63",
+  "iso_sha256": "81f1beb0b3d8a1b021aff21717acdf42b893a973a8e3d3faff37eafa462e248f",
+  "framework_version": "8.0.34",
+  "apphost_sha256": "90405b595cff2096deffb59be3ab0ebf0d3347b98fd67751c8629c43aa6e7734",
+  "hostfxr_sha256": "ebeab9f4bbd35a009d3850752cb1373d01b848cfcbde6ae91d6dc4f95020e8d0",
+  "crt_sha256": {
+    "ucrtbase.dll": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+    "vcruntime140.dll": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+    "vcruntime140_1.dll": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+    "msvcp140.dll": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca"
+  },
+  "windows_exit_status": 37,
+  "guest_exit_status": 1,
+  "guest_message": "A required Windows function is not available yet.",
+  "guest_output": "Mapped original image: 7z.exe bytes=172032 source-fnv32=1735975217\nMapped original image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nRunning the original Windows executable in a protected process.\n\nMapped original image: hostfxr.dll bytes=376832 source-fnv32=1145507521\nUnavailable provider export: kernel32.dll!CompareStringEx\nUnavailable provider export: kernel32.dll!EnumSystemLocalesEx\nUnavailable provider export: kernel32.dll!GetDateFormatEx\nUnavailable provider export: kernel32.dll!GetTimeFormatEx\nUnavailable provider export: kernel32.dll!IsValidLocaleName\nUnavailable provider export: kernel32.dll!LCMapStringEx\nMapped original image: hostpolicy.dll bytes=417792 source-fnv32=3722838248\nMapped original image: coreclr.dll bytes=5095424 source-fnv32=3184944745\nUnsupported import: KERNEL32.dll!SetThreadIdealProcessorEx\nUnsupported import: KERNEL32.dll!GetThreadIdealProcessorEx\nUnsupported import: KERNEL32.dll!VirtualAllocExNuma\nUnsupported import: KERNEL32.dll!GetNumaProcessorNodeEx\nUnsupported import: KERNEL32.dll!K32GetProcessMemoryInfo\nUnsupported import: ole32.dll!CoCreateFreeThreadedMarshaler\nUnsupported import: ole32.dll!CoRevokeInitializeSpy\nUnsupported import: ole32.dll!CoGetContextToken\nUnsupported import: ole32.dll!CoGetObjectContext\nUnsupported import: ole32.dll!CoUnmarshalInterface\nUnsupported import: ole32.dll!CoGetClassObject\nUnsupported import: ole32.dll!CoGetMarshalSizeMax\nUnsupported import: ole32.dll!CoReleaseMarshalData\nUnsupported import: ole32.dll!CoRegisterInitializeSpy\nUnsupported import: ole32.dll!CoWaitForMultipleHandles\nUnsupported import: ole32.dll!CoMarshalInterface\nUnsupported import: OLEAUT32.dll!37\nUnsupported import: OLEAUT32.dll!44\nUnsupported import: OLEAUT32.dll!323\nUnsupported import: OLEAUT32.dll!41\nUnsupported import: OLEAUT32.dll!228\nUnsupported import: OLEAUT32.dll!147\nUnsupported import: OLEAUT32.dll!12\nUnsupported import: OLEAUT32.dll!77\n\nEngacer OS: A required Windows function is not available yet.\n"
+}
