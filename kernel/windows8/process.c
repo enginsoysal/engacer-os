@@ -19,6 +19,7 @@ extern void *memmove(void*,const void*,size_t);
 #define WRITE_WATCH1411 UINT64_C(0x800)
 #define PAGE_DIRTY1411 UINT64_C(0x40)
 #define PAGE_LOCKED1411 (UINT64_C(1)<<52)
+#define PAGE_UNCOMMITTED1411 (UINT64_C(1)<<53)
 #define VIRTUAL141_PAGES 32768u
 #define OWN8 10000u
 #define WRITE8_PAGES 2048u
@@ -213,8 +214,8 @@ static unsigned reserve141(uint64_t va,uint64_t bytes,unsigned permissions,unsig
 }
 static unsigned map8(uint64_t va,uint64_t bytes,unsigned permissions){return reserve141(va,bytes,permissions,0);}
 static unsigned commit141(uint64_t va,unsigned write,unsigned execute){
- uint64_t*p=pte8(va,0);if(!p||(*p&1)||!(*p&RESERVED141)||(write&&!(*p&2))||(execute&&(*p&NX)))return 1;
- uint64_t physical=allocate8();if(!physical)return 1;*p=physical|(*p&(NX|6))|1;++lazy_faults141;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");return 0;
+ uint64_t*p=pte8(va,0);if(!p||(*p&1)||!(*p&RESERVED141)||(*p&PAGE_UNCOMMITTED1411)||(write&&!(*p&2))||(execute&&(*p&NX)))return 1;
+ uint64_t physical=allocate8();if(!physical)return 1;*p=physical|(*p&(NX|6|WRITE_WATCH1411))|1;++lazy_faults141;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");return 0;
 }
 static unsigned user8(uint64_t va,void*buffer,unsigned bytes,unsigned to_user){
  if(!user_range8(va,bytes))return 1;uint8_t*b=buffer;
@@ -551,7 +552,7 @@ static int64_t dispatch8(trap_frame*f){
 #endif
   if(c!=1&&c!=3&&c!=5&&!image_write)return -50;
   unsigned old=0;
-  for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141)))return -487;
+  for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141))||(*p&PAGE_UNCOMMITTED1411))return -487;
 #ifdef ENGINE_M14
  if((*p&MAP_SHARED146)&&(image_write||!mapping_protect146(at,(unsigned)c)))return -5;
 #endif
@@ -566,7 +567,30 @@ static int64_t dispatch8(trap_frame*f){
   if(map8(a,b,(unsigned)c))return 1;
   if(d)for(uint64_t at=a;at<a+b;at+=4096)*pte8(at,0)|=WRITE_WATCH1411;
   return 0;
- case W8_SYS_RESERVE:return reserve141(a,b,(unsigned)c,1);
+ case W8_SYS_RESERVE:{
+  if(!d&&!e)return reserve141(a,b,(unsigned)c,1);
+  if(d>2||!d||e>1||(d==2&&e)||!b||b>32*1024*1024||
+     (a&4095)||(b&4095)||a<UINT64_C(0x128000000)||
+     a>=UINT64_C(0x138000000)||b>UINT64_C(0x138000000)-a||(c!=1&&c!=3))return -87;
+  if(d==1){
+   if(reserve141(a,b,(unsigned)c,1))return -8;
+   for(uint64_t at=a;at<a+b;at+=4096)
+    *pte8(at,0)|=PAGE_UNCOMMITTED1411|(e?WRITE_WATCH1411:0);
+   return 0;
+  }
+  for(uint64_t at=a;at<a+b;at+=4096){
+   uint64_t *pte=pte8(at,0);
+   if(!pte||!(*pte&(1|RESERVED141)))return -487;
+#ifdef ENGINE_M14
+   if(*pte&MAP_SHARED146)return -487;
+#endif
+  }
+  for(uint64_t at=a;at<a+b;at+=4096){
+   uint64_t *pte=pte8(at,0);
+   if(*pte&PAGE_UNCOMMITTED1411)*pte=(*pte&~(PAGE_UNCOMMITTED1411|2))|((c&2)?2:0);
+  }
+  return 0;
+ }
  case W8_SYS_SYNC_CREATE:return create_sync142(a,b,c);
  case W8_SYS_SYNC_OPERATION:return operate_sync142(a,b,c,d);
  case W8_SYS_SYNC_CLOSE:return close_sync142(a);
@@ -745,7 +769,7 @@ static int64_t dispatch8(trap_frame*f){
   }return user8(a,&snapshot,sizeof(snapshot),1)?-998:0;
  }
  case W8_SYS_THREAD_LIST:{w8_thread_snapshot result[THREADS142];memset(result,0,sizeof(result));unsigned count=0;for(unsigned i=0;i<THREADS142;++i)if(threads142[i].state&&threads142[i].state!=T142_EXITED){result[i]=(w8_thread_snapshot){threads142[i].teb,(uint32_t)thread_token142(i),threads142[i].state};++count;}return user8(a,result,sizeof(result),1)?-1:(int64_t)count;}
- case W8_SYS_ACCESS:{if(!b||!user_range8(a,b)||!c||(c&~7u))return -1;for(uint64_t at=a&~UINT64_C(4095);at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141))||((c&2)&&!(*p&2))||((c&4)&&(*p&NX)))return -1;}return 0;}
+ case W8_SYS_ACCESS:{if(!b||!user_range8(a,b)||!c||(c&~7u))return -1;for(uint64_t at=a&~UINT64_C(4095);at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141))||(*p&PAGE_UNCOMMITTED1411)||((c&2)&&!(*p&2))||((c&4)&&(*p&NX)))return -1;}return 0;}
  case W8_SYS_QUIESCE:for(unsigned i=0;i<THREADS142;++i)if(i!=current142&&threads142[i].state){if(threads142[i].state!=T142_EXITED)threads142[i].exit_time=now8();threads142[i].state=T142_EXITED;threads142[i].code=(unsigned)a;}return 0;
  case W8_SYS_THREAD_CLOSE:{int slot=thread_slot142(a);if(slot<0)return -1;threads142[slot].closed=1;return 0;}
  case W8_SYS_THREAD_RESUME:{if((a&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG)return resume_process_thread142(a);int slot=thread_slot142(a);if(slot<0||threads142[slot].state==T142_EXITED)return -1;unsigned suspended=threads142[slot].state==T142_SUSPENDED;if(suspended)threads142[slot].state=T142_READY;return suspended;}

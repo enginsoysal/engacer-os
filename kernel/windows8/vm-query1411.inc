@@ -2,6 +2,7 @@
 static unsigned vm_page_protection1411(uint64_t address){
  const uint64_t *entry=pte8(address,0);
  if(!entry||!(*entry&(1|RESERVED141)))return 0;
+ if(*entry&PAGE_UNCOMMITTED1411)return 256;
  return (*entry&NX)?((*entry&2)?4:2):((*entry&2)?64:32);
 }
 
@@ -34,6 +35,7 @@ static int64_t vm_query1411(uint64_t address,uint64_t allocation,uint64_t end,
  uint64_t limit=base+4096;
  while(limit<end&&vm_page_protection1411(limit)==protection)limit+=4096;
  w8_memory_basic1411 info={.base=base,.allocation=allocation,.allocation_protect=initial,
-  .bytes=limit-base,.state=protection?0x1000u:0x10000u,.protect=protection,.type=type};
+  .bytes=limit-base,.state=protection==256?0x2000u:protection?0x1000u:0x10000u,
+  .protect=protection==256?0:protection,.type=type};
  return user8(output,&info,sizeof(info),1)?-998:0;
 }

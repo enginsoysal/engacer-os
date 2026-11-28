@@ -2,15 +2,38 @@
 static lock142 virtual_lock145;
 static void *MS f_VirtualAlloc(void*requested,size_t size,unsigned flags,unsigned protect){
  unsigned watch=(flags&0x200000u)!=0;
- if(!size||size>24*1024*1024||(flags&~0x203000u)||!(flags&0x1000u)||
+ if(!size||size>24*1024*1024||(flags&~0x203000u)||!(flags&0x3000u)||
     (watch&&!(flags&0x2000u))||(protect!=4&&protect!=2)){last8(50);return 0;}
- uint64_t bytes=(size+4095)&~UINT64_C(4095);lock_enter142(&virtual_lock145);uint64_t base=requested?(uint64_t)(uintptr_t)requested:next_virtual8;
+ uint64_t base=requested?(uint64_t)(uintptr_t)requested:0;
+ if(requested){
+  unsigned alignment=flags&0x2000u?65536:4096;
+  size+=base&(alignment-1);
+  base&=~(uint64_t)(alignment-1);
+ }
+ uint64_t bytes=(size+4095)&~UINT64_C(4095);
+ lock_enter142(&virtual_lock145);
+ if(!requested)base=next_virtual8;
 #ifdef ENGINE_M14
  if(!requested){int64_t skipped=(int64_t)sys8(W8_SYS_MAPPING146,WMAP_SKIP146,base,bytes,0,0);if(skipped<0){lock_leave142(&virtual_lock145);last8((unsigned)-skipped);return 0;}base=(uint64_t)skipped;}
 #endif
  if(base<UINT64_C(0x128000000)||base>=UINT64_C(0x138000000)||bytes>UINT64_C(0x138000000)-base||(base&4095)){lock_leave142(&virtual_lock145);last8(487);return 0;}
+ if(requested&&!(flags&0x2000u)){
+  for(unsigned i=0;i<128;++i){
+   const virtual8 *block=virtual_blocks8+i;
+   if(!block->live||base<block->base||base-block->base>=block->size||
+      bytes>block->size-(base-block->base))continue;
+   int64_t result=(int64_t)sys8(W8_SYS_RESERVE,base,bytes,protect==4?3:1,2,0);
+   lock_leave142(&virtual_lock145);
+   if(result<0){last8((unsigned)-result);return 0;}
+   return (void *)(uintptr_t)base;
+  }
+  lock_leave142(&virtual_lock145);last8(487);return 0;
+ }
  unsigned slot=0;while(slot<128&&virtual_blocks8[slot].live)++slot;
- if(slot==128||sys8(W8_SYS_MAP,base,bytes,protect==4?3:1,watch,0)){lock_leave142(&virtual_lock145);last8(8);return 0;}
+ if(slot==128||((flags&0x1000u)?sys8(W8_SYS_MAP,base,bytes,protect==4?3:1,watch,0):
+    sys8(W8_SYS_RESERVE,base,bytes,protect==4?3:1,1,watch))){
+  lock_leave142(&virtual_lock145);last8(8);return 0;
+ }
  virtual_blocks8[slot]=(virtual8){base,bytes,1,protect};if(!requested)next_virtual8=base+((bytes+65535)&~UINT64_C(65535));lock_leave142(&virtual_lock145);return (void*)(uintptr_t)base;
 }
 static unsigned MS f_GetWriteWatch(unsigned flags,void *base,size_t bytes,
