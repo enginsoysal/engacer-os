@@ -106,7 +106,8 @@ def notification_probe(out):
                                 "EventRegister\nEventUnregister\nEventWrite\nEventWriteTransfer\n"
                                 "CryptGetDefaultProviderW\nCryptAcquireContextW\nCryptImportKey\n"
                                 "CryptEncrypt\nCryptDecrypt\nCryptDestroyKey\nCryptReleaseContext\n"
-                                "CryptCreateHash\nCryptHashData\nCryptDeriveKey\nCryptDestroyHash\n",
+                                "CryptCreateHash\nCryptHashData\nCryptDeriveKey\nCryptDestroyHash\n"
+                                "CryptSetKeyParam\nCryptGetKeyParam\n",
                                 encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{trace_definition}",
                     f"/out:{trace_lib}"], check=True)

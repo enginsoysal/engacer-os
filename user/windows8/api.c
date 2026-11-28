@@ -1354,6 +1354,7 @@ static const api8 api8_table[]={
  API8(CryptGetDefaultProviderW,5),
  API8(CryptCreateHash,5),API8(CryptHashData,5),API8(CryptGetHashParam,5),
  API8(CryptDestroyHash,5),API8(CryptDeriveKey,5),
+ API8(CryptSetKeyParam,5),API8(CryptGetKeyParam,5),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),

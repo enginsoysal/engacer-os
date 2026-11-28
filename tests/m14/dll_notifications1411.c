@@ -905,6 +905,8 @@ __declspec(dllimport) int CryptCreateHash(Handle,unsigned,Handle,unsigned,Handle
 __declspec(dllimport) int CryptHashData(Handle,const void *,unsigned,unsigned);
 __declspec(dllimport) int CryptDeriveKey(Handle,unsigned,Handle,unsigned,Handle *);
 __declspec(dllimport) int CryptDestroyHash(Handle);
+__declspec(dllimport) int CryptSetKeyParam(Handle,unsigned,const void *,unsigned);
+__declspec(dllimport) int CryptGetKeyParam(Handle,unsigned,void *,unsigned *,unsigned);
 static void check_crypto_aes(void){
     static const uint8_t blob[28]={8,2,0,0,0x0e,0x66,0,0,16};
     static const uint8_t encrypted[16]={
@@ -925,6 +927,18 @@ static void check_crypto_aes(void){
     for(unsigned i=0;i<16;++i)if(data[i]!=encrypted[i])ExitProcess(261);
     if(!CryptDecrypt(key,0,1,0,data,&bytes)||bytes!=16)ExitProcess(262);
     for(unsigned i=0;i<16;++i)if(data[i])ExitProcess(263);
+    static const uint8_t iv[16]={1};
+    static const uint8_t with_iv[16]={
+        0x47,0x71,0x18,0x16,0xe9,0x1d,0x6f,0xf0,0x59,0xbb,0xbf,0x2b,0xf5,0x8e,0x0f,0xd3
+    };
+    unsigned bits=0;
+    bytes=sizeof(bits);
+    if(!CryptGetKeyParam(key,9,&bits,&bytes,0)||bits!=128||
+       !CryptSetKeyParam(key,1,iv,0))ExitProcess(268);
+    bytes=16;
+    if(!CryptEncrypt(key,0,1,0,data,&bytes,sizeof(data))||bytes!=32)ExitProcess(269);
+    for(unsigned i=0;i<16;++i)if(data[i]!=with_iv[i])ExitProcess(270);
+    if(!CryptDecrypt(key,0,1,0,data,&bytes)||bytes!=16)ExitProcess(271);
     if(!CryptDestroyKey(key))ExitProcess(264);
     static const uint8_t derived[16]={
         0x5f,0x69,0x9e,0xd0,0xc9,0xb3,0x82,0x57,0x76,0x15,0xa0,0xb2,0x8c,0x1d,0x05,0x84
