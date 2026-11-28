@@ -29,7 +29,8 @@ static void *virtual_allocate145(void*requested,size_t size,unsigned flags,unsig
  if(!size||size>(reserve_only?W8_LARGE_VM_MAX1411:24u*1024u*1024u)||(flags&~0x203000u)||!(flags&0x3000u)||
     (watch&&!(flags&0x2000u))||
     (protect!=4&&protect!=2&&(protect!=1||(flags&0x3000u)!=0x2000u)&&
-     !(executable_heap&&protect==64&&!requested&&flags==0x3000u))){
+     !(protect==64&&((executable_heap&&!requested&&flags==0x3000u)||
+                     (requested&&flags==0x1000u))))){
   return virtual_alloc_error145(requested,size,flags,protect,50);
  }
  uint64_t base=requested?(uint64_t)(uintptr_t)requested:0;
@@ -60,7 +61,7 @@ static void *virtual_allocate145(void*requested,size_t size,unsigned flags,unsig
    const virtual8 *block=virtual_blocks8+i;
    if(!block->live||base<block->base||base-block->base>=block->size||
       bytes>block->size-(base-block->base))continue;
-   int64_t result=(int64_t)sys8(W8_SYS_RESERVE,base,bytes,protect==4?3:1,2,0);
+   int64_t result=(int64_t)sys8(W8_SYS_RESERVE,base,bytes,protect==64?7:protect==4?3:1,2,0);
    lock_leave142(&virtual_lock145);
    if(result<0)return virtual_alloc_error145(requested,size,flags,protect,(unsigned)-result);
    return (void *)(uintptr_t)base;

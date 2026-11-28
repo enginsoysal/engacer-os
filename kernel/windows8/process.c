@@ -617,7 +617,7 @@ static int64_t dispatch8(trap_frame*f){
   if(d>2||!d||e>1||(d==2&&e)||!b||
      b>(large&&d==1?W8_LARGE_VM_MAX1411:32u*1024u*1024u)||
      (a&4095)||(b&4095)||a<UINT64_C(0x128000000)||
-     a>=end||b>end-a||(c!=1&&c!=3))return -87;
+     a>=end||b>end-a||(c!=1&&c!=3&&!(d==2&&c==7)))return -87;
   if(d==1){
    if(reserve141(a,b,(unsigned)c,large?2:1))return -8;
    for(uint64_t at=a;at<a+b;at+=4096)
@@ -633,7 +633,8 @@ static int64_t dispatch8(trap_frame*f){
   }
   for(uint64_t at=a;at<a+b;at+=4096){
    uint64_t *pte=pte8(at,0);
-   if(*pte&PAGE_UNCOMMITTED1411)*pte=(*pte&~(PAGE_UNCOMMITTED1411|2))|((c&2)?2:0);
+   if(*pte&PAGE_UNCOMMITTED1411)
+    *pte=(*pte&~(PAGE_UNCOMMITTED1411|2|NX))|((c&2)?2:0)|((c&4)?0:NX);
   }
   return 0;
  }
