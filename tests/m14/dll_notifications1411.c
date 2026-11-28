@@ -953,7 +953,24 @@ static void check_crypto_aes(void){
     for(unsigned i=0;i<16;++i)if(data[i]!=derived[i])ExitProcess(266);
     if(!CryptDestroyKey(key)||!CryptReleaseContext(provider,0))ExitProcess(267);
 }
+static void check_dynamic_tls(void) {
+    __declspec(dllimport) unsigned TlsAlloc(void);
+    __declspec(dllimport) int TlsFree(unsigned);
+    __declspec(dllimport) void *TlsGetValue(unsigned);
+    __declspec(dllimport) int TlsSetValue(unsigned, void *);
+    unsigned slot = TlsAlloc();
+    if (slot >= 64) ExitProcess(272);
+    uintptr_t offset = 0x1480 + slot * sizeof(void *);
+    void *value = &slot;
+    void *direct;
+    if (!TlsSetValue(slot, value) || TlsGetValue(slot) != value) ExitProcess(273);
+    __asm__ volatile("movq %%gs:(%1), %0" : "=r"(direct) : "r"(offset) : "memory");
+    if (direct != value || !TlsFree(slot)) ExitProcess(274);
+    __asm__ volatile("movq %%gs:(%1), %0" : "=r"(direct) : "r"(offset) : "memory");
+    if (direct) ExitProcess(275);
+}
 void entry(void) {
+    check_dynamic_tls();
     check_crypto_aes();
     __declspec(dllimport) void RtlCaptureContext(w8_context142 *);
     __declspec(dllimport) void RtlRestoreContext(w8_context142 *,void *);

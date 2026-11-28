@@ -90,7 +90,8 @@ def notification_probe(out):
                "GetConsoleCP GetConsoleOutputCP GetConsoleMode WriteConsoleW ReadConsoleW "
                "SetThreadStackGuarantee AddVectoredExceptionHandler EncodePointer DecodePointer "
                "CreateMutexW OpenMutexW ReleaseMutex "
-               "VirtualQuery VirtualAlloc VirtualProtect VirtualFree GetFullPathNameW FlushInstructionCache")
+               "VirtualQuery VirtualAlloc VirtualProtect VirtualFree GetFullPathNameW FlushInstructionCache "
+               "TlsAlloc TlsFree TlsGetValue TlsSetValue")
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(imports.split()) + "\n",
                           encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}", f"/out:{lib}"],
