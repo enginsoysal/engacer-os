@@ -51,6 +51,7 @@ typedef struct {const RuntimeException *record;const void *context;} RuntimeExce
 __declspec(dllimport) void *AddVectoredExceptionHandler(unsigned,int (*)(RuntimeExceptionPointers *));
 __declspec(dllimport) unsigned RemoveVectoredExceptionHandler(void *);
 __declspec(dllimport) Handle GetModuleHandleW(const uint16_t *);
+__declspec(dllimport) void *GetProcAddress(Handle,const char *);
 static uint64_t observed_clr_base;
 static int observe_runtime_exception(RuntimeExceptionPointers *pointers) {
     const RuntimeException *record=pointers->record;
@@ -109,6 +110,13 @@ static unsigned start_runtime(void *meta_host) {
     if (!host) return 98;
     vtable=*(void ***)host;
     observed_clr_base=(uint64_t)(uintptr_t)GetModuleHandleW(u"clr.dll");
+    Handle shim=GetModuleHandleW(u"mscoree.dll");
+    static const char ordinal_found[]="M1411_SHIM_ORDINAL_24_PRESENT\n";
+    static const char ordinal_missing[]="M1411_SHIM_ORDINAL_24_MISSING\n";
+    if(shim&&GetProcAddress(shim,(const char *)(uintptr_t)24))
+        WriteFile(GetStdHandle(-11),ordinal_found,sizeof(ordinal_found)-1,&written,0);
+    else
+        WriteFile(GetStdHandle(-11),ordinal_missing,sizeof(ordinal_missing)-1,&written,0);
     observer=AddVectoredExceptionHandler(1,observe_runtime_exception);
     if(!observer) return 99;
     WriteFile(GetStdHandle(-11),start,sizeof(start)-1,&written,0);
