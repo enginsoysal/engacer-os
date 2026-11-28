@@ -83,6 +83,24 @@ static int MS f_RegQueryInfoKeyW(HANDLE handle,WCHAR*class_name,unsigned*class_u
  HANDLE view=0;int status=registry_root_view143(handle,1,0,&view);if(status)return status;w8_registry_info148 info;w8_registry_request143 request={.root=view,.data=(uint64_t)(uintptr_t)&info,.bytes=sizeof(info)};status=registry_api143(12,&request,0);if(view!=handle)f_RegCloseKey(view);if(status)return status;
  if(class_name&&*class_units)*class_name=0;if(class_units)*class_units=0;if(subkeys)*subkeys=info.subkeys;if(max_subkey)*max_subkey=info.max_subkey_units;if(max_class)*max_class=info.max_class_units;if(values)*values=info.values;if(max_value_name)*max_value_name=info.max_value_name_units;if(max_value_bytes)*max_value_bytes=info.max_value_bytes;return 0;
 }
+static int MS f_RegQueryInfoKeyA(HANDLE handle,char *class_name,unsigned *class_bytes,
+                                unsigned *reserved,unsigned *subkeys,unsigned *max_subkey,
+                                unsigned *max_class,unsigned *values,unsigned *max_value_name,
+                                unsigned *max_value_bytes,unsigned *security_bytes,
+                                FILETIME *last_write){
+ if(class_name&&!class_bytes)return 87;
+ unsigned capacity=0;
+ if(class_name){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)class_bytes,sizeof(*class_bytes),3,0,0))return 998;
+  capacity=*class_bytes;
+  if(capacity&&sys8(W8_SYS_ACCESS,(uintptr_t)class_name,1,2,0,0))return 998;
+ }
+ int status=f_RegQueryInfoKeyW(handle,0,class_bytes,reserved,subkeys,max_subkey,
+                               max_class,values,max_value_name,max_value_bytes,
+                               security_bytes,last_write);
+ if(!status&&class_name&&capacity)*class_name=0;
+ return status;
+}
 #endif
 
 #ifdef ENGINE_M14
