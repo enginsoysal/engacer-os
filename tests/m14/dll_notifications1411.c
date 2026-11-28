@@ -712,7 +712,12 @@ __declspec(dllimport) void *MapViewOfFileEx(Handle,unsigned,unsigned,unsigned,ui
 __declspec(dllimport) int FlushViewOfFile(const void *,uint64_t);
 __declspec(dllimport) int UnmapViewOfFile(void *);
 static void check_mapping_flush(void){
-    Handle map=CreateFileMappingW((Handle)(uintptr_t)-1,0,4,0,4096,0);
+    struct {uint8_t revision,reserved; uint16_t bytes,count,padding;} acl={2,0,8,0,0};
+    struct {uint8_t revision,reserved; uint16_t control; void *owner,*group,*sacl,*dacl;}
+        descriptor={1,0,4,0,0,0,&acl};
+    struct {unsigned length; void *descriptor; int inherit;}
+        attributes={sizeof(attributes),&descriptor,0};
+    Handle map=CreateFileMappingW((Handle)(uintptr_t)-1,&attributes,4,0,4096,0);
     if (!map) ExitProcess(210);
     char *writer=MapViewOfFile(map,2,0,0,4096);
     const char *reader=MapViewOfFile(map,4,0,0,4096);
