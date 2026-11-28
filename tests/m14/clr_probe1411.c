@@ -268,6 +268,36 @@ static OpenClrFile original_clr_open;
 static CreateClrMapping original_clr_mapping;
 static MapClrView original_clr_view;
 static unsigned clr_file_calls;
+typedef int (*ClrMkdir)(const uint16_t *,void *);
+typedef int (*ClrMove)(const uint16_t *,const uint16_t *);
+typedef int (*ClrMoveEx)(const uint16_t *,const uint16_t *,unsigned);
+static ClrMkdir original_clr_mkdir;
+static ClrMove original_clr_move;
+static ClrMoveEx original_clr_move_ex;
+static unsigned clr_directory_calls;
+static int traced_clr_mkdir(const uint16_t *path,void *security){
+    int result=original_clr_mkdir(path,security);
+    if(__atomic_fetch_add(&clr_directory_calls,1,__ATOMIC_RELAXED)<16)
+        trace_path("CLR CreateDirectory: ",21,path,result,GetLastError());
+    return result;
+}
+static void trace_clr_move(const uint16_t *from,const uint16_t *to,unsigned flags,int result){
+    unsigned error=GetLastError();
+    if(__atomic_fetch_add(&clr_directory_calls,1,__ATOMIC_RELAXED)<16){
+        trace_path("CLR Move source: ",17,from,result,error);
+        trace_path("CLR Move target: ",17,to,flags,error);
+    }
+}
+static int traced_clr_move(const uint16_t *from,const uint16_t *to){
+    int result=original_clr_move(from,to);
+    trace_clr_move(from,to,0,result);
+    return result;
+}
+static int traced_clr_move_ex(const uint16_t *from,const uint16_t *to,unsigned flags){
+    int result=original_clr_move_ex(from,to,flags);
+    trace_clr_move(from,to,flags,result);
+    return result;
+}
 typedef int (*ClrCryptAcquire)(Handle *,const void *,const void *,unsigned,unsigned);
 typedef int (*ClrCryptCreateHash)(Handle,unsigned,Handle,unsigned,Handle *);
 typedef int (*ClrCryptGetHash)(Handle,unsigned,void *,unsigned *,unsigned);
@@ -369,7 +399,10 @@ static void observe_clr_file_calls(uint64_t module){
     unsigned old,ignored;
     ClrFileAttributes *attrs=(ClrFileAttributes *)(uintptr_t)(module+0x7418e0);
     ClrFileAttributesEx *attrs_ex=(ClrFileAttributesEx *)(uintptr_t)(module+0x741420);
-    if(!VirtualProtect(attrs_ex,0x620,4,&old)) ExitProcess(107);
+    ClrMkdir *mkdir_slot=(ClrMkdir *)(uintptr_t)(module+0x7418e8);
+    ClrMoveEx *move_ex=(ClrMoveEx *)(uintptr_t)(module+0x741318);
+    ClrMove *move=(ClrMove *)(uintptr_t)(module+0x741320);
+    if(!VirtualProtect(move_ex,0x728,4,&old)) ExitProcess(107);
     original_clr_attributes=*attrs;
     original_clr_attributes_ex=*attrs_ex;
     *attrs=traced_clr_attributes;
@@ -380,7 +413,13 @@ static void observe_clr_file_calls(uint64_t module){
     *open=traced_clr_open;
     *mapping=traced_clr_mapping;
     *view=traced_clr_view;
-    if(!VirtualProtect(attrs_ex,0x620,old,&ignored)) ExitProcess(108);
+    original_clr_mkdir=*mkdir_slot;
+    original_clr_move=*move;
+    original_clr_move_ex=*move_ex;
+    *mkdir_slot=traced_clr_mkdir;
+    *move=traced_clr_move;
+    *move_ex=traced_clr_move_ex;
+    if(!VirtualProtect(move_ex,0x728,old,&ignored)) ExitProcess(108);
     ClrCryptAcquire *acquire_a=(ClrCryptAcquire *)(uintptr_t)(module+0x7410f0);
     ClrCryptCreateHash *create_hash=(ClrCryptCreateHash *)(uintptr_t)(module+0x741108);
     ClrCryptGetHash *get_hash=(ClrCryptGetHash *)(uintptr_t)(module+0x741120);
