@@ -242,7 +242,7 @@ int64_t pe8_query_memory1411(uint64_t address,uint64_t out){
 
 /* The loader lock keeps the matching image alive across the atomic kernel change. */
 int64_t pe8_protect145(uint64_t address,uint64_t bytes,unsigned permissions,uint64_t old){
- lock_enter142(&loader_lock142);int64_t result=-487;
+ lock_enter142(&loader_lock142);int64_t result=permissions==11?-50:-487;
  for(unsigned n=0;n<MODULES141;++n){module141*m=modules141+n;uint64_t base=(uint64_t)(uintptr_t)m->base;if(m->state>=2&&address>=base&&address-base<m->size&&bytes<=m->size-(address-base)){result=(int64_t)sys8(W8_SYS_PAGE145,address,bytes,permissions,old,0);break;}}
  lock_leave142(&loader_lock142);return result;
 }

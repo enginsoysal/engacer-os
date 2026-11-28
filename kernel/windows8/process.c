@@ -541,12 +541,21 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_PAGE145:{
   /* Probe the complete range and old-protection output before changing any PTE. */
   if(e||!b||(a&4095)||(b&4095)||!user_range8(a,b)||b>32*1024*1024)return -87;
+  unsigned image_write=0;
+#ifdef ENGINE_M14
+  if(c==11){
+   if(a<UINT64_C(0x110000000)||b!=4096)return -50;
+   image_write=1;
+   c=3;
+  }
+#endif
   if(c!=1&&c!=3&&c!=5)return -50;
   unsigned old=0;
   for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141)))return -487;
 #ifdef ENGINE_M14
- if((*p&MAP_SHARED146)&&!mapping_protect146(at,(unsigned)c))return -5;
+ if((*p&MAP_SHARED146)&&(image_write||!mapping_protect146(at,(unsigned)c)))return -5;
 #endif
+ if(image_write&&((*p&(NX|2|1))!=1))return -50;
  if(at==a)old=(*p&NX)?((*p&2)?4:2):32;}
   if(user8(d,&old,sizeof(old),1))return -998;
   for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);*p=(*p&~(NX|UINT64_C(2)))|((c&2)?2:0)|((c&4)?0:NX);__asm__ volatile("invlpg (%0)"::"r"(at):"memory");}

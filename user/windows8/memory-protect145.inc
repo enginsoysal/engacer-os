@@ -66,22 +66,19 @@ static int MS f_VirtualFree(void*p,size_t size,unsigned type){
   if(sys8(W8_SYS_UNMAP,v->base,v->size,0,0,0)){lock_leave142(&virtual_lock145);last8(487);return 0;}v->live=0;lock_leave142(&virtual_lock145);return 1;}
  lock_leave142(&virtual_lock145);last8(487);return 0;
 }
-#ifdef ENGINE_M14
-static unsigned rwx_protect_reports1411;
-#endif
 static int MS f_VirtualProtect(void*pointer,size_t size,unsigned protection,unsigned*old){
  uint64_t address=(uint64_t)(uintptr_t)pointer;if(!size||address<W8_BASE||address>=W8_LIMIT||size>W8_LIMIT-address||!old){last8(87);return 0;}
- unsigned permissions=protection==2?1:protection==4?3:protection==32?5:0;
- if(!permissions){
-#ifdef ENGINE_M14
-  if(protection==64&&__atomic_exchange_n(&rwx_protect_reports1411,1,__ATOMIC_RELAXED)==0){
-   print8("VirtualProtect denied PAGE_EXECUTE_READWRITE, bytes=");
-   number8(size);print8("\n");
-  }
-#endif
-  last8(50);return 0;
- }
  uint64_t first=address&~UINT64_C(4095),end=(address+size+4095)&~UINT64_C(4095),bytes=end-first;
+#ifdef ENGINE_M14
+ if(protection==64){
+  /* A private executable image can enter a non-executable write phase. */
+  int64_t status=pe8_protect145(first,bytes,11,(uint64_t)(uintptr_t)old);
+  if(status<0){last8((unsigned)-status);return 0;}
+  return 1;
+ }
+#endif
+ unsigned permissions=protection==2?1:protection==4?3:protection==32?5:0;
+ if(!permissions){last8(50);return 0;}
  int64_t result=-487;unsigned matched=0;lock_enter142(&virtual_lock145);
  for(unsigned n=0;n<128;++n){virtual8*v=virtual_blocks8+n;if(v->live&&first>=v->base&&first-v->base<v->size&&bytes<=v->size-(first-v->base)){matched=1;result=(int64_t)sys8(W8_SYS_PAGE145,first,bytes,permissions,(uint64_t)(uintptr_t)old,0);break;}}
 
