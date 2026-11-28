@@ -598,7 +598,7 @@ static int64_t dispatch8(trap_frame*f){
   }
   return 0;
  }
- case W8_SYS_SYNC_CREATE:return create_sync142(a,b,c);
+ case W8_SYS_SYNC_CREATE:return e?-87:create_sync142(a,b,c,d);
  case W8_SYS_SYNC_OPERATION:return operate_sync142(a,b,c,d);
  case W8_SYS_SYNC_CLOSE:return close_sync142(a);
  case W8_SYS_WAIT_OBJECTS:return wait_objects142(f,a);

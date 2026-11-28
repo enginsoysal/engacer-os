@@ -6,6 +6,7 @@
 #define SYNC_OBJECTS142 128u
 #define SYNC_SEPARATOR142 0x5cu
 #define SYNC_TAG142 UINT64_C(0x20000000)
+#define SYNC_INHERIT1411 0x80000000u
 typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t refs,active,period,creator;uint64_t due;char owner[256];uint16_t name[96];uint64_t mutex_thread;uint32_t mutex_process,mutex_depth,abandoned,padding;} sync_object142;
 _Static_assert(sizeof(sync_object142)==512,"Eight lazy synchronization records per page");
 static uint8_t sync_used142[SYNC_OBJECTS142];static uint64_t sync_pages142[16];static unsigned sync_generation142;
@@ -16,6 +17,19 @@ static int sync_slot142(uint64_t h){unsigned slot=h&63;if((h&W8_HANDLE_TAG_MASK)
 static uint64_t sync_reference142(unsigned object,unsigned access){if(sync_generation142>=0x7fffff)return 0;unsigned slot=0;while(slot<64&&spaces142[active_space142]->sync_handles[slot].live)++slot;if(slot==64)return 0;sync_cap142*c=spaces142[active_space142]->sync_handles+slot;*c=(sync_cap142){1,++sync_generation142,object,access};++sync_object_at142(object)->refs;return SYNC_TAG142|((uint64_t)c->generation<<6)|slot;}
 static void drop_sync_reference142(sync_cap142*c){unsigned object=c->object;c->live=0;if(!sync_used142[object])return;sync_object142*o=sync_object_at142(object);if(!--o->refs){memset(o,0,sizeof(*o));sync_used142[object]=0;free_sync_page142(object);}}
 static void release_sync_grants142(void){for(unsigned i=0;i<64;++i)if(spaces142[active_space142]->sync_handles[i].live)drop_sync_reference142(spaces142[active_space142]->sync_handles+i);}
+#ifdef ENGINE_M14
+static void sync_inherit1411(unsigned caller,unsigned target){
+ const private_space142 *parent=spaces142[caller];
+ private_space142 *child=spaces142[target];
+ if(!parent->named_owner1410[0]||!equal8(parent->named_owner1410,child->named_owner1410))return;
+ for(unsigned i=0;i<64;++i){
+  const sync_cap142 *cap=parent->sync_handles+i;
+  if(!cap->live||!(cap->access&SYNC_INHERIT1411))continue;
+  child->sync_handles[i]=*cap;
+  ++sync_object_at142(cap->object)->refs;
+ }
+}
+#endif
 static unsigned sync_name142(uint16_t*name){unsigned count=0;while(count<96&&name[count])++count;if(count==96)return 206;unsigned local=0,global=0;static const uint16_t local_name[]={'L','o','c','a','l',SYNC_SEPARATOR142,0},global_name[]={'G','l','o','b','a','l',SYNC_SEPARATOR142,0};if(count>=6&&!memcmp(name,local_name,12))local=6;if(count>=7&&!memcmp(name,global_name,14))global=7;if((local||global)&&count==(local?local:global))return 87;for(unsigned i=local?local:global;i<count;++i)if(name[i]==SYNC_SEPARATOR142)return 87;if(local){memmove(name,name+local,(count-local+1)*2);count-=local;}memset(name+count,0,(96-count)*2);return 0;}
 static void mutex_reap_owner1411(sync_object142 *object){
  if(!object->mutex_depth)return;
@@ -39,9 +53,10 @@ static void mutex_acquire1411(sync_object142 *object,uint64_t thread){
  ++object->mutex_depth;
  object->abandoned=0;
 }
-static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_only){
+static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_only,uint64_t inherit){
  w8_sync_request142 r;w8_sync_result142 result={0};if(user8(request,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1)||open_only>1)return -87;unsigned error=sync_name142(r.name);if(error)return -(int64_t)error;if(r.kind<1||r.kind>5||r.manual>1||(r.access&~0x1f0003u))return -87;
  if(r.kind==5&&(r.name[0]||open_only||!r.manual))return -87;
+ if(inherit>1||(inherit&&(open_only||r.kind!=1)))return -87;
  if(open_only&&!r.name[0])return -87;if(!open_only&&((r.kind==2&&(r.manual||r.count<0||r.maximum<=0||r.count>r.maximum))||(r.kind!=2&&(r.count<0||r.count>1||r.maximum!=1))))return -87;
 
 #ifdef ENGINE_M14
@@ -49,7 +64,7 @@ static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_onl
 #endif
  unsigned object=SYNC_OBJECTS142,created=0,own=0;for(unsigned i=0;i<SYNC_OBJECTS142;++i)if(sync_used142[i]){sync_object142*o=sync_object_at142(i);if(o->creator==input8.process_id)++own;if(r.name[0]&&equal8(o->owner,W8_NAMED_OWNER)&&!memcmp(o->name,r.name,192)){if(o->kind!=r.kind)return -6;object=i;result.existed=1;break;}}
  if(object==SYNC_OBJECTS142){if(open_only)return -2;if(own>=32)return -8;for(unsigned i=0;i<SYNC_OBJECTS142;++i)if(!sync_used142[i]){object=i;break;}if(object==SYNC_OBJECTS142||ensure_sync_page142(object))return -8;sync_object142*o=sync_object_at142(object);memset(o,0,sizeof(*o));o->kind=r.kind;o->manual=r.manual;o->count=r.count;if(r.kind==4&&r.count)mutex_acquire1411(o,thread_token142(current142));o->maximum=r.maximum;o->creator=input8.process_id;copy8(o->owner,W8_NAMED_OWNER,256);memcpy(o->name,r.name,192);sync_used142[object]=1;created=1;}
- result.handle=sync_reference142(object,open_only?r.access:0x1f0003);if(!result.handle){if(created){memset(sync_object_at142(object),0,sizeof(sync_object142));sync_used142[object]=0;free_sync_page142(object);}return -8;}return user8(output,&result,sizeof(result),1)?-87:0;
+ result.handle=sync_reference142(object,(open_only?r.access:0x1f0003)|(inherit?SYNC_INHERIT1411:0));if(!result.handle){if(created){memset(sync_object_at142(object),0,sizeof(sync_object142));sync_used142[object]=0;free_sync_page142(object);}return -8;}return user8(output,&result,sizeof(result),1)?-87:0;
 }
 static void update_sync_timer142(sync_object142*o,uint64_t now){if(o->kind!=3||!o->active||now<o->due)return;o->count=1;if(o->period){uint64_t steps=(now-o->due)/o->period+1;if(steps>(UINT64_MAX-o->due)/o->period)o->active=0;else o->due+=steps*o->period;}else o->active=0;}
 static unsigned memory_notification_signaled1411(const sync_object142 *object){
