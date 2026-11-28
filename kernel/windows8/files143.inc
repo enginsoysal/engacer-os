@@ -223,6 +223,51 @@ static unsigned file_delete143(const char*path){
 #endif
  if(v6_remove(m6_volume(),path))return 1117;return metadata_remove143(path);
 }
+#ifdef ENGINE_M14
+static unsigned assembly_move_tree1411(const char *source,const char *destination){
+ char assembly[256];app_work_root1411("Assembly/",assembly);
+ if(!prefix8(source,assembly)||!prefix8(destination,assembly)||
+    equal8(source,assembly)||equal8(destination,assembly)||prefix8(destination,source))
+  return 50;
+ if(find8(destination))return 183;
+ for(unsigned i=0;i<FILE_OBJECTS143;++i)
+  if(file_objects143[i]&&prefix8(file_objects143[i]->path,source))return 32;
+ v6_volume *volume=m6_volume();
+ unsigned from=length8(source),to=length8(destination),error=0,at=0;
+ char target[256],record_path[256];
+ for(;at<V6_ENTRIES;++at){
+  const v6_entry *entry=volume->entries+at;
+  if(!entry->kind||!prefix8(entry->path,source))continue;
+  if(to+length8(entry->path+from)>=sizeof(target)){error=206;break;}
+  metadata_path143(entry->path,record_path);
+  if(!find8(record_path))continue;
+  file_metadata143 metadata;
+  error=metadata_load143(entry->path,entry->kind,&metadata);
+  if(error)break;
+  copy8(target,destination,sizeof(target));
+  copy8(target+to,entry->path+from,sizeof(target)-to);
+  copy8(metadata.path,target,sizeof(metadata.path));
+  error=metadata_save143(&metadata);
+  if(error)break;
+ }
+ if(!error){
+  unsigned status=v6_move_tree11(volume,source,destination,0);
+  if(status)error=status==V6_LIMIT?206:status==V6_EXISTS?183:1117;
+ }
+ const char *active=error?source:destination;
+ const char *obsolete=error?destination:source;
+ unsigned active_length=error?from:to,old_length=error?to:from;
+ for(unsigned i=0;i<at;++i){
+  const v6_entry *entry=volume->entries+i;
+  if(!entry->kind||!prefix8(entry->path,active))continue;
+  copy8(target,obsolete,sizeof(target));
+  copy8(target+old_length,entry->path+active_length,sizeof(target)-old_length);
+  unsigned cleanup=metadata_remove143(target);
+  if(!error&&cleanup)error=cleanup;
+ }
+ return error;
+}
+#endif
 static unsigned file_move143(const char*source,const char*destination,unsigned replace){
 #ifdef ENGINE_M14
  if(exe_image_pinned148(source)||exe_image_pinned148(destination))return 32;
@@ -233,8 +278,14 @@ static unsigned file_move143(const char*source,const char*destination,unsigned r
  if(source_slot<FILE_OBJECTS143){file_object143*value=file_objects143[source_slot];if(value->delete_pending)return 303;unsigned error=file_sharing143(source_slot,4,7);if(error)return error;}
  if(target_slot<FILE_OBJECTS143)return 32;
  if(find8(destination)&&!replace)return 183;
- if(entry->kind!=1)return 50;
  char parent[256];copy8(parent,destination,256);unsigned length=length8(parent);while(length&&parent[length-1]!='/')--length;if(!length)return 3;parent[length-1]=0;const v6_entry*directory=find8(parent);if(!directory||directory->kind!=2)return 3;
+ if(entry->kind!=1){
+#ifdef ENGINE_M14
+  return assembly_move_tree1411(source,destination);
+#else
+  return 50;
+#endif
+ }
  if(source_slot<FILE_OBJECTS143){unsigned error=file_flush143(file_objects143[source_slot]);if(error)return error;}
  file_metadata143 metadata,old_target;unsigned error=metadata_load143(source,1,&metadata);if(error)return error;
  error=metadata_load143(destination,1,&old_target);if(error)return error;const v6_entry*target=find8(destination);if(target&&(old_target.attributes&1))return 5;
