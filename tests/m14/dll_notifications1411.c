@@ -940,6 +940,35 @@ static void check_condition_variable(void){
     probe.release(&probe.lock);
     if(WaitForSingleObject(worker,4000)||!CloseHandle(worker))ExitProcess(347);
 }
+static void check_automation_array(void){
+    typedef struct {
+        uint16_t dimensions,features;
+        uint32_t element_bytes,locks;
+        uint32_t *data;
+        struct {uint32_t count;int32_t lower;} bounds[2];
+    } SafeArray;
+    Handle ole=LoadLibraryA("oleaut32.dll");
+    int (*descriptor)(uint16_t,unsigned,SafeArray **)=GetProcAddress(ole,(const char *)(uintptr_t)41);
+    int (*allocate)(SafeArray *)=GetProcAddress(ole,(const char *)(uintptr_t)37);
+    int (*get_type)(SafeArray *,uint16_t *)=GetProcAddress(ole,(const char *)(uintptr_t)77);
+    int (*destroy)(SafeArray *)=GetProcAddress(ole,(const char *)(uintptr_t)16);
+    SafeArray *array=0;
+    uint16_t type=0;
+    if(!descriptor||!allocate||!get_type||!destroy||
+       descriptor(19,2,&array)||!array||array->dimensions!=2||array->data||
+       get_type(array,&type)||type!=19)ExitProcess(356);
+    array->element_bytes=4;
+    array->bounds[0].count=4;
+    array->bounds[0].lower=-2;
+    array->bounds[1].count=3;
+    if(allocate(array)||!array->data)ExitProcess(357);
+    for(unsigned i=0;i<12;++i)if(array->data[i])ExitProcess(358);
+    array->data[11]=0x1411;
+    array->locks=1;
+    if(destroy(array)!=(int)0x8002000du||array->data[11]!=0x1411)ExitProcess(359);
+    array->locks=0;
+    if(destroy(array))ExitProcess(360);
+}
 static void check_automation_error_info(void){
     static const uint8_t iid[16]={0x20,0xb1,0xf2,0x1c,0x7d,0x54,0x1b,0x10,0x8e,0x65,8,0,0x2b,0x2b,0xd1,0x19};
     Handle ole=LoadLibraryA("oleaut32.dll");
@@ -1645,6 +1674,7 @@ void entry(void) {
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
     check_decimal_currency();
     check_automation_error_info();
+    check_automation_array();
     check_private_com();
     check_condition_variable();
     static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";
