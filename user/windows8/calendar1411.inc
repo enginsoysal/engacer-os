@@ -113,6 +113,43 @@ static int MS f_GetLocaleInfoW(unsigned locale,unsigned type,WCHAR *out,int capa
  return f_GetLocaleInfoEx(locale==0x7f?u"":u"en-US",type,out,capacity);
 }
 
+static int MS f_GetUserDefaultLocaleName(WCHAR *out,int capacity){
+ return f_LCIDToLocaleName(f_GetUserDefaultLCID(),out,capacity,0);
+}
+static int MS f_ResolveLocaleName(const WCHAR *name,WCHAR *out,int capacity){
+ if(!name)return f_GetUserDefaultLocaleName(out,capacity);
+ WCHAR prefix[6];
+ unsigned units=0;
+ for(;units<85;++units){
+  uintptr_t at=(uintptr_t)name+units*sizeof(*name);
+  if(at<(uintptr_t)name||sys8(W8_SYS_ACCESS,at,sizeof(*name),1,0,0)){
+   last8(998);return 0;
+  }
+  WCHAR ch=*(const WCHAR *)at;
+  if(!ch)break;
+  if(units<6)prefix[units]=ch>=u'A'&&ch<=u'Z'?ch+(u'a'-u'A'):ch;
+ }
+ if(units==85){last8(87);return 0;}
+ unsigned english=(units==2&&!memcmp(prefix,u"en",4))||
+                  (units==5&&!memcmp(prefix,u"en-us",10));
+ return f_LCIDToLocaleName(english?0x409:0x7f,out,capacity,0);
+}
+static int MS f_GetUserPreferredUILanguages(unsigned flags,unsigned *count,WCHAR *out,unsigned *size){
+ if((flags!=0&&flags!=4&&flags!=8)||!count||!size){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)count,sizeof(*count),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)size,sizeof(*size),3,0,0)){last8(998);return 0;}
+ static const WCHAR name[]=u"en-US\0",language[]=u"0409\0";
+ unsigned needed=flags==4?6:7,capacity=*size;
+ *size=needed;
+ if(out&&capacity<needed){last8(122);return 0;}
+ if(out){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)out,needed*sizeof(*out),2,0,0)){last8(998);return 0;}
+  memcpy(out,flags==4?language:name,needed*sizeof(*out));
+ }
+ *count=1;
+ return 1;
+}
+
 static unsigned MS f_GetThreadLocale(void){
  unsigned locale=*(volatile uint32_t*)(uintptr_t)(teb142()+0x108);
  return locale?locale:f_GetUserDefaultLCID();

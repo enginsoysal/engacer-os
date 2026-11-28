@@ -1657,7 +1657,7 @@ static const api8 api8_table[]={
  API8(SwitchToThread,1),
  API8(EnumTimeFormatsW,1),
  API8(EnumCalendarInfoExW,1),API8(GetCalendarInfoW,1),API8(GetNLSVersionEx,1),
- API8(LCIDToLocaleName,1),API8(LocaleNameToLCID,1),API8(GetLocaleInfoEx,1),API8(GetLocaleInfoW,1),
+ API8(LCIDToLocaleName,1),API8(LocaleNameToLCID,1),API8(GetLocaleInfoEx,1),API8(GetLocaleInfoW,1),API8(ResolveLocaleName,1),API8(GetUserDefaultLocaleName,1),API8(GetUserPreferredUILanguages,1),
  API8(GetThreadLocale,1),API8(SetThreadLocale,1),
  API8(FlushProcessWriteBuffers,1),API8(ProcessIdToSessionId,1),
  API8(GetOverlappedResult,1),
