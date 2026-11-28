@@ -16,6 +16,14 @@ static HANDLE MS f_CreateFileMappingW(HANDLE file,void*attributes,unsigned prote
 static HANDLE MS f_OpenFileMappingW(unsigned access,int inherit,const WCHAR*name){
  if(inherit){last8(50);return 0;}if(!name||!name[0]){last8(87);return 0;}return mapping_open146(1,0,0,0,access,name);
 }
+#ifdef ENGINE_M14
+static HANDLE MS f_CreateFileMappingA(HANDLE file,void *attributes,unsigned protection,
+                                      unsigned high,unsigned low,const char *name){
+ WCHAR wide[96];
+ if(name&&!f_MultiByteToWideChar(0,0,name,-1,wide,96))return 0;
+ return f_CreateFileMappingW(file,attributes,protection,high,low,name?wide:0);
+}
+#endif
 static void*MS f_MapViewOfFileEx(HANDLE mapping,unsigned access,unsigned high,unsigned low,
                                  size_t bytes,void *base){
  wmap_view146 request={.handle=mapping,.base=(uintptr_t)base,.offset=((uint64_t)high<<32)|low,

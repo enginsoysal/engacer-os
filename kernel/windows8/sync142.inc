@@ -53,9 +53,10 @@ static void mutex_acquire1411(sync_object142 *object,uint64_t thread){
  ++object->mutex_depth;
  object->abandoned=0;
 }
-static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_only,uint64_t inherit){
+static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_only,uint64_t inherit,uint64_t explicit_access){
  w8_sync_request142 r;w8_sync_result142 result={0};if(user8(request,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1)||open_only>1)return -87;unsigned error=sync_name142(r.name);if(error)return -(int64_t)error;if(r.kind<1||r.kind>5||r.manual>1||(r.access&~0x1f0003u))return -87;
  if(r.kind==5&&(r.name[0]||open_only||!r.manual))return -87;
+ if(explicit_access>1||(explicit_access&&(open_only||r.kind!=2)))return -87;
  if(inherit>1||(inherit&&(open_only||r.kind!=1)))return -87;
  if(open_only&&!r.name[0])return -87;if(!open_only&&((r.kind==2&&(r.manual||r.count<0||r.maximum<=0||r.count>r.maximum))||(r.kind!=2&&(r.count<0||r.count>1||r.maximum!=1))))return -87;
 
@@ -64,7 +65,7 @@ static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_onl
 #endif
  unsigned object=SYNC_OBJECTS142,created=0,own=0;for(unsigned i=0;i<SYNC_OBJECTS142;++i)if(sync_used142[i]){sync_object142*o=sync_object_at142(i);if(o->creator==input8.process_id)++own;if(r.name[0]&&equal8(o->owner,W8_NAMED_OWNER)&&!memcmp(o->name,r.name,192)){if(o->kind!=r.kind)return -6;object=i;result.existed=1;break;}}
  if(object==SYNC_OBJECTS142){if(open_only)return -2;if(own>=(r.kind==1&&!r.name[0]?64u:32u))return -8;for(unsigned i=0;i<SYNC_OBJECTS142;++i)if(!sync_used142[i]){object=i;break;}if(object==SYNC_OBJECTS142||ensure_sync_page142(object))return -8;sync_object142*o=sync_object_at142(object);memset(o,0,sizeof(*o));o->kind=r.kind;o->manual=r.manual;o->count=r.count;if(r.kind==4&&r.count)mutex_acquire1411(o,thread_token142(current142));o->maximum=r.maximum;o->creator=input8.process_id;copy8(o->owner,W8_NAMED_OWNER,256);memcpy(o->name,r.name,192);sync_used142[object]=1;created=1;}
- result.handle=sync_reference142(object,(open_only?r.access:0x1f0003)|(inherit?SYNC_INHERIT1411:0));if(!result.handle){if(created){memset(sync_object_at142(object),0,sizeof(sync_object142));sync_used142[object]=0;free_sync_page142(object);}return -8;}return user8(output,&result,sizeof(result),1)?-87:0;
+ result.handle=sync_reference142(object,((open_only||explicit_access)?r.access:0x1f0003)|(inherit?SYNC_INHERIT1411:0));if(!result.handle){if(created){memset(sync_object_at142(object),0,sizeof(sync_object142));sync_used142[object]=0;free_sync_page142(object);}return -8;}return user8(output,&result,sizeof(result),1)?-87:0;
 }
 static void update_sync_timer142(sync_object142*o,uint64_t now){if(o->kind!=3||!o->active||now<o->due)return;o->count=1;if(o->period){uint64_t steps=(now-o->due)/o->period+1;if(steps>(UINT64_MAX-o->due)/o->period)o->active=0;else o->due+=steps*o->period;}else o->active=0;}
 static unsigned memory_notification_signaled1411(const sync_object142 *object){

@@ -128,7 +128,7 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
     if(!fn){
      print8("Unsupported import: ");print8(dll);print8("!");
      if(symbol)print8(symbol);else number8(ordinal);print8("\n");
-     if(++missing==12)fail8("A required Windows function is not available yet.");
+     if(++missing==24)fail8("A required Windows function is not available yet.");
     }else *(uint64_t*)rva141(m,(uint64_t)iat+(uint64_t)i*8,8)=(uint64_t)(uintptr_t)fn;
    }
   }if(!ended)fail8("The Windows import array is not terminated.");

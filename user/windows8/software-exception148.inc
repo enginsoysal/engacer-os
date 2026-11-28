@@ -10,6 +10,14 @@ NORETURN void exception_resume148(w8_context142*context){
 }
 static NORETURN void MS f_RtlUnwindEx(uint64_t target,uint64_t ip,w8_exception_record142*record,uint64_t value,w8_context142*context,uint64_t history){pe8_rtl_unwind148(target,ip,record,value,context,history);}
 #ifdef ENGINE_M14
+static NORETURN void MS f_RaiseFailFastException(const w8_exception_record142 *record,
+                                                 const w8_context142 *context,unsigned flags){
+ (void)context;(void)flags;
+ unsigned code=0xc0000602u;
+ if(record&&!sys8(W8_SYS_ACCESS,(uintptr_t)record,sizeof(*record),1,0,0))code=record->code;
+ exit8(code);
+}
+static void MS f_DebugBreak(void){__asm__ volatile("int3");}
 static NORETURN void MS f_RtlUnwind(uint64_t target,uint64_t ip,w8_exception_record142 *record,
                                     uint64_t value){
  _Alignas(16) w8_context142 context;
@@ -64,5 +72,8 @@ static uint8_t MS f_RtlInstallFunctionTableCallback(uint64_t id,uint64_t base,un
 }
 static uint8_t MS f_RtlDeleteFunctionTable(const void *id){
  return pe8_delete_unwind1411((uintptr_t)id);
+}
+static uint8_t MS f_RtlAddFunctionTable(const uint8_t *table,unsigned count,uint64_t base){
+ return pe8_add_unwind_table1411(table,count,base);
 }
 #endif

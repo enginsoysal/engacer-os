@@ -1,9 +1,9 @@
 /* Kernel-backed objects and atomic mixed waits across private processes. */
-static HANDLE sync_create_with_inheritance1411(unsigned kind,int count,int maximum,unsigned manual,const WCHAR*name,unsigned access,unsigned open_only,unsigned inherit){
- if(name&&wlen8(name)>95){last8(206);return 0;}w8_sync_request142 request={.kind=kind,.manual=manual,.count=count,.maximum=maximum,.access=access};widecopy8(request.name,name,96);w8_sync_result142 result={0};int64_t status=(int64_t)sys8(W8_SYS_SYNC_CREATE,(uint64_t)&request,(uint64_t)&result,open_only,inherit,0);if(status<0){last8((unsigned)-status);return 0;}if(!open_only)last8(result.existed?183:0);return result.handle;
+static HANDLE sync_create_with_inheritance1411(unsigned kind,int count,int maximum,unsigned manual,const WCHAR*name,unsigned access,unsigned open_only,unsigned inherit,unsigned explicit_access){
+ if(name&&wlen8(name)>95){last8(206);return 0;}w8_sync_request142 request={.kind=kind,.manual=manual,.count=count,.maximum=maximum,.access=access};widecopy8(request.name,name,96);w8_sync_result142 result={0};int64_t status=(int64_t)sys8(W8_SYS_SYNC_CREATE,(uint64_t)&request,(uint64_t)&result,open_only,inherit,explicit_access);if(status<0){last8((unsigned)-status);return 0;}if(!open_only)last8(result.existed?183:0);return result.handle;
 }
 static HANDLE sync_create_api142(unsigned kind,int count,int maximum,unsigned manual,const WCHAR*name,unsigned access,unsigned open_only){
- return sync_create_with_inheritance1411(kind,count,maximum,manual,name,access,open_only,0);
+ return sync_create_with_inheritance1411(kind,count,maximum,manual,name,access,open_only,0,0);
 }
 static int sync_operate_api142(HANDLE handle,unsigned operation,uint64_t value,uint64_t argument){int64_t result=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,operation,value,argument,0);if(result<0){last8((unsigned)-result);return 0;}return 1;}
 static HANDLE MS f_CreateEventW(const void *security,int manual,int initial,const WCHAR *name){
@@ -22,9 +22,18 @@ static HANDLE MS f_CreateEventW(const void *security,int manual,int initial,cons
 #else
  if(security){last8(50);return 0;}
 #endif
- return sync_create_with_inheritance1411(1,initial!=0,1,manual!=0,name,0,0,inherit);
+ return sync_create_with_inheritance1411(1,initial!=0,1,manual!=0,name,0,0,inherit,0);
 }
 static HANDLE MS f_CreateSemaphoreW(void*security,int initial,int maximum,const WCHAR*name){if(security){last8(50);return 0;}if(initial<0||maximum<=0||initial>maximum){last8(87);return 0;}return sync_create_api142(2,initial,maximum,0,name,0,0);}
+#ifdef ENGINE_M14
+static HANDLE MS f_CreateSemaphoreExW(void *security,int initial,int maximum,
+                                      const WCHAR *name,unsigned flags,unsigned access){
+ if(flags||access&~0x1f0003u){last8(87);return 0;}
+ if(security){last8(50);return 0;}
+ if(initial<0||maximum<=0||initial>maximum){last8(87);return 0;}
+ return sync_create_with_inheritance1411(2,initial,maximum,0,name,access,0,0,1);
+}
+#endif
 static HANDLE MS f_CreateMutexW(void *security,int initial,const WCHAR *name){
  if(security){last8(50);return 0;}
  return sync_create_api142(4,initial!=0,1,0,name,0,0);

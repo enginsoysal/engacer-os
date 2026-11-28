@@ -246,6 +246,9 @@ static int MS f_GetLogicalProcessorInformation(processor_relation1411 *out,unsig
  memcpy(out,relations,sizeof(relations));
  return 1;
 }
+#ifdef ENGINE_M14
+#include "processor-ex1411.inc"
+#endif
 static int MS f_GlobalMemoryStatusEx(void*out){if(!out||*(uint32_t*)out!=64){last8(87);return 0;}uint64_t total=sys8(W8_SYS_INFO,1,0,0,0,0),free=sys8(W8_SYS_INFO,2,0,0,0,0);uint64_t*v=(uint64_t*)out;*(uint32_t*)((uint8_t*)out+4)=total?(uint32_t)((total-free)*100/total):0;v[1]=total;v[2]=free;v[3]=total;v[4]=free;v[5]=32*1024*1024;v[6]=32*1024*1024;v[7]=0;return 1;}
 static uint64_t MS f_GetLargePageMinimum(void){return 0;}
 #include "memory-protect145.inc"
@@ -1910,6 +1913,11 @@ static const api8 api8_table[]={
  API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),API8(AreFileApisANSI,1),
  API8(InitializeConditionVariable,1),API8(WakeConditionVariable,1),API8(WakeAllConditionVariable,1),
  API8(SleepConditionVariableCS,1),API8(SleepConditionVariableSRW,1),
+ API8(GetActiveProcessorGroupCount,1),API8(GetCurrentProcessorNumberEx,1),
+ API8(GetLogicalProcessorInformationEx,1),API8(GetThreadGroupAffinity,1),API8(GetProcessGroupAffinity,1),
+ API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateFileMappingA,1),
+ API8(RtlInstallFunctionTableCallback,1),API8(RtlDeleteFunctionTable,1),
+ API8(RtlAddFunctionTable,1),API8(RtlAddFunctionTable,30),
  API8(FlsGetValue2,1),API8(GetTempPath2W,1),API8(GetSystemTimePreciseAsFileTime,1),
  API8(SystemTimeToFileTime,1),API8(GetLocalTime,1),API8(GetTimeZoneInformation,1),
  API8(SystemTimeToTzSpecificLocalTime,1),API8(TzSpecificLocalTimeToSystemTime,1),
