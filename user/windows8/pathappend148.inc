@@ -1,5 +1,19 @@
 /* Pure MAX_PATH shell string operation: no filesystem access or authority. */
 static unsigned pathappend_length148(const WCHAR*s){unsigned n=0;if(!s)return 260;while(n<260&&s[n])++n;return n;}
+static int MS f_PathIsUNCW(const WCHAR *path){
+ if(!path||path[0]!='\\'||path[1]!='\\')return 0;
+ if(path[2]!='?'||path[3]!='\\')return 1;
+ return (path[4]=='U'||path[4]=='u')&&(path[5]=='N'||path[5]=='n')&&
+        (path[6]=='C'||path[6]=='c')&&path[7]=='\\';
+}
+static WCHAR *MS f_PathFindFileNameW(const WCHAR *path){
+ if(!path)return 0;
+ const WCHAR *name=path;
+ for(;*path;++path)
+  if((*path=='\\'||*path=='/'||*path==':')&&path[1]&&path[1]!='\\'&&path[1]!='/')
+   name=path+1;
+ return (WCHAR *)name;
+}
 static WCHAR *MS f_PathRemoveBackslashW(WCHAR *path){
  if(!path)return 0;
  unsigned length=0;
@@ -75,15 +89,8 @@ static WCHAR *MS f_PathAddBackslashW(WCHAR *path){
  path[length]=0;
  return path+length;
 }
-static int MS f_PathAppendW(WCHAR*path,const WCHAR*more){
- unsigned a=pathappend_length148(path),b=pathappend_length148(more);
- if(!path||!more){last8(87);return 0;}
- if(a==260||b==260){path[0]=0;last8(87);return 0;}
- WCHAR raw[260],clean[260];unsigned n=0,start=0;
- unsigned replace=(b>=2&&more[1]==':')||(b>=2&&more[0]=='\\'&&more[1]=='\\');
- if(!replace){for(unsigned i=0;i<a;++i)raw[n++]=path[i];if(b&&more[0]=='\\')start=1;if(n&&b>start&&raw[n-1]!='\\'){if(n==259){path[0]=0;last8(206);return 0;}raw[n++]='\\';}}
- if(b-start>=260-n){path[0]=0;last8(206);return 0;}
- for(unsigned i=start;i<b;++i)raw[n++]=more[i];raw[n]=0;
+static int path_canonicalize148(WCHAR *path,const WCHAR *raw,unsigned n){
+ WCHAR clean[260];
  unsigned component_units=0;for(unsigned i=0;i<n;++i){if(raw[i]=='\\')component_units=0;else if(++component_units>256){path[0]=0;last8(206);return 0;}}
  unsigned at=0,used=0,root=0;
  if(n>=4&&raw[0]=='\\'&&raw[1]=='\\'&&raw[2]=='?'&&raw[3]=='\\'){at=4;}
@@ -112,4 +119,35 @@ static int MS f_PathAppendW(WCHAR*path,const WCHAR*more){
  if(used==2&&clean[1]==':')clean[used++]='\\';
  if(!used)clean[used++]='\\';clean[used]=0;
  memcpy(path,clean,(used+1)*sizeof(WCHAR));return 1;
+}
+static int MS f_PathCanonicalizeW(WCHAR *out,const WCHAR *path){
+ unsigned length=pathappend_length148(path);
+ if(!out||length==260){last8(87);return 0;}
+ return path_canonicalize148(out,path,length);
+}
+static int MS f_PathAppendW(WCHAR*path,const WCHAR*more){
+ unsigned a=pathappend_length148(path),b=pathappend_length148(more);
+ if(!path||!more){last8(87);return 0;}
+ if(a==260||b==260){path[0]=0;last8(87);return 0;}
+ WCHAR raw[260];unsigned n=0,start=0;
+ unsigned replace=(b>=2&&more[1]==':')||(b>=2&&more[0]=='\\'&&more[1]=='\\');
+ if(!replace){for(unsigned i=0;i<a;++i)raw[n++]=path[i];if(b&&more[0]=='\\')start=1;if(n&&b>start&&raw[n-1]!='\\'){if(n==259){path[0]=0;last8(206);return 0;}raw[n++]='\\';}}
+ if(b-start>=260-n){path[0]=0;last8(206);return 0;}
+ for(unsigned i=start;i<b;++i)raw[n++]=more[i];raw[n]=0;
+ return path_canonicalize148(path,raw,n);
+}
+static WCHAR *MS f_PathCombineW(WCHAR *out,const WCHAR *directory,const WCHAR *file){
+ if(!out||(!directory&&!file))return 0;
+ if(!directory||!file)return f_PathCanonicalizeW(out,directory?directory:file)?out:0;
+ unsigned length=pathappend_length148(directory);
+ if(length==260){out[0]=0;return 0;}
+ WCHAR path[260];
+ memcpy(path,directory,(length+1)*sizeof(WCHAR));
+ if(file[0]=='\\'&&file[1]!='\\'){
+  if(length>=2&&directory[1]==':')path[2]=0;
+  else if(directory[0]!='\\')path[0]=0;
+ }
+ if(!f_PathAppendW(path,file)){out[0]=0;return 0;}
+ memcpy(out,path,(pathappend_length148(path)+1)*sizeof(WCHAR));
+ return out;
 }
