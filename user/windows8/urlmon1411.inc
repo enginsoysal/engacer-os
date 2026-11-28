@@ -1,0 +1,163 @@
+/* Synchronous URLMON bindings for files accessible to the owning process. */
+typedef struct { const void *const *table; unsigned references; } urlmon_object1411;
+typedef struct {
+ urlmon_object1411 base;
+ HANDLE file;
+ WCHAR path[260];
+} urlmon_protocol1411;
+
+static unsigned MS urlmon_addref1411(urlmon_object1411 *object){
+ return __atomic_add_fetch(&object->references,1,__ATOMIC_RELAXED);
+}
+static unsigned MS urlmon_release1411(urlmon_object1411 *object){
+ unsigned remaining=__atomic_sub_fetch(&object->references,1,__ATOMIC_ACQ_REL);
+ if(!remaining)free8(object);
+ return remaining;
+}
+static unsigned MS urlmon_protocol_release1411(urlmon_protocol1411 *protocol){
+ unsigned remaining=__atomic_sub_fetch(&protocol->base.references,1,__ATOMIC_ACQ_REL);
+ if(!remaining){
+  if(protocol->file)f_CloseHandle(protocol->file);
+  free8(protocol);
+ }
+ return remaining;
+}
+static int MS urlmon_unsupported1411(void){return (int)0x80004001u;}
+static int urlmon_query1411(urlmon_object1411 *object,const uint8_t *id,void **output,
+                            unsigned primary,unsigned alternate){
+ static const uint8_t unknown[]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+ static const uint8_t suffix[]={0xc9,0xea,0x79,0xf9,0xba,0xce,0x11,0x8c,0x82,0,0xaa,0,0x4b,0xa9,0x0b};
+ if(!output||sys8(W8_SYS_ACCESS,(uintptr_t)output,sizeof(*output),2,0,0))
+  return (int)0x80004003u;
+ *output=0;
+ if(!id||sys8(W8_SYS_ACCESS,(uintptr_t)id,16,1,0,0))return (int)0x80004003u;
+ if(memcmp(id,unknown,16)&&
+    ((id[0]!=primary||!primary)&&(id[0]!=alternate||!alternate)))return (int)0x80004002u;
+ if(memcmp(id,unknown,16)&&memcmp(id+1,suffix,15))return (int)0x80004002u;
+ urlmon_addref1411(object);
+ *output=object;
+ return 0;
+}
+static int MS urlmon_protocol_query1411(urlmon_protocol1411 *object,const uint8_t *id,void **out){
+ return urlmon_query1411(&object->base,id,out,0xe4,0xe3);
+}
+static int MS urlmon_session_query1411(urlmon_object1411 *object,const uint8_t *id,void **out){
+ return urlmon_query1411(object,id,out,0xe7,0);
+}
+static int MS urlmon_end1411(urlmon_protocol1411 *protocol){
+ HANDLE file=protocol->file;
+ protocol->file=0;
+ if(file&&!f_CloseHandle(file))return (int)(0x80070000u|f_GetLastError());
+ return 0;
+}
+static int MS urlmon_abort1411(urlmon_protocol1411 *protocol,int reason,unsigned options){
+ (void)reason;(void)options;
+ return urlmon_end1411(protocol);
+}
+static int MS urlmon_terminate1411(urlmon_protocol1411 *protocol,unsigned options){
+ (void)options;
+ return urlmon_end1411(protocol);
+}
+static int MS urlmon_read1411(urlmon_protocol1411 *protocol,void *buffer,unsigned bytes,unsigned *read){
+ if(!read||sys8(W8_SYS_ACCESS,(uintptr_t)read,sizeof(*read),2,0,0)||
+    (bytes&&(!buffer||sys8(W8_SYS_ACCESS,(uintptr_t)buffer,bytes,2,0,0))))
+  return (int)0x80004003u;
+ *read=0;
+ if(!protocol->file)return (int)0x80070006u;
+ if(!f_ReadFile(protocol->file,buffer,bytes,read,0))return (int)(0x80070000u|f_GetLastError());
+ return bytes&&!*read?1:0;
+}
+static int MS urlmon_seek1411(urlmon_protocol1411 *protocol,int64_t distance,unsigned origin,int64_t *position){
+ if(position&&sys8(W8_SYS_ACCESS,(uintptr_t)position,sizeof(*position),2,0,0))
+  return (int)0x80004003u;
+ if(!protocol->file)return (int)0x80070006u;
+ if(origin>2)return (int)0x80070057u;
+ return f_SetFilePointerEx(protocol->file,distance,position,origin)?0:(int)(0x80070000u|f_GetLastError());
+}
+static int MS urlmon_hold1411(urlmon_protocol1411 *protocol,unsigned options){
+ (void)options;
+ return protocol->file?0:(int)0x80070006u;
+}
+static int MS urlmon_unlock1411(urlmon_protocol1411 *protocol){return urlmon_hold1411(protocol,0);}
+static int MS urlmon_start1411(urlmon_protocol1411 *protocol,const WCHAR *url,void *sink,
+                               void *bind_info,unsigned flags,uintptr_t reserved){
+ (void)bind_info;(void)flags;(void)reserved;
+ if(protocol->file)return (int)0x8007139fu;
+ if(!sink||sys8(W8_SYS_ACCESS,(uintptr_t)sink,sizeof(void *),1,0,0))return (int)0x80004003u;
+ const uintptr_t *methods=*(const uintptr_t **)sink;
+ if(!methods||sys8(W8_SYS_ACCESS,(uintptr_t)methods,7*sizeof(*methods),1,0,0))
+  return (int)0x80004003u;
+ for(unsigned i=4;i<=6;++i)
+  if(sys8(W8_SYS_ACCESS,methods[i],1,5,0,0))return (int)0x80004003u;
+ if(url){
+  WCHAR path[260];unsigned units=260;
+  int status=f_PathCreateFromUrlW(url,path,&units,0);
+  if(status)return status;
+  if(wlen8(protocol->path)!=units||memcmp(protocol->path,path,(units+1)*sizeof(*path)))
+   return (int)0x80070057u;
+ }
+ HANDLE file=f_CreateFileW(protocol->path,0x80000000u,7,0,3,0x80,0);
+ if(file==UINT64_MAX)return (int)(0x80070000u|f_GetLastError());
+ uint64_t size;
+ if(!f_GetFileSizeEx(file,&size)||size>UINT32_MAX){
+  f_CloseHandle(file);
+  return (int)0x80070057u;
+ }
+ protocol->file=file;
+ urlmon_addref1411(&protocol->base);
+ typedef int (MS *Progress)(void *,unsigned,const WCHAR *);
+ typedef int (MS *Data)(void *,unsigned,unsigned,unsigned);
+ typedef int (MS *Result)(void *,int,unsigned,const WCHAR *);
+ int status=((Progress)methods[4])(sink,14,protocol->path);
+ if(status>=0)status=((Data)methods[5])(sink,13,(unsigned)size,(unsigned)size);
+ ((Result)methods[6])(sink,status<0?status:0,0,0);
+ if(status<0)urlmon_end1411(protocol);
+ urlmon_protocol_release1411(protocol);
+ return status<0?status:0;
+}
+static const void *const urlmon_protocol_table1411[]={
+ urlmon_protocol_query1411,urlmon_addref1411,urlmon_protocol_release1411,
+ urlmon_start1411,urlmon_unsupported1411,urlmon_abort1411,urlmon_terminate1411,
+ urlmon_unsupported1411,urlmon_unsupported1411,urlmon_read1411,urlmon_seek1411,
+ urlmon_hold1411,urlmon_unlock1411
+};
+static int MS urlmon_create_binding1411(urlmon_object1411 *session,void *context,const WCHAR *url,
+                                        void *outer,void **unknown,void **protocol,unsigned options){
+ (void)session;(void)context;(void)options;
+ if(!protocol||sys8(W8_SYS_ACCESS,(uintptr_t)protocol,sizeof(*protocol),2,0,0)||
+    (unknown&&sys8(W8_SYS_ACCESS,(uintptr_t)unknown,sizeof(*unknown),2,0,0)))
+  return (int)0x80004003u;
+ *protocol=0;
+ if(unknown)*unknown=0;
+ if(outer)return (int)0x80040110u;
+ WCHAR path[260];unsigned units=260;
+ int status=f_PathCreateFromUrlW(url,path,&units,0);
+ if(status)return status;
+ urlmon_protocol1411 *binding=alloc8(sizeof(*binding));
+ if(!binding)return (int)0x8007000eu;
+ binding->base=(urlmon_object1411){urlmon_protocol_table1411,1};
+ binding->file=0;
+ memcpy(binding->path,path,(units+1)*sizeof(*path));
+ *protocol=binding;
+ if(unknown&&unknown!=protocol){
+  *unknown=binding;
+  urlmon_addref1411(&binding->base);
+ }
+ return 0;
+}
+static const void *const urlmon_session_table1411[]={
+ urlmon_session_query1411,urlmon_addref1411,urlmon_release1411,
+ urlmon_unsupported1411,urlmon_unsupported1411,urlmon_unsupported1411,urlmon_unsupported1411,
+ urlmon_create_binding1411,urlmon_unsupported1411,urlmon_unsupported1411
+};
+static int MS f_CoInternetGetSession(unsigned mode,void **output,unsigned reserved){
+ if(!output||sys8(W8_SYS_ACCESS,(uintptr_t)output,sizeof(*output),2,0,0))
+  return (int)0x80004003u;
+ *output=0;
+ if(mode||reserved)return (int)0x80070057u;
+ urlmon_object1411 *session=alloc8(sizeof(*session));
+ if(!session)return (int)0x8007000eu;
+ *session=(urlmon_object1411){urlmon_session_table1411,1};
+ *output=session;
+ return 0;
+}

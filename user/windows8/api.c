@@ -1505,6 +1505,7 @@ static void MS f_type_info_destructor(void*p){(void)p; /* type_info carries no c
 #endif
 #include "heap-api144.inc"
 #include "calendar1411.inc"
+#include "urlmon1411.inc"
 static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsigned flags){
  static const WCHAR long_us[][12]={u"h:mm:ss tt",u"hh:mm:ss tt",u"H:mm:ss",u"HH:mm:ss"};
  static const WCHAR short_us[][12]={u"h:mm tt",u"hh:mm tt",u"H:mm",u"HH:mm"};
@@ -1779,7 +1780,7 @@ static const api8 api8_table[]={
  API8(SearchPathW,1),
  API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),
 #endif
- API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
+ API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(CoInternetGetSession,22),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),
