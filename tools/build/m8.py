@@ -28,7 +28,8 @@ def runtime(work, tools, common):
                                          'aes_ct64_cbcenc', 'aes_ct64_cbcdec',
                                          'aes_common'))
         dependencies.extend('third_party/bearssl/src/codec/' + name + '.c'
-                            for name in ('ccopy', 'dec32le', 'enc32le'))
+                            for name in ('ccopy', 'dec32le', 'enc32le', 'dec32be', 'enc32be'))
+        dependencies.append('third_party/bearssl/src/hash/sha1.c')
         dependencies.extend('third_party/bearssl/src/rsa/' + name + '.c'
                             for name in ('rsa_i31_pkcs1_vrfy', 'rsa_i31_pub',
                                          'rsa_pkcs1_sig_unpad'))

@@ -1,14 +1,18 @@
 #include <engine/sha256.h>
+#include <bearssl_hash.h>
 #include <bearssl_rsa.h>
 
 typedef struct {
  HANDLE handle,provider;
- unsigned finished;
- engine_sha256_context state;
+ unsigned finished,algorithm;
+ union {engine_sha256_context sha256;br_sha1_context sha1;} state;
  uint8_t digest[32];
 } crypto_hash1411;
 static crypto_hash1411 crypto_hashes1411[32];
 static unsigned hash_generation1411;
+static unsigned crypto_hash_bytes1411(const crypto_hash1411 *hash){
+ return hash->algorithm==0x8004u?20u:32u;
+}
 
 static crypto_hash1411 *crypto_hash_find1411(HANDLE handle){
  crypto_hash1411 *hash=crypto_hashes1411+(handle&31);
@@ -23,7 +27,7 @@ static int MS f_CryptCreateHash(HANDLE provider,unsigned algorithm,HANDLE key,
                                 unsigned flags,HANDLE *out){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}
  *out=0;
- if(algorithm!=0x800cu||key||flags){last8(0x80090008u);return 0;}
+ if((algorithm!=0x800cu&&algorithm!=0x8004u)||key||flags){last8(0x80090008u);return 0;}
  lock_enter142(&crypto_lock1411);
  unsigned slot=0,error=0;
  if(!crypto_live1411(provider))error=0x80090001u;
@@ -35,7 +39,9 @@ static int MS f_CryptCreateHash(HANDLE provider,unsigned algorithm,HANDLE key,
   crypto_hash1411 *hash=crypto_hashes1411+slot;
   hash->handle=UINT64_C(0x4348000000000000)|((uint64_t)++hash_generation1411<<5)|slot;
   hash->provider=provider;
-  engine_sha256_init(&hash->state);
+  hash->algorithm=algorithm;
+  if(algorithm==0x8004u)br_sha1_init(&hash->state.sha1);
+  else engine_sha256_init(&hash->state.sha256);
   *out=hash->handle;
  }
  lock_leave142(&crypto_lock1411);
@@ -47,8 +53,11 @@ static int MS f_CryptHashData(HANDLE handle,const void *data,unsigned bytes,unsi
  if(bytes&&sys8(W8_SYS_ACCESS,(uintptr_t)data,bytes,1,0,0)){last8(998);return 0;}
  lock_enter142(&crypto_lock1411);
  crypto_hash1411 *hash=crypto_hash_find1411(handle);
- unsigned error=!hash?0x80090002u:hash->finished?0x8009000cu:
-                engine_sha256_update(&hash->state,data,bytes)?0:0x80090004u;
+ unsigned error=!hash?0x80090002u:hash->finished?0x8009000cu:0;
+ if(!error&&bytes){
+  if(hash->algorithm==0x8004u)br_sha1_update(&hash->state.sha1,data,bytes);
+  else if(!engine_sha256_update(&hash->state.sha256,data,bytes))error=0x80090004u;
+ }
  lock_leave142(&crypto_lock1411);
  if(error)last8(error);
  return !error;
@@ -63,7 +72,10 @@ static int MS f_CryptDestroyHash(HANDLE handle){
 }
 static unsigned crypto_finish_hash1411(crypto_hash1411 *hash){
  if(hash->finished)return 1;
- hash->finished=engine_sha256_final(&hash->state,hash->digest);
+ if(hash->algorithm==0x8004u){
+  br_sha1_out(&hash->state.sha1,hash->digest);
+  hash->finished=1;
+ }else hash->finished=engine_sha256_final(&hash->state.sha256,hash->digest);
  return hash->finished;
 }
 static int MS f_CryptVerifySignatureW(HANDLE hash_handle,const uint8_t *signature,
@@ -79,6 +91,7 @@ static int MS f_CryptVerifySignatureW(HANDLE hash_handle,const uint8_t *signatur
  crypto_hash1411 *hash=crypto_hash_find1411(hash_handle);
  const crypto_key1411 *key=crypto_keys1411+(key_handle&31);
  if(!hash)error=0x80090002u;
+ else if(hash->algorithm!=0x800cu)error=0x80090008u;
  else if(!key_handle||key->handle!=key_handle||!key->exponent||
          key->provider!=hash->provider)error=0x80090003u;
  else if(!crypto_finish_hash1411(hash))error=0x80090020u;
@@ -110,11 +123,12 @@ static int MS f_CryptVerifySignatureA(HANDLE hash,const uint8_t *signature,
 static int MS f_CryptGetHashParam(HANDLE handle,unsigned param,void *out,unsigned *bytes,unsigned flags){
  if(flags||param<1||param>4||param==3){last8(0x80090009u);return 0;}
  if(!bytes||sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0)){last8(87);return 0;}
- unsigned capacity=*bytes,required=param==2?32:4,error=0;
+ unsigned capacity=*bytes,error=0;
  lock_enter142(&crypto_lock1411);
  crypto_hash1411 *hash=crypto_hash_find1411(handle);
  if(!hash)error=0x80090002u;
  else{
+  unsigned digest_bytes=crypto_hash_bytes1411(hash),required=param==2?digest_bytes:4;
   *bytes=required;
   if(out){
    if(capacity<required)error=234;
@@ -123,7 +137,7 @@ static int MS f_CryptGetHashParam(HANDLE handle,unsigned param,void *out,unsigne
     if(!crypto_finish_hash1411(hash))error=0x80090020u;
     else memcpy(out,hash->digest,required);
    }else{
-    unsigned value=param==1?0x800cu:32;
+    unsigned value=param==1?hash->algorithm:digest_bytes;
     memcpy(out,&value,required);
    }
   }
@@ -134,16 +148,20 @@ static int MS f_CryptGetHashParam(HANDLE handle,unsigned param,void *out,unsigne
 }
 static int MS f_CryptSetHashParam(HANDLE handle,unsigned param,const void *data,unsigned flags){
  if(flags||param!=2){last8(0x80090009u);return 0;}
- if(!data||sys8(W8_SYS_ACCESS,(uintptr_t)data,32,1,0,0)){last8(998);return 0;}
  lock_enter142(&crypto_lock1411);
  crypto_hash1411 *hash=crypto_hash_find1411(handle);
- if(hash){
-  memcpy(hash->digest,data,sizeof(hash->digest));
-  hash->finished=1;
+ unsigned error=!hash?0x80090002u:0;
+ if(!error){
+  unsigned bytes=crypto_hash_bytes1411(hash);
+  if(!data||sys8(W8_SYS_ACCESS,(uintptr_t)data,bytes,1,0,0))error=998;
+  else{
+   memcpy(hash->digest,data,bytes);
+   hash->finished=1;
+  }
  }
  lock_leave142(&crypto_lock1411);
- if(!hash)last8(0x80090002u);
- return hash!=0;
+ if(error)last8(error);
+ return !error;
 }
 static int MS f_CryptSignHashW(HANDLE handle,unsigned spec,const uint16_t *description,
                                unsigned flags,void *signature,unsigned *bytes){
@@ -170,6 +188,7 @@ static int MS f_CryptDeriveKey(HANDLE provider,unsigned algorithm,HANDLE source,
  crypto_hash1411 *hash=crypto_hash_find1411(source);
  unsigned error=!crypto_live1411(provider)?0x80090001u:
                 (!hash||hash->provider!=provider)?0x80090002u:
+                hash->algorithm!=0x800cu?0x80090008u:
                 !crypto_finish_hash1411(hash)?0x80090020u:0;
  int result=0;
  if(!error){

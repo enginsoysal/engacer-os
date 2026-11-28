@@ -1216,6 +1216,22 @@ static void check_crypto_aes(void){
     for(unsigned i=0;i<16;++i)if(data[i]!=derived[i])ExitProcess(266);
     if(!CryptDestroyKey(key)||!CryptReleaseContext(provider,0))ExitProcess(267);
 }
+static void check_crypto_sha1(void){
+    static const uint8_t expected[]={0xa9,0x99,0x3e,0x36,0x47,0x06,0x81,0x6a,0xba,0x3e,
+                                     0x25,0x71,0x78,0x50,0xc2,0x6c,0x9c,0xd0,0xd8,0x9d};
+    Handle provider=0,hash=0;
+    int (*get_hash)(Handle,unsigned,void *,unsigned *,unsigned)=
+        GetProcAddress(LoadLibraryA("advapi32.dll"),"CryptGetHashParam");
+    if(!get_hash||!CryptAcquireContextW(&provider,0,0,1,0xf0000000u)||
+       !CryptCreateHash(provider,0x8004u,0,0,&hash)||
+       !CryptHashData(hash,"a",1,0)||!CryptHashData(hash,"bc",2,0))ExitProcess(328);
+    unsigned size=0,bytes=sizeof(size);
+    if(!get_hash(hash,4,&size,&bytes,0)||size!=sizeof(expected))ExitProcess(329);
+    uint8_t digest[sizeof(expected)];
+    if(!get_hash(hash,2,digest,&size,0)||size!=sizeof(expected)||
+       !CryptDestroyHash(hash)||!CryptReleaseContext(provider,0))ExitProcess(330);
+    for(unsigned i=0;i<sizeof(expected);++i)if(digest[i]!=expected[i])ExitProcess(331);
+}
 static void check_dynamic_tls(void) {
     __declspec(dllimport) unsigned TlsAlloc(void);
     __declspec(dllimport) int TlsFree(unsigned);
@@ -1322,6 +1338,7 @@ void entry(void) {
     check_amd64_stack_probes();
     check_dynamic_tls();
     check_crypto_aes();
+    check_crypto_sha1();
     __declspec(dllimport) void RtlCaptureContext(w8_context142 *);
     __declspec(dllimport) void RtlRestoreContext(w8_context142 *,void *);
     static w8_context142 captured;
