@@ -41,6 +41,66 @@ static unsigned locale_profile1411(unsigned locale){
  if(locale==0x800)return f_GetSystemDefaultLCID();
  return locale;
 }
+static unsigned MS f_LocaleNameToLCID(const WCHAR *name,unsigned flags){
+ if(flags&~2u){last8(1004);return 0;}
+ if(!name)return f_GetUserDefaultLCID();
+ WCHAR normalized[85];
+ for(unsigned i=0;i<85;++i){
+  uintptr_t address=(uintptr_t)name+i*sizeof(*name);
+  if(address<(uintptr_t)name||sys8(W8_SYS_ACCESS,address,sizeof(*name),1,0,0)){
+   last8(998);return 0;
+  }
+  WCHAR c=*(const WCHAR *)address;
+  normalized[i]=c>=u'A'&&c<=u'Z'?c+(u'a'-u'A'):c;
+  if(c)continue;
+  if(!i)return 0x7f;
+  if(i==5&&!memcmp(normalized,u"en-us",6*sizeof(WCHAR)))return 0x409;
+  if(i==21&&!memcmp(normalized,u"!x-sys-default-locale",22*sizeof(WCHAR)))
+   return f_GetSystemDefaultLCID();
+  break;
+ }
+ last8(87);
+ return 0;
+}
+static int locale_copy1411(const void *value,unsigned units,WCHAR *out,int capacity){
+ if(capacity<0||(!out&&capacity)){last8(87);return 0;}
+ if(!capacity)return (int)units;
+ if((unsigned)capacity<units){last8(122);return 0;}
+ unsigned bytes=units*sizeof(*out);
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,bytes,2,0,0)){last8(998);return 0;}
+ memcpy(out,value,bytes);
+ return (int)units;
+}
+static int MS f_LCIDToLocaleName(unsigned locale,WCHAR *out,int capacity,unsigned flags){
+ if(flags&~2u){last8(1004);return 0;}
+ locale=locale_profile1411(locale);
+ if(locale==0x409)return locale_copy1411(u"en-US",6,out,capacity);
+ if(locale==0x7f)return locale_copy1411(u"",1,out,capacity);
+ last8(87);
+ return 0;
+}
+static int MS f_GetLocaleInfoEx(const WCHAR *name,unsigned type,WCHAR *out,int capacity){
+ unsigned locale=f_LocaleNameToLCID(name,0);
+ if(!locale)return 0;
+ unsigned kind=type&~0xa0000000u;
+ const WCHAR *value;
+ switch(kind){
+ case 0x5c:value=locale==0x7f?u"":u"en-US";break;
+ case 0x59:value=u"en";break;
+ case 0x5a:value=locale==0x7f?u"IV":u"US";break;
+ case 0xe:value=u".";break;
+ case 0xf:value=u",";break;
+ case 0x1004:value=locale==0x7f?u"0":u"1";break;
+ case 0x1009:value=u"1";break;
+ default:last8(1004);return 0;
+ }
+ if(type&0x20000000u){
+  if(kind!=0x1004&&kind!=0x1009){last8(1004);return 0;}
+  unsigned numeric=*value-u'0';
+  return locale_copy1411(&numeric,sizeof(numeric)/sizeof(*out),out,capacity);
+ }
+ return locale_copy1411(value,wlen8(value)+1,out,capacity);
+}
 
 static unsigned MS f_GetThreadLocale(void){
  unsigned locale=*(volatile uint32_t*)(uintptr_t)(teb142()+0x108);
