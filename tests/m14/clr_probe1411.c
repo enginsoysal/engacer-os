@@ -53,6 +53,10 @@ __declspec(dllimport) unsigned RemoveVectoredExceptionHandler(void *);
 __declspec(dllimport) Handle GetModuleHandleW(const uint16_t *);
 __declspec(dllimport) void *GetProcAddress(Handle,const char *);
 static uint64_t observed_clr_base;
+static int probe_exception_filter(RuntimeExceptionPointers *pointers){
+    (void)pointers;
+    return 0;
+}
 static int observe_runtime_exception(RuntimeExceptionPointers *pointers) {
     const RuntimeException *record=pointers->record;
     if(record->code==0xc0000005u && record->count>=2) {
@@ -132,7 +136,14 @@ static unsigned start_runtime(void *meta_host) {
         unsigned status=shim_query(&iid_filter,&filter);
         char query_report[]="M1411_SHIM_ORDINAL_24_HRESULT=00000000\n";
         report_hresult(query_report,sizeof(query_report)-1,status);
-        if(!(status&0x80000000u)&&filter)((Release)(*(void ***)filter)[2])(filter);
+        if(!(status&0x80000000u)&&filter){
+            typedef unsigned (*RegisterFilter)(void *,int (*)(RuntimeExceptionPointers *),int);
+            void **filter_methods=*(void ***)filter;
+            unsigned registered=((RegisterFilter)filter_methods[3])(filter,probe_exception_filter,1);
+            char register_report[]="M1411_SHIM_EXCEPTION_FILTER_RESULT=00000000\n";
+            report_hresult(register_report,sizeof(register_report)-1,registered);
+            ((Release)filter_methods[2])(filter);
+        }
     }
     ((Release)vtable[2])(host);
     return result;
