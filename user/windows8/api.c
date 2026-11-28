@@ -437,8 +437,8 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
 #ifdef ENGINE_M14
  allowed_flags|=0x40000000u;
 #endif
- if(flags&~allowed_flags){last8(50);return UINT64_MAX;}if(flags&0x08000000u){last8(50);return UINT64_MAX;}
- /* READ_CONTROL grants no data I/O. RANDOM_ACCESS is an advisory cache hint. */
+ if(flags&~allowed_flags){last8(50);return UINT64_MAX;}
+ /* READ_CONTROL grants no data I/O. Sequential and random access are cache hints. */
  w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040000a7u};
  if(!nativepath8(name,request.path))return UINT64_MAX;
  w8_file_info info;int exists=!stat8(request.path,&info);

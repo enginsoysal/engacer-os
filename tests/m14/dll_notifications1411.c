@@ -1046,6 +1046,19 @@ static void check_process_session(void){
 typedef struct {uintptr_t status,bytes;unsigned offset,offset_high;Handle event;} FileOverlapped;
 __declspec(dllimport) int GetOverlappedResult(Handle,FileOverlapped *,unsigned *,int);
 __declspec(dllimport) int DeleteFileW(const uint16_t *);
+static void check_sequential_file(void){
+    static const uint16_t path[]=u"sequential-fixture-5d0e.bin";
+    Handle file=CreateFileW(path,0x40000000u,0,0,1,0x08000000u,0);
+    unsigned written=0;
+    if(file==(Handle)-1||!WriteFile(file,"ABC",3,&written,0)||written!=3||!CloseHandle(file))
+        ExitProcess(324);
+    char buffer[3];
+    unsigned read=0;
+    file=CreateFileW(path,0x80000000u,1,0,3,0x08000000u,0);
+    if(file==(Handle)-1||!ReadFile(file,buffer,sizeof(buffer),&read,0)||read!=3||
+       buffer[0]!='A'||buffer[1]!='B'||buffer[2]!='C'||!CloseHandle(file)||!DeleteFileW(path))
+        ExitProcess(325);
+}
 static void check_overlapped_file(void){
     static const uint16_t path[]=u"overlapped-fixture-5d0e.bin";
     Handle file=CreateFileW(path,0xc0000000u,0,0,2,0x40000080u,0);
@@ -1335,6 +1348,7 @@ void entry(void) {
     if((GetEnabledXStateFeatures()&3)!=3)ExitProcess(245);
     check_thread_context();
     check_overlapped_file();
+    check_sequential_file();
     check_process_session();
     FlushProcessWriteBuffers();
     check_thread_locale();
