@@ -399,7 +399,7 @@ def main():
     notify_dll, notify_app = notification_probe(out)
     volume = StoppedDisk(disk, library())
     try:
-        for name in ("NoThreadCallbacks.dll", "ThreadCallbacks.dll"):
+        for name in ("NoThreadCallbacks.dll", "ThreadCallbacks.dll", "ComFixture.dll"):
             volume.put(product + "/" + name, notify_dll)
         volume.put(product + "/7z.exe", notify_app)
     finally:
@@ -415,6 +415,7 @@ def main():
         assert notify_state[0] == 2 and notify_state[2] == 0, (
             notify_state, notify_message, notify_output)
         assert "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS" in notify_output, notify_output
+        assert "M1411_PRIVATE_COM_ACTIVATION_PASS" in notify_output, notify_output
         assert "M1411_STACK_GUARANTEE_OVERFLOW_HANDLED" in notify_output, notify_output
         assert "CP: \u00e9 \U0001f600" in notify_output, notify_output
         (out / "notify-serial.log").write_text(guest.log(), encoding="utf-8")

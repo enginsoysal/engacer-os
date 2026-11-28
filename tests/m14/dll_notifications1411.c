@@ -15,6 +15,28 @@ int dll_entry(void *module, unsigned reason, void *reserved) {
 __declspec(dllexport) unsigned callback_counts(void) {
     return *counter;
 }
+static unsigned com_refs;
+static unsigned com_release(void *object){(void)object;return --com_refs;}
+static unsigned com_value(void *object){(void)object;return 0x1411;}
+static int com_create(void *factory,void *outer,const uint8_t *iid,void **out){
+    (void)factory;
+    static const void *const methods[]={0,0,com_release,com_value};
+    static const void *const *object=methods;
+    if(outer)return (int)0x80040110u;
+    if(iid[0]!=0x13)return (int)0x80004002u;
+    ++com_refs;
+    *out=&object;
+    return 0;
+}
+__declspec(dllexport) int DllGetClassObject(const uint8_t *clsid,const uint8_t *iid,void **out){
+    static const void *const methods[]={0,0,com_release,com_create};
+    static const void *const *factory=methods;
+    *out=0;
+    if(clsid[0]!=0x12||iid[0]!=1)return (int)0x80040111u;
+    ++com_refs;
+    *out=&factory;
+    return 0;
+}
 #else
 typedef uint64_t Handle;
 typedef unsigned (*Count)(void);
@@ -822,6 +844,37 @@ static void check_url_escape(void){
     if(escape(path,output,&capacity,0x1000)||capacity!=needed-1)ExitProcess(309);
     for(unsigned i=0;i<needed;++i)if(output[i]!=expected[i])ExitProcess(310);
 }
+static void check_private_com(void){
+    static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
+    static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
+    static const uint16_t path[]=u"C:\\Program Files\\7-Zip\\ComFixture.dll", both[]=u"Both";
+    Handle ole=LoadLibraryA("ole32.dll"),advapi=LoadLibraryA("advapi32.dll"),key=0;
+    int (*initialize)(void *,unsigned)=GetProcAddress(ole,"CoInitializeEx");
+    int (*create)(const void *,void *,unsigned,const void *,void **)=GetProcAddress(ole,"CoCreateInstance");
+    void (*uninitialize)(void)=GetProcAddress(ole,"CoUninitialize");
+    int (*reg_create)(Handle,const uint16_t *,unsigned,void *,unsigned,unsigned,void *,Handle *,unsigned *)=
+        GetProcAddress(advapi,"RegCreateKeyExW");
+    int (*reg_set)(Handle,const uint16_t *,unsigned,unsigned,const void *,unsigned)=
+        GetProcAddress(advapi,"RegSetValueExW");
+    int (*reg_close)(Handle)=GetProcAddress(advapi,"RegCloseKey");
+    if(!initialize||!create||!uninitialize||!reg_create||!reg_set||!reg_close||initialize(0,2)<0)
+        ExitProcess(332);
+    void *object=0;
+    if(create(clsid,0,1,iid,&object)!=(int)0x80040154u||object)ExitProcess(333);
+    if(reg_create(0x80000001u,key_name,0,0,0,2,0,&key,0)||
+       reg_set(key,u"",0,1,path,sizeof(path))||
+       reg_set(key,u"ThreadingModel",0,1,both,sizeof(both))||reg_close(key))ExitProcess(334);
+    if(create(clsid,0,1,other_iid,&object)!=(int)0x80004002u||object||
+       create(clsid,0,1,iid,&object)||!object)ExitProcess(335);
+    const void *const *methods=*(const void *const **)object;
+    if(((unsigned (*)(void *))methods[3])(object)!=0x1411||
+       ((unsigned (*)(void *))methods[2])(object))ExitProcess(336);
+    uninitialize();
+    static const char pass[]="M1411_PRIVATE_COM_ACTIVATION_PASS\n";
+    unsigned written;
+    if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&written,0)||written!=sizeof(pass)-1)
+        ExitProcess(337);
+}
 static void check_profile_registry(void){
     Handle advapi=LoadLibraryA("advapi32.dll");
     Handle kernel=GetModuleHandleW(u"kernel32.dll");
@@ -1429,6 +1482,7 @@ void entry(void) {
     Handle thread = CreateThread(0, 0, worker, value, 0, 0);
     if (!thread || WaitForSingleObject(thread, 10000) || !CloseHandle(thread)) ExitProcess(83);
     if (muted_calls() || enabled_calls() != 257) ExitProcess(84);
+    check_private_com();
     static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";
     unsigned written;
     if (!WriteFile(GetStdHandle(-11), success, sizeof(success) - 1, &written, 0) ||
