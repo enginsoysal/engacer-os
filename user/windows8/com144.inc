@@ -3,6 +3,33 @@ typedef struct apartment144 {struct apartment144*next;unsigned thread,model,coun
 static apartment144*apartments144;static lock142 apartment_lock144;static unsigned thread_cleanup144[16];
 static apartment144 *apartment_find144(unsigned thread){for(apartment144*p=apartments144;p;p=p->next)if(p->thread==thread)return p;return 0;}
 static int MS f_CoInitializeEx(void*reserved,unsigned flags){if(reserved||(flags&~14u))return(int)0x80070057u;unsigned thread=tid142(),model=flags&2;lock_enter142(&apartment_lock144);apartment144*p=apartment_find144(thread);if(p&&p->model!=model){lock_leave142(&apartment_lock144);return(int)0x80010106u;}if(p&&p->count==4096){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}int previous=p!=0;if(!p){p=calloc8(1,sizeof(*p));if(!p){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}p->thread=thread;p->model=model;p->next=apartments144;apartments144=p;}++p->count;lock_leave142(&apartment_lock144);return previous;}
+#ifdef ENGINE_M14
+static int MS f_CoWaitForMultipleHandles(unsigned flags,unsigned timeout,unsigned count,
+                                         const HANDLE *handles,unsigned *index){
+ if(!index||sys8(W8_SYS_ACCESS,(uintptr_t)index,sizeof(*index),2,0,0))
+  return (int)0x80070057u;
+ *index=0;
+ if(!handles||(flags&~31u)||count>32)return (int)0x80070057u;
+ if(!count)return (int)0x80010120u;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)handles,count*sizeof(*handles),1,0,0))
+  return (int)0x80070057u;
+ lock_enter142(&apartment_lock144);
+ apartment144 *apartment=apartment_find144(tid142());
+ unsigned sta=apartment&&apartment->model==2;
+ lock_leave142(&apartment_lock144);
+ /* Window-message dispatch requires the STA modal loop. */
+ if(sta&&(flags&16))return (int)0x80004001u;
+ f_SetErrorInfo(0,0);
+ unsigned status=f_WaitForMultipleObjectsEx(count,handles,flags&1,timeout,(flags&2)!=0);
+ *index=status;
+ if(status==258)return (int)0x80010115u;
+ if(status==UINT32_MAX){
+  unsigned error=f_GetLastError();
+  return error?(int)(0x80070000u|(error&65535u)):(int)0x80004005u;
+ }
+ return 0;
+}
+#endif
 static int MS f_CoInitialize(void*reserved){return f_CoInitializeEx(reserved,2);}
 static void drop_release144(ui_window_runtime144*w){lock_enter142(&ui_lock144);void*object=w->drop_target;unsigned pending=w->drop_pending;w->drop_target=0;w->drop_pending=0;lock_leave142(&ui_lock144);if(object&&!pending){void**vtable=*(void***)object;((unsigned(MS*)(void*))vtable[2])(object);}}
 static void apartment_targets144(unsigned thread){for(;;){ui_window_runtime144*chosen=0;lock_enter142(&ui_lock144);for(ui_window_runtime144*w=ui_runtime_windows144;w;w=w->next)if(w->thread==thread&&w->drop_target&&!w->drop_pending){chosen=w;break;}lock_leave142(&ui_lock144);if(!chosen)break;drop_release144(chosen);}}

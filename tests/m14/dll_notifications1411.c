@@ -1079,6 +1079,15 @@ static void check_private_com(void){
         if(path[i]!=registered[i])ExitProcess(364);
     free_string(registered);
     uninitialize();
+    int (*wait)(unsigned,unsigned,unsigned,const Handle *,unsigned *)=
+        GetProcAddress(ole,"CoWaitForMultipleHandles");
+    Handle events[]={CreateEventW(0,1,0,0),CreateEventW(0,1,1,0)};
+    unsigned index=0;
+    if(!wait||!events[0]||!events[1]||initialize(0,0)<0||
+       wait(0,0,2,events,&index)||index!=1)ExitProcess(369);
+    if(wait(1,0,2,events,&index)!=(int)0x80010115u||index!=258||
+       !CloseHandle(events[0])||!CloseHandle(events[1]))ExitProcess(370);
+    uninitialize();
     static const char pass[]="M1411_PRIVATE_COM_ACTIVATION_PASS\n";
     unsigned written;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&written,0)||written!=sizeof(pass)-1)
