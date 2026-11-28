@@ -82,7 +82,7 @@ def notification_probe(out):
                "CreateFileMappingW MapViewOfFile MapViewOfFileEx FlushViewOfFile UnmapViewOfFile "
                "SearchPathW GetNLSVersionEx GetSystemDefaultLCID SetNamedPipeHandleState TransactNamedPipe "
                "CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatus "
-               "GetThreadLocale SetThreadLocale FlushProcessWriteBuffers ProcessIdToSessionId "
+               "GetThreadLocale SetThreadLocale GetLocaleInfoW FlushProcessWriteBuffers ProcessIdToSessionId "
                "GetOverlappedResult DeleteFileW SetThreadContext GetThreadContext GetEnabledXStateFeatures InitializeContext "
                "SetXStateFeaturesMask GetXStateFeaturesMask CopyContext GetThreadPriority SetThreadPriority SignalObjectAndWait "
                "IsThreadAFiber GetThreadTimes QueryThreadCycleTime Beep RtlCaptureContext RtlRestoreContext "

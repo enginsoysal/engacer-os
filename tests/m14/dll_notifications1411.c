@@ -844,7 +844,17 @@ static unsigned locale_worker(void *unused){
         ExitProcess(230);
     return 0;
 }
+__declspec(dllimport) int GetLocaleInfoW(unsigned,unsigned,uint16_t *,int);
 static void check_thread_locale(void){
+    uint16_t language[5];
+    unsigned numeric=0;
+    if(GetLocaleInfoW(0x7f,1,0,0)!=5||
+       GetLocaleInfoW(0x7f,1,language,4)||GetLastError()!=122||
+       GetLocaleInfoW(0x7f,1,language,5)!=5||
+       language[0]!=u'0'||language[1]!=u'0'||language[2]!=u'7'||
+       language[3]!=u'f'||language[4]||
+       GetLocaleInfoW(0x7f,0x20000001u,(uint16_t *)&numeric,2)!=2||numeric!=0x7f)
+        ExitProcess(293);
     unsigned initial=GetThreadLocale();
     if(initial!=GetUserDefaultLCID()||!SetThreadLocale(0x7f)||GetThreadLocale()!=0x7f)
         ExitProcess(231);
