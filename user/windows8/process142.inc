@@ -168,6 +168,15 @@ static int MS f_InitializeContext(void *buffer,unsigned flags,w8_context142 **co
  return 1;
 }
 
+static void *MS f_LocateXStateFeature(const w8_context142 *context,unsigned feature,
+                                    unsigned *length){
+ (void)context;
+ (void)feature;
+ (void)length;
+ // InitializeContext clears CONTEXT_XSTATE because only FXSAVE is supported.
+ return 0;
+}
+
 static int MS f_SetXStateFeaturesMask(w8_context142 *context,uint64_t features){
  if(!context||(features&~f_GetEnabledXStateFeatures())){last8(87);return 0;}
  if(sys8(W8_SYS_ACCESS,(uintptr_t)&context->flags,sizeof(context->flags),3,0,0)){

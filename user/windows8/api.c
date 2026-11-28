@@ -490,6 +490,15 @@ static int MS f_WriteFile(HANDLE h,const void*in,unsigned size,unsigned*written,
  unsigned total=0;while(total<size){unsigned count=size-total;if(count>4096)count=4096;int64_t n=file_api143(h,2,(uint64_t)(uintptr_t)((const uint8_t*)in+total),count);if(n<0){*written=total;return 0;}total+=(unsigned)n;}
  if(!size&&file_api143(h,2,(uint64_t)(uintptr_t)in,0)<0)return 0;*written=total;return 1;
 }
+#ifdef ENGINE_M14
+static int MS f_CancelIoEx(HANDLE handle,const overlapped143 *overlapped){
+ (void)overlapped;
+ if(!f_GetFileType(handle))return 0;
+ // The current file operations complete inline, leaving no pending request.
+ last8(1168);
+ return 0;
+}
+#endif
 static unsigned MS f_SetFilePointer(HANDLE h,int32_t low,int32_t*high,unsigned method){
  int64_t offset=high?(int64_t)(((uint64_t)(uint32_t)*high<<32)|(uint32_t)low):(int64_t)low;
  int64_t result=file_api143(h,3,(uint64_t)offset,method);if(result<0)return UINT32_MAX;if(high)*high=(int32_t)((uint64_t)result>>32);last8(0);return (unsigned)result;
@@ -1853,7 +1862,7 @@ static const api8 api8_table[]={
  API8(FlushProcessWriteBuffers,1),API8(ProcessIdToSessionId,1),
  API8(GetOverlappedResult,1),
  API8(SetThreadContext,1),API8(GetThreadContext,1),API8(GetEnabledXStateFeatures,1),
- API8(InitializeContext,1),API8(SetXStateFeaturesMask,1),API8(GetXStateFeaturesMask,1),
+ API8(InitializeContext,1),API8(LocateXStateFeature,1),API8(SetXStateFeaturesMask,1),API8(GetXStateFeaturesMask,1),
  API8(CopyContext,1),
  API8(GetThreadPriority,1),API8(SetThreadPriority,1),
  API8(SignalObjectAndWait,1),
@@ -1915,7 +1924,7 @@ static const api8 api8_table[]={
  API8(SleepConditionVariableCS,1),API8(SleepConditionVariableSRW,1),
  API8(GetActiveProcessorGroupCount,1),API8(GetCurrentProcessorNumberEx,1),
  API8(GetLogicalProcessorInformationEx,1),API8(GetThreadGroupAffinity,1),API8(GetProcessGroupAffinity,1),
- API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateFileMappingA,1),
+ API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateFileMappingA,1),API8(CancelIoEx,1),
  API8(RtlInstallFunctionTableCallback,1),API8(RtlDeleteFunctionTable,1),
  API8(RtlAddFunctionTable,1),API8(RtlAddFunctionTable,30),
  API8(FlsGetValue2,1),API8(GetTempPath2W,1),API8(GetSystemTimePreciseAsFileTime,1),
