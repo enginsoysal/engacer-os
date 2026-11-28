@@ -58,6 +58,11 @@ static unsigned MS f_WaitForMultipleObjects(unsigned count,const HANDLE*handles,
  if(!count||count>32||!handles){last8(87);return UINT32_MAX;}w8_wait_request142 request={.count=count,.all=all!=0,.timeout=timeout};memcpy(request.handles,handles,count*8);int64_t result=(int64_t)sys8(W8_SYS_WAIT_OBJECTS,(uint64_t)&request,0,0,0,0);if(result<0){last8((unsigned)-result);return UINT32_MAX;}return (unsigned)result;
 }
 static unsigned MS f_WaitForSingleObject(HANDLE handle,unsigned timeout){return f_WaitForMultipleObjects(1,&handle,0,timeout);}
+static unsigned MS f_WaitForMultipleObjectsEx(unsigned count,const HANDLE *handles,
+                                              int all,unsigned timeout,int alertable){
+ if(alertable){last8(50);return UINT32_MAX;}
+ return f_WaitForMultipleObjects(count,handles,all,timeout);
+}
 #ifdef ENGINE_M14
 static int iocp_handle1411(HANDLE);
 static int iocp_close1411(HANDLE);
