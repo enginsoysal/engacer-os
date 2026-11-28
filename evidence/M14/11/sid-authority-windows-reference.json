@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "scope": "Compare actual SID serialization with Windows; no vendor application execution.",
+  "checks": 30,
+  "differences": [],
+  "sources": {
+    "user/windows8/sid148.inc": "8e376846b2ec4ca8bec1c6cb5b665bd3f221aa1b6e6a9a2e9ae2942eb60abf1c",
+    "tests/m14/sid148_host.c": "5224530c066582ab97850dd10ff0a2e4d1cf5c1952d6b9868d72a5ef461603a9",
+    "tests/m14/sid148_host.py": "098328c1000a032b5dd1485cff4ca66258673090ec26c32da5e5089293f2d222"
+  }
+}
