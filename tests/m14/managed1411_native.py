@@ -367,6 +367,7 @@ def main():
     assert hashlib.sha256(framework_shim).hexdigest() == (
         "07f1ea065c452d37da2ad56ce505184e41947c42a560d8235276e0fb8b758701"), (
             "The IAT trace offsets require the recorded Windows Framework shim")
+    registry_timed_out = False
     with boot("framework-registry") as guest:
         pointer = desktop(guest)
         start = len(guest.log())
@@ -377,14 +378,15 @@ def main():
                 break
             time.sleep(.1)
         else:
-            raise TimeoutError("Private Framework registry probe did not exit")
-        pointer.drain()
+            registry_timed_out = True
+        if not registry_timed_out:
+            pointer.drain()
         registry_state, registry_message, registry_output = output(guest)
+        (out / "framework-registry-serial.log").write_text(guest.log(), encoding="utf-8")
         assert "M1411_PRIVATE_FRAMEWORK_INSTALL_ROOT_PASS" in registry_output, (
             registry_state, registry_message, registry_output)
         assert "Invalid frame establishment operation." not in registry_output, registry_output
         assert "SHLWAPI.dll symbol: UrlIsW" not in registry_output, registry_output
-        (out / "framework-registry-serial.log").write_text(guest.log(), encoding="utf-8")
 
     notify_dll, notify_app = notification_probe(out)
     volume = StoppedDisk(disk, library())
@@ -425,7 +427,8 @@ def main():
               "framework_hosting_output": host_output,
               "framework_policy_seeded": "--framework-policy" in sys.argv,
               "framework_environment_selected": "--framework-env" in sys.argv,
-              "framework_registry_exit_status": registry_state[2],
+              "framework_registry_exit_status": None if registry_timed_out else registry_state[2],
+              "framework_registry_timed_out": registry_timed_out,
               "framework_registry_output": registry_output,
               "framework_runtime_start_requested": "--framework-start" in sys.argv,
               "framework_system_shim": "--framework-system-shim" in sys.argv,
@@ -443,11 +446,14 @@ def main():
         report["framework_private_gac"] = {gac_identity.as_posix(): hashlib.sha256(gac_core).hexdigest()}
     if managed_method:
         report["managed_method_passed"] = (
-            registry_state[2] == 0 and "M1411_MANAGED_METHOD_PASS" in registry_output)
+            not registry_timed_out and registry_state[2] == 0 and
+            "M1411_MANAGED_METHOD_PASS" in registry_output)
         report["passed"] = report["managed_method_passed"]
     result = json.dumps(report, indent=2) + "\n"
     (out / "results.json").write_text(result, encoding="utf-8")
     print(result, end="")
+    if registry_timed_out:
+        raise TimeoutError("Private Framework invocation timed out. The report includes live guest output.")
     if managed_method and not report["managed_method_passed"]:
         raise AssertionError((registry_state, registry_message, registry_output))
 
