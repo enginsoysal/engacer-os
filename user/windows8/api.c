@@ -985,6 +985,59 @@ static unsigned url_scheme_end1411(const WCHAR *url,unsigned length){
  }
  return 0;
 }
+static int MS f_PathCreateFromUrlW(const WCHAR *url,WCHAR *out,unsigned *capacity,unsigned flags){
+ if(!url||!out||!capacity||flags)return (int)0x80070057u;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)capacity,sizeof(*capacity),3,0,0))
+  return (int)0x80004003u;
+ unsigned length=url_bounded_length1411(url);
+ if(length<8||length>=2084||lower8(url[0])!='f'||lower8(url[1])!='i'||
+    lower8(url[2])!='l'||lower8(url[3])!='e'||url[4]!=':')
+  return (int)0x80070057u;
+ unsigned start=5;
+ while(start<length&&url_separator1411(url[start]))++start;
+ if(start==7&&length-start>=10){
+  static const char host[]="localhost";
+  unsigned i=0;
+  while(i<9&&lower8(url[start+i])==host[i])++i;
+  if(i==9&&url_separator1411(url[start+9]))start+=10;
+ }
+ if(start>15||length-start<3||lower8(url[start])<'a'||lower8(url[start])>'z'||
+    url[start+1]!=':'||!url_separator1411(url[start+2]))
+  return (int)0x80070057u;
+ WCHAR path[2084];
+ unsigned used=0;
+ for(unsigned i=start;i<length;){
+  WCHAR ch=url[i++];
+  if(ch=='?'||ch=='#')return (int)0x80070057u;
+  if(ch!='%'){
+   path[used++]=ch=='/'?'\\':ch;
+   continue;
+  }
+  char encoded[2084];
+  unsigned count=0;
+  do{
+   if(length-i<2)return (int)0x80070057u;
+   int high=url_hex1411(url[i]),low=url_hex1411(url[i+1]);
+   if(high<0||low<0||(!high&&!low))return (int)0x80070057u;
+   encoded[count++]=(char)((high<<4)|low);
+   i+=2;
+   if(i==length||url[i]!='%')break;
+   ++i;
+  }while(1);
+  encoded[count]=0;
+  int decoded=utf8_to16(encoded,path+used,2084-used);
+  if(decoded<0)return (int)0x80070057u;
+  for(int j=0;j<decoded;++j)if(path[used+(unsigned)j]=='/')path[used+(unsigned)j]='\\';
+  used+=(unsigned)decoded;
+ }
+ path[used]=0;
+ if(*capacity<=used){*capacity=used+1;return (int)0x80004003u;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,(used+1)*sizeof(*out),2,0,0))
+  return (int)0x80004003u;
+ memcpy(out,path,(used+1)*sizeof(*out));
+ *capacity=used;
+ return 0;
+}
 static int MS f_UrlCombineW(const WCHAR *base,const WCHAR *relative,WCHAR *out,
                             unsigned *capacity,unsigned flags){
  unsigned a=url_bounded_length1411(base),b=url_bounded_length1411(relative);
@@ -1725,7 +1778,7 @@ static const api8 api8_table[]={
  API8(SearchPathW,1),
  API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),
 #endif
- API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
+ API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),
