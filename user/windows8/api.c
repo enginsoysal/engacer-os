@@ -986,6 +986,52 @@ static unsigned url_scheme_end1411(const WCHAR *url,unsigned length){
  }
  return 0;
 }
+static int MS f_UrlEscapeW(const WCHAR *url,WCHAR *out,unsigned *capacity,unsigned flags){
+ const unsigned spaces=0x04000000u,extra=0x02000000u,percent=0x1000u,segment=0x2000u;
+ if(!url||!out||!capacity)return (int)0x80070057u;
+ if((flags&~(spaces|extra|percent|segment))||
+    ((flags&spaces)&&(flags&(percent|segment)))||((flags&segment)&&(flags&extra)))
+  return (int)0x80070057u;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)capacity,sizeof(*capacity),3,0,0))
+  return (int)0x80004003u;
+ unsigned length=url_bounded_length1411(url);
+ if(length>=2084)return (int)0x80070057u;
+ static const WCHAR hex[]=u"0123456789ABCDEF";
+ WCHAR escaped[6260];
+ unsigned used=0,start=0,query=0;
+ unsigned file=!(flags&(spaces|segment))&&length>=5&&lower8(url[0])=='f'&&
+               lower8(url[1])=='i'&&lower8(url[2])=='l'&&lower8(url[3])=='e'&&url[4]==':';
+ if(file){
+  while(start+5<length&&url_separator1411(url[start+5]))++start;
+  unsigned slash=start;
+  start+=5;
+  if(length-start>=3&&url[start+1]==':'&&url_separator1411(url[start+2]))slash=3;
+  memcpy(escaped,u"file:",5*sizeof(*escaped));used=5;
+  for(unsigned i=0;i<slash;++i)escaped[used++]='/';
+ }
+ for(unsigned i=start;i<length;++i){
+  WCHAR ch=url[i];
+  if(!(flags&segment)&&(ch=='?'||(!file&&ch=='#')))query=1;
+  unsigned encode=0;
+  if(flags&spaces)encode=ch==' '&&(!(flags&extra)||!query);
+  else if(!query){
+   if(file&&ch=='\\')ch='/';
+   encode=ch<=' '||(ch>=127&&ch<=255)||ch=='^'||ch=='&'||ch=='\x60'||
+          ch=='{'||ch=='}'||ch=='|'||ch==']'||ch=='['||ch=='"'||ch=='<'||
+          ch=='>'||ch=='\\'||(ch=='%'&&(flags&percent))||(file&&ch=='#')||
+          ((flags&segment)&&(ch=='/'||ch=='?'||ch=='#'));
+  }
+  if(!encode){escaped[used++]=ch;continue;}
+  escaped[used++]='%';escaped[used++]=hex[ch>>4];escaped[used++]=hex[ch&15];
+ }
+ escaped[used]=0;
+ if(*capacity<=used){*capacity=used+1;return (int)0x80004003u;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,(used+1)*sizeof(*out),2,0,0))
+  return (int)0x80004003u;
+ memcpy(out,escaped,(used+1)*sizeof(*out));
+ *capacity=used;
+ return 0;
+}
 static int MS f_PathCreateFromUrlW(const WCHAR *url,WCHAR *out,unsigned *capacity,unsigned flags){
  if(!url||!out||!capacity||flags)return (int)0x80070057u;
  if(sys8(W8_SYS_ACCESS,(uintptr_t)capacity,sizeof(*capacity),3,0,0))
@@ -1781,7 +1827,7 @@ static const api8 api8_table[]={
  API8(SearchPathW,1),
  API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),
 #endif
- API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(CoInternetGetSession,22),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
+ API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(UrlEscapeW,20),API8(CoInternetGetSession,22),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),
