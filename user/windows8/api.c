@@ -995,13 +995,14 @@ static int MS f_PathCreateFromUrlW(const WCHAR *url,WCHAR *out,unsigned *capacit
   return (int)0x80070057u;
  unsigned start=5;
  while(start<length&&url_separator1411(url[start]))++start;
+ if(start>8)return (int)0x80070057u;
  if(start==7&&length-start>=10){
   static const char host[]="localhost";
   unsigned i=0;
   while(i<9&&lower8(url[start+i])==host[i])++i;
   if(i==9&&url_separator1411(url[start+9]))start+=10;
  }
- if(start>15||length-start<3||lower8(url[start])<'a'||lower8(url[start])>'z'||
+ if(length-start<3||lower8(url[start])<'a'||lower8(url[start])>'z'||
     url[start+1]!=':'||!url_separator1411(url[start+2]))
   return (int)0x80070057u;
  WCHAR path[2084];
