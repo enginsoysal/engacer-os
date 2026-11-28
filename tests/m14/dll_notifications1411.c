@@ -807,6 +807,21 @@ static int bind_result(FileProtocolSink *sink,int status,unsigned error,const ui
     ++sink->result;
     return 0;
 }
+static void check_url_escape(void){
+    typedef int (*Escape)(const uint16_t *,uint16_t *,unsigned *,unsigned);
+    Handle shlwapi=GetModuleHandleW(u"shlwapi.dll");
+    Escape escape=(Escape)GetProcAddress(shlwapi,"UrlEscapeW");
+    static const uint16_t path[]=u"file:/C:/Program Files/a%20&.dll";
+    static const uint16_t expected[]=u"file:///C:/Program%20Files/a%2520%26.dll";
+    const unsigned needed=sizeof(expected)/sizeof(expected[0]);
+    uint16_t output[80];
+    unsigned capacity=4;
+    if(!escape||escape(path,output,&capacity,0x1000)!=(int)0x80004003u||capacity!=needed)
+        ExitProcess(308);
+    capacity=sizeof(output)/sizeof(output[0]);
+    if(escape(path,output,&capacity,0x1000)||capacity!=needed-1)ExitProcess(309);
+    for(unsigned i=0;i<needed;++i)if(output[i]!=expected[i])ExitProcess(310);
+}
 static void check_file_url_binding(void){
     typedef int (*GetSession)(unsigned,void **,unsigned);
     typedef int (*Create)(void *,void *,const uint16_t *,void *,void **,void **,unsigned);
@@ -1267,6 +1282,7 @@ void entry(void) {
     check_mapping_flush();
     check_image_mapping();
     check_file_url_binding();
+    check_url_escape();
     check_disk_space();
     check_calendar_query();
     check_calendar_enumeration();
