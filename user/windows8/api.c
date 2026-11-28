@@ -1162,8 +1162,41 @@ static void *MS f_RtlPcToFileHeader(const void *address,void **image){
  pe8_module_handle1411(0,(uintptr_t)address,6,0,&base);
  return *image=(void*)(uintptr_t)base;
 }
+#ifdef ENGINE_M14
+static unsigned provider_misses1411;
+static void provider_miss1411(const char *library,const char *name){
+ if((uintptr_t)name<65536)return;
+ unsigned seen=__atomic_load_n(&provider_misses1411,__ATOMIC_RELAXED);
+ if(seen>=24||!__atomic_compare_exchange_n(&provider_misses1411,&seen,seen+1,
+                                          0,__ATOMIC_RELAXED,__ATOMIC_RELAXED))return;
+ char symbol[97];
+ unsigned i=0;
+ for(;i<sizeof(symbol)-1;++i){
+  uintptr_t address=(uintptr_t)name+i;
+  if(address<(uintptr_t)name||sys8(W8_SYS_ACCESS,address,1,1,0,0))break;
+  char c=*(const char *)address;
+  if(c<33||c>126)break;
+  symbol[i]=c;
+ }
+ symbol[i]=0;
+ print8("Unavailable provider export: ");print8(library);
+ print8("!");print8(symbol);print8("\n");
+}
+#endif
 static void *MS f_GetProcAddress(HANDLE module,const char*name){
- if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){void*p=resolve8(provider_names145[(module-0x70000000)/65536],(uintptr_t)name<65536?0:name,(uintptr_t)name<65536?(unsigned)(uintptr_t)name:0);if(guard_address144(p)||guard_address145(p))p=0;if(!p)last8(127);return p;}
+ if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){
+  const char *library=provider_names145[(module-0x70000000)/65536];
+  void *p=resolve8(library,(uintptr_t)name<65536?0:name,
+                   (uintptr_t)name<65536?(unsigned)(uintptr_t)name:0);
+  if(guard_address144(p)||guard_address145(p))p=0;
+  if(!p){
+#ifdef ENGINE_M14
+   provider_miss1411(library,name);
+#endif
+   last8(127);
+  }
+  return p;
+ }
 
  void*p=pe8_symbol(module,(uintptr_t)name<65536?0:name,(uintptr_t)name<65536?(unsigned)(uintptr_t)name:0);if(guard_address144(p)||guard_address145(p))p=0;if(!p)last8(127);return p;
 }
