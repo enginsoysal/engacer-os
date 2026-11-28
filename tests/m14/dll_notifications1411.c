@@ -216,6 +216,14 @@ static void check_heap(void) {
     Handle process = GetProcessHeap();
     Handle private_heap = HeapCreate(0, 4096, 0);
     if (!process || !private_heap) ExitProcess(51);
+    int (*query_heap)(Handle,unsigned,void *,uint64_t,uint64_t *)=
+        GetProcAddress(GetModuleHandleW(u"kernel32.dll"),"HeapQueryInformation");
+    uint64_t required=0;
+    unsigned mode=~0u;
+    if(!query_heap||query_heap(private_heap,0,0,0,&required)||GetLastError()!=122||required!=4||
+       !query_heap(private_heap,0,&mode,sizeof(mode),&required)||mode||
+       !query_heap(process,1,&mode,sizeof(mode),&required)||mode!=1)
+        ExitProcess(339);
     void *a = HeapAlloc(process, 0, 64);
     void *b = HeapAlloc(private_heap, 0, 64);
     void *c = HeapAlloc(private_heap, 0, 8192);

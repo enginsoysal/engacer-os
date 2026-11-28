@@ -138,6 +138,25 @@ static int MS f_HeapSetInformation(HANDLE handle,unsigned information,const void
  enable_heap_termination1411();
  return 1;
 }
+static int MS f_HeapQueryInformation(HANDLE handle,unsigned information,void *out,size_t bytes,
+                                     size_t *required){
+ if(information>1){last8(87);return 0;}
+ lock_enter142(&heap_api_lock148);
+ unsigned valid=handle==PROCESS_HEAP144||heap_find148(handle)!=0;
+ lock_leave142(&heap_api_lock148);
+ if(!valid){last8(6);return 0;}
+ if(required&&sys8(W8_SYS_ACCESS,(uintptr_t)required,sizeof(*required),2,0,0)){
+  last8(998);return 0;
+ }
+ if(required)*required=sizeof(unsigned);
+ if(bytes<sizeof(unsigned)){last8(122);return 0;}
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(unsigned),2,0,0)){
+  last8(998);return 0;
+ }
+ unsigned value=information?heap_termination_enabled1411():0;
+ memcpy(out,&value,sizeof(value));
+ return 1;
+}
 static int MS f_HeapValidate(HANDLE handle,unsigned flags,const void *pointer){
  if(flags&~1u)return 0;
  if(handle==PROCESS_HEAP144)return validate_process_heap1411(pointer);

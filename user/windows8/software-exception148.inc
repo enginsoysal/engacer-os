@@ -10,6 +10,11 @@ NORETURN void exception_resume148(w8_context142*context){
 }
 static NORETURN void MS f_RtlUnwindEx(uint64_t target,uint64_t ip,w8_exception_record142*record,uint64_t value,w8_context142*context,uint64_t history){pe8_rtl_unwind148(target,ip,record,value,context,history);}
 #ifdef ENGINE_M14
+static NORETURN void MS f_RtlUnwind(uint64_t target,uint64_t ip,w8_exception_record142 *record,
+                                    uint64_t value){
+ _Alignas(16) w8_context142 context;
+ pe8_rtl_unwind148(target,ip,record,value,&context,0);
+}
 static NORETURN void MS f_RtlRestoreContext(w8_context142 *context,const w8_exception_record142 *record){
  if(record){
   if(sys8(W8_SYS_ACCESS,(uintptr_t)record,sizeof(*record),1,0,0))

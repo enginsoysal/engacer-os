@@ -551,6 +551,16 @@ static int MS f_GetDiskFreeSpaceA(const char *root,unsigned *sectors,unsigned *b
  return f_GetDiskFreeSpaceW(root?wide:0,sectors,bytes,free,total);
 }
 static unsigned MS f_GetLogicalDriveStringsW(unsigned cap,WCHAR*out){if(cap<5)return 5;out[0]='C';out[1]=':';out[2]='\\';out[3]=out[4]=0;return 4;}
+#ifdef ENGINE_M14
+static unsigned MS f_GetLogicalDrives(void){return 1u<<2;}
+static unsigned MS f_GetDriveTypeW(const WCHAR *root){
+ if(!root)return 3;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)root,3*sizeof(*root),1,0,0))return 1;
+ if((root[0]!='C'&&root[0]!='c')||root[1]!=':')return 1;
+ if(!root[2])return 3;
+ return root[2]=='\\'&&!sys8(W8_SYS_ACCESS,(uintptr_t)(root+3),sizeof(*root),1,0,0)&&!root[3]?3:1;
+}
+#endif
 typedef struct {unsigned live,index,single,stream,generation;char folder[256],pattern[256];w8_file_info item;} find8;
 static find8 finds8[16];static lock142 find_lock143;static unsigned find_generation143;
 static HANDLE find_token143(unsigned slot){return UINT64_C(0xe0000000)|((uint64_t)finds8[slot].generation<<4)|slot;}
@@ -1415,6 +1425,12 @@ static HANDLE MS f_LoadLibraryW(const WCHAR*name){return f_LoadLibraryExW(name,0
 static HANDLE MS f_LoadLibraryExA(const char*name,HANDLE file,unsigned flags){WCHAR wide[256];if(!name){last8(87);return 0;}if(!f_MultiByteToWideChar(0,8,name,-1,wide,256))return 0;return f_LoadLibraryExW(wide,file,flags);}
 static HANDLE MS f_LoadLibraryA(const char*name){WCHAR wide[256];if(utf8_to16(name,wide,256)<0)return 0;return f_LoadLibraryW(wide);}
 static int MS f_FreeLibrary(HANDLE module){for(unsigned id=1;id<PROVIDERS145;++id)if(module==0x70000000+id*0x10000)return 1;if(pe8_release(module))return 1;last8(6);return 0;}
+#ifdef ENGINE_M14
+static NORETURN void MS f_FreeLibraryAndExitThread(HANDLE module,unsigned code){
+ f_FreeLibrary(module);
+ f_ExitThread(code);
+}
+#endif
 static unsigned MS f_GetModuleFileNameW(HANDLE module,WCHAR*out,unsigned cap){if(!cap||!out){last8(87);return 0;}const char*path=pe8_path(module?module:pe8_main());if(!path){last8(126);return 0;}char win[512];winpath8(path,win,512);WCHAR wide[512];int n=utf8_to16(win,wide,512);if(n<0){last8(206);return 0;}if((unsigned)n>=cap){widecopy8(out,wide,cap);last8(122);return cap;}widecopy8(out,wide,cap);return (unsigned)n;}
 static unsigned MS f_GetModuleFileNameA(HANDLE module,char*out,unsigned cap){WCHAR wide[512];unsigned n=f_GetModuleFileNameW(module,wide,512);if(!n)return 0;char value[1024];if(utf16_to8(wide,value,1024)<0)return 0;unsigned bytes=len8(value);if(cap<=bytes){copy8(out,value,cap);last8(122);return cap;}copy8(out,value,cap);return bytes;}
 #ifdef ENGINE_M14
@@ -1814,7 +1830,7 @@ static const api8 api8_table[]={
  API8(HeapCompact,1),API8(HeapWalk,1),
  API8(GetNumberOfConsoleInputEvents,1),API8(PeekConsoleInputA,1),API8(ReadConsoleInputW,1),
  API8(RtlInitializeCriticalSection,30),API8(RtlEnterCriticalSection,30),
- API8(RtlLeaveCriticalSection,30),API8(RtlDeleteCriticalSection,30),API8(RtlUnwindEx,30),
+ API8(RtlLeaveCriticalSection,30),API8(RtlDeleteCriticalSection,30),API8(RtlUnwindEx,30),API8(RtlUnwind,30),
  API8(vDbgPrintExWithPrefix,30),
  API8(RtlVirtualUnwind,30),API8(RtlLookupFunctionEntry,30),API8(RtlVirtualUnwind,1),API8(RtlLookupFunctionEntry,1),
  API8(VerSetConditionMask,30),
@@ -1863,6 +1879,7 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),
  API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),
+ API8(GetLogicalDrives,1),API8(GetDriveTypeW,1),API8(FreeLibraryAndExitThread,1),
  API8(PeekNamedPipe,1),API8(SetNamedPipeHandleState,1),API8(TransactNamedPipe,1),
  API8(CreateIoCompletionPort,1),API8(PostQueuedCompletionStatus,1),API8(GetQueuedCompletionStatus,1),
  API8(FlushViewOfFile,1),
@@ -1870,7 +1887,7 @@ static const api8 api8_table[]={
  API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),
 #endif
  API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(UrlEscapeW,20),API8(CoInternetGetSession,22),API8(CoInternetCreateSecurityManager,22),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
- API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
+ API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),API8(HeapQueryInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),
  API8(SHGetFolderPathW,10),API8(SHFileOperationW,10),
