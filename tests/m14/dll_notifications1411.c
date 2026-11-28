@@ -855,6 +855,16 @@ static void check_thread_locale(void){
        language[3]!=u'f'||language[4]||
        GetLocaleInfoW(0x7f,0x20000001u,(uint16_t *)&numeric,2)!=2||numeric!=0x7f)
         ExitProcess(293);
+    __declspec(dllimport) int ResolveLocaleName(const uint16_t *,uint16_t *,int);
+    __declspec(dllimport) int GetUserDefaultLocaleName(uint16_t *,int);
+    __declspec(dllimport) int GetUserPreferredUILanguages(unsigned,unsigned *,uint16_t *,unsigned *);
+    uint16_t name[7];
+    unsigned count=0,units=0;
+    if(ResolveLocaleName(u"en",name,7)!=6||name[3]!=u'U'||name[4]!=u'S'||
+       GetUserDefaultLocaleName(name,7)!=6||
+       !GetUserPreferredUILanguages(8,&count,0,&units)||count!=1||units!=7||
+       !GetUserPreferredUILanguages(8,&count,name,&units)||name[5]||name[6])
+        ExitProcess(294);
     unsigned initial=GetThreadLocale();
     if(initial!=GetUserDefaultLCID()||!SetThreadLocale(0x7f)||GetThreadLocale()!=0x7f)
         ExitProcess(231);
