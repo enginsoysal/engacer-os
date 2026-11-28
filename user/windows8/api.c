@@ -369,6 +369,7 @@ static int MS f_VariantCopy(void*out,const void*in){if(!out||!in)return (int)0x8
 #ifdef ENGINE_M14
 #include "ole-error1411.inc"
 #include "ole-array1411.inc"
+#include "ole-variant1411.inc"
 typedef struct {uint16_t reserved;uint8_t scale,sign;uint32_t high;uint64_t low;} decimal1411;
 static int MS f_VarCyFromDec(const decimal1411 *input,int64_t *out){
  if(!input||!out||sys8(W8_SYS_ACCESS,(uintptr_t)input,sizeof(*input),1,0,0)||
@@ -2040,6 +2041,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){
 #ifdef ENGINE_M14
  if(ordinal==228||(name&&equal8(name,"VarCyFromDec")))return f_VarCyFromDec;
+ if(ordinal==12||(name&&equal8(name,"VariantChangeType")))return f_VariantChangeType;
+ if(ordinal==147||(name&&equal8(name,"VariantChangeTypeEx")))return f_VariantChangeTypeEx;
  if(ordinal==200||(name&&equal8(name,"GetErrorInfo")))return f_GetErrorInfo;
  if(ordinal==201||(name&&equal8(name,"SetErrorInfo")))return f_SetErrorInfo;
  if(ordinal==202||(name&&equal8(name,"CreateErrorInfo")))return f_CreateErrorInfo;

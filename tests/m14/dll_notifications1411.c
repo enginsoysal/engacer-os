@@ -940,6 +940,22 @@ static void check_condition_variable(void){
     probe.release(&probe.lock);
     if(WaitForSingleObject(worker,4000)||!CloseHandle(worker))ExitProcess(347);
 }
+static void check_automation_variant(void){
+    typedef struct {uint16_t type,reserved[3];uint64_t value,extra;} Variant;
+    Handle ole=LoadLibraryA("oleaut32.dll");
+    int (*change)(Variant *,const Variant *,unsigned,uint16_t,uint16_t)=
+        GetProcAddress(ole,(const char *)(uintptr_t)147);
+    Variant source={.type=3,.value=128},target={.type=3,.value=777};
+    if(!change||change(&target,&source,0x409,0,16)!=(int)0x8002000au||
+       target.type!=3||target.value!=777)ExitProcess(365);
+    if(change(&target,&source,0x409,0,11)||target.type!=11||
+       (uint16_t)target.value!=65535)ExitProcess(366);
+    if(change(&target,&target,0x409,0,21)||target.type!=21||target.value!=UINT64_MAX)
+        ExitProcess(367);
+    source.value=0xffffffffu;
+    if(change(&target,&source,0x409,0,20)||target.type!=20||target.value!=UINT64_MAX)
+        ExitProcess(368);
+}
 static void check_automation_array(void){
     typedef struct {
         uint16_t dimensions,features;
@@ -1689,6 +1705,7 @@ void entry(void) {
     check_decimal_currency();
     check_automation_error_info();
     check_automation_array();
+    check_automation_variant();
     check_private_com();
     check_condition_variable();
     static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";
