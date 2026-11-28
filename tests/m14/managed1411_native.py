@@ -10,7 +10,7 @@ import replay7
 
 replay7.REPLACEMENTS.append(("EngacerOS-M14STAGE2", "EngacerOS-M14STAGE11"))
 sys.meta_path.insert(0, replay7.ReplayLoader())
-from inspect_native2 import ROOT, StoppedDisk, c, check, clone, library, output, t, ui
+from inspect_native2 import ROOT, StoppedDisk, c, check, clone, f, library, output, t, ui
 
 
 def optional_probe(out, compiler, source):
@@ -184,7 +184,8 @@ def main():
     framework_cpu = "max,x2apic=off,rdrand=on" if "--framework-rdrand" in sys.argv else None
 
     def boot(name):
-        extra = ["-cpu", framework_cpu] if framework_cpu and name == "framework-registry" else []
+        framework_run = name == "framework-registry" or name.startswith("framework-pair-")
+        extra = ["-cpu", framework_cpu] if framework_cpu and framework_run else []
         vm = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY",
                       resolution=(1920, 1080), ram=512, extra=extra)
         ui.s.normal_boot(vm)
@@ -304,21 +305,21 @@ def main():
         assert "Mapped original image: mscoree.dll" in shim_output, shim_output
         (out / "framework-serial.log").write_text(guest.log(), encoding="utf-8")
 
-    volume = StoppedDisk(disk, library())
-    try:
-        framework_dir = product + "/System"
+    framework_binary = (compiler.parent / "mscoreei.dll").read_bytes()
+
+    def provision_framework(volume, root):
+        framework_dir = root + "/System"
         for segment in ("Microsoft.NET", "Framework64", "v4.0.30319"):
             volume.mkdir(framework_dir)
             framework_dir += "/" + segment
         volume.mkdir(framework_dir)
         if "--framework-system-shim" in sys.argv or runtime_system_files:
-            system = product + "/System/System32"
+            system = root + "/System/System32"
             volume.mkdir(system)
             if "--framework-system-shim" in sys.argv:
                 volume.put(system + "/mscoree.dll", framework_shim)
             for name, binary in runtime_system_files.items():
                 volume.put(system + "/" + name, binary)
-        framework_binary = (compiler.parent / "mscoreei.dll").read_bytes()
         if runtime_files:
             assert hashlib.sha256(framework_binary).hexdigest() == (
                 "836ae4528b1ad06b2f1b79cc47b3c1966cde6f7a05bb1f3447cd358e9486ec47"), (
@@ -330,11 +331,15 @@ def main():
             volume.mkdir(framework_dir + "/Config")
             volume.put(framework_dir + "/Config/machine.config", machine_config)
         if gac_core is not None:
-            gac_dir = product + "/System/Microsoft.NET"
+            gac_dir = root + "/System/Microsoft.NET"
             for part in gac_identity.parts[:-1]:
                 gac_dir += "/" + part
                 volume.mkdir(gac_dir)
             volume.put(gac_dir + "/" + gac_identity.name, gac_core)
+
+    volume = StoppedDisk(disk, library())
+    try:
+        provision_framework(volume, product)
         volume.put(product + "/7z.exe", hosting_probe)
     finally:
         volume.close()
@@ -414,6 +419,89 @@ def main():
         assert "CP: \u00e9 \U0001f600" in notify_output, notify_output
         (out / "notify-serial.log").write_text(guest.log(), encoding="utf-8")
 
+    pair = None
+    if "--framework-pair" in sys.argv:
+        assert managed_method and runtime_files and registry_state[2] == 0
+        second = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+        package = "npp.8.9.9.1.Installer.x64.msi"
+        download = "/Users/Owner/Downloads/" + package
+        volume_lib = library()
+
+        def select(guest, pointer, path):
+            row = f.entries(guest)[path]["index"]
+            for _ in range(128):
+                if any(control[5] == 55000 + row for control in f.controls(guest)):
+                    pointer.desktop(55000 + row, True)
+                    return
+                pointer.desktop(54023, True)
+            raise AssertionError("Picker path missing: " + path)
+
+        def action(guest, pointer, control):
+            start = len(guest.log())
+            pointer.desktop(control, True, settle=False)
+            guest.wait("M8_JOB_DONE code=0x0000000000000000", start, 240)
+            pointer.drain()
+            status, message, console = output(guest)
+            assert status[2] == 0 and "M8_JOB_FAILED" not in guest.log()[start:], (status, message, console)
+            return console
+
+        def choose_product(guest, pointer, root):
+            pointer.desktop(12208, True)
+            entries = f.entries(guest)
+            roots = sorted((path for path in (product, second) if path in entries),
+                           key=lambda path: entries[path]["index"])
+            pointer.desktop(12200 + roots.index(root), True)
+
+        def run_managed(guest, pointer, root):
+            choose_product(guest, pointer, root)
+            pointer.desktop(12301, True)
+            select(guest, pointer, root + "/framework-probe.exe")
+            console = action(guest, pointer, 54011)
+            assert "M1411_MANAGED_METHOD_PASS" in console, console
+            return console
+
+        volume = StoppedDisk(disk, volume_lib)
+        try:
+            package_path = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / package
+            volume.put(download, package_path.read_bytes())
+        finally:
+            volume.close()
+        with boot("framework-pair-install") as guest:
+            pointer = desktop(guest)
+            pointer.desktop(12013, True)
+            assert c.flag(guest, "picker12") == 9
+            pointer.desktop(54019, True)
+            c.key(guest, "ctrl", "a")
+            c.type_text(guest, "/Users/Owner/Downloads")
+            c.key(guest, "ret")
+            pointer.drain()
+            select(guest, pointer, download)
+            pointer.desktop(54011, True)
+            assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)
+            pointer.desktop(12001, True)
+            action(guest, pointer, 12003)
+            assert second + "/product.bin" in f.entries(guest)
+        volume = StoppedDisk(disk, volume_lib)
+        try:
+            provision_framework(volume, second)
+            provision_registry(volume, second, "--framework-policy" in sys.argv)
+            volume.put(second + "/mscoree.dll", framework_shim)
+            volume.put(second + "/Managed.dll", dll)
+            for root in (product, second):
+                volume.put(root + "/framework-probe.exe", registry_probe)
+        finally:
+            volume.close()
+        with boot("framework-pair-run") as guest:
+            pointer = desktop(guest)
+            pair = {"app_a": run_managed(guest, pointer, product),
+                    "app_b": run_managed(guest, pointer, second)}
+            choose_product(guest, pointer, product)
+            pointer.desktop(12002, True)
+            action(guest, pointer, 12003)
+            assert product + "/product.bin" not in f.entries(guest)
+        with boot("framework-pair-reboot") as guest:
+            pair["app_b_after_removal_and_reboot"] = run_managed(guest, desktop(guest), second)
+
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],
               "iso_sha256": meta["artifacts"]["EngacerOS-M14STAGE11.iso"]["sha256"],
               "observer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -453,6 +541,8 @@ def main():
             not registry_timed_out and registry_state[2] == 0 and
             "M1411_MANAGED_METHOD_PASS" in registry_output)
         report["passed"] = report["managed_method_passed"]
+    if pair is not None:
+        report["framework_pair"] = pair
     result = json.dumps(report, indent=2) + "\n"
     (out / "results.json").write_text(result, encoding="utf-8")
     print(result, end="")
