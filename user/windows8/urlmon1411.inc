@@ -79,6 +79,18 @@ static int MS urlmon_hold1411(urlmon_protocol1411 *protocol,unsigned options){
  return protocol->file?0:(int)0x80070006u;
 }
 static int MS urlmon_unlock1411(urlmon_protocol1411 *protocol){return urlmon_hold1411(protocol,0);}
+static int urlmon_local_path1411(const WCHAR *url,WCHAR out[260],unsigned *units){
+ unsigned length=url_bounded_length1411(url);
+ unsigned drive=length>=3&&length<2084?lower8(url[0]):0;
+ if(drive<'a'||drive>'z'||url[1]!=':'||!url_separator1411(url[2]))
+  return f_PathCreateFromUrlW(url,out,units,0);
+ if(length>=260)return (int)0x800700ceu;
+ out[0]=(WCHAR)(drive-u'a'+u'A');
+ for(unsigned i=1;i<length;++i)out[i]=url[i]=='/'?'\\':url[i];
+ out[length]=0;
+ *units=length;
+ return 0;
+}
 static int urlmon_trace1411(const char *operation,const WCHAR *url,int status){
  static unsigned count;
  if(__atomic_fetch_add(&count,1,__ATOMIC_RELAXED)>=8)return status;
@@ -91,7 +103,10 @@ static int urlmon_trace1411(const char *operation,const WCHAR *url,int status){
  short_url[used]=0;
  char text[640];
  print8("URLMON ");print8(operation);print8(" result=");number8((unsigned)status);
- if(used&&utf16_to8(short_url,text,sizeof(text))>=0){print8(" URL=");print8(text);}
+ unsigned local=used>=3&&short_url[1]==':'&&url_separator1411(short_url[2]);
+ if(used>=5&&lower8(short_url[0])=='f'&&lower8(short_url[1])=='i'&&
+    lower8(short_url[2])=='l'&&lower8(short_url[3])=='e'&&short_url[4]==':')local=1;
+ if(local&&utf16_to8(short_url,text,sizeof(text))>=0){print8(" URL=");print8(text);}
  print8("\n");
  return status;
 }
@@ -107,7 +122,7 @@ static int MS urlmon_start1411(urlmon_protocol1411 *protocol,const WCHAR *url,vo
   if(sys8(W8_SYS_ACCESS,methods[i],1,5,0,0))return (int)0x80004003u;
  if(url){
   WCHAR path[260];unsigned units=260;
-  int status=f_PathCreateFromUrlW(url,path,&units,0);
+  int status=urlmon_local_path1411(url,path,&units);
   if(status)return urlmon_trace1411("Start path",url,status);
   if(wlen8(protocol->path)!=units||memcmp(protocol->path,path,(units+1)*sizeof(*path)))
    return urlmon_trace1411("Start URL mismatch",url,(int)0x80070057u);
@@ -147,7 +162,7 @@ static int MS urlmon_create_binding1411(urlmon_object1411 *session,void *context
  if(unknown)*unknown=0;
  if(outer)return (int)0x80040110u;
  WCHAR path[260];unsigned units=260;
- int status=f_PathCreateFromUrlW(url,path,&units,0);
+ int status=urlmon_local_path1411(url,path,&units);
  if(status)return urlmon_trace1411("CreateBinding path",url,status);
  urlmon_trace1411("CreateBinding",url,0);
  urlmon_protocol1411 *binding=alloc8(sizeof(*binding));
