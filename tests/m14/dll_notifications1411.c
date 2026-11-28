@@ -114,6 +114,20 @@ static unsigned worker(void *context) {
 }
 
 static void check_process_memory(void) {
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    void *(*alloc_numa)(Handle,void *,uint64_t,unsigned,unsigned,unsigned)=
+        GetProcAddress(kernel,"VirtualAllocExNuma");
+    Handle vm=OpenProcess(8,0,GetCurrentProcessId());
+    Handle no_vm=OpenProcess(0x400,0,GetCurrentProcessId());
+    if(!alloc_numa||!vm||!no_vm||
+       alloc_numa(no_vm,0,4096,0x3000,4,0)||GetLastError()!=5)ExitProcess(342);
+    if(alloc_numa(vm,0,4096,0x3000,4,65535)||GetLastError()!=87)ExitProcess(343);
+    volatile uint8_t *page=alloc_numa(vm,0,4096,0x3000,4,0);
+    if(!page||*page)ExitProcess(344);
+    *page=42;
+    if(*page!=42||!VirtualFree((void *)page,0,0x8000)||
+       !CloseHandle(vm)||!CloseHandle(no_vm))ExitProcess(345);
+
     uint64_t source = UINT64_C(0x6ed3ea663c7de3f2);
     uint64_t result = 0, bytes = 0;
     if (!ReadProcessMemory(GetCurrentProcess(), &source, &result, sizeof(source), &bytes) ||

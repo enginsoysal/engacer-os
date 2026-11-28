@@ -78,6 +78,15 @@ static void *virtual_allocate145(void*requested,size_t size,unsigned flags,unsig
 static void *MS f_VirtualAlloc(void *requested,size_t size,unsigned flags,unsigned protect){
  return virtual_allocate145(requested,size,flags,protect,0);
 }
+#ifdef ENGINE_M14
+static void *MS f_VirtualAllocExNuma(HANDLE process,void *requested,size_t size,
+                                     unsigned flags,unsigned protect,unsigned node){
+ if(node){last8(87);return 0;}
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,18,0,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return f_VirtualAlloc(requested,size,flags,protect);
+}
+#endif
 static unsigned MS f_GetWriteWatch(unsigned flags,void *base,size_t bytes,
                                    void **pages,size_t *count,unsigned *granularity){
  if(flags>1||!count||!granularity||

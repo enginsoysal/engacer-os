@@ -27,10 +27,10 @@ static int64_t query_process_space1411(unsigned pid){
  return -87;
 }
 static int64_t open_process148(unsigned pid,unsigned access,unsigned inherit){
- if(!pid)return -87;if(inherit||access&~0x101410u)return -50;
+ if(!pid)return -87;if(inherit||access&~0x101418u)return -50;
  int64_t target=query_process_space1411(pid);
  if(target<0)return target;
- if((access&0x10u)&&target!=active_space142)return -50;
+ if((access&0x18u)&&target!=active_space142)return -50;
  uint64_t handle=new_process_handle142(spaces142[target]->object,1);
  if(!handle)return -8;
  int slot=process_handle_slot142(handle);

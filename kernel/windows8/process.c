@@ -863,6 +863,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_PROCESSES148:{
 #ifdef ENGINE_M14
   if(b==17)return d||e?-87:process_wow64_status1411(a,c);
+  if(b==18)return c||d||e?-87:process_self_access1411(a,8);
 #endif
   if(b==15){
    if(e)return -87;
