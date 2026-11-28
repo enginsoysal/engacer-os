@@ -228,21 +228,34 @@ static int MS urlmon_map_zone1411(urlmon_object1411 *manager,const WCHAR *url,
  *zone=0;
  return urlmon_trace1411("MapUrlToZone",url,0);
 }
+#define URLMON_SECURITY_UNSUPPORTED(name) \
+ static int MS urlmon_security_##name##1411(void){ \
+  return urlmon_trace1411(#name,0,(int)0x80004001u); \
+ }
+URLMON_SECURITY_UNSUPPORTED(SetSecuritySite)
+URLMON_SECURITY_UNSUPPORTED(GetSecuritySite)
+URLMON_SECURITY_UNSUPPORTED(GetSecurityId)
+URLMON_SECURITY_UNSUPPORTED(ProcessUrlAction)
+URLMON_SECURITY_UNSUPPORTED(QueryCustomPolicy)
+URLMON_SECURITY_UNSUPPORTED(SetZoneMapping)
+URLMON_SECURITY_UNSUPPORTED(GetZoneMappings)
+#undef URLMON_SECURITY_UNSUPPORTED
 static const void *const urlmon_security_table1411[]={
  urlmon_security_query1411,urlmon_addref1411,urlmon_release1411,
- urlmon_unsupported1411,urlmon_unsupported1411,urlmon_map_zone1411,
- urlmon_unsupported1411,urlmon_unsupported1411,urlmon_unsupported1411,
- urlmon_unsupported1411,urlmon_unsupported1411
+ urlmon_security_SetSecuritySite1411,urlmon_security_GetSecuritySite1411,urlmon_map_zone1411,
+ urlmon_security_GetSecurityId1411,urlmon_security_ProcessUrlAction1411,
+ urlmon_security_QueryCustomPolicy1411,urlmon_security_SetZoneMapping1411,
+ urlmon_security_GetZoneMappings1411
 };
 static int MS f_CoInternetCreateSecurityManager(void *provider,void **output,unsigned reserved){
  if(!output||sys8(W8_SYS_ACCESS,(uintptr_t)output,sizeof(*output),2,0,0))
   return (int)0x80004003u;
  *output=0;
  if(reserved)return (int)0x80070057u;
- if(provider)return (int)0x80004001u;
+ if(provider)return urlmon_trace1411("CreateSecurityManager custom service provider",0,(int)0x80004001u);
  urlmon_object1411 *manager=alloc8(sizeof(*manager));
  if(!manager)return (int)0x8007000eu;
  *manager=(urlmon_object1411){urlmon_security_table1411,1};
  *output=manager;
- return 0;
+ return urlmon_trace1411("CreateSecurityManager",0,0);
 }
