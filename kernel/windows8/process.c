@@ -907,8 +907,31 @@ trap_frame *w8_trap(trap_frame*f){
   f->rax=(uint64_t)dispatch8(f);return f;
  }
  if(f->vector==32){out8(0x20,0x20);if(++quantum8<1)return f;context8=*f;w8_active=0;w8_escape();}
- serial_text("M8_PROCESS_FAULT vector=");serial_hex(f->vector);serial_text(" rip=");serial_hex(f->rip);serial_text(" address=");uint64_t addr;__asm__ volatile("movq %%cr2,%0":"=r"(addr));serial_hex(addr);serial_text("\n");
  uint64_t fault_address;__asm__ volatile("movq %%cr2,%0":"=r"(fault_address));
+ thread142 *thread=threads142+current142;
+ serial_text("M8_PROCESS_FAULT vector=");serial_hex(f->vector);
+ serial_text(" rip=");serial_hex(f->rip);
+ serial_text(" address=");serial_hex(fault_address);
+#ifdef ENGINE_M14
+ if(thread->exception_depth||thread->stack_guarantee){
+  serial_text(" tid=");serial_hex(thread_token142(current142));
+  serial_text(" rsp=");serial_hex(f->rsp);
+  serial_text(" error=");serial_hex(f->error);
+  serial_text(" stack_low=");serial_hex(thread->low);
+  serial_text(" exception_low=");serial_hex(thread->exception_stack);
+  serial_text(" depth=");serial_hex(thread->exception_depth);
+  for(unsigned n=0;n<thread->exception_depth;++n){
+   w8_exception_record142 record;
+   uint64_t location=thread->exception_packets[n]+offsetof(w8_exception_packet142,record);
+   if(user8(location,&record,sizeof(record),0))break;
+   serial_text(" parent_code=");serial_hex(record.code);
+   serial_text(" parent_ip=");serial_hex(record.address);
+  }
+ }
+#else
+ (void)thread;
+#endif
+ serial_text("\n");
 #ifdef ENGINE_M14
  if(f->cs==0x3b&&pe32_deliver_exception1410(f,fault_address))return f;
 #endif
