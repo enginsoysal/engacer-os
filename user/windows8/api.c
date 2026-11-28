@@ -23,7 +23,8 @@ static crt_file8 iob8[3];
 static uint64_t process_started8;
 typedef struct {uint64_t base,size;unsigned live,protect;} virtual8;
 static virtual8 virtual_blocks8[128];static uint64_t next_virtual8=UINT64_C(0x128000000);
-static uint64_t tls_values8[16][64],tls_used8;
+enum { TLS_SLOTS8=1088 };
+static uint64_t tls_values8[16][TLS_SLOTS8],tls_used8[TLS_SLOTS8/64];
 static lock142 tls_lock142;
 static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()+0x68)=e;}
 #ifdef ENGINE_M14
@@ -240,10 +241,36 @@ static int MS f_GetLogicalProcessorInformation(processor_relation1411 *out,unsig
 static int MS f_GlobalMemoryStatusEx(void*out){if(!out||*(uint32_t*)out!=64){last8(87);return 0;}uint64_t total=sys8(W8_SYS_INFO,1,0,0,0,0),free=sys8(W8_SYS_INFO,2,0,0,0,0);uint64_t*v=(uint64_t*)out;*(uint32_t*)((uint8_t*)out+4)=total?(uint32_t)((total-free)*100/total):0;v[1]=total;v[2]=free;v[3]=total;v[4]=free;v[5]=32*1024*1024;v[6]=32*1024*1024;v[7]=0;return 1;}
 static uint64_t MS f_GetLargePageMinimum(void){return 0;}
 #include "memory-protect145.inc"
-static unsigned MS f_TlsAlloc(void){lock_enter142(&tls_lock142);for(unsigned i=0;i<64;++i)if(!(tls_used8&(UINT64_C(1)<<i))){tls_used8|=UINT64_C(1)<<i;for(unsigned t=0;t<16;++t)tls_values8[t][i]=0;lock_leave142(&tls_lock142);return i;}lock_leave142(&tls_lock142);last8(259);return UINT32_MAX;}
-static int MS f_TlsFree(unsigned i){lock_enter142(&tls_lock142);int valid=i<64&&(tls_used8&(UINT64_C(1)<<i));if(valid){tls_used8&=~(UINT64_C(1)<<i);for(unsigned t=0;t<16;++t)tls_values8[t][i]=0;}lock_leave142(&tls_lock142);if(!valid)last8(87);return valid;}
-static uint64_t MS f_TlsGetValue(unsigned i){lock_enter142(&tls_lock142);int valid=i<64&&(tls_used8&(UINT64_C(1)<<i));uint64_t value=valid?tls_values8[tid142()&255][i]:0;lock_leave142(&tls_lock142);last8(valid?0:87);return value;}
-static int MS f_TlsSetValue(unsigned i,uint64_t value){lock_enter142(&tls_lock142);int valid=i<64&&(tls_used8&(UINT64_C(1)<<i));if(valid)tls_values8[tid142()&255][i]=value;lock_leave142(&tls_lock142);if(!valid)last8(87);return valid;}
+static int tls_live8(unsigned i){
+ return i<TLS_SLOTS8&&(tls_used8[i/64]&(UINT64_C(1)<<(i%64)));
+}
+static unsigned MS f_TlsAlloc(void){
+ lock_enter142(&tls_lock142);
+ for(unsigned word=0;word<TLS_SLOTS8/64;++word){
+  uint64_t free_slots=~tls_used8[word];
+  if(!free_slots)continue;
+  unsigned bit=(unsigned)__builtin_ctzll(free_slots);
+  tls_used8[word]|=UINT64_C(1)<<bit;
+  lock_leave142(&tls_lock142);
+  return word*64+bit;
+ }
+ lock_leave142(&tls_lock142);
+ last8(259);
+ return UINT32_MAX;
+}
+static int MS f_TlsFree(unsigned i){
+ lock_enter142(&tls_lock142);
+ int valid=tls_live8(i);
+ if(valid){
+  tls_used8[i/64]&=~(UINT64_C(1)<<(i%64));
+  for(unsigned t=0;t<16;++t)tls_values8[t][i]=0;
+ }
+ lock_leave142(&tls_lock142);
+ if(!valid)last8(87);
+ return valid;
+}
+static uint64_t MS f_TlsGetValue(unsigned i){lock_enter142(&tls_lock142);int valid=tls_live8(i);uint64_t value=valid?tls_values8[tid142()&255][i]:0;lock_leave142(&tls_lock142);last8(valid?0:87);return value;}
+static int MS f_TlsSetValue(unsigned i,uint64_t value){lock_enter142(&tls_lock142);int valid=tls_live8(i);if(valid)tls_values8[tid142()&255][i]=value;lock_leave142(&tls_lock142);if(!valid)last8(87);return valid;}
 #ifdef ENGINE_M14
 #include "fls147.inc"
 #endif
