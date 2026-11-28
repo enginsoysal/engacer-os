@@ -92,7 +92,7 @@ static int64_t evaluate_wait142(thread142*t,unsigned consume){
    else{update_sync_timer142(o,now);signaled=o->count>0;}}
   else if((h&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG){int64_t status=process_status142(h,0,0);if(status<0)return status==-5?-5:-6;signaled=status==0;}
   else if(h==UINT64_MAX)signaled=0;
-  else if(h==UINT64_MAX-1||(h&UINT64_C(0xffffffffc0000000))==UINT64_C(0x40000000)){int slot=h==UINT64_MAX-1?(int)(t-threads142):thread_slot142(h);if(slot<0)return -6;signaled=threads142[slot].state==T142_EXITED;}
+  else if(h==UINT64_MAX-1||(h&UINT64_C(0xffffffffc0000000))==UINT64_C(0x40000000)||(h&UINT64_C(0xffff000000000000))==W8_THREAD_DUP_TAG1411){int slot=h==UINT64_MAX-1?(int)(t-threads142):thread_slot142(h);if(slot<0)return -6;signaled=threads142[slot].state==T142_EXITED;}
   else return -6;
   if(signaled){++ready;if(first==UINT32_MAX)first=i;}
  }
