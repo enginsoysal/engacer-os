@@ -32,7 +32,7 @@ typedef struct {char path[256];uint64_t position,size;unsigned live,write,object
 enum {T142_FREE,T142_READY,T142_SLEEP,T142_PARK,T142_SUSPENDED,T142_EXITED,T142_OBJECT,T143_FILELOCK,T144_GUI,T147_PIPE};
 typedef struct {
  trap_frame frame;_Alignas(16) uint8_t fx[512];
- uint64_t deadline,address,teb,low,top;
+ uint64_t deadline,address,teb,low,top,committed_stack_low;
  unsigned state,generation,code,closed,exiting,exception_depth;
  int priority;
  uint64_t created_time,exit_time,scheduled_ticks;
@@ -438,7 +438,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  }
  if(!executable||map8(W8_MAILBOX,4096,3)||map8(W8_STACK_TOP-16384,16384,3)||map8(W8_TEB,8192,3)||map8(W8_PEB,4096,3))goto failure;
  if(user8(W8_MAILBOX,&input8,sizeof(input8),1))goto failure;
- uint64_t self=W8_TEB,stack=W8_STACK_TOP,limit=W8_STACK_LOW,pid=input8.process_id;if(user8(W8_TEB+0x40,&pid,8,1)||user8(W8_TEB+0x30,&self,8,1)||user8(W8_TEB+8,&stack,8,1)||user8(W8_TEB+16,&limit,8,1))goto failure;
+ uint64_t self=W8_TEB,stack=W8_STACK_TOP,limit=W8_STACK_TOP-16384,pid=input8.process_id;if(user8(W8_TEB+0x40,&pid,8,1)||user8(W8_TEB+0x30,&self,8,1)||user8(W8_TEB+8,&stack,8,1)||user8(W8_TEB+16,&limit,8,1))goto failure;
  uint64_t peb=W8_PEB;
  /* NT relative time in 100 ns units, shared by the process's AMD64 TEBs. */
  int64_t critical_timeout=-INT64_C(25920000000000);
@@ -452,7 +452,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
 
  threads142[0].state=request&&(request->flags&4)?T142_SUSPENDED:T142_READY;threads142[0].generation=++generation142;
  threads142[0].created_time=now8();
- threads142[0].teb=teb_address;threads142[0].low=stack_low;threads142[0].top=stack_top;
+ threads142[0].teb=teb_address;threads142[0].low=stack_low;threads142[0].top=stack_top;threads142[0].committed_stack_low=stack_top-16384;
  current142=cursor142=0;save_thread142();
  if(!compat_x86){uint64_t id=thread_token142(0);if(user8(W8_TEB+0x48,&id,8,1))goto failure;}
 #ifdef ENGINE_M14
@@ -743,11 +743,11 @@ static int64_t dispatch8(trap_frame*f){
   thread142*t=threads142+slot;uint64_t low=THREAD_STACK142(slot),top=low+0x100000,teb=THREAD_TEB142(slot);
   if(map8(top-16384,16384,3))return -1;
   if(map8(teb,8192,3)){for(uint64_t v=top-16384;v<top;v+=4096){uint64_t*p=pte8(v,0);free_owned8(*p&UINT64_C(0x000ffffffffff000));*p=0;--virtual_pages141;}return -1;}
-  memset(t,0,sizeof(*t));t->generation=++generation142;t->state=d?T142_SUSPENDED:T142_READY;t->low=low;t->top=top;t->teb=teb;
+  memset(t,0,sizeof(*t));t->generation=++generation142;t->state=d?T142_SUSPENDED:T142_READY;t->low=low;t->top=top;t->committed_stack_low=top-16384;t->teb=teb;
   t->created_time=now8();
   uint64_t id=thread_token142(slot),pid=input8.process_id;
   uint64_t peb=W8_PEB;
-  if(user8(teb+0x40,&pid,8,1)||user8(teb+0x30,&teb,8,1)||user8(teb+8,&top,8,1)||user8(teb+16,&low,8,1)||user8(teb+0x48,&id,8,1)||user8(teb+0x60,&peb,sizeof(peb),1))return -1;
+  if(user8(teb+0x40,&pid,8,1)||user8(teb+0x30,&teb,8,1)||user8(teb+8,&top,8,1)||user8(teb+16,&t->committed_stack_low,8,1)||user8(teb+0x48,&id,8,1)||user8(teb+0x60,&peb,sizeof(peb),1))return -1;
   t->frame.cs=0x1b;t->frame.ss=0x23;t->frame.rflags=0x202;t->frame.rip=a;t->frame.rsp=top-8;t->frame.rdi=b;t->frame.rsi=c;
   *(uint16_t*)t->fx=0x37f;*(uint32_t*)(t->fx+24)=0x1f80;return (int64_t)id;
  }
@@ -898,14 +898,17 @@ trap_frame *w8_trap(trap_frame*f){
  if(!w8_active)return f;
  if(f->vector==14){uint64_t address;__asm__ volatile("movq %%cr2,%0":"=r"(address));
   if(!(f->error&1)&&user_range8(address,1)&&!commit141(address,(f->error&2)!=0,(f->error&16)!=0))return f;
-  const thread142 *thread=threads142+current142;
+  thread142 *thread=threads142+current142;
   if(!(f->error&17)&&address>=thread->low&&address<thread->top){
    uint64_t page=address&~UINT64_C(4095);
    uint64_t next=page+4096;
    uint64_t *above=next<thread->top?pte8(next,0):0;
    /* AMD64 stack probes touch each page before changing RSP. */
    unsigned sequential=above&&(*above&1)&&next<=f->rsp&&f->rsp<thread->top;
-   if((address+65536>=f->rsp||sequential)&&!map8(page,4096,3))return f;
+   if((address+65536>=f->rsp||sequential)&&!map8(page,4096,3)){
+    if(f->cs!=0x3b)update_stack_limit142(thread,f->rsp);
+    return f;
+   }
   }
  }
  if(f->vector==128){

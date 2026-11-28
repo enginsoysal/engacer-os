@@ -30,6 +30,23 @@ static int64_t set_stack_guarantee1411(uint64_t pointer){
  thread->stack_guarantee=(unsigned)rounded;
  return 0;
 }
+/* Keep NT_TIB.StackLimit at the committed frontier used by AMD64 stack probes. */
+static void update_stack_limit142(thread142 *thread,uint64_t rsp){
+ uint64_t low=thread->committed_stack_low;
+ while(low>thread->low){
+  uint64_t *page=pte8(low-4096,0);
+  if(!page||!(*page&1))break;
+  low-=4096;
+ }
+ thread->committed_stack_low=low;
+ uint64_t bounds[]={thread->top,low};
+ uint64_t emergency_top=EXCEPTION_TOP142(current142);
+ if(thread->exception_stack&&rsp>=thread->exception_stack&&rsp<emergency_top){
+  bounds[0]=emergency_top;
+  bounds[1]=thread->exception_stack;
+ }
+ (void)user8(thread->teb+8,bounds,sizeof(bounds),1);
+}
 static unsigned exception_code1411(const trap_frame *frame,uint64_t address){
  if(frame->vector==14){
   const thread142 *thread=threads142+current142;
@@ -72,6 +89,7 @@ static unsigned enter_exception142(trap_frame*f,uint64_t address){
  if(value.record.code==0xc0000005u){value.record.count=2;value.record.arguments[0]=(f->error&16)?8:(f->error&2)?1:0;value.record.arguments[1]=address;}
  value.pointers.record=packet+offsetof(w8_exception_packet142,record);value.pointers.context=packet+offsetof(w8_exception_packet142,context);
  if(user8(packet,&value,sizeof(value),1))return 0;uint64_t zero=0;if(user8(packet-8,&zero,8,1))return 0;
+ update_stack_limit142(t,packet-8);
  t->exception_packets[t->exception_depth++]=packet;f->rip=entry;f->rsp=packet-8;f->rdi=packet;f->rflags=0x202;return 1;
 }
 static int64_t restore_context1411(trap_frame*f,uint64_t address,unsigned pop_exception){
@@ -91,6 +109,7 @@ static int64_t restore_context1411(trap_frame*f,uint64_t address,unsigned pop_ex
   if(c.rsp>=low&&c.rsp<packet)break;
   --t->exception_depth;
  }
+ update_stack_limit142(t,c.rsp);
  __asm__ volatile("fxrstor64 %0"::"m"(c.fx):"memory");return (int64_t)c.rax;
 }
 static int64_t return_exception142(trap_frame*f,uint64_t packet){
