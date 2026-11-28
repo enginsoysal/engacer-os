@@ -260,7 +260,20 @@ static Handle traced_clr_mapping(Handle file,void *security,unsigned protection,
                                  unsigned low,const uint16_t *name){
     Handle result=original_clr_mapping(file,security,protection,high,low,name);
     unsigned error=GetLastError();
-    if(trace_clr_file()) trace_path("CLR Mapping flags: ",19,name,protection,error);
+    if(trace_clr_file()){
+        trace_path("CLR Mapping flags: ",19,name,protection,error);
+        trace_path("CLR Mapping file: ",18,0,file,error);
+        trace_path("CLR Mapping result: ",20,0,result,error);
+        trace_path("CLR Mapping bytes: ",19,0,((uint64_t)high<<32)|low,error);
+        if(security){
+            uint64_t layout[3];
+            if(read_throw_data((uint64_t)(uintptr_t)security,layout,sizeof(layout))){
+                trace_path("CLR Mapping security: ",22,0,layout[1],(unsigned)layout[0]);
+                trace_path("CLR Mapping inherit: ",21,0,(unsigned)layout[2],error);
+            }
+        }
+        SetLastError(error);
+    }
     return result;
 }
 static void *traced_clr_view(Handle mapping,unsigned access,unsigned high,unsigned low,uint64_t bytes){
