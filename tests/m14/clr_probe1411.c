@@ -268,6 +268,44 @@ static OpenClrFile original_clr_open;
 static CreateClrMapping original_clr_mapping;
 static MapClrView original_clr_view;
 static unsigned clr_file_calls;
+typedef int (*ClrCryptAcquire)(Handle *,const void *,const void *,unsigned,unsigned);
+typedef int (*ClrCryptCreateHash)(Handle,unsigned,Handle,unsigned,Handle *);
+typedef int (*ClrCryptGetHash)(Handle,unsigned,void *,unsigned *,unsigned);
+typedef int (*ClrCryptRandom)(Handle,unsigned,void *);
+static ClrCryptAcquire original_crypt_acquire_a,original_crypt_acquire_w;
+static ClrCryptCreateHash original_crypt_create_hash;
+static ClrCryptGetHash original_crypt_get_hash;
+static ClrCryptRandom original_crypt_random;
+static unsigned clr_crypto_calls;
+static int trace_clr_crypto(const char *api,unsigned length,uint64_t arguments,int result){
+    unsigned error=GetLastError();
+    if(__atomic_fetch_add(&clr_crypto_calls,1,__ATOMIC_RELAXED)<18)
+        trace_path(api,length,0,arguments,result?0:error);
+    SetLastError(error);
+    return result;
+}
+static int traced_crypt_acquire_a(Handle *out,const void *container,const void *provider,
+                                  unsigned type,unsigned flags){
+    int result=original_crypt_acquire_a(out,container,provider,type,flags);
+    return trace_clr_crypto("CLR CryptoAcquireA: ",20,((uint64_t)type<<32)|flags,result);
+}
+static int traced_crypt_acquire_w(Handle *out,const void *container,const void *provider,
+                                  unsigned type,unsigned flags){
+    int result=original_crypt_acquire_w(out,container,provider,type,flags);
+    return trace_clr_crypto("CLR CryptoAcquireW: ",20,((uint64_t)type<<32)|flags,result);
+}
+static int traced_crypt_create_hash(Handle provider,unsigned algorithm,Handle key,unsigned flags,Handle *out){
+    int result=original_crypt_create_hash(provider,algorithm,key,flags,out);
+    return trace_clr_crypto("CLR CryptoCreateHash: ",22,((uint64_t)algorithm<<32)|flags,result);
+}
+static int traced_crypt_get_hash(Handle hash,unsigned param,void *out,unsigned *bytes,unsigned flags){
+    int result=original_crypt_get_hash(hash,param,out,bytes,flags);
+    return trace_clr_crypto("CLR CryptoGetHash: ",19,((uint64_t)param<<32)|flags,result);
+}
+static int traced_crypt_random(Handle provider,unsigned bytes,void *out){
+    int result=original_crypt_random(provider,bytes,out);
+    return trace_clr_crypto("CLR CryptoRandom: ",18,bytes,result);
+}
 static int trace_clr_file(void){
     return __atomic_fetch_add(&clr_file_calls,1,__ATOMIC_RELAXED)<24;
 }
@@ -343,6 +381,23 @@ static void observe_clr_file_calls(uint64_t module){
     *mapping=traced_clr_mapping;
     *view=traced_clr_view;
     if(!VirtualProtect(attrs_ex,0x620,old,&ignored)) ExitProcess(108);
+    ClrCryptAcquire *acquire_a=(ClrCryptAcquire *)(uintptr_t)(module+0x7410f0);
+    ClrCryptCreateHash *create_hash=(ClrCryptCreateHash *)(uintptr_t)(module+0x741108);
+    ClrCryptGetHash *get_hash=(ClrCryptGetHash *)(uintptr_t)(module+0x741120);
+    ClrCryptRandom *random=(ClrCryptRandom *)(uintptr_t)(module+0x7411c0);
+    ClrCryptAcquire *acquire_w=(ClrCryptAcquire *)(uintptr_t)(module+0x7411c8);
+    if(!VirtualProtect(acquire_a,0xe0,4,&old))ExitProcess(109);
+    original_crypt_acquire_a=*acquire_a;
+    original_crypt_create_hash=*create_hash;
+    original_crypt_get_hash=*get_hash;
+    original_crypt_random=*random;
+    original_crypt_acquire_w=*acquire_w;
+    *acquire_a=traced_crypt_acquire_a;
+    *create_hash=traced_crypt_create_hash;
+    *get_hash=traced_crypt_get_hash;
+    *random=traced_crypt_random;
+    *acquire_w=traced_crypt_acquire_w;
+    if(!VirtualProtect(acquire_a,0xe0,old,&ignored))ExitProcess(110);
 }
 static unsigned traced_module_filename(Handle module,uint16_t *out,unsigned capacity){
     unsigned result=original_module_filename(module,out,capacity);
