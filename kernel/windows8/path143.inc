@@ -21,14 +21,18 @@ static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_re
 #ifdef ENGINE_M14
  unsigned compat=spaces142[active_space142]->compat_x86;
  if(app_temp_enabled1410()){
-  char temporary[256];app_temp_root1410(temporary);
-  error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,temporary,compat);
-  if(!error&&!(flags&2)&&app_temp_grant1410(result->native)&&!find8(temporary)){
+  char temporary[256],assembly[256];
+  app_work_root1411("Temp/",temporary);
+  app_work_root1411("Assembly/",assembly);
+  error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,temporary,assembly,compat);
+  const char *work=prefix8(result->native,temporary)?temporary:
+                   prefix8(result->native,assembly)?assembly:0;
+  if(!error&&work&&app_work_grant1411(result->native)&&!find8(work)){
    const v6_entry *bundle=find8(input8.product_root);
    if(!bundle||bundle->kind!=2)return -3;
-   error=protected_prepare143(temporary);
+   error=protected_prepare143(work);
   }
- }else if(compat)error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,0,compat);
+ }else if(compat)error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,0,0,compat);
  else
 #endif
  error=path_policy143(&context,text,cwd,(unsigned)flags,result);

@@ -85,7 +85,7 @@ static unsigned path_resolve143(const path_context143*ctx,const char*root,const 
   else{out[prefix++]='/';memcpy(out+prefix,tail+first,n);out[prefix+n]=0;missing=1;}
  }return 0;
 }
-static unsigned path_policy_with_temp1410(const path_context143*ctx,const char*input,const char*cwd,unsigned flags,w8_path_result143*out,const char*temporary,unsigned compat_x86){
+static unsigned path_policy_with_temp1410(const path_context143*ctx,const char*input,const char*cwd,unsigned flags,w8_path_result143*out,const char*temporary,const char*assembly,unsigned compat_x86){
  (void)compat_x86;
  if(flags&~7u)return 87;memset(out,0,sizeof(*out));char clean[1024];unsigned error=path_normalize143(input,cwd,flags,clean);if(error)return error;
  unsigned pos=0,wide=0,bytes=path_length143(clean,sizeof(clean));
@@ -98,6 +98,9 @@ static unsigned path_policy_with_temp1410(const path_context143*ctx,const char*i
   if(path_prefix143(clean,user,&used)&&
      path_prefix143(clean+used,"\\AppData\\Temp",&folder))
    return path_resolve143(ctx,temporary,clean+used+folder,flags,out->native);
+  if(assembly&&path_prefix143(clean,user,&used)&&
+     path_prefix143(clean+used,"\\AppData\\Local\\assembly",&folder))
+   return path_resolve143(ctx,assembly,clean+used+folder,flags,out->native);
  }
 #ifdef ENGINE_M14
  const char*common="C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs";
@@ -128,5 +131,5 @@ static unsigned path_policy_with_temp1410(const path_context143*ctx,const char*i
 }
 static unsigned path_policy143(const path_context143*ctx,const char*input,const char*cwd,
                                unsigned flags,w8_path_result143*out){
- return path_policy_with_temp1410(ctx,input,cwd,flags,out,0,0);
+ return path_policy_with_temp1410(ctx,input,cwd,flags,out,0,0,0);
 }

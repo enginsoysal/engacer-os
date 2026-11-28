@@ -10,20 +10,24 @@ static unsigned bundle_control_path1410(const char *path){
 static unsigned app_temp_enabled1410(void){
  return input8.command==W8_RUN&&!installer_authority147();
 }
-static void app_temp_root1410(char *out){
+static void app_work_root1411(const char *kind,char *out){
  char principal[33];
  protected_hash143(input8.user_root,principal);
  copy8(out,input8.product_root,256);
  unsigned n=length8(out);
- copy8(out+n,"/.Engacer/Temp/",256-n);
+ copy8(out+n,"/.Engacer/",256-n);
+ n=length8(out);
+ copy8(out+n,kind,256-n);
  n=length8(out);
  copy8(out+n,principal,256-n);
 }
-static unsigned app_temp_grant1410(const char *path){
+static unsigned app_work_grant1411(const char *path){
  if(!app_temp_enabled1410()||!prefix8(path,input8.product_root))return 0;
  const char *suffix=path+length8(input8.product_root);
- if(!prefix8(suffix,"/.Engacer/Temp"))return 0;
- char directory[256];app_temp_root1410(directory);
+ const char *kind=prefix8(suffix,"/.Engacer/Temp")?"Temp/":
+                  prefix8(suffix,"/.Engacer/Assembly")?"Assembly/":0;
+ if(!kind)return 0;
+ char directory[256];app_work_root1411(kind,directory);
  return prefix8(path,directory);
 }
 /* Related-product checks need catalog records, never another product's payload. */
@@ -44,9 +48,10 @@ static unsigned path8(const char*p,unsigned write){
  for(unsigned i=1;p[i];++i){if((uint8_t)p[i]<32||p[i]=='\\')return 0;if(p[i]=='/'){if(!component)return 0;component=0;}else{if(++component>63)return 0;if(p[i]=='.'&&(p[i+1]=='/'||!p[i+1])&&(i==1||p[i-1]=='/'||(p[i-1]=='.'&&(i==2||p[i-2]=='/'))))return 0;}}
  if(!component)return 0;
 #ifdef ENGINE_M14
- if(bundle_control_path1410(p))return app_temp_grant1410(p);
+ if(bundle_control_path1410(p))return app_work_grant1411(p);
  if(app_temp_enabled1410()&&prefix8(p,input8.user_root)&&
-    prefix8(p+length8(input8.user_root),"/AppData/Temp"))return 0;
+    (prefix8(p+length8(input8.user_root),"/AppData/Temp")||
+     prefix8(p+length8(input8.user_root),"/AppData/Local/assembly")))return 0;
 #endif
  if(!write)return prefix8(p,input8.user_root)||prefix8(p,input8.product_root)||equal8(p,input8.source)
 #ifdef ENGINE_M14
