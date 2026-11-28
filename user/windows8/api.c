@@ -1479,8 +1479,23 @@ static int MS f_GetTokenInformation(HANDLE token,unsigned kind,void *out,
  else if(!(tokens1411[i].access&8))error=5;
  else if(kind==8)value=tokens1411[i].type;
  else if(kind==9&&tokens1411[i].type==2)value=tokens1411[i].level;
- else error=kind==9?1349:50;
+ else if(kind!=1)error=kind==9?1349:50;
  lock_leave142(&token_lock1411);
+ if(!error&&kind==1){
+  struct { void *sid; unsigned attributes; unsigned padding; uint8_t data[W8_PROFILE_SID_BYTES1411]; } user={0};
+  *required=offsetof(__typeof__(user),data)+sizeof(user.data);
+  if(bytes<*required)error=122;
+  else if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,*required,2,0,0))error=998;
+  else {
+   int64_t status=(int64_t)sys8(W8_SYS_SECURITY148,1,(uintptr_t)user.data,sizeof(user.data),0,0);
+   if(status<0)error=(unsigned)-status;
+   else {
+    user.sid=(uint8_t *)out+offsetof(__typeof__(user),data);
+    memcpy(out,&user,*required);
+    return 1;
+   }
+  }
+ }
  if(!error){
   *required=sizeof(value);
   if(bytes<sizeof(value))error=122;
