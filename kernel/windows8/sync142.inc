@@ -131,14 +131,14 @@ static int64_t wait_objects142(trap_frame*f,uint64_t address){
  w8_wait_request142 r;if(user8(address,&r,sizeof(r),0))return -87;
 #ifdef ENGINE_M14
  if(r.all&2){
-  if(r.count>31||r.all>7||(r.pad&~0x1dffu))return -87;
+  if(r.count>31||r.all>15||(r.pad&~0x1dffu))return -87;
   if(!ui_queue144(active_space142,current142,1))return -8;
   threads142[current142].message_wait_mask=r.pad;
  }else
 #endif
  if(!r.count||r.count>32||r.all>1||r.pad>1)return -87;
  for(unsigned i=0;i<r.count;++i)for(unsigned j=0;j<i;++j)if(r.handles[i]==r.handles[j])return -87;
- thread142*t=threads142+current142;t->alertable=!(r.all&2)&&r.pad;t->wait_count=r.count;t->wait_all=r.all;memcpy(t->wait_handles,r.handles,r.count*8);
+ thread142*t=threads142+current142;t->alertable=(r.all&2)?!!(r.all&8):r.pad;t->wait_count=r.count;t->wait_all=r.all;memcpy(t->wait_handles,r.handles,r.count*8);
  return finish_wait142(f,t,r.timeout);
 }
 static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint64_t argument){
@@ -166,7 +166,7 @@ static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint
 static int64_t close_sync142(uint64_t h){int slot=sync_slot142(h);if(slot<0)return -6;drop_sync_reference142(spaces142[active_space142]->sync_handles+slot);refresh_sync_waits142();return 0;}
 
 #ifdef ENGINE_M14
-static int64_t signal_and_wait1411(trap_frame *frame,uint64_t signal,uint64_t wait,unsigned timeout){
+static int64_t signal_and_wait1411(trap_frame *frame,uint64_t signal,uint64_t wait,unsigned timeout,unsigned alertable){
  int slot=sync_slot142(signal);
  if(slot<0)return -6;
  sync_cap142 *cap=spaces142[active_space142]->sync_handles+slot;
@@ -174,7 +174,7 @@ static int64_t signal_and_wait1411(trap_frame *frame,uint64_t signal,uint64_t wa
  unsigned operation=kind==1?1:kind==2?3:kind==4?6:0;
  if(!operation)return -6;
  thread142 *thread=threads142+current142;
- thread->alertable=0;thread->wait_count=1;thread->wait_all=0;thread->wait_handles[0]=wait;
+ thread->alertable=alertable;thread->wait_count=1;thread->wait_all=0;thread->wait_handles[0]=wait;
  int64_t status=evaluate_wait142(thread,0);
  if(status<-1)return status;
  status=operate_sync142(signal,operation,kind==2,0);

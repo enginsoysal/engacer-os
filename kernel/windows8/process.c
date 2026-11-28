@@ -500,6 +500,20 @@ static uint64_t thread_cycles1411(void){
  return ((uint64_t)high<<32)|low;
 }
 static uint64_t thread_enter_cycles1411;
+static unsigned apc_trace_count1411;
+static void trace_apc1411(const char *operation,unsigned slot){
+ if(apc_trace_count1411>=32)return;
+ ++apc_trace_count1411;
+ const thread142 *thread=threads142+slot;
+ serial_text("M1411_APC ");serial_text(operation);
+ serial_text(" pid=");serial_hex(input8.process_id);
+ serial_text(" tid=");serial_hex(thread_token142(slot));
+ serial_text(" state=");serial_hex(thread->state);
+ serial_text(" alertable=");serial_hex(thread->alertable);
+ serial_text(" queued=");serial_hex(thread->apc_count);
+ serial_text(" rip=");serial_hex(thread->frame.rip);
+ serial_text("\n");
+}
 void w8_pump(void){
  if(!w8_pending()||!choose_space142())return;uint64_t flags;__asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");__asm__ volatile("movq %%cr3,%0":"=r"(w8_kernel_cr3));
  uint32_t lo,hi;__asm__ volatile("rdmsr":"=a"(lo),"=d"(hi):"c"(0xc0000101u));old_gs8=((uint64_t)hi<<32)|lo;__asm__ volatile("wrmsr"::"a"((uint32_t)threads142[current142].teb),"d"((uint32_t)(threads142[current142].teb>>32)),"c"(0xc0000101u));
@@ -817,6 +831,7 @@ static int64_t dispatch8(trap_frame*f){
    target->apcs[tail][0]=c;
    target->apcs[tail][1]=d;
    ++target->apc_count;
+   trace_apc1411("queue",(unsigned)slot);
    if(target->alertable&&(target->state==T142_SLEEP||target->state==T142_OBJECT)){
     target->alertable=0;
     target->state=T142_READY;
@@ -832,6 +847,7 @@ static int64_t dispatch8(trap_frame*f){
    if(user8(a,thread->apcs[head],sizeof(thread->apcs[head]),1))return -998;
    thread->apc_head=(head+1)%THREAD_APCS1411;
    --thread->apc_count;
+   trace_apc1411("dequeue",current142);
    return 1;
   }
   if(b==14){
@@ -852,7 +868,7 @@ static int64_t dispatch8(trap_frame*f){
                       thread->scheduled_ticks*UINT64_C(100000)};
    return user8(c,times,sizeof(times),1)?-998:0;
   }
-  if(b==10)return d>UINT32_MAX||e?-87:signal_and_wait1411(f,a,c,(unsigned)d);
+  if(b==10)return d>UINT32_MAX||e>1?-87:signal_and_wait1411(f,a,c,(unsigned)d,(unsigned)e);
   if(b==9){
    if(d>1||e||c>UINT32_MAX||(!d&&c))return -87;
    int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);

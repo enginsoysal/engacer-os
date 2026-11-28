@@ -89,9 +89,9 @@ static int MS f_SetThreadPriority(HANDLE thread,int priority){
  return 1;
 }
 static unsigned MS f_SignalObjectAndWait(HANDLE signal,HANDLE wait,unsigned timeout,int alertable){
- (void)alertable; // Win32 APC delivery is unavailable.
- int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,signal,10,wait,timeout,0);
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,signal,10,wait,timeout,alertable!=0);
  if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ if(result==192)dispatch_user_apcs1411();
  return (unsigned)result;
 }
 static int MS f_IsThreadAFiber(void){

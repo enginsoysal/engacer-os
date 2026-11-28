@@ -4,7 +4,7 @@ static unsigned MS f_MsgWaitForMultipleObjectsEx(unsigned count,const HANDLE *ha
  if(count&&sys8(W8_SYS_ACCESS,(uintptr_t)handles,count*sizeof(*handles),1,0,0)){
   last8(998);return UINT32_MAX;
  }
- if(!count&&(mask&32u)){
+ if(!count&&(mask&32u)&&!(flags&2)){
   lock_enter142(&ui_lock144);
   unsigned ready=0;
   for(ui_window_runtime144 *window=ui_runtime_windows144;window;window=window->next)
@@ -13,10 +13,11 @@ static unsigned MS f_MsgWaitForMultipleObjectsEx(unsigned count,const HANDLE *ha
   lock_leave142(&ui_lock144);
   if(ready)return 0;
  }
- w8_wait_request142 request={.all=2|(flags&5),.count=count,.timeout=timeout,.pad=mask};
+ w8_wait_request142 request={.all=2|(flags&5)|((flags&2)?8:0),.count=count,.timeout=timeout,.pad=mask};
  if(count)memcpy(request.handles,handles,count*sizeof(*handles));
  int64_t result=(int64_t)sys8(W8_SYS_WAIT_OBJECTS,(uintptr_t)&request,0,0,0,0);
  if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ if(result==192)dispatch_user_apcs1411();
  return (unsigned)result;
 }
 static unsigned MS f_MsgWaitForMultipleObjects(unsigned count,const HANDLE*handles,int all,unsigned timeout,unsigned mask){
