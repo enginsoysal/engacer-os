@@ -1265,6 +1265,30 @@ static int MS f_SaferCloseLevel(HANDLE level){
   last8(6);
   return 0;
 }
+static int MS f_SaferCreateLevel(unsigned scope,unsigned level,unsigned flags,
+                                 HANDLE *out,void *reserved){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(87);return 0;
+ }
+ *out=0;
+ if((scope!=1&&scope!=2)||flags!=1||reserved||
+    (level!=0&&level!=0x1000&&level!=0x10000&&level!=0x20000&&level!=0x40000)){
+  last8(87);return 0;
+ }
+ /* There is no Windows software restriction policy provider to open. */
+ last8(50);
+ return 0;
+}
+static int MS f_SaferComputeTokenFromLevel(HANDLE level,HANDLE input,HANDLE *out,
+                                           unsigned flags,void *reserved){
+ (void)level;(void)input;(void)flags;(void)reserved;
+ if(out){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}
+  *out=0;
+ }
+ last8(6);
+ return 0;
+}
 static int MS f_SetTokenInformation(HANDLE token,unsigned kind,const void *data,
                                     unsigned bytes){
  /* Native authorization does not expose mutable Windows tokens. */
@@ -1371,6 +1395,7 @@ static const api8 api8_table[]={
  API8(CryptDestroyHash,5),API8(CryptDeriveKey,5),
  API8(CryptSetKeyParam,5),API8(CryptGetKeyParam,5),
  API8(DeleteAce,5),API8(GetAce,5),API8(InitializeAcl,5),API8(SaferCloseLevel,5),
+ API8(SaferCreateLevel,5),API8(SaferComputeTokenFromLevel,5),
  API8(AddAccessAllowedAce,5),API8(CopySid,5),API8(GetSidSubAuthority,5),
  API8(GetSidSubAuthorityCount,5),API8(GetSidIdentifierAuthority,5),
  API8(ConvertStringSidToSidW,5),
