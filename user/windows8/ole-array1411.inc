@@ -55,6 +55,25 @@ static int MS f_SafeArrayGetVartype(safe_array1411 *array,uint16_t *out){
  else return (int)0x80070057u;
  return 0;
 }
+static unsigned MS f_SafeArrayGetDim(const safe_array1411 *array){
+ return array?array->dimensions:0;
+}
+static unsigned MS f_SafeArrayGetElemsize(const safe_array1411 *array){
+ return array?array->element_bytes:0;
+}
+static int MS f_SafeArrayGetLBound(const safe_array1411 *array,unsigned dimension,int32_t *out){
+ if(!array||!out)return (int)0x80070057u;
+ if(!dimension||dimension>array->dimensions)return (int)0x8002000bu;
+ *out=array->bounds[array->dimensions-dimension].lower;
+ return 0;
+}
+static int MS f_SafeArrayGetUBound(const safe_array1411 *array,unsigned dimension,int32_t *out){
+ if(!array||!out)return (int)0x80070057u;
+ if(!dimension||dimension>array->dimensions)return (int)0x8002000bu;
+ array_bound1411 bound=array->bounds[array->dimensions-dimension];
+ *out=(int32_t)((uint32_t)bound.lower+bound.elements-1);
+ return 0;
+}
 static int array_size1411(const safe_array1411 *array,size_t *bytes){
  if(!array->dimensions||!array->element_bytes)return (int)0x80070057u;
  size_t size=array->element_bytes;

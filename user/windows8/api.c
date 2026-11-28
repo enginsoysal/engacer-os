@@ -2043,6 +2043,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(ordinal==200||(name&&equal8(name,"GetErrorInfo")))return f_GetErrorInfo;
  if(ordinal==201||(name&&equal8(name,"SetErrorInfo")))return f_SetErrorInfo;
  if(ordinal==202||(name&&equal8(name,"CreateErrorInfo")))return f_CreateErrorInfo;
+ if(ordinal==164||(name&&equal8(name,"QueryPathOfRegTypeLib")))return f_QueryPathOfRegTypeLib;
  if(ordinal==77||(name&&equal8(name,"SafeArrayGetVartype")))return f_SafeArrayGetVartype;
  if(ordinal==44||(name&&equal8(name,"SafeArraySetRecordInfo")))return f_SafeArraySetRecordInfo;
  if(ordinal==41||(name&&equal8(name,"SafeArrayAllocDescriptorEx")))return f_SafeArrayAllocDescriptorEx;
@@ -2051,6 +2052,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(ordinal==37||(name&&equal8(name,"SafeArrayAllocData")))return f_SafeArrayAllocData;
  if(ordinal==36||(name&&equal8(name,"SafeArrayAllocDescriptor")))return f_SafeArrayAllocDescriptor;
  if(ordinal==16||(name&&equal8(name,"SafeArrayDestroy")))return f_SafeArrayDestroy;
+ if(ordinal==20||(name&&equal8(name,"SafeArrayGetLBound")))return f_SafeArrayGetLBound;
+ if(ordinal==19||(name&&equal8(name,"SafeArrayGetUBound")))return f_SafeArrayGetUBound;
+ if(ordinal==18||(name&&equal8(name,"SafeArrayGetElemsize")))return f_SafeArrayGetElemsize;
+ if(ordinal==17||(name&&equal8(name,"SafeArrayGetDim")))return f_SafeArrayGetDim;
 #endif
  switch(ordinal){case 2:return f_SysAllocString;case 4:return f_SysAllocStringLen;case 6:return f_SysFreeString;case 7:return f_SysStringLen;case 9:return f_VariantClear;case 10:return f_VariantCopy;case 149:return f_SysStringByteLen;case 150:return f_SysAllocStringByteLen;}if(name){if(equal8(name,"SysAllocString"))return f_SysAllocString;if(equal8(name,"SysAllocStringLen"))return f_SysAllocStringLen;if(equal8(name,"SysFreeString"))return f_SysFreeString;if(equal8(name,"SysStringLen"))return f_SysStringLen;if(equal8(name,"SysStringByteLen"))return f_SysStringByteLen;if(equal8(name,"SysAllocStringByteLen"))return f_SysAllocStringByteLen;if(equal8(name,"VariantClear"))return f_VariantClear;if(equal8(name,"VariantCopy"))return f_VariantCopy;}return guard_lookup145(provider,name,ordinal);}
  if(provider==6&&!name&&ordinal==17)return f_InitCommonControls;

@@ -1048,6 +1048,20 @@ static void check_private_com(void){
     const void *const *methods=*(const void *const **)object;
     if(((unsigned (*)(void *))methods[3])(object)!=0x1411||
        ((unsigned (*)(void *))methods[2])(object))ExitProcess(336);
+    static const uint16_t typelib_key[]=u"Software\\Classes\\TypeLib\\{00000012-0000-0000-0000-000000000000}\\a.b\\0\\win64";
+    Handle automation=LoadLibraryA("oleaut32.dll");
+    int (*typelib)(const void *,uint16_t,uint16_t,unsigned,uint16_t **)=
+        GetProcAddress(automation,(const char *)(uintptr_t)164);
+    void (*free_string)(void *)=GetProcAddress(automation,"SysFreeString");
+    uint16_t *registered=0;
+    if(!typelib||!free_string||typelib(clsid,10,11,0x409,&registered)!=(int)0x8002801du||
+       registered)ExitProcess(361);
+    if(reg_create(0x80000001u,typelib_key,0,0,0,2,0,&key,0)||
+       reg_set(key,u"",0,1,path,sizeof(path))||reg_close(key))ExitProcess(362);
+    if(typelib(clsid,10,11,0x409,&registered)||!registered)ExitProcess(363);
+    for(unsigned i=0;i<sizeof(path)/sizeof(*path);++i)
+        if(path[i]!=registered[i])ExitProcess(364);
+    free_string(registered);
     uninitialize();
     static const char pass[]="M1411_PRIVATE_COM_ACTIVATION_PASS\n";
     unsigned written;

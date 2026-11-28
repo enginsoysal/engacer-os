@@ -72,6 +72,7 @@ static void shell_tables148(void){
  shell_persist_vtable148[0]=(void*)shell_query148;shell_persist_vtable148[1]=(void*)shell_addref148;shell_persist_vtable148[2]=(void*)shell_release148;shell_persist_vtable148[3]=(void*)shell_class148;shell_persist_vtable148[4]=(void*)shell_dirty148;shell_persist_vtable148[6]=(void*)shell_save148;
 }
 #include "com-private1411.inc"
+#include "ole-typelib1411.inc"
 static int MS f_CoCreateInstance(const void*clsid,void*outer,unsigned context,const void*iid,void**out){
  if(!shell_access148(out,8,1))return(int)0x80004003u;*out=0;if(!shell_access148(clsid,16,0)||!shell_access148(iid,16,0))return(int)0x80004003u;
  if(outer)return(int)0x80040110u;if(!(context&1u)||(context&~0x17u))return(int)0x80040154u;

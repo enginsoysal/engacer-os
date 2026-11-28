@@ -2,18 +2,28 @@
 static lock142 com_modules_lock1411;
 static HANDLE com_modules1411[32];
 
-static int com_private_class_key1411(const uint8_t *id,HANDLE *key){
- static const WCHAR prefix[]=u"Software\\Classes\\CLSID\\{";
- static const WCHAR suffix[]=u"}\\InprocServer32";
+static unsigned com_guid_text1411(WCHAR *name,const uint8_t *id){
  static const WCHAR hex[]=u"0123456789abcdef";
  static const uint8_t order[]={3,2,1,0,5,4,7,6,8,9,10,11,12,13,14,15};
- WCHAR name[80];unsigned n=0;
- while(prefix[n]){name[n]=prefix[n];++n;}
+ unsigned n=0;
+ name[n++]='{';
  for(unsigned i=0;i<16;++i){
   if(i==4||i==6||i==8||i==10)name[n++]='-';
   unsigned byte=id[order[i]];
-  name[n++]=hex[byte>>4];name[n++]=hex[byte&15];
+  name[n++]=hex[byte>>4];
+  name[n++]=hex[byte&15];
  }
+ name[n++]='}';
+ return n;
+}
+
+static int com_private_class_key1411(const uint8_t *id,HANDLE *key){
+ static const WCHAR prefix[]=u"Software\\Classes\\CLSID\\";
+ static const WCHAR suffix[]=u"\\InprocServer32";
+ WCHAR name[80];
+ unsigned n=sizeof(prefix)/sizeof(*prefix)-1;
+ memcpy(name,prefix,n*sizeof(*name));
+ n+=com_guid_text1411(name+n,id);
  memcpy(name+n,suffix,sizeof(suffix));
  w8_registry_request143 request={.root=0x80000001u,.name=(uintptr_t)name,.access=1};
  w8_registry_result143 result={0};
