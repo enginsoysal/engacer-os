@@ -107,6 +107,19 @@ static int64_t process_image148(uint64_t handle,uint64_t output){
  process_object142*o=process_objects142+object;if(!o->live||o->slot>=SPACES142||!spaces142[o->slot])return -6;private_space142*target=spaces142[o->slot];const char*path=target->exe_context148&&o->slot==0?"/System/Windows/runtime8.elf":target->input.source;
  return user8(output,(void*)path,length8(path)+1,1)?-998:0;
 }
+static int64_t process_wow64_status1411(uint64_t handle,uint64_t output){
+ unsigned object=spaces142[active_space142]->object;
+ if(handle!=UINT64_MAX){
+  int slot=process_handle_slot142(handle);
+  if(slot<0)return -6;
+  const process_handle142 *grant=spaces142[active_space142]->handles+slot;
+  if(grant->kind!=1)return -6;
+  if(!(grant->access&0x1400u))return -5;
+  object=grant->object;
+ }
+ unsigned result=process_objects142[object].compat_x86!=0;
+ return user8(output,&result,sizeof(result),1)?-998:0;
+}
 #endif
 static void release_grants142(void){for(unsigned i=0;i<32;++i){process_handle142*h=spaces142[active_space142]->handles+i;if(h->live){unsigned object=h->object;h->live=0;if(object<32&&process_objects142[object].used&&process_objects142[object].refs){--process_objects142[object].refs;drop_process_object142(object);}}}}
 static void wake_process_waiters142(void){for(unsigned p=0;p<SPACES142;++p)if(spaces142[p]){++spaces142[p]->wait_epoch;for(unsigned i=0;i<THREADS142;++i){thread142*t=spaces142[p]->threads+i;if(t->state==T142_PARK){t->state=T142_READY;t->frame.rax=0;}}}refresh_sync_waits142();}

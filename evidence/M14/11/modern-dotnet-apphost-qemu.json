@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "build_id": "7948fd00446cf3e4943e15daaaf1cf65",
+  "iso_sha256": "44ca7c3efef24a7bdf0ccbfea9b8f5ebbc98d9d3e17eea52432b85d847980533",
+  "framework_version": "8.0.34",
+  "apphost_sha256": "2d0dd66118dc1e38fa481b8eaddcb8b127fff95fc36186fcd8fa75192998df15",
+  "hostfxr_sha256": "ebeab9f4bbd35a009d3850752cb1373d01b848cfcbde6ae91d6dc4f95020e8d0",
+  "windows_exit_status": 37,
+  "guest_exit_status": 1,
+  "guest_message": "A required Windows function is not available yet.",
+  "guest_output": "Mapped original image: 7z.exe bytes=172032 source-fnv32=2562740930\nUnsupported import: KERNEL32.dll!IsWow64Process\n\nEngacer OS: A required Windows function is not available yet.\n"
+}

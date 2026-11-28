@@ -45,7 +45,7 @@ typedef struct {
 typedef struct {unsigned live,generation,object,kind,access;} process_handle142;
 typedef struct {unsigned live,generation,object,access;} sync_cap142;
 typedef struct {unsigned live,generation,object,access;} registry_cap143;
-typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid;} process_object142;
+typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86;} process_object142;
 typedef struct {
  uint64_t owned[OWN8],cr3,pd,entry,virtual_pages,lazy_faults;
  unsigned count,cancel,created_root,current,cursor,object;
@@ -415,6 +415,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  copy8(input8.source,source,256);copy8(input8.user_root,user,256);if(root)copy8(input8.product_root,root,256);if(arguments)copy8(input8.arguments,arguments,sizeof(input8.arguments));copy8(input8.windows_root,"C:\\Program Files\\7-Zip",256);input8.process_id=process_objects142[object].pid;info8.job_id147=input8.process_id;if(request){copy8(input8.startup_command,request->command,1200);copy8(input8.startup_directory,request->directory,256);input8.startup_flags=request->flags;}
 #ifdef ENGINE_M14
  spaces142[slot]->compat_x86=compat_x86;
+ process_objects142[object].compat_x86=compat_x86;
  spaces142[slot]->install_authority147=parent?parent->install_authority147:(command==W8_INSTALL||command==W8_REMOVE);
  if(!win_product_root147(root))goto failure;
  if(parent){
@@ -856,6 +857,9 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  }
  case W8_SYS_PROCESSES148:{
+#ifdef ENGINE_M14
+  if(b==17)return d||e?-87:process_wow64_status1411(a,c);
+#endif
   if(b==15){
    if(e)return -87;
    int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);

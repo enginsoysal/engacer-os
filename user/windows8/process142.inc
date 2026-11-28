@@ -39,6 +39,13 @@ static int MS f_CreateProcessA(const char*application,char*command,void*process_
 static int MS f_GetExitCodeProcess(HANDLE handle,unsigned*code){if(!code){last8(87);return 0;}int64_t state=(int64_t)sys8(W8_SYS_PROCESS_STATUS,handle,(uint64_t)(uintptr_t)code,1,0,0);if(state<0){last8(state==-1?6:(unsigned)-state);return 0;}if(state==259)*code=259;return 1;}
 static unsigned MS f_GetProcessId(HANDLE handle){int64_t id=(int64_t)sys8(W8_SYS_PROCESS_ID,handle,0,0,0,0);if(id<0){last8(id==-1?6:(unsigned)-id);return 0;}return (unsigned)id;}
 #ifdef ENGINE_M14
+static int MS f_IsWow64Process(HANDLE process,int *result){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,17,(uintptr_t)result,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
+#endif
+#ifdef ENGINE_M14
 static HANDLE MS f_OpenProcess(unsigned access,int inherit,unsigned pid){int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,pid,2,access,inherit!=0,0);if(result<0){last8((unsigned)-result);return 0;}return(HANDLE)result;}
 static int MS f_ReadProcessMemory(HANDLE handle,const void*source,void*destination,size_t bytes,size_t*transferred){
  w8_process_read1411 request={(uint64_t)(uintptr_t)source,(uint64_t)(uintptr_t)destination,

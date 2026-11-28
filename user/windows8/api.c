@@ -1850,7 +1850,7 @@ static const api8 api8_table[]={
  API8(GetDiskFreeSpaceA,1),API8(GetDiskFreeSpaceExA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
- API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),
+ API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),
  API8(PeekNamedPipe,1),API8(SetNamedPipeHandleState,1),API8(TransactNamedPipe,1),
  API8(CreateIoCompletionPort,1),API8(PostQueuedCompletionStatus,1),API8(GetQueuedCompletionStatus,1),
  API8(FlushViewOfFile,1),

@@ -1424,6 +1424,10 @@ void entry(void) {
     check_overlapped_file();
     check_sequential_file();
     check_process_session();
+    int (*wow64)(Handle,int *)=GetProcAddress(GetModuleHandleW(u"kernel32.dll"),"IsWow64Process");
+    int compat=1;
+    if(!wow64||!wow64(GetCurrentProcess(),&compat)||compat||wow64(0,&compat)||GetLastError()!=6)
+        ExitProcess(338);
     FlushProcessWriteBuffers();
     check_thread_locale();
     check_completion_port();
