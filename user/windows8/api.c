@@ -1800,7 +1800,7 @@ static int MS f_SetTokenInformation(HANDLE token,unsigned kind,const void *data,
 typedef struct {const char*name;void*address;unsigned provider;} api8;
 #define API8(name,provider) {#name,(void*)(uintptr_t)&f_##name,provider}
 static const api8 api8_table[]={
- API8(VerSetConditionMask,1),API8(CoCreateInstance,9),
+ API8(VerSetConditionMask,1),API8(CoCreateInstance,9),API8(CoGetClassObject,9),
  API8(VerifyVersionInfoW,1),
  API8(GetOpenFileNameW,7),API8(GetSaveFileNameW,7),API8(CommDlgExtendedError,7),
  API8(OpenClipboard,4),API8(CloseClipboard,4),API8(EmptyClipboard,4),API8(SetClipboardData,4),API8(GetClipboardData,4),API8(IsClipboardFormatAvailable,4),API8(CountClipboardFormats,4),API8(EnumClipboardFormats,4),API8(GetClipboardOwner,4),API8(GetOpenClipboardWindow,4),API8(GetClipboardSequenceNumber,4),

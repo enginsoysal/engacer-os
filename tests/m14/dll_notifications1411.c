@@ -904,19 +904,30 @@ static void check_private_com(void){
     Handle ole=LoadLibraryA("ole32.dll"),advapi=LoadLibraryA("advapi32.dll"),key=0;
     int (*initialize)(void *,unsigned)=GetProcAddress(ole,"CoInitializeEx");
     int (*create)(const void *,void *,unsigned,const void *,void **)=GetProcAddress(ole,"CoCreateInstance");
+    int (*class_object)(const void *,unsigned,const void *,const void *,void **)=
+        GetProcAddress(ole,"CoGetClassObject");
     void (*uninitialize)(void)=GetProcAddress(ole,"CoUninitialize");
     int (*reg_create)(Handle,const uint16_t *,unsigned,void *,unsigned,unsigned,void *,Handle *,unsigned *)=
         GetProcAddress(advapi,"RegCreateKeyExW");
     int (*reg_set)(Handle,const uint16_t *,unsigned,unsigned,const void *,unsigned)=
         GetProcAddress(advapi,"RegSetValueExW");
     int (*reg_close)(Handle)=GetProcAddress(advapi,"RegCloseKey");
-    if(!initialize||!create||!uninitialize||!reg_create||!reg_set||!reg_close||initialize(0,2)<0)
+    if(!initialize||!create||!class_object||!uninitialize||!reg_create||!reg_set||!reg_close||initialize(0,2)<0)
         ExitProcess(332);
     void *object=0;
     if(create(clsid,0,1,iid,&object)!=(int)0x80040154u||object)ExitProcess(333);
     if(reg_create(0x80000001u,key_name,0,0,0,2,0,&key,0)||
        reg_set(key,u"",0,1,path,sizeof(path))||
        reg_set(key,u"ThreadingModel",0,1,both,sizeof(both))||reg_close(key))ExitProcess(334);
+    static const uint8_t factory_iid[16]={1,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+    void *factory=0;
+    if(class_object(clsid,1,0,factory_iid,&factory)||!factory)ExitProcess(338);
+    const void *const *factory_methods=*(const void *const **)factory;
+    if(((int (*)(void *,void *,const void *,void **))factory_methods[3])(factory,0,iid,&object)||
+       !object||((unsigned (*)(void *))factory_methods[2])(factory)!=1)ExitProcess(339);
+    const void *const *direct_methods=*(const void *const **)object;
+    if(((unsigned (*)(void *))direct_methods[3])(object)!=0x1411||
+       ((unsigned (*)(void *))direct_methods[2])(object))ExitProcess(340);
     if(create(clsid,0,1,other_iid,&object)!=(int)0x80004002u||object||
        create(clsid,0,1,iid,&object)||!object)ExitProcess(335);
     const void *const *methods=*(const void *const **)object;

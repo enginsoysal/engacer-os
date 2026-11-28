@@ -36,8 +36,7 @@ static int com_private_string1411(HANDLE key,const WCHAR *name,WCHAR *out,unsign
  return 13;
 }
 
-static int com_private_create1411(const void *clsid,const void *iid,void **out,unsigned model){
- static const uint8_t factory_iid[]={1,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+static int com_private_class_object1411(const void *clsid,const void *iid,void **out,unsigned model){
  HANDLE key=0;
  int error=com_private_class_key1411(clsid,&key);
  if(error)return error==2?(int)0x80040154u:(int)(0x80070000u|error);
@@ -74,8 +73,27 @@ static int com_private_create1411(const void *clsid,const void *iid,void **out,u
  lock_leave142(&com_modules_lock1411);
  if(held||slot==32)f_FreeLibrary(module);
  if(slot==32)return (int)0x8007000eu;
+ return get_factory(clsid,iid,out);
+}
+
+static int MS f_CoGetClassObject(const void *clsid,unsigned context,const void *server,
+                                 const void *iid,void **out){
+ if(!shell_access148(out,sizeof(*out),1))return (int)0x80004003u;
+ *out=0;
+ if(!shell_access148(clsid,16,0)||!shell_access148(iid,16,0))return (int)0x80004003u;
+ if(server||!(context&1u)||(context&~0x17u))return (int)0x80040154u;
+ lock_enter142(&apartment_lock144);
+ apartment144 *apartment=apartment_find144(tid142());
+ unsigned initialized=apartment!=0,model=initialized?apartment->model:0;
+ lock_leave142(&apartment_lock144);
+ if(!initialized)return (int)0x800401f0u;
+ return com_private_class_object1411(clsid,iid,out,model);
+}
+
+static int com_private_create1411(const void *clsid,const void *iid,void **out,unsigned model){
+ static const uint8_t factory_iid[]={1,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
  void *factory=0;
- int status=get_factory(clsid,factory_iid,&factory);
+ int status=com_private_class_object1411(clsid,factory_iid,&factory,model);
  if(status<0)return status;
  if(!shell_access148(factory,sizeof(void *),0))return (int)0x80004003u;
  const uintptr_t *methods=*(const uintptr_t **)factory;
