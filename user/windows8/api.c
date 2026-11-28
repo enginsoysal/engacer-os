@@ -25,6 +25,7 @@ typedef struct {uint64_t base,size;unsigned live,protect;} virtual8;
 static virtual8 virtual_blocks8[128];static uint64_t next_virtual8=UINT64_C(0x128000000);
 enum { TLS_SLOTS8=1088 };
 static uint64_t tls_values8[16][TLS_SLOTS8],tls_used8[TLS_SLOTS8/64];
+static unsigned thread_error_modes1411[16];
 static lock142 tls_lock142;
 static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()+0x68)=e;}
 #ifdef ENGINE_M14
@@ -662,6 +663,7 @@ fls_thread_exit147();
 actctx_thread_exit1411();sys8(W8_SYS_THREAD_EXIT,code,0,0,0,0);pe8_exit(code);}
 static void thread_entry142(uint64_t entry,void*arg){
  unsigned row=tid142()&255;lock_enter142(&tls_lock142);memset(tls_values8[row],0,sizeof(tls_values8[row]));lock_leave142(&tls_lock142);
+ thread_error_modes1411[row]=0;
  pe8_thread_attach();
  unsigned code=((unsigned(MS*)(void*))(uintptr_t)entry)(arg);f_ExitThread(code);
 }
@@ -1643,6 +1645,7 @@ static const api8 api8_table[]={
  API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
+ API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),
  API8(SHGetFolderPathW,10),API8(SHFileOperationW,10),
  API8(CreateToolhelp32Snapshot,1),API8(Process32FirstW,1),API8(Process32NextW,1),
  API8(GdiplusStartup,16),API8(GdiplusShutdown,16),API8(GdipAlloc,16),API8(GdipFree,16),
