@@ -654,9 +654,9 @@ static unsigned yield_worker(void *unused){
     __atomic_store_n(&yield_observed,1,__ATOMIC_RELEASE);
     return 0;
 }
+__declspec(dllimport) unsigned ResumeThread(Handle);
 static void check_switch_to_thread(void){
     Handle thread=CreateThread(0,0x80000,yield_worker,0,0x10004,0);
-    __declspec(dllimport) unsigned ResumeThread(Handle);
     if (!thread || WaitForSingleObject(thread,0)!=258 ||
         __atomic_load_n(&yield_observed,__ATOMIC_ACQUIRE) ||
         ResumeThread(thread)!=1) ExitProcess(190);
@@ -666,6 +666,28 @@ static void check_switch_to_thread(void){
         if (GetTickCount()-start>=4000) ExitProcess(191);
     }
     if (WaitForSingleObject(thread,4000) || !CloseHandle(thread)) ExitProcess(192);
+}
+__declspec(dllimport) unsigned QueueUserAPC(void (*)(uintptr_t),Handle,uintptr_t);
+__declspec(dllimport) unsigned SleepEx(unsigned,int);
+static unsigned apc_value;
+static void observe_apc(uintptr_t value){
+    apc_value=apc_value*10+(unsigned)value;
+}
+static unsigned wait_for_apc(void *events){
+    const Handle *gate=events;
+    if(!SetEvent(gate[0])||WaitForSingleObject(gate[1],4000)||apc_value||
+       SleepEx(4000,1)!=192||apc_value!=12) ExitProcess(305);
+    return 0;
+}
+static void check_user_apc(void){
+    Handle gate[]={CreateEventW(0,1,0,0),CreateEventW(0,1,0,0)};
+    if(!gate[0]||!gate[1])ExitProcess(306);
+    Handle thread=CreateThread(0,0,wait_for_apc,gate,0,0);
+    if(!thread||WaitForSingleObject(gate[0],4000)||
+       !QueueUserAPC(observe_apc,thread,1)||!QueueUserAPC(observe_apc,thread,2)||
+       !SetEvent(gate[1])||WaitForSingleObject(thread,4000)||apc_value!=12||
+       !CloseHandle(thread)||!CloseHandle(gate[0])||!CloseHandle(gate[1]))
+        ExitProcess(306);
 }
 __declspec(dllimport) int EnumTimeFormatsW(int (*)(uint16_t *),unsigned,unsigned);
 static unsigned time_format_count,time_format_mode;
@@ -971,7 +993,6 @@ __declspec(dllimport) int InitializeContext(void *,unsigned,w8_context142 **,uns
 __declspec(dllimport) int SetXStateFeaturesMask(w8_context142 *,uint64_t);
 __declspec(dllimport) int GetXStateFeaturesMask(const w8_context142 *,uint64_t *);
 __declspec(dllimport) int CopyContext(w8_context142 *,unsigned,const w8_context142 *);
-__declspec(dllimport) unsigned ResumeThread(Handle);
 static unsigned context_worker(void *unused){
     (void)unused;
     return 0;
@@ -1240,6 +1261,7 @@ void entry(void) {
     check_calendar_enumeration();
     check_time_enumeration();
     check_switch_to_thread();
+    check_user_apc();
     check_slist();
     check_memory_notification();
     check_threadpool_timer();

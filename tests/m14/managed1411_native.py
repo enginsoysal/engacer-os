@@ -76,7 +76,7 @@ def notification_probe(out):
                "CreateThreadpoolTimer SetThreadpoolTimer CloseThreadpoolTimer CreateEventW SetEvent "
                "CreateMemoryResourceNotification QueryMemoryResourceNotification "
                "InitializeSListHead InterlockedPushEntrySList InterlockedPopEntrySList InterlockedFlushSList "
-               "SwitchToThread GetTickCount ResumeThread "
+               "SwitchToThread GetTickCount ResumeThread QueueUserAPC SleepEx "
                "EnumTimeFormatsW EnumCalendarInfoExW GetCalendarInfoW "
                "GetDiskFreeSpaceA GetDiskFreeSpaceW "
                "CreateFileMappingW MapViewOfFile MapViewOfFileEx FlushViewOfFile UnmapViewOfFile "
