@@ -991,6 +991,18 @@ static void check_amd64_stack_probes(void) {
         reserved.allocation != active.allocation || reserved.state != 0x2000 ||
         reserved.type != 0x20000 || reserved.protect != 0)
         ExitProcess(277);
+    volatile unsigned char *pages = (volatile unsigned char *)(after - 8192);
+    if (VirtualAlloc((void *)pages, 8192, 0x1000, 4) != (void *)pages ||
+        VirtualQuery((const void *)pages, &active, sizeof(active)) != sizeof(active) ||
+        active.allocation != reserved.allocation || active.state != 0x1000 ||
+        pages[0] || pages[4096])
+        ExitProcess(278);
+    uintptr_t committed;
+    __asm__ volatile("movq %%gs:0x10, %0" : "=r"(committed) : : "memory");
+    if (committed != (uintptr_t)pages) ExitProcess(279);
+    pages[0] = 0x5a;
+    pages[4096] = 0xa5;
+    if (pages[0] != 0x5a || pages[4096] != 0xa5) ExitProcess(280);
 }
 void entry(void) {
     check_amd64_stack_probes();
