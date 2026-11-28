@@ -1321,6 +1321,25 @@ static int MS f_SaferCloseLevel(HANDLE level){
   last8(6);
   return 0;
 }
+static HANDLE MS f_RegisterEventSourceW(const WCHAR *server,const WCHAR *source){
+ /* No Windows Event Log session is available. */
+ (void)server;(void)source;
+ last8(50);
+ return 0;
+}
+static int MS f_DeregisterEventSource(HANDLE source){
+ (void)source;
+ last8(6);
+ return 0;
+}
+static int MS f_ReportEventW(HANDLE source,uint16_t type,uint16_t category,
+                             uint32_t event,const void *sid,uint16_t count,
+                             uint32_t bytes,const WCHAR *const *strings,const void *data){
+ (void)source;(void)type;(void)category;(void)event;(void)sid;
+ (void)count;(void)bytes;(void)strings;(void)data;
+ last8(6);
+ return 0;
+}
 static int MS f_SaferCreateLevel(unsigned scope,unsigned level,unsigned flags,
                                  HANDLE *out,void *reserved){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
@@ -1455,6 +1474,7 @@ static const api8 api8_table[]={
  API8(CryptExportKey,5),
  API8(RegQueryInfoKeyA,5),
  API8(DuplicateToken,5),
+ API8(RegisterEventSourceW,5),API8(DeregisterEventSource,5),API8(ReportEventW,5),
  API8(CryptSetKeyParam,5),API8(CryptGetKeyParam,5),
  API8(DeleteAce,5),API8(GetAce,5),API8(InitializeAcl,5),API8(SaferCloseLevel,5),
  API8(SaferCreateLevel,5),API8(SaferComputeTokenFromLevel,5),
