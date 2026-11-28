@@ -34,7 +34,7 @@ static unsigned exception_code1411(const trap_frame *frame,uint64_t address){
  if(frame->vector==14){
   const thread142 *thread=threads142+current142;
   if(frame->cs!=0x3b&&thread->stack_guarantee&&!(frame->error&1)&&
-     frame->rsp>=thread->low-4096&&frame->rsp<thread->low+4096&&
+     frame->rsp>=thread->low-4096&&frame->rsp<thread->top&&
      address>=thread->low-4096&&address<thread->low)return 0xc00000fdu;
   return 0xc0000005u;
  }

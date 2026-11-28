@@ -898,7 +898,15 @@ trap_frame *w8_trap(trap_frame*f){
  if(!w8_active)return f;
  if(f->vector==14){uint64_t address;__asm__ volatile("movq %%cr2,%0":"=r"(address));
   if(!(f->error&1)&&user_range8(address,1)&&!commit141(address,(f->error&2)!=0,(f->error&16)!=0))return f;
-  if(!(f->error&1)&&address>=threads142[current142].low&&address<threads142[current142].top&&address+65536>=f->rsp&&!map8(address&~UINT64_C(4095),4096,3))return f;
+  const thread142 *thread=threads142+current142;
+  if(!(f->error&17)&&address>=thread->low&&address<thread->top){
+   uint64_t page=address&~UINT64_C(4095);
+   uint64_t next=page+4096;
+   uint64_t *above=next<thread->top?pte8(next,0):0;
+   /* AMD64 stack probes touch each page before changing RSP. */
+   unsigned sequential=above&&(*above&1)&&next<=f->rsp&&f->rsp<thread->top;
+   if((address+65536>=f->rsp||sequential)&&!map8(page,4096,3))return f;
+  }
  }
  if(f->vector==128){
 #ifdef ENGINE_M14
