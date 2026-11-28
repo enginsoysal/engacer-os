@@ -237,6 +237,7 @@ def main():
     runtime_system_files = {}
     gac_identity = Path("assembly/GAC_64/mscorlib/v4.0_4.0.0.0__b77a5c561934e089/mscorlib.dll")
     gac_core = None
+    machine_config = None
     windows_hosting_output = None
     if "--framework-start" in sys.argv:
         native_reference = out / "framework-start-reference.exe"
@@ -254,6 +255,7 @@ def main():
                 "The CLR IAT trace requires the recorded runtime image")
         windows = Path(os.environ["WINDIR"])
         gac_core = (windows / "Microsoft.NET" / gac_identity).read_bytes()
+        machine_config = (compiler.parent / "Config/machine.config.default").read_bytes()
         system32 = windows / "System32"
         runtime_system_files = {
             name: (system32 / name).read_bytes()
@@ -321,6 +323,9 @@ def main():
         volume.put(framework_dir + "/mscoreei.dll", framework_binary)
         for name, binary in runtime_files.items():
             volume.put(framework_dir + "/" + name, binary)
+        if machine_config is not None:
+            volume.mkdir(framework_dir + "/Config")
+            volume.put(framework_dir + "/Config/machine.config", machine_config)
         if gac_core is not None:
             gac_dir = product + "/System/Microsoft.NET"
             for part in gac_identity.parts[:-1]:
@@ -432,6 +437,8 @@ def main():
               },
               "windows_hosting_output": windows_hosting_output,
               "thread_notification_output": notify_output}
+    if machine_config is not None:
+        report["framework_machine_config_sha256"] = hashlib.sha256(machine_config).hexdigest()
     if gac_core is not None:
         report["framework_private_gac"] = {gac_identity.as_posix(): hashlib.sha256(gac_core).hexdigest()}
     if managed_method:
