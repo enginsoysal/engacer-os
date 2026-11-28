@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "build_id": "12b599e55214cbbdd534f6b468f17611",
+  "iso_sha256": "9967448df180e15e33e6b8efcfe24cb0eb1b208da17aab78e6496e58a28802df",
+  "framework_version": "8.0.34",
+  "apphost_sha256": "15ad337cb2b9db2d25d85c10262dd3b10ace0029c6f1bfdd84b68e876e9adee6",
+  "hostfxr_sha256": "ebeab9f4bbd35a009d3850752cb1373d01b848cfcbde6ae91d6dc4f95020e8d0",
+  "windows_exit_status": 37,
+  "guest_exit_status": 1,
+  "guest_message": "A required Windows function is not available yet.",
+  "guest_output": "Mapped original image: 7z.exe bytes=172032 source-fnv32=1628031696\nUnsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_invoke_watson\n\nEngacer OS: A required Windows function is not available yet.\n"
+}

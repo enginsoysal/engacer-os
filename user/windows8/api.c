@@ -570,6 +570,17 @@ static HANDLE MS f_FindFirstFileW(const WCHAR*name,void*out){
  int found=next_find8(search,out);if(found<=0){memset(search,0,sizeof(*search));lock_leave142(&find_lock143);if(!found)last8(2);return UINT64_MAX;}
  search->live=1;search->generation=++find_generation143;HANDLE result=find_token143(slot);lock_leave142(&find_lock143);return result;
 }
+#ifdef ENGINE_M14
+static HANDLE MS f_FindFirstFileExW(const WCHAR *path,unsigned information,void *out,
+                                    unsigned search,void *filter,unsigned flags){
+ if(information>1||search>2||filter||flags&~7u){last8(87);return UINT64_MAX;}
+ if(search!=0||(flags&1u)){last8(50);return UINT64_MAX;}
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,592,2,0,0)){last8(998);return UINT64_MAX;}
+ return f_FindFirstFileW(path,out);
+}
+/* There is no Win32 debugger attached to these processes. */
+static void MS f_OutputDebugStringW(const WCHAR *text){(void)text;}
+#endif
 static int MS f_FindNextFileW(HANDLE handle,void*out){
  if(!out){last8(87);return 0;}lock_enter142(&find_lock143);int slot=find_slot143(handle);if(slot<0||finds8[slot].stream){lock_leave142(&find_lock143);last8(6);return 0;}int found=next_find8(finds8+slot,out);lock_leave142(&find_lock143);if(!found)last8(18);return found>0;
 }
@@ -1851,6 +1862,7 @@ static const api8 api8_table[]={
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),
+ API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),
  API8(PeekNamedPipe,1),API8(SetNamedPipeHandleState,1),API8(TransactNamedPipe,1),
  API8(CreateIoCompletionPort,1),API8(PostQueuedCompletionStatus,1),API8(GetQueuedCompletionStatus,1),
  API8(FlushViewOfFile,1),
@@ -1906,7 +1918,14 @@ static const api8 api8_table[]={
 #undef API8
 #include "guarded-ui144.inc"
 #include "target-guards145.inc"
-void *resolve8(const char*dll,const char*name,unsigned ordinal){unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){switch(ordinal){case 2:return f_SysAllocString;case 4:return f_SysAllocStringLen;case 6:return f_SysFreeString;case 7:return f_SysStringLen;case 9:return f_VariantClear;case 10:return f_VariantCopy;case 149:return f_SysStringByteLen;case 150:return f_SysAllocStringByteLen;}if(name){if(equal8(name,"SysAllocString"))return f_SysAllocString;if(equal8(name,"SysAllocStringLen"))return f_SysAllocStringLen;if(equal8(name,"SysFreeString"))return f_SysFreeString;if(equal8(name,"SysStringLen"))return f_SysStringLen;if(equal8(name,"SysStringByteLen"))return f_SysStringByteLen;if(equal8(name,"SysAllocStringByteLen"))return f_SysAllocStringByteLen;if(equal8(name,"VariantClear"))return f_VariantClear;if(equal8(name,"VariantCopy"))return f_VariantCopy;}return guard_lookup145(provider,name,ordinal);}
+#ifdef ENGINE_M14
+#include "api-set1411.inc"
+#endif
+void *resolve8(const char*dll,const char*name,unsigned ordinal){
+#ifdef ENGINE_M14
+ dll=api_set_target1411(dll);
+#endif
+ unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){switch(ordinal){case 2:return f_SysAllocString;case 4:return f_SysAllocStringLen;case 6:return f_SysFreeString;case 7:return f_SysStringLen;case 9:return f_VariantClear;case 10:return f_VariantCopy;case 149:return f_SysStringByteLen;case 150:return f_SysAllocStringByteLen;}if(name){if(equal8(name,"SysAllocString"))return f_SysAllocString;if(equal8(name,"SysAllocStringLen"))return f_SysAllocStringLen;if(equal8(name,"SysFreeString"))return f_SysFreeString;if(equal8(name,"SysStringLen"))return f_SysStringLen;if(equal8(name,"SysStringByteLen"))return f_SysStringByteLen;if(equal8(name,"SysAllocStringByteLen"))return f_SysAllocStringByteLen;if(equal8(name,"VariantClear"))return f_VariantClear;if(equal8(name,"VariantCopy"))return f_VariantCopy;}return guard_lookup145(provider,name,ordinal);}
  if(provider==6&&!name&&ordinal==17)return f_InitCommonControls;
 #ifdef ENGINE_M14
  if(provider==6&&!name){switch(ordinal){case 410:return f_SetWindowSubclass;case 411:return f_GetWindowSubclass;case 412:return f_RemoveWindowSubclass;case 413:return f_DefSubclassProc;}}

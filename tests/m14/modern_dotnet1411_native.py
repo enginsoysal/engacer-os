@@ -34,6 +34,8 @@ def main():
     shutil.copyfile(host, payload / host.name)
     framework = payload / "shared/Microsoft.NETCore.App" / version
     shutil.copytree(framework_root / version, framework, dirs_exist_ok=True)
+    system = Path(os.environ["WINDIR"]) / "System32"
+    crt = tuple(system / name for name in ("ucrtbase.dll", "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll"))
     reference = subprocess.run([str(payload / "DotnetProbe.exe")], capture_output=True, text=True)
     assert reference.returncode == 37 and "M1411_MODERN_DOTNET_PASS" in reference.stdout, reference.stderr
 
@@ -67,6 +69,10 @@ def main():
         guest.wait("M8_JOB_DONE", start, 240)
     disk_volume = StoppedDisk(disk, library())
     try:
+        disk_volume.mkdir(root + "/System")
+        disk_volume.mkdir(root + "/System/System32")
+        for runtime in crt:
+            disk_volume.put(root + "/System/System32/" + runtime.name, runtime.read_bytes())
         for directory in (payload / "shared", framework.parent, framework):
             disk_volume.mkdir(root + "/" + directory.relative_to(payload).as_posix())
         for item in sorted(payload.iterdir()):
@@ -94,6 +100,7 @@ def main():
         "framework_version": version,
         "apphost_sha256": hashlib.sha256((payload / "DotnetProbe.exe").read_bytes()).hexdigest(),
         "hostfxr_sha256": hashlib.sha256(host.read_bytes()).hexdigest(),
+        "crt_sha256": {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in crt},
         "windows_exit_status": reference.returncode,
         "guest_exit_status": state[2],
         "guest_message": message,
