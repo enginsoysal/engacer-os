@@ -969,7 +969,19 @@ static void check_dynamic_tls(void) {
     __asm__ volatile("movq %%gs:(%1), %0" : "=r"(direct) : "r"(offset) : "memory");
     if (direct) ExitProcess(275);
 }
+static void check_amd64_stack_probes(void) {
+    /* Probe beyond 64 KiB with RSP fixed, as AMD64 stack probing code does. */
+    __asm__ volatile(
+        "movq %%rsp, %%rax\n\t"
+        "movl $24, %%ecx\n"
+        "1: subq $4096, %%rax\n\t"
+        "testb $0, (%%rax)\n\t"
+        "decl %%ecx\n\t"
+        "jnz 1b"
+        ::: "rax", "rcx", "cc", "memory");
+}
 void entry(void) {
+    check_amd64_stack_probes();
     check_dynamic_tls();
     check_crypto_aes();
     __declspec(dllimport) void RtlCaptureContext(w8_context142 *);
