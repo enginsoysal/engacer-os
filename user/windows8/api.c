@@ -1102,7 +1102,26 @@ static int MS f_CompareFileTime(const uint64_t*a,const uint64_t*b){return *a<*b?
 #include "providers145.inc"
 static unsigned provider8(const char*name){if(!case8(name,"kernelbase.dll"))return 1;for(unsigned id=1;id<PROVIDERS145;++id)if(!case8(name,provider_names145[id]))return id;return 0;}
 
-static HANDLE MS f_GetModuleHandleA(const char*name){if(!name)return pe8_main();uint64_t real=pe8_module(name);if(real)return real;unsigned id=provider8(name);if(id)return 0x70000000+id*0x10000;last8(126);return 0;}
+static unsigned dll_leaf_suffix8(const char *name,char out[256]){
+ unsigned i=0;
+ for(;i<256&&name[i];++i)
+  if(name[i]=='.'||name[i]=='/'||name[i]=='\\')return 0;
+ if(!i||i>256-sizeof(".dll"))return 0;
+ memmove(out,name,i);
+ memcpy(out+i,".dll",sizeof(".dll"));
+ return 1;
+}
+static HANDLE MS f_GetModuleHandleA(const char*name){
+ if(!name)return pe8_main();
+ char suffixed[256];
+ if(dll_leaf_suffix8(name,suffixed))name=suffixed;
+ uint64_t real=pe8_module(name);
+ if(real)return real;
+ unsigned id=provider8(name);
+ if(id)return 0x70000000+id*0x10000;
+ last8(126);
+ return 0;
+}
 static HANDLE MS f_GetModuleHandleW(const WCHAR*name){if(!name)return pe8_main();char text[256];if(utf16_to8(name,text,256)<0){last8(206);return 0;}return f_GetModuleHandleA(text);}
 static int MS f_GetModuleHandleExW(unsigned flags,const WCHAR *name,HANDLE *out){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}
@@ -1156,7 +1175,7 @@ static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){i
  }
  if(!separator&&!dot&&i){
   if(i>sizeof(text)-sizeof(".dll")){last8(206);return 0;}
-  memcpy(text+i,".dll",sizeof(".dll"));
+  dll_leaf_suffix8(text,text);
  }
  unsigned id=provider8(text);if(id)return 0x70000000+id*0x10000;char path[256];
  unsigned error=126;if(!separator){HANDLE found=pe8_named(text,&error);if(!found)last8(error);return found;}else if(!nativepath8(name,path)){last8(126);return 0;}w8_file_info info;if(stat8(path,&info)){last8(126);return 0;}HANDLE found=pe8_load(path,&error);if(!found)last8(error);return found;}
