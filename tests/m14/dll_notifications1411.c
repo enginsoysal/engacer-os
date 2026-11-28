@@ -843,9 +843,10 @@ static void check_profile_registry(void){
         ExitProcess(317);
     uint16_t *sid=0;
     if(!sid_string(info.sid,&sid)||!sid||!CloseHandle(token))ExitProcess(318);
-    uint16_t key_name[160]=u"Software\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList\\";
+    static const uint16_t prefix[]=u"Software\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList\\";
+    uint16_t key_name[160];
     unsigned length=0,tail=0;
-    while(key_name[length])++length;
+    while(prefix[length]){key_name[length]=prefix[length];++length;}
     while(sid[tail]&&length+1<sizeof(key_name)/sizeof(key_name[0]))key_name[length++]=sid[tail++];
     if(sid[tail]||free_local(sid))ExitProcess(319);
     key_name[length]=0;
