@@ -79,6 +79,22 @@ static int MS urlmon_hold1411(urlmon_protocol1411 *protocol,unsigned options){
  return protocol->file?0:(int)0x80070006u;
 }
 static int MS urlmon_unlock1411(urlmon_protocol1411 *protocol){return urlmon_hold1411(protocol,0);}
+static int urlmon_trace1411(const char *operation,const WCHAR *url,int status){
+ static unsigned count;
+ if(__atomic_fetch_add(&count,1,__ATOMIC_RELAXED)>=8)return status;
+ WCHAR short_url[160];unsigned used=0;
+ if(url)for(;used<159;++used){
+  uintptr_t at=(uintptr_t)url+used*sizeof(*url);
+  if(at<(uintptr_t)url||sys8(W8_SYS_ACCESS,at,sizeof(*url),1,0,0)||!*(const WCHAR *)at)break;
+  short_url[used]=*(const WCHAR *)at;
+ }
+ short_url[used]=0;
+ char text[640];
+ print8("URLMON ");print8(operation);print8(" result=");number8((unsigned)status);
+ if(used&&utf16_to8(short_url,text,sizeof(text))>=0){print8(" URL=");print8(text);}
+ print8("\n");
+ return status;
+}
 static int MS urlmon_start1411(urlmon_protocol1411 *protocol,const WCHAR *url,void *sink,
                                void *bind_info,unsigned flags,uintptr_t reserved){
  (void)bind_info;(void)flags;(void)reserved;
@@ -92,9 +108,9 @@ static int MS urlmon_start1411(urlmon_protocol1411 *protocol,const WCHAR *url,vo
  if(url){
   WCHAR path[260];unsigned units=260;
   int status=f_PathCreateFromUrlW(url,path,&units,0);
-  if(status)return status;
+  if(status)return urlmon_trace1411("Start path",url,status);
   if(wlen8(protocol->path)!=units||memcmp(protocol->path,path,(units+1)*sizeof(*path)))
-   return (int)0x80070057u;
+   return urlmon_trace1411("Start URL mismatch",url,(int)0x80070057u);
  }
  HANDLE file=f_CreateFileW(protocol->path,0x80000000u,7,0,3,0x80,0);
  if(file==UINT64_MAX)return (int)(0x80070000u|f_GetLastError());
@@ -132,7 +148,8 @@ static int MS urlmon_create_binding1411(urlmon_object1411 *session,void *context
  if(outer)return (int)0x80040110u;
  WCHAR path[260];unsigned units=260;
  int status=f_PathCreateFromUrlW(url,path,&units,0);
- if(status)return status;
+ if(status)return urlmon_trace1411("CreateBinding path",url,status);
+ urlmon_trace1411("CreateBinding",url,0);
  urlmon_protocol1411 *binding=alloc8(sizeof(*binding));
  if(!binding)return (int)0x8007000eu;
  binding->base=(urlmon_object1411){urlmon_protocol_table1411,1};
