@@ -764,7 +764,8 @@ static void check_mapping_flush(void){
 }
 typedef struct {
     const void *const *vtable;
-    unsigned progress, data, result;
+    unsigned progress, data, result, error;
+    int status;
 } FileProtocolSink;
 
 static int bind_progress(FileProtocolSink *sink,unsigned status,const uint16_t *path){
@@ -778,7 +779,9 @@ static int bind_data(FileProtocolSink *sink,unsigned flags,unsigned done,unsigne
     return 0;
 }
 static int bind_result(FileProtocolSink *sink,int status,unsigned error,const uint16_t *text){
-    if(status||error||text) ExitProcess(297);
+    if(text) ExitProcess(297);
+    sink->status=status;
+    sink->error=error;
     ++sink->result;
     return 0;
 }
@@ -792,7 +795,7 @@ static void check_file_url_binding(void){
     static const void *const sink_methods[]={0,0,0,0,bind_progress,bind_data,bind_result};
     static const uint16_t url[]=u"file://localhost/C:/Program%20Files/7-Zip/ThreadCallbacks.dll";
     static const uint16_t path[]=u"c:/Program Files/7-Zip/ThreadCallbacks.dll";
-    FileProtocolSink sink={sink_methods,0,0,0};
+    FileProtocolSink sink={.vtable=sink_methods};
     Handle library=GetModuleHandleW(u"urlmon.dll");
     GetSession get=(GetSession)GetProcAddress(library,"CoInternetGetSession");
     void *session=0,*protocol=0;
@@ -801,15 +804,24 @@ static void check_file_url_binding(void){
     Create create=(Create)methods[7];
     if(create(session,0,u"https://example.invalid/Managed.dll",0,0,&protocol,0)>=0||protocol||
        create(session,0,path,0,0,&protocol,0)||!protocol) ExitProcess(299);
-    ((Release)methods[2])(session);
+    const void *const *session_methods=methods;
     methods=*(const void *const **)protocol;
     unsigned char bytes[2];
     unsigned count=0;
     if(((Start)methods[3])(protocol,url,&sink,0,0,0)||
-       sink.progress!=1||sink.data!=1||sink.result!=1||
+       sink.progress!=1||sink.data!=1||sink.result!=1||sink.status||sink.error||
        ((Read)methods[9])(protocol,bytes,2,&count)||count!=2||bytes[0]!='M'||bytes[1]!='Z'||
        ((Terminate)methods[6])(protocol,0)||((Release)methods[2])(protocol))
         ExitProcess(300);
+    static const uint16_t absent[]=u"file:///C:/Program%20Files/7-Zip/EngacerAbsentConfig-1c74";
+    protocol=0;
+    if(create(session,0,absent,0,0,&protocol,0)||!protocol)ExitProcess(303);
+    ((Release)session_methods[2])(session);
+    methods=*(const void *const **)protocol;
+    if(((Start)methods[3])(protocol,absent,&sink,0,0,0)!=(int)0x800c0005u||
+       sink.result!=2||sink.status!=(int)0x800c0005u||sink.error!=2||
+       sink.progress!=1||sink.data!=1||((Release)methods[2])(protocol))
+        ExitProcess(304);
 }
 
 static void check_image_mapping(void){
