@@ -132,6 +132,33 @@ static int MS f_CryptGetHashParam(HANDLE handle,unsigned param,void *out,unsigne
  if(error)last8(error);
  return !error;
 }
+static int MS f_CryptSetHashParam(HANDLE handle,unsigned param,const void *data,unsigned flags){
+ if(flags||param!=2){last8(0x80090009u);return 0;}
+ if(!data||sys8(W8_SYS_ACCESS,(uintptr_t)data,32,1,0,0)){last8(998);return 0;}
+ lock_enter142(&crypto_lock1411);
+ crypto_hash1411 *hash=crypto_hash_find1411(handle);
+ if(hash){
+  memcpy(hash->digest,data,sizeof(hash->digest));
+  hash->finished=1;
+ }
+ lock_leave142(&crypto_lock1411);
+ if(!hash)last8(0x80090002u);
+ return hash!=0;
+}
+static int MS f_CryptSignHashW(HANDLE handle,unsigned spec,const uint16_t *description,
+                               unsigned flags,void *signature,unsigned *bytes){
+ (void)description;(void)signature;
+ if(!bytes||sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0)){
+  last8(87);return 0;
+ }
+ if(flags){last8(0x80090009u);return 0;}
+ lock_enter142(&crypto_lock1411);
+ int live=crypto_hash_find1411(handle)!=0;
+ lock_leave142(&crypto_lock1411);
+ /* Verification contexts never contain an AT_SIGNATURE or AT_KEYEXCHANGE key. */
+ last8(!live?0x80090002u:(spec==1||spec==2)?0x8009000du:0x80090003u);
+ return 0;
+}
 static int MS f_CryptDeriveKey(HANDLE provider,unsigned algorithm,HANDLE source,
                                 unsigned flags,HANDLE *out){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}

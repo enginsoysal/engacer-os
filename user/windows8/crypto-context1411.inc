@@ -161,3 +161,14 @@ static int MS f_CryptGetProvParam(HANDLE handle,unsigned parameter,void *out,
  memcpy(out,data,required);
  return 1;
 }
+static int MS f_CryptGetUserKey(HANDLE provider,unsigned spec,HANDLE *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(87);return 0;
+ }
+ *out=0;
+ lock_enter142(&crypto_lock1411);
+ unsigned live=crypto_live1411(provider);
+ lock_leave142(&crypto_lock1411);
+ last8(!live?0x80090001u:(spec==1||spec==2)?0x8009000du:0x80090003u);
+ return 0;
+}

@@ -64,6 +64,31 @@ static int MS f_CryptImportKey(HANDLE provider,const uint8_t *blob,unsigned byte
  if(error)last8(error);
  return !error;
 }
+static int MS f_CryptExportKey(HANDLE handle,HANDLE wrapping,unsigned kind,
+                                unsigned flags,uint8_t *out,unsigned *bytes){
+ if(!bytes||sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0)){
+  last8(87);return 0;
+ }
+ if(wrapping||flags||kind!=6){last8(0x80090009u);return 0;}
+ unsigned capacity=*bytes,error=0;
+ lock_enter142(&crypto_lock1411);
+ const crypto_key1411 *key=crypto_keys1411+(handle&31);
+ if(!handle||key->handle!=handle||!key->exponent)error=0x80090003u;
+ else{
+  unsigned required=20+key->bytes;
+  *bytes=required;
+  if(out&&capacity<required)error=234;
+  else if(out&&sys8(W8_SYS_ACCESS,(uintptr_t)out,required,2,0,0))error=998;
+  else if(out){
+   unsigned header[]={0x206u,key->algorithm,0x31415352u,key->bytes*8,key->exponent};
+   memcpy(out,header,sizeof(header));
+   memcpy(out+sizeof(header),key->key,key->bytes);
+  }
+ }
+ lock_leave142(&crypto_lock1411);
+ if(error)last8(error);
+ return !error;
+}
 static int MS f_CryptDestroyKey(HANDLE handle){
  lock_enter142(&crypto_lock1411);
  crypto_key1411 *key=crypto_keys1411+(handle&31);
