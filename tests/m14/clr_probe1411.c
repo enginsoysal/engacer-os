@@ -50,8 +50,22 @@ typedef struct {
 typedef struct {const RuntimeException *record;const void *context;} RuntimeExceptionPointers;
 __declspec(dllimport) void *AddVectoredExceptionHandler(unsigned,int (*)(RuntimeExceptionPointers *));
 __declspec(dllimport) unsigned RemoveVectoredExceptionHandler(void *);
+__declspec(dllimport) Handle GetModuleHandleW(const uint16_t *);
+static uint64_t observed_clr_base;
 static int observe_runtime_exception(RuntimeExceptionPointers *pointers) {
     const RuntimeException *record=pointers->record;
+    if(record->code==0xc0000005u && record->count>=2) {
+        char report[]="M1411_AV PC=0000000000000000 OP=0000000000000000 ADDR=0000000000000000 CLR=0000000000000000\n";
+        const uint64_t values[]={record->address,record->arguments[0],record->arguments[1],observed_clr_base};
+        static const unsigned offsets[]={12,32,54,75};
+        static const char hex[]="0123456789abcdef";
+        for(unsigned field=0;field<4;++field)
+            for(unsigned i=0;i<16;++i)
+                report[offsets[field]+15-i]=hex[(values[field]>>(i*4))&15];
+        unsigned written;
+        WriteFile(GetStdHandle(-11),report,sizeof(report)-1,&written,0);
+        return 0;
+    }
     if(record->code!=0xe06d7363u) return 0;
     char report[]="M1411_CPP_THROW_PC=0000000000000000 IMAGE=0000000000000000\n";
     static const char hex[]="0123456789abcdef";
@@ -94,8 +108,12 @@ static unsigned start_runtime(void *meta_host) {
     if (result&0x80000000u) return result;
     if (!host) return 98;
     vtable=*(void ***)host;
+    observed_clr_base=(uint64_t)(uintptr_t)GetModuleHandleW(u"clr.dll");
+    observer=AddVectoredExceptionHandler(1,observe_runtime_exception);
+    if(!observer) return 99;
     WriteFile(GetStdHandle(-11),start,sizeof(start)-1,&written,0);
     result=((Start)vtable[3])(host);
+    if(!RemoveVectoredExceptionHandler(observer)) return 100;
     char start_report[]="M1411_RUNTIME_START_HRESULT=00000000\n";
     report_hresult(start_report,sizeof(start_report)-1,result);
     ((Release)vtable[2])(host);
