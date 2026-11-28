@@ -1392,6 +1392,7 @@ static const api8 api8_table[]={
  API8(CryptImportKey,5),API8(CryptDestroyKey,5),API8(CryptEncrypt,5),API8(CryptDecrypt,5),
  API8(CryptGetDefaultProviderW,5),
  API8(CryptCreateHash,5),API8(CryptHashData,5),API8(CryptGetHashParam,5),
+ API8(CryptVerifySignatureW,5),API8(CryptVerifySignatureA,5),
  API8(CryptDestroyHash,5),API8(CryptDeriveKey,5),
  API8(CryptSetKeyParam,5),API8(CryptGetKeyParam,5),
  API8(DeleteAce,5),API8(GetAce,5),API8(InitializeAcl,5),API8(SaferCloseLevel,5),

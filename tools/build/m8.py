@@ -29,6 +29,13 @@ def runtime(work, tools, common):
                                          'aes_common'))
         dependencies.extend('third_party/bearssl/src/codec/' + name + '.c'
                             for name in ('ccopy', 'dec32le', 'enc32le'))
+        dependencies.extend('third_party/bearssl/src/rsa/' + name + '.c'
+                            for name in ('rsa_i31_pkcs1_vrfy', 'rsa_i31_pub',
+                                         'rsa_pkcs1_sig_unpad'))
+        dependencies.extend('third_party/bearssl/src/int/i31_' + name + '.c'
+                            for name in ('bitlen', 'decmod', 'decode', 'encode',
+                                         'fmont', 'modpow2', 'montmul', 'muladd',
+                                         'ninv31', 'sub', 'tmont'))
     for name in sources:
         source = ROOT / 'user/windows8' / (name + '.c')
         if not source.is_file():

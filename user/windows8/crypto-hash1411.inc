@@ -1,4 +1,5 @@
 #include <engine/sha256.h>
+#include <bearssl_rsa.h>
 
 typedef struct {
  HANDLE handle,provider;
@@ -64,6 +65,48 @@ static unsigned crypto_finish_hash1411(crypto_hash1411 *hash){
  if(hash->finished)return 1;
  hash->finished=engine_sha256_final(&hash->state,hash->digest);
  return hash->finished;
+}
+static int MS f_CryptVerifySignatureW(HANDLE hash_handle,const uint8_t *signature,
+                                       unsigned bytes,HANDLE key_handle,
+                                       const uint16_t *description,unsigned flags){
+ (void)description;
+ if(flags){last8(0x80090009u);return 0;}
+ if(!signature||!bytes||bytes>512||
+    sys8(W8_SYS_ACCESS,(uintptr_t)signature,bytes,1,0,0)){last8(87);return 0;}
+ uint8_t modulus[512],encoded[512],exponent[4],digest[32];
+ unsigned error=0;
+ lock_enter142(&crypto_lock1411);
+ crypto_hash1411 *hash=crypto_hash_find1411(hash_handle);
+ const crypto_key1411 *key=crypto_keys1411+(key_handle&31);
+ if(!hash)error=0x80090002u;
+ else if(!key_handle||key->handle!=key_handle||!key->exponent||
+         key->provider!=hash->provider)error=0x80090003u;
+ else if(!crypto_finish_hash1411(hash))error=0x80090020u;
+ else if(key->bytes!=bytes)error=0x80090006u;
+ else{
+  for(unsigned i=0;i<bytes;++i){
+   modulus[i]=key->key[bytes-1-i];
+   encoded[i]=signature[bytes-1-i];
+  }
+  for(unsigned i=0;i<4;++i)exponent[i]=(uint8_t)(key->exponent>>(8*(3-i)));
+  memcpy(digest,hash->digest,sizeof(digest));
+ }
+ lock_leave142(&crypto_lock1411);
+ if(!error){
+  static const uint8_t oid[]={BR_HASH_OID_SHA256};
+  br_rsa_public_key public_key={modulus,bytes,exponent,sizeof(exponent)};
+  uint8_t actual[32];
+  if(!br_rsa_i31_pkcs1_vrfy(encoded,bytes,oid,sizeof(actual),&public_key,actual)||
+     memcmp(actual,digest,sizeof(digest)))error=0x80090006u;
+ }
+ if(error)last8(error);
+ return !error;
+}
+static int MS f_CryptVerifySignatureA(HANDLE hash,const uint8_t *signature,
+                                      unsigned bytes,HANDLE key,
+                                      const char *description,unsigned flags){
+ (void)description;
+ return f_CryptVerifySignatureW(hash,signature,bytes,key,0,flags);
 }
 static int MS f_CryptGetHashParam(HANDLE handle,unsigned param,void *out,unsigned *bytes,unsigned flags){
  if(flags||param<1||param>4||param==3){last8(0x80090009u);return 0;}

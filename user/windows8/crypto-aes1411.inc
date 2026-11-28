@@ -2,8 +2,8 @@
 
 typedef struct {
  HANDLE handle,provider;
- unsigned bytes;
- uint8_t key[32],iv[16],feedback[16];
+ unsigned bytes,algorithm,exponent;
+ uint8_t key[512],iv[16],feedback[16];
 } crypto_key1411;
 static crypto_key1411 crypto_keys1411[32];
 static unsigned key_generation1411;
@@ -25,13 +25,25 @@ static int MS f_CryptImportKey(HANDLE provider,const uint8_t *blob,unsigned byte
  }
  *out=0;
  if(public_key||flags){last8(0x80090009u);return 0;}
- if(bytes<12||bytes>44||blob[0]!=8||blob[1]!=2||blob[2]||blob[3]){
+ if(bytes<12||blob[1]!=2||blob[2]||blob[3]){
   last8(0x80090005u);return 0;
  }
- unsigned algorithm,size;
+ unsigned algorithm,size,exponent=0;
+ unsigned offset=12;
  memcpy(&algorithm,blob+4,4);
  memcpy(&size,blob+8,4);
- if(algorithm<0x660e||algorithm>0x6610||size!=16+8*(algorithm-0x660e)||bytes!=12+size){
+ if(blob[0]==6&&(algorithm==0x2400u||algorithm==0xa400u)){
+  unsigned bits;
+  if(bytes<20||size!=0x31415352u){last8(0x80090005u);return 0;}
+  memcpy(&bits,blob+12,4);
+  memcpy(&exponent,blob+16,4);
+  size=bits/8;offset=20;
+  if(bits<512||bits>4096||(bits&7)||bytes!=offset+size||
+     exponent<3||!(exponent&1)||!(blob[offset]&1)||!(blob[bytes-1]&128)){
+   last8(0x80090005u);return 0;
+  }
+ }else if(blob[0]!=8||algorithm<0x660e||algorithm>0x6610||
+          size!=16+8*(algorithm-0x660e)||bytes!=offset+size){
   last8(0x80090008u);return 0;
  }
  lock_enter142(&crypto_lock1411);
@@ -44,8 +56,8 @@ static int MS f_CryptImportKey(HANDLE provider,const uint8_t *blob,unsigned byte
  if(!error){
   crypto_key1411 *key=crypto_keys1411+slot;
   key->handle=UINT64_C(0x434b000000000000)|((uint64_t)++key_generation1411<<5)|slot;
-  key->provider=provider;key->bytes=size;
-  memcpy(key->key,blob+12,size);
+  key->provider=provider;key->bytes=size;key->algorithm=algorithm;key->exponent=exponent;
+  memcpy(key->key,blob+offset,size);
   *out=key->handle;
  }
  lock_leave142(&crypto_lock1411);
@@ -69,6 +81,7 @@ static int MS f_CryptSetKeyParam(HANDLE handle,unsigned param,const void *data,u
  crypto_key1411 *key=crypto_keys1411+(handle&31);
  unsigned error=0;
  if(!handle||key->handle!=handle)error=0x80090003u;
+ else if(key->exponent)error=0x80090009u;
  else if(param==1){
   memcpy(key->iv,data,16);
   memcpy(key->feedback,key->iv,16);
@@ -90,12 +103,13 @@ static int MS f_CryptGetKeyParam(HANDLE handle,unsigned param,void *out,unsigned
  lock_enter142(&crypto_lock1411);
  crypto_key1411 *key=crypto_keys1411+(handle&31);
  if(!handle||key->handle!=handle)error=0x80090003u;
+ else if(key->exponent&&param!=7&&param!=8&&param!=9)error=0x80090009u;
  else{
   *bytes=required;
   if(out&&capacity<required)error=234;
   else if(out&&sys8(W8_SYS_ACCESS,(uintptr_t)out,required,2,0,0))error=998;
   else if(out){
-   unsigned value=param==7?0x660eu+(key->bytes-16)/8:param==8?128:param==9?key->bytes*8:1;
+   unsigned value=param==7?key->algorithm:param==8?(key->exponent?0:128):param==9?key->bytes*8:1;
    memcpy(out,param==1?(const void *)key->iv:&value,required);
   }
  }
@@ -117,6 +131,7 @@ static unsigned crypto_cipher1411(HANDLE handle,HANDLE hash,int final,unsigned f
  crypto_key1411 *key=crypto_keys1411+(handle&31);
  unsigned error=0;
  if(!handle||key->handle!=handle)error=0x80090003u;
+ else if(key->exponent)error=0x80090008u;
  else if(encrypt&&!data)*length=needed;
  else if(encrypt&&capacity<needed){*length=needed;error=234;}
  else if(!data||(needed&&sys8(W8_SYS_ACCESS,(uintptr_t)data,needed,3,0,0)))error=998;
