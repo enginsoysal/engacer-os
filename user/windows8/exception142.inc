@@ -21,9 +21,66 @@ static unsigned snapshot_exception_handlers142(unsigned kind,exception_handler14
  for(unsigned i=1;i<count;++i){exception_handler142 value=out[i];unsigned j=i;while(j){exception_handler142 previous=out[j-1];unsigned before=(value.kind&4)?(!(previous.kind&4)||value.generation>previous.generation):(!(previous.kind&4)&&value.generation<previous.generation);if(!before)break;out[j]=previous;--j;}out[j]=value;}return count;
 }
 #ifdef ENGINE_M14
+static lock142 crash_modules_lock1411;
+static struct {char path[256];const void *context;} crash_modules1411[8];
+static int crash_module_path1411(const WCHAR *name,char path[256]){
+ if(!name||!nativepath8(name,path))return (int)0x80070057u;
+ unsigned root=len8(job8->product_root),length=len8(path);
+ if(!root||length<=root||memcmp(path,job8->product_root,root)||path[root]!='/')
+  return (int)0x80070005u;
+ return 0;
+}
+static int MS f_WerRegisterRuntimeExceptionModule(const WCHAR *name,const void *context){
+ char path[256];
+ int status=crash_module_path1411(name,path);
+ if(status)return status;
+ w8_file_info info;
+ if(stat8(path,&info)||info.kind!=1)return (int)0x80070002u;
+ lock_enter142(&crash_modules_lock1411);
+ unsigned free_slot=8;
+ for(unsigned i=0;i<8;++i){
+  if(!crash_modules1411[i].path[0]){
+   if(free_slot==8)free_slot=i;
+  }else if(crash_modules1411[i].context==context&&!case8(crash_modules1411[i].path,path)){
+   lock_leave142(&crash_modules_lock1411);
+   return 0;
+  }
+ }
+ if(free_slot<8){
+  copy8(crash_modules1411[free_slot].path,path,256);
+  crash_modules1411[free_slot].context=context;
+ }
+ lock_leave142(&crash_modules_lock1411);
+ return free_slot<8?0:(int)0x8007000eu;
+}
+static int MS f_WerUnregisterRuntimeExceptionModule(const WCHAR *name,const void *context){
+ char path[256];
+ int status=crash_module_path1411(name,path);
+ if(status)return status;
+ lock_enter142(&crash_modules_lock1411);
+ unsigned i=0;
+ for(;i<8;++i){
+  if(crash_modules1411[i].path[0]&&crash_modules1411[i].context==context&&
+     !case8(crash_modules1411[i].path,path)){
+   memset(crash_modules1411+i,0,sizeof(crash_modules1411[i]));
+   break;
+  }
+ }
+ lock_leave142(&crash_modules_lock1411);
+ return i<8?0:(int)0x80070490u;
+}
 static void raise_text148(uint64_t);
 static void exception_diagnostic148(const w8_exception_record142*record){
  print8("Unhandled exception code=");number8(record->code);print8(" flags=");number8(record->flags);print8(" parameters=");number8(record->count);print8("\n");
+ lock_enter142(&crash_modules_lock1411);
+ for(unsigned i=0;i<8;++i){
+  const char *path=crash_modules1411[i].path;
+  if(!path[0])continue;
+  const char *leaf=path;
+  for(;*path;++path)if(*path=='/')leaf=path+1;
+  print8("Registered runtime crash module: ");print8(leaf);print8("\n");
+ }
+ lock_leave142(&crash_modules_lock1411);
  if((record->code==0xc06d007eu||record->code==0xc06d007fu)&&record->count==1){
   uint64_t info=record->arguments[0];if(!sys8(W8_SYS_ACCESS,info,72,1,0,0)&&*(uint32_t*)(uintptr_t)info==72){
    print8("Original delay-load DLL: ");raise_text148(*(uint64_t*)(uintptr_t)(info+24));print8(" symbol: ");

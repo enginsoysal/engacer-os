@@ -1593,6 +1593,7 @@ static const api8 api8_table[]={
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
  API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),
+ API8(WerRegisterRuntimeExceptionModule,1),API8(WerUnregisterRuntimeExceptionModule,1),
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
  API8(VirtualLock,1),API8(VirtualUnlock,1),
