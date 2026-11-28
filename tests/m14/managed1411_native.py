@@ -247,6 +247,9 @@ def main():
             assert "M1411_MANAGED_METHOD_PASS" in windows_hosting_output
         runtime_files = {name: (compiler.parent / name).read_bytes()
                          for name in ("clr.dll", "clrjit.dll", "mscorlib.dll", "mscordacwks.dll")}
+        assert hashlib.sha256(runtime_files["clr.dll"]).hexdigest() == (
+            "121b975d4242a069be2f46e59b661b95c7c468e30c0a9820da1066d8e40df524"), (
+                "The CLR IAT trace requires the recorded runtime image")
         system32 = Path(os.environ["WINDIR"]) / "System32"
         runtime_system_files = {
             name: (system32 / name).read_bytes()

@@ -53,6 +53,9 @@ __declspec(dllimport) unsigned RemoveVectoredExceptionHandler(void *);
 __declspec(dllimport) Handle GetModuleHandleW(const uint16_t *);
 __declspec(dllimport) void *GetProcAddress(Handle,const char *);
 static uint64_t observed_clr_base;
+#ifdef TRACE_PRIVATE_REGISTRY
+static void observe_clr_file_calls(uint64_t module);
+#endif
 __declspec(dllimport) Handle GetCurrentProcess(void);
 __declspec(dllimport) int ReadProcessMemory(Handle,const void *,void *,uint64_t,uint64_t *);
 static int read_throw_data(uint64_t address,void *out,uint64_t size){
@@ -151,6 +154,9 @@ static unsigned start_runtime(void *meta_host) {
     if (!host) return 98;
     vtable=*(void ***)host;
     observed_clr_base=(uint64_t)(uintptr_t)GetModuleHandleW(u"clr.dll");
+#ifdef TRACE_PRIVATE_REGISTRY
+    if(observed_clr_base) observe_clr_file_calls(observed_clr_base);
+#endif
     Handle shim=GetModuleHandleW(u"mscoree.dll");
     static const char ordinal_found[]="M1411_SHIM_ORDINAL_24_PRESENT\n";
     static const char ordinal_missing[]="M1411_SHIM_ORDINAL_24_MISSING\n";
@@ -233,6 +239,51 @@ static Handle traced_find_file(const uint16_t *name,void *out){
     return result;
 }
 #ifdef TRACE_RUNTIME_START
+typedef Handle (*OpenClrFile)(const uint16_t *,unsigned,unsigned,void *,unsigned,unsigned,Handle);
+typedef Handle (*CreateClrMapping)(Handle,void *,unsigned,unsigned,unsigned,const uint16_t *);
+typedef void *(*MapClrView)(Handle,unsigned,unsigned,unsigned,uint64_t);
+static OpenClrFile original_clr_open;
+static CreateClrMapping original_clr_mapping;
+static MapClrView original_clr_view;
+static unsigned clr_file_calls;
+static int trace_clr_file(void){
+    return __atomic_fetch_add(&clr_file_calls,1,__ATOMIC_RELAXED)<24;
+}
+static Handle traced_clr_open(const uint16_t *path,unsigned access,unsigned share,void *security,
+                              unsigned disposition,unsigned flags,Handle template){
+    Handle result=original_clr_open(path,access,share,security,disposition,flags,template);
+    unsigned error=GetLastError();
+    if(trace_clr_file()) trace_path("CLR CreateFile: ",16,path,result,error);
+    return result;
+}
+static Handle traced_clr_mapping(Handle file,void *security,unsigned protection,unsigned high,
+                                 unsigned low,const uint16_t *name){
+    Handle result=original_clr_mapping(file,security,protection,high,low,name);
+    unsigned error=GetLastError();
+    if(trace_clr_file()) trace_path("CLR Mapping flags: ",19,name,protection,error);
+    return result;
+}
+static void *traced_clr_view(Handle mapping,unsigned access,unsigned high,unsigned low,uint64_t bytes){
+    void *result=original_clr_view(mapping,access,high,low,bytes);
+    unsigned error=GetLastError();
+    if(trace_clr_file()) trace_path("CLR View access: ",17,0,access,error);
+    return result;
+}
+static void observe_clr_file_calls(uint64_t module){
+    /* The runner checks the CLR image SHA-256 before using these IAT slots. */
+    MapClrView *view=(MapClrView *)(uintptr_t)(module+0x7415c0);
+    CreateClrMapping *mapping=(CreateClrMapping *)(uintptr_t)(module+0x741960);
+    OpenClrFile *open=(OpenClrFile *)(uintptr_t)(module+0x741a38);
+    unsigned old,ignored;
+    if(!VirtualProtect(view,0x480,4,&old)) ExitProcess(107);
+    original_clr_open=*open;
+    original_clr_mapping=*mapping;
+    original_clr_view=*view;
+    *open=traced_clr_open;
+    *mapping=traced_clr_mapping;
+    *view=traced_clr_view;
+    if(!VirtualProtect(view,0x480,old,&ignored)) ExitProcess(108);
+}
 static unsigned traced_module_filename(Handle module,uint16_t *out,unsigned capacity){
     unsigned result=original_module_filename(module,out,capacity);
     unsigned error=GetLastError();
