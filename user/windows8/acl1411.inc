@@ -53,3 +53,23 @@ static int MS f_InitializeAcl(acl1411 *acl,unsigned bytes,unsigned revision){
  *acl=(acl1411){.revision=(uint8_t)revision,.bytes=(uint16_t)(bytes&~3u)};
  return 1;
 }
+static int MS f_AddAccessAllowedAce(acl1411 *acl,unsigned revision,
+                                    uint32_t mask,const void *sid){
+ unsigned offset=0,used;
+ unsigned error=acl_scan1411(acl,UINT32_MAX,&offset,&used);
+ unsigned sid_bytes=sid_size148(sid);
+ unsigned bytes=sizeof(ace1411)+sizeof(mask)+sid_bytes;
+ if(!error&&(revision!=2&&revision!=4))error=87;
+ if(!error&&!sid_bytes)error=1337;
+ if(!error&&bytes>acl->bytes-used)error=1344;
+ if(!error&&sys8(W8_SYS_ACCESS,(uintptr_t)acl,used+bytes,2,0,0))error=998;
+ if(error){last8(error);return 0;}
+ uint8_t *entry=(uint8_t *)acl+used;
+ ace1411 header={.bytes=(uint16_t)bytes};
+ memmove(entry+sizeof(header)+sizeof(mask),sid,sid_bytes);
+ memcpy(entry,&header,sizeof(header));
+ memcpy(entry+sizeof(header),&mask,sizeof(mask));
+ if(revision>acl->revision)acl->revision=(uint8_t)revision;
+ ++acl->count;
+ return 1;
+}

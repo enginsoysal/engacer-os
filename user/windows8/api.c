@@ -1265,6 +1265,13 @@ static int MS f_SaferCloseLevel(HANDLE level){
   last8(6);
   return 0;
 }
+static int MS f_SetTokenInformation(HANDLE token,unsigned kind,const void *data,
+                                    unsigned bytes){
+ /* Native authorization does not expose mutable Windows tokens. */
+ (void)token;(void)kind;(void)data;(void)bytes;
+ last8(50);
+ return 0;
+}
 #include "shell-icons144.inc"
 #include "shell-folders145.inc"
 #include "change-notify145.inc"
@@ -1364,6 +1371,8 @@ static const api8 api8_table[]={
  API8(CryptDestroyHash,5),API8(CryptDeriveKey,5),
  API8(CryptSetKeyParam,5),API8(CryptGetKeyParam,5),
  API8(DeleteAce,5),API8(GetAce,5),API8(InitializeAcl,5),API8(SaferCloseLevel,5),
+ API8(AddAccessAllowedAce,5),API8(CopySid,5),API8(GetSidSubAuthority,5),
+ API8(GetSidSubAuthorityCount,5),API8(SetTokenInformation,5),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
