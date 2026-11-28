@@ -66,6 +66,7 @@ void progress8(unsigned,const char*);
 void init_win8(void);
 void *resolve8(const char*,const char*,unsigned);
 uint64_t pe8_load(const char*,unsigned*);
+uint64_t pe8_load_search1411(const char*,unsigned*,unsigned);
 uint64_t pe8_named(const char*,unsigned*,unsigned);
 uint64_t pe8_add_directory1411(const char*);
 unsigned pe8_remove_directory1411(uint64_t);

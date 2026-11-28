@@ -29,6 +29,7 @@ static int MS f_SystemTimeToFileTime(const uint16_t *time,uint64_t *out){
  return 1;
 }
 static void MS f_GetLocalTime(uint16_t *out){f_GetSystemTime(out);}
+static void MS f_GetSystemTimePreciseAsFileTime(uint64_t *out){f_GetSystemTimeAsFileTime(out);}
 static unsigned MS f_GetTimeZoneInformation(time_zone1411 *out){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
   last8(998);return UINT32_MAX;

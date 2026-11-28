@@ -5,6 +5,11 @@ static unsigned MS f_GetTempPathW(unsigned capacity,WCHAR*out){
  if(!length)widecopy8(selected,u"C:\\Windows\\",512);length=f_GetFullPathNameW(selected,512,path,0);if(!length)return 0;if(length>=512){last8(206);return 0;}
  if(path[length-1]!='\\')path[length++]='\\';path[length]=0;if(length>260){last8(206);return 0;}if(capacity>length)memcpy(out,path,(length+1)*2);return capacity>length?length:length+1;
 }
+#ifdef ENGINE_M14
+static unsigned MS f_GetTempPath2W(unsigned capacity,WCHAR *out){
+ return f_GetTempPathW(capacity,out);
+}
+#endif
 static unsigned MS f_GetTempPathA(unsigned capacity,char*out){
  if((capacity&&!out)||capacity>INT32_MAX){last8(87);return 0;}WCHAR path[261];unsigned length=f_GetTempPathW(261,path);if(!length||length>=261)return 0;
  int bytes=f_WideCharToMultiByte(65001,0,path,-1,0,0,0,0);if(bytes<=0)return 0;if(capacity>=(unsigned)bytes)f_WideCharToMultiByte(65001,0,path,-1,out,(int)capacity,0,0);return capacity>=(unsigned)bytes?(unsigned)bytes-1:(unsigned)bytes;

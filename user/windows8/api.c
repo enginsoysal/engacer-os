@@ -1398,13 +1398,14 @@ static int MS f_RemoveDllDirectory(HANDLE cookie){
 }
 #endif
 static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){
- unsigned search=flags&0x1e00u;
+ unsigned search=flags&0x1f00u;
 #ifdef ENGINE_M14
- if(file||(flags&~0x1e08u)||((flags&8u)&&search)){last8(50);return 0;}
+ if(file||(flags&~0x1f08u)||((flags&8u)&&search)){last8(50);return 0;}
 #else
  if(file||(flags&~8u)){last8(50);return 0;}
 #endif
  if(search&0x1000u)search|=0xe00u;
+ search&=~0x1000u;
  char text[256];if(!name||utf16_to8(name,text,256)<0){last8(206);return 0;}
  unsigned separator=0,dot=0,i=0;
  for(;text[i];++i){
@@ -1415,8 +1416,18 @@ static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){
   if(i>sizeof(text)-sizeof(".dll")){last8(206);return 0;}
   dll_leaf_suffix8(text,text);
  }
+ if((search&0x100u)&&(!separator||i<3||text[1]!=':'||(text[2]!='/'&&text[2]!='\\'))){
+  last8(87);return 0;
+ }
  unsigned id=provider8(text);if(id)return 0x70000000+id*0x10000;char path[256];
- unsigned error=126;if(!separator){HANDLE found=pe8_named(text,&error,search);if(!found)last8(error);return found;}else if(search){last8(50);return 0;}else if(!nativepath8(name,path)){last8(126);return 0;}w8_file_info info;if(stat8(path,&info)){last8(126);return 0;}HANDLE found=pe8_load(path,&error);if(!found)last8(error);return found;}
+ unsigned error=126;
+ if(!separator){HANDLE found=pe8_named(text,&error,search);if(!found)last8(error);return found;}
+ if(!nativepath8(name,path)){last8(126);return 0;}
+ w8_file_info info;if(stat8(path,&info)){last8(126);return 0;}
+ HANDLE found=search?pe8_load_search1411(path,&error,search):pe8_load(path,&error);
+ if(!found)last8(error);
+ return found;
+}
 static int MS f_DisableThreadLibraryCalls(HANDLE module){
  unsigned error=pe8_disable_thread_notifications(module);
  if(error)last8(error);
@@ -1880,6 +1891,7 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),
  API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),
+ API8(FlsGetValue2,1),API8(GetTempPath2W,1),API8(GetSystemTimePreciseAsFileTime,1),
  API8(SystemTimeToFileTime,1),API8(GetLocalTime,1),API8(GetTimeZoneInformation,1),
  API8(SystemTimeToTzSpecificLocalTime,1),API8(TzSpecificLocalTimeToSystemTime,1),
  API8(GetLogicalDrives,1),API8(GetDriveTypeW,1),API8(FreeLibraryAndExitThread,1),

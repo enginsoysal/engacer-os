@@ -37,6 +37,12 @@ static uint64_t MS f_FlsGetValue(unsigned index){
  int valid=fls147&&row<16&&index<64&&fls147->state[index]==1;uint64_t value=valid?fls147->values[row][index]:0;
  lock_leave142(&fls_lock147);last8(valid?0:87);return value;
 }
+static uint64_t MS f_FlsGetValue2(unsigned index){
+ unsigned error=f_GetLastError();
+ uint64_t value=f_FlsGetValue(index);
+ last8(error);
+ return value;
+}
 static int MS f_FlsSetValue(unsigned index,uint64_t value){
  unsigned row=tid142()&255;lock_enter142(&fls_lock147);
  int valid=fls147&&row<16&&index<64&&fls147->state[index]==1;if(valid)fls147->values[row][index]=value;
