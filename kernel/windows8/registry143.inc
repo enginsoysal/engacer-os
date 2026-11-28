@@ -15,6 +15,7 @@ typedef struct {uint64_t magic;uint32_t type,bytes;char user[256],key[768],name[
 typedef struct {registry_key_record143 record;char directory[256];
 #ifdef ENGINE_M14
  char app_owner[65];
+ unsigned profile_key;
 #endif
  unsigned refs,deleted;} registry_object143;
 _Static_assert(sizeof(registry_object143)<=4096&&sizeof(registry_value_record143)<=4096,"Registry records exceed the scratch-page budget");
@@ -27,6 +28,24 @@ static void registry_free143(uint64_t page){page_free(page);--registry_resident1
 static unsigned registry_machine147;
 static const char*registry_owner147(void){return registry_machine147==1?"/Machine/64":registry_machine147==2?"/Machine/32":input8.user_root;}
 static unsigned registry_hklm147(uint64_t h){return h==UINT64_C(0x80000002)||h==UINT64_C(0xffffffff80000002);}
+static unsigned registry_profile_key1411(const char *key){
+ static const char prefix[]="software\\microsoft\\windows nt\\currentversion\\profilelist\\s-1-5";
+ unsigned prefix_length=sizeof(prefix)-1;
+ if(!registry_machine147||length8(key)<prefix_length||memcmp(key,prefix,prefix_length))return 0;
+ uint8_t sid[W8_PROFILE_SID_BYTES1411];
+ profile_sid1411(sid);
+ const char *suffix=key+prefix_length;
+ for(unsigned i=8;i<sizeof(sid);i+=4){
+  if(*suffix++!='-')return 0;
+  uint32_t sub;
+  memcpy(&sub,sid+i,sizeof(sub));
+  char reverse[10];unsigned digits=0;
+  do{reverse[digits++]=(char)('0'+sub%10);sub/=10;}while(sub);
+  while(digits)if(*suffix++!=reverse[--digits])return 0;
+ }
+ const v6_entry *owner=find8(input8.user_root);
+ return !*suffix&&owner&&owner->kind==2;
+}
 #else
 #define registry_owner147() input8.user_root
 #endif
@@ -99,12 +118,26 @@ static unsigned registry_full_key143(uint64_t root,uint64_t name,unsigned access
 }
 static unsigned registry_open143(const w8_registry_request143*request,unsigned create,w8_registry_result143*result){
  if(request->flags)return 50;char display[768],canonical[768];unsigned error=registry_full_key143(request->root,request->name,request->access,create,display,canonical);if(error)return error;
+#ifdef ENGINE_M14
+ unsigned profile=registry_profile_key1411(canonical);
+ if(profile&&(create||(request->access&~0x20019u)))return 5;
+#endif
  unsigned cap_slot=0;while(cap_slot<32&&spaces142[active_space142]->registry_handles[cap_slot].live)++cap_slot;if(cap_slot==32||registry_generation143==0x7fffffu)return 8;
  char directory[256];registry_directory143(canonical,directory);
  unsigned object_slot=0;while(object_slot<REGISTRY_KEYS143){registry_object143*object=registry_objects143[object_slot];if(registry_object_owned143(object)&&!object->deleted&&equal8(object->directory,directory)&&equal8(object->record.user,registry_owner147())&&equal8(object->record.canonical,canonical))break;++object_slot;}
  unsigned existing_object=object_slot<REGISTRY_KEYS143;if(!existing_object){object_slot=0;while(object_slot<REGISTRY_KEYS143&&registry_objects143[object_slot])++object_slot;if(object_slot==REGISTRY_KEYS143)return 8;}
  uint64_t page=registry_page143();if(!page)return 8;registry_object143*loaded=(void*)(uintptr_t)page;copy8(loaded->directory,directory,sizeof(loaded->directory));
- error=registry_load_key143(canonical,loaded->directory,&loaded->record);unsigned existed=!error||!canonical[0];
+#ifdef ENGINE_M14
+ loaded->profile_key=profile;
+ if(profile){
+  loaded->record.magic=REGISTRY_KEY_MAGIC143;
+  copy8(loaded->record.user,registry_owner147(),256);
+  copy8(loaded->record.display,display,768);
+  copy8(loaded->record.canonical,canonical,768);
+ }else
+#endif
+ error=registry_load_key143(canonical,loaded->directory,&loaded->record);
+ unsigned existed=!error||!canonical[0];
  if(error==2&&create){
   /* Create each selected ancestor, retaining the first stored display spelling. */
   for(unsigned i=0;;++i){if(display[i]&&display[i]!='\\')continue;char save=display[i];display[i]=0;char folded[768];error=registry_fold143(display,folded,sizeof(folded));if(!error)error=registry_ensure_key143(folded,display,&loaded->record);display[i]=save;if(error||!save)break;}
@@ -164,6 +197,9 @@ static unsigned registry_enum143(unsigned operation,registry_object143*object,co
 }
 static unsigned registry_delete_key143(const w8_registry_request143*request,void*scratch){
  char display[768],canonical[768];unsigned error=registry_full_key143(request->root,request->name,0,0,display,canonical);if(error)return error;if(!canonical[0])return 5;
+#ifdef ENGINE_M14
+ if(registry_profile_key1411(canonical))return 5;
+#endif
  if(!registry_hkcu143(request->root)){int slot=registry_slot143(request->root);if(slot<0)return 6;if(!(spaces142[active_space142]->registry_handles[slot].access&0x10000u))return 5;}
  char directory[256],path[256];registry_directory143(canonical,directory);registry_key_record143*record=scratch;error=registry_load_key143(canonical,directory,record);if(error)return error;
  char root[256];registry_root143(root);v6_volume*volume=m6_volume();
@@ -181,6 +217,46 @@ static unsigned registry_delete_key143(const w8_registry_request143*request,void
  return v6_remove(volume,directory)?1117:0;
 }
 #include "registry-info148.inc"
+#ifdef ENGINE_M14
+static unsigned registry_profile_value1411(unsigned operation,const w8_registry_request143 *request,
+                                           w8_registry_result143 *result){
+ static const char name[]="ProfileImagePath";
+ uint16_t path[260]={'C',':'};
+ unsigned at=0,units=2,bytes=length8(input8.user_root);
+ while(at<bytes){
+  uint32_t scalar;
+  if(!decode_utf8_143(input8.user_root,bytes,&at,&scalar)||
+     !encode_utf16_143(scalar=='/'?'\\':scalar,path,259,&units))return 206;
+ }
+ path[units]=0;
+ result->type=1;
+ result->bytes=(units+1)*sizeof(*path);
+ if(operation==12){
+  if(!request->data||request->bytes!=sizeof(w8_registry_info148)||request->name||request->result)
+   return 87;
+  w8_registry_info148 info={0};
+  info.values=1;
+  info.max_value_name_units=sizeof(name)-1;
+  info.max_value_bytes=result->bytes;
+  return user8(request->data,&info,sizeof(info),1)?998:0;
+ }
+ if(operation==9||(operation==7&&request->index))return 259;
+ if(operation==7){
+  unsigned error=registry_name_output143(name,request,result);
+  if(error)return error;
+ }else{
+  char value[256],canonical[256];
+  if(!request->name)return 2;
+  unsigned error=path_user_string143(request->name,value,sizeof(value));
+  if(!error)error=registry_fold143(value,canonical,sizeof(canonical));
+  if(error)return error;
+  if(!equal8(canonical,"profileimagepath"))return 2;
+ }
+ if(!request->data)return 0;
+ if(request->bytes<result->bytes)return 234;
+ return user8(request->data,path,result->bytes,1)?998:0;
+}
+#endif
 static int64_t registry_request1410(uint64_t operation,w8_registry_request143 request,w8_registry_result143 *native_result){
  w8_registry_result143 result={0};
 #ifdef ENGINE_M14
@@ -205,6 +281,16 @@ static int64_t registry_request1410(uint64_t operation,w8_registry_request143 re
  if(operation==10){uint64_t temporary=registry_page143();if(!temporary)return -8;unsigned error=registry_delete_key143(&request,(void*)(uintptr_t)temporary);registry_free143(temporary);return -(int64_t)error;}
  int slot=registry_slot143(request.root);if(slot<0)return -6;registry_cap143*cap=spaces142[active_space142]->registry_handles+slot;registry_object143*object=registry_objects143[cap->object];if(object->deleted)return -1018;
  if(operation==8)return cap->access&1?0:-5;
+#ifdef ENGINE_M14
+ if(object->profile_key){
+  if(operation!=4&&operation!=7&&operation!=9&&operation!=12)return -5;
+  if(!(cap->access&(operation==9?8u:1u)))return -5;
+  unsigned error=registry_profile_value1411((unsigned)operation,&request,&result);
+  if(native_result)*native_result=result;
+  if(request.result&&user8(request.result,&result,sizeof(result),1))return -998;
+  return -(int64_t)error;
+ }
+#endif
  if(operation==12){if(!(cap->access&1))return -5;if(request.bytes!=sizeof(w8_registry_info148)||!request.data||request.name||request.result)return -87;uint64_t page=registry_page143();if(!page)return -8;w8_registry_info148 info;unsigned error=registry_info148(object,&info,(void*)(uintptr_t)page);registry_free143(page);if(!error&&user8(request.data,&info,sizeof(info),1))error=998;return -(int64_t)error;}
  if(operation==7||operation==9){if(!(cap->access&(operation==7?1u:8u)))return -5;uint64_t temporary=registry_page143();if(!temporary)return -8;unsigned error=registry_enum143((unsigned)operation,object,&request,&result,(void*)(uintptr_t)temporary);if(request.result&&user8(request.result,&result,sizeof(result),1))error=998;registry_free143(temporary);return -(int64_t)error;}
  if(operation!=3&&operation!=4&&operation!=6)return -50;

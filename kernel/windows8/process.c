@@ -553,6 +553,15 @@ static unsigned information8(const v6_entry*entry,w8_file_info*out){
  out->attributes=metadata.attributes;memcpy(out->time,metadata.times,sizeof(out->time));
  const char*name=entry->path;for(unsigned i=0;entry->path[i];++i)if(entry->path[i]=='/')name=entry->path+i+1;copy8(out->name,name,256);return 0;
 }
+#ifdef ENGINE_M14
+static void profile_sid1411(uint8_t sid[W8_PROFILE_SID_BYTES1411]){
+ static const uint8_t header[]={1,5,0,0,0,0,0,5,21,0,0,0};
+ uint8_t digest[32];
+ engine_sha256(input8.user_root,length8(input8.user_root),digest);
+ memcpy(sid,header,sizeof(header));
+ memcpy(sid+sizeof(header),digest,W8_PROFILE_SID_BYTES1411-sizeof(header));
+}
+#endif
 #include "registry143.inc"
 #ifdef ENGINE_M14
 static void registry_bundle_removed1410(const char *path){
@@ -815,9 +824,8 @@ static int64_t dispatch8(trap_frame*f){
   const v6_entry*owner=find8(input8.user_root);if(!owner||owner->kind!=2)return -1008;
   if(a==1){
    /* Serialize the same profile identity across processes and boots. */
-   uint8_t digest[32],sid[W8_PROFILE_SID_BYTES1411]={1,5,0,0,0,0,0,5,21};
-   engine_sha256(input8.user_root,length8(input8.user_root),digest);
-   memcpy(sid+12,digest,16);
+   uint8_t sid[W8_PROFILE_SID_BYTES1411];
+   profile_sid1411(sid);
    return user8(b,sid,sizeof(sid),1)?-998:0;
   }
   return W8_SECURITY_AUTHENTICATED148|W8_SECURITY_USERS148|W8_SECURITY_INTERACTIVE148;

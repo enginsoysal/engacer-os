@@ -822,6 +822,44 @@ static void check_url_escape(void){
     if(escape(path,output,&capacity,0x1000)||capacity!=needed-1)ExitProcess(309);
     for(unsigned i=0;i<needed;++i)if(output[i]!=expected[i])ExitProcess(310);
 }
+static void check_profile_registry(void){
+    Handle advapi=LoadLibraryA("advapi32.dll");
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    int (*open_token)(Handle,unsigned,Handle *)=GetProcAddress(advapi,"OpenProcessToken");
+    int (*token_info)(Handle,unsigned,void *,unsigned,unsigned *)=GetProcAddress(advapi,"GetTokenInformation");
+    int (*sid_string)(const void *,uint16_t **)=GetProcAddress(advapi,"ConvertSidToStringSidW");
+    int (*open_key)(Handle,const uint16_t *,unsigned,unsigned,Handle *)=GetProcAddress(advapi,"RegOpenKeyExW");
+    int (*query_value)(Handle,const uint16_t *,void *,unsigned *,void *,unsigned *)=GetProcAddress(advapi,"RegQueryValueExW");
+    int (*close_key)(Handle)=GetProcAddress(advapi,"RegCloseKey");
+    void *(*free_local)(void *)=GetProcAddress(kernel,"LocalFree");
+    unsigned (*environment)(const uint16_t *,uint16_t *,unsigned)=GetProcAddress(kernel,"GetEnvironmentVariableW");
+    if(!open_token||!token_info||!sid_string||!open_key||!query_value||!close_key||!free_local||!environment)
+        ExitProcess(316);
+    Handle token=0,key=0;
+    unsigned required=0;
+    struct { void *sid; unsigned attributes; unsigned padding; unsigned char bytes[48]; } info;
+    if(!open_token((Handle)-1,8,&token)||token_info(token,1,0,0,&required)||
+       GetLastError()!=122||required>sizeof(info)||!token_info(token,1,&info,sizeof(info),&required))
+        ExitProcess(317);
+    uint16_t *sid=0;
+    if(!sid_string(info.sid,&sid)||!sid||!CloseHandle(token))ExitProcess(318);
+    uint16_t key_name[160]=u"Software\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList\\";
+    unsigned length=0,tail=0;
+    while(key_name[length])++length;
+    while(sid[tail]&&length+1<sizeof(key_name)/sizeof(key_name[0]))key_name[length++]=sid[tail++];
+    if(sid[tail]||free_local(sid))ExitProcess(319);
+    key_name[length]=0;
+    Handle machine=(Handle)0x80000002u;
+    if(open_key(machine,key_name,0,0x20019u,&key)||!key)ExitProcess(320);
+    uint16_t path[260],expected[260];
+    unsigned size=sizeof(path),type=0;
+    unsigned units=environment(u"USERPROFILE",expected,260);
+    if(!units||units>=260||query_value(key,u"ProfileImagePath",0,&type,path,&size)||
+       type!=1||size!=(units+1)*sizeof(*path)||close_key(key))ExitProcess(321);
+    for(unsigned i=0;i<=units;++i)if(path[i]!=expected[i])ExitProcess(322);
+    key_name[length-1]=key_name[length-1]=='1'?'2':'1';
+    if(open_key(machine,key_name,0,0x20019u,&key)!=2)ExitProcess(323);
+}
 static void check_file_url_binding(void){
     typedef int (*GetSession)(unsigned,void **,unsigned);
     typedef int (*Create)(void *,void *,const uint16_t *,void *,void **,void **,unsigned);
@@ -1305,6 +1343,7 @@ void entry(void) {
     check_mapping_flush();
     check_image_mapping();
     check_file_url_binding();
+    check_profile_registry();
     check_url_escape();
     check_disk_space();
     check_calendar_query();
