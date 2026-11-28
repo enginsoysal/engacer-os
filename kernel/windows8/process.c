@@ -20,7 +20,7 @@ extern void *memmove(void*,const void*,size_t);
 #define PAGE_DIRTY1411 UINT64_C(0x40)
 #define PAGE_LOCKED1411 (UINT64_C(1)<<52)
 #define PAGE_UNCOMMITTED1411 (UINT64_C(1)<<53)
-#define VIRTUAL141_PAGES 32768u
+#define VIRTUAL141_PAGES (32768u+W8_LARGE_VM_MAX1411/4096u)
 #define OWN8 10000u
 #define WRITE8_PAGES 2048u
 #define TRAP8 (KERNEL_STACK+0x80000)
@@ -211,12 +211,26 @@ static unsigned user_range8(uint64_t address,uint64_t bytes){
 #endif
 }
 static uint64_t *pte8(uint64_t va,unsigned create){
- if(!user_range8(va,1))return 0;uint64_t*pd=(void*)(uintptr_t)pd8;unsigned at=(unsigned)((va>>21)&511);uint64_t page=pd[at]&UINT64_C(0x000ffffffffff000);
+ if(!user_range8(va,1))return 0;
+ uint64_t directory=pd8;
+ if(va>=W8_LARGE_VM_BASE1411){
+  const uint64_t *top=(const void *)(uintptr_t)cr3_8;
+  uint64_t *branch=(void *)(uintptr_t)(top[0]&UINT64_C(0x000ffffffffff000));
+  directory=branch[5]&UINT64_C(0x000ffffffffff000);
+  if(!directory&&create){
+   directory=allocate8();
+   if(directory)branch[5]=directory|7;
+  }
+  if(!directory)return 0;
+ }
+ uint64_t*pd=(void*)(uintptr_t)directory;unsigned at=(unsigned)((va>>21)&511);uint64_t page=pd[at]&UINT64_C(0x000ffffffffff000);
  if(!page&&create){page=allocate8();if(!page)return 0;pd[at]=page|7;}return page?(uint64_t*)(uintptr_t)page+((va>>12)&511):0;
 }
 static void free_owned8(uint64_t page);
 static unsigned reserve141(uint64_t va,uint64_t bytes,unsigned permissions,unsigned lazy){
- if(!bytes||(va&4095)||(bytes&4095)||!user_range8(va,bytes)||bytes>32*1024*1024||(permissions!=1&&permissions!=3&&permissions!=5&&permissions!=7))return 1;
+ if(!bytes||(va&4095)||(bytes&4095)||!user_range8(va,bytes)||
+    bytes>(lazy==2?W8_LARGE_VM_MAX1411:32u*1024u*1024u)||
+    (permissions!=1&&permissions!=3&&permissions!=5&&permissions!=7))return 1;
  if(bytes/4096>VIRTUAL141_PAGES-virtual_pages141)return 1;
  for(uint64_t at=va;at<va+bytes;at+=4096){uint64_t*p=pte8(at,1);if(!p||*p)return 1;}
  uint64_t end=va;for(;end<va+bytes;end+=4096){uint64_t*p=pte8(end,0),physical=lazy?0:allocate8();if(!lazy&&!physical)break;*p=physical|(lazy?RESERVED141|4:5)|((permissions&2)?2:0)|((permissions&4)?0:NX);}
@@ -597,11 +611,14 @@ static int64_t dispatch8(trap_frame*f){
   return 0;
  case W8_SYS_RESERVE:{
   if(!d&&!e)return c==7?-87:reserve141(a,b,(unsigned)c,1);
-  if(d>2||!d||e>1||(d==2&&e)||!b||b>32*1024*1024||
+  unsigned large=a>=W8_LARGE_VM_BASE1411;
+  uint64_t end=large?W8_LIMIT:UINT64_C(0x138000000);
+  if(d>2||!d||e>1||(d==2&&e)||!b||
+     b>(large&&d==1?W8_LARGE_VM_MAX1411:32u*1024u*1024u)||
      (a&4095)||(b&4095)||a<UINT64_C(0x128000000)||
-     a>=UINT64_C(0x138000000)||b>UINT64_C(0x138000000)-a||(c!=1&&c!=3))return -87;
+     a>=end||b>end-a||(c!=1&&c!=3))return -87;
   if(d==1){
-   if(reserve141(a,b,(unsigned)c,1))return -8;
+   if(reserve141(a,b,(unsigned)c,large?2:1))return -8;
    for(uint64_t at=a;at<a+b;at+=4096)
     *pte8(at,0)|=PAGE_UNCOMMITTED1411|(e?WRITE_WATCH1411:0);
    return 0;
@@ -636,7 +653,8 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_VM_LOCK1411:return c>1||d||e?-87:virtual_lock1411(a,b,(unsigned)c);
  case W8_SYS_VMINFO:{uint64_t values[4]={virtual_pages141,count8,lazy_faults141,OWN8};return user8(a,values,sizeof(values),1)?-1:0;}
  case W8_SYS_UNMAP:case W8_SYS_PROTECT:{
-  if(!b||(a&4095)||(b&4095)||!user_range8(a,b)||b>32*1024*1024)return -1;
+  if(!b||(a&4095)||(b&4095)||!user_range8(a,b)||
+     b>((f->rax==W8_SYS_UNMAP&&a>=W8_LARGE_VM_BASE1411)?W8_LARGE_VM_MAX1411:32u*1024u*1024u))return -1;
   if(f->rax==W8_SYS_PROTECT&&c!=1&&c!=3&&c!=5)return -1;
   for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141)))return -1;
 #ifdef ENGINE_M14

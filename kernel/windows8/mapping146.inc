@@ -69,8 +69,7 @@ static int64_t mapping_unmap146(uint64_t base){
  mapping_view146*v=p->views+index;for(uint64_t at=v->base;at<v->base+v->bytes;at+=4096){uint64_t*entry=pte8(at,0);if(entry)*entry=0;__asm__ volatile("invlpg (%0)"::"r"(at):"memory");}virtual_pages141-=v->bytes/4096;unsigned object=v->object;memset(v,0,sizeof(*v));--mapping_objects146[object]->refs;mapping_drop146(object);mapping_process_trim146();return 0;
 }
 static unsigned mapping_protect146(uint64_t address,unsigned permission){mapping_process146*p=mapping_process_get146(0);if(!p)return 0;for(unsigned i=0;i<MAP_VIEWS146;++i){mapping_view146*v=p->views+i;if(v->live&&address>=v->base&&address-v->base<v->bytes)return !(permission&4)&&(!(permission&2)||v->writable);}return 0;}
-static uint64_t mapping_skip146(uint64_t base,uint64_t bytes){
- const uint64_t limit=UINT64_C(0x138000000);
+static uint64_t mapping_skip146(uint64_t base,uint64_t bytes,uint64_t limit){
  while(base<limit&&bytes<=limit-base){
   uint64_t at=base;
   for(;at<base+bytes;at+=4096){
@@ -112,10 +111,13 @@ static int64_t mapping_call146(uint64_t operation,uint64_t value,uint64_t result
  if(operation==WMAP_CREATE146||operation==WMAP_OPEN146)return mapping_create146(value,result,operation==WMAP_OPEN146);
  if(operation==WMAP_VIEW146)return mapping_view146_call(value,result);
  if(operation==WMAP_SKIP146){
-  const uint64_t first=UINT64_C(0x128000000),limit=UINT64_C(0x138000000);
-  if(!result||result>24*1024*1024||(result&4095)||value<first||value>limit||(value&65535))return -87;
-  uint64_t base=mapping_skip146(value,result);
-  if(!base&&value!=first)base=mapping_skip146(first,result);
+  unsigned large=value>=W8_LARGE_VM_BASE1411;
+  const uint64_t first=large?W8_LARGE_VM_BASE1411:UINT64_C(0x128000000);
+  const uint64_t limit=large?W8_LIMIT:UINT64_C(0x138000000);
+  if(!result||result>(large?W8_LARGE_VM_MAX1411:24u*1024u*1024u)||
+     (result&4095)||value<first||value>limit||(value&65535))return -87;
+  uint64_t base=mapping_skip146(value,result,limit);
+  if(!base&&value!=first)base=mapping_skip146(first,result,limit);
   return base?(int64_t)base:-487;
  }
  if(result)return -87;if(operation==WMAP_CLOSE146)return mapping_close146(value);if(operation==WMAP_UNMAP146)return mapping_unmap146(value);return -87;

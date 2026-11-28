@@ -5,7 +5,9 @@
 #include <engine/wincontext142.h>
 #include <engine/winprocess148.h>
 #define W8_BASE UINT64_C(0x100000000)
-#define W8_LIMIT UINT64_C(0x140000000)
+#define W8_LARGE_VM_BASE1411 UINT64_C(0x140000000)
+#define W8_LIMIT UINT64_C(0x160000000)
+#define W8_LARGE_VM_MAX1411 (384u*1024u*1024u)
 /* Below 4 GiB and above the kernel's page allocator ceiling. */
 #define W8_X86_BASE UINT64_C(0x40000000)
 #define W8_X86_LIMIT UINT64_C(0x60000000)

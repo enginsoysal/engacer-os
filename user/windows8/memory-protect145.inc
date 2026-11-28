@@ -25,7 +25,8 @@ static void *virtual_alloc_error145(void *base,size_t bytes,unsigned flags,
 static void *virtual_allocate145(void*requested,size_t size,unsigned flags,unsigned protect,
                                  unsigned executable_heap){
  unsigned watch=(flags&0x200000u)!=0;
- if(!size||size>24*1024*1024||(flags&~0x203000u)||!(flags&0x3000u)||
+ unsigned reserve_only=(flags&0x3000u)==0x2000u;
+ if(!size||size>(reserve_only?W8_LARGE_VM_MAX1411:24u*1024u*1024u)||(flags&~0x203000u)||!(flags&0x3000u)||
     (watch&&!(flags&0x2000u))||
     (protect!=4&&protect!=2&&(protect!=1||(flags&0x3000u)!=0x2000u)&&
      !(executable_heap&&protect==64&&!requested&&flags==0x3000u))){
@@ -39,11 +40,16 @@ static void *virtual_allocate145(void*requested,size_t size,unsigned flags,unsig
  }
  uint64_t bytes=(size+4095)&~UINT64_C(4095);
  lock_enter142(&virtual_lock145);
- if(!requested)base=next_virtual8;
+ if(!requested)base=bytes>24u*1024u*1024u?W8_LARGE_VM_BASE1411:next_virtual8;
 #ifdef ENGINE_M14
  if(!requested){int64_t skipped=(int64_t)sys8(W8_SYS_MAPPING146,WMAP_SKIP146,base,bytes,0,0);if(skipped<0){lock_leave142(&virtual_lock145);last8((unsigned)-skipped);return 0;}base=(uint64_t)skipped;}
 #endif
- if(base<UINT64_C(0x128000000)||base>=UINT64_C(0x138000000)||bytes>UINT64_C(0x138000000)-base||(base&4095)){lock_leave142(&virtual_lock145);return virtual_alloc_error145(requested,size,flags,protect,487);}
+ unsigned large=base>=W8_LARGE_VM_BASE1411;
+ uint64_t limit=large?W8_LIMIT:UINT64_C(0x138000000);
+ if(base<UINT64_C(0x128000000)||base>=limit||bytes>limit-base||(base&4095)||
+    (large&&!reserve_only&&(!requested||(flags&0x2000u)))){
+  lock_leave142(&virtual_lock145);return virtual_alloc_error145(requested,size,flags,protect,487);
+ }
  if(requested&&!(flags&0x2000u)){
   for(unsigned i=0;i<128;++i){
    const virtual8 *block=virtual_blocks8+i;
@@ -61,7 +67,7 @@ static void *virtual_allocate145(void*requested,size_t size,unsigned flags,unsig
     sys8(W8_SYS_RESERVE,base,bytes,protect==4?3:1,1,watch))){
   lock_leave142(&virtual_lock145);return virtual_alloc_error145(requested,size,flags,protect,8);
  }
- virtual_blocks8[slot]=(virtual8){base,bytes,1,protect};if(!requested)next_virtual8=base+((bytes+65535)&~UINT64_C(65535));lock_leave142(&virtual_lock145);return (void*)(uintptr_t)base;
+ virtual_blocks8[slot]=(virtual8){base,bytes,1,protect};if(!requested&&!large)next_virtual8=base+((bytes+65535)&~UINT64_C(65535));lock_leave142(&virtual_lock145);return (void*)(uintptr_t)base;
 }
 static void *MS f_VirtualAlloc(void *requested,size_t size,unsigned flags,unsigned protect){
  return virtual_allocate145(requested,size,flags,protect,0);
