@@ -82,6 +82,8 @@ static int MS urlmon_unlock1411(urlmon_protocol1411 *protocol){return urlmon_hol
 static int urlmon_local_path1411(const WCHAR *url,WCHAR out[260],unsigned *units){
  unsigned length=url_bounded_length1411(url);
  unsigned drive=length>=3&&length<2084?lower8(url[0]):0;
+ if(drive>='a'&&drive<='z'&&url[1]==':'&&url_escaped_separator1411(url+2,length-2))
+  return path_create_from_url1411(url,out,units,0,1);
  if(drive<'a'||drive>'z'||url[1]!=':'||!url_separator1411(url[2]))
   return f_PathCreateFromUrlW(url,out,units,0);
  if(length>=260)return (int)0x800700ceu;

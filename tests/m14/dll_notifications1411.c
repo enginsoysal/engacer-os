@@ -851,8 +851,9 @@ static void check_file_url_binding(void){
        ((Terminate)methods[6])(protocol,0)||((Release)methods[2])(protocol))
         ExitProcess(300);
     static const uint16_t absent[]=u"file:///C:/Program%20Files/7-Zip/EngacerAbsentConfig-1c74";
+    static const uint16_t escaped_absent[]=u"C:%5CProgram%20Files%5C7-Zip%5CEngacerAbsentConfig-1c74";
     protocol=0;
-    if(create(session,0,absent,0,0,&protocol,0)||!protocol)ExitProcess(303);
+    if(create(session,0,escaped_absent,0,0,&protocol,0)||!protocol)ExitProcess(303);
     ((Release)session_methods[2])(session);
     methods=*(const void *const **)protocol;
     if(((Start)methods[3])(protocol,absent,&sink,0,0,0)!=(int)0x800c0005u||

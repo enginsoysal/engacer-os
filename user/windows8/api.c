@@ -1032,15 +1032,20 @@ static int MS f_UrlEscapeW(const WCHAR *url,WCHAR *out,unsigned *capacity,unsign
  *capacity=used;
  return 0;
 }
-static int MS f_PathCreateFromUrlW(const WCHAR *url,WCHAR *out,unsigned *capacity,unsigned flags){
+static int url_escaped_separator1411(const WCHAR *url,unsigned length){
+ return length>=3&&url[0]=='%'&&
+        ((url[1]=='5'&&lower8(url[2])=='c')||(url[1]=='2'&&lower8(url[2])=='f'));
+}
+static int path_create_from_url1411(const WCHAR *url,WCHAR *out,unsigned *capacity,unsigned flags,
+                                    unsigned escaped_drive){
  if(!url||!out||!capacity||flags)return (int)0x80070057u;
  if(sys8(W8_SYS_ACCESS,(uintptr_t)capacity,sizeof(*capacity),3,0,0))
   return (int)0x80004003u;
  unsigned length=url_bounded_length1411(url);
- if(length<8||length>=2084||lower8(url[0])!='f'||lower8(url[1])!='i'||
-    lower8(url[2])!='l'||lower8(url[3])!='e'||url[4]!=':')
+ if(length>=2084||(!escaped_drive&&(length<8||lower8(url[0])!='f'||lower8(url[1])!='i'||
+    lower8(url[2])!='l'||lower8(url[3])!='e'||url[4]!=':')))
   return (int)0x80070057u;
- unsigned start=5;
+ unsigned start=escaped_drive?0:5;
  while(start<length&&url_separator1411(url[start]))++start;
  if(start>8)return (int)0x80070057u;
  if(start==7&&length-start>=10){
@@ -1050,7 +1055,9 @@ static int MS f_PathCreateFromUrlW(const WCHAR *url,WCHAR *out,unsigned *capacit
   if(i==9&&url_separator1411(url[start+9]))start+=10;
  }
  if(length-start<3||lower8(url[start])<'a'||lower8(url[start])>'z'||
-    url[start+1]!=':'||!url_separator1411(url[start+2]))
+    url[start+1]!=':'||
+    (escaped_drive?!url_escaped_separator1411(url+start+2,length-start-2):
+                    !url_separator1411(url[start+2])))
   return (int)0x80070057u;
  WCHAR path[2084];
  unsigned used=0;
@@ -1085,6 +1092,9 @@ static int MS f_PathCreateFromUrlW(const WCHAR *url,WCHAR *out,unsigned *capacit
  memcpy(out,path,(used+1)*sizeof(*out));
  *capacity=used;
  return 0;
+}
+static int MS f_PathCreateFromUrlW(const WCHAR *url,WCHAR *out,unsigned *capacity,unsigned flags){
+ return path_create_from_url1411(url,out,capacity,flags,0);
 }
 static int MS f_UrlCombineW(const WCHAR *base,const WCHAR *relative,WCHAR *out,
                             unsigned *capacity,unsigned flags){
