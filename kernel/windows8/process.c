@@ -440,6 +440,9 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
 #ifdef ENGINE_M14
 #include "pipe147.inc"
 #endif
+#ifdef ENGINE_M14
+static void sync_inherit1411(unsigned caller,unsigned target);
+#endif
 #include "process142.inc"
 #ifdef ENGINE_M14
 #define W8_NAMED_OWNER (spaces142[active_space142]->named_owner1410)
