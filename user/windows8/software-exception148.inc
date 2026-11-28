@@ -44,7 +44,18 @@ static const void *MS f_RtlLookupFunctionEntry(uint64_t pc,uint64_t *base,void *
 static uint8_t MS f_RtlInstallFunctionTableCallback(uint64_t id,uint64_t base,unsigned bytes,
                                                     const void *(MS *callback)(uint64_t,void *),
                                                     void *context,const WCHAR *external){
- return !external&&pe8_register_unwind1411(id,base,bytes,callback,context);
+ /* The optional DLL name describes an out-of-process debugger callback.
+    In-process unwinding uses the registered function directly. */
+ if(external){
+  unsigned length=0;
+  for(;length<260;++length){
+   uintptr_t at=(uintptr_t)(external+length);
+   if(sys8(W8_SYS_ACCESS,at,sizeof(*external),1,0,0))return 0;
+   if(!external[length])break;
+  }
+  if(length==260)return 0;
+ }
+ return pe8_register_unwind1411(id,base,bytes,callback,context);
 }
 static uint8_t MS f_RtlDeleteFunctionTable(const void *id){
  return pe8_delete_unwind1411((uintptr_t)id);
