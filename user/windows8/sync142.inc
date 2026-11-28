@@ -44,6 +44,8 @@ static int iocp_close1411(HANDLE);
 #endif
 static int MS f_CloseHandle(HANDLE handle){
 #ifdef ENGINE_M14
+ int token=token_close1411(handle);
+ if(token){if(token<0)last8(6);return token>0;}
  if(iocp_handle1411(handle))return iocp_close1411(handle);
  if(snapshot_handle148(handle))return snapshot_close148(handle);
  if(pipe_handle147(handle))return pipe_api147(WPIPE_CLOSE147,handle,0,0)>=0;

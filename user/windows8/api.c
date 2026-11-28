@@ -612,6 +612,9 @@ static unsigned MS f_RtlNtStatusToDosError(uint32_t status){
 #ifdef ENGINE_M14
 #include "process-snapshot148.inc"
 #endif
+#ifdef ENGINE_M14
+static int token_close1411(HANDLE handle);
+#endif
 #include "sync142.inc"
 #ifdef ENGINE_M14
 #include "completion-port1411.inc"
@@ -1145,7 +1148,60 @@ static uint16_t MS f_GetSystemDefaultUILanguage(void){return 0x0409;}
 #endif
 static int MS f_IsDebuggerPresent(void){return 0;}
 static int MS f_LookupPrivilegeValueW(const WCHAR*system,const WCHAR*name,void*luid){(void)system;(void)name;(void)luid;last8(1313);return 0;}
+#ifdef ENGINE_M14
+static lock142 token_lock1411;
+static struct {HANDLE handle;unsigned access;} tokens1411[32];
+static unsigned token_generation1411;
+static unsigned token_create1411(unsigned access,HANDLE *out){
+ unsigned i=0;
+ while(i<32&&tokens1411[i].handle)++i;
+ if(i==32||token_generation1411==UINT32_MAX)return 8;
+ *out=UINT64_C(0x5754000000000000)|((uint64_t)++token_generation1411<<5)|i;
+ tokens1411[i].handle=*out;
+ tokens1411[i].access=access;
+ return 0;
+}
+static int token_close1411(HANDLE handle){
+ if((handle>>48)!=0x5754)return 0;
+ unsigned i=handle&31;
+ lock_enter142(&token_lock1411);
+ int valid=tokens1411[i].handle==handle;
+ if(valid)tokens1411[i].handle=0;
+ lock_leave142(&token_lock1411);
+ return valid?1:-1;
+}
+static int MS f_OpenProcessToken(HANDLE process,unsigned access,HANDLE *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(87);return 0;
+ }
+ *out=0;
+ if(process!=UINT64_MAX){last8(6);return 0;}
+ if(access&~0x2000au){last8(5);return 0;}
+ int64_t profile=(int64_t)sys8(W8_SYS_SECURITY148,0,0,0,0,0);
+ if(profile<0){last8((unsigned)-profile);return 0;}
+ lock_enter142(&token_lock1411);
+ unsigned error=token_create1411(access,out);
+ lock_leave142(&token_lock1411);
+ if(error)last8(error);
+ return !error;
+}
+static int MS f_DuplicateToken(HANDLE token,unsigned level,HANDLE *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(87);return 0;
+ }
+ *out=0;
+ if(level>1){last8(level>3?87:50);return 0;}
+ unsigned i=token&31;
+ lock_enter142(&token_lock1411);
+ unsigned error=!token||tokens1411[i].handle!=token?6:
+                !(tokens1411[i].access&2)?5:token_create1411(8,out);
+ lock_leave142(&token_lock1411);
+ if(error)last8(error);
+ return !error;
+}
+#else
 static int MS f_OpenProcessToken(HANDLE process,unsigned access,HANDLE*out){(void)process;(void)access;if(out)*out=0;last8(50);return 0;}
+#endif
 static int MS f_AdjustTokenPrivileges(HANDLE token,int disable,void*new_state,unsigned size,void*previous,unsigned*needed){(void)token;(void)disable;(void)new_state;(void)size;(void)previous;if(needed)*needed=0;last8(50);return 0;}
 static int MS f_GetFileSecurityW(const WCHAR*file,unsigned info,void*out,unsigned length,unsigned*needed){(void)file;(void)info;(void)out;(void)length;if(needed)*needed=0;last8(50);return 0;}
 static int MS f_SetFileSecurityW(const WCHAR*file,unsigned info,const void*data){(void)file;(void)info;(void)data;last8(50);return 0;}
@@ -1398,6 +1454,7 @@ static const api8 api8_table[]={
  API8(CryptSetHashParam,5),API8(CryptSignHashW,5),API8(CryptGetUserKey,5),
  API8(CryptExportKey,5),
  API8(RegQueryInfoKeyA,5),
+ API8(DuplicateToken,5),
  API8(CryptSetKeyParam,5),API8(CryptGetKeyParam,5),
  API8(DeleteAce,5),API8(GetAce,5),API8(InitializeAcl,5),API8(SaferCloseLevel,5),
  API8(SaferCreateLevel,5),API8(SaferComputeTokenFromLevel,5),
