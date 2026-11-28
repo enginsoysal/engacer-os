@@ -733,6 +733,26 @@ static void check_mapping_flush(void){
     if (!UnmapViewOfFile(writer) || FlushViewOfFile(writer,1) || GetLastError()!=487 ||
         !UnmapViewOfFile((void *)reader)) ExitProcess(213);
 }
+static void check_image_mapping(void){
+    static const uint16_t path[]=u"C:\\Windows\\Microsoft.NET\\assembly\\GAC_64\\mscorlib\\"
+        u"v4.0_4.0.0.0__b77a5c561934e089\\mscorlib.dll";
+    Handle source=CreateFileW(path,0x80000000u,1,0,3,0x80,0);
+    if(source==(Handle)-1){
+        if(GetLastError()==2) return; /* CLR-start runs provision the original GAC file. */
+        ExitProcess(281);
+    }
+    Handle section=CreateFileMappingW(source,0,0x01000002u,0,0,0);
+    if(!section||!CloseHandle(source)) ExitProcess(282);
+    const unsigned char *image=MapViewOfFile(section,4,0,0,0);
+    if(!image||!CloseHandle(section)||image[0]!='M'||image[1]!='Z') ExitProcess(283);
+    MemoryBasic info;
+    if(VirtualQuery(image,&info,sizeof(info))!=sizeof(info)||
+       info.allocation!=image||info.type!=0x1000000u||info.protect!=2)
+        ExitProcess(284);
+    unsigned pe=(unsigned)image[60]|((unsigned)image[61]<<8);
+    if(pe>4092||image[pe]!='P'||image[pe+1]!='E'||!UnmapViewOfFile((void *)image))
+        ExitProcess(285);
+}
 __declspec(dllimport) unsigned SearchPathW(const uint16_t *,const uint16_t *,const uint16_t *,
                                           unsigned,uint16_t *,uint16_t **);
 static void check_search_path(void){
@@ -1044,6 +1064,7 @@ void entry(void) {
     check_nls_version();
     check_search_path();
     check_mapping_flush();
+    check_image_mapping();
     check_disk_space();
     check_calendar_query();
     check_calendar_enumeration();
