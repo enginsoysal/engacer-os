@@ -24,7 +24,7 @@ static int64_t vm_query1411(uint64_t address,uint64_t allocation,uint64_t end,
   for(unsigned i=0;process&&i<MAP_VIEWS146;++i){
    const mapping_view146 *view=process->views+i;
    if(!view->live||base<view->base||base-view->base>=view->bytes)continue;
-   allocation=view->base;end=allocation+view->bytes;type=0x40000u;
+   allocation=view->base;end=allocation+view->bytes;type=mapping_objects146[view->object]->image?0x1000000u:0x40000u;
    initial=mapping_objects146[view->object]->protection;
    break;
   }
