@@ -53,6 +53,27 @@ __declspec(dllimport) unsigned RemoveVectoredExceptionHandler(void *);
 __declspec(dllimport) Handle GetModuleHandleW(const uint16_t *);
 __declspec(dllimport) void *GetProcAddress(Handle,const char *);
 static uint64_t observed_clr_base;
+#ifdef TRACE_MANAGED_METHOD
+__declspec(dllimport) unsigned GetFullPathNameW(const uint16_t *,unsigned,uint16_t *,uint16_t **);
+static unsigned execute_managed_method(void *host,void **vtable) {
+    typedef unsigned (*Execute)(void *,const uint16_t *,const uint16_t *,const uint16_t *,
+                                const uint16_t *,unsigned *);
+    uint16_t assembly[260];
+    unsigned length=GetFullPathNameW(u"Managed.dll",260,assembly,0);
+    if(!length||length>=260) return 104;
+    unsigned value=0;
+    unsigned status=((Execute)vtable[11])(host,assembly,u"Program",u"Compute",u"Engacer",&value);
+    char report[]="M1411_MANAGED_METHOD_HRESULT=00000000\n";
+    report_hresult(report,sizeof(report)-1,status);
+    if(status) return status;
+    if(value!=107) return 105;
+    static const char pass[]="M1411_MANAGED_METHOD_PASS\n";
+    unsigned written;
+    if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&written,0)||
+       written!=sizeof(pass)-1) return 106;
+    return 0;
+}
+#endif
 static int probe_exception_filter(RuntimeExceptionPointers *pointers){
     (void)pointers;
     return 0;
@@ -130,6 +151,9 @@ static unsigned start_runtime(void *meta_host) {
     if(!RemoveVectoredExceptionHandler(observer)) return 100;
     char start_report[]="M1411_RUNTIME_START_HRESULT=00000000\n";
     report_hresult(start_report,sizeof(start_report)-1,result);
+#ifdef TRACE_MANAGED_METHOD
+    if(!result) result=execute_managed_method(host,vtable);
+#endif
     if(shim_query){
         static const Guid iid_filter={0xf4d25df3,0xe9b3,0x439c,{0x8b,0x2b,0xc8,0x14,0xe3,0x6f,0x94,0x04}};
         void *filter=0;

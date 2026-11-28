@@ -23,7 +23,7 @@ def optional_probe(out, compiler, source):
     exe = out / "optional.exe"
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nLoadLibraryA\nGetLastError\n"
                           "ExitProcess\nGetStdHandle\nWriteFile\nGetProcAddress\nCreateFileW\nReadFile\nCloseHandle\nVirtualProtect\nSetLastError\nSetEnvironmentVariableW\n"
-                          "AddVectoredExceptionHandler\nRemoveVectoredExceptionHandler\nGetModuleHandleW\n",
+                          "AddVectoredExceptionHandler\nRemoveVectoredExceptionHandler\nGetModuleHandleW\nGetFullPathNameW\n",
                           encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{definition}",
                     f"/out:{lib}"], check=True)
@@ -39,6 +39,10 @@ def optional_probe(out, compiler, source):
     if "--framework-system-shim" in sys.argv:
         override.append("-DTRACE_SYSTEM_SHIM")
     runtime = ["-DTRACE_RUNTIME_START"] if "--framework-start" in sys.argv else []
+    if "--framework-managed-method" in sys.argv:
+        if not runtime:
+            raise ValueError("--framework-managed-method requires --framework-start")
+        runtime.append("-DTRACE_MANAGED_METHOD")
     hosting = ["-DTRACE_FRAMEWORK", "-DTRACE_HOSTING", *runtime]
     for flags in ([], ["-DTRACE_FRAMEWORK"], hosting,
                   [*hosting, "-DTRACE_PRIVATE_REGISTRY", *override]):
@@ -159,8 +163,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     fixture = out / "Managed.exe"
     source = fixture.with_suffix(".cs")
-    source.write_text("public static class Program { public static int Main() { return 37; } }\n",
-                      encoding="ascii")
+    managed_method = "--framework-managed-method" in sys.argv
+    managed_source = "public static class Program { public static int Main() { return 37; }"
+    if managed_method:
+        managed_source += " public static int Compute(string value) { return 100 + value.Length; }"
+    source.write_text(managed_source + " }\n", encoding="ascii")
     compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     subprocess.run([str(compiler), "/nologo", "/platform:x64", f"/out:{fixture}", str(source)],
                    check=True)
@@ -236,6 +243,8 @@ def main():
                                    text=True, check=True, timeout=30)
         windows_hosting_output = reference.stdout
         assert "M1411_RUNTIME_START_HRESULT=00000000" in windows_hosting_output
+        if managed_method:
+            assert "M1411_MANAGED_METHOD_PASS" in windows_hosting_output
         runtime_files = {name: (compiler.parent / name).read_bytes()
                          for name in ("clr.dll", "clrjit.dll", "mscorlib.dll", "mscordacwks.dll")}
         system32 = Path(os.environ["WINDIR"]) / "System32"
@@ -410,9 +419,15 @@ def main():
               },
               "windows_hosting_output": windows_hosting_output,
               "thread_notification_output": notify_output}
+    if managed_method:
+        report["managed_method_passed"] = (
+            registry_state[2] == 0 and "M1411_MANAGED_METHOD_PASS" in registry_output)
+        report["passed"] = report["managed_method_passed"]
     result = json.dumps(report, indent=2) + "\n"
     (out / "results.json").write_text(result, encoding="utf-8")
     print(result, end="")
+    if managed_method and not report["managed_method_passed"]:
+        raise AssertionError((registry_state, registry_message, registry_output))
 
 
 if __name__ == "__main__":
