@@ -55,6 +55,7 @@ __declspec(dllimport) void *GetProcAddress(Handle,const char *);
 static uint64_t observed_clr_base;
 #ifdef TRACE_PRIVATE_REGISTRY
 static void observe_clr_file_calls(uint64_t module);
+static void trace_path(const char *,unsigned,const uint16_t *,uint64_t,unsigned);
 #endif
 __declspec(dllimport) Handle GetCurrentProcess(void);
 __declspec(dllimport) int ReadProcessMemory(Handle,const void *,void *,uint64_t,uint64_t *);
@@ -71,6 +72,9 @@ static unsigned execute_managed_method(void *host,void **vtable) {
     uint16_t assembly[260];
     unsigned length=GetFullPathNameW(u"Managed.dll",260,assembly,0);
     if(!length||length>=260) return 104;
+#ifdef TRACE_PRIVATE_REGISTRY
+    trace_path("CLR Managed assembly: ",22,assembly,length,0);
+#endif
     unsigned value=0;
     unsigned status=((Execute)vtable[11])(host,assembly,u"Program",u"Compute",u"Engacer",&value);
     char report[]="M1411_MANAGED_METHOD_HRESULT=00000000\n";
