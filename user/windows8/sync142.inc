@@ -54,14 +54,39 @@ static int MS f_SetWaitableTimer(HANDLE handle,const int64_t*due,int period,void
  if(value<0){uint64_t units=(uint64_t)(-(value+1))+1;delay=units/10000+(units%10000!=0);}else{uint64_t clock=sys8(W8_SYS_TIME,1,0,0,0,0),units=(uint64_t)value>clock?(uint64_t)value-clock:0;delay=units/10000+(units%10000!=0);}if(delay>UINT64_MAX-now){last8(87);return 0;}return sync_operate_api142(handle,4,now+delay,(unsigned)period);
 }
 static int MS f_CancelWaitableTimer(HANDLE handle){return sync_operate_api142(handle,5,0,0);}
-static unsigned MS f_WaitForMultipleObjects(unsigned count,const HANDLE*handles,int all,unsigned timeout){
- if(!count||count>32||!handles){last8(87);return UINT32_MAX;}w8_wait_request142 request={.count=count,.all=all!=0,.timeout=timeout};memcpy(request.handles,handles,count*8);int64_t result=(int64_t)sys8(W8_SYS_WAIT_OBJECTS,(uint64_t)&request,0,0,0,0);if(result<0){last8((unsigned)-result);return UINT32_MAX;}return (unsigned)result;
+static void dispatch_user_apcs1411(void){
+ for(unsigned n=0;n<32;++n){
+  uint64_t packet[2];
+  if((int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)packet,16,0,0,0)!=1)return;
+  if(!sys8(W8_SYS_ACCESS,packet[0],1,5,0,0))
+   ((void(MS*)(uintptr_t))(uintptr_t)packet[0])(packet[1]);
+ }
 }
-static unsigned MS f_WaitForSingleObject(HANDLE handle,unsigned timeout){return f_WaitForMultipleObjects(1,&handle,0,timeout);}
+static unsigned MS f_QueueUserAPC(uint64_t callback,HANDLE thread,uintptr_t data){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,thread,15,callback,data,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
+static unsigned MS f_SleepEx(unsigned timeout,int alertable){
+ unsigned result=(unsigned)sys8(W8_SYS_SLEEP,timeout,alertable!=0,0,0,0);
+ if(result==192)dispatch_user_apcs1411();
+ return result;
+}
 static unsigned MS f_WaitForMultipleObjectsEx(unsigned count,const HANDLE *handles,
                                               int all,unsigned timeout,int alertable){
- if(alertable){last8(50);return UINT32_MAX;}
- return f_WaitForMultipleObjects(count,handles,all,timeout);
+ if(!count||count>32||!handles){last8(87);return UINT32_MAX;}
+ w8_wait_request142 request={.count=count,.all=all!=0,.timeout=timeout,.pad=alertable!=0};
+ memcpy(request.handles,handles,count*8);
+ int64_t result=(int64_t)sys8(W8_SYS_WAIT_OBJECTS,(uintptr_t)&request,0,0,0,0);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ if(result==192)dispatch_user_apcs1411();
+ return (unsigned)result;
+}
+static unsigned MS f_WaitForMultipleObjects(unsigned count,const HANDLE *handles,int all,unsigned timeout){
+ return f_WaitForMultipleObjectsEx(count,handles,all,timeout,0);
+}
+static unsigned MS f_WaitForSingleObject(HANDLE handle,unsigned timeout){
+ return f_WaitForMultipleObjects(1,&handle,0,timeout);
 }
 static unsigned MS f_WaitForSingleObjectEx(HANDLE handle,unsigned timeout,int alertable){
  return f_WaitForMultipleObjectsEx(1,&handle,0,timeout,alertable);

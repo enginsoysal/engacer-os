@@ -26,6 +26,7 @@ extern void *memmove(void*,const void*,size_t);
 #define TRAP8 (KERNEL_STACK+0x80000)
 typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy;} file8;
 #define THREADS142 16u
+#define THREAD_APCS1411 16u
 #define THREAD_STACK142(i) (UINT64_C(0x104000000)+(uint64_t)(i)*0x200000)
 #define EXCEPTION_TOP142(i) (UINT64_C(0x108000000)+((uint64_t)(i)+1)*0x200000)
 #define THREAD_TEB142(i) (W8_TEB+(uint64_t)(i)*0x10000)
@@ -36,6 +37,8 @@ typedef struct {
  unsigned state,generation,code,closed,exiting,exception_depth;
  int priority;
  uint64_t created_time,exit_time,scheduled_ticks,scheduled_cycles;
+ uint64_t apcs[THREAD_APCS1411][2];
+ unsigned apc_head,apc_count,alertable;
  unsigned message_wait_mask;
  uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all,stack_guarantee;
 } thread142;
@@ -802,6 +805,35 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  }
  case W8_SYS_PROCESSES148:{
+  if(b==15){
+   if(e)return -87;
+   int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
+   if(slot<0||threads142[slot].state==T142_EXITED)return -6;
+   uint64_t *page=pte8(c,0);
+   if(!page||!(*page&(1|RESERVED141))||(*page&(NX|PAGE_UNCOMMITTED1411)))return -87;
+   thread142 *target=threads142+slot;
+   if(target->apc_count==THREAD_APCS1411)return -1816;
+   unsigned tail=(target->apc_head+target->apc_count)%THREAD_APCS1411;
+   target->apcs[tail][0]=c;
+   target->apcs[tail][1]=d;
+   ++target->apc_count;
+   if(target->alertable&&(target->state==T142_SLEEP||target->state==T142_OBJECT)){
+    target->alertable=0;
+    target->state=T142_READY;
+    target->frame.rax=192;
+   }
+   return 0;
+  }
+  if(b==16){
+   if(c||d||e)return -87;
+   thread142 *thread=threads142+current142;
+   if(!thread->apc_count)return 0;
+   unsigned head=thread->apc_head;
+   if(user8(a,thread->apcs[head],sizeof(thread->apcs[head]),1))return -998;
+   thread->apc_head=(head+1)%THREAD_APCS1411;
+   --thread->apc_count;
+   return 1;
+  }
   if(b==14){
    if(d||e)return -87;
    int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
@@ -886,7 +918,11 @@ static int64_t dispatch8(trap_frame*f){
   unsigned park=f->rax==W8_SYS_PARK;
   if(park){if(e>1)return -1;if(e&&d!=spaces142[active_space142]->wait_epoch)return 0;uint32_t value;if(user8(a,&value,4,0))return -1;if(value!=(uint32_t)b)return 0;}
   uint64_t delay=park?c:a;if(delay>UINT32_MAX)return -1;
-  thread142*t=threads142+current142;t->state=delay?(park?T142_PARK:T142_SLEEP):T142_READY;
+  thread142*t=threads142+current142;
+  if(!park&&(b>1||c||d||e))return -87;
+  t->alertable=!park&&b;
+  if(t->alertable&&t->apc_count){t->alertable=0;return 192;}
+  t->state=delay?(park?T142_PARK:T142_SLEEP):T142_READY;
   t->address=park?a:0;t->deadline=delay==UINT32_MAX?UINT64_MAX:m3_clock_ticks()*10+delay;
   context8=*f;context8.rax=0;w8_active=0;w8_escape();break;
  }

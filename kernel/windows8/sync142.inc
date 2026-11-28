@@ -119,6 +119,7 @@ static unsigned sync_deadline_needed142(void){unsigned saved=active_space142,nee
 #endif
  for(unsigned n=0;n<t->wait_count;++n){int slot=sync_slot142(t->wait_handles[n]);if(slot>=0){sync_object142*o=sync_object_at142(spaces142[p]->sync_handles[slot].object);if((o->kind==3&&o->active)||o->kind==5){needed=1;break;}}}}}active_space142=saved;return needed;}
 static int64_t finish_wait142(trap_frame *frame,thread142 *thread,unsigned timeout){
+ if(thread->alertable&&thread->apc_count){thread->alertable=0;return 192;}
  int64_t result=evaluate_wait142(thread,1);
  if(result!=-1)return result;
  if(!timeout)return 258;
@@ -135,9 +136,9 @@ static int64_t wait_objects142(trap_frame*f,uint64_t address){
   threads142[current142].message_wait_mask=r.pad;
  }else
 #endif
- if(!r.count||r.count>32||r.all>1||r.pad)return -87;
+ if(!r.count||r.count>32||r.all>1||r.pad>1)return -87;
  for(unsigned i=0;i<r.count;++i)for(unsigned j=0;j<i;++j)if(r.handles[i]==r.handles[j])return -87;
- thread142*t=threads142+current142;t->wait_count=r.count;t->wait_all=r.all;memcpy(t->wait_handles,r.handles,r.count*8);
+ thread142*t=threads142+current142;t->alertable=!(r.all&2)&&r.pad;t->wait_count=r.count;t->wait_all=r.all;memcpy(t->wait_handles,r.handles,r.count*8);
  return finish_wait142(f,t,r.timeout);
 }
 static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint64_t argument){
@@ -173,7 +174,7 @@ static int64_t signal_and_wait1411(trap_frame *frame,uint64_t signal,uint64_t wa
  unsigned operation=kind==1?1:kind==2?3:kind==4?6:0;
  if(!operation)return -6;
  thread142 *thread=threads142+current142;
- thread->wait_count=1;thread->wait_all=0;thread->wait_handles[0]=wait;
+ thread->alertable=0;thread->wait_count=1;thread->wait_all=0;thread->wait_handles[0]=wait;
  int64_t status=evaluate_wait142(thread,0);
  if(status<-1)return status;
  status=operate_sync142(signal,operation,kind==2,0);

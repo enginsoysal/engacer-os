@@ -1735,7 +1735,7 @@ static const api8 api8_table[]={
  API8(RtlCaptureContext,30),API8(RtlCaptureContext,1),
  API8(RtlRestoreContext,30),API8(RtlRestoreContext,1),
  API8(MsgWaitForMultipleObjectsEx,4),
- API8(WaitForMultipleObjectsEx,1),API8(WaitForSingleObjectEx,1),
+ API8(WaitForMultipleObjectsEx,1),API8(WaitForSingleObjectEx,1),API8(QueueUserAPC,1),API8(SleepEx,1),
  API8(GetProcessWindowStation,4),API8(GetUserObjectInformationW,4),
  API8(InSendMessage,4),
  API8(PathAddBackslashW,20),
