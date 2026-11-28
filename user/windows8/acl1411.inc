@@ -78,3 +78,72 @@ static int MS f_AddAccessAllowedAce(acl1411 *acl,unsigned revision,
                                     uint32_t mask,const void *sid){
  return f_AddAccessAllowedAceEx(acl,revision,0,mask,sid);
 }
+typedef struct {
+ uint8_t revision,reserved;
+ uint16_t control;
+ void *owner,*group,*sacl;
+ acl1411 *dacl;
+} security_descriptor1411;
+
+static int MS f_InitializeSecurityDescriptor(security_descriptor1411 *descriptor,
+                                             unsigned revision){
+ if(revision!=1){last8(1306);return 0;}
+ if(!descriptor||sys8(W8_SYS_ACCESS,(uintptr_t)descriptor,sizeof(*descriptor),2,0,0)){
+  last8(998);return 0;
+ }
+ memset(descriptor,0,sizeof(*descriptor));
+ descriptor->revision=1;
+ return 1;
+}
+static int MS f_SetSecurityDescriptorDacl(security_descriptor1411 *descriptor,
+                                          int present,acl1411 *dacl,int defaulted){
+ if(!descriptor||sys8(W8_SYS_ACCESS,(uintptr_t)descriptor,sizeof(*descriptor),3,0,0)||
+    descriptor->revision!=1||(descriptor->control&0x8000u)){
+  last8(1338);return 0;
+ }
+ descriptor->control&=~0xcu;
+ if(present){
+  descriptor->dacl=dacl;
+  descriptor->control|=defaulted?0xcu:4u;
+ }
+ return 1;
+}
+static int MS f_GetSecurityDescriptorDacl(const security_descriptor1411 *descriptor,
+                                          int *present,acl1411 **dacl,int *defaulted){
+ uintptr_t base=(uintptr_t)descriptor;
+ if(!descriptor||sys8(W8_SYS_ACCESS,base,4,1,0,0)||descriptor->revision!=1){
+  last8(1338);return 0;
+ }
+ if(!present||!dacl||!defaulted||
+    sys8(W8_SYS_ACCESS,(uintptr_t)present,sizeof(*present),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)dacl,sizeof(*dacl),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)defaulted,sizeof(*defaulted),2,0,0)){
+  last8(998);return 0;
+ }
+ unsigned control=descriptor->control;
+ acl1411 *value=0;
+ if(control&4u){
+  if(control&0x8000u){
+   if(sys8(W8_SYS_ACCESS,base,20,1,0,0)){last8(1338);return 0;}
+   uint32_t offset;
+   memcpy(&offset,(const uint8_t *)descriptor+16,sizeof(offset));
+   if(offset){
+    if(offset<20||(offset&3)||base>UINTPTR_MAX-offset||
+       sys8(W8_SYS_ACCESS,base+offset,sizeof(*value),1,0,0)){last8(1338);return 0;}
+    value=(acl1411 *)(base+offset);
+   }
+  }else{
+   if(sys8(W8_SYS_ACCESS,base,sizeof(*descriptor),1,0,0)){last8(1338);return 0;}
+   value=descriptor->dacl;
+  }
+  *dacl=value;
+  *defaulted=!!(control&8u);
+ }
+ *present=!!(control&4u);
+ return 1;
+}
+static int MS f_SetKernelObjectSecurity(HANDLE object,unsigned info,const void *descriptor){
+ (void)object;(void)info;(void)descriptor;
+ last8(50);
+ return 0;
+}
