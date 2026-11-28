@@ -970,6 +970,8 @@ static void check_dynamic_tls(void) {
     if (direct) ExitProcess(275);
 }
 static void check_amd64_stack_probes(void) {
+    uintptr_t before, after, deepest;
+    __asm__ volatile("movq %%gs:0x10, %0" : "=r"(before) : : "memory");
     /* Probe beyond 64 KiB with RSP fixed, as AMD64 stack probing code does. */
     __asm__ volatile(
         "movq %%rsp, %%rax\n\t"
@@ -978,7 +980,9 @@ static void check_amd64_stack_probes(void) {
         "testb $0, (%%rax)\n\t"
         "decl %%ecx\n\t"
         "jnz 1b"
-        ::: "rax", "rcx", "cc", "memory");
+        : "=a"(deepest) : : "rcx", "cc", "memory");
+    __asm__ volatile("movq %%gs:0x10, %0" : "=r"(after) : : "memory");
+    if (after >= before || after != (deepest & ~(uintptr_t)4095)) ExitProcess(276);
 }
 void entry(void) {
     check_amd64_stack_probes();
