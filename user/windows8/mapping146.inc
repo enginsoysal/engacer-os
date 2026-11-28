@@ -5,8 +5,13 @@ static HANDLE mapping_open146(unsigned open,HANDLE file,unsigned protection,uint
  wmap_result146 result;int64_t status=(int64_t)sys8(W8_SYS_MAPPING146,open?WMAP_OPEN146:WMAP_CREATE146,(uint64_t)(uintptr_t)&request,(uint64_t)(uintptr_t)&result,0,0);
  if(status<0){last8((unsigned)-status);return 0;}if(!open)last8(result.existed?183:0);return result.handle;
 }
+static unsigned mapping_private_attributes1411(const void *);
 static HANDLE MS f_CreateFileMappingW(HANDLE file,void*attributes,unsigned protection,unsigned high,unsigned low,const WCHAR*name){
- if(attributes){last8(50);return 0;}return mapping_open146(0,file,protection,((uint64_t)high<<32)|low,0,name);
+ if(attributes){
+  unsigned error=(file!=UINT64_MAX||(name&&name[0]))?50:mapping_private_attributes1411(attributes);
+  if(error){last8(error);return 0;}
+ }
+ return mapping_open146(0,file,protection,((uint64_t)high<<32)|low,0,name);
 }
 static HANDLE MS f_OpenFileMappingW(unsigned access,int inherit,const WCHAR*name){
  if(inherit){last8(50);return 0;}if(!name||!name[0]){last8(87);return 0;}return mapping_open146(1,0,0,0,access,name);

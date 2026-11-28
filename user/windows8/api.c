@@ -1512,6 +1512,27 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #include "security-api144.inc"
 #include "crypto-context1411.inc"
 #include "acl1411.inc"
+static unsigned mapping_private_attributes1411(const void *pointer){
+ typedef struct {unsigned length;const security_descriptor1411 *descriptor;int inherit;} attributes1411;
+ attributes1411 attributes;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)pointer,sizeof(attributes),1,0,0))return 998;
+ memcpy(&attributes,pointer,sizeof(attributes));
+ if(attributes.length!=sizeof(attributes))return 87;
+ if(attributes.inherit)return 50;
+ if(!attributes.descriptor)return 0;
+ int present,defaulted;
+ acl1411 *dacl=0;
+ if(!f_GetSecurityDescriptorDacl(attributes.descriptor,&present,&dacl,&defaulted))
+  return f_GetLastError();
+ if(attributes.descriptor->control&0x10u)return 50;
+ if(present&&dacl){
+  unsigned offset=0,used;
+  unsigned error=acl_scan1411(dacl,UINT32_MAX,&offset,&used);
+  if(error)return error;
+ }
+ /* Only the creating handle can reach an unnamed, noninheritable section. */
+ return 0;
+}
 
 static int MS f_SaferCloseLevel(HANDLE level){
   /* This provider does not issue SAFER policy level handles. */
