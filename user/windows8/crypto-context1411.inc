@@ -12,6 +12,25 @@ static const WCHAR *crypto_provider_name1411(unsigned type){
  if(type==24)return u"Engacer AES Verification Provider";
  return 0;
 }
+static int MS f_CryptEnumProvidersW(unsigned index,const unsigned *reserved,
+                                    unsigned flags,unsigned *type,WCHAR *out,
+                                    unsigned *bytes){
+ static const unsigned types[]={1,24};
+ if(reserved||flags||!type||!bytes||
+    sys8(W8_SYS_ACCESS,(uintptr_t)type,sizeof(*type),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0)){
+  last8(87);return 0;
+ }
+ if(index>=sizeof(types)/sizeof(types[0])){last8(259);return 0;}
+ const WCHAR *name=crypto_provider_name1411(types[index]);
+ unsigned capacity=*bytes,required=(wlen8(name)+1)*sizeof(*out);
+ *bytes=required;
+ if(out&&capacity<required){last8(234);return 0;}
+ if(out&&sys8(W8_SYS_ACCESS,(uintptr_t)out,required,2,0,0)){last8(998);return 0;}
+ if(out)memcpy(out,name,required);
+ *type=types[index];
+ return 1;
+}
 static int MS f_CryptGetDefaultProviderW(unsigned type,const unsigned *reserved,
                                          unsigned flags,WCHAR *out,unsigned *bytes){
  const WCHAR *name=crypto_provider_name1411(type);
