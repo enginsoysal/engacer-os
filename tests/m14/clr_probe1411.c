@@ -242,6 +242,10 @@ static Handle traced_find_file(const uint16_t *name,void *out){
 typedef Handle (*OpenClrFile)(const uint16_t *,unsigned,unsigned,void *,unsigned,unsigned,Handle);
 typedef Handle (*CreateClrMapping)(Handle,void *,unsigned,unsigned,unsigned,const uint16_t *);
 typedef void *(*MapClrView)(Handle,unsigned,unsigned,unsigned,uint64_t);
+typedef unsigned (*ClrFileAttributes)(const uint16_t *);
+typedef int (*ClrFileAttributesEx)(const uint16_t *,unsigned,void *);
+static ClrFileAttributes original_clr_attributes;
+static ClrFileAttributesEx original_clr_attributes_ex;
 static OpenClrFile original_clr_open;
 static CreateClrMapping original_clr_mapping;
 static MapClrView original_clr_view;
@@ -282,20 +286,38 @@ static void *traced_clr_view(Handle mapping,unsigned access,unsigned high,unsign
     if(trace_clr_file()) trace_path("CLR View access: ",17,0,access,error);
     return result;
 }
+static unsigned traced_clr_attributes(const uint16_t *path){
+    unsigned result=original_clr_attributes(path);
+    unsigned error=GetLastError();
+    if(trace_clr_file()) trace_path("CLR Attributes: ",16,path,result,error);
+    return result;
+}
+static int traced_clr_attributes_ex(const uint16_t *path,unsigned level,void *data){
+    int result=original_clr_attributes_ex(path,level,data);
+    unsigned error=GetLastError();
+    if(trace_clr_file()) trace_path("CLR AttributesEx: ",18,path,result,error);
+    return result;
+}
 static void observe_clr_file_calls(uint64_t module){
     /* The runner checks the CLR image SHA-256 before using these IAT slots. */
     MapClrView *view=(MapClrView *)(uintptr_t)(module+0x7415c0);
     CreateClrMapping *mapping=(CreateClrMapping *)(uintptr_t)(module+0x741960);
     OpenClrFile *open=(OpenClrFile *)(uintptr_t)(module+0x741a38);
     unsigned old,ignored;
-    if(!VirtualProtect(view,0x480,4,&old)) ExitProcess(107);
+    ClrFileAttributes *attrs=(ClrFileAttributes *)(uintptr_t)(module+0x7418e0);
+    ClrFileAttributesEx *attrs_ex=(ClrFileAttributesEx *)(uintptr_t)(module+0x741420);
+    if(!VirtualProtect(attrs_ex,0x620,4,&old)) ExitProcess(107);
+    original_clr_attributes=*attrs;
+    original_clr_attributes_ex=*attrs_ex;
+    *attrs=traced_clr_attributes;
+    *attrs_ex=traced_clr_attributes_ex;
     original_clr_open=*open;
     original_clr_mapping=*mapping;
     original_clr_view=*view;
     *open=traced_clr_open;
     *mapping=traced_clr_mapping;
     *view=traced_clr_view;
-    if(!VirtualProtect(view,0x480,old,&ignored)) ExitProcess(108);
+    if(!VirtualProtect(attrs_ex,0x620,old,&ignored)) ExitProcess(108);
 }
 static unsigned traced_module_filename(Handle module,uint16_t *out,unsigned capacity){
     unsigned result=original_module_filename(module,out,capacity);
