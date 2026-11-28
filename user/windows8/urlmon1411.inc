@@ -127,8 +127,14 @@ static int MS urlmon_start1411(urlmon_protocol1411 *protocol,const WCHAR *url,vo
   if(wlen8(protocol->path)!=units||memcmp(protocol->path,path,(units+1)*sizeof(*path)))
    return urlmon_trace1411("Start URL mismatch",url,(int)0x80070057u);
  }
+ typedef int (MS *Result)(void *,int,unsigned,const WCHAR *);
  HANDLE file=f_CreateFileW(protocol->path,0x80000000u,7,0,3,0x80,0);
- if(file==UINT64_MAX)return (int)(0x80070000u|f_GetLastError());
+ if(file==UINT64_MAX){
+  unsigned error=f_GetLastError();
+  int status=(int)((error==2||error==3)?0x800c0005u:0x80070000u|error);
+  ((Result)methods[6])(sink,status,error,0);
+  return urlmon_trace1411("Start open",protocol->path,status);
+ }
  uint64_t size;
  if(!f_GetFileSizeEx(file,&size)||size>UINT32_MAX){
   f_CloseHandle(file);
@@ -138,7 +144,6 @@ static int MS urlmon_start1411(urlmon_protocol1411 *protocol,const WCHAR *url,vo
  urlmon_addref1411(&protocol->base);
  typedef int (MS *Progress)(void *,unsigned,const WCHAR *);
  typedef int (MS *Data)(void *,unsigned,unsigned,unsigned);
- typedef int (MS *Result)(void *,int,unsigned,const WCHAR *);
  int status=((Progress)methods[4])(sink,14,protocol->path);
  if(status>=0)status=((Data)methods[5])(sink,13,(unsigned)size,(unsigned)size);
  ((Result)methods[6])(sink,status<0?status:0,0,0);
