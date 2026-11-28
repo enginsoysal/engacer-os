@@ -188,11 +188,13 @@ int seh_c_specific142(w8_exception_record142*record,uint64_t frame,w8_context142
 static unsigned exception_dispatch_mode148(w8_exception_record142*record,w8_context142*context,unsigned software){
  unsigned thread=tid142()&255u;if(thread>=16)return 0;seh_state142 state={.previous=seh_states142[thread],.original=context,.software148=software};seh_states142[thread]=&state;w8_context142 walk=*context;unsigned caller=software;
  consolidation1411 *boundary=consolidations1411[thread];
- if(software&&record->code==0xe06d7363u&&record->count==4&&record->arguments[3]&&!boundary){
+ unsigned cpp_trace=software&&record->code==0xe06d7363u&&record->count==4&&record->arguments[3]&&!boundary;
+ unsigned startup_fault=!software&&record->code==0xc0000005u&&record->count==2&&record->arguments[1]<4096;
+ if(cpp_trace||startup_fault){
   w8_context142 trace=walk;
-  print8("C++ exception image offsets:");
+  print8(cpp_trace?"C++ exception image offsets:":"Low-address access violation image offsets:");
   for(unsigned depth=0;depth<16&&trace.rip;++depth){
-   uint64_t pc=trace.rip-1;
+   uint64_t pc=trace.rip-((depth||software)?1:0);
    module141 *module=unwind_image142(pc);
    if(!module)break;
    print8(" ");print8(module->name);print8("+");number8(pc-(uintptr_t)module->base);
