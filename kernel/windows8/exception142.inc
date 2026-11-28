@@ -43,18 +43,32 @@ static unsigned exception_code1411(const trap_frame *frame,uint64_t address){
 static unsigned access_exception142(uint64_t address,unsigned permissions){uint64_t*p=pte8(address,0);return address>=W8_BASE&&address<W8_LIMIT&&p&&(*p&(1|RESERVED141))&&(!(permissions&2)||(*p&2))&&(!(permissions&4)||!(*p&NX));}
 static unsigned enter_exception142(trap_frame*f,uint64_t address){
  thread142*t=threads142+current142;uint64_t entry=spaces142[active_space142]->exception_entry;if(!entry||t->exception_depth==4||!access_exception142(entry,4))return 0;
- uint64_t top=EXCEPTION_TOP142(current142);
- if(!ensure_exception_stack1411(t,EXCEPTION_DEFAULT142,0))return 0;
- uint64_t low=t->exception_stack;
- uint64_t ceiling=t->exception_depth?f->rsp:top;if(ceiling>top||ceiling<low+8192)return 0;
- uint64_t packet=(ceiling-sizeof(w8_exception_packet142)-256)&~UINT64_C(15);if(packet<low+4096)return 0;
+ uint64_t ceiling=f->rsp,low=t->low;
+ const unsigned code=exception_code1411(f,address);
+ const unsigned ordinary=code!=0xc00000fdu&&ceiling>=low+8192&&ceiling<=t->top;
+ if(!ordinary){
+  uint64_t top=EXCEPTION_TOP142(current142);
+  if(!ensure_exception_stack1411(t,EXCEPTION_DEFAULT142,0))return 0;
+  low=t->exception_stack;
+  if(!t->exception_depth||(ceiling>=t->low&&ceiling<=t->top))ceiling=top;
+  if(ceiling>top||ceiling<low+8192)return 0;
+ }
+ uint64_t packet=(ceiling-sizeof(w8_exception_packet142)-256)&~UINT64_C(15);
+ if(packet<low+4096)return 0;
+ if(ordinary){
+  /* The normal stack can still be growing when the dispatch frame crosses a page. */
+  for(uint64_t page=(packet-8)&~UINT64_C(4095);page<packet+sizeof(w8_exception_packet142);page+=4096){
+   uint64_t *entry=pte8(page,0);
+   if((!entry||!*entry)&&map8(page,4096,3))return 0;
+  }
+ }
  w8_exception_packet142 value={0};w8_context142*c=&value.context;
  c->flags=0x10000f;c->cs=0x1b;c->ss=0x23;c->eflags=(uint32_t)f->rflags;
 #define SAVE142(name) c->name=f->name
  SAVE142(rax);SAVE142(rcx);SAVE142(rdx);SAVE142(rbx);SAVE142(rsp);SAVE142(rbp);SAVE142(rsi);SAVE142(rdi);SAVE142(r8);SAVE142(r9);SAVE142(r10);SAVE142(r11);SAVE142(r12);SAVE142(r13);SAVE142(r14);SAVE142(r15);SAVE142(rip);
 #undef SAVE142
  __asm__ volatile("fxsave64 %0":"=m"(c->fx)::"memory");memcpy(&c->mxcsr,c->fx+24,4);
- value.record.code=exception_code1411(f,address);value.record.address=f->rip;
+ value.record.code=code;value.record.address=f->rip;
  if(value.record.code==0xc0000005u){value.record.count=2;value.record.arguments[0]=(f->error&16)?8:(f->error&2)?1:0;value.record.arguments[1]=address;}
  value.pointers.record=packet+offsetof(w8_exception_packet142,record);value.pointers.context=packet+offsetof(w8_exception_packet142,context);
  if(user8(packet,&value,sizeof(value),1))return 0;uint64_t zero=0;if(user8(packet-8,&zero,8,1))return 0;
@@ -70,8 +84,13 @@ static int64_t restore_context1411(trap_frame*f,uint64_t address,unsigned pop_ex
  f->cs=0x1b;f->ss=0x23;f->rflags=(c.eflags&0x240dd5u)|0x202u;
  if(pop_exception)--t->exception_depth;
  /* A nested handler can transfer past older dispatch frames on the exception stack. */
- while(t->exception_depth&&(c.rsp<t->exception_stack||c.rsp>=t->exception_packets[t->exception_depth-1]))
+ while(t->exception_depth){
+  uint64_t packet=t->exception_packets[t->exception_depth-1];
+  const unsigned normal=packet>=t->low&&packet<t->top;
+  uint64_t low=normal?t->low:t->exception_stack;
+  if(c.rsp>=low&&c.rsp<packet)break;
   --t->exception_depth;
+ }
  __asm__ volatile("fxrstor64 %0"::"m"(c.fx):"memory");return (int64_t)c.rax;
 }
 static int64_t return_exception142(trap_frame*f,uint64_t packet){
