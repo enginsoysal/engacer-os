@@ -27,8 +27,8 @@ and which apps were selected during setup. The overview screenshots are from M14
 
 ![Calculator on M14.11 showing the Calculator, Scientific and Convert tabs](images/m1411/calculator.png)
 
-![M7.4 native Calculator in scientific mode](../../evidence/M7.4/apps-development/calculator-scientific.png)
+![M14.11 Calculator showing scientific mode](images/m1411/calculator-scientific.png)
 
-![M7.4 native Calculator showing unit conversion](../../evidence/M7.4/apps-development/calculator-convert.png)
+![M14.11 Calculator showing unit conversion](images/m1411/calculator-convert.png)
 
-[Return to the desktop guide](use-m1411.md) Â· [Earlier native app handbook](apps-m74.md)
+[Return to the desktop guide](use-m1411.md) Ã‚Â· [Earlier native app handbook](apps-m74.md)

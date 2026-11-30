@@ -1,0 +1,43 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "appearance": {
+      "screenshot": "settings-appearance.png",
+      "sha256": "91ee653178bafec6f9b36fedb9e432d2f488e47ec535c1f49a1928544f9a16bf"
+    },
+    "screensaver-settings": {
+      "screenshot": "settings-screensaver-settings.png",
+      "sha256": "a4e71f7ea740e3793db5f0c19b34729f7cd5b1d235be2ecd27dc5c6f0b36111d"
+    },
+    "display": {
+      "screenshot": "settings-display.png",
+      "sha256": "af6a2e88a0363e24605ec6fb06f82c37a85baabcc30643b284549329914573c1"
+    },
+    "input": {
+      "screenshot": "settings-input.png",
+      "sha256": "b72d26485e13e9671c35a87f96ed51c56e5317633877d9c8f133cbdfcb0066c4"
+    },
+    "system": {
+      "screenshot": "settings-system.png",
+      "sha256": "edbfcb3acc830ac9a0bf689588a0370a3f564c1cc0dbb447ebb09dd2b8a3e1e5"
+    },
+    "interface-preview": {
+      "screenshot": "settings-interface-preview.png",
+      "sha256": "d468ba50123358e88d97daa7ecba39bfb6c0935b0df2fd1e7e52f1cc553b9ae2"
+    },
+    "accessibility": {
+      "screenshot": "settings-accessibility.png",
+      "sha256": "be77f6bb19a9e18489baed878e6718573eacbaed2bb5ac8b7c82090d2eb86dfd"
+    },
+    "calculator-scientific": {
+      "screenshot": "calculator-scientific.png",
+      "sha256": "fbdf506ca36c747df2183f0ff7a2d692f19c23851b95d8a7601d5012e147f6b3"
+    },
+    "calculator-convert": {
+      "screenshot": "calculator-convert.png",
+      "sha256": "07f71d076daff0f29ed89add45baab2b1a4fa0b36a38402fe0ad8e2d07ec386a"
+    }
+  }
+}

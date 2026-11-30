@@ -115,6 +115,10 @@
       "description": "Adjust supported preferences or build your own distribution.",
       "items": [
         [
+          "docs/handbook/settings-m1411.md",
+          "Configure M14.11 with screenshots of the Settings panels"
+        ],
+        [
           "docs/handbook/personalization-m1311.md",
           "Personalize your desktop and configure the screensaver"
         ],
