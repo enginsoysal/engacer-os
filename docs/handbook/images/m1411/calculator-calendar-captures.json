@@ -1,0 +1,79 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "calculator-decimal-sum": {
+      "screenshot": "calculator-decimal-sum.png",
+      "sha256": "c7ea2d80cd4f716d2c95a67c6d9b2e4801001eba3246bf46e2f3604d5eba47f2"
+    },
+    "calculator-percent": {
+      "screenshot": "calculator-percent.png",
+      "sha256": "87d80bacd99637f507e2c404249794066e163c3d56fe34132b54dc4731c6fe7d"
+    },
+    "calculator-change-sign": {
+      "screenshot": "calculator-change-sign.png",
+      "sha256": "f5f331c89facefe465b389800cd95a5a59d35959ef5ac5d9c48f88b414be1b33"
+    },
+    "calculator-sine": {
+      "screenshot": "calculator-sine.png",
+      "sha256": "6e31bd83af54dc553c93bbfddf85bb50b831b95bcb5a24859268908fa20956ed"
+    },
+    "calculator-cosine": {
+      "screenshot": "calculator-cosine.png",
+      "sha256": "636d28325b7502f9cce1632bbf88ede78376b148a81abcf743d691ec1046f1ff"
+    },
+    "calculator-natural-log": {
+      "screenshot": "calculator-natural-log.png",
+      "sha256": "a0e92936bee8965ccb45a902a7f0fdae5e089f94ef8b6faa5a3bd9767c2ba0ad"
+    },
+    "calculator-square-root": {
+      "screenshot": "calculator-square-root.png",
+      "sha256": "eb5fc16837c4454d564681011fd446d4c546bdbf40a55ac98c40323387e2d7d7"
+    },
+    "calculator-square": {
+      "screenshot": "calculator-square.png",
+      "sha256": "87f37e513790f923e82d4ecb70037de9f2b4c1f8c97e5a0175252cb37ab92d48"
+    },
+    "calculator-reciprocal": {
+      "screenshot": "calculator-reciprocal.png",
+      "sha256": "b14453d0121b27a9ed173edde4581fd713fcc5b778e262445ea113b234aa0972"
+    },
+    "calculator-km-to-mi": {
+      "screenshot": "calculator-km-to-mi.png",
+      "sha256": "f9c42ec1573862be29d864a45e14104cd150c79d7d4bfc0c1569ffc64bc620c4"
+    },
+    "calculator-mi-to-km": {
+      "screenshot": "calculator-mi-to-km.png",
+      "sha256": "4594b66b7fc77d45a5b22155ee14c31e6ef501625b5dc7910ed1910ba54a4139"
+    },
+    "calculator-kg-to-lb": {
+      "screenshot": "calculator-kg-to-lb.png",
+      "sha256": "a966bf97a75b9ad322e6dcfc57822b4680ab567eaf9bddd62f98fb272ffd9454"
+    },
+    "calculator-lb-to-kg": {
+      "screenshot": "calculator-lb-to-kg.png",
+      "sha256": "de1ad274e28fd7af94eec79fa76450bf9979e7c62910d2ee5598f02e64004c92"
+    },
+    "calculator-c-to-f": {
+      "screenshot": "calculator-c-to-f.png",
+      "sha256": "d7ca881ce8472ebdc912f0f719f77a29057febb12bdc23db20b9ad074f1263be"
+    },
+    "calculator-f-to-c": {
+      "screenshot": "calculator-f-to-c.png",
+      "sha256": "8101c3912b4fd2e98bb5ea5c2cbe4178ac4cb7b5c513a47ccbe9ea827879804f"
+    },
+    "calendar-unsaved-date-guard": {
+      "screenshot": "calendar-unsaved-date-guard.png",
+      "sha256": "ab9b450af81990488a5f5043108c26f113c1aba9f1fadd3aa8db313cbef08658"
+    },
+    "calendar-note-reopened": {
+      "screenshot": "calendar-note-reopened.png",
+      "sha256": "e24d49b149ef580b468eae748240beb72eebfe6ab61de0e83ed4350b92b848e7"
+    },
+    "calendar-next-month": {
+      "screenshot": "calendar-next-month.png",
+      "sha256": "de34326b2fa1470add96b0cdacc695d6f34c11bc5eac172b172280e20e7800f6"
+    }
+  }
+}
