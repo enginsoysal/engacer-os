@@ -1,13 +1,13 @@
 {
   "passed": true,
-  "build_id": "9b04e770ee73b8a71c4852537fb8f50f",
-  "iso_sha256": "2806728d7c39ec88e1d048dedb65c03a0d155e8cf33791e8dd1d03cc56ca71ce",
-  "starter_sha256": "5e9e8cb1141a5832c20e4b1b8341f2a84ff83c173123e2c91685d806cc99c199",
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "starter_sha256": "929726c13df18778f888c82952b8f7a2d837611a94961df57d689e5d82af933b",
   "scope": "Visual review of the current candidate's VMware setup, first-start desktop and second disk-only boot at 1024 by 768.",
   "capture_sha256": {
     "vmware-visual/welcome.png": "214ccf01b68470b425e15f86433f599be2ba585859404b22e40a6bac85858a10",
-    "vmware-visual/installed-desktop.png": "08b64413d2c268307563a8c6f644bfc692578b88a3af245b650b11262762e658",
-    "vmware-visual/disk-only-2.png": "13403140d352aa3973e3943dab48992630946d6a8f23246b37aa13cae40a7e83"
+    "vmware-visual/installed-desktop.png": "7c10c9df44881da4cd5827b2e8109fc99d5ec290be2297f6daf1bff8d27ce29e",
+    "vmware-visual/disk-only-2.png": "47723dad3f5ca1809f7c6cba464ad6bd43b1f3609efd00ab6fba6cadcca49a4c"
   },
   "observations": [
     "The welcome page shows the setup steps, startup options and Next control with readable labels.",
