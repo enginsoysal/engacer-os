@@ -1764,6 +1764,16 @@ static void check_private_com(void){
     if(reg_create(0x80000001u,local_key,0,0,0,2,0,&key,0)||
        reg_set(key,u"",0,1,local_command,sizeof(local_command))||reg_close(key))
         ExitProcess(473);
+    static const uint16_t local_missing[]=u"\"C:\\Program Files\\7-Zip\\missing-com.exe\"";
+    static const uint16_t local_foreign[]=u"\"C:\\Users\\Owner\\Downloads\\foreign.exe\"";
+    if(reg_create(0x80000001u,local_key,0,0,0,2,0,&key,0)||
+       reg_set(key,u"",0,1,local_missing,sizeof(local_missing))||
+       create(local_clsid,0,4,iid,&object)!=(int)0x80070002u||object||
+       reg_set(key,u"",0,1,local_foreign,sizeof(local_foreign))||
+       create(local_clsid,0,4,iid,&object)!=(int)0x80070005u||object||
+       reg_set(key,u"",0,1,local_command,sizeof(local_command))||reg_close(key)||
+       create(local_clsid,0,4,other_iid,&object)!=(int)0x80004002u||object)
+        ExitProcess(477);
     for(unsigned attempt=0;attempt<2;++attempt){
         if(create(local_clsid,0,4,iid,&object)||!object)ExitProcess(474);
         methods=*(const void *const **)object;
