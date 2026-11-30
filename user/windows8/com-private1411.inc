@@ -18,14 +18,13 @@ static unsigned com_guid_text1411(WCHAR *name,const uint8_t *id){
  return n;
 }
 
-static int com_private_class_key1411(const uint8_t *id,HANDLE *key){
+static int com_private_class_key1411(const uint8_t *id,const WCHAR *suffix,HANDLE *key){
  static const WCHAR prefix[]=u"Software\\Classes\\CLSID\\";
- static const WCHAR suffix[]=u"\\InprocServer32";
  WCHAR name[80];
  unsigned n=sizeof(prefix)/sizeof(*prefix)-1;
  memcpy(name,prefix,n*sizeof(*name));
  n+=com_guid_text1411(name+n,id);
- memcpy(name+n,suffix,sizeof(suffix));
+ widecopy8(name+n,suffix,sizeof(name)/sizeof(*name)-n);
  w8_registry_request143 request={.root=0x80000001u,.name=(uintptr_t)name,.access=1};
  w8_registry_result143 result={0};
  int error=registry_api143(1,&request,&result);
@@ -103,13 +102,20 @@ static int MS f_CLSIDFromProgID(const WCHAR *program_id,void *out){
  return invalid;
 }
 
-static int com_private_export1411(const WCHAR *path,const char *export_name,void **function){
+static int com_private_path1411(const WCHAR *path,char native[256]){
  if(wlen8(path)<4||lower8(path[0])!='c'||path[1]!=':'||!url_separator1411(path[2]))
   return (int)0x80070057u;
- char native[256];
+
  unsigned root=len8(job8->product_root);
  if(!root||!nativepath8(path,native)||len8(native)<=root||
     memcmp(native,job8->product_root,root)||native[root]!='/')return (int)0x80070005u;
+ return 0;
+}
+
+static int com_private_export1411(const WCHAR *path,const char *export_name,void **function){
+ char native[256];
+ int status=com_private_path1411(path,native);
+ if(status)return status;
  unsigned load_error=126;
  HANDLE module=pe8_load(native,&load_error);
  if(!module)return (int)(0x80070000u|load_error);
@@ -133,7 +139,7 @@ static int com_private_export1411(const WCHAR *path,const char *export_name,void
 
 static int com_private_class_object1411(const void *clsid,const void *iid,void **out,unsigned model){
  HANDLE key=0;
- int error=com_private_class_key1411(clsid,&key);
+ int error=com_private_class_key1411(clsid,u"\\InprocServer32",&key);
  if(error)return error==2?(int)0x80040154u:(int)(0x80070000u|error);
  WCHAR path[260],threading[32];
  error=com_private_string1411(key,u"",path,260);
@@ -150,6 +156,33 @@ static int com_private_class_object1411(const void *clsid,const void *iid,void *
  return ((int (MS *)(const void *,const void *,void **))entry)(clsid,iid,out);
 }
 
+static int com_local_server_path1411(const void *id,WCHAR command[260],WCHAR executable[260]){
+ HANDLE key=0;
+ int error=com_private_class_key1411(id,u"\\LocalServer32",&key);
+ if(error)return error==2||error==3?(int)0x80040154u:(int)(0x80070000u|error);
+ error=com_private_string1411(key,u"",command,260);
+ if(!error){
+  error=com_private_string1411(key,u"ServerExecutable",executable,260);
+  if(error==2||error==3)
+   error=first_executable142(command,executable,260)?0:87;
+ }
+ f_RegCloseKey(key);
+ if(error)return (int)(0x80070000u|error);
+ char native[256];
+ int status=com_private_path1411(executable,native);
+ if(status)return status;
+ w8_file_info file;
+ if(stat8(native,&file)||file.kind!=1)return (int)0x80070002u;
+ return 0;
+}
+
+/* Validate the persisted registration before the activation transport uses it. */
+static int com_local_registered_server1411(const void *id){
+ WCHAR command[260],executable[260];
+ int status=com_local_server_path1411(id,command,executable);
+ return status?status:(int)0x80004001u;
+}
+
 static int MS f_CoGetClassObject(const void *clsid,unsigned context,const void *server,
                                  const void *iid,void **out){
  if(!shell_access148(out,sizeof(*out),1))return (int)0x80004003u;
@@ -163,7 +196,8 @@ static int MS f_CoGetClassObject(const void *clsid,unsigned context,const void *
  if(!initialized)return (int)0x800401f0u;
  if(context&4u){
   int status=com_local_factory1411(clsid,iid,out);
-  if(status!=(int)0x80040154u||!(context&1u))return status;
+  if(status!=(int)0x80040154u)return status;
+  if(!(context&1u))return com_local_registered_server1411(clsid);
  }
  return com_private_class_object1411(clsid,iid,out,model);
 }
@@ -175,6 +209,7 @@ static int com_private_create1411(const void *clsid,const void *iid,void **out,u
  if(context&4u)status=com_local_factory1411(clsid,factory_iid,&factory);
  if(status==(int)0x80040154u&&(context&1u))
   status=com_private_class_object1411(clsid,factory_iid,&factory,model);
+ if(status==(int)0x80040154u&&(context&4u))return com_local_registered_server1411(clsid);
  if(status<0)return status;
  if(!shell_access148(factory,sizeof(void *),0))return (int)0x80004003u;
  const uintptr_t *methods=*(const uintptr_t **)factory;
