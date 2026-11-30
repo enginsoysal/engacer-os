@@ -984,6 +984,15 @@ static void check_automation_array(void){
     if(destroy(array)!=(int)0x8002000du||array->data[11]!=0x1411)ExitProcess(359);
     array->locks=0;
     if(destroy(array))ExitProcess(360);
+    SafeArray *(*vector)(uint16_t,int32_t,unsigned)=GetProcAddress(ole,(const char *)(uintptr_t)411);
+    int (*put)(SafeArray *,const int32_t *,const void *)=GetProcAddress(ole,(const char *)(uintptr_t)26);
+    int32_t index=-1;
+    uint32_t value=0x1411;
+    if(!vector||!put||!(array=vector(19,-2,3))||put(array,&index,&value)||
+       array->data[1]!=value)ExitProcess(371);
+    index=1;
+    if(put(array,&index,&value)!=(int)0x8002000bu||destroy(array))ExitProcess(372);
+
 }
 static void check_automation_error_info(void){
     static const uint8_t iid[16]={0x20,0xb1,0xf2,0x1c,0x7d,0x54,0x1b,0x10,0x8e,0x65,8,0,0x2b,0x2b,0xd1,0x19};

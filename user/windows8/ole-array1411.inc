@@ -141,3 +141,56 @@ static int MS f_SafeArrayDestroy(safe_array1411 *array){
  int status=f_SafeArrayDestroyData(array);
  return status?status:f_SafeArrayDestroyDescriptor(array);
 }
+
+static safe_array1411 *MS f_SafeArrayCreateVector(uint16_t type,int32_t lower,unsigned count){
+ static const uint8_t sizes[24]={[2]=2,[3]=4,[4]=4,[5]=8,[6]=8,[7]=8,[8]=8,
+  [9]=8,[10]=4,[11]=2,[12]=24,[13]=8,[14]=16,[16]=1,[17]=1,[18]=2,[19]=4,
+  [20]=8,[21]=8,[22]=4,[23]=4};
+ if(type>=sizeof(sizes)||!sizes[type])return 0;
+ safe_array1411 *array=0;
+ if(f_SafeArrayAllocDescriptorEx(type,1,&array))return 0;
+ array->element_bytes=sizes[type];
+ array->bounds[0]=(array_bound1411){count,lower};
+ if(type==8)array->features|=ARRAY_BSTR1411;
+ if(type==9)array->features|=ARRAY_DISPATCH1411;
+ if(type==12)array->features|=ARRAY_VARIANT1411;
+ if(type==13)array->features|=ARRAY_UNKNOWN1411;
+ if(f_SafeArrayAllocData(array)){
+  f_SafeArrayDestroyDescriptor(array);
+  return 0;
+ }
+ array->features|=0x10;
+ return array;
+}
+static int MS f_SafeArrayPutElement(safe_array1411 *array,const int32_t *indices,const void *value){
+ if(!array||!indices||!array->data||!array->dimensions||!array->element_bytes)
+  return (int)0x80070057u;
+ size_t offset=0;
+ for(unsigned i=array->dimensions;i;--i){
+  array_bound1411 bound=array->bounds[i-1];
+  int64_t index=(int64_t)indices[i-1]-bound.lower;
+  if(index<0||(uint64_t)index>=bound.elements)return (int)0x8002000bu;
+  if(offset>(SIZE_MAX-(size_t)index)/bound.elements)return (int)0x8002000au;
+  offset=offset*bound.elements+(size_t)index;
+ }
+ if(offset>SIZE_MAX/array->element_bytes)return (int)0x8002000au;
+ uint8_t *output=(uint8_t *)array->data+offset*array->element_bytes;
+ if(array->features&ARRAY_BSTR1411){
+  void *copy=value?f_SysAllocStringByteLen(value,f_SysStringByteLen(value)):0;
+  if(value&&!copy)return (int)0x8007000eu;
+  f_SysFreeString(*(void **)output);
+  *(void **)output=copy;
+ }else if(array->features&(ARRAY_UNKNOWN1411|ARRAY_DISPATCH1411)){
+  if(value)((unsigned (MS *)(const void *))(*(const void *const **)value)[1])(value);
+  void *old=*(void **)output;
+  *(const void **)output=value;
+  if(old)((unsigned (MS *)(void *))(*(const void *const **)old)[2])(old);
+ }else if(array->features&ARRAY_VARIANT1411){
+  return f_VariantCopy(output,value);
+ }else if(array->features&ARRAY_RECORD1411)return (int)0x80004001u;
+ else{
+  if(!value)return (int)0x80070057u;
+  memcpy(output,value,array->element_bytes);
+ }
+ return 0;
+}

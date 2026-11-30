@@ -1,6 +1,7 @@
 /* Integer and Boolean coercions for Win64 Automation VARIANT values. */
 typedef struct {uint16_t type,reserved[3];uint64_t value,extra;} variant1411;
 _Static_assert(sizeof(variant1411)==24,"Win64 VARIANT ABI");
+static void MS f_VariantInit(variant1411 *value){if(value)value->type=0;}
 
 static int variant_integer_width1411(unsigned type){
  switch(type){

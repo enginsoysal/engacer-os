@@ -2043,6 +2043,9 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  if(ordinal==228||(name&&equal8(name,"VarCyFromDec")))return f_VarCyFromDec;
  if(ordinal==12||(name&&equal8(name,"VariantChangeType")))return f_VariantChangeType;
+ if(ordinal==411||(name&&equal8(name,"SafeArrayCreateVector")))return f_SafeArrayCreateVector;
+ if(ordinal==26||(name&&equal8(name,"SafeArrayPutElement")))return f_SafeArrayPutElement;
+ if(ordinal==8||(name&&equal8(name,"VariantInit")))return f_VariantInit;
  if(ordinal==147||(name&&equal8(name,"VariantChangeTypeEx")))return f_VariantChangeTypeEx;
  if(ordinal==200||(name&&equal8(name,"GetErrorInfo")))return f_GetErrorInfo;
  if(ordinal==201||(name&&equal8(name,"SetErrorInfo")))return f_SetErrorInfo;
