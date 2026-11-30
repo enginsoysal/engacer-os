@@ -57,6 +57,7 @@ typedef struct {
  char app_id1410[39];
  char named_owner1410[256];
  char service_name1411[256];
+ w8_service_status1411 service_status1411;
  uint64_t thread_duplicates1411[16];
  uint32_t thread_duplicate_targets1411[16],thread_duplicate_serial1411;
 #endif
@@ -897,6 +898,9 @@ static int64_t dispatch8(trap_frame*f){
   if(b==19)return d||e?-87:process_memory_counters1411(a,c);
   if(b==20)return c||d||e?-87:process_service_connect1411(a);
   if(b==21)return c||d||e?-87:process_service_connection1411(a);
+  if(b==22)return d||e?-87:process_service_status1411(a,c);
+  if(b==23)return c||d||e?-87:process_service_set_status1411(a);
+  if(b==24)return c||d||e?-87:process_service_validate1411(a);
 #endif
   if(b==15){
    if(e)return -87;

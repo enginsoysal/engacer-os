@@ -162,3 +162,37 @@ static int MS f_StartServiceCtrlDispatcherW(const service_table1411 *table){
  service.entry(1,args);
  return 1;
 }
+
+static int MS f_QueryServiceStatus(HANDLE handle,w8_service_status1411 *output){
+ if(!shell_access148(output,sizeof(*output),1)){last8(998);return 0;}
+ WCHAR name[128];
+ lock_enter142(&scm_lock1411);
+ scm_grant1411 *grant=scm_grant1411_find(handle);
+ unsigned error=!grant||!grant->key?6:!(grant->access&4u)?5:0;
+ if(!error)widecopy8(name,grant->name,128);
+ lock_leave142(&scm_lock1411);
+ if(error){last8(error);return 0;}
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)name,22,(uintptr_t)output,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}
+
+#define SERVICE_STATUS_HANDLE1411 UINT64_C(0x5356435354415401)
+static void (MS *service_handler1411)(unsigned);
+static HANDLE MS f_RegisterServiceCtrlHandlerW(const WCHAR *name,void (MS *handler)(unsigned)){
+ WCHAR copy[128];
+ if(!handler||!scm_read_text1411(name,copy,128)){last8(87);return 0;}
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)copy,24,0,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ __atomic_store_n(&service_handler1411,handler,__ATOMIC_RELEASE);
+ return SERVICE_STATUS_HANDLE1411;
+}
+
+static int MS f_SetServiceStatus(HANDLE handle,const w8_service_status1411 *status){
+ if(handle!=SERVICE_STATUS_HANDLE1411||!__atomic_load_n(&service_handler1411,__ATOMIC_ACQUIRE)){
+  last8(6);return 0;
+ }
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)status,23,0,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}

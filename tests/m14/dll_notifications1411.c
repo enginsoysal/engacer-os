@@ -1358,14 +1358,26 @@ static void check_flat_file_mapping(void){
     if(!view||!CloseHandle(section)||view[0]!='M'||view[1]!='S'||
        view[2]!='F'||view[3]!='T'||!UnmapViewOfFile((void *)view))ExitProcess(423);
 }
+typedef struct {unsigned type,state,accepted,exit_code,service_exit,checkpoint,wait_hint;} probe_service_status;
+static void service_probe_handler(unsigned control){(void)control;}
 static void service_probe_main(unsigned argc,uint16_t **args){
     if(argc!=1||!args[0]||args[0][0]!='E')ExitProcess(442);
+    Handle advapi=LoadLibraryA("advapi32.dll");
+    Handle (*register_handler)(const uint16_t *,void (*)(unsigned))=
+        GetProcAddress(advapi,"RegisterServiceCtrlHandlerW");
+    int (*report)(Handle,const probe_service_status *)=GetProcAddress(advapi,"SetServiceStatus");
+    if(!register_handler||!report)ExitProcess(449);
+    Handle status_handle=register_handler(args[0],service_probe_handler);
+    probe_service_status status={.type=16,.state=4};
+    if(!status_handle||!report(status_handle,&status))ExitProcess(450);
     static const char pass[]="M1411_PRIVATE_SCM_DISPATCH_PASS\n";
     unsigned bytes=0;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0))ExitProcess(443);
     void (*sleep)(unsigned)=GetProcAddress(LoadLibraryA("kernel32.dll"),"Sleep");
     if(!sleep)ExitProcess(444);
     sleep(1500);
+    status.state=1;
+    if(!report(status_handle,&status))ExitProcess(451);
 }
 static void service_probe_dispatch(void){
     static const uint16_t leaf[]=u"service-probe.exe";
@@ -1388,8 +1400,9 @@ static void check_service_registration(void){
                      unsigned,const uint16_t *,const uint16_t *,unsigned *,const uint16_t *,
                      const uint16_t *,const uint16_t *)=GetProcAddress(advapi,"CreateServiceW");
     int (*start)(Handle,unsigned,const uint16_t *const *)=GetProcAddress(advapi,"StartServiceW");
+    int (*query)(Handle,probe_service_status *)=GetProcAddress(advapi,"QueryServiceStatus");
     int (*close)(Handle)=GetProcAddress(advapi,"CloseServiceHandle");
-    if(!manager||!open||!create||!start||!close)ExitProcess(431);
+    if(!manager||!open||!create||!start||!query||!close)ExitProcess(431);
     static const uint16_t name[]=u"EngacerServiceFixture";
     static const uint16_t path[]=u"C:\\Program Files\\7-Zip\\service-probe.exe";
     static const uint16_t foreign[]=u"C:\\Users\\Owner\\Downloads\\foreign.exe";
@@ -1407,8 +1420,18 @@ static void check_service_registration(void){
         ExitProcess(441);
     Handle reopened=open(read_only,name,1);
     if(!reopened||start(reopened,0,0)||GetLastError()!=5||!close(reopened))ExitProcess(434);
-    reopened=open(writer,name,16);
-    if(!reopened||!start(reopened,0,0))ExitProcess(446);
+    reopened=open(writer,name,20);
+    probe_service_status status;
+    if(!reopened||!query(reopened,&status)||status.state!=1||!start(reopened,0,0))
+        ExitProcess(446);
+    void (*sleep)(unsigned)=GetProcAddress(LoadLibraryA("kernel32.dll"),"Sleep");
+    if(!sleep)ExitProcess(444);
+    for(unsigned i=0;i<50;++i){
+        if(!query(reopened,&status))ExitProcess(452);
+        if(status.state==4)break;
+        sleep(10);
+    }
+    if(status.state!=4)ExitProcess(453);
     if(start(reopened,0,0)||GetLastError()!=1056)ExitProcess(447);
     if(!close(reopened)||!close(read_only)||!close(writer))ExitProcess(448);
     static const char pass[]="M1411_PRIVATE_SCM_REGISTRATION_PASS\n";

@@ -52,6 +52,7 @@ enum {W8_SYS_MAP=0x800,W8_SYS_UNMAP,W8_SYS_PROTECT,W8_SYS_OPEN,W8_SYS_READ,
 #define W8_PROCESS_TAG UINT64_C(0x80000000)
 #define W8_HANDLE_TAG_MASK UINT64_C(0xffffffffe0000000)
 typedef struct {char source[256],command[1200],directory[256];uint32_t flags;uint64_t environment;uint32_t environment_bytes,error_mode148;uint32_t inherit147,startup_flags147;uint64_t std_handles147[3];} w8_process_request;
+typedef struct {uint32_t type,state,accepted,exit_code,service_exit,checkpoint,wait_hint;} w8_service_status1411;
 typedef struct {uint64_t process,thread;uint32_t process_id,thread_id;} w8_process_result;
 typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t access;uint16_t name[96];} w8_sync_request142;
 typedef struct {uint64_t handle;uint32_t existed,pad;} w8_sync_result142;

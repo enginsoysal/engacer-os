@@ -220,25 +220,31 @@ static unsigned process_service_name1411(uint64_t address,char name[256]){
  for(unsigned i=0;source[i];++i)if(source[i]=='/'||source[i]==92)return 123;
  return registry_fold143(source,name,256);
 }
-static unsigned process_service_running1411(const char *name){
+static private_space142 *process_service_find1411(const char *name){
  const private_space142 *caller=spaces142[active_space142];
  for(unsigned i=0;i<SPACES142;++i){
-  const private_space142 *target=spaces142[i];
+  private_space142 *target=spaces142[i];
   if(target&&process_objects142[target->object].live&&
      equal8(target->named_owner1410,caller->named_owner1410)&&
-     equal8(target->service_name1411,name))return 1;
+     equal8(target->service_name1411,name))return target;
  }
  return 0;
+}
+static int64_t process_service_validate1411(uint64_t address){
+ private_space142 *space=spaces142[active_space142];
+ if(!space->service_name1411[0])return -1063;
+ char name[256];
+ unsigned error=process_service_name1411(address,name);
+ if(error)return -(int64_t)error;
+ return equal8(name,space->service_name1411)?0:-1083;
 }
 static int64_t process_service_connect1411(uint64_t address){
  private_space142 *space=spaces142[active_space142];
  process_object142 *object=process_objects142+space->object;
  if(!space->service_name1411[0])return -1063;
  if(object->service_connected1411)return -1056;
- char name[256];
- unsigned error=process_service_name1411(address,name);
- if(error)return -(int64_t)error;
- if(!equal8(name,space->service_name1411))return -1083;
+ int64_t status=process_service_validate1411(address);
+ if(status)return status;
  object->service_connected1411=1;
  return 0;
 }
@@ -250,6 +256,28 @@ static int64_t process_service_connection1411(uint64_t handle){
  const process_object142 *object=process_objects142+grant->object;
  if(object->service_connected1411)return 1;
  return object->live?0:-1067;
+}
+static int64_t process_service_status1411(uint64_t address,uint64_t output){
+ char name[256];
+ unsigned error=process_service_name1411(address,name);
+ if(error)return -(int64_t)error;
+ private_space142 *target=process_service_find1411(name);
+ w8_service_status1411 status=target?target->service_status1411:
+     (w8_service_status1411){.type=16,.state=1};
+ return user8(output,&status,sizeof(status),1)?-998:0;
+}
+static int64_t process_service_set_status1411(uint64_t address){
+ private_space142 *space=spaces142[active_space142];
+ if(!space->service_name1411[0]||!process_objects142[space->object].service_connected1411)return -1063;
+ w8_service_status1411 status;
+ if(user8(address,&status,sizeof(status),0))return -998;
+ if(status.type!=16||status.state<1||status.state>4||(status.accepted&~1u)||
+    (status.state!=4&&status.accepted))return -87;
+ unsigned previous=space->service_status1411.state;
+ if((previous==1&&status.state!=1)||(previous==3&&status.state!=3&&status.state!=1)||
+    (previous==4&&status.state==2))return -87;
+ space->service_status1411=status;
+ return 0;
 }
 #endif
 static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service){
@@ -272,7 +300,7 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
   if(compat_x86||!root||!prefix8(request.source,input8.product_root)||request.source[root]!='/')return -5;
   error=process_service_name1411(service,service_name);
   if(error)return -(int64_t)error;
-  if(process_service_running1411(service_name))return -1056;
+  if(process_service_find1411(service_name))return -1056;
  }
  if(spaces142[active_space142]->exe_context148&&!equal8(request.source,"/System/Windows/Tools/cmd.exe")&&!equal8(request.source,"/System/Windows/Tools/xcopy.exe")){error=exe_hash_file148(request.source,EXE148_SOURCE_BYTES,EXE148_SOURCE_SHA);if(error)return -(int64_t)error;}
 #endif
@@ -285,7 +313,10 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  if(status){drop_process_object142((unsigned)object);return -8;}
  process_objects142[object].parent_pid=spaces142[caller]->input.process_id;
 #ifdef ENGINE_M14
- if(service)copy8(spaces142[target]->service_name1411,service_name,256);
+ if(service){
+  copy8(spaces142[target]->service_name1411,service_name,256);
+  spaces142[target]->service_status1411=(w8_service_status1411){.type=16,.state=2};
+ }
  spaces142[target]->exe_context148=spaces142[caller]->exe_context148;
  if(spaces142[target]->exe_context148){const v6_entry*image=find8(request.source);spaces142[target]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;spaces142[target]->input.reserved147=spaces142[caller]->input.reserved147;spaces142[target]->input.profile147=W8_PROFILE_EXE148;}
  error=pipe_inherit147(caller,target,&request);if(error){active_space142=target;info8.status=error;info8.state=3;end_space142(target,error);active_space142=caller;return -(int64_t)error;}
