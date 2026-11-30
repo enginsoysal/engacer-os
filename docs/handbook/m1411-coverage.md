@@ -30,7 +30,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Media Player | Open supported audio, play, pause, stop and unsupported files | [M14.11 audio guide](audio-m1411.md). Open from Files, play, pause, resume, stop, mute and malformed WAV behavior captured. |
 | Browser | Navigation, download, connection errors and supported page limits | [Browser and Downloads guide](network-m1411.md). Captures show Home, Links, rejected HTTP, Stop and Browser choices. A successfully loaded HTTPS page and Back are also captured. Additional error states still need captures. |
 | Help | Open, navigate sections and return to the desktop | [M14.11 Help](help-m1411.md). Every page at the tested window size and keyboard context help captured. |
-| Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [M14.11 Windows Apps](windows-m1411.md) includes VMware captures of MSI ownership verification and original x64 7-Zip launch, move and close. Picker, repair, update, removal and failure captures remain. |
+| Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [M14.11 Windows Apps](windows-m1411.md) includes VMware captures of MSI ownership verification and original x64 7-Zip launch, move and close. QEMU captures also cover picker, review, install, inventory, repair and removal. Update, interrupted installers and other failures remain. |
 
 ## System workflows
 

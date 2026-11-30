@@ -13,6 +13,14 @@
    If the app is unknown or the source changed, keep the diagnostic and
    select the unchanged original for a supported profile.
 
+![Windows Apps before installation](images/m1411/windows-apps-initial.png)
+
+![Windows Apps opens its installer picker](images/m1411/windows-apps-picker.png)
+
+![The unchanged bundled 7-Zip MSI selected in Downloads](images/m1411/windows-apps-file-selected.png)
+
+![Windows Apps identifies the original 7-Zip package during review](images/m1411/windows-apps-msi-reviewed.png)
+
 ## Install the tested 7-Zip MSI
 
 The VMware release test installed the supported original 7-Zip 26.06 MSI
@@ -20,7 +28,11 @@ using Windows Apps. The screen below shows ownership verification near
 the end of installation. Wait until the job finishes before trying to
 launch or manage the product.
 
+![Confirmation before installing the reviewed package](images/m1411/windows-apps-install-review.png)
+
 ![M14.11 Windows Apps verifying ownership after installing 7-Zip](images/m1411/windows-msi-ownership.png)
+
+![M14.11 Windows Apps reports that the product is installed](images/m1411/windows-apps-installed.png)
 
 ## Open the 7-Zip file manager
 
@@ -46,6 +58,32 @@ Keep the installer if you might use it for repair or reinstall. For
 interrupted jobs, read the recovery record before trying the operation
 again. MSI recovery is profile-specific. An interrupted EXE record can
 require inspection without automatic rollback.
+
+![Installed apps and recovery inventory after installing 7-Zip](images/m1411/windows-apps-inventory.png)
+
+![The registered 7-Zip product and available actions](images/m1411/windows-apps-registered.png)
+
+### Repair from the cached MSI
+
+Choose **Repair app** on the installed product. Review the confirmation
+and choose **Repair app** again. The supported MSI repair verifies the
+original application files and uses the cached installer for missing or
+changed files. Wait for the result before launching the program.
+
+![7-Zip repair confirmation in M14.11](images/m1411/windows-apps-repair-review.png)
+
+![Windows Apps after successful MSI repair](images/m1411/windows-apps-repaired.png)
+
+### Remove an installed MSI
+
+Select the product and choose **Remove app**. Review the removal and then
+confirm. Wait until Windows Apps reports completion. In the QEMU test,
+all three installer jobs reported success and the existing Welcome.txt
+document remained in Documents.
+
+![7-Zip removal confirmation in M14.11](images/m1411/windows-apps-removal-review.png)
+
+![Windows Apps after successful MSI removal](images/m1411/windows-apps-removed.png)
 
 ## What the runtime tests establish
 

@@ -1,0 +1,55 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "windows-apps-initial": {
+      "screenshot": "windows-apps-initial.png",
+      "sha256": "6c84e0a8f1af3c83cb391775a7930467a46171df0f6cffe31544afa0fbb6cf03"
+    },
+    "windows-apps-picker": {
+      "screenshot": "windows-apps-picker.png",
+      "sha256": "415454b5e3c4b01ef2079c473bae3cf337c18d041b45e31e1a42c4df6e710a68"
+    },
+    "windows-apps-file-selected": {
+      "screenshot": "windows-apps-file-selected.png",
+      "sha256": "fe5c8a61907e85e8efba4260a9882248a2e3b0c199d692e5f609d38f388da3fd"
+    },
+    "windows-apps-msi-reviewed": {
+      "screenshot": "windows-apps-msi-reviewed.png",
+      "sha256": "887b83994d38f575cc1090adf3574b9f23b6c5bbcfbf943e39d7ee9eb707247b"
+    },
+    "windows-apps-install-review": {
+      "screenshot": "windows-apps-install-review.png",
+      "sha256": "9e2eec6dd7522935f03621a22838b3056d8ed60ef98a91c98fec6873d50b1b12"
+    },
+    "windows-apps-installed": {
+      "screenshot": "windows-apps-installed.png",
+      "sha256": "2b7066f2661f5291ba862cdc4bacbf0beca21f0c266017484c94df27d3f4d00f"
+    },
+    "windows-apps-inventory": {
+      "screenshot": "windows-apps-inventory.png",
+      "sha256": "f6616db72bba8f82c7f12cdfb16c0e1fdd311e8cebf37aa30369605ba36f39ca"
+    },
+    "windows-apps-registered": {
+      "screenshot": "windows-apps-registered.png",
+      "sha256": "99b035d767c288905936e2128264f1a976617b0e75126834f4555e23164c2f0b"
+    },
+    "windows-apps-repair-review": {
+      "screenshot": "windows-apps-repair-review.png",
+      "sha256": "a33dee189993c3e3caf85cbd7aefd0bad864e3248c367a19b5e3c7266bc93f2e"
+    },
+    "windows-apps-repaired": {
+      "screenshot": "windows-apps-repaired.png",
+      "sha256": "a418ac5ae24f39a71f95c4f5fad33b12096d2bd0b8d3656c3d13a945f02be5e1"
+    },
+    "windows-apps-removal-review": {
+      "screenshot": "windows-apps-removal-review.png",
+      "sha256": "79c043cc649b6a2b41f04124c0c061c7cc99b06bbfbc0c0c65e22e77e8299299"
+    },
+    "windows-apps-removed": {
+      "screenshot": "windows-apps-removed.png",
+      "sha256": "bfbe585544113a183987844d9b04783299d73d02a40f3a1405c33fdded17a16a"
+    }
+  }
+}
