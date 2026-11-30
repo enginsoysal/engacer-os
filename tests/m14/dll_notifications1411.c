@@ -1210,13 +1210,13 @@ static int test_marshal_query(TestMarshaler *self,const uint8_t *iid,void **out)
 static unsigned test_marshal_release(TestMarshaler *self){return --self->refs;}
 static int test_marshal_class(TestMarshaler *self,const void *iid,void *object,
                              unsigned destination,void *reserved,unsigned flags,uint8_t *out){
-    if(self!=object||!iid||destination!=3||reserved||flags)return (int)0x80070057u;
+    if(self!=object||!iid||(destination!=3&&destination!=0)||reserved||flags)return (int)0x80070057u;
     for(unsigned i=0;i<16;++i)out[i]=i?0:0x12;
     return 0;
 }
 static int test_marshal_size(TestMarshaler *self,const void *iid,void *object,
                             unsigned destination,void *reserved,unsigned flags,unsigned *out){
-    if(self!=object||!iid||destination!=3||reserved||flags)return (int)0x80070057u;
+    if(self!=object||!iid||(destination!=3&&destination!=0)||reserved||flags)return (int)0x80070057u;
     *out=4;
     return 0;
 }
@@ -1242,7 +1242,7 @@ static int test_marshal_payload(TestMarshaler *self,TestMarshalStream *stream,co
     int status=test_marshal_size(self,iid,object,destination,reserved,flags,&bytes);
     if(status)return status;
     static const uint8_t payload[]={1,4,1,1};
-    return test_marshal_write(stream,payload,bytes,&written);
+    return ((int (*)(void *,const uint8_t *,unsigned,unsigned *))stream->methods[4])(stream,payload,bytes,&written);
 }
 static void check_custom_marshal(Handle ole){
     static const void *const marshal_methods[]={test_marshal_query,0,test_marshal_release,
@@ -1536,6 +1536,37 @@ static int local_probe_query(local_probe_factory *object,const uint8_t *id,void 
     local_probe_add(object);
     return 0;
 }
+static int broker_probe_create(void *factory,void *outer,const uint8_t *iid,void **out){
+    (void)factory;
+    static const void *const methods[]={test_marshal_query,0,test_marshal_release,
+        test_marshal_class,test_marshal_size,test_marshal_payload};
+    static TestMarshaler object={methods,0};
+    *out=0;
+    if(outer||iid[0]!=0x13)return (int)0x80004002u;
+    ++object.refs;
+    *out=&object;
+    return 0;
+}
+static void broker_probe_dispatch(void){
+    static const uint16_t leaf[]=u"com-server.exe";
+    uint16_t path[260];
+    unsigned length=GetModuleFileNameW(0,path,260),units=sizeof(leaf)/sizeof(*leaf)-1;
+    if(length<units||length>=260)return;
+    for(unsigned i=0;i<units;++i)if(path[length-units+i]!=leaf[i])return;
+    Handle ole=LoadLibraryA("ole32.dll");
+    int (*initialize)(void *,unsigned)=GetProcAddress(ole,"CoInitializeEx");
+    int (*registration)(const void *,void *,unsigned,unsigned,unsigned *)=
+        GetProcAddress(ole,"CoRegisterClassObject");
+    int (*revoke)(unsigned)=GetProcAddress(ole,"CoRevokeClassObject");
+    static const uint8_t clsid[16]={0x88};
+    static const void *const methods[]={local_probe_query,local_probe_add,local_probe_release,broker_probe_create};
+    local_probe_factory factory={methods,1};
+    unsigned cookie=0;
+    if(!initialize||!registration||!revoke||initialize(0,0)<0||
+       registration(clsid,&factory,4,1,&cookie)||!cookie||revoke(cookie))ExitProcess(472);
+    ExitProcess(0);
+}
+
 static void check_local_com_registration(Handle ole){
     int (*register_class)(const void *,void *,unsigned,unsigned,unsigned *)=
         GetProcAddress(ole,"CoRegisterClassObject");
@@ -1727,6 +1758,22 @@ static void check_private_com(void){
        ((unsigned (*)(void *))enum_methods[2])(enumerator))ExitProcess(388);
     ((unsigned (*)(void *))context_methods[2])(thread_interface);
     ((unsigned (*)(void *))context_methods[2])(again);
+    static const uint16_t local_key[]=u"Software\\Classes\\CLSID\\{00000088-0000-0000-0000-000000000000}\\LocalServer32";
+    static const uint16_t local_command[]=u"\"C:\\Program Files\\7-Zip\\com-server.exe\"";
+    static const uint8_t local_clsid[16]={0x88};
+    if(reg_create(0x80000001u,local_key,0,0,0,2,0,&key,0)||
+       reg_set(key,u"",0,1,local_command,sizeof(local_command))||reg_close(key))
+        ExitProcess(473);
+    for(unsigned attempt=0;attempt<2;++attempt){
+        if(create(local_clsid,0,4,iid,&object)||!object)ExitProcess(474);
+        methods=*(const void *const **)object;
+        if(((unsigned (*)(void *))methods[3])(object)!=0x1411||
+           ((unsigned (*)(void *))methods[2])(object))ExitProcess(475);
+    }
+    static const char broker_pass[]="M1411_LOCAL_COM_BROKER_PASS\n";
+    unsigned broker_bytes=0;
+    if(!WriteFile(GetStdHandle(-11),broker_pass,sizeof(broker_pass)-1,&broker_bytes,0)||
+       broker_bytes!=sizeof(broker_pass)-1)ExitProcess(476);
     check_custom_marshal(ole);
     check_free_marshal(ole,initialize,uninitialize);
     uninitialize();
@@ -2263,6 +2310,7 @@ static void check_top_level_filter(void){
 }
 
 void entry(void) {
+    broker_probe_dispatch();
     service_probe_dispatch();
     int service_mode=service_client_mode();
     if(service_mode){

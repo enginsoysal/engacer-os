@@ -452,6 +452,7 @@ def main():
         volume.put(product + "/ComFixture.tlb", typelib_probe(out))
         volume.put(product + "/7z.exe", notify_app)
         volume.put(product + "/service-probe.exe", notify_app)
+        volume.put(product + "/com-server.exe", notify_app)
     finally:
         volume.close()
 
@@ -465,6 +466,7 @@ def main():
         assert notify_state[0] == 2 and notify_state[2] == 0, (
             notify_state, notify_message, notify_output)
         assert "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS" in notify_output, notify_output
+        assert "M1411_LOCAL_COM_BROKER_PASS" in notify_output, notify_output
         assert "M1411_LOCAL_COM_CLASS_REGISTRATION_PASS" in notify_output, notify_output
         assert "M1411_PRIVATE_COM_ACTIVATION_PASS" in notify_output, notify_output
         assert "M1411_PRIVATE_SCM_REGISTRATION_PASS" in notify_output, notify_output
