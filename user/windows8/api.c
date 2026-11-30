@@ -1407,7 +1407,11 @@ static int MS f_LocalFileTimeToFileTime(const uint64_t*in,uint64_t*out){return f
 static int MS f_CompareFileTime(const uint64_t*a,const uint64_t*b){return *a<*b?-1:*a>*b?1:0;}
 
 #include "providers145.inc"
-static unsigned provider8(const char*name){if(!case8(name,"kernelbase.dll"))return 1;for(unsigned id=1;id<PROVIDERS145;++id)if(!case8(name,provider_names145[id]))return id;return 0;}
+static unsigned provider8(const char*name){
+#ifdef ENGINE_M14
+ if(!case8(name,"combase.dll"))return 9;
+#endif
+ if(!case8(name,"kernelbase.dll"))return 1;for(unsigned id=1;id<PROVIDERS145;++id)if(!case8(name,provider_names145[id]))return id;return 0;}
 
 static unsigned dll_leaf_suffix8(const char *name,char out[256]){
  unsigned i=0;
@@ -1810,6 +1814,7 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #include "shell-link148.inc"
 #ifdef ENGINE_M14
 #include "com-marshal1411.inc"
+#include "winrt1411.inc"
 #endif
 #include "shell-file148.inc"
 #include "security-api144.inc"
@@ -1913,6 +1918,10 @@ static const api8 api8_table[]={
  API8(ImageList_Draw,6),API8(DrawIconEx,4),API8(DrawIcon,4),
  API8(RegisterClipboardFormatW,4),API8(GetClipboardFormatNameW,4),
  API8(LsaOpenPolicy,5),API8(LsaClose,5),API8(LsaAddAccountRights,5),API8(LookupAccountNameW,5),API8(GetUserNameW,5),
+#ifdef ENGINE_M14
+ API8(WindowsCreateString,9),API8(WindowsGetStringRawBuffer,9),API8(WindowsDeleteString,9),
+ API8(RoInitialize,9),API8(RoUninitialize,9),API8(RoGetActivationFactory,9),API8(RoActivateInstance,9),
+#endif
  API8(CoInitializeEx,9),API8(CoInitialize,9),API8(CoUninitialize,9),API8(OleInitialize,9),API8(OleUninitialize,9),API8(RegisterDragDrop,9),API8(RevokeDragDrop,9),
  API8(GetClientRect,4),API8(GetWindowRect,4),API8(ClientToScreen,4),API8(ScreenToClient,4),API8(MoveWindow,4),API8(GetDlgItem,4),API8(SendDlgItemMessageW,4),API8(SetDlgItemTextW,4),API8(SetDlgItemTextA,4),API8(IsWindowEnabled,4),API8(EnableWindow,4),API8(IsZoomed,4),API8(GetDialogBaseUnits,4),API8(MapDialogRect,4),API8(SystemParametersInfoW,4),API8(MonitorFromWindow,4),API8(GetMonitorInfoA,4),API8(GetCursorPos,4),API8(LoadCursorW,4),API8(SetCursor,4),
  API8(InitCommonControls,6),API8(InitCommonControlsEx,6),

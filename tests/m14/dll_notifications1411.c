@@ -70,6 +70,29 @@ __declspec(dllexport) int DllGetClassObject(const uint8_t *clsid,const uint8_t *
     *out=&factory;
     return 0;
 }
+static int winrt_activate(void *factory,void **out){
+    (void)factory;
+    static const void *const methods[]={0,0,com_release,0,0,0,com_value};
+    static const void *const *instance=methods;
+    ++com_refs;
+    *out=&instance;
+    return 0;
+}
+static int winrt_query(void *factory,const uint8_t *iid,void **out){
+    *out=0;
+    if(iid[0]!=0x35)return (int)0x80004002u;
+    ++com_refs;
+    *out=factory;
+    return 0;
+}
+__declspec(dllexport) int DllGetActivationFactory(const void *class_id,void **out){
+    static const void *const methods[]={winrt_query,0,com_release,0,0,0,winrt_activate};
+    static const void *const *factory=methods;
+    if(!class_id)return (int)0x80070057u;
+    ++com_refs;
+    *out=&factory;
+    return 0;
+}
 #else
 typedef uint64_t Handle;
 typedef unsigned (*Count)(void);
@@ -1371,6 +1394,32 @@ static void check_private_com(void){
     const void *const *methods=*(const void *const **)object;
     if(((unsigned (*)(void *))methods[3])(object)!=0x1411||
        ((unsigned (*)(void *))methods[2])(object))ExitProcess(336);
+    Handle combase=LoadLibraryA("combase.dll");
+    int (*make_string)(const uint16_t *,unsigned,void **)=GetProcAddress(combase,"WindowsCreateString");
+    int (*delete_string)(void *)=GetProcAddress(combase,"WindowsDeleteString");
+    const uint16_t *(*raw_string)(const void *,unsigned *)=GetProcAddress(combase,"WindowsGetStringRawBuffer");
+    int (*activate)(void *,void **)=GetProcAddress(combase,"RoActivateInstance");
+    static const uint16_t runtime_key[]=u"Software\\Microsoft\\WindowsRuntime\\ActivatableClassId\\Engacer.Fixture";
+    void *class_id=0;
+    unsigned length=0;
+    if(!make_string||!delete_string||!raw_string||!activate||
+       make_string(u"Engacer.Fixture",15,&class_id)||!class_id||
+       raw_string(class_id,&length)[14]!='e'||length!=15)ExitProcess(426);
+    if(activate(class_id,&object)!=(int)0x80040154u||object)ExitProcess(427);
+    static const uint16_t mta[]=u"MTA";
+    if(reg_create(0x80000001u,runtime_key,0,0,0,2,0,&key,0)||
+       reg_set(key,u"DllPath",0,1,path,sizeof(path))||
+       reg_set(key,u"ThreadingModel",0,1,mta,sizeof(mta))||
+       activate(class_id,&object)!=(int)0x8001010eu||object||
+       reg_set(key,u"ThreadingModel",0,1,both,sizeof(both))||reg_close(key)||
+       activate(class_id,&object)||!object)ExitProcess(428);
+    methods=*(const void *const **)object;
+    if(((unsigned (*)(void *))methods[6])(object)!=0x1411||
+       ((unsigned (*)(void *))methods[2])(object)||delete_string(class_id))ExitProcess(429);
+    static const char winrt_pass[]="M1411_PRIVATE_WINRT_ACTIVATION_PASS\n";
+    unsigned winrt_bytes=0;
+    if(!WriteFile(GetStdHandle(-11),winrt_pass,sizeof(winrt_pass)-1,&winrt_bytes,0)||
+       winrt_bytes!=sizeof(winrt_pass)-1)ExitProcess(430);
     static const uint16_t progid_key[]=u"Software\\Classes\\Engacer.Fixture.1\\CLSID";
     static const uint16_t class_string[]=u"{00112233-4455-6677-8899-AABBCCDDEEFF}";
     static const uint8_t expected_clsid[]={0x33,0x22,0x11,0,0x55,0x44,0x77,0x66,

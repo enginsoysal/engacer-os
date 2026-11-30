@@ -102,6 +102,34 @@ static int MS f_CLSIDFromProgID(const WCHAR *program_id,void *out){
  return invalid;
 }
 
+static int com_private_export1411(const WCHAR *path,const char *export_name,void **function){
+ if(wlen8(path)<4||lower8(path[0])!='c'||path[1]!=':'||!url_separator1411(path[2]))
+  return (int)0x80070057u;
+ char native[256];
+ unsigned root=len8(job8->product_root);
+ if(!root||!nativepath8(path,native)||len8(native)<=root||
+    memcmp(native,job8->product_root,root)||native[root]!='/')return (int)0x80070005u;
+ unsigned load_error=126;
+ HANDLE module=pe8_load(native,&load_error);
+ if(!module)return (int)(0x80070000u|load_error);
+ void *entry=f_GetProcAddress(module,export_name);
+ if(!entry){
+  f_FreeLibrary(module);
+  return (int)0x8007007fu;
+ }
+ /* A returned interface can continue calling its DLL until process exit. */
+ lock_enter142(&com_modules_lock1411);
+ unsigned slot=0;
+ while(slot<32&&com_modules1411[slot]&&com_modules1411[slot]!=module)++slot;
+ unsigned held=slot<32&&com_modules1411[slot];
+ if(slot<32)com_modules1411[slot]=module;
+ lock_leave142(&com_modules_lock1411);
+ if(held||slot==32)f_FreeLibrary(module);
+ if(slot==32)return (int)0x8007000eu;
+ *function=entry;
+ return 0;
+}
+
 static int com_private_class_object1411(const void *clsid,const void *iid,void **out,unsigned model){
  HANDLE key=0;
  int error=com_private_class_key1411(clsid,&key);
@@ -115,31 +143,10 @@ static int com_private_class_object1411(const void *clsid,const void *iid,void *
  if(environment_compare143(threading,units,u"Both",4)&&
     (model?environment_compare143(threading,units,u"Apartment",9):
            environment_compare143(threading,units,u"Free",4)))return (int)0x80004001u;
- if(wlen8(path)<4||lower8(path[0])!='c'||path[1]!=':'||!url_separator1411(path[2]))
-  return (int)0x80070057u;
- char native[256];
- unsigned root=len8(job8->product_root);
- if(!root||!nativepath8(path,native)||len8(native)<=root||
-    memcmp(native,job8->product_root,root)||native[root]!='/')return (int)0x80070005u;
- unsigned load_error=126;
- HANDLE module=pe8_load(native,&load_error);
- if(!module)return (int)(0x80070000u|load_error);
- typedef int (MS *GetFactory)(const void *,const void *,void **);
- GetFactory get_factory=(GetFactory)f_GetProcAddress(module,"DllGetClassObject");
- if(!get_factory){
-  f_FreeLibrary(module);
-  return (int)0x8007007fu;
- }
- /* A returned interface can continue calling its DLL until process exit. */
- lock_enter142(&com_modules_lock1411);
- unsigned slot=0;
- while(slot<32&&com_modules1411[slot]&&com_modules1411[slot]!=module)++slot;
- unsigned held=slot<32&&com_modules1411[slot];
- if(slot<32)com_modules1411[slot]=module;
- lock_leave142(&com_modules_lock1411);
- if(held||slot==32)f_FreeLibrary(module);
- if(slot==32)return (int)0x8007000eu;
- return get_factory(clsid,iid,out);
+ void *entry=0;
+ int status=com_private_export1411(path,"DllGetClassObject",&entry);
+ if(status)return status;
+ return ((int (MS *)(const void *,const void *,void **))entry)(clsid,iid,out);
 }
 
 static int MS f_CoGetClassObject(const void *clsid,unsigned context,const void *server,

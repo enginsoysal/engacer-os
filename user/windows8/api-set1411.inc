@@ -51,6 +51,8 @@ static const char *api_set_target1411(const char *dll){
   if(!case8(dll,crt[i]))return "ucrtbase.dll";
  for(unsigned i=0;i<sizeof(core)/sizeof(*core);++i)
   if(!case8(dll,core[i]))return "kernel32.dll";
+ if(!case8(dll,"api-ms-win-core-winrt-l1-1-0.dll")||
+    !case8(dll,"api-ms-win-core-winrt-string-l1-1-0.dll"))return "combase.dll";
  if(!case8(dll,"api-ms-win-core-rtlsupport-l1-1-0.dll"))return "ntdll.dll";
  return dll;
 }
