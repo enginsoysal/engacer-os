@@ -5,10 +5,22 @@ static apartment144 *apartment_find144(unsigned thread){for(apartment144*p=apart
 static int apartment_initialize144(void*reserved,unsigned flags){if(reserved||(flags&~14u))return(int)0x80070057u;unsigned thread=tid142(),model=flags&2;lock_enter142(&apartment_lock144);apartment144*p=apartment_find144(thread);if(p&&p->model!=model){lock_leave142(&apartment_lock144);return(int)0x80010106u;}if(p&&p->count==4096){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}int previous=p!=0;if(!p){p=calloc8(1,sizeof(*p));if(!p){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}p->thread=thread;p->model=model;p->next=apartments144;apartments144=p;}++p->count;lock_leave142(&apartment_lock144);return previous;}
 #ifdef ENGINE_M14
 #include "com-spy1411.inc"
+static int MS f_CoCreateGuid(void *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,16,2,0,0))return (int)0x80070057u;
+ uint8_t guid[16];
+ if(!f_SystemFunction036(guid,sizeof(guid)))return (int)0x80004005u;
+ guid[7]=(guid[7]&0x0f)|0x40;
+ guid[8]=(guid[8]&0x3f)|0x80;
+ memcpy(out,guid,sizeof(guid));
+ return 0;
+}
+
 #endif
 static int MS f_CoInitializeEx(void *reserved,unsigned flags){
 #ifdef ENGINE_M14
- initialize_spy_thread1411 *thread=initialize_spies1411+(tid142()&255);
+ unsigned slot=tid142()&255;
+ if(slot>=16)fail8("Invalid COM initialization thread slot.");
+ initialize_spy_thread1411 *thread=initialize_spies1411+slot;
  void *spies[8];
  unsigned count=spy_begin1411(thread,spies);
  for(unsigned i=0;i<count;++i)
@@ -57,7 +69,9 @@ static void apartment_targets144(unsigned thread){for(;;){ui_window_runtime144*c
 static void apartment_uninitialize144(void){unsigned thread=tid142();lock_enter142(&apartment_lock144);apartment144*p=apartment_find144(thread);unsigned removed=0;if(p&&p->count&&!--p->count){apartment144**link=&apartments144;while(*link&&*link!=p)link=&(*link)->next;if(*link)*link=p->next;free8(p);removed=1;}lock_leave142(&apartment_lock144);if(removed)apartment_targets144(thread);}
 static void MS f_CoUninitialize(void){
 #ifdef ENGINE_M14
- initialize_spy_thread1411 *thread=initialize_spies1411+(tid142()&255);
+ unsigned slot=tid142()&255;
+ if(slot>=16)fail8("Invalid COM initialization thread slot.");
+ initialize_spy_thread1411 *thread=initialize_spies1411+slot;
  void *spies[8];
  unsigned count=spy_begin1411(thread,spies);
  for(unsigned i=0;i<count;++i)

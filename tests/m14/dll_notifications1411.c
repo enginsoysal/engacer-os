@@ -1142,6 +1142,13 @@ static void check_private_com(void){
        !CloseHandle(events[0])||!CloseHandle(events[1]))ExitProcess(370);
     uninitialize();
     check_initialize_spy(ole,initialize,uninitialize);
+    int (*create_guid)(void *)=GetProcAddress(ole,"CoCreateGuid");
+    uint8_t guid[16];
+    if(!create_guid||create_guid(0)!=(int)0x80070057u)ExitProcess(379);
+    int guid_status=create_guid(guid);
+    if((guid_status==0&&((guid[7]&0xf0)!=0x40||(guid[8]&0xc0)!=0x80))||
+       (guid_status!=0&&guid_status!=(int)0x80004005u))ExitProcess(380);
+
     static const char pass[]="M1411_PRIVATE_COM_ACTIVATION_PASS\n";
     unsigned written;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&written,0)||written!=sizeof(pass)-1)
