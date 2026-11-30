@@ -1082,7 +1082,7 @@ static void check_initialize_spy(Handle ole,int (*initialize)(void *,unsigned),
        revoke_spy(cookie)!=(int)0x80070057u)ExitProcess(378);
 }
 typedef struct {const void *const *methods;unsigned refs;} TestMarshaler;
-typedef struct {const void *const *methods;unsigned used;uint8_t bytes[64];} TestMarshalStream;
+typedef struct {const void *const *methods;unsigned used,cursor;uint8_t bytes[64];} TestMarshalStream;
 static int test_marshal_query(TestMarshaler *self,const uint8_t *iid,void **out){
     *out=0;
     if(iid[0]!=3||iid[8]!=0xc0||iid[15]!=0x46)return (int)0x80004002u;
@@ -1103,6 +1103,14 @@ static int test_marshal_size(TestMarshaler *self,const void *iid,void *object,
     *out=4;
     return 0;
 }
+static int test_marshal_read(TestMarshalStream *stream,uint8_t *data,unsigned count,unsigned *read){
+    unsigned available=stream->used-stream->cursor;
+    unsigned bytes=count<available?count:available;
+    for(unsigned i=0;i<bytes;++i)data[i]=stream->bytes[stream->cursor+i];
+    stream->cursor+=bytes;
+    *read=bytes;
+    return bytes==count?0:1;
+}
 static int test_marshal_write(TestMarshalStream *stream,const uint8_t *data,
                              unsigned count,unsigned *written){
     if(count>sizeof(stream->bytes)-stream->used)return (int)0x80030070u;
@@ -1122,7 +1130,7 @@ static int test_marshal_payload(TestMarshaler *self,TestMarshalStream *stream,co
 static void check_custom_marshal(Handle ole){
     static const void *const marshal_methods[]={test_marshal_query,0,test_marshal_release,
         test_marshal_class,test_marshal_size,test_marshal_payload};
-    static const void *const stream_methods[]={0,0,0,0,test_marshal_write};
+    static const void *const stream_methods[]={0,0,0,test_marshal_read,test_marshal_write};
     static const uint8_t iid[16]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
     TestMarshaler object={marshal_methods,1};
     TestMarshalStream stream={.methods=stream_methods};
@@ -1136,6 +1144,18 @@ static void check_custom_marshal(Handle ole){
        stream.bytes[0]!=0x4d||stream.bytes[3]!=0x57||stream.bytes[4]!=4||
        stream.bytes[16]!=0xc0||stream.bytes[24]!=0xa0||stream.bytes[39]!=0xaf||
        stream.bytes[48]!=1||stream.bytes[49]!=4)ExitProcess(389);
+    int (*unmarshal)(void *,const void *,void **)=GetProcAddress(ole,"CoUnmarshalInterface");
+    int (*release_data)(void *)=GetProcAddress(ole,"CoReleaseMarshalData");
+    void *result=&object;
+    if(!unmarshal||!release_data||
+       unmarshal(&stream,iid,&result)!=(int)0x80040154u||result)ExitProcess(390);
+    stream.cursor=0;
+    stream.bytes[0]=0;
+    if(release_data(&stream)!=(int)0x8001011du)ExitProcess(391);
+    stream.cursor=0;
+    stream.used=8;
+    if(unmarshal(&stream,iid,&result)!=(int)0x8001011du||result)ExitProcess(392);
+
 }
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
