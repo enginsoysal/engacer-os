@@ -63,6 +63,14 @@ static int MS f_CloseServiceHandle(HANDLE handle){
  return 1;
 }
 
+static int scm_open_key1411(const WCHAR *path,HANDLE *key){
+ w8_registry_request143 request={.root=0x80000001u,.name=(uintptr_t)path,.access=1};
+ w8_registry_result143 result={0};
+ int error=registry_api143(1,&request,&result);
+ if(!error)*key=result.handle;
+ return error;
+}
+
 static HANDLE MS f_OpenServiceW(HANDLE manager,const WCHAR *name,unsigned access){
  WCHAR path[192],command[256];
  if(!scm_key_name1411(name,path)){last8(123);return 0;}
@@ -70,7 +78,7 @@ static HANDLE MS f_OpenServiceW(HANDLE manager,const WCHAR *name,unsigned access
  lock_enter142(&scm_lock1411);
  scm_grant1411 *grant=scm_grant1411_find(manager);
  HANDLE key=0,handle=0;
- int error=!grant||grant->key?6:f_RegOpenKeyExW(0x80000001u,path,0,1,&key);
+ int error=!grant||grant->key?6:scm_open_key1411(path,&key);
  if(!error)error=com_private_string1411(key,u"ImagePath",command,256);
  if(!error&&!(handle=scm_grant1411_add(key,access)))error=8;
  if(error&&key)f_RegCloseKey(key);

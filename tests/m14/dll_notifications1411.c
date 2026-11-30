@@ -1372,14 +1372,17 @@ static void check_service_registration(void){
     static const uint16_t path[]=u"C:\\Program Files\\7-Zip\\7z.exe";
     static const uint16_t foreign[]=u"C:\\Windows\\System32\\foreign.exe";
     Handle read_only=manager(0,0,1),writer=manager(0,0,3);
-    if(!read_only||!writer||open(read_only,name,1)||GetLastError()!=1060||
-       create(read_only,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=5||
-       create(writer,name,0,1,16,3,1,foreign,0,0,0,0,0)||GetLastError()!=5)
-        ExitProcess(432);
+    if(!read_only||!writer)ExitProcess(432);
+    if(open(read_only,name,1)||GetLastError()!=1060)ExitProcess(436);
+    if(create(read_only,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=5)
+        ExitProcess(437);
+    if(create(writer,name,0,1,16,3,1,foreign,0,0,0,0,0)||GetLastError()!=5)
+        ExitProcess(438);
     Handle service=create(writer,name,0,1,16,3,1,path,0,0,0,0,0);
-    if(!service||!close(service)||close(service)||GetLastError()!=6||
-       create(writer,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=1073)
-        ExitProcess(433);
+    if(!service)ExitProcess(439);
+    if(!close(service)||close(service)||GetLastError()!=6)ExitProcess(440);
+    if(create(writer,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=1073)
+        ExitProcess(441);
     Handle reopened=open(read_only,name,1);
     if(!reopened||!close(reopened)||!close(read_only)||!close(writer))ExitProcess(434);
     static const char pass[]="M1411_PRIVATE_SCM_REGISTRATION_PASS\n";
