@@ -1,6 +1,6 @@
 {
   "stage": "M14.11",
-  "passed": false,
+  "passed": true,
   "source_commit": "596c82d9618fc408b6f146e885575e3d9dec9c1a",
   "website_sync_run": "https://github.com/enginsoysal/engacer-os/actions/runs/46500016999",
   "article_sync_passed": true,
@@ -12,12 +12,13 @@
     "/blog/docs-handbook-install-m1411",
     "/blog/docs-releases-m1411-v0-14-11"
   ],
-  "homepage_save_verified": false,
-  "status": "public_articles_and_downloads_verified_homepage_pending",
+  "homepage_save_verified": true,
+  "status": "public_homepage_articles_and_downloads_verified",
   "public_homepage_browser": {
     "url": "https://engaceros.brixcanvas.com/",
-    "visible_release_label": "CURRENT DOWNLOAD · M14.7 WINDOWS X64 NATIVE RUNTIME STAGE",
-    "visible_download_link": "Download M14.7",
+    "visible_release_label": "CURRENT DOWNLOAD · M14.11 WINDOWS X64 NATIVE RUNTIME STAGE",
+    "visible_download_link": "Download M14.11",
     "actual_download_destination": "https://engaceros.brixcanvas.com/blog/downloads"
-  }
+  },
+  "homepage_save_confirmation": "Saved automatically ✓"
 }
