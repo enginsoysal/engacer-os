@@ -1,0 +1,92 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "editor": {
+      "app": "Text Editor",
+      "screenshot": "editor.png",
+      "sha256": "0b5dee35be6e5b1cc2e05fd681e514fdd4f94ae1d1c6096b062ad53fed7e94e0"
+    },
+    "calculator": {
+      "app": "Calculator",
+      "screenshot": "calculator.png",
+      "sha256": "fe7794d65ba64f5eccd51e7b483b87a70b16d1cf7c6b7fb8f4e04b3864f0e1d7"
+    },
+    "downloads": {
+      "app": "Downloads",
+      "screenshot": "downloads.png",
+      "sha256": "ef7e93d300a1e72b52bdfe1a83a01297f66cd29486c8d6a75fea27c160e18d31"
+    },
+    "monitor": {
+      "app": "System Monitor",
+      "screenshot": "monitor.png",
+      "sha256": "560669d6c63a19f4a8a080e9098a0689711b2fc73fe8de4c256fda6af09f91ba"
+    },
+    "terminal": {
+      "app": "Terminal",
+      "screenshot": "terminal.png",
+      "sha256": "edd73250d48d4bf06d1d4f84a066e26c91ef006779b651c55a0e93a32e640e2f"
+    },
+    "clock": {
+      "app": "Clock",
+      "screenshot": "clock.png",
+      "sha256": "079677ccc7483d6d3165bdd5fa06c2fe3a9c0f22ba3fdaf28b636f212d9a6a77"
+    },
+    "calendar": {
+      "app": "Calendar",
+      "screenshot": "calendar.png",
+      "sha256": "663b67dba597fa6ef7494514a8640ecd7e25a5f3c4e28b02bfde25a3bf096dd9"
+    },
+    "disks": {
+      "app": "Disk Utility",
+      "screenshot": "disks.png",
+      "sha256": "8cf461e0773686a6ec44d6279bedeb88676bc85fdfa7f46900dce0a37b807577"
+    },
+    "software": {
+      "app": "Software Manager",
+      "screenshot": "software.png",
+      "sha256": "474f43db6c089faf4fad7147e97604b356c879e254cf9f00351c5c3e478cb7ed"
+    },
+    "recovery": {
+      "app": "Update & Recovery",
+      "screenshot": "recovery.png",
+      "sha256": "4cc7c3748442ed05d893f871c022e0ffcc09d379e1b088645fd6a14422c9349e"
+    },
+    "archives": {
+      "app": "Archive Manager",
+      "screenshot": "archives.png",
+      "sha256": "1552414ff1c11554eba08c24f17bdda8c20efdc863ebd99cf4726bf85fe56f94"
+    },
+    "images": {
+      "app": "Image Viewer",
+      "screenshot": "images.png",
+      "sha256": "82c2ace4c4ac42df9c8355400cd9098785d5ecf789de13efb67236bff905a294"
+    },
+    "screenshot": {
+      "app": "Screenshot",
+      "screenshot": "screenshot.png",
+      "sha256": "d33b6de39e85251d9f2152b29fd585dce6935b012827ef05b4de8e7f15da26bd"
+    },
+    "media": {
+      "app": "Media Player",
+      "screenshot": "media.png",
+      "sha256": "0c8e75d9b15a691b000e9047abf214460c01d4017b2ae551fcb87568eabe18f0"
+    },
+    "browser": {
+      "app": "Browser",
+      "screenshot": "browser.png",
+      "sha256": "89f74b416ff31248c31b528e312e6f468d6d17f6e23592869f6bad050804ba4a"
+    },
+    "help": {
+      "app": "Help",
+      "screenshot": "help.png",
+      "sha256": "f2ef2dd2afaeee6db9bf210be938821bf278950ed776b1d923d433262b02bad2"
+    },
+    "windows": {
+      "app": "Windows Apps",
+      "screenshot": "windows.png",
+      "sha256": "db2775515b1450d71839e2a354ae44308d940389e5989fbcfee52a3063fccf52"
+    }
+  }
+}

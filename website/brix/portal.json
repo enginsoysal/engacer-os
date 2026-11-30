@@ -52,6 +52,10 @@
       "description": "Open apps, organize files and change your desktop with illustrated walkthroughs.",
       "items": [
         [
+          "docs/handbook/gallery-m1411.md",
+          "Browse all 19 built-in apps with M14.11 screenshots"
+        ],
+        [
           "docs/handbook/calendar-and-calculator.md",
           "Use Calendar and Calculator"
         ],
