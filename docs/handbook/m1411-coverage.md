@@ -16,7 +16,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Settings | Every category, its controls, preview, apply, cancel, persistence, limits | [M14.11 Settings](settings-m1411.md). Seven panels captured. Preview, cancellation, and failure states still need separate captures. |
 | Text Editor | New, open, edit, save, save as, close, unsaved work, failures | [Text Editor and dialogs](editor-m1411.md). Nine M14.11 images cover entry, Save as, replacement review, Open and unsaved close. |
 | Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). M14.11 overview and task captures added. |
-| Downloads | List, saved files, launching and failed transfers | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
+| Downloads | Connection controls, saving files, URL validation and opening the download folder | [Browser and Downloads guide](network-m1411.md). Captures show the window, URL rejection and Files. Successful and cancelled transfers still need M14.11 captures. |
 | System Monitor | CPU, memory, storage, processes and unavailable metrics | [M14.11 Terminal and Monitor](terminal-monitor-m1411.md). Resource panel captured. Diagnostic controls and outcomes pending. |
 | Terminal | Open, command help, output, invalid command and exit | [M14.11 Terminal and Monitor](terminal-monitor-m1411.md). Built-in command help and unknown command captured. Individual command outcomes pending. |
 | Clock | Time, timer, stopwatch, alarm, tray interaction and session limits | [Clock](clock-m1411.md), [Tray](tray-m1212.md). Four M14.11 tabs captured. Running and notification states pending. |
@@ -28,7 +28,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Image Viewer | Open, navigate, unsupported formats and read failures | [M14.11 media files guide](media-files-m1411.md). BMP selection and display captured. Unsupported format and read failures pending. |
 | Screenshot | Capture, output folder, open result and failures | [M14.11 media files guide](media-files-m1411.md). BMP creation and reopening captured. Failure paths pending. |
 | Media Player | Open supported audio, play, pause, stop and unsupported files | [M14.11 audio guide](audio-m1411.md). Open from Files, play, pause, resume, stop, mute and malformed WAV behavior captured. |
-| Browser | Navigation, download, connection errors and supported page limits | [Windows downloads guide](windows-m141.md). M14.11 overview is in the gallery. Task captures pending. |
+| Browser | Navigation, download, connection errors and supported page limits | [Browser and Downloads guide](network-m1411.md). Captures show Home, Links, rejected HTTP, Stop and Browser choices. A successfully loaded remote page and additional errors still need captures. |
 | Help | Open, navigate sections and return to the desktop | [M14.11 Help](help-m1411.md). Every page at the tested window size and keyboard context help captured. |
 | Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [Installer walkthrough](windows-m148.md), [M14.11 scope](../releases/m1411-v0.14.11.md). More M14.11 overview is in the gallery. Task captures pending. |
 

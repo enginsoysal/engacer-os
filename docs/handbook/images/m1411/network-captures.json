@@ -1,0 +1,43 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "browser-home": {
+      "screenshot": "browser-home.png",
+      "sha256": "a255f6b573336d3db4ba99dd555a2b4944b3aab4a387753af50d4bae6dd172ac"
+    },
+    "browser-links": {
+      "screenshot": "browser-links.png",
+      "sha256": "94d83243fe5eeffa92ee7139eb3b059479690bfbca2edbf6b6281621a62fb143"
+    },
+    "browser-read-page": {
+      "screenshot": "browser-read-page.png",
+      "sha256": "7c345bfd6100937acc04f5d250d5683091dccd282debe1648bc1ca7deeb3c787"
+    },
+    "browser-https-required": {
+      "screenshot": "browser-https-required.png",
+      "sha256": "63163f823ba7a0547bd1b636b03ffaf8750538a6dbccf42cdaffe008f91d02c1"
+    },
+    "browser-stopped": {
+      "screenshot": "browser-stopped.png",
+      "sha256": "57510a3758771b9acaad4bee628dc712365cd13bbf3a8449a709d9f75bc36e7d"
+    },
+    "browser-choices": {
+      "screenshot": "browser-choices.png",
+      "sha256": "6f52129b8117eceebe6b2ba821c6655c47b1e23d9ba9c5ce9f67da441eca4170"
+    },
+    "downloads-controls": {
+      "screenshot": "downloads-controls.png",
+      "sha256": "49d9b755563e36fb317bc472020352094ae5a22968822b2303d8bff0e168f23f"
+    },
+    "downloads-https-required": {
+      "screenshot": "downloads-https-required.png",
+      "sha256": "76471ff2515e52a2533379b7eb5f2e94a385721b5d1944e3d4082884fc1669dc"
+    },
+    "downloads-folder": {
+      "screenshot": "downloads-folder.png",
+      "sha256": "6d3b538e143475aa0722d331bf2494c19e758714ff24b274a0c73bcfc1d31772"
+    }
+  }
+}

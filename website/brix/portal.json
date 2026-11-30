@@ -76,6 +76,10 @@
           "Use Terminal and read system diagnostics"
         ],
         [
+          "docs/handbook/network-m1411.md",
+          "Browse static HTTPS pages and use Downloads"
+        ],
+        [
           "docs/handbook/help-m1411.md",
           "Use offline Help and keyboard context help"
         ],
