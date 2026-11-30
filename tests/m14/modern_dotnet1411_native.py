@@ -22,9 +22,26 @@ def main():
         '<PlatformTarget>x64</PlatformTarget><NuGetAudit>false</NuGetAudit>'
         '</PropertyGroup></Project>', encoding="utf-8")
     (project / "Program.cs").write_text(
-        'System.Console.WriteLine("M1411_MODERN_DOTNET_PASS"); return 37;\n', encoding="utf-8")
+        'using System.Runtime.InteropServices;\n'
+        'int answer = PrivateAnswer();\n'
+        'if (answer != 37) return 1;\n'
+        'System.Console.WriteLine("M1411_MODERN_DOTNET_PASS"); return answer;\n'
+        '[DllImport("PrivateNative.dll", ExactSpelling = true)]\n'
+        'static extern int PrivateAnswer();\n', encoding="utf-8")
     subprocess.run(["dotnet", "publish", str(project), "--no-self-contained", "-o", str(payload)],
                    check=True)
+    native_source = project / "PrivateNative.c"
+    native_object = project / "PrivateNative.obj"
+    native_dll = payload / "PrivateNative.dll"
+    native_source.write_text(
+        'static int answer = 37;\n'
+        'static int *volatile private_value = &answer;\n'
+        '__declspec(dllexport) int PrivateAnswer(void) { return *private_value; }\n',
+        encoding="utf-8")
+    subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-c",
+                    str(native_source), "-o", str(native_object)], check=True)
+    subprocess.run(["lld-link", "/dll", "/noentry", "/nodefaultlib", "/timestamp:0",
+                    f"/out:{native_dll}", str(native_object)], check=True)
 
     dotnet = Path(shutil.which("dotnet")).parent
     framework_root = dotnet / "shared/Microsoft.NETCore.App"
@@ -94,11 +111,13 @@ def main():
         state, message, console = output(guest)
         (out / "serial.log").write_text(guest.log(), encoding="utf-8")
     report = {
-        "passed": state[2] == 37 and "M1411_MODERN_DOTNET_PASS" in console,
+        "passed": (state[2] == 37 and "M1411_MODERN_DOTNET_PASS" in console
+                   and "Mapped original image: PrivateNative.dll " in console),
         "build_id": manifest["build_id"],
         "iso_sha256": baseline["iso_sha256"],
         "framework_version": version,
         "apphost_sha256": hashlib.sha256((payload / "DotnetProbe.exe").read_bytes()).hexdigest(),
+        "private_native_sha256": hashlib.sha256(native_dll.read_bytes()).hexdigest(),
         "hostfxr_sha256": hashlib.sha256(host.read_bytes()).hexdigest(),
         "crt_sha256": {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in crt},
         "windows_exit_status": reference.returncode,
