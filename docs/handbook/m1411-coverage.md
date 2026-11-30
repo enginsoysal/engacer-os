@@ -12,7 +12,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 
 | Application | Screens and tasks to document | Current guide or evidence |
 | --- | --- | --- |
-| Files | Home, Places, navigation, sorting, filters, selection, context menus, clipboard, transfers, recycle, errors | [M14.11 Files](files-m1411.md) includes navigation, sorting, filtering, zero matches and the disconnected USB view. Transfers, context menus and Recycle Bin still need M14.11 captures. |
+| Files | Home, Places, navigation, sorting, filters, selection, context menus, clipboard, transfers, recycle, errors | [M14.11 Files](files-m1411.md) includes navigation, sorting, filtering, zero matches and the disconnected USB view. [File actions](transfers-m1411.md) illustrates copying, conflicts, Keep both, Recycle Bin and Restore. Additional context menus and error paths remain. |
 | Settings | Every category, its controls, preview, apply, cancel, persistence, limits | [M14.11 Settings](settings-m1411.md). Seven panels captured. Preview, cancellation, and failure states still need separate captures. |
 | Text Editor | New, open, edit, save, save as, close, unsaved work, failures | [Text Editor and dialogs](editor-m1411.md). Nine M14.11 images cover entry, Save as, replacement review, Open and unsaved close. |
 | Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). M14.11 overview and task captures added. |
@@ -30,7 +30,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Media Player | Open supported audio, play, pause, stop and unsupported files | [M14.11 audio guide](audio-m1411.md). Open from Files, play, pause, resume, stop, mute and malformed WAV behavior captured. |
 | Browser | Navigation, download, connection errors and supported page limits | [Browser and Downloads guide](network-m1411.md). Captures show Home, Links, rejected HTTP, Stop and Browser choices. A successfully loaded HTTPS page and Back are also captured. Additional error states still need captures. |
 | Help | Open, navigate sections and return to the desktop | [M14.11 Help](help-m1411.md). Every page at the tested window size and keyboard context help captured. |
-| Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [Installer walkthrough](windows-m148.md), [M14.11 scope](../releases/m1411-v0.14.11.md). More M14.11 overview is in the gallery. Task captures pending. |
+| Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [M14.11 Windows Apps](windows-m1411.md) includes VMware captures of MSI ownership verification and original x64 7-Zip launch, move and close. Picker, repair, update, removal and failure captures remain. |
 
 ## System workflows
 

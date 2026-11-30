@@ -55,4 +55,4 @@ safely when available.
 
 ![USB drives location with no attached device](images/m1411/files-usb-empty.png)
 
-[File transfers and conflicts](transfers-m137.md) · [Built-in apps](gallery-m1411.md)
+[File transfers and conflicts](transfers-m1411.md) · [Built-in apps](gallery-m1411.md)

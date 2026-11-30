@@ -1,0 +1,30 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "starter_sha256": "929726c13df18778f888c82952b8f7a2d837611a94961df57d689e5d82af933b",
+  "original_window": {
+    "passed": true,
+    "scope": "Original supported MSI installation and original file-manager window launch/move/normal close in exact enabled-device VMware starter; not complete GUI app tasks",
+    "expected_original_sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931",
+    "original_identity_basis": "Pinned bundled MSI verification; full installed payload SHA-256 independently checked in native QEMU profiles",
+    "input": "Authenticated loopback RFB of this new owned headless guest"
+  },
+  "captures": {
+    "windows-msi-ownership": {
+      "screenshot": "windows-msi-ownership.png",
+      "sha256": "fcd9a6012ff9e5c0323cb7d0da06ffcad800df50a118f80a69788e8d569778cd"
+    },
+    "windows-original-file-manager": {
+      "screenshot": "windows-original-file-manager.png",
+      "sha256": "9ce9d30749dd0e1823e080620661c89578a6f2263458ebb1523377641587e773"
+    },
+    "windows-original-moved": {
+      "screenshot": "windows-original-moved.png",
+      "sha256": "f8b0aa462d02e35009ecb7ca559e9cd2e3b72fb052ac456a1ac611d8a8c8d32e"
+    },
+    "windows-original-closed": {
+      "screenshot": "windows-original-closed.png",
+      "sha256": "b3aa4ab260212c722fb15bc95372e5bed81776c8eebcd80a43f1e0e45c688ac8"
+    }
+  }
+}

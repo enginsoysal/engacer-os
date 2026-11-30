@@ -120,6 +120,10 @@
           "Navigate folders, filter names and use USB drives"
         ],
         [
+          "docs/handbook/transfers-m1411.md",
+          "Copy, move and restore files in M14.11"
+        ],
+        [
           "docs/handbook/transfers-m137.md",
           "Copy files and handle transfer conflicts"
         ],
@@ -138,6 +142,10 @@
         [
           "docs/handbook/stability-m1313.md",
           "Keep saved work and understand stability limits"
+        ],
+        [
+          "docs/handbook/windows-m1411.md",
+          "Install and manage supported Windows x64 apps in M14.11"
         ],
         [
           "docs/handbook/windows-m148.md",
