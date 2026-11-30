@@ -30,7 +30,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Media Player | Open supported audio, play, pause, stop and unsupported files | [M14.11 audio guide](audio-m1411.md). Open from Files, play, pause, resume, stop, volume changes, mute/unmute, malformed WAV and valid stereo with no compatible output are captured. |
 | Browser | Navigation, download, connection errors and supported page limits | [Browser and Downloads guide](network-m1411.md). Captures show Home, Links, rejected HTTP, Stop and Browser choices. A loaded HTTPS page, Back, local HTML and the no-adapter error are captured. Distinct DNS and secure-connection failures are illustrated. |
 | Help | Open, navigate sections and return to the desktop | [M14.11 Help](help-m1411.md). Every page at the tested window size and keyboard context help captured. |
-| Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [M14.11 Windows Apps](windows-m1411.md) includes VMware captures of MSI ownership verification and original x64 7-Zip launch, move and close. QEMU captures also cover picker, review, install, inventory, repair and removal. A test MSI update and invalid-source rejection are captured. MSI cancellation and the post-cancellation inventory are captured. The original 7-Zip console tasks, archive create/extract and licenses are illustrated. Guided MSI recovery after a controlled interruption is illustrated. Automatic EXE rollback remains outside the verified scope. |
+| Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [M14.11 Windows Apps](windows-m1411.md) includes VMware captures of MSI ownership verification and original x64 7-Zip launch, move and close. QEMU captures also cover picker, review, install, inventory, repair and removal. A test MSI update and invalid-source rejection are captured. MSI cancellation and the post-cancellation inventory are captured. The original 7-Zip console tasks, archive create/extract and licenses are illustrated. Guided MSI recovery after a controlled interruption is illustrated. [Original x64 EXE installer](windows-exe-m1411.md) shows install, removal and reinstall. Automatic EXE rollback remains outside the verified scope. |
 
 ## System workflows
 
@@ -47,7 +47,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 
 ## Verify the published images
 
-The linked capture receipts record the build or custom build identity
+The [capture receipts](images/m1411/) record the build or custom build identity
 and SHA-256 for the corresponding screenshots. The public handbook
 auditor reads the actual rendered image elements and compares their
 downloaded SHA-256 against the source files.

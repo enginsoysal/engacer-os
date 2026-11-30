@@ -22,7 +22,7 @@ the accent color, and carry it through a VM test before changing more.
 
 ![Stock M14.11 desktop showing a saved dark appearance](images/m1411/saved-appearance.png)
 
-Install the [pinned host tools](../../tools/README.md). Use a **separate checkout** and a distinct output revision so that custom builds cannot overwrite accepted release media or an active development checkout:
+These commands use PowerShell and the verified Windows host tooling. Install the [pinned host tools](../../tools/README.md). Use a **separate checkout** and a distinct output revision so that custom builds cannot overwrite accepted release media or an active development checkout:
 
 ```powershell
 git clone -c core.autocrlf=false --branch m1411-v0.14.11 --single-branch https://github.com/enginsoysal/engacer-os.git my-engacer-edition
@@ -37,7 +37,7 @@ Copy-Item distros/engacer-desktop-m14.json distros/my-edition.json
 
 The external directory intentionally ends in `m14`: the current builder selects semantic font and embedded application variants using that internal build-directory name. Keep large scratch output outside OneDrive. A future builder should make this explicit rather than depend on a directory name.
 
-Edit `distros/my-edition.json`. Give it your own `id`, `name`, `version`, welcome text and appearance. Schema 3 supports the accent, wallpaper color, light/dark default, tagline, optional native application IDs and bounded data packages. Keep `desktop.calculator` consistent with whether `calculator` appears in `desktop.applications`. Remove optional apps from that list to omit them; keep required Files, Settings and shared services intact. The retained `m12-desktop-guide` package name is an internal identifier, not a different OS version.
+Edit `distros/my-edition.json`. Give it your own `id`, `name`, `version`, welcome text and appearance. Schema 3 supports the accent, wallpaper color, light/dark default, tagline, optional native application IDs and bounded data packages. Keep `desktop.calculator` consistent with whether `calculator` appears in `desktop.applications`. Remove optional apps from that list to omit them from the edition's initial app selection; keep required Files, Settings and shared services intact. The retained `m12-desktop-guide` package name is an internal identifier, not a different OS version.
 
 Commit your edited recipe and any changed build/package inputs in your separate checkout before building. The M14 integrity guard requires every compiled input to match a committed Git blob; an untracked or uncommitted recipe is refused. This local commit does not publish your edition. Save the recipe as UTF-8 with LF line endings so the working copy matches its committed bytes:
 

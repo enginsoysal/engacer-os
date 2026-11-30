@@ -156,6 +156,10 @@
           "Install and manage supported Windows x64 apps in M14.11"
         ],
         [
+          "docs/handbook/windows-exe-m1411.md",
+          "Use the supported Windows x64 EXE installer and uninstaller"
+        ],
+        [
           "docs/handbook/windows-m148.md",
           "Use Windows file checks and browser downloads"
         ]

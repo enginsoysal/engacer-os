@@ -1,0 +1,66 @@
+{
+  "passed": true,
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "source_fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "scope": "Ordinary unchanged x64 EXE GUI install, cold removal and reinstall on production media.",
+  "cycles": [
+    {
+      "operation": "install",
+      "exit_status": 0,
+      "elapsed_seconds": 251.641
+    },
+    {
+      "operation": "remove_after_independent_boot",
+      "exit_status": 0,
+      "elapsed_seconds": 362.672
+    },
+    {
+      "operation": "reinstall_after_independent_boot",
+      "exit_status": 0,
+      "elapsed_seconds": 264.938
+    }
+  ],
+  "captures": {
+    "exe-sumatra-install-confirmation": {
+      "screenshot": "exe-sumatra-install-confirmation.png",
+      "sha256": "7371be2d2f50e8c7552db9d6b0a353fd290a616591701244db5cb1437cf89f4d"
+    },
+    "exe-sumatra-installed": {
+      "screenshot": "exe-sumatra-installed.png",
+      "sha256": "4f407d5eb91fb9e355cb1ceff123e357ccc3a44a724764f81d26e320a397a78b"
+    },
+    "exe-sumatra-original-installed": {
+      "screenshot": "exe-sumatra-original-installed.png",
+      "sha256": "8a30c138bea17940d4defc710977d764c2927ac17cf58b73122cbca0263fc4a3"
+    },
+    "exe-sumatra-original-removed": {
+      "screenshot": "exe-sumatra-original-removed.png",
+      "sha256": "d889f249b45c6b2c5f37f8bea082d4a766d5c196279752c41c9a486ab72a8009"
+    },
+    "exe-sumatra-original-setup": {
+      "screenshot": "exe-sumatra-original-setup.png",
+      "sha256": "d0204dce1fb11e4c1fd5be12b264743d774df6c5925184a89fc586b17b9464b0"
+    },
+    "exe-sumatra-original-uninstaller": {
+      "screenshot": "exe-sumatra-original-uninstaller.png",
+      "sha256": "27046dbc8eaf657d2b8aedb5bb5c849f339bc8b3bdcdf643f24b251e1cbaf02d"
+    },
+    "exe-sumatra-reinstalled": {
+      "screenshot": "exe-sumatra-reinstalled.png",
+      "sha256": "8bab454fe970493839c57b2fff354161b9e4dbed35f9ac7020bccb54a4fac958"
+    },
+    "exe-sumatra-remove-confirmation": {
+      "screenshot": "exe-sumatra-remove-confirmation.png",
+      "sha256": "97e743b9934690408f28a6ce1b5ff312cee290b4e88c5339da4fa15f615a73d5"
+    },
+    "exe-sumatra-removed": {
+      "screenshot": "exe-sumatra-removed.png",
+      "sha256": "5db28eaa431081a7aebb6705193264429a87bc8010e3a6790262c0efe3bc5e27"
+    },
+    "exe-sumatra-source-review": {
+      "screenshot": "exe-sumatra-source-review.png",
+      "sha256": "cc8edecf027d99b3e3bab08d2464e65f46e0778c048f7bb02d9a0c94767519ec"
+    }
+  }
+}

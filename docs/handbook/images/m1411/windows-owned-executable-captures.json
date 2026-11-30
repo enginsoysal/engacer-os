@@ -1,0 +1,19 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "windows-owned-executable-picker": {
+      "screenshot": "windows-owned-executable-picker.png",
+      "sha256": "11549d22df91fa75a7e0fa2f8da92f1d09032b29a5c79dff109af9d366111d0d"
+    },
+    "windows-owned-executable-selected": {
+      "screenshot": "windows-owned-executable-selected.png",
+      "sha256": "aed6a2778eaba078d83c48a2084d516381691100a8ce9eaf22668d0fbd41dc61"
+    },
+    "windows-owned-executable-opened": {
+      "screenshot": "windows-owned-executable-opened.png",
+      "sha256": "d7eb91884229c99f68aa1870f633737222c823a081270ee97f084a0cf8936291"
+    }
+  }
+}

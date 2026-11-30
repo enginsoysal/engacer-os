@@ -85,6 +85,19 @@ output can display unresolved API exports alongside a working window.
 
 ![Windows Apps after the original window closes](images/m1411/windows-original-closed.png)
 
+### Open an executable in its installed bundle
+
+In **Installed apps**, select 7-Zip and choose **Open app executable**.
+The picker opens inside the selected application's bundle. Select the
+owned executable and open it. The QEMU example selected `7zFM.exe`
+and observed its real window.
+
+![Executable picker inside the selected installed bundle](images/m1411/windows-owned-executable-picker.png)
+
+![Original 7zFM.exe selected in the owned bundle](images/m1411/windows-owned-executable-selected.png)
+
+![The selected 7-Zip executable opens its window](images/m1411/windows-owned-executable-opened.png)
+
 ## Run the bundled 7-Zip console examples
 
 On the installed 7-Zip entry, open **Details** to see package information.
@@ -229,3 +242,6 @@ registrations together.
 [Delayed DLL activation evidence](../../evidence/M14/11/private-dependency-window-qemu.json) · [WinRT diagnosis](../../evidence/M14/11/private-winrt-qemu.json) · [Same-name services](../../evidence/M14/11/simultaneous-services-qemu.json) · [Assembly-cache limits](../../evidence/M14/11/cache-quota-limit-qemu.json)
 
 [M14.11 release scope and acceptance evidence](../releases/m1411-v0.14.11.md) · [Earlier supported MSI walkthrough](windows-m147.md)
+
+
+[Install and remove the supported Windows x64 EXE](windows-exe-m1411.md)
