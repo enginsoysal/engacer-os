@@ -1396,7 +1396,7 @@ static void service_probe_dispatch(void){
     ExitProcess(dispatch&&dispatch(table)?0:445);
 }
 
-static void check_service_registration(void){
+static void check_service_registration(int persisted){
     Handle advapi=LoadLibraryA("advapi32.dll");
     Handle (*manager)(const uint16_t *,const uint16_t *,unsigned)=
         GetProcAddress(advapi,"OpenSCManagerW");
@@ -1410,20 +1410,28 @@ static void check_service_registration(void){
     int (*close)(Handle)=GetProcAddress(advapi,"CloseServiceHandle");
     if(!manager||!open||!create||!start||!query||!control||!close)ExitProcess(431);
     static const uint16_t name[]=u"EngacerServiceFixture";
-    static const uint16_t path[]=u"C:\\Program Files\\7-Zip\\service-probe.exe";
+    static const uint16_t service_leaf[]=u"service-probe.exe";
+    uint16_t path[260];
+    unsigned length=GetModuleFileNameW(0,path,260);
+    if(!length||length>=260)ExitProcess(461);
+    while(length&&path[length-1]!=92)--length;
+    if(!length||length+sizeof(service_leaf)/sizeof(*service_leaf)>260)ExitProcess(461);
+    for(unsigned i=0;i<sizeof(service_leaf)/sizeof(*service_leaf);++i)path[length+i]=service_leaf[i];
     static const uint16_t foreign[]=u"C:\\Users\\Owner\\Downloads\\foreign.exe";
     Handle read_only=manager(0,0,1),writer=manager(0,0,3);
     if(!read_only||!writer)ExitProcess(432);
-    if(open(read_only,name,1)||GetLastError()!=1060)ExitProcess(436);
-    if(create(read_only,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=5)
-        ExitProcess(437);
-    if(create(writer,name,0,1,16,3,1,foreign,0,0,0,0,0)||GetLastError()!=5)
-        ExitProcess(438);
-    Handle service=create(writer,name,0,1,16,3,1,path,0,0,0,0,0);
-    if(!service)ExitProcess(439);
-    if(!close(service)||close(service)||GetLastError()!=6)ExitProcess(440);
-    if(create(writer,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=1073)
-        ExitProcess(441);
+    if(!persisted){
+        if(open(read_only,name,1)||GetLastError()!=1060)ExitProcess(436);
+        if(create(read_only,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=5)
+            ExitProcess(437);
+        if(create(writer,name,0,1,16,3,1,foreign,0,0,0,0,0)||GetLastError()!=5)
+            ExitProcess(438);
+        Handle service=create(writer,name,0,1,16,3,1,path,0,0,0,0,0);
+        if(!service)ExitProcess(439);
+        if(!close(service)||close(service)||GetLastError()!=6)ExitProcess(440);
+        if(create(writer,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=1073)
+            ExitProcess(441);
+    }
     Handle reopened=open(read_only,name,1);
     if(!reopened||start(reopened,0,0)||GetLastError()!=5||!close(reopened))ExitProcess(434);
     reopened=open(writer,name,52);
@@ -1468,6 +1476,25 @@ static void check_service_registration(void){
     unsigned bytes=0;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0)||bytes!=sizeof(pass)-1)
         ExitProcess(435);
+}
+
+static int service_client_mode(void){
+    static const uint16_t client[]=u"service-client.exe",reopen[]=u"service-reopen.exe";
+    uint16_t path[260];
+    unsigned n=GetModuleFileNameW(0,path,260);
+    if(!n||n>=260)return 0;
+    while(n&&path[n-1]!=92)--n;
+    const uint16_t *leaf=path+n;
+    unsigned units=sizeof(client)/sizeof(*client);
+    for(unsigned i=0;i<units;++i){
+        if(leaf[i]!=client[i])break;
+        if(i+1==units)return 1;
+    }
+    for(unsigned i=0;i<units;++i){
+        if(leaf[i]!=reopen[i])break;
+        if(i+1==units)return 2;
+    }
+    return 0;
 }
 
 static void check_private_com(void){
@@ -2172,6 +2199,11 @@ static void check_top_level_filter(void){
 
 void entry(void) {
     service_probe_dispatch();
+    int service_mode=service_client_mode();
+    if(service_mode){
+        check_service_registration(service_mode==2);
+        ExitProcess(0);
+    }
     check_top_level_filter();
     check_unwind_callback();
     check_amd64_stack_probes();
@@ -2279,7 +2311,7 @@ void entry(void) {
     check_automation_array();
     check_automation_variant();
     check_flat_file_mapping();
-    check_service_registration();
+    check_service_registration(0);
     check_private_com();
     check_condition_variable();
     static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";

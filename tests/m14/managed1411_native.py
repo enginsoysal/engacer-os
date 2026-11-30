@@ -522,6 +522,16 @@ def main():
             assert "M1411_MANAGED_METHOD_PASS" in console, console
             return console
 
+        def run_service(guest, pointer, root, persisted):
+            choose_product(guest, pointer, root)
+            pointer.desktop(12301, True)
+            leaf = "service-reopen.exe" if persisted else "service-client.exe"
+            select(guest, pointer, root + "/" + leaf)
+            console = action(guest, pointer, 54011)
+            assert console.count("M1411_PRIVATE_SCM_DISPATCH_PASS") == 2, console
+            assert "M1411_PRIVATE_SCM_REGISTRATION_PASS" in console, console
+            return console
+
         def run_second(guest, pointer):
             if not mixed_pair:
                 return run_managed(guest, pointer, second)
@@ -558,6 +568,9 @@ def main():
         volume = StoppedDisk(disk, volume_lib)
         try:
             volume.put(product + "/framework-probe.exe", registry_probe)
+            for root in (product, second):
+                for leaf in ("service-probe.exe", "service-client.exe", "service-reopen.exe"):
+                    volume.put(root + "/" + leaf, notify_app)
             if mixed_pair:
                 modern = stage / "modern-dotnet"
                 proof = json.loads((modern / "results.json").read_text(encoding="utf-8"))
@@ -582,12 +595,16 @@ def main():
             pointer = desktop(guest)
             pair = {"app_a": run_managed(guest, pointer, product),
                     "app_b": run_second(guest, pointer)}
+            pair["app_a_service"] = run_service(guest, pointer, product, True)
+            pair["app_b_service"] = run_service(guest, pointer, second, False)
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             action(guest, pointer, 12003)
             assert not any(path == product or path.startswith(product + "/") for path in f.entries(guest))
         with boot("framework-pair-reboot") as guest:
-            pair["app_b_after_removal_and_reboot"] = run_second(guest, desktop(guest))
+            pointer = desktop(guest)
+            pair["app_b_after_removal_and_reboot"] = run_second(guest, pointer)
+            pair["app_b_service_after_removal_and_reboot"] = run_service(guest, pointer, second, True)
 
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],
               "iso_sha256": meta["artifacts"]["EngacerOS-M14STAGE11.iso"]["sha256"],
