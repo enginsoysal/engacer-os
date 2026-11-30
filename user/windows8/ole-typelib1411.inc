@@ -85,25 +85,38 @@ static int MS typelib_query1411(typelib1411 *self,const void *iid,void **out){
  return 0;
 }
 static unsigned MS typelib_count1411(const typelib1411 *self){return self->metadata.type_count;}
-static int MS typelib_type1411(const typelib1411 *self,unsigned index,void **out){
+#include "ole-typeinfo1411.inc"
+
+static const uint8_t *typelib_entry1411(const typelib1411 *self,unsigned index){
+ const uint8_t *image=self->image;
+ unsigned offset=msft_word1411(image+self->metadata.index_offset+(size_t)index*4);
+ return image+self->metadata.type_offset+offset;
+}
+static const uint8_t *typelib_entry_guid1411(const typelib1411 *self,const uint8_t *entry){
+ unsigned offset=msft_word1411(entry+44);
+ if(self->metadata.guid_bytes<16||offset>self->metadata.guid_bytes-16)return 0;
+ return self->image+self->metadata.guid_base+offset;
+}
+static int MS typelib_type1411(typelib1411 *self,unsigned index,void **out){
  if(!out)return (int)0x80004003u;
  *out=0;
- return index>=self->metadata.type_count?(int)0x8002802bu:(int)0x80004001u;
+ if(index>=self->metadata.type_count)return (int)0x8002802bu;
+ return typeinfo_create1411(self,index,typelib_entry1411(self,index),out);
 }
 static int MS typelib_kind1411(const typelib1411 *self,unsigned index,unsigned *out){
  if(!out)return (int)0x80004003u;
  if(index>=self->metadata.type_count)return (int)0x8002802bu;
- const uint8_t *image=self->image;
- unsigned table=84+((msft_word1411(image+20)&0x100u)?4u:0u);
- unsigned offset=msft_word1411(image+table+(size_t)index*4);
- *out=msft_word1411(image+self->metadata.type_offset+offset)&15u;
+ *out=msft_word1411(typelib_entry1411(self,index))&15u;
  return 0;
 }
-static int MS typelib_type_guid1411(const typelib1411 *self,const void *guid,void **out){
- (void)self;
+static int MS typelib_type_guid1411(typelib1411 *self,const void *guid,void **out){
  if(!guid||!out)return (int)0x80004003u;
  *out=0;
- return (int)0x80004001u;
+ for(unsigned i=0;i<self->metadata.type_count;++i){
+  const uint8_t *id=typelib_entry_guid1411(self,typelib_entry1411(self,i));
+  if(id&&!memcmp(id,guid,16))return typelib_type1411(self,i,out);
+ }
+ return (int)0x8002802bu;
 }
 static int MS typelib_attr_get1411(typelib1411 *self,typelib_attr1411 **out){
  if(!out)return (int)0x80004003u;

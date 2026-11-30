@@ -1329,6 +1329,18 @@ static void check_private_com(void){
     if(((unsigned (*)(void *))library_methods[3])(from_registry)!=1||
        ((int (*)(void *,unsigned,unsigned *))library_methods[5])(from_registry,0,&kind)||
        kind!=1)ExitProcess(403);
+    void *info=0,*attributes=0,*parent=0;
+    unsigned type_index=UINT32_MAX;
+    if(((int (*)(void *,unsigned,void **))library_methods[4])(from_registry,0,&info)||
+       !info)ExitProcess(405);
+    const void *const *info_methods=*(const void *const **)info;
+    if(((int (*)(void *,void **))info_methods[3])(info,&attributes)||!attributes||
+       *(const uint32_t *)((const uint8_t *)attributes+44)!=1||
+       ((int (*)(void *,void **,unsigned *))info_methods[18])(info,&parent,&type_index)||
+       parent!=from_registry||type_index)ExitProcess(406);
+    ((void (*)(void *,void *))info_methods[19])(info,attributes);
+    ((unsigned (*)(void *))library_methods[2])(parent);
+    if(((unsigned (*)(void *))info_methods[2])(info))ExitProcess(407);
     if(((unsigned (*)(void *))library_methods[2])(from_registry)||
        ((unsigned (*)(void *))(*(const void *const **)direct)[2])(direct))ExitProcess(404);
 

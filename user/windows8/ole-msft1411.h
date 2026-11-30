@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 typedef struct {
- uint32_t guid_offset,type_offset,type_bytes,type_count,locale,system_kind;
+ uint32_t guid_offset,guid_base,guid_bytes,index_offset,type_offset,type_bytes,type_count,locale,system_kind;
  uint16_t major,minor,flags;
 } msft_typelib1411;
 
@@ -49,7 +49,8 @@ static inline int msft_typelib_read1411(const uint8_t *data,size_t bytes,msft_ty
  uint32_t version=msft_word1411(data+24),system_kind=flags&15u;
  if(system_kind>3)return 0;
  *result=(msft_typelib1411){
-  .guid_offset=guid_offset,.type_offset=type_offset,.type_bytes=type_length,
+  .guid_offset=guid_offset,.guid_base=guid_base,.guid_bytes=guid_length,
+  .index_offset=(uint32_t)index,.type_offset=type_offset,.type_bytes=type_length,
   .type_count=count,.locale=msft_word1411(data+12),.system_kind=system_kind,
   .major=(uint16_t)version,.minor=(uint16_t)(version>>16),.flags=(uint16_t)msft_word1411(data+28)
  };
