@@ -76,6 +76,10 @@
           "Use Terminal and read system diagnostics"
         ],
         [
+          "docs/handbook/help-m1411.md",
+          "Use offline Help and keyboard context help"
+        ],
+        [
           "docs/handbook/calendar-and-calculator.md",
           "Use Calendar and Calculator"
         ],

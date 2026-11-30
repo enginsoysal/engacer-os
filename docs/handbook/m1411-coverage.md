@@ -29,7 +29,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Screenshot | Capture, output folder, open result and failures | [M14.11 media files guide](media-files-m1411.md). BMP creation and reopening captured. Failure paths pending. |
 | Media Player | Open supported audio, play, pause, stop and unsupported files | [M14.11 audio guide](audio-m1411.md). Open from Files, play, pause, resume, stop, mute and malformed WAV behavior captured. |
 | Browser | Navigation, download, connection errors and supported page limits | [Windows downloads guide](windows-m141.md). M14.11 overview is in the gallery. Task captures pending. |
-| Help | Open, navigate sections and return to the desktop | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
+| Help | Open, navigate sections and return to the desktop | [M14.11 Help](help-m1411.md). Every page at the tested window size and keyboard context help captured. |
 | Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [Installer walkthrough](windows-m148.md), [M14.11 scope](../releases/m1411-v0.14.11.md). More M14.11 overview is in the gallery. Task captures pending. |
 
 ## System workflows

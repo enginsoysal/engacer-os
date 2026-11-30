@@ -1,0 +1,31 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "help-page-1": {
+      "screenshot": "help-page-1.png",
+      "sha256": "e97f7707e35047329c9f1d38e6ad0045f9e5eacbdddce8e9f4e2076bf0e5f001"
+    },
+    "help-page-2": {
+      "screenshot": "help-page-2.png",
+      "sha256": "2227a25255fbc9474f0a769db23db3bfcbaca1bf29215cf74b6b46119d550044"
+    },
+    "help-page-3": {
+      "screenshot": "help-page-3.png",
+      "sha256": "2ccd7b1e76bcdb7aba1369cf4edd7c0481280a3eb1934fe2b7fa17312f0f65d5"
+    },
+    "help-previous": {
+      "screenshot": "help-previous.png",
+      "sha256": "fc2606dd964cb83d51c7494fa08a721f08ddb17f0aac47544b31afeba20d56e7"
+    },
+    "help-focused-control": {
+      "screenshot": "help-focused-control.png",
+      "sha256": "c81a82caaf24a472a27d36e8b5047c767a08a3007c1d4280047f57de486c2eed"
+    },
+    "help-focus-restored": {
+      "screenshot": "help-focus-restored.png",
+      "sha256": "34fe99a2a72fbf7497d9ddba78197a764f2c23de181979d182dba7af6fc28714"
+    }
+  }
+}
