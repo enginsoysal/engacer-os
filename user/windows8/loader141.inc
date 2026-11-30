@@ -168,7 +168,7 @@ static unsigned managed_image1411(int file,uint64_t length,uint32_t image_size,u
   fail8("The Windows CLR header is invalid.");
  if(!inspect141&&entryless){
   uint32_t native_rva=u32(header+64),native_bytes=u32(header+68);
-  if(altered_search&&!native_rva&&!native_bytes&&(u32(header+16)&0x11u)==1u){
+  if(altered_search&&!native_rva&&!native_bytes&&(u32(header+16)&0x13u)==1u){
    *il_only=1;
    return 0;
   }
@@ -197,11 +197,14 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  w8_file_info info;if(stat8(path,&info)||info.kind!=1||info.size<64||info.size>IMAGE141_LIMIT)fail8("The Windows image cannot be read or exceeds the 32 MiB file quota.");int file=open8(path,0);if(file<0)fail8("The Windows image could not be opened.");
  uint8_t dos[64],header[24],optional[512],sections[32][40];read141(file,info.size,0,dos,64);uint32_t offset=u32(dos+60);read141(file,info.size,offset,header,24);
  if(u16(dos)!=0x5a4d||u32(header)!=0x4550)fail8("The Windows image does not have a valid PE signature.");
- if(u16(header+4)==0x014c)fail8("This image targets Windows x86. This runtime currently executes x64 code.");
- if(u16(header+4)!=0x8664)fail8("This image uses an unsupported Windows processor architecture.");
- unsigned number=u16(header+6),options=u16(header+20);if(!number||number>32||options<240||options>sizeof(optional))fail8("The Windows image has an unsupported section/header count.");read141(file,info.size,(uint64_t)offset+24,optional,options);
- if(u16(optional)!=0x20b||u32(optional+108)<16)fail8("The Windows image is not a supported PE32+ layout.");
- for(unsigned directory=0;directory<16;++directory){uint32_t rva=u32(optional+112+directory*8),bytes=u32(optional+116+directory*8);if(!rva&&bytes)fail8("The Windows data directory has no address.");if(rva&&bytes&&!range141(rva,bytes,directory==4?info.size:u32(optional+56)))fail8("The Windows data directory is outside its image or file.");}
+ unsigned pe32=u16(header+4)==0x014c;
+ if(pe32&&!(index&&external&&(flags&8u)))fail8("This image targets Windows x86. This runtime currently executes x64 code.");
+ if(!pe32&&u16(header+4)!=0x8664)fail8("This image uses an unsupported Windows processor architecture.");
+ unsigned number=u16(header+6),options=u16(header+20);if(!number||number>32||options<(pe32?224u:240u)||options>sizeof(optional))fail8("The Windows image has an unsupported section/header count.");read141(file,info.size,(uint64_t)offset+24,optional,options);
+ const uint8_t *directories=optional+(pe32?96:112);
+ if(u16(optional)!=(pe32?0x10b:0x20b)||u32(directories-4)<16)
+  fail8("The Windows image has an unsupported PE header layout.");
+ for(unsigned directory=0;directory<16;++directory){uint32_t rva=u32(directories+directory*8),bytes=u32(directories+4+directory*8);if(!rva&&bytes)fail8("The Windows data directory has no address.");if(rva&&bytes&&!range141(rva,bytes,directory==4?info.size:u32(optional+56)))fail8("The Windows data directory is outside its image or file.");}
  if(!inspect141&&index==0&&((u16(header+22)&0x2000)||(u16(optional+68)!=3&&u16(optional+68)!=2)))fail8("This Windows executable subsystem is not supported. The app was not started.");
  uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
  read141(file,info.size,(uint64_t)offset+24+options,sections,number*40);
@@ -209,34 +212,42 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
 #ifdef ENGINE_M14
  /* An app runtime may map entryless IL metadata or a ReadyToRun DLL. */
  unsigned entryless=index&&external&&!entry&&
-                        !u32(optional+120)&&!u32(optional+184)&&!u32(optional+216);
- if(managed_image1411(file,info.size,size,u32(optional+224),u32(optional+228),
-                      sections,number,entryless,(u16(header+22)&0x2000)!=0,flags&8u,&il_only)){
+                        !u32(directories+8)&&!u32(directories+72)&&!u32(directories+104);
+ unsigned metadata_only=pe32&&!u32(directories+72);
+ if(managed_image1411(file,info.size,size,u32(directories+112),u32(directories+116),
+                      sections,number,entryless||metadata_only,!pe32&&(u16(header+22)&0x2000),
+                      flags&8u,&il_only)){
   if(index&&error){*error=50;return 0;}
   fail8("This Windows image requires CLR activation, which is not available.");
  }
 #endif
+ if(pe32&&!il_only){
+  if(close8(file))fail8("The Windows image could not be closed.");
+  if(error)*error=193;
+  return 0;
+ }
+ if(il_only)entry=0;
  uint32_t alignment=u32(optional+32);
  if(alignment<4096||(alignment&(alignment-1))||(!il_only&&alignment!=4096)||(size&(alignment-1)))
   fail8("The Windows image has unsupported native section alignment.");
  uint32_t previous=(headers+4095u)&~4095u;
  for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),span=u32(s+8)>raw?u32(s+8):raw,rva=u32(s+12),flags=u32(s+36);if(!span)continue;if((rva&(alignment-1))||rva<previous||!range141(rva,span,size)||!range141(u32(s+20),raw,info.size)||((flags&0xa0000000u)==0xa0000000u))fail8("The Windows image has overlapping, writable-executable or invalid sections.");previous=(rva+span+4095u)&~4095u;}
- uint64_t address=address141(size);if(sys8(W8_SYS_RESERVE,address,size,3,0,0))fail8("The Windows image could not reserve its bounded address range.");module141*m=modules141+index;memset(m,0,sizeof(*m));m->base=(void*)(uintptr_t)address;m->size=size;m->entry=entry;m->state=1;m->dll=(u16(header+22)&0x2000)!=0;m->subsystem=u16(optional+68);m->references=external;if(module_generation144==UINT32_MAX)fail8("The Windows module generation quota was reached.");m->generation=++module_generation144;m->resources=u32(optional+128);m->resource_bytes=u32(optional+132);copy8(m->name,name,96);copy8(m->path,path,256);++loading141;
+ uint64_t address=address141(size);if(sys8(W8_SYS_RESERVE,address,size,3,0,0))fail8("The Windows image could not reserve its bounded address range.");module141*m=modules141+index;memset(m,0,sizeof(*m));m->base=(void*)(uintptr_t)address;m->size=size;m->entry=entry;m->state=1;m->dll=(u16(header+22)&0x2000)!=0;m->subsystem=u16(optional+68);m->references=external;if(module_generation144==UINT32_MAX)fail8("The Windows module generation quota was reached.");m->generation=++module_generation144;m->resources=u32(directories+16);m->resource_bytes=u32(directories+20);copy8(m->name,name,96);copy8(m->path,path,256);++loading141;
  uint32_t fingerprint=2166136261u;read141(file,info.size,0,m->base,headers);for(unsigned j=0;j<headers;++j)fingerprint=(fingerprint^m->base[j])*16777619u;
  for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),rva=u32(s+12);if(raw){read141(file,info.size,u32(s+20),m->base+rva,raw);for(unsigned j=0;j<raw;++j)fingerprint=(fingerprint^m->base[rva+j])*16777619u;}}
  close8(file);print8(len8(path)>=sizeof("/System/Windows/Installer/")-1&&!memcmp(path,"/System/Windows/Installer/",sizeof("/System/Windows/Installer/")-1)?"Mapped Engacer service image: ":"Mapped original image: ");print8(name);print8(" bytes=");number8(size);print8(" source-fnv32=");number8(fingerprint);print8("\n");
- uint64_t delta=address-u64(optional+24);uint32_t reloc=u32(optional+152),reloc_size=u32(optional+156);
- if(delta&&(!il_only||reloc_size)){if(!reloc||!reloc_size)fail8("The Windows image has no usable relocation directory.");rva141(m,reloc,reloc_size);uint64_t off=0;while(off<reloc_size){uint8_t*b=rva141(m,(uint64_t)reloc+off,8);uint32_t page=u32(b),bytes=u32(b+4);if(bytes<8||(bytes&1)||bytes>reloc_size-off)fail8("The Windows relocation block is invalid.");b=rva141(m,(uint64_t)reloc+off,bytes);for(unsigned j=8;j<bytes;j+=2){unsigned item=u16(b+j),type=item>>12;if(!type)continue;if(type!=10)fail8("The Windows relocation type is unsupported.");uint64_t*p=rva141(m,(uint64_t)page+(item&4095),8);*p+=delta;}off+=bytes;}}
- m->unwind_rva=u32(optional+136);m->unwind_bytes=u32(optional+140);if(m->unwind_bytes%12||m->unwind_bytes/12>262144)fail8("The Windows exception directory exceeds the supported table layout.");
+ uint64_t delta=address-(pe32?u32(optional+28):u64(optional+24));uint32_t reloc=u32(directories+40),reloc_size=u32(directories+44);
+ if(delta&&!il_only){if(!reloc||!reloc_size)fail8("The Windows image has no usable relocation directory.");rva141(m,reloc,reloc_size);uint64_t off=0;while(off<reloc_size){uint8_t*b=rva141(m,(uint64_t)reloc+off,8);uint32_t page=u32(b),bytes=u32(b+4);if(bytes<8||(bytes&1)||bytes>reloc_size-off)fail8("The Windows relocation block is invalid.");b=rva141(m,(uint64_t)reloc+off,bytes);for(unsigned j=8;j<bytes;j+=2){unsigned item=u16(b+j),type=item>>12;if(!type)continue;if(type!=10)fail8("The Windows relocation type is unsupported.");uint64_t*p=rva141(m,(uint64_t)page+(item&4095),8);*p+=delta;}off+=bytes;}}
+ m->unwind_rva=il_only?0:u32(directories+24);m->unwind_bytes=il_only?0:u32(directories+28);if(m->unwind_bytes%12||m->unwind_bytes/12>262144)fail8("The Windows exception directory exceeds the supported table layout.");
  uint32_t unwind_end142=0;for(unsigned at=0;at<m->unwind_bytes;at+=12){uint8_t*function=rva141(m,(uint64_t)m->unwind_rva+at,12);uint32_t begin=u32(function),end=u32(function+4),data=u32(function+8);if(begin<unwind_end142||begin>=end||end>m->size||(data&3)||!range141(data,4,m->size))fail8("The Windows runtime-function table is not ordered or contains invalid ranges.");unwind_end142=end;}
- m->exports=u32(optional+112);m->export_size=u32(optional+116);if(m->exports)rva141(m,m->exports,m->export_size);else if(m->export_size)fail8("The Windows export directory has no address.");
+ m->exports=il_only?0:u32(directories);m->export_size=il_only?0:u32(directories+4);if(m->exports)rva141(m,m->exports,m->export_size);else if(m->export_size)fail8("The Windows export directory has no address.");
  m->search_flags=flags&~8u;
- int old=parent141;parent141=(int)index;unsigned direct=imports141(m,u32(optional+120),u32(optional+124),0,!inspect141),delayed=imports141(m,u32(optional+216),u32(optional+220),1,0);parent141=old;
- if(!inspect141)tls_prepare142(m,index,u32(optional+184),u32(optional+188));
+ int old=parent141;parent141=(int)index;unsigned direct=il_only?0:imports141(m,u32(directories+8),u32(directories+12),0,!inspect141),delayed=il_only?0:imports141(m,u32(directories+104),u32(directories+108),1,0);parent141=old;
+ if(!inspect141&&!il_only)tls_prepare142(m,index,u32(directories+72),u32(directories+76));
  if(sys8(W8_SYS_PROTECT,address,size,1,0,0))fail8("The Windows image could not receive final read-only protection.");
  unsigned executable_entry=entry==0;for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),span=u32(s+8)>raw?u32(s+8):raw,rva=u32(s+12),flags=u32(s+36);if(!span)continue;unsigned permissions=il_only?1:(flags&0x20000000u)?5:(flags&0x80000000u)?3:1;if(entry>=rva&&(uint64_t)entry<rva+span&&(permissions&4))executable_entry=1;if(sys8(W8_SYS_PROTECT,address+rva,(span+4095u)&~4095u,permissions,0,0))fail8("The Windows section permissions could not be applied.");}
  if(!executable_entry)fail8("The Windows entry point is not in an executable section.");m->state=2;--loading141;
- if(inspect141){print8("Inspection only: direct imports=");number8(direct);print8(" delayed imports=");number8(delayed);print8(" static TLS=");number8(u32(optional+184)!=0);print8(". No app code was executed.\n");}
+ if(inspect141){print8("Inspection only: direct imports=");number8(direct);print8(" delayed imports=");number8(delayed);print8(" static TLS=");number8(u32(directories+72)!=0);print8(". No app code was executed.\n");}
  else if(!loading141)attach141(index);return address;
 }
 static unsigned terminating142;
