@@ -8,6 +8,8 @@ creation is for a different task, such as preparing a separate data disk.
 
 ## Inspect or partition a data disk
 
+![Disk Utility on M14.11 identifying the running system disk as inspection-only](images/m1411/disks.png)
+
 Start with a disposable second virtual disk and open **Disks**. Verify the
 selected disk's capacity and controller location. An unknown filesystem label
 does not establish that the disk is empty. Keep the system disk and any disk

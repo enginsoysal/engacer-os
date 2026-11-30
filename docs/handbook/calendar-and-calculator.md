@@ -1,8 +1,7 @@
 # Calendar and Calculator
 
 Open each app from Start. If an optional app is absent, check **Software**
-and which apps were selected during setup. These examples use historical
-native screenshots. The captions identify what each screenshot demonstrates.
+and which apps were selected during setup. The overview screenshots are from M14.11. The captions mark supplementary captures from earlier native tests.
 
 ## Calendar
 
@@ -13,7 +12,7 @@ native screenshots. The captions identify what each screenshot demonstrates.
    Save before switching dates. Notes are local and belong to the owner
    profile. Calendar account sync and reminders are outside this guide.
 
-![M12.18 Calendar opened on a selected date](../../evidence/M12/18/tray-native/calendar-app-date.png)
+![Calendar on M14.11 showing the selected day and note controls](images/m1411/calendar.png)
 
 ![M7.4 Calendar with a saved day note](../../evidence/M7.4/apps-development/calendar-saved.png)
 
@@ -26,10 +25,10 @@ native screenshots. The captions identify what each screenshot demonstrates.
 3. Use the conversion view to choose a unit pair for length, mass or
    temperature. Enter your value and confirm the input and output units.
 
-![M7.4 native Calculator showing decimal arithmetic](../../evidence/M7.4/apps-development/calculator-decimal.png)
+![Calculator on M14.11 showing the Calculator, Scientific and Convert tabs](images/m1411/calculator.png)
 
 ![M7.4 native Calculator in scientific mode](../../evidence/M7.4/apps-development/calculator-scientific.png)
 
 ![M7.4 native Calculator showing unit conversion](../../evidence/M7.4/apps-development/calculator-convert.png)
 
-[Return to the desktop guide](use-m1411.md) · [Earlier native app handbook](apps-m74.md)
+[Return to the desktop guide](use-m1411.md) Â· [Earlier native app handbook](apps-m74.md)

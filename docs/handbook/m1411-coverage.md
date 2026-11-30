@@ -13,13 +13,13 @@ labels.
 | Files | Home, Places, navigation, sorting, filters, selection, context menus, clipboard, transfers, recycle, errors | [Desktop walkthrough](use-m1411.md), [Files](files-m137.md), [transfers](transfers-m137.md). One M14.11 Files view is published. |
 | Settings | Every category, its controls, preview, apply, cancel, persistence, limits | [Settings](settings-m1311.md). Appearance capture is published. |
 | Text Editor | New, open, edit, save, save as, close, unsaved work, failures | [Native app handbook](apps-m74.md). M14.11 captures pending. |
-| Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). Earlier captures published. |
+| Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). M14.11 overview capture added. Detailed states still include earlier captures. |
 | Downloads | List, saved files, launching and failed transfers | [Native app handbook](apps-m74.md). M14.11 captures pending. |
 | System Monitor | CPU, memory, storage, processes and unavailable metrics | [Native app handbook](apps-m74.md). M14.11 captures pending. |
 | Terminal | Open, command help, output, invalid command and exit | [Console reference](console.md). M14.11 captures pending. |
 | Clock | Time, timer, stopwatch, alarm, tray interaction and session limits | [Tray](tray-m1212.md). M14.11 captures pending. |
-| Calendar | Month navigation, date, edit and save a note, reopen, empty state | [Illustrated guide](calendar-and-calculator.md). Earlier captures published. |
-| Disks | Inspect, GPT, free space, create, format, consent, delete, protected disk, repair | [Disks and boot](disks-and-boot.md). Earlier partition captures published. |
+| Calendar | Month navigation, date, edit and save a note, reopen, empty state | [Illustrated guide](calendar-and-calculator.md). M14.11 overview capture added. Detailed states still include earlier captures. |
+| Disks | Inspect, GPT, free space, create, format, consent, delete, protected disk, repair | [Disks and boot](disks-and-boot.md). M14.11 protected-system-disk overview added. Partition flow uses earlier captures. |
 | Software | Catalog, install, remove, restore, absent app and data retention | [Optional apps](apps-m1310.md). M14.11 captures pending. |
 | Recovery | Review slots, repair, rollback, cancellation and unavailable recovery | [Recovery](recovery.md). M14.11 captures pending. |
 | Archive Manager | Inspect, extract, open output, unsupported or damaged archive | [Native app handbook](apps-m74.md). M14.11 captures pending. |
