@@ -1,0 +1,108 @@
+{
+  "passed": true,
+  "build_id": "9b04e770ee73b8a71c4852537fb8f50f",
+  "iso_sha256": "2806728d7c39ec88e1d048dedb65c03a0d155e8cf33791e8dd1d03cc56ca71ce",
+  "start_ui_to_foreground_exit_seconds": 0.884,
+  "stop_ui_to_foreground_exit_seconds": 0.809,
+  "before": {
+    "file_resident143": 0,
+    "registry_resident143": 0,
+    "sync_resident142": 0,
+    "mapping_resident146": 0,
+    "pipe_resident147": 0,
+    "process_metadata_pages": 0,
+    "pipe_waits": 0
+  },
+  "idle": [
+    {
+      "file_resident143": 0,
+      "registry_resident143": 0,
+      "sync_resident142": 1,
+      "mapping_resident146": 0,
+      "pipe_resident147": 2,
+      "process_metadata_pages": 34,
+      "pipe_waits": 1,
+      "halted_vcpus": 2
+    },
+    {
+      "file_resident143": 0,
+      "registry_resident143": 0,
+      "sync_resident142": 1,
+      "mapping_resident146": 0,
+      "pipe_resident147": 2,
+      "process_metadata_pages": 34,
+      "pipe_waits": 1,
+      "halted_vcpus": 2
+    },
+    {
+      "file_resident143": 0,
+      "registry_resident143": 0,
+      "sync_resident142": 1,
+      "mapping_resident146": 0,
+      "pipe_resident147": 2,
+      "process_metadata_pages": 34,
+      "pipe_waits": 1,
+      "halted_vcpus": 2
+    },
+    {
+      "file_resident143": 0,
+      "registry_resident143": 0,
+      "sync_resident142": 1,
+      "mapping_resident146": 0,
+      "pipe_resident147": 2,
+      "process_metadata_pages": 34,
+      "pipe_waits": 1,
+      "halted_vcpus": 2
+    },
+    {
+      "file_resident143": 0,
+      "registry_resident143": 0,
+      "sync_resident142": 1,
+      "mapping_resident146": 0,
+      "pipe_resident147": 2,
+      "process_metadata_pages": 34,
+      "pipe_waits": 1,
+      "halted_vcpus": 2
+    },
+    {
+      "file_resident143": 0,
+      "registry_resident143": 0,
+      "sync_resident142": 1,
+      "mapping_resident146": 0,
+      "pipe_resident147": 2,
+      "process_metadata_pages": 34,
+      "pipe_waits": 1,
+      "halted_vcpus": 2
+    },
+    {
+      "file_resident143": 0,
+      "registry_resident143": 0,
+      "sync_resident142": 1,
+      "mapping_resident146": 0,
+      "pipe_resident147": 2,
+      "process_metadata_pages": 34,
+      "pipe_waits": 1,
+      "halted_vcpus": 2
+    },
+    {
+      "file_resident143": 0,
+      "registry_resident143": 0,
+      "sync_resident142": 1,
+      "mapping_resident146": 0,
+      "pipe_resident147": 2,
+      "process_metadata_pages": 34,
+      "pipe_waits": 1,
+      "halted_vcpus": 2
+    }
+  ],
+  "after": {
+    "file_resident143": 0,
+    "registry_resident143": 0,
+    "sync_resident142": 0,
+    "mapping_resident146": 0,
+    "pipe_resident147": 0,
+    "process_metadata_pages": 0,
+    "pipe_waits": 2
+  },
+  "scope": "Host elapsed UI-to-exit timings and guest resource counters. Halted-vCPU sightings and pipe waits are observations, not per-service CPU accounting."
+}
