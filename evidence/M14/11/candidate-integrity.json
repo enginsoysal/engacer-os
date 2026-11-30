@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "scope": "Integrity and provenance audit of existing M14.11 candidate. Publication and website verification are separate.",
+  "build_id": "9b04e770ee73b8a71c4852537fb8f50f",
+  "source_commit": "db84b17ec21a4de034164c206d009370600d3ee3",
+  "audited_commit": "922f186351f3d5ebac56d23b21065203bc07e9b0",
+  "compiled_source_files": 871,
+  "artifacts": {
+    "EngacerOS-M14STAGE11.iso": {
+      "size": 76371968,
+      "sha256": "2806728d7c39ec88e1d048dedb65c03a0d155e8cf33791e8dd1d03cc56ca71ce"
+    },
+    "EngacerOS-M14STAGE11-usb.img": {
+      "size": 84934656,
+      "sha256": "fc7b7ab8d6210ba21244311812fdb8096b877a52c025ece20c7e20e6e300b0b2"
+    },
+    "EngacerOS-M14STAGE11-kernel.elf": {
+      "size": 4432292,
+      "sha256": "a7b5c1cb42193bee2f21281eb291242bec9bd40f3dc3ddd712f8703ce4039189"
+    },
+    "EngacerOS-M14STAGE11-kernel.map": {
+      "size": 450596,
+      "sha256": "bd25017b08f4475ec643cbc55c618bce72dbc3d5114dd229f72622402d1c11dd"
+    },
+    "EngacerOS-M14STAGE11-user.elf": {
+      "size": 68064,
+      "sha256": "c82c7f44394c65fbd9295a1b30d32e1684a243932ba7ffc9aa098c9b87de963f"
+    },
+    "EngacerOS-M14STAGE11-installed-kernel.elf": {
+      "size": 1733028,
+      "sha256": "1224be5ac1a72029b546c3a7fd1c7b954f4c82720438f2b26bf3f91756942eb2"
+    },
+    "EngacerOS-M14STAGE11-installed-kernel.map": {
+      "size": 448518,
+      "sha256": "c2a1f303c970d83886ea70ed0016ae6577e48f7d788535b1c799c40c64b371d3"
+    },
+    "EngacerOS-M14STAGE11-editor.elf": {
+      "size": 8232,
+      "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+    },
+    "EngacerOS-M14STAGE11-calculator.elf": {
+      "size": 12976,
+      "sha256": "5193f62e9f16e90ad96905b6bc2e47152c9a524402c5db6f32c8f8e50e1af8a0"
+    },
+    "EngacerOS-M14STAGE11-calendar.elf": {
+      "size": 8232,
+      "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+    },
+    "EngacerOS-M14STAGE11-archives.elf": {
+      "size": 17068,
+      "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+    },
+    "EngacerOS-M14STAGE11-browser.elf": {
+      "size": 12639,
+      "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+    },
+    "EngacerOS-M14STAGE11-help.elf": {
+      "size": 8232,
+      "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+    }
+  },
+  "vmware_archive": {
+    "name": "EngacerOS-M14STAGE11-VMware.zip",
+    "sha256": "5e9e8cb1141a5832c20e4b1b8341f2a84ff83c173123e2c91685d806cc99c199",
+    "embedded_iso_matches": true
+  },
+  "reports": {
+    "candidate-integrated-qemu.json": "3656c4c82cbce60c529caea7ef3a810f93f9ebe2bb7a8f1eac8841e2019ee13d",
+    "candidate-modern-dotnet-qemu.json": "f0a340d99567dea767b4b34dc09beef4624bf178f549cd39199acfcdcfda16e1",
+    "candidate-service-idle-cpu-qemu.json": "3895d68e571691c94c06c17634fa4327860a776aeebbda8ec4258225d72fbd6a",
+    "candidate-service-resources-qemu.json": "775899985910016a9f56a45cfed853d2180550b66cd04d4a9c09383a1f049f9a",
+    "candidate-clr-image-resources.json": "30101048df7b9e3c8106a17c6004b6639b35765331bdb3e98ba81f3883beab49",
+    "development-boot-simultaneous-services-qemu.json": "7b3c28226ce762aa856007b579375ec3463251cc1d6ba21bcfd78fe9d00ae864",
+    "development-boot-simultaneous-services-vmware.json": "35c6e6467774531424ddd1648dcac4f6299a75166a848f03e114ddd6cf63681f"
+  },
+  "publication_checks": {
+    "m14_11_github_release_exists": false,
+    "m14_10_publication_gate_passed": false,
+    "homepage_http_status": 200,
+    "homepage_current_download": "M14.7"
+  }
+}
