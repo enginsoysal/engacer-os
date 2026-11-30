@@ -464,6 +464,11 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  uint64_t peb=W8_PEB;
  /* NT relative time in 100 ns units, shared by the process's AMD64 TEBs. */
  int64_t critical_timeout=-INT64_C(25920000000000);
+ /* Public prefix of RTL_USER_PROCESS_PARAMETERS, private to this process. */
+ uint64_t parameters=peb+0x800;
+ uint32_t parameter_header[4]={sizeof(parameter_header),sizeof(parameter_header),1,0};
+ if(user8(parameters,parameter_header,sizeof(parameter_header),1)||
+    user8(peb+0x20,&parameters,sizeof(parameters),1))goto failure;
  if(user8(W8_TEB+0x60,&peb,sizeof(peb),1)||
     user8(W8_PEB+0xc0,&critical_timeout,sizeof(critical_timeout),1))goto failure;
  start_ip=header.entry;
