@@ -1,0 +1,95 @@
+{
+  "passed": true,
+  "build_id": "9b04e770ee73b8a71c4852537fb8f50f",
+  "iso_sha256": "2806728d7c39ec88e1d048dedb65c03a0d155e8cf33791e8dd1d03cc56ca71ce",
+  "page_bytes": 4096,
+  "framework4": {
+    "clr.dll": {
+      "sha256": "121b975d4242a069be2f46e59b661b95c7c468e30c0a9820da1066d8e40df524",
+      "file_bytes": 10001720,
+      "image_bytes": 10108928,
+      "header_bytes": 1024,
+      "section_pages": {
+        "executable": 1856,
+        "writable_data": 29,
+        "readonly_data": 582
+      },
+      "source_fnv32": 3490749041
+    },
+    "clrjit.dll": {
+      "sha256": "42e639f355f2da2254431200fa20d0496000269fa91700fe8ea080d501b8523e",
+      "file_bytes": 1228128,
+      "image_bytes": 1241088,
+      "header_bytes": 1024,
+      "section_pages": {
+        "executable": 256,
+        "writable_data": 3,
+        "readonly_data": 43
+      },
+      "source_fnv32": 1730947595
+    },
+    "mscorlib.dll": {
+      "sha256": "94715f6991e2b9dc7481532c05aa99e74a5fff4ee147be541bca27f99e003fc7",
+      "file_bytes": 5495096,
+      "image_bytes": 5505024,
+      "header_bytes": 512,
+      "section_pages": {
+        "executable": 1271,
+        "writable_data": 0,
+        "readonly_data": 69
+      },
+      "source_fnv32": 3070347006
+    },
+    "mscordacwks.dll": {
+      "sha256": "cb6dd1e37263057eec5feae18f44c14c516c57e7d28625e742b703746d05373a",
+      "file_bytes": 1518936,
+      "image_bytes": 1556480,
+      "header_bytes": 1024,
+      "section_pages": {
+        "executable": 283,
+        "writable_data": 11,
+        "readonly_data": 85
+      },
+      "source_fnv32": 1623052174
+    }
+  },
+  "dotnet8": {
+    "coreclr.dll": {
+      "sha256": "f7e9ec0f5143e125b50b4d1f9b94be2314bcf35b85ff6d4faeffef3587c700ee",
+      "file_bytes": 4995880,
+      "image_bytes": 5095424,
+      "header_bytes": 1024,
+      "section_pages": {
+        "executable": 947,
+        "writable_data": 27,
+        "readonly_data": 269
+      },
+      "source_fnv32": 3184944745
+    },
+    "clrjit.dll": {
+      "sha256": "96c827b2bb8181742a877706239d041b1b9f2938351ca328063052181b302fbc",
+      "file_bytes": 1777960,
+      "image_bytes": 1794048,
+      "header_bytes": 1024,
+      "section_pages": {
+        "executable": 355,
+        "writable_data": 7,
+        "readonly_data": 75
+      },
+      "source_fnv32": 1126273995
+    },
+    "System.Private.CoreLib.dll": {
+      "sha256": "fcadcc41a95cd1dfc9116b336ef83ca4e9545850a42860b32e010f360ee490ce",
+      "file_bytes": 13174568,
+      "image_bytes": 13164544,
+      "header_bytes": 4096,
+      "section_pages": {
+        "executable": 3072,
+        "writable_data": 130,
+        "readonly_data": 11
+      },
+      "source_fnv32": 2215518864
+    }
+  },
+  "scope": "PE section extents from the input binaries used in the successful QEMU runs. Includes code, writable and read-only section allocations, excluding PE headers and inter-section gaps. It does not measure resident pages, JIT heaps or individual page access."
+}
