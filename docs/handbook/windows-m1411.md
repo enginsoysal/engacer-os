@@ -61,6 +61,25 @@ output can display unresolved API exports alongside a working window.
 
 ![Windows Apps after the original window closes](images/m1411/windows-original-closed.png)
 
+## Run the bundled 7-Zip console examples
+
+On the installed 7-Zip entry, open **Details** to see package information.
+**Run 7-Zip console** runs the bundled console check. **Create test archive**
+creates a sample archive in Documents, and **Extract test archive**
+extracts its sample document to a separate folder. Both steps use the
+original supported console program. In QEMU, the original and extracted
+document bytes matched. **Licenses** opens the program's license text.
+
+![Windows Apps package details for installed 7-Zip](images/m1411/windows-7zip-package-details.png)
+
+![Output from the original x64 7-Zip console check](images/m1411/windows-7zip-console-output.png)
+
+![The original console reports a created test archive](images/m1411/windows-7zip-archive-created.png)
+
+![The original console reports a successfully extracted sample](images/m1411/windows-7zip-archive-extracted.png)
+
+![Windows Apps license display](images/m1411/windows-7zip-licenses.png)
+
 ## Manage an installed app
 
 Open **Installed apps** and choose the product. Available actions depend

@@ -44,7 +44,7 @@ The 32-bit example below uses top-down row order.
 3. Wait for the result, then choose **Open output folder**. Files opens
    the newly created extraction folder.
 
-The extractor supports ZIP Stored and Deflate within its documented limits.
+The extractor supports ZIP Stored and Deflate, with up to 32 entries and 64 MiB total expanded data.
 Encrypted archives, ZIP64 and links are unsupported. If extraction fails,
 inspect the output folder before retrying. Files produced before a later
 member failed may still be present.

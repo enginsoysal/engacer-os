@@ -1,0 +1,28 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "windows-7zip-package-details": {
+      "screenshot": "windows-7zip-package-details.png",
+      "sha256": "bd12e74c4fa4b55906f3b3a981863e4230e0c4732578260ea2323375bd713a36"
+    },
+    "windows-7zip-console-output": {
+      "screenshot": "windows-7zip-console-output.png",
+      "sha256": "a82308d9ee8b3b616d923ec9631e49d7ca0ec3a746f293d3d9b1a65cedf4a58f"
+    },
+    "windows-7zip-archive-created": {
+      "screenshot": "windows-7zip-archive-created.png",
+      "sha256": "65c44d0e449072604adaa7156addbeadc147e53572b66bf0788dea2b8b382eee"
+    },
+    "windows-7zip-archive-extracted": {
+      "screenshot": "windows-7zip-archive-extracted.png",
+      "sha256": "633e111b542d17ac13c5a51558ca9202494ff83c86661e717fe033095011fcd3"
+    },
+    "windows-7zip-licenses": {
+      "screenshot": "windows-7zip-licenses.png",
+      "sha256": "e97e6d3d54b74fa61a98949eef42231d911d1fdfd2672104b8e8937d1b550c04"
+    }
+  },
+  "sample_sha256": "8b9c40272de59dca70dbcf70784f25b6d196ec293d816173217ca4d336ef6a35"
+}

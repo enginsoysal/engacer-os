@@ -1,7 +1,8 @@
 # Play audio in Engacer OS M14.11
 
 Open a supported PCM WAV file from Files. The native player uses a compatible
-audio device. These M14.11 screenshots were captured in a QEMU guest with
+audio device. Use 16-bit PCM WAV at 44.1 or 48 kHz, mono or stereo.
+These M14.11 screenshots were captured in a QEMU guest with
 an HDA audio controller.
 
 ## Open a file
@@ -37,6 +38,17 @@ position and duration. **Stop** ends playback.
 
 ![M14.11 Media Player after stopping](images/m1411/audio-stopped.png)
 
+## Diagnose missing audio output
+
+A valid file can open but fail to play if no supported output is present.
+The 44.1 kHz stereo example opens successfully on a QEMU guest without an
+HDA output device. **Play** then reports the unavailable output. In the VM,
+check the emulated sound controller and output configuration.
+
+![The source is identified as 44.1 kHz stereo](images/m1411/audio-stereo-44100.png)
+
+![Media Player reports that it cannot use an audio output](images/m1411/audio-no-output.png)
+
 ## Adjust output volume
 
 Use **Quieter** and **Louder** to change the output in ten-point steps.
@@ -44,5 +56,13 @@ Use **Quieter** and **Louder** to change the output in ten-point steps.
 percentage in the player shows the selected volume.
 
 ![M14.11 Media Player muted at zero percent](images/m1411/audio-muted.png)
+
+![Volume after selecting Quieter](images/m1411/audio-quieter.png)
+
+![Volume after selecting Louder](images/m1411/audio-louder.png)
+
+![Mute selects zero volume](images/m1411/audio-quiet-muted.png)
+
+![Unmute restores the prior level](images/m1411/audio-unmuted.png)
 
 [Archives and sample files](media-files-m1411.md) Â· [Built-in app gallery](gallery-m1411.md)

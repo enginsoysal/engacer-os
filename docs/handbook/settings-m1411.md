@@ -37,6 +37,36 @@ you want to keep those values.
 
 ![Saved appearance on an independent disk-only restart](images/m1411/appearance-after-restart.png)
 
+### Compare accent, wallpaper and pattern choices
+
+The accent changes selected controls and desktop accents. The wallpaper
+color and pattern change the background. Select a color and use the
+pattern control to cycle through its three modes. **Default** selects
+the edition's accent. **Restore defaults** stages the edition settings
+together for review.
+
+![Mint accent preview](images/m1411/appearance-accent-mint.png)
+
+![Lavender accent preview](images/m1411/appearance-accent-lavender.png)
+
+![Amber accent preview](images/m1411/appearance-accent-amber.png)
+
+![Distribution default accent selected](images/m1411/appearance-accent-default.png)
+
+![Night wallpaper selected](images/m1411/appearance-wallpaper-night.png)
+
+![Paper wallpaper selected](images/m1411/appearance-wallpaper-paper.png)
+
+![Ocean wallpaper selected](images/m1411/appearance-wallpaper-ocean.png)
+
+![Ocean wallpaper with the Solid pattern](images/m1411/appearance-pattern-solid.png)
+
+![Ocean wallpaper with the Horizon pattern](images/m1411/appearance-pattern-horizon.png)
+
+![Ocean wallpaper with the Gradient pattern](images/m1411/appearance-pattern-gradient.png)
+
+![Distribution appearance defaults staged for review](images/m1411/appearance-defaults-staged.png)
+
 ### Recover from an appearance save error
 
 If Settings cannot save, the active preview stays visible. Retry
@@ -144,6 +174,16 @@ does not change files or preferences.
 ![M14.11 System settings and shortcuts](images/m1411/settings-system.png)
 
 ![M14.11 Interface preview controls](images/m1411/settings-interface-preview.png)
+
+The preview shows active, selected and unavailable states. Click the
+sample button to read its feedback. Toggle **Selected** and enter
+sample text in the field. Use **Back to System** to leave the preview.
+
+![Sample button feedback in Interface preview](images/m1411/interface-preview-button.png)
+
+![Selection changed in Interface preview](images/m1411/interface-preview-selection.png)
+
+![Sample text entered in Interface preview](images/m1411/interface-preview-text.png)
 
 ## Accessibility
 

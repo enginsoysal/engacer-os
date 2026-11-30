@@ -1,0 +1,31 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "audio-stereo-44100": {
+      "screenshot": "audio-stereo-44100.png",
+      "sha256": "61b73d284ac74b28579a878d70e6bd8cc72938a658a06b7c1e45d65f34499709"
+    },
+    "audio-no-output": {
+      "screenshot": "audio-no-output.png",
+      "sha256": "52b61b2e11016544e313449944161e653152d9ca968ee0ef8fefa9e634fef1db"
+    },
+    "audio-quieter": {
+      "screenshot": "audio-quieter.png",
+      "sha256": "c199ecd88213cfa7324717b85c7e9b3651a2a285e355d55a319ec57ab88edb38"
+    },
+    "audio-louder": {
+      "screenshot": "audio-louder.png",
+      "sha256": "0c90e593258c59c6b774ba7d59c9a6a6d1291dd5fc119119f80e9cb3439c1765"
+    },
+    "audio-quiet-muted": {
+      "screenshot": "audio-quiet-muted.png",
+      "sha256": "8a2c9319c24b870a7a64b97e2fd91e98e224f2ba037a97f8814ed0743b7373d3"
+    },
+    "audio-unmuted": {
+      "screenshot": "audio-unmuted.png",
+      "sha256": "f2c673f21c7cc58e0b2f2d6c98fd2727e58b53d9cd12425f8497f0a027f2e56b"
+    }
+  }
+}

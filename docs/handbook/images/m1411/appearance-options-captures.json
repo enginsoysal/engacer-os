@@ -1,0 +1,63 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "appearance-accent-mint": {
+      "screenshot": "appearance-accent-mint.png",
+      "sha256": "2aec34d5afaa0bf84c851aa97fc3c4613f474bf024d00c154c3110c507e8424f"
+    },
+    "appearance-accent-lavender": {
+      "screenshot": "appearance-accent-lavender.png",
+      "sha256": "4996cdaa31e3fff46f4fae61cb799c13c18d7d386166ac1a74eea89656f440b4"
+    },
+    "appearance-accent-amber": {
+      "screenshot": "appearance-accent-amber.png",
+      "sha256": "978363f3731673be130fd9b4ca1ecb89e92a11b6198ec5163b3a3f5256247d6c"
+    },
+    "appearance-accent-default": {
+      "screenshot": "appearance-accent-default.png",
+      "sha256": "e6c35d0763d06518776208faa6c95b27c80aa45c5cf864b83ddabb7c6765ed5d"
+    },
+    "appearance-wallpaper-night": {
+      "screenshot": "appearance-wallpaper-night.png",
+      "sha256": "5b7ed62b9a5f71bae451e375cba11b8f78fb3525ce10f1f2a6a801fadf3ba38a"
+    },
+    "appearance-wallpaper-paper": {
+      "screenshot": "appearance-wallpaper-paper.png",
+      "sha256": "4375b66c2f5e630fb6f7ef90f0cab9c4b8a6fc485bc4368b44e2057bcc153fd3"
+    },
+    "appearance-wallpaper-ocean": {
+      "screenshot": "appearance-wallpaper-ocean.png",
+      "sha256": "142bb8059ef9ef79fdd8c405ec1fa1a430caba47368b6eefe02bb08bd745269f"
+    },
+    "appearance-pattern-solid": {
+      "screenshot": "appearance-pattern-solid.png",
+      "sha256": "edb01eeea7a1e6f7b5187454e9a95815ba2b1ec3976bdde236d58edc0504c283"
+    },
+    "appearance-pattern-horizon": {
+      "screenshot": "appearance-pattern-horizon.png",
+      "sha256": "42101fc4834a7cdae083f55bdc1855c38e7675cd417b2872b46b51f47a28986b"
+    },
+    "appearance-pattern-gradient": {
+      "screenshot": "appearance-pattern-gradient.png",
+      "sha256": "fcef46aaccc5a05bd3313d494e19a2d6f2a9e1de2454845b429c029bb6de5ace"
+    },
+    "appearance-defaults-staged": {
+      "screenshot": "appearance-defaults-staged.png",
+      "sha256": "c8c00f07909ede891a98f2bf6d7c1dc7ef927760e1972276af9e101665c462aa"
+    },
+    "interface-preview-button": {
+      "screenshot": "interface-preview-button.png",
+      "sha256": "7490f0b8330fbc96feababd2bf103854ce40dc0bbfd2f0ea07ee489bf97df111"
+    },
+    "interface-preview-selection": {
+      "screenshot": "interface-preview-selection.png",
+      "sha256": "e6ad1c6de91118b70ec8f9ec50b866dc7855a6171f8bfdd93bc82f7636b61e1f"
+    },
+    "interface-preview-text": {
+      "screenshot": "interface-preview-text.png",
+      "sha256": "89a50d2d524bbbd30488960292da989234c5744b7dfacc60c880947e5f4fba68"
+    }
+  }
+}
