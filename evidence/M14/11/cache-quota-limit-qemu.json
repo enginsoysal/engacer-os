@@ -3,6 +3,9 @@
   "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
   "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
   "max_entries": 128,
+  "max_allocated_bytes": 67108864,
   "overflow_denied": true,
-  "replacement_after_delete": true
+  "replacement_after_delete": true,
+  "incoming_move_denied_at_byte_limit": true,
+  "move_after_delete": true
 }
