@@ -100,6 +100,10 @@
           "Use the M14.11 desktop with screenshots"
         ],
         [
+          "docs/handbook/shell-m1411.md",
+          "Use Start, the tray, Quick settings and power"
+        ],
+        [
           "docs/handbook/desktop-m135.md",
           "Use your desktop and manage windows"
         ],

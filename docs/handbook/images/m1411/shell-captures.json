@@ -1,0 +1,59 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "shell-quick-settings": {
+      "screenshot": "shell-quick-settings.png",
+      "sha256": "f08989f68bb556e76b61551a7b6162a9b35f5d3808a9ca67f6f28a0198041035"
+    },
+    "shell-tray-muted": {
+      "screenshot": "shell-tray-muted.png",
+      "sha256": "6921ab93b229a8f84d81390de2fbf7d2ce6e40c8db63c91d5b418368e301b7ce"
+    },
+    "shell-tray-usb": {
+      "screenshot": "shell-tray-usb.png",
+      "sha256": "e672e52b4fe0b095446afc62cd1d8e7270ed589182873ead1040a0ce2ec27b6b"
+    },
+    "shell-tray-calendar": {
+      "screenshot": "shell-tray-calendar.png",
+      "sha256": "630bb0694fd64ecccadd986383a8809c53ffd9449a4845c03da59bc6d649e618"
+    },
+    "shell-tray-previous-month": {
+      "screenshot": "shell-tray-previous-month.png",
+      "sha256": "303893fbb8417530f2269fb795459febab8ad1f317d20c59dbaef2a72fc4ef2f"
+    },
+    "shell-tray-today": {
+      "screenshot": "shell-tray-today.png",
+      "sha256": "bbbf24d63a5892f8ea0e6fc69cb11af10f02c43b29216135bb9e9637eaf30ff4"
+    },
+    "shell-calendar-app": {
+      "screenshot": "shell-calendar-app.png",
+      "sha256": "8a16654575c64d870e62efaa28cf88c80931b6812a9d9955739e1618e1ae1ed3"
+    },
+    "shell-start-all": {
+      "screenshot": "shell-start-all.png",
+      "sha256": "9d63ef76fa08a2b16ec1cc589490ae2638f42f1b2bcf198a8d3862611da67171"
+    },
+    "shell-start-customize": {
+      "screenshot": "shell-start-customize.png",
+      "sha256": "f0d4d097a53fb77e82eb9450ef00af9bc855ca5d53b38d3e77b25eb60aacefa8"
+    },
+    "shell-start-categories": {
+      "screenshot": "shell-start-categories.png",
+      "sha256": "45e1e3bea96c9031135a624c9083c5ef970c74cda8822bdccb890da31fe06912"
+    },
+    "shell-power-menu": {
+      "screenshot": "shell-power-menu.png",
+      "sha256": "e15a3075f631c6bb531c455aafab70a3fdd396aa9851bbf31e91d8afa32d5c2e"
+    },
+    "shell-restart-review": {
+      "screenshot": "shell-restart-review.png",
+      "sha256": "21e319b7fef912fb0fb75d6b0f41f7263edcd65a056d89ec56dfa7cb9f9e3d8b"
+    },
+    "shell-power-cancelled": {
+      "screenshot": "shell-power-cancelled.png",
+      "sha256": "407151c2862b901363098c6b6c45b208fd51d3bb289132848b2368767ff8dc4a"
+    }
+  }
+}
