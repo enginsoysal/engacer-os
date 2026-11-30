@@ -1814,6 +1814,7 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #include "shell-link148.inc"
 #ifdef ENGINE_M14
 #include "com-marshal1411.inc"
+#include "com-broker1411.inc"
 #include "winrt1411.inc"
 #include "scm1411.inc"
 #endif

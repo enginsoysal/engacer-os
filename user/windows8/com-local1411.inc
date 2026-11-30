@@ -1,3 +1,4 @@
+static void com_local_broker_publish1411(const uint8_t *,void *);
 /* Class factories remain in the apartment that registered them. */
 typedef struct {
  uint8_t clsid[16];
@@ -38,7 +39,10 @@ static int MS f_CoRegisterClassObject(const void *clsid,void *object,unsigned co
   *cookie=entry->cookie=++com_local_class_cookie1411;
  }
  lock_leave142(&com_local_class_lock1411);
- if(*cookie)return 0;
+ if(*cookie){
+  com_local_broker_publish1411(id,factory);
+  return 0;
+ }
  spy_release1411(factory);
  return (int)0x8007000eu;
 }

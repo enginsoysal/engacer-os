@@ -176,11 +176,12 @@ static int com_local_server_path1411(const void *id,WCHAR command[260],WCHAR exe
  return 0;
 }
 
-/* Validate the persisted registration before the activation transport uses it. */
-static int com_local_registered_server1411(const void *id){
+static int com_local_broker_activate1411(WCHAR *,const WCHAR *,const void *,const void *,void **,unsigned);
+
+static int com_local_registered_server1411(const void *id,const void *iid,void **out,unsigned factory){
  WCHAR command[260],executable[260];
  int status=com_local_server_path1411(id,command,executable);
- return status?status:(int)0x80004001u;
+ return status?status:com_local_broker_activate1411(command,executable,id,iid,out,factory);
 }
 
 static int MS f_CoGetClassObject(const void *clsid,unsigned context,const void *server,
@@ -197,7 +198,7 @@ static int MS f_CoGetClassObject(const void *clsid,unsigned context,const void *
  if(context&4u){
   int status=com_local_factory1411(clsid,iid,out);
   if(status!=(int)0x80040154u)return status;
-  if(!(context&1u))return com_local_registered_server1411(clsid);
+  if(!(context&1u))return com_local_registered_server1411(clsid,iid,out,1);
  }
  return com_private_class_object1411(clsid,iid,out,model);
 }
@@ -209,7 +210,7 @@ static int com_private_create1411(const void *clsid,const void *iid,void **out,u
  if(context&4u)status=com_local_factory1411(clsid,factory_iid,&factory);
  if(status==(int)0x80040154u&&(context&1u))
   status=com_private_class_object1411(clsid,factory_iid,&factory,model);
- if(status==(int)0x80040154u&&(context&4u))return com_local_registered_server1411(clsid);
+ if(status==(int)0x80040154u&&(context&4u))return com_local_registered_server1411(clsid,iid,out,0);
  if(status<0)return status;
  if(!shell_access148(factory,sizeof(void *),0))return (int)0x80004003u;
  const uintptr_t *methods=*(const uintptr_t **)factory;
