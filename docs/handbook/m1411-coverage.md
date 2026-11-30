@@ -21,9 +21,9 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Terminal | Open, command help, output, invalid command and exit | [Console reference](console.md). M14.11 overview is in the gallery. Task captures pending. |
 | Clock | Time, timer, stopwatch, alarm, tray interaction and session limits | [Clock](clock-m1411.md), [Tray](tray-m1212.md). Four M14.11 tabs captured. Running and notification states pending. |
 | Calendar | Month navigation, date, edit and save a note, reopen, empty state | [Illustrated guide](calendar-and-calculator.md). M14.11 overview and task captures added. |
-| Disks | Inspect, GPT, free space, create, format, consent, delete, protected disk, repair | [Disks and boot](disks-and-boot.md). M14.11 protected-system-disk overview added. Partition flow uses earlier captures. |
+| Disks | Inspect, GPT, free space, create, format, consent, delete, protected disk, repair | [Disks and boot](disks-and-boot.md). M14.11 capture sequence covers the protected disk, GPT initialization, creation, FAT32 format, and delete or erase review and cancellation. Additional filesystem and error states pending. |
 | Software | Catalog, install, remove, restore, absent app and data retention | [Optional apps](apps-m1310.md). M14.11 overview is in the gallery. Task captures pending. |
-| Recovery | Review slots, repair, rollback, cancellation and unavailable recovery | [Recovery](recovery.md). M14.11 overview is in the gallery. Task captures pending. |
+| Recovery | Review slots, repair, rollback, cancellation and unavailable recovery | [Recovery](recovery.md), [M14.11 review and refusal states](disks-and-boot.md). Completed repair and rollback captures pending. |
 | Archive Manager | Inspect, extract, open output, unsupported or damaged archive | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
 | Image Viewer | Open, navigate, unsupported formats and read failures | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
 | Screenshot | Capture, output folder, open result and failures | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |

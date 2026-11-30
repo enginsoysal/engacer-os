@@ -1,0 +1,91 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "system-disk-protected": {
+      "screenshot": "system-disk-protected.png",
+      "sha256": "b2a993ef7509c267151b3bfcaad40daef2afdf2dce7bc9e8fb4901a82a81af5d"
+    },
+    "blank-data-disk": {
+      "screenshot": "blank-data-disk.png",
+      "sha256": "2cf2fa3772bf64434282fea4199b834cac042e94c8e2802ca21c43aab4f75a1f"
+    },
+    "initialize-gpt-review": {
+      "screenshot": "initialize-gpt-review.png",
+      "sha256": "09f0a785129f0c956ba4d4284f4958fc782dbeda389548815b468ad6c781d70e"
+    },
+    "initialize-refused-without-consent": {
+      "screenshot": "initialize-refused-without-consent.png",
+      "sha256": "f15fa348b7a72b73e1e7b053d3d45fb2aaeef2756b67704a1038a0c9f9de407d"
+    },
+    "initialized-gpt": {
+      "screenshot": "initialized-gpt.png",
+      "sha256": "5a08b941b353b4a99f622673c978d5af83bd74b2889e45cb3a41bd22568b0de2"
+    },
+    "create-without-free-space-selected": {
+      "screenshot": "create-without-free-space-selected.png",
+      "sha256": "c40bc7aaf6b326440c539907e9afc928589e188555928db71348e8f56af96306"
+    },
+    "create-size-and-name": {
+      "screenshot": "create-size-and-name.png",
+      "sha256": "1598aeb5b463c0b681a637f12f4446e23d126987fc3717db4dcb12fc1b4eed42"
+    },
+    "create-partition-review": {
+      "screenshot": "create-partition-review.png",
+      "sha256": "d2dd749a59da40ba17cfd98ec63b85c0f94553802d814ec2adf274a013b5d895"
+    },
+    "create-cancelled": {
+      "screenshot": "create-cancelled.png",
+      "sha256": "e6b417d9f7e65c92b77d6a38ab3f115dff300b909a93230e6ed07d1cf9fc113a"
+    },
+    "data-partition-created": {
+      "screenshot": "data-partition-created.png",
+      "sha256": "492e40d8fd4b80fd91dc358b4664ebf1729faa47f558ada9e095551d353138e8"
+    },
+    "format-options": {
+      "screenshot": "format-options.png",
+      "sha256": "e2aafc6cd85e70171e8b8b431c63dc0d4c442b28103164731451dea8ea6fbc23"
+    },
+    "format-fat32-review": {
+      "screenshot": "format-fat32-review.png",
+      "sha256": "e254150fc686dea8c335f96253e1aef1584ec9e833b7330925ee5e3a4f8a525d"
+    },
+    "data-partition-formatted": {
+      "screenshot": "data-partition-formatted.png",
+      "sha256": "a5bb6c0f91e7b09af7539f13281cc641d7c06555ff7919e4df5fd4512926631c"
+    },
+    "delete-partition-review": {
+      "screenshot": "delete-partition-review.png",
+      "sha256": "abb56a078fda82f48895d033c00ca20052a4c3b7063235b1572433ca9a791808"
+    },
+    "delete-cancelled": {
+      "screenshot": "delete-cancelled.png",
+      "sha256": "029f72b3cfff8a623cffd331bb3c456f000f97a37bbf695bf120f26e9f1febaa"
+    },
+    "erase-data-disk-review": {
+      "screenshot": "erase-data-disk-review.png",
+      "sha256": "3ff1de195e52f96495c87464597f6542c8cbbf8ae9522527c7b4102cf765c25c"
+    },
+    "erase-cancelled": {
+      "screenshot": "erase-cancelled.png",
+      "sha256": "029f72b3cfff8a623cffd331bb3c456f000f97a37bbf695bf120f26e9f1febaa"
+    },
+    "repair-boot-review": {
+      "screenshot": "repair-boot-review.png",
+      "sha256": "6dfbf0a0897f08c7aae84727e24de5d2fd1d7115d67cc4a93bdebeae458c0403"
+    },
+    "repair-refused-without-consent": {
+      "screenshot": "repair-refused-without-consent.png",
+      "sha256": "cfda45c82e1285cecba7bdb92d2c7d5a11b2db4043de28c6fc429d035ce4b052"
+    },
+    "repair-cancelled": {
+      "screenshot": "repair-cancelled.png",
+      "sha256": "725fd4a1ea1b22a980c2bebba2e6d0ae8d51cbeecade76a95768649e3f9a17e7"
+    },
+    "previous-system": {
+      "screenshot": "previous-system.png",
+      "sha256": "efd4aa851335a821acb15a916729c5ec1b3ef405d29e7a1f6bfbe977bc6ca12f"
+    }
+  }
+}
