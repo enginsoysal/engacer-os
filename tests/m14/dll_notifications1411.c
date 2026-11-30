@@ -1310,12 +1310,28 @@ static void check_private_com(void){
     uint16_t *registered=0;
     if(!typelib||!free_string||typelib(clsid,10,11,0x409,&registered)!=(int)0x8002801du||
        registered)ExitProcess(361);
+    static const uint16_t typelib_file[]=u"C:\\Program Files\\7-Zip\\ComFixture.tlb";
     if(reg_create(0x80000001u,typelib_key,0,0,0,2,0,&key,0)||
-       reg_set(key,u"",0,1,path,sizeof(path))||reg_close(key))ExitProcess(362);
+       reg_set(key,u"",0,1,typelib_file,sizeof(typelib_file))||reg_close(key))ExitProcess(362);
     if(typelib(clsid,10,11,0x409,&registered)||!registered)ExitProcess(363);
-    for(unsigned i=0;i<sizeof(path)/sizeof(*path);++i)
-        if(path[i]!=registered[i])ExitProcess(364);
+    for(unsigned i=0;i<sizeof(typelib_file)/sizeof(*typelib_file);++i)
+        if(typelib_file[i]!=registered[i])ExitProcess(364);
     free_string(registered);
+    int (*load_reg)(const void *,uint16_t,uint16_t,unsigned,void **)=
+        GetProcAddress(automation,(const char *)(uintptr_t)162);
+    int (*load_file)(const uint16_t *,unsigned,void **)=
+        GetProcAddress(automation,(const char *)(uintptr_t)183);
+    void *direct=0,*from_registry=0;
+    if(!load_reg||!load_file||load_file(typelib_file,2,&direct)||!direct||
+       load_reg(clsid,10,11,0x409,&from_registry)||!from_registry)ExitProcess(402);
+    const void *const *library_methods=*(const void *const **)from_registry;
+    unsigned kind=0;
+    if(((unsigned (*)(void *))library_methods[3])(from_registry)!=1||
+       ((int (*)(void *,unsigned,unsigned *))library_methods[5])(from_registry,0,&kind)||
+       kind!=1)ExitProcess(403);
+    if(((unsigned (*)(void *))library_methods[2])(from_registry)||
+       ((unsigned (*)(void *))(*(const void *const **)direct)[2])(direct))ExitProcess(404);
+
     uninitialize();
     int (*wait)(unsigned,unsigned,unsigned,const Handle *,unsigned *)=
         GetProcAddress(ole,"CoWaitForMultipleHandles");

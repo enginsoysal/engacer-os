@@ -1,4 +1,5 @@
 """Verify CLR detection and classified refusal in an installed M14.11 guest."""
+import ctypes
 import hashlib
 import json
 import os
@@ -131,6 +132,35 @@ def notification_probe(out):
         subprocess.run(["lld-link", "/nodefaultlib", "/timestamp:0", "/dynamicbase", "/fixed:no",
                         f"/out:{image}", str(obj), *options], check=True)
     return dll.read_bytes(), exe.read_bytes()
+
+
+def typelib_probe(out):
+    path = out / "ComFixture.tlb"
+    pointer = ctypes.c_void_p
+    automation = ctypes.WinDLL("oleaut32")
+    automation.CreateTypeLib2.argtypes = [ctypes.c_int, ctypes.c_wchar_p,
+                                          ctypes.POINTER(pointer)]
+    library_object, record = pointer(), pointer()
+
+    def call(obj, index, result, types=(), args=()):
+        table = ctypes.cast(obj, ctypes.POINTER(ctypes.POINTER(pointer))).contents
+        return ctypes.WINFUNCTYPE(result, pointer, *types)(table[index])(obj, *args)
+
+    assert automation.CreateTypeLib2(3, str(path), ctypes.byref(library_object)) == 0
+    try:
+        integer, text = ctypes.c_int, ctypes.c_wchar_p
+        assert call(library_object, 4, integer, (text,), ("EngacerFixture",)) == 0
+        word = ctypes.c_uint16
+        assert call(library_object, 5, integer, (word, word), (10, 11)) == 0
+        assert call(library_object, 6, integer, (pointer,), (bytes([0x12]) + bytes(15),)) == 0
+        assert call(library_object, 3, integer, (text, integer, ctypes.POINTER(pointer)),
+                    ("FixtureRecord", 1, ctypes.byref(record))) == 0
+        assert call(library_object, 12, integer) == 0
+    finally:
+        if record:
+            call(record, 2, ctypes.c_uint)
+        call(library_object, 2, ctypes.c_uint)
+    return path.read_bytes()
 
 
 def provision_registry(volume, product, include_policy):
@@ -401,6 +431,7 @@ def main():
     try:
         for name in ("NoThreadCallbacks.dll", "ThreadCallbacks.dll", "ComFixture.dll"):
             volume.put(product + "/" + name, notify_dll)
+        volume.put(product + "/ComFixture.tlb", typelib_probe(out))
         volume.put(product + "/7z.exe", notify_app)
     finally:
         volume.close()
