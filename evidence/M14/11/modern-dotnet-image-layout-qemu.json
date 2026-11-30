@@ -1,0 +1,18 @@
+{
+  "passed": false,
+  "build_id": "45b996fd2a4df3fac47536e2f21e441a",
+  "iso_sha256": "c7997477d8d09dcba2ad200c24564bcf87e5c5aa2528b89e4a2c68cac4c68bce",
+  "framework_version": "8.0.34",
+  "apphost_sha256": "0cc6611aef8307500634050cf6697c7501a4c4fa7924b250cedc875256e9a051",
+  "hostfxr_sha256": "ebeab9f4bbd35a009d3850752cb1373d01b848cfcbde6ae91d6dc4f95020e8d0",
+  "crt_sha256": {
+    "ucrtbase.dll": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+    "vcruntime140.dll": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+    "vcruntime140_1.dll": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+    "msvcp140.dll": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca"
+  },
+  "windows_exit_status": 37,
+  "guest_exit_status": 3221225477,
+  "guest_message": "",
+  "guest_output": "Mapped original image: 7z.exe bytes=172032 source-fnv32=1040787655\nMapped original image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nRunning the original Windows executable in a protected process.\n\nMapped original image: hostfxr.dll bytes=376832 source-fnv32=1145507521\nUnavailable provider export: kernel32.dll!CompareStringEx\nUnavailable provider export: kernel32.dll!EnumSystemLocalesEx\nUnavailable provider export: kernel32.dll!GetDateFormatEx\nUnavailable provider export: kernel32.dll!GetTimeFormatEx\nUnavailable provider export: kernel32.dll!IsValidLocaleName\nUnavailable provider export: kernel32.dll!LCMapStringEx\nMapped original image: hostpolicy.dll bytes=417792 source-fnv32=3722838248\nMapped original image: coreclr.dll bytes=5095424 source-fnv32=3184944745\nUnavailable provider export: kernel32.dll!InitializeContext2\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: kernel32.dll!QueueUserAPC2\nUnavailable provider export: kernel32.dll!SetThreadDescription\nC++ exception image offsets: coreclr.dll+1464822 coreclr.dll+2399235 coreclr.dll+1645773 coreclr.dll+54428 coreclr.dll+404585 coreclr.dll+665615 coreclr.dll+665335 coreclr.dll+665098 coreclr.dll+665905 coreclr.dll+46601 coreclr.dll+46147 coreclr.dll+789721 coreclr.dll+651757 coreclr.dll+651196 coreclr.dll+833059 coreclr.dll+1009969\nUnwind consolidation callback RVA=1460256 target RVA=665098\nLow-address access violation image offsets: ucrtbase.dll+550740 ucrtbase.dll+657349 ucrtbase.dll+676504 coreclr.dll+1457505 coreclr.dll+1459523 coreclr.dll+1459624 coreclr.dll+1451621\nUnhandled exception code=3221225477 flags=0 parameters=2\nRegistered runtime crash module: mscordaccore.dll\nThe Windows process ended after an unhandled native exception.\n"
+}
