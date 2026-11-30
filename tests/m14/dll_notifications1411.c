@@ -1359,6 +1359,25 @@ static void check_flat_file_mapping(void){
        view[2]!='F'||view[3]!='T'||!UnmapViewOfFile((void *)view))ExitProcess(423);
 }
 typedef struct {unsigned type,state,accepted,exit_code,service_exit,checkpoint,wait_hint;} probe_service_status;
+static const uint16_t service_pipe[]=u"\\\\.\\pipe\\EngacerServiceFixture";
+static unsigned service_owner_signature(void){
+    uint16_t path[260];
+    unsigned length=GetModuleFileNameW(0,path,260);
+    if(!length||length>=260)ExitProcess(462);
+    while(length&&path[length-1]!=92)--length;
+    unsigned hash=2166136261u;
+    for(unsigned i=0;i<length;++i)hash=(hash^path[i])*16777619u;
+    return hash;
+}
+static void exchange_service_pipe(void){
+    Handle pipe=CreateFileW(service_pipe,0xc0000000u,0,0,3,0,0);
+    if(pipe==(Handle)-1)ExitProcess(463);
+    unsigned signature=0,count=0;
+    if(!WriteFile(pipe,"?",1,&count,0)||count!=1||
+       !ReadFile(pipe,&signature,sizeof(signature),&count,0)||count!=sizeof(signature)||
+       signature!=service_owner_signature()||!CloseHandle(pipe))ExitProcess(464);
+}
+
 static Handle service_stop_event;
 static void service_probe_handler(unsigned control){
     if(control==1)SetEvent(service_stop_event);
@@ -1372,14 +1391,23 @@ static void service_probe_main(unsigned argc,uint16_t **args){
     if(!register_handler||!report)ExitProcess(449);
     service_stop_event=CreateEventW(0,1,0,0);
     if(!service_stop_event)ExitProcess(454);
+    Handle pipe=CreateNamedPipeW(service_pipe,3,8,1,512,512,50,0);
+    if(pipe==(Handle)-1)ExitProcess(465);
     Handle status_handle=register_handler(args[0],service_probe_handler);
     probe_service_status status={.type=16,.state=4,.accepted=1};
     if(!status_handle||!report(status_handle,&status))ExitProcess(450);
+    if(!ConnectNamedPipe(pipe,0)&&GetLastError()!=535)ExitProcess(466);
+    unsigned count=0,signature=service_owner_signature();
+    char request=0;
+    if(!ReadFile(pipe,&request,1,&count,0)||count!=1||request!='?'||
+       !WriteFile(pipe,&signature,sizeof(signature),&count,0)||count!=sizeof(signature))
+        ExitProcess(467);
     static const char pass[]="M1411_PRIVATE_SCM_DISPATCH_PASS\n";
     unsigned bytes=0;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0))ExitProcess(443);
     if(WaitForSingleObject(service_stop_event,10000)!=0)ExitProcess(455);
     CloseHandle(service_stop_event);
+    CloseHandle(pipe);
     status.state=1;
     status.accepted=0;
     if(!report(status_handle,&status))ExitProcess(451);
@@ -1448,6 +1476,7 @@ static void check_service_registration(int persisted){
     if(status.state!=4)ExitProcess(453);
     if(start(reopened,0,0)||GetLastError()!=1056)ExitProcess(447);
     for(unsigned cycle=0;cycle<2;++cycle){
+        exchange_service_pipe();
         if(!control(reopened,1,&status)||status.state!=4)ExitProcess(456);
         for(unsigned i=0;i<100;++i){
             if(!query(reopened,&status))ExitProcess(457);
