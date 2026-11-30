@@ -1340,6 +1340,16 @@ static void check_private_com(void){
        parent!=from_registry||type_index)ExitProcess(406);
     ((void (*)(void *,void *))info_methods[19])(info,attributes);
     ((unsigned (*)(void *))library_methods[2])(parent);
+    int (*get_record)(void *,void **)=GetProcAddress(automation,(const char *)(uintptr_t)323);
+    void *record=0;
+    if(!get_record||get_record(info,&record)||!record)ExitProcess(408);
+    const void *const *record_methods=*(const void *const **)record;
+    void *value=((void *(*)(void *))record_methods[16])(record),*copy=0;
+    if(!value||((int (*)(void *,const void *,void **))record_methods[17])(record,value,&copy)||
+       !copy||copy==value||((int (*)(void *,void *))record_methods[18])(record,value)||
+       ((int (*)(void *,void *))record_methods[18])(record,copy)||
+       ((unsigned (*)(void *))record_methods[2])(record))ExitProcess(409);
+
     if(((unsigned (*)(void *))info_methods[2])(info))ExitProcess(407);
     if(((unsigned (*)(void *))library_methods[2])(from_registry)||
        ((unsigned (*)(void *))(*(const void *const **)direct)[2])(direct))ExitProcess(404);

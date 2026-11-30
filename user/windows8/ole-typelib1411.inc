@@ -86,6 +86,7 @@ static int MS typelib_query1411(typelib1411 *self,const void *iid,void **out){
 }
 static unsigned MS typelib_count1411(const typelib1411 *self){return self->metadata.type_count;}
 #include "ole-typeinfo1411.inc"
+#include "ole-record1411.inc"
 
 static const uint8_t *typelib_entry1411(const typelib1411 *self,unsigned index){
  const uint8_t *image=self->image;
