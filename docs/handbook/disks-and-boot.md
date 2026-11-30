@@ -71,6 +71,30 @@ paths on the disposable disk.
 
 ![Disk Utility after cancelling whole-disk erase](images/m1411/erase-cancelled.png)
 
+### Engine filesystem on the installed desktop
+
+The installed M14.11 Disk Utility shows an Engine filesystem format
+choice. On the tested aligned 512 MiB data disk it opened the review and
+then returned **The partition choice or size is invalid**. The installed
+environment lacks the separate native-format workspace used by the
+installer's Disk tools. Use the supported FAT32 path here.
+
+![Engine filesystem format review on the second disk](images/m1411/disk-native-format-review.png)
+
+![Installed Disk Utility refuses the Engine filesystem operation](images/m1411/disk-native-format-result.png)
+
+### Results after deletion and erase
+
+On a disposable disk, applying **Delete partition** removed the selected
+GPT entry and exposed the space as unallocated. Applying **Erase disk**
+cleared the disk's partition metadata and the disk appeared blank. These
+operations change access to the data. Use a separate data sanitization
+process if you need to overwrite it.
+
+![Unallocated space after deleting the data partition](images/m1411/disk-delete-complete.png)
+
+![Blank second disk after applying the erase review](images/m1411/disk-erase-complete.png)
+
 ## Review boot repair or a previous system
 
 Open **Update & Recovery**. **Repair boot files** verifies the current recovery
@@ -81,7 +105,7 @@ or cancellation. The example cancels the repair.
 
 **Previous system** needs a complete earlier recovery slot. If none is
 available, the app reports that no change was made. Keep your matching
-installation ISO available for [offline recovery](recovery.md).
+installation ISO available for offline recovery.
 
 ![Boot repair review before confirming](images/m1411/repair-boot-review.png)
 
@@ -126,3 +150,33 @@ The M14.11 QEMU and VMware installation tests used Secure Boot off.
 Physical USB boot and physical Secure Boot remain unverified.
 
 [Installation walkthrough and checksums](install-m1411.md)
+
+
+### Repair from the matching ISO
+
+1. Attach the matching release ISO and keep the installed disk attached.
+   Start the VM from the optical media. If it begins to hand off to the
+   installed system, press **Escape** during the recovery prompt to open Setup.
+2. On Welcome, choose **More startup options**, then **Recovery and details**.
+3. Choose **Repair boot files**, select the installed disk and proceed
+   to the review. Check the disk and operation before applying.
+4. Wait for **Recovery complete**. Shut down the VM, detach the ISO and
+   boot from the repaired installed disk.
+
+The test used the exact release ISO and an owned QEMU copy of the installed
+disk. It verified a successful maintenance operation, disk-only boot and
+the unchanged bytes of an existing document. **Update boot slot** and
+**Roll back boot slot** are separate choices. A rollback requires a
+complete earlier slot.
+
+![Expanded startup options on the M14.11 ISO](images/m1411/offline-startup-options.png)
+
+![Offline Recovery and details menu](images/m1411/offline-recovery-menu.png)
+
+![Choosing the target for offline boot-file repair](images/m1411/offline-repair-target.png)
+
+![Offline repair review for the selected drive](images/m1411/offline-repair-review.png)
+
+![Offline recovery reports Boot files verified](images/m1411/offline-repair-success.png)
+
+![The repaired installation boots from disk with no ISO](images/m1411/offline-repair-disk-only.png)

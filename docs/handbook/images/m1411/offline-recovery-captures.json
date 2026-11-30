@@ -1,0 +1,34 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "offline-startup-options": {
+      "screenshot": "offline-startup-options.png",
+      "sha256": "feeea560ef1ddb973134016189bb74e9dbe0ec3f30a7cfe8eb2c03cebf8ef2b0"
+    },
+    "offline-recovery-menu": {
+      "screenshot": "offline-recovery-menu.png",
+      "sha256": "775cc32c3c3a8ec39eea130e92e097abcf188cc5c2b6ff41028bcd252e7d3c56"
+    },
+    "offline-repair-target": {
+      "screenshot": "offline-repair-target.png",
+      "sha256": "58b30b16c3a315a3e5aa8d5a766c6419a34ed33cc3c8c0d178faf27f77f376c9"
+    },
+    "offline-repair-review": {
+      "screenshot": "offline-repair-review.png",
+      "sha256": "cf5d86797e9242e1e20748315425d857bb6d22863f86c2c53003363013917652"
+    },
+    "offline-repair-success": {
+      "screenshot": "offline-repair-success.png",
+      "sha256": "919abc29e121e92bd76b64d8b44817c925c96aa35bebb96295918497c2e04218"
+    },
+    "offline-repair-disk-only": {
+      "screenshot": "offline-repair-disk-only.png",
+      "sha256": "ae05caaf7d8cec00cf4600bda556e10b5e24f270a8d8bcff81f1092abbcfe7d7"
+    }
+  },
+  "passed": true,
+  "disk_only_boot": true,
+  "preserved_document_sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+}

@@ -92,6 +92,10 @@
           "Use the world clock, timer, stopwatch and alarm"
         ],
         [
+          "docs/handbook/devices-m1411.md",
+          "Inspect hardware, copy from USB and eject safely"
+        ],
+        [
           "docs/handbook/disks-and-boot.md",
           "Inspect disks, create a partition and verify boot"
         ],

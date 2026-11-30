@@ -1,0 +1,43 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "usb-hardware-inventory": {
+      "screenshot": "usb-hardware-inventory.png",
+      "sha256": "c66d4649399b3dd43db5e4ccd29bd5321c5ccde3b8c866e8485d6c13672183c9"
+    },
+    "usb-before-attach": {
+      "screenshot": "usb-before-attach.png",
+      "sha256": "389e47d0dfedf0cfd9343b3e02cb1041f897d85cb98695671f2128a41caf3394"
+    },
+    "usb-after-attach": {
+      "screenshot": "usb-after-attach.png",
+      "sha256": "5aa7487c554dbac9b186cba70411c281566edb455f5bb4f2724b4a5c5af7b8b2"
+    },
+    "usb-mounted-files": {
+      "screenshot": "usb-mounted-files.png",
+      "sha256": "46eba62b9b07bdc103834604749f32b12bae99fce5910b3995152ac8639937c4"
+    },
+    "usb-file-selected": {
+      "screenshot": "usb-file-selected.png",
+      "sha256": "682b63d70df5b083ae3e23e41e24cb848ef064d3827fc24954544300232fe716"
+    },
+    "usb-file-copied": {
+      "screenshot": "usb-file-copied.png",
+      "sha256": "1b8e8b60b11914b7c4ad901042f8f5e77be48f3b6d5ccafd7a7a6d99a5ed0770"
+    },
+    "usb-safe-to-unplug": {
+      "screenshot": "usb-safe-to-unplug.png",
+      "sha256": "7c9c137c49cd5dac793212346108ba8a934678db292481e114bf691d836a1494"
+    },
+    "usb-after-removal": {
+      "screenshot": "usb-after-removal.png",
+      "sha256": "b4922c769d5031068a7b27f6a63756b84cdcda21c6b0f225ee03460a25807205"
+    },
+    "usb-copy-in-downloads": {
+      "screenshot": "usb-copy-in-downloads.png",
+      "sha256": "04ea0e821243bbae795521522ef1c6df43b70a87e5b83cc446b11018542567f1"
+    }
+  }
+}

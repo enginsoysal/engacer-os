@@ -1,0 +1,23 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "disk-native-format-review": {
+      "screenshot": "disk-native-format-review.png",
+      "sha256": "ff56570466ba24715f2125b0b33ba0172cd83cd04342caf176bffabdffcaa3db"
+    },
+    "disk-native-format-result": {
+      "screenshot": "disk-native-format-result.png",
+      "sha256": "89be7c88f646b4e467c4ff674d4b0f6096af957eccca56ba58ec2ed88eca76b8"
+    },
+    "disk-delete-complete": {
+      "screenshot": "disk-delete-complete.png",
+      "sha256": "1dd55021e74f840767a496f230b58cad783adc1f5995a74f9f1644a5780ef24a"
+    },
+    "disk-erase-complete": {
+      "screenshot": "disk-erase-complete.png",
+      "sha256": "f7a244576449c936b305eb4d0675e60853dec0e33715f2f959b46e743a9e3a1a"
+    }
+  }
+}
