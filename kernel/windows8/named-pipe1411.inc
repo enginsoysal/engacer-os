@@ -1,25 +1,33 @@
 static int64_t named_pipe_open1411(unsigned operation,uint64_t argument){
  wpipe_named1411 request;
  if(user8(argument,&request,sizeof(request),0))return -998;
+ unsigned creating=operation==WPIPE_NAMED_CREATE1411;
  if(!request.name[0]||request.name[255]||request.inherit||request.access>3||
-    (request.mode!=0&&(operation!=WPIPE_NAMED_CREATE1411||
-                      (request.mode!=4&&request.mode!=6))))return -87;
+    (creating?(!request.instances||request.instances>255||request.first>1||
+               (request.mode!=0&&request.mode!=4&&request.mode!=6)):
+              (request.instances||request.first||request.mode)))return -87;
  const char *owner=spaces142[active_space142]->named_owner1410;
- unsigned found=PIPE_OBJECTS147,free_slot=PIPE_OBJECTS147;
+ unsigned found=PIPE_OBJECTS147,free_slot=PIPE_OBJECTS147,matching=0;
  for(unsigned i=0;i<PIPE_OBJECTS147;++i){
   const named_pipe1411 *pipe=named_pipes1411[i];
   if(!pipe){if(free_slot==PIPE_OBJECTS147)free_slot=i;continue;}
-  if(pipe->server&&equal8(pipe->owner,owner)&&equal8(pipe->name,request.name)){found=i;break;}
+  if(!pipe->server||!equal8(pipe->owner,owner)||!equal8(pipe->name,request.name))continue;
+  ++matching;
+  if(creating){
+   if(request.first||pipe->max_instances!=request.instances||
+      pipe->access!=request.access||pipe->message!=((request.mode&4)!=0))return -5;
+  }else if(found==PIPE_OBJECTS147&&!pipe->connected&&!pipe->client)found=i;
  }
- if(operation==WPIPE_NAMED_CREATE1411){
+ if(creating){
   if(!request.access)return -87;
-  if(found!=PIPE_OBJECTS147)return -5;
+  if(matching>=request.instances)return -231;
   if(free_slot==PIPE_OBJECTS147)return -8;
   named_pipe1411 *pipe=(void*)(uintptr_t)pipe_page147();
   if(!pipe)return -8;
   copy8(pipe->name,request.name,sizeof(pipe->name));
   copy8(pipe->owner,owner,sizeof(pipe->owner));
   pipe->access=request.access;
+  pipe->max_instances=request.instances;
   pipe->message=(request.mode&4)!=0;
   named_pipes1411[free_slot]=pipe;
   uint64_t handle=pipe_reference147(active_space142,free_slot,3,request.access,0);
@@ -30,9 +38,8 @@ static int64_t named_pipe_open1411(unsigned operation,uint64_t argument){
   named_pipes1411[free_slot]=0;pipe_free147(pipe);pipe_trim147(active_space142);
   return -8;
  }
- if(found==PIPE_OBJECTS147)return -2;
+ if(found==PIPE_OBJECTS147)return matching?-231:-2;
  named_pipe1411 *pipe=named_pipes1411[found];
- if(pipe->connected||pipe->client)return -231;
  if(operation==WPIPE_NAMED_WAIT1411)return 0;
  unsigned allowed=((pipe->access&1)<<1)|((pipe->access&2)>>1);
  if(!request.access||(request.access&~allowed))return -5;

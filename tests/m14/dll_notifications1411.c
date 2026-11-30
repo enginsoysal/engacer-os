@@ -669,6 +669,30 @@ static void check_pipe_transaction(void){
        !CloseHandle(client)||!DisconnectNamedPipe(server)||!CloseHandle(server))
         ExitProcess(225);
 }
+static void check_named_instances(void){
+    static const char name[]="\\\\.\\pipe\\engacer-named-instances";
+    static const uint16_t wide[]=u"\\\\.\\pipe\\engacer-named-instances";
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    Handle (*create)(const char *,unsigned,unsigned,unsigned,unsigned,unsigned,unsigned,const void *)=
+        GetProcAddress(kernel,"CreateNamedPipeA");
+    if(!create)ExitProcess(410);
+    Handle first=create(name,0x80003,0,2,512,512,50,0);
+    Handle second=create(name,3,0,2,512,512,50,0);
+    if(first==UINT64_MAX||second==UINT64_MAX||
+       create(name,0x80003,0,2,512,512,50,0)!=UINT64_MAX||GetLastError()!=5||
+       create(name,3,0,2,512,512,50,0)!=UINT64_MAX||GetLastError()!=231)ExitProcess(411);
+    Handle one=CreateFileW(wide,0xc0000000u,0,0,3,0,0);
+    Handle two=CreateFileW(wide,0xc0000000u,0,0,3,0,0);
+    if(one==UINT64_MAX||two==UINT64_MAX||CreateFileW(wide,0xc0000000u,0,0,3,0,0)!=UINT64_MAX||
+       GetLastError()!=231)ExitProcess(412);
+    unsigned bytes;
+    char byte;
+    if(!WriteFile(one,"a",1,&bytes,0)||!WriteFile(two,"b",1,&bytes,0)||
+       !ReadFile(first,&byte,1,&bytes,0)||bytes!=1||byte!='a'||
+       !ReadFile(second,&byte,1,&bytes,0)||bytes!=1||byte!='b')ExitProcess(413);
+    if(!CloseHandle(one)||!CloseHandle(two)||!CloseHandle(first)||!CloseHandle(second))
+        ExitProcess(414);
+}
 static void check_named_pipe(void) {
     static const uint16_t name[]=u"\\\\.\\pipe\\engacer-native-test-f0c11273";
     Handle server=CreateNamedPipeW(name,3,8,1,512,512,50,0);
@@ -1993,6 +2017,7 @@ void entry(void) {
     check_memory_notification();
     check_threadpool_timer();
     check_named_pipe();
+    check_named_instances();
     check_pipe_transaction();
     check_pipe_peek();
     check_virtual_lock();

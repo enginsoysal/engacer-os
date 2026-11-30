@@ -57,9 +57,11 @@ static HANDLE MS f_CreateNamedPipeW(const WCHAR *name,unsigned access,unsigned m
  (void)output;
  (void)input;
  (void)timeout;
- wpipe_named1411 request={.access=access&3u,.mode=mode&6u};
+ wpipe_named1411 request={.access=access&3u,.mode=mode&6u,.instances=instances,
+                          .first=(access&0x80000u)!=0};
  unsigned error=named_pipe_name1411(name,&request);
- if(!error&&(access&~0x80003u||mode&~14u||instances!=1||security))error=50;
+ if(!error&&(!instances||instances>255))error=87;
+ if(!error&&(access&~0x80003u||mode&~14u||security))error=50;
  if(error){last8(error);return UINT64_MAX;}
  int64_t status=pipe_api147(WPIPE_NAMED_CREATE1411,(uintptr_t)&request,0,0);
  return status<0?UINT64_MAX:(HANDLE)status;
