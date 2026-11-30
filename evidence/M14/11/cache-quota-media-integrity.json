@@ -1,0 +1,64 @@
+{
+  "passed": true,
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "source_commit": "1ff8140aafd128a777a675f7b54fe7e95dbde490",
+  "artifacts": {
+    "EngacerOS-M14STAGE11.iso": {
+      "size": 76371968,
+      "sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026"
+    },
+    "EngacerOS-M14STAGE11-usb.img": {
+      "size": 84934656,
+      "sha256": "72a853f01a1d0ea55a0b7ec85cb72a6423a0d2393634570bf70b883eb8909092"
+    },
+    "EngacerOS-M14STAGE11-kernel.elf": {
+      "size": 4432292,
+      "sha256": "437fed28169eefa4ffdb773d80a55322e4591249e278d2b8c32131480bc1e695"
+    },
+    "EngacerOS-M14STAGE11-kernel.map": {
+      "size": 450680,
+      "sha256": "e7bcbe21c9848c227596a5b81b9c143ae7dcade49ca2ad15bb552c20325fda03"
+    },
+    "EngacerOS-M14STAGE11-user.elf": {
+      "size": 68064,
+      "sha256": "c82c7f44394c65fbd9295a1b30d32e1684a243932ba7ffc9aa098c9b87de963f"
+    },
+    "EngacerOS-M14STAGE11-installed-kernel.elf": {
+      "size": 1737124,
+      "sha256": "a2c0bf27be3af0746621e7c532c5975f45f9adebba503fb370e3c3e9a37233a4"
+    },
+    "EngacerOS-M14STAGE11-installed-kernel.map": {
+      "size": 448518,
+      "sha256": "28ca9eba5066f466cac20a356e3fc6040be11018aca07e658a32ae5f4b5b7713"
+    },
+    "EngacerOS-M14STAGE11-editor.elf": {
+      "size": 8232,
+      "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+    },
+    "EngacerOS-M14STAGE11-calculator.elf": {
+      "size": 12976,
+      "sha256": "5193f62e9f16e90ad96905b6bc2e47152c9a524402c5db6f32c8f8e50e1af8a0"
+    },
+    "EngacerOS-M14STAGE11-calendar.elf": {
+      "size": 8232,
+      "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+    },
+    "EngacerOS-M14STAGE11-archives.elf": {
+      "size": 17068,
+      "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+    },
+    "EngacerOS-M14STAGE11-browser.elf": {
+      "size": 12639,
+      "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+    },
+    "EngacerOS-M14STAGE11-help.elf": {
+      "size": 8232,
+      "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+    },
+    "EngacerOS-M14STAGE11-VMware.zip": {
+      "size": 12481702,
+      "sha256": "929726c13df18778f888c82952b8f7a2d837611a94961df57d689e5d82af933b"
+    }
+  },
+  "embedded_iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026"
+}
