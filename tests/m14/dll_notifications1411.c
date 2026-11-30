@@ -1362,6 +1362,52 @@ static void check_dependency_graph(void){
         ExitProcess(487);
 }
 
+typedef int64_t (*dependency_window_proc)(Handle,unsigned,Handle,int64_t);
+static dependency_window_proc dependency_default_proc;
+static void (*dependency_quit)(int);
+static int64_t dependency_window_message(Handle window,unsigned message,Handle wp,int64_t lp){
+    if(message==0x202||(message==0x100&&wp==13)){
+        check_dependency_graph();
+        dependency_quit(0);
+        return 0;
+    }
+    return dependency_default_proc(window,message,wp,lp);
+}
+static void run_dependency_window(void){
+    typedef struct {
+        unsigned style;
+        dependency_window_proc proc;
+        int class_extra,window_extra;
+        Handle instance,icon,cursor,background;
+        const uint16_t *menu,*name;
+    } window_class;
+    typedef struct {Handle window;unsigned message,pad;Handle wp;int64_t lp;unsigned time;int x,y;unsigned reserved;} window_message;
+    Handle ui=LoadLibraryA("user32.dll");
+    Handle (*register_class)(const window_class *)=GetProcAddress(ui,"RegisterClassW");
+    Handle (*create_window)(unsigned,const uint16_t *,const uint16_t *,unsigned,
+        int,int,int,int,Handle,Handle,Handle,void *)=GetProcAddress(ui,"CreateWindowExW");
+    int (*get_message)(window_message *,Handle,unsigned,unsigned)=GetProcAddress(ui,"GetMessageW");
+    int64_t (*dispatch)(const window_message *)=GetProcAddress(ui,"DispatchMessageW");
+    int (*destroy)(Handle)=GetProcAddress(ui,"DestroyWindow");
+    dependency_default_proc=GetProcAddress(ui,"DefWindowProcW");
+    dependency_quit=GetProcAddress(ui,"PostQuitMessage");
+    window_class cls={.proc=dependency_window_message,.name=u"DependencyActivationFixture"};
+    if(!register_class||!create_window||!get_message||!dispatch||!destroy||
+       !dependency_default_proc||!dependency_quit||!register_class(&cls))ExitProcess(488);
+    Handle window=create_window(0,cls.name,u"Dependency activation fixture",0x10cf0000,
+        180,100,560,360,0,0,0,0);
+    if(!window)ExitProcess(489);
+    static const char ready[]="M1411_DEPENDENCY_WINDOW_READY\n";
+    unsigned bytes=0;
+    if(!WriteFile(GetStdHandle(-11),ready,sizeof(ready)-1,&bytes,0)||bytes!=sizeof(ready)-1)
+        ExitProcess(490);
+    window_message message;
+    int status;
+    while((status=get_message(&message,0,0,0))>0)dispatch(&message);
+    if(status<0||!destroy(window))ExitProcess(491);
+    ExitProcess(0);
+}
+
 static void check_flat_file_mapping(void){
     static const uint16_t name[]=u"C:\\Program Files\\7-Zip\\ComFixture.tlb";
     Handle execute_only=CreateFileW(name,0x20000000u,5,0,3,0x80,0);
@@ -2380,6 +2426,14 @@ static void check_top_level_filter(void){
 }
 
 void entry(void) {
+    static const uint16_t dependency_leaf[]=u"dependency-window.exe";
+    uint16_t image[260];
+    unsigned length=GetModuleFileNameW(0,image,260),units=sizeof(dependency_leaf)/sizeof(*dependency_leaf)-1;
+    if(length>=units&&length<260){
+        unsigned n=0;
+        while(n<units&&image[length-units+n]==dependency_leaf[n])++n;
+        if(n==units)run_dependency_window();
+    }
     broker_probe_dispatch();
     service_probe_dispatch();
     int service_mode=service_client_mode();

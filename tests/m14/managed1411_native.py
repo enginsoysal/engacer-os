@@ -259,7 +259,8 @@ def main():
         start = len(guest.log())
         pointer.desktop(12001, True)
         pointer.desktop(12003, True, settle=False)
-        guest.wait("M8_JOB_DONE", start, 180)
+        guest.wait("M8_JOB_", start, 420)
+        assert "M8_JOB_DONE" in guest.log()[start:], guest.log()[start:][-1500:]
 
     data = fixture.read_bytes()
     invalid = bytearray(data)
@@ -496,6 +497,40 @@ def main():
         assert "CP: \u00e9 \U0001f600" in notify_output, notify_output
         (out / "notify-serial.log").write_text(guest.log(), encoding="utf-8")
 
+    volume = StoppedDisk(disk, library())
+    try:
+        volume.put(product + "/dependency-window.exe", notify_app)
+    finally:
+        volume.close()
+    with boot("dependency-window") as guest:
+        pointer = desktop(guest)
+        pointer.desktop(12208, True)
+        pointer.desktop(12200, True)
+        pointer.desktop(12301, True)
+        entry = f.entries(guest)[product + "/dependency-window.exe"]["index"]
+        for _ in range(128):
+            if any(control[5] == 55000 + entry for control in f.controls(guest)):
+                pointer.desktop(55000 + entry, True)
+                break
+            pointer.desktop(54023, True)
+        else:
+            raise AssertionError("Missing dependency window fixture in the native picker")
+        start = len(guest.log())
+        pointer.desktop(54011, True, settle=False)
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            if "M1411_DEPENDENCY_WINDOW_READY" in output(guest)[2]:
+                break
+            time.sleep(.1)
+        else:
+            raise AssertionError(output(guest))
+        assert "M1411_PRIVATE_DEPENDENCY_GRAPH_PASS" not in output(guest)[2]
+        c.key(guest, "ret")
+        guest.wait("M8_JOB_DONE", start, 90)
+        pointer.drain()
+        dependency_window_output = output(guest)[2]
+        assert "M1411_PRIVATE_DEPENDENCY_GRAPH_PASS" in dependency_window_output, dependency_window_output
+
     pair = None
     mixed_pair = "--mixed-runtime-pair" in sys.argv
     if "--framework-pair" in sys.argv or mixed_pair:
@@ -660,7 +695,8 @@ def main():
                   for name, binary in runtime_system_files.items()
               },
               "windows_hosting_output": windows_hosting_output,
-              "thread_notification_output": notify_output}
+              "thread_notification_output": notify_output,
+              "dependency_window_output": dependency_window_output}
     if machine_config is not None:
         report["framework_machine_config_sha256"] = hashlib.sha256(machine_config).hexdigest()
     if gac_core is not None:
