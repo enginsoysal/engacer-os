@@ -1550,7 +1550,8 @@ static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){
  if(!separator){HANDLE found=pe8_named(text,&error,search);if(!found)last8(error);return found;}
  if(!nativepath8(name,path)){last8(126);return 0;}
  w8_file_info info;if(stat8(path,&info)){last8(126);return 0;}
- HANDLE found=search?pe8_load_search1411(path,&error,search):pe8_load(path,&error);
+ unsigned load_flags=search|(flags&8u);
+ HANDLE found=load_flags?pe8_load_search1411(path,&error,load_flags):pe8_load(path,&error);
  if(!found)last8(error);
  return found;
 }
