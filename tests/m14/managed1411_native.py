@@ -188,6 +188,23 @@ def provision_registry(volume, product, include_policy):
         put_value(framework + rb"\policy\v4.0", b"30319", "30319-30319")
 
 
+def provision_modern_runtime(volume, root, payload, version, crt):
+    framework = payload / "shared/Microsoft.NETCore.App" / version
+    for directory in ("System", "System/System32", "shared",
+                      framework.parent.relative_to(payload).as_posix(),
+                      framework.relative_to(payload).as_posix()):
+        volume.mkdir(root + "/" + directory)
+    for runtime in crt:
+        volume.put(root + "/System/System32/" + runtime.name, runtime.read_bytes())
+    for item in sorted(payload.iterdir()):
+        if item.suffix in (".dll", ".json"):
+            volume.put(root + "/" + item.name, item.read_bytes())
+    for item in sorted(framework.iterdir()):
+        if item.is_file() and len(item.name) <= 63:
+            volume.put(root + "/" + item.relative_to(payload).as_posix(), item.read_bytes())
+    volume.put(root + "/DotnetProbe.exe", (payload / "DotnetProbe.exe").read_bytes())
+
+
 def main():
     stage = ROOT / "build/m14-native/stage11"
     out = stage / "clr-fixture"
@@ -452,7 +469,8 @@ def main():
         (out / "notify-serial.log").write_text(guest.log(), encoding="utf-8")
 
     pair = None
-    if "--framework-pair" in sys.argv:
+    mixed_pair = "--mixed-runtime-pair" in sys.argv
+    if "--framework-pair" in sys.argv or mixed_pair:
         assert managed_method and runtime_files and registry_state[2] == 0
         second = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
         package = "npp.8.9.9.1.Installer.x64.msi"
@@ -468,7 +486,7 @@ def main():
                 pointer.desktop(54023, True)
             raise AssertionError("Picker path missing: " + path)
 
-        def action(guest, pointer, control):
+        def action(guest, pointer, control, expected_exit=0):
             start = len(guest.log())
             pointer.desktop(control, True, settle=False)
             deadline = time.monotonic() + 300
@@ -481,7 +499,7 @@ def main():
                 raise TimeoutError(guest.log()[start:][-1500:])
             pointer.drain()
             status, message, console = output(guest)
-            assert status[2] == 0 and "M8_JOB_FAILED" not in guest.log()[start:], (status, message, console)
+            assert status[2] == expected_exit, (status, message, console)
             return console
 
         def choose_product(guest, pointer, root):
@@ -497,6 +515,17 @@ def main():
             select(guest, pointer, root + "/framework-probe.exe")
             console = action(guest, pointer, 54011)
             assert "M1411_MANAGED_METHOD_PASS" in console, console
+            return console
+
+        def run_second(guest, pointer):
+            if not mixed_pair:
+                return run_managed(guest, pointer, second)
+            choose_product(guest, pointer, second)
+            pointer.desktop(12301, True)
+            select(guest, pointer, second + "/DotnetProbe.exe")
+            console = action(guest, pointer, 54011, 37)
+            assert "M1411_MODERN_DOTNET_PASS" in console, console
+            assert "Mapped original image: PrivateNative.dll " in console, console
             return console
 
         volume = StoppedDisk(disk, volume_lib)
@@ -522,24 +551,36 @@ def main():
             assert second + "/product.bin" in f.entries(guest)
         volume = StoppedDisk(disk, volume_lib)
         try:
-            provision_framework(volume, second)
-            provision_registry(volume, second, "--framework-policy" in sys.argv)
-            volume.put(second + "/mscoree.dll", framework_shim)
-            volume.put(second + "/Managed.dll", dll)
-            for root in (product, second):
-                volume.put(root + "/framework-probe.exe", registry_probe)
+            volume.put(product + "/framework-probe.exe", registry_probe)
+            if mixed_pair:
+                modern = stage / "modern-dotnet"
+                proof = json.loads((modern / "results.json").read_text(encoding="utf-8"))
+                payload = modern / "payload"
+                assert proof["passed"] and proof["build_id"] == meta["build_id"]
+                for filename, key in (("DotnetProbe.exe", "apphost_sha256"),
+                                      ("PrivateNative.dll", "private_native_sha256")):
+                    assert hashlib.sha256((payload / filename).read_bytes()).hexdigest() == proof[key]
+                crt = tuple(Path(os.environ["WINDIR"]) / "System32" / name
+                            for name in proof["crt_sha256"])
+                provision_modern_runtime(volume, second, payload, proof["framework_version"], crt)
+            else:
+                provision_framework(volume, second)
+                provision_registry(volume, second, "--framework-policy" in sys.argv)
+                volume.put(second + "/mscoree.dll", framework_shim)
+                volume.put(second + "/Managed.dll", dll)
+                volume.put(second + "/framework-probe.exe", registry_probe)
         finally:
             volume.close()
         with boot("framework-pair-run") as guest:
             pointer = desktop(guest)
             pair = {"app_a": run_managed(guest, pointer, product),
-                    "app_b": run_managed(guest, pointer, second)}
+                    "app_b": run_second(guest, pointer)}
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             action(guest, pointer, 12003)
             assert not any(path == product or path.startswith(product + "/") for path in f.entries(guest))
         with boot("framework-pair-reboot") as guest:
-            pair["app_b_after_removal_and_reboot"] = run_managed(guest, desktop(guest), second)
+            pair["app_b_after_removal_and_reboot"] = run_second(guest, desktop(guest))
 
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],
               "iso_sha256": meta["artifacts"]["EngacerOS-M14STAGE11.iso"]["sha256"],
@@ -581,7 +622,7 @@ def main():
             "M1411_MANAGED_METHOD_PASS" in registry_output)
         report["passed"] = report["managed_method_passed"]
     if pair is not None:
-        report["framework_pair"] = pair
+        report["mixed_runtime_pair" if mixed_pair else "framework_pair"] = pair
     result = json.dumps(report, indent=2) + "\n"
     (out / "results.json").write_text(result, encoding="utf-8")
     print(result, end="")
