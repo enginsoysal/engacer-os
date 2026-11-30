@@ -1152,6 +1152,25 @@ static void check_private_com(void){
        !CloseHandle(events[0])||!CloseHandle(events[1]))ExitProcess(370);
     uninitialize();
     check_initialize_spy(ole,initialize,uninitialize);
+    static const uint8_t threading_iid[16]={0xce,1,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+    int (*get_context)(const void *,void **)=GetProcAddress(ole,"CoGetObjectContext");
+    void *context=0,*again=0;
+    if(!get_context||get_context(threading_iid,&context)!=(int)0x800401f0u||
+       context||initialize(0,0)||get_context(threading_iid,&context)||!context||
+       get_context(threading_iid,&again)||again!=context)ExitProcess(383);
+    const void *const *context_methods=*(const void *const **)context;
+    int (*get_type)(void *,unsigned *)=(void *)context_methods[3];
+    unsigned apartment_type=0;
+    uint8_t logical_id[16]={0x14,0x11},returned_id[16];
+    if(get_type(context,&apartment_type)||apartment_type!=1||
+       ((int (*)(void *,const void *))context_methods[6])(context,logical_id)||
+       ((int (*)(void *,void *))context_methods[5])(context,returned_id)||
+       returned_id[0]!=0x14||returned_id[1]!=0x11)ExitProcess(384);
+    ((unsigned (*)(void *))context_methods[2])(again);
+    uninitialize();
+    if(get_type(context,&apartment_type)!=(int)0x80010108u||
+       ((unsigned (*)(void *))context_methods[2])(context))ExitProcess(385);
+
     int (*create_guid)(void *)=GetProcAddress(ole,"CoCreateGuid");
     uint8_t guid[16];
     if(!create_guid||create_guid(0)!=(int)0x80070057u)ExitProcess(379);

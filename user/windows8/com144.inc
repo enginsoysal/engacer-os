@@ -1,8 +1,11 @@
 /* Selected native apartment/target lifetime. RPC, class activation and drag loops remain separate. */
-typedef struct apartment144 {struct apartment144*next;unsigned thread,model,count,ole;} apartment144;
+typedef struct apartment144 {struct apartment144*next;unsigned thread,model,count,ole,type;struct com_thread_context1411 *context;} apartment144;
 static apartment144*apartments144;static lock142 apartment_lock144;static unsigned thread_cleanup144[16];
 static apartment144 *apartment_find144(unsigned thread){for(apartment144*p=apartments144;p;p=p->next)if(p->thread==thread)return p;return 0;}
-static int apartment_initialize144(void*reserved,unsigned flags){if(reserved||(flags&~14u))return(int)0x80070057u;unsigned thread=tid142(),model=flags&2;lock_enter142(&apartment_lock144);apartment144*p=apartment_find144(thread);if(p&&p->model!=model){lock_leave142(&apartment_lock144);return(int)0x80010106u;}if(p&&p->count==4096){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}int previous=p!=0;if(!p){p=calloc8(1,sizeof(*p));if(!p){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}p->thread=thread;p->model=model;p->next=apartments144;apartments144=p;}++p->count;lock_leave142(&apartment_lock144);return previous;}
+static int apartment_initialize144(void*reserved,unsigned flags){if(reserved||(flags&~14u))return(int)0x80070057u;unsigned thread=tid142(),model=flags&2;lock_enter142(&apartment_lock144);apartment144*p=apartment_find144(thread);if(p&&p->model!=model){lock_leave142(&apartment_lock144);return(int)0x80010106u;}if(p&&p->count==4096){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}int previous=p!=0;if(!p){p=calloc8(1,sizeof(*p));if(!p){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}p->thread=thread;p->model=model;p->type=model?3:1;
+ if(model)for(apartment144 *active=apartments144;active;active=active->next)
+  if(active->model){p->type=0;break;}
+ p->next=apartments144;apartments144=p;}++p->count;lock_leave142(&apartment_lock144);return previous;}
 #ifdef ENGINE_M14
 #include "com-spy1411.inc"
 static int MS f_CoCreateGuid(void *out){
@@ -15,6 +18,9 @@ static int MS f_CoCreateGuid(void *out){
  return 0;
 }
 
+#include "com-context1411.inc"
+#else
+static void apartment_free144(apartment144 *apartment){free8(apartment);}
 #endif
 static int MS f_CoInitializeEx(void *reserved,unsigned flags){
 #ifdef ENGINE_M14
@@ -66,7 +72,7 @@ static int MS f_CoWaitForMultipleHandles(unsigned flags,unsigned timeout,unsigne
 static int MS f_CoInitialize(void*reserved){return f_CoInitializeEx(reserved,2);}
 static void drop_release144(ui_window_runtime144*w){lock_enter142(&ui_lock144);void*object=w->drop_target;unsigned pending=w->drop_pending;w->drop_target=0;w->drop_pending=0;lock_leave142(&ui_lock144);if(object&&!pending){void**vtable=*(void***)object;((unsigned(MS*)(void*))vtable[2])(object);}}
 static void apartment_targets144(unsigned thread){for(;;){ui_window_runtime144*chosen=0;lock_enter142(&ui_lock144);for(ui_window_runtime144*w=ui_runtime_windows144;w;w=w->next)if(w->thread==thread&&w->drop_target&&!w->drop_pending){chosen=w;break;}lock_leave142(&ui_lock144);if(!chosen)break;drop_release144(chosen);}}
-static void apartment_uninitialize144(void){unsigned thread=tid142();lock_enter142(&apartment_lock144);apartment144*p=apartment_find144(thread);unsigned removed=0;if(p&&p->count&&!--p->count){apartment144**link=&apartments144;while(*link&&*link!=p)link=&(*link)->next;if(*link)*link=p->next;free8(p);removed=1;}lock_leave142(&apartment_lock144);if(removed)apartment_targets144(thread);}
+static void apartment_uninitialize144(void){unsigned thread=tid142();lock_enter142(&apartment_lock144);apartment144*p=apartment_find144(thread);unsigned removed=0;if(p&&p->count&&!--p->count){apartment144**link=&apartments144;while(*link&&*link!=p)link=&(*link)->next;if(*link)*link=p->next;apartment_free144(p);removed=1;}lock_leave142(&apartment_lock144);if(removed)apartment_targets144(thread);}
 static void MS f_CoUninitialize(void){
 #ifdef ENGINE_M14
  unsigned slot=tid142()&255;
@@ -102,5 +108,5 @@ static void cleanup_thread144(void){unsigned thread=tid142(),slot=thread&255;if(
  for(unsigned i=0;i<8;++i)spies->entries[i].cookie=0;
  spy_collect1411(spies);
 #endif
- lock_enter142(&apartment_lock144);apartment144**link=&apartments144;while(*link){apartment144*p=*link;if(p->thread==thread){*link=p->next;free8(p);break;}link=&p->next;}lock_leave142(&apartment_lock144);thread_cleanup144[slot]=0;
+ lock_enter142(&apartment_lock144);apartment144**link=&apartments144;while(*link){apartment144*p=*link;if(p->thread==thread){*link=p->next;apartment_free144(p);break;}link=&p->next;}lock_leave142(&apartment_lock144);thread_cleanup144[slot]=0;
 }
