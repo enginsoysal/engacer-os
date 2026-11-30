@@ -1,0 +1,47 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "terminal-volume": {
+      "screenshot": "terminal-volume.png",
+      "sha256": "8270868796135ddccdd8af192d2ced56db46d658c64a9d3e3c520634e37d9d64"
+    },
+    "terminal-list": {
+      "screenshot": "terminal-list.png",
+      "sha256": "627aa2e3ca122ed8d5da8fcc6a1595fd584aa4e79126d4f1040f9afeff1704f3"
+    },
+    "terminal-write-sample": {
+      "screenshot": "terminal-write-sample.png",
+      "sha256": "8cf28ca8b950d580d6293037342615458cc6ae8e02e51bc8a5bdb13b31fafbf1"
+    },
+    "terminal-read-sample": {
+      "screenshot": "terminal-read-sample.png",
+      "sha256": "ccf3f91e1c818c5c36789c6c7d609d0e9e582f66010fb1fb3fe1da0c23450742"
+    },
+    "terminal-remove-sample": {
+      "screenshot": "terminal-remove-sample.png",
+      "sha256": "5f84ea147fae3b3b2fabebef2b9a0dc2a17a60c02cc695b032030eb57e32287d"
+    },
+    "terminal-missing-sample": {
+      "screenshot": "terminal-missing-sample.png",
+      "sha256": "b7fdf70e84da5ec9ff5c93186b951f667fa4c5b65655ccb8a5f0f64e16b55572"
+    },
+    "terminal-cleared": {
+      "screenshot": "terminal-cleared.png",
+      "sha256": "5c99897528270356d2234119e30436a7b917845a274367cd033a5605f18b94ff"
+    },
+    "monitor-isolation-test": {
+      "screenshot": "monitor-isolation-test.png",
+      "sha256": "b578cd674416ddefecabe04553a1572cefa11a28809f9fd6a562a158ffd44db9"
+    },
+    "monitor-budget-limited": {
+      "screenshot": "monitor-budget-limited.png",
+      "sha256": "93bf6b0573fe08a8bf4d4af6aeeedb73df4b1a4e48c2925f29d331a381deb813"
+    },
+    "monitor-budget-restored": {
+      "screenshot": "monitor-budget-restored.png",
+      "sha256": "7d8c99df0980db5a2ed2c86913ed0b274cc8dbf7f942c2f4418090c3d8781e94"
+    }
+  }
+}

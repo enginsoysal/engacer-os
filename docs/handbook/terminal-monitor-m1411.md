@@ -23,6 +23,37 @@ command. Type help.** and returns to the prompt.
 
 ![M14.11 Terminal after an unknown command](images/m1411/terminal-unknown.png)
 
+## Inspect the volume and a disposable file
+
+Run **volume** for allocation figures and **ls** for the native listing.
+The listing can be longer than the viewport. In this example the
+Terminal writes a short disposable file, reads it back and removes it.
+
+```text
+volume
+ls
+write /Users/Owner/Documents/TerminalSample.txt Sample text
+cat /Users/Owner/Documents/TerminalSample.txt
+rm /Users/Owner/Documents/TerminalSample.txt
+```
+
+After removal, repeating **cat** reports the missing file. The **Clear**
+button resets the transcript to a fresh prompt.
+
+![Volume capacity and usage in the Terminal](images/m1411/terminal-volume.png)
+
+![Native volume entries printed by ls](images/m1411/terminal-list.png)
+
+![Writing a disposable sample returns status zero](images/m1411/terminal-write-sample.png)
+
+![Terminal displays the text read back from the sample](images/m1411/terminal-read-sample.png)
+
+![Removing the disposable sample](images/m1411/terminal-remove-sample.png)
+
+![Reading the removed path reports that the file is missing](images/m1411/terminal-missing-sample.png)
+
+![The prompt after Clear](images/m1411/terminal-cleared.png)
+
 ## Read System Monitor
 
 Open **System Monitor** from Start. Record the version and build identifier
@@ -38,5 +69,15 @@ budget**, or close System Monitor. For ordinary inspection, you can simply
 read the counters.
 
 ![System Monitor showing the M14.11 build and native counters](images/m1411/monitor-resources.png)
+
+In the QEMU release guest **Test app isolation** completed its five
+fault checks. **Limit new app memory** changed the action to
+**Restore memory budget**. Restore returned it to the normal state.
+
+![M14.11 System Monitor after the built-in isolation test](images/m1411/monitor-isolation-test.png)
+
+![The test memory budget is active](images/m1411/monitor-budget-limited.png)
+
+![System Monitor after restoring the budget](images/m1411/monitor-budget-restored.png)
 
 [Built-in apps](gallery-m1411.md) · [Disks and boot](disks-and-boot.md)
