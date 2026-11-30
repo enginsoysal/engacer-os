@@ -108,6 +108,41 @@ static unsigned installer_remove_authority1410(void){
 }
 static int equal8(const char*,const char*);
 static unsigned exe_image_pinned148(const char*path){for(unsigned i=0;i<SPACES142;++i){private_space142*s=spaces142[i];if(s&&s->exe_context148&&s->image_pin148&&process_objects142[s->object].live&&s->image_pin148<=V6_ENTRIES&&equal8(path,m6_volume()->entries[s->image_pin148-1].path))return 1;}return 0;}
+/* Count allocated pages and directory entries by product across all profiles. */
+#define ASSEMBLY_CACHE_PAGES1411 (64u * 1024u * 1024u / 4096u)
+#define ASSEMBLY_CACHE_ENTRIES1411 128u
+#define ASSEMBLY_PRODUCT_LENGTH1411 (sizeof("/Applications/Windows/") - 1 + 38u)
+static unsigned assembly_path1411(const char *path){
+ const char base[]="/Applications/Windows/", cache[]="/.Engacer/Assembly";
+ unsigned end=ASSEMBLY_PRODUCT_LENGTH1411+sizeof(cache)-1;
+ if(memcmp(path,base,sizeof(base)-1)||
+    memcmp(path+ASSEMBLY_PRODUCT_LENGTH1411,cache,sizeof(cache)-1))return 0;
+ return !path[end]||path[end]=='/';
+}
+static unsigned assembly_quota1411(const v6_entry *current,const v6_entry *pending){
+ for(unsigned i=0;i<V6_ENTRIES;++i){
+  const v6_entry *entry=pending+i,*old=current+i;
+  if(!entry->kind||!memcmp(entry,old,sizeof(*entry))||!assembly_path1411(entry->path))continue;
+  if(old->kind&&!memcmp(old->path,entry->path,ASSEMBLY_PRODUCT_LENGTH1411)&&
+     assembly_path1411(old->path)&&entry->size<=old->size)continue;
+  uint64_t pages=0,old_pages=0;
+  unsigned entries=0,old_entries=0;
+  for(unsigned j=0;j<V6_ENTRIES;++j){
+   const v6_entry *next=pending+j,*previous=current+j;
+   if(next->kind&&!memcmp(next->path,entry->path,ASSEMBLY_PRODUCT_LENGTH1411)&&
+      assembly_path1411(next->path)){
+    pages+=next->size/4096+(next->size%4096!=0);++entries;
+   }
+   if(previous->kind&&!memcmp(previous->path,entry->path,ASSEMBLY_PRODUCT_LENGTH1411)&&
+      assembly_path1411(previous->path)){
+    old_pages+=previous->size/4096+(previous->size%4096!=0);++old_entries;
+   }
+  }
+  if((pages>ASSEMBLY_CACHE_PAGES1411&&pages>old_pages)||
+     (entries>ASSEMBLY_CACHE_ENTRIES1411&&entries>old_entries))return V6_FULL;
+ }
+ return 0;
+}
 /* A reviewed image lease protects its actual table entry without a duplicate
  * installer cache or a larger resident table. Bind it only in the EXE broker. */
 static unsigned exe_volume_guard148(v6_volume*volume,const char*path,const v6_entry*pending){
@@ -117,7 +152,7 @@ static unsigned exe_volume_guard148(v6_volume*volume,const char*path,const v6_en
   if(pending){if(memcmp(volume->entries+index,pending+index,sizeof(v6_entry)))return V6_BUSY;}
   else if(!path||equal8(path,volume->entries[index].path))return V6_BUSY;
  }
- return 0;
+ return pending?assembly_quota1411(volume->entries,pending):0;
 }
 #endif
 #define created_root8 (spaces142[active_space142]->created_root)

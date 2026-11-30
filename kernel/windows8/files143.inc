@@ -62,7 +62,8 @@ static void file_modified143(file_object143*object){if(!metadata_scope148(object
 static unsigned file_flush143(file_object143*object){
  if(!object->dirty)return file_flush_metadata143(object);const v6_entry*entry=find8(object->path);
  if((entry&&!object->existed)||(!entry&&object->existed)||(entry&&(entry->kind!=1||entry->crc!=object->crc)))return 1117;
- if(v6_put(m6_volume(),object->path,object->size,file_source143,object))return 1117;
+ unsigned status=v6_put(m6_volume(),object->path,object->size,file_source143,object);
+ if(status)return status==V6_FULL?112:1117;
  entry=find8(object->path);if(!entry)return 1117;object->existed=1;object->crc=entry->crc;object->backing_size=object->size;object->dirty=0;object->staged=0;file_clear_dirty143(object);return file_flush_metadata143(object);
 }
 static unsigned file_object_slot143(const char*path){for(unsigned i=0;i<FILE_OBJECTS143;++i)if(file_objects143[i]&&equal8(file_objects143[i]->path,path))return i;return FILE_OBJECTS143;}
