@@ -47,7 +47,8 @@ def runtime(work, tools, common):
                  '-mcmodel=large', '-fno-pic', '-fno-pie', '-fno-asynchronous-unwind-tables',
                  '-DMSPACK_NO_DEFAULT_SYSTEM', '-DSIZEOF_OFF_T=8', '-DDEBUG=0',
                  '-I', ROOT / 'third_party/libmspack-port', '-I', ROOT / 'third_party/libmspack',
-                 '-I', ROOT / 'user/windows8', '-c', source, '-o', obj])
+                 '-I', ROOT / 'user/windows8', '-c', source, '-o', obj],
+                timeout=180 if name == 'api' else None)
         objects.append(obj)
     for source in dependencies:
         obj = work / ('windows8-' + Path(source).stem + '.o')
