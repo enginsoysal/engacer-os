@@ -46,6 +46,62 @@ static int com_private_string1411(HANDLE key,const WCHAR *name,WCHAR *out,unsign
  return 13;
 }
 
+static int com_parse_guid1411(const WCHAR *text,uint8_t guid[16]){
+ static const uint8_t order[]={3,2,1,0,5,4,7,6,8,9,10,11,12,13,14,15};
+ if(wlen8(text)!=38||*text++!='{')return 0;
+ for(unsigned i=0;i<16;++i){
+  if((i==4||i==6||i==8||i==10)&&*text++!='-')return 0;
+  unsigned byte=0;
+  for(unsigned j=0;j<2;++j){
+   unsigned digit=lower8(*text++);
+   if(digit>='0'&&digit<='9')digit-='0';
+   else if(digit>='a'&&digit<='f')digit=digit-'a'+10;
+   else return 0;
+   byte=(byte<<4)|digit;
+  }
+  guid[order[i]]=(uint8_t)byte;
+ }
+ return *text=='}';
+}
+
+static int MS f_CLSIDFromProgID(const WCHAR *program_id,void *out){
+ static const WCHAR prefix[]=u"Software\\Classes\\";
+ static const WCHAR suffix[]=u"\\CLSID";
+ const int invalid=(int)0x800401f3u;
+ if(!shell_access148(out,16,1))return (int)0x80070057u;
+ memset(out,0,16);
+ if(!program_id)return invalid;
+ WCHAR key[128];
+ unsigned used=sizeof(prefix)/sizeof(*prefix)-1;
+ memcpy(key,prefix,used*sizeof(*key));
+ unsigned units=0;
+ for(;units<64;++units){
+  if(!shell_access148(program_id+units,sizeof(*program_id),0))return invalid;
+  WCHAR ch=program_id[units];
+  if(!ch)break;
+  if(ch=='\\'||ch=='/')return invalid;
+  key[used++]=ch;
+ }
+ if(!units||units==64)return invalid;
+ memcpy(key+used,suffix,sizeof(suffix));
+ const HANDLE roots[]={0x80000001u,0x80000002u};
+ for(unsigned i=0;i<2;++i){
+  HANDLE opened=0;
+  int error=f_RegOpenKeyExW(roots[i],key,0,1,&opened);
+  if(error==2||error==3)continue;
+  if(error)return (int)(0x80070000u|error);
+  WCHAR value[39];
+  uint8_t guid[16];
+  error=com_private_string1411(opened,u"",value,39);
+  f_RegCloseKey(opened);
+  if(error||!com_parse_guid1411(value,guid))return invalid;
+  memcpy(out,guid,sizeof(guid));
+  return 0;
+ }
+ /* Legacy OLE 1 class synthesis is not provided by this runtime. */
+ return invalid;
+}
+
 static int com_private_class_object1411(const void *clsid,const void *iid,void **out,unsigned model){
  HANDLE key=0;
  int error=com_private_class_key1411(clsid,&key);

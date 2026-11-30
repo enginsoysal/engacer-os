@@ -1117,6 +1117,16 @@ static void check_private_com(void){
     const void *const *methods=*(const void *const **)object;
     if(((unsigned (*)(void *))methods[3])(object)!=0x1411||
        ((unsigned (*)(void *))methods[2])(object))ExitProcess(336);
+    static const uint16_t progid_key[]=u"Software\\Classes\\Engacer.Fixture.1\\CLSID";
+    static const uint16_t class_string[]=u"{00112233-4455-6677-8899-AABBCCDDEEFF}";
+    static const uint8_t expected_clsid[]={0x33,0x22,0x11,0,0x55,0x44,0x77,0x66,
+                                          0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff};
+    int (*resolve_progid)(const uint16_t *,void *)=GetProcAddress(ole,"CLSIDFromProgID");
+    uint8_t resolved_clsid[16];
+    if(!resolve_progid||reg_create(0x80000001u,progid_key,0,0,0,2,0,&key,0)||
+       reg_set(key,u"",0,1,class_string,sizeof(class_string))||reg_close(key)||
+       resolve_progid(u"Engacer.Fixture.1",resolved_clsid))ExitProcess(381);
+    for(unsigned i=0;i<16;++i)if(resolved_clsid[i]!=expected_clsid[i])ExitProcess(382);
     static const uint16_t typelib_key[]=u"Software\\Classes\\TypeLib\\{00000012-0000-0000-0000-000000000000}\\a.b\\0\\win64";
     Handle automation=LoadLibraryA("oleaut32.dll");
     int (*typelib)(const void *,uint16_t,uint16_t,unsigned,uint16_t **)=
