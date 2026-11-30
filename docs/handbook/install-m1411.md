@@ -25,30 +25,81 @@ asked. The starter includes a blank SATA virtual disk and the matching ISO.
 disk and mount the ISO as its optical drive. The tested VM profiles used Secure
 Boot off. Keep the installation on a virtual disk you can erase.
 
-![Engacer OS setup welcome screen](../../evidence/M14/11/vmware-visual/welcome.png)
+![Stock M14.11 setup welcome screen](images/m1411/setup-stock-welcome.png)
 
-## 3. Complete setup
+## 3. Complete all eight setup pages
 
-1. Start the VM from the ISO and select **Next** at Welcome.
-2. Choose keyboard and display size, then select the blank virtual disk.
-3. Review the optional apps and appearance.
-4. Check the disk name and erase confirmation on the review screen. Setup
-   erases the selected disk. Continue only when it is your disposable VM disk.
-5. Wait for setup to finish and restart into the installed desktop.
+### Welcome
 
-![Keyboard and display-size options during setup](images/m1411/keyboard.png)
+Choose **Next** for the guided installation. **More startup options**
+opens the alternate startup and recovery choices. Keep the intended virtual
+disk and the matching ISO attached.
 
-![Optional native apps in setup](images/m1411/apps.png)
+### Keyboard and display size
 
-![Disk review screen before committing the installation](images/m1411/review.png)
+Choose the keyboard layout and a readable interface size. Check the preview
+and continue. You can change these settings from the installed desktop.
+
+![M14.11 setup keyboard and display-size controls](images/m1411/setup-stock-input.png)
+
+### Choose a disk
+
+Check the model and capacity. Select the row for your disposable SATA/AHCI
+disk and wait for **Selected - ready for setup**. **Disk tools** opens
+storage tools if you need to inspect the available disks. Selecting a disk
+here prepares the next steps.
+
+![M14.11 setup lists installation targets](images/m1411/setup-stock-disk.png)
+
+![Disposable SATA disk selected and ready for setup](images/m1411/setup-stock-disk-selected.png)
+
+### Your apps
+
+Review the list and choose which optional native apps to include.
+Required apps stay available. Software Manager can restore an optional
+app from the offline package cache.
+
+![M14.11 setup optional applications](images/m1411/setup-stock-apps.png)
+
+### Your style
+
+Enter a local account name of up to 31 characters. The field accepts letters,
+numbers, hyphen and underscore. Choose an accent, light or dark windows, and
+a wallpaper. The setup preview reflects your choices.
+
+![M14.11 setup account and appearance](images/m1411/setup-stock-style.png)
+
+### Review
+
+Confirm the disk model and capacity against the virtual disk you intend
+to erase. Read the whole-disk erase statement and check the account and
+appearance summary. Go back to change a selection before choosing
+**Install**.
+
+![M14.11 installation review before any erase action](images/m1411/setup-stock-review.png)
+
+### Installing
+
+Keep the disk connected while setup writes and verifies the installation.
+Wait for the Ready page.
+
+![M14.11 writing the installation to the virtual disk](images/m1411/setup-stock-installing.png)
+
+### Ready
+
+After **Installation verified** appears, choose **Restart to Engacer OS**.
+The boot disk stays connected for this restart. The matching ISO can remain
+attached for the first start.
+
+![M14.11 installation verified and ready to restart](images/m1411/setup-stock-ready.png)
+
+![Installed M14.11 desktop reached from the setup restart](images/m1411/setup-stock-first-start.png)
 
 ## 4. Verify boot from the installed disk
 
 After the desktop appears, shut down the VM, disconnect the ISO and start it
 again with its SATA disk attached. The desktop should appear without the setup
 wizard. Keep the ISO available if you need to repeat setup on a new blank disk.
-
-![Completion screen with the restart control](images/m1411/finish.png)
 
 ![Installed desktop after the second disk-only boot](../../evidence/M14/11/vmware-visual/disk-only-2.png)
 

@@ -36,7 +36,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 
 | Area | Screens and tasks to document | Current guide or evidence |
 | --- | --- | --- |
-| Setup and boot | Verify download, configure VM, start ISO, each setup screen, erase review, restart, disk-only boot, troubleshooting | [Installation](install-m1411.md), [Disks and boot](disks-and-boot.md). M14.11 screenshots published for the main path. |
+| Setup and boot | Verify download, configure VM, start ISO, each setup screen, erase review, restart, disk-only boot, troubleshooting | [Installation](install-m1411.md), [Disks and boot](disks-and-boot.md). All eight setup pages and first desktop are captured, including a real in-progress installation. The setup recovery menu, refused targets and install failure paths need additional captures. |
 | Desktop shell | First start, Start menu and search, taskbar, tray, window controls, keyboard, dialogs and power | [Desktop walkthrough](use-m1411.md). M14.11 Start, first start, maximizing and restoring a window are illustrated. [Start, tray and power](shell-m1411.md) adds customization, Quick settings, USB, tray Calendar and the restart review. Window menus, applied customization and blocked power states remain. |
 | Display and accessibility | Scale, text, contrast, keyboard focus, motion, themes, wallpaper, screensaver and device profiles | [Accessibility](accessibility-m1216.md), [Settings](settings-m1311.md). More M14.11 overview is in the gallery. Task captures pending. |
 | Device and storage handling | USB media, audio, disk identification, safe removal, hotplug and failures | [VMware storage](vmware-storage.md), [Disks and boot](disks-and-boot.md). More M14.11 overview is in the gallery. Task captures pending. |

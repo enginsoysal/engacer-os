@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "captures": {
+    "setup-stock-welcome": {
+      "screenshot": "setup-stock-welcome.png",
+      "sha256": "f7fee40913adc400adf57667903a5d346878c41011b14ee216241fbeec2f7c25"
+    },
+    "setup-stock-input": {
+      "screenshot": "setup-stock-input.png",
+      "sha256": "10331b62dac510adac6f1700a59a3d289be3c03accfaa0ccb0bbe3be68ed1b8d"
+    },
+    "setup-stock-disk": {
+      "screenshot": "setup-stock-disk.png",
+      "sha256": "9ee9fcb9b63b2293253eba1c104cf7c3eefa5bf15a2f7db9dcc8190fb6e72069"
+    },
+    "setup-stock-disk-selected": {
+      "screenshot": "setup-stock-disk-selected.png",
+      "sha256": "505a82b879481abc516542de5adc107881972b68826aae6684bf3d5de8d4707a"
+    },
+    "setup-stock-apps": {
+      "screenshot": "setup-stock-apps.png",
+      "sha256": "8619715f6a83f7fe5d710deb83564cc250a41e30ccc1ba0835c13692b520b1c7"
+    },
+    "setup-stock-style": {
+      "screenshot": "setup-stock-style.png",
+      "sha256": "e5b180182db81f0c982253ab951cc368bcbae60ded25a73d86c903358e367efa"
+    },
+    "setup-stock-review": {
+      "screenshot": "setup-stock-review.png",
+      "sha256": "2649be58d8e3689ed0f0aab695d353f92ff5a2f3ee05a745c1f8d931686bc759"
+    },
+    "setup-stock-installing": {
+      "screenshot": "setup-stock-installing.png",
+      "sha256": "c7674f92640b352cc513d30c40ff7d608ac849caa144556c3719a25962233440"
+    },
+    "setup-stock-ready": {
+      "screenshot": "setup-stock-ready.png",
+      "sha256": "0d5881158fc25d480ccdf0e98f9b2bcde97685a5ec526ff136b2c56bfdb5524d"
+    },
+    "setup-stock-first-start": {
+      "screenshot": "setup-stock-first-start.png",
+      "sha256": "1bb9f36ed6f1d9ffe8846c97fcc14d363956fe6b7ef2663b5c021ea6427e3587"
+    }
+  }
+}
