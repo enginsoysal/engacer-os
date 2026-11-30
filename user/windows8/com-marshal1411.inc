@@ -1,4 +1,5 @@
 /* OBJREF_CUSTOM framing for app-provided COM marshalers. */
+#include "com-free-marshal1411.inc"
 typedef struct {
  uint32_t signature,kind;
  uint8_t iid[16],class_id[16];
@@ -72,6 +73,7 @@ static int read_custom_marshaler1411(void *stream,com_custom_reference1411 *refe
   return (int)0x8001011du;
  if(reference->kind!=4)return (int)0x80004001u;
  /* The protocol reserves this field. The header is followed by the custom payload. */
+ if(!memcmp(reference->class_id,free_class1411,16))return free_marshal_reader1411(iid,marshal);
  return f_CoCreateInstance(reference->class_id,0,1,iid,marshal);
 }
 
