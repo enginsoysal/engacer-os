@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "currentRelease": "M14.10",
+  "currentRelease": "M14.11",
   "designProgram": "M13.0",
   "archiveSlug": "documentation-archive",
   "sections": [
@@ -33,15 +33,15 @@
           "Download the tested ISO or prepared VMware package"
         ],
         [
-          "docs/handbook/install-m1410.md",
-          "Install and restart in VMware"
+          "docs/handbook/install-m1411.md",
+          "Install and restart in QEMU or VMware"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
         ],
         [
-          "docs/releases/m1410-v0.14.10.md",
+          "docs/releases/m1411-v0.14.11.md",
           "Check tested configurations and known limits"
         ]
       ]
@@ -139,11 +139,11 @@
         ],
         [
           "docs/milestones/m16.md",
-          "Planned Win16 and MS-DOS support"
+          "Planned Win16 support"
         ],
         [
-          "docs/milestones/m14-10.md",
-          "Read M14.10 native qualification and release limits"
+          "docs/milestones/m14-11.md",
+          "Read M14.11 native qualification and release limits"
         ],
         [
           "docs/milestones/m14.md",
@@ -220,9 +220,9 @@
       ]
     }
   ],
-  "developmentProgram": "M14.10",
-  "currentSummary": "M14.10 qualifies private Windows app bundles, durable installation ownership, MSI maintenance and selected native i386 helpers. The native two-app test preserves the migrated neighboring bundle through update, repair, removal and cold restarts. The exact ISO was installed and cold-started in QEMU and VMware. Qualified bundles use private registries and separate dependency copies in private Windows processes without an embedded Windows guest. The browser can download the original Firefox installer. Firefox installation and execution are not supported yet. The M14.9-M14.16 plan continues with private runtimes and services. Final integrated optimization is M14.16. Standalone Windows x86 support remains planned for M15.",
-  "currentImageAlt": "Historical Engacer OS M14.7 original Notepad++ MSI review. The current native release is M14.10.",
+  "developmentProgram": "M14.11",
+  "currentSummary": "M14.11 qualifies private Windows x64 runtimes, COM and WinRT activation, services and on-demand dependencies. Two tested apps retain independent runtime and service state through removal and reboot. The same ISO was installed and cold-started in QEMU and VMware. Qualified bundles use private registries and separate dependency copies in private Windows processes without an embedded Windows guest. The browser can download the original Firefox installer. Firefox installation and execution are not supported yet. The M14.9-M14.16 plan continues with owner-bound installation and maintenance. Final integrated optimization is M14.16. Standalone Windows x86 support remains planned for M15.",
+  "currentImageAlt": "Historical Engacer OS M14.7 original Notepad++ MSI review. The current native release is M14.11.",
   "reportedPlatformLimit": "BrixCanvas currently omits the saved same-page search and article navigation. Browse the task guides and archive; this reported platform limitation does not block OS milestones.",
   "plannedProgram": "M14.9-M14.16"
 }
