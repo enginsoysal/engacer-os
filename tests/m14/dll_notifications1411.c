@@ -1526,6 +1526,41 @@ static int service_client_mode(void){
     return 0;
 }
 
+typedef struct {const void *const *methods;unsigned refs;} local_probe_factory;
+static unsigned local_probe_add(local_probe_factory *object){return ++object->refs;}
+static unsigned local_probe_release(local_probe_factory *object){return --object->refs;}
+static int local_probe_query(local_probe_factory *object,const uint8_t *id,void **out){
+    *out=0;
+    if(id[0]!=1)return (int)0x80004002u;
+    *out=object;
+    local_probe_add(object);
+    return 0;
+}
+static void check_local_com_registration(Handle ole){
+    int (*register_class)(const void *,void *,unsigned,unsigned,unsigned *)=
+        GetProcAddress(ole,"CoRegisterClassObject");
+    int (*revoke)(unsigned)=GetProcAddress(ole,"CoRevokeClassObject");
+    int (*get)(const void *,unsigned,const void *,const void *,void **)=
+        GetProcAddress(ole,"CoGetClassObject");
+    static const uint8_t clsid[16]={0x88},iid[16]={1,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+    static const void *const methods[]={local_probe_query,local_probe_add,local_probe_release};
+    local_probe_factory factory={methods,1};
+    void *object=0;
+    unsigned cookie=0;
+    if(!register_class||!revoke||!get||get(clsid,4,0,iid,&object)!=(int)0x80040154u||object)
+        ExitProcess(468);
+    if(register_class(clsid,&factory,4,1,&cookie)||!cookie||factory.refs!=2||
+       get(clsid,4,0,iid,&object)||object!=&factory||factory.refs!=3)
+        ExitProcess(469);
+    if(local_probe_release(object)!=2||revoke(cookie)||factory.refs!=1||
+       get(clsid,4,0,iid,&object)!=(int)0x80040154u||object||
+       revoke(cookie)!=(int)0x80070057u)ExitProcess(470);
+    static const char pass[]="M1411_LOCAL_COM_CLASS_REGISTRATION_PASS\n";
+    unsigned bytes=0;
+    if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0)||bytes!=sizeof(pass)-1)
+        ExitProcess(471);
+}
+
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -1543,6 +1578,7 @@ static void check_private_com(void){
     int (*reg_close)(Handle)=GetProcAddress(advapi,"RegCloseKey");
     if(!initialize||!create||!class_object||!uninitialize||!reg_create||!reg_set||!reg_close||initialize(0,2)<0)
         ExitProcess(332);
+    check_local_com_registration(ole);
     void *object=0;
     if(create(clsid,0,1,iid,&object)!=(int)0x80040154u||object)ExitProcess(333);
     if(reg_create(0x80000001u,key_name,0,0,0,2,0,&key,0)||
