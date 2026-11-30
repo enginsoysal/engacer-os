@@ -1,4 +1,5 @@
 /* Resolve in-process classes from the current application's registry view. */
+#include "com-local1411.inc"
 static lock142 com_modules_lock1411;
 static HANDLE com_modules1411[32];
 
@@ -154,19 +155,26 @@ static int MS f_CoGetClassObject(const void *clsid,unsigned context,const void *
  if(!shell_access148(out,sizeof(*out),1))return (int)0x80004003u;
  *out=0;
  if(!shell_access148(clsid,16,0)||!shell_access148(iid,16,0))return (int)0x80004003u;
- if(server||!(context&1u)||(context&~0x17u))return (int)0x80040154u;
+ if(server||!(context&5u)||(context&~0x17u))return (int)0x80040154u;
  lock_enter142(&apartment_lock144);
  apartment144 *apartment=apartment_find144(tid142());
  unsigned initialized=apartment!=0,model=initialized?apartment->model:0;
  lock_leave142(&apartment_lock144);
  if(!initialized)return (int)0x800401f0u;
+ if(context&4u){
+  int status=com_local_factory1411(clsid,iid,out);
+  if(status!=(int)0x80040154u||!(context&1u))return status;
+ }
  return com_private_class_object1411(clsid,iid,out,model);
 }
 
-static int com_private_create1411(const void *clsid,const void *iid,void **out,unsigned model){
+static int com_private_create1411(const void *clsid,const void *iid,void **out,unsigned model,unsigned context){
  static const uint8_t factory_iid[]={1,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
  void *factory=0;
- int status=com_private_class_object1411(clsid,factory_iid,&factory,model);
+ int status=(int)0x80040154u;
+ if(context&4u)status=com_local_factory1411(clsid,factory_iid,&factory);
+ if(status==(int)0x80040154u&&(context&1u))
+  status=com_private_class_object1411(clsid,factory_iid,&factory,model);
  if(status<0)return status;
  if(!shell_access148(factory,sizeof(void *),0))return (int)0x80004003u;
  const uintptr_t *methods=*(const uintptr_t **)factory;

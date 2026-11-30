@@ -8,6 +8,7 @@ static int apartment_initialize144(void*reserved,unsigned flags){if(reserved||(f
  p->next=apartments144;apartments144=p;}++p->count;lock_leave142(&apartment_lock144);return previous;}
 #ifdef ENGINE_M14
 #include "com-spy1411.inc"
+static void com_local_cleanup1411(unsigned);
 static int MS f_CoCreateGuid(void *out){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,16,2,0,0))return (int)0x80070057u;
  uint8_t guid[16];
@@ -85,6 +86,9 @@ static void MS f_CoUninitialize(void){
 #endif
  apartment_uninitialize144();
 #ifdef ENGINE_M14
+ if(!apartment_refs1411())com_local_cleanup1411(tid142());
+#endif
+#ifdef ENGINE_M14
  for(unsigned i=0;i<count;++i)
   ((int (MS *)(void *,unsigned))spy_methods1411(spies[i])[6])(spies[i],apartment_refs1411());
  spy_end1411(thread);
@@ -103,6 +107,7 @@ static void cleanup_thread144(void){unsigned thread=tid142(),slot=thread&255;if(
  dialog_cleanup_thread145(thread);
 #ifdef ENGINE_M14
  f_SetErrorInfo(0,0);
+ com_local_cleanup1411(thread);
  initialize_spy_thread1411 *spies=initialize_spies1411+slot;
  spies->depth=0;
  for(unsigned i=0;i<8;++i)spies->entries[i].cookie=0;
