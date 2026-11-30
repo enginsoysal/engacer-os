@@ -52,6 +52,7 @@ typedef struct {
  unsigned count,cancel,created_root,current,cursor,object;
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
+ unsigned app_admission1410;
  unsigned compat_x86,compat_error,compat_filter,compat_exception;
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
@@ -94,20 +95,16 @@ static unsigned mapping_name_taken146(const uint16_t*);
 volatile unsigned w8_active;
 uint64_t w8_saved_rsp,w8_kernel_cr3;
 #ifdef ENGINE_M14
-/* Keep the current identity after the root exits while its helpers finish. */
-static uint64_t group_generation1410;
-static unsigned group_command1410;
-static char group_owner1410[65];
+/* Inherited by children from kernel-owned admission data. */
 static unsigned app_context_current1410(const private_space142 *space){
- return space&&space->app_generation1410==group_generation1410&&
-        !memcmp(space->named_owner1410,group_owner1410,sizeof(group_owner1410));
+ return space&&space->app_admission1410&&space->named_owner1410[0];
 }
 static unsigned installer_authority147(void){
  const private_space142 *space=spaces142[active_space142];
  return app_context_current1410(space)&&space->install_authority147;
 }
 static unsigned installer_remove_authority1410(void){
- return group_command1410==W8_REMOVE&&installer_authority147();
+ return installer_authority147()&&spaces142[active_space142]->app_admission1410==W8_REMOVE;
 }
 static int equal8(const char*,const char*);
 static unsigned exe_image_pinned148(const char*path){for(unsigned i=0;i<SPACES142;++i){private_space142*s=spaces142[i];if(s&&s->exe_context148&&s->image_pin148&&process_objects142[s->object].live&&s->image_pin148<=V6_ENTRIES&&equal8(path,m6_volume()->entries[s->image_pin148-1].path))return 1;}return 0;}
@@ -436,6 +433,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
   if(!app_context_current1410(parent))goto failure;
   /* The caller's kernel space supplies both the path grant and object owner. */
   spaces142[slot]->app_generation1410=parent->app_generation1410;
+  spaces142[slot]->app_admission1410=parent->app_admission1410;
   memcpy(spaces142[slot]->app_id1410,parent->app_id1410,sizeof(parent->app_id1410));
   memcpy(spaces142[slot]->named_owner1410,parent->named_owner1410,sizeof(parent->named_owner1410));
  }
@@ -490,9 +488,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
   private_space142 *space=spaces142[slot];
   if(app_generation1410(root,command==W8_INSTALL,&space->app_generation1410))goto failure;
   init_app_owner1410(space,root,user);
-  group_generation1410=space->app_generation1410;
-  group_command1410=command;
-  memcpy(group_owner1410,space->named_owner1410,sizeof(group_owner1410));
+  space->app_admission1410=command;
  }
 #endif
  process_objects142[object].live=1;process_objects142[object].slot=slot;process_objects142[object].primary_id=(unsigned)thread_token142(0);
