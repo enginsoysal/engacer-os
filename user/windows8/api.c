@@ -1815,6 +1815,7 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #ifdef ENGINE_M14
 #include "com-marshal1411.inc"
 #include "winrt1411.inc"
+#include "scm1411.inc"
 #endif
 #include "shell-file148.inc"
 #include "security-api144.inc"
@@ -1919,6 +1920,7 @@ static const api8 api8_table[]={
  API8(RegisterClipboardFormatW,4),API8(GetClipboardFormatNameW,4),
  API8(LsaOpenPolicy,5),API8(LsaClose,5),API8(LsaAddAccountRights,5),API8(LookupAccountNameW,5),API8(GetUserNameW,5),
 #ifdef ENGINE_M14
+ API8(OpenSCManagerW,5),API8(OpenServiceW,5),API8(CreateServiceW,5),API8(CloseServiceHandle,5),
  API8(WindowsCreateString,9),API8(WindowsGetStringRawBuffer,9),API8(WindowsDeleteString,9),
  API8(RoInitialize,9),API8(RoUninitialize,9),API8(RoGetActivationFactory,9),API8(RoActivateInstance,9),
 #endif
