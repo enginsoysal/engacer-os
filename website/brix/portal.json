@@ -68,6 +68,10 @@
           "Extract ZIP archives, view BMP images and take screenshots"
         ],
         [
+          "docs/handbook/audio-m1411.md",
+          "Play, pause and control PCM WAV audio"
+        ],
+        [
           "docs/handbook/calendar-and-calculator.md",
           "Use Calendar and Calculator"
         ],

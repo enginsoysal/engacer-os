@@ -1,0 +1,43 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "audio-start-window": {
+      "screenshot": "audio-start-window.png",
+      "sha256": "a17db014be7eff687731ff64fc364f1cc58f94924d7303cec32b3f9573eb39b6"
+    },
+    "audio-invalid-wav": {
+      "screenshot": "audio-invalid-wav.png",
+      "sha256": "e2cb8b83836e0ef875c61fcee502e8a964568f37b9e676ebcbdadff9936741ca"
+    },
+    "audio-file-selected": {
+      "screenshot": "audio-file-selected.png",
+      "sha256": "648920aa9d28991d7e0aeab0b9c2a03fb9fdcd6eedc0e11ffc0ce75f5f064f6f"
+    },
+    "audio-ready": {
+      "screenshot": "audio-ready.png",
+      "sha256": "41b3f8f95d7e5e021cbf82deb010cea332014653b8c9cf4dfb1a54b5967c3842"
+    },
+    "audio-playing": {
+      "screenshot": "audio-playing.png",
+      "sha256": "b8c66fe15a7d5778db8b6eb44827b8d73f064f9ccf780aa78334c4603774cee9"
+    },
+    "audio-paused": {
+      "screenshot": "audio-paused.png",
+      "sha256": "1e13807e78b31105bc86c83b364d21d5e6f9a0e63481c63b4570330b25c6c230"
+    },
+    "audio-resumed": {
+      "screenshot": "audio-resumed.png",
+      "sha256": "c458dc1606ad518a8ddf13ca29a00edf785c24b56608497570fadd824300d7eb"
+    },
+    "audio-muted": {
+      "screenshot": "audio-muted.png",
+      "sha256": "553e6081f125d03cf9f0e64bdb734d2ff59e40a8d26ac4347f0ea874c822a5dd"
+    },
+    "audio-stopped": {
+      "screenshot": "audio-stopped.png",
+      "sha256": "72c013b33d638760d7a27e566af07449f24870c2f67e4296b43e5383d56e8f5c"
+    }
+  }
+}

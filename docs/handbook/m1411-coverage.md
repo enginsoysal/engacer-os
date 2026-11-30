@@ -27,7 +27,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Archive Manager | Inspect, extract, open output, unsupported or damaged archive | [M14.11 media files guide](media-files-m1411.md). ZIP picker, member list, extraction location, result and output folder captured. Damaged archive states pending. |
 | Image Viewer | Open, navigate, unsupported formats and read failures | [M14.11 media files guide](media-files-m1411.md). BMP selection and display captured. Unsupported format and read failures pending. |
 | Screenshot | Capture, output folder, open result and failures | [M14.11 media files guide](media-files-m1411.md). BMP creation and reopening captured. Failure paths pending. |
-| Media Player | Open supported audio, play, pause, stop and unsupported files | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
+| Media Player | Open supported audio, play, pause, stop and unsupported files | [M14.11 audio guide](audio-m1411.md). Open from Files, play, pause, resume, stop, mute and malformed WAV behavior captured. |
 | Browser | Navigation, download, connection errors and supported page limits | [Windows downloads guide](windows-m141.md). M14.11 overview is in the gallery. Task captures pending. |
 | Help | Open, navigate sections and return to the desktop | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
 | Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [Installer walkthrough](windows-m148.md), [M14.11 scope](../releases/m1411-v0.14.11.md). More M14.11 overview is in the gallery. Task captures pending. |
