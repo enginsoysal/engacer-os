@@ -1,0 +1,34 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "starter_sha256": "929726c13df18778f888c82952b8f7a2d837611a94961df57d689e5d82af933b",
+  "visible_preview_wake_observations": [
+    {
+      "phase": "preview",
+      "black_fraction": 0.9929211934407552
+    },
+    {
+      "phase": "wake",
+      "body_restored": true,
+      "unchanged_settings_fraction": 0.9874692874692874
+    }
+  ],
+  "captures": {
+    "screensaver-preview": {
+      "screenshot": "vmware-screensaver-preview.png",
+      "sha256": "6bb969f8a81fe32be05c49cc8eaaeee2eba2384e24e1183ada5017a9e87329ba"
+    },
+    "screensaver-wake": {
+      "screenshot": "vmware-screensaver-wake.png",
+      "sha256": "22fd1be975ebd6dc3e665f074962d0cb5872dd3c9cc9517a04e5e97c82efe9c4"
+    },
+    "shared-components": {
+      "screenshot": "vmware-shared-components.png",
+      "sha256": "3b4872d836f222e0b450460b2aa543e61a2f03c4f020f9106bf499f128232e57"
+    },
+    "maximized-files": {
+      "screenshot": "vmware-maximized-files.png",
+      "sha256": "691123a68cd0fdb7dc0f93623bee820c99031fc73c367efdb6d48cc3652744ad"
+    }
+  }
+}

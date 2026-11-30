@@ -1,0 +1,27 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "appearance-preview": {
+      "screenshot": "appearance-preview.png",
+      "sha256": "dcb2ae574f660b8697786a88d9b850a8a74aa6490f8cf714fb5aef0b06f50589"
+    },
+    "appearance-other-window": {
+      "screenshot": "appearance-other-window.png",
+      "sha256": "f4443aec7e32dc3660b02cf5ad338a44e6c643ce02cea59e707c78c1014179b8"
+    },
+    "appearance-cancelled": {
+      "screenshot": "appearance-cancelled.png",
+      "sha256": "0c0f6517ad6965e4507d56c6a76ddcc5193d29e0528472f5a8b1af4c177c7c46"
+    },
+    "appearance-applied": {
+      "screenshot": "appearance-applied.png",
+      "sha256": "538e896fd68d084cd645c36cadbc58d7c4fe969720be5e924e3a52d6e957b22f"
+    },
+    "appearance-after-restart": {
+      "screenshot": "appearance-after-restart.png",
+      "sha256": "946c5b11aed7e55baa8e460feda046335d166d6b01dab01b1f09a4c97b919b84"
+    }
+  }
+}

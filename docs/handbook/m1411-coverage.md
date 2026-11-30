@@ -13,7 +13,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Application | Screens and tasks to document | Current guide or evidence |
 | --- | --- | --- |
 | Files | Home, Places, navigation, sorting, filters, selection, context menus, clipboard, transfers, recycle, errors | [M14.11 Files](files-m1411.md) includes navigation, sorting, filtering, zero matches and the disconnected USB view. [File actions](transfers-m1411.md) illustrates copying, conflicts, Keep both, Recycle Bin and Restore. Additional context menus and error paths remain. |
-| Settings | Every category, its controls, preview, apply, cancel, persistence, limits | [M14.11 Settings](settings-m1411.md). Seven panels captured. Preview, cancellation, and failure states still need separate captures. |
+| Settings | Every category, its controls, preview, apply, cancel, persistence, limits | [M14.11 Settings](settings-m1411.md). Seven panels, preview ownership, cancel, apply, persistence after restart and screensaver preview/wake are captured. More preferences and failure states remain. |
 | Text Editor | New, open, edit, save, save as, close, unsaved work, failures | [Text Editor and dialogs](editor-m1411.md). Nine M14.11 images cover entry, Save as, replacement review, Open and unsaved close. |
 | Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). M14.11 overview and task captures added. |
 | Downloads | Connection controls, saving files, URL validation and opening the download folder | [Browser and Downloads guide](network-m1411.md). Captures show the window, URL rejection and Files. Successful HTTPS transfer and the saved file are also captured. A cancelled active transfer still needs capture. |
@@ -37,7 +37,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Area | Screens and tasks to document | Current guide or evidence |
 | --- | --- | --- |
 | Setup and boot | Verify download, configure VM, start ISO, each setup screen, erase review, restart, disk-only boot, troubleshooting | [Installation](install-m1411.md), [Disks and boot](disks-and-boot.md). M14.11 screenshots published for the main path. |
-| Desktop shell | First start, Start menu and search, taskbar, tray, window controls, keyboard, dialogs and power | [Desktop walkthrough](use-m1411.md). M14.11 Start and first-start captures published. |
+| Desktop shell | First start, Start menu and search, taskbar, tray, window controls, keyboard, dialogs and power | [Desktop walkthrough](use-m1411.md). M14.11 Start, first start, maximizing and restoring a window are illustrated. Tray, window menus and power flow still need broader captures. |
 | Display and accessibility | Scale, text, contrast, keyboard focus, motion, themes, wallpaper, screensaver and device profiles | [Accessibility](accessibility-m1216.md), [Settings](settings-m1311.md). More M14.11 overview is in the gallery. Task captures pending. |
 | Device and storage handling | USB media, audio, disk identification, safe removal, hotplug and failures | [VMware storage](vmware-storage.md), [Disks and boot](disks-and-boot.md). More M14.11 overview is in the gallery. Task captures pending. |
 | Windows x64 compatibility | Availability, installation isolation, .NET, COM, WinRT, services, cache and diagnostic outcomes | [M14.11 acceptance](../milestones/m14-11.md). Acceptance evidence is published. Illustrated workflows pending. |

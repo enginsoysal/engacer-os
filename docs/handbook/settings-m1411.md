@@ -16,6 +16,23 @@ owns the preview also cancels it.
 
 ![M14.11 Appearance settings](images/m1411/settings-appearance.png)
 
+![Appearance controls in the compact M14.11 VMware guest](images/m1411/vmware-shared-components.png)
+
+If two Settings windows are open, only the one that started the preview
+can save or cancel it. Switch back to that window. **Restore defaults**
+previews the distribution defaults. Choose **Apply and save** there if
+you want to keep those values.
+
+![A dark appearance preview before saving](images/m1411/appearance-preview.png)
+
+![A second Settings window asks you to resolve the existing preview](images/m1411/appearance-other-window.png)
+
+![The previous theme after Cancel preview](images/m1411/appearance-cancelled.png)
+
+![Settings confirms the applied appearance was saved](images/m1411/appearance-applied.png)
+
+![Saved appearance on an independent disk-only restart](images/m1411/appearance-after-restart.png)
+
 ### Screensaver
 
 Open **Screensaver** from Appearance. Choose whether it is enabled, then
@@ -24,6 +41,13 @@ or press a key to wake the desktop. **Apply** saves these choices separately
 from your theme. **Cancel changes** restores your previous screensaver choices.
 
 ![M14.11 Screensaver settings](images/m1411/settings-screensaver-settings.png)
+
+The VMware release test opened Preview, observed the running saver, then
+woke the desktop with guest input. The original Settings panel returned.
+
+![Blank screensaver preview in the M14.11 VMware guest](images/m1411/vmware-screensaver-preview.png)
+
+![Settings returned after waking the screensaver preview](images/m1411/vmware-screensaver-wake.png)
 
 ## Display
 
