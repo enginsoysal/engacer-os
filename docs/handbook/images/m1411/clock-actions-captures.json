@@ -1,0 +1,43 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "clock-time-zone-changed": {
+      "screenshot": "clock-time-zone-changed.png",
+      "sha256": "d1d3c93256fc5ca1851035fd548bfd2ee967dac2c7db494860166b79888e10a7"
+    },
+    "clock-watch-running": {
+      "screenshot": "clock-watch-running.png",
+      "sha256": "890d6a36423aae024d27a8a78557278faeeffbab52db200ab6ac690374cf2394"
+    },
+    "clock-watch-paused": {
+      "screenshot": "clock-watch-paused.png",
+      "sha256": "fbc4d722625862468b6c2078be09e449290af16ac69a37a988e241918ba0a06b"
+    },
+    "clock-watch-reset": {
+      "screenshot": "clock-watch-reset.png",
+      "sha256": "c4e0dfc6b749f425fa44b7377ed15f5f1885404182fa2bac3072a5e5334b2269"
+    },
+    "clock-alarm-enabled": {
+      "screenshot": "clock-alarm-enabled.png",
+      "sha256": "248c763256e8d629e8a5682619ac5da51f5a72e3fdf3da7f36d1177afc26c4de"
+    },
+    "clock-alarm-disabled": {
+      "screenshot": "clock-alarm-disabled.png",
+      "sha256": "3d33f94f98494aae8975083cdca9beadca5aa56dd168d4bf7a87e93253703a4f"
+    },
+    "clock-timer-running": {
+      "screenshot": "clock-timer-running.png",
+      "sha256": "c77b8706ade73396b869d717035352d2547f2ddc3f100635a5216929791924b8"
+    },
+    "clock-timer-cancelled": {
+      "screenshot": "clock-timer-cancelled.png",
+      "sha256": "bafa8ad6d8db91dc4cac2d640da60149afafab2ebe9a8827771956e95a8ae23c"
+    },
+    "clock-timer-completion": {
+      "screenshot": "clock-timer-completion.png",
+      "sha256": "b3a76d05a89aa9dce8eb9bfd6ed99f31cc1ef903bd0a9f07ef2c67b946fcd5b0"
+    }
+  }
+}
