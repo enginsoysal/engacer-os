@@ -47,6 +47,30 @@ were discarded, and the sample document remained in Documents.
 
 ![Installed apps and recovery inventory after cancellation](images/m1411/windows-apps-after-cancellation.png)
 
+### Recover a supported MSI after an interruption
+
+Start Engacer OS again, open **Installed apps** and look for the
+interrupted product. Select its entry and choose **Recover app**
+when offered. Read the operation and select **Finish recovery**.
+The app uses the durable product record to recover that specific
+installation. If the inventory instead asks you to inspect an
+interrupted EXE, preserve the application files and the protected record.
+
+The test interrupted a disposable QEMU guest during MSI ownership
+verification, while the transaction was recorded and before installation
+commit. The next boot offered recovery. It reported completion, removed
+the unfinished product entries and preserved the original document bytes.
+
+![MSI ownership check before the test interruption](images/m1411/windows-msi-before-interruption.png)
+
+![Recovery inventory after booting the interrupted installation](images/m1411/windows-msi-interrupted-inventory.png)
+
+![The selected MSI product offers Recover app](images/m1411/windows-msi-recovery-offered.png)
+
+![Finish recovery confirmation](images/m1411/windows-msi-recovery-review.png)
+
+![Windows Apps reports the completed recovery](images/m1411/windows-msi-recovery-complete.png)
+
 ## Open the 7-Zip file manager
 
 For the supported installed product, **Open file manager** opens the

@@ -1,0 +1,51 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "files-open-with": {
+      "screenshot": "files-open-with.png",
+      "sha256": "e1bc52d2deb91459322ebbe255ed0e7b6819ce4f34397fd23971bd0b80c98859"
+    },
+    "files-open-with-remember": {
+      "screenshot": "files-open-with-remember.png",
+      "sha256": "45b1c5f779c5e816716a1a1b9834b9a829eb3657d9e66a4fabaa91370f114b17"
+    },
+    "files-open-with-editor": {
+      "screenshot": "files-open-with-editor.png",
+      "sha256": "bd2385fca1411ff9af342093baf5a3fbb8570b600e3e2bec2888c7d4b810dd74"
+    },
+    "files-desktop-shortcut-created": {
+      "screenshot": "files-desktop-shortcut-created.png",
+      "sha256": "4c3fff38f8cc4d3eb886be6eb17f93f4e4477573658befc24dd4650e3c745deb"
+    },
+    "files-desktop-shortcut-opened": {
+      "screenshot": "files-desktop-shortcut-opened.png",
+      "sha256": "60ecd1d1a2164cd5e45d620cb67bc7d42f79655f537a8784308bf0bbea325e67"
+    },
+    "files-pin-folder-menu": {
+      "screenshot": "files-pin-folder-menu.png",
+      "sha256": "8f80e75b2334fbe706ea476a7ae66b7bbdded91645b10e16f2d5ce386ddfabc1"
+    },
+    "start-folder-pin-search": {
+      "screenshot": "start-folder-pin-search.png",
+      "sha256": "8c4a9d2a0adc35c2560377e1c8e5ac3dcbfe1bcbe58d587f2b17b8dc3949eb64"
+    },
+    "start-folder-pin-opened": {
+      "screenshot": "start-folder-pin-opened.png",
+      "sha256": "ce96472b474b5e6d0a6972146694c78c5cc1af7d04beb6618d65e17250a417e0"
+    },
+    "start-app-pin-context": {
+      "screenshot": "start-app-pin-context.png",
+      "sha256": "fd0a64775299d72374c7a77fb124a85b316076c67f172112f4188aac6abaa004"
+    },
+    "start-app-pinned-both": {
+      "screenshot": "start-app-pinned-both.png",
+      "sha256": "cabb4a195af834e2fae8ce0f90d482869a76e8e89d6ecd3d93d7ff871c317f86"
+    },
+    "start-manage-pinned-items": {
+      "screenshot": "start-manage-pinned-items.png",
+      "sha256": "45bae572d3e1a452164023d66ba956a65bd86717e904d2be13b783df69a298fc"
+    }
+  }
+}

@@ -52,6 +52,29 @@ The reset affects the categories, pins, view and alignment.
 
 ![Start settings after restoring the defaults](images/m1411/start-defaults-applied.png)
 
+### Pin an app or folder
+
+Right-click an app in Start, or focus it and press **Shift+F10**.
+Choose **Pin to Start** to add it to Pinned, or **Pin to taskbar** to
+place it on the taskbar. Browse **Start pins** under Customize to
+rename or reorder a pin, or remove the shortcut.
+
+![Start context menu for a Calculator result](images/m1411/start-app-pin-context.png)
+
+![Calculator pinned to both Start and the taskbar](images/m1411/start-app-pinned-both.png)
+
+![Management list with the new pinned items](images/m1411/start-manage-pinned-items.png)
+
+To pin a native folder, open its context menu in Files and choose
+**Pin folder to Start**. Find the folder in Pinned or search by name.
+Select it to open the existing location in Files.
+
+![Files context menu offers to pin a native folder](images/m1411/files-pin-folder-menu.png)
+
+![Start search finds the pinned folder](images/m1411/start-folder-pin-search.png)
+
+![Files opened at the pinned folder's location](images/m1411/start-folder-pin-opened.png)
+
 ## Switch, minimize and close windows from the taskbar
 
 Select an app on the taskbar. An active single window minimizes when

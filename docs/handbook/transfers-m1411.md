@@ -24,6 +24,27 @@ item, **Rename...** or **F2** opens the name field for the selected item.
 
 ![Rename dialog for the new text file](images/m1411/files-rename-dialog.png)
 
+## Open with another app or make a shortcut
+
+Right-click an eligible file and choose **Open with...**. Choose an
+available compatible app. If you also select **Always use this app**,
+Engacer OS saves the association when it can. The example uses Text
+Editor for a text file.
+
+![Open with dialog for a native text document](images/m1411/files-open-with.png)
+
+![The option to save the selected application association](images/m1411/files-open-with-remember.png)
+
+![The selected document opened in Text Editor](images/m1411/files-open-with-editor.png)
+
+Use **Create desktop shortcut** from the file's context menu to add a
+link to Desktop. Open the link to reach the original. The shortcut is
+its own item and is managed through Files.
+
+![A desktop shortcut created for the selected document](images/m1411/files-desktop-shortcut-created.png)
+
+![Text Editor opens the original document through the shortcut](images/m1411/files-desktop-shortcut-opened.png)
+
 ## Copy, move and resolve a duplicate name
 
 1. Select the item and press **Ctrl+C** to copy or **Ctrl+X** to move an
