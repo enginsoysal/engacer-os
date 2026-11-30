@@ -1,0 +1,120 @@
+{
+  "passed": true,
+  "build_id": "9b04e770ee73b8a71c4852537fb8f50f",
+  "iso_sha256": "2806728d7c39ec88e1d048dedb65c03a0d155e8cf33791e8dd1d03cc56ca71ce",
+  "idle_sample_elapsed_seconds": 1.017,
+  "service_idle_start": {
+    "scheduled_ticks": 6,
+    "scheduled_cycles": 176149636,
+    "active_threads": 2,
+    "thread_states": [
+      9,
+      3
+    ],
+    "mapped_pages": 275,
+    "resident_and_commit_pages": [
+      274,
+      274,
+      275,
+      275
+    ]
+  },
+  "service_idle_end": {
+    "scheduled_ticks": 6,
+    "scheduled_cycles": 176149636,
+    "active_threads": 2,
+    "thread_states": [
+      9,
+      3
+    ],
+    "mapped_pages": 275,
+    "resident_and_commit_pages": [
+      274,
+      274,
+      275,
+      275
+    ]
+  },
+  "virtual_device_io_before": {
+    "pflash0": {
+      "rd_bytes": 0,
+      "wr_bytes": 0,
+      "rd_operations": 0,
+      "wr_operations": 0
+    },
+    "pflash1": {
+      "rd_bytes": 0,
+      "wr_bytes": 0,
+      "rd_operations": 0,
+      "wr_operations": 0
+    },
+    "target": {
+      "rd_bytes": 2840064,
+      "wr_bytes": 0,
+      "rd_operations": 379,
+      "wr_operations": 0
+    }
+  },
+  "virtual_device_io_idle_start": {
+    "pflash0": {
+      "rd_bytes": 0,
+      "wr_bytes": 0,
+      "rd_operations": 0,
+      "wr_operations": 0
+    },
+    "pflash1": {
+      "rd_bytes": 0,
+      "wr_bytes": 0,
+      "rd_operations": 0,
+      "wr_operations": 0
+    },
+    "target": {
+      "rd_bytes": 5912064,
+      "wr_bytes": 0,
+      "rd_operations": 1129,
+      "wr_operations": 0
+    }
+  },
+  "virtual_device_io_idle_end": {
+    "pflash0": {
+      "rd_bytes": 0,
+      "wr_bytes": 0,
+      "rd_operations": 0,
+      "wr_operations": 0
+    },
+    "pflash1": {
+      "rd_bytes": 0,
+      "wr_bytes": 0,
+      "rd_operations": 0,
+      "wr_operations": 0
+    },
+    "target": {
+      "rd_bytes": 5912064,
+      "wr_bytes": 0,
+      "rd_operations": 1129,
+      "wr_operations": 0
+    }
+  },
+  "virtual_device_io_after": {
+    "pflash0": {
+      "rd_bytes": 0,
+      "wr_bytes": 0,
+      "rd_operations": 0,
+      "wr_operations": 0
+    },
+    "pflash1": {
+      "rd_bytes": 0,
+      "wr_bytes": 0,
+      "rd_operations": 0,
+      "wr_operations": 0
+    },
+    "target": {
+      "rd_bytes": 7607808,
+      "wr_bytes": 0,
+      "rd_operations": 1543,
+      "wr_operations": 0
+    }
+  },
+  "process_spaces_after_stop": 0,
+  "scope": "Read-only QEMU monitor sampling. Thread offsets match the kernel object DWARF. Device counters are whole-guest observations."
+}
