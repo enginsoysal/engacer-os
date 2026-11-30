@@ -1,0 +1,43 @@
+# M14.11 illustrated handbook coverage
+
+This inventory tracks the default M14.11 desktop edition. A feature is covered
+when its guide identifies the edition, shows the actual controls, explains the
+steps and result, and includes matching captures of the main states and relevant
+failure or recovery paths. Historical captures retain their original release
+labels.
+
+## Built-in applications
+
+| Application | Screens and tasks to document | Current guide or evidence |
+| --- | --- | --- |
+| Files | Home, Places, navigation, sorting, filters, selection, context menus, clipboard, transfers, recycle, errors | [Desktop walkthrough](use-m1411.md), [Files](files-m137.md), [transfers](transfers-m137.md). One M14.11 Files view is published. |
+| Settings | Every category, its controls, preview, apply, cancel, persistence, limits | [Settings](settings-m1311.md). Appearance capture is published. |
+| Text Editor | New, open, edit, save, save as, close, unsaved work, failures | [Native app handbook](apps-m74.md). M14.11 captures pending. |
+| Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). Earlier captures published. |
+| Downloads | List, saved files, launching and failed transfers | [Native app handbook](apps-m74.md). M14.11 captures pending. |
+| System Monitor | CPU, memory, storage, processes and unavailable metrics | [Native app handbook](apps-m74.md). M14.11 captures pending. |
+| Terminal | Open, command help, output, invalid command and exit | [Console reference](console.md). M14.11 captures pending. |
+| Clock | Time, timer, stopwatch, alarm, tray interaction and session limits | [Tray](tray-m1212.md). M14.11 captures pending. |
+| Calendar | Month navigation, date, edit and save a note, reopen, empty state | [Illustrated guide](calendar-and-calculator.md). Earlier captures published. |
+| Disks | Inspect, GPT, free space, create, format, consent, delete, protected disk, repair | [Disks and boot](disks-and-boot.md). Earlier partition captures published. |
+| Software | Catalog, install, remove, restore, absent app and data retention | [Optional apps](apps-m1310.md). M14.11 captures pending. |
+| Recovery | Review slots, repair, rollback, cancellation and unavailable recovery | [Recovery](recovery.md). M14.11 captures pending. |
+| Archive Manager | Inspect, extract, open output, unsupported or damaged archive | [Native app handbook](apps-m74.md). M14.11 captures pending. |
+| Image Viewer | Open, navigate, unsupported formats and read failures | [Native app handbook](apps-m74.md). M14.11 captures pending. |
+| Screenshot | Capture, output folder, open result and failures | [Native app handbook](apps-m74.md). M14.11 captures pending. |
+| Media Player | Open supported audio, play, pause, stop and unsupported files | [Native app handbook](apps-m74.md). M14.11 captures pending. |
+| Browser | Navigation, download, connection errors and supported page limits | [Windows downloads guide](windows-m141.md). M14.11 captures pending. |
+| Help | Open, navigate sections and return to the desktop | [Native app handbook](apps-m74.md). M14.11 captures pending. |
+| Windows Apps | Inspect, install, launch, repair, update, remove, dependencies and failures | [Installer walkthrough](windows-m148.md), [M14.11 scope](../releases/m1411-v0.14.11.md). More M14.11 captures pending. |
+
+## System workflows
+
+| Area | Screens and tasks to document | Current guide or evidence |
+| --- | --- | --- |
+| Setup and boot | Verify download, configure VM, start ISO, each setup screen, erase review, restart, disk-only boot, troubleshooting | [Installation](install-m1411.md), [Disks and boot](disks-and-boot.md). M14.11 screenshots published for the main path. |
+| Desktop shell | First start, Start menu and search, taskbar, tray, window controls, keyboard, dialogs and power | [Desktop walkthrough](use-m1411.md). M14.11 Start and first-start captures published. |
+| Display and accessibility | Scale, text, contrast, keyboard focus, motion, themes, wallpaper, screensaver and device profiles | [Accessibility](accessibility-m1216.md), [Settings](settings-m1311.md). More M14.11 captures pending. |
+| Device and storage handling | USB media, audio, disk identification, safe removal, hotplug and failures | [VMware storage](vmware-storage.md), [Disks and boot](disks-and-boot.md). More M14.11 captures pending. |
+| Windows x64 compatibility | Availability, installation isolation, .NET, COM, WinRT, services, cache and diagnostic outcomes | [M14.11 acceptance](../milestones/m14-11.md). Acceptance evidence is published. Illustrated workflows pending. |
+| Build a distribution | Host tools, recipe fields, branding, optional apps, build, boot, verify and redistribute | [Distribution guide](distributions.md). Example build and VM screenshots pending. |
+| Technical reference | Boot, storage, desktop, kernel, Windows compatibility and test boundaries | [Project reference](../roadmap/status.md). Detailed source references and diagrams remain to be indexed. |
