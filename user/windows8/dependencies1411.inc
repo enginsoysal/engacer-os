@@ -1,0 +1,113 @@
+/* Each image may declare exact app-local dependencies in its .deps sidecar. */
+#include "version147.h"
+#define DEPTH1411 12u
+#define DEP_BYTES1411 2048u
+
+static int dependency_read1411(void *context,uint64_t offset,void *out,unsigned bytes){
+ int file=*(int *)context;
+ return seek8(file,(int64_t)offset,0)!=(int64_t)offset||read8(file,out,bytes)!=(int)bytes;
+}
+static unsigned dependency_version1411(const char *path,unsigned machine,const unsigned expected[4]){
+ w8_file_info info;
+ if(stat8(path,&info)||info.kind!=1)return 2;
+ int file=open8(path,0);
+ if(file<0)return 5;
+ unsigned error=193;
+ uint8_t dos[64],pe[26];
+ if(info.size>=64&&!dependency_read1411(&file,0,dos,sizeof(dos))&&u16(dos)==0x5a4d&&
+    range141(u32(dos+60),sizeof(pe),info.size)&&
+    !dependency_read1411(&file,u32(dos+60),pe,sizeof(pe))&&u32(pe)==0x4550){
+  if(u16(pe+4)!=machine||u16(pe+24)!=(machine==0x8664?0x20b:0x10b))error=216;
+  else{
+   ver_file147 input;
+   ver_resource147 resource;
+   error=ver_open147(&input,dependency_read1411,&file,info.size,&resource);
+   if(!error){
+    uint8_t *blob=alloc8(resource.bytes);
+    if(!blob)error=8;
+    else{
+     ver_node147 root;
+     if(dependency_read1411(&file,resource.offset,blob,resource.bytes)||
+        !ver_root147(blob,resource.bytes,&root)||root.value_bytes!=52)error=13;
+     else{
+      uint32_t hi=u32(blob+root.value+8),lo=u32(blob+root.value+12);
+      if((hi>>16)!=expected[0]||(hi&65535)!=expected[1]||
+         (lo>>16)!=expected[2]||(lo&65535)!=expected[3])error=1150;
+     }
+     free8(blob);
+    }
+   }
+  }
+ }
+ if(close8(file)&&!error)error=30;
+ return error;
+}
+static unsigned dependency_spec1411(char *line,unsigned *machine,unsigned version[4],char **leaf){
+ if(!memcmp(line,"x64 ",4))*machine=0x8664;
+ else if(!memcmp(line,"x86 ",4))*machine=0x14c;
+ else return 13;
+ line+=4;
+ for(unsigned i=0;i<4;++i){
+  unsigned digits=0,value=0;
+  while(*line>='0'&&*line<='9'){
+   value=value*10+(unsigned)(*line++-'0');
+   if(++digits>5||value>65535)return 13;
+  }
+  if(!digits||*line++!=(i==3?' ':'.'))return 13;
+  version[i]=value;
+ }
+ if(!leaf141(line))return 13;
+ for(const char *c=line;*c;++c)if(*c==' '||*c==9)return 13;
+ *leaf=line;
+ return 0;
+}
+
+static unsigned dependency_graph1411(const char *path,const char **ancestors,unsigned depth,unsigned *budget){
+ if(depth==DEPTH1411||!*budget)return 1450;
+ --*budget;
+ for(unsigned i=0;i<depth;++i)if(!case8(ancestors[i],path))return 1059;
+ ancestors[depth]=path;
+ char sidecar[256];
+ if(len8(path)+sizeof(".deps")>sizeof(sidecar))return 206;
+ copy8(sidecar,path,sizeof(sidecar));append8(sidecar,".deps",sizeof(sidecar));
+ w8_file_info info;
+ int64_t stat=(int64_t)sys8(W8_SYS_FILE_OP143,0,15,(uintptr_t)sidecar,(uintptr_t)&info,0);
+ if(stat==-2||stat==-3)return 0;
+ if(stat<0)return (unsigned)-stat;
+ if(info.kind!=1||info.size>DEP_BYTES1411)return 13;
+ int file=open8(sidecar,0);
+ if(file<0)return 5;
+ char text[DEP_BYTES1411+5]={0};
+ int read=read8(file,text,(unsigned)info.size),closed=close8(file);
+ if(read!=(int)info.size||closed)return 30;
+ for(unsigned i=0;i<info.size;++i)if(!text[i])return 13;
+ for(char *line=text;*line;){
+  char *next=line;
+  while(*next&&*next!=10)++next;
+  char *end=next;
+  if(*next)*next++=0;
+  if(end>line&&end[-1]==13)*--end=0;
+  if(end==line){line=next;continue;}
+  unsigned optional=*line=='?';
+  if(optional)++line;
+  unsigned machine=0,version[4];
+  char *leaf=0;
+  unsigned error=dependency_spec1411(line,&machine,version,&leaf);
+  if(error)return error;
+  char directory[256],candidate[256];
+  copy8(directory,path,sizeof(directory));
+  unsigned slash=len8(directory);
+  while(slash&&directory[slash-1]!='/')--slash;
+  if(!slash)return 13;
+  directory[slash-1]=0;
+  if(!candidate141(directory,leaf,candidate)||!dependency_path_owned141(candidate)){
+   if(!optional)return 126;
+  }else{
+   error=dependency_version1411(candidate,machine,version);
+   if(!error)error=dependency_graph1411(candidate,ancestors,depth+1,budget);
+   if(error)return error;
+  }
+  line=next;
+ }
+ return 0;
+}

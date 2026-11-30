@@ -66,6 +66,9 @@ unsigned pe8_remove_directory1411(uint64_t cookie){
  return slot<8;
 }
 #endif
+#ifdef ENGINE_M14
+#include "dependencies1411.inc"
+#endif
 #include "resource144.inc"
 #include "actctx-loader1411.inc"
 static uint64_t load141_with_search(const char*,unsigned,unsigned*,unsigned);
@@ -194,6 +197,19 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
 #endif
  for(unsigned i=0;i<MODULES141;++i)if(modules141[i].state&&!case8(modules141[i].name,name)){if(case8(modules141[i].path,path))fail8("A DLL with this name is already loaded from another folder.");if(external){if(modules141[i].references==UINT32_MAX)fail8("The Windows module reference quota was reached.");++modules141[i].references;}return (uint64_t)(uintptr_t)modules141[i].base;}
  unsigned index=0;while(index<MODULES141&&modules141[index].state)++index;if(index==MODULES141)fail8("The Windows module quota of 32 was reached.");
+#ifdef ENGINE_M14
+ if(dependency_path_owned141(path)){
+  const char *ancestors[DEPTH1411];
+  unsigned budget=64;
+  unsigned failure=dependency_graph1411(path,ancestors,0,&budget);
+  if(failure){
+   print8("App dependency verification failed: ");print8(job8->product_root);
+   print8(" image=");print8(name);print8(" error=");number8(failure);print8("\n");
+   if(index&&error){*error=failure;return 0;}
+   fail8("The app's declared Windows dependencies could not be verified.");
+  }
+ }
+#endif
  w8_file_info info;if(stat8(path,&info)||info.kind!=1||info.size<64||info.size>IMAGE141_LIMIT)fail8("The Windows image cannot be read or exceeds the 32 MiB file quota.");int file=open8(path,0);if(file<0)fail8("The Windows image could not be opened.");
  uint8_t dos[64],header[24],optional[512],sections[32][40];read141(file,info.size,0,dos,64);uint32_t offset=u32(dos+60);read141(file,info.size,offset,header,24);
  if(u16(dos)!=0x5a4d||u32(header)!=0x4550)fail8("The Windows image does not have a valid PE signature.");
