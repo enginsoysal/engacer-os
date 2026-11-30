@@ -66,6 +66,7 @@ _Static_assert(sizeof(w8_memory_basic1411)==48,"Windows AMD64 memory information
 typedef struct {uint64_t handles[32];uint32_t count,all,timeout,pad;} w8_wait_request142;
 
 typedef struct {char native[256];uint16_t windows[512];} w8_path_result143;
+#define W8_FILE_EXECUTE1411 32u
 typedef struct {char path[256];uint32_t access,share,creation,flags;} w8_file_request143;
 typedef struct {uint64_t offset,length;uint32_t flags,reserved;} w8_file_lock_request143;
 #define W8_FILE_COPY148 24u

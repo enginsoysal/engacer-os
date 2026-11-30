@@ -520,7 +520,7 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
   last8(50);return UINT64_MAX;
 #endif
  }
- if(access&~0xc0030180u||share&~7u){last8(87);return UINT64_MAX;}
+ if(access&~0xe00301a0u||share&~7u){last8(87);return UINT64_MAX;}
 #ifdef ENGINE_M14
  wpipe_named1411 pipe={.access=((access>>31)&1u)|((access>>29)&2u)};
  unsigned pipe_error=named_pipe_name1411(name,&pipe);
@@ -538,6 +538,8 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  if(flags&~allowed_flags){last8(50);return UINT64_MAX;}
  /* READ_CONTROL grants no data I/O. Sequential and random access are cache hints. */
  w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)||(flags&0x04000000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040001a7u};
+ if(access&0x20000000u)request.access|=W8_FILE_EXECUTE1411|8u;
+ if(access&0x20u)request.access|=W8_FILE_EXECUTE1411;
  if(inherit)request.flags|=W8_FILE_OPEN_INHERIT1411;
  if(!nativepath8(name,request.path))return UINT64_MAX;
  w8_file_info info;int exists=!stat8(request.path,&info);

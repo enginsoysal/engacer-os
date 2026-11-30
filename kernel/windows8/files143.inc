@@ -66,13 +66,22 @@ static unsigned file_flush143(file_object143*object){
  entry=find8(object->path);if(!entry)return 1117;object->existed=1;object->crc=entry->crc;object->backing_size=object->size;object->dirty=0;object->staged=0;file_clear_dirty143(object);return file_flush_metadata143(object);
 }
 static unsigned file_object_slot143(const char*path){for(unsigned i=0;i<FILE_OBJECTS143;++i)if(file_objects143[i]&&equal8(file_objects143[i]->path,path))return i;return FILE_OBJECTS143;}
+static unsigned file_share_access143(unsigned access){
+ return (access&7)|((access&W8_FILE_EXECUTE1411)?1u:0u);
+}
 static unsigned file_sharing143(unsigned object,unsigned access,unsigned share){
- if(!(access&7))return 0;
- for(unsigned process=0;process<SPACES142;++process){if(!spaces142[process])continue;
-  for(unsigned i=0;i<32;++i){file8*grant=spaces142[process]->files+i;
-   if(grant->live&&(grant->access&7)&&grant->object==object&&(((access&7)&~grant->share)||((grant->access&7)&~share)))return 32;
+ unsigned requested=file_share_access143(access);
+ if(!requested)return 0;
+ for(unsigned process=0;process<SPACES142;++process){
+  if(!spaces142[process])continue;
+  for(unsigned i=0;i<32;++i){
+   file8 *grant=spaces142[process]->files+i;
+   if(!grant->live||grant->object!=object)continue;
+   unsigned existing=file_share_access143(grant->access);
+   if(existing&&((requested&~grant->share)||(existing&~share)))return 32;
   }
- }return 0;
+ }
+ return 0;
 }
 static unsigned file_resize143(file_object143*object,uint64_t size){
  if(size>64*1024*1024)return 223;
@@ -87,7 +96,7 @@ static unsigned file_resize143(file_object143*object,uint64_t size){
 static int64_t file_open143(const char*path,unsigned access,unsigned share,unsigned creation,unsigned flags,unsigned legacy){
  unsigned inherit=(flags&W8_FILE_OPEN_INHERIT1411)!=0;
  flags&=~W8_FILE_OPEN_INHERIT1411;
- if(access&~31u||share&~7u||creation<1||creation>5)return -87;
+ if(access&~(31u|W8_FILE_EXECUTE1411)||share&~7u||creation<1||creation>5)return -87;
  if(!path_content1410(path)||((access&22)&&!path8(path,1)))return -5;
 #ifdef ENGINE_M14
  if(((access&22)||creation==2||creation==5)&&exe_image_pinned148(path))return -32;

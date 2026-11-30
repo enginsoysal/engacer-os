@@ -1319,7 +1319,13 @@ static void check_free_marshal(Handle ole,int (*initialize)(void *,unsigned),
 }
 static void check_flat_file_mapping(void){
     static const uint16_t name[]=u"C:\\Program Files\\7-Zip\\ComFixture.tlb";
-    Handle file=CreateFileW(name,0x80000000u,1,0,3,0,0);
+    Handle execute_only=CreateFileW(name,0x20000000u,5,0,3,0x80,0);
+    unsigned bytes=0;
+    char byte=0;
+    if(execute_only==UINT64_MAX||ReadFile(execute_only,&byte,1,&bytes,0)||
+       GetLastError()!=5||CreateFileW(name,0x80000000u,0,0,3,0,0)!=UINT64_MAX||
+       GetLastError()!=32||!CloseHandle(execute_only))ExitProcess(424);
+    Handle file=CreateFileW(name,0xa0000000u,5,0,3,0x80,0);
     Handle section=CreateFileMappingW(file,0,2,0,0,0);
     if(file==UINT64_MAX||!section||!CloseHandle(file))ExitProcess(422);
     const uint8_t *view=MapViewOfFile(section,4,0,0,0);
