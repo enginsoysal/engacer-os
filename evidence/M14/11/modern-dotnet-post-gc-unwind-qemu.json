@@ -1,0 +1,18 @@
+{
+  "passed": false,
+  "build_id": "52fe1d5bc6ddf59fe143ace6004b626d",
+  "iso_sha256": "9a24cc45430ab6c872d73d0b50e94fab2c463e6f4c0d61af1e00a43bde8d7fe3",
+  "framework_version": "8.0.34",
+  "apphost_sha256": "f6a423299e2818b7d02a0377a9670cda14fa53f53e9f86677b2e613c78ebfe1a",
+  "hostfxr_sha256": "ebeab9f4bbd35a009d3850752cb1373d01b848cfcbde6ae91d6dc4f95020e8d0",
+  "crt_sha256": {
+    "ucrtbase.dll": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+    "vcruntime140.dll": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+    "vcruntime140_1.dll": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+    "msvcp140.dll": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca"
+  },
+  "windows_exit_status": 37,
+  "guest_exit_status": 3221225477,
+  "guest_message": "",
+  "guest_output": "Mapped original image: 7z.exe bytes=172032 source-fnv32=2854494180\nMapped original image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nRunning the original Windows executable in a protected process.\n\nMapped original image: hostfxr.dll bytes=376832 source-fnv32=1145507521\nUnavailable provider export: kernel32.dll!CompareStringEx\nUnavailable provider export: kernel32.dll!EnumSystemLocalesEx\nUnavailable provider export: kernel32.dll!GetDateFormatEx\nUnavailable provider export: kernel32.dll!GetTimeFormatEx\nUnavailable provider export: kernel32.dll!IsValidLocaleName\nUnavailable provider export: kernel32.dll!LCMapStringEx\nMapped original image: hostpolicy.dll bytes=417792 source-fnv32=3722838248\nMapped original image: coreclr.dll bytes=5095424 source-fnv32=3184944745\nUnavailable provider export: kernel32.dll!InitializeContext2\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: kernel32.dll!QueueUserAPC2\nUnavailable provider export: kernel32.dll!SetThreadDescription\nC++ exception image offsets: coreclr.dll+1464822 coreclr.dll+3326180 coreclr.dll+1891798 coreclr.dll+829245 coreclr.dll+833026 coreclr.dll+1009969 coreclr.dll+1030565 coreclr.dll+1362168 coreclr.dll+1362068 coreclr.dll+1361866 coreclr.dll+1289576 hostpolicy.dll+14640 hostpolicy.dll+132308 hostpolicy.dll+141262 hostfxr.dll+47546 hostfxr.dll+58923\nUnwind consolidation callback RVA=1460256 target RVA=829245\nUnwind consolidation callback RVA=1460256 target RVA=833026\nFatal error. 0x80131506\n"
+}
