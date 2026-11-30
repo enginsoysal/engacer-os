@@ -59,7 +59,7 @@ UI or benchmarks cannot replace missing runtime behavior.
 
 ## M14.10 - Private execution, files, registry and process ownership
 
-**Work:** Implement native owner context, private loader/files/registry/object views and required x86 helpers for x64 products.
+**Work:** Implement native owner context, private loader/files/registry/object views for x64 products and their x64 helpers.
 
 **How and why:** Enforce ownership at kernel/handle boundaries and preserve real Windows-visible semantics, errors and lifetime.
 
@@ -69,7 +69,7 @@ UI or benchmarks cannot replace missing runtime behavior.
 
 ## M14.11 - Private runtimes, services and dependency activation
 
-**Work:** Execute private runtimes, COM/services/helpers and transitive dependency activation, including real .NET family/version behavior.
+**Work:** Execute private x64 runtimes, COM/services/helpers and transitive dependency activation, including real .NET family/version behavior.
 
 **How and why:** A private directory or registry version flag is not a working CLR or service; implement and test actual dependencies.
 
@@ -130,9 +130,9 @@ UI or benchmarks cannot replace missing runtime behavior.
 ## x86, Win16 and DOS
 
 The directory/ownership/dependency/UI format is designed now for all these
-families. Required x86 installers/helpers of x64 products are part of M14.10.
-[M15](m15.md) expands standalone Windows x86 software. [M16](m16.md) expands
-Win16 and DOS formats, execution modes, APIs, extenders and historical devices.
+families. Installers and helpers that require x86 execution belong to M15.
+[M15](m15.md) adds 32-bit Windows applications and helpers. [M16](m16.md) adds
+Win16 applications. M17 adds MS-DOS applications.
 Their code is not implemented by planning or by a successful x64 test.
 8/4/2/1-bit machines are not additional Windows application generations; other
 historical architectures remain separate future decisions. Linux is deferred.
