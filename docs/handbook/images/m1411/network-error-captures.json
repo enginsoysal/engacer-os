@@ -1,0 +1,17 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "browser-dns-failure": {
+      "screenshot": "browser-dns-failure.png",
+      "sha256": "a82090e0134a25dfc105f94bd1d9369a9084ed16ec84468c8b9e8dc3b15c2a72"
+    },
+    "browser-tls-failure": {
+      "screenshot": "browser-tls-failure.png",
+      "sha256": "24bceb95120009719121eb5d50f9238b5f2d705fba4743b76458bfb58dec639e"
+    }
+  },
+  "dns": "M7_DOWNLOAD_FAILED reason=The server name could not be resolved. Check the address and retry. tls=0x0000000000000000",
+  "tls": "M7_DOWNLOAD_FAILED reason=Secure connection or certificate validation failed. Check the address and UTC clock. tls=0x0000000000000036"
+}

@@ -65,6 +65,21 @@ to be free.
 
 ![Files opened from the Downloads window](images/m1411/downloads-folder.png)
 
+## Distinguish DNS and certificate errors
+
+A correctly formatted address can still fail when DNS cannot find the
+name. Check the hostname and, if needed, test name resolution from
+Downloads. If the secure connection or certificate validation fails,
+check the hostname and guest's UTC clock. Keep HTTPS verification
+enabled and use a server with a valid certificate.
+
+The tested browser displayed different messages for a nonexistent DNS
+name and a rejected HTTPS certificate.
+
+![Browser reports that the server name could not be resolved](images/m1411/browser-dns-failure.png)
+
+![Browser reports secure-connection or certificate validation failure](images/m1411/browser-tls-failure.png)
+
 ## A successful connection
 
 In the M14.11 QEMU test with an emulated E1000 adapter, Browser opened

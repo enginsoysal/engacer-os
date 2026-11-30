@@ -146,6 +146,14 @@ If setup appears again, check that the ISO is detached. If no boot disk is
 found, confirm that the installed SATA disk is still attached and that the VM
 uses UEFI. Physical USB boot and physical Secure Boot remain unverified.
 
+If a physical machine shows a black screen before Engacer Setup appears,
+record the exact ISO digest, machine model, firmware version, boot mode,
+Secure Boot state and how the media was written. Note whether the firmware
+listed the USB entry and whether any Engacer screen appeared. A successful
+QEMU or VMware boot cannot establish that the same firmware, USB or
+graphics path works on that physical machine. Keep any existing system disk
+intact while diagnosing a boot from removable media.
+
 ## 5. Troubleshoot an installation
 
 If the target is too small, Setup marks it ineligible. Shut down the VM

@@ -25,6 +25,15 @@ uncompressed 24- or 32-bit BMP, or select **Cancel**.
 
 ![File picker rejects a damaged BMP while preserving the original file](images/m1411/image-damaged.png)
 
+Uncompressed 24- and 32-bit BMP files with width and height up to 8,192
+pixels are supported within the file size and geometry limits. The
+viewer fits the image to the window and shows the original dimensions.
+The 32-bit example below uses top-down row order.
+
+![A top-down 32-bit BMP displayed with its source dimensions](images/m1411/image-32-bit-top-down.png)
+
+![The same BMP fitted to a larger Image Viewer window](images/m1411/image-fit-to-window.png)
+
 ## Inspect and extract a ZIP archive
 
 1. Open **Archive Manager**, choose its open action and select

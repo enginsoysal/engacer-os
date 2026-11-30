@@ -1,0 +1,15 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "image-32-bit-top-down": {
+      "screenshot": "image-32-bit-top-down.png",
+      "sha256": "16a14b504e9672728f8e01fcdc7368f6bb044a987db0120be7ba339c956a7d10"
+    },
+    "image-fit-to-window": {
+      "screenshot": "image-fit-to-window.png",
+      "sha256": "4d5bfa50d4117d57de6a95389a3feeb45453c66af6fc3febad938365fa6d6993"
+    }
+  }
+}
