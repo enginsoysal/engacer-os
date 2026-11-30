@@ -1,0 +1,47 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "calculator-divide-by-zero": {
+      "screenshot": "calculator-divide-by-zero.png",
+      "sha256": "d665645c8d1ce5bf49f7ada1f5a8baf0fdae682996038e279a298c2dff6d8175"
+    },
+    "calculator-cleared": {
+      "screenshot": "calculator-cleared.png",
+      "sha256": "ce811027863304a594fc26ecdf57fcf681fe0af289594ed4ba97959909ab1a53"
+    },
+    "calendar-previous-month": {
+      "screenshot": "calendar-previous-month.png",
+      "sha256": "9f586c8a440e272e469bc845446a84c702c34535826b77512c3fcbdee4f34ca0"
+    },
+    "calendar-select-day": {
+      "screenshot": "calendar-select-day.png",
+      "sha256": "3bdde69aed517770c63139d97824f1117d7c15c442afa4613622752357af5839"
+    },
+    "calendar-note-saved": {
+      "screenshot": "calendar-note-saved.png",
+      "sha256": "f69205370df1468772ae5a91ce7a9be42e5bc5c096cfaf546d3461f109ad15b2"
+    },
+    "calendar-note-cleared": {
+      "screenshot": "calendar-note-cleared.png",
+      "sha256": "b4f426a893b2e6fcacc46c839e1be0a06d02bf38072ee0d4614c858b8d147576"
+    },
+    "clock-world": {
+      "screenshot": "clock-world.png",
+      "sha256": "6b4fd235866ffef9e294fff25b8ce2f22c0b1e1b204f7c42c3d3687742f1cfb9"
+    },
+    "clock-timer": {
+      "screenshot": "clock-timer.png",
+      "sha256": "bc6595c287d742d3e888ab8c2355bb025289423d6d0602fdbfe4ba3c26290452"
+    },
+    "clock-stopwatch": {
+      "screenshot": "clock-stopwatch.png",
+      "sha256": "3d967f041af5ef5c175384e644b4c1a4c89dab77187f2538a2c1e92fa852f65e"
+    },
+    "clock-alarm": {
+      "screenshot": "clock-alarm.png",
+      "sha256": "bc346fba35fb7a45fee24a22ad66bdcc5bf913d367d3e2edaea205f2031a59b2"
+    }
+  }
+}

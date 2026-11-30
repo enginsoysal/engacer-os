@@ -15,12 +15,12 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Files | Home, Places, navigation, sorting, filters, selection, context menus, clipboard, transfers, recycle, errors | [Desktop walkthrough](use-m1411.md), [Files](files-m137.md), [transfers](transfers-m137.md). One M14.11 Files view is published. |
 | Settings | Every category, its controls, preview, apply, cancel, persistence, limits | [M14.11 Settings](settings-m1411.md). Seven panels captured. Preview, cancellation, and failure states still need separate captures. |
 | Text Editor | New, open, edit, save, save as, close, unsaved work, failures | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
-| Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). M14.11 overview capture added. Detailed states still include earlier captures. |
+| Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). M14.11 overview and task captures added. |
 | Downloads | List, saved files, launching and failed transfers | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
 | System Monitor | CPU, memory, storage, processes and unavailable metrics | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
 | Terminal | Open, command help, output, invalid command and exit | [Console reference](console.md). M14.11 overview is in the gallery. Task captures pending. |
-| Clock | Time, timer, stopwatch, alarm, tray interaction and session limits | [Tray](tray-m1212.md). M14.11 overview is in the gallery. Task captures pending. |
-| Calendar | Month navigation, date, edit and save a note, reopen, empty state | [Illustrated guide](calendar-and-calculator.md). M14.11 overview capture added. Detailed states still include earlier captures. |
+| Clock | Time, timer, stopwatch, alarm, tray interaction and session limits | [Clock](clock-m1411.md), [Tray](tray-m1212.md). Four M14.11 tabs captured. Running and notification states pending. |
+| Calendar | Month navigation, date, edit and save a note, reopen, empty state | [Illustrated guide](calendar-and-calculator.md). M14.11 overview and task captures added. |
 | Disks | Inspect, GPT, free space, create, format, consent, delete, protected disk, repair | [Disks and boot](disks-and-boot.md). M14.11 protected-system-disk overview added. Partition flow uses earlier captures. |
 | Software | Catalog, install, remove, restore, absent app and data retention | [Optional apps](apps-m1310.md). M14.11 overview is in the gallery. Task captures pending. |
 | Recovery | Review slots, repair, rollback, cancellation and unavailable recovery | [Recovery](recovery.md). M14.11 overview is in the gallery. Task captures pending. |

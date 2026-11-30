@@ -60,6 +60,10 @@
           "Use Calendar and Calculator"
         ],
         [
+          "docs/handbook/clock-m1411.md",
+          "Use the world clock, timer, stopwatch and alarm"
+        ],
+        [
           "docs/handbook/disks-and-boot.md",
           "Inspect disks, create a partition and verify boot"
         ],

@@ -1,7 +1,7 @@
 # Calendar and Calculator
 
 Open each app from Start. If an optional app is absent, check **Software**
-and which apps were selected during setup. The overview screenshots are from M14.11. The captions mark supplementary captures from earlier native tests.
+and which apps were selected during setup. These screenshots show the controls and outcomes on M14.11.
 
 ## Calendar
 
@@ -14,7 +14,16 @@ and which apps were selected during setup. The overview screenshots are from M14
 
 ![Calendar on M14.11 showing the selected day and note controls](images/m1411/calendar.png)
 
-![M7.4 Calendar with a saved day note](../../evidence/M7.4/apps-development/calendar-saved.png)
+![M14.11 Calendar showing the previous month](images/m1411/calendar-previous-month.png)
+
+![M14.11 Calendar showing the selected day](images/m1411/calendar-select-day.png)
+
+![M14.11 Calendar confirming the note was saved](images/m1411/calendar-note-saved.png)
+
+Choose **Clear note** to clear the text in the window. Choose **Save note**
+afterward if you want to keep the empty note.
+
+![M14.11 Calendar showing the cleared note and the instruction to save](images/m1411/calendar-note-cleared.png)
 
 ## Calculator
 
@@ -31,4 +40,13 @@ and which apps were selected during setup. The overview screenshots are from M14
 
 ![M14.11 Calculator showing unit conversion](images/m1411/calculator-convert.png)
 
-[Return to the desktop guide](use-m1411.md) Ã‚Â· [Earlier native app handbook](apps-m74.md)
+### Recover from an invalid calculation
+
+Try **1 ÷ 0** to see the error state. Use **Clear** to remove the error
+and reset the display, or edit the input before trying again.
+
+![M14.11 Calculator refusing division by zero](images/m1411/calculator-divide-by-zero.png)
+
+![M14.11 Calculator after Clear resets the display to zero](images/m1411/calculator-cleared.png)
+
+[Return to the desktop guide](use-m1411.md) Ãƒâ€šÃ‚Â· [Earlier native app handbook](apps-m74.md)
