@@ -1492,7 +1492,7 @@ static void service_probe_dispatch(void){
     ExitProcess(dispatch&&dispatch(table)?0:445);
 }
 
-static void check_service_registration(int persisted){
+static void check_service_registration(int mode){
     Handle advapi=LoadLibraryA("advapi32.dll");
     Handle (*manager)(const uint16_t *,const uint16_t *,unsigned)=
         GetProcAddress(advapi,"OpenSCManagerW");
@@ -1516,7 +1516,7 @@ static void check_service_registration(int persisted){
     static const uint16_t foreign[]=u"C:\\Users\\Owner\\Downloads\\foreign.exe";
     Handle read_only=manager(0,0,1),writer=manager(0,0,3);
     if(!read_only||!writer)ExitProcess(432);
-    if(!persisted){
+    if(!mode){
         if(open(read_only,name,1)||GetLastError()!=1060)ExitProcess(436);
         if(create(read_only,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=5)
             ExitProcess(437);
@@ -1532,8 +1532,10 @@ static void check_service_registration(int persisted){
     if(!reopened||start(reopened,0,0)||GetLastError()!=5||!close(reopened))ExitProcess(434);
     reopened=open(writer,name,52);
     probe_service_status status;
-    if(!reopened||!query(reopened,&status)||status.state!=1||!start(reopened,0,0))
-        ExitProcess(446);
+    if(!reopened||!query(reopened,&status))ExitProcess(446);
+    if(mode==3){
+        if(status.state!=4||!status.accepted)ExitProcess(492);
+    }else if(status.state!=1||!start(reopened,0,0))ExitProcess(446);
     void (*sleep)(unsigned)=GetProcAddress(LoadLibraryA("kernel32.dll"),"Sleep");
     if(!sleep)ExitProcess(444);
     for(unsigned i=0;i<50;++i){
@@ -1543,7 +1545,8 @@ static void check_service_registration(int persisted){
     }
     if(status.state!=4)ExitProcess(453);
     if(start(reopened,0,0)||GetLastError()!=1056)ExitProcess(447);
-    for(unsigned cycle=0;cycle<2;++cycle){
+    unsigned cycles=mode==2?0:mode==3?1:2;
+    for(unsigned cycle=0;cycle<cycles;++cycle){
         exchange_service_pipe();
         if(!control(reopened,1,&status)||status.state!=4)ExitProcess(456);
         for(unsigned i=0;i<100;++i){
@@ -1552,7 +1555,7 @@ static void check_service_registration(int persisted){
             sleep(10);
         }
         if(status.state!=1)ExitProcess(458);
-        if(cycle==0){
+        if(cycle+1<cycles){
             unsigned started=0;
             for(unsigned i=0;i<100&&!started;++i){
                 started=start(reopened,0,0);
@@ -1569,27 +1572,29 @@ static void check_service_registration(int persisted){
         }
     }
     if(!close(reopened)||!close(read_only)||!close(writer))ExitProcess(448);
-    static const char pass[]="M1411_PRIVATE_SCM_REGISTRATION_PASS\n";
-    unsigned bytes=0;
-    if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0)||bytes!=sizeof(pass)-1)
+    static const char normal[]="M1411_PRIVATE_SCM_REGISTRATION_PASS\n";
+    static const char started[]="M1411_BACKGROUND_SERVICE_STARTED\n";
+    static const char stopped[]="M1411_BACKGROUND_SERVICE_STOPPED\n";
+    const char *pass=mode==2?started:mode==3?stopped:normal;
+    unsigned bytes=0,n=0;
+    while(pass[n])++n;
+    if(!WriteFile(GetStdHandle(-11),pass,n,&bytes,0)||bytes!=n)
         ExitProcess(435);
 }
 
 static int service_client_mode(void){
-    static const uint16_t client[]=u"service-client.exe",reopen[]=u"service-reopen.exe";
+    static const uint16_t *const names[]={
+        u"service-client.exe",u"service-reopen.exe",u"service-start.exe",u"service-stop.exe"
+    };
     uint16_t path[260];
-    unsigned n=GetModuleFileNameW(0,path,260);
-    if(!n||n>=260)return 0;
-    while(n&&path[n-1]!=92)--n;
-    const uint16_t *leaf=path+n;
-    unsigned units=sizeof(client)/sizeof(*client);
-    for(unsigned i=0;i<units;++i){
-        if(leaf[i]!=client[i])break;
-        if(i+1==units)return 1;
-    }
-    for(unsigned i=0;i<units;++i){
-        if(leaf[i]!=reopen[i])break;
-        if(i+1==units)return 2;
+    unsigned length=GetModuleFileNameW(0,path,260),start=length;
+    if(!length||length>=260)return 0;
+    while(start&&path[start-1]!=92)--start;
+    unsigned units=length-start+1;
+    for(unsigned i=0;i<sizeof(names)/sizeof(*names);++i){
+        unsigned n=0;
+        while(n<units&&path[start+n]==names[i][n]&&names[i][n])++n;
+        if(n+1==units&&!names[i][n])return i+1;
     }
     return 0;
 }
@@ -2438,8 +2443,8 @@ void entry(void) {
     service_probe_dispatch();
     int service_mode=service_client_mode();
     if(service_mode){
-        check_service_registration(service_mode==2);
-        check_broker_pair(service_mode==2,1);
+        check_service_registration(service_mode-1);
+        if(service_mode<=2)check_broker_pair(service_mode==2,1);
         ExitProcess(0);
     }
     check_top_level_filter();

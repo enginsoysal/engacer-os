@@ -591,6 +591,15 @@ def main():
             assert "M1411_LOCAL_COM_BROKER_PASS" in console, console
             return console
 
+        def run_background_service(guest, pointer, root, verb):
+            choose_product(guest, pointer, root)
+            pointer.desktop(12301, True)
+            select(guest, pointer, root + "/service-" + verb + ".exe")
+            console = action(guest, pointer, 54011)
+            marker = "M1411_BACKGROUND_SERVICE_STARTED" if verb == "start" else "M1411_BACKGROUND_SERVICE_STOPPED"
+            assert marker in console, console
+            return console
+
         def run_second(guest, pointer):
             if not mixed_pair:
                 return run_managed(guest, pointer, second)
@@ -628,7 +637,8 @@ def main():
         try:
             volume.put(product + "/framework-probe.exe", registry_probe)
             for root in (product, second):
-                for leaf in ("service-probe.exe", "service-client.exe", "service-reopen.exe", "com-server.exe"):
+                for leaf in ("service-probe.exe", "service-client.exe", "service-reopen.exe", "service-start.exe",
+                             "service-stop.exe", "com-server.exe"):
                     volume.put(root + "/" + leaf, notify_app)
                 volume.put(root + "/ComFixture.dll", notify_dll)
             if mixed_pair:
@@ -657,6 +667,12 @@ def main():
                     "app_b": run_second(guest, pointer)}
             pair["app_a_service"] = run_service(guest, pointer, product, True)
             pair["app_b_service"] = run_service(guest, pointer, second, False)
+            pair["simultaneous_services"] = [
+                run_background_service(guest, pointer, product, "start"),
+                run_background_service(guest, pointer, second, "start"),
+                run_background_service(guest, pointer, product, "stop"),
+                run_background_service(guest, pointer, second, "stop"),
+            ]
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             action(guest, pointer, 12003)
