@@ -139,15 +139,15 @@ static int64_t process_status142(uint64_t handle,uint64_t output,unsigned requir
 }
 static int choose_space142(void){for(unsigned n=0;n<SPACES142;++n){unsigned slot=(space_cursor142+n)%SPACES142;if(!spaces142[slot])continue;active_space142=slot;reap_threads142();if(choose_thread142()){space_cursor142=(slot+1)%SPACES142;return 1;}}active_space142=0;return 0;}
 static void finalize_group142(void){
- if(w8_pending())return;active_space142=0;timer_needed142=0;timer_claim142(1,0);
- if(root_terminal142){if(root_waiting142)copy8(root_info142->message,root_end_message142[0]?root_end_message142:"The main program and its child processes have finished.",sizeof(root_info142->message));root_info142->state=root_terminal142;serial_text(root_info142->status?"M8_JOB_FAILED code=":"M8_JOB_DONE code=");serial_hex(root_info142->status);serial_text("\n");++root_info142->revision;}
+ if(w8_pending())return;active_space142=0;if(!w8_tasks_alive()){timer_needed142=0;timer_claim142(1,0);}
+ if(root_terminal142){if(root_waiting142)copy8(root_info142->message,root_end_message142[0]?root_end_message142:"The main program and its child processes have finished.",sizeof(root_info142->message));root_info142->state=root_terminal142;serial_text(root_info142->status?"M8_JOB_FAILED code=":"M8_JOB_DONE code=");serial_hex(root_info142->status);serial_text("\n");++root_info142->revision;root_terminal142=0;}
 }
 static void end_space142(unsigned slot,unsigned code){
  active_space142=slot;unsigned object=spaces142[slot]->object;process_object142*o=process_objects142+object;unsigned pid=o->pid;
  if(!slot){root_terminal142=info8.state;copy8(root_end_message142,root_info142->message,sizeof(root_end_message142));}
  o->code=code;o->live=0;o->slot=UINT32_MAX;if(!o->primary_done){o->primary_done=1;o->primary_code=code;}
 #ifdef ENGINE_M14
- if(slot&&code&&spaces142[0]&&spaces142[0]->exe_context148)spaces142[0]->exe_child_error148=code;
+ if(slot&&code&&foreground_space1411(slot)&&spaces142[0]&&spaces142[0]->exe_context148)spaces142[0]->exe_child_error148=code;
 #endif
  release8();drop_process_object142(object);wake_process_waiters142();
  serial_text(slot?"M142_CHILD_EXIT pid=":"M142_ROOT_EXIT pid=");serial_hex(pid);serial_text(" code=");serial_hex(code);serial_text("\n");
@@ -246,6 +246,7 @@ static int64_t process_service_connect1411(uint64_t address){
  int64_t status=process_service_validate1411(address);
  if(status)return status;
  object->service_connected1411=1;
+ space->background_service1411=1;
  return 0;
 }
 static int64_t process_service_connection1411(uint64_t handle){
@@ -317,6 +318,7 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
 #ifdef ENGINE_M14
  char service_name[256]={0};
  if(service){
+  if(spaces142[active_space142]->app_admission1410!=W8_RUN)return -5;
   unsigned root=length8(input8.product_root);
   if(compat_x86||!root||!prefix8(request.source,input8.product_root)||request.source[root]!='/')return -5;
   error=process_service_name1411(service,service_name);
@@ -362,6 +364,9 @@ unsigned w8_start(unsigned command,const char*source,const char*root,const char*
 #ifdef ENGINE_M14
  if(w8_pending())return V6_BUSY;
  if(!win_product_root147(root)||!user||!prefix8(user,"/Users"))return V6_INVALID;
+ if(command!=W8_RUN&&command!=W8_INSPECT&&command!=W8_PREVIEW)
+  for(unsigned i=1;i<SPACES142;++i)
+   if(spaces142[i]&&equal8(root,spaces142[i]->input.product_root))return V6_BUSY;
  if(command==W8_RUN||command==W8_REMOVE||command==W8_INSTALL||command==W8_REPAIR1410||command==W8_UPDATE1410){
   unsigned migration=migrate_registry1410(root,user);
   if(migration)return migration;
@@ -405,6 +410,6 @@ unsigned w8_start_reviewed147(unsigned command,const char*source,const char*root
 }
 void w8_cancel(void){
  if(!w8_pending())return;unsigned cleanup_failed=0,kept=0,damaged=0;
- for(unsigned slot=0;slot<SPACES142;++slot)if(spaces142[slot]){active_space142=slot;cancel8=1;info8.state=3;info8.status=1223;unsigned cleanup=rollback8();if(cleanup==2)kept=1;else if(cleanup==3)damaged=1;else if(cleanup)cleanup_failed=1;end_space142(slot,1223);}
- active_space142=0;root_terminal142=3;root_info142->state=3;root_info142->status=1;copy8(root_info142->message,damaged?"Cancelled. A recovery record needs inspection. Files were kept.":kept?"Cancelled. Its transaction was kept; choose Recover / remove.":cleanup_failed?"Cancelled. Disk cleanup was interrupted; use Recover / remove.":"Operation cancelled. Uncommitted file writes were discarded.",sizeof(root_info142->message));++root_info142->revision;timer_needed142=0;timer_claim142(1,0);
+ for(unsigned slot=0;slot<SPACES142;++slot)if(foreground_space1411(slot)){active_space142=slot;cancel8=1;info8.state=3;info8.status=1223;unsigned cleanup=rollback8();if(cleanup==2)kept=1;else if(cleanup==3)damaged=1;else if(cleanup)cleanup_failed=1;end_space142(slot,1223);}
+ active_space142=0;root_terminal142=3;root_info142->state=3;root_info142->status=1;copy8(root_info142->message,damaged?"Cancelled. A recovery record needs inspection. Files were kept.":kept?"Cancelled. Its transaction was kept; choose Recover / remove.":cleanup_failed?"Cancelled. Disk cleanup was interrupted; use Recover / remove.":"Operation cancelled. Uncommitted file writes were discarded.",sizeof(root_info142->message));++root_info142->revision;root_terminal142=0;if(!w8_tasks_alive()){timer_needed142=0;timer_claim142(1,0);}
 }

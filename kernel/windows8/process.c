@@ -59,7 +59,7 @@ typedef struct {
  char named_owner1410[256];
  char service_name1411[256];
  w8_service_status1411 service_status1411;
- unsigned service_stop_requested1411,service_stop_pending1411;
+ unsigned service_stop_requested1411,service_stop_pending1411,background_service1411;
  uint64_t thread_duplicates1411[16];
  uint32_t thread_duplicate_targets1411[16],thread_duplicate_serial1411;
 #endif
@@ -434,6 +434,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
   /* The caller's kernel space supplies both the path grant and object owner. */
   spaces142[slot]->app_generation1410=parent->app_generation1410;
   spaces142[slot]->app_admission1410=parent->app_admission1410;
+  spaces142[slot]->background_service1411=parent->background_service1411;
   memcpy(spaces142[slot]->app_id1410,parent->app_id1410,sizeof(parent->app_id1410));
   memcpy(spaces142[slot]->named_owner1410,parent->named_owner1410,sizeof(parent->named_owner1410));
  }
@@ -501,6 +502,18 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
 #ifdef ENGINE_M14
 static void sync_inherit1411(unsigned caller,unsigned target);
 #endif
+static unsigned foreground_space1411(unsigned slot){
+ if(!spaces142[slot])return 0;
+#ifdef ENGINE_M14
+ return !spaces142[slot]->background_service1411;
+#else
+ return 1;
+#endif
+}
+unsigned w8_tasks_alive(void){
+ for(unsigned i=0;i<SPACES142;++i)if(spaces142[i])return 1;
+ return 0;
+}
 #include "process142.inc"
 #ifdef ENGINE_M14
 #define W8_NAMED_OWNER (spaces142[active_space142]->named_owner1410)
@@ -509,7 +522,7 @@ static void sync_inherit1411(unsigned caller,unsigned target);
 #ifdef ENGINE_M14
 #include "mapping146.inc"
 #endif
-unsigned w8_pending(void){for(unsigned i=0;i<SPACES142;++i)if(spaces142[i])return 1;return 0;}
+unsigned w8_pending(void){for(unsigned i=0;i<SPACES142;++i)if(foreground_space1411(i))return 1;return 0;}
 unsigned w8_runnable(void){
  refresh_sync_waits142();unsigned runnable=0,needed=sync_deadline_needed142();uint64_t now=m3_clock_ticks()*10;
  for(unsigned p=0;p<SPACES142;++p)if(spaces142[p])for(unsigned i=0;i<THREADS142;++i){thread142*t=spaces142[p]->threads+i;if(t->state==T142_READY)runnable=1;if((t->state==T142_SLEEP||t->state==T142_PARK||t->state==T144_GUI)&&t->deadline!=UINT64_MAX){needed=1;if(now>=t->deadline)runnable=1;}}
@@ -538,7 +551,7 @@ static void trace_apc1411(const char *operation,unsigned slot){
  serial_text("\n");
 }
 void w8_pump(void){
- if(!w8_pending()||!choose_space142())return;uint64_t flags;__asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");__asm__ volatile("movq %%cr3,%0":"=r"(w8_kernel_cr3));
+ if(!choose_space142())return;uint64_t flags;__asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");__asm__ volatile("movq %%cr3,%0":"=r"(w8_kernel_cr3));
  uint32_t lo,hi;__asm__ volatile("rdmsr":"=a"(lo),"=d"(hi):"c"(0xc0000101u));old_gs8=((uint64_t)hi<<32)|lo;__asm__ volatile("wrmsr"::"a"((uint32_t)threads142[current142].teb),"d"((uint32_t)(threads142[current142].teb>>32)),"c"(0xc0000101u));
  pic8=in8(0x21);out8(0x21,pic8&~1u);interrupts_set_kernel_stack(TRAP8+16384);quantum8=0;w8_active=1;
  uint64_t started=m3_clock_ticks();
@@ -547,7 +560,7 @@ void w8_pump(void){
  threads142[current142].scheduled_cycles+=thread_cycles1411()-thread_enter_cycles1411;
  threads142[current142].scheduled_ticks+=m3_clock_ticks()-started;
  __asm__ volatile("wrmsr"::"a"((uint32_t)old_gs8),"d"((uint32_t)(old_gs8>>32)),"c"(0xc0000101u));out8(0x21,pic8);interrupts_set_kernel_stack(KERNEL_STACK_TOP);if(flags&512)__asm__ volatile("sti":::"memory");
- if(active_space142)++info8.quanta;++root_info142->quanta;peak8();
+ if(active_space142)++info8.quanta;if(foreground_space1411(active_space142))++root_info142->quanta;peak8();
  if(info8.state!=1){unsigned code=info8.status,slot=active_space142;if(info8.status&&created_root8){unsigned cleanup=rollback8();copy8(info8.message,cleanup==2?"Installation stopped. Its transaction was kept; choose Recover / remove.":cleanup==3?"The recovery record needs inspection. Files were kept; no automatic rollback was performed.":cleanup?"Installation stopped and cleanup was interrupted; use Recover / remove.":"Installation stopped. Its new files were removed. Restore resources, then choose Install again.",sizeof(info8.message));}end_space142(slot,code);}
 
 }

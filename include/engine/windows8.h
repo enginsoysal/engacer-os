@@ -109,6 +109,7 @@ unsigned w8_start(unsigned,const char*,const char*,const char*,const char*);
 unsigned w8_start_app1410(const char*,const char*,const char*,const char*);
 unsigned w8_start_reviewed147(unsigned,const char*,const char*,const char*,const char*,const uint8_t[32]);
 unsigned w8_pending(void);
+unsigned w8_tasks_alive(void);
 unsigned w8_runnable(void);
 void w8_pump(void);
 void w8_cancel(void);
