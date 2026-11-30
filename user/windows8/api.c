@@ -1967,7 +1967,7 @@ static const api8 api8_table[]={
  API8(SleepConditionVariableCS,1),API8(SleepConditionVariableSRW,1),
  API8(GetActiveProcessorGroupCount,1),API8(GetCurrentProcessorNumberEx,1),
  API8(GetThreadIdealProcessorEx,1),API8(SetThreadIdealProcessorEx,1),API8(GetNumaProcessorNodeEx,1),
- API8(CoWaitForMultipleHandles,9),
+ API8(CoWaitForMultipleHandles,9),API8(CoRegisterInitializeSpy,9),API8(CoRevokeInitializeSpy,9),
  API8(VirtualAllocExNuma,1),API8(K32GetProcessMemoryInfo,1),
  API8(GetLogicalProcessorInformationEx,1),API8(GetThreadGroupAffinity,1),API8(GetProcessGroupAffinity,1),
  API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateFileMappingA,1),API8(CancelIoEx,1),

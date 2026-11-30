@@ -1037,6 +1037,50 @@ static void check_decimal_currency(void){
             ExitProcess(351);
     }
 }
+typedef struct {const void *const *methods;unsigned refs,seen;} TestInitializeSpy;
+static unsigned spy_add(TestInitializeSpy *spy){return ++spy->refs;}
+static unsigned spy_drop(TestInitializeSpy *spy){return --spy->refs;}
+static int spy_query(TestInitializeSpy *spy,const uint8_t *iid,void **out){
+    *out=0;
+    if(iid[0]!=0x34||iid[8]!=0xc0||iid[15]!=0x46)return (int)0x80004002u;
+    spy_add(spy);
+    *out=spy;
+    return 0;
+}
+static int spy_before_init(TestInitializeSpy *spy,unsigned flags,unsigned refs){
+    if(flags||refs||spy->seen!=0)ExitProcess(373);
+    ++spy->seen;
+    return 0;
+}
+static int spy_after_init(TestInitializeSpy *spy,int status,unsigned flags,unsigned refs){
+    if(status||flags||refs!=1||spy->seen!=1)ExitProcess(374);
+    ++spy->seen;
+    return status;
+}
+static int spy_before_uninit(TestInitializeSpy *spy,unsigned refs){
+    if(refs!=1||spy->seen!=2)ExitProcess(375);
+    ++spy->seen;
+    return 0;
+}
+static int spy_after_uninit(TestInitializeSpy *spy,unsigned refs){
+    if(refs||spy->seen!=3)ExitProcess(376);
+    ++spy->seen;
+    return 0;
+}
+static void check_initialize_spy(Handle ole,int (*initialize)(void *,unsigned),
+                                 void (*uninitialize)(void)){
+    static const void *const methods[]={spy_query,spy_add,spy_drop,spy_before_init,
+        spy_after_init,spy_before_uninit,spy_after_uninit};
+    int (*register_spy)(void *,uint64_t *)=GetProcAddress(ole,"CoRegisterInitializeSpy");
+    int (*revoke_spy)(uint64_t)=GetProcAddress(ole,"CoRevokeInitializeSpy");
+    TestInitializeSpy spy={methods,1,0};
+    uint64_t cookie=0;
+    if(!register_spy||!revoke_spy||register_spy(&spy,&cookie)||!cookie||
+       spy.refs!=2||initialize(0,0))ExitProcess(377);
+    uninitialize();
+    if(spy.seen!=4||revoke_spy(cookie)||spy.refs!=1||
+       revoke_spy(cookie)!=(int)0x80070057u)ExitProcess(378);
+}
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -1097,6 +1141,7 @@ static void check_private_com(void){
     if(wait(1,0,2,events,&index)!=(int)0x80010115u||index!=258||
        !CloseHandle(events[0])||!CloseHandle(events[1]))ExitProcess(370);
     uninitialize();
+    check_initialize_spy(ole,initialize,uninitialize);
     static const char pass[]="M1411_PRIVATE_COM_ACTIVATION_PASS\n";
     unsigned written;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&written,0)||written!=sizeof(pass)-1)
