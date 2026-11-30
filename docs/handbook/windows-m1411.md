@@ -74,6 +74,29 @@ changed files. Wait for the result before launching the program.
 
 ![Windows Apps after successful MSI repair](images/m1411/windows-apps-repaired.png)
 
+### Review and apply an update
+
+Use **Choose installer...** to select the newer MSI, then select **Review
+installer**. For a compatible update to a registered product, choose
+**Update app**, read the confirmation and confirm it. If the identity,
+layout or registration differs beyond what the update supports, keep the
+current installation and review the reported result before retrying.
+
+This QEMU example uses the project's 7-Zip update test fixture. It
+demonstrates the update controls and the resulting status on M14.11.
+
+![A compatible update offers Update app after review](images/m1411/windows-update-available.png)
+
+![Update confirmation for the selected installed product](images/m1411/windows-update-review.png)
+
+![Windows Apps after applying the tested update](images/m1411/windows-update-completed.png)
+
+A file named with the MSI extension can still have invalid contents. Review
+shows the rejection and leaves the install and update actions unavailable.
+Select a valid original installer if you picked the wrong file.
+
+![Invalid MSI review with install and update unavailable](images/m1411/windows-invalid-msi-review.png)
+
 ### Remove an installed MSI
 
 Select the product and choose **Remove app**. Review the removal and then

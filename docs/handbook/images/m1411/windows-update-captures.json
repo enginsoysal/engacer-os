@@ -1,0 +1,23 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "windows-update-available": {
+      "screenshot": "windows-update-available.png",
+      "sha256": "70f6dbc5cbf8c1c9321cdc4902ae3684988626361bc84b11622418d76531fe95"
+    },
+    "windows-update-review": {
+      "screenshot": "windows-update-review.png",
+      "sha256": "9243b25bc43a87f0d0c3f625b54dad7f5bb8e1f969e08552ae04c9dca509f802"
+    },
+    "windows-update-completed": {
+      "screenshot": "windows-update-completed.png",
+      "sha256": "ba9f53759c843e7d7ba28406499608bb1fe865fce29f98f21c09e4e61ee8d427"
+    },
+    "windows-invalid-msi-review": {
+      "screenshot": "windows-invalid-msi-review.png",
+      "sha256": "0b6696ad919f595c5a124858fdd02767fe327dd79014b88e1a121eb86f584d17"
+    }
+  }
+}
