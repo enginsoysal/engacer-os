@@ -19,6 +19,7 @@ static int MS f_CoCreateGuid(void *out){
 }
 
 #include "com-context1411.inc"
+#include "com-marshal1411.inc"
 #else
 static void apartment_free144(apartment144 *apartment){free8(apartment);}
 #endif
