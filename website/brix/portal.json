@@ -52,6 +52,14 @@
       "description": "Open apps, organize files and change your desktop with illustrated walkthroughs.",
       "items": [
         [
+          "docs/handbook/calendar-and-calculator.md",
+          "Use Calendar and Calculator"
+        ],
+        [
+          "docs/handbook/disks-and-boot.md",
+          "Inspect disks, create a partition and verify boot"
+        ],
+        [
           "docs/handbook/use-m1411.md",
           "Use the M14.11 desktop with screenshots"
         ],
