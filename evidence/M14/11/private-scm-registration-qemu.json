@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "source_commit": "b2492a4efa2483335f94391b66f70a7cfc0c61ac",
+  "build_id": "82fb4958229ebd7a664f75753eaca562",
+  "iso_sha256": "39b2edeb531f59360f48a8a3f504816090bad4ebace04167b9744cef1ca52d73",
+  "probe_sha256": "ff2865ec25bec4d8f70c77414d6d21ff6ac4f79c9acb6cb277b77ec49399c8dd",
+  "exit_code": 0,
+  "message": "",
+  "output": "Mapped original image: 7z.exe bytes=77824 source-fnv32=211615320\nRunning the original Windows executable in a protected process.\n\nURLMON CreateSecurityManager result=0 scheme=none units=2084\nURLMON MapUrlToZone result=0 scheme=C units=50\nURLMON MapUrlToZone path result=2147942487 scheme=https units=35\nURLMON MapUrlToZone result=0 scheme=C units=50\nURLMON MapUrlToZone result=0 scheme=C units=50\nURLMON GetSecurityId result=0 scheme=C units=50\nURLMON CreateBinding path result=2147942487 scheme=https units=35\nURLMON CreateBinding result=0 URL=c:/Program Files/7-Zip/ThreadCallbacks.dll\nMapped original image: ThreadCallbacks.dll bytes=20480 source-fnv32=2541008799\nCP: \u00e9 \ud83d\ude00\nMapped original image: NoThreadCallbacks.dll bytes=20480 source-fnv32=2541008799\nMapped original image: ThreadCallbacks.dll bytes=20480 source-fnv32=2541008799\nM1411_PRIVATE_SCM_REGISTRATION_PASS\nMapped original image: ComFixture.dll bytes=20480 source-fnv32=2541008799\nM1411_PRIVATE_WINRT_ACTIVATION_PASS\nM1411_PRIVATE_COM_ACTIVATION_PASS\nM1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\nM1411_STACK_GUARANTEE_OVERFLOW_HANDLED\n"
+}

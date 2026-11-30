@@ -1368,9 +1368,9 @@ static void check_service_registration(void){
                      const uint16_t *,const uint16_t *)=GetProcAddress(advapi,"CreateServiceW");
     int (*close)(Handle)=GetProcAddress(advapi,"CloseServiceHandle");
     if(!manager||!open||!create||!close)ExitProcess(431);
-    static const uint16_t name[]=u"EngacerFixture";
+    static const uint16_t name[]=u"EngacerServiceFixture";
     static const uint16_t path[]=u"C:\\Program Files\\7-Zip\\7z.exe";
-    static const uint16_t foreign[]=u"C:\\Windows\\System32\\foreign.exe";
+    static const uint16_t foreign[]=u"C:\\Users\\Owner\\Downloads\\foreign.exe";
     Handle read_only=manager(0,0,1),writer=manager(0,0,3);
     if(!read_only||!writer)ExitProcess(432);
     if(open(read_only,name,1)||GetLastError()!=1060)ExitProcess(436);
