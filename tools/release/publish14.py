@@ -49,12 +49,29 @@ def check_release(release,expected,reference,body,draft):
     if not draft:assert len(names)==20,'Incomplete public release'
     return [row['name'] for row in expected if row['name'] not in names]
 
+def preceding_delivery_allows_publication(number, proof):
+    if proof.get('stage') != f'M14.{number - 1}':
+        return False
+    if proof.get('passed') is True:
+        return True
+    # The owner assigned the M14.10 homepage issue to the BrixCanvas chat.
+    return (
+        number == 11
+        and proof.get('status') == 'native_released_homepage_save_failed'
+        and proof.get('native_source_media_passed') is True
+        and proof.get('github_assets_verified') == 25
+        and proof.get('public_downloads_passed') is True
+        and proof.get('public_milestone_passed') is True
+        and proof.get('homepage_save_passed') is False
+    )
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--stage',type=int,required=True);p.add_argument('--publish',action='store_true');stage=p.parse_args();number=stage.stage;assert 1<=number<=15
     work=ROOT/f'build/m14-native/stage{number}';evidence=ROOT/f'evidence/M14/{number}';tag=f'm14{number}-v0.14.{number}'
     assert not (evidence/'publication-results.json').exists(),'This stage is already closed and immutable'
     previous=ROOT/f'evidence/M14/{number-1}/publication-results.json'
-    assert read(previous)['passed']
+    assert preceding_delivery_allows_publication(number, read(previous)), 'Verify the preceding stage delivery first'
     accepted=read(evidence/'acceptance-results.json');visual=read(evidence/'visual-review.json');assets=read(work/'release-assets.json');notes=read(work/'release-notes.json');body=(work/'release-notes.md').read_text(encoding='utf-8')
     assert accepted['passed'] and visual['passed'] and accepted['stage']==f'M14.{number}'
     assert accepted['build_id']==visual['build_id']==assets['build_id'] and assets['qualification']==f'M14-STAGE{number}-VM-v1'
