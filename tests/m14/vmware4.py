@@ -59,7 +59,7 @@ def original_window_tasks(g,out):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,required=True);parser.add_argument('--inspect-input',action='store_true');args=parser.parse_args();stage=args.stage
-    assert stage in (4, 10)
+    assert stage in (4, 10, 11)
     image=f'EngacerOS-M14STAGE{stage}';archive=ROOT/'dist'/(image+'-VMware.zip')
     meta=json.loads((ROOT/f'dist/m14stage{stage}-build-manifest.json').read_text(encoding='utf-8'))
     work=ROOT/f'build/m14-native/stage{stage}/vmware'/uuid.uuid4().hex;work.mkdir(parents=True)
