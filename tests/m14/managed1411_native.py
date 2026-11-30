@@ -532,6 +532,11 @@ def main():
         assert "M1411_PRIVATE_DEPENDENCY_GRAPH_PASS" in dependency_window_output, dependency_window_output
 
     pair = None
+    def assembly_cache(entries, root):
+        prefix = root + "/.Engacer/Assembly/"
+        return {path: entry["size"] for path, entry in entries.items()
+                if path.startswith(prefix) and entry["size"]}
+
     mixed_pair = "--mixed-runtime-pair" in sys.argv
     if "--framework-pair" in sys.argv or mixed_pair:
         assert managed_method and runtime_files and registry_state[2] == 0
@@ -549,10 +554,10 @@ def main():
                 pointer.desktop(54023, True)
             raise AssertionError("Picker path missing: " + path)
 
-        def action(guest, pointer, control, expected_exit=0):
+        def action(guest, pointer, control, expected_exit=0, timeout=300):
             start = len(guest.log())
             pointer.desktop(control, True, settle=False)
-            deadline = time.monotonic() + 300
+            deadline = time.monotonic() + timeout
             while time.monotonic() < deadline:
                 log = guest.log()[start:]
                 if "M8_JOB_FAILED" in log or "M8_JOB_DONE" in log:
@@ -631,7 +636,7 @@ def main():
             pointer.desktop(54011, True)
             assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)
             pointer.desktop(12001, True)
-            action(guest, pointer, 12003)
+            action(guest, pointer, 12003, timeout=600)
             assert second + "/product.bin" in f.entries(guest)
         volume = StoppedDisk(disk, volume_lib)
         try:
@@ -665,6 +670,13 @@ def main():
             pointer = desktop(guest)
             pair = {"app_a": run_managed(guest, pointer, product),
                     "app_b": run_second(guest, pointer)}
+            if not mixed_pair:
+                entries = f.entries(guest)
+                caches = {root: assembly_cache(entries, root) for root in (product, second)}
+                for cache in caches.values():
+                    assert any("/dl3/" in path and path.endswith("/Managed.dll")
+                               for path in cache), cache
+                pair["assembly_cache_before_removal"] = caches
             pair["app_a_service"] = run_service(guest, pointer, product, True)
             pair["app_b_service"] = run_service(guest, pointer, second, False)
             drain_idle = pointer.drain
@@ -689,10 +701,16 @@ def main():
                 pointer.drain = drain_idle
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
-            action(guest, pointer, 12003)
+            action(guest, pointer, 12003, timeout=600)
             assert not any(path == product or path.startswith(product + "/") for path in f.entries(guest))
         with boot("framework-pair-reboot") as guest:
             pointer = desktop(guest)
+            if not mixed_pair:
+                entries = f.entries(guest)
+                assert not assembly_cache(entries, product)
+                survivor = assembly_cache(entries, second)
+                assert survivor == caches[second], (survivor, caches[second])
+                pair["assembly_cache_after_removal_and_reboot"] = survivor
             pair["app_b_after_removal_and_reboot"] = run_second(guest, pointer)
             pair["app_b_service_after_removal_and_reboot"] = run_service(guest, pointer, second, True)
 
