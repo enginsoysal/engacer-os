@@ -60,6 +60,10 @@
           "Use Text Editor and the open and save dialogs"
         ],
         [
+          "docs/handbook/software-m1411.md",
+          "Install, remove and restore native apps"
+        ],
+        [
           "docs/handbook/calendar-and-calculator.md",
           "Use Calendar and Calculator"
         ],

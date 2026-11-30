@@ -1,0 +1,35 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "software-catalog-first-page": {
+      "screenshot": "software-catalog-first-page.png",
+      "sha256": "a4dc777b0e52cb857ac02fe00c5b78bc2f28c6bf9d90d4bfa8ead7ac1786b8f6"
+    },
+    "software-remove-review": {
+      "screenshot": "software-remove-review.png",
+      "sha256": "db8d419f73c067ced26f32cf75df41183a10b526201f86f5c231481deb85084a"
+    },
+    "software-remove-cancelled": {
+      "screenshot": "software-remove-cancelled.png",
+      "sha256": "9a12e2105b17f37e96614097451bf2694fa72a75f733ef6bcef2f9eebe03b322"
+    },
+    "software-editor-removed": {
+      "screenshot": "software-editor-removed.png",
+      "sha256": "6f34713e19eb1249018144945153a5203a96d06aa99c21c4fed61d81ed4c491b"
+    },
+    "software-editor-installed": {
+      "screenshot": "software-editor-installed.png",
+      "sha256": "a341742785a4f7583ea50002cf79474529d0f5125664d7f357ee23c36b2b3794"
+    },
+    "software-catalog-next-page": {
+      "screenshot": "software-catalog-next-page.png",
+      "sha256": "587a77d9c22ffcf398d079295b6d706293913c73ee587920f9d7285b2ab5d088"
+    },
+    "software-catalog-previous-page": {
+      "screenshot": "software-catalog-previous-page.png",
+      "sha256": "0d24a425e5dca72f6653883e6d504f96f27ede8bf65d7c50713a325c08adacea"
+    }
+  }
+}
