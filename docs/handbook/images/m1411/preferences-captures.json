@@ -1,0 +1,47 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "settings-display-150-preview": {
+      "screenshot": "settings-display-150-preview.png",
+      "sha256": "0ea79f171332799cd0b71626dc1491cf055542d403ab3e3f933b646ed043ddee"
+    },
+    "settings-display-cancelled": {
+      "screenshot": "settings-display-cancelled.png",
+      "sha256": "700d3ef3c47f4329a6414a55165a47d4c45f77d560a896462bf4f76eea6223bf"
+    },
+    "settings-input-slow": {
+      "screenshot": "settings-input-slow.png",
+      "sha256": "d0496527d0356dc1f4414d7ef9b221f4d4ce3c3e39a5587f1b76da75759629eb"
+    },
+    "settings-input-dvorak": {
+      "screenshot": "settings-input-dvorak.png",
+      "sha256": "3474c633fde6a9c65ee5c46ddd8c01824e0c1b3dc38479c93455bf7fa25ee42b"
+    },
+    "settings-input-fast": {
+      "screenshot": "settings-input-fast.png",
+      "sha256": "56a8da6678f051c4b5138d547310fc0f674b613d010ff3f0390b99edcccbb9b7"
+    },
+    "settings-high-contrast": {
+      "screenshot": "settings-high-contrast.png",
+      "sha256": "44ae87bd5700820f6207a4e0dc1ffe842181f1ba2df63e6f40f2d7b6a29a3494"
+    },
+    "settings-reduced-motion": {
+      "screenshot": "settings-reduced-motion.png",
+      "sha256": "795c9c21bdf7dcea9cafb01525b8f735ea965b00fe18c8e0541c12d8db10d786"
+    },
+    "settings-accessibility-reset": {
+      "screenshot": "settings-accessibility-reset.png",
+      "sha256": "eece0a3ca9b30d2dc40fba954b8b98bf68815f4a3d0427bfb15a398a869e10cb"
+    },
+    "settings-search-results": {
+      "screenshot": "settings-search-results.png",
+      "sha256": "33a752e3ce820ee7879aa9188dc0f3e519c789269e73f6efb17931c11b740a7d"
+    },
+    "settings-search-no-matches": {
+      "screenshot": "settings-search-no-matches.png",
+      "sha256": "08923f89bfd1d6baeda501b90389da0c5cb0e423e127f226d5148b51788aa5c1"
+    }
+  }
+}

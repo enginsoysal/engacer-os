@@ -5,6 +5,10 @@ and type a term, such as wallpaper, scale, keyboard or contrast. Clear the
 search to return to the categories. Searching does not apply preferences.
 Press **F1** for context help on the focused control.
 
+![Settings search results for wallpaper](images/m1411/settings-search-results.png)
+
+![Settings search with no matching controls](images/m1411/settings-search-no-matches.png)
+
 ## Appearance
 
 Choose Mint, Lavender, Amber or the distribution default for the accent.
@@ -58,6 +62,10 @@ before changing the scale.
 
 ![M14.11 Display settings](images/m1411/settings-display.png)
 
+![Display at 150% during preview](images/m1411/settings-display-150-preview.png)
+
+![The previous display size after cancelling the preview](images/m1411/settings-display-cancelled.png)
+
 ## Input
 
 Choose the double-click interval that suits you. Fast is 200 ms, Normal is
@@ -65,6 +73,12 @@ Choose the double-click interval that suits you. Fast is 200 ms, Normal is
 These choices save when clicked.
 
 ![M14.11 Input settings](images/m1411/settings-input.png)
+
+![Slow double-click interval saved](images/m1411/settings-input-slow.png)
+
+![US Dvorak saved in Input](images/m1411/settings-input-dvorak.png)
+
+![Fast double-click interval saved after returning to US QWERTY](images/m1411/settings-input-fast.png)
 
 ## System
 
@@ -95,3 +109,10 @@ Keep unrelated unsaved work open and handle a failing disk through the
 [recovery guide](recovery.md).
 
 [Desktop walkthrough](use-m1411.md) · [Coverage and remaining capture work](m1411-coverage.md)
+
+
+![Accessibility after enabling high contrast](images/m1411/settings-high-contrast.png)
+
+![Accessibility with reduced motion and high contrast enabled](images/m1411/settings-reduced-motion.png)
+
+![Accessibility after resetting both options](images/m1411/settings-accessibility-reset.png)
