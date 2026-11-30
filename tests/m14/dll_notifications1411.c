@@ -1326,7 +1326,10 @@ static void check_flat_file_mapping(void){
        GetLastError()!=5||CreateFileW(name,0x80000000u,0,0,3,0,0)!=UINT64_MAX||
        GetLastError()!=32||!CloseHandle(execute_only))ExitProcess(424);
     Handle file=CreateFileW(name,0xa0000000u,5,0,3,0x80,0);
-    Handle section=CreateFileMappingW(file,0,2,0,0,0);
+    Handle read_only=CreateFileW(name,0x80000000u,5,0,3,0x80,0);
+    if(read_only==UINT64_MAX||CreateFileMappingW(read_only,0,0x20,0,0,0)||
+       GetLastError()!=5||!CloseHandle(read_only))ExitProcess(425);
+    Handle section=CreateFileMappingW(file,0,0x20,0,0,0);
     if(file==UINT64_MAX||!section||!CloseHandle(file))ExitProcess(422);
     const uint8_t *view=MapViewOfFile(section,4,0,0,0);
     if(!view||!CloseHandle(section)||view[0]!='M'||view[1]!='S'||

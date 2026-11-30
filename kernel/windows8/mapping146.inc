@@ -9,6 +9,8 @@
 #define MAP_OBJECTS146 16u
 #define MAP_PAGES146 256u
 #define MAP_VIEWS146 16u
+#define MAP_EXECUTE_READ1411 0x20u
+#define MAP_VIEW_EXECUTE1411 0x20u
 #define MAP_SHARED146 UINT64_C(0x400)
 typedef struct {
  uint64_t bytes,pages[MAP_PAGES146];
@@ -87,6 +89,7 @@ static int mapping_fill_flat1411(mapping_object146 *object,uint64_t handle){
  if(slot<0)return 6;
  const file8 *grant=files8+slot;
  if(!(grant->access&1))return 5;
+ if(object->protection==MAP_EXECUTE_READ1411&&!(grant->access&W8_FILE_EXECUTE1411))return 5;
  file_object143 *file=file_objects143[grant->object];
  if(!object->bytes)object->bytes=file->size;
  if(!object->bytes||object->bytes>file->size||object->bytes>W8_IMAGE_BYTES1411)return 87;
@@ -132,7 +135,8 @@ static int64_t mapping_create146(uint64_t input,uint64_t output,unsigned open){
  if(r.reserved[0]||r.reserved[1])return -87;unsigned error=sync_name142(r.name);if(error)return -(int64_t)error;
  if(open){if(!r.name[0]||r.file||r.bytes||r.protection||!mapping_access146(r.access))return -87;}
  unsigned image=!open&&r.protection==0x01000002u;
- unsigned flat=!open&&r.file!=UINT64_MAX&&r.protection==2;
+ unsigned flat=!open&&r.file!=UINT64_MAX&&
+               (r.protection==2||r.protection==MAP_EXECUTE_READ1411);
  if(image){
   if(r.file==UINT64_MAX||r.name[0]||r.bytes||r.access)return -50;
  }else if(flat){
@@ -160,6 +164,7 @@ static int64_t mapping_create146(uint64_t input,uint64_t output,unsigned open){
   }
  }
  mapping_object146*o=mapping_objects146[index];unsigned access=open?r.access:6;
+ if(flat&&o->protection==MAP_EXECUTE_READ1411)access=4|MAP_VIEW_EXECUTE1411;
  if(open&&(access&2)&&o->protection!=4)return -5;
  result.handle=mapping_reference146(index,access);result.bytes=o->bytes;
  if(!result.handle){if(created)mapping_drop146(index);mapping_process_trim146();return -8;}
@@ -169,12 +174,15 @@ static int64_t mapping_unmap146(uint64_t);
 static unsigned mapping_free_range146(uint64_t base,uint64_t bytes){for(uint64_t at=base;at<base+bytes;at+=4096){uint64_t*p=pte8(at,0);if(p&&*p)return 0;}return 1;}
 static int64_t mapping_view146_call(uint64_t input,uint64_t output){
  wmap_view146 r;wmap_result146 result={0};if(user8(input,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1))return -998;if(r.reserved)return -87;
- int slot=mapping_slot146(r.handle);if(slot<0)return -6;mapping_process146*p=mapping_process_get146(0);mapping_cap146*c=p->handles+slot;mapping_object146*o=mapping_objects146[c->object];unsigned writable=(r.access&2)!=0;
+ int slot=mapping_slot146(r.handle);if(slot<0)return -6;mapping_process146*p=mapping_process_get146(0);mapping_cap146*c=p->handles+slot;mapping_object146*o=mapping_objects146[c->object];unsigned writable=(r.access&2)!=0,executable=0;
  if(o->image){
   if(r.offset||r.bytes||(!mapping_access146(r.access)&&r.access!=0&&r.access!=0x20u))return -50;
   writable=0;
  }else{
-  if(!mapping_access146(r.access))return -50;
+  if(r.access==(4|MAP_VIEW_EXECUTE1411)){
+   if(!(c->access&MAP_VIEW_EXECUTE1411)||o->protection!=MAP_EXECUTE_READ1411)return -5;
+   executable=1;
+  }else if(!mapping_access146(r.access))return -50;
   if(writable?(!(c->access&2)||o->protection!=4):!(c->access&4))return -5;
  }if(r.offset&65535)return -1132;if(r.offset>=o->bytes)return -87;
  uint64_t bytes=r.bytes?r.bytes:o->bytes-r.offset;if(bytes>o->bytes-r.offset)return -87;bytes=(bytes+4095)&~UINT64_C(4095);if(bytes/4096>VIRTUAL141_PAGES-virtual_pages141)return -8;
@@ -186,7 +194,7 @@ static int64_t mapping_view146_call(uint64_t input,uint64_t output){
   uint64_t *entry=pte8(base+at,0);
   uint64_t page=o->file_backed?mapping_image_page1411(o,(unsigned)((r.offset+at)/4096)):
                                   o->pages[(r.offset+at)/4096];
-  uint64_t permissions=o->image?mapping_image_permissions1411(o,at):NX|(writable?2:0);
+  uint64_t permissions=o->image?mapping_image_permissions1411(o,at):(executable?0:NX)|(writable?2:0);
   *entry=page|5|MAP_SHARED146|permissions;
   __asm__ volatile("invlpg (%0)"::"r"(base+at):"memory");
  }
