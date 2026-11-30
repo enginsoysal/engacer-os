@@ -79,7 +79,7 @@ static int scm_open_key1411(const WCHAR *path,HANDLE *key){
 static HANDLE MS f_OpenServiceW(HANDLE manager,const WCHAR *name,unsigned access){
  WCHAR path[192],command[256];
  if(!scm_key_name1411(name,path)){last8(123);return 0;}
- if(access&~0x15u){last8(50);return 0;}
+ if(access&~0x35u){last8(50);return 0;}
  lock_enter142(&scm_lock1411);
  scm_grant1411 *grant=scm_grant1411_find(manager);
  HANDLE key=0,handle=0;
@@ -97,7 +97,7 @@ static HANDLE MS f_CreateServiceW(HANDLE manager,const WCHAR *name,const WCHAR *
  const WCHAR *group,unsigned *tag,const WCHAR *dependencies,const WCHAR *account,const WCHAR *password){
  WCHAR path[192],command[256];
  if(!scm_key_name1411(name,path)||!scm_read_text1411(binary,command,256)){last8(87);return 0;}
- if(display||group||tag||dependencies||account||password||(access&~0x15u)||
+ if(display||group||tag||dependencies||account||password||(access&~0x35u)||
     type!=0x10||start!=3||control!=1){last8(50);return 0;}
  char native[256];
  unsigned root=len8(job8->product_root);
@@ -147,6 +147,21 @@ static int MS f_StartServiceW(HANDLE handle,unsigned count,const WCHAR *const *a
  return 1;
 }
 
+static void (MS *service_handler1411)(unsigned);
+static unsigned service_dispatch_done1411;
+static unsigned MS service_control_worker1411(void *unused){
+ (void)unused;
+ while(!__atomic_load_n(&service_dispatch_done1411,__ATOMIC_ACQUIRE)){
+  uint64_t epoch=sys8(W8_SYS_PROCESS_EPOCH,0,0,0,0,0);
+  int64_t control=(int64_t)sys8(W8_SYS_PROCESSES148,0,26,0,0,0);
+  if(control<0)return (unsigned)-control;
+  if(control){
+   void (MS *handler)(unsigned)=__atomic_load_n(&service_handler1411,__ATOMIC_ACQUIRE);
+   if(handler)handler((unsigned)control);
+  }else sys8(W8_SYS_PARK,(uintptr_t)&service_dispatch_done1411,0,UINT32_MAX,epoch,1);
+ }
+ return 0;
+}
 typedef struct {WCHAR *name;void (MS *entry)(unsigned,WCHAR **);} service_table1411;
 static int MS f_StartServiceCtrlDispatcherW(const service_table1411 *table){
  if(!shell_access148(table,2*sizeof(*table),0)||!table[0].entry||
@@ -156,10 +171,20 @@ static int MS f_StartServiceCtrlDispatcherW(const service_table1411 *table){
  service_table1411 service=table[0];
  WCHAR name[128];
  if(!scm_read_text1411(service.name,name,128)){last8(87);return 0;}
- int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)name,20,0,0,0);
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)name,24,0,0,0);
  if(status<0){last8((unsigned)-status);return 0;}
- WCHAR *args[]={name,0};
- service.entry(1,args);
+ HANDLE worker=f_CreateThread(0,0,(uintptr_t)service_control_worker1411,0,0,0);
+ if(!worker)return 0;
+ status=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)name,20,0,0,0);
+ if(!status){
+  WCHAR *args[]={name,0};
+  service.entry(1,args);
+ }
+ __atomic_store_n(&service_dispatch_done1411,1,__ATOMIC_RELEASE);
+ sys8(W8_SYS_WAKE,(uintptr_t)&service_dispatch_done1411,1,0,0,0);
+ f_WaitForSingleObject(worker,UINT32_MAX);
+ f_CloseHandle(worker);
+ if(status<0){last8((unsigned)-status);return 0;}
  return 1;
 }
 
@@ -178,7 +203,6 @@ static int MS f_QueryServiceStatus(HANDLE handle,w8_service_status1411 *output){
 }
 
 #define SERVICE_STATUS_HANDLE1411 UINT64_C(0x5356435354415401)
-static void (MS *service_handler1411)(unsigned);
 static HANDLE MS f_RegisterServiceCtrlHandlerW(const WCHAR *name,void (MS *handler)(unsigned)){
  WCHAR copy[128];
  if(!handler||!scm_read_text1411(name,copy,128)){last8(87);return 0;}
@@ -193,6 +217,21 @@ static int MS f_SetServiceStatus(HANDLE handle,const w8_service_status1411 *stat
   last8(6);return 0;
  }
  int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)status,23,0,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}
+
+static int MS f_ControlService(HANDLE handle,unsigned control,w8_service_status1411 *output){
+ if(control!=1){last8(1052);return 0;}
+ if(!shell_access148(output,sizeof(*output),1)){last8(998);return 0;}
+ WCHAR name[128];
+ lock_enter142(&scm_lock1411);
+ scm_grant1411 *grant=scm_grant1411_find(handle);
+ unsigned error=!grant||!grant->key?6:!(grant->access&0x20u)?5:0;
+ if(!error)widecopy8(name,grant->name,128);
+ lock_leave142(&scm_lock1411);
+ if(error){last8(error);return 0;}
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)name,25,(uintptr_t)output,0,0);
  if(result<0){last8((unsigned)-result);return 0;}
  return 1;
 }

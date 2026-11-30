@@ -1359,7 +1359,10 @@ static void check_flat_file_mapping(void){
        view[2]!='F'||view[3]!='T'||!UnmapViewOfFile((void *)view))ExitProcess(423);
 }
 typedef struct {unsigned type,state,accepted,exit_code,service_exit,checkpoint,wait_hint;} probe_service_status;
-static void service_probe_handler(unsigned control){(void)control;}
+static Handle service_stop_event;
+static void service_probe_handler(unsigned control){
+    if(control==1)SetEvent(service_stop_event);
+}
 static void service_probe_main(unsigned argc,uint16_t **args){
     if(argc!=1||!args[0]||args[0][0]!='E')ExitProcess(442);
     Handle advapi=LoadLibraryA("advapi32.dll");
@@ -1367,16 +1370,18 @@ static void service_probe_main(unsigned argc,uint16_t **args){
         GetProcAddress(advapi,"RegisterServiceCtrlHandlerW");
     int (*report)(Handle,const probe_service_status *)=GetProcAddress(advapi,"SetServiceStatus");
     if(!register_handler||!report)ExitProcess(449);
+    service_stop_event=CreateEventW(0,1,0,0);
+    if(!service_stop_event)ExitProcess(454);
     Handle status_handle=register_handler(args[0],service_probe_handler);
-    probe_service_status status={.type=16,.state=4};
+    probe_service_status status={.type=16,.state=4,.accepted=1};
     if(!status_handle||!report(status_handle,&status))ExitProcess(450);
     static const char pass[]="M1411_PRIVATE_SCM_DISPATCH_PASS\n";
     unsigned bytes=0;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0))ExitProcess(443);
-    void (*sleep)(unsigned)=GetProcAddress(LoadLibraryA("kernel32.dll"),"Sleep");
-    if(!sleep)ExitProcess(444);
-    sleep(1500);
+    if(WaitForSingleObject(service_stop_event,10000)!=0)ExitProcess(455);
+    CloseHandle(service_stop_event);
     status.state=1;
+    status.accepted=0;
     if(!report(status_handle,&status))ExitProcess(451);
 }
 static void service_probe_dispatch(void){
@@ -1401,8 +1406,9 @@ static void check_service_registration(void){
                      const uint16_t *,const uint16_t *)=GetProcAddress(advapi,"CreateServiceW");
     int (*start)(Handle,unsigned,const uint16_t *const *)=GetProcAddress(advapi,"StartServiceW");
     int (*query)(Handle,probe_service_status *)=GetProcAddress(advapi,"QueryServiceStatus");
+    int (*control)(Handle,unsigned,probe_service_status *)=GetProcAddress(advapi,"ControlService");
     int (*close)(Handle)=GetProcAddress(advapi,"CloseServiceHandle");
-    if(!manager||!open||!create||!start||!query||!close)ExitProcess(431);
+    if(!manager||!open||!create||!start||!query||!control||!close)ExitProcess(431);
     static const uint16_t name[]=u"EngacerServiceFixture";
     static const uint16_t path[]=u"C:\\Program Files\\7-Zip\\service-probe.exe";
     static const uint16_t foreign[]=u"C:\\Users\\Owner\\Downloads\\foreign.exe";
@@ -1420,7 +1426,7 @@ static void check_service_registration(void){
         ExitProcess(441);
     Handle reopened=open(read_only,name,1);
     if(!reopened||start(reopened,0,0)||GetLastError()!=5||!close(reopened))ExitProcess(434);
-    reopened=open(writer,name,20);
+    reopened=open(writer,name,52);
     probe_service_status status;
     if(!reopened||!query(reopened,&status)||status.state!=1||!start(reopened,0,0))
         ExitProcess(446);
@@ -1433,6 +1439,30 @@ static void check_service_registration(void){
     }
     if(status.state!=4)ExitProcess(453);
     if(start(reopened,0,0)||GetLastError()!=1056)ExitProcess(447);
+    for(unsigned cycle=0;cycle<2;++cycle){
+        if(!control(reopened,1,&status)||status.state!=4)ExitProcess(456);
+        for(unsigned i=0;i<100;++i){
+            if(!query(reopened,&status))ExitProcess(457);
+            if(status.state==1)break;
+            sleep(10);
+        }
+        if(status.state!=1)ExitProcess(458);
+        if(cycle==0){
+            unsigned started=0;
+            for(unsigned i=0;i<100&&!started;++i){
+                started=start(reopened,0,0);
+                if(!started&&GetLastError()!=1056)ExitProcess(459);
+                if(!started)sleep(10);
+            }
+            if(!started)ExitProcess(460);
+            for(unsigned i=0;i<100;++i){
+                if(!query(reopened,&status))ExitProcess(457);
+                if(status.state==4)break;
+                sleep(10);
+            }
+            if(status.state!=4)ExitProcess(453);
+        }
+    }
     if(!close(reopened)||!close(read_only)||!close(writer))ExitProcess(448);
     static const char pass[]="M1411_PRIVATE_SCM_REGISTRATION_PASS\n";
     unsigned bytes=0;

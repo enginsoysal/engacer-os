@@ -279,6 +279,27 @@ static int64_t process_service_set_status1411(uint64_t address){
  space->service_status1411=status;
  return 0;
 }
+static int64_t process_service_stop1411(uint64_t address,uint64_t output){
+ char name[256];
+ unsigned error=process_service_name1411(address,name);
+ if(error)return -(int64_t)error;
+ private_space142 *target=process_service_find1411(name);
+ if(!target||target->service_status1411.state==1)return -1062;
+ w8_service_status1411 status=target->service_status1411;
+ if(status.state!=4||!(status.accepted&1)||target->service_stop_requested1411)return -1061;
+ if(user8(output,&status,sizeof(status),1))return -998;
+ target->service_stop_requested1411=1;
+ target->service_stop_pending1411=1;
+ wake_process_waiters142();
+ return 0;
+}
+static int64_t process_service_take_control1411(void){
+ private_space142 *space=spaces142[active_space142];
+ if(!space->service_name1411[0])return -1063;
+ unsigned pending=space->service_stop_pending1411;
+ space->service_stop_pending1411=0;
+ return pending;
+}
 #endif
 static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service){
  w8_process_request request;w8_process_result result={0};if(user8(request_address,&request,sizeof(request),0)||user8(result_address,&result,sizeof(result),1))return -87;

@@ -1922,7 +1922,7 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(OpenSCManagerW,5),API8(OpenServiceW,5),API8(CreateServiceW,5),API8(CloseServiceHandle,5),
  API8(StartServiceW,5),API8(StartServiceCtrlDispatcherW,5),
- API8(QueryServiceStatus,5),API8(RegisterServiceCtrlHandlerW,5),API8(SetServiceStatus,5),
+ API8(QueryServiceStatus,5),API8(ControlService,5),API8(RegisterServiceCtrlHandlerW,5),API8(SetServiceStatus,5),
  API8(WindowsCreateString,9),API8(WindowsGetStringRawBuffer,9),API8(WindowsDeleteString,9),
  API8(RoInitialize,9),API8(RoUninitialize,9),API8(RoGetActivationFactory,9),API8(RoActivateInstance,9),
 #endif
