@@ -16,7 +16,7 @@ export const slugFor=p=>'docs-'+p.replace(/\.md$/i,'').replace(/^docs\//,'').toL
 const GH='https://github.com/enginsoysal/engacer-os';
 const SITE='https://engaceros.brixcanvas.com';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const categoryFor=p=>p.startsWith('docs/')?p.split('/')[1]:p.startsWith('evidence/')?'evidence':p.startsWith('tools/')?'developer':p.startsWith('website/')?'website':'project';
+const categoryFor=p=>p.startsWith('docs/')?(Object.hasOwn(categoryNames,p.split('/')[1])?p.split('/')[1]:'project'):p.startsWith('evidence/')?'evidence':p.startsWith('tools/')?'developer':p.startsWith('website/')?'website':'project';
 const categoryNames={handbook:'User handbook',architecture:'Architecture',milestones:'Milestones',releases:'Release guides',roadmap:'Roadmap & status',evidence:'Test evidence',developer:'Developer guides',website:'Website maintenance',project:'Project guides',downloads:'Downloads'};
 
 export function build(output){
