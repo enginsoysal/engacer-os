@@ -3,16 +3,16 @@
 
 ## Start here
 
-**Current native release: [M14.10](https://github.com/enginsoysal/engacer-os/releases/tag/m1410-v0.14.10).** Use the matching QEMU and VMware tested media. The qualified Windows app bundles use private DLLs, registry and temporary storage. The native test suite covers i386 helpers and a two-app MSI update, repair and removal with migrated settings.
+**Current native release: [M14.11](https://github.com/enginsoysal/engacer-os/releases/tag/m1411-v0.14.11).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 workload tests in QEMU cover app-private .NET runtimes, COM and WinRT activation, services, and dependencies loaded on demand.
 
-- [Download, verify and install](install-m1410.md)
+- [Download, verify and install](install-m1411.md)
 - [Original MSI and EXE installer walkthrough](windows-m148.md)
 - [First day](first-day-m148.md)
 - [Current supported behavior and limits](../roadmap/status.md)
-- [Release scope and checksums](../releases/m1410-v0.14.10.md)
+- [Release scope and checksums](../releases/m1411-v0.14.11.md)
 - [Build your distribution](distributions.md)
 
-Arbitrary EXE/MSI installers, the PDF reader, Notepad++ editor, full graphical archive tasks and Firefox execution remain unqualified. The fixtures are not the full product scope. Private runtimes, services and broader compatibility are in the M14.11-M14.16 roadmap. Integrated optimization is M14.16.
+Arbitrary EXE/MSI installers, the PDF reader, Notepad++ editor, full graphical archive tasks and Firefox execution remain unqualified. The fixtures are not the full product scope. The M14.11 release guide lists the tested private runtime and service workflows. Broader compatibility remains in the M14.12-M14.16 roadmap. Integrated optimization is M14.16.
 
 ## Use the desktop
 
