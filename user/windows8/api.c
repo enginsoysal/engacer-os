@@ -263,7 +263,23 @@ static int MS f_GetLogicalProcessorInformation(processor_relation1411 *out,unsig
 #ifdef ENGINE_M14
 #include "processor-ex1411.inc"
 #endif
-static int MS f_GlobalMemoryStatusEx(void*out){if(!out||*(uint32_t*)out!=64){last8(87);return 0;}uint64_t total=sys8(W8_SYS_INFO,1,0,0,0,0),free=sys8(W8_SYS_INFO,2,0,0,0,0);uint64_t*v=(uint64_t*)out;*(uint32_t*)((uint8_t*)out+4)=total?(uint32_t)((total-free)*100/total):0;v[1]=total;v[2]=free;v[3]=total;v[4]=free;v[5]=32*1024*1024;v[6]=32*1024*1024;v[7]=0;return 1;}
+static int MS f_GlobalMemoryStatusEx(void *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,64,3,0,0)||*(uint32_t *)out!=64){
+  last8(87);return 0;
+ }
+ uint64_t total=sys8(W8_SYS_INFO,1,0,0,0,0),free=sys8(W8_SYS_INFO,2,0,0,0,0);
+ uint64_t virtual_memory[2]={32*1024*1024,32*1024*1024};
+#ifdef ENGINE_M14
+ if((int64_t)sys8(W8_SYS_VMINFO,(uintptr_t)virtual_memory,1,0,0,0)<0){
+  last8(998);return 0;
+ }
+#endif
+ uint64_t *values=out;
+ *(uint32_t *)((uint8_t *)out+4)=total?(uint32_t)((total-free)*100/total):0;
+ values[1]=total;values[2]=free;values[3]=total;values[4]=free;
+ values[5]=virtual_memory[0];values[6]=virtual_memory[1];values[7]=0;
+ return 1;
+}
 static uint64_t MS f_GetLargePageMinimum(void){return 0;}
 #include "memory-protect145.inc"
 static int tls_live8(unsigned i){

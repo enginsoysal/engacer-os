@@ -708,7 +708,18 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_VM_QUERY1411:return vm_query1411(a,b,c,d,e);
  case W8_SYS_WRITE_WATCH1411:return write_watch1411(a,b,c,d,e);
  case W8_SYS_VM_LOCK1411:return c>1||d||e?-87:virtual_lock1411(a,b,(unsigned)c);
- case W8_SYS_VMINFO:{uint64_t values[4]={virtual_pages141,count8,lazy_faults141,OWN8};return user8(a,values,sizeof(values),1)?-1:0;}
+ case W8_SYS_VMINFO:{
+  uint64_t values[4]={virtual_pages141,count8,lazy_faults141,OWN8};
+#ifdef ENGINE_M14
+  if(b==1&&!c&&!d&&!e){
+   uint64_t total=(uint64_t)VIRTUAL141_PAGES*4096;
+   uint64_t used=virtual_pages141*4096;
+   uint64_t available[2]={total,used<total?total-used:0};
+   return user8(a,available,sizeof(available),1)?-998:0;
+  }
+#endif
+  return b||c||d||e||user8(a,values,sizeof(values),1)?-1:0;
+ }
  case W8_SYS_UNMAP:case W8_SYS_PROTECT:{
   if(!b||(a&4095)||(b&4095)||!user_range8(a,b)||
      b>((f->rax==W8_SYS_UNMAP&&a>=W8_LARGE_VM_BASE1411)?W8_LARGE_VM_MAX1411:32u*1024u*1024u))return -1;

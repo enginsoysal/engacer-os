@@ -147,6 +147,18 @@ static unsigned worker(void *context) {
 }
 
 static void check_process_memory(void) {
+    typedef struct {uint32_t size,load;uint64_t physical[4],virtual_total,virtual_free,extended;} MemoryStatus;
+    Handle memory_kernel=GetModuleHandleW(u"kernel32.dll");
+    int (*memory_status)(MemoryStatus *)=GetProcAddress(memory_kernel,"GlobalMemoryStatusEx");
+    MemoryStatus initial={.size=64},reserved={.size=64},restored={.size=64};
+    if(!memory_status||!memory_status(&initial)||initial.virtual_total<initial.virtual_free||
+       initial.virtual_free<=32u*1024*1024)ExitProcess(420);
+    void *reservation=VirtualAlloc(0,65536,0x2000,1);
+    if(!reservation||!memory_status(&reserved)||reserved.virtual_total!=initial.virtual_total||
+       reserved.virtual_free+65536!=initial.virtual_free||
+       !VirtualFree(reservation,0,0x8000)||!memory_status(&restored)||
+       restored.virtual_free!=initial.virtual_free)ExitProcess(421);
+
     typedef struct {uint32_t size,faults;uint64_t values[9];} MemoryCounters;
     Handle module=GetModuleHandleW(u"kernel32.dll");
     int (*memory_info)(Handle,MemoryCounters *,unsigned)=GetProcAddress(module,"K32GetProcessMemoryInfo");
