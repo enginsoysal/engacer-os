@@ -19,8 +19,9 @@ the accent color, and carry it through a VM test before changing more.
 Install the [pinned host tools](../../tools/README.md). Use a **separate checkout** and a distinct output revision so that custom builds cannot overwrite accepted release media or an active development checkout:
 
 ```powershell
-git clone --branch m1411-v0.14.11 --single-branch https://github.com/enginsoysal/engacer-os.git my-engacer-edition
+git clone -c core.autocrlf=false --branch m1411-v0.14.11 --single-branch https://github.com/enginsoysal/engacer-os.git my-engacer-edition
 cd my-engacer-edition
+python -m pip install --require-hashes --no-deps --no-compile --target tools/local/python -r tools/requirements.txt
 New-Item -ItemType Directory -Force build
 $editionBuildRoot = Join-Path $env:LOCALAPPDATA 'EngacerOS\Build\my-edition\m14'
 New-Item -ItemType Directory -Force $editionBuildRoot
@@ -32,14 +33,14 @@ The external directory intentionally ends in `m14`: the current builder selects 
 
 Edit `distros/my-edition.json`. Give it your own `id`, `name`, `version`, welcome text and appearance. Schema 3 supports the accent, wallpaper color, light/dark default, tagline, optional native application IDs and bounded data packages. Keep `desktop.calculator` consistent with whether `calculator` appears in `desktop.applications`. Remove optional apps from that list to omit them; keep required Files, Settings and shared services intact. The retained `m12-desktop-guide` package name is an internal identifier, not a different OS version.
 
-Commit your edited recipe and any changed build/package inputs in your separate checkout before building. The M14 integrity guard requires every compiled input to match a committed Git blob; an untracked or uncommitted recipe is refused. This local commit does not publish your edition:
+Commit your edited recipe and any changed build/package inputs in your separate checkout before building. The M14 integrity guard requires every compiled input to match a committed Git blob; an untracked or uncommitted recipe is refused. This local commit does not publish your edition. Save the recipe as UTF-8 with LF line endings so the working copy matches its committed bytes:
 
 ```powershell
 git add distros/my-edition.json
 git commit -m "Configure my Engacer OS edition"
 ```
 
-If you changed package source files as well, include those specific files in the commit. Then validate the copied profile and build the M14 feature set using its existing builder entry point:
+If you changed package source files as well, include those specific files in the commit. If the builder reports that bytes differ from the commit, check the named file for uncommitted changes or Windows CRLF line endings. Then validate the copied profile and build the M14 feature set using its existing builder entry point:
 
 ```powershell
 python -c "import sys; sys.path.insert(0, 'tools/build'); from pathlib import Path; from distro import load; p=load(Path('distros/my-edition.json'), desktop=True, standard_apps=True, windows=True); print(p['id'], p['version'])"
@@ -51,6 +52,38 @@ Outputs include `dist/EngacerOS-M14CUSTOM.iso` and the matching manifest/checksu
 Profile validation checks recipe fields; it does **not** prove a custom ISO boots or that changed apps work. Install your edition in a disposable VM, restart with the ISO connected, then boot independently without it. Test every changed default/application set and your display/RAM profiles before sharing it. The stock release's acceptance does not transfer to changed media. [M14.11 installation](install-m1411.md), [release scope](../releases/m1411-v0.14.11.md), [desktop use](use-m1411.md).
 
 Saved per-user preferences can override distribution defaults. Changing a profile does not add unsupported Windows APIs, hardware drivers, arbitrary font plugins or executable package hooks. Destructive storage consent and protected core ownership remain enforced. Distribute source, licenses and third-party notices with your edition.
+
+## Worked example: Engacer Handbook Edition
+
+This example starts with the published M14.11 source tag. The copied
+profile keeps its application set and changes these values.
+
+| Recipe field | Example value |
+| --- | --- |
+| `id` | `handbook-demo` |
+| `name` | `Engacer Handbook Edition` |
+| `welcome` | `Welcome to the Engacer Handbook Edition.` |
+| `desktop.tagline` | `A custom Engacer OS distribution` |
+
+Boot the custom ISO with QEMU and a new 2 GiB virtual SATA disk. The
+example used UEFI, 128 MiB of configured RAM and a 1280 × 800 display.
+Install, choose **Finish** and check that the installed desktop opens.
+Disconnect the ISO in the VM, keeping the disk and firmware state. Boot
+from that disk twice. The capture report records the custom build ID,
+its ISO digest and the genuine screenshots from these sessions.
+
+The compact Setup sidebar shortens long distribution names. The main
+Welcome heading in this build still uses the Engacer OS installer text.
+
+![Setup booted from the custom Handbook Edition ISO](images/m1411/distro-setup.png)
+
+![Installed Handbook Edition desktop after setup](images/m1411/distro-first-start.png)
+
+![Start after the first independent boot without the ISO](images/m1411/distro-disk-boot-1.png)
+
+![Start after the second independent boot without the ISO](images/m1411/distro-disk-boot-2.png)
+
+[Example build and capture receipt](images/m1411/distro-captures.json)
 
 ## Historical M11 desktop edition
 

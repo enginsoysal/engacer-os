@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "build_id": "6b50f84fd58fe2348eae300dae4b7d2d",
+  "iso_sha256": "11b5965d6c504387ef616b75eaa885b2bc1c76b4f20d6c0f74302ef8f4a73aca",
+  "edition": {
+    "id": "handbook-demo",
+    "name": "Engacer Handbook Edition",
+    "welcome": "Welcome to the Engacer Handbook Edition.",
+    "version": "0.14.11"
+  },
+  "disk_only_boots": 2,
+  "captures": {
+    "distro-setup": {
+      "screenshot": "distro-setup.png",
+      "sha256": "192d98fdd9e496ceaaada510625d0ae55683c07cef86a1f99ca7812c920da9fc"
+    },
+    "distro-first-start": {
+      "screenshot": "distro-first-start.png",
+      "sha256": "f023447fba50bab6e53dc30e242ad373bb449ca24ade3319c3141e8d4484a099"
+    },
+    "distro-disk-boot-1": {
+      "screenshot": "distro-disk-boot-1.png",
+      "sha256": "aa07a472986ee7b4ffe9a416b62135dba329dab04aad7d2b852561ba241b4592"
+    },
+    "distro-disk-boot-2": {
+      "screenshot": "distro-disk-boot-2.png",
+      "sha256": "aa07a472986ee7b4ffe9a416b62135dba329dab04aad7d2b852561ba241b4592"
+    }
+  }
+}
