@@ -1317,6 +1317,15 @@ static void check_free_marshal(Handle ole,int (*initialize)(void *,unsigned),
     const void *const *methods=*(const void *const **)object.marshaler;
     if(((unsigned (*)(void *))methods[2])(object.marshaler))ExitProcess(401);
 }
+static void check_flat_file_mapping(void){
+    static const uint16_t name[]=u"C:\\Program Files\\7-Zip\\ComFixture.tlb";
+    Handle file=CreateFileW(name,0x80000000u,1,0,3,0,0);
+    Handle section=CreateFileMappingW(file,0,2,0,0,0);
+    if(file==UINT64_MAX||!section||!CloseHandle(file))ExitProcess(422);
+    const uint8_t *view=MapViewOfFile(section,4,0,0,0);
+    if(!view||!CloseHandle(section)||view[0]!='M'||view[1]!='S'||
+       view[2]!='F'||view[3]!='T'||!UnmapViewOfFile((void *)view))ExitProcess(423);
+}
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -2098,6 +2107,7 @@ void entry(void) {
     check_automation_error_info();
     check_automation_array();
     check_automation_variant();
+    check_flat_file_mapping();
     check_private_com();
     check_condition_variable();
     static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";

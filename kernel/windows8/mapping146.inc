@@ -12,7 +12,7 @@
 #define MAP_SHARED146 UINT64_C(0x400)
 typedef struct {
  uint64_t bytes,pages[MAP_PAGES146];
- unsigned refs,protection,image;
+ unsigned refs,protection,image,file_backed;
  char owner[256];
  uint16_t name[96];
  w8_image_layout1411 layout;
@@ -70,6 +70,30 @@ static int mapping_image_read1411(mapping_object146 *object,file_object143 *file
  }
  return 0;
 }
+static int mapping_allocate_file_pages1411(mapping_object146 *object){
+ unsigned pages=(unsigned)((object->bytes+4095)/4096);
+ for(unsigned i=0;i<pages;++i){
+  uint64_t **vector=object->image_pages+i/IMAGE_VECTOR_PAGES1411;
+  if(!*vector)*vector=mapping_page146();
+  if(!*vector)return 8;
+  void *page=mapping_page146();
+  if(!page)return 8;
+  (*vector)[i%IMAGE_VECTOR_PAGES1411]=(uintptr_t)page;
+ }
+ return 0;
+}
+static int mapping_fill_flat1411(mapping_object146 *object,uint64_t handle){
+ int slot=file_handle143(handle);
+ if(slot<0)return 6;
+ const file8 *grant=files8+slot;
+ if(!(grant->access&1))return 5;
+ file_object143 *file=file_objects143[grant->object];
+ if(!object->bytes)object->bytes=file->size;
+ if(!object->bytes||object->bytes>file->size||object->bytes>W8_IMAGE_BYTES1411)return 87;
+ int error=mapping_allocate_file_pages1411(object);
+ if(error)return error;
+ return mapping_image_read1411(object,file,grant->generation,0,0,(unsigned)object->bytes);
+}
 static int mapping_fill_image1411(mapping_object146 *object,uint64_t handle){
  int slot=file_handle143(handle);
  if(slot<0)return 6;
@@ -84,14 +108,8 @@ static int mapping_fill_image1411(mapping_object146 *object,uint64_t handle){
  for(unsigned i=0;i<object->layout.count;++i)
   if(object->layout.sections[i].characteristics&0x80000000u)return 50;
  object->bytes=object->layout.bytes;
- for(unsigned i=0;i<object->bytes/4096;++i){
-  uint64_t **vector=object->image_pages+i/IMAGE_VECTOR_PAGES1411;
-  if(!*vector)*vector=mapping_page146();
-  if(!*vector)return 8;
-  void *page=mapping_page146();
-  if(!page)return 8;
-  (*vector)[i%IMAGE_VECTOR_PAGES1411]=(uintptr_t)page;
- }
+ int allocated=mapping_allocate_file_pages1411(object);
+ if(allocated)return allocated;
  int error=mapping_image_read1411(object,file,grant->generation,0,0,object->layout.headers);
  for(unsigned i=0;!error&&i<object->layout.count;++i){
   const w8_image_span1411 *section=object->layout.sections+i;
@@ -114,20 +132,24 @@ static int64_t mapping_create146(uint64_t input,uint64_t output,unsigned open){
  if(r.reserved[0]||r.reserved[1])return -87;unsigned error=sync_name142(r.name);if(error)return -(int64_t)error;
  if(open){if(!r.name[0]||r.file||r.bytes||r.protection||!mapping_access146(r.access))return -87;}
  unsigned image=!open&&r.protection==0x01000002u;
+ unsigned flat=!open&&r.file!=UINT64_MAX&&r.protection==2;
  if(image){
   if(r.file==UINT64_MAX||r.name[0]||r.bytes||r.access)return -50;
+ }else if(flat){
+  if(r.name[0]||r.access)return -50;
  }else if(!open&&(r.file!=UINT64_MAX||
           ((r.protection&~0x08000000u)!=2&&(r.protection&~0x08000000u)!=4)||r.access))return -50;
  for(unsigned i=0;i<SYNC_OBJECTS142;++i)if(sync_used142[i]){sync_object142*o=sync_object_at142(i);if(r.name[0]&&equal8(o->owner,W8_NAMED_OWNER)&&!memcmp(o->name,r.name,192))return -6;}
  unsigned index=MAP_OBJECTS146,created=0;
  for(unsigned i=0;i<MAP_OBJECTS146;++i){mapping_object146*o=mapping_objects146[i];if(o&&r.name[0]&&equal8(o->owner,W8_NAMED_OWNER)&&!memcmp(o->name,r.name,192)){index=i;result.existed=1;break;}}
  if(index==MAP_OBJECTS146){
-  if(open)return -2;if(!image&&!r.bytes)return -87;if(r.bytes>MAP_PAGES146*UINT64_C(4096))return -1816;
+  if(open)return -2;if(!image&&!flat&&!r.bytes)return -87;if(!image&&!flat&&r.bytes>MAP_PAGES146*UINT64_C(4096))return -1816;
   for(unsigned i=0;i<MAP_OBJECTS146;++i)if(!mapping_objects146[i]){index=i;break;}if(index==MAP_OBJECTS146)return -1816;
   mapping_object146*o=mapping_page146();if(!o)return -8;mapping_objects146[index]=o;o->bytes=r.bytes;o->protection=r.protection&255;memcpy(o->owner,W8_NAMED_OWNER,256);memcpy(o->name,r.name,192);created=1;
-  if(image){
-   o->image=1;
-   int error=mapping_fill_image1411(o,r.file);
+  if(image||flat){
+   o->image=image;
+   o->file_backed=1;
+   int error=image?mapping_fill_image1411(o,r.file):mapping_fill_flat1411(o,r.file);
    if(error){mapping_drop146(index);return -error;}
   }else{
    for(unsigned i=0;i<(r.bytes+4095)/4096;++i){
@@ -162,7 +184,8 @@ static int64_t mapping_view146_call(uint64_t input,uint64_t output){
  for(uint64_t at=base;at<base+bytes;at+=4096)if(!pte8(at,1))return -8;
  for(uint64_t at=0;at<bytes;at+=4096){
   uint64_t *entry=pte8(base+at,0);
-  uint64_t page=o->image?mapping_image_page1411(o,(unsigned)(at/4096)):o->pages[(r.offset+at)/4096];
+  uint64_t page=o->file_backed?mapping_image_page1411(o,(unsigned)((r.offset+at)/4096)):
+                                  o->pages[(r.offset+at)/4096];
   uint64_t permissions=o->image?mapping_image_permissions1411(o,at):NX|(writable?2:0);
   *entry=page|5|MAP_SHARED146|permissions;
   __asm__ volatile("invlpg (%0)"::"r"(base+at):"memory");
