@@ -18,11 +18,44 @@ __declspec(dllexport) unsigned callback_counts(void) {
 static unsigned com_refs;
 static unsigned com_release(void *object){(void)object;return --com_refs;}
 static unsigned com_value(void *object){(void)object;return 0x1411;}
+static int com_read_payload(void *stream){
+    const void *const *methods=*(const void *const **)stream;
+    unsigned read=0;
+    uint8_t payload[4];
+    int status=((int (*)(void *,void *,unsigned,unsigned *))methods[3])(
+        stream,payload,sizeof(payload),&read);
+    if(status<0)return status;
+    return read==4&&payload[0]==1&&payload[1]==4&&payload[2]==1&&payload[3]==1?
+           0:(int)0x8001011du;
+}
+static int com_unmarshal(void *self,void *stream,const uint8_t *iid,void **out){
+    (void)self;
+    static const void *const methods[]={0,0,com_release,com_value};
+    static const void *const *object=methods;
+    *out=0;
+    if(iid[0]!=0x13)return (int)0x80004002u;
+    int status=com_read_payload(stream);
+    if(status)return status;
+    ++com_refs;
+    *out=&object;
+    return 0;
+}
+static int com_release_payload(void *self,void *stream){
+    (void)self;
+    return com_read_payload(stream);
+}
 static int com_create(void *factory,void *outer,const uint8_t *iid,void **out){
     (void)factory;
     static const void *const methods[]={0,0,com_release,com_value};
     static const void *const *object=methods;
     if(outer)return (int)0x80040110u;
+    if(iid[0]==3){
+        static const void *const marshal_methods[]={0,0,com_release,0,0,0,com_unmarshal,com_release_payload};
+        static const void *const *marshal=marshal_methods;
+        ++com_refs;
+        *out=&marshal;
+        return 0;
+    }
     if(iid[0]!=0x13)return (int)0x80004002u;
     ++com_refs;
     *out=&object;
@@ -1094,7 +1127,7 @@ static unsigned test_marshal_release(TestMarshaler *self){return --self->refs;}
 static int test_marshal_class(TestMarshaler *self,const void *iid,void *object,
                              unsigned destination,void *reserved,unsigned flags,uint8_t *out){
     if(self!=object||!iid||destination!=3||reserved||flags)return (int)0x80070057u;
-    for(unsigned i=0;i<16;++i)out[i]=(uint8_t)(0xa0+i);
+    for(unsigned i=0;i<16;++i)out[i]=i?0:0x12;
     return 0;
 }
 static int test_marshal_size(TestMarshaler *self,const void *iid,void *object,
@@ -1131,7 +1164,7 @@ static void check_custom_marshal(Handle ole){
     static const void *const marshal_methods[]={test_marshal_query,0,test_marshal_release,
         test_marshal_class,test_marshal_size,test_marshal_payload};
     static const void *const stream_methods[]={0,0,0,test_marshal_read,test_marshal_write};
-    static const uint8_t iid[16]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+    static const uint8_t iid[16]={0x13},unknown[16]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
     TestMarshaler object={marshal_methods,1};
     TestMarshalStream stream={.methods=stream_methods};
     int (*size)(unsigned *,const void *,void *,unsigned,void *,unsigned)=
@@ -1142,13 +1175,22 @@ static void check_custom_marshal(Handle ole){
     if(!size||!marshal||size(&bytes,iid,&object,3,0,0)||bytes!=52||
        marshal(&stream,iid,&object,3,0,0)||stream.used!=bytes||object.refs!=1||
        stream.bytes[0]!=0x4d||stream.bytes[3]!=0x57||stream.bytes[4]!=4||
-       stream.bytes[16]!=0xc0||stream.bytes[24]!=0xa0||stream.bytes[39]!=0xaf||
+       stream.bytes[8]!=0x13||stream.bytes[24]!=0x12||stream.bytes[39]!=0||
        stream.bytes[48]!=1||stream.bytes[49]!=4)ExitProcess(389);
     int (*unmarshal)(void *,const void *,void **)=GetProcAddress(ole,"CoUnmarshalInterface");
     int (*release_data)(void *)=GetProcAddress(ole,"CoReleaseMarshalData");
-    void *result=&object;
-    if(!unmarshal||!release_data||
-       unmarshal(&stream,iid,&result)!=(int)0x80040154u||result)ExitProcess(390);
+    void *result=0;
+    if(!unmarshal||!release_data||unmarshal(&stream,unknown,&result)||!result||
+       stream.cursor!=stream.used)ExitProcess(390);
+    const void *const *result_methods=*(const void *const **)result;
+    if(((unsigned (*)(void *))result_methods[3])(result)!=0x1411||
+       ((unsigned (*)(void *))result_methods[2])(result))ExitProcess(393);
+    stream.cursor=0;
+    if(release_data(&stream)||stream.cursor!=stream.used)ExitProcess(394);
+    stream.cursor=0;
+    stream.bytes[24]=0x91;
+    if(unmarshal(&stream,unknown,&result)!=(int)0x80040154u||result)ExitProcess(395);
+
     stream.cursor=0;
     stream.bytes[0]=0;
     if(release_data(&stream)!=(int)0x8001011du)ExitProcess(391);
