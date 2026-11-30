@@ -210,7 +210,28 @@ static unsigned environment_copy143(const w8_process_request*request,unsigned ca
  input8.environment=destination;input8.environment_bytes=bytes;
  unsigned error=destination==W8_ENVIRONMENT143&&user8(W8_MAILBOX,&input8,sizeof(input8),1)?998:0;active_space142=caller;return error;
 }
-static int64_t create_process142(uint64_t request_address,uint64_t result_address){
+#ifdef ENGINE_M14
+static unsigned registry_fold143(const char *,char *,unsigned);
+static unsigned process_service_name1411(uint64_t address,char name[256]){
+ char source[256];
+ unsigned error=path_user_string143(address,source,sizeof(source));
+ if(error)return error;
+ if(!source[0])return 87;
+ for(unsigned i=0;source[i];++i)if(source[i]=='/'||source[i]==92)return 123;
+ return registry_fold143(source,name,256);
+}
+static unsigned process_service_running1411(const char *name){
+ const private_space142 *caller=spaces142[active_space142];
+ for(unsigned i=0;i<SPACES142;++i){
+  const private_space142 *target=spaces142[i];
+  if(target&&process_objects142[target->object].live&&
+     equal8(target->named_owner1410,caller->named_owner1410)&&
+     equal8(target->service_name1411,name))return 1;
+ }
+ return 0;
+}
+#endif
+static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service){
  w8_process_request request;w8_process_result result={0};if(user8(request_address,&request,sizeof(request),0)||user8(result_address,&result,sizeof(result),1))return -87;
  if(!terminated142(request.source,sizeof(request.source))||!terminated142(request.command,sizeof(request.command))||!terminated142(request.directory,sizeof(request.directory))||(request.flags&~W8_CREATE_FLAGS147))return -87;
  if(!path_content1410(request.source)||!path8(request.directory,0))return -5;const v6_entry*directory=find8(request.directory);if(!directory||directory->kind!=2)return -3;unsigned error=environment_validate143(&request);if(error)return -(int64_t)error;error=child_image142(request.source);
@@ -224,7 +245,18 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
 #endif
  if(error)return -(int64_t)error;
 #ifdef ENGINE_M14
+ char service_name[256]={0};
+ if(service){
+  unsigned root=length8(input8.product_root);
+  if(compat_x86||!root||!prefix8(request.source,input8.product_root)||request.source[root]!='/')return -5;
+  error=process_service_name1411(service,service_name);
+  if(error)return -(int64_t)error;
+  if(process_service_running1411(service_name))return -1056;
+ }
  if(spaces142[active_space142]->exe_context148&&!equal8(request.source,"/System/Windows/Tools/cmd.exe")&&!equal8(request.source,"/System/Windows/Tools/xcopy.exe")){error=exe_hash_file148(request.source,EXE148_SOURCE_BYTES,EXE148_SOURCE_SHA);if(error)return -(int64_t)error;}
+#endif
+#ifndef ENGINE_M14
+ if(service)return -50;
 #endif
  unsigned caller=active_space142,target=1,free_handles=0;while(target<SPACES142&&spaces142[target])++target;for(unsigned i=0;i<32;++i)if(!spaces142[caller]->handles[i].live)++free_handles;if(target==SPACES142||free_handles<2)return -8;
  int object=new_process_object142();if(object<0)return -8;
@@ -232,6 +264,7 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  if(status){drop_process_object142((unsigned)object);return -8;}
  process_objects142[object].parent_pid=spaces142[caller]->input.process_id;
 #ifdef ENGINE_M14
+ if(service)copy8(spaces142[target]->service_name1411,service_name,256);
  spaces142[target]->exe_context148=spaces142[caller]->exe_context148;
  if(spaces142[target]->exe_context148){const v6_entry*image=find8(request.source);spaces142[target]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;spaces142[target]->input.reserved147=spaces142[caller]->input.reserved147;spaces142[target]->input.profile147=W8_PROFILE_EXE148;}
  error=pipe_inherit147(caller,target,&request);if(error){active_space142=target;info8.status=error;info8.state=3;end_space142(target,error);active_space142=caller;return -(int64_t)error;}

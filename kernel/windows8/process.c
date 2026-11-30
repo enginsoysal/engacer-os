@@ -56,6 +56,7 @@ typedef struct {
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
  char named_owner1410[256];
+ char service_name1411[256];
  uint64_t thread_duplicates1411[16];
  uint32_t thread_duplicate_targets1411[16],thread_duplicate_serial1411;
 #endif
@@ -854,7 +855,7 @@ static int64_t dispatch8(trap_frame*f){
   t->frame.cs=0x1b;t->frame.ss=0x23;t->frame.rflags=0x202;t->frame.rip=a;t->frame.rsp=top-8;t->frame.rdi=b;t->frame.rsi=c;
   *(uint16_t*)t->fx=0x37f;*(uint32_t*)(t->fx+24)=0x1f80;return (int64_t)id;
  }
- case W8_SYS_PROCESS_CREATE:return create_process142(a,b);
+ case W8_SYS_PROCESS_CREATE:return d||e?-87:create_process142(a,b,c);
  case W8_SYS_PROCESS_STATUS:return process_status142(a,b,(unsigned)c);
  case W8_SYS_PROCESS_CLOSE:return close_process_handle142(a);
  case W8_SYS_PROCESS_ID:{if(a==UINT64_MAX)return input8.process_id;int h=process_handle_slot142(a);if(h<0||spaces142[active_space142]->handles[h].kind!=1)return -1;return spaces142[active_space142]->handles[h].access&0x1400u?(int64_t)process_objects142[spaces142[active_space142]->handles[h].object].pid:-5;}
