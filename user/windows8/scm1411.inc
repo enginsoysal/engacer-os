@@ -70,7 +70,7 @@ static HANDLE MS f_OpenServiceW(HANDLE manager,const WCHAR *name,unsigned access
  lock_enter142(&scm_lock1411);
  scm_grant1411 *grant=scm_grant1411_find(manager);
  HANDLE key=0,handle=0;
- int error=!grant||grant->key?6:f_RegOpenKeyExW(0x80000002u,path,0,1,&key);
+ int error=!grant||grant->key?6:f_RegOpenKeyExW(0x80000001u,path,0,1,&key);
  if(!error)error=com_private_string1411(key,u"ImagePath",command,256);
  if(!error&&!(handle=scm_grant1411_add(key,access)))error=8;
  if(error&&key)f_RegCloseKey(key);
@@ -95,13 +95,13 @@ static HANDLE MS f_CreateServiceW(HANDLE manager,const WCHAR *name,const WCHAR *
  HANDLE key=0,handle=0;
  unsigned disposition=0;
  int error=!grant||grant->key?6:!(grant->access&2)?5:
-     f_RegCreateKeyExW(0x80000002u,path,0,0,0,3,0,&key,&disposition);
+     f_RegCreateKeyExW(0x80000001u,path,0,0,0,3,0,&key,&disposition);
  if(!error&&disposition!=1)error=1073;
  if(!error&&!(handle=scm_grant1411_add(key,access)))error=8;
  if(!error)error=f_RegSetValueExW(key,u"ImagePath",0,1,command,(wlen8(command)+1)*sizeof(WCHAR));
  if(error&&handle){scm_grant1411_find(handle)->handle=0;handle=0;}
  if(error&&key)f_RegCloseKey(key);
- if(error&&disposition==1)f_RegDeleteKeyW(0x80000002u,path);
+ if(error&&disposition==1)f_RegDeleteKeyW(0x80000001u,path);
  lock_leave142(&scm_lock1411);
  if(error)last8((unsigned)error);
  return handle;
