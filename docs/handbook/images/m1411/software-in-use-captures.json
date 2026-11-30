@@ -1,0 +1,27 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "software-catalog-open-app": {
+      "screenshot": "software-catalog-open-app.png",
+      "sha256": "5adfc2d57d0ea5ee561ab6bbe299313a1f3e0e362e978e4fb8d47c681d0a749c"
+    },
+    "software-in-use-refusal": {
+      "screenshot": "software-in-use-refusal.png",
+      "sha256": "3f68d90a59d876b31444f47d7f9934b10ca6312286c8c2ace9a78f41b0efaca8"
+    },
+    "software-after-app-closed": {
+      "screenshot": "software-after-app-closed.png",
+      "sha256": "7428de6d82c15a3ad0f905831dc5a1f7fdd823d2fee134c7182df966af0fc9f6"
+    },
+    "software-removed-start-search": {
+      "screenshot": "software-removed-start-search.png",
+      "sha256": "eb472ce58e0f9f1b44882d93a992253f9a7a360ffa1f2f65b0127b3dbdc7095a"
+    },
+    "software-calculator-restored": {
+      "screenshot": "software-calculator-restored.png",
+      "sha256": "1480cdf82e5b15cd34aecac61ef3de92ab1de4f63ff1170f2cc8beb6b4c8c786"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "settings-4k-at-100": {
+      "screenshot": "settings-4k-at-100.png",
+      "sha256": "ab4044531eb434b63aefe7a0ce6fb9ea9769a318d6d47f0ce4c5f7edd80ce071"
+    },
+    "settings-4k-at-200": {
+      "screenshot": "settings-4k-at-200.png",
+      "sha256": "91a6628600b443ebd21fd5a95fa0488dba462aaecf8f6d911a4ac04aa5cbc3a7"
+    },
+    "settings-4k-200-saved": {
+      "screenshot": "settings-4k-200-saved.png",
+      "sha256": "5b909fc7188bbf9c40306c1b33872addcbb631c7f6b9bfa3a57e8850b5b5d359"
+    },
+    "settings-4k-200-after-restart": {
+      "screenshot": "settings-4k-200-after-restart.png",
+      "sha256": "0b63c70b701ccc89209ef1f50cacb51aa37223fec70c155a37fa7e3f6f76e344"
+    }
+  }
+}

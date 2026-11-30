@@ -1,0 +1,19 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "browser-missing-adapter": {
+      "screenshot": "browser-missing-adapter.png",
+      "sha256": "5096414667324f3d606f42063b16d68f049a28303dbd326ebe6dc20d45ac7aaa"
+    },
+    "browser-local-file-selected": {
+      "screenshot": "browser-local-file-selected.png",
+      "sha256": "47df7524a3bbe5d1316f9ff5d4a1f68762669960dfc039e45f5d5ded72b68813"
+    },
+    "browser-local-html": {
+      "screenshot": "browser-local-html.png",
+      "sha256": "5e8d59105b88f56711a0efbf156d99fd68831e59f1d1d70cf6458e1e986be503"
+    }
+  }
+}

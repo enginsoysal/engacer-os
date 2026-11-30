@@ -94,6 +94,18 @@ let the desktop use its resolution rules.
 
 ![Display with Automatic selected](images/m1411/settings-display-automatic.png)
 
+At 3840 × 2160 the 200% choice gives 1920 × 1080 logical pixels.
+The QEMU example compares 100% and 200%, saves the larger setting
+and then verifies it on a separate disk-only boot.
+
+![A 4K VM using 100% display scaling](images/m1411/settings-4k-at-100.png)
+
+![A 4K VM previewing 200% display scaling](images/m1411/settings-4k-at-200.png)
+
+![200% display scale applied and saved](images/m1411/settings-4k-200-saved.png)
+
+![200% display scale retained after restart](images/m1411/settings-4k-200-after-restart.png)
+
 ## Input
 
 Choose the double-click interval that suits you. Fast is 200 ms, Normal is

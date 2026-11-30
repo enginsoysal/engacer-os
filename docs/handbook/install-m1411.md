@@ -27,6 +27,45 @@ Boot off. Keep the installation on a virtual disk you can erase.
 
 ![Stock M14.11 setup welcome screen](images/m1411/setup-stock-welcome.png)
 
+### Start QEMU from PowerShell
+
+The example uses the QEMU tools and UEFI files named in the project's
+pinned host configuration. Run this from the directory containing the
+verified ISO. It creates a new 2 GiB image file and a private copy of
+the firmware variables. It uses no physical host disk.
+
+```powershell
+$qemu = Join-Path $env:ProgramFiles 'qemu'
+$iso = (Get-Item -LiteralPath '.\EngacerOS-M14STAGE11.iso').FullName
+$vm = Join-Path $PWD 'engacer-m1411-vm'
+if (Test-Path -LiteralPath $vm) { throw "Choose a new VM directory." }
+New-Item -ItemType Directory -Path $vm | Out-Null
+& "$qemu/qemu-img.exe" create -f raw "$vm/engacer.img" 2G
+if ($LASTEXITCODE -ne 0) { throw "Could not create the virtual disk." }
+Copy-Item -LiteralPath "$qemu/share/edk2-i386-vars.fd" -Destination "$vm/vars.fd"
+$qemuArgs = @(
+  '-machine', 'pc-q35-11.1', '-accel', 'tcg', '-m', '512', '-smp', '2',
+  '-drive', "if=pflash,format=raw,unit=0,readonly=on,file=$qemu/share/edk2-x86_64-code.fd",
+  '-drive', "if=pflash,format=raw,unit=1,file=$vm/vars.fd",
+  '-drive', "if=none,id=target,format=raw,file=$vm/engacer.img",
+  '-device', 'ide-hd,bus=ide.0,drive=target',
+  '-device', 'qemu-xhci,id=xhci',
+  '-device', 'usb-kbd,bus=xhci.0', '-device', 'usb-mouse,bus=xhci.0',
+  '-net', 'none'
+)
+& "$qemu/qemu-system-x86_64.exe" @qemuArgs -cdrom $iso -boot order=d
+```
+
+For disk-only startup, reuse the same PowerShell variables and run
+the command below after shutting down the guest. Keep the existing
+`vars.fd` and `engacer.img`.
+
+```powershell
+& "$qemu/qemu-system-x86_64.exe" @qemuArgs
+```
+
+[Host tools and pins](../../tools/README.md)
+
 ## 3. Complete all eight setup pages
 
 ### Welcome

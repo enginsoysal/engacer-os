@@ -29,6 +29,20 @@ adapter, check that the VM has a supported network device attached.
 
 ![Browser after returning from Links to the page text](images/m1411/browser-read-page.png)
 
+### Open a local HTML file or diagnose a missing adapter
+
+In Files, select a local HTML file and press **Enter** to read it in
+Browser. The basic text reader also applies to local pages. To read a
+remote page, connect a supported network adapter. If Browser reports
+that no supported adapter is available, check the device that the VM
+presents rather than changing the URL.
+
+![Browser reports that a remote page needs a supported adapter](images/m1411/browser-missing-adapter.png)
+
+![Local HTML file selected in Documents](images/m1411/browser-local-file-selected.png)
+
+![Static HTML opened locally in Browser](images/m1411/browser-local-html.png)
+
 ## Downloads
 
 Open **Downloads** from Start. It displays the adapter and connection

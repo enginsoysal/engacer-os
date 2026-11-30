@@ -31,6 +31,23 @@ actions. The catalog uses packages already available in the distribution.
 
 ![The Text Editor entry offering Install after removal](images/m1411/software-editor-removed.png)
 
+### If an app is still open
+
+The catalog's **Open** button can launch Calculator. An attempt to remove
+it while a window is open reports a refusal. Close all of that app's
+windows, then return to the catalog and complete the pending removal.
+Search Start to confirm the optional app has left the installed list.
+
+![The optional Calculator launched from its catalog entry](images/m1411/software-catalog-open-app.png)
+
+![Software Manager refuses to remove an in-use app](images/m1411/software-in-use-refusal.png)
+
+![Removal completes after closing the open app](images/m1411/software-after-app-closed.png)
+
+![Start shows no Calculator match after removal](images/m1411/software-removed-start-search.png)
+
+![Calculator restored from the offline catalog](images/m1411/software-calculator-restored.png)
+
 ## Reinstall an available app
 
 Select **Install** next to Text Editor. After installation, the catalog
