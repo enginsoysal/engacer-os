@@ -9,6 +9,21 @@ files. **Properties** shows information about the selection.
 
 ![More menu for a selected M14.11 file](images/m1411/files-more-actions.png)
 
+## Create, inspect or rename an item
+
+Choose **New text file** from the toolbar or **More**. Enter a new name
+and confirm. Right-click that file, or select it and press **Shift+F10**.
+Choose **Properties** to inspect its path, type and size. For an eligible
+item, **Rename...** or **F2** opens the name field for the selected item.
+
+![New text file dialog](images/m1411/files-create-text-dialog.png)
+
+![Context menu for a native text document](images/m1411/files-item-context-menu.png)
+
+![Properties for a selected text file](images/m1411/files-item-properties.png)
+
+![Rename dialog for the new text file](images/m1411/files-rename-dialog.png)
+
 ## Copy, move and resolve a duplicate name
 
 1. Select the item and press **Ctrl+C** to copy or **Ctrl+X** to move an
@@ -29,6 +44,19 @@ files. **Properties** shows information about the selection.
 
 ![Both files after choosing Keep both](images/m1411/files-copy-keep-both.png)
 
+### Move, review and undo
+
+Use **Cut** and **Paste** to move an eligible native item. The original
+location loses the item after the move succeeds. Open **More** and choose
+the transfer details to see the last outcome. Choose **Undo** while that
+result is eligible, then verify the item returned to its original location.
+
+![The sample moved to Desktop](images/m1411/files-move-result.png)
+
+![Transfer details for the completed move](images/m1411/files-job-details.png)
+
+![The original Documents file after Undo](images/m1411/files-move-undone.png)
+
 ## Restore a recycled file
 
 Select a file you own and use **Recycle** or the **Delete** key. Open
@@ -41,5 +69,18 @@ the visible list. Emptying the bin applies to every item.
 ![Recycled file in M14.11 Recycle Bin](images/m1411/files-recycle-bin.png)
 
 ![The original desktop file is present after Restore](images/m1411/files-recycle-restored.png)
+
+### Review permanent deletion
+
+With an item selected in Recycle Bin, **Delete permanently...** or
+**Delete** opens its review. To review all items, right-click the
+background of the bin and choose **Empty Recycle Bin...**. Check the
+scope and choose **Cancel** when you want to keep those items.
+
+![Individual permanently-delete review in Recycle Bin](images/m1411/files-permanent-review.png)
+
+![Empty Recycle Bin review before confirmation](images/m1411/files-empty-bin-review.png)
+
+![The Recycle Bin contents still visible after cancelling](images/m1411/files-empty-bin-cancelled.png)
 
 [Find and organize files](files-m1411.md)

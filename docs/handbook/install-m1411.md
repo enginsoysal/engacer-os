@@ -107,4 +107,25 @@ If setup appears again, check that the ISO is detached. If no boot disk is
 found, confirm that the installed SATA disk is still attached and that the VM
 uses UEFI. Physical USB boot and physical Secure Boot remain unverified.
 
+## 5. Troubleshoot an installation
+
+If the target is too small, Setup marks it ineligible. Shut down the VM
+and attach a supported disposable SATA disk of at least 2 GiB. If a
+target fails during writing, keep the exact ISO attached, read the
+reported result and open **Details and recovery**. Resolve the storage
+problem before retrying. Use the disk guide when repairing a recognized
+existing installation.
+
+The write-failure example uses a single deliberately injected I/O error
+on a disposable QEMU disk. Its test verifies that Setup never reported
+successful installation.
+
+![Setup refuses a 256 MiB target](images/m1411/setup-target-too-small.png)
+
+![Setup reports the injected disk write failure](images/m1411/setup-write-failed.png)
+
+![Recovery and details opened after the failure](images/m1411/setup-write-failure-details.png)
+
+[Boot and disk recovery](disks-and-boot.md)
+
 [Use the desktop](use-m1411.md) · [Build your own distribution](distributions.md) · [Release scope](../releases/m1411-v0.14.11.md)

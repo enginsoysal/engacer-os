@@ -1,0 +1,19 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "windows-pe-inspect-picker": {
+      "screenshot": "windows-pe-inspect-picker.png",
+      "sha256": "dc575aff09f541dfae8aae3d899f48a77227bd7131341bb98bb2960401795f92"
+    },
+    "windows-pe-inspect-result": {
+      "screenshot": "windows-pe-inspect-result.png",
+      "sha256": "e533d3d4af64da660ef3fcc467ef85b7d68e6e1b04016f6c3abd6e33fb68c6a5"
+    },
+    "windows-pe-inspect-invalid": {
+      "screenshot": "windows-pe-inspect-invalid.png",
+      "sha256": "374bf9b4110ceeaf2c19d6f9ad73b345acd1cf943689e344d7eb371d429efd53"
+    }
+  }
+}

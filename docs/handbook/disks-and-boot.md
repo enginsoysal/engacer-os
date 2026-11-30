@@ -180,3 +180,26 @@ complete earlier slot.
 ![Offline recovery reports Boot files verified](images/m1411/offline-repair-success.png)
 
 ![The repaired installation boots from disk with no ISO](images/m1411/offline-repair-disk-only.png)
+
+### Update and roll back boot slots
+
+Boot the matching ISO and open **Recovery and details**. Choose **Update
+boot slot**, select the installed disk and review before applying. Setup
+verifies the installation's current slot and writes the reviewed boot files
+to the alternate slot. Wait for **Recovery complete**.
+
+To return to an available previous slot, boot the ISO again and choose
+**Roll back boot slot**. Select the same disk, review and apply. The test
+used the same build throughout and independently verified slot 0 → slot 1
+→ slot 0, plus disk-only boot after rollback. The sample user's document
+retained its original contents during both operations.
+
+![Offline boot slot update review](images/m1411/offline-slot-update-review.png)
+
+![Offline boot slot update complete](images/m1411/offline-slot-update-success.png)
+
+![Offline previous-slot rollback review](images/m1411/offline-slot-rollback-review.png)
+
+![Offline previous-slot rollback complete](images/m1411/offline-slot-rollback-success.png)
+
+![Installed system after rollback, booted without the ISO](images/m1411/offline-slot-rollback-disk-only.png)

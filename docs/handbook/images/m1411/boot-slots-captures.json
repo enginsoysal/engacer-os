@@ -1,0 +1,35 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "offline-slot-update-review": {
+      "screenshot": "offline-slot-update-review.png",
+      "sha256": "f268e42b7a50c9a9907becb7375a03b0f6960452111384693c18cfca3116dace"
+    },
+    "offline-slot-update-success": {
+      "screenshot": "offline-slot-update-success.png",
+      "sha256": "919abc29e121e92bd76b64d8b44817c925c96aa35bebb96295918497c2e04218"
+    },
+    "offline-slot-rollback-review": {
+      "screenshot": "offline-slot-rollback-review.png",
+      "sha256": "1b63380df4e85a6eb8e8f7cabb7a3a7146ed60c4ec230f5eef0815125a14f9e9"
+    },
+    "offline-slot-rollback-success": {
+      "screenshot": "offline-slot-rollback-success.png",
+      "sha256": "919abc29e121e92bd76b64d8b44817c925c96aa35bebb96295918497c2e04218"
+    },
+    "offline-slot-rollback-disk-only": {
+      "screenshot": "offline-slot-rollback-disk-only.png",
+      "sha256": "7472b410129e3cdb580f145f37719d0f2aa99d7cdaafc4bc830cd72d5a71e980"
+    }
+  },
+  "passed": true,
+  "disk_only_boot": true,
+  "observed_slots": [
+    0,
+    1,
+    0
+  ],
+  "preserved_document_sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+}

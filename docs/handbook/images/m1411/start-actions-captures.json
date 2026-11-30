@@ -1,0 +1,55 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "start-new-category": {
+      "screenshot": "start-new-category.png",
+      "sha256": "e77e2ef188bc89d15914cb4c039b51210e2c283f93a1c77476fce87b24ecd857"
+    },
+    "start-category-created": {
+      "screenshot": "start-category-created.png",
+      "sha256": "fdbe5830f97a24a3a188a6c715d276ffc46c9c8aca2ea77de8b8b32b2549e184"
+    },
+    "start-rename-category": {
+      "screenshot": "start-rename-category.png",
+      "sha256": "8f9e0736c3f7988321f31e2e9589513e8a3d219714b994a7b1a58e7d39d0bad8"
+    },
+    "start-category-hidden": {
+      "screenshot": "start-category-hidden.png",
+      "sha256": "25e12ecb015d0bf0cce2e824b0f316f31f4211581cb6893659189603e918ab52"
+    },
+    "start-category-shown": {
+      "screenshot": "start-category-shown.png",
+      "sha256": "6cb1bdbf1531d669761aec35c7de179bbeee0cc7d475c10fd1c9caa52767fd7f"
+    },
+    "start-category-reordered": {
+      "screenshot": "start-category-reordered.png",
+      "sha256": "28b3d5bc84262e77df0872cef9cb489fc75f17a4c9ddcfa148242c2716bad101"
+    },
+    "start-pins-management": {
+      "screenshot": "start-pins-management.png",
+      "sha256": "d243a7779dbf68faef8375a3152da31b66eaf63ff5cc6390b100ef5b60f342b9"
+    },
+    "start-taskbar-aligned": {
+      "screenshot": "start-taskbar-aligned.png",
+      "sha256": "1495db14534b2f6aa0d4fa3612a5d0286417b5079159874d21c1b117f57b6c4c"
+    },
+    "start-taskbar-center": {
+      "screenshot": "start-taskbar-center.png",
+      "sha256": "f337db42699c4bd69ba5b3a74ea611eb6d430f05f382aa81ed765b607055e944"
+    },
+    "start-defaults-review": {
+      "screenshot": "start-defaults-review.png",
+      "sha256": "cdf48a31d4c9f45ba3abfacf275ab86fc736de3680e5d172fd84dd017ee3d210"
+    },
+    "start-defaults-applied": {
+      "screenshot": "start-defaults-applied.png",
+      "sha256": "221cedb858c03c4179a11c8414cdb32f75098028e65e12edcd61da546cb00224"
+    },
+    "start-restart-blocked": {
+      "screenshot": "start-restart-blocked.png",
+      "sha256": "244a98b2566cf2649dcd907f47e42662874c2f7dc32559a05881d32a65ffc886"
+    }
+  }
+}

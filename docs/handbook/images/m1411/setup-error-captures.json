@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "captures": {
+    "setup-target-too-small": {
+      "screenshot": "setup-target-too-small.png",
+      "sha256": "762964cbac8b9a8a652e691c035eb62cca5ab70b04a279f3b318c52aa950bc17"
+    },
+    "setup-write-failed": {
+      "screenshot": "setup-write-failed.png",
+      "sha256": "8368638313ea5919cf2ca7f2c95c5396a770e1e89581d131059b226d93c73e19"
+    },
+    "setup-write-failure-details": {
+      "screenshot": "setup-write-failure-details.png",
+      "sha256": "7440f2a1f9e719ae594efc39abdb1d751d42ceefe68753248d6e4386204671bb"
+    }
+  }
+}

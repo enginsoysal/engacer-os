@@ -108,6 +108,35 @@ document remained in Documents.
 
 ![Windows Apps after successful MSI removal](images/m1411/windows-apps-removed.png)
 
+## Check a Windows executable without launching it
+
+Choose **Check a Windows file**, select an EXE or DLL and open it. Read
+the PE report and use **Previous** or **More output** to browse the
+output when offered. Layout and import inspection can identify the
+file's architecture and declared requirements. It leaves installation
+and execution to their separate workflows. If the file is malformed,
+select the original executable again and compare its checksum.
+
+![Windows Apps file picker for read-only inspection](images/m1411/windows-pe-inspect-picker.png)
+
+![Windows Apps reports the layout of a tested x64 apphost](images/m1411/windows-pe-inspect-result.png)
+
+![Windows Apps rejects an invalid executable](images/m1411/windows-pe-inspect-invalid.png)
+
+On a Windows development host, the repository's inventory script also
+reads PE headers and recognized managed sidecar declarations. Run it from
+the source checkout. Keep the executable, configuration and package
+identity together when investigating an app.
+
+```powershell
+pwsh -NoProfile -File tests/m14/runtime_inventory1411.ps1 -Image .\MyApp.exe
+```
+
+Look at the machine architecture, CLR header and the declared frameworks
+or framework version. A CLR metadata version can be shared by different
+runtime families. A modern apphost can be native while its sidecar declares
+.NET. Use the declarations and the activation output together.
+
 ## What the runtime tests establish
 
 The release exercised app-private .NET Framework 4 and .NET 8.0.34,
@@ -117,5 +146,30 @@ compatibility tests. Match an application's exact version and required
 functions to the release evidence before relying on it. Standalone x86
 application workflows and general Windows application compatibility are
 outside the verified M14.11 scope.
+
+### Read a dependency failure
+
+The tested delayed-load fixture opened its window before requesting an
+app-owned dependency. The evidence records the owning app, DLL name and
+error. Match the activation record to the same executable and bundle in
+your report.
+
+| Code in this fixture | Observed condition |
+| --- | --- |
+| 1150 | A declared dependency had the wrong version. |
+| 216 | The dependency architecture did not match. |
+| 1059 | The graph had a cycle. |
+| 126 | A required dependency file could not be found. |
+
+The supported local COM test exercises an app-provided marshaling round
+trip. The private WinRT test distinguishes missing registration from
+apartment mismatch. The same-name service and pipe tests verify that one
+app can stop its own instance while the other continues. Managed assembly
+cache checks enforce 64 MiB of allocated space and 128 files/directories
+per app across profiles. Verified deletion can free space. These providers
+use installed app ownership. Keep the application bundle's files and
+registrations together.
+
+[Delayed DLL activation evidence](../../evidence/M14/11/private-dependency-window-qemu.json) · [WinRT diagnosis](../../evidence/M14/11/private-winrt-qemu.json) · [Same-name services](../../evidence/M14/11/simultaneous-services-qemu.json) · [Assembly-cache limits](../../evidence/M14/11/cache-quota-limit-qemu.json)
 
 [M14.11 release scope and acceptance evidence](../releases/m1411-v0.14.11.md) · [Earlier supported MSI walkthrough](windows-m147.md)

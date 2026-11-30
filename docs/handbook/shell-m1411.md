@@ -14,6 +14,44 @@ returns to the regular Start view.
 
 ![The category page in Start customization](images/m1411/shell-start-categories.png)
 
+### Create and organize categories
+
+Choose **Customize → Categories**. Choose **New category**, type a
+label up to 31 characters and choose **Save label**. To update a label,
+select the category and choose **Rename**. **Hide** removes the group
+from regular browsing, and **Show** makes it visible again. **Up** and
+**Down** change the order. The category labels organize shortcuts to
+apps in Start.
+
+![Start opens the New category label dialog](images/m1411/start-new-category.png)
+
+![New category visible in the management list](images/m1411/start-category-created.png)
+
+![Start category rename dialog](images/m1411/start-rename-category.png)
+
+![The category marked hidden in management](images/m1411/start-category-hidden.png)
+
+![The category restored to visible status](images/m1411/start-category-shown.png)
+
+![The category moved up in the order](images/m1411/start-category-reordered.png)
+
+### Review pins, alignment and defaults
+
+Use **Start pins** to manage shortcuts shown in Pinned. Use **Taskbar**
+for the taskbar pins and its left or centered alignment. **Restore
+defaults** opens a separate review before resetting the Start layout.
+The reset affects the categories, pins, view and alignment.
+
+![Start pins management](images/m1411/start-pins-management.png)
+
+![Taskbar customization before switching alignment](images/m1411/start-taskbar-aligned.png)
+
+![Centered taskbar alignment applied](images/m1411/start-taskbar-center.png)
+
+![Review before restoring Start and taskbar defaults](images/m1411/start-defaults-review.png)
+
+![Start settings after restoring the defaults](images/m1411/start-defaults-applied.png)
+
 ## Switch, minimize and close windows from the taskbar
 
 Select an app on the taskbar. An active single window minimizes when
@@ -103,5 +141,10 @@ the operation, resolve it and open the review again.
 ![Restart review with the confirmation and Cancel controls](images/m1411/shell-restart-review.png)
 
 ![Start after cancelling the review](images/m1411/shell-power-cancelled.png)
+
+In the test, confirming Restart while the Text Editor contained an unsaved
+document kept the session running and displayed the corrective action.
+
+![Start blocks the restart while the editor has unsaved work](images/m1411/start-restart-blocked.png)
 
 [Desktop walkthrough](use-m1411.md) · [Settings](settings-m1411.md) · [Calendar and Calculator](calendar-and-calculator.md)
