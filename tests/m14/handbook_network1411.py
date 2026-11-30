@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 
 from handbook_apps1411 import ROOT, c, clone, t, ui
@@ -9,7 +10,8 @@ from handbook_apps1411 import ROOT, c, clone, t, ui
 
 def main():
     stage = ROOT / "build/m14-native/stage11"
-    target = stage / "handbook-network-captures"
+    online = "--online" in sys.argv
+    target = stage / ("handbook-network-online" if online else "handbook-network-captures")
     target.mkdir(exist_ok=True)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     accepted = json.loads((ROOT / "evidence/M14/11/acceptance-results.json").read_bytes())
@@ -21,8 +23,12 @@ def main():
     captures = {}
     report = dict(build_id=baseline["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=proof["source_sha256"], captures=captures)
+    extra = []
+    if online:
+        extra = ["-cpu", "max,x2apic=off", "-rtc", "base=utc,clock=host",
+                 "-netdev", "user,id=handbook", "-device", "e1000,netdev=handbook"]
     with ui.guest(work / "desktop", disk, media="installed", ready="M7_DESKTOP_READY",
-                  resolution=(1920, 1080), ram=512) as guest:
+                  resolution=(1920, 1080), ram=512, extra=extra) as guest:
         ui.s.normal_boot(guest)
         assert "M7_DESKTOP_READY build=" + baseline["build_id"] in guest.log()
         pointer = ui.Pointer(guest)
@@ -46,6 +52,31 @@ def main():
 
 
         t.launch(guest, pointer, "browser", 17)
+        if online:
+            guest.wait("M7_DHCP_CONFIGURED", timeout=40)
+            pointer.desktop(15002, True)
+            c.type_text(guest, "example.com")
+            pointer.desktop(15003, True)
+            guest.wait("M74_BROWSER_PAGE_LOADED", timeout=40)
+            capture("browser-remote-page")
+            capture("browser-back-home", 15000)
+
+            t.launch(guest, pointer, "downloads", 5)
+            capture("downloads-connected")
+            pointer.desktop(67, True)
+            pointer.desktop(71, True)
+            c.key(guest, "ctrl", "l")
+            c.type_text(guest, "https")
+            c.key(guest, "shift", "semicolon")
+            c.type_text(guest, "//example.com/")
+            before = len(guest.log())
+            pointer.desktop(68, True)
+            guest.wait("M7_HTTPS_DOWNLOAD_SAVED", after=before, timeout=40)
+            capture("downloads-saved")
+            assert any(path.startswith("/Users/Owner/Downloads/Download") and path.endswith(".bin")
+                       for path in t.f.entries(guest))
+            capture("downloads-saved-file", 70)
+            return
         capture("browser-home")
         capture("browser-links", 15005)
         capture("browser-read-page", 15005)

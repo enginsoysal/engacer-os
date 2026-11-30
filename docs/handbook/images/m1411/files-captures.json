@@ -1,0 +1,55 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "files-home": {
+      "screenshot": "files-home.png",
+      "sha256": "5080835e10421c65991206b8bedfcf25f35657251a086a774184f677c282f869"
+    },
+    "files-documents": {
+      "screenshot": "files-documents.png",
+      "sha256": "5fc152387be30333f727e8ac331e0e46e28064071b720787ae1bf8a62e131f4e"
+    },
+    "files-folders": {
+      "screenshot": "files-folders.png",
+      "sha256": "57c6ac1795d11190ff1f57e5d037525c0b46a631b935d509c33d95255b50c8d2"
+    },
+    "files-name-filter": {
+      "screenshot": "files-name-filter.png",
+      "sha256": "a146936db9d30667706500a5b7c0427d43d6f5e6c21dc5a7cadb80e53f8d9071"
+    },
+    "files-filter-icons": {
+      "screenshot": "files-filter-icons.png",
+      "sha256": "c803cddc06446a87238e74c15a22b9fb09825c32c16d08446265b0e7acb2eb68"
+    },
+    "files-no-matches": {
+      "screenshot": "files-no-matches.png",
+      "sha256": "b26c0ab2e0a6b97fa7474f87831fb3259e27f41a22576703fbf0479cd36d11c1"
+    },
+    "files-sort-menu": {
+      "screenshot": "files-sort-menu.png",
+      "sha256": "668ba7faa2af7e8a7998382e07c02d30f5e6af8ca1a279727cf4e9be2fe2c91d"
+    },
+    "files-open-folder": {
+      "screenshot": "files-open-folder.png",
+      "sha256": "363c268d5adec99085f7b7f57c44507059d710303b30c5806a8a085c0449f793"
+    },
+    "files-back": {
+      "screenshot": "files-back.png",
+      "sha256": "c68efdd9d1db9c818cf0fd747395320d09ebd8075cd7c3a47947094e31fc531f"
+    },
+    "files-forward": {
+      "screenshot": "files-forward.png",
+      "sha256": "1c76e91fd79a52067dbd5fe4c94f5f69fcb069077b4b33fbef1b1a97348b9821"
+    },
+    "files-parent": {
+      "screenshot": "files-parent.png",
+      "sha256": "72f6d32ff264742ac6af795eda5b34dbb99793178a2738516cb76159be64488a"
+    },
+    "files-usb-empty": {
+      "screenshot": "files-usb-empty.png",
+      "sha256": "36c1c4614f73644e22d795c00b1fe851cbb2274a4fd7eeee66dc6ff308d747ec"
+    }
+  }
+}

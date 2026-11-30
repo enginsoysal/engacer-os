@@ -1,0 +1,27 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "browser-remote-page": {
+      "screenshot": "browser-remote-page.png",
+      "sha256": "6b6301a0ab1d39a282a8ddcfb65a6959a1f11ab7be547b0db2bbb321313b68c5"
+    },
+    "browser-back-home": {
+      "screenshot": "browser-back-home.png",
+      "sha256": "0c0e02a101be99d7d3f61d9f0a6535c982ba2554226819ecf9b1466354c3950f"
+    },
+    "downloads-connected": {
+      "screenshot": "downloads-connected.png",
+      "sha256": "f1119c3917265b305334e24100465b009a338ef359e7c5370dae56fc4788ea19"
+    },
+    "downloads-saved": {
+      "screenshot": "downloads-saved.png",
+      "sha256": "b10a04479de2676ea2f58f7c8933dcf7cf3a76495154c7cce276f12c9e0d91d7"
+    },
+    "downloads-saved-file": {
+      "screenshot": "downloads-saved-file.png",
+      "sha256": "0527e4c6d12b8aa7484e8c8d9ad71266e9c93092d1c6837b748695a84e3300e0"
+    }
+  }
+}

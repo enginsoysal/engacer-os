@@ -112,6 +112,10 @@
           "Find apps, switch windows and use system controls"
         ],
         [
+          "docs/handbook/files-m1411.md",
+          "Navigate, sort and filter files in M14.11"
+        ],
+        [
           "docs/handbook/files-m137.md",
           "Navigate folders, filter names and use USB drives"
         ],

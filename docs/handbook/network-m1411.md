@@ -35,7 +35,7 @@ Open **Downloads** from Start. It displays the adapter and connection
 status. **Retry network** restarts network configuration. **Resolve example.com**
 checks whether the guest can resolve example.com. Click the address field
 or use **Ctrl+L**, enter a direct HTTPS file URL, then choose **Download**
-or press **Enter**. Ordinary downloads receive a unique Download.bin-style
+or press **Enter**. Ordinary downloads receive a unique Download1.bin-style
 name. The status shows the received byte count and includes a TLS error
 number when one is available.
 
@@ -50,6 +50,23 @@ to be free.
 ![Downloads validation for an HTTP URL](images/m1411/downloads-https-required.png)
 
 ![Files opened from the Downloads window](images/m1411/downloads-folder.png)
+
+## A successful connection
+
+In the M14.11 QEMU test with an emulated E1000 adapter, Browser opened
+example.com over HTTPS and Back returned to the built-in page. Downloads
+then saved the response from the same HTTPS URL. Files showed the saved
+numbered file in Downloads.
+
+![A remote HTTPS page rendered in Browser](images/m1411/browser-remote-page.png)
+
+![Back returns to the built-in browser page](images/m1411/browser-back-home.png)
+
+![Downloads with its assigned IPv4 address](images/m1411/downloads-connected.png)
+
+![Completed HTTPS download and its byte count](images/m1411/downloads-saved.png)
+
+![The saved file in Downloads](images/m1411/downloads-saved-file.png)
 
 ## Browser choices
 
