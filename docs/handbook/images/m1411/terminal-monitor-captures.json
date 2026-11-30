@@ -1,0 +1,19 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "terminal-help": {
+      "screenshot": "terminal-help.png",
+      "sha256": "50cf4931321c8cc2d474bb617bccf847fe6d97651180b7f3d33dfb78f60d5b5f"
+    },
+    "terminal-unknown": {
+      "screenshot": "terminal-unknown.png",
+      "sha256": "0c948f2281f97b451f2bf9793a0d78f14fd10f619c6b20d9a367049c3e2b8e53"
+    },
+    "monitor-resources": {
+      "screenshot": "monitor-resources.png",
+      "sha256": "bcd329eb4cdb0b9d5fa962a68ee5d1979e3b396ab7a0827ce803a50ceb1db48f"
+    }
+  }
+}

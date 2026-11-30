@@ -72,6 +72,10 @@
           "Play, pause and control PCM WAV audio"
         ],
         [
+          "docs/handbook/terminal-monitor-m1411.md",
+          "Use Terminal and read system diagnostics"
+        ],
+        [
           "docs/handbook/calendar-and-calculator.md",
           "Use Calendar and Calculator"
         ],

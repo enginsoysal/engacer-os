@@ -17,8 +17,8 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Text Editor | New, open, edit, save, save as, close, unsaved work, failures | [Text Editor and dialogs](editor-m1411.md). Nine M14.11 images cover entry, Save as, replacement review, Open and unsaved close. |
 | Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). M14.11 overview and task captures added. |
 | Downloads | List, saved files, launching and failed transfers | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
-| System Monitor | CPU, memory, storage, processes and unavailable metrics | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
-| Terminal | Open, command help, output, invalid command and exit | [Console reference](console.md). M14.11 overview is in the gallery. Task captures pending. |
+| System Monitor | CPU, memory, storage, processes and unavailable metrics | [M14.11 Terminal and Monitor](terminal-monitor-m1411.md). Resource panel captured. Diagnostic controls and outcomes pending. |
+| Terminal | Open, command help, output, invalid command and exit | [M14.11 Terminal and Monitor](terminal-monitor-m1411.md). Built-in command help and unknown command captured. Individual command outcomes pending. |
 | Clock | Time, timer, stopwatch, alarm, tray interaction and session limits | [Clock](clock-m1411.md), [Tray](tray-m1212.md). Four M14.11 tabs captured. Running and notification states pending. |
 | Calendar | Month navigation, date, edit and save a note, reopen, empty state | [Illustrated guide](calendar-and-calculator.md). M14.11 overview and task captures added. |
 | Disks | Inspect, GPT, free space, create, format, consent, delete, protected disk, repair | [Disks and boot](disks-and-boot.md). M14.11 capture sequence covers the protected disk, GPT initialization, creation, FAT32 format, and delete or erase review and cancellation. Additional filesystem and error states pending. |
