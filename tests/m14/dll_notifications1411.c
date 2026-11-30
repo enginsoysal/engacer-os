@@ -1358,6 +1358,36 @@ static void check_flat_file_mapping(void){
     if(!view||!CloseHandle(section)||view[0]!='M'||view[1]!='S'||
        view[2]!='F'||view[3]!='T'||!UnmapViewOfFile((void *)view))ExitProcess(423);
 }
+static void check_service_registration(void){
+    Handle advapi=LoadLibraryA("advapi32.dll");
+    Handle (*manager)(const uint16_t *,const uint16_t *,unsigned)=
+        GetProcAddress(advapi,"OpenSCManagerW");
+    Handle (*open)(Handle,const uint16_t *,unsigned)=GetProcAddress(advapi,"OpenServiceW");
+    Handle (*create)(Handle,const uint16_t *,const uint16_t *,unsigned,unsigned,unsigned,
+                     unsigned,const uint16_t *,const uint16_t *,unsigned *,const uint16_t *,
+                     const uint16_t *,const uint16_t *)=GetProcAddress(advapi,"CreateServiceW");
+    int (*close)(Handle)=GetProcAddress(advapi,"CloseServiceHandle");
+    if(!manager||!open||!create||!close)ExitProcess(431);
+    static const uint16_t name[]=u"EngacerFixture";
+    static const uint16_t path[]=u"C:\\Program Files\\7-Zip\\7z.exe";
+    static const uint16_t foreign[]=u"C:\\Windows\\System32\\foreign.exe";
+    Handle read_only=manager(0,0,1),writer=manager(0,0,3);
+    if(!read_only||!writer||open(read_only,name,1)||GetLastError()!=1060||
+       create(read_only,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=5||
+       create(writer,name,0,1,16,3,1,foreign,0,0,0,0,0)||GetLastError()!=5)
+        ExitProcess(432);
+    Handle service=create(writer,name,0,1,16,3,1,path,0,0,0,0,0);
+    if(!service||!close(service)||close(service)||GetLastError()!=6||
+       create(writer,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=1073)
+        ExitProcess(433);
+    Handle reopened=open(read_only,name,1);
+    if(!reopened||!close(reopened)||!close(read_only)||!close(writer))ExitProcess(434);
+    static const char pass[]="M1411_PRIVATE_SCM_REGISTRATION_PASS\n";
+    unsigned bytes=0;
+    if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0)||bytes!=sizeof(pass)-1)
+        ExitProcess(435);
+}
+
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -2166,6 +2196,7 @@ void entry(void) {
     check_automation_array();
     check_automation_variant();
     check_flat_file_mapping();
+    check_service_registration();
     check_private_com();
     check_condition_variable();
     static const char success[] = "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS\n";
