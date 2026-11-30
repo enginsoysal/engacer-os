@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "d06e9e565c61d127dad133ef7e6c45b161cb53642e0883317a089a721be34565",
+  "before": {
+    "file_resident143": 0,
+    "registry_resident143": 0,
+    "sync_resident142": 0,
+    "mapping_resident146": 0,
+    "pipe_resident147": 0
+  },
+  "idle": {
+    "file_resident143": 0,
+    "registry_resident143": 0,
+    "sync_resident142": 1,
+    "mapping_resident146": 0,
+    "pipe_resident147": 2
+  },
+  "after": {
+    "file_resident143": 0,
+    "registry_resident143": 0,
+    "sync_resident142": 0,
+    "mapping_resident146": 0,
+    "pipe_resident147": 0
+  },
+  "start_ui_to_completion_seconds": 1.922000000020489,
+  "stop_ui_to_completion_seconds": 1.9060000000172295,
+  "halted_vcpus_during_sample": 2,
+  "scope": "Current candidate service lifecycle and retained kernel resources. Halted vCPU is a sampled observation."
+}

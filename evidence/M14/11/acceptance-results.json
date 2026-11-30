@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "stage": "M14.11",
+  "qualification": "M14-STAGE11-VM-v1",
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "build_source_commit": "1ff8140aafd128a777a675f7b54fe7e95dbde490",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "vmware_zip_sha256": "929726c13df18778f888c82952b8f7a2d837611a94961df57d689e5d82af933b",
+  "evidence_sha256": {
+    "cache-quota-boot-qemu.json": "89a2490950d3a04a081fa238d2157fc1fc951d2b02892b5f171daf9a64be7881",
+    "cache-quota-boot-vmware.json": "676295011d05d64a6047f127d21790d564a2f6f55906e13653be0c7bb014c0eb",
+    "visual-review.json": "abb5ef257bb7e0e7dd9f61b10fc7d0692374e7aad35607b7a64affe909eada4f",
+    "cache-quota-integrated-qemu.json": "eaf77cf1952bcd683075e0b325128a16bbd6121e40cc70be9ff09686ca4312a6",
+    "cache-quota-framework-pair-qemu.json": "5bdfe9f5f6348e850d2b6dd52af0ee115eebd5ba58f7664679b2919500e7d5da",
+    "cache-quota-dotnet-qemu.json": "6e2b6dcd0eaaefcb52a90ba10eff3b9669c138ffd8f1ed31816a8acdc33b658b",
+    "cache-quota-limit-qemu.json": "99e8e5e963c004123b3995085e3af4791fc4400b66dff8ec1923aacffe0fa453",
+    "cache-quota-clr-image-resources.json": "57e0658b3561fe55f3a794490c4667c1a3e5f4392eeae044af405fc26adeb0c7",
+    "cache-quota-service-resources.json": "186e8dd5eaa36d54ae8262ebf7ac3535e4d0352723df151eeedc4c190a98c534"
+  },
+  "harness_sha256": {
+    "tests/m14/managed1411_native.py": "2270db605f3364ec8bcdbeea5683c890fbea1538c232d95620fecdefa24c2970"
+  },
+  "scope": [
+    "Exact QEMU and VMware installation and two disk-only boots with Secure Boot off",
+    "QEMU x64 Framework 4 and .NET 8 fixture workloads with private components, services and dependency graphs",
+    "Same-runtime and mixed-runtime app ownership, cleanup and persistence after reboot",
+    "Guest enforcement of private assembly cache entry and allocated byte quotas",
+    "Current service activation and tracked kernel resource release"
+  ],
+  "supporting_historical_reports": [
+    "candidate-service-idle-cpu-qemu.json",
+    "candidate-service-resources-qemu.json"
+  ],
+  "limits": [
+    "VMware coverage qualifies installation and disk boots. Windows workload acceptance uses QEMU.",
+    "PE code and data section extents are static measurements. JIT heaps and per-page residency are not inferred.",
+    "Device I/O and thread CPU counter observations in the supporting reports belong to their named earlier build.",
+    "Physical hardware and Secure Boot are unverified."
+  ]
+}
