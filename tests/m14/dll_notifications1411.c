@@ -681,7 +681,10 @@ static void check_named_instances(void){
     if(first==UINT64_MAX||second==UINT64_MAX||
        create(name,0x80003,0,2,512,512,50,0)!=UINT64_MAX||GetLastError()!=5||
        create(name,3,0,2,512,512,50,0)!=UINT64_MAX||GetLastError()!=231)ExitProcess(411);
-    Handle one=CreateFileW(wide,0xc0000000u,0,0,3,0,0);
+    Handle (*open_ansi)(const char *,unsigned,unsigned,void *,unsigned,unsigned,Handle)=
+        GetProcAddress(kernel,"CreateFileA");
+    if(!open_ansi)ExitProcess(419);
+    Handle one=open_ansi(name,0xc0000000u,0,0,3,0,0);
     Handle two=CreateFileW(wide,0xc0000000u,0,0,3,0,0);
     if(one==UINT64_MAX||two==UINT64_MAX||CreateFileW(wide,0xc0000000u,0,0,3,0,0)!=UINT64_MAX||
        GetLastError()!=231)ExitProcess(412);
