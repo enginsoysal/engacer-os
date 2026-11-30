@@ -3,9 +3,9 @@ static int64_t named_pipe_open1411(unsigned operation,uint64_t argument){
  if(user8(argument,&request,sizeof(request),0))return -998;
  unsigned creating=operation==WPIPE_NAMED_CREATE1411;
  if(!request.name[0]||request.name[255]||request.inherit||request.access>3||
-    (creating?(!request.instances||request.instances>255||request.first>1||
+    (creating?(!request.instances||request.instances>255||request.first>1||request.overlapped>1||
                (request.mode!=0&&request.mode!=4&&request.mode!=6)):
-              (request.instances||request.first||request.mode)))return -87;
+              (request.instances||request.first||request.mode||request.overlapped)))return -87;
  const char *owner=spaces142[active_space142]->named_owner1410;
  unsigned found=PIPE_OBJECTS147,free_slot=PIPE_OBJECTS147,matching=0;
  for(unsigned i=0;i<PIPE_OBJECTS147;++i){
@@ -28,6 +28,7 @@ static int64_t named_pipe_open1411(unsigned operation,uint64_t argument){
   copy8(pipe->owner,owner,sizeof(pipe->owner));
   pipe->access=request.access;
   pipe->max_instances=request.instances;
+  pipe->overlapped=request.overlapped;
   pipe->message=(request.mode&4)!=0;
   named_pipes1411[free_slot]=pipe;
   uint64_t handle=pipe_reference147(active_space142,free_slot,3,request.access,0);
@@ -46,6 +47,7 @@ static int64_t named_pipe_open1411(unsigned operation,uint64_t argument){
  uint64_t handle=pipe_reference147(active_space142,found,4,request.access,0);
  if(!handle){pipe_trim147(active_space142);return -8;}
  pipe->connected=1;
+ pipe_complete_connect1411(pipe,0);
  pipe_refresh147();
  return (int64_t)handle;
 }
@@ -62,8 +64,31 @@ static int64_t named_pipe_io1411(pipe_cap147 *cap,unsigned operation,
   if(!pipe->message||!cap->message_read||pipe->access!=3||cap->access!=3)return -87;
   return pipe->connected?0:-233;
  }
+ if(operation==WPIPE_NAMED_CANCEL1411){
+  if(cap->kind!=3||bytes)return -87;
+  if(!pipe->connect_request||(buffer&&buffer!=pipe->connect_request))return -1168;
+  pipe_complete_connect1411(pipe,995);
+  return 0;
+ }
  if(operation==WPIPE_NAMED_CONNECT1411){
-  if(cap->kind!=3||buffer||bytes)return -87;
+  if(cap->kind!=3||bytes||(!buffer)!=(!pipe->overlapped))return -87;
+  if(buffer){
+   if(pipe->connected)return pipe->client?-535:-232;
+   if(pipe->connect_request)return -87;
+   wpipe_overlapped1411 request;
+   if(user8(buffer,&request,sizeof(request),0))return -998;
+   uint64_t event=request.event&~UINT64_C(1);
+   if(event){
+    int64_t status=operate_sync142(event,2,0,0);
+    if(status<0)return status;
+   }
+   uint64_t pending[2]={0x103,0};
+   if(user8(buffer,pending,sizeof(pending),1))return -998;
+   pipe->connect_space=active_space142;
+   pipe->connect_request=buffer;
+   pipe->connect_event=event;
+   return -997;
+  }
   thread142 *thread=threads142+current142;
   if(!pipe->connected)pipe_park147(frame,cap->handle,operation);
   if(!pipe->client)return -232;

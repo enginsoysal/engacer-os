@@ -58,10 +58,10 @@ static HANDLE MS f_CreateNamedPipeW(const WCHAR *name,unsigned access,unsigned m
  (void)input;
  (void)timeout;
  wpipe_named1411 request={.access=access&3u,.mode=mode&6u,.instances=instances,
-                          .first=(access&0x80000u)!=0};
+                          .first=(access&0x80000u)!=0,.overlapped=(access&0x40000000u)!=0};
  unsigned error=named_pipe_name1411(name,&request);
  if(!error&&(!instances||instances>255))error=87;
- if(!error&&(access&~0x80003u||mode&~14u||security))error=50;
+ if(!error&&(access&~0x40080003u||mode&~14u||security))error=50;
  if(error){last8(error);return UINT64_MAX;}
  int64_t status=pipe_api147(WPIPE_NAMED_CREATE1411,(uintptr_t)&request,0,0);
  return status<0?UINT64_MAX:(HANDLE)status;
@@ -94,8 +94,7 @@ static int MS f_WaitNamedPipeW(const WCHAR *name,unsigned timeout){
  }
 }
 static int MS f_ConnectNamedPipe(HANDLE pipe,void *overlapped){
- if(overlapped){last8(50);return 0;}
- return pipe_api147(WPIPE_NAMED_CONNECT1411,pipe,0,0)>=0;
+ return pipe_api147(WPIPE_NAMED_CONNECT1411,pipe,(uintptr_t)overlapped,0)>=0;
 }
 static int MS f_DisconnectNamedPipe(HANDLE pipe){
  return pipe_api147(WPIPE_NAMED_DISCONNECT1411,pipe,0,0)>=0;
@@ -431,6 +430,7 @@ typedef struct {uint64_t internal,high;uint32_t offset,offset_high;uint64_t even
 #ifdef ENGINE_M14
 static int MS f_SetEvent(HANDLE handle);
 static int MS f_ResetEvent(HANDLE handle);
+static unsigned MS f_WaitForSingleObject(HANDLE handle,unsigned timeout);
 
 static int file_overlapped1411(HANDLE handle,void *buffer,unsigned size,unsigned *transferred,
                                overlapped143 *overlapped,unsigned write){
@@ -469,14 +469,21 @@ static int file_overlapped1411(HANDLE handle,void *buffer,unsigned size,unsigned
 
 static int MS f_GetOverlappedResult(HANDLE handle,const overlapped143 *overlapped,
                                      unsigned *transferred,int wait){
- (void)wait;
  if(!overlapped||!transferred){last8(87);return 0;}
  if(sys8(W8_SYS_ACCESS,(uintptr_t)overlapped,sizeof(*overlapped),1,0,0)||
     sys8(W8_SYS_ACCESS,(uintptr_t)transferred,sizeof(*transferred),2,0,0)){
   last8(998);return 0;
  }
- if(file_api143(handle,4,0,0)<0)return 0;
+ if(pipe_handle147(handle)){
+  if(pipe_api147(WPIPE_QUERY147,handle,0,0)<0)return 0;
+ }else if(file_api143(handle,4,0,0)<0)return 0;
  unsigned status=(unsigned)overlapped->internal;
+ if(status==0x103&&wait){
+  HANDLE event=overlapped->event&~UINT64_C(1);
+  if(!event){last8(50);return 0;}
+  if(f_WaitForSingleObject(event,UINT32_MAX)!=0)return 0;
+  status=(unsigned)overlapped->internal;
+ }
  if(status==0x103){last8(996);return 0;}
  *transferred=(unsigned)overlapped->high;
  if(status){last8((status>>16)==0xc007?status&0xffff:31);return 0;}
@@ -550,7 +557,7 @@ static int MS f_WriteFile(HANDLE h,const void*in,unsigned size,unsigned*written,
 }
 #ifdef ENGINE_M14
 static int MS f_CancelIoEx(HANDLE handle,const overlapped143 *overlapped){
- (void)overlapped;
+ if(pipe_handle147(handle))return pipe_api147(WPIPE_NAMED_CANCEL1411,handle,(uintptr_t)overlapped,0)>=0;
  if(!f_GetFileType(handle))return 0;
  // The current file operations complete inline, leaving no pending request.
  last8(1168);

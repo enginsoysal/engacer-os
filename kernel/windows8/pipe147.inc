@@ -11,7 +11,8 @@ static uint64_t pipe_waits147,pipe_wakes147;
 typedef struct {unsigned head,count,payload;uint8_t data[1536];} named_ring1411;
 typedef struct {
  char name[256],owner[256];
- unsigned server,client,connected,access,message,max_instances;
+ unsigned server,client,connected,access,message,max_instances,overlapped,connect_space;
+ uint64_t connect_request,connect_event;
  named_ring1411 rings[2];
 } named_pipe1411;
 static named_pipe1411 *named_pipes1411[PIPE_OBJECTS147];
@@ -25,6 +26,21 @@ static uint64_t pipe_reference147(unsigned process,unsigned object,unsigned kind
  if(process>=SPACES142||!spaces142[process]||pipe_generation147==UINT32_MAX)return 0;pipe_process147*p=pipe_processes147[process];if(!p){p=(void*)(uintptr_t)pipe_page147();if(!p)return 0;pipe_processes147[process]=p;}
  unsigned slot=0;while(slot<32&&p->caps[slot].handle)++slot;if(slot==32)return 0;uint64_t handle=WPIPE_TAG147|((uint64_t)++pipe_generation147<<8)|slot;p->caps[slot]=(pipe_cap147){handle,object,kind,access,inherit,0};++p->count;if(kind==1)++pipe_objects147[object]->readers;else if(kind==2)++pipe_objects147[object]->writers;else if(kind==3)++named_pipes1411[object]->server;else ++named_pipes1411[object]->client;return handle;
 }
+static int64_t operate_sync142(uint64_t handle,uint64_t operation,uint64_t value,uint64_t argument);
+static void pipe_complete_connect1411(named_pipe1411 *pipe,unsigned error){
+ if(!pipe->connect_request)return;
+ unsigned caller=active_space142;
+ active_space142=pipe->connect_space;
+ uint64_t result[2]={error?(0xc0070000u|error):0,0};
+ uint64_t request=pipe->connect_request,event=pipe->connect_event;
+ pipe->connect_request=0;
+ pipe->connect_event=0;
+ if(spaces142[active_space142]){
+  user8(request,result,sizeof(result),1);
+  if(event)operate_sync142(event,1,0,0);
+ }
+ active_space142=caller;
+}
 static unsigned pipe_close147(unsigned process,uint64_t handle){
  pipe_cap147 *cap=pipe_find147(process,handle);
  if(!cap)return 6;
@@ -33,7 +49,7 @@ static unsigned pipe_close147(unsigned process,uint64_t handle){
  --pipe_processes147[process]->count;
  if(kind>=3){
   named_pipe1411 *pipe=named_pipes1411[object];
-  if(kind==3)--pipe->server;else --pipe->client;
+  if(kind==3){pipe_complete_connect1411(pipe,995);--pipe->server;}else --pipe->client;
   if(!pipe->server&&!pipe->client){named_pipes1411[object]=0;pipe_free147(pipe);}
  }else{
   pipe_object147 *pipe=pipe_objects147[object];

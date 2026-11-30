@@ -712,6 +712,28 @@ static void check_named_pipe(void) {
 }
 __declspec(dllimport) Handle CreateEventW(void *,int,int,const uint16_t *);
 __declspec(dllimport) int SetEvent(Handle);
+static void check_overlapped_pipe_connect(void){
+    static const uint16_t name[]=u"\\\\.\\pipe\\engacer-overlapped-connect";
+    typedef struct {uint64_t internal,high;unsigned offset,offset_high;Handle event;} PipeRequest;
+    Handle kernel=GetModuleHandleW(u"kernel32.dll");
+    int (*result)(Handle,const void *,unsigned *,int)=GetProcAddress(kernel,"GetOverlappedResult");
+    int (*cancel)(Handle,const void *)=GetProcAddress(kernel,"CancelIoEx");
+    Handle server=CreateNamedPipeW(name,0x40080003u,0,255,512,512,50,0);
+    PipeRequest request={.event=CreateEventW(0,1,0,0)};
+    unsigned bytes=42;
+    if(!result||!cancel||server==UINT64_MAX||!request.event||
+       ConnectNamedPipe(server,&request)||GetLastError()!=997||
+       result(server,&request,&bytes,0)||GetLastError()!=996)ExitProcess(415);
+    Handle client=CreateFileW(name,0xc0000000u,0,0,3,0,0);
+    if(client==UINT64_MAX||WaitForSingleObject(request.event,1000)||
+       !result(server,&request,&bytes,1)||bytes)ExitProcess(416);
+    if(!CloseHandle(client)||!DisconnectNamedPipe(server)||
+       ConnectNamedPipe(server,&request)||GetLastError()!=997||
+       !cancel(server,&request)||WaitForSingleObject(request.event,1000)||
+       result(server,&request,&bytes,0)||GetLastError()!=995)ExitProcess(417);
+    if(!CloseHandle(server)||!CloseHandle(request.event))ExitProcess(418);
+}
+
 __declspec(dllimport) Handle CreateThreadpoolTimer(void (*)(void *,void *,Handle),void *,void *);
 __declspec(dllimport) void SetThreadpoolTimer(Handle,const int64_t *,unsigned,unsigned);
 __declspec(dllimport) void CloseThreadpoolTimer(Handle);
@@ -2018,6 +2040,7 @@ void entry(void) {
     check_threadpool_timer();
     check_named_pipe();
     check_named_instances();
+    check_overlapped_pipe_connect();
     check_pipe_transaction();
     check_pipe_peek();
     check_virtual_lock();
