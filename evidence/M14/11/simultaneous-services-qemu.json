@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "build_id": "9b04e770ee73b8a71c4852537fb8f50f",
+  "iso_sha256": "2806728d7c39ec88e1d048dedb65c03a0d155e8cf33791e8dd1d03cc56ca71ce",
+  "checks": [
+    {
+      "root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "verb": "start",
+      "output": "Mapped original image: service-start.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_BACKGROUND_SERVICE_STARTED\n"
+    },
+    {
+      "root": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "verb": "start",
+      "output": "Mapped original image: service-start.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_BACKGROUND_SERVICE_STARTED\n"
+    },
+    {
+      "root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "verb": "stop",
+      "output": "Mapped original image: service-stop.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_BACKGROUND_SERVICE_STOPPED\n"
+    },
+    {
+      "root": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "verb": "stop",
+      "output": "Mapped original image: service-stop.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_BACKGROUND_SERVICE_STOPPED\n"
+    }
+  ]
+}

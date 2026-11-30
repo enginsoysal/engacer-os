@@ -667,12 +667,26 @@ def main():
                     "app_b": run_second(guest, pointer)}
             pair["app_a_service"] = run_service(guest, pointer, product, True)
             pair["app_b_service"] = run_service(guest, pointer, second, False)
-            pair["simultaneous_services"] = [
-                run_background_service(guest, pointer, product, "start"),
-                run_background_service(guest, pointer, second, "start"),
-                run_background_service(guest, pointer, product, "stop"),
-                run_background_service(guest, pointer, second, "stop"),
-            ]
+            drain_idle = pointer.drain
+            def drain_edges():
+                deadline = time.monotonic() + 30
+                while time.monotonic() < deadline:
+                    if (not ui.integer(guest, "mouse_dirty", True)
+                            and ui.integer(guest, "mouse_head11", True) == ui.integer(guest, "mouse_tail11", True)
+                            and ui.integer(guest, "head", True) == ui.integer(guest, "tail", True)):
+                        return
+                    time.sleep(.025)
+                raise TimeoutError("Guest did not consume its queued input")
+            pointer.drain = drain_edges
+            try:
+                pair["simultaneous_services"] = [
+                    run_background_service(guest, pointer, product, "start"),
+                    run_background_service(guest, pointer, second, "start"),
+                    run_background_service(guest, pointer, product, "stop"),
+                    run_background_service(guest, pointer, second, "stop"),
+                ]
+            finally:
+                pointer.drain = drain_idle
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             action(guest, pointer, 12003)
