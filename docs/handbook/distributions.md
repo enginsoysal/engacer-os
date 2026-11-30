@@ -7,12 +7,18 @@ Start from **M14.11** to build an edition with your own name, welcome text,
 colors and optional native applications. Start with one visible change, such as
 the accent color, and carry it through a VM test before changing more.
 
-| Recipe setting | What you can change |
+| Recipe field | Accepted values and purpose |
 | --- | --- |
-| `id`, `name`, `version` | Distribution identity |
-| `welcome`, `desktop.tagline` | First-start copy |
-| `accent`, `desktop.wallpaper`, `desktop.dark` | Default appearance |
-| `desktop.applications` | Optional native apps offered by the edition |
+| `schema` | `3` for the M14 desktop recipe with app selection. |
+| `id` | Starts with a lowercase ASCII letter, then lowercase letters, digits or hyphens. Up to 24 characters. |
+| `name`, `version` | Printable ASCII. Maximum lengths are 32 and 16 characters, respectively. |
+| `welcome`, `desktop.tagline` | Printable ASCII first-start strings up to 76 and 48 characters, respectively. |
+| `accent`, `desktop.wallpaper` | Hex RGB strings such as `"#087e78"`. |
+| `desktop.dark` | A JSON boolean selecting the default window palette. |
+| `desktop.applications` | Unique supported native app IDs from the M14 profile or catalogue. |
+| `desktop.calculator` | A JSON boolean. Set it to true exactly when `calculator` is in the app list. |
+| `packages` | Up to eight unique data package IDs under `distros/packages/`. |
+| `files` | Additional data records with only `source` and `target` fields. |
 
 ![Stock M14.11 desktop showing a saved dark appearance](images/m1411/saved-appearance.png)
 
@@ -84,6 +90,65 @@ Welcome heading in this build still uses the Engacer OS installer text.
 ![Start after the second independent boot without the ISO](images/m1411/distro-disk-boot-2.png)
 
 [Example build and capture receipt](images/m1411/distro-captures.json)
+
+## Worked example with optional apps and a data package
+
+For the **Engacer Lab** example, copy the stock profile to
+`distros/engacer-lab.json`. Set `id` to `engacer-lab`, `name` to
+`Engacer Lab`, `accent` to `#8f78db` and `desktop.dark` to `true`.
+Remove `calculator` from `desktop.applications` and set
+`desktop.calculator` to `false`. Keep the stock package and append
+`lab-guide` to `packages`.
+
+Create `distros/packages/lab-guide/LabGuide.txt` as a UTF-8 text file
+with an LF line ending. Add `distros/packages/lab-guide/package.json`:
+
+```json
+{
+  "schema": 1,
+  "id": "lab-guide",
+  "files": [
+    {
+      "source": "packages/lab-guide/LabGuide.txt",
+      "target": "/Users/test/Documents/LabGuide.txt"
+    }
+  ]
+}
+```
+
+Source paths are relative to `distros/`. Targets may be below
+`/Users/test/Documents/`, `/Users/test/Downloads/`,
+`/Users/test/Pictures/`, `/Users/test/Music/` or
+`/Data/Packages/`. Setup places the profile folders under the selected
+local account name. Each path component can be up to 63 UTF-8 bytes
+and the entire target up to 255 bytes. Duplicate targets are refused.
+The combined profile and packages may define up to 32 files, each up
+to 48 KiB. Data package records have no executable installation hooks.
+
+Commit the profile and package files. Use the same build command as
+above with revision `lab` and the path `distros/engacer-lab.json`.
+Install `dist/EngacerOS-M14LAB.iso` using a fresh VM disk. In the
+example, both independent disk-only boots passed. Files showed the
+data package file in Documents and Start returned zero results for
+Calculator. The test read back the packaged document's exact bytes.
+
+![Setup uses the Engacer Lab name and accent](images/m1411/distro-lab-setup.png)
+
+![The Lab edition desktop opens with the profile's dark palette](images/m1411/distro-lab-desktop.png)
+
+![The supplied document appears after the first Lab disk-only boot](images/m1411/distro-lab-disk-boot-1.png)
+
+![The Calculator search returns zero results after the second Lab disk-only boot](images/m1411/distro-lab-disk-boot-2.png)
+
+[Lab build and capture receipt](images/m1411/distro-lab-captures.json)
+
+### Package your verified edition
+
+Keep the ISO, its build manifest and SHA-256 list together. Record the
+source commit and the VM configurations and tasks you actually tested.
+Include the licenses and third-party notices that apply to the source
+and redistributed assets. Use your edition's own version and release
+notes so users can verify that the downloaded files match your build.
 
 ## Historical M11 desktop edition
 

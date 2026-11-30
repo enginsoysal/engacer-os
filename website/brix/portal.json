@@ -195,7 +195,7 @@
       "items": [
         [
           "docs/architecture/windows-app-environments.md",
-          "Planned: one independent app directory and private dependencies"
+          "Architecture plan for app directories and private dependencies"
         ],
         [
           "docs/milestones/m14-consolidated.md",
@@ -208,6 +208,10 @@
         [
           "docs/milestones/m16.md",
           "Planned Win16 support"
+        ],
+        [
+          "docs/handbook/m1411-coverage.md",
+          "Find M14.11 screenshots, guides and remaining coverage"
         ],
         [
           "docs/handbook/reference-m1411.md",

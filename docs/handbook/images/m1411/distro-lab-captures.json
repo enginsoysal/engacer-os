@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "package_document_sha256": "28b6083eed66b5e0367ba5e77c03e7176f2a9a6d01f293ed322769de1af2fc20",
+  "build_id": "ed2606e1dd0ecd4d4731690f462ef0df",
+  "iso_sha256": "42949b7c007a29f45520ba0059a89253c7745d97148052ee6f6152e3482d184b",
+  "edition": {
+    "id": "engacer-lab",
+    "name": "Engacer Lab",
+    "welcome": "Welcome to the Engacer Lab edition.",
+    "version": "0.14.11"
+  },
+  "disk_only_boots": 2,
+  "captures": {
+    "distro-lab-setup": {
+      "screenshot": "distro-lab-setup.png",
+      "sha256": "379d7de13f8f341604b897ab97946ebbbe8e0a42d3e9b5656e64bb58b6faea04"
+    },
+    "distro-lab-desktop": {
+      "screenshot": "distro-lab-desktop.png",
+      "sha256": "185ef4d00250f61c725a8a06f9210b84c06cc5409fae1d5133cfac5f0eff40f2"
+    },
+    "distro-lab-disk-boot-1": {
+      "screenshot": "distro-lab-disk-boot-1.png",
+      "sha256": "59e56ad7fdc54f4c75979f87fa8a286867fcd7fdbdaa6d027572b3473f22c174"
+    },
+    "distro-lab-disk-boot-2": {
+      "screenshot": "distro-lab-disk-boot-2.png",
+      "sha256": "702356137c701028e4379b9f30869ab5e2f9f97120636cb58c040b3f8405598b"
+    }
+  }
+}
