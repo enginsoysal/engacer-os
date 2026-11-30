@@ -230,6 +230,27 @@ static unsigned process_service_running1411(const char *name){
  }
  return 0;
 }
+static int64_t process_service_connect1411(uint64_t address){
+ private_space142 *space=spaces142[active_space142];
+ process_object142 *object=process_objects142+space->object;
+ if(!space->service_name1411[0])return -1063;
+ if(object->service_connected1411)return -1056;
+ char name[256];
+ unsigned error=process_service_name1411(address,name);
+ if(error)return -(int64_t)error;
+ if(!equal8(name,space->service_name1411))return -1083;
+ object->service_connected1411=1;
+ return 0;
+}
+static int64_t process_service_connection1411(uint64_t handle){
+ int slot=process_handle_slot142(handle);
+ if(slot<0)return -6;
+ const process_handle142 *grant=spaces142[active_space142]->handles+slot;
+ if(grant->kind!=1||!(grant->access&0x1400u))return -5;
+ const process_object142 *object=process_objects142+grant->object;
+ if(object->service_connected1411)return 1;
+ return object->live?0:-1067;
+}
 #endif
 static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service){
  w8_process_request request;w8_process_result result={0};if(user8(request_address,&request,sizeof(request),0)||user8(result_address,&result,sizeof(result),1))return -87;

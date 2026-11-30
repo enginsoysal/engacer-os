@@ -451,6 +451,7 @@ def main():
             volume.put(product + "/" + name, notify_dll)
         volume.put(product + "/ComFixture.tlb", typelib_probe(out))
         volume.put(product + "/7z.exe", notify_app)
+        volume.put(product + "/service-probe.exe", notify_app)
     finally:
         volume.close()
 
@@ -466,6 +467,7 @@ def main():
         assert "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS" in notify_output, notify_output
         assert "M1411_PRIVATE_COM_ACTIVATION_PASS" in notify_output, notify_output
         assert "M1411_PRIVATE_SCM_REGISTRATION_PASS" in notify_output, notify_output
+        assert "M1411_PRIVATE_SCM_DISPATCH_PASS" in notify_output, notify_output
         assert "M1411_PRIVATE_WINRT_ACTIVATION_PASS" in notify_output, notify_output
         assert "M1411_STACK_GUARANTEE_OVERFLOW_HANDLED" in notify_output, notify_output
         assert "CP: \u00e9 \U0001f600" in notify_output, notify_output

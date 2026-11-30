@@ -5,7 +5,7 @@ _Static_assert(sizeof(w8_process_result)==24,"Win64 PROCESS_INFORMATION layout")
 static int first_executable142(const WCHAR*command,WCHAR*out,unsigned cap){unsigned at=0,n=0,quoted=0;if(!command)return 0;while(command[at]==' '||command[at]=='\t')++at;if(command[at]=='"'){quoted=1;++at;}
  while(command[at]){WCHAR c=command[at++];if((quoted&&c=='"')||(!quoted&&(c==' '||c=='\t')))break;if(n+1>=cap)return 0;out[n++]=c;}out[n]=0;return n!=0;
 }
-static int MS f_CreateProcessW(const WCHAR*application,WCHAR*command,void*process_security,void*thread_security,int inherit,unsigned flags,void*environment,const WCHAR*directory,startup142*startup,w8_process_result*result){
+static int create_process_with_service1411(const WCHAR*application,WCHAR*command,void*process_security,void*thread_security,int inherit,unsigned flags,void*environment,const WCHAR*directory,startup142*startup,w8_process_result*result,const WCHAR *service){
  if(!result||!startup||startup->size!=sizeof(*startup)||(!application&&!command)){last8(87);return 0;}memset(result,0,sizeof(*result));
  if(process_security||thread_security||(flags&~W8_CREATE_FLAGS147)||startup->reserved||startup->desktop||startup->title||startup->reserved_bytes||startup->reserved_data){last8(50);return 0;}
 #ifdef ENGINE_M14
@@ -28,9 +28,13 @@ static int MS f_CreateProcessW(const WCHAR*application,WCHAR*command,void*proces
  if(!request.source[0]&&!nativepath8(name,request.source)){last8(5);return 0;}
  WCHAR working[512];if(!directory){lock_enter142(&cwd_lock143);widecopy8(working,cwd8,512);lock_leave142(&cwd_lock143);}if(!nativepath8(directory?directory:working,request.directory))return 0;
  unsigned environment_bytes=0;WCHAR*snapshot=environment_snapshot143(environment,flags,&environment_bytes);if(!snapshot)return 0;request.environment=(uint64_t)(uintptr_t)snapshot;request.environment_bytes=environment_bytes;
- int64_t status=(int64_t)sys8(W8_SYS_PROCESS_CREATE,(uint64_t)(uintptr_t)&request,(uint64_t)(uintptr_t)result,0,0,0);
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESS_CREATE,(uint64_t)(uintptr_t)&request,(uint64_t)(uintptr_t)result,(uintptr_t)service,0,0);
  if(environment)free8(snapshot);else f_FreeEnvironmentStringsW(snapshot);
  if(status<0){last8((unsigned)-status);return 0;}last8(0);return 1;
+}
+static int MS f_CreateProcessW(const WCHAR*application,WCHAR*command,void*process_security,void*thread_security,int inherit,unsigned flags,void*environment,const WCHAR*directory,startup142*startup,w8_process_result*result){
+ return create_process_with_service1411(application,command,process_security,thread_security,
+                                         inherit,flags,environment,directory,startup,result,0);
 }
 static int MS f_CreateProcessA(const char*application,char*command,void*process_security,void*thread_security,int inherit,unsigned flags,void*environment,const char*directory,startup142*startup,w8_process_result*result){
  WCHAR app[256],line[1200],cwd[256];if((application&&utf8_to16(application,app,256)<0)||(command&&utf8_to16(command,line,1200)<0)||(directory&&utf8_to16(directory,cwd,256)<0)){last8(206);return 0;}

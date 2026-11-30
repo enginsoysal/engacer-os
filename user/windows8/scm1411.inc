@@ -1,7 +1,7 @@
 /* SCM registration is persisted in the current installation's registry. */
 #define SCM_CAPACITY1411 16u
 #define SCM_TAG1411 UINT64_C(0x53434d0000000000)
-typedef struct {HANDLE key,handle;unsigned access;} scm_grant1411;
+typedef struct {HANDLE key,handle;unsigned access;WCHAR name[128];} scm_grant1411;
 static scm_grant1411 scm_grants1411[SCM_CAPACITY1411];
 static unsigned scm_generation1411;
 static lock142 scm_lock1411;
@@ -10,13 +10,18 @@ static scm_grant1411 *scm_grant1411_find(HANDLE handle){
  scm_grant1411 *grant=scm_grants1411+(handle&(SCM_CAPACITY1411-1));
  return handle&&grant->handle==handle?grant:0;
 }
-static HANDLE scm_grant1411_add(HANDLE key,unsigned access){
+static HANDLE scm_grant1411_add(HANDLE key,unsigned access,const WCHAR *path){
  for(unsigned i=0;i<SCM_CAPACITY1411;++i){
   scm_grant1411 *grant=scm_grants1411+i;
   if(grant->handle)continue;
   if(scm_generation1411==UINT32_MAX)break;
   HANDLE handle=SCM_TAG1411|((uint64_t)++scm_generation1411<<4)|i;
-  *grant=(scm_grant1411){key,handle,access};
+  *grant=(scm_grant1411){.key=key,.handle=handle,.access=access};
+  if(path){
+   const WCHAR *leaf=path;
+   for(const WCHAR *at=path;*at;++at)if(*at==92)leaf=at+1;
+   widecopy8(grant->name,leaf,128);
+  }
   return handle;
  }
  return 0;
@@ -46,7 +51,7 @@ static HANDLE MS f_OpenSCManagerW(const WCHAR *machine,const WCHAR *database,uns
  if(!job8->product_root[0]){last8(5);return 0;}
  if(access&~3u){last8(50);return 0;}
  lock_enter142(&scm_lock1411);
- HANDLE handle=scm_grant1411_add(0,access|1u);
+ HANDLE handle=scm_grant1411_add(0,access|1u,0);
  lock_leave142(&scm_lock1411);
  if(!handle)last8(8);
  return handle;
@@ -80,7 +85,7 @@ static HANDLE MS f_OpenServiceW(HANDLE manager,const WCHAR *name,unsigned access
  HANDLE key=0,handle=0;
  int error=!grant||grant->key?6:scm_open_key1411(path,&key);
  if(!error)error=com_private_string1411(key,u"ImagePath",command,256);
- if(!error&&!(handle=scm_grant1411_add(key,access)))error=8;
+ if(!error&&!(handle=scm_grant1411_add(key,access,path)))error=8;
  if(error&&key)f_RegCloseKey(key);
  lock_leave142(&scm_lock1411);
  if(error)last8(error==2||error==3?1060:(unsigned)error);
@@ -105,7 +110,7 @@ static HANDLE MS f_CreateServiceW(HANDLE manager,const WCHAR *name,const WCHAR *
  int error=!grant||grant->key?6:!(grant->access&2)?5:
      f_RegCreateKeyExW(0x80000001u,path,0,0,0,3,0,&key,&disposition);
  if(!error&&disposition!=1)error=1073;
- if(!error&&!(handle=scm_grant1411_add(key,access)))error=8;
+ if(!error&&!(handle=scm_grant1411_add(key,access,path)))error=8;
  if(!error)error=f_RegSetValueExW(key,u"ImagePath",0,1,command,(wlen8(command)+1)*sizeof(WCHAR));
  if(error&&handle){scm_grant1411_find(handle)->handle=0;handle=0;}
  if(error&&key)f_RegCloseKey(key);
@@ -113,4 +118,47 @@ static HANDLE MS f_CreateServiceW(HANDLE manager,const WCHAR *name,const WCHAR *
  lock_leave142(&scm_lock1411);
  if(error)last8((unsigned)error);
  return handle;
+}
+
+static int MS f_StartServiceW(HANDLE handle,unsigned count,const WCHAR *const *args){
+ if(count||args){last8(50);return 0;}
+ WCHAR path[256],name[128];
+ lock_enter142(&scm_lock1411);
+ scm_grant1411 *grant=scm_grant1411_find(handle);
+ int error=!grant||!grant->key?6:!(grant->access&0x10u)?5:
+     com_private_string1411(grant->key,u"ImagePath",path,256);
+ if(!error)widecopy8(name,grant->name,128);
+ lock_leave142(&scm_lock1411);
+ if(error){last8((unsigned)error);return 0;}
+ startup142 startup={.size=sizeof(startup)};
+ w8_process_result process;
+ if(!create_process_with_service1411(path,0,0,0,0,0,0,0,&startup,&process,name))return 0;
+ f_CloseHandle(process.thread);
+ uint64_t start=f_GetTickCount64();
+ int64_t status;
+ do{
+  status=(int64_t)sys8(W8_SYS_PROCESSES148,process.process,21,0,0,0);
+  if(status)break;
+  f_Sleep(10);
+ }while(f_GetTickCount64()-start<30000);
+ if(!status){f_TerminateProcess(process.process,1053);status=-1053;}
+ f_CloseHandle(process.process);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
+
+typedef struct {WCHAR *name;void (MS *entry)(unsigned,WCHAR **);} service_table1411;
+static int MS f_StartServiceCtrlDispatcherW(const service_table1411 *table){
+ if(!shell_access148(table,2*sizeof(*table),0)||!table[0].entry||
+    !shell_access148((void *)table[0].entry,1,0)||table[1].name||table[1].entry){
+  last8(87);return 0;
+ }
+ service_table1411 service=table[0];
+ WCHAR name[128];
+ if(!scm_read_text1411(service.name,name,128)){last8(87);return 0;}
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)name,20,0,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ WCHAR *args[]={name,0};
+ service.entry(1,args);
+ return 1;
 }

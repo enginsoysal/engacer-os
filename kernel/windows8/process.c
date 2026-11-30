@@ -45,7 +45,7 @@ typedef struct {
 typedef struct {unsigned live,generation,object,kind,access;} process_handle142;
 typedef struct {unsigned live,generation,object,access;} sync_cap142;
 typedef struct {unsigned live,generation,object,access;} registry_cap143;
-typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86;} process_object142;
+typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86,service_connected1411;} process_object142;
 typedef struct {
  uint64_t owned[OWN8],cr3,pd,entry,virtual_pages,lazy_faults;
  unsigned resident_pages,peak_resident_pages,commit_pages,peak_commit_pages;
@@ -895,6 +895,8 @@ static int64_t dispatch8(trap_frame*f){
   if(b==17)return d||e?-87:process_wow64_status1411(a,c);
   if(b==18)return c||d||e?-87:process_self_access1411(a,8);
   if(b==19)return d||e?-87:process_memory_counters1411(a,c);
+  if(b==20)return c||d||e?-87:process_service_connect1411(a);
+  if(b==21)return c||d||e?-87:process_service_connection1411(a);
 #endif
   if(b==15){
    if(e)return -87;

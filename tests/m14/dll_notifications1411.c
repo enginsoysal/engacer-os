@@ -1358,6 +1358,27 @@ static void check_flat_file_mapping(void){
     if(!view||!CloseHandle(section)||view[0]!='M'||view[1]!='S'||
        view[2]!='F'||view[3]!='T'||!UnmapViewOfFile((void *)view))ExitProcess(423);
 }
+static void service_probe_main(unsigned argc,uint16_t **args){
+    if(argc!=1||!args[0]||args[0][0]!='E')ExitProcess(442);
+    static const char pass[]="M1411_PRIVATE_SCM_DISPATCH_PASS\n";
+    unsigned bytes=0;
+    if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0))ExitProcess(443);
+    void (*sleep)(unsigned)=GetProcAddress(LoadLibraryA("kernel32.dll"),"Sleep");
+    if(!sleep)ExitProcess(444);
+    sleep(1500);
+}
+static void service_probe_dispatch(void){
+    static const uint16_t leaf[]=u"service-probe.exe";
+    uint16_t module[260];
+    unsigned length=GetModuleFileNameW(0,module,260),units=sizeof(leaf)/sizeof(*leaf)-1;
+    if(length<units||length>=260)return;
+    for(unsigned i=0;i<units;++i)if(module[length-units+i]!=leaf[i])return;
+    typedef struct {const uint16_t *name;void (*entry)(unsigned,uint16_t **);} service;
+    const service table[]={{u"EngacerServiceFixture",service_probe_main},{0,0}};
+    int (*dispatch)(const service *)=GetProcAddress(LoadLibraryA("advapi32.dll"),"StartServiceCtrlDispatcherW");
+    ExitProcess(dispatch&&dispatch(table)?0:445);
+}
+
 static void check_service_registration(void){
     Handle advapi=LoadLibraryA("advapi32.dll");
     Handle (*manager)(const uint16_t *,const uint16_t *,unsigned)=
@@ -1366,10 +1387,11 @@ static void check_service_registration(void){
     Handle (*create)(Handle,const uint16_t *,const uint16_t *,unsigned,unsigned,unsigned,
                      unsigned,const uint16_t *,const uint16_t *,unsigned *,const uint16_t *,
                      const uint16_t *,const uint16_t *)=GetProcAddress(advapi,"CreateServiceW");
+    int (*start)(Handle,unsigned,const uint16_t *const *)=GetProcAddress(advapi,"StartServiceW");
     int (*close)(Handle)=GetProcAddress(advapi,"CloseServiceHandle");
-    if(!manager||!open||!create||!close)ExitProcess(431);
+    if(!manager||!open||!create||!start||!close)ExitProcess(431);
     static const uint16_t name[]=u"EngacerServiceFixture";
-    static const uint16_t path[]=u"C:\\Program Files\\7-Zip\\7z.exe";
+    static const uint16_t path[]=u"C:\\Program Files\\7-Zip\\service-probe.exe";
     static const uint16_t foreign[]=u"C:\\Users\\Owner\\Downloads\\foreign.exe";
     Handle read_only=manager(0,0,1),writer=manager(0,0,3);
     if(!read_only||!writer)ExitProcess(432);
@@ -1384,7 +1406,11 @@ static void check_service_registration(void){
     if(create(writer,name,0,1,16,3,1,path,0,0,0,0,0)||GetLastError()!=1073)
         ExitProcess(441);
     Handle reopened=open(read_only,name,1);
-    if(!reopened||!close(reopened)||!close(read_only)||!close(writer))ExitProcess(434);
+    if(!reopened||start(reopened,0,0)||GetLastError()!=5||!close(reopened))ExitProcess(434);
+    reopened=open(writer,name,16);
+    if(!reopened||!start(reopened,0,0))ExitProcess(446);
+    if(start(reopened,0,0)||GetLastError()!=1056)ExitProcess(447);
+    if(!close(reopened)||!close(read_only)||!close(writer))ExitProcess(448);
     static const char pass[]="M1411_PRIVATE_SCM_REGISTRATION_PASS\n";
     unsigned bytes=0;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0)||bytes!=sizeof(pass)-1)
@@ -2092,6 +2118,7 @@ static void check_top_level_filter(void){
 }
 
 void entry(void) {
+    service_probe_dispatch();
     check_top_level_filter();
     check_unwind_callback();
     check_amd64_stack_probes();
