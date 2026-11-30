@@ -1166,6 +1166,21 @@ static void check_private_com(void){
        ((int (*)(void *,const void *))context_methods[6])(context,logical_id)||
        ((int (*)(void *,void *))context_methods[5])(context,returned_id)||
        returned_id[0]!=0x14||returned_id[1]!=0x11)ExitProcess(384);
+    int (*get_token)(void **)=GetProcAddress(ole,"CoGetContextToken");
+    void *token=0,*token_again=0,*enumerator=0;
+    if(!get_token||get_token(&token)||!token||get_token(&token_again)||token_again!=token)
+        ExitProcess(386);
+    const void *const *token_methods=*(const void *const **)token;
+    void *thread_interface=0;
+    if(((int (*)(void *,const void *,void **))token_methods[0])(token,threading_iid,&thread_interface)||
+       thread_interface!=context||
+       ((int (*)(void *,void **))token_methods[6])(token,&enumerator)||!enumerator)
+        ExitProcess(387);
+    const void *const *enum_methods=*(const void *const **)enumerator;
+    unsigned properties=1;
+    if(((int (*)(void *,unsigned *))enum_methods[7])(enumerator,&properties)||properties||
+       ((unsigned (*)(void *))enum_methods[2])(enumerator))ExitProcess(388);
+    ((unsigned (*)(void *))context_methods[2])(thread_interface);
     ((unsigned (*)(void *))context_methods[2])(again);
     uninitialize();
     if(get_type(context,&apartment_type)!=(int)0x80010108u||
