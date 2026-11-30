@@ -1944,7 +1944,7 @@ static const api8 api8_table[]={
  API8(LoadLibraryExA,1),API8(DisableThreadLibraryCalls,1),API8(QueryActCtxW,1),
  API8(CreateActCtxW,1),API8(ActivateActCtx,1),API8(DeactivateActCtx,1),API8(ReleaseActCtx,1),
  API8(FindFirstFileExA,1),API8(FindNextFileA,1),
- API8(EventRegister,5),API8(EventUnregister,5),API8(EventWrite,5),API8(EventWriteTransfer,5),
+ API8(EventRegister,5),API8(EventUnregister,5),API8(EventSetInformation,5),API8(EventWrite,5),API8(EventWriteTransfer,5),
  API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),API8(RtlPcToFileHeader,30),
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),

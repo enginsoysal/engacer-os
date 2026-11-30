@@ -64,7 +64,7 @@ static void unwind_frame_apply1411(w8_context142*c,uint64_t pc,module141*m,uint8
     else if(op==2)c->rsp+=reg*8+8;
     else if(op==3){if(!frame)unwind_fail142("Invalid frame establishment operation.");c->rsp=*context_register142(c,frame)-frame_offset*16u;}
     else if(op==4||op==5){if(!nonvolatile142(reg))unwind_fail142("Invalid nonvolatile save operation.");uint64_t address=c->rsp+operand*(op==4?8:1);if(pointers)pointers->integer[reg]=address;*context_register142(c,reg)=stack_word142(address);}
-    else{if(reg<6)unwind_fail142("Invalid saved nonvolatile XMM register.");uint64_t address=c->rsp+operand*(op==8?16:1);if(pointers)pointers->xmm[reg]=address;checked_unwind_read142(address,c->fx+160+reg*16,16);}
+    else{/* Runtime thunks can also preserve vector arguments. */uint64_t address=c->rsp+operand*(op==8?16:1);if(pointers)pointers->xmm[reg]=address;checked_unwind_read142(address,c->fx+160+reg*16,16);}
    }i+=slots;
   }
   unsigned padded=((count+1)&~1u)*2;if(flags&4){function=codes+padded;data=u32(function+8);continue;}

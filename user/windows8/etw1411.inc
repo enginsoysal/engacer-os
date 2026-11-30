@@ -34,6 +34,15 @@ static unsigned etw_handle_status1411(uint64_t handle,int remove){
 
 static unsigned MS f_EventUnregister(uint64_t handle){return etw_handle_status1411(handle,1);}
 
+static unsigned MS f_EventSetInformation(uint64_t handle,unsigned information_class,
+                                         const void *information,unsigned bytes){
+ (void)information_class;
+ (void)information;
+ (void)bytes;
+ unsigned error=etw_handle_status1411(handle,0);
+ return error?error:50;
+}
+
 static unsigned MS f_EventWrite(uint64_t handle,const void *event,unsigned count,const void *data){
  (void)event;
  (void)count;
