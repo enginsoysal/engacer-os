@@ -37,6 +37,20 @@ you want to keep those values.
 
 ![Saved appearance on an independent disk-only restart](images/m1411/appearance-after-restart.png)
 
+### Recover from an appearance save error
+
+If Settings cannot save, the active preview stays visible. Retry
+**Apply and save** after resolving the storage error, or choose
+**Cancel preview** to restore the previous appearance. The QEMU test
+used one injected write error. Cancelling preserved the existing
+unsaved text in another window.
+
+![Settings reports a failed save and keeps the preview](images/m1411/appearance-save-error.png)
+
+![Cancel restores the earlier appearance after the write error](images/m1411/appearance-failed-preview-cancelled.png)
+
+![The Text Editor retains its unsaved text during the Settings incident](images/m1411/appearance-write-error-editor-kept.png)
+
 ### Screensaver
 
 Open **Screensaver** from Appearance. Choose whether it is enabled, then

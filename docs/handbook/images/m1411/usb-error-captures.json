@@ -1,0 +1,19 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "usb-readonly-export-disabled": {
+      "screenshot": "usb-readonly-export-disabled.png",
+      "sha256": "436f462fabe5e3d9cfc93cb027a6c694f1383762e0729229956a7e95c86c9265"
+    },
+    "usb-malformed-volume": {
+      "screenshot": "usb-malformed-volume.png",
+      "sha256": "3cce1ea09271cd25dc6e55b229ab5bbd9802803d21615faf747bbe0bfd0d91ad"
+    },
+    "usb-unavailable-after-io-error": {
+      "screenshot": "usb-unavailable-after-io-error.png",
+      "sha256": "281b992f5eaf0bcc1bd0c5067b89d655dc18519db1955bfb57b877b622b04eea"
+    }
+  }
+}

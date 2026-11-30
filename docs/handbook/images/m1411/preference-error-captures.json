@@ -1,0 +1,19 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "appearance-save-error": {
+      "screenshot": "appearance-save-error.png",
+      "sha256": "1d5f9eefbb3fdcc007e0bccb4cd8424bf314aa173021c92614bad45e8a8c3251"
+    },
+    "appearance-failed-preview-cancelled": {
+      "screenshot": "appearance-failed-preview-cancelled.png",
+      "sha256": "633babed7bfd8664f59c37400718c05732202e163aa4c1328cdeee227e5c3394"
+    },
+    "appearance-write-error-editor-kept": {
+      "screenshot": "appearance-write-error-editor-kept.png",
+      "sha256": "3a563608625174805fefbc9c037725fe8be4e521c9a53ce95034eff4db66af20"
+    }
+  }
+}

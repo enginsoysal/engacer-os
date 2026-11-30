@@ -1,0 +1,31 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "files-paste-empty-clipboard": {
+      "screenshot": "files-paste-empty-clipboard.png",
+      "sha256": "8509e51fdb429b56cc9c7f96be95f09550494a51ac4829f28f0f31bb164c099f"
+    },
+    "files-conflict-cancelled": {
+      "screenshot": "files-conflict-cancelled.png",
+      "sha256": "de33a13e91934c53d000ab50778b47081aead2521869028d02ba329a1d140156"
+    },
+    "files-conflict-skipped": {
+      "screenshot": "files-conflict-skipped.png",
+      "sha256": "61afc0ceef81ac1bbaffaa27b95a572885891fe3589fe625c500b69467226e74"
+    },
+    "files-conflict-replaced": {
+      "screenshot": "files-conflict-replaced.png",
+      "sha256": "236643c5234291cecf2ab3e6b5518c9a5577718d9e627522951a5090672fa58b"
+    },
+    "files-protected-context": {
+      "screenshot": "files-protected-context.png",
+      "sha256": "48679fc3487e7c337a296db5d295aa7a859e45dcd2cb97e4af3ee16eb1d7d344"
+    },
+    "files-protected-cut-refused": {
+      "screenshot": "files-protected-cut-refused.png",
+      "sha256": "d3bce838a29d011e453b1e05788e0544bd10ee1528be84a82f688930442bc9c3"
+    }
+  }
+}

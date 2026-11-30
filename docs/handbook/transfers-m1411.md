@@ -44,6 +44,32 @@ item, **Rename...** or **F2** opens the name field for the selected item.
 
 ![Both files after choosing Keep both](images/m1411/files-copy-keep-both.png)
 
+### Read the result of each conflict choice
+
+A blank clipboard prompts you to Copy or Cut first. With matching
+names in the destination, **Cancel** leaves the job unapplied.
+**Skip matches** keeps the files already present. **Replace files**
+is available for eligible native files after you explicitly select it.
+The test independently checked that replacement stored the source bytes.
+
+![Paste reports that the clipboard has no file selection](images/m1411/files-paste-empty-clipboard.png)
+
+![Files after cancelling the conflict review](images/m1411/files-conflict-cancelled.png)
+
+![Files keeps the matching destination after Skip](images/m1411/files-conflict-skipped.png)
+
+![Files shows the verified replacement](images/m1411/files-conflict-replaced.png)
+
+### Protected locations
+
+System items can have fewer commands in their context menus. A
+keyboard shortcut follows the same permission checks. Make changes
+within a folder you own.
+
+![System folder context menu showing constrained actions](images/m1411/files-protected-context.png)
+
+![Files refuses Cut for the protected System folder](images/m1411/files-protected-cut-refused.png)
+
 ### Move, review and undo
 
 Use **Cut** and **Paste** to move an eligible native item. The original

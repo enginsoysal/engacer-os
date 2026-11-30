@@ -34,6 +34,19 @@ launch or manage the product.
 
 ![M14.11 Windows Apps reports that the product is installed](images/m1411/windows-apps-installed.png)
 
+### Cancel a running installer task
+
+While the supported MSI task is running, choose **Cancel task**.
+Wait for the result, then open **Installed apps** to inspect its state.
+In the test the cancellation was confirmed, uncommitted file writes
+were discarded, and the sample document remained in Documents.
+
+![Supported 7-Zip MSI task in progress](images/m1411/windows-msi-task-active.png)
+
+![Windows Apps confirms the MSI cancellation](images/m1411/windows-msi-task-cancelled.png)
+
+![Installed apps and recovery inventory after cancellation](images/m1411/windows-apps-after-cancellation.png)
+
 ## Open the 7-Zip file manager
 
 For the supported installed product, **Open file manager** opens the

@@ -1,0 +1,39 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "window-system-menu": {
+      "screenshot": "window-system-menu.png",
+      "sha256": "60375592210983fb14d1c09253f2906c8057cacfb1722ea5eb829417b6436493"
+    },
+    "window-snap-left": {
+      "screenshot": "window-snap-left.png",
+      "sha256": "0d56ba0a400b334b9804f1ed8de12e96e8993c840e9e1e0e33021a26a10b06a7"
+    },
+    "window-restored-from-snap": {
+      "screenshot": "window-restored-from-snap.png",
+      "sha256": "b077477abe57fa0fd7e6873ad0a31e188bbbdd18011a602cfcbd706536e5c563"
+    },
+    "window-snap-right": {
+      "screenshot": "window-snap-right.png",
+      "sha256": "29d401250493c8230235343bfbc06b3e167eafaffd1ab66d76449a8a68e8aa87"
+    },
+    "window-keyboard-move": {
+      "screenshot": "window-keyboard-move.png",
+      "sha256": "12db2e3b9a026a045c7ce65150ceb820100a5aed305e9bd0e1e81b3e198cd72d"
+    },
+    "window-move-cancelled": {
+      "screenshot": "window-move-cancelled.png",
+      "sha256": "7e9cafa3e3529ac3d70823e80a04aa901cd940144216dc0749ff28dec17ca629"
+    },
+    "window-keyboard-size": {
+      "screenshot": "window-keyboard-size.png",
+      "sha256": "ad86bf97502fe587c90d848c4c69752da639c9883072c99d13a25344c30b21d8"
+    },
+    "window-keyboard-switcher": {
+      "screenshot": "window-keyboard-switcher.png",
+      "sha256": "29b0833e4292c671cab3bbc4d8c9917beacb0cfe627a90ce61511de2f4eed076"
+    }
+  }
+}

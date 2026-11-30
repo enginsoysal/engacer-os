@@ -1,0 +1,19 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "windows-msi-task-active": {
+      "screenshot": "windows-msi-task-active.png",
+      "sha256": "358df737286860a8426092577df2902a710ff9fdcf4e1069bd4cab305dcaf596"
+    },
+    "windows-msi-task-cancelled": {
+      "screenshot": "windows-msi-task-cancelled.png",
+      "sha256": "e786110c67284dd539da10c4d4d727adb2939f7b65a65d23f567634299310368"
+    },
+    "windows-apps-after-cancellation": {
+      "screenshot": "windows-apps-after-cancellation.png",
+      "sha256": "2fcac8a62d8479fa800bacd61a90c1bc150525a3f8f6cb95054e1eb0162e6433"
+    }
+  }
+}

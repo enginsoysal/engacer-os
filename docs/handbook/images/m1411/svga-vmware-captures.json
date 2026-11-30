@@ -1,0 +1,20 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "starter_sha256": "929726c13df18778f888c82952b8f7a2d837611a94961df57d689e5d82af933b",
+  "passed": true,
+  "captures": {
+    "terminal-display-before-vmware": {
+      "screenshot": "terminal-display-before-vmware.png",
+      "sha256": "dad197f12cb80bac25c8af5770f73d8432b67fa54523ba67a71dee037192ee1c"
+    },
+    "terminal-display-selftest-vmware": {
+      "screenshot": "terminal-display-selftest-vmware.png",
+      "sha256": "a49bbe429c458be06835df93aa684ce6e57a46ae36753fc0bb8912d00d5c99c8"
+    },
+    "terminal-display-usable-after-selftest": {
+      "screenshot": "terminal-display-usable-after-selftest.png",
+      "sha256": "d54b8ba62c088bc9159509f88c1ea0b04081cea300fa1e02651c0f549c931c66"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "terminal-display-selftest": {
+      "screenshot": "terminal-display-selftest.png",
+      "sha256": "39c3fcb36c22521271c645fddd9843b36e20e2f91e43d9dd138254482e72df61"
+    }
+  },
+  "simulated_timeout_transition": false
+}

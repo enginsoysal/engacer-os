@@ -13,6 +13,26 @@ user sees to the code, interface and evidence that explain it.
 | Firmware boots the installed disk | Installed boot entry and independently verified disk-only startup. A VM boot pass pertains to its specific firmware, machine and disk configuration. | [Installed boot entry](../../boot/uefi/bootentry72.inc), [QEMU](../../evidence/M14/11/cache-quota-boot-qemu.json), [VMware](../../evidence/M14/11/cache-quota-boot-vmware.json) |
 | Files are read and written | The native extent volume and its storage paths are separate from the FAT32 EFI partition and the Windows view through the compatibility APIs. | [Storage design](../architecture/storage-m6.md), [native volume implementation](../../kernel/storage/volume6.c), [kernel contracts](../architecture/kernel-contracts.md) |
 
+### Follow the persistent boot path
+
+```text
+Release ISO
+  UEFI reads the Engacer OS release boot payload
+  Setup reviews the selected virtual disk
+  Setup verifies installed boot files and a recovery slot
+  An activation record selects the verified installation
+Disk-only restart
+  Firmware starts the boot files on the installed disk
+  The kernel checks the active record and the matching build identity
+  The native data volume mounts and the desktop session opens
+```
+
+M14.11's public VM path uses ordinary release media with Secure Boot off.
+Recovery verifies the selected boot slot before replay. A rollback selects
+a complete previous slot. User files live separately from the boot payload.
+
+[Installer and slot implementation](../../kernel/install/installer6.c) · [Capture of the same-build update and rollback](disks-and-boot.md)
+
 ## Desktop and native programs
 
 The desktop session delivers input to windows and draws the interface.
@@ -33,6 +53,25 @@ tests and screenshots are indexed in the handbook.
 | Component activation | Tested applications can activate private COM/WinRT classes. The local COM case passes an interface using app-provided marshaling. | [COM broker](../../user/windows8/com-broker1411.inc), [COM marshaling](../../user/windows8/com-marshal1411.inc), [WinRT](../../user/windows8/winrt1411.inc), [mixed app tests](../../evidence/M14/11/mixed-runtime-com-pair-qemu.json) |
 | Services and pipes | The test pair runs same-named services concurrently and stops one without stopping its neighbor. | [Service API](../../user/windows8/scm1411.inc), [named pipes](../../kernel/windows8/named-pipe1411.inc), [concurrent service test](../../evidence/M14/11/simultaneous-services-qemu.json) |
 | Delayed DLL dependencies | An open app can request a private dependency. The test exercises resolution, version checks, architecture and cycle rejection. | [Dependency provider](../../user/windows8/dependencies1411.inc), [windowed dependency test](../../evidence/M14/11/private-dependency-window-qemu.json) |
+
+### Trace an owned Windows dependency
+
+```text
+Windows Apps installer review
+  Product identity and approved operation
+  Installed app owner and generation
+    Root process and allowed helpers
+      File and registry view for the owner
+      Runtime, component and service activation
+      Dependency checks followed by an app-local load or diagnostic
+```
+
+The installed product record selects the owner and current generation.
+The compatibility layer routes checked lookups within that context.
+An application using an app-private service can retain its own service
+name and registers it independently of another installation.
+
+[Loader design](../architecture/loader-m141.md) · [Registry implementation](../../kernel/windows8/registry143.inc) · [Migration implementation](../../kernel/windows8/migration1410.inc) · [Owner-scoped services](../../user/windows8/scm1411.inc)
 
 ## Build inputs and test boundaries
 

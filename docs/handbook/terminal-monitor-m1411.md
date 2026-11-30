@@ -54,6 +54,23 @@ button resets the transcript to a fresh prompt.
 
 ![The prompt after Clear](images/m1411/terminal-cleared.png)
 
+## Test display recovery in a VM
+
+On a framebuffer-only session, `display selftest` reports that no SVGA
+test ran. With VMware SVGA active, the same command triggers a simulated
+display timeout and transitions to framebuffer presentation. The VMware
+release starter test checked that the desktop still accepted input and
+opened Calculator afterward. Restart to return to the normal presentation
+path.
+
+![Terminal reports that the QEMU session uses framebuffer presentation](images/m1411/terminal-display-selftest.png)
+
+![Terminal before the display test in the VMware guest](images/m1411/terminal-display-before-vmware.png)
+
+![VMware terminal reports a handled simulated timeout](images/m1411/terminal-display-selftest-vmware.png)
+
+![Calculator opens after the simulated VMware display timeout](images/m1411/terminal-display-usable-after-selftest.png)
+
 ## Read System Monitor
 
 Open **System Monitor** from Start. Record the version and build identifier

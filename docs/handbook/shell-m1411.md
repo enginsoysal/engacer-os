@@ -78,6 +78,31 @@ its owning window can be unavailable until you finish the picker.
 
 ![Taskbar commands while the Text Editor file picker is active](images/m1411/taskbar-picker-protects-window.png)
 
+### Use the window menu and keyboard
+
+Press **Alt+Space** on a focused window. Choose **Restore**, **Move**,
+**Size**, **Minimize**, **Maximize**, **Snap left**, **Snap right** or
+**Close** as available. With Move or Size active, use the arrows,
+**Enter** to keep the result, or **Escape** to cancel. The system can
+disable snapping for a window that needs more room. **Alt+Tab**
+switches between open windows.
+
+![Focused Files window with the window menu open](images/m1411/window-system-menu.png)
+
+![Files snapped to the left half](images/m1411/window-snap-left.png)
+
+![Restore returns Files to its normal bounds](images/m1411/window-restored-from-snap.png)
+
+![Files snapped to the right half](images/m1411/window-snap-right.png)
+
+![Files during keyboard Move](images/m1411/window-keyboard-move.png)
+
+![The earlier window position restored after Escape](images/m1411/window-move-cancelled.png)
+
+![Text Editor after keeping a keyboard Size change](images/m1411/window-keyboard-size.png)
+
+![Alt+Tab keyboard window switcher](images/m1411/window-keyboard-switcher.png)
+
 ### Change the order of taskbar pins
 
 Open **Start**, choose **Customize**, then **Taskbar**. Select a pinned

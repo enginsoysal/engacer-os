@@ -69,6 +69,20 @@ To use the device again, reconnect it and select it from the current list.
 
 ![USB drive list after disconnecting the tested device](images/m1411/usb-after-removal.png)
 
+## Read-only, unsupported or unavailable storage
+
+A read-only drive can list readable files. The export control stays
+unavailable. If a volume appears but Files refuses to open it, record
+the message and verify the volume format and condition separately.
+In the deliberate I/O-error example, the guest could not read sector
+zero and Files exposed no usable drive.
+
+![USB export unavailable on a read-only FAT volume](images/m1411/usb-readonly-export-disabled.png)
+
+![Files refuses the unreadable FAT boot metadata](images/m1411/usb-malformed-volume.png)
+
+![No usable drive surfaced after a sector-zero read error](images/m1411/usb-unavailable-after-io-error.png)
+
 This example qualifies the named QEMU xHCI and FAT32 workflow. The
 release has separate limits for physical devices, filesystem variants
 and bootable USB media.
