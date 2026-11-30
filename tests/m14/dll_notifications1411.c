@@ -1199,6 +1199,63 @@ static void check_custom_marshal(Handle ole){
     if(unmarshal(&stream,iid,&result)!=(int)0x8001011du||result)ExitProcess(392);
 
 }
+static const uint8_t ftm_unknown[16]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+typedef struct {const void *const *methods;unsigned refs;void *marshaler;} TestFreeObject;
+typedef struct {
+    int (*initialize)(void *,unsigned);
+    void (*uninitialize)(void);
+    int (*unmarshal)(void *,const void *,void **);
+    TestMarshalStream *stream;
+    TestFreeObject *expected;
+} FreeTransfer;
+static unsigned ftm_add(TestFreeObject *object){return ++object->refs;}
+static unsigned ftm_drop(TestFreeObject *object){return --object->refs;}
+static int ftm_query(TestFreeObject *object,const uint8_t *iid,void **out){
+    *out=0;
+    if(iid[0]==3){
+        const void *const *methods=*(const void *const **)object->marshaler;
+        return ((int (*)(void *,const void *,void **))methods[0])(object->marshaler,iid,out);
+    }
+    for(unsigned i=0;i<16;++i)if(iid[i]!=ftm_unknown[i])return (int)0x80004002u;
+    ftm_add(object);
+    *out=object;
+    return 0;
+}
+static unsigned ftm_receive(void *argument){
+    FreeTransfer *transfer=argument;
+    void *received=0;
+    if(transfer->initialize(0,0)||transfer->unmarshal(transfer->stream,ftm_unknown,&received)||
+       received!=transfer->expected||ftm_drop(received)!=1)ExitProcess(396);
+    transfer->uninitialize();
+    return 0;
+}
+static void check_free_marshal(Handle ole,int (*initialize)(void *,unsigned),
+                               void (*uninitialize)(void)){
+    static const void *const object_methods[]={ftm_query,ftm_add,ftm_drop};
+    static const void *const stream_methods[]={0,0,0,test_marshal_read,test_marshal_write};
+    int (*create)(void *,void **)=GetProcAddress(ole,"CoCreateFreeThreadedMarshaler");
+    int (*marshal)(void *,const void *,void *,unsigned,void *,unsigned)=
+        GetProcAddress(ole,"CoMarshalInterface");
+    int (*unmarshal)(void *,const void *,void **)=GetProcAddress(ole,"CoUnmarshalInterface");
+    int (*release_data)(void *)=GetProcAddress(ole,"CoReleaseMarshalData");
+    TestFreeObject object={object_methods,1,0};
+    TestMarshalStream stream={.methods=stream_methods};
+    if(!create||!marshal||!unmarshal||!release_data||create(&object,&object.marshaler)||
+       !object.marshaler||marshal(&stream,ftm_unknown,&object,3,0,0)||object.refs!=2)
+        ExitProcess(397);
+    FreeTransfer transfer={initialize,uninitialize,unmarshal,&stream,&object};
+    Handle thread=CreateThread(0,0,ftm_receive,&transfer,0,0);
+    if(!thread||WaitForSingleObject(thread,1000)||!CloseHandle(thread)||object.refs!=1)
+        ExitProcess(398);
+    stream.cursor=0;
+    void *result=0;
+    if(unmarshal(&stream,ftm_unknown,&result)!=(int)0x800401fdu||result)ExitProcess(399);
+    stream.cursor=stream.used=0;
+    if(marshal(&stream,ftm_unknown,&object,3,0,0)||object.refs!=2||
+       release_data(&stream)||object.refs!=1)ExitProcess(400);
+    const void *const *methods=*(const void *const **)object.marshaler;
+    if(((unsigned (*)(void *))methods[2])(object.marshaler))ExitProcess(401);
+}
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -1301,6 +1358,7 @@ static void check_private_com(void){
     ((unsigned (*)(void *))context_methods[2])(thread_interface);
     ((unsigned (*)(void *))context_methods[2])(again);
     check_custom_marshal(ole);
+    check_free_marshal(ole,initialize,uninitialize);
     uninitialize();
     if(get_type(context,&apartment_type)!=(int)0x80010108u||
        ((unsigned (*)(void *))context_methods[2])(context))ExitProcess(385);
