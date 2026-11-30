@@ -1340,6 +1340,28 @@ static void check_free_marshal(Handle ole,int (*initialize)(void *,unsigned),
     const void *const *methods=*(const void *const **)object.marshaler;
     if(((unsigned (*)(void *))methods[2])(object.marshaler))ExitProcess(401);
 }
+static void check_dependency_graph(void){
+    static const struct {const char *dll;unsigned error;} cases[]={
+        {"DependencyBadVersion.dll",1150},
+        {"DependencyBadArch.dll",216},
+        {"DependencyCycle.dll",1059},
+        {"DependencyMissing.dll",126},
+        {"DependencyOptional.dll",0},
+        {"DependencyGood.dll",0},
+    };
+    for(unsigned i=0;i<sizeof(cases)/sizeof(*cases);++i){
+        Handle module=LoadLibraryA(cases[i].dll);
+        if(cases[i].error){
+            if(module||GetLastError()!=cases[i].error)ExitProcess(481+i);
+        }else if(!module||!GetProcAddress(module,"callback_counts")||!FreeLibrary(module))
+            ExitProcess(481+i);
+    }
+    static const char pass[]="M1411_PRIVATE_DEPENDENCY_GRAPH_PASS\n";
+    unsigned bytes=0;
+    if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0)||bytes!=sizeof(pass)-1)
+        ExitProcess(487);
+}
+
 static void check_flat_file_mapping(void){
     static const uint16_t name[]=u"C:\\Program Files\\7-Zip\\ComFixture.tlb";
     Handle execute_only=CreateFileW(name,0x20000000u,5,0,3,0x80,0);
@@ -2473,6 +2495,7 @@ void entry(void) {
     check_automation_array();
     check_automation_variant();
     check_flat_file_mapping();
+    check_dependency_graph();
     check_service_registration(0);
     check_private_com();
     check_condition_variable();

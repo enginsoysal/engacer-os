@@ -118,11 +118,17 @@ def notification_probe(out):
                                 encoding="ascii")
     subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{trace_definition}",
                     f"/out:{trace_lib}"], check=True)
+    version_source = out / "notify-version.rc"
+    version_resource = out / "notify-version.res"
+    version_source.write_text(
+        "1 VERSIONINFO\nFILEVERSION 1,2,3,4\nPRODUCTVERSION 1,2,3,4\nBEGIN\nEND\n",
+        encoding="ascii")
+    subprocess.run(["llvm-rc", f"/fo{version_resource}", str(version_source)], check=True)
     dll = out / "notify.dll"
     exe = out / "notify.exe"
     obj = out / "notify.obj"
     for image, flags, options in (
-        (dll, ["-DNOTIFICATION_DLL"], ["/dll", "/entry:dll_entry"]),
+        (dll, ["-DNOTIFICATION_DLL"], ["/dll", "/entry:dll_entry", str(version_resource)]),
         (exe, [], ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib),
                    str(shell_lib), str(trace_lib)]),
     ):
@@ -453,6 +459,19 @@ def main():
         volume.put(product + "/7z.exe", notify_app)
         volume.put(product + "/service-probe.exe", notify_app)
         volume.put(product + "/com-server.exe", notify_app)
+        graphs = {
+            "DependencyGood": "x64 1.2.3.4 DependencyMiddle.dll",
+            "DependencyMiddle": "x64 1.2.3.4 DependencyLeaf.dll",
+            "DependencyBadVersion": "x64 9.2.3.4 DependencyLeaf.dll",
+            "DependencyBadArch": "x86 1.2.3.4 DependencyLeaf.dll",
+            "DependencyCycle": "x64 1.2.3.4 DependencyCycle.dll",
+            "DependencyMissing": "x64 1.2.3.4 AbsentDependency.dll",
+            "DependencyOptional": "?x64 1.2.3.4 AbsentDependency.dll",
+        }
+        volume.put(product + "/DependencyLeaf.dll", notify_dll)
+        for name, spec in graphs.items():
+            volume.put(product + "/" + name + ".dll", notify_dll)
+            volume.put(product + "/" + name + ".dll.deps", (spec + "\n").encode("ascii"))
     finally:
         volume.close()
 
@@ -467,6 +486,7 @@ def main():
             notify_state, notify_message, notify_output)
         assert "M1411_INSTRUCTION_CACHE_AND_PROCESS_APIS_PASS" in notify_output, notify_output
         assert "M1411_LOCAL_COM_BROKER_PASS" in notify_output, notify_output
+        assert "M1411_PRIVATE_DEPENDENCY_GRAPH_PASS" in notify_output, notify_output
         assert "M1411_LOCAL_COM_CLASS_REGISTRATION_PASS" in notify_output, notify_output
         assert "M1411_PRIVATE_COM_ACTIVATION_PASS" in notify_output, notify_output
         assert "M1411_PRIVATE_SCM_REGISTRATION_PASS" in notify_output, notify_output
