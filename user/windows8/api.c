@@ -64,6 +64,19 @@ static HANDLE MS f_CreateNamedPipeW(const WCHAR *name,unsigned access,unsigned m
  int64_t status=pipe_api147(WPIPE_NAMED_CREATE1411,(uintptr_t)&request,0,0);
  return status<0?UINT64_MAX:(HANDLE)status;
 }
+static HANDLE MS f_CreateNamedPipeA(const char *name,unsigned access,unsigned mode,
+                                   unsigned instances,unsigned output,unsigned input,
+                                   unsigned timeout,const pipe_security147 *security){
+ WCHAR wide[sizeof("\\\\.\\pipe\\")+sizeof(((wpipe_named1411 *)0)->name)];
+ if(!name){last8(87);return UINT64_MAX;}
+ for(unsigned i=0;i<sizeof(wide)/sizeof(*wide);++i){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+i),1,1,0,0)){last8(998);return UINT64_MAX;}
+  wide[i]=(unsigned char)name[i];
+  if(!wide[i])return f_CreateNamedPipeW(wide,access,mode,instances,output,input,timeout,security);
+ }
+ last8(206);
+ return UINT64_MAX;
+}
 static int MS f_WaitNamedPipeW(const WCHAR *name,unsigned timeout){
  wpipe_named1411 request={0};
  unsigned error=named_pipe_name1411(name,&request);
@@ -1984,7 +1997,7 @@ static const api8 api8_table[]={
  API8(CreateIoCompletionPort,1),API8(PostQueuedCompletionStatus,1),API8(GetQueuedCompletionStatus,1),
  API8(FlushViewOfFile,1),
  API8(SearchPathW,1),
- API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),
+ API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(CreateNamedPipeA,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),
 #endif
  API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(UrlEscapeW,20),API8(CoInternetGetSession,22),API8(CoInternetCreateSecurityManager,22),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),API8(HeapQueryInformation,1),
