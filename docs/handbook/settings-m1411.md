@@ -53,6 +53,25 @@ woke the desktop with guest input. The original Settings panel returned.
 
 ![Settings returned after waking the screensaver preview](images/m1411/vmware-screensaver-wake.png)
 
+Choose **Off** or **On**, a delay of **1**, **5** or **10 minutes** and
+the **Engacer logo**, **Clock** or **Blank** style. Preview and wake can
+be tried before applying the settings. The screensaver is a presentation
+option. It leaves access to the existing session available.
+
+![Preview of the Engacer logo style](images/m1411/screensaver-logo-preview.png)
+
+![Screensaver showing the time in Clock style](images/m1411/screensaver-clock-preview.png)
+
+![Blank style on the QEMU guest](images/m1411/screensaver-blank-preview.png)
+
+![Screensaver choices saved](images/m1411/screensaver-applied.png)
+
+![Off and ten minutes selected during an unsaved change](images/m1411/screensaver-unsaved-off.png)
+
+![Cancel restores the previous saved options](images/m1411/screensaver-settings-cancelled.png)
+
+![Restore defaults stages the default options for review](images/m1411/screensaver-defaults-preview.png)
+
 ## Display
 
 Try **Automatic**, **100%**, **150%** or **200%**. The panel reports the current
@@ -65,6 +84,15 @@ before changing the scale.
 ![Display at 150% during preview](images/m1411/settings-display-150-preview.png)
 
 ![The previous display size after cancelling the preview](images/m1411/settings-display-cancelled.png)
+
+At 1920 × 1080, the 200% change would yield 960 × 540 logical pixels.
+The desktop requires at least 800 × 600 logical pixels, so Settings
+refuses that change. Choose a smaller scale, or **Automatic** to
+let the desktop use its resolution rules.
+
+![Display refuses 200% when the logical height would be too small](images/m1411/settings-display-200-refused.png)
+
+![Display with Automatic selected](images/m1411/settings-display-automatic.png)
 
 ## Input
 

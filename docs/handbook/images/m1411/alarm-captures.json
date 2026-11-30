@@ -1,0 +1,15 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "clock-midnight-alarm-armed": {
+      "screenshot": "clock-midnight-alarm-armed.png",
+      "sha256": "53fd68805c041b81d9ed575f4d54dcd765c848cd92439c735febf56a56182eac"
+    },
+    "clock-daily-alarm-notice": {
+      "screenshot": "clock-daily-alarm-notice.png",
+      "sha256": "429fe9256f4caa3c18e51bfed89134f3a9390eaa3041582977cd59d5626120eb"
+    }
+  }
+}

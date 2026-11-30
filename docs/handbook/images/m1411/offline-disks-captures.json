@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "captures": {
+    "offline-disk-tools": {
+      "screenshot": "offline-disk-tools.png",
+      "sha256": "0292a45e8c3376d763f50e435f97426c6a20deaf1cc11faf2931b8f86f917cc7"
+    },
+    "offline-native-format-review": {
+      "screenshot": "offline-native-format-review.png",
+      "sha256": "61fb5ad6590298f21889ebd6f40a7ce177a01f71bce45c6424f2054141701691"
+    },
+    "offline-native-format-completed": {
+      "screenshot": "offline-native-format-completed.png",
+      "sha256": "86d58f10059e19db507089d16e861f1027f0e8591d5b27aa95256b38da8f53bb"
+    },
+    "offline-gpt-damaged": {
+      "screenshot": "offline-gpt-damaged.png",
+      "sha256": "e28c5366381602070d806029c4177b2a8f99f571c59ac5524b2e3012bc52f68b"
+    },
+    "offline-gpt-choose-copy": {
+      "screenshot": "offline-gpt-choose-copy.png",
+      "sha256": "5574b35d10f8d8597c981013dacf306e4d57e89ae942bc3151f859b1061a2fd8"
+    },
+    "offline-gpt-repair-review": {
+      "screenshot": "offline-gpt-repair-review.png",
+      "sha256": "458cf4ef5b561ea905617b50d7ee72a6d7b8caa7b64879be287a880bf13d11a9"
+    },
+    "offline-gpt-repaired": {
+      "screenshot": "offline-gpt-repaired.png",
+      "sha256": "c0851ab446df389c2ce9e558d362efe699e29b88c809be6a4401e173b31e8867"
+    }
+  }
+}

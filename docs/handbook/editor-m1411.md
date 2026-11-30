@@ -41,6 +41,27 @@ document.
 
 ![Documents location selected in the open picker](images/m1411/editor-open-documents.png)
 
+### Open an existing note and save in place
+
+After opening a valid text file, edit the contents and choose **Save**
+or press **Ctrl+S**. To keep the edit under a different name, choose
+**Save as**. Clipboard text can be inserted with **Paste**.
+
+![An existing sample opened from Documents](images/m1411/editor-opened-sample.png)
+
+![Saving changes directly to the opened file](images/m1411/editor-direct-save.png)
+
+### Handle an unsupported file
+
+Text Editor accepts up to 8,191 bytes of supported UTF-8 text. If a
+selected file is too large, malformed or cannot be verified, the picker
+reports the reason and keeps the previous document open. Choose
+**Cancel** or select a smaller valid text file.
+
+![Text Editor rejects a text document above the size limit](images/m1411/editor-size-rejection.png)
+
+![Text Editor rejects malformed UTF-8](images/m1411/editor-invalid-text.png)
+
 ## Close with unsaved edits
 
 If the document has unsaved changes, closing opens a review. Read the choices

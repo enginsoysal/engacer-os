@@ -1,0 +1,43 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "settings-display-200-refused": {
+      "screenshot": "settings-display-200-refused.png",
+      "sha256": "1ea4c3fed848eaa339764a4dcc7318d4118979b4eac505ac80ce0ead98bd6e63"
+    },
+    "settings-display-automatic": {
+      "screenshot": "settings-display-automatic.png",
+      "sha256": "2f08ba6caa9262c2e410ea67e843fdefc37631f80d95f0b12c7233b37807ec1f"
+    },
+    "screensaver-logo-preview": {
+      "screenshot": "screensaver-logo-preview.png",
+      "sha256": "06b4b533ca44643f8a9f79291cf450d8e7fd66aaaec163d60475655e6eadcea9"
+    },
+    "screensaver-clock-preview": {
+      "screenshot": "screensaver-clock-preview.png",
+      "sha256": "c12a21ee6ac6a238c8c81195261571719d0b977ab7e616fb946650feebdee152"
+    },
+    "screensaver-blank-preview": {
+      "screenshot": "screensaver-blank-preview.png",
+      "sha256": "0f52608dd021e7069ef19f9d8f46f6d651aaf5cbac5154465092de3574cf8514"
+    },
+    "screensaver-applied": {
+      "screenshot": "screensaver-applied.png",
+      "sha256": "2676fa7ff351af0a49fe8118ff097ef0d3cdd007686925dca310574630c5a3c7"
+    },
+    "screensaver-unsaved-off": {
+      "screenshot": "screensaver-unsaved-off.png",
+      "sha256": "b4037af7f8962160529093f92e76ec464309cf9e94897259a23b5a7bb0638367"
+    },
+    "screensaver-settings-cancelled": {
+      "screenshot": "screensaver-settings-cancelled.png",
+      "sha256": "f74752b9dd43a41eee628e80c39ee1356fd55f797068e3e04681ccbc32178968"
+    },
+    "screensaver-defaults-preview": {
+      "screenshot": "screensaver-defaults-preview.png",
+      "sha256": "a38d5c99a8e98aeca9d33e0f263615ea512a7455a73ef3a0bb5e965070f486c8"
+    }
+  }
+}

@@ -95,6 +95,41 @@ process if you need to overwrite it.
 
 ![Blank second disk after applying the erase review](images/m1411/disk-erase-complete.png)
 
+## Use Disk tools from the installer
+
+At **Choose an installation disk**, select the intended disposable disk
+and open **Disk tools**. The offline panel lists its partition and free
+space rows. On the test disk, **New GPT** initialized the table, and
+**New partition** created an aligned 64 MiB volume. Select that partition,
+choose **Format**, then **Native data**. Read the review, select the
+consent checkbox and choose **Apply changes**. The tested partition
+appeared as Engine after format.
+
+![Disk tools opened in offline Setup](images/m1411/offline-disk-tools.png)
+
+![Offline native data format review](images/m1411/offline-native-format-review.png)
+
+![Offline Disk tools shows the formatted Engine partition](images/m1411/offline-native-format-completed.png)
+
+### Recover one valid GPT copy
+
+When the GPT mirrors disagree or one is damaged, the offline list can
+be inspection-only. Choose **Repair GPT** and inspect the verification
+status of each copy. Choose the independently known-good copy and
+review before applying. In the example the primary header was damaged
+on an owned QEMU disk. Disk tools used the verified backup to rebuild
+the mirror, and the repaired primary checksum was independently checked.
+The test exercised this panel with legacy VM firmware. It establishes
+the tested GPT repair behavior with this disk image.
+
+![Offline Disk tools reports damaged GPT mirrors](images/m1411/offline-gpt-damaged.png)
+
+![Primary and backup GPT validation status](images/m1411/offline-gpt-choose-copy.png)
+
+![Review before rebuilding GPT from the backup](images/m1411/offline-gpt-repair-review.png)
+
+![The repaired GPT now shows verified mirrors](images/m1411/offline-gpt-repaired.png)
+
 ## Review boot repair or a previous system
 
 Open **Update & Recovery**. **Repair boot files** verifies the current recovery

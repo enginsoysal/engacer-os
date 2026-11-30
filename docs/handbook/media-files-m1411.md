@@ -56,6 +56,15 @@ picker. Change the source archive before retrying.
 
 ![File picker rejects a damaged ZIP with the previous archive still open](images/m1411/archive-damaged.png)
 
+A ZIP can list entries successfully and fail later during extraction.
+The example below has a damaged stored member. Extraction rejects the
+member during its data check. Use a fresh copy of the archive before
+trying again.
+
+![The damaged archive's structure can still be listed](images/m1411/archive-crc-listed.png)
+
+![Extraction reports a damaged member and does not publish that file](images/m1411/archive-crc-extraction-error.png)
+
 ## Capture and reopen a screenshot
 
 Open **Screenshot** and select the capture action. The app writes a BMP
@@ -65,5 +74,11 @@ Select **Open picture** to display the saved file in Image Viewer.
 ![Screenshot app with the path of its newly saved BMP](images/m1411/screenshot-saved.png)
 
 ![Image Viewer displaying the screenshot saved inside the guest](images/m1411/screenshot-open-picture.png)
+
+If a file occupies the Screenshots folder path, capture may fail. Check
+`Pictures/Screenshots` in Files, move the conflicting file to a different
+name or location and retry. The failed test did not publish a new image.
+
+![Screenshot app reports a save failure with a conflicting path](images/m1411/screenshot-save-error.png)
 
 [Use the desktop](use-m1411.md) · [Built-in app gallery](gallery-m1411.md)

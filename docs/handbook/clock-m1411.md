@@ -59,4 +59,12 @@ To cancel it, choose **Turn alarm off**.
 
 ![Alarm turned off](images/m1411/clock-alarm-disabled.png)
 
+The QEMU guest was started with its UTC clock just before midnight to
+verify delivery. The 00:00 alarm was enabled and the Clock window closed.
+The desktop posted the daily alarm message at the scheduled minute.
+
+![The 00:00 UTC alarm enabled](images/m1411/clock-midnight-alarm-armed.png)
+
+![Daily alarm notification appears on the desktop with Clock closed](images/m1411/clock-daily-alarm-notice.png)
+
 [App gallery](gallery-m1411.md) · [Tray guide](tray-m1212.md)
