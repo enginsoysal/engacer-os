@@ -56,6 +56,10 @@
           "Browse all 19 built-in apps with M14.11 screenshots"
         ],
         [
+          "docs/handbook/editor-m1411.md",
+          "Use Text Editor and the open and save dialogs"
+        ],
+        [
           "docs/handbook/calendar-and-calculator.md",
           "Use Calendar and Calculator"
         ],

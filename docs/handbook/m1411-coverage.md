@@ -14,7 +14,7 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | --- | --- | --- |
 | Files | Home, Places, navigation, sorting, filters, selection, context menus, clipboard, transfers, recycle, errors | [Desktop walkthrough](use-m1411.md), [Files](files-m137.md), [transfers](transfers-m137.md). One M14.11 Files view is published. |
 | Settings | Every category, its controls, preview, apply, cancel, persistence, limits | [M14.11 Settings](settings-m1411.md). Seven panels captured. Preview, cancellation, and failure states still need separate captures. |
-| Text Editor | New, open, edit, save, save as, close, unsaved work, failures | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
+| Text Editor | New, open, edit, save, save as, close, unsaved work, failures | [Text Editor and dialogs](editor-m1411.md). Nine M14.11 images cover entry, Save as, replacement review, Open and unsaved close. |
 | Calculator | Decimal, scientific, conversions, clear, invalid input | [Illustrated guide](calendar-and-calculator.md). M14.11 overview and task captures added. |
 | Downloads | List, saved files, launching and failed transfers | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
 | System Monitor | CPU, memory, storage, processes and unavailable metrics | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
