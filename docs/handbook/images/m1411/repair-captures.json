@@ -1,0 +1,21 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "repair-confirmed": {
+      "screenshot": "repair-confirmed.png",
+      "sha256": "a10867464151a8ef812c70870e90293ed3aa38b45f5cd6b3780cb51b63cc3659"
+    },
+    "repair-completed": {
+      "screenshot": "repair-completed.png",
+      "sha256": "b5efa379322dea10a5558c9b36d62a92c60ab52724649b6c4dbcb9e2fda90e04"
+    },
+    "repair-disk-only-documents": {
+      "screenshot": "repair-disk-only-documents.png",
+      "sha256": "69308dd3459062b6013ed9a9a9da66067d7c0b93e878fde951fe53fd475a056d"
+    }
+  },
+  "preserved_document_sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4",
+  "disk_only_boot": true
+}

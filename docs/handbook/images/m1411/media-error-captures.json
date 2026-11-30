@@ -1,0 +1,15 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "image-damaged": {
+      "screenshot": "image-damaged.png",
+      "sha256": "f65a7638371debf35b0b301acb3db8062d041b8222cc8234fb1326b1753847d5"
+    },
+    "archive-damaged": {
+      "screenshot": "archive-damaged.png",
+      "sha256": "2e10911b3e200473ce637709ee0359849afc8a24ed9d0a9639b7c9dfdb723611"
+    }
+  }
+}

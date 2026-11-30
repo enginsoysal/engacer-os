@@ -77,4 +77,17 @@ the tested Windows application set for M14.11.
 
 ![Browser choices and the Firefox installer shortcut](images/m1411/browser-choices.png)
 
+### Cancel a download in progress
+
+The QEMU test started the Firefox MSI transfer and selected **Cancel**
+while the byte counter was increasing. Downloads reported cancellation.
+Files did not contain a published partial installer. To start over, return
+to Browser choices and select the download action again.
+
+![Firefox MSI transfer while the download is still active](images/m1411/downloads-active.png)
+
+![Downloads after selecting Cancel](images/m1411/downloads-cancelled.png)
+
+![Downloads folder after cancellation, without the partial installer](images/m1411/downloads-folder-after-cancel.png)
+
 [Windows downloads and compatibility](windows-m141.md) · [Built-in apps](gallery-m1411.md)

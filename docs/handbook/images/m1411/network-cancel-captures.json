@@ -1,0 +1,21 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "downloads-active": {
+      "screenshot": "downloads-active.png",
+      "sha256": "d3c9898cc9c3dedd35cf964679f4667c65ba4860fa9fb254420e97421f622a8a"
+    },
+    "downloads-cancelled": {
+      "screenshot": "downloads-cancelled.png",
+      "sha256": "effdc8eff2a5cafd4b446ac00fdcff4e68dd215f3085bdaca06f297844acb5b0"
+    },
+    "downloads-folder-after-cancel": {
+      "screenshot": "downloads-folder-after-cancel.png",
+      "sha256": "99f2157f90a776f5dd356a66e72319d09e816dd4693bafcf51e87c7bb086d4e7"
+    }
+  },
+  "bytes_before_cancel": 278078,
+  "partial_path_not_published": true
+}

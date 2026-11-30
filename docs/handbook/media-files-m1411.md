@@ -19,6 +19,12 @@ Windows compatibility layer have different format support. See the
 
 ![ColorStudy.bmp displayed by M14.11 Image Viewer](images/m1411/image-bmp-opened.png)
 
+If an image has a BMP extension but its content or size is unsupported,
+the picker keeps the selection and shows an error. Choose a valid
+uncompressed 24- or 32-bit BMP, or select **Cancel**.
+
+![File picker rejects a damaged BMP while preserving the original file](images/m1411/image-damaged.png)
+
 ## Inspect and extract a ZIP archive
 
 1. Open **Archive Manager**, choose its open action and select
@@ -43,6 +49,12 @@ member failed may still be present.
 ![Archive Manager after extracting to a new folder](images/m1411/archive-extracted.png)
 
 ![Files showing the actual extraction output folder](images/m1411/archive-output-folder.png)
+
+When the picker rejects an unreadable ZIP, choose a supported archive or
+cancel. In this example the previous archive remains visible behind the
+picker. Change the source archive before retrying.
+
+![File picker rejects a damaged ZIP with the previous archive still open](images/m1411/archive-damaged.png)
 
 ## Capture and reopen a screenshot
 

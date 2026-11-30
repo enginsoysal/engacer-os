@@ -91,6 +91,21 @@ installation ISO available for [offline recovery](recovery.md).
 
 ![Previous system reports that no complete earlier recovery slot is available](images/m1411/previous-system.png)
 
+### Complete a boot-file repair
+
+In the example, the installed system still reached the desktop. Open
+**Update & Recovery**, choose **Repair boot files**, check **I understand**
+and choose **Apply recovery**. Wait for the message that the verified
+boot files were restored. Restart from the installed disk and reopen a
+document you already had. In the test, the installed build booted with
+the ISO absent and the example document retained the same SHA-256.
+
+![Recovery consent selected before applying](images/m1411/repair-confirmed.png)
+
+![Recovery reports that verified boot files were restored](images/m1411/repair-completed.png)
+
+![Documents visible after the repaired disk boots independently](images/m1411/repair-disk-only-documents.png)
+
 ## Boot from the ISO, then from disk
 
 1. In a UEFI VM, attach the M14.11 ISO and a blank SATA disk. Start with the
