@@ -24,9 +24,9 @@ The [app gallery](gallery-m1411.md) now records all 19 default app overview scre
 | Disks | Inspect, GPT, free space, create, format, consent, delete, protected disk, repair | [Disks and boot](disks-and-boot.md). M14.11 capture sequence covers the protected disk, GPT initialization, creation, FAT32 format, and delete or erase review and cancellation. Additional filesystem and error states pending. |
 | Software | Catalog, install, remove, restore, absent app and data retention | [M14.11 Software Manager](software-m1411.md). Catalog paging, removal review, cancellation, removal and reinstall are captured. |
 | Recovery | Review slots, repair, rollback, cancellation and unavailable recovery | [Recovery](recovery.md), [M14.11 review and refusal states](disks-and-boot.md). Completed repair and rollback captures pending. |
-| Archive Manager | Inspect, extract, open output, unsupported or damaged archive | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
-| Image Viewer | Open, navigate, unsupported formats and read failures | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
-| Screenshot | Capture, output folder, open result and failures | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
+| Archive Manager | Inspect, extract, open output, unsupported or damaged archive | [M14.11 media files guide](media-files-m1411.md). ZIP picker, member list, extraction location, result and output folder captured. Damaged archive states pending. |
+| Image Viewer | Open, navigate, unsupported formats and read failures | [M14.11 media files guide](media-files-m1411.md). BMP selection and display captured. Unsupported format and read failures pending. |
+| Screenshot | Capture, output folder, open result and failures | [M14.11 media files guide](media-files-m1411.md). BMP creation and reopening captured. Failure paths pending. |
 | Media Player | Open supported audio, play, pause, stop and unsupported files | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |
 | Browser | Navigation, download, connection errors and supported page limits | [Windows downloads guide](windows-m141.md). M14.11 overview is in the gallery. Task captures pending. |
 | Help | Open, navigate sections and return to the desktop | [Native app handbook](apps-m74.md). M14.11 overview is in the gallery. Task captures pending. |

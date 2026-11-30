@@ -1,0 +1,47 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "image-choose": {
+      "screenshot": "image-choose.png",
+      "sha256": "5d05dbc0af48287945b457e974f82e35e8c64b717475d77d20a8ee30cdf2f351"
+    },
+    "image-selected": {
+      "screenshot": "image-selected.png",
+      "sha256": "bc2d5336aaa0be074e6f0a2cc57b07cd0e0e3a84d0f69c5e99343481b49b5317"
+    },
+    "image-bmp-opened": {
+      "screenshot": "image-bmp-opened.png",
+      "sha256": "74fe349c356cf6632547f45e23fdfc75f70f464c162151efe22a227e2c829063"
+    },
+    "archive-open-picker": {
+      "screenshot": "archive-open-picker.png",
+      "sha256": "695aa83fabe18607c44d5afa82ee645094c9998cd05c19a3a3e3204d062d057f"
+    },
+    "archive-entries": {
+      "screenshot": "archive-entries.png",
+      "sha256": "507bb90d1e731749ff182c98f14c8476bebe07e1be7e778d1ba302eb58bbc2b2"
+    },
+    "archive-extract-location": {
+      "screenshot": "archive-extract-location.png",
+      "sha256": "32e55ddd5b9d0b12a30b09796fbdb25f27aab0592d370863386010a22c72e692"
+    },
+    "archive-extracted": {
+      "screenshot": "archive-extracted.png",
+      "sha256": "31e72c323b41b65fa78f019e2564dd9b8778cf24b01b0fb8d9c2920a5a82bbd6"
+    },
+    "archive-output-folder": {
+      "screenshot": "archive-output-folder.png",
+      "sha256": "c7e2e4bf3f397792976149ccdebba08b6f0131685cfa7296ed1f1cb4ef50a01e"
+    },
+    "screenshot-saved": {
+      "screenshot": "screenshot-saved.png",
+      "sha256": "5c375917dc785d7c7ee5dc43698b0c6b2ef7ea5e7b3778728bca591a58bc1567"
+    },
+    "screenshot-open-picture": {
+      "screenshot": "screenshot-open-picture.png",
+      "sha256": "2930f6177672deac469ff049414bb0d27571ebd6e21d7b2e595238abaad06559"
+    }
+  }
+}

@@ -64,6 +64,10 @@
           "Install, remove and restore native apps"
         ],
         [
+          "docs/handbook/media-files-m1411.md",
+          "Extract ZIP archives, view BMP images and take screenshots"
+        ],
+        [
           "docs/handbook/calendar-and-calculator.md",
           "Use Calendar and Calculator"
         ],

@@ -1,0 +1,57 @@
+# Archives, images and screenshots in M14.11
+
+These examples use the native M14.11 apps and the sample files included in
+the default desktop edition. Open each app through Start.
+
+## View a BMP in Image Viewer
+
+1. Open **Image Viewer** and choose **Open image**.
+2. Select **Pictures**, then select **ColorStudy.bmp**.
+3. Choose **Open** or press **Enter** to display the image.
+
+Image Viewer reads supported uncompressed BMP files. The browser and
+Windows compatibility layer have different format support. See the
+[native app handbook](apps-m74.md) for the BMP format limits.
+
+![M14.11 Image Viewer opens the shared file picker](images/m1411/image-choose.png)
+
+![ColorStudy.bmp selected in Pictures](images/m1411/image-selected.png)
+
+![ColorStudy.bmp displayed by M14.11 Image Viewer](images/m1411/image-bmp-opened.png)
+
+## Inspect and extract a ZIP archive
+
+1. Open **Archive Manager**, choose its open action and select
+   **ArchiveSample.zip** in **Downloads**. The app lists archive members
+   with their sizes.
+2. **Extract all** uses the default output location. To pick a location,
+   choose **Extract to**, open **Documents** and select **Choose folder**.
+3. Wait for the result, then choose **Open output folder**. Files opens
+   the newly created extraction folder.
+
+The extractor supports ZIP Stored and Deflate within its documented limits.
+Encrypted archives, ZIP64 and links are unsupported. If extraction fails,
+inspect the output folder before retrying. Files produced before a later
+member failed may still be present.
+
+![Shared file picker opened from Archive Manager](images/m1411/archive-open-picker.png)
+
+![Archive Manager listing the sample ZIP contents](images/m1411/archive-entries.png)
+
+![Documents chosen as the extraction location](images/m1411/archive-extract-location.png)
+
+![Archive Manager after extracting to a new folder](images/m1411/archive-extracted.png)
+
+![Files showing the actual extraction output folder](images/m1411/archive-output-folder.png)
+
+## Capture and reopen a screenshot
+
+Open **Screenshot** and select the capture action. The app writes a BMP
+file under **Pictures/Screenshots** and shows the saved location.
+Select **Open picture** to display the saved file in Image Viewer.
+
+![Screenshot app with the path of its newly saved BMP](images/m1411/screenshot-saved.png)
+
+![Image Viewer displaying the screenshot saved inside the guest](images/m1411/screenshot-open-picture.png)
+
+[Use the desktop](use-m1411.md) · [Built-in app gallery](gallery-m1411.md)
