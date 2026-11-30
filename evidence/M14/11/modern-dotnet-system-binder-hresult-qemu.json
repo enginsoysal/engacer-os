@@ -1,0 +1,20 @@
+{
+  "build_id": "57e098a07b0e852382e20293f034600d",
+  "iso_sha256": "84ccd544952add01bf8d4f31252057927250f497a804b7234705fe32af91c97f",
+  "framework_version": "8.0.34",
+  "guest_exit_status": 3221225477,
+  "debug_symbol_guid": "44205CDA-295E-4501-A466-5764C8C0D52E",
+  "debug_symbol_age": 1,
+  "method": "QEMU hardware execution breakpoint, read-only register observation",
+  "module": "coreclr.dll",
+  "module_base": "0x110290000",
+  "call_rva": "0xc9d9d",
+  "return_rva": "0xc9da2",
+  "observed_rip": "0x110359da2",
+  "caller": "PEAssembly::DoOpenSystem",
+  "callee": "DefaultAssemblyBinder::BindToSystem",
+  "callee_rva": "0x9c960",
+  "eax": "0x80070057",
+  "meaning": "E_INVALIDARG",
+  "root_cause_verified": false
+}
