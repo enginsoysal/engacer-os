@@ -51,3 +51,153 @@ static int MS f_QueryPathOfRegTypeLib(const void *guid,uint16_t major,uint16_t m
  *out=f_SysAllocString(path);
  return *out?0:(int)0x8007000eu;
 }
+#include "ole-msft1411.h"
+
+typedef struct {
+ uint8_t guid[16];
+ uint32_t locale,system_kind;
+ uint16_t major,minor,flags;
+} typelib_attr1411;
+_Static_assert(sizeof(typelib_attr1411)==32,"Win64 TLIBATTR layout");
+typedef struct {
+ const void *const *methods;
+ unsigned refs;
+ typelib_attr1411 attr;
+ msft_typelib1411 metadata;
+ uint8_t *image;
+} typelib1411;
+
+static unsigned MS typelib_add1411(typelib1411 *self){
+ return __atomic_add_fetch(&self->refs,1,__ATOMIC_RELAXED);
+}
+static unsigned MS typelib_drop1411(typelib1411 *self){
+ unsigned refs=__atomic_sub_fetch(&self->refs,1,__ATOMIC_ACQ_REL);
+ if(!refs){free8(self->image);free8(self);}
+ return refs;
+}
+static int MS typelib_query1411(typelib1411 *self,const void *iid,void **out){
+ static const uint8_t library[16]={2,4,2,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+ if(!iid||!out)return (int)0x80004003u;
+ *out=0;
+ if(!context_iid1411(iid,0)&&memcmp(iid,library,16))return (int)0x80004002u;
+ typelib_add1411(self);
+ *out=self;
+ return 0;
+}
+static unsigned MS typelib_count1411(const typelib1411 *self){return self->metadata.type_count;}
+static int MS typelib_type1411(const typelib1411 *self,unsigned index,void **out){
+ if(!out)return (int)0x80004003u;
+ *out=0;
+ return index>=self->metadata.type_count?(int)0x8002802bu:(int)0x80004001u;
+}
+static int MS typelib_kind1411(const typelib1411 *self,unsigned index,unsigned *out){
+ if(!out)return (int)0x80004003u;
+ if(index>=self->metadata.type_count)return (int)0x8002802bu;
+ const uint8_t *image=self->image;
+ unsigned table=84+((msft_word1411(image+20)&0x100u)?4u:0u);
+ unsigned offset=msft_word1411(image+table+(size_t)index*4);
+ *out=msft_word1411(image+self->metadata.type_offset+offset)&15u;
+ return 0;
+}
+static int MS typelib_type_guid1411(const typelib1411 *self,const void *guid,void **out){
+ (void)self;
+ if(!guid||!out)return (int)0x80004003u;
+ *out=0;
+ return (int)0x80004001u;
+}
+static int MS typelib_attr_get1411(typelib1411 *self,typelib_attr1411 **out){
+ if(!out)return (int)0x80004003u;
+ *out=&self->attr;
+ return 0;
+}
+static int MS typelib_compiler1411(typelib1411 *self,void **out){
+ (void)self;
+ if(!out)return (int)0x80004003u;
+ *out=0;
+ return (int)0x80004001u;
+}
+static int MS typelib_documentation1411(typelib1411 *self,int index,WCHAR **name,
+                                        WCHAR **doc,unsigned *help,WCHAR **file){
+ (void)self;(void)index;
+ if(name)*name=0;
+ if(doc)*doc=0;
+ if(help)*help=0;
+ if(file)*file=0;
+ return (int)0x80004001u;
+}
+static int MS typelib_is_name1411(typelib1411 *self,WCHAR *name,unsigned hash,int *out){
+ (void)self;(void)name;(void)hash;
+ if(out)*out=0;
+ return (int)0x80004001u;
+}
+static int MS typelib_find_name1411(typelib1411 *self,WCHAR *name,unsigned hash,
+                                    void **info,int *member,uint16_t *count){
+ (void)self;(void)name;(void)hash;(void)info;(void)member;
+ if(count)*count=0;
+ return (int)0x80004001u;
+}
+static void MS typelib_attr_release1411(typelib1411 *self,typelib_attr1411 *attr){
+ (void)self;(void)attr;
+}
+static const void *const typelib_methods1411[]={typelib_query1411,typelib_add1411,typelib_drop1411,
+ typelib_count1411,typelib_type1411,typelib_kind1411,typelib_type_guid1411,typelib_attr_get1411,
+ typelib_compiler1411,typelib_documentation1411,typelib_is_name1411,typelib_find_name1411,
+ typelib_attr_release1411};
+
+static int MS f_LoadTypeLibEx(const WCHAR *path,unsigned registration,void **out){
+ const int invalid_file=(int)0x80029c4au;
+ if(!shell_access148(out,sizeof(*out),1))return (int)0x80070057u;
+ *out=0;
+ if(!path||registration>2)return (int)0x80070057u;
+ if(registration==1)return (int)0x80004001u;
+ HANDLE file=f_CreateFileW(path,0x80000000u,1,0,3,0,0);
+ if(file==UINT64_MAX)return invalid_file;
+ uint64_t bytes=0;
+ if(!f_GetFileSizeEx(file,&bytes)||bytes<84||bytes>4u*1024*1024){
+  f_CloseHandle(file);
+  return invalid_file;
+ }
+ uint8_t *image=alloc8((size_t)bytes);
+ if(!image){f_CloseHandle(file);return (int)0x8007000eu;}
+ unsigned read=0;
+ int loaded=f_ReadFile(file,image,(unsigned)bytes,&read,0);
+ f_CloseHandle(file);
+ msft_typelib1411 meta;
+ if(!loaded||read!=bytes||!msft_typelib_read1411(image,read,&meta)){
+  free8(image);
+  return invalid_file;
+ }
+ typelib1411 *library=calloc8(1,sizeof(*library));
+ if(!library){free8(image);return (int)0x8007000eu;}
+ library->methods=typelib_methods1411;
+ library->refs=1;
+ library->metadata=meta;
+ library->image=image;
+ if(meta.guid_offset)memcpy(library->attr.guid,image+meta.guid_offset,16);
+ library->attr.locale=meta.locale;
+ library->attr.system_kind=meta.system_kind;
+ library->attr.major=meta.major;
+ library->attr.minor=meta.minor;
+ library->attr.flags=meta.flags;
+ *out=library;
+ return 0;
+}
+static int MS f_LoadRegTypeLib(const void *guid,uint16_t major,uint16_t minor,
+                              unsigned locale,void **out){
+ if(!shell_access148(out,sizeof(*out),1))return (int)0x80070057u;
+ *out=0;
+ if(!shell_access148(guid,16,0))return (int)0x80070057u;
+ WCHAR path[260];
+ int error=typelib_path1411(guid,major,minor,locale,path,260);
+ if(error)return error==2?(int)0x8002801du:(int)(0x80070000u|error);
+ void *loaded=0;
+ int status=f_LoadTypeLibEx(path,2,&loaded);
+ if(status<0)return status;
+ typelib1411 *library=loaded;
+ if(memcmp(library->attr.guid,guid,16)||library->attr.major!=major||library->attr.minor!=minor){
+  typelib_drop1411(library);
+  return (int)0x80029c4au;
+ }
+ *out=library;
+ return 0;
+}

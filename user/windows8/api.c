@@ -2054,6 +2054,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(ordinal==201||(name&&equal8(name,"SetErrorInfo")))return f_SetErrorInfo;
  if(ordinal==202||(name&&equal8(name,"CreateErrorInfo")))return f_CreateErrorInfo;
  if(ordinal==164||(name&&equal8(name,"QueryPathOfRegTypeLib")))return f_QueryPathOfRegTypeLib;
+ if(ordinal==183||(name&&equal8(name,"LoadTypeLibEx")))return f_LoadTypeLibEx;
+ if(ordinal==162||(name&&equal8(name,"LoadRegTypeLib")))return f_LoadRegTypeLib;
  if(ordinal==77||(name&&equal8(name,"SafeArrayGetVartype")))return f_SafeArrayGetVartype;
  if(ordinal==44||(name&&equal8(name,"SafeArraySetRecordInfo")))return f_SafeArraySetRecordInfo;
  if(ordinal==41||(name&&equal8(name,"SafeArrayAllocDescriptorEx")))return f_SafeArrayAllocDescriptorEx;
