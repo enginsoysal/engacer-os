@@ -7,7 +7,7 @@
 
 - [Download, verify and install](install-m1411.md)
 - [Original MSI and EXE installer walkthrough](windows-m148.md)
-- [First day](first-day-m148.md)
+- [First day with screenshots](use-m1411.md)
 - [Current supported behavior and limits](../roadmap/status.md)
 - [Release scope and checksums](../releases/m1411-v0.14.11.md)
 - [Build your distribution](distributions.md)

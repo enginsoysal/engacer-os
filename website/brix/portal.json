@@ -49,11 +49,11 @@
     {
       "id": "use",
       "title": "Use Engacer OS",
-      "description": "Find apps, manage windows and work with your files.",
+      "description": "Open apps, organize files and change your desktop with illustrated walkthroughs.",
       "items": [
         [
-          "docs/handbook/first-day-m148.md",
-          "Start your first day with the finished desktop"
+          "docs/handbook/use-m1411.md",
+          "Use the M14.11 desktop with screenshots"
         ],
         [
           "docs/handbook/desktop-m135.md",
