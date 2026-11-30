@@ -141,27 +141,44 @@ static uint64_t address141(uint32_t size){uint64_t at=ARENA141;for(unsigned pass
 #include "tls142.inc"
 static void attach141(unsigned index){module141*m=modules141+index;if(!m->state||m->attached)return;m->attached=1;for(unsigned i=0;i<MODULES141;++i)if(m->dependencies&(UINT32_C(1)<<i))attach141(i);tls_notify_impl142(m,1);if(m->dll&&m->entry){if(!((int(MS*)(void*,unsigned,void*))(m->base+m->entry))(m->base,1,0))fail8("The Windows DLL rejected process attachment.");}m->sequence=++sequence141;}
 #ifdef ENGINE_M14
-/* A CLR header describes metadata and entry-point semantics, not a native entry. */
-static unsigned managed_image1411(int file,uint64_t length,uint32_t image_size,uint32_t rva,uint32_t bytes,
-                              const uint8_t sections[32][40],unsigned count){
- enum { CLR_HEADER_BYTES=72 };
- uint8_t header[CLR_HEADER_BYTES];
- if(!rva&&!bytes)return 0;
- if(!rva||bytes<sizeof(header))fail8("The Windows CLR directory is invalid.");
+/* Translate an RVA only when the requested bytes are present in a section. */
+static int managed_file_offset1411(uint32_t rva,uint32_t bytes,
+                                  const uint8_t sections[32][40],unsigned count,uint64_t *offset){
  for(unsigned i=0;i<count;++i){
   const uint8_t *section=sections[i];
   uint32_t base=u32(section+12),raw=u32(section+16);
-  if(rva<base||!range141(rva-base,bytes,raw))continue;
-  read141(file,length,(uint64_t)u32(section+20)+(rva-base),header,sizeof(header));
-  if(u32(header)<sizeof(header)||u32(header)>bytes||!u32(header+8)||!u32(header+12)||
-     !range141(u32(header+8),u32(header+12),image_size))
-   fail8("The Windows CLR header is invalid.");
-  if(close8(file))fail8("The Windows image could not be closed.");
-  if(!inspect141)return 1;
-  print8("Inspection only: CLR header present. Use runtime configuration and activation evidence to identify the required runtime. No app code was executed.\n");
-  exit8(0);
+  if(rva>=base&&range141(rva-base,bytes,raw)){
+   *offset=(uint64_t)u32(section+20)+(rva-base);
+   return 1;
+  }
  }
- fail8("The Windows CLR directory is not backed by a file section.");
+ return 0;
+}
+static unsigned managed_image1411(int file,uint64_t length,uint32_t image_size,uint32_t rva,uint32_t bytes,
+                              const uint8_t sections[32][40],unsigned count,unsigned native_layout){
+ uint8_t header[72];
+ if(!rva&&!bytes)return 0;
+ if(!rva||bytes<sizeof(header))fail8("The Windows CLR directory is invalid.");
+ uint64_t offset;
+ if(!managed_file_offset1411(rva,bytes,sections,count,&offset))
+  fail8("The Windows CLR directory is not backed by a file section.");
+ read141(file,length,offset,header,sizeof(header));
+ if(u32(header)<sizeof(header)||u32(header)>bytes||!u32(header+8)||!u32(header+12)||
+    !range141(u32(header+8),u32(header+12),image_size))
+  fail8("The Windows CLR header is invalid.");
+ if(!inspect141&&native_layout){
+  uint32_t native_rva=u32(header+64),native_bytes=u32(header+68);
+  uint8_t signature[4];
+  if(native_rva&&native_bytes>=16&&range141(native_rva,native_bytes,image_size)&&
+     managed_file_offset1411(native_rva,native_bytes,sections,count,&offset)){
+   read141(file,length,offset,signature,sizeof(signature));
+   if(u32(signature)==0x00525452u)return 0;
+  }
+ }
+ if(close8(file))fail8("The Windows image could not be closed.");
+ if(!inspect141)return 1;
+ print8("Inspection only: CLR header present. Use runtime configuration and activation evidence to identify the required runtime. No app code was executed.\n");
+ exit8(0);
 }
 #endif
 
@@ -185,7 +202,12 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
  read141(file,info.size,(uint64_t)offset+24+options,sections,number*40);
 #ifdef ENGINE_M14
- if(managed_image1411(file,info.size,size,u32(optional+224),u32(optional+228),sections,number)){
+ /* An app runtime can load an entryless ReadyToRun DLL as a relocated native
+    image. CLR activation remains with the runtime that requested the DLL. */
+ unsigned native_layout=index&&external&&(u16(header+22)&0x2000)&&!entry&&
+                        !u32(optional+120)&&!u32(optional+184)&&!u32(optional+216);
+ if(managed_image1411(file,info.size,size,u32(optional+224),u32(optional+228),
+                      sections,number,native_layout)){
   if(index&&error){*error=50;return 0;}
   fail8("This Windows image requires CLR activation, which is not available.");
  }
