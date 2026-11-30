@@ -14,6 +14,42 @@ returns to the regular Start view.
 
 ![The category page in Start customization](images/m1411/shell-start-categories.png)
 
+## Switch, minimize and close windows from the taskbar
+
+Select an app on the taskbar. An active single window minimizes when
+selected again. Select its button to restore it. When one app has
+multiple windows, the same button opens a numbered chooser. Choose
+the window by its title. Right-click the app for commands applicable
+to its current windows, including minimizing or closing.
+
+![Files minimized from its taskbar button](images/m1411/taskbar-files-minimized.png)
+
+![Files restored using the same button](images/m1411/taskbar-files-restored.png)
+
+![One Files group offers two windows by title](images/m1411/taskbar-window-chooser.png)
+
+![Files taskbar group context menu](images/m1411/taskbar-files-context.png)
+
+Closing Text Editor with unsaved edits opens a review. **Keep editing**
+returns to the same text. With a file picker open, minimizing or closing
+its owning window can be unavailable until you finish the picker.
+
+![Taskbar close opens the unsaved document review](images/m1411/taskbar-editor-close-review.png)
+
+![The edit remains after choosing Keep editing](images/m1411/taskbar-editor-kept.png)
+
+![Taskbar commands while the Text Editor file picker is active](images/m1411/taskbar-picker-protects-window.png)
+
+### Change the order of taskbar pins
+
+Open **Start**, choose **Customize**, then **Taskbar**. Select a pinned
+app and use **Up** or **Down** to reorder it. The taskbar uses the new
+order. You can also use its pin management controls to remove a shortcut.
+
+![Taskbar pin order before the change](images/m1411/taskbar-customize.png)
+
+![The changed order in customization and the taskbar](images/m1411/taskbar-reordered.png)
+
 ## Open the system tray
 
 Press **Windows+A** or use a system icon on the right of the taskbar.

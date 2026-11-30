@@ -1,0 +1,43 @@
+{
+  "build_id": "c7091f17f8da3d2a94b5fb678d8aa5e5",
+  "iso_sha256": "7ef58422176687dac5ee9d991e0cf1f092c8685bae3d585c60fbc16a674e2026",
+  "fixture_sha256": "858a70146552b8fc3426aaee717fc86a04726ec00f1f2e2be69cba4d1b907e0d",
+  "captures": {
+    "taskbar-files-minimized": {
+      "screenshot": "taskbar-files-minimized.png",
+      "sha256": "603e81a7502c827f8e4bc63fed64b50b932af5ae904ae2ac9dd347a2d9f44f8b"
+    },
+    "taskbar-files-restored": {
+      "screenshot": "taskbar-files-restored.png",
+      "sha256": "ae5d23bfddfb5a4d8ab54b8edd96acb7226fb2b6fc487b4fb91bf57ba39181a6"
+    },
+    "taskbar-window-chooser": {
+      "screenshot": "taskbar-window-chooser.png",
+      "sha256": "7cb9d4376b6dedc10bc02c896c09d2c22d59b9c5bc008706be604323cd248b36"
+    },
+    "taskbar-files-context": {
+      "screenshot": "taskbar-files-context.png",
+      "sha256": "2fce327b7b0da18a0b319058d40ce20aeeab8c789f1e365cd40dabd380b0f7d1"
+    },
+    "taskbar-editor-close-review": {
+      "screenshot": "taskbar-editor-close-review.png",
+      "sha256": "cbcaeedc463c36bfee9417ab3c725c83cb5b1b5066325b0bf3ef6dbddc12d871"
+    },
+    "taskbar-editor-kept": {
+      "screenshot": "taskbar-editor-kept.png",
+      "sha256": "f67d552e683d1291d06122a6077565643d1300b366b1b7951cae4fd3f3302987"
+    },
+    "taskbar-picker-protects-window": {
+      "screenshot": "taskbar-picker-protects-window.png",
+      "sha256": "969e81e974b3482c9541e9a5db924685f5569fbbc0bcae8b09bc80f06458650b"
+    },
+    "taskbar-customize": {
+      "screenshot": "taskbar-customize.png",
+      "sha256": "9cc251ffc93355e5bd9fa997dd7d21d0256d03a066d18798494cd467bf2cd3ce"
+    },
+    "taskbar-reordered": {
+      "screenshot": "taskbar-reordered.png",
+      "sha256": "bab2fcb19c50def64e5c5b196e397c40e9cd663322d2bc655c431aedb8839503"
+    }
+  }
+}
