@@ -43,7 +43,8 @@ def runtime(work, tools, common):
         if not source.is_file():
             raise ValueError('M8 is not release-ready: missing runtime implementation ' + name)
         obj = work / ('windows8-' + name + '.o')
-        command([tools['clang'], '--target=x86_64-unknown-none-elf', *common,
+        optimize = ['-Os'] if name == 'api' and '-DENGINE_M14' in common else []
+        command([tools['clang'], '--target=x86_64-unknown-none-elf', *common, *optimize,
                  '-mcmodel=large', '-fno-pic', '-fno-pie', '-fno-asynchronous-unwind-tables',
                  '-DMSPACK_NO_DEFAULT_SYSTEM', '-DSIZEOF_OFF_T=8', '-DDEBUG=0',
                  '-I', ROOT / 'third_party/libmspack-port', '-I', ROOT / 'third_party/libmspack',
