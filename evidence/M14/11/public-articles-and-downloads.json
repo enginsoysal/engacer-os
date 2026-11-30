@@ -1,0 +1,17 @@
+{
+  "stage": "M14.11",
+  "passed": false,
+  "source_commit": "596c82d9618fc408b6f146e885575e3d9dec9c1a",
+  "website_sync_run": "https://github.com/enginsoysal/engacer-os/actions/runs/46500016999",
+  "article_sync_passed": true,
+  "public_downloads_passed": true,
+  "public_download_iso": "https://github.com/enginsoysal/engacer-os/releases/download/m1411-v0.14.11/EngacerOS-M14STAGE11.iso",
+  "public_download_vmware": "https://github.com/enginsoysal/engacer-os/releases/download/m1411-v0.14.11/EngacerOS-M14STAGE11-VMware.zip",
+  "public_articles_http_200": [
+    "/blog/docs-milestones-m14-11",
+    "/blog/docs-handbook-install-m1411",
+    "/blog/docs-releases-m1411-v0-14-11"
+  ],
+  "homepage_save_verified": false,
+  "status": "public_articles_and_downloads_verified_homepage_pending"
+}
