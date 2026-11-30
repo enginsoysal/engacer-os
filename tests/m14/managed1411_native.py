@@ -202,7 +202,8 @@ def provision_modern_runtime(volume, root, payload, version, crt):
     for item in sorted(framework.iterdir()):
         if item.is_file() and len(item.name) <= 63:
             volume.put(root + "/" + item.relative_to(payload).as_posix(), item.read_bytes())
-    volume.put(root + "/DotnetProbe.exe", (payload / "DotnetProbe.exe").read_bytes())
+    for filename in ("DotnetProbe.exe", "helper32.exe"):
+        volume.put(root + "/" + filename, (payload / filename).read_bytes())
 
 
 def main():
@@ -526,6 +527,7 @@ def main():
             console = action(guest, pointer, 54011, 37)
             assert "M1411_MODERN_DOTNET_PASS" in console, console
             assert "Mapped original image: PrivateNative.dll " in console, console
+            assert "M1410_NATIVE_I386_THUNK_PASS" in console, console
             return console
 
         volume = StoppedDisk(disk, volume_lib)
@@ -558,7 +560,8 @@ def main():
                 payload = modern / "payload"
                 assert proof["passed"] and proof["build_id"] == meta["build_id"]
                 for filename, key in (("DotnetProbe.exe", "apphost_sha256"),
-                                      ("PrivateNative.dll", "private_native_sha256")):
+                                      ("PrivateNative.dll", "private_native_sha256"),
+                                      ("helper32.exe", "x86_helper_sha256")):
                     assert hashlib.sha256((payload / filename).read_bytes()).hexdigest() == proof[key]
                 crt = tuple(Path(os.environ["WINDIR"]) / "System32" / name
                             for name in proof["crt_sha256"])

@@ -7,6 +7,7 @@ import shutil
 import subprocess
 
 from managed1411_native import ROOT, StoppedDisk, c, clone, library, output, t, ui
+from x86_build1410 import build as build_x86
 
 
 def main():
@@ -23,25 +24,39 @@ def main():
         '</PropertyGroup></Project>', encoding="utf-8")
     (project / "Program.cs").write_text(
         'using System.Runtime.InteropServices;\n'
-        'int answer = PrivateAnswer();\n'
+        'string helper = System.IO.Path.Combine(System.AppContext.BaseDirectory, "helper32.exe");\n'
+        'int answer = PrivateAnswer(helper);\n'
         'if (answer != 37) return 1;\n'
         'System.Console.WriteLine("M1411_MODERN_DOTNET_PASS"); return answer;\n'
-        '[DllImport("PrivateNative.dll", ExactSpelling = true)]\n'
-        'static extern int PrivateAnswer();\n', encoding="utf-8")
+        '[DllImport("PrivateNative.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]\n'
+        'static extern int PrivateAnswer(string helper);\n', encoding="utf-8")
     subprocess.run(["dotnet", "publish", str(project), "--no-self-contained", "-o", str(payload)],
                    check=True)
     native_source = project / "PrivateNative.c"
     native_object = project / "PrivateNative.obj"
     native_dll = payload / "PrivateNative.dll"
     native_source.write_text(
-        'static int answer = 37;\n'
-        'static int *volatile private_value = &answer;\n'
-        '__declspec(dllexport) int PrivateAnswer(void) { return *private_value; }\n',
+        (Path(__file__).with_name("x86_parent1410.c").read_text().split("static void run(", 1)[0]
+         + 'static int answer = 37;\n'
+         + 'static int *volatile private_value = &answer;\n'
+         + '__declspec(dllexport) int PrivateAnswer(const W *helper) {\n'
+         + ' Startup startup; Process process; unsigned status;\n'
+         + ' for(unsigned i=0;i<sizeof(startup);++i)((volatile char*)&startup)[i]=0;\n'
+         + ' startup.size=sizeof(startup);\n'
+         + ' if(!CreateProcessW(helper,0,0,0,0,0,0,0,&startup,&process))return 2;\n'
+         + ' int success=WaitForSingleObject(process.process,30000)==0 &&\n'
+         + '  GetExitCodeProcess(process.process,&status) && status==0;\n'
+         + ' CloseHandle(process.thread); CloseHandle(process.process);\n'
+         + ' return success?*private_value:3;\n'
+         + '}\n'),
         encoding="utf-8")
     subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-c",
                     str(native_source), "-o", str(native_object)], check=True)
+    helper_build = build_x86()
+    helper = payload / "helper32.exe"
+    shutil.copyfile(helper_build / helper.name, helper)
     subprocess.run(["lld-link", "/dll", "/noentry", "/nodefaultlib", "/timestamp:0",
-                    f"/out:{native_dll}", str(native_object)], check=True)
+                    f"/out:{native_dll}", str(native_object), str(helper_build / "kernel32-x64.lib")], check=True)
 
     dotnet = Path(shutil.which("dotnet")).parent
     framework_root = dotnet / "shared/Microsoft.NETCore.App"
@@ -98,6 +113,7 @@ def main():
         for item in sorted(framework.iterdir()):
             if item.is_file() and len(item.name) <= 63:
                 disk_volume.put(root + "/" + item.relative_to(payload).as_posix(), item.read_bytes())
+        disk_volume.put(root + "/" + helper.name, helper.read_bytes())
         disk_volume.put(root + "/7z.exe", (payload / "DotnetProbe.exe").read_bytes())
     finally:
         disk_volume.close()
@@ -117,6 +133,7 @@ def main():
         "iso_sha256": baseline["iso_sha256"],
         "framework_version": version,
         "apphost_sha256": hashlib.sha256((payload / "DotnetProbe.exe").read_bytes()).hexdigest(),
+        "x86_helper_sha256": hashlib.sha256(helper.read_bytes()).hexdigest(),
         "private_native_sha256": hashlib.sha256(native_dll.read_bytes()).hexdigest(),
         "hostfxr_sha256": hashlib.sha256(host.read_bytes()).hexdigest(),
         "crt_sha256": {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in crt},
