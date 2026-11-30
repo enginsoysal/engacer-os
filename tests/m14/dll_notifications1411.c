@@ -1592,6 +1592,69 @@ static void check_local_com_registration(Handle ole){
         ExitProcess(471);
 }
 
+static void check_broker_pair(int persisted,int owns_apartment){
+    Handle ole=LoadLibraryA("ole32.dll"),advapi=LoadLibraryA("advapi32.dll"),key=0;
+    int (*initialize)(void *,unsigned)=GetProcAddress(ole,"CoInitializeEx");
+    void (*uninitialize)(void)=GetProcAddress(ole,"CoUninitialize");
+    int (*create)(const void *,void *,unsigned,const void *,void **)=GetProcAddress(ole,"CoCreateInstance");
+    int (*reg_create)(Handle,const uint16_t *,unsigned,void *,unsigned,unsigned,void *,Handle *,unsigned *)=
+        GetProcAddress(advapi,"RegCreateKeyExW");
+    int (*reg_set)(Handle,const uint16_t *,unsigned,unsigned,const void *,unsigned)=
+        GetProcAddress(advapi,"RegSetValueExW");
+    int (*reg_close)(Handle)=GetProcAddress(advapi,"RegCloseKey");
+    static const uint8_t iid[16]={0x13},other_iid[16]={0x14};
+    static const uint16_t server[]=u"com-server.exe",dll[]=u"ComFixture.dll",both[]=u"Both";
+    static const uint16_t marshal_key[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
+    void *object=0;
+    if(!initialize||!uninitialize||!create||!reg_create||!reg_set||!reg_close||(owns_apartment&&initialize(0,2)<0))
+        ExitProcess(478);
+    uint16_t directory[260],command[264],marshal_path[260];
+    unsigned length=GetModuleFileNameW(0,directory,260);
+    if(!length||length>=260)ExitProcess(479);
+    while(length&&directory[length-1]!=92)--length;
+    if(!length||length+16>=260)ExitProcess(479);
+    command[0]=34;
+    for(unsigned n=0;n<length;++n){
+        command[n+1]=directory[n];
+        marshal_path[n]=directory[n];
+    }
+    unsigned units=sizeof(server)/sizeof(*server)-1;
+    for(unsigned n=0;n<units;++n)command[length+n+1]=server[n];
+    command[length+units+1]=34;
+    command[length+units+2]=0;
+    for(unsigned n=0;n<sizeof(dll)/sizeof(*dll);++n)marshal_path[length+n]=dll[n];
+    if(!persisted&&(reg_create(0x80000001u,marshal_key,0,0,0,2,0,&key,0)||
+       reg_set(key,u"",0,1,marshal_path,(length+sizeof(dll)/sizeof(*dll))*2)||
+       reg_set(key,u"ThreadingModel",0,1,both,sizeof(both))||reg_close(key)))ExitProcess(480);
+    static const uint16_t local_key[]=u"Software\\Classes\\CLSID\\{00000088-0000-0000-0000-000000000000}\\LocalServer32";
+    static const uint8_t local_clsid[16]={0x88};
+    if(!persisted&&(create(local_clsid,0,4,iid,&object)!=(int)0x80040154u||object||
+       reg_create(0x80000001u,local_key,0,0,0,2,0,&key,0)))ExitProcess(473);
+    if(!persisted){
+        static const uint16_t foreign[]=u"\"C:\\Users\\Owner\\Downloads\\foreign.exe\"";
+        command[length+1]='x';
+        if(reg_set(key,u"",0,1,command,(length+units+3)*2)||
+           create(local_clsid,0,4,iid,&object)!=(int)0x80070002u||object||
+           reg_set(key,u"",0,1,foreign,sizeof(foreign))||
+           create(local_clsid,0,4,iid,&object)!=(int)0x80070005u||object)ExitProcess(477);
+        command[length+1]=server[0];
+        if(reg_set(key,u"",0,1,command,(length+units+3)*2)||reg_close(key))ExitProcess(473);
+    }
+    if(create(local_clsid,0,4,other_iid,&object)!=(int)0x80004002u||object)
+        ExitProcess(477);
+    for(unsigned attempt=0;attempt<2;++attempt){
+        if(create(local_clsid,0,4,iid,&object)||!object)ExitProcess(474);
+        const void *const *methods=*(const void *const **)object;
+        if(((unsigned (*)(void *))methods[3])(object)!=0x1411||
+           ((unsigned (*)(void *))methods[2])(object))ExitProcess(475);
+    }
+    static const char broker_pass[]="M1411_LOCAL_COM_BROKER_PASS\n";
+    unsigned broker_bytes=0;
+    if(!WriteFile(GetStdHandle(-11),broker_pass,sizeof(broker_pass)-1,&broker_bytes,0)||
+       broker_bytes!=sizeof(broker_pass)-1)ExitProcess(476);
+    if(owns_apartment)uninitialize();
+}
+
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -1758,32 +1821,7 @@ static void check_private_com(void){
        ((unsigned (*)(void *))enum_methods[2])(enumerator))ExitProcess(388);
     ((unsigned (*)(void *))context_methods[2])(thread_interface);
     ((unsigned (*)(void *))context_methods[2])(again);
-    static const uint16_t local_key[]=u"Software\\Classes\\CLSID\\{00000088-0000-0000-0000-000000000000}\\LocalServer32";
-    static const uint16_t local_command[]=u"\"C:\\Program Files\\7-Zip\\com-server.exe\"";
-    static const uint8_t local_clsid[16]={0x88};
-    if(reg_create(0x80000001u,local_key,0,0,0,2,0,&key,0)||
-       reg_set(key,u"",0,1,local_command,sizeof(local_command))||reg_close(key))
-        ExitProcess(473);
-    static const uint16_t local_missing[]=u"\"C:\\Program Files\\7-Zip\\missing-com.exe\"";
-    static const uint16_t local_foreign[]=u"\"C:\\Users\\Owner\\Downloads\\foreign.exe\"";
-    if(reg_create(0x80000001u,local_key,0,0,0,2,0,&key,0)||
-       reg_set(key,u"",0,1,local_missing,sizeof(local_missing))||
-       create(local_clsid,0,4,iid,&object)!=(int)0x80070002u||object||
-       reg_set(key,u"",0,1,local_foreign,sizeof(local_foreign))||
-       create(local_clsid,0,4,iid,&object)!=(int)0x80070005u||object||
-       reg_set(key,u"",0,1,local_command,sizeof(local_command))||reg_close(key)||
-       create(local_clsid,0,4,other_iid,&object)!=(int)0x80004002u||object)
-        ExitProcess(477);
-    for(unsigned attempt=0;attempt<2;++attempt){
-        if(create(local_clsid,0,4,iid,&object)||!object)ExitProcess(474);
-        methods=*(const void *const **)object;
-        if(((unsigned (*)(void *))methods[3])(object)!=0x1411||
-           ((unsigned (*)(void *))methods[2])(object))ExitProcess(475);
-    }
-    static const char broker_pass[]="M1411_LOCAL_COM_BROKER_PASS\n";
-    unsigned broker_bytes=0;
-    if(!WriteFile(GetStdHandle(-11),broker_pass,sizeof(broker_pass)-1,&broker_bytes,0)||
-       broker_bytes!=sizeof(broker_pass)-1)ExitProcess(476);
+    check_broker_pair(0,0);
     check_custom_marshal(ole);
     check_free_marshal(ole,initialize,uninitialize);
     uninitialize();
@@ -2325,6 +2363,7 @@ void entry(void) {
     int service_mode=service_client_mode();
     if(service_mode){
         check_service_registration(service_mode==2);
+        check_broker_pair(service_mode==2,1);
         ExitProcess(0);
     }
     check_top_level_filter();

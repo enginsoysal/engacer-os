@@ -533,6 +533,7 @@ def main():
             console = action(guest, pointer, 54011)
             assert console.count("M1411_PRIVATE_SCM_DISPATCH_PASS") == 2, console
             assert "M1411_PRIVATE_SCM_REGISTRATION_PASS" in console, console
+            assert "M1411_LOCAL_COM_BROKER_PASS" in console, console
             return console
 
         def run_second(guest, pointer):
@@ -572,8 +573,9 @@ def main():
         try:
             volume.put(product + "/framework-probe.exe", registry_probe)
             for root in (product, second):
-                for leaf in ("service-probe.exe", "service-client.exe", "service-reopen.exe"):
+                for leaf in ("service-probe.exe", "service-client.exe", "service-reopen.exe", "com-server.exe"):
                     volume.put(root + "/" + leaf, notify_app)
+                volume.put(root + "/ComFixture.dll", notify_dll)
             if mixed_pair:
                 modern = stage / "modern-dotnet"
                 proof = json.loads((modern / "results.json").read_text(encoding="utf-8"))
