@@ -38,6 +38,26 @@ Select **Downloads** in the sidebar to inspect the copy.
 
 ![The USB file is present in native Downloads](images/m1411/usb-copy-in-downloads.png)
 
+## Export a file to USB
+
+In a native folder, right-click one of your files and choose **Copy to
+USB...**. Choose the supported drive, then select a destination folder
+on it. Choose **Copy here** and wait for confirmation. Export creates
+a new file. If the destination already contains the name, choose a
+different folder or rename the native file before trying again.
+
+The test copied Welcome.txt to the USB root and independently verified
+its bytes with a separate FAT reader after ejecting the device. It also
+verified the original USB sample remained intact.
+
+![Native file context menu with Copy to USB](images/m1411/usb-export-menu.png)
+
+![USB drive selection for the export](images/m1411/usb-export-destination.png)
+
+![Destination ready for the USB copy](images/m1411/usb-export-ready.png)
+
+![Files reports the completed export](images/m1411/usb-export-completed.png)
+
 ## Eject and disconnect
 
 Finish any transfer, then choose **Eject**. Wait for the safe-to-remove

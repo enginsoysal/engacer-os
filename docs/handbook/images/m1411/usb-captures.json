@@ -5,39 +5,55 @@
   "captures": {
     "usb-hardware-inventory": {
       "screenshot": "usb-hardware-inventory.png",
-      "sha256": "c66d4649399b3dd43db5e4ccd29bd5321c5ccde3b8c866e8485d6c13672183c9"
+      "sha256": "5f023adc617efda26cdd90d980736d6e0c74f45a39ea5972a8f44141a4fe354b"
     },
     "usb-before-attach": {
       "screenshot": "usb-before-attach.png",
-      "sha256": "389e47d0dfedf0cfd9343b3e02cb1041f897d85cb98695671f2128a41caf3394"
+      "sha256": "e6ea2d4f857d48c75d5916d8d6d681100367e6c5ad6e5ee6e6bd32d659ffb406"
     },
     "usb-after-attach": {
       "screenshot": "usb-after-attach.png",
-      "sha256": "5aa7487c554dbac9b186cba70411c281566edb455f5bb4f2724b4a5c5af7b8b2"
+      "sha256": "9114320552518c1b565cc55dfe4eaae831f489dedc978e85320b7da3f85b7345"
     },
     "usb-mounted-files": {
       "screenshot": "usb-mounted-files.png",
-      "sha256": "46eba62b9b07bdc103834604749f32b12bae99fce5910b3995152ac8639937c4"
+      "sha256": "fc9a1e852dec4c860ca908613be7e997b25820583be7ee36636e8e699a905b9b"
     },
     "usb-file-selected": {
       "screenshot": "usb-file-selected.png",
-      "sha256": "682b63d70df5b083ae3e23e41e24cb848ef064d3827fc24954544300232fe716"
+      "sha256": "918e3cf36d0ecea63970a06380c3ab15fd498e322fe8bd8c9bce73b055034750"
     },
     "usb-file-copied": {
       "screenshot": "usb-file-copied.png",
-      "sha256": "1b8e8b60b11914b7c4ad901042f8f5e77be48f3b6d5ccafd7a7a6d99a5ed0770"
+      "sha256": "1a890c03ff94db3467290aacd9de95fbb9032b91d3f2150d1b0a63cbe489252e"
+    },
+    "usb-export-menu": {
+      "screenshot": "usb-export-menu.png",
+      "sha256": "f4fbad2ff3b54d300c838014914bea9da0c82f5307fc270331e8693b8fe7a89f"
+    },
+    "usb-export-destination": {
+      "screenshot": "usb-export-destination.png",
+      "sha256": "23a1317863d2bd69b03a6b84808cc780a7be95491dce8014537df6ac88d610f4"
+    },
+    "usb-export-ready": {
+      "screenshot": "usb-export-ready.png",
+      "sha256": "f6afc0a8e067e2857506e4996bbeeb0a527c55e416001947e86ed8e2db60bee9"
+    },
+    "usb-export-completed": {
+      "screenshot": "usb-export-completed.png",
+      "sha256": "5213a6d2bf3537a8b4d49e5a48a9297907963b5a20bc30423e1cf5f2cdaf3765"
     },
     "usb-safe-to-unplug": {
       "screenshot": "usb-safe-to-unplug.png",
-      "sha256": "7c9c137c49cd5dac793212346108ba8a934678db292481e114bf691d836a1494"
+      "sha256": "fcc289e096e7286b63f310b613ab5dbfd91a6a40e4b80fd06a96fc076b6e3adf"
     },
     "usb-after-removal": {
       "screenshot": "usb-after-removal.png",
-      "sha256": "b4922c769d5031068a7b27f6a63756b84cdcda21c6b0f225ee03460a25807205"
+      "sha256": "41c92e95902812ae94eda24cf7c458be54b9cb662e5c83ad38988b81dcaa9976"
     },
     "usb-copy-in-downloads": {
       "screenshot": "usb-copy-in-downloads.png",
-      "sha256": "04ea0e821243bbae795521522ef1c6df43b70a87e5b83cc446b11018542567f1"
+      "sha256": "ac94deb3126257f3b991eac37d73f4914849a7786ac4c99774016e9d6f8724f9"
     }
   }
 }

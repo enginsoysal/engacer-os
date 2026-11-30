@@ -21,8 +21,11 @@ def main():
     work, disk, proof = clone(ui, source, "m1411-handbook-usb")
     sys.path.insert(0, str(ROOT / "tools/build"))
     from media import fat32
+    sys.path.insert(0, str(ROOT / "tools/local/m10-python"))
+    from pyfatfs.PyFatFS import PyFatFS
 
     payload = b"Engacer OS handbook removable-media sample.\n"
+    export_contents = ui.s.s.document(disk, "/Users/Owner/Documents/Welcome.txt")
     usb = work / "owned-usb.img"
     usb.write_bytes(fat32([(2, b"HANDBOOKTXT", payload)]))
     extra = ["-drive", f"if=none,id=handbook-usb,format=raw,file={usb}"]
@@ -76,6 +79,21 @@ def main():
         path = "/Users/Owner/Downloads/HANDBOOK.TXT"
         assert path in t.f.entries(guest)
 
+        pointer.desktop(94, True)
+        row = t.f.item(guest, pointer, "Welcome.txt")
+        pointer.desktop(row, True)
+        c.key(guest, "shift", "f10")
+        capture("usb-export-menu")
+        t.f.menu(guest, pointer, 18000 + row - 1000)
+        capture("usb-export-destination")
+        pointer.desktop(drive, True)
+        c.key(guest, "ret")
+        capture("usb-export-ready")
+        marker = len(guest.log())
+        pointer.desktop(21005, True)
+        guest.wait("M10_USB_FILE_EXPORTED", marker, timeout=90)
+        capture("usb-export-completed")
+
         marker = len(guest.log())
         pointer.desktop(21006, True)
         guest.wait("M10_USB_SAFE_TO_REMOVE", marker, timeout=90)
@@ -85,6 +103,9 @@ def main():
         capture("usb-copy-in-downloads", 95)
 
     assert ui.s.s.document(disk, path) == payload
+    with PyFatFS(str(usb), read_only=True, preserve_case=True) as fat:
+        assert fat.readbytes("/HANDBOOK.TXT") == payload
+        assert fat.readbytes("/Welcome.txt") == export_contents
 
 
 if __name__ == "__main__":
