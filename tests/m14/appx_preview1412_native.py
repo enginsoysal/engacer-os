@@ -62,9 +62,12 @@ def main():
     parser.add_argument("--interrupt-install", action="store_true")
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--interrupt-update", action="store_true")
+    parser.add_argument("--layout-update", action="store_true")
     args = parser.parse_args()
     if (args.remove or args.repair or args.interrupt_install or args.update) and not args.install:
         parser.error("Maintenance and interruption checks require --install")
+    if args.layout_update and not args.update:
+        parser.error("--layout-update requires --update")
     if args.interrupt_update and not args.update:
         parser.error("--interrupt-update requires --update")
     if args.interrupt_install and (args.remove or args.repair or args.update):
@@ -85,10 +88,12 @@ def main():
     packages = fixtures(work, profile_pins)
     if args.install:
         assert profile_pins, "Use the MSIX test distribution profile."
-        deployment = PINNED_PACKAGE.with_name("msix-private-desktop.msix")
+        deployment = PINNED_PACKAGE.with_name(
+            "msix-layout-base.msix" if args.layout_update else "msix-private-desktop.msix")
         packages.append(deployment)
     if args.update:
-        upgrade = PINNED_PACKAGE.with_name("msix-private-desktop-update.msix")
+        upgrade = PINNED_PACKAGE.with_name(
+            "msix-layout-update.msix" if args.layout_update else "msix-private-desktop-update.msix")
         packages.append(upgrade)
     hashes = {}
     volume = StoppedDisk(disk, library())
@@ -216,6 +221,15 @@ def main():
         assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native
         if args.update:
             registration_path = root + "/product.bin"
+            if args.layout_update:
+                old_path, new_path = root + "/Package/retired.bin", root + "/Package/Assets/new.bin"
+                user_path = root + "/Package/user-layout.txt"
+                assert ui.s.s.document(disk, old_path, 4096) == b"old owned file"
+                volume = StoppedDisk(disk, library())
+                try:
+                    volume.put(user_path, b"Keep user data through the MSIX update.")
+                finally:
+                    volume.close()
             prior = ui.s.s.document(disk, registration_path, 512 * 1024)
             assert prior[752:760] == b"1.0.0.0" + bytes(1)
             generation = struct.unpack_from("<Q", prior, 920)[0]
@@ -249,6 +263,8 @@ def main():
                     assert ui.s.s.document(disk, registration_path, 512 * 1024) == prior
                     assert ui.s.s.document(disk, root + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == cache
                     assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native
+                    if args.layout_update:
+                        assert ui.s.s.document(disk, old_path, 4096) == b"old owned file"
             updated = ui.s.s.document(disk, registration_path, 512 * 1024)
             assert updated[752:760] == b"1.1.0.0" + bytes(1)
             assert struct.unpack_from("<Q", updated, 920)[0] == generation
@@ -261,6 +277,9 @@ def main():
             assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == upgraded_exe
             native = upgraded_exe
             report.update(updated_msix_and_retained_generation=True, updated_private_cache_matches=True)
+            if args.layout_update:
+                assert ui.s.s.document(disk, new_path, 4096) == b"new owned file"
+                assert ui.s.s.document(disk, user_path, 4096) == b"Keep user data through the MSIX update."
             if args.interrupt_update:
                 report["interrupted_update_kept_old_bundle_and_retried_after_restart"] = True
         document_data = b"Keep these user notes when removing the MSIX app."
@@ -289,6 +308,9 @@ def main():
             t.launch(guest, pointer, "windows apps", 19)
             pointer.desktop(12208, True)
             entries = f.entries(guest)
+            if args.layout_update:
+                assert old_path not in entries and new_path in entries and user_path in entries
+                report.update(added_and_retired_owned_msix_files=True, preserved_untracked_bundle_file=True)
             roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
                             and path.count("/") == 3), key=lambda path: entries[path]["index"])
             pointer.desktop(12200 + roots.index(root), True)
@@ -332,7 +354,7 @@ def main():
         assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
         report.update(removed_app_and_private_cache_after_restart=True,
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
-    out = STAGE / ("appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
