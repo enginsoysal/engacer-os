@@ -13,6 +13,9 @@ msi8_blob msi8_stream(const char*,unsigned);
 msi8_blob msi8_substorage_stream1412(const char*,const char*,unsigned);
 unsigned msi8_package_x641412(void);
 unsigned msi8_patch_target1412(const char *product);
+typedef struct {char name[32];} msi8_transform1412;
+/* A successful list preserves the authored order. On failure count is zero. */
+unsigned msi8_patch_transforms1412(msi8_transform1412*,unsigned,unsigned*);
 msi8_table msi8_table_open(const char*);
 const char *msi8_string(unsigned);
 const char *msi8_text(const msi8_table*,unsigned,unsigned);

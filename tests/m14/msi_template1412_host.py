@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 source = (ROOT / "user/windows8/msi_db.c").read_text(encoding="utf-8")
 readers = source[source.index("static uint16_t u16db8"):source.index("static void require8")]
 parser = source[source.index("static unsigned template_character1412"):
-                source.index("unsigned msi8_package_x641412")]
+                source.index("static unsigned column_width8")]
 directory = source[source.index("static const char alphabet8"):source.index("static unsigned template_character1412")]
 runner = r'''
 #ifdef _WIN32
@@ -23,15 +23,24 @@ runner = r'''
 '''
 fixture_directory = r'''
 #define FREE8 UINT32_MAX
-static uint8_t entries[5][128], membership[1];
+static uint8_t entries[7][128], membership[1];
 static uint8_t *directory8 = entries[0], *root_entries8 = membership;
 static unsigned directory_size8 = sizeof(entries);
 typedef struct { uint8_t *data; unsigned size; } msi8_blob;
+typedef struct { char name[32]; } msi8_transform1412;
+static uint8_t *summary_data;
+static unsigned summary_size;
 #define alloc8 malloc
 #define free8 free
 #define equal8(a,b) (!strcmp((a),(b)))
 static msi8_blob chain8(unsigned start, unsigned bytes, unsigned mini) {
     assert(mini && start < sizeof(entries)/sizeof(*entries));
+    if (start == 6) {
+        uint8_t *copy = malloc(summary_size);
+        assert(copy);
+        memcpy(copy, summary_data, summary_size);
+        return (msi8_blob){copy, summary_size};
+    }
     return (msi8_blob){entries[start], bytes};
 }
 static void make_entry(unsigned id, unsigned type, const char *name) {
@@ -61,6 +70,16 @@ int main(int argc, char **argv) {
     make_entry(4, 2, "Unlinked");
     link_entry(1, 72, 3);
     link_entry(1, 76, 2);
+    make_entry(5, 1, "#Transform");
+    make_entry(6, 2, "\005SummaryInformation");
+    link_entry(3, 72, 5);
+    link_entry(5, 72, 6);
+    static const uint8_t clsid[] = {0x86,0x10,0x0c,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+    for (unsigned i = 0; i < 7; ++i) {
+        if (i != 0 && i != 1 && i != 5) continue;
+        memcpy(entries[i] + 80, clsid, sizeof(clsid));
+        if (i) entries[i][80] = 0x82;
+    }
     index_entry8(membership, 1, 0);
     assert(msi8_stream("SameName", 0).data == entries[3]);
     assert(!msi8_stream("Unlinked", 0).data);
@@ -73,6 +92,24 @@ int main(int argc, char **argv) {
     uint8_t bytes[1024];
     unsigned size = (unsigned)fread(bytes, 1, sizeof(bytes), input);
     assert(feof(input) && fclose(input) == 0);
+    if (argc == 4 && !strcmp(argv[3], "--transforms")) {
+        summary_data = bytes;
+        summary_size = size;
+        msi8_transform1412 transforms[2];
+        unsigned count = 99;
+        unsigned status = msi8_patch_transforms1412(transforms, 2, &count);
+        assert(status == strtoul(argv[2], NULL, 10));
+        if (status) assert(!count);
+        else {
+            assert(count == 2);
+            assert(!strcmp(transforms[0].name, "Transform"));
+            assert(!strcmp(transforms[1].name, "#Transform"));
+            assert(msi8_patch_transforms1412(transforms, 1, &count) == 122 && !count);
+            entries[5][80] = 0;
+            assert(msi8_patch_transforms1412(transforms, 2, &count) == 13 && !count);
+        }
+        return 0;
+    }
     unsigned status = argc == 4 ? patch_target1412(bytes, size, argv[3]) : template_x641412(bytes, size);
     assert(status == strtoul(argv[2], NULL, 10));
     return 0;
@@ -80,12 +117,12 @@ int main(int argc, char **argv) {
 '''
 
 
-def summary(template, codepage=1252):
+def summary(template, codepage=1252, property_id=7):
     text = (template + "\0").encode("utf-16le" if codepage == 1200 else "ascii")
     header = struct.pack("<HHI16sI16sI", 0xFFFE, 0, 0, bytes(16), 1,
                          bytes.fromhex("e0859ff2f94f6810ab9108002b27b3d9"), 48)
     padded = (len(text) + 3) & ~3
-    properties = struct.pack("<10I", 40 + padded, 2, 1, 24, 7, 32, 2,
+    properties = struct.pack("<10I", 40 + padded, 2, 1, 24, property_id, 32, 2,
                              codepage, 30, len(text))
     return header + properties + text + bytes(padded - len(text))
 
@@ -94,7 +131,7 @@ with TemporaryDirectory() as work:
     code = Path(work) / "msi_template.c"
     binary = code.with_suffix(".exe")
     fixture = code.with_suffix(".bin")
-    code.write_text(runner + readers + parser + fixture_directory + directory + main, encoding="utf-8")
+    code.write_text(runner + readers + fixture_directory + directory + parser + main, encoding="utf-8")
     subprocess.run(["clang", "-std=c17", "-Wall", "-Wextra", "-Werror", "-I", str(ROOT / "include"), str(code), "-o", str(binary)], check=True)
     x64 = summary("x64;1033")
     bad_length = bytearray(x64)
@@ -123,3 +160,15 @@ with TemporaryDirectory() as work:
         fixture.write_bytes(summary(template, codepage))
         subprocess.run([str(binary), str(fixture), str(expected), target], check=True)
     print("MSP product targets passed for ANSI, Unicode, foreign and invalid codes")
+
+    for names, codepage, expected in [
+        (":Transform;:#Transform", 1252, 0),
+        ("Transform;#Transform", 1200, 0),
+        ("Transform;Missing", 1252, 13),
+        ("Transform;Transform", 1252, 13),
+        ("Transform;#Transform;", 1252, 13),
+        ("Transform", 1252, 13),
+    ]:
+        fixture.write_bytes(summary(names, codepage, property_id=8))
+        subprocess.run([str(binary), str(fixture), str(expected), "--transforms"], check=True)
+    print("MSP transform order and storage references passed")

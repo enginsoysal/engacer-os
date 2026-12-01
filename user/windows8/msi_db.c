@@ -188,11 +188,52 @@ unsigned msi8_package_x641412(void){
  if(summary.data)free8(summary.data);
  return status;
 }
+static unsigned installer_storage_class1412(const uint8_t *entry,unsigned kind){
+ static const uint8_t suffix[]={0x10,0x0c,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+ return entry&&entry[80]==kind&&!memcmp(entry+81,suffix,sizeof(suffix));
+}
+static unsigned patch_transforms1412(const uint8_t *data,unsigned bytes,
+                                     msi8_transform1412 *transforms,unsigned capacity,unsigned *count){
+ summary_string1412 property;
+ unsigned status=summary_string_read1412(data,bytes,8,&property);
+ if(status)return status;
+ unsigned end=property.length-1,at=0,used=0;
+ while(at<end){
+  if(used==capacity)return 122;
+  if(template_character1412(property.text,property.width,at)==':')++at;
+  char *name=transforms[used].name;
+  unsigned length=0;
+  while(at<end){
+   unsigned c=template_character1412(property.text,property.width,at++);
+   if(c==';')break;
+   if(c<32||c>126||c=='/'||c=='\\'||c==':'||length==sizeof(transforms[used].name)-1)return 13;
+   name[length++]=(char)c;
+  }
+  if(!length||(at==end&&template_character1412(property.text,property.width,at-1)==';'))return 13;
+  name[length]=0;
+  const uint8_t *entry=storage_entry8(root_entries8,name,1,0);
+  if(!installer_storage_class1412(entry,0x82))return 13;
+  for(unsigned i=0;i<used;++i)if(equal8(transforms[i].name,name))return 13;
+  ++used;
+ }
+ if(used<2)return 13;
+ *count=used;
+ return 0;
+}
 unsigned msi8_patch_target1412(const char *product){
- static const uint8_t patch_class[]={0x86,0x10,0x0c,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
- if(!directory8||memcmp(directory8+80,patch_class,sizeof(patch_class)))return 13;
+ if(!installer_storage_class1412(directory8,0x86))return 13;
  msi8_blob summary=msi8_stream("\005SummaryInformation",0);
  unsigned status=patch_target1412(summary.data,summary.size,product);
+ if(summary.data)free8(summary.data);
+ return status;
+}
+unsigned msi8_patch_transforms1412(msi8_transform1412 *transforms,unsigned capacity,unsigned *count){
+ if(!count)return 87;
+ *count=0;
+ if(!transforms||!capacity||capacity>255)return 87;
+ if(!installer_storage_class1412(directory8,0x86))return 13;
+ msi8_blob summary=msi8_stream("\005SummaryInformation",0);
+ unsigned status=patch_transforms1412(summary.data,summary.size,transforms,capacity,count);
  if(summary.data)free8(summary.data);
  return status;
 }
