@@ -52,4 +52,11 @@ policy, which has no enrolled MSIX publishers.
 Windows Apps checks the package signature and manifest publisher. It reports a
 publisher as trusted by the distribution only when its certificate fingerprint
 matches the profile and its code-signing usage and current UTC validity pass.
-MSIX deployment is still in development.
+For a supported x64 desktop package, choose Install app after review.
+Open the installed app in Windows Apps to start an executable from its
+Package folder or to repair it from the private MSIX cache. To apply a newer
+package for the same app, choose that installer, review it and select Update
+app. If an install or removal was interrupted, choose Recover app from the
+installed apps list. Removal saves untracked files from the app bundle under
+Documents > Recovered applications. MSIX package dependencies and manifest
+extensions are still in development.

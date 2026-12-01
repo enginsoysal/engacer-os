@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "build_id": "1e94c29e359f56444ba7bd522bf93f93",
+  "source_commit": "5b86a52a3908c560d3221131ee0a1da2dc1a608f",
+  "iso_sha256": "6db563598914331125dcd1e3fb5cdb42938cd2962fd30554bc2f86f880630c23",
+  "clone": {
+    "source_sha256": "68b55c221f5f266d657f1d44c947e05b89dd0e7da18abad63b4855530f09195c",
+    "clone_sha256": "68b55c221f5f266d657f1d44c947e05b89dd0e7da18abad63b4855530f09195c",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "309de5e45c57e6a2cf6b09dcc1815c4b38faf51fe078152a14e05fd50992aef9",
+    "changed.appx": "414737f28b9a3de38203814d993a985cb73e8d5ea746f11d2d5ff9ba15f44b24",
+    "signed.msix": "f1572d410ace3989caed3fff86a57dc300773598ebe6b526dba2177dc7824ef9",
+    "bad-signature.appx": "c1ee20ff2cd5b14d9d48e780de549600be290517900f169fa9a77eeb95ba00f8",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2"
+  ],
+  "interrupted_repair_preserved_installed_state_and_cold_retry_launched": true,
+  "interrupted_removal_resumed_from_ownership_journal": true,
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": true,
+  "removed_app_and_private_cache_after_restart": true,
+  "recovered_untracked_user_file": true,
+  "preserved_unrelated_document": true
+}

@@ -8,6 +8,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 import zipfile
 
 import replay7
@@ -63,9 +64,15 @@ def main():
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--interrupt-update", action="store_true")
     parser.add_argument("--layout-update", action="store_true")
+    parser.add_argument("--interrupt-repair", action="store_true")
+    parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
     if (args.remove or args.repair or args.interrupt_install or args.update) and not args.install:
         parser.error("Maintenance and interruption checks require --install")
+    if args.interrupt_repair and not args.repair:
+        parser.error("--interrupt-repair requires --repair")
+    if args.interrupt_remove and not args.remove:
+        parser.error("--interrupt-remove requires --remove")
     if args.layout_update and not args.update:
         parser.error("--layout-update requires --update")
     if args.interrupt_update and not args.update:
@@ -134,6 +141,52 @@ def main():
                    if before_review.get(path) != after_review.get(path)}
         assert not changed, changed
 
+
+    def select_bundle(guest, pointer, root):
+        pointer.desktop(12208, True)
+        entries = f.entries(guest)
+        roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
+                        and path.count("/") == 3), key=lambda path: entries[path]["index"])
+        pointer.desktop(12200 + roots.index(root), True)
+        return entries
+
+    def stop_after(guest, pointer, message):
+        controls = [control for control in f.controls(guest) if control[5] == 12003]
+        assert controls, "Confirmation control is missing."
+        x, y, width, height, _, _ = controls[-1]
+        scale = c.flag(guest, "scale73")
+        pointer.move((x + width // 2) * scale // 2, (y + height // 2) * scale // 2)
+        pointer.drain()
+        pointer.down(True)
+        pointer.drain()
+        with guest.serial.open("rb") as serial:
+            serial.seek(0, os.SEEK_END)
+            guest.qmp("input-send-event", {"events": [
+                {"type": "btn", "data": {"down": False, "button": "left"}}]})
+            marker = message.encode()
+            recent = b""
+            deadline = time.monotonic() + 120
+            while time.monotonic() < deadline:
+                recent += serial.read()
+                if marker in recent:
+                    guest.qmp("stop")
+                    break
+                recent = recent[-len(marker):]
+                time.sleep(0.001)
+            else:
+                raise TimeoutError(guest.log()[-1500:])
+        try:
+            guest.qmp("quit")
+        except (EOFError, OSError):
+            pass
+
+    def open_windows_apps(guest):
+        pointer = ui.Pointer(guest)
+        pointer.drain()
+        c.key(guest, "esc")
+        t.close_all(guest, pointer)
+        t.launch(guest, pointer, "windows apps", 19)
+        return pointer
 
     boot = ui.guest(work / "native", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
     ui.s.normal_boot(boot)
@@ -297,23 +350,27 @@ def main():
                 volume.put("/Users/Owner/Documents/unrelated-msix.txt", b"Keep this other document.")
             finally:
                 volume.close()
+        if args.interrupt_repair:
+            repair = ui.guest(work / "interrupted-repair", disk, media="installed",
+                              ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(repair)
+            with repair as guest:
+                pointer = open_windows_apps(guest)
+                select_bundle(guest, pointer, root)
+                pointer.desktop(12302, True)
+                stop_after(guest, pointer, "Staging repair from the saved MSIX package.")
+            assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == b"Corrupted offline"
+            assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
+            assert ui.s.s.document(disk, root + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == cache
         cold = ui.guest(work / "cold-launch", disk, media="installed",
                         ready="M7_DESKTOP_READY", ram=128)
         ui.s.normal_boot(cold)
         with cold as guest:
-            pointer = ui.Pointer(guest)
-            pointer.drain()
-            c.key(guest, "esc")
-            t.close_all(guest, pointer)
-            t.launch(guest, pointer, "windows apps", 19)
-            pointer.desktop(12208, True)
-            entries = f.entries(guest)
+            pointer = open_windows_apps(guest)
+            entries = select_bundle(guest, pointer, root)
             if args.layout_update:
                 assert old_path not in entries and new_path in entries and user_path in entries
                 report.update(added_and_retired_owned_msix_files=True, preserved_untracked_bundle_file=True)
-            roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
-                            and path.count("/") == 3), key=lambda path: entries[path]["index"])
-            pointer.desktop(12200 + roots.index(root), True)
             if args.repair:
                 pointer.desktop(12302, True)
                 task(guest, pointer, 12003, timeout=600)
@@ -330,8 +387,26 @@ def main():
             assert expected in result, result
             if args.remove:
                 pointer.desktop(12002, True)
+                if args.interrupt_remove:
+                    stop_after(guest, pointer, "Removing files recorded for this MSIX app.")
+                else:
+                    task(guest, pointer, 12003, timeout=600)
+                    assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
+        if args.interrupt_repair:
+            report["interrupted_repair_preserved_installed_state_and_cold_retry_launched"] = True
+        if args.interrupt_remove:
+            retry = ui.guest(work / "cold-removal-retry", disk, media="installed",
+                             ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(retry)
+            with retry as guest:
+                pointer = open_windows_apps(guest)
+                entries = select_bundle(guest, pointer, root)
+                assert root + "/product.bin" not in entries
+                assert root + "/.EngacerMSI/transaction.bin" in entries
+                pointer.desktop(12002, True)
                 task(guest, pointer, 12003, timeout=600)
                 assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
+            report["interrupted_removal_resumed_from_ownership_journal"] = True
         report.update(installed_bundle=root, native_executable_sha256=hashlib.sha256(native).hexdigest(),
                       cold_private_cache_matches=True, launched_x64_after_cold_restart=True)
     if args.repair and not args.remove:
@@ -354,7 +429,7 @@ def main():
         assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
         report.update(removed_app_and_private_cache_after_restart=True,
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
-    out = STAGE / ("appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
