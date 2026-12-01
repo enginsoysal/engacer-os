@@ -709,6 +709,30 @@ static int64_t virtual_lock1411(uint64_t base,uint64_t bytes,unsigned unlock){
  }
  return 0;
 }
+#ifdef ENGINE_M14
+static int64_t dependency_request1412(uint64_t address){
+ if(!foreground_space1411(active_space142)||input8.command!=W8_RUN||
+    installer_authority147())return -5;
+ w8_dependency_request1412 request;
+ if(user8(address,&request,sizeof(request),0))return -998;
+ if((request.machine!=0x8664&&request.machine!=0x14c)||
+    !request.error||!request.component[0]||request.component[0]=='.')return -87;
+ unsigned i=0;
+ for(;i<sizeof(request.component)&&request.component[i];++i){
+  uint8_t c=request.component[i];
+  if(c<32||c=='/'||c==92||c==':')return -87;
+ }
+ if(i==sizeof(request.component))return -87;
+ for(i=0;i<4;++i)if(request.version[i]>65535)return -87;
+ const private_space142 *space=spaces142[active_space142];
+ root_info142->dependency1412=request;
+ copy8(root_info142->dependency_app1412,space->app_id1410,sizeof(root_info142->dependency_app1412));
+ copy8(root_info142->dependency_owner1412,space->named_owner1410,sizeof(root_info142->dependency_owner1412));
+ root_info142->dependency_generation1412=space->app_generation1410;
+ ++root_info142->revision;
+ return 0;
+}
+#endif
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  if(!app_context_current1410(spaces142[active_space142]))return -5;
@@ -722,6 +746,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_ALIAS147:return alias_set147(a,b,c,d,e);
  case W8_SYS_STREAM147:return stream_call147(a,b,c,d,e);
  case W8_SYS_MAINTAIN1410:return b||c||d||e?-87:maintain_call1410(a);
+ case W8_SYS_DEPENDENCY1412:return b||c||d||e?-87:dependency_request1412(a);
 #endif
  case W8_SYS_PATH143:return e?-87:path_syscall143(a,b,c,d);
  case W8_SYS_REGISTRY143:return c||d||e?-87:registry_syscall143(a,b);

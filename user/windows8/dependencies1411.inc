@@ -64,6 +64,10 @@ static unsigned dependency_spec1411(char *line,unsigned *machine,unsigned versio
 
 static void dependency_failure1412(const char *image,const char *leaf,unsigned machine,
                                    const unsigned version[4],unsigned error){
+ w8_dependency_request1412 request={.machine=machine,.error=error};
+ copy8(request.component,leaf,sizeof(request.component));
+ for(unsigned i=0;i<4;++i)request.version[i]=version[i];
+ (void)sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)&request,0,0,0,0);
  print8("App dependency request: ");print8(job8->product_root);
  print8(" image=");print8(basename141(image));
  print8(" component=");print8(leaf);

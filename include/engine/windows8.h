@@ -42,7 +42,7 @@ enum {W8_SYS_MAP=0x800,W8_SYS_UNMAP,W8_SYS_PROTECT,W8_SYS_OPEN,W8_SYS_READ,
  W8_SYS_METADATA,W8_SYS_INFO,W8_SYS_TRUNCATE,W8_SYS_RESERVE,W8_SYS_VMINFO,
  W8_SYS_THREAD_CREATE,W8_SYS_THREAD_EXIT,W8_SYS_THREAD_RESUME,
  W8_SYS_THREAD_STATUS,W8_SYS_SLEEP,W8_SYS_PARK,W8_SYS_WAKE,W8_SYS_THREAD_CLOSE,W8_SYS_QUIESCE,W8_SYS_THREAD_LIST,W8_SYS_ACCESS,W8_SYS_THREAD_BEGIN_EXIT,W8_SYS_PROCESS_CREATE,W8_SYS_PROCESS_STATUS,
- W8_SYS_PROCESS_CLOSE,W8_SYS_PROCESS_ID,W8_SYS_THREAD_ID,W8_SYS_PROCESS_TERMINATE,W8_SYS_EXCEPTION_REGISTER,W8_SYS_EXCEPTION_RETURN,W8_SYS_PROCESS_EPOCH,W8_SYS_SYNC_CREATE,W8_SYS_SYNC_OPERATION,W8_SYS_SYNC_CLOSE,W8_SYS_WAIT_OBJECTS,W8_SYS_PATH143,W8_SYS_FILE_OPEN143,W8_SYS_FILE_OP143,W8_SYS_REGISTRY143,W8_SYS_TEXT143,W8_SYS_UI144,W8_SYS_PAGE145,W8_SYS_MAPPING146,W8_SYS_PIPE147,W8_SYS_ALIAS147,W8_SYS_STREAM147,W8_SYS_PROCESSES148,W8_SYS_SECURITY148,W8_SYS_SOFTWARE148,W8_SYS_EXE148,W8_SYS_MAINTAIN1410,W8_SYS_STACK_GUARANTEE1411,W8_SYS_VM_QUERY1411,W8_SYS_WRITE_WATCH1411,W8_SYS_VM_LOCK1411};
+ W8_SYS_PROCESS_CLOSE,W8_SYS_PROCESS_ID,W8_SYS_THREAD_ID,W8_SYS_PROCESS_TERMINATE,W8_SYS_EXCEPTION_REGISTER,W8_SYS_EXCEPTION_RETURN,W8_SYS_PROCESS_EPOCH,W8_SYS_SYNC_CREATE,W8_SYS_SYNC_OPERATION,W8_SYS_SYNC_CLOSE,W8_SYS_WAIT_OBJECTS,W8_SYS_PATH143,W8_SYS_FILE_OPEN143,W8_SYS_FILE_OP143,W8_SYS_REGISTRY143,W8_SYS_TEXT143,W8_SYS_UI144,W8_SYS_PAGE145,W8_SYS_MAPPING146,W8_SYS_PIPE147,W8_SYS_ALIAS147,W8_SYS_STREAM147,W8_SYS_PROCESSES148,W8_SYS_SECURITY148,W8_SYS_SOFTWARE148,W8_SYS_EXE148,W8_SYS_MAINTAIN1410,W8_SYS_STACK_GUARANTEE1411,W8_SYS_VM_QUERY1411,W8_SYS_WRITE_WATCH1411,W8_SYS_VM_LOCK1411,W8_SYS_DEPENDENCY1412};
 /* Current Windows clients use a restricted interactive native-owner profile.
  * Product-scoped installation review is separate from administrator membership. */
 #define W8_SECURITY_AUTHENTICATED148 1u
@@ -98,12 +98,23 @@ typedef struct {
  uint8_t source_sha147[32];uint32_t profile147,error_mode148;
 } w8_mailbox;
 _Static_assert(sizeof(w8_mailbox)<=4096,"Windows startup mailbox must fit its checked page");
+typedef struct {
+ char component[96];
+ uint32_t machine,version[4],error;
+} w8_dependency_request1412;
 #ifndef W8_USER
 #include <engine/process.h>
 typedef struct {unsigned state,command,status,percent,revision;uint64_t peak_pages,quanta;
  char product[96],version[32],publisher[96],code[40],message[192],output[W8_TEXT];
  unsigned files;uint64_t total_bytes;
- uint8_t source_sha147[32];uint32_t profile147,job_id147,registry147,shortcuts147,features147;uint64_t reserved_review147;} w8_info;
+ uint8_t source_sha147[32];uint32_t profile147,job_id147,registry147,shortcuts147,features147;uint64_t reserved_review147;
+#ifdef ENGINE_M14
+ w8_dependency_request1412 dependency1412;
+ char dependency_app1412[39],dependency_owner1412[65];
+ uint64_t dependency_generation1412;
+ uint64_t dependency_reserved1412;
+#endif
+} w8_info;
 extern volatile unsigned w8_active;
 unsigned w8_start(unsigned,const char*,const char*,const char*,const char*);
 #ifdef ENGINE_M14
