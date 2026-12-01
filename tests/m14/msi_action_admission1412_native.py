@@ -46,6 +46,8 @@ def main():
     mode.add_argument("--original-msi", type=Path, help="Verify an unchanged package through native review and install")
     parser.add_argument("--dependency-install", action="store_true",
                         help="Install an MSI under an explicitly chosen installed app")
+    parser.add_argument("--dependency-context", action="store_true",
+                        help="Open app A's context menu to choose its dependency")
     parser.add_argument("--dependency-library", action="store_true",
                         help="Load an installed dependency DLL through the app-local search")
     parser.add_argument("--dependency-peer", action="store_true",
@@ -63,6 +65,8 @@ def main():
     args = parser.parse_args()
     if args.dependency_install and (not args.environment or args.resume_publication):
         parser.error("--dependency-install requires --environment without --resume-publication")
+    if args.dependency_context and not args.dependency_install:
+        parser.error("--dependency-context requires --dependency-install")
     if args.dependency_library and not args.dependency_install:
         parser.error("--dependency-library requires --dependency-install")
     if args.dependency_peer and not args.dependency_library:
@@ -164,7 +168,8 @@ def main():
         t.launch(guest, pointer, "windows apps", 19)
 
         def choose(name, button=12013):
-            pointer.desktop(button, True)
+            if button is not None:
+                pointer.desktop(button, True)
             assert c.flag(guest, "picker12") == 9
             pointer.desktop(54019, True)
             c.key(guest, "ctrl", "a")
@@ -201,8 +206,28 @@ def main():
                 pointer.desktop(12001, True)
                 task(guest, pointer, 12003, timeout=600)
                 assert B + "/product.bin" in f.entries(guest)
-            select_app(guest, pointer, PRODUCT)
-            choose(source_name, button=12304)
+            if args.dependency_context:
+                pointer.desktop(12208, True)
+                entries = f.entries(guest)
+                roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
+                                and path.count("/") == 3), key=lambda path: entries[path]["index"])
+                row = 12200 + roots.index(PRODUCT)
+                x, y, width, height, _, _ = next(control for control in f.controls(guest)
+                                                 if control[5] == row)
+                scale = ui.integer(guest, "scale73", True)
+                pointer.move((x + width // 2) * scale // 2, (y + height // 2) * scale // 2)
+                pointer.drain()
+                for down in (True, False):
+                    guest.qmp("input-send-event", {"events": [
+                        {"type": "btn", "data": {"down": down, "button": "right"}}]})
+                    pointer.drain()
+                assert c.flag(guest, "context11")
+                c.key(guest, "ret")
+                pointer.drain()
+                choose(source_name, button=None)
+            else:
+                select_app(guest, pointer, PRODUCT)
+                choose(source_name, button=12304)
         else:
             choose(source_name)
         original = f.entries(guest)
@@ -255,6 +280,8 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=downloads,
                   review_kept_disk_entries=True)
+    if args.dependency_context:
+        report["context_dependency_target_confirmed"] = True
     if args.dependency_advanced:
         report["advanced_dependency_target_confirmed"] = True
     if args.original_msi:

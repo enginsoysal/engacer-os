@@ -29,6 +29,10 @@ static void files_context_open11(i11_target t,unsigned x,unsigned y){
  if(start_context11(t,x,y))return;
  file_menu_begin11(t.window,x,y);context_action11=t.action;file_context_path11[0]=0;desktop_window*w=desktop_lookup(&model,t.window);application*a=w?&apps[w-model.windows]:0;
  if(w&&(t.kind==I11_CAPTION||(t.action>=31000&&t.action<=31003)||w->app!=FILES)){
+#ifdef ENGINE_M14
+  if(w->app==WINDOWS8&&windows_context_dependency1412(a,t.window,t.action))
+   file_menu_add11("Add dependency",CONTEXT_DEPENDENCY1412,1);
+#endif
   if(w->app==EDITOR&&t.kind!=I11_CAPTION&&t.action<31000){file_menu_add11("Copy document",COPY,1);file_menu_add11("Cut document",CUT,1);file_menu_add11("Paste text",PASTE,clipboard_kind11!=2&&clipboard_length!=0);}
   file_menu_add11("Minimize",31002,1);file_menu_add11("Close",31001,1);file_menu_fit11();return;
  }

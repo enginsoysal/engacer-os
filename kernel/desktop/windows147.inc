@@ -1,7 +1,7 @@
 #include <engine/winexe148.h>
 /* Native frontend for the bounded original Windows-console compatibility profile. */
 #define PRODUCT_ROOT8 "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
-enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306};
+enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306,CONTEXT_DEPENDENCY1412=12307};
 extern const char windows8_licenses[];
 static unsigned installed8(void){
  static uint64_t generation=UINT64_MAX;static unsigned valid;
@@ -82,10 +82,29 @@ static unsigned inventory_component1412(const char *owner,unsigned requested,cha
  }
  return 0;
 }
-static unsigned select_product147(application*a,unsigned index){char root[256];win_tx_header147 h;
+static unsigned select_product_root147(application *a,const char *root){
+ win_tx_header147 h;
+ if(!product_header147(root,&h,1))return 0;
+ win_review147*r=&a->msi147;memset(r,0,sizeof(*r));r->selected=2;r->ready=1;r->profile=W8_PROFILE_GENERIC147;if(equal(root,PRODUCT_ROOT8))r->profile|=W8_PROFILE_LEGACY147;r->files=h.files;r->registry=h.registry;r->shortcuts=h.links;copy(r->root,root,256);copy(r->product,h.product,96);copy(r->version,h.version,32);copy(r->publisher,h.publisher,96);copy(r->code,h.code,40);memcpy(r->digest,h.source_sha,32);a->calc_error=0;a->offset=0;a->number=0;a->notice[0]=0;show_saved_dependency1412(a);return 1;}
+static unsigned select_product147(application *a,unsigned index){
+ char root[256];win_tx_header147 h;
  unsigned found=a->calc_error==3?inventory_component1412(selected_root147(a),index,root,&h):
                                   inventory_product147(index,root,&h);
- if(!found||!product_header147(root,&h,1))return 0;win_review147*r=&a->msi147;memset(r,0,sizeof(*r));r->selected=2;r->ready=1;r->profile=W8_PROFILE_GENERIC147;if(equal(root,PRODUCT_ROOT8))r->profile|=W8_PROFILE_LEGACY147;r->files=h.files;r->registry=h.registry;r->shortcuts=h.links;copy(r->root,root,256);copy(r->product,h.product,96);copy(r->version,h.version,32);copy(r->publisher,h.publisher,96);copy(r->code,h.code,40);memcpy(r->digest,h.source_sha,32);a->calc_error=0;a->offset=0;a->number=0;a->notice[0]=0;show_saved_dependency1412(a);return 1;}
+ return found&&select_product_root147(a,root);
+}
+static w8_install_target1412 context_dependency1412;
+static uint64_t context_dependency_window1412;
+static unsigned windows_context_dependency1412(application *app,uint64_t token,unsigned command){
+ if(app->calc_error!=2||command<PRODUCT_ROW147||command>=PRODUCTS147||w8_pending())return 0;
+ char root[256],user[256];win_tx_header147 header;
+ if(!inventory_product147(app->offset+command-PRODUCT_ROW147,root,&header))return 0;
+ char journal[256];copy(journal,root,sizeof(journal));append(journal,"/product.bin",sizeof(journal));
+ if(!entry(journal))return 0;
+ root_path(user,"");unsigned n=length(user);if(n&&user[n-1]=='/')user[n-1]=0;
+ if(w8_capture_install_target1412(W8_INSTALL,root,user,&context_dependency1412))return 0;
+ context_dependency_window1412=token;
+ return 1;
+}
 static unsigned windows_run_path1410(const application *app,const char *path){
  const char *root=selected_root147(app);
  unsigned n=length(root);
@@ -306,7 +325,7 @@ static void sample_name8(char*out,const char*base,unsigned number,const char*ext
  copy(out,base,256);if(number){char suffix[24];decimal(suffix,number+1);append(out,"-",256);append(out,suffix,256);}append(out,extension,256);
 }
 static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,unsigned command){
- (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
+ (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
  if(command==12300){app->maintenance_target1412.command=0;if(!exe_front_select148(app))notice(app,"This EXE record needs inspection. No operation started.");invalidate(w->bounds);return 1;}
  if(command==DETAILS_MSI147){app->entered^=1;invalidate(w->bounds);return 1;}
  if(command==LICENSE8){app->calc_error=1;app->offset=0;invalidate(w->bounds);return 1;}
@@ -346,6 +365,19 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  if(command==VIEW_DEPENDENCIES1412){
   if(product_state147(app,0)&&win_product_root147(selected_root147(app))){
    app->calc_error=3;app->offset=0;
+  }
+  invalidate(w->bounds);return 1;
+ }
+ if(command==CONTEXT_DEPENDENCY1412){
+  if(context_dependency_window1412==token){
+   context_dependency_window1412=0;
+   const w8_install_target1412 *ticket=&context_dependency1412;
+   w8_install_target1412 current;
+   if(!w8_capture_install_target1412(W8_INSTALL,ticket->root,ticket->user,&current)&&
+      current.generation==ticket->generation&&select_product_root147(app,ticket->root)){
+    app->maintenance_target1412=current;
+    picker_begin12(token,P12_WINDOWS_MSI147);
+   }else notice(app,"The installation changed. Open the app menu again.");
   }
   invalidate(w->bounds);return 1;
  }
