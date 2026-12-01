@@ -142,12 +142,11 @@ unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void 
  if(!plan||!plan->costed||!journal||!win_tx_validate147(journal->data,journal->bytes)||
     (!update&&job8->command!=W8_REPAIR1410)||!equal8(plan->product_root,job8->product_root)||
     (update&&(!source||plan->source_bytes!=bytes||memcmp(job8->source_sha147,plan->source_sha256,32))))return 87;
- int64_t cleared=(int64_t)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
- if(cleared<0)return (unsigned)-cleared;
  stage147 *stage=calloc8(1,sizeof(*stage));
  if(!stage)return 8;
  stage->plan=plan;stage->maintenance=update?2:1;
  unsigned pending=0,status=0;
+ uint64_t staged_bytes=0;
  for(unsigned i=0;!status&&i<plan->file_count;++i){
   if(!plan->files[i].selected)continue;
   char path[256];uint8_t hash[32];
@@ -159,7 +158,26 @@ unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void 
   if(existing&&existing!=2&&existing!=23){status=existing;break;}
   unsigned damaged=existing||memcmp(hash,file->sha,32);
   if(update&&damaged){status=1306;break;}
-  if(update||damaged){stage->repair[i]=file;++pending;}
+  if(update||damaged){
+   stage->repair[i]=file;
+   ++pending;
+   uint64_t size=plan->files[i].size;
+   staged_bytes+=((size?size:1)+4095u)&~UINT64_C(4095);
+  }
+ }
+ if(!status){
+  /* Discard an interrupted scratch tree before costing the replacement. */
+  int64_t cleared=(int64_t)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+  if(cleared<0)status=(unsigned)-cleared;
+ }
+ if(!status&&pending){
+  unsigned entries=pending+plan->directory_count+1;
+  if(update){
+   entries+=3; /* Cached source, its directory, and the replacement journal. */
+   staged_bytes+=(((uint64_t)bytes+4095u)&~UINT64_C(4095))+WIN_TX_LIMIT147;
+  }
+  if(sys8(W8_SYS_INFO,5,0,0,0,0)<entries)status=1816;
+  else if(sys8(W8_SYS_INFO,3,0,0,0,0)<staged_bytes)status=112;
  }
  if(!status&&update){
   stage->journal=msij_create147(plan);
