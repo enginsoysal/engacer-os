@@ -71,7 +71,7 @@ static unsigned picker_match12(const v6_entry*e){
  if(e->kind==2)return 1;if(e->kind!=1||picker12.purpose==P12_ZIP_FOLDER)return 0;
  if(picker12.filter)return 1;const char*extension=ui12_file_extension(file_basename11(e->path));
  if(picker12.purpose==P12_IMAGE_OPEN)return !ui12_file_natural(extension,"bmp");
- if(picker12.purpose==P12_WINDOWS_MSI147)return !ui12_file_natural(extension,"msi")||!ui12_file_natural(extension,"exe")||!ui12_file_natural(extension,"msp");
+ if(picker12.purpose==P12_WINDOWS_MSI147)return !ui12_file_natural(extension,"msi")||!ui12_file_natural(extension,"exe")||!ui12_file_natural(extension,"msp")||!ui12_file_natural(extension,"msix")||!ui12_file_natural(extension,"appx");
  if(picker12.purpose==P12_WINDOWS_INSPECT)return !ui12_file_natural(extension,"exe")||!ui12_file_natural(extension,"dll");
  if(picker12.purpose==P12_ZIP_OPEN)return !ui12_file_natural(extension,"zip");
  return !ui12_file_natural(extension,"txt")||!ui12_file_natural(extension,"md")||!ui12_file_natural(extension,"log")||!ui12_file_natural(extension,"ini")||!ui12_file_natural(extension,"cfg")||!ui12_file_natural(extension,"json")||!ui12_file_natural(extension,"csv");
@@ -174,7 +174,7 @@ static void picker_accept12(unsigned decision){
    copy(a->path,path,sizeof(a->path));
    picker_close12(a,"Checking the patch for this application.",0);invalidate(w->bounds);return;
   }
-  if(!windows_choose_source147(a,path)){picker_error12("Choose an MSI up to 8 MiB or an EXE up to 64 MiB in your folders. Copy USB files to Downloads first.");return;}
+  if(!windows_choose_source147(a,path)){picker_error12("Choose MSI, MSIX or AppX up to 16 MiB, or EXE up to 64 MiB. Copy USB files to Downloads first.");return;}
   picker_close12(a,"Installer selected. Choose Review installer before installing.",1);invalidate(w->bounds);return;
 #else
   picker_error12("This installer picker requires the M14 compatibility runtime.");return;

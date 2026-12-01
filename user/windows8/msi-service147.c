@@ -2,6 +2,7 @@
 #include "msi-plan147.h"
 #include "msi_db.h"
 #include "cab147.h"
+#include "appx-archive1412.h"
 #include "pa19-patch1412.h"
 #include "msi-install147.h"
 #include "msi-files147.h"
@@ -442,8 +443,49 @@ static void metadata_service147(msia_plan147*p,unsigned database){
  if(job8->command!=W8_INSTALL&&job8->command!=W8_UPDATE1410)memcpy(job8->source_sha147,p->source_sha256,32);job8->profile147=0;if(job8->command==W8_PREVIEW){unsigned admission=msia_admit147(p);if(!admission)job8->profile147=W8_PROFILE_GENERIC147|(!memcmp(legacy,p->source_sha256,32)?W8_PROFILE_LEGACY147:0);else{print8("MSI read-only admission status: ");number8(admission);print8("\n");}}
  copy8(job8->product,p->product,sizeof(job8->product));copy8(job8->version,p->version,sizeof(job8->version));copy8(job8->publisher,p->publisher,sizeof(job8->publisher));copy8(job8->code,p->code,sizeof(job8->code));job8->files=p->selected_files;job8->total_bytes=p->selected_bytes;job8->features=p->feature_count;job8->registry=table_count147(database,"Registry");job8->shortcuts=table_count147(database,"Shortcut");
 }
+static unsigned preview_appx1412(const char *path) {
+ progress8(2,"Reading the selected MSIX or AppX package.");
+ void *source=0;
+ unsigned bytes=load8(path,&source,WIN_MSI_SOURCE_MAX1412);
+ if(!bytes)fail8("The package is missing or exceeds 16 MiB.");
+ appx_archive1412 archive;
+ unsigned status=13;
+ size_t largest=1,map_bytes=0;
+ if(appx_open1412(&archive,source,bytes)&&archive.remaining<=256){
+  status=0;
+  while(archive.remaining){
+   appx_member1412 member;
+   if(!appx_next1412(&archive,&member)){status=13;break;}
+   if(equal8(member.name,"AppxBlockMap.xml"))map_bytes=member.bytes;
+   if(member.bytes>largest)largest=member.bytes;
+  }
+ }
+ if(!status&&(!map_bytes||map_bytes>1024u*1024u||largest>WIN_MSI_SOURCE_MAX1412))status=13;
+ appx_identity1412 identity;
+ if(!status){
+  void *map=alloc8(map_bytes),*payload=alloc8(largest);
+  status=!map||!payload?8:appx_verify_package1412(source,bytes,map,map_bytes,payload,largest,&identity)?0:13;
+  if(payload)free8(payload);
+  if(map)free8(map);
+ }
+ free8(source);
+ if(status){
+  copy8(job8->message,"MSIX/AppX review could not verify the x64 identity and payload block map.",sizeof(job8->message));
+  return status;
+ }
+ char message[192]="Reviewed x64 package: ";
+ append8(message,identity.name,sizeof(message));
+ append8(message,". Payload hashes match. Publisher trust and installation are unavailable.",sizeof(message));
+ progress8(100,message);
+ return 0;
+}
 __declspec(dllexport) unsigned EngacerMsiRun147(void){
  if(job8->magic!=W8_MAGIC)exit8(87);if(job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE&&job8->command!=W8_REPAIR1410&&job8->command!=W8_UPDATE1410)fail8("This MSI operation is not supported.");
+ if(job8->command==W8_PREVIEW){
+  unsigned length=len8(job8->source);
+  if(length>=5&&(!case8(job8->source+length-5,".msix")||!case8(job8->source+length-5,".appx")))
+   return preview_appx1412(job8->source);
+ }
  if(job8->command==W8_REMOVE){unsigned kept=0,status=msir_finish147(&kept);if(status!=2){if(status){print8("MSI final cleanup status: ");number8(status);print8("\n");copy8(job8->message,status==13?"The completion record needs inspection. Your saved files were kept. Open Details before retrying.":"Final removal cleanup could not finish. Its completion record and your files were kept; choose Recover / remove.",sizeof(job8->message));return status;}progress8(100,"Removal finished. Any saved application files remain in Documents > Recovered applications.");return 0;}}
  if(job8->command==W8_REMOVE){
   unsigned status=msia_finalize_interrupted1412();

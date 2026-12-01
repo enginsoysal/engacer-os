@@ -177,10 +177,13 @@ static unsigned patch_ready1412(const application *app){
         equal(selected_root147(app),ticket->root)&&app->msi147.job==info->job_id147&&
         info->status==50&&(info->profile147&W8_PROFILE_MSP1412);
 }
+static unsigned windows_appx_extension1412(const char*extension){
+ return !ui12_file_natural(extension,"msix")||!ui12_file_natural(extension,"appx");
+}
 static unsigned windows_choose_source147(application*a,const char*path){
  char owner[256];root_path(owner,"");unsigned n=length(owner);const v6_entry*e=entry(path);
  const char*extension=ui12_file_extension(file_basename11(path));unsigned is_msi=!ui12_file_natural(extension,"msi"),is_exe=!ui12_file_natural(extension,"exe");
- if(!n||memcmp(path,owner,n)||!e||e->kind!=1||!e->size||(!is_msi&&!is_exe)||e->size>(is_exe?64u*1024u*1024u:WIN_MSI_SOURCE_MAX1412))return 0;
+ if(!n||memcmp(path,owner,n)||!e||e->kind!=1||!e->size||(!is_msi&&!is_exe&&!windows_appx_extension1412(extension))||e->size>(is_exe?64u*1024u*1024u:WIN_MSI_SOURCE_MAX1412))return 0;
  memset(&a->msi147,0,sizeof(a->msi147));a->msi147.selected=1;copy(a->path,path,256);a->number=0;a->offset=0;return 1;
 }
 static uint64_t dependency_download1412,dependency_download_owner1412;
@@ -212,6 +215,10 @@ static void review_capture147(application*a,const w8_info*i){
  win_review147*r=&a->msi147;if(!r->waiting)return;
  if(i->job_id147!=r->job){r->waiting=r->ready=0;notice(a,"Another task replaced this review. Review the installer again.");return;}
  if(i->state==1)return;r->waiting=0;r->ready=0;
+ if(windows_appx_extension1412(ui12_file_extension(file_basename11(a->path)))){
+  notice(a,review_source147(a)&&i->message[0]?i->message:"The package changed during review. Review it again.");
+  return;
+ }
  if(i->state==2&&!i->status&&!i->code[0]&&!ui12_file_natural(ui12_file_extension(file_basename11(a->path)),"exe")){notice(a,i->message);return;}
  if(i->state!=2||i->status||!review_source147(a)||!win_product_make147(r->root,sizeof(r->root),i->code)){notice(a,"The installer could not be reviewed, or changed during review. No installation was started.");return;}
  unsigned nonzero=0;for(unsigned k=0;k<32;++k)nonzero|=i->source_sha147[k];if(!nonzero){notice(a,"The review did not return a verified source digest. No installation was started.");return;}
