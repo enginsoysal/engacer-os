@@ -1,5 +1,7 @@
 """Exercise the native AppX archive reader on stored and compressed members."""
 import ctypes as c
+from datetime import datetime, timedelta, timezone
+import hashlib
 import io
 import os
 from pathlib import Path
@@ -54,7 +56,7 @@ with TemporaryDirectory() as work:
                     *[f"-D{name}={value}" for name, value in DEFINES.items()], "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c", *RSA_VERIFY_SOURCES,
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412,/export:appx_trust_leaf1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -198,6 +200,22 @@ with TemporaryDirectory() as work:
                 assert verify_rsa(c.byref(signature), c.byref(certificate_view), c.byref(certificate_size))
                 assert c.string_at(certificate_view, certificate_size.value) == certificate.public_bytes(
                     serialization.Encoding.DER)
+                der = c.string_at(certificate_view, certificate_size.value)
+                fingerprint = hashlib.sha256(der).digest()
+                now = datetime.now(timezone.utc)
+
+                def trusted(cert, pin, date):
+                    utc = c.c_uint64(int(date.strftime("%Y%m%d%H%M%S")))
+                    return lib.appx_trust_leaf1412(cert, c.c_size_t(len(cert)), pin, utc)
+
+                assert trusted(der, fingerprint, now)
+                assert not trusted(der, bytes(32), now)
+                assert not trusted(der, fingerprint, now - timedelta(days=2))
+                assert not trusted(der, fingerprint, now + timedelta(days=2))
+                code_signing = bytes.fromhex("06082b06010505070303")
+                assert der.count(code_signing) == 1
+                server_auth = der.replace(code_signing, code_signing[:-1] + bytes([1]))
+                assert not trusted(server_auth, hashlib.sha256(server_auth).digest(), now)
                 encrypted = c.c_uint8.from_address(signer.signature)
                 encrypted.value ^= 1
                 assert not verify_rsa(c.byref(signature), c.byref(certificate_view), c.byref(certificate_size))

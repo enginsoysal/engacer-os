@@ -76,4 +76,9 @@ int appx_check_signature1412(const void *data, size_t bytes, const char *publish
                               void *envelope, size_t envelope_capacity,
                               void *scratch, size_t capacity);
 
+/* Check a verified leaf against a trusted SHA-256 certificate fingerprint
+ * and UTC time in YYYYMMDDhhmmss form, with code-signing certificate usage. */
+int appx_trust_leaf1412(const void *certificate, size_t bytes,
+                        const uint8_t fingerprint[32], uint64_t utc);
+
 #endif

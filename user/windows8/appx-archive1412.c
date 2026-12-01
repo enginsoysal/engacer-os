@@ -915,3 +915,79 @@ int appx_check_signature1412(const void *data, size_t bytes, const char *publish
     }
     return 0;
 }
+
+static int certificate_time1412(der_view1412 *validity, uint64_t *utc) {
+    der_view1412 time;
+    unsigned short_year = validity->bytes && validity->p[0] == 0x17;
+    if (!der_take1412(validity, short_year ? 0x17 : 0x18, &time) ||
+        time.bytes != (short_year ? 13u : 15u) || time.p[time.bytes - 1] != 'Z') return 0;
+    size_t fields[6];
+    for (unsigned i = 0; i < 6; ++i) {
+        size_t length = i || short_year ? 2 : 4;
+        if (!xml_size1412((xml_value1412){time.p, length}, &fields[i])) return 0;
+        time.p += length;
+    }
+    if (short_year) fields[0] += fields[0] < 50 ? 2000 : 1900;
+    static const unsigned days[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    size_t year = fields[0], month = fields[1];
+    if (!year || !month || month > 12 || !fields[2] || fields[3] > 23 ||
+        fields[4] > 59 || fields[5] > 59) return 0;
+    unsigned leap = !(year % 4) && ((year % 100) || !(year % 400));
+    if (fields[2] > days[month - 1] + (month == 2 && leap)) return 0;
+    *utc = year;
+    for (unsigned i = 1; i < 6; ++i) *utc = *utc * 100 + fields[i];
+    return 1;
+}
+
+static int code_signing_usage1412(der_view1412 extensions) {
+    static const uint8_t eku[] = {0x55, 0x1d, 0x25};
+    static const uint8_t ku[] = {0x55, 0x1d, 0x0f};
+    static const uint8_t code_signing[] = {0x2b, 6, 1, 5, 5, 7, 3, 3};
+    der_view1412 list;
+    if (!der_take1412(&extensions, 0x30, &list) || extensions.bytes) return 0;
+    unsigned seen = 0;
+    while (list.bytes) {
+        der_view1412 entry, oid, critical, value;
+        if (!der_take1412(&list, 0x30, &entry) || !der_take1412(&entry, 6, &oid)) return 0;
+        if (der_take1412(&entry, 1, &critical) &&
+            (critical.bytes != 1 || critical.p[0] != 0xff)) return 0;
+        if (!der_take1412(&entry, 4, &value) || entry.bytes) return 0;
+        if (oid.bytes == sizeof(eku) && !memcmp(oid.p, eku, sizeof(eku))) {
+            der_view1412 usages, usage;
+            if ((seen & 1) || !der_take1412(&value, 0x30, &usages) || value.bytes) return 0;
+            unsigned codes = 0;
+            while (usages.bytes) {
+                if (!der_take1412(&usages, 6, &usage)) return 0;
+                if (usage.bytes == sizeof(code_signing) &&
+                    !memcmp(usage.p, code_signing, sizeof(code_signing))) ++codes;
+            }
+            if (codes != 1) return 0;
+            seen |= 1;
+        } else if (oid.bytes == sizeof(ku) && !memcmp(oid.p, ku, sizeof(ku))) {
+            der_view1412 bits;
+            if ((seen & 2) || !der_take1412(&value, 3, &bits) || value.bytes ||
+                bits.bytes < 2 || bits.p[0] > 7 || !(bits.p[1] & 0x80)) return 0;
+            seen |= 2;
+        }
+    }
+    return !!(seen & 1);
+}
+
+int appx_trust_leaf1412(const void *certificate, size_t bytes,
+                        const uint8_t fingerprint[32], uint64_t utc) {
+    if (!certificate || !bytes || !fingerprint || !utc ||
+        !sha_matches1412(certificate, bytes, fingerprint)) return 0;
+    der_view1412 input = {certificate, bytes}, outer, tbs, ignored, validity, extensions;
+    if (!der_take1412(&input, 0x30, &outer) || input.bytes ||
+        !der_take1412(&outer, 0x30, &tbs) || !der_take1412(&tbs, 0xa0, &ignored) ||
+        !der_take1412(&tbs, 2, &ignored) || !der_take1412(&tbs, 0x30, &ignored) ||
+        !der_take1412(&tbs, 0x30, &ignored) || !der_take1412(&tbs, 0x30, &validity)) return 0;
+    uint64_t from, until;
+    if (!certificate_time1412(&validity, &from) || !certificate_time1412(&validity, &until) ||
+        validity.bytes || utc < from || utc > until ||
+        !der_take1412(&tbs, 0x30, &ignored) || !der_take1412(&tbs, 0x30, &ignored)) return 0;
+    (void)der_take1412(&tbs, 0x81, &ignored);
+    (void)der_take1412(&tbs, 0x82, &ignored);
+    return der_take1412(&tbs, 0xa3, &extensions) && !tbs.bytes &&
+           code_signing_usage1412(extensions);
+}
