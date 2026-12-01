@@ -297,8 +297,9 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  }else{
   if(recovering&&(app->msi147.profile&W8_PROFILE_EXE148)){
    exe_record148 record;
-   if(exe_front_record148(&record)&&record.state==EXE148_REMOVING&&record.install_generation)
-    button(token,x,actions,160,"Finish removal",EXE_FINISH_REMOVE1412,1);
+   if(exe_front_record148(&record)&&record.install_generation&&
+      (record.state==EXE148_REMOVING||record.state==EXE148_INSTALL_VERIFIED1412))
+    button(token,x,actions,166,record.state==EXE148_REMOVING?"Finish removal":"Finish installation",EXE_FINISH_REMOVE1412,1);
    else ui73_fit(x,actions+10,160,"Inspection required",1,ink());
   }else if(installed||(legacy&&(!app->msi147.selected||app->msi147.selected==1))||recovering||(app->msi147.selected==1&&app->msi147.ready&&(app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_EXE148))))button(token,x,actions,160,installed?(legacy?"Run 7-Zip console":component?"Remove dependency":"Remove app"):recovering?"Recover app":selecting_dependency?"Install dependency":"Install app",installed?(legacy?INFO8:REMOVE8):recovering?REMOVE8:INSTALL8,1);else ui73_fit(x,actions+10,160,"Review only",1,ink());
   button(token,x+174,actions,170,installed?(legacy?"Remove app":"Choose installer..."):"Review installer",installed?(legacy?REMOVE8:CHOOSE_MSI147):PREVIEW8,!legacy);
@@ -399,9 +400,9 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  if(command==EXE_FINISH_REMOVE1412){
   if(app->msi147.selected==2&&(app->msi147.profile&W8_PROFILE_EXE148)){
    char user[256];root_path(user,"");unsigned n=length(user);if(n&&user[n-1]=='/')user[n-1]=0;
-   unsigned status=w8_exe_finish_removal148(user);
+   unsigned status=w8_exe_finish_recovery1412(user);
    notice(app,status?"Recovery is incomplete. The remaining files and record were kept.":
-                     "Verified removal was completed.");
+                     "The verified operation was completed.");
   }
   invalidate(w->bounds);return 1;
  }

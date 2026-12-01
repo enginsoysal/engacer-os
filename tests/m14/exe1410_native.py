@@ -36,25 +36,26 @@ if stage == 12:
 """
     if args.verify_removal_recovery:
         generation_check += """
-   if cycle==1:
+   if cycle in (0,1):
     pending=bytearray(receipt)
-    assert int.from_bytes(pending[16:20],'little')==4
-    pending[16:20]=(3).to_bytes(4,'little')
+    assert int.from_bytes(pending[16:20],'little')==(2 if cycle==0 else 4)
+    pending[16:20]=(6 if cycle==0 else 3).to_bytes(4,'little')
     pending[56:88]=bytes(32)
     pending[56:88]=hashlib.sha256(pending).digest()
     mounted=StoppedDisk(disk,library())
     try:mounted.put(receipt_path,bytes(pending))
     finally:mounted.close()
-    boot=ui.guest(work/'resume-exe-removal',disk,media='installed',ready='M7_DESKTOP_READY',ram=128)
+    boot=ui.guest(work/('resume-exe-operation-'+str(cycle)),disk,media='installed',ready='M7_DESKTOP_READY',ram=128)
     ui.s.normal_boot(boot)
     with boot as g:
      p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);t.launch(g,p,'windows apps',19)
      before=f.entries(g)
-     assert PRODUCT not in before
+     assert (PRODUCT in before)==(cycle==0)
      p.desktop(12208,True);p.desktop(12300,True);p.desktop(12310,True)
      assert set(f.entries(g))==set(before)
     assert ui.s.s.document(disk,receipt_path)==receipt
-    report['interrupted_removal_finalized_without_rerunning_exe']=True
+    if cycle==0:report['verified_installation_finalized_without_rerunning_exe']=True
+    else:report['interrupted_removal_finalized_without_rerunning_exe']=True
 """
     source = source.replace(marker, generation_check + marker)
     marker = "  report['passed']=True"

@@ -8,7 +8,7 @@ static void exe_record_path148(const char*owner,char*out){char hash[33];protecte
 static unsigned exe_record_load148(const char*owner,exe_record148*r){
  char path[256];exe_record_path148(owner,path);const v6_entry*e=find8(path);unsigned got=0;
  if(!e)return 2;if(e->kind!=1||e->size!=sizeof(*r)||v6_verify(m6_volume(),path)||v6_read(m6_volume(),path,0,r,sizeof(*r),&got)||got!=sizeof(*r))return 13;
- if(r->magic!=EXE148_RECORD_MAGIC||r->schema!=1||r->bytes!=sizeof(*r)||r->state<1||r->state>5||!terminated142(r->user,256)||!terminated142(r->root,256)||!terminated142(r->alias,256)||!terminated142(r->source,256)||!terminated142(r->temporary,256)||!equal8(r->user,owner)||!equal8(r->root,EXE148_ROOT)||!equal8(r->alias,EXE148_ALIAS)||!exe_digest148(r->source_sha,EXE148_SOURCE_SHA))return 13;
+ if(r->magic!=EXE148_RECORD_MAGIC||r->schema!=1||r->bytes!=sizeof(*r)||r->state<1||r->state>EXE148_INSTALL_VERIFIED1412||!terminated142(r->user,256)||!terminated142(r->root,256)||!terminated142(r->alias,256)||!terminated142(r->source,256)||!terminated142(r->temporary,256)||!equal8(r->user,owner)||!equal8(r->root,EXE148_ROOT)||!equal8(r->alias,EXE148_ALIAS)||!exe_digest148(r->source_sha,EXE148_SOURCE_SHA))return 13;
  uint8_t expected[32],digest[32];memcpy(expected,r->checksum,32);memset(r->checksum,0,32);engine_sha256(r,sizeof(*r),digest);memcpy(r->checksum,expected,32);
  if(memcmp(digest,expected,32))return 13;
  /* Older media left this field zero. A removed receipt may be replaced
@@ -76,14 +76,35 @@ static unsigned exe_finish_removal148(exe_record148 *record){
  return exe_record_save148(record);
 }
 
-unsigned w8_exe_finish_removal148(const char *user){
+static unsigned exe_check_installation1412(const exe_record148 *record){
+ unsigned status=exe_payloads_check148();
+ for(unsigned i=0;!status&&i<2;++i){
+  char path[256];exe_leaf148(record->user,i,path);
+  status=exe_link_check148(path);
+ }
+ return status;
+}
+static unsigned exe_publish_installation1412(exe_record148 *record){
+ char temporary[256];exe_temporary148(record->user,record->nonce,temporary);
+ if(!equal8(temporary,record->temporary))return 13;
+ if(find8(temporary)&&v6_remove_tree11(m6_volume(),temporary))return 1117;
+ record->state=EXE148_INSTALLED;
+ return exe_record_save148(record);
+}
+unsigned w8_exe_finish_recovery1412(const char *user){
  if(!user||!prefix8(user,"/Users")||w8_pending())return 5;
  for(unsigned i=1;i<SPACES142;++i)
   if(spaces142[i]&&equal8(spaces142[i]->app_id1410,EXE148_CODE))return 170;
  uint64_t page=exe_page148();if(!page)return 8;
  exe_record148 *record=(void*)(uintptr_t)page;
  unsigned error=exe_record_load148(user,record);
- if(!error)error=record->install_generation?exe_finish_removal148(record):13;
+ if(!error){
+  if(!record->install_generation)error=13;
+  else if(record->state==EXE148_INSTALL_VERIFIED1412){
+   error=exe_check_installation1412(record);
+   if(!error)error=exe_publish_installation1412(record);
+  }else error=exe_finish_removal148(record);
+ }
  exe_free148(page);return error;
 }
 static int64_t exe_syscall148(trap_frame*frame,uint64_t op,uint64_t b,uint64_t c,uint64_t d,uint64_t e){
@@ -96,7 +117,15 @@ static int64_t exe_syscall148(trap_frame*frame,uint64_t op,uint64_t b,uint64_t c
   }else{if(loaded||r->state!=EXE148_INSTALLED){error=5;goto done;}r->state=EXE148_REMOVING;r->nonce=input8.reserved147;r->install_generation=spaces142[0]->app_generation1410;exe_temporary148(r->user,r->nonce,r->temporary);}
   if(find8(r->temporary)){error=80;goto done;}error=exe_record_save148(r);if(!error)error=protected_prepare143(r->temporary);
  }else if(op==2||op==3){error=exe_record_load148(input8.user_root,r);if(error||r->nonce!=input8.reserved147||r->install_generation!=spaces142[0]->app_generation1410){error=13;goto done;}if(spaces142[0]->exe_child_error148){error=spaces142[0]->exe_child_error148;goto done;}
-  if(op==2){if(r->state!=EXE148_INSTALLING){error=5;goto done;}error=exe_payloads_check148();for(unsigned i=0;!error&&i<2;++i){char path[256];exe_leaf148(input8.user_root,i,path);error=exe_link_check148(path);}if(!error&&find8(r->temporary)&&v6_remove_tree11(m6_volume(),r->temporary))error=1117;if(!error){r->state=EXE148_INSTALLED;error=exe_record_save148(r);}}
+  if(op==2){
+   if(r->state!=EXE148_INSTALLING){error=5;goto done;}
+   error=exe_check_installation1412(r);
+   if(!error){
+    r->state=EXE148_INSTALL_VERIFIED1412;
+    error=exe_record_save148(r);
+   }
+   if(!error)error=exe_publish_installation1412(r);
+  }
   else error=exe_finish_removal148(r);
  }else error=87;
  done:exe_free148(page);return -(int64_t)error;
