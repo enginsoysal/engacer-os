@@ -43,6 +43,8 @@ typedef struct {
     const char *product, *upgrade;
     unsigned version[3], language;
 } msi8_transform_target1412;
+static char *strings8[8192];
+static unsigned string_count8;
 static uint8_t *summary_data;
 static unsigned summary_size;
 #define alloc8 malloc
@@ -154,6 +156,26 @@ int main(int argc, char **argv) {
     assert(u16db8(table.data.data) == 2 && u32db8(table.data.data+2) == 0x80000017);
     assert(msi8_merge_transform_row1412(&table, &change) == 1168);
     free(table.data.data);
+    table.rows = 0;
+    table.data = (msi8_blob){0};
+    string_count8 = 1;
+    const uint8_t latin[] = {0xe9}, unicode[] = {0xc3,0xa9}, invalid[] = {0xc0,0x80};
+    msi8_transform_text1412 mapped[32] = {{latin,sizeof(latin)}};
+    change = (msi8_transform_row1412){.present=3,.value={42,0x80000005},.mask=0x201};
+    assert(!msi8_merge_transform_text1412(&table, &change, mapped, 1252));
+    assert(string_count8 == 2 && u16db8(table.data.data) == 1);
+    mapped[0] = (msi8_transform_text1412){unicode,sizeof(unicode)};
+    change.mask = 2;
+    change.value[1] = 0x80000017;
+    assert(!msi8_merge_transform_text1412(&table, &change, mapped, 65001));
+    assert(string_count8 == 2 && table.rows == 1 && u32db8(table.data.data+2) == 0x80000017);
+    mapped[0] = (msi8_transform_text1412){invalid,sizeof(invalid)};
+    assert(msi8_merge_transform_text1412(&table, &change, mapped, 65001) == 13 && string_count8 == 2);
+    mapped[0] = (msi8_transform_text1412){(const uint8_t *)"unknown",7};
+    assert(msi8_merge_transform_text1412(&table, &change, mapped, 1252) == 1168);
+    assert(string_count8 == 2 && table.rows == 1);
+    free(table.data.data);
+    free(strings8[1]);
     assert(argc == 3 || argc == 4);
     FILE *input = fopen(argv[1], "rb");
     assert(input);

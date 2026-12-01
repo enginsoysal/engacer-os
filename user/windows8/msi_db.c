@@ -585,6 +585,74 @@ unsigned msi8_merge_transform_row1412(msi8_table *table,const msi8_transform_row
  }
  return 0;
 }
+static unsigned transform_utf8_1412(const uint8_t *input,unsigned bytes){
+ for(unsigned at=0;at<bytes;){
+  unsigned first=input[at++];
+  if(!first)return 13;
+  if(first<=0x7f)continue;
+  unsigned trailing=first<=0xdf?1:first<=0xef?2:3;
+  if(first<0xc2||first>0xf4||trailing>bytes-at)return 13;
+  unsigned next=input[at];
+  if((first==0xe0&&next<0xa0)||(first==0xed&&next>=0xa0)||
+     (first==0xf0&&next<0x90)||(first==0xf4&&next>=0x90))return 13;
+  while(trailing--)if((input[at++]&0xc0)!=0x80)return 13;
+ }
+ return 0;
+}
+static unsigned intern_transform_text1412(msi8_transform_text1412 text,unsigned codepage,
+                                          uint32_t *id){
+ if(!text.data||!text.size)return 13;
+ if(text.size>4096||(codepage!=1252&&codepage!=65001&&codepage!=0))return 50;
+ char *decoded=alloc8(text.size*(codepage==65001?1:2)+1);
+ if(!decoded)return 8;
+ unsigned used=0,status=0;
+ if(codepage==65001){
+  status=transform_utf8_1412(text.data,text.size);
+  if(!status){memcpy(decoded,text.data,text.size);used=text.size;}
+ }else{
+  /* Keep the same CP1252 subset as the base MSI string reader. */
+  for(unsigned i=0;i<text.size;++i){
+   unsigned c=text.data[i];
+   if(!c||(c>=128&&c<160)){status=13;break;}
+   if(c>=160){decoded[used++]=(char)(0xc0|(c>>6));c=0x80|(c&63);}
+   decoded[used++]=(char)c;
+  }
+ }
+ if(!status){
+  decoded[used]=0;
+  for(unsigned i=1;i<string_count8;++i){
+   if(strings8[i]&&equal8(strings8[i],decoded)){*id=i;free8(decoded);return 0;}
+  }
+  if(string_count8<sizeof(strings8)/sizeof(*strings8)){
+   *id=string_count8;
+   strings8[string_count8++]=decoded;
+   return 0;
+  }
+  status=1816;
+ }
+ free8(decoded);
+ return status;
+}
+unsigned msi8_merge_transform_text1412(msi8_table *table,const msi8_transform_row1412 *change,
+                                       const msi8_transform_text1412 strings[32],unsigned codepage){
+ if(!table||!change||!strings||!string_count8||!table->columns||table->columns>32)return 87;
+ unsigned before=string_count8,status=0;
+ msi8_transform_row1412 mapped=*change;
+ for(unsigned col=0;!status&&col<table->columns;++col){
+  unsigned type=table->column[col].type;
+  if(!(change->present&(UINT32_C(1)<<col))||!change->value[col]||
+     !(type&0x800)||(type&~0x1000u)==0x900u)continue;
+  status=intern_transform_text1412(strings[col],codepage,mapped.value+col);
+ }
+ if(!status)status=msi8_merge_transform_row1412(table,&mapped);
+ if(status){
+  while(string_count8>before){
+   free8(strings8[--string_count8]);
+   strings8[string_count8]=0;
+  }
+ }
+ return status;
+}
 #endif
 static unsigned column_width8(unsigned type){if(type&0x800)return 2;unsigned width=type&255;require8(width==2||width==4,"MSI column type is unsupported.");return width;}
 static unsigned value8(const msi8_table*t,unsigned row,unsigned column){

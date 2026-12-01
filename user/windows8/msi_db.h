@@ -41,6 +41,8 @@ typedef unsigned (*msi8_transform_visit1412)(void*,const msi8_transform_row1412*
 unsigned msi8_visit_transform_table1412(const char*,const msi8_table*,
                                        msi8_transform_visit1412,void*);
 unsigned msi8_merge_transform_row1412(msi8_table*,const msi8_transform_row1412*);
+unsigned msi8_merge_transform_text1412(msi8_table*,const msi8_transform_row1412*,
+                                       const msi8_transform_text1412[32],unsigned);
 msi8_table msi8_table_open(const char*);
 const char *msi8_string(unsigned);
 const char *msi8_text(const msi8_table*,unsigned,unsigned);
