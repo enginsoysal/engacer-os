@@ -3,7 +3,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess
 
-source = (Path(__file__).resolve().parents[2] / "kernel/windows8/process.c").read_text()
+kernel = Path(__file__).resolve().parents[2] / "kernel/windows8"
+source = (kernel / "process.c").read_text()
+dispatch = (kernel / "process142.inc").read_text()
+dispatch_start = dispatch.index("unsigned w8_start_maintenance1412(")
+dispatch_end = dispatch.index("#endif", dispatch_start)
 start = source.index("static unsigned app_generation1410(")
 end = source.index("/* Both strings", start)
 
@@ -13,7 +17,7 @@ fixture = r"""
 #include <stdio.h>
 #include <string.h>
 #define WIN_PRODUCT_BASE147 "/Applications/Windows/"
-enum { V6_OK, V6_INVALID, V6_FULL, V6_IO };
+enum { V6_OK, V6_INVALID, V6_FULL, V6_IO, V6_NOTFOUND };
 typedef struct { unsigned kind, size; } v6_entry;
 enum { W8_REMOVE, W8_REPAIR1410, W8_UPDATE1410 };
 typedef struct {
@@ -71,7 +75,20 @@ static unsigned v6_put(void *volume, const char *path, unsigned bytes,
     entry = (v6_entry){1, bytes};
     return V6_OK;
 }
-""" + source[start:end] + r"""
+static unsigned launches, reviewed;
+static unsigned w8_start(unsigned command,const char *source,const char *root,
+                         const char *user,const char *arguments) {
+    assert(source && root && user && !*arguments && command!=W8_UPDATE1410);
+    ++launches;
+    return V6_OK;
+}
+static unsigned w8_start_reviewed147(unsigned command,const char *source,const char *root,
+                                     const char *user,const char *arguments,const uint8_t digest[32]) {
+    assert(source && root && user && !*arguments && command==W8_UPDATE1410 && digest[0]==42);
+    ++reviewed;
+    return V6_OK;
+}
+""" + source[start:end] + dispatch[dispatch_start:dispatch_end] + r"""
 int main(void) {
     const char root[] = WIN_PRODUCT_BASE147 "{app}";
     const char user[] = "/Users/Owner";
@@ -97,8 +114,21 @@ int main(void) {
     assert(!w8_install_target_current1412(W8_REMOVE, root, user, &target));
     assert(!w8_capture_install_target1412(W8_REMOVE, root, user, &target));
     assert(w8_install_target_current1412(W8_REMOVE, root, user, &target));
+    const char source_path[] = "/Users/Owner/Downloads/setup.msi";
+    assert(!w8_start_maintenance1412(W8_REMOVE, source_path, root, user, NULL, &target));
+    assert(w8_start_maintenance1412(W8_REPAIR1410, source_path, root, user, NULL, &target)==V6_NOTFOUND);
+    assert(launches==1 && reviewed==0);
+    assert(!w8_capture_install_target1412(W8_UPDATE1410, root, user, &target));
+    memset(target.source_digest,0,sizeof(target.source_digest));
+    target.source_digest[0]=42;
+    const uint8_t correct[32]={42}, changed[32]={43};
+    assert(w8_start_maintenance1412(W8_UPDATE1410, source_path, root, user, changed, &target)==V6_NOTFOUND);
+    assert(w8_start_maintenance1412(W8_UPDATE1410, source_path, root, user, NULL, &target)==V6_NOTFOUND);
+    assert(reviewed==0);
+    assert(!w8_start_maintenance1412(W8_UPDATE1410, source_path, root, user, correct, &target));
+    assert(launches==1 && reviewed==1);
     damaged = 1;
-    assert(!w8_install_target_current1412(W8_REMOVE, root, user, &target));
+    assert(!w8_install_target_current1412(W8_UPDATE1410, root, user, &target));
     assert(app_generation1410(root, 1, &epoch) == V6_INVALID && disk == 2);
     damaged = 0;
     disk = UINT64_MAX;
