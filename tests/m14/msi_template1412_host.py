@@ -28,6 +28,10 @@ static uint8_t *directory8 = entries[0], *root_entries8 = membership;
 static unsigned directory_size8 = sizeof(entries);
 typedef struct { uint8_t *data; unsigned size; } msi8_blob;
 typedef struct { char name[32]; } msi8_transform1412;
+typedef struct {
+    char original_code[39], updated_code[39], upgrade_code[39];
+    unsigned original_version[3], updated_version[3];
+} msi8_transform_revision1412;
 static uint8_t *summary_data;
 static unsigned summary_size;
 #define alloc8 malloc
@@ -110,6 +114,21 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
+    if (argc == 4 && !strcmp(argv[3], "--revision")) {
+        msi8_transform_revision1412 revision = {0};
+        unsigned status = transform_revision1412(bytes, size, &revision);
+        assert(status == strtoul(argv[2], NULL, 10));
+        if (!status) {
+            assert(!strcmp(revision.original_code, "{23170F69-40C1-2702-2606-000001000000}"));
+            assert(!strcmp(revision.updated_code, revision.original_code));
+            assert(!strcmp(revision.upgrade_code, "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"));
+            assert(revision.original_version[0] == 26 && revision.original_version[1] == 6 &&
+                   revision.original_version[2] == 0);
+            assert(revision.updated_version[0] == 26 && revision.updated_version[1] == 7 &&
+                   revision.updated_version[2] == 65535);
+        }
+        return 0;
+    }
     unsigned status = argc == 4 ? patch_target1412(bytes, size, argv[3]) : template_x641412(bytes, size);
     assert(status == strtoul(argv[2], NULL, 10));
     return 0;
@@ -172,3 +191,15 @@ with TemporaryDirectory() as work:
         fixture.write_bytes(summary(names, codepage, property_id=8))
         subprocess.run([str(binary), str(fixture), str(expected), "--transforms"], check=True)
     print("MSP transform order and storage references passed")
+
+    for before, after, codepage, expected in [
+        ("26.6.0", "26.7.65535", 1252, 0),
+        ("26.6", "26.7.65535.19", 1200, 0),
+        ("256.6.0", "26.7.65535", 1252, 13),
+        ("26.6.0", "26.7.65536", 1252, 13),
+        ("26.6.", "26.7.65535", 1252, 13),
+    ]:
+        fixture.write_bytes(summary(f"{product}{before} ; {product} {after};{other}",
+                                    codepage, property_id=9))
+        subprocess.run([str(binary), str(fixture), str(expected), "--revision"], check=True)
+    print("MSP transform revision passed for version tuples and product identity")

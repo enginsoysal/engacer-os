@@ -16,6 +16,11 @@ unsigned msi8_patch_target1412(const char *product);
 typedef struct {char name[32];} msi8_transform1412;
 /* A successful list preserves the authored order. On failure count is zero. */
 unsigned msi8_patch_transforms1412(msi8_transform1412*,unsigned,unsigned*);
+typedef struct {
+ char original_code[39], updated_code[39], upgrade_code[39];
+ unsigned original_version[3], updated_version[3];
+} msi8_transform_revision1412;
+unsigned msi8_read_transform_revision1412(const char*,msi8_transform_revision1412*);
 msi8_table msi8_table_open(const char*);
 const char *msi8_string(unsigned);
 const char *msi8_text(const msi8_table*,unsigned,unsigned);

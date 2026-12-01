@@ -237,6 +237,74 @@ unsigned msi8_patch_transforms1412(msi8_transform1412 *transforms,unsigned capac
  if(summary.data)free8(summary.data);
  return status;
 }
+static unsigned revision_char1412(const summary_string1412 *value,unsigned at){
+ return at<value->length?template_character1412(value->text,value->width,at):0;
+}
+static void revision_space1412(const summary_string1412 *value,unsigned *at){
+ while(revision_char1412(value,*at)==' ')++*at;
+}
+static unsigned revision_code1412(const summary_string1412 *value,unsigned *at,char code[39]){
+ revision_space1412(value,at);
+ if(value->length-1-*at<38)return 13;
+ for(unsigned i=0;i<38;++i){
+  unsigned c=revision_char1412(value,(*at)++);
+  if(c>127)return 13;
+  code[i]=(char)c;
+ }
+ code[38]=0;
+ return win_product_guid147(code,0)?0:13;
+}
+static unsigned revision_version1412(const summary_string1412 *value,unsigned *at,unsigned parts[3]){
+ revision_space1412(value,at);
+ for(unsigned i=0;i<3;++i){
+  unsigned c=revision_char1412(value,*at),number=0,limit=i<2?255:65535;
+  if(c<'0'||c>'9')return 13;
+  do{
+   number=number*10+c-'0';
+   if(number>limit)return 13;
+   c=revision_char1412(value,++*at);
+  }while(c>='0'&&c<='9');
+  parts[i]=number;
+  if(i<2&&c!='.')break;
+  if(i<2)++*at;
+ }
+ /* Windows Installer compares the first three version components. */
+ if(revision_char1412(value,*at)=='.'){
+  unsigned c=revision_char1412(value,++*at);
+  if(c<'0'||c>'9')return 13;
+  do{c=revision_char1412(value,++*at);}while(c>='0'&&c<='9');
+ }
+ revision_space1412(value,at);
+ if(revision_char1412(value,*at)!=';')return 13;
+ ++*at;
+ return 0;
+}
+static unsigned transform_revision1412(const uint8_t *data,unsigned bytes,
+                                       msi8_transform_revision1412 *out){
+ summary_string1412 property;
+ unsigned status=summary_string_read1412(data,bytes,9,&property);
+ if(status)return status;
+ unsigned at=0;
+ msi8_transform_revision1412 revision={0};
+ if(revision_code1412(&property,&at,revision.original_code)||
+    revision_version1412(&property,&at,revision.original_version)||
+    revision_code1412(&property,&at,revision.updated_code)||
+    revision_version1412(&property,&at,revision.updated_version)||
+    revision_code1412(&property,&at,revision.upgrade_code))return 13;
+ revision_space1412(&property,&at);
+ if(at!=property.length-1)return 13;
+ *out=revision;
+ return 0;
+}
+unsigned msi8_read_transform_revision1412(const char *name,msi8_transform_revision1412 *out){
+ if(!name||!out)return 87;
+ const uint8_t *entry=storage_entry8(root_entries8,name,1,0);
+ if(!installer_storage_class1412(entry,0x82))return 13;
+ msi8_blob summary=msi8_substorage_stream1412(name,"\005SummaryInformation",0);
+ unsigned status=transform_revision1412(summary.data,summary.size,out);
+ if(summary.data)free8(summary.data);
+ return status;
+}
 static unsigned column_width8(unsigned type){if(type&0x800)return 2;unsigned width=type&255;require8(width==2||width==4,"MSI column type is unsupported.");return width;}
 static unsigned value8(const msi8_table*t,unsigned row,unsigned column){
  require8(row<t->rows&&column<t->columns,"MSI table access is outside its bounds.");unsigned offset=0;
