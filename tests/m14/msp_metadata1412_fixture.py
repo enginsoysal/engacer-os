@@ -1,0 +1,67 @@
+"""Construct compound MSP metadata fixtures without patch file payloads."""
+import struct
+from pathlib import Path
+
+FREE, END, FAT = 0xffffffff, 0xfffffffe, 0xfffffffd
+CLSID = bytes.fromhex("84100c0000000000c000000000000046")
+PRODUCT = "{23170F69-40C1-2702-2606-000001000000}"
+
+def summary(properties):
+    values = {1: struct.pack("<II", 2, 1252)}
+    for key, value in properties.items():
+        if isinstance(value, int):
+            values[key] = struct.pack("<II", 3, value)
+        else:
+            text = value.encode("ascii") + b"\0"
+            values[key] = struct.pack("<II", 30, len(text)) + text + bytes(-len(text) % 4)
+    offset = 8 + 8 * len(values)
+    index = bytearray()
+    for key, value in values.items():
+        index.extend(struct.pack("<II", key, offset))
+        offset += len(value)
+    return (struct.pack("<HHI16sI16sI", 0xfffe, 0, 0, bytes(16), 1,
+                        bytes.fromhex("e0859ff2f94f6810ab9108002b27b3d9"), 48)
+            + struct.pack("<II", offset, len(values)) + index + b"".join(values.values()))
+
+def entry(name, kind, start=END, size=0, left=FREE, right=FREE, child=FREE, class_id=0, color=1):
+    result = bytearray(128)
+    text = (name + "\0").encode("utf-16le")
+    result[:len(text)] = text
+    struct.pack_into("<HBBIII", result, 64, len(text), kind, color, left, right, child)
+    if class_id:
+        result[80:96] = bytes([class_id]) + CLSID[1:]
+    struct.pack_into("<IQ", result, 116, start, size)
+    return result
+
+def make(path, product):
+    root_summary = summary({7: product, 8: ":T;:#T", 9: "{12345678-0000-0000-0000-123456789012}"})
+    transform = summary({7: "x64;1033",
+        9: f"{PRODUCT}26.6.0;{PRODUCT}26.7.0;{{12345678-0000-0000-0000-123456789012}}",
+        16: 0x1220000})
+    mini_stream, mini_fat, starts = bytearray(), [], []
+    for content in (root_summary, transform, transform):
+        start = len(mini_fat)
+        count = (len(content)+63)//64
+        starts.append(start)
+        mini_stream.extend(content + bytes(-len(content)%64))
+        mini_fat.extend(range(start+1, start+count))
+        mini_fat.append(END)
+    header = bytearray(512)
+    header[:8] = bytes.fromhex("d0cf11e0a1b11ae1")
+    struct.pack_into("<HHHHH", header, 24, 0x3e, 3, 0xfffe, 9, 6)
+    struct.pack_into("<9I", header, 40, 0, 1, 0, 0, 4096, 2, 1, END, 0)
+    struct.pack_into("<109I", header, 76, 3, *([FREE]*108))
+    entries = [
+        entry("Root Entry",5,4,len(mini_stream),child=2,class_id=0x86),
+        entry("T",1,child=4,class_id=0x82,color=0),
+        entry("#T",1,left=1,right=3,child=5,class_id=0x82),
+        entry("\x05SummaryInformation",2,starts[0],len(root_summary),color=0),
+        entry("\x05SummaryInformation",2,starts[1],len(transform)),
+        entry("\x05SummaryInformation",2,starts[2],len(transform)),
+    ]
+    directory = b"".join(entries).ljust(1024,b"\0")
+    mini_index=struct.pack("<128I",*mini_fat,*([FREE]*(128-len(mini_fat))))
+    sectors = (len(mini_stream)+511)//512
+    chains = [1,END,END,FAT,*range(5,4+sectors),END]
+    allocation=struct.pack("<128I",*chains,*([FREE]*(128-len(chains))))
+    path.write_bytes(header+directory+mini_index+allocation+mini_stream+bytes(-len(mini_stream)%512))

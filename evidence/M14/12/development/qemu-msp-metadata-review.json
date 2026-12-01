@@ -1,0 +1,110 @@
+{
+  "passed": true,
+  "build_id": "8b0f7006892dfd36e31f28e1511b9fbc",
+  "source_commit": "4003a8ffc471710d22458244f6f67363a4089a17",
+  "iso_sha256": "a6b6cf4a27fffb5f3766ab29f21cc5daa413f387018be1e355ac712d19de2a2e",
+  "clone": {
+    "source_sha256": "15786c9763404c7f02affe643e1ccabee3faa2daadb3ab27561a2c3bb3211e68",
+    "clone_sha256": "15786c9763404c7f02affe643e1ccabee3faa2daadb3ab27561a2c3bb3211e68",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "7z2606-x64.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "engacer-m1412-matching.msp": "1725dbab625f864bcff8b18b254077c74306d8de38afe652e2c8bc69b6c4d859",
+    "engacer-m1412-unrelated.msp": "21bac4a5631814dcdd269260b2cc99c0ec79993f4df873f8aa3dde27e5f6fba6"
+  },
+  "review_kept_disk_entries": true,
+  "patch_matching_and_unrelated_unchanged": true,
+  "product_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+  "cached_source_matches": true,
+  "registration_sha256": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+  "scope": "Native QEMU review of synthetic MSP metadata for the original installed x64 7-Zip MSI. Both matching and unrelated review preserved V6 disk entries. No patch payloads were applied.",
+  "observer_sha256": "5eb7435aba387161b28e9bd197988fc77f48116b61573828f88ff00a34ee2d32",
+  "fixture_generator_sha256": "246600a58e97b4035ae17b717b198842ac6aec894d12131bdeb8f93511767ced",
+  "qemu_boot": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "8b0f7006892dfd36e31f28e1511b9fbc",
+    "iso_sha256": "a6b6cf4a27fffb5f3766ab29f21cc5daa413f387018be1e355ac712d19de2a2e",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "058d054aa693492a9145f7acb0ef1725",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17668,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  },
+  "vmware_boot": {
+    "passed": true,
+    "stage": "M14.12",
+    "build_id": "8b0f7006892dfd36e31f28e1511b9fbc",
+    "iso_sha256": "a6b6cf4a27fffb5f3766ab29f21cc5daa413f387018be1e355ac712d19de2a2e",
+    "starter_sha256": "74b3c933ba7410a7844acd7247d1218660bf0fe4662cd12045c2b1428224949c",
+    "checks": [
+      "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+      "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+      "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+      "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+    ],
+    "observation_port_policy": {
+      "outbound_start": 49152,
+      "outbound_count": 16384,
+      "listener_outside_outbound_range": true,
+      "loopback_only": true
+    },
+    "visible_preview_wake_observations": [
+      {
+        "phase": "preview",
+        "black_fraction": 0.9929211934407552
+      },
+      {
+        "phase": "wake",
+        "body_restored": true,
+        "unchanged_settings_fraction": 0.9874692874692874
+      }
+    ],
+    "inventory_cleanup_observations": [
+      {
+        "count": 0,
+        "owned_test_still_listed": false,
+        "matches_before": true
+      }
+    ],
+    "before_inventory_sha256": [],
+    "after_inventory_sha256": [],
+    "existing_vm_inventory_unchanged": true
+  }
+}

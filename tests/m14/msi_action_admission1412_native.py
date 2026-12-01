@@ -62,9 +62,12 @@ def main():
     parser.add_argument("--dependency-update", action="store_true",
                         help="Update only one app's installed copy of a dependency")
     parser.add_argument("--owned-empty-folder", action="store_true")
+    parser.add_argument("--check-msp-metadata", action="store_true")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
+    if args.check_msp_metadata and not args.original_msi:
+        parser.error("--check-msp-metadata requires the original 7-Zip MSI")
     if args.dependency_install and (not args.environment or args.resume_publication):
         parser.error("--dependency-install requires --environment without --resume-publication")
     if args.dependency_context and not args.dependency_install:
@@ -124,6 +127,14 @@ def main():
     elif args.original_msi:
         source_name = args.original_msi.name
         sources = {source_name: args.original_msi}
+        if args.check_msp_metadata:
+            from msp_metadata1412_fixture import PRODUCT, make
+            for name, code in (
+                ("engacer-m1412-matching.msp", PRODUCT),
+                ("engacer-m1412-unrelated.msp", "{12345678-0000-0000-0000-123456789012}"),
+            ):
+                sources[name] = out / name
+                make(sources[name], code)
     else:
         source = ROOT / "third_party/7zip/7z2606-x64.msi"
         subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", SCRIPT], check=True,
@@ -284,12 +295,28 @@ def main():
             registration = products[0]
             root = registration.rsplit("/", 1)[0]
             assert root + "/.EngacerMSI/source.msi" in installed
+            if args.check_msp_metadata:
+                for patch_name, expected in (
+                    ("engacer-m1412-matching.msp", "A transform matches this installed version."),
+                    ("engacer-m1412-unrelated.msp", "The patch does not target this installed application or version."),
+                ):
+                    select_app(guest, pointer, root)
+                    before_patch = f.entries(guest)
+                    marker = len(guest.log())
+                    choose(patch_name)
+                    guest.wait("M8_JOB_FAILED", marker, 120)
+                    address, _ = ui.symbol("info8", installed=True)
+                    message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
+                    assert message.startswith(expected), message
+                    assert f.entries(guest) == before_patch
         else:
             assert PRODUCT + "/7z.exe" in installed
             assert PRODUCT + "/product.bin" in installed
     report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=downloads,
                   review_kept_disk_entries=True)
+    if args.check_msp_metadata:
+        report["patch_matching_and_unrelated_unchanged"] = True
     if args.dependency_context:
         report["context_dependency_target_confirmed"] = True
     if args.dependency_advanced:
