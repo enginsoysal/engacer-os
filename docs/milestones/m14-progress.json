@@ -195,7 +195,7 @@
       "id": "M14.12",
       "title": "Owner-bound installation, dependency setup and maintenance",
       "deliver": "Provide general original installers, owner-bound dependency setup, private durable inventory and install/update/repair/recovery/removal.",
-      "status": "planned",
+      "status": "in_progress",
       "document": "docs/milestones/m14-12.md",
       "how_and_why": "All three user entry routes converge on one reviewed owner-bound transaction; ordinary standalone installation remains primary.",
       "acceptance": "Original chains, explicit dependency target selection, nested/resumed setup, crash recovery and remove-A/run-B pass without a global dependency pool.",
@@ -311,10 +311,10 @@
       ]
     }
   ],
-  "next_stage": "M14.10",
-  "development_stage": "M14.10",
-  "authorized_implementation_through": "M14.10",
-  "stop_after": "M14.10",
+  "next_stage": "M14.12",
+  "development_stage": "M14.12",
+  "authorized_implementation_through": "M14.12",
+  "stop_after": "M14.12",
   "future_plan": "docs/milestones/m14-consolidated.md",
   "owner_stop_after": null,
   "publication_status": "Native/source/media and twenty public asset downloads passed. Native homepage Save blocked; article content verified separately.",
