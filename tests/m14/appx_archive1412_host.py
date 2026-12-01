@@ -32,7 +32,7 @@ with TemporaryDirectory() as work:
                     "-Iinclude", "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c",
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -126,6 +126,28 @@ with TemporaryDirectory() as work:
                 assert not check(block_map[:-2], name, payload)
                 bad_map = block_map.replace(b"xmlenc#sha256", b"xmlenc#sha512", 1)
                 assert not check(bad_map, name, payload)
+            map_buffer = c.create_string_buffer(8192)
+            payload_buffer = c.create_string_buffer(128 * 1024)
+
+            def verify_package(package):
+                return lib.appx_verify_package1412(
+                    package, c.c_size_t(len(package)), map_buffer, c.c_size_t(len(map_buffer)),
+                    payload_buffer, c.c_size_t(len(payload_buffer)), c.byref(identity))
+
+            def repack(contents):
+                result = io.BytesIO()
+                with zipfile.ZipFile(result, "w", zipfile.ZIP_DEFLATED) as archive:
+                    for key, value in contents.items():
+                        archive.writestr(key.decode(), value)
+                return result.getvalue()
+
+            assert verify_package(data)
+            assert verify_package(repack(seen))
+            assert not verify_package(repack(seen | {b"App.exe": b"x" + seen[b"App.exe"][1:]}))
+            assert not verify_package(repack(seen | {b"app.EXE": seen[b"App.exe"]}))
+            assert not verify_package(repack(seen | {b"unmapped.dll": b"extra"}))
+            assert not verify_package(repack({key: value for key, value in seen.items()
+                                              if key != b"App.exe"}))
             print("Windows SDK MakeAppx package contents and SHA-256 block hashes verified.")
     finally:
         c.windll.kernel32.FreeLibrary(c.c_void_p(lib._handle))

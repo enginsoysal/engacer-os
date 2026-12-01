@@ -265,8 +265,8 @@ static int xml_block1412(xml_cursor1412 *xml, const uint8_t *payload,
     return !memcmp(hash.p, expected, sizeof(expected));
 }
 
-int appx_verify_member1412(const void *data, size_t xml_bytes, const char *name,
-                           const void *payload, size_t payload_bytes) {
+static int verify_member1412(const void *data, size_t xml_bytes, const char *name,
+                             const void *payload, size_t payload_bytes, unsigned *mapped) {
     if (!data || !xml_bytes || !name || !*name || (!payload && payload_bytes)) return 0;
     xml_cursor1412 xml = {data, (const uint8_t *)data + xml_bytes};
     (void)xml_take1412(&xml, "\xef\xbb\xbf");
@@ -277,6 +277,7 @@ int appx_verify_member1412(const void *data, size_t xml_bytes, const char *name,
     }
     if (!xml_tag1412(&xml, "<BlockMap")) return 0;
     int sha256 = 0, ns = 0, matched = 0;
+    unsigned files = 0;
     xml_value1412 key, value;
     for (;;) {
         xml_space1412(&xml);
@@ -295,7 +296,8 @@ int appx_verify_member1412(const void *data, size_t xml_bytes, const char *name,
     for (;;) {
         xml_space1412(&xml);
         if (xml_take1412(&xml, "</BlockMap>")) break;
-        if (!xml_tag1412(&xml, "<File")) return 0;
+        if (files == 256 || !xml_tag1412(&xml, "<File")) return 0;
+        ++files;
         size_t remaining = 0;
         int has_name = 0, has_size = 0, verify = 0, empty = 0;
         for (;;) {
@@ -334,7 +336,13 @@ int appx_verify_member1412(const void *data, size_t xml_bytes, const char *name,
         if (remaining) return 0;
     }
     xml_space1412(&xml);
+    if (mapped) *mapped = files;
     return matched && xml.p == xml.end;
+}
+
+int appx_verify_member1412(const void *data, size_t xml_bytes, const char *name,
+                           const void *payload, size_t payload_bytes) {
+    return verify_member1412(data, xml_bytes, name, payload, payload_bytes, NULL);
 }
 
 static int identity_version1412(xml_value1412 value, uint16_t version[4]) {
@@ -447,6 +455,72 @@ int appx_read_identity1412(const void *data, size_t bytes, appx_identity1412 *id
     } while (xml.p < xml.end);
     xml_space1412(&xml);
     if (depth || !ns || identities != 1 || (fields & 15) != 15 || xml.p != xml.end) return 0;
+    *identity = parsed;
+    return 1;
+}
+
+static unsigned fold_path1412(unsigned c) {
+    return c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c;
+}
+
+static int archive_name_equal1412(const uint8_t *a, const uint8_t *b, unsigned bytes) {
+    for (unsigned i = 0; i < bytes; ++i)
+        if (fold_path1412(a[i]) != fold_path1412(b[i])) return 0;
+    return 1;
+}
+
+static int member_named1412(const appx_member1412 *member, const char *name) {
+    const char *candidate = member->name;
+    while (*candidate && *candidate == *name) { ++candidate; ++name; }
+    return !*candidate && !*name;
+}
+
+int appx_verify_package1412(const void *data, size_t bytes,
+                            void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                            appx_identity1412 *identity) {
+    appx_archive1412 archive;
+    if (!map || !payload || !identity || !appx_open1412(&archive, data, bytes) ||
+        archive.remaining > 256) return 0;
+    appx_archive1412 walk = archive;
+    const uint8_t *records[256];
+    unsigned count = 0, has_types = 0;
+    size_t map_bytes = 0;
+    while (walk.remaining) {
+        const uint8_t *header = walk.data + walk.cursor;
+        appx_member1412 member;
+        if (!appx_next1412(&walk, &member)) return 0;
+        unsigned length = u16(header + 28);
+        for (unsigned i = 0; i < count; ++i) {
+            if (u16(records[i] + 28) == length &&
+                archive_name_equal1412(records[i] + 46, header + 46, length)) return 0;
+        }
+        records[count++] = header;
+        if (member_named1412(&member, "AppxBlockMap.xml")) {
+            if (!member.bytes || member.bytes > 1024 * 1024 ||
+                !appx_extract1412(&member, map, map_capacity)) return 0;
+            map_bytes = member.bytes;
+        }
+        if (member_named1412(&member, "[Content_Types].xml")) has_types = 1;
+    }
+    if (!map_bytes || !has_types) return 0;
+    unsigned has_manifest = 0, verified = 0, mapped = 0;
+    appx_identity1412 parsed;
+    while (archive.remaining) {
+        appx_member1412 member;
+        if (!appx_next1412(&archive, &member)) return 0;
+        if (member_named1412(&member, "AppxBlockMap.xml") ||
+            member_named1412(&member, "[Content_Types].xml") ||
+            member_named1412(&member, "AppxSignature.p7x") ||
+            member_named1412(&member, "AppxMetadata/CodeIntegrity.cat")) continue;
+        if (!appx_extract1412(&member, payload, payload_capacity) ||
+            !verify_member1412(map, map_bytes, member.name, payload, member.bytes, &mapped)) return 0;
+        ++verified;
+        if (member_named1412(&member, "AppxManifest.xml")) {
+            if (!appx_read_identity1412(payload, member.bytes, &parsed)) return 0;
+            has_manifest = 1;
+        }
+    }
+    if (!has_manifest || verified != mapped) return 0;
     *identity = parsed;
     return 1;
 }

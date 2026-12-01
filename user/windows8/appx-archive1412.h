@@ -34,4 +34,11 @@ typedef struct {
 /* Read the identity of an x64 AppX or MSIX application package. */
 int appx_read_identity1412(const void *xml, size_t bytes, appx_identity1412 *identity);
 
+/* Validate archive structure, identity, and payload integrity before staging.
+ * Scratch buffers must be distinct and large enough for the unpacked block map
+ * and largest payload respectively. Publisher authenticity is a separate gate. */
+int appx_verify_package1412(const void *data, size_t bytes,
+                            void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                            appx_identity1412 *identity);
+
 #endif
