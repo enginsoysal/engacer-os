@@ -15,14 +15,20 @@ fixture = r"""
 #define WIN_PRODUCT_BASE147 "/Applications/Windows/"
 enum { V6_OK, V6_INVALID, V6_FULL, V6_IO };
 typedef struct { unsigned kind, size; } v6_entry;
+enum { W8_REMOVE, W8_REPAIR1410, W8_UPDATE1410 };
 typedef struct {
-    char root[256];
+    char root[256],user[256];
     uint64_t generation;
-    unsigned directory_present;
+    unsigned directory_present,command;
 } w8_install_target1412;
 static v6_entry entry, directory;
 static unsigned win_product_root147(const char *path) {
     return path && !strncmp(path, WIN_PRODUCT_BASE147, sizeof(WIN_PRODUCT_BASE147)-1);
+}
+static size_t length8(const char *a) { return strlen(a); }
+static unsigned prefix8(const char *path,const char *prefix) {
+    size_t n = strlen(prefix);
+    return !strncmp(path,prefix,n) && (!path[n] || path[n]=='/');
 }
 static int equal8(const char *a, const char *b) { return !strcmp(a,b); }
 static uint64_t disk;
@@ -67,28 +73,31 @@ static unsigned v6_put(void *volume, const char *path, unsigned bytes,
 """ + source[start:end] + r"""
 int main(void) {
     const char root[] = WIN_PRODUCT_BASE147 "{app}";
+    const char user[] = "/Users/Owner";
     uint64_t epoch;
     assert(!app_generation1410(root, 0, &epoch) && epoch == 0);
     assert(!app_generation1410(root, 1, &epoch) && epoch == 1);
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
     w8_install_target1412 target;
     directory.kind = 2;
-    assert(!w8_capture_install_target1412(root, &target));
-    assert(w8_install_target_current1412(root, &target));
-    assert(!w8_install_target_current1412(WIN_PRODUCT_BASE147 "{other}", &target));
+    assert(!w8_capture_install_target1412(W8_REMOVE, root, user, &target));
+    assert(w8_install_target_current1412(W8_REMOVE, root, user, &target));
+    assert(!w8_install_target_current1412(W8_REMOVE, WIN_PRODUCT_BASE147 "{other}", user, &target));
+    assert(!w8_install_target_current1412(W8_REPAIR1410, root, user, &target));
+    assert(!w8_install_target_current1412(W8_REMOVE, root, "/Users/Other", &target));
     directory.kind = 0;
-    assert(!w8_install_target_current1412(root, &target));
+    assert(!w8_install_target_current1412(W8_REMOVE, root, user, &target));
     directory.kind = 2;
     fail_write = 1;
     assert(app_generation1410(root, 1, &epoch) == V6_IO);
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
     fail_write = 0;
     assert(!app_generation1410(root, 1, &epoch) && epoch == 2);
-    assert(!w8_install_target_current1412(root, &target));
-    assert(!w8_capture_install_target1412(root, &target));
-    assert(w8_install_target_current1412(root, &target));
+    assert(!w8_install_target_current1412(W8_REMOVE, root, user, &target));
+    assert(!w8_capture_install_target1412(W8_REMOVE, root, user, &target));
+    assert(w8_install_target_current1412(W8_REMOVE, root, user, &target));
     damaged = 1;
-    assert(!w8_install_target_current1412(root, &target));
+    assert(!w8_install_target_current1412(W8_REMOVE, root, user, &target));
     assert(app_generation1410(root, 1, &epoch) == V6_INVALID && disk == 2);
     damaged = 0;
     disk = UINT64_MAX;

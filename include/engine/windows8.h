@@ -108,12 +108,13 @@ extern volatile unsigned w8_active;
 unsigned w8_start(unsigned,const char*,const char*,const char*,const char*);
 #ifdef ENGINE_M14
 typedef struct {
- char root[256];
+ char root[256],user[256];
  uint64_t generation;
- unsigned directory_present;
+ unsigned directory_present,command;
 } w8_install_target1412;
-unsigned w8_capture_install_target1412(const char*,w8_install_target1412*);
-unsigned w8_install_target_current1412(const char*,const w8_install_target1412*);
+unsigned w8_capture_install_target1412(unsigned,const char*,const char*,w8_install_target1412*);
+unsigned w8_start_maintenance1412(unsigned,const char*,const char*,const char*,
+                                 const uint8_t[32],const w8_install_target1412*);
 #endif
 unsigned w8_start_app1410(const char*,const char*,const char*,const char*);
 unsigned w8_start_reviewed147(unsigned,const char*,const char*,const char*,const char*,const uint8_t[32]);

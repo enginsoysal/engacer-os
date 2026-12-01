@@ -414,23 +414,30 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
  ++*generation;
  return v6_put(m6_volume(),path,sizeof(*generation),memory_source8,generation);
 }
-unsigned w8_capture_install_target1412(const char *root,w8_install_target1412 *target){
- if(!target||!win_product_root147(root))return V6_INVALID;
+unsigned w8_capture_install_target1412(unsigned command,const char *root,const char *user,
+                                       w8_install_target1412 *target){
+ if(command!=W8_REMOVE&&command!=W8_REPAIR1410&&command!=W8_UPDATE1410)return V6_INVALID;
+ if(!target||!win_product_root147(root)||!user||length8(user)>223||!prefix8(user,"/Users"))
+  return V6_INVALID;
  const v6_entry *entry=find8(root);
  if(entry&&entry->kind!=2)return V6_INVALID;
  uint64_t generation;
  unsigned status=app_generation1410(root,0,&generation);
  if(status)return status;
  copy8(target->root,root,sizeof(target->root));
+ copy8(target->user,user,sizeof(target->user));
+ target->command=command;
  target->generation=generation;
  target->directory_present=entry!=0;
  return V6_OK;
 }
 
-unsigned w8_install_target_current1412(const char *root,const w8_install_target1412 *target){
- if(!root||!target||!equal8(root,target->root))return 0;
+static unsigned w8_install_target_current1412(unsigned command,const char *root,const char *user,
+                                               const w8_install_target1412 *target){
+ if(!root||!user||!target||command!=target->command||
+    !equal8(root,target->root)||!equal8(user,target->user))return 0;
  w8_install_target1412 current;
- return !w8_capture_install_target1412(root,&current)&&
+ return !w8_capture_install_target1412(command,root,user,&current)&&
         current.generation==target->generation&&
         current.directory_present==target->directory_present;
 }

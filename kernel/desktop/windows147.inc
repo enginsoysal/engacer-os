@@ -51,8 +51,9 @@ static unsigned windows_run_installed1410(application *app,const char *path){
  if(w8_start_app1410(path,selected_root147(app),user,alias))return 0;
  app->offset=0;return 1;
 }
-static void confirm_maintenance1412(application *app,unsigned page){
- if(w8_capture_install_target1412(selected_root147(app),&app->maintenance_target1412)){
+static void confirm_maintenance1412(application *app,unsigned command,unsigned page){
+ char user[256];root_path(user,"");unsigned n=length(user);if(n&&user[n-1]=='/')user[n-1]=0;
+ if(w8_capture_install_target1412(command,selected_root147(app),user,&app->maintenance_target1412)){
   notice(app,"The installation record could not be checked.");
   return;
  }
@@ -180,15 +181,15 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  if(command==INSTALL8&&app->msi147.selected&&(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148)))){notice(app,app->msi147.ready?"This package requires installer features that are not supported yet.":"Review this installer before installing.");invalidate(w->bounds);return 1;}
  if(command==INSTALL8||command==REMOVE8){
   if(command==INSTALL8)app->number=1;
-  else confirm_maintenance1412(app,2);
+  else confirm_maintenance1412(app,W8_REMOVE,2);
   invalidate(w->bounds);return 1;
  }
  if(command==UPDATE_PRODUCT1410){
-  if(update_ready1410(app))confirm_maintenance1412(app,4);
+  if(update_ready1410(app))confirm_maintenance1412(app,W8_UPDATE1410,4);
   invalidate(w->bounds);return 1;
  }
  if(command==REPAIR_PRODUCT1410){
-  if(product_state147(app,0)&&!(app->msi147.profile&W8_PROFILE_EXE148))confirm_maintenance1412(app,3);
+  if(product_state147(app,0)&&!(app->msi147.profile&W8_PROFILE_EXE148))confirm_maintenance1412(app,W8_REPAIR1410,3);
   invalidate(w->bounds);return 1;
  }
  if(command==INSPECT141){picker_begin12(token,P12_WINDOWS_INSPECT);return 1;}
@@ -198,11 +199,6 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  }
  unsigned job=0;const char*source=app->path,*arguments="";char sample_arguments[512];
  if(command==CONFIRM8){job=app->number==1?W8_INSTALL:app->number==2?W8_REMOVE:app->number==3?W8_REPAIR1410:app->number==4?W8_UPDATE1410:0;app->number=0;}
- if((job==W8_REMOVE||job==W8_REPAIR1410||job==W8_UPDATE1410)&&
-    !w8_install_target_current1412(selected_root147(app),&app->maintenance_target1412)){
-  notice(app,"The installation changed. Select it again before continuing.");
-  invalidate(w->bounds);return 1;
- }
  if(command==PREVIEW8)job=W8_PREVIEW;
  if(command==GUI144){job=W8_RUN;source=PRODUCT_ROOT8 "/7zFM.exe";arguments="";}
  if(command==INFO8||command==ZIP8||command==EXTRACT8){job=W8_RUN;source=PRODUCT_ROOT8 "/7z.exe";arguments=command==INFO8?"i":command==ZIP8?"a -tzip -mx=1 -mmt=off -y EngineOS-Windows.zip EngineOS-Windows.txt":"x -mmt=off -y -oEngineOS-Windows-Extracted EngineOS-Windows.zip";}
@@ -233,11 +229,18 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
    result=w8_start_reviewed147(job,source,app->msi147.root,user,arguments,app->msi147.digest);
   }else if(job==W8_UPDATE1410){
    if(!update_ready1410(app)){notice(app,"Review the available newer installer again.");invalidate(w->bounds);return 1;}
-   result=w8_start_reviewed147(job,source,app->msi147.root,user,arguments,app->msi147.digest);
+   result=w8_start_maintenance1412(job,source,app->msi147.root,user,app->msi147.digest,&app->maintenance_target1412);
   }else if(job==W8_REPAIR1410){
    const char *root=selected_root147(app);char cached[256];
    copy(cached,root,256);append(cached,"/.EngacerMSI/source.msi",256);
-   result=w8_start(job,cached,root,user,"");
-  }else{if(job==W8_REMOVE&&app->msi147.profile&W8_PROFILE_EXE148)source=EXE148_ROOT "/SumatraPDF.exe";result=w8_start(job,source,job==W8_REMOVE?selected_root147(app):PRODUCT_ROOT8,user,arguments);}notice(app,result?"The Windows task could not start. Open System Monitor for memory details.":"");app->offset=0;
+   result=w8_start_maintenance1412(job,cached,root,user,0,&app->maintenance_target1412);
+  }else if(job==W8_REMOVE){
+   if(app->msi147.profile&W8_PROFILE_EXE148)source=EXE148_ROOT "/SumatraPDF.exe";
+   result=w8_start_maintenance1412(job,source,selected_root147(app),user,0,&app->maintenance_target1412);
+  }else result=w8_start(job,source,PRODUCT_ROOT8,user,arguments);
+  unsigned maintenance=job==W8_REMOVE||job==W8_REPAIR1410||job==W8_UPDATE1410;
+  notice(app,maintenance&&result==V6_NOTFOUND?"The installation changed. Select it again before continuing.":
+             result?"The Windows task could not start. Open System Monitor for memory details.":"");
+  app->offset=0;
  }invalidate(w->bounds);return 1;
 }

@@ -408,6 +408,15 @@ unsigned w8_start_reviewed147(unsigned command,const char*source,const char*root
 #endif
  if(user8(W8_MAILBOX+offsetof(w8_mailbox,source_sha147),input8.source_sha147,32,1)){w8_cancel();return V6_INVALID;}return 0;
 }
+#ifdef ENGINE_M14
+unsigned w8_start_maintenance1412(unsigned command,const char *source,const char *root,
+                                 const char *user,const uint8_t digest[32],
+                                 const w8_install_target1412 *target){
+ if(!w8_install_target_current1412(command,root,user,target))return V6_NOTFOUND;
+ if(command==W8_UPDATE1410)return w8_start_reviewed147(command,source,root,user,"",digest);
+ return w8_start(command,source,root,user,"");
+}
+#endif
 void w8_cancel(void){
  if(!w8_pending())return;unsigned cleanup_failed=0,kept=0,damaged=0;
  for(unsigned slot=0;slot<SPACES142;++slot)if(foreground_space1411(slot)){active_space142=slot;cancel8=1;info8.state=3;info8.status=1223;unsigned cleanup=rollback8();if(cleanup==2)kept=1;else if(cleanup==3)damaged=1;else if(cleanup)cleanup_failed=1;end_space142(slot,1223);}
