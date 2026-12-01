@@ -20,6 +20,7 @@ typedef struct {
 
 int appx_open1412(appx_archive1412 *archive, const void *data, size_t bytes);
 int appx_next1412(appx_archive1412 *archive, appx_member1412 *member);
+int appx_member_payload1412(const appx_member1412 *member);
 int appx_extract1412(const appx_member1412 *member, void *output, size_t capacity);
 
 /* Verify one named unpacked payload against the package's block map. */

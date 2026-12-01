@@ -3,6 +3,9 @@
 #include "msi-plan147.h"
 #include <engine/wintxn147.h>
 typedef struct {uint8_t*data;unsigned bytes,capacity;} msij147;
+msij147 *msij_create_bundle1412(const char *root,const char *code,const char *alias,
+                               const char *name,const char *version,const char *publisher,
+                               const uint8_t digest[32],const char *upgrade);
 msij147 *msij_create147(const msia_plan147*);
 void msij_close147(msij147*);
 unsigned msij_append147(msij147*,unsigned,const void*,unsigned);

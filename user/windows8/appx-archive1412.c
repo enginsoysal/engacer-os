@@ -544,6 +544,10 @@ static int appx_footprint1412(const appx_member1412 *member) {
            member_named1412(member, "AppxMetadata/CodeIntegrity.cat");
 }
 
+int appx_member_payload1412(const appx_member1412 *member) {
+    return member && !appx_footprint1412(member);
+}
+
 int appx_verify_package1412(const void *data, size_t bytes,
                             void *map, size_t map_capacity, void *payload, size_t payload_capacity,
                             appx_identity1412 *identity) {

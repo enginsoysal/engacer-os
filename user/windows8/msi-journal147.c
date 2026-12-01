@@ -5,8 +5,11 @@ static unsigned reserve_journal147(msij147*j,unsigned bytes){
  unsigned capacity=j->capacity?j->capacity:4096;while(capacity<bytes)capacity*=2;
  uint8_t*next=realloc8(j->data,capacity);if(!next)return 8;j->data=next;j->capacity=capacity;return 0;
 }
-msij147 *msij_create147(const msia_plan147*p){
- if(!p||!p->costed||!win_product_guid147(p->code,1)||!win_tx_alias147(p->program_alias))return 0;
+msij147 *msij_create_bundle1412(const char *root,const char *code,const char *alias,
+                               const char *name,const char *version,const char *publisher,
+                               const uint8_t digest[32],const char *upgrade){
+ if(!root||!win_product_guid147(code,1)||!win_tx_alias147(alias)||!name||!version||
+    !publisher||!digest||!upgrade)return 0;
  msij147*j=calloc8(1,sizeof(*j));if(!j)return 0;
  if(reserve_journal147(j,sizeof(win_tx_header147))){msij_close147(j);return 0;}
  memset(j->data,0,sizeof(win_tx_header147));j->bytes=sizeof(win_tx_header147);win_tx_header147*h=(void*)j->data;
@@ -14,13 +17,18 @@ msij147 *msij_create147(const msia_plan147*p){
  h->install_generation=sys8(W8_SYS_INFO,W8_INFO_INSTALL_GENERATION1412,0,0,0,0);
  if(!h->install_generation||h->install_generation==UINT64_MAX){msij_close147(j);return 0;}
  const char *component=0;
- if(win_component_owner1412(p->product_root,h->dependency_owner,&component)){
-  if(!equal8(component,p->code)){msij_close147(j);return 0;}
+ if(win_component_owner1412(root,h->dependency_owner,&component)){
+  if(!equal8(component,code)){msij_close147(j);return 0;}
  }else memset(h->dependency_owner,0,sizeof(h->dependency_owner));
- memcpy(h->source_sha,p->source_sha256,32);
- copy8(h->code,p->code,sizeof(h->code));copy8(h->user,job8->user_root,sizeof(h->user));copy8(h->alias,p->program_alias,sizeof(h->alias));copy8(h->product,p->product,sizeof(h->product));copy8(h->version,p->version,sizeof(h->version));copy8(h->publisher,p->publisher,sizeof(h->publisher));
- const char*upgrade=msip_get147(&p->properties,"UpgradeCode");if(upgrade[0]){if(!win_product_guid147(upgrade,0)){msij_close147(j);return 0;}copy8(h->upgrade,upgrade,sizeof(h->upgrade));for(unsigned i=0;h->upgrade[i];++i)if(h->upgrade[i]>='a'&&h->upgrade[i]<='f')h->upgrade[i]-=32;}
+ memcpy(h->source_sha,digest,32);
+ copy8(h->code,code,sizeof(h->code));copy8(h->user,job8->user_root,sizeof(h->user));copy8(h->alias,alias,sizeof(h->alias));copy8(h->product,name,sizeof(h->product));copy8(h->version,version,sizeof(h->version));copy8(h->publisher,publisher,sizeof(h->publisher));
+ if(upgrade[0]){if(!win_product_guid147(upgrade,0)){msij_close147(j);return 0;}copy8(h->upgrade,upgrade,sizeof(h->upgrade));for(unsigned i=0;h->upgrade[i];++i)if(h->upgrade[i]>='a'&&h->upgrade[i]<='f')h->upgrade[i]-=32;}
  if(!win_tx_header_shape147(h,j->bytes)){msij_close147(j);return 0;}return j;
+}
+msij147 *msij_create147(const msia_plan147*p){
+ if(!p||!p->costed)return 0;
+ return msij_create_bundle1412(p->product_root,p->code,p->program_alias,p->product,p->version,
+                               p->publisher,p->source_sha256,msip_get147(&p->properties,"UpgradeCode"));
 }
 void msij_close147(msij147*j){if(j){if(j->data)free8(j->data);free8(j);}}
 unsigned msij_append147(msij147*j,unsigned kind,const void*value,unsigned bytes){

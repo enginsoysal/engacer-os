@@ -99,6 +99,18 @@ def main():
  assert lib.journal_prepare_patch1412(path,b'7z.exe',patch_digest)==0
  assert lib.journal_prepare_patch1412(path,b'neighbor.exe',patch_digest)==1168
  checks+=2
- lib.journal_close147();lib.close147();assert not live and not state['bad']
+ lib.journal_close147()
+ for cache_name,cache_digest,mixed,expected in (
+  (b'.EngacerMSI/source.msix',digest,False,0),
+  (b'.EngacerMSI/source.msi',digest,False,87),
+  (b'.EngacerMSI/source.msix',patch_digest,False,87),
+  (b'.EngacerMSI/source.msix',digest,True,87),
+ ):
+  assert lib.journal_create147()
+  assert lib.journal_file147(cache_name,len(raw),cache_digest,32)==0
+  if mixed:assert lib.journal_file147(b'.EngacerMSI/source.msi',len(raw),digest,4)==0
+  assert lib.journal_seal147()==expected
+  lib.journal_close147();checks+=1
+ lib.close147();assert not live and not state['bad']
  report=dict(passed=True,checks=checks,scope='Production builder and original MSI properties with independent binary/SHA decoding, allocation failures, atomic selection restoration before recosting and simulated I/O faults; native durable filesystem recovery remains unqualified',packages=samples,peak_host_tracked_bytes=state['peak'],retained_host_tracked_bytes=state['bytes'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources+['user/windows8/msi-journal147.h','include/engine/wintxn147.h','tests/m14/journal147_host.py']});(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS journal builder',checks)
 if __name__=='__main__':main()

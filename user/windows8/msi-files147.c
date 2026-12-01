@@ -9,6 +9,12 @@ static unsigned stream_finish147(void){
  for(;;){int64_t done=(int64_t)sys8(W8_SYS_STREAM147,4,0,0,0,0);if(done<0)return (unsigned)-done;if(done)break;sys8(W8_SYS_YIELD,0,0,0,0,0);}
  return stream_status147(5,0,0);
 }
+static unsigned write_staged1412(const char *path,const void *data,unsigned bytes){
+ unsigned status=stream_status147(1,path,bytes);
+ if(!status)status=stream_write147(data,bytes);
+ if(!status)status=stream_finish147();
+ return status;
+}
 static unsigned make_path147(char out[256],const char*root,const char*tail){unsigned a=len8(root),b=len8(tail);if(a+b>=256)return 206;memcpy(out,root,a);memcpy(out+a,tail,b+1);return 0;}
 static unsigned stage_path147(const msia_plan147*p,unsigned index,char out[256]){
  if(index>=256)return 87;char tail[]="/.EngacerMSI/stage/f000";unsigned n=sizeof(tail)-2;tail[n]=(char)('0'+index%10);tail[n-1]=(char)('0'+index/10%10);tail[n-2]=(char)('0'+index/100);return make_path147(out,p->product_root,tail);
@@ -20,6 +26,65 @@ unsigned msif_directory147(const char*path){
  else if(user&&len8(path)>=user&&!memcmp(path,job8->user_root,user)&&(!path[user]||path[user]=='/'))start=user;
  for(unsigned i=start;;++i)if(!part[i]||part[i]=='/'){char saved=part[i];part[i]=0;w8_file_info info;unsigned status=stat8(part,&info)?(mkdir8(part)?1117:0):info.kind==2?0:183;part[i]=saved;if(status)return status;if(!saved)break;}
  return 0;
+}
+unsigned msif_stage_appx1412(const appx_install_plan1412*plan,msij147*journal,
+                             const void*source,unsigned bytes,void*payload,size_t capacity){
+ if(!plan||!journal||!journal->data||journal->bytes!=sizeof(win_tx_header147)||
+    job8->command!=W8_INSTALL||!source||!bytes||bytes>WIN_MSI_SOURCE_MAX1412||!payload||
+    !plan->files||plan->files>256)return 87;
+ const win_tx_header147 *header=(const void*)journal->data;
+ char root[256],stage[256],cache[256];
+ uint8_t digest[32];
+ engine_sha256(source,bytes,digest);
+ if(!win_tx_root1412(header,root,sizeof(root))||!equal8(root,job8->product_root)||
+    !equal8(header->code,plan->desktop.code)||memcmp(digest,header->source_sha,32)||
+    memcmp(digest,job8->source_sha147,32))return 13;
+ unsigned status=make_path147(stage,root,"/.EngacerMSI/stage/Package");
+ if(!status)status=make_path147(cache,root,"/" WIN_TX_MSIX_CACHE1412);
+ if(status)return status;
+ uint64_t required=0;
+ appx_archive1412 archive;
+ if(!appx_open1412(&archive,source,bytes)||archive.remaining>256)return 13;
+ appx_archive1412 records=archive;
+ while(records.remaining){
+  appx_member1412 member;
+  if(!appx_next1412(&records,&member))return 13;
+  if(!appx_member_payload1412(&member))continue;
+  if(member.bytes>capacity||member.bytes>WIN_MSI_SOURCE_MAX1412)return 1816;
+  required+=((uint64_t)member.bytes+4095u)&~UINT64_C(4095);
+  if(!member.bytes)required+=4096;
+ }
+ required+=(((uint64_t)bytes+4095u)&~UINT64_C(4095))+
+            (((uint64_t)sizeof(*header)+(plan->files+1)*sizeof(win_tx_file147)+
+              (plan->files+1)*sizeof(win_tx_record147)+4095u)&~UINT64_C(4095));
+ if(sys8(W8_SYS_INFO,3,0,0,0,0)<required)return 112;
+ status=msif_directory147(stage);
+ if(!status)status=msij_file147(journal,WIN_TX_FILE147,WIN_TX_MSIX_CACHE1412,bytes,digest,WIN_TX_APPX_CACHE1412);
+ if(!status)status=write_staged1412(cache,source,bytes);
+ unsigned files=0;
+ while(!status&&archive.remaining){
+  appx_member1412 member;
+  if(!appx_next1412(&archive,&member))return 13;
+  if(!appx_member_payload1412(&member))continue;
+  char relative[256]="Package/",path[256],tail[216]="/";
+  if(++files>plan->files||!win_tx_relative147(member.name,'/')||
+     !appx_extract1412(&member,payload,capacity))return 13;
+  append8(relative,member.name,sizeof(relative));
+  append8(tail,member.name,sizeof(tail));
+  status=make_path147(path,stage,tail);
+  if(status)return status;
+  unsigned parent=len8(path);
+  while(parent&&path[parent-1]!='/')--parent;
+  if(!parent)return 87;
+  path[parent-1]=0;
+  status=msif_directory147(path);
+  path[parent-1]='/';
+  engine_sha256(payload,member.bytes,digest);
+  if(!status)status=msij_file147(journal,WIN_TX_FILE147,relative,member.bytes,digest,WIN_TX_PAYLOAD147);
+  if(!status)status=write_staged1412(path,payload,(unsigned)member.bytes);
+  if(!status)progress8(15+files*50/plan->files,"Staging and checking private package files.");
+ }
+ return status?status:files==plan->files?0:13;
 }
 unsigned msif_hash147(const char*path,uint64_t bytes,uint8_t hash[32]){
  w8_file_info info;if(stat8(path,&info)||info.kind!=1||info.size!=bytes)return 2;
