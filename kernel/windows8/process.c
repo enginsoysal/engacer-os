@@ -376,6 +376,12 @@ static void reap_threads142(void){
 static unsigned rollback8(void){
 #ifdef ENGINE_M14
  if(spaces142[active_space142]->exe_context148)return 2;
+ if(maintenance_authority1410()){
+  stream_release147();
+  /* Publication swaps the whole tree atomically. Only unpublished scratch
+   * remains at this path, even if the guest stopped after commit. */
+  return maintenance_discard1412()!=V6_OK;
+ }
  if((input8.command==W8_INSTALL||input8.command==W8_REMOVE)&&transaction_pending147()){unsigned pending=transaction_keep147();if(pending)return pending;}
 #endif
  if(!created_root8)return 0;

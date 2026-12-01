@@ -9,6 +9,13 @@ static void maintenance_stage1410(char path[256]){
 static unsigned maintenance_authority1410(void){
  return active_space142==0&&(input8.command==W8_REPAIR1410||input8.command==W8_UPDATE1410);
 }
+static unsigned maintenance_discard1412(void){
+ char stage[256];maintenance_stage1410(stage);
+ const v6_entry *directory=find8(stage);
+ if(!directory)return V6_OK;
+ if(directory->kind!=2)return V6_INVALID;
+ return v6_remove_tree11(m6_volume(),stage);
+}
 static int64_t maintain_call1410(uint64_t operation){
  unsigned removing=operation==1&&active_space142==0&&input8.command==W8_REMOVE&&
                    installer_authority147()&&!spaces142[0]->exe_context148;
@@ -16,10 +23,7 @@ static int64_t maintain_call1410(uint64_t operation){
  char stage[256];maintenance_stage1410(stage);
  const v6_entry *directory=find8(stage);
  if(directory&&directory->kind!=2)return -13;
- if(operation==1){
-  if(directory&&v6_remove_tree11(m6_volume(),stage))return -1117;
-  return 0;
- }
+ if(operation==1)return maintenance_discard1412()?-1117:0;
  if(operation!=2||!directory)return -87;
  const v6_volume *volume=m6_volume();
  unsigned stage_bytes=length8(stage),control=0;
