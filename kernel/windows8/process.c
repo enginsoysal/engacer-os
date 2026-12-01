@@ -423,16 +423,23 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
  ++*generation;
  return v6_put(m6_volume(),path,sizeof(*generation),memory_source8,generation);
 }
+static unsigned component_target_parent1412(const char *root,char parent[256]){
+ char owner[39];
+ return win_component_owner1412(root,owner,0)&&win_product_make147(parent,256,owner);
+}
 unsigned w8_capture_install_target1412(unsigned command,const char *root,const char *user,
                                        w8_install_target1412 *target){
  if(command!=W8_INSTALL&&command!=W8_REMOVE&&command!=W8_REPAIR1410&&command!=W8_UPDATE1410)return V6_INVALID;
- if(!target||!win_product_root147(root)||!user||length8(user)>223||!prefix8(user,"/Users"))
-  return V6_INVALID;
+ char parent[256];
+ unsigned component=component_target_parent1412(root,parent);
+ if(!target||(!win_product_root147(root)&&(!component||command!=W8_REMOVE))||
+    !user||length8(user)>223||!prefix8(user,"/Users"))return V6_INVALID;
  const v6_entry *entry=find8(root);
  if(entry&&entry->kind!=2)return V6_INVALID;
  uint64_t generation;
- unsigned status=app_generation1410(root,0,&generation);
+ unsigned status=app_generation1410(component?parent:root,0,&generation);
  if(status)return status;
+ if(component&&!generation)return V6_NOTFOUND;
  if(command==W8_INSTALL&&(!entry||!generation))return V6_NOTFOUND;
  copy8(target->root,root,sizeof(target->root));
  copy8(target->user,user,sizeof(target->user));
@@ -449,7 +456,8 @@ static unsigned w8_install_target_current1412(unsigned command,const char *root,
  const v6_entry *entry=find8(root);
  if((entry&&entry->kind!=2)||((entry!=0)!=target->directory_present))return 0;
  uint64_t generation;
- return !app_generation1410(root,0,&generation)&&generation==target->generation;
+ char parent[256];unsigned component=component_target_parent1412(root,parent);
+ return !app_generation1410(component?parent:root,0,&generation)&&generation==target->generation;
 }
 
 /* Both strings come from the kernel launch request, outside the user mailbox. */

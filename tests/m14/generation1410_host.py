@@ -21,6 +21,7 @@ fixture = r"""
 #include <stdio.h>
 #include <string.h>
 #define WIN_PRODUCT_BASE147 "/Applications/Windows/"
+#define COMPONENT_PATH WIN_PRODUCT_BASE147 "{app}/Dependencies/{component}"
 enum { V6_OK, V6_INVALID, V6_FULL, V6_IO, V6_NOTFOUND, V6_BUSY, V6_EXISTS };
 typedef struct { unsigned kind, size; } v6_entry;
 enum { W8_REMOVE, W8_REPAIR1410, W8_UPDATE1410, W8_INSTALL };
@@ -30,9 +31,19 @@ typedef struct {
     unsigned directory_present,command;
     uint8_t source_digest[32];
 } w8_install_target1412;
-static v6_entry entry, directory, completion;
+static v6_entry entry, directory, completion, child_directory;
 static unsigned win_product_root147(const char *path) {
-    return path && !strncmp(path, WIN_PRODUCT_BASE147, sizeof(WIN_PRODUCT_BASE147)-1);
+    return path && !strncmp(path, WIN_PRODUCT_BASE147, sizeof(WIN_PRODUCT_BASE147)-1)
+           && !strchr(path+sizeof(WIN_PRODUCT_BASE147)-1,'/');
+}
+static unsigned win_product_make147(char *out,unsigned capacity,const char *code){
+    return snprintf(out,capacity,"%s%s",WIN_PRODUCT_BASE147,code)>0;
+}
+static unsigned win_component_owner1412(const char *path,char owner[39],const char **component){
+    (void)component;
+    if(!path||strcmp(path,COMPONENT_PATH))return 0;
+    memcpy(owner,"{app}",6);
+    return 1;
 }
 static size_t length8(const char *a) { return strlen(a); }
 static unsigned prefix8(const char *path,const char *prefix) {
@@ -58,6 +69,7 @@ static unsigned win_product_completion147(char *out, unsigned capacity, const ch
 static const v6_entry *find8(const char *path) {
     if (!strcmp(path, "/Data/Windows/Transactions/{app}.done"))
         return completion.kind ? &completion : NULL;
+    if (!strcmp(path,COMPONENT_PATH))return child_directory.kind?&child_directory:NULL;
     if (win_product_root147(path)) return directory.kind ? &directory : NULL;
     assert(!strcmp(path, expected));
     return entry.kind ? &entry : NULL;
@@ -98,6 +110,13 @@ static unsigned w8_start_reviewed147(unsigned command,const char *source,const c
     assert(source && root && user && !*arguments && command==W8_UPDATE1410 && digest[0]==42);
     ++reviewed;
     return V6_OK;
+}
+#define SPACES142 2
+static struct host_space {struct {const char *product_root;} input;} *spaces142[SPACES142];
+static unsigned w8_start_root142(unsigned command,const char *source,const char *root,const char *user,
+                                  const char *arguments,unsigned component){
+    assert(component&&command==W8_REMOVE&&!strcmp(root,COMPONENT_PATH));
+    return w8_start(command,source,root,user,arguments);
 }
 static unsigned w8_pending(void) { return 0; }
 static unsigned install_admission(unsigned command, const char *root, const char *user) {
@@ -158,6 +177,16 @@ int main(void) {
     assert(reviewed==0);
     assert(!w8_start_maintenance1412(W8_UPDATE1410, source_path, root, user, correct, &target));
     assert(launches==1 && reviewed==1);
+    child_directory.kind=2;
+    w8_install_target1412 component;
+    assert(!w8_capture_install_target1412(W8_REMOVE,COMPONENT_PATH,user,&component));
+    assert(component.generation==2);
+    assert(w8_capture_install_target1412(W8_INSTALL,COMPONENT_PATH,user,&component)==V6_INVALID);
+    struct host_space active={.input={.product_root=root}};
+    spaces142[1]=&active;
+    assert(w8_start_maintenance1412(W8_REMOVE,source_path,COMPONENT_PATH,user,NULL,&component)==V6_BUSY);
+    spaces142[1]=NULL;
+    assert(!w8_start_maintenance1412(W8_REMOVE,source_path,COMPONENT_PATH,user,NULL,&component));
     damaged = 1;
     assert(!w8_install_target_current1412(W8_UPDATE1410, root, user, &target));
     assert(app_generation1410(root, 1, &epoch) == V6_INVALID && disk == 2);

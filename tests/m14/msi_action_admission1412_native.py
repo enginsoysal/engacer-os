@@ -50,6 +50,8 @@ def main():
                         help="Load an installed dependency DLL through the app-local search")
     parser.add_argument("--dependency-peer", action="store_true",
                         help="Install and activate independent copies in two apps")
+    parser.add_argument("--dependency-remove", action="store_true",
+                        help="Remove only app A's dependency and retest both apps")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
@@ -59,6 +61,8 @@ def main():
         parser.error("--dependency-library requires --dependency-install")
     if args.dependency_peer and not args.dependency_library:
         parser.error("--dependency-peer requires --dependency-library")
+    if args.dependency_remove and not args.dependency_peer:
+        parser.error("--dependency-remove requires --dependency-peer")
     if args.resume_publication and not args.environment:
         parser.error("--resume-publication requires --environment")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
@@ -115,6 +119,20 @@ def main():
         roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
                         and path.count("/") == 3), key=lambda path: entries[path]["index"])
         pointer.desktop(12200 + roots.index(root), True)
+
+    def run_probe(guest, pointer, root):
+        select_app(guest, pointer, root)
+        executable = root + "/environment-reader.exe"
+        pointer.desktop(12301, True)
+        row = 55000 + f.entries(guest)[executable]["index"]
+        for _ in range(128):
+            if any(control[5] == row for control in f.controls(guest)):
+                pointer.desktop(row, True)
+                break
+            pointer.desktop(54023, True)
+        else:
+            raise AssertionError("Environment probe not visible in installed app picker")
+        assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in task(guest, pointer, 54011)
 
     boot = ui.guest(work / "native", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
     ui.s.normal_boot(boot)
@@ -260,18 +278,7 @@ def main():
             t.close_all(guest, pointer)
             t.launch(guest, pointer, "windows apps", 19)
             for root in roots:
-                select_app(guest, pointer, root)
-                executable = root + "/environment-reader.exe"
-                pointer.desktop(12301, True)
-                row = 55000 + f.entries(guest)[executable]["index"]
-                for _ in range(128):
-                    if any(control[5] == row for control in f.controls(guest)):
-                        pointer.desktop(row, True)
-                        break
-                    pointer.desktop(54023, True)
-                else:
-                    raise AssertionError("Environment probe not visible in installed app picker")
-                assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in task(guest, pointer, 54011)
+                run_probe(guest, pointer, root)
             if not args.dependency_install:
                 pointer.desktop(12002, True)
                 task(guest, pointer, 12003, timeout=600)
@@ -304,6 +311,47 @@ def main():
                 assert left[1] <= right[0] and len(set(digest.values())) == 1
                 report.update(two_apps_loaded_own_dependency=True, dependency_dll_sha256=digest,
                               dependency_dll_extent=extent)
+                if args.dependency_remove:
+                    removal = ui.guest(work / "remove-dependency", disk, media="installed",
+                                       ready="M7_DESKTOP_READY", ram=128)
+                    ui.s.normal_boot(removal)
+                    with removal as guest:
+                        pointer = ui.Pointer(guest)
+                        pointer.drain()
+                        c.key(guest, "esc")
+                        t.close_all(guest, pointer)
+                        t.launch(guest, pointer, "windows apps", 19)
+                        select_app(guest, pointer, PRODUCT)
+                        pointer.desktop(12305, True)
+                        pointer.desktop(12200, True)
+                        pointer.desktop(12002, True)
+                        task(guest, pointer, 12003, timeout=600)
+                        entries = f.entries(guest)
+                        assert PRODUCT + "/product.bin" in entries
+                        assert peer_component + "/product.bin" in entries
+                        assert not any(path == component or path.startswith(component + "/") for path in entries)
+                    assert ui.s.s.document(disk, peer_component + "/product.bin", 1024 * 1024) == peer_journal
+                    removed_out = out / "removed-probe"
+                    removed_out.mkdir(exist_ok=True)
+                    removed = build_probe(removed_out, removed=True).read_bytes()
+                    volume = StoppedDisk(disk, library())
+                    try:
+                        volume.put(PRODUCT + "/environment-reader.exe", removed)
+                    finally:
+                        volume.close()
+                    reboot = ui.guest(work / "after-dependency-removal", disk, media="installed",
+                                      ready="M7_DESKTOP_READY", ram=128)
+                    ui.s.normal_boot(reboot)
+                    with reboot as guest:
+                        pointer = ui.Pointer(guest)
+                        pointer.drain()
+                        c.key(guest, "esc")
+                        t.close_all(guest, pointer)
+                        t.launch(guest, pointer, "windows apps", 19)
+                        for root in (PRODUCT, B):
+                            run_probe(guest, pointer, root)
+                    report.update(removed_dependency_unavailable_after_restart=True,
+                                  peer_dependency_activated_after_removal=True)
     else:
         report.update(scheduled_action_refusal=message, refused_without_disk_changes=True,
                       package_with_ui_only_action_installed=True)

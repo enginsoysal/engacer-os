@@ -445,6 +445,13 @@ unsigned w8_start_maintenance1412(unsigned command,const char *source,const char
                                  const char *user,const uint8_t digest[32],
                                  const w8_install_target1412 *target){
  if(!w8_install_target_current1412(command,root,user,target))return V6_NOTFOUND;
+ char parent[256];
+ if(component_target_parent1412(root,parent)){
+  if(command!=W8_REMOVE)return V6_INVALID;
+  for(unsigned i=1;i<SPACES142;++i)
+   if(spaces142[i]&&prefix8(spaces142[i]->input.product_root,parent))return V6_BUSY;
+  return w8_start_root142(command,source,root,user,"",1);
+ }
  if(command==W8_UPDATE1410){
   if(!digest||memcmp(target->source_digest,digest,sizeof(target->source_digest)))return V6_NOTFOUND;
   return w8_start_reviewed147(command,source,root,user,"",target->source_digest);
