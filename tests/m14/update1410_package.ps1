@@ -1,6 +1,7 @@
 param(
  [Parameter(Mandatory=$true)][string]$Original,
- [Parameter(Mandatory=$true)][string]$Work
+ [Parameter(Mandatory=$true)][string]$Work,
+ [ValidateSet('7z.exe','7z.dll')][string]$Payload='7z.exe'
 )
 $ErrorActionPreference='Stop'
 $Original=(Resolve-Path -LiteralPath $Original).Path
@@ -20,19 +21,19 @@ if($LASTEXITCODE){throw 'Could not extract original cabinet'}
 if($LASTEXITCODE){throw 'Could not extract cabinet members'}
 $files=$database.OpenView('SELECT * FROM File ORDER BY Sequence')
 $files.Execute()
-$consoleId=$null
+$payloadId=$null
 $copyRows=while($null -ne ($record=$files.Fetch())){
  $leaf=$record.StringData(1)
  if($leaf -cnotmatch '^[a-zA-Z0-9_.-]+$'){throw "Non-leaf cabinet member $leaf"}
- if(($record.StringData(3).Split('|')[-1]) -ceq '7z.exe'){$consoleId=$leaf}
+ if(($record.StringData(3).Split('|')[-1]) -ceq $Payload){$payloadId=$leaf}
  $member=Get-Item -LiteralPath (Join-Path $payloads $leaf)
  if($member.Length -ne $record.IntegerData(4)){throw "Original member size mismatch $leaf"}
  '"'+$member.FullName+'" "'+$leaf+'"'
 }
 $files.Close()
 
-if(!$consoleId){throw 'Original console executable is missing'}
-$changed=Join-Path $payloads $consoleId
+if(!$payloadId){throw 'Selected original payload is missing'}
+$changed=Join-Path $payloads $payloadId
 $marker=[Text.Encoding]::ASCII.GetBytes("Engacer OS native update fixture 26.07.00.0"+[char]10)
 $append=[IO.File]::Open($changed,[IO.FileMode]::Append,[IO.FileAccess]::Write)
 try{$append.Write($marker,0,$marker.Length)}finally{$append.Dispose()}
@@ -61,7 +62,7 @@ Copy-Item -LiteralPath $Original -Destination $output -Force
 $database=$installer.OpenDatabase($output,1)
 foreach($sql in @(
  'UPDATE Property SET Value=''26.07.00.0'' WHERE Property=''ProductVersion'''
- ('UPDATE File SET FileSize='+ (Get-Item -LiteralPath $changed).Length +" WHERE File='$consoleId'")
+ ('UPDATE File SET FileSize='+ (Get-Item -LiteralPath $changed).Length +" WHERE File='$payloadId'")
 )){
  $view=$database.OpenView($sql)
  $view.Execute()
