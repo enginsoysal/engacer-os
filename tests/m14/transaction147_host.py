@@ -39,6 +39,12 @@ def main():
  for flag in [0,3,5,8,0xffffffff]:check(make([file(flags=flag)]),0)
  for flag in [1,2]:check(make([file(flags=flag)]),1)
  check(make([file(b'.EngacerMSI/source.msi',4)]),1)
+ def directory(path, size=0):
+  return record(1,struct.pack("<256s32sQII",path,hashlib.sha256(b"").digest(),size,8,0))
+ check(make([directory(b"OwnedEmpty")]),1)
+ check(make([directory(b"OwnedEmpty",1)]),0)
+ check(make([directory(b".EngacerMSI/hidden")]),0)
+ check(make([directory(b"ownedempty"),file(b"OwnedEmpty")]),0)
  for path,flag in [(b'wrong-cache.msi',4),(b'.EngacerMSI/source.msi',1),(b'.engacermsi/other',2)]:check(make([file(path,flag)]),0)
  check(make([file(),file()]),0);check(make([file(b'folder/FILE'),file(b'FOLDER/file')]),0)
  check(make([reg(b'bad')]),1);check(make([reg(),reg()]),0);check(make([prop,prop]),0);check(make([file(b'product.bin')]),0)
