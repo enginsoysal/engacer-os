@@ -23,7 +23,11 @@ PACKAGE = "npp.8.9.9.1.Installer.x64.msi"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
-    number = parser.parse_args().stage
+    parser.add_argument("--verify-request-removal", action="store_true")
+    args = parser.parse_args()
+    number = args.stage
+    if args.verify_request_removal and number != 12:
+        parser.error("--verify-request-removal requires --stage 12")
     stage_name = f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
@@ -206,6 +210,18 @@ def main():
                             assert notice == "Saved dependency request: AbsentDependency.dll", notice
                     report["dependency_request"]["restored_after_cold_boot"] = True
                     report["dependency_request"]["absent_for_neighbor"] = True
+                    if args.verify_request_removal:
+                        record = A + "/.Engacer/DependencyRequest.bin"
+                        assert record in f.entries(g)
+                        p.desktop(12002, True)
+                        task(g, p, 12003)
+                        assert record not in f.entries(g)
+                        p.desktop(12208, True)
+                        p.desktop(12200, True)
+                        p.desktop(12301, True)
+                        choose_file(g, p, B + "/isolation.exe")
+                        assert "M1410_PRIVATE_APP_B_PASS" in task(g, p, 54011)
+                        report["dependency_request"]["removed_with_app"] = True
             report["passed"] = True
         except Exception:
             report["error"] = ui.q.clean(traceback.format_exc())
