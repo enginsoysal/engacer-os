@@ -1,9 +1,11 @@
 # Independent Windows app environments
 
-Status: owner-approved design, 23 November 2026. Implementation is planned,
-not started. M14.8 media and accepted evidence remain unchanged. This contract
-supersedes future cross-application dependency-sharing proposals. The current
-authorization is to revise and publish plans only.
+The owner approved this architecture on 23 November 2026. Engacer OS has
+native app identity, private backing and owner-bound maintenance in development.
+The [M14.12 milestone](../milestones/m14-12.md) records the verified behavior
+and tracks the dependency installation routes still in development. This
+contract governs the remaining implementation. Accepted M14.8 media and
+evidence remain unchanged.
 
 ## Product rule and scope
 
