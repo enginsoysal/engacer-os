@@ -27,6 +27,7 @@ def main():
     request_check.add_argument("--verify-request-removal", action="store_true")
     request_check.add_argument("--verify-request-resolution", action="store_true")
     parser.add_argument("--verify-request-assistance", action="store_true")
+    parser.add_argument("--verify-request-download", action="store_true")
     parser.add_argument("--verify-private-system64", action="store_true")
     parser.add_argument("--verify-private-environment", action="store_true")
     parser.add_argument("--reject-msi-template", type=Path, help="MSI fixture declaring a non-x64 platform")
@@ -39,6 +40,8 @@ def main():
         parser.error("--verify-request-resolution requires --verify-private-system64")
     if args.verify_request_assistance and (number != 12 or not args.verify_request_resolution):
         parser.error("--verify-request-assistance requires the stage 12 request-resolution test")
+    if args.verify_request_download and not args.verify_request_assistance:
+        parser.error("--verify-request-download requires --verify-request-assistance")
     stage_name = f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
@@ -68,8 +71,11 @@ def main():
                   "source_commit": meta["source_commit"], "owned_fixture": work.name,
                   "markers": [], "backing": {}}
 
-        def start(name):
-            boot = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+        def start(name, *, online=False):
+            extra = ["-cpu", "max,x2apic=off", "-rtc", "base=utc,clock=host",
+                     "-netdev", "user,id=dependency", "-device", "e1000,netdev=dependency"] if online else []
+            boot = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY",
+                            ram=512 if online else 128, extra=extra)
             ui.s.normal_boot(boot)
             return boot
 
@@ -386,6 +392,38 @@ def main():
                     g.wait("M8_JOB_FAILED", at, 120)
                     p.drain()
                     assert peer_record in f.entries(g)
+                if args.verify_request_download:
+                    source_package = json.loads((ROOT / "third_party/7zip/provenance.json").read_bytes())
+                    source_package = source_package["files"]["7z2606-x64.msi"]
+                    with start("assistance-download", online=True) as g:
+                        p = front(g)
+                        select_peer(g, p)
+                        before = f.entries(g)
+                        p.desktop(12309, True)
+                        c.key(g, "ctrl", "l")
+                        protocol, address = source_package["url"].split(":", 1)
+                        c.type_text(g, protocol)
+                        c.key(g, "shift", "semicolon")
+                        c.type_text(g, address)
+                        at = len(g.log())
+                        p.desktop(68, True)
+                        g.wait("M7_HTTPS_DOWNLOAD_SAVED", at, 90)
+                        p.drain()
+                        downloaded = set(f.entries(g)) - set(before)
+                        assert len(downloaded) == 1
+                        package_path = downloaded.pop()
+                        assert package_path.startswith("/Users/Owner/Downloads/Dependency")
+                        assert package_path.endswith(".msi")
+                        c.key(g, "alt", "f4")
+                        p.drain()
+                        assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(g, p, 12000)
+                        p.desktop(12001, True)
+                        p.desktop(12004, True)
+                        assert not any(path.startswith(B + "/Dependencies/") for path in f.entries(g))
+                        assert peer_record in f.entries(g)
+                    fetched = ui.s.s.document(disk, package_path, 8 * 1024 * 1024)
+                    assert hashlib.sha256(fetched).hexdigest() == source_package["sha256"]
+                    report["dependency_request"]["downloaded_msi_reviewed_for_owner"] = True
                 with start("assistance-install") as g:
                     p = front(g)
                     select_peer(g, p)
