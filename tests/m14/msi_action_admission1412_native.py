@@ -314,6 +314,7 @@ def main():
                         assert "MSP staged Property changes: 1" in details, details
                         assert "MSP staged File changes: 1" in details, details
                         assert "MSP staged Media changes: 1" in details, details
+                        assert "MSP staged PatchPackage changes: 1" in details, details
                         assert "MSP staged product version: 26.7.0" in details, details
                     assert f.entries(guest) == before_patch
         else:
@@ -325,7 +326,7 @@ def main():
     if args.check_msp_metadata:
         report["patch_matching_and_unrelated_unchanged"] = True
         report["staged_patch_property_version"] = "26.7.0"
-        report["staged_patch_tables"] = {"Property": 1, "File": 1, "Media": 1}
+        report["staged_patch_tables"] = {"Property": 1, "File": 1, "Media": 1, "PatchPackage": 1}
     if args.dependency_context:
         report["context_dependency_target_confirmed"] = True
     if args.dependency_advanced:

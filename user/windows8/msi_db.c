@@ -459,7 +459,8 @@ unsigned msi8_transform_row_read1412(const msi8_table *schema,const msi8_blob *r
   else if(width!=2&&width!=4)return 13;
   if(width>rows->size-at)return 13;
   for(unsigned j=0;j<width;++j)row.value[i]|=(uint32_t)rows->data[at++]<<(8*j);
-  if(key&&!row.value[i])return 13;
+  /* Newly authored _Columns records may omit their ordinal. */
+  if(key&&!row.value[i]&&!(i==1&&(row.mask&1)&&equal8(schema->name,"_Columns")))return 13;
  }
  if(!row.present)return 13;
  *offset=at;
@@ -528,6 +529,59 @@ unsigned msi8_visit_transform_table1412(const char *storage,const msi8_table *sc
  if(text.data)free8(text.data);
  free8(rows.data);
  return status;
+}
+static unsigned catalog_name1412(msi8_transform_text1412 text,const char *name){
+ unsigned i=0;
+ while(i<text.size&&name[i]&&(unsigned char)name[i]==text.data[i])++i;
+ return i==text.size&&!name[i];
+}
+static unsigned catalog_table1412(void *context,const msi8_transform_row1412 *row,
+                                  const msi8_transform_text1412 text[32],unsigned codepage){
+ (void)codepage;
+ msi8_table *table=context;
+ if(!catalog_name1412(text[0],table->name))return 0;
+ if(!(row->mask&1)||row->present!=1||table->columns)return 13;
+ table->columns=1; /* A declaration was found. Columns are read separately. */
+ return 0;
+}
+static unsigned catalog_column1412(void *context,const msi8_transform_row1412 *row,
+                                    const msi8_transform_text1412 text[32],unsigned codepage){
+ (void)codepage;
+ msi8_table *table=context;
+ if(!catalog_name1412(text[0],table->name))return 0;
+ if(!(row->mask&1)||row->present!=15||!text[2].size||text[2].size>=sizeof(table->column[0].name))return 13;
+ unsigned ordinal=row->value[1]?row->value[1]^0x8000:table->columns+1;
+ if(!ordinal||ordinal>32||table->column[ordinal-1].type||row->value[3]<0x8000)return 13;
+ unsigned type=row->value[3]^0x8000, width=type&255;
+ if(!(type&0x800)&&width!=2&&width!=4)return 13;
+ char *name=table->column[ordinal-1].name;
+ for(unsigned i=0;i<text[2].size;++i){
+  unsigned c=text[2].data[i];
+  if(c<32||c>126)return 13;
+  name[i]=(char)c;
+ }
+ name[text[2].size]=0;
+ table->column[ordinal-1].type=type;
+ if(ordinal>table->columns)table->columns=ordinal;
+ return 0;
+}
+unsigned msi8_transform_new_schema1412(const char *storage,msi8_table *table){
+ if(!storage||!table||!table->name[0]||table->columns||table->data.data)return 87;
+ static const msi8_table table_catalog={.name="_Tables",.columns=1,.column={{"Name",0x2800}}};
+ static const msi8_table column_catalog={.name="_Columns",.columns=4,
+                                       .column={{"Table",0x2800},{"Number",0x2002},{"Name",0x800},{"Type",2}}};
+ unsigned status=msi8_visit_transform_table1412(storage,&table_catalog,catalog_table1412,table);
+ if(status||!table->columns)return status;
+ table->columns=0;
+ status=msi8_visit_transform_table1412(storage,&column_catalog,catalog_column1412,table);
+ if(status)return status;
+ if(!table->columns)return 13;
+ unsigned keys=0;
+ for(unsigned i=0;i<table->columns;++i){
+  if(!table->column[i].type)return 13;
+  keys|=table->column[i].type&0x2000;
+ }
+ return keys?0:13;
 }
 /* Values must already be mapped from the transform string pool to the
  * destination string pool. MSI table data is laid out column by column. */

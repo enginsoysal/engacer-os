@@ -119,8 +119,11 @@ static unsigned patch_match_open1412(void *context){
   for(unsigned i=pair;!status&&i<=pair+1;++i){
    for(unsigned table=0;!status&&table<review->table_count;++table){
     patch_table1412 *staged=review->tables+table;
-    status=msi8_visit_transform_table1412(transforms[i].name,&staged->table,
-                                         patch_table_row1412,staged);
+    if(!staged->table.columns)
+     status=msi8_transform_new_schema1412(transforms[i].name,&staged->table);
+    if(!status&&staged->table.columns)
+     status=msi8_visit_transform_table1412(transforms[i].name,&staged->table,
+                                          patch_table_row1412,staged);
    }
   }
  }
@@ -145,7 +148,7 @@ static unsigned patch_review1412(const void *source,unsigned bytes,
   target.language=target.language*10+(unsigned)(*language-'0');
   if(target.language>65535)return 13;
  }
- const char *names[]={"Property","File","Media"};
+ const char *names[]={"Property","File","Media","Patch","PatchPackage"};
  const unsigned table_count=sizeof(names)/sizeof(*names);
  patch_table1412 tables[sizeof(names)/sizeof(*names)]={0};
  for(unsigned i=0;i<table_count;++i)tables[i].table=msi8_table_open(names[i]);

@@ -28,7 +28,7 @@ static uint8_t entries[7][128], membership[1];
 static uint8_t *directory8 = entries[0], *root_entries8 = membership;
 static unsigned directory_size8 = sizeof(entries);
 typedef struct { uint8_t *data; unsigned size; } msi8_blob;
-typedef struct { unsigned type; } msi8_column;
+typedef struct { char name[64]; unsigned type; } msi8_column;
 typedef struct { unsigned columns; msi8_column column[32]; char name[64]; unsigned rows; msi8_blob data; } msi8_table;
 typedef struct { uint32_t present, value[32]; unsigned mask; } msi8_transform_row1412;
 typedef struct { const uint8_t *data; unsigned size; } msi8_transform_text1412;
@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
     assert(msi8_substorage_stream1412("Transform", "SameName", 0).data == entries[2]);
     assert(!msi8_substorage_stream1412("Transform", "Unlinked", 0).data);
     assert(!msi8_substorage_stream1412("Missing", "SameName", 0).data);
-    msi8_table schema = {.columns=4,.column={{0x2900},{0x904},{0x104},{0x902}},.name="File"};
+    msi8_table schema = {.columns=4,.column={{.type=0x2900},{.type=0x904},{.type=0x104},{.type=0x902}},.name="File"};
     uint8_t records[] = {
         1,4, 1,0,0, 2,0,0, 3,0,0,128, 4,0,0,
         4,0, 1,0,0, 5,0,0,128,
@@ -137,7 +137,7 @@ int main(int argc, char **argv) {
     text.size = 65537;
     assert(!transform_string_index1412(&pool, &text, index, &width, &count, &codepage));
     assert(width == 2 && count == 2 && index[1].length == 65537);
-    msi8_table table = {.columns=2,.column={{0x2900},{0x104}},.name="File"};
+    msi8_table table = {.columns=2,.column={{.type=0x2900},{.type=0x104}},.name="File"};
     msi8_transform_row1412 change = {.present=3,.value={1,0x80000005},.mask=0x201};
     assert(!msi8_merge_transform_row1412(&table, &change));
     change.value[0] = 2;
@@ -176,6 +176,23 @@ int main(int argc, char **argv) {
     assert(string_count8 == 2 && table.rows == 1);
     free(table.data.data);
     free(strings8[1]);
+    msi8_table added = {.name="PatchPackage"};
+    msi8_transform_text1412 catalog[32] = {{(const uint8_t *)"PatchPackage", 12}};
+    msi8_transform_row1412 declaration = {.present=1,.mask=0x101};
+    assert(!catalog_table1412(&added, &declaration, catalog, 1252) && added.columns == 1);
+    added.columns = 0;
+    catalog[2] = (msi8_transform_text1412){(const uint8_t *)"PatchId", 7};
+    msi8_transform_row1412 column = {.present=15,.mask=0x401,.value={1,0,2,0xa924}};
+    assert(!catalog_column1412(&added, &column, catalog, 1252));
+    assert(added.columns == 1 && added.column[0].type == 0x2924 &&
+           !strcmp(added.column[0].name, "PatchId"));
+    catalog[2] = (msi8_transform_text1412){(const uint8_t *)"Media_", 6};
+    column.value[1] = 0x8002;
+    column.value[3] = 0x8102;
+    assert(!catalog_column1412(&added, &column, catalog, 1252));
+    assert(added.columns == 2 && added.column[1].type == 0x102 &&
+           !strcmp(added.column[1].name, "Media_"));
+    assert(catalog_column1412(&added, &column, catalog, 1252) == 13);
     assert(argc == 3 || argc == 4);
     FILE *input = fopen(argv[1], "rb");
     assert(input);
