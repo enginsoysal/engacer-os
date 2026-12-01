@@ -1,0 +1,92 @@
+"""Exercise the native AppX archive reader on stored and compressed members."""
+import ctypes as c
+import io
+import os
+from pathlib import Path
+import struct
+import subprocess
+from tempfile import TemporaryDirectory
+import zipfile
+
+
+class Archive(c.Structure):
+    _fields_ = [("data", c.c_void_p), ("start", c.c_size_t), ("cursor", c.c_size_t),
+                ("end", c.c_size_t), ("remaining", c.c_uint)]
+
+
+class Member(c.Structure):
+    _fields_ = [("source", c.c_void_p), ("compressed", c.c_size_t), ("bytes", c.c_size_t),
+                ("crc", c.c_uint), ("method", c.c_uint), ("name", c.c_char * 208)]
+
+
+root = Path(__file__).resolve().parents[2]
+with TemporaryDirectory() as work:
+    dll = Path(work) / "appx.dll"
+    subprocess.run(["clang", "-std=c17", "-Wall", "-Wextra", "-Werror", "-shared",
+                    "-Ithird_party/miniz", "-Ithird_party/miniz-port",
+                    "-include", "third_party/miniz-port/config74.h",
+                    "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412",
+                    "-o", str(dll)], cwd=root, check=True)
+    lib = c.CDLL(str(dll))
+    try:
+        output = io.BytesIO()
+        members = [("AppxManifest.xml", b"<Package/>", zipfile.ZIP_STORED),
+                   ("VFS/ProgramFilesX64/App.exe", b"payload" * 8192, zipfile.ZIP_DEFLATED)]
+        with zipfile.ZipFile(output, "w") as archive:
+            for name, data, method in members:
+                archive.writestr(name, data, compress_type=method)
+        raw = output.getvalue()
+        end = len(raw) - 22
+        count, central_bytes, central = struct.unpack_from("<HII", raw, end + 10)
+        zip64 = (raw[:end]
+                 + struct.pack("<IQ2H2I4Q", 0x06064b50, 44, 45, 45, 0, 0,
+                               count, count, central_bytes, central)
+                 + struct.pack("<IIQI", 0x07064b50, 0, end, 1) + raw[end:])
+        for data in (raw, zip64):
+            cursor = Archive()
+            assert lib.appx_open1412(c.byref(cursor), data, c.c_size_t(len(data)))
+            for name, expected, _ in members:
+                member = Member()
+                assert lib.appx_next1412(c.byref(cursor), c.byref(member))
+                assert member.name.decode() == name
+                result = c.create_string_buffer(member.bytes)
+                assert lib.appx_extract1412(c.byref(member), result, c.c_size_t(member.bytes))
+                assert result.raw == expected
+                member.crc ^= 1
+                assert not lib.appx_extract1412(c.byref(member), result, c.c_size_t(member.bytes))
+            assert not lib.appx_next1412(c.byref(cursor), c.byref(Member()))
+        for bad in (raw[:-1], raw[:end] + bytes(22)):
+            assert not lib.appx_open1412(c.byref(Archive()), bad, c.c_size_t(len(bad)))
+        sdk = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10/bin"
+        packagers = sorted(sdk.glob("*/x64/makeappx.exe"))
+        if packagers:
+            package_root = Path(work) / "package"
+            package_root.mkdir()
+            (package_root / "App.exe").write_bytes(members[1][1])
+            manifest = b"""<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">
+      <Identity Name="Engacer.ArchiveTest" Publisher="CN=Engacer" Version="1.0.0.0" ProcessorArchitecture="x64"/>
+      <Properties><DisplayName>Archive Test</DisplayName><PublisherDisplayName>Engacer</PublisherDisplayName><Logo>Logo.png</Logo></Properties>
+      <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0"/></Dependencies>
+    </Package>"""
+            (package_root / "AppxManifest.xml").write_bytes(manifest)
+            package = Path(work) / "fixture.msix"
+            subprocess.run([str(packagers[-1]), "pack", "/nv", "/d", str(package_root),
+                            "/p", str(package)], check=True, stdout=subprocess.DEVNULL)
+            data = package.read_bytes()
+            cursor = Archive()
+            assert lib.appx_open1412(c.byref(cursor), data, c.c_size_t(len(data)))
+            seen = {}
+            while cursor.remaining:
+                member = Member()
+                assert lib.appx_next1412(c.byref(cursor), c.byref(member)), sorted(seen)
+                result = c.create_string_buffer(member.bytes)
+                assert lib.appx_extract1412(c.byref(member), result, c.c_size_t(member.bytes)), member.name
+                seen[member.name] = result.raw
+            assert seen[b"AppxManifest.xml"] == manifest
+            assert seen[b"App.exe"] == members[1][1]
+            assert b"AppxBlockMap.xml" in seen and b"[Content_Types].xml" in seen
+            print("Windows SDK MakeAppx package contents verified.")
+    finally:
+        c.windll.kernel32.FreeLibrary(c.c_void_p(lib._handle))
+print("AppX archive ZIP32/ZIP64, Stored/Deflate and CRC checks passed.")
