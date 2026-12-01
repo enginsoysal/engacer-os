@@ -450,32 +450,49 @@ static unsigned preview_appx1412(const char *path) {
  if(!bytes)fail8("The package is missing or exceeds 16 MiB.");
  appx_archive1412 archive;
  unsigned status=13;
- size_t largest=1,map_bytes=0;
+ size_t largest=1,map_bytes=0,signature_bytes=0;
  if(appx_open1412(&archive,source,bytes)&&archive.remaining<=256){
   status=0;
   while(archive.remaining){
    appx_member1412 member;
    if(!appx_next1412(&archive,&member)){status=13;break;}
    if(equal8(member.name,"AppxBlockMap.xml"))map_bytes=member.bytes;
+   if(equal8(member.name,"AppxSignature.p7x"))signature_bytes=member.bytes;
    if(member.bytes>largest)largest=member.bytes;
   }
  }
  if(!status&&(!map_bytes||map_bytes>1024u*1024u||largest>WIN_MSI_SOURCE_MAX1412))status=13;
  appx_identity1412 identity;
+ int signed_package=0;
  if(!status){
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
   status=!map||!payload?8:appx_verify_package1412(source,bytes,map,map_bytes,payload,largest,&identity)?0:13;
+  if(!status){
+   size_t envelope_capacity=signature_bytes?signature_bytes:1;
+   if(envelope_capacity>1024u*1024u)status=13;
+   else{
+    void *envelope=alloc8(envelope_capacity);
+    if(!envelope)status=8;
+    else{
+     signed_package=appx_check_signature1412(source,bytes,identity.publisher,envelope,envelope_capacity,
+                                            payload,largest);
+     if(signed_package<0)status=13;
+     free8(envelope);
+    }
+   }
+  }
   if(payload)free8(payload);
   if(map)free8(map);
  }
  free8(source);
  if(status){
-  copy8(job8->message,"MSIX/AppX review could not verify the x64 identity and payload block map.",sizeof(job8->message));
+  copy8(job8->message,signed_package<0?"MSIX/AppX review could not verify the publisher signature.":"MSIX/AppX review could not verify the x64 identity and payload block map.",sizeof(job8->message));
   return status;
  }
  char message[192]="Reviewed x64 package: ";
  append8(message,identity.name,sizeof(message));
- append8(message,". Payload hashes match. Publisher trust and installation are unavailable.",sizeof(message));
+ append8(message,signed_package?". Signature and payload match. Publisher trust is pending.":
+                              ". Payload hashes match. The package is unsigned.",sizeof(message));
  progress8(100,message);
  return 0;
 }

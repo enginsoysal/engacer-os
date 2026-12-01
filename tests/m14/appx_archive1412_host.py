@@ -57,7 +57,7 @@ with TemporaryDirectory() as work:
                     *[f"-D{name}={value}" for name, value in DEFINES.items()], "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c", *RSA_VERIFY_SOURCES,
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -225,6 +225,18 @@ with TemporaryDirectory() as work:
                                           c.c_size_t(len(digests)), payload_buffer,
                                           c.c_size_t(len(payload_buffer)))
 
+                check_signature = lib.appx_check_signature1412
+                envelope_buffer = c.create_string_buffer(64 * 1024)
+
+                def check_publisher(data, publisher):
+                    return check_signature(data, c.c_size_t(len(data)), publisher,
+                                           envelope_buffer, c.c_size_t(len(envelope_buffer)),
+                                           payload_buffer, c.c_size_t(len(payload_buffer)))
+
+                assert check_publisher(signed, b"CN=Engacer") == 1
+                assert check_publisher(signed, b"CN=Other") == -1
+                assert check_publisher(signed, b"CN=Engacer, O=Other") == -1
+                assert check_publisher(data, b"CN=Engacer") == 0
                 assert check_records(signed, table)
                 assert not check_records(signed, table[:44] + bytes([table[44] ^ 1]) + table[45:])
                 central = Archive()

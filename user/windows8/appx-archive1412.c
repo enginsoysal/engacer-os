@@ -812,3 +812,106 @@ int appx_verify_rsa1412(const appx_signature1412 *signature,
     *certificate_bytes = selected_bytes;
     return 1;
 }
+
+static const char *subject_attribute1412(der_view1412 oid) {
+    static const char *const x500[] = {
+        [3] = "CN", [4] = "SN", [5] = "SERIALNUMBER", [6] = "C", [7] = "L",
+        [8] = "S", [9] = "STREET", [10] = "O", [11] = "OU", [12] = "T",
+        [42] = "G", [43] = "I"
+    };
+    static const uint8_t email[] = {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 1, 9, 1};
+    static const uint8_t domain[] = {9, 0x92, 0x26, 0x89, 0x93, 0xf2, 0x2c, 0x64, 1, 0x19};
+    if (oid.bytes == 3 && oid.p[0] == 0x55 && oid.p[1] == 4 &&
+        oid.p[2] < sizeof(x500) / sizeof(*x500)) return x500[oid.p[2]];
+    if (oid.bytes == sizeof(email) && !memcmp(oid.p, email, sizeof(email))) return "E";
+    if (oid.bytes == sizeof(domain) && !memcmp(oid.p, domain, sizeof(domain))) return "DC";
+    return NULL;
+}
+
+static int publisher_text1412(const char **publisher, const char *expected) {
+    while (*expected && **publisher == *expected) { ++*publisher; ++expected; }
+    return !*expected;
+}
+
+static int publisher_rdn1412(der_view1412 rdn, const char **publisher) {
+    der_view1412 attribute, oid, value;
+    if (!der_take1412(&rdn, 0x30, &attribute) || rdn.bytes ||
+        !der_take1412(&attribute, 6, &oid) || !attribute.bytes) return 0;
+    const char *label = subject_attribute1412(oid);
+    unsigned tag = attribute.p[0];
+    if (!label || (tag != 12 && tag != 19 && tag != 22) ||
+        !der_take1412(&attribute, tag, &value) || attribute.bytes || !value.bytes ||
+        !publisher_text1412(publisher, label) || !publisher_text1412(publisher, "=")) return 0;
+    int quotes = value.p[0] == ' ' || value.p[value.bytes - 1] == ' ';
+    for (size_t i = 0; i < value.bytes; ++i) {
+        unsigned c = value.p[i];
+        if (c < 32 || c >= 127) return 0;
+        if (c == ',' || c == '+' || c == '=' || c == '"' || c == ';' ||
+            c == '<' || c == '>' || c == '#') quotes = 1;
+    }
+    if (quotes) {
+        if (**publisher != '"') return 0;
+        ++*publisher;
+    }
+    for (size_t i = 0; i < value.bytes; ++i) {
+        if ((uint8_t)**publisher != value.p[i]) return 0;
+        ++*publisher;
+        if (quotes && value.p[i] == '"') {
+            if (**publisher != '"') return 0;
+            ++*publisher;
+        }
+    }
+    if (quotes) {
+        if (**publisher != '"') return 0;
+        ++*publisher;
+    }
+    return 1;
+}
+
+static int certificate_publisher1412(const uint8_t *certificate, size_t bytes,
+                                     const char *publisher) {
+    if (!publisher || !*publisher) return 0;
+    der_view1412 input = {certificate, bytes}, outer, tbs, ignored, subject;
+    if (!der_take1412(&input, 0x30, &outer) || input.bytes ||
+        !der_take1412(&outer, 0x30, &tbs)) return 0;
+    (void)der_take1412(&tbs, 0xa0, &ignored);
+    if (!der_take1412(&tbs, 2, &ignored) || !der_take1412(&tbs, 0x30, &ignored) ||
+        !der_take1412(&tbs, 0x30, &ignored) || !der_take1412(&tbs, 0x30, &ignored) ||
+        !der_take1412(&tbs, 0x30, &subject)) return 0;
+    der_view1412 rdns[32];
+    unsigned count = 0;
+    while (subject.bytes) {
+        if (count == sizeof(rdns) / sizeof(*rdns) ||
+            !der_take1412(&subject, 0x31, &rdns[count])) return 0;
+        ++count;
+    }
+    if (!count) return 0;
+    while (count) {
+        if (!publisher_rdn1412(rdns[--count], &publisher) ||
+            (count && !publisher_text1412(&publisher, ", "))) return 0;
+    }
+    return !*publisher;
+}
+
+int appx_check_signature1412(const void *data, size_t bytes, const char *publisher,
+                              void *envelope, size_t envelope_capacity,
+                              void *scratch, size_t capacity) {
+    appx_archive1412 archive;
+    if (!appx_open1412(&archive, data, bytes) || archive.remaining > 256) return -1;
+    while (archive.remaining) {
+        appx_member1412 member;
+        if (!appx_next1412(&archive, &member)) return -1;
+        if (!member_named1412(&member, "AppxSignature.p7x")) continue;
+        appx_signature1412 signature;
+        const uint8_t *certificate;
+        size_t certificate_bytes;
+        if (!appx_extract1412(&member, envelope, envelope_capacity) ||
+            !appx_read_signature1412(envelope, member.bytes, &signature) ||
+            !appx_verify_rsa1412(&signature, &certificate, &certificate_bytes) ||
+            !certificate_publisher1412(certificate, certificate_bytes, publisher) ||
+            !appx_verify_signed_records1412(data, bytes, signature.digest_table,
+                                           signature.digest_bytes, scratch, capacity)) return -1;
+        return 1;
+    }
+    return 0;
+}

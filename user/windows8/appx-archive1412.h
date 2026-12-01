@@ -69,4 +69,11 @@ int appx_read_signer1412(const appx_signature1412 *signature, appx_signer1412 *s
 int appx_verify_rsa1412(const appx_signature1412 *signature,
                         const uint8_t **certificate, size_t *certificate_bytes);
 
+/* Return 1 for a matching publisher signature, 0 for an unsigned package,
+ * or -1 for an invalid or unsupported signature. This checks key possession;
+ * certificate trust and time policy are enforced separately. */
+int appx_check_signature1412(const void *data, size_t bytes, const char *publisher,
+                              void *envelope, size_t envelope_capacity,
+                              void *scratch, size_t capacity);
+
 #endif
