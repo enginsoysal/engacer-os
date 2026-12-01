@@ -11,7 +11,7 @@ unsigned MsiGetActiveDatabase(unsigned);
 unsigned MsiCloseHandle(unsigned);
 unsigned msi_table147(unsigned,const char*,msi8_table*);
 static unsigned table_count147(unsigned database,const char*name){msi8_table table;if(msi_table147(database,name,&table))fail8("The active MSI database handle is unavailable.");unsigned count=table.rows;if(table.data.data)free8(table.data.data);return count;}
-static void service_path147(char out[256],const char*tail){if(!win_product_root147(job8->product_root)||len8(job8->product_root)+len8(tail)>=256)fail8("The product recovery path is invalid.");copy8(out,job8->product_root,256);append8(out,tail,256);}
+static void service_path147(char out[256],const char*tail){char owner[39];if((!win_product_root147(job8->product_root)&&!win_component_owner1412(job8->product_root,owner,0))||len8(job8->product_root)+len8(tail)>=256)fail8("The product recovery path is invalid.");copy8(out,job8->product_root,256);append8(out,tail,256);}
 static msij147*removal_journal147(char source[256]){
  char path[256];service_path147(path,"/.EngacerMSI/transaction.bin");w8_file_info info;
  if(stat8(path,&info))service_path147(path,"/product.bin");
@@ -93,7 +93,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   if(status)return status;
  }
  progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,8*1024*1024);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");msia_plan147*p=msia_prepare147(source,bytes);
- if(job8->command==W8_INSTALL){
+ if(job8->command==W8_INSTALL||job8->command==W8_REMOVE){
   char owner[39];const char *component=0;
   if(win_component_owner1412(job8->product_root,owner,&component)){
    if(!equal8(component,p->code))fail8("The selected dependency does not match the reviewed package.");

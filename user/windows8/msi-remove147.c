@@ -8,7 +8,11 @@ static void hex_remove147(char*out,const uint8_t*bytes,unsigned n){const char*he
 static void decimal_remove147(char out[24],uint64_t n){char reverse[24];unsigned count=0,at=0;do{reverse[count++]=(char)('0'+n%10);n/=10;}while(n);while(count)out[at++]=reverse[--count];out[at]=0;}
 static unsigned preserve_remove147(const msia_plan147*p,const char*source,unsigned*kept){
  w8_file_info info;if(stat8(source,&info))return 0;if(info.kind!=1)return 87;uint64_t source_bytes=info.size;uint8_t sha[32],path_sha[32];unsigned status=msif_hash147(source,info.size,sha);if(status)return status;engine_sha256(source,len8(source),path_sha);
- char directory[256],target[256],buddy[256],leaf[64],full_sha[65],size[24];status=remove_path147(directory,job8->user_root,"/Documents/Recovered applications/");if(status)return status;if(len8(directory)+len8(p->code)>=256)return 206;append8(directory,p->code,256);status=msif_directory147(directory);if(status)return status;
+ char directory[256],target[256],buddy[256],leaf[64],full_sha[65],size[24];status=remove_path147(directory,job8->user_root,"/Documents/Recovered applications/");if(status)return status;char owner[39];if(win_component_owner1412(p->product_root,owner,0)){
+  if(len8(directory)+len8(owner)+1+len8(p->code)>=sizeof(directory))return 206;
+  append8(directory,owner,sizeof(directory));append8(directory,"/",sizeof(directory));
+ }
+ if(len8(directory)+len8(p->code)>=256)return 206;append8(directory,p->code,256);status=msif_directory147(directory);if(status)return status;
  hex_remove147(leaf,path_sha,8);leaf[16]='-';hex_remove147(leaf+17,sha,12);leaf[41]='-';const char*name=source;for(unsigned i=0;source[i];++i)if(source[i]=='/')name=source+i+1;unsigned safe=name[0]!=0;for(unsigned i=0;name[i];++i){unsigned c=(uint8_t)name[i];if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c=='_'||c=='-'))safe=0;}copy8(leaf+42,safe?name:"saved-file.dat",17);unsigned length=len8(leaf);if(leaf[length-1]=='.')leaf[length-1]='_';
  status=remove_path147(target,directory,"/");if(status||len8(target)+len8(leaf)>=256)return 206;append8(target,leaf,256);status=remove_path147(buddy,target,".txt");if(status)return status;
  hex_remove147(full_sha,sha,32);decimal_remove147(size,info.size);char description[1024];copy8(description,"Preserved application file\nProduct: ",sizeof(description));append8(description,p->code,sizeof(description));append8(description,"\nOriginal path: ",sizeof(description));append8(description,source,sizeof(description));append8(description,"\nBytes: ",sizeof(description));append8(description,size,sizeof(description));append8(description,"\nSHA-256: ",sizeof(description));append8(description,full_sha,sizeof(description));append8(description,"\n",sizeof(description));unsigned bytes=len8(description);
@@ -97,7 +101,7 @@ static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica14
  if(required_effects&MSIREG_ENVIRONMENT1412){status=msireg_undo_effects1412(j,0,1);if(status)return status;}
  status=link_parents_remove147(j);if(status)return status;status=tree_remove147(p,j,p->product_root,0,kept);if(status)return status;
  if(stat8(cache,&info)||info.kind!=1)return 2;status=msif_hash147(cache,info.size,source_sha);if(status||memcmp(source_sha,p->source_sha256,32))return status?status:23;
- char done[256],parent[256];if(!win_product_completion147(done,sizeof(done),p->product_root))return 87;copy8(parent,done,256);unsigned n=len8(parent);while(n&&parent[n-1]!='/')--n;if(!n)return 87;parent[n-1]=0;status=msif_directory147(parent);if(status)return status;status=append_flag_remove147(j,"_EngacerRemoveDone147");if(!status)status=msij_write147(j,done);if(status)return status;
+ char done[256],parent[256];if(!win_product_completion147(done,sizeof(done),p->product_root))return 87;copy8(parent,done,256);unsigned n=len8(parent);while(n&&parent[n-1]!='/')--n;if(!n)return 87;parent[n-1]=0;char owner[39];if(!win_component_owner1412(p->product_root,owner,0))status=msif_directory147(parent);if(status)return status;status=append_flag_remove147(j,"_EngacerRemoveDone147");if(!status)status=msij_write147(j,done);if(status)return status;
  return msir_finish147(kept);
 }
 

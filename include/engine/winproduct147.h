@@ -36,7 +36,16 @@ static inline int win_component_owner1412(const char *path,char owner[39],const 
 /* Outside the product root: its last file may disappear before cleanup ends. */
 #define WIN_PRODUCT_DONE_BASE147 "/Data/Windows/Transactions/"
 static inline int win_product_completion147(char*out,unsigned capacity,const char*root){
- if(out&&capacity)out[0]=0;if(!out||!win_product_root147(root)||capacity<sizeof(WIN_PRODUCT_DONE_BASE147)+38+5)return 0;
+ if(out&&capacity)out[0]=0;
+ char owner[39];
+ if(out&&capacity&&win_component_owner1412(root,owner,0)){
+  const unsigned length=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-1+38;
+  if(capacity<length+sizeof(".done"))return 0;
+  for(unsigned i=0;i<length;++i)out[i]=root[i];
+  for(unsigned i=0;i<sizeof(".done");++i)out[length+i]=".done"[i];
+  return 1;
+ }
+ if(!out||!win_product_root147(root)||capacity<sizeof(WIN_PRODUCT_DONE_BASE147)+38+5)return 0;
  const char*base=WIN_PRODUCT_DONE_BASE147,*code=root+sizeof(WIN_PRODUCT_BASE147)-1,*tail=".done";unsigned at=0;for(unsigned i=0;base[i];++i)out[at++]=base[i];for(unsigned i=0;i<38;++i)out[at++]=code[i];for(unsigned i=0;tail[i];++i)out[at++]=tail[i];out[at]=0;return 1;
 }
 #endif

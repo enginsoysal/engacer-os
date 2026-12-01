@@ -40,24 +40,26 @@ static unsigned installer_user_grant147(const char*path,unsigned ancestor){
  if(spaces142[active_space142]->exe_context148)return exe_user_grant148(path,ancestor);
 #endif
  if(!path||path[0]!='/'||!win_tx_relative147(path+1,'/'))return 0;
- if(!win_product_root147(input8.product_root)){
-  char owner[39];
+ char owner[39];const char *component_code=0;
+ unsigned component=win_component_owner1412(input8.product_root,owner,&component_code);
+ if(component&&input8.command==W8_INSTALL){
   const unsigned length=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;
-  return ancestor&&input8.command==W8_INSTALL&&length8(path)==length&&
-    win_component_owner1412(input8.product_root,owner,0)&&
-    !memcmp(path,input8.product_root,length);
+  return ancestor&&length8(path)==length&&!memcmp(path,input8.product_root,length);
  }
+ if(component?input8.command!=W8_REMOVE:!win_product_root147(input8.product_root))return 0;
  char completion[256];if(win_product_completion147(completion,sizeof(completion),input8.product_root)){if(equal8(path,completion))return 1;if(ancestor&&prefix8(completion,path))return 1;}
  const char*common="/Data/Windows/Common/Programs";
- if(prefix8(path,common))return 1;
- if(ancestor&&prefix8(common,path))return 1;
+ if(!component&&(prefix8(path,common)||(ancestor&&prefix8(common,path))))return 1;
  unsigned user=length8(input8.user_root);if(user>=128||length8(path)<=user||memcmp(path,input8.user_root,user)||path[user]!='/')return 0;
  char programs[256],recovery[256];copy8(programs,input8.user_root,256);copy8(recovery,input8.user_root,256);
  copy8(programs+user,"/AppData/Roaming/Microsoft/Windows/Start Menu/Programs",256-user);
  copy8(recovery+user,"/Documents/Recovered applications/",256-user);unsigned n=length8(recovery);
- copy8(recovery+n,input8.product_root+sizeof(WIN_PRODUCT_BASE147)-1,256-n);
- if(prefix8(path,programs)||prefix8(path,recovery))return 1;
- return ancestor&&(prefix8(programs,path)||prefix8(recovery,path));
+ if(component){
+  if(path_append143(recovery,owner,sizeof(recovery))||path_append143(recovery,"/",sizeof(recovery))||
+     path_append143(recovery,component_code,sizeof(recovery)))return 0;
+ }else copy8(recovery+n,input8.product_root+sizeof(WIN_PRODUCT_BASE147)-1,256-n);
+ if(prefix8(path,recovery)||(!component&&prefix8(path,programs)))return 1;
+ return ancestor&&(prefix8(recovery,path)||(!component&&prefix8(programs,path)));
 }
 static int64_t staging_move147(const char*source,const char*target){
  if(!installer_authority147())return -5;

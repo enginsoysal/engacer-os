@@ -123,10 +123,15 @@ def main():
   assert root+b'/.EngacerMSI/finalize.bin' not in entries and root+b'/.EngacerMSI/transaction.bin' not in entries
   assert all(not path.startswith(base+neighbor+b'/') for path in entries)
   assert not any(path.endswith(b'.lnk') for path in entries)
-  assert lib.installed_undo_registry147()==0
+  assert lib.remove_controller147()==0
+  entries={entry.path for entry in v.entries if entry.kind}
+  assert root not in entries and root+b'.done' not in entries
+  assert base+owner in entries and base+neighbor in entries
+  assert all(not path.startswith(base+neighbor+b'/') for path in entries)
   lib.files_close147();lib.close147();assert not live and not state['bad']
-  samples.append(dict(package=dependency.name,app_local_payloads=True,owner_bound_journal=True,neighbor_untouched=True))
-  checks+=10
+  samples.append(dict(package=dependency.name,app_local_payloads=True,owner_bound_journal=True,
+                      neighbor_untouched=True,scoped_removal=True))
+  checks+=13
   assert not registry_state['error'];report=dict(passed=True,checks=checks,scope='Production fresh-install controller, MSI/CAB, V6 and kernel stream/rename routines with confined real Windows registry adapter; host supporting test only, native follow-up for authored false-condition Notepad++ actions, removal and selected original custom-action command admission passes; original body execution remains native-only and separately unqualified',packages=samples,peak_host_tracked_bytes=state['peak'],retained_host_tracked_bytes=state['bytes'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources+['kernel/windows8/path-access147.inc','include/engine/winproduct147.h','tests/m14/install147_host.py','tests/m14/registry147_adapter.py','user/windows8/msi-install147.h','user/windows8/msi-condition147.h','kernel/windows8/transaction147.inc']});(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS original MSI fresh-install controller',checks)
  finally:cleanup()
 if __name__=='__main__':main()
