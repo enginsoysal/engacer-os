@@ -57,6 +57,9 @@ static void confirm_maintenance1412(application *app,unsigned command,unsigned p
   notice(app,"The installation record could not be checked.");
   return;
  }
+ if(command==W8_UPDATE1410)
+  memcpy(app->maintenance_target1412.source_digest,app->msi147.digest,
+         sizeof(app->maintenance_target1412.source_digest));
  app->number=page;
 }
 static unsigned review_source147(application*a){

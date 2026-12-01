@@ -111,6 +111,7 @@ typedef struct {
  char root[256],user[256];
  uint64_t generation;
  unsigned directory_present,command;
+ uint8_t source_digest[32];
 } w8_install_target1412;
 unsigned w8_capture_install_target1412(unsigned,const char*,const char*,w8_install_target1412*);
 unsigned w8_start_maintenance1412(unsigned,const char*,const char*,const char*,
