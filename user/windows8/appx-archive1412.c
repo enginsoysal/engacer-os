@@ -2,6 +2,7 @@
 #include "miniz_tinfl.h"
 #include "bearssl_rsa.h"
 #include <engine/sha256.h>
+#include <engine/wintxn147.h>
 
 static unsigned u16(const uint8_t *p) {
     return p[0] | (unsigned)p[1] << 8;
@@ -433,6 +434,9 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
         }
         if (depth == sizeof(stack) / sizeof(*stack) || !xml_take1412(&xml, "<") ||
             !xml_name1412(&xml, &tag) || (!depth && !xml_equals1412(tag, "Package"))) return 0;
+        if (executable && ((depth == 2 && xml_equals1412(stack[1], "Dependencies") &&
+                            !xml_equals1412(tag, "TargetDeviceFamily")) ||
+                           xml_equals1412(tag, "Extensions"))) return 0;
         int reads_identity = depth == 1 && xml_equals1412(tag, "Identity");
         if (reads_identity && identities++) return 0;
         int reads_app = executable && depth == 2 && xml_equals1412(stack[1], "Applications") &&
@@ -533,6 +537,13 @@ static int member_named1412(const appx_member1412 *member, const char *name) {
     return !*candidate && !*name;
 }
 
+static int appx_footprint1412(const appx_member1412 *member) {
+    return member_named1412(member, "AppxBlockMap.xml") ||
+           member_named1412(member, "[Content_Types].xml") ||
+           member_named1412(member, "AppxSignature.p7x") ||
+           member_named1412(member, "AppxMetadata/CodeIntegrity.cat");
+}
+
 int appx_verify_package1412(const void *data, size_t bytes,
                             void *map, size_t map_capacity, void *payload, size_t payload_capacity,
                             appx_identity1412 *identity) {
@@ -566,10 +577,7 @@ int appx_verify_package1412(const void *data, size_t bytes,
     while (archive.remaining) {
         appx_member1412 member;
         if (!appx_next1412(&archive, &member)) return 0;
-        if (member_named1412(&member, "AppxBlockMap.xml") ||
-            member_named1412(&member, "[Content_Types].xml") ||
-            member_named1412(&member, "AppxSignature.p7x") ||
-            member_named1412(&member, "AppxMetadata/CodeIntegrity.cat")) continue;
+        if (appx_footprint1412(&member)) continue;
         if (!appx_extract1412(&member, payload, payload_capacity) ||
             !verify_member1412(map, map_bytes, member.name, payload, member.bytes, &mapped)) return 0;
         ++verified;
@@ -581,6 +589,69 @@ int appx_verify_package1412(const void *data, size_t bytes,
     if (!has_manifest || verified != mapped) return 0;
     *identity = parsed;
     return 1;
+}
+
+static int appx_pe64_executable1412(const uint8_t *data, size_t bytes) {
+    if (bytes < 64 || u16(data) != 0x5a4d) return 0;
+    uint32_t offset = u32(data + 60);
+    if (offset > bytes - 24) return 0;
+    const uint8_t *header = data + offset;
+    unsigned flags = u16(header + 22), optional = u16(header + 20);
+    const uint8_t *pe = header + 24;
+    return u32(header) == 0x00004550 && u16(header + 4) == 0x8664 &&
+           u16(header + 6) != 0 && (flags & 2) && !(flags & 0x2000) &&
+           optional >= 70 && optional <= bytes - offset - 24 &&
+           u16(pe) == 0x20b && (u16(pe + 68) == 2 || u16(pe + 68) == 3);
+}
+
+static int appx_path_conflict1412(const uint8_t *a, unsigned an,
+                                 const uint8_t *b, unsigned bn) {
+    unsigned short_length = an < bn ? an : bn;
+    if (!archive_name_equal1412(a, b, short_length)) return 0;
+    return an == bn || (an < bn ? b[an] : a[bn]) == '/';
+}
+
+int appx_plan_desktop1412(const void *data, size_t bytes,
+                          void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                          appx_install_plan1412 *plan) {
+    appx_identity1412 identity;
+    appx_archive1412 archive;
+    if (!plan || !appx_verify_package1412(data, bytes, map, map_capacity, payload,
+                                          payload_capacity, &identity) ||
+        !appx_open1412(&archive, data, bytes)) return 0;
+    appx_install_plan1412 parsed = {0};
+    const uint8_t *records[256];
+    while (archive.remaining) {
+        const uint8_t *header = archive.data + archive.cursor;
+        appx_member1412 member;
+        if (!appx_next1412(&archive, &member)) return 0;
+        if (appx_footprint1412(&member)) continue;
+        unsigned length = u16(header + 28);
+        unsigned path_limit = 255 - WIN_PRODUCT_ROOT_BYTES147 - sizeof("/.EngacerMSI/stage/Package/") + 1;
+        if (length > path_limit || !win_tx_relative147(member.name, '/') ||
+            member.bytes > UINT64_MAX - parsed.payload_bytes) return 0;
+        for (unsigned i = 0; i < parsed.files; ++i)
+            if (appx_path_conflict1412(records[i] + 46, u16(records[i] + 28),
+                                      header + 46, length)) return 0;
+        records[parsed.files++] = header;
+        parsed.payload_bytes += member.bytes;
+        if (member_named1412(&member, "AppxManifest.xml") &&
+            (!appx_extract1412(&member, payload, payload_capacity) ||
+             !appx_read_desktop1412(payload, member.bytes, &parsed.desktop))) return 0;
+    }
+    appx_archive1412 find;
+    if (!appx_open1412(&find, data, bytes)) return 0;
+    while (find.remaining) {
+        appx_member1412 member;
+        if (!appx_next1412(&find, &member)) return 0;
+        if (!member_named1412(&member, parsed.desktop.executable) || appx_footprint1412(&member))
+            continue;
+        if (!appx_extract1412(&member, payload, payload_capacity) ||
+            !appx_pe64_executable1412(payload, member.bytes)) return 0;
+        *plan = parsed;
+        return 1;
+    }
+    return 0;
 }
 
 static int sha_matches1412(const void *data, size_t bytes, const uint8_t expected[32]) {

@@ -36,6 +36,10 @@ class Desktop(c.Structure):
     _fields_ = [("identity", Identity), ("code", c.c_char * 39), ("executable", c.c_char * 208)]
 
 
+class InstallPlan(c.Structure):
+    _fields_ = [("desktop", Desktop), ("files", c.c_uint), ("payload_bytes", c.c_uint64)]
+
+
 class Signature(c.Structure):
     _fields_ = [(name, c.c_void_p) for name in
                 ("table", "content", "signers", "certificates")] + [
@@ -60,7 +64,7 @@ with TemporaryDirectory() as work:
                     *[f"-D{name}={value}" for name, value in DEFINES.items()], "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c", *RSA_VERIFY_SOURCES,
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412,/export:appx_trust_leaf1412,/export:appx_check_signature_policy1412,/export:appx_read_desktop1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412,/export:appx_trust_leaf1412,/export:appx_check_signature_policy1412,/export:appx_read_desktop1412,/export:appx_plan_desktop1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -140,7 +144,13 @@ with TemporaryDirectory() as work:
                 assert not read_manifest(incorrect)
             desktop = Desktop()
             launch = (b'<Applications><Application Id="Main" Executable="VFS'
-                      + bytes([92]) + b'App.exe" EntryPoint="Windows.FullTrustApplication"/></Applications>')
+                      + bytes([92]) + b'App.exe" EntryPoint="Windows.FullTrustApplication">'
+                      + b'<uap:VisualElements xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" '
+                      + b'DisplayName="Archive Test" Description="Archive Test" BackgroundColor="transparent" '
+                      + b'Square150x150Logo="Logo.png" Square44x44Logo="Logo.png"/>'
+                      + b'</Application></Applications>'
+                      + b'<Capabilities><rescap:Capability xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" '
+                      + b'Name="runFullTrust"/></Capabilities>')
             desktop_manifest = manifest.replace(b"</Package>", launch + b"</Package>")
 
             def read_desktop(xml):
@@ -156,6 +166,8 @@ with TemporaryDirectory() as work:
             assert desktop.code != code
             assert not read_desktop(manifest)
             assert not read_desktop(desktop_manifest.replace(b"VFS", b".."))
+            assert not read_desktop(desktop_manifest.replace(
+                b"</Dependencies>", b'<PackageDependency Name="Dependency"/></Dependencies>'))
             assert not read_desktop(desktop_manifest.replace(b"Windows.FullTrustApplication", b"Other.Entry"))
             block_map = seen[b"AppxBlockMap.xml"]
             namespace = "{http://schemas.microsoft.com/appx/2010/blockmap}"
@@ -195,6 +207,38 @@ with TemporaryDirectory() as work:
             assert not verify_package(repack(seen | {b"unmapped.dll": b"extra"}))
             assert not verify_package(repack({key: value for key, value in seen.items()
                                               if key != b"App.exe"}))
+            native_source = Path(work) / "desktop.c"
+            native_source.write_text("void entry(void) { for (;;) {} }", encoding="ascii")
+            executable = package_root / "VFS/App.exe"
+            executable.parent.mkdir()
+            subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-fuse-ld=lld",
+                            "-nostdlib", "-Wl,/entry:entry,/subsystem:console", str(native_source),
+                            "-o", str(executable)], check=True)
+            native_exe = executable.read_bytes()
+            (package_root / "AppxManifest.xml").write_bytes(desktop_manifest)
+            desktop_package = Path(work) / "desktop.msix"
+
+            def plan_desktop():
+                subprocess.run([str(packagers[-1]), "pack", "/nv", "/o", "/d", str(package_root),
+                                "/p", str(desktop_package)], check=True, stdout=subprocess.DEVNULL)
+                data = desktop_package.read_bytes()
+                planned = InstallPlan()
+                if lib.appx_plan_desktop1412(
+                        data, c.c_size_t(len(data)), map_buffer, c.c_size_t(len(map_buffer)),
+                        payload_buffer, c.c_size_t(len(payload_buffer)), c.byref(planned)):
+                    return planned
+                return None
+
+            plan = plan_desktop()
+            assert plan and plan.desktop.executable == b"VFS/App.exe" and plan.desktop.code == code
+            assert plan.files == 3 and plan.payload_bytes == len(desktop_manifest) + len(native_exe) + len(members[1][1])
+            wrong_machine = bytearray(native_exe)
+            pe = struct.unpack_from("<I", wrong_machine, 60)[0]
+            struct.pack_into("<H", wrong_machine, pe + 4, 0x14c)
+            executable.write_bytes(wrong_machine)
+            assert plan_desktop() is None
+            executable.unlink()
+            assert plan_desktop() is None
             signtool = packagers[-1].with_name("signtool.exe")
             if signtool.exists():
                 certificate = sign(signtool, package)

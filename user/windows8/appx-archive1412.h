@@ -56,6 +56,17 @@ int appx_verify_signed_records1412(const void *data, size_t bytes,
                                    void *scratch, size_t capacity);
 
 typedef struct {
+    appx_desktop1412 desktop;
+    unsigned files;
+    uint64_t payload_bytes;
+} appx_install_plan1412;
+
+/* Verify the package and calculate the private desktop deployment's file shape. */
+int appx_plan_desktop1412(const void *data, size_t bytes,
+                          void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                          appx_install_plan1412 *plan);
+
+typedef struct {
     const uint8_t *digest_table, *signed_content, *signers, *certificates;
     size_t digest_bytes, content_bytes, signer_bytes, certificate_bytes;
 } appx_signature1412;
