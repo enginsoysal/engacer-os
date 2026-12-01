@@ -48,6 +48,8 @@ def main():
                         help="Install an MSI under an explicitly chosen installed app")
     parser.add_argument("--dependency-library", action="store_true",
                         help="Load an installed dependency DLL through the app-local search")
+    parser.add_argument("--dependency-peer", action="store_true",
+                        help="Install and activate independent copies in two apps")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
@@ -55,6 +57,8 @@ def main():
         parser.error("--dependency-install requires --environment without --resume-publication")
     if args.dependency_library and not args.dependency_install:
         parser.error("--dependency-library requires --dependency-install")
+    if args.dependency_peer and not args.dependency_library:
+        parser.error("--dependency-peer requires --dependency-library")
     if args.resume_publication and not args.environment:
         parser.error("--resume-publication requires --environment")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
@@ -62,7 +66,9 @@ def main():
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
     from fixture1 import library
 
-    if args.dependency_install:
+    if args.dependency_peer:
+        out = STAGE / "msi-dependency-peer"
+    elif args.dependency_install:
         out = STAGE / "msi-dependency-install"
     elif args.original_msi:
         out = STAGE / "msi-original-source"
@@ -74,6 +80,9 @@ def main():
         source_name = build(out / "private-environment.msi", dependency=args.dependency_install).name
         probe = build_probe(out, library=args.dependency_library)
         sources = {source_name: out / source_name}
+        if args.dependency_peer:
+            from private1410_native import B, PACKAGE
+            sources[PACKAGE] = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / PACKAGE
     elif args.original_msi:
         source_name = args.original_msi.name
         sources = {source_name: args.original_msi}
@@ -99,6 +108,13 @@ def main():
             downloads[name] = hashlib.sha256(data).hexdigest()
     finally:
         volume.close()
+
+    def select_app(guest, pointer, root):
+        pointer.desktop(12208, True)
+        entries = f.entries(guest)
+        roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
+                        and path.count("/") == 3), key=lambda path: entries[path]["index"])
+        pointer.desktop(12200 + roots.index(root), True)
 
     boot = ui.guest(work / "native", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
     ui.s.normal_boot(boot)
@@ -141,8 +157,13 @@ def main():
         if args.dependency_install:
             pointer.desktop(12001, True)
             assert "MSI" in task(guest, pointer, 12003, timeout=600)
-            pointer.desktop(12208, True)
-            pointer.desktop(12200, True)
+            if args.dependency_peer:
+                choose(PACKAGE)
+                assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
+                pointer.desktop(12001, True)
+                task(guest, pointer, 12003, timeout=600)
+                assert B + "/product.bin" in f.entries(guest)
+            select_app(guest, pointer, PRODUCT)
             choose(source_name, button=12304)
         else:
             choose(source_name)
@@ -157,6 +178,19 @@ def main():
             assert component + "/product.bin" in installed
             assert component + "/7z.exe" in installed
             assert PRODUCT + "/product.bin" in installed
+            if args.dependency_peer:
+                peer_component = B + "/Dependencies/" + PRODUCT.rsplit("/", 1)[-1]
+                assert not any(path.startswith(B + "/Dependencies") for path in installed)
+                select_app(guest, pointer, B)
+                choose(source_name, button=12304)
+                before_peer = f.entries(guest)
+                assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
+                assert f.entries(guest) == before_peer
+                pointer.desktop(12001, True)
+                task(guest, pointer, 12003, timeout=600)
+                installed = f.entries(guest)
+                assert peer_component + "/product.bin" in installed
+                assert peer_component + "/7z.dll" in installed
         elif args.original_msi:
             products = [path for path in installed.keys() - original.keys()
                         if path.startswith("/Applications/Windows/") and path.endswith("/product.bin")]
@@ -210,10 +244,11 @@ def main():
             assert ui.s.s.document(disk, registration, 1024 * 1024) == journal
             report.update(resumed_seeded_publication_after_restart=True,
                           published_journal_sha256=hashlib.sha256(journal).hexdigest())
-        executable = PRODUCT + "/environment-reader.exe"
+        roots = [PRODUCT, B] if args.dependency_peer else [PRODUCT]
         volume = StoppedDisk(disk, library())
         try:
-            volume.put(executable, probe.read_bytes())
+            for root in roots:
+                volume.put(root + "/environment-reader.exe", probe.read_bytes())
         finally:
             volume.close()
         boot = ui.guest(work / "environment-cold", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
@@ -224,18 +259,19 @@ def main():
             c.key(guest, "esc")
             t.close_all(guest, pointer)
             t.launch(guest, pointer, "windows apps", 19)
-            pointer.desktop(12208, True)
-            pointer.desktop(12200, True)
-            pointer.desktop(12301, True)
-            row = 55000 + f.entries(guest)[executable]["index"]
-            for _ in range(128):
-                if any(control[5] == row for control in f.controls(guest)):
-                    pointer.desktop(row, True)
-                    break
-                pointer.desktop(54023, True)
-            else:
-                raise AssertionError("Environment probe not visible in installed app picker")
-            assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in task(guest, pointer, 54011)
+            for root in roots:
+                select_app(guest, pointer, root)
+                executable = root + "/environment-reader.exe"
+                pointer.desktop(12301, True)
+                row = 55000 + f.entries(guest)[executable]["index"]
+                for _ in range(128):
+                    if any(control[5] == row for control in f.controls(guest)):
+                        pointer.desktop(row, True)
+                        break
+                    pointer.desktop(54023, True)
+                else:
+                    raise AssertionError("Environment probe not visible in installed app picker")
+                assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in task(guest, pointer, 54011)
             if not args.dependency_install:
                 pointer.desktop(12002, True)
                 task(guest, pointer, 12003, timeout=600)
@@ -248,6 +284,26 @@ def main():
             assert journal[928:966].decode() == PRODUCT.rsplit("/", 1)[-1]
             report.update(owner_bound_dependency_installed=True, component_root=component,
                           installed_dependency_dll_loaded=args.dependency_library)
+            if args.dependency_peer:
+                peer_journal = ui.s.s.document(disk, peer_component + "/product.bin", 1024 * 1024)
+                assert peer_journal[928:966].decode() == B.rsplit("/", 1)[-1]
+                digest = {}
+                extent = {}
+                volume = StoppedDisk(disk, library())
+                try:
+                    for root in (component, peer_component):
+                        path = root + "/7z.dll"
+                        entry = next(item for item in volume.volume.entries
+                                     if item.kind == 1 and item.path.decode() == path)
+                        volume.file.seek(volume.offset + entry.first * 4096)
+                        digest[path] = hashlib.sha256(volume.file.read(entry.size)).hexdigest()
+                        extent[path] = (entry.first, entry.first + (entry.size + 4095) // 4096)
+                finally:
+                    volume.close()
+                left, right = sorted(extent.values())
+                assert left[1] <= right[0] and len(set(digest.values())) == 1
+                report.update(two_apps_loaded_own_dependency=True, dependency_dll_sha256=digest,
+                              dependency_dll_extent=extent)
     else:
         report.update(scheduled_action_refusal=message, refused_without_disk_changes=True,
                       package_with_ui_only_action_installed=True)
