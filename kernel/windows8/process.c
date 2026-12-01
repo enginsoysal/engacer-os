@@ -425,7 +425,7 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
 }
 unsigned w8_capture_install_target1412(unsigned command,const char *root,const char *user,
                                        w8_install_target1412 *target){
- if(command!=W8_REMOVE&&command!=W8_REPAIR1410&&command!=W8_UPDATE1410)return V6_INVALID;
+ if(command!=W8_INSTALL&&command!=W8_REMOVE&&command!=W8_REPAIR1410&&command!=W8_UPDATE1410)return V6_INVALID;
  if(!target||!win_product_root147(root)||!user||length8(user)>223||!prefix8(user,"/Users"))
   return V6_INVALID;
  const v6_entry *entry=find8(root);
@@ -433,6 +433,7 @@ unsigned w8_capture_install_target1412(unsigned command,const char *root,const c
  uint64_t generation;
  unsigned status=app_generation1410(root,0,&generation);
  if(status)return status;
+ if(command==W8_INSTALL&&(!entry||!generation))return V6_NOTFOUND;
  copy8(target->root,root,sizeof(target->root));
  copy8(target->user,user,sizeof(target->user));
  target->command=command;
@@ -587,7 +588,9 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  spaces142[slot]->compat_x86=compat_x86;
  process_objects142[object].compat_x86=compat_x86;
  spaces142[slot]->install_authority147=parent?parent->install_authority147:(command==W8_INSTALL||command==W8_REMOVE);
- if(!win_product_root147(root))goto failure;
+ char component_owner[39];
+ unsigned component=win_component_owner1412(root,component_owner,0);
+ if(!win_product_root147(root)&&!component)goto failure;
  if(parent){
   if(!app_context_current1410(parent))goto failure;
   /* The caller's kernel space supplies both the path grant and object owner. */
@@ -646,8 +649,14 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
 #ifdef ENGINE_M14
  if(!parent){
   private_space142 *space=spaces142[slot];
-  if(app_generation1410(root,command==W8_INSTALL,&space->app_generation1410))goto failure;
-  init_app_owner1410(space,root,user);
+  char owner[256];const char *app_root=root;
+  if(component){
+   if(!win_product_make147(owner,sizeof(owner),component_owner))goto failure;
+   app_root=owner;
+  }
+  if(app_generation1410(app_root,command==W8_INSTALL&&!component,&space->app_generation1410)||
+     (component&&!space->app_generation1410))goto failure;
+  init_app_owner1410(space,app_root,user);
   space->app_admission1410=command;
  }
 #endif

@@ -360,10 +360,10 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
 #ifdef ENGINE_M14
 static unsigned migrate_registry1410(const char*,const char*);
 #endif
-unsigned w8_start(unsigned command,const char*source,const char*root,const char*user,const char*arguments){
+static unsigned w8_start_root142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned component){
 #ifdef ENGINE_M14
  if(w8_pending())return V6_BUSY;
- if(!win_product_root147(root)||!user||!prefix8(user,"/Users"))return V6_INVALID;
+ if((!component&&!win_product_root147(root))||!user||!prefix8(user,"/Users"))return V6_INVALID;
  if(command==W8_INSTALL){
   char completion[256];
   if(find8(root)||
@@ -372,7 +372,7 @@ unsigned w8_start(unsigned command,const char*source,const char*root,const char*
  if(command!=W8_RUN&&command!=W8_INSPECT&&command!=W8_PREVIEW)
   for(unsigned i=1;i<SPACES142;++i)
    if(spaces142[i]&&equal8(root,spaces142[i]->input.product_root))return V6_BUSY;
- if(command==W8_RUN||command==W8_REMOVE||command==W8_INSTALL||command==W8_REPAIR1410||command==W8_UPDATE1410){
+ if(!component&&(command==W8_RUN||command==W8_REMOVE||command==W8_INSTALL||command==W8_REPAIR1410||command==W8_UPDATE1410)){
   unsigned migration=migrate_registry1410(root,user);
   if(migration)return migration;
  }
@@ -382,6 +382,8 @@ unsigned w8_start(unsigned command,const char*source,const char*root,const char*
   if(!source||!equal8(source,cached)||!find8(cached))return V6_INVALID;
  }
  v6_set_guard148(exe_volume_guard148);
+#else
+ (void)component;
 #endif
  if(w8_pending())return V6_INVALID;active_space142=0;root_terminal142=root_waiting142=0;root_end_message142[0]=0;space_cursor142=0;memset(root_info142,0,sizeof(*root_info142));int object=new_process_object142();if(object<0)return V6_INVALID;
  unsigned status=start_space142(command,source,root,user,arguments,0,(unsigned)object,0,0,0);active_space142=0;if(status)drop_process_object142((unsigned)object);
@@ -389,6 +391,9 @@ unsigned w8_start(unsigned command,const char*source,const char*root,const char*
  if(!status&&command==W8_REMOVE&&equal8(root,EXE148_ROOT)){status=exe_admit148(command,0);if(status)w8_cancel();}
 #endif
  return status;
+}
+unsigned w8_start(unsigned command,const char *source,const char *root,const char *user,const char *arguments){
+ return w8_start_root142(command,source,root,user,arguments,0);
 }
 #ifdef ENGINE_M14
 unsigned w8_start_app1410(const char *source,const char *root,const char *user,const char *alias){
@@ -415,6 +420,32 @@ unsigned w8_start_reviewed147(unsigned command,const char*source,const char*root
  if(user8(W8_MAILBOX+offsetof(w8_mailbox,source_sha147),input8.source_sha147,32,1)){w8_cancel();return V6_INVALID;}return 0;
 }
 #ifdef ENGINE_M14
+unsigned w8_start_component1412(const char *source,const char *code,const char *user,
+                                const uint8_t digest[32],const w8_install_target1412 *target){
+ if(!target||!w8_install_target_current1412(W8_INSTALL,target->root,user,target)||
+    !target->generation||!target->directory_present)return V6_NOTFOUND;
+ if(w8_pending())return V6_BUSY;
+ if(!source||!digest||win_tx_zero147(digest,32)||!prefix8(source,user))return V6_INVALID;
+ const v6_entry *input=find8(source);
+ if(!input||input->kind!=1)return V6_NOTFOUND;
+ for(unsigned i=1;i<SPACES142;++i)
+  if(spaces142[i]&&prefix8(spaces142[i]->input.product_root,target->root))return V6_BUSY;
+ char root[256],directory[256];
+ if(!win_component_make1412(root,sizeof(root),target->root+sizeof(WIN_PRODUCT_BASE147)-1,code))
+  return V6_INVALID;
+ if(find8(root))return V6_EXISTS;
+ copy8(directory,target->root,sizeof(directory));
+ if(path_append143(directory,"/Dependencies",sizeof(directory)))return V6_INVALID;
+ unsigned status=v6_mkdir(m6_volume(),directory);
+ if(status!=V6_OK&&status!=V6_EXISTS)return status;
+ status=w8_start_root142(W8_INSTALL,source,root,user,"",1);
+ if(status)return status;
+ memcpy(input8.source_sha147,digest,32);
+ if(user8(W8_MAILBOX+offsetof(w8_mailbox,source_sha147),input8.source_sha147,32,1)){
+  w8_cancel();return V6_INVALID;
+ }
+ return V6_OK;
+}
 unsigned w8_start_maintenance1412(unsigned command,const char *source,const char *root,
                                  const char *user,const uint8_t digest[32],
                                  const w8_install_target1412 *target){

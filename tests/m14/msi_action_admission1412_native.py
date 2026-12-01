@@ -44,9 +44,13 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--environment", action="store_true", help="Verify private MSI environment effects")
     mode.add_argument("--original-msi", type=Path, help="Verify an unchanged package through native review and install")
+    parser.add_argument("--dependency-install", action="store_true",
+                        help="Install an MSI under an explicitly chosen installed app")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
+    if args.dependency_install and (not args.environment or args.resume_publication):
+        parser.error("--dependency-install requires --environment without --resume-publication")
     if args.resume_publication and not args.environment:
         parser.error("--resume-publication requires --environment")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
@@ -54,14 +58,16 @@ def main():
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
     from fixture1 import library
 
-    if args.original_msi:
+    if args.dependency_install:
+        out = STAGE / "msi-dependency-install"
+    elif args.original_msi:
         out = STAGE / "msi-original-source"
     else:
         out = STAGE / ("msi-private-environment" if args.environment else "msi-action-admission")
     out.mkdir(exist_ok=True)
     if args.environment:
         from msi_environment1412_fixture import build, build_probe
-        source_name = build(out / "private-environment.msi").name
+        source_name = build(out / "private-environment.msi", dependency=args.dependency_install).name
         probe = build_probe(out)
         sources = {source_name: out / source_name}
     elif args.original_msi:
@@ -99,8 +105,8 @@ def main():
         t.close_all(guest, pointer)
         t.launch(guest, pointer, "windows apps", 19)
 
-        def choose(name):
-            pointer.desktop(12013, True)
+        def choose(name, button=12013):
+            pointer.desktop(button, True)
             assert c.flag(guest, "picker12") == 9
             pointer.desktop(54019, True)
             c.key(guest, "ctrl", "a")
@@ -128,14 +134,26 @@ def main():
             assert message == "MSI requires an execute-sequence custom action that is not implemented.", message
             assert f.entries(guest) == original
 
-        choose(source_name)
+        if args.dependency_install:
+            pointer.desktop(12001, True)
+            assert "MSI" in task(guest, pointer, 12003, timeout=600)
+            pointer.desktop(12208, True)
+            pointer.desktop(12200, True)
+            choose(source_name, button=12304)
+        else:
+            choose(source_name)
         original = f.entries(guest)
         assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
         assert f.entries(guest) == original
         pointer.desktop(12001, True)
         assert "M147_ORIGINAL_DEFERRED_BODY" not in task(guest, pointer, 12003, timeout=600)
         installed = f.entries(guest)
-        if args.original_msi:
+        if args.dependency_install:
+            component = PRODUCT + "/Dependencies/" + PRODUCT.rsplit("/", 1)[-1]
+            assert component + "/product.bin" in installed
+            assert component + "/7z.exe" in installed
+            assert PRODUCT + "/product.bin" in installed
+        elif args.original_msi:
             products = [path for path in installed.keys() - original.keys()
                         if path.startswith("/Applications/Windows/") and path.endswith("/product.bin")]
             assert len(products) == 1, products
@@ -214,11 +232,17 @@ def main():
             else:
                 raise AssertionError("Environment probe not visible in installed app picker")
             assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in task(guest, pointer, 54011)
-            pointer.desktop(12002, True)
-            task(guest, pointer, 12003, timeout=600)
-            assert not any(path == PRODUCT or path.startswith(PRODUCT + "/") for path in f.entries(guest))
-        report.update(private_environment_verified_after_restart=True, private_root_removed=True,
+            if not args.dependency_install:
+                pointer.desktop(12002, True)
+                task(guest, pointer, 12003, timeout=600)
+                assert not any(path == PRODUCT or path.startswith(PRODUCT + "/") for path in f.entries(guest))
+        report.update(private_environment_verified_after_restart=True,
+                      private_root_removed=not args.dependency_install,
                       probe_sha256=hashlib.sha256(probe.read_bytes()).hexdigest())
+        if args.dependency_install:
+            journal = ui.s.s.document(disk, component + "/product.bin", 1024 * 1024)
+            assert journal[928:966].decode() == PRODUCT.rsplit("/", 1)[-1]
+            report.update(owner_bound_dependency_installed=True, component_root=component)
     else:
         report.update(scheduled_action_refusal=message, refused_without_disk_changes=True,
                       package_with_ui_only_action_installed=True)

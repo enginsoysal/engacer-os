@@ -8,7 +8,7 @@ source = (kernel / "process.c").read_text()
 dispatch = (kernel / "process142.inc").read_text()
 dispatch_start = dispatch.index("unsigned w8_start_maintenance1412(")
 dispatch_end = dispatch.index("#endif", dispatch_start)
-launch = dispatch.index("unsigned w8_start(")
+launch = dispatch.index("static unsigned w8_start_root142(")
 admission_start = dispatch.index(" if(w8_pending())", launch)
 admission_end = dispatch.index(" if(command!=W8_RUN", admission_start)
 admission = dispatch[admission_start:admission_end]
@@ -101,6 +101,7 @@ static unsigned w8_start_reviewed147(unsigned command,const char *source,const c
 }
 static unsigned w8_pending(void) { return 0; }
 static unsigned install_admission(unsigned command, const char *root, const char *user) {
+    const unsigned component=0;
 """ + admission + r"""
     return V6_OK;
 }
@@ -114,6 +115,7 @@ int main(void) {
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
     w8_install_target1412 target;
     assert(install_admission(W8_INSTALL, root, user) == V6_OK);
+    assert(w8_capture_install_target1412(W8_INSTALL, root, user, &target)==V6_NOTFOUND);
     completion.kind = 1;
     assert(install_admission(W8_INSTALL, root, user) == V6_EXISTS);
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);

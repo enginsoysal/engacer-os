@@ -13,6 +13,11 @@ static unsigned bundle_installer_path1412(const char *path){
  if(!prefix8(path,"/Applications/Windows")||length8(path)<=root_length||
     path[root_length]!='/')return 0;
  const char *relative=path+root_length;
+ if(prefix8(relative,"/Dependencies")){
+  unsigned component=sizeof(WIN_COMPONENT_DIR1412)-1+38;
+  if(length8(relative)<=component||relative[component]!='/')return 0;
+  relative+=component;
+ }
  return prefix8(relative,"/.EngacerMSI")||prefix8(relative,"/product.bin");
 }
 static unsigned app_temp_enabled1410(void){

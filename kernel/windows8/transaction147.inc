@@ -4,7 +4,7 @@ static unsigned transaction_keep147(void){
  char path[256];copy8(path,input8.product_root,sizeof(path));unsigned n=length8(path);
  const char*names[]={"","/.EngacerMSI/transaction.bin",WIN_TX_READY1412,"/product.bin"};
  for(unsigned i=0;i<4;++i){
-  if(i==0){if(!win_product_completion147(path,sizeof(path),input8.product_root))return 3;}
+  if(i==0){if(!win_product_completion147(path,sizeof(path),input8.product_root))continue;}
   else{if(n+length8(names[i])>=sizeof(path))return 3;copy8(path,input8.product_root,sizeof(path));copy8(path+n,names[i],sizeof(path)-n);}
   const v6_entry*e=find8(path);if(!e)continue;
   win_tx_header147 header;
