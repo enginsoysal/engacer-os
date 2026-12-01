@@ -20,9 +20,9 @@ static inline unsigned exe_nibble148(unsigned c){return c>='0'&&c<='9'?c-'0':c>=
 static inline unsigned exe_digest148(const uint8_t digest[32],const char*hex){if(!digest||!hex)return 0;for(unsigned i=0;i<32;++i){unsigned a=exe_nibble148((uint8_t)hex[i*2]),b=exe_nibble148((uint8_t)hex[i*2+1]);if(a>15||b>15||digest[i]!=(a*16+b))return 0;}return hex[64]==0;}
 enum {EXE148_INSTALLING=1,EXE148_INSTALLED,EXE148_REMOVING,EXE148_REMOVED,EXE148_INCOMPLETE};
 typedef struct {uint32_t present,type,bytes,key_present;uint8_t data[512];} exe_shared148;
-typedef struct {uint64_t magic;uint32_t schema,bytes,state,nonce;uint8_t source_sha[32],checksum[32];char user[256],root[256],alias[256],source[256],temporary[256];exe_shared148 shared[2];uint32_t reserved[8];} exe_record148;
+typedef struct {uint64_t magic;uint32_t schema,bytes,state,nonce;uint8_t source_sha[32],checksum[32];char user[256],root[256],alias[256],source[256],temporary[256];exe_shared148 shared[2];uint64_t install_generation;uint32_t reserved[6];} exe_record148;
 #define EXE148_RECORD_MAGIC UINT64_C(0x314558454e453431)
-_Static_assert(offsetof(exe_record148,checksum)==56&&sizeof(exe_record148)<=4096,"EXE record must retain a checked single-page schema");
+_Static_assert(offsetof(exe_record148,checksum)==56&&offsetof(exe_record148,install_generation)==2424&&sizeof(exe_record148)==2456,"EXE record must retain a checked single-page schema");
 #ifndef W8_USER
 unsigned w8_exe_record148(const char*,exe_record148*);
 #endif
