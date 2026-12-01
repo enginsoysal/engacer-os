@@ -2,6 +2,7 @@
 #include "msi-registry147.h"
 #include "msi_db.h"
 #include "msi-text147.h"
+#include "msi-condition147.h"
 static unsigned reg_call147(unsigned op,w8_registry_request143*q,w8_registry_result143*r){q->result=(uint64_t)(uintptr_t)r;int64_t code=(int64_t)sys8(W8_SYS_REGISTRY143,op,(uint64_t)(uintptr_t)q,0,0,0);return code<0?(unsigned)-code:0;}
 static unsigned reg_wide147(const char*s,uint16_t*out,unsigned cap){unsigned n=cap;return msit_outwide147(s,out,&n);}
 static unsigned reg_open147(unsigned root,unsigned view,const char*key,unsigned write,uint64_t*out){
@@ -56,6 +57,106 @@ static unsigned quota_reg147(const msia_plan147*p,const msij147*j){
  unsigned entries=0;for(unsigned i=0;i<3;++i){if(!keys[i]&&!values[i])continue;w8_registry_request143 q={.root=UINT64_C(0x80000000)+(i?2:1),.access=i?(i==1?0x200u:0x100u):0};w8_registry_result143 r={0};unsigned code=reg_call147(11,&q,&r);if(code)return code;if(r.type>r.name_units||r.bytes>r.disposition||keys[i]>r.name_units-r.type||values[i]>r.disposition-r.bytes)return 1450;entries+=keys[i]*2+values[i]+8;}
  msi8_table links=msi8_table_open("Shortcut");unsigned shortcuts=links.rows;if(links.data.data)free8(links.data.data);if(shortcuts>32)return 1816;entries+=p->selected_files+p->directory_count+shortcuts*2+24;return sys8(W8_SYS_INFO,5,0,0,0,0)<entries?1816:0;
 }
+/* Selected ordinary set/remove variables are journalled in the owner's hive. */
+static unsigned env_variable1412(const char *text,unsigned *root,const char **name){
+ unsigned flags=0;
+ for(;;++text){
+  unsigned bit=*text=='='?1:*text=='-'?2:*text=='*'?4:0;
+  if(!bit)break;
+  if(flags&bit)return 87;
+  flags|=bit;
+ }
+ if((flags&3)!=3||!*text||len8(text)>=256||!ascii_reg147(text)||
+    !win_tx_reg_path147(text,len8(text)+1,1))return 50;
+ for(const char *c=text;*c;++c)if(*c=='=')return 87;
+ *name=text;*root=flags&4?2:1;
+ return 0;
+}
+static unsigned env_value1412(msia_plan147 *p,const char *authored,const uint8_t *before,
+                              unsigned prior_type,unsigned prior_bytes,uint16_t out[1024],unsigned *bytes){
+ char expression[4097],formatted[4097];
+ unsigned length=len8(authored),mode=0;
+ if(!length||length>=sizeof(expression))return 50;
+ if(length>=4&&!memcmp(authored,"[~];",4)){authored+=4;length-=4;mode=1;}
+ else if(length>=4&&!memcmp(authored+length-4,";[~]",4)){length-=4;mode=2;}
+ if(!length)return 50;
+ memcpy(expression,authored,length);expression[length]=0;
+ for(unsigned i=0;i+3<=length;++i)if(!memcmp(expression+i,"[~]",3))return 50;
+ unsigned error=msia_format147(p,expression,formatted,sizeof(formatted));
+ if(error)return error;
+ if(!formatted[0])return 50;
+ if(mode)for(const char *c=formatted;*c;++c)if(*c==';')return 50;
+ unsigned units=1024;
+ error=msit_outwide147(formatted,out,&units);
+ if(error)return error;
+ unsigned kept=0;
+ if(mode&&prior_bytes){
+  if(prior_type!=1||prior_bytes<2||(prior_bytes&1)||before[prior_bytes-2]||before[prior_bytes-1])return 50;
+  kept=prior_bytes/2-1;
+ }
+ if(kept){
+  if(units+kept+2>1024)return 1816;
+  if(mode==1){memmove(out+kept+1,out,(units+1)*2);memcpy(out,before,kept*2);out[kept]=';';}
+  else{out[units]=';';memcpy(out+units+1,before,prior_bytes);}
+  units+=kept+1;
+ }
+ *bytes=(units+1)*2;
+ return 0;
+}
+unsigned msireg_environment1412(msia_plan147 *plan,msij147 *journal){
+ msi8_table table=msi8_table_open("Environment");
+ unsigned status=0;
+ if(table.rows&&(table.columns!=4||table.rows>32))status=50;
+ uint8_t *record=0;
+ if(!status&&table.rows&&journal){record=alloc8(sizeof(win_tx_reg147)+512+4096);if(!record)status=8;}
+ unsigned selected=0;
+ for(unsigned row=0;!status&&row<table.rows;++row){
+  unsigned component=component_reg147(plan,msi8_text(&table,row,3));
+  if(component==UINT32_MAX){status=87;break;}
+  if(!plan->components[component].selected)continue;
+  ++selected;
+  unsigned root=0;const char *name=0;
+  status=env_variable1412(msi8_text(&table,row,1),&root,&name);
+  if(status)break;
+  const char *key=root==1?"Environment":"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment";
+  uint8_t before[2048];unsigned prior_type=0,prior_bytes=0;
+  status=reg_query147(root,64,key,name,&prior_type,before,&prior_bytes);
+  unsigned prior_exists=!status;
+  if(status==2)status=0;
+  if(status)break;
+  uint16_t after[1024];unsigned after_bytes=0;
+  status=env_value1412(plan,msi8_text(&table,row,2),before,prior_type,prior_bytes,after,&after_bytes);
+  if(status||!journal)continue;
+  status=snapshot_keys147(journal,root,64,key);
+  if(status)break;
+  win_tx_reg147 *value=(void *)record;
+  *value=(win_tx_reg147){.root=root,.view=64,.after_type=1,.before_type=prior_type,
+       .after_bytes=after_bytes,.before_bytes=prior_bytes,.key_bytes=len8(key)+1,
+       .name_bytes=len8(name)+1,.before_exists=prior_exists,.reserved=WIN_TX_ENVIRONMENT1412};
+  uint8_t *data=(void *)(value+1);
+  memcpy(data,key,value->key_bytes);data+=value->key_bytes;
+  memcpy(data,name,value->name_bytes);data+=value->name_bytes;
+  memcpy(data,after,after_bytes);data+=after_bytes;
+  if(prior_bytes)memcpy(data,before,prior_bytes);
+  status=msij_append147(journal,WIN_TX_REG147,record,sizeof(*value)+value->key_bytes+
+                        value->name_bytes+after_bytes+prior_bytes);
+ }
+ if(selected&&!status){
+  unsigned write=0,remove=0;
+  for(unsigned i=0;i<plan->action_count;++i){
+   const msia_action147 *action=plan->actions+i;
+   if(equal8(action->name,"WriteEnvironmentStrings")){
+    int condition=msia_condition147(plan,action->condition);
+    write=condition==MSIC_TRUE147||condition==MSIC_NONE147;
+   }
+   if(equal8(action->name,"RemoveEnvironmentStrings"))remove=1;
+  }
+  if(!write||!remove)status=50;
+ }
+ if(record)free8(record);
+ if(table.data.data)free8(table.data.data);
+ return status;
+}
 unsigned msireg_snapshot147(msia_plan147*p,msij147*j){
  if(!p||!p->costed||!j)return 87;msi8_table table=msi8_table_open("Registry");if(table.rows>128||(table.rows&&table.columns!=6)){if(table.data.data)free8(table.data.data);return 50;}
  uint8_t*record=alloc8(sizeof(win_tx_reg147)+512+4096);if(!record){if(table.data.data)free8(table.data.data);return 8;}unsigned status=0;
@@ -67,7 +168,7 @@ unsigned msireg_snapshot147(msia_plan147*p,msij147*j){
   status=typed_reg147(formatted,&v->after_type,after,&v->after_bytes);if(status)break;unsigned prior_type=0,prior_bytes=0;status=reg_query147(root,view,physical,name,&prior_type,after+v->after_bytes,&prior_bytes);if(!status){v->before_exists=1;v->before_type=prior_type;v->before_bytes=prior_bytes;}else if(status==2)status=0;if(status)break;
   status=msij_append147(j,WIN_TX_REG147,record,sizeof(*v)+v->key_bytes+v->name_bytes+v->after_bytes+v->before_bytes);
  }
- free8(record);if(table.data.data)free8(table.data.data);if(!status)status=quota_reg147(p,j);if(!status)status=msij_seal147(j);return status;
+ free8(record);if(table.data.data)free8(table.data.data);if(!status)status=msireg_environment1412(p,j);if(!status)status=quota_reg147(p,j);if(!status)status=msij_seal147(j);return status;
 }
 static unsigned record_reg147(const win_tx_reg147*v,unsigned undo){
  const char*key=(const char*)(v+1),*name=key+v->key_bytes;const uint8_t*after=(const uint8_t*)name+v->name_bytes,*before=after+v->after_bytes;uint8_t actual[2048];unsigned type=0,bytes=0;unsigned code=reg_query147(v->root,v->view,key,name,&type,actual,&bytes);if(code&&code!=2)return code;
@@ -76,12 +177,51 @@ static unsigned record_reg147(const win_tx_reg147*v,unsigned undo){
  if(undo){if(matches_before||!matches_after)return 0;return reg_write147(v->root,v->view,key,name,v->before_type,before,v->before_bytes,!v->before_exists);}
  if(matches_after)return 0;if(!matches_before)return 1018;return reg_write147(v->root,v->view,key,name,v->after_type,after,v->after_bytes,0);
 }
-unsigned msireg_apply147(const msij147*j){if(!j||!win_tx_validate147(j->data,j->bytes))return 87;for(unsigned at=1024;at<j->bytes;){const win_tx_record147*r=(const void*)(j->data+at);if(r->type==WIN_TX_REG147){unsigned code=record_reg147((const void*)(r+1),0);if(code)return code;}at+=r->bytes;}return 0;}
-unsigned msireg_undo147(const msij147*j){
- if(!j||!win_tx_validate147(j->data,j->bytes))return 87;uint32_t*offsets=alloc8(1024*sizeof(uint32_t));if(!offsets)return 8;unsigned count=0,status=0;for(unsigned at=1024;at<j->bytes;){offsets[count++]=at;const win_tx_record147*r=(const void*)(j->data+at);at+=r->bytes;}
- while(count&&!status){const win_tx_record147*r=(const void*)(j->data+offsets[--count]);if(r->type==WIN_TX_REG147)status=record_reg147((const void*)(r+1),1);else if(r->type==WIN_TX_KEY147){const win_tx_key147*k=(const void*)(r+1);status=reg_empty_key147(k->root,k->view,(const char*)(k+1));}}
+static unsigned registry_effect1412(const win_tx_reg147 *value){
+ return value->reserved==WIN_TX_ENVIRONMENT1412?MSIREG_ENVIRONMENT1412:MSIREG_VALUES1412;
+}
+unsigned msireg_effects1412(const msij147 *journal){
+ unsigned effects=0;
+ for(unsigned at=1024;at<journal->bytes;){
+  const win_tx_record147 *record=(const void *)(journal->data+at);
+  if(record->type==WIN_TX_REG147)effects|=registry_effect1412((const void *)(record+1));
+  at+=record->bytes;
+ }
+ return effects;
+}
+unsigned msireg_apply_effects1412(const msij147 *journal,unsigned effects){
+ if(!journal||!win_tx_validate147(journal->data,journal->bytes))return 87;
+ for(unsigned at=1024;at<journal->bytes;){
+  const win_tx_record147 *record=(const void *)(journal->data+at);
+  const win_tx_reg147 *value=(const void *)(record+1);
+  if(record->type==WIN_TX_REG147&&(registry_effect1412(value)&effects)){
+   unsigned status=record_reg147(value,0);if(status)return status;
+  }
+  at+=record->bytes;
+ }
+ return 0;
+}
+unsigned msireg_apply147(const msij147 *journal){return msireg_apply_effects1412(journal,MSIREG_VALUES1412|MSIREG_ENVIRONMENT1412);}
+unsigned msireg_undo_effects1412(const msij147 *journal,unsigned effects,unsigned keys){
+ if(!journal||!win_tx_validate147(journal->data,journal->bytes))return 87;
+ uint32_t *offsets=alloc8(1024*sizeof(uint32_t));if(!offsets)return 8;
+ unsigned count=0,status=0;
+ for(unsigned at=1024;at<journal->bytes;){
+  offsets[count++]=at;const win_tx_record147 *record=(const void *)(journal->data+at);at+=record->bytes;
+ }
+ while(count&&!status){
+  const win_tx_record147 *record=(const void *)(journal->data+offsets[--count]);
+  if(record->type==WIN_TX_REG147){
+   const win_tx_reg147 *value=(const void *)(record+1);
+   if(registry_effect1412(value)&effects)status=record_reg147(value,1);
+  }else if(keys&&record->type==WIN_TX_KEY147){
+   const win_tx_key147 *key=(const void *)(record+1);
+   status=reg_empty_key147(key->root,key->view,(const char *)(key+1));
+  }
+ }
  free8(offsets);return status;
 }
+unsigned msireg_undo147(const msij147 *journal){return msireg_undo_effects1412(journal,MSIREG_VALUES1412|MSIREG_ENVIRONMENT1412,1);}
 unsigned msireg_appsearch147(msia_plan147*p){
  if(!p||p->costed)return 87;msi8_table search=msi8_table_open("AppSearch"),locator=msi8_table_open("RegLocator"),signatures=msi8_table_open("Signature");unsigned status=0;
  if(search.rows>64||locator.rows>64||(search.rows&&search.columns!=2)||(locator.rows&&locator.columns!=5)||signatures.rows)status=50;

@@ -18,7 +18,7 @@ static unsigned install_shape147(msia_plan147*p){
  static const char*const required[]={"InstallInitialize","InstallFiles","InstallFinalize"};
  unsigned order=0;for(unsigned k=0;k<3;++k){unsigned found=0;for(unsigned i=0;i<p->action_count;++i)if(equal8(p->actions[i].name,required[k])){if(p->actions[i].sequence<=order||msia_condition147(p,p->actions[i].condition)==MSIC_FALSE147||msia_condition147(p,p->actions[i].condition)==MSIC_ERROR147)return 87;order=p->actions[i].sequence;found=1;}if(!found)return 50;}
  unsigned first=0,last=0,file_order=0;for(unsigned i=0;i<p->action_count;++i){msia_action147*a=p->actions+i;if(msia_condition147(p,a->condition)==MSIC_ERROR147)return 50;if(equal8(a->name,"InstallInitialize"))first=a->sequence;if(equal8(a->name,"InstallFinalize"))last=a->sequence;if(equal8(a->name,"InstallFiles"))file_order=a->sequence;}
- for(unsigned i=0;i<p->action_count;++i){msia_action147*a=p->actions+i;if(a->kind&&(a->sequence<=cost||a->sequence>=last))return 50;if((equal8(a->name,"CreateShortcuts")||equal8(a->name,"WriteRegistryValues"))&&a->sequence<=file_order)return 50;if(equal8(a->name,"CreateShortcuts")||equal8(a->name,"WriteRegistryValues")||equal8(a->name,"PublishProduct")||equal8(a->name,"RegisterProduct")){if(a->sequence<=first||a->sequence>=last)return 50;}}
+ for(unsigned i=0;i<p->action_count;++i){msia_action147*a=p->actions+i;if(a->kind&&(a->sequence<=cost||a->sequence>=last))return 50;if((equal8(a->name,"CreateShortcuts")||equal8(a->name,"WriteRegistryValues")||equal8(a->name,"WriteEnvironmentStrings"))&&a->sequence<=file_order)return 50;if(equal8(a->name,"CreateShortcuts")||equal8(a->name,"WriteRegistryValues")||equal8(a->name,"WriteEnvironmentStrings")||equal8(a->name,"PublishProduct")||equal8(a->name,"RegisterProduct")){if(a->sequence<=first||a->sequence>=last)return 50;}}
  /* Empty ancillary authoring is supported. Never silently omit requested
   * directory creation, arbitrary RemoveFile patterns or upgrade behavior. */
  static const char*const unsupported[]={"CreateFolder"};for(unsigned i=0;i<1;++i){msi8_table table=msi8_table_open(unsupported[i]);unsigned rows=table.rows;if(table.data.data)free8(table.data.data);if(rows)return 50;}
@@ -26,7 +26,7 @@ static unsigned install_shape147(msia_plan147*p){
  for(unsigned i=0;!status&&i<removal.rows;++i){if(msi8_text(&removal,i,2)[0]||msi8_integer(&removal,i,4)!=2){status=50;break;}unsigned component=0,directory=0;for(unsigned k=0;k<p->component_count;++k)if(equal8(msi8_text(&removal,i,1),p->components[k].id))component=1;for(unsigned k=0;k<p->directory_count;++k)if(equal8(msi8_text(&removal,i,3),p->directories[k].id))directory=1;if(!component||!directory)status=87;}
  if(removal.data.data)free8(removal.data.data);if(!status&&p->properties.count>254)status=1816;if(!status&&(msip_get147(&p->properties,"_EngacerRemove147")[0]||msip_get147(&p->properties,"_EngacerRemoveDone147")[0]))status=50;return status;
 }
-unsigned msia_admit147(msia_plan147*p){if(!p||!p->costed)return 87;unsigned status=install_shape147(p);msica147*actions=0;if(!status)status=msica_prepare147(p,&actions);msica_close147(actions);if(!status)for(unsigned i=0;i<p->launch_count;++i)if(msia_condition147(p,p->launches[i].condition)!=MSIC_TRUE147)return 1603;return status;}
+unsigned msia_admit147(msia_plan147*p){if(!p||!p->costed)return 87;unsigned status=install_shape147(p);if(!status)status=msireg_environment1412(p,0);msica147*actions=0;if(!status)status=msica_prepare147(p,&actions);msica_close147(actions);if(!status)for(unsigned i=0;i<p->launch_count;++i)if(msia_condition147(p,p->launches[i].condition)!=MSIC_TRUE147)return 1603;return status;}
 static unsigned install_related147(msia_plan147*p){
  char completion[256];if(!win_product_completion147(completion,sizeof(completion),p->product_root))return 87;w8_file_info pending_done;if(!stat8(completion,&pending_done))return 1618;
  const char*base="/Applications/Windows";w8_file_info info;uint64_t cursor=0;const char*upgrade=msip_get147(&p->properties,"UpgradeCode");
@@ -58,15 +58,20 @@ unsigned msia_install147(msia_plan147*p,const void*source,unsigned bytes){
  char pending[256],product[256];if(!status)status=install_path147(pending,p->product_root,"/.EngacerMSI/transaction.bin");if(!status)status=install_path147(product,p->product_root,"/product.bin");
  if(!status&&j->bytes>WIN_TX_LIMIT147-128)status=1816;
  if(!status)status=msij_write147(j,pending);
- unsigned files=0,registry=0,shortcuts=0,final=0;
+ unsigned required_effects=msireg_effects1412(j);
+ unsigned files=0,applied_effects=0,shortcuts=0,final=0;
  for(unsigned i=0;!status&&i<p->action_count;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_ERROR147){status=87;break;}if(condition==MSIC_FALSE147)continue;
   if(a->kind==MSIA_PROPERTY147){status=msia_property_action147(p,i);}
   else if(a->kind){if(!files)status=50;else{msia_custom_result147 result;status=msica_run147(actions,p,i,&result);}}
   else if(equal8(a->name,"InstallFiles")){status=msif_promote147(p);files=!status;}
   else if(equal8(a->name,"CreateShortcuts")){if(!files)status=50;else{status=msil_apply147(p,links);shortcuts=!status;}}
-  else if(equal8(a->name,"WriteRegistryValues")){if(!files)status=50;else{status=msireg_apply147(j);registry=!status;}}
+  else if(equal8(a->name,"WriteRegistryValues")||equal8(a->name,"WriteEnvironmentStrings")){
+   unsigned effect=equal8(a->name,"WriteRegistryValues")?MSIREG_VALUES1412:MSIREG_ENVIRONMENT1412;
+   if(!files)status=50;
+   else if(required_effects&effect){status=msireg_apply_effects1412(j,effect);if(!status)applied_effects|=effect;}
+  }
   else if(equal8(a->name,"InstallFinalize")){
-   const win_tx_header147*h=(const void*)j->data;if(!files||(h->registry&&!registry)||(h->links&&!shortcuts)){status=50;break;}
+   const win_tx_header147*h=(const void*)j->data;if(!files||(required_effects&~applied_effects)||(h->links&&!shortcuts)){status=50;break;}
    status=msif_verify147(j);if(!status){int64_t result=(int64_t)sys8(W8_SYS_MOVE,(uint64_t)(uintptr_t)pending,(uint64_t)(uintptr_t)product,2,0,0);if(result<0)status=(unsigned)-result;else final=1;}
   }
   sys8(W8_SYS_YIELD,0,0,0,0,0);

@@ -13,7 +13,7 @@ static const char *lookup_plan147(void *opaque,unsigned prefix,const char *name)
 }
 int msia_condition147(msia_plan147 *plan,const char *condition){plan->condition_unsupported=0;int result=msic_evaluate147(condition,lookup_plan147,plan);return plan->condition_unsupported?MSIC_ERROR147:result;}
 static int standard147(const char *name){
- static const char *const names[]={"AppSearch","FindRelatedProducts","LaunchConditions","ValidateProductID","CostInitialize","FileCost","CostFinalize","MigrateFeatureStates","InstallValidate","RemoveExistingProducts","InstallInitialize","ProcessComponents","UnpublishFeatures","RemoveRegistryValues","RemoveShortcuts","RemoveFiles","RemoveFolders","CreateFolders","InstallFiles","CreateShortcuts","WriteRegistryValues","RegisterUser","RegisterProduct","PublishFeatures","PublishProduct","InstallFinalize"};
+ static const char *const names[]={"AppSearch","FindRelatedProducts","LaunchConditions","ValidateProductID","CostInitialize","FileCost","CostFinalize","MigrateFeatureStates","InstallValidate","RemoveExistingProducts","InstallInitialize","ProcessComponents","UnpublishFeatures","RemoveRegistryValues","RemoveEnvironmentStrings","RemoveShortcuts","RemoveFiles","RemoveFolders","CreateFolders","InstallFiles","CreateShortcuts","WriteRegistryValues","WriteEnvironmentStrings","RegisterUser","RegisterProduct","PublishFeatures","PublishProduct","InstallFinalize"};
  for(unsigned i=0;i<sizeof(names)/sizeof(names[0]);++i)if(equal8(name,names[i]))return 1;return 0;
 }
 static int guid147(const char *text){return win_product_guid147(text,0);}

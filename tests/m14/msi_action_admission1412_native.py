@@ -1,4 +1,5 @@
 """Verify native MSI admission distinguishes UI actions from execute actions."""
+import argparse
 import hashlib
 import json
 import os
@@ -39,17 +40,28 @@ edit $execute @('INSERT INTO `InstallExecuteSequence` (`Action`,`Condition`,`Seq
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--environment", action="store_true", help="Verify private MSI environment effects")
+    args = parser.parse_args()
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
     sys.meta_path.insert(0, replay7.ReplayLoader())
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
     from fixture1 import library
 
-    out = STAGE / "msi-action-admission"
+    out = STAGE / ("msi-private-environment" if args.environment else "msi-action-admission")
     out.mkdir(exist_ok=True)
-    source = ROOT / "third_party/7zip/7z2606-x64.msi"
-    subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", SCRIPT], check=True,
-                   env=dict(os.environ, ENGACER_MSI_ADMISSION_FIXTURES=str(out),
-                            ENGACER_MSI_ADMISSION_SOURCE=str(source)))
+    if args.environment:
+        from msi_environment1412_fixture import build, build_probe
+        source_name = build(out / "private-environment.msi").name
+        probe = build_probe(out)
+        candidates = [source_name]
+    else:
+        source = ROOT / "third_party/7zip/7z2606-x64.msi"
+        subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", SCRIPT], check=True,
+                       env=dict(os.environ, ENGACER_MSI_ADMISSION_FIXTURES=str(out),
+                                ENGACER_MSI_ADMISSION_SOURCE=str(source)))
+        source_name = "ui-only.msi"
+        candidates = [source_name, "scheduled-action.msi"]
     baseline = json.loads((STAGE / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
@@ -59,7 +71,7 @@ def main():
     downloads = {}
     volume = StoppedDisk(disk, library())
     try:
-        for name in ("ui-only.msi", "scheduled-action.msi"):
+        for name in candidates:
             data = (out / name).read_bytes()
             volume.put("/Users/Owner/Downloads/" + name, data)
             downloads[name] = hashlib.sha256(data).hexdigest()
@@ -93,17 +105,18 @@ def main():
                 pointer.desktop(54023, True)
             raise AssertionError(f"Installer missing from picker: {name}")
 
-        choose("scheduled-action.msi")
-        original = f.entries(guest)
-        marker = len(guest.log())
-        pointer.desktop(12000, True, settle=False)
-        guest.wait("M8_JOB_FAILED", marker, 120)
-        address, _ = ui.symbol("info8", installed=True)
-        message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
-        assert message == "MSI requires an execute-sequence custom action that is not implemented.", message
-        assert f.entries(guest) == original
+        if not args.environment:
+            choose("scheduled-action.msi")
+            original = f.entries(guest)
+            marker = len(guest.log())
+            pointer.desktop(12000, True, settle=False)
+            guest.wait("M8_JOB_FAILED", marker, 120)
+            address, _ = ui.symbol("info8", installed=True)
+            message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
+            assert message == "MSI requires an execute-sequence custom action that is not implemented.", message
+            assert f.entries(guest) == original
 
-        choose("ui-only.msi")
+        choose(source_name)
         original = f.entries(guest)
         assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
         assert f.entries(guest) == original
@@ -113,8 +126,42 @@ def main():
         assert PRODUCT + "/product.bin" in f.entries(guest)
     report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=downloads,
-                  scheduled_action_refusal=message, refused_without_disk_changes=True,
-                  package_with_ui_only_action_installed=True)
+                  review_kept_disk_entries=True)
+    if args.environment:
+        executable = PRODUCT + "/environment-reader.exe"
+        volume = StoppedDisk(disk, library())
+        try:
+            volume.put(executable, probe.read_bytes())
+        finally:
+            volume.close()
+        boot = ui.guest(work / "environment-cold", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = ui.Pointer(guest)
+            pointer.drain()
+            c.key(guest, "esc")
+            t.close_all(guest, pointer)
+            t.launch(guest, pointer, "windows apps", 19)
+            pointer.desktop(12208, True)
+            pointer.desktop(12200, True)
+            pointer.desktop(12301, True)
+            row = 55000 + f.entries(guest)[executable]["index"]
+            for _ in range(128):
+                if any(control[5] == row for control in f.controls(guest)):
+                    pointer.desktop(row, True)
+                    break
+                pointer.desktop(54023, True)
+            else:
+                raise AssertionError("Environment probe not visible in installed app picker")
+            assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in task(guest, pointer, 54011)
+            pointer.desktop(12002, True)
+            task(guest, pointer, 12003, timeout=600)
+            assert not any(path == PRODUCT or path.startswith(PRODUCT + "/") for path in f.entries(guest))
+        report.update(private_environment_verified_after_restart=True, private_root_removed=True,
+                      probe_sha256=hashlib.sha256(probe.read_bytes()).hexdigest())
+    else:
+        report.update(scheduled_action_refusal=message, refused_without_disk_changes=True,
+                      package_with_ui_only_action_installed=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
 

@@ -152,7 +152,42 @@ def main():
    old_tree=tree_state(fixture+'\\'+bucket);assert lib.registry_snapshot147()==1450;assert tree_state(fixture+'\\'+bucket)==old_tree and not handles;lib.registry_close147();checks+=2
    for qindex in range(70):winreg.DeleteKeyEx(winreg.HKEY_CURRENT_USER,fixture+'\\'+bucket+'\\LM64\\Quota'+str(qindex),0,0)
    old_tree=tree_state(fixture+'\\'+bucket);lib.registry_init147(registry,size,1);assert lib.registry_snapshot147()==1816;assert tree_state(fixture+'\\'+bucket)==old_tree and not handles;lib.registry_close147();lib.registry_init147(registry,size,1024);checks+=2
+
    lib.close147();assert not live and state['bytes']==0 and not handles and not state['bad']and state['error']is None;checks+=1
+
+  from msi_environment1412_fixture import build
+  package=build(out/'private-environment.msi')
+  raw=package.read_bytes();data=c.create_string_buffer(raw);lib.open147(data,len(raw))
+  assert lib.set147(b'ALLUSERS',b'1')==0 and lib.set147(b'Privileged',b'1')==0
+  lib.cost147(b'C:\\Users\\Owner')
+  bucket='environment'
+  machine_key=r'SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
+  user='EngacerBundleVariable';append_name='EngacerBundlePath';prefix_name='EngacerBundlePrefix'
+  seed('CU','Environment',user,'before user',winreg.REG_SZ)
+  seed('LM64',machine_key,append_name,'before append',winreg.REG_SZ)
+  seed('LM64',machine_key,prefix_name,'before prefix',winreg.REG_SZ)
+  baseline=tree_state(fixture+'\\'+bucket)
+  neighbor=tree_state(fixture+'\\case0')
+  status=lib.registry_snapshot147();assert status==0,(status,state['error'])
+  assert tree_state(fixture+'\\'+bucket)==baseline and not handles
+  for _ in range(2):
+   assert lib.registry_apply147()==0
+   assert query('CU','Environment',user)==('msi-user-value',winreg.REG_SZ)
+   assert query('LM64',machine_key,append_name)==('before append;app-tail',winreg.REG_SZ)
+   assert query('LM64',machine_key,prefix_name)==('app-head;before prefix',winreg.REG_SZ)
+   checks+=4
+  seed('CU','Environment',user,'user changed it',winreg.REG_SZ)
+  assert lib.registry_undo147()==0 and not handles
+  assert query('CU','Environment',user)==('user changed it',winreg.REG_SZ)
+  assert query('LM64',machine_key,append_name)==('before append',winreg.REG_SZ)
+  assert query('LM64',machine_key,prefix_name)==('before prefix',winreg.REG_SZ)
+  assert tree_state(fixture+'\\case0')==neighbor
+  samples.append(dict(package=package.name,source_sha256=hashlib.sha256(raw).hexdigest(),
+                      authored_environment_values=3,neighbor_unchanged=True,
+                      later_changes_preserved=True))
+  lib.registry_close147();lib.close147()
+  assert not live and not handles and state['bytes']==0 and not state['bad'] and state['error'] is None
+  checks+=8
  finally:
   for h in handles.values():winreg.CloseKey(h)
   handles.clear();remove_tree(fixture)

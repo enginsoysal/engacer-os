@@ -3,6 +3,11 @@
 #include "msi-journal147.h"
 unsigned msireg_appsearch147(msia_plan147*);
 unsigned msireg_snapshot147(msia_plan147*,msij147*);
+enum {MSIREG_VALUES1412=1, MSIREG_ENVIRONMENT1412=2};
+unsigned msireg_environment1412(msia_plan147*,msij147*);
+unsigned msireg_effects1412(const msij147*);
+unsigned msireg_apply_effects1412(const msij147*,unsigned);
+unsigned msireg_undo_effects1412(const msij147*,unsigned,unsigned);
 unsigned msireg_apply147(const msij147*);
 unsigned msireg_undo147(const msij147*);
 #endif

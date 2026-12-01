@@ -17,6 +17,7 @@ typedef struct {
 } win_tx_header147;
 typedef struct {uint32_t type,bytes;} win_tx_record147;
 typedef struct {char path[256];uint8_t sha[32];uint64_t bytes;uint32_t flags,reserved;} win_tx_file147;
+#define WIN_TX_ENVIRONMENT1412 1u
 typedef struct {uint32_t root,view,after_type,before_type,after_bytes,before_bytes,key_bytes,name_bytes,before_exists,reserved;} win_tx_reg147;
 typedef struct {uint32_t root,view,key_bytes,reserved;} win_tx_key147;
 typedef struct {uint32_t name_bytes,value_bytes;} win_tx_property147;
@@ -81,9 +82,14 @@ static inline int win_tx_validate147(const void*data,unsigned bytes){
    }
    for(unsigned previous=sizeof(*h);previous<at;){const win_tx_record147*q=(const void*)(p+previous);if(q->type==r->type){const win_tx_file147*g=(const void*)(p+previous+8);if(win_tx_equal147(f->path,g->path))return 0;}previous+=q->bytes;}used=size;
   }else if(r->type==WIN_TX_REG147){if(size<sizeof(win_tx_reg147))return 0;const win_tx_reg147*v=(const void*)value;
-   if((v->root!=1&&v->root!=2)||(v->view!=32&&v->view!=64)||v->reserved||v->before_exists>1||v->after_bytes>2048||v->before_bytes>2048||(!v->before_exists&&(v->before_bytes||v->before_type))||v->key_bytes>256||v->name_bytes>256)return 0;
+   if((v->root!=1&&v->root!=2)||(v->view!=32&&v->view!=64)||v->reserved>WIN_TX_ENVIRONMENT1412||v->before_exists>1||v->after_bytes>2048||v->before_bytes>2048||(!v->before_exists&&(v->before_bytes||v->before_type))||v->key_bytes>256||v->name_bytes>256)return 0;
    if(v->after_type!=1&&v->after_type!=2&&v->after_type!=3&&v->after_type!=4&&v->after_type!=7)return 0;
    used=sizeof(*v)+v->key_bytes+v->name_bytes+v->after_bytes+v->before_bytes;if(used>size||!win_tx_reg_path147((const char*)value+sizeof(*v),v->key_bytes,0)||!win_tx_reg_path147((const char*)value+sizeof(*v)+v->key_bytes,v->name_bytes,1))return 0;
+   if(v->reserved==WIN_TX_ENVIRONMENT1412){
+    const char *key=(const char *)(v+1),*name=key+v->key_bytes;
+    const char *expected=v->root==1?"Environment":"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment";
+    if(v->view!=64||v->after_type!=1||!name[0]||!win_tx_equal147(key,expected))return 0;
+   }
    const uint8_t*after=value+sizeof(*v)+v->key_bytes+v->name_bytes;
    /* Prior bytes are opaque: rollback must preserve even an unusual old type. */
    if(!win_tx_typed147(v->after_type,after,v->after_bytes))return 0;
