@@ -42,34 +42,46 @@ unsigned msif_stage_appx1412(const appx_install_plan1412*plan,msij147*journal,
  unsigned status=make_path147(stage,root,"/.EngacerMSI/stage/Package");
  if(!status)status=make_path147(cache,root,"/" WIN_TX_MSIX_CACHE1412);
  if(status)return status;
- uint64_t required=0;
+ uint64_t required=((uint64_t)bytes+4095u)&~UINT64_C(4095);
  appx_archive1412 archive;
  if(!appx_open1412(&archive,source,bytes)||archive.remaining>256)return 13;
+ status=msij_file147(journal,WIN_TX_FILE147,WIN_TX_MSIX_CACHE1412,bytes,digest,WIN_TX_APPX_CACHE1412);
  appx_archive1412 records=archive;
- while(records.remaining){
+ unsigned files=0;
+ uint64_t payload_bytes=0;
+ while(!status&&records.remaining){
   appx_member1412 member;
   if(!appx_next1412(&records,&member))return 13;
   if(!appx_member_payload1412(&member))continue;
-  if(member.bytes>capacity||member.bytes>WIN_MSI_SOURCE_MAX1412)return 1816;
-  required+=((uint64_t)member.bytes+4095u)&~UINT64_C(4095);
-  if(!member.bytes)required+=4096;
+  if(++files>plan->files||!win_tx_relative147(member.name,'/')||
+     member.bytes>capacity||member.bytes>WIN_MSI_SOURCE_MAX1412)return 13;
+  if(!appx_extract1412(&member,payload,capacity))return 13;
+  char relative[256]="Package/";
+  append8(relative,member.name,sizeof(relative));
+  engine_sha256(payload,member.bytes,digest);
+  status=msij_file147(journal,WIN_TX_FILE147,relative,member.bytes,digest,WIN_TX_PAYLOAD147);
+  payload_bytes+=member.bytes;
+  required+=((uint64_t)(member.bytes?member.bytes:1)+4095u)&~UINT64_C(4095);
  }
- required+=(((uint64_t)bytes+4095u)&~UINT64_C(4095))+
-            (((uint64_t)sizeof(*header)+(plan->files+1)*sizeof(win_tx_file147)+
-              (plan->files+1)*sizeof(win_tx_record147)+4095u)&~UINT64_C(4095));
+ if(status||files!=plan->files||payload_bytes!=plan->payload_bytes)return status?status:13;
+ required+=((uint64_t)journal->bytes+4095u)&~UINT64_C(4095);
  if(sys8(W8_SYS_INFO,3,0,0,0,0)<required)return 112;
- status=msif_directory147(stage);
- if(!status)status=msij_file147(journal,WIN_TX_FILE147,WIN_TX_MSIX_CACHE1412,bytes,digest,WIN_TX_APPX_CACHE1412);
+ char pending[256],private_dir[256];
+ status=make_path147(pending,root,"/.EngacerMSI/transaction.bin");
+ if(!status)status=make_path147(private_dir,root,"/.EngacerMSI");
+ if(!status)status=msif_directory147(private_dir);
+ if(!status)status=msij_write147(journal,pending);
+ if(!status)progress8(15,"MSIX recovery record saved. Staging private package files.");
  if(!status)status=write_staged1412(cache,source,bytes);
- unsigned files=0;
+ if(!status)status=msif_directory147(stage);
+ files=0;
  while(!status&&archive.remaining){
   appx_member1412 member;
   if(!appx_next1412(&archive,&member))return 13;
   if(!appx_member_payload1412(&member))continue;
-  char relative[256]="Package/",path[256],tail[216]="/";
-  if(++files>plan->files||!win_tx_relative147(member.name,'/')||
-     !appx_extract1412(&member,payload,capacity))return 13;
-  append8(relative,member.name,sizeof(relative));
+  char path[256],tail[216]="/";
+  ++files;
+  if(!appx_extract1412(&member,payload,capacity))return 13;
   append8(tail,member.name,sizeof(tail));
   status=make_path147(path,stage,tail);
   if(status)return status;
@@ -79,8 +91,6 @@ unsigned msif_stage_appx1412(const appx_install_plan1412*plan,msij147*journal,
   path[parent-1]=0;
   status=msif_directory147(path);
   path[parent-1]='/';
-  engine_sha256(payload,member.bytes,digest);
-  if(!status)status=msij_file147(journal,WIN_TX_FILE147,relative,member.bytes,digest,WIN_TX_PAYLOAD147);
   if(!status)status=write_staged1412(path,payload,(unsigned)member.bytes);
   if(!status)progress8(15+files*50/plan->files,"Staging and checking private package files.");
  }

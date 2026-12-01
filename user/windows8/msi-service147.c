@@ -484,7 +484,7 @@ static unsigned install_appx1412(const appx_install_plan1412 *plan,const void *s
  int64_t result=(int64_t)sys8(W8_SYS_ALIAS147,(uintptr_t)alias,0,0,0,0);
  unsigned status=result<0?(unsigned)-result:0;
  if(!status)status=msif_stage_appx1412(plan,journal,source,bytes,payload,capacity);
- if(!status)status=msij_write147(journal,pending);
+
  if(!status)status=msif_promote_appx1412(journal);
  if(!status)status=msif_verify147(journal);
  if(!status){

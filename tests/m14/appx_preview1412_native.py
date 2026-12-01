@@ -58,9 +58,12 @@ def main():
     parser.add_argument("--install", action="store_true")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--repair", action="store_true")
+    parser.add_argument("--interrupt-install", action="store_true")
     args = parser.parse_args()
-    if (args.remove or args.repair) and not args.install:
-        parser.error("--remove and --repair require --install")
+    if (args.remove or args.repair or args.interrupt_install) and not args.install:
+        parser.error("Maintenance and interruption checks require --install")
+    if args.interrupt_install and (args.remove or args.repair):
+        parser.error("--interrupt-install runs the recovery sequence separately")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE12"),
                              ("m14stage7", "m14stage12")]
     sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -141,14 +144,23 @@ def main():
         if args.install:
             pointer.drain()
             pointer.desktop(12001, True)
-            successful = task(guest, pointer, 12003, timeout=600)
-            installed = f.entries(guest)
-            registrations = [path for path in installed.keys() - original.keys()
-                             if path.startswith("/Applications/Windows/{") and path.endswith("/product.bin")]
-            assert len(registrations) == 1, (successful, registrations)
-            root = registrations[0].removesuffix("/product.bin")
-            assert root + "/Package/Probe.exe" in installed
-            assert root + "/.EngacerMSI/source.msix" in installed
+            if args.interrupt_install:
+                marker = len(guest.log())
+                pointer.desktop(12003, True, settle=False)
+                guest.wait("MSIX recovery record saved. Staging private package files.", marker, 120)
+                try:
+                    guest.qmp("quit")
+                except (EOFError, OSError):
+                    pass
+            else:
+                successful = task(guest, pointer, 12003, timeout=600)
+                installed = f.entries(guest)
+                registrations = [path for path in installed.keys() - original.keys()
+                                 if path.startswith("/Applications/Windows/{") and path.endswith("/product.bin")]
+                assert len(registrations) == 1, (successful, registrations)
+                root = registrations[0].removesuffix("/product.bin")
+                assert root + "/Package/Probe.exe" in installed
+                assert root + "/.EngacerMSI/source.msix" in installed
 
     report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=hashes,
@@ -159,7 +171,32 @@ def main():
         report["distribution_verified_enrolled_publisher"] = True
         report["same_publisher_name_with_unenrolled_certificate_reported_separately"] = True
         report["distribution_pins"] = profile_pins
-    if args.install:
+    if args.interrupt_install:
+        recovery = ui.guest(work / "cold-interrupt-recovery", disk, media="installed",
+                            ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(recovery)
+        with recovery as guest:
+            pointer = ui.Pointer(guest)
+            pointer.drain()
+            c.key(guest, "esc")
+            t.close_all(guest, pointer)
+            t.launch(guest, pointer, "windows apps", 19)
+            entries = f.entries(guest)
+            pending = [path for path in entries if path.startswith("/Applications/Windows/{")
+                       and path.endswith("/.EngacerMSI/transaction.bin")]
+            assert len(pending) == 1, pending
+            root = pending[0].removesuffix("/.EngacerMSI/transaction.bin")
+            assert root + "/product.bin" not in entries
+            pointer.desktop(12208, True)
+            roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
+                            and path.count("/") == 3), key=lambda path: entries[path]["index"])
+            pointer.desktop(12200 + roots.index(root), True)
+            pointer.desktop(12002, True)
+            task(guest, pointer, 12003, timeout=600)
+            assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
+        report.update(interrupted_after_durable_msix_journal=True,
+                      cold_recovery_rolled_back_unpublished_bundle=True)
+    if args.install and not args.interrupt_install:
         cache = ui.s.s.document(disk, root + "/.EngacerMSI/source.msix", 16 * 1024 * 1024)
         assert cache == deployment.read_bytes()
         with zipfile.ZipFile(deployment) as archive:
@@ -233,7 +270,7 @@ def main():
         assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
         report.update(removed_app_and_private_cache_after_restart=True,
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
-    out = STAGE / ("appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)

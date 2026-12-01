@@ -631,7 +631,7 @@ int appx_plan_desktop1412(const void *data, size_t bytes,
         if (!appx_next1412(&archive, &member)) return 0;
         if (appx_footprint1412(&member)) continue;
         unsigned length = u16(header + 28);
-        unsigned path_limit = 255 - WIN_PRODUCT_ROOT_BYTES147 - sizeof("/.EngacerMSI/stage/Package/") + 1;
+        unsigned path_limit = 255 - WIN_PRODUCT_ROOT_BYTES147 - sizeof("/.EngacerMSI/maintenance/Package/") + 1;
         if (length > path_limit || !win_tx_relative147(member.name, '/') ||
             member.bytes > UINT64_MAX - parsed.payload_bytes) return 0;
         for (unsigned i = 0; i < parsed.files; ++i)
