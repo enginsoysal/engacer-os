@@ -45,7 +45,7 @@ static unsigned newer1410(const char *before,const char *after){
  for(unsigned i=0;i<4;++i)if(old[i]!=next[i])return old[i]<next[i];
  return 0;
 }
-static unsigned service_requirement1412(const msia_plan147 *plan){
+static unsigned service_requirement1412(msia_plan147 *plan){
  const w8_dependency_request1412 *request=&job8->dependency_requirement1412;
  if(!request->error)return 1;
  if(request->machine!=0x8664)return 0;
@@ -61,6 +61,7 @@ static unsigned service_requirement1412(const msia_plan147 *plan){
   unsigned version[4]={0};
   if(!version1410(file->version,version)||memcmp(version,request->version,sizeof(version)))return 0;
   ++matches;
+  plan->required_file1412=i+1;
  }
  return matches==1;
 }

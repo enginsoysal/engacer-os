@@ -1,5 +1,6 @@
 /* One LZX pass, bounded disk streaming, and extent promotion after journaling. */
 #include "msi-files147.h"
+#include "version147.h"
 #include "cab147.h"
 static unsigned stream_status147(unsigned op,const void*data,uint64_t bytes){int64_t status=(int64_t)sys8(W8_SYS_STREAM147,op,(uint64_t)(uintptr_t)data,bytes,0,0);return status<0?(unsigned)-status:0;}
 static unsigned stream_write147(const void*data,unsigned bytes){const uint8_t*p=data;while(bytes){unsigned n=bytes>4096?4096:bytes;unsigned status=stream_status147(2,p,n);if(status)return status;p+=n;bytes-=n;}return 0;}
@@ -80,6 +81,55 @@ static unsigned stage_map147(stage147 *s){
  }
  return 0;
 }
+typedef struct {
+ const cab147_file *target;
+ uint8_t *image;
+ unsigned length;
+} required_image1412;
+
+static int required_image_sink1412(void *context,const cab147_file *file,unsigned offset,
+                                   const void *data,unsigned bytes){
+ required_image1412 *image=context;
+ if(file!=image->target)return 0;
+ if(offset!=image->length||!ver_span147(offset,bytes,file->size))return 1;
+ memcpy(image->image+offset,data,bytes);
+ image->length+=bytes;
+ return 0;
+}
+static int required_image_read1412(void *context,uint64_t offset,void *out,unsigned bytes){
+ const required_image1412 *image=context;
+ if(!ver_span147(offset,bytes,image->length))return 1;
+ memcpy(out,image->image+offset,bytes);
+ return 0;
+}
+static unsigned check_required_image1412(const stage147 *stage,unsigned index){
+ const cab147_archive *archive=stage->archive;
+ unsigned row=0;
+ while(row<archive->count&&stage->map[row]!=index)++row;
+ if(row==archive->count||!archive->files[row].size)return 13;
+ const cab147_file *target=archive->files+row;
+ required_image1412 image={.target=target,.image=alloc8(target->size)};
+ if(!image.image)return 8;
+ unsigned status=13;
+ if(!cab147_walk(archive,required_image_sink1412,&image)&&image.length==target->size){
+  ver_file147 file;
+  ver_resource147 version;
+  ver_node147 root;
+  const w8_dependency_request1412 *required=&job8->dependency_requirement1412;
+  const uint8_t *pe=image.image;
+  if(!ver_open147(&file,required_image_read1412,&image,image.length,&version)&&
+     ver_u16_147(pe+ver_u32_147(pe+60)+4)==required->machine&&
+     ver_u16_147(pe+ver_u32_147(pe+60)+24)==0x20b&&
+     ver_root147(pe+version.offset,version.bytes,&root)&&root.value_bytes==52){
+   uint32_t hi=ver_u32_147(pe+version.offset+root.value+8);
+   uint32_t lo=ver_u32_147(pe+version.offset+root.value+12);
+   if((hi>>16)==required->version[0]&&(hi&65535)==required->version[1]&&
+      (lo>>16)==required->version[2]&&(lo&65535)==required->version[3])status=0;
+  }
+ }
+ free8(image.image);
+ return status;
+}
 unsigned msif_stage147(msia_plan147*p,msij147*j,const void*source,unsigned bytes){
  if(!p||!p->costed||!j||!source||bytes!=p->source_bytes||!p->selected_files||job8->command!=W8_INSTALL||!equal8(p->product_root,job8->product_root)||memcmp(p->source_sha256,job8->source_sha147,32))return 87;
  w8_file_info existing;if(!stat8(p->product_root,&existing))return 183;
@@ -89,6 +139,7 @@ unsigned msif_stage147(msia_plan147*p,msij147*j,const void*source,unsigned bytes
  msi8_blob blob=msi8_stream(p->cabinet,0);cab147_archive*archive=0;unsigned status=cab147_open(blob,&archive);if(status){if(blob.data)free8(blob.data);return 13;}
  stage147*s=calloc8(1,sizeof(*s));if(!s){cab147_close(archive);free8(blob.data);return 8;}s->plan=p;s->journal=j;s->archive=archive;
  status=stage_map147(s);
+ if(!status&&p->required_file1412)status=check_required_image1412(s,p->required_file1412-1);
  char owner[39];
  if(!status&&win_component_owner1412(p->product_root,owner,0)){
   const unsigned length=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;

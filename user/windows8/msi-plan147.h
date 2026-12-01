@@ -16,7 +16,7 @@ typedef struct {
  unsigned action_count,launch_count,custom_count,source_bytes,condition_unsupported;
  uint8_t source_sha256[32];char product_root[256],product[96],version[32],publisher[96],code[40];
  msia_directory147 *directories;msia_feature147 *features;msia_component147 *components;msia_file147 *files;
- unsigned directory_count,feature_count,component_count,file_count,selected_files,selected_bytes,costed,primary_directory;
+ unsigned directory_count,feature_count,component_count,file_count,selected_files,selected_bytes,costed,primary_directory,required_file1412;
  const char *cabinet;char program_alias[256],user_windows[256],format_scratch[256];unsigned format_error;
 } msia_plan147;
 /* Read-only preparation. No target file/registry mutation occurs here.
