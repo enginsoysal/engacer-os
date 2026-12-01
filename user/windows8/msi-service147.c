@@ -57,7 +57,7 @@ static unsigned service_requirement1412(msia_plan147 *plan){
   if(msia_file_path147(plan,i,path))return 0;
   const char *leaf=path;
   for(const char *scan=path;*scan;++scan)if(*scan=='/')leaf=scan+1;
-  if(!case8(leaf,request->component))continue;
+  if(case8(leaf,request->component))continue;
   unsigned version[4]={0};
   if(!version1410(file->version,version)||memcmp(version,request->version,sizeof(version)))return 0;
   ++matches;
