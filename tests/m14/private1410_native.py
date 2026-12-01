@@ -26,6 +26,7 @@ def main():
     request_check = parser.add_mutually_exclusive_group()
     request_check.add_argument("--verify-request-removal", action="store_true")
     request_check.add_argument("--verify-request-resolution", action="store_true")
+    parser.add_argument("--verify-request-assistance", action="store_true")
     parser.add_argument("--verify-private-system64", action="store_true")
     parser.add_argument("--verify-private-environment", action="store_true")
     parser.add_argument("--reject-msi-template", type=Path, help="MSI fixture declaring a non-x64 platform")
@@ -36,6 +37,8 @@ def main():
         parser.error("Dependency checks require --stage 12")
     if args.verify_request_resolution and not args.verify_private_system64:
         parser.error("--verify-request-resolution requires --verify-private-system64")
+    if args.verify_request_assistance and (number != 12 or not args.verify_request_resolution):
+        parser.error("--verify-request-assistance requires the stage 12 request-resolution test")
     stage_name = f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
@@ -87,8 +90,8 @@ def main():
                 pointer.desktop(54023, True)
             raise AssertionError("File missing from the picker: " + path)
 
-        def choose_installer(g, pointer, path):
-            pointer.desktop(12013, True)
+        def choose_installer(g, pointer, path, command=12013):
+            pointer.desktop(command, True)
             assert c.flag(g, "picker12") == 9
             pointer.desktop(54019, True)
             c.key(g, "ctrl", "a")
@@ -288,6 +291,20 @@ def main():
                             assert notice == f"Saved dependency request: {missing} (x64 1.2.3.4)", notice
                     report["dependency_request"]["restored_after_cold_boot"] = True
                     report["dependency_request"]["absent_for_neighbor"] = True
+                    if args.verify_request_assistance:
+                        before = f.entries(g)
+                        choose_installer(g, p, download, command=12308)
+                        assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(g, p, 12000)
+                        p.desktop(12001, True)
+                        at = len(g.log())
+                        p.desktop(12003, True, settle=False)
+                        g.wait("M8_JOB_FAILED", at, 120)
+                        p.drain()
+                        info, _ = ui.symbol("info8", installed=True)
+                        message = ui.memory(g, info + 304, 192).split(b"\0", 1)[0].decode()
+                        assert "matching the requested dependency and version" in message, message
+                        assert f.entries(g) == before
+                        report["dependency_request"]["unrelated_installer_rejected"] = True
                     if args.verify_request_removal:
                         assert record in f.entries(g)
                         p.desktop(12002, True)

@@ -9,7 +9,7 @@ typedef struct {const char *condition,*message;} msia_launch147;
 typedef struct {const char *id,*parent,*target;char windows[256],relative[256];unsigned state,inside;} msia_directory147;
 typedef struct {const char *id,*parent;int level;unsigned attributes,selected,condition_seen;} msia_feature147;
 typedef struct {const char *id,*condition,*key;unsigned directory,attributes,selected;} msia_component147;
-typedef struct {const char *id,*name;unsigned component,size,sequence,attributes,selected;uint8_t sha256[32];} msia_file147;
+typedef struct {const char *id,*name,*version;unsigned component,size,sequence,attributes,selected;uint8_t sha256[32];} msia_file147;
 typedef struct {
  msip_session147 properties;
  msia_action147 *actions;msia_launch147 *launches;

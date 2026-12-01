@@ -1,7 +1,7 @@
 #include <engine/winexe148.h>
 /* Native frontend for the bounded original Windows-console compatibility profile. */
 #define PRODUCT_ROOT8 "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
-enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306,CONTEXT_DEPENDENCY1412=12307};
+enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306,CONTEXT_DEPENDENCY1412=12307,RESOLVE_DEPENDENCY1412=12308};
 extern const char windows8_licenses[];
 static unsigned installed8(void){
  static uint64_t generation=UINT64_MAX;static unsigned valid;
@@ -38,13 +38,16 @@ static void append_dependency1412(char *out,unsigned capacity,const w8_dependenc
  }
  append(out,suffix,capacity);
 }
-static void show_saved_dependency1412(application *app){
+static unsigned saved_dependency1412(const application *app,w8_dependency_request1412 *request){
  char user[256];
  root_path(user,"");
  unsigned n=length(user);
  if(n&&user[n-1]=='/')user[n-1]=0;
+ return !w8_saved_dependency1412(selected_root147(app),user,request);
+}
+static void show_saved_dependency1412(application *app){
  w8_dependency_request1412 request;
- if(!w8_saved_dependency1412(selected_root147(app),user,&request)){
+ if(saved_dependency1412(app,&request)){
   copy(app->notice,"Saved dependency request: ",sizeof(app->notice));
   append_dependency1412(app->notice,sizeof(app->notice),&request);
  }
@@ -248,7 +251,13 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
    const char *root=app->maintenance_target1412.root;
    const char *label=product_header147(root,&owner,0)?owner.product:
                      equal(root,EXE148_ROOT)?"SumatraPDF":root+sizeof(WIN_PRODUCT_BASE147)-1;
-   ui73_fit(x,y+286,width,label,1,ink());
+   ui73_fit(x,y+274,width,label,1,ink());
+   const w8_dependency_request1412 *request=&app->maintenance_target1412.requirement;
+   if(request->error){
+    char required[192];copy(required,"Required: ",sizeof(required));
+    append_dependency1412(required,sizeof(required),request);
+    ui73_fit(x,y+302,width,required,1,ink());
+   }
   }
   button(token,x,y+340,150,"Go back",BACK8,0);button(token,x+166,y+340,190,app->number==1?(selecting_dependency?"Install dependency":"Install app"):app->number==3?"Repair app":app->number==4?(component?"Update dependency":"Update app"):recovering?"Finish recovery":component?"Remove dependency":"Remove app",CONFIRM8,1);
   if(app->calc_error!=5)button(token,x+372,y+340,150,"Licenses",LICENSE8,0);return;
@@ -280,7 +289,10 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   if(entry(cached))button(token,x,y+246,190,component?"Repair dependency":"Repair app",REPAIR_PRODUCT1410,0);
  }
  if(info->state!=1&&installed&&!component&&app->msi147.selected==2){
-  button(token,x+416,y+246,170,"Add dependency",ADD_DEPENDENCY1412,0);
+  w8_dependency_request1412 request;
+  unsigned assistance=saved_dependency1412(app,&request)&&request.machine==0x8664;
+  button(token,x+416,y+246,170,assistance?"Resolve dependency":"Add dependency",
+         assistance?RESOLVE_DEPENDENCY1412:ADD_DEPENDENCY1412,0);
   char root[256];win_tx_header147 header;
   if(inventory_component1412(selected_root147(app),0,root,&header))
    button(token,x+600,y+246,180,"Dependencies",VIEW_DEPENDENCIES1412,0);
@@ -325,7 +337,7 @@ static void sample_name8(char*out,const char*base,unsigned number,const char*ext
  copy(out,base,256);if(number){char suffix[24];decimal(suffix,number+1);append(out,"-",256);append(out,suffix,256);}append(out,extension,256);
 }
 static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,unsigned command){
- (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
+ (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&command!=RESOLVE_DEPENDENCY1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
  if(command==12300){app->maintenance_target1412.command=0;if(!exe_front_select148(app))notice(app,"This EXE record needs inspection. No operation started.");invalidate(w->bounds);return 1;}
  if(command==DETAILS_MSI147){app->entered^=1;invalidate(w->bounds);return 1;}
  if(command==LICENSE8){app->calc_error=1;app->offset=0;invalidate(w->bounds);return 1;}
@@ -381,10 +393,19 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   }
   invalidate(w->bounds);return 1;
  }
- if(command==ADD_DEPENDENCY1412){
+ if(command==ADD_DEPENDENCY1412||command==RESOLVE_DEPENDENCY1412){
   if(app->msi147.selected==2&&product_state147(app,0)){
+   w8_dependency_request1412 request={0};
+   if(command==RESOLVE_DEPENDENCY1412&&(!saved_dependency1412(app,&request)||request.machine!=0x8664)){
+    notice(app,"The saved dependency request changed. Open the app again.");
+    invalidate(w->bounds);return 1;
+   }
+   app->maintenance_target1412.command=0;
    confirm_maintenance1412(app,W8_INSTALL,0);
-   if(dependency_review1412(app))picker_begin12(token,P12_WINDOWS_MSI147);
+   if(dependency_review1412(app)){
+    app->maintenance_target1412.requirement=request;
+    picker_begin12(token,P12_WINDOWS_MSI147);
+   }
   }
   invalidate(w->bounds);return 1;
  }

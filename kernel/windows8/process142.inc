@@ -428,6 +428,14 @@ unsigned w8_start_component1412(const char *source,const char *code,const char *
                                 const uint8_t digest[32],const w8_install_target1412 *target){
  if(!target||!w8_install_target_current1412(W8_INSTALL,target->root,user,target)||
     !target->generation||!target->directory_present)return V6_NOTFOUND;
+ if(target->requirement.error){
+  w8_dependency_request1412 current;
+  if(w8_saved_dependency1412(target->root,user,&current)||
+     !equal8(current.component,target->requirement.component)||
+     current.machine!=target->requirement.machine||current.error!=target->requirement.error||
+     memcmp(current.version,target->requirement.version,sizeof(current.version)))return V6_NOTFOUND;
+  if(current.machine!=0x8664)return V6_INVALID;
+ }
  if(w8_pending())return V6_BUSY;
  if(!source||!digest||win_tx_zero147(digest,32)||!prefix8(source,user))return V6_INVALID;
  const v6_entry *input=find8(source);
@@ -437,7 +445,14 @@ unsigned w8_start_component1412(const char *source,const char *code,const char *
  char root[256];
  if(!win_component_make1412(root,sizeof(root),target->root+sizeof(WIN_PRODUCT_BASE147)-1,code))
   return V6_INVALID;
- return w8_start_reviewed_root147(W8_INSTALL,source,root,user,"",digest,1);
+ unsigned status=w8_start_reviewed_root147(W8_INSTALL,source,root,user,"",digest,1);
+ if(status||!target->requirement.error)return status;
+ input8.dependency_requirement1412=target->requirement;
+ if(user8(W8_MAILBOX+offsetof(w8_mailbox,dependency_requirement1412),
+          &input8.dependency_requirement1412,sizeof(input8.dependency_requirement1412),1)){
+  w8_cancel();return V6_INVALID;
+ }
+ return V6_OK;
 }
 unsigned w8_start_maintenance1412(unsigned command,const char *source,const char *root,
                                  const char *user,const uint8_t digest[32],

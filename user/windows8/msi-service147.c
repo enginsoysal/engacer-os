@@ -45,6 +45,25 @@ static unsigned newer1410(const char *before,const char *after){
  for(unsigned i=0;i<4;++i)if(old[i]!=next[i])return old[i]<next[i];
  return 0;
 }
+static unsigned service_requirement1412(const msia_plan147 *plan){
+ const w8_dependency_request1412 *request=&job8->dependency_requirement1412;
+ if(!request->error)return 1;
+ if(request->machine!=0x8664)return 0;
+ unsigned matches=0;
+ for(unsigned i=0;i<plan->file_count;++i){
+  const msia_file147 *file=plan->files+i;
+  if(!file->selected)continue;
+  char path[256];
+  if(msia_file_path147(plan,i,path))return 0;
+  const char *leaf=path;
+  for(const char *scan=path;*scan;++scan)if(*scan=='/')leaf=scan+1;
+  if(!case8(leaf,request->component))continue;
+  unsigned version[4]={0};
+  if(!version1410(file->version,version)||memcmp(version,request->version,sizeof(version)))return 0;
+  ++matches;
+ }
+ return matches==1;
+}
 static unsigned service_component_plan1412(msia_plan147 *plan){
  char owner[39];const char *component=0;
  if(!win_component_owner1412(job8->product_root,owner,&component))return 0;
@@ -124,6 +143,10 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   if(msireg_appsearch147(p))fail8("The MSI registry search is outside the supported profile. No installation was started.");
  }
  msia_cost147(p,user);
+ char dependency_owner[39];
+ if(job8->command==W8_INSTALL&&win_component_owner1412(job8->product_root,dependency_owner,0)&&
+    !service_requirement1412(p))
+  fail8("This MSI does not select exactly one file matching the requested dependency and version.");
  if(updating){
   uint8_t shape[32];
   if(msi8_update_shape1410(p->cabinet,shape)||memcmp(shape,old_shape,32))

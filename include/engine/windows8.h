@@ -89,8 +89,20 @@ typedef struct {uint32_t subkeys,max_subkey_units,max_class_units,values,max_val
 typedef struct {uint64_t teb;uint32_t id,state;} w8_thread_snapshot;
 typedef struct {uint64_t size,time[3];uint32_t attributes,crc,kind;char name[256];uint64_t identity;} w8_file_info;
 typedef struct {
+ char component[96];
+ uint32_t machine,version[4],error;
+} w8_dependency_request1412;
+typedef struct {
  uint32_t magic,command,status,percent;
- char source[256],product_root[256],user_root[256],windows_root[256],arguments[1024];
+ char source[256],product_root[256],user_root[256],windows_root[256];
+ union {
+  char arguments[1024];
+  struct {
+   /* Assisted MSI installs supply an empty command line and a checked request. */
+   char empty_arguments1412[1024-sizeof(w8_dependency_request1412)];
+   w8_dependency_request1412 dependency_requirement1412;
+  };
+ };
  char product[96],version[32],publisher[96],code[40];
  uint32_t files,registry,shortcuts,features;
  uint64_t total_bytes;
@@ -102,10 +114,6 @@ typedef struct {
  uint8_t source_sha147[32];uint32_t profile147,error_mode148;
 } w8_mailbox;
 _Static_assert(sizeof(w8_mailbox)<=4096,"Windows startup mailbox must fit its checked page");
-typedef struct {
- char component[96];
- uint32_t machine,version[4],error;
-} w8_dependency_request1412;
 #ifndef W8_USER
 #include <engine/process.h>
 typedef struct {unsigned state,command,status,percent,revision;uint64_t peak_pages,quanta;
@@ -127,6 +135,7 @@ typedef struct {
  uint64_t generation;
  unsigned directory_present,command;
  uint8_t source_digest[32];
+ w8_dependency_request1412 requirement;
 } w8_install_target1412;
 unsigned w8_saved_dependency1412(const char*,const char*,w8_dependency_request1412*);
 unsigned w8_capture_install_target1412(unsigned,const char*,const char*,w8_install_target1412*);

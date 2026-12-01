@@ -441,6 +441,7 @@ unsigned w8_capture_install_target1412(unsigned command,const char *root,const c
  if(status)return status;
  if(component&&!generation)return V6_NOTFOUND;
  if(command==W8_INSTALL&&(!entry||!generation))return V6_NOTFOUND;
+ *target=(w8_install_target1412){0};
  copy8(target->root,root,sizeof(target->root));
  copy8(target->user,user,sizeof(target->user));
  target->command=command;
