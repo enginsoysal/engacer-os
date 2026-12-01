@@ -8,6 +8,9 @@
   "second_package": "7-Zip 26.06 x64 original MSI",
   "first_install_verified": true,
   "disk_entries_after_first_install": 861,
+  "stopped_disk_registry_entries": 738,
+  "stopped_disk_registry_keys": 255,
+  "stopped_disk_registry_values": 227,
   "second_install_status": 1816,
   "second_app_activation_observed": false
 }

@@ -1,4 +1,4 @@
-"""Verify native MSI admission distinguishes UI actions from execute actions."""
+"""Exercise native MSI review and installation through the original file picker."""
 import argparse
 import hashlib
 import json
@@ -41,27 +41,35 @@ edit $execute @('INSERT INTO `InstallExecuteSequence` (`Action`,`Condition`,`Seq
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--environment", action="store_true", help="Verify private MSI environment effects")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--environment", action="store_true", help="Verify private MSI environment effects")
+    mode.add_argument("--original-msi", type=Path, help="Verify an unchanged package through native review and install")
     args = parser.parse_args()
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
     sys.meta_path.insert(0, replay7.ReplayLoader())
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
     from fixture1 import library
 
-    out = STAGE / ("msi-private-environment" if args.environment else "msi-action-admission")
+    if args.original_msi:
+        out = STAGE / "msi-original-source"
+    else:
+        out = STAGE / ("msi-private-environment" if args.environment else "msi-action-admission")
     out.mkdir(exist_ok=True)
     if args.environment:
         from msi_environment1412_fixture import build, build_probe
         source_name = build(out / "private-environment.msi").name
         probe = build_probe(out)
-        candidates = [source_name]
+        sources = {source_name: out / source_name}
+    elif args.original_msi:
+        source_name = args.original_msi.name
+        sources = {source_name: args.original_msi}
     else:
         source = ROOT / "third_party/7zip/7z2606-x64.msi"
         subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", SCRIPT], check=True,
                        env=dict(os.environ, ENGACER_MSI_ADMISSION_FIXTURES=str(out),
                                 ENGACER_MSI_ADMISSION_SOURCE=str(source)))
         source_name = "ui-only.msi"
-        candidates = [source_name, "scheduled-action.msi"]
+        sources = {name: out / name for name in (source_name, "scheduled-action.msi")}
     baseline = json.loads((STAGE / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
@@ -71,8 +79,8 @@ def main():
     downloads = {}
     volume = StoppedDisk(disk, library())
     try:
-        for name in candidates:
-            data = (out / name).read_bytes()
+        for name, source in sources.items():
+            data = source.read_bytes()
             volume.put("/Users/Owner/Downloads/" + name, data)
             downloads[name] = hashlib.sha256(data).hexdigest()
     finally:
@@ -105,7 +113,7 @@ def main():
                 pointer.desktop(54023, True)
             raise AssertionError(f"Installer missing from picker: {name}")
 
-        if not args.environment:
+        if not args.environment and not args.original_msi:
             choose("scheduled-action.msi")
             original = f.entries(guest)
             marker = len(guest.log())
@@ -122,12 +130,28 @@ def main():
         assert f.entries(guest) == original
         pointer.desktop(12001, True)
         assert "M147_ORIGINAL_DEFERRED_BODY" not in task(guest, pointer, 12003, timeout=600)
-        assert PRODUCT + "/7z.exe" in f.entries(guest)
-        assert PRODUCT + "/product.bin" in f.entries(guest)
+        installed = f.entries(guest)
+        if args.original_msi:
+            products = [path for path in installed.keys() - original.keys()
+                        if path.startswith("/Applications/Windows/") and path.endswith("/product.bin")]
+            assert len(products) == 1, products
+            registration = products[0]
+            root = registration.rsplit("/", 1)[0]
+            assert root + "/.EngacerMSI/source.msi" in installed
+        else:
+            assert PRODUCT + "/7z.exe" in installed
+            assert PRODUCT + "/product.bin" in installed
     report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=downloads,
                   review_kept_disk_entries=True)
-    if args.environment:
+    if args.original_msi:
+        cached = ui.s.s.document(disk, root + "/.EngacerMSI/source.msi", 16 * 1024 * 1024)
+        assert hashlib.sha256(cached).hexdigest() == downloads[source_name]
+        journal = ui.s.s.document(disk, registration, 1024 * 1024)
+        assert len(journal) > 1024
+        report.update(product_root=root, cached_source_matches=True,
+                      registration_sha256=hashlib.sha256(journal).hexdigest())
+    elif args.environment:
         executable = PRODUCT + "/environment-reader.exe"
         volume = StoppedDisk(disk, library())
         try:
