@@ -442,10 +442,10 @@ static unsigned w8_install_target_current1412(unsigned command,const char *root,
                                                const w8_install_target1412 *target){
  if(!root||!user||!target||command!=target->command||
     !equal8(root,target->root)||!equal8(user,target->user))return 0;
- w8_install_target1412 current;
- return !w8_capture_install_target1412(command,root,user,&current)&&
-        current.generation==target->generation&&
-        current.directory_present==target->directory_present;
+ const v6_entry *entry=find8(root);
+ if((entry&&entry->kind!=2)||((entry!=0)!=target->directory_present))return 0;
+ uint64_t generation;
+ return !app_generation1410(root,0,&generation)&&generation==target->generation;
 }
 
 /* Both strings come from the kernel launch request, outside the user mailbox. */

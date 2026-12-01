@@ -20,6 +20,7 @@ typedef struct {
     char root[256],user[256];
     uint64_t generation;
     unsigned directory_present,command;
+    uint8_t source_digest[32];
 } w8_install_target1412;
 static v6_entry entry, directory;
 static unsigned win_product_root147(const char *path) {
