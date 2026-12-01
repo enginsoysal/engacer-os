@@ -1,5 +1,5 @@
 {
-  "scope": "QEMU target virtual disk counters before and after each MSI maintenance operation on app A. Includes concurrent activity on the target disk within each observed operation. App B passed cold activation with unchanged backing.",
+  "scope": "QEMU target virtual disk counters before and after each MSI maintenance operation on app A. Includes concurrent activity on the target disk within each observed operation. The probe in app B's bundle ran after a cold start with unchanged backing.",
   "build_id": "5509142e2e9347a19ce309fe9ed8f46d",
   "iso_sha256": "0ea3ecd13ac90eeebeae61faf0bd7dcc3baaaf88bedc03c159f5303f248fa810",
   "source_commit": "6e87293358f85b101e18cd55cbe39eb14ac483a6",
