@@ -20,7 +20,14 @@ Some Windows programs report a missing dependency when they start. Open the inst
 3. Select the component. **Repair dependency** uses the saved MSI. To update, choose the newer MSI, review it, and select **Update dependency** when offered. **Remove dependency** removes the selected app's copy.
 4. Open the app and verify the feature again. If Windows Apps offers recovery after an interruption, inspect the affected app's entry before repeating the operation.
 
-## Resume a verified SumatraPDF removal
+## Resume a verified SumatraPDF operation
+
+If **Finish installation** appears in an interrupted SumatraPDF entry, the
+installer has already passed Engacer OS's checks. Choose it to recheck the
+files and shortcuts and complete registration for that installation. An entry
+that says **Inspection required** needs its saved files and record preserved.
+
+### Finish removal
 
 Open **Windows Apps**, select **Installed apps**, and open the interrupted
 SumatraPDF entry. If **Finish removal** appears, use it after the original
