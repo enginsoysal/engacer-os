@@ -7,6 +7,8 @@
 #define WIN_TX_MAGIC147 UINT64_C(0x314e58544d474e45)
 #define WIN_TX_READY1412 "/.EngacerMSI/finalize.bin"
 #define WIN_TX_LIMIT147 (512u*1024u)
+#define WIN_TX_PRIVATE_SHORTCUTS1412 "PrivateShortcuts/"
+enum {WIN_TX_LINK_USER147=0,WIN_TX_LINK_COMMON147=1,WIN_TX_LINK_PRIVATE1412=2};
 enum {WIN_TX_FILE147=1,WIN_TX_REG147=2,WIN_TX_LINK147=3,WIN_TX_KEY147=4,WIN_TX_PROPERTY147=5};
 enum {WIN_TX_PAYLOAD147=1,WIN_TX_GENERATED147=2,WIN_TX_CACHE147=4};
 typedef struct {
@@ -92,7 +94,12 @@ static inline int win_tx_validate147(const void*data,unsigned bytes){
  unsigned counts[6]={0},at=sizeof(*h);const uint8_t*p=data;
  for(unsigned i=0;i<h->records;++i){if(at>bytes||bytes-at<8)return 0;const win_tx_record147*r=(const void*)(p+at);if(r->type<1||r->type>5||r->bytes<8||(r->bytes&7)||r->bytes>bytes-at)return 0;const uint8_t*value=p+at+8;unsigned size=r->bytes-8,used=0;
   if(r->type==WIN_TX_FILE147||r->type==WIN_TX_LINK147){if(size!=sizeof(win_tx_file147))return 0;const win_tx_file147*f=(const void*)value;if(!win_tx_relative147(f->path,'/')||f->reserved||f->bytes>32u*1024u*1024u||win_tx_zero147(f->sha,32))return 0;
-   if(r->type==WIN_TX_LINK147){if(f->flags>1)return 0;}else{
+   if(r->type==WIN_TX_LINK147){
+    if(f->flags>WIN_TX_LINK_PRIVATE1412)return 0;
+    if(f->flags==WIN_TX_LINK_PRIVATE1412&&
+       (memcmp(f->path,WIN_TX_PRIVATE_SHORTCUTS1412,sizeof(WIN_TX_PRIVATE_SHORTCUTS1412)-1)||
+        !f->path[sizeof(WIN_TX_PRIVATE_SHORTCUTS1412)-1]))return 0;
+   }else{
     if(f->flags!=WIN_TX_PAYLOAD147&&f->flags!=WIN_TX_GENERATED147&&f->flags!=WIN_TX_CACHE147)return 0;
     if(f->flags==WIN_TX_CACHE147){if(!win_tx_equal147(f->path,".EngacerMSI/source.msi")||f->bytes>8u*1024u*1024u||memcmp(f->sha,h->source_sha,32))return 0;}
     else{char first[256];unsigned n=0;while(f->path[n]&&f->path[n]!='/'){first[n]=f->path[n];++n;}first[n]=0;if(win_tx_equal147(first,".EngacerMSI")||win_tx_equal147(f->path,"product.bin"))return 0;}

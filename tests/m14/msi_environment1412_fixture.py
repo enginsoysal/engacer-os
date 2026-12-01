@@ -44,7 +44,7 @@ def build(output, *, dependency=False):
 
 
 
-def build_probe(out, *, library=False, removed=False):
+def build_probe(out, *, library=False, removed=False, library_only=False):
     import sys
     sys.path.insert(0, str(ROOT / "tools/build"))
     from m1 import command, pinned_tools
@@ -74,9 +74,11 @@ void entry(void){
  if(GetEnvironmentVariableW(L"EngacerBundleVariable",value,64))ExitProcess(71);
  if(LoadLibraryExW(L"7z.dll",0,0x800))ExitProcess(75);
 #else
+#ifndef TEST_LIBRARY_ONLY
  check(L"EngacerBundleVariable",L"msi-user-value",71);
  check(L"EngacerBundlePath",L"app-tail",72);
  check(L"EngacerBundlePrefix",L"app-head",73);
+#endif
 #ifdef TEST_DEPENDENCY_LIBRARY
  uint64_t module=LoadLibraryExW(L"7z.dll",0,0x800);
  if(!module||!GetProcAddress(module,"CreateObject"))ExitProcess(75);
@@ -95,8 +97,9 @@ void entry(void){
     lib, obj, exe = (source.with_suffix(ext) for ext in (".lib", ".obj", ".exe"))
     command([tools["lld-link"], "/lib", "/machine:x64", f"/def:{definition}", f"/out:{lib}"])
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-ffreestanding", "-fno-builtin",
-             "-fno-stack-protector", "-O2", *(["-DTEST_DEPENDENCY_LIBRARY"] if library or removed else []),
+             "-fno-stack-protector", "-O2", *(["-DTEST_DEPENDENCY_LIBRARY"] if library or removed or library_only else []),
              *(["-DTEST_REMOVED_DEPENDENCY"] if removed else []),
+             *(["-DTEST_LIBRARY_ONLY"] if library_only else []),
              "-c", source, "-o", obj])
     command([tools["lld-link"], "/nodefaultlib", "/subsystem:console", "/entry:entry", "/dynamicbase", "/fixed:no",
              "/timestamp:0", f"/out:{exe}", obj, lib])

@@ -60,7 +60,6 @@ unsigned msia_install147(msia_plan147*p,const void*source,unsigned bytes){
  msij147*j=msij_create147(p);if(!j){msica_close147(actions);return 8;}msil_plan147*links=0;
  status=msireg_snapshot147(p,j);
  if(!status)status=msil_prepare147(p,j,&links);
- if(!status&&dependency&&((const win_tx_header147 *)j->data)->links)status=50;
  if(!status&&dependency)status=msireg_check_conflicts1412(j);
  if(!status)status=msij_properties147(j,&p->properties);
  if(!status){int64_t alias=(int64_t)sys8(W8_SYS_ALIAS147,(uint64_t)(uintptr_t)p->program_alias,0,0,0,0);if(alias<0)status=(unsigned)-alias;}

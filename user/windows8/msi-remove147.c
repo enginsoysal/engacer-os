@@ -23,7 +23,7 @@ static unsigned preserve_remove147(const msia_plan147*p,const char*source,unsign
  ++*kept;return 0;
 }
 static unsigned owned_remove147(const msia_plan147*p,const win_tx_file147*f,unsigned link,unsigned*kept){
- const char*base=link?(f->flags?"/Data/Windows/Common/Programs":job8->user_root):p->product_root;char path[256],tail[257];tail[0]='/';copy8(tail+1,f->path,256);unsigned status=remove_path147(path,base,tail);if(status)return status;w8_file_info info;if(stat8(path,&info))return 0;if(info.kind!=1)return 183;
+ const char*base=!link||f->flags==WIN_TX_LINK_PRIVATE1412?p->product_root:f->flags==WIN_TX_LINK_COMMON147?"/Data/Windows/Common/Programs":job8->user_root;char path[256],tail[257];tail[0]='/';copy8(tail+1,f->path,256);unsigned status=remove_path147(path,base,tail);if(status)return status;w8_file_info info;if(stat8(path,&info))return 0;if(info.kind!=1)return 183;
  uint8_t sha[32];if(info.size==f->bytes){status=msif_hash147(path,info.size,sha);if(status)return status;if(!memcmp(sha,f->sha,32))return remove8(path)?1117:0;}
  return preserve_remove147(p,path,kept);
 }
@@ -49,7 +49,7 @@ static unsigned tree_remove147(const msia_plan147*p,const msij147*j,const char*d
  }
 }
 static unsigned link_parents_remove147(const msij147*j){
- for(unsigned at=1024;at<j->bytes;){const win_tx_record147*r=(const void*)(j->data+at);if(r->type==WIN_TX_LINK147){const win_tx_file147*f=(const void*)(r+1);char floor[256],path[256],tail[257];copy8(floor,f->flags?"/Data/Windows/Common/Programs":job8->user_root,256);if(!f->flags){if(len8(floor)+sizeof("/AppData/Roaming/Microsoft/Windows/Start Menu/Programs")>256)return 206;append8(floor,"/AppData/Roaming/Microsoft/Windows/Start Menu/Programs",256);}const char*base=f->flags?floor:job8->user_root;tail[0]='/';copy8(tail+1,f->path,256);unsigned status=remove_path147(path,base,tail);if(status)return status;unsigned boundary=len8(floor);if(len8(path)<=boundary||memcmp(path,floor,boundary)||path[boundary]!='/')return 87;
+ for(unsigned at=1024;at<j->bytes;){const win_tx_record147*r=(const void*)(j->data+at);if(r->type==WIN_TX_LINK147){const win_tx_file147*f=(const void*)(r+1);if(f->flags==WIN_TX_LINK_PRIVATE1412){at+=r->bytes;continue;}char floor[256],path[256],tail[257];copy8(floor,f->flags?"/Data/Windows/Common/Programs":job8->user_root,256);if(!f->flags){if(len8(floor)+sizeof("/AppData/Roaming/Microsoft/Windows/Start Menu/Programs")>256)return 206;append8(floor,"/AppData/Roaming/Microsoft/Windows/Start Menu/Programs",256);}const char*base=f->flags?floor:job8->user_root;tail[0]='/';copy8(tail+1,f->path,256);unsigned status=remove_path147(path,base,tail);if(status)return status;unsigned boundary=len8(floor);if(len8(path)<=boundary||memcmp(path,floor,boundary)||path[boundary]!='/')return 87;
   for(;;){unsigned n=len8(path);while(n&&path[n-1]!='/')--n;if(!n)break;path[n-1]=0;if(len8(path)<=len8(floor))break;w8_file_info child;int64_t next=(int64_t)sys8(W8_SYS_ENUM,(uint64_t)(uintptr_t)path,(uint64_t)(uintptr_t)&child,0,0,0);if(next<0)return 5;if(next)break;w8_file_info info;if(!stat8(path,&info)&&remove8(path))return 1117;}
  }at+=r->bytes;}return 0;
 }

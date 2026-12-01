@@ -28,6 +28,7 @@ def main():
     request_check.add_argument("--verify-request-resolution", action="store_true")
     parser.add_argument("--verify-request-assistance", action="store_true")
     parser.add_argument("--verify-request-download", action="store_true")
+    parser.add_argument("--install-original-download", action="store_true")
     parser.add_argument("--verify-private-system64", action="store_true")
     parser.add_argument("--verify-private-environment", action="store_true")
     parser.add_argument("--reject-msi-template", type=Path, help="MSI fixture declaring a non-x64 platform")
@@ -42,6 +43,8 @@ def main():
         parser.error("--verify-request-assistance requires the stage 12 request-resolution test")
     if args.verify_request_download and not args.verify_request_assistance:
         parser.error("--verify-request-download requires --verify-request-assistance")
+    if args.install_original_download and not args.verify_request_download:
+        parser.error("--install-original-download requires --verify-request-download")
     stage_name = f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
@@ -361,7 +364,7 @@ def main():
                 from msi_environment1412_fixture import build as build_msi, build_probe
 
                 installer = build_msi(out / "assisted-private-runtime.msi", dependency=True)
-                probe = build_probe(out, library=True)
+                probe = build_probe(out, library=True, library_only=args.install_original_download)
                 executable = B + "/assisted-runtime.exe"
                 dependency_download = "/Users/Owner/Downloads/" + installer.name
                 peer_record = B + "/.Engacer/DependencyRequest.bin"
@@ -392,6 +395,7 @@ def main():
                     g.wait("M8_JOB_FAILED", at, 120)
                     p.drain()
                     assert peer_record in f.entries(g)
+                component = B + "/Dependencies/" + A.rsplit("/", 1)[-1]
                 if args.verify_request_download:
                     source_package = json.loads((ROOT / "third_party/7zip/provenance.json").read_bytes())
                     source_package = source_package["files"]["7z2606-x64.msi"]
@@ -418,25 +422,36 @@ def main():
                         p.drain()
                         assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(g, p, 12000)
                         p.desktop(12001, True)
-                        p.desktop(12004, True)
-                        assert not any(path.startswith(B + "/Dependencies/") for path in f.entries(g))
+                        if args.install_original_download:
+                            task(g, p, 12003, timeout=600)
+                            after = f.entries(g)
+                            assert component + "/7z.dll" in after
+                            added_links = [path for path in after.keys() - before.keys()
+                                           if path.endswith(".lnk")]
+                            assert added_links and all(path.startswith(component + "/PrivateShortcuts/")
+                                                       for path in added_links)
+                            report["dependency_request"]["original_msi_private_shortcuts"] = added_links
+                        else:
+                            p.desktop(12004, True)
+                            assert not any(path.startswith(B + "/Dependencies/") for path in f.entries(g))
                         assert peer_record in f.entries(g)
                     fetched = ui.s.s.document(disk, package_path, 8 * 1024 * 1024)
                     assert hashlib.sha256(fetched).hexdigest() == source_package["sha256"]
                     report["dependency_request"]["downloaded_msi_reviewed_for_owner"] = True
-                with start("assistance-install") as g:
-                    p = front(g)
-                    select_peer(g, p)
-                    assert f.app(g)["notice"] == "Saved dependency request: 7z.dll (x64 26.6.0.0)"
-                    choose_installer(g, p, dependency_download, command=12308)
-                    assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(g, p, 12000)
-                    p.desktop(12001, True)
-                    task(g, p, 12003, timeout=600)
-                    entries = f.entries(g)
-                    component = B + "/Dependencies/" + A.rsplit("/", 1)[-1]
-                    assert component + "/7z.dll" in entries
-                    assert not any(path.startswith(A + "/Dependencies/") for path in entries)
-                    assert peer_record in entries
+                if not args.install_original_download:
+                    with start("assistance-install") as g:
+                        p = front(g)
+                        select_peer(g, p)
+                        assert f.app(g)["notice"] == "Saved dependency request: 7z.dll (x64 26.6.0.0)"
+                        choose_installer(g, p, dependency_download, command=12308)
+                        assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(g, p, 12000)
+                        p.desktop(12001, True)
+                        task(g, p, 12003, timeout=600)
+                        entries = f.entries(g)
+                        component = B + "/Dependencies/" + A.rsplit("/", 1)[-1]
+                        assert component + "/7z.dll" in entries
+                        assert not any(path.startswith(A + "/Dependencies/") for path in entries)
+                        assert peer_record in entries
                 with start("assistance-activation") as g:
                     p = front(g)
                     select_peer(g, p)
