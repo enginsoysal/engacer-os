@@ -70,6 +70,38 @@ def build(output, *, dependency=False, empty_folder=False):
 
 
 
+def build_extended_fat(output):
+    import struct
+    from tempfile import TemporaryDirectory
+
+    output = Path(output).resolve()
+    script = r"""
+$ErrorActionPreference = 'Stop'
+Copy-Item -LiteralPath $env:ENGACER_MSI_ENV_SOURCE -Destination $env:ENGACER_MSI_ENV_OUTPUT -Force
+$installer = New-Object -ComObject WindowsInstaller.Installer
+$db = $installer.OpenDatabase($env:ENGACER_MSI_ENV_OUTPUT, 1)
+$row = $installer.CreateRecord(2)
+$row.StringData(1) = 'EngacerExtendedFatFixture'
+$row.SetStream(2, $env:ENGACER_MSI_TEST_STREAM)
+$view = $db.OpenView('INSERT INTO `_Streams` (`Name`,`Data`) VALUES (?,?)')
+$view.Execute($row)
+$view.Close()
+$db.Commit()
+"""
+    with TemporaryDirectory() as work:
+        stream = Path(work) / "data.bin"
+        with stream.open("wb") as file:
+            file.truncate(8 * 1024 * 1024)
+        subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", script], check=True,
+                       env=dict(os.environ, ENGACER_MSI_ENV_SOURCE=str(ROOT / "third_party/7zip/7z2606-x64.msi"),
+                                ENGACER_MSI_ENV_OUTPUT=str(output), ENGACER_MSI_TEST_STREAM=str(stream)))
+    with output.open("rb") as file:
+        header = file.read(512)
+    assert 8 * 1024 * 1024 < output.stat().st_size <= 16 * 1024 * 1024
+    assert struct.unpack_from("<I", header, 72)[0] > 0
+    return output
+
+
 def build_probe(out, *, library=False, removed=False, library_only=False):
     import sys
     sys.path.insert(0, str(ROOT / "tools/build"))

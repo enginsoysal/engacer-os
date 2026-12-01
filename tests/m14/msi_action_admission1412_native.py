@@ -44,6 +44,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--environment", action="store_true", help="Verify private MSI environment effects")
     mode.add_argument("--original-msi", type=Path, help="Verify an unchanged package through native review and install")
+    mode.add_argument("--extended-fat", action="store_true", help="Install an MSI that uses extended FAT")
     parser.add_argument("--dependency-install", action="store_true",
                         help="Install an MSI under an explicitly chosen installed app")
     parser.add_argument("--dependency-context", action="store_true",
@@ -93,11 +94,16 @@ def main():
         out = STAGE / "msi-dependency-peer"
     elif args.dependency_install:
         out = STAGE / "msi-dependency-install"
+    elif args.extended_fat:
+        out = STAGE / "msi-extended-fat"
     elif args.original_msi:
         out = STAGE / "msi-original-source"
     else:
         out = STAGE / ("msi-private-environment" if args.environment else "msi-action-admission")
     out.mkdir(exist_ok=True)
+    if args.extended_fat:
+        from msi_environment1412_fixture import build_extended_fat
+        args.original_msi = build_extended_fat(out / "extended-fat.msi")
     if args.environment:
         from msi_environment1412_fixture import build, build_probe
         source_name = build(out / "private-environment.msi", dependency=args.dependency_install,
@@ -289,12 +295,37 @@ def main():
     if args.dependency_advanced:
         report["advanced_dependency_target_confirmed"] = True
     if args.original_msi:
+        if args.extended_fat:
+            with args.original_msi.open("rb") as package:
+                header = package.read(512)
+            report["compound_file"] = {
+                "package_bytes": args.original_msi.stat().st_size,
+                "fat_sectors": int.from_bytes(header[44:48], "little"),
+                "extended_fat_sectors": int.from_bytes(header[72:76], "little"),
+            }
         cached = ui.s.s.document(disk, root + "/.EngacerMSI/source.msi", 16 * 1024 * 1024)
         assert hashlib.sha256(cached).hexdigest() == downloads[source_name]
         journal = ui.s.s.document(disk, registration, 1024 * 1024)
         assert len(journal) > 1024
         report.update(product_root=root, cached_source_matches=True,
                       registration_sha256=hashlib.sha256(journal).hexdigest())
+        if args.extended_fat:
+            boot = ui.guest(work / "extended-fat-maintenance", disk, media="installed",
+                            ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(boot)
+            with boot as guest:
+                pointer = ui.Pointer(guest)
+                pointer.drain()
+                c.key(guest, "esc")
+                t.close_all(guest, pointer)
+                t.launch(guest, pointer, "windows apps", 19)
+                select_app(guest, pointer, root)
+                pointer.desktop(12302, True)
+                task(guest, pointer, 12003, timeout=600)
+                pointer.desktop(12002, True)
+                task(guest, pointer, 12003, timeout=600)
+                assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
+            report.update(extended_fat_cached_repair=True, extended_fat_removed=True)
     elif args.environment:
         if args.resume_publication:
             import ctypes
