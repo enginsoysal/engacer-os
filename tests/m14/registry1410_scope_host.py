@@ -9,7 +9,7 @@ lookup = source[source.index("static unsigned registry_object_owned143("):
                 source.index("static unsigned registry_close143(")]
 delete = source.index("/* Invalidate all views")
 start = source.index("for(unsigned", delete)
-end = source.index(" return v6_remove(volume,directory)", start)
+end = source.index(" return 0;", start)
 invalidate = source[start:end]
 process = (root / "kernel/windows8/process.c").read_text(encoding="utf-8")
 owner_start = process.index("static void hash_app_owner1412(")

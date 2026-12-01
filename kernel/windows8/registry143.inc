@@ -201,20 +201,35 @@ static unsigned registry_delete_key143(const w8_registry_request143*request,void
  if(registry_profile_key1411(canonical))return 5;
 #endif
  if(!registry_hkcu143(request->root)){int slot=registry_slot143(request->root);if(slot<0)return 6;if(!(spaces142[active_space142]->registry_handles[slot].access&0x10000u))return 5;}
- char directory[256],path[256];registry_directory143(canonical,directory);registry_key_record143*record=scratch;error=registry_load_key143(canonical,directory,record);if(error)return error;
+ char directory[256];registry_directory143(canonical,directory);registry_key_record143*record=scratch;error=registry_load_key143(canonical,directory,record);if(error)return error;
  char root[256];registry_root143(root);v6_volume*volume=m6_volume();
  for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*entry=volume->entries+i;if(entry->kind!=1||!prefix8(entry->path,root))continue;const char*leaf=entry->path;for(unsigned n=0;entry->path[n];++n)if(entry->path[n]=='/')leaf=entry->path+n+1;if(!equal8(leaf,"$key"))continue;
   error=registry_key_entry143(entry,record);if(error)return error;unsigned n=length8(canonical);if(!memcmp(record->canonical,canonical,n)&&record->canonical[n]=='\\')return 5;
  }
+#ifdef ENGINE_M11
+ const unsigned length=length8(directory);
+ for(unsigned i=0;i<V6_ENTRIES;++i){
+  const v6_entry *entry=volume->entries+i;
+  if(!entry->kind||!prefix8(entry->path,directory)||equal8(entry->path,directory))continue;
+  const char *leaf=entry->path+length+1;
+  if(entry->kind!=1||(!equal8(leaf,"$key")&&leaf[0]!='v'))return 13;
+  for(const char *c=leaf;*c;++c)if(*c=='/')return 13;
+ }
+ /* Commit the flat backing key and its values together. */
+ if(v6_remove_tree11(volume,directory))return 1117;
+#else
+ char path[256];
  for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*entry=volume->entries+i;if(entry->kind==1&&prefix8(entry->path,directory)){const char*leaf=entry->path;for(unsigned n=0;entry->path[n];++n)if(entry->path[n]=='/')leaf=entry->path+n+1;if(equal8(leaf,"$key"))continue;if(leaf[0]!='v')return 13;copy8(path,entry->path,256);if(v6_remove(volume,path))return 1117;}}
  copy8(path,directory,256);path_append143(path,"/$key",256);if(v6_remove(volume,path))return 1117;
+ if(v6_remove(volume,directory))return 1117;
+#endif
  /* Invalidate all views of the deleted backing key, including other apps
   * using the legacy shared store. Private stores have distinct directories. */
  for(unsigned i=0;i<REGISTRY_KEYS143;++i){
   registry_object143*object=registry_objects143[i];
   if(object&&equal8(object->directory,directory))object->deleted=1;
  }
- return v6_remove(volume,directory)?1117:0;
+ return 0;
 }
 #include "registry-info148.inc"
 #ifdef ENGINE_M14
