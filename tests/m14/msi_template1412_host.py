@@ -29,8 +29,11 @@ static uint8_t *directory8 = entries[0], *root_entries8 = membership;
 static unsigned directory_size8 = sizeof(entries);
 typedef struct { uint8_t *data; unsigned size; } msi8_blob;
 typedef struct { unsigned type; } msi8_column;
-typedef struct { unsigned columns; msi8_column column[32]; } msi8_table;
+typedef struct { unsigned columns; msi8_column column[32]; char name[64]; } msi8_table;
 typedef struct { uint32_t present, value[32]; unsigned mask; } msi8_transform_row1412;
+typedef struct { const uint8_t *data; unsigned size; } msi8_transform_text1412;
+typedef unsigned (*msi8_transform_visit1412)(void*,const msi8_transform_row1412*,
+                                             const msi8_transform_text1412[32],unsigned);
 typedef struct { char name[32]; } msi8_transform1412;
 typedef struct {
     char original_code[39], updated_code[39], upgrade_code[39];
@@ -98,7 +101,7 @@ int main(int argc, char **argv) {
     assert(msi8_substorage_stream1412("Transform", "SameName", 0).data == entries[2]);
     assert(!msi8_substorage_stream1412("Transform", "Unlinked", 0).data);
     assert(!msi8_substorage_stream1412("Missing", "SameName", 0).data);
-    msi8_table schema = {4, {{0x2900}, {0x904}, {0x104}, {0x902}}};
+    msi8_table schema = {4, {{0x2900}, {0x904}, {0x104}, {0x902}}, "File"};
     uint8_t records[] = {
         1,4, 1,0,0, 2,0,0, 3,0,0,128, 4,0,0,
         4,0, 1,0,0, 5,0,0,128,
@@ -117,6 +120,21 @@ int main(int argc, char **argv) {
     offset = 24;
     --rows.size;
     assert(msi8_transform_row_read1412(&schema, &rows, 3, &offset, &row) == 13 && offset == 24);
+    uint8_t pool_bytes[] = {0xe4,4,0,128, 3,0,1,0, 0,0,0,0, 2,0,1,0};
+    msi8_blob pool = {pool_bytes, sizeof(pool_bytes)}, text = {NULL, 5};
+    transform_string1412 index[4] = {0};
+    unsigned width, count, codepage;
+    assert(!transform_string_index1412(&pool, &text, index, &width, &count, &codepage));
+    assert(width == 3 && count == 4 && codepage == 1252);
+    assert(index[1].offset == 0 && index[1].length == 3);
+    assert(index[2].length == 0 && index[3].offset == 3 && index[3].length == 2);
+    text.size = 4;
+    assert(transform_string_index1412(&pool, &text, index, &width, &count, &codepage) == 13);
+    uint8_t long_pool[] = {0xe4,4,0,0, 0,0,1,0, 1,0,1,0};
+    pool = (msi8_blob){long_pool, sizeof(long_pool)};
+    text.size = 65537;
+    assert(!transform_string_index1412(&pool, &text, index, &width, &count, &codepage));
+    assert(width == 2 && count == 2 && index[1].length == 65537);
     assert(argc == 3 || argc == 4);
     FILE *input = fopen(argv[1], "rb");
     assert(input);

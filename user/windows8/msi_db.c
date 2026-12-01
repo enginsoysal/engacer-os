@@ -451,6 +451,69 @@ unsigned msi8_transform_row_read1412(const msi8_table *schema,const msi8_blob *r
  *out=row;
  return 0;
 }
+typedef struct {unsigned offset,length;} transform_string1412;
+static unsigned transform_string_index1412(const msi8_blob *pool,const msi8_blob *text,
+                                            transform_string1412 *index,unsigned *width,
+                                            unsigned *count,unsigned *codepage){
+ unsigned offset=0,used=1;
+ unsigned header=u32db8(pool->data);
+ *width=(header&0x80000000u)?3:2;
+ *codepage=header&0x7fffffffu;
+ for(unsigned at=4;at<pool->size;at+=4){
+  unsigned length=u16db8(pool->data+at);
+  if(!length&&u16db8(pool->data+at+2)){
+   if(pool->size-at<8)return 13;
+   at+=4;
+   length=u32db8(pool->data+at);
+   if(length<=65535)return 13;
+  }
+  if(length>text->size-offset)return 13;
+  index[used++]=(transform_string1412){offset,length};
+  offset+=length;
+ }
+ if(offset!=text->size)return 13;
+ *count=used;
+ return 0;
+}
+unsigned msi8_visit_transform_table1412(const char *storage,const msi8_table *schema,
+                                       msi8_transform_visit1412 visitor,void *context){
+ if(!storage||!schema||!visitor)return 87;
+ const uint8_t *entry=storage_entry8(root_entries8,storage,1,0);
+ if(!installer_storage_class1412(entry,0x82))return 13;
+ uint8_t *directory_index=storage_index8(entry);
+ msi8_blob rows=storage_stream8(directory_index,schema->name,1);
+ if(!rows.data){free8(directory_index);return 0;}
+ msi8_blob pool=storage_stream8(directory_index,"_StringPool",1);
+ msi8_blob text=storage_stream8(directory_index,"_StringData",1);
+ free8(directory_index);
+ unsigned status=13;
+ transform_string1412 *index=0;
+ if(pool.data&&pool.size>=4&&!(pool.size%4)&&pool.size/4<=65536&&text.data){
+  index=alloc8(pool.size/4*sizeof(*index));
+  status=index?0:8;
+ }
+ unsigned width=0,count=0,codepage=0;
+ if(!status)status=transform_string_index1412(&pool,&text,index,&width,&count,&codepage);
+ for(unsigned at=0;!status&&at<rows.size;){
+  msi8_transform_row1412 row;
+  status=msi8_transform_row_read1412(schema,&rows,width,&at,&row);
+  if(status)break;
+  msi8_transform_text1412 strings[32]={0};
+  for(unsigned col=0;col<schema->columns;++col){
+   unsigned type=schema->column[col].type,id=row.value[col];
+   if(!(row.present&(UINT32_C(1)<<col))||!id||!(type&0x800)||
+      (type&~0x1000u)==0x900u)continue;
+   if(id>=count||!index[id].length){status=13;break;}
+   strings[col]=(msi8_transform_text1412){text.data+index[id].offset,index[id].length};
+  }
+  if(!status)status=visitor(context,&row,strings,codepage);
+ }
+ if(index)free8(index);
+ if(pool.data)free8(pool.data);
+ if(text.data)free8(text.data);
+ free8(rows.data);
+ return status;
+}
 #endif
 static unsigned column_width8(unsigned type){if(type&0x800)return 2;unsigned width=type&255;require8(width==2||width==4,"MSI column type is unsupported.");return width;}
 static unsigned value8(const msi8_table*t,unsigned row,unsigned column){

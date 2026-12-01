@@ -34,6 +34,12 @@ typedef struct {
 /* Decode one record using the destination schema and transform string ID width. */
 unsigned msi8_transform_row_read1412(const msi8_table*,const msi8_blob*,unsigned,
                                     unsigned*,msi8_transform_row1412*);
+typedef struct {const uint8_t *data;unsigned size;} msi8_transform_text1412;
+typedef unsigned (*msi8_transform_visit1412)(void*,const msi8_transform_row1412*,
+                                           const msi8_transform_text1412[32],unsigned);
+/* Text views are in the transform code page and valid only during the callback. */
+unsigned msi8_visit_transform_table1412(const char*,const msi8_table*,
+                                       msi8_transform_visit1412,void*);
 msi8_table msi8_table_open(const char*);
 const char *msi8_string(unsigned);
 const char *msi8_text(const msi8_table*,unsigned,unsigned);
