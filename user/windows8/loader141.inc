@@ -199,9 +199,7 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  unsigned index=0;while(index<MODULES141&&modules141[index].state)++index;if(index==MODULES141)fail8("The Windows module quota of 32 was reached.");
 #ifdef ENGINE_M14
  if(dependency_path_owned141(path)){
-  const char *ancestors[DEPTH1411];
-  unsigned budget=64;
-  unsigned failure=dependency_graph1411(path,ancestors,0,&budget);
+  unsigned failure=dependency_check1412(path);
   if(failure){
    print8("App dependency verification failed: ");print8(job8->product_root);
    print8(" image=");print8(name);print8(" error=");number8(failure);print8("\n");

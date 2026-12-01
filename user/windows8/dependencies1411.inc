@@ -2,6 +2,12 @@
 #include "version147.h"
 #define DEPTH1411 12u
 #define DEP_BYTES1411 2048u
+#define DEP_NODES1411 64u
+
+typedef struct {
+ unsigned count, remaining;
+ struct { char path[256]; unsigned machine; } nodes[DEP_NODES1411];
+} dependency_paths1412;
 
 static int dependency_read1411(void *context,uint64_t offset,void *out,unsigned bytes){
  int file=*(int *)context;
@@ -76,19 +82,35 @@ static void dependency_failure1412(const char *image,const char *leaf,unsigned m
  print8(" error=");number8(error);print8("\n");
 }
 
-static unsigned dependency_graph1411(const char *path,const char **ancestors,unsigned depth,unsigned *budget){
- if(depth==DEPTH1411||!*budget)return 1450;
- --*budget;
+static unsigned dependency_sidecar1411(const char *path,char sidecar[256],w8_file_info *info){
+ if(len8(path)+sizeof(".deps")>256)return 206;
+ copy8(sidecar,path,256);append8(sidecar,".deps",256);
+ int64_t status=(int64_t)sys8(W8_SYS_FILE_OP143,0,15,(uintptr_t)sidecar,(uintptr_t)info,0);
+ if(status==-2||status==-3)return 2;
+ if(status<0)return (unsigned)-status;
+ return info->kind!=1||info->size>DEP_BYTES1411?13:0;
+}
+
+static unsigned dependency_graph1411(const char *path,unsigned machine,const char **ancestors,
+                                     unsigned depth,dependency_paths1412 *visited){
+ if(depth==DEPTH1411||!visited->remaining)return 1450;
+ --visited->remaining;
  for(unsigned i=0;i<depth;++i)if(!case8(ancestors[i],path))return 1059;
+ const char *name=basename141(path);
+ for(unsigned i=0;i<visited->count;++i){
+  const char *previous=visited->nodes[i].path;
+  if(!case8(previous,path))return 0;
+  /* The loader cannot map the same module name from different folders. */
+  if(machine&&visited->nodes[i].machine==machine&&!case8(basename141(previous),name))return 14001;
+ }
+ unsigned index=visited->count++;
+ copy8(visited->nodes[index].path,path,sizeof(visited->nodes[index].path));
+ visited->nodes[index].machine=machine;
  ancestors[depth]=path;
  char sidecar[256];
- if(len8(path)+sizeof(".deps")>sizeof(sidecar))return 206;
- copy8(sidecar,path,sizeof(sidecar));append8(sidecar,".deps",sizeof(sidecar));
  w8_file_info info;
- int64_t stat=(int64_t)sys8(W8_SYS_FILE_OP143,0,15,(uintptr_t)sidecar,(uintptr_t)&info,0);
- if(stat==-2||stat==-3)return 0;
- if(stat<0)return (unsigned)-stat;
- if(info.kind!=1||info.size>DEP_BYTES1411)return 13;
+ unsigned probe=dependency_sidecar1411(path,sidecar,&info);
+ if(probe)return probe==2&&depth?0:probe;
  int file=open8(sidecar,0);
  if(file<0)return 5;
  char text[DEP_BYTES1411+5]={0};
@@ -125,10 +147,25 @@ static unsigned dependency_graph1411(const char *path,const char **ancestors,uns
     dependency_failure1412(path,leaf,machine,version,error);
     return error;
    }
-   error=dependency_graph1411(candidate,ancestors,depth+1,budget);
+   error=dependency_graph1411(candidate,machine,ancestors,depth+1,visited);
    if(error)return error;
   }
   line=next;
  }
  return 0;
+}
+
+static unsigned dependency_check1412(const char *path){
+ char sidecar[256];
+ w8_file_info info;
+ unsigned status=dependency_sidecar1411(path,sidecar,&info);
+ if(status)return status==2?0:status;
+ dependency_paths1412 *visited=alloc8(sizeof(*visited));
+ if(!visited)return 8;
+ visited->count=0;
+ visited->remaining=DEP_NODES1411;
+ const char *ancestors[DEPTH1411];
+ status=dependency_graph1411(path,0,ancestors,0,visited);
+ free8(visited);
+ return status;
 }
