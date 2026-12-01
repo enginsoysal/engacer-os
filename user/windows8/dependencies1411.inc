@@ -6,7 +6,7 @@
 
 typedef struct {
  unsigned count, remaining, search_flags;
- struct { char path[256]; unsigned machine; } nodes[DEP_NODES1411];
+ struct { char path[256]; unsigned machine, version[4]; } nodes[DEP_NODES1411];
 } dependency_paths1412;
 
 static int dependency_read1411(void *context,uint64_t offset,void *out,unsigned bytes){
@@ -99,7 +99,7 @@ static unsigned dependency_sidecar1411(const char *path,char sidecar[256],w8_fil
 }
 
 static unsigned dependency_graph1411(const char *path,unsigned machine,const char **ancestors,
-                                     unsigned depth,dependency_paths1412 *visited){
+                                     unsigned depth,const unsigned required_version[4],dependency_paths1412 *visited){
  if(depth==DEPTH1411||!visited->remaining)return 1450;
  --visited->remaining;
  for(unsigned i=0;i<depth;++i)if(!case8(ancestors[i],path))return 1059;
@@ -113,6 +113,8 @@ static unsigned dependency_graph1411(const char *path,unsigned machine,const cha
  unsigned index=visited->count++;
  copy8(visited->nodes[index].path,path,sizeof(visited->nodes[index].path));
  visited->nodes[index].machine=machine;
+ if(required_version)
+  for(unsigned i=0;i<4;++i)visited->nodes[index].version[i]=required_version[i];
  ancestors[depth]=path;
  char sidecar[256];
  w8_file_info info;
@@ -157,9 +159,8 @@ static unsigned dependency_graph1411(const char *path,unsigned machine,const cha
     dependency_failure1412(path,leaf,machine,version,error);
     return error;
    }
-   error=dependency_graph1411(candidate,machine,ancestors,depth+1,visited);
+   error=dependency_graph1411(candidate,machine,ancestors,depth+1,version,visited);
    if(error)return error;
-   dependency_resolution1412(leaf,machine,version);
   }
   line=next;
  }
@@ -177,7 +178,10 @@ static unsigned dependency_check1412(const char *path,unsigned search_flags){
  visited->remaining=DEP_NODES1411;
  visited->search_flags=search_flags;
  const char *ancestors[DEPTH1411];
- status=dependency_graph1411(path,0,ancestors,0,visited);
+ status=dependency_graph1411(path,0,ancestors,0,0,visited);
+ if(!status)for(unsigned i=1;i<visited->count;++i)
+  dependency_resolution1412(basename141(visited->nodes[i].path),
+                            visited->nodes[i].machine,visited->nodes[i].version);
  free8(visited);
  return status;
 }

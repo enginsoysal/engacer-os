@@ -7,12 +7,14 @@ ROOT = Path(__file__).resolve().parents[2]
 source = (ROOT / "user/windows8/dependencies1411.inc").read_text(encoding="utf-8")
 limits = source[source.index("#define DEPTH1411"):source.index("static int dependency_read1411")]
 parse = source[source.index("static unsigned dependency_spec1411"):source.index("static void dependency_failure1412")]
-graph = source[source.index("static unsigned dependency_sidecar1411"):
-               source.index("static unsigned dependency_check1412")]
+graph = source[source.index("static unsigned dependency_sidecar1411"):]
 fixture = r'''
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#define alloc8 malloc
+#define free8 free
 #include <string.h>
 #ifdef _WIN32
 #define strcasecmp _stricmp
@@ -25,7 +27,7 @@ fixture = r'''
 typedef struct { unsigned kind, size; } w8_file_info;
 static const char *root_sidecar, *left_sidecar, *right_sidecar;
 static const char *opened;
-static unsigned failures, opened_sidecars, split_folders;
+static unsigned failures, opened_sidecars, split_folders, resolutions;
 static const char *sidecar(const char *path) {
     if (!strcmp(path, APP "/start.exe.deps")) return root_sidecar;
     if (!strcmp(path, APP "/a.dll.deps") || !strcmp(path, APP "/System/System32/a.dll.deps")) return left_sidecar;
@@ -82,38 +84,37 @@ static void dependency_failure1412(const char *image, const char *leaf, unsigned
 }
 static void dependency_resolution1412(const char *leaf, unsigned machine, const unsigned expected[4]) {
     assert(leaf && machine && expected[0] == 1);
+    ++resolutions;
 }
 '''
 checks = r'''
 static unsigned verify_flags(unsigned flags) {
-    const char *ancestors[DEPTH1411];
-    dependency_paths1412 paths = {.remaining = DEP_NODES1411, .search_flags = flags};
-    opened_sidecars = failures = 0;
-    return dependency_graph1411(APP "/start.exe", 0, ancestors, 0, &paths);
+    opened_sidecars = failures = resolutions = 0;
+    return dependency_check1412(APP "/start.exe", flags);
 }
 static unsigned verify(void) { return verify_flags(0); }
 int main(void) {
     root_sidecar = "x64 1.2.3.4 a.dll\nx64 1.2.3.4 b.dll\n";
     left_sidecar = "x64 1.2.3.4 shared.dll\n";
     right_sidecar = "x64 1.2.3.4 shared.dll\n";
-    assert(!verify() && opened_sidecars == 3 && !failures);
+    assert(!verify() && opened_sidecars == 3 && !failures && resolutions == 3);
     split_folders = 1;
-    assert(verify() == 14001 && !failures);
+    assert(verify() == 14001 && !failures && !resolutions);
     assert(verify_flags(0x100u) == 126 && failures == 1);
     right_sidecar = "x86 1.2.3.4 shared.dll\n";
     assert(!verify() && !failures);
     split_folders = 0;
     root_sidecar = "x64 1.2.3.4 a.dll\nx64 1.2.3.4 a.dll\n";
-    assert(!verify() && opened_sidecars == 2 && !failures);
+    assert(!verify() && opened_sidecars == 2 && !failures && resolutions == 2);
     root_sidecar = "x64 1.2.3.4 a.dll\n";
     left_sidecar = "x64 1.2.3.4 start.exe\n";
     assert(verify() == 1059 && !failures);
     left_sidecar = "?x64 1.2.3.4 missing.dll\n";
     assert(!verify() && !failures);
     left_sidecar = "x64 1.2.3.4 missing.dll\n";
-    assert(verify() == 126 && failures == 1);
+    assert(verify() == 126 && failures == 1 && !resolutions);
     left_sidecar = "x64 1.2.3.5 shared.dll\n";
-    assert(verify() == 1150 && failures == 1);
+    assert(verify() == 1150 && failures == 1 && !resolutions);
     puts("Dependency graph traversal passed for shared nodes, architecture-specific conflicts, cycles and required components");
     return 0;
 }
