@@ -1,4 +1,5 @@
 """Seed an interrupted legacy registry migration on an owned stopped disk."""
+import argparse
 import ctypes
 import hashlib
 import json
@@ -12,7 +13,6 @@ import replay7
 from private1410_native import A, B
 
 ROOT = Path(__file__).resolve().parents[2]
-TEST_ROOT = ROOT / "build/m14-native/stage10"
 USER = "/Users/Owner"
 PRIVATE = B + "/.Engacer/Registry"
 STAGE = B + "/.Engacer/Migration"
@@ -60,8 +60,12 @@ def ensure(mounted, path):
 
 
 def main():
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE10"),
-                             ("m14stage7", "m14stage10")]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
+    stage = parser.parse_args().stage
+    test_root = ROOT / f"build/m14-native/stage{stage}"
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{stage}"),
+                             ("m14stage7", f"m14stage{stage}")]
     loader = replay7.ReplayLoader()
     sys.meta_path.insert(0, loader)
     try:
@@ -69,12 +73,12 @@ def main():
         from fixture1 import library
 
         meta = json.loads(ui.manifest_path12().read_text())
-        earlier = json.loads((TEST_ROOT / "private-ab/results.json").read_text())
+        earlier = json.loads((test_root / "private-ab/results.json").read_text())
         assert earlier["passed"] and earlier["build_id"] == meta["build_id"]
-        source = Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m1410-private-ab" / earlier["owned_fixture"] / "owned.img"
-        work, disk, _ = clone(ui, source, "m1410-migration")
+        source = Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m14{stage}-private-ab" / earlier["owned_fixture"] / "owned.img"
+        work, disk, _ = clone(ui, source, f"m14{stage}-migration")
         lib = library(["remove"])
-        out = TEST_ROOT / "migration"
+        out = test_root / "migration"
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         report = {"passed": False, "build_id": meta["build_id"],
@@ -100,8 +104,13 @@ def main():
                 rival[72:104] = hashlib.sha256(rival[:72] + bytes(32) + rival[104:]).digest()
                 volume.put(A + "/product.bin", bytes(rival))
                 original = {}
+                paths = {entry.path.decode() for entry in volume.volume.entries if entry.kind == 1}
                 for index, (suffix, payload, _) in enumerate(selected):
-                    record = read(volume, PRIVATE + "/" + suffix)
+                    key, value = suffix.rsplit("/v", 1)
+                    registry_key = PRIVATE + "/" + key
+                    value_path = (registry_key + "." + value[:29] if registry_key in paths
+                                  else registry_key + "/v" + value)
+                    record = read(volume, value_path)
                     assert record[1552:] == payload
                     principal, tail = suffix.split("/", 1)
                     legacy = "/Data/Windows/" + principal + "/Registry/" + tail
