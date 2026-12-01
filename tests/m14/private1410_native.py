@@ -133,7 +133,17 @@ def main():
             volume = StoppedDisk(disk, disk_lib)
             try:
                 records = {e.path.decode(): e for e in volume.volume.entries if e.kind == 1}
+                footprint = {}
+                extents = []
                 for root, marker in [(A, "A"), (B, "B")]:
+                    owned = [entry for path, entry in records.items() if path.startswith(root + "/")]
+                    blocks = [(entry.size + 4095) // 4096 for entry in owned]
+                    footprint[marker] = {
+                        "files": len(owned),
+                        "logical_bytes": sum(entry.size for entry in owned),
+                        "allocated_bytes": sum(blocks) * 4096,
+                    }
+                    extents.extend((entry.first, entry.first + count) for entry, count in zip(owned, blocks) if count)
                     paths = [root + DLL, root + "/.Engacer/Temp/" + owner + "/bundle-test.bin",
                              root + "/.Engacer/Registry/" + owner + "/k" + key + "/v" + value]
                     contents = []
@@ -148,6 +158,9 @@ def main():
                                                  "dll_sha256": hashlib.sha256(contents[0]).hexdigest()}
                 blocks = [block for result in report["backing"].values() for block in result["first_blocks"]]
                 assert len(set(blocks)) == len(blocks)
+                extents.sort()
+                assert all(left[1] <= right[0] for left, right in zip(extents, extents[1:]))
+                report["bundle_footprint"] = footprint
             finally:
                 volume.close()
             report["passed"] = True
