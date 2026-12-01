@@ -1,4 +1,4 @@
-/* Interrupt the exact volume operation that publishes a migrated registry. */
+/* Interrupt atomic publication of migrated registry and maintenance files. */
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,14 +54,18 @@ static void check1410(v6_volume *volume,const char *path,const char *value){
  assert(v6_read(volume,path,0,bytes,sizeof(bytes),&read)==V6_OK);
  assert(read==strlen(value)&&!memcmp(bytes,value,read));
 }
-static void publication1410(v6_volume *volume){
+static unsigned publish1410(v6_volume *volume,unsigned maintenance){
+ return maintenance?v6_overlay_tree1410(volume,STAGED,BUNDLE):
+                    v6_move_tree11(volume,STAGED,VISIBLE,0);
+}
+static void publication1410(v6_volume *volume,unsigned maintenance){
  assert(v6_verify(volume,STAGED "/value")==V6_NOTFOUND);
- check1410(volume,VISIBLE "/value","owned");
- check1410(volume,VISIBLE "/receipt","verified");
+ check1410(volume,maintenance?BUNDLE "/value":VISIBLE "/value","owned");
+ check1410(volume,maintenance?BUNDLE "/receipt":VISIBLE "/receipt","verified");
  check1410(volume,OLD "/value","legacy");
 }
 
-int main(void){
+static void exercise1410(unsigned maintenance){
  const size_t size=(size_t)BLOCKS*PAGE;
  disk1410 disk={.bytes=calloc(BLOCKS,PAGE)};
  unsigned char *initial=malloc(size);
@@ -73,35 +77,42 @@ int main(void){
  assert(v6_mkdir(volume,BUNDLE)==V6_OK);
  assert(v6_mkdir(volume,STAGED)==V6_OK);
  assert(v6_mkdir(volume,OLD)==V6_OK);
+ if(maintenance)put1410(volume,BUNDLE "/value","old-version");
  put1410(volume,STAGED "/value","owned");
  put1410(volume,STAGED "/receipt","verified");
  put1410(volume,OLD "/value","legacy");
  memcpy(initial,disk.bytes,size);
  disk.calls=0;
- assert(v6_move_tree11(volume,STAGED,VISIBLE,0)==V6_OK);
+ assert(publish1410(volume,maintenance)==V6_OK);
  unsigned boundaries=disk.calls;
  assert(boundaries>2);
- publication1410(volume);
+ publication1410(volume,maintenance);
 
  for(unsigned torn=0;torn<=1;++torn)for(unsigned operation=1;operation<=boundaries;++operation){
   memcpy(disk.bytes,initial,size);
   attach1410(volume,&disk);
   assert(v6_mount(volume)==V6_OK);
   disk.calls=0;disk.fail=operation;disk.torn=torn;
-  assert(v6_move_tree11(volume,STAGED,VISIBLE,0)!=V6_OK);
+  assert(publish1410(volume,maintenance)!=V6_OK);
 
   disk.fail=0;
   attach1410(volume,&disk);
   assert(v6_mount(volume)==V6_OK);
   check1410(volume,OLD "/value","legacy");
-  if(v6_verify(volume,VISIBLE "/receipt")==V6_NOTFOUND){
-   assert(v6_verify(volume,VISIBLE "/value")==V6_NOTFOUND);
+  if(v6_verify(volume,maintenance?BUNDLE "/receipt":VISIBLE "/receipt")==V6_NOTFOUND){
+   if(maintenance)check1410(volume,BUNDLE "/value","old-version");
+   else assert(v6_verify(volume,VISIBLE "/value")==V6_NOTFOUND);
    check1410(volume,STAGED "/value","owned");
    check1410(volume,STAGED "/receipt","verified");
-   assert(v6_move_tree11(volume,STAGED,VISIBLE,0)==V6_OK);
+   assert(publish1410(volume,maintenance)==V6_OK);
   }
-  publication1410(volume);
+  publication1410(volume,maintenance);
  }
  free(volume);free(initial);free(disk.bytes);
+}
+
+int main(void){
+ exercise1410(0);
+ exercise1410(1);
  return 0;
 }
