@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "build_id": "89fe294fa51eea51990f0f5beb6cdad3",
+  "source_commit": "d66052d50dc5ea9ef29b8d0cd9f1108f4f3dc348",
+  "iso_sha256": "66d6ae7a2bd67a5bfa44087454f8c67b510f1efd4ce3611a2f1ce0932ac6389b",
+  "clone": {
+    "source_sha256": "b284f3ed89140fa0f72602bd7ce97d62b43b4f918e1ed02df92cbb013f9c653b",
+    "clone_sha256": "b284f3ed89140fa0f72602bd7ce97d62b43b4f918e1ed02df92cbb013f9c653b",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "ui-only.msi": "b23a5748f7cf4f939b840b3bf95600ec459af742a42ac3cd398bba909b60f109",
+    "scheduled-action.msi": "362429201a5a3b07dc7c1038b10511f96c30c79d22ba483075a4f91ab6a550f8"
+  },
+  "scheduled_action_refusal": "MSI requires an execute-sequence custom action that is not implemented.",
+  "refused_without_disk_changes": true,
+  "package_with_ui_only_action_installed": true,
+  "scope": "Native QEMU admission using two local MSI fixtures derived from the bundled 7-Zip MSI. Both fixtures contain the same unsupported custom action. One schedules it solely in InstallUISequence and installs successfully. The other schedules it in InstallExecuteSequence and is refused during review."
+}
