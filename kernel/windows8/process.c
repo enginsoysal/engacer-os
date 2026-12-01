@@ -491,6 +491,9 @@ static unsigned valid_dependency_request1412(const w8_dependency_request1412 *re
  return request->error&&valid_dependency_component1412(request);
 }
 
+static unsigned app_owner_root1412(const private_space142 *space,char root[256]){
+ return win_product_make147(root,256,space->app_id1410);
+}
 static void dependency_record_path1412(char path[256],const char *root){
  copy8(path,root,256);
  path_append143(path,W8_DEPENDENCY_RECORD1412,256);
@@ -500,7 +503,7 @@ static unsigned save_dependency_request1412(const private_space142 *space){
  if(!root_info142->dependency1412.error||!space->app_generation1410||
     space->app_generation1410!=root_info142->dependency_generation1412||
     !equal8(space->named_owner1410,root_info142->dependency_owner1412))return V6_OK;
- const char *root=space->input.product_root;
+ char root[256];if(!app_owner_root1412(space,root))return V6_INVALID;
  const v6_entry *bundle=find8(root);
  if(!bundle||bundle->kind!=2)return V6_NOTFOUND;
  char path[256];dependency_record_path1412(path,root);
@@ -725,9 +728,12 @@ void w8_pump(void){
   if(!code&&!slot&&input8.command==W8_RUN&&
      spaces142[slot]->dependency_resolution1412==DEPENDENCY_MATCHED1412&&
      !root_info142->dependency1412.error){
-   char path[256];dependency_record_path1412(path,input8.product_root);
-   if(find8(path)&&v6_remove(m6_volume(),path))
+   char root[256],path[256];
+   if(app_owner_root1412(spaces142[slot],root)){
+    dependency_record_path1412(path,root);
+    if(find8(path)&&v6_remove(m6_volume(),path))
     output8("Could not clear the resolved dependency request.\n",sizeof("Could not clear the resolved dependency request.\n")-1);
+   }
   }
   if(code&&maintenance_authority1410()&&rollback8()){
    copy8(info8.message,"Maintenance stopped. Temporary files remain; retry maintenance to clear them.",
@@ -816,7 +822,8 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
   if(active_space142||request.error||!valid_dependency_component1412(&request))return -87;
   if(space->dependency_resolution1412!=DEPENDENCY_UNCHECKED1412)return 0;
   w8_dependency_request1412 saved;
-  unsigned status=w8_saved_dependency1412(input8.product_root,input8.user_root,&saved);
+  char root[256];if(!app_owner_root1412(space,root))return -87;
+  unsigned status=w8_saved_dependency1412(root,input8.user_root,&saved);
   if(status==V6_NOTFOUND)space->dependency_resolution1412=DEPENDENCY_ABSENT1412;
   else if(!status&&request.machine==saved.machine&&equal8(request.component,saved.component)&&
           !memcmp(request.version,saved.version,sizeof(request.version)))

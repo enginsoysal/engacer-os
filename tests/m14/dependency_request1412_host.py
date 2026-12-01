@@ -89,6 +89,7 @@ static unsigned exact8(const char *path,uint64_t offset,void *out,unsigned bytes
 """ + source[start:end] + files[remove_start:remove_end] + r"""
 int main(void){
     private_space142 app={.app_generation1410=1,.input={ROOT}};
+    app.input.product_root=ROOT "/Dependencies/{23170F69-40C1-2702-2606-000001000001}";
     init_app_owner1410(&app,ROOT,USER);
     w8_dependency_request1412 request;
     assert(w8_saved_dependency1412(ROOT,USER,&request)==V6_NOTFOUND);
