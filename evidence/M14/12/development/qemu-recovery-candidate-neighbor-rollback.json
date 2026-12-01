@@ -1,0 +1,12 @@
+{
+  "build_id": "e0909be9e0226323bfb31d56d411c581",
+  "iso_sha256": "45d675595d89bbc73d001152f6714001b0b9a3a5af72fde6750a15199f6accb2",
+  "source_commit": "6579e0171808621956a771bc05c33ab162b209a1",
+  "fixture_sha256": "922f3c92170c58c403b083e588213d5d57c991865da04925539deaca12665b83",
+  "neighbor_files": 241,
+  "neighbor_activated": true,
+  "neighbor_inventory_sha256": "c7f84b013e76896298c9c70d10ebde9c2a196658b6260779afc5480453b1bce2",
+  "passed": true,
+  "preserved_document_sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4",
+  "observer_sha256": "8e09952a5a24aff06a57fb60b3bd491d665bda0bb7e9e83629775e051deeb9fc"
+}
