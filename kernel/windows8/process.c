@@ -821,6 +821,39 @@ static int64_t virtual_lock1411(uint64_t base,uint64_t bytes,unsigned unlock){
  return 0;
 }
 #ifdef ENGINE_M14
+/* Resolve a DLL only from a published package inside this app's bundle. */
+static int64_t dependency_library1412(uint64_t address,uint64_t output){
+ const private_space142 *space=spaces142[active_space142];
+ if(input8.command!=W8_RUN||installer_authority147()||!space->app_generation1410)return -5;
+ char name[64],owner[256];
+ if(string8(address,name,sizeof(name))||!win_tx_relative147(name,'/')||
+    !app_owner_root1412(space,owner))return -87;
+ for(const char *p=name;*p;++p)if(*p=='/')return -87;
+ const unsigned owner_bytes=length8(owner),dir_bytes=sizeof(WIN_COMPONENT_DIR1412)-1;
+ const unsigned root_bytes=owner_bytes+dir_bytes+38;
+ const v6_volume *volume=m6_volume();
+ const char *selected=0;
+ for(unsigned i=0;i<V6_ENTRIES;++i){
+  const v6_entry *entry=volume->entries+i;
+  if(entry->kind!=1||length8(entry->path)<=root_bytes||entry->path[root_bytes]!='/'||
+     memcmp(entry->path,owner,owner_bytes)||memcmp(entry->path+owner_bytes,WIN_COMPONENT_DIR1412,dir_bytes)||
+     !win_tx_equal147(entry->path+root_bytes+1,name))continue;
+  char root[256],journal[256],app[39];
+  memcpy(root,entry->path,root_bytes);root[root_bytes]=0;
+  if(!win_component_owner1412(root,app,0))continue;
+  copy8(journal,root,sizeof(journal));path_append143(journal,"/product.bin",sizeof(journal));
+  const v6_entry *record=find8(journal);
+  win_tx_header147 header;
+  if(!record||record->kind!=1||record->size<sizeof(header)||record->size>WIN_TX_LIMIT147||
+     exact8(journal,0,&header,sizeof(header))||!win_tx_header_shape147(&header,(unsigned)record->size)||
+     !win_tx_bound147(&header,root,input8.user_root,0)||
+     !win_tx_generation147(&header,space->app_generation1410)||v6_verify(m6_volume(),journal))continue;
+  if(selected)return -183;
+  selected=entry->path;
+ }
+ if(!selected)return -2;
+ return user8(output,(void *)selected,length8(selected)+1,1)?-998:0;
+}
 static int64_t dependency_request1412(uint64_t address,unsigned resolved){
  if(!foreground_space1411(active_space142)||input8.command!=W8_RUN||
     installer_authority147())return -5;
@@ -861,7 +894,9 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_ALIAS147:return alias_set147(a,b,c,d,e);
  case W8_SYS_STREAM147:return stream_call147(a,b,c,d,e);
  case W8_SYS_MAINTAIN1410:return b||c||d||e?-87:maintain_call1410(a);
- case W8_SYS_DEPENDENCY1412:return b>W8_DEPENDENCY_VERIFIED1412||c||d||e?-87:dependency_request1412(a,(unsigned)b);
+ case W8_SYS_DEPENDENCY1412:
+  if(b==W8_DEPENDENCY_LIBRARY1412)return !c||d||e?-87:dependency_library1412(a,c);
+  return b>W8_DEPENDENCY_VERIFIED1412||c||d||e?-87:dependency_request1412(a,(unsigned)b);
 #endif
  case W8_SYS_PATH143:return e?-87:path_syscall143(a,b,c,d);
  case W8_SYS_REGISTRY143:return c||d||e?-87:registry_syscall143(a,b);

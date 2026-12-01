@@ -46,11 +46,15 @@ def main():
     mode.add_argument("--original-msi", type=Path, help="Verify an unchanged package through native review and install")
     parser.add_argument("--dependency-install", action="store_true",
                         help="Install an MSI under an explicitly chosen installed app")
+    parser.add_argument("--dependency-library", action="store_true",
+                        help="Load an installed dependency DLL through the app-local search")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
     if args.dependency_install and (not args.environment or args.resume_publication):
         parser.error("--dependency-install requires --environment without --resume-publication")
+    if args.dependency_library and not args.dependency_install:
+        parser.error("--dependency-library requires --dependency-install")
     if args.resume_publication and not args.environment:
         parser.error("--resume-publication requires --environment")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
@@ -68,7 +72,7 @@ def main():
     if args.environment:
         from msi_environment1412_fixture import build, build_probe
         source_name = build(out / "private-environment.msi", dependency=args.dependency_install).name
-        probe = build_probe(out)
+        probe = build_probe(out, library=args.dependency_library)
         sources = {source_name: out / source_name}
     elif args.original_msi:
         source_name = args.original_msi.name
@@ -242,7 +246,8 @@ def main():
         if args.dependency_install:
             journal = ui.s.s.document(disk, component + "/product.bin", 1024 * 1024)
             assert journal[928:966].decode() == PRODUCT.rsplit("/", 1)[-1]
-            report.update(owner_bound_dependency_installed=True, component_root=component)
+            report.update(owner_bound_dependency_installed=True, component_root=component,
+                          installed_dependency_dll_loaded=args.dependency_library)
     else:
         report.update(scheduled_action_refusal=message, refused_without_disk_changes=True,
                       package_with_ui_only_action_installed=True)

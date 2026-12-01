@@ -44,7 +44,7 @@ def build(output, *, dependency=False):
 
 
 
-def build_probe(out):
+def build_probe(out, *, library=False):
     import sys
     sys.path.insert(0, str(ROOT / "tools/build"))
     from m1 import command, pinned_tools
@@ -58,6 +58,10 @@ __declspec(dllimport) unsigned GetEnvironmentVariableW(const W *, W *, unsigned)
 __declspec(dllimport) uint64_t GetStdHandle(unsigned);
 __declspec(dllimport) int WriteFile(uint64_t,const void *,unsigned,unsigned *,void *);
 __declspec(dllimport) void ExitProcess(unsigned);
+#ifdef TEST_DEPENDENCY_LIBRARY
+__declspec(dllimport) uint64_t LoadLibraryExW(const W *, uint64_t, unsigned);
+__declspec(dllimport) void *GetProcAddress(uint64_t,const char *);
+#endif
 static void check(const W *name,const W *expected,unsigned code){
  W value[64];unsigned count=0;
  while(expected[count])++count;
@@ -68,6 +72,10 @@ void entry(void){
  check(L"EngacerBundleVariable",L"msi-user-value",71);
  check(L"EngacerBundlePath",L"app-tail",72);
  check(L"EngacerBundlePrefix",L"app-head",73);
+#ifdef TEST_DEPENDENCY_LIBRARY
+ uint64_t module=LoadLibraryExW(L"7z.dll",0,0x800);
+ if(!module||!GetProcAddress(module,"CreateObject"))ExitProcess(75);
+#endif
  static const char message[]="M1412_MSI_PRIVATE_ENVIRONMENT_PASS\n";
  static const char *volatile relocated=message;
  unsigned written=0;
@@ -76,12 +84,13 @@ void entry(void){
 }
 ''', encoding="ascii")
     definition = out / "environment-reader.def"
-    definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nGetEnvironmentVariableW\nGetStdHandle\nWriteFile\nExitProcess\n",
+    definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nGetEnvironmentVariableW\nGetStdHandle\nWriteFile\nExitProcess\nLoadLibraryExW\nGetProcAddress\n",
                           encoding="ascii")
     lib, obj, exe = (source.with_suffix(ext) for ext in (".lib", ".obj", ".exe"))
     command([tools["lld-link"], "/lib", "/machine:x64", f"/def:{definition}", f"/out:{lib}"])
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-ffreestanding", "-fno-builtin",
-             "-fno-stack-protector", "-O2", "-c", source, "-o", obj])
+             "-fno-stack-protector", "-O2", *(["-DTEST_DEPENDENCY_LIBRARY"] if library else []),
+             "-c", source, "-o", obj])
     command([tools["lld-link"], "/nodefaultlib", "/subsystem:console", "/entry:entry", "/dynamicbase", "/fixed:no",
              "/timestamp:0", f"/out:{exe}", obj, lib])
     return exe

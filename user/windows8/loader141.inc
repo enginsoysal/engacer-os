@@ -38,7 +38,8 @@ static unsigned system_candidate141(const char *name,char *path){
  copy8(directory,job8->product_root,sizeof(directory));
  if(len8(directory)+sizeof("/System/System32")>sizeof(directory))return 0;
  append8(directory,"/System/System32",sizeof(directory));
- return candidate141(directory,name,path);
+ if(candidate141(directory,name,path))return 1;
+ return sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)name,W8_DEPENDENCY_LIBRARY1412,(uintptr_t)path,0,0)==0;
 }
 static struct {uint64_t cookie;char path[256];} dll_directories1411[8];
 static uint64_t dll_directory_sequence1411;

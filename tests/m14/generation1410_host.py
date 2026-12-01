@@ -124,6 +124,10 @@ int main(void) {
     assert(install_admission(W8_INSTALL, root, user) == V6_EXISTS);
     assert(install_admission(W8_REPAIR1410, root, user) == V6_OK);
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
+    w8_install_target1412 dependency;
+    assert(!w8_capture_install_target1412(W8_INSTALL, root, user, &dependency));
+    assert(w8_install_target_current1412(W8_INSTALL, root, user, &dependency));
+    assert(!w8_install_target_current1412(W8_INSTALL, root, "/Users/Other", &dependency));
     assert(!w8_capture_install_target1412(W8_REMOVE, root, user, &target));
     assert(w8_install_target_current1412(W8_REMOVE, root, user, &target));
     assert(!w8_install_target_current1412(W8_REMOVE, WIN_PRODUCT_BASE147 "{other}", user, &target));
@@ -137,6 +141,7 @@ int main(void) {
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
     fail_write = 0;
     assert(!app_generation1410(root, 1, &epoch) && epoch == 2);
+    assert(!w8_install_target_current1412(W8_INSTALL, root, user, &dependency));
     assert(!w8_install_target_current1412(W8_REMOVE, root, user, &target));
     assert(!w8_capture_install_target1412(W8_REMOVE, root, user, &target));
     assert(w8_install_target_current1412(W8_REMOVE, root, user, &target));
