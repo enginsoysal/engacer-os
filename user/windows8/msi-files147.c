@@ -86,6 +86,31 @@ unsigned msif_stage_appx1412(const appx_install_plan1412*plan,msij147*journal,
  }
  return status?status:files==plan->files?0:13;
 }
+unsigned msif_promote_appx1412(const msij147*journal){
+ if(!journal||!win_tx_validate147(journal->data,journal->bytes)||job8->command!=W8_INSTALL)return 87;
+ for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){
+  const win_tx_record147 *record=(const void*)(journal->data+at);
+  const win_tx_file147 *file=(const void*)(record+1);
+  at+=record->bytes;
+  if(record->type!=WIN_TX_FILE147||file->flags!=WIN_TX_PAYLOAD147)continue;
+  char staged[256],target[256],tail[257]="/";
+  append8(tail,file->path,sizeof(tail));
+  unsigned status=make_path147(target,job8->product_root,tail);
+  if(!status)status=make_path147(staged,job8->product_root,"/.EngacerMSI/stage");
+  if(status||len8(staged)+len8(tail)>=sizeof(staged))return status?status:206;
+  append8(staged,tail,sizeof(staged));
+  unsigned parent=len8(target);
+  while(parent&&target[parent-1]!='/')--parent;
+  if(!parent)return 87;
+  target[parent-1]=0;
+  status=msif_directory147(target);
+  target[parent-1]='/';
+  if(status)return status;
+  int64_t moved=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)staged,(uintptr_t)target,2,0,0);
+  if(moved<0)return (unsigned)-moved;
+ }
+ return 0;
+}
 unsigned msif_hash147(const char*path,uint64_t bytes,uint8_t hash[32]){
  w8_file_info info;if(stat8(path,&info)||info.kind!=1||info.size!=bytes)return 2;
  int handle=open8(path,0);if(handle<0)return 5;uint8_t buffer[4096];engine_sha256_context context;engine_sha256_init(&context);unsigned status=0,blocks=0;

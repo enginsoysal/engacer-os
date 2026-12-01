@@ -215,7 +215,7 @@ static void review_capture147(application*a,const w8_info*i){
  win_review147*r=&a->msi147;if(!r->waiting)return;
  if(i->job_id147!=r->job){r->waiting=r->ready=0;notice(a,"Another task replaced this review. Review the installer again.");return;}
  if(i->state==1)return;r->waiting=0;r->ready=0;
- if(windows_appx_extension1412(ui12_file_extension(file_basename11(a->path)))){
+ if(windows_appx_extension1412(ui12_file_extension(file_basename11(a->path)))&&!(i->profile147&W8_PROFILE_APPX1412)){
   notice(a,review_source147(a)&&i->message[0]?i->message:"The package changed during review. Review it again.");
   return;
  }
@@ -225,7 +225,7 @@ static void review_capture147(application*a,const w8_info*i){
  memcpy(r->digest,i->source_sha147,32);r->profile=i->profile147;r->files=i->files;r->total_bytes=i->total_bytes;
  r->registry=i->registry147;r->shortcuts=i->shortcuts147;r->features=i->features147;
  copy(r->product,i->product,sizeof(r->product));copy(r->version,i->version,sizeof(r->version));copy(r->publisher,i->publisher,sizeof(r->publisher));copy(r->code,i->code,sizeof(r->code));r->ready=1;
- notice(a,r->profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148)?"Installer reviewed. You can now confirm installation.":"Installer reviewed. Installation of this package is not enabled yet; no files were installed.");
+ notice(a,r->profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412)?"Installer reviewed. You can now confirm installation.":"Installer reviewed. Installation of this package is not enabled yet; no files were installed.");
 }
 static void init_windows8(application*app,uint64_t token){
  unsigned supplied=app->path[0]!=0;memset(&app->msi147,0,sizeof(app->msi147));if(!supplied)root_path(app->path,"Downloads/7z2606-x64.msi");else if(!windows_choose_source147(app,app->path)){app->msi147.selected=1;notice(app,"Choose an available installer in your folders, then review it before installing.");}app->number=0;app->offset=0;app->entered=0;
@@ -323,7 +323,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
       (record.state==EXE148_REMOVING||record.state==EXE148_INSTALL_VERIFIED1412))
     button(token,x,actions,166,record.state==EXE148_REMOVING?"Finish removal":"Finish installation",EXE_FINISH_REMOVE1412,1);
    else ui73_fit(x,actions+10,160,"Inspection required",1,ink());
-  }else if(installed||(legacy&&(!app->msi147.selected||app->msi147.selected==1))||recovering||(app->msi147.selected==1&&app->msi147.ready&&(app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_EXE148))))button(token,x,actions,160,installed?(legacy?"Run 7-Zip console":component?"Remove dependency":"Remove app"):recovering?"Recover app":selecting_dependency?"Install dependency":"Install app",installed?(legacy?INFO8:REMOVE8):recovering?REMOVE8:INSTALL8,1);else ui73_fit(x,actions+10,160,"Review only",1,ink());
+  }else if(installed||(legacy&&(!app->msi147.selected||app->msi147.selected==1))||recovering||(app->msi147.selected==1&&app->msi147.ready&&(app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412))))button(token,x,actions,160,installed?(legacy?"Run 7-Zip console":component?"Remove dependency":"Remove app"):recovering?"Recover app":selecting_dependency?"Install dependency":"Install app",installed?(legacy?INFO8:REMOVE8):recovering?REMOVE8:INSTALL8,1);else ui73_fit(x,actions+10,160,"Review only",1,ink());
   button(token,x+174,actions,170,installed?(legacy?"Remove app":"Choose installer..."):"Review installer",installed?(legacy?REMOVE8:CHOOSE_MSI147):PREVIEW8,!legacy);
   button(token,x+358,actions,130,"Licenses",LICENSE8,0);button(token,x+736,actions,140,app->entered?"Hide details":"Details",DETAILS_MSI147,0);
   if(installed&&!legacy&&!component&&app->msi147.ready)button(token,x+502,actions,220,"Open app executable",RUN_PRODUCT1410,1);
@@ -499,7 +499,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   }
   invalidate(w->bounds);return 1;
  }
- if(command==INSTALL8&&app->msi147.selected&&(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148)))){notice(app,app->msi147.ready?"This package requires installer features that are not supported yet.":"Review this installer before installing.");invalidate(w->bounds);return 1;}
+ if(command==INSTALL8&&app->msi147.selected&&(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412)))){notice(app,app->msi147.ready?"This package requires installer features that are not supported yet.":"Review this installer before installing.");invalidate(w->bounds);return 1;}
  if(command==INSTALL8||command==REMOVE8){
   if(command==INSTALL8)app->number=1;
   else confirm_maintenance1412(app,W8_REMOVE,2);
@@ -562,9 +562,9 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
    r->source_size=e->size;r->source_first=e->first;r->source_crc=e->crc;
    result=w8_start(job,source,PRODUCT_ROOT8,user,arguments);if(!result){r->waiting=1;r->job=w8_current()->job_id147;}
   }else if(job==W8_INSTALL&&app->msi147.selected){
-   if(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148))){notice(app,"The reviewed installer is unavailable or changed. Review it again.");invalidate(w->bounds);return 1;}
+   if(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412))){notice(app,"The reviewed installer is unavailable or changed. Review it again.");invalidate(w->bounds);return 1;}
    if(dependency_review1412(app)){
-    if(app->msi147.profile&W8_PROFILE_EXE148){notice(app,"Choose a supported x64 MSI for this dependency.");invalidate(w->bounds);return 1;}
+    if(app->msi147.profile&(W8_PROFILE_EXE148|W8_PROFILE_APPX1412)){notice(app,"Choose a supported x64 MSI for this dependency.");invalidate(w->bounds);return 1;}
     result=w8_start_component1412(source,app->msi147.code,user,app->msi147.digest,&app->maintenance_target1412);
    }else result=w8_start_reviewed147(job,source,app->msi147.root,user,arguments,app->msi147.digest);
   }else if(job==W8_UPDATE1410){

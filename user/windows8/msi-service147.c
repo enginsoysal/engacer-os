@@ -454,7 +454,51 @@ static uint64_t appx_utc1412(void) {
  if(!time||!FileTimeToSystemTime(&time,utc))return 0;
  return ((((uint64_t)utc[0]*100+utc[1])*100+utc[3])*100+utc[4])*10000+utc[5]*100+utc[6];
 }
-static unsigned preview_appx1412(const char *path) {
+static void appx_version1412(const appx_identity1412 *identity,char version[32]){
+ unsigned out=0;
+ for(unsigned i=0;i<4;++i){
+  if(i)version[out++]='.';
+  char digits[5];
+  unsigned count=0,value=identity->version[i];
+  do{digits[count++]=(char)('0'+value%10);value/=10;}while(value);
+  while(count)version[out++]=digits[--count];
+ }
+ version[out]=0;
+}
+static unsigned install_appx1412(const appx_install_plan1412 *plan,const void *source,
+                                 unsigned bytes,void *payload,size_t capacity,
+                                 const uint8_t digest[32]){
+ const appx_identity1412 *identity=&plan->desktop.identity;
+ char root[256],alias[256]="C:\\Program Files\\",version[32];
+ if(!win_product_make147(root,sizeof(root),plan->desktop.code)||!equal8(root,job8->product_root)||
+    memcmp(digest,job8->source_sha147,32)||len8(identity->publisher)>=sizeof(job8->publisher))return 13;
+ append8(alias,identity->name,sizeof(alias));
+ appx_version1412(identity,version);
+ msij147 *journal=msij_create_bundle1412(root,plan->desktop.code,alias,identity->name,version,
+                                        identity->publisher,digest,"");
+ if(!journal)return 8;
+ char pending[256],ready[256],product[256];
+ service_path147(pending,"/.EngacerMSI/transaction.bin");
+ service_path147(ready,WIN_TX_READY1412);
+ service_path147(product,"/product.bin");
+ int64_t result=(int64_t)sys8(W8_SYS_ALIAS147,(uintptr_t)alias,0,0,0,0);
+ unsigned status=result<0?(unsigned)-result:0;
+ if(!status)status=msif_stage_appx1412(plan,journal,source,bytes,payload,capacity);
+ if(!status)status=msij_write147(journal,pending);
+ if(!status)status=msif_promote_appx1412(journal);
+ if(!status)status=msif_verify147(journal);
+ if(!status){
+  result=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)pending,(uintptr_t)ready,2,0,0);
+  if(result<0)status=(unsigned)-result;
+ }
+ if(!status){
+  result=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)ready,(uintptr_t)product,2,0,0);
+  if(result<0)status=(unsigned)-result;
+ }
+ msij_close147(journal);
+ return status;
+}
+static unsigned service_appx1412(const char *path) {
  progress8(2,"Reading the selected MSIX or AppX package.");
  void *source=0;
  unsigned bytes=load8(path,&source,WIN_MSI_SOURCE_MAX1412);
@@ -474,7 +518,9 @@ static unsigned preview_appx1412(const char *path) {
  }
  if(!status&&(!map_bytes||map_bytes>1024u*1024u||largest>WIN_MSI_SOURCE_MAX1412))status=13;
  appx_identity1412 identity;
- int signed_package=0;
+ int signed_package=0,planned=0;
+ appx_install_plan1412 plan;
+ uint8_t digest[32];
  if(!status){
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
   status=!map||!payload?8:appx_verify_package1412(source,bytes,map,map_bytes,payload,largest,&identity)?0:13;
@@ -493,13 +539,35 @@ static unsigned preview_appx1412(const char *path) {
     }
    }
   }
+  if(!status&&signed_package==2&&len8(identity.publisher)<sizeof(job8->publisher)){
+   planned=appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
+   if(planned)engine_sha256(source,bytes,digest);
+  }
+  if(!status&&job8->command==W8_INSTALL){
+   status=planned?install_appx1412(&plan,source,bytes,payload,largest,digest):50;
+   if(!status)progress8(100,"Installed and verified the private MSIX desktop application.");
+   else copy8(job8->message,"The private MSIX installation could not finish.",sizeof(job8->message));
+  }
   if(payload)free8(payload);
   if(map)free8(map);
  }
  free8(source);
+ if(job8->command==W8_INSTALL)return status;
  if(status){
   copy8(job8->message,signed_package<0?"MSIX/AppX review could not verify the publisher signature.":"MSIX/AppX review could not verify the x64 identity and payload block map.",sizeof(job8->message));
   return status;
+ }
+ if(planned){
+  char version[32];
+  appx_version1412(&identity,version);
+  job8->profile147=W8_PROFILE_APPX1412;
+  copy8(job8->product,identity.name,sizeof(job8->product));
+  copy8(job8->publisher,identity.publisher,sizeof(job8->publisher));
+  copy8(job8->version,version,sizeof(job8->version));
+  copy8(job8->code,plan.desktop.code,sizeof(job8->code));
+  memcpy(job8->source_sha147,digest,32);
+  job8->files=plan.files;
+  job8->total_bytes=plan.payload_bytes;
  }
  char message[192]="Reviewed x64 package: ";
  append8(message,identity.name,sizeof(message));
@@ -512,10 +580,10 @@ static unsigned preview_appx1412(const char *path) {
 }
 __declspec(dllexport) unsigned EngacerMsiRun147(void){
  if(job8->magic!=W8_MAGIC)exit8(87);if(job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE&&job8->command!=W8_REPAIR1410&&job8->command!=W8_UPDATE1410)fail8("This MSI operation is not supported.");
- if(job8->command==W8_PREVIEW){
+ if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL){
   unsigned length=len8(job8->source);
   if(length>=5&&(!case8(job8->source+length-5,".msix")||!case8(job8->source+length-5,".appx")))
-   return preview_appx1412(job8->source);
+   return service_appx1412(job8->source);
  }
  if(job8->command==W8_REMOVE){unsigned kept=0,status=msir_finish147(&kept);if(status!=2){if(status){print8("MSI final cleanup status: ");number8(status);print8("\n");copy8(job8->message,status==13?"The completion record needs inspection. Your saved files were kept. Open Details before retrying.":"Final removal cleanup could not finish. Its completion record and your files were kept; choose Recover / remove.",sizeof(job8->message));return status;}progress8(100,"Removal finished. Any saved application files remain in Documents > Recovered applications.");return 0;}}
  if(job8->command==W8_REMOVE){
