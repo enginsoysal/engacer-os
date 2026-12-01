@@ -94,6 +94,8 @@ typedef struct {msi8_table table;unsigned changes;} patch_table1412;
 typedef struct {
  msi8_transform_target1412 target;
  patch_table1412 *tables;
+ const msia_plan147 *installed;
+ const msij147 *journal;
  unsigned table_count;
 } patch_review_context1412;
 static unsigned patch_table_row1412(void *context,const msi8_transform_row1412 *row,
@@ -111,13 +113,14 @@ static int patch_verify_chunk1412(void *context,const cab147_file *member,unsign
  return 0;
 }
 static unsigned patch_members1412(const cab147_archive *archive,const msi8_table *files,
-                                   const msi8_table *patches){
+                                   const msi8_table *patches,const patch_review_context1412 *review){
  if(files->columns<4||!equal8(files->column[0].name,"File")||
     !equal8(files->column[3].name,"FileSize")||!(files->column[0].type&0x800)||
     (files->column[3].type&0x800))return 13;
  if(patches->rows&&(patches->columns<3||!equal8(patches->column[0].name,"File_")||
     !equal8(patches->column[2].name,"PatchSize")||!(patches->column[0].type&0x800)||
     (patches->column[2].type&0x800)))return 13;
+ unsigned owned=0;
  for(unsigned member=0;member<archive->count;++member){
   const cab147_file *source=archive->files+member;
   unsigned matches=0;
@@ -136,14 +139,21 @@ static unsigned patch_members1412(const cab147_archive *archive,const msi8_table
    if(bytes>=0&&(unsigned)bytes==source->size)++deltas;
   }
   if(declared?deltas!=1:(unsigned)size!=source->size)return 13;
+  unsigned status=msif_check_patch_base1412(review->installed,review->journal,source->name);
+  if(status!=2||declared){
+   if(status)return status;
+   ++owned;
+  }
  }
  unsigned decoded=0;
  if(cab147_walk(archive,patch_verify_chunk1412,&decoded)||decoded!=archive->bytes)return 13;
  print8("MSP decoded cabinet members: ");number8(archive->count);print8("\n");
+ print8("MSP verified original private files: ");number8(owned);print8("\n");
  return 0;
 }
 static unsigned patch_media1412(const msi8_table *packages,const msi8_table *media,
-                                const msi8_table *files,const msi8_table *patches){
+                                const msi8_table *files,const msi8_table *patches,
+                                const patch_review_context1412 *review){
  if(!packages->rows)return 0;
  if(packages->columns!=2||media->columns<4||
     !equal8(packages->column[0].name,"PatchId")||!equal8(packages->column[1].name,"Media_")||
@@ -173,7 +183,7 @@ static unsigned patch_media1412(const msi8_table *packages,const msi8_table *med
  unsigned opened=cab147_open(file,&archive);
  if(!opened){
   print8("MSP embedded cabinet members: ");number8(archive->count);print8("\n");
-  status=patch_members1412(archive,files,patches);
+  status=patch_members1412(archive,files,patches,review);
   cab147_close(archive);
  }
  if(file.data)free8(file.data);
@@ -205,23 +215,24 @@ static unsigned patch_match_open1412(void *context){
   }
  }
  if(!status)status=patch_media1412(&review->tables[4].table,&review->tables[2].table,
-                                  &review->tables[1].table,&review->tables[3].table);
+                                  &review->tables[1].table,&review->tables[3].table,review);
  free8(transforms);
  return status;
 }
 static unsigned patch_review1412(const void *source,unsigned bytes,
-                                const msip_session147 *installed){
+                                const msia_plan147 *installed,const msij147 *journal){
+ const msip_session147 *properties=&installed->properties;
  uint8_t digest[32];
  engine_sha256(source,bytes,digest);
  if(memcmp(job8->source_sha147,digest,sizeof(digest)))return 13;
  msi8_transform_target1412 target={
-  .product=msip_get147(installed,"ProductCode"),
-  .upgrade=msip_get147(installed,"UpgradeCode")
+  .product=msip_get147(properties,"ProductCode"),
+  .upgrade=msip_get147(properties,"UpgradeCode")
  };
  unsigned version[4]={0};
- if(!version1410(msip_get147(installed,"ProductVersion"),version))return 13;
+ if(!version1410(msip_get147(properties,"ProductVersion"),version))return 13;
  memcpy(target.version,version,sizeof(target.version));
- const char *language=msip_get147(installed,"ProductLanguage");
+ const char *language=msip_get147(properties,"ProductLanguage");
  for(;*language;++language){
   if(*language<'0'||*language>'9')return 13;
   target.language=target.language*10+(unsigned)(*language-'0');
@@ -231,7 +242,8 @@ static unsigned patch_review1412(const void *source,unsigned bytes,
  const unsigned table_count=sizeof(names)/sizeof(*names);
  patch_table1412 tables[sizeof(names)/sizeof(*names)]={0};
  for(unsigned i=0;i<table_count;++i)tables[i].table=msi8_table_open(names[i]);
- patch_review_context1412 review={.target=target,.tables=tables,.table_count=table_count};
+ patch_review_context1412 review={.target=target,.tables=tables,.installed=installed,
+                                  .journal=journal,.table_count=table_count};
  unsigned status=msi8_read_patch1412(source,bytes,patch_match_open1412,&review);
  if(!status){
   for(unsigned i=0;i<table_count;++i){
@@ -248,14 +260,17 @@ static unsigned patch_review1412(const void *source,unsigned bytes,
  for(unsigned i=0;i<table_count;++i)if(tables[i].table.data.data)free8(tables[i].table.data.data);
  return status;
 }
-static unsigned patch_review_installed1412(const void *source,unsigned bytes,const msij147 *journal){
+static unsigned patch_review_installed1412(const void *source,unsigned bytes,const msij147 *journal,const char *user){
  char cached[256];service_path147(cached,"/.EngacerMSI/source.msi");
  void *image=0;unsigned size=load8(cached,&image,WIN_MSI_SOURCE_MAX1412);
  if(!size)return 2;
  msia_plan147 *installed=msia_prepare147(image,size);
  unsigned status=service_component_plan1412(installed);
  if(!status)status=msij_restore147(journal,installed);
- if(!status)status=patch_review1412(source,bytes,&installed->properties);
+ if(!status){
+  msia_cost147(installed,user);
+  status=patch_review1412(source,bytes,installed,journal);
+ }
  msia_close147(installed);
  free8(image);
  return status;
@@ -296,9 +311,10 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  }
  progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,WIN_MSI_SOURCE_MAX1412);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");
  if(patch){
-  unsigned status=patch_review_installed1412(source,bytes,recovery);
+  unsigned status=patch_review_installed1412(source,bytes,recovery,user);
   msij_close147(recovery);free8(source);
-  const char *message=status==1642?"The patch does not target this installed application or version.":
+  const char *message=status==1306?"An installed file changed or is missing. Repair the app before patching.":
+   status==1642?"The patch does not target this installed application or version.":
    status?"The patch metadata could not be verified.":"A transform matches this installed version. Applying MSP patches is not available yet.";
   copy8(job8->message,message,sizeof(job8->message));
   return status?status:50;

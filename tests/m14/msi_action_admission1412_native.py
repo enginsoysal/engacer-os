@@ -317,6 +317,7 @@ def main():
                         assert "MSP staged PatchPackage changes: 1" in details, details
                         assert "MSP embedded cabinet members: 1" in details, details
                         assert "MSP decoded cabinet members: 1" in details, details
+                        assert "MSP verified original private files: 1" in details, details
                         assert "MSP staged product version: 26.7.0" in details, details
                     assert f.entries(guest) == before_patch
         else:
@@ -331,6 +332,7 @@ def main():
         report["staged_patch_tables"] = {"Property": 1, "File": 1, "Media": 1, "PatchPackage": 1}
         report["embedded_patch_cabinet_members"] = 1
         report["decoded_patch_cabinet_members"] = 1
+        report["verified_original_patch_targets"] = 1
     if args.dependency_context:
         report["context_dependency_target_confirmed"] = True
     if args.dependency_advanced:

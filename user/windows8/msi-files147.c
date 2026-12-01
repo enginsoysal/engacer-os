@@ -166,6 +166,28 @@ static const win_tx_file147 *repair_record1410(const msij147 *journal,const char
  }
  return 0;
 }
+unsigned msif_check_patch_base1412(const msia_plan147 *plan,const msij147 *journal,
+                                    const char *identifier){
+ if(!plan||!plan->costed||!journal||!identifier||!equal8(plan->product_root,job8->product_root))return 87;
+ unsigned found=plan->file_count;
+ for(unsigned i=0;i<plan->file_count;++i){
+  if(case8(plan->files[i].id,identifier))continue;
+  if(found!=plan->file_count)return 13;
+  found=i;
+ }
+ if(found==plan->file_count)return 2;
+ if(!plan->files[found].selected)return 5;
+ char path[256];
+ unsigned status=msia_file_path147(plan,found,path);
+ if(status)return status;
+ const char *relative=path+len8(plan->product_root)+1;
+ const win_tx_file147 *record=repair_record1410(journal,relative);
+ if(!record||record->bytes!=plan->files[found].size)return 13;
+ uint8_t digest[32];
+ status=msif_hash147(path,record->bytes,digest);
+ if(status==2||status==23||(!status&&memcmp(digest,record->sha,sizeof(digest))))return 1306;
+ return status;
+}
 static unsigned update_records1410(const msia_plan147 *plan,const msij147 *old,msij147 *next){
  unsigned status=msij_properties147(next,&plan->properties);
  for(unsigned at=sizeof(win_tx_header147);!status&&at<old->bytes;){
