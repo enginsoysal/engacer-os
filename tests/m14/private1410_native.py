@@ -163,6 +163,35 @@ def main():
                 report["bundle_footprint"] = footprint
             finally:
                 volume.close()
+            if number == 12:
+                volume = StoppedDisk(disk, disk_lib)
+                try:
+                    volume.put(A + "/7z.exe.deps", b"x64 1.2.3.4 AbsentDependency.dll\n")
+                finally:
+                    volume.close()
+                with start("dependency-request") as g:
+                    p = front(g)
+                    at = len(g.log())
+                    p.desktop(12005, True, settle=False)
+                    g.wait("M8_JOB_FAILED", at, 60)
+                    info, size = ui.symbol("info8", installed=True)
+                    layout = struct.Struct("<96s6I39s65sQQ")
+                    raw = ui.memory(g, info + size - layout.size, layout.size)
+                    component, machine, *fields = layout.unpack(raw)
+                    version = fields[:4]
+                    error, app_id, owner_id, generation, reserved = fields[4:]
+                    assert component.rstrip(b"\0") == b"AbsentDependency.dll"
+                    assert machine == 0x8664 and version == [1, 2, 3, 4] and error == 126
+                    assert app_id.rstrip(b"\0").decode() == A.rsplit("/", 1)[1]
+                    assert generation > 0 and reserved == 0
+                    expected_owner = hashlib.sha256(
+                        b"/Users/Owner\0" + app_id + struct.pack("<Q", generation)).hexdigest()
+                    assert owner_id.rstrip(b"\0").decode() == expected_owner
+                    report["dependency_request"] = {
+                        "app_id": app_id.rstrip(b"\0").decode(),
+                        "generation": generation, "component": "AbsentDependency.dll",
+                        "machine": machine, "version": version, "error": error,
+                    }
             report["passed"] = True
         except Exception:
             report["error"] = ui.q.clean(traceback.format_exc())
