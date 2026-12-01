@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "scope": "Development ISO installation and two disk-only starts in each hypervisor. The VMware starter uses UEFI with Secure Boot disabled.",
+  "source_commit": "b23a54473f3ce3493834f4c9b9ae7002e61e7bde",
+  "build_id": "50b3ffb6e938519984ff349c2933efc0",
+  "iso_sha256": "f33b2f639f1b1cf3bb83242d1272b067826808976333fd1b3c94a9e774b19fed",
+  "qemu": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "50b3ffb6e938519984ff349c2933efc0",
+    "iso_sha256": "f33b2f639f1b1cf3bb83242d1272b067826808976333fd1b3c94a9e774b19fed",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "b7842fb6c587473c81c84313307c75fc",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17668,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  },
+  "vmware": {
+    "passed": true,
+    "stage": "M14.12",
+    "build_id": "50b3ffb6e938519984ff349c2933efc0",
+    "iso_sha256": "f33b2f639f1b1cf3bb83242d1272b067826808976333fd1b3c94a9e774b19fed",
+    "starter_sha256": "d8771e2a8097857a7f4dfeed25ef5a61d96151da4dfea172590d2598b7e1323d",
+    "checks": [
+      "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+      "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+      "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+      "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+    ],
+    "observation_port_policy": {
+      "outbound_start": 49152,
+      "outbound_count": 16384,
+      "listener_outside_outbound_range": true,
+      "loopback_only": true
+    },
+    "visible_preview_wake_observations": [
+      {
+        "phase": "preview",
+        "black_fraction": 0.9929211934407552
+      },
+      {
+        "phase": "wake",
+        "body_restored": true,
+        "unchanged_settings_fraction": 0.9874692874692874
+      }
+    ],
+    "inventory_cleanup_observations": [
+      {
+        "count": 0,
+        "owned_test_still_listed": false,
+        "matches_before": true
+      }
+    ],
+    "before_inventory_sha256": [],
+    "after_inventory_sha256": [],
+    "existing_vm_inventory_unchanged": true
+  }
+}
