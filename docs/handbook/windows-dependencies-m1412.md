@@ -11,7 +11,7 @@ Use either of these routes when one installed app needs the package:
 
 Check the app name on the confirmation screen before choosing **Install dependency**. Each selected app gets its own files and registry effects. If two apps require the same component, install it for each app.
 
-Some Windows programs report a missing dependency when they start. Open the installed app in **Windows Apps** to see its saved request, including the architecture and version. Put the appropriate installer in Downloads, select **Resolve dependency**, and review it. After installation, run the app again and use the feature that needed the dependency.
+Some Windows programs report a missing dependency when they start. Open the installed app in **Windows Apps** to see its saved request, including the architecture and version. Select **Download MSI** and enter the HTTPS address from the publisher, or put the appropriate installer in Downloads and select **Resolve dependency**. Return to Windows Apps to review the MSI and check the target app before confirming. After installation, run the app again and use the feature that needed the dependency.
 
 ## Repair, update, and remove
 
