@@ -192,6 +192,20 @@ def main():
                         "generation": generation, "component": "AbsentDependency.dll",
                         "machine": machine, "version": version, "error": error,
                     }
+                with start("dependency-cold") as g:
+                    p = front(g)
+                    entries = f.entries(g)
+                    roots = sorted((A, B), key=lambda root: entries[root]["index"])
+                    for root in (B, A):
+                        p.desktop(12208, True)
+                        p.desktop(12200 + roots.index(root), True)
+                        notice = f.app(g)["notice"]
+                        if root == B:
+                            assert not notice, notice
+                        else:
+                            assert notice == "Saved dependency request: AbsentDependency.dll", notice
+                    report["dependency_request"]["restored_after_cold_boot"] = True
+                    report["dependency_request"]["absent_for_neighbor"] = True
             report["passed"] = True
         except Exception:
             report["error"] = ui.q.clean(traceback.format_exc())
