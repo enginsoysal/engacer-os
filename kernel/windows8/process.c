@@ -471,6 +471,19 @@ typedef struct {
  w8_dependency_request1412 requirement;
 } dependency_record1412;
 
+static unsigned valid_dependency_request1412(const w8_dependency_request1412 *request){
+ if((request->machine!=0x8664&&request->machine!=0x14c)||
+    !request->error||!request->component[0]||request->component[0]=='.')return 0;
+ unsigned i=0;
+ for(;i<sizeof(request->component)&&request->component[i];++i){
+  uint8_t c=request->component[i];
+  if(c<32||c=='/'||c==92||c==':')return 0;
+ }
+ if(i==sizeof(request->component))return 0;
+ for(i=0;i<4;++i)if(request->version[i]>65535)return 0;
+ return 1;
+}
+
 static void dependency_record_path1412(char path[256],const char *root){
  copy8(path,root,256);
  path_append143(path,W8_DEPENDENCY_RECORD1412,256);
@@ -508,7 +521,7 @@ unsigned w8_saved_dependency1412(const char *root,const char *user,w8_dependency
  dependency_record1412 record;
  if(entry->kind!=1||entry->size!=sizeof(record)||v6_verify(m6_volume(),path)||
     exact8(path,0,&record,sizeof(record))||record.owner[64]||
-    !record.requirement.error||!terminated142(record.requirement.component,96))return V6_INVALID;
+    !valid_dependency_request1412(&record.requirement))return V6_INVALID;
  char owner[65];hash_app_owner1412(owner,root+sizeof(WIN_PRODUCT_BASE147)-1,user,generation);
  if(record.generation!=generation||!equal8(owner,record.owner))return V6_NOTFOUND;
  *out=record.requirement;
@@ -769,15 +782,7 @@ static int64_t dependency_request1412(uint64_t address){
     installer_authority147())return -5;
  w8_dependency_request1412 request;
  if(user8(address,&request,sizeof(request),0))return -998;
- if((request.machine!=0x8664&&request.machine!=0x14c)||
-    !request.error||!request.component[0]||request.component[0]=='.')return -87;
- unsigned i=0;
- for(;i<sizeof(request.component)&&request.component[i];++i){
-  uint8_t c=request.component[i];
-  if(c<32||c=='/'||c==92||c==':')return -87;
- }
- if(i==sizeof(request.component))return -87;
- for(i=0;i<4;++i)if(request.version[i]>65535)return -87;
+ if(!valid_dependency_request1412(&request))return -87;
  const private_space142 *space=spaces142[active_space142];
  root_info142->dependency1412=request;
  copy8(root_info142->dependency_app1412,space->app_id1410,sizeof(root_info142->dependency_app1412));

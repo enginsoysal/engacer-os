@@ -46,7 +46,6 @@ static unsigned prefix8(const char *path,const char *prefix){
     size_t n=strlen(prefix);
     return !strncmp(path,prefix,n)&&(!path[n]||path[n]=='/');
 }
-static unsigned terminated142(const char *s,unsigned cap){return memchr(s,0,cap)!=NULL;}
 static void copy8(char *out,const char *in,unsigned cap){snprintf(out,cap,"%s",in);}
 static void path_append143(char *out,const char *in,unsigned cap){
     unsigned n=length8(out);copy8(out+n,in,cap-n);
@@ -111,6 +110,17 @@ int main(void){
     generation=2;
     assert(w8_saved_dependency1412(ROOT,USER,&request)==V6_NOTFOUND);
     generation=1;
+    dependency_record1412 record;
+    memcpy(&record,disk,sizeof(record));
+    copy8(record.requirement.component,"../runtime.dll",sizeof(record.requirement.component));
+    memcpy(disk,&record,sizeof(record));
+    assert(w8_saved_dependency1412(ROOT,USER,&request)==V6_INVALID);
+    copy8(record.requirement.component,"runtime.dll",sizeof(record.requirement.component));
+    record.requirement.version[0]=65536;
+    memcpy(disk,&record,sizeof(record));
+    assert(w8_saved_dependency1412(ROOT,USER,&request)==V6_INVALID);
+    record.requirement.version[0]=1;
+    memcpy(disk,&record,sizeof(record));
     damaged=1;
     assert(w8_saved_dependency1412(ROOT,USER,&request)==V6_INVALID);
     volume.entries[0]=(v6_entry){.path=ROOT,.kind=2};
