@@ -8,12 +8,13 @@ def main():
  parser.add_argument('--development-worker',type=Path)
  parser.add_argument('--poll-interval',type=float,default=.05)
  parser.add_argument('--operation-timeout',type=int,default=240)
+ parser.add_argument('--output',type=Path)
  args=parser.parse_args()
  import replay8
  loader=replay8.ReplayLoader();sys.meta_path.insert(0,loader)
  try:
   from window144_native import ui,c,f,t,clone,library,StoppedDisk,task
-  out=ROOT/'build/m14-native/stage8/exe-chain-native';out.mkdir(parents=True,exist_ok=True);c.OUT=out;meta=json.loads(ui.manifest_path12().read_text());base=json.loads((ROOT/'build/m14-native/stage8/compact/results.json').read_text());assert base['passed']and base['build_id']==meta['build_id']
+  out=args.output or ROOT/'build/m14-native/stage8/exe-chain-native';out.mkdir(parents=True,exist_ok=True);c.OUT=out;meta=json.loads(ui.manifest_path12().read_text());base=json.loads((ROOT/'build/m14-native/stage8/compact/results.json').read_text());assert base['passed']and base['build_id']==meta['build_id']
   source=Path(os.environ['LOCALAPPDATA'])/'EngineOS/Tests/M6/m141-stage8-compact'/base['owned_fixture']/'owned.img';work,disk,cloned=clone(ui,source,'m148-ordinary-exe-chain');original=Path(os.environ['LOCALAPPDATA'])/'EngacerOS/Research/M14/0/SumatraPDF-3.6.1-64-install.exe';data=original.read_bytes();assert hashlib.sha256(data).hexdigest()=='1eee71cccd2ea6e94d5bcea54ee2f759844da3e1a0ee2f6045035b1d17b94381';download='/Users/Owner/Downloads/'+original.name;sentinel='/Users/Owner/Documents/EXE-personal-sentinel148.txt'
   mounted=StoppedDisk(disk,library())
   try:
