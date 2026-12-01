@@ -20,6 +20,18 @@ static unsigned exact8(const char*path,uint64_t off,void*out,unsigned n){(void)p
 static unsigned string8(uint64_t address,char*out,unsigned cap){const char*text=(const void*)(uintptr_t)address;if(!text||win_tx_length147(text,cap)==cap)return 1;copy8(out,text,cap);return 0;}
 static unsigned user8(uint64_t address,void*data,unsigned n,unsigned write){if(!write||address!=W8_MAILBOX+offsetof(w8_mailbox,windows_root)||n>256)return 1;memcpy(mailbox147.windows_root,data,n);return 0;}
 static unsigned prefix8(const char*p,const char*root){unsigned n=length8(root);return length8(p)>=n&&!memcmp(p,root,n)&&(!p[n]||p[n]=='/');}
+static struct { uint64_t app_generation1410; } space147={1}, *spaces142[]={&space147};
+static unsigned active_space142;
+static unsigned path_append143(char*out,const char*text,unsigned cap){
+ unsigned before=length8(out),add=length8(text);
+ if(before>=cap||add>=cap-before)return 206;
+ memcpy(out+before,text,add+1);return 0;
+}
+static unsigned bundle_control_path1410(const char *path){
+ unsigned offset=WIN_PRODUCT_ROOT_BYTES147;
+ return prefix8(path,"/Applications/Windows")&&length8(path)>offset&&
+        prefix8(path+offset,"/.Engacer");
+}
 static unsigned installer_authority147(void){return 1;}
 #define FILE_OBJECTS143 64u
 static unsigned file_object_slot143(const char*p){(void)p;return FILE_OBJECTS143;}

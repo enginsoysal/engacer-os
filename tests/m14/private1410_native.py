@@ -459,6 +459,25 @@ def main():
                     assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in task(g, p, 54011)
                     assert peer_record not in f.entries(g)
                 report["dependency_request"]["assisted_dll_installed_and_activated"] = True
+                if args.install_original_download:
+                    with start("assistance-remove") as g:
+                        p = front(g)
+                        select_peer(g, p)
+                        before = f.entries(g)
+                        public_links = {path: value for path, value in before.items()
+                                        if path.endswith(".lnk") and not path.startswith(component + "/")}
+                        p.desktop(12305, True)
+                        p.desktop(12200, True)
+                        p.desktop(12002, True)
+                        task(g, p, 12003, timeout=600)
+                        after = f.entries(g)
+                        assert not any(path == component or path.startswith(component + "/") for path in after)
+                        assert {path: after[path] for path in public_links} == public_links
+                    with start("assistance-remove-cold") as g:
+                        p = front(g)
+                        assert "M1410_PRIVATE_APP_A_PASS" in task(g, p, 12005)
+                        assert {path: f.entries(g)[path] for path in public_links} == public_links
+                    report["dependency_request"]["original_msi_private_shortcuts_removed"] = True
 
             report["passed"] = True
         except Exception:

@@ -30,8 +30,11 @@ def main():
  for n in range(len(good)):check(good[:n],0)
  for offset in [0,8,12,16,20,24,28,32,36,40,72,104,920,1024,1028,1032]:
   bad=bytearray(good);bad[offset]^=128;check(bad,0)
- for offset in [0,8,12,16,20,24,28,32,36,104,920,1024,1028]:
+ for offset in [0,8,12,16,20,24,28,32,36,104,967,1024,1028]:
   bad=bytearray(good);bad[offset]^=128;check(seal(bad),0)
+ for path,valid in [(b"PrivateShortcuts/Common/7-Zip.lnk",1),(b"Public/7-Zip.lnk",0)]:
+  private_link=record(3,struct.pack("<256s32sQII",path,hashlib.sha256(b"link").digest(),200,2,0))
+  check(make([private_link]),valid)
  for path in [b'',b'../file',b'a/../../file',b'/absolute',b'a//b',b'a\\b',b'a:stream',b'a/*',b'a/.',b'a/..',b'a/'+b'x'*64,b'a/trailing.',b'a/trailing ']:check(make([file(path)]),0)
  for flag in [0,3,5,8,0xffffffff]:check(make([file(flags=flag)]),0)
  for flag in [1,2]:check(make([file(flags=flag)]),1)
@@ -48,6 +51,10 @@ def main():
   bad=bytearray(data);bad[rng.randrange(len(data))]^=1;check(bad,0)
  lib.keep147.argtypes=[ctypes.c_void_p,ctypes.c_uint,ctypes.c_uint,ctypes.c_uint,ctypes.c_char_p,ctypes.c_char_p];lib.alias147.argtypes=[ctypes.c_uint,ctypes.c_char_p];lib.alias147.restype=ctypes.c_int64
  root=b'/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}';user=b'/Users/Owner'
+ for generation in [1,2]:
+  bound=bytearray(good);struct.pack_into("<Q",bound,920,generation)
+  b=ctypes.create_string_buffer(seal(bound))
+  assert lib.keep147(b,len(good),1,0xffffffff,root,user)==(2 if generation==1 else 3);checks+=1
  for mode in [1,2]:
   b=ctypes.create_string_buffer(good);assert lib.keep147(b,len(good),mode,0xffffffff,root,user)==2;checks+=1
   assert lib.keep147(b,len(good),mode,0,root,user)==3;checks+=1
