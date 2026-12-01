@@ -8,6 +8,10 @@ source = (kernel / "process.c").read_text()
 dispatch = (kernel / "process142.inc").read_text()
 dispatch_start = dispatch.index("unsigned w8_start_maintenance1412(")
 dispatch_end = dispatch.index("#endif", dispatch_start)
+launch = dispatch.index("unsigned w8_start(")
+admission_start = dispatch.index(" if(w8_pending())", launch)
+admission_end = dispatch.index(" if(command!=W8_RUN", admission_start)
+admission = dispatch[admission_start:admission_end]
 start = source.index("static unsigned app_generation1410(")
 end = source.index("/* Both strings", start)
 
@@ -17,9 +21,9 @@ fixture = r"""
 #include <stdio.h>
 #include <string.h>
 #define WIN_PRODUCT_BASE147 "/Applications/Windows/"
-enum { V6_OK, V6_INVALID, V6_FULL, V6_IO, V6_NOTFOUND };
+enum { V6_OK, V6_INVALID, V6_FULL, V6_IO, V6_NOTFOUND, V6_BUSY, V6_EXISTS };
 typedef struct { unsigned kind, size; } v6_entry;
-enum { W8_REMOVE, W8_REPAIR1410, W8_UPDATE1410 };
+enum { W8_REMOVE, W8_REPAIR1410, W8_UPDATE1410, W8_INSTALL };
 typedef struct {
     char root[256],user[256];
     uint64_t generation;
@@ -88,6 +92,11 @@ static unsigned w8_start_reviewed147(unsigned command,const char *source,const c
     ++reviewed;
     return V6_OK;
 }
+static unsigned w8_pending(void) { return 0; }
+static unsigned install_admission(unsigned command, const char *root, const char *user) {
+""" + admission + r"""
+    return V6_OK;
+}
 """ + source[start:end] + dispatch[dispatch_start:dispatch_end] + r"""
 int main(void) {
     const char root[] = WIN_PRODUCT_BASE147 "{app}";
@@ -97,7 +106,11 @@ int main(void) {
     assert(!app_generation1410(root, 1, &epoch) && epoch == 1);
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
     w8_install_target1412 target;
+    assert(install_admission(W8_INSTALL, root, user) == V6_OK);
     directory.kind = 2;
+    assert(install_admission(W8_INSTALL, root, user) == V6_EXISTS);
+    assert(install_admission(W8_REPAIR1410, root, user) == V6_OK);
+    assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
     assert(!w8_capture_install_target1412(W8_REMOVE, root, user, &target));
     assert(w8_install_target_current1412(W8_REMOVE, root, user, &target));
     assert(!w8_install_target_current1412(W8_REMOVE, WIN_PRODUCT_BASE147 "{other}", user, &target));
@@ -143,4 +156,4 @@ with TemporaryDirectory() as scratch:
     path.write_text(fixture, encoding="utf-8")
     subprocess.run(["clang", "-Wall", "-Wextra", "-Werror", str(path), "-o", str(executable)], check=True)
     subprocess.run([str(executable)], check=True)
-print("Installation generation allocation, stale maintenance targets, failed write, corruption and exhaustion passed")
+print("Installation generation, duplicate install refusal, stale maintenance targets and disk failures passed")
