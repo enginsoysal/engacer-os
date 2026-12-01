@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "build_id": "fa40c914f41d4a930e3de1d2fa986590",
+  "source_commit": "80be4640b00854eafa0419e3e2b09226b02ca189",
+  "iso_sha256": "aef3da94890f6c2a1e7afb882ec32831e0d4b4e79934e4c6d5007ecb434fe7fa",
+  "clone": {
+    "source_sha256": "166a5fa10a88046553441490fd2a33d121cdd6afbcc400478142818ecb7680c6",
+    "clone_sha256": "166a5fa10a88046553441490fd2a33d121cdd6afbcc400478142818ecb7680c6",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "extended-fat.msi": "c93b0cfbab7c656c98334f88c50d6e7bdc289b99c13ac0116d3f613b94ecd90c"
+  },
+  "review_kept_disk_entries": true,
+  "compound_file": {
+    "package_bytes": 10458624,
+    "fat_sectors": 160,
+    "extended_fat_sectors": 1
+  },
+  "product_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+  "cached_source_matches": true,
+  "registration_sha256": "c2e24358487fd5a647b46dbf67cd864271328361a47ed64210d81d1644d74d1f",
+  "extended_fat_cached_repair": true,
+  "extended_fat_removed": true
+}
