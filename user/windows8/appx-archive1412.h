@@ -22,4 +22,8 @@ int appx_open1412(appx_archive1412 *archive, const void *data, size_t bytes);
 int appx_next1412(appx_archive1412 *archive, appx_member1412 *member);
 int appx_extract1412(const appx_member1412 *member, void *output, size_t capacity);
 
+/* The caller supplies exactly one 44-character SHA-256 Base64 hash per
+ * uncompressed 64 KiB block, in block-map order. */
+int appx_verify_blocks1412(const void *data, size_t bytes, const char *hashes, size_t count);
+
 #endif

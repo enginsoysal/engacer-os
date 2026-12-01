@@ -1,5 +1,6 @@
 #include "appx-archive1412.h"
 #include "miniz_tinfl.h"
+#include <engine/sha256.h>
 
 static unsigned u16(const uint8_t *p) {
     return p[0] | (unsigned)p[1] << 8;
@@ -135,4 +136,39 @@ int appx_extract1412(const appx_member1412 *member, void *output, size_t capacit
         for (unsigned bit = 0; bit < 8; ++bit) crc = (crc >> 1) ^ (0xedb88320u & -(crc & 1));
     }
     return ~crc == member->crc;
+}
+
+static void block_hash1412(const uint8_t *input, size_t bytes, char hash[44]) {
+    static const char alphabet[] =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    uint8_t digest[32];
+    engine_sha256(input, bytes, digest);
+    size_t i = 0, out = 0;
+    for (; i + 2 < sizeof(digest); i += 3) {
+        uint32_t bits = (uint32_t)digest[i] << 16 | (unsigned)digest[i + 1] << 8 | digest[i + 2];
+        hash[out++] = alphabet[(bits >> 18) & 63];
+        hash[out++] = alphabet[(bits >> 12) & 63];
+        hash[out++] = alphabet[(bits >> 6) & 63];
+        hash[out++] = alphabet[bits & 63];
+    }
+    hash[out++] = alphabet[digest[i] >> 2];
+    hash[out++] = alphabet[((digest[i] & 3) << 4) | (digest[i + 1] >> 4)];
+    hash[out++] = alphabet[(digest[i + 1] & 15) << 2];
+    hash[out] = '=';
+}
+
+int appx_verify_blocks1412(const void *data, size_t bytes, const char *hashes, size_t count) {
+    const size_t block_limit = 65536;
+    size_t expected = bytes / block_limit + (bytes % block_limit != 0);
+    if (expected != count || count > SIZE_MAX / 44 || (count && (!data || !hashes))) return 0;
+    const uint8_t *input = data;
+    for (size_t block = 0; block < count; ++block) {
+        size_t length = bytes < block_limit ? bytes : block_limit;
+        char hash[44];
+        block_hash1412(input, length, hash);
+        if (memcmp(hash, hashes + block * sizeof(hash), sizeof(hash))) return 0;
+        input += length;
+        bytes -= length;
+    }
+    return 1;
 }

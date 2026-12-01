@@ -7,6 +7,7 @@ import struct
 import subprocess
 from tempfile import TemporaryDirectory
 import zipfile
+import xml.etree.ElementTree as ET
 
 
 class Archive(c.Structure):
@@ -23,16 +24,16 @@ root = Path(__file__).resolve().parents[2]
 with TemporaryDirectory() as work:
     dll = Path(work) / "appx.dll"
     subprocess.run(["clang", "-std=c17", "-Wall", "-Wextra", "-Werror", "-shared",
-                    "-Ithird_party/miniz", "-Ithird_party/miniz-port",
+                    "-Iinclude", "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
-                    "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c",
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412",
+                    "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_blocks1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
         output = io.BytesIO()
         members = [("AppxManifest.xml", b"<Package/>", zipfile.ZIP_STORED),
-                   ("VFS/ProgramFilesX64/App.exe", b"payload" * 8192, zipfile.ZIP_DEFLATED)]
+                   ("VFS/ProgramFilesX64/App.exe", b"payload" * 12000, zipfile.ZIP_DEFLATED)]
         with zipfile.ZipFile(output, "w") as archive:
             for name, data, method in members:
                 archive.writestr(name, data, compress_type=method)
@@ -86,7 +87,19 @@ with TemporaryDirectory() as work:
             assert seen[b"AppxManifest.xml"] == manifest
             assert seen[b"App.exe"] == members[1][1]
             assert b"AppxBlockMap.xml" in seen and b"[Content_Types].xml" in seen
-            print("Windows SDK MakeAppx package contents verified.")
+            namespace = "{http://schemas.microsoft.com/appx/2010/blockmap}"
+            block_map = ET.fromstring(seen[b"AppxBlockMap.xml"])
+            for entry in block_map.findall(namespace + "File"):
+                payload = seen[entry.attrib["Name"].replace(chr(92), "/").encode()]
+                blocks = entry.findall(namespace + "Block")
+                hashes = "".join(block.attrib["Hash"] for block in blocks).encode()
+                assert int(entry.attrib["Size"]) == len(payload)
+                verify = lib.appx_verify_blocks1412
+                assert verify(payload, c.c_size_t(len(payload)), hashes, c.c_size_t(len(blocks)))
+                damaged = payload[:-1] + bytes([payload[-1] ^ 1])
+                assert not verify(damaged, c.c_size_t(len(payload)), hashes, c.c_size_t(len(blocks)))
+                assert not verify(payload, c.c_size_t(len(payload)), hashes, c.c_size_t(len(blocks) - 1))
+            print("Windows SDK MakeAppx package contents and SHA-256 block hashes verified.")
     finally:
         c.windll.kernel32.FreeLibrary(c.c_void_p(lib._handle))
 print("AppX archive ZIP32/ZIP64, Stored/Deflate and CRC checks passed.")
