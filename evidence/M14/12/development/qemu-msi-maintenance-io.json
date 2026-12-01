@@ -1,0 +1,56 @@
+{
+  "scope": "QEMU target virtual disk counters before and after each MSI maintenance operation on app A. Includes concurrent activity on the target disk within each observed operation. App B passed cold activation with unchanged backing.",
+  "build_id": "5509142e2e9347a19ce309fe9ed8f46d",
+  "iso_sha256": "0ea3ecd13ac90eeebeae61faf0bd7dcc3baaaf88bedc03c159f5303f248fa810",
+  "source_commit": "6e87293358f85b101e18cd55cbe39eb14ac483a6",
+  "lifecycle": {
+    "passed": true,
+    "build_id": "5509142e2e9347a19ce309fe9ed8f46d",
+    "source_commit": "6e87293358f85b101e18cd55cbe39eb14ac483a6",
+    "owned_fixture": "ee7c4791498541b8997da1cc21101901",
+    "clone": {
+      "source_sha256": "20de6d55548c18cc73bc2970edff01d73df4b69d57c511094885f79759193fbd",
+      "clone_sha256": "20de6d55548c18cc73bc2970edff01d73df4b69d57c511094885f79759193fbd",
+      "logical_bytes": 2147483648,
+      "allocated_bytes": 14680064
+    },
+    "runs": [
+      "install-both",
+      "migrated-baseline",
+      "update-a",
+      "update-cold",
+      "repair-a",
+      "repair-cold-remove-a",
+      "remove-cold"
+    ],
+    "qemu_target_disk_counters": {
+      "update-a": {
+        "rd_bytes": 112156672,
+        "wr_bytes": 40742912,
+        "rd_operations": 27382,
+        "wr_operations": 9947,
+        "flush_operations": 332
+      },
+      "repair-a": {
+        "rd_bytes": 20267008,
+        "wr_bytes": 1449984,
+        "rd_operations": 4948,
+        "wr_operations": 354,
+        "flush_operations": 7
+      },
+      "remove-a": {
+        "rd_bytes": 153559040,
+        "wr_bytes": 53915648,
+        "rd_operations": 37490,
+        "wr_operations": 13163,
+        "flush_operations": 378
+      }
+    },
+    "update_sha256": "df77fa373d9d988973cbb5daec65a7a1fdd3d06c61cae339a3cc8624c10f346f",
+    "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+    "observer_sha256": "a3cd94a25f2c93fb02707ece886e402b9e7301cf2745b6cf07c3be39ccc78b93",
+    "migrated_values": 9,
+    "neighbor_sha256": "6147eb8e8a2576714bc60daa8fe98597c57237f7335ddc188277c22c2c6b255f",
+    "neighbor_files": 241
+  }
+}
