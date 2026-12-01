@@ -335,6 +335,8 @@ def main():
                         assert "MSP decoded cabinet members: 1" in details, details
                         assert "MSP verified original private files: 1" in details, details
                         assert "MSP prepared replacement journal records: 1" in details, details
+                        if args.delta_msp:
+                            assert "MSP reconstructed PA19 files: 1" in details, details
                         assert "MSP staged product version: 26.7.0" in details, details
                     assert f.entries(guest) == before_patch
                 if args.apply_msp_replacements:
