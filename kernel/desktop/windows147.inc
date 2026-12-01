@@ -275,6 +275,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   }else result=w8_start(job,source,PRODUCT_ROOT8,user,arguments);
   unsigned maintenance=job==W8_REMOVE||job==W8_REPAIR1410||job==W8_UPDATE1410;
   notice(app,maintenance&&result==V6_NOTFOUND?"The installation changed. Select it again before continuing.":
+             job==W8_INSTALL&&result==V6_EXISTS?"This application already has files. Use its maintenance or recovery options.":
              result?"The Windows task could not start. Open System Monitor for memory details.":"");
   app->offset=0;
  }invalidate(w->bounds);return 1;
