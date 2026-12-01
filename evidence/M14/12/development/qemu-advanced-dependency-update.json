@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "build_id": "df630315896368267bad48ae4f0160b4",
+  "source_commit": "2b57fc1f41c74fdf4e349b3c44c58fda4c0906ec",
+  "iso_sha256": "10ecaf4d30148e0eb15c678c6383825fb276af718b7fd30fc4b15a03ba066c00",
+  "clone": {
+    "source_sha256": "43e50fa75cac71941edc0eeb4fb1b34bc78e001dfc1367db997b432a0d0e6cea",
+    "clone_sha256": "43e50fa75cac71941edc0eeb4fb1b34bc78e001dfc1367db997b432a0d0e6cea",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "private-environment.msi": "d0fc69dda3a2c12f4ae8ea468677047efc151c4e7847c1f2d67467408ee92a85",
+    "npp.8.9.9.1.Installer.x64.msi": "e3b0607a092ce2604fbdac027db2c94915995e8e568ebd226f8c5493c2f61a80",
+    "EngacerOS-7zip-update-fixture.msi": "ac37113c89bbb4ed5fa57949b698a17838814a137769d653b572f07130bb842d"
+  },
+  "review_kept_disk_entries": true,
+  "advanced_dependency_target_confirmed": true,
+  "private_environment_verified_after_restart": true,
+  "private_root_removed": false,
+  "probe_sha256": "034937f83594967df2152b4631bfa0380bfe6407d8fe8ca2579b09826fafca70",
+  "owner_bound_dependency_installed": true,
+  "component_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/Dependencies/{23170F69-40C1-2702-2606-000001000000}",
+  "installed_dependency_dll_loaded": true,
+  "two_apps_loaded_own_dependency": true,
+  "dependency_dll_sha256": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e"
+  },
+  "dependency_dll_extent": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/7z.dll": [
+      15857,
+      16321
+    ],
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/7z.dll": [
+      17861,
+      18325
+    ]
+  },
+  "dependency_dll_updated": true,
+  "updated_dll_sha256": "d04a07211d0cee8975d4fffca9c264d06eaa1028699ae600025ea144d2da83ab",
+  "peer_dependency_unchanged_after_update": true,
+  "removed_dependency_unavailable_after_restart": true,
+  "peer_dependency_activated_after_removal": true
+}
