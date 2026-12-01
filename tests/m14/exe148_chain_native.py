@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 PRODUCT='/Applications/Windows/{D6E9EC8F-75FD-5D1F-8990-8DE725154FFF}'
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--development-worker',type=Path);args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--development-worker',type=Path);parser.add_argument('--poll-interval',type=float,default=.05);args=parser.parse_args()
  import replay8
  loader=replay8.ReplayLoader();sys.meta_path.insert(0,loader)
  try:
@@ -36,7 +36,7 @@ def main():
     current=state(g)
     if current['state']==3:
      report['last_state']=current;report['last_output']=output(g);(out/'failure-serial.log').write_bytes(g.log().encode());raise AssertionError((current,output(g)))
-    time.sleep(.05)
+    time.sleep(args.poll_interval)
    report['last_state']=state(g);report['last_output']=output(g);(out/'failure-serial.log').write_bytes(g.log().encode());raise TimeoutError((state(g),output(g)))
   def choose(g,p):
    p.desktop(12013,True);assert c.flag(g,'picker12')==9;p.desktop(54019,True);c.key(g,'ctrl','a');c.type_text(g,'/Users/Owner/Downloads');c.key(g,'ret');p.drain();row=f.entries(g)[download]['index']
