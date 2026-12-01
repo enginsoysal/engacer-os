@@ -31,6 +31,14 @@ typedef struct {
     uint16_t version[4];
 } appx_identity1412;
 
+typedef struct {
+    appx_identity1412 identity;
+    char code[39], executable[208];
+} appx_desktop1412;
+
+/* Read the standalone desktop entry point and derive its stable bundle ID. */
+int appx_read_desktop1412(const void *xml, size_t bytes, appx_desktop1412 *desktop);
+
 /* Read the identity of an x64 AppX or MSIX application package. */
 int appx_read_identity1412(const void *xml, size_t bytes, appx_identity1412 *identity);
 

@@ -398,7 +398,8 @@ static int manifest_namespace1412(xml_value1412 value) {
            xml_equals1412(value, "http://schemas.microsoft.com/appx/2013/manifest");
 }
 
-int appx_read_identity1412(const void *data, size_t bytes, appx_identity1412 *identity) {
+static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *identity,
+                             char executable[208]) {
     if (!data || !bytes || !identity) return 0;
     xml_cursor1412 xml = {data, (const uint8_t *)data + bytes};
     (void)xml_take1412(&xml, "\xef\xbb\xbf");
@@ -409,7 +410,7 @@ int appx_read_identity1412(const void *data, size_t bytes, appx_identity1412 *id
     }
     appx_identity1412 parsed = {0};
     xml_value1412 stack[32], tag, key, value;
-    unsigned depth = 0, ns = 0, fields = 0, identities = 0;
+    unsigned depth = 0, ns = 0, fields = 0, identities = 0, apps = 0;
     do {
         if (!depth) {
             xml_space1412(&xml);
@@ -434,13 +435,32 @@ int appx_read_identity1412(const void *data, size_t bytes, appx_identity1412 *id
             !xml_name1412(&xml, &tag) || (!depth && !xml_equals1412(tag, "Package"))) return 0;
         int reads_identity = depth == 1 && xml_equals1412(tag, "Identity");
         if (reads_identity && identities++) return 0;
+        int reads_app = executable && depth == 2 && xml_equals1412(stack[1], "Applications") &&
+                        xml_equals1412(tag, "Application");
+        if (reads_app && apps++) return 0;
+        unsigned launch_fields = 0;
         for (;;) {
             xml_space1412(&xml);
             if (xml_take1412(&xml, "/>")) break;
             if (xml_take1412(&xml, ">")) { stack[depth++] = tag; break; }
             if (!xml_attribute1412(&xml, &key, &value)) return 0;
             if (xml_equals1412(key, "xmlns")) {
-                if (reads_identity || (!depth && (ns++ || !manifest_namespace1412(value)))) return 0;
+                if (reads_identity || reads_app || (executable && depth == 1 &&
+                    xml_equals1412(tag, "Applications")) || (!depth && (ns++ || !manifest_namespace1412(value)))) return 0;
+            }
+            if (reads_app) {
+                if (xml_equals1412(key, "Executable")) {
+                    if ((launch_fields & 1) || !value.length || value.length >= 208) return 0;
+                    uint8_t normalized[208];
+                    for (size_t i = 0; i < value.length; ++i)
+                        normalized[i] = value.p[i] == 92 ? '/' : value.p[i];
+                    if (!path(normalized, (unsigned)value.length, executable)) return 0;
+                    launch_fields |= 1;
+                } else if (xml_equals1412(key, "EntryPoint")) {
+                    if ((launch_fields & 2) ||
+                        !xml_equals1412(value, "Windows.FullTrustApplication")) return 0;
+                    launch_fields |= 2;
+                }
             }
             if (!reads_identity) continue;
             unsigned field = 0;
@@ -453,10 +473,47 @@ int appx_read_identity1412(const void *data, size_t bytes, appx_identity1412 *id
             if (!valid || (fields & field)) return 0;
             fields |= field;
         }
+        if (reads_app && launch_fields != 3) return 0;
     } while (xml.p < xml.end);
     xml_space1412(&xml);
-    if (depth || !ns || identities != 1 || (fields & 15) != 15 || xml.p != xml.end) return 0;
+    if (depth || !ns || (executable && apps != 1) || identities != 1 || (fields & 15) != 15 || xml.p != xml.end) return 0;
     *identity = parsed;
+    return 1;
+}
+
+int appx_read_identity1412(const void *data, size_t bytes, appx_identity1412 *identity) {
+    return read_manifest1412(data, bytes, identity, NULL);
+}
+
+static int desktop_code1412(const appx_identity1412 *identity, char code[39]) {
+    static const char hex[] = "0123456789ABCDEF";
+    const char domain[] = "Engacer OS AppX application identity";
+    uint8_t digest[32];
+    engine_sha256_context hash;
+    engine_sha256_init(&hash);
+    if (!engine_sha256_update(&hash, domain, sizeof(domain)) ||
+        !engine_sha256_update(&hash, identity->name, strlen(identity->name) + 1) ||
+        !engine_sha256_update(&hash, identity->publisher, strlen(identity->publisher) + 1) ||
+        !engine_sha256_final(&hash, digest)) return 0;
+    digest[6] = (uint8_t)((digest[6] & 15) | 0x80);
+    digest[8] = (uint8_t)((digest[8] & 63) | 0x80);
+    unsigned out = 0;
+    code[out++] = '{';
+    for (unsigned i = 0; i < 16; ++i) {
+        if (i == 4 || i == 6 || i == 8 || i == 10) code[out++] = '-';
+        code[out++] = hex[digest[i] >> 4];
+        code[out++] = hex[digest[i] & 15];
+    }
+    code[out++] = '}';
+    code[out] = 0;
+    return 1;
+}
+
+int appx_read_desktop1412(const void *data, size_t bytes, appx_desktop1412 *desktop) {
+    appx_desktop1412 parsed = {0};
+    if (!desktop || !read_manifest1412(data, bytes, &parsed.identity, parsed.executable) ||
+        !desktop_code1412(&parsed.identity, parsed.code)) return 0;
+    *desktop = parsed;
     return 1;
 }
 

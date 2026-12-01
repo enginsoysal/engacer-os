@@ -32,6 +32,10 @@ class Identity(c.Structure):
                 ("version", c.c_uint16 * 4)]
 
 
+class Desktop(c.Structure):
+    _fields_ = [("identity", Identity), ("code", c.c_char * 39), ("executable", c.c_char * 208)]
+
+
 class Signature(c.Structure):
     _fields_ = [(name, c.c_void_p) for name in
                 ("table", "content", "signers", "certificates")] + [
@@ -56,7 +60,7 @@ with TemporaryDirectory() as work:
                     *[f"-D{name}={value}" for name, value in DEFINES.items()], "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c", *RSA_VERIFY_SOURCES,
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412,/export:appx_trust_leaf1412,/export:appx_check_signature_policy1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412,/export:appx_trust_leaf1412,/export:appx_check_signature_policy1412,/export:appx_read_desktop1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -134,6 +138,25 @@ with TemporaryDirectory() as work:
                 manifest.replace(b'<Properties>', b'<Properties><Missing>'),
             ):
                 assert not read_manifest(incorrect)
+            desktop = Desktop()
+            launch = (b'<Applications><Application Id="Main" Executable="VFS'
+                      + bytes([92]) + b'App.exe" EntryPoint="Windows.FullTrustApplication"/></Applications>')
+            desktop_manifest = manifest.replace(b"</Package>", launch + b"</Package>")
+
+            def read_desktop(xml):
+                return lib.appx_read_desktop1412(xml, c.c_size_t(len(xml)), c.byref(desktop))
+
+            assert read_desktop(desktop_manifest)
+            assert desktop.executable == b"VFS/App.exe"
+            code = desktop.code
+            assert len(code) == 38 and code[15:16] == b"8"
+            assert read_desktop(desktop_manifest.replace(b"1.0.0.0", b"2.3.4.5"))
+            assert desktop.code == code
+            assert read_desktop(desktop_manifest.replace(b"CN=Engacer", b"CN=Other"))
+            assert desktop.code != code
+            assert not read_desktop(manifest)
+            assert not read_desktop(desktop_manifest.replace(b"VFS", b".."))
+            assert not read_desktop(desktop_manifest.replace(b"Windows.FullTrustApplication", b"Other.Entry"))
             block_map = seen[b"AppxBlockMap.xml"]
             namespace = "{http://schemas.microsoft.com/appx/2010/blockmap}"
             verify = lib.appx_verify_member1412
