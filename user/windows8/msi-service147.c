@@ -81,12 +81,29 @@ static unsigned previous_package1410(const msij147 *journal,const char *user,
  msia_plan147 *old=msia_prepare147(image,bytes);
  unsigned status=service_component_plan1412(old);
  if(!status)status=msij_restore147(journal,old);
- if(!status&&shape){
+ if(!status){
   msia_cost147(old,user);
   status=msi8_update_shape1410(old->cabinet,shape);
  }
  if(!status){*properties=old->properties;old->properties=(msip_session147){0};}
  msia_close147(old);free8(image);
+ return status;
+}
+static unsigned patch_match_open1412(void *context){
+ const msi8_transform_target1412 *target=context;
+ unsigned status=msi8_patch_target1412(target->product);
+ if(status)return status;
+ const unsigned capacity=255;
+ msi8_transform1412 *transforms=alloc8(capacity*sizeof(*transforms));
+ if(!transforms)return 8;
+ unsigned count=0,pair=0;
+ status=msi8_patch_transforms1412(transforms,capacity,&count);
+ if(!status)status=msi8_patch_pair1412(transforms,count,target,&pair);
+ if(!status){
+  print8("MSP transform pair for the selected installed product: ");
+  print8(transforms[pair].name);print8(" and ");print8(transforms[pair+1].name);print8("\n");
+ }
+ free8(transforms);
  return status;
 }
 static unsigned patch_review1412(const void *source,unsigned bytes,
@@ -107,21 +124,18 @@ static unsigned patch_review1412(const void *source,unsigned bytes,
   target.language=target.language*10+(unsigned)(*language-'0');
   if(target.language>65535)return 13;
  }
- msi8_compound_open1412(source,bytes);
- unsigned status=msi8_patch_target1412(target.product);
- if(status){msi8_database_close();return status;}
- const unsigned capacity=255;
- msi8_transform1412 *transforms=alloc8(capacity*sizeof(*transforms));
- if(!transforms){msi8_database_close();return 8;}
- unsigned count=0,pair=0;
- status=msi8_patch_transforms1412(transforms,capacity,&count);
- if(!status)status=msi8_patch_pair1412(transforms,count,&target,&pair);
- if(!status){
-  print8("MSP transform pair for the selected installed product: ");
-  print8(transforms[pair].name);print8(" and ");print8(transforms[pair+1].name);print8("\n");
- }
- free8(transforms);
- msi8_database_close();
+ return msi8_read_patch1412(source,bytes,patch_match_open1412,&target);
+}
+static unsigned patch_review_installed1412(const void *source,unsigned bytes,const msij147 *journal){
+ char cached[256];service_path147(cached,"/.EngacerMSI/source.msi");
+ void *image=0;unsigned size=load8(cached,&image,WIN_MSI_SOURCE_MAX1412);
+ if(!size)return 2;
+ msia_plan147 *installed=msia_prepare147(image,size);
+ unsigned status=service_component_plan1412(installed);
+ if(!status)status=msij_restore147(journal,installed);
+ if(!status)status=patch_review1412(source,bytes,&installed->properties);
+ msia_close147(installed);
+ free8(image);
  return status;
 }
 static void metadata_service147(msia_plan147*p,unsigned database){
@@ -154,14 +168,14 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  uint8_t old_shape[32];msip_session147 old_properties={0};
  unsigned source_length=len8(source_path);
  unsigned patch=updating&&source_length>=4&&!case8(source_path+source_length-4,".msp");
- if(updating){
-  unsigned status=previous_package1410(recovery,user,patch?0:old_shape,&old_properties);
+ if(updating&&!patch){
+  unsigned status=previous_package1410(recovery,user,old_shape,&old_properties);
   if(status)return status;
  }
  progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,WIN_MSI_SOURCE_MAX1412);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");
  if(patch){
-  unsigned status=patch_review1412(source,bytes,&old_properties);
-  msip_destroy147(&old_properties);msij_close147(recovery);free8(source);
+  unsigned status=patch_review_installed1412(source,bytes,recovery);
+  msij_close147(recovery);free8(source);
   const char *message=status==1642?"The patch does not target this installed application or version.":
    status?"The patch metadata could not be verified.":"A transform matches this installed version. Applying MSP patches is not available yet.";
   copy8(job8->message,message,sizeof(job8->message));

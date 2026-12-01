@@ -7,10 +7,25 @@
 #define FAT8 0xfffffffdu
 #define DIFAT8 0xfffffffcu
 #define FAT_ENTRIES8 (WIN_MSI_SOURCE_MAX1412/512u)
-static const uint8_t *compound8;
-static unsigned compound_size8,sectors8,sector_size8,fat8[FAT_ENTRIES8],mini_fat8[16384],mini_count8;
-static uint8_t *directory8,*mini_stream8,*root_entries8;
-static unsigned directory_size8,mini_size8;
+typedef struct {
+ const uint8_t *input;
+ unsigned sectors,sector_size,fat[FAT_ENTRIES8],mini_fat[16384],mini_count;
+ uint8_t *directory,*mini_stream,*root_entries;
+ unsigned directory_size,mini_size;
+} compound_storage1412;
+static compound_storage1412 base_storage1412;
+static compound_storage1412 *current_storage1412=&base_storage1412;
+#define compound8 (current_storage1412->input)
+#define sectors8 (current_storage1412->sectors)
+#define sector_size8 (current_storage1412->sector_size)
+#define fat8 (current_storage1412->fat)
+#define mini_fat8 (current_storage1412->mini_fat)
+#define mini_count8 (current_storage1412->mini_count)
+#define directory8 (current_storage1412->directory)
+#define directory_size8 (current_storage1412->directory_size)
+#define mini_stream8 (current_storage1412->mini_stream)
+#define mini_size8 (current_storage1412->mini_size)
+#define root_entries8 (current_storage1412->root_entries)
 static char *strings8[8192];
 static unsigned string_count8;
 static uint16_t u16db8(const void*p){const uint8_t*b=p;return b[0]|(uint16_t)b[1]<<8;}
@@ -675,11 +690,20 @@ msi8_table msi8_table_open(const char*name){
  t.data=msi8_stream(name,1);if(!t.data.data)return t;
  require8(width&&!(t.data.size%width)&&t.data.size/width<=4096,"MSI table row layout is unsupported.");t.rows=t.data.size/width;return t;
 }
+static void close_compound1412(void){
+ if(directory8)free8(directory8);
+ if(mini_stream8)free8(mini_stream8);
+ if(root_entries8)free8(root_entries8);
+ directory8=mini_stream8=root_entries8=0;
+ directory_size8=mini_size8=mini_count8=0;
+ compound8=0;sectors8=sector_size8=0;
+}
 void msi8_database_close(void){
- for(unsigned i=1;i<string_count8;++i){if(strings8[i])free8(strings8[i]);strings8[i]=0;}strings8[0]=0;string_count8=0;
- if(directory8)free8(directory8);if(mini_stream8)free8(mini_stream8);if(columns_table8.data.data)free8(columns_table8.data.data);
- if(root_entries8)free8(root_entries8);root_entries8=0;
- directory8=mini_stream8=0;directory_size8=mini_size8=mini_count8=0;memset(&columns_table8,0,sizeof(columns_table8));compound8=0;compound_size8=sectors8=sector_size8=0;
+ for(unsigned i=1;i<string_count8;++i){if(strings8[i])free8(strings8[i]);strings8[i]=0;}
+ strings8[0]=0;string_count8=0;
+ if(columns_table8.data.data)free8(columns_table8.data.data);
+ memset(&columns_table8,0,sizeof(columns_table8));
+ close_compound1412();
 }
 static void read_fat8(void){
  unsigned entries=sector_size8/4,fat_sectors=u32db8(compound8+44);
@@ -720,9 +744,8 @@ static void read_fat8(void){
   require8(fat8[difat[i]]==DIFAT8,"MSI extended FAT sector ownership is invalid.");
  }
 }
-void msi8_compound_open1412(const void*data,unsigned bytes){
- msi8_database_close();
- static const uint8_t magic[]={0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1};compound8=data;compound_size8=bytes;
+static void open_compound1412(const void*data,unsigned bytes){
+ static const uint8_t magic[]={0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1};compound8=data;
  require8(data&&bytes>=512&&bytes<=WIN_MSI_SOURCE_MAX1412&&!memcmp(data,magic,8),"This is not a supported MSI compound file.");
  unsigned version=u16db8(compound8+26),shift=u16db8(compound8+30);
  require8(((version==3&&shift==9)||(version==4&&shift==12))&&u16db8(compound8+28)==0xfffe&&u16db8(compound8+32)==6&&u32db8(compound8+56)==4096,"MSI compound-file geometry is unsupported.");
@@ -739,8 +762,25 @@ void msi8_compound_open1412(const void*data,unsigned bytes){
  unsigned mini_sectors=u32db8(compound8+64);require8(mini_sectors<=sizeof(mini_fat8)/sector_size8,"MSI mini FAT exceeds its bound.");
  msi8_blob mini_fat=chain8(u32db8(compound8+60),mini_sectors*sector_size8,0);mini_count8=mini_fat.size/4;for(unsigned i=0;i<mini_count8;++i)mini_fat8[i]=u32db8(mini_fat.data+i*4);free8(mini_fat.data);
 }
+#ifdef ENGINE_MSI_PATCH1412
+unsigned msi8_read_patch1412(const void *data,unsigned bytes,
+                             msi8_patch_read1412 read,void *context){
+ if(current_storage1412!=&base_storage1412||!data||!bytes||!read)return 87;
+ compound_storage1412 *patch=alloc8(sizeof(*patch));
+ if(!patch)return 8;
+ memset(patch,0,sizeof(*patch));
+ current_storage1412=patch;
+ open_compound1412(data,bytes);
+ unsigned status=read(context);
+ close_compound1412();
+ current_storage1412=&base_storage1412;
+ free8(patch);
+ return status;
+}
+#endif
 void msi8_database(const void*data,unsigned bytes){
- msi8_compound_open1412(data,bytes);
+ msi8_database_close();
+ open_compound1412(data,bytes);
  msi8_blob pool=msi8_stream("_StringPool",1),text=msi8_stream("_StringData",1);require8(pool.data&&text.data&&pool.size>=4&&!(pool.size%4),"MSI string pool is missing.");
  unsigned codepage=u32db8(pool.data);require8(codepage==1252||codepage==65001||codepage==0,"MSI code page is unsupported.");
  string_count8=pool.size/4;require8(string_count8<=8192,"MSI has too many strings.");strings8[0]="";unsigned offset=0;
@@ -748,7 +788,7 @@ void msi8_database(const void*data,unsigned bytes){
   for(unsigned j=0;j<length;++j){unsigned c=text.data[offset+j];require8(c!=0,"MSI string contains an embedded terminator.");if(codepage!=65001&&c>=128){require8(c>=160,"MSI CP1252 control-range characters are unsupported.");out[used++]=(char)(0xc0|(c>>6));out[used++]=(char)(0x80|(c&63));}else out[used++]=(char)c;}out[used]=0;strings8[i]=out;offset+=length;
  }require8(offset==text.size,"MSI string data contains trailing bytes.");free8(pool.data);free8(text.data);
  columns_table8=(msi8_table){.columns=4,.column={{"Table",0x800},{"Number",2},{"Name",0x800},{"Type",2}},.data=msi8_stream("_Columns",1)};
- require8(columns_table8.data.data&&!(columns_table8.data.size%8)&&columns_table8.data.size/8<=4096,"MSI column catalog is invalid.");columns_table8.rows=columns_table8.data.size/8;(void)compound_size8;
+ require8(columns_table8.data.data&&!(columns_table8.data.size%8)&&columns_table8.data.size/8<=4096,"MSI column catalog is invalid.");columns_table8.rows=columns_table8.data.size/8;
 }
 
 static int stream_order1410(const char *left,const char *right){
