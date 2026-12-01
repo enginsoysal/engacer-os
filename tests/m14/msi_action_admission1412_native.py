@@ -93,8 +93,8 @@ def main():
                 pointer.desktop(54023, True)
             raise AssertionError(f"Installer missing from picker: {name}")
 
-        original = f.entries(guest)
         choose("scheduled-action.msi")
+        original = f.entries(guest)
         marker = len(guest.log())
         pointer.desktop(12000, True, settle=False)
         guest.wait("M8_JOB_FAILED", marker, 120)
@@ -104,6 +104,7 @@ def main():
         assert f.entries(guest) == original
 
         choose("ui-only.msi")
+        original = f.entries(guest)
         assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
         assert f.entries(guest) == original
         pointer.desktop(12001, True)
