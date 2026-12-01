@@ -27,7 +27,7 @@ with TemporaryDirectory() as work:
                     "-Iinclude", "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c",
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_blocks1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -87,18 +87,22 @@ with TemporaryDirectory() as work:
             assert seen[b"AppxManifest.xml"] == manifest
             assert seen[b"App.exe"] == members[1][1]
             assert b"AppxBlockMap.xml" in seen and b"[Content_Types].xml" in seen
+            block_map = seen[b"AppxBlockMap.xml"]
             namespace = "{http://schemas.microsoft.com/appx/2010/blockmap}"
-            block_map = ET.fromstring(seen[b"AppxBlockMap.xml"])
-            for entry in block_map.findall(namespace + "File"):
-                payload = seen[entry.attrib["Name"].replace(chr(92), "/").encode()]
-                blocks = entry.findall(namespace + "Block")
-                hashes = "".join(block.attrib["Hash"] for block in blocks).encode()
-                assert int(entry.attrib["Size"]) == len(payload)
-                verify = lib.appx_verify_blocks1412
-                assert verify(payload, c.c_size_t(len(payload)), hashes, c.c_size_t(len(blocks)))
+            verify = lib.appx_verify_member1412
+            def check(xml, name, content):
+                return verify(xml, c.c_size_t(len(xml)), name, content, c.c_size_t(len(content)))
+
+            for entry in ET.fromstring(block_map).findall(namespace + "File"):
+                name = entry.attrib["Name"].replace(chr(92), "/").encode()
+                payload = seen[name]
+                assert check(block_map, name, payload), name
                 damaged = payload[:-1] + bytes([payload[-1] ^ 1])
-                assert not verify(damaged, c.c_size_t(len(payload)), hashes, c.c_size_t(len(blocks)))
-                assert not verify(payload, c.c_size_t(len(payload)), hashes, c.c_size_t(len(blocks) - 1))
+                assert not check(block_map, name, damaged)
+                assert not check(block_map, b"missing.exe", payload)
+                assert not check(block_map[:-2], name, payload)
+                bad_map = block_map.replace(b"xmlenc#sha256", b"xmlenc#sha512", 1)
+                assert not check(bad_map, name, payload)
             print("Windows SDK MakeAppx package contents and SHA-256 block hashes verified.")
     finally:
         c.windll.kernel32.FreeLibrary(c.c_void_p(lib._handle))

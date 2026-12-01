@@ -157,18 +157,175 @@ static void block_hash1412(const uint8_t *input, size_t bytes, char hash[44]) {
     hash[out] = '=';
 }
 
-int appx_verify_blocks1412(const void *data, size_t bytes, const char *hashes, size_t count) {
-    const size_t block_limit = 65536;
-    size_t expected = bytes / block_limit + (bytes % block_limit != 0);
-    if (expected != count || count > SIZE_MAX / 44 || (count && (!data || !hashes))) return 0;
-    const uint8_t *input = data;
-    for (size_t block = 0; block < count; ++block) {
-        size_t length = bytes < block_limit ? bytes : block_limit;
-        char hash[44];
-        block_hash1412(input, length, hash);
-        if (memcmp(hash, hashes + block * sizeof(hash), sizeof(hash))) return 0;
-        input += length;
-        bytes -= length;
+
+typedef struct { const uint8_t *p, *end; } xml_cursor1412;
+typedef struct { const uint8_t *p; size_t length; } xml_value1412;
+
+static int xml_equals1412(xml_value1412 value, const char *text) {
+    size_t i = 0;
+    while (i < value.length && text[i] && value.p[i] == (uint8_t)text[i]) ++i;
+    return i == value.length && !text[i];
+}
+
+static void xml_space1412(xml_cursor1412 *xml) {
+    while (xml->p < xml->end && (*xml->p == ' ' || *xml->p == '\t' ||
+           *xml->p == '\r' || *xml->p == '\n')) ++xml->p;
+}
+
+static int xml_take1412(xml_cursor1412 *xml, const char *text) {
+    const uint8_t *p = xml->p;
+    while (*text) {
+        if (p == xml->end || *p++ != (uint8_t)*text++) return 0;
+    }
+    xml->p = p;
+    return 1;
+}
+
+static int xml_tag1412(xml_cursor1412 *xml, const char *tag) {
+    if (!xml_take1412(xml, tag) || xml->p == xml->end) return 0;
+    const uint8_t *start = xml->p;
+    xml_space1412(xml);
+    return xml->p != start || *start == '>' || *start == '/';
+}
+
+static int xml_attribute1412(xml_cursor1412 *xml, xml_value1412 *key,
+                            xml_value1412 *value) {
+    xml_space1412(xml);
+    key->p = xml->p;
+    while (xml->p < xml->end) {
+        unsigned c = *xml->p;
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+              (c >= '0' && c <= '9') || c == ':' || c == '_' || c == '-')) break;
+        ++xml->p;
+    }
+    key->length = (size_t)(xml->p - key->p);
+    if (!key->length) return 0;
+    xml_space1412(xml);
+    if (!xml_take1412(xml, "=")) return 0;
+    xml_space1412(xml);
+    if (xml->p == xml->end || (*xml->p != '"' && *xml->p != 39)) return 0;
+    unsigned quote = *xml->p++;
+    value->p = xml->p;
+    while (xml->p < xml->end && *xml->p != quote && *xml->p != '<') ++xml->p;
+    if (xml->p == xml->end || *xml->p != quote) return 0;
+    value->length = (size_t)(xml->p++ - value->p);
+    return 1;
+}
+
+static int xml_size1412(xml_value1412 value, size_t *size) {
+    if (!value.length) return 0;
+    *size = 0;
+    for (size_t i = 0; i < value.length; ++i) {
+        unsigned digit = value.p[i] - '0';
+        if (digit > 9 || *size > (SIZE_MAX - digit) / 10) return 0;
+        *size = *size * 10 + digit;
     }
     return 1;
+}
+
+static int xml_matches_file1412(xml_value1412 value, const char *name) {
+    xml_cursor1412 xml = {value.p, value.p + value.length};
+    while (xml.p < xml.end) {
+        unsigned c = *xml.p++;
+        if (c == 92) c = '/';
+        if (c == '&') {
+            if (xml_take1412(&xml, "amp;")) c = '&';
+            else if (xml_take1412(&xml, "apos;")) c = 39;
+            else return 0;
+        }
+        if (c != (uint8_t)*name || !*name) return 0;
+        ++name;
+    }
+    return !*name;
+}
+
+static int xml_block1412(xml_cursor1412 *xml, const uint8_t *payload,
+                        size_t bytes, int verify) {
+    xml_value1412 key, value, hash = {0};
+    for (;;) {
+        xml_space1412(xml);
+        if (xml_take1412(xml, "/>")) break;
+        if (!xml_attribute1412(xml, &key, &value)) return 0;
+        if (xml_equals1412(key, "Hash")) {
+            if (hash.p || value.length != 44) return 0;
+            hash = value;
+        }
+    }
+    if (!hash.p) return 0;
+    if (!verify) return 1;
+    char expected[44];
+    block_hash1412(payload, bytes, expected);
+    return !memcmp(hash.p, expected, sizeof(expected));
+}
+
+int appx_verify_member1412(const void *data, size_t xml_bytes, const char *name,
+                           const void *payload, size_t payload_bytes) {
+    if (!data || !xml_bytes || !name || !*name || (!payload && payload_bytes)) return 0;
+    xml_cursor1412 xml = {data, (const uint8_t *)data + xml_bytes};
+    (void)xml_take1412(&xml, "\xef\xbb\xbf");
+    xml_space1412(&xml);
+    if (xml_take1412(&xml, "<?xml")) {
+        while (xml.p < xml.end && !xml_take1412(&xml, "?>")) ++xml.p;
+        xml_space1412(&xml);
+    }
+    if (!xml_tag1412(&xml, "<BlockMap")) return 0;
+    int sha256 = 0, ns = 0, matched = 0;
+    xml_value1412 key, value;
+    for (;;) {
+        xml_space1412(&xml);
+        if (xml_take1412(&xml, ">")) break;
+        if (!xml_attribute1412(&xml, &key, &value)) return 0;
+        if (xml_equals1412(key, "HashMethod")) {
+            if (sha256 || !xml_equals1412(value, "http://www.w3.org/2001/04/xmlenc#sha256")) return 0;
+            sha256 = 1;
+        }
+        if (xml_equals1412(key, "xmlns")) {
+            if (ns || !xml_equals1412(value, "http://schemas.microsoft.com/appx/2010/blockmap")) return 0;
+            ns = 1;
+        }
+    }
+    if (!sha256 || !ns) return 0;
+    for (;;) {
+        xml_space1412(&xml);
+        if (xml_take1412(&xml, "</BlockMap>")) break;
+        if (!xml_tag1412(&xml, "<File")) return 0;
+        size_t remaining = 0;
+        int has_name = 0, has_size = 0, verify = 0, empty = 0;
+        for (;;) {
+            xml_space1412(&xml);
+            if (xml_take1412(&xml, ">")) break;
+            if ((empty = xml_take1412(&xml, "/>"))) break;
+            if (!xml_attribute1412(&xml, &key, &value)) return 0;
+            if (xml_equals1412(key, "Name")) {
+                if (has_name || !value.length) return 0;
+                has_name = 1;
+                verify = xml_matches_file1412(value, name);
+            }
+            if (xml_equals1412(key, "Size")) {
+                if (has_size || !xml_size1412(value, &remaining)) return 0;
+                has_size = 1;
+            }
+        }
+        if (!has_name || !has_size || (verify && (matched || remaining != payload_bytes))) return 0;
+        if (verify) matched = 1;
+        const uint8_t *input = payload;
+        int file_hash = 0;
+        while (!empty) {
+            xml_space1412(&xml);
+            if (xml_take1412(&xml, "</File>")) break;
+            if (xml_tag1412(&xml, "<b4:FileHash")) {
+                if (remaining || file_hash || !xml_block1412(&xml, payload, payload_bytes, verify)) return 0;
+                file_hash = 1;
+                continue;
+            }
+            size_t bytes = remaining < 65536 ? remaining : 65536;
+            if (!bytes || !xml_tag1412(&xml, "<Block") ||
+                !xml_block1412(&xml, input, bytes, verify)) return 0;
+            if (verify) input += bytes;
+            remaining -= bytes;
+        }
+        if (remaining) return 0;
+    }
+    xml_space1412(&xml);
+    return matched && xml.p == xml.end;
 }

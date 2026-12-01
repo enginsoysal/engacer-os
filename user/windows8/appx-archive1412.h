@@ -22,8 +22,8 @@ int appx_open1412(appx_archive1412 *archive, const void *data, size_t bytes);
 int appx_next1412(appx_archive1412 *archive, appx_member1412 *member);
 int appx_extract1412(const appx_member1412 *member, void *output, size_t capacity);
 
-/* The caller supplies exactly one 44-character SHA-256 Base64 hash per
- * uncompressed 64 KiB block, in block-map order. */
-int appx_verify_blocks1412(const void *data, size_t bytes, const char *hashes, size_t count);
+/* Verify one named unpacked payload against the package's block map. */
+int appx_verify_member1412(const void *xml, size_t xml_bytes, const char *name,
+                           const void *payload, size_t payload_bytes);
 
 #endif
