@@ -360,6 +360,15 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
 #ifdef ENGINE_M14
 static unsigned migrate_registry1410(const char*,const char*);
 #endif
+#ifdef ENGINE_M14
+static unsigned patch_source1412(const char *source){
+ if(!source)return 0;
+ unsigned length=length8(source);
+ if(length<4)return 0;
+ const char *suffix=source+length-4;
+ return suffix[0]=='.'&&(suffix[1]|32)=='m'&&(suffix[2]|32)=='s'&&(suffix[3]|32)=='p';
+}
+#endif
 static unsigned w8_start_root142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned component){
 #ifdef ENGINE_M14
  if(w8_pending())return V6_BUSY;
@@ -372,7 +381,8 @@ static unsigned w8_start_root142(unsigned command,const char*source,const char*r
  if(command!=W8_RUN&&command!=W8_INSPECT&&command!=W8_PREVIEW)
   for(unsigned i=1;i<SPACES142;++i)
    if(spaces142[i]&&equal8(root,spaces142[i]->input.product_root))return V6_BUSY;
- if(!component&&(command==W8_RUN||command==W8_REMOVE||command==W8_INSTALL||command==W8_REPAIR1410||command==W8_UPDATE1410)){
+ if(!component&&(command==W8_RUN||command==W8_REMOVE||command==W8_INSTALL||command==W8_REPAIR1410||
+    (command==W8_UPDATE1410&&!patch_source1412(source)))){
   unsigned migration=migrate_registry1410(root,user);
   if(migration)return migration;
  }
@@ -474,6 +484,19 @@ unsigned w8_start_maintenance1412(unsigned command,const char *source,const char
   return w8_start_reviewed147(command,source,root,user,"",target->source_digest);
  }
  return w8_start(command,source,root,user,"");
+}
+unsigned w8_start_patch_check1412(const char *source,const char *root,const char *user){
+ if(w8_pending())return V6_BUSY;
+ if(!patch_source1412(source)||!user||!root||!prefix8(source,user)||equal8(root,EXE148_ROOT))
+  return V6_INVALID;
+ w8_install_target1412 target;
+ unsigned status=w8_capture_install_target1412(W8_UPDATE1410,root,user,&target);
+ if(status)return status;
+ if(!target.directory_present||!target.generation)return V6_NOTFOUND;
+ const v6_entry *input=find8(source);
+ if(!input||input->kind!=1||!input->size||input->size>WIN_MSI_SOURCE_MAX1412)return V6_INVALID;
+ if(hash_file8(source,input->size,target.source_digest))return V6_IO;
+ return w8_start_maintenance1412(W8_UPDATE1410,source,root,user,target.source_digest,&target);
 }
 #endif
 void w8_cancel(void){
