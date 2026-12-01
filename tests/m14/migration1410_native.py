@@ -88,8 +88,14 @@ def main():
             volume = StoppedDisk(disk, lib)
             try:
                 journal = read(volume, B + "/product.bin")
-                digest_expected = hashlib.sha256(journal[:72] + bytes(32) + journal[104:]).digest()
-                assert journal[72:104] == digest_expected
+                assert journal[72:104] == hashlib.sha256(journal[:72] + bytes(32) + journal[104:]).digest()
+                # Model a legacy registration from before generation-bound MSI journals.
+                legacy_journal = bytearray(journal)
+                struct.pack_into("<Q", legacy_journal, 920, 0)
+                digest_expected = hashlib.sha256(legacy_journal[:72] + bytes(32) + legacy_journal[104:]).digest()
+                legacy_journal[72:104] = digest_expected
+                journal = bytes(legacy_journal)
+                volume.put(B + "/product.bin", journal)
                 selected = [(suffix, payload, effect) for suffix, payload, before, effect
                             in registry_effects(journal) if not before and payload]
                 assert len(selected) >= 3

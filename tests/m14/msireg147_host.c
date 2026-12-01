@@ -10,7 +10,7 @@ w8_mailbox*const job8=&mailbox147;
 static msij147*journal147;
 void *memmove(void*d,const void*s,size_t n){uint8_t*a=d;const uint8_t*b=s;if(a<b)for(size_t i=0;i<n;++i)a[i]=b[i];else while(n){--n;a[n]=b[n];}return d;}
 void *realloc8(void*p,size_t n){if(!p)return alloc8(n);void*next=alloc8(n);if(next){size_t old=size_host147(p);memcpy(next,p,old<n?old:n);free8(p);}return next;}
-uint64_t sys8(uint64_t op,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e){(void)c;(void)d;(void)e;if(op==W8_SYS_REGISTRY143)return (uint64_t)registry_host147((unsigned)a,b);if(op==W8_SYS_INFO&&a==5)return free_entries147;return UINT64_MAX;}
+uint64_t sys8(uint64_t op,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e){(void)c;(void)d;(void)e;if(op==W8_SYS_REGISTRY143)return (uint64_t)registry_host147((unsigned)a,b);if(op==W8_SYS_INFO&&a==W8_INFO_INSTALL_GENERATION1412)return 1;if(op==W8_SYS_INFO&&a==5)return free_entries147;return UINT64_MAX;}
 int open8(const char*p,unsigned flags){(void)p;(void)flags;return -1;}
 int write8(int h,const void*p,unsigned n){(void)h;(void)p;(void)n;return -1;}
 int close8(int h){(void)h;return -1;}

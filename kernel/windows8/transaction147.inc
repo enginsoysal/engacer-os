@@ -13,7 +13,7 @@ static unsigned transaction_keep147(void){
    if(magic!=WIN_TX_MAGIC147)return 3;
   }
   /* Even a damaged pending record is retained for inspection, never erased. */
-  if(e->kind!=1||e->size<sizeof(header)||e->size>WIN_TX_LIMIT147||exact8(path,0,&header,sizeof(header))||!win_tx_header_shape147(&header,(unsigned)e->size)||!win_tx_bound147(&header,input8.product_root,input8.user_root,0))return 3;
+  if(e->kind!=1||e->size<sizeof(header)||e->size>WIN_TX_LIMIT147||exact8(path,0,&header,sizeof(header))||!win_tx_header_shape147(&header,(unsigned)e->size)||!win_tx_bound147(&header,input8.product_root,input8.user_root,0)||!win_tx_generation147(&header,spaces142[active_space142]->app_generation1410))return 3;
   engine_sha256_context hash;engine_sha256_init(&hash);uint8_t block[4096],digest[32];
   for(unsigned at=0;at<e->size;){unsigned bytes=(unsigned)e->size-at;if(bytes>sizeof(block))bytes=sizeof(block);
    if(exact8(path,at,block,bytes))return 3;if(!at)memset(block+72,0,32);

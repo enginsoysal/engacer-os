@@ -203,6 +203,7 @@ static __attribute__((noinline)) unsigned migrate_legacy_registry1412(const char
   digest=owner.exe.checksum;
  }else{
   status=migration_msi_open1410(&owner.msi,root,user);
+  if(!status&&owner.msi.header.install_generation)return V6_INVALID;
   if(status==V6_NOTFOUND)return V6_OK;
   if(status)return status;
   digest=owner.msi.header.checksum;

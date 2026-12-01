@@ -10,7 +10,10 @@ msij147 *msij_create147(const msia_plan147*p){
  msij147*j=calloc8(1,sizeof(*j));if(!j)return 0;
  if(reserve_journal147(j,sizeof(win_tx_header147))){msij_close147(j);return 0;}
  memset(j->data,0,sizeof(win_tx_header147));j->bytes=sizeof(win_tx_header147);win_tx_header147*h=(void*)j->data;
- h->magic=WIN_TX_MAGIC147;h->schema=1;h->bytes=j->bytes;memcpy(h->source_sha,p->source_sha256,32);
+ h->magic=WIN_TX_MAGIC147;h->schema=1;h->bytes=j->bytes;
+ h->install_generation=sys8(W8_SYS_INFO,W8_INFO_INSTALL_GENERATION1412,0,0,0,0);
+ if(!h->install_generation||h->install_generation==UINT64_MAX){msij_close147(j);return 0;}
+ memcpy(h->source_sha,p->source_sha256,32);
  copy8(h->code,p->code,sizeof(h->code));copy8(h->user,job8->user_root,sizeof(h->user));copy8(h->alias,p->program_alias,sizeof(h->alias));copy8(h->product,p->product,sizeof(h->product));copy8(h->version,p->version,sizeof(h->version));copy8(h->publisher,p->publisher,sizeof(h->publisher));
  const char*upgrade=msip_get147(&p->properties,"UpgradeCode");if(upgrade[0]){if(!win_product_guid147(upgrade,0)){msij_close147(j);return 0;}copy8(h->upgrade,upgrade,sizeof(h->upgrade));for(unsigned i=0;h->upgrade[i];++i)if(h->upgrade[i]>='a'&&h->upgrade[i]<='f')h->upgrade[i]-=32;}
  if(!win_tx_header_shape147(h,j->bytes)){msij_close147(j);return 0;}return j;
@@ -49,7 +52,7 @@ unsigned msij_write147(msij147*j,const char*path){
 }
 msij147 *msij_read147(const char*path,const char*root,const char*user){
  void*data=0;unsigned bytes=load8(path,&data,WIN_TX_LIMIT147);if(!bytes)return 0;
- if(!win_tx_validate147(data,bytes)||!win_tx_bound147(data,root,user,0)){free8(data);return 0;}
+ if(!win_tx_validate147(data,bytes)||!win_tx_bound147(data,root,user,0)||!win_tx_generation147(data,sys8(W8_SYS_INFO,W8_INFO_INSTALL_GENERATION1412,0,0,0,0))){free8(data);return 0;}
  msij147*j=calloc8(1,sizeof(*j));if(!j){free8(data);return 0;}j->data=data;j->bytes=bytes;j->capacity=bytes;return j;
 }
 unsigned msij_restore147(const msij147*j,msia_plan147*p){

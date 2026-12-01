@@ -49,8 +49,12 @@ def main():
     assert lib.set147(b'NPP_LANG',b'french')==0;assert lib.set147(b'Installed',b'1')==0;assert lib.set147(b'REMOVE',b'ALL')==0;assert lib.actions_probe147(2)==0;checks+=4
     assert lib.set147(b'Installed',b'')==0 and lib.set147(b'REMOVE',b'')==0;assert lib.actions_probe147(1)==0;checks+=2
     assert status==50 and hashlib.sha256(disk.data).digest()==before;(samples.append(dict(package=package.name,qualified_copy_command_admission=True,unknown_body_refused_before_effects=True)));checks+=3;lib.files_close147();lib.close147();continue
-   assert status==0,(status,registry_state);assert lib.installed_read147()==0;assert lib.verify147()==0;assert lib.keep147()==0;checks+=4
-   n=lib.journal_bytes147();journal=c.string_at(lib.journal_data147(),n);assert journal[72:104]==hashlib.sha256(journal[:72]+bytes(32)+journal[104:]).digest();root=b'/Applications/Windows/'+journal[104:144].split(b'\0')[0];entries={e.path:e for e in v.entries if e.kind};assert root+b'/product.bin'in entries and root+b'/.EngacerMSI/transaction.bin'not in entries;checks+=3
+   assert status==0,(status,registry_state)
+   lib.set_install_generation1412(2)
+   assert lib.installed_read147()==13
+   lib.set_install_generation1412(1)
+   assert lib.installed_read147()==0;assert lib.verify147()==0;assert lib.keep147()==0;checks+=5
+   n=lib.journal_bytes147();journal=c.string_at(lib.journal_data147(),n);assert struct.unpack_from("<Q",journal,920)==(1,);assert journal[72:104]==hashlib.sha256(journal[:72]+bytes(32)+journal[104:]).digest();root=b'/Applications/Windows/'+journal[104:144].split(b'\0')[0];entries={e.path:e for e in v.entries if e.kind};assert root+b'/product.bin'in entries and root+b'/.EngacerMSI/transaction.bin'not in entries;checks+=3
    assert entries[foreign].kind==2 and all(not name.startswith(foreign+b'/') for name in entries)
    reference=next(p for p in originals if p['package_sha256']==hashlib.sha256(raw).hexdigest());remaining=list(reference['all_file_sha256'].values());at=1024;files=0;links=0;registry_rows=0
    while at<n:

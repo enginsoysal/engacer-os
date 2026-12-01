@@ -13,7 +13,8 @@ typedef struct {
  uint32_t schema,bytes,records,files,registry,links,keys,properties;
  uint8_t source_sha[32],checksum[32];
  char code[40],user[256],alias[256],product[96],version[32],publisher[96],upgrade[40];
- uint8_t reserved[104];
+ uint64_t install_generation;
+ uint8_t reserved[96];
 } win_tx_header147;
 typedef struct {uint32_t type,bytes;} win_tx_record147;
 typedef struct {char path[256];uint8_t sha[32];uint64_t bytes;uint32_t flags,reserved;} win_tx_file147;
@@ -22,6 +23,7 @@ typedef struct {uint32_t root,view,after_type,before_type,after_bytes,before_byt
 typedef struct {uint32_t root,view,key_bytes,reserved;} win_tx_key147;
 typedef struct {uint32_t name_bytes,value_bytes;} win_tx_property147;
 _Static_assert(sizeof(win_tx_header147)==1024,"Stable transaction header");
+_Static_assert(offsetof(win_tx_header147,install_generation)==920,"Stable generation offset");
 _Static_assert(sizeof(win_tx_file147)==304,"Stable owned-file record");
 static inline unsigned win_tx_length147(const char*s,unsigned cap){unsigned n=0;while(n<cap&&s[n])++n;return n;}
 static inline int win_tx_zero147(const void*p,unsigned n){const uint8_t*s=p;for(unsigned i=0;i<n;++i)if(s[i])return 0;return 1;}
@@ -55,6 +57,10 @@ static inline int win_tx_bound147(const win_tx_header147*h,const char*root,const
  char expected[256];if(!h||!root||!user||!win_product_make147(expected,sizeof(expected),h->code))return 0;
  unsigned n=win_tx_length147(root,256),u=win_tx_length147(user,256);if(n==256||u==256)return 0;
  return win_tx_length147(expected,256)==n&&!memcmp(expected,root,n+1)&&win_tx_length147(h->user,256)==u&&!memcmp(h->user,user,u+1)&&(!source||!memcmp(h->source_sha,source,32));
+}
+/* Pre-generation journals are readable for upgrades from older media. */
+static inline int win_tx_generation147(const win_tx_header147 *header,uint64_t generation){
+ return !header->install_generation||header->install_generation==generation;
 }
 static inline int win_tx_reg_path147(const char*s,unsigned bytes,unsigned empty){
  if(!bytes||bytes>256||s[bytes-1]||win_tx_length147(s,bytes)!=bytes-1||(!empty&&bytes==1))return 0;
