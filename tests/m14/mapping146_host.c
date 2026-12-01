@@ -30,6 +30,20 @@ static unsigned char sync_used142[SYNC_OBJECTS142];
 static sync_object142 sync_objects[SYNC_OBJECTS142];
 static sync_object142*sync_object_at142(unsigned i){return sync_objects+i;}
 static unsigned sync_name142(uint16_t*name){for(unsigned i=0;i<96;++i)if(!name[i]){memset(name+i,0,(96-i)*2);return 0;}return 206;}
+/* This fixture exercises anonymous mappings only. */
+typedef struct { uint64_t size; } file_object143;
+typedef struct { unsigned access,object,generation; } file8;
+static file8 files8[1];
+static file_object143 *file_objects143[1];
+static uint8_t io8[4096];
+static int file_handle143(uint64_t handle){(void)handle;abort();}
+static unsigned file_io_lock143(file_object143 *file,unsigned generation,uint64_t offset,uint64_t bytes,unsigned write){
+ (void)file;(void)generation;(void)offset;(void)bytes;(void)write;abort();
+}
+static unsigned file_source143(void *file,uint64_t offset,void *out,unsigned bytes){
+ (void)file;(void)offset;(void)out;(void)bytes;abort();
+}
+static void account_memory1411(int pages,int committed){(void)pages;(void)committed;abort();}
 #include "../../kernel/windows8/mapping146.inc"
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"Failed line %d\n",__LINE__);return 1;}}while(0)
 static void request(wmap_create146*r,uint64_t bytes){memset(r,0,sizeof(*r));r->file=UINT64_MAX;r->bytes=bytes;r->protection=4;r->name[0]='T';}
