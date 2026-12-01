@@ -86,6 +86,11 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  }
  progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,8*1024*1024);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");msia_plan147*p=msia_prepare147(source,bytes);
  if((job8->command==W8_INSTALL||updating)&&memcmp(job8->source_sha147,p->source_sha256,32))fail8("The reviewed MSI source changed. No installation was started.");
+ if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||updating){
+  unsigned architecture=msi8_package_x641412();
+  if(architecture==1633)fail8("Choose an MSI installer for Windows x64.");
+  if(architecture)fail8("The MSI platform declaration is missing or invalid.");
+ }
  if(updating){
   const win_tx_header147 *header=(const void*)recovery->data;
   if(!equal8(header->code,p->code)||!equal8(header->product,p->product)||

@@ -38,6 +38,64 @@ msi8_blob msi8_stream(const char*name,unsigned table){
   if(kind==table&&equal8(name,actual)){require8(!u32db8(e+124),"MSI stream is larger than supported.");unsigned bytes=u32db8(e+120);return chain8(u32db8(e+116),bytes,bytes<4096);}}
  return (msi8_blob){0,0};
 }
+
+static unsigned template_character1412(const uint8_t *text,unsigned width,unsigned index){
+ return width==2?u16db8(text+index*2):text[index];
+}
+/* MSI SummaryInformation PID_TEMPLATE is a property-set CodePageString. */
+static unsigned template_x641412(const uint8_t *data,unsigned bytes){
+ static const uint8_t format[]={0xe0,0x85,0x9f,0xf2,0xf9,0x4f,0x68,0x10,0xab,0x91,0x08,0x00,0x2b,0x27,0xb3,0xd9};
+ if(!data||bytes<48||u16db8(data)!=0xfffe||u16db8(data+2)>1||
+    u32db8(data+24)!=1||memcmp(data+28,format,sizeof(format)))return 13;
+ unsigned start=u32db8(data+44);
+ if(start<48||(start&3)||start>bytes-8)return 13;
+ const uint8_t *set=data+start;
+ unsigned size=u32db8(set),count=u32db8(set+4);
+ if(size<8||size>bytes-start||count>(size-8)/8||count>128)return 13;
+ unsigned template=0,codepage=0;
+ for(unsigned i=0;i<count;++i){
+  unsigned id=u32db8(set+8+8*i),offset=u32db8(set+12+8*i);
+  if(offset<8+8*count||(offset&3)||offset>size-4)return 13;
+  if(id==1){
+   if(codepage||offset>size-8||u32db8(set+offset)!=2)return 13;
+   codepage=u16db8(set+offset+4);
+   if(!codepage)return 13;
+  }
+  if(id==7){
+   if(template||offset>size-8||u32db8(set+offset)!=30)return 13;
+   template=offset;
+  }
+ }
+ if(!template||!codepage)return 13;
+ unsigned limit=size;
+ for(unsigned i=0;i<count;++i){
+  unsigned id=u32db8(set+8+8*i),offset=u32db8(set+12+8*i);
+  if(id!=7&&offset==template)return 13;
+  if(offset>template&&offset<limit)limit=offset;
+ }
+ unsigned width=codepage==1200?2:1,characters=u32db8(set+template+4);
+ if(limit-template<8||characters<width||characters>limit-template-8||characters%width)return 13;
+ const uint8_t *text=set+template+8;
+ unsigned length=characters/width;
+ if(template_character1412(text,width,length-1))return 13;
+ unsigned i=0;
+ while(i+1<length&&template_character1412(text,width,i)==' ')++i;
+ static const char x64[]="x64";
+ if(length-i<sizeof(x64)+1)return 1633;
+ for(unsigned j=0;j<sizeof(x64)-1;++j){
+  unsigned c=template_character1412(text,width,i++);
+  if(c=='X')c='x';
+  if(c!=(unsigned)x64[j])return 1633;
+ }
+ while(i+1<length&&template_character1412(text,width,i)==' ')++i;
+ return template_character1412(text,width,i)==';'?0:1633;
+}
+unsigned msi8_package_x641412(void){
+ msi8_blob summary=msi8_stream("\005SummaryInformation",0);
+ unsigned status=template_x641412(summary.data,summary.size);
+ if(summary.data)free8(summary.data);
+ return status;
+}
 static unsigned column_width8(unsigned type){if(type&0x800)return 2;unsigned width=type&255;require8(width==2||width==4,"MSI column type is unsupported.");return width;}
 static unsigned value8(const msi8_table*t,unsigned row,unsigned column){
  require8(row<t->rows&&column<t->columns,"MSI table access is outside its bounds.");unsigned offset=0;
