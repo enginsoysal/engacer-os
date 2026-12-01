@@ -361,6 +361,31 @@ def main():
             assert hashlib.sha256(cached_patch).hexdigest() == downloads["engacer-m1412-matching.msp"]
             report["published_patch_payload_sha256"] = hashlib.sha256(CABINET_CONTENTS).hexdigest()
             report["published_patch_cache_sha256"] = hashlib.sha256(cached_patch).hexdigest()
+            before_journal = ui.s.s.document(disk, registration, 1024 * 1024)
+            original_exe = ui.s.s.document(disk, root + "/7z.exe", 1024 * 1024)
+            volume = StoppedDisk(disk, library())
+            try:
+                volume.put(root + "/History.txt", b"interrupted write")
+                volume.put(root + "/7z.exe", bytes([original_exe[0] ^ 1]) + original_exe[1:])
+            finally:
+                volume.close()
+            repair = ui.guest(work / "repair-patched-app", disk, media="installed",
+                              ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(repair)
+            with repair as guest:
+                pointer = ui.Pointer(guest)
+                pointer.drain()
+                c.key(guest, "esc")
+                t.close_all(guest, pointer)
+                t.launch(guest, pointer, "windows apps", 19)
+                select_app(guest, pointer, root)
+                pointer.desktop(12302, True)
+                task(guest, pointer, 12003, timeout=600)
+            assert ui.s.s.document(disk, root + "/History.txt", 1024 * 1024) == CABINET_CONTENTS
+            assert ui.s.s.document(disk, root + "/7z.exe", 1024 * 1024) == original_exe
+            assert ui.s.s.document(disk, registration, 1024 * 1024) == before_journal
+            assert ui.s.s.document(disk, patch, 1024 * 1024) == cached_patch
+            report["repaired_patch_and_original_files_from_private_sources"] = True
     if args.dependency_context:
         report["context_dependency_target_confirmed"] = True
     if args.dependency_advanced:

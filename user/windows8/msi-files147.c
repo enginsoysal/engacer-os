@@ -166,8 +166,8 @@ static const win_tx_file147 *repair_record1410(const msij147 *journal,const char
  }
  return 0;
 }
-unsigned msif_check_patch_base1412(const msia_plan147 *plan,const msij147 *journal,
-                                    const char *identifier,char relative_out[256]){
+unsigned msif_patch_target1412(const msia_plan147 *plan,const msij147 *journal,
+                               const char *identifier,unsigned *index,const win_tx_file147 **out){
  if(!plan||!plan->costed||!journal||!identifier||!equal8(plan->product_root,job8->product_root))return 87;
  unsigned found=plan->file_count;
  for(unsigned i=0;i<plan->file_count;++i){
@@ -182,7 +182,21 @@ unsigned msif_check_patch_base1412(const msia_plan147 *plan,const msij147 *journ
  if(status)return status;
  const char *relative=path+len8(plan->product_root)+1;
  const win_tx_file147 *record=repair_record1410(journal,relative);
- if(!record||record->bytes!=plan->files[found].size)return 13;
+ if(!record)return 13;
+ *index=found;
+ *out=record;
+ return 0;
+}
+unsigned msif_check_patch_base1412(const msia_plan147 *plan,const msij147 *journal,
+                                    const char *identifier,char relative_out[256]){
+ unsigned index=0;
+ const win_tx_file147 *record=0;
+ unsigned status=msif_patch_target1412(plan,journal,identifier,&index,&record);
+ if(status)return status;
+ if(record->bytes!=plan->files[index].size)return 13;
+ char path[256];
+ status=msia_file_path147(plan,index,path);
+ if(status)return status;
  uint8_t digest[32];
  status=msif_hash147(path,record->bytes,digest);
  if(status==2||status==23||(!status&&memcmp(digest,record->sha,sizeof(digest))))return 1306;
@@ -218,6 +232,7 @@ static int patch_stage_sink1412(void *context,const cab147_file *member,unsigned
                                const void *bytes,unsigned count){
  patch_stage1412 *work=context;
  const win_tx_file147 *file=work->files+(member-work->archive->files);
+ if(!file->flags)return 0;
  if(!offset){
   char path[256];
   work->status=patch_stage_path1412(path,work->stage,file->path);
@@ -281,6 +296,49 @@ unsigned msif_stage_patch1412(const cab147_archive *archive,const win_tx_file147
  }
  return status;
 }
+unsigned msif_repair_patch_files1412(const cab147_archive *archive,const win_tx_file147 *files){
+ if(!archive||!files||job8->command!=W8_REPAIR1410)return 87;
+ char stage[256],target[256];
+ unsigned status=make_path147(stage,job8->product_root,W8_MAINTAIN_STAGE1410);
+ win_tx_file147 *staged=calloc8(archive->count,sizeof(*staged));
+ if(!staged)return 8;
+ unsigned damaged=0;
+ uint64_t required=0;
+ for(unsigned i=0;!status&&i<archive->count;++i){
+  if(!files[i].flags)continue;
+  status=patch_stage_path1412(target,job8->product_root,files[i].path);
+  if(status)break;
+  uint8_t digest[32];
+  status=msif_hash147(target,files[i].bytes,digest);
+  if(status&&status!=2&&status!=23)break;
+  if(status||memcmp(digest,files[i].sha,32)){
+   staged[i]=files[i];
+   required+=((files[i].bytes?files[i].bytes:1)+4095u)&~UINT64_C(4095);
+   ++damaged;
+  }
+  status=0;
+ }
+ if(!status&&damaged){
+  int64_t clear=(int64_t)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+  if(clear<0)status=(unsigned)-clear;
+  else if(sys8(W8_SYS_INFO,3,0,0,0,0)<required)status=112;
+  else{
+   patch_stage1412 work={.archive=archive,.files=staged,.stage=stage};
+   unsigned walk=cab147_walk(archive,patch_stage_sink1412,&work);
+   status=work.status?work.status:walk?13:0;
+   if(!status){
+    int64_t published=(int64_t)sys8(W8_SYS_MAINTAIN1410,2,0,0,0,0);
+    if(published<0)status=(unsigned)-published;
+   }
+  }
+  if(status){
+   (void)stream_status147(6,0,0);
+   (void)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+  }
+ }
+ free8(staged);
+ return status;
+}
 static unsigned update_records1410(const msia_plan147 *plan,const msij147 *old,msij147 *next){
  unsigned status=msij_properties147(next,&plan->properties);
  for(unsigned at=sizeof(win_tx_header147);!status&&at<old->bytes;){
@@ -309,7 +367,8 @@ static unsigned update_cache1410(const msia_plan147 *plan,msij147 *journal,const
  if(!status)status=msij_write147(journal,path);
  return status;
 }
-unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void *source,unsigned bytes){
+unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void *source,unsigned bytes,
+                           const uint8_t patched[256]){
  unsigned update=job8->command==W8_UPDATE1410;
  if(!plan||!plan->costed||!journal||!win_tx_validate147(journal->data,journal->bytes)||
     (!update&&job8->command!=W8_REPAIR1410)||!equal8(plan->product_root,job8->product_root)||
@@ -320,7 +379,7 @@ unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void 
  unsigned pending=0,status=update&&msif_directories1412(journal,0)?1306:0;
  uint64_t staged_bytes=0;
  for(unsigned i=0;!status&&i<plan->file_count;++i){
-  if(!plan->files[i].selected)continue;
+  if(!plan->files[i].selected||(patched&&patched[i]))continue;
   char path[256];uint8_t hash[32];
   status=msia_file_path147(plan,i,path);
   if(status)break;
