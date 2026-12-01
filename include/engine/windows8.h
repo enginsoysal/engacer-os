@@ -36,6 +36,7 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
 /* Dependency reports use the same validated component specification. */
 enum {W8_DEPENDENCY_MISSING1412, W8_DEPENDENCY_VERIFIED1412, W8_DEPENDENCY_LIBRARY1412};
 #define W8_INFO_INSTALL_GENERATION1412 6u
+#define W8_BOOTSTRAP_RECORD1412 "/.Engacer/BootstrapMsi.bin"
 #define W8_DEPENDENCY_RECORD1412 "/.Engacer/DependencyRequest.bin"
 #define W8_MSIEXEC1412 "/System/Windows/Installer/msiexec.exe"
 #define W8_MAINTAIN_STAGE1410 "/.EngacerMSI/maintenance"
@@ -139,6 +140,14 @@ typedef struct {
  uint8_t source_digest[32];
  w8_dependency_request1412 requirement;
 } w8_install_target1412;
+typedef struct {
+ uint64_t generation, source_bytes;
+ uint8_t digest[32];
+ char source[256], owner[65];
+ uint32_t property_bytes, property_count;
+ char properties[512];
+} w8_bootstrap_msi1412;
+unsigned w8_saved_bootstrap1412(const char*,const char*,w8_bootstrap_msi1412*);
 unsigned w8_saved_dependency1412(const char*,const char*,w8_dependency_request1412*);
 unsigned w8_start_patch_check1412(const char*,const char*,const char*,w8_install_target1412*);
 unsigned w8_start_patch_apply1412(const char*,const w8_install_target1412*);

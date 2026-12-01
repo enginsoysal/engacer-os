@@ -50,6 +50,14 @@ static void show_saved_dependency1412(application *app){
  if(saved_dependency1412(app,&request)){
   copy(app->notice,"Saved dependency request: ",sizeof(app->notice));
   append_dependency1412(app->notice,sizeof(app->notice),&request);
+ }else{
+  char user[256];
+  root_path(user,"");
+  unsigned n=length(user);
+  if(n&&user[n-1]=='/')user[n-1]=0;
+  w8_bootstrap_msi1412 bootstrap;
+  if(!w8_saved_bootstrap1412(selected_root147(app),user,&bootstrap))
+   copy(app->notice,"This app has a saved MSI request from its setup helper.",sizeof(app->notice));
  }
 }
 static unsigned exe_front_record148(exe_record148*r){char owner[256];root_path(owner,"");unsigned n=length(owner);if(n&&owner[n-1]=='/')owner[n-1]=0;return w8_exe_record148(owner,r);}

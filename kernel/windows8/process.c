@@ -507,6 +507,56 @@ static unsigned valid_dependency_request1412(const w8_dependency_request1412 *re
 static unsigned app_owner_root1412(const private_space142 *space,char root[256]){
  return win_product_make147(root,256,space->app_id1410);
 }
+static void bootstrap_record_path1412(char path[256],const char *root){
+ copy8(path,root,256);
+ path_append143(path,W8_BOOTSTRAP_RECORD1412,256);
+}
+unsigned w8_saved_bootstrap1412(const char *root,const char *user,w8_bootstrap_msi1412 *out){
+ if(!out||!win_product_root147(root)||!user||!prefix8(user,"/Users"))return V6_INVALID;
+ char path[256],owner[65],temporary[256],principal[33];
+ bootstrap_record_path1412(path,root);
+ const v6_entry *entry=find8(path);
+ if(!entry)return V6_NOTFOUND;
+ if(entry->kind!=1||entry->size!=sizeof(*out)||v6_verify(m6_volume(),path)||
+    exact8(path,0,out,sizeof(*out))||!terminated142(out->source,sizeof(out->source)))return V6_INVALID;
+ uint64_t generation;
+ if(app_generation1410(root,0,&generation)||!generation||generation!=out->generation)return V6_NOTFOUND;
+ hash_app_owner1412(owner,root+sizeof(WIN_PRODUCT_BASE147)-1,user,generation);
+ if(memcmp(owner,out->owner,sizeof(owner)))return V6_NOTFOUND;
+ protected_hash143(user,principal);
+ copy8(temporary,root,sizeof(temporary));
+ if(path_append143(temporary,"/.Engacer/Temp/",sizeof(temporary))||
+    path_append143(temporary,principal,sizeof(temporary))||
+    !prefix8(out->source,temporary)||equal8(out->source,temporary)||
+    !out->source_bytes||out->source_bytes>WIN_MSI_SOURCE_MAX1412||
+    out->property_bytes>sizeof(out->properties)||out->property_count>out->property_bytes)
+  return V6_INVALID;
+ uint8_t digest[32];
+ if(hash_file8(out->source,out->source_bytes,digest)||memcmp(digest,out->digest,32))return V6_NOTFOUND;
+ return V6_OK;
+}
+
+static unsigned save_bootstrap_msi1412(const private_space142 *space,const char *source,
+                                        unsigned bytes,const win_msi_command1412 *command){
+ char root[256],path[256];
+ if(!app_owner_root1412(space,root)||!equal8(root,input8.product_root))return 5;
+ w8_bootstrap_msi1412 record={0};
+ record.generation=space->app_generation1410;
+ record.source_bytes=bytes;
+ copy8(record.source,source,sizeof(record.source));
+ copy8(record.owner,space->named_owner1410,sizeof(record.owner));
+ record.property_bytes=command->property_bytes;
+ record.property_count=command->property_count;
+ memcpy(record.properties,command->properties,command->property_bytes);
+ unsigned status=hash_file8(source,bytes,record.digest);
+ if(status)return status;
+ w8_bootstrap_msi1412 previous;
+ status=w8_saved_bootstrap1412(root,input8.user_root,&previous);
+ if(!status)return !memcmp(&record,&previous,sizeof(record))?997:170;
+ if(status!=V6_NOTFOUND)return 13;
+ bootstrap_record_path1412(path,root);
+ return v6_put(m6_volume(),path,sizeof(record),memory_source8,&record)?1117:997;
+}
 static void dependency_record_path1412(char path[256],const char *root){
  copy8(path,root,256);
  path_append143(path,W8_DEPENDENCY_RECORD1412,256);

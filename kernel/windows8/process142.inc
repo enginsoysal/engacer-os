@@ -326,8 +326,7 @@ static unsigned bootstrap_msi_scope1412(const w8_process_request *process){
  const v6_entry *package=find8(path.native);
  if(!package||package->kind!=1)return 2;
  if(!package->size||package->size>WIN_MSI_SOURCE_MAX1412)return 1816;
- /* The scope check supplies no authority to open or apply the package. */
- return 50;
+ return save_bootstrap_msi1412(space,path.native,(unsigned)package->size,&command);
 }
 #endif
 static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service){
