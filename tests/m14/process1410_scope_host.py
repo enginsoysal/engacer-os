@@ -11,8 +11,8 @@ from m1 import pinned_tools
 
 def main():
     production = (ROOT / "kernel/windows8/process142.inc").read_text(encoding="utf-8")
-    start = production.index("static int64_t open_process148(")
-    end = production.index("static int64_t process_image148(", start)
+    start = production.index("static int64_t query_process_space1411(")
+    end = production.index("static int64_t process_self_access1411(", start)
     fixture = """
 #include <stdint.h>
 #include <string.h>
