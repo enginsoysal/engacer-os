@@ -222,9 +222,9 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   if(app->msi147.ready)button(token,x+174,y+246,220,"Open app executable",RUN_PRODUCT1410,0);
   else ui73_fit(x+174,y+255,width-174,"The test uses a separate sample document in your Documents folder.",1,ink());
  }
- if(installed&&!component&&info->state!=1&&!(app->msi147.profile&W8_PROFILE_EXE148)){
+ if(installed&&info->state!=1&&!(app->msi147.profile&W8_PROFILE_EXE148)){
   char cached[256];copy(cached,selected_root147(app),256);append(cached,"/.EngacerMSI/source.msi",256);
-  if(entry(cached))button(token,x,y+246,160,"Repair app",REPAIR_PRODUCT1410,0);
+  if(entry(cached))button(token,x,y+246,190,component?"Repair dependency":"Repair app",REPAIR_PRODUCT1410,0);
  }
  if(info->state!=1&&installed&&!component&&app->msi147.selected==2){
   button(token,x+416,y+246,170,"Add dependency",ADD_DEPENDENCY1412,0);

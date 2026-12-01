@@ -115,7 +115,7 @@ static unsigned w8_start_reviewed147(unsigned command,const char *source,const c
 static struct host_space {struct {const char *product_root;} input;} *spaces142[SPACES142];
 static unsigned w8_start_root142(unsigned command,const char *source,const char *root,const char *user,
                                   const char *arguments,unsigned component){
-    assert(component&&command==W8_REMOVE&&!strcmp(root,COMPONENT_PATH));
+    assert(component&&(command==W8_REMOVE||command==W8_REPAIR1410)&&!strcmp(root,COMPONENT_PATH));
     return w8_start(command,source,root,user,arguments);
 }
 static unsigned w8_pending(void) { return 0; }
@@ -187,6 +187,9 @@ int main(void) {
     assert(w8_start_maintenance1412(W8_REMOVE,source_path,COMPONENT_PATH,user,NULL,&component)==V6_BUSY);
     spaces142[1]=NULL;
     assert(!w8_start_maintenance1412(W8_REMOVE,source_path,COMPONENT_PATH,user,NULL,&component));
+    assert(!w8_capture_install_target1412(W8_REPAIR1410,COMPONENT_PATH,user,&component));
+    assert(w8_start_maintenance1412(W8_REMOVE,source_path,COMPONENT_PATH,user,NULL,&component)==V6_NOTFOUND);
+    assert(!w8_start_maintenance1412(W8_REPAIR1410,source_path,COMPONENT_PATH,user,NULL,&component));
     damaged = 1;
     assert(!w8_install_target_current1412(W8_UPDATE1410, root, user, &target));
     assert(app_generation1410(root, 1, &epoch) == V6_INVALID && disk == 2);

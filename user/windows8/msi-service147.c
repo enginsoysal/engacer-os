@@ -93,7 +93,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   if(status)return status;
  }
  progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,8*1024*1024);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");msia_plan147*p=msia_prepare147(source,bytes);
- if(job8->command==W8_INSTALL||job8->command==W8_REMOVE){
+ if(job8->command==W8_INSTALL||job8->command==W8_REMOVE||repairing){
   char owner[39];const char *component=0;
   if(win_component_owner1412(job8->product_root,owner,&component)){
    if(!equal8(component,p->code))fail8("The selected dependency does not match the reviewed package.");
