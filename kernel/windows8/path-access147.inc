@@ -7,6 +7,14 @@ static unsigned bundle_control_path1410(const char *path){
  if(length8(path)<=offset||path[offset]!='/')return 0;
  return prefix8(path+offset,"/.Engacer");
 }
+/* Installer journals and saved sources are not application payload. */
+static unsigned bundle_installer_path1412(const char *path){
+ const unsigned root_length=sizeof(WIN_PRODUCT_BASE147)-1+38;
+ if(!prefix8(path,"/Applications/Windows")||length8(path)<=root_length||
+    path[root_length]!='/')return 0;
+ const char *relative=path+root_length;
+ return prefix8(relative,"/.EngacerMSI")||prefix8(relative,"/product.bin");
+}
 static unsigned app_temp_enabled1410(void){
  return input8.command==W8_RUN&&!installer_authority147();
 }
@@ -49,6 +57,8 @@ static unsigned path8(const char*p,unsigned write){
  if(!component)return 0;
 #ifdef ENGINE_M14
  if(bundle_control_path1410(p))return app_work_grant1411(p);
+ if(bundle_installer_path1412(p)&&!installer_authority147()&&
+    input8.command!=W8_REPAIR1410&&input8.command!=W8_UPDATE1410)return 0;
  if(app_temp_enabled1410()&&prefix8(p,input8.user_root)&&
     (prefix8(p+length8(input8.user_root),"/AppData/Temp")||
      prefix8(p+length8(input8.user_root),"/AppData/Local/assembly")||

@@ -3,11 +3,11 @@
 #include <stdint.h>
 #include <string.h>
 #include <engine/winproduct147.h>
+#include <engine/windows8.h>
 
 #define ENGINE_M14
 #define APP_A WIN_PRODUCT_BASE147 "{23170F69-40C1-2702-2606-000001000000}"
 #define APP_B WIN_PRODUCT_BASE147 "{83170F69-40C1-2702-2606-000001000001}"
-enum { W8_INSTALL=1,W8_REMOVE,W8_RUN };
 static struct { const char *user_root,*product_root,*source; unsigned command; } input8={
  "/Users/Owner",APP_A,"/Users/Owner/Downloads/app.msi",W8_INSTALL
 };
@@ -44,7 +44,9 @@ int main(void){
     !path8(APP_A "/.EngacerMSI/transaction.bin",1))return 6;
  input8.command=W8_RUN;
  if(path8(APP_B "/product.bin",0)||path8("/Applications/Windows",0)||
-    !path8(APP_A "/other.dll",0))return 4;
+    !path8(APP_A "/other.dll",0)||path8(APP_A "/product.bin",0)||
+    path_content1410(APP_A "/.EngacerMSI/source.msi")||
+    !path8(APP_A "/.EngacerMSI-example.dll",0))return 4;
  const char own[]=APP_A "/.Engacer/Temp/00000000000000000000000000000000/cache.bin";
  const char foreign[]=APP_B "/.Engacer/Temp/00000000000000000000000000000000/cache.bin";
  if(!path8(own,1)||!path_content1410(own)||path8(foreign,0)||

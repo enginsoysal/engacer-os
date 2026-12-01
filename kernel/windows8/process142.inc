@@ -388,7 +388,8 @@ unsigned w8_start(unsigned command,const char*source,const char*root,const char*
 #ifdef ENGINE_M14
 unsigned w8_start_app1410(const char *source,const char *root,const char *user,const char *alias){
  if(!win_product_root147(root)||!source||!prefix8(source,root)||
-    equal8(source,root)||bundle_control_path1410(source)||!win_tx_alias147(alias))return V6_INVALID;
+    equal8(source,root)||bundle_control_path1410(source)||
+    bundle_installer_path1412(source)||!win_tx_alias147(alias))return V6_INVALID;
  unsigned status=w8_start(W8_RUN,source,root,user,"");
  if(status)return status;
  copy8(input8.windows_root,alias,sizeof(input8.windows_root));
