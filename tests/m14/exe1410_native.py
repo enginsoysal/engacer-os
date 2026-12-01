@@ -14,17 +14,17 @@ observer = Path(__file__).with_name("exe148_chain_native.py")
 replay8.REPLACEMENTS += [("EngacerOS-M14STAGE8", f"EngacerOS-M14STAGE{stage}"),
                          ("m14stage8", f"m14stage{stage}")]
 source = observer.read_text(encoding="utf-8").replace("stage8", f"stage{stage}")
-# The EXE observer timed out while parallel guests ran and registry writes continued.
-# Run this observer alone and leave time for its original completion marker.
-assert source.count("predicate,seconds=240)") == 1
-source = source.replace("predicate,seconds=240)", "predicate,seconds=600)")
+if not any(arg.split("=", 1)[0] == "--operation-timeout" for arg in remaining):
+    sys.argv.extend(("--operation-timeout", "600"))
 source = source.replace("m148-ordinary-exe-chain", f"m14{stage}-ordinary-exe-chain")
 if stage == 12:
     marker = "   mounted=StoppedDisk(disk,library())\n   try:\n    if not removing:"
     assert source.count(marker) == 1
     generation_check = """
    owner_hash=hashlib.sha256(b'/Users/Owner').hexdigest()[:32]
-   receipt=ui.s.s.document(disk,'/Data/Windows/'+owner_hash+'/EXE/'+PRODUCT.rsplit('/',1)[1]+'.bin')
+   receipt_path='/Data/Windows/'+owner_hash+'/EXE/'+PRODUCT.rsplit('/',1)[1]+'.bin'
+   receipt=ui.s.s.document(disk,receipt_path)
+   if cycle==0:first_receipt=receipt
    generation=int.from_bytes(receipt[2424:2432],'little')
    assert generation>0
    report['cycles'][-1]['installation_generation']=generation
@@ -32,4 +32,21 @@ if stage == 12:
    if cycle==2:assert generation>report['cycles'][0]['installation_generation']
 """
     source = source.replace(marker, generation_check + marker)
+    marker = "  report['passed']=True"
+    assert source.count(marker) == 1
+    stale_check = """
+  if len(report['cycles'])==3:
+   mounted=StoppedDisk(disk,library())
+   try:mounted.put(receipt_path,first_receipt)
+   finally:mounted.close()
+   boot=ui.guest(work/'stale-installation-receipt',disk,media='installed',ready='M7_DESKTOP_READY',ram=128)
+   ui.s.normal_boot(boot)
+   with boot as g:
+    p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);t.launch(g,p,'windows apps',19)
+    assert PRODUCT in f.entries(g)
+    p.desktop(12208,True)
+    assert not any(control[5]==12300 for control in f.controls(g))
+   report['stale_generation_receipt_refused']=True
+"""
+    source = source.replace(marker, stale_check + marker)
 exec(compile(source, str(observer), "exec"), {"__file__": __file__, "__name__": "__main__"})
