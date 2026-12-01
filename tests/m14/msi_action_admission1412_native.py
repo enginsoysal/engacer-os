@@ -60,6 +60,7 @@ def main():
                         help="Repair a damaged dependency from the app-private cached MSI")
     parser.add_argument("--dependency-update", action="store_true",
                         help="Update only one app's installed copy of a dependency")
+    parser.add_argument("--owned-empty-folder", action="store_true")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
@@ -79,6 +80,8 @@ def main():
         parser.error("--dependency-repair requires --dependency-peer")
     if args.dependency_update and not args.dependency_peer:
         parser.error("--dependency-update requires --dependency-peer")
+    if args.owned_empty_folder and (not args.environment or args.dependency_install or args.resume_publication):
+        parser.error("--owned-empty-folder requires the standalone environment replay")
     if args.resume_publication and not args.environment:
         parser.error("--resume-publication requires --environment")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
@@ -97,7 +100,8 @@ def main():
     out.mkdir(exist_ok=True)
     if args.environment:
         from msi_environment1412_fixture import build, build_probe
-        source_name = build(out / "private-environment.msi", dependency=args.dependency_install).name
+        source_name = build(out / "private-environment.msi", dependency=args.dependency_install,
+                            empty_folder=args.owned_empty_folder).name
         probe = build_probe(out, library=args.dependency_library)
         sources = {source_name: out / source_name}
         if args.dependency_peer:
@@ -325,8 +329,13 @@ def main():
             report.update(resumed_seeded_publication_after_restart=True,
                           published_journal_sha256=hashlib.sha256(journal).hexdigest())
         roots = [PRODUCT, B] if args.dependency_peer else [PRODUCT]
-        volume = StoppedDisk(disk, library())
+        volume = StoppedDisk(disk, library(["remove"]) if args.owned_empty_folder else library())
         try:
+            if args.owned_empty_folder:
+                import ctypes
+                path = (PRODUCT + "/OwnedEmpty").encode()
+                assert any(item.kind == 2 and item.path == path for item in volume.volume.entries)
+                assert volume.lib.v6_remove(ctypes.byref(volume.volume), path) == 0
             for root in roots:
                 volume.put(root + "/environment-reader.exe", probe.read_bytes())
         finally:
@@ -341,6 +350,12 @@ def main():
             t.launch(guest, pointer, "windows apps", 19)
             for root in roots:
                 run_probe(guest, pointer, root)
+            if args.owned_empty_folder:
+                assert PRODUCT + "/OwnedEmpty" not in f.entries(guest)
+                pointer.desktop(12302, True)
+                task(guest, pointer, 12003, timeout=600)
+                assert PRODUCT + "/OwnedEmpty" in f.entries(guest)
+                report["authored_empty_folder_repaired"] = True
             if not args.dependency_install:
                 pointer.desktop(12002, True)
                 task(guest, pointer, 12003, timeout=600)

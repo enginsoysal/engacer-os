@@ -6,6 +6,60 @@
 #include "msi_db.h"
 #include "msi-actions147.h"
 static unsigned install_path147(char out[256],const char*root,const char*tail){unsigned n=len8(root),m=len8(tail);if(n+m>=256)return 206;memcpy(out,root,n);memcpy(out+n,tail,m+1);return 0;}
+static unsigned install_folders1412(msia_plan147 *plan,msij147 *journal){
+ msi8_table table=msi8_table_open("CreateFolder");
+ unsigned status=0,sequence=0,first=0,last=0;
+ for(unsigned i=0;i<plan->action_count;++i){
+  const msia_action147 *action=plan->actions+i;
+  if(equal8(action->name,"InstallInitialize"))first=action->sequence;
+  if(equal8(action->name,"InstallFinalize"))last=action->sequence;
+  if(equal8(action->name,"CreateFolders")&&msia_condition147(plan,action->condition)==MSIC_TRUE147)
+   sequence=action->sequence;
+ }
+ if(table.rows&&(table.columns!=2||table.rows>128))status=50;
+ for(unsigned i=0;i<table.rows&&!status;++i){
+  const char *component=msi8_text(&table,i,1),*directory=msi8_text(&table,i,0);
+  unsigned c=0,d=0;
+  while(c<plan->component_count&&!equal8(plan->components[c].id,component))++c;
+  while(d<plan->directory_count&&!equal8(plan->directories[d].id,directory))++d;
+  if(c==plan->component_count||d==plan->directory_count){status=87;break;}
+  if(!plan->components[c].selected)continue;
+  const char *relative=plan->directories[d].relative;
+  if(sequence<=first||sequence>=last||!plan->directories[d].inside){status=50;break;}
+  if(!relative[0])continue;
+  unsigned first_bytes=0;
+  while(relative[first_bytes]&&relative[first_bytes]!='/')++first_bytes;
+  char first_segment[256];
+  memcpy(first_segment,relative,first_bytes);first_segment[first_bytes]=0;
+  if(win_tx_equal147(first_segment,".Engacer")||win_tx_equal147(first_segment,".EngacerMSI")||
+     win_tx_equal147(first_segment,"product.bin")||win_tx_equal147(first_segment,"PrivateShortcuts")){
+   status=50;break;
+  }
+  char full[256],tail[257];
+  tail[0]='/';copy8(tail+1,relative,256);
+  if(!win_tx_relative147(relative,'/')||install_path147(full,plan->product_root,tail)){status=50;break;}
+  for(unsigned k=0;k<plan->file_count&&!status;++k)if(plan->files[k].selected){
+   char file[256];status=msia_file_path147(plan,k,file);
+   unsigned n=status?0:len8(file);
+   if(!status&&len8(full)>=n&&!memcmp(full,file,n)&&(!full[n]||full[n]=='/'))status=183;
+  }
+  if(journal&&!status){
+   unsigned found=0;
+   for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){
+    const win_tx_record147 *record=(const void*)(journal->data+at);
+    const win_tx_file147 *file=(const void*)(record+1);
+    if(record->type==WIN_TX_FILE147&&file->flags==WIN_TX_DIRECTORY1412&&win_tx_equal147(file->path,relative))found=1;
+    at+=record->bytes;
+   }
+   if(!found){
+    uint8_t hash[32];engine_sha256("",0,hash);
+    status=msij_file147(journal,WIN_TX_FILE147,relative,0,hash,WIN_TX_DIRECTORY1412);
+   }
+  }
+ }
+ if(table.data.data)free8(table.data.data);
+ return status;
+}
 static unsigned install_shape147(msia_plan147*p){
  /* An authored false condition means no body is scheduled. Continue never
   * authorizes skipping a body whose condition actually selects execution. */
@@ -21,8 +75,7 @@ static unsigned install_shape147(msia_plan147*p){
  for(unsigned i=0;i<p->action_count;++i){msia_action147*a=p->actions+i;if(a->kind&&(a->sequence<=cost||a->sequence>=last))return 50;if((equal8(a->name,"CreateShortcuts")||equal8(a->name,"WriteRegistryValues")||equal8(a->name,"WriteEnvironmentStrings"))&&a->sequence<=file_order)return 50;if(equal8(a->name,"CreateShortcuts")||equal8(a->name,"WriteRegistryValues")||equal8(a->name,"WriteEnvironmentStrings")||equal8(a->name,"PublishProduct")||equal8(a->name,"RegisterProduct")){if(a->sequence<=first||a->sequence>=last)return 50;}}
  /* Empty ancillary authoring is supported. Never silently omit requested
   * directory creation, arbitrary RemoveFile patterns or upgrade behavior. */
- static const char*const unsupported[]={"CreateFolder"};for(unsigned i=0;i<1;++i){msi8_table table=msi8_table_open(unsupported[i]);unsigned rows=table.rows;if(table.data.data)free8(table.data.data);if(rows)return 50;}
- msi8_table removal=msi8_table_open("RemoveFile");unsigned status=0;if(removal.rows&&(removal.columns!=5||removal.rows>256))status=50;
+ msi8_table removal=msi8_table_open("RemoveFile");unsigned status=install_folders1412(p,0);if(removal.rows&&(removal.columns!=5||removal.rows>256))status=50;
  for(unsigned i=0;!status&&i<removal.rows;++i){if(msi8_text(&removal,i,2)[0]||msi8_integer(&removal,i,4)!=2){status=50;break;}unsigned component=0,directory=0;for(unsigned k=0;k<p->component_count;++k)if(equal8(msi8_text(&removal,i,1),p->components[k].id))component=1;for(unsigned k=0;k<p->directory_count;++k)if(equal8(msi8_text(&removal,i,3),p->directories[k].id))directory=1;if(!component||!directory)status=87;}
  if(removal.data.data)free8(removal.data.data);if(!status&&p->properties.count>254)status=1816;if(!status&&(msip_get147(&p->properties,"_EngacerRemove147")[0]||msip_get147(&p->properties,"_EngacerRemoveDone147")[0]))status=50;return status;
 }
@@ -59,6 +112,7 @@ unsigned msia_install147(msia_plan147*p,const void*source,unsigned bytes){
  msica147*actions=0;status=msica_prepare147(p,&actions);if(status)return status;
  msij147*j=msij_create147(p);if(!j){msica_close147(actions);return 8;}msil_plan147*links=0;
  status=msireg_snapshot147(p,j);
+ if(!status)status=install_folders1412(p,j);
  if(!status)status=msil_prepare147(p,j,&links);
  if(!status&&dependency)status=msireg_check_conflicts1412(j);
  if(!status)status=msij_properties147(j,&p->properties);
@@ -72,6 +126,7 @@ unsigned msia_install147(msia_plan147*p,const void*source,unsigned bytes){
  for(unsigned i=0;!status&&i<p->action_count;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_ERROR147){status=87;break;}if(condition==MSIC_FALSE147)continue;
   if(a->kind==MSIA_PROPERTY147){status=msia_property_action147(p,i);}
   else if(a->kind){if(!files)status=50;else{msia_custom_result147 result;status=msica_run147(actions,p,i,&result);}}
+  else if(equal8(a->name,"CreateFolders"))status=msif_directories1412(j,1);
   else if(equal8(a->name,"InstallFiles")){status=msif_promote147(p);files=!status;}
   else if(equal8(a->name,"CreateShortcuts")){if(!files)status=50;else{status=msil_apply147(p,links);shortcuts=!status;}}
   else if(equal8(a->name,"WriteRegistryValues")||equal8(a->name,"WriteEnvironmentStrings")){

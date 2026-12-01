@@ -25,6 +25,31 @@ $queries = @(
 if ($env:ENGACER_MSI_ENV_DEPENDENCY -eq '1') {
     $queries += 'DELETE FROM `Shortcut`'
 }
+if ($env:ENGACER_MSI_EMPTY_FOLDER -eq '1') {
+    $dirs = $db.OpenView('SELECT `Component`, `Directory_` FROM `Component`')
+    $dirs.Execute()
+    $parent = ''
+    while ($row = $dirs.Fetch()) {
+        if ($row.StringData(1) -ceq $component) { $parent = $row.StringData(2); break }
+    }
+    $dirs.Close()
+    if ($parent -cnotmatch '^[A-Za-z0-9_.]+$') { throw 'Unexpected fixture parent directory' }
+    $queries += @(
+        ('INSERT INTO `Directory` (`Directory`,`Directory_Parent`,`DefaultDir`) VALUES (''EngacerEmptyFolder'',''{0}'',''OwnedEmpty'')' -f $parent),
+        'CREATE TABLE `CreateFolder` (`Directory_` CHAR(72) NOT NULL, `Component_` CHAR(72) NOT NULL PRIMARY KEY `Directory_`, `Component_`)',
+        ('INSERT INTO `CreateFolder` (`Directory_`,`Component_`) VALUES (''EngacerEmptyFolder'',''{0}'')' -f $component)
+    )
+    $sequence = $db.OpenView('SELECT `Action` FROM `InstallExecuteSequence`')
+    $sequence.Execute()
+    $hasAction = $false
+    while ($row = $sequence.Fetch()) {
+        if ($row.StringData(1) -ceq 'CreateFolders') { $hasAction = $true; break }
+    }
+    if (!$hasAction) {
+        $queries += 'INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES (''CreateFolders'',3701)'
+    }
+    $sequence.Close()
+}
 foreach ($sql in $queries) {
     $view = $db.OpenView($sql)
     $view.Execute()
@@ -35,11 +60,12 @@ $db.Commit()
 '''
 
 
-def build(output, *, dependency=False):
+def build(output, *, dependency=False, empty_folder=False):
     output = Path(output).resolve()
     subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", SCRIPT], check=True,
                    env=dict(os.environ, ENGACER_MSI_ENV_SOURCE=str(ROOT / "third_party/7zip/7z2606-x64.msi"),
-                            ENGACER_MSI_ENV_OUTPUT=str(output), ENGACER_MSI_ENV_DEPENDENCY=str(int(dependency))))
+                            ENGACER_MSI_ENV_OUTPUT=str(output), ENGACER_MSI_ENV_DEPENDENCY=str(int(dependency)),
+                            ENGACER_MSI_EMPTY_FOLDER=str(int(empty_folder))))
     return output
 
 

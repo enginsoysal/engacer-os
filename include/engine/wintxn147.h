@@ -10,7 +10,7 @@
 #define WIN_TX_PRIVATE_SHORTCUTS1412 "PrivateShortcuts/"
 enum {WIN_TX_LINK_USER147=0,WIN_TX_LINK_COMMON147=1,WIN_TX_LINK_PRIVATE1412=2};
 enum {WIN_TX_FILE147=1,WIN_TX_REG147=2,WIN_TX_LINK147=3,WIN_TX_KEY147=4,WIN_TX_PROPERTY147=5};
-enum {WIN_TX_PAYLOAD147=1,WIN_TX_GENERATED147=2,WIN_TX_CACHE147=4};
+enum {WIN_TX_PAYLOAD147=1,WIN_TX_GENERATED147=2,WIN_TX_CACHE147=4,WIN_TX_DIRECTORY1412=8};
 typedef struct {
  uint64_t magic;
  uint32_t schema,bytes,records,files,registry,links,keys,properties;
@@ -100,7 +100,8 @@ static inline int win_tx_validate147(const void*data,unsigned bytes){
        (memcmp(f->path,WIN_TX_PRIVATE_SHORTCUTS1412,sizeof(WIN_TX_PRIVATE_SHORTCUTS1412)-1)||
         !f->path[sizeof(WIN_TX_PRIVATE_SHORTCUTS1412)-1]))return 0;
    }else{
-    if(f->flags!=WIN_TX_PAYLOAD147&&f->flags!=WIN_TX_GENERATED147&&f->flags!=WIN_TX_CACHE147)return 0;
+    if(f->flags!=WIN_TX_PAYLOAD147&&f->flags!=WIN_TX_GENERATED147&&f->flags!=WIN_TX_CACHE147&&f->flags!=WIN_TX_DIRECTORY1412)return 0;
+    if(f->flags==WIN_TX_DIRECTORY1412&&f->bytes)return 0;
     if(f->flags==WIN_TX_CACHE147){if(!win_tx_equal147(f->path,".EngacerMSI/source.msi")||f->bytes>8u*1024u*1024u||memcmp(f->sha,h->source_sha,32))return 0;}
     else{char first[256];unsigned n=0;while(f->path[n]&&f->path[n]!='/'){first[n]=f->path[n];++n;}first[n]=0;if(win_tx_equal147(first,".EngacerMSI")||win_tx_equal147(f->path,"product.bin"))return 0;}
    }

@@ -172,7 +172,7 @@ static unsigned update_records1410(const msia_plan147 *plan,const msij147 *old,m
   const win_tx_record147 *record=(const void*)(old->data+at);
   if(record->type!=WIN_TX_PROPERTY147){
    const win_tx_file147 *file=(const void*)(record+1);
-   if(record->type!=WIN_TX_FILE147||file->flags==WIN_TX_GENERATED147)
+   if(record->type!=WIN_TX_FILE147||file->flags==WIN_TX_GENERATED147||file->flags==WIN_TX_DIRECTORY1412)
     status=msij_append147(next,record->type,record+1,record->bytes-sizeof(*record));
   }
   at+=record->bytes;
@@ -202,7 +202,7 @@ unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void 
  stage147 *stage=calloc8(1,sizeof(*stage));
  if(!stage)return 8;
  stage->plan=plan;stage->maintenance=update?2:1;
- unsigned pending=0,status=0;
+ unsigned pending=0,status=update&&msif_directories1412(journal,0)?1306:0;
  uint64_t staged_bytes=0;
  for(unsigned i=0;!status&&i<plan->file_count;++i){
   if(!plan->files[i].selected)continue;
@@ -251,14 +251,16 @@ unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void 
   }
   if(!status&&stage->completed!=pending)status=13;
   if(!status&&update)status=update_cache1410(plan,stage->journal,source,bytes);
-  if(!status){
-   int64_t published=(int64_t)sys8(W8_SYS_MAINTAIN1410,2,0,0,0,0);
-   if(published<0)status=(unsigned)-published;
-  }
-  if(status){(void)stream_status147(6,0,0);(void)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);}
   if(archive)cab147_close(archive);
   if(blob.data)free8(blob.data);
  }else if(!status&&update)status=13;
+ if(!status&&!update)status=msif_directories1412(journal,2);
+ char staged[256];w8_file_info staging;
+ if(!status&&!make_path147(staged,job8->product_root,W8_MAINTAIN_STAGE1410)&&!stat8(staged,&staging)){
+  int64_t published=(int64_t)sys8(W8_SYS_MAINTAIN1410,2,0,0,0,0);
+  if(published<0)status=(unsigned)-published;
+ }
+ if(status){(void)stream_status147(6,0,0);(void)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);}
  msij_close147(stage->journal);free8(stage);
  return status;
 }
@@ -269,10 +271,36 @@ unsigned msif_promote147(const msia_plan147*p){
  }
  return 0;
 }
+unsigned msif_directories1412(const msij147 *journal,unsigned create){
+ for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){
+  const win_tx_record147 *record=(const void*)(journal->data+at);
+  const win_tx_file147 *file=(const void*)(record+1);
+  if(record->type==WIN_TX_FILE147&&file->flags==WIN_TX_DIRECTORY1412){
+   char path[256],tail[257];tail[0]='/';copy8(tail+1,file->path,256);
+   unsigned status=make_path147(path,job8->product_root,tail);
+   if(status)return status;
+   w8_file_info info;
+   if(!stat8(path,&info)){if(info.kind!=2)return 23;}
+   else if(!create)return 23;
+   else{
+    if(create==2){
+     char stage[256];
+     status=make_path147(stage,job8->product_root,W8_MAINTAIN_STAGE1410);
+     if(!status)status=make_path147(path,stage,tail);
+     if(status)return status;
+    }
+    status=msif_directory147(path);
+    if(status)return status;
+   }
+  }
+  at+=record->bytes;
+ }
+ return 0;
+}
 unsigned msif_verify147(const msij147*j){
  if(!j||!win_tx_validate147(j->data,j->bytes))return 87;const win_tx_header147*h=(const void*)j->data;char root[256];if(!win_tx_root1412(h,root,sizeof(root)))return 87;
  unsigned checked=0;for(unsigned at=sizeof(*h);at<j->bytes;){const win_tx_record147*r=(const void*)(j->data+at);
-  if(r->type==WIN_TX_FILE147||r->type==WIN_TX_LINK147){const win_tx_file147*f=(const void*)(r+1);if(r->type==WIN_TX_FILE147&&f->flags==WIN_TX_GENERATED147){at+=r->bytes;continue;}char path[256];const char*base=r->type==WIN_TX_FILE147||f->flags==WIN_TX_LINK_PRIVATE1412?root:f->flags==WIN_TX_LINK_COMMON147?"/Data/Windows/Common/Programs":h->user;unsigned a=len8(base),b=len8(f->path);if(a+b+1>=sizeof(path))return 206;copy8(path,base,sizeof(path));path[a++]='/';memcpy(path+a,f->path,b+1);uint8_t hash[32];unsigned status=msif_hash147(path,f->bytes,hash);if(status||memcmp(hash,f->sha,32))return status?status:23;++checked;progress8(85+checked*10/(h->files+h->links),"Verifying installed application ownership.");}
+  if(r->type==WIN_TX_FILE147||r->type==WIN_TX_LINK147){const win_tx_file147*f=(const void*)(r+1);if(r->type==WIN_TX_FILE147&&(f->flags==WIN_TX_GENERATED147||f->flags==WIN_TX_DIRECTORY1412)){at+=r->bytes;continue;}char path[256];const char*base=r->type==WIN_TX_FILE147||f->flags==WIN_TX_LINK_PRIVATE1412?root:f->flags==WIN_TX_LINK_COMMON147?"/Data/Windows/Common/Programs":h->user;unsigned a=len8(base),b=len8(f->path);if(a+b+1>=sizeof(path))return 206;copy8(path,base,sizeof(path));path[a++]='/';memcpy(path+a,f->path,b+1);uint8_t hash[32];unsigned status=msif_hash147(path,f->bytes,hash);if(status||memcmp(hash,f->sha,32))return status?status:23;++checked;progress8(85+checked*10/(h->files+h->links),"Verifying installed application ownership.");}
   at+=r->bytes;
- }return 0;
+ }return msif_directories1412(j,0);
 }

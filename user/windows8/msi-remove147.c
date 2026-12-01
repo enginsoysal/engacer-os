@@ -94,7 +94,7 @@ static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica14
    }else if(effect==MSIREG_VALUES1412)status=msireg_undo147(j);
    if(!status)registry_done|=effect;
   }
-  else if(equal8(a->name,"RemoveShortcuts")||equal8(a->name,"RemoveFiles")){unsigned link=equal8(a->name,"RemoveShortcuts");for(unsigned at=1024;at<j->bytes&&!status;){const win_tx_record147*r=(const void*)(j->data+at);if(r->type==(link?WIN_TX_LINK147:WIN_TX_FILE147)){const win_tx_file147*f=(const void*)(r+1);if(link||f->flags!=WIN_TX_CACHE147)status=owned_remove147(p,f,link,kept);}at+=r->bytes;}if(link)links_done=!status;else files_done=!status;}
+  else if(equal8(a->name,"RemoveShortcuts")||equal8(a->name,"RemoveFiles")){unsigned link=equal8(a->name,"RemoveShortcuts");for(unsigned at=1024;at<j->bytes&&!status;){const win_tx_record147*r=(const void*)(j->data+at);if(r->type==(link?WIN_TX_LINK147:WIN_TX_FILE147)){const win_tx_file147*f=(const void*)(r+1);if(link||(f->flags!=WIN_TX_CACHE147&&f->flags!=WIN_TX_DIRECTORY1412))status=owned_remove147(p,f,link,kept);}at+=r->bytes;}if(link)links_done=!status;else files_done=!status;}
   sys8(W8_SYS_YIELD,0,0,0,0,0);
  }
  h=(const void*)j->data;if(status)return status;if(!files_done||(h->links&&!links_done)||(required_effects&~registry_done))return 50;
