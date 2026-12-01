@@ -1,25 +1,42 @@
-"""Capture native M14.11 an interrupted MSI and guided app recovery."""
+"""Verify native MSI interruption and guided rollback on installed media."""
+import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 
-from handbook_apps1411 import ROOT, c, clone, t, ui
+import replay7
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
-    stage = ROOT / "build/m14-native/stage11"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", type=int, choices=(11, 12), default=11)
+    number = parser.parse_args().stage
+    image = f"EngacerOS-M14STAGE{number}"
+    replay7.REPLACEMENTS.append(("EngacerOS-M14STAGE2", image))
+    sys.meta_path.insert(0, replay7.ReplayLoader())
+    from inspect_native2 import c, clone, t, ui
+
+    stage = ROOT / f"build/m14-native/stage{number}"
     target = stage / "handbook-interrupted-msi-captures"
     target.mkdir(exist_ok=True)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
-    accepted = json.loads((ROOT / "evidence/M14/11/acceptance-results.json").read_bytes())
-    assert baseline["passed"] and baseline["build_id"] == accepted["build_id"]
-    assert baseline["iso_sha256"] == accepted["iso_sha256"]
-    source = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage11-compact"
+    manifest = json.loads(ui.manifest_path12().read_bytes())
+    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    assert baseline["iso_sha256"] == manifest["artifacts"][image + ".iso"]["sha256"]
+    if number == 11:
+        accepted = json.loads((ROOT / "evidence/M14/11/acceptance-results.json").read_bytes())
+        assert baseline["build_id"] == accepted["build_id"]
+        assert baseline["iso_sha256"] == accepted["iso_sha256"]
+    source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-stage{number}-compact"
               / baseline["owned_fixture"] / "owned.img")
-    work, disk, proof = clone(ui, source, "m1411-handbook-interrupted-msi")
+    work, disk, proof = clone(ui, source, f"m14{number}-handbook-interrupted-msi")
     captures = {}
     report = dict(build_id=baseline["build_id"], iso_sha256=baseline["iso_sha256"],
+                  source_commit=manifest["source_commit"],
                   fixture_sha256=proof["source_sha256"], captures=captures)
 
     def capture(guest, name, installed=False):
