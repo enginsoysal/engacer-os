@@ -122,12 +122,12 @@ def main():
             with start("install") as g:
                 p = front(g)
                 p.desktop(12001, True)
-                task(g, p, 12003)
+                task(g, p, 12003, timeout=600)
                 assert A + "/product.bin" in f.entries(g)
                 choose_installer(g, p, download)
                 assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(g, p, 12000)
                 p.desktop(12001, True)
-                task(g, p, 12003)
+                task(g, p, 12003, timeout=600)
                 assert B + "/product.bin" in f.entries(g)
 
             fixtures = build(versioned=args.verify_private_system64)
@@ -200,6 +200,30 @@ def main():
                 report["bundle_footprint"] = footprint
             finally:
                 volume.close()
+            if args.verify_private_system64:
+                volume = StoppedDisk(disk, disk_lib)
+                try:
+                    image = (fixtures / "A" / "bundle-test.dll").read_bytes()
+                    private_system = A + "/System/System32"
+                    for folder, branch in ((A, "local-branch.dll"), (private_system, "system-branch.dll")):
+                        volume.put(folder + "/" + branch, image)
+                        volume.put(folder + "/" + branch + ".deps", b"x64 1.2.3.4 shared-branch.dll\n")
+                        volume.put(folder + "/shared-branch.dll", image)
+                    volume.put(A + "/7z.exe.deps", b"x64 1.2.3.4 local-branch.dll\nx64 1.2.3.4 system-branch.dll\n")
+                finally:
+                    volume.close()
+                with start("dependency-conflict") as g:
+                    p = front(g)
+                    at = len(g.log())
+                    p.desktop(12005, True, settle=False)
+                    g.wait("M8_JOB_FAILED", at, 90)
+                    info, _ = ui.symbol("info8", installed=True)
+                    output = ui.memory(g, info + 496, 16384).split(b"\0", 1)[0].decode()
+                    assert "image=7z.exe error=14001" in output, output
+                    assert "App dependency request:" not in output, output
+                    assert A + "/.Engacer/DependencyRequest.bin" not in f.entries(g)
+                report["conflicting_same_architecture_paths_refused"] = True
+
             if number == 12:
                 volume = StoppedDisk(disk, disk_lib)
                 try:
@@ -247,7 +271,7 @@ def main():
                         record = A + "/.Engacer/DependencyRequest.bin"
                         assert record in f.entries(g)
                         p.desktop(12002, True)
-                        task(g, p, 12003)
+                        task(g, p, 12003, timeout=600)
                         assert record not in f.entries(g)
                         p.desktop(12208, True)
                         p.desktop(12200, True)

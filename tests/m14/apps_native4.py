@@ -10,10 +10,10 @@ import capture14,observer8
 capture14.bind(ui);observer8.bind(ui)
 from access_fixtures16 import clone
 
-def task(g,p,action):
+def task(g,p,action,timeout=240):
     start=len(g.log());p.desktop(action,True,settle=False)
     g.wait('M8_CPL3_CREATED',start)
-    deadline=time.monotonic()+240
+    deadline=time.monotonic()+timeout
     while time.monotonic()<deadline:
         log=g.log()[start:]
         if 'M8_JOB_DONE' in log:break
