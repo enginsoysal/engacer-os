@@ -89,8 +89,21 @@ static unsigned previous_package1410(const msij147 *journal,const char *user,
  msia_close147(old);free8(image);
  return status;
 }
+typedef struct {
+ msi8_transform_target1412 target;
+ msi8_table *properties;
+ unsigned property_changes;
+} patch_review_context1412;
+static unsigned patch_property_row1412(void *context,const msi8_transform_row1412 *row,
+                                       const msi8_transform_text1412 text[32],unsigned codepage){
+ patch_review_context1412 *review=context;
+ unsigned status=msi8_merge_transform_text1412(review->properties,row,text,codepage);
+ if(!status)++review->property_changes;
+ return status;
+}
 static unsigned patch_match_open1412(void *context){
- const msi8_transform_target1412 *target=context;
+ patch_review_context1412 *review=context;
+ const msi8_transform_target1412 *target=&review->target;
  unsigned status=msi8_patch_target1412(target->product);
  if(status)return status;
  const unsigned capacity=255;
@@ -102,6 +115,9 @@ static unsigned patch_match_open1412(void *context){
  if(!status){
   print8("MSP transform pair for the selected installed product: ");
   print8(transforms[pair].name);print8(" and ");print8(transforms[pair+1].name);print8("\n");
+  for(unsigned i=pair;!status&&i<=pair+1;++i)
+   status=msi8_visit_transform_table1412(transforms[i].name,review->properties,
+                                        patch_property_row1412,review);
  }
  free8(transforms);
  return status;
@@ -124,7 +140,19 @@ static unsigned patch_review1412(const void *source,unsigned bytes,
   target.language=target.language*10+(unsigned)(*language-'0');
   if(target.language>65535)return 13;
  }
- return msi8_read_patch1412(source,bytes,patch_match_open1412,&target);
+ msi8_table properties=msi8_table_open("Property");
+ patch_review_context1412 review={.target=target,.properties=&properties};
+ unsigned status=msi8_read_patch1412(source,bytes,patch_match_open1412,&review);
+ if(!status&&review.property_changes){
+  print8("MSP staged Property changes: ");number8(review.property_changes);print8("\n");
+  for(unsigned row=0;row<properties.rows;++row){
+   if(!equal8(msi8_text(&properties,row,0),"ProductVersion"))continue;
+   print8("MSP staged product version: ");print8(msi8_text(&properties,row,1));print8("\n");
+   break;
+  }
+ }
+ if(properties.data.data)free8(properties.data.data);
+ return status;
 }
 static unsigned patch_review_installed1412(const void *source,unsigned bytes,const msij147 *journal){
  char cached[256];service_path147(cached,"/.EngacerMSI/source.msi");

@@ -39,7 +39,10 @@ def make(path, product):
         9: f"{PRODUCT}26.6.0;{PRODUCT}26.7.0;{{12345678-0000-0000-0000-123456789012}}",
         16: 0x1220000})
     mini_stream, mini_fat, starts = bytearray(), [], []
-    for content in (root_summary, transform, transform):
+    string_pool = struct.pack("<IHHHH", 1252, len("ProductVersion"), 1, len("26.7.0"), 1)
+    string_data = b"ProductVersion26.7.0"
+    property_row = struct.pack("<3H", 2, 1, 2)
+    for content in (root_summary, transform, transform, property_row, string_data, string_pool):
         start = len(mini_fat)
         count = (len(content)+63)//64
         starts.append(start)
@@ -49,19 +52,22 @@ def make(path, product):
     header = bytearray(512)
     header[:8] = bytes.fromhex("d0cf11e0a1b11ae1")
     struct.pack_into("<HHHHH", header, 24, 0x3e, 3, 0xfffe, 9, 6)
-    struct.pack_into("<9I", header, 40, 0, 1, 0, 0, 4096, 2, 1, END, 0)
-    struct.pack_into("<109I", header, 76, 3, *([FREE]*108))
+    struct.pack_into("<9I", header, 40, 0, 1, 0, 0, 4096, 3, 1, END, 0)
+    struct.pack_into("<109I", header, 76, 4, *([FREE]*108))
     entries = [
-        entry("Root Entry",5,4,len(mini_stream),child=2,class_id=0x86),
-        entry("T",1,child=4,class_id=0x82,color=0),
+        entry("Root Entry",5,5,len(mini_stream),child=2,class_id=0x86),
+        entry("T",1,child=7,class_id=0x82,color=0),
         entry("#T",1,left=1,right=3,child=5,class_id=0x82),
         entry("\x05SummaryInformation",2,starts[0],len(root_summary),color=0),
-        entry("\x05SummaryInformation",2,starts[1],len(transform)),
+        entry("\x05SummaryInformation",2,starts[1],len(transform),color=0),
         entry("\x05SummaryInformation",2,starts[2],len(transform)),
+        entry("\u4840Property", 2, starts[3], len(property_row)),
+        entry("\u4840_StringData", 2, starts[4], len(string_data), left=6, right=8),
+        entry("\u4840_StringPool", 2, starts[5], len(string_pool), right=4),
     ]
-    directory = b"".join(entries).ljust(1024,b"\0")
+    directory = b"".join(entries).ljust(1536,b"\0")
     mini_index=struct.pack("<128I",*mini_fat,*([FREE]*(128-len(mini_fat))))
     sectors = (len(mini_stream)+511)//512
-    chains = [1,END,END,FAT,*range(5,4+sectors),END]
+    chains = [1,2,END,END,FAT,*range(6,5+sectors),END]
     allocation=struct.pack("<128I",*chains,*([FREE]*(128-len(chains))))
     path.write_bytes(header+directory+mini_index+allocation+mini_stream+bytes(-len(mini_stream)%512))

@@ -308,6 +308,11 @@ def main():
                     address, _ = ui.symbol("info8", installed=True)
                     message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
                     assert message.startswith(expected), message
+                    if patch_name == "engacer-m1412-matching.msp":
+                        from window144_native import output
+                        details = output(guest)
+                        assert "MSP staged Property changes: 1" in details, details
+                        assert "MSP staged product version: 26.7.0" in details, details
                     assert f.entries(guest) == before_patch
         else:
             assert PRODUCT + "/7z.exe" in installed
@@ -317,6 +322,7 @@ def main():
                   review_kept_disk_entries=True)
     if args.check_msp_metadata:
         report["patch_matching_and_unrelated_unchanged"] = True
+        report["staged_patch_property_version"] = "26.7.0"
     if args.dependency_context:
         report["context_dependency_target_confirmed"] = True
     if args.dependency_advanced:
