@@ -103,6 +103,8 @@ int main(void){
     assert(save_dependency_request1412(&app)==V6_IO && !file.kind);
     fail_write=0;
     assert(!save_dependency_request1412(&app));
+    size_t owner_end=offsetof(dependency_record1412,owner)+sizeof(app.named_owner1410[0])*65;
+    for(size_t i=owner_end;i<offsetof(dependency_record1412,requirement);++i)disk[i]=255;
     fail_write=1;
     assert(!save_dependency_request1412(&app));
     info.dependency1412.version[3]=5;
