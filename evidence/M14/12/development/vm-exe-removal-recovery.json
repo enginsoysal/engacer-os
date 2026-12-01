@@ -1,0 +1,113 @@
+{
+  "passed": true,
+  "source_commit": "af891ac619ebfc35775237af947d883e3c723529",
+  "build_id": "9d3b438d30128625ac5c583235c837f0",
+  "iso_sha256": "4684980576e24b913b3680b16d82ffe6728573c22c369d43b27e0531c204da9f",
+  "scope": "QEMU resumed a seeded removal checkpoint on a clone after verified original SumatraPDF removal. VMware checked installation and disk-only boots with UEFI and Secure Boot disabled.",
+  "native_qemu": {
+    "passed": true,
+    "build_id": "9d3b438d30128625ac5c583235c837f0",
+    "source_commit": "af891ac619ebfc35775237af947d883e3c723529",
+    "installation_generation": 1,
+    "restored_removal_checkpoint": true,
+    "interrupted_removal_finalized_without_rerunning_exe": true,
+    "test_disk_clone": {
+      "source_sha256": "0dfe469311c716a5a1e7d3b28cf62a79e0c646d5372fa3f48fd1ec48cea519dd",
+      "clone_sha256": "0dfe469311c716a5a1e7d3b28cf62a79e0c646d5372fa3f48fd1ec48cea519dd",
+      "logical_bytes": 2147483648,
+      "allocated_bytes": 68157440
+    }
+  },
+  "boot_qemu": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "9d3b438d30128625ac5c583235c837f0",
+    "iso_sha256": "4684980576e24b913b3680b16d82ffe6728573c22c369d43b27e0531c204da9f",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "b15cfe3255b44845a6847a8e35d654cf",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17668,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  },
+  "boot_vmware": {
+    "passed": true,
+    "stage": "M14.12",
+    "build_id": "9d3b438d30128625ac5c583235c837f0",
+    "iso_sha256": "4684980576e24b913b3680b16d82ffe6728573c22c369d43b27e0531c204da9f",
+    "starter_sha256": "93c36901366d2b23c066b93607d7061c22513337b6a890eb822e0f8e91297931",
+    "checks": [
+      "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+      "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+      "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+      "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+    ],
+    "observation_port_policy": {
+      "outbound_start": 49152,
+      "outbound_count": 16384,
+      "listener_outside_outbound_range": true,
+      "loopback_only": true
+    },
+    "visible_preview_wake_observations": [
+      {
+        "phase": "preview",
+        "black_fraction": 0.9929211934407552
+      },
+      {
+        "phase": "wake",
+        "body_restored": true,
+        "unchanged_settings_fraction": 0.9874692874692874
+      }
+    ],
+    "original_window": {
+      "passed": true,
+      "scope": "Original supported MSI installation and original file-manager window launch/move/normal close in exact enabled-device VMware starter; not complete GUI app tasks",
+      "expected_original_sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931",
+      "original_identity_basis": "Pinned bundled MSI verification; full installed payload SHA-256 independently checked in native QEMU profiles",
+      "input": "Authenticated loopback RFB of this new owned headless guest"
+    },
+    "inventory_cleanup_observations": [
+      {
+        "count": 0,
+        "owned_test_still_listed": false,
+        "matches_before": true
+      }
+    ],
+    "before_inventory_sha256": [],
+    "after_inventory_sha256": [],
+    "existing_vm_inventory_unchanged": true
+  }
+}
