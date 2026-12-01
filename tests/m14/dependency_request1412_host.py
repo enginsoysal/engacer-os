@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 source = (ROOT / "kernel/windows8/process.c").read_text()
-start = source.index("static void hash_app_owner1412(")
+start = source.index("static unsigned component_target_parent1412(")
 end = source.index("\n#endif", start)
 
 files = (ROOT / "kernel/windows8/files143.inc").read_text()
@@ -93,6 +93,16 @@ int main(void){
     init_app_owner1410(&app,ROOT,USER);
     w8_dependency_request1412 request;
     assert(w8_saved_dependency1412(ROOT,USER,&request)==V6_NOTFOUND);
+    w8_install_target1412 ticket;
+    memset(&ticket,255,sizeof(ticket));
+    assert(w8_capture_install_target1412(W8_INSTALL,ROOT,USER,&ticket)==V6_OK);
+    assert(ticket.generation==1&&ticket.directory_present&&!ticket.requirement.error);
+    assert(w8_install_target_current1412(W8_INSTALL,ROOT,USER,&ticket));
+    assert(!w8_install_target_current1412(W8_INSTALL,ROOT,"/Users/Other",&ticket));
+    assert(!w8_install_target_current1412(W8_REMOVE,ROOT,USER,&ticket));
+    bundle.kind=1;
+    assert(!w8_install_target_current1412(W8_INSTALL,ROOT,USER,&ticket));
+    bundle.kind=2;
     info.dependency1412=(w8_dependency_request1412){
         .component="runtime.dll",.machine=0x8664,.version={1,2,3,4},.error=126
     };
@@ -117,6 +127,9 @@ int main(void){
     assert(w8_saved_dependency1412(ROOT,"/Users/Other",&request)==V6_NOTFOUND);
     generation=2;
     assert(w8_saved_dependency1412(ROOT,USER,&request)==V6_NOTFOUND);
+    assert(!w8_install_target_current1412(W8_INSTALL,ROOT,USER,&ticket));
+    assert(w8_capture_install_target1412(W8_INSTALL,ROOT,USER,&ticket)==V6_OK);
+    assert(ticket.generation==2&&w8_install_target_current1412(W8_INSTALL,ROOT,USER,&ticket));
     generation=1;
     dependency_record1412 record;
     memcpy(&record,disk,sizeof(record));
