@@ -103,6 +103,11 @@ int main(void){
     assert(save_dependency_request1412(&app)==V6_IO && !file.kind);
     fail_write=0;
     assert(!save_dependency_request1412(&app));
+    fail_write=1;
+    assert(!save_dependency_request1412(&app));
+    info.dependency1412.version[3]=5;
+    assert(save_dependency_request1412(&app)==V6_IO);
+    fail_write=0;
     memset(&info,0,sizeof(info));
     assert(!w8_saved_dependency1412(ROOT,USER,&request));
     assert(equal8(request.component,"runtime.dll")&&request.version[3]==4&&request.error==126);

@@ -496,16 +496,26 @@ static unsigned save_dependency_request1412(const private_space142 *space){
  const char *root=space->input.product_root;
  const v6_entry *bundle=find8(root);
  if(!bundle||bundle->kind!=2)return V6_NOTFOUND;
- char path[256];
- copy8(path,root,sizeof(path));
- path_append143(path,"/.Engacer",sizeof(path));
- unsigned status=protected_prepare143(path);
- if(status)return status;
- dependency_record_path1412(path,root);
+ char path[256];dependency_record_path1412(path,root);
+ const v6_entry *entry=find8(path);
  dependency_record1412 record={0};
  record.generation=space->app_generation1410;
  copy8(record.owner,space->named_owner1410,sizeof(record.owner));
- record.requirement=root_info142->dependency1412;
+ const w8_dependency_request1412 *requirement=&root_info142->dependency1412;
+ copy8(record.requirement.component,requirement->component,sizeof(record.requirement.component));
+ record.requirement.machine=requirement->machine;
+ record.requirement.error=requirement->error;
+ memcpy(record.requirement.version,requirement->version,sizeof(record.requirement.version));
+ dependency_record1412 previous;
+ if(entry&&entry->kind==1&&entry->size==sizeof(previous)&&!v6_verify(m6_volume(),path)&&
+    !exact8(path,0,&previous,sizeof(previous))&&!memcmp(&record,&previous,sizeof(record)))return V6_OK;
+ if(!entry){
+  copy8(path,root,sizeof(path));
+  path_append143(path,"/.Engacer",sizeof(path));
+  unsigned status=protected_prepare143(path);
+  if(status)return status;
+  dependency_record_path1412(path,root);
+ }
  return v6_put(m6_volume(),path,sizeof(record),memory_source8,&record);
 }
 
