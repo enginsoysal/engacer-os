@@ -28,8 +28,8 @@ static const char *opened;
 static unsigned failures, opened_sidecars, split_folders;
 static const char *sidecar(const char *path) {
     if (!strcmp(path, APP "/start.exe.deps")) return root_sidecar;
-    if (!strcmp(path, APP "/a.dll.deps") || !strcmp(path, APP "/left/a.dll.deps")) return left_sidecar;
-    if (!strcmp(path, APP "/b.dll.deps") || !strcmp(path, APP "/right/b.dll.deps")) return right_sidecar;
+    if (!strcmp(path, APP "/a.dll.deps") || !strcmp(path, APP "/System/System32/a.dll.deps")) return left_sidecar;
+    if (!strcmp(path, APP "/b.dll.deps") || !strcmp(path, APP "/System/System32/b.dll.deps")) return right_sidecar;
     return NULL;
 }
 static int64_t sys8(unsigned call, unsigned a, unsigned op, uintptr_t path, uintptr_t output, unsigned b) {
@@ -63,10 +63,12 @@ static const char *basename141(const char *path) { return strrchr(path, '/') + 1
 static unsigned leaf141(const char *name) { return *name && *name != '.' && len8(name) < 96; }
 static unsigned candidate141(const char *directory, const char *leaf, char out[256]) {
     if (!strcmp(leaf, "missing.dll")) return 0;
-    if (split_folders && !strcmp(directory, APP) && !strcmp(leaf, "a.dll")) directory = APP "/left";
-    if (split_folders && !strcmp(directory, APP) && !strcmp(leaf, "b.dll")) directory = APP "/right";
+    if (split_folders && !strcmp(directory, APP) && !strcmp(leaf, "b.dll")) return 0;
     snprintf(out, 256, "%s/%s", directory, leaf);
     return 1;
+}
+static unsigned system_candidate141(const char *leaf, char out[256]) {
+    return split_folders && !strcmp(leaf, "b.dll") && candidate141(APP "/System/System32", leaf, out);
 }
 static unsigned dependency_path_owned141(const char *path) { return !strncmp(path, APP "/", sizeof(APP)); }
 static unsigned dependency_version1411(const char *path, unsigned machine, const unsigned expected[4]) {
@@ -80,12 +82,13 @@ static void dependency_failure1412(const char *image, const char *leaf, unsigned
 }
 '''
 checks = r'''
-static unsigned verify(void) {
+static unsigned verify_flags(unsigned flags) {
     const char *ancestors[DEPTH1411];
-    dependency_paths1412 paths = {.remaining = DEP_NODES1411};
+    dependency_paths1412 paths = {.remaining = DEP_NODES1411, .search_flags = flags};
     opened_sidecars = failures = 0;
     return dependency_graph1411(APP "/start.exe", 0, ancestors, 0, &paths);
 }
+static unsigned verify(void) { return verify_flags(0); }
 int main(void) {
     root_sidecar = "x64 1.2.3.4 a.dll\nx64 1.2.3.4 b.dll\n";
     left_sidecar = "x64 1.2.3.4 shared.dll\n";
@@ -93,6 +96,7 @@ int main(void) {
     assert(!verify() && opened_sidecars == 3 && !failures);
     split_folders = 1;
     assert(verify() == 14001 && !failures);
+    assert(verify_flags(0x100u) == 126 && failures == 1);
     right_sidecar = "x86 1.2.3.4 shared.dll\n";
     assert(!verify() && !failures);
     split_folders = 0;

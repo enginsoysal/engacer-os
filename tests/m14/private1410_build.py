@@ -7,8 +7,10 @@ sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
 
 
-def build():
+def build(versioned=False):
     out = ROOT / "build/m14-native/stage10/private-storage-fixtures"
+    if versioned:
+        out = out.with_name(out.name + "-versioned")
     out.mkdir(parents=True, exist_ok=True)
     clang, link = (pinned_tools()[name] for name in ("clang", "lld-link"))
     flags = ["--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
@@ -27,6 +29,15 @@ def build():
     command([link, "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/entry:entry",
              "/dynamicbase", "/fixed:no", "/out:" + str(out / "isolation.exe"),
              app, out / "kernel32.lib", out / "advapi32.lib"])
+    resources = []
+    if versioned:
+        version_source = out / "bundle-version.rc"
+        version_resource = out / "bundle-version.res"
+        version_source.write_text(
+            "1 VERSIONINFO\nFILEVERSION 1,2,3,4\nPRODUCTVERSION 1,2,3,4\nBEGIN\nEND\n",
+            encoding="ascii")
+        command(["llvm-rc", f"/fo{version_resource}", version_source])
+        resources.append(version_resource)
     for marker in ("A", "B"):
         folder = out / marker
         folder.mkdir(exist_ok=True)
@@ -34,7 +45,7 @@ def build():
         command([clang, *flags, "-DBUNDLE_IDENTITY=" + str(ord(marker)), "-c",
                  sources / "private1410_dll.c", "-o", obj])
         command([link, "/dll", "/noentry", "/nodefaultlib", "/timestamp:0", "/dynamicbase",
-                 "/fixed:no", "/out:" + str(folder / "bundle-test.dll"), obj])
+                 "/fixed:no", "/out:" + str(folder / "bundle-test.dll"), obj, *resources])
     return out
 
 

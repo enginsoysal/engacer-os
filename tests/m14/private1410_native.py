@@ -24,10 +24,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
     parser.add_argument("--verify-request-removal", action="store_true")
+    parser.add_argument("--verify-private-system64", action="store_true")
     args = parser.parse_args()
     number = args.stage
-    if args.verify_request_removal and number != 12:
-        parser.error("--verify-request-removal requires --stage 12")
+    if (args.verify_request_removal or args.verify_private_system64) and number != 12:
+        parser.error("Dependency checks require --stage 12")
     stage_name = f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
@@ -46,7 +47,7 @@ def main():
         work, disk, _ = clone(ui, source, f"m14{number}-private-ab")
         package = (home / "EngacerOS/Research/M14/0" / PACKAGE).read_bytes()
         download = "/Users/Owner/Downloads/" + PACKAGE
-        out = stage / "private-ab"
+        out = stage / ("private-system64" if args.verify_private_system64 else "private-ab")
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         disk_lib = library()
@@ -102,7 +103,7 @@ def main():
                 task(g, p, 12003)
                 assert B + "/product.bin" in f.entries(g)
 
-            fixtures = build()
+            fixtures = build(versioned=args.verify_private_system64)
             native = (fixtures / "isolation.exe").read_bytes()
             volume = StoppedDisk(disk, disk_lib)
             try:
@@ -113,6 +114,8 @@ def main():
                         assert volume.lib.v6_mkdir(ctypes.byref(volume.volume), path) == 0
                     volume.put(root + "/" + image, native)
                     volume.put(root + DLL, (fixtures / marker / "bundle-test.dll").read_bytes())
+                    if args.verify_private_system64:
+                        volume.put(root + "/" + image + ".deps", b"x64 1.2.3.4 bundle-test.dll\n")
             finally:
                 volume.close()
 
@@ -130,6 +133,9 @@ def main():
                     assert "M1410_PRIVATE_APP_B_PASS" in task(g, p, 54011)
                     report["markers"].append("B")
                     (out / ("serial-" + str(index) + ".log")).write_text(g.log(), encoding="utf-8")
+
+            if args.verify_private_system64:
+                report["owner_local_system32_versions_verified"] = [1, 2, 3, 4]
 
             owner = hashlib.sha256(b"/Users/Owner").hexdigest()[:32]
             key = hashlib.sha256(b"software\\engacerbundleisolation").hexdigest()[:32]

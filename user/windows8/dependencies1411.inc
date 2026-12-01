@@ -5,7 +5,7 @@
 #define DEP_NODES1411 64u
 
 typedef struct {
- unsigned count, remaining;
+ unsigned count, remaining, search_flags;
  struct { char path[256]; unsigned machine; } nodes[DEP_NODES1411];
 } dependency_paths1412;
 
@@ -136,7 +136,10 @@ static unsigned dependency_graph1411(const char *path,unsigned machine,const cha
   while(slash&&directory[slash-1]!='/')--slash;
   if(!slash)return 13;
   directory[slash-1]=0;
-  if(!candidate141(directory,leaf,candidate)||!dependency_path_owned141(candidate)){
+  unsigned located=candidate141(directory,leaf,candidate);
+  if(!located&&machine==0x8664&&(!visited->search_flags||(visited->search_flags&0x800u)))
+   located=system_candidate141(leaf,candidate);
+  if(!located||!dependency_path_owned141(candidate)){
    if(!optional){
     dependency_failure1412(path,leaf,machine,version,126);
     return 126;
@@ -155,7 +158,7 @@ static unsigned dependency_graph1411(const char *path,unsigned machine,const cha
  return 0;
 }
 
-static unsigned dependency_check1412(const char *path){
+static unsigned dependency_check1412(const char *path,unsigned search_flags){
  char sidecar[256];
  w8_file_info info;
  unsigned status=dependency_sidecar1411(path,sidecar,&info);
@@ -164,6 +167,7 @@ static unsigned dependency_check1412(const char *path){
  if(!visited)return 8;
  visited->count=0;
  visited->remaining=DEP_NODES1411;
+ visited->search_flags=search_flags;
  const char *ancestors[DEPTH1411];
  status=dependency_graph1411(path,0,ancestors,0,visited);
  free8(visited);
