@@ -38,6 +38,38 @@ static unsigned environment_set_locked143(const WCHAR*name,const WCHAR*value){
  if(value){memcpy(environment143+position,key,nn*2);environment143[position+nn]='=';memcpy(environment143+position+nn+1,text,(vn+1)*2);}
  environment_units143=needed;if(!environment143[0])environment143[1]=0;return 0;
 }
+#ifdef ENGINE_M14
+/* Only the app's backing registry is visible to these handles. */
+static unsigned environment_registry1412(uint64_t root,const WCHAR *key){
+ w8_registry_result143 result={0};
+ w8_registry_request143 request={.root=root,.name=(uintptr_t)key,.access=0x20019u,
+                                .result=(uintptr_t)&result};
+ int64_t status=(int64_t)sys8(W8_SYS_REGISTRY143,1,(uintptr_t)&request,0,0,0);
+ if(status==-2||status==-3)return 0;
+ if(status<0)return (unsigned)-status;
+ const uint64_t handle=result.handle;
+ WCHAR name[256],value[1024];
+ unsigned error=0;
+ for(unsigned index=0;;++index){
+  request=(w8_registry_request143){.root=handle,.index=index,.name_capacity=256,
+             .name_output=(uintptr_t)name,.bytes=sizeof(value),.data=(uintptr_t)value,
+             .result=(uintptr_t)&result};
+  status=(int64_t)sys8(W8_SYS_REGISTRY143,7,(uintptr_t)&request,0,0,0);
+  if(status==-259)break;
+  if(status<0){error=(unsigned)-status;break;}
+  if(index==64){error=8;break;}
+  if(result.type!=1||!result.name_units)continue;
+  if(result.name_units>=256||result.bytes<2||result.bytes>sizeof(value)||
+     (result.bytes&1)||value[result.bytes/2-1]){error=13;break;}
+  name[result.name_units]=0;
+  error=environment_set_locked143(name,value);
+  if(error)break;
+ }
+ request=(w8_registry_request143){.root=handle};
+ status=(int64_t)sys8(W8_SYS_REGISTRY143,5,(uintptr_t)&request,0,0,0);
+ return error?error:status<0?(unsigned)-status:0;
+}
+#endif
 static unsigned environment_ensure143(void){
  if(environment143)return 0;unsigned error=environment_reserve143(2);if(error)return error;environment143[0]=environment143[1]=0;environment_units143=2;
  if(job8->environment_bytes){
@@ -60,7 +92,15 @@ static unsigned environment_ensure143(void){
   const WCHAR*names[]={u"USERPROFILE",u"USERNAME",u"TEMP",u"TMP",u"Path",u"PROCESSOR_ARCHITECTURE",u"NUMBER_OF_PROCESSORS"};
   const WCHAR*values[]={profile,username,temporary,temporary,path,u"AMD64",u"1"};
   for(unsigned i=0;i<7;++i)if((error=environment_set_locked143(names[i],values[i])))goto fail;
- }return 0;
+ }
+#ifdef ENGINE_M14
+ if(job8->command==W8_RUN){
+  error=environment_registry1412(UINT64_C(0x80000002),u"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment");
+  if(!error)error=environment_registry1412(UINT64_C(0x80000001),u"Environment");
+  if(error)goto fail;
+ }
+#endif
+ return 0;
  fail:free8(environment143);environment143=0;environment_units143=environment_capacity143=0;return error;
 }
 static unsigned MS f_GetEnvironmentVariableW(const WCHAR*name,WCHAR*out,unsigned capacity){

@@ -7,10 +7,12 @@ sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
 
 
-def build(versioned=False):
+def build(versioned=False, environment=False):
     out = ROOT / "build/m14-native/stage10/private-storage-fixtures"
     if versioned:
         out = out.with_name(out.name + "-versioned")
+    if environment:
+        out = out.with_name(out.name + "-environment")
     out.mkdir(parents=True, exist_ok=True)
     clang, link = (pinned_tools()[name] for name in ("clang", "lld-link"))
     flags = ["--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
@@ -19,13 +21,16 @@ def build(versioned=False):
         "kernel32": "LoadLibraryW GetProcAddress FreeLibrary GetModuleFileNameW GetLastError GetTempPathW CreateFileW ReadFile WriteFile GetStdHandle CloseHandle ExitProcess",
         "advapi32": "RegCreateKeyExW RegQueryValueExW RegSetValueExW RegCloseKey",
     }.items():
+        if library == "kernel32" and environment:
+            symbols += " GetEnvironmentVariableW"
         definition = out / (library + ".def")
         definition.write_bytes(("LIBRARY " + library + ".dll\nEXPORTS\n" + "\n".join(symbols.split()) + "\n").encode())
         command([link, "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(out / (library + ".lib"))])
 
     sources = Path(__file__).resolve().parent
     app = out / "isolation.obj"
-    command([clang, *flags, "-c", sources / "private1410_native.c", "-o", app])
+    app_flags = ["-DVERIFY_ENVIRONMENT1412"] if environment else []
+    command([clang, *flags, *app_flags, "-c", sources / "private1410_native.c", "-o", app])
     command([link, "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/entry:entry",
              "/dynamicbase", "/fixed:no", "/out:" + str(out / "isolation.exe"),
              app, out / "kernel32.lib", out / "advapi32.lib"])

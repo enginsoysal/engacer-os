@@ -27,6 +27,31 @@ static void require(int condition,unsigned error){
 static const char a[]="M1410_PRIVATE_APP_A_PASS\n",b[]="M1410_PRIVATE_APP_B_PASS\n";
 static const char *volatile messages[]={a,b};
 
+#ifdef VERIFY_ENVIRONMENT1412
+__declspec(dllimport) unsigned GetEnvironmentVariableW(const W*,W*,unsigned);
+static void check_environment1412(unsigned identity){
+ static const W name[]=L"EngacerBundleVariable";
+ static const char marker[]="M1412_APP_ENVIRONMENT_PERSISTED\n";
+ W value[2],configured[2]={(W)identity,0};
+ unsigned units=GetEnvironmentVariableW(name,value,2),lookup_error=GetLastError();
+ H environment=0;
+ require(!RegCreateKeyExW(UINT64_C(0xffffffff80000001),L"Environment",0,0,0,3,0,&environment,0),79);
+ unsigned type=0,bytes=sizeof(configured);
+ W current[2];
+ unsigned result=RegQueryValueExW(environment,name,0,&type,current,&bytes);
+ if(result==2){
+  require(!units&&lookup_error==203,80);
+  require(!RegSetValueExW(environment,name,0,1,configured,sizeof(configured)),81);
+ }else{
+  require(!result&&type==1&&bytes==sizeof(current)&&current[0]==identity&&!current[1],82);
+  require(units==1&&value[0]==identity&&!value[1],83);
+  unsigned written=0;
+  require(WriteFile(GetStdHandle((unsigned)-11),marker,sizeof(marker)-1,&written,0),84);
+ }
+ require(!RegCloseKey(environment),85);
+}
+#endif
+
 void entry(void){
  H named=LoadLibraryW(L"bundle-test.dll");
  H explicit=LoadLibraryW(L"C:\\Windows\\System32\\bundle-test.dll");
@@ -54,6 +79,9 @@ void entry(void){
           type==4&&bytes==sizeof(value)&&value==identity,67);
  }
  require(!RegCloseKey(key),68);
+#ifdef VERIFY_ENVIRONMENT1412
+ check_environment1412(identity);
+#endif
 
  W temp[260];
  static const W leaf[]=L"bundle-test.bin";

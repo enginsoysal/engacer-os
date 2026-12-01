@@ -27,10 +27,12 @@ def main():
     request_check.add_argument("--verify-request-removal", action="store_true")
     request_check.add_argument("--verify-request-resolution", action="store_true")
     parser.add_argument("--verify-private-system64", action="store_true")
+    parser.add_argument("--verify-private-environment", action="store_true")
     parser.add_argument("--reject-msi-template", type=Path, help="MSI fixture declaring a non-x64 platform")
     args = parser.parse_args()
     number = args.stage
-    if (args.verify_request_removal or args.verify_private_system64 or args.reject_msi_template) and number != 12:
+    if (args.verify_request_removal or args.verify_private_system64 or
+            args.verify_private_environment or args.reject_msi_template) and number != 12:
         parser.error("Dependency checks require --stage 12")
     if args.verify_request_resolution and not args.verify_private_system64:
         parser.error("--verify-request-resolution requires --verify-private-system64")
@@ -54,6 +56,8 @@ def main():
         download = "/Users/Owner/Downloads/" + PACKAGE
         template_path = "/Users/Owner/Downloads/unsupported-platform.msi"
         out = stage / ("private-system64" if args.verify_private_system64 else "private-ab")
+        if args.verify_private_environment:
+            out = stage / "private-environment"
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         disk_lib = library(["remove"] if args.verify_request_resolution else [])
@@ -134,7 +138,7 @@ def main():
                 task(g, p, 12003, timeout=600)
                 assert B + "/product.bin" in f.entries(g)
 
-            fixtures = build(versioned=args.verify_private_system64)
+            fixtures = build(versioned=args.verify_private_system64, environment=args.verify_private_environment)
             native = (fixtures / "isolation.exe").read_bytes()
             volume = StoppedDisk(disk, disk_lib)
             try:
@@ -153,7 +157,8 @@ def main():
             for index in range(2):
                 with start("observe-" + str(index)) as g:
                     p = front(g)
-                    assert "M1410_PRIVATE_APP_A_PASS" in task(g, p, 12005)
+                    output_a = task(g, p, 12005)
+                    assert "M1410_PRIVATE_APP_A_PASS" in output_a
                     report["markers"].append("A")
                     p.desktop(12208, True)
                     entries = f.entries(g)
@@ -161,10 +166,16 @@ def main():
                     p.desktop(12200 + roots.index(B), True)
                     p.desktop(12301, True)
                     choose_file(g, p, B + "/isolation.exe")
-                    assert "M1410_PRIVATE_APP_B_PASS" in task(g, p, 54011)
+                    output_b = task(g, p, 54011)
+                    assert "M1410_PRIVATE_APP_B_PASS" in output_b
                     report["markers"].append("B")
+                    if args.verify_private_environment:
+                        marker = "M1412_APP_ENVIRONMENT_PERSISTED"
+                        assert (marker in output_a) == (index == 1) and (marker in output_b) == (index == 1)
                     (out / ("serial-" + str(index) + ".log")).write_text(g.log(), encoding="utf-8")
 
+            if args.verify_private_environment:
+                report["owner_local_environment_verified_after_restart"] = True
             if args.verify_private_system64:
                 report["owner_local_system32_versions_verified"] = [1, 2, 3, 4]
 
