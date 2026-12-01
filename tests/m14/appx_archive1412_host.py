@@ -187,10 +187,16 @@ with TemporaryDirectory() as work:
                                           c.c_size_t(len(payload_buffer)))
 
                 assert check_records(signed, table)
+                assert not check_records(signed, table[:44] + bytes([table[44] ^ 1]) + table[45:])
+                central = Archive()
+                assert lib.appx_open1412(c.byref(central), signed, c.c_size_t(len(signed)))
+                altered = bytearray(signed)
+                altered[central.start + 14] ^= 1
+                assert not check_records(bytes(altered), table)
                 assert not check_records(signed, table[:-1])
                 assert not check_records(signed, table[:-1] + bytes([table[-1] ^ 1]))
                 assert not check_records(signed[:10] + bytes([signed[10] ^ 1]) + signed[11:], table)
-                print("Windows SignTool APPX file-record and footprint digests verified.")
+                print("Windows SignTool APPX file-record, central-directory and footprint digests verified.")
             print("Windows SDK MakeAppx package contents and SHA-256 block hashes verified.")
     finally:
         c.windll.kernel32.FreeLibrary(c.c_void_p(lib._handle))

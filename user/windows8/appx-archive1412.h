@@ -41,8 +41,8 @@ int appx_verify_package1412(const void *data, size_t bytes,
                             void *map, size_t map_capacity, void *payload, size_t payload_capacity,
                             appx_identity1412 *identity);
 
-/* Bind the authenticated APPX digest table to the file records and footprint.
- * The caller is responsible for authenticating the table and verifying AXCD. */
+/* Bind the authenticated APPX digest table to the package records and footprint.
+ * The caller is responsible for authenticating the digest table. */
 int appx_verify_signed_records1412(const void *data, size_t bytes,
                                    const void *digests, size_t digest_bytes,
                                    void *scratch, size_t capacity);

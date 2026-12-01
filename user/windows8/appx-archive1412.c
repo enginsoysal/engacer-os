@@ -531,6 +531,39 @@ static int sha_matches1412(const void *data, size_t bytes, const uint8_t expecte
     return !memcmp(actual, expected, sizeof(actual));
 }
 
+static void put_le1412(uint8_t *out, uint64_t value, unsigned bytes) {
+    for (unsigned i = 0; i < bytes; ++i) {
+        out[i] = (uint8_t)value;
+        value >>= 8;
+    }
+}
+
+static int hash_directory_end1412(engine_sha256_context *hash, const appx_archive1412 *archive,
+                                  size_t bytes, unsigned count, size_t length, size_t offset) {
+    uint8_t end[22];
+    memcpy(end, archive->data + bytes - sizeof(end), sizeof(end));
+    if (archive->end != bytes - sizeof(end)) {
+        uint8_t record[56], locator[20];
+        const uint8_t *trailer = archive->data + archive->end;
+        memcpy(record, trailer, sizeof(record));
+        memcpy(locator, archive->data + bytes - sizeof(end) - sizeof(locator), sizeof(locator));
+        put_le1412(record + 24, count, 8);
+        put_le1412(record + 32, count, 8);
+        put_le1412(record + 40, length, 8);
+        put_le1412(record + 48, offset, 8);
+        put_le1412(locator + 8, offset + length, 8);
+        if (!engine_sha256_update(hash, record, sizeof(record)) ||
+            !engine_sha256_update(hash, trailer + sizeof(record),
+                                  bytes - sizeof(end) - sizeof(locator) - archive->end - sizeof(record)) ||
+            !engine_sha256_update(hash, locator, sizeof(locator))) return 0;
+    }
+    if (u16(end + 8) != UINT16_MAX) put_le1412(end + 8, count, 2);
+    if (u16(end + 10) != UINT16_MAX) put_le1412(end + 10, count, 2);
+    if (u32(end + 12) != UINT32_MAX) put_le1412(end + 12, length, 4);
+    if (u32(end + 16) != UINT32_MAX) put_le1412(end + 16, offset, 4);
+    return engine_sha256_update(hash, end, sizeof(end));
+}
+
 int appx_verify_signed_records1412(const void *data, size_t bytes,
                                    const void *digests, size_t digest_bytes,
                                    void *scratch, size_t capacity) {
@@ -544,7 +577,10 @@ int appx_verify_signed_records1412(const void *data, size_t bytes,
         (digest_bytes == 184 && memcmp(table + 4 + row_bytes * 4, "AXCI", 4))) return 0;
     appx_archive1412 archive;
     if (!appx_open1412(&archive, data, bytes) || archive.remaining > 256) return 0;
-    unsigned seen = 0;
+    unsigned seen = 0, directory_entries = 0;
+    size_t directory_bytes = 0, signature_at = 0, last_payload_byte = 0;
+    engine_sha256_context directory_hash;
+    engine_sha256_init(&directory_hash);
     const unsigned required = digest_bytes == 184 ? 29 : 13;
     while (archive.remaining) {
         const uint8_t *header = archive.data + archive.cursor;
@@ -556,9 +592,16 @@ int appx_verify_signed_records1412(const void *data, size_t bytes,
                 !expand_zip64(header + 46 + u16(header + 28), u16(header + 30), values)) return 0;
             if ((seen & 1) || values[2] > archive.start ||
                 !sha_matches1412(data, (size_t)values[2], table + 8)) return 0;
+            signature_at = (size_t)values[2];
             seen |= 1;
             continue;
         }
+        size_t record_bytes = (size_t)(archive.data + archive.cursor - header);
+        if (!engine_sha256_update(&directory_hash, header, record_bytes)) return 0;
+        directory_bytes += record_bytes;
+        ++directory_entries;
+        size_t payload_end = (size_t)(member.compressed - archive.data) + member.compressed_bytes;
+        if (payload_end > last_payload_byte) last_payload_byte = payload_end;
         unsigned row = 0;
         if (member_named1412(&member, "[Content_Types].xml")) row = 2;
         else if (member_named1412(&member, "AppxBlockMap.xml")) row = 3;
@@ -569,5 +612,9 @@ int appx_verify_signed_records1412(const void *data, size_t bytes,
             !sha_matches1412(scratch, member.bytes, table + 8 + row_bytes * row)) return 0;
         seen |= 1u << row;
     }
-    return seen == required;
+    uint8_t actual[32];
+    return seen == required && last_payload_byte <= signature_at &&
+           hash_directory_end1412(&directory_hash, &archive, bytes, directory_entries,
+                                  directory_bytes, signature_at) &&
+           engine_sha256_final(&directory_hash, actual) && !memcmp(actual, table + 44, sizeof(actual));
 }
