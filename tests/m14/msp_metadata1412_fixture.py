@@ -4,6 +4,7 @@ import zlib
 from pathlib import Path
 
 FREE, END, FAT = 0xffffffff, 0xfffffffe, 0xfffffffd
+CABINET_CONTENTS = b"Engacer OS patch cabinet test data"
 CLSID = bytes.fromhex("84100c0000000000c000000000000046")
 PRODUCT = "{23170F69-40C1-2702-2606-000001000000}"
 
@@ -36,7 +37,7 @@ def entry(name, kind, start=END, size=0, left=FREE, right=FREE, child=FREE, clas
 
 def cabinet():
     member = b"_7z.exe\0"
-    contents = b"Engacer OS patch cabinet test data"
+    contents = CABINET_CONTENTS
     compressor = zlib.compressobj(wbits=-15)
     payload = b"CK" + compressor.compress(contents) + compressor.flush()
     data_offset = 44 + 16 + len(member)
@@ -58,7 +59,7 @@ def make(path, product):
     string_pool = struct.pack("<I", 1252) + b"".join(struct.pack("<HH", len(text), 1) for text in strings)
     string_data = b"".join(strings)
     property_row = struct.pack("<3H", 2, 1, 2)
-    file_row = struct.pack("<HHI", 8, 3, 0x80000000 + 574465)
+    file_row = struct.pack("<HHI", 8, 3, 0x80000000 + len(CABINET_CONTENTS))
     media_row = struct.pack("<HHIH", 10, 0x8001, 0x80000000 + 107, 4)
     patch_cabinet = cabinet()
     patch_id = b"{12345678-0000-0000-0000-123456789012}"

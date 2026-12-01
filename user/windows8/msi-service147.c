@@ -103,7 +103,47 @@ static unsigned patch_table_row1412(void *context,const msi8_transform_row1412 *
  if(!status)++staged->changes;
  return status;
 }
-static unsigned patch_media1412(const msi8_table *packages,const msi8_table *media){
+static int patch_verify_chunk1412(void *context,const cab147_file *member,unsigned offset,
+                                  const void *bytes,unsigned count){
+ (void)member;(void)offset;
+ (void)bytes;
+ *(unsigned *)context+=count;
+ return 0;
+}
+static unsigned patch_members1412(const cab147_archive *archive,const msi8_table *files,
+                                   const msi8_table *patches){
+ if(files->columns<4||!equal8(files->column[0].name,"File")||
+    !equal8(files->column[3].name,"FileSize")||!(files->column[0].type&0x800)||
+    (files->column[3].type&0x800))return 13;
+ if(patches->rows&&(patches->columns<3||!equal8(patches->column[0].name,"File_")||
+    !equal8(patches->column[2].name,"PatchSize")||!(patches->column[0].type&0x800)||
+    (patches->column[2].type&0x800)))return 13;
+ for(unsigned member=0;member<archive->count;++member){
+  const cab147_file *source=archive->files+member;
+  unsigned matches=0;
+  int32_t size=-1;
+  for(unsigned row=0;row<files->rows;++row){
+   if(case8(msi8_text(files,row,0),source->name))continue;
+   ++matches;
+   size=msi8_integer(files,row,3);
+  }
+  if(matches!=1||size<0)return 13;
+  unsigned deltas=0,declared=0;
+  for(unsigned row=0;row<patches->rows;++row){
+   if(case8(msi8_text(patches,row,0),source->name))continue;
+   ++declared;
+   int32_t bytes=msi8_integer(patches,row,2);
+   if(bytes>=0&&(unsigned)bytes==source->size)++deltas;
+  }
+  if(declared?deltas!=1:(unsigned)size!=source->size)return 13;
+ }
+ unsigned decoded=0;
+ if(cab147_walk(archive,patch_verify_chunk1412,&decoded)||decoded!=archive->bytes)return 13;
+ print8("MSP decoded cabinet members: ");number8(archive->count);print8("\n");
+ return 0;
+}
+static unsigned patch_media1412(const msi8_table *packages,const msi8_table *media,
+                                const msi8_table *files,const msi8_table *patches){
  if(!packages->rows)return 0;
  if(packages->columns!=2||media->columns<4||
     !equal8(packages->column[0].name,"PatchId")||!equal8(packages->column[1].name,"Media_")||
@@ -133,10 +173,11 @@ static unsigned patch_media1412(const msi8_table *packages,const msi8_table *med
  unsigned opened=cab147_open(file,&archive);
  if(!opened){
   print8("MSP embedded cabinet members: ");number8(archive->count);print8("\n");
+  status=patch_members1412(archive,files,patches);
   cab147_close(archive);
  }
  if(file.data)free8(file.data);
- return opened==CAB147_MEMORY?8:opened?13:0;
+ return opened==CAB147_MEMORY?8:opened?13:status;
 }
 static unsigned patch_match_open1412(void *context){
  patch_review_context1412 *review=context;
@@ -163,7 +204,8 @@ static unsigned patch_match_open1412(void *context){
    }
   }
  }
- if(!status)status=patch_media1412(&review->tables[4].table,&review->tables[2].table);
+ if(!status)status=patch_media1412(&review->tables[4].table,&review->tables[2].table,
+                                  &review->tables[1].table,&review->tables[3].table);
  free8(transforms);
  return status;
 }
