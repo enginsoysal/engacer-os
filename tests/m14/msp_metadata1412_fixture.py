@@ -44,7 +44,7 @@ def make(path, product):
     string_data = b"".join(strings)
     property_row = struct.pack("<3H", 2, 1, 2)
     file_row = struct.pack("<HHI", 8, 3, 0x80000000 + 574465)
-    media_row = struct.pack("<3H", 2, 0x8001, 0x8000 + 107)
+    media_row = struct.pack("<HHI", 2, 0x8001, 0x80000000 + 107)
     for content in (root_summary, transform, transform, property_row, string_data, string_pool,
                     file_row, media_row):
         start = len(mini_fat)
