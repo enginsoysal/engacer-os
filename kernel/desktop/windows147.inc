@@ -386,7 +386,7 @@ static void sample_name8(char*out,const char*base,unsigned number,const char*ext
  copy(out,base,256);if(number){char suffix[24];decimal(suffix,number+1);append(out,"-",256);append(out,suffix,256);}append(out,extension,256);
 }
 static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,unsigned command){
- (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&command!=RESOLVE_DEPENDENCY1412&&command!=DOWNLOAD_DEPENDENCY1412&&command!=EXE_FINISH_REMOVE1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
+ (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&command!=RESOLVE_DEPENDENCY1412&&command!=DOWNLOAD_DEPENDENCY1412&&command!=EXE_FINISH_REMOVE1412&&command!=APPLY_MSP1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
  if(command==12300){app->maintenance_target1412.command=0;if(!exe_front_select148(app))notice(app,"This EXE record needs inspection. No operation started.");invalidate(w->bounds);return 1;}
  if(command==DETAILS_MSI147){app->entered^=1;invalidate(w->bounds);return 1;}
  if(command==LICENSE8){app->calc_error=1;app->offset=0;invalidate(w->bounds);return 1;}
