@@ -404,7 +404,7 @@ unsigned msif_update_appx1412(const appx_install_plan1412 *plan,const msij147 *o
  if(!plan||!old||!next||!win_tx_validate147(old->data,old->bytes)||
     job8->command!=W8_UPDATE1410)return 87;
  const win_tx_header147 *before=(const void*)old->data,*after=(const void*)next->data;
- if(before->files!=plan->files+1||before->links||before->registry||before->keys||
+ if(before->links||before->registry||before->keys||
     before->install_generation!=after->install_generation||
     !win_tx_bound147(before,job8->product_root,job8->user_root,0)||
     !win_tx_bound147(after,job8->product_root,job8->user_root,digest))return 13;
@@ -426,7 +426,6 @@ unsigned msif_update_appx1412(const appx_install_plan1412 *plan,const msij147 *o
   if(++files>plan->files||!appx_extract1412(&member,payload,capacity))return 13;
   char relative[256]="Package/";
   append8(relative,member.name,sizeof(relative));
-  if(!repair_record1410(old,relative))return 50;
   uint8_t hash[32];
   engine_sha256(payload,member.bytes,hash);
   status=msij_file147(next,WIN_TX_FILE147,relative,member.bytes,hash,WIN_TX_PAYLOAD147);

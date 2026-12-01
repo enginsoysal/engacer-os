@@ -294,7 +294,8 @@ unsigned v6_remove_registry_key1412(v6_volume *v,const char *key){
  return commit(v);
 }
 
-unsigned v6_overlay_tree1410(v6_volume *v,const char *stage,const char *target){
+unsigned v6_overlay_files1412(v6_volume *v,const char *stage,const char *target,
+                              const uint8_t remove[V6_ENTRIES/8]){
  if(!valid_path(stage)||!valid_path(target)||within11(target,stage))return V6_INVALID;
  int from;
  unsigned status=prepare(v,stage,&from);
@@ -304,6 +305,12 @@ unsigned v6_overlay_tree1410(v6_volume *v,const char *stage,const char *target){
  unsigned old_length=0,new_length=0;
  while(stage[old_length])++old_length;
  while(target[new_length])++new_length;
+ if(remove)for(unsigned i=0;i<V6_ENTRIES;++i){
+  if(!(remove[i/8]&(1u<<(i%8))))continue;
+  const v6_entry *entry=v->entries+i;
+  if(entry->kind!=1||!within11(entry->path,target)||within11(entry->path,stage))return V6_INVALID;
+  zero(v->pending+i,sizeof(v6_entry));
+ }
  for(unsigned i=0;i<V6_ENTRIES;++i){
   const v6_entry *entry=v->entries+i;
   if(!entry->kind||!within11(entry->path,stage))continue;
@@ -318,7 +325,7 @@ unsigned v6_overlay_tree1410(v6_volume *v,const char *stage,const char *target){
   copy(path,target,new_length);
   copy(path+new_length,entry->path+old_length,tail+1);
   if(!valid_path(path)||within11(path,stage))return V6_INVALID;
-  int previous=find(v->entries,path);
+  int previous=find(v->pending,path);
   if(previous>=0){
    if(entry->kind!=v->entries[previous].kind)return V6_EXISTS;
    if(entry->kind==2){
@@ -332,6 +339,9 @@ unsigned v6_overlay_tree1410(v6_volume *v,const char *stage,const char *target){
  }
  if(validate(v,v->pending))return V6_INVALID;
  return commit(v);
+}
+unsigned v6_overlay_tree1410(v6_volume *v,const char *stage,const char *target){
+ return v6_overlay_files1412(v,stage,target,0);
 }
 #endif
 unsigned v6_remove_tree11(v6_volume*v,const char*source){

@@ -102,11 +102,21 @@ static unsigned patch_stage_verify1412(const char *stage,unsigned staged_files){
     memcmp(digest,cache.sha,32))return 13;
  return expected>2&&expected==staged_files?0:13;
 }
-static unsigned appx_stage_verify1412(const char *stage,unsigned staged_files){
+static unsigned appx_record1412(const char *journal,const win_tx_header147 *header,
+                                 unsigned at,win_tx_file147 *file){
+ win_tx_record147 record;
+ if(header->bytes-at<sizeof(record)+sizeof(*file)||exact8(journal,at,&record,sizeof(record))||
+    record.type!=WIN_TX_FILE147||record.bytes!=sizeof(record)+sizeof(*file)||
+    exact8(journal,at+sizeof(record),file,sizeof(*file))||file->reserved||
+    !win_tx_relative147(file->path,'/'))return 0;
+ if(file->flags==WIN_TX_APPX_CACHE1412)
+  return equal8(file->path,WIN_TX_MSIX_CACHE1412)&&!memcmp(file->sha,header->source_sha,32);
+ return file->flags==WIN_TX_PAYLOAD147&&!memcmp(file->path,"Package/",sizeof("Package/")-1);
+}
+static unsigned appx_stage_verify1412(const char *stage,unsigned staged_files,uint8_t remove[V6_ENTRIES/8]){
  char before[256],after[256],path[256];
  if(patch_file_path1412(before,input8.product_root,"product.bin")||
-    patch_file_path1412(after,stage,"product.bin")||
-    patch_file_path1412(path,input8.product_root,WIN_TX_MSIX_CACHE1412)||!find8(path))return 13;
+    patch_file_path1412(after,stage,"product.bin"))return 13;
  win_tx_header147 original,next;
  unsigned status=patch_journal_header1412(before,&original);
  if(!status)status=patch_journal_header1412(after,&next);
@@ -115,22 +125,50 @@ static unsigned appx_stage_verify1412(const char *stage,unsigned staged_files){
     memcmp(original.publisher,next.publisher,sizeof(original.publisher))||
     memcmp(original.product,next.product,sizeof(original.product))||
     memcmp(input8.source_sha147,next.source_sha,32)||
-    next.records!=next.files||next.files!=original.files||next.files+1!=staged_files)return 13;
+    original.records!=original.files||next.records!=next.files||next.files+1!=staged_files)return 13;
+ const v6_volume *volume=m6_volume();
+ const unsigned record_bytes=sizeof(win_tx_record147)+sizeof(win_tx_file147);
+ if(original.bytes!=sizeof(original)+original.files*record_bytes||
+    next.bytes!=sizeof(next)+next.files*record_bytes)return 13;
  unsigned caches=0;
- for(unsigned at=sizeof(next);at<next.bytes;){
-  win_tx_record147 record;
+ uint8_t seen[V6_ENTRIES/8]={0};
+ for(unsigned at=sizeof(original);at<original.bytes;at+=record_bytes){
   win_tx_file147 file;
-  if(next.bytes-at<sizeof(record)+sizeof(file)||exact8(after,at,&record,sizeof(record))||
-     record.type!=WIN_TX_FILE147||record.bytes!=sizeof(record)+sizeof(file)||
-     exact8(after,at+sizeof(record),&file,sizeof(file))||file.reserved||
-     patch_file_path1412(path,stage,file.path))return 13;
-  if(file.flags==WIN_TX_APPX_CACHE1412){
-   if(++caches!=1||!equal8(file.path,WIN_TX_MSIX_CACHE1412)||memcmp(file.sha,next.source_sha,32))return 13;
-  }else if(file.flags!=WIN_TX_PAYLOAD147||memcmp(file.path,"Package/",sizeof("Package/")-1))return 13;
+  if(!appx_record1412(before,&original,at,&file)||
+     patch_file_path1412(path,input8.product_root,file.path))return 13;
+  const v6_entry *current=find8(path);
+  if(!current||current->kind!=1)return 1306;
+  unsigned index=(unsigned)(current-volume->entries),bit=1u<<(index%8);
+  if(remove[index/8]&bit)return 13;
+  uint8_t digest[32];
+  if(hash_file8(path,file.bytes,digest)||memcmp(digest,file.sha,32))return 1306;
+  remove[index/8]|=(uint8_t)bit;
+  if(file.flags==WIN_TX_APPX_CACHE1412)++caches;
+ }
+ if(caches!=1)return 13;
+ caches=0;
+ for(unsigned at=sizeof(next);at<next.bytes;at+=record_bytes){
+  win_tx_file147 file;
+  if(!appx_record1412(after,&next,at,&file)||patch_file_path1412(path,stage,file.path))return 13;
+  const v6_entry *staged=find8(path);
+  if(!staged||staged->kind!=1)return 13;
+  unsigned index=(unsigned)(staged-volume->entries),bit=1u<<(index%8);
+  if(seen[index/8]&bit)return 13;
+  seen[index/8]|=(uint8_t)bit;
   uint8_t digest[32];
   if(hash_file8(path,file.bytes,digest)||memcmp(digest,file.sha,32))return 23;
-  at+=record.bytes;
+  if(patch_file_path1412(path,input8.product_root,file.path))return 13;
+  const v6_entry *target=find8(path);
+  if(target){
+   index=(unsigned)(target-volume->entries);
+   bit=1u<<(index%8);
+   if(!(remove[index/8]&bit))return 183;
+   remove[index/8]&=(uint8_t)~bit;
+  }
+  if(file.flags==WIN_TX_APPX_CACHE1412)++caches;
  }
+ for(unsigned i=0;i<V6_ENTRIES;++i)
+  if((remove[i/8]&(1u<<(i%8)))&&file_object_slot143(volume->entries[i].path)<FILE_OBJECTS143)return 32;
  return caches==1?0:13;
 }
 static int64_t maintain_call1410(uint64_t operation){
@@ -178,8 +216,10 @@ static int64_t maintain_call1410(uint64_t operation){
   if(status)return -(int64_t)status;
  }else if(input8.command==W8_UPDATE1410){
   if(control==9){
-   unsigned status=appx_stage_verify1412(stage,staged_files);
+   uint8_t remove[V6_ENTRIES/8]={0};
+   unsigned status=appx_stage_verify1412(stage,staged_files,remove);
    if(status)return -(int64_t)status;
+   return v6_overlay_files1412(m6_volume(),stage,input8.product_root,remove)?-1117:0;
   }else if(control!=3)return -13;
  }
  return v6_overlay_tree1410(m6_volume(),stage,input8.product_root)?-1117:0;
