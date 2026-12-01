@@ -197,6 +197,7 @@ def main():
             if args.repair:
                 pointer.desktop(12302, True)
                 task(guest, pointer, 12003, timeout=600)
+                entries = f.entries(guest)
             pointer.desktop(12301, True)
             row = 55000 + entries[root + "/Package/Probe.exe"]["index"]
             # The executable chooser starts at the app root. Open the Package folder first.
