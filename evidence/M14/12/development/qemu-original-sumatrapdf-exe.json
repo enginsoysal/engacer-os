@@ -93,5 +93,6 @@
         }
       ]
     }
-  ]
+  ],
+  "error": "QEMU observer timed out after 600 seconds while the original uninstaller was still deleting registry entries. It did not reach disk verification or the reinstall cycle."
 }

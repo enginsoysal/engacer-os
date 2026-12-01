@@ -4,7 +4,11 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 PRODUCT='/Applications/Windows/{D6E9EC8F-75FD-5D1F-8990-8DE725154FFF}'
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--development-worker',type=Path);parser.add_argument('--poll-interval',type=float,default=.05);args=parser.parse_args()
+ parser=argparse.ArgumentParser()
+ parser.add_argument('--development-worker',type=Path)
+ parser.add_argument('--poll-interval',type=float,default=.05)
+ parser.add_argument('--operation-timeout',type=int,default=240)
+ args=parser.parse_args()
  import replay8
  loader=replay8.ReplayLoader();sys.meta_path.insert(0,loader)
  try:
@@ -26,9 +30,9 @@ def main():
    return {name:ui.integer(g,name,True)for name in names}
   def state(g):
    raw=ui.memory(g,info_address,496);return dict(state=struct.unpack_from('<I',raw)[0],status=struct.unpack_from('<I',raw,8)[0],peak_native_managed_pages=struct.unpack_from('<Q',raw,24)[0],scheduled_quanta=struct.unpack_from('<Q',raw,32)[0],message=raw[304:496].split(b'\0')[0].decode(errors='replace'))
-  def wait_condition(g,p,predicate,seconds=240):
+  def wait_condition(g,p,predicate,seconds=None):
    nonlocal previous_output,observed_output
-   deadline=time.monotonic()+seconds
+   deadline=time.monotonic()+(args.operation_timeout if seconds is None else seconds)
    while time.monotonic()<deadline:
     current_output=output(g)
     if current_output!=previous_output:
