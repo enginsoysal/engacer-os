@@ -13,7 +13,9 @@ static unsigned install_folders1412(msia_plan147 *plan,msij147 *journal){
   const msia_action147 *action=plan->actions+i;
   if(equal8(action->name,"InstallInitialize"))first=action->sequence;
   if(equal8(action->name,"InstallFinalize"))last=action->sequence;
-  if(equal8(action->name,"CreateFolders")&&msia_condition147(plan,action->condition)==MSIC_TRUE147)
+  if(!equal8(action->name,"CreateFolders"))continue;
+  int condition=msia_condition147(plan,action->condition);
+  if(condition==MSIC_TRUE147||condition==MSIC_NONE147)
    sequence=action->sequence;
  }
  if(table.rows&&(table.columns!=2||table.rows>128))status=50;
