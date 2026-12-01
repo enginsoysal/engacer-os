@@ -7,17 +7,22 @@ unsigned exe148_source(const char*path){return extension148(path);}
 static unsigned executable_machine148(int file,uint64_t size){
  uint8_t dos[64],pe[26];
  uint32_t offset,signature;
- uint16_t machine,characteristics,magic;
+ uint16_t machine,sections,optional_bytes,characteristics,magic;
  if(size<sizeof(dos)||read8(file,dos,sizeof(dos))!=sizeof(dos)||dos[0]!='M'||dos[1]!='Z')return 0;
  memcpy(&offset,dos+60,sizeof(offset));
  if(offset<sizeof(dos)||offset>size||size-offset<sizeof(pe)||
     seek8(file,offset,0)!=offset||read8(file,pe,sizeof(pe))!=sizeof(pe))return 0;
  memcpy(&signature,pe,sizeof(signature));
  memcpy(&machine,pe+4,sizeof(machine));
+ memcpy(&sections,pe+6,sizeof(sections));
+ memcpy(&optional_bytes,pe+20,sizeof(optional_bytes));
  memcpy(&characteristics,pe+22,sizeof(characteristics));
  memcpy(&magic,pe+24,sizeof(magic));
- if(signature!=0x4550||!(characteristics&2)||(characteristics&0x2000))return 0;
- return (machine==0x8664&&magic==0x20b)||(machine==0x14c&&magic==0x10b)?machine:0;
+ if(signature!=0x4550||!(characteristics&2)||(characteristics&0x2000)||!sections||
+    24u+optional_bytes+40u*sections>size-offset)return 0;
+ if(machine==0x8664&&magic==0x20b&&optional_bytes>=112)return machine;
+ if(machine==0x14c&&magic==0x10b&&optional_bytes>=96)return machine;
+ return 0;
 }
 void exe148_review(void){
  w8_file_info before,after;if(stat8(job8->source,&before)||before.kind!=1||!before.size||before.size>64u*1024*1024)fail8("Choose an available EXE installer up to 64 MiB. No files were changed.");
