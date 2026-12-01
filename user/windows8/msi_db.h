@@ -4,10 +4,13 @@
 typedef struct {uint8_t *data;unsigned size;} msi8_blob;
 typedef struct {char name[64];unsigned type;} msi8_column;
 typedef struct {char name[64];unsigned columns,rows;msi8_column column[32];msi8_blob data;} msi8_table;
+/* Open a compound package without requiring relational MSI tables. */
+void msi8_compound_open1412(const void*,unsigned);
 void msi8_database(const void*,unsigned);
 /* Close caller-owned table blobs first; this invalidates borrowed strings. */
 void msi8_database_close(void);
 msi8_blob msi8_stream(const char*,unsigned);
+msi8_blob msi8_substorage_stream1412(const char*,const char*,unsigned);
 unsigned msi8_package_x641412(void);
 msi8_table msi8_table_open(const char*);
 const char *msi8_string(unsigned);

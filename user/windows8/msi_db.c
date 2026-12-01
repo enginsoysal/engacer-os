@@ -39,23 +39,57 @@ static void stream_name8(const uint8_t*entry,char*out,unsigned cap,unsigned*tabl
 }
 /* The root's child tree contains siblings in this storage only. A storage's
  * own child tree belongs to a separate namespace (for example a transform). */
-static unsigned root_entry8(unsigned id){
- return root_entries8[id/8]&(1u<<(id%8));
+static unsigned indexed_entry8(const uint8_t *index,unsigned id){
+ return index[id/8]&(1u<<(id%8));
 }
-static void index_root_entry8(unsigned id,unsigned depth){
+static void index_entry8(uint8_t *index,unsigned id,unsigned depth){
  if(id==FREE8)return;
- require8(id&&id<directory_size8/128&&depth<32&&!root_entry8(id),
-          "MSI root directory tree is invalid.");
+ require8(id&&id<directory_size8/128&&depth<32&&!indexed_entry8(index,id),
+          "MSI storage directory tree is invalid.");
  const uint8_t *entry=directory8+128*id;
- require8(entry[66]==1||entry[66]==2,"MSI root directory entry is invalid.");
- root_entries8[id/8]|=(uint8_t)(1u<<(id%8));
- index_root_entry8(u32db8(entry+68),depth+1);
- index_root_entry8(u32db8(entry+72),depth+1);
+ require8(entry[66]==1||entry[66]==2,"MSI storage directory entry is invalid.");
+ index[id/8]|=(uint8_t)(1u<<(id%8));
+ index_entry8(index,u32db8(entry+68),depth+1);
+ index_entry8(index,u32db8(entry+72),depth+1);
 }
-msi8_blob msi8_stream(const char*name,unsigned table){
- for(unsigned at=0;at+128<=directory_size8;at+=128){const uint8_t*e=directory8+at;if(e[66]!=2||!root_entry8(at/128))continue;char actual[128];unsigned kind;stream_name8(e,actual,sizeof(actual),&kind);
-  if(kind==table&&equal8(name,actual)){require8(!u32db8(e+124),"MSI stream is larger than supported.");unsigned bytes=u32db8(e+120);return chain8(u32db8(e+116),bytes,bytes<4096);}}
- return (msi8_blob){0,0};
+static uint8_t *storage_index8(const uint8_t *storage){
+ unsigned bytes=(directory_size8/128+7)/8;
+ uint8_t *index=alloc8(bytes);
+ require8(index!=0,"Not enough memory for the MSI storage directory index.");
+ memset(index,0,bytes);
+ index_entry8(index,u32db8(storage+76),0);
+ return index;
+}
+static const uint8_t *storage_entry8(const uint8_t *index,const char *name,unsigned type,unsigned table){
+ const uint8_t *match=0;
+ for(unsigned at=0;at+128<=directory_size8;at+=128){
+  const uint8_t *entry=directory8+at;
+  if(entry[66]!=type||!indexed_entry8(index,at/128))continue;
+  char actual[128];unsigned kind;
+  stream_name8(entry,actual,sizeof(actual),&kind);
+  if(kind!=table||!equal8(name,actual))continue;
+  require8(!match,"MSI storage contains duplicate entry names.");
+  match=entry;
+ }
+ return match;
+}
+static msi8_blob storage_stream8(const uint8_t *index,const char *name,unsigned table){
+ const uint8_t *entry=storage_entry8(index,name,2,table);
+ if(!entry)return (msi8_blob){0,0};
+ require8(!u32db8(entry+124),"MSI stream is larger than supported.");
+ unsigned bytes=u32db8(entry+120);
+ return chain8(u32db8(entry+116),bytes,bytes<4096);
+}
+msi8_blob msi8_stream(const char *name,unsigned table){
+ return storage_stream8(root_entries8,name,table);
+}
+msi8_blob msi8_substorage_stream1412(const char *storage,const char *name,unsigned table){
+ const uint8_t *entry=storage_entry8(root_entries8,storage,1,0);
+ if(!entry)return (msi8_blob){0,0};
+ uint8_t *index=storage_index8(entry);
+ msi8_blob contents=storage_stream8(index,name,table);
+ free8(index);
+ return contents;
 }
 
 static unsigned template_character1412(const uint8_t *text,unsigned width,unsigned index){
@@ -181,7 +215,7 @@ static void read_fat8(void){
   require8(fat8[difat[i]]==DIFAT8,"MSI extended FAT sector ownership is invalid.");
  }
 }
-void msi8_database(const void*data,unsigned bytes){
+void msi8_compound_open1412(const void*data,unsigned bytes){
  msi8_database_close();
  static const uint8_t magic[]={0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1};compound8=data;compound_size8=bytes;
  require8(data&&bytes>=512&&bytes<=WIN_MSI_SOURCE_MAX1412&&!memcmp(data,magic,8),"This is not a supported MSI compound file.");
@@ -195,14 +229,13 @@ void msi8_database(const void*data,unsigned bytes){
  require8(version==3?u32db8(compound8+40)==0:u32db8(compound8+40)==dir_sectors,"MSI directory-sector count is invalid.");
  msi8_blob dir=chain8(u32db8(compound8+48),dir_sectors*sector_size8,0);directory8=dir.data;directory_size8=dir.size;
  const uint8_t*root=directory8;require8(directory_size8>=128&&root[66]==5&&!u32db8(root+124),"MSI root storage is invalid.");
- unsigned root_index_bytes=(directory_size8/128+7)/8;
- root_entries8=alloc8(root_index_bytes);
- require8(root_entries8!=0,"Not enough memory for the MSI root directory index.");
- memset(root_entries8,0,root_index_bytes);
- index_root_entry8(u32db8(root+76),0);
+ root_entries8=storage_index8(root);
  msi8_blob mini=chain8(u32db8(root+116),u32db8(root+120),0);mini_stream8=mini.data;mini_size8=mini.size;
  unsigned mini_sectors=u32db8(compound8+64);require8(mini_sectors<=sizeof(mini_fat8)/sector_size8,"MSI mini FAT exceeds its bound.");
  msi8_blob mini_fat=chain8(u32db8(compound8+60),mini_sectors*sector_size8,0);mini_count8=mini_fat.size/4;for(unsigned i=0;i<mini_count8;++i)mini_fat8[i]=u32db8(mini_fat.data+i*4);free8(mini_fat.data);
+}
+void msi8_database(const void*data,unsigned bytes){
+ msi8_compound_open1412(data,bytes);
  msi8_blob pool=msi8_stream("_StringPool",1),text=msi8_stream("_StringData",1);require8(pool.data&&text.data&&pool.size>=4&&!(pool.size%4),"MSI string pool is missing.");
  unsigned codepage=u32db8(pool.data);require8(codepage==1252||codepage==65001||codepage==0,"MSI code page is unsupported.");
  string_count8=pool.size/4;require8(string_count8<=8192,"MSI has too many strings.");strings8[0]="";unsigned offset=0;
@@ -232,7 +265,7 @@ unsigned msi8_update_shape1410(const char *cabinet,uint8_t digest[32]){
   char name[128]={0};unsigned table=0;
   for(unsigned at=0;at+128<=directory_size8;at+=128){
    const uint8_t *entry=directory8+at;
-   if(entry[66]!=2||!root_entry8(at/128))continue;
+   if(entry[66]!=2||!indexed_entry8(root_entries8,at/128))continue;
    unsigned kind;char candidate[128];stream_name8(entry,candidate,sizeof(candidate),&kind);
    if(metadata_stream1410(candidate,cabinet)||stream_order1410(candidate,previous)<=0)continue;
    if(!name[0]||stream_order1410(candidate,name)<0){copy8(name,candidate,sizeof(name));table=kind;}

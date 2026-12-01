@@ -9,7 +9,7 @@ source = (ROOT / "user/windows8/msi_db.c").read_text(encoding="utf-8")
 readers = source[source.index("static uint16_t u16db8"):source.index("static void require8")]
 parser = source[source.index("static unsigned template_character1412"):
                 source.index("unsigned msi8_package_x641412")]
-directory = source[source.index("static unsigned root_entry8"):source.index("msi8_blob msi8_stream")]
+directory = source[source.index("static const char alphabet8"):source.index("static unsigned template_character1412")]
 runner = r'''
 #ifdef _WIN32
 #define _CRT_SECURE_NO_WARNINGS
@@ -25,22 +25,47 @@ fixture_directory = r'''
 static uint8_t entries[5][128], membership[1];
 static uint8_t *directory8 = entries[0], *root_entries8 = membership;
 static unsigned directory_size8 = sizeof(entries);
+typedef struct { uint8_t *data; unsigned size; } msi8_blob;
+#define alloc8 malloc
+#define free8 free
+#define equal8(a,b) (!strcmp((a),(b)))
+static msi8_blob chain8(unsigned start, unsigned bytes, unsigned mini) {
+    assert(mini && start < sizeof(entries)/sizeof(*entries));
+    return (msi8_blob){entries[start], bytes};
+}
+static void make_entry(unsigned id, unsigned type, const char *name) {
+    uint8_t *entry = entries[id];
+    unsigned n = (unsigned)strlen(name);
+    memset(entry, 0, 128);
+    for (unsigned i = 0; i < n; ++i) entry[i*2] = (uint8_t)name[i];
+    entry[64] = (uint8_t)(2*(n+1));
+    entry[66] = (uint8_t)type;
+    memset(entry+68, 0xff, 12);
+    entry[116] = (uint8_t)id;
+    entry[120] = 64;
+}
+static void link_entry(unsigned id, unsigned offset, unsigned target) {
+    memset(entries[id]+offset, 0, 4);
+    entries[id][offset] = (uint8_t)target;
+}
 static void require8(int condition, const char *message) {
     if (!condition) { fputs(message, stderr); exit(2); }
 }
 '''
 main = r'''
 int main(int argc, char **argv) {
-    memset(entries, 0xff, sizeof(entries));
-    entries[1][66] = 1;
-    entries[1][72] = 3;
-    entries[1][73] = entries[1][74] = entries[1][75] = 0;
-    entries[1][76] = 2;
-    entries[1][77] = entries[1][78] = entries[1][79] = 0;
-    entries[2][66] = entries[3][66] = entries[4][66] = 2;
-    index_root_entry8(1, 0);
-    assert(root_entry8(1) && root_entry8(3));
-    assert(!root_entry8(2) && !root_entry8(4));
+    make_entry(1, 1, "Transform");
+    make_entry(2, 2, "SameName");
+    make_entry(3, 2, "SameName");
+    make_entry(4, 2, "Unlinked");
+    link_entry(1, 72, 3);
+    link_entry(1, 76, 2);
+    index_entry8(membership, 1, 0);
+    assert(msi8_stream("SameName", 0).data == entries[3]);
+    assert(!msi8_stream("Unlinked", 0).data);
+    assert(msi8_substorage_stream1412("Transform", "SameName", 0).data == entries[2]);
+    assert(!msi8_substorage_stream1412("Transform", "Unlinked", 0).data);
+    assert(!msi8_substorage_stream1412("Missing", "SameName", 0).data);
     assert(argc == 3);
     FILE *input = fopen(argv[1], "rb");
     assert(input);
