@@ -1,0 +1,63 @@
+{
+  "build_id": "41ce9880ea14e07c5fdee6eaac0e366e",
+  "source_commit": "11c13f1c5001e69d4954c64e0c109ac00180ffe9",
+  "iso_sha256": "5e2b95f4f24e518e1755426d0b301ccf101ec4499f64964b310765fb0a999acd",
+  "scope": "QEMU and VMware development boot checks for the same atomic registry-key removal candidate. VMware used UEFI with Secure Boot disabled.",
+  "qemu": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "41ce9880ea14e07c5fdee6eaac0e366e",
+    "iso_sha256": "5e2b95f4f24e518e1755426d0b301ccf101ec4499f64964b310765fb0a999acd",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "51e4734f8fdd4c50b7d093314fe88f9f",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17675,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ],
+    "source_commit": "11c13f1c5001e69d4954c64e0c109ac00180ffe9",
+    "scope": "QEMU development boot qualification for the candidate with atomic registry-key removal. The original EXE lifecycle and private MSI regression have separate observers."
+  },
+  "vmware": {
+    "passed": true,
+    "starter_sha256": "f70263a5337eeb5599f9b34aba731d918c82d657b490f8a4cb0a8ecaf80de37c",
+    "checks": [
+      "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+      "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+      "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+      "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+    ]
+  }
+}
