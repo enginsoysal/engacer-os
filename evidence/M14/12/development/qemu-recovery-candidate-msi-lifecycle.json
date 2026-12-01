@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "build_id": "e0909be9e0226323bfb31d56d411c581",
+  "source_commit": "6579e0171808621956a771bc05c33ab162b209a1",
+  "clone": {
+    "source_sha256": "37b5e1778712439261003fb953728684f5d2341d07f732d4b0e5e6da747b6f43",
+    "clone_sha256": "37b5e1778712439261003fb953728684f5d2341d07f732d4b0e5e6da747b6f43",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "runs": [
+    "install-both",
+    "migrated-baseline",
+    "update-a",
+    "update-cold",
+    "repair-a",
+    "repair-cold-remove-a",
+    "remove-cold"
+  ],
+  "qemu_target_disk_counters": {
+    "update-a": {
+      "rd_bytes": 112349184,
+      "wr_bytes": 40742912,
+      "rd_operations": 27429,
+      "wr_operations": 9947,
+      "flush_operations": 332
+    },
+    "repair-a": {
+      "rd_bytes": 20459520,
+      "wr_bytes": 1449984,
+      "rd_operations": 4995,
+      "wr_operations": 354,
+      "flush_operations": 7
+    },
+    "remove-a": {
+      "rd_bytes": 153751552,
+      "wr_bytes": 53915648,
+      "rd_operations": 37537,
+      "wr_operations": 13163,
+      "flush_operations": 378
+    }
+  },
+  "update_sha256": "1125ebfde097cb3bdcde8257c91819efaaf3b8df7c509e8577913e2c76019226",
+  "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+  "observer_sha256": "b8e401dfe8d7131c28e86a63956cafddd26c42bdb1a6027a2856b382f0303934",
+  "migrated_values": 9,
+  "neighbor_sha256": "c7f84b013e76896298c9c70d10ebde9c2a196658b6260779afc5480453b1bce2",
+  "neighbor_files": 241,
+  "iso_sha256": "45d675595d89bbc73d001152f6714001b0b9a3a5af72fde6750a15199f6accb2"
+}

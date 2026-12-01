@@ -196,11 +196,23 @@ def main():
                     volume.put(root + DLL, (fixtures / identity / "bundle-test.dll").read_bytes())
                     volume.put(root + "/isolation.exe", (fixtures / "isolation.exe").read_bytes())
                 legacy = {}
-                for suffix, value, before, _ in registry_effects(read(volume, B + "/product.bin")):
+                legacy_journal = bytearray(read(volume, B + "/product.bin"))
+                legacy_journal[920:928] = bytes(8)
+                legacy_journal[72:104] = hashlib.sha256(
+                    legacy_journal[:72] + bytes(32) + legacy_journal[104:]).digest()
+                volume.put(B + "/product.bin", bytes(legacy_journal))
+                owned_files = {entry.path.decode() for entry in volume.volume.entries if entry.kind == 1}
+                for suffix, value, before, _ in registry_effects(legacy_journal):
                     if before or not value:
                         continue
-                    current = read(volume, PRIVATE + "/" + suffix)
-                    key = read(volume, PRIVATE + "/" + suffix.rsplit("/", 1)[0] + "/$key")
+                    key_suffix, value_hash = suffix.rsplit("/v", 1)
+                    registry_key = PRIVATE + "/" + key_suffix
+                    if registry_key in owned_files:
+                        current = read(volume, registry_key + "." + value_hash[:29])
+                        key = read(volume, registry_key)
+                    else:
+                        current = read(volume, registry_key + "/v" + value_hash)
+                        key = read(volume, registry_key + "/$key")
                     assert current[1552:] == value
                     owner, tail = suffix.split("/", 1)
                     directory = "/Data/Windows/" + owner + "/Registry/" + tail.rsplit("/", 1)[0]
