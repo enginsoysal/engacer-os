@@ -1,0 +1,114 @@
+"""Exercise the native Windows Apps picker and read-only MSIX package review."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import zipfile
+
+import replay7
+
+ROOT = Path(__file__).resolve().parents[2]
+STAGE = ROOT / "build/m14-native/stage12"
+MANIFEST = """<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">
+  <Identity Name="Engacer.NativeReview" Publisher="CN=Engacer" Version="1.0.0.0" ProcessorArchitecture="x64"/>
+  <Properties><DisplayName>Native Review</DisplayName><PublisherDisplayName>Engacer</PublisherDisplayName><Logo>Logo.png</Logo></Properties>
+  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0"/></Dependencies>
+</Package>"""
+
+
+def fixtures(work):
+    sdk = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10/bin"
+    packager = sorted(sdk.glob("*/x64/makeappx.exe"))[-1]
+    source = work / "package"
+    source.mkdir(exist_ok=True)
+    (source / "AppxManifest.xml").write_bytes(MANIFEST.encode())
+    (source / "data.bin").write_bytes(b"Engacer OS native review fixture.\r\n" * 2048)
+    original, damaged = work / "review.msix", work / "changed.appx"
+    subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
+                    "/p", str(original)], check=True, stdout=subprocess.DEVNULL)
+    with zipfile.ZipFile(original) as before, zipfile.ZipFile(damaged, "w", zipfile.ZIP_DEFLATED) as after:
+        for name in before.namelist():
+            data = before.read(name)
+            after.writestr(name, b"X" + data[1:] if name == "data.bin" else data)
+    return original, damaged
+
+
+def main():
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE12"),
+                             ("m14stage7", "m14stage12")]
+    sys.meta_path.insert(0, replay7.ReplayLoader())
+    from window144_native import StoppedDisk, c, clone, f, t, ui
+    from fixture1 import library
+
+    baseline = json.loads((STAGE / "compact/results.json").read_bytes())
+    manifest = json.loads(ui.manifest_path12().read_bytes())
+    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    disk_image = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage12-compact"
+                  / baseline["owned_fixture"] / "owned.img")
+    work, disk, clone_proof = clone(ui, disk_image, "m1412-appx-preview")
+    packages = fixtures(work)
+    hashes = {}
+    volume = StoppedDisk(disk, library())
+    try:
+        for package in packages:
+            data = package.read_bytes()
+            volume.put("/Users/Owner/Downloads/" + package.name, data)
+            hashes[package.name] = hashlib.sha256(data).hexdigest()
+    finally:
+        volume.close()
+
+    boot = ui.guest(work / "native", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+    ui.s.normal_boot(boot)
+    with boot as guest:
+        pointer = ui.Pointer(guest)
+        pointer.drain()
+        c.key(guest, "esc")
+        t.close_all(guest, pointer)
+        t.launch(guest, pointer, "windows apps", 19)
+        original = f.entries(guest)
+        for package, terminal, expected in (
+            (packages[0], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
+            (packages[1], "M8_JOB_FAILED", "MSIX/AppX review could not verify"),
+        ):
+            pointer.desktop(12013, True)
+            assert c.flag(guest, "picker12") == 9
+            pointer.desktop(54019, True)
+            c.key(guest, "ctrl", "a")
+            c.type_text(guest, "/Users/Owner/Downloads")
+            c.key(guest, "ret")
+            pointer.drain()
+            row = 55000 + original["/Users/Owner/Downloads/" + package.name]["index"]
+            for _ in range(128):
+                if any(control[5] == row for control in f.controls(guest)):
+                    pointer.desktop(row, True)
+                    pointer.desktop(54011, True)
+                    break
+                pointer.desktop(54023, True)
+            else:
+                raise AssertionError(f"Package missing from picker: {package.name}")
+            before_review = f.entries(guest)
+            marker = len(guest.log())
+            pointer.desktop(12000, True, settle=False)
+            guest.wait(terminal, marker, 120)
+            address, _ = ui.symbol("info8", installed=True)
+            message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
+            assert message.startswith(expected), message
+            after_review = f.entries(guest)
+            changed = {path for path in before_review.keys() | after_review.keys()
+                       if before_review.get(path) != after_review.get(path)}
+            assert not changed, changed
+
+    report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
+                  iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=hashes,
+                  picker_reviewed_makeappx_package=True, refused_changed_payload=True,
+                  review_kept_disk_entries=True)
+    out = STAGE / "appx-preview"
+    out.mkdir(exist_ok=True)
+    (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
+    print(json.dumps(report, indent=2), flush=True)
+
+
+if __name__ == "__main__":
+    main()

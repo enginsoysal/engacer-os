@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "build_id": "28c90767cfd84342df7703a26815fd64",
+  "source_commit": "310798959646187587da64e89f809f1e6e86eb97",
+  "iso_sha256": "b68d73c098557c4f5b4765e027ee9910c136cd26a378a8980fd599d08aca47d9",
+  "clone": {
+    "source_sha256": "b4c319671c87394e4686420839a97bbc75af32f9ebfb142e02145536eeeeb18d",
+    "clone_sha256": "b4c319671c87394e4686420839a97bbc75af32f9ebfb142e02145536eeeeb18d",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "dc4b9c86e73f1388d4d1e2d76deb0d0c6ad5cfc6a58acaf7c59ec3907da7ff19",
+    "changed.appx": "b25485db954ae8c53b2f841d56a16d735b77b61d3cc6f22e1dd10172d76bd9b4"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true
+}
