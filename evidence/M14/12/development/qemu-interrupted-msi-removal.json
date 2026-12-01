@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "build_id": "a42b4b3ad692b213543cc600a8d6299b",
+  "source_commit": "64de12c5f6570c59e24474d99aacd8e989fa670b",
+  "owned_fixture": "608e231f484943fe94eb1fa23078e5bd",
+  "clone": {
+    "source_sha256": "05ec590ba8b5f5cb97bba69bb0d8b9b916bcfad1dbad851ce010ac729f54ebd8",
+    "clone_sha256": "05ec590ba8b5f5cb97bba69bb0d8b9b916bcfad1dbad851ce010ac729f54ebd8",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "runs": [
+    "install-both",
+    "migrated-baseline",
+    "update-a",
+    "update-cold",
+    "repair-a",
+    "interrupt-remove",
+    "repair-cold-remove-a",
+    "remove-cold"
+  ],
+  "qemu_target_disk_counters": {
+    "update-a": {
+      "rd_bytes": 112304128,
+      "wr_bytes": 40742912,
+      "rd_operations": 27418,
+      "wr_operations": 9947,
+      "flush_operations": 332
+    },
+    "repair-a": {
+      "rd_bytes": 20414464,
+      "wr_bytes": 1449984,
+      "rd_operations": 4984,
+      "wr_operations": 354,
+      "flush_operations": 7
+    },
+    "interrupt-remove": {
+      "rd_bytes": 11735040,
+      "wr_bytes": 626688,
+      "rd_operations": 2865,
+      "wr_operations": 153,
+      "flush_operations": 5
+    },
+    "remove-a": {
+      "rd_bytes": 152211456,
+      "wr_bytes": 53288960,
+      "rd_operations": 37161,
+      "wr_operations": 13010,
+      "flush_operations": 373
+    }
+  },
+  "update_sha256": "f3632040892ea448f3d209968c7293eacf187d132c2744410c370273b95a3bd8",
+  "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+  "observer_sha256": "22b1fc238daa636f2b25d16f903a2fc2645c24939caf142eb9b37f62c86c3cc3",
+  "migrated_values": 9,
+  "neighbor_sha256": "44dd81e1e7d8a5a94e0faecc8081c97953972a86a09fa458ffd29879636c3343",
+  "neighbor_files": 241,
+  "scope": "QEMU original MSI removal interrupted after the durable removal journal was present and the installed product record was removed. Recovery on an independent boot completed app A removal, preserved the 241-file backing of app B and allowed the probe inside B to run after another boot.",
+  "iso_sha256": "08f9fb6d99c59f307489384bd7e8b536ebe7047de9bfa6841f0bbe4bf7621d5e",
+  "initial_boot_attempt": "QMP observer read timed out in the setup wizard. The same candidate passed installation and two disk-only starts on a fresh fixture."
+}
