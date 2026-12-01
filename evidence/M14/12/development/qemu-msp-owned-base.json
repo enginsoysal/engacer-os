@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "build_id": "26b45fc70fb7ed77b9ba5b9d53c99956",
+  "source_commit": "4d8be8a1e37eb1214bb0e9f12358eb098ae3b7ac",
+  "iso_sha256": "5251859a9f87132611abd518808c61af73e4654e133c78c49e66bc286f55c29b",
+  "clone": {
+    "source_sha256": "4495548f54494d3166e45bf2e6452445f94aec505622e86109008a36346e533c",
+    "clone_sha256": "4495548f54494d3166e45bf2e6452445f94aec505622e86109008a36346e533c",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "7z2606-x64.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "engacer-m1412-matching.msp": "4dcbddfc26443e1a0f5f5a5b974293f5f378143460796065b8f6bddf55fdac2d",
+    "engacer-m1412-unrelated.msp": "5fd70eb7fef11da128c989638bf23950856dc55c703e3157a3e84367b9542508"
+  },
+  "review_kept_disk_entries": true,
+  "patch_matching_and_unrelated_unchanged": true,
+  "staged_patch_property_version": "26.7.0",
+  "staged_patch_tables": {
+    "Property": 1,
+    "File": 1,
+    "Media": 1,
+    "PatchPackage": 1
+  },
+  "embedded_patch_cabinet_members": 1,
+  "decoded_patch_cabinet_members": 1,
+  "verified_original_patch_targets": 1,
+  "product_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+  "cached_source_matches": true,
+  "registration_sha256": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+  "scope": "Native QEMU review resolves the synthetic patch member to the original installed 7-Zip MSI file and verifies that file against its owner journal. Guest disk entries are preserved.",
+  "qemu_boot": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "26b45fc70fb7ed77b9ba5b9d53c99956",
+    "iso_sha256": "5251859a9f87132611abd518808c61af73e4654e133c78c49e66bc286f55c29b",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "8b9b3ceb130a4696843bbf4c6831f439",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17668,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  }
+}
