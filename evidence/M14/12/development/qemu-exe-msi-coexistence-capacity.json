@@ -1,0 +1,13 @@
+{
+  "passed": false,
+  "build_id": "756c7aac7c89c18877285e8d5108623c",
+  "source_commit": "5abefb9b42c0c149b017a9fac0898f56cd4bbab9",
+  "iso_sha256": "e1836f76cc12594a9ec97e6363a3fbf7337a35cc78a787731a02cf1239e3c4ae",
+  "observer_sha256": "f9608874d73d5cfa91e26ee9a68e9f0d1f0372d2c40bc9ca899dd9b7bc94be46",
+  "first_package": "SumatraPDF 3.6.1 x64 original EXE",
+  "second_package": "7-Zip 26.06 x64 original MSI",
+  "first_install_verified": true,
+  "disk_entries_after_first_install": 861,
+  "second_install_status": 1816,
+  "second_app_activation_observed": false
+}
