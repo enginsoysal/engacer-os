@@ -29,7 +29,7 @@ static uint8_t *directory8 = entries[0], *root_entries8 = membership;
 static unsigned directory_size8 = sizeof(entries);
 typedef struct { uint8_t *data; unsigned size; } msi8_blob;
 typedef struct { unsigned type; } msi8_column;
-typedef struct { unsigned columns; msi8_column column[32]; char name[64]; } msi8_table;
+typedef struct { unsigned columns; msi8_column column[32]; char name[64]; unsigned rows; msi8_blob data; } msi8_table;
 typedef struct { uint32_t present, value[32]; unsigned mask; } msi8_transform_row1412;
 typedef struct { const uint8_t *data; unsigned size; } msi8_transform_text1412;
 typedef unsigned (*msi8_transform_visit1412)(void*,const msi8_transform_row1412*,
@@ -101,7 +101,7 @@ int main(int argc, char **argv) {
     assert(msi8_substorage_stream1412("Transform", "SameName", 0).data == entries[2]);
     assert(!msi8_substorage_stream1412("Transform", "Unlinked", 0).data);
     assert(!msi8_substorage_stream1412("Missing", "SameName", 0).data);
-    msi8_table schema = {4, {{0x2900}, {0x904}, {0x104}, {0x902}}, "File"};
+    msi8_table schema = {.columns=4,.column={{0x2900},{0x904},{0x104},{0x902}},.name="File"};
     uint8_t records[] = {
         1,4, 1,0,0, 2,0,0, 3,0,0,128, 4,0,0,
         4,0, 1,0,0, 5,0,0,128,
@@ -135,6 +135,25 @@ int main(int argc, char **argv) {
     text.size = 65537;
     assert(!transform_string_index1412(&pool, &text, index, &width, &count, &codepage));
     assert(width == 2 && count == 2 && index[1].length == 65537);
+    msi8_table table = {.columns=2,.column={{0x2900},{0x104}},.name="File"};
+    msi8_transform_row1412 change = {.present=3,.value={1,0x80000005},.mask=0x201};
+    assert(!msi8_merge_transform_row1412(&table, &change));
+    change.value[0] = 2;
+    assert(!msi8_merge_transform_row1412(&table, &change));
+    assert(table.rows == 2 && table.data.size == 12);
+    change.mask = 2;
+    change.value[1] = 0x80000017;
+    assert(!msi8_merge_transform_row1412(&table, &change));
+    assert(u16db8(table.data.data) == 1 && u16db8(table.data.data+2) == 2);
+    assert(u32db8(table.data.data+4) == 0x80000005 && u32db8(table.data.data+8) == 0x80000017);
+    change.value[0] = 3;
+    assert(msi8_merge_transform_row1412(&table, &change) == 1168);
+    change = (msi8_transform_row1412){.present=1,.value={1},.mask=0};
+    assert(!msi8_merge_transform_row1412(&table, &change));
+    assert(table.rows == 1 && table.data.size == 6);
+    assert(u16db8(table.data.data) == 2 && u32db8(table.data.data+2) == 0x80000017);
+    assert(msi8_merge_transform_row1412(&table, &change) == 1168);
+    free(table.data.data);
     assert(argc == 3 || argc == 4);
     FILE *input = fopen(argv[1], "rb");
     assert(input);

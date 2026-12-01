@@ -514,6 +514,77 @@ unsigned msi8_visit_transform_table1412(const char *storage,const msi8_table *sc
  free8(rows.data);
  return status;
 }
+/* Values must already be mapped from the transform string pool to the
+ * destination string pool. MSI table data is laid out column by column. */
+unsigned msi8_merge_transform_row1412(msi8_table *table,const msi8_transform_row1412 *change){
+ if(!table||!change||!table->columns||table->columns>32||table->rows>4096)return 87;
+ uint32_t all=UINT32_MAX>>(32-table->columns),keys=0;
+ if(change->present&~all)return 13;
+ unsigned stride=0,width[32],base[32];
+ for(unsigned col=0;col<table->columns;++col){
+  unsigned type=table->column[col].type;
+  width[col]=type&0x800?2:type&255;
+  if(width[col]!=2&&width[col]!=4)return 13;
+  base[col]=stride*table->rows;
+  stride+=width[col];
+  uint32_t bit=UINT32_C(1)<<col;
+  if(type&0x2000){
+   if(!change->value[col])return 13;
+   keys|=bit;
+  }
+  if((change->present&bit)&&width[col]==2&&change->value[col]>65535)return 13;
+ }
+ if(!keys||(change->present&keys)!=keys||(!change->mask&&change->present!=keys)||
+    table->data.size!=stride*table->rows||
+    (table->data.size&&!table->data.data))return 13;
+ unsigned match=table->rows;
+ for(unsigned row=0;row<table->rows;++row){
+  unsigned equal=1;
+  for(unsigned col=0;col<table->columns;++col){
+   if(!(keys&(UINT32_C(1)<<col)))continue;
+   const uint8_t *cell=table->data.data+base[col]+width[col]*row;
+   unsigned value=width[col]==2?u16db8(cell):u32db8(cell);
+   if(value!=change->value[col]){equal=0;break;}
+  }
+  if(equal){
+   if(match!=table->rows)return 13;
+   match=row;
+  }
+ }
+ unsigned adding=match==table->rows,deleting=!change->mask;
+ if(adding&&(deleting||!(change->mask&1)))return 1168;
+ if(adding&&table->rows==4096)return 1816;
+ unsigned next_rows=table->rows+adding-deleting,bytes=stride*next_rows;
+ uint8_t *data=table->data.data;
+ if(next_rows!=table->rows){
+  data=alloc8(bytes?bytes:1);
+  if(!data)return 8;
+ }
+ unsigned destination=0;
+ for(unsigned col=0;col<table->columns;++col){
+  unsigned size=width[col],before=base[col];
+  uint32_t bit=UINT32_C(1)<<col;
+  uint8_t *output=data+destination;
+  if(deleting){
+   unsigned leading=size*match,trailing=size*(table->rows-match-1);
+   if(leading)memcpy(output,table->data.data+before,leading);
+   if(trailing)memcpy(output+leading,table->data.data+before+leading+size,trailing);
+  }else{
+   if(adding&&table->rows)memcpy(output,table->data.data+before,size*table->rows);
+   if(adding||(change->present&bit)){
+    unsigned value=(change->present&bit)?change->value[col]:0;
+    for(unsigned i=0;i<size;++i)output[size*match+i]=(uint8_t)(value>>(8*i));
+   }
+  }
+  destination+=size*next_rows;
+ }
+ if(next_rows!=table->rows){
+  if(table->data.data)free8(table->data.data);
+  table->data=(msi8_blob){data,bytes};
+  table->rows=next_rows;
+ }
+ return 0;
+}
 #endif
 static unsigned column_width8(unsigned type){if(type&0x800)return 2;unsigned width=type&255;require8(width==2||width==4,"MSI column type is unsupported.");return width;}
 static unsigned value8(const msi8_table*t,unsigned row,unsigned column){
