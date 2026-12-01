@@ -1,0 +1,97 @@
+{
+  "build_id": "d716a4e447618076af36e1d9880891fd",
+  "compiled_source": "1db6cdfc1f21d8c559a638a98b97c22aefb406cc",
+  "observer_sha256": "40fd62b5bbdc8d8c5d059e671a5d6380d92ed228f87738f717f154e8df727e12",
+  "full_production_media": true,
+  "iso_sha256": "25bb49ff204e1da05fed4aca41831b60ba1199c7bdc9eaacd6d06c337bf84100",
+  "original_installer_sha256": "1eee71cccd2ea6e94d5bcea54ee2f759844da3e1a0ee2f6045035b1d17b94381",
+  "hypervisor": "QEMU",
+  "scope": "Original SumatraPDF 3.6.1 x64 EXE, admitted by the existing product-specific route. Verification covers setup effects and cold disk readback. Reader activation, general EXE compatibility and M14.12 acceptance are outside this run.",
+  "lifecycle_passed": false,
+  "cycles": [
+    {
+      "cycle": 0,
+      "removing": false,
+      "observed_original_seconds": 499.078,
+      "retained_pages": 1,
+      "volume_entries": 861,
+      "resident_pages_before": {
+        "sync_resident142": 0,
+        "file_resident143": 0,
+        "registry_resident143": 0,
+        "ui_resident144": 0,
+        "clipboard_resident144": 0,
+        "mapping_resident146": 0,
+        "pipe_resident147": 0,
+        "exe_resident148": 0
+      },
+      "resident_pages_after": {
+        "sync_resident142": 0,
+        "file_resident143": 0,
+        "registry_resident143": 0,
+        "ui_resident144": 1,
+        "clipboard_resident144": 0,
+        "mapping_resident146": 0,
+        "pipe_resident147": 0,
+        "exe_resident148": 0
+      },
+      "state": {
+        "state": 2,
+        "status": 0,
+        "peak_native_managed_pages": 7731,
+        "scheduled_quanta": 1688,
+        "message": "Original installation verified. The PDF reader itself is not qualified in this release."
+      },
+      "cold_payload_readback": [
+        {
+          "name": "libmupdf.dll",
+          "bytes": 16625528,
+          "sha256": "a1290f350cc6c5de0c44d64be2f8e193f927c368224cb6b0738f9b843110c08c",
+          "crc32": 197125815
+        },
+        {
+          "name": "PdfFilter.dll",
+          "bytes": 342904,
+          "sha256": "f4de564a26049dd93c0cbb33a40273bccfacf29b266f57dbe7673c4b1f363e8f",
+          "crc32": 1167518459
+        },
+        {
+          "name": "PdfPreview.dll",
+          "bytes": 746360,
+          "sha256": "7f4ee56e1d36d2dc53dc684841316a163c9d91c8e0b544baf6992b4596c26e92",
+          "crc32": 1534824848
+        },
+        {
+          "name": "SumatraPDF.exe",
+          "bytes": 11075960,
+          "sha256": "1eee71cccd2ea6e94d5bcea54ee2f759844da3e1a0ee2f6045035b1d17b94381",
+          "crc32": 2042335303
+        }
+      ],
+      "windows_original_shortcut_readback": [
+        {
+          "path": "/Users/Owner/Desktop/SumatraPDF.lnk",
+          "sha256": "2cc76e28e072c429e2786faefdeed0b721d96360bce92a89daa2e16a173e7923",
+          "metadata": {
+            "target": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe",
+            "description": "",
+            "working_directory": "C:\\Program Files\\SumatraPDF",
+            "arguments": "",
+            "show": 1
+          }
+        },
+        {
+          "path": "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/SumatraPDF.lnk",
+          "sha256": "2cc76e28e072c429e2786faefdeed0b721d96360bce92a89daa2e16a173e7923",
+          "metadata": {
+            "target": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe",
+            "description": "",
+            "working_directory": "C:\\Program Files\\SumatraPDF",
+            "arguments": "",
+            "show": 1
+          }
+        }
+      ]
+    }
+  ]
+}

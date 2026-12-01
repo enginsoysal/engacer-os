@@ -8,7 +8,7 @@ def main():
  import replay8
  loader=replay8.ReplayLoader();sys.meta_path.insert(0,loader)
  try:
-  from window144_native import ui,c,f,t,clone,library,StoppedDisk,task,output
+  from window144_native import ui,c,f,t,clone,library,StoppedDisk,task
   out=ROOT/'build/m14-native/stage8/exe-chain-native';out.mkdir(parents=True,exist_ok=True);c.OUT=out;meta=json.loads(ui.manifest_path12().read_text());base=json.loads((ROOT/'build/m14-native/stage8/compact/results.json').read_text());assert base['passed']and base['build_id']==meta['build_id']
   source=Path(os.environ['LOCALAPPDATA'])/'EngineOS/Tests/M6/m141-stage8-compact'/base['owned_fixture']/'owned.img';work,disk,cloned=clone(ui,source,'m148-ordinary-exe-chain');original=Path(os.environ['LOCALAPPDATA'])/'EngacerOS/Research/M14/0/SumatraPDF-3.6.1-64-install.exe';data=original.read_bytes();assert hashlib.sha256(data).hexdigest()=='1eee71cccd2ea6e94d5bcea54ee2f759844da3e1a0ee2f6045035b1d17b94381';download='/Users/Owner/Downloads/'+original.name;sentinel='/Users/Owner/Documents/EXE-personal-sentinel148.txt'
   mounted=StoppedDisk(disk,library())
@@ -17,12 +17,15 @@ def main():
    if args.development_worker:mounted.put('/System/Windows/runtime8.elf',args.development_worker.read_bytes())
   finally:mounted.close()
   report=dict(passed=False,scope=__doc__,build_id=meta['build_id'],compiled_source=meta.get('source_commit'),observer_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),clone=cloned,owned_fixture=work.name,cycles=[],full_production_media=not args.development_worker,development_worker_sha256=hashlib.sha256(args.development_worker.read_bytes()).hexdigest()if args.development_worker else None)
+  info_address=ui.symbol('info8',installed=True)[0]
   previous_output='';observed_output=''
+  def output(g):
+   return ui.memory(g,info_address+496,16384).split(b'\0',1)[0].decode(errors='replace')
   def residents(g):
    names=['sync_resident142','file_resident143','registry_resident143','ui_resident144','clipboard_resident144','mapping_resident146','pipe_resident147','exe_resident148']
    return {name:ui.integer(g,name,True)for name in names}
   def state(g):
-   raw=ui.memory(g,ui.symbol('info8',installed=True)[0],496);return dict(state=struct.unpack_from('<I',raw)[0],status=struct.unpack_from('<I',raw,8)[0],peak_native_managed_pages=struct.unpack_from('<Q',raw,24)[0],scheduled_quanta=struct.unpack_from('<Q',raw,32)[0],message=raw[304:496].split(b'\0')[0].decode(errors='replace'))
+   raw=ui.memory(g,info_address,496);return dict(state=struct.unpack_from('<I',raw)[0],status=struct.unpack_from('<I',raw,8)[0],peak_native_managed_pages=struct.unpack_from('<Q',raw,24)[0],scheduled_quanta=struct.unpack_from('<Q',raw,32)[0],message=raw[304:496].split(b'\0')[0].decode(errors='replace'))
   def wait_condition(g,p,predicate,seconds=240):
    nonlocal previous_output,observed_output
    deadline=time.monotonic()+seconds
