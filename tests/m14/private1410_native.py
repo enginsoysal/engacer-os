@@ -351,6 +351,62 @@ def main():
                 report["dependency_request"]["cleared_after_verified_activation"] = True
                 report["dependency_request"]["cleared_after_cold_boot"] = True
 
+            if args.verify_request_assistance:
+                from msi_environment1412_fixture import build as build_msi, build_probe
+
+                installer = build_msi(out / "assisted-private-runtime.msi", dependency=True)
+                probe = build_probe(out, library=True)
+                executable = B + "/assisted-runtime.exe"
+                dependency_download = "/Users/Owner/Downloads/" + installer.name
+                peer_record = B + "/.Engacer/DependencyRequest.bin"
+                volume = StoppedDisk(disk, disk_lib)
+                try:
+                    volume.put(dependency_download, installer.read_bytes())
+                    volume.put(executable, probe.read_bytes())
+                    volume.put(executable + ".deps", b"x64 26.6.0.0 7z.dll\n")
+                finally:
+                    volume.close()
+
+                def select_peer(g, pointer):
+                    pointer.desktop(12208, True)
+                    entries = f.entries(g)
+                    roots = sorted((A, B), key=lambda root: entries[root]["index"])
+                    pointer.desktop(12200 + roots.index(B), True)
+
+                def choose_probe(g, pointer):
+                    pointer.desktop(12301, True)
+                    choose_file(g, pointer, executable)
+
+                with start("assistance-request") as g:
+                    p = front(g)
+                    select_peer(g, p)
+                    choose_probe(g, p)
+                    at = len(g.log())
+                    p.desktop(54011, True, settle=False)
+                    g.wait("M8_JOB_FAILED", at, 120)
+                    p.drain()
+                    assert peer_record in f.entries(g)
+                with start("assistance-install") as g:
+                    p = front(g)
+                    select_peer(g, p)
+                    assert f.app(g)["notice"] == "Saved dependency request: 7z.dll (x64 26.6.0.0)"
+                    choose_installer(g, p, dependency_download, command=12308)
+                    assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(g, p, 12000)
+                    p.desktop(12001, True)
+                    task(g, p, 12003, timeout=600)
+                    entries = f.entries(g)
+                    component = B + "/Dependencies/" + A.rsplit("/", 1)[-1]
+                    assert component + "/7z.dll" in entries
+                    assert not any(path.startswith(A + "/Dependencies/") for path in entries)
+                    assert peer_record in entries
+                with start("assistance-activation") as g:
+                    p = front(g)
+                    select_peer(g, p)
+                    choose_probe(g, p)
+                    assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in task(g, p, 54011)
+                    assert peer_record not in f.entries(g)
+                report["dependency_request"]["assisted_dll_installed_and_activated"] = True
+
             report["passed"] = True
         except Exception:
             report["error"] = ui.q.clean(traceback.format_exc())
