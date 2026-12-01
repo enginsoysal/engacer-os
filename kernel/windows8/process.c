@@ -12,6 +12,7 @@ static unsigned installer_user_grant147(const char*,unsigned);
 static unsigned exe_user_grant148(const char*,unsigned);
 static unsigned exe_admit148(unsigned,const uint8_t*);
 static unsigned hash_file8(const char*,uint64_t,uint8_t[32]);
+static unsigned patch_source1412(const char*);
 static unsigned exe_hash_file148(const char*,uint64_t,const char*);
 #endif
 extern void *memmove(void*,const void*,size_t);
