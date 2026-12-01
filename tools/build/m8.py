@@ -11,10 +11,10 @@ def privacy_input(data):
     return data
 
 
-def runtime(work, tools, common):
+def runtime(work, tools, common, msix_publishers=()):
     if '-DENGINE_M14' in common:
         from msi147 import build as build_msi147
-        build_msi147(work, tools)
+        build_msi147(work, tools, msix_publishers)
         from tools147 import build as build_tools147
         build_tools147(work, tools)
     sources = ['runtime', 'pe', 'api', 'msi_db', 'cab', 'msi']

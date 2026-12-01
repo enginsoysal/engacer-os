@@ -893,9 +893,11 @@ static int certificate_publisher1412(const uint8_t *certificate, size_t bytes,
     return !*publisher;
 }
 
-int appx_check_signature1412(const void *data, size_t bytes, const char *publisher,
-                              void *envelope, size_t envelope_capacity,
-                              void *scratch, size_t capacity) {
+int appx_check_signature_policy1412(const void *data, size_t bytes, const char *publisher,
+                                     void *envelope, size_t envelope_capacity,
+                                     void *scratch, size_t capacity,
+                                     const uint8_t (*pins)[32], size_t pin_count, uint64_t utc) {
+    if (pin_count && !pins) return -1;
     appx_archive1412 archive;
     if (!appx_open1412(&archive, data, bytes) || archive.remaining > 256) return -1;
     while (archive.remaining) {
@@ -911,9 +913,18 @@ int appx_check_signature1412(const void *data, size_t bytes, const char *publish
             !certificate_publisher1412(certificate, certificate_bytes, publisher) ||
             !appx_verify_signed_records1412(data, bytes, signature.digest_table,
                                            signature.digest_bytes, scratch, capacity)) return -1;
+        for (size_t i = 0; i < pin_count; ++i)
+            if (appx_trust_leaf1412(certificate, certificate_bytes, pins[i], utc)) return 2;
         return 1;
     }
     return 0;
+}
+
+int appx_check_signature1412(const void *data, size_t bytes, const char *publisher,
+                              void *envelope, size_t envelope_capacity,
+                              void *scratch, size_t capacity) {
+    return appx_check_signature_policy1412(data, bytes, publisher, envelope, envelope_capacity,
+                                           scratch, capacity, NULL, 0, 0);
 }
 
 static int certificate_time1412(der_view1412 *validity, uint64_t *utc) {

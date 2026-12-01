@@ -11,6 +11,7 @@ def main():
     parser.add_argument('--stage', type=int, required=True, choices=range(1, 16))
     parser.add_argument('--development', action='store_true',
                         help='Build development media after verified native delivery')
+    parser.add_argument('--profile', type=Path, help='Use a distribution profile from distros/')
     args = parser.parse_args()
     if args.stage == 10:
         # M14.9 delivered a reference laboratory and had no release ISO.
@@ -29,7 +30,7 @@ def main():
             assert proof['passed'], 'Close the preceding public delivery first'
     assert not (ROOT / f'evidence/M14/{args.stage}/publication-results.json').exists(), 'Accepted media are immutable'
     profile_name = 'engacer-desktop-m14-stage12.json' if args.stage == 12 else 'engacer-desktop-m14.json'
-    profile = ROOT / 'distros' / profile_name
+    profile = args.profile or ROOT / 'distros' / profile_name
     assert json.loads(profile.read_text(encoding='utf-8'))['version'] == f'0.14.{args.stage}'
     build('stage'+str(args.stage), profile, m14=True)
 

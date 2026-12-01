@@ -143,7 +143,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
                 image.write_bytes(compact_elf(image.read_bytes()))
     if m8:
         from m8 import runtime
-        runtime(BUILD,tools,common)
+        runtime(BUILD,tools,common,(distro or {}).get('msix_publishers',()))
     if milestone=='M5':
         common.append('-DENGINE_M5')
         if m6:

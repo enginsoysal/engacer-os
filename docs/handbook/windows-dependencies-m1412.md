@@ -39,3 +39,17 @@ The [QEMU removal recovery report](../../evidence/M14/12/development/vm-exe-remo
 covers this step after a disk-only restart.
 
 These instructions describe the installer routes in development. Package support and release qualification are tracked in the [M14.12 milestone and test reports](../milestones/m14-12.md).
+
+## MSIX publisher review
+
+A schema 3 distribution profile for an M14 build can declare
+`msix_publishers` as a list of up to 32 lowercase SHA-256 fingerprints of the
+DER signing certificates. The build compiles those fingerprints into the
+installer worker. Use `tools/build/m14.py --stage 12 --development --profile`
+with the profile path under `distros/`. Omit the list to use the default
+policy, which has no enrolled MSIX publishers.
+
+Windows Apps checks the package signature and manifest publisher. It reports a
+publisher as trusted by the distribution only when its certificate fingerprint
+matches the profile and its code-signing usage and current UTC validity pass.
+MSIX deployment is still in development.

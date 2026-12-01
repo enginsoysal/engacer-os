@@ -76,6 +76,13 @@ int appx_check_signature1412(const void *data, size_t bytes, const char *publish
                               void *envelope, size_t envelope_capacity,
                               void *scratch, size_t capacity);
 
+/* The policy variant returns 2 if an authenticated publisher matches a policy
+ * fingerprint and its leaf is usable for code signing at the supplied time. */
+int appx_check_signature_policy1412(const void *data, size_t bytes, const char *publisher,
+                                     void *envelope, size_t envelope_capacity,
+                                     void *scratch, size_t capacity,
+                                     const uint8_t (*pins)[32], size_t pin_count, uint64_t utc);
+
 /* Check a verified leaf against a trusted SHA-256 certificate fingerprint
  * and UTC time in YYYYMMDDhhmmss form, with code-signing certificate usage. */
 int appx_trust_leaf1412(const void *certificate, size_t bytes,

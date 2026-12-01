@@ -56,7 +56,7 @@ with TemporaryDirectory() as work:
                     *[f"-D{name}={value}" for name, value in DEFINES.items()], "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c", *RSA_VERIFY_SOURCES,
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412,/export:appx_trust_leaf1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412,/export:appx_trust_leaf1412,/export:appx_check_signature_policy1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -235,6 +235,17 @@ with TemporaryDirectory() as work:
                                            envelope_buffer, c.c_size_t(len(envelope_buffer)),
                                            payload_buffer, c.c_size_t(len(payload_buffer)))
 
+                def check_policy(package, pin, date):
+                    utc = c.c_uint64(int(date.strftime("%Y%m%d%H%M%S")))
+                    return lib.appx_check_signature_policy1412(
+                        package, c.c_size_t(len(package)), b"CN=Engacer",
+                        envelope_buffer, c.c_size_t(len(envelope_buffer)), payload_buffer,
+                        c.c_size_t(len(payload_buffer)), pin, c.c_size_t(1), utc)
+
+                assert check_policy(signed, fingerprint, now) == 2
+                assert check_policy(signed, bytes(32), now) == 1
+                assert check_policy(signed, fingerprint, now + timedelta(days=2)) == 1
+                assert check_policy(data, fingerprint, now) == 0
                 assert check_publisher(signed, b"CN=Engacer") == 1
                 assert check_publisher(signed, b"CN=Other") == -1
                 assert check_publisher(signed, b"CN=Engacer, O=Other") == -1

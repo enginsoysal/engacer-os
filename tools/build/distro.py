@@ -12,6 +12,13 @@ def load(path,desktop=False,standard_apps=False,windows=False):
     path=local(path);p=json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(p,dict) or type(p.get('schema')) is not int:raise ValueError('Profile schema must be an integer in an object')
     fields={'schema','id','name','version','welcome','accent','packages','files'}
+    if 'msix_publishers' in p:
+        pins=p['msix_publishers']
+        if not windows or p['schema']!=3 or not isinstance(pins,list) or len(pins)>32 or any(
+            not isinstance(pin,str) or not re.fullmatch('[0-9a-f]{64}',pin) for pin in pins
+        ) or len(set(pins))!=len(pins):
+            raise ValueError('MSIX publishers must be unique lowercase SHA-256 certificate fingerprints')
+        fields.add('msix_publishers')
     if p.get('schema') in (2,3) and desktop:
         if set(p)!=fields|{'desktop'}:raise ValueError('Unsupported desktop profile fields')
         d=p['desktop']

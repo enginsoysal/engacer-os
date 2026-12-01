@@ -443,6 +443,17 @@ static void metadata_service147(msia_plan147*p,unsigned database){
  if(job8->command!=W8_INSTALL&&job8->command!=W8_UPDATE1410)memcpy(job8->source_sha147,p->source_sha256,32);job8->profile147=0;if(job8->command==W8_PREVIEW){unsigned admission=msia_admit147(p);if(!admission)job8->profile147=W8_PROFILE_GENERIC147|(!memcmp(legacy,p->source_sha256,32)?W8_PROFILE_LEGACY147:0);else{print8("MSI read-only admission status: ");number8(admission);print8("\n");}}
  copy8(job8->product,p->product,sizeof(job8->product));copy8(job8->version,p->version,sizeof(job8->version));copy8(job8->publisher,p->publisher,sizeof(job8->publisher));copy8(job8->code,p->code,sizeof(job8->code));job8->files=p->selected_files;job8->total_bytes=p->selected_bytes;job8->features=p->feature_count;job8->registry=table_count147(database,"Registry");job8->shortcuts=table_count147(database,"Shortcut");
 }
+#ifndef ENGINE_MSIX_PUBLISHERS
+#define ENGINE_MSIX_PUBLISHERS {{0}}
+#endif
+static const uint8_t msix_publishers1412[][32]=ENGINE_MSIX_PUBLISHERS;
+__declspec(dllimport) int FileTimeToSystemTime(const uint64_t*,uint16_t[8]);
+static uint64_t appx_utc1412(void) {
+ uint64_t time=sys8(W8_SYS_TIME,1,0,0,0,0);
+ uint16_t utc[8];
+ if(!time||!FileTimeToSystemTime(&time,utc))return 0;
+ return ((((uint64_t)utc[0]*100+utc[1])*100+utc[3])*100+utc[4])*10000+utc[5]*100+utc[6];
+}
 static unsigned preview_appx1412(const char *path) {
  progress8(2,"Reading the selected MSIX or AppX package.");
  void *source=0;
@@ -474,8 +485,9 @@ static unsigned preview_appx1412(const char *path) {
     void *envelope=alloc8(envelope_capacity);
     if(!envelope)status=8;
     else{
-     signed_package=appx_check_signature1412(source,bytes,identity.publisher,envelope,envelope_capacity,
-                                            payload,largest);
+     size_t pins=sizeof(msix_publishers1412)/sizeof(*msix_publishers1412)-1;
+     signed_package=appx_check_signature_policy1412(source,bytes,identity.publisher,envelope,envelope_capacity,
+          payload,largest,msix_publishers1412+1,pins,pins?appx_utc1412():0);
      if(signed_package<0)status=13;
      free8(envelope);
     }
@@ -491,8 +503,10 @@ static unsigned preview_appx1412(const char *path) {
  }
  char message[192]="Reviewed x64 package: ";
  append8(message,identity.name,sizeof(message));
- append8(message,signed_package?". Signature and payload match. Publisher trust is pending.":
-                              ". Payload hashes match. The package is unsigned.",sizeof(message));
+ const char *result=signed_package==2?". Signature matches the distribution's trusted publisher.":
+   signed_package==1?". Signature and payload match. Publisher trust is pending.":
+                     ". Payload hashes match. The package is unsigned.";
+ append8(message,result,sizeof(message));
  progress8(100,message);
  return 0;
 }
