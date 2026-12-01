@@ -12,6 +12,7 @@ import replay7
 from appx_sign1412_fixture import sign
 
 ROOT = Path(__file__).resolve().parents[2]
+PINNED_PACKAGE = ROOT / "tests/m14/fixtures/msix-publisher-review.msix"
 STAGE = ROOT / "build/m14-native/stage12"
 MANIFEST = """<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">
   <Identity Name="Engacer.NativeReview" Publisher="CN=Engacer" Version="1.0.0.0" ProcessorArchitecture="x64"/>
@@ -20,7 +21,7 @@ MANIFEST = """<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundat
 </Package>"""
 
 
-def fixtures(work):
+def fixtures(work, profile_pins):
     sdk = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10/bin"
     packager = sorted(sdk.glob("*/x64/makeappx.exe"))[-1]
     source = work / "package"
@@ -43,7 +44,12 @@ def fixtures(work):
     altered = bytearray(signed.read_bytes())
     altered[central + 14] ^= 1
     forged.write_bytes(altered)
-    return original, damaged, signed, forged
+    packages = [original, damaged, signed, forged]
+    if profile_pins:
+        pinned = work / "trusted.msix"
+        shutil.copyfile(PINNED_PACKAGE, pinned)
+        packages.append(pinned)
+    return packages
 
 
 def main():
@@ -59,7 +65,8 @@ def main():
     disk_image = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage12-compact"
                   / baseline["owned_fixture"] / "owned.img")
     work, disk, clone_proof = clone(ui, disk_image, "m1412-appx-preview")
-    packages = fixtures(work)
+    profile_pins = manifest["distribution"].get("msix_publishers", [])
+    packages = fixtures(work, profile_pins)
     hashes = {}
     volume = StoppedDisk(disk, library())
     try:
@@ -79,12 +86,16 @@ def main():
         t.close_all(guest, pointer)
         t.launch(guest, pointer, "windows apps", 19)
         original = f.entries(guest)
-        for package, terminal, expected in (
+        checks = [
             (packages[0], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview. Payload hashes match. The package is unsigned."),
             (packages[1], "M8_JOB_FAILED", "MSIX/AppX review could not verify the x64 identity"),
-            (packages[2], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview. Signature and payload match."),
+            (packages[2], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview. Signature and payload match. Publisher trust is pending."),
             (packages[3], "M8_JOB_FAILED", "MSIX/AppX review could not verify the publisher signature."),
-        ):
+        ]
+        if profile_pins:
+            checks.append((packages[4], "M8_JOB_DONE",
+                           "Reviewed x64 package: Engacer.NativeReview. Signature matches the distribution's trusted publisher."))
+        for package, terminal, expected in checks:
             pointer.desktop(12013, True)
             assert c.flag(guest, "picker12") == 9
             pointer.desktop(54019, True)
@@ -118,6 +129,10 @@ def main():
                   picker_reviewed_makeappx_package=True, refused_changed_payload=True,
                   review_kept_disk_entries=True, unsigned_reported=True,
                   signtool_signature_verified=True, refused_changed_signed_directory=True)
+    if profile_pins:
+        report["distribution_verified_enrolled_publisher"] = True
+        report["same_publisher_name_with_unenrolled_certificate_reported_separately"] = True
+        report["distribution_pins"] = profile_pins
     out = STAGE / "appx-preview"
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())

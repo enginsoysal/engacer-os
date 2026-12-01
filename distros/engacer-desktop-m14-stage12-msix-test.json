@@ -1,0 +1,40 @@
+{
+  "schema": 3,
+  "id": "engacer-msix-test",
+  "name": "Engacer OS MSIX Test",
+  "version": "0.14.12",
+  "welcome": "Make yourself at home. Your apps, your files, your choice.",
+  "accent": "#087e78",
+  "packages": [
+    "m12-desktop-guide"
+  ],
+  "files": [],
+  "desktop": {
+    "dark": false,
+    "calculator": true,
+    "wallpaper": "#142c35",
+    "tagline": "Your space. Your system.",
+    "applications": [
+      "editor",
+      "calculator",
+      "downloads",
+      "monitor",
+      "terminal",
+      "clock",
+      "calendar",
+      "disks",
+      "software",
+      "recovery",
+      "archives",
+      "images",
+      "screenshot",
+      "media",
+      "browser",
+      "help",
+      "windows"
+    ]
+  },
+  "msix_publishers": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629"
+  ]
+}
