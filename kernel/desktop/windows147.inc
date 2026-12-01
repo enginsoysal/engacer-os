@@ -142,26 +142,26 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  }
  if(app->calc_error==2){text(x,y,"Installed apps and recovery",2,ink());ui73_paragraph(x,y+45,width,2,"Choose an application to manage it. Its original download is not needed for removal.",ink());exe_record148 er;unsigned has_exe=exe_front_record148(&er)&&er.state!=EXE148_REMOVED;if(has_exe)button(token,x,y+110,width,er.state==EXE148_INSTALLED?"SumatraPDF 3.6.1 - original EXE":"SumatraPDF - interrupted EXE; inspect details",12300,0);unsigned count=has_exe;for(unsigned i=0;i<8;++i){char root[256];win_tx_header147 h;if(!inventory_product147(app->offset+i,root,&h))break;button(token,x,y+110+(int)(i+has_exe)*40,width,h.product,PRODUCT_ROW147+i,0);++count;}if(!count)text(x,y+120,"No registered applications or recovery records were found.",1,ink());button(token,x,w->bounds.y+w->bounds.height-57,140,"Back",BACK8,0);char root[256];win_tx_header147 h;if(inventory_product147(app->offset+8,root,&h))button(token,x+154,w->bounds.y+w->bounds.height-57,140,"More apps",PRODUCT_MORE147,0);return;}
  review_capture147(app,info);if(app->msi147.selected==1&&app->msi147.ready&&!review_source147(app)){if(product_state147(app,0)||product_state147(app,1)){app->msi147.selected=2;app->number=0;}else{app->msi147.ready=0;app->number=0;notice(app,"The installer changed. Review it again before installing.");}}
- unsigned dependency=dependency_review1412(app);
+ unsigned selecting_dependency=dependency_review1412(app);
  unsigned legacy=app->msi147.ready?!!(app->msi147.profile&W8_PROFILE_LEGACY147):!app->msi147.selected;unsigned installed=product_state147(app,0),completion=product_state147(app,1),recovering=!installed&&!(app->msi147.selected==1&&!app->msi147.ready)&&(entry(selected_root147(app))||completion);
- if(dependency)installed=legacy=recovering=completion=0;
+ if(selecting_dependency)installed=legacy=recovering=completion=0;
  ui73_round(x,y,64,64,12,preferences.accent);text(x+13,y+18,legacy?"7z":!ui12_file_natural(ui12_file_extension(file_basename11(app->path)),"exe")?"EXE":"MSI",2,0x102d29);
  ui73_fit(x+84,y+4,width-250,app->msi147.ready?app->msi147.product:legacy?"7-Zip Console":"Windows installer",2,ink());
  char identity[160];identity[0]=0;if(app->msi147.ready){copy(identity,app->msi147.version,sizeof(identity));append(identity,"  /  ",sizeof(identity));append(identity,app->msi147.publisher,sizeof(identity));}ui73_fit(x+84,y+38,width-100,app->msi147.ready?identity:legacy?"26.06  /  Igor Pavlov  /  Windows x64":"Choose an installer, then review its details.",1,ink());
  ui73_fit(x+width-150,y+9,150,info->state==1?"Working...":installed?"Installed":recovering?"Recovery needed":"Not installed",1,ink());
  ui73_paragraph(x,y+84,width-190,2,"Native Windows application support is being expanded. Review shows package metadata without running custom actions.",ink());
  if(app->number){
-  text(x,y+145,app->number==1?(dependency?"Install this dependency?":"Install this application?"):app->number==3?"Repair this application?":app->number==4?"Update this application?":recovering?"Finish recovery?":"Remove this application?",2,ink());
-  ui73_paragraph(x,y+194,width,5,app->number==1&&dependency?"The reviewed MSI will install inside the selected app. Its registry effects are private to that app.":app->number==1?"" ENGINE_PRODUCT_NAME " will verify the reviewed source. An EXE opens its original setup window with access to its application folder, two approved shortcuts and a private temporary folder. MSI installation uses its authored package actions. Your documents stay separate.":app->number==3?"Engacer OS checks the original application files and replaces missing or damaged files using the saved installer. Application settings and personal documents are kept.":app->number==4?"Engacer OS checks this newer installer against the installed application before replacing the original files. The current installation is kept if the package changes its layout or registration.":recovering?"Engacer OS will finish the interrupted operation using its recovery records. Saved application files stay in Documents > Recovered applications. Your other files will not be removed.":"Unchanged application files and product registrations will be removed. Your documents and modified application files will be kept. You can install the application again later.",ink());
+  text(x,y+145,app->number==1?(selecting_dependency?"Install this dependency?":"Install this application?"):app->number==3?"Repair this application?":app->number==4?"Update this application?":recovering?"Finish recovery?":"Remove this application?",2,ink());
+  ui73_paragraph(x,y+194,width,5,app->number==1&&selecting_dependency?"The reviewed MSI will install inside the selected app. Its registry effects are private to that app.":app->number==1?"" ENGINE_PRODUCT_NAME " will verify the reviewed source. An EXE opens its original setup window with access to its application folder, two approved shortcuts and a private temporary folder. MSI installation uses its authored package actions. Your documents stay separate.":app->number==3?"Engacer OS checks the original application files and replaces missing or damaged files using the saved installer. Application settings and personal documents are kept.":app->number==4?"Engacer OS checks this newer installer against the installed application before replacing the original files. The current installation is kept if the package changes its layout or registration.":recovering?"Engacer OS will finish the interrupted operation using its recovery records. Saved application files stay in Documents > Recovered applications. Your other files will not be removed.":"Unchanged application files and product registrations will be removed. Your documents and modified application files will be kept. You can install the application again later.",ink());
   if(app->number==1&&(app->msi147.profile&W8_PROFILE_EXE148)){ui73_fit(x,y+276,width,"Approved folder: " EXE148_ALIAS,1,ink());ui73_fit(x,y+300,width,"Original setup arguments: -install -d \"" EXE148_ALIAS "\"",1,ink());}
-  if(dependency){
+  if(selecting_dependency){
    win_tx_header147 owner;
    const char *root=app->maintenance_target1412.root;
    const char *label=product_header147(root,&owner,0)?owner.product:
                      equal(root,EXE148_ROOT)?"SumatraPDF":root+sizeof(WIN_PRODUCT_BASE147)-1;
    ui73_fit(x,y+286,width,label,1,ink());
   }
-  button(token,x,y+340,150,"Go back",BACK8,0);button(token,x+166,y+340,190,app->number==1?(dependency?"Install dependency":"Install app"):app->number==3?"Repair app":app->number==4?"Update app":recovering?"Finish recovery":"Remove app",CONFIRM8,1);
+  button(token,x,y+340,150,"Go back",BACK8,0);button(token,x+166,y+340,190,app->number==1?(selecting_dependency?"Install dependency":"Install app"):app->number==3?"Repair app":app->number==4?"Update app":recovering?"Finish recovery":"Remove app",CONFIRM8,1);
   button(token,x+372,y+340,150,"Licenses",LICENSE8,0);return;
  }
  if(!installed){
@@ -172,7 +172,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  if(info->state==1){
   button(token,x,actions,150,"Cancel task",CANCEL8,0);
  }else{
-  if(recovering&&(app->msi147.profile&W8_PROFILE_EXE148)){ui73_fit(x,actions+10,160,"Inspection required",1,ink());}else if(installed||(legacy&&(!app->msi147.selected||app->msi147.selected==1))||recovering||(app->msi147.selected==1&&app->msi147.ready&&(app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_EXE148))))button(token,x,actions,160,installed?(legacy?"Run 7-Zip console":"Remove app"):recovering?"Recover app":dependency?"Install dependency":"Install app",installed?(legacy?INFO8:REMOVE8):recovering?REMOVE8:INSTALL8,1);else ui73_fit(x,actions+10,160,"Review only",1,ink());
+  if(recovering&&(app->msi147.profile&W8_PROFILE_EXE148)){ui73_fit(x,actions+10,160,"Inspection required",1,ink());}else if(installed||(legacy&&(!app->msi147.selected||app->msi147.selected==1))||recovering||(app->msi147.selected==1&&app->msi147.ready&&(app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_EXE148))))button(token,x,actions,160,installed?(legacy?"Run 7-Zip console":"Remove app"):recovering?"Recover app":selecting_dependency?"Install dependency":"Install app",installed?(legacy?INFO8:REMOVE8):recovering?REMOVE8:INSTALL8,1);else ui73_fit(x,actions+10,160,"Review only",1,ink());
   button(token,x+174,actions,170,installed?(legacy?"Remove app":"Choose installer..."):"Review installer",installed?(legacy?REMOVE8:CHOOSE_MSI147):PREVIEW8,!legacy);
   button(token,x+358,actions,130,"Licenses",LICENSE8,0);button(token,x+736,actions,140,app->entered?"Hide details":"Details",DETAILS_MSI147,0);
   if(installed&&!legacy&&app->msi147.ready)button(token,x+502,actions,220,"Open app executable",RUN_PRODUCT1410,1);
@@ -192,7 +192,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  }
  if(info->state!=1&&installed&&app->msi147.selected==2)
   button(token,x+416,y+246,170,"Add dependency",ADD_DEPENDENCY1412,0);
- if(!dependency&&info->state!=1&&update_ready1410(app))button(token,x+174,y+246,160,"Update app",UPDATE_PRODUCT1410,1);
+ if(!selecting_dependency&&info->state!=1&&update_ready1410(app))button(token,x+174,y+246,160,"Update app",UPDATE_PRODUCT1410,1);
  if(info->state!=1)button(token,x+width-174,y+82,174,"Installed apps",PRODUCTS147,0);
  const char *root=selected_root147(app);
  unsigned dependency_failed=info->command==W8_RUN&&info->state==3&&info->dependency1412.error;
