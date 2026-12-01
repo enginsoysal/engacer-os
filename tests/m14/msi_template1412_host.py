@@ -19,6 +19,7 @@ runner = r'''
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <engine/winproduct147.h>
 '''
 fixture_directory = r'''
 #define FREE8 UINT32_MAX
@@ -66,13 +67,14 @@ int main(int argc, char **argv) {
     assert(msi8_substorage_stream1412("Transform", "SameName", 0).data == entries[2]);
     assert(!msi8_substorage_stream1412("Transform", "Unlinked", 0).data);
     assert(!msi8_substorage_stream1412("Missing", "SameName", 0).data);
-    assert(argc == 3);
+    assert(argc == 3 || argc == 4);
     FILE *input = fopen(argv[1], "rb");
     assert(input);
     uint8_t bytes[1024];
     unsigned size = (unsigned)fread(bytes, 1, sizeof(bytes), input);
     assert(feof(input) && fclose(input) == 0);
-    assert(template_x641412(bytes, size) == strtoul(argv[2], NULL, 10));
+    unsigned status = argc == 4 ? patch_target1412(bytes, size, argv[3]) : template_x641412(bytes, size);
+    assert(status == strtoul(argv[2], NULL, 10));
     return 0;
 }
 '''
@@ -93,7 +95,7 @@ with TemporaryDirectory() as work:
     binary = code.with_suffix(".exe")
     fixture = code.with_suffix(".bin")
     code.write_text(runner + readers + parser + fixture_directory + directory + main, encoding="utf-8")
-    subprocess.run(["clang", "-std=c17", "-Wall", "-Wextra", "-Werror", str(code), "-o", str(binary)], check=True)
+    subprocess.run(["clang", "-std=c17", "-Wall", "-Wextra", "-Werror", "-I", str(ROOT / "include"), str(code), "-o", str(binary)], check=True)
     x64 = summary("x64;1033")
     bad_length = bytearray(x64)
     struct.pack_into("<I", bad_length, 84, 0xFFFFFFFF)
@@ -106,3 +108,18 @@ with TemporaryDirectory() as work:
         fixture.write_bytes(data)
         subprocess.run([str(binary), str(fixture), str(expected)], check=True)
     print("MSI platform templates passed for x64, Unicode, foreign platforms and invalid bounds")
+
+    product = "{23170F69-40C1-2702-2606-000001000000}"
+    other = "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+    patch_cases = [
+        (product, 1252, product, 0),
+        (other + ";" + product.lower(), 1200, product, 0),
+        (other, 1252, product, 1642),
+        (product + ";", 1252, product, 13),
+        (product + ";bad", 1252, product, 13),
+        (product, 1252, "bad", 87),
+    ]
+    for template, codepage, target, expected in patch_cases:
+        fixture.write_bytes(summary(template, codepage))
+        subprocess.run([str(binary), str(fixture), str(expected), target], check=True)
+    print("MSP product targets passed for ANSI, Unicode, foreign and invalid codes")

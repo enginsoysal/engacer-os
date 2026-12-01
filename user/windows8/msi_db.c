@@ -95,8 +95,10 @@ msi8_blob msi8_substorage_stream1412(const char *storage,const char *name,unsign
 static unsigned template_character1412(const uint8_t *text,unsigned width,unsigned index){
  return width==2?u16db8(text+index*2):text[index];
 }
-/* MSI SummaryInformation PID_TEMPLATE is a property-set CodePageString. */
-static unsigned template_x641412(const uint8_t *data,unsigned bytes){
+/* SummaryInformation string properties share the section code page. */
+typedef struct {const uint8_t *text;unsigned width,length;} summary_string1412;
+static unsigned summary_string_read1412(const uint8_t *data,unsigned bytes,unsigned property,
+                                        summary_string1412 *out){
  static const uint8_t format[]={0xe0,0x85,0x9f,0xf2,0xf9,0x4f,0x68,0x10,0xab,0x91,0x08,0x00,0x2b,0x27,0xb3,0xd9};
  if(!data||bytes<48||u16db8(data)!=0xfffe||u16db8(data+2)>1||
     u32db8(data+24)!=1||memcmp(data+28,format,sizeof(format)))return 13;
@@ -105,7 +107,7 @@ static unsigned template_x641412(const uint8_t *data,unsigned bytes){
  const uint8_t *set=data+start;
  unsigned size=u32db8(set),count=u32db8(set+4);
  if(size<8||size>bytes-start||count>(size-8)/8||count>128)return 13;
- unsigned template=0,codepage=0;
+ unsigned value=0,codepage=0;
  for(unsigned i=0;i<count;++i){
   unsigned id=u32db8(set+8+8*i),offset=u32db8(set+12+8*i);
   if(offset<8+8*count||(offset&3)||offset>size-4)return 13;
@@ -114,23 +116,32 @@ static unsigned template_x641412(const uint8_t *data,unsigned bytes){
    codepage=u16db8(set+offset+4);
    if(!codepage)return 13;
   }
-  if(id==7){
-   if(template||offset>size-8||u32db8(set+offset)!=30)return 13;
-   template=offset;
+  if(id==property){
+   if(value||offset>size-8||u32db8(set+offset)!=30)return 13;
+   value=offset;
   }
  }
- if(!template||!codepage)return 13;
+ if(!value||!codepage)return 13;
  unsigned limit=size;
  for(unsigned i=0;i<count;++i){
   unsigned id=u32db8(set+8+8*i),offset=u32db8(set+12+8*i);
-  if(id!=7&&offset==template)return 13;
-  if(offset>template&&offset<limit)limit=offset;
+  if(id!=property&&offset==value)return 13;
+  if(offset>value&&offset<limit)limit=offset;
  }
- unsigned width=codepage==1200?2:1,characters=u32db8(set+template+4);
- if(limit-template<8||characters<width||characters>limit-template-8||characters%width)return 13;
- const uint8_t *text=set+template+8;
+ unsigned width=codepage==1200?2:1,characters=u32db8(set+value+4);
+ if(limit-value<8||characters<width||characters>limit-value-8||characters%width)return 13;
+ const uint8_t *text=set+value+8;
  unsigned length=characters/width;
  if(template_character1412(text,width,length-1))return 13;
+ *out=(summary_string1412){text,width,length};
+ return 0;
+}
+static unsigned template_x641412(const uint8_t *data,unsigned bytes){
+ summary_string1412 property;
+ unsigned status=summary_string_read1412(data,bytes,7,&property);
+ if(status)return status;
+ const uint8_t *text=property.text;
+ unsigned width=property.width,length=property.length;
  unsigned i=0;
  while(i+1<length&&template_character1412(text,width,i)==' ')++i;
  static const char x64[]="x64";
@@ -143,9 +154,45 @@ static unsigned template_x641412(const uint8_t *data,unsigned bytes){
  while(i+1<length&&template_character1412(text,width,i)==' ')++i;
  return template_character1412(text,width,i)==';'?0:1633;
 }
+/* PID_TEMPLATE in an MSP lists candidate product codes. Transform-level
+ * version and language checks are separate from this preliminary filter. */
+static unsigned patch_target1412(const uint8_t *data,unsigned bytes,const char *product){
+ if(!win_product_guid147(product,0))return 87;
+ summary_string1412 property;
+ unsigned status=summary_string_read1412(data,bytes,7,&property);
+ if(status)return status;
+ unsigned end=property.length-1,at=0,matched=0;
+ if(!end)return 13;
+ while(at<end){
+  if(end-at<38)return 13;
+  char code[39]={0};
+  for(unsigned i=0;i<38;++i){
+   unsigned c=template_character1412(property.text,property.width,at++);
+   if(c>127)return 13;
+   code[i]=(char)c;
+  }
+  if(!win_product_guid147(code,0))return 13;
+  unsigned equal=1;
+  for(unsigned i=0;i<38;++i)
+   if((code[i]|32)!=(product[i]|32))equal=0;
+  matched|=equal;
+  if(at<end){
+   if(template_character1412(property.text,property.width,at++)!=';'||at==end)return 13;
+  }
+ }
+ return matched?0:1642;
+}
 unsigned msi8_package_x641412(void){
  msi8_blob summary=msi8_stream("\005SummaryInformation",0);
  unsigned status=template_x641412(summary.data,summary.size);
+ if(summary.data)free8(summary.data);
+ return status;
+}
+unsigned msi8_patch_target1412(const char *product){
+ static const uint8_t patch_class[]={0x86,0x10,0x0c,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+ if(!directory8||memcmp(directory8+80,patch_class,sizeof(patch_class)))return 13;
+ msi8_blob summary=msi8_stream("\005SummaryInformation",0);
+ unsigned status=patch_target1412(summary.data,summary.size,product);
  if(summary.data)free8(summary.data);
  return status;
 }
