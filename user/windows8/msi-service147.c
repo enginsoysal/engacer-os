@@ -96,7 +96,7 @@ typedef struct {
  patch_table1412 *tables;
  const msia_plan147 *installed;
  const msij147 *journal;
- unsigned table_count;
+ unsigned table_count,patch_bytes;
 } patch_review_context1412;
 static unsigned patch_table_row1412(void *context,const msi8_transform_row1412 *row,
                                     const msi8_transform_text1412 text[32],unsigned codepage){
@@ -105,15 +105,25 @@ static unsigned patch_table_row1412(void *context,const msi8_transform_row1412 *
  if(!status)++staged->changes;
  return status;
 }
+typedef struct {
+ const cab147_archive *archive;
+ win_tx_file147 *replacements;
+ engine_sha256_context hash;
+ unsigned decoded;
+} patch_decode1412;
 static int patch_verify_chunk1412(void *context,const cab147_file *member,unsigned offset,
                                   const void *bytes,unsigned count){
- (void)member;(void)offset;
- (void)bytes;
- *(unsigned *)context+=count;
- return 0;
+ patch_decode1412 *work=context;
+ work->decoded+=count;
+ win_tx_file147 *file=work->replacements+(member-work->archive->files);
+ if(!file->flags)return 0;
+ if(!offset)engine_sha256_init(&work->hash);
+ if(!engine_sha256_update(&work->hash,bytes,count))return 1;
+ return offset+count==member->size&&!engine_sha256_final(&work->hash,file->sha);
 }
 static unsigned patch_members1412(const cab147_archive *archive,const msi8_table *files,
-                                   const msi8_table *patches,const patch_review_context1412 *review){
+                                   const msi8_table *patches,const patch_review_context1412 *review,
+                                   win_tx_file147 *replacements,unsigned *replace_count){
  if(files->columns<4||!equal8(files->column[0].name,"File")||
     !equal8(files->column[3].name,"FileSize")||!(files->column[0].type&0x800)||
     (files->column[3].type&0x800))return 13;
@@ -139,14 +149,20 @@ static unsigned patch_members1412(const cab147_archive *archive,const msi8_table
    if(bytes>=0&&(unsigned)bytes==source->size)++deltas;
   }
   if(declared?deltas!=1:(unsigned)size!=source->size)return 13;
-  unsigned status=msif_check_patch_base1412(review->installed,review->journal,source->name);
+  win_tx_file147 *replacement=replacements+member;
+  unsigned status=msif_check_patch_base1412(review->installed,review->journal,source->name,replacement->path);
   if(status!=2||declared){
    if(status)return status;
    ++owned;
+   if(!declared){
+    replacement->bytes=source->size;
+    replacement->flags=WIN_TX_PAYLOAD147;
+    ++*replace_count;
+   }
   }
  }
- unsigned decoded=0;
- if(cab147_walk(archive,patch_verify_chunk1412,&decoded)||decoded!=archive->bytes)return 13;
+ patch_decode1412 work={.archive=archive,.replacements=replacements};
+ if(cab147_walk(archive,patch_verify_chunk1412,&work)||work.decoded!=archive->bytes)return 13;
  print8("MSP decoded cabinet members: ");number8(archive->count);print8("\n");
  print8("MSP verified original private files: ");number8(owned);print8("\n");
  return 0;
@@ -183,7 +199,21 @@ static unsigned patch_media1412(const msi8_table *packages,const msi8_table *med
  unsigned opened=cab147_open(file,&archive);
  if(!opened){
   print8("MSP embedded cabinet members: ");number8(archive->count);print8("\n");
-  status=patch_members1412(archive,files,patches,review);
+  win_tx_file147 *replacements=calloc8(archive->count,sizeof(*replacements));
+  unsigned count=0;
+  status=replacements?patch_members1412(archive,files,patches,review,replacements,&count):8;
+  if(!status&&count==archive->count){
+   win_tx_file147 cache={.bytes=review->patch_bytes,.flags=WIN_TX_PATCH_CACHE1412};
+   copy8(cache.path,".EngacerMSI/",sizeof(cache.path));
+   for(unsigned i=0;code[i];++i)if(code[i]>='a'&&code[i]<='f')code[i]-=32;
+   append8(cache.path,code,sizeof(cache.path));append8(cache.path,".msp",sizeof(cache.path));
+   memcpy(cache.sha,job8->source_sha147,sizeof(cache.sha));
+   msij147 *next=0;
+   status=msij_prepare_patch1412(review->journal,&cache,replacements,count,&next);
+   if(!status){print8("MSP prepared replacement journal records: ");number8(count);print8("\n");}
+   msij_close147(next);
+  }
+  if(replacements)free8(replacements);
   cab147_close(archive);
  }
  if(file.data)free8(file.data);
@@ -243,7 +273,7 @@ static unsigned patch_review1412(const void *source,unsigned bytes,
  patch_table1412 tables[sizeof(names)/sizeof(*names)]={0};
  for(unsigned i=0;i<table_count;++i)tables[i].table=msi8_table_open(names[i]);
  patch_review_context1412 review={.target=target,.tables=tables,.installed=installed,
-                                  .journal=journal,.table_count=table_count};
+                                  .journal=journal,.table_count=table_count,.patch_bytes=bytes};
  unsigned status=msi8_read_patch1412(source,bytes,patch_match_open1412,&review);
  if(!status){
   for(unsigned i=0;i<table_count;++i){
