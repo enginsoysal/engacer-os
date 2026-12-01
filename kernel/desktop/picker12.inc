@@ -165,9 +165,13 @@ static void picker_accept12(unsigned decision){
    }
    char user[256];root_path(user,"");
    unsigned n=length(user);if(n&&user[n-1]=='/')user[n-1]=0;
-   if(w8_start_patch_check1412(path,selected_root147(a),user)){
+   w8_install_target1412 ticket;
+   if(w8_start_patch_check1412(path,selected_root147(a),user,&ticket)){
     picker_error12("Choose an available MSP up to 16 MiB in your folders.");return;
    }
+   a->maintenance_target1412=ticket;
+   a->msi147.job=w8_current()->job_id147;
+   copy(a->path,path,sizeof(a->path));
    picker_close12(a,"Checking the patch for this application.",0);invalidate(w->bounds);return;
   }
   if(!windows_choose_source147(a,path)){picker_error12("Choose an MSI up to 8 MiB or an EXE up to 64 MiB in your folders. Copy USB files to Downloads first.");return;}

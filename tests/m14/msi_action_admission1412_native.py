@@ -63,9 +63,12 @@ def main():
                         help="Update only one app's installed copy of a dependency")
     parser.add_argument("--owned-empty-folder", action="store_true")
     parser.add_argument("--check-msp-metadata", action="store_true")
+    parser.add_argument("--apply-msp-replacements", action="store_true")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
+    if args.apply_msp_replacements and not args.check_msp_metadata:
+        parser.error("--apply-msp-replacements requires --check-msp-metadata")
     if args.check_msp_metadata and not args.original_msi:
         parser.error("--check-msp-metadata requires the original 7-Zip MSI")
     if args.dependency_install and (not args.environment or args.resume_publication):
@@ -321,6 +324,21 @@ def main():
                         assert "MSP prepared replacement journal records: 1" in details, details
                         assert "MSP staged product version: 26.7.0" in details, details
                     assert f.entries(guest) == before_patch
+                if args.apply_msp_replacements:
+                    select_app(guest, pointer, root)
+                    marker = len(guest.log())
+                    choose("engacer-m1412-matching.msp")
+                    guest.wait("M8_JOB_FAILED", marker, 120)
+                    pointer.drain()
+                    assert any(control[5] == 12311 for control in f.controls(guest))
+                    before_apply = f.entries(guest)
+                    pointer.desktop(12311, True)
+                    assert f.entries(guest) == before_apply
+                    task(guest, pointer, 12003, timeout=600)
+                    after_apply = f.entries(guest)
+                    assert root + "/.EngacerMSI/{12345678-0000-0000-0000-123456789012}.msp" in after_apply
+                    assert after_apply[root + "/History.txt"] != before_apply[root + "/History.txt"]
+                    assert after_apply[root + "/7z.exe"] == before_apply[root + "/7z.exe"]
         else:
             assert PRODUCT + "/7z.exe" in installed
             assert PRODUCT + "/product.bin" in installed
@@ -335,6 +353,14 @@ def main():
         report["decoded_patch_cabinet_members"] = 1
         report["verified_original_patch_targets"] = 1
         report["prepared_patch_journal_replacements"] = 1
+        if args.apply_msp_replacements:
+            from msp_metadata1412_fixture import CABINET_CONTENTS
+            patch = root + "/.EngacerMSI/{12345678-0000-0000-0000-123456789012}.msp"
+            assert ui.s.s.document(disk, root + "/History.txt", 1024 * 1024) == CABINET_CONTENTS
+            cached_patch = ui.s.s.document(disk, patch, 1024 * 1024)
+            assert hashlib.sha256(cached_patch).hexdigest() == downloads["engacer-m1412-matching.msp"]
+            report["published_patch_payload_sha256"] = hashlib.sha256(CABINET_CONTENTS).hexdigest()
+            report["published_patch_cache_sha256"] = hashlib.sha256(cached_patch).hexdigest()
     if args.dependency_context:
         report["context_dependency_target_confirmed"] = True
     if args.dependency_advanced:

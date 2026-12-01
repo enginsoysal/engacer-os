@@ -485,7 +485,8 @@ unsigned w8_start_maintenance1412(unsigned command,const char *source,const char
  }
  return w8_start(command,source,root,user,"");
 }
-unsigned w8_start_patch_check1412(const char *source,const char *root,const char *user){
+unsigned w8_start_patch_check1412(const char *source,const char *root,const char *user,
+                                  w8_install_target1412 *ticket){
  if(w8_pending())return V6_BUSY;
  if(!patch_source1412(source)||!user||!root||!prefix8(source,user)||equal8(root,EXE148_ROOT))
   return V6_INVALID;
@@ -496,7 +497,24 @@ unsigned w8_start_patch_check1412(const char *source,const char *root,const char
  const v6_entry *input=find8(source);
  if(!input||input->kind!=1||!input->size||input->size>WIN_MSI_SOURCE_MAX1412)return V6_INVALID;
  if(hash_file8(source,input->size,target.source_digest))return V6_IO;
- return w8_start_maintenance1412(W8_UPDATE1410,source,root,user,target.source_digest,&target);
+ status=w8_start_maintenance1412(W8_UPDATE1410,source,root,user,target.source_digest,&target);
+ if(!status&&ticket)*ticket=target;
+ return status;
+}
+unsigned w8_start_patch_apply1412(const char *source,const w8_install_target1412 *ticket){
+ if(w8_pending())return V6_BUSY;
+ if(!ticket||!patch_source1412(source)||!prefix8(source,ticket->user)||
+    !w8_install_target_current1412(W8_UPDATE1410,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
+ const v6_entry *input=find8(source);
+ uint8_t digest[32];
+ if(!input||input->kind!=1||!input->size||input->size>WIN_MSI_SOURCE_MAX1412||
+    hash_file8(source,input->size,digest)||memcmp(digest,ticket->source_digest,32))return V6_NOTFOUND;
+ char parent[256];
+ unsigned component=component_target_parent1412(ticket->root,parent);
+ if(component)for(unsigned i=1;i<SPACES142;++i)
+  if(spaces142[i]&&prefix8(spaces142[i]->input.product_root,parent))return V6_BUSY;
+ return w8_start_reviewed_root147(W8_UPDATE1410,source,ticket->root,ticket->user,
+                                  W8_PATCH_APPLY_ARGUMENT1412,digest,component);
 }
 #endif
 void w8_cancel(void){

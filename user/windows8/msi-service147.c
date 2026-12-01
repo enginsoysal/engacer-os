@@ -96,7 +96,8 @@ typedef struct {
  patch_table1412 *tables;
  const msia_plan147 *installed;
  const msij147 *journal;
- unsigned table_count,patch_bytes;
+ const void *patch_source;
+ unsigned table_count,patch_bytes,apply,prepared;
 } patch_review_context1412;
 static unsigned patch_table_row1412(void *context,const msi8_transform_row1412 *row,
                                     const msi8_transform_text1412 text[32],unsigned codepage){
@@ -169,7 +170,7 @@ static unsigned patch_members1412(const cab147_archive *archive,const msi8_table
 }
 static unsigned patch_media1412(const msi8_table *packages,const msi8_table *media,
                                 const msi8_table *files,const msi8_table *patches,
-                                const patch_review_context1412 *review){
+                                patch_review_context1412 *review){
  if(!packages->rows)return 0;
  if(packages->columns!=2||media->columns<4||
     !equal8(packages->column[0].name,"PatchId")||!equal8(packages->column[1].name,"Media_")||
@@ -210,7 +211,18 @@ static unsigned patch_media1412(const msi8_table *packages,const msi8_table *med
    memcpy(cache.sha,job8->source_sha147,sizeof(cache.sha));
    msij147 *next=0;
    status=msij_prepare_patch1412(review->journal,&cache,replacements,count,&next);
-   if(!status){print8("MSP prepared replacement journal records: ");number8(count);print8("\n");}
+   if(!status){
+    print8("MSP prepared replacement journal records: ");number8(count);print8("\n");
+    review->prepared=1;
+    if(review->apply){
+     status=msif_stage_patch1412(archive,replacements,review->patch_source,review->patch_bytes,
+                                review->journal,next);
+     if(!status){
+      int64_t publish=(int64_t)sys8(W8_SYS_MAINTAIN1410,3,0,0,0,0);
+      if(publish<0)status=(unsigned)-publish;
+     }
+    }
+   }
    msij_close147(next);
   }
   if(replacements)free8(replacements);
@@ -273,8 +285,11 @@ static unsigned patch_review1412(const void *source,unsigned bytes,
  patch_table1412 tables[sizeof(names)/sizeof(*names)]={0};
  for(unsigned i=0;i<table_count;++i)tables[i].table=msi8_table_open(names[i]);
  patch_review_context1412 review={.target=target,.tables=tables,.installed=installed,
-                                  .journal=journal,.table_count=table_count,.patch_bytes=bytes};
+                                  .journal=journal,.patch_source=source,.table_count=table_count,.patch_bytes=bytes,
+                                  .apply=equal8(job8->arguments,W8_PATCH_APPLY_ARGUMENT1412)};
  unsigned status=msi8_read_patch1412(source,bytes,patch_match_open1412,&review);
+ if(!status&&review.apply&&!review.prepared)status=50;
+ if(!status&&!review.apply&&review.prepared)job8->profile147=W8_PROFILE_MSP1412;
  if(!status){
   for(unsigned i=0;i<table_count;++i){
    if(!tables[i].changes)continue;
@@ -330,6 +345,18 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   service_path147(record,"/product.bin");
   recovery=msij_read147(record,job8->product_root,job8->user_root);
   if(!recovery)return 13;
+  unsigned length=len8(source_path);
+  unsigned is_patch=updating&&length>=4&&!case8(source_path+length-4,".msp");
+  if(!is_patch)for(unsigned at=sizeof(win_tx_header147);at<recovery->bytes;){
+   const win_tx_record147 *record=(const void*)(recovery->data+at);
+   const win_tx_file147 *file=(const void*)(record+1);
+   if(record->type==WIN_TX_FILE147&&file->flags==WIN_TX_PATCH_CACHE1412){
+    msij_close147(recovery);
+    copy8(job8->message,"This app has a cached patch. Replaying patch sources for repair or MSI update is still in development.",sizeof(job8->message));
+    return 50;
+   }
+   at+=record->bytes;
+  }
  }
  char user[256];user_alias147(user);
  uint8_t old_shape[32];msip_session147 old_properties={0};
@@ -342,10 +369,16 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,WIN_MSI_SOURCE_MAX1412);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");
  if(patch){
   unsigned status=patch_review_installed1412(source,bytes,recovery,user);
+  unsigned apply=equal8(job8->arguments,W8_PATCH_APPLY_ARGUMENT1412);
+  if(!status&&apply){
+   msij_close147(recovery);free8(source);
+   progress8(100,"Patch file replacements and the recovery record were saved.");
+   return 0;
+  }
   msij_close147(recovery);free8(source);
   const char *message=status==1306?"An installed file changed or is missing. Repair the app before patching.":
    status==1642?"The patch does not target this installed application or version.":
-   status?"The patch metadata could not be verified.":"A transform matches this installed version. Applying MSP patches is not available yet.";
+   status?"The patch metadata could not be verified.":"A transform matches this installed version. Review the available actions.";
   copy8(job8->message,message,sizeof(job8->message));
   return status?status:50;
  }

@@ -1,7 +1,7 @@
 #include <engine/winexe148.h>
 /* Native frontend for the bounded original Windows-console compatibility profile. */
 #define PRODUCT_ROOT8 "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
-enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306,CONTEXT_DEPENDENCY1412=12307,RESOLVE_DEPENDENCY1412=12308,DOWNLOAD_DEPENDENCY1412=12309,EXE_FINISH_REMOVE1412=12310};
+enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306,CONTEXT_DEPENDENCY1412=12307,RESOLVE_DEPENDENCY1412=12308,DOWNLOAD_DEPENDENCY1412=12309,EXE_FINISH_REMOVE1412=12310,APPLY_MSP1412=12311};
 extern const char windows8_licenses[];
 static unsigned installed8(void){
  static uint64_t generation=UINT64_MAX;static unsigned valid;
@@ -170,6 +170,13 @@ static unsigned update_ready1410(application *app){
  return product_header147(selected_root147(app),&current,0)&&equal(current.code,review->code)&&
         memcmp(review->digest,current.source_sha,32);
 }
+static unsigned patch_ready1412(const application *app){
+ const w8_info *info=w8_current();
+ const w8_install_target1412 *ticket=&app->maintenance_target1412;
+ return app->msi147.selected==2&&ticket->command==W8_UPDATE1410&&
+        equal(selected_root147(app),ticket->root)&&app->msi147.job==info->job_id147&&
+        info->status==50&&(info->profile147&W8_PROFILE_MSP1412);
+}
 static unsigned windows_choose_source147(application*a,const char*path){
  char owner[256];root_path(owner,"");unsigned n=length(owner);const v6_entry*e=entry(path);
  const char*extension=ui12_file_extension(file_basename11(path));unsigned is_msi=!ui12_file_natural(extension,"msi"),is_exe=!ui12_file_natural(extension,"exe");
@@ -267,6 +274,14 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  char identity[160];identity[0]=0;if(app->msi147.ready){copy(identity,app->msi147.version,sizeof(identity));append(identity,"  /  ",sizeof(identity));append(identity,app->msi147.publisher,sizeof(identity));}ui73_fit(x+84,y+38,width-100,app->msi147.ready?identity:legacy?"26.06  /  Igor Pavlov  /  Windows x64":"Choose an installer, then review its details.",1,ink());
  ui73_fit(x+width-150,y+9,150,info->state==1?"Working...":installed?"Installed":recovering?"Recovery needed":"Not installed",1,ink());
  ui73_paragraph(x,y+84,width-190,2,"Native Windows application support is being expanded. Review shows package metadata without running custom actions.",ink());
+ if(app->number==5){
+  text(x,y+145,"Apply patch file replacements?",2,ink());
+  ui73_paragraph(x,y+194,width,4,"Engacer OS will recheck the selected patch and replace its verified files for this application. Patch-aware repair is still in development.",ink());
+  ui73_fit(x,y+282,width,app->path,1,ink());
+  button(token,x,y+340,150,"Go back",BACK8,0);
+  button(token,x+166,y+340,190,"Apply replacements",CONFIRM8,1);
+  return;
+ }
  if(app->number){
   text(x,y+145,app->number==1?(selecting_dependency?"Install this dependency?":"Install this application?"):app->number==3?"Repair this application?":app->number==4?(component?"Update this dependency?":"Update this application?"):recovering?"Finish recovery?":component?"Remove this dependency?":"Remove this application?",2,ink());
   ui73_paragraph(x,y+194,width,5,app->number==1&&selecting_dependency?"The reviewed MSI will install inside the selected app. Its registry effects are private to that app.":app->number==1?"" ENGINE_PRODUCT_NAME " will verify the reviewed source. An EXE opens its original setup window with access to its application folder, two approved shortcuts and a private temporary folder. MSI installation uses its authored package actions. Your documents stay separate.":app->number==3?"Engacer OS checks the original application files and replaces missing or damaged files using the saved installer. Application settings and personal documents are kept.":app->number==4?"Engacer OS checks this newer installer against the installed application before replacing the original files. The current installation is kept if the package changes its layout or registration.":recovering?"Engacer OS will finish the interrupted operation using its recovery records. Saved application files stay in Documents > Recovered applications. Your other files will not be removed.":"Unchanged application files and product registrations will be removed. Your documents and modified application files will be kept. You can install the application again later.",ink());
@@ -329,7 +344,9 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   if(inventory_component1412(selected_root147(app),0,root,&header))
    button(token,x+600,y+246,180,"Dependencies",VIEW_DEPENDENCIES1412,0);
  }
- if(!selecting_dependency&&info->state!=1&&update_ready1410(app))button(token,x+174,y+246,190,component?"Update dependency":"Update app",UPDATE_PRODUCT1410,1);
+ if(!selecting_dependency&&patch_ready1412(app))
+  button(token,x+174,y+246,220,"Apply verified patch...",APPLY_MSP1412,1);
+ else if(!selecting_dependency&&info->state!=1&&update_ready1410(app))button(token,x+174,y+246,190,component?"Update dependency":"Update app",UPDATE_PRODUCT1410,1);
  if(info->state!=1)button(token,x+width-174,y+82,174,"Installed apps",PRODUCTS147,0);
  if(info->state!=1&&advanced_install1412(app))
   button(token,x+width-174,y+246,174,"Advanced options",ADVANCED_INSTALL1412,0);
@@ -479,6 +496,17 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  if(command==INSTALL8||command==REMOVE8){
   if(command==INSTALL8)app->number=1;
   else confirm_maintenance1412(app,W8_REMOVE,2);
+  invalidate(w->bounds);return 1;
+ }
+ if(command==APPLY_MSP1412){
+  if(patch_ready1412(app))app->number=5;
+  invalidate(w->bounds);return 1;
+ }
+ if(command==CONFIRM8&&app->number==5){
+  app->number=0;
+  if(!patch_ready1412(app)||w8_start_patch_apply1412(app->path,&app->maintenance_target1412))
+   notice(app,"The patch or installation changed. Choose it again to review.");
+  else notice(app,"Applying the verified patch replacements.");
   invalidate(w->bounds);return 1;
  }
  if(command==UPDATE_PRODUCT1410){

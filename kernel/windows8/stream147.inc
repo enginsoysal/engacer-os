@@ -110,7 +110,8 @@ static int64_t maintain_call1410(uint64_t operation){
  const v6_entry *directory=find8(stage);
  if(directory&&directory->kind!=2)return -13;
  if(operation==1)return maintenance_discard1412()?-1117:0;
- unsigned patch=operation==3&&input8.command==W8_UPDATE1410&&patch_source1412(input8.source);
+ unsigned patch=operation==3&&input8.command==W8_UPDATE1410&&patch_source1412(input8.source)&&
+                equal8(input8.arguments,W8_PATCH_APPLY_ARGUMENT1412);
  if((operation!=2&&!patch)||!directory)return -87;
  if(operation==2&&input8.command==W8_UPDATE1410&&patch_source1412(input8.source))return -5;
  const v6_volume *volume=m6_volume();

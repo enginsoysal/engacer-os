@@ -36,7 +36,7 @@ def entry(name, kind, start=END, size=0, left=FREE, right=FREE, child=FREE, clas
     return result
 
 def cabinet():
-    member = b"_7z.exe\0"
+    member = b"History.txt\0"
     contents = CABINET_CONTENTS
     compressor = zlib.compressobj(wbits=-15)
     payload = b"CK" + compressor.compress(contents) + compressor.flush()
@@ -55,7 +55,7 @@ def make(path, product):
         9: f"{PRODUCT}26.6.0;{PRODUCT}26.7.0;{{12345678-0000-0000-0000-123456789012}}",
         16: 0x1220000})
     mini_stream, mini_fat, starts = bytearray(), [], []
-    strings = (b"ProductVersion", b"26.7.0", b"_7z.exe", b"#PatchCab")
+    strings = (b"ProductVersion", b"26.7.0", b"History.txt", b"#PatchCab")
     string_pool = struct.pack("<I", 1252) + b"".join(struct.pack("<HH", len(text), 1) for text in strings)
     string_data = b"".join(strings)
     property_row = struct.pack("<3H", 2, 1, 2)

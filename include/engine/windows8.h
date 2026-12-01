@@ -39,7 +39,8 @@ enum {W8_DEPENDENCY_MISSING1412, W8_DEPENDENCY_VERIFIED1412, W8_DEPENDENCY_LIBRA
 #define W8_DEPENDENCY_RECORD1412 "/.Engacer/DependencyRequest.bin"
 #define W8_MAINTAIN_STAGE1410 "/.EngacerMSI/maintenance"
 enum {W8_PREVIEW=1,W8_INSTALL,W8_RUN,W8_REMOVE,W8_INSPECT,W8_REPAIR1410,W8_UPDATE1410};
-enum {W8_PROFILE_LEGACY147=1,W8_PROFILE_GENERIC147=2,W8_PROFILE_EXE148=4};
+#define W8_PATCH_APPLY_ARGUMENT1412 "apply-reviewed-msp"
+enum {W8_PROFILE_LEGACY147=1,W8_PROFILE_GENERIC147=2,W8_PROFILE_EXE148=4,W8_PROFILE_MSP1412=8};
 enum {W8_SYS_MAP=0x800,W8_SYS_UNMAP,W8_SYS_PROTECT,W8_SYS_OPEN,W8_SYS_READ,
  W8_SYS_WRITE,W8_SYS_SEEK,W8_SYS_CLOSE,W8_SYS_STAT,W8_SYS_ENUM,W8_SYS_MKDIR,
  W8_SYS_DELETE,W8_SYS_MOVE,W8_SYS_OUTPUT,W8_SYS_EXIT,W8_SYS_TIME,W8_SYS_YIELD,
@@ -138,7 +139,8 @@ typedef struct {
  w8_dependency_request1412 requirement;
 } w8_install_target1412;
 unsigned w8_saved_dependency1412(const char*,const char*,w8_dependency_request1412*);
-unsigned w8_start_patch_check1412(const char*,const char*,const char*);
+unsigned w8_start_patch_check1412(const char*,const char*,const char*,w8_install_target1412*);
+unsigned w8_start_patch_apply1412(const char*,const w8_install_target1412*);
 unsigned w8_capture_install_target1412(unsigned,const char*,const char*,w8_install_target1412*);
 unsigned w8_start_component1412(const char*,const char*,const char*,const uint8_t[32],const w8_install_target1412*);
 unsigned w8_start_maintenance1412(unsigned,const char*,const char*,const char*,
