@@ -80,6 +80,9 @@ static void dependency_failure1412(const char *image, const char *leaf, unsigned
     assert(image && leaf && machine && expected && error);
     ++failures;
 }
+static void dependency_resolution1412(const char *leaf, unsigned machine, const unsigned expected[4]) {
+    assert(leaf && machine && expected[0] == 1);
+}
 '''
 checks = r'''
 static unsigned verify_flags(unsigned flags) {

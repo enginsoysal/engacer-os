@@ -73,13 +73,20 @@ static void dependency_failure1412(const char *image,const char *leaf,unsigned m
  w8_dependency_request1412 request={.machine=machine,.error=error};
  copy8(request.component,leaf,sizeof(request.component));
  for(unsigned i=0;i<4;++i)request.version[i]=version[i];
- (void)sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)&request,0,0,0,0);
+ (void)sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)&request,W8_DEPENDENCY_MISSING1412,0,0,0);
  print8("App dependency request: ");print8(job8->product_root);
  print8(" image=");print8(basename141(image));
  print8(" component=");print8(leaf);
  print8(machine==0x8664?" architecture=x64 version=":" architecture=x86 version=");
  for(unsigned i=0;i<4;++i){if(i)print8(".");number8(version[i]);}
  print8(" error=");number8(error);print8("\n");
+}
+
+static void dependency_resolution1412(const char *leaf,unsigned machine,const unsigned version[4]){
+ w8_dependency_request1412 resolved={.machine=machine};
+ copy8(resolved.component,leaf,sizeof(resolved.component));
+ for(unsigned i=0;i<4;++i)resolved.version[i]=version[i];
+ (void)sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)&resolved,W8_DEPENDENCY_VERIFIED1412,0,0,0);
 }
 
 static unsigned dependency_sidecar1411(const char *path,char sidecar[256],w8_file_info *info){
@@ -152,6 +159,7 @@ static unsigned dependency_graph1411(const char *path,unsigned machine,const cha
    }
    error=dependency_graph1411(candidate,machine,ancestors,depth+1,visited);
    if(error)return error;
+   dependency_resolution1412(leaf,machine,version);
   }
   line=next;
  }

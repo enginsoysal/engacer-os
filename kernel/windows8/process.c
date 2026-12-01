@@ -52,7 +52,7 @@ typedef struct {
  unsigned count,cancel,created_root,current,cursor,object;
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
- unsigned app_admission1410;
+ unsigned app_admission1410,resolved_dependency1412;
  unsigned compat_x86,compat_error,compat_filter,compat_exception;
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
@@ -471,9 +471,9 @@ typedef struct {
  w8_dependency_request1412 requirement;
 } dependency_record1412;
 
-static unsigned valid_dependency_request1412(const w8_dependency_request1412 *request){
+static unsigned valid_dependency_component1412(const w8_dependency_request1412 *request){
  if((request->machine!=0x8664&&request->machine!=0x14c)||
-    !request->error||!request->component[0]||request->component[0]=='.')return 0;
+    !request->component[0]||request->component[0]=='.')return 0;
  unsigned i=0;
  for(;i<sizeof(request->component)&&request->component[i];++i){
   uint8_t c=request->component[i];
@@ -482,6 +482,10 @@ static unsigned valid_dependency_request1412(const w8_dependency_request1412 *re
  if(i==sizeof(request->component))return 0;
  for(i=0;i<4;++i)if(request->version[i]>65535)return 0;
  return 1;
+}
+
+static unsigned valid_dependency_request1412(const w8_dependency_request1412 *request){
+ return request->error&&valid_dependency_component1412(request);
 }
 
 static void dependency_record_path1412(char path[256],const char *root){
@@ -526,13 +530,13 @@ static unsigned save_dependency_request1412(const private_space142 *space){
 
 unsigned w8_saved_dependency1412(const char *root,const char *user,w8_dependency_request1412 *out){
  if(!win_product_root147(root)||!user||!out||!prefix8(user,"/Users"))return V6_INVALID;
+ char path[256];dependency_record_path1412(path,root);
+ const v6_entry *entry=find8(path);
+ if(!entry)return V6_NOTFOUND;
  uint64_t generation;
  unsigned status=app_generation1410(root,0,&generation);
  if(status)return status;
  if(!generation)return V6_NOTFOUND;
- char path[256];dependency_record_path1412(path,root);
- const v6_entry *entry=find8(path);
- if(!entry)return V6_NOTFOUND;
  dependency_record1412 record;
  if(entry->kind!=1||entry->size!=sizeof(record)||v6_verify(m6_volume(),path)||
     exact8(path,0,&record,sizeof(record))||record.owner[64]||
@@ -715,6 +719,12 @@ void w8_pump(void){
 #ifdef ENGINE_M14
   if(code&&!slot&&input8.command==W8_RUN&&save_dependency_request1412(spaces142[slot]))
    output8("Could not save the dependency request.\n",sizeof("Could not save the dependency request.\n")-1);
+  if(!code&&!slot&&input8.command==W8_RUN&&spaces142[slot]->resolved_dependency1412&&
+     !root_info142->dependency1412.error){
+   char path[256];dependency_record_path1412(path,input8.product_root);
+   if(find8(path)&&v6_remove(m6_volume(),path))
+    output8("Could not clear the resolved dependency request.\n",sizeof("Could not clear the resolved dependency request.\n")-1);
+  }
   if(code&&maintenance_authority1410()&&rollback8()){
    copy8(info8.message,"Maintenance stopped. Temporary files remain; retry maintenance to clear them.",
          sizeof(info8.message));
@@ -792,13 +802,22 @@ static int64_t virtual_lock1411(uint64_t base,uint64_t bytes,unsigned unlock){
  return 0;
 }
 #ifdef ENGINE_M14
-static int64_t dependency_request1412(uint64_t address){
+static int64_t dependency_request1412(uint64_t address,unsigned resolved){
  if(!foreground_space1411(active_space142)||input8.command!=W8_RUN||
     installer_authority147())return -5;
  w8_dependency_request1412 request;
  if(user8(address,&request,sizeof(request),0))return -998;
+ private_space142 *space=spaces142[active_space142];
+ if(resolved){
+  if(active_space142||request.error||!valid_dependency_component1412(&request))return -87;
+  w8_dependency_request1412 saved;
+  if(!space->resolved_dependency1412&&
+     !w8_saved_dependency1412(input8.product_root,input8.user_root,&saved)&&
+     request.machine==saved.machine&&equal8(request.component,saved.component)&&
+     !memcmp(request.version,saved.version,sizeof(request.version)))space->resolved_dependency1412=1;
+  return 0;
+ }
  if(!valid_dependency_request1412(&request))return -87;
- const private_space142 *space=spaces142[active_space142];
  root_info142->dependency1412=request;
  copy8(root_info142->dependency_app1412,space->app_id1410,sizeof(root_info142->dependency_app1412));
  copy8(root_info142->dependency_owner1412,space->named_owner1410,sizeof(root_info142->dependency_owner1412));
@@ -820,7 +839,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_ALIAS147:return alias_set147(a,b,c,d,e);
  case W8_SYS_STREAM147:return stream_call147(a,b,c,d,e);
  case W8_SYS_MAINTAIN1410:return b||c||d||e?-87:maintain_call1410(a);
- case W8_SYS_DEPENDENCY1412:return b||c||d||e?-87:dependency_request1412(a);
+ case W8_SYS_DEPENDENCY1412:return b>W8_DEPENDENCY_VERIFIED1412||c||d||e?-87:dependency_request1412(a,(unsigned)b);
 #endif
  case W8_SYS_PATH143:return e?-87:path_syscall143(a,b,c,d);
  case W8_SYS_REGISTRY143:return c||d||e?-87:registry_syscall143(a,b);

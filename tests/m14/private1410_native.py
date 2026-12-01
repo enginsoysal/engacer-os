@@ -23,13 +23,17 @@ PACKAGE = "npp.8.9.9.1.Installer.x64.msi"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
-    parser.add_argument("--verify-request-removal", action="store_true")
+    request_check = parser.add_mutually_exclusive_group()
+    request_check.add_argument("--verify-request-removal", action="store_true")
+    request_check.add_argument("--verify-request-resolution", action="store_true")
     parser.add_argument("--verify-private-system64", action="store_true")
     parser.add_argument("--reject-msi-template", type=Path, help="MSI fixture declaring a non-x64 platform")
     args = parser.parse_args()
     number = args.stage
     if (args.verify_request_removal or args.verify_private_system64 or args.reject_msi_template) and number != 12:
         parser.error("Dependency checks require --stage 12")
+    if args.verify_request_resolution and not args.verify_private_system64:
+        parser.error("--verify-request-resolution requires --verify-private-system64")
     stage_name = f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
@@ -52,7 +56,7 @@ def main():
         out = stage / ("private-system64" if args.verify_private_system64 else "private-ab")
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
-        disk_lib = library()
+        disk_lib = library(["remove"] if args.verify_request_resolution else [])
         report = {"passed": False, "build_id": meta["build_id"],
                   "source_commit": meta["source_commit"], "owned_fixture": work.name,
                   "markers": [], "backing": {}}
@@ -225,9 +229,13 @@ def main():
                 report["conflicting_same_architecture_paths_refused"] = True
 
             if number == 12:
+                missing = "bundle-test.dll" if args.verify_request_resolution else "AbsentDependency.dll"
+                record = A + "/.Engacer/DependencyRequest.bin"
                 volume = StoppedDisk(disk, disk_lib)
                 try:
-                    volume.put(A + "/7z.exe.deps", b"x64 1.2.3.4 AbsentDependency.dll\n")
+                    volume.put(A + "/7z.exe.deps", f"x64 1.2.3.4 {missing}\n".encode("ascii"))
+                    if args.verify_request_resolution:
+                        assert disk_lib.v6_remove(ctypes.byref(volume.volume), (A + DLL).encode()) == 0
                 finally:
                     volume.close()
                 with start("dependency-request") as g:
@@ -241,7 +249,7 @@ def main():
                     component, machine, *fields = layout.unpack(raw)
                     version = fields[:4]
                     error, app_id, owner_id, generation, reserved = fields[4:]
-                    assert component.rstrip(b"\0") == b"AbsentDependency.dll"
+                    assert component.rstrip(b"\0").decode() == missing
                     assert machine == 0x8664 and version == [1, 2, 3, 4] and error == 126
                     assert app_id.rstrip(b"\0").decode() == A.rsplit("/", 1)[1]
                     assert generation > 0 and reserved == 0
@@ -250,7 +258,7 @@ def main():
                     assert owner_id.rstrip(b"\0").decode() == expected_owner
                     report["dependency_request"] = {
                         "app_id": app_id.rstrip(b"\0").decode(),
-                        "generation": generation, "component": "AbsentDependency.dll",
+                        "generation": generation, "component": missing,
                         "machine": machine, "version": version, "error": error,
                     }
                 with start("dependency-cold") as g:
@@ -264,11 +272,10 @@ def main():
                         if root == B:
                             assert not notice, notice
                         else:
-                            assert notice == "Saved dependency request: AbsentDependency.dll (x64 1.2.3.4)", notice
+                            assert notice == f"Saved dependency request: {missing} (x64 1.2.3.4)", notice
                     report["dependency_request"]["restored_after_cold_boot"] = True
                     report["dependency_request"]["absent_for_neighbor"] = True
                     if args.verify_request_removal:
-                        record = A + "/.Engacer/DependencyRequest.bin"
                         assert record in f.entries(g)
                         p.desktop(12002, True)
                         task(g, p, 12003, timeout=600)
@@ -279,6 +286,41 @@ def main():
                         choose_file(g, p, B + "/isolation.exe")
                         assert "M1410_PRIVATE_APP_B_PASS" in task(g, p, 54011)
                         report["dependency_request"]["removed_with_app"] = True
+            if args.verify_request_resolution:
+                def replace_runtime(marker):
+                    volume = StoppedDisk(disk, disk_lib)
+                    try:
+                        volume.put(A + DLL, (fixtures / marker / "bundle-test.dll").read_bytes())
+                    finally:
+                        volume.close()
+
+                replace_runtime("B")
+                with start("dependency-wrong-behavior") as g:
+                    p = front(g)
+                    at = len(g.log())
+                    p.desktop(12005, True, settle=False)
+                    g.wait("M8_JOB_FAILED", at, 90)
+                    address, _ = ui.symbol("info8", installed=True)
+                    status = struct.unpack_from("<I", ui.memory(g, address + 8, 4))[0]
+                    assert status == 67, status
+                    assert record in f.entries(g)
+                replace_runtime("A")
+                with start("dependency-resolved") as g:
+                    p = front(g)
+                    assert "M1410_PRIVATE_APP_A_PASS" in task(g, p, 12005)
+                    assert record not in f.entries(g)
+                with start("dependency-resolved-cold") as g:
+                    p = front(g)
+                    assert record not in f.entries(g)
+                    p.desktop(12208, True)
+                    entries = f.entries(g)
+                    owner_row = sorted((A, B), key=lambda root: entries[root]["index"]).index(A)
+                    p.desktop(12200 + owner_row, True)
+                    assert not f.app(g)["notice"]
+                report["dependency_request"]["kept_after_failed_activation"] = True
+                report["dependency_request"]["cleared_after_verified_activation"] = True
+                report["dependency_request"]["cleared_after_cold_boot"] = True
+
             report["passed"] = True
         except Exception:
             report["error"] = ui.q.clean(traceback.format_exc())
