@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "scope": "Development ISO installation and two disk-only starts in each hypervisor. The VMware starter uses UEFI with Secure Boot disabled.",
+  "scope": "Development ISO installation and two disk-only starts in each hypervisor. The VMware starter uses UEFI with Secure Boot disabled. QEMU also verifies the original 7-Zip MSI dependency lifecycle and activation of its DLL through a native probe.",
   "source_commit": "b23a54473f3ce3493834f4c9b9ae7002e61e7bde",
   "build_id": "50b3ffb6e938519984ff349c2933efc0",
   "iso_sha256": "f33b2f639f1b1cf3bb83242d1272b067826808976333fd1b3c94a9e774b19fed",
@@ -88,5 +88,37 @@
     "before_inventory_sha256": [],
     "after_inventory_sha256": [],
     "existing_vm_inventory_unchanged": true
+  },
+  "qemu_native_install": {
+    "passed": true,
+    "build_id": "50b3ffb6e938519984ff349c2933efc0",
+    "source_commit": "b23a54473f3ce3493834f4c9b9ae7002e61e7bde",
+    "conflicting_same_architecture_paths_refused": true,
+    "dependency_request": {
+      "app_id": "{23170F69-40C1-2702-2606-000001000000}",
+      "generation": 1,
+      "component": "bundle-test.dll",
+      "machine": 34404,
+      "version": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "error": 126,
+      "restored_after_cold_boot": true,
+      "absent_for_neighbor": true,
+      "unrelated_installer_rejected": true,
+      "kept_after_failed_activation": true,
+      "cleared_after_verified_activation": true,
+      "cleared_after_cold_boot": true,
+      "original_msi_private_shortcuts": [
+        "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/PrivateShortcuts/Common/7-Zip/7-Zip Help.lnk",
+        "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/PrivateShortcuts/Common/7-Zip/7-Zip File Manager.lnk"
+      ],
+      "downloaded_msi_reviewed_for_owner": true,
+      "assisted_dll_installed_and_activated": true,
+      "original_msi_private_shortcuts_removed": true
+    }
   }
 }
