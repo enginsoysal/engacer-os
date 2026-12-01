@@ -1,0 +1,23 @@
+# Windows app dependencies in Engacer OS M14.12 development builds
+
+Open **Windows Apps** from Start. Choose a Windows x64 MSI from Downloads and select **Review installer**. Review reads the package details and reports whether the installer can proceed. To install it as its own application, choose **Install app** and confirm.
+
+## Add a private dependency
+
+Use either of these routes when one installed app needs the package:
+
+- In **Installed apps**, right-click the target app and choose **Add dependency**. Select the MSI and review it.
+- When opening an MSI on its own, review it, open **Advanced options**, and select the target app.
+
+Check the app name on the confirmation screen before choosing **Install dependency**. Each selected app gets its own files and registry effects. If two apps require the same component, install it for each app.
+
+Some Windows programs report a missing dependency when they start. Open the installed app in **Windows Apps** to see its saved request, including the architecture and version. Put the appropriate installer in Downloads, select **Resolve dependency**, and review it. After installation, run the app again and use the feature that needed the dependency.
+
+## Repair, update, and remove
+
+1. Save your work and close the Windows app before managing its dependencies.
+2. In **Installed apps**, open the app and choose **Dependencies**.
+3. Select the component. **Repair dependency** uses the saved MSI. To update, choose the newer MSI, review it, and select **Update dependency** when offered. **Remove dependency** removes the selected app's copy.
+4. Open the app and verify the feature again. If Windows Apps offers recovery after an interruption, inspect the affected app's entry before repeating the operation.
+
+These instructions describe the MSI routes in development. Package support and release qualification are tracked in the [M14.12 milestone and test reports](../milestones/m14-12.md).
