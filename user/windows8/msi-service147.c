@@ -89,16 +89,17 @@ static unsigned previous_package1410(const msij147 *journal,const char *user,
  msia_close147(old);free8(image);
  return status;
 }
+typedef struct {msi8_table table;unsigned changes;} patch_table1412;
 typedef struct {
  msi8_transform_target1412 target;
- msi8_table *properties;
- unsigned property_changes;
+ patch_table1412 *tables;
+ unsigned table_count;
 } patch_review_context1412;
-static unsigned patch_property_row1412(void *context,const msi8_transform_row1412 *row,
-                                       const msi8_transform_text1412 text[32],unsigned codepage){
- patch_review_context1412 *review=context;
- unsigned status=msi8_merge_transform_text1412(review->properties,row,text,codepage);
- if(!status)++review->property_changes;
+static unsigned patch_table_row1412(void *context,const msi8_transform_row1412 *row,
+                                    const msi8_transform_text1412 text[32],unsigned codepage){
+ patch_table1412 *staged=context;
+ unsigned status=msi8_merge_transform_text1412(&staged->table,row,text,codepage);
+ if(!status)++staged->changes;
  return status;
 }
 static unsigned patch_match_open1412(void *context){
@@ -115,9 +116,13 @@ static unsigned patch_match_open1412(void *context){
  if(!status){
   print8("MSP transform pair for the selected installed product: ");
   print8(transforms[pair].name);print8(" and ");print8(transforms[pair+1].name);print8("\n");
-  for(unsigned i=pair;!status&&i<=pair+1;++i)
-   status=msi8_visit_transform_table1412(transforms[i].name,review->properties,
-                                        patch_property_row1412,review);
+  for(unsigned i=pair;!status&&i<=pair+1;++i){
+   for(unsigned table=0;!status&&table<review->table_count;++table){
+    patch_table1412 *staged=review->tables+table;
+    status=msi8_visit_transform_table1412(transforms[i].name,&staged->table,
+                                         patch_table_row1412,staged);
+   }
+  }
  }
  free8(transforms);
  return status;
@@ -140,18 +145,25 @@ static unsigned patch_review1412(const void *source,unsigned bytes,
   target.language=target.language*10+(unsigned)(*language-'0');
   if(target.language>65535)return 13;
  }
- msi8_table properties=msi8_table_open("Property");
- patch_review_context1412 review={.target=target,.properties=&properties};
+ const char *names[]={"Property","File","Media"};
+ const unsigned table_count=sizeof(names)/sizeof(*names);
+ patch_table1412 tables[sizeof(names)/sizeof(*names)]={0};
+ for(unsigned i=0;i<table_count;++i)tables[i].table=msi8_table_open(names[i]);
+ patch_review_context1412 review={.target=target,.tables=tables,.table_count=table_count};
  unsigned status=msi8_read_patch1412(source,bytes,patch_match_open1412,&review);
- if(!status&&review.property_changes){
-  print8("MSP staged Property changes: ");number8(review.property_changes);print8("\n");
-  for(unsigned row=0;row<properties.rows;++row){
-   if(!equal8(msi8_text(&properties,row,0),"ProductVersion"))continue;
-   print8("MSP staged product version: ");print8(msi8_text(&properties,row,1));print8("\n");
+ if(!status){
+  for(unsigned i=0;i<table_count;++i){
+   if(!tables[i].changes)continue;
+   print8("MSP staged ");print8(names[i]);print8(" changes: ");number8(tables[i].changes);print8("\n");
+  }
+  msi8_table *properties=&tables[0].table;
+  if(tables[0].changes)for(unsigned row=0;row<properties->rows;++row){
+   if(!equal8(msi8_text(properties,row,0),"ProductVersion"))continue;
+   print8("MSP staged product version: ");print8(msi8_text(properties,row,1));print8("\n");
    break;
   }
  }
- if(properties.data.data)free8(properties.data.data);
+ for(unsigned i=0;i<table_count;++i)if(tables[i].table.data.data)free8(tables[i].table.data.data);
  return status;
 }
 static unsigned patch_review_installed1412(const void *source,unsigned bytes,const msij147 *journal){

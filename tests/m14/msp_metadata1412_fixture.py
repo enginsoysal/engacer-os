@@ -39,10 +39,14 @@ def make(path, product):
         9: f"{PRODUCT}26.6.0;{PRODUCT}26.7.0;{{12345678-0000-0000-0000-123456789012}}",
         16: 0x1220000})
     mini_stream, mini_fat, starts = bytearray(), [], []
-    string_pool = struct.pack("<IHHHH", 1252, len("ProductVersion"), 1, len("26.7.0"), 1)
-    string_data = b"ProductVersion26.7.0"
+    strings = (b"ProductVersion", b"26.7.0", b"_7z.exe")
+    string_pool = struct.pack("<I", 1252) + b"".join(struct.pack("<HH", len(text), 1) for text in strings)
+    string_data = b"".join(strings)
     property_row = struct.pack("<3H", 2, 1, 2)
-    for content in (root_summary, transform, transform, property_row, string_data, string_pool):
+    file_row = struct.pack("<HHI", 8, 3, 0x80000000 + 574465)
+    media_row = struct.pack("<3H", 2, 0x8001, 0x8000 + 107)
+    for content in (root_summary, transform, transform, property_row, string_data, string_pool,
+                    file_row, media_row):
         start = len(mini_fat)
         count = (len(content)+63)//64
         starts.append(start)
@@ -61,9 +65,11 @@ def make(path, product):
         entry("\x05SummaryInformation",2,starts[0],len(root_summary),color=0),
         entry("\x05SummaryInformation",2,starts[1],len(transform),color=0),
         entry("\x05SummaryInformation",2,starts[2],len(transform)),
-        entry("\u4840Property", 2, starts[3], len(property_row)),
-        entry("\u4840_StringData", 2, starts[4], len(string_data), left=6, right=8),
+        entry("\u4840Property", 2, starts[3], len(property_row), color=0),
+        entry("\u4840_StringData", 2, starts[4], len(string_data), left=10, right=8),
         entry("\u4840_StringPool", 2, starts[5], len(string_pool), right=4),
+        entry("\u4840File", 2, starts[6], len(file_row), color=0),
+        entry("\u4840Media", 2, starts[7], len(media_row), left=9, right=6),
     ]
     directory = b"".join(entries).ljust(1536,b"\0")
     mini_index=struct.pack("<128I",*mini_fat,*([FREE]*(128-len(mini_fat))))
