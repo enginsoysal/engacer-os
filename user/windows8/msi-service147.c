@@ -498,6 +498,27 @@ static unsigned install_appx1412(const appx_install_plan1412 *plan,const void *s
  msij_close147(journal);
  return status;
 }
+static unsigned update_appx1412(const appx_install_plan1412 *plan,const msij147 *old,
+                                const void *source,unsigned bytes,void *payload,size_t capacity,
+                                const uint8_t digest[32]){
+ const win_tx_header147 *before=(const void*)old->data;
+ const appx_identity1412 *identity=&plan->desktop.identity;
+ char version[32];
+ appx_version1412(identity,version);
+ if(!equal8(before->code,plan->desktop.code)||!equal8(before->product,identity->name)||
+    !equal8(before->publisher,identity->publisher)||!newer1410(before->version,version)||
+    memcmp(digest,job8->source_sha147,32))return 13;
+ msij147 *next=msij_create_bundle1412(job8->product_root,before->code,before->alias,
+                                     before->product,version,before->publisher,digest,"");
+ if(!next)return 8;
+ unsigned status=msif_update_appx1412(plan,old,next,source,bytes,payload,capacity,digest);
+ msij_close147(next);
+ return status;
+}
+static unsigned appx_source1412(const char *source){
+ unsigned length=len8(source);
+ return length>=5&&(!case8(source+length-5,".msix")||!case8(source+length-5,".appx"));
+}
 static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  progress8(2,"Reading the selected MSIX or AppX package.");
  void *source=0;
@@ -539,14 +560,19 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
     }
    }
   }
-  if(!status&&(signed_package==2||(recovery&&signed_package==1))&&len8(identity.publisher)<sizeof(job8->publisher)){
+  if(!status&&(signed_package==2||(job8->command==W8_REPAIR1410&&signed_package==1))&&len8(identity.publisher)<sizeof(job8->publisher)){
    planned=appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
    if(planned)engine_sha256(source,bytes,digest);
   }
-  if(!status&&recovery){
+  if(!status&&recovery&&job8->command==W8_REPAIR1410){
    status=planned?msif_repair_appx1412(&plan,recovery,source,bytes,payload,largest,digest):13;
    if(!status)progress8(100,"Repaired and verified the private MSIX desktop application.");
    else copy8(job8->message,"The saved MSIX package could not repair this installation.",sizeof(job8->message));
+  }
+  if(!status&&recovery&&job8->command==W8_UPDATE1410){
+   status=planned?update_appx1412(&plan,recovery,source,bytes,payload,largest,digest):13;
+   if(!status)progress8(100,"Updated and verified the private MSIX desktop application.");
+   else copy8(job8->message,"The MSIX update could not be verified and applied.",sizeof(job8->message));
   }
   if(!status&&job8->command==W8_INSTALL){
    status=planned?install_appx1412(&plan,source,bytes,payload,largest,digest):50;
@@ -586,9 +612,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
 __declspec(dllexport) unsigned EngacerMsiRun147(void){
  if(job8->magic!=W8_MAGIC)exit8(87);if(job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE&&job8->command!=W8_REPAIR1410&&job8->command!=W8_UPDATE1410)fail8("This MSI operation is not supported.");
  if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL){
-  unsigned length=len8(job8->source);
-  if(length>=5&&(!case8(job8->source+length-5,".msix")||!case8(job8->source+length-5,".appx")))
-   return service_appx1412(job8->source,0);
+  if(appx_source1412(job8->source))return service_appx1412(job8->source,0);
  }
  if(job8->command==W8_REMOVE){unsigned kept=0,status=msir_finish147(&kept);if(status!=2){if(status){print8("MSI final cleanup status: ");number8(status);print8("\n");copy8(job8->message,status==13?"The completion record needs inspection. Your saved files were kept. Open Details before retrying.":"Final removal cleanup could not finish. Its completion record and your files were kept; choose Recover / remove.",sizeof(job8->message));return status;}progress8(100,"Removal finished. Any saved application files remain in Documents > Recovered applications.");return 0;}}
  if(job8->command==W8_REMOVE){
@@ -618,6 +642,12 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   if(repairing&&msir_is_appx1412(recovery)){
    service_path147(source_path,"/" WIN_TX_MSIX_CACHE1412);
    unsigned status=service_appx1412(source_path,recovery);
+   msij_close147(recovery);
+   return status;
+  }
+  if(updating&&(msir_is_appx1412(recovery)||appx_source1412(source_path))){
+   unsigned status=msir_is_appx1412(recovery)&&appx_source1412(source_path)?
+       service_appx1412(source_path,recovery):13;
    msij_close147(recovery);
    return status;
   }

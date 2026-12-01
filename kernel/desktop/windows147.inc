@@ -169,7 +169,10 @@ static unsigned installed_owner1412(unsigned index,char root[256],win_tx_header1
 static unsigned update_ready1410(application *app){
  const win_review147 *review=&app->msi147;
  if(review->selected!=1||!review->ready||(review->profile&W8_PROFILE_EXE148)||
-    !(review->profile&W8_PROFILE_GENERIC147)||!review_source147(app)||!product_state147(app,0))return 0;
+    !(review->profile&(W8_PROFILE_GENERIC147|W8_PROFILE_APPX1412))||!review_source147(app)||!product_state147(app,0))return 0;
+ char cache[256];
+ copy(cache,selected_root147(app),256);append(cache,"/" WIN_TX_MSIX_CACHE1412,256);
+ if(!!entry(cache)!=!!(review->profile&W8_PROFILE_APPX1412))return 0;
  win_tx_header147 current;
  return product_header147(selected_root147(app),&current,0)&&equal(current.code,review->code)&&
         memcmp(review->digest,current.source_sha,32);

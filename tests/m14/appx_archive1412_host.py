@@ -1,4 +1,5 @@
 """Exercise the native AppX archive reader on stored and compressed members."""
+import base64
 import ctypes as c
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -218,10 +219,10 @@ with TemporaryDirectory() as work:
             (package_root / "AppxManifest.xml").write_bytes(desktop_manifest)
             desktop_package = Path(work) / "desktop.msix"
 
-            def plan_desktop():
-                subprocess.run([str(packagers[-1]), "pack", "/nv", "/o", "/d", str(package_root),
-                                "/p", str(desktop_package)], check=True, stdout=subprocess.DEVNULL)
-                data = desktop_package.read_bytes()
+            subprocess.run([str(packagers[-1]), "pack", "/nv", "/d", str(package_root),
+                            "/p", str(desktop_package)], check=True, stdout=subprocess.DEVNULL)
+
+            def plan_desktop(data):
                 planned = InstallPlan()
                 if lib.appx_plan_desktop1412(
                         data, c.c_size_t(len(data)), map_buffer, c.c_size_t(len(map_buffer)),
@@ -229,16 +230,29 @@ with TemporaryDirectory() as work:
                     return planned
                 return None
 
-            plan = plan_desktop()
+            plan = plan_desktop(desktop_package.read_bytes())
             assert plan and plan.desktop.executable == b"VFS/App.exe" and plan.desktop.code == code
             assert plan.files == 3 and plan.payload_bytes == len(desktop_manifest) + len(native_exe) + len(members[1][1])
             wrong_machine = bytearray(native_exe)
             pe = struct.unpack_from("<I", wrong_machine, 60)[0]
             struct.pack_into("<H", wrong_machine, pe + 4, 0x14c)
-            executable.write_bytes(wrong_machine)
-            assert plan_desktop() is None
-            executable.unlink()
-            assert plan_desktop() is None
+            with zipfile.ZipFile(desktop_package) as archive:
+                files = {name.encode(): archive.read(name) for name in archive.namelist()}
+            block_map = files[b"AppxBlockMap.xml"]
+            old_hash = base64.b64encode(hashlib.sha256(native_exe).digest())
+            wrong_hash = base64.b64encode(hashlib.sha256(wrong_machine).digest())
+            assert block_map.count(old_hash) == 1
+            wrong_package = repack(files | {b"VFS/App.exe": wrong_machine,
+                                           b"AppxBlockMap.xml": block_map.replace(old_hash, wrong_hash)})
+            assert verify_package(wrong_package)
+            assert plan_desktop(wrong_package) is None
+            first = block_map.index(b'<File Name="VFS' + bytes([92]) + b'App.exe"')
+            last = block_map.index(b"</File>", first) + len(b"</File>")
+            del files[b"VFS/App.exe"]
+            files[b"AppxBlockMap.xml"] = block_map[:first] + block_map[last:]
+            missing_package = repack(files)
+            assert verify_package(missing_package)
+            assert plan_desktop(missing_package) is None
             signtool = packagers[-1].with_name("signtool.exe")
             if signtool.exists():
                 certificate = sign(signtool, package)

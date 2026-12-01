@@ -398,6 +398,74 @@ unsigned msif_repair_appx1412(const appx_install_plan1412 *plan,const msij147 *j
  }
  return status?status:msif_verify147(journal);
 }
+unsigned msif_update_appx1412(const appx_install_plan1412 *plan,const msij147 *old,
+                              msij147 *next,const void *source,unsigned bytes,
+                              void *payload,size_t capacity,const uint8_t digest[32]){
+ if(!plan||!old||!next||!win_tx_validate147(old->data,old->bytes)||
+    job8->command!=W8_UPDATE1410)return 87;
+ const win_tx_header147 *before=(const void*)old->data,*after=(const void*)next->data;
+ if(before->files!=plan->files+1||before->links||before->registry||before->keys||
+    before->install_generation!=after->install_generation||
+    !win_tx_bound147(before,job8->product_root,job8->user_root,0)||
+    !win_tx_bound147(after,job8->product_root,job8->user_root,digest))return 13;
+ unsigned status=msif_verify147(old);
+ if(status)return status;
+ char stage[256],target[256];
+ status=make_path147(stage,job8->product_root,W8_MAINTAIN_STAGE1410);
+ if(status)return status;
+ uint64_t required=((uint64_t)bytes+4095u)&~UINT64_C(4095);
+ appx_archive1412 archive;
+ if(!appx_open1412(&archive,source,bytes)||archive.remaining>256)return 13;
+ appx_archive1412 scan=archive;
+ unsigned files=0;
+ status=msij_file147(next,WIN_TX_FILE147,WIN_TX_MSIX_CACHE1412,bytes,digest,WIN_TX_APPX_CACHE1412);
+ while(!status&&scan.remaining){
+  appx_member1412 member;
+  if(!appx_next1412(&scan,&member))return 13;
+  if(!appx_member_payload1412(&member))continue;
+  if(++files>plan->files||!appx_extract1412(&member,payload,capacity))return 13;
+  char relative[256]="Package/";
+  append8(relative,member.name,sizeof(relative));
+  if(!repair_record1410(old,relative))return 50;
+  uint8_t hash[32];
+  engine_sha256(payload,member.bytes,hash);
+  status=msij_file147(next,WIN_TX_FILE147,relative,member.bytes,hash,WIN_TX_PAYLOAD147);
+  required+=((uint64_t)(member.bytes?member.bytes:1)+4095u)&~UINT64_C(4095);
+ }
+ if(status||files!=plan->files)return status?status:13;
+ required+=((uint64_t)next->bytes+4095u)&~UINT64_C(4095);
+ int64_t clear=(int64_t)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+ if(clear<0)return (unsigned)-clear;
+ if(sys8(W8_SYS_INFO,3,0,0,0,0)<required)return 112;
+ progress8(25,"Staging the verified MSIX update.");
+ while(!status&&archive.remaining){
+  appx_member1412 member;
+  if(!appx_next1412(&archive,&member)){status=13;break;}
+  if(!appx_member_payload1412(&member))continue;
+  char relative[256]="Package/";
+  append8(relative,member.name,sizeof(relative));
+  status=patch_stage_path1412(target,stage,relative);
+  if(!status&&!appx_extract1412(&member,payload,capacity))status=13;
+  if(!status)status=patch_stage_stream1412(target,member.bytes);
+  if(!status)status=stream_write147(payload,(unsigned)member.bytes);
+  if(!status)status=stream_finish147();
+ }
+ if(!status)status=patch_stage_path1412(target,stage,WIN_TX_MSIX_CACHE1412);
+ if(!status)status=patch_stage_stream1412(target,bytes);
+ if(!status)status=stream_write147(source,bytes);
+ if(!status)status=stream_finish147();
+ if(!status)status=patch_stage_path1412(target,stage,"product.bin");
+ if(!status)status=msij_write147(next,target);
+ if(!status){
+  int64_t published=(int64_t)sys8(W8_SYS_MAINTAIN1410,2,0,0,0,0);
+  if(published<0)status=(unsigned)-published;
+ }
+ if(status){
+  (void)stream_status147(6,0,0);
+  (void)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+ }
+ return status?status:msif_verify147(next);
+}
 static int patch_stage_sink1412(void *context,const cab147_file *member,unsigned offset,
                                const void *bytes,unsigned count){
  patch_stage1412 *work=context;

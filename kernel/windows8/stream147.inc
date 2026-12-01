@@ -102,6 +102,37 @@ static unsigned patch_stage_verify1412(const char *stage,unsigned staged_files){
     memcmp(digest,cache.sha,32))return 13;
  return expected>2&&expected==staged_files?0:13;
 }
+static unsigned appx_stage_verify1412(const char *stage,unsigned staged_files){
+ char before[256],after[256],path[256];
+ if(patch_file_path1412(before,input8.product_root,"product.bin")||
+    patch_file_path1412(after,stage,"product.bin")||
+    patch_file_path1412(path,input8.product_root,WIN_TX_MSIX_CACHE1412)||!find8(path))return 13;
+ win_tx_header147 original,next;
+ unsigned status=patch_journal_header1412(before,&original);
+ if(!status)status=patch_journal_header1412(after,&next);
+ if(status)return status;
+ if(memcmp(original.alias,next.alias,sizeof(original.alias))||
+    memcmp(original.publisher,next.publisher,sizeof(original.publisher))||
+    memcmp(original.product,next.product,sizeof(original.product))||
+    memcmp(input8.source_sha147,next.source_sha,32)||
+    next.records!=next.files||next.files!=original.files||next.files+1!=staged_files)return 13;
+ unsigned caches=0;
+ for(unsigned at=sizeof(next);at<next.bytes;){
+  win_tx_record147 record;
+  win_tx_file147 file;
+  if(next.bytes-at<sizeof(record)+sizeof(file)||exact8(after,at,&record,sizeof(record))||
+     record.type!=WIN_TX_FILE147||record.bytes!=sizeof(record)+sizeof(file)||
+     exact8(after,at+sizeof(record),&file,sizeof(file))||file.reserved||
+     patch_file_path1412(path,stage,file.path))return 13;
+  if(file.flags==WIN_TX_APPX_CACHE1412){
+   if(++caches!=1||!equal8(file.path,WIN_TX_MSIX_CACHE1412)||memcmp(file.sha,next.source_sha,32))return 13;
+  }else if(file.flags!=WIN_TX_PAYLOAD147||memcmp(file.path,"Package/",sizeof("Package/")-1))return 13;
+  uint8_t digest[32];
+  if(hash_file8(path,file.bytes,digest)||memcmp(digest,file.sha,32))return 23;
+  at+=record.bytes;
+ }
+ return caches==1?0:13;
+}
 static int64_t maintain_call1410(uint64_t operation){
  unsigned removing=operation==1&&active_space142==0&&input8.command==W8_REMOVE&&
                    installer_authority147()&&!spaces142[0]->exe_context148;
@@ -130,6 +161,7 @@ static int64_t maintain_call1410(uint64_t operation){
    if(equal8(relative,"product.bin")&&entry->kind==1)control|=1;
    else if(equal8(relative,".EngacerMSI/source.msi")&&entry->kind==1)control|=2;
    else if(patch&&entry->kind==1&&win_tx_patch_path1412(relative))control|=4;
+   else if(!patch&&entry->kind==1&&equal8(relative,WIN_TX_MSIX_CACHE1412))control|=8;
    else if(!equal8(relative,".EngacerMSI")||entry->kind!=2)return -5;
   }
   char target[256];copy8(target,input8.product_root,256);
@@ -144,7 +176,12 @@ static int64_t maintain_call1410(uint64_t operation){
   if(control!=5)return -13;
   unsigned status=patch_stage_verify1412(stage,staged_files);
   if(status)return -(int64_t)status;
- }else if(input8.command==W8_UPDATE1410&&control!=3)return -13;
+ }else if(input8.command==W8_UPDATE1410){
+  if(control==9){
+   unsigned status=appx_stage_verify1412(stage,staged_files);
+   if(status)return -(int64_t)status;
+  }else if(control!=3)return -13;
+ }
  return v6_overlay_tree1410(m6_volume(),stage,input8.product_root)?-1117:0;
 }
 static int64_t stream_call147(uint64_t operation,uint64_t address,uint64_t bytes,uint64_t d,uint64_t e){
