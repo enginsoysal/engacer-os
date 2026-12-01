@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "checks": 1078,
+  "scope": "Production fresh-install controller, MSI/CAB, V6 and kernel stream/rename routines with confined real Windows registry adapter; host supporting test only, native follow-up for authored false-condition Notepad++ actions, removal and selected original custom-action command admission passes; original body execution remains native-only and separately unqualified",
+  "packages": [
+    {
+      "package": "7z2606-x64.msi",
+      "payloads": 106,
+      "shortcuts": 2,
+      "registry_rows": 16,
+      "journal_bytes": 42976,
+      "journal_sha256": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+      "registered_after_verification": true,
+      "duplicate_refused": true
+    },
+    {
+      "package": "npp.8.9.9.1.Installer.x64.msi",
+      "payloads": 217,
+      "shortcuts": 1,
+      "registry_rows": 9,
+      "journal_bytes": 74744,
+      "journal_sha256": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c",
+      "registered_after_verification": true,
+      "duplicate_refused": true
+    },
+    {
+      "package": "npp.8.9.9.1.Installer.x64.msi",
+      "qualified_copy_command_admission": true,
+      "unknown_body_refused_before_effects": true
+    },
+    {
+      "package": "7z2606-x64.msi",
+      "app_local_payloads": true,
+      "owner_bound_journal": true,
+      "neighbor_untouched": true,
+      "private_shortcuts": 2,
+      "scoped_removal": true
+    },
+    {
+      "package": "owner-component.msi",
+      "app_local_payloads": true,
+      "owner_bound_journal": true,
+      "neighbor_untouched": true,
+      "private_shortcuts": 0,
+      "scoped_removal": true
+    }
+  ],
+  "peak_host_tracked_bytes": 7959274,
+  "retained_host_tracked_bytes": 0,
+  "sources": {
+    "user/windows8/msi-actions147.c": "b43bdc667606994411ff5e2e1c1b85b2dbedf5bb1e941c0ea1f06d385b64250e",
+    "user/windows8/msi-remove147.c": "d8c2d6c054e660540a87616540edd962e0f7a842a1f3d89489c18ab30290c11b",
+    "user/windows8/msi-install147.c": "72d121aec2f7610026ec63638ffb2e6d8b6ca50e16cfd9870c930c6b6561182b",
+    "user/windows8/msi-registry147.c": "fe7f71d6a5fdd6dd1b135c86ab3d2b13a7a4795819b067cf84764efc040b7143",
+    "user/windows8/msi-files147.c": "5ddcc07230f6332902f3f61ff59fb932314a152c5eed88dcad39721a0806394e",
+    "user/windows8/msi-shortcuts147.c": "9a91c73dd11c6fbf59bb2128556f4b190c5595c4e0191466959d09a1237e2b52",
+    "user/windows8/msi-journal147.c": "cb3200db6fcda535694cd9fee52b42ee617e7da078ce1c6bb5a9bbf891202c4b",
+    "user/windows8/msi-plan147.c": "5e89261c0a76f4724baabb28408821e0b9073a7c9ebfb16d462c30a9be300ed5",
+    "user/windows8/msi-cost147.c": "a11946b1420a6d9e93ac6801de861f35763c239598865de0570fa292d8fa2efe",
+    "user/windows8/msi_db.c": "b98968dad5ed15ccd3cd74dded87429641c41d5dc08b79f0c330dee23f63ae46",
+    "user/windows8/cab147.c": "a47b8f02579f6cf5f101c444275b82f39d75fdb73ae27bf04a072a0727f9f562",
+    "third_party/libmspack/lzxd.c": "bc4a14a5938d99cb1e2521a0fcc16fa44e8ea262ab0bc072e3f9003e19c816da",
+    "third_party/miniz/miniz_tinfl.c": "2296ebd21ef9af5ebbefd5b454d4bb67d8fb4af2d24945e7fb32114374f75a76",
+    "runtime/sha256.c": "7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432",
+    "kernel/storage/volume6.c": "90881bff01b6c76d3e23edeacc6cc470d48b34042d572577cae8088e22f3c76d",
+    "tests/m14/files147_host.c": "acfacd8a0bf2f03bbfa2fa07d6de808cc663427feb10193b094d520dd0a44d3f",
+    "kernel/windows8/path-access147.inc": "8f0cf250d23d7a0fad61972e7f8888503165b6b9f49b5db0014a4efa3ede570f",
+    "include/engine/winproduct147.h": "b8d31bfcf95f43ae1b04a11864a87a1fa6dcbe8eab85b8210c1a779b7468604c",
+    "tests/m14/install147_host.py": "bda8bf987ae5b1cd5a8490316452929c414bb10eb5a765cf26f4ae2b9ad20a2b",
+    "tests/m14/registry147_adapter.py": "267bcfb56370506a00b42fc460c7c13ce1b45550055eb35347c417c72de79b35",
+    "user/windows8/msi-install147.h": "574a780e2dee06efdb34568ed3c0194efa75b3f8bbe01e7897ba64e422cdfa28",
+    "user/windows8/msi-condition147.h": "b2f899a5f43a07ce8fe611a65d1d4f28d96333b3eab13f90679927bd325938c6",
+    "kernel/windows8/transaction147.inc": "cdf5a8b08721d0dc204ec33e9b4c6ee1341902588811778e916ae0696ef02532"
+  }
+}
