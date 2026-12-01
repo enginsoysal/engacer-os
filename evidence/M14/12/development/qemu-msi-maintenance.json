@@ -1,0 +1,129 @@
+{
+  "scope": "QEMU development regression on two MSI bundles, with a locally generated update package.",
+  "source_commit": "e6f274eaa2f806bff246214b74be54a21055f61e",
+  "build_id": "1dedbcd3a2da9a68e526e021f3ed5b3a",
+  "iso_sha256": "c5e70ba2f9ac31268b631e08d59e9a17230d2edecab25484513f68c16569cc86",
+  "runs": {
+    "compact": {
+      "passed": true,
+      "baseline": false,
+      "stage": "M14.12",
+      "build_id": "1dedbcd3a2da9a68e526e021f3ed5b3a",
+      "iso_sha256": "c5e70ba2f9ac31268b631e08d59e9a17230d2edecab25484513f68c16569cc86",
+      "physical": [
+        1280,
+        800
+      ],
+      "configured_guest_mib": 128,
+      "owned_fixture": "e8d8dc2b30864af7ae6d8c50b370ba2d",
+      "checks": [
+        "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+        "Two independent no-ISO startups use ordinary firmware discovery"
+      ],
+      "scale_units": 2,
+      "resources": {
+        "managed_stats": [
+          1047,
+          1047,
+          17676,
+          5
+        ],
+        "framebuffer_bytes": 4096000,
+        "retained_task_delta_pages": 0
+      },
+      "idle_observations": [
+        {
+          "before": 27,
+          "after": 27,
+          "halted": 2
+        },
+        {
+          "before": 27,
+          "after": 27,
+          "halted": 2
+        },
+        {
+          "before": 27,
+          "after": 27,
+          "halted": 2
+        }
+      ]
+    },
+    "private-ab": {
+      "passed": true,
+      "build_id": "1dedbcd3a2da9a68e526e021f3ed5b3a",
+      "source_commit": "e6f274eaa2f806bff246214b74be54a21055f61e",
+      "owned_fixture": "e46ee6d0158e441693f518d72f78f217",
+      "markers": [
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "backing": {
+        "A": {
+          "paths": [
+            "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/System/System32/bundle-test.dll",
+            "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/bundle-test.bin",
+            "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kc458a0a3b1d88fc6f0952af1e0105944/ved5b8120601641c516d02ed9dc643a59"
+          ],
+          "first_blocks": [
+            13917,
+            4326,
+            4324
+          ],
+          "dll_sha256": "95152adc35e9cbd6c2adc12f69ed4496e78bd22f29ce8813a012db2b97fc9d58"
+        },
+        "B": {
+          "paths": [
+            "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/bundle-test.dll",
+            "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/bundle-test.bin",
+            "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kc458a0a3b1d88fc6f0952af1e0105944/ved5b8120601641c516d02ed9dc643a59"
+          ],
+          "first_blocks": [
+            4322,
+            4330,
+            4328
+          ],
+          "dll_sha256": "0c14e1e09351cf1ba903a6e099e461b97d56381a015a2148a06e0b67d2bf485e"
+        }
+      }
+    },
+    "repair": {
+      "passed": true,
+      "build_id": "1dedbcd3a2da9a68e526e021f3ed5b3a",
+      "source_commit": "e6f274eaa2f806bff246214b74be54a21055f61e",
+      "owned_fixture": "366f580da8b044dabafbeda39d80a5c7",
+      "restored_sha256": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76",
+      "neighbor_bundle_sha256": "c22f7eb1b249c9a9c565ec11c5cd51ca7f595a62a84b6f24e7d2163197bbfe20",
+      "observer_sha256": "e44ed0b916340842a6ece5a82865092d408c25112e0b7d047ee5453f83a13486"
+    },
+    "app-lifecycle": {
+      "passed": true,
+      "build_id": "1dedbcd3a2da9a68e526e021f3ed5b3a",
+      "source_commit": "e6f274eaa2f806bff246214b74be54a21055f61e",
+      "owned_fixture": "3f7f41f4a1e54173be29f683cc1d985a",
+      "clone": {
+        "source_sha256": "23e3bff40be710198c605c1b901aa5e7196c4a7654dc89b5431cdb5a47350b6b",
+        "clone_sha256": "23e3bff40be710198c605c1b901aa5e7196c4a7654dc89b5431cdb5a47350b6b",
+        "logical_bytes": 2147483648,
+        "allocated_bytes": 14680064
+      },
+      "runs": [
+        "install-both",
+        "migrated-baseline",
+        "update-a",
+        "update-cold",
+        "repair-a",
+        "repair-cold-remove-a",
+        "remove-cold"
+      ],
+      "update_sha256": "7c15e03f43a42db707f38ee26e486480d9935533444b68d0c3850d3a043cf1eb",
+      "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+      "observer_sha256": "940f55f14658abfc79aa7b31d67ff89b00f30f76db91d38ecb0af5ad2eea0fb7",
+      "migrated_values": 9,
+      "neighbor_sha256": "67f75512023616735d62dec34d9f82526958df29c64726e7d219e47239f18ded",
+      "neighbor_files": 241
+    }
+  }
+}
