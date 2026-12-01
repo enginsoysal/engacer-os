@@ -244,13 +244,16 @@ static unsigned removable_bundle_tree1410(const char *path){
  path_append143(temporary,"/Temp",sizeof(temporary));
  copy8(assembly,control,sizeof(assembly));
  path_append143(assembly,"/Assembly",sizeof(assembly));
- if(!find8(registry)&&!find8(temporary)&&!find8(assembly))return 0;
+ const v6_entry *directory=find8(control);
+ if(!directory||directory->kind!=2)return 0;
+ unsigned root_length=length8(path);
  v6_volume *volume=m6_volume();
  for(unsigned i=0;i<V6_ENTRIES;++i){
   const v6_entry *entry=volume->entries+i;
   if(entry->kind&&prefix8(entry->path,path)&&!equal8(entry->path,path)&&
      !equal8(entry->path,control)&&!prefix8(entry->path,registry)&&
-     !prefix8(entry->path,temporary)&&!prefix8(entry->path,assembly))return 0;
+     !prefix8(entry->path,temporary)&&!prefix8(entry->path,assembly)&&
+     !(entry->kind==1&&equal8(entry->path+root_length,W8_DEPENDENCY_RECORD1412)))return 0;
  }
  return 1;
 }

@@ -33,6 +33,7 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
 #define W8_CREATE_FLAGS147 0x424u
 #endif
 #define W8_TEXT 16384u
+#define W8_DEPENDENCY_RECORD1412 "/.Engacer/DependencyRequest.bin"
 #define W8_MAINTAIN_STAGE1410 "/.EngacerMSI/maintenance"
 enum {W8_PREVIEW=1,W8_INSTALL,W8_RUN,W8_REMOVE,W8_INSPECT,W8_REPAIR1410,W8_UPDATE1410};
 enum {W8_PROFILE_LEGACY147=1,W8_PROFILE_GENERIC147=2,W8_PROFILE_EXE148=4};
