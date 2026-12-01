@@ -5,6 +5,7 @@ from pathlib import Path
 
 FREE, END, FAT = 0xffffffff, 0xfffffffe, 0xfffffffd
 CABINET_CONTENTS = b"Engacer OS patch cabinet test data"
+INTERRUPT_CONTENTS = CABINET_CONTENTS * (2 * 1024 * 1024 // len(CABINET_CONTENTS))
 CLSID = bytes.fromhex("84100c0000000000c000000000000046")
 PRODUCT = "{23170F69-40C1-2702-2606-000001000000}"
 
@@ -35,21 +36,24 @@ def entry(name, kind, start=END, size=0, left=FREE, right=FREE, child=FREE, clas
     struct.pack_into("<IQ", result, 116, start, size)
     return result
 
-def cabinet():
+def cabinet(contents=CABINET_CONTENTS):
     member = b"History.txt\0"
-    contents = CABINET_CONTENTS
-    compressor = zlib.compressobj(wbits=-15)
-    payload = b"CK" + compressor.compress(contents) + compressor.flush()
+    blocks = []
+    for offset in range(0, len(contents), 32768):
+        block = contents[offset:offset+32768]
+        compressor = zlib.compressobj(wbits=-15)
+        payload = b"CK" + compressor.compress(block) + compressor.flush()
+        blocks.append(struct.pack("<IHH", 0, len(payload), len(block)) + payload)
+    payload = b"".join(blocks)
     data_offset = 44 + 16 + len(member)
-    total_bytes = data_offset + 8 + len(payload)
+    total_bytes = data_offset + len(payload)
     header = struct.pack("<4sIIIII2B5H", b"MSCF", 0, total_bytes, 0, 44, 0, 3, 1, 1, 1, 0, 0, 0)
-    folder = struct.pack("<IHH", data_offset, 1, 1)
+    folder = struct.pack("<IHH", data_offset, len(blocks), 1)
     file_record = struct.pack("<IIHHHH", len(contents), 0, 0, 0, 0, 0)
-    block = struct.pack("<IHH", 0, len(payload), len(contents))
-    return header + folder + file_record + member + block + payload
+    return header + folder + file_record + member + payload
 
 
-def make(path, product):
+def make(path, product, contents=CABINET_CONTENTS):
     root_summary = summary({7: product, 8: ":T;:#T", 9: "{12345678-0000-0000-0000-123456789012}"})
     transform = summary({7: "x64;1033",
         9: f"{PRODUCT}26.6.0;{PRODUCT}26.7.0;{{12345678-0000-0000-0000-123456789012}}",
@@ -59,9 +63,9 @@ def make(path, product):
     string_pool = struct.pack("<I", 1252) + b"".join(struct.pack("<HH", len(text), 1) for text in strings)
     string_data = b"".join(strings)
     property_row = struct.pack("<3H", 2, 1, 2)
-    file_row = struct.pack("<HHI", 8, 3, 0x80000000 + len(CABINET_CONTENTS))
+    file_row = struct.pack("<HHI", 8, 3, 0x80000000 + len(contents))
     media_row = struct.pack("<HHIH", 10, 0x8001, 0x80000000 + 107, 4)
-    patch_cabinet = cabinet()
+    patch_cabinet = cabinet(contents)
     patch_id = b"{12345678-0000-0000-0000-123456789012}"
     companion_strings = (b"PatchPackage", b"PatchId", b"Media_", patch_id)
     companion_pool = struct.pack("<I", 1252) + b"".join(
@@ -73,13 +77,24 @@ def make(path, product):
     added_patch = struct.pack("<3H", 0x201, 4, 0x8001)
     for content in (root_summary, transform, transform, property_row, string_data, string_pool,
                     file_row, media_row, added_table, added_columns, added_patch,
-                    companion_data, companion_pool, patch_cabinet):
+                    companion_data, companion_pool):
         start = len(mini_fat)
         count = (len(content)+63)//64
         starts.append(start)
         mini_stream.extend(content + bytes(-len(content)%64))
         mini_fat.extend(range(start+1, start+count))
         mini_fat.append(END)
+    mini_sectors = (len(mini_stream)+511)//512
+    cabinet_sector = 7 + mini_sectors
+    if len(patch_cabinet) < 4096:
+        cabinet_sector = len(mini_fat)
+        count = (len(patch_cabinet)+63)//64
+        mini_stream.extend(patch_cabinet + bytes(-len(patch_cabinet)%64))
+        mini_fat.extend(range(cabinet_sector+1, cabinet_sector+count))
+        mini_fat.append(END)
+        cabinet_sectors = 0
+    else:
+        cabinet_sectors = (len(patch_cabinet)+511)//512
     header = bytearray(512)
     header[:8] = bytes.fromhex("d0cf11e0a1b11ae1")
     struct.pack_into("<HHHHH", header, 24, 0x3e, 3, 0xfffe, 9, 6)
@@ -102,11 +117,17 @@ def make(path, product):
         entry("\u4840PatchPackage", 2, starts[10], len(added_patch), color=0),
         entry("\u4840_StringData", 2, starts[11], len(companion_data), left=12, right=15),
         entry("\u4840_StringPool", 2, starts[12], len(companion_pool), right=5),
-        entry("PatchCab", 2, starts[13], len(patch_cabinet), right=3),
+        entry("PatchCab", 2, cabinet_sector, len(patch_cabinet), right=3),
     ]
     directory = b"".join(entries).ljust(2560,b"\0")
     mini_index=struct.pack("<128I",*mini_fat,*([FREE]*(128-len(mini_fat))))
     sectors = (len(mini_stream)+511)//512
     chains = [1,2,3,4,END,END,FAT,*range(8,7+sectors),END]
+    if cabinet_sectors:
+        chains.extend(range(cabinet_sector+1,cabinet_sector+cabinet_sectors))
+        chains.append(END)
     allocation=struct.pack("<128I",*chains,*([FREE]*(128-len(chains))))
-    path.write_bytes(header+directory+mini_index+allocation+mini_stream+bytes(-len(mini_stream)%512))
+    data = header+directory+mini_index+allocation+mini_stream+bytes(-len(mini_stream)%512)
+    if cabinet_sectors:
+        data += patch_cabinet + bytes(-len(patch_cabinet)%512)
+    path.write_bytes(data)

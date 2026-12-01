@@ -280,7 +280,9 @@ unsigned msif_stage_patch1412(const cab147_archive *archive,const win_tx_file147
  char stage[256],path[256];
  unsigned status=make_path147(stage,job8->product_root,W8_MAINTAIN_STAGE1410);
  patch_stage1412 work={.archive=archive,.files=files,.stage=stage};
+ if(!status)status=msif_directory147(stage);
  if(!status){
+  progress8(25,"Staging verified patch replacements.");
   unsigned walk=cab147_walk(archive,patch_stage_sink1412,&work);
   status=work.status?work.status:walk?13:0;
  }

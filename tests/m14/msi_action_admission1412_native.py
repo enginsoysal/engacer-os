@@ -64,9 +64,12 @@ def main():
     parser.add_argument("--owned-empty-folder", action="store_true")
     parser.add_argument("--check-msp-metadata", action="store_true")
     parser.add_argument("--apply-msp-replacements", action="store_true")
+    parser.add_argument("--interrupt-msp", action="store_true")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
+    if args.interrupt_msp and not args.apply_msp_replacements:
+        parser.error("--interrupt-msp requires --apply-msp-replacements")
     if args.apply_msp_replacements and not args.check_msp_metadata:
         parser.error("--apply-msp-replacements requires --check-msp-metadata")
     if args.check_msp_metadata and not args.original_msi:
@@ -131,13 +134,14 @@ def main():
         source_name = args.original_msi.name
         sources = {source_name: args.original_msi}
         if args.check_msp_metadata:
-            from msp_metadata1412_fixture import PRODUCT, make
+            from msp_metadata1412_fixture import CABINET_CONTENTS, INTERRUPT_CONTENTS, PRODUCT, make
             for name, code in (
                 ("engacer-m1412-matching.msp", PRODUCT),
                 ("engacer-m1412-unrelated.msp", "{12345678-0000-0000-0000-123456789012}"),
             ):
                 sources[name] = out / name
-                make(sources[name], code)
+                contents = INTERRUPT_CONTENTS if args.interrupt_msp else CABINET_CONTENTS
+                make(sources[name], code, contents)
     else:
         source = ROOT / "third_party/7zip/7z2606-x64.msi"
         subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", SCRIPT], check=True,
@@ -334,11 +338,26 @@ def main():
                     before_apply = f.entries(guest)
                     pointer.desktop(12311, True)
                     assert f.entries(guest) == before_apply
-                    task(guest, pointer, 12003, timeout=600)
-                    after_apply = f.entries(guest)
-                    assert root + "/.EngacerMSI/{12345678-0000-0000-0000-123456789012}.msp" in after_apply
-                    assert after_apply[root + "/History.txt"] != before_apply[root + "/History.txt"]
-                    assert after_apply[root + "/7z.exe"] == before_apply[root + "/7z.exe"]
+                    if args.interrupt_msp:
+                        marker = len(guest.log())
+                        pointer.desktop(12003, True, settle=False)
+                        guest.wait("Staging verified patch replacements.", marker, 120)
+                        guest.qmp("stop")
+                        paused = f.entries(guest)
+                        assert root + "/.EngacerMSI/maintenance" in paused
+                        assert paused[root + "/History.txt"] == before_apply[root + "/History.txt"]
+                        assert paused[registration] == before_apply[registration]
+                        assert not any(path.endswith("}.msp") and path.startswith(root) for path in paused)
+                        try:
+                            guest.qmp("quit")
+                        except (EOFError, OSError):
+                            pass
+                    else:
+                        task(guest, pointer, 12003, timeout=600)
+                        after_apply = f.entries(guest)
+                        assert root + "/.EngacerMSI/{12345678-0000-0000-0000-123456789012}.msp" in after_apply
+                        assert after_apply[root + "/History.txt"] != before_apply[root + "/History.txt"]
+                        assert after_apply[root + "/7z.exe"] == before_apply[root + "/7z.exe"]
         else:
             assert PRODUCT + "/7z.exe" in installed
             assert PRODUCT + "/product.bin" in installed
@@ -354,12 +373,32 @@ def main():
         report["verified_original_patch_targets"] = 1
         report["prepared_patch_journal_replacements"] = 1
         if args.apply_msp_replacements:
-            from msp_metadata1412_fixture import CABINET_CONTENTS
+            from msp_metadata1412_fixture import CABINET_CONTENTS, INTERRUPT_CONTENTS
+            expected_contents = INTERRUPT_CONTENTS if args.interrupt_msp else CABINET_CONTENTS
+            if args.interrupt_msp:
+                retry = ui.guest(work / "retry-interrupted-patch", disk, media="installed",
+                                 ready="M7_DESKTOP_READY", ram=128)
+                ui.s.normal_boot(retry)
+                with retry as guest:
+                    pointer = ui.Pointer(guest)
+                    pointer.drain()
+                    c.key(guest, "esc")
+                    t.close_all(guest, pointer)
+                    t.launch(guest, pointer, "windows apps", 19)
+                    select_app(guest, pointer, root)
+                    marker = len(guest.log())
+                    choose("engacer-m1412-matching.msp")
+                    guest.wait("M8_JOB_FAILED", marker, 120)
+                    pointer.drain()
+                    pointer.desktop(12311, True)
+                    task(guest, pointer, 12003, timeout=600)
+                    assert not any(path.startswith(root + "/.EngacerMSI/maintenance") for path in f.entries(guest))
+                report["interrupted_msp_kept_original_and_retried_after_restart"] = True
             patch = root + "/.EngacerMSI/{12345678-0000-0000-0000-123456789012}.msp"
-            assert ui.s.s.document(disk, root + "/History.txt", 1024 * 1024) == CABINET_CONTENTS
+            assert ui.s.s.document(disk, root + "/History.txt", 4 * 1024 * 1024) == expected_contents
             cached_patch = ui.s.s.document(disk, patch, 1024 * 1024)
             assert hashlib.sha256(cached_patch).hexdigest() == downloads["engacer-m1412-matching.msp"]
-            report["published_patch_payload_sha256"] = hashlib.sha256(CABINET_CONTENTS).hexdigest()
+            report["published_patch_payload_sha256"] = hashlib.sha256(expected_contents).hexdigest()
             report["published_patch_cache_sha256"] = hashlib.sha256(cached_patch).hexdigest()
             before_journal = ui.s.s.document(disk, registration, 1024 * 1024)
             original_exe = ui.s.s.document(disk, root + "/7z.exe", 1024 * 1024)
@@ -381,7 +420,7 @@ def main():
                 select_app(guest, pointer, root)
                 pointer.desktop(12302, True)
                 task(guest, pointer, 12003, timeout=600)
-            assert ui.s.s.document(disk, root + "/History.txt", 1024 * 1024) == CABINET_CONTENTS
+            assert ui.s.s.document(disk, root + "/History.txt", 4 * 1024 * 1024) == expected_contents
             assert ui.s.s.document(disk, root + "/7z.exe", 1024 * 1024) == original_exe
             assert ui.s.s.document(disk, registration, 1024 * 1024) == before_journal
             assert ui.s.s.document(disk, patch, 1024 * 1024) == cached_patch
