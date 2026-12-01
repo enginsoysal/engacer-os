@@ -32,6 +32,10 @@ typedef struct {
     char original_code[39], updated_code[39], upgrade_code[39];
     unsigned original_version[3], updated_version[3];
 } msi8_transform_revision1412;
+typedef struct {
+    const char *product, *upgrade;
+    unsigned version[3], language;
+} msi8_transform_target1412;
 static uint8_t *summary_data;
 static unsigned summary_size;
 #define alloc8 malloc
@@ -112,6 +116,17 @@ int main(int argc, char **argv) {
             entries[5][80] = 0;
             assert(msi8_patch_transforms1412(transforms, 2, &count) == 13 && !count);
         }
+        return 0;
+    }
+    if (argc == 4 && !strcmp(argv[3], "--match")) {
+        const msi8_transform_target1412 target = {
+            "{23170F69-40C1-2702-2606-000001000000}",
+            "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}", {26, 6, 0}, 1033
+        };
+        unsigned errors = 0;
+        unsigned status = transform_match1412(bytes, size, &target, &errors);
+        assert(status == strtoul(argv[2], NULL, 10));
+        assert(errors == (status ? 0u : 2u));
         return 0;
     }
     if (argc == 4 && !strcmp(argv[3], "--revision")) {
@@ -203,3 +218,31 @@ with TemporaryDirectory() as work:
                                     codepage, property_id=9))
         subprocess.run([str(binary), str(fixture), str(expected), "--revision"], check=True)
     print("MSP transform revision passed for version tuples and product identity")
+
+    def validation_summary(flags, original, language):
+        header = summary("x64;1033")[:48]
+        values = [struct.pack("<II", 2, 1252)]
+        for text in (f"x64;{language}", f"{product}{original};{product}26.7.0;{other}"):
+            encoded = (text + "\0").encode("ascii")
+            values.append(struct.pack("<II", 30, len(encoded)) + encoded + bytes(-len(encoded) % 4))
+        values.append(struct.pack("<II", 3, (flags << 16) | 2))
+        offset = 40
+        catalog = b""
+        for key, value in zip((1, 7, 9, 16), values):
+            catalog += struct.pack("<II", key, offset)
+            offset += len(value)
+        return header + struct.pack("<II", offset, 4) + catalog + b"".join(values)
+
+    for flags, base_version, language, expected in [
+        (0x923, "26.6.0", "1033", 0),
+        (0x923, "26.6.0", "1043", 1642),
+        (0x923, "26.6.1", "1033", 1642),
+        (0x063, "26.6.1", "1033", 0),
+        (0x423, "26.6.1", "1033", 1642),
+        (0x113, "26.6.9", "1033", 0),
+        (0x123, "26.6.9", "1033", 1642),
+        (0x163, "26.6.1", "1033", 50),
+    ]:
+        fixture.write_bytes(validation_summary(flags, base_version, language))
+        subprocess.run([str(binary), str(fixture), str(expected), "--match"], check=True)
+    print("MSP transform validation passed for version and language conditions")

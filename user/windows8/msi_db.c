@@ -97,8 +97,9 @@ static unsigned template_character1412(const uint8_t *text,unsigned width,unsign
 }
 /* SummaryInformation string properties share the section code page. */
 typedef struct {const uint8_t *text;unsigned width,length;} summary_string1412;
-static unsigned summary_string_read1412(const uint8_t *data,unsigned bytes,unsigned property,
-                                        summary_string1412 *out){
+static unsigned summary_value1412(const uint8_t *data,unsigned bytes,unsigned property,
+                                        unsigned expected_type, const uint8_t **out,
+                                        unsigned *available,unsigned *page){
  static const uint8_t format[]={0xe0,0x85,0x9f,0xf2,0xf9,0x4f,0x68,0x10,0xab,0x91,0x08,0x00,0x2b,0x27,0xb3,0xd9};
  if(!data||bytes<48||u16db8(data)!=0xfffe||u16db8(data+2)>1||
     u32db8(data+24)!=1||memcmp(data+28,format,sizeof(format)))return 13;
@@ -117,20 +118,32 @@ static unsigned summary_string_read1412(const uint8_t *data,unsigned bytes,unsig
    if(!codepage)return 13;
   }
   if(id==property){
-   if(value||offset>size-8||u32db8(set+offset)!=30)return 13;
+   if(value||offset>size-8||u32db8(set+offset)!=expected_type)return 13;
    value=offset;
   }
  }
- if(!value||!codepage)return 13;
+ if(!value||(page&&!codepage))return 13;
  unsigned limit=size;
  for(unsigned i=0;i<count;++i){
   unsigned id=u32db8(set+8+8*i),offset=u32db8(set+12+8*i);
   if(id!=property&&offset==value)return 13;
   if(offset>value&&offset<limit)limit=offset;
  }
- unsigned width=codepage==1200?2:1,characters=u32db8(set+value+4);
- if(limit-value<8||characters<width||characters>limit-value-8||characters%width)return 13;
- const uint8_t *text=set+value+8;
+ if(limit-value<8)return 13;
+ *out=set+value+4;
+ *available=limit-value-4;
+ if(page)*page=codepage;
+ return 0;
+}
+static unsigned summary_string_read1412(const uint8_t *data,unsigned bytes,unsigned property,
+                                        summary_string1412 *out){
+ const uint8_t *value=0;
+ unsigned available=0,codepage=0;
+ unsigned status=summary_value1412(data,bytes,property,30,&value,&available,&codepage);
+ if(status)return status;
+ unsigned width=codepage==1200?2:1,characters=u32db8(value);
+ if(characters<width||characters>available-4||characters%width)return 13;
+ const uint8_t *text=value+4;
  unsigned length=characters/width;
  if(template_character1412(text,width,length-1))return 13;
  *out=(summary_string1412){text,width,length};
@@ -302,6 +315,77 @@ unsigned msi8_read_transform_revision1412(const char *name,msi8_transform_revisi
  if(!installer_storage_class1412(entry,0x82))return 13;
  msi8_blob summary=msi8_substorage_stream1412(name,"\005SummaryInformation",0);
  unsigned status=transform_revision1412(summary.data,summary.size,out);
+ if(summary.data)free8(summary.data);
+ return status;
+}
+static unsigned guid_equal1412(const char *left,const char *right){
+ if(!win_product_guid147(left,0)||!win_product_guid147(right,0))return 0;
+ for(unsigned i=0;i<38;++i)if((left[i]|32)!=(right[i]|32))return 0;
+ return 1;
+}
+static unsigned transform_language1412(const uint8_t *data,unsigned bytes,unsigned language){
+ summary_string1412 property;
+ unsigned status=summary_string_read1412(data,bytes,7,&property);
+ if(status)return status;
+ unsigned at=0;
+ while(revision_char1412(&property,at)&&revision_char1412(&property,at)!=';')++at;
+ if(revision_char1412(&property,at++)!=';')return 13;
+ unsigned parsed=0,start=at,c;
+ while((c=revision_char1412(&property,at))>='0'&&c<='9'){
+  parsed=parsed*10+c-'0';
+  if(parsed>65535)return 13;
+  ++at;
+ }
+ if(at!=property.length-1||at==start)return 13;
+ return parsed==language?0:1642;
+}
+static unsigned transform_match1412(const uint8_t *data,unsigned bytes,
+                                     const msi8_transform_target1412 *target,unsigned *errors){
+ const uint8_t *value=0;
+ unsigned available=0;
+ unsigned status=summary_value1412(data,bytes,16,3,&value,&available,0);
+ if(status)return status;
+ unsigned flags=u32db8(value)>>16;
+ unsigned precision=flags&0x38,relation=flags&0x7c0;
+ if((flags&~0xffbu)||(precision&(precision-1))||(relation&(relation-1))||
+    (relation&&!precision))return 50;
+ msi8_transform_revision1412 revision;
+ status=transform_revision1412(data,bytes,&revision);
+ if(status)return status;
+ if((flags&2)&&!guid_equal1412(target->product,revision.original_code))return 1642;
+ if((flags&0x800)&&!guid_equal1412(target->upgrade,revision.upgrade_code))return 1642;
+ if(flags&1){
+  status=transform_language1412(data,bytes,target->language);
+  if(status)return status;
+ }
+ unsigned parts=precision==0x20?3:precision==0x10?2:precision==8?1:0;
+ int order=0;
+ for(unsigned i=0;i<parts;++i){
+  if(target->version[i]==revision.original_version[i])continue;
+  order=target->version[i]<revision.original_version[i]?-1:1;
+  break;
+ }
+ if(parts){
+  switch(relation){
+   case 0x40: if(order>=0)return 1642;break;
+   case 0x80: if(order>0)return 1642;break;
+   case 0x200: if(order<0)return 1642;break;
+   case 0x400: if(order<=0)return 1642;break;
+   default: if(order)return 1642;break;
+  }
+ }
+ *errors=u32db8(value)&0xffff;
+ return 0;
+}
+unsigned msi8_match_transform1412(const char *name,const msi8_transform_target1412 *target,unsigned *errors){
+ if(!name||!target||!errors)return 87;
+ *errors=0;
+ const uint8_t *entry=storage_entry8(root_entries8,name,1,0);
+ if(!installer_storage_class1412(entry,0x82))return 13;
+ uint8_t *index=storage_index8(entry);
+ msi8_blob summary=storage_stream8(index,"\005SummaryInformation",0);
+ free8(index);
+ unsigned status=transform_match1412(summary.data,summary.size,target,errors);
  if(summary.data)free8(summary.data);
  return status;
 }
