@@ -1,5 +1,13 @@
 #include "pa19-patch1412.h"
 
+#include <stddef.h>
+#include <mspack.h>
+#include <lzx.h>
+
+void *alloc8(size_t bytes);
+void free8(void *allocation);
+void *memcpy(void *target, const void *source, size_t bytes);
+
 #define PA19_FILE_MAX1412 (32u * 1024u * 1024u)
 #define PA19_NO_REBASE1412 0x00040000u
 #define PA19_TIMESTAMP1412 0x00800000u
@@ -86,4 +94,88 @@ unsigned pa19_read1412(const uint8_t *data, unsigned bytes, pa19_patch1412 *out)
     patch.stream_bytes = (uint32_t)stream_bytes;
     *out = patch;
     return 0;
+}
+
+typedef struct {
+    const uint8_t *bytes;
+    unsigned size, offset;
+} pa19_input1412;
+
+typedef struct {
+    uint8_t *bytes;
+    unsigned capacity, offset;
+} pa19_output1412;
+
+static int read_delta1412(struct mspack_file *file, void *target, int bytes) {
+    pa19_input1412 *input = (void *)file;
+    if (bytes < 0) return -1;
+    unsigned count = (unsigned)bytes;
+    if (count > input->size - input->offset) count = input->size - input->offset;
+    if (count) memcpy(target, input->bytes + input->offset, count);
+    input->offset += count;
+    return (int)count;
+}
+
+static int write_delta1412(struct mspack_file *file, void *source, int bytes) {
+    pa19_output1412 *output = (void *)file;
+    if (bytes < 0 || (unsigned)bytes > output->capacity - output->offset) return -1;
+    if (bytes) memcpy(output->bytes + output->offset, source, (unsigned)bytes);
+    output->offset += (unsigned)bytes;
+    return bytes;
+}
+
+static void *allocate_delta1412(struct mspack_system *system, size_t bytes) {
+    (void)system;
+    return alloc8(bytes);
+}
+
+static void copy_delta1412(void *source, void *target, size_t bytes) {
+    memcpy(target, source, bytes);
+}
+
+static unsigned pa19_frames1412(const uint8_t *data, unsigned bytes, unsigned target_bytes) {
+    unsigned frames = (target_bytes + 32767u) / 32768u;
+    unsigned at = 0;
+    for (unsigned frame = 0; frame < frames; ++frame) {
+        if (bytes - at < 2) return 13;
+        unsigned packed = data[at] | ((unsigned)data[at + 1] << 8);
+        at += 2;
+        if (!packed || packed > bytes - at) return 13;
+        at += packed;
+    }
+    return at == bytes ? 0 : 13;
+}
+
+unsigned pa19_decode1412(const uint8_t *delta, unsigned delta_bytes, const uint8_t *base,
+                         unsigned base_bytes, uint8_t *target, unsigned target_bytes) {
+    pa19_patch1412 patch;
+    unsigned status = pa19_read1412(delta, delta_bytes, &patch);
+    if (status) return status;
+    if ((!base && base_bytes) || (!target && target_bytes) || patch.base_bytes != base_bytes ||
+        patch.target_bytes != target_bytes || pa19_crc1412(base, base_bytes) != patch.base_crc) return 13;
+    if (!patch.stream_bytes) {
+        if (base_bytes) memcpy(target, base, base_bytes);
+    } else {
+        const uint8_t *stream = delta + patch.stream_offset;
+        status = pa19_frames1412(stream, patch.stream_bytes, target_bytes);
+        if (status) return status;
+        unsigned bits = 17, max_bits = patch.large_window ? 25 : 23;
+        uint64_t required = ((base_bytes + 32767u) & ~UINT64_C(32767)) + target_bytes;
+        while (bits < max_bits && (UINT64_C(1) << bits) < required) ++bits;
+        if ((UINT64_C(1) << bits) < base_bytes) return 50;
+        pa19_input1412 input = {stream, patch.stream_bytes, 0}, reference = {base, base_bytes, 0};
+        pa19_output1412 output = {target, target_bytes, 0};
+        struct mspack_system system = {
+            .read = read_delta1412, .write = write_delta1412,
+            .alloc = allocate_delta1412, .free = free8, .copy = copy_delta1412,
+        };
+        struct lzxd_stream *decoder = lzxd_init(&system, (void *)&input, (void *)&output,
+                                               (int)bits, 0, 4096, target_bytes, 1);
+        if (!decoder) return 8;
+        int result = lzxd_set_reference_data(decoder, &system, (void *)&reference, base_bytes);
+        if (!result) result = lzxd_decompress(decoder, target_bytes);
+        lzxd_free(decoder);
+        if (result || output.offset != target_bytes) return 13;
+    }
+    return pa19_crc1412(target, target_bytes) == patch.target_crc ? 0 : 13;
 }

@@ -18,9 +18,19 @@ class Patch(ctypes.Structure):
 with TemporaryDirectory() as work:
     folder = Path(work)
     dll = folder / "pa19.dll"
+    adapter = folder / "allocator.c"
+    adapter.write_text(
+        "#include <stddef.h>\nvoid *malloc(size_t);\nvoid free(void *);\nvoid *alloc8(size_t n) { return malloc(n); }\n"
+        "void free8(void *p) { free(p); }\n", encoding="ascii",
+    )
     subprocess.run(
         ["clang", "-std=c17", "-Wall", "-Wextra", "-Werror", "-shared",
-         str(ROOT / "user/windows8/pa19-patch1412.c"), "-Wl,/export:pa19_read1412", "-o", str(dll)],
+         "-DMSPACK_NO_DEFAULT_SYSTEM", "-DSIZEOF_OFF_T=8", "-DDEBUG=0",
+         "-I", str(ROOT / "third_party/libmspack-port"),
+         "-I", str(ROOT / "third_party/libmspack"),
+         str(ROOT / "user/windows8/pa19-patch1412.c"),
+         str(ROOT / "third_party/libmspack/lzxd.c"), str(adapter),
+         "-Wl,/export:pa19_read1412,/export:pa19_decode1412", "-o", str(dll)],
         check=True,
     )
     library = ctypes.CDLL(str(dll))
@@ -50,7 +60,16 @@ with TemporaryDirectory() as work:
         assert read(raw, count, ctypes.byref(patch)) != 0
     damaged = raw[:-1] + bytes([raw[-1] ^ 1])
     assert read(damaged, len(damaged), ctypes.byref(patch)) == 13
-    print("PA19 header and CRC agree with the Windows PatchAPI round trip.")
+    decode = library.pa19_decode1412
+    decode.argtypes = [ctypes.c_char_p, ctypes.c_uint, ctypes.c_char_p,
+                       ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint]
+    target = ctypes.create_string_buffer(len(updated))
+    status = decode(raw, len(raw), original, len(original), target, len(updated))
+    assert status == 0, status
+    assert target.raw == updated
+    assert decode(raw, len(raw), b"X" + original[1:], len(original), target, len(updated)) == 13
+    print("PA19 metadata and reconstructed bytes agree with the Windows PatchAPI round trip.")
+    del decode
 
     del read
     ctypes.windll.kernel32.FreeLibrary(ctypes.c_void_p(library._handle))

@@ -10,4 +10,5 @@ typedef struct {
 
 /* Read a complete single-base PA19 delta for byte-exact reconstruction. */
 unsigned pa19_read1412(const uint8_t *, unsigned, pa19_patch1412 *);
+unsigned pa19_decode1412(const uint8_t*,unsigned,const uint8_t*,unsigned,uint8_t*,unsigned);
 #endif
