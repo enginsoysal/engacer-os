@@ -419,7 +419,37 @@ def main():
                 t.launch(guest, pointer, "windows apps", 19)
                 select_app(guest, pointer, root)
                 pointer.desktop(12302, True)
-                task(guest, pointer, 12003, timeout=600)
+                if args.interrupt_msp:
+                    before_repair = f.entries(guest)
+                    marker = len(guest.log())
+                    pointer.desktop(12003, True, settle=False)
+                    guest.wait("Staging repair from the saved patch.", marker, 120)
+                    guest.qmp("stop")
+                    paused = f.entries(guest)
+                    assert root + "/.EngacerMSI/maintenance" in paused
+                    for target in (root + "/History.txt", root + "/7z.exe", registration, patch):
+                        assert paused[target] == before_repair[target]
+                    try:
+                        guest.qmp("quit")
+                    except (EOFError, OSError):
+                        pass
+                else:
+                    task(guest, pointer, 12003, timeout=600)
+            if args.interrupt_msp:
+                retry = ui.guest(work / "retry-interrupted-patch-repair", disk, media="installed",
+                                 ready="M7_DESKTOP_READY", ram=128)
+                ui.s.normal_boot(retry)
+                with retry as guest:
+                    pointer = ui.Pointer(guest)
+                    pointer.drain()
+                    c.key(guest, "esc")
+                    t.close_all(guest, pointer)
+                    t.launch(guest, pointer, "windows apps", 19)
+                    select_app(guest, pointer, root)
+                    pointer.desktop(12302, True)
+                    task(guest, pointer, 12003, timeout=600)
+                    assert not any(path.startswith(root + "/.EngacerMSI/maintenance") for path in f.entries(guest))
+                report["interrupted_msp_repair_retried_after_restart"] = True
             assert ui.s.s.document(disk, root + "/History.txt", 4 * 1024 * 1024) == expected_contents
             assert ui.s.s.document(disk, root + "/7z.exe", 1024 * 1024) == original_exe
             assert ui.s.s.document(disk, registration, 1024 * 1024) == before_journal

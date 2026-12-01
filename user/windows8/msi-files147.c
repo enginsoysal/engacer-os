@@ -325,9 +325,13 @@ unsigned msif_repair_patch_files1412(const cab147_archive *archive,const win_tx_
   if(clear<0)status=(unsigned)-clear;
   else if(sys8(W8_SYS_INFO,3,0,0,0,0)<required)status=112;
   else{
-   patch_stage1412 work={.archive=archive,.files=staged,.stage=stage};
-   unsigned walk=cab147_walk(archive,patch_stage_sink1412,&work);
-   status=work.status?work.status:walk?13:0;
+   status=msif_directory147(stage);
+   if(!status){
+    progress8(25,"Staging repair from the saved patch.");
+    patch_stage1412 work={.archive=archive,.files=staged,.stage=stage};
+    unsigned walk=cab147_walk(archive,patch_stage_sink1412,&work);
+    status=work.status?work.status:walk?13:0;
+   }
    if(!status){
     int64_t published=(int64_t)sys8(W8_SYS_MAINTAIN1410,2,0,0,0,0);
     if(published<0)status=(unsigned)-published;
