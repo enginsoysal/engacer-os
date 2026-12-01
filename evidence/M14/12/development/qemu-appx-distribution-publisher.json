@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "build_id": "3693d5d3a534f731ab741cc2b1a0c932",
+  "source_commit": "b3b9ca8c4650fe926bb4e5ce257008bc093c8617",
+  "iso_sha256": "f1f2b177982d3af4db33eec7dd6b9994822c2cb076d770d5a3acbe263c267149",
+  "clone": {
+    "source_sha256": "e62b95476437b20b03cb7c36228a8fe8cb675cd15d80fd773f066eb8012b57f5",
+    "clone_sha256": "e62b95476437b20b03cb7c36228a8fe8cb675cd15d80fd773f066eb8012b57f5",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "46b994f0eef69e39eb97d0222f277decb031c40116481f50735916bad0bd1a63",
+    "changed.appx": "786279f5aa86620ddd289aec4ff4f5b6304902d40fa0f22cd58f300d26893d4a",
+    "signed.msix": "73952c97a80dc1416ac798b930a973102e9743de091d0c7bc57a59a4c72da1c3",
+    "bad-signature.appx": "2e4e28869131ae0e2e3091920fe3435e7b9bcc0d1d82d4a72ac31deececb8f2b",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629"
+  ]
+}
