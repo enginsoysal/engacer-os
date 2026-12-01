@@ -25,5 +25,6 @@ typedef struct {uint64_t magic;uint32_t schema,bytes,state,nonce;uint8_t source_
 _Static_assert(offsetof(exe_record148,checksum)==56&&offsetof(exe_record148,install_generation)==2424&&sizeof(exe_record148)==2456,"EXE record must retain a checked single-page schema");
 #ifndef W8_USER
 unsigned w8_exe_record148(const char*,exe_record148*);
+unsigned w8_exe_finish_removal148(const char*);
 #endif
 #endif
