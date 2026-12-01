@@ -1,4 +1,5 @@
 """Exercise identical DLL, registry and temporary names in two installed bundles."""
+import argparse
 import ctypes
 import hashlib
 import json
@@ -20,8 +21,13 @@ PACKAGE = "npp.8.9.9.1.Installer.x64.msi"
 
 
 def main():
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE10"),
-                             ("m14stage7", "m14stage10")]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
+    number = parser.parse_args().stage
+    stage_name = f"stage{number}"
+    stage = ROOT / "build/m14-native" / stage_name
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
+                             ("m14stage7", f"m14{stage_name}")]
     loader = replay7.ReplayLoader()
     sys.meta_path.insert(0, loader)
     try:
@@ -29,14 +35,14 @@ def main():
         from fixture1 import library
 
         meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
-        base = json.loads((ROOT / "build/m14-native/stage10/compact/results.json").read_text(encoding="utf-8"))
+        base = json.loads((stage / "compact/results.json").read_text(encoding="utf-8"))
         assert base["passed"] and base["build_id"] == meta["build_id"]
         home = Path(os.environ["LOCALAPPDATA"])
-        source = home / "EngineOS/Tests/M6/m141-stage10-compact" / base["owned_fixture"] / "owned.img"
-        work, disk, _ = clone(ui, source, "m1410-private-ab")
+        source = home / f"EngineOS/Tests/M6/m141-{stage_name}-compact" / base["owned_fixture"] / "owned.img"
+        work, disk, _ = clone(ui, source, f"m14{number}-private-ab")
         package = (home / "EngacerOS/Research/M14/0" / PACKAGE).read_bytes()
         download = "/Users/Owner/Downloads/" + PACKAGE
-        out = ROOT / "build/m14-native/stage10/private-ab"
+        out = stage / "private-ab"
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         disk_lib = library()

@@ -1,4 +1,5 @@
 """Native installed two-app lifecycle with a migrated neighboring MSI bundle."""
+import argparse
 import ctypes
 import hashlib
 import json
@@ -19,15 +20,19 @@ VERSION = b"26.07.00.0"
 
 
 def main():
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE10"),
-                             ("m14stage7", "m14stage10")]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
+    number = parser.parse_args().stage
+    stage_name = f"stage{number}"
+    stage = ROOT / "build/m14-native" / stage_name
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
+                             ("m14stage7", f"m14{stage_name}")]
     loader = replay7.ReplayLoader()
     sys.meta_path.insert(0, loader)
     try:
         from window144_native import ui, c, f, t, clone, StoppedDisk, task
         from fixture1 import library
 
-        stage = ROOT / "build/m14-native/stage10"
         out = stage / "app-lifecycle"
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
@@ -35,8 +40,8 @@ def main():
         base = json.loads((stage / "compact/results.json").read_text())
         assert base["passed"] and base["build_id"] == meta["build_id"]
         home = Path(os.environ["LOCALAPPDATA"])
-        blank = home / "EngineOS/Tests/M6/m141-stage10-compact" / base["owned_fixture"] / "owned.img"
-        work, disk, copied = clone(ui, blank, "m1410-lifecycle")
+        blank = home / f"EngineOS/Tests/M6/m141-{stage_name}-compact" / base["owned_fixture"] / "owned.img"
+        work, disk, copied = clone(ui, blank, f"m14{number}-lifecycle")
         lib = library(["remove"])
         source = (home / "EngacerOS/Research/M14/0" / PACKAGE).read_bytes()
         package_spec = subprocess.check_output(["pwsh", "-NoProfile", "-File",

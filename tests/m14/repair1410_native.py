@@ -1,4 +1,5 @@
 """Repair a damaged MSI application while its neighboring bundle keeps working."""
+import argparse
 import ctypes
 import hashlib
 import json
@@ -15,23 +16,27 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE10"),
-                             ("m14stage7", "m14stage10")]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
+    number = parser.parse_args().stage
+    stage_name = f"stage{number}"
+    stage = ROOT / "build/m14-native" / stage_name
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
+                             ("m14stage7", f"m14{stage_name}")]
     loader = replay7.ReplayLoader()
     sys.meta_path.insert(0, loader)
     try:
         from window144_native import ui, c, f, t, clone, StoppedDisk, task
         from fixture1 import library
 
-        stage = ROOT / "build/m14-native/stage10"
         out = stage / "repair"
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         meta = json.loads(ui.manifest_path12().read_text())
         base = json.loads((stage / "private-ab/results.json").read_text())
         assert base["passed"] and base["build_id"] == meta["build_id"]
-        disk = Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m1410-private-ab" / base["owned_fixture"] / "owned.img"
-        work, disk, _ = clone(ui, disk, "m1410-repair-ab")
+        disk = Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m14{number}-private-ab" / base["owned_fixture"] / "owned.img"
+        work, disk, _ = clone(ui, disk, f"m14{number}-repair-ab")
         lib = library(["remove"])
         report = {"passed": False, "build_id": meta["build_id"], "source_commit": meta["source_commit"],
                   "owned_fixture": work.name}
