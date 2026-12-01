@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "build_id": "6a688220f845df16b1d341388defc585",
+  "source_commit": "5e1365449aad5ab8a58c332e208e00c049b589b8",
+  "iso_sha256": "6e744749d0e343247a2a685c6bb707f980c711df5cf4d1675ae9fc156df41cf9",
+  "clone": {
+    "source_sha256": "6ce4902cf21833b7d21ba21fce3c641b69d227c834de21b5ff4dd3703f74d9d2",
+    "clone_sha256": "6ce4902cf21833b7d21ba21fce3c641b69d227c834de21b5ff4dd3703f74d9d2",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "7z2606-x64.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "engacer-m1412-matching.msp": "15a4488258a577e6e98630544511af15f332e4ae4859a12036cc84ae7680b6e5",
+    "engacer-m1412-unrelated.msp": "96b56a13fd53dd234dcb7e55b6fc330be4a2d3a7aac7f2689a3cafc1f15accef"
+  },
+  "review_kept_disk_entries": true,
+  "patch_matching_and_unrelated_unchanged": true,
+  "staged_patch_property_version": "26.7.0",
+  "product_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+  "cached_source_matches": true,
+  "registration_sha256": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+  "scope": "Native QEMU review overlays an authored synthetic MSP Property row on the installed 7-Zip MSI table in memory and verifies unchanged disk entries.",
+  "qemu_boot": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "6a688220f845df16b1d341388defc585",
+    "iso_sha256": "6e744749d0e343247a2a685c6bb707f980c711df5cf4d1675ae9fc156df41cf9",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "54d2a066069841e581aedf43f9521499",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17668,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  }
+}
