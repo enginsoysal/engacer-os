@@ -22,6 +22,7 @@ runner = r'''
 #include <engine/winproduct147.h>
 '''
 fixture_directory = r'''
+#define ENGINE_MSI_PATCH1412
 #define FREE8 UINT32_MAX
 static uint8_t entries[7][128], membership[1];
 static uint8_t *directory8 = entries[0], *root_entries8 = membership;

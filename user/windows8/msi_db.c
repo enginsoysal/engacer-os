@@ -83,6 +83,7 @@ static msi8_blob storage_stream8(const uint8_t *index,const char *name,unsigned 
 msi8_blob msi8_stream(const char *name,unsigned table){
  return storage_stream8(root_entries8,name,table);
 }
+#ifdef ENGINE_MSI_PATCH1412
 msi8_blob msi8_substorage_stream1412(const char *storage,const char *name,unsigned table){
  const uint8_t *entry=storage_entry8(root_entries8,storage,1,0);
  if(!entry)return (msi8_blob){0,0};
@@ -92,6 +93,7 @@ msi8_blob msi8_substorage_stream1412(const char *storage,const char *name,unsign
  return contents;
 }
 
+#endif
 static unsigned template_character1412(const uint8_t *text,unsigned width,unsigned index){
  return width==2?u16db8(text+index*2):text[index];
 }
@@ -167,6 +169,13 @@ static unsigned template_x641412(const uint8_t *data,unsigned bytes){
  while(i+1<length&&template_character1412(text,width,i)==' ')++i;
  return template_character1412(text,width,i)==';'?0:1633;
 }
+unsigned msi8_package_x641412(void){
+ msi8_blob summary=msi8_stream("\005SummaryInformation",0);
+ unsigned status=template_x641412(summary.data,summary.size);
+ if(summary.data)free8(summary.data);
+ return status;
+}
+#ifdef ENGINE_MSI_PATCH1412
 /* PID_TEMPLATE in an MSP lists candidate product codes. Transform-level
  * version and language checks are separate from this preliminary filter. */
 static unsigned patch_target1412(const uint8_t *data,unsigned bytes,const char *product){
@@ -194,12 +203,6 @@ static unsigned patch_target1412(const uint8_t *data,unsigned bytes,const char *
   }
  }
  return matched?0:1642;
-}
-unsigned msi8_package_x641412(void){
- msi8_blob summary=msi8_stream("\005SummaryInformation",0);
- unsigned status=template_x641412(summary.data,summary.size);
- if(summary.data)free8(summary.data);
- return status;
 }
 static unsigned installer_storage_class1412(const uint8_t *entry,unsigned kind){
  static const uint8_t suffix[]={0x10,0x0c,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
@@ -410,6 +413,7 @@ unsigned msi8_patch_pair1412(const msi8_transform1412 *transforms,unsigned count
  *pair=found;
  return 0;
 }
+#endif
 static unsigned column_width8(unsigned type){if(type&0x800)return 2;unsigned width=type&255;require8(width==2||width==4,"MSI column type is unsupported.");return width;}
 static unsigned value8(const msi8_table*t,unsigned row,unsigned column){
  require8(row<t->rows&&column<t->columns,"MSI table access is outside its bounds.");unsigned offset=0;
