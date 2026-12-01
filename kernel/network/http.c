@@ -55,6 +55,16 @@ static unsigned line(http7_response *r){
  }
  return 0;
 }
+static unsigned ignorable_header(http7_response *r){
+ if(r->state!=HTTP7_HEADERS&&r->state!=HTTP7_TRAILERS)return 0;
+ unsigned colon=0;
+ while(colon<r->line_size&&token((uint8_t)r->line[colon]))++colon;
+ if(!colon||colon==r->line_size||r->line[colon]!=':')return 0;
+ r->line[colon]=0;
+ const char *name=r->line;
+ return !equal(name,"content-length")&&!equal(name,"transfer-encoding")&&
+        !equal(name,"content-encoding")&&!equal(name,"content-type")&&!equal(name,"location");
+}
 unsigned http7_feed(http7_response *r,const void *input,unsigned bytes,http7_sink sink,void *context){
  if(!r||(!input&&bytes))return 1;const uint8_t *data=input;
  while(bytes){
@@ -74,10 +84,15 @@ unsigned http7_feed(http7_response *r,const void *input,unsigned bytes,http7_sin
   if(r->state!=HTTP7_CHUNK_SIZE&&++r->header_bytes>16384)goto fail;
   if(r->cr){
    if(c!='\n')goto fail;r->cr=0;r->line[r->line_size]=0;
-   if(line(r))goto fail;r->line_size=0;continue;
+   if(!r->ignored_header&&line(r))goto fail;r->ignored_header=0;r->line_size=0;continue;
   }
   if(c=='\r'){r->cr=1;continue;}
-  if(c=='\n'||(!c)||(c<32&&c!='\t')||c==127||r->line_size>=sizeof(r->line)-1)goto fail;
+  if(c=='\n'||(!c)||(c<32&&c!='\t')||c==127)goto fail;
+  if(r->ignored_header)continue;
+  if(r->line_size>=sizeof(r->line)-1){
+   if(!ignorable_header(r))goto fail;
+   r->ignored_header=1;continue;
+  }
   r->line[r->line_size++]=(char)c;
  }
  return 0;
