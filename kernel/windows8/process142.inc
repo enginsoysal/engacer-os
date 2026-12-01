@@ -302,9 +302,41 @@ static int64_t process_service_take_control1411(void){
  return pending;
 }
 #endif
+#ifdef ENGINE_M14
+static unsigned bootstrap_msi_scope1412(const w8_process_request *process){
+ const private_space142 *space=spaces142[active_space142];
+ if(!app_context_current1410(space)||space->compat_x86||space->exe_context148||
+    !app_temp_enabled1410()||!space->app_generation1410||
+    !win_product_root147(input8.product_root))return 5;
+ uint64_t generation;
+ if(app_generation1410(input8.product_root,0,&generation)||generation!=space->app_generation1410)
+  return 5;
+ win_msi_command1412 command;
+ if(!win_msi_install_command1412(process->command,sizeof(process->command),&command))return 87;
+ char temporary[256],cwd[256];
+ app_work_root1411("Temp/",temporary);
+ path_context143 context={input8.user_root,input8.product_root,input8.windows_root,
+                          m6_volume()->entries,V6_ENTRIES};
+ unsigned status=path_user_alias143(&context,cwd,sizeof(cwd));
+ if(!status)status=path_append143(cwd,"\\AppData\\Temp",sizeof(cwd));
+ w8_path_result143 path;
+ if(!status)status=path_policy_with_temp1410(&context,command.package,cwd,0,&path,temporary,0,0);
+ if(status)return status;
+ if(!prefix8(path.native,temporary)||equal8(path.native,temporary)||!path8(path.native,0))return 5;
+ const v6_entry *package=find8(path.native);
+ if(!package||package->kind!=1)return 2;
+ if(!package->size||package->size>WIN_MSI_SOURCE_MAX1412)return 1816;
+ /* The scope check supplies no authority to open or apply the package. */
+ return 50;
+}
+#endif
 static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service){
  w8_process_request request;w8_process_result result={0};if(user8(request_address,&request,sizeof(request),0)||user8(result_address,&result,sizeof(result),1))return -87;
  if(!terminated142(request.source,sizeof(request.source))||!terminated142(request.command,sizeof(request.command))||!terminated142(request.directory,sizeof(request.directory))||(request.flags&~W8_CREATE_FLAGS147))return -87;
+#ifdef ENGINE_M14
+ if(equal8(request.source,"/System/Windows/Installer/msiexec.exe"))
+  return -(int64_t)(service?5:bootstrap_msi_scope1412(&request));
+#endif
  if(!path_content1410(request.source)||!path8(request.directory,0))return -5;const v6_entry*directory=find8(request.directory);if(!directory||directory->kind!=2)return -3;unsigned error=environment_validate143(&request);if(error)return -(int64_t)error;error=child_image142(request.source);
  unsigned compat_x86=0;
 #ifdef ENGINE_M14

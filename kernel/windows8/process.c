@@ -7,6 +7,7 @@
 #include <engine/winproduct147.h>
 #include <engine/wintxn147.h>
 #include <engine/winexe148.h>
+#include <engine/win-msi-command1412.h>
 #define ENGINE_EXE_BROKER148 1
 static unsigned installer_user_grant147(const char*,unsigned);
 static unsigned exe_user_grant148(const char*,unsigned);
