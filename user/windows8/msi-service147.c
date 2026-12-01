@@ -1,6 +1,7 @@
 /* Lazy native MSI entry: preview, fresh install, or cached-source ownership undo. */
 #include "msi-plan147.h"
 #include "msi_db.h"
+#include "cab147.h"
 #include "msi-install147.h"
 #include "msi-files147.h"
 #include "msi-remove147.h"
@@ -102,6 +103,41 @@ static unsigned patch_table_row1412(void *context,const msi8_transform_row1412 *
  if(!status)++staged->changes;
  return status;
 }
+static unsigned patch_media1412(const msi8_table *packages,const msi8_table *media){
+ if(!packages->rows)return 0;
+ if(packages->columns!=2||media->columns<4||
+    !equal8(packages->column[0].name,"PatchId")||!equal8(packages->column[1].name,"Media_")||
+    !equal8(media->column[0].name,"DiskId")||!equal8(media->column[3].name,"Cabinet")||
+    !(packages->column[0].type&0x800)||(packages->column[1].type&0x800)||
+    (media->column[0].type&0x800)||!(media->column[3].type&0x800))return 13;
+ char code[39];
+ unsigned status=msi8_patch_code1412(code);
+ if(status)return status;
+ unsigned matches=0;
+ int32_t disk=0;
+ for(unsigned row=0;row<packages->rows;++row){
+  if(case8(msi8_text(packages,row,0),code))continue;
+  disk=msi8_integer(packages,row,1);
+  ++matches;
+ }
+ if(matches!=1||disk<=0)return 13;
+ const char *cabinet=0;
+ for(unsigned row=0;row<media->rows;++row){
+  if(msi8_integer(media,row,0)!=disk)continue;
+  if(cabinet)return 13;
+  cabinet=msi8_text(media,row,3);
+ }
+ if(!cabinet||cabinet[0]!='#'||!cabinet[1])return 50;
+ msi8_blob file=msi8_stream(cabinet+1,0);
+ cab147_archive *archive=0;
+ unsigned opened=cab147_open(file,&archive);
+ if(!opened){
+  print8("MSP embedded cabinet members: ");number8(archive->count);print8("\n");
+  cab147_close(archive);
+ }
+ if(file.data)free8(file.data);
+ return opened==CAB147_MEMORY?8:opened?13:0;
+}
 static unsigned patch_match_open1412(void *context){
  patch_review_context1412 *review=context;
  const msi8_transform_target1412 *target=&review->target;
@@ -127,6 +163,7 @@ static unsigned patch_match_open1412(void *context){
    }
   }
  }
+ if(!status)status=patch_media1412(&review->tables[4].table,&review->tables[2].table);
  free8(transforms);
  return status;
 }

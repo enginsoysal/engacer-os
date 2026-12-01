@@ -258,6 +258,28 @@ unsigned msi8_patch_target1412(const char *product){
  if(summary.data)free8(summary.data);
  return status;
 }
+unsigned msi8_patch_code1412(char code[39]){
+ if(!code||!installer_storage_class1412(directory8,0x86))return 13;
+ msi8_blob summary=msi8_stream("\005SummaryInformation",0);
+ summary_string1412 property;
+ unsigned status=summary_string_read1412(summary.data,summary.size,9,&property);
+ if(!status){
+  unsigned length=property.length-1;
+  if(!length||length%38)status=13;
+  for(unsigned at=0;!status&&at<length;at+=38){
+   char item[39]={0};
+   for(unsigned i=0;i<38;++i){
+    unsigned c=template_character1412(property.text,property.width,at+i);
+    if(c>127){status=13;break;}
+    item[i]=(char)c;
+   }
+   if(!win_product_guid147(item,0))status=13;
+   if(!status&&!at)memcpy(code,item,sizeof(item));
+  }
+ }
+ if(summary.data)free8(summary.data);
+ return status;
+}
 unsigned msi8_patch_transforms1412(msi8_transform1412 *transforms,unsigned capacity,unsigned *count){
  if(!count)return 87;
  *count=0;

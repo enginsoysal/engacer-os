@@ -1,5 +1,6 @@
 """Construct compound MSP metadata fixtures without patch file payloads."""
 import struct
+import zlib
 from pathlib import Path
 
 FREE, END, FAT = 0xffffffff, 0xfffffffe, 0xfffffffd
@@ -33,18 +34,33 @@ def entry(name, kind, start=END, size=0, left=FREE, right=FREE, child=FREE, clas
     struct.pack_into("<IQ", result, 116, start, size)
     return result
 
+def cabinet():
+    member = b"_7z.exe\0"
+    contents = b"Engacer OS patch cabinet test data"
+    compressor = zlib.compressobj(wbits=-15)
+    payload = b"CK" + compressor.compress(contents) + compressor.flush()
+    data_offset = 44 + 16 + len(member)
+    total_bytes = data_offset + 8 + len(payload)
+    header = struct.pack("<4sIIIII2B5H", b"MSCF", 0, total_bytes, 0, 44, 0, 3, 1, 1, 1, 0, 0, 0)
+    folder = struct.pack("<IHH", data_offset, 1, 1)
+    file_record = struct.pack("<IIHHHH", len(contents), 0, 0, 0, 0, 0)
+    block = struct.pack("<IHH", 0, len(payload), len(contents))
+    return header + folder + file_record + member + block + payload
+
+
 def make(path, product):
     root_summary = summary({7: product, 8: ":T;:#T", 9: "{12345678-0000-0000-0000-123456789012}"})
     transform = summary({7: "x64;1033",
         9: f"{PRODUCT}26.6.0;{PRODUCT}26.7.0;{{12345678-0000-0000-0000-123456789012}}",
         16: 0x1220000})
     mini_stream, mini_fat, starts = bytearray(), [], []
-    strings = (b"ProductVersion", b"26.7.0", b"_7z.exe")
+    strings = (b"ProductVersion", b"26.7.0", b"_7z.exe", b"#PatchCab")
     string_pool = struct.pack("<I", 1252) + b"".join(struct.pack("<HH", len(text), 1) for text in strings)
     string_data = b"".join(strings)
     property_row = struct.pack("<3H", 2, 1, 2)
     file_row = struct.pack("<HHI", 8, 3, 0x80000000 + 574465)
-    media_row = struct.pack("<HHI", 2, 0x8001, 0x80000000 + 107)
+    media_row = struct.pack("<HHIH", 10, 0x8001, 0x80000000 + 107, 4)
+    patch_cabinet = cabinet()
     patch_id = b"{12345678-0000-0000-0000-123456789012}"
     companion_strings = (b"PatchPackage", b"PatchId", b"Media_", patch_id)
     companion_pool = struct.pack("<I", 1252) + b"".join(
@@ -56,7 +72,7 @@ def make(path, product):
     added_patch = struct.pack("<3H", 0x201, 4, 0x8001)
     for content in (root_summary, transform, transform, property_row, string_data, string_pool,
                     file_row, media_row, added_table, added_columns, added_patch,
-                    companion_data, companion_pool):
+                    companion_data, companion_pool, patch_cabinet):
         start = len(mini_fat)
         count = (len(content)+63)//64
         starts.append(start)
@@ -66,12 +82,12 @@ def make(path, product):
     header = bytearray(512)
     header[:8] = bytes.fromhex("d0cf11e0a1b11ae1")
     struct.pack_into("<HHHHH", header, 24, 0x3e, 3, 0xfffe, 9, 6)
-    struct.pack_into("<9I", header, 40, 0, 1, 0, 0, 4096, 4, 1, END, 0)
-    struct.pack_into("<109I", header, 76, 5, *([FREE]*108))
+    struct.pack_into("<9I", header, 40, 0, 1, 0, 0, 4096, 5, 1, END, 0)
+    struct.pack_into("<109I", header, 76, 6, *([FREE]*108))
     entries = [
-        entry("Root Entry",5,6,len(mini_stream),child=2,class_id=0x86),
-        entry("T",1,child=7,class_id=0x82,color=0),
-        entry("#T",1,left=1,right=3,child=14,class_id=0x82),
+        entry("Root Entry",5,7,len(mini_stream),child=2,class_id=0x86),
+        entry("T",1,child=7,class_id=0x82),
+        entry("#T",1,left=1,right=16,child=14,class_id=0x82),
         entry("\x05SummaryInformation",2,starts[0],len(root_summary),color=0),
         entry("\x05SummaryInformation",2,starts[1],len(transform),color=0),
         entry("\x05SummaryInformation",2,starts[2],len(transform),color=0),
@@ -85,10 +101,11 @@ def make(path, product):
         entry("\u4840PatchPackage", 2, starts[10], len(added_patch), color=0),
         entry("\u4840_StringData", 2, starts[11], len(companion_data), left=12, right=15),
         entry("\u4840_StringPool", 2, starts[12], len(companion_pool), right=5),
+        entry("PatchCab", 2, starts[13], len(patch_cabinet), right=3),
     ]
-    directory = b"".join(entries).ljust(2048,b"\0")
+    directory = b"".join(entries).ljust(2560,b"\0")
     mini_index=struct.pack("<128I",*mini_fat,*([FREE]*(128-len(mini_fat))))
     sectors = (len(mini_stream)+511)//512
-    chains = [1,2,3,END,END,FAT,*range(7,6+sectors),END]
+    chains = [1,2,3,4,END,END,FAT,*range(8,7+sectors),END]
     allocation=struct.pack("<128I",*chains,*([FREE]*(128-len(chains))))
     path.write_bytes(header+directory+mini_index+allocation+mini_stream+bytes(-len(mini_stream)%512))
