@@ -364,7 +364,11 @@ unsigned w8_start(unsigned command,const char*source,const char*root,const char*
 #ifdef ENGINE_M14
  if(w8_pending())return V6_BUSY;
  if(!win_product_root147(root)||!user||!prefix8(user,"/Users"))return V6_INVALID;
- if(command==W8_INSTALL&&find8(root))return V6_EXISTS;
+ if(command==W8_INSTALL){
+  char completion[256];
+  if(find8(root)||
+     (win_product_completion147(completion,sizeof(completion),root)&&find8(completion)))return V6_EXISTS;
+ }
  if(command!=W8_RUN&&command!=W8_INSPECT&&command!=W8_PREVIEW)
   for(unsigned i=1;i<SPACES142;++i)
    if(spaces142[i]&&equal8(root,spaces142[i]->input.product_root))return V6_BUSY;

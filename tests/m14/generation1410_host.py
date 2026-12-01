@@ -30,7 +30,7 @@ typedef struct {
     unsigned directory_present,command;
     uint8_t source_digest[32];
 } w8_install_target1412;
-static v6_entry entry, directory;
+static v6_entry entry, directory, completion;
 static unsigned win_product_root147(const char *path) {
     return path && !strncmp(path, WIN_PRODUCT_BASE147, sizeof(WIN_PRODUCT_BASE147)-1);
 }
@@ -50,7 +50,14 @@ static void path_append143(char *out, const char *in, size_t size) {
     size_t used = strlen(out);
     copy8(out + used, in, size - used);
 }
+static unsigned win_product_completion147(char *out, unsigned capacity, const char *root) {
+    if (!win_product_root147(root)) return 0;
+    copy8(out, "/Data/Windows/Transactions/{app}.done", capacity);
+    return 1;
+}
 static const v6_entry *find8(const char *path) {
+    if (!strcmp(path, "/Data/Windows/Transactions/{app}.done"))
+        return completion.kind ? &completion : NULL;
     if (win_product_root147(path)) return directory.kind ? &directory : NULL;
     assert(!strcmp(path, expected));
     return entry.kind ? &entry : NULL;
@@ -107,6 +114,10 @@ int main(void) {
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
     w8_install_target1412 target;
     assert(install_admission(W8_INSTALL, root, user) == V6_OK);
+    completion.kind = 1;
+    assert(install_admission(W8_INSTALL, root, user) == V6_EXISTS);
+    assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
+    completion.kind = 0;
     directory.kind = 2;
     assert(install_admission(W8_INSTALL, root, user) == V6_EXISTS);
     assert(install_admission(W8_REPAIR1410, root, user) == V6_OK);
