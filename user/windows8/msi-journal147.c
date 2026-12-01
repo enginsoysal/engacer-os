@@ -83,6 +83,8 @@ unsigned msij_prepare_patch1412(const msij147 *installed,const win_tx_file147 *c
  }
  status=matched==count?msij_append147(next,WIN_TX_FILE147,cache,sizeof(*cache)):1168;
  if(!status)status=msij_seal147(next);
+ if(!status&&!win_tx_patch_transition1412(installed->data,installed->bytes,next->data,next->bytes,cache->sha))
+  status=13;
  if(status){msij_close147(next);return status;}
  *out=next;
  return 0;

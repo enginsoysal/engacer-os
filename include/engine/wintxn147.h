@@ -139,4 +139,39 @@ static inline int win_tx_validate147(const void*data,unsigned bytes){
  }
  return at==bytes&&counts[1]==h->files&&counts[2]==h->registry&&counts[3]==h->links&&counts[4]==h->keys&&counts[5]==h->properties;
 }
+/* Replacement-only patches keep the original MSI session and every existing
+ * record in order, updating owned payload sizes and digests before appending
+ * exactly one private cache record for the reviewed patch. */
+static inline int win_tx_patch_transition1412(const void *original,unsigned original_bytes,
+                                                const void *next,unsigned next_bytes,
+                                                const uint8_t patch_digest[32]){
+ if(!patch_digest||!win_tx_validate147(original,original_bytes)||
+    !win_tx_validate147(next,next_bytes)||
+    next_bytes!=original_bytes+sizeof(win_tx_record147)+sizeof(win_tx_file147))return 0;
+ const win_tx_header147 *before=original,*after=next;
+ win_tx_header147 expected=*before;
+ expected.bytes=next_bytes;
+ ++expected.records;
+ ++expected.files;
+ memcpy(expected.checksum,after->checksum,sizeof(expected.checksum));
+ if(memcmp(&expected,after,sizeof(expected)))return 0;
+ const uint8_t *old_data=original,*new_data=next;
+ for(unsigned at=sizeof(*before);at<original_bytes;){
+  const win_tx_record147 *old_record=(const void*)(old_data+at);
+  const win_tx_record147 *new_record=(const void*)(new_data+at);
+  if(old_record->type!=new_record->type||old_record->bytes!=new_record->bytes)return 0;
+  if(memcmp(old_record,new_record,old_record->bytes)){
+   if(old_record->type!=WIN_TX_FILE147)return 0;
+   const win_tx_file147 *old_file=(const void*)(old_record+1);
+   const win_tx_file147 *new_file=(const void*)(new_record+1);
+   if(old_file->flags!=WIN_TX_PAYLOAD147||new_file->flags!=WIN_TX_PAYLOAD147||
+      memcmp(old_file->path,new_file->path,sizeof(old_file->path)))return 0;
+  }
+  at+=old_record->bytes;
+ }
+ const win_tx_record147 *record=(const void*)(new_data+original_bytes);
+ const win_tx_file147 *cache=(const void*)(record+1);
+ return record->type==WIN_TX_FILE147&&record->bytes==sizeof(*record)+sizeof(*cache)&&
+        cache->flags==WIN_TX_PATCH_CACHE1412&&!memcmp(cache->sha,patch_digest,32);
+}
 #endif

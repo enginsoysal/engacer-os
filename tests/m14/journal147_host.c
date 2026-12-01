@@ -54,6 +54,12 @@ __declspec(dllexport) unsigned journal_prepare_patch1412(const char *path,const 
    at+=record->bytes;
   }
   if(updated!=1)status=13;
+  if(!win_tx_patch_transition1412(journal_host147->data,journal_host147->bytes,next->data,next->bytes,digest)||
+     win_tx_patch_transition1412(journal_host147->data,journal_host147->bytes,next->data,next->bytes,original_digest))status=13;
+  win_tx_header147 *changed=(void*)next->data;
+  ++changed->install_generation;
+  if(msij_seal147(next)||win_tx_patch_transition1412(journal_host147->data,journal_host147->bytes,
+                                                     next->data,next->bytes,digest))status=13;
  }
  msij_close147(next);
  return status;
