@@ -33,7 +33,13 @@ static unsigned install_related147(msia_plan147*p){
  for(;;){int64_t next=(int64_t)sys8(W8_SYS_ENUM,(uint64_t)(uintptr_t)base,(uint64_t)(uintptr_t)&info,cursor,0,0);if(next<0)return 5;if(!next)return 0;if((uint64_t)next<=cursor)return 13;cursor=(uint64_t)next;
   if(info.kind!=2||!win_product_guid147(info.name,1))return 50;char root[256],path[256];if(!win_product_make147(root,sizeof(root),info.name))return 13;
   unsigned status=install_path147(path,root,"/.EngacerMSI/transaction.bin");if(status)return status;w8_file_info pending;if(!stat8(path,&pending))return 1618;
-  status=install_path147(path,root,"/product.bin");if(status)return status;void*raw=0;unsigned bytes=load8(path,&raw,WIN_TX_LIMIT147);if(!bytes)return 50;
+  status=install_path147(path,root,"/product.bin");if(status)return status;
+  w8_file_info registered;
+  int64_t lookup=(int64_t)sys8(W8_SYS_FILE_OP143,0,15,(uintptr_t)path,(uintptr_t)&registered,0);
+  /* A bundle without an MSI registration cannot satisfy an MSI upgrade search. */
+  if(lookup==-2)continue;
+  if(lookup||registered.kind!=1)return 50;
+  void*raw=0;unsigned bytes=load8(path,&raw,WIN_TX_LIMIT147);if(!bytes)return 50;
   if(!win_tx_validate147(raw,bytes)){free8(raw);return 50;}const win_tx_header147*h=raw;
   if(!win_tx_bound147(raw,root,h->user,0)){free8(raw);return 13;}
   unsigned conflict=win_tx_equal147(h->code,p->code)?1638:win_tx_equal147(h->alias,p->program_alias)?183:upgrade[0]&&h->upgrade[0]&&win_tx_equal147(h->upgrade,upgrade)?1638:0;

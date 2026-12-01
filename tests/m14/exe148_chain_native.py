@@ -3,12 +3,14 @@ import argparse,hashlib,json,os,struct,sys,time,traceback,zlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 PRODUCT='/Applications/Windows/{D6E9EC8F-75FD-5D1F-8990-8DE725154FFF}'
+MSI_PRODUCT='/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}'
 def main():
  parser=argparse.ArgumentParser()
  parser.add_argument('--development-worker',type=Path)
  parser.add_argument('--poll-interval',type=float,default=.05)
  parser.add_argument('--operation-timeout',type=int,default=240)
  parser.add_argument('--output',type=Path)
+ parser.add_argument('--verify-msi-coexistence',action='store_true')
  args=parser.parse_args()
  import replay8
  loader=replay8.ReplayLoader();sys.meta_path.insert(0,loader)
@@ -22,6 +24,9 @@ def main():
    if args.development_worker:mounted.put('/System/Windows/runtime8.elf',args.development_worker.read_bytes())
   finally:mounted.close()
   report=dict(passed=False,scope=__doc__,build_id=meta['build_id'],compiled_source=meta.get('source_commit'),observer_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),clone=cloned,owned_fixture=work.name,cycles=[],full_production_media=not args.development_worker,development_worker_sha256=hashlib.sha256(args.development_worker.read_bytes()).hexdigest()if args.development_worker else None)
+  if args.verify_msi_coexistence:
+   assert not args.development_worker
+   report['scope']='Install the original EXE, install and run the original MSI beside it, and cold-start the MSI app after removing the EXE app.'
   info_address=ui.symbol('info8',installed=True)[0]
   previous_output='';observed_output=''
   def output(g):
@@ -53,7 +58,7 @@ def main():
     p.desktop(54023,True)
    else:raise AssertionError('Original installer not reachable in picker')
    p.desktop(55000+row,True);p.desktop(54011,True);before=f.entries(g);task(g,p,12000);assert before==f.entries(g);c.shot(g,'source-review-'+str(len(report['cycles'])))
-  for cycle in range(3):
+  for cycle in range(2 if args.verify_msi_coexistence else 3):
    removing=cycle==1;boot=ui.guest(work/('cycle-'+str(cycle)),disk,media='installed',ready='M7_DESKTOP_READY',ram=128);ui.s.normal_boot(boot)
    with boot as g:
     p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);front=t.launch(g,p,'windows apps',19)
@@ -81,6 +86,24 @@ def main():
      report['cycles'][-1].update(cold_payload_readback=verified,windows_original_shortcut_readback=links)
     else:assert not any(e.kind and(e.path.decode()==PRODUCT or e.path.decode().startswith(PRODUCT+'/'))for e in mounted.volume.entries)
    finally:mounted.close()
+   if args.verify_msi_coexistence:
+    boot=ui.guest(work/('msi-after-exe-'+str(cycle)),disk,media='installed',ready='M7_DESKTOP_READY',ram=128)
+    ui.s.normal_boot(boot)
+    with boot as g:
+     p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);t.launch(g,p,'windows apps',19)
+     if cycle==0:
+      assert PRODUCT in f.entries(g) and MSI_PRODUCT not in f.entries(g)
+      p.desktop(12001,True)
+      task(g,p,12003,timeout=600)
+     assert (PRODUCT in f.entries(g))==(cycle==0)
+     assert '7-Zip' in task(g,p,12005)
+    msi_inventory={name:hashlib.sha256(ui.s.s.document(disk,MSI_PRODUCT+'/'+name,16*1024*1024)).hexdigest()
+                   for name in ('7z.exe','product.bin')}
+    if cycle==0:
+     report['msi_neighbor']={'installed_after_exe':True,'cold_file_sha256':msi_inventory}
+    else:
+     assert msi_inventory==report['msi_neighbor']['cold_file_sha256']
+     report['msi_neighbor']['activated_after_exe_removal']=True
    (out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode())
   report['passed']=True
  except Exception:

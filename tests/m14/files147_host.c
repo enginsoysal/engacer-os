@@ -62,6 +62,11 @@ unsigned load8(const char*p,void**out,unsigned cap){const v6_entry*e=find8(p);if
 void progress8(unsigned percent,const char*text){input8.percent=percent;copy8(input8.message,text,sizeof(input8.message));}
 uint64_t sys8(uint64_t call,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e){
  if(call==W8_SYS_REGISTRY143)return registry_host147?(uint64_t)registry_host147((unsigned)a,b):UINT64_MAX;
+ if(call==W8_SYS_FILE_OP143&&!a&&b==15&&!e){
+  const char *path=(const void *)(uintptr_t)c;
+  if(!path8(path,0))return (uint64_t)-5;
+  return stat8(path,(void *)(uintptr_t)d)?(uint64_t)-2:0;
+ }
  if(call==W8_SYS_ENUM){const char*parent=(const void*)(uintptr_t)a;unsigned n=len8(parent);if(!path8(parent,0)||c>=V6_ENTRIES)return UINT64_MAX;for(unsigned i=(unsigned)c;i<V6_ENTRIES;++i){const v6_entry*entry=volume147->entries+i;if(!entry->kind||memcmp(entry->path,parent,n)||entry->path[n]!='/')continue;const char*leaf=entry->path+n+1;unsigned nested=0;for(unsigned k=0;leaf[k];++k)if(leaf[k]=='/')nested=1;if(nested)continue;w8_file_info*info=(void*)(uintptr_t)b;memset(info,0,sizeof(*info));info->kind=entry->kind;info->size=entry->size;copy8(info->name,leaf,256);return i+1;}return 0;}
  if(call==W8_SYS_PATH143){char text[2048],cwd[1024];unsigned code=msit_fromwide147((const void*)(uintptr_t)a,text,sizeof(text));if(!code)code=msit_fromwide147((const void*)(uintptr_t)b,cwd,sizeof(cwd));if(code)return (uint64_t)-(int64_t)code;path_context143 context={input8.user_root,input8.product_root,input8.windows_root,volume147->entries,V6_ENTRIES};return (uint64_t)-(int64_t)path_policy143(&context,text,cwd,(unsigned)d,(void*)(uintptr_t)c);}
  if(call==W8_SYS_MAINTAIN1410)return (uint64_t)(b||c||d||e?-87:maintain_call1410(a));

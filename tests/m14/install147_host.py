@@ -35,7 +35,8 @@ def main():
    if index==2:assert lib.set147(b'NPP_LANG',b'french')==0
    lib.cost147(b'C:\\Users\\Owner')
    disk=storage.Disk(bytearray(64*1024*1024));v=disk.volume();assert lib.v6_format(c.byref(v))==0
-   for path in [b'/Applications',b'/Applications/Windows']:assert lib.v6_mkdir(c.byref(v),path)==0
+   foreign=b'/Applications/Windows/{5938F322-051C-4237-81E9-000000000001}'
+   for path in [b'/Applications',b'/Applications/Windows',foreign]:assert lib.v6_mkdir(c.byref(v),path)==0
    lib.files_init147(c.byref(v),size,data,len(raw));before=hashlib.sha256(disk.data).digest();base=state['bytes']
    if index<2:
     for shape in range(2 if index==0 else 3):assert lib.install_order_fixture147(shape)==50 and hashlib.sha256(disk.data).digest()==before;checks+=2
@@ -50,6 +51,7 @@ def main():
     assert status==50 and hashlib.sha256(disk.data).digest()==before;(samples.append(dict(package=package.name,qualified_copy_command_admission=True,unknown_body_refused_before_effects=True)));checks+=3;lib.files_close147();lib.close147();continue
    assert status==0,(status,registry_state);assert lib.installed_read147()==0;assert lib.verify147()==0;assert lib.keep147()==0;checks+=4
    n=lib.journal_bytes147();journal=c.string_at(lib.journal_data147(),n);assert journal[72:104]==hashlib.sha256(journal[:72]+bytes(32)+journal[104:]).digest();root=b'/Applications/Windows/'+journal[104:144].split(b'\0')[0];entries={e.path:e for e in v.entries if e.kind};assert root+b'/product.bin'in entries and root+b'/.EngacerMSI/transaction.bin'not in entries;checks+=3
+   assert entries[foreign].kind==2 and all(not name.startswith(foreign+b'/') for name in entries)
    reference=next(p for p in originals if p['package_sha256']==hashlib.sha256(raw).hexdigest());remaining=list(reference['all_file_sha256'].values());at=1024;files=0;links=0;registry_rows=0
    while at<n:
     kind,count=struct.unpack_from('<II',journal,at)
