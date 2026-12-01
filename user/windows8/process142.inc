@@ -24,6 +24,12 @@ static int create_process_with_service1411(const WCHAR*application,WCHAR*command
  unsigned relative=1,dot=0;for(unsigned i=0;name[i];++i)if(name[i]=='/'||name[i]=='\\'||name[i]==':')relative=0;
  if(!application&&relative){widecopy8(executable,name,256);unsigned n=wlen8(executable);for(unsigned i=0;i<n;++i)if(executable[i]=='.')dot=1;if(!dot){if(n+5>=256){last8(206);return 0;}executable[n++]='.';executable[n++]='e';executable[n++]='x';executable[n++]='e';executable[n]=0;}name=executable;
   char leaf[256];if(utf16_to8(name,leaf,256)<0){last8(206);return 0;}copy8(request.source,job8->source,256);char*end=request.source+len8(request.source);while(end>request.source&&end[-1]!='/')--end;*end=0;append8(request.source,leaf,256);w8_file_info info;if(stat8(request.source,&info)||info.kind!=1)request.source[0]=0;
+#ifdef ENGINE_M14
+  if(!request.source[0]&&!case8(leaf,"msiexec.exe")){
+   WCHAR system_installer[64];
+   if(utf8_to16("C:\\Windows\\System32\\msiexec.exe",system_installer,64)<0||!nativepath8(system_installer,request.source))return 0;
+  }
+#endif
  }
  if(!request.source[0]&&!nativepath8(name,request.source)){last8(5);return 0;}
  WCHAR working[512];if(!directory){lock_enter142(&cwd_lock143);widecopy8(working,cwd8,512);lock_leave142(&cwd_lock143);}if(!nativepath8(directory?directory:working,request.directory))return 0;

@@ -37,6 +37,7 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
 enum {W8_DEPENDENCY_MISSING1412, W8_DEPENDENCY_VERIFIED1412, W8_DEPENDENCY_LIBRARY1412};
 #define W8_INFO_INSTALL_GENERATION1412 6u
 #define W8_DEPENDENCY_RECORD1412 "/.Engacer/DependencyRequest.bin"
+#define W8_MSIEXEC1412 "/System/Windows/Installer/msiexec.exe"
 #define W8_MAINTAIN_STAGE1410 "/.EngacerMSI/maintenance"
 enum {W8_PREVIEW=1,W8_INSTALL,W8_RUN,W8_REMOVE,W8_INSPECT,W8_REPAIR1410,W8_UPDATE1410};
 #define W8_PATCH_APPLY_ARGUMENT1412 "apply-reviewed-msp"

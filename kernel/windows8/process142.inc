@@ -334,7 +334,7 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  w8_process_request request;w8_process_result result={0};if(user8(request_address,&request,sizeof(request),0)||user8(result_address,&result,sizeof(result),1))return -87;
  if(!terminated142(request.source,sizeof(request.source))||!terminated142(request.command,sizeof(request.command))||!terminated142(request.directory,sizeof(request.directory))||(request.flags&~W8_CREATE_FLAGS147))return -87;
 #ifdef ENGINE_M14
- if(equal8(request.source,"/System/Windows/Installer/msiexec.exe"))
+ if(equal8(request.source,W8_MSIEXEC1412))
   return -(int64_t)(service?5:bootstrap_msi_scope1412(&request));
 #endif
  if(!path_content1410(request.source)||!path8(request.directory,0))return -5;const v6_entry*directory=find8(request.directory);if(!directory||directory->kind!=2)return -3;unsigned error=environment_validate143(&request);if(error)return -(int64_t)error;error=child_image142(request.source);

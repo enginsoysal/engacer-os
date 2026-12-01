@@ -333,7 +333,7 @@ unsigned w8_install_runtime(void*opaque){
  if(!windows147_xcopy_size||!windows147_cmd_size)return V6_INVALID;s=v6_mkdir(v,"/System/Windows/Tools");if(s&&s!=V6_EXISTS)return s;
  if(v6_put(v,"/System/Windows/Tools/xcopy.exe",windows147_xcopy_size,memory_source8,(void*)windows147_xcopy_image)||v6_put(v,"/System/Windows/Tools/cmd.exe",windows147_cmd_size,memory_source8,(void*)windows147_cmd_image))return V6_IO;
  if(!windows147_msi_size||!windows147_msiexec_size)return V6_INVALID;s=v6_mkdir(v,"/System/Windows/Installer");if(s&&s!=V6_EXISTS)return s;
- if(v6_put(v,"/System/Windows/Installer/msi.dll",windows147_msi_size,memory_source8,(void*)windows147_msi_image)||v6_put(v,"/System/Windows/Installer/msiexec.exe",windows147_msiexec_size,memory_source8,(void*)windows147_msiexec_image))return V6_IO;
+ if(v6_put(v,"/System/Windows/Installer/msi.dll",windows147_msi_size,memory_source8,(void*)windows147_msi_image)||v6_put(v,W8_MSIEXEC1412,windows147_msiexec_size,memory_source8,(void*)windows147_msiexec_image))return V6_IO;
 #endif
  return 0;
 }

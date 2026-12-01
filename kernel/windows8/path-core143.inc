@@ -118,7 +118,11 @@ static unsigned path_policy_with_temp1410(const path_context143*ctx,const char*i
  }
  const char*systems[]={"C:\\Windows\\System32","C:\\Windows\\SysWOW64"};
  for(unsigned i=0;i<2;++i){unsigned used=0;if(!path_prefix143(clean,systems[i],&used))continue;
-  const char*leaf=clean+used;const char*names[]={"\\cmd.exe","\\xcopy.exe"};
+  const char*leaf=clean+used;
+  static const char installer[]="\\msiexec.exe";
+  if(!i&&!compat_x86&&equal_utf8_143(leaf,path_length143(leaf,1024),installer,sizeof(installer)-1)==1)
+   return path_copy143(out->native,W8_MSIEXEC1412,256);
+  const char*names[]={"\\cmd.exe","\\xcopy.exe"};
   for(unsigned j=0;!compat_x86&&j<2;++j){if(equal_utf8_143(leaf,path_length143(leaf,1024),names[j],path_length143(names[j],32))==1){
    unsigned e=path_copy143(out->native,"/System/Windows/Tools",256);if(e)return e;
    e=path_append143(out->native,j?"/xcopy.exe":"/cmd.exe",256);return e;
