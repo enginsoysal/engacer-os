@@ -8,14 +8,34 @@ import random
 import struct
 import subprocess
 import sys
+import zlib
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools/build'))
 from m1 import pinned_tools,command
 
+def mszip_fixture():
+    rng = random.Random(1412)
+    history = rng.randbytes(32768)
+    parts = [history, history[16384:] + history[:16384], history[:313]]
+    blocks = []
+    dictionary = b''
+    for data in parts:
+        compressor = zlib.compressobj(wbits=-15, zdict=dictionary)
+        packed = b'CK' + compressor.compress(data) + compressor.flush()
+        blocks.append(struct.pack('<IHH', 0, len(packed), len(data)) + packed)
+        dictionary = (dictionary + data)[-32768:]
+    plain = b''.join(parts)
+    entry = struct.pack('<IIHHHH', len(plain), 0, 0, 0, 0, 0) + b'fixture.bin\0'
+    data_offset = 44 + len(entry)
+    header = struct.pack('<4sIIIIIBBHHHHH', b'MSCF', 0, data_offset + sum(map(len, blocks)),
+                         0, 44, 0, 3, 1, 1, 1, 0, 0, 0)
+    folder = struct.pack('<IHH', data_offset, len(blocks), 1)
+    return header + folder + entry + b''.join(blocks), plain, data_offset
+
 def main():
     out=ROOT/'build/m14-native/stage7/cab-host';out.mkdir(parents=True,exist_ok=True);tools=pinned_tools();objects=[]
-    for source in ['user/windows8/cab147.c','third_party/libmspack/lzxd.c','tests/m14/cab147_host.c']:
+    for source in ['user/windows8/cab147.c','third_party/libmspack/lzxd.c','third_party/miniz/miniz_tinfl.c','tests/m14/cab147_host.c']:
         obj=out/(Path(source).stem+'.obj')
-        command([tools['clang'],'--target=x86_64-pc-windows-msvc','-O2','-std=c17','-ffreestanding','-fno-builtin','-fno-stack-protector','-mno-stack-arg-probe','-Wall','-Wextra','-Werror','-DMSPACK_NO_DEFAULT_SYSTEM','-DSIZEOF_OFF_T=8','-DDEBUG=0','-I',ROOT/'third_party/libmspack-port','-I',ROOT/'third_party/libmspack','-I',ROOT/'include','-I',ROOT/'user/windows8','-c',ROOT/source,'-o',obj]);objects.append(obj)
+        command([tools['clang'],'--target=x86_64-pc-windows-msvc','-O2','-std=c17','-ffreestanding','-fno-builtin','-fno-stack-protector','-mno-stack-arg-probe','-Wall','-Wextra','-Werror','-DMSPACK_NO_DEFAULT_SYSTEM','-DSIZEOF_OFF_T=8','-DDEBUG=0','-I',ROOT/'third_party/libmspack-port','-I',ROOT/'third_party/libmspack','-I',ROOT/'third_party/miniz-port','-I',ROOT/'third_party/miniz','-include',ROOT/'third_party/miniz-port/config74.h','-I',ROOT/'include','-I',ROOT/'user/windows8','-c',ROOT/source,'-o',obj]);objects.append(obj)
     dll=out/'cab147.dll';command([tools['lld-link'],'/dll','/noentry','/nodefaultlib','/timestamp:0','/out:'+str(dll),*objects]);lib=ctypes.CDLL(str(dll))
     alloc_type=ctypes.CFUNCTYPE(ctypes.c_void_p,ctypes.c_void_p,ctypes.c_size_t);free_type=ctypes.CFUNCTYPE(None,ctypes.c_void_p,ctypes.c_void_p)
     live={};state={'fail':-1,'bytes':0,'peak':0,'bad_free':False}
@@ -73,13 +93,30 @@ def main():
         for at,value in mutations:
             changed=bytearray(raw);changed[at:at+len(value)]=value;bad=ctypes.create_string_buffer(bytes(changed));check(lib.open147(bad,len(changed))==1 and not live)
         reports.append(dict(package=item['package'],package_sha256=item['package_sha256'],cabinet_sha256=item['cabinet_sha256'],files=count,expanded_bytes=total,decoder_and_metadata_peak_bytes=peak,all_file_sha256=expected,retained_allocations=len(live)))
+    raw, expected, data_offset = mszip_fixture()
+    buffer = ctypes.create_string_buffer(raw)
+    decoded = bytearray()
+    @sink_type
+    def mszip_sink(context, file, offset, data, size):
+        if offset != len(decoded) or file.contents.name != b'fixture.bin':
+            return 1
+        decoded.extend(ctypes.string_at(data, size))
+        return 0
+    check(lib.open147(buffer,len(raw))==0)
+    check(lib.walk147(mszip_sink,None)==0 and decoded==expected)
+    lib.close147()
+    check(not live)
+    changed = bytearray(raw)
+    changed[data_offset+8] = 0
+    buffer = ctypes.create_string_buffer(bytes(changed))
+    check(lib.open147(buffer,len(changed))==1 and not live)
     # Bounded malformed/truncated headers do not allocate or dereference past
     # the declared range; every trial closes any successfully parsed metadata.
     rng=random.Random(147)
     for _ in range(2000):
         data=bytes(rng.randrange(256) for _ in range(rng.randrange(128)));buffer=ctypes.create_string_buffer(data);check(lib.open147(buffer,len(data))==1 and not live)
-    sources=['user/windows8/cab147.c','user/windows8/cab147.h','tests/m14/cab147_host.c','tests/m14/cab147_host.py','tools/m14/cab_extract147.ps1','third_party/libmspack/lzxd.c']
-    report=dict(passed=True,checks=checks,scope='Production streaming LZX and every original file hash vs built-in data-only expand; no original installer/application or native guest execution',decoder_reference_sha256=hashlib.sha256(expand.read_bytes()).hexdigest(),originals=reports,limits=['Self-contained single-folder LZX, 8-MiB cabinet input, 256 files, 1024 blocks, 32-MiB expanded data','Peak excludes caller-owned original MSI/CAB bytes and caller transaction state; it is not total process or OS RAM'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources})
+    sources=['user/windows8/cab147.c','user/windows8/cab147.h','tests/m14/cab147_host.c','tests/m14/cab147_host.py','tools/m14/cab_extract147.ps1','third_party/libmspack/lzxd.c','third_party/miniz/miniz_tinfl.c']
+    report=dict(passed=True,checks=checks,scope='Original streaming LZX file hashes vs data-only expand and generated MSZIP history replay; no installer/application or native guest execution',decoder_reference_sha256=hashlib.sha256(expand.read_bytes()).hexdigest(),originals=reports,limits=['Self-contained single-folder LZX or MSZIP, 8-MiB cabinet input, 256 files, 1024 blocks, 32-MiB expanded data','Peak excludes caller-owned original MSI/CAB bytes and caller transaction state; it is not total process or OS RAM'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources})
     (out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS streaming original CAB checks',checks)
 
 if __name__=='__main__':main()
