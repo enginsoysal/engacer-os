@@ -9,13 +9,10 @@ import sys
 from tempfile import TemporaryDirectory
 import zipfile
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
-
-from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import padding, rsa, utils
-from cryptography.hazmat.primitives.serialization import pkcs12
-from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+from cryptography.hazmat.primitives.asymmetric import padding, utils
+
+from appx_sign1412_fixture import sign
 
 
 class Archive(c.Structure):
@@ -175,20 +172,7 @@ with TemporaryDirectory() as work:
                                               if key != b"App.exe"}))
             signtool = packagers[-1].with_name("signtool.exe")
             if signtool.exists():
-                key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-                name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Engacer")])
-                now = datetime.now(timezone.utc)
-                certificate = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
-                               .public_key(key.public_key()).serial_number(x509.random_serial_number())
-                               .not_valid_before(now - timedelta(days=1))
-                               .not_valid_after(now + timedelta(days=1))
-                               .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.CODE_SIGNING]), False)
-                               .sign(key, hashes.SHA256()))
-                key_file = Path(work) / "fixture.pfx"
-                key_file.write_bytes(pkcs12.serialize_key_and_certificates(
-                    b"fixture", key, certificate, None, serialization.NoEncryption()))
-                subprocess.run([str(signtool), "sign", "/fd", "SHA256", "/f", str(key_file),
-                                str(package)], check=True, stdout=subprocess.DEVNULL)
+                certificate = sign(signtool, package)
                 signed = package.read_bytes()
                 with zipfile.ZipFile(package) as archive:
                     p7x = archive.read("AppxSignature.p7x")

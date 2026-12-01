@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "build_id": "9184e27444c6a27010616f76d9e85c19",
+  "source_commit": "c066b620cb283f8480c36636c31ab20a9f589aa1",
+  "iso_sha256": "ed3b49769fb982f525024cf8cee45cff97f7b280d125e4be47f54bfda65aaf1f",
+  "clone": {
+    "source_sha256": "f2c06132ff9391e72b9c7fdf5caff9ad72c7f4c85e0c7905924f000a1477fbbb",
+    "clone_sha256": "f2c06132ff9391e72b9c7fdf5caff9ad72c7f4c85e0c7905924f000a1477fbbb",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "e545be777b71e3dc34998d9c0baf3b45191d28d8e17212ef3875957432b4ac5e",
+    "changed.appx": "164b9eefd7e20729af3658150c98b73a56ca85addf5d39bca4b369092e2e6028",
+    "signed.msix": "5573ac5a8c28dc3636a3df7ad8753980327a455c409432b507ef566ece80aa13",
+    "bad-signature.appx": "38d837588b641e83a325f86fb4e3919f488a707dc90b2638c014ecf4f8685f21"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true
+}

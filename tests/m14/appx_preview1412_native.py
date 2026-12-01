@@ -3,11 +3,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import zipfile
 
 import replay7
+from appx_sign1412_fixture import sign
 
 ROOT = Path(__file__).resolve().parents[2]
 STAGE = ROOT / "build/m14-native/stage12"
@@ -32,7 +34,16 @@ def fixtures(work):
         for name in before.namelist():
             data = before.read(name)
             after.writestr(name, b"X" + data[1:] if name == "data.bin" else data)
-    return original, damaged
+    signed = work / "signed.msix"
+    shutil.copyfile(original, signed)
+    sign(packager.with_name("signtool.exe"), signed)
+    forged = work / "bad-signature.appx"
+    with zipfile.ZipFile(signed) as archive:
+        central = archive.start_dir
+    altered = bytearray(signed.read_bytes())
+    altered[central + 14] ^= 1
+    forged.write_bytes(altered)
+    return original, damaged, signed, forged
 
 
 def main():
@@ -69,8 +80,10 @@ def main():
         t.launch(guest, pointer, "windows apps", 19)
         original = f.entries(guest)
         for package, terminal, expected in (
-            (packages[0], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
-            (packages[1], "M8_JOB_FAILED", "MSIX/AppX review could not verify"),
+            (packages[0], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview. Payload hashes match. The package is unsigned."),
+            (packages[1], "M8_JOB_FAILED", "MSIX/AppX review could not verify the x64 identity"),
+            (packages[2], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview. Signature and payload match."),
+            (packages[3], "M8_JOB_FAILED", "MSIX/AppX review could not verify the publisher signature."),
         ):
             pointer.desktop(12013, True)
             assert c.flag(guest, "picker12") == 9
@@ -103,7 +116,8 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=hashes,
                   picker_reviewed_makeappx_package=True, refused_changed_payload=True,
-                  review_kept_disk_entries=True)
+                  review_kept_disk_entries=True, unsigned_reported=True,
+                  signtool_signature_verified=True, refused_changed_signed_directory=True)
     out = STAGE / "appx-preview"
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
