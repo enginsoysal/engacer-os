@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "stage": "M14.12",
+  "build_id": "4518e824ae4150f066b4e5cdfb6408a6",
+  "iso_sha256": "5970862b78c4f6706cff6d69cda4b970ec93a08c5bc0b9f7a132c8f4557b6a61",
+  "source_commit": "3c5c4b6a2abb29fa362c4709cde47d87095fd7ce",
+  "qemu": {
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ]
+  },
+  "vmware": {
+    "checks": [
+      "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+      "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+      "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+      "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+    ],
+    "starter_sha256": "67b26a8737c9179171b5ed810f20913071af3708f34c94ad13bdc5d4f8be43a5",
+    "existing_vm_inventory_unchanged": true
+  }
+}
