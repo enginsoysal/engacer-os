@@ -389,6 +389,10 @@ static unsigned w8_start_root142(unsigned command,const char*source,const char*r
  if(command==W8_REPAIR1410){
   char cached[256];copy8(cached,root,sizeof(cached));
   path_append143(cached,"/.EngacerMSI/source.msi",sizeof(cached));
+  if(!source||!equal8(source,cached)){
+   copy8(cached,root,sizeof(cached));
+   path_append143(cached,"/" WIN_TX_MSIX_CACHE1412,sizeof(cached));
+  }
   if(!source||!equal8(source,cached)||!find8(cached))return V6_INVALID;
  }
  v6_set_guard148(exe_volume_guard148);

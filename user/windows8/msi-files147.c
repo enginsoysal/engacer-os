@@ -319,6 +319,75 @@ static unsigned patch_stage_stream1412(const char *path,uint64_t size){
  unsigned status=msif_directory147(parent);
  return status?status:stream_status147(1,path,size);
 }
+unsigned msif_repair_appx1412(const appx_install_plan1412 *plan,const msij147 *journal,
+                              const void *source,unsigned bytes,void *payload,size_t capacity,
+                              const uint8_t digest[32]){
+ if(!plan||!journal||!win_tx_validate147(journal->data,journal->bytes)||
+    job8->command!=W8_REPAIR1410)return 87;
+ const win_tx_header147 *header=(const void*)journal->data;
+ if(header->files!=plan->files+1||!equal8(header->code,plan->desktop.code)||
+    !win_tx_bound147(header,job8->product_root,job8->user_root,digest))return 13;
+ char stage[256];
+ unsigned status=make_path147(stage,job8->product_root,W8_MAINTAIN_STAGE1410);
+ if(status)return status;
+ uint8_t changed[256]={0};
+ unsigned count=0,damaged=0;
+ uint64_t required=0;
+ appx_archive1412 archive;
+ if(!appx_open1412(&archive,source,bytes)||archive.remaining>256)return 13;
+ appx_archive1412 scan=archive;
+ while(scan.remaining){
+  appx_member1412 member;
+  if(!appx_next1412(&scan,&member))return 13;
+  if(!appx_member_payload1412(&member))continue;
+  if(count>=plan->files||!appx_extract1412(&member,payload,capacity))return 13;
+  char relative[256]="Package/",target[256];
+  append8(relative,member.name,sizeof(relative));
+  const win_tx_file147 *file=repair_record1410(journal,relative);
+  uint8_t hash[32];
+  engine_sha256(payload,member.bytes,hash);
+  if(!file||file->bytes!=member.bytes||memcmp(hash,file->sha,32))return 13;
+  status=patch_stage_path1412(target,job8->product_root,relative);
+  if(status)return status;
+  status=msif_hash147(target,file->bytes,hash);
+  if(status&&status!=2&&status!=23)return status;
+  if(status||memcmp(hash,file->sha,32)){
+   changed[count]=1;
+   ++damaged;
+   required+=((file->bytes?file->bytes:1)+4095u)&~UINT64_C(4095);
+  }
+  ++count;
+ }
+ if(count!=plan->files)return 13;
+ int64_t clear=(int64_t)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+ if(clear<0)return (unsigned)-clear;
+ if(!damaged)return 0;
+ if(sys8(W8_SYS_INFO,3,0,0,0,0)<required)return 112;
+ progress8(25,"Staging repair from the saved MSIX package.");
+ count=0;
+ status=0;
+ while(!status&&archive.remaining){
+  appx_member1412 member;
+  if(!appx_next1412(&archive,&member)){status=13;break;}
+  if(!appx_member_payload1412(&member)||!changed[count++])continue;
+  char relative[256]="Package/",target[256];
+  append8(relative,member.name,sizeof(relative));
+  status=patch_stage_path1412(target,stage,relative);
+  if(!status&&!appx_extract1412(&member,payload,capacity))status=13;
+  if(!status)status=patch_stage_stream1412(target,member.bytes);
+  if(!status)status=stream_write147(payload,(unsigned)member.bytes);
+  if(!status)status=stream_finish147();
+ }
+ if(!status){
+  int64_t published=(int64_t)sys8(W8_SYS_MAINTAIN1410,2,0,0,0,0);
+  if(published<0)status=(unsigned)-published;
+ }
+ if(status){
+  (void)stream_status147(6,0,0);
+  (void)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+ }
+ return status?status:msif_verify147(journal);
+}
 static int patch_stage_sink1412(void *context,const cab147_file *member,unsigned offset,
                                const void *bytes,unsigned count){
  patch_stage1412 *work=context;

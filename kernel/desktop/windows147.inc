@@ -150,6 +150,10 @@ static unsigned review_source147(application*a){
  const v6_entry*e=entry(a->path);win_review147*r=&a->msi147;
  return e&&e->kind==1&&e->size==r->source_size&&e->first==r->source_first&&e->crc==r->source_crc;
 }
+static void repair_source1412(char cached[256],const char *root){
+ copy(cached,root,256);append(cached,"/" WIN_TX_MSIX_CACHE1412,256);
+ if(!entry(cached)){copy(cached,root,256);append(cached,"/.EngacerMSI/source.msi",256);}
+}
 static unsigned advanced_install1412(application *app){
  return app->msi147.selected==1&&app->msi147.ready&&
         (app->msi147.profile&W8_PROFILE_GENERIC147)&&
@@ -338,7 +342,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   else ui73_fit(x+174,y+255,width-174,"The test uses a separate sample document in your Documents folder.",1,ink());
  }
  if(installed&&info->state!=1&&!(app->msi147.profile&W8_PROFILE_EXE148)){
-  char cached[256];copy(cached,selected_root147(app),256);append(cached,"/.EngacerMSI/source.msi",256);
+  char cached[256];repair_source1412(cached,selected_root147(app));
   if(entry(cached))button(token,x,y+246,190,component?"Repair dependency":"Repair app",REPAIR_PRODUCT1410,0);
  }
  if(info->state!=1&&installed&&!component&&app->msi147.selected==2){
@@ -572,7 +576,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
    result=w8_start_maintenance1412(job,source,selected_root147(app),user,app->msi147.digest,&app->maintenance_target1412);
   }else if(job==W8_REPAIR1410){
    const char *root=selected_root147(app);char cached[256];
-   copy(cached,root,256);append(cached,"/.EngacerMSI/source.msi",256);
+   repair_source1412(cached,root);
    result=w8_start_maintenance1412(job,cached,root,user,0,&app->maintenance_target1412);
   }else if(job==W8_REMOVE){
    if(app->msi147.profile&W8_PROFILE_EXE148)source=EXE148_ROOT "/SumatraPDF.exe";

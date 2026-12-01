@@ -5,6 +5,8 @@
 #include "appx-archive1412.h"
 unsigned msif_stage_appx1412(const appx_install_plan1412*,msij147*,const void*,unsigned,
                              void*,size_t);
+unsigned msif_repair_appx1412(const appx_install_plan1412*,const msij147*,const void*,unsigned,
+                              void*,size_t,const uint8_t[32]);
 unsigned msif_promote_appx1412(const msij147*);
 unsigned msif_stage147(msia_plan147*,msij147*,const void*,unsigned);
 unsigned msif_check_patch_base1412(const msia_plan147*,const msij147*,const char*,char[256]);

@@ -57,9 +57,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--install", action="store_true")
     parser.add_argument("--remove", action="store_true")
+    parser.add_argument("--repair", action="store_true")
     args = parser.parse_args()
-    if args.remove and not args.install:
-        parser.error("--remove requires --install")
+    if (args.remove or args.repair) and not args.install:
+        parser.error("--remove and --repair require --install")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE12"),
                              ("m14stage7", "m14stage12")]
     sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -165,6 +166,13 @@ def main():
             native = archive.read("Probe.exe")
         assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native
         document_data = b"Keep these user notes when removing the MSIX app."
+        registration = ui.s.s.document(disk, root + "/product.bin", 512 * 1024)
+        if args.repair:
+            volume = StoppedDisk(disk, library())
+            try:
+                volume.put(root + "/Package/Probe.exe", b"Corrupted offline")
+            finally:
+                volume.close()
         if args.remove:
             volume = StoppedDisk(disk, library())
             try:
@@ -186,6 +194,9 @@ def main():
             roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
                             and path.count("/") == 3), key=lambda path: entries[path]["index"])
             pointer.desktop(12200 + roots.index(root), True)
+            if args.repair:
+                pointer.desktop(12302, True)
+                task(guest, pointer, 12003, timeout=600)
             pointer.desktop(12301, True)
             row = 55000 + entries[root + "/Package/Probe.exe"]["index"]
             # The executable chooser starts at the app root. Open the Package folder first.
@@ -201,6 +212,12 @@ def main():
                 assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
         report.update(installed_bundle=root, native_executable_sha256=hashlib.sha256(native).hexdigest(),
                       cold_private_cache_matches=True, launched_x64_after_cold_restart=True)
+    if args.repair and not args.remove:
+        assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native
+        assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
+        assert ui.s.s.document(disk, root + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == cache
+        report.update(repaired_from_private_msix_cache=True,
+                      repair_kept_registration_and_cache=True)
     if args.remove:
         check = ui.guest(work / "cold-removal-check", disk, media="installed",
                          ready="M7_DESKTOP_READY", ram=128)
@@ -215,7 +232,7 @@ def main():
         assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
         report.update(removed_app_and_private_cache_after_restart=True,
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
-    out = STAGE / ("appx-remove" if args.remove else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
