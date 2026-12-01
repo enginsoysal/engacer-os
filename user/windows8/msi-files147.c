@@ -189,6 +189,98 @@ unsigned msif_check_patch_base1412(const msia_plan147 *plan,const msij147 *journ
  if(!status&&relative_out)copy8(relative_out,record->path,256);
  return status;
 }
+typedef struct {
+ const cab147_archive *archive;
+ const win_tx_file147 *files;
+ const char *stage;
+ engine_sha256_context hash;
+ unsigned status;
+} patch_stage1412;
+static unsigned patch_stage_path1412(char out[256],const char *stage,const char *relative){
+ unsigned length=len8(stage);
+ if(!win_tx_relative147(relative,'/')||length+1+len8(relative)>=256)return 206;
+ copy8(out,stage,256);
+ append8(out,"/",256);
+ append8(out,relative,256);
+ return 0;
+}
+static unsigned patch_stage_stream1412(const char *path,uint64_t size){
+ char parent[256];
+ copy8(parent,path,sizeof(parent));
+ unsigned length=len8(parent);
+ while(length&&parent[length-1]!='/')--length;
+ if(length<=1)return 87;
+ parent[length-1]=0;
+ unsigned status=msif_directory147(parent);
+ return status?status:stream_status147(1,path,size);
+}
+static int patch_stage_sink1412(void *context,const cab147_file *member,unsigned offset,
+                               const void *bytes,unsigned count){
+ patch_stage1412 *work=context;
+ const win_tx_file147 *file=work->files+(member-work->archive->files);
+ if(!offset){
+  char path[256];
+  work->status=patch_stage_path1412(path,work->stage,file->path);
+  if(!work->status)work->status=patch_stage_stream1412(path,file->bytes);
+  if(work->status)return 1;
+  engine_sha256_init(&work->hash);
+ }
+ work->status=stream_write147(bytes,count);
+ if(work->status)return 1;
+ if(!engine_sha256_update(&work->hash,bytes,count)){work->status=13;return 1;}
+ if(offset+count==member->size){
+  uint8_t digest[32];
+  if(!engine_sha256_final(&work->hash,digest)||memcmp(digest,file->sha,32))work->status=23;
+  else work->status=stream_finish147();
+ }
+ return !!work->status;
+}
+unsigned msif_stage_patch1412(const cab147_archive *archive,const win_tx_file147 *files,
+                              const void *source,unsigned bytes,const msij147 *installed,
+                              msij147 *next){
+ if(!archive||!files||!source||!installed||!next||!archive->count||
+    job8->command!=W8_UPDATE1410)return 87;
+ uint8_t digest[32];
+ engine_sha256(source,bytes,digest);
+ if(memcmp(job8->source_sha147,digest,32)||
+    !win_tx_patch_transition1412(installed->data,installed->bytes,next->data,next->bytes,digest))return 13;
+ const win_tx_header147 *header=(const void*)next->data;
+ if(!win_tx_bound147(header,job8->product_root,job8->user_root,0)||
+    header->install_generation!=sys8(W8_SYS_INFO,W8_INFO_INSTALL_GENERATION1412,0,0,0,0))return 13;
+ const win_tx_record147 *last=(const void*)(next->data+installed->bytes);
+ const win_tx_file147 *cache=(const void*)(last+1);
+ if(cache->bytes!=bytes)return 13;
+ uint64_t required=((uint64_t)bytes+4095u)&~UINT64_C(4095);
+ required+=(next->bytes+4095u)&~UINT64_C(4095);
+ for(unsigned i=0;i<archive->count;++i){
+  if(files[i].flags!=WIN_TX_PAYLOAD147||archive->files[i].size!=files[i].bytes||
+     !win_tx_relative147(files[i].path,'/'))return 13;
+  const win_tx_file147 *record=repair_record1410(next,files[i].path);
+  if(!record||record->bytes!=files[i].bytes||memcmp(record->sha,files[i].sha,32))return 13;
+  required+=((files[i].bytes?files[i].bytes:1)+4095u)&~UINT64_C(4095);
+ }
+ int64_t cleared=(int64_t)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+ if(cleared<0)return (unsigned)-cleared;
+ if(sys8(W8_SYS_INFO,3,0,0,0,0)<required)return 112;
+ char stage[256],path[256];
+ unsigned status=make_path147(stage,job8->product_root,W8_MAINTAIN_STAGE1410);
+ patch_stage1412 work={.archive=archive,.files=files,.stage=stage};
+ if(!status){
+  unsigned walk=cab147_walk(archive,patch_stage_sink1412,&work);
+  status=work.status?work.status:walk?13:0;
+ }
+ if(!status)status=patch_stage_path1412(path,stage,cache->path);
+ if(!status)status=patch_stage_stream1412(path,bytes);
+ if(!status)status=stream_write147(source,bytes);
+ if(!status)status=stream_finish147();
+ if(!status)status=make_path147(path,stage,"/product.bin");
+ if(!status)status=msij_write147(next,path);
+ if(status){
+  (void)stream_status147(6,0,0);
+  (void)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+ }
+ return status;
+}
 static unsigned update_records1410(const msia_plan147 *plan,const msij147 *old,msij147 *next){
  unsigned status=msij_properties147(next,&plan->properties);
  for(unsigned at=sizeof(win_tx_header147);!status&&at<old->bytes;){

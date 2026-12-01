@@ -1,8 +1,11 @@
 #ifndef ENGINE_MSI_FILES147_H
 #define ENGINE_MSI_FILES147_H
 #include "msi-journal147.h"
+#include "cab147.h"
 unsigned msif_stage147(msia_plan147*,msij147*,const void*,unsigned);
 unsigned msif_check_patch_base1412(const msia_plan147*,const msij147*,const char*,char[256]);
+unsigned msif_stage_patch1412(const cab147_archive*,const win_tx_file147*,const void*,
+                              unsigned,const msij147*,msij147*);
 unsigned msif_maintain1410(msia_plan147 *,const msij147 *,const void *,unsigned);
 unsigned msif_promote147(const msia_plan147*);
 unsigned msif_hash147(const char*,uint64_t,uint8_t[32]);
