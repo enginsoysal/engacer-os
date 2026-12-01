@@ -1,0 +1,63 @@
+{
+  "scope": "QEMU MSI A/B maintenance and guided rollback on the same development candidate. The interrupted install was rolled back after an independent boot. Installer resumption was outside this run.",
+  "build_id": "41ce9880ea14e07c5fdee6eaac0e366e",
+  "iso_sha256": "5e2b95f4f24e518e1755426d0b301ccf101ec4499f64964b310765fb0a999acd",
+  "source_commit": "11c13f1c5001e69d4954c64e0c109ac00180ffe9",
+  "lifecycle": {
+    "passed": true,
+    "build_id": "41ce9880ea14e07c5fdee6eaac0e366e",
+    "source_commit": "11c13f1c5001e69d4954c64e0c109ac00180ffe9",
+    "owned_fixture": "d9d350b58ce44646b06403675a311e95",
+    "clone": {
+      "source_sha256": "def80114c0c859de7c156e0f567beb7944d8cce68a948c4d314824972e903b0d",
+      "clone_sha256": "def80114c0c859de7c156e0f567beb7944d8cce68a948c4d314824972e903b0d",
+      "logical_bytes": 2147483648,
+      "allocated_bytes": 14680064
+    },
+    "runs": [
+      "install-both",
+      "migrated-baseline",
+      "update-a",
+      "update-cold",
+      "repair-a",
+      "repair-cold-remove-a",
+      "remove-cold"
+    ],
+    "update_sha256": "eb9daf8ab303c5d962794484b1a2323ee94ccc01de0b638fd0aae2978ef0c063",
+    "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+    "observer_sha256": "940f55f14658abfc79aa7b31d67ff89b00f30f76db91d38ecb0af5ad2eea0fb7",
+    "migrated_values": 9,
+    "neighbor_sha256": "f881190d39e59703cd6ebfc01547d54c6b3d74922915c11a7dd51686685df988",
+    "neighbor_files": 241
+  },
+  "interrupted_install_rollback": {
+    "build_id": "41ce9880ea14e07c5fdee6eaac0e366e",
+    "iso_sha256": "5e2b95f4f24e518e1755426d0b301ccf101ec4499f64964b310765fb0a999acd",
+    "source_commit": "11c13f1c5001e69d4954c64e0c109ac00180ffe9",
+    "fixture_sha256": "def80114c0c859de7c156e0f567beb7944d8cce68a948c4d314824972e903b0d",
+    "captures": {
+      "windows-msi-before-interruption": {
+        "screenshot": "windows-msi-before-interruption.png",
+        "sha256": "e9b918ed1ebe00d820b316b03252cfe518aa90a1142dadf650ace8e25f5fb5fc"
+      },
+      "windows-msi-interrupted-inventory": {
+        "screenshot": "windows-msi-interrupted-inventory.png",
+        "sha256": "6fb07affa4c95359401e8bd60996aeec032f242504b4dbe55ab270734c949cf9"
+      },
+      "windows-msi-recovery-offered": {
+        "screenshot": "windows-msi-recovery-offered.png",
+        "sha256": "42773f24fd4b86967e811dfe4fc6a85d98e75dce25982291d4ddbbae7d5b0a20"
+      },
+      "windows-msi-recovery-review": {
+        "screenshot": "windows-msi-recovery-review.png",
+        "sha256": "d0625eb7dad76cdb64c1a7b71cdad3e575aa818dcbfb22c8ddb2453c4a329194"
+      },
+      "windows-msi-recovery-complete": {
+        "screenshot": "windows-msi-recovery-complete.png",
+        "sha256": "4977a09e5b25ceab87cb7900bd9511330e797df6f14799d44608adbd54b8d615"
+      }
+    },
+    "passed": true,
+    "preserved_document_sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+  }
+}
