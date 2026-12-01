@@ -102,7 +102,7 @@ static inline int win_tx_validate147(const void*data,unsigned bytes){
    }else{
     if(f->flags!=WIN_TX_PAYLOAD147&&f->flags!=WIN_TX_GENERATED147&&f->flags!=WIN_TX_CACHE147&&f->flags!=WIN_TX_DIRECTORY1412)return 0;
     if(f->flags==WIN_TX_DIRECTORY1412&&f->bytes)return 0;
-    if(f->flags==WIN_TX_CACHE147){if(!win_tx_equal147(f->path,".EngacerMSI/source.msi")||f->bytes>8u*1024u*1024u||memcmp(f->sha,h->source_sha,32))return 0;}
+    if(f->flags==WIN_TX_CACHE147){if(!win_tx_equal147(f->path,".EngacerMSI/source.msi")||f->bytes>WIN_MSI_SOURCE_MAX1412||memcmp(f->sha,h->source_sha,32))return 0;}
     else{char first[256];unsigned n=0;while(f->path[n]&&f->path[n]!='/'){first[n]=f->path[n];++n;}first[n]=0;if(win_tx_equal147(first,".EngacerMSI")||win_tx_equal147(f->path,"product.bin"))return 0;}
    }
    for(unsigned previous=sizeof(*h);previous<at;){const win_tx_record147*q=(const void*)(p+previous);if(q->type==r->type){const win_tx_file147*g=(const void*)(p+previous+8);if(win_tx_equal147(f->path,g->path))return 0;}previous+=q->bytes;}used=size;

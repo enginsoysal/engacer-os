@@ -1,6 +1,7 @@
 #ifndef ENGINE_WINPRODUCT147_H
 #define ENGINE_WINPRODUCT147_H
 /* A Windows product grant names exactly one canonical GUID directory. */
+#define WIN_MSI_SOURCE_MAX1412 (16u*1024u*1024u)
 #define WIN_PRODUCT_BASE147 "/Applications/Windows/"
 static inline int win_product_guid147(const char*s,unsigned canonical){
  if(!s)return 0;unsigned n=0;while(n<=38&&s[n])++n;if(n!=38||s[0]!='{'||s[37]!='}')return 0;

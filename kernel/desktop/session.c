@@ -1174,7 +1174,7 @@ static void action(uint64_t token,unsigned command) {
 #endif
         if(app->path[0]){
 #ifdef ENGINE_M14
-            unsigned status=dependency?download74_start(m6_volume(),app->text,app->path,8u*1024u*1024u):
+            unsigned status=dependency?download74_start(m6_volume(),app->text,app->path,WIN_MSI_SOURCE_MAX1412):
                                        download7_start(m6_volume(),app->text,app->path);
 #else
             unsigned status=download7_start(m6_volume(),app->text,app->path);

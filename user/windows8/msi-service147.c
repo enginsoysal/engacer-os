@@ -75,7 +75,7 @@ static unsigned service_component_plan1412(msia_plan147 *plan){
 static unsigned previous_package1410(const msij147 *journal,const char *user,
                                      uint8_t shape[32],msip_session147 *properties){
  char cached[256];service_path147(cached,"/.EngacerMSI/source.msi");
- void *image=0;unsigned bytes=load8(cached,&image,8*1024*1024);
+ void *image=0;unsigned bytes=load8(cached,&image,WIN_MSI_SOURCE_MAX1412);
  if(!bytes)return 2;
  msia_plan147 *old=msia_prepare147(image,bytes);
  unsigned status=service_component_plan1412(old);
@@ -120,7 +120,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   unsigned status=previous_package1410(recovery,user,old_shape,&old_properties);
   if(status)return status;
  }
- progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,8*1024*1024);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");msia_plan147*p=msia_prepare147(source,bytes);
+ progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,WIN_MSI_SOURCE_MAX1412);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");msia_plan147*p=msia_prepare147(source,bytes);
  if(job8->command!=W8_PREVIEW&&service_component_plan1412(p))
   fail8("The selected dependency does not match the reviewed package.");
  if((job8->command==W8_INSTALL||updating)&&memcmp(job8->source_sha147,p->source_sha256,32))fail8("The reviewed MSI source changed. No installation was started.");

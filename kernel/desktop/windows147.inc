@@ -173,7 +173,7 @@ static unsigned update_ready1410(application *app){
 static unsigned windows_choose_source147(application*a,const char*path){
  char owner[256];root_path(owner,"");unsigned n=length(owner);const v6_entry*e=entry(path);
  const char*extension=ui12_file_extension(file_basename11(path));unsigned is_msi=!ui12_file_natural(extension,"msi"),is_exe=!ui12_file_natural(extension,"exe");
- if(!n||memcmp(path,owner,n)||!e||e->kind!=1||!e->size||(!is_msi&&!is_exe)||e->size>(is_exe?64u:8u)*1024u*1024u)return 0;
+ if(!n||memcmp(path,owner,n)||!e||e->kind!=1||!e->size||(!is_msi&&!is_exe)||e->size>(is_exe?64u*1024u*1024u:WIN_MSI_SOURCE_MAX1412))return 0;
  memset(&a->msi147,0,sizeof(a->msi147));a->msi147.selected=1;copy(a->path,path,256);a->number=0;a->offset=0;return 1;
 }
 static uint64_t dependency_download1412,dependency_download_owner1412;
