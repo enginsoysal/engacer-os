@@ -15,7 +15,16 @@ fixture = r"""
 #define WIN_PRODUCT_BASE147 "/Applications/Windows/"
 enum { V6_OK, V6_INVALID, V6_FULL, V6_IO };
 typedef struct { unsigned kind, size; } v6_entry;
-static v6_entry entry;
+typedef struct {
+    char root[256];
+    uint64_t generation;
+    unsigned directory_present;
+} w8_install_target1412;
+static v6_entry entry, directory;
+static unsigned win_product_root147(const char *path) {
+    return path && !strncmp(path, WIN_PRODUCT_BASE147, sizeof(WIN_PRODUCT_BASE147)-1);
+}
+static int equal8(const char *a, const char *b) { return !strcmp(a,b); }
 static uint64_t disk;
 static unsigned damaged, fail_write;
 static const char expected[] = "/Data/Windows/InstallGenerations/{app}";
@@ -27,6 +36,7 @@ static void path_append143(char *out, const char *in, size_t size) {
     copy8(out + used, in, size - used);
 }
 static const v6_entry *find8(const char *path) {
+    if (win_product_root147(path)) return directory.kind ? &directory : NULL;
     assert(!strcmp(path, expected));
     return entry.kind ? &entry : NULL;
 }
@@ -61,12 +71,24 @@ int main(void) {
     assert(!app_generation1410(root, 0, &epoch) && epoch == 0);
     assert(!app_generation1410(root, 1, &epoch) && epoch == 1);
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
+    w8_install_target1412 target;
+    directory.kind = 2;
+    assert(!w8_capture_install_target1412(root, &target));
+    assert(w8_install_target_current1412(root, &target));
+    assert(!w8_install_target_current1412(WIN_PRODUCT_BASE147 "{other}", &target));
+    directory.kind = 0;
+    assert(!w8_install_target_current1412(root, &target));
+    directory.kind = 2;
     fail_write = 1;
     assert(app_generation1410(root, 1, &epoch) == V6_IO);
     assert(!app_generation1410(root, 0, &epoch) && epoch == 1);
     fail_write = 0;
     assert(!app_generation1410(root, 1, &epoch) && epoch == 2);
+    assert(!w8_install_target_current1412(root, &target));
+    assert(!w8_capture_install_target1412(root, &target));
+    assert(w8_install_target_current1412(root, &target));
     damaged = 1;
+    assert(!w8_install_target_current1412(root, &target));
     assert(app_generation1410(root, 1, &epoch) == V6_INVALID && disk == 2);
     damaged = 0;
     disk = UINT64_MAX;
@@ -81,4 +103,4 @@ with TemporaryDirectory() as scratch:
     path.write_text(fixture, encoding="utf-8")
     subprocess.run(["clang", "-Wall", "-Wextra", "-Werror", str(path), "-o", str(executable)], check=True)
     subprocess.run([str(executable)], check=True)
-print("Installation generation allocation, failed write, corruption and exhaustion passed")
+print("Installation generation allocation, stale maintenance targets, failed write, corruption and exhaustion passed")

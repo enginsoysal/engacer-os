@@ -106,6 +106,15 @@ typedef struct {unsigned state,command,status,percent,revision;uint64_t peak_pag
  uint8_t source_sha147[32];uint32_t profile147,job_id147,registry147,shortcuts147,features147;uint64_t reserved_review147;} w8_info;
 extern volatile unsigned w8_active;
 unsigned w8_start(unsigned,const char*,const char*,const char*,const char*);
+#ifdef ENGINE_M14
+typedef struct {
+ char root[256];
+ uint64_t generation;
+ unsigned directory_present;
+} w8_install_target1412;
+unsigned w8_capture_install_target1412(const char*,w8_install_target1412*);
+unsigned w8_install_target_current1412(const char*,const w8_install_target1412*);
+#endif
 unsigned w8_start_app1410(const char*,const char*,const char*,const char*);
 unsigned w8_start_reviewed147(unsigned,const char*,const char*,const char*,const char*,const uint8_t[32]);
 unsigned w8_pending(void);

@@ -64,6 +64,9 @@ typedef struct {
             uint32_t operation,entered;
         };
     };
+#ifdef ENGINE_M14
+    w8_install_target1412 maintenance_target1412;
+#endif
     char path[256],notice[96];
     unsigned closing,offset,stopped,existed;
     uint32_t source_crc;

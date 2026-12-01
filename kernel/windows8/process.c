@@ -414,6 +414,27 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
  ++*generation;
  return v6_put(m6_volume(),path,sizeof(*generation),memory_source8,generation);
 }
+unsigned w8_capture_install_target1412(const char *root,w8_install_target1412 *target){
+ if(!target||!win_product_root147(root))return V6_INVALID;
+ const v6_entry *entry=find8(root);
+ if(entry&&entry->kind!=2)return V6_INVALID;
+ uint64_t generation;
+ unsigned status=app_generation1410(root,0,&generation);
+ if(status)return status;
+ copy8(target->root,root,sizeof(target->root));
+ target->generation=generation;
+ target->directory_present=entry!=0;
+ return V6_OK;
+}
+
+unsigned w8_install_target_current1412(const char *root,const w8_install_target1412 *target){
+ if(!root||!target||!equal8(root,target->root))return 0;
+ w8_install_target1412 current;
+ return !w8_capture_install_target1412(root,&current)&&
+        current.generation==target->generation&&
+        current.directory_present==target->directory_present;
+}
+
 /* Both strings come from the kernel launch request, outside the user mailbox. */
 static void init_app_owner1410(private_space142 *space,const char *root,const char *user){
  char *out=space->named_owner1410;
