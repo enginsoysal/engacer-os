@@ -28,6 +28,9 @@ static uint8_t entries[7][128], membership[1];
 static uint8_t *directory8 = entries[0], *root_entries8 = membership;
 static unsigned directory_size8 = sizeof(entries);
 typedef struct { uint8_t *data; unsigned size; } msi8_blob;
+typedef struct { unsigned type; } msi8_column;
+typedef struct { unsigned columns; msi8_column column[32]; } msi8_table;
+typedef struct { uint32_t present, value[32]; unsigned mask; } msi8_transform_row1412;
 typedef struct { char name[32]; } msi8_transform1412;
 typedef struct {
     char original_code[39], updated_code[39], upgrade_code[39];
@@ -95,6 +98,25 @@ int main(int argc, char **argv) {
     assert(msi8_substorage_stream1412("Transform", "SameName", 0).data == entries[2]);
     assert(!msi8_substorage_stream1412("Transform", "Unlinked", 0).data);
     assert(!msi8_substorage_stream1412("Missing", "SameName", 0).data);
+    msi8_table schema = {4, {{0x2900}, {0x904}, {0x104}, {0x902}}};
+    uint8_t records[] = {
+        1,4, 1,0,0, 2,0,0, 3,0,0,128, 4,0,0,
+        4,0, 1,0,0, 5,0,0,128,
+        0,0, 1,0,0,
+    };
+    msi8_blob rows = {records, sizeof(records)};
+    unsigned offset = 0;
+    msi8_transform_row1412 row;
+    assert(!msi8_transform_row_read1412(&schema, &rows, 3, &offset, &row));
+    assert(offset == 15 && row.mask == 1025 && row.present == 15 && row.value[3] == 4);
+    assert(!msi8_transform_row_read1412(&schema, &rows, 3, &offset, &row));
+    assert(offset == 24 && row.mask == 4 && row.present == 5 && row.value[2] == 0x80000005);
+    assert(!msi8_transform_row_read1412(&schema, &rows, 3, &offset, &row));
+    assert(row.mask == 0 && row.present == 1 && row.value[0] == 1);
+    assert(msi8_transform_row_read1412(&schema, &rows, 3, &offset, &row) == 259);
+    offset = 24;
+    --rows.size;
+    assert(msi8_transform_row_read1412(&schema, &rows, 3, &offset, &row) == 13 && offset == 24);
     assert(argc == 3 || argc == 4);
     FILE *input = fopen(argv[1], "rb");
     assert(input);

@@ -27,6 +27,13 @@ typedef struct {
 } msi8_transform_target1412;
 unsigned msi8_match_transform1412(const char*,const msi8_transform_target1412*,unsigned*);
 unsigned msi8_patch_pair1412(const msi8_transform1412*,unsigned,const msi8_transform_target1412*,unsigned*);
+typedef struct {
+ uint32_t present, value[32];
+ unsigned mask;
+} msi8_transform_row1412;
+/* Decode one record using the destination schema and transform string ID width. */
+unsigned msi8_transform_row_read1412(const msi8_table*,const msi8_blob*,unsigned,
+                                    unsigned*,msi8_transform_row1412*);
 msi8_table msi8_table_open(const char*);
 const char *msi8_string(unsigned);
 const char *msi8_text(const msi8_table*,unsigned,unsigned);

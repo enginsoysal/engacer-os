@@ -413,6 +413,44 @@ unsigned msi8_patch_pair1412(const msi8_transform1412 *transforms,unsigned count
  *pair=found;
  return 0;
 }
+unsigned msi8_transform_row_read1412(const msi8_table *schema,const msi8_blob *rows,
+                                    unsigned string_width,unsigned *offset,
+                                    msi8_transform_row1412 *out){
+ if(!schema||!rows||!offset||!out||(string_width!=2&&string_width!=3)||
+    !schema->columns||schema->columns>32)return 87;
+ unsigned at=*offset;
+ if(at==rows->size)return 259;
+ if(!rows->data||at>rows->size||rows->size-at<2)return 13;
+ msi8_transform_row1412 row={.mask=u16db8(rows->data+at)};
+ at+=2;
+ if(row.mask&1){
+  unsigned consecutive=row.mask>>8;
+  if(!consecutive||consecutive>schema->columns||(row.mask&0xfe))return 13;
+  row.present=UINT32_MAX>>(32-consecutive);
+ }else{
+  if(schema->columns<16&&(row.mask>>schema->columns))return 13;
+  row.present=row.mask;
+ }
+ for(unsigned i=0;i<schema->columns;++i){
+  uint32_t bit=UINT32_C(1)<<i;
+  unsigned type=schema->column[i].type,key=type&0x2000;
+  if(key){
+   if(row.mask&1){if(!(row.present&bit))return 13;}
+   else row.present|=bit;
+  }
+  if(!(row.present&bit))continue;
+  unsigned width=type&0xff;
+  if(type&0x800)width=(type&~0x1000u)==0x900u?2:string_width;
+  else if(width!=2&&width!=4)return 13;
+  if(width>rows->size-at)return 13;
+  for(unsigned j=0;j<width;++j)row.value[i]|=(uint32_t)rows->data[at++]<<(8*j);
+  if(key&&!row.value[i])return 13;
+ }
+ if(!row.present)return 13;
+ *offset=at;
+ *out=row;
+ return 0;
+}
 #endif
 static unsigned column_width8(unsigned type){if(type&0x800)return 2;unsigned width=type&255;require8(width==2||width==4,"MSI column type is unsupported.");return width;}
 static unsigned value8(const msi8_table*t,unsigned row,unsigned column){
