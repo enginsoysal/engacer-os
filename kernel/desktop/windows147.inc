@@ -1,7 +1,7 @@
 #include <engine/winexe148.h>
 /* Native frontend for the bounded original Windows-console compatibility profile. */
 #define PRODUCT_ROOT8 "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
-enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305};
+enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306};
 extern const char windows8_licenses[];
 static unsigned installed8(void){
  static uint64_t generation=UINT64_MAX;static unsigned valid;
@@ -128,6 +128,18 @@ static unsigned review_source147(application*a){
  const v6_entry*e=entry(a->path);win_review147*r=&a->msi147;
  return e&&e->kind==1&&e->size==r->source_size&&e->first==r->source_first&&e->crc==r->source_crc;
 }
+static unsigned advanced_install1412(application *app){
+ return app->msi147.selected==1&&app->msi147.ready&&
+        (app->msi147.profile&W8_PROFILE_GENERIC147)&&
+        !app->maintenance_target1412.command&&review_source147(app);
+}
+static unsigned installed_owner1412(unsigned index,char root[256],win_tx_header147 *header){
+ for(unsigned item=0;inventory_product147(item,root,header);++item){
+  char journal[256];copy(journal,root,sizeof(journal));append(journal,"/product.bin",sizeof(journal));
+  if(entry(journal)&&index--==0)return 1;
+ }
+ return 0;
+}
 static unsigned update_ready1410(application *app){
  const win_review147 *review=&app->msi147;
  if(review->selected!=1||!review->ready||(review->profile&W8_PROFILE_EXE148)||
@@ -168,6 +180,20 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   button(token,x+154,w->bounds.y+w->bounds.height-57,140,"Read more",OUTPUT_NEXT8,0);
   button(token,x+308,w->bounds.y+w->bounds.height-57,140,"Back to app",BACK8,1);return;
  }
+ if(app->calc_error==4){
+  text(x,y,"Install as dependency",2,ink());
+  ui73_fit(x,y+47,width,"Choose the installed app that needs this installer.",1,ink());
+  char root[256];win_tx_header147 header;
+  unsigned i=0;
+  for(;i<8&&installed_owner1412(app->offset+i,root,&header);++i)
+   button(token,x,y+92+(int)i*40,width,header.product,PRODUCT_ROW147+i,0);
+  if(!i)text(x,y+96,"No installed apps are available.",1,ink());
+  int bottom=w->bounds.y+w->bounds.height-57;
+  button(token,x,bottom,140,"Back",BACK8,0);
+  if(installed_owner1412(app->offset+8,root,&header))
+   button(token,x+154,bottom,140,"More apps",PRODUCT_MORE147,0);
+  return;
+ }
  if(app->calc_error==3){
   text(x,y,"Installed dependencies",2,ink());
   ui73_fit(x,y+47,width,app->msi147.product,1,ink());
@@ -206,7 +232,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
    ui73_fit(x,y+286,width,label,1,ink());
   }
   button(token,x,y+340,150,"Go back",BACK8,0);button(token,x+166,y+340,190,app->number==1?(selecting_dependency?"Install dependency":"Install app"):app->number==3?"Repair app":app->number==4?(component?"Update dependency":"Update app"):recovering?"Finish recovery":component?"Remove dependency":"Remove app",CONFIRM8,1);
-  button(token,x+372,y+340,150,"Licenses",LICENSE8,0);return;
+  if(app->calc_error!=5)button(token,x+372,y+340,150,"Licenses",LICENSE8,0);return;
  }
  if(!installed){
   ui73_round(x,y+132,width,76,8,desktop_dark16()?0x142b35:0xe8f0f4);
@@ -242,6 +268,8 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  }
  if(!selecting_dependency&&info->state!=1&&update_ready1410(app))button(token,x+174,y+246,190,component?"Update dependency":"Update app",UPDATE_PRODUCT1410,1);
  if(info->state!=1)button(token,x+width-174,y+82,174,"Installed apps",PRODUCTS147,0);
+ if(info->state!=1&&advanced_install1412(app))
+  button(token,x+width-174,y+246,174,"Advanced options",ADVANCED_INSTALL1412,0);
  const char *root=selected_root147(app);
  unsigned dependency_failed=info->command==W8_RUN&&info->state==3&&info->dependency1412.error;
  unsigned dependency_selected=dependency_failed&&win_product_root147(root)&&
@@ -278,14 +306,30 @@ static void sample_name8(char*out,const char*base,unsigned number,const char*ext
  copy(out,base,256);if(number){char suffix[24];decimal(suffix,number+1);append(out,"-",256);append(out,suffix,256);}append(out,extension,256);
 }
 static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,unsigned command){
- (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
+ (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
  if(command==12300){app->maintenance_target1412.command=0;if(!exe_front_select148(app))notice(app,"This EXE record needs inspection. No operation started.");invalidate(w->bounds);return 1;}
  if(command==DETAILS_MSI147){app->entered^=1;invalidate(w->bounds);return 1;}
  if(command==LICENSE8){app->calc_error=1;app->offset=0;invalidate(w->bounds);return 1;}
  if(command==PRODUCTS147){app->calc_error=2;app->offset=0;invalidate(w->bounds);return 1;}
+ if(command==ADVANCED_INSTALL1412){
+  if(!w8_pending()&&advanced_install1412(app)){app->calc_error=4;app->offset=0;}
+  invalidate(w->bounds);return 1;
+ }
+ if(app->calc_error==4&&command>=PRODUCT_ROW147&&command<PRODUCTS147){
+  char root[256],user[256];win_tx_header147 header;
+  root_path(user,"");unsigned n=length(user);if(n&&user[n-1]=='/')user[n-1]=0;
+  if(!w8_pending()&&advanced_install1412(app)&&
+     installed_owner1412(app->offset+command-PRODUCT_ROW147,root,&header)&&
+     !w8_capture_install_target1412(W8_INSTALL,root,user,&app->maintenance_target1412)){
+   app->calc_error=5;app->number=1;app->notice[0]=0;
+  }else{
+   app->calc_error=0;notice(app,"Review the installer and choose an available app.");
+  }
+  invalidate(w->bounds);return 1;
+ }
  if(command>=PRODUCT_ROW147&&command<PRODUCTS147){app->maintenance_target1412.command=0;if(!select_product147(app,app->offset+command-PRODUCT_ROW147))notice(app,"This application record needs inspection; no task was started.");invalidate(w->bounds);return 1;}
  if(command==PRODUCT_MORE147){app->offset+=8;invalidate(w->bounds);return 1;}
- if(command==BACK8){app->number=0;app->calc_error=0;app->offset=0;invalidate(w->bounds);return 1;}
+ if(command==BACK8){if(app->calc_error==5)app->maintenance_target1412.command=0;app->number=0;app->calc_error=0;app->offset=0;invalidate(w->bounds);return 1;}
  if(command==OUTPUT_PREV8){app->offset=0;invalidate(w->bounds);return 1;}
  if(command==OUTPUT_NEXT8){const char*source=app->calc_error?windows8_licenses:w8_current()->output;if(source[app->source_crc])app->offset=app->source_crc;invalidate(w->bounds);return 1;}
  if(command==CANCEL8){w8_cancel();invalidate(w->bounds);return 1;}
@@ -380,8 +424,9 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
    if(app->msi147.profile&W8_PROFILE_EXE148)source=EXE148_ROOT "/SumatraPDF.exe";
    result=w8_start_maintenance1412(job,source,selected_root147(app),user,0,&app->maintenance_target1412);
   }else result=w8_start(job,source,PRODUCT_ROOT8,user,arguments);
+  if(app->calc_error==5){app->calc_error=0;app->maintenance_target1412.command=0;}
   unsigned maintenance=job==W8_REMOVE||job==W8_REPAIR1410||job==W8_UPDATE1410;
-  notice(app,maintenance&&result==V6_NOTFOUND?"The installation changed. Select it again before continuing.":
+  notice(app,(maintenance||command==CONFIRM8)&&result==V6_NOTFOUND?"The installation changed. Select it again before continuing.":
              job==W8_INSTALL&&result==V6_EXISTS?"This app already has files or a recovery record. Open Installed apps.":
              result?"The Windows task could not start. Open System Monitor for memory details.":"");
   app->offset=0;

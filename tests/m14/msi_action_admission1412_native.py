@@ -50,6 +50,8 @@ def main():
                         help="Load an installed dependency DLL through the app-local search")
     parser.add_argument("--dependency-peer", action="store_true",
                         help="Install and activate independent copies in two apps")
+    parser.add_argument("--dependency-advanced", action="store_true",
+                        help="Use the standalone installer's Advanced route for app B")
     parser.add_argument("--dependency-remove", action="store_true",
                         help="Remove only app A's dependency and retest both apps")
     parser.add_argument("--dependency-repair", action="store_true",
@@ -65,6 +67,8 @@ def main():
         parser.error("--dependency-library requires --dependency-install")
     if args.dependency_peer and not args.dependency_library:
         parser.error("--dependency-peer requires --dependency-library")
+    if args.dependency_advanced and not args.dependency_peer:
+        parser.error("--dependency-advanced requires --dependency-peer")
     if args.dependency_remove and not args.dependency_peer:
         parser.error("--dependency-remove requires --dependency-peer")
     if args.dependency_repair and not args.dependency_peer:
@@ -215,12 +219,25 @@ def main():
             if args.dependency_peer:
                 peer_component = B + "/Dependencies/" + PRODUCT.rsplit("/", 1)[-1]
                 assert not any(path.startswith(B + "/Dependencies") for path in installed)
-                select_app(guest, pointer, B)
-                choose(source_name, button=12304)
+                if args.dependency_advanced:
+                    choose(source_name)
+                else:
+                    select_app(guest, pointer, B)
+                    choose(source_name, button=12304)
                 before_peer = f.entries(guest)
                 assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
                 assert f.entries(guest) == before_peer
-                pointer.desktop(12001, True)
+                if args.dependency_advanced:
+                    pointer.desktop(12306, True)
+                    roots = sorted((root for root in (PRODUCT, B)),
+                                   key=lambda root: before_peer[root]["index"])
+                    pointer.desktop(12200 + roots.index(B), True)
+                    pointer.desktop(12004, True)
+                    assert f.entries(guest) == before_peer
+                    pointer.desktop(12306, True)
+                    pointer.desktop(12200 + roots.index(B), True)
+                else:
+                    pointer.desktop(12001, True)
                 task(guest, pointer, 12003, timeout=600)
                 installed = f.entries(guest)
                 assert peer_component + "/product.bin" in installed
@@ -238,6 +255,8 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=downloads,
                   review_kept_disk_entries=True)
+    if args.dependency_advanced:
+        report["advanced_dependency_target_confirmed"] = True
     if args.original_msi:
         cached = ui.s.s.document(disk, root + "/.EngacerMSI/source.msi", 16 * 1024 * 1024)
         assert hashlib.sha256(cached).hexdigest() == downloads[source_name]
