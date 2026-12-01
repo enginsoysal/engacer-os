@@ -30,6 +30,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
     parser.add_argument("--interrupt-maintenance", action="store_true")
+    parser.add_argument("--interrupt-removal", action="store_true")
     args = parser.parse_args()
     number = args.stage
     stage_name = f"stage{number}"
@@ -42,7 +43,8 @@ def main():
         from window144_native import ui, c, f, t, clone, StoppedDisk, task
         from fixture1 import library
 
-        out = stage / ("interrupted-maintenance" if args.interrupt_maintenance else "app-lifecycle")
+        interrupted = args.interrupt_maintenance or args.interrupt_removal
+        out = stage / ("interrupted-maintenance" if interrupted else "app-lifecycle")
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         meta = json.loads(ui.manifest_path12().read_text())
@@ -142,19 +144,27 @@ def main():
             task(g, pointer, 12003)
             record_io(g, label, before)
 
-        def interrupt_maintenance(g, pointer, label):
+        def interrupt_operation(g, pointer, label, progress, required, absent=()):
             before = disk_counters(g)
             marker = len(g.log())
             pointer.desktop(12003, True, settle=False)
-            g.wait("Staging and checking original application files.", marker, timeout=360)
+            g.wait(progress, marker, timeout=360)
             g.qmp("stop")
-            assert any(path.startswith(MAINTENANCE + "/") for path in f.entries(g))
+            entries = f.entries(g)
+            assert all(path in entries for path in required)
+            assert all(path not in entries for path in absent)
+            if MAINTENANCE in required:
+                assert any(path.startswith(MAINTENANCE + "/") for path in entries)
             record_io(g, label, before)
             save_log(g, label)
             try:
                 g.qmp("quit")
             except (EOFError, OSError):
                 pass
+
+        def interrupt_maintenance(g, pointer, label):
+            interrupt_operation(g, pointer, label,
+                                "Staging and checking original application files.", (MAINTENANCE,))
 
         try:
             volume = StoppedDisk(disk, lib)
@@ -296,9 +306,24 @@ def main():
             finally:
                 volume.close()
 
+            if args.interrupt_removal:
+                with start("interrupt-remove") as g:
+                    p = front(g)
+                    inventory(g, p, A)
+                    p.desktop(12002, True)
+                    interrupt_operation(g, p, "interrupt-remove",
+                                        "Removing files and settings recorded for this app.",
+                                        (A + "/.EngacerMSI/transaction.bin",), (A + "/product.bin",))
+                volume = StoppedDisk(disk, lib)
+                try:
+                    assert record_b(volume) == neighbor
+                finally:
+                    volume.close()
+
             with start("repair-cold-remove-a") as g:
                 p = front(g)
-                sandbox(g, p, A)
+                if not args.interrupt_removal:
+                    sandbox(g, p, A)
                 sandbox(g, p, B)
                 inventory(g, p, A)
                 p.desktop(12002, True)

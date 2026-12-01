@@ -77,6 +77,7 @@ static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica14
  if(installed){status=msica_prepare147(p,actions);if(status)return status;}
  if(!has_pending){if(installed&&!flag_remove147(j)){status=append_flag_remove147(j,"_EngacerRemove147");if(status)return status;}status=msij_write147(j,pending);if(status)return status;}
  if(!stat8(product,&info)&&remove8(product))return 1117;
+ progress8(20,"Removing files and settings recorded for this app.");
  unsigned files_done=0,links_done=0,registry_done=0;for(unsigned i=0;i<p->action_count&&!status;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_FALSE147)continue;
   if(installed&&msia_dll_type147(a->kind)){
    status=generated_before_body147(p,j,kept);
