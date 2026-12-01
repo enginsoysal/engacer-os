@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "build_id": "523e96c1bde745c95e7b02a03db623ff",
+  "source_commit": "6bf5d9ef93255ed6ed0d217aa565668d7d012955",
+  "iso_sha256": "bc1a272a8574efff30ec23aa68251273583d14ed9fa84fe9c1ceb14cbbb50c00",
+  "clone": {
+    "source_sha256": "63f25ab0a35641dda363eb799726d49fa3be1d7bacee04817bc99ccc786cf2ae",
+    "clone_sha256": "63f25ab0a35641dda363eb799726d49fa3be1d7bacee04817bc99ccc786cf2ae",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "7z2606-x64.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "engacer-m1412-matching.msp": "3818bf9281b3b9dd3dc6b6ae176a00121cc66e7d5b09ebfd6c31c4e5433a13b7",
+    "engacer-m1412-unrelated.msp": "a2582fde3aedf0044de29e890d6e7f65e051f1ac1a42d6a9eb19c951a9ed5af6"
+  },
+  "review_kept_disk_entries": true,
+  "patch_matching_and_unrelated_unchanged": true,
+  "staged_patch_property_version": "26.7.0",
+  "staged_patch_tables": {
+    "Property": 1,
+    "File": 1,
+    "Media": 1,
+    "PatchPackage": 1
+  },
+  "embedded_patch_cabinet_members": 1,
+  "product_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+  "cached_source_matches": true,
+  "registration_sha256": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+  "scope": "Native QEMU review locates and opens a synthetic embedded cabinet using the PatchPackage Media_ relationship in the selected original 7-Zip MSI context.",
+  "qemu_boot": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "523e96c1bde745c95e7b02a03db623ff",
+    "iso_sha256": "bc1a272a8574efff30ec23aa68251273583d14ed9fa84fe9c1ceb14cbbb50c00",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "4d2c7cbc58db411fae615b13c761d2c9",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17668,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  }
+}
