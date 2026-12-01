@@ -5,6 +5,7 @@
 #include "msi-files147.h"
 #include "msi-remove147.h"
 #include "msi-registry147.h"
+#include <engine/sha256.h>
 unsigned msi_bind147(msia_plan147*);
 void msi_unbind147(void);
 unsigned MsiGetActiveDatabase(unsigned);
@@ -80,13 +81,53 @@ static unsigned previous_package1410(const msij147 *journal,const char *user,
  msia_plan147 *old=msia_prepare147(image,bytes);
  unsigned status=service_component_plan1412(old);
  if(!status)status=msij_restore147(journal,old);
- if(!status){
+ if(!status&&shape){
   msia_cost147(old,user);
   status=msi8_update_shape1410(old->cabinet,shape);
  }
  if(!status){*properties=old->properties;old->properties=(msip_session147){0};}
  msia_close147(old);free8(image);
  return status;
+}
+static unsigned patch_review1412(const void *source,unsigned bytes,
+                                const msip_session147 *installed){
+ uint8_t digest[32];
+ engine_sha256(source,bytes,digest);
+ if(memcmp(job8->source_sha147,digest,sizeof(digest)))return 13;
+ msi8_transform_target1412 target={
+  .product=msip_get147(installed,"ProductCode"),
+  .upgrade=msip_get147(installed,"UpgradeCode")
+ };
+ unsigned version[4]={0};
+ if(!version1410(msip_get147(installed,"ProductVersion"),version))return 13;
+ memcpy(target.version,version,sizeof(target.version));
+ const char *language=msip_get147(installed,"ProductLanguage");
+ for(;*language;++language){
+  if(*language<'0'||*language>'9')return 13;
+  target.language=target.language*10+(unsigned)(*language-'0');
+  if(target.language>65535)return 13;
+ }
+ msi8_compound_open1412(source,bytes);
+ unsigned status=msi8_patch_target1412(target.product);
+ if(status){msi8_database_close();return status;}
+ const unsigned capacity=255;
+ msi8_transform1412 *transforms=alloc8(capacity*sizeof(*transforms));
+ if(!transforms){msi8_database_close();return 8;}
+ unsigned count=0,matched=0;
+ status=msi8_patch_transforms1412(transforms,capacity,&count);
+ for(unsigned i=0;!status&&i<count;++i){
+  if(transforms[i].name[0]=='#')continue;
+  unsigned errors=0;
+  unsigned check=msi8_match_transform1412(transforms[i].name,&target,&errors);
+  if(!check)++matched;
+  else if(check!=1642)status=check;
+ }
+ free8(transforms);
+ msi8_database_close();
+ if(status)return status;
+ if(!matched)return 1642;
+ print8("MSP transforms matching the selected installed product: ");number8(matched);print8("\n");
+ return 0;
 }
 static void metadata_service147(msia_plan147*p,unsigned database){
  static const uint8_t legacy[32]={0x6d,0xc8,0x22,0x56,0x9e,0x77,0x7d,0x9a,0x3e,0xcd,0x5f,0xfc,0xbc,0x22,0xb5,0x56,0x00,0xaf,0x87,0xe6,0xc5,0xd9,0x81,0x0a,0x64,0xe8,0x56,0x6c,0xf5,0xa4,0xaf,0x9f};
@@ -116,11 +157,22 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  }
  char user[256];user_alias147(user);
  uint8_t old_shape[32];msip_session147 old_properties={0};
+ unsigned source_length=len8(source_path);
+ unsigned patch=updating&&source_length>=4&&!case8(source_path+source_length-4,".msp");
  if(updating){
-  unsigned status=previous_package1410(recovery,user,old_shape,&old_properties);
+  unsigned status=previous_package1410(recovery,user,patch?0:old_shape,&old_properties);
   if(status)return status;
  }
- progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,WIN_MSI_SOURCE_MAX1412);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");msia_plan147*p=msia_prepare147(source,bytes);
+ progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,WIN_MSI_SOURCE_MAX1412);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");
+ if(patch){
+  unsigned status=patch_review1412(source,bytes,&old_properties);
+  msip_destroy147(&old_properties);msij_close147(recovery);free8(source);
+  const char *message=status==1642?"The patch does not target this installed application or version.":
+   status?"The patch metadata could not be verified.":"A transform matches this installed version. Applying MSP patches is not available yet.";
+  copy8(job8->message,message,sizeof(job8->message));
+  return status?status:50;
+ }
+ msia_plan147*p=msia_prepare147(source,bytes);
  if(job8->command!=W8_PREVIEW&&service_component_plan1412(p))
   fail8("The selected dependency does not match the reviewed package.");
  if((job8->command==W8_INSTALL||updating)&&memcmp(job8->source_sha147,p->source_sha256,32))fail8("The reviewed MSI source changed. No installation was started.");
