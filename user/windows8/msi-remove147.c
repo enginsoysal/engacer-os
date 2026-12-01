@@ -36,15 +36,25 @@ static unsigned generated_before_body147(const msia_plan147*p,const msij147*j,un
  }return 0;
 }
 static const win_tx_file147*record_file_remove147(const msij147*j,const char*relative){for(unsigned at=1024;at<j->bytes;){const win_tx_record147*r=(const void*)(j->data+at);if(r->type==WIN_TX_FILE147){const win_tx_file147*f=(const void*)(r+1);if(win_tx_equal147(f->path,relative))return f;}at+=r->bytes;}return 0;}
+unsigned msir_is_appx1412(const msij147*j){
+ const win_tx_file147*file=record_file_remove147(j,WIN_TX_MSIX_CACHE1412);
+ return file&&file->flags==WIN_TX_APPX_CACHE1412;
+}
 static const win_tx_file147*stage_remove147(const msia_plan147*p,const msij147*j,const char*relative){
- const char*prefix=".EngacerMSI/stage/";unsigned n=len8(prefix);if(len8(relative)!=n+4||memcmp(relative,prefix,n))return 0;const char*name=relative+n;if((name[0]!='f'&&name[0]!='s')||name[1]<'0'||name[1]>'9'||name[2]<'0'||name[2]>'9'||name[3]<'0'||name[3]>'9')return 0;unsigned index=(name[1]-'0')*100+(name[2]-'0')*10+name[3]-'0';
+ const char*prefix=".EngacerMSI/stage/";unsigned n=len8(prefix);
+ if(msir_is_appx1412(j)){
+  if(len8(relative)<=n||memcmp(relative,prefix,n))return 0;
+  const win_tx_file147 *file=record_file_remove147(j,relative+n);
+  return file&&file->flags==WIN_TX_PAYLOAD147?file:0;
+ }
+ if(len8(relative)!=n+4||memcmp(relative,prefix,n))return 0;const char*name=relative+n;if((name[0]!='f'&&name[0]!='s')||name[1]<'0'||name[1]>'9'||name[2]<'0'||name[2]>'9'||name[3]<'0'||name[3]>'9')return 0;unsigned index=(name[1]-'0')*100+(name[2]-'0')*10+name[3]-'0';
  if(name[0]=='f'){if(index>=p->file_count||!p->files[index].selected)return 0;char path[256];if(msia_file_path147(p,index,path))return 0;return record_file_remove147(j,path+len8(p->product_root)+1);}
  for(unsigned at=1024;at<j->bytes;){const win_tx_record147*r=(const void*)(j->data+at);if(r->type==WIN_TX_LINK147){if(!index)return(const void*)(r+1);--index;}at+=r->bytes;}return 0;
 }
 static unsigned tree_remove147(const msia_plan147*p,const msij147*j,const char*directory,unsigned depth,unsigned*kept){
  if(depth>32)return 206;uint64_t cursor=0;unsigned root=len8(p->product_root);for(;;){w8_file_info entry;int64_t next=(int64_t)sys8(W8_SYS_ENUM,(uint64_t)(uintptr_t)directory,(uint64_t)(uintptr_t)&entry,cursor,0,0);if(next<0)return 5;if(!next)return 0;if((uint64_t)next<=cursor)return 13;cursor=(uint64_t)next;char tail[257],path[256];tail[0]='/';copy8(tail+1,entry.name,256);unsigned status=remove_path147(path,directory,tail);if(status)return status;const char*relative=path+root+1;
   if(entry.kind==2){status=tree_remove147(p,j,path,depth+1,kept);if(status)return status;if(!equal8(relative,".EngacerMSI")&&remove8(path))return 1117;}
-  else if(entry.kind==1){if(equal8(relative,".EngacerMSI/stage/action.dll")){status=msica_clean147(p,path);if(status==2)status=preserve_remove147(p,path,kept);if(status)return status;continue;}if(equal8(relative,".EngacerMSI/transaction.bin")||equal8(relative,".EngacerMSI/source.msi"))continue;const win_tx_file147*f=stage_remove147(p,j,relative);if(f&&entry.size==f->bytes){uint8_t sha[32];status=msif_hash147(path,entry.size,sha);if(status)return status;if(!memcmp(sha,f->sha,32)){if(remove8(path))return 1117;continue;}}status=preserve_remove147(p,path,kept);if(status)return status;}
+  else if(entry.kind==1){if(equal8(relative,".EngacerMSI/stage/action.dll")){status=msica_clean147(p,path);if(status==2)status=preserve_remove147(p,path,kept);if(status)return status;continue;}if(equal8(relative,".EngacerMSI/transaction.bin")||equal8(relative,".EngacerMSI/source.msi")||(msir_is_appx1412(j)&&equal8(relative,WIN_TX_MSIX_CACHE1412)))continue;const win_tx_file147*f=stage_remove147(p,j,relative);if(f&&entry.size==f->bytes){uint8_t sha[32];status=msif_hash147(path,entry.size,sha);if(status)return status;if(!memcmp(sha,f->sha,32)){if(remove8(path))return 1117;continue;}}status=preserve_remove147(p,path,kept);if(status)return status;}
   else return 50;
  }
 }
@@ -62,13 +72,20 @@ unsigned msir_finish147(unsigned*kept){
  const win_tx_header147*h=(const void*)j->data;msia_plan147*p=calloc8(1,sizeof(*p));if(!p){msij_close147(j);return 8;}copy8(p->product_root,job8->product_root,256);copy8(p->code,h->code,40);copy8(job8->product,h->product,sizeof(job8->product));copy8(job8->version,h->version,sizeof(job8->version));copy8(job8->publisher,h->publisher,sizeof(job8->publisher));copy8(job8->code,h->code,sizeof(job8->code));memcpy(job8->source_sha147,h->source_sha,32);
  unsigned extra=0,status=0;if(!stat8(p->product_root,&info)){
   if(info.kind!=2)status=183;else status=tree_remove147(p,j,p->product_root,0,&extra);
-  char cache[256],pending[256],private_dir[256];if(!status)status=remove_path147(cache,p->product_root,"/.EngacerMSI/source.msi");if(!status)status=remove_path147(pending,p->product_root,"/.EngacerMSI/transaction.bin");if(!status)status=remove_path147(private_dir,p->product_root,"/.EngacerMSI");
-  if(!status&&!stat8(cache,&info)){const win_tx_file147*f=record_file_remove147(j,".EngacerMSI/source.msi");uint8_t sha[32];unsigned match=0;if(f&&f->flags==WIN_TX_CACHE147&&info.kind==1&&info.size==f->bytes){status=msif_hash147(cache,info.size,sha);if(!status)match=!memcmp(sha,f->sha,32);}if(!status)status=match?(remove8(cache)?1117:0):preserve_remove147(p,cache,&extra);}
+  unsigned appx=msir_is_appx1412(j);
+  const char *relative=appx?WIN_TX_MSIX_CACHE1412:".EngacerMSI/source.msi";
+  const char *tail=appx?"/" WIN_TX_MSIX_CACHE1412:"/.EngacerMSI/source.msi";
+  char cache[256],pending[256],private_dir[256];if(!status)status=remove_path147(cache,p->product_root,tail);if(!status)status=remove_path147(pending,p->product_root,"/.EngacerMSI/transaction.bin");if(!status)status=remove_path147(private_dir,p->product_root,"/.EngacerMSI");
+  if(!status&&!stat8(cache,&info)){const win_tx_file147*f=record_file_remove147(j,relative);uint8_t sha[32];unsigned match=0;if(f&&f->flags==(appx?WIN_TX_APPX_CACHE1412:WIN_TX_CACHE147)&&info.kind==1&&info.size==f->bytes){status=msif_hash147(cache,info.size,sha);if(!status)match=!memcmp(sha,f->sha,32);}if(!status)status=match?(remove8(cache)?1117:0):preserve_remove147(p,cache,&extra);}
   if(!status&&!stat8(pending,&info)){msij147*old=msij_read147(pending,p->product_root,job8->user_root);unsigned match=old&&win_tx_bound147((const void*)old->data,p->product_root,job8->user_root,h->source_sha);msij_close147(old);status=match?(remove8(pending)?1117:0):preserve_remove147(p,pending,&extra);}
   if(!status&&!stat8(private_dir,&info)&&remove8(private_dir))status=1117;
   if(!status&&remove8(p->product_root))status=1117;
  }
  if(!status&&remove8(done))status=1117;if(!status)*kept+=extra;free8(p);msij_close147(j);return status;
+}
+static unsigned completion_remove147(const msia_plan147*p,msij147*j){
+ char done[256],parent[256];unsigned status=0;if(!win_product_completion147(done,sizeof(done),p->product_root))return 87;copy8(parent,done,256);unsigned n=len8(parent);while(n&&parent[n-1]!='/')--n;if(!n)return 87;parent[n-1]=0;char owner[39];if(!win_component_owner1412(p->product_root,owner,0))status=msif_directory147(parent);if(status)return status;status=append_flag_remove147(j,"_EngacerRemoveDone147");if(!status)status=msij_write147(j,done);if(status)return status;
+ return 0;
 }
 static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica147**actions){
  if(!p||!p->costed||!j||!kept||job8->command!=W8_REMOVE||!equal8(p->product_root,job8->product_root)||!win_tx_validate147(j->data,j->bytes)||!win_tx_bound147((const void*)j->data,p->product_root,job8->user_root,p->source_sha256))return 87;*kept=0;unsigned completed=msir_finish147(kept);if(completed!=2)return completed;if(property_flag_remove147(j,"_EngacerRemoveDone147"))return 13;
@@ -101,8 +118,47 @@ static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica14
  if(required_effects&MSIREG_ENVIRONMENT1412){status=msireg_undo_effects1412(j,0,1);if(status)return status;}
  status=link_parents_remove147(j);if(status)return status;status=tree_remove147(p,j,p->product_root,0,kept);if(status)return status;
  if(stat8(cache,&info)||info.kind!=1)return 2;status=msif_hash147(cache,info.size,source_sha);if(status||memcmp(source_sha,p->source_sha256,32))return status?status:23;
- char done[256],parent[256];if(!win_product_completion147(done,sizeof(done),p->product_root))return 87;copy8(parent,done,256);unsigned n=len8(parent);while(n&&parent[n-1]!='/')--n;if(!n)return 87;parent[n-1]=0;char owner[39];if(!win_component_owner1412(p->product_root,owner,0))status=msif_directory147(parent);if(status)return status;status=append_flag_remove147(j,"_EngacerRemoveDone147");if(!status)status=msij_write147(j,done);if(status)return status;
+ status=completion_remove147(p,j);if(status)return status;
  return msir_finish147(kept);
 }
 
 unsigned msir_remove147(msia_plan147*p,msij147*j,unsigned*kept){msica147*actions=0;unsigned status=execute_remove147(p,j,kept,&actions);msica_close147(actions);return status;}
+
+unsigned msir_remove_appx1412(msij147*j,unsigned*kept){
+ if(!j||!kept||job8->command!=W8_REMOVE||!win_tx_validate147(j->data,j->bytes)||
+    !msir_is_appx1412(j))return 87;
+ const win_tx_header147*h=(const void*)j->data;
+ if(h->links||h->registry||h->keys||h->dependency_owner[0]||
+    !win_tx_bound147(h,job8->product_root,job8->user_root,0))return 13;
+ char pending[256],product[256];
+ unsigned status=remove_path147(pending,job8->product_root,"/.EngacerMSI/transaction.bin");
+ if(!status)status=remove_path147(product,job8->product_root,"/product.bin");
+ if(status)return status;
+ for(unsigned at=sizeof(*h);at<j->bytes;){
+  const win_tx_record147*r=(const void*)(j->data+at);
+  const win_tx_file147*f=(const void*)(r+1);
+  if(r->type==WIN_TX_FILE147&&f->flags!=WIN_TX_APPX_CACHE1412&&
+     (f->flags!=WIN_TX_PAYLOAD147||memcmp(f->path,"Package/",sizeof("Package/")-1)))return 13;
+  at+=r->bytes;
+ }
+ msia_plan147*p=calloc8(1,sizeof(*p));
+ if(!p)return 8;
+ copy8(p->product_root,job8->product_root,sizeof(p->product_root));
+ copy8(p->code,h->code,sizeof(p->code));
+ w8_file_info info;
+ if(stat8(pending,&info))status=msij_write147(j,pending);
+ if(!status&&!stat8(product,&info)&&remove8(product))status=1117;
+ if(!status){
+  progress8(20,"Removing files recorded for this MSIX app.");
+  for(unsigned at=sizeof(*h);!status&&at<j->bytes;){
+   const win_tx_record147*r=(const void*)(j->data+at);
+   const win_tx_file147*f=(const void*)(r+1);
+   if(r->type==WIN_TX_FILE147&&f->flags==WIN_TX_PAYLOAD147)status=owned_remove147(p,f,0,kept);
+   at+=r->bytes;
+  }
+ }
+ if(!status)status=tree_remove147(p,j,p->product_root,0,kept);
+ if(!status)status=completion_remove147(p,j);
+ free8(p);
+ return status?status:msir_finish147(kept);
+}

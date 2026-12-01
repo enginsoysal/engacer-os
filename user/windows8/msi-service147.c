@@ -595,6 +595,13 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   }
  }
  char source_path[256];copy8(source_path,job8->source,256);msij147*recovery=job8->command==W8_REMOVE?removal_journal147(source_path):0;
+ if(recovery&&msir_is_appx1412(recovery)){
+  unsigned kept=0,status=msir_remove_appx1412(recovery,&kept);
+  msij_close147(recovery);
+  if(status)copy8(job8->message,"MSIX removal needs recovery. Open Windows Apps to retry.",sizeof(job8->message));
+  else progress8(100,"MSIX removal finished. Changed files were kept in Documents when needed.");
+  return status;
+ }
  unsigned repairing=job8->command==W8_REPAIR1410,updating=job8->command==W8_UPDATE1410;
  if(repairing||updating){
   char record[256];w8_file_info pending;

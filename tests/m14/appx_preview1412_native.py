@@ -56,7 +56,10 @@ def fixtures(work, profile_pins):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--install", action="store_true")
+    parser.add_argument("--remove", action="store_true")
     args = parser.parse_args()
+    if args.remove and not args.install:
+        parser.error("--remove requires --install")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE12"),
                              ("m14stage7", "m14stage12")]
     sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -161,6 +164,14 @@ def main():
         with zipfile.ZipFile(deployment) as archive:
             native = archive.read("Probe.exe")
         assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native
+        document_data = b"Keep these user notes when removing the MSIX app."
+        if args.remove:
+            volume = StoppedDisk(disk, library())
+            try:
+                volume.put(root + "/Package/user-notes.txt", document_data)
+                volume.put("/Users/Owner/Documents/unrelated-msix.txt", b"Keep this other document.")
+            finally:
+                volume.close()
         cold = ui.guest(work / "cold-launch", disk, media="installed",
                         ready="M7_DESKTOP_READY", ram=128)
         ui.s.normal_boot(cold)
@@ -184,9 +195,27 @@ def main():
             pointer.desktop(row, True)
             result = task(guest, pointer, 54011)
             assert "M1412_MSIX_PRIVATE_DESKTOP_PASS" in result, result
+            if args.remove:
+                pointer.desktop(12002, True)
+                task(guest, pointer, 12003, timeout=600)
+                assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
         report.update(installed_bundle=root, native_executable_sha256=hashlib.sha256(native).hexdigest(),
                       cold_private_cache_matches=True, launched_x64_after_cold_restart=True)
-    out = STAGE / ("appx-install" if args.install else "appx-preview")
+    if args.remove:
+        check = ui.guest(work / "cold-removal-check", disk, media="installed",
+                         ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(check)
+        with check as guest:
+            entries = f.entries(guest)
+            assert not any(path == root or path.startswith(root + "/") for path in entries)
+            recovered = [path for path in entries if path.startswith(
+                "/Users/Owner/Documents/Recovered applications/") and path.endswith("-user-notes.txt")]
+            assert len(recovered) == 1, recovered
+        assert ui.s.s.document(disk, recovered[0], 4096) == document_data
+        assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
+        report.update(removed_app_and_private_cache_after_restart=True,
+                      recovered_untracked_user_file=True, preserved_unrelated_document=True)
+    out = STAGE / ("appx-remove" if args.remove else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
