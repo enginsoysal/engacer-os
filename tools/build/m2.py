@@ -156,8 +156,8 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         target='x86_64-pc-windows-msvc' if kind=='efi' else 'x86_64-unknown-none-elf'
         flags=debug if assembly else common+([] if kind=='efi' else ['-fno-pic','-fno-pie','-fno-asynchronous-unwind-tables'])
         if kind=='user':flags=flags+['-mcmodel=large']
-        if m14 and m5_live and path.as_posix()=='kernel/windows8/process.c':
-            # Keep the installer ELF below the reserved 8 MiB firmware boundary.
+        if m14 and m5_live and path.as_posix() in ('kernel/windows8/process.c','kernel/desktop/session.c'):
+            # Size-optimize setup media below the reserved UEFI NVS boundary.
             flags=flags+['-Os']
         command([tools['clang'],'--target='+target,*flags,'-c',path.as_posix(),'-o',obj]);return obj
     user=[compile_file('user/probe.c','user')]
