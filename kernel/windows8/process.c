@@ -630,7 +630,15 @@ void w8_pump(void){
  threads142[current142].scheduled_ticks+=m3_clock_ticks()-started;
  __asm__ volatile("wrmsr"::"a"((uint32_t)old_gs8),"d"((uint32_t)(old_gs8>>32)),"c"(0xc0000101u));out8(0x21,pic8);interrupts_set_kernel_stack(KERNEL_STACK_TOP);if(flags&512)__asm__ volatile("sti":::"memory");
  if(active_space142)++info8.quanta;if(foreground_space1411(active_space142))++root_info142->quanta;peak8();
- if(info8.state!=1){unsigned code=info8.status,slot=active_space142;if(info8.status&&created_root8){unsigned cleanup=rollback8();copy8(info8.message,cleanup==2?"Installation stopped. Its transaction was kept; choose Recover / remove.":cleanup==3?"The recovery record needs inspection. Files were kept; no automatic rollback was performed.":cleanup?"Installation stopped and cleanup was interrupted; use Recover / remove.":"Installation stopped. Its new files were removed. Restore resources, then choose Install again.",sizeof(info8.message));}end_space142(slot,code);}
+ if(info8.state!=1){
+  unsigned code=info8.status,slot=active_space142;
+#ifdef ENGINE_M14
+  if(code&&maintenance_authority1410()&&rollback8()){
+   copy8(info8.message,"Maintenance stopped. Temporary files remain; retry maintenance to clear them.",
+         sizeof(info8.message));
+  }
+#endif
+  if(info8.status&&created_root8){unsigned cleanup=rollback8();copy8(info8.message,cleanup==2?"Installation stopped. Its transaction was kept; choose Recover / remove.":cleanup==3?"The recovery record needs inspection. Files were kept; no automatic rollback was performed.":cleanup?"Installation stopped and cleanup was interrupted; use Recover / remove.":"Installation stopped. Its new files were removed. Restore resources, then choose Install again.",sizeof(info8.message));}end_space142(slot,code);}
 
 }
 
