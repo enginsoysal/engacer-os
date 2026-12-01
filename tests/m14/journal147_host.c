@@ -26,6 +26,38 @@ __declspec(dllexport) unsigned journal_read_target1412(const char *root){
 __declspec(dllexport) unsigned journal_create147(void){journal_host147=msij_create147(plan147);return journal_host147!=0;}
 __declspec(dllexport) unsigned journal_file147(const char*path,uint64_t bytes,const uint8_t*hash,unsigned flags){return msij_file147(journal_host147,WIN_TX_FILE147,path,bytes,hash,flags);}
 __declspec(dllexport) unsigned journal_properties147(void){return msij_properties147(journal_host147,&plan147->properties);}
+__declspec(dllexport) unsigned journal_prepare_patch1412(const char *path,const char *target,
+                                                          const uint8_t digest[32]){
+ win_tx_file147 cache={.bytes=11,.flags=WIN_TX_PATCH_CACHE1412};
+ win_tx_file147 replacement={.bytes=42,.flags=WIN_TX_PAYLOAD147};
+ copy8(cache.path,path,sizeof(cache.path));memcpy(cache.sha,digest,32);
+ copy8(replacement.path,target,sizeof(replacement.path));memcpy(replacement.sha,digest,32);
+ uint8_t original_digest[32];
+ engine_sha256(journal_host147->data,journal_host147->bytes,original_digest);
+ msij147 *next=0;
+ unsigned status=msij_prepare_patch1412(journal_host147,&cache,&replacement,1,&next);
+ uint8_t after_digest[32];
+ engine_sha256(journal_host147->data,journal_host147->bytes,after_digest);
+ if(memcmp(original_digest,after_digest,32))status=13;
+ if(next){
+  const win_tx_header147 *before=(const void*)journal_host147->data,*after=(const void*)next->data;
+  if(after->records!=before->records+1||memcmp(after->source_sha,before->source_sha,32)||
+     after->install_generation!=before->install_generation)status=13;
+  const win_tx_record147 *last=(const void*)(next->data+journal_host147->bytes);
+  if(last->type!=WIN_TX_FILE147||memcmp(last+1,&cache,sizeof(cache)))status=13;
+  unsigned updated=0;
+  for(unsigned at=sizeof(*after);at<journal_host147->bytes;){
+   const win_tx_record147 *record=(const void*)(next->data+at);
+   const win_tx_file147 *file=(const void*)(record+1);
+   if(record->type==WIN_TX_FILE147&&equal8(file->path,target)&&
+      file->bytes==42&&!memcmp(file->sha,digest,32))++updated;
+   at+=record->bytes;
+  }
+  if(updated!=1)status=13;
+ }
+ msij_close147(next);
+ return status;
+}
 __declspec(dllexport) unsigned journal_seal147(void){return msij_seal147(journal_host147);}
 __declspec(dllexport) const void*journal_data147(void){return journal_host147?journal_host147->data:0;}
 __declspec(dllexport) unsigned journal_bytes147(void){return journal_host147?journal_host147->bytes:0;}

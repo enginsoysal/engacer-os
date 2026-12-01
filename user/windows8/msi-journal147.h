@@ -9,6 +9,8 @@ unsigned msij_append147(msij147*,unsigned,const void*,unsigned);
 unsigned msij_file147(msij147*,unsigned,const char*,uint64_t,const uint8_t[32],unsigned);
 unsigned msij_properties147(msij147*,const msip_session147*);
 unsigned msij_seal147(msij147*);
+unsigned msij_prepare_patch1412(const msij147*,const win_tx_file147*,
+                                const win_tx_file147*,unsigned,msij147**);
 unsigned msij_write147(msij147*,const char*);
 msij147 *msij_read147(const char*,const char*,const char*);
 /* Restore the exact original selection before recosting for removal/recovery.

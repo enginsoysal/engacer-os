@@ -45,6 +45,48 @@ unsigned msij_properties147(msij147*j,const msip_session147*s){
  free8(buffer);return status;
 }
 unsigned msij_seal147(msij147*j){if(!j||!j->data||j->bytes<1024)return 87;win_tx_header147*h=(void*)j->data;if(!win_tx_digest147(j->data,j->bytes,h->checksum)||!win_tx_validate147(j->data,j->bytes))return 87;return 0;}
+unsigned msij_prepare_patch1412(const msij147 *installed,const win_tx_file147 *cache,
+                                  const win_tx_file147 *replacements,unsigned count,msij147 **out){
+ if(!out)return 87;
+ *out=0;
+ if(!installed||!cache||!replacements||!count||count>256||
+    !win_tx_validate147(installed->data,installed->bytes)||
+    cache->flags!=WIN_TX_PATCH_CACHE1412||!win_tx_patch_path1412(cache->path))return 87;
+ for(unsigned i=0;i<count;++i){
+  if(replacements[i].flags!=WIN_TX_PAYLOAD147||!win_tx_relative147(replacements[i].path,'/'))
+   return 87;
+  for(unsigned j=0;j<i;++j)
+   if(win_tx_equal147(replacements[i].path,replacements[j].path))return 87;
+ }
+ msij147 *next=calloc8(1,sizeof(*next));
+ if(!next)return 8;
+ unsigned status=reserve_journal147(next,installed->bytes);
+ if(status){msij_close147(next);return status;}
+ memcpy(next->data,installed->data,installed->bytes);
+ next->bytes=installed->bytes;
+ unsigned matched=0;
+ for(unsigned at=sizeof(win_tx_header147);at<next->bytes;){
+  win_tx_record147 *record=(void*)(next->data+at);
+  if(record->type==WIN_TX_FILE147){
+   win_tx_file147 *file=(void*)(record+1);
+   if(file->flags==WIN_TX_PAYLOAD147){
+    for(unsigned i=0;i<count;++i){
+     if(!win_tx_equal147(file->path,replacements[i].path))continue;
+     file->bytes=replacements[i].bytes;
+     memcpy(file->sha,replacements[i].sha,sizeof(file->sha));
+     ++matched;
+     break;
+    }
+   }
+  }
+  at+=record->bytes;
+ }
+ status=matched==count?msij_append147(next,WIN_TX_FILE147,cache,sizeof(*cache)):1168;
+ if(!status)status=msij_seal147(next);
+ if(status){msij_close147(next);return status;}
+ *out=next;
+ return 0;
+}
 unsigned msij_write147(msij147*j,const char*path){
  unsigned status=msij_seal147(j);if(status)return status;
  /* Exclusive creation makes a stale/replaced recovery record a refusal. */
