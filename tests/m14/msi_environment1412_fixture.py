@@ -22,6 +22,9 @@ $queries = @(
     'INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES (''RemoveEnvironmentStrings'',3301)',
     'INSERT INTO `InstallExecuteSequence` (`Action`,`Sequence`) VALUES (''WriteEnvironmentStrings'',5201)'
 )
+if ($env:ENGACER_MSI_ENV_DEPENDENCY -eq '1') {
+    $queries += 'DELETE FROM `Shortcut`'
+}
 foreach ($sql in $queries) {
     $view = $db.OpenView($sql)
     $view.Execute()
@@ -32,11 +35,11 @@ $db.Commit()
 '''
 
 
-def build(output):
+def build(output, *, dependency=False):
     output = Path(output).resolve()
     subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", SCRIPT], check=True,
                    env=dict(os.environ, ENGACER_MSI_ENV_SOURCE=str(ROOT / "third_party/7zip/7z2606-x64.msi"),
-                            ENGACER_MSI_ENV_OUTPUT=str(output)))
+                            ENGACER_MSI_ENV_OUTPUT=str(output), ENGACER_MSI_ENV_DEPENDENCY=str(int(dependency))))
     return output
 
 

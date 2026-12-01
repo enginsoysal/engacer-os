@@ -203,6 +203,22 @@ unsigned msireg_apply_effects1412(const msij147 *journal,unsigned effects){
  }
  return 0;
 }
+/* A dependency cannot replace an existing value in the selected app. */
+unsigned msireg_check_conflicts1412(const msij147 *journal){
+ if(!journal||!win_tx_validate147(journal->data,journal->bytes))return 87;
+ for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){
+  const win_tx_record147 *record=(const void *)(journal->data+at);
+  if(record->type==WIN_TX_REG147){
+   const win_tx_reg147 *value=(const void *)(record+1);
+   const uint8_t *after=(const uint8_t *)(value+1)+value->key_bytes+value->name_bytes;
+   if(value->before_exists&&(value->before_type!=value->after_type||
+      value->before_bytes!=value->after_bytes||
+      memcmp(after,after+value->after_bytes,value->after_bytes)))return 183;
+  }
+  at+=record->bytes;
+ }
+ return 0;
+}
 unsigned msireg_verify1412(const msij147 *journal){
  if(!journal||!win_tx_validate147(journal->data,journal->bytes))return 87;
  for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){

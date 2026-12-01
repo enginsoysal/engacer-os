@@ -99,6 +99,9 @@ __declspec(dllexport) void files_close147(void){stream_release147();for(unsigned
 __declspec(dllexport) unsigned links_collision147(void){msij147*j=msij_create147(plan147);if(!j)return 8;msil_plan147*links=0;unsigned status=msil_prepare147(plan147,j,&links);msil_close147(links);msij_close147(j);return status;}
 
 __declspec(dllexport) void files_registry147(registry_callback147 callback){registry_host147=callback;}
+__declspec(dllexport) unsigned files_component1412(const char *owner){
+ return win_component_make1412(plan147->product_root,sizeof(plan147->product_root),owner,plan147->code);
+}
 __declspec(dllexport) unsigned install_controller147(void){return msia_install147(plan147,source147,source_bytes147);}
 __declspec(dllexport) void set_install_generation1412(unsigned generation){worker147.app_generation1410=generation;}
 __declspec(dllexport) void fault_publication1412(void){finalize_fault1412=1;}

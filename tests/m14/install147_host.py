@@ -81,6 +81,40 @@ def main():
    disk_before=hashlib.sha256(disk.data).digest();allocated=state['bytes'];assert lib.install_controller147()==1638;assert hashlib.sha256(disk.data).digest()==disk_before and state['bytes']==allocated;checks+=3
    assert lib.installed_undo_registry147()==0;checks+=1
    samples.append(dict(package=package.name,payloads=files,shortcuts=links,registry_rows=registry_rows,journal_bytes=n,journal_sha256=hashlib.sha256(journal).hexdigest(),registered_after_verification=True,duplicate_refused=True));lib.files_close147();lib.close147();assert not live and state['bytes']==0 and not state['bad'];checks+=1
+  from msi_environment1412_fixture import build
+  dependency = build(out/'owner-component.msi', dependency=True)
+  raw = dependency.read_bytes()
+  data = c.create_string_buffer(raw)
+  disk = storage.Disk(bytearray(64 * 1024 * 1024))
+  v = disk.volume()
+  assert lib.v6_format(c.byref(v)) == 0
+  base = b'/Applications/Windows/'
+  owner = b'{5938F322-051C-4237-81E9-000000000001}'
+  neighbor = b'{5938F322-051C-4237-81E9-000000000002}'
+  for path in (b'/Applications',base[:-1],base+owner,base+owner+b'/Dependencies',base+neighbor):
+   assert lib.v6_mkdir(c.byref(v),path)==0
+  lib.open147(data,len(raw))
+  assert lib.set147(b"ALLUSERS",b"1")==0 and lib.set147(b"Privileged",b"1")==0
+  lib.cost147(b'C:\\Users\\Owner')
+  lib.files_component1412.argtypes=[c.c_char_p]
+  assert lib.files_component1412(owner)==1
+  lib.files_init147(c.byref(v),size,data,len(raw))
+  status=lib.install_controller147()
+  assert status==0,(status,registry_state)
+  assert lib.installed_read147()==0 and lib.verify147()==0 and lib.keep147()==0
+  journal=c.string_at(lib.journal_data147(),lib.journal_bytes147())
+  component=journal[104:144].split(bytes(1))[0]
+  assert journal[928:966]==owner
+  root=base+owner+b'/Dependencies/'+component
+  entries={entry.path for entry in v.entries if entry.kind}
+  assert root+b'/product.bin' in entries and root+b'/7z.exe' in entries
+  assert root+b'/.EngacerMSI/finalize.bin' not in entries and root+b'/.EngacerMSI/transaction.bin' not in entries
+  assert all(not path.startswith(base+neighbor+b'/') for path in entries)
+  assert not any(path.endswith(b'.lnk') for path in entries)
+  assert lib.installed_undo_registry147()==0
+  lib.files_close147();lib.close147();assert not live and not state['bad']
+  samples.append(dict(package=dependency.name,app_local_payloads=True,owner_bound_journal=True,neighbor_untouched=True))
+  checks+=10
   assert not registry_state['error'];report=dict(passed=True,checks=checks,scope='Production fresh-install controller, MSI/CAB, V6 and kernel stream/rename routines with confined real Windows registry adapter; host supporting test only, native follow-up for authored false-condition Notepad++ actions, removal and selected original custom-action command admission passes; original body execution remains native-only and separately unqualified',packages=samples,peak_host_tracked_bytes=state['peak'],retained_host_tracked_bytes=state['bytes'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources+['kernel/windows8/path-access147.inc','include/engine/winproduct147.h','tests/m14/install147_host.py','tests/m14/registry147_adapter.py','user/windows8/msi-install147.h','user/windows8/msi-condition147.h','kernel/windows8/transaction147.inc']});(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS original MSI fresh-install controller',checks)
  finally:cleanup()
 if __name__=='__main__':main()

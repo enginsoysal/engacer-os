@@ -49,11 +49,20 @@ static unsigned install_related147(msia_plan147*p){
 }
 unsigned msia_install147(msia_plan147*p,const void*source,unsigned bytes){
  if(!p||!p->costed||!source||job8->command!=W8_INSTALL||!equal8(p->product_root,job8->product_root)||bytes!=p->source_bytes||memcmp(p->source_sha256,job8->source_sha147,32))return 87;
- unsigned status=install_shape147(p);if(!status)status=install_related147(p);if(status)return status;
+ char owner[39];const char *component=0;
+ unsigned dependency=win_component_owner1412(p->product_root,owner,&component);
+ if(dependency&&!equal8(component,p->code))return 87;
+ unsigned status=install_shape147(p);
+ if(!status&&!dependency)status=install_related147(p);
+ if(status)return status;
  for(unsigned i=0;i<p->launch_count;++i)if(msia_condition147(p,p->launches[i].condition)!=MSIC_TRUE147)return 1603;
  msica147*actions=0;status=msica_prepare147(p,&actions);if(status)return status;
  msij147*j=msij_create147(p);if(!j){msica_close147(actions);return 8;}msil_plan147*links=0;
- status=msireg_snapshot147(p,j);if(!status)status=msil_prepare147(p,j,&links);if(!status)status=msij_properties147(j,&p->properties);
+ status=msireg_snapshot147(p,j);
+ if(!status)status=msil_prepare147(p,j,&links);
+ if(!status&&dependency&&((const win_tx_header147 *)j->data)->links)status=50;
+ if(!status&&dependency)status=msireg_check_conflicts1412(j);
+ if(!status)status=msij_properties147(j,&p->properties);
  if(!status){int64_t alias=(int64_t)sys8(W8_SYS_ALIAS147,(uint64_t)(uintptr_t)p->program_alias,0,0,0,0);if(alias<0)status=(unsigned)-alias;}
  if(!status)status=msif_stage147(p,j,source,bytes);if(!status)status=msil_stage147(p,links);if(!status)status=msica_records147(actions,p,j);
  char pending[256],ready[256],product[256];if(!status)status=install_path147(pending,p->product_root,"/.EngacerMSI/transaction.bin");if(!status)status=install_path147(ready,p->product_root,WIN_TX_READY1412);if(!status)status=install_path147(product,p->product_root,"/product.bin");
