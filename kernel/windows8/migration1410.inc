@@ -189,10 +189,9 @@ static unsigned migration_conflict1410(const char *root,const char *user,
 }
 
 _Static_assert(sizeof(win_migration_value1410)<=4096,"Migration scratch is one page");
-static __attribute__((noinline)) unsigned migrate_registry1410(const char *root,const char *user){
- uint64_t generation=0;
- unsigned status=app_generation1410(root,0,&generation);
- if(status||generation||!find8(root))return status;
+static __attribute__((noinline)) unsigned migrate_legacy_registry1412(const char *root,const char *user){
+ unsigned status;
+ uint64_t generation;
  union { migration_msi1410 msi; exe_record148 exe; } owner;
  unsigned is_exe=equal8(root,EXE148_ROOT);
  const uint8_t *digest;
@@ -251,4 +250,12 @@ static __attribute__((noinline)) unsigned migrate_registry1410(const char *root,
  /* A committed migrated bundle has its own durable generation. If the
   * generation write was interrupted, the checked receipt can finish it. */
  return app_generation1410(root,1,&generation);
+}
+
+/* Current installations never need the legacy claim and recovery buffers. */
+static unsigned migrate_registry1410(const char *root,const char *user){
+ uint64_t generation;
+ unsigned status=app_generation1410(root,0,&generation);
+ if(status||generation||!find8(root))return status;
+ return migrate_legacy_registry1412(root,user);
 }
