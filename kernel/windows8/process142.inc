@@ -430,15 +430,10 @@ unsigned w8_start_component1412(const char *source,const char *code,const char *
  if(!input||input->kind!=1)return V6_NOTFOUND;
  for(unsigned i=1;i<SPACES142;++i)
   if(spaces142[i]&&prefix8(spaces142[i]->input.product_root,target->root))return V6_BUSY;
- char root[256],directory[256];
+ char root[256];
  if(!win_component_make1412(root,sizeof(root),target->root+sizeof(WIN_PRODUCT_BASE147)-1,code))
   return V6_INVALID;
- if(find8(root))return V6_EXISTS;
- copy8(directory,target->root,sizeof(directory));
- if(path_append143(directory,"/Dependencies",sizeof(directory)))return V6_INVALID;
- unsigned status=v6_mkdir(m6_volume(),directory);
- if(status!=V6_OK&&status!=V6_EXISTS)return status;
- status=w8_start_root142(W8_INSTALL,source,root,user,"",1);
+ unsigned status=w8_start_root142(W8_INSTALL,source,root,user,"",1);
  if(status)return status;
  memcpy(input8.source_sha147,digest,32);
  if(user8(W8_MAILBOX+offsetof(w8_mailbox,source_sha147),input8.source_sha147,32,1)){

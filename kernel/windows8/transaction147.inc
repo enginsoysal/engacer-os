@@ -39,7 +39,14 @@ static unsigned installer_user_grant147(const char*path,unsigned ancestor){
 #ifdef ENGINE_EXE_BROKER148
  if(spaces142[active_space142]->exe_context148)return exe_user_grant148(path,ancestor);
 #endif
- if(!path||path[0]!='/'||!win_tx_relative147(path+1,'/')||!win_product_root147(input8.product_root))return 0;
+ if(!path||path[0]!='/'||!win_tx_relative147(path+1,'/'))return 0;
+ if(!win_product_root147(input8.product_root)){
+  char owner[39];
+  const unsigned length=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;
+  return ancestor&&input8.command==W8_INSTALL&&length8(path)==length&&
+    win_component_owner1412(input8.product_root,owner,0)&&
+    !memcmp(path,input8.product_root,length);
+ }
  char completion[256];if(win_product_completion147(completion,sizeof(completion),input8.product_root)){if(equal8(path,completion))return 1;if(ancestor&&prefix8(completion,path))return 1;}
  const char*common="/Data/Windows/Common/Programs";
  if(prefix8(path,common))return 1;

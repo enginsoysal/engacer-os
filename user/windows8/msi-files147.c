@@ -89,6 +89,12 @@ unsigned msif_stage147(msia_plan147*p,msij147*j,const void*source,unsigned bytes
  msi8_blob blob=msi8_stream(p->cabinet,0);cab147_archive*archive=0;unsigned status=cab147_open(blob,&archive);if(status){if(blob.data)free8(blob.data);return 13;}
  stage147*s=calloc8(1,sizeof(*s));if(!s){cab147_close(archive);free8(blob.data);return 8;}s->plan=p;s->journal=j;s->archive=archive;
  status=stage_map147(s);
+ char owner[39];
+ if(!status&&win_component_owner1412(p->product_root,owner,0)){
+  const unsigned length=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;
+  char directory[256];memcpy(directory,p->product_root,length);directory[length]=0;
+  if(mkdir8(directory))status=1117;
+ }
  if(!status){int64_t made=(int64_t)sys8(W8_SYS_MKDIR,(uint64_t)(uintptr_t)p->product_root,1,0,0,0);if(made)status=183;}
  char path[256];if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI");if(!status&&mkdir8(path))status=1117;
  if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI/stage");if(!status&&mkdir8(path))status=1117;

@@ -91,8 +91,20 @@ def main():
   base = b'/Applications/Windows/'
   owner = b'{5938F322-051C-4237-81E9-000000000001}'
   neighbor = b'{5938F322-051C-4237-81E9-000000000002}'
-  for path in (b'/Applications',base[:-1],base+owner,base+owner+b'/Dependencies',base+neighbor):
+  for path in (b'/Applications',base[:-1],base+owner,base+neighbor):
    assert lib.v6_mkdir(c.byref(v),path)==0
+  public_source = packages[0].read_bytes()
+  public_data = c.create_string_buffer(public_source)
+  lib.files_component1412.argtypes=[c.c_char_p]
+  lib.open147(public_data,len(public_source))
+  assert lib.set147(b"ALLUSERS",b"1")==0 and lib.set147(b"Privileged",b"1")==0
+  lib.cost147(b'C:\\Users\\Owner')
+  assert lib.files_component1412(owner)==1
+  lib.files_init147(c.byref(v),size,public_data,len(public_source))
+  before=hashlib.sha256(disk.data).digest()
+  assert lib.install_controller147()==50 and hashlib.sha256(disk.data).digest()==before
+  lib.files_close147();lib.close147();assert not live and not state['bad']
+  checks+=3
   lib.open147(data,len(raw))
   assert lib.set147(b"ALLUSERS",b"1")==0 and lib.set147(b"Privileged",b"1")==0
   lib.cost147(b'C:\\Users\\Owner')
