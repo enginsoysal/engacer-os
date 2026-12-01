@@ -389,6 +389,27 @@ unsigned msi8_match_transform1412(const char *name,const msi8_transform_target14
  if(summary.data)free8(summary.data);
  return status;
 }
+/* Match the database transform against the original product. Its companion
+ * adds patch media and file servicing data and follows it in the package. */
+unsigned msi8_patch_pair1412(const msi8_transform1412 *transforms,unsigned count,
+                            const msi8_transform_target1412 *target,unsigned *pair){
+ if(!transforms||!target||!pair)return 87;
+ unsigned found=UINT32_MAX;
+ for(unsigned i=0;i<count;++i){
+  const char *name=transforms[i].name;
+  if(name[0]=='#')continue;
+  unsigned errors=0;
+  unsigned status=msi8_match_transform1412(name,target,&errors);
+  if(status==1642)continue;
+  if(status)return status;
+  if(found!=UINT32_MAX)return 13;
+  if(i+1==count||transforms[i+1].name[0]!='#'||!equal8(transforms[i+1].name+1,name))return 13;
+  found=i;
+ }
+ if(found==UINT32_MAX)return 1642;
+ *pair=found;
+ return 0;
+}
 static unsigned column_width8(unsigned type){if(type&0x800)return 2;unsigned width=type&255;require8(width==2||width==4,"MSI column type is unsupported.");return width;}
 static unsigned value8(const msi8_table*t,unsigned row,unsigned column){
  require8(row<t->rows&&column<t->columns,"MSI table access is outside its bounds.");unsigned offset=0;

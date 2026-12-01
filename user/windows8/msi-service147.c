@@ -113,21 +113,16 @@ static unsigned patch_review1412(const void *source,unsigned bytes,
  const unsigned capacity=255;
  msi8_transform1412 *transforms=alloc8(capacity*sizeof(*transforms));
  if(!transforms){msi8_database_close();return 8;}
- unsigned count=0,matched=0;
+ unsigned count=0,pair=0;
  status=msi8_patch_transforms1412(transforms,capacity,&count);
- for(unsigned i=0;!status&&i<count;++i){
-  if(transforms[i].name[0]=='#')continue;
-  unsigned errors=0;
-  unsigned check=msi8_match_transform1412(transforms[i].name,&target,&errors);
-  if(!check)++matched;
-  else if(check!=1642)status=check;
+ if(!status)status=msi8_patch_pair1412(transforms,count,&target,&pair);
+ if(!status){
+  print8("MSP transform pair for the selected installed product: ");
+  print8(transforms[pair].name);print8(" and ");print8(transforms[pair+1].name);print8("\n");
  }
  free8(transforms);
  msi8_database_close();
- if(status)return status;
- if(!matched)return 1642;
- print8("MSP transforms matching the selected installed product: ");number8(matched);print8("\n");
- return 0;
+ return status;
 }
 static void metadata_service147(msia_plan147*p,unsigned database){
  static const uint8_t legacy[32]={0x6d,0xc8,0x22,0x56,0x9e,0x77,0x7d,0x9a,0x3e,0xcd,0x5f,0xfc,0xbc,0x22,0xb5,0x56,0x00,0xaf,0x87,0xe6,0xc5,0xd9,0x81,0x0a,0x64,0xe8,0x56,0x6c,0xf5,0xa4,0xaf,0x9f};

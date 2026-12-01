@@ -26,6 +26,7 @@ typedef struct {
  unsigned version[3],language;
 } msi8_transform_target1412;
 unsigned msi8_match_transform1412(const char*,const msi8_transform_target1412*,unsigned*);
+unsigned msi8_patch_pair1412(const msi8_transform1412*,unsigned,const msi8_transform_target1412*,unsigned*);
 msi8_table msi8_table_open(const char*);
 const char *msi8_string(unsigned);
 const char *msi8_text(const msi8_table*,unsigned,unsigned);

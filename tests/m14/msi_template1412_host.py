@@ -43,7 +43,7 @@ static unsigned summary_size;
 #define equal8(a,b) (!strcmp((a),(b)))
 static msi8_blob chain8(unsigned start, unsigned bytes, unsigned mini) {
     assert(mini && start < sizeof(entries)/sizeof(*entries));
-    if (start == 6) {
+    if (start == 6 || (start == 2 && summary_data)) {
         uint8_t *copy = malloc(summary_size);
         assert(copy);
         memcpy(copy, summary_data, summary_size);
@@ -127,6 +127,18 @@ int main(int argc, char **argv) {
         unsigned status = transform_match1412(bytes, size, &target, &errors);
         assert(status == strtoul(argv[2], NULL, 10));
         assert(errors == (status ? 0u : 2u));
+        make_entry(2, 2, "\005SummaryInformation");
+        summary_data = bytes;
+        summary_size = size;
+        msi8_transform1412 transforms[] = {{"Transform"}, {"#Transform"}};
+        unsigned pair = 99;
+        assert(msi8_patch_pair1412(transforms, 2, &target, &pair) == status);
+        if (!status) {
+            assert(pair == 0);
+            assert(msi8_patch_pair1412(transforms, 1, &target, &pair) == 13);
+            strcpy(transforms[1].name, "#Other");
+            assert(msi8_patch_pair1412(transforms, 2, &target, &pair) == 13);
+        }
         return 0;
     }
     if (argc == 4 && !strcmp(argv[3], "--revision")) {
