@@ -92,5 +92,34 @@
     "neighbor_inventory_sha256": "f881190d39e59703cd6ebfc01547d54c6b3d74922915c11a7dd51686685df988",
     "passed": true,
     "preserved_document_sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+  },
+  "interrupted_update_and_repair_retry": {
+    "passed": true,
+    "build_id": "41ce9880ea14e07c5fdee6eaac0e366e",
+    "source_commit": "11c13f1c5001e69d4954c64e0c109ac00180ffe9",
+    "owned_fixture": "a50f7e4cdadf42798db531858b21548e",
+    "clone": {
+      "source_sha256": "def80114c0c859de7c156e0f567beb7944d8cce68a948c4d314824972e903b0d",
+      "clone_sha256": "def80114c0c859de7c156e0f567beb7944d8cce68a948c4d314824972e903b0d",
+      "logical_bytes": 2147483648,
+      "allocated_bytes": 14680064
+    },
+    "runs": [
+      "install-both",
+      "migrated-baseline",
+      "interrupt-update",
+      "update-a",
+      "update-cold",
+      "interrupt-repair",
+      "repair-a",
+      "repair-cold-remove-a",
+      "remove-cold"
+    ],
+    "update_sha256": "893986e5f038b4dd129413c7854afc68145352d9625a78cf1160fcf78752c8d1",
+    "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+    "observer_sha256": "d63ccbbb1059490837cc9b296fec33f33a1508ba276536371562009a5f76be86",
+    "migrated_values": 9,
+    "neighbor_sha256": "183eedb02caeeb33a5010126ccc02a335759f905161fb6fc27d4292043c77ec5",
+    "neighbor_files": 241
   }
 }
