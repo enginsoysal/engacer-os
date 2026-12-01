@@ -25,9 +25,10 @@ def main():
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
     parser.add_argument("--verify-request-removal", action="store_true")
     parser.add_argument("--verify-private-system64", action="store_true")
+    parser.add_argument("--reject-msi-template", type=Path, help="MSI fixture declaring a non-x64 platform")
     args = parser.parse_args()
     number = args.stage
-    if (args.verify_request_removal or args.verify_private_system64) and number != 12:
+    if (args.verify_request_removal or args.verify_private_system64 or args.reject_msi_template) and number != 12:
         parser.error("Dependency checks require --stage 12")
     stage_name = f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
@@ -47,6 +48,7 @@ def main():
         work, disk, _ = clone(ui, source, f"m14{number}-private-ab")
         package = (home / "EngacerOS/Research/M14/0" / PACKAGE).read_bytes()
         download = "/Users/Owner/Downloads/" + PACKAGE
+        template_path = "/Users/Owner/Downloads/unsupported-platform.msi"
         out = stage / ("private-system64" if args.verify_private_system64 else "private-ab")
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
@@ -77,27 +79,52 @@ def main():
                 pointer.desktop(54023, True)
             raise AssertionError("File missing from the picker: " + path)
 
+        def choose_installer(g, pointer, path):
+            pointer.desktop(12013, True)
+            assert c.flag(g, "picker12") == 9
+            pointer.desktop(54019, True)
+            c.key(g, "ctrl", "a")
+            c.type_text(g, "/Users/Owner/Downloads")
+            c.key(g, "ret")
+            pointer.drain()
+            choose_file(g, pointer, path)
+            pointer.desktop(54011, True)
+
         try:
             volume = StoppedDisk(disk, disk_lib)
             try:
                 volume.put(download, package)
+                if args.reject_msi_template:
+                    template_fixture = args.reject_msi_template.read_bytes()
+                    volume.put(template_path, template_fixture)
             finally:
                 volume.close()
+
+            if args.reject_msi_template:
+                with start("reject-msi-template") as g:
+                    p = front(g)
+                    choose_installer(g, p, template_path)
+                    before = f.entries(g)
+                    at = len(g.log())
+                    p.desktop(12000, True, settle=False)
+                    g.wait("M8_JOB_FAILED", at, 90)
+                    info, _ = ui.symbol("info8", installed=True)
+                    raw = ui.memory(g, info, 496)
+                    assert struct.unpack_from("<I", raw)[0] == 3
+                    message = raw[304:].split(b"\0", 1)[0].decode()
+                    assert message == "Choose an MSI installer for Windows x64.", message
+                    assert f.entries(g) == before
+                report["non_x64_msi_review_refused"] = {
+                    "message": message, "fixture_sha256": hashlib.sha256(template_fixture).hexdigest(),
+                    "disk_entries_unchanged": True,
+                }
 
             with start("install") as g:
                 p = front(g)
                 p.desktop(12001, True)
                 task(g, p, 12003)
                 assert A + "/product.bin" in f.entries(g)
-                p.desktop(12013, True)
-                assert c.flag(g, "picker12") == 9
-                p.desktop(54019, True)
-                c.key(g, "ctrl", "a")
-                c.type_text(g, "/Users/Owner/Downloads")
-                c.key(g, "ret")
-                p.drain()
-                choose_file(g, p, download)
-                p.desktop(54011, True)
+                choose_installer(g, p, download)
                 assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(g, p, 12000)
                 p.desktop(12001, True)
                 task(g, p, 12003)
