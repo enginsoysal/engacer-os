@@ -43,7 +43,7 @@ if stage == 12:
     pending[56:88]=bytes(32)
     pending[56:88]=hashlib.sha256(pending).digest()
     mounted=StoppedDisk(disk,library())
-    try:mounted.put(receipt_path,pending)
+    try:mounted.put(receipt_path,bytes(pending))
     finally:mounted.close()
     boot=ui.guest(work/'resume-exe-removal',disk,media='installed',ready='M7_DESKTOP_READY',ram=128)
     ui.s.normal_boot(boot)
