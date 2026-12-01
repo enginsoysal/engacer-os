@@ -65,9 +65,12 @@ def main():
     parser.add_argument("--check-msp-metadata", action="store_true")
     parser.add_argument("--apply-msp-replacements", action="store_true")
     parser.add_argument("--interrupt-msp", action="store_true")
+    parser.add_argument("--remove-patched-app", action="store_true")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
+    if args.remove_patched_app and not args.apply_msp_replacements:
+        parser.error("--remove-patched-app requires --apply-msp-replacements")
     if args.interrupt_msp and not args.apply_msp_replacements:
         parser.error("--interrupt-msp requires --apply-msp-replacements")
     if args.apply_msp_replacements and not args.check_msp_metadata:
@@ -686,6 +689,37 @@ def main():
     else:
         report.update(scheduled_action_refusal=message, refused_without_disk_changes=True,
                       package_with_ui_only_action_installed=True)
+    if args.remove_patched_app:
+        document_path = "/Users/Owner/Documents/MSP-removal-neighbor.txt"
+        document_data = b"Keep this document outside the installed app."
+        volume = StoppedDisk(disk, library())
+        try:
+            volume.put(document_path, document_data)
+        finally:
+            volume.close()
+        removal = ui.guest(work / "remove-patched-app", disk, media="installed",
+                           ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(removal)
+        with removal as guest:
+            pointer = ui.Pointer(guest)
+            pointer.drain()
+            c.key(guest, "esc")
+            t.close_all(guest, pointer)
+            t.launch(guest, pointer, "windows apps", 19)
+            select_app(guest, pointer, root)
+            pointer.desktop(12002, True)
+            task(guest, pointer, 12003, timeout=600)
+            assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
+        cold = ui.guest(work / "verify-removed-patched-app", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(cold)
+        with cold as guest:
+            entries = f.entries(guest)
+            assert not any(path == root or path.startswith(root + "/") for path in entries)
+            assert patch not in entries and document_path in entries
+        assert ui.s.s.document(disk, document_path, 4096) == document_data
+        report["removed_patched_app_and_cache_after_restart"] = True
+        report["unrelated_document_preserved"] = True
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
 

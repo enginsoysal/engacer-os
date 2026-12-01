@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "build_id": "971219700ef7b3946e54fc93cd79286a",
+  "source_commit": "36afc9cbb980d707895f6e6ac52684f2f566268e",
+  "iso_sha256": "c6f21a38c4b437f39cc593750868ff6e7bbb2293396875dca1e95ad94bc8b6e7",
+  "clone": {
+    "source_sha256": "67c5fa518a642b2c7d2ecfc14ddce7695e0b5a9708f780399436c261b374383c",
+    "clone_sha256": "67c5fa518a642b2c7d2ecfc14ddce7695e0b5a9708f780399436c261b374383c",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "7z2606-x64.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "engacer-m1412-matching.msp": "e49fcf0ae4d4d578d3dfa8fae7679c65e57b6b338b397ac93d67456737abd8d2",
+    "engacer-m1412-unrelated.msp": "f1af64cf5e97d9992b7a5b95337b2b7fd42168afd836a2cbcced414e65063c15"
+  },
+  "review_kept_disk_entries": true,
+  "patch_matching_and_unrelated_unchanged": true,
+  "staged_patch_property_version": "26.7.0",
+  "staged_patch_tables": {
+    "Property": 1,
+    "File": 1,
+    "Media": 1,
+    "PatchPackage": 1
+  },
+  "embedded_patch_cabinet_members": 1,
+  "decoded_patch_cabinet_members": 1,
+  "verified_original_patch_targets": 1,
+  "prepared_patch_journal_replacements": 1,
+  "published_patch_payload_sha256": "909a9414a84587eb1786f30d5b0e9510745484b4ec341a82af9b189e5f848609",
+  "published_patch_cache_sha256": "e49fcf0ae4d4d578d3dfa8fae7679c65e57b6b338b397ac93d67456737abd8d2",
+  "repaired_patch_and_original_files_from_private_sources": true,
+  "product_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+  "cached_source_matches": true,
+  "registration_sha256": "bf336ce3b9851f3284e96559094990628952bf12b6ac554da8827997f6765c04",
+  "removed_patched_app_and_cache_after_restart": true,
+  "unrelated_document_preserved": true,
+  "scope": "Native QEMU desktop removal after full-file MSP apply and mixed MSI/MSP repair. A cold boot verifies the app and patch cache are gone and an unrelated user document is unchanged."
+}
