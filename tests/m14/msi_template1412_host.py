@@ -9,6 +9,7 @@ source = (ROOT / "user/windows8/msi_db.c").read_text(encoding="utf-8")
 readers = source[source.index("static uint16_t u16db8"):source.index("static void require8")]
 parser = source[source.index("static unsigned template_character1412"):
                 source.index("unsigned msi8_package_x641412")]
+directory = source[source.index("static unsigned root_entry8"):source.index("msi8_blob msi8_stream")]
 runner = r'''
 #ifdef _WIN32
 #define _CRT_SECURE_NO_WARNINGS
@@ -19,8 +20,27 @@ runner = r'''
 #include <stdlib.h>
 #include <string.h>
 '''
+fixture_directory = r'''
+#define FREE8 UINT32_MAX
+static uint8_t entries[5][128], membership[1];
+static uint8_t *directory8 = entries[0], *root_entries8 = membership;
+static unsigned directory_size8 = sizeof(entries);
+static void require8(int condition, const char *message) {
+    if (!condition) { fputs(message, stderr); exit(2); }
+}
+'''
 main = r'''
 int main(int argc, char **argv) {
+    memset(entries, 0xff, sizeof(entries));
+    entries[1][66] = 1;
+    entries[1][72] = 3;
+    entries[1][73] = entries[1][74] = entries[1][75] = 0;
+    entries[1][76] = 2;
+    entries[1][77] = entries[1][78] = entries[1][79] = 0;
+    entries[2][66] = entries[3][66] = entries[4][66] = 2;
+    index_root_entry8(1, 0);
+    assert(root_entry8(1) && root_entry8(3));
+    assert(!root_entry8(2) && !root_entry8(4));
     assert(argc == 3);
     FILE *input = fopen(argv[1], "rb");
     assert(input);
@@ -47,7 +67,7 @@ with TemporaryDirectory() as work:
     code = Path(work) / "msi_template.c"
     binary = code.with_suffix(".exe")
     fixture = code.with_suffix(".bin")
-    code.write_text(runner + readers + parser + main, encoding="utf-8")
+    code.write_text(runner + readers + parser + fixture_directory + directory + main, encoding="utf-8")
     subprocess.run(["clang", "-std=c17", "-Wall", "-Wextra", "-Werror", str(code), "-o", str(binary)], check=True)
     x64 = summary("x64;1033")
     bad_length = bytearray(x64)

@@ -9,7 +9,7 @@
 #define FAT_ENTRIES8 (WIN_MSI_SOURCE_MAX1412/512u)
 static const uint8_t *compound8;
 static unsigned compound_size8,sectors8,sector_size8,fat8[FAT_ENTRIES8],mini_fat8[16384],mini_count8;
-static uint8_t *directory8,*mini_stream8;
+static uint8_t *directory8,*mini_stream8,*root_entries8;
 static unsigned directory_size8,mini_size8;
 static char *strings8[8192];
 static unsigned string_count8;
@@ -37,8 +37,23 @@ static void stream_name8(const uint8_t*entry,char*out,unsigned cap,unsigned*tabl
   else {if(c>=0x4800&&c<0x4840)c=(uint8_t)alphabet8[c-0x4800];require8((c>=32||(!i&&c==5))&&c<127&&used+1<cap,"MSI stream name encoding is unsupported.");out[used++]=(char)c;}
  }out[used]=0;
 }
+/* The root's child tree contains siblings in this storage only. A storage's
+ * own child tree belongs to a separate namespace (for example a transform). */
+static unsigned root_entry8(unsigned id){
+ return root_entries8[id/8]&(1u<<(id%8));
+}
+static void index_root_entry8(unsigned id,unsigned depth){
+ if(id==FREE8)return;
+ require8(id&&id<directory_size8/128&&depth<32&&!root_entry8(id),
+          "MSI root directory tree is invalid.");
+ const uint8_t *entry=directory8+128*id;
+ require8(entry[66]==1||entry[66]==2,"MSI root directory entry is invalid.");
+ root_entries8[id/8]|=(uint8_t)(1u<<(id%8));
+ index_root_entry8(u32db8(entry+68),depth+1);
+ index_root_entry8(u32db8(entry+72),depth+1);
+}
 msi8_blob msi8_stream(const char*name,unsigned table){
- for(unsigned at=0;at+128<=directory_size8;at+=128){const uint8_t*e=directory8+at;if(e[66]!=2)continue;char actual[128];unsigned kind;stream_name8(e,actual,sizeof(actual),&kind);
+ for(unsigned at=0;at+128<=directory_size8;at+=128){const uint8_t*e=directory8+at;if(e[66]!=2||!root_entry8(at/128))continue;char actual[128];unsigned kind;stream_name8(e,actual,sizeof(actual),&kind);
   if(kind==table&&equal8(name,actual)){require8(!u32db8(e+124),"MSI stream is larger than supported.");unsigned bytes=u32db8(e+120);return chain8(u32db8(e+116),bytes,bytes<4096);}}
  return (msi8_blob){0,0};
 }
@@ -124,6 +139,7 @@ msi8_table msi8_table_open(const char*name){
 void msi8_database_close(void){
  for(unsigned i=1;i<string_count8;++i){if(strings8[i])free8(strings8[i]);strings8[i]=0;}strings8[0]=0;string_count8=0;
  if(directory8)free8(directory8);if(mini_stream8)free8(mini_stream8);if(columns_table8.data.data)free8(columns_table8.data.data);
+ if(root_entries8)free8(root_entries8);root_entries8=0;
  directory8=mini_stream8=0;directory_size8=mini_size8=mini_count8=0;memset(&columns_table8,0,sizeof(columns_table8));compound8=0;compound_size8=sectors8=sector_size8=0;
 }
 static void read_fat8(void){
@@ -179,6 +195,11 @@ void msi8_database(const void*data,unsigned bytes){
  require8(version==3?u32db8(compound8+40)==0:u32db8(compound8+40)==dir_sectors,"MSI directory-sector count is invalid.");
  msi8_blob dir=chain8(u32db8(compound8+48),dir_sectors*sector_size8,0);directory8=dir.data;directory_size8=dir.size;
  const uint8_t*root=directory8;require8(directory_size8>=128&&root[66]==5&&!u32db8(root+124),"MSI root storage is invalid.");
+ unsigned root_index_bytes=(directory_size8/128+7)/8;
+ root_entries8=alloc8(root_index_bytes);
+ require8(root_entries8!=0,"Not enough memory for the MSI root directory index.");
+ memset(root_entries8,0,root_index_bytes);
+ index_root_entry8(u32db8(root+76),0);
  msi8_blob mini=chain8(u32db8(root+116),u32db8(root+120),0);mini_stream8=mini.data;mini_size8=mini.size;
  unsigned mini_sectors=u32db8(compound8+64);require8(mini_sectors<=sizeof(mini_fat8)/sector_size8,"MSI mini FAT exceeds its bound.");
  msi8_blob mini_fat=chain8(u32db8(compound8+60),mini_sectors*sector_size8,0);mini_count8=mini_fat.size/4;for(unsigned i=0;i<mini_count8;++i)mini_fat8[i]=u32db8(mini_fat.data+i*4);free8(mini_fat.data);
@@ -211,7 +232,7 @@ unsigned msi8_update_shape1410(const char *cabinet,uint8_t digest[32]){
   char name[128]={0};unsigned table=0;
   for(unsigned at=0;at+128<=directory_size8;at+=128){
    const uint8_t *entry=directory8+at;
-   if(entry[66]!=2)continue;
+   if(entry[66]!=2||!root_entry8(at/128))continue;
    unsigned kind;char candidate[128];stream_name8(entry,candidate,sizeof(candidate),&kind);
    if(metadata_stream1410(candidate,cabinet)||stream_order1410(candidate,previous)<=0)continue;
    if(!name[0]||stream_order1410(candidate,name)<0){copy8(name,candidate,sizeof(name));table=kind;}
