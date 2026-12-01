@@ -62,6 +62,16 @@ static unsigned dependency_spec1411(char *line,unsigned *machine,unsigned versio
  return 0;
 }
 
+static void dependency_failure1412(const char *image,const char *leaf,unsigned machine,
+                                   const unsigned version[4],unsigned error){
+ print8("App dependency request: ");print8(job8->product_root);
+ print8(" image=");print8(basename141(image));
+ print8(" component=");print8(leaf);
+ print8(machine==0x8664?" architecture=x64 version=":" architecture=x86 version=");
+ for(unsigned i=0;i<4;++i){if(i)print8(".");number8(version[i]);}
+ print8(" error=");number8(error);print8("\n");
+}
+
 static unsigned dependency_graph1411(const char *path,const char **ancestors,unsigned depth,unsigned *budget){
  if(depth==DEPTH1411||!*budget)return 1450;
  --*budget;
@@ -101,10 +111,17 @@ static unsigned dependency_graph1411(const char *path,const char **ancestors,uns
   if(!slash)return 13;
   directory[slash-1]=0;
   if(!candidate141(directory,leaf,candidate)||!dependency_path_owned141(candidate)){
-   if(!optional)return 126;
+   if(!optional){
+    dependency_failure1412(path,leaf,machine,version,126);
+    return 126;
+   }
   }else{
    error=dependency_version1411(candidate,machine,version);
-   if(!error)error=dependency_graph1411(candidate,ancestors,depth+1,budget);
+   if(error){
+    dependency_failure1412(path,leaf,machine,version,error);
+    return error;
+   }
+   error=dependency_graph1411(candidate,ancestors,depth+1,budget);
    if(error)return error;
   }
   line=next;
