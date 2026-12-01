@@ -63,7 +63,8 @@ static void registry_root143(char*out){
 #ifdef ENGINE_M14
  char hash[33];
  protected_hash143(registry_owner147(),hash);
- copy8(out,input8.product_root,256);
+ const private_space142 *space=spaces142[active_space142];
+ if(!space||!app_owner_root1412(space,out))copy8(out,input8.product_root,256);
  path_append143(out,"/.Engacer/Registry/",256);
  path_append143(out,hash,256);
 #else

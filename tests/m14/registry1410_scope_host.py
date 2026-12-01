@@ -14,10 +14,12 @@ invalidate = source[start:end]
 process = (root / "kernel/windows8/process.c").read_text(encoding="utf-8")
 owner_start = process.index("static void hash_app_owner1412(")
 owner = process[owner_start:process.index("typedef struct", owner_start)]
+root_start = process.index("static unsigned app_owner_root1412(")
+root_lookup = process[root_start:process.index("static void dependency_record_path1412(", root_start)]
 authority_start = process.index("static unsigned app_context_current1410(")
 authority = process[authority_start:process.index("static int equal8", authority_start)]
 backing = source[source.index("static void registry_root143("):
-                 source.index("static unsigned registry_load_key143(")]
+                 source.index("static unsigned registry_flat143(")]
 protected = (root / "kernel/windows8/protected143.inc").read_text(encoding="utf-8")
 hash_path = protected[protected.index("static void protected_hash143("):
                       protected.index("static void protected_root143(")]
@@ -51,19 +53,21 @@ static void path_append143(char *out,const char *in,unsigned cap){
  unsigned n=length8(out);copy8(out+n,in,cap-n);
 }
 #define registry_hash143 protected_hash143
-""" + hash_path + backing + owner + authority + lookup + """
+""" + hash_path + owner + root_lookup + backing + authority + lookup + """
 static void invalidate_key(const char *directory){
 """ + invalidate + """
 }
 int main(void){
  const char root[]=WIN_PRODUCT_BASE147 "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}";
  char path_a[256],path_b[256];
- input8.product_root=root;
+ const char other[]=WIN_PRODUCT_BASE147 "{B23B657D-838B-4C9B-8F9D-386E50C1A76B}";
+ input8.product_root=other;
+ init_app_owner1410(&a,root,"/Users/Owner");
  registry_directory143("software\\example",path_a);
- input8.product_root=WIN_PRODUCT_BASE147 "{B23B657D-838B-4C9B-8F9D-386E50C1A76B}";
+ init_app_owner1410(&a,other,"/Users/Owner");
  registry_directory143("software\\example",path_b);
  if(strncmp(path_a,root,strlen(root))||
-    strncmp(path_b,input8.product_root,strlen(input8.product_root))||
+    strncmp(path_b,other,strlen(other))||
     !strstr(path_a,"/.Engacer/Registry/")||!strstr(path_b,"/.Engacer/Registry/")||
     !strcmp(path_a,path_b))return 10;
  init_app_owner1410(&a,root,"/Users/Owner");
