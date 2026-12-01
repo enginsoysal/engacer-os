@@ -618,3 +618,122 @@ int appx_verify_signed_records1412(const void *data, size_t bytes,
                                   directory_bytes, signature_at) &&
            engine_sha256_final(&directory_hash, actual) && !memcmp(actual, table + 44, sizeof(actual));
 }
+
+typedef struct { const uint8_t *p; size_t bytes; } der_view1412;
+
+static int der_take1412(der_view1412 *source, unsigned tag, der_view1412 *value) {
+    if (source->bytes < 2 || source->p[0] != tag) return 0;
+    size_t header = 2, bytes = source->p[1];
+    if (bytes & 128) {
+        size_t count = bytes & 127;
+        if (!count || count > sizeof(size_t) || count > source->bytes - header ||
+            !source->p[header]) return 0;
+        bytes = 0;
+        while (count--) bytes = (bytes << 8) | source->p[header++];
+        if (bytes < 128) return 0;
+    }
+    if (bytes > source->bytes - header) return 0;
+    *value = (der_view1412){source->p + header, bytes};
+    source->p += header + bytes;
+    source->bytes -= header + bytes;
+    return 1;
+}
+
+static int der_oid1412(der_view1412 *source, const uint8_t *expected, size_t bytes) {
+    der_view1412 value;
+    return der_take1412(source, 6, &value) && value.bytes == bytes &&
+           !memcmp(value.p, expected, bytes);
+}
+
+static int der_sha2561412(der_view1412 *source) {
+    static const uint8_t sha256[] = {0x60, 0x86, 0x48, 1, 0x65, 3, 4, 2, 1};
+    der_view1412 algorithm, parameter;
+    return der_take1412(source, 0x30, &algorithm) &&
+           der_oid1412(&algorithm, sha256, sizeof(sha256)) &&
+           (!algorithm.bytes || (der_take1412(&algorithm, 5, &parameter) &&
+             !parameter.bytes && !algorithm.bytes));
+}
+
+int appx_read_signature1412(const void *p7x, size_t bytes, appx_signature1412 *signature) {
+    static const uint8_t signed_data[] = {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 1, 7, 2};
+    static const uint8_t indirect[] = {0x2b, 6, 1, 4, 1, 0x82, 0x37, 2, 1, 4};
+    if (!p7x || !signature || bytes < 4 || memcmp(p7x, "PKCX", 4)) return 0;
+    der_view1412 input = {(const uint8_t *)p7x + 4, bytes - 4};
+    der_view1412 outer, wrapper, sequence, version, algorithms, content, indirect_data;
+    if (!der_take1412(&input, 0x30, &outer) || input.bytes ||
+        !der_oid1412(&outer, signed_data, sizeof(signed_data)) ||
+        !der_take1412(&outer, 0xa0, &wrapper) || outer.bytes ||
+        !der_take1412(&wrapper, 0x30, &sequence) || wrapper.bytes ||
+        !der_take1412(&sequence, 2, &version) || version.bytes != 1 || version.p[0] != 1 ||
+        !der_take1412(&sequence, 0x31, &algorithms) ||
+        !der_sha2561412(&algorithms) || algorithms.bytes ||
+        !der_take1412(&sequence, 0x30, &content) ||
+        !der_oid1412(&content, indirect, sizeof(indirect)) ||
+        !der_take1412(&content, 0xa0, &wrapper) || content.bytes ||
+        !der_take1412(&wrapper, 0x30, &indirect_data) || wrapper.bytes) return 0;
+    der_view1412 signed_content = indirect_data;
+    der_view1412 subject, digest_info, table;
+    if (!der_take1412(&indirect_data, 0x30, &subject) ||
+        !der_take1412(&indirect_data, 0x30, &digest_info) || indirect_data.bytes ||
+        !der_sha2561412(&digest_info) || !der_take1412(&digest_info, 4, &table) ||
+        digest_info.bytes || (table.bytes != 148 && table.bytes != 184) ||
+        memcmp(table.p, "APPX", 4)) return 0;
+    der_view1412 certificates, signers;
+    if (!der_take1412(&sequence, 0xa0, &certificates) || !certificates.bytes ||
+        !der_take1412(&sequence, 0x31, &signers) || !signers.bytes || sequence.bytes) return 0;
+    *signature = (appx_signature1412){
+        table.p, signed_content.p, signers.p, certificates.p,
+        table.bytes, signed_content.bytes, signers.bytes, certificates.bytes
+    };
+    return 1;
+}
+
+int appx_read_signer1412(const appx_signature1412 *signature, appx_signer1412 *signer) {
+    static const uint8_t indirect[] = {0x2b, 6, 1, 4, 1, 0x82, 0x37, 2, 1, 4};
+    static const uint8_t content_type[] = {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 1, 9, 3};
+    static const uint8_t message_digest[] = {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 1, 9, 4};
+    static const uint8_t rsa[] = {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 1, 1, 1};
+    if (!signature || !signer || !signature->signers || !signature->signed_content) return 0;
+    der_view1412 input = {signature->signers, signature->signer_bytes};
+    der_view1412 signer_info, version, id, attrs, algorithm, parameter, encrypted, unsigned_attrs;
+    if (!der_take1412(&input, 0x30, &signer_info) || input.bytes ||
+        !der_take1412(&signer_info, 2, &version) || version.bytes != 1 || version.p[0] != 1 ||
+        !der_take1412(&signer_info, 0x30, &id) || !id.bytes || !der_sha2561412(&signer_info))
+        return 0;
+    const uint8_t *attrs_tlv = signer_info.p;
+    size_t remaining = signer_info.bytes;
+    if (!der_take1412(&signer_info, 0xa0, &attrs)) return 0;
+    size_t encoded = remaining - signer_info.bytes;
+    if (!der_take1412(&signer_info, 0x30, &algorithm) ||
+        !der_oid1412(&algorithm, rsa, sizeof(rsa)) ||
+        (algorithm.bytes && (!der_take1412(&algorithm, 5, &parameter) ||
+                             parameter.bytes || algorithm.bytes)) ||
+        !der_take1412(&signer_info, 4, &encrypted) || !encrypted.bytes ||
+        (signer_info.bytes && (!der_take1412(&signer_info, 0xa1, &unsigned_attrs) ||
+                               signer_info.bytes))) return 0;
+    unsigned required = 0;
+    while (attrs.bytes) {
+        der_view1412 attr, oid, values, digest;
+        if (!der_take1412(&attrs, 0x30, &attr) || !der_take1412(&attr, 6, &oid) ||
+            !der_take1412(&attr, 0x31, &values) || attr.bytes || !values.bytes) return 0;
+        if (oid.bytes == sizeof(content_type) && !memcmp(oid.p, content_type, oid.bytes)) {
+            if ((required & 1) || !der_oid1412(&values, indirect, sizeof(indirect)) || values.bytes)
+                return 0;
+            required |= 1;
+        } else if (oid.bytes == sizeof(message_digest) && !memcmp(oid.p, message_digest, oid.bytes)) {
+            if ((required & 2) || !der_take1412(&values, 4, &digest) || values.bytes ||
+                digest.bytes != 32 || !sha_matches1412(signature->signed_content,
+                                                        signature->content_bytes, digest.p)) return 0;
+            required |= 2;
+        }
+    }
+    appx_signer1412 parsed = {id.p, encrypted.p, id.bytes, encrypted.bytes, {0}};
+    engine_sha256_context hash;
+    static const uint8_t set_tag = 0x31;
+    engine_sha256_init(&hash);
+    if (required != 3 || !engine_sha256_update(&hash, &set_tag, 1) ||
+        !engine_sha256_update(&hash, attrs_tlv + 1, encoded - 1) ||
+        !engine_sha256_final(&hash, parsed.attributes_sha256)) return 0;
+    *signer = parsed;
+    return 1;
+}

@@ -47,4 +47,21 @@ int appx_verify_signed_records1412(const void *data, size_t bytes,
                                    const void *digests, size_t digest_bytes,
                                    void *scratch, size_t capacity);
 
+typedef struct {
+    const uint8_t *digest_table, *signed_content, *signers, *certificates;
+    size_t digest_bytes, content_bytes, signer_bytes, certificate_bytes;
+} appx_signature1412;
+
+/* Parse the SignTool PKCX envelope. Returned views borrow the input buffer. */
+int appx_read_signature1412(const void *p7x, size_t bytes, appx_signature1412 *signature);
+
+typedef struct {
+    const uint8_t *issuer_and_serial, *rsa_signature;
+    size_t issuer_and_serial_bytes, rsa_signature_bytes;
+    uint8_t attributes_sha256[32];
+} appx_signer1412;
+
+/* Verify the signed attribute binding and return the RSA verification inputs. */
+int appx_read_signer1412(const appx_signature1412 *signature, appx_signer1412 *signer);
+
 #endif

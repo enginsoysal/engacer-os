@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.asymmetric import padding, rsa, utils
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
@@ -32,6 +32,19 @@ class Identity(c.Structure):
                 ("version", c.c_uint16 * 4)]
 
 
+class Signature(c.Structure):
+    _fields_ = [(name, c.c_void_p) for name in
+                ("table", "content", "signers", "certificates")] + [
+                    (name, c.c_size_t) for name in
+                    ("table_bytes", "content_bytes", "signer_bytes", "certificate_bytes")]
+
+
+class Signer(c.Structure):
+    _fields_ = [("issuer", c.c_void_p), ("signature", c.c_void_p),
+                ("issuer_bytes", c.c_size_t), ("signature_bytes", c.c_size_t),
+                ("attributes_sha256", c.c_uint8 * 32)]
+
+
 root = Path(__file__).resolve().parents[2]
 with TemporaryDirectory() as work:
     dll = Path(work) / "appx.dll"
@@ -39,7 +52,7 @@ with TemporaryDirectory() as work:
                     "-Iinclude", "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c",
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -174,11 +187,23 @@ with TemporaryDirectory() as work:
                 signed = package.read_bytes()
                 with zipfile.ZipFile(package) as archive:
                     p7x = archive.read("AppxSignature.p7x")
-                assert p7x.startswith(b"PKCX")
-                start = p7x.index(b"APPXAXPC")
-                table = p7x[start:start + 148]
-                if p7x[start + 148:start + 152] == b"AXCI":
-                    table = p7x[start:start + 184]
+                signature = Signature()
+                envelope = c.create_string_buffer(p7x)
+                read_signature = lib.appx_read_signature1412
+                assert read_signature(envelope, c.c_size_t(len(p7x)), c.byref(signature))
+                table = c.string_at(signature.table, signature.table_bytes)
+                assert table.startswith(b"APPXAXPC")
+                assert not read_signature(envelope, c.c_size_t(len(p7x) - 1), c.byref(Signature()))
+                assert not read_signature(b"ZZZZ" + p7x[4:], c.c_size_t(len(p7x)), c.byref(Signature()))
+                signer = Signer()
+                assert lib.appx_read_signer1412(c.byref(signature), c.byref(signer))
+                certificate.public_key().verify(c.string_at(signer.signature, signer.signature_bytes),
+                                                bytes(signer.attributes_sha256),
+                                                padding.PKCS1v15(), utils.Prehashed(hashes.SHA256()))
+                corrupt = c.c_uint8.from_address(signature.table + signature.table_bytes - 1)
+                corrupt.value ^= 1
+                assert not lib.appx_read_signer1412(c.byref(signature), c.byref(Signer()))
+                corrupt.value ^= 1
                 verify_records = lib.appx_verify_signed_records1412
 
                 def check_records(data, digests):
