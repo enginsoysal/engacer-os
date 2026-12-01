@@ -276,7 +276,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  ui73_paragraph(x,y+84,width-190,2,"Native Windows application support is being expanded. Review shows package metadata without running custom actions.",ink());
  if(app->number==5){
   text(x,y+145,"Apply patch file replacements?",2,ink());
-  ui73_paragraph(x,y+194,width,4,"Engacer OS will recheck the selected patch and replace its verified files for this application. Patch-aware repair is still in development.",ink());
+  ui73_paragraph(x,y+194,width,4,"Engacer OS will recheck the selected patch and replace its verified files for this application.",ink());
   ui73_fit(x,y+282,width,app->path,1,ink());
   button(token,x,y+340,150,"Go back",BACK8,0);
   button(token,x+166,y+340,190,"Apply replacements",CONFIRM8,1);

@@ -486,7 +486,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  if(status){print8("MSI operation status: ");number8(status);print8("\n");copy8(job8->message,"The operation could not finish. Recovery records and your files were kept; inspect Details before retrying.",sizeof(job8->message));return status;}
  if(job8->command==W8_INSTALL)progress8(100,"Application files, registry values and shortcuts were installed and verified.");
  else if(updating)progress8(100,"The new application version was installed and verified.");
- else if(repairing)progress8(100,"Application files were verified and repaired from the saved installer.");
+ else if(repairing)progress8(100,"Application files were verified and repaired from the saved sources.");
  else if(job8->command==W8_REMOVE)progress8(100,kept?"Removed. Changed files were saved in Documents > Recovered applications.":"Removed. Your personal files are unchanged.");
  else progress8(100,"Read-only MSI preview complete. No installation was performed.");return 0;
 }

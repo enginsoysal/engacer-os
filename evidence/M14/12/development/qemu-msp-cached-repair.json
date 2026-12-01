@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "build_id": "fa9b316883a26ba7c507a27e7d7972fc",
+  "source_commit": "8539a2d5c3c2c938efc0392fe3f09a7072f601e1",
+  "iso_sha256": "375a80f97fe4b88c78be16305047448e4b1020e9379cc6da8207b731ba947d89",
+  "clone": {
+    "source_sha256": "3683f6c12922f4ea8db5f9e7d73638c3b4a8193d41ea0d48dd859bd571a49efd",
+    "clone_sha256": "3683f6c12922f4ea8db5f9e7d73638c3b4a8193d41ea0d48dd859bd571a49efd",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "7z2606-x64.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "engacer-m1412-matching.msp": "e49fcf0ae4d4d578d3dfa8fae7679c65e57b6b338b397ac93d67456737abd8d2",
+    "engacer-m1412-unrelated.msp": "f1af64cf5e97d9992b7a5b95337b2b7fd42168afd836a2cbcced414e65063c15"
+  },
+  "review_kept_disk_entries": true,
+  "patch_matching_and_unrelated_unchanged": true,
+  "staged_patch_property_version": "26.7.0",
+  "staged_patch_tables": {
+    "Property": 1,
+    "File": 1,
+    "Media": 1,
+    "PatchPackage": 1
+  },
+  "embedded_patch_cabinet_members": 1,
+  "decoded_patch_cabinet_members": 1,
+  "verified_original_patch_targets": 1,
+  "prepared_patch_journal_replacements": 1,
+  "published_patch_payload_sha256": "909a9414a84587eb1786f30d5b0e9510745484b4ec341a82af9b189e5f848609",
+  "published_patch_cache_sha256": "e49fcf0ae4d4d578d3dfa8fae7679c65e57b6b338b397ac93d67456737abd8d2",
+  "repaired_patch_and_original_files_from_private_sources": true,
+  "product_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+  "cached_source_matches": true,
+  "registration_sha256": "bf336ce3b9851f3284e96559094990628952bf12b6ac554da8827997f6765c04",
+  "scope": "Native QEMU desktop repair after reboot restores a damaged patched History.txt from the cached MSP and a damaged 7z.exe from the original cached MSI. The cached patch and ownership journal are unchanged.",
+  "qemu_boot": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "fa9b316883a26ba7c507a27e7d7972fc",
+    "iso_sha256": "375a80f97fe4b88c78be16305047448e4b1020e9379cc6da8207b731ba947d89",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "66564f5f80ac45f5a76d8620a7a1381d",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17665,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  }
+}
