@@ -1,7 +1,7 @@
 #include <engine/winexe148.h>
 /* Native frontend for the bounded original Windows-console compatibility profile. */
 #define PRODUCT_ROOT8 "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
-enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306,CONTEXT_DEPENDENCY1412=12307,RESOLVE_DEPENDENCY1412=12308};
+enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306,CONTEXT_DEPENDENCY1412=12307,RESOLVE_DEPENDENCY1412=12308,DOWNLOAD_DEPENDENCY1412=12309};
 extern const char windows8_licenses[];
 static unsigned installed8(void){
  static uint64_t generation=UINT64_MAX;static unsigned valid;
@@ -176,6 +176,31 @@ static unsigned windows_choose_source147(application*a,const char*path){
  if(!n||memcmp(path,owner,n)||!e||e->kind!=1||!e->size||(!is_msi&&!is_exe)||e->size>(is_exe?64u:8u)*1024u*1024u)return 0;
  memset(&a->msi147,0,sizeof(a->msi147));a->msi147.selected=1;copy(a->path,path,256);a->number=0;a->offset=0;return 1;
 }
+static uint64_t dependency_download1412,dependency_download_owner1412;
+static w8_install_target1412 dependency_download_ticket1412;
+
+static void finish_dependency_download1412(uint64_t token,const download7_info *result){
+ if(token!=dependency_download1412)return;
+ dependency_download1412=0;
+ desktop_window *window=desktop_lookup(&model,dependency_download_owner1412);
+ if(!window||window->app!=WINDOWS8)return;
+ application *app=&apps[window-model.windows];
+ const w8_install_target1412 *ticket=&dependency_download_ticket1412;
+ if(app->msi147.selected!=2||!equal(selected_root147(app),ticket->root))return;
+ w8_install_target1412 current;
+ if(result->state!=DOWNLOAD7_DONE){
+  notice(app,"Download did not finish. Choose Resolve dependency to use a local installer.");
+ }else if(w8_capture_install_target1412(W8_INSTALL,ticket->root,ticket->user,&current)||
+          current.generation!=ticket->generation){
+  notice(app,"The installation changed. The downloaded MSI is in Downloads.");
+ }else if(windows_choose_source147(app,result->path)){
+  app->maintenance_target1412=*ticket;
+  notice(app,"Download complete. Review the MSI for this app before installing.");
+ }else{
+  notice(app,"The downloaded file could not be opened as an MSI.");
+ }
+ invalidate(window->bounds);
+}
 static void review_capture147(application*a,const w8_info*i){
  win_review147*r=&a->msi147;if(!r->waiting)return;
  if(i->job_id147!=r->job){r->waiting=r->ready=0;notice(a,"Another task replaced this review. Review the installer again.");return;}
@@ -293,6 +318,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   unsigned assistance=saved_dependency1412(app,&request)&&request.machine==0x8664;
   button(token,x+416,y+246,170,assistance?"Resolve dependency":"Add dependency",
          assistance?RESOLVE_DEPENDENCY1412:ADD_DEPENDENCY1412,0);
+  if(assistance)button(token,x+416,y+202,170,"Download MSI",DOWNLOAD_DEPENDENCY1412,0);
   char root[256];win_tx_header147 header;
   if(inventory_component1412(selected_root147(app),0,root,&header))
    button(token,x+600,y+246,180,"Dependencies",VIEW_DEPENDENCIES1412,0);
@@ -337,7 +363,7 @@ static void sample_name8(char*out,const char*base,unsigned number,const char*ext
  copy(out,base,256);if(number){char suffix[24];decimal(suffix,number+1);append(out,"-",256);append(out,suffix,256);}append(out,extension,256);
 }
 static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,unsigned command){
- (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&command!=RESOLVE_DEPENDENCY1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
+ (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&command!=RESOLVE_DEPENDENCY1412&&command!=DOWNLOAD_DEPENDENCY1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
  if(command==12300){app->maintenance_target1412.command=0;if(!exe_front_select148(app))notice(app,"This EXE record needs inspection. No operation started.");invalidate(w->bounds);return 1;}
  if(command==DETAILS_MSI147){app->entered^=1;invalidate(w->bounds);return 1;}
  if(command==LICENSE8){app->calc_error=1;app->offset=0;invalidate(w->bounds);return 1;}
@@ -390,6 +416,31 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
     app->maintenance_target1412=current;
     picker_begin12(token,P12_WINDOWS_MSI147);
    }else notice(app,"The installation changed. Open the app menu again.");
+  }
+  invalidate(w->bounds);return 1;
+ }
+ if(command==DOWNLOAD_DEPENDENCY1412){
+  w8_dependency_request1412 request;
+  if(app->msi147.selected==2&&product_state147(app,0)&&
+     saved_dependency1412(app,&request)&&request.machine==0x8664){
+   if(dependency_download1412&&desktop_lookup(&model,dependency_download1412)){
+    notice(app,"Finish or close the existing dependency download first.");
+   }else{
+    app->maintenance_target1412.command=0;
+    confirm_maintenance1412(app,W8_INSTALL,0);
+    if(dependency_review1412(app)){
+     uint64_t destination=launch(DOWNLOADS,0);
+     if(destination){
+      dependency_download1412=destination;
+      dependency_download_owner1412=token;
+      dependency_download_ticket1412=app->maintenance_target1412;
+      dependency_download_ticket1412.requirement=request;
+      desktop_window *window=desktop_lookup(&model,destination);
+      if(window)notice(&apps[window-model.windows],"Enter the publisher's HTTPS address for the requested MSI.");
+     }
+     app->maintenance_target1412.command=0;
+    }
+   }
   }
   invalidate(w->bounds);return 1;
  }

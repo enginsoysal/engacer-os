@@ -1166,8 +1166,19 @@ static void action(uint64_t token,unsigned command) {
         if(transfer_owner74&&transfer_owner74!=token){notice(app,"Another window is using the connection. Wait for it to finish.");invalidate(w->bounds);return;}
         download7_info running=download7_current();if(running.state>=DOWNLOAD7_RESOLVING&&running.state<=DOWNLOAD7_RECEIVING){notice(app,"A download is already running. Cancel it before starting another.");invalidate(w->bounds);return;}
 #endif
-        unique_path(app->path,"Downloads","Download",".bin");if(app->path[0]){
+#ifdef ENGINE_M14
+        unsigned dependency=dependency_download1412==token;
+        unique_path(app->path,"Downloads",dependency?"Dependency":"Download",dependency?".msi":".bin");
+#else
+        unique_path(app->path,"Downloads","Download",".bin");
+#endif
+        if(app->path[0]){
+#ifdef ENGINE_M14
+            unsigned status=dependency?download74_start(m6_volume(),app->text,app->path,8u*1024u*1024u):
+                                       download7_start(m6_volume(),app->text,app->path);
+#else
             unsigned status=download7_start(m6_volume(),app->text,app->path);
+#endif
 #ifdef ENGINE_M74
             if(!status)transfer_owner74=token;
 #else
@@ -1680,7 +1691,12 @@ unsigned windows_work=w8_runnable();
 #ifdef ENGINE_M74
             browser_pump74();
             desktop_window *transfer=desktop_lookup(&model,transfer_owner74);download7_info current=download7_current();
-            if(transfer&&transfer->app==DOWNLOADS&&current.state>=DOWNLOAD7_DONE)transfer_owner74=0;
+            if(transfer&&transfer->app==DOWNLOADS&&current.state>=DOWNLOAD7_DONE){
+#ifdef ENGINE_M14
+                finish_dependency_download1412(transfer_owner74,&current);
+#endif
+                transfer_owner74=0;
+            }
 #endif
         }
 #ifdef ENGINE_M8
