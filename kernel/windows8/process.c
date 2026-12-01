@@ -432,7 +432,7 @@ unsigned w8_capture_install_target1412(unsigned command,const char *root,const c
  if(command!=W8_INSTALL&&command!=W8_REMOVE&&command!=W8_REPAIR1410&&command!=W8_UPDATE1410)return V6_INVALID;
  char parent[256];
  unsigned component=component_target_parent1412(root,parent);
- if(!target||(!win_product_root147(root)&&(!component||(command!=W8_REMOVE&&command!=W8_REPAIR1410)))||
+ if(!target||(!win_product_root147(root)&&(!component||(command!=W8_REMOVE&&command!=W8_REPAIR1410&&command!=W8_UPDATE1410)))||
     !user||length8(user)>223||!prefix8(user,"/Users"))return V6_INVALID;
  const v6_entry *entry=find8(root);
  if(entry&&entry->kind!=2)return V6_INVALID;

@@ -54,6 +54,8 @@ def main():
                         help="Remove only app A's dependency and retest both apps")
     parser.add_argument("--dependency-repair", action="store_true",
                         help="Repair a damaged dependency from the app-private cached MSI")
+    parser.add_argument("--dependency-update", action="store_true",
+                        help="Update only one app's installed copy of a dependency")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
@@ -67,6 +69,8 @@ def main():
         parser.error("--dependency-remove requires --dependency-peer")
     if args.dependency_repair and not args.dependency_peer:
         parser.error("--dependency-repair requires --dependency-peer")
+    if args.dependency_update and not args.dependency_peer:
+        parser.error("--dependency-update requires --dependency-peer")
     if args.resume_publication and not args.environment:
         parser.error("--resume-publication requires --environment")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
@@ -91,6 +95,14 @@ def main():
         if args.dependency_peer:
             from private1410_native import B, PACKAGE
             sources[PACKAGE] = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / PACKAGE
+        if args.dependency_update:
+            output = subprocess.check_output(
+                ["pwsh", "-NoProfile", "-NonInteractive", "-File",
+                 str(Path(__file__).with_name("update1410_package.ps1")),
+                 "-Original", str(out / source_name), "-Work", str(out / "updated"), "-Payload", "7z.dll"])
+            upgrade = json.loads(output)
+            update = Path(upgrade["package"])
+            sources[update.name] = update
     elif args.original_msi:
         source_name = args.original_msi.name
         sources = {source_name: args.original_msi}
@@ -345,6 +357,34 @@ def main():
                     assert ui.s.s.document(disk, component + "/product.bin", 1024 * 1024) == journal
                     assert ui.s.s.document(disk, peer_component + "/product.bin", 1024 * 1024) == peer_journal
                     report.update(dependency_dll_repaired=True, peer_dependency_unchanged_after_repair=True)
+                if args.dependency_update:
+                    updating = ui.guest(work / "update-dependency", disk, media="installed",
+                                        ready="M7_DESKTOP_READY", ram=128)
+                    ui.s.normal_boot(updating)
+                    with updating as guest:
+                        pointer = ui.Pointer(guest)
+                        pointer.drain()
+                        c.key(guest, "esc")
+                        t.close_all(guest, pointer)
+                        t.launch(guest, pointer, "windows apps", 19)
+                        select_app(guest, pointer, PRODUCT)
+                        pointer.desktop(12305, True)
+                        pointer.desktop(12200, True)
+                        choose(update.name)
+                        assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
+                        pointer.desktop(12303, True)
+                        task(guest, pointer, 12003, timeout=600)
+                        for root in (PRODUCT, B):
+                            run_probe(guest, pointer, root)
+                    dll = component + "/7z.dll"
+                    peer_dll = peer_component + "/7z.dll"
+                    def dll_hash(path):
+                        return hashlib.sha256(ui.s.s.document(disk, path, 16 * 1024 * 1024)).hexdigest()
+                    assert dll_hash(dll) == upgrade["image_sha256"] != digest[dll]
+                    assert dll_hash(peer_dll) == digest[peer_dll]
+                    assert ui.s.s.document(disk, peer_component + "/product.bin", 1024 * 1024) == peer_journal
+                    report.update(dependency_dll_updated=True, updated_dll_sha256=upgrade["image_sha256"],
+                                  peer_dependency_unchanged_after_update=True)
                 if args.dependency_remove:
                     removal = ui.guest(work / "remove-dependency", disk, media="installed",
                                        ready="M7_DESKTOP_READY", ram=128)

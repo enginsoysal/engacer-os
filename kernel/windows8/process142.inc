@@ -410,14 +410,18 @@ unsigned w8_start_app1410(const char *source,const char *root,const char *user,c
  return 0;
 }
 #endif
-unsigned w8_start_reviewed147(unsigned command,const char*source,const char*root,const char*user,const char*arguments,const uint8_t digest[32]){
+static unsigned w8_start_reviewed_root147(unsigned command,const char*source,const char*root,const char*user,const char*arguments,const uint8_t digest[32],unsigned component){
  if((command!=W8_INSTALL&&command!=W8_UPDATE1410)||!digest)return V6_INVALID;unsigned nonzero=0;for(unsigned i=0;i<32;++i)nonzero|=digest[i];if(!nonzero)return V6_INVALID;
- unsigned status=w8_start(command,source,root,user,arguments);if(status)return status;
+ unsigned status=w8_start_root142(command,source,root,user,arguments,component);if(status)return status;
  memcpy(input8.source_sha147,digest,32);
 #ifdef ENGINE_M14
  if(equal8(root,EXE148_ROOT)){status=exe_admit148(command,digest);if(status){w8_cancel();return status;}}
 #endif
  if(user8(W8_MAILBOX+offsetof(w8_mailbox,source_sha147),input8.source_sha147,32,1)){w8_cancel();return V6_INVALID;}return 0;
+}
+unsigned w8_start_reviewed147(unsigned command,const char *source,const char *root,const char *user,
+                               const char *arguments,const uint8_t digest[32]){
+ return w8_start_reviewed_root147(command,source,root,user,arguments,digest,0);
 }
 #ifdef ENGINE_M14
 unsigned w8_start_component1412(const char *source,const char *code,const char *user,
@@ -433,13 +437,7 @@ unsigned w8_start_component1412(const char *source,const char *code,const char *
  char root[256];
  if(!win_component_make1412(root,sizeof(root),target->root+sizeof(WIN_PRODUCT_BASE147)-1,code))
   return V6_INVALID;
- unsigned status=w8_start_root142(W8_INSTALL,source,root,user,"",1);
- if(status)return status;
- memcpy(input8.source_sha147,digest,32);
- if(user8(W8_MAILBOX+offsetof(w8_mailbox,source_sha147),input8.source_sha147,32,1)){
-  w8_cancel();return V6_INVALID;
- }
- return V6_OK;
+ return w8_start_reviewed_root147(W8_INSTALL,source,root,user,"",digest,1);
 }
 unsigned w8_start_maintenance1412(unsigned command,const char *source,const char *root,
                                  const char *user,const uint8_t digest[32],
@@ -447,9 +445,13 @@ unsigned w8_start_maintenance1412(unsigned command,const char *source,const char
  if(!w8_install_target_current1412(command,root,user,target))return V6_NOTFOUND;
  char parent[256];
  if(component_target_parent1412(root,parent)){
-  if(command!=W8_REMOVE&&command!=W8_REPAIR1410)return V6_INVALID;
   for(unsigned i=1;i<SPACES142;++i)
    if(spaces142[i]&&prefix8(spaces142[i]->input.product_root,parent))return V6_BUSY;
+  if(command==W8_UPDATE1410){
+   if(!digest||!source||!prefix8(source,user)||memcmp(target->source_digest,digest,32))return V6_NOTFOUND;
+   return w8_start_reviewed_root147(command,source,root,user,"",digest,1);
+  }
+  if(command!=W8_REMOVE&&command!=W8_REPAIR1410)return V6_INVALID;
   return w8_start_root142(command,source,root,user,"",1);
  }
  if(command==W8_UPDATE1410){

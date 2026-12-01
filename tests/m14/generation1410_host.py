@@ -118,6 +118,12 @@ static unsigned w8_start_root142(unsigned command,const char *source,const char 
     assert(component&&(command==W8_REMOVE||command==W8_REPAIR1410)&&!strcmp(root,COMPONENT_PATH));
     return w8_start(command,source,root,user,arguments);
 }
+static unsigned w8_start_reviewed_root147(unsigned command,const char *source,const char *root,
+                                           const char *user,const char *arguments,
+                                           const uint8_t digest[32],unsigned component){
+    assert(component&&!strcmp(root,COMPONENT_PATH));
+    return w8_start_reviewed147(command,source,root,user,arguments,digest);
+}
 static unsigned w8_pending(void) { return 0; }
 static unsigned install_admission(unsigned command, const char *root, const char *user) {
     const unsigned component=0;
@@ -190,6 +196,10 @@ int main(void) {
     assert(!w8_capture_install_target1412(W8_REPAIR1410,COMPONENT_PATH,user,&component));
     assert(w8_start_maintenance1412(W8_REMOVE,source_path,COMPONENT_PATH,user,NULL,&component)==V6_NOTFOUND);
     assert(!w8_start_maintenance1412(W8_REPAIR1410,source_path,COMPONENT_PATH,user,NULL,&component));
+    assert(!w8_capture_install_target1412(W8_UPDATE1410,COMPONENT_PATH,user,&component));
+    memcpy(component.source_digest,correct,sizeof(correct));
+    assert(w8_start_maintenance1412(W8_UPDATE1410,source_path,COMPONENT_PATH,user,changed,&component)==V6_NOTFOUND);
+    assert(!w8_start_maintenance1412(W8_UPDATE1410,source_path,COMPONENT_PATH,user,correct,&component));
     damaged = 1;
     assert(!w8_install_target_current1412(W8_UPDATE1410, root, user, &target));
     assert(app_generation1410(root, 1, &epoch) == V6_INVALID && disk == 2);
