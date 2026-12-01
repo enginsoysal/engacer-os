@@ -1,4 +1,5 @@
 """Exercise the native Windows Apps picker and read-only MSIX package review."""
+import argparse
 import hashlib
 import json
 import os
@@ -53,10 +54,13 @@ def fixtures(work, profile_pins):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--install", action="store_true")
+    args = parser.parse_args()
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE12"),
                              ("m14stage7", "m14stage12")]
     sys.meta_path.insert(0, replay7.ReplayLoader())
-    from window144_native import StoppedDisk, c, clone, f, t, ui
+    from window144_native import StoppedDisk, c, clone, f, t, task, ui
     from fixture1 import library
 
     baseline = json.loads((STAGE / "compact/results.json").read_bytes())
@@ -67,6 +71,10 @@ def main():
     work, disk, clone_proof = clone(ui, disk_image, "m1412-appx-preview")
     profile_pins = manifest["distribution"].get("msix_publishers", [])
     packages = fixtures(work, profile_pins)
+    if args.install:
+        assert profile_pins, "Use the MSIX test distribution profile."
+        deployment = PINNED_PACKAGE.with_name("msix-private-desktop.msix")
+        packages.append(deployment)
     hashes = {}
     volume = StoppedDisk(disk, library())
     try:
@@ -95,6 +103,8 @@ def main():
         if profile_pins:
             checks.append((packages[4], "M8_JOB_DONE",
                            "Reviewed x64 package: Engacer.NativeReview. Signature matches the distribution's trusted publisher."))
+        if args.install:
+            checks.append((deployment, "M8_JOB_DONE", "Reviewed x64 package: Engacer.PrivateDesktop."))
         for package, terminal, expected in checks:
             pointer.desktop(12013, True)
             assert c.flag(guest, "picker12") == 9
@@ -124,6 +134,18 @@ def main():
                        if before_review.get(path) != after_review.get(path)}
             assert not changed, changed
 
+        if args.install:
+            pointer.drain()
+            pointer.desktop(12001, True)
+            successful = task(guest, pointer, 12003, timeout=600)
+            installed = f.entries(guest)
+            registrations = [path for path in installed.keys() - original.keys()
+                             if path.startswith("/Applications/Windows/{") and path.endswith("/product.bin")]
+            assert len(registrations) == 1, (successful, registrations)
+            root = registrations[0].removesuffix("/product.bin")
+            assert root + "/Package/Probe.exe" in installed
+            assert root + "/.EngacerMSI/source.msix" in installed
+
     report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=hashes,
                   picker_reviewed_makeappx_package=True, refused_changed_payload=True,
@@ -133,7 +155,38 @@ def main():
         report["distribution_verified_enrolled_publisher"] = True
         report["same_publisher_name_with_unenrolled_certificate_reported_separately"] = True
         report["distribution_pins"] = profile_pins
-    out = STAGE / "appx-preview"
+    if args.install:
+        cache = ui.s.s.document(disk, root + "/.EngacerMSI/source.msix", 16 * 1024 * 1024)
+        assert cache == deployment.read_bytes()
+        with zipfile.ZipFile(deployment) as archive:
+            native = archive.read("Probe.exe")
+        assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native
+        cold = ui.guest(work / "cold-launch", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(cold)
+        with cold as guest:
+            pointer = ui.Pointer(guest)
+            pointer.drain()
+            c.key(guest, "esc")
+            t.close_all(guest, pointer)
+            t.launch(guest, pointer, "windows apps", 19)
+            pointer.desktop(12208, True)
+            entries = f.entries(guest)
+            roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
+                            and path.count("/") == 3), key=lambda path: entries[path]["index"])
+            pointer.desktop(12200 + roots.index(root), True)
+            pointer.desktop(12301, True)
+            row = 55000 + entries[root + "/Package/Probe.exe"]["index"]
+            # The executable chooser starts at the app root. Open the Package folder first.
+            folder = 55000 + entries[root + "/Package"]["index"]
+            pointer.desktop(folder, True)
+            pointer.desktop(54011, True)
+            pointer.desktop(row, True)
+            result = task(guest, pointer, 54011)
+            assert "M1412_MSIX_PRIVATE_DESKTOP_PASS" in result, result
+        report.update(installed_bundle=root, native_executable_sha256=hashlib.sha256(native).hexdigest(),
+                      cold_private_cache_matches=True, launched_x64_after_cold_restart=True)
+    out = STAGE / ("appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
