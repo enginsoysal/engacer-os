@@ -17,12 +17,21 @@ from private1410_build import build
 ROOT = Path(__file__).resolve().parents[2]
 EXE = A + "/7z.exe"
 VERSION = b"26.07.00.0"
+MAINTENANCE = A + "/.EngacerMSI/maintenance"
+DISK_COUNTERS = ("rd_bytes", "wr_bytes", "rd_operations", "wr_operations", "flush_operations")
+
+
+def disk_counters(guest):
+    disk, = [item for item in guest.qmp("query-blockstats") if item.get("device") == "target"]
+    return {key: disk["stats"][key] for key in DISK_COUNTERS}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
-    number = parser.parse_args().stage
+    parser.add_argument("--interrupt-maintenance", action="store_true")
+    args = parser.parse_args()
+    number = args.stage
     stage_name = f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
@@ -33,7 +42,7 @@ def main():
         from window144_native import ui, c, f, t, clone, StoppedDisk, task
         from fixture1 import library
 
-        out = stage / "app-lifecycle"
+        out = stage / ("interrupted-maintenance" if args.interrupt_maintenance else "app-lifecycle")
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         meta = json.loads(ui.manifest_path12().read_text())
@@ -54,6 +63,7 @@ def main():
         download = "/Users/Owner/Downloads/" + PACKAGE
         report = {"passed": False, "build_id": meta["build_id"], "source_commit": meta["source_commit"],
                   "owned_fixture": work.name, "clone": copied, "runs": [],
+                  "qemu_target_disk_counters": {},
                   "update_sha256": hashlib.sha256(update_data).hexdigest(),
                   "expected_updated_exe_sha256": upgrade["image_sha256"],
                   "observer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
@@ -122,6 +132,30 @@ def main():
             (out / (label + ".log")).write_text(g.log(), encoding="utf-8")
             report["runs"].append(label)
 
+        def record_io(g, label, before):
+            after = disk_counters(g)
+            report["qemu_target_disk_counters"][label] = {key: after[key] - before[key]
+                                                         for key in DISK_COUNTERS}
+
+        def complete_maintenance(g, pointer, label):
+            before = disk_counters(g)
+            task(g, pointer, 12003)
+            record_io(g, label, before)
+
+        def interrupt_maintenance(g, pointer, label):
+            before = disk_counters(g)
+            marker = len(g.log())
+            pointer.desktop(12003, True, settle=False)
+            g.wait("Staging and checking original application files.", marker, timeout=360)
+            g.qmp("stop")
+            assert any(path.startswith(MAINTENANCE + "/") for path in f.entries(g))
+            record_io(g, label, before)
+            save_log(g, label)
+            try:
+                g.qmp("quit")
+            except (EOFError, OSError):
+                pass
+
         try:
             volume = StoppedDisk(disk, lib)
             try:
@@ -182,15 +216,29 @@ def main():
             try:
                 assert all(read(volume, PRIVATE + "/" + suffix) == record for suffix, record in legacy.items())
                 neighbor = record_b(volume)
+                before_update = read(volume, A + "/product.bin")
                 report["migrated_values"] = len(legacy)
             finally:
                 volume.close()
+
+            if args.interrupt_maintenance:
+                with start("interrupt-update") as g:
+                    p = front(g)
+                    review(g, p, update_path)
+                    p.desktop(12303, True)
+                    interrupt_maintenance(g, p, "interrupt-update")
+                volume = StoppedDisk(disk, lib)
+                try:
+                    assert read(volume, A + "/product.bin") == before_update
+                    assert record_b(volume) == neighbor
+                finally:
+                    volume.close()
 
             with start("update-a") as g:
                 p = front(g)
                 review(g, p, update_path)
                 p.desktop(12303, True)
-                task(g, p, 12003)
+                complete_maintenance(g, p, "update-a")
                 sandbox(g, p, A)
                 sandbox(g, p, B)
                 save_log(g, "update-a")
@@ -212,15 +260,33 @@ def main():
             volume = StoppedDisk(disk, lib)
             try:
                 assert lib.v6_remove(ctypes.byref(volume.volume), EXE.encode()) == 0
+                if args.interrupt_maintenance:
+                    for leaf in ("7z.dll", "7zG.exe", "7zFM.exe"):
+                        assert lib.v6_remove(ctypes.byref(volume.volume), (A + "/" + leaf).encode()) == 0
             finally:
                 volume.close()
+            if args.interrupt_maintenance:
+                with start("interrupt-repair") as g:
+                    p = front(g)
+                    inventory(g, p, A)
+                    p.desktop(12302, True)
+                    interrupt_maintenance(g, p, "interrupt-repair")
+                volume = StoppedDisk(disk, lib)
+                try:
+                    assert read(volume, A + "/product.bin") == updated
+                    assert record_b(volume) == neighbor
+                finally:
+                    volume.close()
+
             with start("repair-a") as g:
                 p = front(g)
                 inventory(g, p, A)
                 p.desktop(12302, True)
-                task(g, p, 12003)
+                complete_maintenance(g, p, "repair-a")
                 sandbox(g, p, A)
                 sandbox(g, p, B)
+                assert not any(path == MAINTENANCE or path.startswith(MAINTENANCE + "/")
+                               for path in f.entries(g))
                 save_log(g, "repair-a")
             volume = StoppedDisk(disk, lib)
             try:
@@ -236,7 +302,7 @@ def main():
                 sandbox(g, p, B)
                 inventory(g, p, A)
                 p.desktop(12002, True)
-                task(g, p, 12003)
+                complete_maintenance(g, p, "remove-a")
                 assert not any(path == A or path.startswith(A + "/") for path in f.entries(g))
                 sandbox(g, p, B)
                 save_log(g, "repair-cold-remove-a")
