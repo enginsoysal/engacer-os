@@ -71,15 +71,56 @@ static void registry_root143(char*out){
 #endif
 }
 static void registry_directory143(const char*canonical,char*out){char hash[33];registry_hash143(canonical,hash);registry_root143(out);path_append143(out,"/k",256);path_append143(out,hash,256);}
+static unsigned registry_flat143(const char *key){
+#ifdef ENGINE_M14
+ const v6_entry *entry=find8(key);
+ return entry&&entry->kind==1;
+#else
+ (void)key;return 0;
+#endif
+}
+static const char *registry_leaf143(const char *path){
+ const char *leaf=path;
+ for(;*path;++path)if(*path=='/')leaf=path+1;
+ return leaf;
+}
+static unsigned registry_key_leaf143(const char *leaf){
+#ifdef ENGINE_M14
+ if(leaf[0]=='k'&&length8(leaf)==33)return 1;
+#endif
+ return equal8(leaf,"$key");
+}
+static unsigned registry_value_leaf143(const char *leaf){
+#ifdef ENGINE_M14
+ if(leaf[0]=='k'&&length8(leaf)==63&&leaf[33]=='.')return 1;
+#endif
+ return leaf[0]=='v';
+}
+static unsigned registry_value_entry143(const char *path,const char *key){
+ unsigned length=length8(key);
+ if(length8(path)<=length||memcmp(path,key,length))return 0;
+ if(path[length]=='/')return path[length+1]=='v';
+#ifdef ENGINE_M14
+ if(path[length]=='.')return length8(path+length+1)==29;
+#endif
+ return 0;
+}
+static void registry_value_path143(const char *key,const char *name,char path[256]){
+ char hash[33];registry_hash143(name,hash);copy8(path,key,256);
+ if(registry_flat143(key)){
+  hash[29]=0;path_append143(path,".",256);
+ }else path_append143(path,"/v",256);
+ path_append143(path,hash,256);
+}
 static unsigned registry_load_key143(const char*canonical,const char*directory,registry_key_record143*out){
- char path[256];copy8(path,directory,256);path_append143(path,"/$key",256);const v6_entry*entry=find8(path);if(!entry)return 2;
+ char path[256];copy8(path,directory,256);if(!registry_flat143(directory))path_append143(path,"/$key",256);const v6_entry*entry=find8(path);if(!entry)return 2;
  unsigned got=0;if(entry->kind!=1||entry->size!=sizeof(*out)||v6_verify(m6_volume(),path)||v6_read(m6_volume(),path,0,out,sizeof(*out),&got)||got!=sizeof(*out))return 13;
  if(out->magic!=REGISTRY_KEY_MAGIC143||!terminated142(out->user,256)||!terminated142(out->canonical,768)||!terminated142(out->display,768)||!equal8(out->user,registry_owner147())||!equal8(out->canonical,canonical))return 13;
  char folded[768];if(registry_fold143(out->display,folded,sizeof(folded))||!equal8(folded,canonical))return 13;return 0;
 }
 static unsigned registry_count143(unsigned values){char root[256];registry_root143(root);unsigned count=0;v6_volume*volume=m6_volume();
- for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*entry=volume->entries+i;if(entry->kind!=1||!prefix8(entry->path,root))continue;const char*leaf=entry->path;for(unsigned n=0;entry->path[n];++n)if(entry->path[n]=='/')leaf=entry->path+n+1;
-  if(values?leaf[0]=='v':equal8(leaf,"$key"))++count;
+ for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*entry=volume->entries+i;if(entry->kind!=1||!prefix8(entry->path,root))continue;const char *leaf=registry_leaf143(entry->path);
+  if(values?registry_value_leaf143(leaf):registry_key_leaf143(leaf))++count;
  }return count;
 }
 static unsigned registry_ensure_key143(const char*canonical,const char*display,registry_key_record143*scratch){
@@ -88,9 +129,20 @@ static unsigned registry_ensure_key143(const char*canonical,const char*display,r
  if(!bundle||bundle->kind!=2)return 3;
 #endif
  char directory[256],path[256];registry_directory143(canonical,directory);unsigned error=registry_load_key143(canonical,directory,scratch);if(!error)return 0;if(error!=2)return error;
- if(registry_count143(0)>=REGISTRY_PERSISTED_KEYS148)return 1450;error=registry_prepare143(directory);if(error)return error;
+ if(registry_count143(0)>=REGISTRY_PERSISTED_KEYS148)return 1450;
+ copy8(path,directory,256);
+#ifdef ENGINE_M14
+ /* Keep existing directory-backed records readable, including migrated data. */
+ if(!find8(directory)){
+  char root[256];registry_root143(root);error=registry_prepare143(root);
+ }else
+#endif
+ {
+  error=registry_prepare143(directory);path_append143(path,"/$key",256);
+ }
+ if(error)return error;
  memset(scratch,0,sizeof(*scratch));scratch->magic=REGISTRY_KEY_MAGIC143;scratch->time=now8();copy8(scratch->user,registry_owner147(),256);copy8(scratch->canonical,canonical,768);copy8(scratch->display,display,768);
- copy8(path,directory,256);path_append143(path,"/$key",256);return v6_put(m6_volume(),path,sizeof(*scratch),memory_source8,scratch)?1117:0;
+ return v6_put(m6_volume(),path,sizeof(*scratch),memory_source8,scratch)?1117:0;
 }
 static unsigned registry_object_owned143(const registry_object143*object){
 #ifdef ENGINE_M14
@@ -157,7 +209,7 @@ static unsigned registry_open143(const w8_registry_request143*request,unsigned c
 static unsigned registry_value_name143(registry_object143*object,uint64_t name,registry_value_record143*record,char*path){
  memset(record,0,sizeof(*record));record->magic=REGISTRY_VALUE_MAGIC143;copy8(record->user,registry_owner147(),256);copy8(record->key,object->record.canonical,768);
  unsigned error=name?path_user_string143(name,record->display,sizeof(record->display)):0;if(error)return error;if((error=registry_fold143(record->display,record->name,sizeof(record->name))))return error;
- char hash[33];registry_hash143(record->name,hash);copy8(path,object->directory,256);path_append143(path,"/v",256);path_append143(path,hash,256);return 0;
+ registry_value_path143(object->directory,record->name,path);return 0;
 }
 static unsigned registry_load_value143(const char*path,registry_value_record143*record){
  const v6_entry*entry=find8(path);if(!entry)return 2;if(entry->kind!=1||entry->size<offsetof(registry_value_record143,data)||entry->size>sizeof(*record)||v6_verify(m6_volume(),path))return 13;
@@ -169,7 +221,7 @@ static unsigned registry_load_value143(const char*path,registry_value_record143*
 static unsigned registry_key_entry143(const v6_entry*entry,registry_key_record143*record){
  unsigned got=0;if(entry->kind!=1||entry->size!=sizeof(*record)||v6_verify(m6_volume(),entry->path)||v6_read(m6_volume(),entry->path,0,record,sizeof(*record),&got)||got!=sizeof(*record))return 13;
  if(record->magic!=REGISTRY_KEY_MAGIC143||!terminated142(record->user,256)||!terminated142(record->canonical,768)||!terminated142(record->display,768)||!equal8(record->user,registry_owner147()))return 13;
- char directory[256],folded[768];registry_directory143(record->canonical,directory);path_append143(directory,"/$key",256);
+ char directory[256],folded[768];registry_directory143(record->canonical,directory);if(!registry_flat143(directory))path_append143(directory,"/$key",256);
  if(!equal8(directory,entry->path)||registry_fold143(record->display,folded,768)||!equal8(folded,record->canonical))return 13;return 0;
 }
 static unsigned registry_child143(const registry_key_record143*parent,const registry_key_record143*child){
@@ -184,13 +236,13 @@ static unsigned registry_name_output143(const char*name,const w8_registry_reques
 static unsigned registry_enum143(unsigned operation,registry_object143*object,const w8_registry_request143*request,w8_registry_result143*result,void*scratch){
  char root[256];registry_root143(root);unsigned selected=0;v6_volume*volume=m6_volume();
  for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*entry=volume->entries+i;if(entry->kind!=1)continue;
-  const char*leaf=entry->path;for(unsigned n=0;entry->path[n];++n)if(entry->path[n]=='/')leaf=entry->path+n+1;
-  if(operation==9){if(!prefix8(entry->path,root)||!equal8(leaf,"$key"))continue;registry_key_record143*key=scratch;unsigned error=registry_key_entry143(entry,key);if(error)return error;if(!registry_child143(&object->record,key))continue;if(selected++!=request->index)continue;
+  const char *leaf=registry_leaf143(entry->path);
+  if(operation==9){if(!prefix8(entry->path,root)||!registry_key_leaf143(leaf))continue;registry_key_record143*key=scratch;unsigned error=registry_key_entry143(entry,key);if(error)return error;if(!registry_child143(&object->record,key))continue;if(selected++!=request->index)continue;
    const char*name=key->display;for(unsigned n=0;key->display[n];++n)if(key->display[n]=='\\')name=key->display+n+1;result->time=key->time;return registry_name_output143(name,request,result);
   }
-  if(!prefix8(entry->path,object->directory)||leaf[0]!='v')continue;registry_value_record143*value=scratch;unsigned got=0;
+  if(!registry_value_entry143(entry->path,object->directory))continue;registry_value_record143*value=scratch;unsigned got=0;
   if(entry->size>sizeof(*value)||entry->size<offsetof(registry_value_record143,data)||v6_read(volume,entry->path,0,value,(unsigned)entry->size,&got)||got!=entry->size||!terminated142(value->name,256)||!terminated142(value->key,768)||!equal8(value->key,object->record.canonical))return 13;
-  char expected[256],hash[33];registry_hash143(value->name,hash);copy8(expected,object->directory,256);path_append143(expected,"/v",256);path_append143(expected,hash,256);if(!equal8(expected,entry->path))return 13;
+  char expected[256];registry_value_path143(object->directory,value->name,expected);if(!equal8(expected,entry->path))return 13;
   unsigned error=registry_load_value143(entry->path,value);if(error)return error;if(selected++!=request->index)continue;result->type=value->type;result->bytes=value->bytes;
   error=registry_name_output143(value->display,request,result);if(error)return error;if(request->data){if(request->bytes<value->bytes)return 234;if(value->bytes&&user8(request->data,value->data,value->bytes,1))return 998;}return 0;
  }return 259;
@@ -203,9 +255,15 @@ static unsigned registry_delete_key143(const w8_registry_request143*request,void
  if(!registry_hkcu143(request->root)){int slot=registry_slot143(request->root);if(slot<0)return 6;if(!(spaces142[active_space142]->registry_handles[slot].access&0x10000u))return 5;}
  char directory[256];registry_directory143(canonical,directory);registry_key_record143*record=scratch;error=registry_load_key143(canonical,directory,record);if(error)return error;
  char root[256];registry_root143(root);v6_volume*volume=m6_volume();
- for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*entry=volume->entries+i;if(entry->kind!=1||!prefix8(entry->path,root))continue;const char*leaf=entry->path;for(unsigned n=0;entry->path[n];++n)if(entry->path[n]=='/')leaf=entry->path+n+1;if(!equal8(leaf,"$key"))continue;
+ for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*entry=volume->entries+i;if(entry->kind!=1||!prefix8(entry->path,root))continue;const char *leaf=registry_leaf143(entry->path);if(!registry_key_leaf143(leaf))continue;
   error=registry_key_entry143(entry,record);if(error)return error;unsigned n=length8(canonical);if(!memcmp(record->canonical,canonical,n)&&record->canonical[n]=='\\')return 5;
  }
+#ifdef ENGINE_M14
+ if(registry_flat143(directory)){
+  if(v6_remove_registry_key1412(volume,directory))return 1117;
+ }else
+#endif
+ {
 #ifdef ENGINE_M11
  const unsigned length=length8(directory);
  for(unsigned i=0;i<V6_ENTRIES;++i){
@@ -219,10 +277,11 @@ static unsigned registry_delete_key143(const w8_registry_request143*request,void
  if(v6_remove_tree11(volume,directory))return 1117;
 #else
  char path[256];
- for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*entry=volume->entries+i;if(entry->kind==1&&prefix8(entry->path,directory)){const char*leaf=entry->path;for(unsigned n=0;entry->path[n];++n)if(entry->path[n]=='/')leaf=entry->path+n+1;if(equal8(leaf,"$key"))continue;if(leaf[0]!='v')return 13;copy8(path,entry->path,256);if(v6_remove(volume,path))return 1117;}}
+ for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*entry=volume->entries+i;if(entry->kind==1&&prefix8(entry->path,directory)){const char *leaf=registry_leaf143(entry->path);if(equal8(leaf,"$key"))continue;if(leaf[0]!='v')return 13;copy8(path,entry->path,256);if(v6_remove(volume,path))return 1117;}}
  copy8(path,directory,256);path_append143(path,"/$key",256);if(v6_remove(volume,path))return 1117;
  if(v6_remove(volume,directory))return 1117;
 #endif
+ }
  /* Invalidate all views of the deleted backing key, including other apps
   * using the legacy shared store. Private stores have distinct directories. */
  for(unsigned i=0;i<REGISTRY_KEYS143;++i){

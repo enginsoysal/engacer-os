@@ -270,6 +270,30 @@ unsigned v6_move_tree11(v6_volume*v,const char*source,const char*target,unsigned
 #ifdef ENGINE_M14
 /* Publish a verified staging subtree in one table commit. Files outside its
  * relative paths retain their backing entries. The stage may be inside target. */
+/* Flat registry values are sibling files named <key>.<value hash>. */
+unsigned v6_remove_registry_key1412(v6_volume *v,const char *key){
+ int index;
+ unsigned status=prepare(v,key,&index);
+ if(status)return status;
+ if(v->entries[index].kind!=1)return V6_NOTFOUND;
+ unsigned length=0;
+ while(key[length])++length;
+ for(unsigned i=0;i<V6_ENTRIES;++i){
+  const v6_entry *entry=v->entries+i;
+  if(!entry->kind)continue;
+  unsigned matched=0;
+  while(matched<length&&entry->path[matched]==key[matched])++matched;
+  if(matched!=length||entry->path[length]!='.')continue;
+  const char *suffix=entry->path+length+1;
+  unsigned digits=0;
+  while((suffix[digits]>='0'&&suffix[digits]<='9')||(suffix[digits]>='a'&&suffix[digits]<='f'))++digits;
+  if(entry->kind!=1||digits!=29||suffix[digits])return V6_INVALID;
+  zero(v->pending+i,sizeof(v6_entry));
+ }
+ zero(v->pending+index,sizeof(v6_entry));
+ return commit(v);
+}
+
 unsigned v6_overlay_tree1410(v6_volume *v,const char *stage,const char *target){
  if(!valid_path(stage)||!valid_path(target)||within11(target,stage))return V6_INVALID;
  int from;

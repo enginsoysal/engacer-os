@@ -196,8 +196,10 @@ def main():
                         "allocated_bytes": sum(blocks) * 4096,
                     }
                     extents.extend((entry.first, entry.first + count) for entry, count in zip(owned, blocks) if count)
-                    paths = [root + DLL, root + "/.Engacer/Temp/" + owner + "/bundle-test.bin",
-                             root + "/.Engacer/Registry/" + owner + "/k" + key + "/v" + value]
+                    registry_key = root + "/.Engacer/Registry/" + owner + "/k" + key
+                    registry_value = (registry_key + "." + value[:29] if registry_key in records
+                                      else registry_key + "/v" + value)
+                    paths = [root + DLL, root + "/.Engacer/Temp/" + owner + "/bundle-test.bin", registry_value]
                     contents = []
                     for path in paths:
                         entry = records[path]
