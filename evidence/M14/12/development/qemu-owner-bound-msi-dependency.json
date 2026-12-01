@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "build_id": "73c1c1eafe82efad8462300148903f40",
+  "source_commit": "c04a886277817dd53fda977e4c3436800f6d49b8",
+  "iso_sha256": "1bd1768e7d211ce5ea23f352bb573a742faf9151233e15a3a3577aa109b3baea",
+  "clone": {
+    "source_sha256": "f2318b46f11c5d8506f3cae03f55902b7eda78ac2c91f004e87160a51fa81d5a",
+    "clone_sha256": "f2318b46f11c5d8506f3cae03f55902b7eda78ac2c91f004e87160a51fa81d5a",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "private-environment.msi": "f2c6a9d5158f0cbb89e7b06a8bb3f1132c1a0db24df1dc8377df0086958cd400"
+  },
+  "review_kept_disk_entries": true,
+  "private_environment_verified_after_restart": true,
+  "private_root_removed": false,
+  "probe_sha256": "c10a4da25a15a52a54f5c8b56588cbb898380879f248d2f44cd9bff73349498e",
+  "owner_bound_dependency_installed": true,
+  "component_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/Dependencies/{23170F69-40C1-2702-2606-000001000000}",
+  "observer_sha256": "f9bb543dfa1ed8796b6884dc8f13d21a221d558288955d06acab7b4c313ddb62"
+}
