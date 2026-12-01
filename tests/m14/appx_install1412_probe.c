@@ -4,7 +4,10 @@ __declspec(dllimport) uint64_t GetStdHandle(unsigned);
 __declspec(dllimport) int WriteFile(uint64_t,const void*,unsigned,unsigned*,void*);
 __declspec(dllimport) void ExitProcess(unsigned);
 
-static const char message[] = "M1412_MSIX_PRIVATE_DESKTOP_PASS\n";
+#ifndef APPX_PROBE_MESSAGE
+#define APPX_PROBE_MESSAGE "M1412_MSIX_PRIVATE_DESKTOP_PASS"
+#endif
+static const char message[] = APPX_PROBE_MESSAGE "\n";
 static const char *volatile relocated_message = message;
 
 void entry(void) {

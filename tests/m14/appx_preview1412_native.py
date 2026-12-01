@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import zipfile
@@ -59,10 +60,14 @@ def main():
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--interrupt-install", action="store_true")
+    parser.add_argument("--update", action="store_true")
+    parser.add_argument("--interrupt-update", action="store_true")
     args = parser.parse_args()
-    if (args.remove or args.repair or args.interrupt_install) and not args.install:
+    if (args.remove or args.repair or args.interrupt_install or args.update) and not args.install:
         parser.error("Maintenance and interruption checks require --install")
-    if args.interrupt_install and (args.remove or args.repair):
+    if args.interrupt_update and not args.update:
+        parser.error("--interrupt-update requires --update")
+    if args.interrupt_install and (args.remove or args.repair or args.update):
         parser.error("--interrupt-install runs the recovery sequence separately")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE12"),
                              ("m14stage7", "m14stage12")]
@@ -82,6 +87,9 @@ def main():
         assert profile_pins, "Use the MSIX test distribution profile."
         deployment = PINNED_PACKAGE.with_name("msix-private-desktop.msix")
         packages.append(deployment)
+    if args.update:
+        upgrade = PINNED_PACKAGE.with_name("msix-private-desktop-update.msix")
+        packages.append(upgrade)
     hashes = {}
     volume = StoppedDisk(disk, library())
     try:
@@ -91,6 +99,36 @@ def main():
             hashes[package.name] = hashlib.sha256(data).hexdigest()
     finally:
         volume.close()
+
+    def review_package(guest, pointer, package, terminal, expected):
+        pointer.desktop(12013, True)
+        assert c.flag(guest, "picker12") == 9
+        pointer.desktop(54019, True)
+        c.key(guest, "ctrl", "a")
+        c.type_text(guest, "/Users/Owner/Downloads")
+        c.key(guest, "ret")
+        pointer.drain()
+        row = 55000 + f.entries(guest)["/Users/Owner/Downloads/" + package.name]["index"]
+        for _ in range(128):
+            if any(control[5] == row for control in f.controls(guest)):
+                pointer.desktop(row, True)
+                pointer.desktop(54011, True)
+                break
+            pointer.desktop(54023, True)
+        else:
+            raise AssertionError(f"Package missing from picker: {package.name}")
+        before_review = f.entries(guest)
+        marker = len(guest.log())
+        pointer.desktop(12000, True, settle=False)
+        guest.wait(terminal, marker, 120)
+        address, _ = ui.symbol("info8", installed=True)
+        message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
+        assert message.startswith(expected), message
+        after_review = f.entries(guest)
+        changed = {path for path in before_review.keys() | after_review.keys()
+                   if before_review.get(path) != after_review.get(path)}
+        assert not changed, changed
+
 
     boot = ui.guest(work / "native", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
     ui.s.normal_boot(boot)
@@ -113,33 +151,7 @@ def main():
         if args.install:
             checks.append((deployment, "M8_JOB_DONE", "Reviewed x64 package: Engacer.PrivateDesktop."))
         for package, terminal, expected in checks:
-            pointer.desktop(12013, True)
-            assert c.flag(guest, "picker12") == 9
-            pointer.desktop(54019, True)
-            c.key(guest, "ctrl", "a")
-            c.type_text(guest, "/Users/Owner/Downloads")
-            c.key(guest, "ret")
-            pointer.drain()
-            row = 55000 + original["/Users/Owner/Downloads/" + package.name]["index"]
-            for _ in range(128):
-                if any(control[5] == row for control in f.controls(guest)):
-                    pointer.desktop(row, True)
-                    pointer.desktop(54011, True)
-                    break
-                pointer.desktop(54023, True)
-            else:
-                raise AssertionError(f"Package missing from picker: {package.name}")
-            before_review = f.entries(guest)
-            marker = len(guest.log())
-            pointer.desktop(12000, True, settle=False)
-            guest.wait(terminal, marker, 120)
-            address, _ = ui.symbol("info8", installed=True)
-            message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
-            assert message.startswith(expected), message
-            after_review = f.entries(guest)
-            changed = {path for path in before_review.keys() | after_review.keys()
-                       if before_review.get(path) != after_review.get(path)}
-            assert not changed, changed
+            review_package(guest, pointer, package, terminal, expected)
 
         if args.install:
             pointer.drain()
@@ -202,6 +214,55 @@ def main():
         with zipfile.ZipFile(deployment) as archive:
             native = archive.read("Probe.exe")
         assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native
+        if args.update:
+            registration_path = root + "/product.bin"
+            prior = ui.s.s.document(disk, registration_path, 512 * 1024)
+            assert prior[752:760] == b"1.0.0.0" + bytes(1)
+            generation = struct.unpack_from("<Q", prior, 920)[0]
+            assert generation
+            attempts = (True, False) if args.interrupt_update else (False,)
+            for interrupt in attempts:
+                updating = ui.guest(work / ("interrupted-update" if interrupt else "apply-update"),
+                                    disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+                ui.s.normal_boot(updating)
+                with updating as guest:
+                    pointer = ui.Pointer(guest)
+                    pointer.drain()
+                    c.key(guest, "esc")
+                    t.close_all(guest, pointer)
+                    t.launch(guest, pointer, "windows apps", 19)
+                    review_package(guest, pointer, upgrade, "M8_JOB_DONE",
+                                   "Reviewed x64 package: Engacer.PrivateDesktop.")
+                    pointer.drain()
+                    pointer.desktop(12303, True)
+                    if interrupt:
+                        marker = len(guest.log())
+                        pointer.desktop(12003, True, settle=False)
+                        guest.wait("Staging the verified MSIX update.", marker, 120)
+                        try:
+                            guest.qmp("quit")
+                        except (EOFError, OSError):
+                            pass
+                    else:
+                        task(guest, pointer, 12003, timeout=600)
+                if interrupt:
+                    assert ui.s.s.document(disk, registration_path, 512 * 1024) == prior
+                    assert ui.s.s.document(disk, root + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == cache
+                    assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native
+            updated = ui.s.s.document(disk, registration_path, 512 * 1024)
+            assert updated[752:760] == b"1.1.0.0" + bytes(1)
+            assert struct.unpack_from("<Q", updated, 920)[0] == generation
+            next_cache = ui.s.s.document(disk, root + "/.EngacerMSI/source.msix", 16 * 1024 * 1024)
+            assert next_cache == upgrade.read_bytes() and next_cache != cache
+            cache = next_cache
+            with zipfile.ZipFile(upgrade) as archive:
+                upgraded_exe = archive.read("Probe.exe")
+            assert upgraded_exe != native
+            assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == upgraded_exe
+            native = upgraded_exe
+            report.update(updated_msix_and_retained_generation=True, updated_private_cache_matches=True)
+            if args.interrupt_update:
+                report["interrupted_update_kept_old_bundle_and_retried_after_restart"] = True
         document_data = b"Keep these user notes when removing the MSIX app."
         registration = ui.s.s.document(disk, root + "/product.bin", 512 * 1024)
         if args.repair:
@@ -243,7 +304,8 @@ def main():
             pointer.desktop(54011, True)
             pointer.desktop(row, True)
             result = task(guest, pointer, 54011)
-            assert "M1412_MSIX_PRIVATE_DESKTOP_PASS" in result, result
+            expected = "M1412_MSIX_PRIVATE_DESKTOP_UPDATED_PASS" if args.update else "M1412_MSIX_PRIVATE_DESKTOP_PASS"
+            assert expected in result, result
             if args.remove:
                 pointer.desktop(12002, True)
                 task(guest, pointer, 12003, timeout=600)
@@ -270,7 +332,7 @@ def main():
         assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
         report.update(removed_app_and_private_cache_after_restart=True,
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
-    out = STAGE / ("appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
