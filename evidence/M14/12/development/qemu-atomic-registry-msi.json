@@ -59,5 +59,38 @@
     },
     "passed": true,
     "preserved_document_sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+  },
+  "interrupted_install_rollback_with_neighbor": {
+    "build_id": "41ce9880ea14e07c5fdee6eaac0e366e",
+    "iso_sha256": "5e2b95f4f24e518e1755426d0b301ccf101ec4499f64964b310765fb0a999acd",
+    "source_commit": "11c13f1c5001e69d4954c64e0c109ac00180ffe9",
+    "fixture_sha256": "8a4b4ebcc63fb63fc63d72812f57788b351c2d2a8bb34ae9872a9a92dcc57d37",
+    "captures": {
+      "windows-msi-before-interruption": {
+        "screenshot": "windows-msi-before-interruption.png",
+        "sha256": "f3a8127127747442d3f4f9a3efe71570eff8b9eef33a2c3ee0fcd8abd3ef9016"
+      },
+      "windows-msi-interrupted-inventory": {
+        "screenshot": "windows-msi-interrupted-inventory.png",
+        "sha256": "d82bda0336304c067882f91c56479170f7bce66850d3ffe338db17105159ce5f"
+      },
+      "windows-msi-recovery-offered": {
+        "screenshot": "windows-msi-recovery-offered.png",
+        "sha256": "da90a73f3b3b1f7f17ef0fc7fab7cbb0a4a77e741de4708c2926e059baeaef24"
+      },
+      "windows-msi-recovery-review": {
+        "screenshot": "windows-msi-recovery-review.png",
+        "sha256": "4ddbedfcbc80cb5b7697f5304611973e865ca78372f5214bc7294dd94feed4e4"
+      },
+      "windows-msi-recovery-complete": {
+        "screenshot": "windows-msi-recovery-complete.png",
+        "sha256": "91912aec44394b3e56b644367f291cf06f200487a5f92443ca5f15b4b463d033"
+      }
+    },
+    "neighbor_files": 241,
+    "neighbor_activated": true,
+    "neighbor_inventory_sha256": "f881190d39e59703cd6ebfc01547d54c6b3d74922915c11a7dd51686685df988",
+    "passed": true,
+    "preserved_document_sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
   }
 }
