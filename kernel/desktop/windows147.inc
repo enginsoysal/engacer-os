@@ -10,6 +10,27 @@ static unsigned installed8(void){
 }
 static unsigned removal_completion147(void){static uint64_t generation=UINT64_MAX;static unsigned present;v6_volume*v=m6_volume();if(generation!=v->generation){generation=v->generation;char path[256];present=win_product_completion147(path,sizeof(path),PRODUCT_ROOT8)&&entry(path)!=0;}return present;}
 static const char* selected_root147(const application*a){return a->msi147.ready?a->msi147.root:PRODUCT_ROOT8;}
+static void append_dependency1412(char *out,unsigned capacity,const w8_dependency_request1412 *request){
+ char suffix[40];
+ copy(suffix,request->machine==0x8664?" (x64 ":" (x86 ",sizeof(suffix));
+ for(unsigned i=0;i<4;++i){
+  char number[24];decimal(number,request->version[i]);
+  if(i)append(suffix,".",sizeof(suffix));
+  append(suffix,number,sizeof(suffix));
+ }
+ append(suffix,")",sizeof(suffix));
+ unsigned used=length(out),space=length(suffix)+1;
+ if(used+space>=capacity)return;
+ unsigned available=capacity-used-space;
+ if(length(request->component)<=available)append(out,request->component,capacity);
+ else if(available>3){
+  unsigned limit=available-3;
+  while(limit&&((unsigned char)request->component[limit]&0xc0u)==0x80u)--limit;
+  copy(out+used,request->component,limit+1);
+  append(out,"...",capacity);
+ }
+ append(out,suffix,capacity);
+}
 static void show_saved_dependency1412(application *app){
  char user[256];
  root_path(user,"");
@@ -18,7 +39,7 @@ static void show_saved_dependency1412(application *app){
  w8_dependency_request1412 request;
  if(!w8_saved_dependency1412(selected_root147(app),user,&request)){
   copy(app->notice,"Saved dependency request: ",sizeof(app->notice));
-  append(app->notice,request.component,sizeof(app->notice));
+  append_dependency1412(app->notice,sizeof(app->notice),&request);
  }
 }
 static unsigned exe_front_record148(exe_record148*r){char owner[256];root_path(owner,"");unsigned n=length(owner);if(n&&owner[n-1]=='/')owner[n-1]=0;return w8_exe_record148(owner,r);}
@@ -172,14 +193,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   }
   copy(dependency,owner,sizeof(dependency));
   append(dependency," requires ",sizeof(dependency));
-  append(dependency,request->component,sizeof(dependency));
-  append(dependency,request->machine==0x8664?" (x64 ":" (x86 ",sizeof(dependency));
-  for(unsigned i=0;i<4;++i){
-   char number[32];decimal(number,request->version[i]);
-   if(i)append(dependency,".",sizeof(dependency));
-   append(dependency,number,sizeof(dependency));
-  }
-  append(dependency,")",sizeof(dependency));
+  append_dependency1412(dependency,sizeof(dependency),request);
   message=dependency;
  }
  ui73_paragraph(x,y+294,width,info->command==W8_RUN||info->command==W8_INSPECT?2:3,message,ink());

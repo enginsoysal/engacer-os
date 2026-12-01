@@ -264,7 +264,7 @@ def main():
                         if root == B:
                             assert not notice, notice
                         else:
-                            assert notice == "Saved dependency request: AbsentDependency.dll", notice
+                            assert notice == "Saved dependency request: AbsentDependency.dll (x64 1.2.3.4)", notice
                     report["dependency_request"]["restored_after_cold_boot"] = True
                     report["dependency_request"]["absent_for_neighbor"] = True
                     if args.verify_request_removal:
