@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "build_id": "890eb1bfd3f05650e9b328e515cd0834",
+  "source_commit": "824f2c705c34f26a0260db1b87adccb40f9fcf3f",
+  "iso_sha256": "e8516b6160cfbe928def456abcc54fa46cc6074754838769e590538695c49836",
+  "clone": {
+    "source_sha256": "d82d89f16a3c9785740715a9b37dfcaafc7b43567d50129ab6c2016d25b0648d",
+    "clone_sha256": "d82d89f16a3c9785740715a9b37dfcaafc7b43567d50129ab6c2016d25b0648d",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "390222107689f9ad1e3dab02d5324f61b04594f0881a8455ea497e0efdfed61a",
+    "changed.appx": "bbc6eae8c1da61f447337041831e67de111250571d27cddd335f9108fc14db07",
+    "signed.msix": "2b6209a2143a76fbba3a7f46ea506f4462e0195ce84710f90b5fa1284957d6d0",
+    "bad-signature.appx": "813640ab61a92cdc257006722eae37c265055f963d1aa9800454b61fb5a93903",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4"
+  ],
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": true,
+  "removed_app_and_private_cache_after_restart": true,
+  "recovered_untracked_user_file": true,
+  "preserved_unrelated_document": true
+}
