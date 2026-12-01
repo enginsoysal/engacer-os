@@ -46,13 +46,16 @@ typedef struct {unsigned live,generation,object,kind,access;} process_handle142;
 typedef struct {unsigned live,generation,object,access;} sync_cap142;
 typedef struct {unsigned live,generation,object,access;} registry_cap143;
 typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86,service_connected1411;} process_object142;
+#ifdef ENGINE_M14
+enum {DEPENDENCY_UNCHECKED1412, DEPENDENCY_ABSENT1412, DEPENDENCY_MATCHED1412};
+#endif
 typedef struct {
  uint64_t owned[OWN8],cr3,pd,entry,virtual_pages,lazy_faults;
  unsigned resident_pages,peak_resident_pages,commit_pages,peak_commit_pages;
  unsigned count,cancel,created_root,current,cursor,object;
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
- unsigned app_admission1410,resolved_dependency1412;
+ unsigned app_admission1410,dependency_resolution1412;
  unsigned compat_x86,compat_error,compat_filter,compat_exception;
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
@@ -719,7 +722,8 @@ void w8_pump(void){
 #ifdef ENGINE_M14
   if(code&&!slot&&input8.command==W8_RUN&&save_dependency_request1412(spaces142[slot]))
    output8("Could not save the dependency request.\n",sizeof("Could not save the dependency request.\n")-1);
-  if(!code&&!slot&&input8.command==W8_RUN&&spaces142[slot]->resolved_dependency1412&&
+  if(!code&&!slot&&input8.command==W8_RUN&&
+     spaces142[slot]->dependency_resolution1412==DEPENDENCY_MATCHED1412&&
      !root_info142->dependency1412.error){
    char path[256];dependency_record_path1412(path,input8.product_root);
    if(find8(path)&&v6_remove(m6_volume(),path))
@@ -810,11 +814,13 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
  private_space142 *space=spaces142[active_space142];
  if(resolved){
   if(active_space142||request.error||!valid_dependency_component1412(&request))return -87;
+  if(space->dependency_resolution1412!=DEPENDENCY_UNCHECKED1412)return 0;
   w8_dependency_request1412 saved;
-  if(!space->resolved_dependency1412&&
-     !w8_saved_dependency1412(input8.product_root,input8.user_root,&saved)&&
-     request.machine==saved.machine&&equal8(request.component,saved.component)&&
-     !memcmp(request.version,saved.version,sizeof(request.version)))space->resolved_dependency1412=1;
+  unsigned status=w8_saved_dependency1412(input8.product_root,input8.user_root,&saved);
+  if(status==V6_NOTFOUND)space->dependency_resolution1412=DEPENDENCY_ABSENT1412;
+  else if(!status&&request.machine==saved.machine&&equal8(request.component,saved.component)&&
+          !memcmp(request.version,saved.version,sizeof(request.version)))
+   space->dependency_resolution1412=DEPENDENCY_MATCHED1412;
   return 0;
  }
  if(!valid_dependency_request1412(&request))return -87;
