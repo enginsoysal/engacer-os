@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "build_id": "3c2fc374b6e5219692971ffed6f43b3c",
+  "source_commit": "a315c8507d8c26976221cf478e86d0a71869f0a6",
+  "iso_sha256": "27d3fa3edd994702094716c9a00e0ef7368c268dfdbb5dfe240d7d975e7c1946",
+  "clone": {
+    "source_sha256": "c94b436ed52db4f266e84e49cee9a9dcc187dd79fe6877d11230f337f2f0ff11",
+    "clone_sha256": "c94b436ed52db4f266e84e49cee9a9dcc187dd79fe6877d11230f337f2f0ff11",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "f232df08eb8a8b3eba5682bfb852027cc1acb203fb4550c619c955cc5a2bae8a",
+    "changed.appx": "0fe57b99cd1d19aaf48d7ab37f6dcaad030c751e79d633aef7244d5b527bf58c",
+    "signed.msix": "e847718519daabf31682c4657fd403a1fec5ea6abb2849bb4d8444ccaaf47d92",
+    "bad-signature.appx": "b1455540c832efca7f5b3fbad2a944ef739c9f0d78df9c750033f0318b383a35",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4"
+  ],
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": true,
+  "removed_app_and_private_cache_after_restart": true,
+  "recovered_untracked_user_file": true,
+  "preserved_unrelated_document": true,
+  "runner_arguments": [
+    "--install",
+    "--repair",
+    "--remove"
+  ]
+}
