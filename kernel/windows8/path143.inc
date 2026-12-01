@@ -25,9 +25,10 @@ static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_re
   app_work_root1411("Temp/",temporary);
   app_work_root1411("Assembly/",assembly);
   error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,temporary,assembly,compat);
+  if(error)return -(int64_t)error;
   const char *work=prefix8(result->native,temporary)?temporary:
                    prefix8(result->native,assembly)?assembly:0;
-  if(!error&&work&&app_work_grant1411(result->native)&&!find8(work)){
+  if(work&&app_work_grant1411(result->native)&&!find8(work)){
    const v6_entry *bundle=find8(input8.product_root);
    if(!bundle||bundle->kind!=2)return -3;
    error=protected_prepare143(work);
