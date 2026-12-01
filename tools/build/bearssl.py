@@ -14,6 +14,17 @@ DEFINES={
 }
 
 
+# Portable RSA verification used by the Win64 installer worker.
+RSA_VERIFY_SOURCES = [
+    'third_party/bearssl/src/rsa/'+name+'.c'
+    for name in ('rsa_i31_pkcs1_vrfy', 'rsa_i31_pub', 'rsa_pkcs1_sig_unpad')
+] + [
+    'third_party/bearssl/src/int/i31_'+name+'.c'
+    for name in ('add', 'bitlen', 'decmod', 'decode', 'encode', 'fmont',
+                 'modpow2', 'montmul', 'muladd', 'ninv31', 'sub', 'tmont')
+] + ['third_party/bearssl/src/codec/ccopy.c', 'third_party/bearssl/src/int/i32_div32.c']
+
+
 def objects(work,tools,flags,target='x86_64-unknown-none-elf'):
     work=Path(work);work.mkdir(parents=True,exist_ok=True)
     upstream=ROOT/'third_party/bearssl'

@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import zipfile
 import xml.etree.ElementTree as ET
@@ -46,13 +47,17 @@ class Signer(c.Structure):
 
 
 root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root / "tools/build"))
+from bearssl import DEFINES, RSA_VERIFY_SOURCES
+
 with TemporaryDirectory() as work:
     dll = Path(work) / "appx.dll"
-    subprocess.run(["clang", "-std=c17", "-Wall", "-Wextra", "-Werror", "-shared",
-                    "-Iinclude", "-Ithird_party/miniz", "-Ithird_party/miniz-port",
+    subprocess.run(["clang", "-O2", "-std=c17", "-Wall", "-Wextra", "-Werror", "-shared",
+                    "-Iinclude", "-Ithird_party/bearssl-port", "-Ithird_party/bearssl/inc", "-Ithird_party/bearssl/src",
+                    *[f"-D{name}={value}" for name, value in DEFINES.items()], "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
-                    "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c",
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412",
+                    "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c", *RSA_VERIFY_SOURCES,
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -204,6 +209,15 @@ with TemporaryDirectory() as work:
                 corrupt.value ^= 1
                 assert not lib.appx_read_signer1412(c.byref(signature), c.byref(Signer()))
                 corrupt.value ^= 1
+                certificate_view, certificate_size = c.c_void_p(), c.c_size_t()
+                verify_rsa = lib.appx_verify_rsa1412
+                assert verify_rsa(c.byref(signature), c.byref(certificate_view), c.byref(certificate_size))
+                assert c.string_at(certificate_view, certificate_size.value) == certificate.public_bytes(
+                    serialization.Encoding.DER)
+                encrypted = c.c_uint8.from_address(signer.signature)
+                encrypted.value ^= 1
+                assert not verify_rsa(c.byref(signature), c.byref(certificate_view), c.byref(certificate_size))
+                encrypted.value ^= 1
                 verify_records = lib.appx_verify_signed_records1412
 
                 def check_records(data, digests):

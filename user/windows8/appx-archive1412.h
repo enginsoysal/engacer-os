@@ -64,4 +64,9 @@ typedef struct {
 /* Verify the signed attribute binding and return the RSA verification inputs. */
 int appx_read_signer1412(const appx_signature1412 *signature, appx_signer1412 *signer);
 
+/* Verify RSA using the embedded certificate selected by issuer and serial.
+ * On success the returned certificate view borrows the PKCX input buffer. */
+int appx_verify_rsa1412(const appx_signature1412 *signature,
+                        const uint8_t **certificate, size_t *certificate_bytes);
+
 #endif

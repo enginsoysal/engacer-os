@@ -1,5 +1,6 @@
 #include "appx-archive1412.h"
 #include "miniz_tinfl.h"
+#include "bearssl_rsa.h"
 #include <engine/sha256.h>
 
 static unsigned u16(const uint8_t *p) {
@@ -735,5 +736,79 @@ int appx_read_signer1412(const appx_signature1412 *signature, appx_signer1412 *s
         !engine_sha256_update(&hash, attrs_tlv + 1, encoded - 1) ||
         !engine_sha256_final(&hash, parsed.attributes_sha256)) return 0;
     *signer = parsed;
+    return 1;
+}
+
+static int same_der1412(der_view1412 a, der_view1412 b) {
+    return a.bytes == b.bytes && !memcmp(a.p, b.p, a.bytes);
+}
+
+static int rsa_integer1412(der_view1412 *input, der_view1412 *integer) {
+    if (!der_take1412(input, 2, integer) || !integer->bytes || (integer->p[0] & 128)) return 0;
+    if (!integer->p[0]) {
+        if (integer->bytes < 2 || !(integer->p[1] & 128)) return 0;
+        ++integer->p;
+        --integer->bytes;
+    }
+    return 1;
+}
+
+static int certificate_rsa1412(der_view1412 certificate, der_view1412 issuer_id,
+                               der_view1412 serial_id, br_rsa_public_key *key) {
+    static const uint8_t rsa[] = {0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 1, 1, 1};
+    der_view1412 tbs, version, serial, algorithm, issuer, validity, subject, spki;
+    if (!der_take1412(&certificate, 0x30, &tbs)) return -1;
+    (void)der_take1412(&tbs, 0xa0, &version);
+    if (!der_take1412(&tbs, 2, &serial) || !der_take1412(&tbs, 0x30, &algorithm) ||
+        !der_take1412(&tbs, 0x30, &issuer)) return -1;
+    if (!same_der1412(issuer, issuer_id) || !same_der1412(serial, serial_id)) return 0;
+    der_view1412 bits, pkcs1, modulus, exponent, parameter;
+    if (!der_take1412(&tbs, 0x30, &validity) || !der_take1412(&tbs, 0x30, &subject) ||
+        !der_take1412(&tbs, 0x30, &spki) || !der_take1412(&spki, 0x30, &algorithm) ||
+        !der_oid1412(&algorithm, rsa, sizeof(rsa)) ||
+        (algorithm.bytes && (!der_take1412(&algorithm, 5, &parameter) ||
+                             parameter.bytes || algorithm.bytes)) ||
+        !der_take1412(&spki, 3, &bits) || spki.bytes || !bits.bytes || bits.p[0]) return -1;
+    ++bits.p;
+    --bits.bytes;
+    if (!der_take1412(&bits, 0x30, &pkcs1) || bits.bytes ||
+        !rsa_integer1412(&pkcs1, &modulus) || !rsa_integer1412(&pkcs1, &exponent) ||
+        pkcs1.bytes || modulus.bytes < 256 || modulus.bytes > 512 || exponent.bytes > 8) return -1;
+    *key = (br_rsa_public_key){
+        (unsigned char *)modulus.p, modulus.bytes, (unsigned char *)exponent.p, exponent.bytes
+    };
+    return 1;
+}
+
+int appx_verify_rsa1412(const appx_signature1412 *signature,
+                        const uint8_t **certificate, size_t *certificate_bytes) {
+    static const uint8_t sha256[] = {9, 0x60, 0x86, 0x48, 1, 0x65, 3, 4, 2, 1};
+    appx_signer1412 signer;
+    if (!certificate || !certificate_bytes || !appx_read_signer1412(signature, &signer) ||
+        !signature->certificates) return 0;
+    der_view1412 id = {signer.issuer_and_serial, signer.issuer_and_serial_bytes};
+    der_view1412 issuer, serial;
+    if (!der_take1412(&id, 0x30, &issuer) || !der_take1412(&id, 2, &serial) ||
+        !serial.bytes || id.bytes) return 0;
+    der_view1412 chain = {signature->certificates, signature->certificate_bytes};
+    const uint8_t *selected = NULL;
+    size_t selected_bytes = 0;
+    br_rsa_public_key key;
+    while (chain.bytes) {
+        der_view1412 entry, encoded = chain;
+        if (!der_take1412(&chain, 0x30, &entry)) return 0;
+        int result = certificate_rsa1412(entry, issuer, serial, &key);
+        if (result < 0 || (result && selected)) return 0;
+        if (result) {
+            selected = encoded.p;
+            selected_bytes = encoded.bytes - chain.bytes;
+        }
+    }
+    uint8_t actual[32];
+    if (!selected || !br_rsa_i31_pkcs1_vrfy(signer.rsa_signature, signer.rsa_signature_bytes,
+                                            sha256, sizeof(actual), &key, actual) ||
+        memcmp(actual, signer.attributes_sha256, sizeof(actual))) return 0;
+    *certificate = selected;
+    *certificate_bytes = selected_bytes;
     return 1;
 }
