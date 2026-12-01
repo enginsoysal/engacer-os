@@ -8,6 +8,10 @@ source = (ROOT / "kernel/windows8/process.c").read_text()
 start = source.index("static void hash_app_owner1412(")
 end = source.index("\n#endif", start)
 
+files = (ROOT / "kernel/windows8/files143.inc").read_text()
+remove_start = files.index("static unsigned removable_bundle_tree1410(")
+remove_end = files.index("\n#endif", remove_start)
+
 fixture = r"""
 #include <assert.h>
 #include <stdio.h>
@@ -31,7 +35,9 @@ static w8_info info, *root_info142=&info;
 static uint64_t generation=1;
 static unsigned damaged, fail_write;
 static v6_volume volume;
-static v6_entry bundle={.kind=2}, file;
+static v6_entry bundle={.kind=2}, control={.kind=2}, file;
+static struct { const char *product_root; } input8={ROOT};
+static unsigned authorized=1;
 static unsigned char disk[4096];
 
 static unsigned length8(const char *s){return (unsigned)strlen(s);}
@@ -52,8 +58,10 @@ static unsigned app_generation1410(const char *root,unsigned reserve,uint64_t *o
 }
 static const v6_entry *find8(const char *path){
     if(equal8(path,ROOT))return &bundle;
+    if(equal8(path,ROOT "/.Engacer"))return &control;
     return equal8(path,RECORD)&&file.kind?&file:NULL;
 }
+static unsigned installer_remove_authority1410(void){return authorized;}
 static v6_volume *m6_volume(void){return &volume;}
 static unsigned protected_prepare143(const char *path){
     assert(equal8(path,ROOT "/.Engacer"));
@@ -79,7 +87,7 @@ static unsigned exact8(const char *path,uint64_t offset,void *out,unsigned bytes
     memcpy(out,disk,bytes);
     return V6_OK;
 }
-""" + source[start:end] + r"""
+""" + source[start:end] + files[remove_start:remove_end] + r"""
 int main(void){
     private_space142 app={.app_generation1410=1,.input={ROOT}};
     init_app_owner1410(&app,ROOT,USER);
@@ -105,6 +113,20 @@ int main(void){
     generation=1;
     damaged=1;
     assert(w8_saved_dependency1412(ROOT,USER,&request)==V6_INVALID);
+    volume.entries[0]=(v6_entry){.path=ROOT,.kind=2};
+    volume.entries[1]=(v6_entry){.path=ROOT "/.Engacer",.kind=2};
+    volume.entries[2]=(v6_entry){.path=RECORD,.kind=1};
+    volume.entries[3]=(v6_entry){.path=WIN_PRODUCT_BASE147 "{83170F69-40C1-2702-2606-000001000001}/keep.dll",.kind=1};
+    assert(removable_bundle_tree1410(ROOT));
+    assert(!removable_bundle_tree1410(volume.entries[3].path));
+    authorized=0;
+    assert(!removable_bundle_tree1410(ROOT));
+    authorized=1;
+    volume.entries[2].kind=2;
+    assert(!removable_bundle_tree1410(ROOT));
+    volume.entries[2].kind=1;
+    volume.entries[4]=(v6_entry){.path=ROOT "/.Engacer/unrecognized.bin",.kind=1};
+    assert(!removable_bundle_tree1410(ROOT));
     return 0;
 }
 """
@@ -116,4 +138,4 @@ with TemporaryDirectory() as scratch:
     subprocess.run(["clang", "-Wall", "-Wextra", "-Werror", "-I", str(ROOT / "include"),
                     str(path), str(ROOT / "runtime/sha256.c"), "-o", str(executable)], check=True)
     subprocess.run([str(executable)], check=True)
-print("Durable request, foreign user, stale generation and failed write passed")
+print("Durable request, foreign user, stale generation, failed write and bundle cleanup passed")
