@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "build_id": "b118917ba1d14b28c733e0fc51c570dd",
+  "source_commit": "06d85ef8de4dd81e7ff8bd5daec23e0e68785d17",
+  "iso_sha256": "081f63724591ab64fec4fe5dfb29956e98b44ffc41d7bc7b647c2ea775ab6451",
+  "clone": {
+    "source_sha256": "12a0c4ffb5cbb933ef5940aac3fa3cd0c1fc2f00814f5fd723713006078a6cff",
+    "clone_sha256": "12a0c4ffb5cbb933ef5940aac3fa3cd0c1fc2f00814f5fd723713006078a6cff",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "7z2606-x64.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "engacer-m1412-matching.msp": "4dcbddfc26443e1a0f5f5a5b974293f5f378143460796065b8f6bddf55fdac2d",
+    "engacer-m1412-unrelated.msp": "5fd70eb7fef11da128c989638bf23950856dc55c703e3157a3e84367b9542508"
+  },
+  "review_kept_disk_entries": true,
+  "patch_matching_and_unrelated_unchanged": true,
+  "staged_patch_property_version": "26.7.0",
+  "staged_patch_tables": {
+    "Property": 1,
+    "File": 1,
+    "Media": 1,
+    "PatchPackage": 1
+  },
+  "embedded_patch_cabinet_members": 1,
+  "decoded_patch_cabinet_members": 1,
+  "product_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+  "cached_source_matches": true,
+  "registration_sha256": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+  "scope": "Native QEMU review matches a synthetic patch cabinet member to its transformed File row and decodes the cabinet in memory. Guest disk entries are preserved.",
+  "qemu_boot": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "b118917ba1d14b28c733e0fc51c570dd",
+    "iso_sha256": "081f63724591ab64fec4fe5dfb29956e98b44ffc41d7bc7b647c2ea775ab6451",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "439d7cac8b7d4d678d8a11ce6f5155a7",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17668,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  }
+}
