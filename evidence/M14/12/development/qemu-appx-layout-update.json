@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "build_id": "1e94c29e359f56444ba7bd522bf93f93",
+  "source_commit": "5b86a52a3908c560d3221131ee0a1da2dc1a608f",
+  "iso_sha256": "6db563598914331125dcd1e3fb5cdb42938cd2962fd30554bc2f86f880630c23",
+  "clone": {
+    "source_sha256": "68b55c221f5f266d657f1d44c947e05b89dd0e7da18abad63b4855530f09195c",
+    "clone_sha256": "68b55c221f5f266d657f1d44c947e05b89dd0e7da18abad63b4855530f09195c",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "713c43c0585f4d8c5cae68168acf4ff070851c3e2300cbc4501251e247fae12f",
+    "changed.appx": "c7e61c6c2251f0113214f7e592a37e4928a5cbe86eb58aaa401a822788b0d36f",
+    "signed.msix": "4963c54bcfc76d4844c8d267c2136a277530bc7b6d84ea210bc4c7bcf82780c0",
+    "bad-signature.appx": "c08570336facddca1c0b8552028cf2f606a0be8eadc215364457f8d0ef40a7f1",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-layout-base.msix": "c62e5f6cb8b03c011ad66c61ff5ab52a278cd3958c6368d6c744f7de46d762b0",
+    "msix-layout-update.msix": "0a03ba371bdcc912a49a6cfb63ac6688f4ea69d19a63023f76747291e53d33ef"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2"
+  ],
+  "updated_msix_and_retained_generation": true,
+  "updated_private_cache_matches": true,
+  "interrupted_update_kept_old_bundle_and_retried_after_restart": true,
+  "added_and_retired_owned_msix_files": true,
+  "preserved_untracked_bundle_file": true,
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "9379850dd7c2ed9bf16fe0c42ed13161e1d80428b265bd1643f0e467470adb8d",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": true
+}
