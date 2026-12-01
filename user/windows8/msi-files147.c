@@ -206,6 +206,7 @@ unsigned msif_check_patch_base1412(const msia_plan147 *plan,const msij147 *journ
 typedef struct {
  const cab147_archive *archive;
  const win_tx_file147 *files;
+ uint8_t *const *decoded;
  const char *stage;
  engine_sha256_context hash;
  unsigned status;
@@ -231,8 +232,12 @@ static unsigned patch_stage_stream1412(const char *path,uint64_t size){
 static int patch_stage_sink1412(void *context,const cab147_file *member,unsigned offset,
                                const void *bytes,unsigned count){
  patch_stage1412 *work=context;
- const win_tx_file147 *file=work->files+(member-work->archive->files);
+ unsigned index=(unsigned)(member-work->archive->files);
+ const win_tx_file147 *file=work->files+index;
  if(!file->flags)return 0;
+ const uint8_t *decoded=work->decoded?work->decoded[index]:0;
+ if(decoded&&offset)return 0;
+ if(decoded){bytes=decoded;count=(unsigned)file->bytes;}
  if(!offset){
   char path[256];
   work->status=patch_stage_path1412(path,work->stage,file->path);
@@ -243,7 +248,7 @@ static int patch_stage_sink1412(void *context,const cab147_file *member,unsigned
  work->status=stream_write147(bytes,count);
  if(work->status)return 1;
  if(!engine_sha256_update(&work->hash,bytes,count)){work->status=13;return 1;}
- if(offset+count==member->size){
+ if(offset+count==file->bytes){
   uint8_t digest[32];
   if(!engine_sha256_final(&work->hash,digest)||memcmp(digest,file->sha,32))work->status=23;
   else work->status=stream_finish147();
@@ -251,6 +256,7 @@ static int patch_stage_sink1412(void *context,const cab147_file *member,unsigned
  return !!work->status;
 }
 unsigned msif_stage_patch1412(const cab147_archive *archive,const win_tx_file147 *files,
+                              uint8_t *const decoded[256],
                               const void *source,unsigned bytes,const msij147 *installed,
                               msij147 *next){
  if(!archive||!files||!source||!installed||!next||!archive->count||
@@ -268,7 +274,7 @@ unsigned msif_stage_patch1412(const cab147_archive *archive,const win_tx_file147
  uint64_t required=((uint64_t)bytes+4095u)&~UINT64_C(4095);
  required+=(next->bytes+4095u)&~UINT64_C(4095);
  for(unsigned i=0;i<archive->count;++i){
-  if(files[i].flags!=WIN_TX_PAYLOAD147||archive->files[i].size!=files[i].bytes||
+  if(files[i].flags!=WIN_TX_PAYLOAD147||((!decoded||!decoded[i])&&archive->files[i].size!=files[i].bytes)||
      !win_tx_relative147(files[i].path,'/'))return 13;
   const win_tx_file147 *record=repair_record1410(next,files[i].path);
   if(!record||record->bytes!=files[i].bytes||memcmp(record->sha,files[i].sha,32))return 13;
@@ -279,7 +285,7 @@ unsigned msif_stage_patch1412(const cab147_archive *archive,const win_tx_file147
  if(sys8(W8_SYS_INFO,3,0,0,0,0)<required)return 112;
  char stage[256],path[256];
  unsigned status=make_path147(stage,job8->product_root,W8_MAINTAIN_STAGE1410);
- patch_stage1412 work={.archive=archive,.files=files,.stage=stage};
+ patch_stage1412 work={.archive=archive,.files=files,.decoded=decoded,.stage=stage};
  if(!status)status=msif_directory147(stage);
  if(!status){
   progress8(25,"Staging verified patch replacements.");
@@ -298,7 +304,8 @@ unsigned msif_stage_patch1412(const cab147_archive *archive,const win_tx_file147
  }
  return status;
 }
-unsigned msif_repair_patch_files1412(const cab147_archive *archive,const win_tx_file147 *files){
+unsigned msif_repair_patch_files1412(const cab147_archive *archive,const win_tx_file147 *files,
+                                     uint8_t *const decoded[256]){
  if(!archive||!files||job8->command!=W8_REPAIR1410)return 87;
  char stage[256],target[256];
  unsigned status=make_path147(stage,job8->product_root,W8_MAINTAIN_STAGE1410);
@@ -328,7 +335,7 @@ unsigned msif_repair_patch_files1412(const cab147_archive *archive,const win_tx_
    status=msif_directory147(stage);
    if(!status){
     progress8(25,"Staging repair from the saved patch.");
-    patch_stage1412 work={.archive=archive,.files=staged,.stage=stage};
+    patch_stage1412 work={.archive=archive,.files=staged,.decoded=decoded,.stage=stage};
     unsigned walk=cab147_walk(archive,patch_stage_sink1412,&work);
     status=work.status?work.status:walk?13:0;
    }

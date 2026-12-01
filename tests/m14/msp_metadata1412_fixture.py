@@ -1,5 +1,9 @@
 """Construct compound MSP metadata fixtures without patch file payloads."""
+import ctypes
+import os
 import struct
+import subprocess
+from tempfile import TemporaryDirectory
 import zlib
 from pathlib import Path
 
@@ -53,7 +57,28 @@ def cabinet(contents=CABINET_CONTENTS):
     return header + folder + file_record + member + payload
 
 
-def make(path, product, contents=CABINET_CONTENTS):
+def windows_delta(msi):
+    with TemporaryDirectory() as temporary:
+        work = Path(temporary)
+        cabinet_file = work / "product.cab"
+        zip_tool = Path(os.environ["ProgramFiles"]) / "7-Zip/7z.exe"
+        subprocess.run([str(zip_tool), "x", "-tCompound", "-y", f"-o{work}",
+                        str(msi.resolve()), cabinet_file.name], check=True,
+                       stdout=subprocess.DEVNULL)
+        subprocess.run(["expand.exe", "-F:History.txt", str(cabinet_file), str(work)],
+                       check=True, stdout=subprocess.DEVNULL)
+        old = work / "History.txt"
+        updated = old.read_bytes() + b"\r\nEngacer OS PA19 native fixture\r\n"
+        new, delta = work / "updated.txt", work / "delta.pat"
+        new.write_bytes(updated)
+        create = ctypes.WinDLL("mspatchc", use_last_error=True).CreatePatchFileW
+        create.argtypes = [ctypes.c_wchar_p] * 3 + [ctypes.c_uint32, ctypes.c_void_p]
+        if not create(str(old), str(new), str(delta), 1, None):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return updated, delta.read_bytes()
+
+
+def make(path, product, contents=CABINET_CONTENTS, delta=None):
     root_summary = summary({7: product, 8: ":T;:#T", 9: "{12345678-0000-0000-0000-123456789012}"})
     transform = summary({7: "x64;1033",
         9: f"{PRODUCT}26.6.0;{PRODUCT}26.7.0;{{12345678-0000-0000-0000-123456789012}}",
@@ -65,9 +90,11 @@ def make(path, product, contents=CABINET_CONTENTS):
     property_row = struct.pack("<3H", 2, 1, 2)
     file_row = struct.pack("<HHI", 8, 3, 0x80000000 + len(contents))
     media_row = struct.pack("<HHIH", 10, 0x8001, 0x80000000 + 107, 4)
-    patch_cabinet = cabinet(contents)
+    patch_cabinet = cabinet(delta if delta is not None else contents)
     patch_id = b"{12345678-0000-0000-0000-123456789012}"
     companion_strings = (b"PatchPackage", b"PatchId", b"Media_", patch_id)
+    if delta is not None:
+        companion_strings += (b"Patch", b"File_", b"Sequence", b"PatchSize", b"History.txt")
     companion_pool = struct.pack("<I", 1252) + b"".join(
         struct.pack("<HH", len(text), 1) for text in companion_strings
     )
@@ -75,9 +102,15 @@ def make(path, product, contents=CABINET_CONTENTS):
     added_table = struct.pack("<2H", 0x101, 1)
     added_columns = struct.pack("<10H", 0x401, 1, 0, 2, 0xa924, 0x401, 1, 0x8002, 3, 0x8102)
     added_patch = struct.pack("<3H", 0x201, 4, 0x8001)
+    delta_stream = ()
+    if delta is not None:
+        added_table += struct.pack("<2H", 0x101, 5)
+        added_columns += b"".join(struct.pack("<5H", 0x401, 5, 0, name, kind)
+                                   for name, kind in ((6, 0xa948), (7, 0xa102), (8, 0x8104)))
+        delta_stream = (struct.pack("<HHHI", 0x301, 9, 0x8000 + 107, 0x80000000 + len(delta)),)
     for content in (root_summary, transform, transform, property_row, string_data, string_pool,
                     file_row, media_row, added_table, added_columns, added_patch,
-                    companion_data, companion_pool):
+                    companion_data, companion_pool, *delta_stream):
         start = len(mini_fat)
         count = (len(content)+63)//64
         starts.append(start)
@@ -112,13 +145,15 @@ def make(path, product, contents=CABINET_CONTENTS):
         entry("\u4840_StringPool", 2, starts[5], len(string_pool), right=4),
         entry("\u4840File", 2, starts[6], len(file_row), color=0),
         entry("\u4840Media", 2, starts[7], len(media_row), left=9, right=6),
-        entry("\u4840_Tables", 2, starts[8], len(added_table), color=0),
+        entry("\u4840_Tables", 2, starts[8], len(added_table), left=17 if delta_stream else FREE, color=0),
         entry("\u4840_Columns", 2, starts[9], len(added_columns), left=11, right=13),
         entry("\u4840PatchPackage", 2, starts[10], len(added_patch), color=0),
         entry("\u4840_StringData", 2, starts[11], len(companion_data), left=12, right=15),
         entry("\u4840_StringPool", 2, starts[12], len(companion_pool), right=5),
         entry("PatchCab", 2, cabinet_sector, len(patch_cabinet), right=3),
     ]
+    if delta_stream:
+        entries.append(entry("\u4840Patch", 2, starts[13], len(delta_stream[0]), color=0))
     directory = b"".join(entries).ljust(2560,b"\0")
     mini_index=struct.pack("<128I",*mini_fat,*([FREE]*(128-len(mini_fat))))
     sectors = (len(mini_stream)+511)//512

@@ -11,6 +11,7 @@ void msi8_database(const void*,unsigned);
 /* Close caller-owned table blobs first; this invalidates borrowed strings. */
 void msi8_database_close(void);
 msi8_blob msi8_stream(const char*,unsigned);
+msi8_blob msi8_base_stream1412(const char*);
 msi8_blob msi8_substorage_stream1412(const char*,const char*,unsigned);
 unsigned msi8_package_x641412(void);
 unsigned msi8_patch_target1412(const char *product);

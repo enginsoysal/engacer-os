@@ -64,11 +64,14 @@ def main():
     parser.add_argument("--owned-empty-folder", action="store_true")
     parser.add_argument("--check-msp-metadata", action="store_true")
     parser.add_argument("--apply-msp-replacements", action="store_true")
+    parser.add_argument("--delta-msp", action="store_true")
     parser.add_argument("--interrupt-msp", action="store_true")
     parser.add_argument("--remove-patched-app", action="store_true")
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
+    if args.delta_msp and (not args.apply_msp_replacements or args.interrupt_msp):
+        parser.error("--delta-msp requires uninterrupted --apply-msp-replacements")
     if args.remove_patched_app and not args.apply_msp_replacements:
         parser.error("--remove-patched-app requires --apply-msp-replacements")
     if args.interrupt_msp and not args.apply_msp_replacements:
@@ -137,14 +140,17 @@ def main():
         source_name = args.original_msi.name
         sources = {source_name: args.original_msi}
         if args.check_msp_metadata:
-            from msp_metadata1412_fixture import CABINET_CONTENTS, INTERRUPT_CONTENTS, PRODUCT, make
+            from msp_metadata1412_fixture import CABINET_CONTENTS, INTERRUPT_CONTENTS, PRODUCT, make, windows_delta
+            contents = INTERRUPT_CONTENTS if args.interrupt_msp else CABINET_CONTENTS
+            delta = None
+            if args.delta_msp:
+                contents, delta = windows_delta(args.original_msi)
             for name, code in (
                 ("engacer-m1412-matching.msp", PRODUCT),
                 ("engacer-m1412-unrelated.msp", "{12345678-0000-0000-0000-123456789012}"),
             ):
                 sources[name] = out / name
-                contents = INTERRUPT_CONTENTS if args.interrupt_msp else CABINET_CONTENTS
-                make(sources[name], code, contents)
+                make(sources[name], code, contents, delta)
     else:
         source = ROOT / "third_party/7zip/7z2606-x64.msi"
         subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", SCRIPT], check=True,
@@ -376,8 +382,7 @@ def main():
         report["verified_original_patch_targets"] = 1
         report["prepared_patch_journal_replacements"] = 1
         if args.apply_msp_replacements:
-            from msp_metadata1412_fixture import CABINET_CONTENTS, INTERRUPT_CONTENTS
-            expected_contents = INTERRUPT_CONTENTS if args.interrupt_msp else CABINET_CONTENTS
+            expected_contents = contents
             if args.interrupt_msp:
                 retry = ui.guest(work / "retry-interrupted-patch", disk, media="installed",
                                  ready="M7_DESKTOP_READY", ram=128)

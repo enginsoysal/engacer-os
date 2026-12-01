@@ -839,6 +839,13 @@ static void open_compound1412(const void*data,unsigned bytes){
  msi8_blob mini_fat=chain8(u32db8(compound8+60),mini_sectors*sector_size8,0);mini_count8=mini_fat.size/4;for(unsigned i=0;i<mini_count8;++i)mini_fat8[i]=u32db8(mini_fat.data+i*4);free8(mini_fat.data);
 }
 #ifdef ENGINE_MSI_PATCH1412
+msi8_blob msi8_base_stream1412(const char *name){
+ compound_storage1412 *current=current_storage1412;
+ current_storage1412=&base_storage1412;
+ msi8_blob stream=msi8_stream(name,0);
+ current_storage1412=current;
+ return stream;
+}
 unsigned msi8_read_patch1412(const void *data,unsigned bytes,
                              msi8_patch_read1412 read,void *context){
  if(current_storage1412!=&base_storage1412||!data||!bytes||!read)return 87;
