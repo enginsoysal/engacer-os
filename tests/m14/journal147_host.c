@@ -12,9 +12,17 @@ void *realloc8(void*old,size_t n){if(!old)return alloc8(n);if(!n){free8(old);ret
 int open8(const char*path,unsigned flags){(void)path;if(flags!=2||io_fault147==1||io_exists147||io_live147)return -1;io_live147=1;image_bytes147=0;return 7;}
 int write8(int handle,const void*data,unsigned bytes){if(handle!=7||!io_live147||bytes>sizeof(image_host147))return -1;if(io_fault147==2)return (int)bytes-1;memcpy(image_host147,data,bytes);image_bytes147=bytes;return (int)bytes;}
 int close8(int handle){if(handle!=7||!io_live147)return -1;io_live147=0;if(io_fault147==3)return -1;io_exists147=1;return 0;}
-uint64_t sys8(uint64_t call,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e){(void)c;(void)d;(void)e;if(call!=W8_SYS_CLOSE||a!=7||b!=1)return UINT64_MAX;io_live147=image_bytes147=0;return 0;}
+uint64_t sys8(uint64_t call,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e){(void)c;(void)d;(void)e;if(call==W8_SYS_INFO&&a==W8_INFO_INSTALL_GENERATION1412)return 1;if(call!=W8_SYS_CLOSE||a!=7||b!=1)return UINT64_MAX;io_live147=image_bytes147=0;return 0;}
 unsigned load8(const char*path,void**out,unsigned cap){(void)path;if(!io_exists147||io_fault147==4||image_bytes147>cap)return 0;void*p=alloc8(image_bytes147+1);if(!p)return 0;memcpy(p,image_host147,image_bytes147);((uint8_t*)p)[image_bytes147]=0;if(io_fault147==5)((uint8_t*)p)[0]^=1;*out=p;return image_bytes147;}
 __declspec(dllexport) void journal_init147(size_callback147 callback){size_host147=callback;copy8(job_host147.user_root,"/Users/Owner",256);}
+__declspec(dllexport) unsigned journal_component147(const char *owner){
+ return win_component_make1412(plan147->product_root,sizeof(plan147->product_root),owner,plan147->code);
+}
+__declspec(dllexport) unsigned journal_read_target1412(const char *root){
+ msij147 *journal=msij_read147("/owned-test/journal.bin",root,job_host147.user_root);
+ if(!journal)return 0;
+ msij_close147(journal);return 1;
+}
 __declspec(dllexport) unsigned journal_create147(void){journal_host147=msij_create147(plan147);return journal_host147!=0;}
 __declspec(dllexport) unsigned journal_file147(const char*path,uint64_t bytes,const uint8_t*hash,unsigned flags){return msij_file147(journal_host147,WIN_TX_FILE147,path,bytes,hash,flags);}
 __declspec(dllexport) unsigned journal_properties147(void){return msij_properties147(journal_host147,&plan147->properties);}

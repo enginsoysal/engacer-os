@@ -15,7 +15,8 @@ typedef struct {
  uint8_t source_sha[32],checksum[32];
  char code[40],user[256],alias[256],product[96],version[32],publisher[96],upgrade[40];
  uint64_t install_generation;
- uint8_t reserved[96];
+ char dependency_owner[40];
+ uint8_t reserved[56];
 } win_tx_header147;
 typedef struct {uint32_t type,bytes;} win_tx_record147;
 typedef struct {char path[256];uint8_t sha[32];uint64_t bytes;uint32_t flags,reserved;} win_tx_file147;
@@ -47,6 +48,9 @@ static inline int win_tx_alias147(const char*s){
 static inline int win_tx_header_shape147(const win_tx_header147*h,unsigned bytes){
  if(!h||bytes<sizeof(*h)||bytes>WIN_TX_LIMIT147||h->magic!=WIN_TX_MAGIC147||h->schema!=1||h->bytes!=bytes||h->records>1024||h->files>258||h->registry>128||h->links>32||h->keys>128||h->properties>256||h->records!=h->files+h->registry+h->links+h->keys+h->properties)return 0;
  if(!win_product_guid147(h->code,1)||!win_tx_alias147(h->alias)||!win_tx_text147(h->user,256,0)||!win_tx_text147(h->product,96,0)||!win_tx_text147(h->version,32,0)||!win_tx_text147(h->publisher,96,0)||!win_tx_zero147(h->reserved,sizeof(h->reserved))||win_tx_zero147(h->source_sha,32))return 0;
+ if(h->dependency_owner[39]||
+    (h->dependency_owner[0]?(!h->install_generation||!win_product_guid147(h->dependency_owner,1)):
+     !win_tx_zero147(h->dependency_owner,sizeof(h->dependency_owner))))return 0;
  if(h->upgrade[0]&&!win_product_guid147(h->upgrade,1))return 0;
  return !memcmp(h->user,"/Users/",7)&&win_tx_relative147(h->user+7,'/');
 }
@@ -54,8 +58,14 @@ static inline int win_tx_digest147(const void*data,unsigned bytes,uint8_t out[32
  if(!data||bytes<104||bytes>WIN_TX_LIMIT147||!out)return 0;engine_sha256_context c;uint8_t zero[32]={0};const uint8_t*p=data;engine_sha256_init(&c);
  return engine_sha256_update(&c,p,72)&&engine_sha256_update(&c,zero,32)&&engine_sha256_update(&c,p+104,bytes-104)&&engine_sha256_final(&c,out);
 }
+static inline int win_tx_root1412(const win_tx_header147 *header,char *out,unsigned capacity){
+ if(!header)return 0;
+ return header->dependency_owner[0]
+  ?win_component_make1412(out,capacity,header->dependency_owner,header->code)
+  :win_product_make147(out,capacity,header->code);
+}
 static inline int win_tx_bound147(const win_tx_header147*h,const char*root,const char*user,const uint8_t*source){
- char expected[256];if(!h||!root||!user||!win_product_make147(expected,sizeof(expected),h->code))return 0;
+ char expected[256];if(!h||!root||!user||!win_tx_root1412(h,expected,sizeof(expected)))return 0;
  unsigned n=win_tx_length147(root,256),u=win_tx_length147(user,256);if(n==256||u==256)return 0;
  return win_tx_length147(expected,256)==n&&!memcmp(expected,root,n+1)&&win_tx_length147(h->user,256)==u&&!memcmp(h->user,user,u+1)&&(!source||!memcmp(h->source_sha,source,32));
 }

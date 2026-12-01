@@ -13,6 +13,10 @@ msij147 *msij_create147(const msia_plan147*p){
  h->magic=WIN_TX_MAGIC147;h->schema=1;h->bytes=j->bytes;
  h->install_generation=sys8(W8_SYS_INFO,W8_INFO_INSTALL_GENERATION1412,0,0,0,0);
  if(!h->install_generation||h->install_generation==UINT64_MAX){msij_close147(j);return 0;}
+ const char *component=0;
+ if(win_component_owner1412(p->product_root,h->dependency_owner,&component)){
+  if(!equal8(component,p->code)){msij_close147(j);return 0;}
+ }else memset(h->dependency_owner,0,sizeof(h->dependency_owner));
  memcpy(h->source_sha,p->source_sha256,32);
  copy8(h->code,p->code,sizeof(h->code));copy8(h->user,job8->user_root,sizeof(h->user));copy8(h->alias,p->program_alias,sizeof(h->alias));copy8(h->product,p->product,sizeof(h->product));copy8(h->version,p->version,sizeof(h->version));copy8(h->publisher,p->publisher,sizeof(h->publisher));
  const char*upgrade=msip_get147(&p->properties,"UpgradeCode");if(upgrade[0]){if(!win_product_guid147(upgrade,0)){msij_close147(j);return 0;}copy8(h->upgrade,upgrade,sizeof(h->upgrade));for(unsigned i=0;h->upgrade[i];++i)if(h->upgrade[i]>='a'&&h->upgrade[i]<='f')h->upgrade[i]-=32;}

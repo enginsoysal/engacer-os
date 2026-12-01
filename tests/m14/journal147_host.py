@@ -59,5 +59,21 @@ def main():
    assert not state['bad'];checks+=3
   assert lib.journal_restore147()==0;lib.cost147(b'C:\\Users\\Owner');assert lib.journal_restore147()==87;checks+=2
   lib.journal_close147();lib.close147();assert not live and state['bytes']==0;checks+=1
+ # Two bundles can have the same generation. Only the recorded app owns this dependency journal.
+ owner=b'{00000000-0000-0000-0000-000000000001}'
+ other=b'{00000000-0000-0000-0000-000000000002}'
+ lib.journal_component147.argtypes=[ctypes.c_char_p]
+ lib.journal_read_target1412.argtypes=[ctypes.c_char_p]
+ lib.open147(source,len(raw));lib.cost147(b'C:\\Users\\Owner')
+ assert lib.journal_component147(owner)==1 and lib.journal_create147()
+ assert lib.journal_properties147()==0 and lib.journal_write147(0)==0
+ journal=ctypes.string_at(lib.journal_data147(),lib.journal_bytes147())
+ code=journal[104:144].split(bytes(1))[0]
+ assert journal[928:966]==owner
+ base=b'/Applications/Windows/'
+ assert lib.journal_read_target1412(base+owner+b'/Dependencies/'+code)==1
+ assert lib.journal_read_target1412(base+other+b'/Dependencies/'+code)==0
+ assert lib.journal_read_target1412(base+code)==0
+ lib.journal_close147();lib.close147();assert not live and not state['bad'];checks+=8
  report=dict(passed=True,checks=checks,scope='Production builder and original MSI properties with independent binary/SHA decoding, allocation failures, atomic selection restoration before recosting and simulated I/O faults; native durable filesystem recovery remains unqualified',packages=samples,peak_host_tracked_bytes=state['peak'],retained_host_tracked_bytes=state['bytes'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources+['user/windows8/msi-journal147.h','include/engine/wintxn147.h','tests/m14/journal147_host.py']});(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS journal builder',checks)
 if __name__=='__main__':main()
