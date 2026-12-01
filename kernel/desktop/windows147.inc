@@ -150,10 +150,25 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  if(info->state!=1)button(token,x+width-174,y+82,174,"Installed apps",PRODUCTS147,0);
  const char*message=app->notice[0]?app->notice:info->message[0]?info->message:
   info->state==1?"A Windows task is running...":info->state==2&&info->command==W8_RUN?"Finished successfully.":installed?(legacy?"Ready. Run the 7-Zip console or try creating and extracting a test archive.":"Installed. Choose an executable in this app’s folder to open it."):recovering?(app->msi147.profile&W8_PROFILE_EXE148?"An EXE operation was interrupted. Keep its files and protected record for inspection. Automatic EXE recovery is not supported yet.":"A previous operation needs cleanup. Choose Recover app. The original download is not needed."):"Choose Install app for the included 7-Zip, or Choose installer to review another installer. Review alone does not install it.";
- char dependency[160];
+ char dependency[240];
  if(!app->notice[0]&&info->command==W8_RUN&&info->state==3&&info->dependency1412.error){
-  copy(dependency,"Check this app's dependency: ",sizeof(dependency));
-  append(dependency,info->dependency1412.component,sizeof(dependency));
+  const w8_dependency_request1412 *request=&info->dependency1412;
+  const char *root=selected_root147(app);
+  const char *owner=info->dependency_app1412;
+  if(win_product_root147(root)&&equal(root+sizeof(WIN_PRODUCT_BASE147)-1,owner)){
+   if(app->msi147.ready&&app->msi147.product[0])owner=app->msi147.product;
+   else if(equal(root,PRODUCT_ROOT8))owner="7-Zip";
+  }
+  copy(dependency,owner,sizeof(dependency));
+  append(dependency," requires ",sizeof(dependency));
+  append(dependency,request->component,sizeof(dependency));
+  append(dependency,request->machine==0x8664?" (x64 ":" (x86 ",sizeof(dependency));
+  for(unsigned i=0;i<4;++i){
+   char number[32];decimal(number,request->version[i]);
+   if(i)append(dependency,".",sizeof(dependency));
+   append(dependency,number,sizeof(dependency));
+  }
+  append(dependency,")",sizeof(dependency));
   message=dependency;
  }
  ui73_paragraph(x,y+294,width,info->command==W8_RUN||info->command==W8_INSPECT?2:3,message,ink());
