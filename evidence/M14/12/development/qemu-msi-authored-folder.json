@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "build_id": "095efaf2524da6c11497f25a81f7c4c0",
+  "source_commit": "ecc25255c8fa8ead0afe99363cad1d7127af8ed3",
+  "iso_sha256": "57255d628a7f097497db8552dce4f809f173c3bf4c7f3ba6d0dfe313a833131c",
+  "clone": {
+    "source_sha256": "3242ebb7030abb92d739966964f74b79d52eb43c9d98da7abd3822dbd88238c0",
+    "clone_sha256": "3242ebb7030abb92d739966964f74b79d52eb43c9d98da7abd3822dbd88238c0",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "private-environment.msi": "7c1e52f5e0c708afe3099b0e97c170c531126ffe59a2d0e204d30a984031afb7"
+  },
+  "review_kept_disk_entries": true,
+  "authored_empty_folder_repaired": true,
+  "private_environment_verified_after_restart": true,
+  "private_root_removed": true,
+  "probe_sha256": "c10a4da25a15a52a54f5c8b56588cbb898380879f248d2f44cd9bff73349498e"
+}
