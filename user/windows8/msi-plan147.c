@@ -31,18 +31,34 @@ msia_plan147 *msia_prepare147(const void *source,unsigned bytes){
  const char *code=msip_get147(&plan->properties,"ProductCode");require147(guid147(code),"MSI ProductCode is not a valid bounded GUID.");copy8(plan->code,code,sizeof(plan->code));for(unsigned i=0;plan->code[i];++i)if(plan->code[i]>='a'&&plan->code[i]<='f')plan->code[i]-=32;
  require147(win_product_make147(plan->product_root,sizeof(plan->product_root),plan->code),"MSI product root is invalid.");
  msi8_table custom=msi8_table_open("CustomAction");require147(custom.rows<=32&&(!custom.rows||(custom.columns>=4&&custom.columns<=5)),"MSI custom-action metadata exceeds its bound.");
- for(unsigned row=0;row<custom.rows;++row){unsigned type=(unsigned)msi8_integer(&custom,row,1);const char *name=msi8_text(&custom,row,0),*action_source=msi8_text(&custom,row,2),*target=msi8_text(&custom,row,3);unsigned n=0;
-  require147(name[0]&&len8(name)<=72&&!standard147(name)&&len8(target)<=4096,"MSI custom-action identity/target is invalid.");require147(type==MSIA_PROPERTY147||msia_dll_type147(type),"MSI requires a custom-action type that is not implemented.");
-  require147(msip_name147(action_source,&n),"MSI custom-action source is invalid.");if(msia_dll_type147(type))require147(msip_name147(target,&n),"MSI DLL export name is outside the supported profile.");
-  for(unsigned prior=0;prior<row;++prior)require147(!equal8(name,msi8_text(&custom,prior,0)),"MSI custom-action keys are duplicated.");
-  if(custom.columns==5)require147(msi8_integer(&custom,row,4)==INT32_MIN||msi8_integer(&custom,row,4)==0,"MSI extended custom-action flags are unsupported.");
+ for(unsigned row=0;row<custom.rows;++row){
+  const char *name=msi8_text(&custom,row,0);
+  require147(name[0]&&len8(name)<=72&&!standard147(name),"MSI custom-action identity is invalid.");
+  for(unsigned prior=0;prior<row;++prior)
+   require147(!equal8(name,msi8_text(&custom,prior,0)),"MSI custom-action keys are duplicated.");
  }
  plan->custom_count=custom.rows;msi8_table sequence=msi8_table_open("InstallExecuteSequence");require147(sequence.columns==3&&sequence.rows&&sequence.rows<=128,"MSI execution sequence exceeds its supported bound.");plan->actions=calloc8(sequence.rows,sizeof(*plan->actions));require147(plan->actions!=0,"Not enough memory for the MSI action plan.");
  for(unsigned row=0;row<sequence.rows;++row){
   msia_action147 action={.name=msi8_text(&sequence,row,0),.condition=msi8_text(&sequence,row,1)};int32_t order=msi8_integer(&sequence,row,2);require147(order>0&&order<=32767,"MSI execution sequence number is unsupported.");action.sequence=(unsigned)order;
   require147(action.name[0]&&len8(action.name)<=72&&msia_condition147(plan,action.condition)!=MSIC_ERROR147,"MSI action name or condition is invalid/unsupported.");
   if(!standard147(action.name)){
-   unsigned index=0;while(index<custom.rows&&!equal8(action.name,msi8_text(&custom,index,0)))++index;require147(index<custom.rows,"MSI requires an unknown standard/custom action.");action.kind=(unsigned)msi8_integer(&custom,index,1);action.source=msi8_text(&custom,index,2);action.target=msi8_text(&custom,index,3);
+   unsigned index=0;
+   while(index<custom.rows&&!equal8(action.name,msi8_text(&custom,index,0)))++index;
+   require147(index<custom.rows,"MSI requires an unknown standard/custom action.");
+   /* The native installer runs InstallExecuteSequence. UI-only rows do not run. */
+   action.kind=(unsigned)msi8_integer(&custom,index,1);
+   action.source=msi8_text(&custom,index,2);action.target=msi8_text(&custom,index,3);
+   require147(action.kind==MSIA_PROPERTY147||msia_dll_type147(action.kind),
+              "MSI requires an execute-sequence custom action that is not implemented.");
+   unsigned n=0;
+   require147(msip_name147(action.source,&n)&&len8(action.target)<=4096,
+              "MSI custom-action source or target is invalid.");
+   if(msia_dll_type147(action.kind))require147(msip_name147(action.target,&n),
+                                             "MSI DLL export name is outside the supported profile.");
+   if(custom.columns==5){
+    int32_t flags=msi8_integer(&custom,index,4);
+    require147(flags==INT32_MIN||!flags,"MSI extended custom-action flags are unsupported.");
+   }
   }
   unsigned at=plan->action_count;for(unsigned i=0;i<plan->action_count;++i)require147(plan->actions[i].sequence!=action.sequence&&!equal8(plan->actions[i].name,action.name),"MSI action names or sequence positions are duplicated.");
   while(at&&plan->actions[at-1].sequence>action.sequence){plan->actions[at]=plan->actions[at-1];--at;}plan->actions[at]=action;++plan->action_count;

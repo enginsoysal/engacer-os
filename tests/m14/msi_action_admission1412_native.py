@@ -1,0 +1,122 @@
+"""Verify native MSI admission distinguishes UI actions from execute actions."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import replay7
+
+ROOT = Path(__file__).resolve().parents[2]
+IMAGE = "EngacerOS-M14STAGE12"
+STAGE = ROOT / "build/m14-native/stage12"
+PRODUCT = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
+SCRIPT = r'''
+$ErrorActionPreference = 'Stop'
+$ui = Join-Path $env:ENGACER_MSI_ADMISSION_FIXTURES 'ui-only.msi'
+$execute = Join-Path $env:ENGACER_MSI_ADMISSION_FIXTURES 'scheduled-action.msi'
+Copy-Item -LiteralPath $env:ENGACER_MSI_ADMISSION_SOURCE -Destination $ui -Force
+$installer = New-Object -ComObject WindowsInstaller.Installer
+function edit([string]$path, [string[]]$queries) {
+    $database = $installer.OpenDatabase($path,1)
+    foreach($query in $queries){
+        $view = $database.OpenView($query)
+        $view.Execute()
+        $view.Close()
+    }
+    $database.Commit()
+    [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($database)
+}
+edit $ui @(
+    'CREATE TABLE `CustomAction` (`Action` CHAR(72) NOT NULL, `Type` SHORT NOT NULL, `Source` CHAR(72), `Target` CHAR(255) PRIMARY KEY `Action`)',
+    'INSERT INTO `CustomAction` (`Action`,`Type`,`Source`,`Target`) VALUES (''UnusedUiAction'',65,''AbsentUIBinary'',''ValidatePath'')',
+    'INSERT INTO `InstallUISequence` (`Action`,`Condition`,`Sequence`) VALUES (''UnusedUiAction'',''NOT Installed'',4201)'
+)
+Copy-Item -LiteralPath $ui -Destination $execute -Force
+edit $execute @('INSERT INTO `InstallExecuteSequence` (`Action`,`Condition`,`Sequence`) VALUES (''UnusedUiAction'',''NOT Installed'',4201)')
+'''
+
+
+def main():
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
+    sys.meta_path.insert(0, replay7.ReplayLoader())
+    from window144_native import StoppedDisk, c, clone, f, t, task, ui
+    from fixture1 import library
+
+    out = STAGE / "msi-action-admission"
+    out.mkdir(exist_ok=True)
+    source = ROOT / "third_party/7zip/7z2606-x64.msi"
+    subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", SCRIPT], check=True,
+                   env=dict(os.environ, ENGACER_MSI_ADMISSION_FIXTURES=str(out),
+                            ENGACER_MSI_ADMISSION_SOURCE=str(source)))
+    baseline = json.loads((STAGE / "compact/results.json").read_bytes())
+    manifest = json.loads(ui.manifest_path12().read_bytes())
+    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    fixture = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage12-compact"
+               / baseline["owned_fixture"] / "owned.img")
+    work, disk, clone_proof = clone(ui, fixture, "m1412-msi-action-admission")
+    downloads = {}
+    volume = StoppedDisk(disk, library())
+    try:
+        for name in ("ui-only.msi", "scheduled-action.msi"):
+            data = (out / name).read_bytes()
+            volume.put("/Users/Owner/Downloads/" + name, data)
+            downloads[name] = hashlib.sha256(data).hexdigest()
+    finally:
+        volume.close()
+
+    boot = ui.guest(work / "native", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+    ui.s.normal_boot(boot)
+    with boot as guest:
+        pointer = ui.Pointer(guest)
+        pointer.drain()
+        c.key(guest, "esc")
+        t.close_all(guest, pointer)
+        t.launch(guest, pointer, "windows apps", 19)
+
+        def choose(name):
+            pointer.desktop(12013, True)
+            assert c.flag(guest, "picker12") == 9
+            pointer.desktop(54019, True)
+            c.key(guest, "ctrl", "a")
+            c.type_text(guest, "/Users/Owner/Downloads")
+            c.key(guest, "ret")
+            pointer.drain()
+            path = "/Users/Owner/Downloads/" + name
+            row = 55000 + f.entries(guest)[path]["index"]
+            for _ in range(128):
+                if any(control[5] == row for control in f.controls(guest)):
+                    pointer.desktop(row, True)
+                    pointer.desktop(54011, True)
+                    return
+                pointer.desktop(54023, True)
+            raise AssertionError(f"Installer missing from picker: {name}")
+
+        original = f.entries(guest)
+        choose("scheduled-action.msi")
+        marker = len(guest.log())
+        pointer.desktop(12000, True, settle=False)
+        guest.wait("M8_JOB_FAILED", marker, 120)
+        address, _ = ui.symbol("info8", installed=True)
+        message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
+        assert message == "MSI requires an execute-sequence custom action that is not implemented.", message
+        assert f.entries(guest) == original
+
+        choose("ui-only.msi")
+        assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
+        assert f.entries(guest) == original
+        pointer.desktop(12001, True)
+        assert "M147_ORIGINAL_DEFERRED_BODY" not in task(guest, pointer, 12003, timeout=600)
+        assert PRODUCT + "/7z.exe" in f.entries(guest)
+        assert PRODUCT + "/product.bin" in f.entries(guest)
+    report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
+                  iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=downloads,
+                  scheduled_action_refusal=message, refused_without_disk_changes=True,
+                  package_with_ui_only_action_installed=True)
+    (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
+    print(json.dumps(report, indent=2), flush=True)
+
+
+if __name__ == "__main__":
+    main()
