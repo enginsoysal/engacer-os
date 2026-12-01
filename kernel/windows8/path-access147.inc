@@ -47,7 +47,7 @@ static unsigned installer_catalog_read1410(const char*p){
  char guid[39];memcpy(guid,code,38);guid[38]=0;
  if(!win_product_guid147(guid,1))return 0;
  const char*record=code+38;
- if(equal8(record,"/.EngacerMSI/transaction.bin"))return 2;
+ if(equal8(record,"/.EngacerMSI/transaction.bin")||equal8(record,WIN_TX_READY1412))return 2;
  return equal8(record,"/product.bin");
 }
 #endif

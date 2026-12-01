@@ -11,7 +11,7 @@ typedef size_t (*size_callback147)(const void*);
 static size_callback147 size_host147;
 typedef int64_t (*registry_callback147)(unsigned,uint64_t);
 static registry_callback147 registry_host147;
-static unsigned move_fault147,promote_fault147,pending_delete_fault147,terminal_delete_fault147,removed_kept147;
+static unsigned finalize_fault1412,move_fault147,promote_fault147,pending_delete_fault147,terminal_delete_fault147,removed_kept147;
 static v6_volume*volume147;
 static w8_mailbox input8;
 w8_mailbox*const job8=&input8;
@@ -76,7 +76,13 @@ uint64_t sys8(uint64_t call,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t
  if(call==W8_SYS_YIELD)return 0;
  if(call==W8_SYS_MKDIR){const char*path=(const void*)(uintptr_t)a;if(!path8(path,1)&&!installer_user_grant147(path,1))return UINT64_MAX;unsigned status=v6_mkdir(volume147,(const char*)(uintptr_t)a);return status&&!(status==V6_EXISTS&&!b)?UINT64_MAX:0;}
  if(call==W8_SYS_MOVE&&c==0){const char*from=(const void*)(uintptr_t)a,*to=(const void*)(uintptr_t)b;if(!path8(from,1)||!path8(to,1))return UINT64_MAX;if(move_fault147){--move_fault147;return (uint64_t)-1117;}return v6_rename(volume147,from,to,0)?(uint64_t)-1117:0;}
- if(call==W8_SYS_MOVE&&c==2){if(promote_fault147&&!--promote_fault147)return (uint64_t)-1117;return (uint64_t)staging_move147((const char*)(uintptr_t)a,(const char*)(uintptr_t)b);}
+ if(call==W8_SYS_MOVE&&c==2){
+  const char *from=(const void *)(uintptr_t)a;
+  unsigned length=len8(input8.product_root);
+  if(finalize_fault1412&&length8(from)>length&&!memcmp(from,input8.product_root,length)&&equal8(from+length,WIN_TX_READY1412)){
+   finalize_fault1412=0;return (uint64_t)-1117;
+  }
+  if(promote_fault147&&!--promote_fault147)return (uint64_t)-1117;return (uint64_t)staging_move147((const char*)(uintptr_t)a,(const char*)(uintptr_t)b);}
  if(call==W8_SYS_CLOSE)return (uint64_t)close_handle147((unsigned)a,!b);
  return UINT64_MAX;
 }
@@ -95,6 +101,11 @@ __declspec(dllexport) unsigned links_collision147(void){msij147*j=msij_create147
 __declspec(dllexport) void files_registry147(registry_callback147 callback){registry_host147=callback;}
 __declspec(dllexport) unsigned install_controller147(void){return msia_install147(plan147,source147,source_bytes147);}
 __declspec(dllexport) void set_install_generation1412(unsigned generation){worker147.app_generation1410=generation;}
+__declspec(dllexport) void fault_publication1412(void){finalize_fault1412=1;}
+__declspec(dllexport) unsigned finish_publication1412(void){
+ unsigned saved=input8.command;input8.command=W8_REMOVE;
+ unsigned status=msia_finalize_interrupted1412();input8.command=saved;return status;
+}
 __declspec(dllexport) unsigned installed_read147(void){char path[256];copy8(path,plan147->product_root,256);append8(path,"/product.bin",256);journal147=msij_read147(path,plan147->product_root,input8.user_root);return journal147?0:13;}
 __declspec(dllexport) unsigned installed_undo_registry147(void){return msireg_undo147(journal147);}
 

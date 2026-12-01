@@ -170,11 +170,13 @@ unsigned msireg_snapshot147(msia_plan147*p,msij147*j){
  }
  free8(record);if(table.data.data)free8(table.data.data);if(!status)status=msireg_environment1412(p,j);if(!status)status=quota_reg147(p,j);if(!status)status=msij_seal147(j);return status;
 }
-static unsigned record_reg147(const win_tx_reg147*v,unsigned undo){
+enum {REG_APPLY147,REG_UNDO147,REG_VERIFY1412};
+static unsigned record_reg147(const win_tx_reg147*v,unsigned operation){
  const char*key=(const char*)(v+1),*name=key+v->key_bytes;const uint8_t*after=(const uint8_t*)name+v->name_bytes,*before=after+v->after_bytes;uint8_t actual[2048];unsigned type=0,bytes=0;unsigned code=reg_query147(v->root,v->view,key,name,&type,actual,&bytes);if(code&&code!=2)return code;
  unsigned matches_after=!code&&type==v->after_type&&bytes==v->after_bytes&&!memcmp(actual,after,bytes);
  unsigned matches_before=v->before_exists?!code&&type==v->before_type&&bytes==v->before_bytes&&!memcmp(actual,before,bytes):code==2;
- if(undo){if(matches_before||!matches_after)return 0;return reg_write147(v->root,v->view,key,name,v->before_type,before,v->before_bytes,!v->before_exists);}
+ if(operation==REG_VERIFY1412)return matches_after?0:1018;
+ if(operation==REG_UNDO147){if(matches_before||!matches_after)return 0;return reg_write147(v->root,v->view,key,name,v->before_type,before,v->before_bytes,!v->before_exists);}
  if(matches_after)return 0;if(!matches_before)return 1018;return reg_write147(v->root,v->view,key,name,v->after_type,after,v->after_bytes,0);
 }
 static unsigned registry_effect1412(const win_tx_reg147 *value){
@@ -195,7 +197,19 @@ unsigned msireg_apply_effects1412(const msij147 *journal,unsigned effects){
   const win_tx_record147 *record=(const void *)(journal->data+at);
   const win_tx_reg147 *value=(const void *)(record+1);
   if(record->type==WIN_TX_REG147&&(registry_effect1412(value)&effects)){
-   unsigned status=record_reg147(value,0);if(status)return status;
+   unsigned status=record_reg147(value,REG_APPLY147);if(status)return status;
+  }
+  at+=record->bytes;
+ }
+ return 0;
+}
+unsigned msireg_verify1412(const msij147 *journal){
+ if(!journal||!win_tx_validate147(journal->data,journal->bytes))return 87;
+ for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){
+  const win_tx_record147 *record=(const void *)(journal->data+at);
+  if(record->type==WIN_TX_REG147){
+   unsigned status=record_reg147((const void *)(record+1),REG_VERIFY1412);
+   if(status)return status;
   }
   at+=record->bytes;
  }
@@ -213,7 +227,7 @@ unsigned msireg_undo_effects1412(const msij147 *journal,unsigned effects,unsigne
   const win_tx_record147 *record=(const void *)(journal->data+offsets[--count]);
   if(record->type==WIN_TX_REG147){
    const win_tx_reg147 *value=(const void *)(record+1);
-   if(registry_effect1412(value)&effects)status=record_reg147(value,1);
+   if(registry_effect1412(value)&effects)status=record_reg147(value,REG_UNDO147);
   }else if(keys&&record->type==WIN_TX_KEY147){
    const win_tx_key147 *key=(const void *)(record+1);
    status=reg_empty_key147(key->root,key->view,(const char *)(key+1));

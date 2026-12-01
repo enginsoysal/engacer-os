@@ -40,6 +40,7 @@ def main():
    lib.files_init147(c.byref(v),size,data,len(raw));before=hashlib.sha256(disk.data).digest();base=state['bytes']
    if index<2:
     for shape in range(2 if index==0 else 3):assert lib.install_order_fixture147(shape)==50 and hashlib.sha256(disk.data).digest()==before;checks+=2
+   if index==0:lib.fault_publication1412()
    status=lib.install_unknown_body147() if index==2 else lib.install_controller147()
    if index==2:
     lib.get147.argtypes=[c.c_char_p];lib.get147.restype=c.c_char_p
@@ -49,6 +50,15 @@ def main():
     assert lib.set147(b'NPP_LANG',b'french')==0;assert lib.set147(b'Installed',b'1')==0;assert lib.set147(b'REMOVE',b'ALL')==0;assert lib.actions_probe147(2)==0;checks+=4
     assert lib.set147(b'Installed',b'')==0 and lib.set147(b'REMOVE',b'')==0;assert lib.actions_probe147(1)==0;checks+=2
     assert status==50 and hashlib.sha256(disk.data).digest()==before;(samples.append(dict(package=package.name,qualified_copy_command_admission=True,unknown_body_refused_before_effects=True)));checks+=3;lib.files_close147();lib.close147();continue
+   if index==0:
+    assert status==1117 and lib.keep147()==2
+    unchanged=hashlib.sha256(disk.data).digest()
+    lib.set_install_generation1412(2)
+    assert lib.finish_publication1412()==13 and hashlib.sha256(disk.data).digest()==unchanged
+    lib.set_install_generation1412(1)
+    status=lib.finish_publication1412()
+    assert lib.finish_publication1412()==2
+    checks+=5
    assert status==0,(status,registry_state)
    lib.set_install_generation1412(2)
    assert lib.installed_read147()==13

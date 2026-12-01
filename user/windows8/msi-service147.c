@@ -68,6 +68,14 @@ static void metadata_service147(msia_plan147*p,unsigned database){
 __declspec(dllexport) unsigned EngacerMsiRun147(void){
  if(job8->magic!=W8_MAGIC)exit8(87);if(job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE&&job8->command!=W8_REPAIR1410&&job8->command!=W8_UPDATE1410)fail8("This MSI operation is not supported.");
  if(job8->command==W8_REMOVE){unsigned kept=0,status=msir_finish147(&kept);if(status!=2){if(status){print8("MSI final cleanup status: ");number8(status);print8("\n");copy8(job8->message,status==13?"The completion record needs inspection. Your saved files were kept. Open Details before retrying.":"Final removal cleanup could not finish. Its completion record and your files were kept; choose Recover / remove.",sizeof(job8->message));return status;}progress8(100,"Removal finished. Any saved application files remain in Documents > Recovered applications.");return 0;}}
+ if(job8->command==W8_REMOVE){
+  unsigned status=msia_finalize_interrupted1412();
+  if(status!=2){
+   if(!status){progress8(100,"The verified installation was published.");return 0;}
+   copy8(job8->message,"Installation publication needs inspection. The recovery record and your files were kept.",sizeof(job8->message));
+   return status;
+  }
+ }
  char source_path[256];copy8(source_path,job8->source,256);msij147*recovery=job8->command==W8_REMOVE?removal_journal147(source_path):0;
  unsigned repairing=job8->command==W8_REPAIR1410,updating=job8->command==W8_UPDATE1410;
  if(repairing||updating){

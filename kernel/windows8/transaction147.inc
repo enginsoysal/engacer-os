@@ -1,14 +1,14 @@
 /* Retain valid or damaged undo/completion records across process failure. */
-static unsigned transaction_pending147(void){char path[256];copy8(path,input8.product_root,sizeof(path));unsigned n=length8(path);const char*tail="/.EngacerMSI/transaction.bin";if(n+length8(tail)>=sizeof(path))return 0;copy8(path+n,tail,sizeof(path)-n);if(find8(path))return 1;return win_product_completion147(path,sizeof(path),input8.product_root)&&find8(path)!=0;}
+static unsigned transaction_pending147(void){char path[256];copy8(path,input8.product_root,sizeof(path));unsigned n=length8(path);const char*tail="/.EngacerMSI/transaction.bin";if(n+length8(tail)>=sizeof(path))return 0;copy8(path+n,tail,sizeof(path)-n);if(find8(path))return 1;copy8(path+n,WIN_TX_READY1412,sizeof(path)-n);if(find8(path))return 1;return win_product_completion147(path,sizeof(path),input8.product_root)&&find8(path)!=0;}
 static unsigned transaction_keep147(void){
  char path[256];copy8(path,input8.product_root,sizeof(path));unsigned n=length8(path);
- const char*names[]={"","/.EngacerMSI/transaction.bin","/product.bin"};
- for(unsigned i=0;i<3;++i){
+ const char*names[]={"","/.EngacerMSI/transaction.bin",WIN_TX_READY1412,"/product.bin"};
+ for(unsigned i=0;i<4;++i){
   if(i==0){if(!win_product_completion147(path,sizeof(path),input8.product_root))return 3;}
   else{if(n+length8(names[i])>=sizeof(path))return 3;copy8(path,input8.product_root,sizeof(path));copy8(path+n,names[i],sizeof(path)-n);}
   const v6_entry*e=find8(path);if(!e)continue;
   win_tx_header147 header;
-  if(i==2){uint64_t magic=0;if(e->kind!=1||e->size<8||exact8(path,0,&magic,8))return 3;
+  if(i==3){uint64_t magic=0;if(e->kind!=1||e->size<8||exact8(path,0,&magic,8))return 3;
    if(magic==UINT64_C(0x31494d38574f53))continue;
    if(magic!=WIN_TX_MAGIC147)return 3;
   }
@@ -53,7 +53,13 @@ static unsigned installer_user_grant147(const char*path,unsigned ancestor){
  return ancestor&&(prefix8(programs,path)||prefix8(recovery,path));
 }
 static int64_t staging_move147(const char*source,const char*target){
- if(input8.command!=W8_INSTALL||!installer_authority147())return -5;
+ if(!installer_authority147())return -5;
+ if(input8.command==W8_REMOVE){
+  char ready[256],product[256];
+  copy8(ready,input8.product_root,sizeof(ready));copy8(product,input8.product_root,sizeof(product));
+  if(path_append143(ready,WIN_TX_READY1412,sizeof(ready))||path_append143(product,"/product.bin",sizeof(product))||
+     !equal8(source,ready)||!equal8(target,product))return -5;
+ }else if(input8.command!=W8_INSTALL)return -5;
  if(bundle_control_path1410(source)||bundle_control_path1410(target))return -5;
  unsigned root=length8(input8.product_root);const char*private_name="/.EngacerMSI/";unsigned private_bytes=sizeof("/.EngacerMSI/")-1;
  if(!prefix8(source,input8.product_root)||(!prefix8(target,input8.product_root)&&!installer_user_grant147(target,0))||length8(source)<=root+private_bytes||memcmp(source+root,private_name,private_bytes))return -5;

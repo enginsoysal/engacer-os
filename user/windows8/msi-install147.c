@@ -33,6 +33,7 @@ static unsigned install_related147(msia_plan147*p){
  for(;;){int64_t next=(int64_t)sys8(W8_SYS_ENUM,(uint64_t)(uintptr_t)base,(uint64_t)(uintptr_t)&info,cursor,0,0);if(next<0)return 5;if(!next)return 0;if((uint64_t)next<=cursor)return 13;cursor=(uint64_t)next;
   if(info.kind!=2||!win_product_guid147(info.name,1))return 50;char root[256],path[256];if(!win_product_make147(root,sizeof(root),info.name))return 13;
   unsigned status=install_path147(path,root,"/.EngacerMSI/transaction.bin");if(status)return status;w8_file_info pending;if(!stat8(path,&pending))return 1618;
+  status=install_path147(path,root,WIN_TX_READY1412);if(status)return status;if(!stat8(path,&pending))return 1618;
   status=install_path147(path,root,"/product.bin");if(status)return status;
   w8_file_info registered;
   int64_t lookup=(int64_t)sys8(W8_SYS_FILE_OP143,0,15,(uintptr_t)path,(uintptr_t)&registered,0);
@@ -55,7 +56,7 @@ unsigned msia_install147(msia_plan147*p,const void*source,unsigned bytes){
  status=msireg_snapshot147(p,j);if(!status)status=msil_prepare147(p,j,&links);if(!status)status=msij_properties147(j,&p->properties);
  if(!status){int64_t alias=(int64_t)sys8(W8_SYS_ALIAS147,(uint64_t)(uintptr_t)p->program_alias,0,0,0,0);if(alias<0)status=(unsigned)-alias;}
  if(!status)status=msif_stage147(p,j,source,bytes);if(!status)status=msil_stage147(p,links);if(!status)status=msica_records147(actions,p,j);
- char pending[256],product[256];if(!status)status=install_path147(pending,p->product_root,"/.EngacerMSI/transaction.bin");if(!status)status=install_path147(product,p->product_root,"/product.bin");
+ char pending[256],ready[256],product[256];if(!status)status=install_path147(pending,p->product_root,"/.EngacerMSI/transaction.bin");if(!status)status=install_path147(ready,p->product_root,WIN_TX_READY1412);if(!status)status=install_path147(product,p->product_root,"/product.bin");
  if(!status&&j->bytes>WIN_TX_LIMIT147-128)status=1816;
  if(!status)status=msij_write147(j,pending);
  unsigned required_effects=msireg_effects1412(j);
@@ -72,9 +73,38 @@ unsigned msia_install147(msia_plan147*p,const void*source,unsigned bytes){
   }
   else if(equal8(a->name,"InstallFinalize")){
    const win_tx_header147*h=(const void*)j->data;if(!files||(required_effects&~applied_effects)||(h->links&&!shortcuts)){status=50;break;}
-   status=msif_verify147(j);if(!status){int64_t result=(int64_t)sys8(W8_SYS_MOVE,(uint64_t)(uintptr_t)pending,(uint64_t)(uintptr_t)product,2,0,0);if(result<0)status=(unsigned)-result;else final=1;}
+   status=msif_verify147(j);
+   if(!status)status=msireg_verify1412(j);
+   if(!status){
+    int64_t result=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)pending,(uintptr_t)ready,2,0,0);
+    if(result<0)status=(unsigned)-result;
+   }
+   if(!status){
+    int64_t result=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)ready,(uintptr_t)product,2,0,0);
+    if(result<0)status=(unsigned)-result;else final=1;
+   }
   }
   sys8(W8_SYS_YIELD,0,0,0,0,0);
  }
  if(!status&&!final)status=50;msil_close147(links);msij_close147(j);msica_close147(actions);return status;
+}
+/* The original effects have finished. Resume only their checked publication. */
+unsigned msia_finalize_interrupted1412(void){
+ char ready[256],product[256],pending[256];w8_file_info info;
+ if(install_path147(ready,job8->product_root,WIN_TX_READY1412))return 206;
+ if(stat8(ready,&info))return 2;
+ if(install_path147(product,job8->product_root,"/product.bin"))return 206;
+ if(install_path147(pending,job8->product_root,"/.EngacerMSI/transaction.bin"))return 206;
+ if(!stat8(product,&info)||!stat8(pending,&info))return 13;
+ msij147 *journal=msij_read147(ready,job8->product_root,job8->user_root);
+ if(!journal)return 13;
+ const win_tx_header147 *header=(const void *)journal->data;
+ unsigned status=header->install_generation?msif_verify147(journal):13;
+ if(!status)status=msireg_verify1412(journal);
+ if(!status){
+  int64_t result=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)ready,(uintptr_t)product,2,0,0);
+  if(result<0)status=(unsigned)-result;
+ }
+ msij_close147(journal);
+ return status==2?13:status;
 }

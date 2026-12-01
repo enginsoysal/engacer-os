@@ -5,6 +5,7 @@
 #include <engine/winproduct147.h>
 /* Immutable write-ahead ownership. Publication renames this same checked image. */
 #define WIN_TX_MAGIC147 UINT64_C(0x314e58544d474e45)
+#define WIN_TX_READY1412 "/.EngacerMSI/finalize.bin"
 #define WIN_TX_LIMIT147 (512u*1024u)
 enum {WIN_TX_FILE147=1,WIN_TX_REG147=2,WIN_TX_LINK147=3,WIN_TX_KEY147=4,WIN_TX_PROPERTY147=5};
 enum {WIN_TX_PAYLOAD147=1,WIN_TX_GENERATED147=2,WIN_TX_CACHE147=4};

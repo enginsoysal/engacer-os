@@ -49,7 +49,7 @@ static unsigned product_state147(const application*a,unsigned completion){if(a->
  * and immutable source before obtaining an effect; a header grants no authority. */
 static unsigned product_header147(const char*root,win_tx_header147*h,unsigned verify){
  char path[256],owner[256];root_path(owner,"");unsigned n=length(owner);if(n&&owner[n-1]=='/')owner[n-1]=0;
- const char*tail[]={"/.EngacerMSI/transaction.bin","/product.bin",0};for(unsigned i=0;i<3;++i){if(i==2){if(!win_product_completion147(path,256,root))return 0;}else{copy(path,root,256);append(path,tail[i],256);}const v6_entry*e=entry(path);if(!e)continue;unsigned got=0;if(e->kind!=1||e->size>WIN_TX_LIMIT147||v6_read(m6_volume(),path,0,h,sizeof(*h),&got)||got!=sizeof(*h)||!win_tx_header_shape147(h,(unsigned)e->size)||!win_tx_bound147(h,root,owner,0)||(verify&&v6_verify(m6_volume(),path)))return 0;return 1;}return 0;
+ const char*tail[]={"/.EngacerMSI/transaction.bin",WIN_TX_READY1412,"/product.bin",0};for(unsigned i=0;i<4;++i){if(i==3){if(!win_product_completion147(path,256,root))return 0;}else{copy(path,root,256);append(path,tail[i],256);}const v6_entry*e=entry(path);if(!e)continue;unsigned got=0;if(e->kind!=1||e->size>WIN_TX_LIMIT147||v6_read(m6_volume(),path,0,h,sizeof(*h),&got)||got!=sizeof(*h)||!win_tx_header_shape147(h,(unsigned)e->size)||!win_tx_bound147(h,root,owner,0)||(verify&&v6_verify(m6_volume(),path)))return 0;return 1;}return 0;
 }
 static unsigned inventory_product147(unsigned requested,char root[256],win_tx_header147*h){
  v6_volume*v=m6_volume();unsigned found=0;for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*e=v->entries+i;if(!e->kind)continue;char candidate[256];candidate[0]=0;
@@ -186,7 +186,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
                               equal(root+sizeof(WIN_PRODUCT_BASE147)-1,info->dependency_app1412);
  const char*message=app->notice[0]?app->notice:
   info->message[0]&&(!dependency_failed||dependency_selected)?info->message:
-  info->state==1?"A Windows task is running...":info->state==2&&info->command==W8_RUN?"Finished successfully.":installed?(legacy?"Ready. Run the 7-Zip console or try creating and extracting a test archive.":"Installed. Choose an executable in this app’s folder to open it."):recovering?(app->msi147.profile&W8_PROFILE_EXE148?"An EXE operation was interrupted. Keep its files and protected record for inspection. Automatic EXE recovery is not supported yet.":"A previous operation needs cleanup. Choose Recover app. The original download is not needed."):"Choose Install app for the included 7-Zip, or Choose installer to review another installer. Review alone does not install it.";
+  info->state==1?"A Windows task is running...":info->state==2&&info->command==W8_RUN?"Finished successfully.":installed?(legacy?"Ready. Run the 7-Zip console or try creating and extracting a test archive.":"Installed. Choose an executable in this app’s folder to open it."):recovering?(app->msi147.profile&W8_PROFILE_EXE148?"An EXE operation was interrupted. Keep its files and protected record for inspection. Automatic EXE recovery is not supported yet.":"A previous operation needs recovery. Choose Recover app to finish it. The original download is not needed."):"Choose Install app for the included 7-Zip, or Choose installer to review another installer. Review alone does not install it.";
  char dependency[240];
  if(!app->notice[0]&&dependency_selected){
   const w8_dependency_request1412 *request=&info->dependency1412;

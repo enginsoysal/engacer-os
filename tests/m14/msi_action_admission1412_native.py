@@ -44,7 +44,11 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--environment", action="store_true", help="Verify private MSI environment effects")
     mode.add_argument("--original-msi", type=Path, help="Verify an unchanged package through native review and install")
+    parser.add_argument("--resume-publication", action="store_true",
+                        help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
+    if args.resume_publication and not args.environment:
+        parser.error("--resume-publication requires --environment")
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
     sys.meta_path.insert(0, replay7.ReplayLoader())
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
@@ -152,6 +156,38 @@ def main():
         report.update(product_root=root, cached_source_matches=True,
                       registration_sha256=hashlib.sha256(journal).hexdigest())
     elif args.environment:
+        if args.resume_publication:
+            import ctypes
+
+            registration = PRODUCT + "/product.bin"
+            ready = PRODUCT + "/.EngacerMSI/finalize.bin"
+            journal = ui.s.s.document(disk, registration, 1024 * 1024)
+            assert int.from_bytes(journal[920:928], "little") > 0
+            lib = library(["remove"])
+            volume = StoppedDisk(disk, lib)
+            try:
+                # Model an interruption between the two native publication moves.
+                volume.put(ready, journal)
+                assert lib.v6_remove(ctypes.byref(volume.volume), registration.encode()) == 0
+            finally:
+                volume.close()
+            resume = ui.guest(work / "resume", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(resume)
+            with resume as guest:
+                pointer = ui.Pointer(guest)
+                pointer.drain()
+                c.key(guest, "esc")
+                t.close_all(guest, pointer)
+                t.launch(guest, pointer, "windows apps", 19)
+                pointer.desktop(12208, True)
+                pointer.desktop(12200, True)
+                pointer.desktop(12002, True)
+                task(guest, pointer, 12003, timeout=600)
+                entries = f.entries(guest)
+                assert registration in entries and ready not in entries
+            assert ui.s.s.document(disk, registration, 1024 * 1024) == journal
+            report.update(resumed_seeded_publication_after_restart=True,
+                          published_journal_sha256=hashlib.sha256(journal).hexdigest())
         executable = PRODUCT + "/environment-reader.exe"
         volume = StoppedDisk(disk, library())
         try:
