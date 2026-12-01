@@ -75,5 +75,22 @@ def main():
  assert lib.journal_read_target1412(base+other+b'/Dependencies/'+code)==0
  assert lib.journal_read_target1412(base+code)==0
  lib.journal_close147();lib.close147();assert not live and not state['bad'];checks+=8
+ # A patch source has its own identity and digest within the app cache.
+ path=b'.EngacerMSI/{00000000-0000-0000-0000-000000000003}.msp'
+ patch_digest=ctypes.create_string_buffer(hashlib.sha256(b'patch bytes').digest())
+ lib.open147(source,len(raw));lib.cost147(b'C:\\Users\\Owner')
+ for paths, size, expected in [
+  ([path], 11, 0), ([path], 0, 87), ([path], 16 * 1024 * 1024 + 1, 87),
+  ([path, path], 11, 87), ([path[:-4]+b'.exe'], 11, 87),
+  ([b'.EngacerMSI/source.msi'], 11, 87),
+  ([b'.EngacerMSI/../foreign.msp'], 11, 87),
+ ]:
+  assert lib.journal_create147()
+  assert lib.journal_file147(b'.EngacerMSI/source.msi',len(raw),digest,4)==0
+  for candidate in paths:
+   assert lib.journal_file147(candidate,size,patch_digest,16)==0
+  assert lib.journal_seal147()==expected
+  lib.journal_close147();checks+=1
+ lib.close147();assert not live and not state['bad']
  report=dict(passed=True,checks=checks,scope='Production builder and original MSI properties with independent binary/SHA decoding, allocation failures, atomic selection restoration before recosting and simulated I/O faults; native durable filesystem recovery remains unqualified',packages=samples,peak_host_tracked_bytes=state['peak'],retained_host_tracked_bytes=state['bytes'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources+['user/windows8/msi-journal147.h','include/engine/wintxn147.h','tests/m14/journal147_host.py']});(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS journal builder',checks)
 if __name__=='__main__':main()

@@ -10,7 +10,7 @@
 #define WIN_TX_PRIVATE_SHORTCUTS1412 "PrivateShortcuts/"
 enum {WIN_TX_LINK_USER147=0,WIN_TX_LINK_COMMON147=1,WIN_TX_LINK_PRIVATE1412=2};
 enum {WIN_TX_FILE147=1,WIN_TX_REG147=2,WIN_TX_LINK147=3,WIN_TX_KEY147=4,WIN_TX_PROPERTY147=5};
-enum {WIN_TX_PAYLOAD147=1,WIN_TX_GENERATED147=2,WIN_TX_CACHE147=4,WIN_TX_DIRECTORY1412=8};
+enum {WIN_TX_PAYLOAD147=1,WIN_TX_GENERATED147=2,WIN_TX_CACHE147=4,WIN_TX_DIRECTORY1412=8,WIN_TX_PATCH_CACHE1412=16};
 typedef struct {
  uint64_t magic;
  uint32_t schema,bytes,records,files,registry,links,keys,properties;
@@ -88,6 +88,14 @@ static inline int win_tx_typed147(unsigned type,const uint8_t*p,unsigned n){
  if(n<2||(n&1)||p[n-1]||p[n-2])return 0;
  return type!=7||(n>=4&&!p[n-3]&&!p[n-4]);
 }
+static inline int win_tx_patch_path1412(const char *path){
+ static const char prefix[]=".EngacerMSI/";
+ unsigned n=sizeof(prefix)-1;
+ if(win_tx_length147(path,256)!=n+42||memcmp(path,prefix,n)||memcmp(path+n+38,".msp",4))return 0;
+ char code[39];
+ memcpy(code,path+n,38);code[38]=0;
+ return win_product_guid147(code,1);
+}
 static inline int win_tx_validate147(const void*data,unsigned bytes){
  if(!data||bytes<sizeof(win_tx_header147))return 0;const win_tx_header147*h=data;if(!win_tx_header_shape147(h,bytes))return 0;
  uint8_t digest[32];if(!win_tx_digest147(data,bytes,digest)||memcmp(digest,h->checksum,32))return 0;
@@ -100,9 +108,12 @@ static inline int win_tx_validate147(const void*data,unsigned bytes){
        (memcmp(f->path,WIN_TX_PRIVATE_SHORTCUTS1412,sizeof(WIN_TX_PRIVATE_SHORTCUTS1412)-1)||
         !f->path[sizeof(WIN_TX_PRIVATE_SHORTCUTS1412)-1]))return 0;
    }else{
-    if(f->flags!=WIN_TX_PAYLOAD147&&f->flags!=WIN_TX_GENERATED147&&f->flags!=WIN_TX_CACHE147&&f->flags!=WIN_TX_DIRECTORY1412)return 0;
+    if(f->flags!=WIN_TX_PAYLOAD147&&f->flags!=WIN_TX_GENERATED147&&f->flags!=WIN_TX_CACHE147&&f->flags!=WIN_TX_DIRECTORY1412&&f->flags!=WIN_TX_PATCH_CACHE1412)return 0;
     if(f->flags==WIN_TX_DIRECTORY1412&&f->bytes)return 0;
     if(f->flags==WIN_TX_CACHE147){if(!win_tx_equal147(f->path,".EngacerMSI/source.msi")||f->bytes>WIN_MSI_SOURCE_MAX1412||memcmp(f->sha,h->source_sha,32))return 0;}
+    else if(f->flags==WIN_TX_PATCH_CACHE1412){
+     if(!f->bytes||f->bytes>WIN_MSI_SOURCE_MAX1412||!win_tx_patch_path1412(f->path))return 0;
+    }
     else{char first[256];unsigned n=0;while(f->path[n]&&f->path[n]!='/'){first[n]=f->path[n];++n;}first[n]=0;if(win_tx_equal147(first,".EngacerMSI")||win_tx_equal147(f->path,"product.bin"))return 0;}
    }
    for(unsigned previous=sizeof(*h);previous<at;){const win_tx_record147*q=(const void*)(p+previous);if(q->type==r->type){const win_tx_file147*g=(const void*)(p+previous+8);if(win_tx_equal147(f->path,g->path))return 0;}previous+=q->bytes;}used=size;
