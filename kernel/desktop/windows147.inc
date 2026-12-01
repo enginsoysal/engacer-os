@@ -10,8 +10,19 @@ static unsigned installed8(void){
 }
 static unsigned removal_completion147(void){static uint64_t generation=UINT64_MAX;static unsigned present;v6_volume*v=m6_volume();if(generation!=v->generation){generation=v->generation;char path[256];present=win_product_completion147(path,sizeof(path),PRODUCT_ROOT8)&&entry(path)!=0;}return present;}
 static const char* selected_root147(const application*a){return a->msi147.ready?a->msi147.root:PRODUCT_ROOT8;}
+static void show_saved_dependency1412(application *app){
+ char user[256];
+ root_path(user,"");
+ unsigned n=length(user);
+ if(n&&user[n-1]=='/')user[n-1]=0;
+ w8_dependency_request1412 request;
+ if(!w8_saved_dependency1412(selected_root147(app),user,&request)){
+  copy(app->notice,"Saved dependency request: ",sizeof(app->notice));
+  append(app->notice,request.component,sizeof(app->notice));
+ }
+}
 static unsigned exe_front_record148(exe_record148*r){char owner[256];root_path(owner,"");unsigned n=length(owner);if(n&&owner[n-1]=='/')owner[n-1]=0;return w8_exe_record148(owner,r);}
-static unsigned exe_front_select148(application*a){exe_record148 r;if(!exe_front_record148(&r)||r.state==EXE148_REMOVED)return 0;win_review147*v=&a->msi147;memset(v,0,sizeof(*v));v->selected=2;v->ready=1;v->profile=W8_PROFILE_EXE148;v->files=4;v->shortcuts=2;for(unsigned i=0;i<4;++i)v->total_bytes+=exe_payloads148[i].bytes;copy(v->root,EXE148_ROOT,256);copy(v->product,"SumatraPDF",96);copy(v->version,"3.6.1",32);copy(v->publisher,"Krzysztof Kowalczyk",96);copy(v->code,EXE148_CODE,40);memcpy(v->digest,r.source_sha,32);copy(a->path,EXE148_ROOT "/SumatraPDF.exe",256);a->calc_error=a->number=a->offset=0;a->notice[0]=0;return 1;}
+static unsigned exe_front_select148(application*a){exe_record148 r;if(!exe_front_record148(&r)||r.state==EXE148_REMOVED)return 0;win_review147*v=&a->msi147;memset(v,0,sizeof(*v));v->selected=2;v->ready=1;v->profile=W8_PROFILE_EXE148;v->files=4;v->shortcuts=2;for(unsigned i=0;i<4;++i)v->total_bytes+=exe_payloads148[i].bytes;copy(v->root,EXE148_ROOT,256);copy(v->product,"SumatraPDF",96);copy(v->version,"3.6.1",32);copy(v->publisher,"Krzysztof Kowalczyk",96);copy(v->code,EXE148_CODE,40);memcpy(v->digest,r.source_sha,32);copy(a->path,EXE148_ROOT "/SumatraPDF.exe",256);a->calc_error=a->number=a->offset=0;a->notice[0]=0;show_saved_dependency1412(a);return 1;}
 static unsigned product_state147(const application*a,unsigned completion){if(a->msi147.selected==1&&!a->msi147.ready)return 0;if(equal(selected_root147(a),EXE148_ROOT)){exe_record148 r;return exe_front_record148(&r)&&(completion?(r.state!=EXE148_INSTALLED&&r.state!=EXE148_REMOVED):r.state==EXE148_INSTALLED);}const char*root=selected_root147(a);if(equal(root,PRODUCT_ROOT8))return completion?removal_completion147():installed8();char path[256];if(completion){if(!win_product_completion147(path,256,root))return 0;}else{copy(path,root,256);append(path,"/product.bin",256);}const v6_entry*e=entry(path);return e&&e->kind==1;}
 /* Inventory metadata is display-only. The service validates the full journal
  * and immutable source before obtaining an effect; a header grants no authority. */
@@ -26,7 +37,7 @@ static unsigned inventory_product147(unsigned requested,char root[256],win_tx_he
   if(candidate[0]&&product_header147(candidate,h,0)){if(found++==requested){copy(root,candidate,256);return 1;}}
  }return 0;
 }
-static unsigned select_product147(application*a,unsigned index){char root[256];win_tx_header147 h;if(!inventory_product147(index,root,&h)||!product_header147(root,&h,1))return 0;win_review147*r=&a->msi147;memset(r,0,sizeof(*r));r->selected=2;r->ready=1;r->profile=W8_PROFILE_GENERIC147;if(equal(root,PRODUCT_ROOT8))r->profile|=W8_PROFILE_LEGACY147;r->files=h.files;r->registry=h.registry;r->shortcuts=h.links;copy(r->root,root,256);copy(r->product,h.product,96);copy(r->version,h.version,32);copy(r->publisher,h.publisher,96);copy(r->code,h.code,40);memcpy(r->digest,h.source_sha,32);a->calc_error=0;a->offset=0;a->number=0;a->notice[0]=0;return 1;}
+static unsigned select_product147(application*a,unsigned index){char root[256];win_tx_header147 h;if(!inventory_product147(index,root,&h)||!product_header147(root,&h,1))return 0;win_review147*r=&a->msi147;memset(r,0,sizeof(*r));r->selected=2;r->ready=1;r->profile=W8_PROFILE_GENERIC147;if(equal(root,PRODUCT_ROOT8))r->profile|=W8_PROFILE_LEGACY147;r->files=h.files;r->registry=h.registry;r->shortcuts=h.links;copy(r->root,root,256);copy(r->product,h.product,96);copy(r->version,h.version,32);copy(r->publisher,h.publisher,96);copy(r->code,h.code,40);memcpy(r->digest,h.source_sha,32);a->calc_error=0;a->offset=0;a->number=0;a->notice[0]=0;show_saved_dependency1412(a);return 1;}
 static unsigned windows_run_path1410(const application *app,const char *path){
  const char *root=selected_root147(app);
  unsigned n=length(root);

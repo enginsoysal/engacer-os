@@ -12,8 +12,8 @@ start = source.index("for(unsigned", delete)
 end = source.index(" return v6_remove(volume,directory)", start)
 invalidate = source[start:end]
 process = (root / "kernel/windows8/process.c").read_text(encoding="utf-8")
-owner = process[process.index("static void init_app_owner1410("):
-                process.index("\n#endif", process.index("static void init_app_owner1410("))]
+owner_start = process.index("static void hash_app_owner1412(")
+owner = process[owner_start:process.index("typedef struct", owner_start)]
 authority_start = process.index("static unsigned app_context_current1410(")
 authority = process[authority_start:process.index("static int equal8", authority_start)]
 backing = source[source.index("static void registry_root143("):

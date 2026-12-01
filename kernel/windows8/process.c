@@ -449,18 +449,70 @@ static unsigned w8_install_target_current1412(unsigned command,const char *root,
 }
 
 /* Both strings come from the kernel launch request, outside the user mailbox. */
-static void init_app_owner1410(private_space142 *space,const char *root,const char *user){
- char *out=space->named_owner1410;
- memcpy(space->app_id1410,root+sizeof(WIN_PRODUCT_BASE147)-1,sizeof(space->app_id1410));
+static void hash_app_owner1412(char out[65],const char app[39],const char *user,uint64_t generation){
  uint8_t digest[32];engine_sha256_context hash;
  static const char hex[]="0123456789abcdef";
  engine_sha256_init(&hash);
  engine_sha256_update(&hash,user,length8(user)+1);
- engine_sha256_update(&hash,space->app_id1410,sizeof(space->app_id1410));
- engine_sha256_update(&hash,&space->app_generation1410,sizeof(space->app_generation1410));
+ engine_sha256_update(&hash,app,39);
+ engine_sha256_update(&hash,&generation,sizeof(generation));
  engine_sha256_final(&hash,digest);
- memset(out,0,sizeof(space->named_owner1410));
  for(unsigned i=0;i<32;++i){out[i*2]=hex[digest[i]>>4];out[i*2+1]=hex[digest[i]&15];}
+ out[64]=0;
+}
+static void init_app_owner1410(private_space142 *space,const char *root,const char *user){
+ memcpy(space->app_id1410,root+sizeof(WIN_PRODUCT_BASE147)-1,sizeof(space->app_id1410));
+ memset(space->named_owner1410,0,sizeof(space->named_owner1410));
+ hash_app_owner1412(space->named_owner1410,space->app_id1410,user,space->app_generation1410);
+}
+typedef struct {
+ uint64_t generation;
+ char owner[65];
+ w8_dependency_request1412 requirement;
+} dependency_record1412;
+
+static void dependency_record_path1412(char path[256],const char *root){
+ copy8(path,root,256);
+ path_append143(path,"/.Engacer/DependencyRequest.bin",256);
+}
+
+static unsigned save_dependency_request1412(const private_space142 *space){
+ if(!root_info142->dependency1412.error||!space->app_generation1410||
+    space->app_generation1410!=root_info142->dependency_generation1412||
+    !equal8(space->named_owner1410,root_info142->dependency_owner1412))return V6_OK;
+ const char *root=space->input.product_root;
+ const v6_entry *bundle=find8(root);
+ if(!bundle||bundle->kind!=2)return V6_NOTFOUND;
+ char path[256];
+ copy8(path,root,sizeof(path));
+ path_append143(path,"/.Engacer",sizeof(path));
+ unsigned status=protected_prepare143(path);
+ if(status)return status;
+ dependency_record_path1412(path,root);
+ dependency_record1412 record={0};
+ record.generation=space->app_generation1410;
+ copy8(record.owner,space->named_owner1410,sizeof(record.owner));
+ record.requirement=root_info142->dependency1412;
+ return v6_put(m6_volume(),path,sizeof(record),memory_source8,&record);
+}
+
+unsigned w8_saved_dependency1412(const char *root,const char *user,w8_dependency_request1412 *out){
+ if(!win_product_root147(root)||!user||!out||!prefix8(user,"/Users"))return V6_INVALID;
+ uint64_t generation;
+ unsigned status=app_generation1410(root,0,&generation);
+ if(status)return status;
+ if(!generation)return V6_NOTFOUND;
+ char path[256];dependency_record_path1412(path,root);
+ const v6_entry *entry=find8(path);
+ if(!entry)return V6_NOTFOUND;
+ dependency_record1412 record;
+ if(entry->kind!=1||entry->size!=sizeof(record)||v6_verify(m6_volume(),path)||
+    exact8(path,0,&record,sizeof(record))||record.owner[64]||
+    !record.requirement.error||!terminated142(record.requirement.component,96))return V6_INVALID;
+ char owner[65];hash_app_owner1412(owner,root+sizeof(WIN_PRODUCT_BASE147)-1,user,generation);
+ if(record.generation!=generation||!equal8(owner,record.owner))return V6_NOTFOUND;
+ *out=record.requirement;
+ return V6_OK;
 }
 #endif
 static unsigned prepare_space_tables1410(void){
@@ -633,6 +685,8 @@ void w8_pump(void){
  if(info8.state!=1){
   unsigned code=info8.status,slot=active_space142;
 #ifdef ENGINE_M14
+  if(code&&!slot&&input8.command==W8_RUN&&save_dependency_request1412(spaces142[slot]))
+   output8("Could not save the dependency request.\n",sizeof("Could not save the dependency request.\n")-1);
   if(code&&maintenance_authority1410()&&rollback8()){
    copy8(info8.message,"Maintenance stopped. Temporary files remain; retry maintenance to clear them.",
          sizeof(info8.message));

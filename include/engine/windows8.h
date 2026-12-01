@@ -124,6 +124,7 @@ typedef struct {
  unsigned directory_present,command;
  uint8_t source_digest[32];
 } w8_install_target1412;
+unsigned w8_saved_dependency1412(const char*,const char*,w8_dependency_request1412*);
 unsigned w8_capture_install_target1412(unsigned,const char*,const char*,w8_install_target1412*);
 unsigned w8_start_maintenance1412(unsigned,const char*,const char*,const char*,
                                  const uint8_t[32],const w8_install_target1412*);
