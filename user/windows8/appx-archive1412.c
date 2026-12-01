@@ -182,15 +182,16 @@ static int xml_take1412(xml_cursor1412 *xml, const char *text) {
 }
 
 static int xml_tag1412(xml_cursor1412 *xml, const char *tag) {
-    if (!xml_take1412(xml, tag) || xml->p == xml->end) return 0;
-    const uint8_t *start = xml->p;
-    xml_space1412(xml);
-    return xml->p != start || *start == '>' || *start == '/';
+    xml_cursor1412 next = *xml;
+    if (!xml_take1412(&next, tag) || next.p == next.end) return 0;
+    const uint8_t *start = next.p;
+    xml_space1412(&next);
+    if (next.p == start && *start != '>' && *start != '/') return 0;
+    *xml = next;
+    return 1;
 }
 
-static int xml_attribute1412(xml_cursor1412 *xml, xml_value1412 *key,
-                            xml_value1412 *value) {
-    xml_space1412(xml);
+static int xml_name1412(xml_cursor1412 *xml, xml_value1412 *key) {
     key->p = xml->p;
     while (xml->p < xml->end) {
         unsigned c = *xml->p;
@@ -199,7 +200,13 @@ static int xml_attribute1412(xml_cursor1412 *xml, xml_value1412 *key,
         ++xml->p;
     }
     key->length = (size_t)(xml->p - key->p);
-    if (!key->length) return 0;
+    return key->length != 0;
+}
+
+static int xml_attribute1412(xml_cursor1412 *xml, xml_value1412 *key,
+                            xml_value1412 *value) {
+    xml_space1412(xml);
+    if (!xml_name1412(xml, key)) return 0;
     xml_space1412(xml);
     if (!xml_take1412(xml, "=")) return 0;
     xml_space1412(xml);
@@ -328,4 +335,118 @@ int appx_verify_member1412(const void *data, size_t xml_bytes, const char *name,
     }
     xml_space1412(&xml);
     return matched && xml.p == xml.end;
+}
+
+static int identity_version1412(xml_value1412 value, uint16_t version[4]) {
+    const uint8_t *start = value.p, *end = value.p + value.length;
+    for (unsigned i = 0; i < 4; ++i) {
+        const uint8_t *next = start;
+        while (next < end && *next != '.') ++next;
+        size_t number;
+        if (!xml_size1412((xml_value1412){start, (size_t)(next - start)}, &number) ||
+            number > UINT16_MAX || (i == 3) != (next == end)) return 0;
+        version[i] = (uint16_t)number;
+        start = next < end ? next + 1 : end;
+    }
+    return version[0] != 0;
+}
+
+static int identity_name1412(xml_value1412 value, char name[51]) {
+    if (value.length < 3 || value.length > 50) return 0;
+    for (size_t i = 0; i < value.length; ++i) {
+        unsigned c = value.p[i];
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+              (c >= '0' && c <= '9') || c == '.' || c == '-')) return 0;
+        name[i] = (char)c;
+    }
+    name[value.length] = 0;
+    return 1;
+}
+
+static int identity_publisher1412(xml_value1412 value, char publisher[256]) {
+    xml_cursor1412 xml = {value.p, value.p + value.length};
+    size_t bytes = 0;
+    while (xml.p < xml.end) {
+        unsigned c = *xml.p++;
+        if (c == '&') {
+            if (xml_take1412(&xml, "amp;")) c = '&';
+            else if (xml_take1412(&xml, "apos;")) c = 39;
+            else if (xml_take1412(&xml, "quot;")) c = '"';
+            else if (xml_take1412(&xml, "lt;")) c = '<';
+            else if (xml_take1412(&xml, "gt;")) c = '>';
+            else return 0;
+        }
+        if (c < 32 || c >= 127 || bytes == 255) return 0;
+        publisher[bytes++] = (char)c;
+    }
+    publisher[bytes] = 0;
+    return bytes != 0;
+}
+
+static int manifest_namespace1412(xml_value1412 value) {
+    return xml_equals1412(value, "http://schemas.microsoft.com/appx/manifest/foundation/windows10") ||
+           xml_equals1412(value, "http://schemas.microsoft.com/appx/2010/manifest") ||
+           xml_equals1412(value, "http://schemas.microsoft.com/appx/2013/manifest");
+}
+
+int appx_read_identity1412(const void *data, size_t bytes, appx_identity1412 *identity) {
+    if (!data || !bytes || !identity) return 0;
+    xml_cursor1412 xml = {data, (const uint8_t *)data + bytes};
+    (void)xml_take1412(&xml, "\xef\xbb\xbf");
+    xml_space1412(&xml);
+    if (xml_take1412(&xml, "<?xml")) {
+        while (xml.p < xml.end && !xml_take1412(&xml, "?>")) ++xml.p;
+        xml_space1412(&xml);
+    }
+    appx_identity1412 parsed = {0};
+    xml_value1412 stack[32], tag, key, value;
+    unsigned depth = 0, ns = 0, fields = 0, identities = 0;
+    do {
+        if (!depth) {
+            xml_space1412(&xml);
+            if (xml.p == xml.end || *xml.p != '<') return 0;
+        }
+        while (xml.p < xml.end && *xml.p != '<') ++xml.p;
+        if (xml_take1412(&xml, "<!--")) {
+            while (xml.p < xml.end && !xml_take1412(&xml, "-->")) ++xml.p;
+            if (xml.p == xml.end) return 0;
+            continue;
+        }
+        if (xml_take1412(&xml, "</")) {
+            if (!depth || !xml_name1412(&xml, &tag)) return 0;
+            xml_value1412 open = stack[--depth];
+            xml_space1412(&xml);
+            if (tag.length != open.length || memcmp(tag.p, open.p, tag.length) ||
+                !xml_take1412(&xml, ">")) return 0;
+            if (!depth) break;
+            continue;
+        }
+        if (depth == sizeof(stack) / sizeof(*stack) || !xml_take1412(&xml, "<") ||
+            !xml_name1412(&xml, &tag) || (!depth && !xml_equals1412(tag, "Package"))) return 0;
+        int reads_identity = depth == 1 && xml_equals1412(tag, "Identity");
+        if (reads_identity && identities++) return 0;
+        for (;;) {
+            xml_space1412(&xml);
+            if (xml_take1412(&xml, "/>")) break;
+            if (xml_take1412(&xml, ">")) { stack[depth++] = tag; break; }
+            if (!xml_attribute1412(&xml, &key, &value)) return 0;
+            if (xml_equals1412(key, "xmlns")) {
+                if (reads_identity || (!depth && (ns++ || !manifest_namespace1412(value)))) return 0;
+            }
+            if (!reads_identity) continue;
+            unsigned field = 0;
+            int valid = 1;
+            if (xml_equals1412(key, "Name")) { field = 1; valid = identity_name1412(value, parsed.name); }
+            if (xml_equals1412(key, "Publisher")) { field = 2; valid = identity_publisher1412(value, parsed.publisher); }
+            if (xml_equals1412(key, "Version")) { field = 4; valid = identity_version1412(value, parsed.version); }
+            if (xml_equals1412(key, "ProcessorArchitecture")) { field = 8; valid = xml_equals1412(value, "x64"); }
+            if (xml_equals1412(key, "ResourceId")) { field = 16; valid = !value.length; }
+            if (!valid || (fields & field)) return 0;
+            fields |= field;
+        }
+    } while (xml.p < xml.end);
+    xml_space1412(&xml);
+    if (depth || !ns || identities != 1 || (fields & 15) != 15 || xml.p != xml.end) return 0;
+    *identity = parsed;
+    return 1;
 }

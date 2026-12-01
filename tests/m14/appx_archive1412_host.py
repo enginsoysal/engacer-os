@@ -20,6 +20,11 @@ class Member(c.Structure):
                 ("crc", c.c_uint), ("method", c.c_uint), ("name", c.c_char * 208)]
 
 
+class Identity(c.Structure):
+    _fields_ = [("name", c.c_char * 51), ("publisher", c.c_char * 256),
+                ("version", c.c_uint16 * 4)]
+
+
 root = Path(__file__).resolve().parents[2]
 with TemporaryDirectory() as work:
     dll = Path(work) / "appx.dll"
@@ -27,7 +32,7 @@ with TemporaryDirectory() as work:
                     "-Iinclude", "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c",
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -87,6 +92,24 @@ with TemporaryDirectory() as work:
             assert seen[b"AppxManifest.xml"] == manifest
             assert seen[b"App.exe"] == members[1][1]
             assert b"AppxBlockMap.xml" in seen and b"[Content_Types].xml" in seen
+            identity = Identity()
+            read_identity = lib.appx_read_identity1412
+
+            def read_manifest(data):
+                return read_identity(data, c.c_size_t(len(data)), c.byref(identity))
+
+            assert read_manifest(seen[b"AppxManifest.xml"])
+            assert identity.name == b"Engacer.ArchiveTest" and identity.publisher == b"CN=Engacer"
+            assert tuple(identity.version) == (1, 0, 0, 0)
+            for incorrect in (
+                manifest.replace(b'"x64"', b'"x86"'),
+                manifest.replace(b'"1.0.0.0"', b'"1.0.65536.0"'),
+                manifest.replace(b'<Identity ', b'<Identity xmlns="urn:other" '),
+                manifest.replace(b'<Identity ', b'<Identity ResourceId="Extra" '),
+                manifest.replace(b'</Package>', b'</Unexpected>'),
+                manifest.replace(b'<Properties>', b'<Properties><Missing>'),
+            ):
+                assert not read_manifest(incorrect)
             block_map = seen[b"AppxBlockMap.xml"]
             namespace = "{http://schemas.microsoft.com/appx/2010/blockmap}"
             verify = lib.appx_verify_member1412

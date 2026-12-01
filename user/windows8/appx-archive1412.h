@@ -26,4 +26,12 @@ int appx_extract1412(const appx_member1412 *member, void *output, size_t capacit
 int appx_verify_member1412(const void *xml, size_t xml_bytes, const char *name,
                            const void *payload, size_t payload_bytes);
 
+typedef struct {
+    char name[51], publisher[256];
+    uint16_t version[4];
+} appx_identity1412;
+
+/* Read the identity of an x64 AppX or MSIX application package. */
+int appx_read_identity1412(const void *xml, size_t bytes, appx_identity1412 *identity);
+
 #endif
