@@ -1,0 +1,242 @@
+{
+  "passed": true,
+  "source_commit": "0677752477cc54385ebc1ba8405431bd5df5ef9a",
+  "build_id": "d91f8fce4fb21e2b48abb8e4c00a689d",
+  "iso_sha256": "b8d256e3b7431db4db0a56260377c29f73ebf63769991eb81ff7c769e4d646f7",
+  "scope": "QEMU recovered seeded verified-install and removal checkpoints for the original SumatraPDF x64 installer. VMware verified installation and disk-only boots with UEFI and Secure Boot disabled.",
+  "verified_installation_finalized_without_rerunning_exe": true,
+  "interrupted_removal_finalized_without_rerunning_exe": true,
+  "stale_generation_receipt_refused": true,
+  "cycles": [
+    {
+      "cycle": 0,
+      "removing": false,
+      "installation_generation": 1,
+      "state": {
+        "state": 2,
+        "status": 0,
+        "peak_native_managed_pages": 7782,
+        "scheduled_quanta": 1015,
+        "message": "Original installation verified. The PDF reader itself is not qualified in this release."
+      },
+      "cold_payload_readback": [
+        {
+          "name": "libmupdf.dll",
+          "bytes": 16625528,
+          "sha256": "a1290f350cc6c5de0c44d64be2f8e193f927c368224cb6b0738f9b843110c08c",
+          "crc32": 197125815
+        },
+        {
+          "name": "PdfFilter.dll",
+          "bytes": 342904,
+          "sha256": "f4de564a26049dd93c0cbb33a40273bccfacf29b266f57dbe7673c4b1f363e8f",
+          "crc32": 1167518459
+        },
+        {
+          "name": "PdfPreview.dll",
+          "bytes": 746360,
+          "sha256": "7f4ee56e1d36d2dc53dc684841316a163c9d91c8e0b544baf6992b4596c26e92",
+          "crc32": 1534824848
+        },
+        {
+          "name": "SumatraPDF.exe",
+          "bytes": 11075960,
+          "sha256": "1eee71cccd2ea6e94d5bcea54ee2f759844da3e1a0ee2f6045035b1d17b94381",
+          "crc32": 2042335303
+        }
+      ],
+      "windows_original_shortcut_readback": [
+        {
+          "path": "/Users/Owner/Desktop/SumatraPDF.lnk",
+          "sha256": "2cc76e28e072c429e2786faefdeed0b721d96360bce92a89daa2e16a173e7923",
+          "metadata": {
+            "target": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe",
+            "description": "",
+            "working_directory": "C:\\Program Files\\SumatraPDF",
+            "arguments": "",
+            "show": 1
+          }
+        },
+        {
+          "path": "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/SumatraPDF.lnk",
+          "sha256": "2cc76e28e072c429e2786faefdeed0b721d96360bce92a89daa2e16a173e7923",
+          "metadata": {
+            "target": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe",
+            "description": "",
+            "working_directory": "C:\\Program Files\\SumatraPDF",
+            "arguments": "",
+            "show": 1
+          }
+        }
+      ]
+    },
+    {
+      "cycle": 1,
+      "removing": true,
+      "installation_generation": 1,
+      "state": {
+        "state": 2,
+        "status": 0,
+        "peak_native_managed_pages": 3826,
+        "scheduled_quanta": 988,
+        "message": "Original removal verified. Your other files were preserved."
+      },
+      "cold_payload_readback": null,
+      "windows_original_shortcut_readback": null
+    },
+    {
+      "cycle": 2,
+      "removing": false,
+      "installation_generation": 2,
+      "state": {
+        "state": 2,
+        "status": 0,
+        "peak_native_managed_pages": 7765,
+        "scheduled_quanta": 1752,
+        "message": "Original installation verified. The PDF reader itself is not qualified in this release."
+      },
+      "cold_payload_readback": [
+        {
+          "name": "libmupdf.dll",
+          "bytes": 16625528,
+          "sha256": "a1290f350cc6c5de0c44d64be2f8e193f927c368224cb6b0738f9b843110c08c",
+          "crc32": 197125815
+        },
+        {
+          "name": "PdfFilter.dll",
+          "bytes": 342904,
+          "sha256": "f4de564a26049dd93c0cbb33a40273bccfacf29b266f57dbe7673c4b1f363e8f",
+          "crc32": 1167518459
+        },
+        {
+          "name": "PdfPreview.dll",
+          "bytes": 746360,
+          "sha256": "7f4ee56e1d36d2dc53dc684841316a163c9d91c8e0b544baf6992b4596c26e92",
+          "crc32": 1534824848
+        },
+        {
+          "name": "SumatraPDF.exe",
+          "bytes": 11075960,
+          "sha256": "1eee71cccd2ea6e94d5bcea54ee2f759844da3e1a0ee2f6045035b1d17b94381",
+          "crc32": 2042335303
+        }
+      ],
+      "windows_original_shortcut_readback": [
+        {
+          "path": "/Users/Owner/Desktop/SumatraPDF.lnk",
+          "sha256": "2cc76e28e072c429e2786faefdeed0b721d96360bce92a89daa2e16a173e7923",
+          "metadata": {
+            "target": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe",
+            "description": "",
+            "working_directory": "C:\\Program Files\\SumatraPDF",
+            "arguments": "",
+            "show": 1
+          }
+        },
+        {
+          "path": "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/SumatraPDF.lnk",
+          "sha256": "2cc76e28e072c429e2786faefdeed0b721d96360bce92a89daa2e16a173e7923",
+          "metadata": {
+            "target": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe",
+            "description": "",
+            "working_directory": "C:\\Program Files\\SumatraPDF",
+            "arguments": "",
+            "show": 1
+          }
+        }
+      ]
+    }
+  ],
+  "boot_qemu": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.12",
+    "build_id": "d91f8fce4fb21e2b48abb8e4c00a689d",
+    "iso_sha256": "b8d256e3b7431db4db0a56260377c29f73ebf63769991eb81ff7c769e4d646f7",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "83a418850493459696a7ddfdd75ffee0",
+    "checks": [
+      "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent no-ISO startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17668,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  },
+  "boot_vmware": {
+    "passed": true,
+    "stage": "M14.12",
+    "build_id": "d91f8fce4fb21e2b48abb8e4c00a689d",
+    "iso_sha256": "b8d256e3b7431db4db0a56260377c29f73ebf63769991eb81ff7c769e4d646f7",
+    "starter_sha256": "7851954f5939032b53381f35f29eb38ddbec77770ea4e99e3ca7ed7cd7b75c08",
+    "checks": [
+      "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+      "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+      "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+      "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+    ],
+    "observation_port_policy": {
+      "outbound_start": 49152,
+      "outbound_count": 16384,
+      "listener_outside_outbound_range": true,
+      "loopback_only": true
+    },
+    "visible_preview_wake_observations": [
+      {
+        "phase": "preview",
+        "black_fraction": 0.9929211934407552
+      },
+      {
+        "phase": "wake",
+        "body_restored": true,
+        "unchanged_settings_fraction": 0.9874692874692874
+      }
+    ],
+    "original_window": {
+      "passed": true,
+      "scope": "Original supported MSI installation and original file-manager window launch/move/normal close in exact enabled-device VMware starter; not complete GUI app tasks",
+      "expected_original_sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931",
+      "original_identity_basis": "Pinned bundled MSI verification; full installed payload SHA-256 independently checked in native QEMU profiles",
+      "input": "Authenticated loopback RFB of this new owned headless guest"
+    },
+    "inventory_cleanup_observations": [
+      {
+        "count": 0,
+        "owned_test_still_listed": false,
+        "matches_before": true
+      }
+    ],
+    "before_inventory_sha256": [],
+    "after_inventory_sha256": [],
+    "existing_vm_inventory_unchanged": true
+  }
+}
