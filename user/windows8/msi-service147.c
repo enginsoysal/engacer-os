@@ -9,6 +9,7 @@
 #include "msi-remove147.h"
 #include "msi-registry147.h"
 #include <engine/sha256.h>
+#include <engine/win-msi-command1412.h>
 unsigned msi_bind147(msia_plan147*);
 void msi_unbind147(void);
 unsigned MsiGetActiveDatabase(unsigned);
@@ -610,7 +611,17 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  return 0;
 }
 __declspec(dllexport) unsigned EngacerMsiRun147(void){
- if(job8->magic!=W8_MAGIC)exit8(87);if(job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE&&job8->command!=W8_REPAIR1410&&job8->command!=W8_UPDATE1410)fail8("This MSI operation is not supported.");
+ if(job8->magic!=W8_MAGIC)exit8(87);
+ if(job8->command==W8_RUN){
+  win_msi_command1412 request;
+  if(!win_msi_install_command1412(job8->startup_command,sizeof(job8->startup_command),&request)){
+   copy8(job8->message,"This Windows Installer command is not supported.",sizeof(job8->message));
+   return 87;
+  }
+  copy8(job8->message,"The bootstrapper has no approved app-bound installer grant.",sizeof(job8->message));
+  return 5;
+ }
+ if(job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE&&job8->command!=W8_REPAIR1410&&job8->command!=W8_UPDATE1410)fail8("This MSI operation is not supported.");
  if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL){
   if(appx_source1412(job8->source))return service_appx1412(job8->source,0);
  }
