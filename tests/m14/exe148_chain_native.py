@@ -61,6 +61,8 @@ def main():
   for cycle in range(2 if args.verify_msi_coexistence else 3):
    removing=cycle==1;boot=ui.guest(work/('cycle-'+str(cycle)),disk,media='installed',ready='M7_DESKTOP_READY',ram=128);ui.s.normal_boot(boot)
    with boot as g:
+    # QEMU can take longer to pause after sustained guest disk writes.
+    g.sock.settimeout(30)
     p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);front=t.launch(g,p,'windows apps',19)
     if removing:p.desktop(12208,True);assert any(r[5]==12300 for r in f.controls(g));p.desktop(12300,True)
     else:choose(g,p)

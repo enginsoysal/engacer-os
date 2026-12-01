@@ -66,8 +66,9 @@ void entry(void){
  check(L"EngacerBundlePath",L"app-tail",72);
  check(L"EngacerBundlePrefix",L"app-head",73);
  static const char message[]="M1412_MSI_PRIVATE_ENVIRONMENT_PASS\n";
+ static const char *volatile relocated=message;
  unsigned written=0;
- if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(74);
+ if(!WriteFile(GetStdHandle((unsigned)-11),relocated,sizeof(message)-1,&written,0))ExitProcess(74);
  ExitProcess(0);
 }
 ''', encoding="ascii")
