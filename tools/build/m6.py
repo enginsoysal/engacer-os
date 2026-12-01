@@ -39,7 +39,7 @@ def embed(work,live):
         text+='const uint8_t windows8_runtime_image[]={'+','.join(map(str,data or b'\0'))+'};\nconst unsigned windows8_runtime_size='+str(len(data))+';\n'
     (work/'installer-image.c').write_bytes(text.encode())
 
-def pack(parts, compressed=False):
+def pack(parts, compressed=False, extended_search=False):
     pages={}
     for lba,content in parts:
         assert lba%8==0
@@ -48,7 +48,7 @@ def pack(parts, compressed=False):
             where=lba+offset//512;assert where not in pages;pages[where]=page
     if compressed:
         from m12_pack import record
-        return struct.pack('<I',len(pages))+b''.join(record(k,v) for k,v in sorted(pages.items()))
+        return struct.pack('<I',len(pages))+b''.join(record(k,v,extended_search) for k,v in sorted(pages.items()))
     return struct.pack('<I',len(pages))+b''.join(struct.pack('<I',k|(0x80000000 if not any(v) else 0))+(v if any(v) else b'') for k,v in sorted(pages.items()))
 
 def build(revision="standard",profile_path=None,desktop=False,disk_manager=False,desktop_first=False,polished=False,standard_apps=False,installer_ux=False,windows=False,graphics=False,hardware=False,devices=False,m11=False,m12=False,m13=False,m14=False):
@@ -81,7 +81,7 @@ def build(revision="standard",profile_path=None,desktop=False,disk_manager=False
     fat_files=[(4,b'BOOTX64 EFI',efi),(2,b'KERNEL  ELF',kernel),(2,b'INIT    BIN',init)]
     if installer_ux:fat_files.append((2,b'ENGINE  DSK',b'ENGDISK1'+base['build_id'].encode()))
     fat=fat32(fat_files)
-    payload=pack([(0,bytes(low)),(2048,stage),(2112,raw),(ESP,trim(fat))], compressed=m12)
+    payload=pack([(0,bytes(low)),(2048,stage),(2112,raw),(ESP,trim(fat))], compressed=m12, extended_search=m14)
     (work/'install.pack').write_bytes(payload)
     live=main('M5',m5_live=True,distro=profile,m6=True,m6_revision=revision,m7=desktop,m71=disk_manager,m72=desktop_first,m73=polished,m74=standard_apps,m75=installer_ux,m8=windows,m9=graphics,m92=hardware,m10=devices,m11=m11,m12=m12,m13=m13,m14=m14)
     if live['build_id']!=base['build_id']:raise RuntimeError('Build inputs changed between installed and live images; rebuild with frozen inputs')

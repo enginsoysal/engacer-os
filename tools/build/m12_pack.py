@@ -30,8 +30,8 @@ def _greedy(page):
     return bytes(out)
 
 
-def _chained(page):
-    """At most eight earlier candidates per four-byte key, within one page."""
+def _chained(page, depth=8):
+    """Bound the candidates per four-byte key within one page."""
     assert len(page) == 4096
     out = bytearray(); matches = {}; anchor = i = 0
     def length(n):
@@ -41,7 +41,7 @@ def _chained(page):
         if at + 4 > 4096: return
         key = page[at:at+4]; chain = matches.setdefault(key, [])
         chain.append(at)
-        if len(chain) > 8: del chain[0]
+        if len(chain) > depth: del chain[0]
     while i + 4 <= 4096:
         old = None; end = i + 3
         for candidate in reversed(matches.get(page[i:i+4], ())):
@@ -63,16 +63,21 @@ def _chained(page):
     out.extend(page[anchor:]); return bytes(out)
 
 
-def compress(page):
-    # The on-disk format and bounded runtime decoder are unchanged. Never grow a page.
+def compress(page, extended_search=False):
+    # Keep frame format and guest decoder unchanged. The deeper search is build-only.
     greedy, chained = _greedy(page), _chained(page)
-    return chained if len(chained) < len(greedy) else greedy
+    best = chained if len(chained) < len(greedy) else greedy
+    if extended_search:
+        extended = _chained(page, depth=16)
+        if len(extended) < len(best):
+            best = extended
+    return best
 
 
-def record(lba, page):
+def record(lba, page, extended_search=False):
     assert lba < 0x40000000 and len(page) == 4096
     if not any(page): return struct.pack('<I',lba|0x80000000)
-    data = compress(page)
+    data = compress(page, extended_search)
     if len(data)+2 < 4096:
         return struct.pack('<IH',lba|0x40000000,len(data))+data
     return struct.pack('<I',lba)+page
