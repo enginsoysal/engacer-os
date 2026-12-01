@@ -524,3 +524,50 @@ int appx_verify_package1412(const void *data, size_t bytes,
     *identity = parsed;
     return 1;
 }
+
+static int sha_matches1412(const void *data, size_t bytes, const uint8_t expected[32]) {
+    uint8_t actual[32];
+    engine_sha256(data, bytes, actual);
+    return !memcmp(actual, expected, sizeof(actual));
+}
+
+int appx_verify_signed_records1412(const void *data, size_t bytes,
+                                   const void *digests, size_t digest_bytes,
+                                   void *scratch, size_t capacity) {
+    const uint8_t *table = digests;
+    const unsigned row_bytes = 36;
+    if (!table || !scratch || (digest_bytes != 148 && digest_bytes != 184) ||
+        memcmp(table, "APPX", 4) || memcmp(table + 4, "AXPC", 4) ||
+        memcmp(table + 4 + row_bytes, "AXCD", 4) ||
+        memcmp(table + 4 + row_bytes * 2, "AXCT", 4) ||
+        memcmp(table + 4 + row_bytes * 3, "AXBM", 4) ||
+        (digest_bytes == 184 && memcmp(table + 4 + row_bytes * 4, "AXCI", 4))) return 0;
+    appx_archive1412 archive;
+    if (!appx_open1412(&archive, data, bytes) || archive.remaining > 256) return 0;
+    unsigned seen = 0;
+    const unsigned required = digest_bytes == 184 ? 29 : 13;
+    while (archive.remaining) {
+        const uint8_t *header = archive.data + archive.cursor;
+        appx_member1412 member;
+        if (!appx_next1412(&archive, &member)) return 0;
+        if (member_named1412(&member, "AppxSignature.p7x")) {
+            uint64_t values[] = {u32(header + 24), u32(header + 20), u32(header + 42)};
+            if (values[2] == UINT32_MAX &&
+                !expand_zip64(header + 46 + u16(header + 28), u16(header + 30), values)) return 0;
+            if ((seen & 1) || values[2] > archive.start ||
+                !sha_matches1412(data, (size_t)values[2], table + 8)) return 0;
+            seen |= 1;
+            continue;
+        }
+        unsigned row = 0;
+        if (member_named1412(&member, "[Content_Types].xml")) row = 2;
+        else if (member_named1412(&member, "AppxBlockMap.xml")) row = 3;
+        else if (member_named1412(&member, "AppxMetadata/CodeIntegrity.cat")) row = 4;
+        if (!row) continue;
+        if ((seen & (1u << row)) || 8 + row_bytes * row >= digest_bytes ||
+            !appx_extract1412(&member, scratch, capacity) ||
+            !sha_matches1412(scratch, member.bytes, table + 8 + row_bytes * row)) return 0;
+        seen |= 1u << row;
+    }
+    return seen == required;
+}

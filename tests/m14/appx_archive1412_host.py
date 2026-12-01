@@ -8,6 +8,13 @@ import subprocess
 from tempfile import TemporaryDirectory
 import zipfile
 import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.serialization import pkcs12
+from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 
 class Archive(c.Structure):
@@ -32,7 +39,7 @@ with TemporaryDirectory() as work:
                     "-Iinclude", "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c",
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -148,6 +155,42 @@ with TemporaryDirectory() as work:
             assert not verify_package(repack(seen | {b"unmapped.dll": b"extra"}))
             assert not verify_package(repack({key: value for key, value in seen.items()
                                               if key != b"App.exe"}))
+            signtool = packagers[-1].with_name("signtool.exe")
+            if signtool.exists():
+                key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+                name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Engacer")])
+                now = datetime.now(timezone.utc)
+                certificate = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
+                               .public_key(key.public_key()).serial_number(x509.random_serial_number())
+                               .not_valid_before(now - timedelta(days=1))
+                               .not_valid_after(now + timedelta(days=1))
+                               .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.CODE_SIGNING]), False)
+                               .sign(key, hashes.SHA256()))
+                key_file = Path(work) / "fixture.pfx"
+                key_file.write_bytes(pkcs12.serialize_key_and_certificates(
+                    b"fixture", key, certificate, None, serialization.NoEncryption()))
+                subprocess.run([str(signtool), "sign", "/fd", "SHA256", "/f", str(key_file),
+                                str(package)], check=True, stdout=subprocess.DEVNULL)
+                signed = package.read_bytes()
+                with zipfile.ZipFile(package) as archive:
+                    p7x = archive.read("AppxSignature.p7x")
+                assert p7x.startswith(b"PKCX")
+                start = p7x.index(b"APPXAXPC")
+                table = p7x[start:start + 148]
+                if p7x[start + 148:start + 152] == b"AXCI":
+                    table = p7x[start:start + 184]
+                verify_records = lib.appx_verify_signed_records1412
+
+                def check_records(data, digests):
+                    return verify_records(data, c.c_size_t(len(data)), digests,
+                                          c.c_size_t(len(digests)), payload_buffer,
+                                          c.c_size_t(len(payload_buffer)))
+
+                assert check_records(signed, table)
+                assert not check_records(signed, table[:-1])
+                assert not check_records(signed, table[:-1] + bytes([table[-1] ^ 1]))
+                assert not check_records(signed[:10] + bytes([signed[10] ^ 1]) + signed[11:], table)
+                print("Windows SignTool APPX file-record and footprint digests verified.")
             print("Windows SDK MakeAppx package contents and SHA-256 block hashes verified.")
     finally:
         c.windll.kernel32.FreeLibrary(c.c_void_p(lib._handle))
