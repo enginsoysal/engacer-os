@@ -84,5 +84,13 @@
   "neighbor_sha256": "834c9304bc80bce9999b40e98d760103f1fa2a2b75cf37cc3435e305557b4750",
   "neighbor_files": 241,
   "iso_sha256": "82d6be7695edf533651b813a0a057cc26aa75c83cdd10c4cace36cffcbbea9a6",
-  "resource_scope": "Installed footprint counts allocated file pages within each owner's root. Staging peaks are observed samples within the maintenance tree. Scheduler quanta cover whole workers."
+  "resource_scope": "Installed footprint counts allocated file pages within each owner's root. Staging peaks are observed samples within the maintenance tree. Scheduler quanta cover whole workers.",
+  "msi_update_staging_bound": {
+    "scope": "Upper bound for files under the MSI update maintenance tree. All File-table rows are included. Directories carry no file pages. Existing rollback data and volume metadata are outside this bound.",
+    "file_table_rows": 106,
+    "rounded_payload_bytes": 6119424,
+    "rounded_source_bytes": 2007040,
+    "replacement_journal_limit_bytes": 524288,
+    "upper_bound_bytes": 8650752
+  }
 }
