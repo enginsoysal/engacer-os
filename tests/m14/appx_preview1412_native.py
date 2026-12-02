@@ -123,6 +123,7 @@ def main():
     parser.add_argument("--external-bootstrap", action="store_true")
     parser.add_argument("--low-fixed-bootstrap", action="store_true")
     parser.add_argument("--bootstrap-notepad", action="store_true")
+    parser.add_argument("--image-revision", choices=("stage12", "stage12chain", "stage12verify"))
     parser.add_argument("--original-setup", type=Path)
     parser.add_argument("--original-setup-ui", action="store_true")
     parser.add_argument("--original-setup-install-probe", action="store_true")
@@ -181,7 +182,7 @@ def main():
         parser.error("--interrupt-install runs the recovery sequence separately")
     if args.chain_recovery and not args.framework_install:
         parser.error("--chain-recovery requires --framework-install")
-    revision = "stage12chain" if args.chain_recovery else "stage12"
+    revision = args.image_revision or ("stage12chain" if args.chain_recovery else "stage12")
     stage = STAGE.with_name(revision)
     image = "EngacerOS-M14" + revision.upper()
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", image),
