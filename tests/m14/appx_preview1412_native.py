@@ -999,6 +999,9 @@ def main():
             with boot as guest:
                 staged_entries = f.entries(guest)
                 assert stage + "/review.bin" in staged_entries
+            cached_setup = ui.s.s.document(disk, stage + "/source.exe", setup.stat().st_size)
+            assert hashlib.sha256(cached_setup).digest() == source_digest
+            report["original_setup_cold_private_source_matches"] = True
             raw = ui.s.s.document(disk, stage + "/review.bin", 4096)
             magic, generation, drive_bytes, source, digest, files, registry = struct.unpack("<QQQ32s32sII", raw)
             assert magic == 0x3150525554455345 and generation == int.from_bytes(generation_bytes, "little")
@@ -1041,6 +1044,7 @@ def main():
                     guest.wait("M8_JOB_FAILED code=0x0000000000000001", marker)
                     after = f.entries(guest)
                     assert stage + "/review.bin" not in after
+                    assert stage + "/source.exe" not in after
                     assert not any(path.startswith(stage + "/Drive/7-Zip/") for path in after)
                 assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
                 report["original_setup_cancelled_retry_removed_previous_stage"] = True

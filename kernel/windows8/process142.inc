@@ -146,6 +146,10 @@ typedef struct {
 } setup_receipt1412;
 static struct {char stage[256];setup_receipt1412 receipt;} setup_capture1412;
 
+static unsigned setup_source_read1412(void *context,uint64_t offset,void *out,unsigned bytes){
+ return exact8(context,offset,out,bytes);
+}
+
 static unsigned finish_setup_capture1412(void){
  const char *stage=setup_capture1412.stage;
  if(!stage[0])return V6_OK;
@@ -178,7 +182,16 @@ static unsigned finish_setup_capture1412(void){
   }
   if(!status&&receipt->drive_files){
    engine_sha256_final(&hash,receipt->stage_digest);
-   status=v6_put(m6_volume(),path,sizeof(*receipt),memory_source8,receipt);
+   char cache[256];
+   copy8(cache,stage,sizeof(cache));
+   const v6_entry *source=find8(input8.source);
+   const uint64_t bytes=source&&source->kind==1?source->size:0;
+   if(!bytes||path_append143(cache,"/source.exe",sizeof(cache)))status=V6_INVALID;
+   if(!status)status=v6_put(m6_volume(),cache,bytes,setup_source_read1412,input8.source);
+   uint8_t digest[32];
+   if(!status)status=hash_file8(cache,bytes,digest);
+   if(!status&&memcmp(digest,receipt->source_digest,sizeof(digest)))status=V6_INVALID;
+   if(!status)status=v6_put(m6_volume(),path,sizeof(*receipt),memory_source8,receipt);
   }
  }
  setup_capture1412.stage[0]=0;
