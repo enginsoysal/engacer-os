@@ -19,8 +19,8 @@ def until(g,predicate,seconds=25):
  raise TimeoutError((output(g),views(g)))
 
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--cycles',type=int,default=21);args=parser.parse_args();assert 1<=args.cycles<=21
- out=ROOT/'build/m14-native/stage5/dialog-native';out.mkdir(parents=True,exist_ok=True);c.OUT=out;fixture=build();meta=json.loads(ui.manifest_path12().read_text(encoding='utf-8'));base=json.loads((ROOT/'build/m14-native/stage5/apps/results.json').read_text(encoding='utf-8'));assert base['passed']and base['build_id']==meta['build_id']
+ parser=argparse.ArgumentParser();parser.add_argument('--cycles',type=int,default=21);parser.add_argument('--modeless',action='store_true');args=parser.parse_args();assert 1<=args.cycles<=21
+ out=ROOT/'build/m14-native/stage5/dialog-native';out.mkdir(parents=True,exist_ok=True);c.OUT=out;fixture=build(args.modeless);meta=json.loads(ui.manifest_path12().read_text(encoding='utf-8'));base=json.loads((ROOT/'build/m14-native/stage5/apps/results.json').read_text(encoding='utf-8'));assert base['passed']and base['build_id']==meta['build_id']
  source=Path(os.environ['LOCALAPPDATA'])/'EngineOS/Tests/M6/m145-window-apps'/base['owned_fixture']/'owned.img';work,disk,cloned=clone(ui,source,'m145-dialog-native');mounted=StoppedDisk(disk,library());folder='/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/'
  try:mounted.put(folder+'7zFM.exe',(fixture/'dialog.exe').read_bytes());mounted.put(folder+'dialogs145.dll',(fixture/'dialogs145.dll').read_bytes())
  finally:mounted.close()
@@ -31,6 +31,9 @@ def main():
    p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);front=t.launch(g,p,'windows apps',19);task(g,p,12005);before=f.stats(g)[0]
    for cycle in range(args.cycles):
     at=len(g.log());p.desktop(12100,True,settle=False);g.wait('M8_CPL3_CREATED',at);until(g,lambda:'M145_DIALOG_READY'in output(g));p.drain();root=next(v for v in views(g)if v['class_name']=='NativeModal145');assert root['enabled']and len(t.records(g))==2
+    if args.modeless:
+     assert 'M1412_MODELESS_DIALOG_PASS' in output(g)
+     report['modeless_creation_cleanup_and_owner_policy_checked']=True
     c.key(g,'a');modal=until(g,lambda:next((v for v in views(g)if v['class_name']=='#32770'and v['visible']),None));p.drain();assert not next(v for v in views(g)if v['handle']==root['handle'])['enabled']
     scale=c.flag(g,'scale73')/2
     if cycle==0:

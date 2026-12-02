@@ -19,7 +19,7 @@ def template(extended=False,count=4):
   raw+=word(65535)+word(kind)+text(label)+word(0)
  return bytes(raw)
 
-def build():
+def build(modeless=False):
  out=ROOT/'build/m14-native/stage5/dialog-fixture';out.mkdir(parents=True,exist_ok=True);tools=pinned_tools()
  resources={100:template(),101:template(True),102:template(),103:template()[:-1],104:template(count=32),105:template(count=31)}
  lines=['.section .rsrc,"dr"','.p2align 2','dialog_root145:','.long 0,0','.short 0,0,0,1','.long 5,dialog_names145-dialog_root145+0x80000000','dialog_names145:','.long 0,0','.short 0,0,0,'+str(len(resources))]
@@ -30,9 +30,11 @@ def build():
  lines+=['.data','.p2align 3','.globl dialog_relocation145','dialog_relocation145:','.quad dialog_relocation145']
  asm=out/'dialogs.s';asm.write_bytes(('\n'.join(lines)+'\n').encode());command([tools['clang'],'--target=x86_64-pc-windows-msvc','-c',asm,'-o',out/'dialogs.obj']);command([tools['lld-link'],'/dll','/noentry','/nodefaultlib','/timestamp:0','/dynamicbase','/fixed:no','/export:dialog_relocation145,data','/out:'+str(out/'dialogs145.dll'),out/'dialogs.obj'])
  source=ROOT/'tests/m14/dialog145_native.c';exports=set(re.findall(r'__declspec\(dllimport\).*?\b(\w+)\([^;]*;',source.read_text(encoding='utf-8')));kernel={'GetStdHandle','WriteFile','GetLastError','ExitProcess','LoadLibraryW','FreeLibrary'}
+ if modeless:kernel.add('lstrcpyW')
  for provider,names in [('kernel32',kernel),('user32',exports-kernel)]:
   definition=out/(provider+'.def');definition.write_bytes(('LIBRARY '+provider+'.dll\nEXPORTS\n'+'\n'.join(sorted(names))+'\n').encode());command([tools['lld-link'],'/lib','/machine:x64','/def:'+str(definition),'/out:'+str(out/(provider+'.lib'))])
- command([tools['clang'],'--target=x86_64-pc-windows-msvc','-O2','-Wall','-Wextra','-Werror','-ffreestanding','-fno-builtin','-fno-stack-protector','-mno-stack-arg-probe','-c',source,'-o',out/'dialog-main.obj'])
+ definitions=['-DTEST_MODELESS'] if modeless else []
+ command([tools['clang'],'--target=x86_64-pc-windows-msvc','-O2','-Wall','-Wextra','-Werror','-ffreestanding','-fno-builtin','-fno-stack-protector','-mno-stack-arg-probe',*definitions,'-c',source,'-o',out/'dialog-main.obj'])
  command([tools['lld-link'],'/nodefaultlib','/timestamp:0','/subsystem:windows','/entry:entry','/dynamicbase','/fixed:no','/out:'+str(out/'dialog.exe'),out/'dialog-main.obj',out/'kernel32.lib',out/'user32.lib'])
  return out
 

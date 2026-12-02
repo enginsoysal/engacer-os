@@ -24,9 +24,25 @@ __declspec(dllimport) H GetStdHandle(unsigned);
 __declspec(dllimport) int WriteFile(H,const void*,unsigned,unsigned*,void*);
 __declspec(dllimport) unsigned GetLastError(void);
 __declspec(dllimport) void ExitProcess(unsigned);
+#ifdef TEST_MODELESS
+__declspec(dllimport) H CreateDialogParamW(H,const W*,H,PROC,I);
+__declspec(dllimport) int DestroyWindow(H);
+__declspec(dllimport) int IsWindow(H);
+__declspec(dllimport) int ExitWindowsEx(unsigned,unsigned);
+__declspec(dllimport) W* lstrcpyW(W*,const W*);
+#endif
 static H root,module;static unsigned standard_done,extended_done,immediate_done;
 static void say(const char*s){unsigned n=0,w;while(s[n])++n;WriteFile(GetStdHandle((unsigned)-11),s,n,&w,0);}
 static void check(int ok,const char*why){if(!ok){say("M145_DIALOG_FAIL ");say(why);say("\n");ExitProcess(1);}}
+#ifdef TEST_MODELESS
+static unsigned modeless_init,modeless_destroyed;
+static I modeless(H h,unsigned m,H wp,I lp){
+ (void)wp;
+ if(m==0x110){check(IsWindowEnabled(root)&&lp==530,"modeless owner and initialization data");check(GetDlgItem(h,11)!=0,"modeless child");++modeless_init;return 1;}
+ if(m==0x82)++modeless_destroyed;
+ return 0;
+}
+#endif
 static I dialog(H h,unsigned m,H wp,I lp){
  if(m==0x110){check(!IsWindowEnabled(root),"owner disabled before initialization");check((H)lp==0x1122334455667788ull||(H)lp==0x8877665544332211ull,"64-bit initialization data");
   check(GetDlgCtrlID(GetDlgItem(h,11))==11,"real child IDs");check(SetDlgItemTextW(h,11,L"Editable value"),"set edit");W text[64];check(GetDlgItemTextW(h,11,text,64)==14&&text[0]=='E',"get edit");
@@ -51,6 +67,17 @@ void entry(void){
  check(DialogBoxParamW(module,(const W*)104,root,dialog,0)==-1&&GetLastError()==1816&&IsWindowEnabled(root),"template quota refusal");
  check(DialogBoxParamW(module,(const W*)105,root,dialog,0)==-1&&GetLastError()==1816&&IsWindowEnabled(root),"partial child creation rollback");
  check(DialogBoxParamW(module,(const W*)102,root,dialog,(I)0x8877665544332211ull)==123&&IsWindowEnabled(root),"initialization-time EndDialog and owner restore");
+#ifdef TEST_MODELESS
+ for(unsigned i=0;i<12;++i){
+  H window=CreateDialogParamW(module,(const W*)100,root,modeless,530);
+  check(window&&IsWindow(window)&&IsWindowEnabled(root),"modeless window returned before destruction");
+  check(DestroyWindow(window)&&!IsWindow(window),"caller destroys modeless window");
+ }
+ check(modeless_init==12&&modeless_destroyed==12,"modeless lifetimes release the dialog quota");
+ W text[8];check(lstrcpyW(text,L"ready")==text&&text[0]=='r'&&text[5]==0,"wide copy and termination");
+ check(!ExitWindowsEx(2,0)&&GetLastError()==1314,"private app reboot refused");
+ say("M1412_MODELESS_DIALOG_PASS\n");
+#endif
  say("M145_DIALOG_READY\n");MSG message;while(GetMessageW(&message,0,0,0)>0)DispatchMessageW(&message);
  check(FreeLibrary(module),"resource unload");say("M145_DIALOG_LIFETIME_PASS\n");ExitProcess(0);
 }
