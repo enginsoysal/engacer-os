@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "build_id": "5e7ba17075067eecf306e4c82472ee24",
+  "source_commit": "a07ee90cd296e1d1c0f9f3c2b09e888477a5ab64",
+  "iso_sha256": "9f56f3cd9f0babf632c928eb3908a531e31061307ecb10daa7f9930e15901424",
+  "clone": {
+    "source_sha256": "85fbc74b83e0726b931072624aecce7150766cb9004267a5480a433303fcab7b",
+    "clone_sha256": "85fbc74b83e0726b931072624aecce7150766cb9004267a5480a433303fcab7b",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "8ff2417ffb4aa8b5fd50b217957eaa7fccfc19c96ca415e5c551bec9d2ec9b86",
+    "changed.appx": "7dab195a5dc2d80147936cf0ae410012ca2ac1744072d652cab894c5221a81d6",
+    "signed.msix": "dca8f9ad12958cb0714773fc52ca30b5df9f714c3ecb7eba561a8fcc88d9f1b7",
+    "bad-signature.appx": "4ff63c90a6d10d678c149e5b810c3d4e1d532477aa4ebdf105803e19005a5180",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "framework-review.msix": "29940743a75e56da063a4839ea322aa4de5d33664ca39a60918027dce5759482",
+    "Engacer.Framework.msix": "f9c5d7330a9452e06e7ed6291bbd3f9cb167ec6bfa17bc8b954c8d513a75d89b",
+    "Engacer.Nested.msix": "9f7ec0a14502faaa3f0ebd1429e7eb738847272afd45a6aeb4a98c9e2c702cc3"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477",
+    "c9ca9e9ca35b2b5d62e37772cc35ccebad83676a4263a33ded6d4595b4b3cb36",
+    "6592c63cb158aed497a98c95809f635b96e9913abd6c85b51376bf131d75d9ef"
+  ],
+  "verified_framework_dependency_review_without_install": true,
+  "identified_framework_candidate_without_standalone_install": true,
+  "matched_local_framework_candidate_but_found_no_publisher_trust": true,
+  "nested_msix_graph_reported_cycle_and_missing_package_without_mutation": true
+}

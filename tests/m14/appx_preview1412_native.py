@@ -68,10 +68,21 @@ def fixtures(work, profile_pins, framework_review):
         framework_manifest = framework_manifest.replace('Publisher="CN=Engacer"', 'Publisher="CN=Engacer &amp; Partners"')
         framework_manifest = framework_manifest.replace('Version="1.0.0.0"', 'Version="2.3.4.5"')
         (source / "AppxManifest.xml").write_bytes(framework_manifest.encode())
+        nested_requirement = '<PackageDependency Name="Engacer.Nested" Publisher="CN=Engacer" MinVersion="1.0.0.0"/>'
+        candidate_manifest = framework_manifest.replace("</Dependencies>", nested_requirement + "</Dependencies>")
+        (source / "AppxManifest.xml").write_bytes(candidate_manifest.encode())
         candidate = work / "Engacer.Framework.msix"
         subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
                         "/p", str(candidate)], check=True, stdout=subprocess.DEVNULL)
-        packages.append(candidate)
+        nested = work / "Engacer.Nested.msix"
+        missing_requirement = '<PackageDependency Name="Engacer.Missing" Publisher="CN=Engacer" MinVersion="1.0.0.0"/>'
+        nested_manifest = MANIFEST.replace("Engacer.NativeReview", "Engacer.Nested")
+        nested_manifest = nested_manifest.replace("</Properties>", "<Framework>true</Framework></Properties>")
+        nested_manifest = nested_manifest.replace("</Dependencies>", declaration + missing_requirement + "</Dependencies>")
+        (source / "AppxManifest.xml").write_bytes(nested_manifest.encode())
+        subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
+                        "/p", str(nested)], check=True, stdout=subprocess.DEVNULL)
+        packages.extend([candidate, nested])
     return packages
 
 
@@ -249,12 +260,12 @@ def main():
             checks.append((deployment, "M8_JOB_DONE", "Reviewed x64 package: Engacer.PrivateDesktop."))
         if args.framework_review:
             checks.extend([
-                (packages[-1], "M8_JOB_DONE", "Reviewed x64 package: Engacer.Framework."),
-                (packages[-2], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
+                (packages[-2], "M8_JOB_DONE", "Reviewed x64 package: Engacer.Framework."),
+                (packages[-3], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
             ])
         for package, terminal, expected in checks:
             review_package(guest, pointer, package, terminal, expected)
-            if args.framework_review and package == packages[-1]:
+            if args.framework_review and package == packages[-2]:
                 address, _ = ui.symbol("info8", installed=True)
                 output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
                 assert "MSIX framework package." in output
@@ -264,6 +275,11 @@ def main():
             output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
             assert "MSIX framework dependency: Engacer.Framework (minimum 2.3.4.5), publisher CN=Engacer & Partners" in output
             assert "Local candidate: identity matches but publisher is not trusted." in output
+            assert "MSIX framework dependency: Engacer.Nested (minimum 1.0.0.0)" in output
+            assert "Local candidate: dependency cycle." in output
+            assert "MSIX framework dependency: Engacer.Missing (minimum 1.0.0.0)" in output
+            assert "Local candidate: missing or unreadable." in output
+            assert "MSIX framework graph has unresolved requirements." in output
             assert not any(control[5] == 12001 for control in f.controls(guest))
 
 
@@ -781,6 +797,7 @@ def main():
         report["verified_framework_dependency_review_without_install"] = True
         report["identified_framework_candidate_without_standalone_install"] = True
         report["matched_local_framework_candidate_but_found_no_publisher_trust"] = True
+        report["nested_msix_graph_reported_cycle_and_missing_package_without_mutation"] = True
     out = STAGE / ("appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
