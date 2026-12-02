@@ -93,6 +93,27 @@ static unsigned inventory_component1412(const char *owner,unsigned requested,cha
  }
  return 0;
 }
+static unsigned inventory_setup147(const char *owner,unsigned index,char stage[256]){
+ char prefix[256],user[256];
+ copy(prefix,owner,sizeof(prefix));append(prefix,"/.Engacer/Setup/",sizeof(prefix));
+ root_path(user,"");unsigned size=length(user);
+ if(size&&user[size-1]=='/')user[size-1]=0;
+ const unsigned n=length(prefix);
+ const v6_volume *volume=m6_volume();
+ for(unsigned i=0;i<V6_ENTRIES;++i){
+  const v6_entry *file=volume->entries+i;
+  if(file->kind!=2||length(file->path)!=n+32||memcmp(file->path,prefix,n)||
+     !w8_published_setup_path1412(file->path,owner,user))continue;
+  if(!index--){copy(stage,file->path,256);return 1;}
+ }
+ return 0;
+}
+static unsigned dependency_row147(const char *owner,unsigned index,char path[256],win_tx_header147 *header){
+ if(inventory_component1412(owner,index,path,header))return 1;
+ unsigned components=0;
+ while(components<index&&inventory_component1412(owner,components,path,header))++components;
+ return inventory_setup147(owner,index-components,path)?2:0;
+}
 static unsigned select_product_root147(application *a,const char *root){
  win_tx_header147 h;
  if(!product_header147(root,&h,1))return 0;
@@ -293,13 +314,21 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   ui73_fit(x,y+47,width,app->msi147.product,1,ink());
   unsigned count=0;char root[256];win_tx_header147 header;
   for(unsigned i=0;i<8;++i){
-   if(!inventory_component1412(selected_root147(app),app->offset+i,root,&header))break;
-   button(token,x,y+92+(int)i*40,width,header.product,PRODUCT_ROW147+i,0);
+   unsigned type=dependency_row147(selected_root147(app),app->offset+i,root,&header);
+   if(!type)break;
+   char label[96];
+   if(type==2){
+    copy(label,"Repair saved EXE (",sizeof(label));
+    unsigned at=length(label);
+    memcpy(label+at,root+length(root)-32,8);label[at+8]=0;
+    append(label,")",sizeof(label));
+   }
+   button(token,x,y+92+(int)i*40,width,type==2?label:header.product,PRODUCT_ROW147+i,0);
    ++count;
   }
   if(!count)text(x,y+102,"No registered dependency was found for this app.",1,ink());
   button(token,x,w->bounds.y+w->bounds.height-57,140,"Back",BACK8,0);
-  if(inventory_component1412(selected_root147(app),app->offset+8,root,&header))
+  if(dependency_row147(selected_root147(app),app->offset+8,root,&header))
    button(token,x+154,w->bounds.y+w->bounds.height-57,170,"More dependencies",PRODUCT_MORE147,0);
   return;
  }
@@ -392,7 +421,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
          assistance?RESOLVE_DEPENDENCY1412:ADD_DEPENDENCY1412,0);
   if(assistance)button(token,x+416,y+202,170,"Download MSI",DOWNLOAD_DEPENDENCY1412,0);
   char root[256];win_tx_header147 header;
-  if(inventory_component1412(selected_root147(app),0,root,&header))
+  if(dependency_row147(selected_root147(app),0,root,&header))
    button(token,x+600,y+246,180,"Dependencies",VIEW_DEPENDENCIES1412,0);
  }
  if(!selecting_dependency&&patch_ready1412(app))
@@ -457,6 +486,18 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
    app->calc_error=0;notice(app,"Review the installer and choose an available app.");
   }
   invalidate(w->bounds);return 1;
+ }
+ if(app->calc_error==3&&command>=PRODUCT_ROW147&&command<PRODUCTS147){
+  char path[256];win_tx_header147 header;
+  const char *root=selected_root147(app);
+  if(dependency_row147(root,app->offset+command-PRODUCT_ROW147,path,&header)==2){
+   char user[256];root_path(user,"");unsigned size=length(user);
+   if(size&&user[size-1]=='/')user[size-1]=0;
+   unsigned status=w8_repair_published_setup1412(path,root,user);
+   if(status)notice(app,"The saved EXE could not start.");
+   else{app->calc_error=0;app->offset=0;notice(app,"Starting the saved setup for this app.");}
+   invalidate(w->bounds);return 1;
+  }
  }
  if(command>=PRODUCT_ROW147&&command<PRODUCTS147){app->maintenance_target1412.command=0;if(!select_product147(app,app->offset+command-PRODUCT_ROW147))notice(app,"This application record needs inspection; no task was started.");invalidate(w->bounds);return 1;}
  if(command==PRODUCT_MORE147){app->offset+=8;invalidate(w->bounds);return 1;}

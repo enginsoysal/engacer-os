@@ -621,10 +621,9 @@ static unsigned bootstrap_job1412(const w8_bootstrap_msi1412 *record){
  }
  return V6_OK;
 }
-unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
+static unsigned start_setup1412(const char *source,const uint8_t digest[32],
                                const w8_install_target1412 *ticket){
- if(!source||!digest||!ticket||!prefix8(source,ticket->user)||
-    !w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
+ if(!w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
  if(w8_pending())return V6_BUSY;
  const v6_entry *image=find8(source);
  if(!image||image->kind!=1||!image->size||image->size>64u*1024u*1024u||child_image142(source))
@@ -665,6 +664,26 @@ unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
   setup_capture1412.stage[0]=0;w8_cancel();return V6_INVALID;
  }
  return V6_OK;
+}
+unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
+                              const w8_install_target1412 *ticket){
+ if(!source||!digest||!ticket||!prefix8(source,ticket->user))return V6_NOTFOUND;
+ return start_setup1412(source,digest,ticket);
+}
+unsigned w8_repair_published_setup1412(const char *stage,const char *root,const char *user){
+ if(!stage||!root||!user||length8(stage)!=length8(root)+sizeof("/.Engacer/Setup/")-1+32||
+    !w8_published_setup_path1412(stage,root,user))return V6_NOTFOUND;
+ w8_install_target1412 ticket;
+ unsigned status=w8_capture_install_target1412(W8_INSTALL,root,user,&ticket);
+ if(status)return status;
+ char path[256];
+ copy8(path,stage,sizeof(path));
+ if(path_append143(path,"/review.bin",sizeof(path)))return V6_INVALID;
+ setup_receipt1412 receipt;
+ if(exact8(path,0,&receipt,sizeof(receipt)))return V6_IO;
+ copy8(path,stage,sizeof(path));
+ if(path_append143(path,"/source.exe",sizeof(path)))return V6_INVALID;
+ return start_setup1412(path,receipt.source_digest,&ticket);
 }
 unsigned w8_start_bootstrap_review1412(const char *root,const char *user,
                                         w8_install_target1412 *ticket,char source[256]){

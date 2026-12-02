@@ -186,6 +186,7 @@ unsigned w8_start_component1412(const char*,const char*,const char*,const uint8_
 unsigned w8_start_maintenance1412(unsigned,const char*,const char*,const char*,
                                  const uint8_t[32],const w8_install_target1412*);
 #endif
+unsigned w8_repair_published_setup1412(const char*,const char*,const char*);
 unsigned w8_published_setup_path1412(const char*,const char*,const char*);
 unsigned w8_start_app1410(const char*,const char*,const char*,const char*);
 unsigned w8_start_reviewed147(unsigned,const char*,const char*,const char*,const char*,const uint8_t[32]);
