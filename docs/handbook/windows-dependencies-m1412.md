@@ -78,9 +78,11 @@ Documents > Recovered applications.
 Choose the x64 framework package and review its publisher. For a trusted
 framework, open **Advanced options**, select the installed app that needs it,
 and confirm **Install dependency**. If the framework requires other packages,
-install those for the same app first. Windows Apps checks their name, publisher
-and minimum version and keeps a prerequisite while another installed framework
-requires it. If a
+place the trusted prerequisite packages beside it as `<framework-name>.msix`
+and review the displayed order. Confirm once to install the chain for the
+selected app. You can also install prerequisites separately for that app.
+Windows Apps checks names, publishers and minimum versions and keeps a
+prerequisite while another installed framework requires it. If a
 desktop package declares a framework, its review shows the required name,
 publisher and minimum version. To check a local candidate during review,
 place it beside the desktop package as `<framework-name>.msix`.

@@ -713,8 +713,27 @@ $database.Commit()
             pointer.desktop(12002, True)
             task(guest, pointer, 12003, timeout=600)
 
-            confirm_framework(guest, pointer, neighbor_root)
+        neighbor_nested = neighbor_root + "/Dependencies/" + dependent_code
+        volume = StoppedDisk(disk, library())
+        try:
+            volume.put("/Users/Owner/Downloads/Engacer.OwnerFramework.msix", fixture.read_bytes())
+        finally:
+            volume.close()
+        boot = ui.guest(work / "framework-chain-auto", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = open_windows_apps(guest)
+            entries = f.entries(guest)
+            assert neighbor not in entries and neighbor_nested not in entries
+            confirm_framework(guest, pointer, neighbor_root, dependent, "Engacer.DependentFramework")
+            marker = len(guest.log())
             task(guest, pointer, 12003, timeout=600)
+            assert guest.log()[marker:].count("M1412_FRAMEWORK_CHAIN_STEP") == 2
+            entries = f.entries(guest)
+            assert neighbor + "/product.bin" in entries
+            assert neighbor_nested + "/product.bin" in entries
+        assert ui.s.s.document(disk, neighbor_nested + "/Package/dependent.txt", 4096) == b"MSIX framework with a private prerequisite.\n"
         assert ui.s.s.document(disk, child + "/Package/framework.txt", 4096) == b"Engacer OS private framework fixture.\n"
         assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == fixture.read_bytes()
         owner_record = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
@@ -864,6 +883,7 @@ $database.Commit()
                       refused_parent_removal_with_installed_components_before_mutation=True,
                       removed_parent_after_component_cleanup_and_neighbor_worked_after_restart=True,
                       nested_framework_used_prerequisite_installed_for_same_owner=True,
+                      confirmed_framework_chain_installed_prerequisite_before_dependent_for_neighbor=True,
                       refused_nested_framework_when_only_another_owner_had_prerequisite=True,
                       refused_removal_of_framework_required_by_sibling=True,
                       conflicting_sibling_framework_dll_refused_before_mutation=True,
