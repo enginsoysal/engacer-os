@@ -666,6 +666,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   unsigned maintenance=job==W8_REMOVE||job==W8_REPAIR1410||job==W8_UPDATE1410;
   notice(app,(maintenance||command==CONFIRM8)&&result==V6_NOTFOUND?"The installation changed. Select it again before continuing.":
              job==W8_INSTALL&&result==V6_EXISTS?"This app already has files or a recovery record. Open Installed apps.":
+             job==W8_INSTALL&&result==V6_FULL?"Free disk space for the reviewed packages before installing.":
              result?"The Windows task could not start. Open System Monitor for memory details.":"");
   app->offset=0;
  }invalidate(w->bounds);return 1;

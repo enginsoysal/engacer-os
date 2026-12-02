@@ -40,10 +40,12 @@ enum {W8_DEPENDENCY_MISSING1412, W8_DEPENDENCY_VERIFIED1412, W8_DEPENDENCY_LIBRA
 typedef struct {
  char source_leaf[64],code[39];
  uint8_t digest[32];
+ uint64_t install_bytes;
 } w8_framework_choice1412;
 typedef struct {
  uint32_t count;
  uint8_t source_digest[32],graph_digest[32];
+ uint64_t source_install_bytes;
  w8_framework_choice1412 choices[W8_FRAMEWORK_GRAPH_LIMIT1412];
 } w8_framework_review1412;
 #define W8_INFO_INSTALL_GENERATION1412 6u

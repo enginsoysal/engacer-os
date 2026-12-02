@@ -1076,6 +1076,12 @@ static unsigned prepare_framework_chain1412(unsigned job,const char *source,cons
  framework_chain1412.review=framework_review1412;
  copy8(framework_chain1412.source,source,sizeof(framework_chain1412.source));
  copy8(framework_chain1412.code,code,sizeof(framework_chain1412.code));
+ uint64_t free_bytes=v6_capacity(m6_volume())-v6_used(m6_volume());
+ if(standalone&&!owner->directory_present){
+  /* The generation and pending-framework marker are separate files. */
+  if(free_bytes<2u*V6_PAGE)return V6_FULL;
+  free_bytes-=2u*V6_PAGE;
+ }
  for(unsigned i=0;i<=framework_chain1412.review.count;++i){
   char path[256];
   const char *id;
@@ -1089,7 +1095,13 @@ static unsigned prepare_framework_chain1412(unsigned job,const char *source,cons
   if(!standalone||i<framework_chain1412.review.count){
    status=framework_chain_existing1412(id,expected,&skip);
    if(status)return status;
-  }
+  }else skip=owner->directory_present;
+  if(skip)continue;
+  uint64_t required=i==framework_chain1412.review.count?framework_chain1412.review.source_install_bytes:
+                    framework_chain1412.review.choices[i].install_bytes;
+  if(required<entry->size||(required&(V6_PAGE-1)))return V6_INVALID;
+  if(required>free_bytes)return V6_FULL;
+  free_bytes-=required;
  }
  framework_chain1412.step=0;
  return V6_OK;

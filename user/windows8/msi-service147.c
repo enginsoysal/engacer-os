@@ -582,6 +582,12 @@ static uint64_t framework_file_bytes1412(const void *source,unsigned bytes){
  return total;
 }
 
+static uint64_t appx_install_bytes1412(uint64_t file_bytes,unsigned files){
+ const uint64_t journal=sizeof(win_tx_header147)+(files+1u)*
+                        (sizeof(win_tx_record147)+sizeof(win_tx_file147));
+ return file_bytes+((journal+4095u)&~UINT64_C(4095));
+}
+
 static void appx_review_framework1412(const char *package,const appx_identity1412 *requirement,
                                        appx_review_graph1412 *graph,unsigned depth){
  char version[32];
@@ -644,7 +650,7 @@ static void appx_review_framework1412(const char *package,const appx_identity141
  int signature=-1;
  appx_identity1412 candidate;
  uint8_t digest[32];
- uint64_t file_bytes=0;
+ uint64_t file_bytes=0,install_bytes=0;
  unsigned installable=0;
  appx_dependencies1412 manifest;
  if(!appx_buffers1412(source,bytes,&largest,&map_bytes,&signature_bytes)){
@@ -662,6 +668,7 @@ static void appx_review_framework1412(const char *package,const appx_identity141
      if(installable){
       engine_sha256(source,bytes,digest);
       file_bytes=framework_file_bytes1412(source,bytes);
+      install_bytes=appx_install_bytes1412(file_bytes,plan.files);
      }else result="trusted publisher but unsupported framework layout";
     }
    }else result="framework identity or minimum version does not match";
@@ -683,6 +690,7 @@ static void appx_review_framework1412(const char *package,const appx_identity141
   copy8(choice->source_leaf,path+directory,sizeof(choice->source_leaf));
   appx_identity_code1412(&candidate,choice->code);
   memcpy(choice->digest,digest,sizeof(choice->digest));
+  choice->install_bytes=install_bytes;
   if(!engine_sha256_update(&graph->receipt,digest,sizeof(digest)))graph->blocked=1;
   graph->file_bytes+=file_bytes;
  }
@@ -818,6 +826,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  unsigned chain_app=0;
  appx_install_plan1412 plan;
  uint8_t digest[32],reviewed_package[32];
+ uint64_t reviewed_install_bytes=0;
  if(!status){
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
   status=!map||!payload?8:appx_verify_dependencies1412(source,bytes,map,map_bytes,payload,largest,&identity,&dependencies)?0:13;
@@ -866,8 +875,10 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
    if(!status)progress8(100,"Installed and verified the private MSIX desktop application.");
    else copy8(job8->message,"The private MSIX installation could not finish.",sizeof(job8->message));
   }
-  if(!status&&job8->command==W8_PREVIEW&&dependencies.count)
+  if(!status&&job8->command==W8_PREVIEW&&dependencies.count){
    engine_sha256(source,bytes,reviewed_package);
+   if(planned)reviewed_install_bytes=appx_install_bytes1412(framework_file_bytes1412(source,bytes),plan.files);
+  }
   if(payload)free8(payload);
   if(map)free8(map);
  }
@@ -919,6 +930,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
      encoded[64]=0;
      print8("Verified framework graph SHA-256: ");print8(encoded);print8("\n");
      graph.review->count=graph.count;
+     graph.review->source_install_bytes=reviewed_install_bytes;
      memcpy(graph.review->source_digest,reviewed_package,sizeof(reviewed_package));
      memcpy(graph.review->graph_digest,receipt,sizeof(receipt));
      if(sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)graph.review,W8_DEPENDENCY_GRAPH_REVIEW1412,0,0,0))
