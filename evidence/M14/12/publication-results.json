@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "stage": "M14.12",
+  "scope": "Public delivery of the accepted M14-STAGE12-VM-v1 media, documentation and evidence",
+  "qualification": "M14-STAGE12-VM-v1",
+  "build_id": "e05597b7c3a817dfa7255983c3fb2d7a",
+  "source_commit": "998fe66157f3644231901f4f02f6f53319c90d58",
+  "release_source_commit": "d7aefacf883d16e95d2c2782d2409a02214026f0",
+  "github_release": "https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12",
+  "website": "https://engaceros.brixcanvas.com/",
+  "website_sync_run": "https://github.com/enginsoysal/engacer-os/actions/runs/46877679376",
+  "acceptance": "acceptance-results.json",
+  "downloads": "downloads.json",
+  "public_website": "public-articles-and-downloads.json",
+  "physical_usb_and_secure_boot_verified": false
+}
