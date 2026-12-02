@@ -550,9 +550,12 @@ def main():
                         str(Path(__file__).with_name("framework1412_probe.c")), *libraries,
                         "-o", str(probe)], check=True)
         download = "/Users/Owner/Downloads/" + fixture.name
+        neighbor_msi = ROOT / "third_party/7zip/7z2606-x64.msi"
+        neighbor_root = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
         volume = StoppedDisk(disk, library())
         try:
             volume.put(download, fixture.read_bytes())
+            volume.put("/Users/Owner/Downloads/" + neighbor_msi.name, neighbor_msi.read_bytes())
             volume.put(root + "/Package/FrameworkProbe.exe", probe.read_bytes())
         finally:
             volume.close()
@@ -562,26 +565,49 @@ def main():
         identity[8] = identity[8] & 63 | 128
         code = "{" + str(uuid.UUID(bytes=bytes(identity))).upper() + "}"
         child = root + "/Dependencies/" + code
+        neighbor = neighbor_root + "/Dependencies/" + code
+
+        def install_framework(guest, pointer, owner):
+            review_package(guest, pointer, fixture, "M8_JOB_DONE", "Reviewed x64 package: Engacer.OwnerFramework.")
+            assert not any(control[5] == 12001 for control in f.controls(guest))
+            pointer.desktop(12306, True)
+            entries = f.entries(guest)
+            owners = sorted((path for path in (root, neighbor_root) if path + "/product.bin" in entries),
+                            key=lambda path: entries[path]["index"])
+            pointer.desktop(12200 + owners.index(owner), True)
+            task(guest, pointer, 12003, timeout=600)
+
         boot = ui.guest(work / "framework-install", disk, media="installed",
                         ready="M7_DESKTOP_READY", ram=128)
         ui.s.normal_boot(boot)
         with boot as guest:
             pointer = open_windows_apps(guest)
-            review_package(guest, pointer, fixture, "M8_JOB_DONE", "Reviewed x64 package: Engacer.OwnerFramework.")
-            assert not any(control[5] == 12001 for control in f.controls(guest))
-            pointer.desktop(12306, True)
-            pointer.desktop(12200, True)
+            install_framework(guest, pointer, root)
+            review_package(guest, pointer, neighbor_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
+            pointer.desktop(12001, True)
             task(guest, pointer, 12003, timeout=600)
+            install_framework(guest, pointer, neighbor_root)
         assert ui.s.s.document(disk, child + "/Package/framework.txt", 4096) == b"Engacer OS private framework fixture.\n"
         assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == fixture.read_bytes()
         owner_record = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
         assert owner_record[920:928] == registration[920:928]
         assert owner_record[928:966].decode() == root.rsplit("/", 1)[-1]
+        def neighbor_snapshot():
+            return tuple(hashlib.sha256(ui.s.s.document(disk, path, 16 * 1024 * 1024)).hexdigest()
+                         for path in (neighbor_root + "/product.bin", neighbor_root + "/7z.exe",
+                                      neighbor + "/product.bin", neighbor + "/Package/framework.txt",
+                                      neighbor + "/Package/EngacerFramework.dll",
+                                      neighbor + "/.EngacerMSI/source.msix"))
+
+        initial_neighbor = neighbor_snapshot()
+        neighbor_record = ui.s.s.document(disk, neighbor + "/product.bin", 512 * 1024)
+        assert neighbor_record[928:966].decode() == neighbor_root.rsplit("/", 1)[-1]
         update = ROOT / "tests/m14/fixtures/msix-owner-framework-update.msix"
         update_download = "/Users/Owner/Downloads/" + update.name
         volume = StoppedDisk(disk, library())
         try:
             volume.put(update_download, update.read_bytes())
+            volume.put(neighbor_root + "/FrameworkProbe.exe", probe.read_bytes())
         finally:
             volume.close()
         boot = ui.guest(work / "framework-update", disk, media="installed",
@@ -600,6 +626,7 @@ def main():
         updated_record = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
         assert updated_record[920:966] == owner_record[920:966]
         assert updated_record != owner_record and b"1.1.0.0\0" in updated_record
+        assert neighbor_snapshot() == initial_neighbor
         framework_dll = child + "/Package/EngacerFramework.dll"
         expected_dll = ui.s.s.document(disk, framework_dll, 1024 * 1024)
         volume = StoppedDisk(disk, library(["remove"]))
@@ -630,6 +657,7 @@ def main():
             assert "M1412_PRIVATE_FRAMEWORK_DLL_PASS" in output, output
         assert ui.s.s.document(disk, framework_dll, 1024 * 1024) == expected_dll
         assert ui.s.s.document(disk, child + "/product.bin", 512 * 1024) == updated_record
+        assert neighbor_snapshot() == initial_neighbor
         boot = ui.guest(work / "framework-remove", disk, media="installed",
                         ready="M7_DESKTOP_READY", ram=128)
         ui.s.normal_boot(boot)
@@ -647,11 +675,20 @@ def main():
             entries = f.entries(guest)
             assert root + "/product.bin" in entries
             assert not any(path == child or path.startswith(child + "/") for path in entries)
+            pointer = open_windows_apps(guest)
+            entries = select_bundle(guest, pointer, neighbor_root)
+            pointer.desktop(12301, True)
+            pointer.desktop(55000 + entries[neighbor_root + "/FrameworkProbe.exe"]["index"], True)
+            output = task(guest, pointer, 54011)
+            assert "M1412_PRIVATE_FRAMEWORK_DLL_PASS" in output, output
+        assert neighbor_snapshot() == initial_neighbor
         assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
         report.update(framework_private_install=True, framework_owner_generation_verified=True,
                       framework_dll_loaded_from_private_package_after_restart=True,
                       framework_repaired_from_private_cache_and_removed_after_restart=True,
                       framework_update_kept_owner_and_generation=True,
+                      independent_framework_copy_survived_other_app_maintenance=True,
+                      neighbor_registration_payload_and_framework_cache_sha256=initial_neighbor,
                       framework_cached_sha256=hashlib.sha256(update.read_bytes()).hexdigest())
     if args.bootstrap:
         record_path = root + "/.Engacer/BootstrapMsi.bin"
