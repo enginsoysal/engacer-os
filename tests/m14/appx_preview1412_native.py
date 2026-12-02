@@ -65,9 +65,11 @@ def main():
     parser.add_argument("--interrupt-update", action="store_true")
     parser.add_argument("--layout-update", action="store_true")
     parser.add_argument("--bootstrap", action="store_true")
+    parser.add_argument("--external-bootstrap", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    args.bootstrap |= args.external_bootstrap
     if (args.remove or args.repair or args.interrupt_install or args.update) and not args.install:
         parser.error("Maintenance and interruption checks require --install")
     if args.interrupt_repair and not args.repair:
@@ -369,7 +371,9 @@ def main():
             package_path = root + "/.Engacer/Temp/" + principal + "/queued.msi"
             volume = StoppedDisk(disk, library())
             try:
-                volume.put(root + "/Package/Bootstrap.exe", helper.read_bytes())
+                helper_path = ("/Users/Owner/Downloads/Bootstrap.exe" if args.external_bootstrap
+                               else root + "/Package/Bootstrap.exe")
+                volume.put(helper_path, helper.read_bytes())
                 for leaf in ("/.Engacer", "/.Engacer/Temp", "/.Engacer/Temp/" + principal):
                     volume.mkdir(root + leaf)
                 volume.put(package_path, msi.read_bytes())
@@ -400,15 +404,23 @@ def main():
                 pointer.desktop(12302, True)
                 task(guest, pointer, 12003, timeout=600)
                 entries = f.entries(guest)
-            pointer.desktop(12301, True)
-            executable = "Bootstrap.exe" if args.bootstrap else "Probe.exe"
-            row = 55000 + entries[root + "/Package/" + executable]["index"]
-            # The executable chooser starts at the app root. Open the Package folder first.
-            folder = 55000 + entries[root + "/Package"]["index"]
-            pointer.desktop(folder, True)
-            pointer.desktop(54011, True)
-            pointer.desktop(row, True)
-            result = task(guest, pointer, 54011)
+            if args.external_bootstrap:
+                review_package(guest, pointer, helper, "M8_JOB_DONE", "Setup executable reviewed.")
+                pointer.drain()
+                pointer.desktop(12306, True)
+                pointer.desktop(12200, True)
+                result = task(guest, pointer, 12003)
+                assert "M1412_BOOTSTRAP_MSI_REQUEST_SAVED_PASS" in result, result
+            else:
+                pointer.desktop(12301, True)
+                executable = "Bootstrap.exe" if args.bootstrap else "Probe.exe"
+                row = 55000 + entries[root + "/Package/" + executable]["index"]
+                # The executable chooser starts at the app root. Open the Package folder first.
+                folder = 55000 + entries[root + "/Package"]["index"]
+                pointer.desktop(folder, True)
+                pointer.desktop(54011, True)
+                pointer.desktop(row, True)
+                result = task(guest, pointer, 54011)
             expected = "M1412_MSIX_PRIVATE_DESKTOP_UPDATED_PASS" if args.update else "M1412_MSIX_PRIVATE_DESKTOP_PASS"
             if args.bootstrap:
                 expected = "M1412_BOOTSTRAP_MSI_REQUEST_SAVED_PASS"
@@ -469,6 +481,8 @@ def main():
         assert struct.unpack_from("<Q", child_journal, 920)[0] == generation
         assert child_journal[928:966].decode() == root.rsplit("/", 1)[-1]
         assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msi", 16 * 1024 * 1024) == msi.read_bytes()
+        if args.external_bootstrap:
+            report["reviewed_external_x64_setup_ran_for_selected_owner"] = True
         report.update(confirmed_bootstrap_msi_installed_only_for_requesting_app=True,
                       native_msiexec_request_kept_owner_and_generation=True,
                       refused_foreign_source=True, saved_request_seen_after_disk_only_restart=True)

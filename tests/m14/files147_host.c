@@ -48,6 +48,7 @@ static void protected_hash143(const char *text,char *out){
 #include "../../kernel/windows8/transaction147.inc"
 #undef copy8
 #ifdef ENGINE_M14
+static unsigned setup_scope_active1412(void){return 0;}
 static unsigned bootstrap_file_grant1412(const char *path){(void)path;return 0;}
 #endif
 #include "../../kernel/windows8/path-access147.inc"

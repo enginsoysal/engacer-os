@@ -58,7 +58,7 @@ typedef struct {
  unsigned count,cancel,created_root,current,cursor,object;
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
- unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412;
+ unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412,setup_scope1412;
  unsigned compat_x86,compat_error,compat_filter,compat_exception;
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
@@ -313,6 +313,12 @@ static unsigned bootstrap_file_grant1412(const char *path){
  return spaces142[active_space142]->bootstrap_source1412&&equal8(path,input8.source);
 }
 #endif
+#ifdef ENGINE_M14
+static unsigned setup_scope_active1412(void){
+ const private_space142 *space=spaces142[active_space142];
+ return space&&space->setup_scope1412;
+}
+#endif
 #include "path-access147.inc"
 #ifdef ENGINE_M14
 static unsigned assembly_download_parent1411(const char *parent){
@@ -348,7 +354,7 @@ static void output8(const char*s,unsigned n){output_record142(&info8,s,n);if(act
 static void snapshot8(void){w8_mailbox value;if(user8(W8_MAILBOX,&value,sizeof(value),0))return;
  info8.percent=value.percent<=100?value.percent:0;copy8(info8.product,value.product,sizeof(info8.product));copy8(info8.version,value.version,sizeof(info8.version));copy8(info8.publisher,value.publisher,sizeof(info8.publisher));copy8(info8.code,value.code,sizeof(info8.code));copy8(info8.message,value.message,sizeof(info8.message));info8.files=value.files;info8.total_bytes=value.total_bytes;
 #ifdef ENGINE_M14
- memcpy(info8.source_sha147,value.source_sha147,32);info8.profile147=value.profile147&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_MSP1412|W8_PROFILE_APPX1412);info8.registry147=value.registry;info8.shortcuts147=value.shortcuts;info8.features147=value.features;
+ memcpy(info8.source_sha147,value.source_sha147,32);info8.profile147=value.profile147&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_MSP1412|W8_PROFILE_APPX1412|W8_PROFILE_SETUP1412);info8.registry147=value.registry;info8.shortcuts147=value.shortcuts;info8.features147=value.features;
 #endif
 ++info8.revision;serial_text("M8_PROGRESS percent=");serial_hex(info8.percent);serial_text(" ");serial_text(info8.message);serial_text("\n");}
 static void finish8(unsigned status){snapshot8();info8.status=status;info8.state=status?3:2;
@@ -663,6 +669,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
   /* The caller's kernel space supplies both the path grant and object owner. */
   spaces142[slot]->app_generation1410=parent->app_generation1410;
   spaces142[slot]->app_admission1410=parent->app_admission1410;
+  spaces142[slot]->setup_scope1412=parent->setup_scope1412;
   spaces142[slot]->background_service1411=parent->background_service1411;
   memcpy(spaces142[slot]->app_id1410,parent->app_id1410,sizeof(parent->app_id1410));
   memcpy(spaces142[slot]->named_owner1410,parent->named_owner1410,sizeof(parent->named_owner1410));

@@ -37,7 +37,11 @@ void exe148_review(void){
  if(close8(file))valid=0;if(!engine_sha256_final(&hash,digest))valid=0;
  if(!valid||stat8(job8->source,&after)||before.size!=after.size||before.crc!=after.crc||before.identity!=after.identity)fail8("The installer changed or could not be read completely. Review it again.");
  memcpy(job8->source_sha147,digest,32);job8->profile147=0;
- if(before.size!=EXE148_SOURCE_BYTES||!exe_digest148(digest,EXE148_SOURCE_SHA)){copy8(job8->product,machine==0x8664?"Windows x64 EXE":"Windows x86 EXE",96);progress8(100,"Source reviewed. Installation of this EXE is not enabled yet; no files were installed.");return;}
+ if(before.size!=EXE148_SOURCE_BYTES||!exe_digest148(digest,EXE148_SOURCE_SHA)){copy8(job8->product,machine==0x8664?"Windows x64 EXE":"Windows x86 EXE",96);
+  if(machine==0x8664)job8->profile147=W8_PROFILE_SETUP1412;
+  progress8(100,machine==0x8664?"Setup executable reviewed. Choose an installed app to run it for.":
+                                "Source reviewed. This setup executable requires x86.");
+  return;}
  copy8(job8->product,"SumatraPDF",96);copy8(job8->version,"3.6.1",32);copy8(job8->publisher,"Krzysztof Kowalczyk",96);copy8(job8->code,EXE148_CODE,40);job8->files=4;job8->registry=227;job8->shortcuts=2;job8->features=1;job8->total_bytes=0;
  for(unsigned i=0;i<4;++i)job8->total_bytes+=exe_payloads148[i].bytes;
  job8->profile147=W8_PROFILE_EXE148;

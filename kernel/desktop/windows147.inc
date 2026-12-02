@@ -62,7 +62,7 @@ static void show_saved_dependency1412(application *app){
 }
 static unsigned exe_front_record148(exe_record148*r){char owner[256];root_path(owner,"");unsigned n=length(owner);if(n&&owner[n-1]=='/')owner[n-1]=0;return w8_exe_record148(owner,r);}
 static unsigned exe_front_select148(application*a){exe_record148 r;if(!exe_front_record148(&r)||r.state==EXE148_REMOVED)return 0;win_review147*v=&a->msi147;memset(v,0,sizeof(*v));v->selected=2;v->ready=1;v->profile=W8_PROFILE_EXE148;v->files=4;v->shortcuts=2;for(unsigned i=0;i<4;++i)v->total_bytes+=exe_payloads148[i].bytes;copy(v->root,EXE148_ROOT,256);copy(v->product,"SumatraPDF",96);copy(v->version,"3.6.1",32);copy(v->publisher,"Krzysztof Kowalczyk",96);copy(v->code,EXE148_CODE,40);memcpy(v->digest,r.source_sha,32);copy(a->path,EXE148_ROOT "/SumatraPDF.exe",256);a->calc_error=a->number=a->offset=0;a->notice[0]=0;show_saved_dependency1412(a);return 1;}
-static unsigned product_state147(const application*a,unsigned completion){if(a->msi147.selected==1&&!a->msi147.ready)return 0;if(equal(selected_root147(a),EXE148_ROOT)){exe_record148 r;return exe_front_record148(&r)&&(completion?(r.state!=EXE148_INSTALLED&&r.state!=EXE148_REMOVED):r.state==EXE148_INSTALLED);}const char*root=selected_root147(a);if(equal(root,PRODUCT_ROOT8))return completion?removal_completion147():installed8();char path[256];if(completion){if(!win_product_completion147(path,256,root))return 0;}else{copy(path,root,256);append(path,"/product.bin",256);}const v6_entry*e=entry(path);return e&&e->kind==1;}
+static unsigned product_state147(const application*a,unsigned completion){if(a->msi147.selected==1&&(!a->msi147.ready||(a->msi147.profile&W8_PROFILE_SETUP1412)))return 0;if(equal(selected_root147(a),EXE148_ROOT)){exe_record148 r;return exe_front_record148(&r)&&(completion?(r.state!=EXE148_INSTALLED&&r.state!=EXE148_REMOVED):r.state==EXE148_INSTALLED);}const char*root=selected_root147(a);if(equal(root,PRODUCT_ROOT8))return completion?removal_completion147():installed8();char path[256];if(completion){if(!win_product_completion147(path,256,root))return 0;}else{copy(path,root,256);append(path,"/product.bin",256);}const v6_entry*e=entry(path);return e&&e->kind==1;}
 /* Inventory metadata is display-only. The service validates the full journal
  * and immutable source before obtaining an effect; a header grants no authority. */
 static unsigned product_header147(const char*root,win_tx_header147*h,unsigned verify){
@@ -164,7 +164,7 @@ static void repair_source1412(char cached[256],const char *root){
 }
 static unsigned advanced_install1412(application *app){
  return app->msi147.selected==1&&app->msi147.ready&&
-        (app->msi147.profile&W8_PROFILE_GENERIC147)&&
+        (app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_SETUP1412))&&
         !app->maintenance_target1412.command&&review_source147(app);
 }
 static unsigned installed_owner1412(unsigned index,char root[256],win_tx_header147 *header){
@@ -234,7 +234,14 @@ static void review_capture147(application*a,const w8_info*i){
   notice(a,review_source147(a)&&i->message[0]?i->message:"The package changed during review. Review it again.");
   return;
  }
- if(i->state==2&&!i->status&&!i->code[0]&&!ui12_file_natural(ui12_file_extension(file_basename11(a->path)),"exe")){notice(a,i->message);return;}
+ if(i->state==2&&!i->status&&!i->code[0]&&!ui12_file_natural(ui12_file_extension(file_basename11(a->path)),"exe")){
+  if((i->profile147&W8_PROFILE_SETUP1412)&&review_source147(a)&&!win_tx_zero147(i->source_sha147,32)){
+   r->ready=1;r->profile=W8_PROFILE_SETUP1412;
+   memcpy(r->digest,i->source_sha147,32);
+   copy(r->product,i->product,sizeof(r->product));r->root[0]=0;
+  }
+  notice(a,i->message);return;
+ }
  if(i->state!=2||i->status||!review_source147(a)||!win_product_make147(r->root,sizeof(r->root),i->code)){notice(a,"The installer could not be reviewed, or changed during review. No installation was started.");return;}
  if(a->maintenance_target1412.bootstrap&&memcmp(i->source_sha147,a->maintenance_target1412.source_digest,32)){
   notice(a,"The saved setup MSI changed during review.");return;
@@ -260,7 +267,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   button(token,x+308,w->bounds.y+w->bounds.height-57,140,"Back to app",BACK8,1);return;
  }
  if(app->calc_error==4){
-  text(x,y,"Install as dependency",2,ink());
+  text(x,y,app->msi147.profile&W8_PROFILE_SETUP1412?"Run setup for an app":"Install as dependency",2,ink());
   ui73_fit(x,y+47,width,"Choose the installed app that needs this installer.",1,ink());
   char root[256];win_tx_header147 header;
   unsigned i=0;
@@ -308,8 +315,9 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   return;
  }
  if(app->number){
-  text(x,y+145,app->number==1?(selecting_dependency?"Install this dependency?":"Install this application?"):app->number==3?"Repair this application?":app->number==4?(component?"Update this dependency?":"Update this application?"):recovering?"Finish recovery?":component?"Remove this dependency?":"Remove this application?",2,ink());
-  ui73_paragraph(x,y+194,width,5,app->number==1&&selecting_dependency?"The reviewed MSI will install inside the selected app. Its registry effects are private to that app.":app->number==1?"" ENGINE_PRODUCT_NAME " will verify the reviewed source. An EXE opens its original setup window with access to its application folder, two approved shortcuts and a private temporary folder. MSI installation uses its authored package actions. Your documents stay separate.":app->number==3?"Engacer OS checks the original application files and replaces missing or damaged files using the saved installer. Application settings and personal documents are kept.":app->number==4?"Engacer OS checks this newer installer against the installed application before replacing the original files. The current installation is kept if the package changes its layout or registration.":recovering?"Engacer OS will finish the interrupted operation using its recovery records. Saved application files stay in Documents > Recovered applications. Your other files will not be removed.":"Unchanged application files and product registrations will be removed. Your documents and modified application files will be kept. You can install the application again later.",ink());
+  unsigned setup=app->msi147.profile&W8_PROFILE_SETUP1412;
+  text(x,y+145,setup?"Run the reviewed setup?":app->number==1?(selecting_dependency?"Install this dependency?":"Install this application?"):app->number==3?"Repair this application?":app->number==4?(component?"Update this dependency?":"Update this application?"):recovering?"Finish recovery?":component?"Remove this dependency?":"Remove this application?",2,ink());
+  ui73_paragraph(x,y+194,width,5,setup?"The setup can read this app and write to its private temporary folder. MSI requests require separate confirmation.":app->number==1&&selecting_dependency?"The reviewed MSI will install inside the selected app. Its registry effects are private to that app.":app->number==1?"" ENGINE_PRODUCT_NAME " will verify the reviewed source. An EXE opens its original setup window with access to its application folder, two approved shortcuts and a private temporary folder. MSI installation uses its authored package actions. Your documents stay separate.":app->number==3?"Engacer OS checks the original application files and replaces missing or damaged files using the saved installer. Application settings and personal documents are kept.":app->number==4?"Engacer OS checks this newer installer against the installed application before replacing the original files. The current installation is kept if the package changes its layout or registration.":recovering?"Engacer OS will finish the interrupted operation using its recovery records. Saved application files stay in Documents > Recovered applications. Your other files will not be removed.":"Unchanged application files and product registrations will be removed. Your documents and modified application files will be kept. You can install the application again later.",ink());
   if(app->number==1&&(app->msi147.profile&W8_PROFILE_EXE148)){ui73_fit(x,y+276,width,"Approved folder: " EXE148_ALIAS,1,ink());ui73_fit(x,y+300,width,"Original setup arguments: -install -d \"" EXE148_ALIAS "\"",1,ink());}
   if(selecting_dependency){
    win_tx_header147 owner;
@@ -324,7 +332,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
     ui73_fit(x,y+302,width,required,1,ink());
    }
   }
-  button(token,x,y+340,150,"Go back",BACK8,0);button(token,x+166,y+340,190,app->number==1?(selecting_dependency?"Install dependency":"Install app"):app->number==3?"Repair app":app->number==4?(component?"Update dependency":"Update app"):recovering?"Finish recovery":component?"Remove dependency":"Remove app",CONFIRM8,1);
+  button(token,x,y+340,150,"Go back",BACK8,0);button(token,x+166,y+340,190,setup?"Run setup":app->number==1?(selecting_dependency?"Install dependency":"Install app"):app->number==3?"Repair app":app->number==4?(component?"Update dependency":"Update app"):recovering?"Finish recovery":component?"Remove dependency":"Remove app",CONFIRM8,1);
   if(app->calc_error!=5)button(token,x+372,y+340,150,"Licenses",LICENSE8,0);return;
  }
  if(!installed){
@@ -378,7 +386,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  else if(!selecting_dependency&&info->state!=1&&update_ready1410(app))button(token,x+174,y+246,190,component?"Update dependency":"Update app",UPDATE_PRODUCT1410,1);
  if(info->state!=1)button(token,x+width-174,y+82,174,"Installed apps",PRODUCTS147,0);
  if(info->state!=1&&advanced_install1412(app))
-  button(token,x+width-174,y+246,174,"Advanced options",ADVANCED_INSTALL1412,0);
+  button(token,x+width-174,y+246,174,app->msi147.profile&W8_PROFILE_SETUP1412?"Choose target app":"Advanced options",ADVANCED_INSTALL1412,0);
  const char *root=selected_root147(app);
  unsigned dependency_failed=info->command==W8_RUN&&info->state==3&&info->dependency1412.error;
  unsigned dependency_selected=dependency_failed&&win_product_root147(root)&&
@@ -614,8 +622,10 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
    }else result=w8_start(job,source,PRODUCT_ROOT8,user,arguments);
    if(!result){r->waiting=1;r->job=w8_current()->job_id147;}
   }else if(job==W8_INSTALL&&app->msi147.selected){
-   if(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412))){notice(app,"The reviewed installer is unavailable or changed. Review it again.");invalidate(w->bounds);return 1;}
-   if(dependency_review1412(app)){
+   if(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412|W8_PROFILE_SETUP1412))){notice(app,"The reviewed installer is unavailable or changed. Review it again.");invalidate(w->bounds);return 1;}
+   if(app->msi147.profile&W8_PROFILE_SETUP1412)
+    result=dependency_review1412(app)?w8_start_setup1412(source,app->msi147.digest,&app->maintenance_target1412):V6_INVALID;
+   else if(dependency_review1412(app)){
     if(app->msi147.profile&(W8_PROFILE_EXE148|W8_PROFILE_APPX1412)){notice(app,"Choose a supported x64 MSI for this dependency.");invalidate(w->bounds);return 1;}
     result=app->maintenance_target1412.bootstrap?
        w8_start_bootstrap_install1412(app->msi147.code,app->msi147.digest,&app->maintenance_target1412):

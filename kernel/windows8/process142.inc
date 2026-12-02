@@ -478,6 +478,37 @@ static unsigned bootstrap_job1412(const w8_bootstrap_msi1412 *record){
  }
  return V6_OK;
 }
+unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
+                               const w8_install_target1412 *ticket){
+ if(!source||!digest||!ticket||!prefix8(source,ticket->user)||
+    !w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
+ if(w8_pending())return V6_BUSY;
+ const v6_entry *image=find8(source);
+ if(!image||image->kind!=1||!image->size||image->size>64u*1024u*1024u||child_image142(source))
+  return V6_INVALID;
+ uint8_t actual[32];
+ if(hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_NOTFOUND;
+ char path[256];
+ copy8(path,ticket->root,sizeof(path));
+ if(path_append143(path,"/product.bin",sizeof(path)))return V6_INVALID;
+ const v6_entry *product=find8(path);
+ win_tx_header147 header;
+ if(!product||product->kind!=1||product->size>WIN_TX_LIMIT147||
+    exact8(path,0,&header,sizeof(header))||!win_tx_header_shape147(&header,(unsigned)product->size)||
+    !win_tx_bound147(&header,ticket->root,ticket->user,0)||v6_verify(m6_volume(),path)||
+    header.install_generation!=ticket->generation)return V6_INVALID;
+ unsigned status=w8_start(W8_RUN,source,ticket->root,ticket->user,"");
+ if(status)return status;
+ spaces142[0]->setup_scope1412=1;
+ spaces142[0]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;
+ copy8(input8.windows_root,header.alias,sizeof(input8.windows_root));
+ copy8(input8.startup_directory,ticket->root,sizeof(input8.startup_directory));
+ if(user8(W8_MAILBOX+offsetof(w8_mailbox,windows_root),input8.windows_root,sizeof(input8.windows_root),1)||
+    user8(W8_MAILBOX+offsetof(w8_mailbox,startup_directory),input8.startup_directory,sizeof(input8.startup_directory),1)){
+  w8_cancel();return V6_INVALID;
+ }
+ return V6_OK;
+}
 unsigned w8_start_bootstrap_review1412(const char *root,const char *user,
                                         w8_install_target1412 *ticket,char source[256]){
  w8_bootstrap_msi1412 record;
