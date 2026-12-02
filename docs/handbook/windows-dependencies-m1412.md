@@ -13,6 +13,11 @@ Check the app name on the confirmation screen before choosing **Install dependen
 
 Some Windows programs report a missing dependency when they start. Open the installed app in **Windows Apps** to see its saved request, including the architecture and version. Select **Download MSI** and enter the HTTPS address from the publisher, or put the appropriate installer in Downloads and select **Resolve dependency**. Return to Windows Apps to review the MSI and check the target app before confirming. After installation, run the app again and use the feature that needed the dependency.
 
+Revision 2 accepts x64 MSI packages for both standalone installs and private
+dependencies. An installed x64 app can start a supported x86 helper using its
+private file and registry views. For dependencies that ship as a separate x86
+MSI, the package review reports an unsupported platform.
+
 ## Review an MSI requested by a setup
 
 When a supported x64 setup requests an MSI, open its owning app in
