@@ -94,4 +94,9 @@ Open **Installed apps**, select the owner, and choose **Dependencies** to
 see its frameworks. **Repair dependency** uses the private source cache.
 To update a framework, select it, choose and review the newer package, and
 confirm **Update dependency**. **Remove dependency** removes the selected
-app's copy. Support for MSIX manifest extensions remains in development.
+app's copy when the app and its other frameworks no longer require it. To
+remove a desktop MSIX together with its declared private framework chain,
+select the desktop app and choose **Remove app**. If the operation is
+interrupted, select the same app after restart and choose **Recover app**.
+Modified files are kept in **Documents > Recovered applications**.
+Support for MSIX manifest extensions remains in development.

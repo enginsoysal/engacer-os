@@ -122,9 +122,12 @@ def main():
     parser.add_argument("--low-fixed-bootstrap", action="store_true")
     parser.add_argument("--bootstrap-notepad", action="store_true")
     parser.add_argument("--original-setup", type=Path)
+    parser.add_argument("--original-setup-ui", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    if args.original_setup_ui and not args.original_setup:
+        parser.error("--original-setup-ui requires --original-setup")
     args.standalone_chain |= args.standalone_chain_repair or args.standalone_chain_update or args.standalone_chain_remove
     if args.standalone_chain_space and (args.framework_review or args.framework_layout_refusal or
                                         args.standalone_chain or args.install):
@@ -823,14 +826,44 @@ def main():
                 pointer.drain()
                 pointer.desktop(12306, True)
                 pointer.desktop(12200, True)
-                try:
-                    output = task(guest, pointer, 12003)
+                if args.original_setup_ui:
+                    from original_window_trace4 import views, wait_for
+                    bundle_before = {path: info for path, info in f.entries(guest).items()
+                                     if path == root or path.startswith(root + "/")}
+                    marker = len(guest.log())
+                    pointer.desktop(12003, True, settle=False)
+                    guest.wait("M8_CPL3_CREATED", marker)
+                    window = wait_for(guest, lambda: next((view for view in views(guest)
+                                      if view["visible"] and not view["parent"] and "7-Zip" in view["title"]), None), 90)
+                    report["original_setup_window_title"] = window["title"]
+                    report["original_setup_scope"] = "Open and close the original graphical setup for the selected app."
+                    guest.qmp("stop")
+                    try:
+                        guest.qmp("screendump", {"filename": str(work / "original-setup-window.ppm")})
+                    finally:
+                        guest.qmp("cont")
+                    cancel = next(view for view in views(guest) if view["parent"] == window["handle"]
+                                  and view["title"].replace("&", "").casefold() == "cancel")
+                    x, y, width, height = cancel["bounds"]
+                    left, top, _, _ = window["bounds"]
+                    pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
+                    guest.wait("M8_JOB_FAILED code=0x0000000000000001", marker, 30)
+                    bundle_after = {path: info for path, info in f.entries(guest).items()
+                                    if path == root or path.startswith(root + "/")}
+                    assert bundle_after == bundle_before
+                    report["original_setup_cancel_exit_code"] = 1
+                    report["original_setup_cancel_preserved_app_inventory"] = True
+                    output = ui.memory(guest, ui.symbol("info8", installed=True)[0] + 496, 16384).split(b"\0", 1)[0].decode(errors="replace")
                     worker_completed = True
-                except AssertionError as error:
-                    if "M8_JOB_FAILED" not in guest.log().split("M8_CPL3_CREATED")[-1]:
-                        raise
-                    output = str(error)
-                    worker_completed = False
+                else:
+                    try:
+                        output = task(guest, pointer, 12003)
+                        worker_completed = True
+                    except AssertionError as error:
+                        if "M8_JOB_FAILED" not in guest.log().split("M8_CPL3_CREATED")[-1]:
+                            raise
+                        output = str(error)
+                        worker_completed = False
                 report.update(original_setup_name=setup.name,
                               original_setup_sha256=hashlib.sha256(setup.read_bytes()).hexdigest(),
                               original_setup_worker_completed=worker_completed,
