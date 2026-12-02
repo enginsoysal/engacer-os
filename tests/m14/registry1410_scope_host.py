@@ -43,7 +43,6 @@ static private_space142 *spaces142[]={&a,&b};
 static unsigned length8(const char *s){return (unsigned)strlen(s);}
 static unsigned active_space142;
 static unsigned setup_scope;
-static unsigned setup_published_scope1412(void){return 0;}
 static unsigned setup_scope_active1412(void){return setup_scope;}
 #define W8_NAMED_OWNER (spaces142[active_space142]->named_owner1410)
 static int equal8(const char*a,const char*b){return !strcmp(a,b);}
