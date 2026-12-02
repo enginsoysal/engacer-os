@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "build_id": "f6d54c8b46abae62d2daf0587108dec9",
+  "source_commit": "48e82b3c909d4252483eacaffe61995eeaf6ded5",
+  "owned_fixture": "97132399dec548f8afc06b0433812e81",
+  "clone": {
+    "source_sha256": "2ab23f038017c925b9c4cbca97e9e88e733e1a88417455096a4b0c5fc1e14238",
+    "clone_sha256": "2ab23f038017c925b9c4cbca97e9e88e733e1a88417455096a4b0c5fc1e14238",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 15728640
+  },
+  "runs": [
+    "install-both",
+    "migrated-baseline",
+    "interrupt-update",
+    "update-a",
+    "update-cold",
+    "interrupt-repair",
+    "repair-a",
+    "interrupt-remove",
+    "repair-cold-remove-a",
+    "remove-cold"
+  ],
+  "qemu_target_disk_counters": {
+    "interrupt-update": {
+      "rd_bytes": 26333184,
+      "wr_bytes": 1654784,
+      "rd_operations": 6429,
+      "wr_operations": 404,
+      "flush_operations": 6
+    },
+    "update-a": {
+      "rd_bytes": 113438720,
+      "wr_bytes": 41033728,
+      "rd_operations": 27695,
+      "wr_operations": 10018,
+      "flush_operations": 334
+    },
+    "interrupt-repair": {
+      "rd_bytes": 14008320,
+      "wr_bytes": 1765376,
+      "rd_operations": 3420,
+      "wr_operations": 431,
+      "flush_operations": 5
+    },
+    "repair-a": {
+      "rd_bytes": 23515136,
+      "wr_bytes": 6242304,
+      "rd_operations": 5741,
+      "wr_operations": 1524,
+      "flush_operations": 18
+    },
+    "interrupt-remove": {
+      "rd_bytes": 12197888,
+      "wr_bytes": 626688,
+      "rd_operations": 2978,
+      "wr_operations": 153,
+      "flush_operations": 5
+    },
+    "remove-a": {
+      "rd_bytes": 152690688,
+      "wr_bytes": 53288960,
+      "rd_operations": 37278,
+      "wr_operations": 13010,
+      "flush_operations": 373
+    }
+  },
+  "worker_resources": {
+    "interrupt-update": {
+      "peak_owned_bytes": 8175616,
+      "scheduled_quanta": 61
+    },
+    "update-a": {
+      "peak_owned_bytes": 8335360,
+      "scheduled_quanta": 455
+    },
+    "interrupt-repair": {
+      "peak_owned_bytes": 8142848,
+      "scheduled_quanta": 33
+    },
+    "repair-a": {
+      "peak_owned_bytes": 8142848,
+      "scheduled_quanta": 91
+    },
+    "interrupt-remove": {
+      "peak_owned_bytes": 4173824,
+      "scheduled_quanta": 64
+    },
+    "remove-a": {
+      "peak_owned_bytes": 4218880,
+      "scheduled_quanta": 289
+    }
+  },
+  "staged_storage_at_interruption": {
+    "interrupt-update": {
+      "files": 1,
+      "logical_bytes": 1001472,
+      "allocated_bytes": 1003520
+    },
+    "interrupt-repair": {
+      "files": 1,
+      "logical_bytes": 1001472,
+      "allocated_bytes": 1003520
+    },
+    "interrupt-remove": {
+      "files": 0,
+      "logical_bytes": 0,
+      "allocated_bytes": 0
+    }
+  },
+  "update_sha256": "53e8755140d2063b679c6e6f05a2684d7044378a95d99621b69a3ca69e5ba858",
+  "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+  "observer_sha256": "b8368056d56c690109789c612b5391f4fdcbc4bcdfadc307ef5ba510105ff59c",
+  "migrated_values": 9,
+  "neighbor_sha256": "1b04f86b693c5a9a149846e928ca3e25b1e8d08edc227b9f14c6da3464b51530",
+  "neighbor_files": 241,
+  "iso_sha256": "82d6be7695edf533651b813a0a057cc26aa75c83cdd10c4cace36cffcbbea9a6"
+}
