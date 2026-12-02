@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "stage": "M14.12",
+  "qualification": "M14-STAGE12-VM-v1",
+  "build_id": "e05597b7c3a817dfa7255983c3fb2d7a",
+  "build_source_commit": "998fe66157f3644231901f4f02f6f53319c90d58",
+  "iso_sha256": "f07085b9323a72e1545fd106c46c2440f9757fec3f86ab62fd45caa148631f3d",
+  "vmware_zip_sha256": "43ba5c676e06d87a08067a6745f3fb481b9bb65fab9bd4f3b29f656f42be202b",
+  "evidence_sha256": {
+    "development/qemu-standalone-exe-candidate-boot.json": "16f393f23bebf345a111b8d9cda8eb37c121f98733cbd5211367ea7d032cb9f0",
+    "development/vm-standalone-exe-candidate-boot.json": "4d07e1279ac64229bef60c3f0339da0b9d99e145899a429bb793a630cdf81853",
+    "development/qemu-standard-standalone-exe-removal.json": "a20055d6f6b721a140af930c06036c27e6c2a8acde500f0f62d1ed8f98d7f8ab",
+    "development/qemu-standalone-exe-candidate-ab.json": "28d40fbbe528f29a4ab5c9f029baf40608b25a31af711f38a5630eac5aed4118",
+    "development/qemu-standalone-exe-candidate-migration.json": "8ba53b56f822a72b0f4bbe615e83eda4f0044bd77df5bc55b26dc351a56711c4",
+    "development/qemu-standalone-exe-candidate-repair.json": "5ae33a04e56fce7552bf8fa54597f8a5fa1e4d6a89bad39cb73a65b8c24a71c7"
+  },
+  "scope": [
+    "Exact standard ISO installation and two disk-only starts in QEMU and VMware",
+    "Original 7-Zip MSI installation and file manager in VMware",
+    "Original standalone x64 EXE installation, interrupted retry, cold activation and removal in QEMU",
+    "QEMU A/B private file and registry storage, interrupted legacy MSI migration and repair"
+  ],
+  "supporting_development_reports": [
+    "development/qemu-original-7zip-exe-update-recovery.json",
+    "development/qemu-standard-legacy-exe-migration.json"
+  ],
+  "limits": [
+    "This report qualifies the listed VM scenarios. The supporting reports use earlier candidate builds.",
+    "Physical USB boot and Secure Boot are unverified."
+  ]
+}
