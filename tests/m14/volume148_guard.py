@@ -1,13 +1,20 @@
 """Host execution of production volume mutation-policy boundaries, not native EXE-broker qualification."""
+import argparse
 import ctypes as C,hashlib,importlib.util,json,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools/build'))
 from m1 import pinned_tools,command
 spec=importlib.util.spec_from_file_location('volume148_types',ROOT/'tests/m11/volume_host.py');base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
 def main():
- out=ROOT/'build/m14-native/stage8/volume-guard-host';out.mkdir(parents=True,exist_ok=True);t=pinned_tools();source=ROOT/'kernel/storage/volume6.c'
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument('--framework-rollback',action='store_true')
+ args=parser.parse_args()
+ stage='stage12chain' if args.framework_rollback else 'stage8'
+ out=ROOT/'build/m14-native'/stage/'volume-guard-host';out.mkdir(parents=True,exist_ok=True);t=pinned_tools();source=ROOT/'kernel/storage/volume6.c'
  command([t['clang'],'--target=x86_64-pc-windows-msvc','-std=c17','-O2','-Wall','-Wextra','-Werror','-ffreestanding','-fno-builtin','-fno-stack-protector',*['-DENGINE_'+x for x in['M7','M8','M11','M14']],'-I',ROOT/'include','-c',source,'-o',out/'volume.obj'])
- names=['format','mount','mkdir','put','read','remove','rename','move_tree11','remove_tree11','overlay_tree1410','stream_begin','stream_append','stream_finish','stream_abort','set_guard148'];command([t['lld-link'],'/dll','/noentry','/nodefaultlib','/timestamp:0',*['/export:v6_'+x for x in names],out/'volume.obj','/out:'+str(out/'volume.dll')]);lib=C.CDLL(str(out/'volume.dll'));Volume=base.Volume;Entry=base.types.Entry;vp=C.POINTER(Volume)
+ names=['format','mount','mkdir','put','read','remove','rename','move_tree11','remove_tree11','overlay_tree1410','stream_begin','stream_append','stream_finish','stream_abort','set_guard148']
+ if args.framework_rollback:names.append('remove_trees1412')
+ command([t['lld-link'],'/dll','/noentry','/nodefaultlib','/timestamp:0',*['/export:v6_'+x for x in names],out/'volume.obj','/out:'+str(out/'volume.dll')]);lib=C.CDLL(str(out/'volume.dll'));Volume=base.Volume;Entry=base.types.Entry;vp=C.POINTER(Volume)
  for name in['format','mount','stream_finish','stream_abort']:getattr(lib,'v6_'+name).argtypes=[vp]
  lib.v6_stream_abort.restype=None
  for name in['mkdir','remove','remove_tree11']:getattr(lib,'v6_'+name).argtypes=[vp,C.c_char_p]
@@ -53,5 +60,20 @@ def main():
  assert bytes(record(b'/appA/state.bin'))==state and bytes(record(b'/appB/current.dll'))==neighbor
  assert not any(e.kind and e.path.startswith(b'/appA/stage') for e in volume.entries)
  checks.append('single durable staged replacement preserves unrelated application storage')
+ if args.framework_rollback:
+  lib.v6_remove_trees1412.argtypes=[vp,C.POINTER(C.c_char_p),C.c_uint]
+  assert lib.v6_mkdir(p,b'/appA/new-framework')==0
+  assert put(b'/appA/new-framework/private.dll')==0 and put(b'/appA/recovery.chain')==0
+  paths=(C.c_char_p*2)(b'/appA/new-framework',b'/appA/recovery.chain')
+  extra[0]=paths[1];active[0]=True
+  refused('denied batch removal leaves all roots and generation untouched',
+          lambda:lib.v6_remove_trees1412(p,paths,2))
+  extra[0]=None;active[0]=False
+  generation=volume.generation
+  assert lib.v6_remove_trees1412(p,paths,2)==0
+  assert volume.generation==generation+1 and lib.v6_mount(p)==0
+  assert not any(e.kind and (e.path==paths[1] or e.path.startswith(paths[0])) for e in volume.entries)
+  assert bytes(record(b'/appA/state.bin'))==state and bytes(record(b'/appB/current.dll'))==neighbor
+  checks.append('atomic framework and journal deletion preserves prior and neighboring app state')
  inputs=[source,ROOT/'include/engine/storage/volume6.h',Path(__file__)];report=dict(passed=True,scope=__doc__,checks=checks,guard_calls=len(calls),source_sha256={x.relative_to(ROOT).as_posix():hashlib.sha256(x.read_bytes()).hexdigest()for x in inputs});(out/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(passed=True,checks=checks),indent=2))
 if __name__=='__main__':main()

@@ -33,13 +33,20 @@ def current_notices14():
     return text
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,required=True,choices=range(1,16));args=parser.parse_args()
-    assert not (ROOT/f'evidence/M14/{args.stage}/publication-results.json').exists(),'Published media are immutable'
-    image=f'EngacerOS-M14STAGE{args.stage}'
-    meta=json.loads((ROOT/f'dist/m14stage{args.stage}-build-manifest.json').read_text(encoding='utf-8'))
-    assert meta['qualification_scope']==f'M14-STAGE{args.stage}-VM-v1'
+    import re
+    parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,required=True,choices=range(1,16));parser.add_argument('--image-revision');args=parser.parse_args()
+    stage_revision=f'stage{args.stage}'
+    revision=args.image_revision or stage_revision
+    if args.image_revision:
+        if len(revision)>16 or not re.fullmatch(stage_revision+r'[a-z][a-z0-9]*',revision):
+            parser.error('Choose an isolated revision of the selected M14 stage')
+    else:
+        assert not (ROOT/f'evidence/M14/{args.stage}/publication-results.json').exists(),'Published media are immutable'
+    image=f'EngacerOS-M14{revision.upper()}'
+    meta=json.loads((ROOT/f'dist/m14{revision}-build-manifest.json').read_text(encoding='utf-8'))
+    assert meta['qualification_scope']==f'M14-{revision.upper()}-VM-v1'
     iso=ROOT/'dist'/(image+'.iso');assert hashlib.sha256(iso.read_bytes()).hexdigest()==meta['artifacts'][iso.name]['sha256']
-    folder=ROOT/f'build/m14-native/starter/stage{args.stage}'/uuid.uuid4().hex;folder.mkdir(parents=True)
+    folder=ROOT/f'build/m14-native/starter/{revision}'/uuid.uuid4().hex;folder.mkdir(parents=True)
     tool=Path('C:/Program Files/VMware/VMware Workstation/vmware-vdiskmanager.exe')
     subprocess.run([str(tool),'-c','-s','20GB','-a','ide','-t','0',str(folder/'EngacerOS.vmdk')],capture_output=True,check=True,timeout=60,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     (folder/'EngacerOS.vmx').write_bytes(base.configuration(image).encode())
@@ -62,7 +69,7 @@ def main():
         assert check.read('EngacerOS/EngacerOS.vmx').decode()==base.configuration(image)
         assert hashlib.sha256(check.read('EngacerOS/'+iso.name)).hexdigest()==meta['artifacts'][iso.name]['sha256']
     report=dict(passed=True,archive=archive.name,sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),size=archive.stat().st_size,image=image,build_id=meta['build_id'],members=[p.name for p in sorted(folder.iterdir())],disk='new growable 20-GiB SATA; not preinstalled',firmware='UEFI, Secure Boot off',boot_order_forced=False,all_shipped_devices_enabled=True)
-    (ROOT/f'dist/m14stage{args.stage}-starter-manifest.json').write_bytes((json.dumps(report,indent=2)+'\n').encode())
+    (ROOT/f'dist/m14{revision}-starter-manifest.json').write_bytes((json.dumps(report,indent=2)+'\n').encode())
     print(json.dumps(report,indent=2))
 
 if __name__=='__main__':main()

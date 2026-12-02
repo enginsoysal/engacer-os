@@ -65,13 +65,17 @@ def original_window_tasks(g,out,stage):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,required=True);parser.add_argument('--inspect-input',action='store_true');parser.add_argument('--boot-only',action='store_true');args=parser.parse_args();stage=args.stage
+    parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,required=True);parser.add_argument('--inspect-input',action='store_true');parser.add_argument('--boot-only',action='store_true');parser.add_argument('--image-revision');args=parser.parse_args();stage=args.stage
     assert stage in (4, 10, 11, 12)
     if args.boot_only:assert stage==12
-    image=f'EngacerOS-M14STAGE{stage}';archive=ROOT/'dist'/(image+'-VMware.zip')
-    meta=json.loads((ROOT/f'dist/m14stage{stage}-build-manifest.json').read_text(encoding='utf-8'))
-    work=ROOT/f'build/m14-native/stage{stage}/vmware'/uuid.uuid4().hex;work.mkdir(parents=True)
-    out=ROOT/f'build/m14-native/stage{stage}/vmware-results';out.mkdir(parents=True,exist_ok=True)
+    stage_revision=f'stage{stage}'
+    revision=args.image_revision or stage_revision
+    if args.image_revision and (len(revision)>16 or not re.fullmatch(stage_revision+r'[a-z][a-z0-9]*',revision)):
+        parser.error('Choose an isolated revision of the selected M14 stage')
+    image=f'EngacerOS-M14{revision.upper()}';archive=ROOT/'dist'/(image+'-VMware.zip')
+    meta=json.loads((ROOT/f'dist/m14{revision}-build-manifest.json').read_text(encoding='utf-8'))
+    work=ROOT/f'build/m14-native/{revision}/vmware'/uuid.uuid4().hex;work.mkdir(parents=True)
+    out=ROOT/f'build/m14-native/{revision}/vmware-results';out.mkdir(parents=True,exist_ok=True)
     before=v.old.v.inventory()
     report=dict(passed=False,stage=f'M14.{stage}',build_id=meta['build_id'],iso_sha256=meta['artifacts'][image+'.iso']['sha256'],starter_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),checks=[])
     if args.boot_only:report['scope']='Development candidate install and boot regression without original Windows application test'
@@ -131,7 +135,7 @@ def main():
                         # never guest writes or a user VM, to explain this new Preview failure.
                         result=v.old.v.run('suspend',g.vmx,'hard');assert result.returncode==0,'Owned diagnostic suspend failed';g.owned=False
                         memories=list(g.folder.glob('*.vmem'));assert len(memories)==1
-                        mapping=(ROOT/f'dist/EngacerOS-M14STAGE{stage}-installed-kernel.map').read_text(encoding='utf-8')
+                        mapping=(ROOT/f'dist/EngacerOS-M14{revision.upper()}-installed-kernel.map').read_text(encoding='utf-8')
                         values={}
                         with memories[0].open('rb') as ram:
                             for name in ['saver_saved21','saver_phase21','activity21','legacy_held21','usb_held21','pointer_held21','legacy_pressed21','pause21','prefix21','control_modifier','shift','usb_modifiers11']:

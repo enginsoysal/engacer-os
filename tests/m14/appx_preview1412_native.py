@@ -106,6 +106,8 @@ def main():
     parser.add_argument("--framework-review", action="store_true")
     parser.add_argument("--framework-layout-refusal", action="store_true")
     parser.add_argument("--framework-install", action="store_true")
+    parser.add_argument("--chain-recovery", action="store_true",
+                        help="Verify disk-journal recovery on the isolated stage12chain image")
     parser.add_argument("--standalone-chain", action="store_true")
     parser.add_argument("--standalone-chain-repair", action="store_true")
     parser.add_argument("--standalone-chain-update", action="store_true")
@@ -177,16 +179,21 @@ def main():
         parser.error("--interrupt-update requires --update")
     if args.interrupt_install and (args.remove or args.repair or args.update):
         parser.error("--interrupt-install runs the recovery sequence separately")
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE12"),
-                             ("m14stage7", "m14stage12")]
+    if args.chain_recovery and not args.framework_install:
+        parser.error("--chain-recovery requires --framework-install")
+    revision = "stage12chain" if args.chain_recovery else "stage12"
+    stage = STAGE.with_name(revision)
+    image = "EngacerOS-M14" + revision.upper()
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", image),
+                             ("m14stage7", "m14" + revision)]
     sys.meta_path.insert(0, replay7.ReplayLoader())
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
     from fixture1 import library, types
 
-    baseline = json.loads((STAGE / "compact/results.json").read_bytes())
+    baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
-    disk_image = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage12-compact"
+    disk_image = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
                   / baseline["owned_fixture"] / "owned.img")
     work, disk, clone_proof = clone(ui, disk_image, "m1412-appx-preview")
     profile_pins = manifest["distribution"].get("msix_publishers", [])
@@ -1390,6 +1397,11 @@ $database.Commit()
             assert neighbor not in entries and neighbor_nested not in entries
             confirm_framework(guest, pointer, neighbor_root, dependent, "Engacer.DependentFramework")
             stop_after(guest, pointer, "M1412_FRAMEWORK_CHAIN_STEP")
+        if args.chain_recovery:
+            owner_code = neighbor_root.rsplit("/", 1)[-1]
+            journal = "/Data/Windows/InstallGenerations/" + owner_code + ".chain"
+            record = ui.s.s.document(disk, journal, 4096)
+            assert record[8:12] == (2).to_bytes(4, "little")
         published_prerequisite = ui.s.s.document(disk, neighbor + "/product.bin", 512 * 1024)
         assert ui.s.s.document(disk, neighbor + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == fixture.read_bytes()
         boot = ui.guest(work / "framework-chain-cold-retry", disk, media="installed",
@@ -1398,13 +1410,23 @@ $database.Commit()
         with boot as guest:
             pointer = open_windows_apps(guest)
             entries = f.entries(guest)
-            assert neighbor + "/product.bin" in entries and neighbor_nested not in entries
+            if args.chain_recovery:
+                assert "M1412_FRAMEWORK_RECOVERY_PASS" in guest.log()
+                assert neighbor not in entries and neighbor_nested not in entries
+                assert child + "/product.bin" in entries
+                assert not any(path.endswith(".chain") for path in entries)
+            else:
+                assert neighbor + "/product.bin" in entries and neighbor_nested not in entries
             confirm_framework(guest, pointer, neighbor_root, dependent, "Engacer.DependentFramework")
             marker = len(guest.log())
             task(guest, pointer, 12003, timeout=600)
-            assert guest.log()[marker:].count("M1412_FRAMEWORK_CHAIN_STEP") == 1
+            expected_steps = 2 if args.chain_recovery else 1
+            assert guest.log()[marker:].count("M1412_FRAMEWORK_CHAIN_STEP") == expected_steps
             assert neighbor_nested + "/product.bin" in f.entries(guest)
-        assert ui.s.s.document(disk, neighbor + "/product.bin", 512 * 1024) == published_prerequisite
+            if args.chain_recovery:
+                assert not any(path.endswith(".chain") for path in f.entries(guest))
+        if not args.chain_recovery:
+            assert ui.s.s.document(disk, neighbor + "/product.bin", 512 * 1024) == published_prerequisite
         assert ui.s.s.document(disk, neighbor_nested + "/Package/dependent.txt", 4096) == b"MSIX framework with a private prerequisite.\n"
         assert ui.s.s.document(disk, child + "/Package/framework.txt", 4096) == b"Engacer OS private framework fixture.\n"
         assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == fixture.read_bytes()
@@ -1556,7 +1578,8 @@ $database.Commit()
                       removed_parent_after_component_cleanup_and_neighbor_worked_after_restart=True,
                       nested_framework_used_prerequisite_installed_for_same_owner=True,
                       confirmed_framework_chain_installed_prerequisite_before_dependent_for_neighbor=True,
-                      interrupted_chain_cold_retry_reused_exact_published_prerequisite=True,
+                      interrupted_chain_cold_retry_reused_exact_published_prerequisite=not args.chain_recovery,
+                      interrupted_chain_rolled_back_and_cold_retry_reinstalled=args.chain_recovery,
                       refused_nested_framework_when_only_another_owner_had_prerequisite=True,
                       refused_removal_of_framework_required_by_sibling=True,
                       conflicting_sibling_framework_dll_refused_before_mutation=True,
@@ -1647,7 +1670,7 @@ $database.Commit()
         report["verified_complete_framework_graph_sha256"] = graph_receipt
         report["verified_framework_installation_order"] = graph_order
         report["omitted_graph_receipt_for_unresolved_dependencies"] = True
-    out = STAGE / ("appx-standalone-chain" if args.standalone_chain else "appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = stage / ("appx-standalone-chain" if args.standalone_chain else "appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     if args.framework_layout_refusal:
         out = STAGE / "appx-framework-layout-refusal"
     if args.standalone_chain_space:

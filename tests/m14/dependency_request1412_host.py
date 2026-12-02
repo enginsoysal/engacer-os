@@ -7,9 +7,11 @@ ROOT = Path(__file__).resolve().parents[2]
 source = (ROOT / "kernel/windows8/process.c").read_text()
 start = source.index("static unsigned component_target_parent1412(")
 end = source.index("\n#endif", start)
+bootstrap_start = source.index("static void bootstrap_record_path1412(", start, end)
+bootstrap_end = source.index("static void dependency_record_path1412(", bootstrap_start, end)
 
 files = (ROOT / "kernel/windows8/files143.inc").read_text()
-remove_start = files.index("static unsigned removable_bundle_tree1410(")
+remove_start = files.index("static unsigned removable_setup_tree1412(")
 remove_end = files.index("\n#endif", remove_start)
 
 fixture = r"""
@@ -86,7 +88,7 @@ static unsigned exact8(const char *path,uint64_t offset,void *out,unsigned bytes
     memcpy(out,disk,bytes);
     return V6_OK;
 }
-""" + source[start:end] + files[remove_start:remove_end] + r"""
+""" + source[start:bootstrap_start] + source[bootstrap_end:end] + files[remove_start:remove_end] + r"""
 int main(void){
     private_space142 app={.app_generation1410=1,.input={ROOT}};
     app.input.product_root=ROOT "/Dependencies/{23170F69-40C1-2702-2606-000001000001}";

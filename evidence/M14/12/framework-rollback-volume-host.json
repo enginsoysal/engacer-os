@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "scope": "Host execution of production volume mutation-policy boundaries, not native EXE-broker qualification.",
+  "checks": [
+    "write pinned image before I/O",
+    "delete pinned image",
+    "rename pinned source",
+    "replace pinned destination",
+    "move ancestor tree at commit",
+    "remove ancestor tree at commit",
+    "format before header writes",
+    "finish earlier stream after policy change",
+    "refused stream releases its reservation",
+    "unrelated writes remain allowed",
+    "released image can be removed",
+    "refuse staged publication before I/O",
+    "single durable staged replacement preserves unrelated application storage",
+    "denied batch removal leaves all roots and generation untouched",
+    "atomic framework and journal deletion preserves prior and neighboring app state"
+  ],
+  "guard_calls": 45,
+  "source_sha256": {
+    "kernel/storage/volume6.c": "81f2350110f9f616e511ea75c71dca077c5d5eae3f34f56d2450240fb6b8e482",
+    "include/engine/storage/volume6.h": "4947da3d659fcffb89241a1b046f3f5fb2bc59719e452614559721f5b0100e32",
+    "tests/m14/volume148_guard.py": "ef359edb48d312cfa67c7124e1d33803da545c9ee6e9863242af4fe1f2a8457f"
+  }
+}
