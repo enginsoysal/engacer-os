@@ -577,6 +577,14 @@ def main():
         owner_record = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
         assert owner_record[920:928] == registration[920:928]
         assert owner_record[928:966].decode() == root.rsplit("/", 1)[-1]
+        framework_dll = child + "/Package/EngacerFramework.dll"
+        expected_dll = ui.s.s.document(disk, framework_dll, 1024 * 1024)
+        volume = StoppedDisk(disk, library(["remove"]))
+        try:
+            assert volume.lib.v6_remove(__import__("ctypes").byref(volume.volume), framework_dll.encode()) == 0
+            assert volume.lib.v6_remove(__import__("ctypes").byref(volume.volume), download.encode()) == 0
+        finally:
+            volume.close()
         boot = ui.guest(work / "framework-cold-readback", disk, media="installed",
                         ready="M7_DESKTOP_READY", ram=128)
         ui.s.normal_boot(boot)
@@ -584,6 +592,11 @@ def main():
             assert child + "/product.bin" in f.entries(guest)
             assert "/Applications/Windows/" + code not in f.entries(guest)
             pointer = open_windows_apps(guest)
+            select_bundle(guest, pointer, root)
+            pointer.desktop(12305, True)
+            pointer.desktop(12200, True)
+            pointer.desktop(12302, True)
+            task(guest, pointer, 12003, timeout=600)
             entries = select_bundle(guest, pointer, root)
             pointer.desktop(12301, True)
             pointer.desktop(55000 + entries[root + "/Package"]["index"], True)
@@ -591,8 +604,29 @@ def main():
             pointer.desktop(55000 + entries[root + "/Package/FrameworkProbe.exe"]["index"], True)
             output = task(guest, pointer, 54011)
             assert "M1412_PRIVATE_FRAMEWORK_DLL_PASS" in output, output
+        assert ui.s.s.document(disk, framework_dll, 1024 * 1024) == expected_dll
+        assert ui.s.s.document(disk, child + "/product.bin", 512 * 1024) == owner_record
+        boot = ui.guest(work / "framework-remove", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = open_windows_apps(guest)
+            select_bundle(guest, pointer, root)
+            pointer.desktop(12305, True)
+            pointer.desktop(12200, True)
+            pointer.desktop(12002, True)
+            task(guest, pointer, 12003, timeout=600)
+        boot = ui.guest(work / "framework-cold-removal-check", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            entries = f.entries(guest)
+            assert root + "/product.bin" in entries
+            assert not any(path == child or path.startswith(child + "/") for path in entries)
+        assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
         report.update(framework_private_install=True, framework_owner_generation_verified=True,
                       framework_dll_loaded_from_private_package_after_restart=True,
+                      framework_repaired_from_private_cache_and_removed_after_restart=True,
                       framework_cached_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest())
     if args.bootstrap:
         record_path = root + "/.Engacer/BootstrapMsi.bin"

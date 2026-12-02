@@ -128,7 +128,7 @@ unsigned msir_remove_appx1412(msij147*j,unsigned*kept){
  if(!j||!kept||job8->command!=W8_REMOVE||!win_tx_validate147(j->data,j->bytes)||
     !msir_is_appx1412(j))return 87;
  const win_tx_header147*h=(const void*)j->data;
- if(h->links||h->registry||h->keys||h->dependency_owner[0]||
+ if(h->links||h->registry||h->keys||
     !win_tx_bound147(h,job8->product_root,job8->user_root,0))return 13;
  char pending[256],product[256];
  unsigned status=remove_path147(pending,job8->product_root,"/.EngacerMSI/transaction.bin");
