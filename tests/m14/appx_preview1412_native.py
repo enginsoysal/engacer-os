@@ -126,9 +126,11 @@ def main():
     parser.add_argument("--original-setup-install-probe", action="store_true")
     parser.add_argument("--original-setup-staged-probe", action="store_true")
     parser.add_argument("--original-setup-private-drive", action="store_true")
+    parser.add_argument("--original-setup-receipt", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    args.original_setup_private_drive |= args.original_setup_receipt
     args.original_setup_staged_probe |= args.original_setup_private_drive
     args.original_setup_install_probe |= args.original_setup_staged_probe
     args.original_setup_ui |= args.original_setup_install_probe
@@ -980,6 +982,40 @@ def main():
                 else:
                     task(guest, pointer, 12003, timeout=600)
                     assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
+        if args.original_setup_receipt:
+            registration = ui.s.s.document(disk, root + "/product.bin", 512 * 1024)
+            generation_bytes = registration[920:928]
+            user = b"/Users/Owner\0"
+            app_id = root.rsplit("/", 1)[-1].encode() + b"\0"
+            owner = hashlib.sha256(user + app_id + generation_bytes).hexdigest().encode()
+            source_digest = hashlib.sha256(setup.read_bytes()).digest()
+            stage_id = hashlib.sha256(owner + source_digest).hexdigest()[:32]
+            stage = root + "/.Engacer/Setup/" + stage_id
+            boot = ui.guest(work / "cold-setup-receipt", disk, media="installed",
+                            ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(boot)
+            with boot as guest:
+                staged_entries = f.entries(guest)
+                assert stage + "/review.bin" in staged_entries
+            raw = ui.s.s.document(disk, stage + "/review.bin", 4096)
+            magic, generation, drive_bytes, source, digest, files, registry = struct.unpack("<QQQ32s32sII", raw)
+            assert magic == 0x3150525554455345 and generation == int.from_bytes(generation_bytes, "little")
+            assert source == source_digest and files == len(report["original_setup_staged_files"])
+            assert registry == report["original_setup_private_registry_records"]
+            assert drive_bytes == sum(info["bytes"] for info in report["original_setup_staged_files"].values())
+            observed = hashlib.sha256()
+            for path, info in sorted(staged_entries.items(), key=lambda item: item[1]["index"]):
+                if not any(path == directory or path.startswith(directory + "/")
+                           for directory in (stage + "/Drive", stage + "/Registry")):
+                    continue
+                observed.update(path[len(stage):].encode() + b"\0")
+                observed.update(struct.pack("<IQ", info["kind"], info["size"]))
+                if info["kind"] == 1:
+                    payload = ui.s.s.document(disk, path, max(4096, info["size"]))
+                    observed.update(hashlib.sha256(payload).digest())
+            assert observed.digest() == digest
+            report["original_setup_cold_verified_staging_receipt"] = dict(
+                generation=generation, stage_digest_sha256=digest.hex(), files=files, registry_records=registry)
         if args.interrupt_repair:
             report["interrupted_repair_preserved_installed_state_and_cold_retry_launched"] = True
         if args.interrupt_remove:

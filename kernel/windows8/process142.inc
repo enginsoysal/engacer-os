@@ -138,10 +138,65 @@ static int64_t process_status142(uint64_t handle,uint64_t output,unsigned requir
  unsigned done=kind==1?!o->live:o->primary_done,code=kind==1?o->code:o->primary_code;if(output&&user8(output,&code,4,1))return -1;return done?0:259;
 }
 static int choose_space142(void){for(unsigned n=0;n<SPACES142;++n){unsigned slot=(space_cursor142+n)%SPACES142;if(!spaces142[slot])continue;active_space142=slot;reap_threads142();if(choose_thread142()){space_cursor142=(slot+1)%SPACES142;return 1;}}active_space142=0;return 0;}
+#ifdef ENGINE_M14
+typedef struct {
+ uint64_t magic,generation,drive_bytes;
+ uint8_t source_digest[32],stage_digest[32];
+ uint32_t drive_files,registry_files;
+} setup_receipt1412;
+static struct {char stage[256];setup_receipt1412 receipt;} setup_capture1412;
+
+static unsigned finish_setup_capture1412(void){
+ const char *stage=setup_capture1412.stage;
+ if(!stage[0])return V6_OK;
+ unsigned status=V6_OK;
+ setup_receipt1412 *receipt=&setup_capture1412.receipt;
+ char drive[256],registry[256],path[256];
+ copy8(drive,stage,sizeof(drive));copy8(registry,stage,sizeof(registry));copy8(path,stage,sizeof(path));
+ if(path_append143(drive,"/Drive",sizeof(drive))||path_append143(registry,"/Registry",sizeof(registry))||
+    path_append143(path,"/review.bin",sizeof(path)))status=V6_INVALID;
+ if(!status&&!root_info142->status&&find8(drive)){
+  engine_sha256_context hash;engine_sha256_init(&hash);
+  const unsigned length=length8(stage);
+  const v6_volume *volume=m6_volume();
+  for(unsigned i=0;i<V6_ENTRIES&&!status;++i){
+   const v6_entry *entry=volume->entries+i;
+   if(!entry->kind)continue;
+   unsigned in_drive=prefix8(entry->path,drive);
+   if(!in_drive&&!prefix8(entry->path,registry))continue;
+   const char *relative=entry->path+length;
+   engine_sha256_update(&hash,relative,length8(relative)+1);
+   engine_sha256_update(&hash,&entry->kind,sizeof(entry->kind));
+   engine_sha256_update(&hash,&entry->size,sizeof(entry->size));
+   if(entry->kind!=1)continue;
+   uint8_t digest[32];
+   status=hash_file8(entry->path,entry->size,digest);
+   if(status)break;
+   engine_sha256_update(&hash,digest,sizeof(digest));
+   if(in_drive){++receipt->drive_files;receipt->drive_bytes+=entry->size;}
+   else ++receipt->registry_files;
+  }
+  if(!status&&receipt->drive_files){
+   engine_sha256_final(&hash,receipt->stage_digest);
+   status=v6_put(m6_volume(),path,sizeof(*receipt),memory_source8,receipt);
+  }
+ }
+ setup_capture1412.stage[0]=0;
+ return status;
+}
+#endif
 static void finalize_group142(void){
  if(w8_pending())return;active_space142=0;if(!w8_tasks_alive()){timer_needed142=0;timer_claim142(1,0);}
 #ifdef ENGINE_M14
  if(root_terminal142&&advance_framework_chain1412(root_info142->status))return;
+ if(root_terminal142){
+  unsigned status=finish_setup_capture1412();
+  if(status&&!root_info142->status){
+   root_info142->status=status;root_terminal142=3;
+   copy8(root_end_message142,"The setup ended, but its staged output could not be verified.",sizeof(root_end_message142));
+   copy8(root_info142->message,root_end_message142,sizeof(root_info142->message));
+  }
+ }
 #endif
  if(root_terminal142){if(root_waiting142)copy8(root_info142->message,root_end_message142[0]?root_end_message142:"The main program and its child processes have finished.",sizeof(root_info142->message));root_info142->state=root_terminal142;serial_text(root_info142->status?"M8_JOB_FAILED code=":"M8_JOB_DONE code=");serial_hex(root_info142->status);serial_text("\n");++root_info142->revision;root_terminal142=0;}
 }
@@ -521,12 +576,21 @@ unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
   spaces142[0]->setup_id1412[2*i]=digits[setup_digest[i]>>4];
   spaces142[0]->setup_id1412[2*i+1]=digits[setup_digest[i]&15];
  }
+ char review[256];
+ setup_stage_root1412(setup_capture1412.stage);
+ copy8(review,setup_capture1412.stage,sizeof(review));
+ if(path_append143(review,"/review.bin",sizeof(review))||
+    (find8(review)&&v6_remove(m6_volume(),review))){
+  setup_capture1412.stage[0]=0;w8_cancel();return V6_IO;
+ }
+ setup_capture1412.receipt=(setup_receipt1412){.magic=UINT64_C(0x3150525554455345),.generation=ticket->generation};
+ memcpy(setup_capture1412.receipt.source_digest,digest,32);
  spaces142[0]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;
  copy8(input8.windows_root,header.alias,sizeof(input8.windows_root));
  copy8(input8.startup_directory,ticket->root,sizeof(input8.startup_directory));
  if(user8(W8_MAILBOX+offsetof(w8_mailbox,windows_root),input8.windows_root,sizeof(input8.windows_root),1)||
     user8(W8_MAILBOX+offsetof(w8_mailbox,startup_directory),input8.startup_directory,sizeof(input8.startup_directory),1)){
-  w8_cancel();return V6_INVALID;
+  setup_capture1412.stage[0]=0;w8_cancel();return V6_INVALID;
  }
  return V6_OK;
 }
@@ -653,6 +717,7 @@ unsigned w8_start_patch_apply1412(const char *source,const w8_install_target1412
 void w8_cancel(void){
 #ifdef ENGINE_M14
  cancel_framework_chain1412();
+ setup_capture1412.stage[0]=0;
 #endif
  if(!w8_pending())return;unsigned cleanup_failed=0,kept=0,damaged=0;
  for(unsigned slot=0;slot<SPACES142;++slot)if(foreground_space1411(slot)){active_space142=slot;cancel8=1;info8.state=3;info8.status=1223;unsigned cleanup=rollback8();if(cleanup==2)kept=1;else if(cleanup==3)damaged=1;else if(cleanup)cleanup_failed=1;end_space142(slot,1223);}
