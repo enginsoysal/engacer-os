@@ -35,11 +35,18 @@ def observer_port8():
         except OSError:continue
     raise RuntimeError('No free owned loopback observation port outside the outbound range')
 
-def original_window_tasks(g,out):
+def original_window_tasks(g,out,stage):
     # Real guest RFB only. No host application execution or desktop input.
     display=g.connect_display();display.key(0xffe9,True);display.press(0xffc1);display.key(0xffe9,False);time.sleep(.3)
-    v.key(g,0xffeb)
-    for char in 'windows apps':v.key(g,ord(char))
+    if stage==12:
+        for _ in range(2):v.key(g,0xff1b)
+        v.key(g,0xffeb)
+        v.shot(g,out,'windows-apps-launcher')
+        for char in 'windows':v.key(g,ord(char))
+        v.shot(g,out,'windows-apps-search')
+    else:
+        v.key(g,0xffeb)
+        for char in 'windows apps':v.key(g,ord(char))
     at=len(g.read());v.enter(g);g.wait('M7_WINDOW_OPEN app=0x0000000000000013',offset=at)
     width=display.width;left=(width-min(width-80,940))//2;x=left+24;y=35+62
     at=len(g.read());m.guest_click10(g,x+80,y+226+20);m.guest_click10(g,x+166+95,y+340+20)
@@ -144,7 +151,7 @@ def main():
                 time.sleep(.15)
             report['visible_preview_wake_observations']=observations
             report['checks'].append('Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control')
-            if not args.boot_only:report['original_window']=original_window_tasks(g,out)
+            if not args.boot_only:report['original_window']=original_window_tasks(g,out,stage)
             (out/'install.log').write_bytes(g.read().encode())
         report['checks'].append('Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP')
         report['checks'].append('Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input')
