@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "build_id": "f8f977bcd6a1bd96acd187d068178b7f",
+  "source_commit": "c4e58142754fe9eab1099a9d1c671b2f07586c73",
+  "iso_sha256": "cc2b2243d008b66d3c91dd63caad9172525aa73798919c7c2b0c228aec5bae19",
+  "clone": {
+    "source_sha256": "113f21f16255c5750de1d7f3f9032a20fe96d8a3cebfeb51853dac9ab71a60f1",
+    "clone_sha256": "113f21f16255c5750de1d7f3f9032a20fe96d8a3cebfeb51853dac9ab71a60f1",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "5beb8c50ddbffed5ed56498f708e28209c38a3d3f7713131f5078b3d1c65e8e5",
+    "changed.appx": "aa82fbdf5d046bb759b8cfddedf8368582a555a178318eb2ad484a7386197608",
+    "signed.msix": "d65eb8cff2607021b9c715612c41c86a58b7233722b8bc406067be4a9fa5f492",
+    "bad-signature.appx": "938f16a96f8fe45503407a8f335fedba68738e192c296c792832725f25df188d",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477",
+    "c9ca9e9ca35b2b5d62e37772cc35ccebad83676a4263a33ded6d4595b4b3cb36"
+  ],
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": true,
+  "framework_private_install": true,
+  "framework_owner_generation_verified": true,
+  "framework_dll_loaded_from_private_package_after_restart": true,
+  "framework_repaired_from_private_cache_and_removed_after_restart": true,
+  "framework_cached_sha256": "9d511f640d3523884da6a23d0887411f4e8eb8f5926dce7a7e9c2c8294bb356b"
+}
