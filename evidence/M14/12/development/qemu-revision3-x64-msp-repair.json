@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+  "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4",
+  "iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+  "clone": {
+    "source_sha256": "f51ea13cdbb4767e7064190ca5f9d0b98cf82c67d0813f55af47f47fc2c762a2",
+    "clone_sha256": "f51ea13cdbb4767e7064190ca5f9d0b98cf82c67d0813f55af47f47fc2c762a2",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 15728640
+  },
+  "fixture_sha256": {
+    "7z2606-x64.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "engacer-m1412-matching.msp": "9d052035e980a2c7199bc051b868dc8920121e5e625f5b680e4a3a29bd104357",
+    "engacer-m1412-unrelated.msp": "bb3021fc0ad90103114ae5e518e7e58ef0b3278797fc3058dd3125748846d4e4"
+  },
+  "review_kept_disk_entries": true,
+  "patch_matching_and_unrelated_unchanged": true,
+  "staged_patch_property_version": "26.7.0",
+  "staged_patch_tables": {
+    "Property": 1,
+    "File": 1,
+    "Media": 1,
+    "PatchPackage": 1
+  },
+  "embedded_patch_cabinet_members": 1,
+  "decoded_patch_cabinet_members": 1,
+  "verified_original_patch_targets": 1,
+  "prepared_patch_journal_replacements": 1,
+  "published_patch_payload_sha256": "ebed58d55d20d22d63dd9cceba6b4786e4a0527f09e568bd97eb98ccc7b1cd22",
+  "published_patch_cache_sha256": "9d052035e980a2c7199bc051b868dc8920121e5e625f5b680e4a3a29bd104357",
+  "repaired_patch_and_original_files_from_private_sources": true,
+  "product_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+  "cached_source_matches": true,
+  "registration_sha256": "416b1eb355157c32981b06db6d527aea6f08b550b11fcd1ee207916cf1ba2f4b"
+}
