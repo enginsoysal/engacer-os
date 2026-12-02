@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "build_id": "e05597b7c3a817dfa7255983c3fb2d7a",
+  "source_commit": "998fe66157f3644231901f4f02f6f53319c90d58",
+  "owned_fixture": "414729ca1927407294c744e94d5b24be",
+  "clone": {
+    "source_sha256": "6c1fe1fa18a39f0fe10683f8b9a51a954325b0997f75349dbab687dde2f5d998",
+    "clone_sha256": "6c1fe1fa18a39f0fe10683f8b9a51a954325b0997f75349dbab687dde2f5d998",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 15728640
+  },
+  "runs": [
+    "install-both",
+    "migrated-baseline",
+    "interrupt-update",
+    "update-a",
+    "update-cold",
+    "interrupt-repair",
+    "repair-a",
+    "interrupt-remove",
+    "repair-cold-remove-a",
+    "remove-cold"
+  ],
+  "qemu_target_disk_counters": {
+    "interrupt-update": {
+      "rd_bytes": 26402816,
+      "wr_bytes": 1654784,
+      "rd_operations": 6446,
+      "wr_operations": 404,
+      "flush_operations": 6
+    },
+    "update-a": {
+      "rd_bytes": 113442816,
+      "wr_bytes": 41033728,
+      "rd_operations": 27696,
+      "wr_operations": 10018,
+      "flush_operations": 334
+    },
+    "interrupt-repair": {
+      "rd_bytes": 13942784,
+      "wr_bytes": 1695744,
+      "rd_operations": 3404,
+      "wr_operations": 414,
+      "flush_operations": 5
+    },
+    "repair-a": {
+      "rd_bytes": 23515136,
+      "wr_bytes": 6242304,
+      "rd_operations": 5741,
+      "wr_operations": 1524,
+      "flush_operations": 18
+    },
+    "interrupt-remove": {
+      "rd_bytes": 12197888,
+      "wr_bytes": 626688,
+      "rd_operations": 2978,
+      "wr_operations": 153,
+      "flush_operations": 5
+    },
+    "remove-a": {
+      "rd_bytes": 152690688,
+      "wr_bytes": 53288960,
+      "rd_operations": 37278,
+      "wr_operations": 13010,
+      "flush_operations": 373
+    }
+  },
+  "update_sha256": "1eb07303bcbecaab4b55f1c105927eb3399329a34ff3b337289224c73a25f98a",
+  "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+  "observer_sha256": "b8e401dfe8d7131c28e86a63956cafddd26c42bdb1a6027a2856b382f0303934",
+  "migrated_values": 9,
+  "neighbor_sha256": "825062734ff3c7b7f345f9c3bc8e4f2e833e6244da741f4a8385c253fe9d4595",
+  "neighbor_files": 241
+}
