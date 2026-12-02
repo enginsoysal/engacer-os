@@ -10,7 +10,12 @@ import sys
 import time
 import replay7
 
-replay7.REPLACEMENTS.append(("EngacerOS-M14STAGE2", "EngacerOS-M14STAGE11"))
+REVISION = "stage12final" if "--stage12final" in sys.argv else "stage11"
+ARTIFACT = "EngacerOS-M14" + REVISION.upper()
+replay7.REPLACEMENTS.append(("EngacerOS-M14STAGE2", ARTIFACT))
+if REVISION == "stage12final":
+    replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", ARTIFACT),
+                                 ("m14stage7", "m14" + REVISION)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
 from inspect_native2 import ROOT, StoppedDisk, c, check, clone, f, library, output, t, ui
 
@@ -213,7 +218,7 @@ def provision_modern_runtime(volume, root, payload, version, crt):
 
 
 def main():
-    stage = ROOT / "build/m14-native/stage11"
+    stage = ROOT / "build/m14-native" / REVISION
     out = stage / "clr-fixture"
     out.mkdir(parents=True, exist_ok=True)
     fixture = out / "Managed.exe"
@@ -231,7 +236,7 @@ def main():
     meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
     baseline = json.loads((stage / "compact/results.json").read_text(encoding="utf-8"))
     assert baseline["passed"] and baseline["build_id"] == meta["build_id"]
-    original = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage11-compact"
+    original = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{REVISION}-compact"
                 / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, original, "m1411-managed")
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
@@ -715,7 +720,7 @@ def main():
             pair["app_b_service_after_removal_and_reboot"] = run_service(guest, pointer, second, True)
 
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],
-              "iso_sha256": meta["artifacts"]["EngacerOS-M14STAGE11.iso"]["sha256"],
+              "iso_sha256": meta["artifacts"][ARTIFACT + ".iso"]["sha256"],
               "observer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "fixture_sha256": hashlib.sha256(data).hexdigest(), "windows_exit_status": 37,
               "inspection": inspection,
