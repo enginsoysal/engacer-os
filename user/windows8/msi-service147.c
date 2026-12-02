@@ -610,6 +610,16 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  progress8(100,message);
  return 0;
 }
+static unsigned bootstrap_declared1412(const char *declared,const char *name,unsigned length){
+ while(*declared){
+  unsigned count=0;
+  while(declared[count]&&declared[count]!=';')++count;
+  if(count==length&&!memcmp(declared,name,length))return 1;
+  declared+=count;
+  if(*declared)++declared;
+ }
+ return 0;
+}
 static unsigned bootstrap_properties1412(msip_session147 *properties){
  if(!equal8(job8->arguments,W8_BOOTSTRAP_ARGS1412))return 0;
  const char *entry=job8->arguments+sizeof(W8_BOOTSTRAP_ARGS1412);
@@ -626,7 +636,21 @@ static unsigned bootstrap_properties1412(msip_session147 *properties){
     value=value*10+digit;
    }
    if(msip_set147(properties,"INSTALLLEVEL",entry+13))return 87;
-  }else return 50;
+  }else{
+   unsigned name_length=0;
+   while(entry[name_length]&&entry[name_length]!='=')++name_length;
+   if(!name_length||name_length>=73||entry[name_length]!='='||
+      !bootstrap_declared1412(msip_get147(properties,"SecureCustomProperties"),entry,name_length))
+    return 50;
+   char name[73];
+   memcpy(name,entry,name_length);
+   name[name_length]=0;
+   static const char *const managed[]={"ALLUSERS","ADDLOCAL","ADDSOURCE","ADVERTISE",
+    "REMOVE","REINSTALL","REINSTALLMODE","REBOOT","ACTION","TARGETDIR","ROOTDRIVE"};
+   for(unsigned i=0;i<sizeof(managed)/sizeof(managed[0]);++i)
+    if(equal8(name,managed[i]))return 50;
+   if(msip_set147(properties,name,entry+name_length+1))return 87;
+  }
  }
  return 0;
 }
