@@ -143,6 +143,7 @@ typedef struct {
  uint64_t magic,generation,drive_bytes;
  uint8_t source_digest[32],stage_digest[32];
  uint32_t drive_files,registry_files;
+ uint8_t identity_digest[32];
 } setup_receipt1412;
 static struct {
  char stage[256],source[256];
@@ -164,10 +165,11 @@ static void setup_key1412(char out[33],const char owner[65],const uint8_t digest
  }
  out[32]=0;
 }
-static unsigned published_setup_path1412(const char *source,const char *root,const char *user,char key[33]){
+static unsigned published_setup_path1412(const char *source,const char *root,const char *user,
+                                         char key[33],setup_receipt1412 *receipt){
  static const char prefix[]="/.Engacer/Setup/";
  const unsigned n=length8(root);
- if(!win_product_root147(root)||!prefix8(source,root)||length8(source)<n+sizeof(prefix)-1||
+ if(!win_product_root147(root)||length8(source)<n+sizeof(prefix)-1||!prefix8(source,root)||
     memcmp(source+n,prefix,sizeof(prefix)-1))return 0;
  const char *id=source+n+sizeof(prefix)-1;
  if(length8(id)<32)return 0;
@@ -177,20 +179,22 @@ static unsigned published_setup_path1412(const char *source,const char *root,con
  path[(unsigned)(id-source)+32]=0;
  if(path_append143(path,"/review.bin",sizeof(path)))return 0;
  const v6_entry *entry=find8(path);
- setup_receipt1412 receipt;
+ const unsigned legacy=offsetof(setup_receipt1412,identity_digest);
  uint64_t generation;
- if(!entry||entry->kind!=1||entry->size!=sizeof(receipt)||v6_verify(m6_volume(),path)||
-    exact8(path,0,&receipt,sizeof(receipt))||receipt.magic!=UINT64_C(0x3150525554455345)||
-    !receipt.drive_files||app_generation1410(root,0,&generation)||!generation||
-    receipt.generation!=generation)return 0;
+ if(!entry||entry->kind!=1||(entry->size!=legacy&&entry->size!=sizeof(*receipt))||
+    v6_verify(m6_volume(),path)||exact8(path,0,receipt,(unsigned)entry->size)||
+    receipt->magic!=UINT64_C(0x3150525554455345)||!receipt->drive_files||
+    app_generation1410(root,0,&generation)||!generation||receipt->generation!=generation)return 0;
+ if(entry->size==legacy)memcpy(receipt->identity_digest,receipt->source_digest,32);
  char owner[65];
  hash_app_owner1412(owner,root+sizeof(WIN_PRODUCT_BASE147)-1,user,generation);
- setup_key1412(key,owner,receipt.source_digest);
+ setup_key1412(key,owner,receipt->identity_digest);
  return !memcmp(id,key,32);
 }
 unsigned w8_published_setup_path1412(const char *source,const char *root,const char *user){
  char key[33];
- return published_setup_path1412(source,root,user,key);
+ setup_receipt1412 receipt;
+ return published_setup_path1412(source,root,user,key,&receipt);
 }
 static unsigned setup_source_read1412(void *context,uint64_t offset,void *out,unsigned bytes){
  return exact8(context,offset,out,bytes);
@@ -237,7 +241,9 @@ static unsigned finish_setup_capture1412(void){
    uint8_t digest[32];
    if(!status)status=hash_file8(cache,bytes,digest);
    if(!status&&memcmp(digest,receipt->source_digest,sizeof(digest)))status=V6_INVALID;
-   if(!status)status=v6_put(m6_volume(),path,sizeof(*receipt),memory_source8,receipt);
+   unsigned record_bytes=memcmp(receipt->identity_digest,receipt->source_digest,32)?
+                         sizeof(*receipt):offsetof(setup_receipt1412,identity_digest);
+   if(!status)status=v6_put(m6_volume(),path,record_bytes,memory_source8,receipt);
    if(!status){
     char published[256];
     copy8(published,stage,sizeof(published));
@@ -582,7 +588,8 @@ unsigned w8_start_app1410(const char *source,const char *root,const char *user,c
     equal8(source,root)||bundle_installer_path1412(source)||!win_tx_alias147(alias))return V6_INVALID;
  char key[33];
  unsigned published=bundle_control_path1410(source);
- if(published&&(!published_setup_path1412(source,root,user,key)||
+ setup_receipt1412 receipt;
+ if(published&&(!published_setup_path1412(source,root,user,key,&receipt)||
     length8(source)<=length8(root)+sizeof("/.Engacer/Setup/")-1+32+sizeof("/Drive/")-1))return V6_INVALID;
  unsigned status=w8_start(W8_RUN,source,root,user,"");
  if(status)return status;
@@ -622,7 +629,7 @@ static unsigned bootstrap_job1412(const w8_bootstrap_msi1412 *record){
  return V6_OK;
 }
 static unsigned start_setup1412(const char *source,const uint8_t digest[32],
-                               const w8_install_target1412 *ticket){
+                               const uint8_t identity_digest[32],const w8_install_target1412 *ticket){
  if(!w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
  if(w8_pending())return V6_BUSY;
  const v6_entry *image=find8(source);
@@ -643,7 +650,7 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
  if(status)return status;
  /* Scope the persisted staging area to the reviewed bytes and the app's
   * owning profile and installation generation. */
- setup_key1412(spaces142[0]->setup_id1412,spaces142[0]->named_owner1410,digest);
+ setup_key1412(spaces142[0]->setup_id1412,spaces142[0]->named_owner1410,identity_digest);
  setup_stage_root1412(setup_capture1412.stage);
  /* Clear only an interrupted attempt. Keep the last published tree. */
  if(find8(setup_capture1412.stage)){
@@ -656,6 +663,7 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
  setup_capture1412.child_status=0;
  setup_capture1412.receipt=(setup_receipt1412){.magic=UINT64_C(0x3150525554455345),.generation=ticket->generation};
  memcpy(setup_capture1412.receipt.source_digest,digest,32);
+ memcpy(setup_capture1412.receipt.identity_digest,identity_digest,32);
  spaces142[0]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;
  copy8(input8.windows_root,header.alias,sizeof(input8.windows_root));
  copy8(input8.startup_directory,ticket->root,sizeof(input8.startup_directory));
@@ -668,22 +676,20 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
 unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
                               const w8_install_target1412 *ticket){
  if(!source||!digest||!ticket||!prefix8(source,ticket->user))return V6_NOTFOUND;
- return start_setup1412(source,digest,ticket);
+ return start_setup1412(source,digest,digest,ticket);
 }
 unsigned w8_repair_published_setup1412(const char *stage,const char *root,const char *user){
+ char key[33];
+ setup_receipt1412 receipt;
  if(!stage||!root||!user||length8(stage)!=length8(root)+sizeof("/.Engacer/Setup/")-1+32||
-    !w8_published_setup_path1412(stage,root,user))return V6_NOTFOUND;
+    !published_setup_path1412(stage,root,user,key,&receipt))return V6_NOTFOUND;
  w8_install_target1412 ticket;
  unsigned status=w8_capture_install_target1412(W8_INSTALL,root,user,&ticket);
  if(status)return status;
  char path[256];
  copy8(path,stage,sizeof(path));
- if(path_append143(path,"/review.bin",sizeof(path)))return V6_INVALID;
- setup_receipt1412 receipt;
- if(exact8(path,0,&receipt,sizeof(receipt)))return V6_IO;
- copy8(path,stage,sizeof(path));
  if(path_append143(path,"/source.exe",sizeof(path)))return V6_INVALID;
- return start_setup1412(path,receipt.source_digest,&ticket);
+ return start_setup1412(path,receipt.source_digest,receipt.identity_digest,&ticket);
 }
 unsigned w8_start_bootstrap_review1412(const char *root,const char *user,
                                         w8_install_target1412 *ticket,char source[256]){
