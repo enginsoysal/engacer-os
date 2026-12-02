@@ -62,11 +62,22 @@ static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
    if(!win_pe32_mapped1410(image,lookup,4)||!win_pe32_mapped1410(image,iat,4)||
       user8(W8_PE32_IMAGE1410+lookup,&entry,sizeof(entry),0))return 1;
    if(!entry){end=1;break;}
-   if(entry&0x80000000u||entry>image->bytes-2)return 1;
+   if(entry&0x80000000u){
+    if(entry&0x7fff0000u)return 1;
+    serial_text("M1410_PE32_UNSUPPORTED_ORDINAL library=");serial_text(library);
+    serial_text(" ordinal=");serial_hex(entry&0xffffu);serial_text("\n");
+    return 1;
+   }
+   if(entry>image->bytes-2)return 1;
    char name[160];
    if(pe32_string1410(image,entry+2,name,sizeof(name)))return 1;
    uint32_t target=pe32_find_api1410(library,name);
-   if(!target||user8(W8_PE32_IMAGE1410+iat,&target,sizeof(target),1))return 1;
+   if(!target){
+    serial_text("M1410_PE32_UNSUPPORTED_IMPORT library=");serial_text(library);
+    serial_text(" symbol=");serial_text(name);serial_text("\n");
+    return 1;
+   }
+   if(user8(W8_PE32_IMAGE1410+iat,&target,sizeof(target),1))return 1;
    lookup+=4;iat+=4;
   }
   if(!end)return 1;
