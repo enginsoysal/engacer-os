@@ -535,11 +535,25 @@ def main():
         report.update(installed_bundle=root, native_executable_sha256=hashlib.sha256(native).hexdigest(),
                       cold_private_cache_matches=True, launched_x64_after_cold_restart=not (args.bootstrap or args.original_setup))
     if args.framework_install:
-        fixture = ROOT / "tests/m14/fixtures/msix-owner-framework.msix"
+        fixture = ROOT / "tests/m14/fixtures/msix-owner-framework-dll.msix"
+        libraries = []
+        for dll, exports in (("EngacerFramework", "FrameworkValue"), ("kernel32", "GetStdHandle\nWriteFile\nExitProcess")):
+            definition = work / (dll + ".def")
+            definition.write_text(f"LIBRARY {dll}.dll\nEXPORTS\n{exports}\n")
+            library_path = work / (dll + ".lib")
+            subprocess.run(["lld-link", "/lib", "/machine:x64", "/def:" + str(definition),
+                            "/out:" + str(library_path)], check=True)
+            libraries.append(str(library_path))
+        probe = work / "FrameworkProbe.exe"
+        subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-fuse-ld=lld", "-nostdlib",
+                        "-Wl,/entry:entry,/subsystem:console,/base:0x111000000,/fixed",
+                        str(Path(__file__).with_name("framework1412_probe.c")), *libraries,
+                        "-o", str(probe)], check=True)
         download = "/Users/Owner/Downloads/" + fixture.name
         volume = StoppedDisk(disk, library())
         try:
             volume.put(download, fixture.read_bytes())
+            volume.put(root + "/Package/FrameworkProbe.exe", probe.read_bytes())
         finally:
             volume.close()
         identity = bytearray(hashlib.sha256(
@@ -569,7 +583,16 @@ def main():
         with boot as guest:
             assert child + "/product.bin" in f.entries(guest)
             assert "/Applications/Windows/" + code not in f.entries(guest)
+            pointer = open_windows_apps(guest)
+            entries = select_bundle(guest, pointer, root)
+            pointer.desktop(12301, True)
+            pointer.desktop(55000 + entries[root + "/Package"]["index"], True)
+            pointer.desktop(54011, True)
+            pointer.desktop(55000 + entries[root + "/Package/FrameworkProbe.exe"]["index"], True)
+            output = task(guest, pointer, 54011)
+            assert "M1412_PRIVATE_FRAMEWORK_DLL_PASS" in output, output
         report.update(framework_private_install=True, framework_owner_generation_verified=True,
+                      framework_dll_loaded_from_private_package_after_restart=True,
                       framework_cached_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest())
     if args.bootstrap:
         record_path = root + "/.Engacer/BootstrapMsi.bin"

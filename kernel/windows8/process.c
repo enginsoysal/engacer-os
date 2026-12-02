@@ -895,6 +895,24 @@ static int64_t virtual_lock1411(uint64_t base,uint64_t bytes,unsigned unlock){
  return 0;
 }
 #ifdef ENGINE_M14
+static unsigned framework_library1412(const char *journal,const win_tx_header147 *header,
+                                      const v6_entry *entry,const char *relative){
+ const unsigned stride=sizeof(win_tx_record147)+sizeof(win_tx_file147);
+ if(header->records!=header->files||header->bytes!=sizeof(*header)+header->files*stride)return 0;
+ unsigned cache=0,owned=0;
+ uint8_t expected[32];
+ for(unsigned at=sizeof(*header);at<header->bytes;at+=stride){
+  win_tx_file147 file;
+  if(!appx_record1412(journal,header,at,&file))return 0;
+  if(file.flags==WIN_TX_APPX_CACHE1412)++cache;
+  else if(equal8(file.path,relative)&&file.bytes==entry->size){
+   ++owned;memcpy(expected,file.sha,sizeof(expected));
+  }
+ }
+ if(cache!=1||owned!=1)return 0;
+ uint8_t actual[32];
+ return !hash_file8(entry->path,entry->size,actual)&&!memcmp(expected,actual,32);
+}
 /* Resolve a DLL only from a published package inside this app's bundle. */
 static int64_t dependency_library1412(uint64_t address,uint64_t output){
  const private_space142 *space=spaces142[active_space142];
@@ -910,8 +928,12 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output){
  for(unsigned i=0;i<V6_ENTRIES;++i){
   const v6_entry *entry=volume->entries+i;
   if(entry->kind!=1||length8(entry->path)<=root_bytes||entry->path[root_bytes]!='/'||
-     memcmp(entry->path,owner,owner_bytes)||memcmp(entry->path+owner_bytes,WIN_COMPONENT_DIR1412,dir_bytes)||
-     !win_tx_equal147(entry->path+root_bytes+1,name))continue;
+     memcmp(entry->path,owner,owner_bytes)||memcmp(entry->path+owner_bytes,WIN_COMPONENT_DIR1412,dir_bytes))continue;
+  const char *relative=entry->path+root_bytes+1;
+  const unsigned framework_prefix=sizeof("Package/")-1;
+  unsigned framework=!memcmp(relative,"Package/",framework_prefix)&&
+                     win_tx_equal147(relative+framework_prefix,name);
+  if(!framework&&!win_tx_equal147(relative,name))continue;
   char root[256],journal[256],app[39];
   memcpy(root,entry->path,root_bytes);root[root_bytes]=0;
   if(!win_component_owner1412(root,app,0))continue;
@@ -922,6 +944,7 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output){
      exact8(journal,0,&header,sizeof(header))||!win_tx_header_shape147(&header,(unsigned)record->size)||
      !win_tx_bound147(&header,root,input8.user_root,0)||
      !win_tx_generation147(&header,space->app_generation1410)||v6_verify(m6_volume(),journal))continue;
+  if(framework&&!framework_library1412(journal,&header,entry,relative))continue;
   if(selected)return -183;
   selected=entry->path;
  }
