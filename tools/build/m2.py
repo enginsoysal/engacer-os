@@ -158,7 +158,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         if kind=='user':flags=flags+['-mcmodel=large']
         if m14 and m5_live and path.as_posix() in ('kernel/windows8/process.c','kernel/desktop/session.c'):
             # Size-optimize setup media below the reserved UEFI NVS boundary.
-            flags=flags+['-Os']
+            flags=flags+['-Oz' if path.as_posix()=='kernel/windows8/process.c' else '-Os']
         command([tools['clang'],'--target='+target,*flags,'-c',path.as_posix(),'-o',obj]);return obj
     user=[compile_file('user/probe.c','user')]
     if milestone in ('M3','M4','M45','M5'):user.append(compile_file('user/m3.c','user'))
