@@ -641,10 +641,12 @@ static void appx_review_framework1412(const char *package,const appx_identity141
  size_t largest,map_bytes,signature_bytes;
  const char *result="invalid package";
  int signature=-1;
+ appx_identity1412 candidate;
+ uint8_t digest[32];
+ uint64_t file_bytes=0;
  appx_dependencies1412 manifest;
  if(!appx_buffers1412(source,bytes,&largest,&map_bytes,&signature_bytes)){
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
-  appx_identity1412 candidate;
   if(map&&payload&&appx_verify_dependencies1412(source,bytes,map,map_bytes,payload,largest,&candidate,&manifest)){
    if(appx_framework_matches1412(requirement,&candidate,&manifest)){
     signature=appx_trust1412(source,bytes,&candidate,payload,largest,signature_bytes);
@@ -652,11 +654,8 @@ static void appx_review_framework1412(const char *package,const appx_identity141
            signature<0?"identity matches but signature verification failed":
                        "identity matches but publisher is not trusted";
     if(signature==2){
-     graph->selected[graph->count++]=candidate;
-     uint8_t digest[32];
      engine_sha256(source,bytes,digest);
-     if(!engine_sha256_update(&graph->receipt,digest,sizeof(digest)))graph->blocked=1;
-     graph->file_bytes+=framework_file_bytes1412(source,bytes);
+     file_bytes=framework_file_bytes1412(source,bytes);
     }
    }else result="framework identity or minimum version does not match";
   }
@@ -671,6 +670,11 @@ static void appx_review_framework1412(const char *package,const appx_identity141
  if(signature>=0)
   for(unsigned i=0;i<manifest.count&&graph->visits<=APPX_GRAPH_LIMIT1412;++i)
    appx_review_framework1412(path,manifest.packages+i,graph,depth+1);
+ if(signature==2){
+  graph->selected[graph->count++]=candidate;
+  if(!engine_sha256_update(&graph->receipt,digest,sizeof(digest)))graph->blocked=1;
+  graph->file_bytes+=file_bytes;
+ }
 }
 static unsigned installed_framework_manifest1412(const char *root,const msij147 *journal,
                                                   appx_identity1412 *identity,appx_dependencies1412 *manifest){
@@ -878,6 +882,10 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
    print8(graph.blocked?"MSIX framework graph has unresolved requirements.\n":
                         "All reviewed local framework candidates match and are trusted.\n");
    if(!graph.blocked){
+    print8("Verified framework installation order:\n");
+    for(unsigned i=0;i<graph.count;++i){
+     print8("  ");print8(graph.selected[i].name);print8("\n");
+    }
     uint8_t receipt[32];
     if(engine_sha256_final(&graph.receipt,receipt)){
      static const char hex[]="0123456789abcdef";
