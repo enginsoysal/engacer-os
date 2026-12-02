@@ -577,12 +577,36 @@ def main():
         owner_record = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
         assert owner_record[920:928] == registration[920:928]
         assert owner_record[928:966].decode() == root.rsplit("/", 1)[-1]
+        update = ROOT / "tests/m14/fixtures/msix-owner-framework-update.msix"
+        update_download = "/Users/Owner/Downloads/" + update.name
+        volume = StoppedDisk(disk, library())
+        try:
+            volume.put(update_download, update.read_bytes())
+        finally:
+            volume.close()
+        boot = ui.guest(work / "framework-update", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = open_windows_apps(guest)
+            select_bundle(guest, pointer, root)
+            pointer.desktop(12305, True)
+            pointer.desktop(12200, True)
+            review_package(guest, pointer, update, "M8_JOB_DONE", "Reviewed x64 package: Engacer.OwnerFramework.")
+            pointer.desktop(12303, True)
+            task(guest, pointer, 12003, timeout=600)
+        assert ui.s.s.document(disk, child + "/Package/framework.txt", 4096) == b"Engacer OS updated private framework fixture.\n"
+        assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == update.read_bytes()
+        updated_record = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
+        assert updated_record[920:966] == owner_record[920:966]
+        assert updated_record != owner_record and b"1.1.0.0\0" in updated_record
         framework_dll = child + "/Package/EngacerFramework.dll"
         expected_dll = ui.s.s.document(disk, framework_dll, 1024 * 1024)
         volume = StoppedDisk(disk, library(["remove"]))
         try:
             assert volume.lib.v6_remove(__import__("ctypes").byref(volume.volume), framework_dll.encode()) == 0
             assert volume.lib.v6_remove(__import__("ctypes").byref(volume.volume), download.encode()) == 0
+            assert volume.lib.v6_remove(__import__("ctypes").byref(volume.volume), update_download.encode()) == 0
         finally:
             volume.close()
         boot = ui.guest(work / "framework-cold-readback", disk, media="installed",
@@ -605,7 +629,7 @@ def main():
             output = task(guest, pointer, 54011)
             assert "M1412_PRIVATE_FRAMEWORK_DLL_PASS" in output, output
         assert ui.s.s.document(disk, framework_dll, 1024 * 1024) == expected_dll
-        assert ui.s.s.document(disk, child + "/product.bin", 512 * 1024) == owner_record
+        assert ui.s.s.document(disk, child + "/product.bin", 512 * 1024) == updated_record
         boot = ui.guest(work / "framework-remove", disk, media="installed",
                         ready="M7_DESKTOP_READY", ram=128)
         ui.s.normal_boot(boot)
@@ -627,7 +651,8 @@ def main():
         report.update(framework_private_install=True, framework_owner_generation_verified=True,
                       framework_dll_loaded_from_private_package_after_restart=True,
                       framework_repaired_from_private_cache_and_removed_after_restart=True,
-                      framework_cached_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest())
+                      framework_update_kept_owner_and_generation=True,
+                      framework_cached_sha256=hashlib.sha256(update.read_bytes()).hexdigest())
     if args.bootstrap:
         record_path = root + "/.Engacer/BootstrapMsi.bin"
         record = ui.s.s.document(disk, record_path, 4096)
