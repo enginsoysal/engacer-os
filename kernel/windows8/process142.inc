@@ -954,7 +954,7 @@ unsigned w8_start_patch_apply1412(const char *source,const w8_install_target1412
 void w8_cancel(void){
 #ifdef ENGINE_M14
  cancel_framework_chain1412();
- setup_capture1412.stage[0]=0;
+ /* Finalization discards captured setup files after the foreground exits. */
 #endif
  if(!w8_pending())return;unsigned cleanup_failed=0,kept=0,damaged=0;
  for(unsigned slot=0;slot<SPACES142;++slot)if(foreground_space1411(slot)){active_space142=slot;cancel8=1;info8.state=3;info8.status=1223;unsigned cleanup=rollback8();if(cleanup==2)kept=1;else if(cleanup==3)damaged=1;else if(cleanup)cleanup_failed=1;end_space142(slot,1223);}
