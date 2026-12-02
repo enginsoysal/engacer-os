@@ -919,8 +919,9 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output,unsigned 
  if(!space->app_generation1410)return -5;
  char component_owner[39];
  if(checking_conflict){
-  if((input8.command!=W8_INSTALL&&input8.command!=W8_UPDATE1410)||!installer_authority147()||
-     !win_component_owner1412(input8.product_root,component_owner,0))return -5;
+  unsigned allowed=input8.command==W8_INSTALL?installer_authority147():
+                   input8.command==W8_UPDATE1410&&maintenance_authority1410();
+  if(!allowed||!win_component_owner1412(input8.product_root,component_owner,0))return -5;
  }else if(input8.command!=W8_RUN||installer_authority147())return -5;
  char name[64],owner[256];
  if(string8(address,name,sizeof(name))||!win_tx_relative147(name,'/')||

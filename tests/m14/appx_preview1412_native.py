@@ -581,10 +581,25 @@ def main():
         download = "/Users/Owner/Downloads/" + fixture.name
         neighbor_msi = ROOT / "third_party/7zip/7z2606-x64.msi"
         neighbor_root = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
+        collision_msi = work / "duplicate-dll.msi"
+        shutil.copyfile(neighbor_msi, collision_msi)
+        editor = work / "rename-installer-file.ps1"
+        editor.write_text('''param([string]$Package)
+$ErrorActionPreference = 'Stop'
+$installer = New-Object -ComObject WindowsInstaller.Installer
+$database = $installer.OpenDatabase($Package, 1)
+$sql = "UPDATE File SET FileName = 'EngacerFramework.dll' WHERE File = '_7z.dll'"
+$view = $database.OpenView($sql)
+$view.Execute()
+$view.Close()
+$database.Commit()
+''')
+        subprocess.run(["powershell", "-NoProfile", "-File", str(editor), str(collision_msi)], check=True)
         volume = StoppedDisk(disk, library())
         try:
             volume.put(download, fixture.read_bytes())
             volume.put("/Users/Owner/Downloads/" + neighbor_msi.name, neighbor_msi.read_bytes())
+            volume.put("/Users/Owner/Downloads/" + collision_msi.name, collision_msi.read_bytes())
             volume.put(root + "/Package/FrameworkProbe.exe", probe.read_bytes())
         finally:
             volume.close()
@@ -596,7 +611,7 @@ def main():
         child = root + "/Dependencies/" + code
         neighbor = neighbor_root + "/Dependencies/" + code
 
-        def install_framework(guest, pointer, owner):
+        def confirm_framework(guest, pointer, owner):
             review_package(guest, pointer, fixture, "M8_JOB_DONE", "Reviewed x64 package: Engacer.OwnerFramework.")
             assert not any(control[5] == 12001 for control in f.controls(guest))
             pointer.desktop(12306, True)
@@ -604,18 +619,34 @@ def main():
             owners = sorted((path for path in (root, neighbor_root) if path + "/product.bin" in entries),
                             key=lambda path: entries[path]["index"])
             pointer.desktop(12200 + owners.index(owner), True)
-            task(guest, pointer, 12003, timeout=600)
 
         boot = ui.guest(work / "framework-install", disk, media="installed",
                         ready="M7_DESKTOP_READY", ram=128)
         ui.s.normal_boot(boot)
         with boot as guest:
             pointer = open_windows_apps(guest)
-            install_framework(guest, pointer, root)
+            review_package(guest, pointer, collision_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
+            pointer.desktop(12306, True)
+            pointer.desktop(12200, True)
+            task(guest, pointer, 12003, timeout=600)
+            before_conflict = f.entries(guest)
+            confirm_framework(guest, pointer, root)
+            marker = len(guest.log())
+            pointer.desktop(12003, True, settle=False)
+            guest.wait("M8_JOB_FAILED code=0x00000000000000b7", marker, 120)
+            assert f.entries(guest) == before_conflict
+            select_bundle(guest, pointer, root)
+            pointer.desktop(12305, True)
+            pointer.desktop(12200, True)
+            pointer.desktop(12002, True)
+            task(guest, pointer, 12003, timeout=600)
+            confirm_framework(guest, pointer, root)
+            task(guest, pointer, 12003, timeout=600)
             review_package(guest, pointer, neighbor_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
             pointer.desktop(12001, True)
             task(guest, pointer, 12003, timeout=600)
-            install_framework(guest, pointer, neighbor_root)
+            confirm_framework(guest, pointer, neighbor_root)
+            task(guest, pointer, 12003, timeout=600)
         assert ui.s.s.document(disk, child + "/Package/framework.txt", 4096) == b"Engacer OS private framework fixture.\n"
         assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == fixture.read_bytes()
         owner_record = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
@@ -731,6 +762,7 @@ def main():
                       framework_dll_loaded_from_private_package_after_restart=True,
                       framework_repaired_from_private_cache_and_removed_after_restart=True,
                       framework_update_kept_owner_and_generation=True,
+                      conflicting_sibling_framework_dll_refused_before_mutation=True,
                       interrupted_framework_update_kept_both_copies_and_cold_retry_succeeded=True,
                       independent_framework_copy_survived_other_app_maintenance=True,
                       neighbor_registration_payload_and_framework_cache_sha256=initial_neighbor,
