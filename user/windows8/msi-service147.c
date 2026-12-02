@@ -562,8 +562,23 @@ static int appx_trust1412(const void *source,unsigned bytes,const appx_identity1
 #define APPX_GRAPH_DEPTH1412 6
 typedef struct {
  const char *active[APPX_GRAPH_DEPTH1412];
- unsigned visits,blocked;
+ appx_identity1412 *selected;
+ uint64_t file_bytes;
+ unsigned visits,blocked,count;
 } appx_review_graph1412;
+
+static uint64_t framework_file_bytes1412(const void *source,unsigned bytes){
+ appx_archive1412 archive;
+ if(!appx_open1412(&archive,source,bytes))return 0;
+ uint64_t total=((uint64_t)bytes+4095u)&~UINT64_C(4095);
+ while(archive.remaining){
+  appx_member1412 member;
+  if(!appx_next1412(&archive,&member))return 0;
+  if(appx_member_payload1412(&member))
+   total+=((uint64_t)(member.bytes?member.bytes:1)+4095u)&~UINT64_C(4095);
+ }
+ return total;
+}
 
 static void appx_review_framework1412(const char *package,const appx_identity1412 *requirement,
                                        appx_review_graph1412 *graph,unsigned depth){
@@ -572,18 +587,30 @@ static void appx_review_framework1412(const char *package,const appx_identity141
  print8("MSIX framework dependency: ");print8(requirement->name);
  print8(" (minimum ");print8(version);print8("), publisher ");
  print8(requirement->publisher);print8("\n");
- for(unsigned i=0;i<depth;++i)if(!case8(graph->active[i],requirement->name)){
-  print8("  Local candidate: dependency cycle.\n");
-  graph->blocked=1;
-  return;
- }
  if(depth>=APPX_GRAPH_DEPTH1412||graph->visits>=APPX_GRAPH_LIMIT1412){
-  if(graph->visits==APPX_GRAPH_LIMIT1412)print8("  Local candidate: dependency graph exceeds review limits.\n");
+  if(graph->visits<=APPX_GRAPH_LIMIT1412)print8("  Local candidate: dependency graph exceeds review limits.\n");
   graph->visits=APPX_GRAPH_LIMIT1412+1;
   graph->blocked=1;
   return;
  }
  ++graph->visits;
+ for(unsigned i=0;i<depth;++i)if(!case8(graph->active[i],requirement->name)){
+  print8("  Local candidate: dependency cycle.\n");
+  graph->blocked=1;
+  return;
+ }
+ for(unsigned i=0;i<graph->count;++i){
+  const appx_identity1412 *selected=graph->selected+i;
+  if(case8(selected->name,requirement->name))continue;
+  const appx_dependencies1412 framework={.framework=1};
+  if(appx_framework_matches1412(requirement,selected,&framework))
+   print8("  Local candidate: reuses the already verified framework.\n");
+  else{
+   print8("  Local candidate: conflicts with a previously verified requirement.\n");
+   graph->blocked=1;
+  }
+  return;
+ }
  graph->active[depth]=requirement->name;
  char path[256];
  unsigned directory=len8(package);
@@ -623,6 +650,10 @@ static void appx_review_framework1412(const char *package,const appx_identity141
     result=signature==2?"identity matches and publisher is trusted":
            signature<0?"identity matches but signature verification failed":
                        "identity matches but publisher is not trusted";
+    if(signature==2){
+     graph->selected[graph->count++]=candidate;
+     graph->file_bytes+=framework_file_bytes1412(source,bytes);
+    }
    }else result="framework identity or minimum version does not match";
   }
   if(payload)free8(payload);
@@ -701,10 +732,21 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  if(dependencies.framework)print8("MSIX framework package.\n");
  if(dependencies.count){
   appx_review_graph1412 graph={0};
-  for(unsigned i=0;i<dependencies.count&&graph.visits<=APPX_GRAPH_LIMIT1412;++i)
-   appx_review_framework1412(path,dependencies.packages+i,&graph,0);
-  print8(graph.blocked?"MSIX framework graph has unresolved requirements.\n":
-                       "All reviewed local framework candidates match and are trusted.\n");
+  graph.selected=calloc8(APPX_GRAPH_LIMIT1412,sizeof(*graph.selected));
+  if(!graph.selected)print8("MSIX framework graph review ran out of memory.\n");
+  else{
+   for(unsigned i=0;i<dependencies.count&&graph.visits<=APPX_GRAPH_LIMIT1412;++i)
+    appx_review_framework1412(path,dependencies.packages+i,&graph,0);
+   print8(graph.blocked?"MSIX framework graph has unresolved requirements.\n":
+                        "All reviewed local framework candidates match and are trusted.\n");
+   if(graph.count){
+    print8("Verified framework payload and source cache bytes: ");
+    number8(graph.file_bytes);print8("\n");
+    if(sys8(W8_SYS_INFO,3,0,0,0,0)<graph.file_bytes)
+     print8("Available space is below the verified framework file cost.\n");
+   }
+   free8(graph.selected);
+  }
  }
  char message[192]="Reviewed x64 package: ";
  append8(message,identity.name,sizeof(message));
