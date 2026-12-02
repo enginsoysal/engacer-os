@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "tag": "m148-v0.14.8",
+  "tag_commit": "98f1aaebb912a6f80b8d205a929d611f1fadce70",
+  "release_id": 454131594,
+  "unchanged_assets": 20,
+  "unchanged_evidence_tree": "bd4af818e7c46875668f002dc105dc3de176c27b",
+  "comparison_scope": "Git object identity and live GitHub release asset IDs, sizes, digests and timestamps"
+}
