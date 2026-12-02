@@ -1,0 +1,150 @@
+{
+  "passed": true,
+  "stage": "M14.12",
+  "build_id": "e05597b7c3a817dfa7255983c3fb2d7a",
+  "checked_at": "2026-12-02T12:07:29.721015+00:00",
+  "release": "https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12",
+  "artifacts": [
+    {
+      "name": "7z2606-src.tar.xz",
+      "sha256": "a4e374c8f864f51df48c2cfd0e1413ec3b2ea030deae852d6a655402ebb61ac4",
+      "size": 1567328,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/7z2606-src.tar.xz",
+      "public_get": 200
+    },
+    {
+      "name": "COPYING.LIB",
+      "sha256": "a190dc9c8043755d90f8b0a75fa66b9e42d4af4c980bf5ddc633f0124db3cee7",
+      "size": 26430,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/COPYING.LIB",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-archives.elf",
+      "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84",
+      "size": 17068,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-archives.elf",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-browser.elf",
+      "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0",
+      "size": 12639,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-browser.elf",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-calculator.elf",
+      "sha256": "5193f62e9f16e90ad96905b6bc2e47152c9a524402c5db6f32c8f8e50e1af8a0",
+      "size": 12976,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-calculator.elf",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-calendar.elf",
+      "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+      "size": 8232,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-calendar.elf",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-editor.elf",
+      "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+      "size": 8232,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-editor.elf",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-help.elf",
+      "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+      "size": 8232,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-help.elf",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-installed-kernel.elf",
+      "sha256": "52357a75712dd6107111edcbefae42bacc9e704ecf5bacb4b7da1cab1122a1b1",
+      "size": 1823140,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-installed-kernel.elf",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-installed-kernel.map",
+      "sha256": "442c80acc4c375aa431c7da1055c5bc54e53006802831474ae41f5dcf9b06bd4",
+      "size": 458156,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-installed-kernel.map",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-kernel.elf",
+      "sha256": "78fc556ec292cf61e9ddfdff5e6f50e1c2dab2e727ca219dd1fbac87f460ca47",
+      "size": 4436388,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-kernel.elf",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-kernel.map",
+      "sha256": "ffd8a7e7a7075555974843a1ac5dd77bb61a51f7cfe23b62ac4f59bb6d061a31",
+      "size": 463750,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-kernel.map",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-THIRD-PARTY-NOTICES.txt",
+      "sha256": "b932a6cb9bb842d8a6e544a52486d2631bb54c3c2b2857851a1b2dd15b2ea952",
+      "size": 62379,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-THIRD-PARTY-NOTICES.txt",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-usb.img",
+      "sha256": "7be39030f26e8219e8c7a41e59c5493de13b79b3cbeccc8477e84d4cddc4c973",
+      "size": 84934656,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-usb.img",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-user.elf",
+      "sha256": "c82c7f44394c65fbd9295a1b30d32e1684a243932ba7ffc9aa098c9b87de963f",
+      "size": 68064,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-user.elf",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12-VMware.zip",
+      "sha256": "43ba5c676e06d87a08067a6745f3fb481b9bb65fab9bd4f3b29f656f42be202b",
+      "size": 12767735,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12-VMware.zip",
+      "public_get": 200
+    },
+    {
+      "name": "EngacerOS-M14STAGE12.iso",
+      "sha256": "f07085b9323a72e1545fd106c46c2440f9757fec3f86ab62fd45caa148631f3d",
+      "size": 76535808,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/EngacerOS-M14STAGE12.iso",
+      "public_get": 200
+    },
+    {
+      "name": "m14stage12-build-manifest.json",
+      "sha256": "724e17c1ddcab26819f8f90e59d8e989f5406e1c83bebe542d33e02974503306",
+      "size": 111911,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/m14stage12-build-manifest.json",
+      "public_get": 200
+    },
+    {
+      "name": "M14STAGE12-SHA256SUMS.txt",
+      "sha256": "e080ed2a0d229d4bba75f5f7086de1d0c17fde2ea1994ad8358facf42a2e1a82",
+      "size": 1856,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/M14STAGE12-SHA256SUMS.txt",
+      "public_get": 200
+    },
+    {
+      "name": "m14stage12-starter-manifest.json",
+      "sha256": "682603a90330b6ccc3148871892875961243e0f170b0fcad910457055f030fc6",
+      "size": 656,
+      "url": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12/m14stage12-starter-manifest.json",
+      "public_get": 200
+    }
+  ],
+  "embedded_iso_sha256": "f07085b9323a72e1545fd106c46c2440f9757fec3f86ab62fd45caa148631f3d"
+}
