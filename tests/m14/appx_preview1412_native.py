@@ -103,9 +103,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--install", action="store_true")
     parser.add_argument("--framework-review", action="store_true")
+    parser.add_argument("--framework-layout-refusal", action="store_true")
     parser.add_argument("--framework-install", action="store_true")
     parser.add_argument("--standalone-chain", action="store_true")
     parser.add_argument("--standalone-chain-repair", action="store_true")
+    parser.add_argument("--standalone-chain-update", action="store_true")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--interrupt-install", action="store_true")
@@ -119,7 +121,9 @@ def main():
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
-    args.standalone_chain |= args.standalone_chain_repair
+    args.standalone_chain |= args.standalone_chain_repair or args.standalone_chain_update
+    if args.framework_layout_refusal and (args.framework_review or args.standalone_chain or args.install):
+        parser.error("--framework-layout-refusal runs its own read-only review")
     args.external_bootstrap |= args.bootstrap_notepad
     args.bootstrap |= args.external_bootstrap
     if args.framework_install and (not args.install or args.framework_review or args.bootstrap or
@@ -161,6 +165,12 @@ def main():
     work, disk, clone_proof = clone(ui, disk_image, "m1412-appx-preview")
     profile_pins = manifest["distribution"].get("msix_publishers", [])
     packages = fixtures(work, profile_pins, args.framework_review)
+    refusal_packages = []
+    if args.framework_layout_refusal:
+        unsupported_app = PINNED_PACKAGE.with_name("msix-standalone-unsupported-framework.msix")
+        unsupported_framework = work / "Engacer.UnsupportedFramework.msix"
+        shutil.copyfile(PINNED_PACKAGE.with_name("msix-unsupported-framework-layout.msix"), unsupported_framework)
+        refusal_packages = [unsupported_app, unsupported_framework]
     if args.standalone_chain:
         standalone = PINNED_PACKAGE.with_name("msix-standalone-framework-chain.msix")
         for installed_name, fixture_name in (
@@ -171,6 +181,9 @@ def main():
             shutil.copyfile(PINNED_PACKAGE.with_name(fixture_name), candidate)
             packages.append(candidate)
         packages.append(standalone)
+        if args.standalone_chain_update:
+            chain_update = PINNED_PACKAGE.with_name("msix-standalone-framework-chain-update.msix")
+            packages.append(chain_update)
     if args.install:
         assert profile_pins, "Use the MSIX test distribution profile."
         deployment = PINNED_PACKAGE.with_name(
@@ -183,7 +196,7 @@ def main():
     hashes = {}
     volume = StoppedDisk(disk, library())
     try:
-        for package in packages:
+        for package in packages + refusal_packages:
             data = package.read_bytes()
             volume.put("/Users/Owner/Downloads/" + package.name, data)
             hashes[package.name] = hashlib.sha256(data).hexdigest()
@@ -298,6 +311,14 @@ def main():
                 output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
                 assert "MSIX framework package." in output
                 assert not any(control[5] == 12001 for control in f.controls(guest))
+        if args.framework_layout_refusal:
+            review_package(guest, pointer, unsupported_app, "M8_JOB_DONE",
+                           "Reviewed x64 package: Engacer.UnsupportedChain. Signature matches the distribution's trusted publisher.")
+            address, _ = ui.symbol("info8", installed=True)
+            output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
+            assert "Local candidate: trusted publisher but unsupported framework layout." in output, output
+            assert "Verified framework graph SHA-256:" not in output
+            assert not any(control[5] == 12001 for control in f.controls(guest))
         if args.framework_review:
             address, _ = ui.symbol("info8", installed=True)
             output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
@@ -366,6 +387,8 @@ def main():
                   picker_reviewed_makeappx_package=True, refused_changed_payload=True,
                   review_kept_disk_entries=True, unsigned_reported=True,
                   signtool_signature_verified=True, refused_changed_signed_directory=True)
+    if args.framework_layout_refusal:
+        report["refused_trusted_framework_with_unsupported_layout_before_confirmation"] = True
     if profile_pins:
         report["distribution_verified_enrolled_publisher"] = True
         report["same_publisher_name_with_unenrolled_certificate_reported_separately"] = True
@@ -437,6 +460,36 @@ def main():
             assert all(ui.s.s.document(disk, path, 512 * 1024) == record
                        for path, record in framework_records.items())
             report["standalone_repair_restored_executable_and_preserved_framework_records"] = True
+        if args.standalone_chain_update:
+            framework_records = {path: ui.s.s.document(disk, path, 512 * 1024) for path in children}
+            boot = ui.guest(work / "standalone-chain-update", disk, media="installed",
+                            ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(boot)
+            with boot as guest:
+                pointer = open_windows_apps(guest)
+                review_package(guest, pointer, chain_update, "M8_JOB_DONE",
+                               "Reviewed x64 package: Engacer.StandaloneChain.")
+                pointer.drain()
+                pointer.desktop(12303, True)
+                task(guest, pointer, 12003, timeout=600)
+            updated = ui.s.s.document(disk, root + "/product.bin", 512 * 1024)
+            assert updated[752:760] == b"1.1.0.0\0" and updated[920:928] == registration[920:928]
+            assert ui.s.s.document(disk, root + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == chain_update.read_bytes()
+            assert all(ui.s.s.document(disk, path, 512 * 1024) == record
+                       for path, record in framework_records.items())
+            boot = ui.guest(work / "standalone-chain-cold-updated-launch", disk, media="installed",
+                            ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(boot)
+            with boot as guest:
+                pointer = open_windows_apps(guest)
+                entries = select_bundle(guest, pointer, root)
+                pointer.desktop(12301, True)
+                pointer.desktop(55000 + entries[root + "/Package"]["index"], True)
+                pointer.desktop(54011, True)
+                pointer.desktop(55000 + entries[root + "/Package/Probe.exe"]["index"], True)
+                assert "M1412_MSIX_PRIVATE_DESKTOP_PASS" in task(guest, pointer, 54011)
+            report["standalone_update_preserved_generation_and_framework_records"] = True
+            report["updated_standalone_app_launched_after_restart"] = True
     if args.interrupt_install:
         recovery = ui.guest(work / "cold-interrupt-recovery", disk, media="installed",
                             ready="M7_DESKTOP_READY", ram=128)
@@ -1073,6 +1126,8 @@ $database.Commit()
         report["verified_framework_installation_order"] = graph_order
         report["omitted_graph_receipt_for_unresolved_dependencies"] = True
     out = STAGE / ("appx-standalone-chain" if args.standalone_chain else "appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    if args.framework_layout_refusal:
+        out = STAGE / "appx-framework-layout-refusal"
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
