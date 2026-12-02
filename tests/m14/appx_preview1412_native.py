@@ -374,8 +374,9 @@ def main():
             subprocess.run(["lld-link", "/lib", "/machine:x64", "/def:" + str(definition),
                             "/out:" + str(kernel32)], check=True)
             helper = work / "Bootstrap.exe"
+            placement = "/base:0x111000000,/fixed" if args.external_bootstrap else "/dynamicbase,/fixed:no"
             subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-fuse-ld=lld",
-                            "-nostdlib", "-fno-builtin", "-Wl,/entry:entry,/subsystem:console,/dynamicbase,/fixed:no",
+                            "-nostdlib", "-fno-builtin", "-Wl,/entry:entry,/subsystem:console," + placement,
                             str(Path(__file__).with_name("bootstrap_msi1412_probe.c")), str(kernel32),
                             "-o", str(helper)], check=True)
             principal = hashlib.sha256(b"/Users/Owner").hexdigest()[:32]
