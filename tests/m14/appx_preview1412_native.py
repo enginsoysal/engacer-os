@@ -176,6 +176,15 @@ def main():
         unsupported_framework = work / "Engacer.UnsupportedFramework.msix"
         shutil.copyfile(PINNED_PACKAGE.with_name("msix-unsupported-framework-layout.msix"), unsupported_framework)
         refusal_packages = [unsupported_app, unsupported_framework]
+        conflicting_app = PINNED_PACKAGE.with_name("msix-standalone-framework-chain.msix")
+        for installed_name, fixture_name in (
+            ("Engacer.DependentFramework.msix", "msix-dependent-framework-conflicting-dll.msix"),
+            ("Engacer.OwnerFramework.msix", "msix-owner-framework-dll.msix"),
+        ):
+            candidate = work / installed_name
+            shutil.copyfile(PINNED_PACKAGE.with_name(fixture_name), candidate)
+            refusal_packages.append(candidate)
+        refusal_packages.append(conflicting_app)
     if args.standalone_chain or args.standalone_chain_space:
         standalone = PINNED_PACKAGE.with_name("msix-standalone-framework-chain.msix")
         for installed_name, fixture_name in (
@@ -369,6 +378,12 @@ def main():
             assert "Local candidate: trusted publisher but unsupported framework layout." in output, output
             assert "Verified framework graph SHA-256:" not in output
             assert not any(control[5] == 12001 for control in f.controls(guest))
+            review_package(guest, pointer, conflicting_app, "M8_JOB_DONE",
+                           "Reviewed x64 package: Engacer.StandaloneChain. Signature matches the distribution's trusted publisher.")
+            output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
+            assert "conflicting private framework dll: engacerframework.dll." in output.lower(), output
+            assert "Verified framework graph SHA-256:" not in output
+            assert not any(control[5] == 12001 for control in f.controls(guest))
         if args.framework_review:
             address, _ = ui.symbol("info8", installed=True)
             output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
@@ -439,6 +454,7 @@ def main():
                   signtool_signature_verified=True, refused_changed_signed_directory=True)
     if args.framework_layout_refusal:
         report["refused_trusted_framework_with_unsupported_layout_before_confirmation"] = True
+        report["refused_case_insensitive_framework_dll_collision_before_confirmation"] = True
     if args.standalone_chain_space:
         report["refused_entire_chain_for_insufficient_space_before_starting_any_installer"] = True
         report["available_bytes_before_review"] = free_target * page_bytes

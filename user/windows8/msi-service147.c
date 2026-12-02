@@ -564,10 +564,34 @@ typedef struct {
  const char *active[APPX_GRAPH_DEPTH1412];
  appx_identity1412 *selected;
  w8_framework_review1412 *review;
+ char (*libraries)[64];
  engine_sha256_context receipt;
  uint64_t file_bytes;
- unsigned visits,blocked,count;
+ unsigned visits,blocked,count,library_count;
 } appx_review_graph1412;
+
+#define APPX_GRAPH_LIBRARY_LIMIT1412 ((APPX_GRAPH_LIMIT1412+1u)*256u)
+
+static unsigned framework_libraries1412(const void *source,unsigned bytes,appx_review_graph1412 *graph){
+ appx_archive1412 archive;
+ if(!appx_open1412(&archive,source,bytes))return 0;
+ while(archive.remaining){
+  appx_member1412 member;
+  if(!appx_next1412(&archive,&member))return 0;
+  const unsigned length=len8(member.name);
+  if(length<=4||case8(member.name+length-4,".dll")||!appx_member_payload1412(&member))continue;
+  unsigned nested=0;
+  for(unsigned i=0;i<length;++i)if(member.name[i]=='/')nested=1;
+  if(nested)continue;
+  for(unsigned i=0;i<graph->library_count;++i)if(!case8(graph->libraries[i],member.name)){
+   print8("  Conflicting private framework DLL: ");print8(member.name);print8(".\n");
+   return 0;
+  }
+  if(length>=sizeof(*graph->libraries)||graph->library_count==APPX_GRAPH_LIBRARY_LIMIT1412)return 0;
+  copy8(graph->libraries[graph->library_count++],member.name,sizeof(*graph->libraries));
+ }
+ return 1;
+}
 
 static uint64_t framework_file_bytes1412(const void *source,unsigned bytes){
  appx_archive1412 archive;
@@ -669,6 +693,7 @@ static void appx_review_framework1412(const char *package,const appx_identity141
       engine_sha256(source,bytes,digest);
       file_bytes=framework_file_bytes1412(source,bytes);
       install_bytes=appx_install_bytes1412(file_bytes,plan.files);
+      if(!framework_libraries1412(source,bytes,graph))graph->blocked=1;
      }else result="trusted publisher but unsupported framework layout";
     }
    }else result="framework identity or minimum version does not match";
@@ -827,6 +852,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  appx_install_plan1412 plan;
  uint8_t digest[32],reviewed_package[32];
  uint64_t reviewed_install_bytes=0;
+ appx_review_graph1412 graph={0};
  if(!status){
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
   status=!map||!payload?8:appx_verify_dependencies1412(source,bytes,map,map_bytes,payload,largest,&identity,&dependencies)?0:13;
@@ -878,6 +904,9 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   if(!status&&job8->command==W8_PREVIEW&&dependencies.count){
    engine_sha256(source,bytes,reviewed_package);
    if(planned)reviewed_install_bytes=appx_install_bytes1412(framework_file_bytes1412(source,bytes),plan.files);
+   graph.libraries=calloc8(APPX_GRAPH_LIBRARY_LIMIT1412,sizeof(*graph.libraries));
+   if(graph.libraries&&planned&&dependencies.framework&&
+      !framework_libraries1412(source,bytes,&graph))graph.blocked=1;
   }
   if(payload)free8(payload);
   if(map)free8(map);
@@ -902,10 +931,9 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  }
  if(dependencies.framework)print8("MSIX framework package.\n");
  if(dependencies.count){
-  appx_review_graph1412 graph={0};
   graph.selected=calloc8(APPX_GRAPH_LIMIT1412,sizeof(*graph.selected));
   graph.review=calloc8(1,sizeof(*graph.review));
-  if(!graph.selected||!graph.review)print8("MSIX framework graph review ran out of memory.\n");
+  if(!graph.libraries||!graph.selected||!graph.review)print8("MSIX framework graph review ran out of memory.\n");
   else{
    static const char receipt_domain[]="Engacer OS MSIX framework graph";
    engine_sha256_init(&graph.receipt);
@@ -947,6 +975,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   }
   if(graph.review)free8(graph.review);
   if(graph.selected)free8(graph.selected);
+  if(graph.libraries)free8(graph.libraries);
  }
  if(chain_app)job8->profile147=0;
  char message[192]="Reviewed x64 package: ";
