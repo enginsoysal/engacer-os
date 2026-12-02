@@ -315,6 +315,8 @@ def main():
             assert "Verified framework installation order:\n" + "".join(
                 f"  {name}\n" for name in graph_order) in output
             assert f"Verified framework graph SHA-256: {graph_receipt}\n" in output
+            assert "The framework review could not be retained" not in output
+            assert {12009, 12010} <= {control[5] for control in f.controls(guest)}
             assert not any(control[5] == 12001 for control in f.controls(guest))
 
 
