@@ -19,7 +19,7 @@ __declspec(dllexport) void registry_init147(registry_callback147 callback,size_c
 __declspec(dllexport) unsigned registry_snapshot147(void){journal147=msij_create147(plan147);if(!journal147)return 8;unsigned code=msij_properties147(journal147,&plan147->properties);return code?code:msireg_snapshot147(plan147,journal147);}
 __declspec(dllexport) unsigned registry_apply147(void){return msireg_apply147(journal147);}
 __declspec(dllexport) unsigned registry_undo147(void){return msireg_undo147(journal147);}
-__declspec(dllexport) unsigned registry_search147(void){return msireg_appsearch147(plan147,1);}
+__declspec(dllexport) unsigned registry_search147(unsigned read_registry){return msireg_appsearch147(plan147,read_registry);}
 __declspec(dllexport) const void*registry_data147(void){return journal147->data;}
 __declspec(dllexport) unsigned registry_bytes147(void){return journal147->bytes;}
 __declspec(dllexport) void registry_close147(void){msij_close147(journal147);journal147=0;}
