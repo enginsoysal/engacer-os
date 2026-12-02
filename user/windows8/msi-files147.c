@@ -243,9 +243,10 @@ static unsigned check_required_image1412(const stage147 *stage,unsigned index){
   ver_node147 root;
   const w8_dependency_request1412 *required=&job8->dependency_requirement1412;
   const uint8_t *pe=image.image;
-  if(!ver_open147(&file,required_image_read1412,&image,image.length,&version)&&
+  unsigned magic=required->machine==0x8664?0x020b:required->machine==0x014c?0x010b:0;
+  if(magic&&!ver_open147(&file,required_image_read1412,&image,image.length,&version)&&
      ver_u16_147(pe+ver_u32_147(pe+60)+4)==required->machine&&
-     ver_u16_147(pe+ver_u32_147(pe+60)+24)==0x20b&&
+     ver_u16_147(pe+ver_u32_147(pe+60)+24)==magic&&
      ver_root147(pe+version.offset,version.bytes,&root)&&root.value_bytes==52){
    uint32_t hi=ver_u32_147(pe+version.offset+root.value+8);
    uint32_t lo=ver_u32_147(pe+version.offset+root.value+12);

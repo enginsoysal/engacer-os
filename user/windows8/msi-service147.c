@@ -50,10 +50,10 @@ static unsigned newer1410(const char *before,const char *after){
  for(unsigned i=0;i<4;++i)if(old[i]!=next[i])return old[i]<next[i];
  return 0;
 }
-static unsigned service_requirement1412(msia_plan147 *plan){
+static unsigned service_requirement1412(msia_plan147 *plan,unsigned machine){
  const w8_dependency_request1412 *request=&job8->dependency_requirement1412;
  if(!request->error)return 1;
- if(request->machine!=0x8664)return 0;
+ if(request->machine!=machine)return 0;
  unsigned matches=0;
  for(unsigned i=0;i<plan->file_count;++i){
   const msia_file147 *file=plan->files+i;
@@ -1162,8 +1162,8 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  if(job8->command!=W8_PREVIEW&&service_component_plan1412(p))
   fail8("The selected dependency does not match the reviewed package.");
  if((job8->command==W8_INSTALL||updating)&&memcmp(job8->source_sha147,p->source_sha256,32))fail8("The reviewed MSI source changed. No installation was started.");
+ unsigned machine=0;
  if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||updating){
-  unsigned machine;
   unsigned architecture=msi8_package_machine1412(&machine);
   if(architecture==1633||(!architecture&&machine!=0x8664))fail8("Choose an MSI installer for Windows x64.");
   if(architecture)fail8("The MSI platform declaration is missing or invalid.");
@@ -1186,7 +1186,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  msia_cost147(p,user);
  char dependency_owner[39];
  if(job8->command==W8_INSTALL&&win_component_owner1412(job8->product_root,dependency_owner,0)&&
-    !service_requirement1412(p))
+    !service_requirement1412(p,machine))
   fail8("This MSI does not select exactly one file matching the requested dependency and version.");
  if(updating){
   uint8_t shape[32];
