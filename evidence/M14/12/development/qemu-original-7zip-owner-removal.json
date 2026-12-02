@@ -1,19 +1,19 @@
 {
   "passed": true,
-  "build_id": "dbab20ea6b2bcffb2a6c28c1139782e4",
-  "source_commit": "b075f192d63b5b30f95a08ca9a55de3ca6e37487",
-  "iso_sha256": "6bf4a7dc34ef0d2c181442b183b339608790589d9e6ded22fb626964eddb6649",
+  "build_id": "e6f49faf6ae9c7fba06f1a005f5622da",
+  "source_commit": "93d9d20587e6ac3532e0e9e20135380e8e1606d1",
+  "iso_sha256": "d17cc090c7291e1094da9ad4785571d744ea2b118df8458cc096d52685c61179",
   "clone": {
-    "source_sha256": "8755c843147256c3d5aa449636aa50c52099a4121c00bc93c61aadf8ed4708a2",
-    "clone_sha256": "8755c843147256c3d5aa449636aa50c52099a4121c00bc93c61aadf8ed4708a2",
+    "source_sha256": "d006bebba791c6d781256f1d39a58216ee87f4263bf34f6a9f61298ed0d2127f",
+    "clone_sha256": "d006bebba791c6d781256f1d39a58216ee87f4263bf34f6a9f61298ed0d2127f",
     "logical_bytes": 2147483648,
     "allocated_bytes": 15728640
   },
   "fixture_sha256": {
-    "review.msix": "dbc0ff32ca19f8eeb11653a8c2b0c5c48b5ff259b91bebc36eef659d06f05b7d",
-    "changed.appx": "bc27c5df690ea24b7e8faf48fd83bb26aaa5a705fdcacf742bdd8fb518c4ae47",
-    "signed.msix": "5680381fcbaf6d16de44da094a4c64b8e851b0abd49b6d6d6686ec17d65ec38b",
-    "bad-signature.appx": "c0a9a8199cd421a99c60cced352dfb9bcf72399c867563a4a66cb0db5d6a7361",
+    "review.msix": "26956ea84508d0fc9912c0b0a848729a2d5a658ecb17d7c41f602064b19a07ae",
+    "changed.appx": "f5264a17ec16fffbd032c45b27e69519d0066cf9998c466b1730e0433299be62",
+    "signed.msix": "6ffefd7c5bd133e9fc4983266b56fb53bc1b302319af044bf88ad42d7325f15c",
+    "bad-signature.appx": "9c5a084dde03b76825d3bb4ed6f6f6d655591514092264d04bf059b852677a5b",
     "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
     "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
   },
@@ -487,12 +487,13 @@
   "original_setup_cold_private_source_matches": true,
   "original_setup_cold_verified_staging_receipt": {
     "generation": 1,
-    "stage_digest_sha256": "5630d06f76d6c0f6ad86a3e80fb30a5ffa869f454995c18d0072fa72469c9411",
+    "stage_digest_sha256": "4d21964044e198cc0e60a479f1ff9de6756b48446a79db547b37587d0c631fe0",
     "files": 107,
     "registry_records": 4
   },
   "original_setup_cancelled_retry_preserved_published_stage": true,
   "original_setup_launched_published_x64_after_cold_restart": true,
+  "original_setup_repair_used_private_source_and_restored_payload": true,
   "original_setup_owner_removal_preserved_neighbor_and_cold_launch": true,
   "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
   "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",

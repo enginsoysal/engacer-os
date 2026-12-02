@@ -1106,7 +1106,12 @@ def main():
                         left, top, _, _ = window["bounds"]
                         x, y, width, height = install["bounds"]
                         pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
-                        guest.wait("M8_JOB_DONE code=0x0000000000000000", marker, 360)
+                        close = wait_for(guest, lambda: next((view for view in views(guest)
+                                         if view["visible"] and view["enabled"] and view["parent"] == window["handle"]
+                                         and view["title"].replace("&", "").casefold() == "close"), None), 120)
+                        x, y, width, height = close["bounds"]
+                        pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
+                        guest.wait("M8_JOB_DONE code=0x0000000000000000", marker, 120)
                     assert ui.s.s.document(disk, payload, 4 * 1024 * 1024) == verified
                     assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
                     report["original_setup_repair_used_private_source_and_restored_payload"] = True
