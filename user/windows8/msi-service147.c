@@ -672,6 +672,112 @@ static void appx_review_framework1412(const char *package,const appx_identity141
   for(unsigned i=0;i<manifest.count&&graph->visits<=APPX_GRAPH_LIMIT1412;++i)
    appx_review_framework1412(path,manifest.packages+i,graph,depth+1);
 }
+static unsigned installed_framework_manifest1412(const char *root,const msij147 *journal,
+                                                  appx_identity1412 *identity,appx_dependencies1412 *manifest){
+ const win_tx_header147 *header=(const void*)journal->data;
+ const win_tx_file147 *owned=0;
+ for(unsigned at=sizeof(*header);at<journal->bytes;){
+  const win_tx_record147 *record=(const void*)(journal->data+at);
+  const win_tx_file147 *file=(const void*)(record+1);
+  if(record->type==WIN_TX_FILE147&&file->flags==WIN_TX_PAYLOAD147&&
+     equal8(file->path,"Package/AppxManifest.xml"))owned=file;
+  at+=record->bytes;
+ }
+ if(!owned||owned->bytes>1024u*1024u)return 0;
+ char path[256];
+ copy8(path,root,sizeof(path));
+ append8(path,"/Package/AppxManifest.xml",sizeof(path));
+ void *data=0;
+ unsigned bytes=load8(path,&data,1024u*1024u);
+ if(!bytes){if(data)free8(data);return 0;}
+ uint8_t digest[32];
+ engine_sha256(data,bytes,digest);
+ unsigned ok=bytes==owned->bytes&&!memcmp(owned->sha,digest,32)&&
+  appx_read_framework1412(data,bytes,identity,manifest)&&
+  equal8(identity->name,header->product)&&equal8(identity->publisher,header->publisher);
+ free8(data);
+ if(!ok)return 0;
+ char version[32];
+ appx_version1412(identity,version);
+ return equal8(version,header->version);
+}
+static unsigned installed_framework1412(const char *root,const appx_identity1412 *required,
+                                         appx_dependencies1412 *manifest){
+ char path[256];
+ copy8(path,root,sizeof(path));
+ append8(path,"/product.bin",sizeof(path));
+ msij147 *journal=msij_read147(path,root,job8->user_root);
+ if(!journal)return 0;
+ appx_identity1412 identity;
+ unsigned ok=msir_is_appx1412(journal)&&installed_framework_manifest1412(root,journal,&identity,manifest)&&
+             appx_framework_matches1412(required,&identity,manifest);
+ msij_close147(journal);
+ return ok;
+}
+static unsigned installed_frameworks_ready1412(const char *directory,const appx_dependencies1412 *manifest,
+                                                const char **active,unsigned depth,unsigned *remaining){
+ if(!manifest->count)return 1;
+ if(depth==APPX_GRAPH_DEPTH1412)return 0;
+ for(unsigned i=0;i<manifest->count;++i){
+  const appx_identity1412 *required=manifest->packages+i;
+  if(!*remaining)return 0;
+  --*remaining;
+  for(unsigned j=0;j<depth;++j)if(!case8(active[j],required->name))return 0;
+  active[depth]=required->name;
+  w8_file_info info;
+  int64_t cursor=0;
+  unsigned found=0;
+  appx_dependencies1412 nested;
+  while((cursor=(int64_t)sys8(W8_SYS_ENUM,(uintptr_t)directory,(uintptr_t)&info,cursor,0,0))>0){
+   if(info.kind!=2||!win_product_guid147(info.name,1))continue;
+   char root[256];
+   copy8(root,directory,sizeof(root));
+   append8(root,"/",sizeof(root));
+   append8(root,info.name,sizeof(root));
+   if(equal8(root,job8->product_root)||!installed_framework1412(root,required,&nested))continue;
+   if(found||!installed_frameworks_ready1412(directory,&nested,active,depth+1,remaining))return 0;
+   found=1;
+  }
+  if(!found)return 0;
+ }
+ return 1;
+}
+static unsigned framework_sibling_directory1412(char directory[256]){
+ char owner[39];
+ if(!win_component_owner1412(job8->product_root,owner,0))return 0;
+ const unsigned length=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;
+ memcpy(directory,job8->product_root,length);
+ directory[length]=0;
+ return 1;
+}
+static unsigned framework_required_by_sibling1412(const msij147 *target){
+ char directory[256];
+ if(!framework_sibling_directory1412(directory))return 0;
+ const win_tx_header147 *header=(const void*)target->data;
+ int64_t cursor=0;
+ w8_file_info info;
+ while((cursor=(int64_t)sys8(W8_SYS_ENUM,(uintptr_t)directory,(uintptr_t)&info,cursor,0,0))>0){
+  if(info.kind!=2||!win_product_guid147(info.name,1))continue;
+  char root[256],path[256];
+  copy8(root,directory,sizeof(root));append8(root,"/",sizeof(root));append8(root,info.name,sizeof(root));
+  if(equal8(root,job8->product_root))continue;
+  copy8(path,root,sizeof(path));append8(path,"/product.bin",sizeof(path));
+  msij147 *sibling=msij_read147(path,root,job8->user_root);
+  if(!sibling){if(!stat8(path,&info))return 1;continue;}
+  unsigned required=0;
+  if(msir_is_appx1412(sibling)){
+   appx_identity1412 identity;
+   appx_dependencies1412 manifest;
+   if(!installed_framework_manifest1412(root,sibling,&identity,&manifest))required=1;
+   else for(unsigned i=0;i<manifest.count;++i)
+    if(!case8(manifest.packages[i].name,header->product)&&
+       equal8(manifest.packages[i].publisher,header->publisher))required=1;
+  }
+  msij_close147(sibling);
+  if(required)return 1;
+ }
+ return cursor<0;
+}
 static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  progress8(2,"Reading the selected MSIX or AppX package.");
  void *source=0;
@@ -696,6 +802,16 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
     appx_plan_framework1412(source,bytes,map,map_bytes,payload,largest,&plan):
     appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
    if(planned)engine_sha256(source,bytes,digest);
+  }
+  if(!status&&planned&&dependencies.framework&&dependencies.count&&job8->command!=W8_PREVIEW){
+   char directory[256];
+   const char *active[APPX_GRAPH_DEPTH1412]={identity.name};
+   unsigned remaining=APPX_GRAPH_LIMIT1412;
+   if(!framework_sibling_directory1412(directory)||
+      !installed_frameworks_ready1412(directory,&dependencies,active,1,&remaining)){
+    status=50;
+    copy8(job8->message,"Install the required matching frameworks for this app before continuing.",sizeof(job8->message));
+   }
   }
   if(!status&&recovery&&job8->command==W8_REPAIR1410){
    status=planned?msif_repair_appx1412(&plan,recovery,source,bytes,payload,largest,digest):13;
@@ -849,6 +965,11 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  }
  char source_path[256];copy8(source_path,job8->source,256);msij147*recovery=job8->command==W8_REMOVE?removal_journal147(source_path):0;
  if(recovery&&msir_is_appx1412(recovery)){
+  if(framework_required_by_sibling1412(recovery)){
+   msij_close147(recovery);
+   copy8(job8->message,"Another framework in this app requires this dependency. Remove the dependent framework first.",sizeof(job8->message));
+   return 50;
+  }
   unsigned kept=0,status=msir_remove_appx1412(recovery,&kept);
   msij_close147(recovery);
   if(status)copy8(job8->message,"MSIX removal needs recovery. Open Windows Apps to retry.",sizeof(job8->message));

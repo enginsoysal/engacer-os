@@ -43,6 +43,23 @@ static unsigned app_work_grant1411(const char *path){
  char directory[256];app_work_root1411(kind,directory);
  return prefix8(path,directory);
 }
+/* Component maintenance can read sibling framework manifests and journals,
+ * never arbitrary sibling payloads or cached installers. */
+static unsigned framework_sibling_read1412(const char *path){
+ if(input8.command!=W8_INSTALL&&input8.command!=W8_REPAIR1410&&
+    input8.command!=W8_UPDATE1410&&input8.command!=W8_REMOVE)return 0;
+ char owner[39];
+ if(!win_component_owner1412(input8.product_root,owner,0))return 0;
+ const unsigned base=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;
+ if(length8(path)<base||memcmp(path,input8.product_root,base))return 0;
+ if(!path[base])return 1;
+ const unsigned child=base+1+38;
+ if(path[base]!='/'||length8(path)<=child)return 0;
+ char root[256],sibling[39];
+ memcpy(root,path,child);root[child]=0;
+ if(!win_component_owner1412(root,sibling,0))return 0;
+ return equal8(path+child,"/product.bin")||equal8(path+child,"/Package/AppxManifest.xml");
+}
 /* Related-product checks need catalog records, never another product's payload. */
 static unsigned installer_catalog_read1410(const char*p){
  if(equal8(p,"/Applications/Windows"))return 1;
@@ -61,7 +78,7 @@ static unsigned path8(const char*p,unsigned write){
  for(unsigned i=1;p[i];++i){if((uint8_t)p[i]<32||p[i]=='\\')return 0;if(p[i]=='/'){if(!component)return 0;component=0;}else{if(++component>63)return 0;if(p[i]=='.'&&(p[i+1]=='/'||!p[i+1])&&(i==1||p[i-1]=='/'||(p[i-1]=='.'&&(i==2||p[i-2]=='/'))))return 0;}}
  if(!component)return 0;
 #ifdef ENGINE_M14
- if(!write&&bootstrap_file_grant1412(p))return 1;
+ if(!write&&(bootstrap_file_grant1412(p)||framework_sibling_read1412(p)))return 1;
  if(bundle_control_path1410(p))return app_work_grant1411(p);
  if(bundle_installer_path1412(p)&&!installer_authority147()&&
     input8.command!=W8_REPAIR1410&&input8.command!=W8_UPDATE1410)return 0;
