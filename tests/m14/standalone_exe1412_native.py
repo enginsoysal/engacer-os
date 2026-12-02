@@ -21,7 +21,7 @@ def main():
     terminal_test.add_argument("--restart-required", action="store_true")
     terminal_test.add_argument("--cancel-staged", action="store_true")
     parser.add_argument("--image-revision", default="stage12",
-                        choices=("stage12", "stage12restart", "stage12cancel", "stage12final"))
+                        choices=("stage12", "stage12restart", "stage12cancel", "stage12final", "stage12private"))
     args = parser.parse_args()
     revision = args.image_revision
     os.environ["ENGACER12_IMAGE"] = "EngacerOS-M14" + revision.upper()

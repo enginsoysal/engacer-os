@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+  "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4",
+  "iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+  "app": "/Applications/Windows/{5443636B-4569-8657-883D-BE0C10D244B8}",
+  "installer_sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
+  "private_cached_source_matches": true,
+  "standalone_x64_started_after_disk_only_boot": true,
+  "standalone_removal_persisted_after_disk_only_boot": true
+}
