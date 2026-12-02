@@ -86,7 +86,11 @@ def fixtures(work, profile_pins, framework_review):
                         "/p", str(nested)], check=True, stdout=subprocess.DEVNULL)
         trusted_framework = work / "Engacer.OwnerFramework.msix"
         shutil.copyfile(ROOT / "tests/m14/fixtures/msix-owner-framework-dll.msix", trusted_framework)
-        resolved_manifest = MANIFEST.replace("</Dependencies>", trusted_requirement + "</Dependencies>")
+        dependent_framework = work / "Engacer.DependentFramework.msix"
+        shutil.copyfile(ROOT / "tests/m14/fixtures/msix-dependent-framework.msix", dependent_framework)
+        packages.append(dependent_framework)
+        dependent_requirement = trusted_requirement.replace("Engacer.OwnerFramework", "Engacer.DependentFramework")
+        resolved_manifest = MANIFEST.replace("</Dependencies>", dependent_requirement + "</Dependencies>")
         (source / "AppxManifest.xml").write_bytes(resolved_manifest.encode())
         resolved = work / "framework-resolved-review.msix"
         subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
@@ -270,7 +274,7 @@ def main():
         if args.framework_review:
             checks.extend([
                 (packages[-3], "M8_JOB_DONE", "Reviewed x64 package: Engacer.Framework."),
-                (packages[-5], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
+                (packages[-6], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
             ])
         for package, terminal, expected in checks:
             review_package(guest, pointer, package, terminal, expected)
@@ -305,7 +309,11 @@ def main():
             graph_receipt = hashlib.sha256(
                 b"Engacer OS MSIX framework graph\0"
                 + hashlib.sha256(resolved.read_bytes()).digest()
-                + hashlib.sha256(trusted_framework.read_bytes()).digest()).hexdigest()
+                + hashlib.sha256(trusted_framework.read_bytes()).digest()
+                + hashlib.sha256(packages[-5].read_bytes()).digest()).hexdigest()
+            graph_order = ["Engacer.OwnerFramework", "Engacer.DependentFramework"]
+            assert "Verified framework installation order:\n" + "".join(
+                f"  {name}\n" for name in graph_order) in output
             assert f"Verified framework graph SHA-256: {graph_receipt}\n" in output
             assert not any(control[5] == 12001 for control in f.controls(guest))
 
@@ -942,6 +950,7 @@ $database.Commit()
         report["trusted_framework_counted_once_in_two_graph_paths"] = True
         report["verified_framework_payload_and_source_cache_bytes"] = expected_cost
         report["verified_complete_framework_graph_sha256"] = graph_receipt
+        report["verified_framework_installation_order"] = graph_order
         report["omitted_graph_receipt_for_unresolved_dependencies"] = True
     out = STAGE / ("appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
