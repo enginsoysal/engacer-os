@@ -1115,8 +1115,10 @@ unsigned w8_start_framework_app1412(unsigned job,const char *source,const char *
  copy8(owner.user,user,sizeof(owner.user));
  unsigned existing=find8(owner.root)!=0;
  if(existing){
-  if(!w8_pending_framework_app1412(owner.root)||
-     w8_capture_install_target1412(W8_INSTALL,owner.root,user,&owner))return V6_EXISTS;
+  char root[256];
+  copy8(root,owner.root,sizeof(root));
+  if(!w8_pending_framework_app1412(root)||
+     w8_capture_install_target1412(W8_INSTALL,root,user,&owner))return V6_EXISTS;
   char path[256];
   copy8(path,owner.root,sizeof(path));path_append143(path,"/product.bin",sizeof(path));
   const v6_entry *entry=find8(path);

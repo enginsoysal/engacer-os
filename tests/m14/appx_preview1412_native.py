@@ -104,6 +104,7 @@ def main():
     parser.add_argument("--install", action="store_true")
     parser.add_argument("--framework-review", action="store_true")
     parser.add_argument("--framework-install", action="store_true")
+    parser.add_argument("--standalone-chain", action="store_true")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--interrupt-install", action="store_true")
@@ -123,6 +124,8 @@ def main():
                                    args.original_setup or args.remove or args.repair or args.update or
                                    args.interrupt_install):
         parser.error("--framework-install requires standalone --install")
+    if args.standalone_chain and (args.install or args.framework_review or args.framework_install):
+        parser.error("--standalone-chain runs its own install and restart scenario")
     if args.framework_review and args.install:
         parser.error("--framework-review runs a read-only review")
     if args.original_setup and (not args.install or args.bootstrap or args.interrupt_install
@@ -156,6 +159,16 @@ def main():
     work, disk, clone_proof = clone(ui, disk_image, "m1412-appx-preview")
     profile_pins = manifest["distribution"].get("msix_publishers", [])
     packages = fixtures(work, profile_pins, args.framework_review)
+    if args.standalone_chain:
+        standalone = PINNED_PACKAGE.with_name("msix-standalone-framework-chain.msix")
+        for installed_name, fixture_name in (
+            ("Engacer.DependentFramework.msix", "msix-dependent-framework.msix"),
+            ("Engacer.OwnerFramework.msix", "msix-owner-framework-dll.msix"),
+        ):
+            candidate = work / installed_name
+            shutil.copyfile(PINNED_PACKAGE.with_name(fixture_name), candidate)
+            packages.append(candidate)
+        packages.append(standalone)
     if args.install:
         assert profile_pins, "Use the MSIX test distribution profile."
         deployment = PINNED_PACKAGE.with_name(
@@ -320,6 +333,11 @@ def main():
             assert not any(control[5] == 12001 for control in f.controls(guest))
 
 
+        if args.standalone_chain:
+            review_package(guest, pointer, standalone, "M8_JOB_DONE", "Reviewed x64 package: Engacer.StandaloneChain.")
+            pointer.desktop(12001, True)
+            stop_after(guest, pointer, "M1412_FRAMEWORK_CHAIN_STEP")
+
         if args.install:
             pointer.drain()
             pointer.desktop(12001, True)
@@ -350,6 +368,52 @@ def main():
         report["distribution_verified_enrolled_publisher"] = True
         report["same_publisher_name_with_unenrolled_certificate_reported_separately"] = True
         report["distribution_pins"] = profile_pins
+    if args.standalone_chain:
+        boot = ui.guest(work / "standalone-chain-cold-retry", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = open_windows_apps(guest)
+            entries = f.entries(guest)
+            registrations = [path for path in entries if path.startswith("/Applications/Windows/")
+                             and path.endswith("/product.bin")]
+            assert len(registrations) == 1, registrations
+            root = registrations[0].removesuffix("/product.bin")
+            marker_path = "/Data/Windows/InstallGenerations/" + root.rsplit("/", 1)[-1] + ".msix"
+            assert marker_path in entries
+            registration = ui.s.s.document(disk, root + "/product.bin", 512 * 1024)
+            select_bundle(guest, pointer, root)
+            pointer.desktop(12301, True)
+            assert c.flag(guest, "picker12") == 0
+            assert "finish installing its frameworks" in f.app(guest)["notice"]
+            review_package(guest, pointer, standalone, "M8_JOB_DONE", "Reviewed x64 package: Engacer.StandaloneChain.")
+            pointer.desktop(12001, True)
+            task(guest, pointer, 12003, timeout=600)
+            entries = f.entries(guest)
+            assert marker_path not in entries
+            children = [path for path in entries if path.startswith(root + "/Dependencies/")
+                        and path.endswith("/product.bin")]
+            assert len(children) == 2, children
+            for child in children:
+                owned = ui.s.s.document(disk, child, 512 * 1024)
+                assert owned[920:928] == registration[920:928]
+                assert owned[928:966].decode() == root.rsplit("/", 1)[-1]
+        assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
+        boot = ui.guest(work / "standalone-chain-cold-launch", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = open_windows_apps(guest)
+            entries = select_bundle(guest, pointer, root)
+            pointer.desktop(12301, True)
+            pointer.desktop(55000 + entries[root + "/Package"]["index"], True)
+            pointer.desktop(54011, True)
+            pointer.desktop(55000 + entries[root + "/Package/Probe.exe"]["index"], True)
+            output = task(guest, pointer, 54011)
+            assert "M1412_MSIX_PRIVATE_DESKTOP_PASS" in output, output
+        report.update(standalone_app_and_frameworks_share_generation=True,
+                      refused_launch_of_incomplete_standalone_chain=True,
+                      cold_retry_finished_standalone_chain_and_app_launched=True)
     if args.interrupt_install:
         recovery = ui.guest(work / "cold-interrupt-recovery", disk, media="installed",
                             ready="M7_DESKTOP_READY", ram=128)
@@ -985,7 +1049,7 @@ $database.Commit()
         report["verified_complete_framework_graph_sha256"] = graph_receipt
         report["verified_framework_installation_order"] = graph_order
         report["omitted_graph_receipt_for_unresolved_dependencies"] = True
-    out = STAGE / ("appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("appx-standalone-chain" if args.standalone_chain else "appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
