@@ -84,12 +84,14 @@ selected app. You can also install prerequisites separately for that app.
 Windows Apps checks names, publishers and minimum versions and keeps a
 prerequisite while another installed framework requires it. If a
 desktop package declares a framework, its review shows the required name,
-publisher and minimum version. To check a local candidate during review,
-place it beside the desktop package as `<framework-name>.msix`.
+publisher and minimum version. Place each required package beside the desktop
+package as `<framework-name>.msix`. Confirm **Install app** after the review
+lists the full trusted chain. If installation stops after the app is
+registered, review and confirm the same original desktop package again to
+finish installing its frameworks.
 
 Open **Installed apps**, select the owner, and choose **Dependencies** to
 see its frameworks. **Repair dependency** uses the private source cache.
 To update a framework, select it, choose and review the newer package, and
 confirm **Update dependency**. **Remove dependency** removes the selected
-app's copy. Automated deployment of package dependency graphs and MSIX
-manifest extensions remain in development.
+app's copy. Support for MSIX manifest extensions remains in development.

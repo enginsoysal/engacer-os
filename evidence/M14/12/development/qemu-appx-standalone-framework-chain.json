@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "build_id": "e65f2adfffc9e64a45f8339634424cbc",
+  "source_commit": "0381ff3c864896e15d3be9e145f3084bfe571570",
+  "iso_sha256": "75b7e44819b4e87e184eac1e0b43a97aaaa44cf6370081fe85d3703d5d3b95ea",
+  "clone": {
+    "source_sha256": "8afd13eed0b8f8b028b702cf248b4927f3a35cfde1f34910af78709ccc80e22a",
+    "clone_sha256": "8afd13eed0b8f8b028b702cf248b4927f3a35cfde1f34910af78709ccc80e22a",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "167d813d4b85915fd2065a9e5fb2731a08d00dfdcad7ff2272d3fd3ed7a9f024",
+    "changed.appx": "c354c4019990a06d84898e4975cc184d29941f519bd8076fb5a6e87a37fdbe50",
+    "signed.msix": "0a31aec9f35322c7a6ea918d425981cd8007e121fd610ddfe2869d23805aea92",
+    "bad-signature.appx": "8635424a326027dc634a9455102bf4965677dc7359045a53bf7d028ffbc59e1b",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "Engacer.DependentFramework.msix": "ab8c903be7686860670ddc1ef278351777f66bc9604ff87da8f578dbbf2900dc",
+    "Engacer.OwnerFramework.msix": "9d511f640d3523884da6a23d0887411f4e8eb8f5926dce7a7e9c2c8294bb356b",
+    "msix-standalone-framework-chain.msix": "c34fab5512185bf71cfeaaea4bec4968bb986c2e29c89d4665f655e70d8a0412"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477",
+    "c9ca9e9ca35b2b5d62e37772cc35ccebad83676a4263a33ded6d4595b4b3cb36",
+    "6592c63cb158aed497a98c95809f635b96e9913abd6c85b51376bf131d75d9ef",
+    "5b86e0bdec9ba14a26e4d56e1c9461487fa7e3474f41ff10dc25d1c1e4937bf3",
+    "cc60ce7f92086961c2fd736652bd9102cc789e89889ae03d1dc844f4ac070b21"
+  ],
+  "standalone_app_and_frameworks_share_generation": true,
+  "refused_launch_of_incomplete_standalone_chain": true,
+  "cold_retry_finished_standalone_chain_and_app_launched": true
+}
