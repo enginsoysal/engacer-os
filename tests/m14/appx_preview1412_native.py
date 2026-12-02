@@ -1,5 +1,6 @@
 """Exercise the native Windows Apps picker and read-only MSIX package review."""
 import argparse
+import ctypes
 import hashlib
 import json
 import os
@@ -108,6 +109,7 @@ def main():
     parser.add_argument("--standalone-chain", action="store_true")
     parser.add_argument("--standalone-chain-repair", action="store_true")
     parser.add_argument("--standalone-chain-update", action="store_true")
+    parser.add_argument("--standalone-chain-space", action="store_true")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--interrupt-install", action="store_true")
@@ -122,6 +124,9 @@ def main():
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
     args.standalone_chain |= args.standalone_chain_repair or args.standalone_chain_update
+    if args.standalone_chain_space and (args.framework_review or args.framework_layout_refusal or
+                                        args.standalone_chain or args.install):
+        parser.error("--standalone-chain-space runs its own disk-space refusal scenario")
     if args.framework_layout_refusal and (args.framework_review or args.standalone_chain or args.install):
         parser.error("--framework-layout-refusal runs its own read-only review")
     args.external_bootstrap |= args.bootstrap_notepad
@@ -155,7 +160,7 @@ def main():
                              ("m14stage7", "m14stage12")]
     sys.meta_path.insert(0, replay7.ReplayLoader())
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
-    from fixture1 import library
+    from fixture1 import library, types
 
     baseline = json.loads((STAGE / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
@@ -171,7 +176,7 @@ def main():
         unsupported_framework = work / "Engacer.UnsupportedFramework.msix"
         shutil.copyfile(PINNED_PACKAGE.with_name("msix-unsupported-framework-layout.msix"), unsupported_framework)
         refusal_packages = [unsupported_app, unsupported_framework]
-    if args.standalone_chain:
+    if args.standalone_chain or args.standalone_chain_space:
         standalone = PINNED_PACKAGE.with_name("msix-standalone-framework-chain.msix")
         for installed_name, fixture_name in (
             ("Engacer.DependentFramework.msix", "msix-dependent-framework.msix"),
@@ -200,6 +205,39 @@ def main():
             data = package.read_bytes()
             volume.put("/Users/Owner/Downloads/" + package.name, data)
             hashes[package.name] = hashlib.sha256(data).hexdigest()
+        if args.standalone_chain_space:
+            @types.SOURCE
+            def zero_source(_context, _offset, _output, _count):
+                return 0  # v6_put clears the scratch page before calling the source.
+
+            # Leave more than any individual package needs and less than the whole chain.
+            page_bytes, first_data_block, free_target = 4096, 160, 10
+            footprint = {"AppxBlockMap.xml", "[Content_Types].xml", "AppxSignature.p7x",
+                         "AppxMetadata/CodeIntegrity.cat"}
+            package_pages = []
+            for package in packages[-3:]:
+                with zipfile.ZipFile(package) as archive:
+                    payload = [entry for entry in archive.infolist() if entry.filename not in footprint]
+                assert 1024 + (len(payload) + 1) * 312 < page_bytes  # One journal page.
+                package_pages.append(1 + (package.stat().st_size + page_bytes - 1) // page_bytes +
+                                     sum((max(1, entry.file_size) + page_bytes - 1) // page_bytes for entry in payload))
+            assert max(package_pages) < free_target < sum(package_pages)
+            for index in range(16):
+                extents = sorted((entry.first, entry.first + (entry.size + page_bytes - 1) // page_bytes)
+                                 for entry in volume.volume.entries if entry.size)
+                used = sum(end - start for start, end in extents)
+                free = volume.blocks - first_data_block - used
+                if free == free_target:
+                    break
+                boundaries = [(0, first_data_block), *extents, (volume.blocks, volume.blocks)]
+                largest_gap = max(right[0] - left[1] for left, right in zip(boundaries, boundaries[1:]))
+                fill = min(free - free_target, largest_gap)
+                assert fill > 0
+                path = f"/Users/Owner/Documents/.MSIX-capacity-fixture-{index}"
+                assert volume.lib.v6_put(ctypes.byref(volume.volume), path.encode(),
+                                         fill * page_bytes, zero_source, None) == 0
+            else:
+                raise AssertionError("Could not leave the intended free space on the disposable disk")
     finally:
         volume.close()
 
@@ -311,6 +349,18 @@ def main():
                 output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
                 assert "MSIX framework package." in output
                 assert not any(control[5] == 12001 for control in f.controls(guest))
+        if args.standalone_chain_space:
+            review_package(guest, pointer, standalone, "M8_JOB_DONE", "Reviewed x64 package: Engacer.StandaloneChain.")
+            pointer.desktop(12001, True)
+            before_confirmation = f.entries(guest)
+            marker = len(guest.log())
+            pointer.desktop(12003, True)
+            assert "Free disk space for the reviewed packages" in f.app(guest)["notice"]
+            assert "M8_CPL3_CREATED" not in guest.log()[marker:]
+            after_confirmation = f.entries(guest)
+            changes = {path for path in before_confirmation.keys() | after_confirmation.keys()
+                       if before_confirmation.get(path) != after_confirmation.get(path)}
+            assert not changes, changes
         if args.framework_layout_refusal:
             review_package(guest, pointer, unsupported_app, "M8_JOB_DONE",
                            "Reviewed x64 package: Engacer.UnsupportedChain. Signature matches the distribution's trusted publisher.")
@@ -389,6 +439,10 @@ def main():
                   signtool_signature_verified=True, refused_changed_signed_directory=True)
     if args.framework_layout_refusal:
         report["refused_trusted_framework_with_unsupported_layout_before_confirmation"] = True
+    if args.standalone_chain_space:
+        report["refused_entire_chain_for_insufficient_space_before_starting_any_installer"] = True
+        report["available_bytes_before_review"] = free_target * page_bytes
+        report["individual_package_bytes"] = [pages * page_bytes for pages in package_pages]
     if profile_pins:
         report["distribution_verified_enrolled_publisher"] = True
         report["same_publisher_name_with_unenrolled_certificate_reported_separately"] = True
@@ -1128,6 +1182,8 @@ $database.Commit()
     out = STAGE / ("appx-standalone-chain" if args.standalone_chain else "appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     if args.framework_layout_refusal:
         out = STAGE / "appx-framework-layout-refusal"
+    if args.standalone_chain_space:
+        out = STAGE / "appx-framework-space-refusal"
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)

@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "build_id": "b0d7fc8c2b8c091e13ab4b4da251c3f7",
+  "source_commit": "56b78b25f5af42b23b5d80c617252fa2737e8744",
+  "iso_sha256": "68dc36bba5ffda87bed65220892ea2542e5bb01d9ae7b889f437e57469df43fb",
+  "clone": {
+    "source_sha256": "ff7bd64dd8dd0b510a9ab1dff8496653995398af352d9ade99c45d7f25b54b33",
+    "clone_sha256": "ff7bd64dd8dd0b510a9ab1dff8496653995398af352d9ade99c45d7f25b54b33",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "b54bc9bee1187194aad0ff9952b617371a5fd5bc12757d51920497f85067008f",
+    "changed.appx": "2edcf237f7913cbed07fd4912366a50ceb3c4f0ef68ad25249ed10a67855d75f",
+    "signed.msix": "e7400beff27b90cf124917b971165dff1ac4f5f39b46cd417f02769ad01e8d53",
+    "bad-signature.appx": "c434c9e35bf33376c8631d2ced4a2f9d25a42fe1ab2f7e042735686de0c88981",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "Engacer.DependentFramework.msix": "ab8c903be7686860670ddc1ef278351777f66bc9604ff87da8f578dbbf2900dc",
+    "Engacer.OwnerFramework.msix": "9d511f640d3523884da6a23d0887411f4e8eb8f5926dce7a7e9c2c8294bb356b",
+    "msix-standalone-framework-chain.msix": "c34fab5512185bf71cfeaaea4bec4968bb986c2e29c89d4665f655e70d8a0412"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "refused_entire_chain_for_insufficient_space_before_starting_any_installer": true,
+  "available_bytes_before_review": 40960,
+  "individual_package_bytes": [
+    16384,
+    24576,
+    20480
+  ],
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477",
+    "c9ca9e9ca35b2b5d62e37772cc35ccebad83676a4263a33ded6d4595b4b3cb36",
+    "6592c63cb158aed497a98c95809f635b96e9913abd6c85b51376bf131d75d9ef",
+    "5b86e0bdec9ba14a26e4d56e1c9461487fa7e3474f41ff10dc25d1c1e4937bf3",
+    "cc60ce7f92086961c2fd736652bd9102cc789e89889ae03d1dc844f4ac070b21",
+    "6f6782cc03fc66e343e6cf1fe20cae78d1f93102e5bfb6f7c68dcfe6c7d20a9c",
+    "385ec23a7bfea09d740f0e73fcdb9e98e74343384276f70f813520207f9880a9",
+    "42a52fb91ca1e8b990f7f85c2334428c76cbad15fe57b81cab9520f6465afb02"
+  ]
+}
