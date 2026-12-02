@@ -1,0 +1,491 @@
+{
+  "passed": true,
+  "build_id": "1faafe1f21b1b18176ae2222ec913faa",
+  "source_commit": "e98a49a1796a4923868b6cef7aa9ebf0baaa8df3",
+  "iso_sha256": "2e837675605df4cee748534bd0b44729bc4291ede5ad0696c6be35638b2492b2",
+  "clone": {
+    "source_sha256": "29bf5ff1e523ced6e390f2c396c276279b3ee1c4715d00e452b8731e29a6d048",
+    "clone_sha256": "29bf5ff1e523ced6e390f2c396c276279b3ee1c4715d00e452b8731e29a6d048",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "cdff9927285df324c595991c29d6780bdd3f413de172934af9b9dc6428c20b14",
+    "changed.appx": "673ab911293864aa6e80e4764eae69f6c7cc229ca5a305c83fc3d8baac3bddfc",
+    "signed.msix": "012233b0aa40ecf0e8ee4b88a51c5177f927e694d9225d76951d693ddbbb5041",
+    "bad-signature.appx": "19de62e5e50bc07e5a928ae83fa6365d0a3879d5e8732878c2c013591c1cbb8b",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477",
+    "c9ca9e9ca35b2b5d62e37772cc35ccebad83676a4263a33ded6d4595b4b3cb36",
+    "6592c63cb158aed497a98c95809f635b96e9913abd6c85b51376bf131d75d9ef",
+    "5b86e0bdec9ba14a26e4d56e1c9461487fa7e3474f41ff10dc25d1c1e4937bf3",
+    "cc60ce7f92086961c2fd736652bd9102cc789e89889ae03d1dc844f4ac070b21",
+    "6f6782cc03fc66e343e6cf1fe20cae78d1f93102e5bfb6f7c68dcfe6c7d20a9c",
+    "385ec23a7bfea09d740f0e73fcdb9e98e74343384276f70f813520207f9880a9",
+    "42a52fb91ca1e8b990f7f85c2334428c76cbad15fe57b81cab9520f6465afb02",
+    "9215f5ffac9c3604acce1edf330434f99507650928516672ceeb33bf6af9e9b4"
+  ],
+  "original_setup_window_title": "7-Zip 26.06 (x64) Setup",
+  "original_setup_scope": "Observe the original Install action under the existing app-scoped setup grant.",
+  "original_setup_requested_private_stage": "C:\\Users\\Owner\\AppData\\Temp\\OriginalSetup",
+  "original_setup_closed_after_install": true,
+  "original_setup_install_terminal": "M8_JOB_DONE code=0x0000000000000000",
+  "original_setup_visible_windows_after_install": [],
+  "original_setup_install_changed_app_inventory": true,
+  "original_setup_staged_files": {
+    "7-zip.chm": {
+      "bytes": 127444,
+      "crc32": "5ae5206b"
+    },
+    "descript.ion": {
+      "bytes": 366,
+      "crc32": "8c7a1a3e"
+    },
+    "History.txt": {
+      "bytes": 12451,
+      "crc32": "4b01c63f"
+    },
+    "Lang/af.txt": {
+      "bytes": 4621,
+      "crc32": "8d5d684a"
+    },
+    "Lang/an.txt": {
+      "bytes": 7372,
+      "crc32": "ffd6bb8f"
+    },
+    "Lang/ar.txt": {
+      "bytes": 13661,
+      "crc32": "8e17c229"
+    },
+    "Lang/ast.txt": {
+      "bytes": 4967,
+      "crc32": "bb107651"
+    },
+    "Lang/az.txt": {
+      "bytes": 10289,
+      "crc32": "7b319095"
+    },
+    "Lang/ba.txt": {
+      "bytes": 10837,
+      "crc32": "ce62c1f0"
+    },
+    "Lang/be.txt": {
+      "bytes": 11457,
+      "crc32": "1958b310"
+    },
+    "Lang/bg.txt": {
+      "bytes": 17574,
+      "crc32": "6f1002b5"
+    },
+    "Lang/bn.txt": {
+      "bytes": 14633,
+      "crc32": "97244d49"
+    },
+    "Lang/br.txt": {
+      "bytes": 4953,
+      "crc32": "50b161cf"
+    },
+    "Lang/ca.txt": {
+      "bytes": 9747,
+      "crc32": "5f23e695"
+    },
+    "Lang/co.txt": {
+      "bytes": 11444,
+      "crc32": "5ec3c402"
+    },
+    "Lang/cs.txt": {
+      "bytes": 9720,
+      "crc32": "30e72864"
+    },
+    "Lang/cy.txt": {
+      "bytes": 4812,
+      "crc32": "c873952b"
+    },
+    "Lang/da.txt": {
+      "bytes": 7870,
+      "crc32": "e06ac5d4"
+    },
+    "Lang/de.txt": {
+      "bytes": 10040,
+      "crc32": "e74e9a75"
+    },
+    "Lang/el.txt": {
+      "bytes": 18214,
+      "crc32": "eb56296f"
+    },
+    "Lang/en.ttt": {
+      "bytes": 7881,
+      "crc32": "579ac645"
+    },
+    "Lang/eo.txt": {
+      "bytes": 4848,
+      "crc32": "c7ed068c"
+    },
+    "Lang/es.txt": {
+      "bytes": 10597,
+      "crc32": "7fb3775d"
+    },
+    "Lang/et.txt": {
+      "bytes": 6667,
+      "crc32": "71277156"
+    },
+    "Lang/eu.txt": {
+      "bytes": 8399,
+      "crc32": "2fb2eb4a"
+    },
+    "Lang/ext.txt": {
+      "bytes": 7317,
+      "crc32": "bbd4b469"
+    },
+    "Lang/fa.txt": {
+      "bytes": 13282,
+      "crc32": "fc87514d"
+    },
+    "Lang/fi.txt": {
+      "bytes": 8517,
+      "crc32": "da58cd59"
+    },
+    "Lang/fr.txt": {
+      "bytes": 10866,
+      "crc32": "66ce824f"
+    },
+    "Lang/fur.txt": {
+      "bytes": 7113,
+      "crc32": "cece0f70"
+    },
+    "Lang/fy.txt": {
+      "bytes": 6029,
+      "crc32": "9cff3f37"
+    },
+    "Lang/ga.txt": {
+      "bytes": 7906,
+      "crc32": "23300429"
+    },
+    "Lang/gl.txt": {
+      "bytes": 9099,
+      "crc32": "978e843e"
+    },
+    "Lang/gu.txt": {
+      "bytes": 17365,
+      "crc32": "f1b40145"
+    },
+    "Lang/he.txt": {
+      "bytes": 10909,
+      "crc32": "d090751a"
+    },
+    "Lang/hi.txt": {
+      "bytes": 17467,
+      "crc32": "b700a08e"
+    },
+    "Lang/hr.txt": {
+      "bytes": 8122,
+      "crc32": "f3bdaed8"
+    },
+    "Lang/hu.txt": {
+      "bytes": 10401,
+      "crc32": "6afa9f9d"
+    },
+    "Lang/hy.txt": {
+      "bytes": 13636,
+      "crc32": "6a703772"
+    },
+    "Lang/id.txt": {
+      "bytes": 8739,
+      "crc32": "23aaad4b"
+    },
+    "Lang/io.txt": {
+      "bytes": 4604,
+      "crc32": "b26ebb27"
+    },
+    "Lang/is.txt": {
+      "bytes": 8251,
+      "crc32": "8b333400"
+    },
+    "Lang/it.txt": {
+      "bytes": 9906,
+      "crc32": "d91ae9a0"
+    },
+    "Lang/ja.txt": {
+      "bytes": 12890,
+      "crc32": "d8a5a039"
+    },
+    "Lang/ka.txt": {
+      "bytes": 17799,
+      "crc32": "0c889703"
+    },
+    "Lang/kaa.txt": {
+      "bytes": 7698,
+      "crc32": "62c1806c"
+    },
+    "Lang/kab.txt": {
+      "bytes": 8094,
+      "crc32": "86bac33f"
+    },
+    "Lang/kk.txt": {
+      "bytes": 10328,
+      "crc32": "63237d63"
+    },
+    "Lang/ko.txt": {
+      "bytes": 10489,
+      "crc32": "ee848f4d"
+    },
+    "Lang/ku-ckb.txt": {
+      "bytes": 11933,
+      "crc32": "c6a50ad4"
+    },
+    "Lang/ku.txt": {
+      "bytes": 5370,
+      "crc32": "b7f22bd5"
+    },
+    "Lang/ky.txt": {
+      "bytes": 12052,
+      "crc32": "e045e604"
+    },
+    "Lang/lij.txt": {
+      "bytes": 7471,
+      "crc32": "31aa4bcf"
+    },
+    "Lang/lt.txt": {
+      "bytes": 10016,
+      "crc32": "8575c6fc"
+    },
+    "Lang/lv.txt": {
+      "bytes": 5016,
+      "crc32": "236642bb"
+    },
+    "Lang/mk.txt": {
+      "bytes": 8352,
+      "crc32": "cf482221"
+    },
+    "Lang/mn.txt": {
+      "bytes": 8069,
+      "crc32": "f13991fa"
+    },
+    "Lang/mng.txt": {
+      "bytes": 19786,
+      "crc32": "72e99cde"
+    },
+    "Lang/mng2.txt": {
+      "bytes": 21169,
+      "crc32": "1ec19e1e"
+    },
+    "Lang/mr.txt": {
+      "bytes": 10395,
+      "crc32": "03b3a2b3"
+    },
+    "Lang/ms.txt": {
+      "bytes": 4785,
+      "crc32": "ea2417fb"
+    },
+    "Lang/nb.txt": {
+      "bytes": 5649,
+      "crc32": "22dde0f0"
+    },
+    "Lang/ne.txt": {
+      "bytes": 13050,
+      "crc32": "c7440ea2"
+    },
+    "Lang/nl.txt": {
+      "bytes": 9608,
+      "crc32": "7ca131ae"
+    },
+    "Lang/nn.txt": {
+      "bytes": 5525,
+      "crc32": "679df9cf"
+    },
+    "Lang/pa-in.txt": {
+      "bytes": 14259,
+      "crc32": "e9ab777d"
+    },
+    "Lang/pl.txt": {
+      "bytes": 9911,
+      "crc32": "78012ff2"
+    },
+    "Lang/ps.txt": {
+      "bytes": 8236,
+      "crc32": "1ce586da"
+    },
+    "Lang/pt-br.txt": {
+      "bytes": 10094,
+      "crc32": "46237cd8"
+    },
+    "Lang/pt.txt": {
+      "bytes": 10167,
+      "crc32": "83f0a8c0"
+    },
+    "Lang/ro.txt": {
+      "bytes": 10040,
+      "crc32": "f736404b"
+    },
+    "Lang/ru.txt": {
+      "bytes": 15936,
+      "crc32": "e14ea7d3"
+    },
+    "Lang/sa.txt": {
+      "bytes": 18834,
+      "crc32": "34f489f8"
+    },
+    "Lang/si.txt": {
+      "bytes": 18706,
+      "crc32": "271ad478"
+    },
+    "Lang/sk.txt": {
+      "bytes": 10209,
+      "crc32": "82e3403b"
+    },
+    "Lang/sl.txt": {
+      "bytes": 8407,
+      "crc32": "b347cad5"
+    },
+    "Lang/sq.txt": {
+      "bytes": 5579,
+      "crc32": "19ce6596"
+    },
+    "Lang/sr-spc.txt": {
+      "bytes": 11589,
+      "crc32": "72ac7d3a"
+    },
+    "Lang/sr-spl.txt": {
+      "bytes": 6765,
+      "crc32": "e8e6a9af"
+    },
+    "Lang/sv.txt": {
+      "bytes": 8711,
+      "crc32": "a95bee81"
+    },
+    "Lang/sw.txt": {
+      "bytes": 8039,
+      "crc32": "93c3b1eb"
+    },
+    "Lang/ta.txt": {
+      "bytes": 12057,
+      "crc32": "a2e9bccc"
+    },
+    "Lang/tg.txt": {
+      "bytes": 14632,
+      "crc32": "208a17ad"
+    },
+    "Lang/th.txt": {
+      "bytes": 15450,
+      "crc32": "6a36fdb1"
+    },
+    "Lang/tk.txt": {
+      "bytes": 8736,
+      "crc32": "1d2468c2"
+    },
+    "Lang/tr.txt": {
+      "bytes": 9754,
+      "crc32": "49fa4bb4"
+    },
+    "Lang/tt.txt": {
+      "bytes": 13706,
+      "crc32": "2a19e359"
+    },
+    "Lang/ug.txt": {
+      "bytes": 10982,
+      "crc32": "e97a6a2f"
+    },
+    "Lang/uk.txt": {
+      "bytes": 16419,
+      "crc32": "c9810c95"
+    },
+    "Lang/uz-cyrl.txt": {
+      "bytes": 14672,
+      "crc32": "0a621806"
+    },
+    "Lang/uz.txt": {
+      "bytes": 8888,
+      "crc32": "e6e3459c"
+    },
+    "Lang/va.txt": {
+      "bytes": 9508,
+      "crc32": "526001ea"
+    },
+    "Lang/vi.txt": {
+      "bytes": 8111,
+      "crc32": "ec9a02bf"
+    },
+    "Lang/yo.txt": {
+      "bytes": 10469,
+      "crc32": "47052907"
+    },
+    "Lang/zh-cn.txt": {
+      "bytes": 8236,
+      "crc32": "22ee942a"
+    },
+    "Lang/zh-tw.txt": {
+      "bytes": 8383,
+      "crc32": "50f335bb"
+    },
+    "License.txt": {
+      "bytes": 6031,
+      "crc32": "504e23d1"
+    },
+    "readme.txt": {
+      "bytes": 1711,
+      "crc32": "f25ff052"
+    },
+    "7-zip.dll": {
+      "bytes": 101888,
+      "crc32": "b2dfa8de"
+    },
+    "7-zip32.dll": {
+      "bytes": 67584,
+      "crc32": "2a195708"
+    },
+    "7z.dll": {
+      "bytes": 1897984,
+      "crc32": "dfb9999f"
+    },
+    "7z.exe": {
+      "bytes": 574464,
+      "crc32": "7f156be6"
+    },
+    "7z.sfx": {
+      "bytes": 214016,
+      "crc32": "587c443e"
+    },
+    "7zCon.sfx": {
+      "bytes": 193024,
+      "crc32": "80009adb"
+    },
+    "7zFM.exe": {
+      "bytes": 1001472,
+      "crc32": "ef15d908"
+    },
+    "7zG.exe": {
+      "bytes": 722432,
+      "crc32": "910473fb"
+    },
+    "Uninstall.exe": {
+      "bytes": 17408,
+      "crc32": "c59c378c"
+    }
+  },
+  "original_setup_private_registry_records": 4,
+  "original_setup_preserved_installed_app_registry": true,
+  "original_setup_name": "7z2606-x64.exe",
+  "original_setup_sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
+  "original_setup_worker_completed": true,
+  "original_setup_worker_output": "Mapped original image: 7z2606-x64.exe bytes=69632 source-fnv32=2278361237\nRunning the original Windows executable in a protected process.\n\n",
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": false
+}
