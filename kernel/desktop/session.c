@@ -1570,6 +1570,9 @@ static void keyboard(int key) {
 }
 
 NORETURN void desktop_start(const os_boot_info_v0 *boot,const m6_preferences *profile) {
+#if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
+    w8_recover_framework_chains1412();
+#endif
 #ifdef ENGINE_M73
     unsigned scale_data[4],scale_bytes=0;
     if(!v6_verify(m6_volume(),"/System/Settings/display73.bin")&&!v6_read(m6_volume(),"/System/Settings/display73.bin",0,scale_data,sizeof(scale_data),&scale_bytes)&&scale_bytes==sizeof(scale_data)&&scale_data[0]==0x33375044&&!scale_data[2]&&!scale_data[3]&&(scale_data[1]==0||(scale_data[1]>=2&&scale_data[1]<=4))){const os_boot_info_v0*changed=ui73_set_scale(scale_data[1]);if(changed)boot=changed;}

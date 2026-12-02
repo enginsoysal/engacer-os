@@ -172,6 +172,7 @@ typedef struct {
 } w8_bootstrap_msi1412;
 unsigned w8_has_framework_review1412(unsigned);
 unsigned w8_pending_framework_app1412(const char*);
+void w8_recover_framework_chains1412(void);
 unsigned w8_start_framework_chain1412(unsigned,const char*,const char*,const uint8_t[32],
                                       const w8_install_target1412*);
 unsigned w8_start_framework_app1412(unsigned,const char*,const char*,const char*,const uint8_t[32]);
