@@ -144,7 +144,11 @@ typedef struct {
  uint8_t source_digest[32],stage_digest[32];
  uint32_t drive_files,registry_files;
 } setup_receipt1412;
-static struct {char stage[256],source[256];setup_receipt1412 receipt;} setup_capture1412;
+static struct {
+ char stage[256],source[256];
+ unsigned child_status;
+ setup_receipt1412 receipt;
+} setup_capture1412;
 
 static unsigned setup_source_read1412(void *context,uint64_t offset,void *out,unsigned bytes){
  return exact8(context,offset,out,bytes);
@@ -153,7 +157,7 @@ static unsigned setup_source_read1412(void *context,uint64_t offset,void *out,un
 static unsigned finish_setup_capture1412(void){
  const char *stage=setup_capture1412.stage;
  if(!stage[0])return V6_OK;
- unsigned status=V6_OK;
+ unsigned status=root_info142->status?V6_OK:setup_capture1412.child_status;
  setup_receipt1412 *receipt=&setup_capture1412.receipt;
  char drive[256],registry[256],path[256];
  copy8(drive,stage,sizeof(drive));copy8(registry,stage,sizeof(registry));copy8(path,stage,sizeof(path));
@@ -228,6 +232,9 @@ static void end_space142(unsigned slot,unsigned code){
  if(!slot){root_terminal142=info8.state;copy8(root_end_message142,root_info142->message,sizeof(root_end_message142));}
  o->code=code;o->live=0;o->slot=UINT32_MAX;if(!o->primary_done){o->primary_done=1;o->primary_code=code;}
 #ifdef ENGINE_M14
+ if(slot&&code&&foreground_space1411(slot)&&setup_scope_active1412()&&
+    setup_capture1412.stage[0]&&!setup_capture1412.child_status)
+  setup_capture1412.child_status=code;
  if(slot&&code&&foreground_space1411(slot)&&spaces142[0]&&spaces142[0]->exe_context148)spaces142[0]->exe_child_error148=code;
 #endif
  release8();drop_process_object142(object);wake_process_waiters142();
@@ -608,6 +615,7 @@ unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
   }
  }
  copy8(setup_capture1412.source,source,sizeof(setup_capture1412.source));
+ setup_capture1412.child_status=0;
  setup_capture1412.receipt=(setup_receipt1412){.magic=UINT64_C(0x3150525554455345),.generation=ticket->generation};
  memcpy(setup_capture1412.receipt.source_digest,digest,32);
  spaces142[0]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;
