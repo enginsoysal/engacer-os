@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "build_id": "61c31737d1afd78ecb39a56f7823829d",
+  "source_commit": "7a54eda1d7d50e6e74d37540de8fd589e72ca455",
+  "iso_sha256": "5639cc62f0b3db055bfc991e958700a843fbb317f4998565097706c2bc32fdbb",
+  "clone": {
+    "source_sha256": "30ecd12d58d1c25c78c20a16fd17d99b1bd122bbed4fbc552f31f8f27935402e",
+    "clone_sha256": "30ecd12d58d1c25c78c20a16fd17d99b1bd122bbed4fbc552f31f8f27935402e",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "5dae059fe56377af8eb87b2a5233fece79d2b11df40fb39b00da9220913b51f1",
+    "changed.appx": "3c663cbffa88f2712421c3258b581913cf6ce2e935464468ec52bf219fbece12",
+    "signed.msix": "8424ab7001f992a0e96b600615eb4f1a304ae8fcb0bb43f3f403dbb764ac005a",
+    "bad-signature.appx": "4a74e54548f4377ec17fed983ed5c3546d49ffc4d2fdae650434c0b7200d30b5",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "framework-review.msix": "acb8663a816649800482c790bc12e82a5fcf1c4497587e7cc42b72e49fffb514",
+    "Engacer.Framework.msix": "5d3b42d9d34b90f74631aad742c2541c7467c2be9b44a3fb58c271c1fb361cb5"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2"
+  ],
+  "verified_framework_dependency_review_without_install": true,
+  "identified_framework_candidate_without_standalone_install": true,
+  "matched_local_framework_candidate_but_found_no_publisher_trust": true
+}
