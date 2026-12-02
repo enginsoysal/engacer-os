@@ -32,7 +32,7 @@ def disk_counters(guest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
-    parser.add_argument("--image-revision", choices=("stage12final", "stage12metrics"))
+    parser.add_argument("--image-revision", choices=("stage12final", "stage12metrics", "stage12private"))
     parser.add_argument("--interrupt-maintenance", action="store_true")
     parser.add_argument("--interrupt-removal", action="store_true")
     args = parser.parse_args()

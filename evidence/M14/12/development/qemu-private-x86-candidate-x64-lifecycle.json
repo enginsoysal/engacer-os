@@ -1,0 +1,138 @@
+{
+  "passed": true,
+  "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+  "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4",
+  "owned_fixture": "febe95ee20a746e9bd268e1d216a4bdc",
+  "clone": {
+    "source_sha256": "f51ea13cdbb4767e7064190ca5f9d0b98cf82c67d0813f55af47f47fc2c762a2",
+    "clone_sha256": "f51ea13cdbb4767e7064190ca5f9d0b98cf82c67d0813f55af47f47fc2c762a2",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 15728640
+  },
+  "runs": [
+    "install-both",
+    "migrated-baseline",
+    "interrupt-update",
+    "update-a",
+    "update-cold",
+    "interrupt-repair",
+    "repair-a",
+    "interrupt-remove",
+    "repair-cold-remove-a",
+    "remove-cold"
+  ],
+  "qemu_target_disk_counters": {
+    "interrupt-update": {
+      "rd_bytes": 26312704,
+      "wr_bytes": 1630208,
+      "rd_operations": 6424,
+      "wr_operations": 398,
+      "flush_operations": 5
+    },
+    "update-a": {
+      "rd_bytes": 113442816,
+      "wr_bytes": 41033728,
+      "rd_operations": 27696,
+      "wr_operations": 10018,
+      "flush_operations": 334
+    },
+    "interrupt-repair": {
+      "rd_bytes": 14147584,
+      "wr_bytes": 1896448,
+      "rd_operations": 3454,
+      "wr_operations": 463,
+      "flush_operations": 5
+    },
+    "repair-a": {
+      "rd_bytes": 23519232,
+      "wr_bytes": 6242304,
+      "rd_operations": 5742,
+      "wr_operations": 1524,
+      "flush_operations": 18
+    },
+    "interrupt-remove": {
+      "rd_bytes": 12460032,
+      "wr_bytes": 856064,
+      "rd_operations": 3042,
+      "wr_operations": 209,
+      "flush_operations": 5
+    },
+    "remove-a": {
+      "rd_bytes": 152694784,
+      "wr_bytes": 53288960,
+      "rd_operations": 37279,
+      "wr_operations": 13010,
+      "flush_operations": 373
+    }
+  },
+  "worker_resources": {
+    "interrupt-update": {
+      "peak_owned_bytes": 8175616,
+      "scheduled_quanta": 36
+    },
+    "update-a": {
+      "peak_owned_bytes": 8335360,
+      "scheduled_quanta": 429
+    },
+    "interrupt-repair": {
+      "peak_owned_bytes": 8142848,
+      "scheduled_quanta": 27
+    },
+    "repair-a": {
+      "peak_owned_bytes": 8142848,
+      "scheduled_quanta": 71
+    },
+    "interrupt-remove": {
+      "peak_owned_bytes": 4173824,
+      "scheduled_quanta": 33
+    },
+    "remove-a": {
+      "peak_owned_bytes": 4218880,
+      "scheduled_quanta": 270
+    }
+  },
+  "staged_storage_at_interruption": {
+    "interrupt-update": {
+      "files": 1,
+      "logical_bytes": 1001472,
+      "allocated_bytes": 1003520
+    },
+    "interrupt-repair": {
+      "files": 1,
+      "logical_bytes": 1001472,
+      "allocated_bytes": 1003520
+    },
+    "interrupt-remove": {
+      "files": 0,
+      "logical_bytes": 0,
+      "allocated_bytes": 0
+    }
+  },
+  "update_sha256": "c0b61015df9e5be8b726dcce0575f8cb04b4323bf4e030d0b04892af94058a92",
+  "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+  "observer_sha256": "89c3380722ffdfd36df52f2da850c7d13898adda8daee241124c78b6c87364be",
+  "installed_private_footprint": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}": 8417280,
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}": 36687872
+  },
+  "migrated_values": 9,
+  "sampled_peak_staged_storage": {
+    "update-a": {
+      "allocated_bytes": 6119424,
+      "samples": 41,
+      "minimum_interval_seconds": 1
+    },
+    "repair-a": {
+      "allocated_bytes": 3629056,
+      "samples": 6,
+      "minimum_interval_seconds": 1
+    },
+    "remove-a": {
+      "allocated_bytes": 0,
+      "samples": 56,
+      "minimum_interval_seconds": 1
+    }
+  },
+  "neighbor_sha256": "f6e23e3a1864145698802b1eb30733ca4db3f67a4be6e5e3643e22510ebfd543",
+  "neighbor_files": 241
+}
