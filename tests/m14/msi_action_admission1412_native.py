@@ -423,6 +423,32 @@ def main():
         report.update(private_x86_component=component, payload_machine="x86", standalone_refused=True,
                       executable_sha256=hashlib.sha256(image).hexdigest(),
                       observer_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+        owner_receipts = {owner: ui.s.s.document(disk, owner + "/product.bin", 1024 * 1024)
+                          for owner in (PRODUCT, dependency_target)}
+        removal = ui.guest(work / "remove-private-x86", disk, media="installed",
+                           ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(removal)
+        with removal as guest:
+            pointer = ui.Pointer(guest)
+            pointer.drain()
+            c.key(guest, "esc")
+            t.close_all(guest, pointer)
+            t.launch(guest, pointer, "windows apps", 19)
+            select_app(guest, pointer, dependency_target)
+            pointer.desktop(12305, True)
+            pointer.desktop(12200, True)
+            pointer.desktop(12002, True)
+            task(guest, pointer, 12003, timeout=600)
+        reboot = ui.guest(work / "after-private-x86-removal", disk, media="installed",
+                          ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(reboot)
+        with reboot as guest:
+            entries = f.entries(guest)
+            assert all(owner + "/product.bin" in entries for owner in owner_receipts)
+            assert not any(path == component or path.startswith(component + "/") for path in entries)
+        for owner, receipt in owner_receipts.items():
+            assert ui.s.s.document(disk, owner + "/product.bin", 1024 * 1024) == receipt
+        report.update(private_x86_removed_after_restart=True, x64_app_receipts_unchanged=True)
     if args.check_msp_metadata:
         report["patch_matching_and_unrelated_unchanged"] = True
         report["staged_patch_property_version"] = "26.7.0"
