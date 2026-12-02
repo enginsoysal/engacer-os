@@ -1024,6 +1024,7 @@ static struct {
  w8_framework_review1412 review;
  char source[256],code[39];
  unsigned step,live,standalone;
+ uint32_t missing_before;
 } framework_chain1412;
 
 typedef struct {
@@ -1133,6 +1134,7 @@ static unsigned prepare_framework_chain1412(unsigned job,const char *source,cons
   if(free_bytes<2u*V6_PAGE)return V6_FULL;
   free_bytes-=2u*V6_PAGE;
  }
+ framework_chain1412.missing_before=0;
  for(unsigned i=0;i<=framework_chain1412.review.count;++i){
   char path[256];
   const char *id;
@@ -1148,6 +1150,7 @@ static unsigned prepare_framework_chain1412(unsigned job,const char *source,cons
    if(status)return status;
   }else skip=owner->directory_present;
   if(skip)continue;
+  framework_chain1412.missing_before|=UINT32_C(1)<<i;
   uint64_t required=i==framework_chain1412.review.count?framework_chain1412.review.source_install_bytes:
                     framework_chain1412.review.choices[i].install_bytes;
   if(required<entry->size||(required&(V6_PAGE-1)))return V6_INVALID;
@@ -1213,9 +1216,35 @@ unsigned w8_start_framework_app1412(unsigned job,const char *source,const char *
  return status;
 }
 
+static unsigned rollback_framework_components1412(void){
+ const w8_install_target1412 *owner=&framework_chain1412.owner;
+ uint64_t generation;
+ if(app_generation1410(owner->root,0,&generation)||generation!=owner->generation)return V6_NOTFOUND;
+ char paths[W8_FRAMEWORK_GRAPH_LIMIT1412+1][256];
+ const char *roots[W8_FRAMEWORK_GRAPH_LIMIT1412+1];
+ unsigned count=0;
+ for(unsigned i=0;i<framework_chain1412.step;++i){
+  if(!(framework_chain1412.missing_before&(UINT32_C(1)<<i)))continue;
+  const char *code=i==framework_chain1412.review.count?framework_chain1412.code:
+                   framework_chain1412.review.choices[i].code;
+  char *path=paths[count];
+  if(!win_component_make1412(path,256,owner->root+sizeof(WIN_PRODUCT_BASE147)-1,code))return V6_INVALID;
+  if(find8(path))roots[count++]=path;
+ }
+ return count?v6_remove_trees1412(m6_volume(),roots,count):V6_OK;
+}
+
 static unsigned advance_framework_chain1412(unsigned code){
  if(!framework_chain1412.live)return 0;
- if(code){cancel_framework_chain1412();return 0;}
+ if(code){
+  if(framework_chain1412.step){
+   unsigned rollback=rollback_framework_components1412();
+   copy8(root_end_message142,rollback?"Framework installation failed. Re-review to recover the remaining packages.":
+                                     "Framework installation failed. New components were discarded.",sizeof(root_end_message142));
+   copy8(root_info142->message,root_end_message142,sizeof(root_info142->message));
+  }
+  cancel_framework_chain1412();return 0;
+ }
  serial_text("M1412_FRAMEWORK_CHAIN_STEP\n");
  unsigned status=V6_OK;
  if(framework_chain1412.live==2){
@@ -1227,11 +1256,13 @@ static unsigned advance_framework_chain1412(unsigned code){
  }
  if(!status)status=start_framework_chain_item1412();
  if(!status&&framework_chain1412.live)return 1;
+ unsigned rollback=status&&framework_chain1412.step?rollback_framework_components1412():0;
  cancel_framework_chain1412();
  if(status){
   root_info142->status=status;
   root_terminal142=3;
-  copy8(root_end_message142,"Framework chain stopped. Re-review to resume the remaining packages.",sizeof(root_end_message142));
+  copy8(root_end_message142,rollback?"Framework chain stopped. Re-review to resume the remaining packages.":
+                                     "Framework chain stopped. New components were discarded.",sizeof(root_end_message142));
   copy8(root_info142->message,root_end_message142,sizeof(root_info142->message));
  }else copy8(root_info142->message,"Installed the reviewed framework chain for the selected app.",sizeof(root_info142->message));
  return 0;

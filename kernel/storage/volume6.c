@@ -356,10 +356,36 @@ unsigned v6_overlay_tree1410(v6_volume *v,const char *stage,const char *target){
  return v6_overlay_files1412(v,stage,target,0);
 }
 #endif
+#ifdef ENGINE_M14
+unsigned v6_remove_trees1412(v6_volume *v,const char *const *roots,unsigned count){
+ if(!v->mounted||v->readonly)return V6_RO;
+ if(!roots||!count||count>V6_ENTRIES)return V6_INVALID;
+ for(unsigned i=0;i<count;++i){
+  const char *root=roots[i];
+  if(!root||!valid_path(root)||!parent_exists(v,root))return V6_INVALID;
+  if(mutation_guard148){unsigned denied=mutation_guard148(v,root,0);if(denied)return denied;}
+  if(find(v->entries,root)<0)return V6_NOTFOUND;
+ }
+ copy(v->pending,v->entries,TABLE_BYTES);
+ for(unsigned i=0;i<V6_ENTRIES;++i){
+  if(!v->entries[i].kind)continue;
+  for(unsigned j=0;j<count;++j){
+   if(!within11(v->entries[i].path,roots[j]))continue;
+   zero(v->pending+i,sizeof(v6_entry));
+   break;
+  }
+ }
+ return commit(v);
+}
+#endif
 unsigned v6_remove_tree11(v6_volume*v,const char*source){
+#ifdef ENGINE_M14
+ return v6_remove_trees1412(v,&source,1);
+#else
  int from;unsigned status=prepare(v,source,&from);if(status)return status;if(!v->entries[from].kind)return V6_NOTFOUND;
  for(unsigned i=0;i<V6_ENTRIES;++i)if(v->entries[i].kind&&within11(v->entries[i].path,source))zero(v->pending+i,sizeof(v6_entry));
  return commit(v);
+#endif
 }
 unsigned v6_stream_seal11(v6_volume*v){
  if(stream7.volume!=v||stream7.sealed)return V6_INVALID;
