@@ -252,13 +252,19 @@ unsigned v6_stream_finish(v6_volume*v){
 
 #ifdef ENGINE_M11
 static unsigned within11(const char*path,const char*root){unsigned n=0;while(root[n]&&path[n]==root[n])++n;return !root[n]&&(!path[n]||path[n]=='/');}
-unsigned v6_move_tree11(v6_volume*v,const char*source,const char*target,unsigned replace){
+static unsigned move_tree11(v6_volume*v,const char*source,const char*target,unsigned replace,unsigned replace_tree){
  if(!valid_path(source)||!valid_path(target)||replace>1)return V6_INVALID;
  int from;unsigned status=prepare(v,source,&from);if(status)return status;if(!v->entries[from].kind)return V6_NOTFOUND;
  if(equal(source,target))return V6_OK;
  if(v->entries[from].kind==1)return v6_rename(v,source,target,replace);
  if(within11(target,source)||!parent_exists(v,target))return V6_INVALID;
- if(find(v->entries,target)>=0)return V6_EXISTS;
+ int to=find(v->entries,target);
+ if(to>=0){
+  if(!replace_tree)return V6_EXISTS;
+  if(v->entries[to].kind!=2||within11(source,target))return V6_INVALID;
+  for(unsigned i=0;i<V6_ENTRIES;++i)
+   if(v->entries[i].kind&&within11(v->entries[i].path,target))zero(v->pending+i,sizeof(v6_entry));
+ }
  unsigned old_length=0,new_length=0;while(source[old_length])++old_length;while(target[new_length])++new_length;
  for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*e=v->entries+i;if(!e->kind||!within11(e->path,source))continue;
   unsigned size=0;while(e->path[size])++size;if(new_length+size-old_length>=256)return V6_LIMIT;
@@ -267,7 +273,13 @@ unsigned v6_move_tree11(v6_volume*v,const char*source,const char*target,unsigned
  }
  if(validate(v,v->pending))return V6_INVALID;return commit(v);
 }
+unsigned v6_move_tree11(v6_volume*v,const char*source,const char*target,unsigned replace){
+ return move_tree11(v,source,target,replace,0);
+}
 #ifdef ENGINE_M14
+unsigned v6_replace_tree1412(v6_volume *v,const char *stage,const char *target){
+ return move_tree11(v,stage,target,0,1);
+}
 /* Publish a verified staging subtree in one table commit. Files outside its
  * relative paths retain their backing entries. The stage may be inside target. */
 /* Flat registry values are sibling files named <key>.<value hash>. */

@@ -192,7 +192,17 @@ static unsigned finish_setup_capture1412(void){
    if(!status)status=hash_file8(cache,bytes,digest);
    if(!status&&memcmp(digest,receipt->source_digest,sizeof(digest)))status=V6_INVALID;
    if(!status)status=v6_put(m6_volume(),path,sizeof(*receipt),memory_source8,receipt);
+   if(!status){
+    char published[256];
+    copy8(published,stage,sizeof(published));
+    published[length8(published)-(sizeof(".pending")-1)]=0;
+    status=v6_replace_tree1412(m6_volume(),stage,published);
+   }
   }
+ }
+ if(find8(stage)){
+  unsigned cleanup=v6_remove_tree11(m6_volume(),stage);
+  if(!status)status=cleanup;
  }
  setup_capture1412.stage[0]=0;
  return status;
@@ -590,8 +600,7 @@ unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
   spaces142[0]->setup_id1412[2*i+1]=digits[setup_digest[i]&15];
  }
  setup_stage_root1412(setup_capture1412.stage);
- /* A retry must inventory only the output of this run. Remove the old
-  * receipt and its private files in the same volume transaction. */
+ /* Clear only an interrupted attempt. Keep the last published tree. */
  if(find8(setup_capture1412.stage)){
   status=v6_remove_tree11(m6_volume(),setup_capture1412.stage);
   if(status){

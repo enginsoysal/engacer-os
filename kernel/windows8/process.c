@@ -356,6 +356,8 @@ static void setup_stage_root1412(char root[256]){
  copy8(root+length,"/.Engacer/Setup/",256-length);
  length=length8(root);
  copy8(root+length,spaces142[active_space142]->setup_id1412,256-length);
+ length=length8(root);
+ copy8(root+length,".pending",256-length);
 }
 #endif
 #include "path-access147.inc"

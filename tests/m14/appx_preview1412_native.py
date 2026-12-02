@@ -1043,11 +1043,13 @@ def main():
                     pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
                     guest.wait("M8_JOB_FAILED code=0x0000000000000001", marker)
                     after = f.entries(guest)
-                    assert stage + "/review.bin" not in after
-                    assert stage + "/source.exe" not in after
-                    assert not any(path.startswith(stage + "/Drive/7-Zip/") for path in after)
+                    assert not any(path == stage + ".pending" or path.startswith(stage + ".pending/")
+                                   for path in after)
+                    assert {path: info for path, info in after.items() if path.startswith(stage + "/")} == {
+                        path: info for path, info in staged_entries.items() if path.startswith(stage + "/")}
+                assert ui.s.s.document(disk, stage + "/review.bin", 4096) == raw
                 assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
-                report["original_setup_cancelled_retry_removed_previous_stage"] = True
+                report["original_setup_cancelled_retry_preserved_published_stage"] = True
         if args.interrupt_repair:
             report["interrupted_repair_preserved_installed_state_and_cold_retry_launched"] = True
         if args.interrupt_remove:

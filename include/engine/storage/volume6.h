@@ -43,6 +43,7 @@ unsigned v6_verify(v6_volume*,const char*);
 unsigned v6_move_tree11(v6_volume*,const char*,const char*,unsigned);
 unsigned v6_remove_tree11(v6_volume*,const char*);
 #ifdef ENGINE_M14
+unsigned v6_replace_tree1412(v6_volume*,const char*,const char*);
 unsigned v6_remove_registry_key1412(v6_volume*,const char*);
 unsigned v6_overlay_tree1410(v6_volume*,const char*,const char*);
 unsigned v6_overlay_files1412(v6_volume*,const char*,const char*,const uint8_t[V6_ENTRIES/8]);
