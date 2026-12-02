@@ -56,7 +56,8 @@ def fixtures(work, profile_pins, framework_review):
     if framework_review:
         declaration = ('<PackageDependency Name="Engacer.Framework" Publisher="CN=Engacer &amp; Partners" '
                        'MinVersion="2.3.4.5"/>')
-        manifest = MANIFEST.replace("</Dependencies>", declaration + "</Dependencies>")
+        trusted_requirement = '<PackageDependency Name="Engacer.OwnerFramework" Publisher="CN=Engacer" MinVersion="1.0.0.0"/>'
+        manifest = MANIFEST.replace("</Dependencies>", trusted_requirement + declaration + "</Dependencies>")
         (source / "AppxManifest.xml").write_bytes(manifest.encode())
         framework = work / "framework-review.msix"
         subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
@@ -78,11 +79,14 @@ def fixtures(work, profile_pins, framework_review):
         missing_requirement = '<PackageDependency Name="Engacer.Missing" Publisher="CN=Engacer" MinVersion="1.0.0.0"/>'
         nested_manifest = MANIFEST.replace("Engacer.NativeReview", "Engacer.Nested")
         nested_manifest = nested_manifest.replace("</Properties>", "<Framework>true</Framework></Properties>")
-        nested_manifest = nested_manifest.replace("</Dependencies>", declaration + missing_requirement + "</Dependencies>")
+        nested_manifest = nested_manifest.replace(
+            "</Dependencies>", declaration + missing_requirement + trusted_requirement + "</Dependencies>")
         (source / "AppxManifest.xml").write_bytes(nested_manifest.encode())
         subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
                         "/p", str(nested)], check=True, stdout=subprocess.DEVNULL)
-        packages.extend([candidate, nested])
+        trusted_framework = work / "Engacer.OwnerFramework.msix"
+        shutil.copyfile(ROOT / "tests/m14/fixtures/msix-owner-framework-dll.msix", trusted_framework)
+        packages.extend([candidate, nested, trusted_framework])
     return packages
 
 
@@ -260,12 +264,12 @@ def main():
             checks.append((deployment, "M8_JOB_DONE", "Reviewed x64 package: Engacer.PrivateDesktop."))
         if args.framework_review:
             checks.extend([
-                (packages[-2], "M8_JOB_DONE", "Reviewed x64 package: Engacer.Framework."),
-                (packages[-3], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
+                (packages[-3], "M8_JOB_DONE", "Reviewed x64 package: Engacer.Framework."),
+                (packages[-4], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
             ])
         for package, terminal, expected in checks:
             review_package(guest, pointer, package, terminal, expected)
-            if args.framework_review and package == packages[-2]:
+            if args.framework_review and package == packages[-3]:
                 address, _ = ui.symbol("info8", installed=True)
                 output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
                 assert "MSIX framework package." in output
@@ -280,6 +284,15 @@ def main():
             assert "MSIX framework dependency: Engacer.Missing (minimum 1.0.0.0)" in output
             assert "Local candidate: missing or unreadable." in output
             assert "MSIX framework graph has unresolved requirements." in output
+            assert "Local candidate: reuses the already verified framework." in output
+            assert "Local candidate: identity matches and publisher is trusted." in output
+            trusted_framework = packages[-1]
+            rounded = lambda size: ((max(1, size) + 4095) // 4096) * 4096
+            with zipfile.ZipFile(trusted_framework) as archive:
+                payload_files = ("AppxManifest.xml", "framework.txt", "EngacerFramework.dll")
+                expected_cost = rounded(trusted_framework.stat().st_size) + sum(
+                    rounded(archive.getinfo(name).file_size) for name in payload_files)
+            assert f"Verified framework payload and source cache bytes: {expected_cost}\n" in output
             assert not any(control[5] == 12001 for control in f.controls(guest))
 
 
@@ -798,6 +811,8 @@ def main():
         report["identified_framework_candidate_without_standalone_install"] = True
         report["matched_local_framework_candidate_but_found_no_publisher_trust"] = True
         report["nested_msix_graph_reported_cycle_and_missing_package_without_mutation"] = True
+        report["trusted_framework_counted_once_in_two_graph_paths"] = True
+        report["verified_framework_payload_and_source_cache_bytes"] = expected_cost
     out = STAGE / ("appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
