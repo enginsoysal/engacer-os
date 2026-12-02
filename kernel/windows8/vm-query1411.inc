@@ -20,6 +20,7 @@ static int64_t vm_query1411(uint64_t address,uint64_t allocation,uint64_t end,
   if(end||descriptor)return -87;
   end=W8_LIMIT;
 #ifdef ENGINE_M14
+  if(w8_fixed_pe_range1412(address,1))end=W8_FIXED_PE_LIMIT1412;
   mapping_process146 *process=mapping_process_get146(0);
   for(unsigned i=0;process&&i<MAP_VIEWS146;++i){
    const mapping_view146 *view=process->views+i;

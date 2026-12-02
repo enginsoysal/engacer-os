@@ -84,7 +84,7 @@ static unsigned exception_code1411(const trap_frame *frame,uint64_t address){
  }
  return frame->vector==6?0xc000001du:frame->vector==0?0xc0000094u:0xc0000001u;
 }
-static unsigned access_exception142(uint64_t address,unsigned permissions){uint64_t*p=pte8(address,0);return address>=W8_BASE&&address<W8_LIMIT&&p&&(*p&(1|RESERVED141))&&(!(permissions&2)||(*p&2))&&(!(permissions&4)||!(*p&NX));}
+static unsigned access_exception142(uint64_t address,unsigned permissions){uint64_t*p=pte8(address,0);return w8_user_range1410(0,address,1)&&p&&(*p&(1|RESERVED141))&&(!(permissions&2)||(*p&2))&&(!(permissions&4)||!(*p&NX));}
 static unsigned enter_exception142(trap_frame*f,uint64_t address){
  thread142*t=threads142+current142;uint64_t entry=spaces142[active_space142]->exception_entry;if(!entry||t->exception_depth==4||!access_exception142(entry,4))return 0;
  uint64_t ceiling=f->rsp,low=t->low;

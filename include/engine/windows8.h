@@ -11,7 +11,15 @@
 /* Below 4 GiB and above the kernel's page allocator ceiling. */
 #define W8_X86_BASE UINT64_C(0x40000000)
 #define W8_X86_LIMIT UINT64_C(0x60000000)
+#define W8_FIXED_PE_BASE1412 UINT64_C(0x400000)
+#define W8_FIXED_PE_LIMIT1412 UINT64_C(0x440000)
+static inline unsigned w8_fixed_pe_range1412(uint64_t base,uint64_t bytes){
+ return base>=W8_FIXED_PE_BASE1412&&base<W8_FIXED_PE_LIMIT1412&&bytes<=W8_FIXED_PE_LIMIT1412-base;
+}
 static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint64_t bytes){
+#ifdef ENGINE_M14
+ if(!compat_x86&&w8_fixed_pe_range1412(base,bytes))return 1;
+#endif
  uint64_t low=compat_x86?W8_X86_BASE:W8_BASE;
  uint64_t high=compat_x86?W8_X86_LIMIT:W8_LIMIT;
  return base>=low&&base<high&&bytes<=high-base;

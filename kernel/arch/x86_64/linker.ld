@@ -6,6 +6,9 @@ SECTIONS {
   .text : { *(.text .text.*) } :text
   . = ALIGN(4096);
   __text_end = .;
+  /* The M14 fixed PE window lies inside the reserved physical ELF span. */
+  ASSERT(!DEFINED(engacer_fixed_pe_window) || . <= 0x400000, "Kernel text exceeds the fixed PE window")
+  . = DEFINED(engacer_fixed_pe_window) ? 0x440000 : .;
   __rodata_start = .;
   .rodata : { *(.rodata .rodata.*) } :rodata
   . = ALIGN(4096);

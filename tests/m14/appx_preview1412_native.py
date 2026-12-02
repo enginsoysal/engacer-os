@@ -119,6 +119,7 @@ def main():
     parser.add_argument("--layout-update", action="store_true")
     parser.add_argument("--bootstrap", action="store_true")
     parser.add_argument("--external-bootstrap", action="store_true")
+    parser.add_argument("--low-fixed-bootstrap", action="store_true")
     parser.add_argument("--bootstrap-notepad", action="store_true")
     parser.add_argument("--original-setup", type=Path)
     parser.add_argument("--interrupt-repair", action="store_true")
@@ -131,6 +132,7 @@ def main():
     if args.framework_layout_refusal and (args.framework_review or args.standalone_chain or args.install):
         parser.error("--framework-layout-refusal runs its own read-only review")
     args.external_bootstrap |= args.bootstrap_notepad
+    args.external_bootstrap |= args.low_fixed_bootstrap
     args.bootstrap |= args.external_bootstrap
     if args.framework_install and (not args.install or args.framework_review or args.bootstrap or
                                    args.original_setup or args.remove or args.repair or args.update or
@@ -313,6 +315,10 @@ def main():
                 if marker in recent:
                     guest.qmp("stop")
                     break
+                if b"M8_JOB_FAILED" in recent:
+                    address, _ = ui.symbol("info8", installed=True)
+                    output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode(errors="replace")
+                    raise AssertionError(output + "\n" + guest.log()[-1200:])
                 recent = recent[-len(marker):]
                 time.sleep(0.001)
             else:
@@ -760,7 +766,10 @@ def main():
             subprocess.run(["lld-link", "/lib", "/machine:x64", "/def:" + str(definition),
                             "/out:" + str(kernel32)], check=True)
             helper = work / "Bootstrap.exe"
-            placement = "/base:0x111000000,/fixed" if args.external_bootstrap else "/dynamicbase,/fixed:no"
+            placement = "/dynamicbase,/fixed:no"
+            if args.external_bootstrap:
+                base = "0x400000" if args.low_fixed_bootstrap else "0x111000000"
+                placement = f"/base:{base},/fixed"
             subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-fuse-ld=lld",
                             "-nostdlib", "-fno-builtin", "-Wl,/entry:entry,/subsystem:console," + placement,
                             *(["-DBOOTSTRAP_LANGUAGE1412"] if args.bootstrap_notepad else []),

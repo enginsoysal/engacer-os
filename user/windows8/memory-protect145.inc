@@ -116,7 +116,7 @@ static int MS f_VirtualUnlock(void *base,size_t bytes){return virtual_lock_call1
 static size_t MS f_VirtualQuery(const void *pointer,void *info,size_t bytes){
  if(bytes<sizeof(w8_memory_basic1411)){last8(24);return 0;}
  uint64_t address=(uint64_t)(uintptr_t)pointer;
- if(address<W8_BASE||address>=W8_LIMIT){last8(87);return 0;}
+ if(!w8_user_range1410(0,address,1)){last8(87);return 0;}
  uint64_t output=(uint64_t)(uintptr_t)info;
  int64_t status=0;
  unsigned found=0;
@@ -141,7 +141,7 @@ static int MS f_VirtualFree(void*p,size_t size,unsigned type){
  lock_leave142(&virtual_lock145);last8(487);return 0;
 }
 static int MS f_VirtualProtect(void*pointer,size_t size,unsigned protection,unsigned*old){
- uint64_t address=(uint64_t)(uintptr_t)pointer;if(!size||address<W8_BASE||address>=W8_LIMIT||size>W8_LIMIT-address||!old){last8(87);return 0;}
+ uint64_t address=(uint64_t)(uintptr_t)pointer;if(!size||!w8_user_range1410(0,address,size)||!old){last8(87);return 0;}
  uint64_t first=address&~UINT64_C(4095),end=(address+size+4095)&~UINT64_C(4095),bytes=end-first;
 #ifdef ENGINE_M14
  if(protection==64){

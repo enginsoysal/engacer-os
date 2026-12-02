@@ -198,12 +198,15 @@ static unsigned remove_appx_root1412(const char *root,msij147*j,unsigned cascade
   for(unsigned at=sizeof(*h);!status&&at<j->bytes;){
    const win_tx_record147*r=(const void*)(j->data+at);
    const win_tx_file147*f=(const void*)(r+1);
-   if(r->type==WIN_TX_FILE147&&f->flags==WIN_TX_PAYLOAD147)status=owned_remove147(p,f,0,kept);
+   if(r->type==WIN_TX_FILE147&&f->flags==WIN_TX_PAYLOAD147){
+    status=owned_remove147(p,f,0,kept);
+    if(status){print8("MSIX removal could not process ");print8(f->path);print8(". Status: ");number8(status);print8("\n");}
+   }
    at+=r->bytes;
   }
  }
- if(!status)status=tree_remove147(p,j,p->product_root,0,kept);
- if(!status)status=completion_remove147(p,j);
+ if(!status){status=tree_remove147(p,j,p->product_root,0,kept);if(status)print8("MSIX removal stopped while preserving or cleaning remaining files.\n");}
+ if(!status){status=completion_remove147(p,j);if(status)print8("MSIX removal could not write the completion record.\n");}
  free8(p);
  return status?status:finish_remove_root1412(root,kept);
 }

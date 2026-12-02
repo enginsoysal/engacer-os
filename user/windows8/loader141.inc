@@ -251,8 +251,12 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  uint32_t reloc=u32(directories+40),reloc_size=u32(directories+44);
  uint64_t address;
  if(!il_only&&(!reloc||!reloc_size)){
-  if((preferred&65535)||preferred<ARENA141||preferred>=W8_HEAP||
-     size+UINT64_C(65536)>W8_HEAP-preferred)
+  unsigned high=preferred>=ARENA141&&preferred<W8_HEAP&&size+UINT64_C(65536)<=W8_HEAP-preferred;
+  unsigned low=0;
+#ifdef ENGINE_M14
+  low=!pe32&&w8_fixed_pe_range1412(preferred,size);
+#endif
+  if((preferred&65535)||(!high&&!low))
    fail8("The fixed Windows image base is outside the supported x64 address range.");
   address=preferred;
  }else address=address141(size);

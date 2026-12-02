@@ -255,9 +255,41 @@ static unsigned user_range8(uint64_t address,uint64_t bytes){
  return w8_user_range1410(0,address,bytes);
 #endif
 }
+static void free_owned8(uint64_t page);
+#ifdef ENGINE_M14
+static uint64_t fixed_pe_directory1412(unsigned create){
+ const uint64_t mask=UINT64_C(0x000ffffffffff000);
+ const uint64_t *top=(const void *)(uintptr_t)cr3_8;
+ uint64_t *branches=(void *)(uintptr_t)(top[0]&mask);
+ if(branches[0]&4)return branches[0]&mask;
+ if(!create)return 0;
+ const unsigned index=(unsigned)(W8_FIXED_PE_BASE1412>>21);
+ const uint64_t *identity=(const void *)(uintptr_t)kernel_pd(0);
+ if((identity[index]&0x81)!=1)return 0;
+ uint64_t directory=allocate8(),table=allocate8();
+ if(!directory||!table){
+  if(directory)free_owned8(directory);
+  if(table)free_owned8(table);
+  return 0;
+ }
+ uint64_t *pd=(void *)(uintptr_t)directory,*pt=(void *)(uintptr_t)table;
+ const uint64_t *identity_pt=(const void *)(uintptr_t)(identity[index]&mask);
+ for(unsigned i=0;i<512;++i){pd[i]=identity[i]&~UINT64_C(4);pt[i]=identity_pt[i]&~UINT64_C(4);}
+ memset(pt,0,(W8_FIXED_PE_LIMIT1412-W8_FIXED_PE_BASE1412)/4096*sizeof(*pt));
+ pd[index]=table|7;
+ branches[0]=directory|7;
+ return directory;
+}
+#endif
 static uint64_t *pte8(uint64_t va,unsigned create){
  if(!user_range8(va,1))return 0;
  uint64_t directory=pd8;
+#ifdef ENGINE_M14
+ if(w8_fixed_pe_range1412(va,1)){
+  directory=fixed_pe_directory1412(create);
+  if(!directory)return 0;
+ }
+#endif
  if(va>=W8_LARGE_VM_BASE1411){
   const uint64_t *top=(const void *)(uintptr_t)cr3_8;
   uint64_t *branch=(void *)(uintptr_t)(top[0]&UINT64_C(0x000ffffffffff000));
@@ -271,7 +303,6 @@ static uint64_t *pte8(uint64_t va,unsigned create){
  uint64_t*pd=(void*)(uintptr_t)directory;unsigned at=(unsigned)((va>>21)&511);uint64_t page=pd[at]&UINT64_C(0x000ffffffffff000);
  if(!page&&create){page=allocate8();if(!page)return 0;pd[at]=page|7;}return page?(uint64_t*)(uintptr_t)page+((va>>12)&511):0;
 }
-static void free_owned8(uint64_t page);
 static void account_memory1411(int resident,int committed){
  private_space142 *space=spaces142[active_space142];
  space->resident_pages+=resident;
