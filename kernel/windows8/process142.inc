@@ -576,12 +576,14 @@ unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
   spaces142[0]->setup_id1412[2*i]=digits[setup_digest[i]>>4];
   spaces142[0]->setup_id1412[2*i+1]=digits[setup_digest[i]&15];
  }
- char review[256];
  setup_stage_root1412(setup_capture1412.stage);
- copy8(review,setup_capture1412.stage,sizeof(review));
- if(path_append143(review,"/review.bin",sizeof(review))||
-    (find8(review)&&v6_remove(m6_volume(),review))){
-  setup_capture1412.stage[0]=0;w8_cancel();return V6_IO;
+ /* A retry must inventory only the output of this run. Remove the old
+  * receipt and its private files in the same volume transaction. */
+ if(find8(setup_capture1412.stage)){
+  status=v6_remove_tree11(m6_volume(),setup_capture1412.stage);
+  if(status){
+   setup_capture1412.stage[0]=0;w8_cancel();return status;
+  }
  }
  setup_capture1412.receipt=(setup_receipt1412){.magic=UINT64_C(0x3150525554455345),.generation=ticket->generation};
  memcpy(setup_capture1412.receipt.source_digest,digest,32);
