@@ -146,7 +146,7 @@ typedef struct {
  uint8_t identity_digest[32];
 } setup_receipt1412;
 static struct {
- char stage[256],source[256];
+ char stage[256],source[256],standalone[256];
  unsigned child_status;
  setup_receipt1412 receipt;
 } setup_capture1412;
@@ -200,6 +200,7 @@ static unsigned setup_source_read1412(void *context,uint64_t offset,void *out,un
  return exact8(context,offset,out,bytes);
 }
 
+static const char setup_standalone_marker1412[]="/.Engacer/Standalone.bin";
 static unsigned finish_setup_capture1412(void){
  const char *stage=setup_capture1412.stage;
  if(!stage[0])return V6_OK;
@@ -249,12 +250,27 @@ static unsigned finish_setup_capture1412(void){
     copy8(published,stage,sizeof(published));
     published[length8(published)-(sizeof(".pending")-1)]=0;
     status=v6_replace_tree1412(m6_volume(),stage,published);
+    if(!status&&setup_capture1412.standalone[0]){
+     char marker[256],product[256];
+     copy8(marker,setup_capture1412.standalone,sizeof(marker));
+     copy8(product,setup_capture1412.standalone,sizeof(product));
+     if(path_append143(marker,setup_standalone_marker1412,sizeof(marker))||
+        path_append143(product,"/product.bin",sizeof(product)))status=V6_INVALID;
+     else status=v6_rename(m6_volume(),marker,product,0);
+     if(!status)setup_capture1412.standalone[0]=0;
+    }
    }
   }
  }
  if(find8(stage)){
   unsigned cleanup=v6_remove_tree11(m6_volume(),stage);
   if(!status)status=cleanup;
+ }
+ if(setup_capture1412.standalone[0]){
+  unsigned cleanup=v6_remove_tree11(m6_volume(),setup_capture1412.standalone);
+  setup_capture1412.standalone[0]=0;
+  if(!status)status=cleanup;
+  if(!status&&!root_info142->status)status=V6_INVALID;
  }
  setup_capture1412.stage[0]=0;
  return status;
@@ -629,7 +645,7 @@ static unsigned bootstrap_job1412(const w8_bootstrap_msi1412 *record){
  return V6_OK;
 }
 static unsigned start_setup1412(const char *source,const uint8_t digest[32],
-                               const uint8_t identity_digest[32],const w8_install_target1412 *ticket){
+                               const uint8_t identity_digest[32],const w8_install_target1412 *ticket,unsigned standalone){
  if(!w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
  if(w8_pending())return V6_BUSY;
  const v6_entry *image=find8(source);
@@ -639,7 +655,7 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
  if(hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_NOTFOUND;
  char path[256];
  copy8(path,ticket->root,sizeof(path));
- if(path_append143(path,"/product.bin",sizeof(path)))return V6_INVALID;
+ if(path_append143(path,standalone?setup_standalone_marker1412:"/product.bin",sizeof(path)))return V6_INVALID;
  const v6_entry *product=find8(path);
  win_tx_header147 header;
  if(!product||product->kind!=1||product->size>WIN_TX_LIMIT147||
@@ -661,6 +677,7 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
  }
  copy8(setup_capture1412.source,source,sizeof(setup_capture1412.source));
  setup_capture1412.child_status=0;
+ setup_capture1412.standalone[0]=0;
  setup_capture1412.receipt=(setup_receipt1412){.magic=UINT64_C(0x3150525554455345),.generation=ticket->generation};
  memcpy(setup_capture1412.receipt.source_digest,digest,32);
  memcpy(setup_capture1412.receipt.identity_digest,identity_digest,32);
@@ -672,6 +689,71 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
   setup_capture1412.stage[0]=0;w8_cancel();return V6_INVALID;
  }
  return V6_OK;
+}
+unsigned w8_start_standalone_setup1412(const char *source,const uint8_t digest[32],
+                                         const char *user,const char *label){
+ if(w8_pending())return V6_BUSY;
+ if(!source||!digest||!user||!label||!prefix8(user,"/Users")||!prefix8(source,user)||
+    !win_tx_text147(label,96,0)||win_tx_zero147(digest,32))return V6_INVALID;
+ const v6_entry *image=find8(source);
+ uint8_t actual[32];
+ if(!image||image->kind!=1||!image->size||image->size>64u*1024u*1024u||
+    child_image142(source)||hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_INVALID;
+ /* The identity is independent of the display name and bound to this profile. */
+ engine_sha256_context hash;
+ engine_sha256_init(&hash);
+ engine_sha256_update(&hash,"Engacer standalone EXE",sizeof("Engacer standalone EXE"));
+ engine_sha256_update(&hash,user,length8(user)+1);
+ engine_sha256_update(&hash,digest,32);
+ engine_sha256_final(&hash,actual);
+ actual[6]=(actual[6]&15u)|0x80u;
+ actual[8]=(actual[8]&63u)|0x80u;
+ static const char digits[]="0123456789ABCDEF";
+ char code[39]="{";
+ unsigned at=1;
+ for(unsigned i=0;i<16;++i){
+  if(i==4||i==6||i==8||i==10)code[at++]='-';
+  code[at++]=digits[actual[i]>>4];code[at++]=digits[actual[i]&15];
+ }
+ code[at++]='}';code[at]=0;
+ char root[256],marker[256],directory[256];
+ if(!win_product_make147(root,sizeof(root),code))return V6_INVALID;
+ copy8(marker,root,sizeof(marker));
+ copy8(directory,root,sizeof(directory));
+ if(path_append143(marker,setup_standalone_marker1412,sizeof(marker))||
+    path_append143(directory,"/.Engacer",sizeof(directory)))return V6_INVALID;
+ win_tx_header147 header;
+ if(find8(root)){
+  const v6_entry *pending=find8(marker);
+  char product[256];copy8(product,root,sizeof(product));path_append143(product,"/product.bin",sizeof(product));
+  if(find8(product)||!pending||pending->kind!=1||pending->size!=sizeof(header)||
+     v6_verify(m6_volume(),marker)||exact8(marker,0,&header,sizeof(header))||
+     !win_tx_validate147(&header,sizeof(header))||!win_tx_bound147(&header,root,user,digest))return V6_EXISTS;
+  unsigned status=v6_remove_tree11(m6_volume(),root);
+  if(status)return status;
+ }
+ memset(&header,0,sizeof(header));
+ header.magic=WIN_TX_MAGIC147;header.schema=1;header.bytes=sizeof(header);
+ copy8(header.code,code,sizeof(header.code));
+ copy8(header.user,user,sizeof(header.user));
+ copy8(header.alias,"C:\\Program Files\\Engacer Application",sizeof(header.alias));
+ copy8(header.product,label,sizeof(header.product));
+ copy8(header.version,"Unknown",sizeof(header.version));
+ copy8(header.publisher,"Windows EXE",sizeof(header.publisher));
+ memcpy(header.source_sha,digest,32);
+ unsigned status=app_generation1410(root,1,&header.install_generation);
+ if(status)return status;
+ if(!win_tx_digest147(&header,sizeof(header),header.checksum)||
+    !win_tx_validate147(&header,sizeof(header)))return V6_INVALID;
+ status=protected_prepare143(directory);
+ if(!status)status=v6_put(m6_volume(),marker,sizeof(header),memory_source8,&header);
+ w8_install_target1412 ticket;
+ if(!status)status=w8_capture_install_target1412(W8_INSTALL,root,user,&ticket);
+ if(!status)status=start_setup1412(source,digest,digest,&ticket,1);
+ if(status){
+  if(find8(root))v6_remove_tree11(m6_volume(),root);
+ }else copy8(setup_capture1412.standalone,root,sizeof(setup_capture1412.standalone));
+ return status;
 }
 unsigned w8_capture_setup_update1412(const char *stage,const char *root,const char *user,
                                     w8_install_target1412 *ticket){
@@ -688,7 +770,7 @@ unsigned w8_capture_setup_update1412(const char *stage,const char *root,const ch
 unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
                               const w8_install_target1412 *ticket){
  if(!source||!digest||!ticket||!prefix8(source,ticket->user))return V6_NOTFOUND;
- if(!ticket->setup_id[0])return start_setup1412(source,digest,digest,ticket);
+ if(!ticket->setup_id[0])return start_setup1412(source,digest,digest,ticket,0);
  char stage[256],id[33];
  setup_receipt1412 current;
  copy8(stage,ticket->root,sizeof(stage));
@@ -701,7 +783,7 @@ unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
   if(spaces142[i]&&spaces142[i]->setup_published1412&&
      equal8(spaces142[i]->input.product_root,ticket->root)&&equal8(spaces142[i]->setup_id1412,id))
    return V6_BUSY;
- return start_setup1412(source,digest,current.identity_digest,ticket);
+ return start_setup1412(source,digest,current.identity_digest,ticket,0);
 }
 unsigned w8_repair_published_setup1412(const char *stage,const char *root,const char *user){
  char key[33];
@@ -714,7 +796,7 @@ unsigned w8_repair_published_setup1412(const char *stage,const char *root,const 
  char path[256];
  copy8(path,stage,sizeof(path));
  if(path_append143(path,"/source.exe",sizeof(path)))return V6_INVALID;
- return start_setup1412(path,receipt.source_digest,receipt.identity_digest,&ticket);
+ return start_setup1412(path,receipt.source_digest,receipt.identity_digest,&ticket,0);
 }
 unsigned w8_start_bootstrap_review1412(const char *root,const char *user,
                                         w8_install_target1412 *ticket,char source[256]){

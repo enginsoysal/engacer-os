@@ -176,6 +176,7 @@ unsigned w8_start_framework_chain1412(unsigned,const char*,const char*,const uin
                                       const w8_install_target1412*);
 unsigned w8_start_framework_app1412(unsigned,const char*,const char*,const char*,const uint8_t[32]);
 unsigned w8_capture_setup_update1412(const char*,const char*,const char*,w8_install_target1412*);
+unsigned w8_start_standalone_setup1412(const char*,const uint8_t[32],const char*,const char*);
 unsigned w8_start_setup1412(const char*,const uint8_t[32],const w8_install_target1412*);
 unsigned w8_start_bootstrap_review1412(const char*,const char*,w8_install_target1412*,char[256]);
 unsigned w8_start_bootstrap_install1412(const char*,const uint8_t[32],const w8_install_target1412*);

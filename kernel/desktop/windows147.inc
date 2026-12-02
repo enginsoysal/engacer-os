@@ -363,7 +363,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  }
  if(app->number){
   unsigned setup=app->msi147.profile&W8_PROFILE_SETUP1412;
-  text(x,y+145,setup?(app->maintenance_target1412.setup_id[0]?"Update this EXE dependency?":"Run the reviewed setup?"):app->number==1?(selecting_dependency?"Install this dependency?":"Install this application?"):app->number==3?"Repair this application?":app->number==4?(component?"Update this dependency?":"Update this application?"):recovering?"Finish recovery?":component?"Remove this dependency?":"Remove this application?",2,ink());
+  text(x,y+145,setup?(app->maintenance_target1412.setup_id[0]?"Update this EXE dependency?":selecting_dependency?"Run the reviewed setup?":"Install this EXE as a new app?"):app->number==1?(selecting_dependency?"Install this dependency?":"Install this application?"):app->number==3?"Repair this application?":app->number==4?(component?"Update this dependency?":"Update this application?"):recovering?"Finish recovery?":component?"Remove this dependency?":"Remove this application?",2,ink());
   ui73_paragraph(x,y+194,width,5,setup?"The setup can read this app and write to its private temporary folder. MSI requests require separate confirmation.":app->number==1&&selecting_dependency?(app->msi147.profile&W8_PROFILE_FRAMEWORK1412?
    (w8_has_framework_review1412(app->msi147.job)?"The reviewed framework chain will install in the displayed order for the selected app.":"The reviewed framework will install inside the selected app."):
    "The reviewed MSI will install inside the selected app. Its registry effects are private to that app."):app->number==1?"" ENGINE_PRODUCT_NAME " will verify the reviewed source. An EXE opens its original setup window with access to its application folder, two approved shortcuts and a private temporary folder. MSI installation uses its authored package actions. Your documents stay separate.":app->number==3?"Engacer OS checks the original application files and replaces missing or damaged files using the saved installer. Application settings and personal documents are kept.":app->number==4?"Engacer OS checks this newer installer against the installed application before replacing the original files. The current installation is kept if the package changes its layout or registration.":recovering?"Engacer OS will finish the interrupted operation using its recovery records. Saved application files stay in Documents > Recovered applications. Your other files will not be removed.":"Unchanged application files and product registrations will be removed. Your documents and modified application files will be kept. You can install the application again later.",ink());
@@ -400,7 +400,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
       (record.state==EXE148_REMOVING||record.state==EXE148_INSTALL_VERIFIED1412))
     button(token,x,actions,166,record.state==EXE148_REMOVING?"Finish removal":"Finish installation",EXE_FINISH_REMOVE1412,1);
    else ui73_fit(x,actions+10,160,"Inspection required",1,ink());
-  }else if(installed||(legacy&&(!app->msi147.selected||app->msi147.selected==1))||recovering||(app->msi147.selected==1&&app->msi147.ready&&(app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412|(selecting_dependency?W8_PROFILE_FRAMEWORK1412:0)))))button(token,x,actions,160,installed?(legacy?"Run 7-Zip console":component?"Remove dependency":"Remove app"):recovering?"Recover app":selecting_dependency?"Install dependency":"Install app",installed?(legacy?INFO8:REMOVE8):recovering?REMOVE8:INSTALL8,1);else ui73_fit(x,actions+10,160,"Review only",1,ink());
+  }else if(installed||(legacy&&(!app->msi147.selected||app->msi147.selected==1))||recovering||(app->msi147.selected==1&&app->msi147.ready&&(app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412|(!selecting_dependency?W8_PROFILE_SETUP1412:W8_PROFILE_FRAMEWORK1412)))))button(token,x,actions,160,installed?(legacy?"Run 7-Zip console":component?"Remove dependency":"Remove app"):recovering?"Recover app":selecting_dependency?"Install dependency":"Install app",installed?(legacy?INFO8:REMOVE8):recovering?REMOVE8:INSTALL8,1);else ui73_fit(x,actions+10,160,"Review only",1,ink());
   button(token,x+174,actions,170,installed?(legacy?"Remove app":"Choose installer..."):"Review installer",installed?(legacy?REMOVE8:CHOOSE_MSI147):PREVIEW8,!legacy);
   button(token,x+358,actions,130,"Licenses",LICENSE8,0);button(token,x+736,actions,140,app->entered?"Hide details":"Details",DETAILS_MSI147,0);
   if(installed&&!legacy&&!component&&app->msi147.ready)button(token,x+502,actions,220,"Open app executable",RUN_PRODUCT1410,1);
@@ -631,7 +631,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   }
   invalidate(w->bounds);return 1;
  }
- if(command==INSTALL8&&app->msi147.selected&&(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412|(dependency_review1412(app)?W8_PROFILE_FRAMEWORK1412:0))))){notice(app,app->msi147.ready?"This package requires installer features that are not supported yet.":"Review this installer before installing.");invalidate(w->bounds);return 1;}
+ if(command==INSTALL8&&app->msi147.selected&&(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412|(dependency_review1412(app)?W8_PROFILE_FRAMEWORK1412:W8_PROFILE_SETUP1412))))){notice(app,app->msi147.ready?"This package requires installer features that are not supported yet.":"Review this installer before installing.");invalidate(w->bounds);return 1;}
  if(command==INSTALL8||command==REMOVE8){
   if(command==INSTALL8)app->number=1;
   else confirm_maintenance1412(app,W8_REMOVE,2);
@@ -702,7 +702,9 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   }else if(job==W8_INSTALL&&app->msi147.selected){
    if(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412|W8_PROFILE_SETUP1412|W8_PROFILE_FRAMEWORK1412))){notice(app,"The reviewed installer is unavailable or changed. Review it again.");invalidate(w->bounds);return 1;}
    if(app->msi147.profile&W8_PROFILE_SETUP1412)
-    result=dependency_review1412(app)?w8_start_setup1412(source,app->msi147.digest,&app->maintenance_target1412):V6_INVALID;
+    result=dependency_review1412(app)?
+      w8_start_setup1412(source,app->msi147.digest,&app->maintenance_target1412):
+      w8_start_standalone_setup1412(source,app->msi147.digest,user,file_basename11(source));
    else if(dependency_review1412(app)){
     if(app->maintenance_target1412.setup_id[0]){notice(app,"Choose a reviewed x64 setup EXE for this update.");invalidate(w->bounds);return 1;}
     if((app->msi147.profile&W8_PROFILE_FRAMEWORK1412)&&!app->maintenance_target1412.requirement.error&&
