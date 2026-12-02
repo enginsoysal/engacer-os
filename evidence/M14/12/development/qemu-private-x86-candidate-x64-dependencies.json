@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+  "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4",
+  "iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+  "clone": {
+    "source_sha256": "f51ea13cdbb4767e7064190ca5f9d0b98cf82c67d0813f55af47f47fc2c762a2",
+    "clone_sha256": "f51ea13cdbb4767e7064190ca5f9d0b98cf82c67d0813f55af47f47fc2c762a2",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 15728640
+  },
+  "fixture_sha256": {
+    "private-environment.msi": "7e195033e564f68b8218889d26f4da5f49764f83ed073c94eed9a5b0d45b6f2c",
+    "npp.8.9.9.1.Installer.x64.msi": "e3b0607a092ce2604fbdac027db2c94915995e8e568ebd226f8c5493c2f61a80"
+  },
+  "review_kept_disk_entries": true,
+  "context_dependency_target_confirmed": true,
+  "advanced_dependency_target_confirmed": true,
+  "private_environment_verified_after_restart": true,
+  "private_root_removed": false,
+  "probe_sha256": "034937f83594967df2152b4631bfa0380bfe6407d8fe8ca2579b09826fafca70",
+  "owner_bound_dependency_installed": true,
+  "component_root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/Dependencies/{23170F69-40C1-2702-2606-000001000000}",
+  "installed_dependency_dll_loaded": true,
+  "two_apps_loaded_own_dependency": true,
+  "dependency_dll_sha256": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e"
+  },
+  "dependency_dll_extent": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/7z.dll": [
+      15398,
+      15862
+    ],
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/Dependencies/{23170F69-40C1-2702-2606-000001000000}/7z.dll": [
+      17402,
+      17866
+    ]
+  },
+  "removed_dependency_unavailable_after_restart": true,
+  "peer_dependency_activated_after_removal": true
+}
