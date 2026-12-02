@@ -121,8 +121,12 @@ static unsigned windows_run_path1410(const application *app,const char *path){
  unsigned n=length(root);
  if(!app->msi147.ready||!win_product_root147(root)||
     length(path)<n||memcmp(path,root,n)||(path[n]&&path[n]!='/'))return 0;
- /* Package control trees are never launch locations. */
- if(path[n]=='/'&&path[n+1]=='.')return 0;
+ if(path[n]=='/'&&path[n+1]=='.'){
+  if(equal(path+n,"/.Engacer")||equal(path+n,"/.Engacer/Setup"))return 1;
+  char user[256];root_path(user,"");unsigned size=length(user);
+  if(size&&user[size-1]=='/')user[size-1]=0;
+  return w8_published_setup_path1412(path,root,user);
+ }
  return 1;
 }
 static unsigned windows_run_installed1410(application *app,const char *path){

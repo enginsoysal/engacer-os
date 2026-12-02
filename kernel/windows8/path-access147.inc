@@ -90,10 +90,13 @@ static unsigned path8(const char*p,unsigned write){
  if(!component)return 0;
 #ifdef ENGINE_M14
  if(!write&&(bootstrap_file_grant1412(p)||framework_sibling_read1412(p)))return 1;
- if(bundle_control_path1410(p))return app_work_grant1411(p);
+ if(bundle_control_path1410(p)){
+  if(write&&setup_published_scope1412()&&setup_drive_grant1412(p))return 0;
+  return app_work_grant1411(p);
+ }
  if(bundle_installer_path1412(p)&&!installer_authority147()&&
     input8.command!=W8_REPAIR1410&&input8.command!=W8_UPDATE1410)return 0;
- if(setup_scope_active1412())
+ if(setup_scope_active1412()&&!setup_published_scope1412())
   return !write&&(equal8(p,input8.source)||prefix8(p,input8.product_root)||
                    prefix8(p,"/System/Windows/Tools")||prefix8(p,"/System/Windows/Installer"));
  if(app_temp_enabled1410()&&prefix8(p,input8.user_root)&&

@@ -150,6 +150,48 @@ static struct {
  setup_receipt1412 receipt;
 } setup_capture1412;
 
+static void setup_key1412(char out[33],const char owner[65],const uint8_t digest[32]){
+ engine_sha256_context hash;
+ uint8_t key[32];
+ engine_sha256_init(&hash);
+ engine_sha256_update(&hash,owner,64);
+ engine_sha256_update(&hash,digest,32);
+ engine_sha256_final(&hash,key);
+ static const char digits[]="0123456789abcdef";
+ for(unsigned i=0;i<16;++i){
+  out[2*i]=digits[key[i]>>4];
+  out[2*i+1]=digits[key[i]&15];
+ }
+ out[32]=0;
+}
+static unsigned published_setup_path1412(const char *source,const char *root,const char *user,char key[33]){
+ static const char prefix[]="/.Engacer/Setup/";
+ const unsigned n=length8(root);
+ if(!win_product_root147(root)||!prefix8(source,root)||length8(source)<n+sizeof(prefix)-1||
+    memcmp(source+n,prefix,sizeof(prefix)-1))return 0;
+ const char *id=source+n+sizeof(prefix)-1;
+ if(length8(id)<32)return 0;
+ if(id[32]&&!prefix8(id+32,"/Drive"))return 0;
+ char path[256];
+ memcpy(path,source,(unsigned)(id-source)+32);
+ path[(unsigned)(id-source)+32]=0;
+ if(path_append143(path,"/review.bin",sizeof(path)))return 0;
+ const v6_entry *entry=find8(path);
+ setup_receipt1412 receipt;
+ uint64_t generation;
+ if(!entry||entry->kind!=1||entry->size!=sizeof(receipt)||v6_verify(m6_volume(),path)||
+    exact8(path,0,&receipt,sizeof(receipt))||receipt.magic!=UINT64_C(0x3150525554455345)||
+    !receipt.drive_files||app_generation1410(root,0,&generation)||!generation||
+    receipt.generation!=generation)return 0;
+ char owner[65];
+ hash_app_owner1412(owner,root+sizeof(WIN_PRODUCT_BASE147)-1,user,generation);
+ setup_key1412(key,owner,receipt.source_digest);
+ return !memcmp(id,key,32);
+}
+unsigned w8_published_setup_path1412(const char *source,const char *root,const char *user){
+ char key[33];
+ return published_setup_path1412(source,root,user,key);
+}
 static unsigned setup_source_read1412(void *context,uint64_t offset,void *out,unsigned bytes){
  return exact8(context,offset,out,bytes);
 }
@@ -537,10 +579,17 @@ unsigned w8_start(unsigned command,const char *source,const char *root,const cha
 #ifdef ENGINE_M14
 unsigned w8_start_app1410(const char *source,const char *root,const char *user,const char *alias){
  if(!win_product_root147(root)||!source||!prefix8(source,root)||
-    equal8(source,root)||bundle_control_path1410(source)||
-    bundle_installer_path1412(source)||!win_tx_alias147(alias))return V6_INVALID;
+    equal8(source,root)||bundle_installer_path1412(source)||!win_tx_alias147(alias))return V6_INVALID;
+ char key[33];
+ unsigned published=bundle_control_path1410(source);
+ if(published&&(!published_setup_path1412(source,root,user,key)||
+    length8(source)<=length8(root)+sizeof("/.Engacer/Setup/")-1+32+sizeof("/Drive/")-1))return V6_INVALID;
  unsigned status=w8_start(W8_RUN,source,root,user,"");
  if(status)return status;
+ if(published){
+  copy8(spaces142[0]->setup_id1412,key,sizeof(key));
+  spaces142[0]->setup_published1412=1;
+ }
  copy8(input8.windows_root,alias,sizeof(input8.windows_root));
  if(user8(W8_MAILBOX+offsetof(w8_mailbox,windows_root),
           input8.windows_root,sizeof(input8.windows_root),1)){
@@ -595,17 +644,7 @@ unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
  if(status)return status;
  /* Scope the persisted staging area to the reviewed bytes and the app's
   * owning profile and installation generation. */
- uint8_t setup_digest[32];
- engine_sha256_context setup_hash;
- engine_sha256_init(&setup_hash);
- engine_sha256_update(&setup_hash,spaces142[0]->named_owner1410,64);
- engine_sha256_update(&setup_hash,digest,32);
- engine_sha256_final(&setup_hash,setup_digest);
- static const char digits[]="0123456789abcdef";
- for(unsigned i=0;i<16;++i){
-  spaces142[0]->setup_id1412[2*i]=digits[setup_digest[i]>>4];
-  spaces142[0]->setup_id1412[2*i+1]=digits[setup_digest[i]&15];
- }
+ setup_key1412(spaces142[0]->setup_id1412,spaces142[0]->named_owner1410,digest);
  setup_stage_root1412(setup_capture1412.stage);
  /* Clear only an interrupted attempt. Keep the last published tree. */
  if(find8(setup_capture1412.stage)){

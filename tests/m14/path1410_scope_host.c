@@ -30,6 +30,7 @@ static void protected_hash143(const char *text,char *out){
 }
 #ifdef ENGINE_M14
 static unsigned setup_scope;
+static unsigned setup_published_scope1412(void){return 0;}
 static unsigned setup_scope_active1412(void){return setup_scope;}
 static void setup_stage_root1412(char out[256]){copy8(out,APP_A "/.Engacer/Setup/current",256);}
 static unsigned bootstrap_file_grant1412(const char *path){(void)path;return 0;}

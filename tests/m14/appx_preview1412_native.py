@@ -1050,6 +1050,29 @@ def main():
                 assert ui.s.s.document(disk, stage + "/review.bin", 4096) == raw
                 assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
                 report["original_setup_cancelled_retry_preserved_published_stage"] = True
+                launch = ui.guest(work / "cold-setup-launch", disk, media="installed",
+                                  ready="M7_DESKTOP_READY", ram=128)
+                ui.s.normal_boot(launch)
+                with launch as guest:
+                    pointer = open_windows_apps(guest)
+                    entries = select_bundle(guest, pointer, root)
+                    pointer.desktop(12301, True)
+                    pointer.desktop(54019, True)
+                    c.key(guest, "ctrl", "a")
+                    c.type_text(guest, stage + "/Drive/7-Zip")
+                    c.key(guest, "ret")
+                    pointer.drain()
+                    row = 55000 + entries[stage + "/Drive/7-Zip/7z.exe"]["index"]
+                    for _ in range(128):
+                        if any(control[5] == row for control in f.controls(guest)):
+                            break
+                        pointer.desktop(54023, True)
+                    else:
+                        raise AssertionError("Published 7-Zip executable is missing from the picker.")
+                    pointer.desktop(row, True)
+                    output = task(guest, pointer, 54011)
+                    assert "Mapped original image: 7z.exe" in output and "7-Zip" in output, output
+                report["original_setup_launched_published_x64_after_cold_restart"] = True
         if args.interrupt_repair:
             report["interrupted_repair_preserved_installed_state_and_cold_retry_launched"] = True
         if args.interrupt_remove:
