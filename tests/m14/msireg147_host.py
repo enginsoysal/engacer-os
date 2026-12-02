@@ -97,6 +97,14 @@ def main():
   except FileNotFoundError:pass
  try:
   with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,fixture,0,winreg.KEY_ALL_ACCESS):pass
+  if len(sys.argv)>1:
+   package=Path(sys.argv[1]);raw=package.read_bytes();data=c.create_string_buffer(raw)
+   lib.open147(data,len(raw));assert lib.set147(b'ALLUSERS',b'1')==0 and lib.set147(b'Privileged',b'1')==0
+   assert lib.registry_search147(0)==0
+   lib.cost147(b'C:\Users\Owner')
+   assert lib.selected147()>0 and not handles
+   lib.close147();assert not live
+   print('PASS original private x86 MSI read-only costing',package.name)
   packages=[ROOT/'third_party/7zip/7z2606-x64.msi',Path(os.environ['LOCALAPPDATA'])/'EngacerOS/Research/M14/0/npp.8.9.9.1.Installer.x64.msi']
   for index,package in enumerate(packages):
    bucket='case'+str(index);raw=package.read_bytes();data=c.create_string_buffer(raw);lib.open147(data,len(raw));assert lib.set147(b'ALLUSERS',b'1')==0 and lib.set147(b'Privileged',b'1')==0
