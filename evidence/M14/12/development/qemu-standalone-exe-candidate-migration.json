@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "build_id": "e05597b7c3a817dfa7255983c3fb2d7a",
+  "source_commit": "998fe66157f3644231901f4f02f6f53319c90d58",
+  "owned_fixture": "c258625e50c24c50b6fa80d8747423a5",
+  "observer_sha256": "1aa2951b89227a8bf5f8f40a195ea31a45431f5abc191b5884bd415199321fdc",
+  "interrupted_state": "staged and unpublished",
+  "original_values_preserved": 9,
+  "migrated_values": 7,
+  "changed_values_skipped": 1,
+  "competing_values_skipped": 1,
+  "independent_disk_starts": 2,
+  "receipt_sha256": "08ef4b436eca81c99baf1f70d177d43ebf68b7730f70c0ea8de5a9cc9c079903"
+}
