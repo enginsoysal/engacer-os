@@ -856,6 +856,16 @@ def main():
                             log = guest.log()[marker:]
                             if "M8_JOB_DONE" in log or "M8_JOB_FAILED" in log:
                                 break
+                            windows = views(guest)
+                            message_box = next((view for view in windows if view["visible"]
+                                                and view["owner"] == window["handle"]
+                                                and view["class_name"] == "#32770"), None)
+                            if message_box:
+                                messages = [view["title"] for view in windows if view["parent"] == message_box["handle"]
+                                            and view["class_name"].casefold() == "static" and view["title"]]
+                                if messages:
+                                    report["original_setup_install_messages"] = messages
+                                    break
                             time.sleep(.05)
                         report["original_setup_scope"] = "Observe the original Install action under the existing app-scoped setup grant."
                         report["original_setup_install_terminal"] = next((line for line in log.splitlines()

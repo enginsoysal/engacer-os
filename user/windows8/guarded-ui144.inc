@@ -81,7 +81,6 @@ static NORETURN void MS ui_guard144_76(void){fail8("Not implemented: user32.dll!
 static NORETURN void MS ui_guard144_77(void){fail8("Not implemented: user32.dll!SetFocus");}
 static NORETURN void MS ui_guard144_78(void){fail8("Not implemented: user32.dll!DestroyMenu");}
 static NORETURN void MS ui_guard144_79(void){fail8("Not implemented: user32.dll!CreatePopupMenu");}
-static NORETURN void MS ui_guard144_80(void){fail8("Not implemented: user32.dll!MessageBoxW");}
 static NORETURN void MS ui_guard144_81(void){fail8("Not implemented: user32.dll!LoadCursorW");}
 static NORETURN void MS ui_guard144_82(void){fail8("Not implemented: user32.dll!DialogBoxParamW");}
 static NORETURN void MS ui_guard144_83(void){fail8("Not implemented: advapi32.dll!LsaAddAccountRights");}
@@ -245,7 +244,6 @@ static const guard_export144 guards144[]={
 {4,0,"SetFocus",ui_guard144_77},
 {4,0,"DestroyMenu",ui_guard144_78},
 {4,0,"CreatePopupMenu",ui_guard144_79},
-{4,0,"MessageBoxW",ui_guard144_80},
 {4,0,"LoadCursorW",ui_guard144_81},
 {4,0,"DialogBoxParamW",ui_guard144_82},
 {5,0,"LsaAddAccountRights",ui_guard144_83},
