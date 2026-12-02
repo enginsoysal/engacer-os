@@ -5,6 +5,21 @@
 #include "msi-condition147.h"
 #include "msi_db.h"
 #include "msi-actions147.h"
+
+static unsigned verify_installation1412(const msij147 *journal){
+ uint64_t before=0,after=0;
+ const uint64_t current_thread=UINT64_MAX-1;
+ const unsigned query_cycles=14;
+ int measured=sys8(W8_SYS_PROCESSES148,current_thread,query_cycles,(uintptr_t)&before,0,0)==0;
+ unsigned status=msif_verify147(journal);
+ if(!status)status=msireg_verify1412(journal);
+ if(measured&&sys8(W8_SYS_PROCESSES148,current_thread,query_cycles,(uintptr_t)&after,0,0)==0&&after>=before){
+  print8("MSI verification thread cycles: ");
+  number8(after-before);
+  print8("\n");
+ }
+ return status;
+}
 static unsigned install_path147(char out[256],const char*root,const char*tail){unsigned n=len8(root),m=len8(tail);if(n+m>=256)return 206;memcpy(out,root,n);memcpy(out+n,tail,m+1);return 0;}
 static unsigned install_folders1412(msia_plan147 *plan,msij147 *journal){
  msi8_table table=msi8_table_open("CreateFolder");
@@ -138,8 +153,7 @@ unsigned msia_install147(msia_plan147*p,const void*source,unsigned bytes){
   }
   else if(equal8(a->name,"InstallFinalize")){
    const win_tx_header147*h=(const void*)j->data;if(!files||(required_effects&~applied_effects)||(h->links&&!shortcuts)){status=50;break;}
-   status=msif_verify147(j);
-   if(!status)status=msireg_verify1412(j);
+   status=verify_installation1412(j);
    if(!status){
     int64_t result=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)pending,(uintptr_t)ready,2,0,0);
     if(result<0)status=(unsigned)-result;
@@ -164,8 +178,7 @@ unsigned msia_finalize_interrupted1412(void){
  msij147 *journal=msij_read147(ready,job8->product_root,job8->user_root);
  if(!journal)return 13;
  const win_tx_header147 *header=(const void *)journal->data;
- unsigned status=header->install_generation?msif_verify147(journal):13;
- if(!status)status=msireg_verify1412(journal);
+ unsigned status=header->install_generation?verify_installation1412(journal):13;
  if(!status){
   int64_t result=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)ready,(uintptr_t)product,2,0,0);
   if(result<0)status=(unsigned)-result;
