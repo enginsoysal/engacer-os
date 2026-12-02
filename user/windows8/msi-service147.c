@@ -471,7 +471,13 @@ static unsigned install_appx1412(const appx_install_plan1412 *plan,const void *s
                                  const uint8_t digest[32]){
  const appx_identity1412 *identity=&plan->desktop.identity;
  char root[256],alias[256]="C:\\Program Files\\",version[32];
- if(!win_product_make147(root,sizeof(root),plan->desktop.code)||!equal8(root,job8->product_root)||
+ char owner[39];
+ unsigned framework=!plan->desktop.executable[0];
+ unsigned valid=framework?
+  win_component_owner1412(job8->product_root,owner,0)&&
+    win_component_make1412(root,sizeof(root),owner,plan->desktop.code):
+  win_product_make147(root,sizeof(root),plan->desktop.code);
+ if(!valid||!equal8(root,job8->product_root)||
     memcmp(digest,job8->source_sha147,32)||len8(identity->publisher)>=sizeof(job8->publisher))return 13;
  append8(alias,identity->name,sizeof(alias));
  appx_version1412(identity,version);
@@ -602,8 +608,10 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
    signed_package=appx_trust1412(source,bytes,&identity,payload,largest,signature_bytes);
    if(signed_package<0)status=13;
   }
-  if(!status&&!dependencies.framework&&(signed_package==2||(job8->command==W8_REPAIR1410&&signed_package==1))&&len8(identity.publisher)<sizeof(job8->publisher)){
-   planned=appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
+  if(!status&&(signed_package==2||(job8->command==W8_REPAIR1410&&signed_package==1))&&len8(identity.publisher)<sizeof(job8->publisher)){
+   planned=dependencies.framework?
+    appx_plan_framework1412(source,bytes,map,map_bytes,payload,largest,&plan):
+    appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
    if(planned)engine_sha256(source,bytes,digest);
   }
   if(!status&&recovery&&job8->command==W8_REPAIR1410){
@@ -612,7 +620,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
    else copy8(job8->message,"The saved MSIX package could not repair this installation.",sizeof(job8->message));
   }
   if(!status&&recovery&&job8->command==W8_UPDATE1410){
-   status=planned?update_appx1412(&plan,recovery,source,bytes,payload,largest,digest):13;
+   status=planned&&!dependencies.framework?update_appx1412(&plan,recovery,source,bytes,payload,largest,digest):13;
    if(!status)progress8(100,"Updated and verified the private MSIX desktop application.");
    else copy8(job8->message,"The MSIX update could not be verified and applied.",sizeof(job8->message));
   }
@@ -633,7 +641,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  if(planned){
   char version[32];
   appx_version1412(&identity,version);
-  job8->profile147=W8_PROFILE_APPX1412;
+  job8->profile147=dependencies.framework?W8_PROFILE_FRAMEWORK1412:W8_PROFILE_APPX1412;
   copy8(job8->product,identity.name,sizeof(job8->product));
   copy8(job8->publisher,identity.publisher,sizeof(job8->publisher));
   copy8(job8->version,version,sizeof(job8->version));

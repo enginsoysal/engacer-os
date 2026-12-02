@@ -697,13 +697,15 @@ static int appx_path_conflict1412(const uint8_t *a, unsigned an,
     return an == bn || (an < bn ? b[an] : a[bn]) == '/';
 }
 
-int appx_plan_desktop1412(const void *data, size_t bytes,
-                          void *map, size_t map_capacity, void *payload, size_t payload_capacity,
-                          appx_install_plan1412 *plan) {
+static int appx_plan1412(const void *data, size_t bytes,
+                         void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                         appx_install_plan1412 *plan, unsigned framework) {
     appx_identity1412 identity;
+    appx_dependencies1412 dependencies;
     appx_archive1412 archive;
-    if (!plan || !appx_verify_package1412(data, bytes, map, map_capacity, payload,
-                                          payload_capacity, &identity) ||
+    if (!plan || !appx_verify_dependencies1412(data, bytes, map, map_capacity, payload,
+                                               payload_capacity, &identity, &dependencies) ||
+        dependencies.framework != framework || dependencies.count ||
         !appx_open1412(&archive, data, bytes)) return 0;
     appx_install_plan1412 parsed = {0};
     const uint8_t *records[256];
@@ -714,6 +716,7 @@ int appx_plan_desktop1412(const void *data, size_t bytes,
         if (appx_footprint1412(&member)) continue;
         unsigned length = u16(header + 28);
         unsigned path_limit = 255 - WIN_PRODUCT_ROOT_BYTES147 - sizeof("/.EngacerMSI/maintenance/Package/") + 1;
+        if (framework) path_limit -= sizeof(WIN_COMPONENT_DIR1412) - 1 + 38;
         if (length > path_limit || !win_tx_relative147(member.name, '/') ||
             member.bytes > UINT64_MAX - parsed.payload_bytes) return 0;
         for (unsigned i = 0; i < parsed.files; ++i)
@@ -721,9 +724,15 @@ int appx_plan_desktop1412(const void *data, size_t bytes,
                                       header + 46, length)) return 0;
         records[parsed.files++] = header;
         parsed.payload_bytes += member.bytes;
-        if (member_named1412(&member, "AppxManifest.xml") &&
+        if (!framework && member_named1412(&member, "AppxManifest.xml") &&
             (!appx_extract1412(&member, payload, payload_capacity) ||
              !appx_read_desktop1412(payload, member.bytes, &parsed.desktop))) return 0;
+    }
+    if (framework) {
+        parsed.desktop.identity = identity;
+        if (!desktop_code1412(&identity, parsed.desktop.code)) return 0;
+        *plan = parsed;
+        return 1;
     }
     appx_archive1412 find;
     if (!appx_open1412(&find, data, bytes)) return 0;
@@ -738,6 +747,18 @@ int appx_plan_desktop1412(const void *data, size_t bytes,
         return 1;
     }
     return 0;
+}
+
+int appx_plan_desktop1412(const void *data, size_t bytes,
+                          void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                          appx_install_plan1412 *plan) {
+    return appx_plan1412(data, bytes, map, map_capacity, payload, payload_capacity, plan, 0);
+}
+
+int appx_plan_framework1412(const void *data, size_t bytes,
+                            void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                            appx_install_plan1412 *plan) {
+    return appx_plan1412(data, bytes, map, map_capacity, payload, payload_capacity, plan, 1);
 }
 
 static int sha_matches1412(const void *data, size_t bytes, const uint8_t expected[32]) {
