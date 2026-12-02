@@ -520,25 +520,76 @@ static unsigned appx_source1412(const char *source){
  unsigned length=len8(source);
  return length>=5&&(!case8(source+length-5,".msix")||!case8(source+length-5,".appx"));
 }
-static unsigned service_appx1412(const char *path,const msij147 *recovery) {
- progress8(2,"Reading the selected MSIX or AppX package.");
- void *source=0;
- unsigned bytes=load8(path,&source,WIN_MSI_SOURCE_MAX1412);
- if(!bytes)fail8("The package is missing or exceeds 16 MiB.");
+static unsigned appx_buffers1412(const void *source,unsigned bytes,size_t *largest,
+                                 size_t *map_bytes,size_t *signature_bytes){
  appx_archive1412 archive;
  unsigned status=13;
- size_t largest=1,map_bytes=0,signature_bytes=0;
+ *largest=1;*map_bytes=0;*signature_bytes=0;
  if(appx_open1412(&archive,source,bytes)&&archive.remaining<=256){
   status=0;
   while(archive.remaining){
    appx_member1412 member;
    if(!appx_next1412(&archive,&member)){status=13;break;}
-   if(equal8(member.name,"AppxBlockMap.xml"))map_bytes=member.bytes;
-   if(equal8(member.name,"AppxSignature.p7x"))signature_bytes=member.bytes;
-   if(member.bytes>largest)largest=member.bytes;
+   if(equal8(member.name,"AppxBlockMap.xml"))*map_bytes=member.bytes;
+   if(equal8(member.name,"AppxSignature.p7x"))*signature_bytes=member.bytes;
+   if(member.bytes>*largest)*largest=member.bytes;
   }
  }
- if(!status&&(!map_bytes||map_bytes>1024u*1024u||largest>WIN_MSI_SOURCE_MAX1412))status=13;
+ if(!status&&(!*map_bytes||*map_bytes>1024u*1024u||*largest>WIN_MSI_SOURCE_MAX1412))status=13;
+ return status;
+}
+static int appx_trust1412(const void *source,unsigned bytes,const appx_identity1412 *identity,
+                          void *payload,size_t capacity,size_t signature_bytes){
+ size_t envelope_capacity=signature_bytes?signature_bytes:1;
+ if(envelope_capacity>1024u*1024u)return -1;
+ void *envelope=alloc8(envelope_capacity);
+ if(!envelope)return -1;
+ size_t pins=sizeof(msix_publishers1412)/sizeof(*msix_publishers1412)-1;
+ int signature=appx_check_signature_policy1412(source,bytes,identity->publisher,envelope,envelope_capacity,
+                   payload,capacity,msix_publishers1412+1,pins,pins?appx_utc1412():0);
+ free8(envelope);
+ return signature;
+}
+static void appx_review_framework1412(const char *package,const appx_identity1412 *requirement){
+ char path[256];
+ unsigned directory=len8(package);
+ while(directory&&package[directory-1]!='/')--directory;
+ if(!directory||directory+len8(requirement->name)+sizeof(".msix")>sizeof(path))return;
+ memcpy(path,package,directory);
+ path[directory]=0;
+ append8(path,requirement->name,sizeof(path));
+ append8(path,".msix",sizeof(path));
+ if(!case8(path,package))return;
+ void *source=0;
+ unsigned bytes=load8(path,&source,WIN_MSI_SOURCE_MAX1412);
+ if(!bytes){if(source)free8(source);return;}
+ size_t largest,map_bytes,signature_bytes;
+ const char *result="invalid package";
+ if(!appx_buffers1412(source,bytes,&largest,&map_bytes,&signature_bytes)){
+  void *map=alloc8(map_bytes),*payload=alloc8(largest);
+  appx_identity1412 candidate;
+  appx_dependencies1412 manifest;
+  if(map&&payload&&appx_verify_dependencies1412(source,bytes,map,map_bytes,payload,largest,&candidate,&manifest)){
+   if(appx_framework_matches1412(requirement,&candidate,&manifest)){
+    int signature=appx_trust1412(source,bytes,&candidate,payload,largest,signature_bytes);
+    result=signature==2?"identity matches and publisher is trusted":
+           signature<0?"identity matches but signature verification failed":
+                       "identity matches but publisher is not trusted";
+   }else result="framework identity or minimum version does not match";
+  }
+  if(payload)free8(payload);
+  if(map)free8(map);
+ }
+ free8(source);
+ print8("  Local candidate: ");print8(result);print8(".\n");
+}
+static unsigned service_appx1412(const char *path,const msij147 *recovery) {
+ progress8(2,"Reading the selected MSIX or AppX package.");
+ void *source=0;
+ unsigned bytes=load8(path,&source,WIN_MSI_SOURCE_MAX1412);
+ if(!bytes)fail8("The package is missing or exceeds 16 MiB.");
+ size_t largest,map_bytes,signature_bytes;
+ unsigned status=appx_buffers1412(source,bytes,&largest,&map_bytes,&signature_bytes);
  appx_identity1412 identity;
  appx_dependencies1412 dependencies;
  int signed_package=0,planned=0;
@@ -548,19 +599,8 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
   status=!map||!payload?8:appx_verify_dependencies1412(source,bytes,map,map_bytes,payload,largest,&identity,&dependencies)?0:13;
   if(!status){
-   size_t envelope_capacity=signature_bytes?signature_bytes:1;
-   if(envelope_capacity>1024u*1024u)status=13;
-   else{
-    void *envelope=alloc8(envelope_capacity);
-    if(!envelope)status=8;
-    else{
-     size_t pins=sizeof(msix_publishers1412)/sizeof(*msix_publishers1412)-1;
-     signed_package=appx_check_signature_policy1412(source,bytes,identity.publisher,envelope,envelope_capacity,
-          payload,largest,msix_publishers1412+1,pins,pins?appx_utc1412():0);
-     if(signed_package<0)status=13;
-     free8(envelope);
-    }
-   }
+   signed_package=appx_trust1412(source,bytes,&identity,payload,largest,signature_bytes);
+   if(signed_package<0)status=13;
   }
   if(!status&&!dependencies.framework&&(signed_package==2||(job8->command==W8_REPAIR1410&&signed_package==1))&&len8(identity.publisher)<sizeof(job8->publisher)){
    planned=appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
@@ -610,6 +650,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   print8("MSIX framework dependency: ");print8(dependency->name);
   print8(" (minimum ");print8(version);print8("), publisher ");
   print8(dependency->publisher);print8("\n");
+  appx_review_framework1412(path,dependency);
  }
  char message[192]="Reviewed x64 package: ";
  append8(message,identity.name,sizeof(message));

@@ -64,7 +64,10 @@ def fixtures(work, profile_pins, framework_review):
         framework_manifest = MANIFEST.replace("Engacer.NativeReview", "Engacer.Framework")
         framework_manifest = framework_manifest.replace("</Properties>", "<Framework>true</Framework></Properties>")
         (source / "AppxManifest.xml").write_bytes(framework_manifest.encode())
-        candidate = work / "framework-candidate.msix"
+        framework_manifest = framework_manifest.replace('Publisher="CN=Engacer"', 'Publisher="CN=Engacer &amp; Partners"')
+        framework_manifest = framework_manifest.replace('Version="1.0.0.0"', 'Version="2.3.4.5"')
+        (source / "AppxManifest.xml").write_bytes(framework_manifest.encode())
+        candidate = work / "Engacer.Framework.msix"
         subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
                         "/p", str(candidate)], check=True, stdout=subprocess.DEVNULL)
         packages.append(candidate)
@@ -254,6 +257,7 @@ def main():
             address, _ = ui.symbol("info8", installed=True)
             output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
             assert "MSIX framework dependency: Engacer.Framework (minimum 2.3.4.5), publisher CN=Engacer & Partners" in output
+            assert "Local candidate: identity matches but publisher is not trusted." in output
             assert not any(control[5] == 12001 for control in f.controls(guest))
 
 
@@ -598,6 +602,7 @@ def main():
     if args.framework_review:
         report["verified_framework_dependency_review_without_install"] = True
         report["identified_framework_candidate_without_standalone_install"] = True
+        report["matched_local_framework_candidate_but_found_no_publisher_trust"] = True
     out = STAGE / ("appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
