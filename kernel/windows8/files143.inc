@@ -233,8 +233,7 @@ static int64_t file_lock_call143(trap_frame*frame,unsigned slot,uint64_t handle,
  * control record still makes the directory nonempty.
  */
 static void registry_bundle_removed1410(const char *path);
-static unsigned removable_bundle_tree1410(const char *path){
- if(!installer_remove_authority1410()||!equal8(path,input8.product_root))return 0;
+static unsigned removable_setup_tree1412(const char *path,unsigned registered){
  char control[256],registry[256],temporary[256],assembly[256],setup[256];
  copy8(control,path,sizeof(control));
  path_append143(control,"/.Engacer",sizeof(control));
@@ -255,9 +254,13 @@ static unsigned removable_bundle_tree1410(const char *path){
   if(entry->kind&&prefix8(entry->path,path)&&!equal8(entry->path,path)&&
      !equal8(entry->path,control)&&!prefix8(entry->path,registry)&&
      !prefix8(entry->path,temporary)&&!prefix8(entry->path,assembly)&&!prefix8(entry->path,setup)&&
-     !(entry->kind==1&&equal8(entry->path+root_length,W8_DEPENDENCY_RECORD1412)))return 0;
+     !(entry->kind==1&&(equal8(entry->path+root_length,W8_DEPENDENCY_RECORD1412)||
+                       (registered&&equal8(entry->path+root_length,"/product.bin")))))return 0;
  }
  return 1;
+}
+static unsigned removable_bundle_tree1410(const char *path){
+ return installer_remove_authority1410()&&equal8(path,input8.product_root)&&removable_setup_tree1412(path,0);
 }
 #endif
 static unsigned file_delete143(const char*path){

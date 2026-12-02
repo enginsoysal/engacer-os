@@ -690,16 +690,9 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
  }
  return V6_OK;
 }
-unsigned w8_start_standalone_setup1412(const char *source,const uint8_t digest[32],
-                                         const char *user,const char *label){
- if(w8_pending())return V6_BUSY;
- if(!source||!digest||!user||!label||!prefix8(user,"/Users")||!prefix8(source,user)||
-    !win_tx_text147(label,96,0)||win_tx_zero147(digest,32))return V6_INVALID;
- const v6_entry *image=find8(source);
- uint8_t actual[32];
- if(!image||image->kind!=1||!image->size||image->size>64u*1024u*1024u||
-    child_image142(source)||hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_INVALID;
+static unsigned standalone_setup_root1412(const char *user,const uint8_t digest[32],char root[256]){
  /* The identity is independent of the display name and bound to this profile. */
+ uint8_t actual[32];
  engine_sha256_context hash;
  engine_sha256_init(&hash);
  engine_sha256_update(&hash,"Engacer standalone EXE",sizeof("Engacer standalone EXE"));
@@ -716,8 +709,19 @@ unsigned w8_start_standalone_setup1412(const char *source,const uint8_t digest[3
   code[at++]=digits[actual[i]>>4];code[at++]=digits[actual[i]&15];
  }
  code[at++]='}';code[at]=0;
+ return win_product_make147(root,256,code);
+}
+unsigned w8_start_standalone_setup1412(const char *source,const uint8_t digest[32],
+                                         const char *user,const char *label){
+ if(w8_pending())return V6_BUSY;
+ if(!source||!digest||!user||!label||!prefix8(user,"/Users")||!prefix8(source,user)||
+    !win_tx_text147(label,96,0)||win_tx_zero147(digest,32))return V6_INVALID;
+ const v6_entry *image=find8(source);
+ uint8_t actual[32];
+ if(!image||image->kind!=1||!image->size||image->size>64u*1024u*1024u||
+    child_image142(source)||hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_INVALID;
  char root[256],marker[256],directory[256];
- if(!win_product_make147(root,sizeof(root),code))return V6_INVALID;
+ if(!standalone_setup_root1412(user,digest,root))return V6_INVALID;
  copy8(marker,root,sizeof(marker));
  copy8(directory,root,sizeof(directory));
  if(path_append143(marker,setup_standalone_marker1412,sizeof(marker))||
@@ -734,7 +738,7 @@ unsigned w8_start_standalone_setup1412(const char *source,const uint8_t digest[3
  }
  memset(&header,0,sizeof(header));
  header.magic=WIN_TX_MAGIC147;header.schema=1;header.bytes=sizeof(header);
- copy8(header.code,code,sizeof(header.code));
+ copy8(header.code,root+sizeof(WIN_PRODUCT_BASE147)-1,sizeof(header.code));
  copy8(header.user,user,sizeof(header.user));
  copy8(header.alias,"C:\\Program Files\\Engacer Application",sizeof(header.alias));
  copy8(header.product,label,sizeof(header.product));
@@ -865,10 +869,32 @@ unsigned w8_start_component1412(const char *source,const char *code,const char *
  }
  return V6_OK;
 }
+static unsigned standalone_setup_product1412(const char *root,const char *user,uint64_t generation){
+ char path[256],expected[256];
+ copy8(path,root,sizeof(path));
+ if(path_append143(path,"/product.bin",sizeof(path)))return 0;
+ const v6_entry *file=find8(path);
+ win_tx_header147 header;
+ return file&&file->kind==1&&file->size==sizeof(header)&&!v6_verify(m6_volume(),path)&&
+        !exact8(path,0,&header,sizeof(header))&&win_tx_validate147(&header,sizeof(header))&&
+        win_tx_bound147(&header,root,user,0)&&header.install_generation==generation&&
+        standalone_setup_root1412(user,header.source_sha,expected)&&equal8(root,expected);
+}
+static unsigned remove_standalone_setup1412(const char *root){
+ if(w8_pending())return V6_BUSY;
+ for(unsigned i=0;i<SPACES142;++i)
+  if(spaces142[i]&&prefix8(spaces142[i]->input.product_root,root))return V6_BUSY;
+ if(!removable_setup_tree1412(root,1))return V6_EXISTS;
+ unsigned status=v6_remove_tree11(m6_volume(),root);
+ if(!status)registry_bundle_removed1410(root);
+ return status;
+}
 unsigned w8_start_maintenance1412(unsigned command,const char *source,const char *root,
                                  const char *user,const uint8_t digest[32],
                                  const w8_install_target1412 *target){
  if(!w8_install_target_current1412(command,root,user,target))return V6_NOTFOUND;
+ if(command==W8_REMOVE&&standalone_setup_product1412(root,user,target->generation))
+  return remove_standalone_setup1412(root);
  char parent[256];
  if(component_target_parent1412(root,parent)){
   for(unsigned i=1;i<SPACES142;++i)
