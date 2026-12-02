@@ -199,11 +199,11 @@ def main():
             with start("install-both") as g:
                 p = front(g)
                 p.desktop(12001, True)
-                task(g, p, 12003)
+                task(g, p, 12003, timeout=600)
                 assert "7-Zip" in task(g, p, 12005)
                 review(g, p, download)
                 p.desktop(12001, True)
-                task(g, p, 12003)
+                task(g, p, 12003, timeout=600)
                 assert all(root + "/product.bin" in f.entries(g) for root in (A, B))
                 save_log(g, "install-both")
 

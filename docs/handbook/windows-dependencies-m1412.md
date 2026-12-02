@@ -132,6 +132,12 @@ lists the full trusted chain. If installation stops after the app is
 registered, review and confirm the same original desktop package again to
 finish installing its frameworks.
 
+In M14.12 revision 2, the next disk boot rolls back framework components
+added by an interrupted chain. Packages present before the chain started are
+kept. To retry, open the original package, review the chain and confirm the
+same app again. Keep the downloaded prerequisites together until installation
+finishes.
+
 Open **Installed apps**, select the owner, and choose **Dependencies** to
 see its frameworks. **Repair dependency** uses the private source cache.
 To update a framework, select it, choose and review the newer package, and
