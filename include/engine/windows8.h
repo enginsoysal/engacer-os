@@ -35,6 +35,7 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
 #define W8_TEXT 16384u
 /* Dependency reports use the same validated component specification. */
 enum {W8_DEPENDENCY_MISSING1412, W8_DEPENDENCY_VERIFIED1412, W8_DEPENDENCY_LIBRARY1412,W8_DEPENDENCY_CONFLICT1412,W8_DEPENDENCY_GRAPH_REVIEW1412};
+#define W8_FRAMEWORK_CHAIN_APP1412 "EngacerMsixChainApp"
 #define W8_FRAMEWORK_GRAPH_LIMIT1412 16
 typedef struct {
  char source_leaf[64],code[39];
@@ -159,8 +160,10 @@ typedef struct {
  char properties[512];
 } w8_bootstrap_msi1412;
 unsigned w8_has_framework_review1412(unsigned);
+unsigned w8_pending_framework_app1412(const char*);
 unsigned w8_start_framework_chain1412(unsigned,const char*,const char*,const uint8_t[32],
                                       const w8_install_target1412*);
+unsigned w8_start_framework_app1412(unsigned,const char*,const char*,const char*,const uint8_t[32]);
 unsigned w8_start_setup1412(const char*,const uint8_t[32],const w8_install_target1412*);
 unsigned w8_start_bootstrap_review1412(const char*,const char*,w8_install_target1412*,char[256]);
 unsigned w8_start_bootstrap_install1412(const char*,const uint8_t[32],const w8_install_target1412*);

@@ -809,6 +809,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  appx_identity1412 identity;
  appx_dependencies1412 dependencies;
  int signed_package=0,planned=0;
+ unsigned chain_app=0;
  appx_install_plan1412 plan;
  uint8_t digest[32],reviewed_package[32];
  if(!status){
@@ -819,9 +820,13 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
    if(signed_package<0)status=13;
   }
   if(!status&&(signed_package==2||(job8->command==W8_REPAIR1410&&signed_package==1))&&len8(identity.publisher)<sizeof(job8->publisher)){
+   chain_app=!dependencies.framework&&dependencies.count&&
+    (job8->command==W8_PREVIEW||(job8->command==W8_INSTALL&&
+                                 equal8(job8->arguments,W8_FRAMEWORK_CHAIN_APP1412)));
    planned=dependencies.framework?
     appx_plan_framework1412(source,bytes,map,map_bytes,payload,largest,&plan):
-    appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
+    chain_app?appx_plan_desktop_chain1412(source,bytes,map,map_bytes,payload,largest,&plan):
+              appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
    if(planned)engine_sha256(source,bytes,digest);
   }
   if(!status&&planned&&dependencies.framework&&dependencies.count&&job8->command!=W8_PREVIEW){
@@ -906,6 +911,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
      memcpy(graph.review->graph_digest,receipt,sizeof(receipt));
      if(sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)graph.review,W8_DEPENDENCY_GRAPH_REVIEW1412,0,0,0))
       print8("The framework review could not be retained by Windows Apps.\n");
+     else if(chain_app&&planned)chain_app=0;
     }
    }
    if(graph.count){
@@ -918,6 +924,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   if(graph.review)free8(graph.review);
   if(graph.selected)free8(graph.selected);
  }
+ if(chain_app)job8->profile147=0;
  char message[192]="Reviewed x64 package: ";
  append8(message,identity.name,sizeof(message));
  const char *result=signed_package==2?". Signature matches the distribution's trusted publisher.":

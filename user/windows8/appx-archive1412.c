@@ -439,7 +439,8 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
         if (depth == sizeof(stack) / sizeof(*stack) || !xml_take1412(&xml, "<") ||
             !xml_name1412(&xml, &tag) || (!depth && !xml_equals1412(tag, "Package"))) return 0;
         if (executable && ((depth == 2 && xml_equals1412(stack[1], "Dependencies") &&
-                            !xml_equals1412(tag, "TargetDeviceFamily")) ||
+                            !xml_equals1412(tag, "TargetDeviceFamily") &&
+                            !(dependencies && xml_equals1412(tag, "PackageDependency"))) ||
                            xml_equals1412(tag, "Extensions"))) return 0;
         if (dependencies && ((depth == 1 && xml_equals1412(tag, "Applications")) ||
                              xml_equals1412(tag, "Extensions"))) framework_activation = 1;
@@ -709,13 +710,13 @@ static int appx_path_conflict1412(const uint8_t *a, unsigned an,
 
 static int appx_plan1412(const void *data, size_t bytes,
                          void *map, size_t map_capacity, void *payload, size_t payload_capacity,
-                         appx_install_plan1412 *plan, unsigned framework) {
+                         appx_install_plan1412 *plan, unsigned framework, unsigned chain) {
     appx_identity1412 identity;
     appx_dependencies1412 dependencies;
     appx_archive1412 archive;
     if (!plan || !appx_verify_dependencies1412(data, bytes, map, map_capacity, payload,
                                                payload_capacity, &identity, &dependencies) ||
-        dependencies.framework != framework || (!framework && dependencies.count) ||
+        dependencies.framework != framework || (!framework && !chain && dependencies.count) ||
         !appx_open1412(&archive, data, bytes)) return 0;
     appx_install_plan1412 parsed = {0};
     const uint8_t *records[256];
@@ -734,9 +735,14 @@ static int appx_plan1412(const void *data, size_t bytes,
                                       header + 46, length)) return 0;
         records[parsed.files++] = header;
         parsed.payload_bytes += member.bytes;
-        if (!framework && member_named1412(&member, "AppxManifest.xml") &&
-            (!appx_extract1412(&member, payload, payload_capacity) ||
-             !appx_read_desktop1412(payload, member.bytes, &parsed.desktop))) return 0;
+        if (!framework && member_named1412(&member, "AppxManifest.xml")) {
+            if (!appx_extract1412(&member, payload, payload_capacity)) return 0;
+            if (chain) {
+                if (!read_manifest1412(payload, member.bytes, &parsed.desktop.identity,
+                                       parsed.desktop.executable, &dependencies) ||
+                    !appx_identity_code1412(&parsed.desktop.identity, parsed.desktop.code)) return 0;
+            } else if (!appx_read_desktop1412(payload, member.bytes, &parsed.desktop)) return 0;
+        }
     }
     if (framework) {
         parsed.desktop.identity = identity;
@@ -762,13 +768,19 @@ static int appx_plan1412(const void *data, size_t bytes,
 int appx_plan_desktop1412(const void *data, size_t bytes,
                           void *map, size_t map_capacity, void *payload, size_t payload_capacity,
                           appx_install_plan1412 *plan) {
-    return appx_plan1412(data, bytes, map, map_capacity, payload, payload_capacity, plan, 0);
+    return appx_plan1412(data, bytes, map, map_capacity, payload, payload_capacity, plan, 0, 0);
 }
 
 int appx_plan_framework1412(const void *data, size_t bytes,
                             void *map, size_t map_capacity, void *payload, size_t payload_capacity,
                             appx_install_plan1412 *plan) {
-    return appx_plan1412(data, bytes, map, map_capacity, payload, payload_capacity, plan, 1);
+    return appx_plan1412(data, bytes, map, map_capacity, payload, payload_capacity, plan, 1, 0);
+}
+
+int appx_plan_desktop_chain1412(const void *data, size_t bytes,
+                               void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                               appx_install_plan1412 *plan) {
+    return appx_plan1412(data, bytes, map, map_capacity, payload, payload_capacity, plan, 0, 1);
 }
 
 static int sha_matches1412(const void *data, size_t bytes, const uint8_t expected[32]) {

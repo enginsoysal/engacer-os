@@ -86,6 +86,10 @@ int appx_plan_framework1412(const void *data, size_t bytes,
                             void *map, size_t map_capacity, void *payload, size_t payload_capacity,
                             appx_install_plan1412 *plan);
 
+int appx_plan_desktop_chain1412(const void *data, size_t bytes,
+                               void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                               appx_install_plan1412 *plan);
+
 /* Verify the package and calculate the private desktop deployment's file shape. */
 int appx_plan_desktop1412(const void *data, size_t bytes,
                           void *map, size_t map_capacity, void *payload, size_t payload_capacity,

@@ -303,12 +303,14 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  review_capture147(app,info);if(app->msi147.selected==1&&app->msi147.ready&&!review_source147(app)){if(product_state147(app,0)||product_state147(app,1)){app->msi147.selected=2;app->number=0;}else{app->msi147.ready=0;app->number=0;notice(app,"The installer changed. Review it again before installing.");}}
  unsigned selecting_dependency=dependency_review1412(app);
  unsigned component=!win_product_root147(selected_root147(app));
- unsigned legacy=app->msi147.ready?!!(app->msi147.profile&W8_PROFILE_LEGACY147):!app->msi147.selected;unsigned installed=product_state147(app,0),completion=product_state147(app,1),recovering=!installed&&!(app->msi147.selected==1&&!app->msi147.ready)&&(entry(selected_root147(app))||completion);
+ unsigned legacy=app->msi147.ready?!!(app->msi147.profile&W8_PROFILE_LEGACY147):!app->msi147.selected;unsigned pending_framework=w8_pending_framework_app1412(selected_root147(app));
+ unsigned resume_framework=pending_framework&&app->msi147.selected==1&&app->msi147.ready&&w8_has_framework_review1412(app->msi147.job);
+ unsigned installed=product_state147(app,0)&&!resume_framework,completion=product_state147(app,1),recovering=!installed&&!resume_framework&&!(app->msi147.selected==1&&!app->msi147.ready)&&(entry(selected_root147(app))||completion);
  if(selecting_dependency)installed=legacy=recovering=completion=0;
  ui73_round(x,y,64,64,12,preferences.accent);text(x+13,y+18,legacy?"7z":!ui12_file_natural(ui12_file_extension(file_basename11(app->path)),"exe")?"EXE":"MSI",2,0x102d29);
  ui73_fit(x+84,y+4,width-250,app->msi147.ready?app->msi147.product:legacy?"7-Zip Console":"Windows installer",2,ink());
  char identity[160];identity[0]=0;if(app->msi147.ready){copy(identity,app->msi147.version,sizeof(identity));append(identity,"  /  ",sizeof(identity));append(identity,app->msi147.publisher,sizeof(identity));}ui73_fit(x+84,y+38,width-100,app->msi147.ready?identity:legacy?"26.06  /  Igor Pavlov  /  Windows x64":"Choose an installer, then review its details.",1,ink());
- ui73_fit(x+width-150,y+9,150,info->state==1?"Working...":installed?"Installed":recovering?"Recovery needed":"Not installed",1,ink());
+ ui73_fit(x+width-150,y+9,150,info->state==1?"Working...":pending_framework?"Needs frameworks":installed?"Installed":recovering?"Recovery needed":"Not installed",1,ink());
  ui73_paragraph(x,y+84,width-190,2,"Native Windows application support is being expanded. Review shows package metadata without running custom actions.",ink());
  if(app->number==5){
   text(x,y+145,"Apply patch file replacements?",2,ink());
@@ -324,6 +326,8 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   ui73_paragraph(x,y+194,width,5,setup?"The setup can read this app and write to its private temporary folder. MSI requests require separate confirmation.":app->number==1&&selecting_dependency?(app->msi147.profile&W8_PROFILE_FRAMEWORK1412?
    (w8_has_framework_review1412(app->msi147.job)?"The reviewed framework chain will install in the displayed order for the selected app.":"The reviewed framework will install inside the selected app."):
    "The reviewed MSI will install inside the selected app. Its registry effects are private to that app."):app->number==1?"" ENGINE_PRODUCT_NAME " will verify the reviewed source. An EXE opens its original setup window with access to its application folder, two approved shortcuts and a private temporary folder. MSI installation uses its authored package actions. Your documents stay separate.":app->number==3?"Engacer OS checks the original application files and replaces missing or damaged files using the saved installer. Application settings and personal documents are kept.":app->number==4?"Engacer OS checks this newer installer against the installed application before replacing the original files. The current installation is kept if the package changes its layout or registration.":recovering?"Engacer OS will finish the interrupted operation using its recovery records. Saved application files stay in Documents > Recovered applications. Your other files will not be removed.":"Unchanged application files and product registrations will be removed. Your documents and modified application files will be kept. You can install the application again later.",ink());
+  if(app->number==1&&(app->msi147.profile&W8_PROFILE_APPX1412)&&w8_has_framework_review1412(app->msi147.job))
+   ui73_fit(x,y+274,width,"The app becomes available after all reviewed frameworks are installed.",1,ink());
   if(app->number==1&&(app->msi147.profile&W8_PROFILE_EXE148)){ui73_fit(x,y+276,width,"Approved folder: " EXE148_ALIAS,1,ink());ui73_fit(x,y+300,width,"Original setup arguments: -install -d \"" EXE148_ALIAS "\"",1,ink());}
   if(selecting_dependency){
    win_tx_header147 owner;
@@ -593,7 +597,8 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  }
  if(command==INSPECT141){picker_begin12(token,P12_WINDOWS_INSPECT);return 1;}
  if(command==RUN_PRODUCT1410){
-  if(app->msi147.ready&&product_state147(app,0))picker_begin12(token,P12_WINDOWS_RUN1410);
+  if(w8_pending_framework_app1412(selected_root147(app)))notice(app,"Review the original MSIX again to finish installing its frameworks.");
+  else if(app->msi147.ready&&product_state147(app,0))picker_begin12(token,P12_WINDOWS_RUN1410);
   return 1;
  }
  unsigned job=0;const char*source=app->path,*arguments="";char sample_arguments[512];
@@ -643,6 +648,8 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
        w8_start_component1412(source,app->msi147.code,user,app->msi147.digest,&app->maintenance_target1412);
     }
    }else if(app->msi147.profile&W8_PROFILE_FRAMEWORK1412)result=V6_INVALID;
+   else if((app->msi147.profile&W8_PROFILE_APPX1412)&&w8_has_framework_review1412(app->msi147.job))
+    result=w8_start_framework_app1412(app->msi147.job,source,app->msi147.code,user,app->msi147.digest);
    else result=w8_start_reviewed147(job,source,app->msi147.root,user,arguments,app->msi147.digest);
   }else if(job==W8_UPDATE1410){
    if(!update_ready1410(app)){notice(app,"Review the available newer installer again.");invalidate(w->bounds);return 1;}

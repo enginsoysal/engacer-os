@@ -972,8 +972,32 @@ static struct {
  w8_install_target1412 owner;
  w8_framework_review1412 review;
  char source[256],code[39];
- unsigned step,live;
+ unsigned step,live,standalone;
 } framework_chain1412;
+
+typedef struct {
+ uint64_t generation;
+ uint8_t graph_digest[32];
+} framework_pending_app1412;
+
+static void framework_pending_path1412(char path[256],const char *root){
+ copy8(path,"/Data/Windows/InstallGenerations/",256);
+ path_append143(path,root+sizeof(WIN_PRODUCT_BASE147)-1,256);
+ path_append143(path,".msix",256);
+}
+
+unsigned w8_pending_framework_app1412(const char *root){
+ if(!win_product_root147(root))return 0;
+ char path[256];
+ framework_pending_path1412(path,root);
+ const v6_entry *entry=find8(path);
+ if(!entry)return 0;
+ uint64_t generation;
+ framework_pending_app1412 pending;
+ if(entry->kind!=1||entry->size!=sizeof(pending)||v6_verify(m6_volume(),path)||
+    exact8(path,0,&pending,sizeof(pending))||app_generation1410(root,0,&generation))return 1;
+ return pending.generation==generation;
+}
 
 static void cancel_framework_chain1412(void){framework_chain1412.live=0;}
 
@@ -1018,7 +1042,8 @@ static unsigned framework_chain_existing1412(const char *code,const uint8_t dige
 }
 
 static unsigned start_framework_chain_item1412(void){
- while(framework_chain1412.step<=framework_chain1412.review.count){
+ unsigned count=framework_chain1412.review.count+!framework_chain1412.standalone;
+ while(framework_chain1412.step<count){
   char source[256];
   const char *code;
   const uint8_t *digest;
@@ -1030,17 +1055,24 @@ static unsigned start_framework_chain_item1412(void){
   const w8_install_target1412 *owner=&framework_chain1412.owner;
   return w8_start_component1412(source,code,owner->user,digest,owner);
  }
+ if(framework_chain1412.standalone){
+  char path[256];
+  framework_pending_path1412(path,framework_chain1412.owner.root);
+  unsigned status=v6_remove(m6_volume(),path);
+  if(status)return status;
+ }
  framework_chain1412.live=0;
  return V6_OK;
 }
 
-unsigned w8_start_framework_chain1412(unsigned job,const char *source,const char *code,
-                                     const uint8_t digest[32],const w8_install_target1412 *owner){
- if(!owner||owner->bootstrap||owner->requirement.error||!w8_has_framework_review1412(job)||
-    !win_product_guid147(code,1)||memcmp(digest,framework_review1412.source_digest,32)||
-    !w8_install_target_current1412(W8_INSTALL,owner->root,owner->user,owner))return V6_NOTFOUND;
+static unsigned prepare_framework_chain1412(unsigned job,const char *source,const char *code,
+                                     const uint8_t digest[32],const w8_install_target1412 *owner,
+                                     unsigned standalone){
+ if(!owner||!w8_has_framework_review1412(job)||!win_product_guid147(code,1)||
+    memcmp(digest,framework_review1412.source_digest,32))return V6_NOTFOUND;
  if(w8_pending()||framework_chain1412.live)return V6_BUSY;
  framework_chain1412.owner=*owner;
+ framework_chain1412.standalone=standalone;
  framework_chain1412.review=framework_review1412;
  copy8(framework_chain1412.source,source,sizeof(framework_chain1412.source));
  copy8(framework_chain1412.code,code,sizeof(framework_chain1412.code));
@@ -1054,12 +1086,64 @@ unsigned w8_start_framework_chain1412(unsigned job,const char *source,const char
   uint8_t actual[32];
   if(!entry||entry->kind!=1||entry->size>WIN_MSI_SOURCE_MAX1412||
      hash_file8(path,entry->size,actual)||memcmp(actual,expected,32))return V6_NOTFOUND;
-  status=framework_chain_existing1412(id,expected,&skip);
-  if(status)return status;
+  if(!standalone||i<framework_chain1412.review.count){
+   status=framework_chain_existing1412(id,expected,&skip);
+   if(status)return status;
+  }
  }
  framework_chain1412.step=0;
+ return V6_OK;
+}
+
+unsigned w8_start_framework_chain1412(unsigned job,const char *source,const char *code,
+                                     const uint8_t digest[32],const w8_install_target1412 *owner){
+ if(!owner||owner->bootstrap||owner->requirement.error||
+    !w8_install_target_current1412(W8_INSTALL,owner->root,owner->user,owner))return V6_NOTFOUND;
+ unsigned prepared=prepare_framework_chain1412(job,source,code,digest,owner,0);
+ if(prepared)return prepared;
+
  framework_chain1412.live=1;
  unsigned status=start_framework_chain_item1412();
+ if(status)cancel_framework_chain1412();
+ return status;
+}
+
+unsigned w8_start_framework_app1412(unsigned job,const char *source,const char *code,
+                                   const char *user,const uint8_t digest[32]){
+ w8_install_target1412 owner={.command=W8_INSTALL};
+ if(!user||!prefix8(source,user)||!win_product_make147(owner.root,sizeof(owner.root),code))return V6_INVALID;
+ copy8(owner.user,user,sizeof(owner.user));
+ unsigned existing=find8(owner.root)!=0;
+ if(existing){
+  if(!w8_pending_framework_app1412(owner.root)||
+     w8_capture_install_target1412(W8_INSTALL,owner.root,user,&owner))return V6_EXISTS;
+  char path[256];
+  copy8(path,owner.root,sizeof(path));path_append143(path,"/product.bin",sizeof(path));
+  const v6_entry *entry=find8(path);
+  win_tx_header147 header;
+  if(!entry||entry->kind!=1||entry->size>WIN_TX_LIMIT147||exact8(path,0,&header,sizeof(header))||
+     !win_tx_header_shape147(&header,(unsigned)entry->size)||v6_verify(m6_volume(),path)||
+     !win_tx_bound147(&header,owner.root,user,digest)||header.install_generation!=owner.generation)return V6_EXISTS;
+ }
+ char marker[256];
+ framework_pending_path1412(marker,owner.root);
+ unsigned status=prepare_framework_chain1412(job,source,code,digest,&owner,1);
+ if(status)return status;
+ if(existing){
+  framework_pending_app1412 pending;
+  if(exact8(marker,0,&pending,sizeof(pending))||pending.generation!=owner.generation||
+     memcmp(pending.graph_digest,framework_chain1412.review.graph_digest,32))return V6_NOTFOUND;
+  framework_chain1412.live=1;
+  status=start_framework_chain_item1412();
+ }else{
+  status=w8_start_reviewed_root147(W8_INSTALL,source,owner.root,user,W8_FRAMEWORK_CHAIN_APP1412,digest,0);
+  if(status)return status;
+  framework_pending_app1412 pending={.generation=spaces142[0]->app_generation1410};
+  memcpy(pending.graph_digest,framework_chain1412.review.graph_digest,32);
+  status=v6_put(m6_volume(),marker,sizeof(pending),memory_source8,&pending);
+  if(status){w8_cancel();return status;}
+  framework_chain1412.live=2;
+ }
  if(status)cancel_framework_chain1412();
  return status;
 }
@@ -1068,7 +1152,15 @@ static unsigned advance_framework_chain1412(unsigned code){
  if(!framework_chain1412.live)return 0;
  if(code){cancel_framework_chain1412();return 0;}
  serial_text("M1412_FRAMEWORK_CHAIN_STEP\n");
- unsigned status=start_framework_chain_item1412();
+ unsigned status=V6_OK;
+ if(framework_chain1412.live==2){
+  w8_install_target1412 *owner=&framework_chain1412.owner;
+  char root[256],user[256];
+  copy8(root,owner->root,sizeof(root));copy8(user,owner->user,sizeof(user));
+  status=w8_capture_install_target1412(W8_INSTALL,root,user,owner);
+  framework_chain1412.live=1;
+ }
+ if(!status)status=start_framework_chain_item1412();
  if(!status&&framework_chain1412.live)return 1;
  cancel_framework_chain1412();
  if(status){
