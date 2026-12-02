@@ -473,6 +473,7 @@ static unsigned install_appx1412(const appx_install_plan1412 *plan,const void *s
  char root[256],alias[256]="C:\\Program Files\\",version[32];
  char owner[39];
  unsigned framework=!plan->desktop.executable[0];
+ if(framework&&job8->dependency_requirement1412.error)return 50;
  unsigned valid=framework?
   win_component_owner1412(job8->product_root,owner,0)&&
     win_component_make1412(root,sizeof(root),owner,plan->desktop.code):

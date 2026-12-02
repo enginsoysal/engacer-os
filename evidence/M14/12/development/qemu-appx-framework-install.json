@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "build_id": "10bf902331ffbd1803b1655d1209ec69",
+  "source_commit": "e0ec256883ef53bfed6b1b3ed3425781b2701cd5",
+  "iso_sha256": "1256abeed23b7688144bc625862d4e991252e563a755a0bbf35493edc374acb6",
+  "clone": {
+    "source_sha256": "ad684c1b67841561293758040686df29befb494018b38b6a24b353d9a22bc23e",
+    "clone_sha256": "ad684c1b67841561293758040686df29befb494018b38b6a24b353d9a22bc23e",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "6b02a5ee3d90778d363d299f764da72a9dc5d4ee8056d724237aee7dfb3b8a3e",
+    "changed.appx": "39cbea31ca7a57a19f34a6c69e3d1a22f86ff8bca5f51b2adeb1bfed36bc541d",
+    "signed.msix": "d600b81b98da4b52bf41c007751c8cbb351c021d8b96c99fffb80dcd0e991699",
+    "bad-signature.appx": "860dab259de436891b26219a201ce44b83e4261757f233d61c61f39494dc7c86",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477"
+  ],
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": true,
+  "framework_private_install": true,
+  "framework_owner_generation_verified": true,
+  "framework_cached_sha256": "848ce5edefe94f98a8b4fff0f832d4a0fb456550e51a1e3b8a6b062fee437247"
+}
