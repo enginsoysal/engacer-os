@@ -1,0 +1,23 @@
+{
+  "scope": "Static import inspection of the original PE32 payload read from the installed QEMU disk",
+  "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+  "payload_sha256": "decacebbb5855e69f70874836c69c90a4f589ea7b13772b90c90bd3c61da0edf",
+  "imports": [
+    "ADVAPI32.dll",
+    "KERNEL32.dll",
+    "MSVCRT.dll",
+    "OLEAUT32.dll",
+    "USER32.dll"
+  ],
+  "pe32_loader_builtin_modules": [
+    "advapi32.dll",
+    "kernel32.dll",
+    "kernelbase.dll"
+  ],
+  "modules_without_binding": [
+    "msvcrt.dll",
+    "oleaut32.dll",
+    "user32.dll"
+  ],
+  "loader_source_sha256": "17c8ae7fb7c1290239edfe686241b49a00c7244b8124abd13977816f6b920fcb"
+}
