@@ -33,6 +33,32 @@ To uninstall an app with private dependencies, remove those dependencies
 from the app's **Dependencies** list first. Remove dependents before their
 prerequisites. Then return to the app and choose **Remove app**.
 
+## Run, repair, and update a private EXE setup
+
+1. Choose the x64 setup EXE from Downloads and select **Review installer**.
+2. Select **Choose target app** and pick the installed app that needs the setup.
+   Check its name on the confirmation screen, then run the reviewed setup.
+3. Finish the original setup, including its **Close** or **Finish** action.
+   Windows Apps saves the verified program files and the original installer
+   inside that app's private storage.
+4. To run an installed executable, open the owning app, choose
+   **Open app executable**, and browse through
+   `.Engacer / Setup / <dependency ID> / Drive` to the installed program.
+
+To repair it, open the owner's **Dependencies** and choose **Repair saved EXE**.
+Complete the original installer from there. Windows Apps uses the saved copy,
+so the file in Downloads can be removed after a successful install.
+
+To replace it, choose **Update EXE** beside the matching entry and review the
+replacement installer. The existing copy remains available if setup is
+cancelled or the machine stops before the update is committed. After a
+restart, reopen the same dependency and retry the update. Removing the
+whole app also removes its private EXE setup files.
+
+The [QEMU 7-Zip update and recovery report](../../evidence/M14/12/development/qemu-original-7zip-exe-update-recovery.json)
+covers this workflow with 7-Zip 26.01 and 26.06. Installer compatibility
+depends on the APIs and setup actions the package uses.
+
 ## Resume a verified SumatraPDF operation
 
 If **Finish installation** appears in an interrupted SumatraPDF entry, the
