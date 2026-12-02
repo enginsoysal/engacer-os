@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("installer", type=Path)
     parser.add_argument("--remove", action="store_true")
+    parser.add_argument("--interrupt", action="store_true")
     args = parser.parse_args()
     installer = args.installer.read_bytes()
     source_digest = hashlib.sha256(installer).digest()
@@ -83,19 +84,31 @@ def main():
         window = wait_for(guest, lambda: next((view for view in views(guest) if view["visible"]
                           and not view["parent"] and "7-Zip" in view["title"]), None), 90)
 
-        def click(label):
-            button = wait_for(guest, lambda: next((view for view in views(guest)
+        def button_for(label):
+            return wait_for(guest, lambda: next((view for view in views(guest)
                               if view["visible"] and view["enabled"] and view["parent"] == window["handle"]
                               and view["title"].replace("&", "").casefold() == label), None), 360)
+
+        def click(label):
+            button = button_for(label)
             left, top, _, _ = window["bounds"]
             x, y, width, height = button["bounds"]
             pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
 
         click("install")
-        return marker, click
+        return marker, click, button_for
+
+    if args.interrupt:
+        with start("standalone-interrupt") as guest:
+            _, _, button_for = setup(guest)
+            button_for("close")
+            entries = f.entries(guest)
+            assert any(".pending/Drive/7-Zip/7z.exe" in path for path in entries)
+            assert not any(path.endswith("/product.bin") for path in entries)
+            guest.qmp("stop")
 
     with start("standalone-install") as guest:
-        marker, click = setup(guest)
+        marker, click, _ = setup(guest)
         assert not any(path.endswith("/product.bin") for path in f.entries(guest))
         click("close")
         guest.wait("M8_JOB_DONE code=0x0000000000000000", marker, 120)
@@ -140,6 +153,8 @@ def main():
                   private_cached_source_matches=True, standalone_x64_started_after_disk_only_boot=True)
     if args.remove:
         report["standalone_removal_persisted_after_disk_only_boot"] = True
+    if args.interrupt:
+        report["standalone_install_retried_after_disk_only_boot"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 

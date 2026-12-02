@@ -7,5 +7,6 @@
   "installer_sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
   "private_cached_source_matches": true,
   "standalone_x64_started_after_disk_only_boot": true,
-  "standalone_removal_persisted_after_disk_only_boot": true
+  "standalone_removal_persisted_after_disk_only_boot": true,
+  "standalone_install_retried_after_disk_only_boot": true
 }
