@@ -28,7 +28,11 @@ static unsigned request(char *line) {
     return GetLastError();
 }
 void entry(void) {
+#ifdef BOOTSTRAP_LANGUAGE1412
+    char local[]="msiexec /i queued.msi /qn /norestart NPP_LANG=french";
+#else
     char local[]="msiexec /i queued.msi /qn /norestart INSTALLLEVEL=3";
+#endif
     char foreign[]="msiexec /i C:\\Users\\Owner\\Downloads\\foreign.msi /qn";
     if(request(foreign)!=5)ExitProcess(2);
     if(request(local)!=997||request(local)!=997)ExitProcess(3);

@@ -66,10 +66,12 @@ def main():
     parser.add_argument("--layout-update", action="store_true")
     parser.add_argument("--bootstrap", action="store_true")
     parser.add_argument("--external-bootstrap", action="store_true")
+    parser.add_argument("--bootstrap-notepad", action="store_true")
     parser.add_argument("--original-setup", type=Path)
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    args.external_bootstrap |= args.bootstrap_notepad
     args.bootstrap |= args.external_bootstrap
     if args.original_setup and (not args.install or args.bootstrap or args.interrupt_install
                                 or args.update or args.repair or args.remove):
@@ -377,10 +379,16 @@ def main():
             placement = "/base:0x111000000,/fixed" if args.external_bootstrap else "/dynamicbase,/fixed:no"
             subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-fuse-ld=lld",
                             "-nostdlib", "-fno-builtin", "-Wl,/entry:entry,/subsystem:console," + placement,
+                            *(["-DBOOTSTRAP_LANGUAGE1412"] if args.bootstrap_notepad else []),
                             str(Path(__file__).with_name("bootstrap_msi1412_probe.c")), str(kernel32),
                             "-o", str(helper)], check=True)
             principal = hashlib.sha256(b"/Users/Owner").hexdigest()[:32]
-            msi = ROOT / "third_party/7zip/7z2606-x64.msi"
+            msi = (Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0/npp.8.9.9.1.Installer.x64.msi"
+                   if args.bootstrap_notepad else ROOT / "third_party/7zip/7z2606-x64.msi")
+            if args.bootstrap_notepad:
+                references = json.loads((ROOT / "evidence/M14/7/development/cab-host-initial.json").read_bytes())
+                assert hashlib.sha256(msi.read_bytes()).hexdigest() in {
+                    item["package_sha256"] for item in references["originals"]}
             package_path = root + "/.Engacer/Temp/" + principal + "/queued.msi"
             volume = StoppedDisk(disk, library())
             try:
@@ -488,7 +496,8 @@ def main():
         assert generation == struct.unpack_from("<Q", registration, 920)[0]
         assert source_size == msi.stat().st_size and record[16:48] == hashlib.sha256(msi.read_bytes()).digest()
         assert record[48:304].split(bytes(1), 1)[0].decode() == package_path
-        assert b"INSTALLLEVEL=3" + bytes(1) in record
+        property_value = b"NPP_LANG=french" if args.bootstrap_notepad else b"INSTALLLEVEL=3"
+        assert property_value + bytes(1) in record
         check = ui.guest(work / "cold-bootstrap-request", disk, media="installed",
                          ready="M7_DESKTOP_READY", ram=128)
         ui.s.normal_boot(check)
@@ -502,17 +511,29 @@ def main():
             assert f.entries(guest) == before
             pointer.desktop(12001, True)
             assert f.entries(guest) == before
-            task(guest, pointer, 12003, timeout=600)
-            child_code = "{23170F69-40C1-2702-2606-000001000000}"
+            output = task(guest, pointer, 12003, timeout=600)
+            child_code = ("{A23B657D-838B-4C9B-8F9D-386E50C1A76B}" if args.bootstrap_notepad
+                          else "{23170F69-40C1-2702-2606-000001000000}")
             child = root + "/Dependencies/" + child_code
             after = f.entries(guest)
             assert child + "/product.bin" in after
-            assert child + "/7z.exe" in after
+            if args.bootstrap_notepad:
+                assert child + "/notepad++.exe" in after
+                assert child + "/nativeLang.xml" in after
+                assert "M147_ORIGINAL_DEFERRED_BODY CopyNativeLangAction result=0 continued=0" in output, output
+            else:
+                assert child + "/7z.exe" in after
             assert "/Applications/Windows/" + child_code + "/product.bin" not in after
         child_journal = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
         assert struct.unpack_from("<Q", child_journal, 920)[0] == generation
         assert child_journal[928:966].decode() == root.rsplit("/", 1)[-1]
         assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msi", 16 * 1024 * 1024) == msi.read_bytes()
+        if args.bootstrap_notepad:
+            language = ui.s.s.document(disk, child + "/nativeLang.xml", 1024 * 1024)
+            assert language == ui.s.s.document(disk, child + "/localization/french.xml", 1024 * 1024)
+            report.update(original_notepad_custom_action_ran=True,
+                          authored_language_property=property_value.decode(),
+                          private_native_language_sha256=hashlib.sha256(language).hexdigest())
         if args.external_bootstrap:
             report["reviewed_external_x64_setup_ran_for_selected_owner"] = True
         report.update(confirmed_bootstrap_msi_installed_only_for_requesting_app=True,
@@ -538,7 +559,7 @@ def main():
         assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
         report.update(removed_app_and_private_cache_after_restart=True,
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
-    out = STAGE / ("original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)

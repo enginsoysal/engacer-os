@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "build_id": "695da23940eba09342a9e8d742f848f6",
+  "source_commit": "fe32ec428457ac457a175117bbc36797f2366867",
+  "iso_sha256": "3b96140fcc6f9ca483b982dd892657c916951f79bcf2dd2e5e68456747101330",
+  "clone": {
+    "source_sha256": "5d9a0cf46eca01399d538dc4c50e485beb2d332b451ef4d9378ee109ad1f48dc",
+    "clone_sha256": "5d9a0cf46eca01399d538dc4c50e485beb2d332b451ef4d9378ee109ad1f48dc",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "372785c079af3cd2a20e8aa6f37e3d160c80d75dcfca4b6849ea7d6876b36b1a",
+    "changed.appx": "6e213e9ac1ff999ae344c32a14dc92938184882ecc56527b465b1a0acc9d9acc",
+    "signed.msix": "412d021d5005bbbacc9a9fe2f3e1654e7178acc27bdd0a1fb4c36889049d028a",
+    "bad-signature.appx": "57509be37098279da837419f70be7c386bbf3cc4c64ddb58739cffb7fd62120e",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2"
+  ],
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": false,
+  "original_notepad_custom_action_ran": true,
+  "authored_language_property": "NPP_LANG=french",
+  "private_native_language_sha256": "7bd00f2d43f7700524d2a11ba643909229d87255b8aa43b27a0a7bc6ca7e52ef",
+  "reviewed_external_x64_setup_ran_for_selected_owner": true,
+  "confirmed_bootstrap_msi_installed_only_for_requesting_app": true,
+  "native_msiexec_request_kept_owner_and_generation": true,
+  "refused_foreign_source": true,
+  "saved_request_seen_after_disk_only_restart": true
+}
