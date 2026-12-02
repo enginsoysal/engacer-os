@@ -415,6 +415,7 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
     appx_identity1412 parsed = {0};
     xml_value1412 stack[32], tag, key, value;
     unsigned depth = 0, ns = 0, fields = 0, identities = 0, apps = 0, frameworks = 0;
+    unsigned framework_activation = 0;
     do {
         if (!depth) {
             xml_space1412(&xml);
@@ -440,6 +441,8 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
         if (executable && ((depth == 2 && xml_equals1412(stack[1], "Dependencies") &&
                             !xml_equals1412(tag, "TargetDeviceFamily")) ||
                            xml_equals1412(tag, "Extensions"))) return 0;
+        if (dependencies && ((depth == 1 && xml_equals1412(tag, "Applications")) ||
+                             xml_equals1412(tag, "Extensions"))) framework_activation = 1;
         int reads_identity = depth == 1 && xml_equals1412(tag, "Identity");
         if (reads_identity && identities++) return 0;
         int reads_properties = dependencies && depth == 1 && xml_equals1412(tag, "Properties");
@@ -539,6 +542,7 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
     } while (xml.p < xml.end);
     xml_space1412(&xml);
     if (depth || !ns || (executable && apps != 1) || identities != 1 || (fields & 15) != 15 || xml.p != xml.end) return 0;
+    if (dependencies && dependencies->framework && framework_activation) return 0;
     *identity = parsed;
     return 1;
 }
