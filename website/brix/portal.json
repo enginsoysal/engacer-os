@@ -305,7 +305,7 @@
     }
   ],
   "developmentProgram": "M14.12",
-  "currentSummary": "M14.12 adds app-owned Windows x64 setup, repair and updates. Supported installers can create a standalone app or attach a private dependency to an explicit owner. The standard ISO passed installation and disk-only boots in QEMU and VMware. QEMU verified the original standalone 7-Zip EXE, interrupted setup recovery, private storage and legacy migration. See the release notes for exact coverage.",
+  "currentSummary": "M14.12 adds app-owned Windows x64 setup, repair and updates. Supported installers can create a standalone app or attach a private dependency to an explicit owner. The standard ISO passed installation and disk-only boots in QEMU and VMware. QEMU verified the original standalone 7-Zip EXE, interrupted setup recovery, private storage and legacy migration. See the release notes for exact coverage. Qualified bundles use private registries and separate dependency copies in private Windows processes without an embedded Windows guest. The browser can download the original Firefox installer. Firefox installation and execution are not supported yet. The M14.9-M14.16 plan continues in order. Final integrated optimization is M14.16.",
   "currentImageAlt": "Engacer OS M14.7 original Notepad++ MSI review. The current native release is M14.12.",
   "reportedPlatformLimit": "BrixCanvas currently omits the saved same-page search and article navigation. Browse the task guides and archive; this reported platform limitation does not block OS milestones.",
   "plannedProgram": "M14.9-M14.16"
