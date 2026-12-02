@@ -1,4 +1,5 @@
 """Verify private background service ownership on the M14.12 release image."""
+import ctypes
 import hashlib
 import json
 import os
@@ -33,7 +34,7 @@ def main():
     second = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
     package = "npp.8.9.9.1.Installer.x64.msi"
     download = "/Users/Owner/Downloads/" + package
-    volume_lib = library()
+    volume_lib = library(("remove",))
     notify_dll, notify_app = notification_probe(out)
 
     def boot(name):
@@ -128,6 +129,7 @@ def main():
         assert second + "/product.bin" in f.entries(guest)
     volume = StoppedDisk(disk, volume_lib)
     try:
+        assert volume_lib.v6_remove(ctypes.byref(volume.volume), (product + "/7z.dll").encode()) == 0
         for root in (product, second):
             for leaf in ("service-probe.exe", "service-client.exe", "service-reopen.exe",
                          "service-start.exe", "service-stop.exe", "com-server.exe"):
@@ -158,6 +160,31 @@ def main():
             ]
         finally:
             pointer.drain = drain_idle
+        choose_product(guest, pointer, product)
+        pointer.desktop(12302, True)
+        marker = len(guest.log())
+        pointer.desktop(12003, True, settle=False)
+        staging = "Staging and checking original application files."
+        guest.wait(staging, marker, timeout=360)
+        guest.qmp("stop")
+        maintenance = product + "/.EngacerMSI/maintenance"
+        entries = f.entries(guest)
+        assert any(path.startswith(maintenance + "/") for path in entries)
+        assert second + "/product.bin" in entries
+        pair["interrupted_app_a_repair"] = staging
+        try:
+            guest.qmp("quit")
+        except (EOFError, OSError):
+            pass
+    with boot("private-services-repair-recovery") as guest:
+        pointer = desktop(guest)
+        pair["app_a_service_after_interruption"] = run_service(guest, pointer, product, True)
+        pair["app_b_service_after_interruption"] = run_service(guest, pointer, second, True)
+        choose_product(guest, pointer, product)
+        pointer.desktop(12302, True)
+        pair["app_a_repair_retry"] = action(guest, pointer, 12003, timeout=600)
+        pair["app_a_service_after_repair"] = run_service(guest, pointer, product, True)
+        pair["app_b_background_after_repair"] = run_background_service(guest, pointer, second, "start")
         choose_product(guest, pointer, product)
         pointer.desktop(12002, True)
         action(guest, pointer, 12003, timeout=600)
