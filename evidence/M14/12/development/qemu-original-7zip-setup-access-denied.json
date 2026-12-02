@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "build_id": "f6a36851b77b66dbdc766f5581727732",
+  "source_commit": "06c0b676cd51eeccda6ec4fb9ad0b36672a1fb4a",
+  "iso_sha256": "8f459b31a8858050e0b1698eda0773c767b17cc335c23c732658d8defed8a72a",
+  "clone": {
+    "source_sha256": "a459444c97ff92819210785303f78beaf4c6cd587623571a294e71d62965fc60",
+    "clone_sha256": "a459444c97ff92819210785303f78beaf4c6cd587623571a294e71d62965fc60",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "a98ee9642701975c08c50af120ccf6d69105a5693bfdd06f0564d9da11162b34",
+    "changed.appx": "152329ea36b0e6fc1dc846de6c2e445a86fa8088039442252de0633f6b48ddca",
+    "signed.msix": "4280626910e75dc70e7932ca11910b34e50ae85a32382363bbf5983dcace35c4",
+    "bad-signature.appx": "1eac8d85f693631863fd0be58705f5cce5ee211a5cc93668b17a7bd40d19ab21",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477",
+    "c9ca9e9ca35b2b5d62e37772cc35ccebad83676a4263a33ded6d4595b4b3cb36",
+    "6592c63cb158aed497a98c95809f635b96e9913abd6c85b51376bf131d75d9ef",
+    "5b86e0bdec9ba14a26e4d56e1c9461487fa7e3474f41ff10dc25d1c1e4937bf3",
+    "cc60ce7f92086961c2fd736652bd9102cc789e89889ae03d1dc844f4ac070b21",
+    "6f6782cc03fc66e343e6cf1fe20cae78d1f93102e5bfb6f7c68dcfe6c7d20a9c",
+    "385ec23a7bfea09d740f0e73fcdb9e98e74343384276f70f813520207f9880a9",
+    "42a52fb91ca1e8b990f7f85c2334428c76cbad15fe57b81cab9520f6465afb02",
+    "9215f5ffac9c3604acce1edf330434f99507650928516672ceeb33bf6af9e9b4"
+  ],
+  "original_setup_window_title": "7-Zip 26.06 (x64) Setup",
+  "original_setup_scope": "Observe the original Install action under the existing app-scoped setup grant.",
+  "original_setup_install_messages": [
+    "ERROR:\nAccess is denied."
+  ],
+  "original_setup_install_terminal": "setup still running",
+  "original_setup_visible_windows_after_install": [
+    "7-Zip 26.06 (x64) Setup",
+    "Destination folder:",
+    "C:\\7-Zip\\",
+    "...",
+    "&Install",
+    "Cancel",
+    "7-Zip 26.06 (x64)",
+    "ERROR:\nAccess is denied.",
+    "OK"
+  ],
+  "original_setup_install_changed_app_inventory": false,
+  "original_setup_name": "7z2606-x64.exe",
+  "original_setup_sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
+  "original_setup_worker_completed": false,
+  "original_setup_worker_output": "Mapped original image: 7z2606-x64.exe bytes=69632 source-fnv32=2278361237\nRunning the original Windows executable in a protected process.\n\n",
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": false
+}
