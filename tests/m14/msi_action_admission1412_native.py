@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import struct
 import sys
 
 import replay7
@@ -39,13 +40,14 @@ edit $execute @('INSERT INTO `InstallExecuteSequence` (`Action`,`Condition`,`Seq
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image-revision", choices=("stage12", "stage12final"), default="stage12")
+    parser.add_argument("--image-revision", choices=("stage12", "stage12final", "stage12private"), default="stage12")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--environment", action="store_true", help="Verify private MSI environment effects")
     mode.add_argument("--original-msi", type=Path, help="Verify an unchanged package through native review and install")
     mode.add_argument("--extended-fat", action="store_true", help="Install an MSI that uses extended FAT")
     parser.add_argument("--dependency-install", action="store_true",
                         help="Install an MSI under an explicitly chosen installed app")
+    parser.add_argument("--private-x86-msi", type=Path, help="Install an original x86 MSI for the x64 control app")
     parser.add_argument("--dependency-context", action="store_true",
                         help="Open app A's context menu to choose its dependency")
     parser.add_argument("--dependency-library", action="store_true",
@@ -69,6 +71,8 @@ def main():
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
+    from private1410_native import B, PACKAGE
+    dependency_target = B if args.private_x86_msi else PRODUCT
     revision = args.image_revision
     stage = ROOT / "build/m14-native" / revision
     if args.delta_msp and (not args.apply_msp_replacements or args.interrupt_msp):
@@ -81,7 +85,12 @@ def main():
         parser.error("--apply-msp-replacements requires --check-msp-metadata")
     if args.check_msp_metadata and not args.original_msi:
         parser.error("--check-msp-metadata requires the original 7-Zip MSI")
-    if args.dependency_install and (not args.environment or args.resume_publication):
+    if args.private_x86_msi:
+        if args.environment or args.original_msi or args.dependency_peer or args.dependency_library:
+            parser.error("--private-x86-msi requires a single original dependency")
+        args.original_msi = args.private_x86_msi
+        args.dependency_install = True
+    if args.dependency_install and (not (args.environment or args.private_x86_msi) or args.resume_publication):
         parser.error("--dependency-install requires --environment without --resume-publication")
     if args.dependency_context and not args.dependency_install:
         parser.error("--dependency-context requires --dependency-install")
@@ -128,7 +137,6 @@ def main():
         probe = build_probe(out, library=args.dependency_library)
         sources = {source_name: out / source_name}
         if args.dependency_peer:
-            from private1410_native import B, PACKAGE
             sources[PACKAGE] = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / PACKAGE
         if args.dependency_update:
             output = subprocess.check_output(
@@ -141,6 +149,8 @@ def main():
     elif args.original_msi:
         source_name = args.original_msi.name
         sources = {source_name: args.original_msi}
+        if args.private_x86_msi:
+            sources[PACKAGE] = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / PACKAGE
         if args.check_msp_metadata:
             from msp_metadata1412_fixture import CABINET_CONTENTS, INTERRUPT_CONTENTS, PRODUCT as PATCH_PRODUCT, make, windows_delta
             contents = INTERRUPT_CONTENTS if args.interrupt_msp else CABINET_CONTENTS
@@ -239,7 +249,24 @@ def main():
         if args.dependency_install:
             pointer.desktop(12001, True)
             assert "MSI" in task(guest, pointer, 12003, timeout=600)
-            if args.dependency_peer:
+            if args.private_x86_msi:
+                choose(source_name)
+                before = f.entries(guest)
+                assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
+                pointer.desktop(12001, True)
+                marker = len(guest.log())
+                pointer.desktop(12003, True, settle=False)
+                guest.wait("M8_JOB_FAILED", marker, timeout=120)
+                pointer.drain()
+                address, _ = ui.symbol("info8", installed=True)
+                message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
+                assert message == "An x86 MSI requires an explicitly selected installed app.", message
+                after = f.entries(guest)
+                changed = {path for path in before.keys() | after.keys()
+                           if before.get(path) != after.get(path)}
+                generation = "/Data/Windows/InstallGenerations/{23170F69-40C1-2701-2606-000001000000}"
+                assert changed <= {generation}, changed
+            if args.dependency_peer or args.private_x86_msi:
                 choose(PACKAGE)
                 assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
                 pointer.desktop(12001, True)
@@ -250,7 +277,7 @@ def main():
                 entries = f.entries(guest)
                 roots = sorted((path for path in entries if path.startswith("/Applications/Windows/{")
                                 and path.count("/") == 3), key=lambda path: entries[path]["index"])
-                row = 12200 + roots.index(PRODUCT)
+                row = 12200 + roots.index(dependency_target)
                 x, y, width, height, _, _ = next(control for control in f.controls(guest)
                                                  if control[5] == row)
                 scale = ui.integer(guest, "scale73", True)
@@ -265,7 +292,7 @@ def main():
                 pointer.drain()
                 choose(source_name, button=None)
             else:
-                select_app(guest, pointer, PRODUCT)
+                select_app(guest, pointer, dependency_target)
                 choose(source_name, button=12304)
         else:
             choose(source_name)
@@ -276,7 +303,15 @@ def main():
         assert "M147_ORIGINAL_DEFERRED_BODY" not in task(guest, pointer, 12003, timeout=600)
         installed = f.entries(guest)
         if args.dependency_install:
-            component = PRODUCT + "/Dependencies/" + PRODUCT.rsplit("/", 1)[-1]
+            if args.private_x86_msi:
+                prefix = dependency_target + "/Dependencies/"
+                roots = [path.removesuffix("/product.bin") for path in installed
+                         if path.startswith(prefix) and path.endswith("/product.bin")]
+                component, = roots
+                assert not any(path == component.replace(prefix, "/Applications/Windows/")
+                               for path in installed)
+            else:
+                component = PRODUCT + "/Dependencies/" + PRODUCT.rsplit("/", 1)[-1]
             assert component + "/product.bin" in installed
             assert component + "/7z.exe" in installed
             assert PRODUCT + "/product.bin" in installed
@@ -377,6 +412,17 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=baseline["iso_sha256"], clone=clone_proof, fixture_sha256=downloads,
                   review_kept_disk_entries=True)
+    if args.private_x86_msi:
+        image = ui.s.s.document(disk, component + "/7z.exe", 4 * 1024 * 1024)
+        cached = ui.s.s.document(disk, component + "/.EngacerMSI/source.msi", 16 * 1024 * 1024)
+        offset, = struct.unpack_from("<I", image, 60)
+        assert image[offset:offset+4] == b"PE\0\0"
+        assert struct.unpack_from("<H", image, offset+4) == (0x014c,)
+        assert struct.unpack_from("<H", image, offset+24) == (0x010b,)
+        assert hashlib.sha256(cached).hexdigest() == downloads[source_name]
+        report.update(private_x86_component=component, payload_machine="x86", standalone_refused=True,
+                      executable_sha256=hashlib.sha256(image).hexdigest(),
+                      observer_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
     if args.check_msp_metadata:
         report["patch_matching_and_unrelated_unchanged"] = True
         report["staged_patch_property_version"] = "26.7.0"
@@ -471,7 +517,7 @@ def main():
         report["context_dependency_target_confirmed"] = True
     if args.dependency_advanced:
         report["advanced_dependency_target_confirmed"] = True
-    if args.original_msi:
+    if args.original_msi and not args.private_x86_msi:
         if args.extended_fat:
             with args.original_msi.open("rb") as package:
                 header = package.read(512)
