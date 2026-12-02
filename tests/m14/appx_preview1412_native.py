@@ -66,10 +66,14 @@ def main():
     parser.add_argument("--layout-update", action="store_true")
     parser.add_argument("--bootstrap", action="store_true")
     parser.add_argument("--external-bootstrap", action="store_true")
+    parser.add_argument("--original-setup", type=Path)
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
     args.bootstrap |= args.external_bootstrap
+    if args.original_setup and (not args.install or args.bootstrap or args.interrupt_install
+                                or args.update or args.repair or args.remove):
+        parser.error("--original-setup requires standalone --install")
     if (args.remove or args.repair or args.interrupt_install or args.update) and not args.install:
         parser.error("Maintenance and interruption checks require --install")
     if args.interrupt_repair and not args.repair:
@@ -355,6 +359,14 @@ def main():
                 volume.put("/Users/Owner/Documents/unrelated-msix.txt", b"Keep this other document.")
             finally:
                 volume.close()
+        if args.original_setup:
+            setup = args.original_setup
+            assert setup.is_file() and setup.suffix.lower() == ".exe", setup
+            volume = StoppedDisk(disk, library())
+            try:
+                volume.put("/Users/Owner/Downloads/" + setup.name, setup.read_bytes())
+            finally:
+                volume.close()
         if args.bootstrap:
             definition = work / "kernel32-bootstrap.def"
             definition.write_bytes(b"LIBRARY kernel32.dll\nEXPORTS\nCreateProcessA\nGetLastError\nGetStdHandle\nWriteFile\nExitProcess\n")
@@ -404,7 +416,25 @@ def main():
                 pointer.desktop(12302, True)
                 task(guest, pointer, 12003, timeout=600)
                 entries = f.entries(guest)
-            if args.external_bootstrap:
+            if args.original_setup:
+                review_package(guest, pointer, setup, "M8_JOB_DONE", "Setup executable reviewed.")
+                pointer.drain()
+                pointer.desktop(12306, True)
+                pointer.desktop(12200, True)
+                try:
+                    output = task(guest, pointer, 12003)
+                    worker_completed = True
+                except AssertionError as error:
+                    if "M8_JOB_FAILED" not in guest.log().split("M8_CPL3_CREATED")[-1]:
+                        raise
+                    output = str(error)
+                    worker_completed = False
+                report.update(original_setup_name=setup.name,
+                              original_setup_sha256=hashlib.sha256(setup.read_bytes()).hexdigest(),
+                              original_setup_worker_completed=worker_completed,
+                              original_setup_worker_output=output)
+                report["passed"] = worker_completed
+            elif args.external_bootstrap:
                 review_package(guest, pointer, helper, "M8_JOB_DONE", "Setup executable reviewed.")
                 pointer.drain()
                 pointer.desktop(12306, True)
@@ -424,7 +454,8 @@ def main():
             expected = "M1412_MSIX_PRIVATE_DESKTOP_UPDATED_PASS" if args.update else "M1412_MSIX_PRIVATE_DESKTOP_PASS"
             if args.bootstrap:
                 expected = "M1412_BOOTSTRAP_MSI_REQUEST_SAVED_PASS"
-            assert expected in result, result
+            if not args.original_setup:
+                assert expected in result, result
             if args.remove:
                 pointer.desktop(12002, True)
                 if args.interrupt_remove:
@@ -506,10 +537,12 @@ def main():
         assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
         report.update(removed_app_and_private_cache_after_restart=True,
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
-    out = STAGE / ("bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
+    if not report["passed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
