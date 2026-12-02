@@ -1,5 +1,6 @@
 """Exercise native MSI review and installation through the original file picker."""
 import argparse
+import ctypes
 import hashlib
 import json
 import os
@@ -425,6 +426,28 @@ def main():
                       observer_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
         owner_receipts = {owner: ui.s.s.document(disk, owner + "/product.bin", 1024 * 1024)
                           for owner in (PRODUCT, dependency_target)}
+        volume_lib = library(("remove",))
+        volume = StoppedDisk(disk, volume_lib)
+        try:
+            assert volume_lib.v6_remove(ctypes.byref(volume.volume), (component + "/7z.exe").encode()) == 0
+        finally:
+            volume.close()
+        repair = ui.guest(work / "repair-private-x86", disk, media="installed",
+                          ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(repair)
+        with repair as guest:
+            pointer = ui.Pointer(guest)
+            pointer.drain()
+            c.key(guest, "esc")
+            t.close_all(guest, pointer)
+            t.launch(guest, pointer, "windows apps", 19)
+            select_app(guest, pointer, dependency_target)
+            pointer.desktop(12305, True)
+            pointer.desktop(12200, True)
+            pointer.desktop(12302, True)
+            task(guest, pointer, 12003, timeout=600)
+        assert ui.s.s.document(disk, component + "/7z.exe", 4 * 1024 * 1024) == image
+        report["private_x86_repaired_from_cached_msi"] = True
         removal = ui.guest(work / "remove-private-x86", disk, media="installed",
                            ready="M7_DESKTOP_READY", ram=128)
         ui.s.normal_boot(removal)
@@ -577,7 +600,6 @@ def main():
             report.update(extended_fat_cached_repair=True, extended_fat_removed=True)
     elif args.environment:
         if args.resume_publication:
-            import ctypes
 
             registration = PRODUCT + "/product.bin"
             ready = PRODUCT + "/.EngacerMSI/finalize.bin"
@@ -612,7 +634,6 @@ def main():
         volume = StoppedDisk(disk, library(["remove"]) if args.owned_empty_folder else library())
         try:
             if args.owned_empty_folder:
-                import ctypes
                 path = (PRODUCT + "/OwnedEmpty").encode()
                 assert any(item.kind == 2 and item.path == path for item in volume.volume.entries)
                 assert volume.lib.v6_remove(ctypes.byref(volume.volume), path) == 0

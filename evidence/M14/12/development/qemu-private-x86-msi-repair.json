@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+  "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4",
+  "iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+  "clone": {
+    "source_sha256": "f51ea13cdbb4767e7064190ca5f9d0b98cf82c67d0813f55af47f47fc2c762a2",
+    "clone_sha256": "f51ea13cdbb4767e7064190ca5f9d0b98cf82c67d0813f55af47f47fc2c762a2",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 15728640
+  },
+  "fixture_sha256": {
+    "7z2606.msi": "1b3694f6f1449fb5ee98cbdae5b3dcce4a86e7f4929e8543dc28b89b55b89187",
+    "npp.8.9.9.1.Installer.x64.msi": "e3b0607a092ce2604fbdac027db2c94915995e8e568ebd226f8c5493c2f61a80"
+  },
+  "review_kept_disk_entries": true,
+  "private_x86_component": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/Dependencies/{23170F69-40C1-2701-2606-000001000000}",
+  "payload_machine": "x86",
+  "standalone_refused": true,
+  "executable_sha256": "decacebbb5855e69f70874836c69c90a4f589ea7b13772b90c90bd3c61da0edf",
+  "observer_sha256": "f5575959318ecae5f3f4aab4b879a467ed766db00e00d6ead374f83145460f01",
+  "private_x86_repaired_from_cached_msi": true,
+  "private_x86_removed_after_restart": true,
+  "x64_app_receipts_unchanged": true,
+  "context_dependency_target_confirmed": true
+}
