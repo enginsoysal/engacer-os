@@ -49,6 +49,7 @@ def main():
     parser.add_argument("--dependency-install", action="store_true",
                         help="Install an MSI under an explicitly chosen installed app")
     parser.add_argument("--private-x86-msi", type=Path, help="Install an original x86 MSI for the x64 control app")
+    parser.add_argument("--activate-x86-fixture", action="store_true")
     parser.add_argument("--dependency-context", action="store_true",
                         help="Open app A's context menu to choose its dependency")
     parser.add_argument("--dependency-library", action="store_true",
@@ -86,6 +87,8 @@ def main():
         parser.error("--apply-msp-replacements requires --check-msp-metadata")
     if args.check_msp_metadata and not args.original_msi:
         parser.error("--check-msp-metadata requires the original 7-Zip MSI")
+    if args.activate_x86_fixture and not args.private_x86_msi:
+        parser.error("--activate-x86-fixture requires --private-x86-msi")
     if args.private_x86_msi:
         if args.environment or args.original_msi or args.dependency_peer or args.dependency_library:
             parser.error("--private-x86-msi requires a single original dependency")
@@ -117,7 +120,9 @@ def main():
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
     from fixture1 import library
 
-    if args.dependency_peer:
+    if args.activate_x86_fixture:
+        out = stage / "msi-private-x86-activation"
+    elif args.dependency_peer:
         out = stage / "msi-dependency-peer"
     elif args.dependency_install:
         out = stage / "msi-dependency-install"
@@ -148,6 +153,15 @@ def main():
             update = Path(upgrade["package"])
             sources[update.name] = update
     elif args.original_msi:
+        if args.activate_x86_fixture:
+            from x86_build1410 import build as build_x86
+            helper_files = build_x86(private_msi=True)
+            package = subprocess.check_output(
+                ["pwsh", "-NoProfile", "-NonInteractive", "-File",
+                 str(Path(__file__).with_name("update1410_package.ps1")),
+                 "-Original", str(args.original_msi), "-Work", str(out / "helper-package"),
+                 "-Replacement", str(helper_files / "helper32.exe")])
+            args.original_msi = Path(json.loads(package)["package"])
         source_name = args.original_msi.name
         sources = {source_name: args.original_msi}
         if args.private_x86_msi:
@@ -194,9 +208,9 @@ def main():
                         and path.count("/") == 3), key=lambda path: entries[path]["index"])
         pointer.desktop(12200 + roots.index(root), True)
 
-    def run_probe(guest, pointer, root):
+    def run_probe(guest, pointer, root, leaf="environment-reader.exe"):
         select_app(guest, pointer, root)
-        executable = root + "/environment-reader.exe"
+        executable = root + "/" + leaf
         pointer.desktop(12301, True)
         row = 55000 + f.entries(guest)[executable]["index"]
         for _ in range(128):
@@ -206,7 +220,10 @@ def main():
             pointer.desktop(54023, True)
         else:
             raise AssertionError("Environment probe not visible in installed app picker")
-        assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in task(guest, pointer, 54011)
+        console = task(guest, pointer, 54011)
+        if leaf == "environment-reader.exe":
+            assert "M1412_MSI_PRIVATE_ENVIRONMENT_PASS" in console
+        return console
 
     boot = ui.guest(work / "native", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
     ui.s.normal_boot(boot)
@@ -424,6 +441,26 @@ def main():
         report.update(private_x86_component=component, payload_machine="x86", standalone_refused=True,
                       executable_sha256=hashlib.sha256(image).hexdigest(),
                       observer_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+        if args.activate_x86_fixture:
+            assert image == (helper_files / "helper32.exe").read_bytes()
+            volume = StoppedDisk(disk, library())
+            try:
+                volume.put(dependency_target + "/x86-parent.exe", (helper_files / "x86-parent.exe").read_bytes())
+            finally:
+                volume.close()
+            activation = ui.guest(work / "activate-private-x86", disk, media="installed",
+                                  ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(activation)
+            with activation as guest:
+                pointer = ui.Pointer(guest)
+                pointer.drain()
+                c.key(guest, "esc")
+                t.close_all(guest, pointer)
+                t.launch(guest, pointer, "windows apps", 19)
+                console = run_probe(guest, pointer, dependency_target, "x86-parent.exe")
+                assert "M1410_NATIVE_I386_THUNK_PASS" in console
+                assert "M1410_X64_PARENT_I386_CHILD_PASS" in console
+            report["installed_private_x86_helper_output"] = console
         owner_receipts = {owner: ui.s.s.document(disk, owner + "/product.bin", 1024 * 1024)
                           for owner in (PRODUCT, dependency_target)}
         volume_lib = library(("remove",))

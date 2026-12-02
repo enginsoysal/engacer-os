@@ -5,8 +5,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def build(views=False):
-    out = ROOT / "build/m14-native/stage10/x86-fixtures"
+def build(views=False, private_msi=False):
+    out = ROOT / "build/m14-native/stage10" / ("x86-msi-fixtures" if private_msi else "x86-fixtures")
     out.mkdir(parents=True, exist_ok=True)
     sources = Path(__file__).resolve().parent
     common = ["-O2", "-Wall", "-Wextra", "-Werror", "-ffreestanding", "-fno-builtin",
@@ -30,7 +30,7 @@ def build(views=False):
     x86 = library("x86", [f"_{name}@{size} == {name}" for name, size in symbols.items()])
 
     for name, machine, target, source, lib, flags in [
-        ("x86-parent", "x64", "x86_64", "x86_parent1410.c", x64, []),
+        ("x86-parent", "x64", "x86_64", "x86_parent1410.c", x64, ["-DPRIVATE_MSI_HELPER"] if private_msi else []),
         ("helper32", "x86", "i386", "x86_child1410.c", x86, ["-DTEST_VIEWS"] if views else []),
         ("fault32", "x86", "i386", "x86_child1410.c", x86, ["-DTEST_FAULT"]),
     ]:

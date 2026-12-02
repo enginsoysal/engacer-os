@@ -1,7 +1,8 @@
 param(
  [Parameter(Mandatory=$true)][string]$Original,
  [Parameter(Mandatory=$true)][string]$Work,
- [ValidateSet('7z.exe','7z.dll')][string]$Payload='7z.exe'
+ [ValidateSet('7z.exe','7z.dll')][string]$Payload='7z.exe',
+ [string]$Replacement
 )
 $ErrorActionPreference='Stop'
 $Original=(Resolve-Path -LiteralPath $Original).Path
@@ -35,8 +36,12 @@ $files.Close()
 if(!$payloadId){throw 'Selected original payload is missing'}
 $changed=Join-Path $payloads $payloadId
 $marker=[Text.Encoding]::ASCII.GetBytes("Engacer OS native update fixture 26.07.00.0"+[char]10)
-$append=[IO.File]::Open($changed,[IO.FileMode]::Append,[IO.FileAccess]::Write)
-try{$append.Write($marker,0,$marker.Length)}finally{$append.Dispose()}
+if($Replacement){
+ Copy-Item -LiteralPath (Resolve-Path -LiteralPath $Replacement) -Destination $changed -Force
+}else{
+ $append=[IO.File]::Open($changed,[IO.FileMode]::Append,[IO.FileAccess]::Write)
+ try{$append.Write($marker,0,$marker.Length)}finally{$append.Dispose()}
+}
 
 $directive=Join-Path $Work 'cabinet.ddf'
 @(
