@@ -28,7 +28,8 @@ unsigned msif_directory147(const char*path){
  return 0;
 }
 static unsigned create_install_root1412(const char *root){
- if(win_component_owner1412(root,0,0)){
+ char owner[39];
+ if(win_component_owner1412(root,owner,0)){
   const unsigned length=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;
   char directory[256];
   memcpy(directory,root,length);
