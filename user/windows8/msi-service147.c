@@ -645,6 +645,7 @@ static void appx_review_framework1412(const char *package,const appx_identity141
  appx_identity1412 candidate;
  uint8_t digest[32];
  uint64_t file_bytes=0;
+ unsigned installable=0;
  appx_dependencies1412 manifest;
  if(!appx_buffers1412(source,bytes,&largest,&map_bytes,&signature_bytes)){
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
@@ -655,8 +656,13 @@ static void appx_review_framework1412(const char *package,const appx_identity141
            signature<0?"identity matches but signature verification failed":
                        "identity matches but publisher is not trusted";
     if(signature==2){
-     engine_sha256(source,bytes,digest);
-     file_bytes=framework_file_bytes1412(source,bytes);
+     appx_install_plan1412 plan;
+     installable=len8(candidate.publisher)<sizeof(job8->publisher)&&
+                 appx_plan_framework1412(source,bytes,map,map_bytes,payload,largest,&plan);
+     if(installable){
+      engine_sha256(source,bytes,digest);
+      file_bytes=framework_file_bytes1412(source,bytes);
+     }else result="trusted publisher but unsupported framework layout";
     }
    }else result="framework identity or minimum version does not match";
   }
@@ -665,13 +671,13 @@ static void appx_review_framework1412(const char *package,const appx_identity141
  }
  free8(source);
  print8("  Local candidate: ");print8(result);print8(".\n");
- if(signature!=2)graph->blocked=1;
+ if(!installable)graph->blocked=1;
  /* Unsigned candidates may be inspected for diagnostics. Invalid signatures
   * stop traversal, and only trusted candidates can satisfy the review. */
  if(signature>=0)
   for(unsigned i=0;i<manifest.count&&graph->visits<=APPX_GRAPH_LIMIT1412;++i)
    appx_review_framework1412(path,manifest.packages+i,graph,depth+1);
- if(signature==2){
+ if(installable){
   w8_framework_choice1412 *choice=graph->review->choices+graph->count;
   graph->selected[graph->count++]=candidate;
   copy8(choice->source_leaf,path+directory,sizeof(choice->source_leaf));
