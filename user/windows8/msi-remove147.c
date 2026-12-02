@@ -66,10 +66,11 @@ static unsigned link_parents_remove147(const msij147*j){
 static unsigned property_flag_remove147(const msij147*j,const char*requested){for(unsigned at=1024;at<j->bytes;){const win_tx_record147*r=(const void*)(j->data+at);if(r->type==WIN_TX_PROPERTY147){const win_tx_property147*q=(const void*)(r+1);const char*name=(const void*)(q+1);if(equal8(name,requested))return equal8(name+q->name_bytes,"1")?1:2;}at+=r->bytes;}return 0;}
 static unsigned flag_remove147(const msij147*j){return property_flag_remove147(j,"_EngacerRemove147");}
 static unsigned append_flag_remove147(msij147*j,const char*name){unsigned prior=property_flag_remove147(j,name);if(prior)return prior==1?0:13;struct {win_tx_property147 header;char data[80];}record={0};unsigned n=len8(name)+1;if(n>73)return 87;record.header.name_bytes=n;record.header.value_bytes=2;memcpy(record.data,name,n);memcpy(record.data+n,"1",2);return msij_append147(j,WIN_TX_PROPERTY147,&record,8+n+2);}
-unsigned msir_finish147(unsigned*kept){
- if(!kept||(job8->command!=W8_REMOVE&&job8->command!=W8_INSTALL))return 87;char done[256];if(!win_product_completion147(done,sizeof(done),job8->product_root))return 87;w8_file_info info;if(stat8(done,&info))return 2;
- msij147*j=msij_read147(done,job8->product_root,job8->user_root);if(!j)return 13;if(property_flag_remove147(j,"_EngacerRemoveDone147")!=1){msij_close147(j);return 13;}
- const win_tx_header147*h=(const void*)j->data;msia_plan147*p=calloc8(1,sizeof(*p));if(!p){msij_close147(j);return 8;}copy8(p->product_root,job8->product_root,256);copy8(p->code,h->code,40);copy8(job8->product,h->product,sizeof(job8->product));copy8(job8->version,h->version,sizeof(job8->version));copy8(job8->publisher,h->publisher,sizeof(job8->publisher));copy8(job8->code,h->code,sizeof(job8->code));memcpy(job8->source_sha147,h->source_sha,32);
+static unsigned finish_remove_root1412(const char *root,unsigned *kept){
+ if(!kept||(job8->command!=W8_REMOVE&&job8->command!=W8_INSTALL))return 87;char done[256];if(!win_product_completion147(done,sizeof(done),root))return 87;w8_file_info info;if(stat8(done,&info))return 2;
+ msij147*j=msij_read147(done,root,job8->user_root);if(!j)return 13;if(property_flag_remove147(j,"_EngacerRemoveDone147")!=1){msij_close147(j);return 13;}
+ const win_tx_header147*h=(const void*)j->data;msia_plan147*p=calloc8(1,sizeof(*p));if(!p){msij_close147(j);return 8;}copy8(p->product_root,root,256);copy8(p->code,h->code,40);
+ if(equal8(root,job8->product_root)){copy8(job8->product,h->product,sizeof(job8->product));copy8(job8->version,h->version,sizeof(job8->version));copy8(job8->publisher,h->publisher,sizeof(job8->publisher));copy8(job8->code,h->code,sizeof(job8->code));memcpy(job8->source_sha147,h->source_sha,32);}
  unsigned extra=0,status=0;if(!stat8(p->product_root,&info)){
   if(info.kind!=2)status=183;else status=tree_remove147(p,j,p->product_root,0,&extra);
   unsigned appx=msir_is_appx1412(j);
@@ -83,6 +84,7 @@ unsigned msir_finish147(unsigned*kept){
  }
  if(!status&&remove8(done))status=1117;if(!status)*kept+=extra;free8(p);msij_close147(j);return status;
 }
+unsigned msir_finish147(unsigned*kept){return finish_remove_root1412(job8->product_root,kept);}
 static unsigned completion_remove147(const msia_plan147*p,msij147*j){
  char done[256],parent[256];unsigned status=0;if(!win_product_completion147(done,sizeof(done),p->product_root))return 87;copy8(parent,done,256);unsigned n=len8(parent);while(n&&parent[n-1]!='/')--n;if(!n)return 87;parent[n-1]=0;char owner[39];if(!win_component_owner1412(p->product_root,owner,0))status=msif_directory147(parent);if(status)return status;status=append_flag_remove147(j,"_EngacerRemoveDone147");if(!status)status=msij_write147(j,done);if(status)return status;
  return 0;
@@ -124,16 +126,12 @@ static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica14
 
 unsigned msir_remove147(msia_plan147*p,msij147*j,unsigned*kept){msica147*actions=0;unsigned status=execute_remove147(p,j,kept,&actions);msica_close147(actions);return status;}
 
-unsigned msir_remove_appx1412(msij147*j,unsigned*kept){
- if(!j||!kept||job8->command!=W8_REMOVE||!win_tx_validate147(j->data,j->bytes)||
+static unsigned validate_appx_removal1412(const char *root,const msij147 *j){
+ if(!j||!win_tx_validate147(j->data,j->bytes)||
     !msir_is_appx1412(j))return 87;
  const win_tx_header147*h=(const void*)j->data;
  if(h->links||h->registry||h->keys||
-    !win_tx_bound147(h,job8->product_root,job8->user_root,0))return 13;
- char pending[256],product[256];
- unsigned status=remove_path147(pending,job8->product_root,"/.EngacerMSI/transaction.bin");
- if(!status)status=remove_path147(product,job8->product_root,"/product.bin");
- if(status)return status;
+    !win_tx_bound147(h,root,job8->user_root,0))return 13;
  for(unsigned at=sizeof(*h);at<j->bytes;){
   const win_tx_record147*r=(const void*)(j->data+at);
   const win_tx_file147*f=(const void*)(r+1);
@@ -141,13 +139,60 @@ unsigned msir_remove_appx1412(msij147*j,unsigned*kept){
      (f->flags!=WIN_TX_PAYLOAD147||memcmp(f->path,"Package/",sizeof("Package/")-1)))return 13;
   at+=r->bytes;
  }
+ return 0;
+}
+
+static unsigned remove_appx_root1412(const char *root,msij147 *journal,unsigned cascade,unsigned *kept);
+
+static unsigned remove_appx_dependencies1412(const char *owner,unsigned apply,unsigned *kept){
+ char directory[256];
+ unsigned status=remove_path147(directory,owner,"/Dependencies");
+ if(status)return status;
+ int64_t cursor=0;
+ w8_file_info info;
+ while((cursor=(int64_t)sys8(W8_SYS_ENUM,(uintptr_t)directory,(uintptr_t)&info,cursor,0,0))>0){
+  char code[39],root[256],record[256];
+  unsigned length=len8(info.name);
+  if(length!=38&&(length!=43||!equal8(info.name+38,".done")))continue;
+  memcpy(code,info.name,38);code[38]=0;
+  if(!win_product_guid147(code,1))continue;
+  if(!win_component_make1412(root,sizeof(root),owner+sizeof(WIN_PRODUCT_BASE147)-1,code)||
+     !win_product_completion147(record,sizeof(record),root))return 13;
+  unsigned completion=!stat8(record,&info);
+  if(!completion){
+   if(length==43)continue; /* Already consumed when visiting the component directory. */
+   status=remove_path147(record,root,"/.EngacerMSI/transaction.bin");
+   if(!status&&stat8(record,&info))status=remove_path147(record,root,"/product.bin");
+   if(status)return status;
+  }
+  msij147 *journal=msij_read147(record,root,job8->user_root);
+  status=validate_appx_removal1412(root,journal);
+  if(!status&&completion&&property_flag_remove147(journal,"_EngacerRemoveDone147")!=1)status=13;
+  if(!status&&apply)status=completion?finish_remove_root1412(root,kept):remove_appx_root1412(root,journal,0,kept);
+  msij_close147(journal);
+  if(status)return status;
+  if(apply)progress8(30,"Removed a private framework from this MSIX app.");
+ }
+ return cursor<0?5:0;
+}
+
+static unsigned remove_appx_root1412(const char *root,msij147*j,unsigned cascade,unsigned*kept){
+ unsigned status=validate_appx_removal1412(root,j);
+ if(status)return status;
+ if(cascade){status=remove_appx_dependencies1412(root,0,kept);if(status)return status;}
+ const win_tx_header147*h=(const void*)j->data;
+ char pending[256],product[256];
+ status=remove_path147(pending,root,"/.EngacerMSI/transaction.bin");
+ if(!status)status=remove_path147(product,root,"/product.bin");
+ if(status)return status;
  msia_plan147*p=calloc8(1,sizeof(*p));
  if(!p)return 8;
- copy8(p->product_root,job8->product_root,sizeof(p->product_root));
+ copy8(p->product_root,root,sizeof(p->product_root));
  copy8(p->code,h->code,sizeof(p->code));
  w8_file_info info;
  if(stat8(pending,&info))status=msij_write147(j,pending);
  if(!status&&!stat8(product,&info)&&remove8(product))status=1117;
+ if(!status&&cascade)status=remove_appx_dependencies1412(root,1,kept);
  if(!status){
   progress8(20,"Removing files recorded for this MSIX app.");
   for(unsigned at=sizeof(*h);!status&&at<j->bytes;){
@@ -160,5 +205,10 @@ unsigned msir_remove_appx1412(msij147*j,unsigned*kept){
  if(!status)status=tree_remove147(p,j,p->product_root,0,kept);
  if(!status)status=completion_remove147(p,j);
  free8(p);
- return status?status:msir_finish147(kept);
+ return status?status:finish_remove_root1412(root,kept);
+}
+
+unsigned msir_remove_appx1412(msij147*j,unsigned cascade,unsigned*kept){
+ if(!kept||job8->command!=W8_REMOVE)return 87;
+ return remove_appx_root1412(job8->product_root,j,cascade,kept);
 }

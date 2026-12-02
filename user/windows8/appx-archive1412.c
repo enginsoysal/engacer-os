@@ -552,10 +552,9 @@ int appx_read_identity1412(const void *data, size_t bytes, appx_identity1412 *id
     return read_manifest1412(data, bytes, identity, NULL, NULL);
 }
 
-int appx_read_framework1412(const void *data, size_t bytes, appx_identity1412 *identity,
+int appx_read_dependencies1412(const void *data, size_t bytes, appx_identity1412 *identity,
                             appx_dependencies1412 *dependencies) {
-    return dependencies && read_manifest1412(data, bytes, identity, NULL, dependencies) &&
-           dependencies->framework;
+    return dependencies && read_manifest1412(data, bytes, identity, NULL, dependencies);
 }
 
 int appx_identity_code1412(const appx_identity1412 *identity, char code[39]) {

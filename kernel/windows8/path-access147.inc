@@ -50,6 +50,9 @@ static unsigned framework_sibling_read1412(const char *path){
     input8.command!=W8_UPDATE1410&&input8.command!=W8_REMOVE)return 0;
  char owner[39];
  if(!win_component_owner1412(input8.product_root,owner,0))return 0;
+ if(input8.command==W8_REMOVE&&length8(path)>WIN_PRODUCT_ROOT_BYTES147&&
+    !memcmp(path,input8.product_root,WIN_PRODUCT_ROOT_BYTES147)&&
+    equal8(path+WIN_PRODUCT_ROOT_BYTES147,"/Package/AppxManifest.xml"))return 1;
  const unsigned base=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;
  if(length8(path)<base||memcmp(path,input8.product_root,base))return 0;
  if(!path[base])return 1;

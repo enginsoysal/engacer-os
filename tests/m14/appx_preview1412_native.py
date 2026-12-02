@@ -109,6 +109,7 @@ def main():
     parser.add_argument("--standalone-chain", action="store_true")
     parser.add_argument("--standalone-chain-repair", action="store_true")
     parser.add_argument("--standalone-chain-update", action="store_true")
+    parser.add_argument("--standalone-chain-remove", action="store_true")
     parser.add_argument("--standalone-chain-space", action="store_true")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--repair", action="store_true")
@@ -123,7 +124,7 @@ def main():
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
-    args.standalone_chain |= args.standalone_chain_repair or args.standalone_chain_update
+    args.standalone_chain |= args.standalone_chain_repair or args.standalone_chain_update or args.standalone_chain_remove
     if args.standalone_chain_space and (args.framework_review or args.framework_layout_refusal or
                                         args.standalone_chain or args.install):
         parser.error("--standalone-chain-space runs its own disk-space refusal scenario")
@@ -198,6 +199,9 @@ def main():
         if args.standalone_chain_update:
             chain_update = PINNED_PACKAGE.with_name("msix-standalone-framework-chain-update.msix")
             packages.append(chain_update)
+        if args.standalone_chain_remove:
+            neighbor = PINNED_PACKAGE.with_name("msix-private-desktop.msix")
+            packages.append(neighbor)
     if args.install:
         assert profile_pins, "Use the MSIX test distribution profile."
         deployment = PINNED_PACKAGE.with_name(
@@ -560,6 +564,78 @@ def main():
                 assert "M1412_MSIX_PRIVATE_DESKTOP_PASS" in task(guest, pointer, 54011)
             report["standalone_update_preserved_generation_and_framework_records"] = True
             report["updated_standalone_app_launched_after_restart"] = True
+        if args.standalone_chain_remove:
+            modified = b"User-edited framework file retained during app removal.\n"
+            dependent_root = next(path.removesuffix("/product.bin") for path in children
+                                  if path.removesuffix("/product.bin") + "/Package/dependent.txt" in entries)
+            volume = StoppedDisk(disk, library())
+            try:
+                volume.put(dependent_root + "/Package/dependent.txt", modified)
+            finally:
+                volume.close()
+            boot = ui.guest(work / "standalone-chain-interrupted-removal", disk, media="installed",
+                            ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(boot)
+            with boot as guest:
+                pointer = open_windows_apps(guest)
+                review_package(guest, pointer, neighbor, "M8_JOB_DONE", "Reviewed x64 package: Engacer.PrivateDesktop.")
+                pointer.desktop(12001, True)
+                task(guest, pointer, 12003, timeout=600)
+                entries = select_bundle(guest, pointer, root)
+                neighbor_root, = [path.removesuffix("/product.bin") for path in entries
+                                  if path.startswith("/Applications/Windows/{") and path.endswith("/product.bin")
+                                  and path.count("/") == 4 and path != root + "/product.bin"]
+                neighbor_inventory = {path: value for path, value in entries.items() if path.startswith(neighbor_root)}
+                pointer.desktop(12305, True)
+                child_roots = sorted((path.removesuffix("/product.bin") for path in children),
+                                     key=lambda path: entries[path]["index"])
+                pointer.desktop(12200 + child_roots.index(dependent_root), True)
+                before = f.entries(guest)
+                pointer.desktop(12002, True)
+                marker = len(guest.log())
+                pointer.desktop(12003, True, settle=False)
+                guest.wait("M8_JOB_FAILED code=0x0000000000000032", marker, 120)
+                pointer.drain()
+                assert f.entries(guest) == before
+                address, _ = ui.symbol("info8", installed=True)
+                message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
+                assert message.startswith("This app or another framework requires"), message
+                select_bundle(guest, pointer, root)
+                pointer.desktop(12002, True)
+                stop_after(guest, pointer, "Removed a private framework from this MSIX app.")
+            boot = ui.guest(work / "standalone-chain-resume-removal", disk, media="installed",
+                            ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(boot)
+            with boot as guest:
+                pointer = open_windows_apps(guest)
+                entries = select_bundle(guest, pointer, root)
+                assert root + "/product.bin" not in entries
+                assert root + "/.EngacerMSI/transaction.bin" in entries
+                assert sum(path in entries for path in children) == 1
+                pointer.desktop(12002, True)
+                task(guest, pointer, 12003, timeout=600)
+                entries = f.entries(guest)
+                assert not any(path == root or path.startswith(root + "/") for path in entries)
+                assert {path: value for path, value in entries.items() if path.startswith(neighbor_root)} == neighbor_inventory
+                recovered = [path for path in entries if path.startswith("/Users/Owner/Documents/Recovered applications/")
+                             and path.endswith("-dependent.txt")]
+                assert len(recovered) == 1, recovered
+            assert ui.s.s.document(disk, recovered[0], 4096) == modified
+            boot = ui.guest(work / "standalone-chain-neighbor-after-removal", disk, media="installed",
+                            ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(boot)
+            with boot as guest:
+                pointer = open_windows_apps(guest)
+                entries = select_bundle(guest, pointer, neighbor_root)
+                pointer.desktop(12301, True)
+                pointer.desktop(55000 + entries[neighbor_root + "/Package"]["index"], True)
+                pointer.desktop(54011, True)
+                pointer.desktop(55000 + entries[neighbor_root + "/Package/Probe.exe"]["index"], True)
+                assert "M1412_MSIX_PRIVATE_DESKTOP_PASS" in task(guest, pointer, 54011)
+            report.update(refused_direct_removal_of_framework_required_by_desktop_app=True,
+                          cold_recovery_finished_removal_of_app_and_both_private_frameworks=True,
+                          preserved_modified_framework_file_during_app_removal=True,
+                          neighbor_kept_its_inventory_and_worked_after_removal=True)
     if args.interrupt_install:
         recovery = ui.guest(work / "cold-interrupt-recovery", disk, media="installed",
                             ready="M7_DESKTOP_READY", ram=128)

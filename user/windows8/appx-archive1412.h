@@ -58,7 +58,7 @@ typedef struct {
 
 int appx_identity_code1412(const appx_identity1412 *identity, char code[39]);
 
-int appx_read_framework1412(const void *xml, size_t bytes, appx_identity1412 *identity,
+int appx_read_dependencies1412(const void *xml, size_t bytes, appx_identity1412 *identity,
                             appx_dependencies1412 *dependencies);
 
 int appx_verify_dependencies1412(const void *data, size_t bytes,

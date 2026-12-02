@@ -407,7 +407,12 @@ static unsigned w8_start_root142(unsigned command,const char*source,const char*r
 #ifdef ENGINE_M14
  if(w8_pending())return V6_BUSY;
  if((!component&&!win_product_root147(root))||!user||!prefix8(user,"/Users"))return V6_INVALID;
- if(command==W8_RUN&&w8_pending_framework_app1412(root))return V6_NOTFOUND;
+ if(command==W8_RUN){
+  char pending[256];
+  copy8(pending,root,sizeof(pending));
+  if(path_append143(pending,"/.EngacerMSI/transaction.bin",sizeof(pending))||find8(pending)||
+     w8_pending_framework_app1412(root))return V6_NOTFOUND;
+ }
  if(command==W8_INSTALL){
   char completion[256];
   if(find8(root)||

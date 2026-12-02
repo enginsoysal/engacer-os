@@ -720,7 +720,7 @@ static void appx_review_framework1412(const char *package,const appx_identity141
   graph->file_bytes+=file_bytes;
  }
 }
-static unsigned installed_framework_manifest1412(const char *root,const msij147 *journal,
+static unsigned installed_appx_manifest1412(const char *root,const msij147 *journal,
                                                   appx_identity1412 *identity,appx_dependencies1412 *manifest){
  const win_tx_header147 *header=(const void*)journal->data;
  const win_tx_file147 *owned=0;
@@ -741,7 +741,7 @@ static unsigned installed_framework_manifest1412(const char *root,const msij147 
  uint8_t digest[32];
  engine_sha256(data,bytes,digest);
  unsigned ok=bytes==owned->bytes&&!memcmp(owned->sha,digest,32)&&
-  appx_read_framework1412(data,bytes,identity,manifest)&&
+  appx_read_dependencies1412(data,bytes,identity,manifest)&&
   equal8(identity->name,header->product)&&equal8(identity->publisher,header->publisher);
  free8(data);
  if(!ok)return 0;
@@ -757,7 +757,7 @@ static unsigned installed_framework1412(const char *root,const appx_identity1412
  msij147 *journal=msij_read147(path,root,job8->user_root);
  if(!journal)return 0;
  appx_identity1412 identity;
- unsigned ok=msir_is_appx1412(journal)&&installed_framework_manifest1412(root,journal,&identity,manifest)&&
+ unsigned ok=msir_is_appx1412(journal)&&installed_appx_manifest1412(root,journal,&identity,manifest)&&
              appx_framework_matches1412(required,&identity,manifest);
  msij_close147(journal);
  return ok;
@@ -806,16 +806,46 @@ static unsigned app_has_component_directories1412(void){
  if(stat8(directory,&info))return 0;
  if(info.kind!=2)return 0;
  int64_t cursor=0;
- while((cursor=(int64_t)sys8(W8_SYS_ENUM,(uintptr_t)directory,(uintptr_t)&info,cursor,0,0))>0)
+ while((cursor=(int64_t)sys8(W8_SYS_ENUM,(uintptr_t)directory,(uintptr_t)&info,cursor,0,0))>0){
   if(info.kind==2&&win_product_guid147(info.name,1))return 1;
+  if(info.kind==1&&len8(info.name)==43&&equal8(info.name+38,".done")){
+   info.name[38]=0;
+   if(win_product_guid147(info.name,1))return 1;
+  }
+ }
  return cursor<0;
 }
-static unsigned framework_required_by_sibling1412(const msij147 *target){
+static unsigned appx_requires_framework1412(const char *root,const msij147 *journal,const win_tx_header147 *framework){
+ if(!msir_is_appx1412(journal))return 0;
+ appx_identity1412 identity;
+ appx_dependencies1412 manifest;
+ if(!installed_appx_manifest1412(root,journal,&identity,&manifest))return 1;
+ for(unsigned i=0;i<manifest.count;++i)
+  if(!case8(manifest.packages[i].name,framework->product)&&
+     equal8(manifest.packages[i].publisher,framework->publisher))return 1;
+ return 0;
+}
+static unsigned framework_required1412(const msij147 *target){
  char directory[256];
  if(!framework_sibling_directory1412(directory))return 0;
  const win_tx_header147 *header=(const void*)target->data;
- int64_t cursor=0;
+ char owner[256],registration[256];
+ memcpy(owner,directory,WIN_PRODUCT_ROOT_BYTES147);owner[WIN_PRODUCT_ROOT_BYTES147]=0;
+ copy8(registration,owner,sizeof(registration));append8(registration,"/product.bin",sizeof(registration));
  w8_file_info info;
+ if(!stat8(registration,&info)){
+  msij147 *application=msij_read147(registration,owner,job8->user_root);
+  unsigned required=application?appx_requires_framework1412(owner,application,header):0;
+  if(!application){
+   uint64_t magic=0;
+   int handle=open8(registration,0);
+   if(handle>=0){(void)read8(handle,&magic,sizeof(magic));close8(handle);}
+   required=magic!=UINT64_C(0x31494d38574f53); /* Legacy MSI has no AppX manifest. */
+  }
+  msij_close147(application);
+  if(required)return 1;
+ }
+ int64_t cursor=0;
  while((cursor=(int64_t)sys8(W8_SYS_ENUM,(uintptr_t)directory,(uintptr_t)&info,cursor,0,0))>0){
   if(info.kind!=2||!win_product_guid147(info.name,1))continue;
   char root[256],path[256];
@@ -824,15 +854,7 @@ static unsigned framework_required_by_sibling1412(const msij147 *target){
   copy8(path,root,sizeof(path));append8(path,"/product.bin",sizeof(path));
   msij147 *sibling=msij_read147(path,root,job8->user_root);
   if(!sibling){if(!stat8(path,&info))return 1;continue;}
-  unsigned required=0;
-  if(msir_is_appx1412(sibling)){
-   appx_identity1412 identity;
-   appx_dependencies1412 manifest;
-   if(!installed_framework_manifest1412(root,sibling,&identity,&manifest))required=1;
-   else for(unsigned i=0;i<manifest.count;++i)
-    if(!case8(manifest.packages[i].name,header->product)&&
-       equal8(manifest.packages[i].publisher,header->publisher))required=1;
-  }
+  unsigned required=appx_requires_framework1412(root,sibling,header);
   msij_close147(sibling);
   if(required)return 1;
  }
@@ -1055,18 +1077,25 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
    return status;
   }
  }
- if(job8->command==W8_REMOVE&&app_has_component_directories1412()){
-  copy8(job8->message,"Remove this app's private dependencies before removing the app.",sizeof(job8->message));
-  return 50;
- }
+ unsigned cascade=job8->command==W8_REMOVE&&app_has_component_directories1412();
  char source_path[256];copy8(source_path,job8->source,256);msij147*recovery=job8->command==W8_REMOVE?removal_journal147(source_path):0;
- if(recovery&&msir_is_appx1412(recovery)){
-  if(framework_required_by_sibling1412(recovery)){
+ if(cascade){
+  appx_identity1412 identity;
+  appx_dependencies1412 manifest;
+  if(!recovery||!msir_is_appx1412(recovery)||
+     !installed_appx_manifest1412(job8->product_root,recovery,&identity,&manifest)||!manifest.count){
    msij_close147(recovery);
-   copy8(job8->message,"Another framework in this app requires this dependency. Remove the dependent framework first.",sizeof(job8->message));
+   copy8(job8->message,"Remove this app's private dependencies before removing the app.",sizeof(job8->message));
    return 50;
   }
-  unsigned kept=0,status=msir_remove_appx1412(recovery,&kept);
+ }
+ if(recovery&&msir_is_appx1412(recovery)){
+  if(framework_required1412(recovery)){
+   msij_close147(recovery);
+   copy8(job8->message,"This app or another framework requires this dependency. Remove the dependent app or framework first.",sizeof(job8->message));
+   return 50;
+  }
+  unsigned kept=0,status=msir_remove_appx1412(recovery,cascade,&kept);
   msij_close147(recovery);
   if(status)copy8(job8->message,"MSIX removal needs recovery. Open Windows Apps to retry.",sizeof(job8->message));
   else progress8(100,"MSIX removal finished. Changed files were kept in Documents when needed.");
