@@ -33,6 +33,10 @@ class Identity(c.Structure):
                 ("version", c.c_uint16 * 4)]
 
 
+class Dependencies(c.Structure):
+    _fields_ = [("count", c.c_uint), ("packages", Identity * 8)]
+
+
 class Desktop(c.Structure):
     _fields_ = [("identity", Identity), ("code", c.c_char * 39), ("executable", c.c_char * 208)]
 
@@ -65,7 +69,7 @@ with TemporaryDirectory() as work:
                     *[f"-D{name}={value}" for name, value in DEFINES.items()], "-Ithird_party/miniz", "-Ithird_party/miniz-port",
                     "-include", "third_party/miniz-port/config74.h",
                     "user/windows8/appx-archive1412.c", "third_party/miniz/miniz_tinfl.c", "runtime/sha256.c", *RSA_VERIFY_SOURCES,
-                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412,/export:appx_trust_leaf1412,/export:appx_check_signature_policy1412,/export:appx_read_desktop1412,/export:appx_plan_desktop1412",
+                    "-Wl,/export:appx_open1412,/export:appx_next1412,/export:appx_extract1412,/export:appx_verify_member1412,/export:appx_read_identity1412,/export:appx_verify_package1412,/export:appx_verify_dependencies1412,/export:appx_verify_signed_records1412,/export:appx_read_signature1412,/export:appx_read_signer1412,/export:appx_verify_rsa1412,/export:appx_check_signature1412,/export:appx_trust_leaf1412,/export:appx_check_signature_policy1412,/export:appx_read_desktop1412,/export:appx_plan_desktop1412",
                     "-o", str(dll)], cwd=root, check=True)
     lib = c.CDLL(str(dll))
     try:
@@ -188,6 +192,30 @@ with TemporaryDirectory() as work:
                 assert not check(bad_map, name, payload)
             map_buffer = c.create_string_buffer(8192)
             payload_buffer = c.create_string_buffer(128 * 1024)
+
+            dependencies = Dependencies()
+            declaration = (b'<PackageDependency Name="Engacer.Framework" Publisher="CN=Engacer &amp; Partners" '
+                           b'MinVersion="2.3.4.5"/>')
+            for index, (rows, expected) in enumerate((
+                (declaration, True),
+                (declaration + declaration.replace(b"Engacer.Framework", b"engacer.framework"), False),
+            )):
+                with_dependencies = manifest.replace(b"</Dependencies>", rows + b"</Dependencies>")
+                (package_root / "AppxManifest.xml").write_bytes(with_dependencies)
+                dependency_package = Path(work) / f"dependencies-{index}.msix"
+                subprocess.run([str(packagers[-1]), "pack", "/nv", "/d", str(package_root),
+                                "/p", str(dependency_package)], check=True, stdout=subprocess.DEVNULL)
+                raw_dependencies = dependency_package.read_bytes()
+                verified = lib.appx_verify_dependencies1412(
+                    raw_dependencies, c.c_size_t(len(raw_dependencies)), map_buffer, c.c_size_t(len(map_buffer)),
+                    payload_buffer, c.c_size_t(len(payload_buffer)), c.byref(identity), c.byref(dependencies))
+                assert bool(verified) is expected
+                if expected:
+                    assert dependencies.count == 1
+                    assert dependencies.packages[0].name == b"Engacer.Framework"
+                    assert dependencies.packages[0].publisher == b"CN=Engacer & Partners"
+                    assert tuple(dependencies.packages[0].version) == (2, 3, 4, 5)
+            (package_root / "AppxManifest.xml").write_bytes(manifest)
 
             def verify_package(package):
                 return lib.appx_verify_package1412(

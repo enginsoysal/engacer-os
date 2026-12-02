@@ -540,12 +540,13 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  }
  if(!status&&(!map_bytes||map_bytes>1024u*1024u||largest>WIN_MSI_SOURCE_MAX1412))status=13;
  appx_identity1412 identity;
+ appx_dependencies1412 dependencies;
  int signed_package=0,planned=0;
  appx_install_plan1412 plan;
  uint8_t digest[32];
  if(!status){
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
-  status=!map||!payload?8:appx_verify_package1412(source,bytes,map,map_bytes,payload,largest,&identity)?0:13;
+  status=!map||!payload?8:appx_verify_dependencies1412(source,bytes,map,map_bytes,payload,largest,&identity,&dependencies)?0:13;
   if(!status){
    size_t envelope_capacity=signature_bytes?signature_bytes:1;
    if(envelope_capacity>1024u*1024u)status=13;
@@ -600,6 +601,14 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   memcpy(job8->source_sha147,digest,32);
   job8->files=plan.files;
   job8->total_bytes=plan.payload_bytes;
+ }
+ for(unsigned i=0;i<dependencies.count;++i){
+  const appx_identity1412 *dependency=dependencies.packages+i;
+  char version[32];
+  appx_version1412(dependency,version);
+  print8("MSIX framework dependency: ");print8(dependency->name);
+  print8(" (minimum ");print8(version);print8("), publisher ");
+  print8(dependency->publisher);print8("\n");
  }
  char message[192]="Reviewed x64 package: ";
  append8(message,identity.name,sizeof(message));

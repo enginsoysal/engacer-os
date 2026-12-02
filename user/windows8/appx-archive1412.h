@@ -50,6 +50,16 @@ int appx_verify_package1412(const void *data, size_t bytes,
                             void *map, size_t map_capacity, void *payload, size_t payload_capacity,
                             appx_identity1412 *identity);
 
+#define APPX_DEPENDENCY_LIMIT1412 8
+typedef struct {
+    unsigned count;
+    appx_identity1412 packages[APPX_DEPENDENCY_LIMIT1412];
+} appx_dependencies1412;
+
+int appx_verify_dependencies1412(const void *data, size_t bytes,
+                                 void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                                 appx_identity1412 *identity, appx_dependencies1412 *dependencies);
+
 /* Bind the authenticated APPX digest table to the package records and footprint.
  * The caller is responsible for authenticating the digest table. */
 int appx_verify_signed_records1412(const void *data, size_t bytes,

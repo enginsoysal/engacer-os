@@ -399,8 +399,10 @@ static int manifest_namespace1412(xml_value1412 value) {
            xml_equals1412(value, "http://schemas.microsoft.com/appx/2013/manifest");
 }
 
+static int archive_name_equal1412(const uint8_t *, const uint8_t *, unsigned);
+
 static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *identity,
-                             char executable[208]) {
+                             char executable[208], appx_dependencies1412 *dependencies) {
     if (!data || !bytes || !identity) return 0;
     xml_cursor1412 xml = {data, (const uint8_t *)data + bytes};
     (void)xml_take1412(&xml, "\xef\xbb\xbf");
@@ -409,6 +411,7 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
         while (xml.p < xml.end && !xml_take1412(&xml, "?>")) ++xml.p;
         xml_space1412(&xml);
     }
+    if (dependencies) dependencies->count = 0;
     appx_identity1412 parsed = {0};
     xml_value1412 stack[32], tag, key, value;
     unsigned depth = 0, ns = 0, fields = 0, identities = 0, apps = 0;
@@ -439,6 +442,12 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
                            xml_equals1412(tag, "Extensions"))) return 0;
         int reads_identity = depth == 1 && xml_equals1412(tag, "Identity");
         if (reads_identity && identities++) return 0;
+        int reads_dependencies = dependencies && depth == 1 && xml_equals1412(tag, "Dependencies");
+        int reads_dependency = dependencies && depth == 2 && xml_equals1412(stack[0], "Package") &&
+                               xml_equals1412(stack[1], "Dependencies") &&
+                               xml_equals1412(tag, "PackageDependency");
+        appx_identity1412 dependency = {0};
+        unsigned dependency_fields = 0;
         int reads_app = executable && depth == 2 && xml_equals1412(stack[1], "Applications") &&
                         xml_equals1412(tag, "Application");
         if (reads_app && apps++) return 0;
@@ -446,9 +455,31 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
         for (;;) {
             xml_space1412(&xml);
             if (xml_take1412(&xml, "/>")) break;
-            if (xml_take1412(&xml, ">")) { stack[depth++] = tag; break; }
+            if (xml_take1412(&xml, ">")) {
+                if (reads_dependency) return 0;
+                stack[depth++] = tag;
+                break;
+            }
             if (!xml_attribute1412(&xml, &key, &value)) return 0;
+            if (reads_dependency) {
+                unsigned field;
+                int valid;
+                if (xml_equals1412(key, "Name")) {
+                    field = 1; valid = identity_name1412(value, dependency.name);
+                } else if (xml_equals1412(key, "Publisher")) {
+                    field = 2; valid = identity_publisher1412(value, dependency.publisher);
+                } else if (xml_equals1412(key, "MinVersion")) {
+                    field = 4; valid = identity_version1412(value, dependency.version);
+                } else if (xml_equals1412(key, "MaxMajorVersionTested") ||
+                           xml_equals1412(key, "uap6:Optional")) {
+                    continue;
+                } else return 0;
+                if (!valid || (dependency_fields & field)) return 0;
+                dependency_fields |= field;
+                continue;
+            }
             if (xml_equals1412(key, "xmlns")) {
+                if (reads_dependencies) return 0;
                 if (reads_identity || reads_app || (executable && depth == 1 &&
                     xml_equals1412(tag, "Applications")) || (!depth && (ns++ || !manifest_namespace1412(value)))) return 0;
             }
@@ -478,6 +509,17 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
             fields |= field;
         }
         if (reads_app && launch_fields != 3) return 0;
+        if (reads_dependency) {
+            if (dependency_fields != 7 || dependencies->count == APPX_DEPENDENCY_LIMIT1412) return 0;
+            unsigned name_bytes = (unsigned)strlen(dependency.name);
+            for (unsigned i = 0; i < dependencies->count; ++i) {
+                const char *prior = dependencies->packages[i].name;
+                if (strlen(prior) == name_bytes &&
+                    archive_name_equal1412((const uint8_t *)prior, (const uint8_t *)dependency.name,
+                                           name_bytes)) return 0;
+            }
+            dependencies->packages[dependencies->count++] = dependency;
+        }
     } while (xml.p < xml.end);
     xml_space1412(&xml);
     if (depth || !ns || (executable && apps != 1) || identities != 1 || (fields & 15) != 15 || xml.p != xml.end) return 0;
@@ -486,7 +528,7 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
 }
 
 int appx_read_identity1412(const void *data, size_t bytes, appx_identity1412 *identity) {
-    return read_manifest1412(data, bytes, identity, NULL);
+    return read_manifest1412(data, bytes, identity, NULL, NULL);
 }
 
 static int desktop_code1412(const appx_identity1412 *identity, char code[39]) {
@@ -515,7 +557,7 @@ static int desktop_code1412(const appx_identity1412 *identity, char code[39]) {
 
 int appx_read_desktop1412(const void *data, size_t bytes, appx_desktop1412 *desktop) {
     appx_desktop1412 parsed = {0};
-    if (!desktop || !read_manifest1412(data, bytes, &parsed.identity, parsed.executable) ||
+    if (!desktop || !read_manifest1412(data, bytes, &parsed.identity, parsed.executable, NULL) ||
         !desktop_code1412(&parsed.identity, parsed.code)) return 0;
     *desktop = parsed;
     return 1;
@@ -548,9 +590,9 @@ int appx_member_payload1412(const appx_member1412 *member) {
     return member && !appx_footprint1412(member);
 }
 
-int appx_verify_package1412(const void *data, size_t bytes,
-                            void *map, size_t map_capacity, void *payload, size_t payload_capacity,
-                            appx_identity1412 *identity) {
+int appx_verify_dependencies1412(const void *data, size_t bytes,
+                                 void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                                 appx_identity1412 *identity, appx_dependencies1412 *dependencies) {
     appx_archive1412 archive;
     if (!map || !payload || !identity || !appx_open1412(&archive, data, bytes) ||
         archive.remaining > 256) return 0;
@@ -586,13 +628,20 @@ int appx_verify_package1412(const void *data, size_t bytes,
             !verify_member1412(map, map_bytes, member.name, payload, member.bytes, &mapped)) return 0;
         ++verified;
         if (member_named1412(&member, "AppxManifest.xml")) {
-            if (!appx_read_identity1412(payload, member.bytes, &parsed)) return 0;
+            if (!read_manifest1412(payload, member.bytes, &parsed, NULL, dependencies)) return 0;
             has_manifest = 1;
         }
     }
     if (!has_manifest || verified != mapped) return 0;
     *identity = parsed;
     return 1;
+}
+
+int appx_verify_package1412(const void *data, size_t bytes,
+                            void *map, size_t map_capacity, void *payload, size_t payload_capacity,
+                            appx_identity1412 *identity) {
+    return appx_verify_dependencies1412(data, bytes, map, map_capacity, payload,
+                                      payload_capacity, identity, NULL);
 }
 
 static int appx_pe64_executable1412(const uint8_t *data, size_t bytes) {
