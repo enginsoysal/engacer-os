@@ -27,6 +27,16 @@ unsigned msif_directory147(const char*path){
  for(unsigned i=start;;++i)if(!part[i]||part[i]=='/'){char saved=part[i];part[i]=0;w8_file_info info;unsigned status=stat8(part,&info)?(mkdir8(part)?1117:0):info.kind==2?0:183;part[i]=saved;if(status)return status;if(!saved)break;}
  return 0;
 }
+static unsigned create_install_root1412(const char *root){
+ if(win_component_owner1412(root,0,0)){
+  const unsigned length=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;
+  char directory[256];
+  memcpy(directory,root,length);
+  directory[length]=0;
+  if(mkdir8(directory))return 1117;
+ }
+ return sys8(W8_SYS_MKDIR,(uintptr_t)root,1,0,0,0)?183:0;
+}
 unsigned msif_stage_appx1412(const appx_install_plan1412*plan,msij147*journal,
                              const void*source,unsigned bytes,void*payload,size_t capacity){
  if(!plan||!journal||!journal->data||journal->bytes!=sizeof(win_tx_header147)||
@@ -69,6 +79,7 @@ unsigned msif_stage_appx1412(const appx_install_plan1412*plan,msij147*journal,
  char pending[256],private_dir[256];
  status=make_path147(pending,root,"/.EngacerMSI/transaction.bin");
  if(!status)status=make_path147(private_dir,root,"/.EngacerMSI");
+ if(!status)status=create_install_root1412(root);
  if(!status)status=msif_directory147(private_dir);
  if(!status)status=msij_write147(journal,pending);
  if(!status)progress8(15,"MSIX recovery record saved. Staging private package files.");
@@ -240,13 +251,7 @@ unsigned msif_stage147(msia_plan147*p,msij147*j,const void*source,unsigned bytes
  stage147*s=calloc8(1,sizeof(*s));if(!s){cab147_close(archive);free8(blob.data);return 8;}s->plan=p;s->journal=j;s->archive=archive;
  status=stage_map147(s);
  if(!status&&p->required_file1412)status=check_required_image1412(s,p->required_file1412-1);
- char owner[39];
- if(!status&&win_component_owner1412(p->product_root,owner,0)){
-  const unsigned length=WIN_PRODUCT_ROOT_BYTES147+sizeof(WIN_COMPONENT_DIR1412)-2;
-  char directory[256];memcpy(directory,p->product_root,length);directory[length]=0;
-  if(mkdir8(directory))status=1117;
- }
- if(!status){int64_t made=(int64_t)sys8(W8_SYS_MKDIR,(uint64_t)(uintptr_t)p->product_root,1,0,0,0);if(made)status=183;}
+ if(!status)status=create_install_root1412(p->product_root);
  char path[256];if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI");if(!status&&mkdir8(path))status=1117;
  if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI/stage");if(!status&&mkdir8(path))status=1117;
  if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI/source.msi");if(!status)status=stream_status147(1,path,bytes);if(!status)status=stream_write147(source,bytes);if(!status)status=stream_finish147();

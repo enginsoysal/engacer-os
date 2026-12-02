@@ -9,6 +9,7 @@ import struct
 import subprocess
 import sys
 import time
+import uuid
 import zipfile
 
 import replay7
@@ -78,6 +79,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--install", action="store_true")
     parser.add_argument("--framework-review", action="store_true")
+    parser.add_argument("--framework-install", action="store_true")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--interrupt-install", action="store_true")
@@ -93,6 +95,10 @@ def main():
     args = parser.parse_args()
     args.external_bootstrap |= args.bootstrap_notepad
     args.bootstrap |= args.external_bootstrap
+    if args.framework_install and (not args.install or args.framework_review or args.bootstrap or
+                                   args.original_setup or args.remove or args.repair or args.update or
+                                   args.interrupt_install):
+        parser.error("--framework-install requires standalone --install")
     if args.framework_review and args.install:
         parser.error("--framework-review runs a read-only review")
     if args.original_setup and (not args.install or args.bootstrap or args.interrupt_install
@@ -528,6 +534,43 @@ def main():
             report["interrupted_removal_resumed_from_ownership_journal"] = True
         report.update(installed_bundle=root, native_executable_sha256=hashlib.sha256(native).hexdigest(),
                       cold_private_cache_matches=True, launched_x64_after_cold_restart=not (args.bootstrap or args.original_setup))
+    if args.framework_install:
+        fixture = ROOT / "tests/m14/fixtures/msix-owner-framework.msix"
+        download = "/Users/Owner/Downloads/" + fixture.name
+        volume = StoppedDisk(disk, library())
+        try:
+            volume.put(download, fixture.read_bytes())
+        finally:
+            volume.close()
+        identity = bytearray(hashlib.sha256(
+            b"Engacer OS AppX application identity\0Engacer.OwnerFramework\0CN=Engacer\0").digest()[:16])
+        identity[6] = identity[6] & 15 | 128
+        identity[8] = identity[8] & 63 | 128
+        code = "{" + str(uuid.UUID(bytes=bytes(identity))).upper() + "}"
+        child = root + "/Dependencies/" + code
+        boot = ui.guest(work / "framework-install", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = open_windows_apps(guest)
+            review_package(guest, pointer, fixture, "M8_JOB_DONE", "Reviewed x64 package: Engacer.OwnerFramework.")
+            assert not any(control[5] == 12001 for control in f.controls(guest))
+            pointer.desktop(12306, True)
+            pointer.desktop(12200, True)
+            task(guest, pointer, 12003, timeout=600)
+        assert ui.s.s.document(disk, child + "/Package/framework.txt", 4096) == b"Engacer OS private framework fixture.\n"
+        assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == fixture.read_bytes()
+        owner_record = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
+        assert owner_record[920:928] == registration[920:928]
+        assert owner_record[928:966].decode() == root.rsplit("/", 1)[-1]
+        boot = ui.guest(work / "framework-cold-readback", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            assert child + "/product.bin" in f.entries(guest)
+            assert "/Applications/Windows/" + code not in f.entries(guest)
+        report.update(framework_private_install=True, framework_owner_generation_verified=True,
+                      framework_cached_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest())
     if args.bootstrap:
         record_path = root + "/.Engacer/BootstrapMsi.bin"
         record = ui.s.s.document(disk, record_path, 4096)
@@ -603,7 +646,7 @@ def main():
         report["verified_framework_dependency_review_without_install"] = True
         report["identified_framework_candidate_without_standalone_install"] = True
         report["matched_local_framework_candidate_but_found_no_publisher_trust"] = True
-    out = STAGE / ("appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
