@@ -72,8 +72,11 @@ Documents > Recovered applications.
 ### Install and maintain a private framework
 
 Choose the x64 framework package and review its publisher. For a trusted
-framework with no nested requirements, open **Advanced options**, select the
-installed app that needs it, and confirm **Install dependency**. If a
+framework, open **Advanced options**, select the installed app that needs it,
+and confirm **Install dependency**. If the framework requires other packages,
+install those for the same app first. Windows Apps checks their name, publisher
+and minimum version and keeps a prerequisite while another installed framework
+requires it. If a
 desktop package declares a framework, its review shows the required name,
 publisher and minimum version. To check a local candidate during review,
 place it beside the desktop package as `<framework-name>.msix`.
