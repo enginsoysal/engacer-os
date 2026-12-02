@@ -58,7 +58,8 @@ typedef struct {
  unsigned count,cancel,created_root,current,cursor,object;
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
- unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412,setup_scope1412;
+ unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412;
+ char setup_id1412[33];
  unsigned compat_x86,compat_error,compat_filter,compat_exception;
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
@@ -347,7 +348,14 @@ static unsigned bootstrap_file_grant1412(const char *path){
 #ifdef ENGINE_M14
 static unsigned setup_scope_active1412(void){
  const private_space142 *space=spaces142[active_space142];
- return space&&space->setup_scope1412;
+ return space&&space->setup_id1412[0];
+}
+static void setup_stage_root1412(char root[256]){
+ copy8(root,input8.product_root,256);
+ unsigned length=length8(root);
+ copy8(root+length,"/.Engacer/Setup/",256-length);
+ length=length8(root);
+ copy8(root+length,spaces142[active_space142]->setup_id1412,256-length);
 }
 #endif
 #include "path-access147.inc"
@@ -700,7 +708,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
   /* The caller's kernel space supplies both the path grant and object owner. */
   spaces142[slot]->app_generation1410=parent->app_generation1410;
   spaces142[slot]->app_admission1410=parent->app_admission1410;
-  spaces142[slot]->setup_scope1412=parent->setup_scope1412;
+  memcpy(spaces142[slot]->setup_id1412,parent->setup_id1412,sizeof(parent->setup_id1412));
   spaces142[slot]->background_service1411=parent->background_service1411;
   memcpy(spaces142[slot]->app_id1410,parent->app_id1410,sizeof(parent->app_id1410));
   memcpy(spaces142[slot]->named_owner1410,parent->named_owner1410,sizeof(parent->named_owner1410));

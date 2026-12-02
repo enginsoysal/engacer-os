@@ -508,7 +508,19 @@ unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
     header.install_generation!=ticket->generation)return V6_INVALID;
  unsigned status=w8_start(W8_RUN,source,ticket->root,ticket->user,"");
  if(status)return status;
- spaces142[0]->setup_scope1412=1;
+ /* Scope the persisted staging area to the reviewed bytes and the app's
+  * owning profile and installation generation. */
+ uint8_t setup_digest[32];
+ engine_sha256_context setup_hash;
+ engine_sha256_init(&setup_hash);
+ engine_sha256_update(&setup_hash,spaces142[0]->named_owner1410,64);
+ engine_sha256_update(&setup_hash,digest,32);
+ engine_sha256_final(&setup_hash,setup_digest);
+ static const char digits[]="0123456789abcdef";
+ for(unsigned i=0;i<16;++i){
+  spaces142[0]->setup_id1412[2*i]=digits[setup_digest[i]>>4];
+  spaces142[0]->setup_id1412[2*i+1]=digits[setup_digest[i]&15];
+ }
  spaces142[0]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;
  copy8(input8.windows_root,header.alias,sizeof(input8.windows_root));
  copy8(input8.startup_directory,ticket->root,sizeof(input8.startup_directory));

@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <engine/winproduct147.h>
+#include <engine/wintxn147.h>
 #include <engine/windows8.h>
 
 #define ENGINE_M14
@@ -28,7 +29,9 @@ static void protected_hash143(const char *text,char *out){
  (void)text;memset(out,'0',32);out[32]=0;
 }
 #ifdef ENGINE_M14
-static unsigned setup_scope_active1412(void){return 0;}
+static unsigned setup_scope;
+static unsigned setup_scope_active1412(void){return setup_scope;}
+static void setup_stage_root1412(char out[256]){copy8(out,APP_A "/.Engacer/Setup/current",256);}
 static unsigned bootstrap_file_grant1412(const char *path){(void)path;return 0;}
 #endif
 #include "../../kernel/windows8/path-access147.inc"
@@ -56,5 +59,12 @@ int main(void){
  if(!path8(own,1)||!path_content1410(own)||path8(foreign,0)||
     path8("/Users/Owner/AppData/Temp/cache.bin",1)||
     path8(APP_A "/.Engacer/Temp/11111111111111111111111111111111/cache.bin",0))return 7;
+ const char stage[]=APP_A "/.Engacer/Setup/current/Drive/tool.exe";
+ if(path8(stage,0)||path8(stage,1))return 8;
+ setup_scope=1;
+ if(!path8(stage,0)||!path8(stage,1)||
+    path8(APP_A "/.Engacer/Setup/current/Registry/key",0)||
+    path8(APP_A "/.Engacer/Setup/other/Drive/tool.exe",0)||
+    path8(APP_B "/.Engacer/Setup/current/Drive/tool.exe",0))return 9;
  return 0;
 }

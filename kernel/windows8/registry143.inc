@@ -64,9 +64,13 @@ static void registry_root143(char*out){
  char hash[33];
  protected_hash143(registry_owner147(),hash);
  const private_space142 *space=spaces142[active_space142];
- if(!space||!app_owner_root1412(space,out))copy8(out,input8.product_root,256);
- path_append143(out,"/.Engacer/Registry/",256);
- if(setup_scope_active1412())path_append143(out,"Setup/",256);
+ if(setup_scope_active1412()){
+  setup_stage_root1412(out);
+  path_append143(out,"/Registry/",256);
+ }else{
+  if(!space||!app_owner_root1412(space,out))copy8(out,input8.product_root,256);
+  path_append143(out,"/.Engacer/Registry/",256);
+ }
  path_append143(out,hash,256);
 #else
  protected_root143("Registry",out);

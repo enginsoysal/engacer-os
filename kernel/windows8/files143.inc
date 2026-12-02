@@ -235,7 +235,7 @@ static int64_t file_lock_call143(trap_frame*frame,unsigned slot,uint64_t handle,
 static void registry_bundle_removed1410(const char *path);
 static unsigned removable_bundle_tree1410(const char *path){
  if(!installer_remove_authority1410()||!equal8(path,input8.product_root))return 0;
- char control[256],registry[256],temporary[256],assembly[256];
+ char control[256],registry[256],temporary[256],assembly[256],setup[256];
  copy8(control,path,sizeof(control));
  path_append143(control,"/.Engacer",sizeof(control));
  copy8(registry,control,sizeof(registry));
@@ -244,6 +244,8 @@ static unsigned removable_bundle_tree1410(const char *path){
  path_append143(temporary,"/Temp",sizeof(temporary));
  copy8(assembly,control,sizeof(assembly));
  path_append143(assembly,"/Assembly",sizeof(assembly));
+ copy8(setup,control,sizeof(setup));
+ path_append143(setup,"/Setup",sizeof(setup));
  const v6_entry *directory=find8(control);
  if(!directory||directory->kind!=2)return 0;
  unsigned root_length=length8(path);
@@ -252,7 +254,7 @@ static unsigned removable_bundle_tree1410(const char *path){
   const v6_entry *entry=volume->entries+i;
   if(entry->kind&&prefix8(entry->path,path)&&!equal8(entry->path,path)&&
      !equal8(entry->path,control)&&!prefix8(entry->path,registry)&&
-     !prefix8(entry->path,temporary)&&!prefix8(entry->path,assembly)&&
+     !prefix8(entry->path,temporary)&&!prefix8(entry->path,assembly)&&!prefix8(entry->path,setup)&&
      !(entry->kind==1&&equal8(entry->path+root_length,W8_DEPENDENCY_RECORD1412)))return 0;
  }
  return 1;

@@ -51,6 +51,7 @@ static registry_object143 *registry_objects143[64]={&first,&second};
 static struct { const char *product_root; } input8;
 static const char *registry_owner147(void){return "/Machine/64";}
 static void copy8(char *out,const char *in,unsigned cap){snprintf(out,cap,"%s",in);}
+static void setup_stage_root1412(char out[256]){snprintf(out,256,"%s/.Engacer/Setup/current",input8.product_root);}
 static void path_append143(char *out,const char *in,unsigned cap){
  unsigned n=length8(out);copy8(out+n,in,cap-n);
 }
@@ -69,7 +70,7 @@ int main(void){
  char setup_path[256];setup_scope=1;
  registry_directory143("software\\example",setup_path);
  setup_scope=0;
- if(!strstr(setup_path,"/.Engacer/Registry/Setup/")||!strcmp(setup_path,path_a))return 13;
+ if(!strstr(setup_path,"/.Engacer/Setup/current/Registry/")||!strcmp(setup_path,path_a))return 13;
  init_app_owner1410(&a,other,"/Users/Owner");
  registry_directory143("software\\example",path_b);
  if(strncmp(path_a,root,strlen(root))||

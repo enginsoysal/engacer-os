@@ -34,7 +34,15 @@ static void app_work_root1411(const char *kind,char *out){
  n=length8(out);
  copy8(out+n,principal,256-n);
 }
+static unsigned setup_drive_grant1412(const char *path){
+ if(!setup_scope_active1412())return 0;
+ char drive[256];setup_stage_root1412(drive);
+ unsigned length=length8(drive);
+ copy8(drive+length,"/Drive",sizeof(drive)-length);
+ return prefix8(path,drive);
+}
 static unsigned app_work_grant1411(const char *path){
+ if(setup_drive_grant1412(path))return 1;
  if(!app_temp_enabled1410()||!prefix8(path,input8.product_root))return 0;
  const char *suffix=path+length8(input8.product_root);
  const char *kind=prefix8(suffix,"/.Engacer/Temp")?"Temp/":

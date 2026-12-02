@@ -27,8 +27,8 @@ static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_re
   error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,temporary,assembly,compat);
   if(error==5&&setup_scope_active1412()&&!compat){
    char drive[256];
-   copy8(drive,temporary,sizeof(drive));
-   error=path_append143(drive,"/SetupDrive",sizeof(drive));
+   setup_stage_root1412(drive);
+   error=path_append143(drive,"/Drive",sizeof(drive));
    if(error)return -(int64_t)error;
    /* Unsupported absolute C: destinations in a reviewed setup resolve to
     * its owner's private scratch drive. Normal app path grants still apply. */

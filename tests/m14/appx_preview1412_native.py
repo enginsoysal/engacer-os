@@ -909,25 +909,26 @@ def main():
                     if args.original_setup_install_probe:
                         report["original_setup_install_changed_app_inventory"] = bundle_after != bundle_before
                     if args.original_setup_staged_probe:
-                        stage = "/SetupDrive/7-Zip/" if args.original_setup_private_drive else "/OriginalSetup/"
+                        stage = "/Drive/7-Zip/" if args.original_setup_private_drive else "/OriginalSetup/"
+                        prefix = "/.Engacer/Setup/" if args.original_setup_private_drive else "/.Engacer/Temp/"
                         report["original_setup_staged_files"] = {
                             path.split(stage, 1)[1]: {"bytes": info["size"], "crc32": f"{info['crc']:08x}"}
                             for path, info in bundle_after.items()
-                            if path.startswith(root + "/.Engacer/Temp/") and stage in path and info["kind"] == 1}
+                            if path.startswith(root + prefix) and stage in path and info["kind"] == 1}
                         if args.original_setup_private_drive:
                             assert report["original_setup_install_terminal"] == "M8_JOB_DONE code=0x0000000000000000"
                             assert {"7z.exe", "7zFM.exe", "7z.dll", "Uninstall.exe"} <= report["original_setup_staged_files"].keys()
                             report["original_setup_default_destination_redirected_to_own_private_drive"] = True
                         registry_root = root + "/.Engacer/Registry/"
-                        setup_registry = registry_root + "Setup/"
+                        setup_root = root + "/.Engacer/Setup/"
                         before_registry = {path: info for path, info in bundle_before.items()
-                                           if path.startswith(registry_root) and not path.startswith(setup_registry)}
+                                           if path.startswith(registry_root)}
                         after_registry = {path: info for path, info in bundle_after.items()
-                                          if path.startswith(registry_root) and not path.startswith(setup_registry)
-                                          and path != setup_registry.removesuffix("/")}
+                                          if path.startswith(registry_root)}
                         assert after_registry == before_registry
                         report["original_setup_private_registry_records"] = sum(
-                            path.startswith(setup_registry) and info["kind"] == 1 for path, info in bundle_after.items())
+                            path.startswith(setup_root) and "/Registry/" in path[len(setup_root):]
+                            and info["kind"] == 1 for path, info in bundle_after.items())
                         report["original_setup_preserved_installed_app_registry"] = True
                     if not args.original_setup_install_probe:
                         assert bundle_after == bundle_before
