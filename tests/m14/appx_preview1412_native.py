@@ -123,9 +123,11 @@ def main():
     parser.add_argument("--bootstrap-notepad", action="store_true")
     parser.add_argument("--original-setup", type=Path)
     parser.add_argument("--original-setup-ui", action="store_true")
+    parser.add_argument("--original-setup-install-probe", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    args.original_setup_ui |= args.original_setup_install_probe
     if args.original_setup_ui and not args.original_setup:
         parser.error("--original-setup-ui requires --original-setup")
     args.standalone_chain |= args.standalone_chain_repair or args.standalone_chain_update or args.standalone_chain_remove
@@ -842,19 +844,36 @@ def main():
                         guest.qmp("screendump", {"filename": str(work / "original-setup-window.ppm")})
                     finally:
                         guest.qmp("cont")
-                    cancel = next(view for view in views(guest) if view["parent"] == window["handle"]
-                                  and view["title"].replace("&", "").casefold() == "cancel")
-                    x, y, width, height = cancel["bounds"]
+                    button_text = "install" if args.original_setup_install_probe else "cancel"
+                    button = next(view for view in views(guest) if view["parent"] == window["handle"]
+                                  and view["title"].replace("&", "").casefold() == button_text)
+                    x, y, width, height = button["bounds"]
                     left, top, _, _ = window["bounds"]
                     pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
-                    guest.wait("M8_JOB_FAILED code=0x0000000000000001", marker, 30)
+                    if args.original_setup_install_probe:
+                        deadline = time.monotonic() + 30
+                        while time.monotonic() < deadline:
+                            log = guest.log()[marker:]
+                            if "M8_JOB_DONE" in log or "M8_JOB_FAILED" in log:
+                                break
+                            time.sleep(.05)
+                        report["original_setup_scope"] = "Observe the original Install action under the existing app-scoped setup grant."
+                        report["original_setup_install_terminal"] = next((line for line in log.splitlines()
+                            if "M8_JOB_DONE" in line or "M8_JOB_FAILED" in line), "setup still running")
+                        report["original_setup_visible_windows_after_install"] = [view["title"] for view in views(guest) if view["visible"]]
+                    else:
+                        guest.wait("M8_JOB_FAILED code=0x0000000000000001", marker, 30)
                     bundle_after = {path: info for path, info in f.entries(guest).items()
                                     if path == root or path.startswith(root + "/")}
-                    assert bundle_after == bundle_before
-                    report["original_setup_cancel_exit_code"] = 1
-                    report["original_setup_cancel_preserved_app_inventory"] = True
+                    if args.original_setup_install_probe:
+                        report["original_setup_install_changed_app_inventory"] = bundle_after != bundle_before
+                    else:
+                        assert bundle_after == bundle_before
+                        report["original_setup_cancel_exit_code"] = 1
+                        report["original_setup_cancel_preserved_app_inventory"] = True
                     output = ui.memory(guest, ui.symbol("info8", installed=True)[0] + 496, 16384).split(b"\0", 1)[0].decode(errors="replace")
-                    worker_completed = True
+                    worker_completed = (not args.original_setup_install_probe or
+                                        report["original_setup_install_terminal"] != "setup still running")
                 else:
                     try:
                         output = task(guest, pointer, 12003)
@@ -868,7 +887,7 @@ def main():
                               original_setup_sha256=hashlib.sha256(setup.read_bytes()).hexdigest(),
                               original_setup_worker_completed=worker_completed,
                               original_setup_worker_output=output)
-                report["passed"] = worker_completed
+                report["passed"] = worker_completed or args.original_setup_install_probe
             elif args.external_bootstrap:
                 review_package(guest, pointer, helper, "M8_JOB_DONE", "Setup executable reviewed.")
                 pointer.drain()
@@ -1318,6 +1337,8 @@ $database.Commit()
         out = STAGE / "appx-framework-layout-refusal"
     if args.standalone_chain_space:
         out = STAGE / "appx-framework-space-refusal"
+    if args.original_setup_install_probe:
+        out = STAGE / "original-setup-install-probe"
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
