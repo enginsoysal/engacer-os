@@ -417,7 +417,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  if(app->msi147.ready&&info->state!=1&&info->command!=W8_RUN&&info->command!=W8_INSPECT){char summary[128],number[32];decimal(number,app->msi147.files);copy(summary,number,sizeof(summary));append(summary," files  /  ",sizeof(summary));decimal(number,(app->msi147.total_bytes+1023)/1024);append(summary,number,sizeof(summary));append(summary," KiB installed size",sizeof(summary));ui73_fit(x,y+374,width,summary,1,ink());}
  if(w->bounds.height>600&&info->output[0]&&(app->entered||info->command==W8_RUN||info->command==W8_INSPECT)){
   int top=y+(info->command==W8_RUN||info->command==W8_INSPECT?382:442);unsigned rows=(unsigned)(w->bounds.y+w->bounds.height-80-top)/24;
-  text(x,top-28,info->command==W8_INSPECT?"File check details - application not started":info->command==W8_RUN?"Output from the original Windows program":"Installer details",1,ink());
+  text(x,top-28,app->maintenance_target1412.bootstrap&&info->command==W8_PREVIEW?"Setup MSI options and installer details":info->command==W8_INSPECT?"File check details - application not started":info->command==W8_RUN?"Output from the original Windows program":"Installer details",1,ink());
   app->source_crc=page74(x,top,(unsigned)width,rows,info->output,app->offset);
   button(token,x,w->bounds.y+w->bounds.height-57,140,"Previous",OUTPUT_PREV8,0);button(token,x+154,w->bounds.y+w->bounds.height-57,140,"More output",OUTPUT_NEXT8,0);
  }
@@ -451,7 +451,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  if(command==PRODUCT_MORE147){app->offset+=8;invalidate(w->bounds);return 1;}
  if(command==BACK8){if(app->calc_error==5)app->maintenance_target1412.command=0;app->number=0;app->calc_error=0;app->offset=0;invalidate(w->bounds);return 1;}
  if(command==OUTPUT_PREV8){app->offset=0;invalidate(w->bounds);return 1;}
- if(command==OUTPUT_NEXT8){const char*source=app->calc_error?windows8_licenses:w8_current()->output;if(source[app->source_crc])app->offset=app->source_crc;invalidate(w->bounds);return 1;}
+ if(command==OUTPUT_NEXT8){const char*source=app->calc_error==1?windows8_licenses:w8_current()->output;if(source[app->source_crc])app->offset=app->source_crc;invalidate(w->bounds);return 1;}
  if(command==CANCEL8){w8_cancel();invalidate(w->bounds);return 1;}
  if(w8_pending()){notice(app,"A Windows task is already running. Wait or cancel it.");invalidate(w->bounds);return 1;}
  if(command==EXE_FINISH_REMOVE1412){
@@ -534,6 +534,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
      review->selected=1;review->waiting=1;review->job=w8_current()->job_id147;
      review->source_size=input->size;review->source_first=input->first;review->source_crc=input->crc;
      app->maintenance_target1412=ticket;
+     app->entered=1;app->offset=0;
      copy(app->path,source,sizeof(app->path));
      notice(app,"Reviewing the setup MSI for this installation.");
     }
