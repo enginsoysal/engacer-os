@@ -140,6 +140,9 @@ static int64_t process_status142(uint64_t handle,uint64_t output,unsigned requir
 static int choose_space142(void){for(unsigned n=0;n<SPACES142;++n){unsigned slot=(space_cursor142+n)%SPACES142;if(!spaces142[slot])continue;active_space142=slot;reap_threads142();if(choose_thread142()){space_cursor142=(slot+1)%SPACES142;return 1;}}active_space142=0;return 0;}
 static void finalize_group142(void){
  if(w8_pending())return;active_space142=0;if(!w8_tasks_alive()){timer_needed142=0;timer_claim142(1,0);}
+#ifdef ENGINE_M14
+ if(root_terminal142&&advance_framework_chain1412(root_info142->status))return;
+#endif
  if(root_terminal142){if(root_waiting142)copy8(root_info142->message,root_end_message142[0]?root_end_message142:"The main program and its child processes have finished.",sizeof(root_info142->message));root_info142->state=root_terminal142;serial_text(root_info142->status?"M8_JOB_FAILED code=":"M8_JOB_DONE code=");serial_hex(root_info142->status);serial_text("\n");++root_info142->revision;root_terminal142=0;}
 }
 static void end_space142(unsigned slot,unsigned code){
@@ -630,6 +633,9 @@ unsigned w8_start_patch_apply1412(const char *source,const w8_install_target1412
 }
 #endif
 void w8_cancel(void){
+#ifdef ENGINE_M14
+ cancel_framework_chain1412();
+#endif
  if(!w8_pending())return;unsigned cleanup_failed=0,kept=0,damaged=0;
  for(unsigned slot=0;slot<SPACES142;++slot)if(foreground_space1411(slot)){active_space142=slot;cancel8=1;info8.state=3;info8.status=1223;unsigned cleanup=rollback8();if(cleanup==2)kept=1;else if(cleanup==3)damaged=1;else if(cleanup)cleanup_failed=1;end_space142(slot,1223);}
  active_space142=0;root_terminal142=3;root_info142->state=3;root_info142->status=1;copy8(root_info142->message,damaged?"Cancelled. A recovery record needs inspection. Files were kept.":kept?"Cancelled. Its transaction was kept; choose Recover / remove.":cleanup_failed?"Cancelled. Disk cleanup was interrupted; use Recover / remove.":"Operation cancelled. Uncommitted file writes were discarded.",sizeof(root_info142->message));++root_info142->revision;root_terminal142=0;if(!w8_tasks_alive()){timer_needed142=0;timer_claim142(1,0);}

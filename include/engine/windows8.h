@@ -159,6 +159,8 @@ typedef struct {
  char properties[512];
 } w8_bootstrap_msi1412;
 unsigned w8_has_framework_review1412(unsigned);
+unsigned w8_start_framework_chain1412(unsigned,const char*,const char*,const uint8_t[32],
+                                      const w8_install_target1412*);
 unsigned w8_start_setup1412(const char*,const uint8_t[32],const w8_install_target1412*);
 unsigned w8_start_bootstrap_review1412(const char*,const char*,w8_install_target1412*,char[256]);
 unsigned w8_start_bootstrap_install1412(const char*,const uint8_t[32],const w8_install_target1412*);
