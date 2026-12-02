@@ -100,7 +100,12 @@ def main():
   if len(sys.argv)>1:
    package=Path(sys.argv[1]);raw=package.read_bytes();data=c.create_string_buffer(raw)
    lib.open147(data,len(raw));assert lib.set147(b'ALLUSERS',b'1')==0 and lib.set147(b'Privileged',b'1')==0
-   assert lib.registry_search147(0)==0
+   bucket='private-x86'
+   seed('LM32',r'Software\7-Zip','Path','parent install path',winreg.REG_SZ)
+   assert lib.registry_search147(1,1)==0
+   assert lib.get147(b'INSTALLDIR')==b'parent install path'
+   assert lib.set147(b'INSTALLDIR',b'')==0
+   assert lib.registry_search147(1,0)==0 and not lib.get147(b'INSTALLDIR')
    lib.cost147(b'C:\Users\Owner')
    assert lib.selected147()>0 and not handles
    lib.close147();assert not live
@@ -109,8 +114,8 @@ def main():
   for index,package in enumerate(packages):
    bucket='case'+str(index);raw=package.read_bytes();data=c.create_string_buffer(raw);lib.open147(data,len(raw));assert lib.set147(b'ALLUSERS',b'1')==0 and lib.set147(b'Privileged',b'1')==0
    if index==1:seed('LM64',r'Software\Notepad++\Lang','active','french',winreg.REG_SZ)
-   assert lib.registry_search147(0)==0;assert not lib.get147(b'NPP_LANG');checks+=2
-   assert lib.registry_search147(1)==0;assert (lib.get147(b'NPP_LANG')or b'')==(b'french'if index else b'');lib.cost147(b'C:\\Users\\Owner');checks+=2
+   assert lib.registry_search147(0,1)==0;assert not lib.get147(b'NPP_LANG');checks+=2
+   assert lib.registry_search147(1,1)==0;assert (lib.get147(b'NPP_LANG')or b'')==(b'french'if index else b'');lib.cost147(b'C:\\Users\\Owner');checks+=2
    if index==0:seed('CU',r'Software\7-Zip','Path','old private path',winreg.REG_SZ);seed('CU',r'Software\7-Zip','Path64',0x123456789abcdef0,winreg.REG_QWORD);seed('CU',r'Software\7-Zip','User preference','keep me',winreg.REG_SZ)
    status=lib.registry_snapshot147();assert status==0,(package.name,status,state['error']);assert not handles;checks+=2
    n=lib.registry_bytes147();journal=c.string_at(lib.registry_data147(),n);assert journal[72:104]==hashlib.sha256(journal[:72]+bytes(32)+journal[104:]).digest();records=[];at=1024
