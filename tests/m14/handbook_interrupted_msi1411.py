@@ -14,16 +14,20 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(11, 12), default=11)
+    parser.add_argument("--image-revision", choices=("stage12private",))
     parser.add_argument("--with-neighbor", action="store_true",
                         help="Reuse a same-build A/B lifecycle disk with only app B installed")
     args = parser.parse_args()
     number = args.stage
-    image = f"EngacerOS-M14STAGE{number}"
+    if args.image_revision and number != 12:
+        parser.error("--image-revision requires --stage 12")
+    revision = args.image_revision or f"stage{number}"
+    image = "EngacerOS-M14" + revision.upper()
     replay7.REPLACEMENTS.append(("EngacerOS-M14STAGE2", image))
     sys.meta_path.insert(0, replay7.ReplayLoader())
     from apps_native2 import c, clone, t, ui, task
 
-    stage = ROOT / f"build/m14-native/stage{number}"
+    stage = ROOT / f"build/m14-native/{revision}"
     target = stage / "handbook-interrupted-msi-captures"
     if args.with_neighbor:
         target = stage / "interrupted-msi-with-neighbor"
@@ -36,12 +40,13 @@ def main():
         accepted = json.loads((ROOT / "evidence/M14/11/acceptance-results.json").read_bytes())
         assert baseline["build_id"] == accepted["build_id"]
         assert baseline["iso_sha256"] == accepted["iso_sha256"]
-    source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-stage{number}-compact"
+    source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     neighbor = None
     if args.with_neighbor:
         from private1410_native import B
-        lifecycle = json.loads((stage / "app-lifecycle/results.json").read_bytes())
+        lifecycle_dir = "interrupted-maintenance" if args.image_revision else "app-lifecycle"
+        lifecycle = json.loads((stage / lifecycle_dir / "results.json").read_bytes())
         assert lifecycle["passed"] and lifecycle["build_id"] == manifest["build_id"]
         source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m14{number}-lifecycle"
                   / lifecycle["owned_fixture"] / "owned.img")
