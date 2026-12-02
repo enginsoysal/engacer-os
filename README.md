@@ -5,16 +5,16 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
-**Current native release [M14.12 / 0.14.12](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 app bundles keep their own DLLs, registry and setup sources. The QEMU lifecycle test interrupted an update of app A and verified that a migrated app B still ran after the update, repair and removal of A.
+**Current native release [M14.12 revision 2](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r2).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 app bundles keep their own DLLs, registry and setup sources. The QEMU lifecycle test interrupted an update of app A and verified that a migrated app B still ran after the update, repair and removal of A.
 
 - [Install and restart in VMware](docs/handbook/install-m1410.md)
 - [Install and manage Windows apps and dependencies](docs/handbook/windows-dependencies-m1412.md)
-- [Release scope and limits](docs/releases/m1412-v0.14.12.md)
+- [Release scope and limits](docs/releases/m1412-v0.14.12-r2.md)
 - [Documentation and downloads](https://engaceros.brixcanvas.com/blog/downloads)
 
 ## Native qualification
 
-[Native acceptance](evidence/M14/12/acceptance-results.json), [interrupted two-app lifecycle](evidence/M14/12/qemu-release-ab-lifecycle.json) and [publication readback](evidence/M14/12/publication-results.json) record the tested build and scope. Physical USB boot and Secure Boot have no qualification for this release.
+[Native acceptance](evidence/M14/12/final-candidate/qemu-boot.json), [interrupted two-app lifecycle](evidence/M14/12/final-candidate/qemu-ab-lifecycle.json) and [publication readback](evidence/M14/12/final-candidate/github-release-readback.json) record the tested build and scope. Physical USB boot and Secure Boot have no qualification for this release.
 
 The [M14.12 milestone](docs/milestones/m14-12.md) tracks remaining work. See the [app environment architecture](docs/architecture/windows-app-environments.md) and [ordered M14 program](docs/milestones/m14-consolidated.md) for the broader Windows compatibility scope.
 

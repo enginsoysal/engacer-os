@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "url": "https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r2",
+  "source_commit": "48e82b3c909d4252483eacaffe61995eeaf6ded5",
+  "assets": {
+    "EngacerOS-M14STAGE12FINAL-VMware.zip": {
+      "sha256": "713629ec8d75ca7de0c79b63d2b883b8b1d838266011f2080cfead12b9ee10b7",
+      "bytes": 12747374
+    },
+    "EngacerOS-M14STAGE12FINAL.iso": {
+      "sha256": "82d6be7695edf533651b813a0a057cc26aa75c83cdd10c4cace36cffcbbea9a6",
+      "bytes": 76503040
+    },
+    "m14stage12final-build-manifest.json": {
+      "sha256": "81304592ed27034ce13c8882f54577addf1d427961812b286f9dfa9d498d9a88",
+      "bytes": 111986
+    },
+    "M14STAGE12FINAL-release-SHA256SUMS.txt": {
+      "sha256": "64f25b59aa4882fa58272376d417cf18380d9e4176a832f7d3e41e1c52fbba47",
+      "bytes": 405
+    },
+    "m14stage12final-starter-manifest.json": {
+      "sha256": "063fa0743360efd2c485ec2f3c731a54df19ed050199497d5061f0e279a3b3ba",
+      "bytes": 671
+    },
+    "qemu-ab-lifecycle.json": {
+      "sha256": "64d7d83cec0e70285967b8b91605a9107603b0016800336b1a64aeb08f5bc13e",
+      "bytes": 3329
+    },
+    "qemu-boot.json": {
+      "sha256": "7b24b1e3b4d40b5b7137c244bc92fbcab91002d7aac0e498c6368f10ee3909f9",
+      "bytes": 1032
+    },
+    "qemu-exe-cancel.json": {
+      "sha256": "1573517ca215897c2de2a49a45f2f68c9c4766e8950e39c6af391e9ee0bfadd4",
+      "bytes": 415
+    },
+    "qemu-exe-restart.json": {
+      "sha256": "a3c8bf23c2d2d61c091c5b4852c92465eb081dc5002d9ff8c8df24cbe06c9378",
+      "bytes": 398
+    },
+    "qemu-framework-chain-rollback.json": {
+      "sha256": "f35c3c947ff6b9e7a383128038de6e6852e8ea078a2ad61c326fb1a65fae6a7e",
+      "bytes": 4465
+    },
+    "vmware.json": {
+      "sha256": "c92be50b7862b895861256b96820937f4af89548c68ee2733bef6df8e89db275",
+      "bytes": 2084
+    }
+  }
+}

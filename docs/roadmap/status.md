@@ -1,6 +1,6 @@
 # Current status
 
-**Current native release [M14.12 / 0.14.12](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12).** The standard ISO passed installation and two disk-only starts in QEMU and VMware. The qualified Windows x64 scope includes standalone EXE setup and recovery, private storage, and migration and repair under an explicit app owner. [Native acceptance](../../evidence/M14/12/acceptance-results.json) and [Windows app guide](../handbook/windows-dependencies-m1412.md).
+**Current native release [M14.12 revision 2](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r2).** The standard ISO passed installation and two disk-only starts in QEMU and VMware. The qualified Windows x64 scope includes standalone EXE setup and recovery, private storage, and migration and repair under an explicit app owner. [Native acceptance](../../evidence/M14/12/final-candidate/qemu-ab-lifecycle.json) and [Windows app guide](../handbook/windows-dependencies-m1412.md).
 
 The [M14.12 milestone](../milestones/m14-12.md) tracks the full scope and evidence. Public website readback is tracked separately.
 
