@@ -58,7 +58,7 @@ typedef struct {
  unsigned count,cancel,created_root,current,cursor,object;
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
- unsigned app_admission1410,dependency_resolution1412;
+ unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412;
  unsigned compat_x86,compat_error,compat_filter,compat_exception;
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
@@ -307,6 +307,11 @@ static unsigned string8(uint64_t va,char*out,unsigned cap){for(unsigned i=0;i<ca
 #ifdef ENGINE_M14
 static void protected_hash143(const char*,char*);
 static unsigned protected_prepare143(const char*);
+#endif
+#ifdef ENGINE_M14
+static unsigned bootstrap_file_grant1412(const char *path){
+ return spaces142[active_space142]->bootstrap_source1412&&equal8(path,input8.source);
+}
 #endif
 #include "path-access147.inc"
 #ifdef ENGINE_M14

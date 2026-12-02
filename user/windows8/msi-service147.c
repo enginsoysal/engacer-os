@@ -610,6 +610,26 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  progress8(100,message);
  return 0;
 }
+static unsigned bootstrap_properties1412(msip_session147 *properties){
+ if(!equal8(job8->arguments,W8_BOOTSTRAP_ARGS1412))return 0;
+ const char *entry=job8->arguments+sizeof(W8_BOOTSTRAP_ARGS1412);
+ for(;*entry;entry+=len8(entry)+1){
+  const char *install_level="INSTALLLEVEL=",*reboot="REBOOT=ReallySuppress";
+  unsigned length=len8(entry);
+  if(equal8(entry,reboot)){
+   if(msip_set147(properties,"REBOOT","ReallySuppress"))return 87;
+  }else if(length>13&&!memcmp(entry,install_level,13)){
+   unsigned value=0;
+   for(unsigned i=13;i<length;++i){
+    unsigned digit=(uint8_t)entry[i]-'0';
+    if(digit>9||value>(32767u-digit)/10)return 87;
+    value=value*10+digit;
+   }
+   if(msip_set147(properties,"INSTALLLEVEL",entry+13))return 87;
+  }else return 50;
+ }
+ return 0;
+}
 __declspec(dllexport) unsigned EngacerMsiRun147(void){
  if(job8->magic!=W8_MAGIC)exit8(87);
  if(job8->command==W8_RUN){
@@ -720,6 +740,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  else{
   if(msip_set147(&p->properties,"Privileged","1"))fail8("The MSI privilege property exceeds its bound.");
   if(equal8(msip_get147(&p->properties,"ALLUSERS"),"2")&&msip_set147(&p->properties,"ALLUSERS","1"))fail8("The MSI installation-context property exceeds its bound.");
+  if(bootstrap_properties1412(&p->properties))fail8("A setup MSI property is unsupported or invalid.");
   if(msireg_appsearch147(p))fail8("The MSI registry search is outside the supported profile. No installation was started.");
  }
  msia_cost147(p,user);

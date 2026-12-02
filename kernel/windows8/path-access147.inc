@@ -61,6 +61,7 @@ static unsigned path8(const char*p,unsigned write){
  for(unsigned i=1;p[i];++i){if((uint8_t)p[i]<32||p[i]=='\\')return 0;if(p[i]=='/'){if(!component)return 0;component=0;}else{if(++component>63)return 0;if(p[i]=='.'&&(p[i+1]=='/'||!p[i+1])&&(i==1||p[i-1]=='/'||(p[i-1]=='.'&&(i==2||p[i-2]=='/'))))return 0;}}
  if(!component)return 0;
 #ifdef ENGINE_M14
+ if(!write&&bootstrap_file_grant1412(p))return 1;
  if(bundle_control_path1410(p))return app_work_grant1411(p);
  if(bundle_installer_path1412(p)&&!installer_authority147()&&
     input8.command!=W8_REPAIR1410&&input8.command!=W8_UPDATE1410)return 0;

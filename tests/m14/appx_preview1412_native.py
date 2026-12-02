@@ -453,7 +453,24 @@ def main():
             entries = select_bundle(guest, pointer, root)
             assert record_path in entries
             assert "saved MSI request" in f.app(guest)["notice"]
-        report.update(native_msiexec_request_kept_owner_and_generation=True,
+            before = f.entries(guest)
+            task(guest, pointer, 12312)
+            assert f.entries(guest) == before
+            pointer.desktop(12001, True)
+            assert f.entries(guest) == before
+            task(guest, pointer, 12003, timeout=600)
+            child_code = "{23170F69-40C1-2702-2606-000001000000}"
+            child = root + "/Dependencies/" + child_code
+            after = f.entries(guest)
+            assert child + "/product.bin" in after
+            assert child + "/7z.exe" in after
+            assert "/Applications/Windows/" + child_code + "/product.bin" not in after
+        child_journal = ui.s.s.document(disk, child + "/product.bin", 512 * 1024)
+        assert struct.unpack_from("<Q", child_journal, 920)[0] == generation
+        assert child_journal[928:966].decode() == root.rsplit("/", 1)[-1]
+        assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msi", 16 * 1024 * 1024) == msi.read_bytes()
+        report.update(confirmed_bootstrap_msi_installed_only_for_requesting_app=True,
+                      native_msiexec_request_kept_owner_and_generation=True,
                       refused_foreign_source=True, saved_request_seen_after_disk_only_restart=True)
     if args.repair and not args.remove:
         assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native

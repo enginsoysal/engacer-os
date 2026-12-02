@@ -27,6 +27,9 @@ static void copy8(char *out,const char *in,unsigned cap){
 static void protected_hash143(const char *text,char *out){
  (void)text;memset(out,'0',32);out[32]=0;
 }
+#ifdef ENGINE_M14
+static unsigned bootstrap_file_grant1412(const char *path){(void)path;return 0;}
+#endif
 #include "../../kernel/windows8/path-access147.inc"
 
 int main(void){

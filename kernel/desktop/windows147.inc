@@ -1,7 +1,7 @@
 #include <engine/winexe148.h>
 /* Native frontend for the bounded original Windows-console compatibility profile. */
 #define PRODUCT_ROOT8 "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
-enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306,CONTEXT_DEPENDENCY1412=12307,RESOLVE_DEPENDENCY1412=12308,DOWNLOAD_DEPENDENCY1412=12309,EXE_FINISH_REMOVE1412=12310,APPLY_MSP1412=12311};
+enum {PREVIEW8=12000,INSTALL8,REMOVE8,CONFIRM8,BACK8,INFO8,ZIP8,EXTRACT8,CANCEL8,OUTPUT_PREV8,OUTPUT_NEXT8,LICENSE8,INSPECT141,CHOOSE_MSI147,DETAILS_MSI147,GUI144=12100,PRODUCT_ROW147=12200,PRODUCTS147=12208,PRODUCT_MORE147=12209,RUN_PRODUCT1410=12301,REPAIR_PRODUCT1410=12302,UPDATE_PRODUCT1410=12303,ADD_DEPENDENCY1412=12304,VIEW_DEPENDENCIES1412=12305,ADVANCED_INSTALL1412=12306,CONTEXT_DEPENDENCY1412=12307,RESOLVE_DEPENDENCY1412=12308,DOWNLOAD_DEPENDENCY1412=12309,EXE_FINISH_REMOVE1412=12310,APPLY_MSP1412=12311,REVIEW_BOOTSTRAP1412=12312};
 extern const char windows8_licenses[];
 static unsigned installed8(void){
  static uint64_t generation=UINT64_MAX;static unsigned valid;
@@ -236,6 +236,9 @@ static void review_capture147(application*a,const w8_info*i){
  }
  if(i->state==2&&!i->status&&!i->code[0]&&!ui12_file_natural(ui12_file_extension(file_basename11(a->path)),"exe")){notice(a,i->message);return;}
  if(i->state!=2||i->status||!review_source147(a)||!win_product_make147(r->root,sizeof(r->root),i->code)){notice(a,"The installer could not be reviewed, or changed during review. No installation was started.");return;}
+ if(a->maintenance_target1412.bootstrap&&memcmp(i->source_sha147,a->maintenance_target1412.source_digest,32)){
+  notice(a,"The saved setup MSI changed during review.");return;
+ }
  unsigned nonzero=0;for(unsigned k=0;k<32;++k)nonzero|=i->source_sha147[k];if(!nonzero){notice(a,"The review did not return a verified source digest. No installation was started.");return;}
  memcpy(r->digest,i->source_sha147,32);r->profile=i->profile147;r->files=i->files;r->total_bytes=i->total_bytes;
  r->registry=i->registry147;r->shortcuts=i->shortcuts147;r->features=i->features147;
@@ -357,6 +360,10 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   if(entry(cached))button(token,x,y+246,190,component?"Repair dependency":"Repair app",REPAIR_PRODUCT1410,0);
  }
  if(info->state!=1&&installed&&!component&&app->msi147.selected==2){
+  char bootstrap_record[256];
+  copy(bootstrap_record,selected_root147(app),sizeof(bootstrap_record));
+  append(bootstrap_record,W8_BOOTSTRAP_RECORD1412,sizeof(bootstrap_record));
+  if(entry(bootstrap_record))button(token,x+625,y+246,190,"Review setup MSI",REVIEW_BOOTSTRAP1412,0);
   w8_dependency_request1412 request;
   unsigned assistance=saved_dependency1412(app,&request)&&request.machine==0x8664;
   button(token,x+416,y+246,170,assistance?"Resolve dependency":"Add dependency",
@@ -408,7 +415,7 @@ static void sample_name8(char*out,const char*base,unsigned number,const char*ext
  copy(out,base,256);if(number){char suffix[24];decimal(suffix,number+1);append(out,"-",256);append(out,suffix,256);}append(out,extension,256);
 }
 static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,unsigned command){
- (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&command!=RESOLVE_DEPENDENCY1412&&command!=DOWNLOAD_DEPENDENCY1412&&command!=EXE_FINISH_REMOVE1412&&command!=APPLY_MSP1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
+ (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&command!=RESOLVE_DEPENDENCY1412&&command!=DOWNLOAD_DEPENDENCY1412&&command!=EXE_FINISH_REMOVE1412&&command!=APPLY_MSP1412&&command!=REVIEW_BOOTSTRAP1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)))return 0;
  if(command==12300){app->maintenance_target1412.command=0;if(!exe_front_select148(app))notice(app,"This EXE record needs inspection. No operation started.");invalidate(w->bounds);return 1;}
  if(command==DETAILS_MSI147){app->entered^=1;invalidate(w->bounds);return 1;}
  if(command==LICENSE8){app->calc_error=1;app->offset=0;invalidate(w->bounds);return 1;}
@@ -498,6 +505,31 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   }
   invalidate(w->bounds);return 1;
  }
+ if(command==REVIEW_BOOTSTRAP1412){
+  if(app->msi147.selected==2&&product_state147(app,0)){
+   char user[256],source[256];
+   root_path(user,"");
+   unsigned length_user=length(user);
+   if(length_user&&user[length_user-1]=='/')user[length_user-1]=0;
+   w8_install_target1412 ticket;
+   if(w8_start_bootstrap_review1412(selected_root147(app),user,&ticket,source))
+    notice(app,"The saved setup MSI is missing or changed.");
+   else{
+    const v6_entry *input=entry(source);
+    if(!input){w8_cancel();notice(app,"The saved setup MSI is missing.");}
+    else{
+     win_review147 *review=&app->msi147;
+     memset(review,0,sizeof(*review));
+     review->selected=1;review->waiting=1;review->job=w8_current()->job_id147;
+     review->source_size=input->size;review->source_first=input->first;review->source_crc=input->crc;
+     app->maintenance_target1412=ticket;
+     copy(app->path,source,sizeof(app->path));
+     notice(app,"Reviewing the setup MSI for this installation.");
+    }
+   }
+  }
+  invalidate(w->bounds);return 1;
+ }
  if(command==ADD_DEPENDENCY1412||command==RESOLVE_DEPENDENCY1412){
   if(app->msi147.selected==2&&product_state147(app,0)){
    w8_dependency_request1412 request={0};
@@ -575,12 +607,19 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   if(job==W8_PREVIEW){win_review147*r=&app->msi147;const v6_entry*e=entry(source);r->ready=r->waiting=0;
    if(!e||e->kind!=1){notice(app,"Choose an available installer file first.");invalidate(w->bounds);return 1;}
    r->source_size=e->size;r->source_first=e->first;r->source_crc=e->crc;
-   result=w8_start(job,source,PRODUCT_ROOT8,user,arguments);if(!result){r->waiting=1;r->job=w8_current()->job_id147;}
+   if(app->maintenance_target1412.bootstrap){
+    char request[256];
+    result=w8_start_bootstrap_review1412(app->maintenance_target1412.root,user,&app->maintenance_target1412,request);
+    if(!result&&!equal(request,source)){w8_cancel();result=V6_NOTFOUND;}
+   }else result=w8_start(job,source,PRODUCT_ROOT8,user,arguments);
+   if(!result){r->waiting=1;r->job=w8_current()->job_id147;}
   }else if(job==W8_INSTALL&&app->msi147.selected){
    if(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412))){notice(app,"The reviewed installer is unavailable or changed. Review it again.");invalidate(w->bounds);return 1;}
    if(dependency_review1412(app)){
     if(app->msi147.profile&(W8_PROFILE_EXE148|W8_PROFILE_APPX1412)){notice(app,"Choose a supported x64 MSI for this dependency.");invalidate(w->bounds);return 1;}
-    result=w8_start_component1412(source,app->msi147.code,user,app->msi147.digest,&app->maintenance_target1412);
+    result=app->maintenance_target1412.bootstrap?
+       w8_start_bootstrap_install1412(app->msi147.code,app->msi147.digest,&app->maintenance_target1412):
+       w8_start_component1412(source,app->msi147.code,user,app->msi147.digest,&app->maintenance_target1412);
    }else result=w8_start_reviewed147(job,source,app->msi147.root,user,arguments,app->msi147.digest);
   }else if(job==W8_UPDATE1410){
    if(!update_ready1410(app)){notice(app,"Review the available newer installer again.");invalidate(w->bounds);return 1;}

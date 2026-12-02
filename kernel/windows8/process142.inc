@@ -469,6 +469,48 @@ unsigned w8_start_reviewed147(unsigned command,const char *source,const char *ro
  return w8_start_reviewed_root147(command,source,root,user,arguments,digest,0);
 }
 #ifdef ENGINE_M14
+static unsigned bootstrap_job1412(const w8_bootstrap_msi1412 *record){
+ spaces142[0]->bootstrap_source1412=1;
+ memcpy(input8.arguments,W8_BOOTSTRAP_ARGS1412,sizeof(W8_BOOTSTRAP_ARGS1412));
+ memcpy(input8.arguments+sizeof(W8_BOOTSTRAP_ARGS1412),record->properties,record->property_bytes);
+ if(user8(W8_MAILBOX+offsetof(w8_mailbox,arguments),input8.arguments,sizeof(input8.arguments),1)){
+  w8_cancel();return V6_INVALID;
+ }
+ return V6_OK;
+}
+unsigned w8_start_bootstrap_review1412(const char *root,const char *user,
+                                        w8_install_target1412 *ticket,char source[256]){
+ w8_bootstrap_msi1412 record;
+ unsigned status=w8_saved_bootstrap1412(root,user,&record);
+ if(status)return status;
+ char owner[256];
+ copy8(owner,root,sizeof(owner));
+ status=w8_capture_install_target1412(W8_INSTALL,owner,user,ticket);
+ if(status)return status;
+ if(record.generation!=ticket->generation)return V6_NOTFOUND;
+ status=w8_start(W8_PREVIEW,record.source,owner,user,"");
+ if(!status)status=bootstrap_job1412(&record);
+ if(status)return status;
+ ticket->bootstrap=1;
+ memcpy(ticket->source_digest,record.digest,32);
+ copy8(source,record.source,256);
+ return V6_OK;
+}
+unsigned w8_start_bootstrap_install1412(const char *code,const uint8_t digest[32],
+                                         const w8_install_target1412 *ticket){
+ if(!ticket||!ticket->bootstrap||!digest||memcmp(ticket->source_digest,digest,32)||
+    !w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
+ w8_bootstrap_msi1412 record;
+ unsigned status=w8_saved_bootstrap1412(ticket->root,ticket->user,&record);
+ if(status||record.generation!=ticket->generation||memcmp(record.digest,digest,32))return V6_NOTFOUND;
+ for(unsigned i=1;i<SPACES142;++i)
+  if(spaces142[i]&&prefix8(spaces142[i]->input.product_root,ticket->root))return V6_BUSY;
+ char root[256];
+ if(!win_component_make1412(root,sizeof(root),ticket->root+sizeof(WIN_PRODUCT_BASE147)-1,code))
+  return V6_INVALID;
+ status=w8_start_reviewed_root147(W8_INSTALL,record.source,root,ticket->user,"",digest,1);
+ return status?status:bootstrap_job1412(&record);
+}
 unsigned w8_start_component1412(const char *source,const char *code,const char *user,
                                 const uint8_t digest[32],const w8_install_target1412 *target){
  if(!target||!w8_install_target_current1412(W8_INSTALL,target->root,user,target)||
