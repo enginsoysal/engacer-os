@@ -92,5 +92,12 @@
     "rounded_source_bytes": 2007040,
     "replacement_journal_limit_bytes": 524288,
     "upper_bound_bytes": 8650752
+  },
+  "msi_update_rollback_storage_bound": {
+    "scope": "Conservative upper bound for package staging and prior app-A pages at the update's atomic publication. The older active table is retained for one generation. Mapped staged extents are reused by the new table. Volume metadata is fixed and is listed separately.",
+    "previous_app_a_allocated_bytes_upper_bound": 8417280,
+    "staging_allocated_bytes_upper_bound": 8650752,
+    "combined_app_a_temporary_and_prior_pages_upper_bound": 17068032,
+    "fixed_volume_metadata_reservation_bytes": 655360
   }
 }

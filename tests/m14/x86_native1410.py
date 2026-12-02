@@ -42,26 +42,28 @@ def seed_views(volume):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--views", action="store_true")
+    parser.add_argument("--image-revision", choices=("stage10", "stage12final"), default="stage10")
     args = parser.parse_args()
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE10"),
-                             ("m14stage7", "m14stage10")]
+    revision = args.image_revision
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
+                             ("m14stage7", "m14" + revision)]
     loader = replay7.ReplayLoader()
     sys.meta_path.insert(0, loader)
     try:
         from window144_native import ui, c, f, t, clone, StoppedDisk, task
         from fixture1 import library
 
-        stage = ROOT / "build/m14-native/stage10"
+        stage = ROOT / "build/m14-native" / revision
         out = stage / "x86-native"
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         meta = json.loads(ui.manifest_path12().read_text())
         smoke = json.loads((stage / "compact/results.json").read_text())
         assert smoke["passed"] and smoke["build_id"] == meta["build_id"]
-        disk = Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage10-compact" / smoke["owned_fixture"] / "owned.img"
+        disk = Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact" / smoke["owned_fixture"] / "owned.img"
         work, disk, _ = clone(ui, disk, "m1410-native-x86")
         report = {"passed": False, "build_id": meta["build_id"], "source_commit": meta["source_commit"],
-                  "owned_fixture": work.name, "observer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+                  "iso_sha256": smoke["iso_sha256"], "owned_fixture": work.name, "observer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
 
         def start(name):
             boot = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128)

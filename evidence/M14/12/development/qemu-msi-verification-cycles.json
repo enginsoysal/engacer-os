@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "build_id": "26a69d090ca968ea4d8d02346f031098",
+  "source_commit": "77c76c54cb1f558a0f17243141ab20a2f38dfecb",
+  "owned_fixture": "cb1c244dcbba4d50aa46bec73fd5e94c",
+  "clone": {
+    "source_sha256": "5df998224edc533be73a53549ce67b79d3df341d6b3e2aefe97feab8b47433ea",
+    "clone_sha256": "5df998224edc533be73a53549ce67b79d3df341d6b3e2aefe97feab8b47433ea",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "runs": [
+    "verify-msi"
+  ],
+  "qemu_target_disk_counters": {},
+  "worker_resources": {},
+  "staged_storage_at_interruption": {},
+  "update_sha256": "367455f10b2c6dbcf13b27c58d7786e443805ab92dc3f3838947349a92804830",
+  "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+  "observer_sha256": "d959158f137dffd7ef24cf49e590111d980c3084b0646dda62ea42a5674aa579",
+  "scheduled_verification_thread_cycles": 5492747014,
+  "iso_sha256": "46e39e009b2015ff853bd3d6512d19b047037111bc4629e6ff0f0e33441eb22f",
+  "scope": "MSI finalize, from file verification through registry verification, before publication. Scheduled TSC cycles of the installer thread."
+}
