@@ -750,6 +750,18 @@ static unsigned framework_sibling_directory1412(char directory[256]){
  directory[length]=0;
  return 1;
 }
+static unsigned app_has_component_directories1412(void){
+ if(!win_product_root147(job8->product_root))return 0;
+ char directory[256];
+ service_path147(directory,"/Dependencies");
+ w8_file_info info;
+ if(stat8(directory,&info))return 0;
+ if(info.kind!=2)return 0;
+ int64_t cursor=0;
+ while((cursor=(int64_t)sys8(W8_SYS_ENUM,(uintptr_t)directory,(uintptr_t)&info,cursor,0,0))>0)
+  if(info.kind==2&&win_product_guid147(info.name,1))return 1;
+ return cursor<0;
+}
 static unsigned framework_required_by_sibling1412(const msij147 *target){
  char directory[256];
  if(!framework_sibling_directory1412(directory))return 0;
@@ -962,6 +974,10 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
    copy8(job8->message,"Installation publication needs inspection. The recovery record and your files were kept.",sizeof(job8->message));
    return status;
   }
+ }
+ if(job8->command==W8_REMOVE&&app_has_component_directories1412()){
+  copy8(job8->message,"Remove this app's private dependencies before removing the app.",sizeof(job8->message));
+  return 50;
  }
  char source_path[256];copy8(source_path,job8->source,256);msij147*recovery=job8->command==W8_REMOVE?removal_journal147(source_path):0;
  if(recovery&&msir_is_appx1412(recovery)){
