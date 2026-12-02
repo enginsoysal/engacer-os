@@ -821,7 +821,8 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   }
   if(!status&&(signed_package==2||(job8->command==W8_REPAIR1410&&signed_package==1))&&len8(identity.publisher)<sizeof(job8->publisher)){
    chain_app=!dependencies.framework&&dependencies.count&&
-    (job8->command==W8_PREVIEW||(job8->command==W8_INSTALL&&
+    (job8->command==W8_PREVIEW||job8->command==W8_REPAIR1410||job8->command==W8_UPDATE1410||
+     (job8->command==W8_INSTALL&&
                                  equal8(job8->arguments,W8_FRAMEWORK_CHAIN_APP1412)));
    planned=dependencies.framework?
     appx_plan_framework1412(source,bytes,map,map_bytes,payload,largest,&plan):
@@ -829,11 +830,16 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
               appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
    if(planned)engine_sha256(source,bytes,digest);
   }
-  if(!status&&planned&&dependencies.framework&&dependencies.count&&job8->command!=W8_PREVIEW){
+  if(!status&&planned&&dependencies.count&&
+     ((dependencies.framework&&job8->command!=W8_PREVIEW)||
+      (chain_app&&(job8->command==W8_REPAIR1410||job8->command==W8_UPDATE1410)))){
    char directory[256];
    const char *active[APPX_GRAPH_DEPTH1412]={identity.name};
    unsigned remaining=APPX_GRAPH_LIMIT1412;
-   if(!framework_sibling_directory1412(directory)||
+   unsigned have_directory=1;
+   if(dependencies.framework)have_directory=framework_sibling_directory1412(directory);
+   else service_path147(directory,"/Dependencies");
+   if(!have_directory||
       !installed_frameworks_ready1412(directory,&dependencies,active,1,&remaining)){
     status=50;
     copy8(job8->message,"Install the required matching frameworks for this app before continuing.",sizeof(job8->message));

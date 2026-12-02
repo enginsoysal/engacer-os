@@ -105,6 +105,7 @@ def main():
     parser.add_argument("--framework-review", action="store_true")
     parser.add_argument("--framework-install", action="store_true")
     parser.add_argument("--standalone-chain", action="store_true")
+    parser.add_argument("--standalone-chain-repair", action="store_true")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--interrupt-install", action="store_true")
@@ -118,6 +119,7 @@ def main():
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    args.standalone_chain |= args.standalone_chain_repair
     args.external_bootstrap |= args.bootstrap_notepad
     args.bootstrap |= args.external_bootstrap
     if args.framework_install and (not args.install or args.framework_review or args.bootstrap or
@@ -414,6 +416,27 @@ def main():
         report.update(standalone_app_and_frameworks_share_generation=True,
                       refused_launch_of_incomplete_standalone_chain=True,
                       cold_retry_finished_standalone_chain_and_app_launched=True)
+        if args.standalone_chain_repair:
+            executable = root + "/Package/Probe.exe"
+            expected = ui.s.s.document(disk, executable, 1024 * 1024)
+            framework_records = {path: ui.s.s.document(disk, path, 512 * 1024) for path in children}
+            volume = StoppedDisk(disk, library(["remove"]))
+            try:
+                assert volume.lib.v6_remove(__import__("ctypes").byref(volume.volume), executable.encode()) == 0
+            finally:
+                volume.close()
+            boot = ui.guest(work / "standalone-chain-repair", disk, media="installed",
+                            ready="M7_DESKTOP_READY", ram=128)
+            ui.s.normal_boot(boot)
+            with boot as guest:
+                pointer = open_windows_apps(guest)
+                select_bundle(guest, pointer, root)
+                pointer.desktop(12302, True)
+                task(guest, pointer, 12003, timeout=600)
+            assert ui.s.s.document(disk, executable, 1024 * 1024) == expected
+            assert all(ui.s.s.document(disk, path, 512 * 1024) == record
+                       for path, record in framework_records.items())
+            report["standalone_repair_restored_executable_and_preserved_framework_records"] = True
     if args.interrupt_install:
         recovery = ui.guest(work / "cold-interrupt-recovery", disk, media="installed",
                             ready="M7_DESKTOP_READY", ram=128)
