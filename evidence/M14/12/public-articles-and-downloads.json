@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "stage": "M14.12",
+  "checked_at": "2026-12-02T12:22:18.435389+00:00",
+  "homepage_native_save": "Saved",
+  "article_sync": "https://github.com/enginsoysal/engacer-os/actions/runs/46877679376",
+  "pages": {
+    "https://engaceros.brixcanvas.com/": {
+      "status": 200,
+      "verified_markers": [
+        "CURRENT DOWNLOAD",
+        "Download M14.12",
+        "M14.12 adds app-owned Windows x64 setup"
+      ]
+    },
+    "https://engaceros.brixcanvas.com/blog/docs-releases-m1412-v0-14-12": {
+      "status": 200,
+      "verified_markers": [
+        "Engacer OS M14.12"
+      ]
+    },
+    "https://engaceros.brixcanvas.com/blog/docs-handbook-windows-dependencies-m1412": {
+      "status": 200,
+      "verified_markers": [
+        "Install an EXE as a standalone app"
+      ]
+    },
+    "https://engaceros.brixcanvas.com/blog/documentation": {
+      "status": 200,
+      "verified_markers": [
+        "M14.12"
+      ]
+    },
+    "https://engaceros.brixcanvas.com/blog/downloads": {
+      "status": 200,
+      "verified_markers": [
+        "m1412-v0.14.12",
+        "EngacerOS-M14STAGE12.iso"
+      ]
+    }
+  }
+}
