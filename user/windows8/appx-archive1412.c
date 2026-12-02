@@ -557,7 +557,7 @@ int appx_read_framework1412(const void *data, size_t bytes, appx_identity1412 *i
            dependencies->framework;
 }
 
-static int desktop_code1412(const appx_identity1412 *identity, char code[39]) {
+int appx_identity_code1412(const appx_identity1412 *identity, char code[39]) {
     static const char hex[] = "0123456789ABCDEF";
     const char domain[] = "Engacer OS AppX application identity";
     uint8_t digest[32];
@@ -584,7 +584,7 @@ static int desktop_code1412(const appx_identity1412 *identity, char code[39]) {
 int appx_read_desktop1412(const void *data, size_t bytes, appx_desktop1412 *desktop) {
     appx_desktop1412 parsed = {0};
     if (!desktop || !read_manifest1412(data, bytes, &parsed.identity, parsed.executable, NULL) ||
-        !desktop_code1412(&parsed.identity, parsed.code)) return 0;
+        !appx_identity_code1412(&parsed.identity, parsed.code)) return 0;
     *desktop = parsed;
     return 1;
 }
@@ -740,7 +740,7 @@ static int appx_plan1412(const void *data, size_t bytes,
     }
     if (framework) {
         parsed.desktop.identity = identity;
-        if (!desktop_code1412(&identity, parsed.desktop.code)) return 0;
+        if (!appx_identity_code1412(&identity, parsed.desktop.code)) return 0;
         *plan = parsed;
         return 1;
     }

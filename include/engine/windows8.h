@@ -34,7 +34,17 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
 #endif
 #define W8_TEXT 16384u
 /* Dependency reports use the same validated component specification. */
-enum {W8_DEPENDENCY_MISSING1412, W8_DEPENDENCY_VERIFIED1412, W8_DEPENDENCY_LIBRARY1412,W8_DEPENDENCY_CONFLICT1412};
+enum {W8_DEPENDENCY_MISSING1412, W8_DEPENDENCY_VERIFIED1412, W8_DEPENDENCY_LIBRARY1412,W8_DEPENDENCY_CONFLICT1412,W8_DEPENDENCY_GRAPH_REVIEW1412};
+#define W8_FRAMEWORK_GRAPH_LIMIT1412 16
+typedef struct {
+ char source_leaf[64],code[39];
+ uint8_t digest[32];
+} w8_framework_choice1412;
+typedef struct {
+ uint32_t count;
+ uint8_t source_digest[32],graph_digest[32];
+ w8_framework_choice1412 choices[W8_FRAMEWORK_GRAPH_LIMIT1412];
+} w8_framework_review1412;
 #define W8_INFO_INSTALL_GENERATION1412 6u
 #define W8_BOOTSTRAP_ARGS1412 "EngacerBootstrapMSI"
 #define W8_BOOTSTRAP_RECORD1412 "/.Engacer/BootstrapMsi.bin"
@@ -129,6 +139,7 @@ typedef struct {unsigned state,command,status,percent,revision;uint64_t peak_pag
  char dependency_app1412[39],dependency_owner1412[65];
  uint64_t dependency_generation1412;
  uint64_t dependency_reserved1412;
+ w8_framework_review1412 framework_review1412;
 #endif
 } w8_info;
 extern volatile unsigned w8_active;

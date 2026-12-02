@@ -232,6 +232,7 @@ static void review_capture147(application*a,const w8_info*i){
  win_review147*r=&a->msi147;if(!r->waiting)return;
  if(i->job_id147!=r->job){r->waiting=r->ready=0;notice(a,"Another task replaced this review. Review the installer again.");return;}
  if(i->state==1)return;r->waiting=0;r->ready=0;
+ if(i->state==2&&i->framework_review1412.count){a->entered=1;a->offset=0;}
  if(windows_appx_extension1412(ui12_file_extension(file_basename11(a->path)))&&!(i->profile147&(W8_PROFILE_APPX1412|W8_PROFILE_FRAMEWORK1412))){
   notice(a,review_source147(a)&&i->message[0]?i->message:"The package changed during review. Review it again.");
   return;

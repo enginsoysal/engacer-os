@@ -56,6 +56,8 @@ typedef struct {
     appx_identity1412 packages[APPX_DEPENDENCY_LIMIT1412];
 } appx_dependencies1412;
 
+int appx_identity_code1412(const appx_identity1412 *identity, char code[39]);
+
 int appx_read_framework1412(const void *xml, size_t bytes, appx_identity1412 *identity,
                             appx_dependencies1412 *dependencies);
 

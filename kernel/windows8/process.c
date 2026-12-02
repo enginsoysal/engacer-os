@@ -958,6 +958,46 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output,unsigned 
  if(!selected)return -2;
  return user8(output,(void *)selected,length8(selected)+1,1)?-998:0;
 }
+static int64_t framework_graph_review1412(uint64_t address){
+ if(active_space142||input8.command!=W8_PREVIEW||!prefix8(input8.source,input8.user_root))return -5;
+ w8_framework_review1412 review;
+ if(user8(address,&review,sizeof(review),0))return -998;
+ if(!review.count||review.count>W8_FRAMEWORK_GRAPH_LIMIT1412)return -87;
+ const v6_entry *input=find8(input8.source);
+ uint8_t digest[32];
+ if(!input||input->kind!=1||input->size>WIN_MSI_SOURCE_MAX1412||
+    hash_file8(input8.source,input->size,digest)||memcmp(review.source_digest,digest,32))return -2;
+ static const char domain[]="Engacer OS MSIX framework graph";
+ engine_sha256_context hash;
+ engine_sha256_init(&hash);
+ if(!engine_sha256_update(&hash,domain,sizeof(domain))||
+    !engine_sha256_update(&hash,review.source_digest,32))return -87;
+ unsigned directory=length8(input8.source);
+ while(directory&&input8.source[directory-1]!='/')--directory;
+ for(unsigned i=0;i<review.count;++i){
+  const w8_framework_choice1412 *choice=review.choices+i;
+  if(!terminated142(choice->source_leaf,sizeof(choice->source_leaf))||
+     !terminated142(choice->code,sizeof(choice->code))||
+     !win_product_guid147(choice->code,1))return -87;
+  unsigned bytes=length8(choice->source_leaf);
+  if(bytes<=5||!equal8(choice->source_leaf+bytes-5,".msix")||
+     directory+bytes>=256||!win_tx_relative147(choice->source_leaf,'/'))return -87;
+  for(unsigned j=0;j<bytes;++j)if(choice->source_leaf[j]=='/')return -87;
+  for(unsigned j=0;j<i;++j)
+   if(win_tx_equal147(choice->source_leaf,review.choices[j].source_leaf)||
+      equal8(choice->code,review.choices[j].code))return -87;
+  char source[256];
+  memcpy(source,input8.source,directory);
+  copy8(source+directory,choice->source_leaf,sizeof(source)-directory);
+  const v6_entry *candidate=find8(source);
+  if(!candidate||candidate->kind!=1||candidate->size>WIN_MSI_SOURCE_MAX1412||
+     hash_file8(source,candidate->size,digest)||memcmp(choice->digest,digest,32))return -2;
+  if(!engine_sha256_update(&hash,choice->digest,32))return -87;
+ }
+ if(!engine_sha256_final(&hash,digest)||memcmp(review.graph_digest,digest,32))return -87;
+ root_info142->framework_review1412=review;
+ return 0;
+}
 static int64_t dependency_request1412(uint64_t address,unsigned resolved){
  if(!foreground_space1411(active_space142)||input8.command!=W8_RUN||
     installer_authority147())return -5;
@@ -1000,6 +1040,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_MAINTAIN1410:return b||c||d||e?-87:maintain_call1410(a);
  case W8_SYS_DEPENDENCY1412:
   if(b==W8_DEPENDENCY_LIBRARY1412)return !c||d||e?-87:dependency_library1412(a,c,0);
+  if(b==W8_DEPENDENCY_GRAPH_REVIEW1412)return c||d||e?-87:framework_graph_review1412(a);
   if(b==W8_DEPENDENCY_CONFLICT1412)return c>1||d||e?-87:dependency_library1412(a,0,1+(unsigned)c);
   return b>W8_DEPENDENCY_VERIFIED1412||c||d||e?-87:dependency_request1412(a,(unsigned)b);
 #endif

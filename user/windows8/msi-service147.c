@@ -558,11 +558,12 @@ static int appx_trust1412(const void *source,unsigned bytes,const appx_identity1
  free8(envelope);
  return signature;
 }
-#define APPX_GRAPH_LIMIT1412 16
+#define APPX_GRAPH_LIMIT1412 W8_FRAMEWORK_GRAPH_LIMIT1412
 #define APPX_GRAPH_DEPTH1412 6
 typedef struct {
  const char *active[APPX_GRAPH_DEPTH1412];
  appx_identity1412 *selected;
+ w8_framework_review1412 *review;
  engine_sha256_context receipt;
  uint64_t file_bytes;
  unsigned visits,blocked,count;
@@ -671,7 +672,11 @@ static void appx_review_framework1412(const char *package,const appx_identity141
   for(unsigned i=0;i<manifest.count&&graph->visits<=APPX_GRAPH_LIMIT1412;++i)
    appx_review_framework1412(path,manifest.packages+i,graph,depth+1);
  if(signature==2){
+  w8_framework_choice1412 *choice=graph->review->choices+graph->count;
   graph->selected[graph->count++]=candidate;
+  copy8(choice->source_leaf,path+directory,sizeof(choice->source_leaf));
+  appx_identity_code1412(&candidate,choice->code);
+  memcpy(choice->digest,digest,sizeof(choice->digest));
   if(!engine_sha256_update(&graph->receipt,digest,sizeof(digest)))graph->blocked=1;
   graph->file_bytes+=file_bytes;
  }
@@ -871,7 +876,8 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  if(dependencies.count){
   appx_review_graph1412 graph={0};
   graph.selected=calloc8(APPX_GRAPH_LIMIT1412,sizeof(*graph.selected));
-  if(!graph.selected)print8("MSIX framework graph review ran out of memory.\n");
+  graph.review=calloc8(1,sizeof(*graph.review));
+  if(!graph.selected||!graph.review)print8("MSIX framework graph review ran out of memory.\n");
   else{
    static const char receipt_domain[]="Engacer OS MSIX framework graph";
    engine_sha256_init(&graph.receipt);
@@ -895,6 +901,11 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
      }
      encoded[64]=0;
      print8("Verified framework graph SHA-256: ");print8(encoded);print8("\n");
+     graph.review->count=graph.count;
+     memcpy(graph.review->source_digest,reviewed_package,sizeof(reviewed_package));
+     memcpy(graph.review->graph_digest,receipt,sizeof(receipt));
+     if(sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)graph.review,W8_DEPENDENCY_GRAPH_REVIEW1412,0,0,0))
+      print8("The framework review could not be retained by Windows Apps.\n");
     }
    }
    if(graph.count){
@@ -903,8 +914,9 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
     if(sys8(W8_SYS_INFO,3,0,0,0,0)<graph.file_bytes)
      print8("Available space is below the verified framework file cost.\n");
    }
-   free8(graph.selected);
   }
+  if(graph.review)free8(graph.review);
+  if(graph.selected)free8(graph.selected);
  }
  char message[192]="Reviewed x64 package: ";
  append8(message,identity.name,sizeof(message));
