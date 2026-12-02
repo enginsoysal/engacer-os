@@ -15,7 +15,7 @@ process = (root / "kernel/windows8/process.c").read_text(encoding="utf-8")
 owner_start = process.index("static void hash_app_owner1412(")
 owner = process[owner_start:process.index("typedef struct", owner_start)]
 root_start = process.index("static unsigned app_owner_root1412(")
-root_lookup = process[root_start:process.index("static void dependency_record_path1412(", root_start)]
+root_lookup = process[root_start:process.index("\nstatic ", root_start + 1)]
 authority_start = process.index("static unsigned app_context_current1410(")
 authority = process[authority_start:process.index("static int equal8", authority_start)]
 backing = source[source.index("static void registry_root143("):
@@ -42,6 +42,8 @@ static private_space142 a={.app_generation1410=1}, b={.app_generation1410=2};
 static private_space142 *spaces142[]={&a,&b};
 static unsigned length8(const char *s){return (unsigned)strlen(s);}
 static unsigned active_space142;
+static unsigned setup_scope;
+static unsigned setup_scope_active1412(void){return setup_scope;}
 #define W8_NAMED_OWNER (spaces142[active_space142]->named_owner1410)
 static int equal8(const char*a,const char*b){return !strcmp(a,b);}
 static registry_object143 first={.record={"user","key"},.app_owner="A",.directory="/shared"},second={.record={"user","key"},.app_owner="B",.directory="/shared"};
@@ -64,6 +66,10 @@ int main(void){
  input8.product_root=other;
  init_app_owner1410(&a,root,"/Users/Owner");
  registry_directory143("software\\example",path_a);
+ char setup_path[256];setup_scope=1;
+ registry_directory143("software\\example",setup_path);
+ setup_scope=0;
+ if(!strstr(setup_path,"/.Engacer/Registry/Setup/")||!strcmp(setup_path,path_a))return 13;
  init_app_owner1410(&a,other,"/Users/Owner");
  registry_directory143("software\\example",path_b);
  if(strncmp(path_a,root,strlen(root))||

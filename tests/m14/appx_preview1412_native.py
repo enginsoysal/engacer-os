@@ -911,6 +911,17 @@ def main():
                             path.split("/OriginalSetup/", 1)[1]: {"bytes": info["size"], "crc32": f"{info['crc']:08x}"}
                             for path, info in bundle_after.items()
                             if path.startswith(root + "/.Engacer/Temp/") and "/OriginalSetup/" in path and info["kind"] == 1}
+                        registry_root = root + "/.Engacer/Registry/"
+                        setup_registry = registry_root + "Setup/"
+                        before_registry = {path: info for path, info in bundle_before.items()
+                                           if path.startswith(registry_root) and not path.startswith(setup_registry)}
+                        after_registry = {path: info for path, info in bundle_after.items()
+                                          if path.startswith(registry_root) and not path.startswith(setup_registry)
+                                          and path != setup_registry.removesuffix("/")}
+                        assert after_registry == before_registry
+                        report["original_setup_private_registry_records"] = sum(
+                            path.startswith(setup_registry) and info["kind"] == 1 for path, info in bundle_after.items())
+                        report["original_setup_preserved_installed_app_registry"] = True
                     if not args.original_setup_install_probe:
                         assert bundle_after == bundle_before
                         report["original_setup_cancel_exit_code"] = 1
