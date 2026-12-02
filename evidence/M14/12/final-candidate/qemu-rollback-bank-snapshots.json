@@ -1,0 +1,25 @@
+{
+  "scope": "Stopped disk snapshots from the published ISO. This counts exact previous-only volume pages at each sampled end state, without measuring the highest value during transactions.",
+  "iso_sha256": "82d6be7695edf533651b813a0a057cc26aa75c83cdd10c4cace36cffcbbea9a6",
+  "reserved_metadata_bytes": 655360,
+  "snapshots": {
+    "ahci-timeout": {
+      "generation": 337,
+      "current_bytes": 21590016,
+      "previous_only_bytes": 0,
+      "previous_and_current_bytes": 21590016
+    },
+    "normal-lifecycle-final": {
+      "generation": 1290,
+      "current_bytes": 50208768,
+      "previous_only_bytes": 45056,
+      "previous_and_current_bytes": 50253824
+    },
+    "interrupted-lifecycle-final": {
+      "generation": 1303,
+      "current_bytes": 50208768,
+      "previous_only_bytes": 45056,
+      "previous_and_current_bytes": 50253824
+    }
+  }
+}

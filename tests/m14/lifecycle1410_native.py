@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import struct
 import time
 import subprocess
@@ -31,13 +32,13 @@ def disk_counters(guest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
-    parser.add_argument("--image-revision", choices=("stage12final",))
+    parser.add_argument("--image-revision", choices=("stage12final", "stage12metrics"))
     parser.add_argument("--interrupt-maintenance", action="store_true")
     parser.add_argument("--interrupt-removal", action="store_true")
     args = parser.parse_args()
     number = args.stage
     if args.image_revision and number != 12:
-        parser.error("--image-revision stage12final requires --stage 12")
+        parser.error("--image-revision requires --stage 12")
     stage_name = args.image_revision or f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14{stage_name.upper()}"),
@@ -49,7 +50,8 @@ def main():
         from fixture1 import library
 
         interrupted = args.interrupt_maintenance or args.interrupt_removal
-        out = stage / ("interrupted-maintenance" if interrupted else "app-lifecycle")
+        out = stage / ("verification-metrics" if stage_name == "stage12metrics" else
+                       "interrupted-maintenance" if interrupted else "app-lifecycle")
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         meta = json.loads(ui.manifest_path12().read_text())
@@ -218,8 +220,19 @@ def main():
             with start("install-both") as g:
                 p = front(g)
                 p.desktop(12001, True)
-                task(g, p, 12003, timeout=600)
+                install_output = task(g, p, 12003, timeout=600)
                 assert "7-Zip" in task(g, p, 12005)
+                if stage_name == "stage12metrics":
+                    cycles, = re.findall(r"^MSI verification thread cycles: ([0-9]+)$",
+                                         install_output, re.MULTILINE)
+                    assert int(cycles) > 0 and A + "/product.bin" in f.entries(g)
+                    report["scheduled_verification_thread_cycles"] = int(cycles)
+                    report["iso_sha256"] = meta["artifacts"][ui.IMAGE12 + ".iso"]["sha256"]
+                    report["scope"] = ("MSI finalize, from file verification through registry verification, "
+                                       "before publication. Scheduled TSC cycles of the installer thread.")
+                    save_log(g, "verify-msi")
+                    report["passed"] = True
+                    return
                 review(g, p, download)
                 p.desktop(12001, True)
                 task(g, p, 12003, timeout=600)
