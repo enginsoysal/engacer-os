@@ -1230,8 +1230,9 @@ static unsigned advance_framework_chain1412(unsigned code){
  cancel_framework_chain1412();
  if(status){
   root_info142->status=status;
-  root_info142->state=3;
-  copy8(root_info142->message,"Framework chain stopped. Re-review to resume the remaining packages.",sizeof(root_info142->message));
+  root_terminal142=3;
+  copy8(root_end_message142,"Framework chain stopped. Re-review to resume the remaining packages.",sizeof(root_end_message142));
+  copy8(root_info142->message,root_end_message142,sizeof(root_info142->message));
  }else copy8(root_info142->message,"Installed the reviewed framework chain for the selected app.",sizeof(root_info142->message));
  return 0;
 }
