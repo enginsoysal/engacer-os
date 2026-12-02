@@ -39,15 +39,16 @@ static int MS f_VariantChangeTypeEx(variant1411 *out,const variant1411 *in,
   if(source.type==11)value=(uint16_t)source.value?-1:0;
   else if(width){
    unsigned bits=width<0?(unsigned)-width:(unsigned)width;
-   uint64_t masked=source.value&(UINT64_MAX>>(64-bits));
+   uint64_t mask=UINT64_MAX>>(64-bits),masked=source.value&mask;
    value=masked;
-   if(width<0&&(masked>>(bits-1)))value-=(__int128)1<<bits;
+   if(width<0&&(masked>>(bits-1)))value-=(__int128)mask+1;
   }
   if(type==11)result.value=value?UINT16_MAX:0;
   else{
    unsigned bits=target<0?(unsigned)-target:(unsigned)target;
-   __int128 minimum=target<0?-((__int128)1<<(bits-1)):0;
-   __int128 limit=(__int128)1<<(target<0?bits-1:bits);
+   uint64_t sign_bit=UINT64_C(1)<<(bits-1);
+   __int128 minimum=target<0?-(__int128)sign_bit:0;
+   __int128 limit=target<0?(__int128)sign_bit:(__int128)(UINT64_MAX>>(64-bits))+1;
    if(target>0&&source.type==11&&value<0)value=limit-1;
    if(value<minimum||value>=limit)return overflow;
    result.value=(uint64_t)value&(UINT64_MAX>>(64-bits));
