@@ -84,6 +84,12 @@ def main():
             volume = StoppedDisk(disk, lib)
             try:
                 other = bundle_digest(volume, B)
+                # The A/B replay can leave a synthetic, deliberately unfulfilled request.
+                sidecar = A + "/7z.exe.deps"
+                request = base.get("dependency_request", {})
+                if request.get("component") == "AbsentDependency.dll":
+                    assert read(volume, sidecar) == b"x64 1.2.3.4 AbsentDependency.dll\n"
+                    assert lib.v6_remove(ctypes.byref(volume.volume), sidecar.encode()) == 0
                 header = read(volume, A + "/product.bin")
                 at = 1024
                 expected = None

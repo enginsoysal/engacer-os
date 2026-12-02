@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "build_id": "b3532a2dc948bc9e465824d946d1919f",
+  "source_commit": "5bb935dfc9b4f491bb5d90ef6ba6338af024405f",
+  "owned_fixture": "2151b109cbaf44239931ffec6e342875",
+  "restored_sha256": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76",
+  "neighbor_bundle_sha256": "2aaf38434f19ea6b1b50e84d629c6eee888ccb097342ae1ead38045b954faf70",
+  "observer_sha256": "e2ed953931d74f912988cf4bb938f8a27f3a49b0a65512e8f458f6dd8bbff8a5"
+}
