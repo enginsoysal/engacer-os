@@ -1,0 +1,144 @@
+{
+  "passed": true,
+  "build_id": "a27a790727e735d91c8561767f2ea95a",
+  "source_commit": "c1c87f59ac8f2b75544237d20b30f97689baccbb",
+  "iso_sha256": "6312e1bc2a8366ded08a2ad842c235ed06fcd297e90e0617fffd6351a7fea1cf",
+  "boot_reports": {
+    "qemu_uefi": {
+      "passed": true,
+      "baseline": false,
+      "stage": "M14.12",
+      "build_id": "a27a790727e735d91c8561767f2ea95a",
+      "iso_sha256": "6312e1bc2a8366ded08a2ad842c235ed06fcd297e90e0617fffd6351a7fea1cf",
+      "physical": [
+        1280,
+        800
+      ],
+      "configured_guest_mib": 128,
+      "owned_fixture": "3b82c370bdae44109c848979458609be",
+      "checks": [
+        "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+        "Two independent no-ISO startups use ordinary firmware discovery"
+      ],
+      "scale_units": 2,
+      "resources": {
+        "managed_stats": [
+          1047,
+          1047,
+          17553,
+          5
+        ],
+        "framebuffer_bytes": 4096000,
+        "retained_task_delta_pages": 0
+      },
+      "idle_observations": [
+        {
+          "before": 27,
+          "after": 27,
+          "halted": 2
+        },
+        {
+          "before": 27,
+          "after": 27,
+          "halted": 2
+        },
+        {
+          "before": 27,
+          "after": 27,
+          "halted": 2
+        }
+      ]
+    },
+    "qemu_bios": {
+      "passed": true,
+      "baseline": false,
+      "stage": "M14.12",
+      "build_id": "a27a790727e735d91c8561767f2ea95a",
+      "iso_sha256": "6312e1bc2a8366ded08a2ad842c235ed06fcd297e90e0617fffd6351a7fea1cf",
+      "physical": [
+        1024,
+        768
+      ],
+      "configured_guest_mib": 128,
+      "owned_fixture": "c68b1b1f84264e6d955fc0c474e3f3d8",
+      "checks": [
+        "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+        "Two independent no-ISO startups use ordinary firmware discovery"
+      ],
+      "firmware": "bios",
+      "scale_units": 2,
+      "resources": {
+        "managed_stats": [
+          815,
+          815,
+          31472,
+          5
+        ],
+        "framebuffer_bytes": 3145728,
+        "retained_task_delta_pages": 0
+      },
+      "idle_observations": [
+        {
+          "before": 29,
+          "after": 30,
+          "halted": 2
+        },
+        {
+          "before": 30,
+          "after": 30,
+          "halted": 2
+        },
+        {
+          "before": 30,
+          "after": 30,
+          "halted": 2
+        },
+        {
+          "before": 30,
+          "after": 30,
+          "halted": 2
+        }
+      ]
+    },
+    "vmware_uefi": {
+      "passed": true,
+      "stage": "M14.12",
+      "build_id": "a27a790727e735d91c8561767f2ea95a",
+      "iso_sha256": "6312e1bc2a8366ded08a2ad842c235ed06fcd297e90e0617fffd6351a7fea1cf",
+      "starter_sha256": "879b3e70123c8decd3c9cabbf372c97aa0c285014f8fee26e9d093eccf4e4a20",
+      "checks": [
+        "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+        "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+        "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+        "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+      ],
+      "observation_port_policy": {
+        "outbound_start": 49152,
+        "outbound_count": 16384,
+        "listener_outside_outbound_range": true,
+        "loopback_only": true
+      },
+      "visible_preview_wake_observations": [
+        {
+          "phase": "preview",
+          "black_fraction": 0.9929211934407552
+        },
+        {
+          "phase": "wake",
+          "body_restored": true,
+          "unchanged_settings_fraction": 0.9874692874692874
+        }
+      ],
+      "inventory_cleanup_observations": [
+        {
+          "count": 0,
+          "owned_test_still_listed": false,
+          "matches_before": true
+        }
+      ],
+      "before_inventory_sha256": [],
+      "after_inventory_sha256": [],
+      "existing_vm_inventory_unchanged": true
+    }
+  }
+}

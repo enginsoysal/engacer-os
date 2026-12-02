@@ -39,10 +39,13 @@ def main():
     assert stage in (1,11,12)
     image=f'EngacerOS-M14STAGE{stage}';archive=ROOT/'dist'/(image+'-VMware.zip')
     meta=json.loads((ROOT/f'dist/m14stage{stage}-build-manifest.json').read_text())
+    starter=json.loads((ROOT/f'dist/m14stage{stage}-starter-manifest.json').read_text(encoding='utf-8'))
+    archive_digest=hashlib.sha256(archive.read_bytes()).hexdigest()
+    assert starter['passed'] and starter['build_id']==meta['build_id'] and starter['sha256']==archive_digest, 'Rebuild the VMware starter from the exact candidate ISO'
     work=ROOT/f'build/m14-native/stage{stage}/vmware'/uuid.uuid4().hex;work.mkdir(parents=True)
     out=ROOT/f'build/m14-native/stage{stage}/vmware-results';out.mkdir(parents=True,exist_ok=True)
     before=v.old.v.inventory()
-    report=dict(passed=False,stage=f'M14.{stage}',build_id=meta['build_id'],iso_sha256=meta['artifacts'][image+'.iso']['sha256'],starter_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),checks=[])
+    report=dict(passed=False,stage=f'M14.{stage}',build_id=meta['build_id'],iso_sha256=meta['artifacts'][image+'.iso']['sha256'],starter_sha256=archive_digest,checks=[])
     try:
         with zipfile.ZipFile(archive) as bundle:
             assert bundle.testzip() is None;bundle.extractall(work)
