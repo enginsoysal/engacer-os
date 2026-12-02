@@ -579,6 +579,7 @@ def main():
                       cold_private_cache_matches=True, launched_x64_after_cold_restart=not (args.bootstrap or args.original_setup))
     if args.framework_install:
         fixture = ROOT / "tests/m14/fixtures/msix-owner-framework-dll.msix"
+        dependent = ROOT / "tests/m14/fixtures/msix-dependent-framework.msix"
         libraries = []
         for dll, exports in (("EngacerFramework", "FrameworkValue"), ("kernel32", "GetStdHandle\nWriteFile\nExitProcess")):
             definition = work / (dll + ".def")
@@ -612,21 +613,28 @@ $database.Commit()
         volume = StoppedDisk(disk, library())
         try:
             volume.put(download, fixture.read_bytes())
+            volume.put("/Users/Owner/Downloads/" + dependent.name, dependent.read_bytes())
             volume.put("/Users/Owner/Downloads/" + neighbor_msi.name, neighbor_msi.read_bytes())
             volume.put("/Users/Owner/Downloads/" + collision_msi.name, collision_msi.read_bytes())
             volume.put(root + "/Package/FrameworkProbe.exe", probe.read_bytes())
         finally:
             volume.close()
-        identity = bytearray(hashlib.sha256(
-            b"Engacer OS AppX application identity\0Engacer.OwnerFramework\0CN=Engacer\0").digest()[:16])
-        identity[6] = identity[6] & 15 | 128
-        identity[8] = identity[8] & 63 | 128
-        code = "{" + str(uuid.UUID(bytes=bytes(identity))).upper() + "}"
+        def framework_code(name):
+            digest = hashlib.sha256(
+                b"Engacer OS AppX application identity\0" + name.encode() + b"\0CN=Engacer\0").digest()
+            identity = bytearray(digest[:16])
+            identity[6] = identity[6] & 15 | 128
+            identity[8] = identity[8] & 63 | 128
+            return "{" + str(uuid.UUID(bytes=bytes(identity))).upper() + "}"
+
+        code = framework_code("Engacer.OwnerFramework")
+        dependent_code = framework_code("Engacer.DependentFramework")
         child = root + "/Dependencies/" + code
         neighbor = neighbor_root + "/Dependencies/" + code
+        nested = root + "/Dependencies/" + dependent_code
 
-        def confirm_framework(guest, pointer, owner):
-            review_package(guest, pointer, fixture, "M8_JOB_DONE", "Reviewed x64 package: Engacer.OwnerFramework.")
+        def confirm_framework(guest, pointer, owner, package=fixture, name="Engacer.OwnerFramework"):
+            review_package(guest, pointer, package, "M8_JOB_DONE", f"Reviewed x64 package: {name}.")
             assert not any(control[5] == 12001 for control in f.controls(guest))
             pointer.desktop(12306, True)
             entries = f.entries(guest)
@@ -667,6 +675,34 @@ $database.Commit()
             review_package(guest, pointer, neighbor_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
             pointer.desktop(12001, True)
             task(guest, pointer, 12003, timeout=600)
+            confirm_framework(guest, pointer, neighbor_root, dependent, "Engacer.DependentFramework")
+            before_missing = f.entries(guest)
+            marker = len(guest.log())
+            pointer.desktop(12003, True, settle=False)
+            guest.wait("M8_JOB_FAILED code=0x0000000000000032", marker, 120)
+            assert f.entries(guest) == before_missing
+
+            confirm_framework(guest, pointer, root, dependent, "Engacer.DependentFramework")
+            task(guest, pointer, 12003, timeout=600)
+            assert nested + "/Package/dependent.txt" in f.entries(guest)
+
+            def select_owned_component(path):
+                entries = select_bundle(guest, pointer, root)
+                components = sorted((child, nested), key=lambda item: entries[item]["index"])
+                pointer.desktop(12305, True)
+                pointer.desktop(12200 + components.index(path), True)
+
+            select_owned_component(child)
+            before_required = f.entries(guest)
+            pointer.desktop(12002, True)
+            marker = len(guest.log())
+            pointer.desktop(12003, True, settle=False)
+            guest.wait("M8_JOB_FAILED code=0x0000000000000032", marker, 120)
+            assert f.entries(guest) == before_required
+            select_owned_component(nested)
+            pointer.desktop(12002, True)
+            task(guest, pointer, 12003, timeout=600)
+
             confirm_framework(guest, pointer, neighbor_root)
             task(guest, pointer, 12003, timeout=600)
         assert ui.s.s.document(disk, child + "/Package/framework.txt", 4096) == b"Engacer OS private framework fixture.\n"
@@ -784,6 +820,9 @@ $database.Commit()
                       framework_dll_loaded_from_private_package_after_restart=True,
                       framework_repaired_from_private_cache_and_removed_after_restart=True,
                       framework_update_kept_owner_and_generation=True,
+                      nested_framework_used_prerequisite_installed_for_same_owner=True,
+                      refused_nested_framework_when_only_another_owner_had_prerequisite=True,
+                      refused_removal_of_framework_required_by_sibling=True,
                       conflicting_sibling_framework_dll_refused_before_mutation=True,
                       conflicting_sibling_msi_dll_refused_before_mutation=True,
                       interrupted_framework_update_kept_both_copies_and_cold_retry_succeeded=True,
