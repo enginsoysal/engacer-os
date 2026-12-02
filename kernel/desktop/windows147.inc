@@ -424,7 +424,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   append(bootstrap_record,W8_BOOTSTRAP_RECORD1412,sizeof(bootstrap_record));
   if(entry(bootstrap_record))button(token,x+625,y+246,190,"Review setup MSI",REVIEW_BOOTSTRAP1412,0);
   w8_dependency_request1412 request;
-  unsigned assistance=saved_dependency1412(app,&request)&&request.machine==0x8664;
+  unsigned assistance=saved_dependency1412(app,&request)&&(request.machine==0x8664||request.machine==0x014c);
   button(token,x+416,y+246,170,assistance?"Resolve dependency":"Add dependency",
          assistance?RESOLVE_DEPENDENCY1412:ADD_DEPENDENCY1412,0);
   if(assistance)button(token,x+416,y+202,170,"Download MSI",DOWNLOAD_DEPENDENCY1412,0);
@@ -567,7 +567,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  if(command==DOWNLOAD_DEPENDENCY1412){
   w8_dependency_request1412 request;
   if(app->msi147.selected==2&&product_state147(app,0)&&
-     saved_dependency1412(app,&request)&&request.machine==0x8664){
+     saved_dependency1412(app,&request)&&(request.machine==0x8664||request.machine==0x014c)){
    if(dependency_download1412&&desktop_lookup(&model,dependency_download1412)){
     notice(app,"Finish or close the existing dependency download first.");
    }else{
@@ -618,7 +618,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  if(command==ADD_DEPENDENCY1412||command==RESOLVE_DEPENDENCY1412){
   if(app->msi147.selected==2&&product_state147(app,0)){
    w8_dependency_request1412 request={0};
-   if(command==RESOLVE_DEPENDENCY1412&&(!saved_dependency1412(app,&request)||request.machine!=0x8664)){
+   if(command==RESOLVE_DEPENDENCY1412&&(!saved_dependency1412(app,&request)||(request.machine!=0x8664&&request.machine!=0x014c))){
     notice(app,"The saved dependency request changed. Open the app again.");
     invalidate(w->bounds);return 1;
    }

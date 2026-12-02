@@ -856,7 +856,7 @@ unsigned w8_start_component1412(const char *source,const char *code,const char *
      !equal8(current.component,target->requirement.component)||
      current.machine!=target->requirement.machine||current.error!=target->requirement.error||
      memcmp(current.version,target->requirement.version,sizeof(current.version)))return V6_NOTFOUND;
-  if(current.machine!=0x8664)return V6_INVALID;
+  if(current.machine!=0x8664&&current.machine!=0x014c)return V6_INVALID;
  }
  if(w8_pending())return V6_BUSY;
  if(!source||!digest||win_tx_zero147(digest,32)||!prefix8(source,user))return V6_INVALID;
