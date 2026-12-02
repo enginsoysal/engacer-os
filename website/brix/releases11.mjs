@@ -42,6 +42,15 @@ export function stageRelease13(releases){
 
 export function stageRelease14(releases){
  for(let number=15;number>=1;number--){
+  if(number===12){
+   const tag='m1412-v0.14.12-r3',image='EngacerOS-M14STAGE12PRIVATE';
+   const release=releases.find(r=>r.tag_name===tag&&!r.draft&&!r.prerelease);
+   if(release){
+    const files=new Set(release.assets.map(a=>a.name));
+    if(files.has(image+'.iso')&&files.has(image+'-VMware.zip')&&files.has('m14stage12private-build-manifest.json'))
+     return {id:'M1412',label:'M14.12 revision 3',tag,image,guide:'install-m1411'};
+   }
+  }
   const tag=`m14${number}-v0.14.${number}`,image=`EngacerOS-M14STAGE${number}`;
   const release=releases.find(r=>r.tag_name===tag&&!r.draft&&!r.prerelease);
   if(!release)continue;
