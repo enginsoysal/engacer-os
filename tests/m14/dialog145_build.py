@@ -30,7 +30,7 @@ def build(modeless=False):
  lines+=['.data','.p2align 3','.globl dialog_relocation145','dialog_relocation145:','.quad dialog_relocation145']
  asm=out/'dialogs.s';asm.write_bytes(('\n'.join(lines)+'\n').encode());command([tools['clang'],'--target=x86_64-pc-windows-msvc','-c',asm,'-o',out/'dialogs.obj']);command([tools['lld-link'],'/dll','/noentry','/nodefaultlib','/timestamp:0','/dynamicbase','/fixed:no','/export:dialog_relocation145,data','/out:'+str(out/'dialogs145.dll'),out/'dialogs.obj'])
  source=ROOT/'tests/m14/dialog145_native.c';exports=set(re.findall(r'__declspec\(dllimport\).*?\b(\w+)\([^;]*;',source.read_text(encoding='utf-8')));kernel={'GetStdHandle','WriteFile','GetLastError','ExitProcess','LoadLibraryW','FreeLibrary'}
- if modeless:kernel.add('lstrcpyW')
+ if modeless:kernel.update(('lstrcpyW','SetDefaultDllDirectories','LoadLibraryExW'))
  for provider,names in [('kernel32',kernel),('user32',exports-kernel)]:
   definition=out/(provider+'.def');definition.write_bytes(('LIBRARY '+provider+'.dll\nEXPORTS\n'+'\n'.join(sorted(names))+'\n').encode());command([tools['lld-link'],'/lib','/machine:x64','/def:'+str(definition),'/out:'+str(out/(provider+'.lib'))])
  definitions=['-DTEST_MODELESS'] if modeless else []

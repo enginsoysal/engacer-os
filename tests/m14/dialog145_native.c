@@ -30,6 +30,8 @@ __declspec(dllimport) int DestroyWindow(H);
 __declspec(dllimport) int IsWindow(H);
 __declspec(dllimport) int ExitWindowsEx(unsigned,unsigned);
 __declspec(dllimport) W* lstrcpyW(W*,const W*);
+__declspec(dllimport) int SetDefaultDllDirectories(unsigned);
+__declspec(dllimport) H LoadLibraryExW(const W*,H,unsigned);
 #endif
 static H root,module;static unsigned standard_done,extended_done,immediate_done;
 static void say(const char*s){unsigned n=0,w;while(s[n])++n;WriteFile(GetStdHandle((unsigned)-11),s,n,&w,0);}
@@ -62,6 +64,14 @@ static I procedure(H h,unsigned m,H wp,I lp){
 }
 static PROC volatile anchor=procedure;
 void entry(void){
+#ifdef TEST_MODELESS
+ check(SetDefaultDllDirectories(0x800),"select only private System32 by default");
+ check(!LoadLibraryW(L"dialogs145.dll")&&GetLastError()==126,"default search omits application directory");
+ check(!SetDefaultDllDirectories(0x100)&&GetLastError()==87,"invalid process default refused");
+ H explicit_module=LoadLibraryExW(L"dialogs145.dll",0,0x200);
+ check(explicit_module&&FreeLibrary(explicit_module),"explicit application search overrides default");
+ check(SetDefaultDllDirectories(0x1000),"restore application and private system search");
+#endif
  module=LoadLibraryW(L"dialogs145.dll");check(module!=0,"resource DLL");CLASS cls={0};cls.proc=anchor;cls.name=L"NativeModal145";check(RegisterClassW(&cls)!=0,"class");root=CreateWindowExW(0,cls.name,L"Original dialog procedure fixture",0x10cf0000,180,100,560,320,0,0,0,0);check(root!=0,"owner");
  check(DialogBoxParamW(module,(const W*)103,root,dialog,0)==-1&&GetLastError()==193&&IsWindowEnabled(root),"truncated template refusal");
  check(DialogBoxParamW(module,(const W*)104,root,dialog,0)==-1&&GetLastError()==1816&&IsWindowEnabled(root),"template quota refusal");

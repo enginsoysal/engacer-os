@@ -69,6 +69,7 @@ uint64_t pe8_load(const char*,unsigned*);
 uint64_t pe8_load_search1411(const char*,unsigned*,unsigned);
 uint64_t pe8_named(const char*,unsigned*,unsigned);
 uint64_t pe8_add_directory1411(const char*);
+void pe8_set_default_search1412(unsigned);
 unsigned pe8_remove_directory1411(uint64_t);
 void *pe8_symbol(uint64_t,const char*,unsigned);
 void *pe8_import(const char*,const char*,unsigned);

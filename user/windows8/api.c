@@ -1531,6 +1531,12 @@ static int MS f_RemoveDllDirectory(HANDLE cookie){
  if(!removed)last8(87);
  return removed;
 }
+static int MS f_SetDefaultDllDirectories(unsigned flags){
+ if(!flags||(flags&~0x1e00u)){last8(87);return 0;}
+ if(flags&0x1000u)flags|=0xe00u;
+ pe8_set_default_search1412(flags&0xe00u);
+ return 1;
+}
 #endif
 static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){
  unsigned search=flags&0x1f00u;
@@ -1560,7 +1566,7 @@ static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){
  if(!nativepath8(name,path)){last8(126);return 0;}
  w8_file_info info;if(stat8(path,&info)){last8(126);return 0;}
  unsigned load_flags=search|(flags&8u);
- HANDLE found=load_flags?pe8_load_search1411(path,&error,load_flags):pe8_load(path,&error);
+ HANDLE found=pe8_load_search1411(path,&error,load_flags);
  if(!found)last8(error);
  return found;
 }
@@ -1968,7 +1974,7 @@ static const api8 api8_table[]={
  API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),API8(RtlPcToFileHeader,30),
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
- API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),
+ API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),API8(SetDefaultDllDirectories,1),
  API8(WerRegisterRuntimeExceptionModule,1),API8(WerUnregisterRuntimeExceptionModule,1),
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
