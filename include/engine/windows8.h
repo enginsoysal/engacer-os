@@ -34,7 +34,7 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
 #endif
 #define W8_TEXT 16384u
 /* Dependency reports use the same validated component specification. */
-enum {W8_DEPENDENCY_MISSING1412, W8_DEPENDENCY_VERIFIED1412, W8_DEPENDENCY_LIBRARY1412};
+enum {W8_DEPENDENCY_MISSING1412, W8_DEPENDENCY_VERIFIED1412, W8_DEPENDENCY_LIBRARY1412,W8_DEPENDENCY_CONFLICT1412};
 #define W8_INFO_INSTALL_GENERATION1412 6u
 #define W8_BOOTSTRAP_ARGS1412 "EngacerBootstrapMSI"
 #define W8_BOOTSTRAP_RECORD1412 "/.Engacer/BootstrapMsi.bin"

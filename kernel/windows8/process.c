@@ -914,9 +914,14 @@ static unsigned framework_library1412(const char *journal,const win_tx_header147
  return !hash_file8(entry->path,entry->size,actual)&&!memcmp(expected,actual,32);
 }
 /* Resolve a DLL only from a published package inside this app's bundle. */
-static int64_t dependency_library1412(uint64_t address,uint64_t output){
+static int64_t dependency_library1412(uint64_t address,uint64_t output,unsigned checking_conflict){
  const private_space142 *space=spaces142[active_space142];
- if(input8.command!=W8_RUN||installer_authority147()||!space->app_generation1410)return -5;
+ if(!space->app_generation1410)return -5;
+ char component_owner[39];
+ if(checking_conflict){
+  if((input8.command!=W8_INSTALL&&input8.command!=W8_UPDATE1410)||!installer_authority147()||
+     !win_component_owner1412(input8.product_root,component_owner,0))return -5;
+ }else if(input8.command!=W8_RUN||installer_authority147())return -5;
  char name[64],owner[256];
  if(string8(address,name,sizeof(name))||!win_tx_relative147(name,'/')||
     !app_owner_root1412(space,owner))return -87;
@@ -936,7 +941,7 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output){
   if(!framework&&!win_tx_equal147(relative,name))continue;
   char root[256],journal[256],app[39];
   memcpy(root,entry->path,root_bytes);root[root_bytes]=0;
-  if(!win_component_owner1412(root,app,0))continue;
+  if(!win_component_owner1412(root,app,0)||(checking_conflict&&equal8(root,input8.product_root)))continue;
   copy8(journal,root,sizeof(journal));path_append143(journal,"/product.bin",sizeof(journal));
   const v6_entry *record=find8(journal);
   win_tx_header147 header;
@@ -945,9 +950,10 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output){
      !win_tx_bound147(&header,root,input8.user_root,0)||
      !win_tx_generation147(&header,space->app_generation1410)||v6_verify(m6_volume(),journal))continue;
   if(framework&&!framework_library1412(journal,&header,entry,relative))continue;
-  if(selected)return -183;
+  if(checking_conflict||selected)return -183;
   selected=entry->path;
  }
+ if(checking_conflict)return 0;
  if(!selected)return -2;
  return user8(output,(void *)selected,length8(selected)+1,1)?-998:0;
 }
@@ -992,7 +998,8 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_STREAM147:return stream_call147(a,b,c,d,e);
  case W8_SYS_MAINTAIN1410:return b||c||d||e?-87:maintain_call1410(a);
  case W8_SYS_DEPENDENCY1412:
-  if(b==W8_DEPENDENCY_LIBRARY1412)return !c||d||e?-87:dependency_library1412(a,c);
+  if(b==W8_DEPENDENCY_LIBRARY1412)return !c||d||e?-87:dependency_library1412(a,c,0);
+  if(b==W8_DEPENDENCY_CONFLICT1412)return c||d||e?-87:dependency_library1412(a,0,1);
   return b>W8_DEPENDENCY_VERIFIED1412||c||d||e?-87:dependency_request1412(a,(unsigned)b);
 #endif
  case W8_SYS_PATH143:return e?-87:path_syscall143(a,b,c,d);
