@@ -128,9 +128,11 @@ def main():
     parser.add_argument("--original-setup-private-drive", action="store_true")
     parser.add_argument("--original-setup-receipt", action="store_true")
     parser.add_argument("--original-setup-retry", action="store_true")
+    parser.add_argument("--original-setup-owner-remove", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    args.original_setup_retry |= args.original_setup_owner_remove
     args.original_setup_receipt |= args.original_setup_retry
     args.original_setup_private_drive |= args.original_setup_receipt
     args.original_setup_staged_probe |= args.original_setup_private_drive
@@ -770,6 +772,10 @@ def main():
             volume = StoppedDisk(disk, library())
             try:
                 volume.put("/Users/Owner/Downloads/" + setup.name, setup.read_bytes())
+                if args.original_setup_owner_remove:
+                    neighbor_msi = ROOT / "third_party/7zip/7z2606-x64.msi"
+                    neighbor_root = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
+                    volume.put("/Users/Owner/Downloads/" + neighbor_msi.name, neighbor_msi.read_bytes())
             finally:
                 volume.close()
         if args.bootstrap:
@@ -1073,6 +1079,36 @@ def main():
                     output = task(guest, pointer, 54011)
                     assert "Mapped original image: 7z.exe" in output and "7-Zip" in output, output
                 report["original_setup_launched_published_x64_after_cold_restart"] = True
+                if args.original_setup_owner_remove:
+                    removal = ui.guest(work / "remove-setup-owner", disk, media="installed",
+                                       ready="M7_DESKTOP_READY", ram=128)
+                    ui.s.normal_boot(removal)
+                    with removal as guest:
+                        pointer = open_windows_apps(guest)
+                        review_package(guest, pointer, neighbor_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
+                        pointer.desktop(12001, True)
+                        task(guest, pointer, 12003, timeout=600)
+                        entries = select_bundle(guest, pointer, root)
+                        assert stage + "/review.bin" in entries
+                        neighbor_entries = {path: info for path, info in entries.items()
+                                            if path == neighbor_root or path.startswith(neighbor_root + "/")}
+                        assert neighbor_root + "/7z.dll" in neighbor_entries
+                        pointer.desktop(12002, True)
+                        task(guest, pointer, 12003, timeout=600)
+                    check = ui.guest(work / "cold-setup-owner-removal", disk, media="installed",
+                                     ready="M7_DESKTOP_READY", ram=128)
+                    ui.s.normal_boot(check)
+                    with check as guest:
+                        pointer = open_windows_apps(guest)
+                        entries = select_bundle(guest, pointer, neighbor_root)
+                        assert not any(path == root or path.startswith(root + "/") for path in entries)
+                        assert {path: info for path, info in entries.items()
+                                if path == neighbor_root or path.startswith(neighbor_root + "/")} == neighbor_entries
+                        pointer.desktop(12301, True)
+                        pointer.desktop(55000 + entries[neighbor_root + "/7z.exe"]["index"], True)
+                        output = task(guest, pointer, 54011)
+                        assert "Mapped original image: 7z.exe" in output and "7-Zip" in output, output
+                    report["original_setup_owner_removal_preserved_neighbor_and_cold_launch"] = True
         if args.interrupt_repair:
             report["interrupted_repair_preserved_installed_state_and_cold_retry_launched"] = True
         if args.interrupt_remove:
@@ -1499,6 +1535,8 @@ $database.Commit()
         out = STAGE / "original-setup-staged-probe"
     if args.original_setup_private_drive:
         out = STAGE / "original-setup-private-drive"
+    if args.original_setup_owner_remove:
+        out = STAGE / "original-setup-owner-removal"
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
