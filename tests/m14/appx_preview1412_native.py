@@ -1057,19 +1057,19 @@ def main():
                     pointer = open_windows_apps(guest)
                     entries = select_bundle(guest, pointer, root)
                     pointer.desktop(12301, True)
-                    pointer.desktop(54019, True)
-                    c.key(guest, "ctrl", "a")
-                    c.type_text(guest, stage + "/Drive/7-Zip")
-                    c.key(guest, "ret")
-                    pointer.drain()
-                    row = 55000 + entries[stage + "/Drive/7-Zip/7z.exe"]["index"]
-                    for _ in range(128):
-                        if any(control[5] == row for control in f.controls(guest)):
-                            break
-                        pointer.desktop(54023, True)
-                    else:
-                        raise AssertionError("Published 7-Zip executable is missing from the picker.")
-                    pointer.desktop(row, True)
+                    locations = (root + "/.Engacer", root + "/.Engacer/Setup", stage,
+                                 stage + "/Drive", stage + "/Drive/7-Zip", stage + "/Drive/7-Zip/7z.exe")
+                    for location in locations:
+                        row = 55000 + entries[location]["index"]
+                        for _ in range(128):
+                            if any(control[5] == row for control in f.controls(guest)):
+                                break
+                            pointer.desktop(54023, True)
+                        else:
+                            raise AssertionError(f"Published setup location missing from the picker: {location}")
+                        pointer.desktop(row, True)
+                        if location != locations[-1]:
+                            pointer.desktop(54011, True)
                     output = task(guest, pointer, 54011)
                     assert "Mapped original image: 7z.exe" in output and "7-Zip" in output, output
                 report["original_setup_launched_published_x64_after_cold_restart"] = True

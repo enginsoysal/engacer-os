@@ -1,19 +1,19 @@
 {
   "passed": true,
-  "build_id": "76c21fec949f06010672861284f82438",
-  "source_commit": "61ce41f5740de2113c7f56b8a4bd7d94b2cf7dae",
-  "iso_sha256": "3b7ba2e7459a206e8d8b603db9396a8c19a20d5595969e66364e9d36123120f1",
+  "build_id": "dbab20ea6b2bcffb2a6c28c1139782e4",
+  "source_commit": "b075f192d63b5b30f95a08ca9a55de3ca6e37487",
+  "iso_sha256": "6bf4a7dc34ef0d2c181442b183b339608790589d9e6ded22fb626964eddb6649",
   "clone": {
-    "source_sha256": "5a319a069675a95bd9fd37e8f5b9e867c19d85396c510251ac2ce8dbb13cc8f9",
-    "clone_sha256": "5a319a069675a95bd9fd37e8f5b9e867c19d85396c510251ac2ce8dbb13cc8f9",
+    "source_sha256": "8755c843147256c3d5aa449636aa50c52099a4121c00bc93c61aadf8ed4708a2",
+    "clone_sha256": "8755c843147256c3d5aa449636aa50c52099a4121c00bc93c61aadf8ed4708a2",
     "logical_bytes": 2147483648,
-    "allocated_bytes": 0
+    "allocated_bytes": 15728640
   },
   "fixture_sha256": {
-    "review.msix": "5c25a970d55e50dc30a0c284fc373d15ddd6d5339ca2082d9b88fb2619c77043",
-    "changed.appx": "518316bea4e578354093d5fc0db8f3a3c4d0eb9c058101b0fe87df992f3cf08c",
-    "signed.msix": "c1c7c9c6037077fe70639efca318f2714b95038b2e27787ee1bac56e97ab5c49",
-    "bad-signature.appx": "71a8b7bfb1e3a2a9dba058615931b796af754946762ee05feecc9615ddbd0c2c",
+    "review.msix": "a98810667575abc6c877ffee7ef7bd0bf0593c11bca451880ca5fcbb170e1660",
+    "changed.appx": "309e5d3399def4c7c5e32286d9f1133888c368376240c2242133f37668bdfb3d",
+    "signed.msix": "344514e9d676d473d090637c49d07b17d78709db04a03c73b32f1812ce73a752",
+    "bad-signature.appx": "85bb5e8fceadff1f175d75ede55269a7f297bcb4a4d0f190f95654f958b4b1b7",
     "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
     "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
   },
@@ -487,11 +487,12 @@
   "original_setup_cold_private_source_matches": true,
   "original_setup_cold_verified_staging_receipt": {
     "generation": 1,
-    "stage_digest_sha256": "a9b2679f54bac7807e29e02aa71d57fdb195b503e9037b3fa34d42438d845149",
+    "stage_digest_sha256": "fad90bf835e422bc8eaae6d935959ff5aeccc07203bb08a8c400bfd0db9702ca",
     "files": 107,
     "registry_records": 4
   },
   "original_setup_cancelled_retry_preserved_published_stage": true,
+  "original_setup_launched_published_x64_after_cold_restart": true,
   "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
   "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
   "cold_private_cache_matches": true,
