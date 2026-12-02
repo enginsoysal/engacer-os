@@ -10,8 +10,6 @@ import sys
 import replay7
 
 ROOT = Path(__file__).resolve().parents[2]
-IMAGE = "EngacerOS-M14STAGE12"
-STAGE = ROOT / "build/m14-native/stage12"
 PRODUCT = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
 SCRIPT = r'''
 $ErrorActionPreference = 'Stop'
@@ -41,6 +39,7 @@ edit $execute @('INSERT INTO `InstallExecuteSequence` (`Action`,`Condition`,`Seq
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--image-revision", choices=("stage12", "stage12final"), default="stage12")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--environment", action="store_true", help="Verify private MSI environment effects")
     mode.add_argument("--original-msi", type=Path, help="Verify an unchanged package through native review and install")
@@ -70,6 +69,8 @@ def main():
     parser.add_argument("--resume-publication", action="store_true",
                         help="Cold-start the durable finalization checkpoint")
     args = parser.parse_args()
+    revision = args.image_revision
+    stage = ROOT / "build/m14-native" / revision
     if args.delta_msp and (not args.apply_msp_replacements or args.interrupt_msp):
         parser.error("--delta-msp requires uninterrupted --apply-msp-replacements")
     if args.remove_patched_app and not args.apply_msp_replacements:
@@ -100,21 +101,22 @@ def main():
         parser.error("--owned-empty-folder requires the standalone environment replay")
     if args.resume_publication and not args.environment:
         parser.error("--resume-publication requires --environment")
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", IMAGE), ("m14stage7", "m14stage12")]
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
+                             ("m14stage7", "m14" + revision)]
     sys.meta_path.insert(0, replay7.ReplayLoader())
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
     from fixture1 import library
 
     if args.dependency_peer:
-        out = STAGE / "msi-dependency-peer"
+        out = stage / "msi-dependency-peer"
     elif args.dependency_install:
-        out = STAGE / "msi-dependency-install"
+        out = stage / "msi-dependency-install"
     elif args.extended_fat:
-        out = STAGE / "msi-extended-fat"
+        out = stage / "msi-extended-fat"
     elif args.original_msi:
-        out = STAGE / "msi-original-source"
+        out = stage / "msi-original-source"
     else:
-        out = STAGE / ("msi-private-environment" if args.environment else "msi-action-admission")
+        out = stage / ("msi-private-environment" if args.environment else "msi-action-admission")
     out.mkdir(exist_ok=True)
     if args.extended_fat:
         from msi_environment1412_fixture import build_extended_fat
@@ -140,13 +142,13 @@ def main():
         source_name = args.original_msi.name
         sources = {source_name: args.original_msi}
         if args.check_msp_metadata:
-            from msp_metadata1412_fixture import CABINET_CONTENTS, INTERRUPT_CONTENTS, PRODUCT, make, windows_delta
+            from msp_metadata1412_fixture import CABINET_CONTENTS, INTERRUPT_CONTENTS, PRODUCT as PATCH_PRODUCT, make, windows_delta
             contents = INTERRUPT_CONTENTS if args.interrupt_msp else CABINET_CONTENTS
             delta = None
             if args.delta_msp:
                 contents, delta = windows_delta(args.original_msi)
             for name, code in (
-                ("engacer-m1412-matching.msp", PRODUCT),
+                ("engacer-m1412-matching.msp", PATCH_PRODUCT),
                 ("engacer-m1412-unrelated.msp", "{12345678-0000-0000-0000-123456789012}"),
             ):
                 sources[name] = out / name
@@ -158,10 +160,10 @@ def main():
                                 ENGACER_MSI_ADMISSION_SOURCE=str(source)))
         source_name = "ui-only.msi"
         sources = {name: out / name for name in (source_name, "scheduled-action.msi")}
-    baseline = json.loads((STAGE / "compact/results.json").read_bytes())
+    baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
-    fixture = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage12-compact"
+    fixture = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
                / baseline["owned_fixture"] / "owned.img")
     work, disk, clone_proof = clone(ui, fixture, "m1412-msi-action-admission")
     downloads = {}
