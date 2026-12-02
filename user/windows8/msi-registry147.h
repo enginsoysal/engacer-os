@@ -1,7 +1,7 @@
 #ifndef ENGINE_MSI_REGISTRY147_H
 #define ENGINE_MSI_REGISTRY147_H
 #include "msi-journal147.h"
-unsigned msireg_appsearch147(msia_plan147*);
+unsigned msireg_appsearch147(msia_plan147*,unsigned);
 unsigned msireg_snapshot147(msia_plan147*,msij147*);
 enum {MSIREG_VALUES1412=1, MSIREG_ENVIRONMENT1412=2};
 unsigned msireg_environment1412(msia_plan147*,msij147*);
