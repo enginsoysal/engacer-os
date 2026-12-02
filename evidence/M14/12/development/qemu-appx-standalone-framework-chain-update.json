@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "build_id": "4f16b3ea474e097b441eb45c1bdb3ea4",
+  "source_commit": "39832a902de3e8e711466a4e8ad8aae99f93c50d",
+  "iso_sha256": "aea7d69929b3908bcc19f9ee617fc44be7d7e4962363df98f18f4b672f6ebd61",
+  "clone": {
+    "source_sha256": "ce5f2672bc9f1ed27ad84ad629f0e1566fff27181e39694e8cfe86479f4ad64a",
+    "clone_sha256": "ce5f2672bc9f1ed27ad84ad629f0e1566fff27181e39694e8cfe86479f4ad64a",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "61a075561b6b0e25e8b36bdb67bcbbaddc7b6aa9f89ce6f9099c771e6ac1966e",
+    "changed.appx": "4ae80a271fe4f4512857e10936824db52ea9817a0db0d64aa4f1308d3599e3e9",
+    "signed.msix": "3889dedc5832e9e92993cf70a039cca603323e7489e6e56ad64a42440c4bd8fa",
+    "bad-signature.appx": "1952cd33740cdd3fc104211e80ddccba439a0181b005f5b4606ac49e9654f043",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "Engacer.DependentFramework.msix": "ab8c903be7686860670ddc1ef278351777f66bc9604ff87da8f578dbbf2900dc",
+    "Engacer.OwnerFramework.msix": "9d511f640d3523884da6a23d0887411f4e8eb8f5926dce7a7e9c2c8294bb356b",
+    "msix-standalone-framework-chain.msix": "c34fab5512185bf71cfeaaea4bec4968bb986c2e29c89d4665f655e70d8a0412",
+    "msix-standalone-framework-chain-update.msix": "27be4da7b1441abd23632d19a623ada0ad236ec4981231b1635b394f1f18bf8e"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477",
+    "c9ca9e9ca35b2b5d62e37772cc35ccebad83676a4263a33ded6d4595b4b3cb36",
+    "6592c63cb158aed497a98c95809f635b96e9913abd6c85b51376bf131d75d9ef",
+    "5b86e0bdec9ba14a26e4d56e1c9461487fa7e3474f41ff10dc25d1c1e4937bf3",
+    "cc60ce7f92086961c2fd736652bd9102cc789e89889ae03d1dc844f4ac070b21",
+    "6f6782cc03fc66e343e6cf1fe20cae78d1f93102e5bfb6f7c68dcfe6c7d20a9c",
+    "385ec23a7bfea09d740f0e73fcdb9e98e74343384276f70f813520207f9880a9",
+    "42a52fb91ca1e8b990f7f85c2334428c76cbad15fe57b81cab9520f6465afb02"
+  ],
+  "standalone_app_and_frameworks_share_generation": true,
+  "refused_launch_of_incomplete_standalone_chain": true,
+  "cold_retry_finished_standalone_chain_and_app_launched": true,
+  "standalone_repair_restored_executable_and_preserved_framework_records": true,
+  "standalone_update_preserved_generation_and_framework_records": true,
+  "updated_standalone_app_launched_after_restart": true
+}
