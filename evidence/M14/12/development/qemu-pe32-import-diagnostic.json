@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "build_id": "2cd7621aa9af22db8eb2a8f895d679f3",
+  "source_commit": "36bad0f2e1cf648aa7168a739978823ea70ac55c",
+  "iso_sha256": "25ed7c7fa7d5662f150e7971780439ddd867ea01afef5c52fbdb5242ff2a3c18",
+  "owned_fixture": "756f06b245a74f5ab1e54dc7fd19abe5",
+  "observer_sha256": "87ea1db796e020a6a9a67098357e20dfad07dd5d648503ea1d88286fc8e4cab6",
+  "images": {
+    "x86-parent.exe": "37a3761d02d4f8fb90960e353ab285a87ab99628b5efcc1c12e6972429d77c65",
+    "helper32.exe": "a87543e5effe93e6bffdfb23d92f95d5716b63de9f6bedb40749e52b0d3c8af0",
+    "fault32.exe": "41da362e246ddf0aab71e386c30c7002e64ba542ced51a10f789e48dc036a37e"
+  },
+  "output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=489189007\nRunning the original Windows executable in a protected process.\n\nM1410_NATIVE_I386_THUNK_PASS\nM1410_X64_PARENT_I386_CHILD_PASS\n",
+  "unsupported_helper": {
+    "sha256": "decacebbb5855e69f70874836c69c90a4f589ea7b13772b90c90bd3c61da0edf",
+    "diagnostic": "M1410_PE32_UNSUPPORTED_ORDINAL library=OLEAUT32.dll ordinal=0x0000000000000095"
+  },
+  "views_and_exception_resume": true
+}

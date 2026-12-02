@@ -42,7 +42,8 @@ def seed_views(volume):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--views", action="store_true")
-    parser.add_argument("--image-revision", choices=("stage10", "stage12final", "stage12private"), default="stage10")
+    parser.add_argument("--unsupported-helper", type=Path)
+    parser.add_argument("--image-revision", choices=("stage10", "stage12final", "stage12private", "stage12pe32log"), default="stage10")
     args = parser.parse_args()
     revision = args.image_revision
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
@@ -108,6 +109,25 @@ def main():
                     report["output"] = result
                 finally:
                     (out / "serial.log").write_text(g.log(), encoding="utf-8")
+            if args.unsupported_helper:
+                data = args.unsupported_helper.read_bytes()
+                volume = StoppedDisk(disk, library())
+                try:
+                    volume.put(PRODUCT + "/helper32.exe", data)
+                finally:
+                    volume.close()
+                with start("unsupported-import") as g:
+                    p = front(g)
+                    marker = len(g.log())
+                    p.desktop(12005, True, settle=False)
+                    g.wait("M8_JOB_FAILED", marker, timeout=180)
+                    serial = g.log()[marker:]
+                    diagnostic = next(line for line in serial.splitlines()
+                                      if line.startswith("M1410_PE32_UNSUPPORTED_ORDINAL "))
+                    assert "library=OLEAUT32.dll ordinal=0x0000000000000095" in diagnostic, serial[-4000:]
+                    assert "M142_CHILD_CREATED" not in serial
+                    report["unsupported_helper"] = {"sha256": hashlib.sha256(data).hexdigest(),
+                                                    "diagnostic": diagnostic}
             report["views_and_exception_resume"] = args.views
             report["passed"] = True
         except Exception:
