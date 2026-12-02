@@ -1,4 +1,5 @@
 """Migrate the reviewed EXE effects from the accepted M14.8 disk fixture."""
+import argparse
 import hashlib
 import json
 import os
@@ -10,7 +11,6 @@ from migration1410_native import digest, ensure, read
 from private1410_build import build
 
 ROOT = Path(__file__).resolve().parents[2]
-SUITE = ROOT / "build/m14-native/stage10"
 CODE = "{D6E9EC8F-75FD-5D1F-8990-8DE725154FFF}"
 PRODUCT = "/Applications/Windows/" + CODE
 PRIVATE = PRODUCT + "/.Engacer/Registry"
@@ -24,26 +24,30 @@ CLAIMS = [
 
 
 def main():
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE10"),
-                             ("m14stage7", "m14stage10")]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
+    stage = parser.parse_args().stage
+    suite = ROOT / f"build/m14-native/stage{stage}"
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{stage}"),
+                             ("m14stage7", f"m14stage{stage}")]
     loader = replay7.ReplayLoader()
     sys.meta_path.insert(0, loader)
     try:
         from window144_native import ui, c, f, t, clone, StoppedDisk, task
         from fixture1 import library
 
-        out = SUITE / "exe-migration"
+        out = suite / "exe-migration"
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         meta = json.loads(ui.manifest_path12().read_text())
-        smoke = json.loads((SUITE / "compact/results.json").read_text())
+        smoke = json.loads((suite / "compact/results.json").read_text())
         assert smoke["passed"] and smoke["build_id"] == meta["build_id"]
         home = Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6"
         accepted = json.loads((ROOT / "evidence/M14/8/exe-chain-native/results.json").read_text())
         legacy = home / "m148-ordinary-exe-chain" / accepted["owned_fixture"] / "owned.img"
-        blank = home / "m141-stage10-compact" / smoke["owned_fixture"] / "owned.img"
+        blank = home / f"m141-stage{stage}-compact" / smoke["owned_fixture"] / "owned.img"
         legacy_work, legacy_clone, legacy_hash = clone(ui, legacy, "m1410-legacy-exe-input")
-        work, disk, _ = clone(ui, blank, "m1410-exe-migration")
+        work, disk, _ = clone(ui, blank, f"m14{stage}-exe-migration")
         report = {"passed": False, "build_id": meta["build_id"],
                   "source_commit": meta["source_commit"], "owned_fixture": work.name,
                   "legacy_build": accepted["build_id"], "legacy_input_sha256": legacy_hash["source_sha256"]}
