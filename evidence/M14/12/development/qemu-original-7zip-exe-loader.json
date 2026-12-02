@@ -1,0 +1,14 @@
+{
+  "passed": false,
+  "build_id": "ea0737faa5d219d82417bee47dc4afac",
+  "source_commit": "cca6b4db9059b38f6b727598f50bbc1415c57ee3",
+  "iso_sha256": "585b13e4c78a6cd76abe2a8cd35ee5cb93379735fb78ad5383b14d98d314d08b",
+  "original_setup_name": "7z2606-x64.exe",
+  "original_setup_sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
+  "original_setup_worker_completed": false,
+  "original_setup_worker_output": "The Windows image has no usable relocation directory. OUTPUT Mapped original image: 7z2606-x64.exe bytes=69632 source-fnv32=2278361237\n\nEngacer OS: The Windows image has no usable relocation directory.\n",
+  "preferred_image_base": "0x400000",
+  "original_setup_reviewed": true,
+  "explicit_existing_app_target": true,
+  "setup_executed": false
+}

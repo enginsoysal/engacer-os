@@ -480,7 +480,7 @@ def main():
                 assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
             report["interrupted_removal_resumed_from_ownership_journal"] = True
         report.update(installed_bundle=root, native_executable_sha256=hashlib.sha256(native).hexdigest(),
-                      cold_private_cache_matches=True, launched_x64_after_cold_restart=not args.bootstrap)
+                      cold_private_cache_matches=True, launched_x64_after_cold_restart=not (args.bootstrap or args.original_setup))
     if args.bootstrap:
         record_path = root + "/.Engacer/BootstrapMsi.bin"
         record = ui.s.s.document(disk, record_path, 4096)
