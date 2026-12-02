@@ -558,28 +558,68 @@ static int appx_trust1412(const void *source,unsigned bytes,const appx_identity1
  free8(envelope);
  return signature;
 }
-static void appx_review_framework1412(const char *package,const appx_identity1412 *requirement){
+#define APPX_GRAPH_LIMIT1412 16
+#define APPX_GRAPH_DEPTH1412 6
+typedef struct {
+ const char *active[APPX_GRAPH_DEPTH1412];
+ unsigned visits,blocked;
+} appx_review_graph1412;
+
+static void appx_review_framework1412(const char *package,const appx_identity1412 *requirement,
+                                       appx_review_graph1412 *graph,unsigned depth){
+ char version[32];
+ appx_version1412(requirement,version);
+ print8("MSIX framework dependency: ");print8(requirement->name);
+ print8(" (minimum ");print8(version);print8("), publisher ");
+ print8(requirement->publisher);print8("\n");
+ for(unsigned i=0;i<depth;++i)if(!case8(graph->active[i],requirement->name)){
+  print8("  Local candidate: dependency cycle.\n");
+  graph->blocked=1;
+  return;
+ }
+ if(depth>=APPX_GRAPH_DEPTH1412||graph->visits>=APPX_GRAPH_LIMIT1412){
+  if(graph->visits==APPX_GRAPH_LIMIT1412)print8("  Local candidate: dependency graph exceeds review limits.\n");
+  graph->visits=APPX_GRAPH_LIMIT1412+1;
+  graph->blocked=1;
+  return;
+ }
+ ++graph->visits;
+ graph->active[depth]=requirement->name;
  char path[256];
  unsigned directory=len8(package);
  while(directory&&package[directory-1]!='/')--directory;
- if(!directory||directory+len8(requirement->name)+sizeof(".msix")>sizeof(path))return;
+ if(!directory||directory+len8(requirement->name)+sizeof(".msix")>sizeof(path)){
+  print8("  Local candidate: package path exceeds the supported bound.\n");
+  graph->blocked=1;
+  return;
+ }
  memcpy(path,package,directory);
  path[directory]=0;
  append8(path,requirement->name,sizeof(path));
  append8(path,".msix",sizeof(path));
- if(!case8(path,package))return;
+ if(!case8(path,package)){
+  print8("  Local candidate: dependency cycle.\n");
+  graph->blocked=1;
+  return;
+ }
  void *source=0;
  unsigned bytes=load8(path,&source,WIN_MSI_SOURCE_MAX1412);
- if(!bytes){if(source)free8(source);return;}
+ if(!bytes){
+  if(source)free8(source);
+  print8("  Local candidate: missing or unreadable.\n");
+  graph->blocked=1;
+  return;
+ }
  size_t largest,map_bytes,signature_bytes;
  const char *result="invalid package";
+ int signature=-1;
+ appx_dependencies1412 manifest;
  if(!appx_buffers1412(source,bytes,&largest,&map_bytes,&signature_bytes)){
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
   appx_identity1412 candidate;
-  appx_dependencies1412 manifest;
   if(map&&payload&&appx_verify_dependencies1412(source,bytes,map,map_bytes,payload,largest,&candidate,&manifest)){
    if(appx_framework_matches1412(requirement,&candidate,&manifest)){
-    int signature=appx_trust1412(source,bytes,&candidate,payload,largest,signature_bytes);
+    signature=appx_trust1412(source,bytes,&candidate,payload,largest,signature_bytes);
     result=signature==2?"identity matches and publisher is trusted":
            signature<0?"identity matches but signature verification failed":
                        "identity matches but publisher is not trusted";
@@ -590,6 +630,12 @@ static void appx_review_framework1412(const char *package,const appx_identity141
  }
  free8(source);
  print8("  Local candidate: ");print8(result);print8(".\n");
+ if(signature!=2)graph->blocked=1;
+ /* Unsigned candidates may be inspected for diagnostics. Invalid signatures
+  * stop traversal, and only trusted candidates can satisfy the review. */
+ if(signature>=0)
+  for(unsigned i=0;i<manifest.count&&graph->visits<=APPX_GRAPH_LIMIT1412;++i)
+   appx_review_framework1412(path,manifest.packages+i,graph,depth+1);
 }
 static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  progress8(2,"Reading the selected MSIX or AppX package.");
@@ -653,14 +699,12 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   job8->total_bytes=plan.payload_bytes;
  }
  if(dependencies.framework)print8("MSIX framework package.\n");
- for(unsigned i=0;i<dependencies.count;++i){
-  const appx_identity1412 *dependency=dependencies.packages+i;
-  char version[32];
-  appx_version1412(dependency,version);
-  print8("MSIX framework dependency: ");print8(dependency->name);
-  print8(" (minimum ");print8(version);print8("), publisher ");
-  print8(dependency->publisher);print8("\n");
-  appx_review_framework1412(path,dependency);
+ if(dependencies.count){
+  appx_review_graph1412 graph={0};
+  for(unsigned i=0;i<dependencies.count&&graph.visits<=APPX_GRAPH_LIMIT1412;++i)
+   appx_review_framework1412(path,dependencies.packages+i,&graph,0);
+  print8(graph.blocked?"MSIX framework graph has unresolved requirements.\n":
+                       "All reviewed local framework candidates match and are trusted.\n");
  }
  char message[192]="Reviewed x64 package: ";
  append8(message,identity.name,sizeof(message));
