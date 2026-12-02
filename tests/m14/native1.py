@@ -3,7 +3,7 @@ import argparse, json, os, struct, sys, time, traceback
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--baseline',action='store_true');p.add_argument('--stage',type=int,default=1);p.add_argument('--profile',choices=['ordinary','compact','1024','150','4k'],default='ordinary');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--baseline',action='store_true');p.add_argument('--stage',type=int,default=1);p.add_argument('--profile',choices=['ordinary','compact','1024','150','4k'],default='ordinary');p.add_argument('--firmware',choices=['uefi','bios'],default='uefi');args=p.parse_args()
 os.environ['ENGACER12_IMAGE']='EngacerOS-M12STAGE18' if args.baseline else f'EngacerOS-M14STAGE{args.stage}'
 sys.path.insert(0,str(ROOT/'tests/m12'))
 import ui
@@ -25,12 +25,14 @@ def shot(g,out,name,installed=False):
 def main():
  if not args.baseline:assert not (ROOT/f'evidence/M14/{args.stage}/publication-results.json').exists(),'Accepted stage is immutable'
  label='baseline' if args.baseline else 'stage'+str(args.stage)
- out=ROOT/'build/m14-native'/label/args.profile;out.mkdir(parents=True,exist_ok=True)
+ profile_label=args.profile if args.firmware=='uefi' else args.profile+'-bios'
+ out=ROOT/'build/m14-native'/label/profile_label;out.mkdir(parents=True,exist_ok=True)
  resolution,ram,scale={'ordinary':((1920,1080),512,50011),'compact':((1280,800),128,50011),'1024':((1024,768),128,50011),'150':((1920,1200),512,50012),'4k':((3840,2160),1024,50013)}[args.profile]
- meta=json.loads(ui.manifest_path12().read_text(encoding='utf-8'));work=ui.q.new_work('m141-'+label+'-'+args.profile);disk=ui.q.sparse_disk(work/'owned.img',2*1024**3)
+ meta=json.loads(ui.manifest_path12().read_text(encoding='utf-8'));work=ui.q.new_work('m141-'+label+'-'+profile_label);disk=ui.q.sparse_disk(work/'owned.img',2*1024**3)
  report=dict(passed=False,baseline=args.baseline,stage='M12.18 baseline' if args.baseline else f'M14.{args.stage}',build_id=meta['build_id'],iso_sha256=meta['artifacts'][ui.IMAGE12+'.iso']['sha256'],physical=list(resolution),configured_guest_mib=ram,owned_fixture=work.name,checks=[])
  try:
-  with ui.guest(work/'install',disk,resolution=resolution,ram=ram)as g:
+  if args.firmware=='bios':report['firmware']='bios'
+  with ui.guest(work/'install',disk,resolution=resolution,ram=ram,firmware=args.firmware)as g:
    ptr=ui.Pointer(g);ptr.drain();shot(g,out,'welcome');wizard(g,ptr,2);wizard(g,ptr,scale)
    for action in (2,100,2,2,2):wizard(g,ptr,action)
    shot(g,out,'review');at=wizard(g,ptr,2);g.wait('M6_INSTALL_PASS',at,240);at=wizard(g,ptr,84);g.wait('M7_DESKTOP_READY',at,180);ptr=ui.Pointer(g);ptr.drain();key(g,'esc');shot(g,out,'desktop',True)
@@ -50,7 +52,8 @@ def main():
    report['checks'].append('Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass')
    (out/'install.log').write_text(g.log(),encoding='utf-8')
   for n in (1,2):
-   boot=ui.guest(work/('disk-only-'+str(n)),disk,resolution=resolution,ram=ram,media='installed',ready='M7_DESKTOP_READY');ui.s.normal_boot(boot,work/'install/vars.fd')
+   boot=ui.guest(work/('disk-only-'+str(n)),disk,resolution=resolution,ram=ram,firmware=args.firmware,media='installed',ready='M7_DESKTOP_READY')
+   ui.s.normal_boot(boot,work/'install/vars.fd' if args.firmware=='uefi' else None)
    with boot as g:ui.Pointer(g).drain();shot(g,out,'disk-only-'+str(n),True);(out/('disk-only-'+str(n)+'.log')).write_text(g.log(),encoding='utf-8')
   report['checks'].append('Two independent no-ISO startups use ordinary firmware discovery');report['passed']=True
  except Exception:report['error']=ui.q.clean(traceback.format_exc());raise

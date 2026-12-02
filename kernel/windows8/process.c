@@ -256,7 +256,7 @@ static unsigned user_range8(uint64_t address,uint64_t bytes){
 #endif
 }
 static void free_owned8(uint64_t page);
-#ifdef ENGINE_M14
+#if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
 static uint64_t fixed_pe_directory1412(unsigned create){
  const uint64_t mask=UINT64_C(0x000ffffffffff000);
  const uint64_t *top=(const void *)(uintptr_t)cr3_8;
@@ -284,7 +284,7 @@ static uint64_t fixed_pe_directory1412(unsigned create){
 static uint64_t *pte8(uint64_t va,unsigned create){
  if(!user_range8(va,1))return 0;
  uint64_t directory=pd8;
-#ifdef ENGINE_M14
+#if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
  if(w8_fixed_pe_range1412(va,1)){
   directory=fixed_pe_directory1412(create);
   if(!directory)return 0;

@@ -212,9 +212,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
             ([flag for flag in common if flag!='-DENGINE_SETUP_MEDIA75']+['-fno-pic','-fno-pie','-fno-asynchronous-unwind-tables']) if m8 else [*common,'-fno-pic','-fno-pie','-fno-asynchronous-unwind-tables'])
         kernel+=['--start-lib',*dependency,'--end-lib']
     link=['-T',ROOT/'kernel/arch/x86_64/linker.ld','--build-id=none','-Map='+str(BUILD/'kernel.map'),'-o',BUILD/'KERNEL.ELF',*kernel]
-    if m14:
-        layout = 'live' if m5_live else 'installed'
-        link.insert(0, f'--defsym=engacer_fixed_pe_{layout}=1')
+    if m14 and not m5_live:link.insert(0,'--defsym=engacer_fixed_pe_installed=1')
     if m7:
         import subprocess
         response=BUILD/'kernel-link.rsp'

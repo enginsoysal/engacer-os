@@ -36,7 +36,7 @@ def observer_port8():
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,required=True);parser.add_argument('--inspect-input',action='store_true');args=parser.parse_args();stage=args.stage
-    assert stage in (1,11)
+    assert stage in (1,11,12)
     image=f'EngacerOS-M14STAGE{stage}';archive=ROOT/'dist'/(image+'-VMware.zip')
     meta=json.loads((ROOT/f'dist/m14stage{stage}-build-manifest.json').read_text())
     work=ROOT/f'build/m14-native/stage{stage}/vmware'/uuid.uuid4().hex;work.mkdir(parents=True)

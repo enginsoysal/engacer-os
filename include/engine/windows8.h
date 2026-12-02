@@ -17,7 +17,7 @@ static inline unsigned w8_fixed_pe_range1412(uint64_t base,uint64_t bytes){
  return base>=W8_FIXED_PE_BASE1412&&base<W8_FIXED_PE_LIMIT1412&&bytes<=W8_FIXED_PE_LIMIT1412-base;
 }
 static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint64_t bytes){
-#ifdef ENGINE_M14
+#if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
  if(!compat_x86&&w8_fixed_pe_range1412(base,bytes))return 1;
 #endif
  uint64_t low=compat_x86?W8_X86_BASE:W8_BASE;
