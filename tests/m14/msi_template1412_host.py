@@ -255,8 +255,10 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
-    unsigned status = argc == 4 ? patch_target1412(bytes, size, argv[3]) : template_x641412(bytes, size);
-    assert(status == strtoul(argv[2], NULL, 10));
+    unsigned machine = 0;
+    unsigned status = argc == 4 ? patch_target1412(bytes, size, argv[3])
+                                : template_machine1412(bytes, size, &machine);
+    assert((status ? status : machine) == strtoul(argv[2], NULL, 10));
     return 0;
 }
 '''
@@ -283,13 +285,15 @@ with TemporaryDirectory() as work:
     struct.pack_into("<I", bad_length, 84, 0xFFFFFFFF)
     bad_property = bytearray(x64)
     struct.pack_into("<I", bad_property, 68, 0xFFFFFFFC)
-    cases = [(x64, 0), (summary("X64 ;0", 1200), 0), (summary("Intel;1033"), 1633),
+    cases = [(x64, 0x8664), (summary("X64 ;0", 1200), 0x8664),
+             (summary("Intel;1033"), 0x014c), (summary(" inTEL ;0", 1200), 0x014c),
+             (summary("IntelX;0"), 1633), (summary("x64\0x;0"), 1633),
              (summary("Arm64;0"), 1633), (summary("Intel64,x64;0"), 1633),
              (summary(";1033"), 1633), (x64[:-1], 13), (bad_length, 13), (bad_property, 13)]
     for data, expected in cases:
         fixture.write_bytes(data)
         subprocess.run([str(binary), str(fixture), str(expected)], check=True)
-    print("MSI platform templates passed for x64, Unicode, foreign platforms and invalid bounds")
+    print("MSI platform templates passed for x86, x64, Unicode, foreign platforms and invalid bounds")
 
     product = "{23170F69-40C1-2702-2606-000001000000}"
     other = "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"

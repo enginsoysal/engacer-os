@@ -166,27 +166,33 @@ static unsigned summary_string_read1412(const uint8_t *data,unsigned bytes,unsig
  *out=(summary_string1412){text,width,length};
  return 0;
 }
-static unsigned template_x641412(const uint8_t *data,unsigned bytes){
+static unsigned template_machine1412(const uint8_t *data,unsigned bytes,unsigned *machine){
  summary_string1412 property;
+ *machine=0;
  unsigned status=summary_string_read1412(data,bytes,7,&property);
  if(status)return status;
  const uint8_t *text=property.text;
  unsigned width=property.width,length=property.length;
- unsigned i=0;
- while(i+1<length&&template_character1412(text,width,i)==' ')++i;
- static const char x64[]="x64";
- if(length-i<sizeof(x64)+1)return 1633;
- for(unsigned j=0;j<sizeof(x64)-1;++j){
-  unsigned c=template_character1412(text,width,i++);
-  if(c=='X')c='x';
-  if(c!=(unsigned)x64[j])return 1633;
+ unsigned begin=0;
+ while(begin+1<length&&template_character1412(text,width,begin)==' ')++begin;
+ unsigned end=begin;
+ while(end+1<length&&template_character1412(text,width,end)!=';')++end;
+ if(template_character1412(text,width,end)!=';')return 1633;
+ while(end>begin&&template_character1412(text,width,end-1)==' ')--end;
+ char platform[6]={0};
+ if(end-begin>=sizeof(platform))return 1633;
+ for(unsigned i=begin;i<end;++i){
+  unsigned c=template_character1412(text,width,i);
+  if(c>127)return 1633;
+  platform[i-begin]=(char)(c>='A'&&c<='Z'?c+('a'-'A'):c);
  }
- while(i+1<length&&template_character1412(text,width,i)==' ')++i;
- return template_character1412(text,width,i)==';'?0:1633;
+ if(end-begin==3&&!memcmp(platform,"x64",3))*machine=0x8664;
+ else if(end-begin==5&&!memcmp(platform,"intel",5))*machine=0x014c;
+ return *machine?0:1633;
 }
-unsigned msi8_package_x641412(void){
+unsigned msi8_package_machine1412(unsigned *machine){
  msi8_blob summary=msi8_stream("\005SummaryInformation",0);
- unsigned status=template_x641412(summary.data,summary.size);
+ unsigned status=template_machine1412(summary.data,summary.size,machine);
  if(summary.data)free8(summary.data);
  return status;
 }

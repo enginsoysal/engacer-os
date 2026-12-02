@@ -1163,8 +1163,9 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   fail8("The selected dependency does not match the reviewed package.");
  if((job8->command==W8_INSTALL||updating)&&memcmp(job8->source_sha147,p->source_sha256,32))fail8("The reviewed MSI source changed. No installation was started.");
  if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||updating){
-  unsigned architecture=msi8_package_x641412();
-  if(architecture==1633)fail8("Choose an MSI installer for Windows x64.");
+  unsigned machine;
+  unsigned architecture=msi8_package_machine1412(&machine);
+  if(architecture==1633||(!architecture&&machine!=0x8664))fail8("Choose an MSI installer for Windows x64.");
   if(architecture)fail8("The MSI platform declaration is missing or invalid.");
  }
  if(updating){
