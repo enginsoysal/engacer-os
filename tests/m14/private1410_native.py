@@ -23,6 +23,7 @@ PACKAGE = "npp.8.9.9.1.Installer.x64.msi"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
+    parser.add_argument("--image-revision", choices=("stage12private",))
     request_check = parser.add_mutually_exclusive_group()
     request_check.add_argument("--verify-request-removal", action="store_true")
     request_check.add_argument("--verify-request-resolution", action="store_true")
@@ -45,9 +46,11 @@ def main():
         parser.error("--verify-request-download requires --verify-request-assistance")
     if args.install_original_download and not args.verify_request_download:
         parser.error("--install-original-download requires --verify-request-download")
-    stage_name = f"stage{number}"
+    if args.image_revision and number != 12:
+        parser.error("--image-revision requires --stage 12")
+    stage_name = args.image_revision or f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14{stage_name.upper()}"),
                              ("m14stage7", f"m14{stage_name}")]
     loader = replay7.ReplayLoader()
     sys.meta_path.insert(0, loader)
