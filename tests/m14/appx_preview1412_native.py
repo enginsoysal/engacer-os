@@ -86,7 +86,12 @@ def fixtures(work, profile_pins, framework_review):
                         "/p", str(nested)], check=True, stdout=subprocess.DEVNULL)
         trusted_framework = work / "Engacer.OwnerFramework.msix"
         shutil.copyfile(ROOT / "tests/m14/fixtures/msix-owner-framework-dll.msix", trusted_framework)
-        packages.extend([candidate, nested, trusted_framework])
+        resolved_manifest = MANIFEST.replace("</Dependencies>", trusted_requirement + "</Dependencies>")
+        (source / "AppxManifest.xml").write_bytes(resolved_manifest.encode())
+        resolved = work / "framework-resolved-review.msix"
+        subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
+                        "/p", str(resolved)], check=True, stdout=subprocess.DEVNULL)
+        packages.extend([resolved, candidate, nested, trusted_framework])
     return packages
 
 
@@ -265,7 +270,7 @@ def main():
         if args.framework_review:
             checks.extend([
                 (packages[-3], "M8_JOB_DONE", "Reviewed x64 package: Engacer.Framework."),
-                (packages[-4], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
+                (packages[-5], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
             ])
         for package, terminal, expected in checks:
             review_package(guest, pointer, package, terminal, expected)
@@ -293,6 +298,15 @@ def main():
                 expected_cost = rounded(trusted_framework.stat().st_size) + sum(
                     rounded(archive.getinfo(name).file_size) for name in payload_files)
             assert f"Verified framework payload and source cache bytes: {expected_cost}\n" in output
+            assert "Verified framework graph SHA-256:" not in output
+            resolved = packages[-4]
+            review_package(guest, pointer, resolved, "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview.")
+            output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
+            graph_receipt = hashlib.sha256(
+                b"Engacer OS MSIX framework graph\0"
+                + hashlib.sha256(resolved.read_bytes()).digest()
+                + hashlib.sha256(trusted_framework.read_bytes()).digest()).hexdigest()
+            assert f"Verified framework graph SHA-256: {graph_receipt}\n" in output
             assert not any(control[5] == 12001 for control in f.controls(guest))
 
 
@@ -855,6 +869,8 @@ $database.Commit()
         report["nested_msix_graph_reported_cycle_and_missing_package_without_mutation"] = True
         report["trusted_framework_counted_once_in_two_graph_paths"] = True
         report["verified_framework_payload_and_source_cache_bytes"] = expected_cost
+        report["verified_complete_framework_graph_sha256"] = graph_receipt
+        report["omitted_graph_receipt_for_unresolved_dependencies"] = True
     out = STAGE / ("appx-framework-install" if args.framework_install else "appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
