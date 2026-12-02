@@ -25,6 +25,24 @@ static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_re
   app_work_root1411("Temp/",temporary);
   app_work_root1411("Assembly/",assembly);
   error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,temporary,assembly,compat);
+  if(error==5&&setup_scope_active1412()&&!compat){
+   char drive[256];
+   copy8(drive,temporary,sizeof(drive));
+   error=path_append143(drive,"/SetupDrive",sizeof(drive));
+   if(error)return -(int64_t)error;
+   /* Unsupported absolute C: destinations in a reviewed setup resolve to
+    * its owner's private scratch drive. Normal app path grants still apply. */
+   path_context143 staging=context;
+   staging.product=drive;
+   staging.windows="C:";
+   error=path_policy143(&staging,text,cwd,(unsigned)flags,result);
+   if(error)return -(int64_t)error;
+   if(!prefix8(result->native,drive))return -5;
+   if(!find8(drive)){
+    error=protected_prepare143(drive);
+    if(error)return -(int64_t)error;
+   }
+  }
   if(error)return -(int64_t)error;
   const char *work=prefix8(result->native,temporary)?temporary:
                    prefix8(result->native,assembly)?assembly:0;

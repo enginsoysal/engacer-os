@@ -125,9 +125,11 @@ def main():
     parser.add_argument("--original-setup-ui", action="store_true")
     parser.add_argument("--original-setup-install-probe", action="store_true")
     parser.add_argument("--original-setup-staged-probe", action="store_true")
+    parser.add_argument("--original-setup-private-drive", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    args.original_setup_staged_probe |= args.original_setup_private_drive
     args.original_setup_install_probe |= args.original_setup_staged_probe
     args.original_setup_ui |= args.original_setup_install_probe
     if args.original_setup_ui and not args.original_setup:
@@ -842,7 +844,7 @@ def main():
                     report["original_setup_window_title"] = window["title"]
                     report["original_setup_scope"] = "Open and close the original graphical setup for the selected app."
                     left, top, _, _ = window["bounds"]
-                    if args.original_setup_staged_probe:
+                    if args.original_setup_staged_probe and not args.original_setup_private_drive:
                         edit = next(view for view in views(guest) if view["parent"] == window["handle"]
                                     and view["class_name"].casefold() == "edit")
                         x, y, width, height = edit["bounds"]
@@ -907,10 +909,15 @@ def main():
                     if args.original_setup_install_probe:
                         report["original_setup_install_changed_app_inventory"] = bundle_after != bundle_before
                     if args.original_setup_staged_probe:
+                        stage = "/SetupDrive/7-Zip/" if args.original_setup_private_drive else "/OriginalSetup/"
                         report["original_setup_staged_files"] = {
-                            path.split("/OriginalSetup/", 1)[1]: {"bytes": info["size"], "crc32": f"{info['crc']:08x}"}
+                            path.split(stage, 1)[1]: {"bytes": info["size"], "crc32": f"{info['crc']:08x}"}
                             for path, info in bundle_after.items()
-                            if path.startswith(root + "/.Engacer/Temp/") and "/OriginalSetup/" in path and info["kind"] == 1}
+                            if path.startswith(root + "/.Engacer/Temp/") and stage in path and info["kind"] == 1}
+                        if args.original_setup_private_drive:
+                            assert report["original_setup_install_terminal"] == "M8_JOB_DONE code=0x0000000000000000"
+                            assert {"7z.exe", "7zFM.exe", "7z.dll", "Uninstall.exe"} <= report["original_setup_staged_files"].keys()
+                            report["original_setup_default_destination_redirected_to_own_private_drive"] = True
                         registry_root = root + "/.Engacer/Registry/"
                         setup_registry = registry_root + "Setup/"
                         before_registry = {path: info for path, info in bundle_before.items()
@@ -1396,6 +1403,8 @@ $database.Commit()
         out = STAGE / "original-setup-install-probe"
     if args.original_setup_staged_probe:
         out = STAGE / "original-setup-staged-probe"
+    if args.original_setup_private_drive:
+        out = STAGE / "original-setup-private-drive"
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
