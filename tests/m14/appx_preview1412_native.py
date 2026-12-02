@@ -124,9 +124,11 @@ def main():
     parser.add_argument("--original-setup", type=Path)
     parser.add_argument("--original-setup-ui", action="store_true")
     parser.add_argument("--original-setup-install-probe", action="store_true")
+    parser.add_argument("--original-setup-staged-probe", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    args.original_setup_install_probe |= args.original_setup_staged_probe
     args.original_setup_ui |= args.original_setup_install_probe
     if args.original_setup_ui and not args.original_setup:
         parser.error("--original-setup-ui requires --original-setup")
@@ -839,6 +841,24 @@ def main():
                                       if view["visible"] and not view["parent"] and "7-Zip" in view["title"]), None), 90)
                     report["original_setup_window_title"] = window["title"]
                     report["original_setup_scope"] = "Open and close the original graphical setup for the selected app."
+                    left, top, _, _ = window["bounds"]
+                    if args.original_setup_staged_probe:
+                        edit = next(view for view in views(guest) if view["parent"] == window["handle"]
+                                    and view["class_name"].casefold() == "edit")
+                        x, y, width, height = edit["bounds"]
+                        pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
+                        c.key(guest, "end")
+                        for _ in edit["title"]:
+                            c.key(guest, "backspace")
+                        destination = r"C:\Users\Owner\AppData\Temp\OriginalSetup"
+                        for char in destination:
+                            if char.isupper() or char == ":":
+                                c.key(guest, "shift", "semicolon" if char == ":" else char.lower())
+                            else:
+                                c.key(guest, "backslash" if char == "\\" else char)
+                        updated = next(view for view in views(guest) if view["handle"] == edit["handle"])
+                        assert updated["title"] == destination, updated
+                        report["original_setup_requested_private_stage"] = destination
                     guest.qmp("stop")
                     try:
                         guest.qmp("screendump", {"filename": str(work / "original-setup-window.ppm")})
@@ -848,15 +868,24 @@ def main():
                     button = next(view for view in views(guest) if view["parent"] == window["handle"]
                                   and view["title"].replace("&", "").casefold() == button_text)
                     x, y, width, height = button["bounds"]
-                    left, top, _, _ = window["bounds"]
                     pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
                     if args.original_setup_install_probe:
-                        deadline = time.monotonic() + 30
+                        deadline = time.monotonic() + (360 if args.original_setup_staged_probe else 30)
                         while time.monotonic() < deadline:
                             log = guest.log()[marker:]
                             if "M8_JOB_DONE" in log or "M8_JOB_FAILED" in log:
                                 break
                             windows = views(guest)
+                            done = next((view for view in windows if view["visible"]
+                                         and view["parent"] == window["handle"]
+                                         and view["class_name"].casefold() == "button"
+                                         and view["title"].replace("&", "").casefold() == "close"), None)
+                            if args.original_setup_staged_probe and done:
+                                x, y, width, height = done["bounds"]
+                                pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
+                                report["original_setup_closed_after_install"] = True
+                                guest.wait("M142_ROOT_EXIT pid=", marker, 30)
+                                continue
                             message_box = next((view for view in windows if view["visible"]
                                                 and view["owner"] == window["handle"]
                                                 and view["class_name"] == "#32770"), None)
@@ -877,7 +906,12 @@ def main():
                                     if path == root or path.startswith(root + "/")}
                     if args.original_setup_install_probe:
                         report["original_setup_install_changed_app_inventory"] = bundle_after != bundle_before
-                    else:
+                    if args.original_setup_staged_probe:
+                        report["original_setup_staged_files"] = {
+                            path.split("/OriginalSetup/", 1)[1]: {"bytes": info["size"], "crc32": f"{info['crc']:08x}"}
+                            for path, info in bundle_after.items()
+                            if path.startswith(root + "/.Engacer/Temp/") and "/OriginalSetup/" in path and info["kind"] == 1}
+                    if not args.original_setup_install_probe:
                         assert bundle_after == bundle_before
                         report["original_setup_cancel_exit_code"] = 1
                         report["original_setup_cancel_preserved_app_inventory"] = True
@@ -1349,6 +1383,8 @@ $database.Commit()
         out = STAGE / "appx-framework-space-refusal"
     if args.original_setup_install_probe:
         out = STAGE / "original-setup-install-probe"
+    if args.original_setup_staged_probe:
+        out = STAGE / "original-setup-staged-probe"
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
