@@ -563,6 +563,7 @@ static int appx_trust1412(const void *source,unsigned bytes,const appx_identity1
 typedef struct {
  const char *active[APPX_GRAPH_DEPTH1412];
  appx_identity1412 *selected;
+ engine_sha256_context receipt;
  uint64_t file_bytes;
  unsigned visits,blocked,count;
 } appx_review_graph1412;
@@ -652,6 +653,9 @@ static void appx_review_framework1412(const char *package,const appx_identity141
                        "identity matches but publisher is not trusted";
     if(signature==2){
      graph->selected[graph->count++]=candidate;
+     uint8_t digest[32];
+     engine_sha256(source,bytes,digest);
+     if(!engine_sha256_update(&graph->receipt,digest,sizeof(digest)))graph->blocked=1;
      graph->file_bytes+=framework_file_bytes1412(source,bytes);
     }
    }else result="framework identity or minimum version does not match";
@@ -679,7 +683,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
  appx_dependencies1412 dependencies;
  int signed_package=0,planned=0;
  appx_install_plan1412 plan;
- uint8_t digest[32];
+ uint8_t digest[32],reviewed_package[32];
  if(!status){
   void *map=alloc8(map_bytes),*payload=alloc8(largest);
   status=!map||!payload?8:appx_verify_dependencies1412(source,bytes,map,map_bytes,payload,largest,&identity,&dependencies)?0:13;
@@ -708,6 +712,8 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
    if(!status)progress8(100,"Installed and verified the private MSIX desktop application.");
    else copy8(job8->message,"The private MSIX installation could not finish.",sizeof(job8->message));
   }
+  if(!status&&job8->command==W8_PREVIEW&&dependencies.count)
+   engine_sha256(source,bytes,reviewed_package);
   if(payload)free8(payload);
   if(map)free8(map);
  }
@@ -735,10 +741,26 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   graph.selected=calloc8(APPX_GRAPH_LIMIT1412,sizeof(*graph.selected));
   if(!graph.selected)print8("MSIX framework graph review ran out of memory.\n");
   else{
+   static const char receipt_domain[]="Engacer OS MSIX framework graph";
+   engine_sha256_init(&graph.receipt);
+   if(!engine_sha256_update(&graph.receipt,receipt_domain,sizeof(receipt_domain))||
+      !engine_sha256_update(&graph.receipt,reviewed_package,sizeof(reviewed_package)))graph.blocked=1;
    for(unsigned i=0;i<dependencies.count&&graph.visits<=APPX_GRAPH_LIMIT1412;++i)
     appx_review_framework1412(path,dependencies.packages+i,&graph,0);
    print8(graph.blocked?"MSIX framework graph has unresolved requirements.\n":
                         "All reviewed local framework candidates match and are trusted.\n");
+   if(!graph.blocked){
+    uint8_t receipt[32];
+    if(engine_sha256_final(&graph.receipt,receipt)){
+     static const char hex[]="0123456789abcdef";
+     char encoded[65];
+     for(unsigned i=0;i<32;++i){
+      encoded[i*2]=hex[receipt[i]>>4];encoded[i*2+1]=hex[receipt[i]&15];
+     }
+     encoded[64]=0;
+     print8("Verified framework graph SHA-256: ");print8(encoded);print8("\n");
+    }
+   }
    if(graph.count){
     print8("Verified framework payload and source cache bytes: ");
     number8(graph.file_bytes);print8("\n");
