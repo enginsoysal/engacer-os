@@ -22,5 +22,7 @@
     "M8_JOB_FAILED code=0x000000000000045d"
   ],
   "serial_sha256": "cb9de0962a92a066cdff0f9bb940915d50f0fce2ebde44c307fac74f39cf312f",
-  "iso_sha256": "82d6be7695edf533651b813a0a057cc26aa75c83cdd10c4cace36cffcbbea9a6"
+  "iso_sha256": "82d6be7695edf533651b813a0a057cc26aa75c83cdd10c4cace36cffcbbea9a6",
+  "ahci_status": "B_TIMEOUT",
+  "interpretation": "An outstanding AHCI command exceeded the driver wait limit. The record does not identify the command or the reason it did not complete."
 }

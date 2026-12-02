@@ -1,0 +1,88 @@
+{
+  "passed": true,
+  "build_id": "f6d54c8b46abae62d2daf0587108dec9",
+  "source_commit": "48e82b3c909d4252483eacaffe61995eeaf6ded5",
+  "owned_fixture": "f3a9c071c9a341d9998f8035f59bf93d",
+  "clone": {
+    "source_sha256": "2ab23f038017c925b9c4cbca97e9e88e733e1a88417455096a4b0c5fc1e14238",
+    "clone_sha256": "2ab23f038017c925b9c4cbca97e9e88e733e1a88417455096a4b0c5fc1e14238",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 15728640
+  },
+  "runs": [
+    "install-both",
+    "migrated-baseline",
+    "update-a",
+    "update-cold",
+    "repair-a",
+    "repair-cold-remove-a",
+    "remove-cold"
+  ],
+  "qemu_target_disk_counters": {
+    "update-a": {
+      "rd_bytes": 112783360,
+      "wr_bytes": 40742912,
+      "rd_operations": 27535,
+      "wr_operations": 9947,
+      "flush_operations": 332
+    },
+    "repair-a": {
+      "rd_bytes": 20893696,
+      "wr_bytes": 1449984,
+      "rd_operations": 5101,
+      "wr_operations": 354,
+      "flush_operations": 7
+    },
+    "remove-a": {
+      "rd_bytes": 154157056,
+      "wr_bytes": 53915648,
+      "rd_operations": 37636,
+      "wr_operations": 13163,
+      "flush_operations": 378
+    }
+  },
+  "worker_resources": {
+    "update-a": {
+      "peak_owned_bytes": 8335360,
+      "scheduled_quanta": 496
+    },
+    "repair-a": {
+      "peak_owned_bytes": 8142848,
+      "scheduled_quanta": 80
+    },
+    "remove-a": {
+      "peak_owned_bytes": 4218880,
+      "scheduled_quanta": 272
+    }
+  },
+  "staged_storage_at_interruption": {},
+  "update_sha256": "c2687c915c9422f54dd934a223906bdf634ad91a883f48c120fca6b72b4bcd90",
+  "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+  "observer_sha256": "fa3f179866552cfb0a6f4e1e3d6692986316c50272a5a985ca194c853d141c19",
+  "installed_private_footprint": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}": 8417280,
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}": 36687872
+  },
+  "migrated_values": 9,
+  "sampled_peak_staged_storage": {
+    "update-a": {
+      "allocated_bytes": 8171520,
+      "samples": 54,
+      "minimum_interval_seconds": 1
+    },
+    "repair-a": {
+      "allocated_bytes": 577536,
+      "samples": 5,
+      "minimum_interval_seconds": 1
+    },
+    "remove-a": {
+      "allocated_bytes": 0,
+      "samples": 49,
+      "minimum_interval_seconds": 1
+    }
+  },
+  "neighbor_sha256": "834c9304bc80bce9999b40e98d760103f1fa2a2b75cf37cc3435e305557b4750",
+  "neighbor_files": 241,
+  "iso_sha256": "82d6be7695edf533651b813a0a057cc26aa75c83cdd10c4cace36cffcbbea9a6",
+  "resource_scope": "Installed footprint counts allocated file pages within each owner's root. Staging peaks are observed samples within the maintenance tree. Scheduler quanta cover whole workers."
+}

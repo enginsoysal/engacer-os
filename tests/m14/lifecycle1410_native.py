@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import time
 import subprocess
 import sys
 import traceback
@@ -154,7 +155,25 @@ def main():
 
         def complete_maintenance(g, pointer, label):
             before = disk_counters(g)
-            task(g, pointer, 12003)
+            peak, samples, next_sample = 0, 0, 0
+
+            def observe(guest):
+                nonlocal peak, samples, next_sample
+                now = time.monotonic()
+                if now < next_sample:
+                    return
+                next_sample = now + 1
+                entries = f.entries(guest)
+                allocated = sum((entry["size"] + 4095) // 4096 * 4096
+                                for path, entry in entries.items() if entry["kind"] == 1
+                                and path.startswith(MAINTENANCE + "/"))
+                peak = max(peak, allocated)
+                samples += 1
+
+            task(g, pointer, 12003, timeout=600, observe=observe)
+            report.setdefault("sampled_peak_staged_storage", {})[label] = {
+                "allocated_bytes": peak, "samples": samples, "minimum_interval_seconds": 1,
+            }
             record_io(g, label, before)
             record_worker_resources(g, label)
 
@@ -259,6 +278,12 @@ def main():
             volume = StoppedDisk(disk, lib)
             try:
                 assert all(read(volume, PRIVATE + "/" + suffix) == record for suffix, record in legacy.items())
+                report["installed_private_footprint"] = {
+                    root: sum((entry.size + 4095) // 4096 * 4096
+                              for entry in volume.volume.entries if entry.kind == 1
+                              and entry.path.decode().startswith(root + "/"))
+                    for root in (A, B)
+                }
                 neighbor = record_b(volume)
                 before_update = read(volume, A + "/product.bin")
                 report["migrated_values"] = len(legacy)

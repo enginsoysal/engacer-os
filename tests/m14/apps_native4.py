@@ -10,7 +10,7 @@ import capture14,observer8
 capture14.bind(ui);observer8.bind(ui)
 from access_fixtures16 import clone
 
-def task(g,p,action,timeout=240):
+def task(g,p,action,timeout=240,observe=None):
     start=len(g.log());p.desktop(action,True,settle=False)
     g.wait('M8_CPL3_CREATED',start)
     deadline=time.monotonic()+timeout
@@ -20,6 +20,7 @@ def task(g,p,action,timeout=240):
         if 'M8_JOB_FAILED' in log:
             raw=ui.memory(g,ui.symbol('info8',installed=True)[0],496+16384)
             raise AssertionError(raw[304:].split(b'\0',1)[0].decode(errors='replace')+' OUTPUT '+raw[496:].split(b'\0',1)[0].decode(errors='replace'))
+        if observe:observe(g)
         time.sleep(.05)
     else:raise TimeoutError('The Windows worker did not finish')
     p.drain()
