@@ -1,0 +1,26 @@
+{
+  "passed": false,
+  "build_id": "f6d54c8b46abae62d2daf0587108dec9",
+  "source_commit": "48e82b3c909d4252483eacaffe61995eeaf6ded5",
+  "owned_fixture": "19053e7a6d93475da8edf64c7a8e901d",
+  "clone": {
+    "source_sha256": "2ab23f038017c925b9c4cbca97e9e88e733e1a88417455096a4b0c5fc1e14238",
+    "clone_sha256": "2ab23f038017c925b9c4cbca97e9e88e733e1a88417455096a4b0c5fc1e14238",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "runs": [],
+  "qemu_target_disk_counters": {},
+  "worker_resources": {},
+  "staged_storage_at_interruption": {},
+  "update_sha256": "19181df70666ddab66ec772a6a830a60f4c174e09bd0af68072b8e9e0455c1bb",
+  "expected_updated_exe_sha256": "d5def759b1ed9651999208aac59a9e6fa86bde986e086d5780ed3530bb3a5bb5",
+  "observer_sha256": "fa3f179866552cfb0a6f4e1e3d6692986316c50272a5a985ca194c853d141c19",
+  "error": "Traceback (most recent call last):\n  File \"<project-root>\\tests\\m14\\lifecycle1410_native.py\", line 221, in main\n    task(g, p, 12003, timeout=600)\n  File \"<project-root>\\tests\\m14\\apps_native4.py\", line 22, in task\n    raise AssertionError(raw[304:].split(b'\\0',1)[0].decode(errors='replace')+' OUTPUT '+raw[496:].split(b'\\0',1)[0].decode(errors='replace'))\nAssertionError: The recovery record needs inspection. Files were kept; no automatic rollback was performed. OUTPUT Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=749568 source-fnv32=3264517784\nRunning the native Engacer MSI service in a protected process.\n\nMSI operation status: 1117\n\n",
+  "serial_relevant_lines": [
+    "M45_AHCI_CONTROLLER_QUARANTINED status=0x0000000000000004",
+    "M8_JOB_FAILED code=0x000000000000045d"
+  ],
+  "serial_sha256": "cb9de0962a92a066cdff0f9bb940915d50f0fce2ebde44c307fac74f39cf312f",
+  "iso_sha256": "82d6be7695edf533651b813a0a057cc26aa75c83cdd10c4cace36cffcbbea9a6"
+}

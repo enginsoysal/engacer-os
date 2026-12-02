@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "scope": "Windows-host process CPU for the production SHA-256 implementation with the MSI resident in memory. QEMU guest verification and storage I/O are excluded.",
+  "input": "third_party/7zip/7z2606-x64.msi",
+  "input_sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+  "input_bytes": 2003456,
+  "repeats": 256,
+  "process_cpu_ticks_100ns": 47968750,
+  "compiled_sources": {
+    "tests/m14/verification_hash_cpu1412.c": "b5fd59715c742e7a663358139e739e17e50ec59957a3647562ca3b0f49aff6fc",
+    "runtime/sha256.c": "7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432",
+    "include/engine/sha256.h": "f0782b06f745be9a3d0bf8d160c1f13a0b5dd1b28719a1e889e9fe47e9f826eb"
+  }
+}
