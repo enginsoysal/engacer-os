@@ -33,6 +33,22 @@ To uninstall an app with private dependencies, remove those dependencies
 from the app's **Dependencies** list first. Remove dependents before their
 prerequisites. Then return to the app and choose **Remove app**.
 
+## Install an EXE as a standalone app
+
+In **Windows Apps**, choose the x64 installer from Downloads, select
+**Review installer**, then choose **Install app** and confirm. Complete the
+original installer and close its window. The new app appears under
+**Installed apps** only after Engacer OS saves and verifies its private
+files and the original installer.
+
+Open the app and choose **Open app executable** to run its installed program.
+Its **Dependencies** page provides **Repair saved EXE** and **Update EXE** for
+the saved setup. To remove the app, close its running programs, open the
+installed entry, and choose **Remove app**. The download stays in Downloads.
+
+The [standalone 7-Zip test](../../evidence/M14/12/development/qemu-standard-standalone-exe-removal.json)
+covers installation, a disk-only launch, removal, and a second disk-only boot.
+
 ## Run, repair, and update a private EXE setup
 
 1. Choose the x64 setup EXE from Downloads and select **Review installer**.
