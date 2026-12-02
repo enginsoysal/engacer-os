@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "build_id": "5ad29beed949abd132b91945dcf287ec",
+  "source_commit": "b18e1909005873a3cd6b70c72c904bdd05db0355",
+  "iso_sha256": "1654cb4f3f0ff9fe40356abd995f730947584583a3bbe7f2d787fec366bd4906",
+  "clone": {
+    "source_sha256": "8742119dbb9e9bdce490737180a364feabff851ecc97d88406a9cae5a7f64880",
+    "clone_sha256": "8742119dbb9e9bdce490737180a364feabff851ecc97d88406a9cae5a7f64880",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "f541b90d4276fe6cac5dacc2b6958988b5c9fa2bede0196583aae1ed1c7b03ed",
+    "changed.appx": "5774e4d7ce8eb552bf5cafce06148fbb0533a5898f5bde4b65afaf751f2e24ad",
+    "signed.msix": "15ea40f0da87fe6458c09a58c67807ca8d931a436edeeece8cf4413245c305bf",
+    "bad-signature.appx": "80d000b4908373f83af1511d722ec129db79a5380e1817ace820a9a47053462a",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477",
+    "c9ca9e9ca35b2b5d62e37772cc35ccebad83676a4263a33ded6d4595b4b3cb36",
+    "6592c63cb158aed497a98c95809f635b96e9913abd6c85b51376bf131d75d9ef"
+  ],
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": false,
+  "original_notepad_custom_action_ran": true,
+  "authored_language_property": "NPP_LANG=french",
+  "private_native_language_sha256": "7bd00f2d43f7700524d2a11ba643909229d87255b8aa43b27a0a7bc6ca7e52ef",
+  "reviewed_external_x64_setup_ran_for_selected_owner": true,
+  "confirmed_bootstrap_msi_installed_only_for_requesting_app": true,
+  "native_msiexec_request_kept_owner_and_generation": true,
+  "refused_foreign_source": true,
+  "saved_request_seen_after_disk_only_restart": true,
+  "setup_review_details_controls_visible_without_extra_action": true
+}

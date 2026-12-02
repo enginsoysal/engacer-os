@@ -755,6 +755,7 @@ def main():
             before = f.entries(guest)
             review = task(guest, pointer, 12312)
             assert "Requested MSI properties:" in review and property_value.decode() in review, review
+            assert {12009, 12010} <= {control[5] for control in f.controls(guest)}
             assert f.entries(guest) == before
             pointer.desktop(12001, True)
             assert f.entries(guest) == before
