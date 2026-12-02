@@ -673,10 +673,35 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
  }
  return V6_OK;
 }
+unsigned w8_capture_setup_update1412(const char *stage,const char *root,const char *user,
+                                    w8_install_target1412 *ticket){
+ char id[33];
+ setup_receipt1412 receipt;
+ if(length8(stage)!=length8(root)+sizeof("/.Engacer/Setup/")-1+32||
+    !published_setup_path1412(stage,root,user,id,&receipt))return V6_NOTFOUND;
+ unsigned status=w8_capture_install_target1412(W8_INSTALL,root,user,ticket);
+ if(status)return status;
+ memcpy(ticket->setup_id,id,sizeof(ticket->setup_id));
+ memcpy(ticket->source_digest,receipt.source_digest,32);
+ return V6_OK;
+}
 unsigned w8_start_setup1412(const char *source,const uint8_t digest[32],
                               const w8_install_target1412 *ticket){
  if(!source||!digest||!ticket||!prefix8(source,ticket->user))return V6_NOTFOUND;
- return start_setup1412(source,digest,digest,ticket);
+ if(!ticket->setup_id[0])return start_setup1412(source,digest,digest,ticket);
+ char stage[256],id[33];
+ setup_receipt1412 current;
+ copy8(stage,ticket->root,sizeof(stage));
+ if(path_append143(stage,"/.Engacer/Setup/",sizeof(stage))||
+    path_append143(stage,ticket->setup_id,sizeof(stage))||
+    !published_setup_path1412(stage,ticket->root,ticket->user,id,&current)||
+    memcmp(ticket->source_digest,current.source_digest,32))return V6_NOTFOUND;
+ if(!memcmp(digest,current.source_digest,32))return V6_EXISTS;
+ for(unsigned i=0;i<SPACES142;++i)
+  if(spaces142[i]&&spaces142[i]->setup_published1412&&
+     equal8(spaces142[i]->input.product_root,ticket->root)&&equal8(spaces142[i]->setup_id1412,id))
+   return V6_BUSY;
+ return start_setup1412(source,digest,current.identity_digest,ticket);
 }
 unsigned w8_repair_published_setup1412(const char *stage,const char *root,const char *user){
  char key[33];

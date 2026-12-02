@@ -160,6 +160,7 @@ typedef struct {
  uint64_t generation;
  unsigned directory_present,command,bootstrap;
  uint8_t source_digest[32],bootstrap_digest[32];
+ char setup_id[33];
  w8_dependency_request1412 requirement;
 } w8_install_target1412;
 typedef struct {
@@ -174,6 +175,7 @@ unsigned w8_pending_framework_app1412(const char*);
 unsigned w8_start_framework_chain1412(unsigned,const char*,const char*,const uint8_t[32],
                                       const w8_install_target1412*);
 unsigned w8_start_framework_app1412(unsigned,const char*,const char*,const char*,const uint8_t[32]);
+unsigned w8_capture_setup_update1412(const char*,const char*,const char*,w8_install_target1412*);
 unsigned w8_start_setup1412(const char*,const uint8_t[32],const w8_install_target1412*);
 unsigned w8_start_bootstrap_review1412(const char*,const char*,w8_install_target1412*,char[256]);
 unsigned w8_start_bootstrap_install1412(const char*,const uint8_t[32],const w8_install_target1412*);
