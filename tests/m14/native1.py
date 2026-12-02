@@ -3,8 +3,16 @@ import argparse, json, os, struct, sys, time, traceback
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--baseline',action='store_true');p.add_argument('--stage',type=int,default=1);p.add_argument('--profile',choices=['ordinary','compact','1024','150','4k'],default='ordinary');p.add_argument('--firmware',choices=['uefi','bios'],default='uefi');args=p.parse_args()
-os.environ['ENGACER12_IMAGE']='EngacerOS-M12STAGE18' if args.baseline else f'EngacerOS-M14STAGE{args.stage}'
+p=argparse.ArgumentParser();p.add_argument('--baseline',action='store_true');p.add_argument('--stage',type=int,default=1);p.add_argument('--profile',choices=['ordinary','compact','1024','150','4k'],default='ordinary');p.add_argument('--firmware',choices=['uefi','bios'],default='uefi')
+p.add_argument('--image-revision', help='Isolated M14 development media revision')
+args=p.parse_args()
+if args.image_revision:
+ import re
+ expected='stage'+str(args.stage)
+ if args.baseline or not re.fullmatch(expected+r'[a-z][a-z0-9]*',args.image_revision) or len(args.image_revision)>16:
+  p.error('Choose an isolated revision of the selected M14 stage')
+revision=args.image_revision or 'stage'+str(args.stage)
+os.environ['ENGACER12_IMAGE']='EngacerOS-M12STAGE18' if args.baseline else f'EngacerOS-M14{revision.upper()}'
 sys.path.insert(0,str(ROOT/'tests/m12'))
 import ui
 sys.path.insert(0,str(ROOT/'tests/m13'))
@@ -23,8 +31,8 @@ def shot(g,out,name,installed=False):
  try:ui.raw_shot(g,out,name,installed)
  finally:g.qmp('cont')
 def main():
- if not args.baseline:assert not (ROOT/f'evidence/M14/{args.stage}/publication-results.json').exists(),'Accepted stage is immutable'
- label='baseline' if args.baseline else 'stage'+str(args.stage)
+ if not args.baseline and not args.image_revision:assert not (ROOT/f'evidence/M14/{args.stage}/publication-results.json').exists(),'Accepted stage is immutable'
+ label='baseline' if args.baseline else revision
  profile_label=args.profile if args.firmware=='uefi' else args.profile+'-bios'
  out=ROOT/'build/m14-native'/label/profile_label;out.mkdir(parents=True,exist_ok=True)
  resolution,ram,scale={'ordinary':((1920,1080),512,50011),'compact':((1280,800),128,50011),'1024':((1024,768),128,50011),'150':((1920,1200),512,50012),'4k':((3840,2160),1024,50013)}[args.profile]

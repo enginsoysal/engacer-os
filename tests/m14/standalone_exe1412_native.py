@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 
 import replay7
 
@@ -16,9 +17,11 @@ def main():
     parser.add_argument("installer", type=Path)
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--interrupt", action="store_true")
-    parser.add_argument("--restart-required", action="store_true")
+    terminal_test = parser.add_mutually_exclusive_group()
+    terminal_test.add_argument("--restart-required", action="store_true")
+    terminal_test.add_argument("--cancel-staged", action="store_true")
     parser.add_argument("--image-revision", default="stage12",
-                        choices=("stage12", "stage12restart"))
+                        choices=("stage12", "stage12restart", "stage12cancel"))
     args = parser.parse_args()
     revision = args.image_revision
     os.environ["ENGACER12_IMAGE"] = "EngacerOS-M14" + revision.upper()
@@ -101,6 +104,29 @@ def main():
                       iso_sha256=baseline["iso_sha256"], installer_sha256=source_digest.hex(),
                       restart_status=3010, staged_setup_discarded_after_disk_only_boot=True)
         (out / "restart-results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report, indent=2))
+        return
+
+    if args.cancel_staged:
+        with start("standalone-cancel-staged") as guest:
+            marker, pointer = start_setup(guest)
+            guest.wait("M8_CPL3_CREATED", marker)
+            deadline = time.monotonic() + 90
+            while not any(path.endswith(".pending/Drive/restart.txt") for path in f.entries(guest)):
+                assert time.monotonic() < deadline, "Missing staged setup file"
+                assert "M8_JOB_FAILED" not in guest.log()[marker:], guest.log()[marker:]
+                time.sleep(0.1)
+            pointer.desktop(12008, True)
+            guest.wait(f"M8_JOB_FAILED code=0x{1223:016x}", marker, 30)
+            assert not any(path.startswith("/Applications/Windows/{") for path in f.entries(guest))
+        with start("standalone-cancel-cold") as guest:
+            entries = f.entries(guest)
+            assert download in entries
+            assert not any(path.startswith("/Applications/Windows/{") for path in entries)
+        report = dict(passed=True, build_id=meta["build_id"], source_commit=meta["source_commit"],
+                      iso_sha256=baseline["iso_sha256"], installer_sha256=source_digest.hex(),
+                      staged_file_observed_before_cancel=True, staged_setup_absent_after_disk_only_boot=True)
+        (out / "cancel-results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))
         return
 
