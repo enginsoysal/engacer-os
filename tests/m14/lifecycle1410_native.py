@@ -30,13 +30,16 @@ def disk_counters(guest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
+    parser.add_argument("--image-revision", choices=("stage12final",))
     parser.add_argument("--interrupt-maintenance", action="store_true")
     parser.add_argument("--interrupt-removal", action="store_true")
     args = parser.parse_args()
     number = args.stage
-    stage_name = f"stage{number}"
+    if args.image_revision and number != 12:
+        parser.error("--image-revision stage12final requires --stage 12")
+    stage_name = args.image_revision or f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14{stage_name.upper()}"),
                              ("m14stage7", f"m14{stage_name}")]
     loader = replay7.ReplayLoader()
     sys.meta_path.insert(0, loader)

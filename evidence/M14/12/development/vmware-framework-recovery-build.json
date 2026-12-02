@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "stage": "M14.12",
+  "build_id": "500ad2ecbca9d6c57a015e867b904331",
+  "iso_sha256": "f995c6ddea7dec650524d1dff78160c353e077265c176706d0f68b2310ace397",
+  "starter_sha256": "46292fb59d60bebe61f95ee806511d97dc8c1a6d0d3b271796200e4adc6c0cc0",
+  "checks": [
+    "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+    "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+    "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+    "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+  ],
+  "observation_port_policy": {
+    "outbound_start": 49152,
+    "outbound_count": 16384,
+    "listener_outside_outbound_range": true,
+    "loopback_only": true
+  },
+  "visible_preview_wake_observations": [
+    {
+      "phase": "preview",
+      "black_fraction": 0.9929211934407552
+    },
+    {
+      "phase": "wake",
+      "body_restored": true,
+      "unchanged_settings_fraction": 0.9874692874692874
+    }
+  ],
+  "original_window": {
+    "passed": true,
+    "scope": "Original supported MSI installation and original file-manager window launch/move/normal close in exact enabled-device VMware starter; not complete GUI app tasks",
+    "expected_original_sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931",
+    "original_identity_basis": "Pinned bundled MSI verification; full installed payload SHA-256 independently checked in native QEMU profiles",
+    "input": "Authenticated loopback RFB of this new owned headless guest"
+  },
+  "inventory_cleanup_observations": [
+    {
+      "count": 0,
+      "owned_test_still_listed": false,
+      "matches_before": true
+    }
+  ],
+  "before_inventory_sha256": [],
+  "after_inventory_sha256": [],
+  "existing_vm_inventory_unchanged": true
+}
