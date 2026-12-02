@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "stage": "M14.12",
+  "build_id": "bdc5d61a8d6eff6d13ae4c835626bf61",
+  "scope": "Owned modal callback/template/input/rollback fixture, not original app task acceptance",
+  "clone": {
+    "source_sha256": "ee019f0b374ee6908473725903948cb31e39349acb29d7ef93807c58f211efe3",
+    "clone_sha256": "ee019f0b374ee6908473725903948cb31e39349acb29d7ef93807c58f211efe3",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 24117248
+  },
+  "fixture_sha256": "17a0cf218a005aeb2d60c140750c62cc35832a3e0e433412058719f773d2f828",
+  "cycles": [
+    {
+      "cycle": 1,
+      "standard_pointer_accept": true,
+      "extended_keyboard_cancel": true,
+      "disabled_owner_close_refused": true,
+      "partial_creation_rollback": true,
+      "malformed_and_template_quota_refused": true,
+      "initialization_time_end": true,
+      "retained_pages": 0,
+      "exit_status": 0
+    }
+  ],
+  "modeless_creation_cleanup_and_owner_policy_checked": true,
+  "fixed_dialog_resize_refused": true,
+  "absent_caption_actions_refused": true
+}
