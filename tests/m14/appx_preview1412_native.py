@@ -64,6 +64,7 @@ def main():
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--interrupt-update", action="store_true")
     parser.add_argument("--layout-update", action="store_true")
+    parser.add_argument("--bootstrap", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
@@ -73,6 +74,8 @@ def main():
         parser.error("--interrupt-repair requires --repair")
     if args.interrupt_remove and not args.remove:
         parser.error("--interrupt-remove requires --remove")
+    if args.bootstrap and (not args.install or args.interrupt_install or args.remove or args.update):
+        parser.error("--bootstrap requires standalone --install")
     if args.layout_update and not args.update:
         parser.error("--layout-update requires --update")
     if args.interrupt_update and not args.update:
@@ -350,6 +353,28 @@ def main():
                 volume.put("/Users/Owner/Documents/unrelated-msix.txt", b"Keep this other document.")
             finally:
                 volume.close()
+        if args.bootstrap:
+            definition = work / "kernel32-bootstrap.def"
+            definition.write_bytes(b"LIBRARY kernel32.dll\nEXPORTS\nCreateProcessA\nGetLastError\nGetStdHandle\nWriteFile\nExitProcess\n")
+            kernel32 = work / "kernel32-bootstrap.lib"
+            subprocess.run(["lld-link", "/lib", "/machine:x64", "/def:" + str(definition),
+                            "/out:" + str(kernel32)], check=True)
+            helper = work / "Bootstrap.exe"
+            subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-fuse-ld=lld",
+                            "-nostdlib", "-fno-builtin", "-Wl,/entry:entry,/subsystem:console,/dynamicbase,/fixed:no",
+                            str(Path(__file__).with_name("bootstrap_msi1412_probe.c")), str(kernel32),
+                            "-o", str(helper)], check=True)
+            principal = hashlib.sha256(b"/Users/Owner").hexdigest()[:32]
+            msi = ROOT / "third_party/7zip/7z2606-x64.msi"
+            package_path = root + "/.Engacer/Temp/" + principal + "/queued.msi"
+            volume = StoppedDisk(disk, library())
+            try:
+                volume.put(root + "/Package/Bootstrap.exe", helper.read_bytes())
+                for leaf in ("/.Engacer", "/.Engacer/Temp", "/.Engacer/Temp/" + principal):
+                    volume.mkdir(root + leaf)
+                volume.put(package_path, msi.read_bytes())
+            finally:
+                volume.close()
         if args.interrupt_repair:
             repair = ui.guest(work / "interrupted-repair", disk, media="installed",
                               ready="M7_DESKTOP_READY", ram=128)
@@ -376,7 +401,8 @@ def main():
                 task(guest, pointer, 12003, timeout=600)
                 entries = f.entries(guest)
             pointer.desktop(12301, True)
-            row = 55000 + entries[root + "/Package/Probe.exe"]["index"]
+            executable = "Bootstrap.exe" if args.bootstrap else "Probe.exe"
+            row = 55000 + entries[root + "/Package/" + executable]["index"]
             # The executable chooser starts at the app root. Open the Package folder first.
             folder = 55000 + entries[root + "/Package"]["index"]
             pointer.desktop(folder, True)
@@ -384,6 +410,8 @@ def main():
             pointer.desktop(row, True)
             result = task(guest, pointer, 54011)
             expected = "M1412_MSIX_PRIVATE_DESKTOP_UPDATED_PASS" if args.update else "M1412_MSIX_PRIVATE_DESKTOP_PASS"
+            if args.bootstrap:
+                expected = "M1412_BOOTSTRAP_MSI_REQUEST_SAVED_PASS"
             assert expected in result, result
             if args.remove:
                 pointer.desktop(12002, True)
@@ -408,7 +436,25 @@ def main():
                 assert not any(path == root or path.startswith(root + "/") for path in f.entries(guest))
             report["interrupted_removal_resumed_from_ownership_journal"] = True
         report.update(installed_bundle=root, native_executable_sha256=hashlib.sha256(native).hexdigest(),
-                      cold_private_cache_matches=True, launched_x64_after_cold_restart=True)
+                      cold_private_cache_matches=True, launched_x64_after_cold_restart=not args.bootstrap)
+    if args.bootstrap:
+        record_path = root + "/.Engacer/BootstrapMsi.bin"
+        record = ui.s.s.document(disk, record_path, 4096)
+        generation, source_size = struct.unpack_from("<QQ", record)
+        assert generation == struct.unpack_from("<Q", registration, 920)[0]
+        assert source_size == msi.stat().st_size and record[16:48] == hashlib.sha256(msi.read_bytes()).digest()
+        assert record[48:304].split(bytes(1), 1)[0].decode() == package_path
+        assert b"INSTALLLEVEL=3" + bytes(1) in record
+        check = ui.guest(work / "cold-bootstrap-request", disk, media="installed",
+                         ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(check)
+        with check as guest:
+            pointer = open_windows_apps(guest)
+            entries = select_bundle(guest, pointer, root)
+            assert record_path in entries
+            assert "saved MSI request" in f.app(guest)["notice"]
+        report.update(native_msiexec_request_kept_owner_and_generation=True,
+                      refused_foreign_source=True, saved_request_seen_after_disk_only_restart=True)
     if args.repair and not args.remove:
         assert ui.s.s.document(disk, root + "/Package/Probe.exe", 1024 * 1024) == native
         assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
@@ -429,7 +475,7 @@ def main():
         assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
         report.update(removed_app_and_private_cache_after_restart=True,
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
-    out = STAGE / ("appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    out = STAGE / ("bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)

@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "build_id": "4cb3d0ffb1d8e6ced925811af1bc7467",
+  "source_commit": "e1de26409b32eba586158c25acd4b6f2667c42a0",
+  "iso_sha256": "e0d3ba8a7ee2fc877e96beef87bd39fd76a96573abdcc328744d2b949aafc1e9",
+  "clone": {
+    "source_sha256": "9b5788ec571956e9d67b00bde9c078bb723d688b5bd443c349a17e24ab1a395c",
+    "clone_sha256": "9b5788ec571956e9d67b00bde9c078bb723d688b5bd443c349a17e24ab1a395c",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 14680064
+  },
+  "fixture_sha256": {
+    "review.msix": "7f5f7871115d0bfbf0aa0aa68169a82f06b814ea85656a63edd78c980116efcd",
+    "changed.appx": "ccda29f25ecc2678f0f7c497c3ce99000a363fa5000bfd65f8194a5f673e589d",
+    "signed.msix": "07b37a705c9c93097ac19ca4c16543d8fd384c6f627cf5a998493c081546e6a0",
+    "bad-signature.appx": "0b764afd9c9b1da98048a7ede412fee666f010af470e9ba84b5898b09ffec789",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2"
+  ],
+  "installed_bundle": "/Applications/Windows/{35B4826E-FA4B-8C55-9F28-B2A364780910}",
+  "native_executable_sha256": "b9f81d9658cbecf2976e29ced19cbcb1c74fc3916cde9f38b7a95fab7c6c0685",
+  "cold_private_cache_matches": true,
+  "launched_x64_after_cold_restart": false,
+  "native_msiexec_request_kept_owner_and_generation": true,
+  "refused_foreign_source": true,
+  "saved_request_seen_after_disk_only_restart": true
+}
