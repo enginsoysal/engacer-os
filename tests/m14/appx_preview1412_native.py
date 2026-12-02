@@ -24,7 +24,7 @@ MANIFEST = """<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundat
 </Package>"""
 
 
-def fixtures(work, profile_pins):
+def fixtures(work, profile_pins, framework_review):
     sdk = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10/bin"
     packager = sorted(sdk.glob("*/x64/makeappx.exe"))[-1]
     source = work / "package"
@@ -52,12 +52,22 @@ def fixtures(work, profile_pins):
         pinned = work / "trusted.msix"
         shutil.copyfile(PINNED_PACKAGE, pinned)
         packages.append(pinned)
+    if framework_review:
+        declaration = ('<PackageDependency Name="Engacer.Framework" Publisher="CN=Engacer &amp; Partners" '
+                       'MinVersion="2.3.4.5"/>')
+        manifest = MANIFEST.replace("</Dependencies>", declaration + "</Dependencies>")
+        (source / "AppxManifest.xml").write_bytes(manifest.encode())
+        framework = work / "framework-review.msix"
+        subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
+                        "/p", str(framework)], check=True, stdout=subprocess.DEVNULL)
+        packages.append(framework)
     return packages
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--install", action="store_true")
+    parser.add_argument("--framework-review", action="store_true")
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--repair", action="store_true")
     parser.add_argument("--interrupt-install", action="store_true")
@@ -73,6 +83,8 @@ def main():
     args = parser.parse_args()
     args.external_bootstrap |= args.bootstrap_notepad
     args.bootstrap |= args.external_bootstrap
+    if args.framework_review and args.install:
+        parser.error("--framework-review runs a read-only review")
     if args.original_setup and (not args.install or args.bootstrap or args.interrupt_install
                                 or args.update or args.repair or args.remove):
         parser.error("--original-setup requires standalone --install")
@@ -103,7 +115,7 @@ def main():
                   / baseline["owned_fixture"] / "owned.img")
     work, disk, clone_proof = clone(ui, disk_image, "m1412-appx-preview")
     profile_pins = manifest["distribution"].get("msix_publishers", [])
-    packages = fixtures(work, profile_pins)
+    packages = fixtures(work, profile_pins, args.framework_review)
     if args.install:
         assert profile_pins, "Use the MSIX test distribution profile."
         deployment = PINNED_PACKAGE.with_name(
@@ -219,8 +231,16 @@ def main():
                            "Reviewed x64 package: Engacer.NativeReview. Signature matches the distribution's trusted publisher."))
         if args.install:
             checks.append((deployment, "M8_JOB_DONE", "Reviewed x64 package: Engacer.PrivateDesktop."))
+        if args.framework_review:
+            checks.append((packages[-1], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."))
         for package, terminal, expected in checks:
             review_package(guest, pointer, package, terminal, expected)
+        if args.framework_review:
+            address, _ = ui.symbol("info8", installed=True)
+            output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
+            assert "MSIX framework dependency: Engacer.Framework (minimum 2.3.4.5), publisher CN=Engacer & Partners" in output
+            assert not any(control[5] == 12001 for control in f.controls(guest))
+
 
         if args.install:
             pointer.drain()
@@ -560,7 +580,9 @@ def main():
         assert ui.s.s.document(disk, "/Users/Owner/Documents/unrelated-msix.txt", 4096) == b"Keep this other document."
         report.update(removed_app_and_private_cache_after_restart=True,
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
-    out = STAGE / ("bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
+    if args.framework_review:
+        report["verified_framework_dependency_review_without_install"] = True
+    out = STAGE / ("appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
