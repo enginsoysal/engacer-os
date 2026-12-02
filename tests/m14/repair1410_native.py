@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
-    number = parser.parse_args().stage
+    parser.add_argument("--fixture-report", type=Path, help="Qualified A/B fixture report from this build")
+    args = parser.parse_args()
+    number = args.stage
     stage_name = f"stage{number}"
     stage = ROOT / "build/m14-native" / stage_name
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{number}"),
@@ -33,7 +35,7 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         c.OUT = out
         meta = json.loads(ui.manifest_path12().read_text())
-        base = json.loads((stage / "private-ab/results.json").read_text())
+        base = json.loads((args.fixture_report or stage / "private-ab/results.json").read_text())
         assert base["passed"] and base["build_id"] == meta["build_id"]
         disk = Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m14{number}-private-ab" / base["owned_fixture"] / "owned.img"
         work, disk, _ = clone(ui, disk, f"m14{number}-repair-ab")

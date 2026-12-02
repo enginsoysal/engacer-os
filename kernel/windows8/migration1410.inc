@@ -189,24 +189,26 @@ static unsigned migration_conflict1410(const char *root,const char *user,
 }
 
 _Static_assert(sizeof(win_migration_value1410)<=4096,"Migration scratch is one page");
-static __attribute__((noinline)) unsigned migrate_legacy_registry1412(const char *root,const char *user){
+typedef union { migration_msi1410 msi; exe_record148 exe; } migration_owner1410;
+_Static_assert(sizeof(migration_owner1410)<=4096,"Migration owner fits one page");
+static __attribute__((noinline)) unsigned migrate_legacy_registry1412(const char *root,const char *user,
+                                                                     migration_owner1410 *owner){
  unsigned status;
  uint64_t generation;
- union { migration_msi1410 msi; exe_record148 exe; } owner;
  unsigned is_exe=equal8(root,EXE148_ROOT);
  const uint8_t *digest;
  if(is_exe){
-  unsigned loaded=exe_record_load148(user,&owner.exe);
+  unsigned loaded=exe_record_load148(user,&owner->exe);
   if(loaded==2)return V6_OK;
   if(loaded)return V6_INVALID;
-  if(owner.exe.state!=EXE148_INSTALLED)return V6_OK;
-  digest=owner.exe.checksum;
+  if(owner->exe.state!=EXE148_INSTALLED)return V6_OK;
+  digest=owner->exe.checksum;
  }else{
-  status=migration_msi_open1410(&owner.msi,root,user);
-  if(!status&&owner.msi.header.install_generation)return V6_INVALID;
+  status=migration_msi_open1410(&owner->msi,root,user);
+  if(!status&&owner->msi.header.install_generation)return V6_INVALID;
   if(status==V6_NOTFOUND)return V6_OK;
   if(status)return status;
-  digest=owner.msi.header.checksum;
+  digest=owner->msi.header.checksum;
  }
  char stage[256],target[256],receipt[256];
  copy8(stage,root,sizeof(stage));
@@ -229,10 +231,10 @@ static __attribute__((noinline)) unsigned migrate_legacy_registry1412(const char
  uint64_t page=page_alloc();
  if(!page)return V6_FULL;
  win_migration_value1410 *claim=(void*)(uintptr_t)page;
- unsigned offset=sizeof(owner.msi.header),count=0;
+ unsigned offset=sizeof(owner->msi.header),count=0;
  for(;;){
-  int next=is_exe?(count<2?(migration_exe_claim1410(&owner.exe,count,claim)?1:-1):0):
-                   win_migration_next1410(migration_read1410,owner.msi.journal,owner.msi.header.bytes,&offset,claim);
+  int next=is_exe?(count<2?(migration_exe_claim1410(&owner->exe,count,claim)?1:-1):0):
+                   win_migration_next1410(migration_read1410,owner->msi.journal,owner->msi.header.bytes,&offset,claim);
   if(next<0){status=V6_INVALID;break;}
   if(!next)break;
   ++count;
@@ -242,7 +244,7 @@ static __attribute__((noinline)) unsigned migrate_legacy_registry1412(const char
  }
  page_free(page);
  if(status)return status;
- if(!is_exe&&count!=owner.msi.header.registry)return V6_INVALID;
+ if(!is_exe&&count!=owner->msi.header.registry)return V6_INVALID;
  copy8(receipt,stage,sizeof(receipt));
  path_append143(receipt,"/$legacy-migration",sizeof(receipt));
  if((status=v6_put(m6_volume(),receipt,32,memory_source8,(void*)digest)))return status;
@@ -258,5 +260,9 @@ static unsigned migrate_registry1410(const char *root,const char *user){
  uint64_t generation;
  unsigned status=app_generation1410(root,0,&generation);
  if(status||generation||!find8(root))return status;
- return migrate_legacy_registry1412(root,user);
+ uint64_t page=page_alloc();
+ if(!page)return V6_FULL;
+ status=migrate_legacy_registry1412(root,user,(void*)(uintptr_t)page);
+ page_free(page);
+ return status;
 }

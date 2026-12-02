@@ -62,7 +62,9 @@ def ensure(mounted, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
-    stage = parser.parse_args().stage
+    parser.add_argument("--fixture-report", type=Path, help="Qualified A/B fixture report from this build")
+    args = parser.parse_args()
+    stage = args.stage
     test_root = ROOT / f"build/m14-native/stage{stage}"
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", f"EngacerOS-M14STAGE{stage}"),
                              ("m14stage7", f"m14stage{stage}")]
@@ -73,7 +75,7 @@ def main():
         from fixture1 import library
 
         meta = json.loads(ui.manifest_path12().read_text())
-        earlier = json.loads((test_root / "private-ab/results.json").read_text())
+        earlier = json.loads((args.fixture_report or test_root / "private-ab/results.json").read_text())
         assert earlier["passed"] and earlier["build_id"] == meta["build_id"]
         source = Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m14{stage}-private-ab" / earlier["owned_fixture"] / "owned.img"
         work, disk, _ = clone(ui, source, f"m14{stage}-migration")
