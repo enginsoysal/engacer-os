@@ -127,9 +127,11 @@ def main():
     parser.add_argument("--original-setup-staged-probe", action="store_true")
     parser.add_argument("--original-setup-private-drive", action="store_true")
     parser.add_argument("--original-setup-receipt", action="store_true")
+    parser.add_argument("--original-setup-retry", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
+    args.original_setup_receipt |= args.original_setup_retry
     args.original_setup_private_drive |= args.original_setup_receipt
     args.original_setup_staged_probe |= args.original_setup_private_drive
     args.original_setup_install_probe |= args.original_setup_staged_probe
@@ -1016,6 +1018,32 @@ def main():
             assert observed.digest() == digest
             report["original_setup_cold_verified_staging_receipt"] = dict(
                 generation=generation, stage_digest_sha256=digest.hex(), files=files, registry_records=registry)
+            if args.original_setup_retry:
+                retry = ui.guest(work / "cold-setup-retry", disk, media="installed",
+                                 ready="M7_DESKTOP_READY", ram=128)
+                ui.s.normal_boot(retry)
+                with retry as guest:
+                    pointer = open_windows_apps(guest)
+                    review_package(guest, pointer, setup, "M8_JOB_DONE", "Setup executable reviewed.")
+                    pointer.drain()
+                    pointer.desktop(12306, True)
+                    pointer.desktop(12200, True)
+                    marker = len(guest.log())
+                    pointer.desktop(12003, True, settle=False)
+                    guest.wait("M8_CPL3_CREATED", marker)
+                    window = wait_for(guest, lambda: next((view for view in views(guest)
+                                      if view["visible"] and not view["parent"] and "7-Zip" in view["title"]), None), 90)
+                    cancel = next(view for view in views(guest) if view["parent"] == window["handle"]
+                                  and view["title"].replace("&", "").casefold() == "cancel")
+                    left, top, _, _ = window["bounds"]
+                    x, y, width, height = cancel["bounds"]
+                    pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
+                    guest.wait("M8_JOB_FAILED code=0x0000000000000001", marker)
+                    after = f.entries(guest)
+                    assert stage + "/review.bin" not in after
+                    assert not any(path.startswith(stage + "/Drive/7-Zip/") for path in after)
+                assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
+                report["original_setup_cancelled_retry_removed_previous_stage"] = True
         if args.interrupt_repair:
             report["interrupted_repair_preserved_installed_state_and_cold_retry_launched"] = True
         if args.interrupt_remove:
