@@ -29,6 +29,10 @@ request or source changes, review it again before confirming.
 3. Select the component. **Repair dependency** uses the saved MSI. To update, choose the newer MSI, review it, and select **Update dependency** when offered. **Remove dependency** removes the selected app's copy.
 4. Open the app and verify the feature again. If Windows Apps offers recovery after an interruption, inspect the affected app's entry before repeating the operation.
 
+To uninstall an app with private dependencies, remove those dependencies
+from the app's **Dependencies** list first. Remove dependents before their
+prerequisites. Then return to the app and choose **Remove app**.
+
 ## Resume a verified SumatraPDF operation
 
 If **Finish installation** appears in an interrupted SumatraPDF entry, the

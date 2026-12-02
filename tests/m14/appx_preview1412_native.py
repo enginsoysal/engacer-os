@@ -797,6 +797,17 @@ $database.Commit()
         with boot as guest:
             pointer = open_windows_apps(guest)
             select_bundle(guest, pointer, root)
+            before_parent_remove = f.entries(guest)
+            pointer.desktop(12002, True)
+            marker = len(guest.log())
+            pointer.desktop(12003, True, settle=False)
+            guest.wait("M8_JOB_FAILED code=0x0000000000000032", marker, 120)
+            assert f.entries(guest) == before_parent_remove
+            address, _ = ui.symbol("info8", installed=True)
+            message = ui.memory(guest, address + 304, 192).split(b"\0", 1)[0].decode()
+            assert message == "Remove this app's private dependencies before removing the app."
+
+            select_bundle(guest, pointer, root)
             pointer.desktop(12305, True)
             pointer.desktop(12200, True)
             pointer.desktop(12002, True)
@@ -816,10 +827,32 @@ $database.Commit()
             assert "M1412_PRIVATE_FRAMEWORK_DLL_PASS" in output, output
         assert neighbor_snapshot() == initial_neighbor
         assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
+        boot = ui.guest(work / "app-remove-after-framework", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = open_windows_apps(guest)
+            select_bundle(guest, pointer, root)
+            pointer.desktop(12002, True)
+            task(guest, pointer, 12003, timeout=600)
+        boot = ui.guest(work / "app-cold-removal-check", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            entries = f.entries(guest)
+            assert not any(path == root or path.startswith(root + "/") for path in entries)
+            pointer = open_windows_apps(guest)
+            entries = select_bundle(guest, pointer, neighbor_root)
+            pointer.desktop(12301, True)
+            pointer.desktop(55000 + entries[neighbor_root + "/FrameworkProbe.exe"]["index"], True)
+            assert "M1412_PRIVATE_FRAMEWORK_DLL_PASS" in task(guest, pointer, 54011)
+        assert neighbor_snapshot() == initial_neighbor
         report.update(framework_private_install=True, framework_owner_generation_verified=True,
                       framework_dll_loaded_from_private_package_after_restart=True,
                       framework_repaired_from_private_cache_and_removed_after_restart=True,
                       framework_update_kept_owner_and_generation=True,
+                      refused_parent_removal_with_installed_components_before_mutation=True,
+                      removed_parent_after_component_cleanup_and_neighbor_worked_after_restart=True,
                       nested_framework_used_prerequisite_installed_for_same_owner=True,
                       refused_nested_framework_when_only_another_owner_had_prerequisite=True,
                       refused_removal_of_framework_required_by_sibling=True,
