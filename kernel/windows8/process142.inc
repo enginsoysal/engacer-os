@@ -281,8 +281,15 @@ static void finalize_group142(void){
 #ifdef ENGINE_M14
  if(root_terminal142&&advance_framework_chain1412(root_info142->status))return;
  if(root_terminal142){
+  unsigned setup_status=0;
+  if(setup_capture1412.stage[0])
+   setup_status=root_info142->status?root_info142->status:setup_capture1412.child_status;
   unsigned status=finish_setup_capture1412();
-  if(status&&!root_info142->status){
+  if(setup_status==1641||setup_status==3010){
+   root_info142->status=setup_status;root_terminal142=3;
+   copy8(root_end_message142,"Setup requires a Windows restart. This installation was not applied.",sizeof(root_end_message142));
+   copy8(root_info142->message,root_end_message142,sizeof(root_info142->message));
+  }else if(status&&!root_info142->status){
    root_info142->status=status;root_terminal142=3;
    copy8(root_end_message142,"The setup ended, but its staged output could not be verified.",sizeof(root_end_message142));
    copy8(root_info142->message,root_end_message142,sizeof(root_info142->message));
