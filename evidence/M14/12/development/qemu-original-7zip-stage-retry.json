@@ -1,19 +1,19 @@
 {
   "passed": true,
-  "build_id": "db347831d29e1ca01f3fe7fc2d88e5f9",
-  "source_commit": "58605f7ba716526d1b9037cda1d5d1ca543215fc",
-  "iso_sha256": "9266edb585b5ababa0f7970b3b5ad3a3984931427dfe91b8cecfe59a7fae982a",
+  "build_id": "2f8806b973b28c932e719c8090825246",
+  "source_commit": "cc8b7697c43d7f96bc81d492373f32227a557df2",
+  "iso_sha256": "ae5a07c1554811f0e9c5c88eaf8a814f7eb8968c2f16ab189f7e120c7dbdcb2f",
   "clone": {
-    "source_sha256": "f0b61bab5feb5f93452f0828e295bdcb0e912dd11ae7583251e568bbe68b1a1d",
-    "clone_sha256": "f0b61bab5feb5f93452f0828e295bdcb0e912dd11ae7583251e568bbe68b1a1d",
+    "source_sha256": "0affd8ba9253ccd04ed7c78744e73fa827b12fa6ac98c9d917d8480b6c00bd59",
+    "clone_sha256": "0affd8ba9253ccd04ed7c78744e73fa827b12fa6ac98c9d917d8480b6c00bd59",
     "logical_bytes": 2147483648,
-    "allocated_bytes": 15728640
+    "allocated_bytes": 0
   },
   "fixture_sha256": {
-    "review.msix": "63c1b8576b6783826bcd1ccd6b39d60ce46f432e187c732874623f59e1ceb9f5",
-    "changed.appx": "6c9908c68f79183ad040fbdb68ab7e4d04dff0b92e6b7d63cc86b736db9ed12a",
-    "signed.msix": "256ab57cd8d45b059d0447d44e907cefccd20ed5dae596a7f533f545376a107c",
-    "bad-signature.appx": "17dba2db958b4e6f63cb5ec89edca14fded7ae248eaa778d6f1e6f3fe667ca02",
+    "review.msix": "3a82464866f350084caef677c48c81df977a708db941d6af675bdbcbc27c3882",
+    "changed.appx": "7cf519a93b844a6d54060c70f9bc81ded33ead08884f7ebe90bb8b603d1ad3e6",
+    "signed.msix": "27c3f3a5eeb7098c62c86202d81a3dcefaed628d3540fa2c8b8c871328150cfd",
+    "bad-signature.appx": "859a014d72e07fff5e9492e2b2b8d75ec4e1361031e3f4df6389c9aa212bf467",
     "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
     "msix-private-desktop.msix": "23df8ad8a36cd63c58b1ce8fe005a4219435f0047f6ab683b2cf784c2f0730ab"
   },
@@ -484,9 +484,10 @@
   "original_setup_sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
   "original_setup_worker_completed": true,
   "original_setup_worker_output": "Mapped original image: 7z2606-x64.exe bytes=69632 source-fnv32=2278361237\nRunning the original Windows executable in a protected process.\n\n",
+  "original_setup_cold_private_source_matches": true,
   "original_setup_cold_verified_staging_receipt": {
     "generation": 1,
-    "stage_digest_sha256": "c2d9d6536789a988b965332266a559649260860db7809b39641c01818a7f6b52",
+    "stage_digest_sha256": "a24515850d11bb898b9fae21830561d43078a97874bf3a502e34fb1db67877b8",
     "files": 107,
     "registry_records": 4
   },
