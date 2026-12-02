@@ -58,14 +58,16 @@ def original_window_tasks(g,out):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,required=True);parser.add_argument('--inspect-input',action='store_true');args=parser.parse_args();stage=args.stage
+    parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,required=True);parser.add_argument('--inspect-input',action='store_true');parser.add_argument('--boot-only',action='store_true');args=parser.parse_args();stage=args.stage
     assert stage in (4, 10, 11, 12)
+    if args.boot_only:assert stage==12
     image=f'EngacerOS-M14STAGE{stage}';archive=ROOT/'dist'/(image+'-VMware.zip')
     meta=json.loads((ROOT/f'dist/m14stage{stage}-build-manifest.json').read_text(encoding='utf-8'))
     work=ROOT/f'build/m14-native/stage{stage}/vmware'/uuid.uuid4().hex;work.mkdir(parents=True)
     out=ROOT/f'build/m14-native/stage{stage}/vmware-results';out.mkdir(parents=True,exist_ok=True)
     before=v.old.v.inventory()
     report=dict(passed=False,stage=f'M14.{stage}',build_id=meta['build_id'],iso_sha256=meta['artifacts'][image+'.iso']['sha256'],starter_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),checks=[])
+    if args.boot_only:report['scope']='Development candidate install and boot regression without original Windows application test'
     try:
         with zipfile.ZipFile(archive) as bundle:
             assert bundle.testzip() is None;bundle.extractall(work)
@@ -142,7 +144,7 @@ def main():
                 time.sleep(.15)
             report['visible_preview_wake_observations']=observations
             report['checks'].append('Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control')
-            report['original_window']=original_window_tasks(g,out)
+            if not args.boot_only:report['original_window']=original_window_tasks(g,out)
             (out/'install.log').write_bytes(g.read().encode())
         report['checks'].append('Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP')
         report['checks'].append('Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input')
