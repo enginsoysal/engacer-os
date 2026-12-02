@@ -77,7 +77,10 @@ def main():
     if args.boot_only:report['scope']='Development candidate install and boot regression without original Windows application test'
     try:
         with zipfile.ZipFile(archive) as bundle:
-            assert bundle.testzip() is None;bundle.extractall(work)
+            assert bundle.testzip() is None
+            embedded_iso = bundle.read(f"EngacerOS/{image}.iso")
+            assert hashlib.sha256(embedded_iso).hexdigest() == report["iso_sha256"], "VMware ZIP contains another build"
+            bundle.extractall(work)
         folder=work/'EngacerOS';original=(folder/'EngacerOS.vmx').read_text(encoding='utf-8')
         g=v.Guest(work/'same-vm',folder/'EngacerOS.vmdk','efi')
         g.rfb_port,report['observation_port_policy']=observer_port8()

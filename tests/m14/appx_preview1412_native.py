@@ -130,10 +130,12 @@ def main():
     parser.add_argument("--original-setup-retry", action="store_true")
     parser.add_argument("--original-setup-owner-remove", action="store_true")
     parser.add_argument("--original-setup-repair", action="store_true")
+    parser.add_argument("--original-setup-update", type=Path)
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
     args.original_setup_retry |= args.original_setup_owner_remove or args.original_setup_repair
+    args.original_setup_retry |= bool(args.original_setup_update)
     args.original_setup_receipt |= args.original_setup_retry
     args.original_setup_private_drive |= args.original_setup_receipt
     args.original_setup_staged_probe |= args.original_setup_private_drive
@@ -773,6 +775,10 @@ def main():
             volume = StoppedDisk(disk, library())
             try:
                 volume.put("/Users/Owner/Downloads/" + setup.name, setup.read_bytes())
+                if args.original_setup_update:
+                    replacement = args.original_setup_update
+                    assert replacement.name != setup.name and replacement.is_file()
+                    volume.put("/Users/Owner/Downloads/" + replacement.name, replacement.read_bytes())
                 if args.original_setup_owner_remove:
                     neighbor_msi = ROOT / "third_party/7zip/7z2606-x64.msi"
                     neighbor_root = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
@@ -1115,20 +1121,101 @@ def main():
                     assert ui.s.s.document(disk, payload, 4 * 1024 * 1024) == verified
                     assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
                     report["original_setup_repair_used_private_source_and_restored_payload"] = True
+                if args.original_setup_update:
+                    previous = ui.s.s.document(disk, stage + "/review.bin", 4096)
+                    payload = stage + "/Drive/7-Zip/7z.exe"
+                    before = ui.s.s.document(disk, payload, 4 * 1024 * 1024)
+
+                    def run_update(guest, pointer):
+                        select_bundle(guest, pointer, root)
+                        pointer.desktop(12305, True)
+                        pointer.desktop(12320, True)
+                        assert c.flag(guest, "picker12") == 9
+                        pointer.desktop(54019, True)
+                        c.key(guest, "ctrl", "a")
+                        c.type_text(guest, "/Users/Owner/Downloads")
+                        c.key(guest, "ret")
+                        pointer.drain()
+                        pointer.desktop(55000 + f.entries(guest)["/Users/Owner/Downloads/" + replacement.name]["index"], True)
+                        pointer.desktop(54011, True)
+                        marker = len(guest.log())
+                        pointer.desktop(12000, True, settle=False)
+                        guest.wait("M8_JOB_DONE", marker, 120)
+                        marker = len(guest.log())
+                        pointer.desktop(12003, True, settle=False)
+                        guest.wait("M8_CPL3_CREATED", marker)
+                        window = wait_for(guest, lambda: next((view for view in views(guest)
+                                          if view["visible"] and not view["parent"] and "7-Zip" in view["title"]), None), 90)
+
+                        def click(view):
+                            left, top, _, _ = window["bounds"]
+                            x, y, width, height = view["bounds"]
+                            pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
+
+                        click(next(view for view in views(guest) if view["parent"] == window["handle"]
+                                   and view["title"].replace("&", "").casefold() == "install"))
+                        close = wait_for(guest, lambda: next((view for view in views(guest)
+                                         if view["visible"] and view["enabled"] and view["parent"] == window["handle"]
+                                         and view["title"].replace("&", "").casefold() == "close"), None), 360)
+                        return marker, lambda: click(close)
+
+                    first = ui.guest(work / "interrupt-exe-update", disk, media="installed",
+                                     ready="M7_DESKTOP_READY", ram=128)
+                    ui.s.normal_boot(first)
+                    with first as guest:
+                        pointer = open_windows_apps(guest)
+                        if args.original_setup_owner_remove:
+                            review_package(guest, pointer, neighbor_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
+                            pointer.desktop(12001, True)
+                            task(guest, pointer, 12003, timeout=600)
+                            neighbor_before_update = {path: info for path, info in f.entries(guest).items()
+                                                      if path == neighbor_root or path.startswith(neighbor_root + "/")}
+                            assert neighbor_root + "/7z.dll" in neighbor_before_update
+                        run_update(guest, pointer)
+                        assert stage + ".pending/Drive/7-Zip/7z.exe" in f.entries(guest)
+                        guest.qmp("stop")
+                    assert ui.s.s.document(disk, stage + "/review.bin", 4096) == previous
+                    assert ui.s.s.document(disk, payload, 4 * 1024 * 1024) == before
+                    retry = ui.guest(work / "retry-exe-update", disk, media="installed",
+                                     ready="M7_DESKTOP_READY", ram=128)
+                    ui.s.normal_boot(retry)
+                    with retry as guest:
+                        if args.original_setup_owner_remove:
+                            assert {path: info for path, info in f.entries(guest).items()
+                                    if path == neighbor_root or path.startswith(neighbor_root + "/")} == neighbor_before_update
+                        marker, finish = run_update(guest, open_windows_apps(guest))
+                        finish()
+                        guest.wait("M8_JOB_DONE code=0x0000000000000000", marker, 120)
+                        entries = f.entries(guest)
+                        assert not any(path == stage + ".pending" or path.startswith(stage + ".pending/")
+                                       for path in entries)
+                    record = ui.s.s.document(disk, stage + "/review.bin", 4096)
+                    assert len(record) == len(previous) + 32 and record[-32:] == source_digest
+                    new_digest = hashlib.sha256(replacement.read_bytes()).digest()
+                    assert record[24:56] == new_digest
+                    assert ui.s.s.document(disk, stage + "/source.exe", replacement.stat().st_size) == replacement.read_bytes()
+                    assert ui.s.s.document(disk, payload, 4 * 1024 * 1024) != before
+                    assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
+                    report["original_setup_update_replaced_source_and_payload_after_cold_retry"] = True
+                    report["original_setup_update_source_sha256"] = new_digest.hex()
                 if args.original_setup_owner_remove:
                     removal = ui.guest(work / "remove-setup-owner", disk, media="installed",
                                        ready="M7_DESKTOP_READY", ram=128)
                     ui.s.normal_boot(removal)
                     with removal as guest:
                         pointer = open_windows_apps(guest)
-                        review_package(guest, pointer, neighbor_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
-                        pointer.desktop(12001, True)
-                        task(guest, pointer, 12003, timeout=600)
+                        if not args.original_setup_update:
+                            review_package(guest, pointer, neighbor_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
+                            pointer.desktop(12001, True)
+                            task(guest, pointer, 12003, timeout=600)
                         entries = select_bundle(guest, pointer, root)
                         assert stage + "/review.bin" in entries
                         neighbor_entries = {path: info for path, info in entries.items()
                                             if path == neighbor_root or path.startswith(neighbor_root + "/")}
                         assert neighbor_root + "/7z.dll" in neighbor_entries
+                        if args.original_setup_update:
+                            assert neighbor_entries == neighbor_before_update
+                            report["original_setup_update_preserved_neighbor_inventory"] = True
                         pointer.desktop(12002, True)
                         task(guest, pointer, 12003, timeout=600)
                     check = ui.guest(work / "cold-setup-owner-removal", disk, media="installed",
@@ -1573,6 +1660,8 @@ $database.Commit()
         out = STAGE / "original-setup-private-drive"
     if args.original_setup_owner_remove:
         out = STAGE / "original-setup-owner-removal"
+    if args.original_setup_update:
+        out = STAGE / "original-setup-update"
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
     print(json.dumps(report, indent=2), flush=True)
