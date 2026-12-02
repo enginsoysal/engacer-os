@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "build_id": "9cebfbf4be9204d5b4a62b9e5242f790",
+  "source_commit": "2dcd2a55cac861fd251f76bc3cfbc7332af574ca",
+  "iso_sha256": "c7b479e6897ae32c102227bc52986365b3bb9a043d37fe2d35dc738e78e60c45",
+  "clone": {
+    "source_sha256": "6580966282723bbc955a5efeb6a1cf955a05255fc35af3ad50c0fecc6bf198c4",
+    "clone_sha256": "6580966282723bbc955a5efeb6a1cf955a05255fc35af3ad50c0fecc6bf198c4",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "ed89917bdcc5aa2cd518e4eca9242495ac96a95fbad48f5410baf49447502660",
+    "changed.appx": "7b71612833db163f707849f7fa76d21b9635101fd7b4eeec917858a2e7023a44",
+    "signed.msix": "84a0ada36c030c1938c8094bd25cae8bf76cf212ff3e007b1c0781c8a733ea68",
+    "bad-signature.appx": "41282dc4d3f41626bd1d0abf9fb5ed6f4f80c9fe40d6961cad60d794e1829048",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "msix-standalone-unsupported-framework.msix": "2e66cf894d7831c7b423aec6c368793f320ff038d624ce80640f263735f8cf29",
+    "Engacer.UnsupportedFramework.msix": "d55ca4c24cedda57cd3c323620598164ee9c1f6d868eec6f814a70faa9a77b95",
+    "Engacer.DependentFramework.msix": "fadbfbd22afba34da3dccc4563edb19380430b60f6818decb5aa7385361a10ab",
+    "Engacer.OwnerFramework.msix": "9d511f640d3523884da6a23d0887411f4e8eb8f5926dce7a7e9c2c8294bb356b",
+    "msix-standalone-framework-chain.msix": "c34fab5512185bf71cfeaaea4bec4968bb986c2e29c89d4665f655e70d8a0412"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "refused_trusted_framework_with_unsupported_layout_before_confirmation": true,
+  "refused_case_insensitive_framework_dll_collision_before_confirmation": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2",
+    "e3241afedf7723ed1254cb07985259f573ef2f2b267cadc813452eb2b9c44477",
+    "c9ca9e9ca35b2b5d62e37772cc35ccebad83676a4263a33ded6d4595b4b3cb36",
+    "6592c63cb158aed497a98c95809f635b96e9913abd6c85b51376bf131d75d9ef",
+    "5b86e0bdec9ba14a26e4d56e1c9461487fa7e3474f41ff10dc25d1c1e4937bf3",
+    "cc60ce7f92086961c2fd736652bd9102cc789e89889ae03d1dc844f4ac070b21",
+    "6f6782cc03fc66e343e6cf1fe20cae78d1f93102e5bfb6f7c68dcfe6c7d20a9c",
+    "385ec23a7bfea09d740f0e73fcdb9e98e74343384276f70f813520207f9880a9",
+    "42a52fb91ca1e8b990f7f85c2334428c76cbad15fe57b81cab9520f6465afb02",
+    "9215f5ffac9c3604acce1edf330434f99507650928516672ceeb33bf6af9e9b4"
+  ]
+}
