@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import traceback
@@ -66,6 +67,7 @@ def main():
         report = {"passed": False, "build_id": meta["build_id"], "source_commit": meta["source_commit"],
                   "owned_fixture": work.name, "clone": copied, "runs": [],
                   "qemu_target_disk_counters": {},
+                  "worker_resources": {}, "staged_storage_at_interruption": {},
                   "update_sha256": hashlib.sha256(update_data).hexdigest(),
                   "expected_updated_exe_sha256": upgrade["image_sha256"],
                   "observer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
@@ -139,10 +141,19 @@ def main():
             report["qemu_target_disk_counters"][label] = {key: after[key] - before[key]
                                                          for key in DISK_COUNTERS}
 
+        def record_worker_resources(g, label):
+            address, _ = ui.symbol("info8", installed=True)
+            peak_pages, scheduled_quanta = struct.unpack_from("<QQ", ui.memory(g, address, 40), 24)
+            report["worker_resources"][label] = {
+                "peak_owned_bytes": peak_pages * 4096,
+                "scheduled_quanta": scheduled_quanta,
+            }
+
         def complete_maintenance(g, pointer, label):
             before = disk_counters(g)
             task(g, pointer, 12003)
             record_io(g, label, before)
+            record_worker_resources(g, label)
 
         def interrupt_operation(g, pointer, label, progress, required, absent=()):
             before = disk_counters(g)
@@ -155,7 +166,15 @@ def main():
             assert all(path not in entries for path in absent)
             if MAINTENANCE in required:
                 assert any(path.startswith(MAINTENANCE + "/") for path in entries)
+            staged = [entry["size"] for path, entry in entries.items()
+                      if entry["kind"] == 1 and path.startswith(MAINTENANCE + "/")]
+            report["staged_storage_at_interruption"][label] = {
+                "files": len(staged),
+                "logical_bytes": sum(staged),
+                "allocated_bytes": sum((size + 4095) // 4096 * 4096 for size in staged),
+            }
             record_io(g, label, before)
+            record_worker_resources(g, label)
             save_log(g, label)
             try:
                 g.qmp("quit")
