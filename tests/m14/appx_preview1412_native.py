@@ -610,16 +610,31 @@ def main():
             volume.put(neighbor_root + "/FrameworkProbe.exe", probe.read_bytes())
         finally:
             volume.close()
-        boot = ui.guest(work / "framework-update", disk, media="installed",
-                        ready="M7_DESKTOP_READY", ram=128)
-        ui.s.normal_boot(boot)
-        with boot as guest:
+        def confirm_framework_update(guest):
             pointer = open_windows_apps(guest)
             select_bundle(guest, pointer, root)
             pointer.desktop(12305, True)
             pointer.desktop(12200, True)
             review_package(guest, pointer, update, "M8_JOB_DONE", "Reviewed x64 package: Engacer.OwnerFramework.")
             pointer.desktop(12303, True)
+            return pointer
+
+        boot = ui.guest(work / "framework-update-interrupted", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = confirm_framework_update(guest)
+            stop_after(guest, pointer, "Staging the verified MSIX update.")
+        assert ui.s.s.document(disk, child + "/product.bin", 512 * 1024) == owner_record
+        assert ui.s.s.document(disk, child + "/Package/framework.txt", 4096) == b"Engacer OS private framework fixture.\n"
+        assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == fixture.read_bytes()
+        assert neighbor_snapshot() == initial_neighbor
+
+        boot = ui.guest(work / "framework-update-cold-retry", disk, media="installed",
+                        ready="M7_DESKTOP_READY", ram=128)
+        ui.s.normal_boot(boot)
+        with boot as guest:
+            pointer = confirm_framework_update(guest)
             task(guest, pointer, 12003, timeout=600)
         assert ui.s.s.document(disk, child + "/Package/framework.txt", 4096) == b"Engacer OS updated private framework fixture.\n"
         assert ui.s.s.document(disk, child + "/.EngacerMSI/source.msix", 16 * 1024 * 1024) == update.read_bytes()
@@ -687,6 +702,7 @@ def main():
                       framework_dll_loaded_from_private_package_after_restart=True,
                       framework_repaired_from_private_cache_and_removed_after_restart=True,
                       framework_update_kept_owner_and_generation=True,
+                      interrupted_framework_update_kept_both_copies_and_cold_retry_succeeded=True,
                       independent_framework_copy_survived_other_app_maintenance=True,
                       neighbor_registration_payload_and_framework_cache_sha256=initial_neighbor,
                       framework_cached_sha256=hashlib.sha256(update.read_bytes()).hexdigest())

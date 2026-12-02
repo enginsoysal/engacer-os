@@ -58,5 +58,20 @@ Package folder or to repair it from the private MSIX cache. To apply a newer
 package for the same app, choose that installer, review it and select Update
 app. If an install or removal was interrupted, choose Recover app from the
 installed apps list. Removal saves untracked files from the app bundle under
-Documents > Recovered applications. MSIX package dependencies and manifest
-extensions are still in development.
+Documents > Recovered applications.
+
+### Install and maintain a private framework
+
+Choose the x64 framework package and review its publisher. For a trusted
+framework with no nested requirements, open **Advanced options**, select the
+installed app that needs it, and confirm **Install dependency**. If a
+desktop package declares a framework, its review shows the required name,
+publisher and minimum version. To check a local candidate during review,
+place it beside the desktop package as `<framework-name>.msix`.
+
+Open **Installed apps**, select the owner, and choose **Dependencies** to
+see its frameworks. **Repair dependency** uses the private source cache.
+To update a framework, select it, choose and review the newer package, and
+confirm **Update dependency**. **Remove dependency** removes the selected
+app's copy. Automated deployment of package dependency graphs and MSIX
+manifest extensions remain in development.
