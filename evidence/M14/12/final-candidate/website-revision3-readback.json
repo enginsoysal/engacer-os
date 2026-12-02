@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "sync_run": 46936809134,
+  "website": "https://engaceros.brixcanvas.com",
+  "release": "https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3",
+  "downloads": "/blog/downloads",
+  "standard_iso": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12-r3/EngacerOS-M14STAGE12PRIVATE.iso",
+  "vmware_starter": "https://github.com/enginsoysal/engacer-os/releases/download/m1412-v0.14.12-r3/EngacerOS-M14STAGE12PRIVATE-VMware.zip",
+  "milestone": "/blog/docs-milestones-m14-12",
+  "handbook": "/blog/docs-handbook-windows-dependencies-m1412",
+  "release_guide": "/blog/docs-releases-m1412-v0-14-12-r3"
+}

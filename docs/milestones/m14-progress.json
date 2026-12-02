@@ -1,8 +1,8 @@
 {
   "version": 1,
   "program": "M14",
-  "current_stage": "M14.8",
-  "current_native_download": "M14.8",
+  "current_stage": "M14.12",
+  "current_native_download": "M14.12",
   "final_release_stage": "M14.16",
   "scope": "Full original Windows 7/8/8.1/10/11 x64 landscape including required mixed-architecture helpers, runtimes, services and drivers; own kernel/native execution; evidence remains scoped",
   "optimization_core_requirement": true,
@@ -65,7 +65,7 @@
       "qualification": "M14-STAGE4-VM-v1",
       "evidence": "evidence/M14/4",
       "release": "https://github.com/enginsoysal/engacer-os/releases/tag/m144-v0.14.4",
-      "publication_status": "Complete under explicit owner scope: missing BrixCanvas documentation search/navigation is reported and nonblocking; native/media/download/content checks pass",
+      "publication_status": "M14.12 revision 3 stable release and public website downloads verified.",
       "publication_evidence": "evidence/M14/4/publication-results.json"
     },
     {
@@ -195,7 +195,7 @@
       "id": "M14.12",
       "title": "Owner-bound installation, dependency setup and maintenance",
       "deliver": "Provide general original installers, owner-bound dependency setup, private durable inventory and install/update/repair/recovery/removal.",
-      "status": "in_progress",
+      "status": "complete",
       "document": "docs/milestones/m14-12.md",
       "how_and_why": "All three user entry routes converge on one reviewed owner-bound transaction; ordinary standalone installation remains primary.",
       "acceptance": "Original chains, explicit dependency target selection, nested/resumed setup, crash recovery and remove-A/run-B pass without a global dependency pool.",
@@ -311,8 +311,8 @@
       ]
     }
   ],
-  "next_stage": "M14.12",
-  "development_stage": "M14.12",
+  "next_stage": "M14.13",
+  "development_stage": null,
   "authorized_implementation_through": "M14.12",
   "stop_after": "M14.12",
   "future_plan": "docs/milestones/m14-consolidated.md",
