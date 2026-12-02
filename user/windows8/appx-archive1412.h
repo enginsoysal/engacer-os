@@ -52,13 +52,18 @@ int appx_verify_package1412(const void *data, size_t bytes,
 
 #define APPX_DEPENDENCY_LIMIT1412 8
 typedef struct {
-    unsigned count;
+    unsigned count, framework;
     appx_identity1412 packages[APPX_DEPENDENCY_LIMIT1412];
 } appx_dependencies1412;
 
 int appx_verify_dependencies1412(const void *data, size_t bytes,
                                  void *map, size_t map_capacity, void *payload, size_t payload_capacity,
                                  appx_identity1412 *identity, appx_dependencies1412 *dependencies);
+
+/* Match a verified x64 framework against a package's declared requirement. */
+int appx_framework_matches1412(const appx_identity1412 *requirement,
+                               const appx_identity1412 *candidate,
+                               const appx_dependencies1412 *candidate_manifest);
 
 /* Bind the authenticated APPX digest table to the package records and footprint.
  * The caller is responsible for authenticating the digest table. */

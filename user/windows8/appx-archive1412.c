@@ -411,10 +411,10 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
         while (xml.p < xml.end && !xml_take1412(&xml, "?>")) ++xml.p;
         xml_space1412(&xml);
     }
-    if (dependencies) dependencies->count = 0;
+    if (dependencies) dependencies->count = dependencies->framework = 0;
     appx_identity1412 parsed = {0};
     xml_value1412 stack[32], tag, key, value;
-    unsigned depth = 0, ns = 0, fields = 0, identities = 0, apps = 0;
+    unsigned depth = 0, ns = 0, fields = 0, identities = 0, apps = 0, frameworks = 0;
     do {
         if (!depth) {
             xml_space1412(&xml);
@@ -442,6 +442,10 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
                            xml_equals1412(tag, "Extensions"))) return 0;
         int reads_identity = depth == 1 && xml_equals1412(tag, "Identity");
         if (reads_identity && identities++) return 0;
+        int reads_properties = dependencies && depth == 1 && xml_equals1412(tag, "Properties");
+        int reads_framework = dependencies && depth == 2 && xml_equals1412(stack[1], "Properties") &&
+                              xml_equals1412(tag, "Framework");
+        if (reads_framework && frameworks++) return 0;
         int reads_dependencies = dependencies && depth == 1 && xml_equals1412(tag, "Dependencies");
         int reads_dependency = dependencies && depth == 2 && xml_equals1412(stack[0], "Package") &&
                                xml_equals1412(stack[1], "Dependencies") &&
@@ -454,13 +458,25 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
         unsigned launch_fields = 0;
         for (;;) {
             xml_space1412(&xml);
-            if (xml_take1412(&xml, "/>")) break;
+            if (xml_take1412(&xml, "/>")) {
+                if (reads_framework) return 0;
+                break;
+            }
             if (xml_take1412(&xml, ">")) {
                 if (reads_dependency) return 0;
+                if (reads_framework) {
+                    xml_space1412(&xml);
+                    if (xml_take1412(&xml, "true") || xml_take1412(&xml, "1")) dependencies->framework = 1;
+                    else if (!xml_take1412(&xml, "false") && !xml_take1412(&xml, "0")) return 0;
+                    xml_space1412(&xml);
+                    if (!xml_take1412(&xml, "</Framework>")) return 0;
+                    break;
+                }
                 stack[depth++] = tag;
                 break;
             }
             if (!xml_attribute1412(&xml, &key, &value)) return 0;
+            if (reads_framework) return 0;
             if (reads_dependency) {
                 unsigned field;
                 int valid;
@@ -479,7 +495,7 @@ static int read_manifest1412(const void *data, size_t bytes, appx_identity1412 *
                 continue;
             }
             if (xml_equals1412(key, "xmlns")) {
-                if (reads_dependencies) return 0;
+                if (reads_dependencies || reads_properties) return 0;
                 if (reads_identity || reads_app || (executable && depth == 1 &&
                     xml_equals1412(tag, "Applications")) || (!depth && (ns++ || !manifest_namespace1412(value)))) return 0;
             }
@@ -570,6 +586,23 @@ static unsigned fold_path1412(unsigned c) {
 static int archive_name_equal1412(const uint8_t *a, const uint8_t *b, unsigned bytes) {
     for (unsigned i = 0; i < bytes; ++i)
         if (fold_path1412(a[i]) != fold_path1412(b[i])) return 0;
+    return 1;
+}
+
+int appx_framework_matches1412(const appx_identity1412 *requirement,
+                               const appx_identity1412 *candidate,
+                               const appx_dependencies1412 *candidate_manifest) {
+    if (!requirement || !candidate || !candidate_manifest || !candidate_manifest->framework) return 0;
+    unsigned name_bytes = (unsigned)strlen(requirement->name);
+    unsigned publisher_bytes = (unsigned)strlen(requirement->publisher);
+    if (!name_bytes || !publisher_bytes || strlen(candidate->name) != name_bytes ||
+        strlen(candidate->publisher) != publisher_bytes ||
+        !archive_name_equal1412((const uint8_t *)requirement->name, (const uint8_t *)candidate->name,
+                               name_bytes) || memcmp(requirement->publisher, candidate->publisher,
+                                                    publisher_bytes)) return 0;
+    for (unsigned i = 0; i < 4; ++i)
+        if (candidate->version[i] != requirement->version[i])
+            return candidate->version[i] > requirement->version[i];
     return 1;
 }
 

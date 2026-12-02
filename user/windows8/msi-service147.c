@@ -562,7 +562,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
     }
    }
   }
-  if(!status&&(signed_package==2||(job8->command==W8_REPAIR1410&&signed_package==1))&&len8(identity.publisher)<sizeof(job8->publisher)){
+  if(!status&&!dependencies.framework&&(signed_package==2||(job8->command==W8_REPAIR1410&&signed_package==1))&&len8(identity.publisher)<sizeof(job8->publisher)){
    planned=appx_plan_desktop1412(source,bytes,map,map_bytes,payload,largest,&plan);
    if(planned)engine_sha256(source,bytes,digest);
   }
@@ -602,6 +602,7 @@ static unsigned service_appx1412(const char *path,const msij147 *recovery) {
   job8->files=plan.files;
   job8->total_bytes=plan.payload_bytes;
  }
+ if(dependencies.framework)print8("MSIX framework package.\n");
  for(unsigned i=0;i<dependencies.count;++i){
   const appx_identity1412 *dependency=dependencies.packages+i;
   char version[32];
