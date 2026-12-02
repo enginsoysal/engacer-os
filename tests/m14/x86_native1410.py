@@ -42,7 +42,7 @@ def seed_views(volume):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--views", action="store_true")
-    parser.add_argument("--image-revision", choices=("stage10", "stage12final"), default="stage10")
+    parser.add_argument("--image-revision", choices=("stage10", "stage12final", "stage12private"), default="stage10")
     args = parser.parse_args()
     revision = args.image_revision
     replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
