@@ -741,7 +741,7 @@ def main():
                             run_probe(guest, pointer, root)
                     report.update(removed_dependency_unavailable_after_restart=True,
                                   peer_dependency_activated_after_removal=True)
-    else:
+    elif not args.private_x86_msi:
         report.update(scheduled_action_refusal=message, refused_without_disk_changes=True,
                       package_with_ui_only_action_installed=True)
     if args.remove_patched_app:
