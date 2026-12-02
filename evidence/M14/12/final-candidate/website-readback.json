@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "website": "https://engaceros.brixcanvas.com",
+  "workflow_run": 46908987977,
+  "pages": {
+    "/": {
+      "status": 200
+    },
+    "/blog/downloads": {
+      "status": 200
+    },
+    "/blog/docs-milestones-m14-12": {
+      "status": 200
+    }
+  }
+}
