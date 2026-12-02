@@ -1,4 +1,4 @@
-# Windows app dependencies in Engacer OS M14.12 development builds
+# Windows app dependencies in Engacer OS M14.12
 
 Open **Windows Apps** from Start. Choose a Windows x64 MSI from Downloads and select **Review installer**. Review reads the package details and reports whether the installer can proceed. To install it as its own application, choose **Install app** and confirm.
 
@@ -13,10 +13,10 @@ Check the app name on the confirmation screen before choosing **Install dependen
 
 Some Windows programs report a missing dependency when they start. Open the installed app in **Windows Apps** to see its saved request, including the architecture and version. Select **Download MSI** and enter the HTTPS address from the publisher, or put the appropriate installer in Downloads and select **Resolve dependency**. Return to Windows Apps to review the MSI and check the target app before confirming. After installation, run the app again and use the feature that needed the dependency.
 
-Revision 2 accepts x64 MSI packages for both standalone installs and private
-dependencies. An installed x64 app can start a supported x86 helper using its
-private file and registry views. For dependencies that ship as a separate x86
-MSI, the package review reports an unsupported platform.
+Revision 3 accepts supported x64 MSI packages as standalone apps or private
+dependencies. For a supported x86 MSI, choose an installed x64 app as its
+owner. Supported x86 helpers can use that app's private file and registry views.
+See the [milestone evidence](../milestones/m14-12.md) for tested packages.
 
 ## Review an MSI requested by a setup
 
