@@ -38,11 +38,11 @@ static unsigned create_install_root1412(const char *root){
  }
  return sys8(W8_SYS_MKDIR,(uintptr_t)root,1,0,0,0)?183:0;
 }
-static unsigned framework_dll_conflict1412(const appx_install_plan1412 *plan,const char *name){
+static unsigned private_dll_conflict1412(const char *name,unsigned framework_only){
  unsigned bytes=len8(name);
- if(plan->desktop.executable[0]||bytes<=4||case8(name+bytes-4,".dll"))return 0;
+ if(bytes<=4||case8(name+bytes-4,".dll"))return 0;
  for(unsigned i=0;i<bytes;++i)if(name[i]=='/')return 0;
- int64_t status=(int64_t)sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)name,W8_DEPENDENCY_CONFLICT1412,0,0,0);
+ int64_t status=(int64_t)sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)name,W8_DEPENDENCY_CONFLICT1412,framework_only,0,0);
  return status<0?(unsigned)-status:0;
 }
 unsigned msif_stage_appx1412(const appx_install_plan1412*plan,msij147*journal,
@@ -73,7 +73,7 @@ unsigned msif_stage_appx1412(const appx_install_plan1412*plan,msij147*journal,
   if(!appx_member_payload1412(&member))continue;
   if(++files>plan->files||!win_tx_relative147(member.name,'/')||
      member.bytes>capacity||member.bytes>WIN_MSI_SOURCE_MAX1412)return 13;
-  status=framework_dll_conflict1412(plan,member.name);
+  status=plan->desktop.executable[0]?0:private_dll_conflict1412(member.name,0);
   if(status)return status;
   if(!appx_extract1412(&member,payload,capacity))return 13;
   char relative[256]="Package/";
@@ -257,6 +257,16 @@ unsigned msif_stage147(msia_plan147*p,msij147*j,const void*source,unsigned bytes
  uint64_t free_entries=sys8(W8_SYS_INFO,5,0,0,0,0);if(free_entries<p->selected_files+p->directory_count+8)return 1816;
  if(sys8(W8_SYS_INFO,3,0,0,0,0)<(uint64_t)bytes+p->selected_bytes+2u*WIN_TX_LIMIT147+1024u*1024u)return 112;
  for(unsigned i=0;i<p->file_count;++i)if(p->files[i].selected){char path[256];unsigned status=msia_file_path147(p,i,path);if(status)return status;const char*relative=path+len8(p->product_root)+1;if(!win_tx_relative147(relative,'/')||win_tx_equal147(relative,"product.bin"))return 50;char first[256];unsigned n=0;while(relative[n]&&relative[n]!='/'){first[n]=relative[n];++n;}first[n]=0;if(win_tx_equal147(first,".EngacerMSI"))return 50;}
+ char owner[39];
+ if(win_component_owner1412(p->product_root,owner,0)){
+  unsigned root_bytes=len8(p->product_root);
+  for(unsigned i=0;i<p->file_count;++i)if(p->files[i].selected){
+   char path[256];
+   unsigned status=msia_file_path147(p,i,path);
+   if(!status)status=private_dll_conflict1412(path+root_bytes+1,1);
+   if(status)return status;
+  }
+ }
  msi8_blob blob=msi8_stream(p->cabinet,0);cab147_archive*archive=0;unsigned status=cab147_open(blob,&archive);if(status){if(blob.data)free8(blob.data);return 13;}
  stage147*s=calloc8(1,sizeof(*s));if(!s){cab147_close(archive);free8(blob.data);return 8;}s->plan=p;s->journal=j;s->archive=archive;
  status=stage_map147(s);
@@ -439,7 +449,7 @@ unsigned msif_update_appx1412(const appx_install_plan1412 *plan,const msij147 *o
   if(!appx_next1412(&scan,&member))return 13;
   if(!appx_member_payload1412(&member))continue;
   if(++files>plan->files||!appx_extract1412(&member,payload,capacity))return 13;
-  status=framework_dll_conflict1412(plan,member.name);
+  status=plan->desktop.executable[0]?0:private_dll_conflict1412(member.name,0);
   if(status)return status;
   char relative[256]="Package/";
   append8(relative,member.name,sizeof(relative));

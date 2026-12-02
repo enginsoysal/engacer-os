@@ -939,7 +939,7 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output,unsigned 
   const unsigned framework_prefix=sizeof("Package/")-1;
   unsigned framework=!memcmp(relative,"Package/",framework_prefix)&&
                      win_tx_equal147(relative+framework_prefix,name);
-  if(!framework&&!win_tx_equal147(relative,name))continue;
+  if(!framework&&(checking_conflict==2||!win_tx_equal147(relative,name)))continue;
   char root[256],journal[256],app[39];
   memcpy(root,entry->path,root_bytes);root[root_bytes]=0;
   if(!win_component_owner1412(root,app,0)||(checking_conflict&&equal8(root,input8.product_root)))continue;
@@ -1000,7 +1000,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_MAINTAIN1410:return b||c||d||e?-87:maintain_call1410(a);
  case W8_SYS_DEPENDENCY1412:
   if(b==W8_DEPENDENCY_LIBRARY1412)return !c||d||e?-87:dependency_library1412(a,c,0);
-  if(b==W8_DEPENDENCY_CONFLICT1412)return c||d||e?-87:dependency_library1412(a,0,1);
+  if(b==W8_DEPENDENCY_CONFLICT1412)return c>1||d||e?-87:dependency_library1412(a,0,1+(unsigned)c);
   return b>W8_DEPENDENCY_VERIFIED1412||c||d||e?-87:dependency_request1412(a,(unsigned)b);
 #endif
  case W8_SYS_PATH143:return e?-87:path_syscall143(a,b,c,d);

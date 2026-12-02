@@ -642,6 +642,14 @@ $database.Commit()
             task(guest, pointer, 12003, timeout=600)
             confirm_framework(guest, pointer, root)
             task(guest, pointer, 12003, timeout=600)
+            review_package(guest, pointer, collision_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
+            pointer.desktop(12306, True)
+            pointer.desktop(12200, True)
+            before_conflict = f.entries(guest)
+            marker = len(guest.log())
+            pointer.desktop(12003, True, settle=False)
+            guest.wait("M8_JOB_FAILED code=0x00000000000000b7", marker, 120)
+            assert f.entries(guest) == before_conflict
             review_package(guest, pointer, neighbor_msi, "M8_JOB_DONE", "Read-only MSI preview complete.")
             pointer.desktop(12001, True)
             task(guest, pointer, 12003, timeout=600)
@@ -763,6 +771,7 @@ $database.Commit()
                       framework_repaired_from_private_cache_and_removed_after_restart=True,
                       framework_update_kept_owner_and_generation=True,
                       conflicting_sibling_framework_dll_refused_before_mutation=True,
+                      conflicting_sibling_msi_dll_refused_before_mutation=True,
                       interrupted_framework_update_kept_both_copies_and_cold_retry_succeeded=True,
                       independent_framework_copy_survived_other_app_maintenance=True,
                       neighbor_registration_payload_and_framework_cache_sha256=initial_neighbor,
