@@ -91,7 +91,11 @@ static unsigned path8(const char*p,unsigned write){
 #ifdef ENGINE_M14
  if(!write&&(bootstrap_file_grant1412(p)||framework_sibling_read1412(p)))return 1;
  if(bundle_control_path1410(p)){
-  if(!write&&setup_scope_active1412()&&!setup_published_scope1412()&&equal8(p,input8.source))return 1;
+  if(!write&&setup_scope_active1412()&&!setup_published_scope1412()){
+   unsigned source_length=length8(input8.source);
+   if(equal8(p,input8.source)||
+      (length8(p)==source_length+5&&!memcmp(p,input8.source,source_length)&&equal8(p+source_length,".deps")))return 1;
+  }
   if(write&&setup_published_scope1412()&&setup_drive_grant1412(p))return 0;
   return app_work_grant1411(p);
  }

@@ -129,10 +129,11 @@ def main():
     parser.add_argument("--original-setup-receipt", action="store_true")
     parser.add_argument("--original-setup-retry", action="store_true")
     parser.add_argument("--original-setup-owner-remove", action="store_true")
+    parser.add_argument("--original-setup-repair", action="store_true")
     parser.add_argument("--interrupt-repair", action="store_true")
     parser.add_argument("--interrupt-remove", action="store_true")
     args = parser.parse_args()
-    args.original_setup_retry |= args.original_setup_owner_remove
+    args.original_setup_retry |= args.original_setup_owner_remove or args.original_setup_repair
     args.original_setup_receipt |= args.original_setup_retry
     args.original_setup_private_drive |= args.original_setup_receipt
     args.original_setup_staged_probe |= args.original_setup_private_drive
@@ -1079,6 +1080,36 @@ def main():
                     output = task(guest, pointer, 54011)
                     assert "Mapped original image: 7z.exe" in output and "7-Zip" in output, output
                 report["original_setup_launched_published_x64_after_cold_restart"] = True
+                if args.original_setup_repair:
+                    payload = stage + "/Drive/7-Zip/7z.exe"
+                    verified = ui.s.s.document(disk, payload, 4 * 1024 * 1024)
+                    volume = StoppedDisk(disk, library())
+                    try:
+                        volume.put(payload, b"Damaged installed executable")
+                        volume.put("/Users/Owner/Downloads/" + setup.name, b"Unavailable original download")
+                    finally:
+                        volume.close()
+                    repair = ui.guest(work / "cold-setup-repair", disk, media="installed",
+                                      ready="M7_DESKTOP_READY", ram=128)
+                    ui.s.normal_boot(repair)
+                    with repair as guest:
+                        pointer = open_windows_apps(guest)
+                        select_bundle(guest, pointer, root)
+                        pointer.desktop(12305, True)
+                        marker = len(guest.log())
+                        pointer.desktop(12200, True, settle=False)
+                        guest.wait("M8_CPL3_CREATED", marker)
+                        window = wait_for(guest, lambda: next((view for view in views(guest)
+                                          if view["visible"] and not view["parent"] and "7-Zip" in view["title"]), None), 90)
+                        install = next(view for view in views(guest) if view["parent"] == window["handle"]
+                                       and view["title"].replace("&", "").casefold() == "install")
+                        left, top, _, _ = window["bounds"]
+                        x, y, width, height = install["bounds"]
+                        pointer.logical(left + 1 + x + width // 2, top + 40 + y + height // 2, installed=True)
+                        guest.wait("M8_JOB_DONE code=0x0000000000000000", marker, 360)
+                    assert ui.s.s.document(disk, payload, 4 * 1024 * 1024) == verified
+                    assert ui.s.s.document(disk, root + "/product.bin", 512 * 1024) == registration
+                    report["original_setup_repair_used_private_source_and_restored_payload"] = True
                 if args.original_setup_owner_remove:
                     removal = ui.guest(work / "remove-setup-owner", disk, media="installed",
                                        ready="M7_DESKTOP_READY", ram=128)
