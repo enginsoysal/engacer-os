@@ -64,6 +64,9 @@ export function build(output){
    posts.push(post);
  }
  const releases=JSON.parse(execFileSync('gh',['api','repos/enginsoysal/engacer-os/releases?per_page=100'],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024})).filter(r=>!r.draft);
+ // GitHub's release list can lag the latest-release endpoint after promotion.
+ const latest=JSON.parse(execFileSync('gh',['api','repos/enginsoysal/engacer-os/releases/latest'],{cwd:root,encoding:'utf8'}));
+ if(!latest.draft&&!latest.prerelease&&!releases.some(release=>release.tag_name===latest.tag_name))releases.unshift(latest);
  const downloads=[];const add=(type,props)=>downloads.push({id:`engine-downloads-${downloads.length+1}`,type,props});
  const generationSource=`<p>Generated from <a href="${GH}/tree/${ref}">canonical source commit ${ref.slice(0,7)}</a> and official GitHub release metadata.</p>`;
  add('richtext',{html:generationSource,size:14});
