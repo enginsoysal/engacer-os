@@ -958,6 +958,12 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output,unsigned 
  if(!selected)return -2;
  return user8(output,(void *)selected,length8(selected)+1,1)?-998:0;
 }
+static w8_framework_review1412 framework_review1412;
+static unsigned framework_review_job1412;
+unsigned w8_has_framework_review1412(unsigned job){
+ return job&&root_info142->job_id147==job&&root_info142->state==2&&
+        framework_review_job1412==job&&framework_review1412.count;
+}
 static int64_t framework_graph_review1412(uint64_t address){
  if(active_space142||input8.command!=W8_PREVIEW||!prefix8(input8.source,input8.user_root))return -5;
  w8_framework_review1412 review;
@@ -995,7 +1001,8 @@ static int64_t framework_graph_review1412(uint64_t address){
   if(!engine_sha256_update(&hash,choice->digest,32))return -87;
  }
  if(!engine_sha256_final(&hash,digest)||memcmp(review.graph_digest,digest,32))return -87;
- root_info142->framework_review1412=review;
+ framework_review1412=review;
+ framework_review_job1412=root_info142->job_id147;
  return 0;
 }
 static int64_t dependency_request1412(uint64_t address,unsigned resolved){

@@ -139,7 +139,6 @@ typedef struct {unsigned state,command,status,percent,revision;uint64_t peak_pag
  char dependency_app1412[39],dependency_owner1412[65];
  uint64_t dependency_generation1412;
  uint64_t dependency_reserved1412;
- w8_framework_review1412 framework_review1412;
 #endif
 } w8_info;
 extern volatile unsigned w8_active;
@@ -159,6 +158,7 @@ typedef struct {
  uint32_t property_bytes, property_count;
  char properties[512];
 } w8_bootstrap_msi1412;
+unsigned w8_has_framework_review1412(unsigned);
 unsigned w8_start_setup1412(const char*,const uint8_t[32],const w8_install_target1412*);
 unsigned w8_start_bootstrap_review1412(const char*,const char*,w8_install_target1412*,char[256]);
 unsigned w8_start_bootstrap_install1412(const char*,const uint8_t[32],const w8_install_target1412*);
