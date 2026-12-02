@@ -523,6 +523,7 @@ unsigned w8_start_bootstrap_review1412(const char *root,const char *user,
  if(!status)status=bootstrap_job1412(&record);
  if(status)return status;
  ticket->bootstrap=1;
+ engine_sha256(&record,sizeof(record),ticket->bootstrap_digest);
  memcpy(ticket->source_digest,record.digest,32);
  copy8(source,record.source,256);
  return V6_OK;
@@ -534,6 +535,9 @@ unsigned w8_start_bootstrap_install1412(const char *code,const uint8_t digest[32
  w8_bootstrap_msi1412 record;
  unsigned status=w8_saved_bootstrap1412(ticket->root,ticket->user,&record);
  if(status||record.generation!=ticket->generation||memcmp(record.digest,digest,32))return V6_NOTFOUND;
+ uint8_t bootstrap_digest[32];
+ engine_sha256(&record,sizeof(record),bootstrap_digest);
+ if(memcmp(bootstrap_digest,ticket->bootstrap_digest,32))return V6_NOTFOUND;
  for(unsigned i=1;i<SPACES142;++i)
   if(spaces142[i]&&prefix8(spaces142[i]->input.product_root,ticket->root))return V6_BUSY;
  char root[256];

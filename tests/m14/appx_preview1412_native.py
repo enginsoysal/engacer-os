@@ -507,7 +507,8 @@ def main():
             assert record_path in entries
             assert "saved MSI request" in f.app(guest)["notice"]
             before = f.entries(guest)
-            task(guest, pointer, 12312)
+            review = task(guest, pointer, 12312)
+            assert "Requested MSI properties:" in review and property_value.decode() in review, review
             assert f.entries(guest) == before
             pointer.desktop(12001, True)
             assert f.entries(guest) == before

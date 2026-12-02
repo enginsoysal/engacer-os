@@ -792,6 +792,13 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   status=clean<0?(unsigned)-clean:msir_remove147(p,recovery,&kept);
  }
  else{
+  if(equal8(job8->arguments,W8_BOOTSTRAP_ARGS1412)){
+   const char *entry=job8->arguments+sizeof(W8_BOOTSTRAP_ARGS1412);
+   if(*entry)print8("Requested MSI properties:\n");
+   for(;*entry;entry+=len8(entry)+1){
+    print8("  ");print8(entry);print8("\n");
+   }
+  }
   print8("MSI original product: ");print8(p->product);print8("\nSelected original files: ");number8(p->selected_files);print8(" bytes: ");number8(p->selected_bytes);print8("\nAuthored registry entries: ");number8(job8->registry);print8(" shortcuts: ");number8(job8->shortcuts);print8("\nMSI execute actions: ");number8(p->action_count);print8(" custom-action metadata: ");number8(p->custom_count);print8("\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n");
  }
  if(database&&MsiCloseHandle(database))fail8("The active MSI database could not be closed.");msi_unbind147();msia_close147(p);msij_close147(recovery);free8(source);

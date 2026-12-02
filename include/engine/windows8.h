@@ -138,7 +138,7 @@ typedef struct {
  char root[256],user[256];
  uint64_t generation;
  unsigned directory_present,command,bootstrap;
- uint8_t source_digest[32];
+ uint8_t source_digest[32],bootstrap_digest[32];
  w8_dependency_request1412 requirement;
 } w8_install_target1412;
 typedef struct {
