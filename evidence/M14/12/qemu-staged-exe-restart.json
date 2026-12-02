@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "build_id": "a6c2b8bacb52f43b4ecd3ffa311bf453",
+  "source_commit": "26ffb9dc11062f047b67ec620d6b82668d3ac741",
+  "iso_sha256": "c928d3dab26b2f744e6353c2e301555fa161a812bed5585af6d8940c61665071",
+  "installer_sha256": "d7a6dc8b44c3bdd48a3b9b4318fb89462205fb90bbb7ace906f012e595c6f65b",
+  "restart_status": 3010,
+  "staged_setup_discarded_after_disk_only_boot": true
+}

@@ -5,31 +5,18 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
-**Current native release: [M14.10 / 0.14.10](https://github.com/enginsoysal/engacer-os/releases/tag/m1410-v0.14.10).** Native app bundles have private DLLs, registry and temporary storage, with generation-checked ownership and tested i386 helpers. The two-app test verifies a migrated bundle after its neighbor is updated, repaired and removed. The same ISO was installed and cold-started in QEMU and VMware.
+**Current native release [M14.12 / 0.14.12](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 app bundles keep their own DLLs, registry and setup sources. The QEMU lifecycle test interrupted an update of app A and verified that a migrated app B still ran after the update, repair and removal of A.
 
 - [Install and restart in VMware](docs/handbook/install-m1410.md)
-- [Your first day](docs/handbook/first-day-m148.md)
-- [Original MSI and EXE installers](docs/handbook/windows-m148.md)
-- [Release scope and limits](docs/releases/m1410-v0.14.10.md)
+- [Install and manage Windows apps and dependencies](docs/handbook/windows-dependencies-m1412.md)
+- [Release scope and limits](docs/releases/m1412-v0.14.12.md)
 - [Documentation and downloads](https://engaceros.brixcanvas.com/blog/downloads)
-
-Arbitrary EXE/MSI installers, the PDF reader, Notepad++ editor, full graphical archive tasks and Firefox execution remain unqualified. The fixtures are not the full product scope. M14.9 contracts and reference lab are complete. M14.11 is in development. M14.12-M14.16 remain planned.
-
-All 25 M14.10 GitHub assets passed independent download and SHA-256 verification. The public downloads and release documentation show M14.10. The BrixCanvas homepage still displays M14.7 after the editor returned a website-read error. [Publication readback](evidence/M14/10/publication-results.json).
-
-
-**Approved planning update (23 November 2026):** future Windows apps receive
-one independent directory with private DLL/runtime/helper copies and registry;
-no cross-app dependency sharing. Automatic missing-component assistance,
-right-click Add dependency and ordinary installer Advanced targeting share one
-owner-bound lifecycle. This is a plan, not a shipped M14.8 feature.
-[Architecture](docs/architecture/windows-app-environments.md), [detailed M14.9-M14.16 stages](docs/milestones/m14-consolidated.md), [M15/x86](docs/milestones/m15.md), [M16/Win16-DOS](docs/milestones/m16.md). The app environment contract is recorded in M14.9.
 
 ## Native qualification
 
-Build fdb650a0e4cff632bd4945cc1b024567 binds compiled source bd12730bf19eee5a4ab496d798a7c0435728fed0 and 825 exact inputs. [Acceptance](evidence/M14/8/acceptance-results.json), [resources](evidence/M14/8/resources.json), [stage gates](docs/milestones/m14-8.md). Windows instructions execute through the own kernel and compatibility APIs, without an embedded Windows guest.
+[Native acceptance](evidence/M14/12/acceptance-results.json), [interrupted two-app lifecycle](evidence/M14/12/qemu-release-ab-lifecycle.json) and [publication readback](evidence/M14/12/publication-results.json) record the tested build and scope. Physical USB boot and Secure Boot have no qualification for this release.
 
-The [approved M14.9-M14.16 program](docs/milestones/m14-consolidated.md) covers the full Windows 7/8/8.1/10/11 x64 landscape and necessary dependencies. [M14.9](docs/milestones/m14-9.md) records the completed design and lab. M14.10 is released and M14.11 is in development.
+The [M14.12 milestone](docs/milestones/m14-12.md) tracks remaining work. See the [app environment architecture](docs/architecture/windows-app-environments.md) and [ordered M14 program](docs/milestones/m14-consolidated.md) for the broader Windows compatibility scope.
 
 ## Use, customize and contribute
 

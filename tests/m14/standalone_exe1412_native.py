@@ -16,21 +16,26 @@ def main():
     parser.add_argument("installer", type=Path)
     parser.add_argument("--remove", action="store_true")
     parser.add_argument("--interrupt", action="store_true")
+    parser.add_argument("--restart-required", action="store_true")
+    parser.add_argument("--image-revision", default="stage12",
+                        choices=("stage12", "stage12restart"))
     args = parser.parse_args()
+    revision = args.image_revision
+    os.environ["ENGACER12_IMAGE"] = "EngacerOS-M14" + revision.upper()
     installer = args.installer.read_bytes()
     source_digest = hashlib.sha256(installer).digest()
-    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE12"),
-                             ("m14stage7", "m14stage12")]
+    replay7.REPLACEMENTS += [("EngacerOS-M14STAGE7", os.environ["ENGACER12_IMAGE"]),
+                             ("m14stage7", "m14" + revision)]
     sys.meta_path.insert(0, replay7.ReplayLoader())
     from fixture1 import library
     from original_window_trace4 import views, wait_for
     from window144_native import StoppedDisk, c, clone, f, t, task, ui
 
-    stage = ROOT / "build/m14-native/stage12"
+    stage = ROOT / "build/m14-native" / revision
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     meta = json.loads(ui.manifest_path12().read_text())
     assert baseline["passed"] and baseline["build_id"] == meta["build_id"]
-    home = Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage12-compact"
+    home = Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
     work, disk, _ = clone(ui, home / baseline["owned_fixture"] / "owned.img", "m1412-standalone-exe")
     out = stage / "standalone-exe"
     out.mkdir(parents=True, exist_ok=True)
@@ -64,7 +69,7 @@ def main():
             pointer.desktop(54023, True)
         raise AssertionError(f"Missing picker row: {path}")
 
-    def setup(guest):
+    def start_setup(guest):
         pointer = open_windows_apps(guest)
         pointer.desktop(12013, True)
         pointer.desktop(54019, True)
@@ -80,6 +85,27 @@ def main():
         pointer.desktop(12001, True)
         marker = len(guest.log())
         pointer.desktop(12003, True, settle=False)
+        return marker, pointer
+
+    if args.restart_required:
+        with start("standalone-restart-required") as guest:
+            marker, _ = start_setup(guest)
+            guest.wait(f"M8_JOB_FAILED code=0x{3010:016x}", marker, 120)
+            address, size = ui.symbol("info8", installed=True)
+            assert b"Setup requires a Windows restart." in ui.memory(guest, address, min(size, 512))
+        with start("standalone-restart-cold") as guest:
+            entries = f.entries(guest)
+            assert download in entries
+            assert not any(path.startswith("/Applications/Windows/{") for path in entries)
+        report = dict(passed=True, build_id=meta["build_id"], source_commit=meta["source_commit"],
+                      iso_sha256=baseline["iso_sha256"], installer_sha256=source_digest.hex(),
+                      restart_status=3010, staged_setup_discarded_after_disk_only_boot=True)
+        (out / "restart-results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report, indent=2))
+        return
+
+    def setup(guest):
+        marker, pointer = start_setup(guest)
         guest.wait("M8_CPL3_CREATED", marker)
         window = wait_for(guest, lambda: next((view for view in views(guest) if view["visible"]
                           and not view["parent"] and "7-Zip" in view["title"]), None), 90)
