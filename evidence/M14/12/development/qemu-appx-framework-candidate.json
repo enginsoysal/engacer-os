@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "build_id": "a605e049ab37aee4a1ecab6529ab44fb",
+  "source_commit": "fb97e75ab499afc003992fd3956e3b586b7d1240",
+  "iso_sha256": "1981b051a9fc657900b0dc53b47894f717c83871ea5ca0ae5c958c4e83bf9cc9",
+  "clone": {
+    "source_sha256": "bb1154e1eb6fd44a715da988e8dabeafa4b1399a2d7c28c5834a6fef1136a2f2",
+    "clone_sha256": "bb1154e1eb6fd44a715da988e8dabeafa4b1399a2d7c28c5834a6fef1136a2f2",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "fixture_sha256": {
+    "review.msix": "8f37798eb912cbe3730e482d27c37a91b3021b1e64fe0de2822074790efdd03b",
+    "changed.appx": "67655789d0f8df492367f36bc50afce5386ee6e4eba1ce87099c745b8dd900e9",
+    "signed.msix": "b3fd2d4c9394d2b50d3a34d2aeed42b4c92a8da04b9e53c46f7c0eee37836e67",
+    "bad-signature.appx": "2b0ea75a857cd3b93443a50589ec9404d50c3d4218c95ca2a0f29a221109fbc7",
+    "trusted.msix": "9af2275629c8b639b40d7529e54637bb62d0c469f4f5e820988a16e22248b04a",
+    "framework-review.msix": "500cc26ae8549b06283c28eab2d208f05eb1ee2e5753b9711437e8e3cb43de85",
+    "framework-candidate.msix": "3d701db3a78a89a723518d4abf33010ebc6d22a848e6bfac25e55f632d8031e3"
+  },
+  "picker_reviewed_makeappx_package": true,
+  "refused_changed_payload": true,
+  "review_kept_disk_entries": true,
+  "unsigned_reported": true,
+  "signtool_signature_verified": true,
+  "refused_changed_signed_directory": true,
+  "distribution_verified_enrolled_publisher": true,
+  "same_publisher_name_with_unenrolled_certificate_reported_separately": true,
+  "distribution_pins": [
+    "fc29d83c1216e144a75083bb33903f7e1df7973882cef982577f4cadf84f7629",
+    "5e5620effdcfb1e0125c8afc8b78567a8a56892d922693dac7bb95d5d67ce0b4",
+    "680a5133eea7887358ee4cce09dc19490b0abc4abaa044b047c38c2dd8e415b6",
+    "fdb5d59d3fa2fcf8b933233e448fb3969327660e941da066af6a943bd417c164",
+    "032d957d65bd2568a59a07c845d7631963a049e14c32c90674dd3584d18b2ac2"
+  ],
+  "verified_framework_dependency_review_without_install": true,
+  "identified_framework_candidate_without_standalone_install": true
+}

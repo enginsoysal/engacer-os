@@ -61,6 +61,13 @@ def fixtures(work, profile_pins, framework_review):
         subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
                         "/p", str(framework)], check=True, stdout=subprocess.DEVNULL)
         packages.append(framework)
+        framework_manifest = MANIFEST.replace("Engacer.NativeReview", "Engacer.Framework")
+        framework_manifest = framework_manifest.replace("</Properties>", "<Framework>true</Framework></Properties>")
+        (source / "AppxManifest.xml").write_bytes(framework_manifest.encode())
+        candidate = work / "framework-candidate.msix"
+        subprocess.run([str(packager), "pack", "/nv", "/o", "/d", str(source),
+                        "/p", str(candidate)], check=True, stdout=subprocess.DEVNULL)
+        packages.append(candidate)
     return packages
 
 
@@ -232,9 +239,17 @@ def main():
         if args.install:
             checks.append((deployment, "M8_JOB_DONE", "Reviewed x64 package: Engacer.PrivateDesktop."))
         if args.framework_review:
-            checks.append((packages[-1], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."))
+            checks.extend([
+                (packages[-1], "M8_JOB_DONE", "Reviewed x64 package: Engacer.Framework."),
+                (packages[-2], "M8_JOB_DONE", "Reviewed x64 package: Engacer.NativeReview."),
+            ])
         for package, terminal, expected in checks:
             review_package(guest, pointer, package, terminal, expected)
+            if args.framework_review and package == packages[-1]:
+                address, _ = ui.symbol("info8", installed=True)
+                output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
+                assert "MSIX framework package." in output
+                assert not any(control[5] == 12001 for control in f.controls(guest))
         if args.framework_review:
             address, _ = ui.symbol("info8", installed=True)
             output = ui.memory(guest, address + 496, 16384).split(b"\0", 1)[0].decode()
@@ -582,6 +597,7 @@ def main():
                       recovered_untracked_user_file=True, preserved_unrelated_document=True)
     if args.framework_review:
         report["verified_framework_dependency_review_without_install"] = True
+        report["identified_framework_candidate_without_standalone_install"] = True
     out = STAGE / ("appx-framework-review" if args.framework_review else "bootstrap-notepad" if args.bootstrap_notepad else "original-setup" if args.original_setup else "bootstrap-request" if args.bootstrap else "appx-interrupt-maintenance" if args.interrupt_repair or args.interrupt_remove else "appx-layout-update" if args.layout_update else "appx-update" if args.update else "appx-interrupt-install" if args.interrupt_install else "appx-remove" if args.remove else "appx-repair" if args.repair else "appx-install" if args.install else "appx-preview")
     out.mkdir(exist_ok=True)
     (out / "results.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
