@@ -576,6 +576,13 @@ static unsigned valid_dependency_request1412(const w8_dependency_request1412 *re
 static unsigned app_owner_root1412(const private_space142 *space,char root[256]){
  return win_product_make147(root,256,space->app_id1410);
 }
+static unsigned device_installation_current1413(void){
+ const private_space142 *space=spaces142[active_space142];
+ char root[256];
+ uint64_t generation;
+ return app_owner_root1412(space,root)&&!app_generation1410(root,0,&generation)&&
+        generation==space->app_generation1410;
+}
 static void bootstrap_record_path1412(char path[256],const char *root){
  copy8(path,root,256);
  path_append143(path,W8_BOOTSTRAP_RECORD1412,256);
@@ -1416,9 +1423,13 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_ALIAS147:return alias_set147(a,b,c,d,e);
  case W8_SYS_STREAM147:return stream_call147(a,b,c,d,e);
  case W8_SYS_MAINTAIN1410:return b||c||d||e?-87:maintain_call1410(a);
- case W8_SYS_PRINT1413:return e?-87:printer_call1413(a,b,c,d);
+ case W8_SYS_PRINT1413:
+  if(e)return -87;
+  if(!device_installation_current1413())return -5;
+  return printer_call1413(a,b,c,d);
  case W8_SYS_AUDIO1413:
   if(b||c||d||e)return -87;
+  if(!device_installation_current1413())return -5;
   if(!a){audio74_release(input8.process_id);return 0;}
   if(string8(a,path,sizeof(path)))return -998;
   if(!path_content1410(path))return -5;
