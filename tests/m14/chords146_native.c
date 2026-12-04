@@ -19,9 +19,16 @@ static const char*const markers146[]={"M146_CHORD_C\n","M146_CHORD_H\n","M146_CH
 static void say(const char*s){unsigned n=0,w=0;while(s[n])++n;WriteFile(GetStdHandle((unsigned)-11),s,n,&w,0);}
 static void check(int yes,const char*s){if(!yes){say("M146_CHORD_FAIL ");say(s);say("\n");ExitProcess(1);}}
 static I procedure(H h,unsigned m,H wp,I lp){
+#ifdef TEST_RAW_KEYBOARD
+ if(m==0xff){raw_data_probe(lp);return DefWindowProcW(h,m,wp,lp);}
+#endif
  if(m==0x100&&wp!=0x11&&wp!=0xa2&&wp!=0xa3){check(seen146<7&&wp==wanted146[seen146],"virtual key identity/order");check(GetKeyState(0x11)<0,"consumed Control snapshot");say(markers146[seen146++]);return 0;}
  if(m==0x101&&wp==0x11&&seen146==7){check(GetKeyState(0x11)>=0,"physical release after consumed input");PostQuitMessage(0);return 0;}
  return DefWindowProcW(h,m,wp,lp);
 }
 static PROC volatile anchor146=procedure;
-void entry(void){CLASS cls={0};cls.proc=anchor146;cls.name=L"Chords146";check(RegisterClassW(&cls)!=0,"class");H window=CreateWindowExW(0,cls.name,L"Control shortcut identity",0x10cf0000,180,100,560,360,0,0,0,0);check(window!=0,"window");say("M146_CHORD_READY\n");Sleep(400);MSG msg;while(GetMessageW(&msg,0,0,0)>0)DispatchMessageW(&msg);check(seen146==7&&DestroyWindow(window),"complete and destroy");say("M146_CHORD_IDENTITY_PASS\n");ExitProcess(0);}
+void entry(void){CLASS cls={0};cls.proc=anchor146;cls.name=L"Chords146";check(RegisterClassW(&cls)!=0,"class");H window=CreateWindowExW(0,cls.name,L"Control shortcut identity",0x10cf0000,180,100,560,360,0,0,0,0);check(window!=0,"window");
+#ifdef TEST_RAW_KEYBOARD
+ raw_register_probe(window);
+#endif
+ say("M146_CHORD_READY\n");Sleep(400);MSG msg;while(GetMessageW(&msg,0,0,0)>0)DispatchMessageW(&msg);check(seen146==7&&DestroyWindow(window),"complete and destroy");say("M146_CHORD_IDENTITY_PASS\n");ExitProcess(0);}

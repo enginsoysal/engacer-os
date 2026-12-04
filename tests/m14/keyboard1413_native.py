@@ -52,7 +52,7 @@ def main():
         if args.isolation:
             definition = out / "user32-rawinput.def"
             imports = out / "user32-rawinput.lib"
-            definition.write_text("LIBRARY user32.dll\nEXPORTS\nGetRawInputDeviceList\nGetRawInputDeviceInfoW\n",
+            definition.write_text("LIBRARY user32.dll\nEXPORTS\nGetRawInputDeviceList\nGetRawInputDeviceInfoW\nRegisterRawInputDevices\nGetRawInputData\n",
                                   encoding="ascii")
             command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
                      "/out:" + str(imports)])
@@ -155,6 +155,8 @@ def main():
         guest.wait("M8_JOB_DONE", marker)
         pointer.drain()
         assert "M146_CHORD_IDENTITY_PASS" in output(guest)
+        if args.isolation:
+            assert "M1413_RAW_KEYBOARD_PACKET_PASS" in output(guest), output(guest)
         retained_pages = f.stats(guest)[0] - before
         assert retained_pages == 0
         assert ui.integer(guest, "ui_resident144", True) == 0
@@ -167,6 +169,7 @@ def main():
     if args.isolation:
         report["private_queue_while_control_physically_held"] = True
         report["raw_input_keyboard_mouse_and_foreign_handle_rejection"] = True
+        report["raw_keyboard_packet_delivered"] = True
     if args.hotplug:
         report["mouse_reconnected_with_new_handle"] = True
         report["old_handle_rejected_after_unplug_and_reconnect"] = True

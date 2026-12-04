@@ -1,6 +1,9 @@
 /* Reuse the native keyboard caller after checking a previously empty message queue. */
 #include <stdint.h>
 
+#define TEST_RAW_KEYBOARD
+static void raw_register_probe(uint64_t);
+static void raw_data_probe(int64_t);
 #define entry chord_entry
 #include "chords146_native.c"
 #undef entry
@@ -9,6 +12,26 @@ typedef struct {uint64_t handle;uint32_t type,reserved;} raw_device;
 typedef struct {uint32_t size,type,details[6];} raw_info;
 __declspec(dllimport) unsigned GetRawInputDeviceList(raw_device *,unsigned *,unsigned);
 __declspec(dllimport) unsigned GetRawInputDeviceInfoW(uint64_t,unsigned,void *,unsigned *);
+
+__declspec(dllimport) int RegisterRawInputDevices(const void *,unsigned,unsigned);
+__declspec(dllimport) unsigned GetRawInputData(uint64_t,unsigned,void *,unsigned *,unsigned);
+
+static void raw_register_probe(uint64_t window){
+    struct {uint16_t page,usage;uint32_t flags;uint64_t window;} request={1,6,0,window};
+    check(RegisterRawInputDevices(&request,1,sizeof(request)),"Raw Input registration failed");
+}
+
+static void raw_data_probe(int64_t token){
+    struct {uint32_t type,size;uint64_t device,wparam;uint16_t scan,flags,reserved,key;
+            uint32_t message,extra;} report;
+    unsigned bytes=0;
+    check(!GetRawInputData((uint64_t)token,0x10000003,0,&bytes,24)&&bytes==sizeof(report),
+          "unexpected raw keyboard packet size");
+    check(GetRawInputData((uint64_t)token,0x10000003,&report,&bytes,24)==sizeof(report)&&
+          report.type==1&&report.device&&report.scan,"raw keyboard packet rejected");
+    if(report.key=='C'&&report.message==0x100&&report.scan==0x2e)
+        say("M1413_RAW_KEYBOARD_PACKET_PASS\n");
+}
 
 #ifdef TEST_RAW_HOTPLUG
 __declspec(dllimport) void Sleep(unsigned);

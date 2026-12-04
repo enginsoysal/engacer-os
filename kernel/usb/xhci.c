@@ -2,6 +2,9 @@
 #ifdef ENGINE_M10
 #include <engine/hardware10.h>
 #include <engine/hid10.h>
+#ifdef ENGINE_M14
+#include <engine/windows/raw_input1413.h>
+#endif
 #endif
 typedef struct {volatile uint64_t parameter;volatile uint32_t status,control;} trb;
 typedef struct {trb *base;unsigned index,cycle;} ring;
@@ -109,6 +112,14 @@ static void usb_keyboard_activity21(unsigned changed){unsigned held=0;for(unsign
 static void input_complete(device *d,unsigned bytes){
     uint8_t *data=(uint8_t*)(uintptr_t)(d->buffer+512);if(d->kind==9){for(unsigned i=0;i<bytes;++i)if(data[i]){__atomic_fetch_or(&pending_hubs,1u<<(unsigned)(d-devices),__ATOMIC_RELEASE);break;}return;}
     if(d->kind==1&&bytes>=8){
+#ifdef ENGINE_M14
+        for(unsigned n=0;n<6;++n){
+            unsigned old=d->last[n+2],now=data[n+2],had=0,has=0;
+            for(unsigned i=2;i<8;++i){had|=d->last[i]==now;has|=data[i]==old;}
+            if(old>3&&!has)w8_raw_keyboard1413((unsigned)(d-devices),d->generation,old,1);
+            if(now>3&&!had)w8_raw_keyboard1413((unsigned)(d-devices),d->generation,now,0);
+        }
+#endif
 #ifdef ENGINE_M13
 unsigned changed21=memcmp(d->last,data,8)!=0;
 #endif

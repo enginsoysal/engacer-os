@@ -737,6 +737,9 @@ void desktop74_removed(unsigned kind){if(kind==CLOCK74)memset(&time74,0,sizeof(t
 #endif
 #ifdef ENGINE_M8
 #include "windows144.inc"
+#ifdef ENGINE_M14
+#include <engine/windows/raw_input1413.h>
+#endif
 #endif
 static void draw_window(unsigned slot) {
     desktop_window *w=&model.windows[slot];if(w->minimized)return;
@@ -1660,6 +1663,7 @@ NORETURN void desktop_start(const os_boot_info_v0 *boot,const m6_preferences *pr
         foreign_sync144();
 #ifdef ENGINE_M14
         picker_foreign_sync146();
+        w8_raw_pump1413();
 #endif
 unsigned windows_work=w8_runnable();
 #else

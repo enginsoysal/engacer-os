@@ -1488,7 +1488,7 @@ static int64_t dispatch8(trap_frame*f){
   return whp1413_call((unsigned)a,b,c,d,e);
  case W8_SYS_RAWINPUT1413:
     if(!device_installation_current1413())return -5;
-    return raw_input1413(a,b,c,d,e);
+    return a<=W8_RAW_INFO1413?raw_input1413(a,b,c,d,e):raw_report1413(a,b,c,d,e);
  case W8_SYS_GPU1413:
 #ifndef ENGINE_SETUP_MEDIA75
   if(d||e)return -87;

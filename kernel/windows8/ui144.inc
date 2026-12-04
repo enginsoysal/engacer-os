@@ -1,5 +1,9 @@
 /* Private GUI capabilities. User callbacks never execute in this broker. */
 #include <engine/winqueue144.h>
+#ifdef ENGINE_M14
+#include <engine/windows/raw_input1413.h>
+#include <engine/keymap145.h>
+#endif
 #include "keys145.inc"
 extern unsigned desktop_native_windows144(void);
 typedef struct ui_draw_page144 {struct ui_draw_page144*next;wui_draw144 items[7];} ui_draw_page144;
@@ -11,6 +15,7 @@ typedef struct ui_image148 ui_image148;
 typedef struct {wui_view144 view;unsigned space,thread,generation,draw_count,draw_capacity;ui_draw_page144*draws;wui_rect144 normal_bounds;unsigned restore_max,menu_count,menu_capacity;ui_draw_page144*menu_draws;
 #ifdef ENGINE_M14
  ui_image148*images148;unsigned image_count148;
+ unsigned raw_keyboard1413;
 #endif
 } ui_window144;
 _Static_assert(sizeof(ui_window144)<=4096,"Window metadata exceeds one page");
@@ -57,9 +62,85 @@ static unsigned ui_enqueue144(unsigned space,unsigned thread,const wui_message14
 #endif
  if(t->state==T144_GUI&&(q->quit||ui_find144(q,&q->waiting)>=0)){t->state=T142_READY;t->frame.rax=0;}return 1;
 }
+#ifdef ENGINE_M14
+enum { RAW1413_PACKETS=24 };
+typedef struct {uint64_t window,token;unsigned slot,generation,usage,released;} raw1413_event;
+static raw1413_event raw_events1413[RAW1413_PACKETS];
+static uint64_t raw_serial1413;
+
+void w8_raw_keyboard1413(unsigned slot,unsigned generation,unsigned usage,unsigned released){
+ uint64_t window=ui_foreground148;
+ if(!window||generation>0xffffffu)return;
+ /* Published only by the desktop and consumed on the same CPU with IRQs off. */
+ for(unsigned i=0;i<RAW1413_PACKETS;++i)if(!raw_events1413[i].window){
+  raw_events1413[i]=(raw1413_event){.window=window,.slot=slot,.generation=generation,
+                                   .usage=usage,.released=released};
+  break;
+ }
+}
+
+static unsigned raw_vk1413(unsigned usage){
+ if(usage>=4&&usage<=29)return 'A'+usage-4;
+ if(usage>=30&&usage<=39)return "1234567890"[usage-30];
+ if(usage>=40&&usage<=44){static const uint8_t keys[]={13,27,8,9,32};return keys[usage-40];}
+ return 0;
+}
+
+void w8_raw_pump1413(void){
+ for(unsigned i=0;i<RAW1413_PACKETS;++i){
+  raw1413_event *event=raw_events1413+i;
+  if(!event->window||event->token)continue;
+  ui_window144 *window=ui_lookup144(event->window);
+  if(!window||event->window!=ui_foreground148||!window->raw_keyboard1413||
+     !raw_vk1413(event->usage)||raw_serial1413==UINT64_MAX>>8){*event=(raw1413_event){0};continue;}
+  event->token=(++raw_serial1413<<8)|(i+1);
+  wui_message144 message={.window=event->window,.message=RAW1413_MESSAGE,
+                           .lparam=event->token,.time=(uint32_t)(m3_clock_ticks()*10)};
+  if(!ui_enqueue144(window->space,window->thread,&message,1))*event=(raw1413_event){0};
+ }
+}
+
+static int64_t raw_report1413(unsigned operation,uint64_t data,uint64_t size,
+                              uint64_t token,uint64_t format){
+ if(operation==W8_RAW_REGISTER1413){
+  raw1413_registration registration;
+  if(size!=sizeof(registration)||token!=1||format)return -87;
+  if(user8(data,&registration,sizeof(registration),0))return -998;
+  if(registration.usage_page!=1||registration.usage!=6)return -50;
+  if(registration.flags!=0&&registration.flags!=1)return -50;
+  ui_window144 *target=registration.flags?0:ui_owned144(registration.window);
+  if(registration.flags?registration.window!=0:target==0)return -87;
+  for(unsigned i=0;i<WUI_WINDOWS144;++i){
+   ui_window144 *w=ui_windows144[i];
+   if(w&&w->space==active_space142&&w->view.process==input8.process_id)w->raw_keyboard1413=w==target;
+  }
+  return 0;
+ }
+ unsigned slot=(unsigned)(token&255);
+ if(!slot||slot>RAW1413_PACKETS)return -6;
+ raw1413_event *event=raw_events1413+slot-1;
+ if(event->token!=token||!ui_owned144(event->window))return -6;
+ if(operation==W8_RAW_RELEASE1413){
+  *event=(raw1413_event){0};
+  return 0;
+ }
+ if(format!=RAW1413_INPUT&&format!=RAW1413_HEADER)return -87;
+ uint32_t required=format==RAW1413_INPUT?sizeof(raw1413_keyboard):sizeof(raw1413_header),capacity;
+ if(user8(size,&capacity,sizeof(capacity),0)||user8(size,&required,sizeof(required),1))return -998;
+ if(!data)return 0;
+ if(capacity<required)return -122;
+ unsigned vk=raw_vk1413(event->usage);
+ raw1413_keyboard packet={.header={.type=RAW1413_KEYBOARD,.size=sizeof(packet),
+  .device=((uint64_t)input8.process_id<<32)|((uint64_t)event->generation<<8)|(event->slot+1)},
+  .scan=(uint16_t)keymap145(vk,0,0),.flags=(uint16_t)event->released,.vkey=(uint16_t)vk,
+  .message=event->released?0x101:0x100};
+ return user8(data,&packet,required,1)?-998:(int64_t)required;
+}
+#endif
 static void ui_destroy144(uint64_t handle){
  ui_window144*w=ui_lookup144(handle);if(!w)return;
 #ifdef ENGINE_M14
+ for(unsigned i=0;i<RAW1413_PACKETS;++i)if(raw_events1413[i].window==handle)raw_events1413[i]=(raw1413_event){0};
  clip_owner_destroy146(handle);picker_owner_destroy146(handle);ui_images_release148(w);
  if(ui_foreground148==handle)ui_foreground148=0;if(ui_foreground_pending148==handle)ui_foreground_pending148=0;
 #endif

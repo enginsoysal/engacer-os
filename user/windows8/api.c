@@ -2151,6 +2151,17 @@ static const api8 api8_table[]={
 #include <engine/windows/whp1413.h>
 #include <engine/windows/raw_input1413.h>
 
+static int MS f_RegisterRawInputDevices(const raw1413_registration *devices,unsigned count,unsigned size){
+ int64_t result=(int64_t)sys8(W8_SYS_RAWINPUT1413,W8_RAW_REGISTER1413,(uintptr_t)devices,size,count,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}
+static unsigned MS f_GetRawInputData(HANDLE packet,unsigned command,void *data,unsigned *bytes,unsigned header){
+ if(header!=sizeof(raw1413_header)){last8(87);return UINT32_MAX;}
+ int64_t result=(int64_t)sys8(W8_SYS_RAWINPUT1413,W8_RAW_DATA1413,(uintptr_t)data,(uintptr_t)bytes,packet,command);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ return (unsigned)result;
+}
 static unsigned MS f_GetRawInputDeviceList(raw1413_device *devices,unsigned *count,unsigned size){
  int64_t result=(int64_t)sys8(W8_SYS_RAWINPUT1413,W8_RAW_LIST1413,(uintptr_t)devices,(uintptr_t)count,0,size);
  if(result<0){last8((unsigned)-result);return UINT32_MAX;}
@@ -2258,6 +2269,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(!case8(dll,"user32.dll")&&name){
   if(equal8(name,"GetRawInputDeviceList"))return f_GetRawInputDeviceList;
+  if(equal8(name,"RegisterRawInputDevices"))return f_RegisterRawInputDevices;
+  if(equal8(name,"GetRawInputData"))return f_GetRawInputData;
   if(equal8(name,"GetRawInputDeviceInfoW")||equal8(name,"GetRawInputDeviceInfoA"))return f_GetRawInputDeviceInfo;
  }
  if(!case8(dll,"engacergpu.dll")&&name){
