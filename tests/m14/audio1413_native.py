@@ -13,8 +13,12 @@ import replay7
 from audio1413_build import build
 
 parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--without-controller", action="store_true")
 parser.add_argument("--image-revision", default="stage13", choices=("stage13", "stage13watch", "stage13status"))
-revision = parser.parse_args().image_revision
+args = parser.parse_args()
+revision = args.image_revision
+if args.without_controller and revision != "stage13status":
+    parser.error("--without-controller requires the Stage 13 image with device error codes")
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
     ("m14stage7", "m14" + revision),
@@ -25,10 +29,11 @@ from window144_native import ROOT, StoppedDisk, c, clone, library, t, task, ui
 
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / "audio"
+    out = stage / ("audio-no-controller" if args.without_controller else "audio")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
-    fixture = build(out / "fixture", check_status=revision == "stage13status")
+    fixture = build(out / "fixture", check_status=revision == "stage13status",
+                    without_controller=args.without_controller)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
@@ -44,7 +49,7 @@ def main():
 
     def boot(name):
         guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY",
-                         ram=128, extra=extra if name == "playback" else [])
+                         ram=128, extra=extra if name == "playback" and not args.without_controller else [])
         ui.s.normal_boot(guest)
         return guest
 
@@ -79,14 +84,25 @@ def main():
     with boot("playback") as guest:
         pointer = desktop(guest)
         marker = len(guest.log())
-        assert "M1413_AUDIO_CALLER_PASS" in task(guest, pointer, 12100)
+        expected = "M1413_AUDIO_NO_CONTROLLER_PASS" if args.without_controller else "M1413_AUDIO_CALLER_PASS"
+        assert expected in task(guest, pointer, 12100)
         log = guest.log()[marker:]
-        assert log.count("M74_AUDIO_HDA_PLAYING") == 2, log
-        assert log.count("M74_AUDIO_FINISHED") == 1, log
+        assert log.count("M74_AUDIO_HDA_PLAYING") == (0 if args.without_controller else 2), log
+        assert log.count("M74_AUDIO_FINISHED") == (0 if args.without_controller else 1), log
         assert ui.memory(guest, ui.symbol("owner74", 8, True)[0], 8) == bytes(8)
         state = ui.memory(guest, ui.symbol("info74", installed=True)[0], 64)
         assert struct.unpack_from("<Q", state, 40)[0] == 0
         (out / "serial.log").write_text(log, encoding="utf-8")
+
+    if args.without_controller:
+        assert log.count("M74_AUDIO_START_FAILED stage=0x0000000000000001") == 2, log
+        report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
+                      controller_present=False, device_error=1117, playback_attempts=2,
+                      fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
+                      dma_bytes_after_process_exit=0)
+        (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report, indent=2))
+        return
 
     raw = capture.read_bytes()
     assert raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"

@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "build_id": "18d27ba62ea142cb78c3a0962a3d4a43",
+  "iso_sha256": "f401637e5deb68af2ab36ad1bf9496a5ae98b84e29c73996c11ed3435618f186",
+  "controller_present": false,
+  "device_error": 1117,
+  "playback_attempts": 2,
+  "fixture_sha256": "378decb5fec11a84081905c3e5a5b5f6235f0fa1c2e2fca297d68f9c4d21d8b2",
+  "dma_bytes_after_process_exit": 0
+}

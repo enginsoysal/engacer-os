@@ -40,6 +40,11 @@ void entry(void){
 #ifdef CHECK_AUDIO_STATUS1413
     if(GetLastError()!=13)ExitProcess(82);
 #endif
+#ifdef AUDIO_NO_CONTROLLER1413
+    for(unsigned attempt=0;attempt<2;++attempt)
+        if(PlaySoundW(tone,0,flags)||GetLastError()!=1117)ExitProcess(83);
+    static const char message[]="M1413_AUDIO_NO_CONTROLLER_PASS\n";
+#else
     if(!PlaySoundW(tone,0,flags))ExitProcess(73);
     uint64_t startup[13]={104};
     struct {uint64_t process,thread;uint32_t pid,tid;} child={0};
@@ -52,6 +57,7 @@ void entry(void){
     Sleep(1800);
     if(!PlaySoundW(tone,0,flags))ExitProcess(74);
     static const char message[]="M1413_AUDIO_CALLER_PASS\n";
+#endif
     unsigned bytes=0;
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&bytes,0)||
        bytes!=sizeof(message)-1)ExitProcess(75);
