@@ -344,14 +344,17 @@ static unsigned gpu1413_compute(gpu1413_device *gpu){
         serial_text(" value=");serial_hex(results[i]);serial_text("\n");
         return 0;
     }
-    memset(results,0,bytes);
+    // A distinct guest value distinguishes failed DMA from unchanged GPU output.
+    for(unsigned i=0;i<words;++i)results[i]=0xabcdef10u+i;
     if(!gpu1413_submit(gpu,&dispatch,32+dispatch.size,0x1100,++gpu->fence)||
        !gpu1413_submit(gpu,&transfer,sizeof(transfer),0x1100,++gpu->fence))return 0;
+    unsigned matches=1;
     for(unsigned i=0;i<words;++i)if(results[i]!=5140+i){
         serial_text("M1413_GPU_COMPUTE_MISMATCH index=");serial_hex(i);
         serial_text(" value=");serial_hex(results[i]);serial_text("\n");
-        return 0;
+        matches=0;
     }
+    if(!matches)return 0;
     if(!gpu1413_destroy_surface(gpu,0))return 0;
     serial_text("M1413_VIRGL_COMPUTE words=4 values=5140,5141,5142,5143 fences=5\n");
     return 1;
