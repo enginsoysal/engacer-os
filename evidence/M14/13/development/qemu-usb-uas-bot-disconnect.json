@@ -9,13 +9,19 @@
       "in_flight_transfer_disconnected": true,
       "released_dma_pages": 8,
       "replacement_probed": true,
-      "backing_unchanged": true
+      "backing_unchanged": true,
+      "replacement_file_byte_match": true,
+      "replacement_file_sha256": "0929e41376e18be0ce3509d3b717197ff9727860b9438d7691336aeec094a4fe",
+      "host_observed_disconnect_ms": 78.0
     },
     "BOT": {
       "in_flight_transfer_disconnected": true,
       "released_dma_pages": 7,
       "replacement_probed": true,
-      "backing_unchanged": true
+      "backing_unchanged": true,
+      "replacement_file_byte_match": true,
+      "replacement_file_sha256": "0929e41376e18be0ce3509d3b717197ff9727860b9438d7691336aeec094a4fe",
+      "host_observed_disconnect_ms": 78.0
     }
   }
 }
