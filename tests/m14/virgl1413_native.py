@@ -1,0 +1,68 @@
+"""Verify the VirGL control queue and exact render readback in QEMU."""
+import json
+import os
+from pathlib import Path
+import sys
+
+import replay7
+
+revision = "stage13virgl"
+replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
+                             ("m14stage7", "m14" + revision)))
+sys.meta_path.insert(0, replay7.ReplayLoader())
+from window144_native import ROOT, c, clone, f, t, ui
+
+
+def main():
+    stage = ROOT / "build/m14-native" / revision
+    out = stage / "virgl-native"
+    out.mkdir(parents=True, exist_ok=True)
+    c.OUT = out
+    manifest = json.loads(ui.manifest_path12().read_bytes())
+    baseline = json.loads((stage / "compact/results.json").read_bytes())
+    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
+              / baseline["owned_fixture"] / "owned.img")
+    work, disk, _ = clone(ui, source, "m1413-virgl")
+    gpu = "virtio-gpu-gl-pci"
+    profile = {"without_gpu": [], "virgl": ["-device", gpu]}
+    results = {}
+    for label, extra in profile.items():
+        vm = ui.guest(work / label, disk, media="installed", ready="M7_DESKTOP_READY", ram=128, extra=extra)
+        if extra:
+            vm.args[vm.args.index("-display")+1] = "egl-headless"
+        ui.s.normal_boot(vm)
+        with vm as guest:
+            pointer = ui.Pointer(guest)
+            pointer.drain()
+            c.key(guest, "esc")
+            t.close_all(guest, pointer)
+            t.launch(guest, pointer, "terminal", 7)
+            pages_before = f.stats(guest)[0]
+            marker = len(guest.log())
+            try:
+                c.type_text(guest, "gpu selftest")
+                c.key(guest, "ret")
+                pointer.drain()
+                terminal = bytes(t.app_view(guest).text)
+                log = guest.log()[marker:]
+                if label == "virgl":
+                    assert "M1413_VIRGL_RENDER pixels=16 bgra=0xffff0000 fences=2" in log, log
+                    assert b"VirtIO GPU rendered and returned 16 verified pixels." in terminal, terminal
+                else:
+                    assert "M1413_VIRGL_RENDER" not in log
+                    assert b"No secondary VirtIO GPU was found." in terminal, terminal
+                retained = f.stats(guest)[0] - pages_before
+                assert retained == 0, retained
+                results[label] = {"retained_dma_or_mapping_pages": retained}
+            finally:
+                (out / (label + ".log")).write_text(guest.log()[marker:], encoding="utf-8")
+    report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
+                  device=gpu, display="egl-headless with separate console VGA",
+                  readback_pixels=16, expected_bgra="0xffff0000", device_fences=2, profiles=results)
+    (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
