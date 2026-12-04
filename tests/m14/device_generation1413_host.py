@@ -1,4 +1,4 @@
-"""Verify that Windows audio and print dispatch reject stale installations."""
+"""Verify that Windows device dispatch reject stale installations."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -13,13 +13,14 @@ dispatch_end = source.index(" case W8_SYS_DEPENDENCY1412:", dispatch_start)
 fixture = r"""
 #include <assert.h>
 #include <stdint.h>
+#include <engine/windows/raw_input1413.h>
 
 typedef struct { uint64_t app_generation1410; } private_space142;
 static private_space142 client;
 static private_space142 *spaces142[] = {&client};
 static unsigned active_space142;
 static uint64_t stored_generation;
-static unsigned corrupt_generation, audio_starts, audio_releases, print_calls;
+static unsigned corrupt_generation, audio_starts, audio_releases, print_calls, raw_device_calls, raw_packet_calls;
 static struct { uint64_t process_id; } input8 = {12};
 
 static unsigned app_owner_root1412(const private_space142 *space, char root[256]){
@@ -32,7 +33,7 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
     *result = stored_generation;
     return corrupt_generation;
 }
-enum { W8_SYS_PRINT1413, W8_SYS_AUDIO1413, W8_SYS_WHP1413, W8_SYS_GPU1413 };
+enum { W8_SYS_PRINT1413, W8_SYS_AUDIO1413, W8_SYS_WHP1413, W8_SYS_GPU1413, W8_SYS_RAWINPUT1413 };
 #define ENGINE_SETUP_MEDIA75
 enum { AUDIO74_STARTED, AUDIO74_BUSY, AUDIO74_BAD_SOURCE };
 static void audio74_release(uint64_t owner){
@@ -59,6 +60,16 @@ static int32_t whp1413_call(unsigned a, uint64_t b, uint64_t c, uint64_t d, uint
     assert(a == 1 && !b && !c && !d && !e);
     return 3;
 }
+static int64_t raw_input1413(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e){
+    assert(a == W8_RAW_LIST1413 && !b && !c && !d && !e);
+    ++raw_device_calls;
+    return 2;
+}
+static int64_t raw_report1413(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e){
+    assert(a == W8_RAW_DATA1413 && !b && !c && !d && !e);
+    ++raw_packet_calls;
+    return 3;
+}
 """ + source[owner_start:owner_end] + r"""
 static int64_t dispatch(unsigned call, uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e){
     char path[256];
@@ -72,11 +83,15 @@ int main(void){
     assert(dispatch(W8_SYS_PRINT1413,1,0,0,0,0) == 7);
     assert(dispatch(W8_SYS_AUDIO1413,1,0,0,0,0) == 0);
     assert(dispatch(W8_SYS_WHP1413,1,0,0,0,0) == 3);
+    assert(dispatch(W8_SYS_RAWINPUT1413,W8_RAW_LIST1413,0,0,0,0) == 2);
+    assert(dispatch(W8_SYS_RAWINPUT1413,W8_RAW_DATA1413,0,0,0,0) == 3);
     ++stored_generation;
     assert(dispatch(W8_SYS_PRINT1413,1,0,0,0,0) == -5);
     assert(dispatch(W8_SYS_AUDIO1413,1,0,0,0,0) == -5);
     assert(dispatch(W8_SYS_AUDIO1413,0,0,0,0,0) == -5);
     assert(dispatch(W8_SYS_WHP1413,1,0,0,0,0) == (int32_t)0x80070005u);
+    assert(dispatch(W8_SYS_RAWINPUT1413,W8_RAW_LIST1413,0,0,0,0) == -5);
+    assert(dispatch(W8_SYS_RAWINPUT1413,W8_RAW_DATA1413,0,0,0,0) == -5);
     assert(print_calls == 1 && audio_starts == 1 && audio_releases == 0);
     client.app_generation1410 = stored_generation;
     assert(dispatch(W8_SYS_PRINT1413,1,0,0,0,0) == 7);
@@ -84,6 +99,9 @@ int main(void){
     corrupt_generation = 1;
     assert(dispatch(W8_SYS_PRINT1413,1,0,0,0,0) == -5);
     assert(dispatch(W8_SYS_AUDIO1413,1,0,0,0,0) == -5);
+    assert(dispatch(W8_SYS_RAWINPUT1413,W8_RAW_LIST1413,0,0,0,0) == -5);
+    assert(dispatch(W8_SYS_RAWINPUT1413,W8_RAW_DATA1413,0,0,0,0) == -5);
+    assert(raw_device_calls == 1 && raw_packet_calls == 1);
     assert(print_calls == 2 && audio_starts == 1 && audio_releases == 1);
 }
 """
@@ -92,6 +110,6 @@ with TemporaryDirectory() as work:
     test = Path(work) / "device-generation.c"
     executable = test.with_suffix(".exe")
     test.write_text(fixture, encoding="utf-8")
-    subprocess.run(["clang", "-Wall", "-Wextra", "-Werror", str(test), "-o", str(executable)], check=True)
+    subprocess.run(["clang", "-Wall", "-Wextra", "-Werror", "-I", str(root / "include"), str(test), "-o", str(executable)], check=True)
     subprocess.run([str(executable)], check=True)
 print("PASS Windows device dispatch rejects stale or unreadable installation generations")
