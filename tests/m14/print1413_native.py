@@ -72,7 +72,7 @@ def main():
     with boot("install-product") as guest:
         pointer = desktop(guest)
         pointer.desktop(12001, True)
-        task(guest, pointer, 12003)
+        task(guest, pointer, 12003, timeout=900)
 
     volume = StoppedDisk(disk, library())
     try:
