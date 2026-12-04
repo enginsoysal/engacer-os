@@ -13,7 +13,8 @@ def build(out):
     paths = []
     exports = {
         "winmm": ("PlaySoundW",),
-        "kernel32": ("Sleep", "ExitProcess", "GetStdHandle", "WriteFile"),
+        "kernel32": ("Sleep", "ExitProcess", "GetStdHandle", "WriteFile", "GetCommandLineW",
+                     "CreateProcessW", "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle"),
     }
     for dll, names in exports.items():
         definition = out / (dll + ".def")

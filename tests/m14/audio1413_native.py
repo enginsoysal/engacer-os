@@ -67,6 +67,7 @@ def main():
     volume = StoppedDisk(disk, library())
     try:
         volume.put(product + "/7zFM.exe", fixture.read_bytes())
+        volume.put(product + "/AudioChild1413.exe", fixture.read_bytes())
         volume.put(product + "/Audio1413.wav", sample.getvalue())
     finally:
         volume.close()

@@ -7,6 +7,13 @@ __declspec(dllimport) void ExitProcess(unsigned);
 __declspec(dllimport) uint64_t GetStdHandle(unsigned);
 __declspec(dllimport) int WriteFile(uint64_t,const void *,unsigned,unsigned *,void *);
 
+__declspec(dllimport) const uint16_t *GetCommandLineW(void);
+__declspec(dllimport) int CreateProcessW(const uint16_t *,uint16_t *,void *,void *,int,
+                                        unsigned,void *,const uint16_t *,void *,void *);
+__declspec(dllimport) unsigned WaitForSingleObject(uint64_t,unsigned);
+__declspec(dllimport) int GetExitCodeProcess(uint64_t,unsigned *);
+__declspec(dllimport) int CloseHandle(uint64_t);
+
 void entry(void);
 void *volatile relocation1413=&entry;
 
@@ -15,9 +22,24 @@ void entry(void){
     const uint16_t *tone=L"C:\\Program Files\\7-Zip\\Audio1413.wav";
     const uint16_t *missing=L"C:\\Program Files\\7-Zip\\Missing1413.wav";
     unsigned flags=filename|asynchronous|no_default;
+    const uint16_t *line=GetCommandLineW();
+    unsigned length=0;
+    while(line[length])++length;
+    if(length&&line[length-1]=='!'){
+        if(!PlaySoundW(0,0,0))ExitProcess(76);
+        ExitProcess(PlaySoundW(tone,0,flags)?77:0);
+    }
     if(PlaySoundW(tone,0,filename))ExitProcess(71);
     if(PlaySoundW(missing,0,flags))ExitProcess(72);
     if(!PlaySoundW(tone,0,flags))ExitProcess(73);
+    uint64_t startup[13]={104};
+    struct {uint64_t process,thread;uint32_t pid,tid;} child={0};
+    uint16_t command[]=L"\"C:\\Program Files\\7-Zip\\AudioChild1413.exe\" !";
+    if(!CreateProcessW(0,command,0,0,0,0x08000000,0,0,startup,&child))ExitProcess(78);
+    unsigned result=1;
+    if(WaitForSingleObject(child.process,10000)||!GetExitCodeProcess(child.process,&result)||result)
+        ExitProcess(79);
+    if(!CloseHandle(child.thread)||!CloseHandle(child.process))ExitProcess(80);
     Sleep(1800);
     if(!PlaySoundW(tone,0,flags))ExitProcess(74);
     static const char message[]="M1413_AUDIO_CALLER_PASS\n";
