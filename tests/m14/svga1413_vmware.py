@@ -106,19 +106,21 @@ def verify_windows_move(guest, out, desktop_counts):
         totals = re.findall(r"^M9_DRAG_PROFILE[^\n]* fifo_copies=(0x[0-9a-f]+)", log[before_drag:], re.M)
         if totals:
             copied = int(totals[-1], 16) - total_before
-            if copied > 0:
+            if copied >= 2:
                 break
         time.sleep(0.1)
     (out / "windows-drag-serial.log").write_text(guest.read(), encoding="utf-8")
     v.shot(guest, out, "windows-after-drag")
-    assert copied > 0, "No new SVGA copy completed while moving the Windows window"
+    assert copied == 2, f"Expected two SVGA copies while moving the Windows window, got {copied}"
     assert "M9_SVGA_QUARANTINED" not in guest.read(), "SVGA fell back before the recovery self-test"
     with Image.open(out / "windows-before-drag.png") as original, Image.open(out / "windows-after-drag.png") as moved:
         reference = original.convert("RGB").crop((105, 166, 335, 237))
         visible = moved.convert("RGB").crop((145, 196, 375, 267))
         assert len(reference.getcolors(10000)) > 4
-        difference = ImageChops.difference(reference, visible).convert("L")
-        match_ratio = difference.histogram()[0] / (difference.width * difference.height)
+        difference = ImageChops.difference(reference, visible)
+        red, green, blue = difference.split()
+        matched = ImageChops.lighter(ImageChops.lighter(red, green), blue).histogram()[0]
+        match_ratio = matched / (difference.width * difference.height)
         assert match_ratio > 0.98, match_ratio
     m.guest_click10(guest, 854, 120)
     guest.wait("M8_JOB_DONE code=0x0000000000000000", offset=marker, timeout=90)
