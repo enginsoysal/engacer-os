@@ -14,9 +14,12 @@ mode.add_argument("--isolation", action="store_true")
 mode.add_argument("--capture", action="store_true")
 parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input", "stage13capture", "stage13fsctl"))
 parser.add_argument("--hotplug", action="store_true")
+parser.add_argument("--pair", action="store_true", help="Run input checks across two installed AppIds")
 args = parser.parse_args()
 if args.hotplug and not args.isolation:
     parser.error("--hotplug requires --isolation")
+if args.pair and (not args.isolation or args.hotplug):
+    parser.error("--pair requires --isolation with the keyboard and mouse attached")
 REVISION = args.image_revision
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + REVISION.upper()),
@@ -32,7 +35,7 @@ from window144_native import ROOT, StoppedDisk, c, clone, f, library, output, t,
 
 def main():
     stage = ROOT / "build/m14-native" / REVISION
-    out = stage / ("pointer-capture" if args.capture else "keyboard")
+    out = stage / ("keyboard-pair" if args.pair else "pointer-capture" if args.capture else "keyboard")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     manifest = json.loads(ui.manifest_path12().read_bytes())
@@ -102,24 +105,87 @@ def main():
         t.launch(guest, pointer, "windows apps", 19)
         return pointer
 
+    product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
+    second = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+
+    def picker_select(guest, pointer, path):
+        row = f.entries(guest)[path]["index"]
+        for _ in range(128):
+            if any(control[5] == 55000 + row for control in f.controls(guest)):
+                pointer.desktop(55000 + row, True)
+                return
+            pointer.desktop(54023, True)
+        raise AssertionError("Picker path missing: " + path)
+
+    def choose_product(guest, pointer, root):
+        pointer.desktop(12208, True)
+        entries = f.entries(guest)
+        roots = sorted((path for path in (product, second) if path in entries),
+                       key=lambda path: entries[path]["index"])
+        pointer.desktop(12200 + roots.index(root), True)
+
+    if args.pair:
+        package = "npp.8.9.9.1.Installer.x64.msi"
+        download = "/Users/Owner/Downloads/" + package
+        volume = StoppedDisk(disk, library())
+        try:
+            source = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / package
+            volume.put(download, source.read_bytes())
+        finally:
+            volume.close()
+
     with boot("install-product") as guest:
         pointer = desktop(guest)
         pointer.desktop(12001, True)
-        task(guest, pointer, 12003)
+        task(guest, pointer, 12003, 600)
+        if args.pair:
+            pointer.desktop(12013, True)
+            assert c.flag(guest, "picker12") == 9
+            pointer.desktop(54019, True)
+            c.key(guest, "ctrl", "a")
+            c.type_text(guest, "/Users/Owner/Downloads")
+            c.key(guest, "ret")
+            pointer.drain()
+            picker_select(guest, pointer, download)
+            pointer.desktop(54011, True)
+            task(guest, pointer, 12000)
+            pointer.desktop(12001, True)
+            task(guest, pointer, 12003, 600)
+            assert second + "/product.bin" in f.entries(guest)
 
-    product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     volume = StoppedDisk(disk, library())
     try:
-        volume.put(product + "/7zFM.exe", fixture.read_bytes())
+        if args.pair:
+            for root in (product, second):
+                volume.put(root + "/Input1413.exe", fixture.read_bytes())
+        else:
+            volume.put(product + "/7zFM.exe", fixture.read_bytes())
         if args.capture:
             volume.put(product + "/CaptureChild1413.exe", fixture.read_bytes())
     finally:
         volume.close()
 
-    with boot("keyboard") as guest:
-        pointer = desktop(guest)
-        task(guest, pointer, 12005)
+    def transition_stack_pages(guest):
+        address, size = ui.symbol("entry_pt", installed=True)
+        page_table = int.from_bytes(ui.memory(guest, address, size), "little")
+        # Observe the permanent Windows entry stack at TRAP8.
+        first_entry = (0xffff800000081000 >> 12) & 511
+        entries = ui.memory(guest, page_table + first_entry * 8, 32)
+        return sum(bool(entries[offset] & 1) for offset in range(0, 32, 8))
+
+    phases = {}
+
+    def exercise(guest, pointer, label, root=None):
+        control = 12100
+        if root:
+            choose_product(guest, pointer, root)
+            pointer.desktop(12301, True)
+            picker_select(guest, pointer, root + "/Input1413.exe")
+            control = 54011
+        else:
+            task(guest, pointer, 12005)
         before = f.stats(guest)[0]
+        transition_before = transition_stack_pages(guest) if root else 0
         marker = len(guest.log())
         if args.isolation:
             def control_held():
@@ -128,7 +194,7 @@ def main():
 
             guest.qmp("send-key", {"keys": [{"type": "qcode", "data": "ctrl"}], "hold-time": 5000})
             wait_for(guest, control_held)
-        pointer.desktop(12100, True, settle=False)
+        pointer.desktop(control, True, settle=False)
         guest.wait("M8_CPL3_CREATED", marker)
         if args.hotplug:
             wait_for(guest, lambda: "M1413_RAW_INPUT_DEVICE_INFO_PASS" in output(guest))
@@ -173,14 +239,38 @@ def main():
         if args.isolation:
             assert "M1413_RAW_KEYBOARD_PACKET_PASS" in output(guest), output(guest)
         retained_pages = f.stats(guest)[0] - before
-        assert retained_pages == 0
+        if root:
+            transition_after = transition_stack_pages(guest)
+            assert transition_before in (0, 4) and transition_after == 4
+            stack_pages = transition_after - transition_before
+            retained_pages -= stack_pages
+            phases[label.rstrip("-")] = {"windows_transition_stack_pages": stack_pages,
+                                         "retained_app_pages": retained_pages}
+        assert retained_pages == 0, (label, before, retained_pages)
         assert ui.integer(guest, "ui_resident144", True) == 0
-        (out / "serial.log").write_text(guest.log()[marker:], encoding="utf-8")
-        (out / "caller-output.txt").write_text(output(guest), encoding="utf-8")
+        (out / (label + "serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
+        (out / (label + "caller-output.txt")).write_text(output(guest), encoding="utf-8")
+        return [name for _, name in keys], retained_pages
+
+    with boot("keyboard") as guest:
+        pointer = desktop(guest)
+        keys, retained_pages = exercise(guest, pointer, "app-a-" if args.pair else "",
+                                        product if args.pair else None)
+        if args.pair:
+            exercise(guest, pointer, "app-b-before-", second)
+            choose_product(guest, pointer, product)
+            pointer.desktop(12002, True)
+            task(guest, pointer, 12003, 600)
+            entries = f.entries(guest)
+            assert product + "/product.bin" not in entries and second + "/product.bin" in entries
+            exercise(guest, pointer, "app-b-after-", second)
+    if args.pair:
+        with boot("keyboard-reboot") as guest:
+            exercise(guest, desktop(guest), "app-b-reboot-", second)
 
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
-                  control_chords=[name for _, name in keys], retained_pages=retained_pages)
+                  control_chords=keys, retained_pages=retained_pages)
     if args.isolation:
         report["private_queue_while_control_physically_held"] = True
         report["raw_input_keyboard_mouse_and_foreign_handle_rejection"] = True
@@ -192,6 +282,9 @@ def main():
         report["mouse_reconnected_with_new_handle"] = True
         report["old_handle_rejected_after_unplug_and_reconnect"] = True
         report["keyboard_continued_after_mouse_removal"] = True
+    if args.pair:
+        report["app_ids"] = {"7-Zip": product.rsplit("/", 1)[1], "Notepad++": second.rsplit("/", 1)[1]}
+        report["input_checks_by_phase"] = phases
     if args.capture:
         report["foreign_process_cannot_release_pointer_capture"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
