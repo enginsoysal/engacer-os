@@ -8,11 +8,11 @@ enum {
     SVM1413_VM_CR = 0xc0010114u,
     SVM1413_HSAVE = 0xc0010117u,
     SVM1413_SVME = 1u << 12,
-    SVM1413_PAGE_BYTES = 4096,
-    SVM1413_PAGES = 7
+    SVM1413_PAGE_BYTES = 4096
 };
 enum { SVM1413_VMCB,SVM1413_HOST_STATE,SVM1413_PML4,SVM1413_PDPT,
-       SVM1413_PD,SVM1413_PT,SVM1413_GUEST_CODE };
+       SVM1413_PD,SVM1413_PT,SVM1413_GUEST_CODE,SVM1413_IOPM,
+       SVM1413_MSRPM=SVM1413_IOPM+3,SVM1413_PAGES=SVM1413_MSRPM+2 };
 
 enum { SVM1413_RAX_SLOT=0x5f8/8, SVM1413_RIP_SLOT=0x578/8,
        SVM1413_RFLAGS_SLOT=0x570/8 };
@@ -28,7 +28,10 @@ static void svm1413_vcpu_reset(uint64_t base){
     svm1413_page *control=(void *)(uintptr_t)(base+SVM1413_VMCB*SVM1413_PAGE_BYTES);
     memset(control,0,sizeof(*control));
     control->dwords[0x0c/4]=UINT32_MAX;         /* Intercept every exception. */
-    control->dwords[0x10/4]=(1u<<24)|15u;      /* HLT, INIT, SMI, NMI, INTR. */
+    /* External interrupts, HLT, I/O ports and MSRs all exit to the host. */
+    control->dwords[0x10/4]=(1u<<28)|(1u<<27)|(1u<<24)|15u;
+    control->qwords[0x40/8]=base+SVM1413_IOPM*SVM1413_PAGE_BYTES;
+    control->qwords[0x48/8]=base+SVM1413_MSRPM*SVM1413_PAGE_BYTES;
     control->dwords[0x14/4]=1;                /* Intercept VMRUN. */
     control->dwords[0x58/4]=1;                /* Guest ASID. */
     control->bytes[0x5c]=1;                   /* Flush translations at entry. */
@@ -73,6 +76,9 @@ static const char *svm1413_unavailable(void){
 
 static void svm1413_partition_reset(uint64_t base){
     memset((void *)(uintptr_t)base,0,SVM1413_PAGES*SVM1413_PAGE_BYTES);
+    /* The hardware permissions maps use one bits to request interception. */
+    memset((void *)(uintptr_t)(base+SVM1413_IOPM*SVM1413_PAGE_BYTES),0xff,
+           (SVM1413_PAGES-SVM1413_IOPM)*SVM1413_PAGE_BYTES);
     for(unsigned i=SVM1413_PML4;i<SVM1413_PT;++i){
         uint64_t *table=(void *)(uintptr_t)(base+i*SVM1413_PAGE_BYTES);
         table[0]=(base+(i+1)*SVM1413_PAGE_BYTES)|0x67;

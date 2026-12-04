@@ -54,6 +54,8 @@ def main():
                 if label == "nested":
                     assert "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a" in log, log
                     assert b"SVM guest ran, returned the expected result" in terminal, terminal
+                    if args.preemption:
+                        assert "M1413_SVM_DEVICE_TEST port_exit=0x000000000000007b msr_exit=0x000000000000007c" in log, log
                     if revision in ("stage13svmfault", "stage13whp"):
                         assert "M1413_SVM_MEMORY_TEST exit=0x0000000000000400 address=0x0000000000001000" in log, log
                 else:
@@ -74,6 +76,7 @@ def main():
                   guest_ax=0x141A, guest_exit="HLT", cpu_profiles=results)
     if args.preemption:
         report["host_interrupt_preempted_guest"] = True
+        report["device_intercepts"] = {"port_read": 0x7b, "msr_read": 0x7c}
     if revision in ("stage13svmfault", "stage13whp"):
         report["nested_page_fault"] = {"unmapped_read_address": 4096, "exit_code": 0x400}
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

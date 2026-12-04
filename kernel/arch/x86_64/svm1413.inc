@@ -4,6 +4,8 @@
 enum {
     SVM1413_INTR = 0x60,
     SVM1413_HLT = 0x78,
+    SVM1413_IO_EXIT = 0x7b,
+    SVM1413_MSR_EXIT = 0x7c,
     SVM1413_TIMER_OWNER = 8,
     SVM1413_NESTED_FAULT = 0x400
 };
@@ -35,7 +37,7 @@ static svm1413_exit svm1413_run(uint64_t base,uint64_t original_efer,
     if(preempt)
         __asm__ volatile("clgi; sti; vmrun; cli; stgi"::"a"(vmcb):"memory","cc");
     else
-        __asm__ volatile("vmrun; stgi"::"a"(vmcb):"memory","cc");
+        __asm__ volatile("vmrun; stgi"::"a"(vmcb):"rcx","rdx","memory","cc");
     svm1413_set_msr(SVM1413_HSAVE,original_hsave);
     svm1413_set_msr(SVM1413_EFER,original_efer);
     if(flags&(1u<<9))__asm__ volatile("sti":::"memory");
@@ -80,13 +82,21 @@ static const char *svm1413_selftest(void){
     static const uint8_t read_unmapped[]={0xa1,0x00,0x10,0xf4};
     svm1413_exit result=svm1413_run(base,original_efer,calculate,sizeof(calculate),0);
     svm1413_exit fault=svm1413_run(base,original_efer,read_unmapped,sizeof(read_unmapped),0);
+    /* IN on the delay port and RDMSR on the timestamp counter must exit. */
+    static const uint8_t read_port[]={0xe4,0x80,0xf4};
+    static const uint8_t read_msr[]={0x66,0xb9,0x10,0x00,0x00,0x00,0x0f,0x32,0xf4};
+    svm1413_exit port=svm1413_run(base,original_efer,read_port,sizeof(read_port),0);
+    svm1413_exit msr=svm1413_run(base,original_efer,read_msr,sizeof(read_msr),0);
     svm1413_partition_free(base);
+    serial_text("M1413_SVM_DEVICE_TEST port_exit=");serial_hex(port.reason);
+    serial_text(" msr_exit=");serial_hex(msr.reason);serial_text("\n");
     serial_text("M1413_SVM_TEST exit=");serial_hex(result.reason);
     serial_text(" result=");serial_hex(result.ax);serial_text("\n");
     serial_text("M1413_SVM_MEMORY_TEST exit=");serial_hex(fault.reason);
     serial_text(" address=");serial_hex(fault.fault_address);serial_text("\n");
     return result.reason==SVM1413_HLT&&result.ax==0x141a&&
-           fault.reason==SVM1413_NESTED_FAULT&&fault.fault_address==4096?
+           fault.reason==SVM1413_NESTED_FAULT&&fault.fault_address==4096&&
+           port.reason==SVM1413_IO_EXIT&&msr.reason==SVM1413_MSR_EXIT?
         "SVM guest ran, returned the expected result and faulted on unmapped memory.\n":
         "SVM guest returned an unexpected result. See the serial log.\n";
 }
