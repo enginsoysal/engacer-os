@@ -326,23 +326,34 @@ static unsigned gpu1413_compute(gpu1413_device *gpu){
             (1u<<16)|36u,UINT32_MAX
         }};
     memcpy(dispatch.text,shader,sizeof(shader));
-    const struct { gpu1413_header h; uint32_t box[6]; uint64_t offset; uint32_t id,level,stride,layer; } readback={
-        .h={.type=0x206,.context=context_id},.box={0,0,0,bytes,1,1},
+    struct { gpu1413_header h; uint32_t box[6]; uint64_t offset; uint32_t id,level,stride,layer; } transfer={
+        .h={.type=0x205,.context=context_id},.box={0,0,0,bytes,1,1},
         .id=buffer_id,.stride=bytes,.layer=bytes};
     if(!gpu1413_submit(gpu,&context,sizeof(context),0x1100,0)||
        !gpu1413_submit(gpu,&buffer,sizeof(buffer),0x1100,0)||
        !gpu1413_submit(gpu,&attach,sizeof(attach),0x1100,0)||
-       !gpu1413_submit(gpu,&backing,sizeof(backing),0x1100,0)||
-       !gpu1413_submit(gpu,&dispatch,32+dispatch.size,0x1100,++gpu->fence)||
-       !gpu1413_submit(gpu,&readback,sizeof(readback),0x1100,++gpu->fence))return 0;
-    const uint32_t *results=(void *)(uintptr_t)gpu->pixels[0];
+       !gpu1413_submit(gpu,&backing,sizeof(backing),0x1100,0))return 0;
+    uint32_t *results=(void *)(uintptr_t)gpu->pixels[0];
+    for(unsigned i=0;i<words;++i)results[i]=0x12345670u+i;
+    if(!gpu1413_submit(gpu,&transfer,sizeof(transfer),0x1100,++gpu->fence))return 0;
+    memset(results,0,bytes);
+    transfer.h.type=0x206;
+    if(!gpu1413_submit(gpu,&transfer,sizeof(transfer),0x1100,++gpu->fence))return 0;
+    for(unsigned i=0;i<words;++i)if(results[i]!=0x12345670u+i){
+        serial_text("M1413_GPU_BUFFER_ROUNDTRIP_MISMATCH index=");serial_hex(i);
+        serial_text(" value=");serial_hex(results[i]);serial_text("\n");
+        return 0;
+    }
+    memset(results,0,bytes);
+    if(!gpu1413_submit(gpu,&dispatch,32+dispatch.size,0x1100,++gpu->fence)||
+       !gpu1413_submit(gpu,&transfer,sizeof(transfer),0x1100,++gpu->fence))return 0;
     for(unsigned i=0;i<words;++i)if(results[i]!=5140+i){
         serial_text("M1413_GPU_COMPUTE_MISMATCH index=");serial_hex(i);
         serial_text(" value=");serial_hex(results[i]);serial_text("\n");
         return 0;
     }
     if(!gpu1413_destroy_surface(gpu,0))return 0;
-    serial_text("M1413_VIRGL_COMPUTE words=4 values=5140,5141,5142,5143 fences=3\n");
+    serial_text("M1413_VIRGL_COMPUTE words=4 values=5140,5141,5142,5143 fences=5\n");
     return 1;
 }
 

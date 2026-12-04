@@ -15,7 +15,7 @@ paired = revision == "stage13virglab"
 compute = revision == "stage13compute"
 if compute:
     command = "gpu compute"
-    expected_marker = "M1413_VIRGL_COMPUTE words=4 values=5140,5141,5142,5143 fences=3"
+    expected_marker = "M1413_VIRGL_COMPUTE words=4 values=5140,5141,5142,5143 fences=5"
     terminal_marker = b"VirtIO GPU verified four compute results."
 else:
     command = "gpu selftest"
@@ -71,12 +71,19 @@ def main():
                 retained = f.stats(guest)[0] - pages_before
                 assert retained == 0, retained
                 results[label] = {"retained_dma_or_mapping_pages": retained}
+            except Exception:
+                # Read host renderer diagnostics after the owned VM has stopped.
+                if guest.process.poll() is None:
+                    guest.qmp("quit")
+                    guest.process.wait(timeout=5)
+                (out / (label + "-qemu-stderr.log")).write_bytes(guest.process.stderr.read())
+                raise
             finally:
                 (out / (label + ".log")).write_text(guest.log()[marker:], encoding="utf-8")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   device=gpu, display="egl-headless with separate console VGA", profiles=results)
     if compute:
-        report.update(compute_invocations=4, readback_uint32=[5140, 5141, 5142, 5143], device_fences=3)
+        report.update(compute_invocations=4, readback_uint32=[5140, 5141, 5142, 5143], device_fences=5)
     elif paired:
         report.update(readback_pixels=48, expected_bgra=["0xffff0000", "0xff00ff00"],
                       device_fences=7, retained_second_context_after_first_teardown=True)
