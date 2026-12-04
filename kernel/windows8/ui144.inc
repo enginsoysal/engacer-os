@@ -15,7 +15,7 @@ typedef struct ui_image148 ui_image148;
 typedef struct {wui_view144 view;unsigned space,thread,generation,draw_count,draw_capacity;ui_draw_page144*draws;wui_rect144 normal_bounds;unsigned restore_max,menu_count,menu_capacity;ui_draw_page144*menu_draws;
 #ifdef ENGINE_M14
  ui_image148*images148;unsigned image_count148;
- unsigned raw_keyboard1413;
+ unsigned raw_types1413;
 #endif
 } ui_window144;
 _Static_assert(sizeof(ui_window144)<=4096,"Window metadata exceeds one page");
@@ -64,19 +64,32 @@ static unsigned ui_enqueue144(unsigned space,unsigned thread,const wui_message14
 }
 #ifdef ENGINE_M14
 enum { RAW1413_PACKETS=24 };
-typedef struct {uint64_t window,token;unsigned slot,generation,usage,released;} raw1413_event;
+typedef struct {uint64_t window,token;unsigned slot,generation,type,usage,released,buttons;int x,y,wheel;} raw1413_event;
 static raw1413_event raw_events1413[RAW1413_PACKETS];
 static uint64_t raw_serial1413;
 
-void w8_raw_keyboard1413(unsigned slot,unsigned generation,unsigned usage,unsigned released){
- uint64_t window=ui_foreground148;
- if(!window||generation>0xffffffu)return;
- /* Published only by the desktop and consumed on the same CPU with IRQs off. */
+static void raw_capture1413(raw1413_event event){
+ event.window=ui_foreground148;
+ if(!event.window||event.generation>0xffffffu)return;
+ /* The desktop consumes these events on the same CPU with IRQs off. */
  for(unsigned i=0;i<RAW1413_PACKETS;++i)if(!raw_events1413[i].window){
-  raw_events1413[i]=(raw1413_event){.window=window,.slot=slot,.generation=generation,
-                                   .usage=usage,.released=released};
-  break;
+  raw_events1413[i]=event;
+  return;
  }
+}
+
+void w8_raw_keyboard1413(unsigned slot,unsigned generation,unsigned usage,unsigned released){
+ raw_capture1413((raw1413_event){.slot=slot,.generation=generation,.type=RAW1413_KEYBOARD,
+                                .usage=usage,.released=released});
+}
+
+void w8_raw_mouse1413(unsigned slot,unsigned generation,int x,int y,
+                       unsigned prior,unsigned current,int wheel){
+ unsigned changed=prior^current,buttons=wheel?0x400u:0;
+ for(unsigned i=0;i<3;++i)if(changed&(1u<<i))
+  buttons|=1u<<(2*i+!(current&(1u<<i)));
+ if(x||y||buttons)raw_capture1413((raw1413_event){.slot=slot,.generation=generation,.type=RAW1413_MOUSE,
+    .x=x,.y=y,.buttons=buttons,.wheel=wheel*120});
 }
 
 static unsigned raw_vk1413(unsigned usage){
@@ -91,8 +104,8 @@ void w8_raw_pump1413(void){
   raw1413_event *event=raw_events1413+i;
   if(!event->window||event->token)continue;
   ui_window144 *window=ui_lookup144(event->window);
-  if(!window||event->window!=ui_foreground148||!window->raw_keyboard1413||
-     !raw_vk1413(event->usage)||raw_serial1413==UINT64_MAX>>8){*event=(raw1413_event){0};continue;}
+  if(!window||event->window!=ui_foreground148||!(window->raw_types1413&(1u<<event->type))||
+     (event->type==RAW1413_KEYBOARD&&!raw_vk1413(event->usage))||raw_serial1413==UINT64_MAX>>8){*event=(raw1413_event){0};continue;}
   event->token=(++raw_serial1413<<8)|(i+1);
   wui_message144 message={.window=event->window,.message=RAW1413_MESSAGE,
                            .lparam=event->token,.time=(uint32_t)(m3_clock_ticks()*10)};
@@ -103,16 +116,26 @@ void w8_raw_pump1413(void){
 static int64_t raw_report1413(unsigned operation,uint64_t data,uint64_t size,
                               uint64_t token,uint64_t format){
  if(operation==W8_RAW_REGISTER1413){
-  raw1413_registration registration;
-  if(size!=sizeof(registration)||token!=1||format)return -87;
-  if(user8(data,&registration,sizeof(registration),0))return -998;
-  if(registration.usage_page!=1||registration.usage!=6)return -50;
-  if(registration.flags!=0&&registration.flags!=1)return -50;
-  ui_window144 *target=registration.flags?0:ui_owned144(registration.window);
-  if(registration.flags?registration.window!=0:target==0)return -87;
+  raw1413_registration registration[2];
+  ui_window144 *targets[2]={0};
+  unsigned types=0;
+  if(size!=sizeof(*registration)||!token||token>2||format)return -87;
+  if(user8(data,registration,(unsigned)token*sizeof(*registration),0))return -998;
+  for(unsigned i=0;i<token;++i){
+   const raw1413_registration *r=registration+i;
+   if(r->usage_page!=1||(r->usage!=2&&r->usage!=6)||(r->flags!=0&&r->flags!=1))return -50;
+   unsigned type=r->usage==2?RAW1413_MOUSE:RAW1413_KEYBOARD;
+   unsigned bit=1u<<type;
+   targets[type]=r->flags?0:ui_owned144(r->window);
+   if((types&bit)||(r->flags?r->window!=0:targets[type]==0))return -87;
+   types|=bit;
+  }
   for(unsigned i=0;i<WUI_WINDOWS144;++i){
    ui_window144 *w=ui_windows144[i];
-   if(w&&w->space==active_space142&&w->view.process==input8.process_id)w->raw_keyboard1413=w==target;
+   if(w&&w->space==active_space142&&w->view.process==input8.process_id){
+    w->raw_types1413&=~types;
+    for(unsigned type=0;type<2;++type)if(w==targets[type])w->raw_types1413|=1u<<type;
+   }
   }
   return 0;
  }
@@ -125,13 +148,20 @@ static int64_t raw_report1413(unsigned operation,uint64_t data,uint64_t size,
   return 0;
  }
  if(format!=RAW1413_INPUT&&format!=RAW1413_HEADER)return -87;
- uint32_t required=format==RAW1413_INPUT?sizeof(raw1413_keyboard):sizeof(raw1413_header),capacity;
+ unsigned packet_size=event->type==RAW1413_MOUSE?sizeof(raw1413_mouse):sizeof(raw1413_keyboard);
+ uint32_t required=format==RAW1413_INPUT?packet_size:sizeof(raw1413_header),capacity;
  if(user8(size,&capacity,sizeof(capacity),0)||user8(size,&required,sizeof(required),1))return -998;
  if(!data)return 0;
  if(capacity<required)return -122;
+ raw1413_header header={.type=event->type,.size=packet_size,
+  .device=((uint64_t)input8.process_id<<32)|((uint64_t)event->generation<<8)|(event->slot+1)};
+ if(event->type==RAW1413_MOUSE){
+  raw1413_mouse packet={.header=header,.button_flags=(uint16_t)event->buttons,
+                        .button_data=(uint16_t)event->wheel,.x=event->x,.y=event->y};
+  return user8(data,&packet,required,1)?-998:(int64_t)required;
+ }
  unsigned vk=raw_vk1413(event->usage);
- raw1413_keyboard packet={.header={.type=RAW1413_KEYBOARD,.size=sizeof(packet),
-  .device=((uint64_t)input8.process_id<<32)|((uint64_t)event->generation<<8)|(event->slot+1)},
+ raw1413_keyboard packet={.header=header,
   .scan=(uint16_t)keymap145(vk,0,0),.flags=(uint16_t)event->released,.vkey=(uint16_t)vk,
   .message=event->released?0x101:0x100};
  return user8(data,&packet,required,1)?-998:(int64_t)required;

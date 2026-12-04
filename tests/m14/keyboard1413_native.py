@@ -143,6 +143,11 @@ def main():
             if not args.hotplug:
                 assert control_held(), "Control was released before the app checked its queue"
             wait_for(guest, lambda: not control_held())
+            guest.qmp("input-send-event", {"events": [
+                {"type": "rel", "data": {"axis": "x", "value": 3}},
+                {"type": "rel", "data": {"axis": "y", "value": -2}},
+            ]})
+            wait_for(guest, lambda: "M1413_RAW_MOUSE_PACKET_PASS" in output(guest))
         if args.capture:
             assert "M1413_CAPTURE_OWNER_PASS" in output(guest), output(guest)
         keys = (
@@ -170,6 +175,7 @@ def main():
         report["private_queue_while_control_physically_held"] = True
         report["raw_input_keyboard_mouse_and_foreign_handle_rejection"] = True
         report["raw_keyboard_packet_delivered"] = True
+        report["raw_mouse_delta"] = [3, -2]
     if args.hotplug:
         report["mouse_reconnected_with_new_handle"] = True
         report["old_handle_rejected_after_unplug_and_reconnect"] = True

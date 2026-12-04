@@ -17,20 +17,32 @@ __declspec(dllimport) int RegisterRawInputDevices(const void *,unsigned,unsigned
 __declspec(dllimport) unsigned GetRawInputData(uint64_t,unsigned,void *,unsigned *,unsigned);
 
 static void raw_register_probe(uint64_t window){
-    struct {uint16_t page,usage;uint32_t flags;uint64_t window;} request={1,6,0,window};
-    check(RegisterRawInputDevices(&request,1,sizeof(request)),"Raw Input registration failed");
+    struct {uint16_t page,usage;uint32_t flags;uint64_t window;} request[2]={{1,6,0,window},{1,2,0,window}};
+    check(RegisterRawInputDevices(request,2,sizeof(*request)),"Raw Input registration failed");
 }
 
 static void raw_data_probe(int64_t token){
-    struct {uint32_t type,size;uint64_t device,wparam;uint16_t scan,flags,reserved,key;
-            uint32_t message,extra;} report;
+    union {
+        struct {uint32_t type,size;uint64_t device,wparam;uint16_t scan,flags,reserved,key;
+                uint32_t message,extra;} keyboard;
+        struct {uint32_t type,size;uint64_t device,wparam;uint16_t flags,reserved,button_flags,button_data;
+                uint32_t buttons;int32_t x,y;uint32_t extra;} mouse;
+    } report;
     unsigned bytes=0;
-    check(!GetRawInputData((uint64_t)token,0x10000003,0,&bytes,24)&&bytes==sizeof(report),
-          "unexpected raw keyboard packet size");
-    check(GetRawInputData((uint64_t)token,0x10000003,&report,&bytes,24)==sizeof(report)&&
-          report.type==1&&report.device&&report.scan,"raw keyboard packet rejected");
-    if(report.key=='C'&&report.message==0x100&&report.scan==0x2e)
-        say("M1413_RAW_KEYBOARD_PACKET_PASS\n");
+    check(!GetRawInputData((uint64_t)token,0x10000003,0,&bytes,24)&&
+          (bytes==sizeof(report.keyboard)||bytes==sizeof(report.mouse)),
+          "unexpected raw input packet size");
+    check(GetRawInputData((uint64_t)token,0x10000003,&report,&bytes,24)==bytes&&report.keyboard.device,
+          "raw input packet rejected");
+    if(report.keyboard.type==1){
+        check(bytes==sizeof(report.keyboard)&&report.keyboard.scan,"raw keyboard packet malformed");
+        if(report.keyboard.key=='C'&&report.keyboard.message==0x100&&report.keyboard.scan==0x2e)
+            say("M1413_RAW_KEYBOARD_PACKET_PASS\n");
+    }else{
+        check(!report.mouse.type&&bytes==sizeof(report.mouse),"raw mouse packet malformed");
+        if(!report.mouse.flags&&report.mouse.x==3&&report.mouse.y==-2)
+            say("M1413_RAW_MOUSE_PACKET_PASS\n");
+    }
 }
 
 #ifdef TEST_RAW_HOTPLUG

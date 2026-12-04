@@ -175,6 +175,12 @@ usb_keyboard_activity21(changed21);
 #endif
 }
     if(d->kind==2&&bytes>=3){
+#ifdef ENGINE_M14
+        int wheel=d->wheel10&&bytes>=4?(int8_t)data[3]:0;
+        w8_raw_mouse1413((unsigned)(d-devices),d->generation,(int8_t)data[1],(int8_t)data[2],
+                         d->last[0]&7,data[0]&7,wheel);
+        d->last[0]=data[0];
+#endif
 #ifdef ENGINE_M10
         if(d->wheel10&&bytes>=4&&(int8_t)data[3])input10_wheel((int8_t)data[3]);
 #endif

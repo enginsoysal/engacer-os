@@ -12,7 +12,16 @@ typedef struct {
     uint32_t message,extra;
 } raw1413_keyboard;
 _Static_assert(sizeof(raw1413_keyboard)==40,"Win32 x64 raw keyboard packet");
+typedef struct {
+    raw1413_header header;
+    uint16_t flags,reserved,button_flags,button_data;
+    uint32_t buttons;
+    int32_t x,y;
+    uint32_t extra;
+} raw1413_mouse;
+_Static_assert(sizeof(raw1413_mouse)==48,"Win32 x64 raw mouse packet");
 #ifndef W8_USER
+void w8_raw_mouse1413(unsigned,unsigned,int,int,unsigned,unsigned,int);
 void w8_raw_keyboard1413(unsigned,unsigned,unsigned,unsigned);
 void w8_raw_pump1413(void);
 #endif
