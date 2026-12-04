@@ -43,13 +43,45 @@ static int MS f_WritePrinter(HANDLE printer,const void *buffer,unsigned bytes,un
  *written=(unsigned)count;
  return 1;
 }
-static int MS f_EndDocPrinter(HANDLE printer){
- if(print_call1413(W8_PRINT_END1413,printer,0,0)<0)return 0;
+static int64_t wait_print1413(HANDLE printer){
  for(;;){
   int64_t result=print_call1413(W8_PRINT_RESULT1413,printer,0,0);
-  if(result!=1)return result==0;
+  if(result!=1)return result;
   f_Sleep(20);
  }
+}
+static int MS f_EndDocPrinter(HANDLE printer){
+ return print_call1413(W8_PRINT_END1413,printer,0,0)>=0&&wait_print1413(printer)==0;
+}
+
+typedef struct {
+ unsigned id;
+ WCHAR *printer,*machine,*user,*document,*datatype,*status_text;
+ unsigned status,priority,position,total_pages,pages_printed;
+ uint16_t submitted[8];
+} print_info1413;
+
+static int MS f_GetJobW(HANDLE printer,unsigned id,unsigned level,void *output,unsigned size,unsigned *needed){
+ if(!needed||level!=1||!id){last8(87);return 0;}
+ *needed=sizeof(print_info1413);
+ if(size<sizeof(print_info1413)||!output){last8(122);return 0;}
+ if(print_call1413(W8_PRINT_QUERY1413,printer,0,id)<0)return 0;
+ int64_t state=wait_print1413(printer);
+ if(state<0)return 0;
+ /* IPP pending, held, processing, stopped, canceled, aborted, completed. */
+ static const unsigned flags[]={0x1000,1,16,2,256,2,128|0x1000};
+ if(state<3||state>9){last8(1117);return 0;}
+ print_info1413 info={0};
+ info.id=id;
+ info.status=flags[state-3];
+ memcpy(output,&info,sizeof(info));
+ return 1;
+}
+
+static int MS f_SetJobW(HANDLE printer,unsigned id,unsigned level,const void *info,unsigned command){
+ if(level||info||!id){last8(87);return 0;}
+ if(command!=5){last8(50);return 0;} /* JOB_CONTROL_DELETE */
+ return print_call1413(W8_PRINT_DELETE1413,printer,0,id)>=0&&wait_print1413(printer)==0;
 }
 static int MS f_AbortPrinter(HANDLE printer){return !print_call1413(W8_PRINT_ABORT1413,printer,0,0);}
 static int MS f_ClosePrinter(HANDLE printer){return !print_call1413(W8_PRINT_CLOSE1413,printer,0,0);}

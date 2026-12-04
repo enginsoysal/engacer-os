@@ -2143,6 +2143,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"EndDocPrinter"))return f_EndDocPrinter;
   if(equal8(name,"AbortPrinter"))return f_AbortPrinter;
   if(equal8(name,"ClosePrinter"))return f_ClosePrinter;
+  if(equal8(name,"GetJobW"))return f_GetJobW;
+  if(equal8(name,"SetJobW"))return f_SetJobW;
  }
 #endif
  unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){
