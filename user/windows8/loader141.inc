@@ -6,6 +6,7 @@
 static unsigned driver_image1413,driver_active1413,driver_completed1413;
 static wdm1413_irp *driver_request1413;
 static lock142 driver_request_lock1413;
+static lock142 driver_cancel_lock1413,driver_cancel_call_lock1413;
 static unsigned driver_pending_owner1413;
 static unsigned driver_callback1413(const module141 *module,uint64_t address);
 
@@ -26,15 +27,35 @@ static void MS driver_complete1413(wdm1413_irp *request,uint8_t boost){
  if(request&&request==driver_request1413)++driver_completed1413;
  lock_leave142(&driver_request_lock1413);
 }
+/* The private driver runs at user privilege. This lock serializes the
+ * WDM cancel handoff without changing CPU interrupt priority. */
+static void MS driver_cancel_acquire1413(uint8_t *level){
+ lock_enter142(&driver_cancel_lock1413);
+ *level=0;
+}
+static void MS driver_cancel_release1413(uint8_t level){
+ (void)level;
+ lock_leave142(&driver_cancel_lock1413);
+}
 int pe8_driver_cancel1413(unsigned owner){
+ // Keep the driver and request live until the callback has returned, even
+ // when the callback releases the cancel lock and completes the request.
+ lock_enter142(&driver_cancel_call_lock1413);
+ uint8_t level;
+ driver_cancel_acquire1413(&level);
  lock_enter142(&driver_request_lock1413);
  wdm1413_irp *request=driver_request1413;
- // This software request supports cooperative cancellation. A registered
- // cancel routine requires the broader WDM cancel spin-lock contract.
  int marked=request&&owner&&driver_pending_owner1413==owner&&!driver_completed1413&&
-     !__atomic_load_n(&request->cancel_routine,__ATOMIC_ACQUIRE)&&
      !__atomic_exchange_n(&request->cancel,1,__ATOMIC_ACQ_REL);
+ uint64_t callback=marked?__atomic_exchange_n(&request->cancel_routine,0,__ATOMIC_ACQ_REL):0;
+ if(callback)request->cancel_irql=level;
  lock_leave142(&driver_request_lock1413);
+ if(callback&&driver_callback1413(driver_work1413.module,callback)){
+  ((void(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)callback)(driver_work1413.device,request);
+ }
+ if(__atomic_load_n(&driver_cancel_lock1413.owner,__ATOMIC_RELAXED)==tid142())
+  driver_cancel_release1413(level);
+ lock_leave142(&driver_cancel_call_lock1413);
  return marked;
 }
 static void *MS driver_work_allocate1413(wdm1413_device_object *device){
@@ -103,6 +124,8 @@ static void MS driver_remove_wait1413(wdm1413_remove_lock *lock,void *tag,uint32
 }
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(ordinal||!name||case8(dll,"ntoskrnl.exe"))return 0;
+ if(equal8(name,"IoAcquireCancelSpinLock"))return (void *)driver_cancel_acquire1413;
+ if(equal8(name,"IoReleaseCancelSpinLock"))return (void *)driver_cancel_release1413;
  if(equal8(name,"IoAllocateWorkItem"))return (void *)driver_work_allocate1413;
  if(equal8(name,"IoFreeWorkItem"))return (void *)driver_work_free1413;
  if(equal8(name,"IoQueueWorkItem"))return (void *)driver_work_queue1413;
@@ -529,12 +552,14 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
      }
      if(driver_work1413.thread)driver_worker_join1413(driver_work1413.thread);
      if(driver_work1413.error)status=driver_work1413.error;
+     lock_enter142(&driver_cancel_call_lock1413);
      memset(&driver_work1413,0,sizeof(driver_work1413));
      lock_enter142(&driver_request_lock1413);
      driver_request1413=0;
      driver_pending_owner1413=0;
      unsigned completions=driver_completed1413;
      lock_leave142(&driver_request_lock1413);
+     lock_leave142(&driver_cancel_call_lock1413);
      if(status==unsupported&&(result!=0x103||pending_ok)&&completions==1){
       status=request.io_status.result.status;
       if(status>=0&&status!=0x103){

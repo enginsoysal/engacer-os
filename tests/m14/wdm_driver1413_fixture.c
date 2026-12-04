@@ -10,19 +10,31 @@ __declspec(dllimport) void IoReleaseRemoveLockAndWaitEx(wdm1413_remove_lock *,vo
 __declspec(dllimport) void *IoAllocateWorkItem(wdm1413_device_object *);
 __declspec(dllimport) void IoFreeWorkItem(void *);
 __declspec(dllimport) void IoQueueWorkItem(void *,void (*)(wdm1413_device_object *,void *),unsigned,void *);
+__declspec(dllimport) void IoAcquireCancelSpinLock(uint8_t *);
+__declspec(dllimport) void IoReleaseCancelSpinLock(uint8_t);
 static wdm1413_remove_lock device_lifetime;
 typedef struct {
     wdm1413_irp *request;
     wdm1413_device_object *device;
     void *item;
     uint64_t dispatch_tid;
-    unsigned removing,cancelable;
+    unsigned removing,cancelable,callback_cancelled;
 } pending_control1413;
 static pending_control1413 pending;
 static uint64_t current_tid(void){
     uint64_t id;
     __asm__ volatile("movq %%gs:0x48,%0":"=r"(id));
     return id;
+}
+static void cancel_pending(wdm1413_device_object *device,wdm1413_irp *request){
+    IoReleaseCancelSpinLock(request->cancel_irql);
+    request->io_status.result.status=
+        device==pending.device&&request==pending.request&&current_tid()!=pending.dispatch_tid&&
+        __atomic_load_n(&request->cancel,__ATOMIC_ACQUIRE)&&
+        !__atomic_load_n(&request->cancel_routine,__ATOMIC_ACQUIRE)?
+        (int32_t)0xc0000120u:(int32_t)0xc000000du;
+    IofCompleteRequest(request,0);
+    __atomic_store_n(&pending.callback_cancelled,1,__ATOMIC_RELEASE);
 }
 static void complete_pending(wdm1413_device_object *device,void *context){
     pending_control1413 *operation=context;
@@ -35,7 +47,9 @@ static void complete_pending(wdm1413_device_object *device,void *context){
                                            sizeof(device_lifetime));
         if(!new_reference)IoReleaseRemoveLockEx(&device_lifetime,operation,sizeof(device_lifetime));
     }
-    if(operation->cancelable){
+    if(operation->cancelable==2){
+        while(!__atomic_load_n(&operation->callback_cancelled,__ATOMIC_ACQUIRE))__asm__ volatile("pause");
+    }else if(operation->cancelable){
         while(!__atomic_load_n(&request->cancel,__ATOMIC_ACQUIRE))__asm__ volatile("pause");
         request->io_status.result.status=(int32_t)0xc0000120u;
     }else if(device==operation->device&&current_tid()!=operation->dispatch_tid&&
@@ -47,7 +61,7 @@ static void complete_pending(wdm1413_device_object *device,void *context){
     }else request->io_status.result.status=(int32_t)0xc000000du;
     IoFreeWorkItem(operation->item);
     IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
-    IofCompleteRequest(request,0);
+    if(operation->cancelable!=2)IofCompleteRequest(request,0);
 }
 #ifdef UNSUPPORTED_DRIVER_IMPORT1413
 __declspec(dllimport) int8_t ExGetPreviousMode(void);
@@ -75,7 +89,7 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
         }
     }
     unsigned code=stack->parameters.device_control.code;
-    unsigned removing=code==0x80002018u,cancelable=code==0x8000201cu;
+    unsigned removing=code==0x80002018u,cancelable=code==0x80002020u?2:code==0x8000201cu;
     if((code==0x80002014u||removing||cancelable)&&stack->parameters.device_control.input_length==4&&
        stack->parameters.device_control.output_length==4){
         void *item=IoAllocateWorkItem(device);
@@ -86,7 +100,13 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
                 IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
                 return status;
             }
-            pending=(pending_control1413){request,device,item,current_tid(),removing,cancelable};
+            pending=(pending_control1413){request,device,item,current_tid(),removing,cancelable,0};
+            if(cancelable==2){
+                uint8_t level;
+                IoAcquireCancelSpinLock(&level);
+                __atomic_store_n(&request->cancel_routine,(uintptr_t)cancel_pending,__ATOMIC_RELEASE);
+                IoReleaseCancelSpinLock(level);
+            }
             stack->control|=1;
             IoQueueWorkItem(item,complete_pending,1,&pending);
             if(removing){

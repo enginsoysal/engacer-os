@@ -14,13 +14,24 @@ __declspec(dllimport) int CloseHandle(H);
 __declspec(dllimport) void Sleep(unsigned);
 static const uint16_t driver[]=L"C:\\Program Files\\7-Zip\\Driver1413.sys";
 static unsigned issue_cancelable(void *arg){
-    (void)arg;
+    unsigned code=(unsigned)(uintptr_t)arg;
     uint64_t output=UINT64_C(0x8877665544332211);
     uint32_t input=5,written=99;
-    int32_t status=EngacerDriverControlExW(driver,0x8000201cu,&input,sizeof(input),
+    int32_t status=EngacerDriverControlExW(driver,code,&input,sizeof(input),
                                            &output,4,&written);
     if(status!=(int32_t)0xc0000120u||output!=UINT64_C(0x8877665544332211)||written)ExitProcess(91);
     return 0;
+}
+static void verify_cancel(unsigned code){
+    H worker=CreateThread(0,0,issue_cancelable,(void *)(uintptr_t)code,0,0);
+    if(!worker)ExitProcess(93);
+    unsigned attempts=100;
+    while(!CancelSynchronousIo(worker)){
+        if(GetLastError()!=1168||!--attempts)ExitProcess(94);
+        Sleep(10);
+    }
+    if(WaitForSingleObject(worker,1000)||CancelSynchronousIo(worker)||GetLastError()!=1168||
+       !CloseHandle(worker))ExitProcess(95);
 }
 void entry(void);
 void *volatile relocation1413=&entry;
@@ -50,15 +61,8 @@ void entry(void){
     value=5;
     if(EngacerDriverControlW(driver,0x80002018u,&value)||value!=42)ExitProcess(90);
     if(CancelSynchronousIo(0)||GetLastError()!=6)ExitProcess(92);
-    H worker=CreateThread(0,0,issue_cancelable,0,0,0);
-    if(!worker)ExitProcess(93);
-    unsigned attempts=100;
-    while(!CancelSynchronousIo(worker)){
-        if(GetLastError()!=1168||!--attempts)ExitProcess(94);
-        Sleep(10);
-    }
-    if(WaitForSingleObject(worker,1000)||CancelSynchronousIo(worker)||GetLastError()!=1168||
-       !CloseHandle(worker))ExitProcess(95);
+    verify_cancel(0x8000201cu);
+    verify_cancel(0x80002020u);
     value=20;
     if(EngacerDriverControlW(driver,0x80002000u,&value)||value!=41)ExitProcess(96);
     static const char message[]="M1413_WDM_DRIVER_CALLBACK_PASS\n";

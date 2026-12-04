@@ -95,7 +95,8 @@ def build_driver(out, unsupported=False):
     exports = ("IofCompleteRequest\nRtlInitUnicodeString\nRtlCopyUnicodeString\n"
                "IoInitializeRemoveLockEx\nIoAcquireRemoveLockEx\n"
                "IoReleaseRemoveLockEx\nIoReleaseRemoveLockAndWaitEx\n"
-               "IoAllocateWorkItem\nIoFreeWorkItem\nIoQueueWorkItem\n")
+               "IoAllocateWorkItem\nIoFreeWorkItem\nIoQueueWorkItem\n"
+               "IoAcquireCancelSpinLock\nIoReleaseCancelSpinLock\n")
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
@@ -244,6 +245,7 @@ def main():
                       concurrent_acquire_during_removal_rejected=True,
                       pending_request_cancelled_by_sibling_thread=True,
                       cancelled_output_buffer_preserved=True,
+                      registered_cancel_callback_taken_once=True,
                       successful_request_after_cancellation=True)
         if args.reference_hid:
             report.update(original_driver="hidclass.sys",
