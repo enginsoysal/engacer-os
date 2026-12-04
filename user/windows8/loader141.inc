@@ -22,11 +22,38 @@ static void MS driver_string_copy1413(wdm1413_unicode_string *destination,
                   (const void *)(uintptr_t)source->buffer,bytes);
  destination->length=bytes;
 }
+static void MS driver_remove_init1413(wdm1413_remove_lock *lock,uint32_t tag,
+                                      uint32_t max_minutes,uint32_t high_water,uint32_t bytes){
+ (void)tag;(void)max_minutes;(void)high_water;
+ if(bytes!=sizeof(*lock))return;
+ memset(lock,0,sizeof(*lock));
+ wdm1413_remove_init(lock);
+}
+static int32_t MS driver_remove_acquire1413(wdm1413_remove_lock *lock,void *tag,
+                                            const char *file,uint32_t line,uint32_t bytes){
+ (void)tag;(void)file;(void)line;
+ if(bytes!=sizeof(*lock))return (int32_t)0xc000000du;
+ return wdm1413_remove_acquire(lock)?0:(int32_t)0xc0000056u;
+}
+static void MS driver_remove_release1413(wdm1413_remove_lock *lock,void *tag,uint32_t bytes){
+ (void)tag;
+ if(bytes==sizeof(*lock))(void)wdm1413_remove_release(lock);
+}
+static void MS driver_remove_wait1413(wdm1413_remove_lock *lock,void *tag,uint32_t bytes){
+ if(bytes!=sizeof(*lock))return;
+ driver_remove_release1413(lock,tag,bytes);
+ if(wdm1413_remove_begin(lock))return;
+ while(__atomic_load_n(&lock->state,__ATOMIC_ACQUIRE)!=1)sys8(W8_SYS_SLEEP,1,0,0,0,0);
+}
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(ordinal||!name||case8(dll,"ntoskrnl.exe"))return 0;
  if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
  if(equal8(name,"RtlCopyUnicodeString"))return (void *)driver_string_copy1413;
+ if(equal8(name,"IoInitializeRemoveLockEx"))return (void *)driver_remove_init1413;
+ if(equal8(name,"IoAcquireRemoveLockEx"))return (void *)driver_remove_acquire1413;
+ if(equal8(name,"IoReleaseRemoveLockEx"))return (void *)driver_remove_release1413;
+ if(equal8(name,"IoReleaseRemoveLockAndWaitEx"))return (void *)driver_remove_wait1413;
  return 0;
 }
 #endif

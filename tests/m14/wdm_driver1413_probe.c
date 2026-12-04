@@ -27,6 +27,9 @@ void entry(void){
        completed||output!=UINT64_C(0x8877665544335a59))ExitProcess(86);
     if(EngacerDriverControlExW(driver,0x80002008u,&input,65537,&output,sizeof(output),&completed)!=(int32_t)0xc000000du)
         ExitProcess(87);
+    completed=99;
+    if(EngacerDriverControlExW(driver,0x80002010u,0,0,0,0,&completed)||completed)
+        ExitProcess(88);
     static const char message[]="M1413_WDM_DRIVER_CALLBACK_PASS\n";
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(83);
     ExitProcess(0);

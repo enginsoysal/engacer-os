@@ -3,6 +3,11 @@
 __declspec(dllimport) void IofCompleteRequest(wdm1413_irp *,int8_t);
 __declspec(dllimport) void RtlInitUnicodeString(wdm1413_unicode_string *,const uint16_t *);
 __declspec(dllimport) void RtlCopyUnicodeString(wdm1413_unicode_string *,const wdm1413_unicode_string *);
+__declspec(dllimport) void IoInitializeRemoveLockEx(wdm1413_remove_lock *,uint32_t,uint32_t,uint32_t,uint32_t);
+__declspec(dllimport) int32_t IoAcquireRemoveLockEx(wdm1413_remove_lock *,void *,const char *,uint32_t,uint32_t);
+__declspec(dllimport) void IoReleaseRemoveLockEx(wdm1413_remove_lock *,void *,uint32_t);
+__declspec(dllimport) void IoReleaseRemoveLockAndWaitEx(wdm1413_remove_lock *,void *,uint32_t);
+static wdm1413_remove_lock device_lifetime;
 #ifdef UNSUPPORTED_DRIVER_IMPORT1413
 __declspec(dllimport) int8_t ExGetPreviousMode(void);
 #endif
@@ -11,6 +16,8 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
     const wdm1413_io_stack *stack=(const void *)(uintptr_t)request->current_stack;
     uint32_t *buffer=(void *)(uintptr_t)request->system_buffer;
     int32_t status=(int32_t)0xc000000du;
+    if(IoAcquireRemoveLockEx(&device_lifetime,request,__FILE__,__LINE__,sizeof(device_lifetime)))
+        return status;
     if(device->device_type==0x8000&&stack->major_function==14&&
        stack->parameters.device_control.code==0x80002000u&&
        stack->parameters.device_control.input_length==4&&stack->parameters.device_control.output_length==4){
@@ -20,14 +27,22 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
     }
     if(device->device_type==0x8000&&stack->parameters.device_control.code==0x80002008u&&
        stack->parameters.device_control.input_length==2&&stack->parameters.device_control.output_length==8){
-        if(*buffer!=0x4241u)return status;
-        *buffer=0x5a59u;
-        request->io_status.information=2;
-        status=0;
+        if(*buffer==0x4241u){
+            *buffer=0x5a59u;
+            request->io_status.information=2;
+            status=0;
+        }
     }
     if(stack->parameters.device_control.code==0x8000200cu){
         request->io_status.information=stack->parameters.device_control.output_length+1;
         status=0;
+    }
+    IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
+    if(stack->parameters.device_control.code==0x80002010u&&
+       !IoAcquireRemoveLockEx(&device_lifetime,request,__FILE__,__LINE__,sizeof(device_lifetime))){
+        IoReleaseRemoveLockAndWaitEx(&device_lifetime,request,sizeof(device_lifetime));
+        if(IoAcquireRemoveLockEx(&device_lifetime,request,__FILE__,__LINE__,sizeof(device_lifetime))==
+           (int32_t)0xc0000056u)status=0;
     }
     request->io_status.result.status=status;
     IofCompleteRequest(request,0);
@@ -56,6 +71,7 @@ int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *regist
     RtlInitUnicodeString(&source,0);
     if(destination.length||destination.maximum_length!=4||destination.buffer!=(uintptr_t)buffer||
        source.length||source.maximum_length||source.buffer)return (int32_t)0xc000000du;
+    IoInitializeRemoveLockEx(&device_lifetime,0,0,0,sizeof(device_lifetime));
     driver->major_function[14]=(uintptr_t)control;
     driver->driver_unload=(uintptr_t)relocate_fixture;
     return 0;
