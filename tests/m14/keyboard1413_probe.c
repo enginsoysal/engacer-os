@@ -1,4 +1,6 @@
 /* Reuse the native keyboard caller after checking a previously empty message queue. */
+#include <stdint.h>
+
 #define entry chord_entry
 #include "chords146_native.c"
 #undef entry
