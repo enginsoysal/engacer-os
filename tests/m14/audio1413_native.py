@@ -78,19 +78,23 @@ def main():
         log = guest.log()[marker:]
         assert log.count("M74_AUDIO_HDA_PLAYING") == 2, log
         assert log.count("M74_AUDIO_FINISHED") == 1, log
-        assert ui.integer(guest, "owner74", True) == 0
+        assert ui.memory(guest, ui.symbol("owner74", 8, True)[0], 8) == bytes(8)
         state = ui.memory(guest, ui.symbol("info74", installed=True)[0], 64)
         assert struct.unpack_from("<Q", state, 40)[0] == 0
         (out / "serial.log").write_text(log, encoding="utf-8")
 
-    with wave.open(str(capture), "rb") as stream:
-        assert (stream.getnchannels(), stream.getsampwidth(), stream.getframerate()) == (2, 2, 48000)
-        stereo = list(struct.iter_unpack("<hh", stream.readframes(stream.getnframes())))
+    raw = capture.read_bytes()
+    assert raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"
+    assert struct.unpack_from("<IHHIIHH", raw, 16) == (16, 1, 2, 48000, 192000, 4, 16)
+    # The Windows QEMU WAV backend can leave both size fields unset.
+    assert struct.unpack_from("<I", raw, 4)[0] in (0, len(raw) - 8)
+    assert struct.unpack_from("<I", raw, 40)[0] in (0, len(raw) - 44)
+    stereo = struct.iter_unpack("<hh", raw[44:])
     matches = sum(abs(left) > 500 and abs(right - 2 * left) <= 8 for left, right in stereo)
     assert matches >= 12000, matches
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
-                  output_sha256=hashlib.sha256(capture.read_bytes()).hexdigest(),
+                  output_sha256=hashlib.sha256(raw).hexdigest(),
                   valid_stereo_frames=matches, dma_bytes_after_process_exit=0)
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
