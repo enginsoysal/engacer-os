@@ -2,17 +2,24 @@
 import argparse
 import ctypes
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import sys
+import struct
 import time
+import wave
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--image-revision", default="stage12final",
                     choices=("stage12final", "stage13job"))
-revision = parser.parse_args().image_revision
+parser.add_argument("--audio", action="store_true", help="Verify both apps can output PCM through QEMU HDA")
+args = parser.parse_args()
+revision = args.image_revision
+if args.audio and revision != "stage13job":
+    parser.error("--audio requires the M14.13 development image")
 artifact_revision = "EngacerOS-M14" + revision.upper()
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE2", artifact_revision),
                              ("EngacerOS-M14STAGE7", artifact_revision),
@@ -20,12 +27,37 @@ replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE2", artifact_revision),
 sys.meta_path.insert(0, replay7.ReplayLoader())
 from inspect_native2 import ROOT, StoppedDisk, c, clone, f, library, output, t, ui
 from managed1411_native import notification_probe
+from audio1413_build import build as build_audio
+
+
+def audio_sample(left, right):
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as stream:
+        stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+        period = b"".join(struct.pack("<hh", sign * left, sign * right)
+                          for sign in ([1] * 24 + [-1] * 24))
+        stream.writeframes(period * 600)
+    return buffer.getvalue()
+
+
+def audio_result(path, expected):
+    raw = path.read_bytes()
+    assert raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"
+    assert struct.unpack_from("<IHHIIHH", raw, 16) == (16, 1, 2, 48000, 192000, 4, 16)
+    counts = dict.fromkeys(expected, 0)
+    for left, right in struct.iter_unpack("<hh", raw[44:]):
+        if abs(left) > 500 and abs(right - 2 * left) <= 8 and "7-Zip" in counts:
+            counts["7-Zip"] += 1
+        if abs(right) > 500 and abs(left + 2 * right) <= 8 and "Notepad++" in counts:
+            counts["Notepad++"] += 1
+    assert all(frames >= 12000 for frames in counts.values()), counts
+    return {"sha256": hashlib.sha256(raw).hexdigest(), "matching_pcm_frames": counts}
 
 
 
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / "private-services"
+    out = stage / ("private-services-audio" if args.audio else "private-services")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
@@ -40,10 +72,16 @@ def main():
     download = "/Users/Owner/Downloads/" + package
     volume_lib = library(("remove",))
     notify_dll, notify_app = notification_probe(out)
+    audio = build_audio(out / "audio", standalone=True).read_bytes() if args.audio else None
 
     def boot(name):
+        extra = []
+        if args.audio and name != "framework-pair-install":
+            extra = ["-audiodev", f"wav,id=audio1413,path={work / (name + '.wav')},out.frequency=48000,out.channels=2,out.format=s16",
+                     "-device", "ich9-intel-hda,id=hda1413",
+                     "-device", "hda-duplex,bus=hda1413.0,audiodev=audio1413"]
         vm = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY",
-                      resolution=(1920, 1080), ram=512)
+                      resolution=(1920, 1080), ram=512, extra=extra)
         ui.s.normal_boot(vm)
         return vm
 
@@ -107,6 +145,17 @@ def main():
         assert marker in console, console
         return console
 
+    def play(guest, pointer, root):
+        choose_product(guest, pointer, root)
+        pointer.desktop(12301, True)
+        select(guest, pointer, root + "/audio-probe.exe")
+        marker = len(guest.log())
+        console = action(guest, pointer, 54011)
+        assert "M1413_AUDIO_CALLER_PASS" in console, console
+        log = guest.log()[marker:]
+        assert log.count("M74_AUDIO_HDA_PLAYING") == 1, log
+        assert log.count("M74_AUDIO_FINISHED") == 1, log
+
     volume = StoppedDisk(disk, volume_lib)
     try:
         package_path = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / package
@@ -139,12 +188,19 @@ def main():
                          "service-start.exe", "service-stop.exe", "com-server.exe"):
                 volume.put(root + "/" + leaf, notify_app)
             volume.put(root + "/ComFixture.dll", notify_dll)
+        if audio:
+            for root, (left, right) in ((product, (3000, 6000)), (second, (6000, -3000))):
+                volume.put(root + "/audio-probe.exe", audio)
+                volume.put(root + "/Audio1413.wav", audio_sample(left, right))
     finally:
         volume.close()
     with boot("private-services-run") as guest:
         pointer = desktop(guest)
         pair = {"app_a_service": run_service(guest, pointer, product, False),
                 "app_b_service": run_service(guest, pointer, second, False)}
+        if audio:
+            play(guest, pointer, product)
+            play(guest, pointer, second)
         drain_idle = pointer.drain
         def drain_edges():
             deadline = time.monotonic() + 30
@@ -195,14 +251,26 @@ def main():
         assert not any(path == product or path.startswith(product + "/") for path in f.entries(guest))
         pair["app_b_service_still_running_after_removal"] = run_background_service(
             guest, pointer, second, "stop")
+        if audio:
+            play(guest, pointer, second)
     with boot("private-services-reboot") as guest:
         pointer = desktop(guest)
         pair["app_b_service_after_reboot"] = run_service(guest, pointer, second, True)
+        if audio:
+            play(guest, pointer, second)
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],
               "iso_sha256": baseline["iso_sha256"],
               "observer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "fixture_sha256": hashlib.sha256(notify_app).hexdigest(),
               "owned_fixture": work.name, "service_ownership": pair}
+    if audio:
+        report["hda_playback"] = {
+            "app_ids": {"7-Zip": product.rsplit("/", 1)[1], "Notepad++": second.rsplit("/", 1)[1]},
+            "fixture_sha256": hashlib.sha256(audio).hexdigest(),
+            "both_before_repair": audio_result(work / "private-services-run.wav", ("7-Zip", "Notepad++")),
+            "after_removal": audio_result(work / "private-services-repair-recovery.wav", ("Notepad++",)),
+            "after_reboot": audio_result(work / "private-services-reboot.wav", ("Notepad++",)),
+        }
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 

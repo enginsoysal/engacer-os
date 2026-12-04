@@ -15,12 +15,27 @@ __declspec(dllimport) int GetExitCodeProcess(uint64_t,unsigned *);
 __declspec(dllimport) int CloseHandle(uint64_t);
 
 __declspec(dllimport) unsigned GetLastError(void);
+#ifdef AUDIO_STANDALONE1413
+__declspec(dllimport) unsigned GetModuleFileNameW(uint64_t,uint16_t *,unsigned);
+#endif
 
 void entry(void);
 void *volatile relocation1413=&entry;
 
 void entry(void){
     enum { filename=0x20000, asynchronous=1, no_default=2 };
+#ifdef AUDIO_STANDALONE1413
+    uint16_t tone[260];
+    unsigned length=GetModuleFileNameW(0,tone,260);
+    if(!length||length>=260)ExitProcess(72);
+    while(length&&tone[length-1]!='\\')--length;
+    static const uint16_t sample[]=L"Audio1413.wav";
+    if(!length||length+sizeof(sample)/sizeof(sample[0])>260)ExitProcess(72);
+    for(unsigned i=0;i<sizeof(sample)/sizeof(sample[0]);++i)tone[length+i]=sample[i];
+    if(!PlaySoundW(tone,0,filename|asynchronous|no_default))ExitProcess(73);
+    Sleep(1800);
+    static const char message[]="M1413_AUDIO_CALLER_PASS\n";
+#else
     const uint16_t *tone=L"C:\\Program Files\\7-Zip\\Audio1413.wav";
     const uint16_t *missing=L"C:\\Program Files\\7-Zip\\Missing1413.wav";
     unsigned flags=filename|asynchronous|no_default;
@@ -57,6 +72,7 @@ void entry(void){
     Sleep(1800);
     if(!PlaySoundW(tone,0,flags))ExitProcess(74);
     static const char message[]="M1413_AUDIO_CALLER_PASS\n";
+#endif
 #endif
     unsigned bytes=0;
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&bytes,0)||
