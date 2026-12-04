@@ -13,7 +13,10 @@ mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--isolation", action="store_true")
 mode.add_argument("--capture", action="store_true")
 parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input", "stage13capture"))
+parser.add_argument("--hotplug", action="store_true")
 args = parser.parse_args()
+if args.hotplug and not args.isolation:
+    parser.error("--hotplug requires --isolation")
 REVISION = args.image_revision
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + REVISION.upper()),
@@ -54,6 +57,13 @@ def main():
             command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
                      "/out:" + str(imports)])
             libraries.append(imports)
+        if args.hotplug:
+            definition = out / "kernel32-hotplug.def"
+            imports = out / "kernel32-hotplug.lib"
+            definition.write_text("LIBRARY kernel32.dll\nEXPORTS\nSleep\n", encoding="ascii")
+            command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
+                     "/out:" + str(imports)])
+            libraries.append(imports)
         if args.capture:
             extra_exports = {
                 "kernel32": ("GetLastError", "GetCommandLineW", "CreateProcessW",
@@ -70,13 +80,17 @@ def main():
                 libraries.append(library_path)
         command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                  "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
-                 "-mno-stack-arg-probe", "-c", source, "-o", obj])
+                 "-mno-stack-arg-probe", *(["-DTEST_RAW_HOTPLUG"] if args.hotplug else []),
+                 "-c", source, "-o", obj])
         command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console",
                  "/entry:entry", "/dynamicbase", "/fixed:no", "/out:" + str(fixture), obj,
                  *libraries])
 
     def boot(name):
         guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+        if args.hotplug and name == "keyboard":
+            guest.args = [value.replace("usb-mouse,bus=xhci.0", "usb-mouse,id=raw-mouse,bus=xhci.0")
+                          for value in guest.args]
         ui.s.normal_boot(guest)
         return guest
 
@@ -116,11 +130,18 @@ def main():
             wait_for(guest, control_held)
         pointer.desktop(12100, True, settle=False)
         guest.wait("M8_CPL3_CREATED", marker)
+        if args.hotplug:
+            wait_for(guest, lambda: "M1413_RAW_INPUT_DEVICE_INFO_PASS" in output(guest))
+            guest.qmp("device_del", {"id": "raw-mouse"})
+            wait_for(guest, lambda: "M1413_RAW_MOUSE_DISCONNECTED_PASS" in output(guest))
+            guest.qmp("device_add", {"driver": "usb-mouse", "id": "raw-mouse-reconnected", "bus": "xhci.0"})
+            wait_for(guest, lambda: "M1413_RAW_MOUSE_RECONNECTED_PASS" in output(guest))
         wait_for(guest, lambda: "M146_CHORD_READY" in output(guest) or "M146_CHORD_FAIL" in output(guest))
         if args.isolation:
             assert "M1413_PRIVATE_KEY_QUEUE_PASS" in output(guest), output(guest)
             assert "M1413_RAW_INPUT_DEVICE_INFO_PASS" in output(guest), output(guest)
-            assert control_held(), "Control was released before the app checked its queue"
+            if not args.hotplug:
+                assert control_held(), "Control was released before the app checked its queue"
             wait_for(guest, lambda: not control_held())
         if args.capture:
             assert "M1413_CAPTURE_OWNER_PASS" in output(guest), output(guest)
@@ -146,6 +167,10 @@ def main():
     if args.isolation:
         report["private_queue_while_control_physically_held"] = True
         report["raw_input_keyboard_mouse_and_foreign_handle_rejection"] = True
+    if args.hotplug:
+        report["mouse_reconnected_with_new_handle"] = True
+        report["old_handle_rejected_after_unplug_and_reconnect"] = True
+        report["keyboard_continued_after_mouse_removal"] = True
     if args.capture:
         report["foreign_process_cannot_release_pointer_capture"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

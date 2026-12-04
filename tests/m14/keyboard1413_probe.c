@@ -10,6 +10,20 @@ typedef struct {uint32_t size,type,details[6];} raw_info;
 __declspec(dllimport) unsigned GetRawInputDeviceList(raw_device *,unsigned *,unsigned);
 __declspec(dllimport) unsigned GetRawInputDeviceInfoW(uint64_t,unsigned,void *,unsigned *);
 
+#ifdef TEST_RAW_HOTPLUG
+__declspec(dllimport) void Sleep(unsigned);
+
+static unsigned wait_devices(raw_device *devices,unsigned expected){
+    for(unsigned attempt=0;attempt<500;++attempt){
+        unsigned count=4;
+        unsigned found=GetRawInputDeviceList(devices,&count,sizeof(raw_device));
+        if(found==expected)return 1;
+        Sleep(10);
+    }
+    return 0;
+}
+#endif
+
 void entry(void){
     check(GetKeyState(0x11)==0,"new queue observed Control before receiving input");
     say("M1413_PRIVATE_KEY_QUEUE_PASS\n");
@@ -37,5 +51,24 @@ void entry(void){
     }
     check(types==3,"USB keyboard and mouse were not both listed");
     say("M1413_RAW_INPUT_DEVICE_INFO_PASS\n");
+#ifdef TEST_RAW_HOTPLUG
+    uint64_t mouse=devices[devices[0].type==0?0:1].handle;
+    uint64_t keyboard=devices[devices[0].type==1?0:1].handle;
+    check(wait_devices(devices,1)&&devices[0].handle==keyboard,"USB mouse did not detach independently");
+    raw_info stale={.size=sizeof(stale)};
+    unsigned bytes=sizeof(stale);
+    check(GetRawInputDeviceInfoW(mouse,0x2000000b,&stale,&bytes)==(unsigned)-1,
+          "disconnected Raw Input handle remained valid");
+    say("M1413_RAW_MOUSE_DISCONNECTED_PASS\n");
+    check(wait_devices(devices,2),"USB mouse did not reconnect");
+    uint64_t replacement=devices[devices[0].type==0?0:1].handle;
+    bytes=sizeof(stale);
+    check(replacement!=mouse&&GetRawInputDeviceInfoW(mouse,0x2000000b,&stale,&bytes)==(unsigned)-1,
+          "old Raw Input handle accepted after reconnect");
+    bytes=sizeof(stale);
+    check(GetRawInputDeviceInfoW(replacement,0x2000000b,&stale,&bytes)==sizeof(stale)&&!stale.type,
+          "replacement Raw Input handle rejected");
+    say("M1413_RAW_MOUSE_RECONNECTED_PASS\n");
+#endif
     chord_entry();
 }
