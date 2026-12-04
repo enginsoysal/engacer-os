@@ -121,9 +121,14 @@ def verify_windows_move(guest, out, desktop_counts):
         assert match_ratio > 0.98, match_ratio
     m.guest_click10(guest, 854, 120)
     guest.wait("M8_JOB_DONE code=0x0000000000000000", offset=marker, timeout=90)
-    return dict(caller="bundled original 7-Zip File Manager",
-                completed_fifo_copies=copied, visible_content_match=match_ratio,
-                displacement_pixels=[40, 30], original_app_closed=True)
+    result = dict(caller="bundled original 7-Zip File Manager",
+                  completed_fifo_copies=copied, visible_content_match=match_ratio,
+                  displacement_pixels=[40, 30], original_app_closed=True)
+    if REVISION == "stage13fence":
+        fences = re.findall(r"^M9_DRAG_PROFILE[^\n]* fifo_fences=(0x[0-9a-f]+)", log[before_drag:], re.M)
+        assert fences and int(fences[-1], 16) - desktop_counts["device_confirmed_fences"] == copied
+        result["device_confirmed_fences"] = copied
+    return result
 
 
 def main():
@@ -182,12 +187,17 @@ def main():
         v.enter(guest)
         guest.wait("M7_WINDOW_OPEN app=0x0000000000000007", offset=marker)
         v.shot(guest, out, "before-recovery")
-        marker = len(guest.read())
-        for char in "display selftest":
-            v.key(guest, ord(char))
-        v.enter(guest)
-        guest.wait("M139_DISPLAY_RECOVERY_SELFTEST_TRANSITION", offset=marker)
-        assert "M139_SVGA_FRAMEBUFFER_RECOVERY" in guest.read()[marker:]
+        serial = guest.read()
+        recovery = "device-timeout" if "M139_SVGA_FRAMEBUFFER_RECOVERY" in serial else "simulated-timeout"
+        if recovery == "simulated-timeout":
+            marker = len(serial)
+            for char in "display selftest":
+                v.key(guest, ord(char))
+            v.enter(guest)
+            guest.wait("M139_DISPLAY_RECOVERY_SELFTEST_TRANSITION", offset=marker)
+            assert "M139_SVGA_FRAMEBUFFER_RECOVERY" in guest.read()[marker:]
+        else:
+            assert "M9_SVGA_QUARANTINED timeout" in serial
         v.shot(guest, out, "framebuffer-recovery")
         v.key(guest, 0xffeb)
         for char in "calculator":
@@ -202,7 +212,8 @@ def main():
     assert v.old.v.inventory() == before
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=iso_hash,
                   starter_sha256=starter_manifest["sha256"], profile="VMware SVGA, UEFI",
-                  svga_fifo_active=True, simulated_completion_timeout=True,
+                  svga_fifo_active=True, simulated_completion_timeout=recovery=="simulated-timeout",
+                  recovery_trigger=recovery,
                   recovered_to_framebuffer=True, calculator_opened_after_recovery=True,
                   existing_vm_inventory_unchanged=True)
     if move is not None:

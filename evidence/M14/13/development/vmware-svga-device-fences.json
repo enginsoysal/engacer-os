@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "build_id": "b5adb6f40a21b8060ccd303d1d10def9",
+  "iso_sha256": "f5cf21f3222709e9c9bb9927987b52dbce6bf1524349003f03207787a6e7d633",
+  "starter_sha256": "8a34b822c83c98747ebe19715328dfa8d25adbcf2e154526a3a37c2d056afd64",
+  "profile": "VMware SVGA, UEFI",
+  "svga_fifo_active": true,
+  "simulated_completion_timeout": true,
+  "recovery_trigger": "simulated-timeout",
+  "recovered_to_framebuffer": true,
+  "calculator_opened_after_recovery": true,
+  "existing_vm_inventory_unchanged": true,
+  "accelerated_desktop_move": {
+    "completed_fifo_copies": 2,
+    "visible_content_match": 1.0,
+    "displacement_pixels": [
+      36,
+      24
+    ],
+    "framebuffer_pixels": [
+      1024,
+      768
+    ],
+    "framebuffer_upload_pixels_avoided": 1020800,
+    "device_confirmed_fences": 2
+  }
+}
