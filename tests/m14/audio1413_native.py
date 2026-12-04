@@ -1,4 +1,5 @@
 """Exercise Windows PCM playback on the actual QEMU HDA controller."""
+import argparse
 import hashlib
 import io
 import json
@@ -11,16 +12,19 @@ import wave
 import replay7
 from audio1413_build import build
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--image-revision", default="stage13", choices=("stage13", "stage13watch"))
+revision = parser.parse_args().image_revision
 replay7.REPLACEMENTS.extend((
-    ("EngacerOS-M14STAGE7", "EngacerOS-M14STAGE13"),
-    ("m14stage7", "m14stage13"),
+    ("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
+    ("m14stage7", "m14" + revision),
 ))
 sys.meta_path.insert(0, replay7.ReplayLoader())
 from window144_native import ROOT, StoppedDisk, c, clone, library, t, task, ui
 
 
 def main():
-    stage = ROOT / "build/m14-native/stage13"
+    stage = ROOT / "build/m14-native" / revision
     out = stage / "audio"
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
@@ -28,7 +32,7 @@ def main():
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
-    source = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage13-compact"
+    source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-audio")
     capture = work / "hda.wav"
