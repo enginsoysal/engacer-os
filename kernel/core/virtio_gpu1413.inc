@@ -107,8 +107,12 @@ static unsigned gpu1413_bind(gpu1413_device *gpu){
     gpu1413_flush_mapping();
     volatile uint8_t *mapped=(void *)(uintptr_t)(UINT64_C(0xffff800000000000)+
                          GPU1413_BRANCH*UINT64_C(0x40000000)+(physical&0x1fffff));
-    gpu1413_pci_command(bdf,(uint16_t)(gpu->command|0x406));
+    gpu1413_pci_command(bdf,(uint16_t)(gpu->command|0x402));
     volatile uint8_t *common=mapped+caps[1].offset;
+    if(common[20]){
+        serial_text("M1413_GPU_ALREADY_CONFIGURED status=");serial_hex(common[20]);serial_text("\n");
+        return 0;
+    }
     gpu->common=common;
     if(!gpu1413_wait_reset(common))return 0;
     common[20]=3;
@@ -138,6 +142,7 @@ static unsigned gpu1413_bind(gpu1413_device *gpu){
     rings[0]=gpu->queue;
     rings[1]=gpu->queue+GPU1413_AVAIL;
     rings[2]=gpu->queue+GPU1413_USED;
+    gpu1413_pci_command(bdf,(uint16_t)(gpu->command|0x406));
     queue_config[3]=1;
     common[20]=15;
     return 1;
@@ -230,7 +235,6 @@ static const char *gpu1413_selftest(void){
         unsigned bdf=slot<<3;
         if(gpu1413_pci(bdf,0)!=0x10501af4u||(gpu1413_pci(bdf,8)>>16)!=0x0380)continue;
         unsigned command=gpu1413_pci(bdf,4)&65535;
-        if(command&4)return "The VirtIO GPU is already bus-mastering.\n";
         gpu1413_device gpu={.bdf=bdf,.command=command};
         unsigned rendered=gpu1413_bind(&gpu)&&gpu1413_render(&gpu);
         unsigned reset=gpu1413_close(&gpu);
