@@ -8,7 +8,7 @@ typedef struct { uint32_t type,flags; uint64_t fence; uint32_t context,padding; 
 typedef struct { uint32_t offset,length,bar; } gpu1413_cap;
 typedef struct {
     volatile uint8_t *common,*notify;
-    uint64_t mapping,queue,packet,pixels;
+    uint64_t mapping,queue,packet,pixels[2],fence;
     uint16_t index;
     unsigned bdf,command;
 } gpu1413_device;
@@ -56,7 +56,7 @@ static unsigned gpu1413_close(gpu1413_device *gpu){
         serial_text("M1413_GPU_DMA_QUARANTINED\n");
         return 0;
     }
-    if(gpu->pixels)page_free(gpu->pixels);
+    for(unsigned i=0;i<2;++i)if(gpu->pixels[i])page_free(gpu->pixels[i]);
     if(gpu->packet)page_free(gpu->packet);
     if(gpu->queue)page_free(gpu->queue);
     if(gpu->mapping){
@@ -133,8 +133,7 @@ static unsigned gpu1413_bind(gpu1413_device *gpu){
     gpu->notify=mapped+caps[2].offset+notification;
     gpu->queue=page_alloc();
     gpu->packet=page_alloc();
-    gpu->pixels=page_alloc();
-    if(!gpu->queue||!gpu->packet||!gpu->pixels)return 0;
+    if(!gpu->queue||!gpu->packet)return 0;
     memset((void *)(uintptr_t)gpu->queue,0,4096);
     queue_config[1]=GPU1413_QUEUE;
     queue_config[2]=UINT16_MAX;
@@ -190,41 +189,73 @@ static unsigned gpu1413_submit(gpu1413_device *gpu,const void *request,unsigned 
     return 0;
 }
 
-static unsigned gpu1413_render(gpu1413_device *gpu){
-    enum { context_id=1,texture_id=1,surface_id=1,bgra8=1,color0=4 };
+static unsigned gpu1413_create_surface(gpu1413_device *gpu,unsigned slot){
+    unsigned id=slot+1;
     const struct { gpu1413_header h; uint32_t count,init; char name[64]; } context={
-        .h={.type=0x200,.context=context_id},.count=7,.name="Engacer"};
+        .h={.type=0x200,.context=id},.count=7,.name="Engacer"};
     const struct { gpu1413_header h; uint32_t fields[12]; } texture={
-        .h={.type=0x204,.context=context_id},
-        .fields={texture_id,2,bgra8,2,4,4,1,1,0,0,0,0}};
+        .h={.type=0x204,.context=id},
+        .fields={id,2,1,2,4,4,1,1,0,0,0,0}};
     const struct { gpu1413_header h; uint32_t id,pad; } attach={
-        .h={.type=0x202,.context=context_id},.id=texture_id};
+        .h={.type=0x202,.context=id},.id=id};
+    gpu->pixels[slot]=page_alloc();
+    if(!gpu->pixels[slot])return 0;
     const struct { gpu1413_header h; uint32_t id,count; uint64_t address; uint32_t size,pad; } backing={
-        .h={.type=0x106},.id=texture_id,.count=1,.address=gpu->pixels,.size=4096};
+        .h={.type=0x106},.id=id,.count=1,.address=gpu->pixels[slot],.size=4096};
+    return gpu1413_submit(gpu,&context,sizeof(context),0x1100,0)&&
+           gpu1413_submit(gpu,&texture,sizeof(texture),0x1100,0)&&
+           gpu1413_submit(gpu,&attach,sizeof(attach),0x1100,0)&&
+           gpu1413_submit(gpu,&backing,sizeof(backing),0x1100,0);
+}
+
+static unsigned gpu1413_clear(gpu1413_device *gpu,unsigned slot,uint32_t red,uint32_t green){
+    enum { surface_id=1,bgra8=1,color0=4 };
+    unsigned id=slot+1;
     const struct { gpu1413_header h; uint32_t bytes,pad,commands[19]; } clear={
-        .h={.type=0x207,.context=context_id},.bytes=19*4,
+        .h={.type=0x207,.context=id},.bytes=19*4,
         .commands={
-            (5u<<16)|(8u<<8)|1u,surface_id,texture_id,bgra8,0,0,
+            (5u<<16)|(8u<<8)|1u,surface_id,id,bgra8,0,0,
             (3u<<16)|5u,1,0,surface_id,
-            (8u<<16)|7u,color0,0x3f800000,0,0,0x3f800000,0,0,0
+            (8u<<16)|7u,color0,red,green,0,0x3f800000,0,0,0
         }};
+    return gpu1413_submit(gpu,&clear,32+sizeof(clear.commands),0x1100,++gpu->fence);
+}
+
+static unsigned gpu1413_readback(gpu1413_device *gpu,unsigned slot,uint32_t color){
+    unsigned id=slot+1;
     const struct { gpu1413_header h; uint32_t box[6]; uint64_t offset; uint32_t id,level,stride,layer; } readback={
-        .h={.type=0x206,.context=context_id},.box={0,0,0,4,4,1},
-        .id=texture_id,.stride=16,.layer=64};
-    memset((void *)(uintptr_t)gpu->pixels,0,4096);
-    if(!gpu1413_submit(gpu,&context,sizeof(context),0x1100,0)||
-       !gpu1413_submit(gpu,&texture,sizeof(texture),0x1100,0)||
-       !gpu1413_submit(gpu,&attach,sizeof(attach),0x1100,0)||
-       !gpu1413_submit(gpu,&backing,sizeof(backing),0x1100,0)||
-       !gpu1413_submit(gpu,&clear,32+sizeof(clear.commands),0x1100,1)||
-       !gpu1413_submit(gpu,&readback,sizeof(readback),0x1100,2))return 0;
-    const uint32_t *pixels=(void *)(uintptr_t)gpu->pixels;
-    for(unsigned i=0;i<16;++i)if(pixels[i]!=0xffff0000u){
+        .h={.type=0x206,.context=id},.box={0,0,0,4,4,1},
+        .id=id,.stride=16,.layer=64};
+    memset((void *)(uintptr_t)gpu->pixels[slot],0,4096);
+    if(!gpu1413_submit(gpu,&readback,sizeof(readback),0x1100,++gpu->fence))return 0;
+    const uint32_t *pixels=(void *)(uintptr_t)gpu->pixels[slot];
+    for(unsigned i=0;i<16;++i)if(pixels[i]!=color){
         serial_text("M1413_GPU_PIXEL index=");serial_hex(i);
         serial_text(" value=");serial_hex(pixels[i]);serial_text("\n");
         return 0;
     }
-    serial_text("M1413_VIRGL_RENDER pixels=16 bgra=0xffff0000 fences=2\n");
+    return 1;
+}
+
+static unsigned gpu1413_destroy_surface(gpu1413_device *gpu,unsigned slot){
+    unsigned id=slot+1;
+    const gpu1413_header destroy={.type=0x201,.context=id};
+    const struct { gpu1413_header h; uint32_t id,pad; } unref={.h={.type=0x102},.id=id};
+    if(!gpu1413_submit(gpu,&destroy,sizeof(destroy),0x1100,0)||
+       !gpu1413_submit(gpu,&unref,sizeof(unref),0x1100,++gpu->fence))return 0;
+    page_free(gpu->pixels[slot]);
+    gpu->pixels[slot]=0;
+    return 1;
+}
+
+static unsigned gpu1413_render(gpu1413_device *gpu){
+    const uint32_t one=0x3f800000;
+    if(!gpu1413_create_surface(gpu,0)||!gpu1413_create_surface(gpu,1)||
+       !gpu1413_clear(gpu,0,one,0)||!gpu1413_clear(gpu,1,0,one)||
+       !gpu1413_readback(gpu,0,0xffff0000u)||!gpu1413_readback(gpu,1,0xff00ff00u)||
+       !gpu1413_destroy_surface(gpu,0)||!gpu1413_readback(gpu,1,0xff00ff00u)||
+       !gpu1413_destroy_surface(gpu,1))return 0;
+    serial_text("M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences=7\n");
     return 1;
 }
 
@@ -238,7 +269,7 @@ static const char *gpu1413_selftest(void){
         gpu1413_device gpu={.bdf=bdf,.command=command};
         unsigned rendered=gpu1413_bind(&gpu)&&gpu1413_render(&gpu);
         unsigned reset=gpu1413_close(&gpu);
-        if(rendered&&reset)return "VirtIO GPU rendered and returned 16 verified pixels.\n";
+        if(rendered&&reset)return "VirtIO GPU verified both contexts and independent teardown.\n";
         return "VirtIO GPU render test failed. See the serial log.\n";
     }
     return "No secondary VirtIO GPU was found.\n";

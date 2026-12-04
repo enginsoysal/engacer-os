@@ -1,4 +1,5 @@
 """Verify the VirGL control queue and exact render readback in QEMU."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -6,7 +7,15 @@ import sys
 
 import replay7
 
-revision = "stage13virgl"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--image-revision", default="stage13virgl",
+                    choices=("stage13virgl", "stage13virglab"))
+revision = parser.parse_args().image_revision
+paired = revision == "stage13virglab"
+render_marker = ("M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences=7" if paired else
+                 "M1413_VIRGL_RENDER pixels=16 bgra=0xffff0000 fences=2")
+terminal_marker = (b"VirtIO GPU verified both contexts and independent teardown." if paired else
+                   b"VirtIO GPU rendered and returned 16 verified pixels.")
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -47,10 +56,10 @@ def main():
                 terminal = bytes(t.app_view(guest).text)
                 log = guest.log()[marker:]
                 if label == "virgl":
-                    assert "M1413_VIRGL_RENDER pixels=16 bgra=0xffff0000 fences=2" in log, log
-                    assert b"VirtIO GPU rendered and returned 16 verified pixels." in terminal, terminal
+                    assert render_marker in log, log
+                    assert terminal_marker in terminal, terminal
                 else:
-                    assert "M1413_VIRGL_RENDER" not in log
+                    assert render_marker not in log
                     assert b"No secondary VirtIO GPU was found." in terminal, terminal
                 retained = f.stats(guest)[0] - pages_before
                 assert retained == 0, retained
@@ -58,8 +67,12 @@ def main():
             finally:
                 (out / (label + ".log")).write_text(guest.log()[marker:], encoding="utf-8")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
-                  device=gpu, display="egl-headless with separate console VGA",
-                  readback_pixels=16, expected_bgra="0xffff0000", device_fences=2, profiles=results)
+                  device=gpu, display="egl-headless with separate console VGA", profiles=results)
+    if paired:
+        report.update(readback_pixels=48, expected_bgra=["0xffff0000", "0xff00ff00"],
+                      device_fences=7, retained_second_context_after_first_teardown=True)
+    else:
+        report.update(readback_pixels=16, expected_bgra="0xffff0000", device_fences=2)
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
