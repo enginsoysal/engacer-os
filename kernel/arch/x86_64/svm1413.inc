@@ -2,7 +2,9 @@
 #include "svm_partition1413.h"
 
 enum {
+    SVM1413_INTR = 0x60,
     SVM1413_HLT = 0x78,
+    SVM1413_TIMER_OWNER = 8,
     SVM1413_NESTED_FAULT = 0x400
 };
 
@@ -15,20 +17,25 @@ static void svm1413_set_msr(uint32_t index,uint64_t value){
 }
 
 static svm1413_exit svm1413_run(uint64_t base,uint64_t original_efer,
-                               const uint8_t *payload,unsigned bytes){
+                               const uint8_t *payload,unsigned bytes,unsigned preempt){
     svm1413_page *pages=(svm1413_page *)(uintptr_t)base;
     svm1413_partition_reset(base);
     pages[SVM1413_PT].qwords[0]=(base+SVM1413_GUEST_CODE*4096)|0x25;
     memcpy(pages[SVM1413_GUEST_CODE].bytes,payload,bytes);
     svm1413_page *control=pages+SVM1413_VMCB;
     svm1413_vcpu_reset(base);
+    if(preempt)control->dwords[0x60/4]|=1u<<24; /* Use host IF for external IRQs. */
 
     uint64_t flags;
     __asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");
     uint64_t original_hsave=svm1413_msr(SVM1413_HSAVE);
     svm1413_set_msr(SVM1413_EFER,original_efer|SVM1413_SVME);
     svm1413_set_msr(SVM1413_HSAVE,base+SVM1413_HOST_STATE*4096);
-    __asm__ volatile("vmrun; stgi"::"a"(base+SVM1413_VMCB*4096):"memory","cc");
+    uint64_t vmcb=base+SVM1413_VMCB*4096;
+    if(preempt)
+        __asm__ volatile("clgi; sti; vmrun; cli; stgi"::"a"(vmcb):"memory","cc");
+    else
+        __asm__ volatile("vmrun; stgi"::"a"(vmcb):"memory","cc");
     svm1413_set_msr(SVM1413_HSAVE,original_hsave);
     svm1413_set_msr(SVM1413_EFER,original_efer);
     if(flags&(1u<<9))__asm__ volatile("sti":::"memory");
@@ -36,6 +43,30 @@ static svm1413_exit svm1413_run(uint64_t base,uint64_t original_efer,
     return (svm1413_exit){control->qwords[0x70/8],control->qwords[SVM1413_RAX_SLOT],
                           control->qwords[0x80/8]};
 }
+
+#ifndef ENGINE_SETUP_MEDIA75
+extern void timer_claim142(unsigned,unsigned);
+
+static const char *svm1413_preemption_selftest(void){
+    const char *unavailable=svm1413_unavailable();
+    if(unavailable)return unavailable;
+    uint64_t base=svm1413_partition_alloc();
+    if(!base)return "Unable to allocate the guest and control pages.\n";
+
+    /* mov eax, 100000000; dec eax; jnz backwards; hlt if the IRQ never arrives. */
+    static const uint8_t countdown[]={0x66,0xb8,0x00,0xe1,0xf5,0x05,0x66,0x48,0x75,0xfc,0xf4};
+    timer_claim142(SVM1413_TIMER_OWNER,1);
+    svm1413_exit exit=svm1413_run(base,svm1413_msr(SVM1413_EFER),countdown,sizeof(countdown),1);
+    timer_claim142(SVM1413_TIMER_OWNER,0);
+    svm1413_partition_free(base);
+    serial_text("M1413_SVM_IRQ_TEST exit=");serial_hex(exit.reason);
+    serial_text(" remaining=");serial_hex(exit.ax);serial_text("\n");
+    return exit.reason==SVM1413_INTR&&exit.ax&&exit.ax<100000000?
+        "SVM guest returned control on a host interrupt.\n":
+        "SVM guest interruption was not verified.\n";
+}
+
+#endif
 
 static const char *svm1413_selftest(void){
     const char *unavailable=svm1413_unavailable();
@@ -47,8 +78,8 @@ static const char *svm1413_selftest(void){
     /* Trusted real-mode guests: compute a result, then test an unmapped read. */
     static const uint8_t calculate[]={0xb8,0x13,0x14,0x83,0xc0,0x07,0xf4};
     static const uint8_t read_unmapped[]={0xa1,0x00,0x10,0xf4};
-    svm1413_exit result=svm1413_run(base,original_efer,calculate,sizeof(calculate));
-    svm1413_exit fault=svm1413_run(base,original_efer,read_unmapped,sizeof(read_unmapped));
+    svm1413_exit result=svm1413_run(base,original_efer,calculate,sizeof(calculate),0);
+    svm1413_exit fault=svm1413_run(base,original_efer,read_unmapped,sizeof(read_unmapped),0);
     svm1413_partition_free(base);
     serial_text("M1413_SVM_TEST exit=");serial_hex(result.reason);
     serial_text(" result=");serial_hex(result.ax);serial_text("\n");

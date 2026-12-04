@@ -234,6 +234,9 @@ static void terminal_command(void){
 #ifdef ENGINE_M14
  else if(!memcmp(command,"svm selftest",13))console_text(svm1413_selftest());
 #ifndef ENGINE_SETUP_MEDIA75
+ else if(!memcmp(command,"svm preempt",12))console_text(svm1413_preemption_selftest());
+#endif
+#ifndef ENGINE_SETUP_MEDIA75
  else if(!memcmp(command,"gpu selftest",13))console_text(gpu1413_selftest(0));
  else if(!memcmp(command,"gpu compute",12))console_text(gpu1413_selftest(1));
 #endif

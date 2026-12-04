@@ -8,9 +8,11 @@ import sys
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--preemption", action="store_true")
 parser.add_argument("--image-revision", default="stage13svm",
                     choices=("stage13svm", "stage13svmfault", "stage13whp"))
-revision = parser.parse_args().image_revision
+args = parser.parse_args()
+revision = args.image_revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -52,11 +54,17 @@ def main():
                 if label == "nested":
                     assert "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a" in log, log
                     assert b"SVM guest ran, returned the expected result" in terminal, terminal
-                    if revision == "stage13svmfault":
+                    if revision in ("stage13svmfault", "stage13whp"):
                         assert "M1413_SVM_MEMORY_TEST exit=0x0000000000000400 address=0x0000000000001000" in log, log
                 else:
                     assert "M1413_SVM_TEST" not in log
                     assert b"AMD SVM is unavailable." in terminal or b"AMD SVM CPUID leaves are unavailable." in terminal, terminal
+                if args.preemption and label == "nested":
+                    c.type_text(guest, "svm preempt")
+                    c.key(guest, "ret")
+                    pointer.drain()
+                    assert "M1413_SVM_IRQ_TEST exit=0x0000000000000060" in guest.log()[marker:]
+                    assert b"SVM guest returned control on a host interrupt." in bytes(t.app_view(guest).text)
                 retained = f.stats(guest)[0] - pages_before
                 assert retained == 0, retained
                 results[label] = {"cpu": cpu, "retained_guest_pages": retained}
@@ -64,7 +72,9 @@ def main():
                 (out / (label + ".log")).write_text(guest.log()[marker:], encoding="utf-8")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   guest_ax=0x141A, guest_exit="HLT", cpu_profiles=results)
-    if revision == "stage13svmfault":
+    if args.preemption:
+        report["host_interrupt_preempted_guest"] = True
+    if revision in ("stage13svmfault", "stage13whp"):
         report["nested_page_fault"] = {"unmapped_read_address": 4096, "exit_code": 0x400}
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
