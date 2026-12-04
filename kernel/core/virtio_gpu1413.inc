@@ -260,6 +260,35 @@ static unsigned gpu1413_clear(gpu1413_device *gpu,unsigned slot,uint32_t color){
     return gpu1413_submit(gpu,&clear,32+sizeof(clear.commands),0x1100,++gpu->fence);
 }
 
+/* A 1x1 color texture and a nearest-neighbor blit work on hosts without
+ * CLEAR_TEXTURE. The temporary resource never needs guest DMA backing. */
+static unsigned gpu1413_fill_rect(gpu1413_device *gpu,unsigned slot,unsigned x,unsigned y,
+                                  unsigned width,unsigned height,uint32_t color){
+    enum { solid=5,bgra=1,write_inline=9,blit=16 };
+    unsigned context=slot+1;
+    const struct { gpu1413_header h; uint32_t fields[12]; } texture={
+        .h={.type=0x204,.context=context},
+        .fields={solid,2,bgra,2,1,1,1,1,0,0,0,0}};
+    const struct { gpu1413_header h; uint32_t id,pad; } attach={
+        .h={.type=0x202,.context=context},.id=solid};
+    const struct { gpu1413_header h; uint32_t bytes,pad,commands[35]; } submit={
+        .h={.type=0x207,.context=context},.bytes=35*4,
+        .commands={
+            (12u<<16)|write_inline,solid,0,0,4,4,0,0,0,1,1,1,color,
+            (21u<<16)|blit,15,0,0,
+            gpu->resource[slot],0,bgra,x,y,0,width,height,1,
+            solid,0,bgra,0,0,0,1,1,1}};
+    const struct { gpu1413_header h; uint32_t id,pad; } detach={
+        .h={.type=0x203,.context=context},.id=solid};
+    const struct { gpu1413_header h; uint32_t id,pad; } unref={
+        .h={.type=0x102},.id=solid};
+    return gpu1413_submit(gpu,&texture,sizeof(texture),0x1100,0)&&
+           gpu1413_submit(gpu,&attach,sizeof(attach),0x1100,0)&&
+           gpu1413_submit(gpu,&submit,32+sizeof(submit.commands),0x1100,++gpu->fence)&&
+           gpu1413_submit(gpu,&detach,sizeof(detach),0x1100,0)&&
+           gpu1413_submit(gpu,&unref,sizeof(unref),0x1100,++gpu->fence);
+}
+
 static unsigned gpu1413_transfer(gpu1413_device *gpu,unsigned slot){
     unsigned id=slot+1;
     const struct { gpu1413_header h; uint32_t box[6]; uint64_t offset; uint32_t id,level,stride,layer; } readback={
@@ -291,6 +320,21 @@ static unsigned gpu1413_destroy_surface(gpu1413_device *gpu,unsigned slot){
     return 1;
 }
 
+static unsigned gpu1413_rect_probe(gpu1413_device *gpu){
+    if(!gpu1413_fill_rect(gpu,0,1,2,2,1,0xff0000ffu)||!gpu1413_transfer(gpu,0))return 0;
+    const uint32_t *pixels=(void *)(uintptr_t)gpu->pixels[0];
+    for(unsigned i=0;i<16;++i){
+        uint32_t expected=(i==9||i==10)?0xff0000ffu:0xffff0000u;
+        if(pixels[i]!=expected){
+            serial_text("M1413_GPU_RECT_MISMATCH index=");serial_hex(i);
+            serial_text(" value=");serial_hex(pixels[i]);serial_text("\n");
+            return 0;
+        }
+    }
+    serial_text("M1413_GPU_RECT verified_pixels=16\n");
+    return 1;
+}
+
 static unsigned gpu1413_render(gpu1413_device *gpu){
     for(unsigned i=0;i<2;++i){
         gpu->width[i]=gpu->height[i]=4;
@@ -301,9 +345,10 @@ static unsigned gpu1413_render(gpu1413_device *gpu){
        !gpu1413_create_surface(gpu,0)||!gpu1413_create_surface(gpu,1)||
        !gpu1413_clear(gpu,0,0xffff0000u)||!gpu1413_clear(gpu,1,0xff00ff00u)||
        !gpu1413_readback(gpu,0,0xffff0000u)||!gpu1413_readback(gpu,1,0xff00ff00u)||
+       !gpu1413_rect_probe(gpu)||
        !gpu1413_destroy_surface(gpu,0)||!gpu1413_readback(gpu,1,0xff00ff00u)||
        !gpu1413_destroy_surface(gpu,1))return 0;
-    serial_text("M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences=7\n");
+    serial_text("M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences=10\n");
     return 1;
 }
 

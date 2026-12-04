@@ -9,9 +9,11 @@ import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--image-revision", default="stage13virgl",
-                    choices=("stage13virgl", "stage13virglab", "stage13compute"))
+                    choices=("stage13virgl", "stage13virglab", "stage13compute", "stage13rect"))
 revision = parser.parse_args().image_revision
-paired = revision == "stage13virglab"
+rect = revision == "stage13rect"
+paired = revision in ("stage13virglab", "stage13rect")
+fences = 10 if rect else 7
 compute = revision == "stage13compute"
 if compute:
     command = "gpu compute"
@@ -19,7 +21,7 @@ if compute:
     terminal_marker = b"VirtIO GPU verified four compute results."
 else:
     command = "gpu selftest"
-    expected_marker = ("M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences=7" if paired else
+    expected_marker = (f"M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences={fences}" if paired else
                        "M1413_VIRGL_RENDER pixels=16 bgra=0xffff0000 fences=2")
     terminal_marker = (b"VirtIO GPU verified both contexts and independent teardown." if paired else
                        b"VirtIO GPU rendered and returned 16 verified pixels.")
@@ -65,6 +67,8 @@ def main():
                 if label == "virgl":
                     assert expected_marker in log, log
                     assert terminal_marker in terminal, terminal
+                    if rect:
+                        assert "M1413_GPU_RECT verified_pixels=16" in log, log
                 else:
                     assert expected_marker not in log
                     assert b"No secondary VirtIO GPU was found." in terminal, terminal
@@ -86,7 +90,9 @@ def main():
         report.update(compute_invocations=4, readback_uint32=[0x3f800000, 0x3f800001, 0x3f800002, 0x3f800003], device_fences=5)
     elif paired:
         report.update(readback_pixels=48, expected_bgra=["0xffff0000", "0xff00ff00"],
-                      device_fences=7, retained_second_context_after_first_teardown=True)
+                      device_fences=fences, retained_second_context_after_first_teardown=True)
+        if rect:
+            report.update(rect_readback_pixels=16, rect_changed_pixels=2, rect_bgra="0xff0000ff")
     else:
         report.update(readback_pixels=16, expected_bgra="0xffff0000", device_fences=2)
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
