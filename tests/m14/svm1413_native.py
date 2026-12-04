@@ -1,0 +1,66 @@
+"""Verify the fixed guest payload on the native Engacer SVM entry path."""
+import json
+import os
+from pathlib import Path
+import sys
+
+import replay7
+
+revision = "stage13svm"
+replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
+                             ("m14stage7", "m14" + revision)))
+sys.meta_path.insert(0, replay7.ReplayLoader())
+from window144_native import ROOT, c, clone, f, t, ui
+
+
+def main():
+    stage = ROOT / "build/m14-native" / revision
+    out = stage / "svm-native"
+    out.mkdir(parents=True, exist_ok=True)
+    c.OUT = out
+    manifest = json.loads(ui.manifest_path12().read_bytes())
+    baseline = json.loads((stage / "compact/results.json").read_bytes())
+    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
+              / baseline["owned_fixture"] / "owned.img")
+    work, disk, _ = clone(ui, source, "m1413-svm")
+    results = {}
+    for label, cpu in (("absent", "max,svm=off,x2apic=off"),
+                       ("nested", "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")):
+        vm = ui.guest(work / label, disk, media="installed", ready="M7_DESKTOP_READY",
+                      ram=128, extra=["-cpu", cpu])
+        ui.s.normal_boot(vm)
+        vm.args.append("-no-reboot")
+        with vm as guest:
+            pointer = ui.Pointer(guest)
+            pointer.drain()
+            c.key(guest, "esc")
+            t.close_all(guest, pointer)
+            t.launch(guest, pointer, "terminal", 7)
+            pages_before = f.stats(guest)[0]
+            marker = len(guest.log())
+            try:
+                c.type_text(guest, "svm selftest")
+                c.key(guest, "ret")
+                pointer.drain()
+                terminal = bytes(t.app_view(guest).text)
+                log = guest.log()[marker:]
+                if label == "nested":
+                    assert "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a" in log, log
+                    assert b"SVM guest ran, returned the expected result" in terminal, terminal
+                else:
+                    assert "M1413_SVM_TEST" not in log
+                    assert b"AMD SVM is unavailable." in terminal or b"AMD SVM CPUID leaves are unavailable." in terminal, terminal
+                retained = f.stats(guest)[0] - pages_before
+                assert retained == 0, retained
+                results[label] = {"cpu": cpu, "retained_guest_pages": retained}
+            finally:
+                (out / (label + ".log")).write_text(guest.log()[marker:], encoding="utf-8")
+    report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
+                  guest_ax=0x141A, guest_exit="HLT", cpu_profiles=results)
+    (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
