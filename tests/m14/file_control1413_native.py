@@ -1,10 +1,12 @@
 """Verify Windows x64 file, GPU and WHP operations in QEMU."""
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import sys
+import zipfile
 
 import replay7
 
@@ -168,6 +170,10 @@ def main():
         extracted = ui.s.s.document(disk, documents + "EngineOS-Windows-Extracted/EngineOS-Windows.txt")
         if not original or original != extracted:
             raise AssertionError("Original 7-Zip did not round-trip the sample file")
+        archive = ui.s.s.document(disk, documents + "EngineOS-Windows.zip")
+        with zipfile.ZipFile(io.BytesIO(archive)) as reader:
+            if reader.read("EngineOS-Windows.txt") != original:
+                raise AssertionError("Independent ZIP reader returned different bytes")
     volume = StoppedDisk(disk, library())
     try:
         product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
