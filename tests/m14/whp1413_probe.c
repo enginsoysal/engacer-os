@@ -13,6 +13,7 @@ __declspec(dllimport) int32_t WHvGetVirtualProcessorRegisters(H,unsigned,const u
 __declspec(dllimport) int32_t WHvSetVirtualProcessorRegisters(H,unsigned,const uint32_t *,unsigned,const register_value *);
 __declspec(dllimport) int32_t WHvMapGpaRange(H,void *,uint64_t,uint64_t,unsigned);
 __declspec(dllimport) int32_t WHvUnmapGpaRange(H,uint64_t,uint64_t);
+__declspec(dllimport) int32_t WHvRunVirtualProcessor(H,unsigned,void *,unsigned);
 __declspec(dllimport) void *VirtualAlloc(void *,uint64_t,unsigned,unsigned);
 __declspec(dllimport) int VirtualFree(void *,uint64_t,unsigned);
 __declspec(dllimport) int VirtualProtect(void *,uint64_t,unsigned,unsigned *);
@@ -81,7 +82,29 @@ void entry(void){
            WHvUnmapGpaRange(partition,0,8192)!=(int32_t)0x80370305u||
            WHvUnmapGpaRange(partition,4096,4096)!=(int32_t)0x80370305u)ExitProcess(98);
     }
-    static const char supported[]="M1413_WHP_GPA_PASS\n";
+    if(!setup){
+        volatile unsigned char *code=VirtualAlloc(0,4096,0x3000,4);
+        static const unsigned char instructions[]={0xb8,0x13,0x14,0x83,0xc0,7,0xf4,
+                                                    0xa1,0x00,0x10,0xf4};
+        unsigned previous=0;
+        uint32_t names[]={0,0x10};
+        register_value values[2];
+        uint64_t result[28]={0};
+        if(!code)ExitProcess(100);
+        for(unsigned i=0;i<sizeof(instructions);++i)code[i]=instructions[i];
+        if(!VirtualProtect((void *)code,4096,0x20,&previous)||
+           WHvMapGpaRange(partition,(void *)code,0,4096,5))ExitProcess(101);
+        if(WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
+           result[0]!=8||result[4]!=6||
+           WHvGetVirtualProcessorRegisters(partition,0,names,2,values)||
+           values[0].low!=0x141a||values[1].low!=6)ExitProcess(102);
+        values[1].low=7;
+        if(WHvSetVirtualProcessorRegisters(partition,0,names+1,1,values+1)||
+           WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
+           result[0]!=1||result[9]!=4096||!VirtualFree((void *)code,0,0x8000))
+            ExitProcess(103);
+    }
+    static const char supported[]="M1413_WHP_RUN_PASS\n";
     static const char unsupported[]="M1413_WHP_NO_SVM_PASS\n";
     const char *message=setup?unsupported:supported;
     unsigned size=(setup?sizeof(unsupported):sizeof(supported))-1;

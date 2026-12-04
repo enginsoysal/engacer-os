@@ -32,7 +32,7 @@ def build(out):
                                     "WHvSetupPartition", "WHvDeletePartition",
                                     "WHvCreateVirtualProcessor", "WHvDeleteVirtualProcessor",
                                     "WHvGetVirtualProcessorRegisters", "WHvSetVirtualProcessorRegisters",
-                                    "WHvMapGpaRange", "WHvUnmapGpaRange")
+                                    "WHvMapGpaRange", "WHvUnmapGpaRange", "WHvRunVirtualProcessor")
         exports["kernel32"] += ("VirtualAlloc", "VirtualFree", "VirtualProtect")
     elif args.gpu:
         exports["engacergpu"] = ("EngacerGpuCreateContext", "EngacerGpuClear",
@@ -113,13 +113,14 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture).hexdigest())
     if args.whp:
-        nested = test("nested", "M1413_WHP_GPA_PASS", "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
+        nested = test("nested", "M1413_WHP_RUN_PASS", "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
         absent = test("absent", "M1413_WHP_NO_SVM_PASS", "max,svm=off,x2apic=off")
         assert nested == absent == 0, (nested, absent)
         report.update(setup_on_nested_svm=True, setup_rejected_without_svm=True,
                       stale_handle_rejected=True, vcpu_created_deleted_recreated=True,
                       register_roundtrip=True, unsupported_register_set_atomic=True,
-                      gpa_map_unmap_and_source_release=True, retained_pages=nested)
+                      gpa_map_unmap_and_source_release=True, guest_halt_rax=0x141a,
+                      guest_unmapped_fault_gpa=4096, retained_pages=nested)
     elif args.gpu:
         retained = test("gpu", "M1413_GPU_PROCESS_ISOLATION_PASS")
         assert retained == 0, retained

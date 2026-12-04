@@ -102,6 +102,46 @@ static int32_t whp1413_registers(const whp1413_partition *partition,unsigned wri
     return 0;
 }
 
+static int32_t whp1413_run_vcpu(const whp1413_partition *partition,uint64_t buffer,uint64_t bytes){
+    if(!partition->vcpu_created)return (int32_t)0x80370307u;
+    if(bytes<sizeof(whp1413_exit_context)||!user_range8(buffer,sizeof(whp1413_exit_context)))
+        return (int32_t)0x80070057u;
+    if(svm1413_unavailable())return (int32_t)0x80370303u;
+    svm1413_page *vmcb=(void *)(uintptr_t)partition->storage;
+    uint64_t rip=vmcb->qwords[SVM1413_RIP_SLOT],rflags=vmcb->qwords[SVM1413_RFLAGS_SLOT];
+    if(rip>UINT16_MAX||!(rflags&2)||(rflags&~UINT64_C(0x0ed7)))
+        return (int32_t)0x80370308u;
+
+    timer_claim142(SVM1413_TIMER_OWNER,1);
+    /* Drain a pending timer before entering with external interrupts masked. */
+    __asm__ volatile("sti; nop; cli":::"memory");
+    svm1413_enter(partition->storage,svm1413_msr(SVM1413_EFER),1);
+    timer_claim142(SVM1413_TIMER_OWNER,0);
+
+    whp1413_exit_context exit={0};
+    switch(vmcb->qwords[0x70/8]){
+    case SVM1413_HLT:exit.reason=8;break;
+    case SVM1413_NESTED_FAULT:{
+        uint64_t info=vmcb->qwords[0x78/8];
+        exit.reason=1;
+        exit.memory_access=((info&16)?2u:(info&2)?1u:0u)|((info&1)?0u:4u);
+        exit.gpa=vmcb->qwords[0x80/8];
+        break;
+    }
+    case SVM1413_INTR:return (int32_t)0x800705b4u;
+    default:return (int32_t)0x80370308u;
+    }
+    exit.cs_selector=vmcb->words[0x410/2];
+    exit.cs_attributes=vmcb->words[0x412/2];
+    exit.cs_limit=vmcb->dwords[0x414/4];
+    exit.cs_base=vmcb->qwords[0x418/8];
+    exit.rip=vmcb->qwords[SVM1413_RIP_SLOT];
+    exit.rflags=vmcb->qwords[SVM1413_RFLAGS_SLOT];
+    uint64_t length=vmcb->qwords[0xc8/8]-exit.rip;
+    if(length<=15)exit.instruction_length=(uint8_t)length;
+    return user8(buffer,&exit,sizeof(exit),1)?(int32_t)0x80070057u:0;
+}
+
 static int32_t whp1413_call(unsigned operation,uint64_t handle,uint64_t code,
                             uint64_t buffer,uint64_t bytes){
     const int32_t invalid_argument=(int32_t)0x80070057u;
@@ -153,6 +193,9 @@ static int32_t whp1413_call(unsigned operation,uint64_t handle,uint64_t code,
     case W8_WHP_SET_REGS1413:
         if(code>=partition->processors)return invalid_argument;
         return whp1413_registers(partition,operation==W8_WHP_SET_REGS1413,buffer,bytes);
+    case W8_WHP_RUN_VP1413:
+        if(code>=partition->processors)return invalid_argument;
+        return whp1413_run_vcpu(partition,buffer,bytes);
     case W8_WHP_MAP_GPA1413:
     case W8_WHP_UNMAP_GPA1413:
         return whp1413_gpa(partition,operation==W8_WHP_MAP_GPA1413,code,buffer,bytes);
