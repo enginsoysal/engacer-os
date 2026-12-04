@@ -62,6 +62,8 @@ def build(out):
                                "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle", "GetLastError")
     elif args.driver:
         exports["engacerdriver"] = ("EngacerDriverControlW", "EngacerDriverControlExW")
+        exports["kernel32"] += ("CreateThread", "CancelSynchronousIo", "WaitForSingleObject",
+                                "GetLastError", "CloseHandle", "Sleep")
     else:
         exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError",
                                "CreateEventW", "WaitForSingleObject", "GetOverlappedResult")
@@ -239,7 +241,10 @@ def main():
                       pending_request_completed_on_worker_thread=True,
                       pending_request_output=42,
                       removal_waited_for_pending_reference=True,
-                      concurrent_acquire_during_removal_rejected=True)
+                      concurrent_acquire_during_removal_rejected=True,
+                      pending_request_cancelled_by_sibling_thread=True,
+                      cancelled_output_buffer_preserved=True,
+                      successful_request_after_cancellation=True)
         if args.reference_hid:
             report.update(original_driver="hidclass.sys",
                           original_driver_rejected_before_driver_entry=True,

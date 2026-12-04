@@ -5,6 +5,8 @@
 #include <engine/windows/wdm1413.h>
 static unsigned driver_image1413,driver_active1413,driver_completed1413;
 static wdm1413_irp *driver_request1413;
+static lock142 driver_request_lock1413;
+static unsigned driver_pending_owner1413;
 static unsigned driver_callback1413(const module141 *module,uint64_t address);
 
 typedef void (MS *driver_work_callback1413)(wdm1413_device_object *,void *);
@@ -20,7 +22,20 @@ static struct {
 
 static void MS driver_complete1413(wdm1413_irp *request,uint8_t boost){
  (void)boost;
- if(request&&request==driver_request1413)__atomic_add_fetch(&driver_completed1413,1,__ATOMIC_RELAXED);
+ lock_enter142(&driver_request_lock1413);
+ if(request&&request==driver_request1413)++driver_completed1413;
+ lock_leave142(&driver_request_lock1413);
+}
+int pe8_driver_cancel1413(unsigned owner){
+ lock_enter142(&driver_request_lock1413);
+ wdm1413_irp *request=driver_request1413;
+ // This software request supports cooperative cancellation. A registered
+ // cancel routine requires the broader WDM cancel spin-lock contract.
+ int marked=request&&owner&&driver_pending_owner1413==owner&&!driver_completed1413&&
+     !__atomic_load_n(&request->cancel_routine,__ATOMIC_ACQUIRE)&&
+     !__atomic_exchange_n(&request->cancel,1,__ATOMIC_ACQ_REL);
+ lock_leave142(&driver_request_lock1413);
+ return marked;
 }
 static void *MS driver_work_allocate1413(wdm1413_device_object *device){
  if(tid142()!=driver_work1413.owner||!device||device!=driver_work1413.device||
@@ -498,19 +513,29 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
        .parameters.device_control={.output_length=output_length,.input_length=input_length,.code=code}};
      wdm1413_irp request={.type=6,.size=sizeof(request),.stack_count=1,.current_location=1,
        .system_buffer=(uintptr_t)buffer,.current_stack=(uintptr_t)&stack,.requestor_mode=1};
+     lock_enter142(&driver_request_lock1413);
      driver_request1413=&request;
      driver_completed1413=0;
+     lock_leave142(&driver_request_lock1413);
      driver_work1413.module=module;
      driver_work1413.device=&device;
      driver_work1413.owner=tid142();
      int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)dispatch)(&device,&request);
-     if(driver_work1413.thread)driver_worker_join1413(driver_work1413.thread);
      unsigned pending_ok=driver_work1413.thread&&(stack.control&1);
+     if(result==0x103&&pending_ok){
+      lock_enter142(&driver_request_lock1413);
+      driver_pending_owner1413=tid142();
+      lock_leave142(&driver_request_lock1413);
+     }
+     if(driver_work1413.thread)driver_worker_join1413(driver_work1413.thread);
      if(driver_work1413.error)status=driver_work1413.error;
      memset(&driver_work1413,0,sizeof(driver_work1413));
+     lock_enter142(&driver_request_lock1413);
      driver_request1413=0;
-     if(status==unsupported&&(result!=0x103||pending_ok)&&
-        __atomic_load_n(&driver_completed1413,__ATOMIC_RELAXED)==1){
+     driver_pending_owner1413=0;
+     unsigned completions=driver_completed1413;
+     lock_leave142(&driver_request_lock1413);
+     if(status==unsupported&&(result!=0x103||pending_ok)&&completions==1){
       status=request.io_status.result.status;
       if(status>=0&&status!=0x103){
        if(request.io_status.information>output_length)status=(int32_t)0xc000003eu;

@@ -1772,6 +1772,11 @@ static int64_t dispatch8(trap_frame*f){
    space->thread_duplicate_targets1411[i]=(uint32_t)thread_token142(current142);
    return (int64_t)handle;
   }
+  if(b==2&&!c&&!d&&!e){
+   if(process_handle_slot142(a)>=0)return -5;
+   int t=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
+   return t<0?-6:(int64_t)thread_token142((unsigned)t);
+  }
   if(b||c||d||e)return -87;
   if(a==UINT64_MAX-1)return (int64_t)thread_token142(current142);
   int h=process_handle_slot142(a);if(h>=0){process_handle142*cap=spaces142[active_space142]->handles+h;return cap->kind==2?(int64_t)process_objects142[cap->object].primary_id:-1;}int t=thread_slot142(a);return t<0?-1:(int64_t)thread_token142((unsigned)t);

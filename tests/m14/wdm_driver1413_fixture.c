@@ -16,7 +16,7 @@ typedef struct {
     wdm1413_device_object *device;
     void *item;
     uint64_t dispatch_tid;
-    unsigned removing;
+    unsigned removing,cancelable;
 } pending_control1413;
 static pending_control1413 pending;
 static uint64_t current_tid(void){
@@ -35,8 +35,11 @@ static void complete_pending(wdm1413_device_object *device,void *context){
                                            sizeof(device_lifetime));
         if(!new_reference)IoReleaseRemoveLockEx(&device_lifetime,operation,sizeof(device_lifetime));
     }
-    if(device==operation->device&&current_tid()!=operation->dispatch_tid&&
-       new_reference==(int32_t)0xc0000056u){
+    if(operation->cancelable){
+        while(!__atomic_load_n(&request->cancel,__ATOMIC_ACQUIRE))__asm__ volatile("pause");
+        request->io_status.result.status=(int32_t)0xc0000120u;
+    }else if(device==operation->device&&current_tid()!=operation->dispatch_tid&&
+             new_reference==(int32_t)0xc0000056u){
         uint32_t *buffer=(void *)(uintptr_t)request->system_buffer;
         *buffer=*buffer+37;
         request->io_status.result.status=0;
@@ -72,8 +75,8 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
         }
     }
     unsigned code=stack->parameters.device_control.code;
-    unsigned removing=code==0x80002018u;
-    if((code==0x80002014u||removing)&&stack->parameters.device_control.input_length==4&&
+    unsigned removing=code==0x80002018u,cancelable=code==0x8000201cu;
+    if((code==0x80002014u||removing||cancelable)&&stack->parameters.device_control.input_length==4&&
        stack->parameters.device_control.output_length==4){
         void *item=IoAllocateWorkItem(device);
         if(item){
@@ -83,7 +86,7 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
                 IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
                 return status;
             }
-            pending=(pending_control1413){request,device,item,current_tid(),removing};
+            pending=(pending_control1413){request,device,item,current_tid(),removing,cancelable};
             stack->control|=1;
             IoQueueWorkItem(item,complete_pending,1,&pending);
             if(removing){
