@@ -10,6 +10,9 @@ void entry(void){
     static const uint16_t driver[]=L"C:\\Program Files\\7-Zip\\Driver1413.sys";
     uint32_t value=20;
     unsigned written=0;
+    static const uint16_t unsupported[]=L"C:\\Program Files\\7-Zip\\DriverUnsupported1413.sys";
+    if(EngacerDriverControlW(unsupported,0x80002000u,&value)!=(int32_t)0xc0000139u||value!=20)
+        ExitProcess(84);
     if(EngacerDriverControlW(driver,0x80002000u,&value)||value!=41)ExitProcess(81);
     if(EngacerDriverControlW(driver,0x80002004u,&value)!=(int32_t)0xc000000du||value!=41)
         ExitProcess(82);

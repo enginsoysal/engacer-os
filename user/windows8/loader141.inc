@@ -157,6 +157,9 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
     if(!fn){
      print8("Unsupported import: ");print8(dll);print8("!");
      if(symbol)print8(symbol);else number8(ordinal);print8("\n");
+#ifdef ENGINE_M14
+     if(driver_image1413)return UINT32_MAX;
+#endif
      if(++missing==24)fail8("A required Windows function is not available yet.");
     }else *(uint64_t*)rva141(m,(uint64_t)iat+(uint64_t)i*8,8)=(uint64_t)(uintptr_t)fn;
    }
@@ -315,6 +318,15 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  m->exports=il_only?0:u32(directories);m->export_size=il_only?0:u32(directories+4);if(m->exports)rva141(m,m->exports,m->export_size);else if(m->export_size)fail8("The Windows export directory has no address.");
  m->search_flags=flags&~8u;
  int old=parent141;parent141=(int)index;unsigned direct=il_only?0:imports141(m,u32(directories+8),u32(directories+12),0,!inspect141),delayed=il_only?0:imports141(m,u32(directories+104),u32(directories+108),1,0);parent141=old;
+#ifdef ENGINE_M14
+ if(direct==UINT32_MAX){
+  if(sys8(W8_SYS_UNMAP,address,size,0,0,0))fail8("The rejected Windows driver could not be unmapped.");
+  memset(m,0,sizeof(*m));
+  --loading141;
+  if(error)*error=127;
+  return 0;
+ }
+#endif
  if(!inspect141&&!il_only)tls_prepare142(m,index,u32(directories+72),u32(directories+76));
  if(sys8(W8_SYS_PROTECT,address,size,1,0,0))fail8("The Windows image could not receive final read-only protection.");
  unsigned executable_entry=entry==0;for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),span=u32(s+8)>raw?u32(s+8):raw,rva=u32(s+12),flags=u32(s+36);if(!span)continue;unsigned permissions=il_only?1:(flags&0x20000000u)?5:(flags&0x80000000u)?3:1;if(entry>=rva&&(uint64_t)entry<rva+span&&(permissions&4))executable_entry=1;if(sys8(W8_SYS_PROTECT,address+rva,(span+4095u)&~4095u,permissions,0,0))fail8("The Windows section permissions could not be applied.");}
@@ -376,7 +388,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,uint32_t *value){
  uint64_t base=load141(path,1,&failure);
  driver_image1413=0;
  lock_leave142(&loader_lock142);
- int32_t status=unsupported;
+ int32_t status=failure==127?(int32_t)0xc0000139u:unsupported;
  if(base){
   module141 *module=modules141+slot141(base);
   wdm1413_driver_object driver={.type=4,.size=sizeof(driver),.driver_start=base,.driver_size=module->size};

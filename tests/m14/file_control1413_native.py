@@ -63,15 +63,22 @@ def build(out):
     return exe.read_bytes()
 
 
-def build_driver(out):
+def build_driver(out, unsupported=False):
+    if unsupported:
+        out = out / "unsupported"
+        out.mkdir(exist_ok=True)
     tools = pinned_tools()
     definition = out / "wdm-ntoskrnl.def"
     imports = out / "wdm-ntoskrnl.lib"
     obj, image = out / "wdm-fixture.obj", out / "Driver1413.sys"
-    definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\nIofCompleteRequest\n", encoding="ascii")
+    exports = "IofCompleteRequest\n"
+    if unsupported:
+        exports += "ExGetPreviousMode\n"
+    definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(imports)])
+    defines = ["-DUNSUPPORTED_DRIVER_IMPORT1413"] if unsupported else []
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
-             "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-I", ROOT / "include",
+             *defines, "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-I", ROOT / "include",
              "-c", ROOT / "tests/m14/wdm_driver1413_fixture.c", "-o", obj])
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:native", "/driver",
              "/entry:DriverEntry", "/dynamicbase", "/fixed:no", "/out:" + str(image), obj, imports])
@@ -85,6 +92,7 @@ def main():
     c.OUT = out
     fixture = build(out)
     driver = build_driver(out) if args.driver else None
+    unsupported_driver = build_driver(out, unsupported=True) if args.driver else None
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
@@ -120,6 +128,7 @@ def main():
         volume.put(product + "/7zFM.exe", fixture)
         if driver:
             volume.put(product + "/Driver1413.sys", driver)
+            volume.put(product + "/DriverUnsupported1413.sys", unsupported_driver)
     finally:
         volume.close()
     def test(name, expected, cpu=None):
@@ -158,7 +167,9 @@ def main():
         assert retained == 0, retained
         report.update(driver_sha256=hashlib.sha256(driver).hexdigest(),
                       buffered_request_input=20, buffered_request_output=41,
-                      unsupported_request_rejected=True, retained_pages=retained)
+                      unsupported_request_rejected=True, retained_pages=retained,
+                      unsupported_driver_sha256=hashlib.sha256(unsupported_driver).hexdigest(),
+                      unknown_import_rejected_and_app_continued=True)
     else:
         test("file-control", "M1413_FILE_CONTROL_PASS")
         report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,

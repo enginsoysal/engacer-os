@@ -1,6 +1,9 @@
 /* Bounded WDM ABI fixture for an app-private buffered request. */
 #include <engine/windows/wdm1413.h>
 __declspec(dllimport) void IofCompleteRequest(wdm1413_irp *,int8_t);
+#ifdef UNSUPPORTED_DRIVER_IMPORT1413
+__declspec(dllimport) int8_t ExGetPreviousMode(void);
+#endif
 
 static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
     const wdm1413_io_stack *stack=(const void *)(uintptr_t)request->current_stack;
@@ -21,6 +24,9 @@ static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
+#ifdef UNSUPPORTED_DRIVER_IMPORT1413
+    if(ExGetPreviousMode()!=1)return (int32_t)0xc000000du;
+#endif
     if(!registry||driver->size!=sizeof(*driver)||!driver->device_object)return (int32_t)0xc000000du;
     driver->major_function[14]=(uintptr_t)control;
     driver->driver_unload=(uintptr_t)relocate_fixture;
