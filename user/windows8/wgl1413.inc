@@ -2,6 +2,7 @@
 typedef struct {
  HANDLE handle,dc;
  unsigned thread,bound,error;
+ int width,height;
  uint32_t color;
 } wgl_context1413;
 static wgl_context1413 wgl_contexts1413[2];
@@ -46,12 +47,24 @@ static HANDLE MS f_wglCreateContext(HANDLE dc){
  native_dc144 *target=dc_lookup144(dc);
  if(!target)return 0;
  if(!target->pixel_format1413){last8(2000);return 0;}
+ int width=4,height=4;
+ if(target->pixel_format1413==2){
+  win_rect144 client;
+  if(!f_GetClientRect(target->window,&client))return 0;
+  width=client.right-client.left;
+  height=client.bottom-client.top;
+  if(width<1||height<1||width>GPU1413_MAX_WIDTH||height>GPU1413_MAX_HEIGHT){last8(87);return 0;}
+ }
  lock_enter142(&ui_lock144);
  HANDLE handle=0;
  for(unsigned i=0;i<2;++i){
   if(wgl_contexts1413[i].handle)continue;
-  handle=f_EngacerGpuCreateContext();
-  if(handle)wgl_contexts1413[i]=(wgl_context1413){.handle=handle,.dc=dc,.thread=tid142()};
+  int64_t result=gpu_api1413(W8_GPU_CREATE1413,(unsigned)width,(unsigned)height);
+  if(result>0){
+   handle=(HANDLE)result;
+   wgl_contexts1413[i]=(wgl_context1413){.handle=handle,.dc=dc,.thread=tid142(),
+                                       .width=width,.height=height};
+  }
   break;
  }
  lock_leave142(&ui_lock144);
@@ -108,20 +121,36 @@ static void MS f_glClear(unsigned mask){
  }
  lock_leave142(&ui_lock144);
 }
+static uint32_t *wgl_readback1413(const wgl_context1413 *context){
+ unsigned count=(unsigned)(context->width*context->height);
+ uint32_t *pixels=alloc8(count*sizeof(*pixels));
+ if(!pixels){last8(8);return 0;}
+ int64_t status=(int64_t)sys8(W8_SYS_GPU1413,W8_GPU_READ1413,context->handle,(uintptr_t)pixels,count,0);
+ if(!status)return pixels;
+ free8(pixels);
+ last8((unsigned)-status);
+ return 0;
+}
 static void MS f_glReadPixels(int x,int y,int width,int height,unsigned format,unsigned type,uint32_t *output){
  lock_enter142(&ui_lock144);
  wgl_context1413 *context=wgl_lookup1413(0);
  if(context){
   unsigned error=0;
   if(format!=0x1908||type!=0x1401)error=0x500;
-  else if(x<0||y<0||x>4||y>4||width<0||height<0||width>4-x||height>4-y)error=0x501;
+  else if(x<0||y<0||x>context->width||y>context->height||width<0||height<0||
+          width>context->width-x||height>context->height-y)error=0x501;
   else if(width&&height){
-   uint32_t pixels[16];
-   if(!dc_lookup144(context->dc)||sys8(W8_SYS_ACCESS,(uintptr_t)output,width*height*4,2,0,0)||
-      !f_EngacerGpuReadPixels(context->handle,pixels,16))error=0x502;
-   else for(int row=0;row<height;++row)for(int col=0;col<width;++col){
-    uint32_t pixel=pixels[(3-y-row)*4+x+col];
-    output[row*width+col]=color_native144(pixel)|(pixel&0xff000000u);
+   if(!dc_lookup144(context->dc)||sys8(W8_SYS_ACCESS,(uintptr_t)output,width*height*4,2,0,0))error=0x502;
+   else{
+    uint32_t *pixels=wgl_readback1413(context);
+    if(!pixels)error=0x502;
+    else{
+     for(int row=0;row<height;++row)for(int col=0;col<width;++col){
+      uint32_t pixel=pixels[(context->height-1-y-row)*context->width+x+col];
+      output[row*width+col]=color_native144(pixel)|(pixel&0xff000000u);
+     }
+     free8(pixels);
+    }
    }
   }
   if(!context->error)context->error=error;
@@ -138,13 +167,19 @@ static int MS f_SwapBuffers(HANDLE dc){
   return 0;
  }
  win_rect144 client;
- wui_draw144 frame={.kind=WUI_DRAW_GL_FRAME1413};
- int ok=f_GetClientRect(target->window,&client)&&client.right>client.left&&client.bottom>client.top&&
-        f_EngacerGpuReadPixels(context->handle,frame.pixels,16);
- if(ok){
-  frame.bounds=(wui_rect144){client.left,client.top,client.right-client.left,client.bottom-client.top};
-  target->clip=client;
-  ok=draw_call144(target,&frame);
+ int ok=0;
+ if(f_GetClientRect(target->window,&client)){
+  uint32_t *pixels=wgl_readback1413(context);
+  if(pixels){
+   for(int i=0;i<context->width*context->height;++i)pixels[i]|=0xff000000u;
+   wui_image_request148 frame={.pixels=(uintptr_t)pixels,.width=(unsigned)context->width,
+    .height=(unsigned)context->height,.stride=context->width*4,.format=1,
+    .clip_width=client.right-client.left,.clip_height=client.bottom-client.top};
+   int64_t status=ui_call144(WUI_PRESENT_GL1413,target->window,&frame,0);
+   if(status<0)last8((unsigned)-status);
+   ok=status==0;
+   free8(pixels);
+  }
  }
  lock_leave142(&ui_lock144);
  return ok;

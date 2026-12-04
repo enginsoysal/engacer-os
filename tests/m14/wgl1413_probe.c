@@ -22,6 +22,7 @@ __declspec(dllimport) unsigned RegisterClassW(const window_class *);
 __declspec(dllimport) H CreateWindowExW(unsigned,const uint16_t *,const uint16_t *,unsigned,
                                        int,int,int,int,H,H,H,void *);
 __declspec(dllimport) int DestroyWindow(H);
+__declspec(dllimport) int GetClientRect(H,int *);
 __declspec(dllimport) intptr_t DefWindowProcW(H,unsigned,H,intptr_t);
 __declspec(dllimport) void Sleep(unsigned);
 __declspec(dllimport) int SwapBuffers(H);
@@ -63,12 +64,17 @@ static void present_color(void){
     int index=dc?ChoosePixelFormat(dc,&format):0;
     if(index!=2||!SetPixelFormat(dc,index,&format))ExitProcess(92);
     H context=wglCreateContext(dc);
-    if(!context||!wglMakeCurrent(dc,context))ExitProcess(93);
+    int client[4];
+    if(!context||!wglMakeCurrent(dc,context)||!GetClientRect(window,client)||
+       client[2]<300||client[3]<160)ExitProcess(93);
     for(unsigned frame=0;frame<12;++frame){
         glClearColor(frame==11?0.5f:0.0f,0.25f,1.0f,1.0f);
         glClear(0x4000);
         if(glGetError()||!SwapBuffers(dc))ExitProcess(94);
     }
+    uint32_t corner=0;
+    glReadPixels(client[2]-1,client[3]-1,1,1,0x1908,0x1401,&corner);
+    if(glGetError()||corner!=0xffff4080u)ExitProcess(97);
     static const char presented[]="M1413_WGL_FRAME_PRESENTED\n";
     unsigned bytes;
     if(!WriteFile(GetStdHandle((unsigned)-11),presented,sizeof(presented)-1,&bytes,0))ExitProcess(95);

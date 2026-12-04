@@ -12,6 +12,7 @@ typedef struct {
     uint64_t mapping,queue,packet,pixels[2],fence;
     uint16_t index;
     unsigned bdf,command,response_bytes;
+    unsigned width[2],height[2],pixel_pages[2];
 } gpu1413_device;
 
 _Static_assert(sizeof(gpu1413_desc)==16,"VirtIO split descriptor size");
@@ -50,6 +51,14 @@ static unsigned gpu1413_wait_reset(volatile uint8_t *common){
     return 0;
 }
 
+static void gpu1413_release_pixels(gpu1413_device *gpu,unsigned slot){
+    if(!gpu->pixels[slot])return;
+    unsigned pages=gpu->pixel_pages[slot]?gpu->pixel_pages[slot]:1;
+    for(unsigned i=0;i<pages;++i)page_free(gpu->pixels[slot]+(uint64_t)i*4096);
+    gpu->pixels[slot]=0;
+    gpu->pixel_pages[slot]=0;
+}
+
 static unsigned gpu1413_close(gpu1413_device *gpu){
     unsigned reset=!gpu->common||gpu1413_wait_reset(gpu->common);
     gpu1413_pci_command(gpu->bdf,(uint16_t)gpu->command);
@@ -57,7 +66,7 @@ static unsigned gpu1413_close(gpu1413_device *gpu){
         serial_text("M1413_GPU_DMA_QUARANTINED\n");
         return 0;
     }
-    for(unsigned i=0;i<2;++i)if(gpu->pixels[i])page_free(gpu->pixels[i]);
+    for(unsigned i=0;i<2;++i)gpu1413_release_pixels(gpu,i);
     if(gpu->packet)page_free(gpu->packet);
     if(gpu->queue)page_free(gpu->queue);
     if(gpu->mapping){
@@ -198,11 +207,12 @@ static unsigned gpu1413_create_surface(gpu1413_device *gpu,unsigned slot){
         .h={.type=0x200,.context=id},.count=7,.name="Engacer"};
     const struct { gpu1413_header h; uint32_t fields[12]; } texture={
         .h={.type=0x204,.context=id},
-        .fields={id,2,1,2,4,4,1,1,0,0,0,0}};
+        .fields={id,2,1,2,gpu->width[slot],gpu->height[slot],1,1,0,0,0,0}};
     const struct { gpu1413_header h; uint32_t id,pad; } attach={
         .h={.type=0x202,.context=id},.id=id};
     const struct { gpu1413_header h; uint32_t id,count; uint64_t address; uint32_t size,pad; } backing={
-        .h={.type=0x106},.id=id,.count=1,.address=gpu->pixels[slot],.size=4096};
+        .h={.type=0x106},.id=id,.count=1,.address=gpu->pixels[slot],
+        .size=gpu->pixel_pages[slot]*4096};
     const struct { gpu1413_header h; uint32_t bytes,pad,commands[10]; } surface={
         .h={.type=0x207,.context=id},.bytes=10*4,
         .commands={(5u<<16)|(8u<<8)|1u,1,id,1,0,0,(3u<<16)|5u,1,0,1}};
@@ -234,9 +244,9 @@ static unsigned gpu1413_clear(gpu1413_device *gpu,unsigned slot,uint32_t color){
 static unsigned gpu1413_transfer(gpu1413_device *gpu,unsigned slot){
     unsigned id=slot+1;
     const struct { gpu1413_header h; uint32_t box[6]; uint64_t offset; uint32_t id,level,stride,layer; } readback={
-        .h={.type=0x206,.context=id},.box={0,0,0,4,4,1},
-        .id=id,.stride=16,.layer=64};
-    memset((void *)(uintptr_t)gpu->pixels[slot],0,4096);
+        .h={.type=0x206,.context=id},.box={0,0,0,gpu->width[slot],gpu->height[slot],1},
+        .id=id,.stride=gpu->width[slot]*4,.layer=gpu->width[slot]*gpu->height[slot]*4};
+    memset((void *)(uintptr_t)gpu->pixels[slot],0,gpu->pixel_pages[slot]*4096);
     return gpu1413_submit(gpu,&readback,sizeof(readback),0x1100,++gpu->fence);
 }
 
@@ -257,14 +267,16 @@ static unsigned gpu1413_destroy_surface(gpu1413_device *gpu,unsigned slot){
     const struct { gpu1413_header h; uint32_t id,pad; } unref={.h={.type=0x102},.id=id};
     if(!gpu1413_submit(gpu,&destroy,sizeof(destroy),0x1100,0)||
        !gpu1413_submit(gpu,&unref,sizeof(unref),0x1100,++gpu->fence))return 0;
-    page_free(gpu->pixels[slot]);
-    gpu->pixels[slot]=0;
+    gpu1413_release_pixels(gpu,slot);
     return 1;
 }
 
 static unsigned gpu1413_render(gpu1413_device *gpu){
-    gpu->pixels[0]=page_alloc();
-    gpu->pixels[1]=page_alloc();
+    for(unsigned i=0;i<2;++i){
+        gpu->width[i]=gpu->height[i]=4;
+        gpu->pixel_pages[i]=1;
+        gpu->pixels[i]=page_alloc();
+    }
     if(!gpu->pixels[0]||!gpu->pixels[1]||
        !gpu1413_create_surface(gpu,0)||!gpu1413_create_surface(gpu,1)||
        !gpu1413_clear(gpu,0,0xffff0000u)||!gpu1413_clear(gpu,1,0xff00ff00u)||
@@ -395,8 +407,11 @@ static unsigned gpu1413_close_device(void){
     return reset;
 }
 
-int64_t gpu1413_open(uint64_t owner){
+int64_t gpu1413_open(uint64_t owner,unsigned width,unsigned height){
     if(!owner)return -5;
+    if(!width&&!height)width=height=4;
+    if(!width||!height||width>GPU1413_MAX_WIDTH||height>GPU1413_MAX_HEIGHT)return -87;
+    unsigned pages=(width*height*4+4095)/4096;
     if(!gpu1413_try_lock())return -170;
     int64_t result=-170;
     unsigned slot=gpu1413_contexts[0].owner?1:0;
@@ -405,15 +420,20 @@ int64_t gpu1413_open(uint64_t owner){
         else if(!gpu1413_windows.queue&&!gpu1413_bind(&gpu1413_windows)){
             gpu1413_close_device();
             result=-1117;
-        }else if(!(gpu1413_windows.pixels[slot]=page_alloc())){
+        }else if(!(gpu1413_windows.pixels[slot]=pages_alloc_run(pages))){
             if(!gpu1413_contexts[0].owner&&!gpu1413_contexts[1].owner)gpu1413_close_device();
             result=-8;
-        }else if(!gpu1413_create_surface(&gpu1413_windows,slot)){
-            gpu1413_close_device();
-            result=-1117;
         }else{
-            gpu1413_contexts[slot].owner=owner;
-            result=(int64_t)(gpu1413_contexts[slot].handle=++gpu1413_handle);
+            gpu1413_windows.width[slot]=width;
+            gpu1413_windows.height[slot]=height;
+            gpu1413_windows.pixel_pages[slot]=pages;
+            if(!gpu1413_create_surface(&gpu1413_windows,slot)){
+                gpu1413_close_device();
+                result=-1117;
+            }else{
+                gpu1413_contexts[slot].owner=owner;
+                result=(int64_t)(gpu1413_contexts[slot].handle=++gpu1413_handle);
+            }
         }
     }
     gpu1413_unlock();
@@ -441,15 +461,16 @@ int64_t gpu1413_clear_owned(uint64_t owner,uint64_t handle,uint32_t color){
     return status;
 }
 
-int64_t gpu1413_read_owned(uint64_t owner,uint64_t handle,uint32_t pixels[GPU1413_PIXELS]){
+int64_t gpu1413_read_owned(uint64_t owner,uint64_t handle,uint64_t target,
+                           unsigned pixels,gpu1413_copy_out copy){
     if(!gpu1413_try_lock())return -170;
     int slot=gpu1413_owned_slot(owner,handle);
     int64_t status=-6;
     if(slot>=0){
-        if(gpu1413_transfer(&gpu1413_windows,(unsigned)slot)){
-            memcpy(pixels,(const void *)(uintptr_t)gpu1413_windows.pixels[slot],
-                   GPU1413_PIXELS*sizeof(*pixels));
-            status=0;
+        if(pixels!=gpu1413_windows.width[slot]*gpu1413_windows.height[slot])status=-87;
+        else if(gpu1413_transfer(&gpu1413_windows,(unsigned)slot)){
+            void *source=(void *)(uintptr_t)gpu1413_windows.pixels[slot];
+            status=copy(target,source,pixels*4,1)?-998:0;
         }else{
             gpu1413_close_device();
             status=-1117;
