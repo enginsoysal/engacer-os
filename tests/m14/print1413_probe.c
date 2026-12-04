@@ -8,6 +8,10 @@ __declspec(dllimport) int WritePrinter(H,const void *,unsigned,unsigned *);
 __declspec(dllimport) int EndDocPrinter(H);
 __declspec(dllimport) int AbortPrinter(H);
 __declspec(dllimport) int ClosePrinter(H);
+#ifdef PRINT1413_JOB_CONTROL
+__declspec(dllimport) int GetJobW(H,unsigned,unsigned,void *,unsigned,unsigned *);
+__declspec(dllimport) int SetJobW(H,unsigned,unsigned,const void *,unsigned);
+#endif
 __declspec(dllimport) unsigned GetLastError(void);
 __declspec(dllimport) H GetStdHandle(unsigned);
 __declspec(dllimport) int WriteFile(H,const void *,unsigned,unsigned *,void *);
@@ -40,6 +44,20 @@ void entry(void){
 #ifdef PRINT1413_SUBMIT
     if(!WritePrinter(printer,sample1413,sizeof(sample1413),&written)||written!=sizeof(sample1413))ExitProcess(99);
     if(!EndDocPrinter(printer))ExitProcess(102);
+#ifdef PRINT1413_JOB_CONTROL
+    unsigned needed=0;
+    uint64_t info[12];
+    if(GetJobW(printer,next,1,0,0,&needed)||needed!=sizeof(info)||GetLastError()!=122)ExitProcess(103);
+    if(!GetJobW(printer,next,1,info,sizeof(info),&needed)||info[0]!=next||
+       (uint32_t)info[7]!=0x1000)ExitProcess(104);
+    if(!SetJobW(printer,next,0,0,5))ExitProcess(105);
+    if(GetJobW(printer,next,1,info,sizeof(info),&needed)||GetLastError()!=87)ExitProcess(106);
+    unsigned last=StartDocPrinterW(printer,1,&doc);
+    if(!last||last==next||!WritePrinter(printer,sample1413,sizeof(sample1413),&written)||
+       written!=sizeof(sample1413)||!EndDocPrinter(printer))ExitProcess(107);
+    if(!GetJobW(printer,last,1,info,sizeof(info),&needed)||info[0]!=last||
+       (uint32_t)info[7]!=0x1080)ExitProcess(108);
+#endif
 #else
     if(!WritePrinter(printer,"%PDF-1.4",8,&written)||written!=8)ExitProcess(99);
 #endif

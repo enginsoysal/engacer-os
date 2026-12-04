@@ -13,9 +13,12 @@ from print1413_endpoint import printer, sample_pdf
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--submit", action="store_true", help="Send the fixture PDF to an owned loopback IPPS printer")
 parser.add_argument("--prepared", type=Path, help="Reuse a stopped owned fixture disk from this test")
+parser.add_argument("--job-control", action="store_true", help="Query and delete submitted jobs")
 args = parser.parse_args()
+if args.job_control and not args.submit:
+    parser.error("--job-control requires --submit")
 submit = args.submit
-REVISION = "stage13ipps" if submit else "stage13spool"
+REVISION = "stage13job" if args.job_control else "stage13ipps" if submit else "stage13spool"
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + REVISION.upper()),
     ("m14stage7", "m14" + REVISION),
@@ -34,6 +37,8 @@ def build(out):
                          "AbortPrinter", "ClosePrinter"),
         "kernel32.dll": ("GetLastError", "GetStdHandle", "WriteFile", "ExitProcess"),
     }
+    if args.job_control:
+        exports["winspool.drv"] += ("GetJobW", "SetJobW")
     for dll, names in exports.items():
         definition = out / (dll + ".def")
         library_path = out / (dll + ".lib")
@@ -49,6 +54,8 @@ def build(out):
         (out / "sample1413.inc").write_text("static const unsigned char sample1413[]={" + literal + "};\n",
                                          encoding="ascii")
         flags = ["-DPRINT1413_SUBMIT", "-I", out]
+    if args.job_control:
+        flags.append("-DPRINT1413_JOB_CONTROL")
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", *flags, "-O2", "-Wall", "-Wextra",
              "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
              ROOT / "tests/m14/print1413_probe.c", "-o", obj])
@@ -106,7 +113,8 @@ def main():
         finally:
             volume.close()
 
-    endpoint = printer(stage / "fixture", out) if submit else nullcontext([])
+    control = [] if args.job_control else None
+    endpoint = printer(ROOT / "build/m14-native/stage13ipps/fixture", out, control) if submit else nullcontext([])
     with endpoint as jobs, boot("print-spool") as guest:
         if submit:
             guest.wait("M7_DHCP_CONFIGURED", timeout=120)
@@ -129,10 +137,16 @@ def main():
                   rejected_cleartext_queue=True, rejected_non_pdf=True, print_submitted=submit,
                   retained_pages=retained_pages)
     if submit:
-        assert len(jobs) == 1 and jobs[0]["tls"] == "TLSv1.2", jobs
+        assert len(jobs) == (2 if args.job_control else 1), jobs
+        assert all(job["tls"] == "TLSv1.2" for job in jobs), jobs
         assert (out / "received.pdf").read_bytes() == sample_pdf()
         report["scope"] = "Native Windows Winspool submission to an owned loopback IPPS endpoint"
         report["printer_job"] = jobs[0]
+        if args.job_control:
+            assert control == [{"operation": 9, "printer_job_id": 1}, {"operation": 8, "printer_job_id": 1},
+                               {"operation": 9, "printer_job_id": 2}], control
+            report["job_control"] = control
+            report["printer_reported_completed"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
