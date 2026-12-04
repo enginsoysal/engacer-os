@@ -12,6 +12,8 @@ __declspec(dllimport) unsigned WaitForSingleObject(H,unsigned);
 __declspec(dllimport) unsigned GetLastError(void);
 __declspec(dllimport) int CloseHandle(H);
 __declspec(dllimport) void Sleep(unsigned);
+__declspec(dllimport) int SetConsoleCtrlHandler(int (*)(unsigned),int);
+static int console_handler(unsigned event){return event==0;}
 static const uint16_t driver[]=L"C:\\Program Files\\7-Zip\\Driver1413.sys";
 static unsigned issue_cancelable(void *arg){
     unsigned code=(unsigned)(uintptr_t)arg;
@@ -36,6 +38,9 @@ static void verify_cancel(unsigned code){
 void entry(void);
 void *volatile relocation1413=&entry;
 void entry(void){
+    if(SetConsoleCtrlHandler(console_handler,1)||GetLastError()!=50||
+       SetConsoleCtrlHandler(console_handler,0)||GetLastError()!=50||
+       SetConsoleCtrlHandler(0,1)||GetLastError()!=50)ExitProcess(97);
     uint32_t value=20;
     unsigned written=0;
     static const uint16_t unsupported[]=L"C:\\Program Files\\7-Zip\\DriverUnsupported1413.sys";

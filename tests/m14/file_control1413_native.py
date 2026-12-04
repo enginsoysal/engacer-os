@@ -13,6 +13,7 @@ mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--whp", action="store_true", help="Run the WHP partition test")
 mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process ownership test")
 mode.add_argument("--driver", action="store_true", help="Run the app-private WDM ABI fixture")
+parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
 parser.add_argument("--reference-hid", action="store_true", help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
@@ -23,7 +24,9 @@ if args.whp_long and not args.whp:
     parser.error("--whp-long requires --whp")
 if args.reference_hid and not args.driver:
     parser.error("--reference-hid requires --driver")
-revision = ("stage13whplong" if args.whp_long else "stage13whp" if args.whp else
+if args.console_fix and not args.driver:
+    parser.error("--console-fix requires --driver")
+revision = ("stage13ctrl" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
             "stage13wgl" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -63,7 +66,7 @@ def build(out):
     elif args.driver:
         exports["engacerdriver"] = ("EngacerDriverControlW", "EngacerDriverControlExW")
         exports["kernel32"] += ("CreateThread", "CancelSynchronousIo", "WaitForSingleObject",
-                                "GetLastError", "CloseHandle", "Sleep")
+                                "GetLastError", "CloseHandle", "Sleep", "SetConsoleCtrlHandler")
     else:
         exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError",
                                "CreateEventW", "WaitForSingleObject", "GetOverlappedResult")
@@ -127,7 +130,8 @@ def main():
         unsupported_driver = build_driver(out, unsupported=True) if args.driver else None
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
-    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    if not (baseline["passed"] and baseline["build_id"] == manifest["build_id"]):
+        raise AssertionError("Required native check failed")
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-file-control")
@@ -185,11 +189,13 @@ def main():
                 output = task(guest, pointer, 12100, observe=observe_wgl if args.wgl else None)
             finally:
                 (out / (name + "-serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
-            assert expected in output, output
+            if not (expected in output):
+                raise AssertionError(output)
             if args.reference_hid:
                 missing_import = next((line for line in output.splitlines()
                                        if line.startswith("Unsupported import: ")), None)
-                assert missing_import, output
+                if not (missing_import):
+                    raise AssertionError(output)
                 (out / "first-unresolved-import.txt").write_text(missing_import + "\n", encoding="utf-8")
             return f.stats(guest)[0] - pages_before
 
@@ -199,7 +205,8 @@ def main():
         marker = "M1413_WHP_LONG_MODE_PASS" if args.whp_long else "M1413_WHP_CANCEL_PASS"
         nested = test("nested", marker, "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
         absent = test("absent", "M1413_WHP_NO_SVM_PASS", "max,svm=off,x2apic=off")
-        assert nested == absent == 0, (nested, absent)
+        if not (nested == absent == 0):
+            raise AssertionError((nested, absent))
         report.update(setup_on_nested_svm=True, setup_rejected_without_svm=True,
                       stale_handle_rejected=True, vcpu_created_deleted_recreated=True,
                       register_roundtrip=True, unsupported_register_set_atomic=True,
@@ -212,7 +219,8 @@ def main():
                           amd64_port_write=0x5a, amd64_emulated_port_read=0x42, amd64_port=0x3f8)
     elif args.wgl:
         retained = test("gpu", "M1413_WGL_COLOR_PASS")
-        assert retained == 0 and visible_pixels >= 1024, (retained, visible_pixels)
+        if not (retained == 0 and visible_pixels >= 1024):
+            raise AssertionError((retained, visible_pixels))
         report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=96,
                       scissor_readback_pixels=16, scissor_changed_pixels=2,
                       scissor_clipped_negative_origin=True, scissor_rejected_negative_width=True,
@@ -224,13 +232,15 @@ def main():
                       second_target_survived_first_context_removal=True, retained_pages=retained)
     elif args.gpu:
         retained = test("gpu", "M1413_GPU_PROCESS_ISOLATION_PASS")
-        assert retained == 0, retained
+        if not (retained == 0):
+            raise AssertionError(retained)
         report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=64,
                       foreign_handle_rejected=True, stale_handle_rejected=True,
                       child_output_survived_parent_context_removal=True, retained_pages=retained)
     elif args.driver:
         retained = test("wdm-driver", "M1413_WDM_DRIVER_CALLBACK_PASS")
-        assert retained == 0, retained
+        if not (retained == 0):
+            raise AssertionError(retained)
         report.update(driver_sha256=hashlib.sha256(driver).hexdigest(),
                       buffered_request_input=20, buffered_request_output=41,
                       unsupported_request_rejected=True, retained_pages=retained,

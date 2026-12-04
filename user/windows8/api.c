@@ -990,7 +990,6 @@ static unsigned MS f_GetConsoleTitleW(WCHAR *out,unsigned capacity){
 }
 static int MS f_SetConsoleMode(HANDLE h,unsigned mode){int slot=console_slot1411(h);if(slot<0){last8(6);return 0;}console_mode8[slot]=mode;return 1;}
 static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){if(console_slot1411(h)<=0||!out){last8(6);return 0;}int16_t*data=out;memset(data,0,22);data[0]=120;data[1]=50;data[4]=7;data[7]=119;data[8]=49;data[9]=120;data[10]=50;return 1;}
-static uint64_t console_handlers8[16];static unsigned ignore_console8;
 static int MS f_FreeConsole(void){
  lock_enter142(&console_title_lock1411);
  uint64_t previous=console_base1411;
@@ -1003,8 +1002,6 @@ static int MS f_FreeConsole(void){
   }
 #endif
   __atomic_store_n(&console_base1411,UINT64_MAX,__ATOMIC_RELEASE);
-  memset(console_handlers8,0,sizeof(console_handlers8));
-  ignore_console8=0;
  }
  WCHAR *title=console_title1411;
  console_title1411=0;
@@ -1026,7 +1023,12 @@ static int MS f_AllocConsole(void){
  lock_leave142(&console_title_lock1411);
  return 1;
 }
-static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){if(!callback){ignore_console8=add!=0;return 1;}if(add){for(unsigned i=0;i<16;++i)if(!console_handlers8[i]){console_handlers8[i]=callback;return 1;}last8(8);return 0;}for(unsigned i=0;i<16;++i)if(console_handlers8[i]==callback){console_handlers8[i]=0;return 1;}last8(87);return 0;}
+static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){
+ (void)callback;(void)add;
+ // The native console does not deliver Windows control events.
+ last8(50);
+ return 0;
+}
 static void MS f_SetFileApisToOEM(void){file_oem8=1;}
 static int MS f_AreFileApisANSI(void){return !file_oem8;}
 #include "codepage147.inc"
@@ -2403,5 +2405,5 @@ void init_win8(void){
  char win[512];if(job8->startup_command[0])copy8(command_utf8,job8->startup_command,sizeof(command_utf8));else{winpath8(job8->source,win,sizeof(win));copy8(command_utf8,"\"",sizeof(command_utf8));append8(command_utf8,win,sizeof(command_utf8));append8(command_utf8,"\" ",sizeof(command_utf8));append8(command_utf8,job8->arguments,sizeof(command_utf8));}if(utf8_to16(command_utf8,command8,1200)<0)fail8("Windows command line exceeds its bound.");
  char cwd[256];if(job8->startup_directory[0])copy8(cwd,job8->startup_directory,256);else{copy8(cwd,job8->user_root,256);append8(cwd,"/Documents",256);}winpath8(cwd,win,sizeof(win));if(utf8_to16(win,cwd8,512)<0)fail8("Windows working directory is too long.");
  unsigned at=0,out=0;while(command_utf8[at]&&argc8<63){while(command_utf8[at]==' '||command_utf8[at]=='\t')++at;if(!command_utf8[at])break;argv8[argc8++]=argv_text8+out;unsigned quoted=0;while(command_utf8[at]){char c=command_utf8[at++];if(c=='\"'){quoted^=1;continue;}if(!quoted&&(c==' '||c=='\t'))break;if(out+1>=sizeof(argv_text8))fail8("Windows arguments exceed their bound.");argv_text8[out++]=c;}argv_text8[out++]=0;}argv8[argc8]=0;
- for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;}process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)process_started8;(void)app_type8;(void)error8;(void)file_oem8;(void)ignore_console8;
+ for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;}process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)process_started8;(void)app_type8;(void)error8;(void)file_oem8;
 }
