@@ -14,7 +14,8 @@ from PIL import Image, ImageChops
 from vmware4 import ROOT, m, observer_port8, v
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--image-revision", default="stage13capture", choices=("stage13capture", "stage13svga", "stage13blit", "stage13fifo", "stage13fence"))
+FENCE_REVISIONS = ("stage13fence", "stage13diag")
+parser.add_argument("--image-revision", default="stage13capture", choices=("stage13capture", "stage13svga", "stage13blit", "stage13fifo", *FENCE_REVISIONS))
 parser.add_argument("--windows", action="store_true")
 args = parser.parse_args()
 REVISION = args.image_revision
@@ -57,11 +58,11 @@ def verify_move(guest, out):
         assert match_ratio > 0.98, (match_ratio, profile)
     result = dict(completed_fifo_copies=int(match[1], 16), visible_content_match=match_ratio,
                   displacement_pixels=[dx, dy], framebuffer_pixels=[width, height])
-    if REVISION in ("stage13blit", "stage13fifo", "stage13fence"):
+    if REVISION in ("stage13blit", "stage13fifo", *FENCE_REVISIONS):
         elided = re.search(r"fifo_upload_elided_pixels=(0x[0-9a-f]+)", profile)
         assert elided and int(elided[1], 16) > 0, profile
         result["framebuffer_upload_pixels_avoided"] = int(elided[1], 16)
-    if REVISION == "stage13fence":
+    if REVISION in FENCE_REVISIONS:
         assert "M1413_SVGA_FIFO_FENCE_ENABLED" in guest.read()
         fences = re.search(r"fifo_fences=(0x[0-9a-f]+)", profile)
         assert fences and int(fences[1], 16) == int(match[1], 16), profile
@@ -124,7 +125,7 @@ def verify_windows_move(guest, out, desktop_counts):
     result = dict(caller="bundled original 7-Zip File Manager",
                   completed_fifo_copies=copied, visible_content_match=match_ratio,
                   displacement_pixels=[40, 30], original_app_closed=True)
-    if REVISION == "stage13fence":
+    if REVISION in FENCE_REVISIONS:
         fences = re.findall(r"^M9_DRAG_PROFILE[^\n]* fifo_fences=(0x[0-9a-f]+)", log[before_drag:], re.M)
         assert fences and int(fences[-1], 16) - desktop_counts["device_confirmed_fences"] == copied
         result["device_confirmed_fences"] = copied
