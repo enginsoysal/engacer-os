@@ -18,6 +18,17 @@ __declspec(dllimport) int WriteFile(H,const void *,unsigned,unsigned *,void *);
 __declspec(dllimport) void ExitProcess(unsigned);
 void entry(void);
 void *volatile print_relocation1413=&entry;
+#ifdef PRINT1413_CANCEL_ACTIVE
+__declspec(dllimport) H CreateThread(void *,uint64_t,unsigned (*)(void *),void *,unsigned,unsigned *);
+__declspec(dllimport) unsigned WaitForSingleObject(H,unsigned);
+__declspec(dllimport) int GetExitCodeThread(H,unsigned *);
+__declspec(dllimport) int CloseHandle(H);
+__declspec(dllimport) void Sleep(unsigned);
+static unsigned end_cancelled(void *printer){
+    if(EndDocPrinter((H)(uintptr_t)printer))return 1;
+    return GetLastError()==995?0:2;
+}
+#endif
 
 #ifdef PRINT1413_SUBMIT
 #include "sample1413.inc"
@@ -43,6 +54,16 @@ void entry(void){
     if(!next||next==job)ExitProcess(98);
 #ifdef PRINT1413_SUBMIT
     if(!WritePrinter(printer,sample1413,sizeof(sample1413),&written)||written!=sizeof(sample1413))ExitProcess(99);
+#ifdef PRINT1413_CANCEL_ACTIVE
+    H sender=CreateThread(0,0,end_cancelled,(void *)(uintptr_t)printer,0,0);
+    if(!sender)ExitProcess(109);
+    Sleep(1800);
+    unsigned stopped;
+    if(!AbortPrinter(printer)||WaitForSingleObject(sender,8000)||
+       !GetExitCodeThread(sender,&stopped)||stopped||!CloseHandle(sender))ExitProcess(110);
+    if(!StartDocPrinterW(printer,1,&doc)||!WritePrinter(printer,sample1413,sizeof(sample1413),&written)||
+       written!=sizeof(sample1413))ExitProcess(111);
+#endif
     if(!EndDocPrinter(printer))ExitProcess(102);
 #ifdef PRINT1413_JOB_CONTROL
     unsigned needed=0;

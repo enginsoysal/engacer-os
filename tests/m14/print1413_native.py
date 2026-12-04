@@ -14,10 +14,13 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--submit", action="store_true", help="Send the fixture PDF to an owned loopback IPPS printer")
 parser.add_argument("--prepared", type=Path, help="Reuse a stopped owned fixture disk from this test")
 parser.add_argument("--job-control", action="store_true", help="Query and delete submitted jobs")
-parser.add_argument("--image-revision", choices=("stage13device", "stage13devipps"),
+parser.add_argument("--image-revision", choices=("stage13device", "stage13devipps", "stage13cancelip"),
                     help="Run the probe on the device generation image or its IPPS test profile")
 parser.add_argument("--two-apps", action="store_true", help="Check isolated print jobs under 7-Zip and Notepad++")
+parser.add_argument("--cancel-active", action="store_true", help="Abort a pending IPPS transfer and print again")
 args = parser.parse_args()
+if args.cancel_active and (not args.submit or args.job_control or args.two_apps):
+    parser.error("--cancel-active requires --submit without other print modes")
 if args.two_apps and not args.job_control:
     parser.error("--two-apps requires --submit --job-control")
 if args.job_control and not args.submit:
@@ -48,6 +51,8 @@ def build(out, pdf=None):
     }
     if args.job_control:
         exports["winspool.drv"] += ("GetJobW", "SetJobW")
+    if args.cancel_active:
+        exports["kernel32.dll"] += ("CreateThread", "WaitForSingleObject", "GetExitCodeThread", "CloseHandle", "Sleep")
     for dll, names in exports.items():
         definition = out / (dll + ".def")
         library_path = out / (dll + ".lib")
@@ -65,6 +70,8 @@ def build(out, pdf=None):
         flags = ["-DPRINT1413_SUBMIT", "-I", out]
     if args.job_control:
         flags.append("-DPRINT1413_JOB_CONTROL")
+    if args.cancel_active:
+        flags.append("-DPRINT1413_CANCEL_ACTIVE")
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", *flags, "-O2", "-Wall", "-Wextra",
              "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
              ROOT / "tests/m14/print1413_probe.c", "-o", obj])
@@ -75,7 +82,8 @@ def build(out, pdf=None):
 
 def main():
     stage = ROOT / "build/m14-native" / REVISION
-    out = stage / ("print-two-apps" if args.two_apps else "print-submit" if submit else "print-spool")
+    out = stage / ("print-two-apps" if args.two_apps else "print-cancel-active" if args.cancel_active else
+                   "print-submit" if submit else "print-spool")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     app_a = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
@@ -226,7 +234,9 @@ def main():
         (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))
         return
-    endpoint = printer(ROOT / "build/m14-native/stage13ipps/fixture", out, control) if submit else nullcontext([])
+    interrupted = [] if args.cancel_active else None
+    endpoint = (printer(ROOT / "build/m14-native/stage13ipps/fixture", out, control, interrupted=interrupted)
+                if submit else nullcontext([]))
     with endpoint as jobs, boot("print-spool") as guest:
         if submit:
             guest.wait("M7_DHCP_CONFIGURED", timeout=120)
@@ -254,6 +264,10 @@ def main():
         assert (out / "received.pdf").read_bytes() == sample_pdf()
         report["scope"] = "Native Windows Winspool submission to an owned loopback IPPS endpoint"
         report["printer_job"] = jobs[0]
+        if args.cancel_active:
+            assert interrupted == [hashlib.sha256(sample_pdf()).hexdigest()], interrupted
+            report.update(cancelled_during_pending_response=True, end_doc_error=995,
+                          same_handle_print_after_cancel=True)
         if args.job_control:
             assert control == [{"operation": 9, "printer_job_id": 1}, {"operation": 8, "printer_job_id": 1},
                                {"operation": 9, "printer_job_id": 2}], control

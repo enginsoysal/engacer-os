@@ -2,7 +2,7 @@
 #define PRINT_PAGES1413 16u
 static struct print_job1413 {
  uint64_t owner,handle,pages[PRINT_PAGES1413];
- unsigned bytes,job,submitted,remote,operation;
+ unsigned bytes,job,submitted,remote,operation,cancelled;
  char uri[1024];
 } print_jobs1413[SPACES142];
 static uint64_t printer_handle1413;
@@ -59,7 +59,7 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
  if(!handle||job->handle!=handle||job->owner!=owner)return -6;
  if(op==W8_PRINT_QUERY1413||op==W8_PRINT_DELETE1413){
   if(pointer||!size||size!=job->submitted||!job->remote)return -87;
-  if(job->operation)return -170;
+  if(job->operation||job->cancelled)return -170;
   unsigned operation=op==W8_PRINT_QUERY1413?IPP1413_GET_JOB_ATTRIBUTES:IPP1413_CANCEL_JOB;
   if(ipp1413_start(owner,job->uri,operation,next_print_request1413(),job->remote,0,0,0,0))return -1117;
   job->operation=operation;
@@ -67,12 +67,19 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
  }
  if(op!=W8_PRINT_WRITE1413&&(pointer||size))return -87;
  if(op==W8_PRINT_CLOSE1413){release_printer1413();return 0;}
- if(op==W8_PRINT_ABORT1413){ipp1413_release(owner);job->operation=0;clear_document1413(job);return 0;}
+ if(op==W8_PRINT_ABORT1413){
+  if(job->operation)job->cancelled=1;
+  ipp1413_release(owner);
+  job->operation=0;
+  clear_document1413(job);
+  return 0;
+ }
  if(op==W8_PRINT_START1413){
-  if(job->job||job->operation)return -170;
+  if(job->job||job->operation||job->cancelled)return -170;
   return job->job=next_print_request1413();
  }
  if(op==W8_PRINT_RESULT1413){
+  if(job->cancelled){job->cancelled=0;return -995;}
   if(!job->operation)return -87;
   ipp1413_reply reply;
   unsigned state=ipp1413_status(owner,&reply);

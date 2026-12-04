@@ -76,6 +76,14 @@ __declspec(dllexport) unsigned print_owner1413(void){
  if(printer_call1413(W8_PRINT_DELETE1413,first,0,job)||operation_seen!=IPP1413_CANCEL_JOB||
     remote_seen!=71||printer_call1413(W8_PRINT_RESULT1413,first,0,0))return 7;
  if(printer_call1413(W8_PRINT_QUERY1413,first,0,job)!=-87)return 8;
+ if(printer_call1413(W8_PRINT_START1413,first,0,0)<=0||
+    printer_call1413(W8_PRINT_WRITE1413,first,(uintptr_t)"%PDF-",5)!=5||
+    printer_call1413(W8_PRINT_END1413,first,0,0))return 9;
+ if(printer_call1413(W8_PRINT_ABORT1413,first,0,0)||active_owner||allocated||
+    printer_call1413(W8_PRINT_START1413,first,0,0)!=-170||
+    printer_call1413(W8_PRINT_RESULT1413,first,0,0)!=-995||
+    printer_call1413(W8_PRINT_RESULT1413,first,0,0)!=-87||
+    printer_call1413(W8_PRINT_START1413,first,0,0)<=0)return 10;
  release_printer1413();
- return active_owner||allocated?9:0;
+ return active_owner||allocated?11:0;
 }

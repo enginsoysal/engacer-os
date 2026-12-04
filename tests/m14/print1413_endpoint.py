@@ -1,10 +1,11 @@
 """Loopback-only test printer that checks an actual PDF and returns an IPP reply."""
 from contextlib import contextmanager
 import hashlib
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 import ssl
 import struct
 from threading import Thread
+import time
 
 HOST = "printer.engine.test"
 PORT = 16313
@@ -37,7 +38,7 @@ def attribute(tag, name, value):
 
 
 @contextmanager
-def printer(certs, out, control=None, documents=None):
+def printer(certs, out, control=None, documents=None, interrupted=None):
     jobs = []
     uri = f"ipps://{HOST}:{PORT}/ipp/print".encode()
     common = (b"\x01" + attribute(0x47, b"attributes-charset", b"utf-8")
@@ -64,6 +65,10 @@ def printer(certs, out, control=None, documents=None):
             expected = (sample_pdf() if documents is None else
                         documents[job_id - 1] if job_id <= len(documents) else None)
             if operation == 2 and expected is not None and body[8:] == request + expected:
+                if interrupted is not None and not interrupted:
+                    interrupted.append(hashlib.sha256(expected).hexdigest())
+                    time.sleep(5)
+                    return
                 (out / "received.pdf").write_bytes(body[-len(expected):])
                 jobs.append(dict(request_id=struct.unpack_from(">I", body, 4)[0],
                                  tls=self.connection.version(), bytes=len(expected),
@@ -90,7 +95,8 @@ def printer(certs, out, control=None, documents=None):
             self.end_headers()
             self.wfile.write(reply)
 
-    with HTTPServer(("127.0.0.1", PORT), Endpoint) as server:
+    server_type = HTTPServer if interrupted is None else ThreadingHTTPServer
+    with server_type(("127.0.0.1", PORT), Endpoint) as server:
         config = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         config.minimum_version = config.maximum_version = ssl.TLSVersion.TLSv1_2
         config.load_cert_chain(certs / "peer.pem", certs / "peer-private.pem")
