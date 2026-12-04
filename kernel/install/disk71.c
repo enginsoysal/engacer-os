@@ -1,7 +1,7 @@
 /* Bounded original GPT/primary-MBR editor. No device writes occur during scan/prepare. */
 #include <engine/base.h>
 #include <engine/install/disk71.h>
-static uint8_t page[4096],verify_page[4096],table[16384],head[512];
+static uint8_t page[4096],verify_sector[512],table[16384],head[512];
 static d71_disk fresh;
 static const uint8_t basic[16]={0xa2,0xa0,0xd0,0xeb,0xe5,0xb9,0x33,0x44,0x87,0xc0,0x68,0xb6,0xb7,0x26,0x99,0xc7};
 static const uint8_t native[16]={0x71,0x4e,0x47,0x45,0x2d,0x44,0x41,0x54,0x81,0x71,0x45,0x4e,0x47,0x49,0x4e,0x45};
@@ -14,7 +14,14 @@ static uint32_t crc_more(uint32_t c,const void*p,unsigned n){const uint8_t*b=p;w
 static uint32_t crc(const void*p,unsigned n){return ~crc_more(~0u,p,n);}
 static unsigned eligible(const d71_device*d){return d&&d->read&&d->write&&d->flush&&d->sector_bytes==512&&d->sectors>=4096&&d->sectors<=UINT64_C(4294967296);}
 static unsigned read_at(const d71_device*d,uint64_t lba,void*p,unsigned n){return !n||n>4096||n%512||lba>=d->sectors||n/512>d->sectors-lba?D71_INVALID:d->read(d->context,lba,p,n)?D71_IO:0;}
-static unsigned write_at(const d71_device*d,uint64_t lba,void*p,unsigned n){if(!n||n>4096||n%512||lba>=d->sectors||n/512>d->sectors-lba)return D71_INVALID;return d->write(d->context,lba,p,n)||read_at(d,lba,verify_page,n)||memcmp(p,verify_page,n)?D71_IO:0;}
+static unsigned write_at(const d71_device*d,uint64_t lba,void*p,unsigned n){
+ if(!n||n>4096||n%512||lba>=d->sectors||n/512>d->sectors-lba)return D71_INVALID;
+ if(d->write(d->context,lba,p,n))return D71_IO;
+ const uint8_t*expected=p;
+ for(unsigned i=0;i<n/512;++i)
+  if(read_at(d,lba+i,verify_sector,512)||memcmp(expected+i*512,verify_sector,512))return D71_IO;
+ return 0;
+}
 static unsigned fingerprint(const d71_device*d,unsigned*out){uint32_t c=~0u;for(unsigned i=0;i<97;++i){uint64_t lba=i<64?i:d->sectors-(i-63);if(read_at(d,lba,page,512))return D71_IO;c=crc_more(c,page,512);}*out=~c;return 0;}
 static unsigned header_ok(const d71_device*d,uint8_t*h,unsigned copy){
  if(memcmp(h,"EFI PART",8)||r32(h+8)!=0x10000||r32(h+12)!=92||r32(h+20)||r64(h+24)!=(copy?d->sectors-1:1)||r64(h+32)!=(copy?1:d->sectors-1)||r64(h+72)!=(copy?d->sectors-33:2)||r32(h+80)!=128||r32(h+84)!=128||zero(h+56,16))return 0;
