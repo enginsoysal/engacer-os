@@ -359,7 +359,15 @@ static void be32(uint8_t *p,uint32_t v){for(unsigned i=0;i<4;++i)p[i]=(uint8_t)(
 static void be64(uint8_t *p,uint64_t v){for(unsigned i=0;i<8;++i)p[i]=(uint8_t)(v>>(56-i*8));}
 static uint32_t from_be32(const uint8_t *p){return ((uint32_t)p[0]<<24)|((uint32_t)p[1]<<16)|((uint32_t)p[2]<<8)|p[3];}
 static unsigned scsi_direction(device *d,const uint8_t *cdb,unsigned cdb_bytes,unsigned length,unsigned writing){
-    if(d->dead||!cdb_bytes||cdb_bytes>16||length>4096)return B_DENIED;if(d->uas)return writing?B_UNSUPPORTED:uas_scsi(d,cdb,cdb_bytes,length);uint8_t *cbw=(void*)(uintptr_t)(d->buffer+512),*csw=(void*)(uintptr_t)(d->buffer+576);memset(cbw,0,31);memset(csw,0,13);uint32_t signature=0x43425355,tag=++d->tag;memcpy(cbw,&signature,4);memcpy(cbw+4,&tag,4);memcpy(cbw+8,&length,4);cbw[12]=length&&!writing?128:0;cbw[14]=(uint8_t)cdb_bytes;memcpy(cbw+15,cdb,cdb_bytes);
+    if(d->dead||!cdb_bytes||cdb_bytes>16||length>4096)return B_DENIED;
+    if(d->uas){
+        if(writing)return B_UNSUPPORTED;
+        if(!usb_root_present(d)||!wdm1413_remove_acquire(&d->transfer_lifetime))return B_ABSENT;
+        unsigned status=uas_scsi(d,cdb,cdb_bytes,length);
+        (void)wdm1413_remove_release(&d->transfer_lifetime);
+        return status;
+    }
+    uint8_t *cbw=(void*)(uintptr_t)(d->buffer+512),*csw=(void*)(uintptr_t)(d->buffer+576);memset(cbw,0,31);memset(csw,0,13);uint32_t signature=0x43425355,tag=++d->tag;memcpy(cbw,&signature,4);memcpy(cbw+4,&tag,4);memcpy(cbw+8,&length,4);cbw[12]=length&&!writing?128:0;cbw[14]=(uint8_t)cdb_bytes;memcpy(cbw+15,cdb,cdb_bytes);
     unsigned status=bulk(d,0,d->buffer+512,31);if(!status&&length)status=bulk(d,!writing,d->data,length);if(!status)status=bulk(d,1,d->buffer+576,13);
     uint32_t actual_signature,actual_tag,residue;memcpy(&actual_signature,csw,4);memcpy(&actual_tag,csw+4,4);memcpy(&residue,csw+8,4);if(!status&&csw[12]){serial_text("M45_USB_SCSI_STATUS=");serial_hex(csw[12]);serial_text(" opcode=");serial_hex(cdb[0]);serial_text("\n");}if(!status){if(actual_signature!=0x53425355||actual_tag!=tag||residue>length||csw[12]>2)status=B_IO;else if(csw[12]==1)return B_ABSENT;else if(residue||csw[12])status=B_IO;}
     if(status){d->dead=1;serial_text("M45_USB_BOT_QUARANTINED status=");serial_hex(status);serial_text("\n");}return status;
@@ -469,6 +477,12 @@ static unsigned uas_scsi(device *d,const uint8_t *cdb,unsigned cdb_bytes,unsigne
     for(unsigned attempt=0;attempt<3;++attempt){d->uas_command_complete=0;memset(iu,0,32);iu[0]=1;iu[3]=1;memcpy(iu+16,cdb,cdb_bytes);unsigned actual=0,data_received=!length,s=0;if(d->speed==4)s=uas_scsi_ss(d,length,&actual,&data_received);else{s=bulk_endpoint(d,&d->bulk_out,d->out_endpoint,d->buffer+512,32,0,0);if(!s)d->uas_command_complete=1;}
         if(!s&&d->speed!=4){memset(status,0,512);s=bulk_endpoint(d,&d->uas_status,d->status_endpoint,d->buffer+1024,512,1,&actual);}
         if(!s&&d->speed!=4&&actual>=4&&status[0]==6){if(actual!=4||status[1]||status[2]||status[3]!=1||!length)s=B_IO;else{s=bulk_endpoint(d,&d->interrupt,d->endpoint,d->data,length,0,0);if(!s){data_received=1;memset(status,0,512);s=bulk_endpoint(d,&d->uas_status,d->status_endpoint,d->buffer+1024,512,1,&actual);}}}
+        if(s&&!usb_root_present(d)){
+            /* Disable Slot in the desktop owns cancellation of remaining DMA. */
+            d->dead=1;
+            serial_text("M1413_USB_UAS_DISCONNECTED\n");
+            return B_ABSENT;
+        }
         if(s){if(s==B_TIMEOUT&&d->uas_command_complete){unsigned recovery=uas_abort_task(d);serial_text(recovery?"M45_USB_UAS_ABORT_FAILED\n":"M45_USB_UAS_ABORT_COMPLETED\n");}unsigned stopped=uas_quiesce(d);serial_text(stopped?"M45_USB_UAS_STOP_FAILED_DMA_RETAINED\n":"M45_USB_UAS_ENDPOINTS_STOPPED\n");d->dead=1;serial_text("M45_USB_UAS_TRANSPORT_QUARANTINED status=");serial_hex(s);serial_text("\n");return s;}
         if(actual<16||status[0]!=3||status[1]||status[2]||status[3]!=1||status[4]||status[5]){d->dead=1;return B_IO;}unsigned sense_bytes=((unsigned)status[14]<<8)|status[15];if(sense_bytes>actual-16){d->dead=1;return B_IO;}
         if(!status[6]){if(!data_received){d->dead=1;return B_IO;}return B_OK;}if(status[6]!=2||sense_bytes<3)return B_IO;unsigned response=status[16]&127,key=response==0x70||response==0x71?status[18]&15:response==0x72||response==0x73?status[17]&15:255;serial_text("M45_USB_UAS_SENSE key=");serial_hex(key);serial_text("\n");if(key!=6)return B_IO;
@@ -485,6 +499,7 @@ static unsigned uas_scsi_ss(device *d,unsigned length,unsigned *actual,unsigned 
     uas_status_wait=push(&d->uas_status,d->buffer+1024,512,(1u<<10)|(1u<<5)|(1u<<2));uas_data_wait=length?push(&d->interrupt,d->data,length,(1u<<10)|(1u<<5)|(1u<<2)):0;__asm__ volatile("mfence":::"memory");doorbell[d->slot]=(1u<<16)|d->status_endpoint;if(length)doorbell[d->slot]=(1u<<16)|d->endpoint;
     uint8_t mask=in8(0x21);out8(0x21,mask&~1u);unsigned status=bulk_endpoint(d,&d->bulk_out,d->out_endpoint,d->buffer+512,32,0,0);if(!status)d->uas_command_complete=1;bulk_waiting=1;uint64_t end=m3_clock_ticks()+200;
     while(!status){
+        if(!usb_root_present(d)){status=B_ABSENT;break;}
         if(uas_status_done){__asm__ volatile("lfence":::"memory");if((uas_status_done!=1&&uas_status_done!=13)||uas_status_remaining>512){status=B_IO;break;}*actual=512-uas_status_remaining;
             if(*actual<16||sense[0]!=3||sense[1]||sense[2]||sense[3]!=1||sense[4]||sense[5]){status=B_IO;break;}
             if(sense[6]||!length||uas_data_done)break;
@@ -512,7 +527,7 @@ static unsigned uas_abort_task(device *d){
         for(unsigned i=0;i<2&&!status;++i){ring *r=rings[i];if(!command(0,(15u<<10)|(endpoints[i]<<16)|(d->slot<<24))){status=B_IO;break;}if(i)d->uas_abort_data_stopped=1;if(r->index==255){r->index=0;r->cycle^=1;}uint64_t next=(uint64_t)(uintptr_t)&r->base[r->index]|r->cycle;if(!command_ex(next,0,(16u<<10)|(endpoints[i]<<16)|(d->slot<<24)))status=B_IO;}
     }
     uint8_t mask=in8(0x21);out8(0x21,mask&~1u);if(!status)status=bulk_endpoint(d,&d->bulk_out,d->out_endpoint,d->buffer+512,16,0,0);bulk_waiting=1;
-    if(d->speed==4){uint64_t end=m3_clock_ticks()+200;while(!status&&!uas_abort_done){if(m3_clock_ticks()>=end){status=B_TIMEOUT;break;}++d->wait_halts;__asm__ volatile("sti;hlt;cli":::"memory");}if(!status){if((uas_abort_done!=1&&uas_abort_done!=13)||uas_abort_remaining>512)status=B_IO;else actual=512-uas_abort_remaining;}}
+    if(d->speed==4){uint64_t end=m3_clock_ticks()+200;while(!status&&!uas_abort_done){if(!usb_root_present(d)){status=B_ABSENT;break;}if(m3_clock_ticks()>=end){status=B_TIMEOUT;break;}++d->wait_halts;__asm__ volatile("sti;hlt;cli":::"memory");}if(!status){if((uas_abort_done!=1&&uas_abort_done!=13)||uas_abort_remaining>512)status=B_IO;else actual=512-uas_abort_remaining;}}
     else for(unsigned drain=0;!status&&drain<3;++drain){memset(response,0,512);status=bulk_endpoint(d,&d->uas_status,d->status_endpoint,d->buffer+1536,512,1,&actual);bulk_waiting=1;if(status||(actual>=4&&response[2]==0&&response[3]==2))break;}
     if(!status&&(actual!=8||response[0]!=4||response[1]||response[2]||response[3]!=2||(response[7]!=0&&response[7]!=8)))status=B_IO;
     uas_abort_wait=0;bulk_waiting=0;out8(0x21,mask);if(flags&512)__asm__ volatile("sti":::"memory");return status;
