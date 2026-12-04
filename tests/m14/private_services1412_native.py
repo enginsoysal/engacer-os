@@ -14,8 +14,9 @@ import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
 audio_revisions = ("stage13job", "stage13device", "stage13fsctl")
+gpu_revisions = ("stage13gpuab", "stage13fsctl")
 parser.add_argument("--image-revision", default="stage12final",
-                    choices=("stage12final", *audio_revisions, "stage13gpuab"))
+                    choices=sorted({"stage12final", *audio_revisions, *gpu_revisions}))
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--audio", action="store_true", help="Verify both apps can output PCM through QEMU HDA")
 mode.add_argument("--gpu", action="store_true", help="Verify independent VirGL render targets")
@@ -23,8 +24,8 @@ args = parser.parse_args()
 revision = args.image_revision
 if args.audio and revision not in audio_revisions:
     parser.error("--audio requires the M14.13 development image")
-if args.gpu and revision != "stage13gpuab":
-    parser.error("--gpu requires stage13gpuab")
+if args.gpu and revision not in gpu_revisions:
+    parser.error("--gpu requires an M14.13 VirGL development image")
 artifact_revision = "EngacerOS-M14" + revision.upper()
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE2", artifact_revision),
                              ("EngacerOS-M14STAGE7", artifact_revision),
