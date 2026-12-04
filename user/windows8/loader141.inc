@@ -26,7 +26,15 @@ static const char* name141(module141*m,uint64_t rva){const char*p=rva141(m,rva,1
 static const char* basename141(const char*p){const char*last=p;for(unsigned i=0;p[i];++i)if(p[i]=='/'||p[i]=='\\')last=p+i+1;return last;}
 static int slot141(uint64_t base){for(unsigned i=0;i<MODULES141;++i)if(modules141[i].state&&(uint64_t)(uintptr_t)modules141[i].base==base)return (int)i;return -1;}
 uint64_t pe8_main(void){return modules141[0].state?(uint64_t)(uintptr_t)modules141[0].base:0;}
-uint64_t pe8_module(const char*name){for(unsigned i=0;i<MODULES141;++i)if(modules141[i].state&&!case8(modules141[i].name,basename141(name)))return (uint64_t)(uintptr_t)modules141[i].base;return 0;}
+uint64_t pe8_module(const char *name){
+ const char *leaf=basename141(name);
+ for(unsigned i=0;i<MODULES141;++i){
+  module141 *module=modules141+i;
+  if(module->state&&module->subsystem!=W8_IMAGE_NATIVE_SUBSYSTEM1413&&!case8(module->name,leaf))
+   return (uintptr_t)module->base;
+ }
+ return 0;
+}
 const char*pe8_path(uint64_t base){int i=slot141(base);return i<0?0:modules141[i].path;}
 static void read141(int file,uint64_t size,uint64_t off,void*out,unsigned bytes){if(!range141(off,bytes,size)||seek8(file,(int64_t)off,0)!=(int64_t)off||read8(file,out,bytes)!=(int)bytes)fail8("The Windows image is truncated or could not be read.");}
 static unsigned leaf141(const char*name){unsigned n=0;for(;name[n];++n)if(n>=95||name[n]=='/'||name[n]=='\\'||name[n]==':'||(unsigned char)name[n]<32)return 0;return n&&name[0]!='.';}
@@ -401,9 +409,9 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,uint32_t *value){
      ((void(MS*)(wdm1413_driver_object *))(uintptr_t)driver.driver_unload)(&driver);
    }
   }
-  pe8_release(base);
  }
  lock_enter142(&loader_lock142);
+ if(base)pe8_release_impl142(base);
  driver_active1413=0;
  lock_leave142(&loader_lock142);
  return status;
@@ -442,7 +450,7 @@ unsigned pe8_module_handle1411(const char *name,uint64_t address,unsigned flags,
  unsigned error=126;
  for(unsigned i=0;i<MODULES141;++i){
   module141 *module=modules141+i;
-  if(!module->state)continue;
+  if(!module->state||module->subsystem==W8_IMAGE_NATIVE_SUBSYSTEM1413)continue;
   uint64_t base=(uintptr_t)module->base;
   int match=(flags&4)?address>=base&&address-base<module->size:
             name?!case8(name,full_path?module->path:module->name):i==0;
@@ -469,7 +477,14 @@ unsigned pe8_disable_thread_notifications(uint64_t base){
  lock_leave142(&loader_lock142);
  return error;
 }
-int pe8_release(uint64_t base){lock_enter142(&loader_lock142);int result=pe8_release_impl142(base);lock_leave142(&loader_lock142);return result;}
+int pe8_release(uint64_t base){
+ lock_enter142(&loader_lock142);
+ int index=slot141(base);
+ int result=index>=0&&modules141[index].subsystem!=W8_IMAGE_NATIVE_SUBSYSTEM1413&&
+            pe8_release_impl142(base);
+ lock_leave142(&loader_lock142);
+ return result;
+}
 
 void*pe8_import(const char*dll,const char*name,unsigned ordinal){lock_enter142(&loader_lock142);void*result=pe8_import_impl142(dll,name,ordinal);lock_leave142(&loader_lock142);return result;}
 void*pe8_symbol(uint64_t base,const char*name,unsigned ordinal){lock_enter142(&loader_lock142);void*result=pe8_symbol_impl142(base,name,ordinal);lock_leave142(&loader_lock142);return result;}
