@@ -52,7 +52,7 @@ def build(out):
                                "glClearColor", "glClear", "glReadPixels", "glGetError")
         exports["gdi32"] = ("ChoosePixelFormat", "SetPixelFormat", "SwapBuffers")
         exports["user32"] = ("GetDC", "ReleaseDC", "RegisterClassW", "CreateWindowExW",
-                             "DestroyWindow", "DefWindowProcW", "GetClientRect")
+                             "DestroyWindow", "DefWindowProcW", "GetClientRect", "MoveWindow")
         exports["kernel32"] += ("Sleep",)
     elif args.gpu:
         exports["engacergpu"] = ("EngacerGpuCreateContext", "EngacerGpuClear",
@@ -209,7 +209,8 @@ def main():
         assert retained == 0 and visible_pixels >= 1024, (retained, visible_pixels)
         report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=64,
                       swaps=12, compositor_matching_pixels=visible_pixels,
-                      window_native_target_far_corner_verified=True,
+                      window_native_target_far_corner_verified=True, window_target_resizes=2,
+                      second_target_survived_both_window_resizes=True,
                       stale_context_rejected=True, invalid_read_preserved_output=True,
                       second_target_survived_first_context_removal=True, retained_pages=retained)
     elif args.gpu:

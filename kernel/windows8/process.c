@@ -1500,6 +1500,8 @@ static int64_t dispatch8(trap_frame*f){
   case W8_GPU_READ1413:return d>GPU1413_MAX_WIDTH*GPU1413_MAX_HEIGHT?-87:
      gpu1413_read_owned(input8.process_id,b,c,d?(unsigned)d:GPU1413_PIXELS,user8);
   case W8_GPU_DELETE1413:return c||d?-87:gpu1413_close_owned(input8.process_id,b);
+  case W8_GPU_RESIZE1413:return c>GPU1413_MAX_WIDTH||d>GPU1413_MAX_HEIGHT?-87:
+                                 gpu1413_resize_owned(input8.process_id,b,(unsigned)c,(unsigned)d);
   default:return -87;
   }
 #else

@@ -23,6 +23,7 @@ __declspec(dllimport) H CreateWindowExW(unsigned,const uint16_t *,const uint16_t
                                        int,int,int,int,H,H,H,void *);
 __declspec(dllimport) int DestroyWindow(H);
 __declspec(dllimport) int GetClientRect(H,int *);
+__declspec(dllimport) int MoveWindow(H,int,int,int,int,int);
 __declspec(dllimport) intptr_t DefWindowProcW(H,unsigned,H,intptr_t);
 __declspec(dllimport) void Sleep(unsigned);
 __declspec(dllimport) int SwapBuffers(H);
@@ -65,16 +66,39 @@ static void present_color(void){
     if(index!=2||!SetPixelFormat(dc,index,&format))ExitProcess(92);
     H context=wglCreateContext(dc);
     int client[4];
-    if(!context||!wglMakeCurrent(dc,context)||!GetClientRect(window,client)||
-       client[2]<300||client[3]<160)ExitProcess(93);
+    if(!context||!GetClientRect(window,client)||client[2]<300||client[3]<160)ExitProcess(93);
+    const pixel_format offscreen={.size=sizeof(offscreen),.version=1,.flags=0x20,.color_bits=32};
+    H second_dc=GetDC(0);
+    if(!second_dc||!SetPixelFormat(second_dc,1,&offscreen))ExitProcess(98);
+    H second=wglCreateContext(second_dc);
+    if(!second||!wglMakeCurrent(second_dc,second))ExitProcess(99);
+    glClearColor(0,1.0f,0,1.0f);
+    glClear(0x4000);
+    int enlarged[4];
+    if(!wglMakeCurrent(dc,context))ExitProcess(93);
     for(unsigned frame=0;frame<12;++frame){
+        if(frame==5&&(!MoveWindow(window,180,120,420,280,1)||!GetClientRect(window,enlarged)))
+            ExitProcess(100);
+        if(frame==10&&(!MoveWindow(window,180,120,400,260,1)||!GetClientRect(window,client)||
+           enlarged[2]<=client[2]||enlarged[3]<=client[3]))ExitProcess(101);
         glClearColor(frame==11?0.5f:0.0f,0.25f,1.0f,1.0f);
         glClear(0x4000);
         if(glGetError()||!SwapBuffers(dc))ExitProcess(94);
+        if(frame==5){
+            uint32_t far=0;
+            glReadPixels(enlarged[2]-1,enlarged[3]-1,1,1,0x1908,0x1401,&far);
+            if(glGetError()||far!=0xffff4000u)ExitProcess(102);
+        }
     }
+    if(!wglMakeCurrent(second_dc,second))ExitProcess(103);
+    read_color(0xff00ff00u);
+    if(!wglDeleteContext(second)||!ReleaseDC(0,second_dc)||!wglMakeCurrent(dc,context))
+        ExitProcess(104);
     uint32_t corner=0;
     glReadPixels(client[2]-1,client[3]-1,1,1,0x1908,0x1401,&corner);
     if(glGetError()||corner!=0xffff4080u)ExitProcess(97);
+    glReadPixels(enlarged[2]-1,enlarged[3]-1,1,1,0x1908,0x1401,&corner);
+    if(glGetError()!=0x501||corner!=0xffff4080u)ExitProcess(105);
     static const char presented[]="M1413_WGL_FRAME_PRESENTED\n";
     unsigned bytes;
     if(!WriteFile(GetStdHandle((unsigned)-11),presented,sizeof(presented)-1,&bytes,0))ExitProcess(95);

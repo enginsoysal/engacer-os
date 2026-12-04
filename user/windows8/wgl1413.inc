@@ -111,12 +111,27 @@ static void MS __attribute__((target("sse2"))) f_glClearColor(float red,float gr
                             (wgl_color_byte1413(green)<<8)|wgl_color_byte1413(blue);
  lock_leave142(&ui_lock144);
 }
+static int wgl_resize1413(wgl_context1413 *context,native_dc144 *target){
+ if(!target)return 0;
+ if(target->pixel_format1413!=2)return 1;
+ win_rect144 client;
+ if(!f_GetClientRect(target->window,&client))return 0;
+ int width=client.right-client.left,height=client.bottom-client.top;
+ if(width==context->width&&height==context->height)return 1;
+ if(width<1||height<1||width>GPU1413_MAX_WIDTH||height>GPU1413_MAX_HEIGHT){last8(87);return 0;}
+ int64_t result=(int64_t)sys8(W8_SYS_GPU1413,W8_GPU_RESIZE1413,context->handle,width,height,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ context->width=width;
+ context->height=height;
+ return f_EngacerGpuClear(context->handle,0);
+}
 static void MS f_glClear(unsigned mask){
  lock_enter142(&ui_lock144);
  wgl_context1413 *context=wgl_lookup1413(0);
  if(context&&mask){
   unsigned error=mask!=0x4000?0x501:
-    (!dc_lookup144(context->dc)||!f_EngacerGpuClear(context->handle,context->color)?0x502:0);
+    (!wgl_resize1413(context,dc_lookup144(context->dc))||
+     !f_EngacerGpuClear(context->handle,context->color)?0x502:0);
   if(!context->error)context->error=error;
  }
  lock_leave142(&ui_lock144);
@@ -137,10 +152,11 @@ static void MS f_glReadPixels(int x,int y,int width,int height,unsigned format,u
  if(context){
   unsigned error=0;
   if(format!=0x1908||type!=0x1401)error=0x500;
+  else if(!wgl_resize1413(context,dc_lookup144(context->dc)))error=0x502;
   else if(x<0||y<0||x>context->width||y>context->height||width<0||height<0||
           width>context->width-x||height>context->height-y)error=0x501;
   else if(width&&height){
-   if(!dc_lookup144(context->dc)||sys8(W8_SYS_ACCESS,(uintptr_t)output,width*height*4,2,0,0))error=0x502;
+   if(sys8(W8_SYS_ACCESS,(uintptr_t)output,width*height*4,2,0,0))error=0x502;
    else{
     uint32_t *pixels=wgl_readback1413(context);
     if(!pixels)error=0x502;
@@ -166,15 +182,14 @@ static int MS f_SwapBuffers(HANDLE dc){
   last8(6);
   return 0;
  }
- win_rect144 client;
  int ok=0;
- if(f_GetClientRect(target->window,&client)){
+ if(wgl_resize1413(context,target)){
   uint32_t *pixels=wgl_readback1413(context);
   if(pixels){
    for(int i=0;i<context->width*context->height;++i)pixels[i]|=0xff000000u;
    wui_image_request148 frame={.pixels=(uintptr_t)pixels,.width=(unsigned)context->width,
     .height=(unsigned)context->height,.stride=context->width*4,.format=1,
-    .clip_width=client.right-client.left,.clip_height=client.bottom-client.top};
+    .clip_width=context->width,.clip_height=context->height};
    int64_t status=ui_call144(WUI_PRESENT_GL1413,target->window,&frame,0);
    if(status<0)last8((unsigned)-status);
    ok=status==0;
