@@ -26,7 +26,7 @@ if args.reference_hid and not args.driver:
     parser.error("--reference-hid requires --driver")
 if args.console_fix and not args.driver:
     parser.error("--console-fix requires --driver")
-revision = ("stage13ctrl" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
+revision = ("stage13signal" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
             "stage13wgl" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -66,7 +66,8 @@ def build(out):
     elif args.driver:
         exports["engacerdriver"] = ("EngacerDriverControlW", "EngacerDriverControlExW")
         exports["kernel32"] += ("CreateThread", "CancelSynchronousIo", "WaitForSingleObject",
-                                "GetLastError", "CloseHandle", "Sleep", "SetConsoleCtrlHandler")
+                                "GetLastError", "CloseHandle", "Sleep", "SetConsoleCtrlHandler",
+                                "GetModuleHandleW", "GetProcAddress", "GetCurrentThreadId")
     else:
         exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError",
                                "CreateEventW", "WaitForSingleObject", "GetOverlappedResult")
@@ -270,7 +271,8 @@ def main():
                       registered_cancel_callback_taken_once=True,
                       successful_request_after_cancellation=True)
         if args.console_fix:
-            report.update(unsupported_console_registration_returns_error=50,
+            report.update(console_ctrl_break_dispatched_on_worker_in_reverse_registration_order=True,
+                          invalid_signal_and_unsupported_group_rejected=True,
                           original_7zip_roundtrip_sha256=hashlib.sha256(original).hexdigest())
         if args.reference_hid:
             report.update(original_driver="hidclass.sys",

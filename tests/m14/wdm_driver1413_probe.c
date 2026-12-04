@@ -13,7 +13,34 @@ __declspec(dllimport) unsigned GetLastError(void);
 __declspec(dllimport) int CloseHandle(H);
 __declspec(dllimport) void Sleep(unsigned);
 __declspec(dllimport) int SetConsoleCtrlHandler(int (*)(unsigned),int);
-static int console_handler(unsigned event){return event==0;}
+__declspec(dllimport) H GetModuleHandleW(const uint16_t *);
+__declspec(dllimport) void *GetProcAddress(H,const char *);
+__declspec(dllimport) unsigned GetCurrentThreadId(void);
+static unsigned console_sender;
+static unsigned console_trace;
+static int console_last(unsigned event){
+    if(event==1&&GetCurrentThreadId()!=console_sender)
+        __atomic_store_n(&console_trace,11,__ATOMIC_RELEASE);
+    return 0;
+}
+static int console_first(unsigned event){
+    unsigned prior=__atomic_load_n(&console_trace,__ATOMIC_ACQUIRE);
+    __atomic_store_n(&console_trace,event==1&&prior==11?12:19,__ATOMIC_RELEASE);
+    return 1;
+}
+static void verify_console(void){
+    int (*generate)(unsigned,unsigned)=GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"GenerateConsoleCtrlEvent");
+    if(!generate)ExitProcess(97);
+    console_sender=GetCurrentThreadId();
+    if(!SetConsoleCtrlHandler(console_first,1)||!SetConsoleCtrlHandler(console_last,1)||
+       generate(99,0)||GetLastError()!=87||generate(1,42)||GetLastError()!=50||
+       !generate(1,0))ExitProcess(98);
+    unsigned attempts=100;
+    while(__atomic_load_n(&console_trace,__ATOMIC_ACQUIRE)!=12&&--attempts)Sleep(10);
+    if(!attempts||!SetConsoleCtrlHandler(console_last,0)||
+       SetConsoleCtrlHandler(console_last,0)||GetLastError()!=87||
+       !SetConsoleCtrlHandler(console_first,0))ExitProcess(99);
+}
 static const uint16_t driver[]=L"C:\\Program Files\\7-Zip\\Driver1413.sys";
 static unsigned issue_cancelable(void *arg){
     unsigned code=(unsigned)(uintptr_t)arg;
@@ -38,9 +65,7 @@ static void verify_cancel(unsigned code){
 void entry(void);
 void *volatile relocation1413=&entry;
 void entry(void){
-    if(SetConsoleCtrlHandler(console_handler,1)||GetLastError()!=50||
-       SetConsoleCtrlHandler(console_handler,0)||GetLastError()!=50||
-       SetConsoleCtrlHandler(0,1)||GetLastError()!=50)ExitProcess(97);
+    verify_console();
     uint32_t value=20;
     unsigned written=0;
     static const uint16_t unsupported[]=L"C:\\Program Files\\7-Zip\\DriverUnsupported1413.sys";

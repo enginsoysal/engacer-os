@@ -990,6 +990,8 @@ static unsigned MS f_GetConsoleTitleW(WCHAR *out,unsigned capacity){
 }
 static int MS f_SetConsoleMode(HANDLE h,unsigned mode){int slot=console_slot1411(h);if(slot<0){last8(6);return 0;}console_mode8[slot]=mode;return 1;}
 static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){if(console_slot1411(h)<=0||!out){last8(6);return 0;}int16_t*data=out;memset(data,0,22);data[0]=120;data[1]=50;data[4]=7;data[7]=119;data[8]=49;data[9]=120;data[10]=50;return 1;}
+static uint64_t console_handlers8[16];
+static unsigned console_handler_count8,ignore_console8;
 static int MS f_FreeConsole(void){
  lock_enter142(&console_title_lock1411);
  uint64_t previous=console_base1411;
@@ -1001,6 +1003,7 @@ static int MS f_FreeConsole(void){
     __atomic_compare_exchange_n(std_handles147+i,&expected,0,0,__ATOMIC_RELEASE,__ATOMIC_RELAXED);
   }
 #endif
+  console_handler_count8=ignore_console8=0;
   __atomic_store_n(&console_base1411,UINT64_MAX,__ATOMIC_RELEASE);
  }
  WCHAR *title=console_title1411;
@@ -1024,10 +1027,64 @@ static int MS f_AllocConsole(void){
  return 1;
 }
 static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){
- (void)callback;(void)add;
- // The native console does not deliver Windows control events.
- last8(50);
- return 0;
+ lock_enter142(&console_title_lock1411);
+ unsigned error=0;
+ if(console_base1411==UINT64_MAX)error=6;
+ else if(!callback)ignore_console8=add!=0;
+ else if(add){
+  if(console_handler_count8==16)error=8;
+  else if(sys8(W8_SYS_ACCESS,callback,1,5,0,0))error=998;
+  else console_handlers8[console_handler_count8++]=callback;
+ }else{
+  unsigned i=console_handler_count8;
+  while(i&&console_handlers8[i-1]!=callback)--i;
+  if(!i)error=87;
+  else{
+   --console_handler_count8;
+   memmove(console_handlers8+i-1,console_handlers8+i,
+           (console_handler_count8-i+1)*sizeof(*console_handlers8));
+  }
+ }
+ lock_leave142(&console_title_lock1411);
+ if(error)last8(error);
+ return !error;
+}
+typedef struct {
+ unsigned event,count;
+ uint64_t handlers[16];
+} console_control1413;
+static unsigned MS console_control_worker1413(void *context){
+ console_control1413 signal=*(const console_control1413 *)context;
+ free8(context);
+ while(signal.count){
+  uint64_t callback=signal.handlers[--signal.count];
+  if(((int(MS*)(unsigned))(uintptr_t)callback)(signal.event))return 0;
+ }
+ f_ExitProcess(0xc000013au);
+}
+static int MS f_GenerateConsoleCtrlEvent(unsigned event,unsigned group){
+ if(event>1){last8(87);return 0;}
+ // Each runtime owns a private output console. Process groups are absent.
+ if(group){last8(50);return 0;}
+ lock_enter142(&console_title_lock1411);
+ if(console_base1411==UINT64_MAX){
+  lock_leave142(&console_title_lock1411);
+  last8(6);
+  return 0;
+ }
+ if(!event&&ignore_console8){lock_leave142(&console_title_lock1411);return 1;}
+ console_control1413 *signal=alloc8(sizeof(*signal));
+ if(signal){
+  signal->event=event;
+  signal->count=console_handler_count8;
+  memcpy(signal->handlers,console_handlers8,signal->count*sizeof(*signal->handlers));
+ }
+ lock_leave142(&console_title_lock1411);
+ if(!signal){last8(8);return 0;}
+ HANDLE thread=f_CreateThread(0,0,(uintptr_t)console_control_worker1413,signal,0,0);
+ if(!thread){free8(signal);last8(8);return 0;}
+ f_CloseHandle(thread);
+ return 1;
 }
 static void MS f_SetFileApisToOEM(void){file_oem8=1;}
 static int MS f_AreFileApisANSI(void){return !file_oem8;}
@@ -2156,7 +2213,7 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(CreatePipe,1),API8(DuplicateHandle,1),API8(GetHandleInformation,1),API8(SetHandleInformation,1),API8(SetStdHandle,1),API8(GetFileType,1),API8(GetPriorityClass,1),
 #endif
- API8(InitializeCriticalSection,1),API8(InitializeCriticalSectionAndSpinCount,1),API8(InitializeCriticalSectionEx,1),API8(EnterCriticalSection,1),API8(TryEnterCriticalSection,1),API8(LeaveCriticalSection,1),API8(DeleteCriticalSection,1),API8(CreateWaitableTimerW,1),API8(SetWaitableTimer,1),API8(CancelWaitableTimer,1),API8(CreateEventW,1),API8(CreateMutexW,1),API8(OpenMutexW,1),API8(ReleaseMutex,1),API8(CreateSemaphoreW,1),API8(SetEvent,1),API8(ResetEvent,1),API8(ReleaseSemaphore,1),API8(OpenEventW,1),API8(OpenSemaphoreW,1),API8(OpenWaitableTimerW,1),API8(WaitForSingleObject,1),API8(WaitForMultipleObjects,1),API8(CloseHandle,1),API8(CreateThread,1),API8(ExitThread,1),API8(GetExitCodeThread,1),API8(GetThreadId,1),API8(ResumeThread,1),API8(SetThreadStackGuarantee,1),API8(Sleep,1),API8(GetProcessTimes,1),API8(GetConsoleCP,1),API8(GetConsoleOutputCP,1),API8(WriteConsoleW,1),API8(ReadConsoleW,1),API8(GetConsoleMode,1),API8(SetConsoleMode,1),API8(GetConsoleScreenBufferInfo,1),API8(SetConsoleCtrlHandler,1),API8(SetFileApisToOEM,1),API8(GetOEMCP,1),API8(GetACP,1),API8(MultiByteToWideChar,1),API8(WideCharToMultiByte,1),API8(FormatMessageW,1),API8(LocalFree,1),API8(FileTimeToSystemTime,1),API8(FileTimeToDosDateTime,1),API8(DosDateTimeToFileTime,1),API8(FileTimeToLocalFileTime,1),API8(LocalFileTimeToFileTime,1),API8(CompareFileTime,1),API8(GetModuleHandleA,1),API8(GetModuleHandleW,1),API8(GetProcAddress,1),API8(LoadLibraryExW,1),API8(LoadLibraryW,1),API8(LoadLibraryA,1),API8(FreeLibrary,1),API8(GetModuleFileNameW,1),API8(GetModuleFileNameA,1),API8(IsDebuggerPresent,1),
+ API8(InitializeCriticalSection,1),API8(InitializeCriticalSectionAndSpinCount,1),API8(InitializeCriticalSectionEx,1),API8(EnterCriticalSection,1),API8(TryEnterCriticalSection,1),API8(LeaveCriticalSection,1),API8(DeleteCriticalSection,1),API8(CreateWaitableTimerW,1),API8(SetWaitableTimer,1),API8(CancelWaitableTimer,1),API8(CreateEventW,1),API8(CreateMutexW,1),API8(OpenMutexW,1),API8(ReleaseMutex,1),API8(CreateSemaphoreW,1),API8(SetEvent,1),API8(ResetEvent,1),API8(ReleaseSemaphore,1),API8(OpenEventW,1),API8(OpenSemaphoreW,1),API8(OpenWaitableTimerW,1),API8(WaitForSingleObject,1),API8(WaitForMultipleObjects,1),API8(CloseHandle,1),API8(CreateThread,1),API8(ExitThread,1),API8(GetExitCodeThread,1),API8(GetThreadId,1),API8(ResumeThread,1),API8(SetThreadStackGuarantee,1),API8(Sleep,1),API8(GetProcessTimes,1),API8(GetConsoleCP,1),API8(GetConsoleOutputCP,1),API8(WriteConsoleW,1),API8(ReadConsoleW,1),API8(GetConsoleMode,1),API8(SetConsoleMode,1),API8(GetConsoleScreenBufferInfo,1),API8(SetConsoleCtrlHandler,1),API8(GenerateConsoleCtrlEvent,1),API8(SetFileApisToOEM,1),API8(GetOEMCP,1),API8(GetACP,1),API8(MultiByteToWideChar,1),API8(WideCharToMultiByte,1),API8(FormatMessageW,1),API8(LocalFree,1),API8(FileTimeToSystemTime,1),API8(FileTimeToDosDateTime,1),API8(DosDateTimeToFileTime,1),API8(FileTimeToLocalFileTime,1),API8(LocalFileTimeToFileTime,1),API8(CompareFileTime,1),API8(GetModuleHandleA,1),API8(GetModuleHandleW,1),API8(GetProcAddress,1),API8(LoadLibraryExW,1),API8(LoadLibraryW,1),API8(LoadLibraryA,1),API8(FreeLibrary,1),API8(GetModuleFileNameW,1),API8(GetModuleFileNameA,1),API8(IsDebuggerPresent,1),
  API8(CreateFileMappingW,1),API8(OpenFileMappingW,1),API8(MapViewOfFile,1),API8(MapViewOfFileEx,1),API8(UnmapViewOfFile,1),
  API8(CreateMenu,4),API8(CreatePopupMenu,4),API8(IsMenu,4),API8(InsertMenuItemW,4),API8(SetMenuItemInfoW,4),API8(GetMenuItemInfoW,4),API8(GetMenuItemCount,4),API8(GetSubMenu,4),API8(GetMenuItemID,4),API8(DestroyMenu,4),API8(RemoveMenu,4),API8(AppendMenuW,4),API8(EnableMenuItem,4),API8(CheckMenuItem,4),API8(GetMenu,4),API8(SetMenu,4),API8(DrawMenuBar,4),API8(LoadMenuW,4),
  API8(LoadAcceleratorsW,4),API8(CreateAcceleratorTableW,4),API8(CopyAcceleratorTableW,4),API8(DestroyAcceleratorTable,4),API8(TranslateAcceleratorW,4),API8(GetWindowPlacement,4),API8(SetWindowPlacement,4),API8(GetFocus,4),API8(SetFocus,4),API8(GetCapture,4),API8(SetCapture,4),API8(ReleaseCapture,4),API8(SetTimer,4),API8(KillTimer,4),API8(CreateStatusWindowW,6),API8(SetParent,4),API8(CreateToolbarEx,6),API8(SHGetSpecialFolderLocation,10),API8(SHGetFileInfoW,10),API8(SHGetSpecialFolderPathW,10),
