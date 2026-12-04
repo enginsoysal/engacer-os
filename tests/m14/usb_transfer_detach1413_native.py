@@ -32,7 +32,7 @@ def main():
         return int.from_bytes(n.ui.memory(g,address,size),'little')
     def attach(g, identifier, drive):
         if args.uas:
-            g.qmp("device_add",{"driver":"usb-uas","id":identifier,"bus":"xhci.0","attached":False})
+            g.qmp("device_add",{"driver":"usb-uas","id":identifier,"bus":"xhci.0","port":"3","attached":False})
             g.qmp("device_add",{"driver":"scsi-hd","id":identifier+"-lun","bus":identifier+".0","drive":drive})
             g.qmp("qom-set",{"path":"/machine/peripheral/"+identifier,"property":"attached","value":True})
         else:
@@ -60,6 +60,7 @@ def main():
         assert value(g,"dma_pages")==initial and before==initial+(8 if args.uas else 7)
         if args.uas:
             g.qmp("device_del",{"id":"slowdisk-lun"})
+            g.qmp("device_del",{"id":"slowdisk"})
         marker=len(g.log())
         attach(g,"newdisk","usbdata")
         g.wait("M45_USB_MASS_STORAGE_READY status=0x0000000000000000",marker)
