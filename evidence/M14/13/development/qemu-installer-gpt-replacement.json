@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "build_id": "09761fd092c71a1ca4bad45c51e26bf4",
+  "iso_sha256": "889f254c0f0123e12077c064a3e53e7420215e5f8e2680b431295e8997e969f7",
+  "pre_consent_disk_unchanged": true,
+  "replacement_installation": true,
+  "boot_without_iso": true
+}
