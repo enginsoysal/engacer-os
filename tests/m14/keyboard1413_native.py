@@ -1,4 +1,5 @@
 """Exercise ordinary keyboard input delivered to a native Windows app on M14.13."""
+import argparse
 import hashlib
 import json
 import os
@@ -7,7 +8,11 @@ import sys
 
 import replay7
 
-REVISION = "stage13status"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--isolation", action="store_true")
+parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input"))
+args = parser.parse_args()
+REVISION = args.image_revision
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + REVISION.upper()),
     ("m14stage7", "m14" + REVISION),
@@ -15,6 +20,7 @@ replay7.REPLACEMENTS.extend((
 ))
 sys.meta_path.insert(0, replay7.ReplayLoader())
 from chords146_build import build
+from m1 import command, pinned_tools
 from original_window_trace4 import wait_for
 from window144_native import ROOT, StoppedDisk, c, clone, f, library, output, t, task, ui
 
@@ -31,6 +37,17 @@ def main():
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-keyboard")
     fixture = build()
+    if args.isolation:
+        tools = pinned_tools()
+        obj = out / "keyboard1413.obj"
+        libdir = fixture.parent
+        fixture = out / "keyboard1413.exe"
+        command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
+                 "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
+                 "-mno-stack-arg-probe", "-c", ROOT / "tests/m14/keyboard1413_probe.c", "-o", obj])
+        command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console",
+                 "/entry:entry", "/dynamicbase", "/fixed:no", "/out:" + str(fixture), obj,
+                 libdir / "kernel32.lib", libdir / "user32.lib"])
 
     def boot(name):
         guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
@@ -62,9 +79,20 @@ def main():
         task(guest, pointer, 12005)
         before = f.stats(guest)[0]
         marker = len(guest.log())
+        if args.isolation:
+            def control_held():
+                return (ui.integer(guest, "legacy_modifiers11", True) |
+                        ui.integer(guest, "usb_modifiers11", True)) & 1
+
+            guest.qmp("send-key", {"keys": [{"type": "qcode", "data": "ctrl"}], "hold-time": 5000})
+            wait_for(guest, control_held)
         pointer.desktop(12100, True, settle=False)
         guest.wait("M8_CPL3_CREATED", marker)
-        wait_for(guest, lambda: "M146_CHORD_READY" in output(guest))
+        wait_for(guest, lambda: "M146_CHORD_READY" in output(guest) or "M146_CHORD_FAIL" in output(guest))
+        if args.isolation:
+            assert "M1413_PRIVATE_KEY_QUEUE_PASS" in output(guest), output(guest)
+            assert control_held(), "Control was released before the app checked its queue"
+            wait_for(guest, lambda: not control_held())
         keys = (
             ("c", "C"), ("h", "H"), ("i", "I"), ("j", "J"),
             ("backspace", "BACKSPACE"), ("tab", "TAB"), ("ret", "ENTER"),
@@ -84,6 +112,8 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
                   control_chords=[name for _, name in keys], retained_pages=retained_pages)
+    if args.isolation:
+        report["private_queue_while_control_physically_held"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
