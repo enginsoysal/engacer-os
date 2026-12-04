@@ -42,7 +42,8 @@ def build(out):
         exports["kernel32"] += ("GetCommandLineW", "CreateEventW", "OpenEventW", "SetEvent", "CreateProcessW",
                                "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle", "GetLastError")
     else:
-        exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError")
+        exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError",
+                               "CreateEventW", "WaitForSingleObject", "GetOverlappedResult")
     libraries = []
     for dll, names in exports.items():
         definition, library_path = out / (dll + ".def"), out / (dll + ".lib")
@@ -134,7 +135,8 @@ def main():
         test("file-control", "M1413_FILE_CONTROL_PASS")
         report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,
                       rejected_short_buffer=True, rejected_overflow=True, rejected_closed_handle=True,
-                      native_compression_format=0, short_query_preserved_output=True)
+                      native_compression_format=0, short_query_preserved_output=True,
+                      overlapped_completion_signaled=True, overlapped_error_propagated=True)
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 

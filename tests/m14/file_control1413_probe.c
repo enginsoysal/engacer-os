@@ -2,12 +2,16 @@
 #include <stdint.h>
 
 typedef uint64_t H;
+typedef struct {uint64_t internal,high;uint32_t offset,offset_high;H event;} overlapped;
 typedef struct { int64_t offset,length; } file_range;
 __declspec(dllimport) H CreateFileW(const uint16_t *,unsigned,unsigned,void *,unsigned,unsigned,H);
 __declspec(dllimport) int DeviceIoControl(H,unsigned,void *,unsigned,void *,unsigned,unsigned *,void *);
 __declspec(dllimport) int WriteFile(H,const void *,unsigned,unsigned *,void *);
 __declspec(dllimport) int CloseHandle(H);
 __declspec(dllimport) unsigned GetLastError(void);
+__declspec(dllimport) H CreateEventW(void *,int,int,const uint16_t *);
+__declspec(dllimport) unsigned WaitForSingleObject(H,unsigned);
+__declspec(dllimport) int GetOverlappedResult(H,const overlapped *,unsigned *,int);
 __declspec(dllimport) H GetStdHandle(unsigned);
 __declspec(dllimport) void ExitProcess(unsigned);
 
@@ -36,6 +40,17 @@ void entry(void){
     compression=0xffff;
     if(DeviceIoControl(read,0x9003c,0,0,&compression,1,&bytes,0)||
        bytes||GetLastError()!=122||compression!=0xffff)ExitProcess(81);
+    H event=CreateEventW(0,1,0,0);
+    overlapped completion={.event=event};
+    compression=0xffff;
+    if(!event||!DeviceIoControl(read,0x9003c,0,0,&compression,sizeof(compression),0,&completion)||
+       compression||WaitForSingleObject(event,0)||
+       !GetOverlappedResult(read,&completion,&bytes,1)||bytes!=sizeof(compression))
+        ExitProcess(82);
+    if(DeviceIoControl(read,0x9003c,0,0,&compression,1,0,&completion)||GetLastError()!=122||
+       WaitForSingleObject(event,0)||GetOverlappedResult(read,&completion,&bytes,1)||
+       GetLastError()!=122||bytes||!CloseHandle(event))
+        ExitProcess(83);
     query.offset=100;
     if(!DeviceIoControl(read,query_ranges,&query,sizeof(query),0,0,&bytes,0)||bytes)ExitProcess(76);
     query.offset=INT64_MAX;

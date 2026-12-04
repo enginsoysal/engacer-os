@@ -763,12 +763,25 @@ static HANDLE MS f_FindFirstStreamW(const WCHAR*name,unsigned level,void*out,uns
 static int MS f_FindNextStreamW(HANDLE handle,void*out){if(!out){last8(87);return 0;}lock_enter142(&find_lock143);int slot=find_slot143(handle);unsigned valid=slot>=0&&finds8[slot].stream;lock_leave142(&find_lock143);last8(valid?38:6);return 0;}
 static int MS f_DeviceIoControl(HANDLE h,unsigned code,void*in,unsigned in_bytes,void*out,unsigned out_bytes,unsigned*returned,void*overlap){
 #ifdef ENGINE_M14
- if(!returned){last8(87);return 0;}
- if(sys8(W8_SYS_ACCESS,(uintptr_t)returned,sizeof(*returned),2,0,0)){last8(998);return 0;}
- w8_file_control1413 request={.input=(uintptr_t)in,.output=(uintptr_t)out,.overlapped=(uintptr_t)overlap,
+ if(!returned&&!overlap){last8(87);return 0;}
+ overlapped143 *completion=overlap;
+ if((returned&&sys8(W8_SYS_ACCESS,(uintptr_t)returned,sizeof(*returned),2,0,0))||
+    (completion&&sys8(W8_SYS_ACCESS,(uintptr_t)completion,sizeof(*completion),3,0,0))){
+  last8(998);return 0;
+ }
+ HANDLE event=completion?completion->event&~UINT64_C(1):0;
+ if(event&&!f_ResetEvent(event))return 0;
+ w8_file_control1413 request={.input=(uintptr_t)in,.output=(uintptr_t)out,
                             .code=code,.input_bytes=in_bytes,.output_bytes=out_bytes};
  int64_t status=file_api143(h,W8_FILE_CONTROL1413,(uintptr_t)&request,0);
- *returned=status<0?0:(unsigned)status;
+ unsigned bytes=status<0?0:(unsigned)status;
+ if(completion){
+  completion->high=bytes;
+  completion->internal=status<0?0xc0070000u|(unsigned)-status:0;
+ }
+ if(returned)*returned=bytes;
+ if(event)f_SetEvent(event);
+ if(status<0)last8((unsigned)-status);
  return status>=0;
 #else
  (void)code;(void)in;(void)in_bytes;(void)out;(void)out_bytes;(void)overlap;
