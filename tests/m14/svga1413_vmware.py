@@ -14,7 +14,7 @@ from PIL import Image, ImageChops
 from vmware4 import ROOT, observer_port8, v
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--image-revision", default="stage13capture", choices=("stage13capture", "stage13svga"))
+parser.add_argument("--image-revision", default="stage13capture", choices=("stage13capture", "stage13svga", "stage13blit"))
 REVISION = parser.parse_args().image_revision
 
 
@@ -53,8 +53,13 @@ def verify_move(guest, out):
         difference = ImageChops.difference(reference, moved.convert("RGB").crop(moved_box)).convert("L")
         match_ratio = difference.histogram()[0] / (difference.width * difference.height)
         assert match_ratio > 0.98, (match_ratio, profile)
-    return dict(completed_fifo_copies=int(match[1], 16), visible_content_match=match_ratio,
-                displacement_pixels=[dx, dy], framebuffer_pixels=[width, height])
+    result = dict(completed_fifo_copies=int(match[1], 16), visible_content_match=match_ratio,
+                  displacement_pixels=[dx, dy], framebuffer_pixels=[width, height])
+    if REVISION == "stage13blit":
+        elided = re.search(r"fifo_upload_elided_pixels=(0x[0-9a-f]+)", profile)
+        assert elided and int(elided[1], 16) > 0, profile
+        result["framebuffer_upload_pixels_avoided"] = int(elided[1], 16)
+    return result
 
 
 def main():
@@ -102,7 +107,7 @@ def main():
         guest.rfb.close()
         guest.rfb = None
         v.key(guest, 0xff1b)
-        move = verify_move(guest, out) if REVISION == "stage13svga" else None
+        move = verify_move(guest, out) if REVISION != "stage13capture" else None
         v.key(guest, 0xffeb)
         for char in "terminal":
             v.key(guest, ord(char))
