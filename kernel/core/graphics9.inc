@@ -48,7 +48,8 @@ static unsigned svga9_sync(unsigned force_timeout,uint32_t fence){
  if(!fifo9)return 0;svga9_write(21,1);uint64_t start=m3_clock_ticks();
  /* Allow the device the full 50 ms budget even if the host schedules
     its virtual CPU and graphics worker on different time slices. */
- for(unsigned i=0;i<1000000;++i){
+ unsigned polls=0;
+ for(;polls<1000000;++polls){
   if(!force_timeout){
    if(fence){
     if(fifo9[SVGA9_FIFO_FENCE]==fence){++graphics9.fifo_completed_fences;return 1;}
@@ -56,6 +57,17 @@ static unsigned svga9_sync(unsigned force_timeout,uint32_t fence){
   }
   if(m3_clock_ticks()-start>=5)break;
   __asm__ volatile("pause");
+ }
+ if(!force_timeout){
+  serial_text("M1413_SVGA_WAIT_EXPIRED polls=");serial_hex(polls);
+  serial_text(" ticks=");serial_hex(m3_clock_ticks()-start);
+  serial_text(" expected_fence=");serial_hex(fence);
+  serial_text(" next=");serial_hex(fifo9[2]);
+  serial_text(" stop=");serial_hex(fifo9[3]);
+  if(fifo9_fences){
+   serial_text(" device_fence=");serial_hex(fifo9[SVGA9_FIFO_FENCE]);
+  }
+  serial_text(" busy=");serial_hex(svga9_read(22));serial_text("\n");
  }
  svga9_quarantine("timeout");return 0;
 }
