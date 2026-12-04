@@ -14,7 +14,7 @@ from PIL import Image, ImageChops
 from vmware4 import ROOT, m, observer_port8, v
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--image-revision", default="stage13capture", choices=("stage13capture", "stage13svga", "stage13blit"))
+parser.add_argument("--image-revision", default="stage13capture", choices=("stage13capture", "stage13svga", "stage13blit", "stage13fifo"))
 parser.add_argument("--windows", action="store_true")
 args = parser.parse_args()
 REVISION = args.image_revision
@@ -57,7 +57,7 @@ def verify_move(guest, out):
         assert match_ratio > 0.98, (match_ratio, profile)
     result = dict(completed_fifo_copies=int(match[1], 16), visible_content_match=match_ratio,
                   displacement_pixels=[dx, dy], framebuffer_pixels=[width, height])
-    if REVISION == "stage13blit":
+    if REVISION in ("stage13blit", "stage13fifo"):
         elided = re.search(r"fifo_upload_elided_pixels=(0x[0-9a-f]+)", profile)
         assert elided and int(elided[1], 16) > 0, profile
         result["framebuffer_upload_pixels_avoided"] = int(elided[1], 16)
@@ -106,6 +106,7 @@ def verify_windows_move(guest, out, desktop_counts):
     (out / "windows-drag-serial.log").write_text(guest.read(), encoding="utf-8")
     v.shot(guest, out, "windows-after-drag")
     assert copied > 0, "No new SVGA copy completed while moving the Windows window"
+    assert "M9_SVGA_QUARANTINED" not in guest.read(), "SVGA fell back before the recovery self-test"
     with Image.open(out / "windows-before-drag.png") as original, Image.open(out / "windows-after-drag.png") as moved:
         reference = original.convert("RGB").crop((105, 166, 335, 237))
         visible = moved.convert("RGB").crop((145, 196, 375, 267))
