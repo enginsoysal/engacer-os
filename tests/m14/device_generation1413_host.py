@@ -32,7 +32,7 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
     *result = stored_generation;
     return corrupt_generation;
 }
-enum { W8_SYS_PRINT1413, W8_SYS_AUDIO1413 };
+enum { W8_SYS_PRINT1413, W8_SYS_AUDIO1413, W8_SYS_WHP1413 };
 enum { AUDIO74_STARTED, AUDIO74_BUSY, AUDIO74_BAD_SOURCE };
 static void audio74_release(uint64_t owner){
     assert(owner == input8.process_id);
@@ -54,6 +54,10 @@ static int64_t printer_call1413(uint64_t a, uint64_t b, uint64_t c, uint64_t d){
     ++print_calls;
     return 7;
 }
+static int32_t whp1413_call(unsigned a, uint64_t b, uint64_t c, uint64_t d, uint64_t e){
+    assert(a == 1 && !b && !c && !d && !e);
+    return 3;
+}
 """ + source[owner_start:owner_end] + r"""
 static int64_t dispatch(unsigned call, uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e){
     char path[256];
@@ -66,10 +70,12 @@ int main(void){
     client.app_generation1410 = stored_generation = 1;
     assert(dispatch(W8_SYS_PRINT1413,1,0,0,0,0) == 7);
     assert(dispatch(W8_SYS_AUDIO1413,1,0,0,0,0) == 0);
+    assert(dispatch(W8_SYS_WHP1413,1,0,0,0,0) == 3);
     ++stored_generation;
     assert(dispatch(W8_SYS_PRINT1413,1,0,0,0,0) == -5);
     assert(dispatch(W8_SYS_AUDIO1413,1,0,0,0,0) == -5);
     assert(dispatch(W8_SYS_AUDIO1413,0,0,0,0,0) == -5);
+    assert(dispatch(W8_SYS_WHP1413,1,0,0,0,0) == (int32_t)0x80070005u);
     assert(print_calls == 1 && audio_starts == 1 && audio_releases == 0);
     client.app_generation1410 = stored_generation;
     assert(dispatch(W8_SYS_PRINT1413,1,0,0,0,0) == 7);

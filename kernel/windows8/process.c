@@ -417,11 +417,13 @@ static void registry_release143(void);
 #ifdef ENGINE_M14
 #include "stream147.inc"
 #include "print1413.inc"
+#include "whp1413.inc"
 #endif
 static void release8(void){if(!spaces142[active_space142])return;
 #ifdef ENGINE_M14
  audio74_release(input8.process_id);
  release_printer1413();
+ release_whp1413();
 #endif
  ui_release144();release_sync_grants142();release_grants142();file_release143();registry_release143();
 #ifdef ENGINE_M14
@@ -1427,6 +1429,10 @@ static int64_t dispatch8(trap_frame*f){
   if(e)return -87;
   if(!device_installation_current1413())return -5;
   return printer_call1413(a,b,c,d);
+ case W8_SYS_WHP1413:
+  if(a>UINT32_MAX)return (int32_t)0x80070057u;
+  if(!device_installation_current1413())return (int32_t)0x80070005u;
+  return whp1413_call((unsigned)a,b,c,d,e);
  case W8_SYS_AUDIO1413:
   if(b||c||d||e)return -87;
   if(!device_installation_current1413())return -5;

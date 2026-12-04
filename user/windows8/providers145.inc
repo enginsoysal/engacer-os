@@ -1,11 +1,11 @@
 /* Stable existing provider IDs; additional names are ABI refusal namespaces. */
 static const char*const provider_names145[]={"","kernel32.dll","msvcrt.dll","oleaut32.dll","user32.dll","advapi32.dll","comctl32.dll","comdlg32.dll","gdi32.dll","ole32.dll","shell32.dll","mpr.dll","bcrypt.dll","crypt32.dll","dbghelp.dll","dwmapi.dll","gdiplus.dll","imm32.dll","msimg32.dll","sensapi.dll","shlwapi.dll","uiautomationcore.dll","urlmon.dll","uxtheme.dll","version.dll","wininet.dll","winspool.drv","wintrust.dll","activeds.dll","netapi32.dll","ntdll.dll","wtsapi32.dll"
 #ifdef ENGINE_M14
- ,"winmm.dll"
+ ,"winmm.dll","winhvplatform.dll"
 #endif
 };
 #ifdef ENGINE_M14
-#define PROVIDERS145 33u
+#define PROVIDERS145 34u
 #else
 #define PROVIDERS145 32u
 #endif

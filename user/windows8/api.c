@@ -2134,6 +2134,19 @@ static const api8 api8_table[]={
 #endif
 #ifdef ENGINE_M14
 #include "print1413.inc"
+#include <engine/windows/whp1413.h>
+static int32_t MS f_WHvCreatePartition(HANDLE *partition){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CREATE1413,0,0,(uintptr_t)partition,0);
+}
+static int32_t MS f_WHvSetPartitionProperty(HANDLE partition,unsigned code,const void *value,unsigned bytes){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_SET_PROPERTY1413,partition,code,(uintptr_t)value,bytes);
+}
+static int32_t MS f_WHvSetupPartition(HANDLE partition){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_SETUP1413,partition,0,0,0);
+}
+static int32_t MS f_WHvDeletePartition(HANDLE partition){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_DELETE1413,partition,0,0,0);
+}
 static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
  /* SND_FILENAME | SND_ASYNC, with optional SND_NODEFAULT. */
  const unsigned required=0x20001,allowed=required|2;
@@ -2149,6 +2162,12 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  dll=api_set_target1411(dll);
  if(!case8(dll,"winmm.dll")&&name&&equal8(name,"PlaySoundW"))return f_PlaySoundW;
+ if(!case8(dll,"winhvplatform.dll")&&name){
+  if(equal8(name,"WHvCreatePartition"))return f_WHvCreatePartition;
+  if(equal8(name,"WHvSetPartitionProperty"))return f_WHvSetPartitionProperty;
+  if(equal8(name,"WHvSetupPartition"))return f_WHvSetupPartition;
+  if(equal8(name,"WHvDeletePartition"))return f_WHvDeletePartition;
+ }
  if(!case8(dll,"winspool.drv")&&name){
   if(equal8(name,"OpenPrinterW"))return f_OpenPrinterW;
   if(equal8(name,"StartDocPrinterW"))return f_StartDocPrinterW;
