@@ -11,11 +11,13 @@ import zipfile
 
 from PIL import Image, ImageChops
 
-from vmware4 import ROOT, observer_port8, v
+from vmware4 import ROOT, m, observer_port8, v
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--image-revision", default="stage13capture", choices=("stage13capture", "stage13svga", "stage13blit"))
-REVISION = parser.parse_args().image_revision
+parser.add_argument("--windows", action="store_true")
+args = parser.parse_args()
+REVISION = args.image_revision
 
 
 def verify_move(guest, out):
@@ -62,9 +64,61 @@ def verify_move(guest, out):
     return result
 
 
+def verify_windows_move(guest, out, desktop_counts):
+    display = guest.connect_display()
+    display.key(0xffe9, True)
+    display.press(0xffc1)
+    display.key(0xffe9, False)
+    time.sleep(0.3)
+    v.key(guest, 0xffeb)
+    for char in "windows apps":
+        v.key(guest, ord(char))
+    marker = len(guest.read())
+    v.enter(guest)
+    guest.wait("M7_WINDOW_OPEN app=0x0000000000000013", offset=marker)
+    x = (display.width - min(display.width - 80, 940)) // 2 + 24
+    y = 35 + 62
+    marker = len(guest.read())
+    m.guest_click10(guest, x + 80, y + 246)
+    m.guest_click10(guest, x + 261, y + 360)
+    guest.wait("M8_JOB_DONE code=0x0000000000000000", offset=marker, timeout=240)
+    marker = len(guest.read())
+    m.guest_click10(guest, x + 523, y + 214)
+    guest.wait("M8_CPL3_CREATED command=0x0000000000000003", offset=marker)
+    time.sleep(1)
+    v.shot(guest, out, "windows-before-drag")
+    before_drag = len(guest.read())
+    for buttons, x, y in ((0, 260, 90), (1, 260, 90), (1, 280, 105),
+                          (1, 300, 120), (0, 300, 120)):
+        display.socket.sendall(struct.pack("!BBHH", 5, buttons, x, y))
+        time.sleep(0.3)
+    guest.wait("M9_DRAG_PROFILE", offset=before_drag, timeout=15)
+    profile = next(line for line in guest.read()[before_drag:].splitlines()
+                   if line.startswith("M9_DRAG_PROFILE"))
+    copies = re.search(r"fifo_copies=(0x[0-9a-f]+)", profile)
+    copied = int(copies[1], 16) - desktop_counts["completed_fifo_copies"]
+    (out / "windows-drag-serial.log").write_text(guest.read(), encoding="utf-8")
+    v.shot(guest, out, "windows-after-drag")
+    assert copied > 0, profile
+    with Image.open(out / "windows-before-drag.png") as original, Image.open(out / "windows-after-drag.png") as moved:
+        reference = original.convert("RGB").crop((105, 166, 335, 237))
+        visible = moved.convert("RGB").crop((145, 196, 375, 267))
+        assert len(reference.getcolors(10000)) > 4
+        difference = ImageChops.difference(reference, visible).convert("L")
+        match_ratio = difference.histogram()[0] / (difference.width * difference.height)
+        assert match_ratio > 0.98, (match_ratio, profile)
+    m.guest_click10(guest, 854, 120)
+    guest.wait("M8_JOB_DONE code=0x0000000000000000", offset=marker, timeout=90)
+    return dict(caller="bundled original 7-Zip File Manager",
+                completed_fifo_copies=copied, visible_content_match=match_ratio,
+                displacement_pixels=[40, 30], original_app_closed=True)
+
+
 def main():
     image = "EngacerOS-M14" + REVISION.upper()
     out = ROOT / "build/m14-native" / REVISION / "svga-vmware"
+    if args.windows:
+        out = out / "windows"
     work = out / uuid.uuid4().hex
     work.mkdir(parents=True)
     dist = ROOT / "dist"
@@ -108,6 +162,7 @@ def main():
         guest.rfb = None
         v.key(guest, 0xff1b)
         move = verify_move(guest, out) if REVISION != "stage13capture" else None
+        windows_move = verify_windows_move(guest, out, move) if args.windows else None
         v.key(guest, 0xffeb)
         for char in "terminal":
             v.key(guest, ord(char))
@@ -140,6 +195,8 @@ def main():
                   existing_vm_inventory_unchanged=True)
     if move is not None:
         report["accelerated_desktop_move"] = move
+    if windows_move is not None:
+        report["accelerated_windows_window_move"] = windows_move
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
