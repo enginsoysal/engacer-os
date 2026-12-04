@@ -224,6 +224,7 @@ static void terminal_command(void){
  console_text("svm selftest: run the built-in SVM guest and verify its exit.\n");
 #ifndef ENGINE_SETUP_MEDIA75
  console_text("gpu selftest: render and verify pixels on a secondary VirtIO GPU.\n");
+ console_text("gpu compute: dispatch and verify a VirGL compute shader.\n");
 #endif
 #endif
  }
@@ -233,7 +234,8 @@ static void terminal_command(void){
 #ifdef ENGINE_M14
  else if(!memcmp(command,"svm selftest",13))console_text(svm1413_selftest());
 #ifndef ENGINE_SETUP_MEDIA75
- else if(!memcmp(command,"gpu selftest",13))console_text(gpu1413_selftest());
+ else if(!memcmp(command,"gpu selftest",13))console_text(gpu1413_selftest(0));
+ else if(!memcmp(command,"gpu compute",12))console_text(gpu1413_selftest(1));
 #endif
 #endif
  else if(!v)console_text("Boot the installed system to access persistent files.\n");

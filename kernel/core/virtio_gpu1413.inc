@@ -11,7 +11,7 @@ typedef struct {
     volatile uint8_t *common,*notify;
     uint64_t mapping,queue,packet,pixels[2],fence;
     uint16_t index;
-    unsigned bdf,command;
+    unsigned bdf,command,response_bytes;
 } gpu1413_device;
 
 _Static_assert(sizeof(gpu1413_desc)==16,"VirtIO split descriptor size");
@@ -152,6 +152,7 @@ static unsigned gpu1413_submit(gpu1413_device *gpu,const void *request,unsigned 
                                unsigned response,uint64_t fence){
     uint8_t *packet=(void *)(uintptr_t)gpu->packet;
     gpu1413_header *reply=(void *)(packet+2048);
+    gpu->response_bytes=0;
     memcpy(packet,request,bytes);
     memset(reply,0,2048);
     gpu1413_header *header=(void *)packet;
@@ -177,6 +178,7 @@ static unsigned gpu1413_submit(gpu1413_device *gpu,const void *request,unsigned 
                 entry[1]>=sizeof(*reply)&&entry[1]<=2048&&reply->type==response&&
                 (!fence||(reply->flags&1&&reply->fence==fence));
             ++gpu->index;
+            if(completed)gpu->response_bytes=entry[1];
             if(!completed){
                 serial_text("M1413_GPU_RESPONSE request=");serial_hex(header->type);
                 serial_text(" reply=");serial_hex(reply->type);serial_text("\n");
@@ -270,6 +272,77 @@ static unsigned gpu1413_render(gpu1413_device *gpu){
        !gpu1413_destroy_surface(gpu,0)||!gpu1413_readback(gpu,1,0xff00ff00u)||
        !gpu1413_destroy_surface(gpu,1))return 0;
     serial_text("M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences=7\n");
+    return 1;
+}
+
+static unsigned gpu1413_compute_supported(gpu1413_device *gpu){
+    enum { virgl2=2, capabilities_offset=392, compute_bit=1u<<7 };
+    const struct { gpu1413_header h; uint32_t id,version; } request={
+        .h={.type=0x109},.id=virgl2,.version=2};
+    if(!gpu1413_submit(gpu,&request,sizeof(request),0x1103,0)||
+       gpu->response_bytes<sizeof(gpu1413_header)+capabilities_offset+4)return 0;
+    const uint8_t *reply=(const void *)(uintptr_t)(gpu->packet+2048);
+    uint32_t features;
+    memcpy(&features,reply+sizeof(gpu1413_header)+capabilities_offset,sizeof(features));
+    serial_text("M1413_VIRGL_CAPS flags=");serial_hex(features);serial_text("\n");
+    return (features&compute_bit)!=0;
+}
+
+static unsigned gpu1413_compute(gpu1413_device *gpu){
+    enum { context_id=1,buffer_id=1,shader_id=1,compute_stage=5,words=4,bytes=words*4 };
+    static const char shader[]=
+        "COMP\n"
+        "PROPERTY CS_FIXED_BLOCK_WIDTH 4\n"
+        "PROPERTY CS_FIXED_BLOCK_HEIGHT 1\n"
+        "PROPERTY CS_FIXED_BLOCK_DEPTH 1\n"
+        "DCL SV[0], THREAD_ID\n"
+        "DCL BUFFER[0]\n"
+        "DCL TEMP[0..1]\n"
+        "IMM[0] UINT32 {0, 4, 5140, 0}\n"
+        "UMUL TEMP[0].x, SV[0].xxxx, IMM[0].yyyy\n"
+        "UADD TEMP[1].x, SV[0].xxxx, IMM[0].zzzz\n"
+        "STORE BUFFER[0].x, TEMP[0].xxxx, TEMP[1].xxxx\n"
+        "END\n";
+    enum { text_words=(sizeof(shader)+3)/4 };
+    gpu->pixels[0]=page_alloc();
+    if(!gpu->pixels[0])return 0;
+    memset((void *)(uintptr_t)gpu->pixels[0],0,4096);
+    const struct { gpu1413_header h; uint32_t count,init; char name[64]; } context={
+        .h={.type=0x200,.context=context_id},.count=7,.name="Engacer"};
+    const struct { gpu1413_header h; uint32_t fields[12]; } buffer={
+        .h={.type=0x204,.context=context_id},
+        .fields={buffer_id,0,64,1u<<14,bytes,1,1,1,0,0,0,0}};
+    const struct { gpu1413_header h; uint32_t id,pad; } attach={
+        .h={.type=0x202,.context=context_id},.id=buffer_id};
+    const struct { gpu1413_header h; uint32_t id,count; uint64_t address; uint32_t size,pad; } backing={
+        .h={.type=0x106},.id=buffer_id,.count=1,.address=gpu->pixels[0],.size=4096};
+    struct { gpu1413_header h; uint32_t size,pad,header[6],text[text_words],commands[20]; } dispatch={
+        .h={.type=0x207,.context=context_id},.size=(6+text_words+20)*4,
+        .header={((5u+text_words)<<16)|(4u<<8)|1u,shader_id,compute_stage,sizeof(shader),256,0},
+        .commands={
+            (2u<<16)|31u,shader_id,compute_stage,
+            (5u<<16)|34u,compute_stage,0,0,bytes,buffer_id,
+            (8u<<16)|37u,words,1,1,1,1,1,0,0,
+            (1u<<16)|36u,UINT32_MAX
+        }};
+    memcpy(dispatch.text,shader,sizeof(shader));
+    const struct { gpu1413_header h; uint32_t box[6]; uint64_t offset; uint32_t id,level,stride,layer; } readback={
+        .h={.type=0x206,.context=context_id},.box={0,0,0,bytes,1,1},
+        .id=buffer_id,.stride=bytes,.layer=bytes};
+    if(!gpu1413_submit(gpu,&context,sizeof(context),0x1100,0)||
+       !gpu1413_submit(gpu,&buffer,sizeof(buffer),0x1100,0)||
+       !gpu1413_submit(gpu,&attach,sizeof(attach),0x1100,0)||
+       !gpu1413_submit(gpu,&backing,sizeof(backing),0x1100,0)||
+       !gpu1413_submit(gpu,&dispatch,32+dispatch.size,0x1100,++gpu->fence)||
+       !gpu1413_submit(gpu,&readback,sizeof(readback),0x1100,++gpu->fence))return 0;
+    const uint32_t *results=(void *)(uintptr_t)gpu->pixels[0];
+    for(unsigned i=0;i<words;++i)if(results[i]!=5140+i){
+        serial_text("M1413_GPU_COMPUTE_MISMATCH index=");serial_hex(i);
+        serial_text(" value=");serial_hex(results[i]);serial_text("\n");
+        return 0;
+    }
+    if(!gpu1413_destroy_surface(gpu,0))return 0;
+    serial_text("M1413_VIRGL_COMPUTE words=4 values=5140,5141,5142,5143 fences=3\n");
     return 1;
 }
 
@@ -395,7 +468,7 @@ void gpu1413_release(uint64_t owner){
     gpu1413_unlock();
 }
 
-static const char *gpu1413_selftest(void){
+static const char *gpu1413_selftest(unsigned compute){
     if(!gpu1413_try_lock())return "The GPU is in use.\n";
     if(gpu1413_windows.queue){
         gpu1413_unlock();
@@ -404,10 +477,13 @@ static const char *gpu1413_selftest(void){
     gpu1413_device gpu;
     const char *message="No secondary VirtIO GPU was found.\n";
     if(gpu1413_find(&gpu)){
-        unsigned rendered=gpu1413_bind(&gpu)&&gpu1413_render(&gpu);
+        unsigned bound=gpu1413_bind(&gpu),supported=bound&&(!compute||gpu1413_compute_supported(&gpu));
+        unsigned passed=supported&&(compute?gpu1413_compute(&gpu):gpu1413_render(&gpu));
         unsigned reset=gpu1413_close(&gpu);
-        message=rendered&&reset?"VirtIO GPU verified both contexts and independent teardown.\n":
-                                "VirtIO GPU render test failed. See the serial log.\n";
+        if(bound&&compute&&!supported&&reset)message="The VirGL device did not advertise compute shaders.\n";
+        else if(passed&&reset)message=compute?"VirtIO GPU verified four compute results.\n":
+                                              "VirtIO GPU verified both contexts and independent teardown.\n";
+        else message="VirtIO GPU test failed. See the serial log.\n";
     }
     gpu1413_unlock();
     return message;
