@@ -1,4 +1,5 @@
-"""Verify private background service ownership on the M14.12 release image."""
+"""Verify private background service ownership on an installed M14 image."""
+import argparse
 import ctypes
 import hashlib
 import json
@@ -8,7 +9,10 @@ import sys
 import time
 import replay7
 
-revision = "stage12final"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--image-revision", default="stage12final",
+                    choices=("stage12final", "stage13job"))
+revision = parser.parse_args().image_revision
 artifact_revision = "EngacerOS-M14" + revision.upper()
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE2", artifact_revision),
                              ("EngacerOS-M14STAGE7", artifact_revision),
@@ -27,9 +31,9 @@ def main():
     meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
     baseline = json.loads((stage / "compact/results.json").read_text(encoding="utf-8"))
     assert baseline["passed"] and baseline["build_id"] == meta["build_id"]
-    original = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m141-stage12final-compact"
+    original = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
                 / baseline["owned_fixture"] / "owned.img")
-    work, disk, _ = clone(ui, original, "m1412-private-services")
+    work, disk, _ = clone(ui, original, "m14-private-services-" + revision)
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     second = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
     package = "npp.8.9.9.1.Installer.x64.msi"
