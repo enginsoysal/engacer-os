@@ -1459,6 +1459,9 @@ static void check_service_gpu1413(Handle gpu){
     for(unsigned i=0;i<16;++i)if(pixels[i]!=GPU_SERVICE_COLOR1413)ExitProcess(494);
 }
 #endif
+#ifdef AUDIO_SERVICE_OWNER1413
+__declspec(dllimport) int PlaySoundW(const uint16_t *,Handle,unsigned);
+#endif
 static void service_probe_handler(unsigned control){
     if(control==1)SetEvent(service_stop_event);
 }
@@ -1478,6 +1481,9 @@ static void service_probe_main(unsigned argc,uint16_t **args){
     Handle gpu=EngacerGpuCreateContext();
     if(!gpu||!EngacerGpuClear(gpu,GPU_SERVICE_COLOR1413))ExitProcess(495);
     check_service_gpu1413(gpu);
+#endif
+#ifdef AUDIO_SERVICE_OWNER1413
+    if(!PlaySoundW(u"C:\\Program Files\\7-Zip\\Arbitration1413.wav",0,0x20003))ExitProcess(497);
 #endif
     probe_service_status status={.type=16,.state=4,.accepted=1};
     if(!status_handle||!report(status_handle,&status))ExitProcess(450);

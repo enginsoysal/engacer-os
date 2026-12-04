@@ -32,9 +32,15 @@ void entry(void){
     static const uint16_t sample[]=L"Audio1413.wav";
     if(!length||length+sizeof(sample)/sizeof(sample[0])>260)ExitProcess(72);
     for(unsigned i=0;i<sizeof(sample)/sizeof(sample[0]);++i)tone[length+i]=sample[i];
+#ifdef AUDIO_EXPECT_BUSY1413
+    if(!PlaySoundW(0,0,0))ExitProcess(76);
+    if(PlaySoundW(tone,0,filename|asynchronous|no_default)||GetLastError()!=170)ExitProcess(77);
+    static const char message[]="M1413_AUDIO_OTHER_APP_BUSY_PASS\n";
+#else
     if(!PlaySoundW(tone,0,filename|asynchronous|no_default))ExitProcess(73);
     Sleep(1800);
     static const char message[]="M1413_AUDIO_CALLER_PASS\n";
+#endif
 #else
     const uint16_t *tone=L"C:\\Program Files\\7-Zip\\Audio1413.wav";
     const uint16_t *missing=L"C:\\Program Files\\7-Zip\\Missing1413.wav";

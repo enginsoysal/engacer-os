@@ -20,7 +20,10 @@ parser.add_argument("--image-revision", default="stage12final",
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--audio", action="store_true", help="Verify both apps can output PCM through QEMU HDA")
 mode.add_argument("--gpu", action="store_true", help="Verify independent VirGL render targets")
+parser.add_argument("--audio-contention", action="store_true", help="Exercise exclusive HDA ownership across two AppIds")
 args = parser.parse_args()
+if args.audio_contention and not args.audio:
+    parser.error("--audio-contention requires --audio")
 revision = args.image_revision
 if args.audio and revision not in audio_revisions:
     parser.error("--audio requires the M14.13 development image")
@@ -36,13 +39,13 @@ from managed1411_native import notification_probe
 from audio1413_build import build as build_audio
 
 
-def audio_sample(left, right):
+def audio_sample(left, right, periods=600):
     buffer = io.BytesIO()
     with wave.open(buffer, "wb") as stream:
         stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
         period = b"".join(struct.pack("<hh", sign * left, sign * right)
                           for sign in ([1] * 24 + [-1] * 24))
-        stream.writeframes(period * 600)
+        stream.writeframes(period * periods)
     return buffer.getvalue()
 
 
@@ -63,7 +66,9 @@ def audio_result(path, expected):
 
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / ("private-services-audio" if args.audio else "private-services-gpu" if args.gpu else "private-services")
+    out = stage / ("private-services-contention" if args.audio_contention else
+                   "private-services-audio" if args.audio else
+                   "private-services-gpu" if args.gpu else "private-services")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
@@ -81,9 +86,11 @@ def main():
         notify_dll, notify_app = notification_probe(out / "red", gpu_color=0xffff0000)
         _, second_probe = notification_probe(out / "green", gpu_color=0xff00ff00)
     else:
-        notify_dll, notify_app = notification_probe(out)
-        second_probe = notify_app
+        notify_dll, notify_app = notification_probe(out, audio_owner=args.audio_contention)
+        second_probe = notification_probe(out / "second")[1] if args.audio_contention else notify_app
     audio = build_audio(out / "audio", standalone=True).read_bytes() if args.audio else None
+    busy = (build_audio(out / "audio-busy", standalone=True, expect_busy=True).read_bytes()
+            if args.audio_contention else None)
 
     def boot(name):
         extra = []
@@ -222,8 +229,36 @@ def main():
             for root, (left, right) in ((product, (3000, 6000)), (second, (6000, -3000))):
                 volume.put(root + "/audio-probe.exe", audio)
                 volume.put(root + "/Audio1413.wav", audio_sample(left, right))
+        if busy:
+            volume.put(product + "/Arbitration1413.wav", audio_sample(1500, 1500, periods=24000))
+            volume.put(second + "/audio-busy.exe", busy)
     finally:
         volume.close()
+    if busy:
+        with boot("private-services-contention") as guest:
+            pointer = desktop(guest)
+            run_service(guest, pointer, product, False)
+            pointer.drain = lambda: drain_edges(guest)
+            run_background_service(guest, pointer, product, "start")
+            choose_product(guest, pointer, second)
+            pointer.desktop(12301, True)
+            select(guest, pointer, second + "/audio-busy.exe")
+            marker = len(guest.log())
+            console = action(guest, pointer, 54011)
+            assert "M1413_AUDIO_OTHER_APP_BUSY_PASS" in console, console
+            assert "M74_AUDIO_HDA_PLAYING" not in guest.log()[marker:]
+            assert "M74_AUDIO_FINISHED" not in guest.log()[marker:]
+            run_background_service(guest, pointer, product, "stop")
+            play(guest, pointer, second)
+        report = {
+            "passed": True, "build_id": meta["build_id"], "iso_sha256": baseline["iso_sha256"],
+            "app_ids": {"7-Zip": product.rsplit("/", 1)[1], "Notepad++": second.rsplit("/", 1)[1]},
+            "foreign_stop_preserved_active_stream": True, "foreign_playback_error": 170,
+            "second_app_played_after_owner_stop": True,
+            "output": audio_result(work / "private-services-contention.wav", ("Notepad++",)),
+        }
+        (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        return
     with boot("private-services-run") as guest:
         pointer = desktop(guest)
         pair = {"app_a_service": run_service(guest, pointer, product, False),

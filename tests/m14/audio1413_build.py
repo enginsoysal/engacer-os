@@ -7,7 +7,7 @@ sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
 
 
-def build(out, check_status=False, without_controller=False, standalone=False):
+def build(out, check_status=False, without_controller=False, standalone=False, expect_busy=False):
     out.mkdir(parents=True, exist_ok=True)
     tools = pinned_tools()
     paths = []
@@ -32,6 +32,8 @@ def build(out, check_status=False, without_controller=False, standalone=False):
         defines.append("-DAUDIO_NO_CONTROLLER1413")
     if standalone:
         defines.append("-DAUDIO_STANDALONE1413")
+    if expect_busy:
+        defines.append("-DAUDIO_EXPECT_BUSY1413")
     command([tools["clang"], *defines, "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
              "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
              ROOT / "tests/m14/audio1413_probe.c", "-o", obj])

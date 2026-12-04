@@ -64,7 +64,7 @@ def optional_probe(out, compiler, source):
     return dll.read_bytes(), *launchers
 
 
-def notification_probe(out, gpu_color=None):
+def notification_probe(out, gpu_color=None, audio_owner=False):
     out.mkdir(parents=True, exist_ok=True)
     source = ROOT / "tests/m14/dll_notifications1411.c"
     definition = out / "notify-kernel32.def"
@@ -143,6 +143,13 @@ def notification_probe(out, gpu_color=None):
                        check=True)
         gpu_flags = [f"-DGPU_SERVICE_COLOR1413={gpu_color:#x}u"]
         gpu_libs = [str(gpu_lib)]
+    if audio_owner:
+        audio_definition, audio_lib = out / "audio.def", out / "audio.lib"
+        audio_definition.write_text("LIBRARY winmm.dll\nEXPORTS\nPlaySoundW\n", encoding="ascii")
+        subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{audio_definition}",
+                        f"/out:{audio_lib}"], check=True)
+        gpu_flags.append("-DAUDIO_SERVICE_OWNER1413")
+        gpu_libs.append(str(audio_lib))
     for image, flags, options in (
         (dll, ["-DNOTIFICATION_DLL"], ["/dll", "/entry:dll_entry", str(version_resource)]),
         (exe, gpu_flags, ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib),
