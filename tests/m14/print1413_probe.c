@@ -15,9 +15,16 @@ __declspec(dllimport) void ExitProcess(unsigned);
 void entry(void);
 void *volatile print_relocation1413=&entry;
 
+#ifdef PRINT1413_SUBMIT
+#include "sample1413.inc"
+#endif
 void entry(void){
     H printer=0;
+#ifdef PRINT1413_SUBMIT
+    const uint16_t *queue=L"ipps://printer.engine.test:16313/ipp/print";
+#else
     const uint16_t *queue=L"ipps://printer.test:631/ipp/print";
+#endif
     const doc_info doc={L"M14.13 print probe",0,L"RAW"};
     if(OpenPrinterW(L"ipp://printer.test/ipp/print",&printer,0)||GetLastError()!=1801)ExitProcess(91);
     if(!OpenPrinterW(queue,&printer,0)||!printer)ExitProcess(92);
@@ -30,9 +37,18 @@ void entry(void){
     if(!AbortPrinter(printer))ExitProcess(97);
     unsigned next=StartDocPrinterW(printer,1,&doc);
     if(!next||next==job)ExitProcess(98);
+#ifdef PRINT1413_SUBMIT
+    if(!WritePrinter(printer,sample1413,sizeof(sample1413),&written)||written!=sizeof(sample1413))ExitProcess(99);
+    if(!EndDocPrinter(printer))ExitProcess(102);
+#else
     if(!WritePrinter(printer,"%PDF-1.4",8,&written)||written!=8)ExitProcess(99);
+#endif
     if(!ClosePrinter(printer)||ClosePrinter(printer)||GetLastError()!=6)ExitProcess(100);
+#ifdef PRINT1413_SUBMIT
+    static const char message[]="M1413_PRINT_SUBMITTED_PASS\n";
+#else
     static const char message[]="M1413_PRINT_SPOOL_PASS\n";
+#endif
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(101);
     ExitProcess(0);
 }

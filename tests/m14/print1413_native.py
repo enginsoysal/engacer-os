@@ -1,4 +1,6 @@
 """Run native Winspool staging and rejection checks on an owned QEMU guest."""
+import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -6,8 +8,12 @@ from pathlib import Path
 import sys
 
 import replay7
+from print1413_endpoint import printer, sample_pdf
 
-REVISION = "stage13spool"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--submit", action="store_true", help="Send the fixture PDF to an owned loopback IPPS printer")
+submit = parser.parse_args().submit
+REVISION = "stage13ipps" if submit else "stage13spool"
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + REVISION.upper()),
     ("m14stage7", "m14" + REVISION),
@@ -35,7 +41,13 @@ def build(out):
         libraries.append(library_path)
     obj = out / "print1413.obj"
     exe = out / "print1413.exe"
-    command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
+    flags = []
+    if submit:
+        literal = ",".join(str(byte) for byte in sample_pdf())
+        (out / "sample1413.inc").write_text("static const unsigned char sample1413[]={" + literal + "};\n",
+                                         encoding="ascii")
+        flags = ["-DPRINT1413_SUBMIT", "-I", out]
+    command([tools["clang"], "--target=x86_64-pc-windows-msvc", *flags, "-O2", "-Wall", "-Wextra",
              "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
              ROOT / "tests/m14/print1413_probe.c", "-o", obj])
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console",
@@ -45,7 +57,7 @@ def build(out):
 
 def main():
     stage = ROOT / "build/m14-native" / REVISION
-    out = stage / "print-spool"
+    out = stage / ("print-submit" if submit else "print-spool")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     fixture = build(out)
@@ -57,7 +69,11 @@ def main():
     work, disk, _ = clone(ui, source, "m1413-print-spool")
 
     def boot(name):
-        guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+        extra = []
+        if submit and name == "print-spool":
+            extra = ["-netdev", "user,id=printnet", "-device",
+                     "e1000,id=printcard,netdev=printnet,mac=52:54:00:12:34:56"]
+        guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128, extra=extra)
         ui.s.normal_boot(guest)
         return guest
 
@@ -81,13 +97,17 @@ def main():
     finally:
         volume.close()
 
-    with boot("print-spool") as guest:
+    endpoint = printer(stage / "fixture", out) if submit else nullcontext([])
+    with endpoint as jobs, boot("print-spool") as guest:
+        if submit:
+            guest.wait("M7_DHCP_CONFIGURED", timeout=120)
         pointer = desktop(guest)
         task(guest, pointer, 12005)
         baseline_pages = f.stats(guest)[0]
         marker = len(guest.log())
         text = task(guest, pointer, 12100)
-        assert "M1413_PRINT_SPOOL_PASS" in text, text
+        expected = "M1413_PRINT_SUBMITTED_PASS" if submit else "M1413_PRINT_SPOOL_PASS"
+        assert expected in text, text
         retained_pages = f.stats(guest)[0] - baseline_pages
         assert retained_pages == 0
         (out / "caller-output.txt").write_text(text, encoding="utf-8")
@@ -95,8 +115,13 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
                   scope="Winspool staging, quota, abort, stale handle and teardown",
-                  rejected_cleartext_queue=True, rejected_non_pdf=True, print_submitted=False,
+                  rejected_cleartext_queue=True, rejected_non_pdf=True, print_submitted=submit,
                   retained_pages=retained_pages)
+    if submit:
+        assert len(jobs) == 1 and jobs[0]["tls"] == "TLSv1.2", jobs
+        assert (out / "received.pdf").read_bytes() == sample_pdf()
+        report["scope"] = "Native Windows Winspool submission to an owned loopback IPPS endpoint"
+        report["printer_job"] = jobs[0]
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
