@@ -27,13 +27,20 @@ def verify_move(guest, out):
     top = (height - 60 - window_height) // 2
     grab_x, grab_y = left + 220, top + 18
     dx, dy = 36, 24
+    # Dismiss the first-start overlay with its visible primary button.
+    welcome_x = width // 2 + 202
+    welcome_y = (height - 60) // 2 + 162
+    for buttons in (0, 1, 0):
+        display.socket.sendall(struct.pack("!BBHH", 5, buttons, welcome_x, welcome_y))
+        time.sleep(0.2)
     v.shot(guest, out, "before-drag")
     marker = len(guest.read())
     for buttons, x, y in ((0, grab_x, grab_y), (1, grab_x, grab_y),
+                          (1, grab_x + dx // 2, grab_y + dy // 2),
                           (1, grab_x + dx, grab_y + dy), (0, grab_x + dx, grab_y + dy)):
         display.socket.sendall(struct.pack("!BBHH", 5, buttons, x, y))
         time.sleep(0.3)
-    guest.wait("M9_DRAG_PROFILE", offset=marker)
+    guest.wait("M9_DRAG_PROFILE", offset=marker, timeout=15)
     profile = next(line for line in guest.read()[marker:].splitlines() if line.startswith("M9_DRAG_PROFILE"))
     match = re.search(r"fifo_copies=(0x[0-9a-f]+)", profile)
     assert match and int(match[1], 16) > 0, profile
