@@ -158,6 +158,15 @@ def main():
         pointer = desktop(guest)
         pointer.desktop(12001, True)
         task(guest, pointer, 12003)
+        if args.console_fix:
+            task(guest, pointer, 12006)
+            task(guest, pointer, 12007)
+    if args.console_fix:
+        documents = "/Users/Owner/Documents/"
+        original = ui.s.s.document(disk, documents + "EngineOS-Windows.txt")
+        extracted = ui.s.s.document(disk, documents + "EngineOS-Windows-Extracted/EngineOS-Windows.txt")
+        if not original or original != extracted:
+            raise AssertionError("Original 7-Zip did not round-trip the sample file")
     volume = StoppedDisk(disk, library())
     try:
         product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
@@ -260,6 +269,9 @@ def main():
                       cancelled_output_buffer_preserved=True,
                       registered_cancel_callback_taken_once=True,
                       successful_request_after_cancellation=True)
+        if args.console_fix:
+            report.update(unsupported_console_registration_returns_error=50,
+                          original_7zip_roundtrip_sha256=hashlib.sha256(original).hexdigest())
         if args.reference_hid:
             report.update(original_driver="hidclass.sys",
                           original_driver_rejected_before_driver_entry=True,
