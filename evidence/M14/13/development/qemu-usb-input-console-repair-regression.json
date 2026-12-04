@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "build_id": "15fdff067ba7e5e264b17fb9222321e6",
+  "iso_sha256": "dab751d05667dc9cb6d484aff11599c7f98f7292c713f342bc3e341bf116e23c",
+  "fixture_sha256": "51247b330cbf8f4f1afdaf4ea8996974cff7d1c8b5c2aa2c0c2d7306653288c8",
+  "control_chords": [
+    "C",
+    "H",
+    "I",
+    "J",
+    "BACKSPACE",
+    "TAB",
+    "ENTER"
+  ],
+  "retained_pages": 0,
+  "private_queue_while_control_physically_held": true,
+  "raw_input_keyboard_mouse_and_foreign_handle_rejection": true,
+  "raw_keyboard_packet_delivered": true,
+  "raw_mouse_delta": [
+    3,
+    -2
+  ],
+  "raw_mouse_middle_button_transitions": true,
+  "raw_mouse_wheel_delta": 120,
+  "app_ids": {
+    "7-Zip": "{23170F69-40C1-2702-2606-000001000000}",
+    "Notepad++": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+  },
+  "input_checks_by_phase": {
+    "app-a": {
+      "windows_transition_stack_pages": 4,
+      "retained_app_pages": 0
+    },
+    "app-b-before": {
+      "windows_transition_stack_pages": 0,
+      "retained_app_pages": 0
+    },
+    "app-b-after": {
+      "windows_transition_stack_pages": 0,
+      "retained_app_pages": 0
+    },
+    "app-b-reboot": {
+      "windows_transition_stack_pages": 4,
+      "retained_app_pages": 0
+    }
+  }
+}
