@@ -29,7 +29,8 @@ def build(out):
     exports = {"kernel32": ("WriteFile", "GetStdHandle", "ExitProcess")}
     if args.whp:
         exports["winhvplatform"] = ("WHvCreatePartition", "WHvSetPartitionProperty",
-                                    "WHvSetupPartition", "WHvDeletePartition")
+                                    "WHvSetupPartition", "WHvDeletePartition",
+                                    "WHvCreateVirtualProcessor", "WHvDeleteVirtualProcessor")
     elif args.gpu:
         exports["engacergpu"] = ("EngacerGpuCreateContext", "EngacerGpuClear",
                                 "EngacerGpuReadPixels", "EngacerGpuDeleteContext")
@@ -109,11 +110,12 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture).hexdigest())
     if args.whp:
-        nested = test("nested", "M1413_WHP_PARTITION_PASS", "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
+        nested = test("nested", "M1413_WHP_VCPU_LIFECYCLE_PASS", "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
         absent = test("absent", "M1413_WHP_NO_SVM_PASS", "max,svm=off,x2apic=off")
         assert nested == absent == 0, (nested, absent)
         report.update(setup_on_nested_svm=True, setup_rejected_without_svm=True,
-                      stale_handle_rejected=True, retained_pages=nested)
+                      stale_handle_rejected=True, vcpu_created_deleted_recreated=True,
+                      retained_pages=nested)
     elif args.gpu:
         retained = test("gpu", "M1413_GPU_PROCESS_ISOLATION_PASS")
         assert retained == 0, retained

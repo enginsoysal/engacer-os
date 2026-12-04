@@ -4,7 +4,7 @@
 
 typedef struct {
     uint64_t handle,storage;
-    unsigned processors;
+    unsigned processors,vcpu_created;
 } whp1413_partition;
 
 static whp1413_partition whp1413_partitions[SPACES142];
@@ -50,6 +50,18 @@ static int32_t whp1413_call(unsigned operation,uint64_t handle,uint64_t code,
         if(svm1413_unavailable())return not_supported;
         partition->storage=svm1413_partition_alloc();
         return partition->storage?0:out_of_memory;
+    case W8_WHP_CREATE_VP1413:
+    case W8_WHP_DELETE_VP1413: {
+        if(buffer||bytes||code>=partition->processors)return invalid_argument;
+        if(!partition->storage)return invalid_config;
+        unsigned creating=operation==W8_WHP_CREATE_VP1413;
+        if(creating==partition->vcpu_created)
+            return (int32_t)(creating?0x80370306u:0x80370307u);
+        uint64_t vmcb=partition->storage+SVM1413_VMCB*SVM1413_PAGE_BYTES;
+        memset((void *)(uintptr_t)vmcb,0,SVM1413_PAGE_BYTES);
+        partition->vcpu_created=creating;
+        return 0;
+    }
     case W8_WHP_DELETE1413:
         if(code||buffer||bytes)return invalid_argument;
         release_whp1413();

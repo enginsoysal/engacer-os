@@ -2148,6 +2148,12 @@ static int32_t MS f_WHvSetupPartition(HANDLE partition){
 static int32_t MS f_WHvDeletePartition(HANDLE partition){
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_DELETE1413,partition,0,0,0);
 }
+static int32_t MS f_WHvCreateVirtualProcessor(HANDLE partition,unsigned index,unsigned flags){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CREATE_VP1413,partition,index,flags,0);
+}
+static int32_t MS f_WHvDeleteVirtualProcessor(HANDLE partition,unsigned index){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_DELETE_VP1413,partition,index,0,0);
+}
 static int64_t gpu_api1413(unsigned operation,HANDLE context,uint64_t value){
  int64_t status=(int64_t)sys8(W8_SYS_GPU1413,operation,context,value,0,0);
  if(status<0)last8((unsigned)-status);
@@ -2187,6 +2193,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"WHvSetPartitionProperty"))return f_WHvSetPartitionProperty;
   if(equal8(name,"WHvSetupPartition"))return f_WHvSetupPartition;
   if(equal8(name,"WHvDeletePartition"))return f_WHvDeletePartition;
+  if(equal8(name,"WHvCreateVirtualProcessor"))return f_WHvCreateVirtualProcessor;
+  if(equal8(name,"WHvDeleteVirtualProcessor"))return f_WHvDeleteVirtualProcessor;
  }
  if(!case8(dll,"engacergpu.dll")&&name){
   if(equal8(name,"EngacerGpuCreateContext"))return f_EngacerGpuCreateContext;
