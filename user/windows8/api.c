@@ -2154,6 +2154,16 @@ static int32_t MS f_WHvCreateVirtualProcessor(HANDLE partition,unsigned index,un
 static int32_t MS f_WHvDeleteVirtualProcessor(HANDLE partition,unsigned index){
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_DELETE_VP1413,partition,index,0,0);
 }
+static int32_t MS f_WHvGetVirtualProcessorRegisters(HANDLE partition,unsigned index,
+ const uint32_t *names,unsigned count,whp1413_register_value *values){
+ whp1413_register_io io={(uintptr_t)names,(uintptr_t)values};
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_GET_REGS1413,partition,index,(uintptr_t)&io,count);
+}
+static int32_t MS f_WHvSetVirtualProcessorRegisters(HANDLE partition,unsigned index,
+ const uint32_t *names,unsigned count,const whp1413_register_value *values){
+ whp1413_register_io io={(uintptr_t)names,(uintptr_t)values};
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_SET_REGS1413,partition,index,(uintptr_t)&io,count);
+}
 static int64_t gpu_api1413(unsigned operation,HANDLE context,uint64_t value){
  int64_t status=(int64_t)sys8(W8_SYS_GPU1413,operation,context,value,0,0);
  if(status<0)last8((unsigned)-status);
@@ -2195,6 +2205,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"WHvDeletePartition"))return f_WHvDeletePartition;
   if(equal8(name,"WHvCreateVirtualProcessor"))return f_WHvCreateVirtualProcessor;
   if(equal8(name,"WHvDeleteVirtualProcessor"))return f_WHvDeleteVirtualProcessor;
+  if(equal8(name,"WHvGetVirtualProcessorRegisters"))return f_WHvGetVirtualProcessorRegisters;
+  if(equal8(name,"WHvSetVirtualProcessorRegisters"))return f_WHvSetVirtualProcessorRegisters;
  }
  if(!case8(dll,"engacergpu.dll")&&name){
   if(equal8(name,"EngacerGpuCreateContext"))return f_EngacerGpuCreateContext;

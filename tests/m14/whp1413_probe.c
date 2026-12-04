@@ -2,12 +2,15 @@
 #include <stdint.h>
 
 typedef uint64_t H;
+typedef struct { uint64_t low,high; } register_value;
 __declspec(dllimport) int32_t WHvCreatePartition(H *);
 __declspec(dllimport) int32_t WHvSetPartitionProperty(H,unsigned,const void *,unsigned);
 __declspec(dllimport) int32_t WHvSetupPartition(H);
 __declspec(dllimport) int32_t WHvDeletePartition(H);
 __declspec(dllimport) int32_t WHvCreateVirtualProcessor(H,unsigned,unsigned);
 __declspec(dllimport) int32_t WHvDeleteVirtualProcessor(H,unsigned);
+__declspec(dllimport) int32_t WHvGetVirtualProcessorRegisters(H,unsigned,const uint32_t *,unsigned,register_value *);
+__declspec(dllimport) int32_t WHvSetVirtualProcessorRegisters(H,unsigned,const uint32_t *,unsigned,const register_value *);
 __declspec(dllimport) int WriteFile(H,const void *,unsigned,unsigned *,void *);
 __declspec(dllimport) H GetStdHandle(unsigned);
 __declspec(dllimport) void ExitProcess(unsigned);
@@ -38,7 +41,20 @@ void entry(void){
              WHvCreateVirtualProcessor(partition,0,0)!=(int32_t)0x80370306u||
              WHvDeleteVirtualProcessor(partition,0)||
              WHvCreateVirtualProcessor(partition,0,0))ExitProcess(92);
-    static const char supported[]="M1413_WHP_VCPU_LIFECYCLE_PASS\n";
+    if(!setup){
+        uint32_t names[]={0,0x10,0x11};
+        register_value initial[]={{0x1413,0},{0x200,0},{0x202,0}},observed[3];
+        if(WHvSetVirtualProcessorRegisters(partition,0,names,3,initial)||
+           WHvGetVirtualProcessorRegisters(partition,0,names,3,observed))ExitProcess(93);
+        for(unsigned i=0;i<3;++i)
+            if(observed[i].low!=initial[i].low||observed[i].high)ExitProcess(94);
+        names[1]=0xffffffffu;
+        initial[0].low=0;
+        if(WHvSetVirtualProcessorRegisters(partition,0,names,3,initial)!=(int32_t)0x80370309u||
+           WHvGetVirtualProcessorRegisters(partition,0,names,1,observed)||observed[0].low!=0x1413)
+            ExitProcess(95);
+    }
+    static const char supported[]="M1413_WHP_VCPU_REGISTERS_PASS\n";
     static const char unsupported[]="M1413_WHP_NO_SVM_PASS\n";
     const char *message=setup?unsupported:supported;
     unsigned size=(setup?sizeof(unsupported):sizeof(supported))-1;

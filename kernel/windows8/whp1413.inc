@@ -16,6 +16,36 @@ static void release_whp1413(void){
     *partition=(whp1413_partition){0};
 }
 
+static int32_t whp1413_registers(const whp1413_partition *partition,unsigned write,
+                                 uint64_t request,uint64_t count){
+    whp1413_register_io io;
+    uint32_t names[WHP1413_REG_LIMIT];
+    whp1413_register_value values[WHP1413_REG_LIMIT]={0};
+    unsigned offsets[WHP1413_REG_LIMIT];
+    if(!partition->vcpu_created)return (int32_t)0x80370307u;
+    if(!count||count>WHP1413_REG_LIMIT||user8(request,&io,sizeof(io),0)||
+       user8(io.names,names,(unsigned)count*sizeof(*names),0))
+        return (int32_t)0x80070057u;
+    for(unsigned i=0;i<count;++i){
+        switch(names[i]){
+        case WHP1413_RAX:offsets[i]=0x5f8/8;break;
+        case WHP1413_RIP:offsets[i]=0x578/8;break;
+        case WHP1413_RFLAGS:offsets[i]=0x570/8;break;
+        default:return (int32_t)0x80370309u;
+        }
+    }
+    uint64_t *vmcb=(void *)(uintptr_t)(partition->storage+SVM1413_VMCB*SVM1413_PAGE_BYTES);
+    unsigned bytes=(unsigned)count*sizeof(*values);
+    if(write){
+        if(user8(io.values,values,bytes,0))return (int32_t)0x80070057u;
+        for(unsigned i=0;i<count;++i)vmcb[offsets[i]]=values[i].low;
+    }else{
+        for(unsigned i=0;i<count;++i)values[i].low=vmcb[offsets[i]];
+        if(user8(io.values,values,bytes,1))return (int32_t)0x80070057u;
+    }
+    return 0;
+}
+
 static int32_t whp1413_call(unsigned operation,uint64_t handle,uint64_t code,
                             uint64_t buffer,uint64_t bytes){
     const int32_t invalid_argument=(int32_t)0x80070057u;
@@ -59,9 +89,14 @@ static int32_t whp1413_call(unsigned operation,uint64_t handle,uint64_t code,
             return (int32_t)(creating?0x80370306u:0x80370307u);
         uint64_t vmcb=partition->storage+SVM1413_VMCB*SVM1413_PAGE_BYTES;
         memset((void *)(uintptr_t)vmcb,0,SVM1413_PAGE_BYTES);
+        if(creating)((uint64_t *)(uintptr_t)vmcb)[0x570/8]=2;
         partition->vcpu_created=creating;
         return 0;
     }
+    case W8_WHP_GET_REGS1413:
+    case W8_WHP_SET_REGS1413:
+        if(code>=partition->processors)return invalid_argument;
+        return whp1413_registers(partition,operation==W8_WHP_SET_REGS1413,buffer,bytes);
     case W8_WHP_DELETE1413:
         if(code||buffer||bytes)return invalid_argument;
         release_whp1413();
