@@ -2126,7 +2126,9 @@ static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
  char path[256];
  if(module||(sound?((flags&required)!=required||(flags&~allowed)):flags))return 0;
  if(sound&&!nativepath8(sound,path))return 0;
- return !sys8(W8_SYS_AUDIO1413,sound?(uint64_t)(uintptr_t)path:0,0,0,0,0);
+ int64_t status=(int64_t)sys8(W8_SYS_AUDIO1413,sound?(uint64_t)(uintptr_t)path:0,0,0,0,0);
+ if(status<0)last8((unsigned)-status);
+ return status==0;
 }
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){

@@ -1418,7 +1418,12 @@ static int64_t dispatch8(trap_frame*f){
   if(!a){audio74_release(input8.process_id);return 0;}
   if(string8(a,path,sizeof(path)))return -998;
   if(!path_content1410(path))return -5;
-  return audio74_play_owned(input8.process_id,path)?-170:0;
+  switch(audio74_play_owned(input8.process_id,path)){
+  case AUDIO74_STARTED:return 0;
+  case AUDIO74_BUSY:return -170;
+  case AUDIO74_BAD_SOURCE:return -13;
+  default:return -1117;
+  }
  case W8_SYS_DEPENDENCY1412:
   if(b==W8_DEPENDENCY_LIBRARY1412)return !c||d||e?-87:dependency_library1412(a,c,0);
   if(b==W8_DEPENDENCY_GRAPH_REVIEW1412)return c||d||e?-87:framework_graph_review1412(a);

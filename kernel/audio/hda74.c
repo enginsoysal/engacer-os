@@ -206,29 +206,34 @@ static unsigned start_output74(void){
     timer_claim142(AUDIO_TIMER_OWNER74,1);
     serial_text("M74_AUDIO_HDA_PLAYING dma_bytes=");serial_hex(info74.owned_bytes);serial_text("\n");return 0;
 }
-static unsigned play_output74(const char *path){
+static audio74_result play_output74(const char *path){
     info74.interrupts=0;
     const v6_entry *source=source74();
     if(!wave_ready74||!same_path74(path,path74)||!source||source->crc!=source_crc74||source->size!=source_size74){
-        if(wave74(path)){state74(AUDIO74_FAILED,"Choose a WAV file: PCM 16-bit, mono/stereo, 44.1 or 48 kHz, up to 64 MiB.");return 1;}}
+        if(wave74(path)){state74(AUDIO74_FAILED,"Choose a WAV file: PCM 16-bit, mono/stereo, 44.1 or 48 kHz, up to 64 MiB.");return AUDIO74_BAD_SOURCE;}}
     data_read74=0;info74.frames=0;
-    return start_output74();
+    return start_output74()?AUDIO74_DEVICE_ERROR:AUDIO74_STARTED;
 }
 unsigned audio74_play(const char *path){
     if(owner74)return 1;
     stop_output74();
-    return quarantine74?1:play_output74(path);
+    return quarantine74||play_output74(path)!=AUDIO74_STARTED;
 }
-unsigned audio74_play_owned(uint64_t owner,const char *path){
-    if(!owner||(owner74&&owner74!=owner)||(!owner74&&hda74)||quarantine74)return 1;
+audio74_result audio74_play_owned(uint64_t owner,const char *path){
+    if(quarantine74)return AUDIO74_DEVICE_ERROR;
+    if(!owner||(owner74&&owner74!=owner)||(!owner74&&hda74))return AUDIO74_BUSY;
     stop_output74();
-    if(quarantine74)return 1;
+    if(quarantine74)return AUDIO74_DEVICE_ERROR;
     desktop_volume74=info74.volume;
     info74.volume=100;
     owner74=owner;
-    unsigned failed=play_output74(path);
-    if(failed&&owner74)stop_output74();
-    return failed;
+    audio74_result result=play_output74(path);
+    if(result!=AUDIO74_STARTED&&owner74){
+        const char *message=info74.message;
+        stop_output74();
+        if(!quarantine74)state74(AUDIO74_FAILED,message);
+    }
+    return result;
 }
 void audio74_pause(void){if(owner74||!hda74)return;if(info74.state==AUDIO74_PLAYING){w8_74(sd74,r8_74(sd74)&~2u);timer_claim142(AUDIO_TIMER_OWNER74,0);state74(AUDIO74_PAUSED,"Playback paused.");}
     else if(info74.state==AUDIO74_PAUSED){last_pump74=m3_clock_ticks();w8_74(sd74,r8_74(sd74)|2);timer_claim142(AUDIO_TIMER_OWNER74,1);state74(AUDIO74_PLAYING,"Playing PCM audio through the HDA device.");}}
