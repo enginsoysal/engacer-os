@@ -11,6 +11,11 @@ __declspec(dllimport) int32_t WHvCreateVirtualProcessor(H,unsigned,unsigned);
 __declspec(dllimport) int32_t WHvDeleteVirtualProcessor(H,unsigned);
 __declspec(dllimport) int32_t WHvGetVirtualProcessorRegisters(H,unsigned,const uint32_t *,unsigned,register_value *);
 __declspec(dllimport) int32_t WHvSetVirtualProcessorRegisters(H,unsigned,const uint32_t *,unsigned,const register_value *);
+__declspec(dllimport) int32_t WHvMapGpaRange(H,void *,uint64_t,uint64_t,unsigned);
+__declspec(dllimport) int32_t WHvUnmapGpaRange(H,uint64_t,uint64_t);
+__declspec(dllimport) void *VirtualAlloc(void *,uint64_t,unsigned,unsigned);
+__declspec(dllimport) int VirtualFree(void *,uint64_t,unsigned);
+__declspec(dllimport) int VirtualProtect(void *,uint64_t,unsigned,unsigned *);
 __declspec(dllimport) int WriteFile(H,const void *,unsigned,unsigned *,void *);
 __declspec(dllimport) H GetStdHandle(unsigned);
 __declspec(dllimport) void ExitProcess(unsigned);
@@ -54,7 +59,24 @@ void entry(void){
            WHvGetVirtualProcessorRegisters(partition,0,names,1,observed)||observed[0].low!=0x1413)
             ExitProcess(95);
     }
-    static const char supported[]="M1413_WHP_VCPU_REGISTERS_PASS\n";
+    if(!setup){
+        volatile unsigned char *pages=VirtualAlloc(0,8192,0x3000,4);
+        unsigned previous=0;
+        if(!pages)ExitProcess(96);
+        pages[0]=0x13;
+        pages[4096]=0x14;
+        if(WHvMapGpaRange(stale,(void *)pages,0,4096,1)!=(int32_t)0x80070006u||
+           WHvMapGpaRange(partition,(void *)pages,0,8192,5)!=(int32_t)0x80070057u||
+           WHvMapGpaRange(partition,(void *)pages,0,8192,3)||
+           VirtualProtect((void *)pages,4096,2,&previous))ExitProcess(97);
+        if(WHvUnmapGpaRange(partition,4096,8192)!=(int32_t)0x80370305u||
+           WHvUnmapGpaRange(partition,4096,4096)||
+           WHvMapGpaRange(partition,(void *)pages,4096,4096,1)||
+           !VirtualFree((void *)pages,0,0x8000)||
+           WHvUnmapGpaRange(partition,0,8192)!=(int32_t)0x80370305u||
+           WHvUnmapGpaRange(partition,4096,4096)!=(int32_t)0x80370305u)ExitProcess(98);
+    }
+    static const char supported[]="M1413_WHP_GPA_PASS\n";
     static const char unsupported[]="M1413_WHP_NO_SVM_PASS\n";
     const char *message=setup?unsupported:supported;
     unsigned size=(setup?sizeof(unsupported):sizeof(supported))-1;

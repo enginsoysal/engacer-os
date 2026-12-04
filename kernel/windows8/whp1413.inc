@@ -10,6 +10,62 @@ typedef struct {
 static whp1413_partition whp1413_partitions[SPACES142];
 static uint64_t whp1413_next_handle=UINT64_C(0x1413000000000000);
 
+enum { WHP1413_GPA_PAGES=512, WHP1413_GPA_BYTES=WHP1413_GPA_PAGES*SVM1413_PAGE_BYTES };
+#define WHP1413_PAGE_ADDRESS UINT64_C(0x000ffffffffff000)
+
+static uint64_t *whp1413_gpa_table(const whp1413_partition *partition){
+    return (void *)(uintptr_t)(partition->storage+SVM1413_PT*SVM1413_PAGE_BYTES);
+}
+
+static unsigned whp1413_page_mapped(uint64_t physical){
+    const whp1413_partition *partition=whp1413_partitions+active_space142;
+    if(!partition->storage||!physical)return 0;
+    const uint64_t *table=whp1413_gpa_table(partition);
+    for(unsigned i=0;i<WHP1413_GPA_PAGES;++i)
+        if((table[i]&WHP1413_PAGE_ADDRESS)==physical)return 1;
+    return 0;
+}
+
+static void whp1413_release_page(uint64_t physical){
+    const whp1413_partition *partition=whp1413_partitions+active_space142;
+    if(!partition->storage)return;
+    uint64_t *table=whp1413_gpa_table(partition);
+    for(unsigned i=0;i<WHP1413_GPA_PAGES;++i)
+        if((table[i]&WHP1413_PAGE_ADDRESS)==physical)table[i]=0;
+}
+
+static int32_t whp1413_gpa(const whp1413_partition *partition,unsigned map,
+                           uint64_t guest,uint64_t request,uint64_t bytes){
+    const int32_t invalid_argument=(int32_t)0x80070057u;
+    if(!partition->storage)return (int32_t)0x80370304u;
+    if(!bytes||guest>=WHP1413_GPA_BYTES||bytes>WHP1413_GPA_BYTES-guest||
+       (guest|bytes)&(SVM1413_PAGE_BYTES-1))return invalid_argument;
+    uint64_t *table=whp1413_gpa_table(partition)+guest/SVM1413_PAGE_BYTES;
+    unsigned pages=(unsigned)(bytes/SVM1413_PAGE_BYTES);
+    if(!map){
+        if(request)return invalid_argument;
+        for(unsigned i=0;i<pages;++i)if(!table[i])return (int32_t)0x80370305u;
+        memset(table,0,pages*sizeof(*table));
+        return 0;
+    }
+    whp1413_gpa_map input;
+    if(user8(request,&input,sizeof(input),0)||(input.source&(SVM1413_PAGE_BYTES-1))||
+       !user_range8(input.source,bytes)||!(input.flags&1)||(input.flags&~UINT64_C(7)))
+        return invalid_argument;
+    for(unsigned i=0;i<pages;++i){
+        uint64_t *pte=pte8(input.source+(uint64_t)i*SVM1413_PAGE_BYTES,0);
+        if(!pte||(*pte&5)!=5||(*pte&(MAP_SHARED146|WRITE_WATCH1411))||
+           ((input.flags&2)&&!(*pte&2))||((input.flags&4)&&(*pte&NX)))
+            return invalid_argument;
+    }
+    uint64_t flags=0x65|(input.flags&2)|((input.flags&4)?0:NX);
+    for(unsigned i=0;i<pages;++i){
+        uint64_t *pte=pte8(input.source+(uint64_t)i*SVM1413_PAGE_BYTES,0);
+        table[i]=(*pte&WHP1413_PAGE_ADDRESS)|flags;
+    }
+    return 0;
+}
+
 static void release_whp1413(void){
     whp1413_partition *partition=whp1413_partitions+active_space142;
     svm1413_partition_free(partition->storage);
@@ -97,6 +153,9 @@ static int32_t whp1413_call(unsigned operation,uint64_t handle,uint64_t code,
     case W8_WHP_SET_REGS1413:
         if(code>=partition->processors)return invalid_argument;
         return whp1413_registers(partition,operation==W8_WHP_SET_REGS1413,buffer,bytes);
+    case W8_WHP_MAP_GPA1413:
+    case W8_WHP_UNMAP_GPA1413:
+        return whp1413_gpa(partition,operation==W8_WHP_MAP_GPA1413,code,buffer,bytes);
     case W8_WHP_DELETE1413:
         if(code||buffer||bytes)return invalid_argument;
         release_whp1413();

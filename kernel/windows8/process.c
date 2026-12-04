@@ -22,6 +22,7 @@ static unsigned exe_hash_file148(const char*,uint64_t,const char*);
 extern void *memmove(void*,const void*,size_t);
 #define NX (UINT64_C(1)<<63)
 #define RESERVED141 UINT64_C(0x200)
+#include <engine/winmap146.h>
 #define WRITE_WATCH1411 UINT64_C(0x800)
 #define PAGE_DIRTY1411 UINT64_C(0x40)
 #define PAGE_LOCKED1411 (UINT64_C(1)<<52)
@@ -947,7 +948,11 @@ static void registry_bundle_removed1410(const char *path){
 #include "exe-broker148.inc"
 #include "migration1410.inc"
 #endif
-static void free_owned8(uint64_t page){for(unsigned i=0;i<count8;++i)if(owned8[i]==page){owned8[i]=owned8[--count8];page_free(page);return;}}
+static void free_owned8(uint64_t page){
+#ifdef ENGINE_M14
+ whp1413_release_page(page);
+#endif
+ for(unsigned i=0;i<count8;++i)if(owned8[i]==page){owned8[i]=owned8[--count8];page_free(page);return;}}
 #include "exception142.inc"
 #ifdef ENGINE_M14
 #include "thread-context1411.inc"
@@ -1492,6 +1497,7 @@ static int64_t dispatch8(trap_frame*f){
   unsigned old=0;
   for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141))||(*p&PAGE_UNCOMMITTED1411))return -487;
 #ifdef ENGINE_M14
+ if(whp1413_page_mapped(*p&WHP1413_PAGE_ADDRESS))return -5;
  if((*p&MAP_SHARED146)&&(image_write||!mapping_protect146(at,(unsigned)c)))return -5;
 #endif
  if(image_write&&(!(*p&1)||(*p&2)))return -50;
@@ -1571,6 +1577,7 @@ static int64_t dispatch8(trap_frame*f){
   if(f->rax==W8_SYS_PROTECT&&c!=1&&c!=3&&c!=5)return -1;
   for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141)))return -1;
 #ifdef ENGINE_M14
+ if(f->rax==W8_SYS_PROTECT&&whp1413_page_mapped(*p&WHP1413_PAGE_ADDRESS))return -1;
  if((*p&MAP_SHARED146)&&(f->rax==W8_SYS_UNMAP||!mapping_protect146(at,(unsigned)c)))return -1;
 #endif
  }

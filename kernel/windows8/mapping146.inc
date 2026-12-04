@@ -11,7 +11,6 @@
 #define MAP_VIEWS146 16u
 #define MAP_EXECUTE_READ1411 0x20u
 #define MAP_VIEW_EXECUTE1411 0x20u
-#define MAP_SHARED146 UINT64_C(0x400)
 typedef struct {
  uint64_t bytes,pages[MAP_PAGES146];
  unsigned refs,protection,image,file_backed;
