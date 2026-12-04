@@ -12,9 +12,12 @@ static unsigned fifo9_limit;
 static unsigned cursor9_visible,cursor9_x,cursor9_y,cursor9_w,cursor9_h;
 static unsigned dirty9_left,dirty9_top,dirty9_right,dirty9_bottom,dirty9_active;
 static unsigned batch9;
+static unsigned copied9_left,copied9_top,copied9_right,copied9_bottom,copied9_active;
 static void graphics9_dirty(unsigned x,unsigned y,unsigned w,unsigned h){
  if(!shadow9||!w||!h||x>=screen->framebuffer_width||y>=screen->framebuffer_height)return;
  if(w>screen->framebuffer_width-x)w=screen->framebuffer_width-x;if(h>screen->framebuffer_height-y)h=screen->framebuffer_height-y;
+ if(copied9_active&&x<copied9_right&&y<copied9_bottom&&x+w>copied9_left&&y+h>copied9_top)
+  copied9_active=0;
  if(!dirty9_active){dirty9_left=x;dirty9_top=y;dirty9_right=x+w;dirty9_bottom=y+h;dirty9_active=1;}
  else{if(x<dirty9_left)dirty9_left=x;if(y<dirty9_top)dirty9_top=y;if(x+w>dirty9_right)dirty9_right=x+w;if(y+h>dirty9_bottom)dirty9_bottom=y+h;}
 }
@@ -113,7 +116,23 @@ void graphics9_hide_cursor(void){
 }
 void graphics9_flush(void){
  if(batch9)return;
- if(dirty9_active){dirty9_active=0;graphics9_present(dirty9_left,dirty9_top,dirty9_right-dirty9_left,dirty9_bottom-dirty9_top);}
+ unsigned copied=copied9_active;
+ copied9_active=0;
+ if(!dirty9_active)return;
+ dirty9_active=0;
+ unsigned x=dirty9_left,y=dirty9_top,r=dirty9_right,b=dirty9_bottom;
+ unsigned left=x>copied9_left?x:copied9_left,top=y>copied9_top?y:copied9_top;
+ unsigned right=r<copied9_right?r:copied9_right,bottom=b<copied9_bottom?b:copied9_bottom;
+ if(!copied||!fifo9||left>=right||top>=bottom){
+  graphics9_present(x,y,r-x,b-y);
+  return;
+ }
+ /* Present only the strips outside pixels already copied by the device. */
+ graphics9_present(x,y,r-x,top-y);
+ graphics9_present(x,bottom,r-x,b-bottom);
+ graphics9_present(x,top,left-x,bottom-top);
+ graphics9_present(right,top,r-right,bottom-top);
+ graphics9.fifo_upload_elided_pixels+=(uint64_t)(right-left)*(bottom-top);
 }
 void graphics9_begin_batch(void){graphics9_hide_cursor();++batch9;}
 void graphics9_end_batch(void){if(batch9&&!--batch9)graphics9_flush();}
@@ -195,7 +214,13 @@ unsigned graphics9_move(unsigned sx,unsigned sy,unsigned dx,unsigned dy,unsigned
  if(fifo9&&!dirty9_active&&(graphics9.capabilities&2)){
   uint32_t words[]={3,sx,sy,dx,dy,w,h};
   copied=svga9_command(words,7);
-  if(copied)++graphics9.fifo_copies;
+  if(copied){
+   ++graphics9.fifo_copies;
+   if(batch9){
+    copied9_left=dx;copied9_top=dy;copied9_right=dx+w;copied9_bottom=dy+h;
+    copied9_active=1;
+   }
+  }
  }
  if(!copied){
   if(batch9)graphics9_dirty(dx,dy,w,h);
