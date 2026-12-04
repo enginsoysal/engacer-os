@@ -1,4 +1,5 @@
 """Verify the fixed guest payload on the native Engacer SVM entry path."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -6,7 +7,10 @@ import sys
 
 import replay7
 
-revision = "stage13svm"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--image-revision", default="stage13svm",
+                    choices=("stage13svm", "stage13svmfault"))
+revision = parser.parse_args().image_revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -48,6 +52,8 @@ def main():
                 if label == "nested":
                     assert "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a" in log, log
                     assert b"SVM guest ran, returned the expected result" in terminal, terminal
+                    if revision == "stage13svmfault":
+                        assert "M1413_SVM_MEMORY_TEST exit=0x0000000000000400 address=0x0000000000001000" in log, log
                 else:
                     assert "M1413_SVM_TEST" not in log
                     assert b"AMD SVM is unavailable." in terminal or b"AMD SVM CPUID leaves are unavailable." in terminal, terminal
@@ -58,6 +64,8 @@ def main():
                 (out / (label + ".log")).write_text(guest.log()[marker:], encoding="utf-8")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   guest_ax=0x141A, guest_exit="HLT", cpu_profiles=results)
+    if revision == "stage13svmfault":
+        report["nested_page_fault"] = {"unmapped_read_address": 4096, "exit_code": 0x400}
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
