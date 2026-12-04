@@ -1,4 +1,4 @@
-"""Verify the VirGL control queue and exact render readback in QEMU."""
+"""Verify exact VirGL render or compute readback in QEMU."""
 import argparse
 import json
 import os
@@ -9,13 +9,20 @@ import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--image-revision", default="stage13virgl",
-                    choices=("stage13virgl", "stage13virglab"))
+                    choices=("stage13virgl", "stage13virglab", "stage13compute"))
 revision = parser.parse_args().image_revision
 paired = revision == "stage13virglab"
-render_marker = ("M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences=7" if paired else
-                 "M1413_VIRGL_RENDER pixels=16 bgra=0xffff0000 fences=2")
-terminal_marker = (b"VirtIO GPU verified both contexts and independent teardown." if paired else
-                   b"VirtIO GPU rendered and returned 16 verified pixels.")
+compute = revision == "stage13compute"
+if compute:
+    command = "gpu compute"
+    expected_marker = "M1413_VIRGL_COMPUTE words=4 values=5140,5141,5142,5143 fences=3"
+    terminal_marker = b"VirtIO GPU verified four compute results."
+else:
+    command = "gpu selftest"
+    expected_marker = ("M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences=7" if paired else
+                       "M1413_VIRGL_RENDER pixels=16 bgra=0xffff0000 fences=2")
+    terminal_marker = (b"VirtIO GPU verified both contexts and independent teardown." if paired else
+                       b"VirtIO GPU rendered and returned 16 verified pixels.")
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -50,16 +57,16 @@ def main():
             pages_before = f.stats(guest)[0]
             marker = len(guest.log())
             try:
-                c.type_text(guest, "gpu selftest")
+                c.type_text(guest, command)
                 c.key(guest, "ret")
                 pointer.drain()
                 terminal = bytes(t.app_view(guest).text)
                 log = guest.log()[marker:]
                 if label == "virgl":
-                    assert render_marker in log, log
+                    assert expected_marker in log, log
                     assert terminal_marker in terminal, terminal
                 else:
-                    assert render_marker not in log
+                    assert expected_marker not in log
                     assert b"No secondary VirtIO GPU was found." in terminal, terminal
                 retained = f.stats(guest)[0] - pages_before
                 assert retained == 0, retained
@@ -68,7 +75,9 @@ def main():
                 (out / (label + ".log")).write_text(guest.log()[marker:], encoding="utf-8")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   device=gpu, display="egl-headless with separate console VGA", profiles=results)
-    if paired:
+    if compute:
+        report.update(compute_invocations=4, readback_uint32=[5140, 5141, 5142, 5143], device_fences=3)
+    elif paired:
         report.update(readback_pixels=48, expected_bgra=["0xffff0000", "0xff00ff00"],
                       device_fences=7, retained_second_context_after_first_teardown=True)
     else:
