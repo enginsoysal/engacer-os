@@ -1,4 +1,5 @@
-"""Verify DeviceIoControl through a protected Windows x64 process in QEMU."""
+"""Verify Windows x64 file control or WHP partition operations in QEMU."""
+import argparse
 import hashlib
 import json
 import os
@@ -7,11 +8,14 @@ import sys
 
 import replay7
 
-revision = "stage13fsctl"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--whp", action="store_true", help="Run the WHP partition test")
+args = parser.parse_args()
+revision = "stage13whp" if args.whp else "stage13fsctl"
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
-from window144_native import ROOT, StoppedDisk, c, clone, library, t, task, ui
+from window144_native import ROOT, StoppedDisk, c, clone, f, library, t, task, ui
 
 sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
@@ -19,23 +23,32 @@ from m1 import command, pinned_tools
 
 def build(out):
     tools = pinned_tools()
-    definition, library_path = out / "kernel32.def", out / "kernel32.lib"
-    obj, exe = out / "file-control.obj", out / "file-control.exe"
-    exports = ("CreateFileW", "DeviceIoControl", "WriteFile", "CloseHandle",
-               "GetLastError", "GetStdHandle", "ExitProcess")
-    definition.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(exports) + "\n", encoding="ascii")
-    command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(library_path)])
+    obj, exe = out / "probe.obj", out / "probe.exe"
+    exports = {"kernel32": ("WriteFile", "GetStdHandle", "ExitProcess")}
+    if args.whp:
+        exports["winhvplatform"] = ("WHvCreatePartition", "WHvSetPartitionProperty",
+                                    "WHvSetupPartition", "WHvDeletePartition")
+    else:
+        exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError")
+    libraries = []
+    for dll, names in exports.items():
+        definition, library_path = out / (dll + ".def"), out / (dll + ".lib")
+        definition.write_text(f"LIBRARY {dll}.dll\nEXPORTS\n" + "\n".join(names) + "\n", encoding="ascii")
+        command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
+                 "/out:" + str(library_path)])
+        libraries.append(library_path)
+    probe = "whp1413_probe.c" if args.whp else "file_control1413_probe.c"
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
              "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
-             ROOT / "tests/m14/file_control1413_probe.c", "-o", obj])
+             ROOT / "tests/m14" / probe, "-o", obj])
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/entry:entry",
-             "/dynamicbase", "/fixed:no", "/out:" + str(exe), obj, library_path])
+             "/dynamicbase", "/fixed:no", "/out:" + str(exe), obj, *libraries])
     return exe.read_bytes()
 
 
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / "file-control"
+    out = stage / ("whp" if args.whp else "file-control")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     fixture = build(out)
@@ -46,8 +59,9 @@ def main():
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-file-control")
 
-    def boot(name):
-        guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+    def boot(name, cpu=None):
+        extra = ["-cpu", cpu] if cpu else []
+        guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128, extra=extra)
         ui.s.normal_boot(guest)
         return guest
 
@@ -68,19 +82,31 @@ def main():
         volume.put("/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe", fixture)
     finally:
         volume.close()
-    with boot("file-control") as guest:
-        pointer = desktop(guest)
-        task(guest, pointer, 12005)
-        marker = len(guest.log())
-        try:
-            output = task(guest, pointer, 12100)
-        finally:
-            (out / "serial.log").write_text(guest.log()[marker:], encoding="utf-8")
-        assert "M1413_FILE_CONTROL_PASS" in output, output
+    def test(name, expected, cpu=None):
+        with boot(name, cpu) as guest:
+            pointer = desktop(guest)
+            task(guest, pointer, 12005)
+            pages_before = f.stats(guest)[0]
+            marker = len(guest.log())
+            try:
+                output = task(guest, pointer, 12100)
+            finally:
+                (out / (name + "-serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
+            assert expected in output, output
+            return f.stats(guest)[0] - pages_before
+
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
-                  fixture_sha256=hashlib.sha256(fixture).hexdigest(),
-                  expected_range=[75, 25], eof_empty=True, rejected_write_only=True,
-                  rejected_short_buffer=True, rejected_overflow=True, rejected_closed_handle=True)
+                  fixture_sha256=hashlib.sha256(fixture).hexdigest())
+    if args.whp:
+        nested = test("nested", "M1413_WHP_PARTITION_PASS", "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
+        absent = test("absent", "M1413_WHP_NO_SVM_PASS", "max,svm=off,x2apic=off")
+        assert nested == absent == 0, (nested, absent)
+        report.update(setup_on_nested_svm=True, setup_rejected_without_svm=True,
+                      stale_handle_rejected=True, retained_pages=nested)
+    else:
+        test("file-control", "M1413_FILE_CONTROL_PASS")
+        report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,
+                      rejected_short_buffer=True, rejected_overflow=True, rejected_closed_handle=True)
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
