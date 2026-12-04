@@ -7,14 +7,14 @@ sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
 
 
-def build(out):
+def build(out, check_status=False):
     out.mkdir(parents=True, exist_ok=True)
     tools = pinned_tools()
     paths = []
     exports = {
         "winmm": ("PlaySoundW",),
         "kernel32": ("Sleep", "ExitProcess", "GetStdHandle", "WriteFile", "GetCommandLineW",
-                     "CreateProcessW", "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle"),
+                     "CreateProcessW", "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle", "GetLastError"),
     }
     for dll, names in exports.items():
         definition = out / (dll + ".def")
@@ -25,7 +25,8 @@ def build(out):
         paths.append(library)
     obj = out / "audio1413.obj"
     exe = out / "audio1413.exe"
-    command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
+    defines = ["-DCHECK_AUDIO_STATUS1413"] if check_status else []
+    command([tools["clang"], *defines, "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
              "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
              ROOT / "tests/m14/audio1413_probe.c", "-o", obj])
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console",

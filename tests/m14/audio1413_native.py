@@ -13,7 +13,7 @@ import replay7
 from audio1413_build import build
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--image-revision", default="stage13", choices=("stage13", "stage13watch"))
+parser.add_argument("--image-revision", default="stage13", choices=("stage13", "stage13watch", "stage13status"))
 revision = parser.parse_args().image_revision
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
@@ -28,7 +28,7 @@ def main():
     out = stage / "audio"
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
-    fixture = build(out / "fixture")
+    fixture = build(out / "fixture", check_status=revision == "stage13status")
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]

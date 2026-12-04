@@ -14,6 +14,8 @@ __declspec(dllimport) unsigned WaitForSingleObject(uint64_t,unsigned);
 __declspec(dllimport) int GetExitCodeProcess(uint64_t,unsigned *);
 __declspec(dllimport) int CloseHandle(uint64_t);
 
+__declspec(dllimport) unsigned GetLastError(void);
+
 void entry(void);
 void *volatile relocation1413=&entry;
 
@@ -27,10 +29,17 @@ void entry(void){
     while(line[length])++length;
     if(length&&line[length-1]=='!'){
         if(!PlaySoundW(0,0,0))ExitProcess(76);
-        ExitProcess(PlaySoundW(tone,0,flags)?77:0);
+        if(PlaySoundW(tone,0,flags))ExitProcess(77);
+#ifdef CHECK_AUDIO_STATUS1413
+        if(GetLastError()!=170)ExitProcess(81);
+#endif
+        ExitProcess(0);
     }
     if(PlaySoundW(tone,0,filename))ExitProcess(71);
     if(PlaySoundW(missing,0,flags))ExitProcess(72);
+#ifdef CHECK_AUDIO_STATUS1413
+    if(GetLastError()!=13)ExitProcess(82);
+#endif
     if(!PlaySoundW(tone,0,flags))ExitProcess(73);
     uint64_t startup[13]={104};
     struct {uint64_t process,thread;uint32_t pid,tid;} child={0};
