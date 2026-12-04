@@ -329,10 +329,20 @@ static unsigned mass_configure(device *d,unsigned in,unsigned out,unsigned in_pa
     for(unsigned i=0;i<2;++i){unsigned endpoint=i?d->out_endpoint:d->endpoint,packet=i?out_packet:in_packet;uint32_t *ep=context(d->input,endpoint+1);ring *r=i?&d->bulk_out:&d->interrupt;ep[1]=(packet<<16)|((i?2u:6u)<<3)|(3u<<1);ep[2]=(uint32_t)(uintptr_t)r->base|1;ep[4]=1024;}
     return command(d->input,(12u<<10)|(d->slot<<24));
 }
+static unsigned usb_root_present(const device *d){
+    return d->port&&d->port<=port_count&&(op[0x100+(d->port-1)*4]&1);
+}
 static unsigned bulk_endpoint(device *d,ring *r,unsigned endpoint,uint64_t address,unsigned length,unsigned allow_short,unsigned *actual){
-    uint64_t flags;__asm__ volatile("pushfq;popq %0;cli":"=r"(flags)::"memory");transfer_done=0;transfer_remaining=0;transfer_wait=push(r,address,length,(1u<<10)|(1u<<5)|(1u<<2));bulk_waiting=1;
+    uint64_t flags;__asm__ volatile("pushfq;popq %0;cli":"=r"(flags)::"memory");
+    if(!usb_root_present(d)){if(flags&512)__asm__ volatile("sti":::"memory");return B_ABSENT;}
+    transfer_done=0;transfer_remaining=0;transfer_wait=push(r,address,length,(1u<<10)|(1u<<5)|(1u<<2));bulk_waiting=1;
     uint8_t mask=in8(0x21);out8(0x21,mask&~1u);__asm__ volatile("mfence":::"memory");doorbell[d->slot]=endpoint;uint64_t end=m3_clock_ticks()+200;unsigned spins=0,status=B_OK;
-    while(!transfer_done){if(m3_clock_ticks()>=end||++spins==10000000){status=B_TIMEOUT;break;}if(active){++d->wait_halts;__asm__ volatile("sti;hlt;cli":::"memory");}else{consume();__asm__ volatile("pause");}}
+    while(!transfer_done&&usb_root_present(d)){if(m3_clock_ticks()>=end||++spins==10000000){status=B_TIMEOUT;break;}if(active){++d->wait_halts;__asm__ volatile("sti;hlt;cli":::"memory");}else{consume();__asm__ volatile("pause");}}
+    if(!usb_root_present(d)){
+        /* The desktop still owns Disable Slot and DMA reclamation. */
+        status=B_ABSENT;
+        serial_text("M1413_USB_TRANSFER_DISCONNECTED\n");
+    }
     if(!status&&((transfer_done!=1&&transfer_done!=13)||transfer_remaining>length||(!allow_short&&transfer_remaining)))status=B_IO;if(status){serial_text("M45_USB_TRANSFER_ERROR completion=");serial_hex(transfer_done);serial_text(" remaining=");serial_hex(transfer_remaining);serial_text(" expected_bytes=");serial_hex(length);serial_text(" endpoint=");serial_hex(endpoint);serial_text("\n");}transfer_wait=0;bulk_waiting=0;out8(0x21,mask);if(flags&512)__asm__ volatile("sti":::"memory");if(!status&&actual)*actual=length-transfer_remaining;return status;
 }
 static unsigned bulk(device *d,unsigned input,uint64_t address,unsigned length){return bulk_endpoint(d,input?&d->interrupt:&d->bulk_out,input?d->endpoint:d->out_endpoint,address,length,0,0);}
@@ -357,7 +367,7 @@ static unsigned mass_io10(unsigned token,uint64_t lba,void*buffer,unsigned bytes
 static unsigned mass_flush10(unsigned token){device*d=mass_current10(token);if(!d)return B_ABSENT;uint8_t cdb[10]={0x35};return scsi_retry(d,cdb,10,0);}
 #endif
 static unsigned scsi_retry(device *d,const uint8_t *cdb,unsigned cdb_bytes,unsigned length){
-    for(unsigned attempt=0;attempt<3;++attempt){unsigned status=scsi(d,cdb,cdb_bytes,length);if(status!=B_ABSENT)return status;uint8_t sense[6]={3,0,0,0,18,0};if(scsi(d,sense,6,18))return B_IO;const uint8_t *data=(void*)(uintptr_t)d->data;unsigned response=data[0]&127,key=response==0x70||response==0x71?data[2]&15:response==0x72||response==0x73?data[1]&15:255;serial_text("M45_USB_SCSI_SENSE key=");serial_hex(key);serial_text("\n");if(key!=6)return B_IO;}
+    for(unsigned attempt=0;attempt<3;++attempt){unsigned status=scsi(d,cdb,cdb_bytes,length);if(status!=B_ABSENT||d->dead)return status;uint8_t sense[6]={3,0,0,0,18,0};if(scsi(d,sense,6,18))return B_IO;const uint8_t *data=(void*)(uintptr_t)d->data;unsigned response=data[0]&127,key=response==0x70||response==0x71?data[2]&15:response==0x72||response==0x73?data[1]&15:255;serial_text("M45_USB_SCSI_SENSE key=");serial_hex(key);serial_text("\n");if(key!=6)return B_IO;}
     return B_IO;
 }
 static unsigned mass_read(unsigned context_index,uint64_t lba,void *buffer){
