@@ -186,7 +186,8 @@ static int32_t whp1413_run_vcpu(whp1413_partition *partition,uint64_t buffer,uin
         unsigned width=(info>>4)&7;
         if(width!=1&&width!=2&&width!=4)return (int32_t)0x80370308u;
         uint64_t next=vmcb->qwords[0x80/8];
-        if(next>rip&&next-rip<=15)exit.instruction_length=(uint8_t)(next-rip);
+        uint64_t intercepted_rip=vmcb->qwords[SVM1413_RIP_SLOT];
+        if(next>intercepted_rip&&next-intercepted_rip<=15)exit.instruction_length=(uint8_t)(next-intercepted_rip);
         const uint64_t *gprs=(const void *)(uintptr_t)
             (partition->storage+SVM1413_GPRS*SVM1413_PAGE_BYTES);
         exit.reason=2;

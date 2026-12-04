@@ -39,6 +39,19 @@ static unsigned cancel_vcpu(void *parameter){
 }
 
 #ifdef WHP_LONG_MODE1413
+static void io_mismatch(unsigned code,int32_t status,const uint64_t *result){
+    const uint64_t words[]={ (uint32_t)status,result[0],result[1],result[4],
+                             result[8],result[9],result[10] };
+    static const char digits[]="0123456789abcdef";
+    char line[sizeof(words)/sizeof(words[0])*17];
+    unsigned at=0,written=0;
+    for(unsigned i=0;i<sizeof(words)/sizeof(words[0]);++i){
+        for(int shift=60;shift>=0;shift-=4)line[at++]=digits[(words[i]>>shift)&15];
+        line[at++]=i+1==sizeof(words)/sizeof(words[0])?'\n':' ';
+    }
+    WriteFile(GetStdHandle((unsigned)-11),line,at,&written,0);
+    ExitProcess(code);
+}
 static void run_long_mode(H partition){
     static const unsigned char instructions[]={
         0x48,0xb8,0x88,0x77,0x66,0x55,0x44,0x33,0x22,0x11,
@@ -79,15 +92,17 @@ static void run_long_mode(H partition){
        WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
        result[0]!=1||result[9]!=0x6000)ExitProcess(115);
     initial[5].low=0x20001a;
-    if(WHvSetVirtualProcessorRegisters(partition,0,names+5,1,initial+5)||
-       WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
-       result[0]!=2||result[4]!=0x200020||((result[1]>>16)&15)!=1||
-       result[9]!=0x3f8||(result[8]>>32)!=3||(result[10]&255)!=0x5a)ExitProcess(117);
+    if(WHvSetVirtualProcessorRegisters(partition,0,names+5,1,initial+5))ExitProcess(117);
+    int32_t io_status=WHvRunVirtualProcessor(partition,0,result,sizeof(result));
+    if(io_status||result[0]!=2||result[4]!=0x200020||((result[1]>>16)&15)!=1||
+       result[9]!=0x3f8||(result[8]>>32)!=3||(result[10]&255)!=0x5a)
+        io_mismatch(117,io_status,result);
     initial[5].low=result[4]+1;
-    if(WHvSetVirtualProcessorRegisters(partition,0,names+5,1,initial+5)||
-       WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
-       result[0]!=2||result[4]!=0x200021||((result[1]>>16)&15)!=1||
-       result[9]!=0x3f8||(result[8]>>32)!=2)ExitProcess(118);
+    if(WHvSetVirtualProcessorRegisters(partition,0,names+5,1,initial+5))ExitProcess(118);
+    io_status=WHvRunVirtualProcessor(partition,0,result,sizeof(result));
+    if(io_status||result[0]!=2||result[4]!=0x200021||((result[1]>>16)&15)!=1||
+       result[9]!=0x3f8||(result[8]>>32)!=2)
+        io_mismatch(118,io_status,result);
     const uint32_t resume_names[]={0,0x10};
     register_value resume[]={{0x42,0},{result[4]+1,0}};
     if(WHvSetVirtualProcessorRegisters(partition,0,resume_names,2,resume)||
