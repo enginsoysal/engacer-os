@@ -218,7 +218,7 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
 #endif
     for(unsigned off=0;off+2<=total;){unsigned len=data[off],type=data[off+1];if(len<2||len>total-off)return 0;if(type==4&&len>=9){interface=data[off+2];alternate=data[off+3];kind=data[off+5]==3&&data[off+6]==1?data[off+7]:data[off+5]==8&&data[off+6]==6&&data[off+7]==80?3:data[off+5]==8&&data[off+6]==6&&data[off+7]==98?4:data[off+5]==9?9:0;}
 #ifdef ENGINE_M10
-        if(kind==2&&type==0x21&&len>=9&&data[off+6]==0x22)report_length10=(unsigned)data[off+7]|((unsigned)data[off+8]<<8);
+        if((kind==1||kind==2)&&type==0x21&&len>=9&&data[off+6]==0x22)report_length10=(unsigned)data[off+7]|((unsigned)data[off+8]<<8);
 #endif
         if(kind==4&&type==5&&len>=7){if((data[off+3]&3)!=2)return 0;last_address=data[off+2];last_packet=(unsigned)data[off+4]|((unsigned)data[off+5]<<8);last_streams=0;}
         if(kind==4&&type==0x30&&len>=6){last_streams=data[off+3]&31;for(unsigned i=1;i<=4;++i)if(uas_address[i]==last_address)uas_stream[i]=last_streams;}
@@ -230,7 +230,22 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
     if((kind!=1&&kind!=2&&kind!=9)||!endpoint||!maxpacket||maxpacket>64||!interval||(speed>=3&&interval>16))return 0;d->kind=kind;d->endpoint=endpoint*2+1;d->packet=maxpacket;d->interval=interval;
     if(!control(d,0,9,configuration,0,0)||((kind==1||kind==2)&&!control(d,0x21,11,0,interface,0)))return 0;
 #ifdef ENGINE_M10
-    if(kind==2&&maxpacket>=4&&report_length10&&report_length10<=256&&control(d,0x81,6,0x2200,interface,report_length10)&&hid10_boot_wheel((void*)(uintptr_t)d->buffer,report_length10)&&control(d,0x21,11,1,interface,0)){d->wheel10=1;serial_text("M10_USB_WHEEL_DESCRIPTOR_VERIFIED\n");}
+    if((kind==1||kind==2)&&report_length10&&report_length10<=256&&
+       control(d,0x81,6,0x2200,interface,report_length10)){
+        const uint8_t *report=(void *)(uintptr_t)d->buffer;
+        hid1413_caps caps;
+        if(hid1413_report_caps(report,report_length10,&caps)){
+            serial_text("M1413_USB_HID_REPORT usage_page=");serial_hex(caps.usage_page);
+            serial_text(" usage=");serial_hex(caps.usage);
+            serial_text(" input=");serial_hex(caps.input_bytes);
+            serial_text(" output=");serial_hex(caps.output_bytes);serial_text("\n");
+        }
+        if(kind==2&&maxpacket>=4&&hid10_boot_wheel(report,report_length10)&&
+           control(d,0x21,11,1,interface,0)){
+            d->wheel10=1;
+            serial_text("M10_USB_WHEEL_DESCRIPTOR_VERIFIED\n");
+        }
+    }
 #endif
     /* SET_IDLE is optional for boot mice; interrupt completion still reports changes. */
     if(d->kind==1&&!control(d,0x21,10,0,interface,0))return 0;

@@ -6,10 +6,10 @@ sys.path.insert(0,str(ROOT/'tools/build'))
 from m1 import pinned_tools,command
 def main():
     work=ROOT/'build/m10/input-host';work.mkdir(parents=True,exist_ok=True);tools=pinned_tools();objects=[]
-    inputs=['tests/m10/input_host.c','kernel/input/layout10.c']
+    inputs=['tests/m10/input_host.c','kernel/input/layout10.c','runtime/memory.c']
     for name in inputs:
         obj=work/(Path(name).stem+'.obj');command([tools['clang'],'--target=x86_64-pc-windows-msvc','-std=c17','-O2','-Wall','-Wextra','-Werror','-ffreestanding','-fno-builtin','-I',ROOT/'include','-c',ROOT/name,'-o',obj]);objects.append(obj)
-    exports=['wheel_events10','descriptor10','input10_hid','input10_toggle_caps','input10_set_layout','input10_layout','input10_wheel','input10_take_wheel']
+    exports=['wheel_events10','descriptor10','report_caps1413','input10_hid','input10_toggle_caps','input10_set_layout','input10_layout','input10_wheel','input10_take_wheel']
     command([tools['lld-link'],'/dll','/noentry','/nodefaultlib',*['/export:'+n for n in exports],'/out:'+str(work/'input.dll'),*objects]);lib=c.CDLL(str(work/'input.dll'))
     lib.input10_take_wheel.restype=c.c_int
     for code in range(4,30):
@@ -28,6 +28,16 @@ def main():
     assert lib.descriptor10(descriptor,len(descriptor))==1
     for bad in (b'',b'\xfe',b'\x85\x01'+descriptor,descriptor[:-6],descriptor.replace(b'\x81\x06',b'\x81\x02'),descriptor*6):
         assert lib.descriptor10(bad,len(bad))==0
+    lib.report_caps1413.argtypes=[c.c_char_p,c.c_uint,c.POINTER(c.c_uint16)]
+    caps=(c.c_uint16*6)()
+    assert lib.report_caps1413(descriptor,len(descriptor),caps)==1
+    assert list(caps)==[1,2,4,0,0,1]
+    with_id=descriptor[:6]+b'\x85\x01'+descriptor[6:]
+    assert lib.report_caps1413(with_id,len(with_id),caps)==1
+    assert list(caps)==[1,2,5,0,0,1]
+    for malformed in (descriptor[:-1],b'\xb4'+descriptor,descriptor+b'\xa4'):
+        assert lib.report_caps1413(malformed,len(malformed),caps)==0
+        assert list(caps)==[1,2,5,0,0,1]
     report={'passed':True,'scope':'Production input logic on host; native controller/input tasks tested separately','checks':['US QWERTY and Dvorak, Shift/Caps Lock, invalid layout refusal','Bounded wheel accumulation and transition-only wake events','Descriptor-proven wheel admission; malformed, report-ID, oversized and absolute-axis refusals'],'source_sha256':{n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in inputs+['include/engine/hid10.h']}}
     (work/'results.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8');print('M10 input host PASS')
 if __name__=='__main__':main()
