@@ -24,7 +24,7 @@ def transport(out, tools):
         obj = out / (Path(source).stem + "-transport.obj")
         command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                  "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
-                 "-mno-stack-arg-probe", "-DENGINE_M74", "-DENGINE_M14",
+                 "-mno-stack-arg-probe", "-DENGINE_M74", "-DENGINE_M9", "-DENGINE_M14",
                  "-I", ROOT / "include", "-c", ROOT / source, "-o", obj])
         objects.append(obj)
     dll = out / "transport.dll"

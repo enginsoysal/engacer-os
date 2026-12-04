@@ -4,8 +4,9 @@
 #include <engine/network/clock.h>
 #include <engine/network/tls.h>
 #include <engine/m3.h>
+#include <engine/process.h>
 
-static struct {
+struct transfer1413 {
     uint64_t owner,started,document_bytes,document_sent;
     uint32_t request_id;
     unsigned state,header_bytes,header_sent,prefix_bytes,prefix_sent,reply_bytes;
@@ -17,10 +18,13 @@ static struct {
     void *context;
     char header[1536];
     uint8_t prefix[1536],response[8192],chunk[4096];
-} transfer;
+};
+#define TRANSFER1413_PAGES ((sizeof(struct transfer1413)+4095)/4096)
+static struct transfer1413 *current_transfer;
+#define transfer (*current_transfer)
 
 static unsigned active(void){
-    return transfer.state>=IPP1413_RESOLVING&&transfer.state<=IPP1413_RECEIVING;
+    return current_transfer&&transfer.state>=IPP1413_RESOLVING&&transfer.state<=IPP1413_RECEIVING;
 }
 static void finish(unsigned state){
     tls7_abort();
@@ -76,15 +80,22 @@ static unsigned prepare(const char *printer,unsigned operation,uint32_t request_
 unsigned ipp1413_start(uint64_t owner,const char *printer,unsigned operation,uint32_t request_id,
                        uint32_t job_id,const char *format,uint64_t document_bytes,
                        ipp1413_read_document read_document,void *context){
-    if(!owner||!printer||active()||(transfer.owner&&transfer.owner!=owner))return 1;
+    if(!owner||!printer||active()||(current_transfer&&transfer.owner!=owner))return 1;
     if(operation==IPP1413_PRINT_JOB?(!read_document||!document_bytes||document_bytes>64u*1024*1024)
                                   :(read_document||document_bytes))return 1;
     if(net7_transfer_acquire(NET7_TRANSFER_PRINT))return 1;
+    if(!current_transfer){
+        current_transfer=(struct transfer1413 *)(uintptr_t)pages_alloc_run(TRANSFER1413_PAGES);
+        if(!current_transfer){
+            net7_transfer_release(NET7_TRANSFER_PRINT);
+            return 1;
+        }
+    }
     memset(&transfer,0,sizeof(transfer));
     transfer.owner=owner;
     if(prepare(printer,operation,request_id,job_id,format,document_bytes)||net7_resolve(transfer.url.host)){
         finish(IPP1413_FAILED);
-        transfer.owner=0;
+        ipp1413_release(owner);
         return 1;
     }
     transfer.document_bytes=document_bytes;
@@ -98,17 +109,19 @@ unsigned ipp1413_start(uint64_t owner,const char *printer,unsigned operation,uin
 }
 
 unsigned ipp1413_status(uint64_t owner,ipp1413_reply *reply){
-    if(!owner||transfer.owner!=owner)return IPP1413_IDLE;
+    if(!owner||!current_transfer||transfer.owner!=owner)return IPP1413_IDLE;
     if(reply&&transfer.state==IPP1413_COMPLETE)*reply=transfer.reply;
     return transfer.state;
 }
 void ipp1413_cancel(uint64_t owner){
-    if(owner&&transfer.owner==owner&&active())finish(IPP1413_CANCELLED);
+    if(owner&&active()&&transfer.owner==owner)finish(IPP1413_CANCELLED);
 }
 void ipp1413_release(uint64_t owner){
-    if(!owner||transfer.owner!=owner)return;
+    if(!owner||!current_transfer||transfer.owner!=owner)return;
     ipp1413_cancel(owner);
-    memset(&transfer,0,sizeof(transfer));
+    uint64_t base=(uint64_t)(uintptr_t)current_transfer;
+    current_transfer=0;
+    for(unsigned i=0;i<TRANSFER1413_PAGES;++i)page_free(base+(uint64_t)i*4096);
 }
 
 static unsigned receive_body(void *context,const void *bytes,unsigned size){

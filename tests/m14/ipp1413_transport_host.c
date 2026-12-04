@@ -5,7 +5,17 @@
 #include <engine/network/clock.h>
 #include <engine/m3.h>
 
-static unsigned lease,connected,sent,read_at;
+static unsigned lease,connected,sent,read_at,transfer_pages;
+static _Alignas(4096) unsigned char page_buffer[8*4096];
+uint64_t pages_alloc_run(unsigned count){
+ if(transfer_pages||count>sizeof(page_buffer)/4096)return 0;
+ transfer_pages=count;
+ return (uint64_t)(uintptr_t)page_buffer;
+}
+void page_free(uint64_t address){
+ if(address>=(uint64_t)(uintptr_t)page_buffer&&address<(uint64_t)(uintptr_t)(page_buffer+sizeof(page_buffer)))
+  --transfer_pages;
+}
 static unsigned char request[2048];
 static const char pdf[]="%PDF-1.4\nPrint test\n";
 /* HTTP 200, IPP successful-ok, printer job ID 9. */
@@ -75,7 +85,7 @@ __declspec(dllexport) unsigned run_print1413(void){
  ipp1413_release(17);
  if(!ipp1413_start(18,"ipp://printer.test/ipp/print",IPP1413_PRINT_JOB,8,0,
                    "application/pdf",sizeof(pdf)-1,document,0)||lease)return 6;
- return ipp1413_status(17,0)!=IPP1413_IDLE?7:0;
+ return ipp1413_status(17,0)!=IPP1413_IDLE||transfer_pages?7:0;
 }
 __declspec(dllexport) unsigned request_bytes1413(void){return sent;}
 __declspec(dllexport) const void *request_data1413(void){return request;}
