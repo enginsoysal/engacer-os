@@ -45,6 +45,24 @@ def transport(out, tools):
     print("PASS IPPS transport with short writes, fragmented reply and owner arbitration")
 
 
+def spool_owner(out, tools):
+    objects = []
+    for source in ("tests/m14/print1413_owner_host.c", "runtime/memory.c"):
+        obj = out / (Path(source).stem + "-owner.obj")
+        command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
+                 "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
+                 "-I", ROOT / "include", "-c", ROOT / source, "-o", obj])
+        objects.append(obj)
+    dll = out / "spool-owner.dll"
+    command([tools["lld-link"], "/dll", "/noentry", "/nodefaultlib", "/timestamp:0",
+             "/out:" + str(dll), *objects])
+    lib = c.CDLL(str(dll))
+    lib.print_owner1413.restype = c.c_uint
+    result = lib.print_owner1413()
+    assert result == 0, f"Print ownership assertion {result}"
+    print("PASS printer job IDs and handles stay private across independent process spaces")
+
+
 def main():
     out = ROOT / "build/m14-native/stage13/ipp-host"
     out.mkdir(parents=True, exist_ok=True)
@@ -107,6 +125,7 @@ def main():
     assert (result.job_id, result.job_state, result.status_code) == (0, 0, 0x0400)
     print("PASS IPP/1.1 Print-Job, Get-Job-Attributes, Cancel-Job and response bounds")
     transport(out, tools)
+    spool_owner(out, tools)
 
 
 if __name__ == "__main__":
