@@ -43,7 +43,8 @@ static void run_long_mode(H partition){
     static const unsigned char instructions[]={
         0x48,0xb8,0x88,0x77,0x66,0x55,0x44,0x33,0x22,0x11,
         0x48,0x83,0xc0,0x21,0xf4,
-        0x48,0xa1,0x00,0x10,0x20,0x00,0x00,0x00,0x00,0x00,0xf4
+        0x48,0xa1,0x00,0x10,0x20,0x00,0x00,0x00,0x00,0x00,0xf4,
+        0x66,0xba,0xf8,0x03,0xb0,0x5a,0xee,0xec,0xf4
     };
     unsigned char *code=VirtualAlloc(0,4096,0x3000,4);
     uint64_t *tables=VirtualAlloc(0,16384,0x3000,4);
@@ -77,6 +78,22 @@ static void run_long_mode(H partition){
     if(WHvSetVirtualProcessorRegisters(partition,0,names+5,1,initial+5)||
        WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
        result[0]!=1||result[9]!=0x6000)ExitProcess(115);
+    initial[5].low=0x20001a;
+    if(WHvSetVirtualProcessorRegisters(partition,0,names+5,1,initial+5)||
+       WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
+       result[0]!=2||result[4]!=0x200020||((result[1]>>16)&15)!=1||
+       result[9]!=0x3f8||(result[8]>>32)!=3||(result[10]&255)!=0x5a)ExitProcess(117);
+    initial[5].low=result[4]+1;
+    if(WHvSetVirtualProcessorRegisters(partition,0,names+5,1,initial+5)||
+       WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
+       result[0]!=2||result[4]!=0x200021||((result[1]>>16)&15)!=1||
+       result[9]!=0x3f8||(result[8]>>32)!=2)ExitProcess(118);
+    const uint32_t resume_names[]={0,0x10};
+    register_value resume[]={{0x42,0},{result[4]+1,0}};
+    if(WHvSetVirtualProcessorRegisters(partition,0,resume_names,2,resume)||
+       WHvRunVirtualProcessor(partition,0,result,sizeof(result))||result[0]!=8||
+       WHvGetVirtualProcessorRegisters(partition,0,&rax,1,&value)||value.low!=0x42)
+        ExitProcess(119);
     if(!VirtualFree(code,0,0x8000)||!VirtualFree(tables,0,0x8000))ExitProcess(116);
 }
 #endif

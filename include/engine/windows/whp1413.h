@@ -26,6 +26,15 @@ enum { WHP1413_PROCESSOR_COUNT=0x1fff, WHP1413_RAX=0, WHP1413_RIP=0x10,
 typedef struct { uint64_t source,flags; } whp1413_gpa_map;
 typedef struct { uint64_t names,values; } whp1413_register_io;
 typedef struct { uint64_t low,high; } whp1413_register_value;
+typedef struct { uint64_t base; uint32_t limit; uint16_t selector,attributes; } whp1413_segment;
+typedef struct {
+    uint8_t instruction_count, reserved[3], instruction[16];
+    uint32_t access;
+    uint16_t port, reserved_words[3];
+    uint64_t rax,rcx,rsi,rdi;
+    whp1413_segment ds,es;
+} whp1413_io_port;
+_Static_assert(sizeof(whp1413_io_port)==96,"WinHvPlatform x64 port I/O context size");
 
 typedef struct {
     uint32_t reason,reserved;
@@ -36,10 +45,15 @@ typedef struct {
     uint32_t cs_limit;
     uint16_t cs_selector,cs_attributes;
     uint64_t rip,rflags;
-    uint8_t instruction_count, instruction_reserved[3],instruction[16];
-    uint32_t memory_access;
-    uint64_t gpa,gva;
-    uint8_t reserved_exit_data[136];
+    union {
+        struct {
+            uint8_t instruction_count, instruction_reserved[3],instruction[16];
+            uint32_t memory_access;
+            uint64_t gpa,gva;
+        };
+        whp1413_io_port io_port;
+        uint8_t reserved_exit_data[176];
+    };
 } whp1413_exit_context;
 _Static_assert(sizeof(whp1413_exit_context)==224,"WinHvPlatform x64 exit context size");
 

@@ -72,9 +72,11 @@ static void release_whp1413(void){
     *partition=(whp1413_partition){0};
 }
 
-static unsigned whp1413_cs_attributes(const svm1413_page *vmcb){
-    unsigned amd=vmcb->words[0x412/2];
-    return (amd&0xff)|((amd&0xf00)<<4);
+static whp1413_segment whp1413_read_segment(const svm1413_page *vmcb,unsigned offset){
+    unsigned amd=vmcb->words[(offset+2)/2];
+    return (whp1413_segment){.base=vmcb->qwords[(offset+8)/8],
+        .limit=vmcb->dwords[(offset+4)/4],.selector=vmcb->words[offset/2],
+        .attributes=(amd&0xff)|((amd&0xf00)<<4)};
 }
 
 static int32_t whp1413_registers(const whp1413_partition *partition,unsigned write,
@@ -132,7 +134,7 @@ static int32_t whp1413_registers(const whp1413_partition *partition,unsigned wri
             if(names[i]==WHP1413_CS){
                 values[i].low=vmcb->qwords[0x418/8];
                 values[i].high=vmcb->dwords[0x414/4]|((uint64_t)vmcb->words[0x410/2]<<32)|
-                               ((uint64_t)whp1413_cs_attributes(vmcb)<<48);
+                               ((uint64_t)whp1413_read_segment(vmcb,0x410).attributes<<48);
             }else{
                 values[i].low=vmcb->qwords[offsets[i]];
                 if(names[i]==WHP1413_EFER)values[i].low&=~(uint64_t)SVM1413_SVME;
@@ -151,7 +153,7 @@ static int32_t whp1413_run_vcpu(whp1413_partition *partition,uint64_t buffer,uin
     svm1413_page *vmcb=(void *)(uintptr_t)partition->storage;
     uint64_t rip=vmcb->qwords[SVM1413_RIP_SLOT],rflags=vmcb->qwords[SVM1413_RFLAGS_SLOT];
     uint64_t cr0=vmcb->qwords[0x558/8],cr4=vmcb->qwords[0x548/8],efer=vmcb->qwords[0x4d0/8];
-    unsigned attributes=whp1413_cs_attributes(vmcb);
+    unsigned attributes=whp1413_read_segment(vmcb,0x410).attributes;
     unsigned long_mode=cr0==0x8001001d&&cr4==0x20&&efer==(SVM1413_SVME|0x500)&&attributes==0xa09b;
     unsigned real_mode=cr0==0x1c&&!cr4&&efer==SVM1413_SVME&&attributes==0x9b;
     if((!long_mode&&(!real_mode||rip>UINT16_MAX))||
@@ -179,20 +181,44 @@ static int32_t whp1413_run_vcpu(whp1413_partition *partition,uint64_t buffer,uin
         exit.gpa=vmcb->qwords[0x80/8];
         break;
     }
+    case SVM1413_IO_EXIT:{
+        uint64_t info=vmcb->qwords[0x78/8];
+        unsigned width=(info>>4)&7;
+        if(width!=1&&width!=2&&width!=4)return (int32_t)0x80370308u;
+        uint64_t next=vmcb->qwords[0x80/8];
+        if(next>rip&&next-rip<=15)exit.instruction_length=(uint8_t)(next-rip);
+        const uint64_t *gprs=(const void *)(uintptr_t)
+            (partition->storage+SVM1413_GPRS*SVM1413_PAGE_BYTES);
+        exit.reason=2;
+        exit.io_port.access=(info&1?0u:1u)|(width<<1)|((info&0x0c)<<2);
+        exit.io_port.port=(uint16_t)(info>>16);
+        exit.io_port.rax=vmcb->qwords[SVM1413_RAX_SLOT];
+        exit.io_port.rcx=gprs[1];
+        exit.io_port.rsi=gprs[4];
+        exit.io_port.rdi=gprs[5];
+        exit.io_port.ds=whp1413_read_segment(vmcb,0x430);
+        exit.io_port.es=whp1413_read_segment(vmcb,0x400);
+        unsigned decoded=vmcb->bytes[0xd0];
+        if(decoded<=15){
+            exit.io_port.instruction_count=decoded;
+            memcpy(exit.io_port.instruction,vmcb->bytes+0xd1,decoded);
+        }
+        break;
+    }
     case SVM1413_INTR:
         partition->runner=thread_token142(current142);
         return WHP1413_CONTINUE;
     default:return (int32_t)0x80370308u;
     }
     exit.cs_selector=vmcb->words[0x410/2];
-    exit.cs_attributes=whp1413_cs_attributes(vmcb);
+    exit.cs_attributes=whp1413_read_segment(vmcb,0x410).attributes;
     if(long_mode)exit.execution_state|=(1u<<2)|(1u<<4);
     exit.cs_limit=vmcb->dwords[0x414/4];
     exit.cs_base=vmcb->qwords[0x418/8];
     exit.rip=vmcb->qwords[SVM1413_RIP_SLOT];
     exit.rflags=vmcb->qwords[SVM1413_RFLAGS_SLOT];
     uint64_t length=vmcb->qwords[0xc8/8]-exit.rip;
-    if(length<=15)exit.instruction_length=(uint8_t)length;
+    if(!exit.instruction_length&&length<=15)exit.instruction_length=(uint8_t)length;
     return user8(buffer,&exit,sizeof(exit),1)?(int32_t)0x80070057u:0;
 }
 
