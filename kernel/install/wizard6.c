@@ -205,7 +205,9 @@ static void testpath(char*p){const char*prefix="/Users/";unsigned n=0;while(*pre
 static unsigned pattern(void*ctx,uint64_t off,void*p,unsigned n){(void)ctx;for(unsigned i=0;i<n;++i)((uint8_t*)p)[i]=(uint8_t)((off+i)*37+19);return 0;}
 #ifdef ENGINE_M14
 #include "../arch/x86_64/svm1413.inc"
+#ifndef ENGINE_SETUP_MEDIA75
 #include "../core/virtio_gpu1413.inc"
+#endif
 #endif
 static void terminal_command(void){
  if(command_overflow){command_length=command_overflow=0;console_text("Command too long. No command was executed.\nengine> ");return;}command[command_length]=0;v6_volume*v=m6_volume();
@@ -220,7 +222,9 @@ static void terminal_command(void){
 #endif
 #ifdef ENGINE_M14
  console_text("svm selftest: run the built-in SVM guest and verify its exit.\n");
+#ifndef ENGINE_SETUP_MEDIA75
  console_text("gpu selftest: render and verify pixels on a secondary VirtIO GPU.\n");
+#endif
 #endif
  }
 #ifdef ENGINE_M13
@@ -228,7 +232,9 @@ static void terminal_command(void){
 #endif
 #ifdef ENGINE_M14
  else if(!memcmp(command,"svm selftest",13))console_text(svm1413_selftest());
+#ifndef ENGINE_SETUP_MEDIA75
  else if(!memcmp(command,"gpu selftest",13))console_text(gpu1413_selftest());
+#endif
 #endif
  else if(!v)console_text("Boot the installed system to access persistent files.\n");
  else if(!memcmp(command,"volume",7)){console_text("Data capacity bytes: ");console_decimal(v6_capacity(v));console_text("\nCurrent file allocation bytes: ");console_decimal(v6_used(v));console_text("\n");}
