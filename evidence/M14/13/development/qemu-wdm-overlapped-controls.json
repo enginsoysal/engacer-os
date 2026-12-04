@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "build_id": "293f730fbd90b7daa90f7cf69fbb247c",
+  "iso_sha256": "b94cecaaf7595015db9a1a60a41ce73ff5c8879fbadbbdf39f343949945c6e94",
+  "fixture_sha256": "de12ff0834d628d23d0e6bda5863205c261eb6b40df6ca4b7cce5a3af05cab0b",
+  "expected_range": [
+    75,
+    25
+  ],
+  "eof_empty": true,
+  "rejected_write_only": true,
+  "rejected_short_buffer": true,
+  "rejected_overflow": true,
+  "rejected_closed_handle": true,
+  "native_compression_format": 0,
+  "short_query_preserved_output": true,
+  "overlapped_completion_signaled": true,
+  "overlapped_error_propagated": true
+}
