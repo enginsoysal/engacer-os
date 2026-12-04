@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "build_id": "52e31f1f9210b95ef1ecbda37ecbe9bc",
+  "iso_sha256": "674b82158222d551b50191cbf21f70891af33ee894e9a019ce0bf0e1150820c6",
+  "fixture_sha256": "9ea692b58cfc331640aa3c4e41d9a3063146031a12264bba0512c7b3b49e8c18",
+  "driver_sha256": "e592296ffe821fc141de16eb9beda677aa597739fa8d7ca1af57067b648f35d8",
+  "buffered_request_input": 20,
+  "buffered_request_output": 41,
+  "unsupported_request_rejected": true,
+  "retained_pages": 0,
+  "source_commit": "3596d2f3",
+  "disk_only_starts": 2
+}
