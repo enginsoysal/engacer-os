@@ -92,7 +92,8 @@ def build_driver(out, unsupported=False):
     obj, image = out / "wdm-fixture.obj", out / "Driver1413.sys"
     exports = ("IofCompleteRequest\nRtlInitUnicodeString\nRtlCopyUnicodeString\n"
                "IoInitializeRemoveLockEx\nIoAcquireRemoveLockEx\n"
-               "IoReleaseRemoveLockEx\nIoReleaseRemoveLockAndWaitEx\n")
+               "IoReleaseRemoveLockEx\nIoReleaseRemoveLockAndWaitEx\n"
+               "IoAllocateWorkItem\nIoFreeWorkItem\nIoQueueWorkItem\n")
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
@@ -234,7 +235,9 @@ def main():
                       counted_unicode_init_copy_and_truncation_verified=True,
                       variable_buffer_lengths_and_tail_preservation=True,
                       oversized_request_and_completion_rejected=True,
-                      driver_remove_lock_closed_admission=True)
+                      driver_remove_lock_closed_admission=True,
+                      pending_request_completed_on_worker_thread=True,
+                      pending_request_output=42)
         if args.reference_hid:
             report.update(original_driver="hidclass.sys",
                           original_driver_rejected_before_driver_entry=True,

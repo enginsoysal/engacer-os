@@ -895,6 +895,15 @@ static HANDLE MS f_CreateThread(void*security,size_t stack,uint64_t entry,void*a
  int64_t token=(int64_t)sys8(W8_SYS_THREAD_CREATE,(uintptr_t)thread_entry142,entry,(uintptr_t)arg,mode,stack);
  if(token<0){last8(8);return 0;}if(id)*id=(unsigned)token;return (HANDLE)token;
 }
+#ifdef ENGINE_M14
+HANDLE driver_worker_start1413(unsigned (MS *entry)(void *),void *context){
+ return f_CreateThread(0,0,(uintptr_t)entry,context,0,0);
+}
+void driver_worker_join1413(HANDLE worker){
+ if(f_WaitForSingleObject(worker,UINT32_MAX)!=0)fail8("Driver worker wait failed.");
+ f_CloseHandle(worker);
+}
+#endif
 static NORETURN void MS f__endthreadex(unsigned code){f_ExitThread(code);}
 static unsigned MS f_GetThreadId(HANDLE h){int64_t id=(int64_t)sys8(W8_SYS_THREAD_ID,h,0,0,0,0);if(id<0){last8(6);return 0;}return (unsigned)id;}
 static uint64_t MS f__beginthreadex(void*security,unsigned stack,uint64_t entry,void*arg,unsigned flags,unsigned*id){return f_CreateThread(security,stack,entry,arg,flags,id);}

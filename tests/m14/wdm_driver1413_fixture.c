@@ -7,13 +7,41 @@ __declspec(dllimport) void IoInitializeRemoveLockEx(wdm1413_remove_lock *,uint32
 __declspec(dllimport) int32_t IoAcquireRemoveLockEx(wdm1413_remove_lock *,void *,const char *,uint32_t,uint32_t);
 __declspec(dllimport) void IoReleaseRemoveLockEx(wdm1413_remove_lock *,void *,uint32_t);
 __declspec(dllimport) void IoReleaseRemoveLockAndWaitEx(wdm1413_remove_lock *,void *,uint32_t);
+__declspec(dllimport) void *IoAllocateWorkItem(wdm1413_device_object *);
+__declspec(dllimport) void IoFreeWorkItem(void *);
+__declspec(dllimport) void IoQueueWorkItem(void *,void (*)(wdm1413_device_object *,void *),unsigned,void *);
 static wdm1413_remove_lock device_lifetime;
+typedef struct {
+    wdm1413_irp *request;
+    wdm1413_device_object *device;
+    void *item;
+    uint64_t dispatch_tid;
+} pending_control1413;
+static pending_control1413 pending;
+static uint64_t current_tid(void){
+    uint64_t id;
+    __asm__ volatile("movq %%gs:0x48,%0":"=r"(id));
+    return id;
+}
+static void complete_pending(wdm1413_device_object *device,void *context){
+    pending_control1413 *operation=context;
+    wdm1413_irp *request=operation->request;
+    if(device==operation->device&&current_tid()!=operation->dispatch_tid){
+        uint32_t *buffer=(void *)(uintptr_t)request->system_buffer;
+        *buffer=*buffer+37;
+        request->io_status.result.status=0;
+        request->io_status.information=4;
+    }else request->io_status.result.status=(int32_t)0xc000000du;
+    IoFreeWorkItem(operation->item);
+    IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
+    IofCompleteRequest(request,0);
+}
 #ifdef UNSUPPORTED_DRIVER_IMPORT1413
 __declspec(dllimport) int8_t ExGetPreviousMode(void);
 #endif
 
 static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
-    const wdm1413_io_stack *stack=(const void *)(uintptr_t)request->current_stack;
+    wdm1413_io_stack *stack=(void *)(uintptr_t)request->current_stack;
     uint32_t *buffer=(void *)(uintptr_t)request->system_buffer;
     int32_t status=(int32_t)0xc000000du;
     if(IoAcquireRemoveLockEx(&device_lifetime,request,__FILE__,__LINE__,sizeof(device_lifetime)))
@@ -31,6 +59,16 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
             *buffer=0x5a59u;
             request->io_status.information=2;
             status=0;
+        }
+    }
+    if(stack->parameters.device_control.code==0x80002014u&&
+       stack->parameters.device_control.input_length==4&&stack->parameters.device_control.output_length==4){
+        void *item=IoAllocateWorkItem(device);
+        if(item){
+            pending=(pending_control1413){request,device,item,current_tid()};
+            stack->control|=1;
+            IoQueueWorkItem(item,complete_pending,1,&pending);
+            return 0x103;
         }
     }
     if(stack->parameters.device_control.code==0x8000200cu){

@@ -24,6 +24,10 @@ void append8(char*,const char*,unsigned);
 typedef struct {uint32_t owner,depth;} lock142;
 uint64_t teb142(void);
 unsigned tid142(void);
+#ifdef ENGINE_M14
+HANDLE driver_worker_start1413(unsigned (MS *entry)(void *),void *context);
+void driver_worker_join1413(HANDLE worker);
+#endif
 void lock_enter142(lock142*);
 void lock_leave142(lock142*);
 void *alloc8(size_t);

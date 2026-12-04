@@ -1,12 +1,53 @@
 /* Checked streaming AMD64 loader. Inspection never calls foreign entry points. */
 #include <engine/winimage1411.h>
+#include "module142.h"
 #ifdef ENGINE_M14
 #include <engine/windows/wdm1413.h>
 static unsigned driver_image1413,driver_active1413,driver_completed1413;
 static wdm1413_irp *driver_request1413;
+static unsigned driver_callback1413(const module141 *module,uint64_t address);
+
+typedef void (MS *driver_work_callback1413)(wdm1413_device_object *,void *);
+static struct {
+ const module141 *module;
+ wdm1413_device_object *device;
+ driver_work_callback1413 callback;
+ void *context;
+ HANDLE thread;
+ unsigned allocated,owner;
+ int32_t error;
+} driver_work1413;
+
 static void MS driver_complete1413(wdm1413_irp *request,uint8_t boost){
  (void)boost;
- if(request&&request==driver_request1413)++driver_completed1413;
+ if(request&&request==driver_request1413)__atomic_add_fetch(&driver_completed1413,1,__ATOMIC_RELAXED);
+}
+static void *MS driver_work_allocate1413(wdm1413_device_object *device){
+ if(tid142()!=driver_work1413.owner||!device||device!=driver_work1413.device||
+    driver_work1413.thread||driver_work1413.allocated)return 0;
+ driver_work1413.allocated=1;
+ return &driver_work1413;
+}
+static void MS driver_work_free1413(void *item){
+ if(item==&driver_work1413)__atomic_store_n(&driver_work1413.allocated,0,__ATOMIC_RELAXED);
+}
+static unsigned MS driver_work_run1413(void *unused){
+ (void)unused;
+ driver_work1413.callback(driver_work1413.device,driver_work1413.context);
+ return 0;
+}
+static void MS driver_work_queue1413(void *item,driver_work_callback1413 callback,
+                                      unsigned queue,void *context){
+ if(tid142()!=driver_work1413.owner)return;
+ if(item!=&driver_work1413||queue!=1||driver_work1413.thread||
+    !driver_work1413.allocated||!driver_callback1413(driver_work1413.module,(uintptr_t)callback)){
+  driver_work1413.error=(int32_t)0xc000000du;
+  return;
+ }
+ driver_work1413.callback=callback;
+ driver_work1413.context=context;
+ driver_work1413.thread=driver_worker_start1413(driver_work_run1413,0);
+ if(!driver_work1413.thread)driver_work1413.error=(int32_t)0xc000009au;
 }
 static void MS driver_string_init1413(wdm1413_unicode_string *string,const uint16_t *source){
  uint16_t units=0;
@@ -47,6 +88,9 @@ static void MS driver_remove_wait1413(wdm1413_remove_lock *lock,void *tag,uint32
 }
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(ordinal||!name||case8(dll,"ntoskrnl.exe"))return 0;
+ if(equal8(name,"IoAllocateWorkItem"))return (void *)driver_work_allocate1413;
+ if(equal8(name,"IoFreeWorkItem"))return (void *)driver_work_free1413;
+ if(equal8(name,"IoQueueWorkItem"))return (void *)driver_work_queue1413;
  if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
  if(equal8(name,"RtlCopyUnicodeString"))return (void *)driver_string_copy1413;
@@ -60,7 +104,6 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
 #define MODULES141 32u
 #define IMAGE141_LIMIT (32u*1024*1024)
 #define ARENA141 UINT64_C(0x110000000)
-#include "module142.h"
 static module141 modules141[MODULES141];
 static lock142 loader_lock142;
 static unsigned loading141,forwarding141,sequence141,inspect141;
@@ -457,9 +500,17 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
        .system_buffer=(uintptr_t)buffer,.current_stack=(uintptr_t)&stack,.requestor_mode=1};
      driver_request1413=&request;
      driver_completed1413=0;
+     driver_work1413.module=module;
+     driver_work1413.device=&device;
+     driver_work1413.owner=tid142();
      int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)dispatch)(&device,&request);
+     if(driver_work1413.thread)driver_worker_join1413(driver_work1413.thread);
+     unsigned pending_ok=driver_work1413.thread&&(stack.control&1);
+     if(driver_work1413.error)status=driver_work1413.error;
+     memset(&driver_work1413,0,sizeof(driver_work1413));
      driver_request1413=0;
-     if(result!=0x103&&driver_completed1413==1){
+     if(status==unsupported&&(result!=0x103||pending_ok)&&
+        __atomic_load_n(&driver_completed1413,__ATOMIC_RELAXED)==1){
       status=request.io_status.result.status;
       if(status>=0&&status!=0x103){
        if(request.io_status.information>output_length)status=(int32_t)0xc000003eu;
