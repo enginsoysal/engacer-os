@@ -1,0 +1,144 @@
+{
+  "passed": true,
+  "build_id": "517cfaa0a053f57709f6c456a2e98ef8",
+  "iso_sha256": "5813d19c226ab30f32b73a01471e39214c0cafef9bde4ee6a4cc2feeb1b31af1",
+  "runs": [
+    {
+      "app_id": "{23170F69-40C1-2702-2606-000001000000}",
+      "printer_job_ids": [
+        1,
+        2
+      ],
+      "spool_and_transfer_reclaimed": true,
+      "guest_page_delta": 4
+    },
+    {
+      "app_id": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "printer_job_ids": [
+        3,
+        4
+      ],
+      "spool_and_transfer_reclaimed": true,
+      "guest_page_delta": 0
+    },
+    {
+      "app_id": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "printer_job_ids": [
+        5,
+        6
+      ],
+      "spool_and_transfer_reclaimed": true,
+      "guest_page_delta": 0
+    },
+    {
+      "app_id": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "printer_job_ids": [
+        7,
+        8
+      ],
+      "spool_and_transfer_reclaimed": true,
+      "guest_page_delta": 4
+    }
+  ],
+  "printer_jobs": [
+    {
+      "request_id": 2,
+      "tls": "TLSv1.2",
+      "bytes": 599,
+      "sha256": "f5244ea02b9b65f8fe4797e05a429234094aac3f49ef533d6a79b6f1425abc88"
+    },
+    {
+      "request_id": 5,
+      "tls": "TLSv1.2",
+      "bytes": 599,
+      "sha256": "f5244ea02b9b65f8fe4797e05a429234094aac3f49ef533d6a79b6f1425abc88"
+    },
+    {
+      "request_id": 8,
+      "tls": "TLSv1.2",
+      "bytes": 609,
+      "sha256": "bfadd1be57d91e7ae2164332b2509fa6b8a16838b49560bb0d32409ad241487c"
+    },
+    {
+      "request_id": 11,
+      "tls": "TLSv1.2",
+      "bytes": 609,
+      "sha256": "bfadd1be57d91e7ae2164332b2509fa6b8a16838b49560bb0d32409ad241487c"
+    },
+    {
+      "request_id": 14,
+      "tls": "TLSv1.2",
+      "bytes": 609,
+      "sha256": "bfadd1be57d91e7ae2164332b2509fa6b8a16838b49560bb0d32409ad241487c"
+    },
+    {
+      "request_id": 17,
+      "tls": "TLSv1.2",
+      "bytes": 609,
+      "sha256": "bfadd1be57d91e7ae2164332b2509fa6b8a16838b49560bb0d32409ad241487c"
+    },
+    {
+      "request_id": 2,
+      "tls": "TLSv1.2",
+      "bytes": 609,
+      "sha256": "bfadd1be57d91e7ae2164332b2509fa6b8a16838b49560bb0d32409ad241487c"
+    },
+    {
+      "request_id": 5,
+      "tls": "TLSv1.2",
+      "bytes": 609,
+      "sha256": "bfadd1be57d91e7ae2164332b2509fa6b8a16838b49560bb0d32409ad241487c"
+    }
+  ],
+  "job_control": [
+    {
+      "operation": 9,
+      "printer_job_id": 1
+    },
+    {
+      "operation": 8,
+      "printer_job_id": 1
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 2
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 3
+    },
+    {
+      "operation": 8,
+      "printer_job_id": 3
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 4
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 5
+    },
+    {
+      "operation": 8,
+      "printer_job_id": 5
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 6
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 7
+    },
+    {
+      "operation": 8,
+      "printer_job_id": 7
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 8
+    }
+  ],
+  "app_b_printed_after_app_a_removal_and_reboot": true
+}

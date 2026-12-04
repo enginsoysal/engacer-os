@@ -16,13 +16,17 @@ parser.add_argument("--prepared", type=Path, help="Reuse a stopped owned fixture
 parser.add_argument("--job-control", action="store_true", help="Query and delete submitted jobs")
 parser.add_argument("--image-revision", choices=("stage13device", "stage13devipps"),
                     help="Run the probe on the device generation image or its IPPS test profile")
+parser.add_argument("--two-apps", action="store_true", help="Check isolated print jobs under 7-Zip and Notepad++")
 args = parser.parse_args()
+if args.two_apps and not args.job_control:
+    parser.error("--two-apps requires --submit --job-control")
 if args.job_control and not args.submit:
     parser.error("--job-control requires --submit")
 if args.image_revision == "stage13device" and args.submit:
     parser.error("--submit requires an image built with the loopback printer trust profile")
 submit = args.submit
-REVISION = args.image_revision or ("stage13job" if args.job_control else "stage13ipps" if submit else "stage13spool")
+REVISION = args.image_revision or ("stage13devipps" if args.two_apps else "stage13job" if args.job_control else
+                                   "stage13ipps" if submit else "stage13spool")
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + REVISION.upper()),
     ("m14stage7", "m14" + REVISION),
@@ -33,7 +37,8 @@ sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
 
 
-def build(out):
+def build(out, pdf=None):
+    out.mkdir(parents=True, exist_ok=True)
     tools = pinned_tools()
     libraries = []
     exports = {
@@ -54,7 +59,7 @@ def build(out):
     exe = out / "print1413.exe"
     flags = []
     if submit:
-        literal = ",".join(str(byte) for byte in sample_pdf())
+        literal = ",".join(str(byte) for byte in (sample_pdf() if pdf is None else pdf))
         (out / "sample1413.inc").write_text("static const unsigned char sample1413[]={" + literal + "};\n",
                                          encoding="ascii")
         flags = ["-DPRINT1413_SUBMIT", "-I", out]
@@ -70,10 +75,15 @@ def build(out):
 
 def main():
     stage = ROOT / "build/m14-native" / REVISION
-    out = stage / ("print-submit" if submit else "print-spool")
+    out = stage / ("print-two-apps" if args.two_apps else "print-submit" if submit else "print-spool")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
+    app_a = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
+    app_b = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+    pdf_a = sample_pdf()
+    pdf_b = sample_pdf(b"Engacer M14.13 Notepad++ IPPS test")
     fixture = build(out)
+    second_fixture = build(out / "notepad", pdf_b) if args.two_apps else None
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
@@ -87,7 +97,7 @@ def main():
 
     def boot(name):
         extra = []
-        if submit and name == "print-spool":
+        if submit and name != "install-product":
             extra = ["-cpu", "max,x2apic=off", "-rtc", "base=utc,clock=host",
                      "-netdev", "user,id=printnet", "-device",
                      "e1000,id=printcard,netdev=printnet,mac=52:54:00:12:34:56",
@@ -104,20 +114,104 @@ def main():
         t.launch(guest, pointer, "windows apps", 19)
         return pointer
 
+    def select(guest, pointer, path):
+        index = f.entries(guest)[path]["index"]
+        for _ in range(128):
+            if any(row[5] == 55000 + index for row in f.controls(guest)):
+                pointer.desktop(55000 + index, True)
+                return
+            pointer.desktop(54023, True)
+        raise AssertionError("Missing picker entry " + path)
+
+    def choose_product(guest, pointer, root):
+        pointer.desktop(12208, True)
+        entries = f.entries(guest)
+        roots = sorted((path for path in (app_a, app_b) if path in entries),
+                       key=lambda path: entries[path]["index"])
+        pointer.desktop(12200 + roots.index(root), True)
+
+    if args.two_apps and not args.prepared:
+        package = "npp.8.9.9.1.Installer.x64.msi"
+        download = "/Users/Owner/Downloads/" + package
+        package_path = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / package
+        volume = StoppedDisk(disk, library())
+        try:
+            volume.put(download, package_path.read_bytes())
+        finally:
+            volume.close()
+
     if not args.prepared:
         with boot("install-product") as guest:
             pointer = desktop(guest)
             pointer.desktop(12001, True)
             task(guest, pointer, 12003, timeout=900)
+            if args.two_apps:
+                pointer.desktop(12013, True)
+                pointer.desktop(54019, True)
+                c.key(guest, "ctrl", "a")
+                c.type_text(guest, "/Users/Owner/Downloads")
+                c.key(guest, "ret")
+                select(guest, pointer, download)
+                pointer.desktop(54011, True)
+                assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
+                pointer.desktop(12001, True)
+                task(guest, pointer, 12003, timeout=900)
+                assert app_b + "/product.bin" in f.entries(guest)
 
         volume = StoppedDisk(disk, library())
         try:
-            volume.put("/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe",
-                       fixture.read_bytes())
+            volume.put(app_a + "/7zFM.exe", fixture.read_bytes())
+            if second_fixture:
+                volume.put(app_b + "/Print1413.exe", second_fixture.read_bytes())
         finally:
             volume.close()
 
     control = [] if args.job_control else None
+    if args.two_apps:
+        expected = [pdf_a, pdf_a, pdf_b, pdf_b, pdf_b, pdf_b, pdf_b, pdf_b]
+        measurements = []
+
+        def run_print(guest, pointer, root):
+            choose_product(guest, pointer, root)
+            pointer.desktop(12301, True)
+            select(guest, pointer, root + ("/7zFM.exe" if root == app_a else "/Print1413.exe"))
+            first = len(jobs)
+            pages = f.stats(guest)[0]
+            text = task(guest, pointer, 54011)
+            assert "M1413_PRINT_SUBMITTED_PASS" in text, text
+            retained = f.stats(guest)[0] - pages
+            for symbol in ("print_jobs1413", "current_transfer"):
+                address, size = ui.symbol(symbol, installed=True)
+                assert ui.memory(guest, address, size) == bytes(size), symbol
+            assert len(jobs) == first + 2, jobs
+            measurements.append(dict(app_id=root.rsplit("/", 1)[1], printer_job_ids=[first + 1, first + 2],
+                                     spool_and_transfer_reclaimed=True, guest_page_delta=retained))
+
+        certs = ROOT / "build/m14-native/stage13ipps/fixture"
+        with printer(certs, out, control, expected) as jobs:
+            with boot("print-spool") as guest:
+                guest.wait("M7_DHCP_CONFIGURED", timeout=120)
+                pointer = desktop(guest)
+                run_print(guest, pointer, app_a)
+                run_print(guest, pointer, app_b)
+                choose_product(guest, pointer, app_a)
+                pointer.desktop(12002, True)
+                task(guest, pointer, 12003, timeout=600)
+                assert app_a + "/product.bin" not in f.entries(guest)
+                run_print(guest, pointer, app_b)
+            with boot("print-reboot") as guest:
+                guest.wait("M7_DHCP_CONFIGURED", timeout=120)
+                run_print(guest, desktop(guest), app_b)
+        assert [job["sha256"] for job in jobs] == [hashlib.sha256(pdf).hexdigest() for pdf in expected]
+        assert all(job["tls"] == "TLSv1.2" for job in jobs)
+        assert control == [{"operation": operation, "printer_job_id": job + step}
+                           for job in range(1, 9, 2) for operation, step in ((9, 0), (8, 0), (9, 1))]
+        report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
+                      runs=measurements, printer_jobs=jobs, job_control=control,
+                      app_b_printed_after_app_a_removal_and_reboot=True)
+        (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report, indent=2))
+        return
     endpoint = printer(ROOT / "build/m14-native/stage13ipps/fixture", out, control) if submit else nullcontext([])
     with endpoint as jobs, boot("print-spool") as guest:
         if submit:

@@ -10,8 +10,8 @@ HOST = "printer.engine.test"
 PORT = 16313
 
 
-def sample_pdf():
-    stream = b"BT /F1 14 Tf 50 750 Td (Engacer M14.13 IPPS test) Tj ET\n"
+def sample_pdf(label=b"Engacer M14.13 IPPS test"):
+    stream = b"BT /F1 14 Tf 50 750 Td (" + label + b") Tj ET\n"
     objects = (
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -37,9 +37,8 @@ def attribute(tag, name, value):
 
 
 @contextmanager
-def printer(certs, out, control=None):
+def printer(certs, out, control=None, documents=None):
     jobs = []
-    expected = sample_pdf()
     uri = f"ipps://{HOST}:{PORT}/ipp/print".encode()
     common = (b"\x01" + attribute(0x47, b"attributes-charset", b"utf-8")
               + attribute(0x48, b"attributes-natural-language", b"en"))
@@ -62,7 +61,9 @@ def printer(certs, out, control=None):
             operation = struct.unpack_from(">H", body, 2)[0]
             job_id = len(jobs) + 1
             reply = b"\x01\x01\x00\x00" + body[4:8] + common
-            if operation == 2 and body[8:] == request + expected:
+            expected = (sample_pdf() if documents is None else
+                        documents[job_id - 1] if job_id <= len(documents) else None)
+            if operation == 2 and expected is not None and body[8:] == request + expected:
                 (out / "received.pdf").write_bytes(body[-len(expected):])
                 jobs.append(dict(request_id=struct.unpack_from(">I", body, 4)[0],
                                  tls=self.connection.version(), bytes=len(expected),
@@ -81,7 +82,7 @@ def printer(certs, out, control=None):
             if operation != 8:
                 reply += (b"\x02" + attribute(0x45, b"job-uri", uri + b"/" + str(job_id).encode())
                           + attribute(0x21, b"job-id", struct.pack(">I", job_id))
-                          + attribute(0x23, b"job-state", struct.pack(">I", 3 if job_id == 1 else 9)))
+                          + attribute(0x23, b"job-state", struct.pack(">I", 3 if job_id % 2 else 9)))
             reply += b"\x03"
             self.send_response(200)
             self.send_header("Content-Type", "application/ipp")
