@@ -92,21 +92,27 @@ def verify_windows_move(guest, out, desktop_counts):
                           (1, 300, 120), (0, 300, 120)):
         display.socket.sendall(struct.pack("!BBHH", 5, buttons, x, y))
         time.sleep(0.3)
-    guest.wait("M9_DRAG_PROFILE", offset=before_drag, timeout=15)
-    profile = next(line for line in guest.read()[before_drag:].splitlines()
-                   if line.startswith("M9_DRAG_PROFILE"))
-    copies = re.search(r"fifo_copies=(0x[0-9a-f]+)", profile)
-    copied = int(copies[1], 16) - desktop_counts["completed_fifo_copies"]
+    total_before = desktop_counts["completed_fifo_copies"]
+    deadline = time.monotonic() + 15
+    copied = 0
+    while time.monotonic() < deadline:
+        log = guest.read()
+        totals = re.findall(r"^M9_DRAG_PROFILE[^\n]* fifo_copies=(0x[0-9a-f]+)", log[before_drag:], re.M)
+        if totals:
+            copied = int(totals[-1], 16) - total_before
+            if copied > 0:
+                break
+        time.sleep(0.1)
     (out / "windows-drag-serial.log").write_text(guest.read(), encoding="utf-8")
     v.shot(guest, out, "windows-after-drag")
-    assert copied > 0, profile
+    assert copied > 0, "No new SVGA copy completed while moving the Windows window"
     with Image.open(out / "windows-before-drag.png") as original, Image.open(out / "windows-after-drag.png") as moved:
         reference = original.convert("RGB").crop((105, 166, 335, 237))
         visible = moved.convert("RGB").crop((145, 196, 375, 267))
         assert len(reference.getcolors(10000)) > 4
         difference = ImageChops.difference(reference, visible).convert("L")
         match_ratio = difference.histogram()[0] / (difference.width * difference.height)
-        assert match_ratio > 0.98, (match_ratio, profile)
+        assert match_ratio > 0.98, match_ratio
     m.guest_click10(guest, 854, 120)
     guest.wait("M8_JOB_DONE code=0x0000000000000000", offset=marker, timeout=90)
     return dict(caller="bundled original 7-Zip File Manager",

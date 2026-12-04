@@ -42,7 +42,13 @@ static void svga9_quarantine(const char *reason){
 }
 static unsigned svga9_sync(unsigned force_timeout){
  if(!fifo9)return 0;svga9_write(21,1);uint64_t start=m3_clock_ticks();
- for(unsigned i=0;i<2048;++i){if(!force_timeout&&!svga9_read(22))return 1;if(m3_clock_ticks()-start>=5)break;__asm__ volatile("pause");}
+ /* Allow the device the full 50 ms budget even if the host schedules
+    its virtual CPU and graphics worker on different time slices. */
+ for(unsigned i=0;i<1000000;++i){
+  if(!force_timeout&&!svga9_read(22))return 1;
+  if(m3_clock_ticks()-start>=5)break;
+  __asm__ volatile("pause");
+ }
  svga9_quarantine("timeout");return 0;
 }
 static unsigned svga9_command(const uint32_t*words,unsigned count){
