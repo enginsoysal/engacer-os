@@ -13,7 +13,7 @@ import wave
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-audio_revisions = ("stage13job", "stage13device")
+audio_revisions = ("stage13job", "stage13device", "stage13fsctl")
 parser.add_argument("--image-revision", default="stage12final",
                     choices=("stage12final", *audio_revisions, "stage13gpuab"))
 mode = parser.add_mutually_exclusive_group()

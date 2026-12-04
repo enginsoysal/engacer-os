@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "source_commit": "3596d2f3c7945a6d95838f00f5e2108baa0107d9",
+  "build_id": "52e31f1f9210b95ef1ecbda37ecbe9bc",
+  "iso_sha256": "674b82158222d551b50191cbf21f70891af33ee894e9a019ce0bf0e1150820c6",
+  "observer_sha256": "a689015625f1bb3de481c3940e685ad7b48aa4c4ff360fdf10063ce519ac3043",
+  "fixture_sha256": "f0c574ab0b4e7b448edd4008277ebf45f90e22b6636ebc98871288ed1fa4c8e4",
+  "hda_playback": {
+    "app_ids": {
+      "7-Zip": "{23170F69-40C1-2702-2606-000001000000}",
+      "Notepad++": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+    },
+    "fixture_sha256": "774b1c6aac132f46c2a44173e3aa03066db435a461f19847c5edfb4cdff4754e",
+    "both_before_repair": {
+      "sha256": "1da1b38c7a93622464317ba0c260506cc727e94a7fb3c5c5f610e41e15d6b21e",
+      "matching_pcm_frames": {
+        "7-Zip": 28800,
+        "Notepad++": 28800
+      }
+    },
+    "after_removal": {
+      "sha256": "b340a78cb292a26178e4bfa2f3b6c9c2a788fd878cb0c760c05aaff0463c1001",
+      "matching_pcm_frames": {
+        "Notepad++": 28800
+      }
+    },
+    "after_reboot": {
+      "sha256": "cdd1cefb1562cc7780011161bcbc956456da48095fb700831984d16c4490f2df",
+      "matching_pcm_frames": {
+        "Notepad++": 28800
+      }
+    }
+  }
+}
