@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "build_id": "5f507ee3ce84a0995abc67e268c97a97",
+  "iso_sha256": "a08f6790fa848fe7d2640ecd4820976611090d2dd5c48cd7bf475f64ff8b3e28",
+  "guest_ax": 5146,
+  "guest_exit": "HLT",
+  "cpu_profiles": {
+    "absent": {
+      "cpu": "max,svm=off,x2apic=off",
+      "retained_guest_pages": 0
+    },
+    "nested": {
+      "cpu": "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off",
+      "retained_guest_pages": 0
+    }
+  }
+}

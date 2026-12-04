@@ -1,0 +1,4 @@
+svm selftest
+M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a
+SVM guest ran, returned the expected result and exited on HLT.
+engine> 
