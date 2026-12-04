@@ -42,6 +42,10 @@ static void raw_data_probe(int64_t token){
         check(!report.mouse.type&&bytes==sizeof(report.mouse),"raw mouse packet malformed");
         if(!report.mouse.flags&&report.mouse.x==3&&report.mouse.y==-2)
             say("M1413_RAW_MOUSE_PACKET_PASS\n");
+        if(report.mouse.button_flags&0x10)say("M1413_RAW_MOUSE_MIDDLE_DOWN\n");
+        if(report.mouse.button_flags&0x20)say("M1413_RAW_MOUSE_MIDDLE_UP\n");
+        if((report.mouse.button_flags&0x400)&&report.mouse.button_data==120)
+            say("M1413_RAW_MOUSE_WHEEL_PASS\n");
     }
 }
 

@@ -148,6 +148,16 @@ def main():
                 {"type": "rel", "data": {"axis": "y", "value": -2}},
             ]})
             wait_for(guest, lambda: "M1413_RAW_MOUSE_PACKET_PASS" in output(guest))
+            for down, marker_name in ((True, "DOWN"), (False, "UP")):
+                guest.qmp("input-send-event", {"events": [
+                    {"type": "btn", "data": {"button": "middle", "down": down}},
+                ]})
+                wait_for(guest, lambda: f"M1413_RAW_MOUSE_MIDDLE_{marker_name}" in output(guest))
+            guest.qmp("input-send-event", {"events": [
+                {"type": "btn", "data": {"button": "wheel-up", "down": True}},
+                {"type": "btn", "data": {"button": "wheel-up", "down": False}},
+            ]})
+            wait_for(guest, lambda: "M1413_RAW_MOUSE_WHEEL_PASS" in output(guest))
         if args.capture:
             assert "M1413_CAPTURE_OWNER_PASS" in output(guest), output(guest)
         keys = (
@@ -176,6 +186,8 @@ def main():
         report["raw_input_keyboard_mouse_and_foreign_handle_rejection"] = True
         report["raw_keyboard_packet_delivered"] = True
         report["raw_mouse_delta"] = [3, -2]
+        report["raw_mouse_middle_button_transitions"] = True
+        report["raw_mouse_wheel_delta"] = 120
     if args.hotplug:
         report["mouse_reconnected_with_new_handle"] = True
         report["old_handle_rejected_after_unplug_and_reconnect"] = True
