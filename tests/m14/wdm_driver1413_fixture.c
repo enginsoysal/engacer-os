@@ -18,6 +18,17 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
         request->io_status.information=4;
         status=0;
     }
+    if(device->device_type==0x8000&&stack->parameters.device_control.code==0x80002008u&&
+       stack->parameters.device_control.input_length==2&&stack->parameters.device_control.output_length==8){
+        if(*buffer!=0x4241u)return status;
+        *buffer=0x5a59u;
+        request->io_status.information=2;
+        status=0;
+    }
+    if(stack->parameters.device_control.code==0x8000200cu){
+        request->io_status.information=stack->parameters.device_control.output_length+1;
+        status=0;
+    }
     request->io_status.result.status=status;
     IofCompleteRequest(request,0);
     return status;

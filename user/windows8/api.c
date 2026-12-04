@@ -2219,11 +2219,31 @@ static int32_t MS f_WHvRunVirtualProcessor(HANDLE partition,unsigned index,void 
 static int32_t MS f_WHvCancelRunVirtualProcessor(HANDLE partition,unsigned index,unsigned flags){
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CANCEL_VP1413,partition,index,flags,0);
 }
-static int32_t MS f_EngacerDriverControlW(const WCHAR *path,unsigned code,uint32_t *value){
+static int32_t MS f_EngacerDriverControlExW(const WCHAR *path,unsigned code,
+ const void *input,uint32_t input_length,void *output,uint32_t output_length,uint32_t *written){
  char native[256];
- if(!nativepath8(path,native)||sys8(W8_SYS_ACCESS,(uintptr_t)value,sizeof(*value),3,0,0))
+ if(input_length>65536||output_length>65536||!nativepath8(path,native)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)written,sizeof(*written),2,0,0)||
+    (input_length&&sys8(W8_SYS_ACCESS,(uintptr_t)input,input_length,1,0,0))||
+    (output_length&&sys8(W8_SYS_ACCESS,(uintptr_t)output,output_length,2,0,0)))
   return (int32_t)0xc000000du;
- return pe8_driver_control1413(native,code,value);
+ uint32_t capacity=input_length>output_length?input_length:output_length;
+ void *buffer=capacity?calloc8(1,capacity):0;
+ if(capacity&&!buffer)return (int32_t)0xc000009au;
+ if(input_length)memcpy(buffer,input,input_length);
+ uint32_t completed=0;
+ int32_t status=pe8_driver_control1413(native,code,buffer,input_length,output_length,&completed);
+ if(completed)memcpy(output,buffer,completed);
+ *written=completed;
+ if(buffer)free8(buffer);
+ return status;
+}
+static int32_t MS f_EngacerDriverControlW(const WCHAR *path,unsigned code,uint32_t *value){
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)value,sizeof(*value),3,0,0))return (int32_t)0xc000000du;
+ uint32_t result,written;
+ int32_t status=f_EngacerDriverControlExW(path,code,value,sizeof(*value),&result,sizeof(result),&written);
+ if(status>=0&&written==sizeof(result))*value=result;
+ return status;
 }
 static int64_t gpu_api1413(unsigned operation,HANDLE context,uint64_t value){
  int64_t status=(int64_t)sys8(W8_SYS_GPU1413,operation,context,value,0,0);
@@ -2279,8 +2299,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"GetRawInputData"))return f_GetRawInputData;
   if(equal8(name,"GetRawInputDeviceInfoW")||equal8(name,"GetRawInputDeviceInfoA"))return f_GetRawInputDeviceInfo;
  }
- if(!case8(dll,"engacerdriver.dll")&&name&&equal8(name,"EngacerDriverControlW"))
-  return f_EngacerDriverControlW;
+ if(!case8(dll,"engacerdriver.dll")&&name){
+  if(equal8(name,"EngacerDriverControlW"))return f_EngacerDriverControlW;
+  if(equal8(name,"EngacerDriverControlExW"))return f_EngacerDriverControlExW;
+ }
  if(!case8(dll,"engacergpu.dll")&&name){
   if(equal8(name,"EngacerGpuCreateContext"))return f_EngacerGpuCreateContext;
   if(equal8(name,"EngacerGpuClear"))return f_EngacerGpuClear;

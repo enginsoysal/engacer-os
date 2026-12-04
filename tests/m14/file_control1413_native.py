@@ -43,7 +43,7 @@ def build(out):
         exports["kernel32"] += ("GetCommandLineW", "CreateEventW", "OpenEventW", "SetEvent", "CreateProcessW",
                                "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle", "GetLastError")
     elif args.driver:
-        exports["engacerdriver"] = ("EngacerDriverControlW",)
+        exports["engacerdriver"] = ("EngacerDriverControlW", "EngacerDriverControlExW")
     else:
         exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError",
                                "CreateEventW", "WaitForSingleObject", "GetOverlappedResult")
@@ -170,7 +170,9 @@ def main():
                       unsupported_request_rejected=True, retained_pages=retained,
                       unsupported_driver_sha256=hashlib.sha256(unsupported_driver).hexdigest(),
                       unknown_import_rejected_and_app_continued=True,
-                      counted_unicode_init_copy_and_truncation_verified=True)
+                      counted_unicode_init_copy_and_truncation_verified=True,
+                      variable_buffer_lengths_and_tail_preservation=True,
+                      oversized_request_and_completion_rejected=True)
     else:
         test("file-control", "M1413_FILE_CONTROL_PASS")
         report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,

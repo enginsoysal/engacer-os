@@ -394,7 +394,8 @@ static unsigned driver_callback1413(const module141 *module,uint64_t address){
         !sys8(W8_SYS_ACCESS,address,1,4,0,0);
 }
 
-int32_t pe8_driver_control1413(const char *path,uint32_t code,uint32_t *value){
+int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
+                               uint32_t input_length,uint32_t output_length,uint32_t *written){
  const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc0000010u;
  if(!dependency_path_owned141(path)||!modules141[0].state||inspect141||
     !(code&0x80000000u)||(code&3))return invalid;
@@ -423,18 +424,20 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,uint32_t *value){
    else{
     uint64_t dispatch=driver.major_function[14];
     if(driver_callback1413(module,dispatch)){
-     uint32_t buffer=*value;
      wdm1413_io_stack stack={.major_function=14,.device_object=(uintptr_t)&device,
-       .parameters.device_control={.output_length=4,.input_length=4,.code=code}};
+       .parameters.device_control={.output_length=output_length,.input_length=input_length,.code=code}};
      wdm1413_irp request={.type=6,.size=sizeof(request),.stack_count=1,.current_location=1,
-       .system_buffer=(uintptr_t)&buffer,.current_stack=(uintptr_t)&stack,.requestor_mode=1};
+       .system_buffer=(uintptr_t)buffer,.current_stack=(uintptr_t)&stack,.requestor_mode=1};
      driver_request1413=&request;
      driver_completed1413=0;
      int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)dispatch)(&device,&request);
      driver_request1413=0;
-     if(result!=0x103&&driver_completed1413==1&&request.io_status.information<=sizeof(buffer)){
+     if(result!=0x103&&driver_completed1413==1){
       status=request.io_status.result.status;
-      if(!status&&request.io_status.information==sizeof(buffer))*value=buffer;
+      if(status>=0&&status!=0x103){
+       if(request.io_status.information>output_length)status=(int32_t)0xc000003eu;
+       else *written=(uint32_t)request.io_status.information;
+      }else if(status==0x103)status=unsupported;
      }
     }
     if(driver_callback1413(module,driver.driver_unload))
