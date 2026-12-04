@@ -2173,7 +2173,14 @@ static int32_t MS f_WHvUnmapGpaRange(HANDLE partition,uint64_t guest,uint64_t by
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_UNMAP_GPA1413,partition,guest,0,bytes);
 }
 static int32_t MS f_WHvRunVirtualProcessor(HANDLE partition,unsigned index,void *context,unsigned bytes){
- return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_RUN_VP1413,partition,index,(uintptr_t)context,bytes);
+ for(;;){
+  int32_t status=(int32_t)sys8(W8_SYS_WHP1413,W8_WHP_RUN_VP1413,partition,index,(uintptr_t)context,bytes);
+  if(status!=WHP1413_CONTINUE)return status;
+  f_Sleep(0);
+ }
+}
+static int32_t MS f_WHvCancelRunVirtualProcessor(HANDLE partition,unsigned index,unsigned flags){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CANCEL_VP1413,partition,index,flags,0);
 }
 static int64_t gpu_api1413(unsigned operation,HANDLE context,uint64_t value){
  int64_t status=(int64_t)sys8(W8_SYS_GPU1413,operation,context,value,0,0);
@@ -2221,6 +2228,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"WHvMapGpaRange"))return f_WHvMapGpaRange;
   if(equal8(name,"WHvUnmapGpaRange"))return f_WHvUnmapGpaRange;
   if(equal8(name,"WHvRunVirtualProcessor"))return f_WHvRunVirtualProcessor;
+  if(equal8(name,"WHvCancelRunVirtualProcessor"))return f_WHvCancelRunVirtualProcessor;
  }
  if(!case8(dll,"engacergpu.dll")&&name){
   if(equal8(name,"EngacerGpuCreateContext"))return f_EngacerGpuCreateContext;

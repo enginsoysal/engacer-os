@@ -14,11 +14,12 @@ enum {
     W8_WHP_SET_REGS1413,
     W8_WHP_MAP_GPA1413,
     W8_WHP_UNMAP_GPA1413,
-    W8_WHP_RUN_VP1413
+    W8_WHP_RUN_VP1413,
+    W8_WHP_CANCEL_VP1413
 };
 
 enum { WHP1413_PROCESSOR_COUNT=0x1fff, WHP1413_RAX=0, WHP1413_RIP=0x10,
-       WHP1413_RFLAGS=0x11, WHP1413_REG_LIMIT=3 };
+       WHP1413_RFLAGS=0x11, WHP1413_REG_LIMIT=3, WHP1413_CONTINUE=1 };
 
 typedef struct { uint64_t source,flags; } whp1413_gpa_map;
 typedef struct { uint64_t names,values; } whp1413_register_io;

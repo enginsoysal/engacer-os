@@ -3,8 +3,8 @@
 #include "../arch/x86_64/svm_partition1413.h"
 
 typedef struct {
-    uint64_t handle,storage;
-    unsigned processors,vcpu_created;
+    uint64_t handle,storage,runner;
+    unsigned processors,vcpu_created,canceled;
 } whp1413_partition;
 
 static whp1413_partition whp1413_partitions[SPACES142];
@@ -102,7 +102,7 @@ static int32_t whp1413_registers(const whp1413_partition *partition,unsigned wri
     return 0;
 }
 
-static int32_t whp1413_run_vcpu(const whp1413_partition *partition,uint64_t buffer,uint64_t bytes){
+static int32_t whp1413_run_vcpu(whp1413_partition *partition,uint64_t buffer,uint64_t bytes){
     if(!partition->vcpu_created)return (int32_t)0x80370307u;
     if(bytes<sizeof(whp1413_exit_context)||!user_range8(buffer,sizeof(whp1413_exit_context)))
         return (int32_t)0x80070057u;
@@ -112,14 +112,18 @@ static int32_t whp1413_run_vcpu(const whp1413_partition *partition,uint64_t buff
     if(rip>UINT16_MAX||!(rflags&2)||(rflags&~UINT64_C(0x0ed7)))
         return (int32_t)0x80370308u;
 
-    timer_claim142(SVM1413_TIMER_OWNER,1);
-    /* Drain a pending timer before entering with external interrupts masked. */
-    __asm__ volatile("sti; nop; cli":::"memory");
-    svm1413_enter(partition->storage,svm1413_msr(SVM1413_EFER),1);
-    timer_claim142(SVM1413_TIMER_OWNER,0);
-
     whp1413_exit_context exit={0};
-    switch(vmcb->qwords[0x70/8]){
+    if(partition->canceled)exit.reason=0x2001;
+    else{
+        timer_claim142(SVM1413_TIMER_OWNER,1);
+        /* Drain a pending timer before entering with external interrupts masked. */
+        __asm__ volatile("sti; nop; cli":::"memory");
+        svm1413_enter(partition->storage,svm1413_msr(SVM1413_EFER),1);
+        timer_claim142(SVM1413_TIMER_OWNER,0);
+    }
+    partition->runner=0;
+    partition->canceled=0;
+    if(!exit.reason)switch(vmcb->qwords[0x70/8]){
     case SVM1413_HLT:exit.reason=8;break;
     case SVM1413_NESTED_FAULT:{
         uint64_t info=vmcb->qwords[0x78/8];
@@ -128,7 +132,9 @@ static int32_t whp1413_run_vcpu(const whp1413_partition *partition,uint64_t buff
         exit.gpa=vmcb->qwords[0x80/8];
         break;
     }
-    case SVM1413_INTR:return (int32_t)0x800705b4u;
+    case SVM1413_INTR:
+        partition->runner=thread_token142(current142);
+        return WHP1413_CONTINUE;
     default:return (int32_t)0x80370308u;
     }
     exit.cs_selector=vmcb->words[0x410/2];
@@ -159,6 +165,24 @@ static int32_t whp1413_call(unsigned operation,uint64_t handle,uint64_t code,
         return 0;
     }
     if(!handle||partition->handle!=handle)return invalid_handle;
+    if(partition->runner){
+        unsigned slot=(unsigned)(partition->runner&255);
+        if(!threads142[slot].state||threads142[slot].state==T142_EXITED||
+           thread_token142(slot)!=partition->runner){
+            partition->runner=0;
+            partition->canceled=0;
+        }
+    }
+    if(operation==W8_WHP_CANCEL_VP1413){
+        if(code>=partition->processors||buffer||bytes)return invalid_argument;
+        if(!partition->vcpu_created)return (int32_t)0x80370307u;
+        if(!partition->runner)return (int32_t)0x80370308u;
+        partition->canceled=1;
+        return 0;
+    }
+    if(partition->runner&&(operation!=W8_WHP_RUN_VP1413||
+                           partition->runner!=thread_token142(current142)))
+        return (int32_t)0x80370308u;
     switch(operation){
     case W8_WHP_SET_PROPERTY1413:{
         if(partition->storage)return invalid_config;

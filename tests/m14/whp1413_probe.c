@@ -14,12 +14,29 @@ __declspec(dllimport) int32_t WHvSetVirtualProcessorRegisters(H,unsigned,const u
 __declspec(dllimport) int32_t WHvMapGpaRange(H,void *,uint64_t,uint64_t,unsigned);
 __declspec(dllimport) int32_t WHvUnmapGpaRange(H,uint64_t,uint64_t);
 __declspec(dllimport) int32_t WHvRunVirtualProcessor(H,unsigned,void *,unsigned);
+__declspec(dllimport) int32_t WHvCancelRunVirtualProcessor(H,unsigned,unsigned);
+__declspec(dllimport) H CreateThread(void *,uint64_t,unsigned (*)(void *),void *,unsigned,unsigned *);
+__declspec(dllimport) unsigned WaitForSingleObject(H,unsigned);
+__declspec(dllimport) int GetExitCodeThread(H,unsigned *);
+__declspec(dllimport) int CloseHandle(H);
+__declspec(dllimport) void Sleep(unsigned);
 __declspec(dllimport) void *VirtualAlloc(void *,uint64_t,unsigned,unsigned);
 __declspec(dllimport) int VirtualFree(void *,uint64_t,unsigned);
 __declspec(dllimport) int VirtualProtect(void *,uint64_t,unsigned,unsigned *);
 __declspec(dllimport) int WriteFile(H,const void *,unsigned,unsigned *,void *);
 __declspec(dllimport) H GetStdHandle(unsigned);
 __declspec(dllimport) void ExitProcess(unsigned);
+
+static unsigned cancel_vcpu(void *parameter){
+    H partition=(uintptr_t)parameter;
+    for(unsigned attempt=0;attempt<64;++attempt){
+        int32_t result=WHvCancelRunVirtualProcessor(partition,0,0);
+        if(!result)return 0;
+        if(result!=(int32_t)0x80370308u)return 1;
+        Sleep(0);
+    }
+    return 2;
+}
 
 void entry(void);
 void *volatile relocation1413=&entry;
@@ -85,7 +102,8 @@ void entry(void){
     if(!setup){
         volatile unsigned char *code=VirtualAlloc(0,4096,0x3000,4);
         static const unsigned char instructions[]={0xb8,0x13,0x14,0x83,0xc0,7,0xf4,
-                                                    0xa1,0x00,0x10,0xf4};
+                                                    0xa1,0x00,0x10,0xf4,
+             0x66,0xb8,0x00,0xe1,0xf5,0x05,0x66,0x48,0x75,0xfc,0xf4};
         unsigned previous=0;
         uint32_t names[]={0,0x10};
         register_value values[2];
@@ -101,10 +119,22 @@ void entry(void){
         values[1].low=7;
         if(WHvSetVirtualProcessorRegisters(partition,0,names+1,1,values+1)||
            WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
-           result[0]!=1||result[9]!=4096||!VirtualFree((void *)code,0,0x8000))
-            ExitProcess(103);
+           result[0]!=1||result[9]!=4096)ExitProcess(103);
+        values[1].low=11;
+        if(WHvSetVirtualProcessorRegisters(partition,0,names+1,1,values+1)||
+           WHvCancelRunVirtualProcessor(partition,0,1)!=(int32_t)0x80070057u)
+            ExitProcess(104);
+        H thread=CreateThread(0,0,cancel_vcpu,(void *)(uintptr_t)partition,0,0);
+        unsigned exit_code=1;
+        if(!thread||WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
+           result[0]!=0x2001||result[6]||WaitForSingleObject(thread,5000)||
+           !GetExitCodeThread(thread,&exit_code)||exit_code||!CloseHandle(thread))
+            ExitProcess(105);
+        if(WHvGetVirtualProcessorRegisters(partition,0,names,2,values)||
+           !values[0].low||values[0].low>=100000000||!VirtualFree((void *)code,0,0x8000))
+            ExitProcess(106);
     }
-    static const char supported[]="M1413_WHP_RUN_PASS\n";
+    static const char supported[]="M1413_WHP_CANCEL_PASS\n";
     static const char unsupported[]="M1413_WHP_NO_SVM_PASS\n";
     const char *message=setup?unsupported:supported;
     unsigned size=(setup?sizeof(unsupported):sizeof(supported))-1;
