@@ -171,21 +171,35 @@ def main():
         expected = [pdf_a, pdf_a, pdf_b, pdf_b, pdf_b, pdf_b, pdf_b, pdf_b]
         measurements = []
 
+        def windows_transition_pages(guest):
+            address, size = ui.symbol("entry_pt", installed=True)
+            page_table = int.from_bytes(ui.memory(guest, address, size), "little")
+            # TRAP8 is KERNEL_STACK plus 0x80000.
+            first_entry = (0xffff800000081000 >> 12) & 511
+            entries = ui.memory(guest, page_table + first_entry * 8, 4 * 8)
+            return sum(bool(entries[offset] & 1) for offset in range(0, len(entries), 8))
+
         def run_print(guest, pointer, root):
             choose_product(guest, pointer, root)
             pointer.desktop(12301, True)
             select(guest, pointer, root + ("/7zFM.exe" if root == app_a else "/Print1413.exe"))
             first = len(jobs)
             pages = f.stats(guest)[0]
+            transition_before = windows_transition_pages(guest)
             text = task(guest, pointer, 54011)
             assert "M1413_PRINT_SUBMITTED_PASS" in text, text
             retained = f.stats(guest)[0] - pages
+            transition_after = windows_transition_pages(guest)
+            assert transition_before in (0, 4) and transition_after == 4
+            transition_pages = transition_after - transition_before
+            assert retained == transition_pages, (retained, transition_before)
             for symbol in ("print_jobs1413", "current_transfer"):
                 address, size = ui.symbol(symbol, installed=True)
                 assert ui.memory(guest, address, size) == bytes(size), symbol
             assert len(jobs) == first + 2, jobs
             measurements.append(dict(app_id=root.rsplit("/", 1)[1], printer_job_ids=[first + 1, first + 2],
-                                     spool_and_transfer_reclaimed=True, guest_page_delta=retained))
+                                     spool_and_transfer_reclaimed=True, guest_page_delta=retained,
+                                     windows_transition_pages=transition_pages))
 
         certs = ROOT / "build/m14-native/stage13ipps/fixture"
         with printer(certs, out, control, expected) as jobs:

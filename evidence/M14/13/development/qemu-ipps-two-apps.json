@@ -10,7 +10,8 @@
         2
       ],
       "spool_and_transfer_reclaimed": true,
-      "guest_page_delta": 4
+      "guest_page_delta": 4,
+      "windows_transition_pages": 4
     },
     {
       "app_id": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
@@ -19,7 +20,8 @@
         4
       ],
       "spool_and_transfer_reclaimed": true,
-      "guest_page_delta": 0
+      "guest_page_delta": 0,
+      "windows_transition_pages": 0
     },
     {
       "app_id": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
@@ -28,7 +30,8 @@
         6
       ],
       "spool_and_transfer_reclaimed": true,
-      "guest_page_delta": 0
+      "guest_page_delta": 0,
+      "windows_transition_pages": 0
     },
     {
       "app_id": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
@@ -37,7 +40,8 @@
         8
       ],
       "spool_and_transfer_reclaimed": true,
-      "guest_page_delta": 4
+      "guest_page_delta": 4,
+      "windows_transition_pages": 4
     }
   ],
   "printer_jobs": [
