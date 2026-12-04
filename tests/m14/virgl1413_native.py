@@ -15,7 +15,7 @@ paired = revision == "stage13virglab"
 compute = revision == "stage13compute"
 if compute:
     command = "gpu compute"
-    expected_marker = "M1413_VIRGL_COMPUTE words=4 values=5140,5141,5142,5143 fences=5"
+    expected_marker = "M1413_VIRGL_COMPUTE words=4 values=0x3f800000,0x3f800001,0x3f800002,0x3f800003 fences=5"
     terminal_marker = b"VirtIO GPU verified four compute results."
 else:
     command = "gpu selftest"
@@ -83,7 +83,7 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   device=gpu, display="egl-headless with separate console VGA", profiles=results)
     if compute:
-        report.update(compute_invocations=4, readback_uint32=[5140, 5141, 5142, 5143], device_fences=5)
+        report.update(compute_invocations=4, readback_uint32=[0x3f800000, 0x3f800001, 0x3f800002, 0x3f800003], device_fences=5)
     elif paired:
         report.update(readback_pixels=48, expected_bgra=["0xffff0000", "0xff00ff00"],
                       device_fences=7, retained_second_context_after_first_teardown=True)

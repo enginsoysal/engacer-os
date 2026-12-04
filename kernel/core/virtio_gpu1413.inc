@@ -290,6 +290,9 @@ static unsigned gpu1413_compute_supported(gpu1413_device *gpu){
 
 static unsigned gpu1413_compute(gpu1413_device *gpu){
     enum { context_id=1,buffer_id=1,shader_id=1,compute_stage=5,words=4,bytes=words*4 };
+    // TGSI integer temporaries pass through GLSL float registers. Use normal
+    // float bit patterns for output so ANGLE cannot flush them to zero.
+    const uint32_t first_result=0x3f800000u;
     static const char shader[]=
         "COMP\n"
         "PROPERTY CS_FIXED_BLOCK_WIDTH 4\n"
@@ -298,7 +301,7 @@ static unsigned gpu1413_compute(gpu1413_device *gpu){
         "DCL SV[0], THREAD_ID\n"
         "DCL BUFFER[0]\n"
         "DCL TEMP[0..1]\n"
-        "IMM[0] UINT32 {0, 4, 5140, 0}\n"
+        "IMM[0] UINT32 {0, 4, 1065353216, 0}\n"
         "UMUL TEMP[0].x, SV[0].xxxx, IMM[0].yyyy\n"
         "UADD TEMP[1].x, SV[0].xxxx, IMM[0].zzzz\n"
         "STORE BUFFER[0].x, TEMP[0].xxxx, TEMP[1].xxxx\n"
@@ -349,14 +352,14 @@ static unsigned gpu1413_compute(gpu1413_device *gpu){
     if(!gpu1413_submit(gpu,&dispatch,32+dispatch.size,0x1100,++gpu->fence)||
        !gpu1413_submit(gpu,&transfer,sizeof(transfer),0x1100,++gpu->fence))return 0;
     unsigned matches=1;
-    for(unsigned i=0;i<words;++i)if(results[i]!=5140+i){
+    for(unsigned i=0;i<words;++i)if(results[i]!=first_result+i){
         serial_text("M1413_GPU_COMPUTE_MISMATCH index=");serial_hex(i);
         serial_text(" value=");serial_hex(results[i]);serial_text("\n");
         matches=0;
     }
     if(!matches)return 0;
     if(!gpu1413_destroy_surface(gpu,0))return 0;
-    serial_text("M1413_VIRGL_COMPUTE words=4 values=5140,5141,5142,5143 fences=5\n");
+    serial_text("M1413_VIRGL_COMPUTE words=4 values=0x3f800000,0x3f800001,0x3f800002,0x3f800003 fences=5\n");
     return 1;
 }
 
