@@ -2219,6 +2219,12 @@ static int32_t MS f_WHvRunVirtualProcessor(HANDLE partition,unsigned index,void 
 static int32_t MS f_WHvCancelRunVirtualProcessor(HANDLE partition,unsigned index,unsigned flags){
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CANCEL_VP1413,partition,index,flags,0);
 }
+static int32_t MS f_EngacerDriverControlW(const WCHAR *path,unsigned code,uint32_t *value){
+ char native[256];
+ if(!nativepath8(path,native)||sys8(W8_SYS_ACCESS,(uintptr_t)value,sizeof(*value),3,0,0))
+  return (int32_t)0xc000000du;
+ return pe8_driver_control1413(native,code,value);
+}
 static int64_t gpu_api1413(unsigned operation,HANDLE context,uint64_t value){
  int64_t status=(int64_t)sys8(W8_SYS_GPU1413,operation,context,value,0,0);
  if(status<0)last8((unsigned)-status);
@@ -2273,6 +2279,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"GetRawInputData"))return f_GetRawInputData;
   if(equal8(name,"GetRawInputDeviceInfoW")||equal8(name,"GetRawInputDeviceInfoA"))return f_GetRawInputDeviceInfo;
  }
+ if(!case8(dll,"engacerdriver.dll")&&name&&equal8(name,"EngacerDriverControlW"))
+  return f_EngacerDriverControlW;
  if(!case8(dll,"engacergpu.dll")&&name){
   if(equal8(name,"EngacerGpuCreateContext"))return f_EngacerGpuCreateContext;
   if(equal8(name,"EngacerGpuClear"))return f_EngacerGpuClear;

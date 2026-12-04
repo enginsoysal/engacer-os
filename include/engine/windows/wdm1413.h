@@ -43,7 +43,7 @@ typedef struct {
     uint8_t cancel, cancel_irql;
     uint8_t reserved_completion_state[34];
     uint64_t cancel_routine, user_buffer;
-    uint64_t reserved_tail[11];
+    uint64_t reserved_tail[8],current_stack,original_file_object,reserved_tail_end;
 } wdm1413_irp;
 
 /* Guest-visible driver, device and MDL headers. Reserved regions are opaque
@@ -173,5 +173,6 @@ _Static_assert(offsetof(wdm1413_irp, current_location) == 67, "x64 IRP.CurrentLo
 _Static_assert(offsetof(wdm1413_irp, cancel) == 68, "x64 IRP.Cancel");
 _Static_assert(offsetof(wdm1413_irp, cancel_routine) == 104, "x64 IRP.CancelRoutine");
 _Static_assert(offsetof(wdm1413_irp, user_buffer) == 112, "x64 IRP.UserBuffer");
+_Static_assert(offsetof(wdm1413_irp,current_stack)==184,"x64 IRP.Tail.Overlay.CurrentStackLocation");
 
 #endif

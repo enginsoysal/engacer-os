@@ -1,5 +1,14 @@
 /* Checked streaming AMD64 loader. Inspection never calls foreign entry points. */
 #include <engine/winimage1411.h>
+#ifdef ENGINE_M14
+#include <engine/windows/wdm1413.h>
+static unsigned driver_image1413,driver_active1413,driver_completed1413;
+static wdm1413_irp *driver_request1413;
+static void MS driver_complete1413(wdm1413_irp *request,uint8_t boost){
+ (void)boost;
+ if(request&&request==driver_request1413)++driver_completed1413;
+}
+#endif
 #define MODULES141 32u
 #define IMAGE141_LIMIT (32u*1024*1024)
 #define ARENA141 UINT64_C(0x110000000)
@@ -129,7 +138,14 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
    unsigned ordinal=0;const char*symbol=0;if(thunk>>63){if(thunk&UINT64_C(0x7fffffffffff0000))fail8("The Windows ordinal import is invalid.");ordinal=(unsigned)(thunk&65535);if(!ordinal)fail8("The Windows ordinal import is zero.");}else{if(thunk>UINT32_MAX-2)fail8("The Windows name import is invalid.");rva141(m,thunk,2);symbol=name141(m,thunk+2);}
    ++count;
    if(bind&&!delay){
-    void *fn=resolve8(dll,symbol,ordinal);
+    void *fn;
+#ifdef ENGINE_M14
+    if(driver_image1413)
+     fn=!ordinal&&symbol&&!case8(dll,"ntoskrnl.exe")&&equal8(symbol,"IofCompleteRequest")?
+        (void *)driver_complete1413:0;
+    else
+#endif
+     fn=resolve8(dll,symbol,ordinal);
     if(!fn){
      print8("Unsupported import: ");print8(dll);print8("!");
      if(symbol)print8(symbol);else number8(ordinal);print8("\n");
@@ -197,7 +213,7 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
 #ifdef ENGINE_M14
  if(modules141[0].state&&!dependency_path_owned141(path))return 0;
 #endif
- for(unsigned i=0;i<MODULES141;++i)if(modules141[i].state&&!case8(modules141[i].name,name)){if(case8(modules141[i].path,path))fail8("A DLL with this name is already loaded from another folder.");if(external){if(modules141[i].references==UINT32_MAX)fail8("The Windows module reference quota was reached.");++modules141[i].references;}return (uint64_t)(uintptr_t)modules141[i].base;}
+ for(unsigned i=0;i<MODULES141;++i)if(modules141[i].state&&!case8(modules141[i].name,name)){if(modules141[i].subsystem==W8_IMAGE_NATIVE_SUBSYSTEM1413){if(error)*error=193;return 0;}if(case8(modules141[i].path,path))fail8("A DLL with this name is already loaded from another folder.");if(external){if(modules141[i].references==UINT32_MAX)fail8("The Windows module reference quota was reached.");++modules141[i].references;}return (uint64_t)(uintptr_t)modules141[i].base;}
  unsigned index=0;while(index<MODULES141&&modules141[index].state)++index;if(index==MODULES141)fail8("The Windows module quota of 32 was reached.");
 #ifdef ENGINE_M14
  if(dependency_path_owned141(path)){
@@ -223,6 +239,12 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  for(unsigned directory=0;directory<16;++directory){uint32_t rva=u32(directories+directory*8),bytes=u32(directories+4+directory*8);if(!rva&&bytes)fail8("The Windows data directory has no address.");if(rva&&bytes&&!range141(rva,bytes,directory==4?info.size:u32(optional+56)))fail8("The Windows data directory is outside its image or file.");}
  if(u16(optional+68)==W8_IMAGE_NATIVE_SUBSYSTEM1413){
   if(inspect141)print8("Native-subsystem Windows image: inspection only.\n");
+#ifdef ENGINE_M14
+  else if(driver_image1413){
+   if(pe32||u32(directories+72)||u32(directories+104))
+    fail8("The driver runtime requires an AMD64 image without TLS or delayed imports.");
+  }
+#endif
   else{
    close8(file);
    if(index&&error){*error=193;return 0;}
@@ -230,6 +252,10 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
   }
  }
  if(!inspect141&&index==0&&((u16(header+22)&0x2000)||(u16(optional+68)!=3&&u16(optional+68)!=2)))fail8("This Windows executable subsystem is not supported. The app was not started.");
+#ifdef ENGINE_M14
+ if(driver_image1413&&u16(optional+68)!=W8_IMAGE_NATIVE_SUBSYSTEM1413)
+  fail8("The driver runtime requires a native-subsystem image.");
+#endif
  uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
  read141(file,info.size,(uint64_t)offset+24+options,sections,number*40);
  unsigned il_only=0;
@@ -286,7 +312,12 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  unsigned executable_entry=entry==0;for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),span=u32(s+8)>raw?u32(s+8):raw,rva=u32(s+12),flags=u32(s+36);if(!span)continue;unsigned permissions=il_only?1:(flags&0x20000000u)?5:(flags&0x80000000u)?3:1;if(entry>=rva&&(uint64_t)entry<rva+span&&(permissions&4))executable_entry=1;if(sys8(W8_SYS_PROTECT,address+rva,(span+4095u)&~4095u,permissions,0,0))fail8("The Windows section permissions could not be applied.");}
  if(!executable_entry)fail8("The Windows entry point is not in an executable section.");m->state=2;--loading141;
  if(inspect141){print8("Inspection only: direct imports=");number8(direct);print8(" delayed imports=");number8(delayed);print8(" static TLS=");number8(u32(directories+72)!=0);print8(". No app code was executed.\n");}
- else if(!loading141)attach141(index);return address;
+#ifdef ENGINE_M14
+ else if(!loading141&&!driver_image1413)attach141(index);
+#else
+ else if(!loading141)attach141(index);
+#endif
+ return address;
 }
 static unsigned terminating142;
 static unsigned default_dll_search1412;
@@ -316,6 +347,69 @@ static int pe8_release_impl142(uint64_t base){if(terminating142)return 0;int ind
  for(unsigned pass=0;pass<MODULES141;++pass){uint32_t next=reachable;for(unsigned i=0;i<MODULES141;++i)if(reachable&(UINT32_C(1)<<i))next|=modules141[i].dependencies;if(next==reachable)break;reachable=next;}
  for(unsigned pass=0;pass<MODULES141;++pass){int chosen=-1;for(unsigned i=1;i<MODULES141;++i)if(modules141[i].state&&!(reachable&(UINT32_C(1)<<i))&&(chosen<0||modules141[i].sequence>modules141[chosen].sequence))chosen=(int)i;if(chosen<0)break;module141*m=modules141+chosen;if(m->attached)tls_notify_impl142(m,0);if(m->attached&&m->dll&&m->entry)(void)((int(MS*)(void*,unsigned,void*))(m->base+m->entry))(m->base,0,0);tls_release_module142((unsigned)chosen);resource_release144((uint64_t)(uintptr_t)m->base);if(sys8(W8_SYS_UNMAP,(uint64_t)(uintptr_t)m->base,m->size,0,0,0))fail8("The Windows module could not be released.");for(unsigned i=0;i<MODULES141;++i)modules141[i].dependencies&=~(UINT32_C(1)<<chosen);memset(m,0,sizeof(*m));}return 1;
 }
+#ifdef ENGINE_M14
+static unsigned driver_callback1413(const module141 *module,uint64_t address){
+ uint64_t base=(uintptr_t)module->base;
+ return address>=base&&address-base<module->size&&
+        !sys8(W8_SYS_ACCESS,address,1,4,0,0);
+}
+
+int32_t pe8_driver_control1413(const char *path,uint32_t code,uint32_t *value){
+ const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc0000010u;
+ if(!dependency_path_owned141(path)||!modules141[0].state||inspect141||
+    !(code&0x80000000u)||(code&3))return invalid;
+ lock_enter142(&loader_lock142);
+ if(driver_active1413||terminating142||pe8_module(basename141(path))){
+  lock_leave142(&loader_lock142);
+  return invalid;
+ }
+ driver_active1413=driver_image1413=1;
+ unsigned failure=0;
+ uint64_t base=load141(path,1,&failure);
+ driver_image1413=0;
+ lock_leave142(&loader_lock142);
+ int32_t status=unsupported;
+ if(base){
+  module141 *module=modules141+slot141(base);
+  wdm1413_driver_object driver={.type=4,.size=sizeof(driver),.driver_start=base,.driver_size=module->size};
+  wdm1413_device_object device={.type=3,.size=sizeof(device),.driver_object=(uintptr_t)&driver,
+                               .stack_size=1,.device_type=code>>16};
+  driver.device_object=(uintptr_t)&device;
+  wdm1413_unicode_string registry={0};
+  uint64_t entry=base+module->entry;
+  if(module->entry&&driver_callback1413(module,entry)){
+   int32_t initialized=((int32_t(MS*)(wdm1413_driver_object *,wdm1413_unicode_string *))(uintptr_t)entry)(&driver,&registry);
+   if(initialized<0)status=initialized;
+   else{
+    uint64_t dispatch=driver.major_function[14];
+    if(driver_callback1413(module,dispatch)){
+     uint32_t buffer=*value;
+     wdm1413_io_stack stack={.major_function=14,.device_object=(uintptr_t)&device,
+       .parameters.device_control={.output_length=4,.input_length=4,.code=code}};
+     wdm1413_irp request={.type=6,.size=sizeof(request),.stack_count=1,.current_location=1,
+       .system_buffer=(uintptr_t)&buffer,.current_stack=(uintptr_t)&stack,.requestor_mode=1};
+     driver_request1413=&request;
+     driver_completed1413=0;
+     int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)dispatch)(&device,&request);
+     driver_request1413=0;
+     if(result!=0x103&&driver_completed1413==1&&request.io_status.information<=sizeof(buffer)){
+      status=request.io_status.result.status;
+      if(!status&&request.io_status.information==sizeof(buffer))*value=buffer;
+     }
+    }
+    if(driver_callback1413(module,driver.driver_unload))
+     ((void(MS*)(wdm1413_driver_object *))(uintptr_t)driver.driver_unload)(&driver);
+   }
+  }
+  pe8_release(base);
+ }
+ lock_enter142(&loader_lock142);
+ driver_active1413=0;
+ lock_leave142(&loader_lock142);
+ return status;
+}
+#endif
+
 void pe8_inspect(const char*path){inspect141=1;pe8_load(path,0);uint64_t values[4];if(sys8(W8_SYS_VMINFO,(uint64_t)values,0,0,0,0))fail8("The Windows memory observation could not be read.");print8("Memory pages: reserved=");number8(values[0]);print8(" owned=");number8(values[1]);print8(" demand-commits=");number8(values[2]);print8(" physical-quota=");number8(values[3]);print8("\nMapping inspection completed. Running this app is a separate compatibility test.\n");exit8(0);}
 static void process_image_register148(const char*path){
 #ifdef ENGINE_M14

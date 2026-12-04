@@ -12,6 +12,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--whp", action="store_true", help="Run the WHP partition test")
 mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process ownership test")
+mode.add_argument("--driver", action="store_true", help="Run the app-private WDM ABI fixture")
 args = parser.parse_args()
 revision = "stage13whp" if args.whp else "stage13gpuapp" if args.gpu else "stage13fsctl"
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
@@ -41,6 +42,8 @@ def build(out):
                                 "EngacerGpuReadPixels", "EngacerGpuDeleteContext")
         exports["kernel32"] += ("GetCommandLineW", "CreateEventW", "OpenEventW", "SetEvent", "CreateProcessW",
                                "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle", "GetLastError")
+    elif args.driver:
+        exports["engacerdriver"] = ("EngacerDriverControlW",)
     else:
         exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError",
                                "CreateEventW", "WaitForSingleObject", "GetOverlappedResult")
@@ -51,7 +54,7 @@ def build(out):
         command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
                  "/out:" + str(library_path)])
         libraries.append(library_path)
-    probe = "whp1413_probe.c" if args.whp else "gpu1413_probe.c" if args.gpu else "file_control1413_probe.c"
+    probe = "whp1413_probe.c" if args.whp else "gpu1413_probe.c" if args.gpu else "wdm_driver1413_probe.c" if args.driver else "file_control1413_probe.c"
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
              "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
              ROOT / "tests/m14" / probe, "-o", obj])
@@ -60,12 +63,28 @@ def build(out):
     return exe.read_bytes()
 
 
+def build_driver(out):
+    tools = pinned_tools()
+    definition = out / "wdm-ntoskrnl.def"
+    imports = out / "wdm-ntoskrnl.lib"
+    obj, image = out / "wdm-fixture.obj", out / "Driver1413.sys"
+    definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\nIofCompleteRequest\n", encoding="ascii")
+    command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(imports)])
+    command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
+             "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-I", ROOT / "include",
+             "-c", ROOT / "tests/m14/wdm_driver1413_fixture.c", "-o", obj])
+    command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:native", "/driver",
+             "/entry:DriverEntry", "/dynamicbase", "/fixed:no", "/out:" + str(image), obj, imports])
+    return image.read_bytes()
+
+
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / ("whp" if args.whp else "gpu" if args.gpu else "file-control")
+    out = stage / ("whp" if args.whp else "gpu" if args.gpu else "wdm-driver" if args.driver else "file-control")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     fixture = build(out)
+    driver = build_driver(out) if args.driver else None
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
@@ -97,7 +116,10 @@ def main():
         task(guest, pointer, 12003)
     volume = StoppedDisk(disk, library())
     try:
-        volume.put("/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe", fixture)
+        product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
+        volume.put(product + "/7zFM.exe", fixture)
+        if driver:
+            volume.put(product + "/Driver1413.sys", driver)
     finally:
         volume.close()
     def test(name, expected, cpu=None):
@@ -131,6 +153,12 @@ def main():
         report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=64,
                       foreign_handle_rejected=True, stale_handle_rejected=True,
                       child_output_survived_parent_context_removal=True, retained_pages=retained)
+    elif args.driver:
+        retained = test("wdm-driver", "M1413_WDM_DRIVER_CALLBACK_PASS")
+        assert retained == 0, retained
+        report.update(driver_sha256=hashlib.sha256(driver).hexdigest(),
+                      buffered_request_input=20, buffered_request_output=41,
+                      unsupported_request_rejected=True, retained_pages=retained)
     else:
         test("file-control", "M1413_FILE_CONTROL_PASS")
         report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,
