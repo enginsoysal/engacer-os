@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "build_id": "4a184b886277e94c8f4187a9316d4a0d",
+  "iso_sha256": "87436e05ac3cb5275f880dea9bb4c7e2ae2e12132cd01240e0f3b9d8ccf87a11",
+  "fixture_sha256": "a33ebfadc585d39d8d8f543fd94c62235a5d01ea3ccda8e8ee8efb042e29731d",
+  "output_sha256": "f61e2951c7354e6b6b68057c650c582371f245c9ed735a71d8697c795b7260cd",
+  "valid_stereo_frames": 28800,
+  "dma_bytes_after_process_exit": 0
+}
