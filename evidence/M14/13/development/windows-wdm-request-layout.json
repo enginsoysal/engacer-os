@@ -1,0 +1,31 @@
+{
+  "scope": "x64 reference request layout and compile-time checks",
+  "source": "Microsoft public ntkrnlmp.pdb type records",
+  "pdb_guid": "B661C6FE-7299-1D16-0FE3-7C48B8BC5470",
+  "image_codeview_age": 1,
+  "symbol_file_reported_age": 6,
+  "types": {
+    "IO_STATUS_BLOCK": {"bytes": 16, "Information": 8},
+    "IO_STACK_LOCATION": {
+      "bytes": 72,
+      "Parameters": 8,
+      "Parameters.DeviceIoControl.InputBufferLength": 16,
+      "Parameters.DeviceIoControl.IoControlCode": 24,
+      "Parameters.DeviceIoControl.Type3InputBuffer": 32,
+      "DeviceObject": 40,
+      "CompletionRoutine": 56
+    },
+    "IRP": {
+      "bytes": 208,
+      "MdlAddress": 8,
+      "AssociatedIrp.SystemBuffer": 24,
+      "IoStatus": 48,
+      "CurrentLocation": 67,
+      "Cancel": 68,
+      "CancelRoutine": 104,
+      "UserBuffer": 112
+    }
+  },
+  "clang_layout_check_targets_passed": ["x86_64-pc-windows-msvc", "x86_64-unknown-none-elf"],
+  "runtime_driver_execution_verified": false
+}
