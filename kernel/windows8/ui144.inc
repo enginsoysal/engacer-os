@@ -43,7 +43,11 @@ static int ui_find144(const wui_queue144*q,const wui_filter144*f){
   uint64_t child=m->window;for(unsigned depth=0;child&&depth<WUI_WINDOWS144;++depth){ui_window144*w=ui_lookup144(child);if(!w)break;child=w->view.description.parent;if(child==f->window)return (int)i;}
  }return -1;
 }
-static wui_queue144 *ui_queue144(unsigned space,unsigned thread,unsigned create){if(!ui_queues144[space][thread]&&create){ui_queues144[space][thread]=ui_page144();if(ui_queues144[space][thread])ui_keys_initialize145(ui_queues144[space][thread]);}return ui_queues144[space][thread];}
+static wui_queue144 *ui_queue144(unsigned space,unsigned thread,unsigned create){
+ /* A new queue starts with no input. Only consumed broker events commit key state. */
+ if(!ui_queues144[space][thread]&&create)ui_queues144[space][thread]=ui_page144();
+ return ui_queues144[space][thread];
+}
 static unsigned ui_enqueue144(unsigned space,unsigned thread,const wui_message144*m,unsigned native){
  if(space>=SPACES142||!spaces142[space]||thread>=THREADS142)return 0;
  thread142*t=spaces142[space]->threads+thread;if(!t->state||t->state==T142_EXITED||t->exiting)return 0;
