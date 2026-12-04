@@ -203,6 +203,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
     if m71:inputs+=('kernel/install/disk71.c',)
     elif milestone=='M5' and not m6:inputs+=('kernel/install/m5.c','build/m5/installer-image.c')
     if m74:inputs+=('kernel/audio/hda74.c',)
+    if m14:inputs+=('kernel/printing/ipp1413.c','kernel/printing/transport1413.c')
     if m8:inputs+=('kernel/windows8/process.c','kernel/windows8/enter.S','runtime/sha256.c')
     if distro and not m6:inputs+=('kernel/install/guided.c',)
     kernel=[compile_file(p,'kernel',p.endswith('.S')) for p in inputs]

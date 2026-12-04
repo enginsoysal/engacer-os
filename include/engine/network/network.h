@@ -20,4 +20,7 @@ unsigned net7_resolve(const char *);
 unsigned net7_dns_status(uint32_t *);
 unsigned net7_send_ipv4(uint32_t,unsigned,const void *,unsigned);
 void net7_schedule(void);
+enum { NET7_TRANSFER_DOWNLOAD=1,NET7_TRANSFER_PRINT };
+unsigned net7_transfer_acquire(unsigned owner);
+void net7_transfer_release(unsigned owner);
 #endif

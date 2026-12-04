@@ -16,9 +16,10 @@ static uint64_t body_limit=HTTP7_LIMIT;
 static unsigned limit_refused;
 static void state(unsigned value,const char *message){info.state=value;info.message=message;++info.revision;}
 static unsigned active(void){return info.state>=DOWNLOAD7_RESOLVING&&info.state<=DOWNLOAD7_RECEIVING;}
-static void fail(const char *message){info.tls_error=tls7_error();tls7_abort();if(volume)v6_stream_abort(volume);reserved=0;state(DOWNLOAD7_FAILED,message);serial_text("M7_DOWNLOAD_FAILED reason=");serial_text(message);serial_text(" tls=");serial_hex(info.tls_error);serial_text("\n");}
+static void close_transfer(void){tls7_abort();net7_transfer_release(NET7_TRANSFER_DOWNLOAD);}
+static void fail(const char *message){info.tls_error=tls7_error();close_transfer();if(volume)v6_stream_abort(volume);reserved=0;state(DOWNLOAD7_FAILED,message);serial_text("M7_DOWNLOAD_FAILED reason=");serial_text(message);serial_text(" tls=");serial_hex(info.tls_error);serial_text("\n");}
 download7_info download7_current(void){return info;}
-void download7_cancel(void){if(active()){tls7_abort();v6_stream_abort(volume);reserved=0;state(DOWNLOAD7_CANCELLED,"Download cancelled. No partial file was added.");}}
+void download7_cancel(void){if(active()){close_transfer();v6_stream_abort(volume);reserved=0;state(DOWNLOAD7_CANCELLED,"Download cancelled. No partial file was added.");}}
 static unsigned copy(char *out,const char *in,unsigned cap){unsigned n=0;while(n+1<cap&&in[n]){out[n]=in[n];++n;}out[n]=0;return !in[n];}
 static void request_text(const char *text){while(*text&&request_size<sizeof(request)-1)request[request_size++]=*text++;request[request_size]=0;}
 static void make_request(void){
@@ -27,7 +28,7 @@ static void make_request(void){
  request_text("\r\nUser-Agent: EngineOS/0.7\r\nAccept: */*\r\nAccept-Encoding: identity\r\nConnection: close\r\n\r\n");
 }
 unsigned download7_start(v6_volume *v,const char *source,const char *path){
- if(active())return 1;tls7_abort();memset(&info,0,sizeof(info));volume=v;reserved=redirects=0;
+ if(active()||net7_transfer_acquire(NET7_TRANSFER_DOWNLOAD))return 1;tls7_abort();memset(&info,0,sizeof(info));volume=v;reserved=redirects=0;
  body_limit=HTTP7_LIMIT;limit_refused=0;
  if(!v||!path||!copy(info.path,path,sizeof(info.path))||net7_parse_url(source,&url)){fail("Use a valid https:// address and a new Downloads filename.");return 1;}
  clock7_time now;if(clock7_read(&now)){fail("The UTC hardware clock is invalid. Correct the VM clock and retry.");return 1;}
@@ -100,7 +101,7 @@ void download7_pump(void){
  if(tls==TLS7_PEER_CLOSED&&http7_finish(&response)){fail("The server ended an incomplete download. Retry the file.");return;}
  if(response.state==HTTP7_DONE){
   if(reserve()||v6_stream_finish(volume)){fail("The downloaded file could not be committed. Check free space and disk health.");return;}
-  reserved=0;tls7_abort();state(DOWNLOAD7_DONE,"Download complete. The file is saved in your Downloads folder.");
+  reserved=0;close_transfer();state(DOWNLOAD7_DONE,"Download complete. The file is saved in your Downloads folder.");
   serial_text("M7_HTTPS_DOWNLOAD_SAVED bytes=");serial_hex(info.bytes);serial_text("\n");return;
  }
  if(m3_clock_ticks()-last_paint>=50){last_paint=m3_clock_ticks();++info.revision;}
