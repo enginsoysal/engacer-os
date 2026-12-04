@@ -2298,6 +2298,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(!case8(dll,"gdi32.dll")&&name){
   if(equal8(name,"ChoosePixelFormat"))return f_ChoosePixelFormat;
   if(equal8(name,"SetPixelFormat"))return f_SetPixelFormat;
+  if(equal8(name,"SwapBuffers"))return f_SwapBuffers;
  }
  if(!case8(dll,"winmm.dll")&&name&&equal8(name,"PlaySoundW"))return f_PlaySoundW;
  if(!case8(dll,"winhvplatform.dll")&&name){

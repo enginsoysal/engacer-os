@@ -10,6 +10,21 @@ typedef struct {
 } pixel_format;
 _Static_assert(sizeof(pixel_format)==40,"Win64 PIXELFORMATDESCRIPTOR size");
 
+typedef intptr_t (*window_proc)(H,unsigned,H,intptr_t);
+typedef struct {
+    unsigned style;
+    window_proc proc;
+    int class_extra,window_extra;
+    H instance,icon,cursor,background;
+    const uint16_t *menu,*name;
+} window_class;
+__declspec(dllimport) unsigned RegisterClassW(const window_class *);
+__declspec(dllimport) H CreateWindowExW(unsigned,const uint16_t *,const uint16_t *,unsigned,
+                                       int,int,int,int,H,H,H,void *);
+__declspec(dllimport) int DestroyWindow(H);
+__declspec(dllimport) intptr_t DefWindowProcW(H,unsigned,H,intptr_t);
+__declspec(dllimport) void Sleep(unsigned);
+__declspec(dllimport) int SwapBuffers(H);
 __declspec(dllimport) H GetDC(H);
 __declspec(dllimport) int ReleaseDC(H,H);
 __declspec(dllimport) int ChoosePixelFormat(H,const pixel_format *);
@@ -32,6 +47,34 @@ static void read_color(uint32_t color){
     glReadPixels(0,0,4,4,0x1908,0x1401,pixels);
     if(glGetError())ExitProcess(81);
     for(unsigned i=0;i<16;++i)if(pixels[i]!=color)ExitProcess(82);
+}
+
+static intptr_t render_window(H window,unsigned message,H param,intptr_t long_param){
+    return DefWindowProcW(window,message,param,long_param);
+}
+
+static void present_color(void){
+    static const uint16_t name[]=L"Wgl1413";
+    const window_class cls={.proc=render_window,.name=name};
+    const pixel_format format={.size=sizeof(format),.version=1,.flags=0x25,.color_bits=32};
+    if(!RegisterClassW(&cls))ExitProcess(91);
+    H window=CreateWindowExW(0,name,L"VirGL presentation",0x10cf0000,180,120,360,240,0,0,0,0);
+    H dc=window?GetDC(window):0;
+    int index=dc?ChoosePixelFormat(dc,&format):0;
+    if(index!=2||!SetPixelFormat(dc,index,&format))ExitProcess(92);
+    H context=wglCreateContext(dc);
+    if(!context||!wglMakeCurrent(dc,context))ExitProcess(93);
+    for(unsigned frame=0;frame<12;++frame){
+        glClearColor(frame==11?0.5f:0.0f,0.25f,1.0f,1.0f);
+        glClear(0x4000);
+        if(glGetError()||!SwapBuffers(dc))ExitProcess(94);
+    }
+    static const char presented[]="M1413_WGL_FRAME_PRESENTED\n";
+    unsigned bytes;
+    if(!WriteFile(GetStdHandle((unsigned)-11),presented,sizeof(presented)-1,&bytes,0))ExitProcess(95);
+    Sleep(2500);
+    if(!wglMakeCurrent(0,0)||!wglDeleteContext(context)||!ReleaseDC(window,dc)||!DestroyWindow(window))
+        ExitProcess(96);
 }
 
 void entry(void){
@@ -57,6 +100,7 @@ void entry(void){
        !wglMakeCurrent(dc,second))ExitProcess(88);
     read_color(0xff0000ffu);
     if(!wglMakeCurrent(0,0)||!wglDeleteContext(second)||!ReleaseDC(0,dc))ExitProcess(89);
+    present_color();
     static const char message[]="M1413_WGL_COLOR_PASS\n";
     unsigned written=0;
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(90);

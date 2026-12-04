@@ -28,7 +28,7 @@ revision = ("stage13whplong" if args.whp_long else "stage13whp" if args.whp else
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
-from window144_native import ROOT, StoppedDisk, c, clone, f, library, t, task, ui
+from window144_native import ROOT, StoppedDisk, c, clone, f, library, output, t, task, ui
 
 sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
@@ -50,8 +50,10 @@ def build(out):
     elif args.wgl:
         exports["opengl32"] = ("wglCreateContext", "wglMakeCurrent", "wglDeleteContext",
                                "glClearColor", "glClear", "glReadPixels", "glGetError")
-        exports["gdi32"] = ("ChoosePixelFormat", "SetPixelFormat")
-        exports["user32"] = ("GetDC", "ReleaseDC")
+        exports["gdi32"] = ("ChoosePixelFormat", "SetPixelFormat", "SwapBuffers")
+        exports["user32"] = ("GetDC", "ReleaseDC", "RegisterClassW", "CreateWindowExW",
+                             "DestroyWindow", "DefWindowProcW")
+        exports["kernel32"] += ("Sleep",)
     elif args.gpu:
         exports["engacergpu"] = ("EngacerGpuCreateContext", "EngacerGpuClear",
                                 "EngacerGpuReadPixels", "EngacerGpuDeleteContext")
@@ -155,6 +157,18 @@ def main():
             volume.put(product + "/DriverUnsupported1413.sys", unsupported_driver)
     finally:
         volume.close()
+    visible_pixels = 0
+
+    def observe_wgl(guest):
+        nonlocal visible_pixels
+        if visible_pixels or "M1413_WGL_FRAME_PRESENTED" not in output(guest):
+            return
+        from PIL import Image
+        ui.raw_shot(guest, out, "wgl-frame", True)
+        with Image.open(out / "wgl-frame.png") as frame:
+            visible_pixels = sum(count for count, color in frame.convert("RGB").getcolors(frame.width * frame.height)
+                                 if color == (128, 64, 255))
+
     def test(name, expected, cpu=None):
         with boot(name, cpu) as guest:
             pointer = desktop(guest)
@@ -162,7 +176,7 @@ def main():
             pages_before = f.stats(guest)[0]
             marker = len(guest.log())
             try:
-                output = task(guest, pointer, 12100)
+                output = task(guest, pointer, 12100, observe=observe_wgl if args.wgl else None)
             finally:
                 (out / (name + "-serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
             assert expected in output, output
@@ -192,8 +206,9 @@ def main():
                           amd64_port_write=0x5a, amd64_emulated_port_read=0x42, amd64_port=0x3f8)
     elif args.wgl:
         retained = test("gpu", "M1413_WGL_COLOR_PASS")
-        assert retained == 0, retained
+        assert retained == 0 and visible_pixels >= 1024, (retained, visible_pixels)
         report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=64,
+                      swaps=12, compositor_matching_pixels=visible_pixels,
                       stale_context_rejected=True, invalid_read_preserved_output=True,
                       second_target_survived_first_context_removal=True, retained_pages=retained)
     elif args.gpu:

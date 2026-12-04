@@ -15,19 +15,23 @@ typedef struct {
 _Static_assert(sizeof(pixel_format1413)==40,"Win64 PIXELFORMATDESCRIPTOR size");
 
 static int MS f_ChoosePixelFormat(HANDLE dc,const pixel_format1413 *format){
- if(!dc_lookup144(dc))return 0;
+ native_dc144 *target=dc_lookup144(dc);
+ if(!target)return 0;
  if(!format||sys8(W8_SYS_ACCESS,(uintptr_t)format,sizeof(*format),1,0,0)||
     format->size!=sizeof(*format)||format->version!=1){last8(87);return 0;}
- if(format->flags!=0x20||format->pixel_type||format->color_bits!=32||
-    format->depth||format->stencil||format->accum[0]||format->aux||format->layer){last8(50);return 0;}
- return 1;
+ if(format->pixel_type||format->color_bits!=32||format->depth||format->stencil||
+    format->accum[0]||format->aux||format->layer){last8(50);return 0;}
+ if(format->flags==0x20)return 1;
+ if(format->flags==0x25&&target->window!=DESKTOP_HANDLE148&&!target->window_surface)return 2;
+ last8(50);
+ return 0;
 }
 static int MS f_SetPixelFormat(HANDLE dc,int index,const pixel_format1413 *format){
  native_dc144 *target=dc_lookup144(dc);
  if(!target)return 0;
- if(index!=1||target->pixel_format1413){last8(87);return 0;}
- if(!f_ChoosePixelFormat(dc,format))return 0;
- target->pixel_format1413=1;
+ if(target->pixel_format1413||index<1||index>2){last8(87);return 0;}
+ if(f_ChoosePixelFormat(dc,format)!=index)return 0;
+ target->pixel_format1413=(unsigned)index;
  return 1;
 }
 static wgl_context1413 *wgl_lookup1413(HANDLE handle){
@@ -123,6 +127,27 @@ static void MS f_glReadPixels(int x,int y,int width,int height,unsigned format,u
   if(!context->error)context->error=error;
  }
  lock_leave142(&ui_lock144);
+}
+static int MS f_SwapBuffers(HANDLE dc){
+ lock_enter142(&ui_lock144);
+ wgl_context1413 *context=wgl_lookup1413(0);
+ native_dc144 *target=dc_lookup144(dc);
+ if(!context||context->dc!=dc||!target||target->pixel_format1413!=2){
+  lock_leave142(&ui_lock144);
+  last8(6);
+  return 0;
+ }
+ win_rect144 client;
+ wui_draw144 frame={.kind=WUI_DRAW_GL_FRAME1413};
+ int ok=f_GetClientRect(target->window,&client)&&client.right>client.left&&client.bottom>client.top&&
+        f_EngacerGpuReadPixels(context->handle,frame.pixels,16);
+ if(ok){
+  frame.bounds=(wui_rect144){client.left,client.top,client.right-client.left,client.bottom-client.top};
+  target->clip=client;
+  ok=draw_call144(target,&frame);
+ }
+ lock_leave142(&ui_lock144);
+ return ok;
 }
 static unsigned MS f_glGetError(void){
  lock_enter142(&ui_lock144);

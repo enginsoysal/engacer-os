@@ -16,7 +16,8 @@ typedef struct {uint64_t revision,owner;uint32_t bytes,reserved;} wclip_state146
 typedef struct {uint64_t revision,buffer;uint32_t bytes,reserved;} wclip_transfer146;
 #define WUI_KEY_SNAPSHOT145 0x80000000u
 typedef struct {int32_t x,y,width,height;} wui_rect144;
-/* Kind 4 carries at most 128 straight-alpha ARGB pixels, never a user pointer. */
+#define WUI_DRAW_GL_FRAME1413 6u
+/* Kind 4 carries up to 128 ARGB pixels. A GL frame carries a 4 by 4 opaque target. */
 typedef struct {wui_rect144 bounds,clip;uint32_t kind,color;union {char text[512];uint32_t pixels[128];};} wui_draw144;
 typedef struct {uint32_t width,height,work_height,scale,base_x,base_y,pointer_x,pointer_y;} wui_metrics144;
 typedef struct {uint64_t id,callback;uint32_t period,reserved;} wui_timer144;

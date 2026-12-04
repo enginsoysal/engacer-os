@@ -17,6 +17,15 @@ static void foreign_commands145(uint64_t handle,int x,int y,desktop_rect clip,un
   }
   else if(draw.kind==4)ui145_argb_tile(x+draw.bounds.x,y+draw.bounds.y,(unsigned)draw.bounds.width,(unsigned)draw.bounds.height,draw.pixels);
 #ifdef ENGINE_M14
+  else if(draw.kind==WUI_DRAW_GL_FRAME1413){
+   for(int row=0;row<4;++row)for(int col=0;col<4;++col){
+    int left=col*draw.bounds.width/4,top=row*draw.bounds.height/4;
+    int right=(col+1)*draw.bounds.width/4,bottom=(row+1)*draw.bounds.height/4;
+    if(right>left&&bottom>top)
+     rectangle((desktop_rect){x+draw.bounds.x+left,y+draw.bounds.y+top,right-left,bottom-top},
+               draw.pixels[row*4+col]&0xffffffu);
+   }
+  }
   else if(draw.kind==5){uint64_t id;memcpy(&id,draw.text,8);wui_image_view148 image;if(w8_ui_image148(handle,id,&image))ui148_image(x+draw.bounds.x,y+draw.bounds.y,&image);}
 #endif
  }
