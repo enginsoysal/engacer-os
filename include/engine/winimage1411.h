@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 #define W8_IMAGE_SECTIONS1411 32u
+#define W8_IMAGE_NATIVE_SUBSYSTEM1413 1u
 #define W8_IMAGE_BYTES1411 (32u*1024u*1024u)
 
 typedef struct {
@@ -10,7 +11,7 @@ typedef struct {
 } w8_image_span1411;
 
 typedef struct {
- uint32_t bytes,headers,count;
+ uint32_t bytes,headers,count,subsystem;
  w8_image_span1411 sections[W8_IMAGE_SECTIONS1411];
 } w8_image_layout1411;
 
@@ -30,7 +31,7 @@ static inline int w8_image_layout_read1411(const uint8_t *data,uint32_t availabl
  const uint8_t *coff=data+pe;
  uint32_t machine=w8_image_word1411(coff+4),count=w8_image_word1411(coff+6);
  uint32_t options=w8_image_word1411(coff+20);
- if(!count||count>W8_IMAGE_SECTIONS1411||options<64||
+ if(!count||count>W8_IMAGE_SECTIONS1411||options<70||
     options+count*40>available-pe-24)return 0;
  const uint8_t *optional=coff+24;
  uint32_t magic=w8_image_word1411(optional);
@@ -56,6 +57,7 @@ static inline int w8_image_layout_read1411(const uint8_t *data,uint32_t availabl
  out->bytes=bytes;
  out->headers=headers;
  out->count=count;
+ out->subsystem=w8_image_word1411(optional+68);
  return 1;
 }
 #endif

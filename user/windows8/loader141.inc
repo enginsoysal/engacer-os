@@ -1,4 +1,5 @@
 /* Checked streaming AMD64 loader. Inspection never calls foreign entry points. */
+#include <engine/winimage1411.h>
 #define MODULES141 32u
 #define IMAGE141_LIMIT (32u*1024*1024)
 #define ARENA141 UINT64_C(0x110000000)
@@ -220,6 +221,14 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  if(u16(optional)!=(pe32?0x10b:0x20b)||u32(directories-4)<16)
   fail8("The Windows image has an unsupported PE header layout.");
  for(unsigned directory=0;directory<16;++directory){uint32_t rva=u32(directories+directory*8),bytes=u32(directories+4+directory*8);if(!rva&&bytes)fail8("The Windows data directory has no address.");if(rva&&bytes&&!range141(rva,bytes,directory==4?info.size:u32(optional+56)))fail8("The Windows data directory is outside its image or file.");}
+ if(u16(optional+68)==W8_IMAGE_NATIVE_SUBSYSTEM1413){
+  if(inspect141)print8("Native-subsystem Windows image: inspection only.\n");
+  else{
+   close8(file);
+   if(index&&error){*error=193;return 0;}
+   fail8("Native-subsystem Windows images require a driver runtime.");
+  }
+ }
  if(!inspect141&&index==0&&((u16(header+22)&0x2000)||(u16(optional+68)!=3&&u16(optional+68)!=2)))fail8("This Windows executable subsystem is not supported. The app was not started.");
  uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
  read141(file,info.size,(uint64_t)offset+24+options,sections,number*40);

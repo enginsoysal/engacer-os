@@ -107,6 +107,7 @@ static int mapping_fill_image1411(mapping_object146 *object,uint64_t handle){
  if(file_io_lock143(file,grant->generation,0,available,0))return 33;
  if(file_source143(file,0,io8,available))return 30;
  if(!w8_image_layout_read1411(io8,available,file->size,&object->layout))return 193;
+ if(object->layout.subsystem==W8_IMAGE_NATIVE_SUBSYSTEM1413)return 193;
  for(unsigned i=0;i<object->layout.count;++i)
   if(object->layout.sections[i].characteristics&0x80000000u)return 50;
  object->bytes=object->layout.bytes;
