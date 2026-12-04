@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "build_id": "0b282c57ea9bdf99c4fa905918225dd3",
+  "iso_sha256": "acd99f3822daab936d2a6e27ecad2e41ac294d85e9a81f4fed095f8594a5e436",
+  "fixture_sha256": "c2078d4dc90d8688c5b230f82f71a57f74eed8e45c6f9f75d9859d32beaa23d4",
+  "setup_on_nested_svm": true,
+  "setup_rejected_without_svm": true,
+  "stale_handle_rejected": true,
+  "retained_pages": 0
+}
