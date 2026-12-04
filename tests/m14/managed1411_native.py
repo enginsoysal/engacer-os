@@ -64,7 +64,8 @@ def optional_probe(out, compiler, source):
     return dll.read_bytes(), *launchers
 
 
-def notification_probe(out):
+def notification_probe(out, gpu_color=None):
+    out.mkdir(parents=True, exist_ok=True)
     source = ROOT / "tests/m14/dll_notifications1411.c"
     definition = out / "notify-kernel32.def"
     lib = out / "notify-kernel32.lib"
@@ -132,10 +133,20 @@ def notification_probe(out):
     dll = out / "notify.dll"
     exe = out / "notify.exe"
     obj = out / "notify.obj"
+    gpu_flags, gpu_libs = [], []
+    if gpu_color is not None:
+        gpu_definition, gpu_lib = out / "gpu.def", out / "gpu.lib"
+        gpu_definition.write_text("LIBRARY engacergpu.dll\nEXPORTS\n"
+                                  "EngacerGpuCreateContext\nEngacerGpuClear\n"
+                                  "EngacerGpuReadPixels\nEngacerGpuDeleteContext\n", encoding="ascii")
+        subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{gpu_definition}", f"/out:{gpu_lib}"],
+                       check=True)
+        gpu_flags = [f"-DGPU_SERVICE_COLOR1413={gpu_color:#x}u"]
+        gpu_libs = [str(gpu_lib)]
     for image, flags, options in (
         (dll, ["-DNOTIFICATION_DLL"], ["/dll", "/entry:dll_entry", str(version_resource)]),
-        (exe, [], ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib),
-                   str(shell_lib), str(trace_lib)]),
+        (exe, gpu_flags, ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib),
+                          str(shell_lib), str(trace_lib), *gpu_libs]),
     ):
         subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                         "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",

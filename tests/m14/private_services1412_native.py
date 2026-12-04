@@ -15,12 +15,16 @@ import replay7
 parser = argparse.ArgumentParser(description=__doc__)
 audio_revisions = ("stage13job", "stage13device")
 parser.add_argument("--image-revision", default="stage12final",
-                    choices=("stage12final", *audio_revisions))
-parser.add_argument("--audio", action="store_true", help="Verify both apps can output PCM through QEMU HDA")
+                    choices=("stage12final", *audio_revisions, "stage13gpuab"))
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--audio", action="store_true", help="Verify both apps can output PCM through QEMU HDA")
+mode.add_argument("--gpu", action="store_true", help="Verify independent VirGL render targets")
 args = parser.parse_args()
 revision = args.image_revision
 if args.audio and revision not in audio_revisions:
     parser.error("--audio requires the M14.13 development image")
+if args.gpu and revision != "stage13gpuab":
+    parser.error("--gpu requires stage13gpuab")
 artifact_revision = "EngacerOS-M14" + revision.upper()
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE2", artifact_revision),
                              ("EngacerOS-M14STAGE7", artifact_revision),
@@ -58,7 +62,7 @@ def audio_result(path, expected):
 
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / ("private-services-audio" if args.audio else "private-services")
+    out = stage / ("private-services-audio" if args.audio else "private-services-gpu" if args.gpu else "private-services")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
@@ -72,7 +76,12 @@ def main():
     package = "npp.8.9.9.1.Installer.x64.msi"
     download = "/Users/Owner/Downloads/" + package
     volume_lib = library(("remove",))
-    notify_dll, notify_app = notification_probe(out)
+    if args.gpu:
+        notify_dll, notify_app = notification_probe(out / "red", gpu_color=0xffff0000)
+        _, second_probe = notification_probe(out / "green", gpu_color=0xff00ff00)
+    else:
+        notify_dll, notify_app = notification_probe(out)
+        second_probe = notify_app
     audio = build_audio(out / "audio", standalone=True).read_bytes() if args.audio else None
 
     def boot(name):
@@ -81,8 +90,12 @@ def main():
             extra = ["-audiodev", f"wav,id=audio1413,path={work / (name + '.wav')},out.frequency=48000,out.channels=2,out.format=s16",
                      "-device", "ich9-intel-hda,id=hda1413",
                      "-device", "hda-duplex,bus=hda1413.0,audiodev=audio1413"]
+        if args.gpu and name != "framework-pair-install":
+            extra = ["-device", "virtio-gpu-gl-pci"]
         vm = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY",
                       resolution=(1920, 1080), ram=512, extra=extra)
+        if args.gpu and extra:
+            vm.args[vm.args.index("-display")+1] = "egl-headless"
         ui.s.normal_boot(vm)
         return vm
 
@@ -167,6 +180,11 @@ def main():
             time.sleep(.025)
         raise TimeoutError("Guest did not consume its queued input")
 
+    def gpu_contexts(guest):
+        address = ui.symbol("gpu1413_contexts", 32, True)[0]
+        raw = ui.memory(guest, address, 32)
+        return [(owner, handle) for owner, handle in struct.iter_unpack("<QQ", raw) if owner and handle]
+
     volume = StoppedDisk(disk, volume_lib)
     try:
         package_path = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / package
@@ -197,7 +215,7 @@ def main():
         for root in (product, second):
             for leaf in ("service-probe.exe", "service-client.exe", "service-reopen.exe",
                          "service-start.exe", "service-stop.exe", "com-server.exe"):
-                volume.put(root + "/" + leaf, notify_app)
+                volume.put(root + "/" + leaf, notify_app if root == product else second_probe)
             volume.put(root + "/ComFixture.dll", notify_dll)
         if audio:
             for root, (left, right) in ((product, (3000, 6000)), (second, (6000, -3000))):
@@ -218,8 +236,15 @@ def main():
             pair["simultaneous_services"] = [
                 run_background_service(guest, pointer, product, "start"),
                 run_background_service(guest, pointer, second, "start"),
-                run_background_service(guest, pointer, product, "stop"),
             ]
+            if args.gpu:
+                concurrent = gpu_contexts(guest)
+                assert len(concurrent) == 2 and concurrent[0][0] != concurrent[1][0], concurrent
+            pair["simultaneous_services"].append(run_background_service(guest, pointer, product, "stop"))
+            if args.gpu:
+                assert len(gpu_contexts(guest)) == 1
+                pair["simultaneous_services"].append(run_background_service(guest, pointer, second, "stop"))
+                assert not gpu_contexts(guest)
         finally:
             pointer.drain = drain_idle
         choose_product(guest, pointer, product)
@@ -247,6 +272,9 @@ def main():
         pair["app_a_repair_retry"] = action(guest, pointer, 12003, timeout=600)
         pair["app_a_service_after_repair"] = run_service(guest, pointer, product, True)
         pair["app_b_background_after_repair"] = run_background_service(guest, pointer, second, "start")
+        if args.gpu:
+            before_removal = gpu_contexts(guest)
+            assert len(before_removal) == 1
         drain_idle = pointer.drain
         pointer.drain = lambda: drain_edges(guest)
         try:
@@ -254,6 +282,8 @@ def main():
             pointer.desktop(12002, True)
             action(guest, pointer, 12003, timeout=600)
             assert not any(path == product or path.startswith(product + "/") for path in f.entries(guest))
+            if args.gpu:
+                assert gpu_contexts(guest) == before_removal
             pair["app_b_service_still_running_after_removal"] = run_background_service(
                 guest, pointer, second, "stop")
         finally:
@@ -263,6 +293,10 @@ def main():
     with boot("private-services-reboot") as guest:
         pointer = desktop(guest)
         pair["app_b_service_after_reboot"] = run_service(guest, pointer, second, True)
+        if args.gpu:
+            assert not gpu_contexts(guest)
+            address, size = ui.symbol("gpu1413_windows", installed=True)
+            assert ui.memory(guest, address, size) == bytes(size)
         if audio:
             play(guest, pointer, second)
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],
@@ -277,6 +311,16 @@ def main():
             "both_before_repair": audio_result(work / "private-services-run.wav", ("7-Zip", "Notepad++")),
             "after_removal": audio_result(work / "private-services-repair-recovery.wav", ("Notepad++",)),
             "after_reboot": audio_result(work / "private-services-reboot.wav", ("Notepad++",)),
+        }
+    if args.gpu:
+        report["virgl"] = {
+            "app_ids": {"7-Zip": product.rsplit("/", 1)[1], "Notepad++": second.rsplit("/", 1)[1]},
+            "expected_bgra": {"7-Zip": "0xffff0000", "Notepad++": "0xff00ff00"},
+            "notepad_fixture_sha256": hashlib.sha256(second_probe).hexdigest(),
+            "simultaneous_process_contexts": len(concurrent),
+            "second_context_survived_first_removal": True,
+            "second_service_verified_pixels_before_stop_and_after_reboot": True,
+            "gpu_contexts_retained": 0,
         }
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 

@@ -1447,6 +1447,18 @@ static void exchange_service_pipe(void){
 }
 
 static Handle service_stop_event;
+#ifdef GPU_SERVICE_COLOR1413
+__declspec(dllimport) Handle EngacerGpuCreateContext(void);
+__declspec(dllimport) int EngacerGpuClear(Handle,unsigned);
+__declspec(dllimport) int EngacerGpuReadPixels(Handle,unsigned *,unsigned);
+__declspec(dllimport) int EngacerGpuDeleteContext(Handle);
+
+static void check_service_gpu1413(Handle gpu){
+    unsigned pixels[16];
+    if(!EngacerGpuReadPixels(gpu,pixels,16))ExitProcess(493);
+    for(unsigned i=0;i<16;++i)if(pixels[i]!=GPU_SERVICE_COLOR1413)ExitProcess(494);
+}
+#endif
 static void service_probe_handler(unsigned control){
     if(control==1)SetEvent(service_stop_event);
 }
@@ -1462,18 +1474,29 @@ static void service_probe_main(unsigned argc,uint16_t **args){
     Handle pipe=CreateNamedPipeW(service_pipe,3,8,1,512,512,50,0);
     if(pipe==(Handle)-1)ExitProcess(465);
     Handle status_handle=register_handler(args[0],service_probe_handler);
+#ifdef GPU_SERVICE_COLOR1413
+    Handle gpu=EngacerGpuCreateContext();
+    if(!gpu||!EngacerGpuClear(gpu,GPU_SERVICE_COLOR1413))ExitProcess(495);
+    check_service_gpu1413(gpu);
+#endif
     probe_service_status status={.type=16,.state=4,.accepted=1};
     if(!status_handle||!report(status_handle,&status))ExitProcess(450);
     if(!ConnectNamedPipe(pipe,0)&&GetLastError()!=535)ExitProcess(466);
     unsigned count=0,signature=service_owner_signature();
     char request=0;
-    if(!ReadFile(pipe,&request,1,&count,0)||count!=1||request!='?'||
-       !WriteFile(pipe,&signature,sizeof(signature),&count,0)||count!=sizeof(signature))
+    if(!ReadFile(pipe,&request,1,&count,0)||count!=1||request!='?')ExitProcess(467);
+#ifdef GPU_SERVICE_COLOR1413
+    check_service_gpu1413(gpu);
+#endif
+    if(!WriteFile(pipe,&signature,sizeof(signature),&count,0)||count!=sizeof(signature))
         ExitProcess(467);
     static const char pass[]="M1411_PRIVATE_SCM_DISPATCH_PASS\n";
     unsigned bytes=0;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0))ExitProcess(443);
     if(WaitForSingleObject(service_stop_event,10000)!=0)ExitProcess(455);
+#ifdef GPU_SERVICE_COLOR1413
+    if(!EngacerGpuDeleteContext(gpu))ExitProcess(496);
+#endif
     CloseHandle(service_stop_event);
     CloseHandle(pipe);
     status.state=1;
