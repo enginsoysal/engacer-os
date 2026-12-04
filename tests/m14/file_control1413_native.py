@@ -15,13 +15,16 @@ mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process 
 mode.add_argument("--driver", action="store_true", help="Run the app-private WDM ABI fixture")
 parser.add_argument("--reference-hid", action="store_true", help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
+parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
 args = parser.parse_args()
+if args.wgl and not args.gpu:
+    parser.error("--wgl requires --gpu")
 if args.whp_long and not args.whp:
     parser.error("--whp-long requires --whp")
 if args.reference_hid and not args.driver:
     parser.error("--reference-hid requires --driver")
 revision = ("stage13whplong" if args.whp_long else "stage13whp" if args.whp else
-            "stage13gpuapp" if args.gpu else "stage13fsctl")
+            "stage13wgl" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -44,6 +47,11 @@ def build(out):
                                     "WHvCancelRunVirtualProcessor")
         exports["kernel32"] += ("VirtualAlloc", "VirtualFree", "VirtualProtect", "CreateThread",
                                "WaitForSingleObject", "GetExitCodeThread", "CloseHandle", "Sleep")
+    elif args.wgl:
+        exports["opengl32"] = ("wglCreateContext", "wglMakeCurrent", "wglDeleteContext",
+                               "glClearColor", "glClear", "glReadPixels", "glGetError")
+        exports["gdi32"] = ("ChoosePixelFormat", "SetPixelFormat")
+        exports["user32"] = ("GetDC", "ReleaseDC")
     elif args.gpu:
         exports["engacergpu"] = ("EngacerGpuCreateContext", "EngacerGpuClear",
                                 "EngacerGpuReadPixels", "EngacerGpuDeleteContext")
@@ -61,7 +69,7 @@ def build(out):
         command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
                  "/out:" + str(library_path)])
         libraries.append(library_path)
-    probe = "whp1413_probe.c" if args.whp else "gpu1413_probe.c" if args.gpu else "wdm_driver1413_probe.c" if args.driver else "file_control1413_probe.c"
+    probe = "whp1413_probe.c" if args.whp else "wgl1413_probe.c" if args.wgl else "gpu1413_probe.c" if args.gpu else "wdm_driver1413_probe.c" if args.driver else "file_control1413_probe.c"
     defines = ["-DWHP_LONG_MODE1413"] if args.whp_long else []
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
              *defines, "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
@@ -182,6 +190,12 @@ def main():
             report.update(amd64_halt_rax="0x11223344556677a9", amd64_halt_rip="0x20000e",
                           amd64_unmapped_fault_gpa="0x6000", amd64_control_register_roundtrip=True,
                           amd64_port_write=0x5a, amd64_emulated_port_read=0x42, amd64_port=0x3f8)
+    elif args.wgl:
+        retained = test("gpu", "M1413_WGL_COLOR_PASS")
+        assert retained == 0, retained
+        report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=64,
+                      stale_context_rejected=True, invalid_read_preserved_output=True,
+                      second_target_survived_first_context_removal=True, retained_pages=retained)
     elif args.gpu:
         retained = test("gpu", "M1413_GPU_PROCESS_ISOLATION_PASS")
         assert retained == 0, retained

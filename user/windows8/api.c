@@ -3,6 +3,9 @@
 static uint32_t error8;
 static unsigned global_contains146(const void*);
 static void cleanup_thread144(void);
+#ifdef ENGINE_M14
+static void wgl_thread_exit1413(void);
+#endif
 static WCHAR command8[1200],cwd8[512];
 static lock142 cwd_lock143;
 static char command_utf8[1200],argv_text8[1200],*argv8[64],**env8;
@@ -869,7 +872,11 @@ static int token_close1411(HANDLE handle);
 #endif
 static unsigned MS f_ResumeThread(HANDLE h){int64_t result=(int64_t)sys8(W8_SYS_THREAD_RESUME,h,0,0,0,0);if(result<0)last8(6);return (unsigned)result;}
 static void actctx_thread_exit1411(void);
-static NORETURN void MS f_ExitThread(unsigned code){if(sys8(W8_SYS_THREAD_BEGIN_EXIT,0,0,0,0,0)==1)pe8_exit(code);cleanup_thread144();pe8_thread_detach();
+static NORETURN void MS f_ExitThread(unsigned code){if(sys8(W8_SYS_THREAD_BEGIN_EXIT,0,0,0,0,0)==1)pe8_exit(code);cleanup_thread144();
+#ifdef ENGINE_M14
+ wgl_thread_exit1413();
+#endif
+ pe8_thread_detach();
 #ifdef ENGINE_M14
 fls_thread_exit147();
 #endif
@@ -2264,6 +2271,7 @@ static int MS f_EngacerGpuReadPixels(HANDLE context,uint32_t *pixels,unsigned pi
 static int MS f_EngacerGpuDeleteContext(HANDLE context){
  return !gpu_api1413(W8_GPU_DELETE1413,context,0);
 }
+#include "wgl1413.inc"
 static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
  /* SND_FILENAME | SND_ASYNC, with optional SND_NODEFAULT. */
  const unsigned required=0x20001,allowed=required|2;
@@ -2278,6 +2286,19 @@ static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  dll=api_set_target1411(dll);
+ if(!case8(dll,"opengl32.dll")&&name){
+  if(equal8(name,"wglCreateContext"))return f_wglCreateContext;
+  if(equal8(name,"wglMakeCurrent"))return f_wglMakeCurrent;
+  if(equal8(name,"wglDeleteContext"))return f_wglDeleteContext;
+  if(equal8(name,"glClearColor"))return f_glClearColor;
+  if(equal8(name,"glClear"))return f_glClear;
+  if(equal8(name,"glReadPixels"))return f_glReadPixels;
+  if(equal8(name,"glGetError"))return f_glGetError;
+ }
+ if(!case8(dll,"gdi32.dll")&&name){
+  if(equal8(name,"ChoosePixelFormat"))return f_ChoosePixelFormat;
+  if(equal8(name,"SetPixelFormat"))return f_SetPixelFormat;
+ }
  if(!case8(dll,"winmm.dll")&&name&&equal8(name,"PlaySoundW"))return f_PlaySoundW;
  if(!case8(dll,"winhvplatform.dll")&&name){
   if(equal8(name,"WHvCreatePartition"))return f_WHvCreatePartition;

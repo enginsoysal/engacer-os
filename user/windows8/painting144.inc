@@ -1,5 +1,5 @@
 /* Native display-list DCs. Every retained primitive crosses checked copied IPC. */
-typedef struct native_dc144 {struct native_dc144*next;HANDLE handle,window,font;unsigned thread,menu_surface,window_surface;uint32_t foreground,background;int background_mode;win_rect144 clip;} native_dc144;
+typedef struct native_dc144 {struct native_dc144*next;HANDLE handle,window,font;unsigned thread,menu_surface,window_surface,pixel_format1413;uint32_t foreground,background;int background_mode;win_rect144 clip;} native_dc144;
 static native_dc144*dcs144;static unsigned dc_serial144,dc_count144;
 static native_dc144*dc_lookup144(HANDLE h){lock_enter142(&ui_lock144);for(native_dc144*d=dcs144;d;d=d->next)if(d->handle==h&&d->thread==tid142()){lock_leave142(&ui_lock144);return d;}lock_leave142(&ui_lock144);last8(6);return 0;}
 static uint32_t color_native144(uint32_t color){return((color&255)<<16)|(color&0xff00)|((color>>16)&255);}
