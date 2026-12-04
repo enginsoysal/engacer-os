@@ -2119,9 +2119,20 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
 #include "api-set1411.inc"
 #endif
+#ifdef ENGINE_M14
+static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
+ /* SND_FILENAME | SND_ASYNC, with optional SND_NODEFAULT. */
+ const unsigned required=0x20001,allowed=required|2;
+ char path[256];
+ if(module||(sound?((flags&required)!=required||(flags&~allowed)):flags))return 0;
+ if(sound&&!nativepath8(sound,path))return 0;
+ return !sys8(W8_SYS_AUDIO1413,sound?(uint64_t)(uintptr_t)path:0,0,0,0,0);
+}
+#endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  dll=api_set_target1411(dll);
+ if(!case8(dll,"winmm.dll")&&name&&equal8(name,"PlaySoundW"))return f_PlaySoundW;
 #endif
  unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){
 #ifdef ENGINE_M14

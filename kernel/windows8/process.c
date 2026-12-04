@@ -4,6 +4,7 @@
 #include <engine/m3.h>
 #include <engine/sha256.h>
 #ifdef ENGINE_M14
+#include <engine/audio74.h>
 #include <engine/winproduct147.h>
 #include <engine/wintxn147.h>
 #include <engine/winexe148.h>
@@ -415,7 +416,11 @@ static void registry_release143(void);
 #ifdef ENGINE_M14
 #include "stream147.inc"
 #endif
-static void release8(void){if(!spaces142[active_space142])return;ui_release144();release_sync_grants142();release_grants142();file_release143();registry_release143();
+static void release8(void){if(!spaces142[active_space142])return;
+#ifdef ENGINE_M14
+ audio74_release(input8.process_id);
+#endif
+ ui_release144();release_sync_grants142();release_grants142();file_release143();registry_release143();
 #ifdef ENGINE_M14
  stream_release147();
  if(maintenance_authority1410())(void)maintain_call1410(1);
@@ -1408,6 +1413,12 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_ALIAS147:return alias_set147(a,b,c,d,e);
  case W8_SYS_STREAM147:return stream_call147(a,b,c,d,e);
  case W8_SYS_MAINTAIN1410:return b||c||d||e?-87:maintain_call1410(a);
+ case W8_SYS_AUDIO1413:
+  if(b||c||d||e)return -87;
+  if(!a){audio74_release(input8.process_id);return 0;}
+  if(string8(a,path,sizeof(path)))return -998;
+  if(!path_content1410(path))return -5;
+  return audio74_play_owned(input8.process_id,path)?-170:0;
  case W8_SYS_DEPENDENCY1412:
   if(b==W8_DEPENDENCY_LIBRARY1412)return !c||d||e?-87:dependency_library1412(a,c,0);
   if(b==W8_DEPENDENCY_GRAPH_REVIEW1412)return c||d||e?-87:framework_graph_review1412(a);

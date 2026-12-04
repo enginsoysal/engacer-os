@@ -157,7 +157,15 @@ static unsigned fill74(unsigned index){
         samples[i*2]=(int16_t)(left*(int)info74.volume/100);samples[i*2+1]=(int16_t)(right*(int)info74.volume/100);}
     data_read74+=bytes;return 0;
 }
-void audio74_stop(void){
+static uint64_t owner74;
+static unsigned desktop_volume74;
+
+static void stop_output74(void){
+    if(owner74){
+        owner74=0;
+        wave_ready74=0;
+        info74.volume=desktop_volume74;
+    }
     if(quarantine74){state74(AUDIO74_FAILED,"Audio DMA is quarantined. Restart before retrying; its pages remain reserved.");return;}
     if(!hda74){if(!quarantine74)state74(AUDIO74_STOPPED,"Playback stopped.");return;}
     uint64_t flags;__asm__ volatile("pushfq;popq %0;cli":"=r"(flags)::"memory");
@@ -170,31 +178,57 @@ void audio74_stop(void){
         while(page_count74)page_free(pages74[--page_count74]);memset(buffers74,0,sizeof(buffers74));scratch74=corb74=rirb74=bdl74=0;info74.owned_bytes=0;sd74=msi_cap74=0;state74(AUDIO74_STOPPED,"Playback stopped.");}
     __atomic_store_n(&pending74,0,__ATOMIC_RELEASE);if(flags&512)__asm__ volatile("sti":::"memory");
 }
+void audio74_stop(void){
+    if(!owner74)stop_output74();
+}
+void audio74_release(uint64_t owner){
+    if(owner&&owner==owner74)stop_output74();
+}
 unsigned audio74_inspect(const char *path){
-    audio74_stop();if(quarantine74)return 1;
+    if(owner74)return 1;
+    stop_output74();if(quarantine74)return 1;
     if(wave74(path)){state74(AUDIO74_FAILED,"Choose a WAV file: PCM 16-bit, mono/stereo, 44.1 or 48 kHz, up to 64 MiB.");return 1;}
     state74(AUDIO74_STOPPED,"Ready to play this PCM WAV file.");return 0;
 }
-unsigned audio74_play(const char *path){
-    audio74_stop();if(quarantine74)return 1;info74.interrupts=0;
-    const v6_entry *source=source74();
-    if(!wave_ready74||!same_path74(path,path74)||!source||source->crc!=source_crc74||source->size!=source_size74){
-        if(wave74(path)){state74(AUDIO74_FAILED,"Choose a WAV file: PCM 16-bit, mono/stereo, 44.1 or 48 kHz, up to 64 MiB.");return 1;}}
-    data_read74=0;info74.frames=0;
+static unsigned start_output74(void){
     unsigned stage=map74()?1:rings74()?2:codec_route74()?3:format74()?4:0;
-    if(stage){serial_text("M74_AUDIO_START_FAILED stage=");serial_hex(stage);serial_text("\n");audio74_stop();state74(AUDIO74_FAILED,"No supported analog HDA output with MSI is available.");return 1;}
-    for(unsigned i=0;i<AUDIO_BUFFERS74;++i){buffers74[i]=allocate74();if(!buffers74[i]||fill74(i)){audio74_stop();state74(AUDIO74_FAILED,"Audio buffers could not be prepared. Your original file is unchanged.");return 1;}
+    if(stage){serial_text("M74_AUDIO_START_FAILED stage=");serial_hex(stage);serial_text("\n");stop_output74();state74(AUDIO74_FAILED,"No supported analog HDA output with MSI is available.");return 1;}
+    for(unsigned i=0;i<AUDIO_BUFFERS74;++i){buffers74[i]=allocate74();if(!buffers74[i]||fill74(i)){stop_output74();state74(AUDIO74_FAILED,"Audio buffers could not be prepared. Your original file is unchanged.");return 1;}
         ((hda_bdl74 *)(uintptr_t)bdl74)[i]=(hda_bdl74){buffers74[i],4096,1};}
-    w8_74(sd74,0);w8_74(sd74,1);if(wait32_74(sd74,1,1)){audio74_stop();state74(AUDIO74_FAILED,"The HDA stream did not enter reset.");return 1;}w8_74(sd74,0);if(wait32_74(sd74,1,0)){audio74_stop();state74(AUDIO74_FAILED,"The HDA stream did not leave reset.");return 1;}
+    w8_74(sd74,0);w8_74(sd74,1);if(wait32_74(sd74,1,1)){stop_output74();state74(AUDIO74_FAILED,"The HDA stream did not enter reset.");return 1;}w8_74(sd74,0);if(wait32_74(sd74,1,0)){stop_output74();state74(AUDIO74_FAILED,"The HDA stream did not leave reset.");return 1;}
     w8_74(sd74+3,0x1c);w8_74(sd74+2,0x10);w32_74(sd74+8,AUDIO_RING74);w16_74(sd74+12,AUDIO_BUFFERS74-1);
     w16_74(sd74+18,(uint16_t)(0x11|(info74.rate==44100?0x4000:0)));w32_74(sd74+24,(uint32_t)bdl74);w32_74(sd74+28,0);
     played74=last_position74=refill74=0;last_pump74=m3_clock_ticks();__atomic_store_n(&pending74,0,__ATOMIC_RELEASE);
     __asm__ volatile("mfence":::"memory");state74(AUDIO74_PLAYING,"Playing PCM audio through the HDA device.");w32_74(0x20,0x80000000u|(1u<<stream74));w8_74(sd74,0x1e);
     serial_text("M74_AUDIO_HDA_PLAYING dma_bytes=");serial_hex(info74.owned_bytes);serial_text("\n");return 0;
 }
-void audio74_pause(void){if(!hda74)return;if(info74.state==AUDIO74_PLAYING){w8_74(sd74,r8_74(sd74)&~2u);state74(AUDIO74_PAUSED,"Playback paused.");}
+static unsigned play_output74(const char *path){
+    info74.interrupts=0;
+    const v6_entry *source=source74();
+    if(!wave_ready74||!same_path74(path,path74)||!source||source->crc!=source_crc74||source->size!=source_size74){
+        if(wave74(path)){state74(AUDIO74_FAILED,"Choose a WAV file: PCM 16-bit, mono/stereo, 44.1 or 48 kHz, up to 64 MiB.");return 1;}}
+    data_read74=0;info74.frames=0;
+    return start_output74();
+}
+unsigned audio74_play(const char *path){
+    if(owner74)return 1;
+    stop_output74();
+    return quarantine74?1:play_output74(path);
+}
+unsigned audio74_play_owned(uint64_t owner,const char *path){
+    if(!owner||(owner74&&owner74!=owner)||(!owner74&&hda74)||quarantine74)return 1;
+    stop_output74();
+    if(quarantine74)return 1;
+    desktop_volume74=info74.volume;
+    info74.volume=100;
+    owner74=owner;
+    unsigned failed=play_output74(path);
+    if(failed&&owner74)stop_output74();
+    return failed;
+}
+void audio74_pause(void){if(owner74||!hda74)return;if(info74.state==AUDIO74_PLAYING){w8_74(sd74,r8_74(sd74)&~2u);state74(AUDIO74_PAUSED,"Playback paused.");}
     else if(info74.state==AUDIO74_PAUSED){last_pump74=m3_clock_ticks();w8_74(sd74,r8_74(sd74)|2);state74(AUDIO74_PLAYING,"Playing PCM audio through the HDA device.");}}
-void audio74_volume(unsigned volume){if(volume>100)volume=100;info74.volume=volume;++info74.revision;}
+void audio74_volume(unsigned volume){if(owner74)return;if(volume>100)volume=100;info74.volume=volume;++info74.revision;}
 unsigned audio74_irq(uint64_t *frame){
     if(frame[15]!=AUDIO_VECTOR74)return 0;
     if(hda74){unsigned status=r8_74(sd74+3);if(status&0x1c){w8_74(sd74+3,(uint8_t)(status&0x1c));++info74.interrupts;__atomic_fetch_or(&pending74,(status&0x18)?2:1,__ATOMIC_RELEASE);}}
@@ -203,14 +237,14 @@ unsigned audio74_irq(uint64_t *frame){
 unsigned audio74_pending(void){return __atomic_load_n(&pending74,__ATOMIC_ACQUIRE);}
 void audio74_pump(void){
     unsigned pending=__atomic_exchange_n(&pending74,0,__ATOMIC_ACQ_REL);if(!hda74||info74.state!=AUDIO74_PLAYING)return;
-    uint64_t ticks=m3_clock_ticks();unsigned position=r32_74(sd74+4);if(position>=AUDIO_RING74){audio74_stop();state74(AUDIO74_FAILED,"The audio device reported an invalid position.");return;}
+    uint64_t ticks=m3_clock_ticks();unsigned position=r32_74(sd74+4);if(position>=AUDIO_RING74){stop_output74();state74(AUDIO74_FAILED,"The audio device reported an invalid position.");return;}
     if((pending&2)||ticks-last_pump74>(uint64_t)AUDIO_RING74*100/(info74.rate*4)){
-        audio74_stop();state74(AUDIO74_FAILED,"Playback could not keep up. Stop other work and try again.");return;}
+        stop_output74();state74(AUDIO74_FAILED,"Playback could not keep up. Stop other work and try again.");return;}
     played74+=(position-last_position74)&(AUDIO_RING74-1);last_position74=position;last_pump74=ticks;
     info74.frames=played74/4;if(info74.frames>info74.total_frames)info74.frames=info74.total_frames;
-    if(played74>=info74.total_frames*4+(uint64_t)info74.rate*4/5){audio74_stop();state74(AUDIO74_STOPPED,"Playback finished.");serial_text("M74_AUDIO_FINISHED\n");return;}
+    if(played74>=info74.total_frames*4+(uint64_t)info74.rate*4/5){stop_output74();state74(AUDIO74_STOPPED,"Playback finished.");serial_text("M74_AUDIO_FINISHED\n");return;}
     unsigned current=position/4096;
-    for(unsigned budget=0;refill74!=current&&budget<AUDIO_BUFFERS74;++budget){if(fill74(refill74)){audio74_stop();state74(AUDIO74_FAILED,"The audio file changed or could not be read. Playback stopped.");return;}refill74=(refill74+1)%AUDIO_BUFFERS74;}
+    for(unsigned budget=0;refill74!=current&&budget<AUDIO_BUFFERS74;++budget){if(fill74(refill74)){stop_output74();state74(AUDIO74_FAILED,"The audio file changed or could not be read. Playback stopped.");return;}refill74=(refill74+1)%AUDIO_BUFFERS74;}
     __asm__ volatile("mfence":::"memory");
 }
 audio74_info audio74_current(void){return info74;}
