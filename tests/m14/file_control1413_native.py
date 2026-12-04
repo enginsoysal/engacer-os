@@ -208,7 +208,10 @@ def main():
     elif args.wgl:
         retained = test("gpu", "M1413_WGL_COLOR_PASS")
         assert retained == 0 and visible_pixels >= 1024, (retained, visible_pixels)
-        report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=64,
+        report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=96,
+                      scissor_readback_pixels=16, scissor_changed_pixels=2,
+                      scissor_clipped_negative_origin=True, scissor_rejected_negative_width=True,
+                      scissor_disable_restored_full_clear=True,
                       swaps=12, compositor_matching_pixels=visible_pixels,
                       window_native_target_far_corner_verified=True, window_target_resizes=2,
                       second_target_survived_both_window_resizes=True,
