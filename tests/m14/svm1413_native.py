@@ -9,7 +9,7 @@ import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--image-revision", default="stage13svm",
-                    choices=("stage13svm", "stage13svmfault"))
+                    choices=("stage13svm", "stage13svmfault", "stage13whp"))
 revision = parser.parse_args().image_revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))

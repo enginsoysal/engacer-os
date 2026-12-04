@@ -14,6 +14,39 @@ enum {
 enum { SVM1413_VMCB,SVM1413_HOST_STATE,SVM1413_PML4,SVM1413_PDPT,
        SVM1413_PD,SVM1413_PT,SVM1413_GUEST_CODE };
 
+enum { SVM1413_RAX_SLOT=0x5f8/8, SVM1413_RIP_SLOT=0x578/8,
+       SVM1413_RFLAGS_SLOT=0x570/8 };
+
+typedef union {
+    uint8_t bytes[SVM1413_PAGE_BYTES];
+    uint16_t words[2048];
+    uint32_t dwords[1024];
+    uint64_t qwords[512];
+} svm1413_page;
+
+static void svm1413_vcpu_reset(uint64_t base){
+    svm1413_page *control=(void *)(uintptr_t)(base+SVM1413_VMCB*SVM1413_PAGE_BYTES);
+    memset(control,0,sizeof(*control));
+    control->dwords[0x0c/4]=UINT32_MAX;         /* Intercept every exception. */
+    control->dwords[0x10/4]=(1u<<24)|15u;      /* HLT, INIT, SMI, NMI, INTR. */
+    control->dwords[0x14/4]=1;                /* Intercept VMRUN. */
+    control->dwords[0x58/4]=1;                /* Guest ASID. */
+    control->bytes[0x5c]=1;                   /* Flush translations at entry. */
+    control->qwords[0x90/8]=1;                /* Enable nested paging. */
+    control->qwords[0xb0/8]=base+SVM1413_PML4*4096; /* Nested page table root. */
+    for(unsigned segment=0;segment<6;++segment){
+        unsigned offset=0x400+segment*16;
+        control->words[(offset+2)/2]=segment==1?0x9b:0x93;
+        control->dwords[(offset+4)/4]=0xffff;
+    }
+    control->qwords[0x4d0/8]=SVM1413_SVME;
+    control->qwords[0x558/8]=0x10;             /* CR0.ET, real mode. */
+    control->qwords[0x560/8]=0x400;            /* DR7 reset value. */
+    control->qwords[0x568/8]=0xffff0ff0;       /* DR6 reset value. */
+    control->qwords[SVM1413_RFLAGS_SLOT]=2;                 /* Reserved-one RFLAGS bit. */
+    control->qwords[0x668/8]=UINT64_C(0x0007040600070406); /* Guest PAT. */
+}
+
 static void svm1413_cpuid(uint32_t leaf,uint32_t out[4]){
     __asm__ volatile("cpuid":"=a"(out[0]),"=b"(out[1]),"=c"(out[2]),"=d"(out[3])
                      :"a"(leaf),"c"(0));

@@ -84,9 +84,9 @@ static int32_t whp1413_registers(const whp1413_partition *partition,unsigned wri
         return (int32_t)0x80070057u;
     for(unsigned i=0;i<count;++i){
         switch(names[i]){
-        case WHP1413_RAX:offsets[i]=0x5f8/8;break;
-        case WHP1413_RIP:offsets[i]=0x578/8;break;
-        case WHP1413_RFLAGS:offsets[i]=0x570/8;break;
+        case WHP1413_RAX:offsets[i]=SVM1413_RAX_SLOT;break;
+        case WHP1413_RIP:offsets[i]=SVM1413_RIP_SLOT;break;
+        case WHP1413_RFLAGS:offsets[i]=SVM1413_RFLAGS_SLOT;break;
         default:return (int32_t)0x80370309u;
         }
     }
@@ -144,8 +144,8 @@ static int32_t whp1413_call(unsigned operation,uint64_t handle,uint64_t code,
         if(creating==partition->vcpu_created)
             return (int32_t)(creating?0x80370306u:0x80370307u);
         uint64_t vmcb=partition->storage+SVM1413_VMCB*SVM1413_PAGE_BYTES;
-        memset((void *)(uintptr_t)vmcb,0,SVM1413_PAGE_BYTES);
-        if(creating)((uint64_t *)(uintptr_t)vmcb)[0x570/8]=2;
+        if(creating)svm1413_vcpu_reset(partition->storage);
+        else memset((void *)(uintptr_t)vmcb,0,SVM1413_PAGE_BYTES);
         partition->vcpu_created=creating;
         return 0;
     }

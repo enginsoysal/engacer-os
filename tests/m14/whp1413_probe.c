@@ -58,6 +58,11 @@ void entry(void){
         if(WHvSetVirtualProcessorRegisters(partition,0,names,3,initial)!=(int32_t)0x80370309u||
            WHvGetVirtualProcessorRegisters(partition,0,names,1,observed)||observed[0].low!=0x1413)
             ExitProcess(95);
+        names[1]=0x10;
+        if(WHvDeleteVirtualProcessor(partition,0)||
+           WHvCreateVirtualProcessor(partition,0,0)||
+           WHvGetVirtualProcessorRegisters(partition,0,names,3,observed)||
+           observed[0].low||observed[1].low||observed[2].low!=2)ExitProcess(99);
     }
     if(!setup){
         volatile unsigned char *pages=VirtualAlloc(0,8192,0x3000,4);

@@ -6,13 +6,6 @@ enum {
     SVM1413_NESTED_FAULT = 0x400
 };
 
-typedef union {
-    uint8_t bytes[4096];
-    uint16_t words[2048];
-    uint32_t dwords[1024];
-    uint64_t qwords[512];
-} svm1413_page;
-
 typedef struct {
     uint64_t reason,ax,fault_address;
 } svm1413_exit;
@@ -28,24 +21,7 @@ static svm1413_exit svm1413_run(uint64_t base,uint64_t original_efer,
     pages[SVM1413_PT].qwords[0]=(base+SVM1413_GUEST_CODE*4096)|0x25;
     memcpy(pages[SVM1413_GUEST_CODE].bytes,payload,bytes);
     svm1413_page *control=pages+SVM1413_VMCB;
-    control->dwords[0x0c/4]=UINT32_MAX;         /* Intercept every exception. */
-    control->dwords[0x10/4]=(1u<<24)|15u;      /* HLT, INIT, SMI, NMI, INTR. */
-    control->dwords[0x14/4]=1;                /* Intercept VMRUN. */
-    control->dwords[0x58/4]=1;                /* Guest ASID. */
-    control->bytes[0x5c]=1;                   /* Flush translations at entry. */
-    control->qwords[0x90/8]=1;                /* Enable nested paging. */
-    control->qwords[0xb0/8]=base+SVM1413_PML4*4096; /* Nested page table root. */
-    for(unsigned segment=0;segment<6;++segment){
-        unsigned offset=0x400+segment*16;
-        control->words[(offset+2)/2]=segment==1?0x9b:0x93;
-        control->dwords[(offset+4)/4]=0xffff;
-    }
-    control->qwords[0x4d0/8]=SVM1413_SVME;
-    control->qwords[0x558/8]=0x10;             /* CR0.ET, real mode. */
-    control->qwords[0x560/8]=0x400;            /* DR7 reset value. */
-    control->qwords[0x568/8]=0xffff0ff0;       /* DR6 reset value. */
-    control->qwords[0x570/8]=2;                 /* Reserved-one RFLAGS bit. */
-    control->qwords[0x668/8]=UINT64_C(0x0007040600070406); /* Guest PAT. */
+    svm1413_vcpu_reset(base);
 
     uint64_t flags;
     __asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");
@@ -57,7 +33,7 @@ static svm1413_exit svm1413_run(uint64_t base,uint64_t original_efer,
     svm1413_set_msr(SVM1413_EFER,original_efer);
     if(flags&(1u<<9))__asm__ volatile("sti":::"memory");
 
-    return (svm1413_exit){control->qwords[0x70/8],control->qwords[0x5f8/8],
+    return (svm1413_exit){control->qwords[0x70/8],control->qwords[SVM1413_RAX_SLOT],
                           control->qwords[0x80/8]};
 }
 
