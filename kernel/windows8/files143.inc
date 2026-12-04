@@ -179,24 +179,60 @@ static unsigned close8(unsigned slot,unsigned commit){
 }
 static void file_release143(void){for(unsigned i=0;i<32;++i)if(files8[i].live)(void)close8(i,0);}
 #ifdef ENGINE_M14
+#include <engine/windows/wdm1413.h>
+enum { FILE_CONTROL_QUERY_RANGES1413=0x940cf, FILE_CONTROL_GET_COMPRESSION1413=0x9003c };
+typedef struct {int64_t offset,length;} file_range1413;
+
+static int32_t file_dispatch_control1413(const file8 *grant,const file_object143 *object,
+                                         const wdm1413_io_stack *stack,wdm1413_irp *irp){
+ unsigned code=stack->parameters.device_control.code;
+ unsigned output_bytes=stack->parameters.device_control.output_length;
+ if(code==FILE_CONTROL_GET_COMPRESSION1413){
+  uint16_t compression=0; /* The native extent volume stores uncompressed files. */
+  if(output_bytes<sizeof(compression))return (int32_t)0xc0000023u;
+  memcpy((void *)(uintptr_t)irp->system_buffer,&compression,sizeof(compression));
+  irp->io_status.information=sizeof(compression);
+  return 0;
+ }
+ if(code!=FILE_CONTROL_QUERY_RANGES1413)return (int32_t)0xc0000010u;
+ if(!(grant->access&1))return (int32_t)0xc0000022u;
+ file_range1413 range;
+ if(stack->parameters.device_control.input_length<sizeof(range))return (int32_t)0xc000000du;
+ if(user8(stack->parameters.device_control.type3_input_buffer,&range,sizeof(range),0))return (int32_t)0xc0000005u;
+ if(range.offset<0||range.length<0||range.offset>INT64_MAX-range.length)return (int32_t)0xc000000du;
+ if(!range.length||(uint64_t)range.offset>=object->size)return 0;
+ uint64_t remaining=object->size-(uint64_t)range.offset;
+ if((uint64_t)range.length>remaining)range.length=(int64_t)remaining;
+ if(output_bytes<sizeof(range))return (int32_t)0xc0000023u;
+ memcpy((void *)(uintptr_t)irp->system_buffer,&range,sizeof(range));
+ irp->io_status.information=sizeof(range);
+ return 0;
+}
+
 static int64_t file_control1413(const file8 *grant,const file_object143 *object,uint64_t address){
- enum { query_allocated_ranges=0x940cf };
- struct {int64_t offset,length;} range;
  w8_file_control1413 request;
  if(user8(address,&request,sizeof(request),0))return -998;
  if(request.reserved)return -87;
  if(request.overlapped)return -50;
- if(request.code!=query_allocated_ranges)return -1;
- if(!(grant->access&1))return -5;
- if(request.input_bytes<sizeof(range))return -87;
- if(user8(request.input,&range,sizeof(range),0))return -998;
- if(range.offset<0||range.length<0||range.offset>INT64_MAX-range.length)return -87;
- if(!range.length||(uint64_t)range.offset>=object->size)return 0;
- uint64_t remaining=object->size-(uint64_t)range.offset;
- if((uint64_t)range.length>remaining)range.length=(int64_t)remaining;
- if(request.output_bytes<sizeof(range))return -122;
- if(user8(request.output,&range,sizeof(range),1))return -998;
- return sizeof(range);
+ file_range1413 output={0};
+ wdm1413_io_stack stack={.major_function=0x0d,.parameters.device_control={
+    .output_length=request.output_bytes,.input_length=request.input_bytes,.code=request.code,
+    .type3_input_buffer=request.input}};
+ wdm1413_irp irp={.type=6,.size=sizeof(irp),.requestor_mode=1,.stack_count=1,.current_location=1,
+                  .system_buffer=(uintptr_t)&output,.user_buffer=request.output};
+ irp.io_status.result.status=file_dispatch_control1413(grant,object,&stack,&irp);
+ switch((uint32_t)irp.io_status.result.status){
+ case 0:break;
+ case 0xc0000023u:return -122;
+ case 0xc0000010u:return -1;
+ case 0xc0000022u:return -5;
+ case 0xc000000du:return -87;
+ case 0xc0000005u:return -998;
+ default:return -31;
+ }
+ unsigned bytes=(unsigned)irp.io_status.information;
+ if(bytes&&(bytes>sizeof(output)||user8(irp.user_buffer,&output,bytes,1)))return -998;
+ return bytes;
 }
 #endif
 static int64_t file_read143(unsigned slot,uint64_t output,unsigned bytes){

@@ -133,7 +133,8 @@ def main():
     else:
         test("file-control", "M1413_FILE_CONTROL_PASS")
         report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,
-                      rejected_short_buffer=True, rejected_overflow=True, rejected_closed_handle=True)
+                      rejected_short_buffer=True, rejected_overflow=True, rejected_closed_handle=True,
+                      native_compression_format=0, short_query_preserved_output=True)
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 

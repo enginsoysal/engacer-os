@@ -30,6 +30,12 @@ void entry(void){
        bytes!=sizeof(result)||result.offset!=75||result.length!=25)ExitProcess(74);
     if(DeviceIoControl(read,query_ranges,&query,sizeof(query),&result,8,&bytes,0)||
        bytes||GetLastError()!=122)ExitProcess(75);
+    uint16_t compression=0xffff;
+    if(!DeviceIoControl(read,0x9003c,0,0,&compression,sizeof(compression),&bytes,0)||
+       bytes!=sizeof(compression)||compression)ExitProcess(80);
+    compression=0xffff;
+    if(DeviceIoControl(read,0x9003c,0,0,&compression,1,&bytes,0)||
+       bytes||GetLastError()!=122||compression!=0xffff)ExitProcess(81);
     query.offset=100;
     if(!DeviceIoControl(read,query_ranges,&query,sizeof(query),0,0,&bytes,0)||bytes)ExitProcess(76);
     query.offset=INT64_MAX;
