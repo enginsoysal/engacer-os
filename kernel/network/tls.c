@@ -45,14 +45,25 @@ unsigned tls7_start(const char *host,uint32_t address,unsigned port,uint32_t day
     return start(host,address,port,days,seconds,root7_anchors,ROOT7_COUNT);
 }
 #ifdef ENGINE_M14
+#ifdef PRINT_ROOT1413_HOST
+static unsigned local_printer(const char *host){
+    if(!host)return 0;
+    unsigned n=0;
+    while(PRINT_ROOT1413_HOST[n]&&host[n]==PRINT_ROOT1413_HOST[n])++n;
+    return !host[n]&&!PRINT_ROOT1413_HOST[n];
+}
+#endif
+uint32_t tls1413_print_address(const char *host){
+#ifdef PRINT_ROOT1413_IPV4
+    if(local_printer(host))return PRINT_ROOT1413_IPV4;
+#else
+    (void)host;
+#endif
+    return 0;
+}
 unsigned tls1413_start_print(const char *host,uint32_t address,unsigned port,uint32_t days,uint32_t seconds){
 #ifdef PRINT_ROOT1413_HOST
-    if(host){
-        unsigned n=0;
-        while(PRINT_ROOT1413_HOST[n]&&host[n]==PRINT_ROOT1413_HOST[n])++n;
-        if(!host[n]&&!PRINT_ROOT1413_HOST[n])
-            return start(host,address,port,days,seconds,print_root1413,1);
-    }
+    if(local_printer(host))return start(host,address,port,days,seconds,print_root1413,1);
 #endif
     return tls7_start(host,address,port,days,seconds);
 }

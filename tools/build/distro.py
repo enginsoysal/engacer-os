@@ -1,5 +1,5 @@
 """Validate data-only distribution profiles before invoking a compiler or creating media."""
-import hashlib,json,re
+import hashlib,ipaddress,json,re
 from pathlib import Path,PurePosixPath
 from m1 import ROOT
 
@@ -16,11 +16,17 @@ def load(path,desktop=False,standard_apps=False,windows=False):
         print_ca=p['print_ca']
         labels=r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
         if (not windows or p['schema']!=3 or not isinstance(print_ca,dict) or
-            set(print_ca)!={'host','certificate'} or not isinstance(print_ca['host'],str) or
+            set(print_ca) not in ({'host','certificate'},{'host','certificate','ipv4'}) or not isinstance(print_ca['host'],str) or
             len(print_ca['host'])>253 or not re.fullmatch(labels+r'(?:\.'+labels+r')*',print_ca['host']) or
             not isinstance(print_ca['certificate'],str) or
             not re.fullmatch(r'[a-zA-Z0-9_/.-]+\.pem',print_ca['certificate'])):
             raise ValueError('Print CA requires one hostname and a public PEM certificate in distros/')
+        if 'ipv4' in print_ca:
+            if not isinstance(print_ca['ipv4'],str):
+                raise ValueError('Print CA IPv4 address must be dotted decimal')
+            address=ipaddress.IPv4Address(print_ca['ipv4'])
+            if address.is_unspecified or address.is_multicast or int(address)==0xffffffff:
+                raise ValueError('Print CA IPv4 address must be unicast')
         fields.add('print_ca')
     if 'msix_publishers' in p:
         pins=p['msix_publishers']

@@ -36,14 +36,15 @@ unsigned net7_transfer_acquire(unsigned owner){
  return 0;
 }
 void net7_transfer_release(unsigned owner){if(lease==owner)lease=0;}
-unsigned net7_resolve(const char *host){return memcmp(host,"printer.test",13)!=0;}
+uint32_t tls1413_print_address(const char *host){return !memcmp(host,"printer.test",13)?0x0a000202:0;}
+unsigned net7_resolve(const char *host){(void)host;return 1;}
 unsigned net7_dns_status(uint32_t *address){*address=1;return NET7_DNS_READY;}
 net7_configuration net7_current(void){return (net7_configuration){.state=NET7_CONNECTED};}
 void net7_schedule(void){}
 uint64_t m3_clock_ticks(void){return 1;}
 unsigned clock7_read(clock7_time *time){time->days=1;time->seconds=0;return 0;}
 unsigned tls1413_start_print(const char *host,uint32_t address,unsigned port,uint32_t days,uint32_t seconds){
- if(memcmp(host,"printer.test",13)||address!=1||port!=631||days!=1||seconds)return 1;
+ if(memcmp(host,"printer.test",13)||address!=0x0a000202||port!=631||days!=1||seconds)return 1;
  connected=1;
  return 0;
 }

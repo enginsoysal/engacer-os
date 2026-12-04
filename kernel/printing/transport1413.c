@@ -8,7 +8,7 @@
 
 struct transfer1413 {
     uint64_t owner,started,document_bytes,document_sent;
-    uint32_t request_id;
+    uint32_t request_id,address;
     unsigned state,header_bytes,header_sent,prefix_bytes,prefix_sent,reply_bytes;
     unsigned chunk_bytes,chunk_sent;
     net7_url url;
@@ -93,7 +93,9 @@ unsigned ipp1413_start(uint64_t owner,const char *printer,unsigned operation,uin
     }
     memset(&transfer,0,sizeof(transfer));
     transfer.owner=owner;
-    if(prepare(printer,operation,request_id,job_id,format,document_bytes)||net7_resolve(transfer.url.host)){
+    unsigned invalid=prepare(printer,operation,request_id,job_id,format,document_bytes);
+    if(!invalid)transfer.address=tls1413_print_address(transfer.url.host);
+    if(invalid||(!transfer.address&&net7_resolve(transfer.url.host))){
         finish(IPP1413_FAILED);
         ipp1413_release(owner);
         return 1;
@@ -143,8 +145,8 @@ void ipp1413_pump(void){
         return;
     }
     if(transfer.state==IPP1413_RESOLVING){
-        uint32_t address;
-        unsigned dns=net7_dns_status(&address);
+        uint32_t address=transfer.address;
+        unsigned dns=address?NET7_DNS_READY:net7_dns_status(&address);
         if(dns==NET7_DNS_PENDING)return;
         clock7_time now;
         if(dns!=NET7_DNS_READY||clock7_read(&now)||

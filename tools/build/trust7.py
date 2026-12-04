@@ -1,4 +1,5 @@
 """Convert the pinned public Mozilla PEM bundle into immutable BearSSL anchors."""
+import ipaddress
 import json
 from pathlib import Path
 from m1 import ROOT,sha
@@ -46,6 +47,9 @@ def prepare(destination,print_ca=None):
         entry=anchor('print_root1413',custom[0])
         lines+=['#define PRINT_ROOT1413_HOST '+json.dumps(print_ca['host']),
                 'static const br_x509_trust_anchor print_root1413[]={'+entry+'};']
+        if 'ipv4' in print_ca:
+            address=int(ipaddress.IPv4Address(print_ca['ipv4']))
+            lines.append(f'#define PRINT_ROOT1413_IPV4 0x{address:08x}u')
     Path(destination).write_bytes(('\n'.join(lines)+'\n').encode('ascii'))
     return {'bundle_sha256':sha(source),'anchors':len(anchors),'generated_sha256':sha(destination)}
 
