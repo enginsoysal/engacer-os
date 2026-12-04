@@ -13,6 +13,38 @@ def attribute(tag, name, value):
     return struct.pack(">BH", tag, len(name)) + name + struct.pack(">H", len(value)) + value
 
 
+def transport(out, tools):
+    sources = (
+        "kernel/printing/ipp1413.c", "kernel/printing/transport1413.c",
+        "kernel/network/http.c", "kernel/network/wire.c", "runtime/memory.c",
+        "tests/m14/ipp1413_transport_host.c",
+    )
+    objects = []
+    for source in sources:
+        obj = out / (Path(source).stem + "-transport.obj")
+        command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
+                 "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
+                 "-mno-stack-arg-probe", "-DENGINE_M74", "-DENGINE_M14",
+                 "-I", ROOT / "include", "-c", ROOT / source, "-o", obj])
+        objects.append(obj)
+    dll = out / "transport.dll"
+    command([tools["lld-link"], "/dll", "/noentry", "/nodefaultlib", "/timestamp:0",
+             "/out:" + str(dll), *objects])
+    lib = c.CDLL(str(dll))
+    lib.run_print1413.restype = c.c_uint
+    result = lib.run_print1413()
+    assert result == 0, f"Print transport assertion {result}"
+    lib.request_data1413.restype = c.c_void_p
+    lib.request_bytes1413.restype = c.c_uint
+    prefix, payload = c.string_at(lib.request_data1413(), lib.request_bytes1413()).split(b"\r\n\r\n", 1)
+    assert prefix.startswith(b"POST /ipp/print HTTP/1.1\r\nHost: printer.test:631\r\n")
+    assert b"\r\nContent-Type: application/ipp\r\n" in prefix
+    assert b"\r\nContent-Length: " + str(len(payload)).encode() + b"\r\n" in prefix
+    assert payload.startswith(struct.pack(">BBHI", 1, 1, 2, 7))
+    assert payload.endswith(b"\x03%PDF-1.4\nPrint test\n")
+    print("PASS IPPS transport with short writes, fragmented reply and owner arbitration")
+
+
 def main():
     out = ROOT / "build/m14-native/stage13/ipp-host"
     out.mkdir(parents=True, exist_ok=True)
@@ -74,6 +106,7 @@ def main():
     assert response(rejected, len(rejected), request_id, c.byref(result))
     assert (result.job_id, result.job_state, result.status_code) == (0, 0, 0x0400)
     print("PASS IPP/1.1 Print-Job, Get-Job-Attributes, Cancel-Job and response bounds")
+    transport(out, tools)
 
 
 if __name__ == "__main__":
