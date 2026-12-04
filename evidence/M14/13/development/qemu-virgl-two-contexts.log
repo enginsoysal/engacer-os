@@ -1,0 +1,4 @@
+gpu selftest
+M1413_VIRGL_CONTEXTS contexts=2 verified_pixels=48 fences=7
+VirtIO GPU verified both contexts and independent teardown.
+engine> 
