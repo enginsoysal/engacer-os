@@ -122,8 +122,28 @@ static void MS driver_remove_wait1413(wdm1413_remove_lock *lock,void *tag,uint32
  if(wdm1413_remove_begin(lock))return;
  while(__atomic_load_n(&lock->state,__ATOMIC_ACQUIRE)!=1)sys8(W8_SYS_SLEEP,1,0,0,0,0);
 }
+static void *driver_import1413(const char *dll,const char *name,unsigned ordinal);
+static void *MS driver_routine_address1413(const wdm1413_unicode_string *source){
+ if(!source||sys8(W8_SYS_ACCESS,(uintptr_t)source,sizeof(*source),1,0,0))return 0;
+ wdm1413_unicode_string name=*source;
+ char symbol[96];
+ unsigned count=name.length/sizeof(uint16_t);
+ if(!count||count>=sizeof(symbol)||(name.length&1)||name.length>name.maximum_length||
+    !name.buffer||sys8(W8_SYS_ACCESS,name.buffer,name.length,1,0,0))return 0;
+ const uint16_t *characters=(const void *)(uintptr_t)name.buffer;
+ for(unsigned i=0;i<count;++i){
+  uint16_t ch=characters[i];
+  if(!((ch>='A'&&ch<='Z')||(ch>='a'&&ch<='z')||(ch>='0'&&ch<='9')||ch=='_'))return 0;
+  symbol[i]=(char)ch;
+ }
+ symbol[count]=0;
+ void *routine=driver_import1413("ntoskrnl.exe",symbol,0);
+ if(!routine){print8("Unresolved driver routine: ");print8(symbol);print8("\n");}
+ return routine;
+}
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(ordinal||!name||case8(dll,"ntoskrnl.exe"))return 0;
+ if(equal8(name,"MmGetSystemRoutineAddress"))return (void *)driver_routine_address1413;
  if(equal8(name,"IoAcquireCancelSpinLock"))return (void *)driver_cancel_acquire1413;
  if(equal8(name,"IoReleaseCancelSpinLock"))return (void *)driver_cancel_release1413;
  if(equal8(name,"IoAllocateWorkItem"))return (void *)driver_work_allocate1413;

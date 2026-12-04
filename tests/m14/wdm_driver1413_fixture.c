@@ -10,6 +10,7 @@ __declspec(dllimport) void IoReleaseRemoveLockAndWaitEx(wdm1413_remove_lock *,vo
 __declspec(dllimport) void *IoAllocateWorkItem(wdm1413_device_object *);
 __declspec(dllimport) void IoFreeWorkItem(void *);
 __declspec(dllimport) void IoQueueWorkItem(void *,void (*)(wdm1413_device_object *,void *),unsigned,void *);
+__declspec(dllimport) void *MmGetSystemRoutineAddress(const wdm1413_unicode_string *);
 __declspec(dllimport) void IoAcquireCancelSpinLock(uint8_t *);
 __declspec(dllimport) void IoReleaseCancelSpinLock(uint8_t);
 static wdm1413_remove_lock device_lifetime;
@@ -157,6 +158,17 @@ int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *regist
     RtlInitUnicodeString(&source,0);
     if(destination.length||destination.maximum_length!=4||destination.buffer!=(uintptr_t)buffer||
        source.length||source.maximum_length||source.buffer)return (int32_t)0xc000000du;
+    static const uint16_t routine[]=L"RtlInitUnicodeStringX";
+    wdm1413_unicode_string name={.length=sizeof(routine)-4,.maximum_length=sizeof(routine)-4,
+                                 .buffer=(uintptr_t)routine};
+    void (*initialize)(wdm1413_unicode_string *,const uint16_t *)=MmGetSystemRoutineAddress(&name);
+    if(!initialize)return (int32_t)0xc000000du;
+    initialize(&source,text);
+    if(source.length!=6||source.buffer!=(uintptr_t)text)return (int32_t)0xc000000du;
+    name.length--;
+    if(MmGetSystemRoutineAddress(&name))return (int32_t)0xc000000du;
+    RtlInitUnicodeString(&name,L"MmMapIoSpace");
+    if(MmGetSystemRoutineAddress(&name))return (int32_t)0xc000000du;
     IoInitializeRemoveLockEx(&device_lifetime,0,0,0,sizeof(device_lifetime));
     driver->major_function[14]=(uintptr_t)control;
     driver->driver_unload=(uintptr_t)relocate_fixture;

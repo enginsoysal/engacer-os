@@ -96,7 +96,8 @@ def build_driver(out, unsupported=False):
                "IoInitializeRemoveLockEx\nIoAcquireRemoveLockEx\n"
                "IoReleaseRemoveLockEx\nIoReleaseRemoveLockAndWaitEx\n"
                "IoAllocateWorkItem\nIoFreeWorkItem\nIoQueueWorkItem\n"
-               "IoAcquireCancelSpinLock\nIoReleaseCancelSpinLock\n")
+               "IoAcquireCancelSpinLock\nIoReleaseCancelSpinLock\n"
+               "MmGetSystemRoutineAddress\n")
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
@@ -239,6 +240,8 @@ def main():
                       variable_buffer_lengths_and_tail_preservation=True,
                       oversized_request_and_completion_rejected=True,
                       driver_remove_lock_closed_admission=True,
+                      counted_dynamic_kernel_routine_lookup_verified=True,
+                      unavailable_mapping_routine_rejected=True,
                       pending_request_completed_on_worker_thread=True,
                       pending_request_output=42,
                       removal_waited_for_pending_reference=True,
