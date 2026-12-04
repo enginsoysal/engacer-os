@@ -5,6 +5,7 @@
 #include <engine/sha256.h>
 #ifdef ENGINE_M14
 #include <engine/audio74.h>
+#include <engine/printing/transport1413.h>
 #include <engine/winproduct147.h>
 #include <engine/wintxn147.h>
 #include <engine/winexe148.h>
@@ -415,10 +416,12 @@ static void registry_release143(void);
 #include "ui144.inc"
 #ifdef ENGINE_M14
 #include "stream147.inc"
+#include "print1413.inc"
 #endif
 static void release8(void){if(!spaces142[active_space142])return;
 #ifdef ENGINE_M14
  audio74_release(input8.process_id);
+ release_printer1413();
 #endif
  ui_release144();release_sync_grants142();release_grants142();file_release143();registry_release143();
 #ifdef ENGINE_M14
@@ -1413,6 +1416,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_ALIAS147:return alias_set147(a,b,c,d,e);
  case W8_SYS_STREAM147:return stream_call147(a,b,c,d,e);
  case W8_SYS_MAINTAIN1410:return b||c||d||e?-87:maintain_call1410(a);
+ case W8_SYS_PRINT1413:return e?-87:printer_call1413(a,b,c,d);
  case W8_SYS_AUDIO1413:
   if(b||c||d||e)return -87;
   if(!a){audio74_release(input8.process_id);return 0;}

@@ -2120,6 +2120,7 @@ static const api8 api8_table[]={
 #include "api-set1411.inc"
 #endif
 #ifdef ENGINE_M14
+#include "print1413.inc"
 static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
  /* SND_FILENAME | SND_ASYNC, with optional SND_NODEFAULT. */
  const unsigned required=0x20001,allowed=required|2;
@@ -2135,6 +2136,14 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  dll=api_set_target1411(dll);
  if(!case8(dll,"winmm.dll")&&name&&equal8(name,"PlaySoundW"))return f_PlaySoundW;
+ if(!case8(dll,"winspool.drv")&&name){
+  if(equal8(name,"OpenPrinterW"))return f_OpenPrinterW;
+  if(equal8(name,"StartDocPrinterW"))return f_StartDocPrinterW;
+  if(equal8(name,"WritePrinter"))return f_WritePrinter;
+  if(equal8(name,"EndDocPrinter"))return f_EndDocPrinter;
+  if(equal8(name,"AbortPrinter"))return f_AbortPrinter;
+  if(equal8(name,"ClosePrinter"))return f_ClosePrinter;
+ }
 #endif
  unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){
 #ifdef ENGINE_M14
