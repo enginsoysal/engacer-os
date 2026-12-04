@@ -1,14 +1,53 @@
 """Exercise the native SVGA timeout recovery on M14.13 in VMware."""
+import argparse
 import hashlib
 import json
 import re
 import shutil
+import struct
+import time
 import uuid
 import zipfile
 
+from PIL import Image, ImageChops
+
 from vmware4 import ROOT, observer_port8, v
 
-REVISION = "stage13capture"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--image-revision", default="stage13capture", choices=("stage13capture", "stage13svga"))
+REVISION = parser.parse_args().image_revision
+
+
+def verify_move(guest, out):
+    display = guest.connect_display()
+    width, height = display.width, display.height
+    window_width = 1080 if width > 1200 else width - 112
+    window_height = 720 if height > 900 else height - 100
+    left = (width - window_width) // 2
+    top = (height - 60 - window_height) // 2
+    grab_x, grab_y = left + 220, top + 18
+    dx, dy = 36, 24
+    v.shot(guest, out, "before-drag")
+    marker = len(guest.read())
+    for buttons, x, y in ((0, grab_x, grab_y), (1, grab_x, grab_y),
+                          (1, grab_x + dx, grab_y + dy), (0, grab_x + dx, grab_y + dy)):
+        display.socket.sendall(struct.pack("!BBHH", 5, buttons, x, y))
+        time.sleep(0.3)
+    guest.wait("M9_DRAG_PROFILE", offset=marker)
+    profile = next(line for line in guest.read()[marker:].splitlines() if line.startswith("M9_DRAG_PROFILE"))
+    match = re.search(r"fifo_copies=(0x[0-9a-f]+)", profile)
+    assert match and int(match[1], 16) > 0, profile
+    v.shot(guest, out, "after-drag")
+    box = (left + 24, top + 46, left + 225, top + 180)
+    moved_box = tuple(value + (dy if index % 2 else dx) for index, value in enumerate(box))
+    with Image.open(out / "before-drag.png") as original, Image.open(out / "after-drag.png") as moved:
+        reference = original.convert("RGB").crop(box)
+        assert len(reference.getcolors(10000)) > 4
+        difference = ImageChops.difference(reference, moved.convert("RGB").crop(moved_box)).convert("L")
+        match_ratio = difference.histogram()[0] / (difference.width * difference.height)
+        assert match_ratio > 0.98, (match_ratio, profile)
+    return dict(completed_fifo_copies=int(match[1], 16), visible_content_match=match_ratio,
+                displacement_pixels=[dx, dy], framebuffer_pixels=[width, height])
 
 
 def main():
@@ -56,6 +95,7 @@ def main():
         guest.rfb.close()
         guest.rfb = None
         v.key(guest, 0xff1b)
+        move = verify_move(guest, out) if REVISION == "stage13svga" else None
         v.key(guest, 0xffeb)
         for char in "terminal":
             v.key(guest, ord(char))
@@ -86,6 +126,8 @@ def main():
                   svga_fifo_active=True, simulated_completion_timeout=True,
                   recovered_to_framebuffer=True, calculator_opened_after_recovery=True,
                   existing_vm_inventory_unchanged=True)
+    if move is not None:
+        report["accelerated_desktop_move"] = move
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
