@@ -9,8 +9,10 @@ import sys
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--isolation", action="store_true")
-parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input"))
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--isolation", action="store_true")
+mode.add_argument("--capture", action="store_true")
+parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input", "stage13capture"))
 args = parser.parse_args()
 REVISION = args.image_revision
 replay7.REPLACEMENTS.extend((
@@ -27,7 +29,7 @@ from window144_native import ROOT, StoppedDisk, c, clone, f, library, output, t,
 
 def main():
     stage = ROOT / "build/m14-native" / REVISION
-    out = stage / "keyboard"
+    out = stage / ("pointer-capture" if args.capture else "keyboard")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     manifest = json.loads(ui.manifest_path12().read_bytes())
@@ -37,17 +39,33 @@ def main():
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-keyboard")
     fixture = build()
-    if args.isolation:
+    if args.isolation or args.capture:
         tools = pinned_tools()
-        obj = out / "keyboard1413.obj"
+        obj = out / "input1413.obj"
         libdir = fixture.parent
-        fixture = out / "keyboard1413.exe"
+        source = ROOT / ("tests/m14/capture1413_probe.c" if args.capture else "tests/m14/keyboard1413_probe.c")
+        fixture = out / "input1413.exe"
+        libraries = [libdir / "kernel32.lib", libdir / "user32.lib"]
+        if args.capture:
+            extra_exports = {
+                "kernel32": ("GetLastError", "GetCommandLineW", "CreateProcessW",
+                             "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle"),
+                "user32": ("SetCapture", "GetCapture", "ReleaseCapture"),
+            }
+            for dll, names in extra_exports.items():
+                definition = out / (dll + "-capture.def")
+                library_path = out / (dll + "-capture.lib")
+                definition.write_text(f"LIBRARY {dll}.dll\nEXPORTS\n" + "\n".join(names) + "\n",
+                                      encoding="ascii")
+                command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
+                         "/out:" + str(library_path)])
+                libraries.append(library_path)
         command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                  "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
-                 "-mno-stack-arg-probe", "-c", ROOT / "tests/m14/keyboard1413_probe.c", "-o", obj])
+                 "-mno-stack-arg-probe", "-c", source, "-o", obj])
         command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console",
                  "/entry:entry", "/dynamicbase", "/fixed:no", "/out:" + str(fixture), obj,
-                 libdir / "kernel32.lib", libdir / "user32.lib"])
+                 *libraries])
 
     def boot(name):
         guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
@@ -67,10 +85,12 @@ def main():
         pointer.desktop(12001, True)
         task(guest, pointer, 12003)
 
+    product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     volume = StoppedDisk(disk, library())
     try:
-        volume.put("/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe",
-                   fixture.read_bytes())
+        volume.put(product + "/7zFM.exe", fixture.read_bytes())
+        if args.capture:
+            volume.put(product + "/CaptureChild1413.exe", fixture.read_bytes())
     finally:
         volume.close()
 
@@ -93,6 +113,8 @@ def main():
             assert "M1413_PRIVATE_KEY_QUEUE_PASS" in output(guest), output(guest)
             assert control_held(), "Control was released before the app checked its queue"
             wait_for(guest, lambda: not control_held())
+        if args.capture:
+            assert "M1413_CAPTURE_OWNER_PASS" in output(guest), output(guest)
         keys = (
             ("c", "C"), ("h", "H"), ("i", "I"), ("j", "J"),
             ("backspace", "BACKSPACE"), ("tab", "TAB"), ("ret", "ENTER"),
@@ -114,6 +136,8 @@ def main():
                   control_chords=[name for _, name in keys], retained_pages=retained_pages)
     if args.isolation:
         report["private_queue_while_control_physically_held"] = True
+    if args.capture:
+        report["foreign_process_cannot_release_pointer_capture"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
