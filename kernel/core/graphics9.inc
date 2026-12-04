@@ -9,6 +9,10 @@ static uint32_t *shadow9;
 static uint16_t svga9_io;
 static volatile uint32_t *fifo9;
 static unsigned fifo9_limit;
+enum {SVGA9_EXTENDED_FIFO=0x8000,SVGA9_FIFO_CAPS=4,SVGA9_FIFO_FENCE=6,
+      SVGA9_CAP_FENCE=1,SVGA9_CMD_RECT_COPY=3,SVGA9_CMD_FENCE=30};
+static uint32_t fifo9_fence;
+static unsigned fifo9_fences;
 static unsigned cursor9_visible,cursor9_x,cursor9_y,cursor9_w,cursor9_h;
 static unsigned dirty9_left,dirty9_top,dirty9_right,dirty9_bottom,dirty9_active;
 static unsigned batch9;
@@ -40,12 +44,16 @@ static void svga9_quarantine(const char *reason){
  graphics9_present(0,0,screen->framebuffer_width,screen->framebuffer_height);
  serial_text("M139_SVGA_FRAMEBUFFER_RECOVERY\n");
 }
-static unsigned svga9_sync(unsigned force_timeout){
+static unsigned svga9_sync(unsigned force_timeout,uint32_t fence){
  if(!fifo9)return 0;svga9_write(21,1);uint64_t start=m3_clock_ticks();
  /* Allow the device the full 50 ms budget even if the host schedules
     its virtual CPU and graphics worker on different time slices. */
  for(unsigned i=0;i<1000000;++i){
-  if(!force_timeout&&!svga9_read(22))return 1;
+  if(!force_timeout){
+   if(fence){
+    if(fifo9[SVGA9_FIFO_FENCE]==fence){++graphics9.fifo_completed_fences;return 1;}
+   }else if(!svga9_read(22))return 1;
+  }
   if(m3_clock_ticks()-start>=5)break;
   __asm__ volatile("pause");
  }
@@ -54,9 +62,19 @@ static unsigned svga9_sync(unsigned force_timeout){
 static unsigned svga9_command(const uint32_t*words,unsigned count){
  if(!fifo9||count>8)return 0;unsigned min=fifo9[0],max=fifo9[1],next=fifo9[2],stop=fifo9[3];
  if(min!=4096||max!=fifo9_limit||max<=min||((min|max|next|stop)&3)||next<min||next>=max||stop<min||stop>=max)goto bad;
- unsigned free=stop>next?stop-next:max-next+stop-min;if(free<=count*4)goto bad;
+ unsigned needs_fence=fifo9_fences&&words[0]==SVGA9_CMD_RECT_COPY;
+ unsigned free=stop>next?stop-next:max-next+stop-min;
+ if(free<=(count+2*needs_fence)*4)goto bad;
  for(unsigned i=0;i<count;++i){fifo9[next/4]=words[i];next+=4;if(next==max)next=min;}
- __asm__ volatile("mfence":::"memory");fifo9[2]=next;return svga9_sync(0);
+ uint32_t fence=0;
+ if(needs_fence){
+  if(!++fifo9_fence)++fifo9_fence;
+  fence=fifo9_fence;
+  fifo9[next/4]=SVGA9_CMD_FENCE;next+=4;if(next==max)next=min;
+  fifo9[next/4]=fence;next+=4;if(next==max)next=min;
+ }
+ __asm__ volatile("mfence":::"memory");fifo9[2]=next;
+ return svga9_sync(0,fence);
  bad:svga9_quarantine("ring");return 0;
 }
 static void svga9_begin(void){
@@ -74,9 +92,14 @@ static void svga9_begin(void){
  uint64_t physical=(uint64_t)(fb&~15u)+svga9_read(14);unsigned size=svga9_read(19),base=mem&~15u;
  if(physical!=screen->framebuffer.physical_address||svga9_read(2)!=screen->framebuffer_width||svga9_read(3)!=screen->framebuffer_height||svga9_read(7)!=32||svga9_read(12)!=screen->framebuffer_stride_bytes||base<0x10000000||size<16384||size>16*1024*1024||(uint64_t)base+size>UINT64_C(0x100000000))return;
  graphics9.capabilities=svga9_read(17);fifo9=(volatile uint32_t*)(uintptr_t)base;
- if(!svga9_sync(0))return;
+ if(!svga9_sync(0,0))return;
  svga9_write(20,0);unsigned limit=size&~3u;fifo9_limit=limit;
  fifo9[0]=4096;fifo9[1]=limit;fifo9[2]=fifo9[3]=4096;__asm__ volatile("mfence":::"memory");svga9_write(20,1);
+ fifo9_fences=(graphics9.capabilities&SVGA9_EXTENDED_FIFO)&&(fifo9[SVGA9_FIFO_CAPS]&SVGA9_CAP_FENCE);
+ if(fifo9_fences){
+  fifo9_fence=fifo9[SVGA9_FIFO_FENCE];
+  serial_text("M1413_SVGA_FIFO_FENCE_ENABLED\n");
+ }
  graphics9.backend=2;serial_text("M9_VMWARE_SVGA_FIFO_ACTIVE\n");
 }
 static void graphics9_begin(void){
@@ -98,7 +121,7 @@ unsigned graphics9_recovery_selftest(void){
     exercise the production timeout/recovery path on the actual device.
     This is a labelled simulation, not a claim of a physical device failure. */
  serial_text("M139_DISPLAY_RECOVERY_SELFTEST_BEGIN\n");
- (void)svga9_sync(1);
+ (void)svga9_sync(1,0);
  serial_text("M139_DISPLAY_RECOVERY_SELFTEST_TRANSITION\n");
  return !fifo9&&graphics9.backend==1&&!svga9_read(20);
 }
@@ -218,7 +241,7 @@ unsigned graphics9_move(unsigned sx,unsigned sy,unsigned dx,unsigned dy,unsigned
  /* The source pixels are ready in VRAM when no earlier batch update is pending. */
  unsigned copied=0;
  if(fifo9&&!dirty9_active&&(graphics9.capabilities&2)){
-  uint32_t words[]={3,sx,sy,dx,dy,w,h};
+  uint32_t words[]={SVGA9_CMD_RECT_COPY,sx,sy,dx,dy,w,h};
   copied=svga9_command(words,7);
   if(copied){
    ++graphics9.fifo_copies;

@@ -4,7 +4,7 @@
 typedef struct {
  uint64_t shadow_bytes,presented_pixels,presents,copy_pixels,copy_frames,fifo_updates,fifo_copies,fifo_failures;
  uint32_t adapter_bdf,adapter_id,backend,capabilities;
- uint64_t fifo_upload_elided_pixels;
+ uint64_t fifo_upload_elided_pixels,fifo_completed_fences;
 } graphics9_info;
 const graphics9_info *graphics9_current(void);
 void graphics9_present(unsigned,unsigned,unsigned,unsigned);

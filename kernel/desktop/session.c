@@ -1359,7 +1359,7 @@ static void pointer(void) {
       dragging=0;
 #endif
 #ifdef ENGINE_M9
-      if(drag9.frames){serial_text("M9_DRAG_PROFILE frames=");serial_hex(drag9.frames);serial_text(" ticks=");serial_hex(drag9.ticks);serial_text(" max_ticks=");serial_hex(drag9.longest);serial_text(" cached=");serial_hex(graphics9_current()->copy_frames);serial_text(" fifo_copies=");serial_hex(graphics9_current()->fifo_copies);serial_text(" fifo_upload_elided_pixels=");serial_hex(graphics9_current()->fifo_upload_elided_pixels);serial_text("\n");}
+      if(drag9.frames){serial_text("M9_DRAG_PROFILE frames=");serial_hex(drag9.frames);serial_text(" ticks=");serial_hex(drag9.ticks);serial_text(" max_ticks=");serial_hex(drag9.longest);serial_text(" cached=");serial_hex(graphics9_current()->copy_frames);serial_text(" fifo_copies=");serial_hex(graphics9_current()->fifo_copies);serial_text(" fifo_upload_elided_pixels=");serial_hex(graphics9_current()->fifo_upload_elided_pixels);serial_text(" fifo_fences=");serial_hex(graphics9_current()->fifo_completed_fences);serial_text("\n");}
 #endif
     }
     if(dragging&&(buttons&1)){
