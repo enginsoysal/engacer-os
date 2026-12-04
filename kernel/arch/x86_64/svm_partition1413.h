@@ -12,7 +12,8 @@ enum {
 };
 enum { SVM1413_VMCB,SVM1413_HOST_STATE,SVM1413_PML4,SVM1413_PDPT,
        SVM1413_PD,SVM1413_PT,SVM1413_GUEST_CODE,SVM1413_IOPM,
-       SVM1413_MSRPM=SVM1413_IOPM+3,SVM1413_PAGES=SVM1413_MSRPM+2 };
+       SVM1413_MSRPM=SVM1413_IOPM+3,SVM1413_GPRS=SVM1413_MSRPM+2,
+       SVM1413_PAGES=SVM1413_GPRS+1 };
 
 enum { SVM1413_RAX_SLOT=0x5f8/8, SVM1413_RIP_SLOT=0x578/8,
        SVM1413_RFLAGS_SLOT=0x570/8 };
@@ -27,6 +28,7 @@ typedef union {
 static void svm1413_vcpu_reset(uint64_t base){
     svm1413_page *control=(void *)(uintptr_t)(base+SVM1413_VMCB*SVM1413_PAGE_BYTES);
     memset(control,0,sizeof(*control));
+    memset((void *)(uintptr_t)(base+SVM1413_GPRS*SVM1413_PAGE_BYTES),0,SVM1413_PAGE_BYTES);
     control->dwords[0x0c/4]=UINT32_MAX;         /* Intercept every exception. */
     /* External interrupts, HLT, I/O ports and MSRs all exit to the host. */
     control->dwords[0x10/4]=(1u<<28)|(1u<<27)|(1u<<24)|15u;

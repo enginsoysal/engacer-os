@@ -11,11 +11,37 @@ enum {
 };
 
 typedef struct {
-    uint64_t reason,ax,fault_address;
+    uint64_t reason,ax,fault_address,bx;
 } svm1413_exit;
 
 static void svm1413_set_msr(uint32_t index,uint64_t value){
     __asm__ volatile("wrmsr"::"c"(index),"a"((uint32_t)value),"d"((uint32_t)(value>>32)):"memory");
+}
+
+/* VMRUN switches RAX and RSP through the VMCB. Preserve the remaining GPRs
+   in the partition's software state and let the compiler save host registers. */
+static void svm1413_switch_gprs(uint64_t vmcb,uint64_t registers,unsigned preempt){
+    __asm__ volatile(
+        "pushq %%rdx\n"
+        "testl %%ecx,%%ecx\n"
+        "jz 1f\n"
+        "clgi; sti\n"
+        "1:\n"
+        "movq 0(%%rdx),%%rbx; movq 8(%%rdx),%%rcx\n"
+        "movq 24(%%rdx),%%rbp; movq 32(%%rdx),%%rsi; movq 40(%%rdx),%%rdi\n"
+        "movq 48(%%rdx),%%r8; movq 56(%%rdx),%%r9; movq 64(%%rdx),%%r10\n"
+        "movq 72(%%rdx),%%r11; movq 80(%%rdx),%%r12; movq 88(%%rdx),%%r13\n"
+        "movq 96(%%rdx),%%r14; movq 104(%%rdx),%%r15; movq 16(%%rdx),%%rdx\n"
+        "vmrun; cli\n"
+        "popq %%rax\n"
+        "movq %%rbx,0(%%rax); movq %%rcx,8(%%rax); movq %%rdx,16(%%rax)\n"
+        "movq %%rbp,24(%%rax); movq %%rsi,32(%%rax); movq %%rdi,40(%%rax)\n"
+        "movq %%r8,48(%%rax); movq %%r9,56(%%rax); movq %%r10,64(%%rax)\n"
+        "movq %%r11,72(%%rax); movq %%r12,80(%%rax); movq %%r13,88(%%rax)\n"
+        "movq %%r14,96(%%rax); movq %%r15,104(%%rax); stgi\n"
+        :"+a"(vmcb),"+d"(registers),"+c"(preempt)
+        :
+        :"rbx","rbp","rsi","rdi","r8","r9","r10","r11","r12","r13","r14","r15","memory","cc");
 }
 
 static svm1413_exit svm1413_run(uint64_t base,uint64_t original_efer,
@@ -34,16 +60,13 @@ static svm1413_exit svm1413_run(uint64_t base,uint64_t original_efer,
     svm1413_set_msr(SVM1413_EFER,original_efer|SVM1413_SVME);
     svm1413_set_msr(SVM1413_HSAVE,base+SVM1413_HOST_STATE*4096);
     uint64_t vmcb=base+SVM1413_VMCB*4096;
-    if(preempt)
-        __asm__ volatile("clgi; sti; vmrun; cli; stgi"::"a"(vmcb):"memory","cc");
-    else
-        __asm__ volatile("vmrun; stgi"::"a"(vmcb):"rcx","rdx","memory","cc");
+    svm1413_switch_gprs(vmcb,base+SVM1413_GPRS*SVM1413_PAGE_BYTES,preempt);
     svm1413_set_msr(SVM1413_HSAVE,original_hsave);
     svm1413_set_msr(SVM1413_EFER,original_efer);
     if(flags&(1u<<9))__asm__ volatile("sti":::"memory");
 
     return (svm1413_exit){control->qwords[0x70/8],control->qwords[SVM1413_RAX_SLOT],
-                          control->qwords[0x80/8]};
+                          control->qwords[0x80/8],pages[SVM1413_GPRS].qwords[0]};
 }
 
 #ifndef ENGINE_SETUP_MEDIA75
@@ -78,7 +101,7 @@ static const char *svm1413_selftest(void){
     if(!base)return "Unable to allocate the guest and control pages.\n";
 
     /* Trusted real-mode guests: compute a result, then test an unmapped read. */
-    static const uint8_t calculate[]={0xb8,0x13,0x14,0x83,0xc0,0x07,0xf4};
+    static const uint8_t calculate[]={0xbb,0x13,0x14,0x83,0xc3,0x07,0x89,0xd8,0xf4};
     static const uint8_t read_unmapped[]={0xa1,0x00,0x10,0xf4};
     svm1413_exit result=svm1413_run(base,original_efer,calculate,sizeof(calculate),0);
     svm1413_exit fault=svm1413_run(base,original_efer,read_unmapped,sizeof(read_unmapped),0);
@@ -91,10 +114,10 @@ static const char *svm1413_selftest(void){
     serial_text("M1413_SVM_DEVICE_TEST port_exit=");serial_hex(port.reason);
     serial_text(" msr_exit=");serial_hex(msr.reason);serial_text("\n");
     serial_text("M1413_SVM_TEST exit=");serial_hex(result.reason);
-    serial_text(" result=");serial_hex(result.ax);serial_text("\n");
+    serial_text(" result=");serial_hex(result.ax);serial_text(" bx=");serial_hex(result.bx);serial_text("\n");
     serial_text("M1413_SVM_MEMORY_TEST exit=");serial_hex(fault.reason);
     serial_text(" address=");serial_hex(fault.fault_address);serial_text("\n");
-    return result.reason==SVM1413_HLT&&result.ax==0x141a&&
+    return result.reason==SVM1413_HLT&&result.ax==0x141a&&result.bx==0x141a&&
            fault.reason==SVM1413_NESTED_FAULT&&fault.fault_address==4096&&
            port.reason==SVM1413_IO_EXIT&&msr.reason==SVM1413_MSR_EXIT?
         "SVM guest ran, returned the expected result and faulted on unmapped memory.\n":

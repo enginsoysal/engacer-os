@@ -52,7 +52,10 @@ def main():
                 terminal = bytes(t.app_view(guest).text)
                 log = guest.log()[marker:]
                 if label == "nested":
-                    assert "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a" in log, log
+                    expected = "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a"
+                    if args.preemption:
+                        expected += " bx=0x000000000000141a"
+                    assert expected in log, log
                     assert b"SVM guest ran, returned the expected result" in terminal, terminal
                     if args.preemption:
                         assert "M1413_SVM_DEVICE_TEST port_exit=0x000000000000007b msr_exit=0x000000000000007c" in log, log
