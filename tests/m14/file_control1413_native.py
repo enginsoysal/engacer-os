@@ -14,10 +14,14 @@ mode.add_argument("--whp", action="store_true", help="Run the WHP partition test
 mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process ownership test")
 mode.add_argument("--driver", action="store_true", help="Run the app-private WDM ABI fixture")
 parser.add_argument("--reference-hid", action="store_true", help="Check rejection of the local Windows HID class reference")
+parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 args = parser.parse_args()
+if args.whp_long and not args.whp:
+    parser.error("--whp-long requires --whp")
 if args.reference_hid and not args.driver:
     parser.error("--reference-hid requires --driver")
-revision = "stage13whp" if args.whp else "stage13gpuapp" if args.gpu else "stage13fsctl"
+revision = ("stage13whplong" if args.whp_long else "stage13whp" if args.whp else
+            "stage13gpuapp" if args.gpu else "stage13fsctl")
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -58,8 +62,9 @@ def build(out):
                  "/out:" + str(library_path)])
         libraries.append(library_path)
     probe = "whp1413_probe.c" if args.whp else "gpu1413_probe.c" if args.gpu else "wdm_driver1413_probe.c" if args.driver else "file_control1413_probe.c"
+    defines = ["-DWHP_LONG_MODE1413"] if args.whp_long else []
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
-             "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
+             *defines, "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
              ROOT / "tests/m14" / probe, "-o", obj])
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/entry:entry",
              "/dynamicbase", "/fixed:no", "/out:" + str(exe), obj, *libraries])
@@ -163,7 +168,8 @@ def main():
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture).hexdigest())
     if args.whp:
-        nested = test("nested", "M1413_WHP_CANCEL_PASS", "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
+        marker = "M1413_WHP_LONG_MODE_PASS" if args.whp_long else "M1413_WHP_CANCEL_PASS"
+        nested = test("nested", marker, "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
         absent = test("absent", "M1413_WHP_NO_SVM_PASS", "max,svm=off,x2apic=off")
         assert nested == absent == 0, (nested, absent)
         report.update(setup_on_nested_svm=True, setup_rejected_without_svm=True,

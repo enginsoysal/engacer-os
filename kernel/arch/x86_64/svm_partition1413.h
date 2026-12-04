@@ -29,7 +29,7 @@ static void svm1413_vcpu_reset(uint64_t base){
     svm1413_page *control=(void *)(uintptr_t)(base+SVM1413_VMCB*SVM1413_PAGE_BYTES);
     memset(control,0,sizeof(*control));
     memset((void *)(uintptr_t)(base+SVM1413_GPRS*SVM1413_PAGE_BYTES),0,SVM1413_PAGE_BYTES);
-    control->words[0x02/2]=1;                /* Intercept writes to CR0. */
+    control->words[0x02/2]=(1u<<0)|(1u<<3)|(1u<<4); /* Broker owns guest paging mode. */
     control->dwords[0x0c/4]=UINT32_MAX;         /* Intercept every exception. */
     /* External interrupts, HLT, I/O ports and MSRs all exit to the host. */
     control->dwords[0x10/4]=(1u<<29)|(1u<<28)|(1u<<27)|(1u<<24)|15u;

@@ -38,6 +38,49 @@ static unsigned cancel_vcpu(void *parameter){
     return 2;
 }
 
+#ifdef WHP_LONG_MODE1413
+static void run_long_mode(H partition){
+    static const unsigned char instructions[]={
+        0x48,0xb8,0x88,0x77,0x66,0x55,0x44,0x33,0x22,0x11,
+        0x48,0x83,0xc0,0x21,0xf4,
+        0x48,0xa1,0x00,0x10,0x20,0x00,0x00,0x00,0x00,0x00,0xf4
+    };
+    unsigned char *code=VirtualAlloc(0,4096,0x3000,4);
+    uint64_t *tables=VirtualAlloc(0,16384,0x3000,4);
+    unsigned previous;
+    if(!code||!tables)ExitProcess(110);
+    for(unsigned i=0;i<sizeof(instructions);++i)code[i]=instructions[i];
+    tables[0]=0x2003;
+    tables[512]=0x3003;
+    tables[1025]=0x4003;
+    tables[1536]=1;
+    tables[1537]=0x6003;
+    if(!VirtualProtect(code,4096,0x20,&previous)||
+       WHvMapGpaRange(partition,code,0,4096,5)||
+       WHvMapGpaRange(partition,tables,0x1000,16384,3))ExitProcess(111);
+    const uint32_t names[]={0x1c,0x1e,0x1f,0x2001,0x13,0x10,0x11};
+    register_value initial[]={{0x8001001d,0},{0x1000,0},{0x20,0},{0x500,0},
+                              {0,UINT64_C(0xa09b0008ffffffff)},{0x200000,0},{2,0}};
+    register_value observed[7];
+    if(WHvSetVirtualProcessorRegisters(partition,0,names,7,initial)||
+       WHvGetVirtualProcessorRegisters(partition,0,names,7,observed))ExitProcess(112);
+    for(unsigned i=0;i<7;++i)
+        if(observed[i].low!=initial[i].low||observed[i].high!=initial[i].high)ExitProcess(113);
+    uint64_t result[28]={0};
+    uint32_t rax=0;
+    register_value value;
+    if(WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
+       result[0]!=8||(result[1]&0xffff)!=0x14||result[4]!=0x20000e||
+       WHvGetVirtualProcessorRegisters(partition,0,&rax,1,&value)||
+       value.low!=UINT64_C(0x11223344556677a9))ExitProcess(114);
+    initial[5].low=0x20000f;
+    if(WHvSetVirtualProcessorRegisters(partition,0,names+5,1,initial+5)||
+       WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
+       result[0]!=1||result[9]!=0x6000)ExitProcess(115);
+    if(!VirtualFree(code,0,0x8000)||!VirtualFree(tables,0,0x8000))ExitProcess(116);
+}
+#endif
+
 void entry(void);
 void *volatile relocation1413=&entry;
 
@@ -134,7 +177,12 @@ void entry(void){
            !values[0].low||values[0].low>=100000000||!VirtualFree((void *)code,0,0x8000))
             ExitProcess(106);
     }
+#ifdef WHP_LONG_MODE1413
+    if(!setup)run_long_mode(partition);
+    static const char supported[]="M1413_WHP_LONG_MODE_PASS\n";
+#else
     static const char supported[]="M1413_WHP_CANCEL_PASS\n";
+#endif
     static const char unsupported[]="M1413_WHP_NO_SVM_PASS\n";
     const char *message=setup?unsupported:supported;
     unsigned size=(setup?sizeof(unsupported):sizeof(supported))-1;

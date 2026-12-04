@@ -72,6 +72,11 @@ static void release_whp1413(void){
     *partition=(whp1413_partition){0};
 }
 
+static unsigned whp1413_cs_attributes(const svm1413_page *vmcb){
+    unsigned amd=vmcb->words[0x412/2];
+    return (amd&0xff)|((amd&0xf00)<<4);
+}
+
 static int32_t whp1413_registers(const whp1413_partition *partition,unsigned write,
                                  uint64_t request,uint64_t count){
     whp1413_register_io io;
@@ -87,16 +92,52 @@ static int32_t whp1413_registers(const whp1413_partition *partition,unsigned wri
         case WHP1413_RAX:offsets[i]=SVM1413_RAX_SLOT;break;
         case WHP1413_RIP:offsets[i]=SVM1413_RIP_SLOT;break;
         case WHP1413_RFLAGS:offsets[i]=SVM1413_RFLAGS_SLOT;break;
+        case WHP1413_CS:offsets[i]=0x410/8;break;
+        case WHP1413_CR0:offsets[i]=0x558/8;break;
+        case WHP1413_CR3:offsets[i]=0x550/8;break;
+        case WHP1413_CR4:offsets[i]=0x548/8;break;
+        case WHP1413_EFER:offsets[i]=0x4d0/8;break;
         default:return (int32_t)0x80370309u;
         }
     }
-    uint64_t *vmcb=(void *)(uintptr_t)(partition->storage+SVM1413_VMCB*SVM1413_PAGE_BYTES);
+    svm1413_page *vmcb=(void *)(uintptr_t)partition->storage;
     unsigned bytes=(unsigned)count*sizeof(*values);
     if(write){
         if(user8(io.values,values,bytes,0))return (int32_t)0x80070057u;
-        for(unsigned i=0;i<count;++i)vmcb[offsets[i]]=values[i].low;
+        for(unsigned i=0;i<count;++i){
+            uint64_t low=values[i].low,high=values[i].high;
+            if(names[i]==WHP1413_CS){
+                if(low||(high!=UINT64_C(0xa09b0008ffffffff)&&high!=UINT64_C(0x009b00000000ffff)))
+                    return (int32_t)0x80070057u;
+            }else if(high||
+                     (names[i]==WHP1413_CR0&&low!=0x1c&&low!=0x8001001d)||
+                     (names[i]==WHP1413_CR3&&(low>=WHP1413_GPA_BYTES||(low&4095)))||
+                     (names[i]==WHP1413_CR4&&low!=0&&low!=0x20)||
+                     (names[i]==WHP1413_EFER&&low!=0&&low!=0x500))
+                return (int32_t)0x80070057u;
+        }
+        for(unsigned i=0;i<count;++i){
+            if(names[i]==WHP1413_CS){
+                uint64_t high=values[i].high;
+                unsigned attributes=(unsigned)(high>>48);
+                vmcb->qwords[0x418/8]=values[i].low;
+                vmcb->dwords[0x414/4]=(uint32_t)high;
+                vmcb->words[0x410/2]=(uint16_t)(high>>32);
+                vmcb->words[0x412/2]=(attributes&0xff)|((attributes>>4)&0xf00);
+            }else
+                vmcb->qwords[offsets[i]]=values[i].low|(names[i]==WHP1413_EFER?SVM1413_SVME:0);
+        }
     }else{
-        for(unsigned i=0;i<count;++i)values[i].low=vmcb[offsets[i]];
+        for(unsigned i=0;i<count;++i){
+            if(names[i]==WHP1413_CS){
+                values[i].low=vmcb->qwords[0x418/8];
+                values[i].high=vmcb->dwords[0x414/4]|((uint64_t)vmcb->words[0x410/2]<<32)|
+                               ((uint64_t)whp1413_cs_attributes(vmcb)<<48);
+            }else{
+                values[i].low=vmcb->qwords[offsets[i]];
+                if(names[i]==WHP1413_EFER)values[i].low&=~(uint64_t)SVM1413_SVME;
+            }
+        }
         if(user8(io.values,values,bytes,1))return (int32_t)0x80070057u;
     }
     return 0;
@@ -109,7 +150,13 @@ static int32_t whp1413_run_vcpu(whp1413_partition *partition,uint64_t buffer,uin
     if(svm1413_unavailable())return (int32_t)0x80370303u;
     svm1413_page *vmcb=(void *)(uintptr_t)partition->storage;
     uint64_t rip=vmcb->qwords[SVM1413_RIP_SLOT],rflags=vmcb->qwords[SVM1413_RFLAGS_SLOT];
-    if(rip>UINT16_MAX||!(rflags&2)||(rflags&~UINT64_C(0x0ed7)))
+    uint64_t cr0=vmcb->qwords[0x558/8],cr4=vmcb->qwords[0x548/8],efer=vmcb->qwords[0x4d0/8];
+    unsigned attributes=whp1413_cs_attributes(vmcb);
+    unsigned long_mode=cr0==0x8001001d&&cr4==0x20&&efer==(SVM1413_SVME|0x500)&&attributes==0xa09b;
+    unsigned real_mode=cr0==0x1c&&!cr4&&efer==SVM1413_SVME&&attributes==0x9b;
+    if((!long_mode&&(!real_mode||rip>UINT16_MAX))||
+       (long_mode&&rip>UINT64_C(0x7fffffffffff)&&rip<UINT64_C(0xffff800000000000))||
+       !(rflags&2)||(rflags&~UINT64_C(0x0ed7)))
         return (int32_t)0x80370308u;
 
     whp1413_exit_context exit={0};
@@ -138,7 +185,8 @@ static int32_t whp1413_run_vcpu(whp1413_partition *partition,uint64_t buffer,uin
     default:return (int32_t)0x80370308u;
     }
     exit.cs_selector=vmcb->words[0x410/2];
-    exit.cs_attributes=vmcb->words[0x412/2];
+    exit.cs_attributes=whp1413_cs_attributes(vmcb);
+    if(long_mode)exit.execution_state|=(1u<<2)|(1u<<4);
     exit.cs_limit=vmcb->dwords[0x414/4];
     exit.cs_base=vmcb->qwords[0x418/8];
     exit.rip=vmcb->qwords[SVM1413_RIP_SLOT];

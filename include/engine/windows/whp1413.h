@@ -19,7 +19,9 @@ enum {
 };
 
 enum { WHP1413_PROCESSOR_COUNT=0x1fff, WHP1413_RAX=0, WHP1413_RIP=0x10,
-       WHP1413_RFLAGS=0x11, WHP1413_REG_LIMIT=3, WHP1413_CONTINUE=1 };
+       WHP1413_RFLAGS=0x11, WHP1413_CS=0x13, WHP1413_CR0=0x1c,
+       WHP1413_CR3=0x1e, WHP1413_CR4=0x1f, WHP1413_EFER=0x2001,
+       WHP1413_REG_LIMIT=8, WHP1413_CONTINUE=1 };
 
 typedef struct { uint64_t source,flags; } whp1413_gpa_map;
 typedef struct { uint64_t names,values; } whp1413_register_io;
