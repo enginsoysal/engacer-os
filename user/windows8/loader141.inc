@@ -8,6 +8,27 @@ static void MS driver_complete1413(wdm1413_irp *request,uint8_t boost){
  (void)boost;
  if(request&&request==driver_request1413)++driver_completed1413;
 }
+static void MS driver_string_init1413(wdm1413_unicode_string *string,const uint16_t *source){
+ uint16_t units=0;
+ if(source)while(units<32766&&source[units])++units;
+ *string=(wdm1413_unicode_string){.length=units*2,
+  .maximum_length=source?units*2+2:0,.buffer=(uintptr_t)source};
+}
+static void MS driver_string_copy1413(wdm1413_unicode_string *destination,
+                                      const wdm1413_unicode_string *source){
+ uint16_t bytes=source?source->length:0;
+ if(bytes>destination->maximum_length)bytes=destination->maximum_length;
+ if(bytes)memmove((void *)(uintptr_t)destination->buffer,
+                  (const void *)(uintptr_t)source->buffer,bytes);
+ destination->length=bytes;
+}
+static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
+ if(ordinal||!name||case8(dll,"ntoskrnl.exe"))return 0;
+ if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
+ if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
+ if(equal8(name,"RtlCopyUnicodeString"))return (void *)driver_string_copy1413;
+ return 0;
+}
 #endif
 #define MODULES141 32u
 #define IMAGE141_LIMIT (32u*1024*1024)
@@ -149,8 +170,7 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
     void *fn;
 #ifdef ENGINE_M14
     if(driver_image1413)
-     fn=!ordinal&&symbol&&!case8(dll,"ntoskrnl.exe")&&equal8(symbol,"IofCompleteRequest")?
-        (void *)driver_complete1413:0;
+     fn=driver_import1413(dll,symbol,ordinal);
     else
 #endif
      fn=resolve8(dll,symbol,ordinal);

@@ -71,7 +71,7 @@ def build_driver(out, unsupported=False):
     definition = out / "wdm-ntoskrnl.def"
     imports = out / "wdm-ntoskrnl.lib"
     obj, image = out / "wdm-fixture.obj", out / "Driver1413.sys"
-    exports = "IofCompleteRequest\n"
+    exports = "IofCompleteRequest\nRtlInitUnicodeString\nRtlCopyUnicodeString\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
@@ -169,7 +169,8 @@ def main():
                       buffered_request_input=20, buffered_request_output=41,
                       unsupported_request_rejected=True, retained_pages=retained,
                       unsupported_driver_sha256=hashlib.sha256(unsupported_driver).hexdigest(),
-                      unknown_import_rejected_and_app_continued=True)
+                      unknown_import_rejected_and_app_continued=True,
+                      counted_unicode_init_copy_and_truncation_verified=True)
     else:
         test("file-control", "M1413_FILE_CONTROL_PASS")
         report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,

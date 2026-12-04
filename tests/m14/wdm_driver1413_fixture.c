@@ -1,6 +1,8 @@
 /* Bounded WDM ABI fixture for an app-private buffered request. */
 #include <engine/windows/wdm1413.h>
 __declspec(dllimport) void IofCompleteRequest(wdm1413_irp *,int8_t);
+__declspec(dllimport) void RtlInitUnicodeString(wdm1413_unicode_string *,const uint16_t *);
+__declspec(dllimport) void RtlCopyUnicodeString(wdm1413_unicode_string *,const wdm1413_unicode_string *);
 #ifdef UNSUPPORTED_DRIVER_IMPORT1413
 __declspec(dllimport) int8_t ExGetPreviousMode(void);
 #endif
@@ -28,6 +30,21 @@ int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *regist
     if(ExGetPreviousMode()!=1)return (int32_t)0xc000000du;
 #endif
     if(!registry||driver->size!=sizeof(*driver)||!driver->device_object)return (int32_t)0xc000000du;
+    static const uint16_t text[]=L"A\u03a9Z";
+    wdm1413_unicode_string source;
+    RtlInitUnicodeString(&source,text);
+    if(source.buffer!=(uintptr_t)text||source.length!=6||source.maximum_length!=8)
+        return (int32_t)0xc000000du;
+    uint16_t buffer[3]={0,0,0xbeef};
+    wdm1413_unicode_string destination={.maximum_length=4,.buffer=(uintptr_t)buffer};
+    RtlCopyUnicodeString(&destination,&source);
+    if(destination.length!=4||destination.maximum_length!=4||
+       destination.buffer!=(uintptr_t)buffer||buffer[0]!=text[0]||
+       buffer[1]!=text[1]||buffer[2]!=0xbeef)return (int32_t)0xc000000du;
+    RtlCopyUnicodeString(&destination,0);
+    RtlInitUnicodeString(&source,0);
+    if(destination.length||destination.maximum_length!=4||destination.buffer!=(uintptr_t)buffer||
+       source.length||source.maximum_length||source.buffer)return (int32_t)0xc000000du;
     driver->major_function[14]=(uintptr_t)control;
     driver->driver_unload=(uintptr_t)relocate_fixture;
     return 0;
