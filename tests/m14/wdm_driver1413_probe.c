@@ -32,6 +32,8 @@ void entry(void){
         ExitProcess(88);
     value=5;
     if(EngacerDriverControlW(driver,0x80002014u,&value)||value!=42)ExitProcess(89);
+    value=5;
+    if(EngacerDriverControlW(driver,0x80002018u,&value)||value!=42)ExitProcess(90);
     static const char message[]="M1413_WDM_DRIVER_CALLBACK_PASS\n";
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(83);
     ExitProcess(0);

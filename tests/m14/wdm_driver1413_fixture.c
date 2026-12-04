@@ -16,6 +16,7 @@ typedef struct {
     wdm1413_device_object *device;
     void *item;
     uint64_t dispatch_tid;
+    unsigned removing;
 } pending_control1413;
 static pending_control1413 pending;
 static uint64_t current_tid(void){
@@ -26,7 +27,16 @@ static uint64_t current_tid(void){
 static void complete_pending(wdm1413_device_object *device,void *context){
     pending_control1413 *operation=context;
     wdm1413_irp *request=operation->request;
-    if(device==operation->device&&current_tid()!=operation->dispatch_tid){
+    int32_t new_reference=(int32_t)0xc0000056u;
+    if(operation->removing){
+        while(!(__atomic_load_n(&device_lifetime.state,__ATOMIC_ACQUIRE)&1))
+            __asm__ volatile("pause");
+        new_reference=IoAcquireRemoveLockEx(&device_lifetime,operation,__FILE__,__LINE__,
+                                           sizeof(device_lifetime));
+        if(!new_reference)IoReleaseRemoveLockEx(&device_lifetime,operation,sizeof(device_lifetime));
+    }
+    if(device==operation->device&&current_tid()!=operation->dispatch_tid&&
+       new_reference==(int32_t)0xc0000056u){
         uint32_t *buffer=(void *)(uintptr_t)request->system_buffer;
         *buffer=*buffer+37;
         request->io_status.result.status=0;
@@ -61,13 +71,28 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
             status=0;
         }
     }
-    if(stack->parameters.device_control.code==0x80002014u&&
-       stack->parameters.device_control.input_length==4&&stack->parameters.device_control.output_length==4){
+    unsigned code=stack->parameters.device_control.code;
+    unsigned removing=code==0x80002018u;
+    if((code==0x80002014u||removing)&&stack->parameters.device_control.input_length==4&&
+       stack->parameters.device_control.output_length==4){
         void *item=IoAllocateWorkItem(device);
         if(item){
-            pending=(pending_control1413){request,device,item,current_tid()};
+            if(removing&&IoAcquireRemoveLockEx(&device_lifetime,device,__FILE__,__LINE__,
+                                               sizeof(device_lifetime))){
+                IoFreeWorkItem(item);
+                IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
+                return status;
+            }
+            pending=(pending_control1413){request,device,item,current_tid(),removing};
             stack->control|=1;
             IoQueueWorkItem(item,complete_pending,1,&pending);
+            if(removing){
+                IoReleaseRemoveLockAndWaitEx(&device_lifetime,device,sizeof(device_lifetime));
+                if(__atomic_load_n(&device_lifetime.state,__ATOMIC_ACQUIRE)!=1){
+                    IofCompleteRequest(request,0);
+                    return status;
+                }
+            }
             return 0x103;
         }
     }

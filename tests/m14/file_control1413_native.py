@@ -237,7 +237,9 @@ def main():
                       oversized_request_and_completion_rejected=True,
                       driver_remove_lock_closed_admission=True,
                       pending_request_completed_on_worker_thread=True,
-                      pending_request_output=42)
+                      pending_request_output=42,
+                      removal_waited_for_pending_reference=True,
+                      concurrent_acquire_during_removal_rejected=True)
         if args.reference_hid:
             report.update(original_driver="hidclass.sys",
                           original_driver_rejected_before_driver_entry=True,
