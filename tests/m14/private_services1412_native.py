@@ -13,12 +13,13 @@ import wave
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
+audio_revisions = ("stage13job", "stage13device")
 parser.add_argument("--image-revision", default="stage12final",
-                    choices=("stage12final", "stage13job"))
+                    choices=("stage12final", *audio_revisions))
 parser.add_argument("--audio", action="store_true", help="Verify both apps can output PCM through QEMU HDA")
 args = parser.parse_args()
 revision = args.image_revision
-if args.audio and revision != "stage13job":
+if args.audio and revision not in audio_revisions:
     parser.error("--audio requires the M14.13 development image")
 artifact_revision = "EngacerOS-M14" + revision.upper()
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE2", artifact_revision),
@@ -65,7 +66,7 @@ def main():
     assert baseline["passed"] and baseline["build_id"] == meta["build_id"]
     original = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
                 / baseline["owned_fixture"] / "owned.img")
-    work, disk, _ = clone(ui, original, "m14-private-services-" + revision)
+    work, disk, _ = clone(ui, original, "m14-app-services-" + revision)
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     second = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
     package = "npp.8.9.9.1.Installer.x64.msi"

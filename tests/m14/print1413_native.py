@@ -14,11 +14,13 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--submit", action="store_true", help="Send the fixture PDF to an owned loopback IPPS printer")
 parser.add_argument("--prepared", type=Path, help="Reuse a stopped owned fixture disk from this test")
 parser.add_argument("--job-control", action="store_true", help="Query and delete submitted jobs")
+parser.add_argument("--image-revision", choices=("stage13device",),
+                    help="Run the same probe on the M14.13 device generation candidate")
 args = parser.parse_args()
 if args.job_control and not args.submit:
     parser.error("--job-control requires --submit")
 submit = args.submit
-REVISION = "stage13job" if args.job_control else "stage13ipps" if submit else "stage13spool"
+REVISION = args.image_revision or ("stage13job" if args.job_control else "stage13ipps" if submit else "stage13spool")
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + REVISION.upper()),
     ("m14stage7", "m14" + REVISION),
