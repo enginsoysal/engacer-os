@@ -46,6 +46,82 @@ typedef struct {
     uint64_t reserved_tail[11];
 } wdm1413_irp;
 
+/* Guest-visible driver, device and MDL headers. Reserved regions are opaque
+   until their corresponding runtime contracts are implemented. */
+typedef struct {
+    uint16_t length,maximum_length;
+    uint32_t reserved_alignment;
+    uint64_t buffer;
+} wdm1413_unicode_string;
+
+typedef struct {
+    int16_t type,size;
+    uint32_t reserved_align;
+    uint64_t device_object;
+    uint32_t flags,reserved_flags_align;
+    uint64_t driver_start;
+    uint32_t driver_size,reserved_size_align;
+    uint64_t driver_section,driver_extension;
+    wdm1413_unicode_string driver_name;
+    uint64_t hardware_database,fast_io_dispatch,driver_init,driver_start_io,driver_unload;
+    uint64_t major_function[28];
+} wdm1413_driver_object;
+
+typedef struct {
+    int16_t type;
+    uint16_t size;
+    int32_t reference_count;
+    uint64_t driver_object,next_device,attached_device,current_irp,timer;
+    uint32_t flags,characteristics;
+    uint64_t vpb,device_extension;
+    uint32_t device_type;
+    int8_t stack_size;
+    uint8_t reserved_stack_align[3];
+    uint64_t reserved_queue[9];
+    uint32_t alignment_requirement,reserved_align;
+    uint64_t reserved_dispatch_state[14];
+    uint64_t security_descriptor;
+    uint64_t reserved_device_lock[3];
+    uint16_t sector_size,reserved_sector;
+    uint32_t reserved_extension_align;
+    uint64_t device_object_extension,reserved;
+} __attribute__((aligned(16))) wdm1413_device_object;
+
+typedef struct {
+    uint64_t next;
+    int16_t size,flags;
+    uint32_t reserved_alignment;
+    uint64_t process,mapped_system_va,start_va;
+    uint32_t byte_count,byte_offset;
+} wdm1413_mdl;
+
+typedef struct {
+    uint8_t removed,reserved[3];
+    int32_t io_count;
+    uint64_t reserved_remove_event[3];
+} wdm1413_remove_lock;
+
+_Static_assert(sizeof(wdm1413_unicode_string)==16,"x64 UNICODE_STRING size");
+_Static_assert(sizeof(wdm1413_driver_object)==336,"x64 DRIVER_OBJECT size");
+_Static_assert(offsetof(wdm1413_driver_object,device_object)==8,"x64 DRIVER_OBJECT.DeviceObject");
+_Static_assert(offsetof(wdm1413_driver_object,driver_name)==56,"x64 DRIVER_OBJECT.DriverName");
+_Static_assert(offsetof(wdm1413_driver_object,driver_init)==88,"x64 DRIVER_OBJECT.DriverInit");
+_Static_assert(offsetof(wdm1413_driver_object,driver_unload)==104,"x64 DRIVER_OBJECT.DriverUnload");
+_Static_assert(offsetof(wdm1413_driver_object,major_function)==112,"x64 DRIVER_OBJECT.MajorFunction");
+_Static_assert(sizeof(wdm1413_device_object)==336,"x64 DEVICE_OBJECT size");
+_Static_assert(offsetof(wdm1413_device_object,current_irp)==32,"x64 DEVICE_OBJECT.CurrentIrp");
+_Static_assert(offsetof(wdm1413_device_object,device_extension)==64,"x64 DEVICE_OBJECT.DeviceExtension");
+_Static_assert(offsetof(wdm1413_device_object,stack_size)==76,"x64 DEVICE_OBJECT.StackSize");
+_Static_assert(offsetof(wdm1413_device_object,alignment_requirement)==152,"x64 DEVICE_OBJECT.AlignmentRequirement");
+_Static_assert(offsetof(wdm1413_device_object,security_descriptor)==272,"x64 DEVICE_OBJECT.SecurityDescriptor");
+_Static_assert(offsetof(wdm1413_device_object,device_object_extension)==312,"x64 DEVICE_OBJECT.DeviceObjectExtension");
+_Static_assert(sizeof(wdm1413_mdl)==48,"x64 MDL header size");
+_Static_assert(offsetof(wdm1413_mdl,mapped_system_va)==24,"x64 MDL.MappedSystemVa");
+_Static_assert(offsetof(wdm1413_mdl,byte_count)==40,"x64 MDL.ByteCount");
+_Static_assert(offsetof(wdm1413_mdl,byte_offset)==44,"x64 MDL.ByteOffset");
+_Static_assert(sizeof(wdm1413_remove_lock)==32,"x64 IO_REMOVE_LOCK size");
+_Static_assert(offsetof(wdm1413_remove_lock,io_count)==4,"x64 IO_REMOVE_LOCK.IoCount");
+
 _Static_assert(sizeof(wdm1413_io_status) == 16, "x64 IO_STATUS_BLOCK size");
 _Static_assert(offsetof(wdm1413_io_status, information) == 8, "x64 IO_STATUS_BLOCK.Information");
 _Static_assert(sizeof(wdm1413_io_stack) == 72, "x64 IO_STACK_LOCATION size");

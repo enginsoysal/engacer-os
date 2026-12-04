@@ -1,11 +1,14 @@
 {
-  "scope": "x64 reference request layout and compile-time checks",
+  "scope": "x64 request, driver and device object layouts with compile-time checks",
   "source": "Microsoft public ntkrnlmp.pdb type records",
   "pdb_guid": "B661C6FE-7299-1D16-0FE3-7C48B8BC5470",
   "image_codeview_age": 1,
   "symbol_file_reported_age": 6,
   "types": {
-    "IO_STATUS_BLOCK": {"bytes": 16, "Information": 8},
+    "IO_STATUS_BLOCK": {
+      "bytes": 16,
+      "Information": 8
+    },
     "IO_STACK_LOCATION": {
       "bytes": 72,
       "Parameters": 8,
@@ -24,8 +27,40 @@
       "Cancel": 68,
       "CancelRoutine": 104,
       "UserBuffer": 112
+    },
+    "DRIVER_OBJECT": {
+      "bytes": 336,
+      "DeviceObject": 8,
+      "DriverName": 56,
+      "DriverInit": 88,
+      "DriverUnload": 104,
+      "MajorFunction": 112
+    },
+    "DEVICE_OBJECT": {
+      "bytes": 336,
+      "CurrentIrp": 32,
+      "DeviceExtension": 64,
+      "StackSize": 76,
+      "AlignmentRequirement": 152,
+      "SecurityDescriptor": 272,
+      "DeviceObjectExtension": 312
+    },
+    "MDL": {
+      "bytes": 48,
+      "MappedSystemVa": 24,
+      "ByteCount": 40,
+      "ByteOffset": 44
+    },
+    "IO_REMOVE_LOCK": {
+      "bytes": 32,
+      "Common.Removed": 0,
+      "Common.IoCount": 4,
+      "Common.RemoveEvent": 8
     }
   },
-  "clang_layout_check_targets_passed": ["x86_64-pc-windows-msvc", "x86_64-unknown-none-elf"],
+  "clang_layout_check_targets_passed": [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-none-elf"
+  ],
   "runtime_driver_execution_verified": false
 }
