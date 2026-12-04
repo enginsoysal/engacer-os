@@ -1,0 +1,16 @@
+private-services-run
+M7_DESKTOP_READY build=8fc20e3b29781425902d21b13f052605
+M74_AUDIO_HDA_PLAYING dma_bytes=0x0000000000015000
+M74_AUDIO_FINISHED
+M74_AUDIO_HDA_PLAYING dma_bytes=0x0000000000015000
+M74_AUDIO_FINISHED
+private-services-repair-recovery
+M7_DESKTOP_READY build=8fc20e3b29781425902d21b13f052605
+M8_PROGRESS percent=0x0000000000000064 Removed. Changed files were saved in Documents > Recovered applications.
+M8_PROGRESS percent=0x0000000000000064 Removed. Changed files were saved in Documents > Recovered applications.
+M74_AUDIO_HDA_PLAYING dma_bytes=0x0000000000015000
+M74_AUDIO_FINISHED
+private-services-reboot
+M7_DESKTOP_READY build=8fc20e3b29781425902d21b13f052605
+M74_AUDIO_HDA_PLAYING dma_bytes=0x0000000000015000
+M74_AUDIO_FINISHED
