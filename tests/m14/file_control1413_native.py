@@ -178,6 +178,9 @@ def main():
                       gpa_map_unmap_and_source_release=True, guest_halt_rax=0x141a,
                       guest_unmapped_fault_gpa=4096, vcpu_cancelled_by_sibling_thread=True,
                       retained_pages=nested)
+        if args.whp_long:
+            report.update(amd64_halt_rax="0x11223344556677a9", amd64_halt_rip="0x20000e",
+                          amd64_unmapped_fault_gpa="0x6000", amd64_control_register_roundtrip=True)
     elif args.gpu:
         retained = test("gpu", "M1413_GPU_PROCESS_ISOLATION_PASS")
         assert retained == 0, retained
