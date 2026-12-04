@@ -12,7 +12,9 @@ from print1413_endpoint import printer, sample_pdf
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--submit", action="store_true", help="Send the fixture PDF to an owned loopback IPPS printer")
-submit = parser.parse_args().submit
+parser.add_argument("--prepared", type=Path, help="Reuse a stopped owned fixture disk from this test")
+args = parser.parse_args()
+submit = args.submit
 REVISION = "stage13ipps" if submit else "stage13spool"
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + REVISION.upper()),
@@ -66,13 +68,19 @@ def main():
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{REVISION}-compact"
               / baseline["owned_fixture"] / "owned.img")
+    if args.prepared:
+        own = Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m1413-print-spool"
+        source = args.prepared.resolve(strict=True)
+        assert source.is_relative_to(own.resolve()) and source.name == "owned.img"
     work, disk, _ = clone(ui, source, "m1413-print-spool")
 
     def boot(name):
         extra = []
         if submit and name == "print-spool":
-            extra = ["-netdev", "user,id=printnet", "-device",
-                     "e1000,id=printcard,netdev=printnet,mac=52:54:00:12:34:56"]
+            extra = ["-cpu", "max,x2apic=off", "-rtc", "base=utc,clock=host",
+                     "-netdev", "user,id=printnet", "-device",
+                     "e1000,id=printcard,netdev=printnet,mac=52:54:00:12:34:56",
+                     "-object", f"filter-dump,id=printcapture,netdev=printnet,file={out / 'network.pcap'}"]
         guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128, extra=extra)
         ui.s.normal_boot(guest)
         return guest
@@ -85,17 +93,18 @@ def main():
         t.launch(guest, pointer, "windows apps", 19)
         return pointer
 
-    with boot("install-product") as guest:
-        pointer = desktop(guest)
-        pointer.desktop(12001, True)
-        task(guest, pointer, 12003, timeout=900)
+    if not args.prepared:
+        with boot("install-product") as guest:
+            pointer = desktop(guest)
+            pointer.desktop(12001, True)
+            task(guest, pointer, 12003, timeout=900)
 
-    volume = StoppedDisk(disk, library())
-    try:
-        volume.put("/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe",
-                   fixture.read_bytes())
-    finally:
-        volume.close()
+        volume = StoppedDisk(disk, library())
+        try:
+            volume.put("/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe",
+                       fixture.read_bytes())
+        finally:
+            volume.close()
 
     endpoint = printer(stage / "fixture", out) if submit else nullcontext([])
     with endpoint as jobs, boot("print-spool") as guest:
@@ -105,13 +114,15 @@ def main():
         task(guest, pointer, 12005)
         baseline_pages = f.stats(guest)[0]
         marker = len(guest.log())
-        text = task(guest, pointer, 12100)
+        try:
+            text = task(guest, pointer, 12100)
+        finally:
+            (out / "serial.log").write_text(guest.log()[marker:], encoding="utf-8")
         expected = "M1413_PRINT_SUBMITTED_PASS" if submit else "M1413_PRINT_SPOOL_PASS"
         assert expected in text, text
         retained_pages = f.stats(guest)[0] - baseline_pages
         assert retained_pages == 0
         (out / "caller-output.txt").write_text(text, encoding="utf-8")
-        (out / "serial.log").write_text(guest.log()[marker:], encoding="utf-8")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
                   scope="Winspool staging, quota, abort, stale handle and teardown",

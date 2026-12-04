@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "build_id": "23544f641b1590aee7aaa1d78b0d22d8",
+  "iso_sha256": "5bf5f4a08b661484f5441db348c47ee06ad55d865bbe7b50ebcdad7d0e1ec6f8",
+  "fixture_sha256": "05910fe4f0e896c3cf22ab955709bbee46d0c60efeb9be7f70b6546aed073a08",
+  "scope": "Native Windows Winspool submission to an owned loopback IPPS endpoint",
+  "rejected_cleartext_queue": true,
+  "rejected_non_pdf": true,
+  "print_submitted": true,
+  "retained_pages": 0,
+  "printer_job": {
+    "request_id": 2,
+    "tls": "TLSv1.2",
+    "bytes": 599,
+    "sha256": "f5244ea02b9b65f8fe4797e05a429234094aac3f49ef533d6a79b6f1425abc88"
+  }
+}
