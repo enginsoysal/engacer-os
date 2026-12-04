@@ -1,0 +1,4 @@
+gpu selftest
+M1413_VIRGL_RENDER pixels=16 bgra=0xffff0000 fences=2
+VirtIO GPU rendered and returned 16 verified pixels.
+engine> 
