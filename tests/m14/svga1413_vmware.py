@@ -14,7 +14,7 @@ from PIL import Image, ImageChops
 from vmware4 import ROOT, m, observer_port8, v
 
 parser = argparse.ArgumentParser(description=__doc__)
-FENCE_REVISIONS = ("stage13fence", "stage13diag")
+FENCE_REVISIONS = ("stage13fence", "stage13diag", "stage13fsctl")
 parser.add_argument("--image-revision", default="stage13capture", choices=("stage13capture", "stage13svga", "stage13blit", "stage13fifo", *FENCE_REVISIONS))
 parser.add_argument("--windows", action="store_true")
 args = parser.parse_args()
