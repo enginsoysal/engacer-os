@@ -1,0 +1,16 @@
+{
+  "passed": false,
+  "source_commit": "b79a3b69",
+  "build_id": "62d3863eceae246a241e9ff65a8152c5",
+  "iso_sha256": "c526b3ffa6889c733c0c58c736ff0ad9e2305d6be28b9ca9f1d6a5fac673b2a9",
+  "installation_and_two_disk_boots_passed": true,
+  "device": "virtio-gpu-gl-pci",
+  "display": "egl-headless",
+  "pre_dispatch_buffer_roundtrip_passed": true,
+  "first_mismatch": {
+    "index": 0,
+    "expected": 5140,
+    "observed": 0
+  },
+  "serial_output": "gpu compute\nM1413_VIRGL_CAPS flags=0x000000001e1e61d5\nM1413_GPU_COMPUTE_MISMATCH index=0x0000000000000000 value=0x0000000000000000\nVirtIO GPU test failed. See the serial log.\nengine> "
+}
