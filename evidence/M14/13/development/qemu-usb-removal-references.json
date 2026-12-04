@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "source_commit": "f0b8017c",
+  "build_id": "ea797d34648b94e73cba6d0b4993dd5d",
+  "iso_sha256": "9bb85bc84ed98915a0cf574e0b47e2d68488dc621e53377cb14c33f8bf6b7f70",
+  "in_flight_transfer_disconnected": true,
+  "released_dma_pages": 7,
+  "replacement_probed": true,
+  "backing_unchanged": true,
+  "host_remove_lock_rounds": 32,
+  "host_concurrent_transfer_references": 8
+}
