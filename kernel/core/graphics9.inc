@@ -190,7 +190,18 @@ unsigned graphics9_move(unsigned sx,unsigned sy,unsigned dx,unsigned dy,unsigned
    __asm__ volatile("std; rep movsl; cld":"+D"(destination),"+S"(source),"+c"(count)::"memory","cc");
   }else __asm__ volatile("cld; rep movsl":"+D"(destination),"+S"(source),"+c"(count)::"memory","cc");
  }
- if(batch9){graphics9_dirty(dx,dy,w,h);graphics9.copy_pixels+=(uint64_t)w*h;++graphics9.copy_frames;return 1;}
- unsigned copied=0;if(graphics9.capabilities&2){uint32_t words[]={3,sx,sy,dx,dy,w,h};copied=svga9_command(words,7);if(copied)++graphics9.fifo_copies;}
- if(!copied)graphics9_present(dx,dy,w,h);graphics9.copy_pixels+=(uint64_t)w*h;++graphics9.copy_frames;return 1;
+ /* The source pixels are ready in VRAM when no earlier batch update is pending. */
+ unsigned copied=0;
+ if(fifo9&&!dirty9_active&&(graphics9.capabilities&2)){
+  uint32_t words[]={3,sx,sy,dx,dy,w,h};
+  copied=svga9_command(words,7);
+  if(copied)++graphics9.fifo_copies;
+ }
+ if(!copied){
+  if(batch9)graphics9_dirty(dx,dy,w,h);
+  else graphics9_present(dx,dy,w,h);
+ }
+ graphics9.copy_pixels+=(uint64_t)w*h;
+ ++graphics9.copy_frames;
+ return 1;
 }
