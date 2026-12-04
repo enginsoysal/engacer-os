@@ -12,7 +12,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--isolation", action="store_true")
 mode.add_argument("--capture", action="store_true")
-parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input", "stage13capture"))
+parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input", "stage13capture", "stage13fsctl"))
 parser.add_argument("--hotplug", action="store_true")
 args = parser.parse_args()
 if args.hotplug and not args.isolation:
