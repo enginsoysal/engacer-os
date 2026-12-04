@@ -13,7 +13,10 @@ mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--whp", action="store_true", help="Run the WHP partition test")
 mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process ownership test")
 mode.add_argument("--driver", action="store_true", help="Run the app-private WDM ABI fixture")
+parser.add_argument("--reference-hid", action="store_true", help="Check rejection of the local Windows HID class reference")
 args = parser.parse_args()
+if args.reference_hid and not args.driver:
+    parser.error("--reference-hid requires --driver")
 revision = "stage13whp" if args.whp else "stage13gpuapp" if args.gpu else "stage13fsctl"
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -87,12 +90,18 @@ def build_driver(out, unsupported=False):
 
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / ("whp" if args.whp else "gpu" if args.gpu else "wdm-driver" if args.driver else "file-control")
+    out = stage / ("whp" if args.whp else "gpu" if args.gpu else
+                   "wdm-reference-hid" if args.reference_hid else
+                   "wdm-driver" if args.driver else "file-control")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     fixture = build(out)
     driver = build_driver(out) if args.driver else None
-    unsupported_driver = build_driver(out, unsupported=True) if args.driver else None
+    if args.reference_hid:
+        unsupported_driver = (Path(os.environ["SystemRoot"]) /
+                              "System32/drivers/hidclass.sys").read_bytes()
+    else:
+        unsupported_driver = build_driver(out, unsupported=True) if args.driver else None
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
@@ -142,6 +151,11 @@ def main():
             finally:
                 (out / (name + "-serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
             assert expected in output, output
+            if args.reference_hid:
+                missing_import = next((line for line in output.splitlines()
+                                       if line.startswith("Unsupported import: ")), None)
+                assert missing_import, output
+                (out / "first-unresolved-import.txt").write_text(missing_import + "\n", encoding="utf-8")
             return f.stats(guest)[0] - pages_before
 
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
@@ -173,6 +187,11 @@ def main():
                       counted_unicode_init_copy_and_truncation_verified=True,
                       variable_buffer_lengths_and_tail_preservation=True,
                       oversized_request_and_completion_rejected=True)
+        if args.reference_hid:
+            report.update(original_driver="hidclass.sys",
+                          original_driver_rejected_before_driver_entry=True,
+                          first_unresolved_import=(out / "first-unresolved-import.txt")
+                          .read_text(encoding="utf-8").strip().removeprefix("Unsupported import: "))
     else:
         test("file-control", "M1413_FILE_CONTROL_PASS")
         report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,
