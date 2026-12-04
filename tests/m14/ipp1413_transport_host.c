@@ -42,7 +42,7 @@ net7_configuration net7_current(void){return (net7_configuration){.state=NET7_CO
 void net7_schedule(void){}
 uint64_t m3_clock_ticks(void){return 1;}
 unsigned clock7_read(clock7_time *time){time->days=1;time->seconds=0;return 0;}
-unsigned tls7_start(const char *host,uint32_t address,unsigned port,uint32_t days,uint32_t seconds){
+unsigned tls1413_start_print(const char *host,uint32_t address,unsigned port,uint32_t days,uint32_t seconds){
  if(memcmp(host,"printer.test",13)||address!=1||port!=631||days!=1||seconds)return 1;
  connected=1;
  return 0;

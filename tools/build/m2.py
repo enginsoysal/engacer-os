@@ -112,7 +112,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
     if m7:
         common.extend(('-DENGINE_M7','-I',ROOT/'third_party/bearssl/inc','-I',ROOT/'third_party/bearssl-port'))
         from trust7 import prepare as prepare_trust
-        prepare_trust(BUILD/'trust7.h')
+        prepare_trust(BUILD/'trust7.h',distro.get('print_ca') if distro and m14 else None)
     if milestone in ('M3','M4','M45','M5'):common.append('-DENGINE_M3')
     if milestone in ('M4','M45','M5'):common.append('-DENGINE_M4')
     if milestone in ('M45','M5'):common.append('-DENGINE_M45')

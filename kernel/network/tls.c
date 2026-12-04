@@ -22,14 +22,15 @@ static void failed(unsigned code){error=code;status=TLS7_FAILED;tcp7_abort();mem
 unsigned tls7_status(void){return status;}
 unsigned tls7_error(void){return error;}
 void tls7_abort(void){tcp7_abort();memset(&client,0,sizeof(client));memset(&verifier,0,sizeof(verifier));memset(buffer,0,sizeof(buffer));status=TLS7_CLOSED;error=0;}
-unsigned tls7_start(const char *host,uint32_t address,unsigned port,uint32_t days,uint32_t seconds){
+static unsigned start(const char *host,uint32_t address,unsigned port,uint32_t days,uint32_t seconds,
+                      const br_x509_trust_anchor *anchors,unsigned count){
     if(status==TLS7_CONNECTING||status==TLS7_READY)return 1;
     tls7_abort();
     unsigned length=0;if(host)while(length<254&&host[length])++length;
     /* Clock policy covers 2020..2099 UTC, never an absent clock/expiry bypass. */
     if(!length||length>253||days<737790||days>=767010||seconds>=86400){failed(1001);return 1;}
     uint8_t entropy[48];if(!net7_random(entropy,sizeof(entropy))){memset(entropy,0,sizeof(entropy));failed(1002);return 1;}
-    br_ssl_client_init_full(&client,&verifier,root7_anchors,ROOT7_COUNT);
+    br_ssl_client_init_full(&client,&verifier,anchors,count);
     br_ssl_engine_set_versions(&client.eng,BR_TLS12,BR_TLS12);
     br_ssl_engine_set_suites(&client.eng,suites,sizeof(suites)/sizeof(suites[0]));
     br_ssl_engine_add_flags(&client.eng,BR_OPT_NO_RENEGOTIATION);
@@ -40,6 +41,22 @@ unsigned tls7_start(const char *host,uint32_t address,unsigned port,uint32_t day
     if(tcp7_connect(address,port)){failed(1003);return 1;}
     status=TLS7_CONNECTING;net7_schedule();return 0;
 }
+unsigned tls7_start(const char *host,uint32_t address,unsigned port,uint32_t days,uint32_t seconds){
+    return start(host,address,port,days,seconds,root7_anchors,ROOT7_COUNT);
+}
+#ifdef ENGINE_M14
+unsigned tls1413_start_print(const char *host,uint32_t address,unsigned port,uint32_t days,uint32_t seconds){
+#ifdef PRINT_ROOT1413_HOST
+    if(host){
+        unsigned n=0;
+        while(PRINT_ROOT1413_HOST[n]&&host[n]==PRINT_ROOT1413_HOST[n])++n;
+        if(!host[n]&&!PRINT_ROOT1413_HOST[n])
+            return start(host,address,port,days,seconds,print_root1413,1);
+    }
+#endif
+    return tls7_start(host,address,port,days,seconds);
+}
+#endif
 void tls7_pump(void){
     if(status!=TLS7_CONNECTING&&status!=TLS7_READY)return;
     if(tcp7_status()==TCP7_FAILED){failed(1004);return;}

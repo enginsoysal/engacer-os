@@ -148,7 +148,7 @@ void ipp1413_pump(void){
         if(dns==NET7_DNS_PENDING)return;
         clock7_time now;
         if(dns!=NET7_DNS_READY||clock7_read(&now)||
-           tls7_start(transfer.url.host,address,transfer.url.port,now.days,now.seconds)){
+           tls1413_start_print(transfer.url.host,address,transfer.url.port,now.days,now.seconds)){
             finish(IPP1413_FAILED);
             return;
         }

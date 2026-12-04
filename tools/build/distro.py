@@ -12,6 +12,16 @@ def load(path,desktop=False,standard_apps=False,windows=False):
     path=local(path);p=json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(p,dict) or type(p.get('schema')) is not int:raise ValueError('Profile schema must be an integer in an object')
     fields={'schema','id','name','version','welcome','accent','packages','files'}
+    if 'print_ca' in p:
+        print_ca=p['print_ca']
+        labels=r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
+        if (not windows or p['schema']!=3 or not isinstance(print_ca,dict) or
+            set(print_ca)!={'host','certificate'} or not isinstance(print_ca['host'],str) or
+            len(print_ca['host'])>253 or not re.fullmatch(labels+r'(?:\.'+labels+r')*',print_ca['host']) or
+            not isinstance(print_ca['certificate'],str) or
+            not re.fullmatch(r'[a-zA-Z0-9_/.-]+\.pem',print_ca['certificate'])):
+            raise ValueError('Print CA requires one hostname and a public PEM certificate in distros/')
+        fields.add('print_ca')
     if 'msix_publishers' in p:
         pins=p['msix_publishers']
         if not windows or p['schema']!=3 or not isinstance(pins,list) or len(pins)>32 or any(
@@ -42,6 +52,11 @@ def load(path,desktop=False,standard_apps=False,windows=False):
     if not re.fullmatch('[a-z][a-z0-9-]{0,23}',p['id']) or not re.fullmatch('#[0-9a-fA-F]{6}',p['accent']):raise ValueError('Invalid distribution ID or colour')
     if not isinstance(p['packages'],list) or len(p['packages'])>8 or len(set(p['packages']))!=len(p['packages']):raise ValueError('Invalid package selection')
     inputs=[path];records=[]
+    if 'print_ca' in p:
+        certificate=local(base/p['print_ca']['certificate'])
+        if certificate.stat().st_size>8192:raise ValueError('Print CA certificate exceeds 8 KiB')
+        inputs.append(certificate)
+        p['print_ca']['certificate']=certificate.relative_to(ROOT).as_posix()
     for package in p['packages']:
         if not isinstance(package,str) or not re.fullmatch('[a-z][a-z0-9-]{0,31}',package):raise ValueError('Invalid package ID')
         f=local(base/'packages'/package/'package.json');inputs.append(f);v=json.loads(f.read_text(encoding='utf-8'))
