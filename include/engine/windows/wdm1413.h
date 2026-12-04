@@ -96,10 +96,44 @@ typedef struct {
 } wdm1413_mdl;
 
 typedef struct {
-    uint8_t removed,reserved[3];
-    int32_t io_count;
+    union {
+        struct { uint8_t removed,reserved[3]; int32_t io_count; };
+        uint64_t state;
+    };
     uint64_t reserved_remove_event[3];
 } wdm1413_remove_lock;
+
+/* An owner reference keeps the object alive until removal closes admission. */
+static inline void wdm1413_remove_init(wdm1413_remove_lock *lock){
+    __atomic_store_n(&lock->state,UINT64_C(1)<<32,__ATOMIC_RELEASE);
+}
+
+static inline unsigned wdm1413_remove_acquire(wdm1413_remove_lock *lock){
+    uint64_t state=__atomic_load_n(&lock->state,__ATOMIC_ACQUIRE);
+    do{
+        if((state&1)||!(state>>32)||(state>>32)>=INT32_MAX)return 0;
+    }while(!__atomic_compare_exchange_n(&lock->state,&state,state+(UINT64_C(1)<<32),
+                                        1,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE));
+    return 1;
+}
+
+static inline unsigned wdm1413_remove_release(wdm1413_remove_lock *lock){
+    uint64_t state=__atomic_load_n(&lock->state,__ATOMIC_ACQUIRE),next;
+    do{
+        if((state>>32)<=((state&1)?0u:1u))return 0;
+        next=state-(UINT64_C(1)<<32);
+    }while(!__atomic_compare_exchange_n(&lock->state,&state,next,1,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE));
+    return next==1;
+}
+
+static inline unsigned wdm1413_remove_begin(wdm1413_remove_lock *lock){
+    uint64_t state=__atomic_load_n(&lock->state,__ATOMIC_ACQUIRE),next;
+    do{
+        if(state&1)return state==1;
+        next=(state?state-(UINT64_C(1)<<32):0)|1;
+    }while(!__atomic_compare_exchange_n(&lock->state,&state,next,1,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE));
+    return next==1;
+}
 
 _Static_assert(sizeof(wdm1413_unicode_string)==16,"x64 UNICODE_STRING size");
 _Static_assert(sizeof(wdm1413_driver_object)==336,"x64 DRIVER_OBJECT size");

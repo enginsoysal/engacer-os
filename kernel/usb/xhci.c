@@ -1,4 +1,5 @@
 #include <engine/storage.h>
+#include <engine/windows/wdm1413.h>
 #ifdef ENGINE_M10
 #include <engine/hardware10.h>
 #include <engine/hid10.h>
@@ -15,6 +16,7 @@ unsigned wheel10;
 unsigned gui_used11;
 #endif
 #endif
+wdm1413_remove_lock transfer_lifetime;
 } device;
 #define USB_MAX_DEVICES 8
 static device devices[USB_MAX_DEVICES];static unsigned device_count,active,context_size,event_index,event_cycle=1,mouse_dirty,mouse_buttons;static int mouse_x=600,mouse_y=80;
@@ -222,7 +224,9 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
     device *d=&devices[index];d->storage_index=STORAGE_MAX;unsigned speed=child_speed;d->parent=parent;d->hub_port=hub_port;
     if(parent==USB_MAX_DEVICES){volatile uint32_t *port=op+0x100+port_number*4;unsigned state=*port;speed=(state>>10)&15;if(!(state&1))return 0;*port=(state&0x200)|16|(0x7fu<<17);if(!wait_clear(port,16)||!(*port&2))return 0;}
     else{device *hub=&devices[parent];if(hub->depth>=5||!hub_port||hub_port>15)return 0;d->route=hub->route|(hub_port<<(hub->depth*4));d->depth=hub->depth+1;if(speed<=2){if(hub->speed==3){d->tt_slot=hub->slot;d->tt_port=hub_port;}else{d->tt_slot=hub->tt_slot;d->tt_port=hub->tt_port;}}}d->speed=speed;
-    if(!command(0,9u<<10))return 0;d->slot=completion_slot;if(index>=device_count)device_count=index+1;d->port=port_number+1;d->input=page();d->output=page();d->buffer=page();if(!d->input||!d->output||!d->buffer||!ring_init(&d->control)||!ring_init(&d->interrupt))return 0;
+    if(!command(0,9u<<10))return 0;
+    wdm1413_remove_init(&d->transfer_lifetime);
+    d->slot=completion_slot;if(index>=device_count)device_count=index+1;d->port=port_number+1;d->input=page();d->output=page();d->buffer=page();if(!d->input||!d->output||!d->buffer||!ring_init(&d->control)||!ring_init(&d->interrupt))return 0;
     dcbaa[d->slot]=d->output;uint32_t *input=context(d->input,0),*slot=context(d->input,1),*ep=context(d->input,2);input[1]=3;slot[0]=d->route|(speed<<20)|(1u<<27);slot[1]=(port_number+1)<<16;slot[2]=d->tt_slot|(d->tt_port<<8);
     unsigned packet=speed==3?64:speed>=4?512:8;ep[1]=(packet<<16)|(4u<<3)|(3u<<1);ep[2]=(uint32_t)(uintptr_t)d->control.base|1;ep[4]=8;
     if(!command(d->input,(11u<<10)|(d->slot<<24)))return 0;
@@ -334,7 +338,10 @@ static unsigned usb_root_present(const device *d){
 }
 static unsigned bulk_endpoint(device *d,ring *r,unsigned endpoint,uint64_t address,unsigned length,unsigned allow_short,unsigned *actual){
     uint64_t flags;__asm__ volatile("pushfq;popq %0;cli":"=r"(flags)::"memory");
-    if(!usb_root_present(d)){if(flags&512)__asm__ volatile("sti":::"memory");return B_ABSENT;}
+    if(!usb_root_present(d)||!wdm1413_remove_acquire(&d->transfer_lifetime)){
+        if(flags&512)__asm__ volatile("sti":::"memory");
+        return B_ABSENT;
+    }
     transfer_done=0;transfer_remaining=0;transfer_wait=push(r,address,length,(1u<<10)|(1u<<5)|(1u<<2));bulk_waiting=1;
     uint8_t mask=in8(0x21);out8(0x21,mask&~1u);__asm__ volatile("mfence":::"memory");doorbell[d->slot]=endpoint;uint64_t end=m3_clock_ticks()+200;unsigned spins=0,status=B_OK;
     while(!transfer_done&&usb_root_present(d)){if(m3_clock_ticks()>=end||++spins==10000000){status=B_TIMEOUT;break;}if(active){++d->wait_halts;__asm__ volatile("sti;hlt;cli":::"memory");}else{consume();__asm__ volatile("pause");}}
@@ -343,7 +350,9 @@ static unsigned bulk_endpoint(device *d,ring *r,unsigned endpoint,uint64_t addre
         status=B_ABSENT;
         serial_text("M1413_USB_TRANSFER_DISCONNECTED\n");
     }
-    if(!status&&((transfer_done!=1&&transfer_done!=13)||transfer_remaining>length||(!allow_short&&transfer_remaining)))status=B_IO;if(status){serial_text("M45_USB_TRANSFER_ERROR completion=");serial_hex(transfer_done);serial_text(" remaining=");serial_hex(transfer_remaining);serial_text(" expected_bytes=");serial_hex(length);serial_text(" endpoint=");serial_hex(endpoint);serial_text("\n");}transfer_wait=0;bulk_waiting=0;out8(0x21,mask);if(flags&512)__asm__ volatile("sti":::"memory");if(!status&&actual)*actual=length-transfer_remaining;return status;
+    if(!status&&((transfer_done!=1&&transfer_done!=13)||transfer_remaining>length||(!allow_short&&transfer_remaining)))status=B_IO;if(status){serial_text("M45_USB_TRANSFER_ERROR completion=");serial_hex(transfer_done);serial_text(" remaining=");serial_hex(transfer_remaining);serial_text(" expected_bytes=");serial_hex(length);serial_text(" endpoint=");serial_hex(endpoint);serial_text("\n");}transfer_wait=0;bulk_waiting=0;
+    (void)wdm1413_remove_release(&d->transfer_lifetime);
+    out8(0x21,mask);if(flags&512)__asm__ volatile("sti":::"memory");if(!status&&actual)*actual=length-transfer_remaining;return status;
 }
 static unsigned bulk(device *d,unsigned input,uint64_t address,unsigned length){return bulk_endpoint(d,input?&d->interrupt:&d->bulk_out,input?d->endpoint:d->out_endpoint,address,length,0,0);}
 static void be32(uint8_t *p,uint32_t v){for(unsigned i=0;i<4;++i)p[i]=(uint8_t)(v>>(24-i*8));}
@@ -392,6 +401,7 @@ static unsigned mass_probe(unsigned index){
 
 static void release_device(unsigned index){
     device *d=&devices[index];
+    if(!wdm1413_remove_begin(&d->transfer_lifetime))return;
 #ifdef ENGINE_M11
     if(d->slot&&(d->kind==1||d->kind==2)){input11_usb_modifiers(0);input_feed(141);if(d->kind==2){mouse_head11=mouse_tail11=mouse_press_pending=mouse_buttons=mouse_block11=0;__atomic_store_n(&mouse_dirty,1,__ATOMIC_RELEASE);}}
 #endif
