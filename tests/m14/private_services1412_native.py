@@ -157,6 +157,16 @@ def main():
         assert log.count("M74_AUDIO_HDA_PLAYING") == 1, log
         assert log.count("M74_AUDIO_FINISHED") == 1, log
 
+    def drain_edges(guest):
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            if (not ui.integer(guest, "mouse_dirty", True)
+                    and ui.integer(guest, "mouse_head11", True) == ui.integer(guest, "mouse_tail11", True)
+                    and ui.integer(guest, "head", True) == ui.integer(guest, "tail", True)):
+                return
+            time.sleep(.025)
+        raise TimeoutError("Guest did not consume its queued input")
+
     volume = StoppedDisk(disk, volume_lib)
     try:
         package_path = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0" / package
@@ -203,16 +213,7 @@ def main():
             play(guest, pointer, product)
             play(guest, pointer, second)
         drain_idle = pointer.drain
-        def drain_edges():
-            deadline = time.monotonic() + 30
-            while time.monotonic() < deadline:
-                if (not ui.integer(guest, "mouse_dirty", True)
-                        and ui.integer(guest, "mouse_head11", True) == ui.integer(guest, "mouse_tail11", True)
-                        and ui.integer(guest, "head", True) == ui.integer(guest, "tail", True)):
-                    return
-                time.sleep(.025)
-            raise TimeoutError("Guest did not consume its queued input")
-        pointer.drain = drain_edges
+        pointer.drain = lambda: drain_edges(guest)
         try:
             pair["simultaneous_services"] = [
                 run_background_service(guest, pointer, product, "start"),
@@ -246,12 +247,17 @@ def main():
         pair["app_a_repair_retry"] = action(guest, pointer, 12003, timeout=600)
         pair["app_a_service_after_repair"] = run_service(guest, pointer, product, True)
         pair["app_b_background_after_repair"] = run_background_service(guest, pointer, second, "start")
-        choose_product(guest, pointer, product)
-        pointer.desktop(12002, True)
-        action(guest, pointer, 12003, timeout=600)
-        assert not any(path == product or path.startswith(product + "/") for path in f.entries(guest))
-        pair["app_b_service_still_running_after_removal"] = run_background_service(
-            guest, pointer, second, "stop")
+        drain_idle = pointer.drain
+        pointer.drain = lambda: drain_edges(guest)
+        try:
+            choose_product(guest, pointer, product)
+            pointer.desktop(12002, True)
+            action(guest, pointer, 12003, timeout=600)
+            assert not any(path == product or path.startswith(product + "/") for path in f.entries(guest))
+            pair["app_b_service_still_running_after_removal"] = run_background_service(
+                guest, pointer, second, "stop")
+        finally:
+            pointer.drain = drain_idle
         if audio:
             play(guest, pointer, second)
     with boot("private-services-reboot") as guest:
