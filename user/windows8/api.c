@@ -2149,6 +2149,19 @@ static const api8 api8_table[]={
 #include "print1413.inc"
 #include <engine/ui/gpu1413.h>
 #include <engine/windows/whp1413.h>
+#include <engine/windows/raw_input1413.h>
+
+static unsigned MS f_GetRawInputDeviceList(raw1413_device *devices,unsigned *count,unsigned size){
+ int64_t result=(int64_t)sys8(W8_SYS_RAWINPUT1413,W8_RAW_LIST1413,(uintptr_t)devices,(uintptr_t)count,0,size);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ return (unsigned)result;
+}
+static unsigned MS f_GetRawInputDeviceInfo(HANDLE device,unsigned command,void *data,unsigned *bytes){
+ int64_t result=(int64_t)sys8(W8_SYS_RAWINPUT1413,W8_RAW_INFO1413,(uintptr_t)data,(uintptr_t)bytes,device,command);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ return (unsigned)result;
+}
+
 static int32_t MS f_WHvCreatePartition(HANDLE *partition){
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CREATE1413,0,0,(uintptr_t)partition,0);
 }
@@ -2242,6 +2255,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"WHvUnmapGpaRange"))return f_WHvUnmapGpaRange;
   if(equal8(name,"WHvRunVirtualProcessor"))return f_WHvRunVirtualProcessor;
   if(equal8(name,"WHvCancelRunVirtualProcessor"))return f_WHvCancelRunVirtualProcessor;
+ }
+ if(!case8(dll,"user32.dll")&&name){
+  if(equal8(name,"GetRawInputDeviceList"))return f_GetRawInputDeviceList;
+  if(equal8(name,"GetRawInputDeviceInfoW")||equal8(name,"GetRawInputDeviceInfoA"))return f_GetRawInputDeviceInfo;
  }
  if(!case8(dll,"engacergpu.dll")&&name){
   if(equal8(name,"EngacerGpuCreateContext"))return f_EngacerGpuCreateContext;

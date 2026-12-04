@@ -420,6 +420,50 @@ static void registry_release143(void);
 #include "stream147.inc"
 #include "print1413.inc"
 #include "whp1413.inc"
+#include <engine/hardware10.h>
+#include <engine/windows/raw_input1413.h>
+
+static int64_t raw_input1413(unsigned operation,uint64_t data,uint64_t size,
+                              uint64_t device,uint64_t format){
+ uint32_t capacity;
+ if(!size||user8(size,&capacity,sizeof(capacity),0))return -998;
+ raw1413_device list[RAW1413_SLOTS];
+ unsigned count=0;
+ for(unsigned i=0;i<RAW1413_SLOTS;++i){
+  unsigned generation;
+  unsigned kind=usb_hid_device1413(i,&generation);
+  if(!kind||generation>0xffffffu)continue;
+  list[count++]=(raw1413_device){
+   .device=((uint64_t)input8.process_id<<32)|((uint64_t)generation<<8)|(i+1),
+   .type=kind==1?RAW1413_KEYBOARD:RAW1413_MOUSE,
+  };
+ }
+ if(operation==W8_RAW_LIST1413){
+  if(device||format!=sizeof(raw1413_device))return -87;
+  if(!data||capacity<count){
+   uint32_t required=count;
+   if(user8(size,&required,sizeof(required),1))return -998;
+   return data?-122:0;
+  }
+  return count&&user8(data,list,count*sizeof(*list),1)?-998:(int64_t)count;
+ }
+ if(operation!=W8_RAW_INFO1413)return -87;
+ if(format!=RAW1413_DEVICEINFO)return -50;
+ unsigned i=0;
+ while(i<count&&list[i].device!=device)++i;
+ if(i==count)return -6;
+ uint32_t required=sizeof(raw1413_info);
+ if(user8(size,&required,sizeof(required),1))return -998;
+ if(!data)return 0;
+ if(capacity<required)return -122;
+ uint32_t input_size;
+ if(user8(data,&input_size,sizeof(input_size),0))return -998;
+ if(input_size!=required)return -87;
+ raw1413_info info={.size=required,.type=list[i].type};
+ if(info.type==RAW1413_MOUSE)info.details[1]=3; /* Native boot mouse button mask. */
+ return user8(data,&info,sizeof(info),1)?-998:(int64_t)sizeof(info);
+}
+
 #endif
 static void release8(void){if(!spaces142[active_space142])return;
 #ifdef ENGINE_M14
@@ -1442,6 +1486,9 @@ static int64_t dispatch8(trap_frame*f){
   if(a>UINT32_MAX)return (int32_t)0x80070057u;
   if(!device_installation_current1413())return (int32_t)0x80070005u;
   return whp1413_call((unsigned)a,b,c,d,e);
+ case W8_SYS_RAWINPUT1413:
+    if(!device_installation_current1413())return -5;
+    return raw_input1413(a,b,c,d,e);
  case W8_SYS_GPU1413:
 #ifndef ENGINE_SETUP_MEDIA75
   if(d||e)return -87;

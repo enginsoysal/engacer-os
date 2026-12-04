@@ -46,6 +46,14 @@ def main():
         source = ROOT / ("tests/m14/capture1413_probe.c" if args.capture else "tests/m14/keyboard1413_probe.c")
         fixture = out / "input1413.exe"
         libraries = [libdir / "kernel32.lib", libdir / "user32.lib"]
+        if args.isolation:
+            definition = out / "user32-rawinput.def"
+            imports = out / "user32-rawinput.lib"
+            definition.write_text("LIBRARY user32.dll\nEXPORTS\nGetRawInputDeviceList\nGetRawInputDeviceInfoW\n",
+                                  encoding="ascii")
+            command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
+                     "/out:" + str(imports)])
+            libraries.append(imports)
         if args.capture:
             extra_exports = {
                 "kernel32": ("GetLastError", "GetCommandLineW", "CreateProcessW",
@@ -111,6 +119,7 @@ def main():
         wait_for(guest, lambda: "M146_CHORD_READY" in output(guest) or "M146_CHORD_FAIL" in output(guest))
         if args.isolation:
             assert "M1413_PRIVATE_KEY_QUEUE_PASS" in output(guest), output(guest)
+            assert "M1413_RAW_INPUT_DEVICE_INFO_PASS" in output(guest), output(guest)
             assert control_held(), "Control was released before the app checked its queue"
             wait_for(guest, lambda: not control_held())
         if args.capture:
@@ -136,6 +145,7 @@ def main():
                   control_chords=[name for _, name in keys], retained_pages=retained_pages)
     if args.isolation:
         report["private_queue_while_control_physically_held"] = True
+        report["raw_input_keyboard_mouse_and_foreign_handle_rejection"] = True
     if args.capture:
         report["foreign_process_cannot_release_pointer_capture"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

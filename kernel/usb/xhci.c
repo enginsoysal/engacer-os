@@ -547,6 +547,15 @@ void usb_mouse_state(unsigned*x,unsigned*y,unsigned*b){
 #endif
 
 #ifdef ENGINE_M10
+#ifdef ENGINE_M14
+unsigned usb_hid_device1413(unsigned index,unsigned *generation){
+    if(index>=device_count)return 0;
+    const device *d=devices+index;
+    if(!d->slot||d->dead||(d->kind!=1&&d->kind!=2))return 0;
+    *generation=d->generation;
+    return d->kind;
+}
+#endif
 usb10_info usb10_current(void){usb10_info s={.active=active,.bdf=controller_bdf,.status=initialization_status,.pages=dma_pages,.keys=key_events,.motion=mouse_events};for(unsigned i=0;i<device_count;++i){device*d=&devices[i];if(!d->slot||d->dead)continue;s.keyboards+=d->kind==1;s.mice+=d->kind==2;s.disks+=d->kind==3;s.hubs+=d->kind==9;}return s;}
 unsigned usb10_eject(unsigned disk,unsigned token){
  device*d=mass_current10(token);if(!d||d->storage_index!=disk)return B_ABSENT;

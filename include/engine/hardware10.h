@@ -29,6 +29,7 @@ void input13_pointer(int,int,unsigned);
 void input10_toggle_caps(void);
 #ifdef ENGINE_M14
 unsigned input14_snapshot(void);
+unsigned usb_hid_device1413(unsigned index,unsigned *generation);
 unsigned input14_pointer_snapshot(void);
 void input_feed_key146(uint8_t,unsigned);
 void input146_begin_key(void);
