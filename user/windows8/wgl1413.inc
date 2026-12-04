@@ -4,6 +4,8 @@ typedef struct {
  unsigned thread,bound,error;
  int width,height;
  uint32_t color;
+ unsigned scissor_enabled;
+ int scissor_x,scissor_y,scissor_width,scissor_height;
 } wgl_context1413;
 static wgl_context1413 wgl_contexts1413[2];
 
@@ -63,7 +65,7 @@ static HANDLE MS f_wglCreateContext(HANDLE dc){
   if(result>0){
    handle=(HANDLE)result;
    wgl_contexts1413[i]=(wgl_context1413){.handle=handle,.dc=dc,.thread=tid142(),
-                                       .width=width,.height=height};
+                                       .width=width,.height=height,.scissor_width=width,.scissor_height=height};
   }
   break;
  }
@@ -125,13 +127,54 @@ static int wgl_resize1413(wgl_context1413 *context,native_dc144 *target){
  context->height=height;
  return f_EngacerGpuClear(context->handle,0);
 }
+static void MS f_glScissor(int x,int y,int width,int height){
+ lock_enter142(&ui_lock144);
+ wgl_context1413 *context=wgl_lookup1413(0);
+ if(context){
+  if(width<0||height<0){
+   if(!context->error)context->error=0x501;
+  }else{
+   context->scissor_x=x;
+   context->scissor_y=y;
+   context->scissor_width=width;
+   context->scissor_height=height;
+  }
+ }
+ lock_leave142(&ui_lock144);
+}
+static void wgl_scissor_enable1413(unsigned capability,unsigned enable){
+ lock_enter142(&ui_lock144);
+ wgl_context1413 *context=wgl_lookup1413(0);
+ if(context){
+  if(capability==0x0c11)context->scissor_enabled=enable;
+  else if(!context->error)context->error=0x500;
+ }
+ lock_leave142(&ui_lock144);
+}
+static void MS f_glEnable(unsigned capability){wgl_scissor_enable1413(capability,1);}
+static void MS f_glDisable(unsigned capability){wgl_scissor_enable1413(capability,0);}
+
+static int wgl_clear1413(wgl_context1413 *context){
+ if(!context->scissor_enabled)return f_EngacerGpuClear(context->handle,context->color);
+ int64_t x=context->scissor_x,y=context->scissor_y;
+ int64_t right=x+context->scissor_width,top=y+context->scissor_height;
+ if(x<0)x=0;
+ if(y<0)y=0;
+ if(right>context->width)right=context->width;
+ if(top>context->height)top=context->height;
+ if(right<=x||top<=y)return 1;
+ gpu1413_rect rect={(uint32_t)x,(uint32_t)(context->height-top),
+                   (uint32_t)(right-x),(uint32_t)(top-y),context->color};
+ return (int64_t)sys8(W8_SYS_GPU1413,W8_GPU_RECT1413,context->handle,(uintptr_t)&rect,0,0)==0;
+}
+
 static void MS f_glClear(unsigned mask){
  lock_enter142(&ui_lock144);
  wgl_context1413 *context=wgl_lookup1413(0);
  if(context&&mask){
   unsigned error=mask!=0x4000?0x501:
     (!wgl_resize1413(context,dc_lookup144(context->dc))||
-     !f_EngacerGpuClear(context->handle,context->color)?0x502:0);
+     !wgl_clear1413(context)?0x502:0);
   if(!context->error)context->error=error;
  }
  lock_leave142(&ui_lock144);

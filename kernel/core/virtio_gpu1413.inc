@@ -556,6 +556,26 @@ int64_t gpu1413_clear_owned(uint64_t owner,uint64_t handle,uint32_t color){
     return status;
 }
 
+int64_t gpu1413_rect_owned(uint64_t owner,uint64_t handle,const gpu1413_rect *rect){
+    if(!gpu1413_try_lock())return -170;
+    int slot=gpu1413_owned_slot(owner,handle);
+    int64_t status=-6;
+    if(slot>=0){
+        gpu1413_device *gpu=&gpu1413_windows;
+        unsigned width=gpu->width[slot],height=gpu->height[slot];
+        if(rect->x>=width||rect->y>=height||!rect->width||!rect->height||
+           rect->width>width-rect->x||rect->height>height-rect->y)status=-87;
+        else if(gpu1413_fill_rect(gpu,(unsigned)slot,rect->x,rect->y,rect->width,rect->height,rect->bgra))
+            status=0;
+        else{
+            gpu1413_close_device();
+            status=-1117;
+        }
+    }
+    gpu1413_unlock();
+    return status;
+}
+
 int64_t gpu1413_read_owned(uint64_t owner,uint64_t handle,uint64_t target,
                            unsigned pixels,gpu1413_copy_out copy){
     if(!gpu1413_try_lock())return -170;

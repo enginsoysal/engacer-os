@@ -1499,6 +1499,12 @@ static int64_t dispatch8(trap_frame*f){
   case W8_GPU_CLEAR1413:return c>UINT32_MAX||d?-87:gpu1413_clear_owned(input8.process_id,b,(uint32_t)c);
   case W8_GPU_READ1413:return d>GPU1413_MAX_WIDTH*GPU1413_MAX_HEIGHT?-87:
      gpu1413_read_owned(input8.process_id,b,c,d?(unsigned)d:GPU1413_PIXELS,user8);
+  case W8_GPU_RECT1413:{
+   gpu1413_rect rect;
+   if(d)return -87;
+   if(user8(c,&rect,sizeof(rect),0))return -998;
+   return gpu1413_rect_owned(input8.process_id,b,&rect);
+  }
   case W8_GPU_DELETE1413:return c||d?-87:gpu1413_close_owned(input8.process_id,b);
   case W8_GPU_RESIZE1413:return c>GPU1413_MAX_WIDTH||d>GPU1413_MAX_HEIGHT?-87:
                                  gpu1413_resize_owned(input8.process_id,b,(unsigned)c,(unsigned)d);

@@ -36,6 +36,9 @@ __declspec(dllimport) int wglMakeCurrent(H,H);
 __declspec(dllimport) int wglDeleteContext(H);
 __declspec(dllimport) void glClearColor(float,float,float,float);
 __declspec(dllimport) void glClear(unsigned);
+__declspec(dllimport) void glScissor(int,int,int,int);
+__declspec(dllimport) void glEnable(unsigned);
+__declspec(dllimport) void glDisable(unsigned);
 __declspec(dllimport) void glReadPixels(int,int,int,int,unsigned,unsigned,void *);
 __declspec(dllimport) unsigned glGetError(void);
 __declspec(dllimport) H GetStdHandle(unsigned);
@@ -122,6 +125,23 @@ void entry(void){
     glClear(0x4000);
     read_color(0xff0000ffu);
     if(!wglMakeCurrent(dc,first))ExitProcess(86);
+    read_color(0xffff4080u);
+    glScissor(-1,1,3,1);
+    glEnable(0x0c11);
+    glClearColor(0,1.0f,0,1.0f);
+    glClear(0x4000);
+    uint32_t pixels[16];
+    glReadPixels(0,0,4,4,0x1908,0x1401,pixels);
+    if(glGetError())ExitProcess(91);
+    for(unsigned i=0;i<16;++i){
+        uint32_t expected=(i==4||i==5)?0xff00ff00u:0xffff4080u;
+        if(pixels[i]!=expected)ExitProcess(92);
+    }
+    glScissor(0,0,-1,1);
+    if(glGetError()!=0x501)ExitProcess(93);
+    glDisable(0x0c11);
+    glClearColor(0.5f,0.25f,1.0f,1.0f);
+    glClear(0x4000);
     read_color(0xffff4080u);
     uint32_t sentinel=0x12345678;
     glReadPixels(3,3,2,1,0x1908,0x1401,&sentinel);

@@ -49,7 +49,8 @@ def build(out):
                                "WaitForSingleObject", "GetExitCodeThread", "CloseHandle", "Sleep")
     elif args.wgl:
         exports["opengl32"] = ("wglCreateContext", "wglMakeCurrent", "wglDeleteContext",
-                               "glClearColor", "glClear", "glReadPixels", "glGetError")
+                               "glClearColor", "glClear", "glReadPixels", "glGetError",
+                               "glScissor", "glEnable", "glDisable")
         exports["gdi32"] = ("ChoosePixelFormat", "SetPixelFormat", "SwapBuffers")
         exports["user32"] = ("GetDC", "ReleaseDC", "RegisterClassW", "CreateWindowExW",
                              "DestroyWindow", "DefWindowProcW", "GetClientRect", "MoveWindow")

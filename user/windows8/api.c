@@ -2292,6 +2292,9 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"wglDeleteContext"))return f_wglDeleteContext;
   if(equal8(name,"glClearColor"))return f_glClearColor;
   if(equal8(name,"glClear"))return f_glClear;
+  if(equal8(name,"glScissor"))return f_glScissor;
+  if(equal8(name,"glEnable"))return f_glEnable;
+  if(equal8(name,"glDisable"))return f_glDisable;
   if(equal8(name,"glReadPixels"))return f_glReadPixels;
   if(equal8(name,"glGetError"))return f_glGetError;
  }
