@@ -178,6 +178,27 @@ static unsigned close8(unsigned slot,unsigned commit){
  file_clear_dirty143(value);file_objects143[object]=0;file_free_page143((uint64_t)(uintptr_t)value);file_refresh_waits143();return error;
 }
 static void file_release143(void){for(unsigned i=0;i<32;++i)if(files8[i].live)(void)close8(i,0);}
+#ifdef ENGINE_M14
+static int64_t file_control1413(const file8 *grant,const file_object143 *object,uint64_t address){
+ enum { query_allocated_ranges=0x940cf };
+ struct {int64_t offset,length;} range;
+ w8_file_control1413 request;
+ if(user8(address,&request,sizeof(request),0))return -998;
+ if(request.reserved)return -87;
+ if(request.overlapped)return -50;
+ if(request.code!=query_allocated_ranges)return -1;
+ if(!(grant->access&1))return -5;
+ if(request.input_bytes<sizeof(range))return -87;
+ if(user8(request.input,&range,sizeof(range),0))return -998;
+ if(range.offset<0||range.length<0||range.offset>INT64_MAX-range.length)return -87;
+ if(!range.length||(uint64_t)range.offset>=object->size)return 0;
+ uint64_t remaining=object->size-(uint64_t)range.offset;
+ if((uint64_t)range.length>remaining)range.length=(int64_t)remaining;
+ if(request.output_bytes<sizeof(range))return -122;
+ if(user8(request.output,&range,sizeof(range),1))return -998;
+ return sizeof(range);
+}
+#endif
 static int64_t file_read143(unsigned slot,uint64_t output,unsigned bytes){
  if(slot>=32||!files8[slot].live)return -6;file8*grant=files8+slot;if(!(grant->access&1))return -5;if(bytes>4096)return -87;
  file_object143*value=file_objects143[grant->object];unsigned count=0;if((*file_position143(grant))<value->size){uint64_t remaining=value->size-(*file_position143(grant));count=remaining<bytes?(unsigned)remaining:bytes;}

@@ -1597,6 +1597,10 @@ static int64_t dispatch8(trap_frame*f){
     if(c>1||d||e)return -87;
     grant->inherit=(unsigned)c;return 0;
    case W8_FILE_COPY148:return d||e?-87:file_copy148((unsigned)slot,c);
+   case W8_FILE_CONTROL1413:
+    if(d||e)return -87;
+    if(!device_installation_current1413())return -5;
+    return file_control1413(grant,object,c);
    case W8_FILE_WRITE148:return e||d>UINT32_MAX?-87:file_write_large148((unsigned)slot,c,(unsigned)d);
    case W8_FILE_READ_AT1411:case W8_FILE_WRITE_AT1411:{
     if(d>4096)return -87;

@@ -107,6 +107,11 @@ typedef struct {uint64_t offset,length;uint32_t flags,reserved;} w8_file_lock_re
 #define W8_FILE_WRITE_AT1411 27u
 #define W8_FILE_GET_INHERIT1411 28u
 #define W8_FILE_SET_INHERIT1411 29u
+#define W8_FILE_CONTROL1413 30u
+typedef struct {
+ uint64_t input,output,overlapped;
+ uint32_t code,input_bytes,output_bytes,reserved;
+} w8_file_control1413;
 #define W8_FILE_OPEN_INHERIT1411 UINT32_C(0x80000000)
 #define W8_FILE_TAG143 UINT64_C(0x10000000)
 #define W8_REGISTRY_TAG143 UINT64_C(0xa0000000)

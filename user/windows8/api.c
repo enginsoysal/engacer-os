@@ -761,7 +761,20 @@ static HANDLE MS f_FindFirstStreamW(const WCHAR*name,unsigned level,void*out,uns
  memset(out,0,600);*(uint64_t*)out=info.size;utf8_to16("::$DATA",(WCHAR*)((uint8_t*)out+8),296);memset(finds8+slot,0,sizeof(find8));finds8[slot].live=finds8[slot].stream=1;finds8[slot].generation=++find_generation143;HANDLE result=find_token143(slot);lock_leave142(&find_lock143);return result;
 }
 static int MS f_FindNextStreamW(HANDLE handle,void*out){if(!out){last8(87);return 0;}lock_enter142(&find_lock143);int slot=find_slot143(handle);unsigned valid=slot>=0&&finds8[slot].stream;lock_leave142(&find_lock143);last8(valid?38:6);return 0;}
-static int MS f_DeviceIoControl(HANDLE h,unsigned code,void*in,unsigned in_bytes,void*out,unsigned out_bytes,unsigned*returned,void*overlap){(void)code;(void)in;(void)in_bytes;(void)out;(void)out_bytes;(void)overlap;if(returned)*returned=0;last8(h>=256&&h<288?1:6);return 0;}
+static int MS f_DeviceIoControl(HANDLE h,unsigned code,void*in,unsigned in_bytes,void*out,unsigned out_bytes,unsigned*returned,void*overlap){
+#ifdef ENGINE_M14
+ if(!returned){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)returned,sizeof(*returned),2,0,0)){last8(998);return 0;}
+ w8_file_control1413 request={.input=(uintptr_t)in,.output=(uintptr_t)out,.overlapped=(uintptr_t)overlap,
+                            .code=code,.input_bytes=in_bytes,.output_bytes=out_bytes};
+ int64_t status=file_api143(h,W8_FILE_CONTROL1413,(uintptr_t)&request,0);
+ *returned=status<0?0:(unsigned)status;
+ return status>=0;
+#else
+ (void)code;(void)in;(void)in_bytes;(void)out;(void)out_bytes;(void)overlap;
+ if(returned)*returned=0;last8(h>=256&&h<288?1:6);return 0;
+#endif
+}
 
 typedef struct {uint64_t debug;int32_t lock,recursion;uint64_t owner,semaphore,spin;} critical8;
 static void MS f_InitializeCriticalSection(critical8*c){memset(c,0,sizeof(*c));c->lock=-1;}
