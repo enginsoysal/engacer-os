@@ -5,6 +5,7 @@
 #include <engine/sha256.h>
 #ifdef ENGINE_M14
 #include <engine/audio74.h>
+#include <engine/ui/gpu1413.h>
 #include <engine/printing/transport1413.h>
 #include <engine/winproduct147.h>
 #include <engine/wintxn147.h>
@@ -424,6 +425,9 @@ static void release8(void){if(!spaces142[active_space142])return;
  audio74_release(input8.process_id);
  release_printer1413();
  release_whp1413();
+#ifndef ENGINE_SETUP_MEDIA75
+ gpu1413_release(input8.process_id);
+#endif
 #endif
  ui_release144();release_sync_grants142();release_grants142();file_release143();registry_release143();
 #ifdef ENGINE_M14
@@ -1433,6 +1437,25 @@ static int64_t dispatch8(trap_frame*f){
   if(a>UINT32_MAX)return (int32_t)0x80070057u;
   if(!device_installation_current1413())return (int32_t)0x80070005u;
   return whp1413_call((unsigned)a,b,c,d,e);
+ case W8_SYS_GPU1413:
+#ifndef ENGINE_SETUP_MEDIA75
+  if(d||e)return -87;
+  if(!device_installation_current1413())return -5;
+  switch(a){
+  case W8_GPU_CREATE1413:return b||c?-87:gpu1413_open(input8.process_id);
+  case W8_GPU_CLEAR1413:return c>UINT32_MAX?-87:gpu1413_clear_owned(input8.process_id,b,(uint32_t)c);
+  case W8_GPU_READ1413:{
+   uint32_t pixels[GPU1413_PIXELS];
+   int64_t status=gpu1413_read_owned(input8.process_id,b,pixels);
+   if(status)return status;
+   return user8(c,pixels,sizeof(pixels),1)?-998:0;
+  }
+  case W8_GPU_DELETE1413:return c?-87:gpu1413_close_owned(input8.process_id,b);
+  default:return -87;
+  }
+#else
+  return -50;
+#endif
  case W8_SYS_AUDIO1413:
   if(b||c||d||e)return -87;
   if(!device_installation_current1413())return -5;

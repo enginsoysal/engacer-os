@@ -1,6 +1,7 @@
 /* Modern VirtIO GPU control queue for a secondary PCI display device. */
 #include <engine/m3.h>
 #include <engine/process.h>
+#include <engine/ui/gpu1413.h>
 
 enum { GPU1413_BRANCH=26,GPU1413_QUEUE=8,GPU1413_AVAIL=128,GPU1413_USED=512 };
 typedef struct { uint64_t address; uint32_t length; uint16_t flags,next; } gpu1413_desc;
@@ -198,36 +199,47 @@ static unsigned gpu1413_create_surface(gpu1413_device *gpu,unsigned slot){
         .fields={id,2,1,2,4,4,1,1,0,0,0,0}};
     const struct { gpu1413_header h; uint32_t id,pad; } attach={
         .h={.type=0x202,.context=id},.id=id};
-    gpu->pixels[slot]=page_alloc();
-    if(!gpu->pixels[slot])return 0;
     const struct { gpu1413_header h; uint32_t id,count; uint64_t address; uint32_t size,pad; } backing={
         .h={.type=0x106},.id=id,.count=1,.address=gpu->pixels[slot],.size=4096};
+    const struct { gpu1413_header h; uint32_t bytes,pad,commands[10]; } surface={
+        .h={.type=0x207,.context=id},.bytes=10*4,
+        .commands={(5u<<16)|(8u<<8)|1u,1,id,1,0,0,(3u<<16)|5u,1,0,1}};
     return gpu1413_submit(gpu,&context,sizeof(context),0x1100,0)&&
            gpu1413_submit(gpu,&texture,sizeof(texture),0x1100,0)&&
            gpu1413_submit(gpu,&attach,sizeof(attach),0x1100,0)&&
-           gpu1413_submit(gpu,&backing,sizeof(backing),0x1100,0);
+           gpu1413_submit(gpu,&backing,sizeof(backing),0x1100,0)&&
+           gpu1413_submit(gpu,&surface,sizeof(surface),0x1100,0);
 }
 
-static unsigned gpu1413_clear(gpu1413_device *gpu,unsigned slot,uint32_t red,uint32_t green){
-    enum { surface_id=1,bgra8=1,color0=4 };
+/* Encode a normalized color component without disturbing the caller's FPU state. */
+static uint32_t gpu1413_color(unsigned value){
+    if(!value)return 0;
+    unsigned exponent=127;
+    while(value<255){value<<=1;--exponent;}
+    return (exponent<<23)+((uint32_t)(((uint64_t)value<<23)+127)/255)-0x800000;
+}
+
+static unsigned gpu1413_clear(gpu1413_device *gpu,unsigned slot,uint32_t color){
     unsigned id=slot+1;
-    const struct { gpu1413_header h; uint32_t bytes,pad,commands[19]; } clear={
-        .h={.type=0x207,.context=id},.bytes=19*4,
-        .commands={
-            (5u<<16)|(8u<<8)|1u,surface_id,id,bgra8,0,0,
-            (3u<<16)|5u,1,0,surface_id,
-            (8u<<16)|7u,color0,red,green,0,0x3f800000,0,0,0
-        }};
+    const struct { gpu1413_header h; uint32_t bytes,pad,commands[9]; } clear={
+        .h={.type=0x207,.context=id},.bytes=9*4,
+        .commands={(8u<<16)|7u,4,gpu1413_color((color>>16)&255),
+                   gpu1413_color((color>>8)&255),gpu1413_color(color&255),
+                   gpu1413_color(color>>24),0,0,0}};
     return gpu1413_submit(gpu,&clear,32+sizeof(clear.commands),0x1100,++gpu->fence);
 }
 
-static unsigned gpu1413_readback(gpu1413_device *gpu,unsigned slot,uint32_t color){
+static unsigned gpu1413_transfer(gpu1413_device *gpu,unsigned slot){
     unsigned id=slot+1;
     const struct { gpu1413_header h; uint32_t box[6]; uint64_t offset; uint32_t id,level,stride,layer; } readback={
         .h={.type=0x206,.context=id},.box={0,0,0,4,4,1},
         .id=id,.stride=16,.layer=64};
     memset((void *)(uintptr_t)gpu->pixels[slot],0,4096);
-    if(!gpu1413_submit(gpu,&readback,sizeof(readback),0x1100,++gpu->fence))return 0;
+    return gpu1413_submit(gpu,&readback,sizeof(readback),0x1100,++gpu->fence);
+}
+
+static unsigned gpu1413_readback(gpu1413_device *gpu,unsigned slot,uint32_t color){
+    if(!gpu1413_transfer(gpu,slot))return 0;
     const uint32_t *pixels=(void *)(uintptr_t)gpu->pixels[slot];
     for(unsigned i=0;i<16;++i)if(pixels[i]!=color){
         serial_text("M1413_GPU_PIXEL index=");serial_hex(i);
@@ -249,9 +261,11 @@ static unsigned gpu1413_destroy_surface(gpu1413_device *gpu,unsigned slot){
 }
 
 static unsigned gpu1413_render(gpu1413_device *gpu){
-    const uint32_t one=0x3f800000;
-    if(!gpu1413_create_surface(gpu,0)||!gpu1413_create_surface(gpu,1)||
-       !gpu1413_clear(gpu,0,one,0)||!gpu1413_clear(gpu,1,0,one)||
+    gpu->pixels[0]=page_alloc();
+    gpu->pixels[1]=page_alloc();
+    if(!gpu->pixels[0]||!gpu->pixels[1]||
+       !gpu1413_create_surface(gpu,0)||!gpu1413_create_surface(gpu,1)||
+       !gpu1413_clear(gpu,0,0xffff0000u)||!gpu1413_clear(gpu,1,0xff00ff00u)||
        !gpu1413_readback(gpu,0,0xffff0000u)||!gpu1413_readback(gpu,1,0xff00ff00u)||
        !gpu1413_destroy_surface(gpu,0)||!gpu1413_readback(gpu,1,0xff00ff00u)||
        !gpu1413_destroy_surface(gpu,1))return 0;
@@ -259,18 +273,141 @@ static unsigned gpu1413_render(gpu1413_device *gpu){
     return 1;
 }
 
-static const char *gpu1413_selftest(void){
+static unsigned gpu1413_find(gpu1413_device *gpu){
     if(((uint64_t *)(uintptr_t)kernel_stack_branch())[GPU1413_BRANCH])
-        return "The GPU DMA mapping is quarantined.\n";
+        return 0;
     for(unsigned slot=0;slot<32;++slot){
         unsigned bdf=slot<<3;
         if(gpu1413_pci(bdf,0)!=0x10501af4u||(gpu1413_pci(bdf,8)>>16)!=0x0380)continue;
-        unsigned command=gpu1413_pci(bdf,4)&65535;
-        gpu1413_device gpu={.bdf=bdf,.command=command};
+        *gpu=(gpu1413_device){.bdf=bdf,.command=gpu1413_pci(bdf,4)&65535};
+        return 1;
+    }
+    return 0;
+}
+
+static gpu1413_device gpu1413_windows;
+static struct { uint64_t owner,handle; } gpu1413_contexts[2];
+static uint64_t gpu1413_handle=0x141300000LL;
+static unsigned gpu1413_lock;
+
+static unsigned gpu1413_try_lock(void){
+    return !__atomic_exchange_n(&gpu1413_lock,1,__ATOMIC_ACQUIRE);
+}
+
+static void gpu1413_unlock(void){
+    __atomic_store_n(&gpu1413_lock,0,__ATOMIC_RELEASE);
+}
+
+static unsigned gpu1413_close_device(void){
+    unsigned reset=gpu1413_close(&gpu1413_windows);
+    gpu1413_windows=(gpu1413_device){0};
+    memset(gpu1413_contexts,0,sizeof(gpu1413_contexts));
+    return reset;
+}
+
+int64_t gpu1413_open(uint64_t owner){
+    if(!owner)return -5;
+    if(!gpu1413_try_lock())return -170;
+    int64_t result=-170;
+    unsigned slot=gpu1413_contexts[0].owner?1:0;
+    if(!gpu1413_contexts[slot].owner&&gpu1413_handle<INT64_MAX){
+        if(!gpu1413_windows.queue&&!gpu1413_find(&gpu1413_windows))result=-50;
+        else if(!gpu1413_windows.queue&&!gpu1413_bind(&gpu1413_windows)){
+            gpu1413_close_device();
+            result=-1117;
+        }else if(!(gpu1413_windows.pixels[slot]=page_alloc())){
+            if(!gpu1413_contexts[0].owner&&!gpu1413_contexts[1].owner)gpu1413_close_device();
+            result=-8;
+        }else if(!gpu1413_create_surface(&gpu1413_windows,slot)){
+            gpu1413_close_device();
+            result=-1117;
+        }else{
+            gpu1413_contexts[slot].owner=owner;
+            result=(int64_t)(gpu1413_contexts[slot].handle=++gpu1413_handle);
+        }
+    }
+    gpu1413_unlock();
+    return result;
+}
+
+static int gpu1413_owned_slot(uint64_t owner,uint64_t handle){
+    for(unsigned i=0;i<2;++i)
+        if(owner&&handle&&gpu1413_contexts[i].owner==owner&&gpu1413_contexts[i].handle==handle)return (int)i;
+    return -1;
+}
+
+int64_t gpu1413_clear_owned(uint64_t owner,uint64_t handle,uint32_t color){
+    if(!gpu1413_try_lock())return -170;
+    int slot=gpu1413_owned_slot(owner,handle);
+    int64_t status=-6;
+    if(slot>=0){
+        status=0;
+        if(!gpu1413_clear(&gpu1413_windows,(unsigned)slot,color)){
+            gpu1413_close_device();
+            status=-1117;
+        }
+    }
+    gpu1413_unlock();
+    return status;
+}
+
+int64_t gpu1413_read_owned(uint64_t owner,uint64_t handle,uint32_t pixels[GPU1413_PIXELS]){
+    if(!gpu1413_try_lock())return -170;
+    int slot=gpu1413_owned_slot(owner,handle);
+    int64_t status=-6;
+    if(slot>=0){
+        if(gpu1413_transfer(&gpu1413_windows,(unsigned)slot)){
+            memcpy(pixels,(const void *)(uintptr_t)gpu1413_windows.pixels[slot],
+                   GPU1413_PIXELS*sizeof(*pixels));
+            status=0;
+        }else{
+            gpu1413_close_device();
+            status=-1117;
+        }
+    }
+    gpu1413_unlock();
+    return status;
+}
+
+static int64_t gpu1413_close_slot(unsigned slot){
+    unsigned destroyed=gpu1413_destroy_surface(&gpu1413_windows,slot);
+    gpu1413_contexts[slot].owner=gpu1413_contexts[slot].handle=0;
+    if(!destroyed||(!gpu1413_contexts[0].owner&&!gpu1413_contexts[1].owner))
+        destroyed=gpu1413_close_device()&&destroyed;
+    return destroyed?0:-1117;
+}
+
+int64_t gpu1413_close_owned(uint64_t owner,uint64_t handle){
+    if(!gpu1413_try_lock())return -170;
+    int slot=gpu1413_owned_slot(owner,handle);
+    int64_t result=slot<0?-6:gpu1413_close_slot((unsigned)slot);
+    gpu1413_unlock();
+    return result;
+}
+
+void gpu1413_release(uint64_t owner){
+    /* With Windows calls serialized, only the terminal can hold this lock.
+       It cannot run a diagnostic while a Windows context is live. */
+    if(!owner||!gpu1413_try_lock())return;
+    for(unsigned slot=0;slot<2;++slot)
+        if(gpu1413_contexts[slot].owner==owner)(void)gpu1413_close_slot(slot);
+    gpu1413_unlock();
+}
+
+static const char *gpu1413_selftest(void){
+    if(!gpu1413_try_lock())return "The GPU is in use.\n";
+    if(gpu1413_windows.queue){
+        gpu1413_unlock();
+        return "The GPU is in use by a Windows process.\n";
+    }
+    gpu1413_device gpu;
+    const char *message="No secondary VirtIO GPU was found.\n";
+    if(gpu1413_find(&gpu)){
         unsigned rendered=gpu1413_bind(&gpu)&&gpu1413_render(&gpu);
         unsigned reset=gpu1413_close(&gpu);
-        if(rendered&&reset)return "VirtIO GPU verified both contexts and independent teardown.\n";
-        return "VirtIO GPU render test failed. See the serial log.\n";
+        message=rendered&&reset?"VirtIO GPU verified both contexts and independent teardown.\n":
+                                "VirtIO GPU render test failed. See the serial log.\n";
     }
-    return "No secondary VirtIO GPU was found.\n";
+    gpu1413_unlock();
+    return message;
 }

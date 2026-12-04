@@ -2134,6 +2134,7 @@ static const api8 api8_table[]={
 #endif
 #ifdef ENGINE_M14
 #include "print1413.inc"
+#include <engine/ui/gpu1413.h>
 #include <engine/windows/whp1413.h>
 static int32_t MS f_WHvCreatePartition(HANDLE *partition){
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CREATE1413,0,0,(uintptr_t)partition,0);
@@ -2146,6 +2147,25 @@ static int32_t MS f_WHvSetupPartition(HANDLE partition){
 }
 static int32_t MS f_WHvDeletePartition(HANDLE partition){
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_DELETE1413,partition,0,0,0);
+}
+static int64_t gpu_api1413(unsigned operation,HANDLE context,uint64_t value){
+ int64_t status=(int64_t)sys8(W8_SYS_GPU1413,operation,context,value,0,0);
+ if(status<0)last8((unsigned)-status);
+ return status;
+}
+static HANDLE MS f_EngacerGpuCreateContext(void){
+ int64_t handle=gpu_api1413(W8_GPU_CREATE1413,0,0);
+ return handle>0?(HANDLE)handle:0;
+}
+static int MS f_EngacerGpuClear(HANDLE context,unsigned bgra){
+ return !gpu_api1413(W8_GPU_CLEAR1413,context,bgra);
+}
+static int MS f_EngacerGpuReadPixels(HANDLE context,uint32_t *pixels,unsigned pixel_count){
+ if(pixel_count<GPU1413_PIXELS){last8(122);return 0;}
+ return !gpu_api1413(W8_GPU_READ1413,context,(uintptr_t)pixels);
+}
+static int MS f_EngacerGpuDeleteContext(HANDLE context){
+ return !gpu_api1413(W8_GPU_DELETE1413,context,0);
 }
 static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
  /* SND_FILENAME | SND_ASYNC, with optional SND_NODEFAULT. */
@@ -2167,6 +2187,12 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"WHvSetPartitionProperty"))return f_WHvSetPartitionProperty;
   if(equal8(name,"WHvSetupPartition"))return f_WHvSetupPartition;
   if(equal8(name,"WHvDeletePartition"))return f_WHvDeletePartition;
+ }
+ if(!case8(dll,"engacergpu.dll")&&name){
+  if(equal8(name,"EngacerGpuCreateContext"))return f_EngacerGpuCreateContext;
+  if(equal8(name,"EngacerGpuClear"))return f_EngacerGpuClear;
+  if(equal8(name,"EngacerGpuReadPixels"))return f_EngacerGpuReadPixels;
+  if(equal8(name,"EngacerGpuDeleteContext"))return f_EngacerGpuDeleteContext;
  }
  if(!case8(dll,"winspool.drv")&&name){
   if(equal8(name,"OpenPrinterW"))return f_OpenPrinterW;

@@ -32,7 +32,8 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
     *result = stored_generation;
     return corrupt_generation;
 }
-enum { W8_SYS_PRINT1413, W8_SYS_AUDIO1413, W8_SYS_WHP1413 };
+enum { W8_SYS_PRINT1413, W8_SYS_AUDIO1413, W8_SYS_WHP1413, W8_SYS_GPU1413 };
+#define ENGINE_SETUP_MEDIA75
 enum { AUDIO74_STARTED, AUDIO74_BUSY, AUDIO74_BAD_SOURCE };
 static void audio74_release(uint64_t owner){
     assert(owner == input8.process_id);
