@@ -4,6 +4,8 @@
 
 #define AUDIO_BRANCH74 25u
 #define AUDIO_VECTOR74 150u
+#define AUDIO_TIMER_OWNER74 4u
+extern void timer_claim142(unsigned owner,unsigned active);
 #define AUDIO_BUFFERS74 16u
 #define AUDIO_RING74 (AUDIO_BUFFERS74*4096u)
 #define NX74 (UINT64_C(1)<<63)
@@ -161,6 +163,7 @@ static uint64_t owner74;
 static unsigned desktop_volume74;
 
 static void stop_output74(void){
+    timer_claim142(AUDIO_TIMER_OWNER74,0);
     if(owner74){
         owner74=0;
         wave_ready74=0;
@@ -200,6 +203,7 @@ static unsigned start_output74(void){
     w16_74(sd74+18,(uint16_t)(0x11|(info74.rate==44100?0x4000:0)));w32_74(sd74+24,(uint32_t)bdl74);w32_74(sd74+28,0);
     played74=last_position74=refill74=0;last_pump74=m3_clock_ticks();__atomic_store_n(&pending74,0,__ATOMIC_RELEASE);
     __asm__ volatile("mfence":::"memory");state74(AUDIO74_PLAYING,"Playing PCM audio through the HDA device.");w32_74(0x20,0x80000000u|(1u<<stream74));w8_74(sd74,0x1e);
+    timer_claim142(AUDIO_TIMER_OWNER74,1);
     serial_text("M74_AUDIO_HDA_PLAYING dma_bytes=");serial_hex(info74.owned_bytes);serial_text("\n");return 0;
 }
 static unsigned play_output74(const char *path){
@@ -226,21 +230,34 @@ unsigned audio74_play_owned(uint64_t owner,const char *path){
     if(failed&&owner74)stop_output74();
     return failed;
 }
-void audio74_pause(void){if(owner74||!hda74)return;if(info74.state==AUDIO74_PLAYING){w8_74(sd74,r8_74(sd74)&~2u);state74(AUDIO74_PAUSED,"Playback paused.");}
-    else if(info74.state==AUDIO74_PAUSED){last_pump74=m3_clock_ticks();w8_74(sd74,r8_74(sd74)|2);state74(AUDIO74_PLAYING,"Playing PCM audio through the HDA device.");}}
+void audio74_pause(void){if(owner74||!hda74)return;if(info74.state==AUDIO74_PLAYING){w8_74(sd74,r8_74(sd74)&~2u);timer_claim142(AUDIO_TIMER_OWNER74,0);state74(AUDIO74_PAUSED,"Playback paused.");}
+    else if(info74.state==AUDIO74_PAUSED){last_pump74=m3_clock_ticks();w8_74(sd74,r8_74(sd74)|2);timer_claim142(AUDIO_TIMER_OWNER74,1);state74(AUDIO74_PLAYING,"Playing PCM audio through the HDA device.");}}
 void audio74_volume(unsigned volume){if(owner74)return;if(volume>100)volume=100;info74.volume=volume;++info74.revision;}
 unsigned audio74_irq(uint64_t *frame){
     if(frame[15]!=AUDIO_VECTOR74)return 0;
-    if(hda74){unsigned status=r8_74(sd74+3);if(status&0x1c){w8_74(sd74+3,(uint8_t)(status&0x1c));++info74.interrupts;__atomic_fetch_or(&pending74,(status&0x18)?2:1,__ATOMIC_RELEASE);}}
+    if(hda74&&sd74&&!quarantine74){unsigned status=r8_74(sd74+3);if(status&0x1c){w8_74(sd74+3,(uint8_t)(status&0x1c));++info74.interrupts;__atomic_fetch_or(&pending74,(status&0x18)?2:1,__ATOMIC_RELEASE);}}
     *(volatile uint32_t *)(uintptr_t)0xfee000b0=0;return 1;
 }
-unsigned audio74_pending(void){return __atomic_load_n(&pending74,__ATOMIC_ACQUIRE);}
+unsigned audio74_clock_event(void){return info74.state==AUDIO74_PLAYING;}
+static unsigned deadline_expired74(uint64_t ticks){
+    return ticks-last_pump74>(uint64_t)AUDIO_RING74*100/(info74.rate*4);
+}
+unsigned audio74_pending(void){
+    if(__atomic_load_n(&pending74,__ATOMIC_ACQUIRE))return 1;
+    return info74.state==AUDIO74_PLAYING&&deadline_expired74(m3_clock_ticks());
+}
 void audio74_pump(void){
     unsigned pending=__atomic_exchange_n(&pending74,0,__ATOMIC_ACQ_REL);if(!hda74||info74.state!=AUDIO74_PLAYING)return;
     uint64_t ticks=m3_clock_ticks();unsigned position=r32_74(sd74+4);if(position>=AUDIO_RING74){stop_output74();state74(AUDIO74_FAILED,"The audio device reported an invalid position.");return;}
-    if((pending&2)||ticks-last_pump74>(uint64_t)AUDIO_RING74*100/(info74.rate*4)){
-        stop_output74();state74(AUDIO74_FAILED,"Playback could not keep up. Stop other work and try again.");return;}
-    played74+=(position-last_position74)&(AUDIO_RING74-1);last_position74=position;last_pump74=ticks;
+    if((pending&2)||deadline_expired74(ticks)){
+        unsigned timeout=!(pending&2);
+        stop_output74();
+        if(!quarantine74)state74(AUDIO74_FAILED,timeout?
+            "The audio device did not complete its DMA buffer in time.":"The audio device reported a DMA error.");
+        serial_text(timeout?"M74_AUDIO_DMA_TIMEOUT\n":"M74_AUDIO_DMA_ERROR\n");
+        return;
+    }
+    played74+=(position-last_position74)&(AUDIO_RING74-1);if(position!=last_position74)last_pump74=ticks;last_position74=position;
     info74.frames=played74/4;if(info74.frames>info74.total_frames)info74.frames=info74.total_frames;
     if(played74>=info74.total_frames*4+(uint64_t)info74.rate*4/5){stop_output74();state74(AUDIO74_STOPPED,"Playback finished.");serial_text("M74_AUDIO_FINISHED\n");return;}
     unsigned current=position/4096;

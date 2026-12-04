@@ -15,6 +15,7 @@ void audio74_stop(void);
 void audio74_pause(void);
 void audio74_volume(unsigned);
 unsigned audio74_irq(uint64_t *);
+unsigned audio74_clock_event(void);
 unsigned audio74_pending(void);
 void audio74_pump(void);
 audio74_info audio74_current(void);
