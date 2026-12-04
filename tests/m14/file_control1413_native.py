@@ -1,4 +1,4 @@
-"""Verify Windows x64 file control or WHP partition operations in QEMU."""
+"""Verify Windows x64 file, GPU and WHP operations in QEMU."""
 import argparse
 import hashlib
 import json
@@ -9,9 +9,11 @@ import sys
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--whp", action="store_true", help="Run the WHP partition test")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--whp", action="store_true", help="Run the WHP partition test")
+mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process ownership test")
 args = parser.parse_args()
-revision = "stage13whp" if args.whp else "stage13fsctl"
+revision = "stage13whp" if args.whp else "stage13gpuapp" if args.gpu else "stage13fsctl"
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -28,6 +30,11 @@ def build(out):
     if args.whp:
         exports["winhvplatform"] = ("WHvCreatePartition", "WHvSetPartitionProperty",
                                     "WHvSetupPartition", "WHvDeletePartition")
+    elif args.gpu:
+        exports["engacergpu"] = ("EngacerGpuCreateContext", "EngacerGpuClear",
+                                "EngacerGpuReadPixels", "EngacerGpuDeleteContext")
+        exports["kernel32"] += ("GetCommandLineW", "CreateEventW", "OpenEventW", "SetEvent", "CreateProcessW",
+                               "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle", "GetLastError")
     else:
         exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError")
     libraries = []
@@ -37,7 +44,7 @@ def build(out):
         command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
                  "/out:" + str(library_path)])
         libraries.append(library_path)
-    probe = "whp1413_probe.c" if args.whp else "file_control1413_probe.c"
+    probe = "whp1413_probe.c" if args.whp else "gpu1413_probe.c" if args.gpu else "file_control1413_probe.c"
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
              "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
              ROOT / "tests/m14" / probe, "-o", obj])
@@ -48,7 +55,7 @@ def build(out):
 
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / ("whp" if args.whp else "file-control")
+    out = stage / ("whp" if args.whp else "gpu" if args.gpu else "file-control")
     out.mkdir(parents=True, exist_ok=True)
     c.OUT = out
     fixture = build(out)
@@ -61,7 +68,11 @@ def main():
 
     def boot(name, cpu=None):
         extra = ["-cpu", cpu] if cpu else []
+        if args.gpu and name == "gpu":
+            extra += ["-device", "virtio-gpu-gl-pci"]
         guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128, extra=extra)
+        if args.gpu and name == "gpu":
+            guest.args[guest.args.index("-display")+1] = "egl-headless"
         ui.s.normal_boot(guest)
         return guest
 
@@ -103,6 +114,12 @@ def main():
         assert nested == absent == 0, (nested, absent)
         report.update(setup_on_nested_svm=True, setup_rejected_without_svm=True,
                       stale_handle_rejected=True, retained_pages=nested)
+    elif args.gpu:
+        retained = test("gpu", "M1413_GPU_PROCESS_ISOLATION_PASS")
+        assert retained == 0, retained
+        report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=64,
+                      foreign_handle_rejected=True, stale_handle_rejected=True,
+                      child_output_survived_parent_context_removal=True, retained_pages=retained)
     else:
         test("file-control", "M1413_FILE_CONTROL_PASS")
         report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,
