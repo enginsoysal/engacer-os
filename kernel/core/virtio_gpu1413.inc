@@ -386,9 +386,10 @@ int64_t gpu1413_close_owned(uint64_t owner,uint64_t handle){
 }
 
 void gpu1413_release(uint64_t owner){
-    /* With Windows calls serialized, only the terminal can hold this lock.
-       It cannot run a diagnostic while a Windows context is live. */
-    if(!owner||!gpu1413_try_lock())return;
+    /* Only the Windows worker changes context ownership. With a live context,
+       the terminal can hold the lock only long enough to reject its self-test. */
+    if(!owner||(gpu1413_contexts[0].owner!=owner&&gpu1413_contexts[1].owner!=owner))return;
+    while(!gpu1413_try_lock())__asm__ volatile("pause");
     for(unsigned slot=0;slot<2;++slot)
         if(gpu1413_contexts[slot].owner==owner)(void)gpu1413_close_slot(slot);
     gpu1413_unlock();
