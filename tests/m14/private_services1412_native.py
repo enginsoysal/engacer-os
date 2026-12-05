@@ -21,7 +21,11 @@ mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--audio", action="store_true", help="Verify both apps can output PCM through QEMU HDA")
 mode.add_argument("--gpu", action="store_true", help="Verify independent VirGL render targets")
 parser.add_argument("--audio-contention", action="store_true", help="Exercise exclusive HDA ownership across two AppIds")
+parser.add_argument("--remove-active-gpu-service", action="store_true",
+                    help="Verify removal is blocked until app A's service stops")
 args = parser.parse_args()
+if args.remove_active_gpu_service and not args.gpu:
+    parser.error("--remove-active-gpu-service requires --gpu")
 if args.audio_contention and not args.audio:
     parser.error("--audio-contention requires --audio")
 revision = args.image_revision
@@ -89,7 +93,8 @@ def audio_result(path, expected, contention=False):
 
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / ("private-services-contention" if args.audio_contention else
+    out = stage / ("private-services-gpu-active-removal" if args.remove_active_gpu_service else
+                   "private-services-contention" if args.audio_contention else
                    "private-services-audio" if args.audio else
                    "private-services-gpu" if args.gpu else "private-services")
     out.mkdir(parents=True, exist_ok=True)
@@ -380,6 +385,23 @@ def main():
                 before_removal = gpu_contexts(guest)
                 if len(before_removal) != 1:
                     raise AssertionError(before_removal)
+                if args.remove_active_gpu_service:
+                    pair["app_a_background_before_removal"] = run_background_service(guest, pointer, product, "start")
+                    both = gpu_contexts(guest)
+                    if len(both) != 2 or before_removal[0] not in both:
+                        raise AssertionError(both)
+                    removed_context = next(context for context in both if context != before_removal[0])
+                    choose_product(guest, pointer, product)
+                    pointer.desktop(12002, True)
+                    marker = len(guest.log())
+                    pointer.desktop(12003, True)
+                    if "M8_CPL3_CREATED" in guest.log()[marker:]:
+                        raise AssertionError("Removal started while app A's service was live")
+                    if product + "/product.bin" not in f.entries(guest) or gpu_contexts(guest) != both:
+                        raise AssertionError("A refused removal changed the installed app or GPU contexts")
+                    pair["app_a_stop_before_removal"] = run_background_service(guest, pointer, product, "stop")
+                    if gpu_contexts(guest) != before_removal:
+                        raise AssertionError("Stopping app A did not release its GPU context independently")
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             action(guest, pointer, 12003, timeout=600)
@@ -388,7 +410,7 @@ def main():
             if args.gpu:
                 after_removal = gpu_contexts(guest)
                 if after_removal != before_removal:
-                    raise AssertionError('Acceptance check failed: gpu_contexts(guest) == before_removal')
+                    raise AssertionError(f"GPU owners before/after removal: retained={before_removal}, observed={after_removal}")
             pair["app_b_service_still_running_after_removal"] = run_background_service(
                 guest, pointer, second, "stop")
             if args.gpu and gpu_contexts(guest):
@@ -434,6 +456,9 @@ def main():
             "second_service_verified_pixels_before_stop_and_after_reboot": True,
             "gpu_contexts_retained": 0,
         }
+    if args.remove_active_gpu_service:
+        report["virgl"]["app_a_owner_handle_pair_before_stop"] = removed_context
+        report["virgl"]["active_app_a_removal_refused"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 

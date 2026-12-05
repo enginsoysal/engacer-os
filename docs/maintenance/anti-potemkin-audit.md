@@ -2531,3 +2531,26 @@ This run kept B active during A's removal. Retiring an active A
 and reinstalling A with its old service still present remain open.
 M14 roadmap progress remains 10 of 17 (59%).
 [VirGL A/B results](../../evidence/audit/stage13retire-virgl-two-apps.json)
+
+
+### Round 100 - maintenance refuses a live same-app service
+
+A first test that expected uninstall to start with a live same-app
+service observed no installer start. The Windows maintenance launch
+path in kernel/windows8/process142.inc explicitly returns V6_BUSY for
+a live space with the same product root. The test now checks the
+actual busy contract, including an unchanged app receipt and both
+unchanged GPU contexts. It then stops A, verifies that A's context
+alone was released, retries removal and checks B's pixels and service
+through reboot. The installed stage13retire guest passed.
+
+The desktop previously displayed a generic task failure on V6_BUSY.
+The Windows Apps maintenance handler now asks users to close the app
+and stop its background services. The QEMU run used the existing ISO
+and proves the maintenance behavior. The updated wording still needs
+a fresh image if a screenshot of that notice is required. Test with
+private_services1412_native.py --gpu --image-revision stage13retire
+--remove-active-gpu-service. Old-generation device handles forced
+past maintenance admission and original WinUSB remain open.
+M14 roadmap progress remains 10 of 17 (59%).
+[Active service removal results](../../evidence/audit/stage13retire-active-service-removal.json)
