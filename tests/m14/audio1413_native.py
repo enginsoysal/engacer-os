@@ -13,13 +13,14 @@ import wave
 import replay7
 from audio1413_build import build
 
+STATUS_REVISIONS = ("stage13status", "stage13con", "stage13audit")
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--without-controller", action="store_true")
-parser.add_argument("--image-revision", default="stage13", choices=("stage13", "stage13watch", "stage13status", "stage13con"))
+parser.add_argument("--image-revision", default="stage13", choices=("stage13", "stage13watch", *STATUS_REVISIONS))
 parser.add_argument("--seed", type=int, help="Record a distinctive pseudo-random PCM sequence")
 args = parser.parse_args()
 revision = args.image_revision
-if args.without_controller and revision != "stage13status":
+if args.without_controller and revision not in STATUS_REVISIONS:
     parser.error("--without-controller requires the Stage 13 image with device error codes")
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
@@ -49,7 +50,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").unlink(missing_ok=True)
     c.OUT = out
-    fixture = build(out / "fixture", check_status=revision in ("stage13status", "stage13con"),
+    fixture = build(out / "fixture", check_status=revision in STATUS_REVISIONS,
                     without_controller=args.without_controller)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())

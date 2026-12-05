@@ -1154,3 +1154,33 @@ Build via `tools/build/m6.py` using revision `stage13audit` and profile
 Full feature acceptance on this exact build, Secure Boot and physical
 hardware still need separate runs. Audit coverage remains 0 of 8 areas
 signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 34 — USB and HDA on the same M14.13 development ISO
+
+The four QEMU profiles below all used the exact `stage13audit` ISO from
+Round 33. The USB runner now also checks the ISO digest against the
+build manifest. The audio observer accepts this revision for both
+controller-present and controller-absent runs.
+
+| Profile | Observed outcome |
+| --- | --- |
+| USB BOT | Detached during active I/O, reclaimed seven DMA pages, and imported a distinct 3,072-byte replacement file. |
+| USB UAS | Detached during active I/O, reclaimed eight DMA pages, and imported a different 3,072-byte replacement file. |
+| ICH9 HDA present | All 28,800 input stereo PCM frames matched the recorded output byte for byte. Audio DMA returned to zero. |
+| HDA absent | Both playback attempts returned error 1117 and retained zero DMA bytes. |
+
+After a separate disk-only boot in each USB profile, independent disk
+readback confirmed the exact replacement bytes and the installed build
+identity. Both source devices and both replacements retained their
+original backing hashes.
+
+Run `py -3.10 -O tests/m14/usb_transfer_detach1413_native.py
+--image-revision stage13audit` with and without `--uas`. Run
+`py -3.10 -O tests/m14/audio1413_native.py --image-revision stage13audit`
+with `--seed 1096745261` for playback and `--without-controller` for
+the failure case. [Same-ISO USB and HDA evidence](../../evidence/audit/stage13audit-exact-usb-hda.json)
+
+The audio caller is synthetic. Original multimedia callers, the rest
+of the device matrix and physical hardware remain open. Audit coverage
+remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).

@@ -23,6 +23,7 @@ def main():
     manifest=json.loads(n.ui.manifest_path12().read_bytes())
     iso=n.ui.ROOT/"dist"/(n.ui.IMAGE12+".iso")
     if (not baseline["passed"] or baseline["build_id"]!=manifest["build_id"]
+            or baseline["iso_sha256"]!=manifest["artifacts"][iso.name]["sha256"]
             or baseline["iso_sha256"]!=n.ui.q.digest(iso)):
         raise RuntimeError("The installed USB baseline does not belong to this ISO")
     source=(Path(os.environ["LOCALAPPDATA"])/f"EngineOS/Tests/M6/m141-{revision}-compact"
