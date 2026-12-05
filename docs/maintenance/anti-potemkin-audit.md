@@ -2573,3 +2573,27 @@ earlier, while starting the second private service, after its child
 process had been created. None of these runs proves reinstall.
 The new mode passed Python syntax validation. M14 roadmap progress
 remains 10 of 17 (59%).
+
+
+### Round 102 - original console binary and live-service timeout
+
+On the exact stage13retire ISO, installed 7-Zip from the original MSI
+in a fresh copy of the compact native disk. Read 7z.exe from that disk
+and compared its SHA-256 with the package provenance. Windows Apps
+then started the original binary. Its format and codec inventory
+listed the loaded app-local 7z.dll, and the protected process exited
+with code zero. The output also records two unavailable
+NtSetInformationFile lookups. The result is a native console
+execution check, with no archive round-trip in this run.
+
+Reproduce from the stage13retire compact baseline with Windows Apps
+controls 12001 and 12003 to install, then 12005 to run the console.
+Inspect the image using tests/m7/session.py document and compare with
+third_party/7zip/provenance.json.
+
+The separate live-peer reinstall attempt from b25332d8 again timed
+out before maintenance. App B's first service child exited zero and
+its next child was created in the same foreground task, which never
+completed within 300 seconds. A full reinstall with B live remains
+unverified. M14 roadmap progress remains 10 of 17 (59%).
+[Original console output and status](../../evidence/audit/stage13retire-original-7zip-console.json)
