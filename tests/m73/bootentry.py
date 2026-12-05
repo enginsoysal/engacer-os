@@ -58,7 +58,7 @@ def main():
         partition_fn.restype=c.c_uint64
         partition=struct.pack('<BBHIQQ16sBB',4,1,42,2,10240,262144,bytes(range(16)),2,2)
         changed=c.c_uint()
-        assert partition_fn(c.byref(state.runtime),partition,c.byref(changed))==0 and changed.value==0xe002
+        assert partition_fn(c.byref(state.runtime),partition,c.byref(changed))==0 and changed.value==1
         direct=state.values['BootE002'][1]
         assert direct[stop+2:]==partition+node
         assert struct.unpack_from('<H',direct,4)[0]==len(partition+node)
