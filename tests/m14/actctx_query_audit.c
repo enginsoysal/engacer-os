@@ -31,8 +31,9 @@ static void query(handle module, unsigned info, unsigned capacity) {
     unsigned changed = 0;
     for (unsigned i = 0; i < sizeof(bytes); ++i) changed += bytes[i] != 0xa5;
     static const char tag[] = "ACTCTX_AUDIT ";
+    static const char *volatile tag_address = tag;
     unsigned written = 0;
-    WriteFile(GetStdHandle((unsigned)-11), tag, sizeof(tag) - 1, &written, 0);
+    WriteFile(GetStdHandle((unsigned)-11), tag_address, sizeof(tag) - 1, &written, 0);
     number(info, ' ');
     number(capacity, ' ');
     number(ok, ' ');
