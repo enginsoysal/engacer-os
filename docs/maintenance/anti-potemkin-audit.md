@@ -1468,3 +1468,18 @@ The fixed build is a new revision. Full feature and hardware
 acceptance, and byte-identical repeat builds of that revision, remain
 open. Audit coverage remains 0 of 8 areas signed off, and the M14
 roadmap remains 10 of 17 (59%).
+
+### Round 44 - repeat packaging from identical clean-build inputs
+
+The production dual-firmware packager generated identical USB images but
+two different ISOs from identical kernel, init and EFI FAT inputs.
+Both ISO boot images matched exactly. All 24 byte differences occurred
+in the ISO volume descriptor and directory-record timestamps. The
+pinned PyCdlib dependency also supplies the modification date while
+serializing the volume descriptor. This is a medium-severity
+reproducibility defect. The remediation must control timestamps at
+write time and verify repeated hashes and boot behavior.
+[Repeat packaging evidence](../../evidence/audit/stage13repro-media-repeat.json)
+
+This check covers packaging only. Audit coverage remains 0 of 8 areas
+signed off. The M14 roadmap remains 10 of 17 (59%).
