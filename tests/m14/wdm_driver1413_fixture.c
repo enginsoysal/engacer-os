@@ -20,6 +20,24 @@ __declspec(dllimport) void ExReleaseFastMutexUnsafe(wdm1413_fast_mutex_state *);
 static wdm1413_fast_mutex_state fixture_mutex={.count=1};
 static unsigned mutex_worker_started,mutex_phase;
 #endif
+#ifdef COMPARE_MEMORY_FIXTURE1413
+__declspec(dllimport) size_t RtlCompareMemory(const void *,const void *,size_t);
+static int compare_memory(uint32_t value){
+    unsigned char left[32],right[32];
+    for(size_t i=0;i<sizeof(left);++i){
+        value=value*1664525u+1013904223u;
+        right[i]=left[i]=(unsigned char)(value>>24);
+    }
+    if(RtlCompareMemory(left,right,0)||RtlCompareMemory(left,right,sizeof(left))!=sizeof(left))
+        return 0;
+    for(size_t i=0;i<sizeof(left);++i){
+        right[i]^=0xff;
+        if(RtlCompareMemory(left,right,sizeof(left))!=i)return 0;
+        right[i]=left[i];
+    }
+    return 1;
+}
+#endif
 typedef struct {
     wdm1413_irp *request;
     wdm1413_device_object *device;
@@ -91,6 +109,12 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
     if(device->device_type==0x8000&&stack->major_function==14&&
        stack->parameters.device_control.code==0x80002000u&&
        stack->parameters.device_control.input_length==4&&stack->parameters.device_control.output_length==4){
+#ifdef COMPARE_MEMORY_FIXTURE1413
+        if(!compare_memory(*buffer)){
+            IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
+            return status;
+        }
+#endif
         *buffer=*buffer*2+1;
         request->io_status.information=4;
         status=0;
