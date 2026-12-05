@@ -33,6 +33,8 @@ def main():
         raise AssertionError('Exact stage acceptance is missing')
     if not (accepted['build_id'] == meta['build_id'] == starter['build_id']):
         raise AssertionError('Build, starter and acceptance identities differ')
+    if stage >= 13 and accepted.get('iso_sha256') != meta['artifacts'][image + '.iso']['sha256']:
+        raise AssertionError('Accepted ISO digest differs from its manifest')
     if not (accepted['vmware_zip_sha256'] == starter['sha256']):
         raise AssertionError('Accepted VMware archive digest differs from its manifest')
     assets = [dist / name for name in meta['artifacts']]

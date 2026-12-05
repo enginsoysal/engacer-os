@@ -2860,3 +2860,22 @@ private_services1412_native.py --image-revision stage13guid.
 Original WinUSB still fails at KeLeaveCriticalRegion. M14
 roadmap progress remains 10 of 17 (59%).
 [Installed driver and COM results](../../evidence/audit/stage13guid-native-driver-and-com.json)
+
+
+### Round 115 - exact accepted media at the publication boundary
+
+The M14 publisher previously compared the build identifier across
+acceptance, visual review and the asset list. Starting with M14.13,
+it also binds the accepted ISO hash to the build manifest and release
+asset and binds the accepted VMware archive hash to the release asset.
+Asset preparation checks the accepted ISO hash as well. Earlier
+stage acceptance formats remain supported. A missing acceptance
+report produces an explicit local validation error.
+
+The committed M14.12 acceptance record and local build/starter
+manifests passed the new media comparison. Changing the selected
+ISO hash, VMware ZIP hash or canonical qualification each failed
+under Python optimization. The M14.13 validation-only command
+reached the local missing-acceptance check before any GitHub call.
+No M14.13 acceptance report was created. M14 roadmap progress
+remains 10 of 17 (59%).

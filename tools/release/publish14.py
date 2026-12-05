@@ -81,6 +81,25 @@ def preceding_delivery_allows_publication(number, proof):
     )
 
 
+def verify_accepted_media(number, accepted, manifest, assets):
+    qualification = f'M14-STAGE{number}-VM-v1'
+    image = f'EngacerOS-M14STAGE{number}'
+    iso = image + '.iso'
+    vmware = image + '-VMware.zip'
+    hashes = {asset['name']: asset['sha256'] for asset in assets['assets']}
+    require_release_check(
+        accepted.get('qualification') == manifest.get('qualification_scope') == qualification
+        and accepted.get('build_id') == manifest.get('build_id'),
+        'Acceptance and the release build manifest identify different builds')
+    require_release_check(
+        bool(accepted.get('iso_sha256'))
+        and accepted['iso_sha256'] == manifest['artifacts'][iso]['sha256'] == hashes.get(iso),
+        'The release ISO differs from the accepted ISO')
+    require_release_check(
+        bool(accepted.get('vmware_zip_sha256'))
+        and accepted['vmware_zip_sha256'] == hashes.get(vmware),
+        'The release VMware ZIP differs from the accepted ZIP')
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--stage',type=int,required=True);p.add_argument('--publish',action='store_true');stage=p.parse_args();number=stage.stage;require_release_check((1<=number<=15), 'Validation failed at publish14.py:70')
     work=ROOT/f'build/m14-native/stage{number}';evidence=ROOT/f'evidence/M14/{number}';tag=f'm14{number}-v0.14.{number}'
@@ -89,7 +108,9 @@ def main():
     previous=ROOT/f'evidence/M14/{number-1}/publication-results.json'
     if not (preceding_delivery_allows_publication(number, read(previous))):
         raise AssertionError('Verify the preceding stage delivery first')
-    accepted=read(evidence/'acceptance-results.json');visual=read(evidence/'visual-review.json');assets=read(work/'release-assets.json');notes=read(work/'release-notes.json');body=(work/'release-notes.md').read_text(encoding='utf-8')
+    acceptance = evidence / 'acceptance-results.json'
+    require_release_check(acceptance.is_file(), f'M14.{number} exact-stage acceptance is missing: {acceptance.relative_to(ROOT)}')
+    accepted=read(acceptance);visual=read(evidence/'visual-review.json');assets=read(work/'release-assets.json');notes=read(work/'release-notes.json');body=(work/'release-notes.md').read_text(encoding='utf-8')
     if not (accepted['passed'] and visual['passed'] and accepted['stage']==f'M14.{number}'):
         raise AssertionError('Validation failed at publish14.py:76')
     if not (accepted['build_id']==visual['build_id']==assets['build_id'] and assets['qualification']==f'M14-STAGE{number}-VM-v1'):
@@ -104,7 +125,10 @@ def main():
     if not (json.loads(run('gh','repo','view','--json','nameWithOwner'))['nameWithOwner']==REPO):
         raise AssertionError('Validation failed at publish14.py:82')
     sys.path.insert(0,str(ROOT/'tests/m12'));from verify_components import git_inputs
-    git_inputs(read(ROOT/f'dist/m14stage{number}-build-manifest.json')['source_sha256'])
+    manifest = read(ROOT / f'dist/m14stage{number}-build-manifest.json')
+    if number >= 13:
+        verify_accepted_media(number, accepted, manifest, assets)
+    git_inputs(manifest['source_sha256'])
     for row in assets['assets']:
         path=ROOT/'dist'/row['name'];require_release_check((path.name==row['name'] and path.is_file() and path.stat().st_size==row['size'] and sha(path)==row['sha256']), 'Validation failed at publish14.py:86')
     if not stage.publish:print('PASS: committed qualified source, UTF-8 notes and twenty assets; no external change.');return
