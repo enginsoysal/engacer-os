@@ -851,3 +851,33 @@ unverified by this run.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+
+## Round 23 — atomic rename and publication fault tests
+
+The M8 rename runner reported success with zero interruptions under
+`python -O`. Its Python assertions contained storage calls, including the
+operation used to count I/O boundaries. The native migration publication
+checker also exited 0 with `NDEBUG`, which removed its C assertions and
+their storage calls. Both were high-severity false-green configurations.
+
+The hardened rename runner passes 146 injected faults under `python -O`;
+the C checker passes 146 migration and 146 maintenance interruptions
+under `NDEBUG`, including write refusals and partial writes. Every
+injection in the C checker must reach its intended I/O callback.
+Each remount checks a complete old or new view and the unchanged legacy
+file. Temporary copies of production `volume6.c` were changed to return
+success before doing any work in `v6_rename` and `v6_move_tree11`,
+respectively. Both hardened tests rejected the resulting binaries.
+
+Reproduce with `py -3.10 -O tests/m8/rename.py`. For publication, compile
+`tests/m14/migration_publication1410_host.c` and
+`kernel/storage/volume6.c` together with Clang flags
+`-O2 -DNDEBUG -DENGINE_M7 -DENGINE_M8 -DENGINE_M11 -DENGINE_M14 -Iinclude`,
+then execute the result.
+
+[Run counts, mutations and hashes](../../evidence/audit/storage-publication-optimized.json)
+
+These storage-callback tests leave live guest and physical power-loss
+recovery open. Audit coverage remains 0 of 8 areas signed off, and the M14
+roadmap remains 10 of 17 (59%).
