@@ -130,7 +130,7 @@ static void MS driver_fast_mutex_acquire1413(wdm1413_fast_mutex_state *lock){
  while(!wdm1413_fast_mutex_try(lock,thread)){
   if(__atomic_load_n(&lock->owner,__ATOMIC_RELAXED)==thread)
    fail8("Recursive private driver fast mutex acquisition.");
-  sys8(W8_SYS_SLEEP,1,0,0,0);
+  sys8(W8_SYS_SLEEP,1,0,0,0,0);
  }
 }
 static void MS driver_fast_mutex_release1413(wdm1413_fast_mutex_state *lock){
