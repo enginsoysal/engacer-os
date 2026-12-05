@@ -196,6 +196,7 @@ static uint64_t MS f___setusermatherr(uint64_t handler){uint64_t previous=mather
 static int MS f___getmainargs(int*argc,char***argv,char***env,int expand,void*startup){(void)startup;if(expand){last8(50);return -1;}env8=environment_crt143();if(!env8)return -1;initenv8=env8;*argc=(int)argc8;*argv=argv8;*env=env8;return 0;}
 static char***MS f___p___initenv(void){initenv8=environment_crt143();return &initenv8;}
 static void *MS f_malloc(size_t size){return alloc8(size);}
+static void *MS f_calloc(size_t count,size_t size){return calloc8(count,size);}
 static void MS f_free(void*p){free8(p);}
 static void *MS f_realloc(void*p,size_t size){return realloc8(p,size);}
 static void *MS f_memcpy(void*d,const void*s,size_t n){return memcpy(d,s,n);}
@@ -204,10 +205,19 @@ static void *MS f_memmove(void*d,const void*s,size_t n){return memmove(d,s,n);}
 static int MS f_memcmp(const void*a,const void*b,size_t n){return memcmp(a,b,n);}
 static size_t MS f_strlen(const char*s){return strlen(s);}
 static int MS f_strcmp(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return (uint8_t)*a-(uint8_t)*b;}
+static int MS f_strncmp(const char *a,const char *b,size_t count){
+ while(count){
+  unsigned left=(unsigned char)*a++,right=(unsigned char)*b++;
+  if(left!=right||!left)return (int)left-(int)right;
+  --count;
+ }
+ return 0;
+}
 static int MS f_wcscmp(const WCHAR*a,const WCHAR*b){while(*a&&*a==*b){++a;++b;}return (int)*a-(int)*b;}
 static char *MS f_strchr(const char*s,int c){do{if((uint8_t)*s==(uint8_t)c)return (char*)s;}while(*s++);return 0;}
 static char *MS f_strstr(const char*a,const char*b){unsigned n=len8(b);if(!n)return (char*)a;for(;*a;++a)if(len8(a)>=n&&!memcmp(a,b,n))return (char*)a;return 0;}
 static WCHAR *MS f_wcsstr(const WCHAR*a,const WCHAR*b){unsigned n=wlen8(b);if(!n)return (WCHAR*)a;for(;*a;++a)if(wlen8(a)>=n&&!memcmp(a,b,n*2))return (WCHAR*)a;return 0;}
+static crt_file8 *MS f___iob_func(void){return iob8;}
 static int MS f_fputc(int c,crt_file8*f){if(!f||f->file<1||f->file>2)return -1;char s[2]={(char)c,0};sys8(W8_SYS_OUTPUT,(uint64_t)s,1,0,0,0);return (uint8_t)c;}
 static int MS f_fputs(const char*s,crt_file8*f){if(!f||f->file<1||f->file>2)return -1;print8(s);return 0;}
 static int MS f_fflush(crt_file8*f){if(f&&(f<iob8||f>=iob8+3))return -1;return 0;}
@@ -2253,7 +2263,7 @@ static const api8 api8_table[]={
  API8(RegisterClassW,4),API8(GetClassInfoW,4),API8(RegisterClassExW,4),API8(GetClassInfoExW,4),API8(UnregisterClassW,4),API8(CallWindowProcW,4),API8(SendMessageW,4),API8(CreateWindowExW,4),API8(DestroyWindow,4),API8(PostMessageW,4),API8(PostQuitMessage,4),API8(PeekMessageW,4),API8(GetMessageW,4),API8(DispatchMessageW,4),API8(TranslateMessage,4),API8(DefWindowProcW,4),API8(SetWindowTextW,4),API8(GetWindowTextW,4),API8(GetWindowTextLengthW,4),API8(GetWindowLongPtrW,4),API8(SetWindowLongPtrW,4),API8(ShowWindow,4),API8(GetParent,4),API8(IsWindow,4),
  API8(AddVectoredExceptionHandler,1),API8(AddVectoredContinueHandler,1),API8(RemoveVectoredExceptionHandler,1),API8(RemoveVectoredContinueHandler,1),API8(SetUnhandledExceptionFilter,1),API8(UnhandledExceptionFilter,1),
  API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
- API8(malloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
+ API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
  {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
  {"__CxxFrameHandler",guard_frame146,2},{"_CxxThrowException",guard_throw146,2},{"?terminate@@YAXXZ",guard_cxx8,2},{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
  API8(GetEnvironmentVariableW,1),API8(GetEnvironmentVariableA,1),API8(SetEnvironmentVariableW,1),API8(SetEnvironmentVariableA,1),API8(GetEnvironmentStringsW,1),API8(GetEnvironmentStringsA,1),API8(FreeEnvironmentStringsW,1),API8(FreeEnvironmentStringsA,1),API8(ExpandEnvironmentStringsW,1),API8(ExpandEnvironmentStringsA,1),API8(OpenProcess,1),API8(ReadProcessMemory,1),API8(FlushInstructionCache,1),API8(QueryFullProcessImageNameW,1),API8(CreateProcessW,1),API8(CreateProcessA,1),API8(GetExitCodeProcess,1),API8(GetProcessId,1),API8(TerminateProcess,1),API8(GetStartupInfoW,1),API8(GetStartupInfoA,1),API8(ExitProcess,1),API8(GetCommandLineW,1),API8(GetCommandLineA,1),API8(GetLastError,1),API8(SetLastError,1),API8(GetCurrentProcessId,1),API8(GetCurrentThreadId,1),API8(GetCurrentProcess,1),API8(GetCurrentThread,1),API8(GetStdHandle,1),API8(GetTickCount,1),API8(QueryPerformanceCounter,1),API8(QueryPerformanceFrequency,1),API8(GetSystemTimeAsFileTime,1),API8(GetVersion,1),API8(GetVersionExW,1),API8(GetSystemInfo,1),API8(GetProcessAffinityMask,1),API8(SetProcessAffinityMask,1),API8(SetThreadAffinityMask,1),API8(GlobalMemoryStatusEx,1),API8(GetLargePageMinimum,1),API8(VirtualAlloc,1),API8(VirtualFree,1),API8(VirtualProtect,1),API8(VirtualQuery,1),API8(TlsAlloc,1),API8(TlsFree,1),API8(TlsGetValue,1),API8(TlsSetValue,1),API8(IsProcessorFeaturePresent,1),

@@ -1572,3 +1572,24 @@ case with a generated input. This round covers startup only.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 51 - shared CRT export review and first repairs
+
+The provider now exposes calloc through the existing overflow-checked,
+zero-initializing allocator, strncmp through bounded unsigned-byte
+comparison, and __iob_func through the existing three-entry standard
+stream table. These are shared msvcrt exports. A host test compiled the
+exact strncmp body with the Microsoft ABI and passed six cases covering
+zero length, boundary equality, signedness and NUL termination. Guest
+verification of the new exports remains open.
+
+The same review found a Potemkin implementation in
+user/windows8/api.c:224 (medium severity). The registered fgetc function
+ignores its stream and always returns EOF. The related fflush validates
+only the standard array and performs no flush. The shared CRT still
+needs real descriptor-backed stream I/O, error handling, formatting and
+guest verification before the round 50 binary can be treated as
+supported. The prior unsupported-import result remains authoritative.
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
