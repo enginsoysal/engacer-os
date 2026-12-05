@@ -1,0 +1,29 @@
+{
+  "build_id": "1c501029be84716e8122999f63c627e7",
+  "iso_sha256": "3baf6d846077f7b24936d6c1f2b0ca8719c4e37561b680217d20ab595a4cb6e0",
+  "guest": "QEMU installed development ISO",
+  "command": "py -3.10 tests/m14/calendar_invalid_note_native.py --revision stage13calc",
+  "exit_code": 1,
+  "valid_day": {
+    "text": "previous day only",
+    "dirty": false
+  },
+  "after_switch_to_invalid_note": {
+    "text": "previous day only",
+    "dirty": false,
+    "read_error": false
+  },
+  "after_typing": {
+    "text": "previous day onlynew",
+    "dirty": true
+  },
+  "after_save": {
+    "text": "previous day onlynew",
+    "dirty": false
+  },
+  "stopped_disk_readback": {
+    "path": "/Users/Owner/AppData/Calendar/2026-12-04.txt",
+    "seeded_hex": "696e76616c6964205554462d383a20ff",
+    "saved_hex": "70726576696f757320646179206f6e6c796e6577"
+  }
+}
