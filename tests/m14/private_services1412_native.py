@@ -14,7 +14,7 @@ import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
 audio_revisions = ("stage13job", "stage13device", "stage13fsctl")
-gpu_revisions = ("stage13gpuab", "stage13fsctl")
+gpu_revisions = ("stage13gpuab", "stage13fsctl", "stage13buffer")
 parser.add_argument("--image-revision", default="stage12final",
                     choices=sorted({"stage12final", *audio_revisions, *gpu_revisions}))
 mode = parser.add_mutually_exclusive_group()
