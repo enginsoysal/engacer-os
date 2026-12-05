@@ -22,7 +22,7 @@ parser.add_argument("--reference-hid", dest="reference_driver", action="store_co
                     help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare"),
+parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd"),
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
@@ -123,25 +123,34 @@ def build_driver(out, unsupported=False):
                "IoAllocateWorkItem\nIoFreeWorkItem\nIoQueueWorkItem\n"
                "IoAcquireCancelSpinLock\nIoReleaseCancelSpinLock\n"
                "MmGetSystemRoutineAddress\n")
-    if revision in ("stage13mutex", "stage13compare"):
+    if revision in ("stage13mutex", "stage13compare", "stage13usbd"):
         exports += "ExAcquireFastMutexUnsafe\nExReleaseFastMutexUnsafe\n"
-    if revision == "stage13compare":
+    if revision in ("stage13compare", "stage13usbd"):
         exports += "RtlCompareMemory\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(imports)])
     defines = ["-DUNSUPPORTED_DRIVER_IMPORT1413"] if unsupported else []
-    if revision in ("stage13mutex", "stage13compare"):
+    if revision in ("stage13mutex", "stage13compare", "stage13usbd"):
         defines.append("-DFAST_MUTEX_FIXTURE1413")
-    if revision == "stage13compare":
+    if revision in ("stage13compare", "stage13usbd"):
         defines.append("-DCOMPARE_MEMORY_FIXTURE1413")
 
+    libraries = [imports]
+    if revision == "stage13usbd":
+        defines.append("-DUSB_DESCRIPTOR_FIXTURE1413")
+        usb_definition = out / "wdm-usbd.def"
+        usb_imports = out / "wdm-usbd.lib"
+        usb_definition.write_text("LIBRARY usbd.sys\nEXPORTS\nUSBD_ParseDescriptors\n"
+                                  "USBD_ParseConfigurationDescriptorEx\n", encoding="ascii")
+        command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(usb_definition), "/out:" + str(usb_imports)])
+        libraries.append(usb_imports)
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
              *defines, "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-I", ROOT / "include",
              "-c", ROOT / "tests/m14/wdm_driver1413_fixture.c", "-o", obj])
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:native", "/driver",
-             "/entry:DriverEntry", "/dynamicbase", "/fixed:no", "/out:" + str(image), obj, imports])
+             "/entry:DriverEntry", "/dynamicbase", "/fixed:no", "/out:" + str(image), obj, *libraries])
     return image.read_bytes()
 
 
@@ -317,10 +326,12 @@ def main():
                       cancelled_output_buffer_preserved=True,
                       registered_cancel_callback_taken_once=True,
                       successful_request_after_cancellation=True)
-        if revision in ("stage13mutex", "stage13compare"):
+        if revision in ("stage13mutex", "stage13compare", "stage13usbd"):
             report["fast_mutex_worker_observed_protected_phase"]=True
-        if revision == "stage13compare":
+        if revision in ("stage13compare", "stage13usbd"):
             report["memory_comparison_prefix_cases"] = 34
+        if revision == "stage13usbd":
+            report["usb_descriptor_parse_checks"] = 9
         if args.console_fix:
             report.update(console_ctrl_break_dispatched_on_worker_in_reverse_registration_order=True,
                           invalid_signal_and_unsupported_group_rejected=True,

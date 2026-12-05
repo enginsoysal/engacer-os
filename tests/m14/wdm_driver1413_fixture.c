@@ -192,6 +192,29 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
     IofCompleteRequest(request,0);
     return status;
 }
+#ifdef USB_DESCRIPTOR_FIXTURE1413
+__declspec(dllimport) const void *USBD_ParseDescriptors(const void *,uint32_t,const void *,int32_t);
+__declspec(dllimport) const void *USBD_ParseConfigurationDescriptorEx(const void *,const void *,
+                                                                   int32_t,int32_t,int32_t,int32_t,int32_t);
+static int usb_descriptors(void){
+    uint8_t bytes[]={
+        9,2,34,0,1,1,0,0x80,50,
+        9,4,0,0,1,8,6,80,0,
+        7,5,0x81,2,0,2,0,
+        9,4,0,1,0,8,6,98,0
+    };
+    if(USBD_ParseDescriptors(bytes,sizeof(bytes),bytes,5)!=bytes+18||
+       USBD_ParseDescriptors(bytes,sizeof(bytes),bytes+25,4)!=bytes+25||
+       USBD_ParseConfigurationDescriptorEx(bytes,bytes,-1,1,8,6,98)!=bytes+25||
+       USBD_ParseConfigurationDescriptorEx(bytes,bytes+25,0,-1,-1,-1,-1)!=bytes+25||
+       USBD_ParseConfigurationDescriptorEx(bytes,bytes+25,0,0,8,6,80)||
+       USBD_ParseDescriptors(bytes,sizeof(bytes)-1,bytes+25,4)||
+       USBD_ParseDescriptors(bytes,sizeof(bytes),bytes+sizeof(bytes),4))return 0;
+    bytes[9]=0;
+    return !USBD_ParseDescriptors(bytes,sizeof(bytes),bytes,5)&&
+           !USBD_ParseConfigurationDescriptorEx(bytes,bytes,-1,1,8,6,98);
+}
+#endif
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
@@ -200,6 +223,9 @@ int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *regist
     if(ExGetPreviousMode()!=1)return (int32_t)0xc000000du;
 #endif
     if(!registry||driver->size!=sizeof(*driver)||!driver->device_object)return (int32_t)0xc000000du;
+#ifdef USB_DESCRIPTOR_FIXTURE1413
+    if(!usb_descriptors())return (int32_t)0xc000000du;
+#endif
     static const uint16_t text[]=L"A\u03a9Z";
     wdm1413_unicode_string source;
     RtlInitUnicodeString(&source,text);
