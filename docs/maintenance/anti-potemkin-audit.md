@@ -2012,3 +2012,32 @@ firmware handoff.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 75 - current Secure Boot payload verification build blocker
+
+Classification: partial implementation, high severity for a signed
+release. The owner-enrolled M4.5 tooling at tools/build/secure.py:51
+compiles the historical non-streaming loader. The current loader uses
+kernel streaming. boot/uefi/stream10.inc:4 intentionally rejects the
+combination of ENGINE_M10 and ENGINE_SECURE_PAYLOAD. The historical
+verification call at boot/uefi/loader.c:129 also expects the whole-file
+buffer that the streaming path does not create.
+
+Reproduce with pinned Clang, --target=x86_64-pc-windows-msvc,
+-std=c17 -ffreestanding -fsyntax-only -Iinclude and a temporary include
+directory containing build.h with a BUILD_ID definition. Compile
+boot/uefi/loader.c with -DENGINE_M10, then add -DENGINE_SECURE_PAYLOAD.
+Observed exit codes were 0 and 1. The latter emitted the deliberate
+streaming-verifier error and the two missing-buffer diagnostics.
+
+Remediation: bind authenticated digests to the exact header and
+segment bytes consumed by the streaming loader and to the init bytes
+it hands off. Reuse the incremental SHA-256 support, with no second
+unverified read of executable bytes. Qualify both installer and
+installed EFI loaders, reject changed payloads in disposable enrolled
+firmware, and verify a separately trusted signing path on physical
+hardware. Signing only the existing EFI binary would not establish
+kernel and init authenticity.
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
