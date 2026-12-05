@@ -211,3 +211,28 @@ The next desktop check covers failed Calendar note loads. Calendar launches
 a new window from the tray, so the tray date selection does not replace an
 open window's draft. The note-loading path still needs a negative test for
 an unreadable or malformed note after switching from a valid note.
+
+## Round 9 — Calendar note load failure
+
+**High severity, partial implementation.** On the Calculator development
+build `1c501029be84716e8122999f63c627e7`, Calendar loaded a valid note
+and then silently reused its text when opening a different day's file with
+invalid UTF-8. Editing and saving changed the destination on disk from
+`696e76616c6964205554462d383a20ff` to `previous day onlynew`.
+The original path was `/Users/Owner/AppData/Calendar/2026-12-04.txt`.
+The stopped-disk readback independently confirmed the overwritten bytes.
+
+In `kernel/desktop/apps74.inc:62` at `0e32176a`, the broker accepted
+the bytes and assigned the destination CRC. The worker's
+`user/desktop7.c:61` skipped invalid UTF-8 without resetting its editor.
+The existing save guard therefore treated the stale worker text as the
+correct destination content.
+
+The repair validates text before loading and resets the worker to an empty
+editor on any read failure. The original source is left unclaimed, so the
+existing save guard rejects replacing it. The negative reproduction and
+positive retest use `py -3.10 tests/m14/calendar_invalid_note_native.py
+--revision stage13calc` and the same command with `stage13calendar`,
+respectively, from installed QEMU baselines of those revisions. The
+positive development build and retest are in progress. Coverage remains
+0 of 8 areas signed off, and M14 roadmap progress remains 10 of 17 (59%).
