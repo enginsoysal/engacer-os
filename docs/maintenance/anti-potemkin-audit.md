@@ -2467,3 +2467,22 @@ building the fixture. A controlled early build failure left neither
 a stale WDM log nor a previous passing report and preserved an
 unrelated file. The M14 roadmap remains 10 of 17 stages closed (59%).
 [QEMU results](../../evidence/audit/stage13mutex-random-wdm.json)
+
+
+### Round 96 - the device generation host test now exercises GPU dispatch
+
+The previous host fixture defined ENGINE_SETUP_MEDIA75, which
+excluded the installed GPU dispatch even though GPU appeared in its
+syscall enum. The fixture now compiles the installed branch extracted
+from kernel/windows8/process.c and exercises creation and clearing
+while current, then rejects the same clear after generation change
+and on an unreadable generation record. It checks that only the
+current request reaches the mock backend.
+
+Run py -3.10 tests/m14/device_generation1413_host.py. The regular run
+passed. Removing only the GPU generation guard from the source read
+by the fixture made the generated executable abort at the stale
+clear assertion. The production source was left intact. This is
+dispatch coverage with a mocked generation store and GPU backend.
+Native retention of a live old-generation GPU client across an actual
+reinstall remains unverified. M14 roadmap progress remains 10 of 17 (59%).
