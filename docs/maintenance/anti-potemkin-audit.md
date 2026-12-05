@@ -1913,3 +1913,17 @@ uses the existing loopback certificate fixture.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 69 - wrong-title control for native IPPS evidence
+
+Replayed the exact round 68 case with only the second expected title
+changed in the host harness. The first Print-Job and both job-control
+requests returned HTTP 200. The second Print-Job returned HTTP 400,
+the native caller exited 107, and the host test recorded failure
+and exited 1. The accepted PDF was byte-identical to the positive
+round's fixture. This establishes that the endpoint checks the title
+in addition to the PDF body.
+[Wrong-title control](../../evidence/audit/stage13jobmeta-ipps-negative-title.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
