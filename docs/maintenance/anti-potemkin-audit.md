@@ -709,3 +709,21 @@ files. Every recorded build-and-digest pair matched its local
 manifest and ISO bytes. This check also includes negative results;
 an artifact identity link does not change a failed test's outcome.
 [Audit artifact readback](../../evidence/audit/local-audit-iso-readback.json)
+
+The optimized native replay passed on the same verified historical
+ISO. App A and B received separately randomized 627-byte PDFs.
+All eight documents received over TLS 1.2 matched the independently
+generated hashes. The 12 query and cancellation requests matched
+their expected job IDs. App B printed after removing A and after
+a disk-only reboot. The two QEMU Ethernet captures independently
+contained printer TCP payload in both directions. The initial boot
+showed 96 outbound and 50 inbound payload frames, and the post-reboot
+boot showed 32 outbound and 15 inbound frames.
+
+Reproduce with `py -3.10 -O tests/m14/print1413_native.py --submit
+--job-control --two-apps --image-revision stage13devipps`. Both
+PDF hashes and both capture digests are recorded. The result
+qualifies the declared loopback TLS profile, with physical
+printing and integrated candidate acceptance still open.
+
+[Randomized two-owner native print evidence](../../evidence/audit/ipps-two-owners-random-optimized.json)
