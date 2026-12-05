@@ -101,12 +101,16 @@ def main():
         state, _, exit_code = struct.unpack_from("<III", raw)
         output = raw[496:].split(b"\0", 1)[0].decode(errors="replace")
         message = raw[304:496].split(b"\0", 1)[0].decode(errors="replace")
-    observed_original = f"Mapped original image: sqldiff.exe bytes={len(original)} source-fnv32={fingerprint(original)}" in output
+    pe_header = struct.unpack_from("<I", original, 60)[0]
+    mapped_size = struct.unpack_from("<I", original, pe_header + 24 + 56)[0]
+    observed_original = (f"Mapped original image: sqldiff.exe bytes={mapped_size} "
+                         f"source-fnv32={fingerprint(original)}") in output
     if not observed_original or "M8_CPL3_CREATED" not in log:
         raise AssertionError((state, message, output, log))
     result = dict(build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
                   scope="Ordinary product picker, original x64 sqldiff with no arguments",
+                  original_file_bytes=len(original), pe_mapped_bytes=mapped_size,
                   windows_exit=windows.returncode, windows_output=(windows.stdout + windows.stderr).replace(str(executable), "sqldiff.exe"),
                   native_state=state, native_exit=exit_code, native_message=message,
                   native_output=output, trace=log.splitlines(),
