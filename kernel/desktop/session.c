@@ -1203,7 +1203,7 @@ static void action(uint64_t token,unsigned command) {
         unsigned passed=free_slot<DESKTOP_WINDOWS&&app7_available(CALCULATOR);
         uint64_t baseline=pages_stats().current_pages;
         for(unsigned probe=APP7_CRASH;passed&&probe<=APP7_BAD_RESULT;++probe){
-            if(app7_open(free_slot,CALCULATOR)||!app7_request(free_slot,probe,0,0,0,&apps[free_slot].view))passed=0;
+            if(app7_open(free_slot,CALCULATOR)||app7_probe(free_slot,probe,&apps[free_slot].view)==0)passed=0;
             app7_close(free_slot);if(pages_stats().current_pages!=baseline)passed=0;
         }
 #ifdef ENGINE_M74
