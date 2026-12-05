@@ -2516,3 +2516,18 @@ of the revised kernel. Removal of an active service's own bundle
 and its device reclamation still require direct guest evidence.
 M14 roadmap progress remains 10 of 17 (59%).
 [Clean-build boot results](../../evidence/audit/stage13retire-qemu-boot.json)
+
+
+### Round 99 - QEMU VirGL A/B regression on stage13retire
+
+On the exact ISO from round 98, two independently installed packages
+ran private service fixtures with different rendered colors and two
+concurrent GPU contexts. App A's repair was interrupted, retried and
+verified. App B retained the same GPU owner/handle across removal of
+A. B's service verified pixels and stopped, then passed again after
+reboot. No GPU context remained. Reproduce with
+private_services1412_native.py --gpu --image-revision stage13retire.
+This run kept B active during A's removal. Retiring an active A
+and reinstalling A with its old service still present remain open.
+M14 roadmap progress remains 10 of 17 (59%).
+[VirGL A/B results](../../evidence/audit/stage13retire-virgl-two-apps.json)
