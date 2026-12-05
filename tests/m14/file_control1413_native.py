@@ -19,7 +19,12 @@ parser.add_argument("--console-fix", action="store_true", help="Use the isolated
 parser.add_argument("--reference-hid", action="store_true", help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
+parser.add_argument("--image-revision", choices=("stage13audit",),
+                    help="Run the same trace on the shared M14.13 development ISO")
+parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
+if not 100 <= args.file_size <= 8192 or (args.file_size != 100 and (args.whp or args.gpu or args.driver)):
+    parser.error("--file-size requires the file-control probe and a size from 100 to 8192")
 if args.wgl and not args.gpu:
     parser.error("--wgl requires --gpu")
 if args.whp_long and not args.whp:
@@ -30,6 +35,7 @@ if args.console_fix and not args.driver:
     parser.error("--console-fix requires --driver")
 revision = ("stage13buffer" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
             "stage13paint" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
+revision = args.image_revision or revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -83,6 +89,8 @@ def build(out):
         libraries.append(library_path)
     probe = "whp1413_probe.c" if args.whp else "wgl1413_probe.c" if args.wgl else "gpu1413_probe.c" if args.gpu else "wdm_driver1413_probe.c" if args.driver else "file_control1413_probe.c"
     defines = ["-DWHP_LONG_MODE1413"] if args.whp_long else []
+    if not (args.whp or args.gpu or args.driver):
+        defines.append(f"-DFILE_CONTROL_BYTES={args.file_size}")
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
              *defines, "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
              ROOT / "tests/m14" / probe, "-o", obj])
@@ -124,6 +132,7 @@ def main():
                    "wdm-reference-hid" if args.reference_hid else
                    "wdm-driver" if args.driver else "file-control")
     out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").unlink(missing_ok=True)
     c.OUT = out
     fixture = build(out)
     driver = build_driver(out) if args.driver else None
@@ -136,6 +145,9 @@ def main():
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     if not (baseline["passed"] and baseline["build_id"] == manifest["build_id"]):
         raise AssertionError("Required native check failed")
+    iso_name = ui.IMAGE12 + ".iso"
+    if baseline["iso_sha256"] != manifest["artifacts"][iso_name]["sha256"] or baseline["iso_sha256"] != ui.q.digest(ROOT / "dist" / iso_name):
+        raise AssertionError("Native baseline differs from the verified ISO")
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-file-control")
@@ -151,6 +163,7 @@ def main():
         return guest
 
     def desktop(guest):
+        guest.wait("M7_DESKTOP_READY build=" + baseline["build_id"])
         pointer = ui.Pointer(guest)
         pointer.drain()
         c.key(guest, "esc")
@@ -289,8 +302,13 @@ def main():
                           first_unresolved_import=(out / "first-unresolved-import.txt")
                           .read_text(encoding="utf-8").strip().removeprefix("Unsupported import: "))
     else:
-        test("file-control", "M1413_FILE_CONTROL_PASS")
-        report.update(expected_range=[75, 25], eof_empty=True, rejected_write_only=True,
+        retained = test("file-control", "M1413_FILE_CONTROL_PASS")
+        payload = ui.s.s.document(disk, "/Users/Owner/Documents/FileControl1413.bin")
+        if payload != b"\x01" + bytes(args.file_size - 1) or retained != 0:
+            raise AssertionError("File-control payload or resource lifetime was incorrect")
+        report.update(expected_range=[args.file_size - 25, 25], file_size=len(payload),
+                      persisted_file_sha256=hashlib.sha256(payload).hexdigest(),
+                      retained_pages=retained, eof_empty=True, rejected_write_only=True,
                       rejected_short_buffer=True, rejected_overflow=True, rejected_closed_handle=True,
                       native_compression_format=0, short_query_preserved_output=True,
                       overlapped_completion_signaled=True, overlapped_error_propagated=True)

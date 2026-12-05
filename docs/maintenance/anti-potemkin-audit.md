@@ -1214,3 +1214,32 @@ The app environments were installed from their packages, and the raw
 input caller was synthetic. Original app input behavior across the
 physical-device matrix remains open. Audit coverage remains 0 of 8
 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 36 — SVGA and file controls on the same M14.13 development ISO
+
+The shared `stage13audit` ISO from Round 33 passed the VMware SVGA
+test. Two device-confirmed copies moved the native desktop window,
+and two moved the bundled 7-Zip File Manager. Exact RGB crops from the
+independent framebuffer captures matched after translation. The
+framebuffer fallback and Calculator recovery followed an explicitly
+simulated timeout.
+
+On the same ISO in QEMU, the synthetic Win64 file-control probe wrote
+a 5,327-byte file and queried a 40-byte range starting at byte 5,302.
+The observed result was a 25-byte range ending at EOF. The probe also
+verified write-only, short-buffer, overflow and closed-handle refusals,
+uncompressed-format query output, and overlapped success and error
+completion reporting. The independent raw-disk reader found the
+complete file bytes, and the run retained zero managed pages.
+
+Reproduce with `py -3.10 -O tests/m14/svga1413_vmware.py
+--image-revision stage13audit --windows` and
+`py -3.10 -O tests/m14/file_control1413_native.py
+--image-revision stage13audit --file-size 5327`.
+[Same-ISO SVGA and file controls](../../evidence/audit/stage13audit-exact-svga-file-control.json)
+
+The file-control evidence covers tested operations on regular files.
+Physical GPU, general device IOCTL support and the full release matrix
+remain open. Audit coverage remains 0 of 8 areas signed off, and the
+M14 roadmap remains 10 of 17 (59%).

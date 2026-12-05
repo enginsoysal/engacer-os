@@ -1,6 +1,10 @@
 /* Exercise file controls through kernel32 and a native installation. */
 #include <stdint.h>
 
+#ifndef FILE_CONTROL_BYTES
+#define FILE_CONTROL_BYTES 100
+#endif
+
 typedef uint64_t H;
 typedef struct {uint64_t internal,high;uint32_t offset,offset_high;H event;} overlapped;
 typedef struct { int64_t offset,length; } file_range;
@@ -21,17 +25,17 @@ void *volatile relocation1413=&entry;
 void entry(void){
     enum { query_ranges=0x940cf };
     const uint16_t *path=L"C:\\Users\\Owner\\Documents\\FileControl1413.bin";
-    static const char data[100]={1};
+    static const char data[FILE_CONTROL_BYTES]={1};
     unsigned bytes=0;
     H write=CreateFileW(path,0x40000000,3,0,2,128,0);
     if(write==UINT64_MAX||!WriteFile(write,data,sizeof(data),&bytes,0)||bytes!=sizeof(data))ExitProcess(71);
-    file_range query={75,40},result={0};
+    file_range query={sizeof(data)-25,40},result={0};
     if(DeviceIoControl(write,query_ranges,&query,sizeof(query),&result,sizeof(result),&bytes,0)||
        bytes||GetLastError()!=5||!CloseHandle(write))ExitProcess(72);
     H read=CreateFileW(path,0x80000000,3,0,3,128,0);
     if(read==UINT64_MAX)ExitProcess(73);
     if(!DeviceIoControl(read,query_ranges,&query,sizeof(query),&result,sizeof(result),&bytes,0)||
-       bytes!=sizeof(result)||result.offset!=75||result.length!=25)ExitProcess(74);
+       bytes!=sizeof(result)||result.offset!=sizeof(data)-25||result.length!=25)ExitProcess(74);
     if(DeviceIoControl(read,query_ranges,&query,sizeof(query),&result,8,&bytes,0)||
        bytes||GetLastError()!=122)ExitProcess(75);
     uint16_t compression=0xffff;
@@ -51,7 +55,7 @@ void entry(void){
        WaitForSingleObject(event,0)||GetOverlappedResult(read,&completion,&bytes,1)||
        GetLastError()!=122||bytes||!CloseHandle(event))
         ExitProcess(83);
-    query.offset=100;
+    query.offset=sizeof(data);
     if(!DeviceIoControl(read,query_ranges,&query,sizeof(query),0,0,&bytes,0)||bytes)ExitProcess(76);
     query.offset=INT64_MAX;
     if(DeviceIoControl(read,query_ranges,&query,sizeof(query),&result,sizeof(result),&bytes,0)||
