@@ -2921,3 +2921,27 @@ stage13status --driver --reference-driver winusb. Original WinUSB
 still stopped before DriverEntry at KeLeaveCriticalRegion. M14
 roadmap progress remains 10 of 17 (59%).
 [Installed status translation results](../../evidence/audit/stage13status-native-wdm.json)
+
+
+### Round 118 - recoverable missing driver image
+
+Round 117 found that an absent private driver image terminated the
+calling Windows process. Initial file lookup and open failures can
+now return from the driver loader and reset its admission state.
+A missing image returns STATUS_OBJECT_NAME_NOT_FOUND. The first
+build exceeded the existing 1 MiB runtime link boundary. Applying
+Clang size optimization to the M14 loader function brought it
+within the original bound without changing the address limit.
+
+The clean stage13missing image from a04b8219 installed at 128 MiB
+and booted twice from disk. In QEMU the test caller requested a
+missing driver, received the expected status with unchanged input,
+then handled a separate unresolved import and completed normal WDM
+I/O. The original WinUSB driver still failed at KeLeaveCriticalRegion.
+Other malformed PE paths were outside this test.
+
+Reproduce with native1.py --stage 13 --image-revision stage13missing
+--profile compact, then file_control1413_native.py --image-revision
+stage13missing --driver --reference-driver winusb.
+M14 roadmap progress remains 10 of 17 (59%).
+[Installed missing-driver test](../../evidence/audit/stage13missing-native-wdm.json)
