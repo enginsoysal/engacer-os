@@ -87,11 +87,26 @@ def build(out, pdf=None):
     return exe
 
 
+def write_result(out, report):
+    temporary = out / "results.json.tmp"
+    temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(out / "results.json")
+
+
 def main():
     stage = ROOT / "build/m14-native" / REVISION
     out = stage / ("print-two-apps" if args.two_apps else "print-cancel-active" if args.cancel_active else
                    "print-submit" if submit else "print-spool")
     out.mkdir(parents=True, exist_ok=True)
+    write_result(out, dict(passed=False, state="running", revision=REVISION))
+    try:
+        run_test(stage, out)
+    except Exception as error:
+        write_result(out, dict(passed=False, state="failed", revision=REVISION, error=ui.q.clean(str(error))))
+        raise
+
+
+def run_test(stage, out):
     c.OUT = out
     app_a = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     app_b = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
@@ -254,7 +269,7 @@ def main():
                       runs=measurements, printer_jobs=jobs, job_control=control, network_captures=network,
                       expected_pdf_sha256=[hashlib.sha256(pdf_a).hexdigest(), hashlib.sha256(pdf_b).hexdigest()],
                       app_b_printed_after_app_a_removal_and_reboot=True)
-        (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        write_result(out, report)
         print(json.dumps(report, indent=2))
         return
     interrupted = [] if args.cancel_active else None
@@ -296,7 +311,7 @@ def main():
                                {"operation": 9, "printer_job_id": 2}], control)
             report["job_control"] = control
             report["printer_reported_completed"] = True
-    (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    write_result(out, report)
     print(json.dumps(report, indent=2))
 
 
