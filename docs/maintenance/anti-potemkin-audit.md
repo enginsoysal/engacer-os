@@ -2504,3 +2504,15 @@ gate passes. Run py -3.10 tests/m14/device_generation1413_host.py.
 The test uses production dispatch with simulated storage and device
 backends. A live QEMU reinstall and teardown test remains open.
 M14 roadmap progress remains 10 of 17 (59%).
+
+
+### Round 98 - clean QEMU build of the background device gate
+
+Built stage13retire from 9ccdfd10 in a clean detached checkout.
+The 128 MiB QEMU installation and two subsequent disk-only boots
+passed. Reproduce with native1.py --stage 13 --image-revision
+stage13retire --profile compact. This covers boot and installation
+of the revised kernel. Removal of an active service's own bundle
+and its device reclamation still require direct guest evidence.
+M14 roadmap progress remains 10 of 17 (59%).
+[Clean-build boot results](../../evidence/audit/stage13retire-qemu-boot.json)
