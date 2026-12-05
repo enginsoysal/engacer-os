@@ -3,9 +3,6 @@
 Never reads an existing VM or disk. Runtime paths are relative and contain no
 remote-control, serial-pipe or host integration credentials.
 """
-if not __debug__:
-    raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
-
 import hashlib
 import json
 from pathlib import Path
@@ -37,6 +34,8 @@ def configuration(controller="sata",firmware="efi"):
     return ''.join(f'{key} = "{value}"\n' for key,value in fields.items())
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
     folder=ROOT/'build/m10/starter'/uuid.uuid4().hex;folder.mkdir(parents=True)
     tool=Path('C:/Program Files/VMware/VMware Workstation/vmware-vdiskmanager.exe')
     result=subprocess.run([str(tool),'-c','-s','20GB','-a','ide','-t','0',str(folder/'EngacerOS.vmdk')],capture_output=True,timeout=60,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))

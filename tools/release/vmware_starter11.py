@@ -1,7 +1,4 @@
 """Package isolated M11 stage media; never reads or overwrites a user's VM."""
-if not __debug__:
-    raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
-
 import argparse,hashlib,importlib.util,json,shutil,subprocess,sys,uuid,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
@@ -11,6 +8,8 @@ spec=importlib.util.spec_from_file_location('configuration10',ROOT/'tools/releas
 def configuration(image,controller='sata',firmware='efi'):
  return base.configuration(controller,firmware).replace('EngacerOS-M10.iso',image+'.iso')
 def main():
+ if not __debug__:
+  raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
  p=argparse.ArgumentParser();p.add_argument('--revision',default='stage5');a=p.parse_args()
  assert a.revision in ('stage4','stage5','final')
  image='EngacerOS-M11'+a.revision.upper();meta=json.loads((ROOT/('dist/m11'+a.revision+'-build-manifest.json')).read_text())
