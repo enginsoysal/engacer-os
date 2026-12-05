@@ -18,7 +18,7 @@ and negative checks, and responses to confirmed findings are recorded.
 | Windows loader, API behavior and original applications | In progress |
 | Native desktop applications and visible state | In progress |
 | Devices, acceleration and virtual hardware | In progress |
-| Distribution, release and documentation claims | Pending |
+| Distribution, release and documentation claims | In progress |
 
 ## Round 1 — Optimized tests and fault injection
 
@@ -438,3 +438,29 @@ from the replacement. Neither test establishes physical hardware
 acceptance.
 [UAS evidence](../../evidence/audit/usb-uas-independent-replacement.json)
 [BOT evidence](../../evidence/audit/usb-bot-independent-replacement.json)
+
+## Round 16 — Current release claims and original SQLite startup
+
+Three active M14 overview pages disagreed with the current release
+status. They still named M14.4 or M14.8 as the current media, or said
+all eight later stages were unstarted. Their introductions now point
+to the status and individual evidence pages. Historical claims remain
+available under their dated scope. The audit makes no new release
+completion claim.
+
+A new original-application probe pins the vendor SHA3-256 of the
+SQLite 3.54.1 Windows AMD64 archive and the SHA-256 of its unchanged
+`sqldiff.exe`. The regular installed-product executable picker is
+used. No app-specific loader exception is added. A source comparison
+identified eight of its KERNEL32 imports in the documented fatal
+refusal table. Resolving those import slots establishes neither API
+behavior nor a complete SQLite task. The first QEMU launch mapped the
+binary and exited with code 1. Its console did not contain the Windows
+missing-arguments diagnostic. The test originally interpreted the
+loader's `bytes` field as file length. The implementation prints
+the PE mapped image size. The corrected probe checks both the exact
+file readback and the mapped-image fingerprint and is being repeated.
+[SQLite vendor archive](https://sqlite.org/download.html)
+
+Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
+progress remains 10 of 17 (59%).
