@@ -25,6 +25,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
     m7=m7 or m71
     m6=m6 or m7
     flavor='m14-native' if m14 else 'm13-native' if m13 else 'm12' if m12 else 'm11' if m11 else 'm10' if m10 else 'm92' if m92 else 'm9' if m9 else 'm8' if m8 else 'm75' if m75 else 'm74' if m74 else 'm73' if m73 else 'm72' if m72 else 'm71' if m71 else 'm7' if m7 else 'm6'
+    build_profile='m14' if m14 else 'm13' if m13 else flavor
     BUILD=ROOT/'build'/(flavor if m6 else milestone.lower())
     if m13:BUILD=BUILD.resolve()
     tools=pinned_tools();BUILD.mkdir(parents=True,exist_ok=True)
@@ -45,8 +46,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         sources.append(ROOT/'tools/build/distro.py')
     if m73:
         from font73 import prepare as prepare_font
-        font_profile='m14' if m14 else 'm13' if m13 else flavor
-        prepare_font(BUILD,profile=font_profile)
+        prepare_font(BUILD,profile=build_profile)
         sources.append(ROOT/'tools/build/font73.py')
         if m14:sources.append(ROOT/'tools/build/font146.py')
         sources.extend(p for p in (ROOT/'third_party/inter').iterdir() if p.is_file())
@@ -149,9 +149,10 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         common.append('-DENGINE_M5')
         if m6:
             from m6 import embed
+            embed(BUILD,m5_live,build_profile=build_profile)
         else:
             from m5_layout import embed
-        embed(BUILD,m5_live)
+            embed(BUILD,m5_live)
     def compile_file(path,kind,assembly=False):
         path=Path(path);obj=BUILD/(path.with_suffix('').as_posix().replace('/','_')+'-'+kind+'.o')
         target='x86_64-pc-windows-msvc' if kind=='efi' else 'x86_64-unknown-none-elf'

@@ -8,19 +8,20 @@ from bios import stages,dual_media
 from distro import load
 ESP=10240
 
-def embed(work,live):
+def embed(work,live,*,build_profile=None):
+    build_profile=work.name if build_profile is None else build_profile
     data=(work/'install.pack').read_bytes() if live else b''
     text='#include <engine/install/m6.h>\nconst uint8_t m6_bundle[]={'+','.join(map(str,data or b'\0'))+'};\n'
     text+=f'const unsigned m6_bundle_size={len(data)};\nconst unsigned m6_bundle_crc={zlib.crc32(data)}u;\n'
     profile=json.loads((work/'distro.json').read_text(encoding='utf-8'))
-    records=profile['resolved_files'] if live or work.name not in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14'] else []
+    records=profile['resolved_files'] if live or build_profile not in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14'] else []
     for i,r in enumerate(records):
         if len(r['target'].encode())>228:raise ValueError('M6 profile target leaves insufficient room for the selected account name')
         data=(ROOT/r['source']).read_bytes();text+='static const uint8_t file_'+str(i)+'[]={'+','.join(map(str,data or b'\0'))+'};\n'
     text+='const m6_distribution_file m6_files[]={'+(','.join('{'+json.dumps(r['target'])+',file_'+str(i)+','+str((ROOT/r['source']).stat().st_size)+'}' for i,r in enumerate(records)) or '{0,0,0}')+'};\nconst unsigned m6_file_count='+str(len(records))+';\n'
-    if work.name in ['m7','m71','m72','m73','m74','m75','m8','m9','m92','m10','m11','m12','m13','m14']:
+    if build_profile in ['m7','m71','m72','m73','m74','m75','m8','m9','m92','m10','m11','m12','m13','m14']:
         from m74 import catalogue,descriptor
-        packages=catalogue(windows=work.name in ['m8','m9','m92','m10','m11','m12','m13','m14']) if work.name in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14'] else [dict(name=app,worker=True,ready=True) for app in ['editor','calculator']]
+        packages=catalogue(windows=build_profile in ['m8','m9','m92','m10','m11','m12','m13','m14']) if build_profile in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14'] else [dict(name=app,worker=True,ready=True) for app in ['editor','calculator']]
         for package in packages:
             app=package['name'];data=b''
             if package['ready']:
@@ -28,14 +29,14 @@ def embed(work,live):
             if len(data)>65536:raise ValueError('Native desktop app exceeds the bounded loader size')
             text+='const uint8_t app7_'+app+'_image[]={'+','.join(map(str,data or b'\0'))+'};\n'
             text+='const unsigned app7_'+app+'_size='+str(len(data))+';\n'
-    if work.name in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14']:
+    if build_profile in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14']:
         license=(ROOT/'third_party/miniz/LICENSE').read_bytes()
         text+='const uint8_t miniz74_license[]={'+','.join(map(str,license))+'};\nconst unsigned miniz74_license_size='+str(len(license))+';\n'
-    if work.name in ['m8','m9','m92','m10','m11','m12','m13','m14']:
+    if build_profile in ['m8','m9','m92','m10','m11','m12','m13','m14']:
         notices=('7-Zip license and distribution notices\n\n'+(ROOT/'third_party/7zip/LICENSE.txt').read_text(encoding='utf-8')+'\n\nlibmspack LZX decoder: GNU LGPL 2.1\n\n'+(ROOT/'third_party/libmspack/COPYING.LIB').read_text(encoding='utf-8')).replace('\r\n','\n')
-        if work.name=='m14':notices+='\n\nUnicode simple case-fold data: Unicode-3.0\n\n'+(ROOT/'third_party/unicode/LICENSE.txt').read_text(encoding='utf-8')
+        if build_profile=='m14':notices+='\n\nUnicode simple case-fold data: Unicode-3.0\n\n'+(ROOT/'third_party/unicode/LICENSE.txt').read_text(encoding='utf-8')
         text+='const char windows8_licenses[]={'+','.join(map(str,notices.encode()+b'\0'))+'};\n'
-        data=(work/'WINDOWS8.ELF').read_bytes() if live and work.name!='m14' else b''
+        data=(work/'WINDOWS8.ELF').read_bytes() if live and build_profile!='m14' else b''
         text+='const uint8_t windows8_runtime_image[]={'+','.join(map(str,data or b'\0'))+'};\nconst unsigned windows8_runtime_size='+str(len(data))+';\n'
     (work/'installer-image.c').write_bytes(text.encode())
 
