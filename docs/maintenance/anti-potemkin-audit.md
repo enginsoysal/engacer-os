@@ -479,3 +479,32 @@ database's rows. This establishes the reference for a native positive
 test. Native comparison and stderr fidelity remain open.
 [Original x64 startup](../../evidence/audit/original-sqldiff-amd64-startup.json)
 [Windows database comparison reference](../../evidence/audit/original-sqldiff-windows-random-reference.json)
+
+## Round 17 — Refusal-key verification and SQLite data comparison
+
+**Misleading test success.** Before the repair, `py -3.10 -O
+tools/build/m14_targets145.py --check` printed PASS while the
+ordinary check rejected stale generated provider data. The old
+host test also mishandled `msi.dll` imports, which use provider
+ID 0. The generator now verifies the frozen import report against
+its source inventory and the current provider IDs, and regenerates
+only the refusal-key include. Runtime provider additions and the
+559 existing diagnostic keys are preserved.
+
+The compiled C host test completed 1502 checks under optimization.
+Two temporary input mutations altered a refusal key and a provider
+name, respectively. Both failed under optimization, without a PASS
+marker. This verifies diagnostic data, not API behavior.
+[Optimized and negative check evidence](../../evidence/audit/target-refusal-generation.json)
+
+The original SQLite database comparison reached the protected child
+process and returned exit code 0. The ordinary guest console showed
+none of the 23 SQL statements produced by the same vendor executable
+on Windows, and independent replay could not pass. This remains
+partial implementation. The next controlled comparison redirects the
+original child's output through the implemented inherited pipe so
+the test can distinguish console handling from missing SQL output.
+[Original SQLite console comparison](../../evidence/audit/original-sqldiff-native-compare-before.json)
+
+Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
+progress remains 10 of 17 (59%).
