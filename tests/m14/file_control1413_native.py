@@ -237,9 +237,13 @@ def main():
             if not (expected in output):
                 raise AssertionError(output)
             if args.reference_driver:
-                missing_import = next((line for line in output.splitlines()
-                                       if line.startswith("Unsupported import: ")), None)
-                if not (missing_import):
+                lines = output.splitlines()
+                mapped = next((index for index, line in enumerate(lines)
+                               if line.startswith("Mapped original image: DriverUnsupported1413.sys ")), None)
+                if mapped is None or mapped + 1 == len(lines):
+                    raise AssertionError(output)
+                missing_import = lines[mapped + 1]
+                if not missing_import.startswith("Unsupported import: "):
                     raise AssertionError(output)
                 (out / "first-unresolved-import.txt").write_text(missing_import + "\n", encoding="utf-8")
             return f.stats(guest)[0] - pages_before

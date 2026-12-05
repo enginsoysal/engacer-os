@@ -2411,3 +2411,21 @@ To reproduce, use the round 91 build, remove the two calls in the
 dispatch path only, and run file_control1413_native.py --image-revision
 stage13mutex --driver. Compare wdm-driver-serial.log with the exit code
 above. Original WinUSB execution remains open.
+
+
+### Round 93 - attribution of original driver rejection
+
+The WDM test runner previously selected the first Unsupported import
+line anywhere in caller output. This could attribute another image's
+diagnostic to the original driver. The runner now requires the
+diagnostic immediately after the mapping of DriverUnsupported1413.sys.
+The guest probe separately requires STATUS_ENTRYPOINT_NOT_FOUND for
+that same path. This was an evidence attribution weakness.
+
+The actual stage13mutex WinUSB caller log passed the tightened check
+with KeLeaveCriticalRegion. Moving the diagnostic away from the mapped
+driver and replacing the mapped image name both failed when exercising
+the exact runner check against the recorded log. This is a replay of
+caller output from round 91. Original privileged driver execution,
+physical qualification and repository-wide audit closure remain open.
+The M14 roadmap still records 10 of 17 stages closed (59%).
