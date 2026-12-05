@@ -15,7 +15,7 @@ and negative checks, and responses to confirmed findings are recorded.
 | Build, boot and artifact identity | In progress |
 | Kernel scheduling, paging and isolation | In progress |
 | Storage, installation and recovery | In progress |
-| Windows loader, API behavior and original applications | Pending |
+| Windows loader, API behavior and original applications | In progress |
 | Native desktop applications and visible state | In progress |
 | Devices, acceleration and virtual hardware | Pending |
 | Distribution, release and documentation claims | Pending |
@@ -326,3 +326,34 @@ changed, with class 2 as a positive control. Verification covers the
 empty-context case. Manifest parsing and side-by-side assembly resolution
 remain outside that case, as described in the M14.11 milestone.
 [Microsoft query contract](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-queryactctxw)
+
+The matched native run agreed with Windows on all five queries. The
+class-2 control returned and changed all 64 bytes. All four class-6
+queries succeeded with zero returned bytes, an unchanged output buffer,
+and the same preserved last-error value. This is genuine behavior for
+the tested empty-context case. The launch used the checked console
+slot in a disposable test install. Its runtime log names `7z.exe`,
+but the file in that slot was the owned audit fixture, whose SHA-256
+is in the report. This evidence does not qualify the original 7-Zip
+application.
+[Matched Windows and native QEMU evidence](../../evidence/audit/activation-context-reference.json)
+
+## Round 13 — System message results
+
+The Unicode formatter at `user/windows8/api.c:1513` on commit
+`9850f475` had a fallback that returned a positive character count
+and a generic message for unknown IDs. The ANSI formatter already
+returned the missing-message error for IDs outside its English table.
+The implementation now shares the bounded table and buffer handling,
+and corrects separate English messages for IDs previously grouped
+together. The Windows reference independently returned error 317 for
+128 seeded unknown message IDs in the initial Unicode probe.
+
+The matched executable compares 15 known codes and 128 seeded unknown
+IDs for each API. Use `py -3.10 tests/m14/actctx_query_native.py --probe
+format-message --revision stage13iso` for the older installed build
+and use `stage13fmt` for the new build. The native tests are in
+progress. Assembly binding, broader Windows application compatibility
+and storage coverage remain open. Audit coverage is still 0 of 8
+areas complete. The M14 roadmap records 10 of 17 stages (59%).
+[Microsoft formatter contract](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-formatmessagew)
