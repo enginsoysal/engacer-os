@@ -2701,3 +2701,22 @@ Guest binding of this export is still pending. The WinUSB critical
 region and WDF/USBD contracts remain open. M14 roadmap progress
 remains 10 of 17 (59%).
 [Windows RtlCompareMemory contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlcomparememory)
+
+
+### Round 108 - native verification of driver memory comparison
+
+Built stage13compare in a clean detached checkout from 62972e90.
+Installed the image in 128 MiB QEMU and booted twice without the
+installer. The synthetic x64 driver imported RtlCompareMemory through
+ntoskrnl and called it during actual buffered I/O. It verified every
+possible first mismatch offset in a 32-byte buffer, full equality
+and a zero-length comparison. The buffer contents derive from the
+randomized caller input. Worker mutex, cancellation and remove-lock
+regressions passed. The original WinUSB image still failed before
+DriverEntry at KeLeaveCriticalRegion.
+
+Reproduce with native1.py --stage 13 --image-revision stage13compare
+--profile compact, then file_control1413_native.py --image-revision
+stage13compare --driver --reference-driver winusb. M14 roadmap
+progress remains 10 of 17 (59%).
+[Installed QEMU and WDM results](../../evidence/audit/stage13compare-wdm-native.json)
