@@ -2375,3 +2375,22 @@ check loaded a DLL built with the pinned compiler from a temporary
 source including wdm1413.h. Guest verification is pending. The
 remaining WinUSB imports and framework behavior remain open.
 [Microsoft fast mutex contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/fast-mutexes-and-guarded-mutexes)
+
+
+### Round 91 - fast mutex on an installed QEMU guest
+
+A clean build of 764f18a1 installed at 128 MiB and booted twice
+from disk with installer media removed. The x64 WDM fixture
+confirmed that the dispatch thread held the mutex while its worker
+started and that the worker observed the protected state after
+acquiring the mutex. The same run verified pending I/O, cancellation,
+and teardown with zero retained driver pages.
+
+The original WinUSB binary was rejected before DriverEntry at
+ntoskrnl.exe!KeLeaveCriticalRegion. Its execution and hardware
+operation remain unverified.
+
+Reproduce with native1.py --stage 13 --image-revision stage13mutex
+--profile compact, followed by file_control1413_native.py
+--image-revision stage13mutex --driver --reference-driver winusb.
+[QEMU boot and WDM results](../../evidence/audit/stage13mutex-native-wdm.json)
