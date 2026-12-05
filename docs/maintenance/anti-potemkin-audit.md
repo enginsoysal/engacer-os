@@ -508,3 +508,11 @@ the test can distinguish console handling from missing SQL output.
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
+
+The inherited-pipe test ran the unchanged vendor image and received
+an ordinary end-of-stream with no SQL bytes. Both the child and launcher
+exited with code 0. The independent output oracle correctly failed the
+test and recorded the discrepancy. Redirecting the output alone does
+not resolve the compatibility gap. The next check isolates file reads
+and standard-stream writes around the original process.
+[Original SQLite inherited-pipe comparison](../../evidence/audit/original-sqldiff-native-pipe.json)
