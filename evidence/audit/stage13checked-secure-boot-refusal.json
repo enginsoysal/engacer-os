@@ -1,0 +1,18 @@
+{
+  "round": 73,
+  "iso_sha256": "089ebbac0dd430e67048f45c4f818cabb92bd7140c17f29e03ca8dbd1de8def5",
+  "usb_sha256": "97ac259411d8057a8e4fa9d38a591bde76e1ace567457b28215c63da49323951",
+  "shared_efi_partition_sha256": "7e08b172416a5a05d6e9ef5d8ccee9071e3e296cf3ae6aceaaa8d93c89fc1dc7",
+  "efi_sha256": "a4380b097d15ee4dfc3bd5876089826cdb3796cc388e5b74e575021260104a5e",
+  "pe_certificate_address_and_size": [
+    0,
+    0
+  ],
+  "vmware_secure_boot_events": [
+    "Unsigned.",
+    "Hash: 0 in db, 0 in dbx.",
+    "Image DENIED."
+  ],
+  "kernel_entry_observed": false,
+  "inventory_unchanged": true
+}

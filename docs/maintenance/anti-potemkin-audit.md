@@ -1973,3 +1973,20 @@ separate runs. Physical USB boot and Secure Boot remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 73 - stock Secure Boot refusal of the current candidate
+
+The exact stage13checked ISO passed VMware with Secure Boot off
+in round 71. A fresh copy of the same VMware starter with stock
+Secure Boot enabled reported Unsigned and Image DENIED. No kernel
+entry was observed and the prior VM inventory was unchanged.
+Independently comparing the ISO El Torito FAT image with the USB
+GPT EFI partition showed identical bytes. Their boot program has
+a zero PE certificate table. This is a confirmed qualification
+failure for stock VMware Secure Boot. The USB media was inspected
+but the VMware refusal was observed from ISO. A Dell Precision
+7520 boot, especially with Secure Boot disabled, remains unverified.
+[Current ISO and USB inspection](../../evidence/audit/stage13checked-secure-boot-refusal.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
