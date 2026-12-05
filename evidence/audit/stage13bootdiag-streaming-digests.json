@@ -1,0 +1,34 @@
+{
+  "round": 77,
+  "loader_sha256": "3c49be0995d354cad0465072af67746054b849d62eb7274b0cb2fc19c128c149",
+  "kernel_sha256": "80f122050bc78037c85c6b2cce770f7440777c31151c03f0347e045923138ec4",
+  "init_sha256": "44f941e862c5dff7755434abb369852de4747597f50fbfc99fe8eb1d1decced0",
+  "unsigned": true,
+  "runs": [
+    {
+      "case": "valid",
+      "guest_exit": null,
+      "trace": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000000 SetupMode=0x0000000000000001",
+        "LOADER_PAYLOAD_SHA256_OK",
+        "ENGINE_OS_KERNEL_ENTRY build=eda4e55f59dcd0e9f144616d88061fd6"
+      ]
+    },
+    {
+      "case": "kernel",
+      "guest_exit": 69,
+      "trace": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000000 SetupMode=0x0000000000000001",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    },
+    {
+      "case": "init",
+      "guest_exit": 69,
+      "trace": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000000 SetupMode=0x0000000000000001",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    }
+  ]
+}

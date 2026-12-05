@@ -6,7 +6,7 @@ unsigned engine_payload_trust_digest(efi_system_table *system,const uint8_t kern
     if(EFI_ERROR(rt->get_variable((uint16_t*)u"SecureBoot",&global,0,&size,&secure))||size!=1||secure>1)return 1;size=1;if(EFI_ERROR(rt->get_variable((uint16_t*)u"SetupMode",&global,0,&size,&setup))||size!=1||setup>1)return 1;
     serial_text("ENGINE_TRUST_POLICY SecureBoot=");serial_hex(secure);serial_text(" SetupMode=");serial_hex(setup);serial_text("\n");if(secure&&setup)return 1;
     uint8_t hash[32];if(memcmp(kernel_hash,trusted_kernel_sha256,32))return 1;engine_sha256(init,init_size,hash);if(memcmp(hash,trusted_init_sha256,32))return 1;
-    serial_text("SIGNED_LOADER_PAYLOAD_SHA256_OK\n");return 0;
+    serial_text("LOADER_PAYLOAD_SHA256_OK\n");return 0;
 }
 
 unsigned engine_payload_trust(efi_system_table *system,const void *kernel,size_t kernel_size,const void *init,size_t init_size){

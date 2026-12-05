@@ -2068,3 +2068,28 @@ changed in this round.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 77 - streaming verification with actual M14.13 payloads
+
+The streaming verifier booted the exact round 74 kernel and init in
+QEMU with Secure Boot off and OVMF in Setup Mode. Flipping the last
+byte of either file independently caused loader exit 69 and no kernel
+entry. The same EFI verifier was used in all three cases. Its
+embedded SHA-256 values were generated from the unmodified files.
+The old success message called this a signed loader even when the
+test image was unsigned. The runtime and historical test now use
+LOADER_PAYLOAD_SHA256_OK and check firmware policy separately.
+
+Reproduce by compiling and linking the round 76 streaming loader
+with the normal Stage 13 live defines from tools/build/m2.py, plus
+ENGINE_SECURE_PAYLOAD. Generate payload-digests.h from the actual
+live KERNEL.ELF and INIT.BIN, package the verifier and those payloads
+onto a USB IMG, and repeat with the final byte of each input flipped
+individually. Use pinned secure OVMF code, disposable Setup Mode
+variables and QEMU xHCI. Require kernel entry only for the original
+bytes. Enrollment, verified signed installation and physical Secure
+Boot remain open.
+[Observed digests and traces](../../evidence/audit/stage13bootdiag-streaming-digests.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
