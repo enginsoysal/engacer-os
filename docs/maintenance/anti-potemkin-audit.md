@@ -1823,3 +1823,34 @@ or cross-process scheduling workload.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 65 - successful print queries omit job metadata
+
+Classification: partial implementation, medium severity.
+user/windows8/print1413.inc:35 drops the supplied document title when
+starting a native job. Lines 74-78 return successful JOB_INFO_1 with
+the ID and status populated and all other fields zero. The print
+probe at tests/m14/print1413_probe.c:74 exercises ID and state, so its
+passing result cannot establish broader JOB_INFO_1 compatibility.
+The real IPPS submission and status operations remain valid within
+their documented scope.
+
+A standalone host test compiled the production StartDocPrinterW and
+GetJobW bodies with their support routines. A controlled backend
+returned job ID 5 and IPP state 9. StartDocPrinterW returned 5 but
+passed a null pointer and zero length for the metadata despite a
+nonempty document title. GetJobW succeeded and returned ID 5 and
+status 0x1080 with null document, datatype and printer fields.
+Reproduce by extracting from the first typedef in print1413.inc
+through the line before f_SetJobW, providing a print_call1413 stub
+that captures START and returns state 9 on RESULT, and calling
+StartDocPrinterW with the title Audit and datatype RAW followed by
+GetJobW level 1 with a full-size output buffer.
+
+Remediation: carry real job metadata across the spool interface and
+pack the supported JOB_INFO_1 fields and strings into the caller's
+buffer with the correct size negotiation. Add tests for two titles
+and a short buffer using an actual owned printer endpoint.
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
