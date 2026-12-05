@@ -2635,3 +2635,29 @@ through both removal and reinstall remains pending. In this run B
 was restarted between removal and reinstall. M14 roadmap progress
 remains 10 of 17 (59%).
 [Live-peer reinstall checkpoint results](../../evidence/audit/stage13retire-live-reinstall-checkpoint.json)
+
+
+### Round 105 - continuous GPU peer across removal and reinstall
+
+The full observer again opened the MSI chooser but failed to select
+its row. A separate run reused the verified installed disk from
+round 104 and exercised both maintenance operations in one boot.
+Started B's GPU service, removed A, then closed Windows Apps via
+the native window close control and reopened it through Start.
+The fresh Windows Apps window selected the bundled original 7-Zip
+MSI. Installed A via controls 12001 and 12003 and compared the
+generation record and SHA-256 of the installed 7z.dll. B retained
+the same process and GPU handle across both operations, verified
+its pixels, and released all GPU contexts when stopped.
+
+Reproduce from the completed round 104 disk with stage13retire,
+QEMU VirGL and 128 MiB. Start B through its service-start fixture,
+remove A through Installed apps, reopen Windows Apps, reinstall
+using the default package, and stop B with its service-stop fixture.
+Use input-queue consumption rather than waiting for all CPUs to halt
+while B is active. The report identifies the exact cloned source.
+This is a continuous remove/reinstall check from an installed
+checkpoint. A full cold-start observer using the chooser remains
+unverified, as does original privileged driver execution.
+M14 roadmap progress remains 10 of 17 (59%).
+[Continuous peer results](../../evidence/audit/stage13retire-continuous-peer-reinstall.json)

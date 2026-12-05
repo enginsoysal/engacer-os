@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "iso_sha256": "7542922ef6bfff0b25734778c1b7f8fb85c3ddf40f1666aa766148e76fc863d1",
+  "build_id": "9485eb6c2f89ee95cbe657010f70d7b8",
+  "source_disk_sha256": "f2daee9d1cc89872daf86dd89305ef140d93087fc76d77723e80f75558ea51ff",
+  "source_fixture": "6434affd84db4e7c99d2b5cbc026e4c8",
+  "generations": [
+    2,
+    3
+  ],
+  "retained_context": [
+    [
+      9,
+      5388632065
+    ]
+  ],
+  "dll_sha256": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e",
+  "peer_start": "Mapped original image: service-start.exe bytes=90112 source-fnv32=3986301091\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=90112 source-fnv32=3986301091\nRunning the original Windows executable in a protected process.\n\nM1411_BACKGROUND_SERVICE_STARTED\n",
+  "peer_stop": "Mapped original image: service-stop.exe bytes=90112 source-fnv32=3986301091\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_BACKGROUND_SERVICE_STOPPED\n",
+  "removal": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=749568 source-fnv32=1513134346\nRunning the native Engacer MSI service in a protected process.\n\n",
+  "install": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=749568 source-fnv32=1513134346\nRunning the native Engacer MSI service in a protected process.\n\nMSI verification thread cycles: 3362842895\n"
+}
