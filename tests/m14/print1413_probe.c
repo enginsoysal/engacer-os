@@ -30,8 +30,11 @@ static unsigned end_cancelled(void *printer){
 }
 #endif
 
-#ifdef PRINT1413_SUBMIT
+#if defined(PRINT1413_SUBMIT) || defined(PRINT1413_OBSERVE_SPOOL)
 #include "sample1413.inc"
+#endif
+#ifdef PRINT1413_OBSERVE_SPOOL
+__declspec(dllimport) void Sleep(unsigned);
 #endif
 void entry(void){
     H printer=0;
@@ -79,6 +82,13 @@ void entry(void){
     if(!GetJobW(printer,last,1,info,sizeof(info),&needed)||info[0]!=last||
        (uint32_t)info[7]!=0x1080)ExitProcess(108);
 #endif
+#elif defined(PRINT1413_OBSERVE_SPOOL)
+    if(!WritePrinter(printer,sample1413,sizeof(sample1413),&written)||written!=sizeof(sample1413))ExitProcess(99);
+    static const char staged[]="M1413_PRINT_SPOOL_STAGED\n";
+    if(!WriteFile(GetStdHandle((unsigned)-11),staged,sizeof(staged)-1,&written,0)
+       ||written!=sizeof(staged)-1)ExitProcess(112);
+    Sleep(3000);
+    if(!AbortPrinter(printer))ExitProcess(113);
 #else
     if(!WritePrinter(printer,"%PDF-1.4",8,&written)||written!=8)ExitProcess(99);
 #endif

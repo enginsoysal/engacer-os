@@ -19,7 +19,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--submit", action="store_true", help="Send the fixture PDF to an owned loopback IPPS printer")
 parser.add_argument("--prepared", type=Path, help="Reuse a stopped owned fixture disk from this test")
 parser.add_argument("--job-control", action="store_true", help="Query and delete submitted jobs")
-parser.add_argument("--image-revision", choices=("stage13device", "stage13devipps", "stage13cancelip"),
+parser.add_argument("--image-revision", choices=("stage13device", "stage13devipps", "stage13cancelip", "stage13audit"),
                     help="Run the probe on the device generation image or its IPPS test profile")
 parser.add_argument("--two-apps", action="store_true", help="Check isolated print jobs under 7-Zip and Notepad++")
 parser.add_argument("--cancel-active", action="store_true", help="Abort a pending IPPS transfer and print again")
@@ -33,17 +33,18 @@ if args.two_apps and not args.job_control:
     parser.error("--two-apps requires --submit --job-control")
 if args.job_control and not args.submit:
     parser.error("--job-control requires --submit")
-if args.image_revision == "stage13device" and args.submit:
+if args.image_revision in ("stage13device", "stage13audit") and args.submit:
     parser.error("--submit requires an image built with the loopback printer trust profile")
 submit = args.submit
 REVISION = args.image_revision or ("stage13devipps" if args.two_apps else "stage13job" if args.job_control else
                                    "stage13ipps" if submit else "stage13spool")
+observe_spool = REVISION == "stage13audit" and not submit
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + REVISION.upper()),
     ("m14stage7", "m14" + REVISION),
 ))
 sys.meta_path.insert(0, replay7.ReplayLoader())
-from window144_native import ROOT, StoppedDisk, c, clone, f, library, t, task, ui
+from window144_native import ROOT, StoppedDisk, c, clone, f, library, output, t, task, ui
 sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
 
@@ -62,6 +63,8 @@ def build(out, pdf=None):
                          "AbortPrinter", "ClosePrinter"),
         "kernel32.dll": ("GetLastError", "GetStdHandle", "WriteFile", "ExitProcess"),
     }
+    if observe_spool:
+        exports["kernel32.dll"] += ("Sleep",)
     if args.job_control:
         exports["winspool.drv"] += ("GetJobW", "SetJobW")
     if args.cancel_active:
@@ -76,11 +79,11 @@ def build(out, pdf=None):
     obj = out / "print1413.obj"
     exe = out / "print1413.exe"
     flags = []
-    if submit:
+    if submit or observe_spool:
         literal = ",".join(str(byte) for byte in (sample_pdf() if pdf is None else pdf))
         (out / "sample1413.inc").write_text("static const unsigned char sample1413[]={" + literal + "};\n",
                                          encoding="ascii")
-        flags = ["-DPRINT1413_SUBMIT", "-I", out]
+        flags = ["-DPRINT1413_SUBMIT" if submit else "-DPRINT1413_OBSERVE_SPOOL", "-I", out]
     if args.job_control:
         flags.append("-DPRINT1413_JOB_CONTROL")
     if args.cancel_active:
@@ -142,7 +145,8 @@ def run_test(stage, out):
         fixture = build(out, pdf_a)
         second_fixture = build(out / "notepad", pdf_b)
     else:
-        fixture = build(out)
+        spool_payload = secrets.token_bytes(8193) if observe_spool else None
+        fixture = build(out, spool_payload)
         second_fixture = None
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
@@ -175,6 +179,7 @@ def run_test(stage, out):
         return guest
 
     def desktop(guest):
+        guest.wait("M7_DESKTOP_READY build=" + baseline["build_id"])
         pointer = ui.Pointer(guest)
         pointer.drain()
         c.key(guest, "esc")
@@ -331,6 +336,24 @@ def run_test(stage, out):
         write_result(out, report)
         print(json.dumps(report, indent=2))
         return
+    observed_spool = {}
+    def inspect_spool(guest):
+        if observed_spool or "M1413_PRINT_SPOOL_STAGED" not in output(guest):
+            return
+        layout = struct.Struct("<18Q6I1024s")
+        address, size = ui.symbol("print_jobs1413", installed=True)
+        require(size % layout.size == 0, "Unexpected kernel spool layout")
+        slots = [slot for slot in layout.iter_unpack(ui.memory(guest, address, size)) if slot[0]]
+        require(len(slots) == 1, "The probe should be the sole spool owner")
+        job = slots[0]
+        pages = [page for page in job[2:18] if page]
+        require(job[18] == len(spool_payload) and len(pages) == 3, "The staging size or page count differs")
+        staged = b"".join(ui.memory(guest, page, min(4096, len(spool_payload)-4096*index))
+                          for index, page in enumerate(pages))
+        require(staged == spool_payload, "The actual kernel spool bytes differ")
+        observed_spool.update(staged_sha256=hashlib.sha256(staged).hexdigest(),
+                              staged_bytes=len(staged), staged_pages=len(pages))
+
     interrupted = [] if args.cancel_active else None
     endpoint = (printer(ROOT / "build/m14-native/stage13ipps/fixture", out, control, interrupted=interrupted)
                 if submit else nullcontext([]))
@@ -342,11 +365,17 @@ def run_test(stage, out):
         baseline_pages = f.stats(guest)[0]
         marker = len(guest.log())
         try:
-            text = task(guest, pointer, 12100)
+            text = task(guest, pointer, 12100, observe=inspect_spool if observe_spool else None)
         finally:
             (out / "serial.log").write_text(guest.log()[marker:], encoding="utf-8")
         expected = "M1413_PRINT_SUBMITTED_PASS" if submit else "M1413_PRINT_SPOOL_PASS"
         require(expected in text, text)
+        if observe_spool:
+            require(observed_spool, "The staged buffer was never independently observed")
+            for symbol in ("print_jobs1413", "current_transfer"):
+                address, size = ui.symbol(symbol, installed=True)
+                require(ui.memory(guest, address, size) == bytes(size), f"Unreleased {symbol}")
+            observed_spool["kernel_slots_and_transfer_clear_after_abort_and_close"] = True
         retained_pages = f.stats(guest)[0] - baseline_pages
         require(retained_pages == 0, 'The print operation retained additional pages')
         (out / "caller-output.txt").write_text(text, encoding="utf-8")
@@ -355,6 +384,8 @@ def run_test(stage, out):
                   scope="Winspool staging, quota, abort, stale handle and teardown",
                   rejected_cleartext_queue=True, rejected_non_pdf=True, print_submitted=submit,
                   retained_pages=retained_pages)
+    if observe_spool:
+        report["independent_spool_observation"] = observed_spool
     if submit:
         require(len(jobs) == (2 if args.job_control else 1), jobs)
         require(all(job["tls"] == "TLSv1.2" for job in jobs), jobs)
