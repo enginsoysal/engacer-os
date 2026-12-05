@@ -106,6 +106,8 @@ static int iocp_close1411(HANDLE);
 #endif
 static int MS f_CloseHandle(HANDLE handle){
 #ifdef ENGINE_M14
+ int console=console_output_handle(handle,1);
+ if(console){if(console<0)last8(6);return console>0;}
  int token=token_close1411(handle);
  if(token){if(token<0)last8(6);return token>0;}
  if(iocp_handle1411(handle))return iocp_close1411(handle);

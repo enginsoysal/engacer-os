@@ -2,6 +2,7 @@
 #include <engine/winmap146.h>
 static uint32_t error8;
 static unsigned global_contains146(const void*);
+static void last8(unsigned);
 static void cleanup_thread144(void);
 #ifdef ENGINE_M14
 static void wgl_thread_exit1413(void);
@@ -15,9 +16,44 @@ static unsigned guard_address144(void*);
 static unsigned guard_address145(void*);
 static unsigned argc8,console_mode8[3]={7,3,3};
 static uint64_t console_base1411,console_generation1411;
+#ifdef ENGINE_M14
+#define CONSOLE_OUTPUT_TAG UINT64_C(0x434e000000000000)
+static struct {HANDLE handle;uint64_t base;} console_outputs[16];
+static unsigned console_output_serial;
+static lock142 console_output_lock;
+
+static HANDLE console_output_open(unsigned access,unsigned creation,unsigned inherit){
+ if(access!=0x40000000u||creation!=3||inherit){last8(50);return UINT64_MAX;}
+ lock_enter142(&console_output_lock);
+ uint64_t base=__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE);
+ if(base==UINT64_MAX){lock_leave142(&console_output_lock);last8(6);return UINT64_MAX;}
+ for(unsigned i=0;i<16;++i){
+  if(console_outputs[i].handle&&console_outputs[i].base==base)continue;
+  if(console_output_serial==UINT32_MAX)break;
+  HANDLE handle=CONSOLE_OUTPUT_TAG|((uint64_t)++console_output_serial<<4)|i;
+  console_outputs[i].handle=handle;console_outputs[i].base=base;
+  lock_leave142(&console_output_lock);return handle;
+ }
+ lock_leave142(&console_output_lock);last8(8);return UINT64_MAX;
+}
+
+static int console_output_handle(HANDLE handle,unsigned close){
+ if((handle&UINT64_C(0xffff000000000000))!=CONSOLE_OUTPUT_TAG)return 0;
+ unsigned index=(unsigned)handle&15u;
+ lock_enter142(&console_output_lock);
+ uint64_t base=__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE);
+ int live=base!=UINT64_MAX&&console_outputs[index].handle==handle&&console_outputs[index].base==base;
+ if(live&&close)console_outputs[index].handle=0;
+ lock_leave142(&console_output_lock);return live?1:-1;
+}
+#endif
 static int console_slot1411(HANDLE handle){
  uint64_t base=__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE);
- return base!=UINT64_MAX&&handle>base&&handle-base<=3?(int)(handle-base-1):-1;
+ if(base!=UINT64_MAX&&handle>base&&handle-base<=3)return (int)(handle-base-1);
+#ifdef ENGINE_M14
+ if(console_output_handle(handle,0)>0)return 1;
+#endif
+ return -1;
 }
 static unsigned app_type8,exit_count8;static uint64_t exit_callbacks8[64],matherr8;
 static uint32_t fmode8,commode8;static char **initenv8;
@@ -530,6 +566,9 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  }
  if(access&~0xe00301a0u||share&~7u){last8(87);return UINT64_MAX;}
 #ifdef ENGINE_M14
+ char device[8];
+ if(name&&utf16_to8(name,device,sizeof(device))>=0&&!case8(device,"CONOUT$"))
+  return console_output_open(access,creation,inherit);
  wpipe_named1411 pipe={.access=((access>>31)&1u)|((access>>29)&2u)};
  unsigned pipe_error=named_pipe_name1411(name,&pipe);
  if(pipe_error!=161){
