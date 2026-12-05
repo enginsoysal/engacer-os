@@ -516,3 +516,23 @@ test and recorded the discrepancy. Redirecting the output alone does
 not resolve the compatibility gap. The next check isolates file reads
 and standard-stream writes around the original process.
 [Original SQLite inherited-pipe comparison](../../evidence/audit/original-sqldiff-native-pipe.json)
+
+### SQLite I/O control
+
+On the same installed image, an owned child received both quoted
+database paths through the same CreateProcess route. It read both
+complete files through Win32 CreateFileW and ReadFile. Their independently
+calculated FNV results matched the host: `22c9b678` and `fb59a94c`.
+The child wrote one result through stdout and the other through stderr.
+Both arrived at the parent through the inherited pipe. This confirms
+that the input bytes and inherited streams work for direct Win32 I/O.
+The original sqldiff executable still produced no SQL, so the gap
+remains open in the original executable's runtime path. Reproduce the
+control with `py -3.10 tests/m14/original_sqldiff_audit.py --compare
+--capture-pipe --io-control`. The control is an owned fixture. The
+original vendor comparison remains separately recorded.
+
+[Native I/O control result](../../evidence/audit/original-sqldiff-native-io-control.json)
+
+Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
+progress remains 10 of 17 (59%).

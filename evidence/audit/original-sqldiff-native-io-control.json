@@ -1,0 +1,36 @@
+{
+  "build_id": "96ae636596364a2499e3026584b275af",
+  "iso_sha256": "55248518173bd53b2f16d625250f20183b1ec86d3df2c463e451b9e647cfa655",
+  "archive_sha3_256": "e171f3993a992edf076746926dd52b5e2ebfabaee38818e74987e1d8112ab987",
+  "original_sha256": "8e85cba911afcff723542468a27a2abba1f65b1616159085a05ffe8a74d37b84",
+  "scope": "Original x64 sqldiff with independent database inputs",
+  "original_file_bytes": 3471872,
+  "pe_mapped_bytes": 3506176,
+  "windows_exit": 0,
+  "windows_output": "DELETE FROM sample WHERE id=1;\nDELETE FROM sample WHERE id=3;\nDELETE FROM sample WHERE id=12;\nUPDATE sample SET value='8704cc2f9d4ce373' WHERE id=17;\nUPDATE sample SET value='18fa2ed0453598a1' WHERE id=18;\nUPDATE sample SET value='0f1ffa7bc25a1842' WHERE id=21;\nDELETE FROM sample WHERE id=23;\nDELETE FROM sample WHERE id=26;\nDELETE FROM sample WHERE id=27;\nUPDATE sample SET value='b2b7c46f58c63202' WHERE id=42;\nUPDATE sample SET value='6656866ba4a00544' WHERE id=47;\nUPDATE sample SET value='403a8a61fa5fbba3' WHERE id=52;\nUPDATE sample SET value='bca52ede33241ad0' WHERE id=53;\nDELETE FROM sample WHERE id=54;\nUPDATE sample SET value='abe1f33c36e75827' WHERE id=57;\nUPDATE sample SET value='9c1ee51d6cbd6a82' WHERE id=60;\nINSERT INTO sample(id,value) VALUES(65,'8a8afe3b90bc175d');\nINSERT INTO sample(id,value) VALUES(66,'0714f9e61ae91674');\nINSERT INTO sample(id,value) VALUES(67,'7770045022b71736');\nINSERT INTO sample(id,value) VALUES(68,'2e1a21070d2e5e48');\nINSERT INTO sample(id,value) VALUES(69,'c119792d4580361d');\nINSERT INTO sample(id,value) VALUES(70,'2659ef7fd2a542e8');\nINSERT INTO sample(id,value) VALUES(71,'0c75dce5d4c51912');\n",
+  "observed_original": false,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: sqldiff-launcher.exe bytes=20480 source-fnv32=4066287500\nRunning the original Windows executable in a protected process.\n\nMapped original image: sqldiff-launcher.exe bytes=20480 source-fnv32=4066287500\nRunning the original Windows executable in a protected process.\n\nSQLDIFF_IO 22c9b678\nSQLDIFF_IO fb59a94c\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "matched_missing_arguments": false,
+  "io_control": true,
+  "expected_hashes": [
+    "22c9b678",
+    "fb59a94c"
+  ],
+  "observed_hashes": [
+    "22c9b678",
+    "fb59a94c"
+  ],
+  "passed": true
+}
