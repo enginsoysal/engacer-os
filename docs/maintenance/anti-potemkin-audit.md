@@ -2554,3 +2554,22 @@ private_services1412_native.py --gpu --image-revision stage13retire
 past maintenance admission and original WinUSB remain open.
 M14 roadmap progress remains 10 of 17 (59%).
 [Active service removal results](../../evidence/audit/stage13retire-active-service-removal.json)
+
+
+### Round 101 - live-peer reinstall acceptance remains open
+
+Extended the A/B guest observer with --reinstall-with-live-gpu-peer.
+It requires the original MSI review, App A's durable generation at
+each lifecycle boundary, the original DLL digest after reinstall and
+the same App B GPU context throughout. It has a separate report path
+from the verified active-removal test.
+
+Two runs reached confirmed App A removal with App B still active
+but failed the observer's input synchronization during the original
+MSI chooser. The default observer waited for all guest CPUs to halt
+despite the live service. The experimental flow now waits on input
+queue consumption during the picker. A subsequent run timed out
+earlier, while starting the second private service, after its child
+process had been created. None of these runs proves reinstall.
+The new mode passed Python syntax validation. M14 roadmap progress
+remains 10 of 17 (59%).

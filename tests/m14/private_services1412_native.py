@@ -23,7 +23,11 @@ mode.add_argument("--gpu", action="store_true", help="Verify independent VirGL r
 parser.add_argument("--audio-contention", action="store_true", help="Exercise exclusive HDA ownership across two AppIds")
 parser.add_argument("--remove-active-gpu-service", action="store_true",
                     help="Verify removal is blocked until app A's service stops")
+parser.add_argument("--reinstall-with-live-gpu-peer", action="store_true",
+                    help="Reinstall A while B retains its GPU context")
 args = parser.parse_args()
+if args.reinstall_with_live_gpu_peer and not args.remove_active_gpu_service:
+    parser.error("--reinstall-with-live-gpu-peer requires --remove-active-gpu-service")
 if args.remove_active_gpu_service and not args.gpu:
     parser.error("--remove-active-gpu-service requires --gpu")
 if args.audio_contention and not args.audio:
@@ -93,7 +97,8 @@ def audio_result(path, expected, contention=False):
 
 def main():
     stage = ROOT / "build/m14-native" / revision
-    out = stage / ("private-services-gpu-active-removal" if args.remove_active_gpu_service else
+    out = stage / ("private-services-gpu-reinstall" if args.reinstall_with_live_gpu_peer else
+                   "private-services-gpu-active-removal" if args.remove_active_gpu_service else
                    "private-services-contention" if args.audio_contention else
                    "private-services-audio" if args.audio else
                    "private-services-gpu" if args.gpu else "private-services")
@@ -155,13 +160,13 @@ def main():
         t.launch(guest, pointer, "windows apps", 19)
         return pointer
 
-    def select(guest, pointer, path):
+    def select(guest, pointer, path, settle=True):
         row = f.entries(guest)[path]["index"]
         for _ in range(128):
             if any(control[5] == 55000 + row for control in f.controls(guest)):
-                pointer.desktop(55000 + row, True)
+                pointer.desktop(55000 + row, True, settle=settle)
                 return
-            pointer.desktop(54023, True)
+            pointer.desktop(54023, True, settle=settle)
         raise AssertionError("Picker path missing: " + path)
 
     def action(guest, pointer, control, expected_exit=0, timeout=300):
@@ -236,6 +241,29 @@ def main():
             time.sleep(.025)
         raise TimeoutError("Guest did not consume its queued input")
 
+    def review_installer(guest, pointer, path):
+        pointer.desktop(12013, True, settle=False)
+        if not (c.flag(guest, "picker12") == 9):
+            raise AssertionError('Acceptance check failed: c.flag(guest, "picker12") == 9')
+        pointer.desktop(54019, True, settle=False)
+        def send_key(*keys):
+            guest.qmp("send-key", {"keys": [{"type": "qcode", "data": key} for key in keys], "hold-time": 40})
+            time.sleep(.16)
+            pointer.drain()
+
+        send_key("ctrl", "a")
+        for character in "/Users/Owner/Downloads":
+            if character.isupper():
+                send_key("shift", character.lower())
+            else:
+                send_key("slash" if character == "/" else character)
+        send_key("ret")
+        pointer.drain()
+        select(guest, pointer, path, settle=False)
+        pointer.desktop(54011, True, settle=False)
+        if not ("M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)):
+            raise AssertionError('Acceptance check failed: "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)')
+
     def gpu_contexts(guest):
         address = ui.symbol("gpu1413_contexts", 32, True)[0]
         raw = ui.memory(guest, address, 32)
@@ -253,18 +281,7 @@ def main():
         action(guest, pointer, 12003, timeout=600)
         if not (product + "/product.bin" in f.entries(guest)):
             raise AssertionError('Acceptance check failed: product + "/product.bin" in f.entries(guest)')
-        pointer.desktop(12013, True)
-        if not (c.flag(guest, "picker12") == 9):
-            raise AssertionError('Acceptance check failed: c.flag(guest, "picker12") == 9')
-        pointer.desktop(54019, True)
-        c.key(guest, "ctrl", "a")
-        c.type_text(guest, "/Users/Owner/Downloads")
-        c.key(guest, "ret")
-        pointer.drain()
-        select(guest, pointer, download)
-        pointer.desktop(54011, True)
-        if not ("M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)):
-            raise AssertionError('Acceptance check failed: "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)')
+        review_installer(guest, pointer, download)
         pointer.desktop(12001, True)
         action(guest, pointer, 12003, timeout=600)
         if not (second + "/product.bin" in f.entries(guest)):
@@ -391,6 +408,10 @@ def main():
                     if len(both) != 2 or before_removal[0] not in both:
                         raise AssertionError(both)
                     removed_context = next(context for context in both if context != before_removal[0])
+                    generation_record = "/Data/Windows/InstallGenerations/" + product.rsplit("/", 1)[1]
+                    original_generation, = struct.unpack("<Q", ui.s.s.document(disk, generation_record, 8))
+                    if not original_generation:
+                        raise AssertionError("App A has no persistent installation generation")
                     choose_product(guest, pointer, product)
                     pointer.desktop(12002, True)
                     marker = len(guest.log())
@@ -411,6 +432,22 @@ def main():
                 after_removal = gpu_contexts(guest)
                 if after_removal != before_removal:
                     raise AssertionError(f"GPU owners before/after removal: retained={before_removal}, observed={after_removal}")
+            if args.reinstall_with_live_gpu_peer:
+                removed_generation, = struct.unpack("<Q", ui.s.s.document(disk, generation_record, 8))
+                if removed_generation != original_generation:
+                    raise AssertionError((original_generation, removed_generation))
+                review_installer(guest, pointer, "/Users/Owner/Downloads/7z2606-x64.msi")
+                pointer.desktop(12001, True, settle=False)
+                action(guest, pointer, 12003, timeout=600)
+                if product + "/product.bin" not in f.entries(guest):
+                    raise AssertionError("App A did not reinstall")
+                reinstalled_generation, = struct.unpack("<Q", ui.s.s.document(disk, generation_record, 8))
+                if reinstalled_generation != original_generation + 1 or gpu_contexts(guest) != before_removal:
+                    raise AssertionError((original_generation, reinstalled_generation, gpu_contexts(guest)))
+                reinstalled_dll = ui.s.s.document(disk, damaged_dll, 8 * 1024**2)
+                if hashlib.sha256(reinstalled_dll).hexdigest() != expected_dll:
+                    raise AssertionError("App A reinstallation produced an unexpected DLL")
+                pair["app_a_installation_generations"] = [original_generation, removed_generation, reinstalled_generation]
             pair["app_b_service_still_running_after_removal"] = run_background_service(
                 guest, pointer, second, "stop")
             if args.gpu and gpu_contexts(guest):
@@ -459,6 +496,8 @@ def main():
     if args.remove_active_gpu_service:
         report["virgl"]["app_a_owner_handle_pair_before_stop"] = removed_context
         report["virgl"]["active_app_a_removal_refused"] = True
+    if args.reinstall_with_live_gpu_peer:
+        report["virgl"]["second_context_survived_first_reinstall"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
