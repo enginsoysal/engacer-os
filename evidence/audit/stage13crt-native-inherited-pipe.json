@@ -1,0 +1,63 @@
+{
+  "round": 55,
+  "payload_hex": "00ff80115d",
+  "negative_change": "Child expected 01 instead of 00 at offset zero, with the input unmodified",
+  "positive": {
+    "build_id": "81614773085689a5bdb09a1642bd4530",
+    "iso_sha256": "c606874ab127e4cb0091ecbb658d44508532a63188c92e03c28b48fc221eaab8",
+    "executable": "crtparent.exe",
+    "dataset_seed": null,
+    "archive_sha3_256": null,
+    "original_sha256": "44ef27f65b1464d36109d5e72d87eafbe7ee34b5029acacba7dc36775e48e24d",
+    "scope": "Ordinary product picker, native CRT redirected stdin and EOF",
+    "original_file_bytes": 4096,
+    "pe_mapped_bytes": 20480,
+    "windows_exit": 0,
+    "windows_output": "CRT_PIPE_BYTES_AND_EOF_OK\n",
+    "observed_original": true,
+    "native_state": 2,
+    "native_exit": 0,
+    "native_message": "",
+    "native_output": "Mapped original image: crtparent.exe bytes=20480 source-fnv32=3946620044\nRunning the original Windows executable in a protected process.\n\nMapped original image: crtpipe.exe bytes=20480 source-fnv32=3627163196\nRunning the original Windows executable in a protected process.\n\nCRT_PIPE_BYTES_AND_EOF_OK\n",
+    "trace": [
+      "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+      "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009",
+      "M8_PROGRESS percent=0x0000000000000000 ",
+      "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000",
+      "M8_PROGRESS percent=0x0000000000000000 ",
+      "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+      "M8_JOB_DONE code=0x0000000000000000"
+    ],
+    "matched_missing_arguments": true,
+    "passed": true
+  },
+  "negative": {
+    "build_id": "81614773085689a5bdb09a1642bd4530",
+    "iso_sha256": "c606874ab127e4cb0091ecbb658d44508532a63188c92e03c28b48fc221eaab8",
+    "executable": "crtparent.exe",
+    "dataset_seed": null,
+    "archive_sha3_256": null,
+    "original_sha256": "7357345fcfc639d56e501b37055aacbc43c0745593133ac996c93df80b10bd9a",
+    "scope": "Ordinary product picker, native CRT redirected stdin and EOF",
+    "original_file_bytes": 4096,
+    "pe_mapped_bytes": 20480,
+    "windows_exit": 20,
+    "windows_output": "",
+    "observed_original": true,
+    "native_state": 3,
+    "native_exit": 20,
+    "native_message": "",
+    "native_output": "Mapped original image: crtparent.exe bytes=20480 source-fnv32=406000651\nRunning the original Windows executable in a protected process.\n\nMapped original image: crtpipe.exe bytes=20480 source-fnv32=223058790\nRunning the original Windows executable in a protected process.\n\n",
+    "trace": [
+      "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+      "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009",
+      "M8_PROGRESS percent=0x0000000000000000 ",
+      "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000014",
+      "M8_PROGRESS percent=0x0000000000000000 ",
+      "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000014",
+      "M8_JOB_FAILED code=0x0000000000000014"
+    ],
+    "matched_missing_arguments": false,
+    "passed": false
+  }
+}

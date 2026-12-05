@@ -1654,3 +1654,21 @@ full stdio semantics and the original bzip2recover case remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 55 - inherited CRT stdin with a negative control
+
+The stage13crt QEMU guest and Windows both accepted the five-byte input
+and reported two EOF reads when the pipe was present at process
+startup. For reproduction, remove pipe creation and SetStdHandle from
+crtpipe_audit.c so the child reads inherited stdin. Use the existing
+launcher capture flow, CreatePipe on a second pipe, write the fixed
+payload, close its writer and pass the reader as startup.input.
+On Windows feed the exact child program the same bytes via subprocess
+stdin. Require the exact output marker and exit 0 from both. Changing
+the first expected byte in the child from 00 to 01 while leaving the
+pipe data untouched resulted in exit 20 and no success marker in both.
+
+The post-start SetStdHandle difference from round 54 remains open.
+[Positive and negative observations](../../evidence/audit/stage13crt-native-inherited-pipe.json)
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
