@@ -1672,3 +1672,19 @@ The post-start SetStdHandle difference from round 54 remains open.
 [Positive and negative observations](../../evidence/audit/stage13crt-native-inherited-pipe.json)
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 56 - separate CRT and Win32 standard handles
+
+The CRT records its descriptors at startup. Later Win32 SetStdHandle
+calls leave those descriptors in place. A clean stage13crt2 build
+installed and booted in QEMU twice after ISO removal. Repeating the
+round 54 and 55 probes against that exact ISO and Windows produced
+matching results for both scenarios. Changing the Win32 handle after
+startup did not redirect the established CRT stream (exit 20), whereas
+the inherited pipe case read all five bytes and got EOF twice (exit 0).
+Broader descriptor and CRT APIs, interactive console input, and the
+original bzip2recover case remain open.
+[QEMU and Windows results](../../evidence/audit/stage13crt2-standard-handle-parity.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

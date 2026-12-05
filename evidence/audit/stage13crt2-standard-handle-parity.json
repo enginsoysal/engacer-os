@@ -1,0 +1,106 @@
+{
+  "round": 56,
+  "source_commit": "ce936e38",
+  "boot": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.13",
+    "build_id": "85bf779227e96a9ea797ff46daddcfea",
+    "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "3cbf7740ba1e431a8969a564cf3a33f0",
+    "checks": [
+      "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent installer-media-free startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17567,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 28,
+        "after": 28,
+        "halted": 2
+      },
+      {
+        "before": 28,
+        "after": 28,
+        "halted": 2
+      },
+      {
+        "before": 28,
+        "after": 28,
+        "halted": 2
+      }
+    ]
+  },
+  "runs": {
+    "post_start": {
+      "build_id": "85bf779227e96a9ea797ff46daddcfea",
+      "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+      "executable": "crtpipe.exe",
+      "dataset_seed": null,
+      "archive_sha3_256": null,
+      "original_sha256": "29123cccc77c4b59a4b53209ca29d495c606ed021999b28164018a3b9ae51aeb",
+      "scope": "Ordinary product picker, native CRT redirected stdin and EOF",
+      "original_file_bytes": 3072,
+      "pe_mapped_bytes": 20480,
+      "windows_exit": 20,
+      "windows_output": "",
+      "observed_original": true,
+      "native_state": 3,
+      "native_exit": 20,
+      "native_message": "",
+      "native_output": "Mapped original image: crtpipe.exe bytes=20480 source-fnv32=3296561512\nRunning the original Windows executable in a protected process.\n\n",
+      "trace": [
+        "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+        "M8_PROGRESS percent=0x0000000000000000 ",
+        "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000014",
+        "M8_JOB_FAILED code=0x0000000000000014"
+      ],
+      "passed": true,
+      "matches_reference": true
+    },
+    "inherited": {
+      "build_id": "85bf779227e96a9ea797ff46daddcfea",
+      "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+      "executable": "crtparent.exe",
+      "dataset_seed": null,
+      "archive_sha3_256": null,
+      "original_sha256": "5b81339bdbe35ca29536769504cf20e0ae173e7c1a405dbcbae2cdfa77d8b9df",
+      "scope": "Ordinary product picker, native CRT redirected stdin and EOF",
+      "original_file_bytes": 4096,
+      "pe_mapped_bytes": 20480,
+      "windows_exit": 0,
+      "windows_output": "CRT_PIPE_BYTES_AND_EOF_OK\n",
+      "observed_original": true,
+      "native_state": 2,
+      "native_exit": 0,
+      "native_message": "",
+      "native_output": "Mapped original image: crtparent.exe bytes=20480 source-fnv32=2214133160\nRunning the original Windows executable in a protected process.\n\nMapped original image: crtpipe.exe bytes=20480 source-fnv32=2749357920\nRunning the original Windows executable in a protected process.\n\nCRT_PIPE_BYTES_AND_EOF_OK\n",
+      "trace": [
+        "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+        "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009",
+        "M8_PROGRESS percent=0x0000000000000000 ",
+        "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000",
+        "M8_PROGRESS percent=0x0000000000000000 ",
+        "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+        "M8_JOB_DONE code=0x0000000000000000"
+      ],
+      "passed": true,
+      "matches_reference": true
+    }
+  }
+}
