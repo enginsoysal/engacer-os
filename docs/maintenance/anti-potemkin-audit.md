@@ -2613,3 +2613,25 @@ pairs when a foreground Windows task times out.
 
 Python syntax validation passed. Live peer reinstall remains
 unverified. M14 roadmap progress remains 10 of 17 (59%).
+
+
+### Round 104 - live-peer reinstall from a stopped checkpoint
+
+Cloned the disk of the prior removal attempt after its VM stopped.
+On stage13retire, verified A was absent and B was installed, started
+B's GPU service again, reviewed the original 7-Zip MSI and installed
+A through Windows Apps. The original 7-Zip DLL digest matched, the
+generation increased by one and B retained the same GPU owner/handle.
+B verified pixels and stopped, with zero GPU contexts remaining.
+
+The picker probe found the original MSI already visible in Downloads
+on this disk. The observer now selects the visible row directly and
+only changes folders when the row is absent. To reproduce the
+checkpoint check, clone the owned disk identified in the report,
+start B in QEMU using the stage13retire VirGL setup, select the
+original MSI from Downloads and compare the durable generation and
+original DLL digest. A continuous run from initial installation
+through both removal and reinstall remains pending. In this run B
+was restarted between removal and reinstall. M14 roadmap progress
+remains 10 of 17 (59%).
+[Live-peer reinstall checkpoint results](../../evidence/audit/stage13retire-live-reinstall-checkpoint.json)

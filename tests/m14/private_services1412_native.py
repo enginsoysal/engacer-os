@@ -265,7 +265,8 @@ def main():
             c.key(guest, "ctrl", "a")
             c.type_text(guest, "/Users/Owner/Downloads")
             c.key(guest, "ret")
-        else:
+        elif not any(control[5] == 55000 + f.entries(guest)[path]["index"]
+                     for control in f.controls(guest)):
             pointer.desktop(54017, True, settle=False)  # Downloads
         select(guest, pointer, path, settle=False)
         pointer.desktop(54011, True, settle=False)
