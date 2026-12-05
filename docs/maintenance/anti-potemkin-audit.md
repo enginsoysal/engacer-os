@@ -1277,3 +1277,39 @@ These tests use synthetic Windows audio callers in real installed app
 environments. Original multimedia callers, physical audio and controller
 reset stay open. Audit coverage remains 0 of 8 areas signed off, and the
 M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 38 — WGL and two private GPU clients on the shared ISO
+
+On the exact `stage13audit` ISO from Round 33, a synthetic Windows x64
+app used WGL and OpenGL imports to write and read pixels on VirGL.
+The independent framebuffer capture contained an exact solid rectangle
+of 87,162 expected RGB pixels. The run covered two target resizes,
+scissor clipping and rejection, stale-context rejection and zero
+retained managed pages after process exit.
+
+In the separate two-AppId run, the private probes checked two distinct
+non-primary BGRA colors. The kernel reported simultaneous contexts
+with different owners and handles. The Notepad++ AppId retained the
+same owner/handle pair across 7-Zip removal, checked its rendered
+pixels before stopping, and reported success again after boot.
+Explicit stop removed the remaining GPU context. Independent
+stopped-disk readback confirmed the first ownership record was gone
+and the second app still had its exact private probe.
+
+The first observer timed out after stopping the simultaneous GPU
+services because pointer settling required a CPU idle indication.
+The retry checked whether the input queues had consumed the pointer
+events throughout the GPU scenario. The UI click path still waited
+for the expected repaint.
+
+Reproduce with `py -3.10 -O tests/m14/file_control1413_native.py
+--image-revision stage13audit --gpu --wgl` and
+`py -3.10 -O tests/m14/private_services1412_native.py
+--image-revision stage13audit --gpu`.
+[Same-ISO WGL and GPU ownership evidence](../../evidence/audit/stage13audit-exact-wgl-gpu-owners.json)
+
+These tests qualify the reported virtual rendering paths. Original
+OpenGL callers, wider compute and physical GPUs remain open. Audit
+coverage remains 0 of 8 areas signed off, and the M14 roadmap remains
+10 of 17 (59%).

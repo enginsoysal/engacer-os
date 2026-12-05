@@ -14,7 +14,7 @@ import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
 audio_revisions = ("stage13job", "stage13device", "stage13fsctl", "stage13audit")
-gpu_revisions = ("stage13gpuab", "stage13fsctl", "stage13buffer")
+gpu_revisions = ("stage13gpuab", "stage13fsctl", "stage13buffer", "stage13audit")
 parser.add_argument("--image-revision", default="stage12final",
                     choices=sorted({"stage12final", *audio_revisions, *gpu_revisions}))
 mode = parser.add_mutually_exclusive_group()
@@ -113,9 +113,10 @@ def main():
     provenance = json.loads((ROOT / "third_party/7zip/provenance.json").read_bytes())
     expected_dll = provenance["original_payload_sha256"]["_7z.dll"]
     volume_lib = library(("remove",))
+    colors = (0xff33966a, 0xffb54683) if revision == "stage13audit" else (0xffff0000, 0xff00ff00)
     if args.gpu:
-        notify_dll, notify_app = notification_probe(out / "red", gpu_color=0xffff0000)
-        _, second_probe = notification_probe(out / "green", gpu_color=0xff00ff00)
+        notify_dll, notify_app = notification_probe(out / "app-a", gpu_color=colors[0])
+        _, second_probe = notification_probe(out / "app-b", gpu_color=colors[1])
     else:
         notify_dll, notify_app = notification_probe(out, audio_owner=args.audio_contention)
         second_probe = notification_probe(out / "second")[1] if args.audio_contention else notify_app
@@ -141,6 +142,8 @@ def main():
     def desktop(guest):
         guest.wait("M7_DESKTOP_READY build=" + baseline["build_id"])
         pointer = ui.Pointer(guest)
+        if args.gpu:
+            pointer.drain = lambda: drain_edges(guest)
         pointer.drain()
         c.key(guest, "esc")
         t.close_all(guest, pointer)
@@ -383,10 +386,13 @@ def main():
             if not (not any(path == product or path.startswith(product + "/") for path in f.entries(guest))):
                 raise AssertionError('Acceptance check failed: not any(path == product or path.startswith(product + "/") for path in f.entries(guest))')
             if args.gpu:
-                if not (gpu_contexts(guest) == before_removal):
+                after_removal = gpu_contexts(guest)
+                if after_removal != before_removal:
                     raise AssertionError('Acceptance check failed: gpu_contexts(guest) == before_removal')
             pair["app_b_service_still_running_after_removal"] = run_background_service(
                 guest, pointer, second, "stop")
+            if args.gpu and gpu_contexts(guest):
+                raise AssertionError("A GPU context survived the second app's explicit stop")
         finally:
             pointer.drain = drain_idle
         if audio:
@@ -418,9 +424,12 @@ def main():
     if args.gpu:
         report["virgl"] = {
             "app_ids": {"7-Zip": product.rsplit("/", 1)[1], "Notepad++": second.rsplit("/", 1)[1]},
-            "expected_bgra": {"7-Zip": "0xffff0000", "Notepad++": "0xff00ff00"},
+            "expected_bgra": {"7-Zip": f"{colors[0]:#010x}", "Notepad++": f"{colors[1]:#010x}"},
             "notepad_fixture_sha256": hashlib.sha256(second_probe).hexdigest(),
             "simultaneous_process_contexts": len(concurrent),
+            "concurrent_owner_handle_pairs": concurrent,
+            "second_owner_handle_pair_before_first_removal": before_removal[0],
+            "second_owner_handle_pair_after_first_removal": after_removal[0],
             "second_context_survived_first_removal": True,
             "second_service_verified_pixels_before_stop_and_after_reboot": True,
             "gpu_contexts_retained": 0,
