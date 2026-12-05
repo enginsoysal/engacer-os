@@ -51,7 +51,7 @@ static int64_t MS f_CallWindowProcW(ui_proc144 proc,HANDLE window,unsigned messa
 #ifdef ENGINE_M14
 #include "subclass148.inc"
 #endif
-static int64_t MS f_SendMessageW(HANDLE handle,unsigned message,uint64_t wp,int64_t lp){
+static int64_t send_message144(HANDLE handle,unsigned message,uint64_t wp,int64_t lp,unsigned invalidate){
  lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);ui_proc144 proc=w?w->proc:0;unsigned thread=w?w->thread:0;lock_leave142(&ui_lock144);
  if(!proc){last8(1400);return 0;}if(thread!=tid142()){last8(50);return 0;}int64_t result;
 #ifdef ENGINE_M14
@@ -60,7 +60,11 @@ static int64_t MS f_SendMessageW(HANDLE handle,unsigned message,uint64_t wp,int6
 #else
  result=proc(handle,message,wp,lp);
 #endif
- paint_changed144(handle,message);return result;
+ if(invalidate)paint_changed144(handle,message);
+ return result;
+}
+static int64_t MS f_SendMessageW(HANDLE handle,unsigned message,uint64_t wp,int64_t lp){
+ return send_message144(handle,message,wp,lp,1);
 }
 static HANDLE MS f_CreateWindowExW(unsigned exstyle,const WCHAR*class_name,const WCHAR*name,unsigned style,int x,int y,int width,int height,HANDLE parent,HANDLE menu,HANDLE instance,void*parameter){
  lock_enter142(&ui_lock144);ui_class144*c=ui_class_lookup144(class_name);if(!c&&ui_builtin144(class_name))c=ui_class_lookup144(class_name);if(!c){lock_leave142(&ui_lock144);last8(1407);return 0;}

@@ -24,6 +24,7 @@ __declspec(dllimport) H CreateWindowExW(unsigned,const uint16_t *,const uint16_t
 __declspec(dllimport) int DestroyWindow(H);
 __declspec(dllimport) int GetClientRect(H,int *);
 __declspec(dllimport) int MoveWindow(H,int,int,int,int,int);
+__declspec(dllimport) int UpdateWindow(H);
 __declspec(dllimport) intptr_t DefWindowProcW(H,unsigned,H,intptr_t);
 __declspec(dllimport) void Sleep(unsigned);
 __declspec(dllimport) int SwapBuffers(H);
@@ -54,7 +55,9 @@ static void read_color(uint32_t color){
     for(unsigned i=0;i<16;++i)if(pixels[i]!=color)ExitProcess(82);
 }
 
+static unsigned paint_calls;
 static intptr_t render_window(H window,unsigned message,H param,intptr_t long_param){
+    if(message==0x000f)++paint_calls;
     return DefWindowProcW(window,message,param,long_param);
 }
 
@@ -64,7 +67,12 @@ static void present_color(void){
     const pixel_format format={.size=sizeof(format),.version=1,.flags=0x25,.color_bits=32};
     if(!RegisterClassW(&cls))ExitProcess(91);
     H window=CreateWindowExW(0,name,L"VirGL presentation",0x10cf0000,180,120,360,240,0,0,0,0);
-    H dc=window?GetDC(window):0;
+    if(!window||!UpdateWindow(window))ExitProcess(106);
+    unsigned paints=paint_calls;
+    if(!MoveWindow(window,180,120,350,230,0)||paint_calls!=paints||
+       !UpdateWindow(window)||paint_calls!=paints)ExitProcess(107);
+    if(!MoveWindow(window,180,120,360,240,1)||paint_calls!=paints+1)ExitProcess(108);
+    H dc=GetDC(window);
     int index=dc?ChoosePixelFormat(dc,&format):0;
     if(index!=2||!SetPixelFormat(dc,index,&format))ExitProcess(92);
     H context=wglCreateContext(dc);
