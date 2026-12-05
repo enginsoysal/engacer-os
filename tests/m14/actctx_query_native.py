@@ -11,7 +11,7 @@ import sys
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--revision", choices=("stage13iso", "stage13act"), default="stage13act")
+parser.add_argument("--revision", choices=("stage13iso",), default="stage13iso")
 revision = parser.parse_args().revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -50,12 +50,11 @@ def main():
         raise RuntimeError("The installed baseline belongs to another build")
     original = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
                 / baseline["owned_fixture"] / "owned.img")
-    work, disk, _ = clone(ui, original, "activation-context-false-success")
+    work, disk, _ = clone(ui, original, "activation-context-reference")
     exe = build(work)
     host_output = subprocess.check_output([exe], text=True, timeout=15)
     host = rows(host_output)
-    if len(host) != 5 or any(row[2:4] != (0, 122) or row[4] <= row[1] or row[5] != 0
-                             for row in host[1:4]):
+    if len(host) != 5 or [row[:2] for row in host] != [(2, 64), (6, 0), (6, 1), (6, 64), (6, 256)]:
         raise AssertionError(host)
 
     def launch(label):
@@ -87,8 +86,7 @@ def main():
     with launch("query-from-native-process") as guest:
         output = task(guest, windows_apps(guest), 12005)
     native = rows(output.replace("\r", ""))
-    expected = [(6, capacity, 0, 50, 0, 0) for capacity in (0, 1, 64, 256)]
-    passed = len(native) == 5 and native[0][0:3] == (2, 64, 1) and native[1:] == expected
+    passed = native == host
     report = dict(passed=passed, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),
                   columns=["info", "capacity", "success", "last_error", "used", "changed_bytes"],
