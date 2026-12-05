@@ -88,3 +88,24 @@ outside the test writes.
 Both release-tool checks and a native repair scenario now have scoped
 positive and negative evidence. Full audit coverage is 0 of 8 areas.
 M14 roadmap progress remains 10 of 17 stages marked complete (59%).
+
+## Round 4 — Public M14.12 revision 3 artifact identity
+
+Downloaded all 11 named release assets from GitHub and verified byte size
+and SHA-256 against the GitHub API. The ten entries in the release checksum
+file matched the downloaded bytes. The ISO matched the build manifest
+and the ISO carried inside the VMware ZIP. The release tag resolved to
+the manifest commit. All 876 manifest source hashes matched that commit's
+Git blobs. The six public test reports matched the build ID and every
+supplied ISO or starter digest matched the corresponding download.
+
+The repository README still labelled revision 2 as current. It now links
+to revision 3 and the matching evidence. The public milestone returned
+a direct revision 3 release link. The static homepage response contained
+release data, but its final rendered download controls were outside
+this readback. The run did not independently repeat all six guest tests.
+
+[Independent artifact readback](../../evidence/M14/12/development/public-r3-independent-identity-audit.json)
+
+End-to-end audit coverage remains 0 of 8 areas. M14 roadmap progress
+remains 10 of 17 stages marked complete (59%).
