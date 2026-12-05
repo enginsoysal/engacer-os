@@ -162,7 +162,7 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
     efi_runtime_services*rt=system->runtime;
     if(!rt||!table_valid(&rt->header,UINT64_C(0x56524553544e5552),sizeof(*rt)))fail("runtime services table");
     efi_status registration;
-#if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
+#if defined(ENGINE_M14) && defined(ENGINE_SECURE_PAYLOAD) && !defined(ENGINE_SETUP_MEDIA75)
     efi_guid dp={0x09576e91,0x6d3f,0x11d2,{0x8e,0x39,0x00,0xa0,0xc9,0x69,0x72,0x3b}};
     void *device_path=0;
     const uint8_t *partition=0;
