@@ -1,4 +1,7 @@
 """Package isolated M11 stage media; never reads or overwrites a user's VM."""
+if not __debug__:
+    raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
+
 import argparse,hashlib,importlib.util,json,shutil,subprocess,sys,uuid,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]

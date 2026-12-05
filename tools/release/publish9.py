@@ -1,4 +1,7 @@
 """Publish only the exact accepted M9 artifacts; anonymously verify primary downloads."""
+if not __debug__:
+    raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
+
 import argparse,datetime,hashlib,json,subprocess,urllib.request,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];TAG='m9-v0.9.0';REPO='enginsoysal/codename-engine-os'

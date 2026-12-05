@@ -1,4 +1,7 @@
 """Create UTF-8 release notes with immutable canonical source links."""
+if not __debug__:
+    raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
+
 import argparse
 import hashlib
 import json

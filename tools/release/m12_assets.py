@@ -1,4 +1,7 @@
 """Prepare complete stage assets only after matching native acceptance."""
+if not __debug__:
+    raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
+
 import argparse
 import hashlib
 import json
