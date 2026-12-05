@@ -236,3 +236,26 @@ positive retest use `py -3.10 tests/m14/calendar_invalid_note_native.py
 respectively, from installed QEMU baselines of those revisions. The
 positive development build and retest are in progress. Coverage remains
 0 of 8 areas signed off, and M14 roadmap progress remains 10 of 17 (59%).
+
+## Round 10 — Precision of the native isolation diagnostic
+
+**Medium severity, partial implementation.** On commit `a53bfd3e`,
+the System Monitor diagnostic at `kernel/desktop/session.c:1201`
+accepted any nonzero request result for each probe. The unmodified
+installed QEMU candidate produced the real expected exceptions and
+timeout, as shown in the recorded serial trace.
+[Unmodified baseline](../../evidence/audit/isolation-diagnostic-before.json)
+
+The fix records the CPU exit reason in `kernel/desktop/app.c` and
+requires the expected exception vector, timeout, or validated completion
+with rejected reply data for its corresponding probe. The test drives
+System Monitor through its normal UI. A differential test substitutes a
+different contained CPU fault in the disposable Calculator fixture to
+expose whether the old and repaired diagnostics distinguish it.
+
+The standalone Calendar build failed its build-input integrity check
+after a subsequent source change. A second attempt exceeded the
+packager's revision name limit. The combined `stage13iso` candidate
+uses a supported name and contains both fixes. Its installed QEMU tests
+are pending. Coverage remains 0 of 8 areas signed off, and M14 roadmap
+progress remains 10 of 17 (59%).
