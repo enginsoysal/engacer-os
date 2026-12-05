@@ -474,7 +474,21 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
   }
  }
 #endif
- w8_file_info info;if(stat8(path,&info)||info.kind!=1||info.size<64||info.size>IMAGE141_LIMIT)fail8("The Windows image cannot be read or exceeds the 32 MiB file quota.");int file=open8(path,0);if(file<0)fail8("The Windows image could not be opened.");
+ w8_file_info info;
+ int stat=stat8(path,&info);
+ if(stat||info.kind!=1||info.size<64||info.size>IMAGE141_LIMIT){
+#ifdef ENGINE_M14
+  if(driver_image1413&&error){*error=stat?2:193;return 0;}
+#endif
+  fail8("The Windows image cannot be read or exceeds the 32 MiB file quota.");
+ }
+ int file=open8(path,0);
+ if(file<0){
+#ifdef ENGINE_M14
+  if(driver_image1413&&error){*error=(unsigned)-file;return 0;}
+#endif
+  fail8("The Windows image could not be opened.");
+ }
  uint8_t dos[64],header[24],optional[512],sections[32][40];read141(file,info.size,0,dos,64);uint32_t offset=u32(dos+60);read141(file,info.size,offset,header,24);
  if(u16(dos)!=0x5a4d||u32(header)!=0x4550)fail8("The Windows image does not have a valid PE signature.");
  unsigned pe32=u16(header+4)==0x014c;
@@ -626,7 +640,14 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  uint64_t base=load141(path,1,&failure);
  driver_image1413=0;
  lock_leave142(&loader_lock142);
- int32_t status=failure==127?(int32_t)0xc0000139u:unsupported;
+ int32_t status;
+ switch(failure){
+ case 2:status=(int32_t)0xc0000034u;break;
+ case 5:status=(int32_t)0xc0000022u;break;
+ case 127:status=(int32_t)0xc0000139u;break;
+ case 193:status=(int32_t)0xc000007bu;break;
+ default:status=unsupported;break;
+ }
  if(base){
   module141 *module=modules141+slot141(base);
   wdm1413_driver_object driver={.type=4,.size=sizeof(driver),.driver_start=base,.driver_size=module->size};

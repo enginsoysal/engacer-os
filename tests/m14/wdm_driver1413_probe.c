@@ -93,6 +93,11 @@ void entry(void){
     uint32_t value=WDM_BUFFERED_INPUT;
     unsigned written=0;
     static const uint16_t unsupported[]=L"C:\\Program Files\\7-Zip\\DriverUnsupported1413.sys";
+#ifdef MISSING_DRIVER_FIXTURE1413
+    static const uint16_t missing[]=L"C:\\Program Files\\7-Zip\\DriverMissing1413.sys";
+    if(EngacerDriverControlW(missing,0x80002000u,&value)!=(int32_t)0xc0000034u||
+       value!=WDM_BUFFERED_INPUT)ExitProcess(105);
+#endif
     if(EngacerDriverControlW(unsupported,0x80002000u,&value)!=(int32_t)0xc0000139u||value!=WDM_BUFFERED_INPUT)
         ExitProcess(84);
     if(EngacerDriverControlW(driver,0x80002000u,&value)||value!=2u*WDM_BUFFERED_INPUT+1u)ExitProcess(81);

@@ -22,7 +22,7 @@ parser.add_argument("--reference-hid", dest="reference_driver", action="store_co
                     help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status"),
+parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing"),
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
@@ -97,8 +97,10 @@ def build(out):
     defines = ["-DWHP_LONG_MODE1413"] if args.whp_long else []
     if args.driver:
         defines.extend((f"-DWDM_BUFFERED_INPUT={wdm_input}", f"-DWDM_PENDING_INPUT={pending_input}"))
-        if revision == "stage13status":
+        if revision in ("stage13status", "stage13missing"):
             defines.append("-DSTATUS_FIXTURE1413")
+        if revision == "stage13missing":
+            defines.append("-DMISSING_DRIVER_FIXTURE1413")
     if args.whp_long:
         defines.append(f"-DWHP_AMD64_ADDEND={amd64_addend}")
     if not (args.whp or args.gpu or args.driver):
@@ -125,28 +127,28 @@ def build_driver(out, unsupported=False):
                "IoAllocateWorkItem\nIoFreeWorkItem\nIoQueueWorkItem\n"
                "IoAcquireCancelSpinLock\nIoReleaseCancelSpinLock\n"
                "MmGetSystemRoutineAddress\n")
-    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status"):
+    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing"):
         exports += "ExAcquireFastMutexUnsafe\nExReleaseFastMutexUnsafe\n"
-    if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status"):
+    if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing"):
         exports += "RtlCompareMemory\n"
-    if revision in ("stage13guid", "stage13status"):
+    if revision in ("stage13guid", "stage13status", "stage13missing"):
         exports += "RtlGUIDFromString\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(imports)])
     defines = ["-DUNSUPPORTED_DRIVER_IMPORT1413"] if unsupported else []
-    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status"):
+    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing"):
         defines.append("-DFAST_MUTEX_FIXTURE1413")
-    if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status"):
+    if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing"):
         defines.append("-DCOMPARE_MEMORY_FIXTURE1413")
 
-    if revision in ("stage13guid", "stage13status"):
+    if revision in ("stage13guid", "stage13status", "stage13missing"):
         defines.append("-DGUID_FIXTURE1413")
-    if revision == "stage13status":
+    if revision in ("stage13status", "stage13missing"):
         defines.append("-DSTATUS_FIXTURE1413")
     libraries = [imports]
-    if revision in ("stage13usbd", "stage13guid", "stage13status"):
+    if revision in ("stage13usbd", "stage13guid", "stage13status", "stage13missing"):
         defines.append("-DUSB_DESCRIPTOR_FIXTURE1413")
         usb_definition = out / "wdm-usbd.def"
         usb_imports = out / "wdm-usbd.lib"
@@ -334,16 +336,18 @@ def main():
                       cancelled_output_buffer_preserved=True,
                       registered_cancel_callback_taken_once=True,
                       successful_request_after_cancellation=True)
-        if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status"):
+        if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing"):
             report["fast_mutex_worker_observed_protected_phase"]=True
-        if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status"):
+        if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing"):
             report["memory_comparison_prefix_cases"] = 34
-        if revision in ("stage13usbd", "stage13guid", "stage13status"):
+        if revision in ("stage13usbd", "stage13guid", "stage13status", "stage13missing"):
             report["usb_descriptor_parse_checks"] = 9
-        if revision in ("stage13guid", "stage13status"):
+        if revision in ("stage13guid", "stage13status", "stage13missing"):
             report["counted_guid_conversion_checks"] = 3
-        if revision == "stage13status":
+        if revision in ("stage13status", "stage13missing"):
             report["driver_status_to_win32"] = {"invalid_device_request": 1, "data_error": 23, "delete_pending": 5}
+        if revision == "stage13missing":
+            report["missing_driver_failed_and_caller_continued"] = True
         if args.console_fix:
             report.update(console_ctrl_break_dispatched_on_worker_in_reverse_registration_order=True,
                           invalid_signal_and_unsupported_group_rejected=True,
