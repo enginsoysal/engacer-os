@@ -22,6 +22,7 @@ parser.add_argument("--io-control", action="store_true")
 parser.add_argument("--changeset", action="store_true", help="Compare persistent changeset files rather than console text")
 parser.add_argument("--revision", choices=("stage13fmt", "stage13con"), default="stage13fmt")
 parser.add_argument("--console-handles", action="store_true")
+parser.add_argument("--sqlite-shell", action="store_true", help="Run the original sqlite3 shell and compare a read-only query")
 parser.add_argument("--seed", type=int, help="Reproduce a randomized database case; requires --compare")
 args = parser.parse_args()
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
@@ -34,6 +35,10 @@ if args.capture_pipe and not args.compare:
     parser.error("--capture-pipe requires --compare")
 if args.seed is not None and not args.compare:
     parser.error("--seed requires --compare")
+if args.sqlite_shell and (not args.compare or not args.capture_pipe or args.changeset
+                          or args.io_control or args.console_handles):
+    parser.error("--sqlite-shell requires --compare --capture-pipe and excludes controls")
+vendor_name = "sqlite3.exe" if args.sqlite_shell else "sqldiff.exe"
 revision = args.revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -61,6 +66,7 @@ def launcher(work):
     obj = work / "sqldiff-launcher.obj"
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
              "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
+             *(["-DSQLITE_SHELL"] if args.sqlite_shell else []),
              *(["-DCAPTURE_PIPE"] if args.capture_pipe else []),
              *(["-DIO_CONTROL"] if args.io_control else []),
              *(["-DCHANGESET"] if args.changeset else []),
@@ -100,6 +106,8 @@ def main():
         report_name = "original-sqldiff-io-control.json"
     if args.console_handles:
         report_name = "original-sqldiff-console-handles.json"
+    if args.sqlite_shell:
+        report_name = "original-sqlite-shell.json"
     (stage / report_name).unlink(missing_ok=True)
     vendor = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Audits/sqlite-3540100"
     zip_path = vendor / "sqlite-tools-win-x64-3540100.zip"
@@ -107,10 +115,7 @@ def main():
     if hashlib.sha3_256(zip_path.read_bytes()).hexdigest() != pin:
         raise RuntimeError("The vendor archive fails its published hash")
     with zipfile.ZipFile(zip_path) as archive:
-        original = archive.read("sqldiff.exe")
-    executable = vendor / "sqldiff.exe"
-    if executable.read_bytes() != original:
-        raise RuntimeError("The Windows comparison file differs from the vendor executable")
+        original = archive.read(vendor_name)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     iso_name = ui.IMAGE12 + ".iso"
@@ -121,12 +126,15 @@ def main():
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "original-sqldiff-audit")
+    executable = work / vendor_name
+    executable.write_bytes(original)
     reference = work
     if args.compare:
         seed_databases(reference, args.seed)
     inputs = ("before.db", "after.db") if args.compare else ()
     windows_options = ("--changeset", "expected.changeset") if args.changeset else ()
-    windows = subprocess.run([executable, *windows_options, *inputs], cwd=reference if args.compare else vendor,
+    windows_args = ("-batch", "-readonly", "after.db", "SELECT id,hex(value) FROM sample ORDER BY id;") if args.sqlite_shell else (*windows_options, *inputs)
+    windows = subprocess.run([executable, *windows_args], cwd=reference if args.compare else vendor,
                              capture_output=True, text=True, timeout=15)
     expected = "two database arguments required"
     if args.compare:
@@ -137,7 +145,7 @@ def main():
         raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
 
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
-    path = product + "/sqldiff.exe"
+    path = product + "/" + vendor_name
     launch_path = product + "/sqldiff-launcher.exe" if args.compare else path
     payloads = {name: (reference / name).read_bytes() for name in inputs}
     if args.compare:
@@ -204,19 +212,31 @@ def main():
         message = raw[304:496].split(b"\0", 1)[0].decode(errors="replace")
     pe_header = struct.unpack_from("<I", original, 60)[0]
     mapped_size = struct.unpack_from("<I", original, pe_header + 24 + 56)[0]
-    observed_original = (f"Mapped original image: sqldiff.exe bytes={mapped_size} "
+    observed_original = (f"Mapped original image: {vendor_name} bytes={mapped_size} "
                          f"source-fnv32={fingerprint(original)}") in output
     observed_original = observed_original and "M8_CPL3_CREATED" in log
     result = dict(build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
-                  dataset_seed=args.seed, archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
+                  executable=vendor_name, dataset_seed=args.seed, archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
                   scope="Original x64 sqldiff with independent database inputs" if args.compare else
                         "Ordinary product picker, original x64 sqldiff with no arguments",
                   original_file_bytes=len(original), pe_mapped_bytes=mapped_size,
-                  windows_exit=windows.returncode, windows_output=(windows.stdout + windows.stderr).replace(str(executable), "sqldiff.exe"),
+                  windows_exit=windows.returncode, windows_output=(windows.stdout + windows.stderr).replace(str(executable), vendor_name),
                   observed_original=observed_original, native_state=state, native_exit=exit_code, native_message=message,
                   native_output=output, trace=log.splitlines(),
                   matched_missing_arguments=exit_code == windows.returncode and expected in output)
-    if args.changeset:
+    if args.sqlite_shell:
+        result.pop("matched_missing_arguments")
+        with sqlite3.connect(reference / "after.db") as target:
+            rows = target.execute("SELECT id,value FROM sample ORDER BY id").fetchall()
+        expected_rows = [f"{key}|{value.encode('utf-8').hex().upper()}" for key, value in rows]
+        observed_rows = [line for line in output.splitlines() if re.fullmatch(r"[0-9]+\|[0-9A-F]*", line)]
+        result.update(scope="Original x64 SQLite shell read-only query over a seeded database",
+                      expected_rows=len(expected_rows), observed_rows=len(observed_rows),
+                      matched_windows=observed_rows == windows.stdout.splitlines(),
+                      matched_independent_rows=observed_rows == expected_rows)
+        result["passed"] = (observed_original and exit_code == 0
+                            and result["matched_windows"] and result["matched_independent_rows"])
+    elif args.changeset:
         result.pop("matched_missing_arguments")
         try:
             actual = ui.s.s.document(disk, "/Users/Owner/Documents/actual.changeset")
@@ -270,7 +290,7 @@ def main():
     (stage / report_name).write_text(data + "\n", encoding="utf-8")
     print(data)
     if not result["passed"]:
-        raise AssertionError(f"Native sqldiff comparison disagreed with the reference. See {report_name}.")
+        raise AssertionError(f"Native SQLite comparison disagreed with the reference. See {report_name}.")
 
 
 if __name__ == "__main__":

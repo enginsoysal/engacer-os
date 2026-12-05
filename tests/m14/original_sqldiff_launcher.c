@@ -89,6 +89,11 @@ static void io_control(void) {
     }
     ExitProcess(0);
 }
+#elif defined(SQLITE_SHELL)
+static const wchar_t executable[] = L"C:\\Program Files\\7-Zip\\sqlite3.exe";
+static wchar_t command[] =
+    L"\"C:\\Program Files\\7-Zip\\sqlite3.exe\" -batch -readonly "
+    L"\"C:\\Program Files\\7-Zip\\after.db\" \"SELECT id,hex(value) FROM sample ORDER BY id;\"";
 #else
 static const wchar_t executable[] = L"C:\\Program Files\\7-Zip\\sqldiff.exe";
 static wchar_t command[] =

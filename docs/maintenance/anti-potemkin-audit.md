@@ -908,3 +908,29 @@ Reproduce with `py -3.10 -O tests/m14/original_sqldiff_audit.py
 This is genuine execution of one vendor tool on the recorded development
 image. The wider original-application matrix remains open. Audit coverage
 remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 25 — original SQLite command-line shell
+
+The vendor archive also contains a distinct x64 `sqlite3.exe`. The
+observer extracts the original image, verifies its bytes on the test
+volume, and starts it under the installed development kernel using a
+thin launcher with an inherited output pipe. The existing sqldiff
+launcher compiles to the same SHA-256 as in Round 24.
+
+The shell executed a read-only ordered query on a newly seeded database.
+All 64 rows matched both native Windows and Python's independent read
+of the fixture, including exact value bytes. The stopped guest disk
+contained the identical input database after execution. Changing one
+returned value while keeping the row count fixed failed the output
+comparison.
+
+Reproduce with `py -3.10 -O tests/m14/original_sqldiff_audit.py
+--revision stage13con --compare --capture-pipe --sqlite-shell --seed
+1836757260`. [Native shell and readback
+evidence](../../evidence/audit/original-sqlite-shell-native.json)
+
+Classify the observed query as genuine. The test did not exercise
+database writes, interactive shell editing or arbitrary Windows
+applications. Audit coverage remains 0 of 8 areas signed off, and the M14
+roadmap remains 10 of 17 (59%).
