@@ -194,3 +194,8 @@ The installed QEMU test for the published and corrected builds is
 running. It drives Calculator by normal guest input and checks the
 native application state consumed by the display. This round does not
 mark the desktop audit area complete. M14 roadmap progress remains 59%.
+
+The negative QEMU run on public M14.12 revision 3 reproduced the bug:
+the native app reported an error for 2.1234567, then displayed 3.123456
+and dropped the error after equals. That run correctly failed the new
+test. The fixed candidate is still building.
