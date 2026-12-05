@@ -1013,3 +1013,32 @@ Reproduce with `py -3.10 -O tests/m14/usb_transfer_detach1413_native.py
 
 Physical USB and broader Files workflows remain open. Audit coverage
 remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 29 — Windows thread progress without cooperative waits
+
+The historical thread fixture called Sleep and wait APIs throughout its
+workers. This showed functional waits but left progress during
+non-yielding user code unproven. Its host observer also used removable
+Python assertions to check outcomes. The observer now checks those
+outcomes under optimization and clears old success before preflight.
+A temporary wrong ISO digest was refused and a seeded prior success
+report was removed.
+
+The new synthetic probe runs two threads that alternate 32 transfers
+of a shared turn during one process. Assembly inspection confirmed
+that the exchange performs loads, comparisons, branches and stores
+without calls or software traps. The installed QEMU guest completed
+the exchange in both launches, while the serial trace recorded distinct
+native process starts and exits with status zero. The measured repeat
+retained zero managed pages. The fixture is synthetic and uses the
+existing disposable test app slot.
+
+Reproduce with `py -3.10 -O tests/m14/thread_native2.py
+--image-revision stage13con --preemption --cycles 1`.
+[Native thread and assembly evidence](../../evidence/audit/windows-thread-preemption-native.json)
+
+This establishes native noncooperative thread progress on the recorded
+development build. Scheduler fairness across priorities, multiprocess
+pressure and the remaining kernel coverage stay open. Audit coverage
+remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).

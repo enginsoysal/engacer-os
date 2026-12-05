@@ -38,9 +38,36 @@ static unsigned worker(void*arg){
  for(unsigned i=0;i<40;++i){EnterCriticalSection(&gate);EnterCriticalSection(&gate);++counter;LeaveCriticalSection(&gate);LeaveCriticalSection(&gate);Sleep(10);if(TlsGetValue(tls)!=100+n)ExitProcess(12);}
  return 20+n;
 }
+#ifdef PREEMPTION_PROBE
+static unsigned turn;
+static unsigned exchange(unsigned mine) {
+ for (unsigned round=0;round<16;++round) {
+  while (__atomic_load_n(&turn,__ATOMIC_ACQUIRE)!=mine) {}
+  __atomic_store_n(&turn,1u-mine,__ATOMIC_RELEASE);
+ }
+ return 70u+mine;
+}
+static unsigned partner(void *ignored) {
+ (void)ignored;
+ return exchange(1);
+}
+static void check_preemption(void) {
+ U thread=CreateThread(0,0,partner,0,0,0);
+ if(!thread||exchange(0)!=70||WaitForSingleObject(thread,5000)!=0)ExitProcess(50);
+ unsigned result;
+ if(!GetExitCodeThread(thread,&result)||result!=71||!CloseHandle(thread))ExitProcess(51);
+ static const char message[]="M142_CPU_ONLY_32_HANDOFFS_PASS\n";
+ unsigned written;
+ if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0)
+    ||written!=sizeof(message)-1)ExitProcess(52);
+}
+#endif
 void entry(void);
 void* volatile relocation_anchor=&entry;
 void entry(void){
+#ifdef PREEMPTION_PROBE
+ check_preemption();
+#endif
  tls=TlsAlloc();if(tls==~0u)ExitProcess(1);
  InitializeCriticalSection(&gate);TlsSetValue(tls,42);
  U threads[4];unsigned main_id=GetCurrentThreadId();
