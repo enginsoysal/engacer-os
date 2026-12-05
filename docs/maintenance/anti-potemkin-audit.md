@@ -306,3 +306,23 @@ exception previously accepted was contained and rejected as the wrong
 result. This verifies the diagnostic repair on this build.
 [Corrected normal trace](../../evidence/audit/isolation-diagnostic-after.json)
 [Corrected negative trace](../../evidence/audit/isolation-diagnostic-mutated-after.json)
+
+[Installed candidate and disk-only boots](../../evidence/audit/stage13iso-qemu-install.json)
+
+## Round 12 — Activation-context compatibility reference
+
+The class-6 success without writing data in
+`user/windows8/actctx-api1411.inc:83` was flagged during source review.
+A Windows DLL query launched from the Python process requested a 168-byte
+result. An independent, manifest-free Windows executable using the same
+class instead returned success and zero bytes for buffers of 0, 1, 64
+and 256 bytes. The first experiment used a different process context and
+cannot serve as a reference for the manifest-free case. The provisional
+unsupported-response edit was reverted after this comparison.
+
+The same standalone executable is now used for the Windows/QEMU
+comparison. It records result, last error, returned size, and bytes
+changed, with class 2 as a positive control. Verification covers the
+empty-context case. Manifest parsing and side-by-side assembly resolution
+remain outside that case, as described in the M14.11 milestone.
+[Microsoft query contract](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-queryactctxw)
