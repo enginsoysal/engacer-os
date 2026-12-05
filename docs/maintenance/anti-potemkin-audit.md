@@ -2769,3 +2769,21 @@ with and without --uas. This records the descriptor and native USB
 paths. Original WinUSB transfers and physical-device qualification
 remain unverified. M14 roadmap progress remains 10 of 17 (59%).
 [Installed USBD and USB results](../../evidence/audit/stage13usbd-native-usb.json)
+
+
+### Round 111 - same stage13usbd ISO in VMware
+
+Generated the standard VMware starter from the exact ISO verified
+in round 110. The harness independently verified the embedded ISO
+hash against the build manifest and installed at 128 MiB using
+ordinary guest input. The original 7-Zip MSI installed and its
+original file manager opened, moved and closed successfully. The
+installed disk also passed two separate starts with the ISO removed.
+Both hypervisors reported the same ISO hash and build identity.
+
+Reproduce with vmware_starter14.py --stage 13 --image-revision
+stage13usbd and vmware4.py --stage 13 --image-revision stage13usbd.
+This was the standard UEFI starter with Secure Boot disabled.
+Physical qualification and original privileged driver operation
+remain open. M14 roadmap progress remains 10 of 17 (59%).
+[VMware results](../../evidence/audit/stage13usbd-native-vmware.json)
