@@ -1738,3 +1738,25 @@ kernel/windows8/process.c:1483 for the guard.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 60 - independent private registry and generation readback
+
+The generation lifecycle observer initially failed on the Notepad++
+StartMenuShortcut value. Stopped-disk inspection found that the private
+registry uses flat k<key>.<value> record names alongside the legacy
+v-prefixed layout. The observer filtered out the flat records. The
+private observer now recognizes both forms and still checks record
+integrity, identity and content against the immutable MSI journal.
+It also refuses optimized Python because assertions are required.
+
+The corrected observer passed the original Notepad++ MSI installation,
+removal, reinstallation and final removal on stage13crt2. Independent
+disk readback confirmed generations 1, 1, 2, 2, and the final cold boot
+retained the personal document. Reproduce with generation1410_native.py
+--private-registry without -O, substituting stage13crt2 for stage10
+(and STAGE13CRT2 for STAGE10) in the harness for this candidate.
+A device client held alive across reinstallation remains unverified.
+[Native lifecycle and disk readback](../../evidence/audit/stage13crt2-native-generation-registry.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
