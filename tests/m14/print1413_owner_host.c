@@ -6,13 +6,16 @@
 #define SPACES142 2
 static unsigned active_space142;
 static struct {uint64_t process_id;} input8;
-static _Alignas(4096) uint8_t page[4096];
+static _Alignas(4096) uint8_t pages[2][4096];
 static unsigned allocated,operation_seen;
 static uint64_t active_owner;
 static uint32_t remote_seen;
 
-uint64_t page_alloc(void){if(allocated)return 0;allocated=1;return (uintptr_t)page;}
-void page_free(uint64_t address){if(address==(uintptr_t)page)allocated=0;}
+uint64_t page_alloc(void){
+ for(unsigned i=0;i<2;++i)if(!(allocated&(1u<<i))){allocated|=1u<<i;return (uintptr_t)pages[i];}
+ return 0;
+}
+void page_free(uint64_t address){for(unsigned i=0;i<2;++i)if(address==(uintptr_t)pages[i])allocated&=~(1u<<i);}
 static unsigned length8(const char *text){unsigned i=0;while(text[i])++i;return i;}
 static void copy8(char *out,const char *in,unsigned cap){
  unsigned i=0;while(i+1<cap&&in[i]){out[i]=in[i];++i;}out[i]=0;
@@ -63,7 +66,7 @@ __declspec(dllexport) unsigned print_owner1413(void){
  int64_t job=printer_call1413(W8_PRINT_START1413,first,(uintptr_t)title,sizeof(title));
  if(job<=0||printer_call1413(W8_PRINT_WRITE1413,first,(uintptr_t)"%PDF-",5)!=5||
     printer_call1413(W8_PRINT_END1413,first,0,0)||printer_call1413(W8_PRINT_RESULT1413,first,0,0)||
-    allocated)return 2;
+    allocated!=1)return 2;
  active_space142=1;
  input8.process_id=12;
  int64_t second=printer_call1413(W8_PRINT_OPEN1413,0,(uintptr_t)uri,0);
@@ -86,7 +89,7 @@ __declspec(dllexport) unsigned print_owner1413(void){
  if(printer_call1413(W8_PRINT_START1413,first,(uintptr_t)title,sizeof(title))<=0||
     printer_call1413(W8_PRINT_WRITE1413,first,(uintptr_t)"%PDF-",5)!=5||
     printer_call1413(W8_PRINT_END1413,first,0,0))return 9;
- if(printer_call1413(W8_PRINT_ABORT1413,first,0,0)||active_owner||allocated||
+ if(printer_call1413(W8_PRINT_ABORT1413,first,0,0)||active_owner||allocated!=1||
     printer_call1413(W8_PRINT_START1413,first,(uintptr_t)title,sizeof(title))!=-170||
     printer_call1413(W8_PRINT_RESULT1413,first,0,0)!=-995||
     printer_call1413(W8_PRINT_RESULT1413,first,0,0)!=-87||

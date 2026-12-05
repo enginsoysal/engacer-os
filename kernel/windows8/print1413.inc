@@ -5,9 +5,8 @@ static struct print_job1413 {
  unsigned bytes,job,submitted,remote,operation,cancelled;
  char uri[1024];
 } print_jobs1413[SPACES142];
-static struct {
- uint16_t staged[128],submitted[128];
-} print_titles1413[SPACES142];
+typedef struct {uint16_t staged[128],submitted[128];} print_titles1413_data;
+static print_titles1413_data *print_titles1413[SPACES142];
 static uint64_t printer_handle1413;
 static uint32_t printer_request1413;
 
@@ -22,7 +21,8 @@ static void clear_document1413(struct print_job1413 *job){
   job->pages[i]=0;
  }
  job->job=job->bytes=0;
- memset(print_titles1413[active_space142].staged,0,sizeof(print_titles1413[0].staged));
+ print_titles1413_data *titles=print_titles1413[active_space142];
+ if(titles)memset(titles->staged,0,sizeof(titles->staged));
 }
 
 static void release_printer1413(void){
@@ -31,7 +31,10 @@ static void release_printer1413(void){
  ipp1413_release(job->owner);
  clear_document1413(job);
  memset(job,0,sizeof(*job));
- memset(print_titles1413+active_space142,0,sizeof(print_titles1413[0]));
+ if(print_titles1413[active_space142]){
+  page_free((uintptr_t)print_titles1413[active_space142]);
+  print_titles1413[active_space142]=0;
+ }
 }
 
 static unsigned read_print1413(void *context,uint64_t offset,void *output,unsigned bytes){
@@ -70,10 +73,11 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
   job->operation=operation;
   return 0;
  }
+ print_titles1413_data *titles=print_titles1413[active_space142];
  if(op==W8_PRINT_METADATA1413){
   if(!pointer||!size||size!=job->submitted||!job->remote)return -87;
   w8_print_metadata1413 data={0};
-  memcpy(data.title,print_titles1413[active_space142].submitted,sizeof(data.title));
+  memcpy(data.title,titles->submitted,sizeof(data.title));
   memcpy(data.queue,job->uri,sizeof(data.queue));
   return user8(pointer,&data,sizeof(data),1)?-998:0;
  }
@@ -92,7 +96,13 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
   if(!pointer||!size||size>sizeof(title)||size%sizeof(title[0]))return -87;
   if(user8(pointer,title,(unsigned)size,0))return -998;
   if(title[size/sizeof(title[0])-1])return -87;
-  memcpy(print_titles1413[active_space142].staged,title,sizeof(title));
+  if(!titles){
+   titles=(print_titles1413_data *)(uintptr_t)page_alloc();
+   if(!titles)return -8;
+   memset(titles,0,sizeof(*titles));
+   print_titles1413[active_space142]=titles;
+  }
+  memcpy(titles->staged,title,sizeof(title));
   return job->job=next_print_request1413();
  }
  if(op==W8_PRINT_RESULT1413){
@@ -107,8 +117,7 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
   if(operation==IPP1413_PRINT_JOB){
    if(accepted&&reply.job_id){
     job->submitted=job->job;job->remote=reply.job_id;
-    memcpy(print_titles1413[active_space142].submitted,print_titles1413[active_space142].staged,
-           sizeof(print_titles1413[0].submitted));
+    memcpy(titles->submitted,titles->staged,sizeof(titles->submitted));
    }
    clear_document1413(job);
    return accepted&&reply.job_id?0:-1117;
@@ -139,7 +148,7 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
  if(op==W8_PRINT_END1413){
   if(state!=IPP1413_IDLE)return -170;
   if(job->bytes<5||memcmp((const void *)(uintptr_t)job->pages[0],"%PDF-",5))return -1804;
-  const uint16_t *title=print_titles1413[active_space142].staged;
+  const uint16_t *title=titles->staged;
   unsigned units=0,at=0,used=0;
   char name[256];
   while(title[units])++units;
