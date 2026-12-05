@@ -34,9 +34,12 @@ def main():
     if proof["source_sha256"]!=proof["clone_sha256"] or disk.stat().st_size!=source.stat().st_size:
         raise RuntimeError("The owned test disk did not clone byte for byte")
     backing=work/"usb.img"
+    replacement=work/"replacement.img"
     payload=secrets.token_bytes(3072)
-    backing.write_bytes(media["gpt"](media["fat32"]([(2,b"HELLO   TXT",payload)]),"USB detach test"))
-    digest=hashlib.sha256(backing.read_bytes()).hexdigest()
+    backing.write_bytes(media["gpt"](media["fat32"]([(2,b"HELLO   TXT",secrets.token_bytes(len(payload)))]),
+                                    "USB detach test"))
+    replacement.write_bytes(media["gpt"](media["fat32"]([(2,b"HELLO   TXT",payload)]),"USB replacement"))
+    digests={path:hashlib.sha256(path.read_bytes()).hexdigest() for path in (backing,replacement)}
     guest=n.ui.guest(work/"test",disk,media="installed",ready="M7_DESKTOP_READY",ram=128)
     n.ui.s.normal_boot(guest)
     def value(g,name):
@@ -81,7 +84,8 @@ def main():
             g.qmp("device_del",{"id":"slowdisk-lun"})
             g.qmp("device_del",{"id":"slowdisk"})
         marker=len(g.log())
-        attach(g,"newdisk","usbdata")
+        g.qmp("blockdev-add",{"driver":"raw","node-name":"usbnew","file":{"driver":"file","filename":str(replacement)}})
+        attach(g,"newdisk","usbnew")
         g.wait("M45_USB_MASS_STORAGE_READY status=0x0000000000000000",marker)
         if value(g,"dma_pages")!=before:
             raise AssertionError("The replacement device did not acquire the expected DMA pages")
@@ -99,11 +103,13 @@ def main():
     imported=n.ui.s.s.document(disk,"/Users/Owner/Downloads/HELLO.TXT")
     if imported!=payload:
         raise AssertionError("The imported bytes differ from the independently generated payload")
-    if hashlib.sha256(backing.read_bytes()).hexdigest()!=digest:
-        raise AssertionError("USB hot removal changed the backing image")
+    for path,digest in digests.items():
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=digest:
+            raise AssertionError(f"USB hot replacement changed the backing image {path.name}")
     report={"passed":True,"build_id":baseline["build_id"],"iso_sha256":baseline["iso_sha256"],
                       "transport":"UAS" if args.uas else "BOT","in_flight_transfer_disconnected":True,"released_dma_pages":before-initial,
                       "replacement_probed":True,"backing_unchanged":True,
+                      "backing_sha256":digests[backing],"replacement_backing_sha256":digests[replacement],
                       "replacement_file_sha256":hashlib.sha256(imported).hexdigest(),
                       "random_payload_bytes":len(payload),"source_disk_sha256":proof["source_sha256"],
                       "host_observed_disconnect_ms":disconnect_ms}
