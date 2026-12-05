@@ -1,8 +1,11 @@
 """Run an unmodified SQLite vendor binary via the installed app executable picker."""
+import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -11,12 +14,34 @@ import zipfile
 
 import replay7
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--compare", action="store_true", help="Run the original executable with two seeded databases")
+args = parser.parse_args()
 revision = "stage13fmt"
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
 from window144_native import ROOT, StoppedDisk, c, clone, f, library, t, task, ui
 from pe_fingerprint import fingerprint
+from m1 import command, pinned_tools
+
+
+def launcher(work):
+    tools = pinned_tools()
+    provider = work / "kernel32.def"
+    provider.write_text("LIBRARY kernel32.dll\nEXPORTS\nCreateProcessW\nWaitForSingleObject\n"
+                        "GetExitCodeProcess\nCloseHandle\nGetLastError\nExitProcess\n", encoding="ascii")
+    library_path = work / "kernel32.lib"
+    command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(provider),
+             "/out:" + str(library_path)])
+    obj = work / "sqldiff-launcher.obj"
+    command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
+             "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
+             "-c", ROOT / "tests/m14/original_sqldiff_launcher.c", "-o", obj])
+    exe = work / "sqldiff-launcher.exe"
+    command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/manifest:no",
+             "/entry:entry", "/dynamicbase", "/fixed:no", "/out:" + str(exe), obj, library_path])
+    return exe.read_bytes()
 
 
 def main():
@@ -30,9 +55,15 @@ def main():
     executable = vendor / "sqldiff.exe"
     if executable.read_bytes() != original:
         raise RuntimeError("The Windows comparison file differs from the vendor executable")
-    windows = subprocess.run([executable], cwd=vendor, capture_output=True, text=True, timeout=15)
+    reference = vendor / "random-db"
+    inputs = ("before.db", "after.db") if args.compare else ()
+    windows = subprocess.run([executable, *inputs], cwd=reference if args.compare else vendor,
+                             capture_output=True, text=True, timeout=15)
     expected = "two database arguments required"
-    if windows.returncode != 1 or expected not in windows.stderr + windows.stdout:
+    if args.compare:
+        if windows.returncode or not windows.stdout:
+            raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
+    elif windows.returncode != 1 or expected not in windows.stderr + windows.stdout:
         raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
 
     stage = ROOT / "build/m14-native" / revision
@@ -45,6 +76,13 @@ def main():
     work, disk, _ = clone(ui, source, "original-sqldiff-audit")
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     path = product + "/sqldiff.exe"
+    launch_path = product + "/sqldiff-launcher.exe" if args.compare else path
+    payloads = {name: (reference / name).read_bytes() for name in inputs}
+    if args.compare:
+        hashes = json.loads((reference / "reference.json").read_bytes())["file_sha256"]
+        if any(hashlib.sha256(data).hexdigest() != hashes[name] for name, data in payloads.items()):
+            raise AssertionError("The database fixture changed")
+        payloads["sqldiff-launcher.exe"] = launcher(work)
 
     def boot(label):
         guest = ui.guest(work / label, disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
@@ -67,6 +105,8 @@ def main():
     volume = StoppedDisk(disk, library())
     try:
         volume.put(path, original)
+        for name, data in payloads.items():
+            volume.put(product + "/" + name, data)
     finally:
         volume.close()
     if ui.s.s.document(disk, path, 8 * 1024 * 1024) != original:
@@ -78,7 +118,7 @@ def main():
         pointer.desktop(12208, True)
         pointer.desktop(12200, True)
         pointer.desktop(12301, True)
-        index = f.entries(guest)[path]["index"]
+        index = f.entries(guest)[launch_path]["index"]
         for _ in range(128):
             if any(row[5] == 55000 + index for row in f.controls(guest)):
                 break
@@ -109,14 +149,34 @@ def main():
         raise AssertionError((state, message, output, log))
     result = dict(build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
-                  scope="Ordinary product picker, original x64 sqldiff with no arguments",
+                  scope="Original x64 sqldiff with independent database inputs" if args.compare else
+                        "Ordinary product picker, original x64 sqldiff with no arguments",
                   original_file_bytes=len(original), pe_mapped_bytes=mapped_size,
                   windows_exit=windows.returncode, windows_output=(windows.stdout + windows.stderr).replace(str(executable), "sqldiff.exe"),
                   native_state=state, native_exit=exit_code, native_message=message,
                   native_output=output, trace=log.splitlines(),
                   matched_missing_arguments=exit_code == windows.returncode and expected in output)
+    if args.compare:
+        result.pop("matched_missing_arguments")
+        sql = "\n".join(line for line in output.splitlines() if re.match(r"^(INSERT|DELETE|UPDATE) ", line))
+        result["matches_windows_sql"] = sql == windows.stdout.strip()
+        result["fixture_hashes"] = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
+        result["sql_lines"] = len(sql.splitlines())
+        result["verified_replay"] = False
+        if sql:
+            with sqlite3.connect(":memory:") as parsed:
+                disk = sqlite3.connect(reference / "before.db")
+                try:
+                    disk.backup(parsed)
+                finally:
+                    disk.close()
+                parsed.executescript(sql)
+                with sqlite3.connect(reference / "after.db") as target:
+                    result["verified_replay"] = (parsed.execute("SELECT * FROM sample ORDER BY id").fetchall()
+                                                 == target.execute("SELECT * FROM sample ORDER BY id").fetchall())
     data = json.dumps(result, indent=2)
-    (stage / "original-sqldiff-audit.json").write_text(data + "\n", encoding="utf-8")
+    name = "original-sqldiff-compare.json" if args.compare else "original-sqldiff-audit.json"
+    (stage / name).write_text(data + "\n", encoding="utf-8")
     print(data)
 
 
