@@ -1520,3 +1520,16 @@ A repeat build and full feature and physical acceptance remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 48 - second clean build and VMware installation
+
+Two separate detached checkouts of 07f340c6 using the same pinned
+environment built byte-identical stage13stable ISO and USB images.
+The VMware starter bundled the same ISO. VMware installed onto a
+blank disk, then booted the installed disk twice with the ISO
+disconnected. Secure Boot was off and the test was run in boot-only
+mode. Physical and full application acceptance remain open.
+[Image comparison and VMware results](../../evidence/audit/stage13stable-repeat-build-and-vmware.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
