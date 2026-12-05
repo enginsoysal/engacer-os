@@ -20,7 +20,30 @@ static int table_valid(const efi_header *table,uint64_t signature,uint32_t minim
     }
     return ~crc==table->crc;
 }
-static NORETURN void fail(const char *reason) {serial_text("LOADER_REJECT: ");serial_text(reason);serial_text("\n");test_exit(0x22);}
+typedef struct loader_console {
+    void *reset;
+    efi_status (*write)(struct loader_console *,uint16_t *);
+} loader_console;
+static loader_console *console;
+
+static void console_text(const char *text) {
+    if(!console||!console->write)return;
+    uint16_t wide[128];
+    while(*text){
+        unsigned n=0;
+        while(*text&&n+1<sizeof(wide)/sizeof(*wide))wide[n++]=(uint8_t)*text++;
+        wide[n]=0;
+        if(EFI_ERROR(console->write(console,wide)))return;
+    }
+}
+
+static NORETURN void fail(const char *reason) {
+    serial_text("LOADER_REJECT: ");serial_text(reason);serial_text("\n");
+    console_text("\r\n" ENGINE_PRODUCT_NAME " boot stopped: ");
+    console_text(reason);
+    console_text("\r\n");
+    test_exit(0x22);
+}
 static void reserve(uint64_t address,uint64_t length) {
     if(!length || length>UINT64_MAX-address || reservation_count==32)fail("reservation range");
     reservations[reservation_count++]=(os_boot_range){address,length};
@@ -63,6 +86,8 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
     bs=system->boot;
     if(!table_valid(&bs->header,UINT64_C(0x56524553544f4f42),sizeof(*bs)))fail("boot services table");
     bs->watchdog(0,0,0,0);
+    console=system->output;
+    console_text("\r\n" ENGINE_PRODUCT_NAME " UEFI loader started.\r\n");
     uint64_t cr4;__asm__ volatile("movq %%cr4,%0":"=r"(cr4));if(cr4&(1u<<12))fail("LA57 not supported by M1");
     efi_loaded_image *loaded=0;efi_filesystem *fs=0;efi_file *root=0;
     if(EFI_ERROR(bs->handle_protocol(image,&loaded_guid,(void**)&loaded))||!loaded)fail("loaded image protocol");
@@ -212,6 +237,8 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
         boot->memory_descriptor_size=(uint32_t)stride;boot->memory_descriptor_version=version;
         boot->crc32=os_boot_crc((uint8_t*)boot);
         if(os_boot_validate((uint8_t*)boot,sizeof(*boot)))fail("outgoing boot header");
+        /* Firmware console services cannot be used after the first exit attempt. */
+        console=0;
         efi_status status=bs->exit_boot_services(image,(os_read32(init+12)==4&&attempt==0)?key+1:key);
         if(status==0) {
             __asm__ volatile("cli; cld":::"memory");
