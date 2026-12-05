@@ -1944,3 +1944,19 @@ Original print clients and physical printers remain unverified.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 71 - standard distro after print metadata repairs
+
+The standalone checkout at 73d12d94 built stage13checked with the
+ordinary Stage 13 distro manifest. QEMU and VMware independently
+installed the same ISO and each started the installed disk twice
+with the ISO disconnected. VMware also installed the pinned
+original MSI and opened, moved and closed the application window.
+Secure Boot was disabled in the VMware starter. Physical device
+and complete original application acceptance remain open.
+Reproduce with the round 47 and 48 commands substituting
+stage13checked and omitting --boot-only from vmware4.py.
+[Standard distro observations](../../evidence/audit/stage13checked-standard-media.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
