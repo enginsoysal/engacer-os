@@ -1,0 +1,27 @@
+{
+  "round": 59,
+  "winspool_native": {
+    "passed": true,
+    "build_id": "85bf779227e96a9ea797ff46daddcfea",
+    "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+    "fixture_sha256": "9b0dfadf6aa07a19d554e5a5bdb1195fa881ad777868a6a94f92703ac63cf220",
+    "scope": "Winspool staging, quota, abort, stale handle and teardown",
+    "rejected_cleartext_queue": true,
+    "rejected_non_pdf": true,
+    "print_submitted": false,
+    "retained_pages": 0,
+    "independent_spool_observation": {
+      "staged_sha256": "eb23543dd0c01acf6c83f4c8b1a3165042b66762529e0efc4e31ba9f6dce793d",
+      "staged_bytes": 8193,
+      "staged_pages": 3,
+      "kernel_slots_and_transfer_clear_after_abort_and_close": true
+    }
+  },
+  "host_generation_test": {
+    "baseline_passed": true,
+    "removed_guard_in_memory": "First if(!device_installation_current1413())return -5; after case W8_SYS_PRINT1413: in kernel/windows8/process.c",
+    "mutant_exit": 3221226505,
+    "failed_assertion": "dispatch(W8_SYS_PRINT1413,1,0,0,0,0) == -5",
+    "scope": "Production dispatch excerpt with mocked generation storage and mocked device handlers"
+  }
+}

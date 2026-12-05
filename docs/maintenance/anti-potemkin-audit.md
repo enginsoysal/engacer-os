@@ -1719,3 +1719,22 @@ and native execution of original Windows USB drivers, remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 59 - spool observation and generation guard mutation
+
+QEMU on stage13crt2 staged 8,193 independently observed bytes,
+rejected cleartext queues and non-PDF input, and released all observed
+spool pages, slots and transfer state after abort and close. Run
+print1413_native.py --image-revision stage13crt2 with that revision
+substituted for stage13audit in the harness. No job was submitted.
+
+The host device-generation test passed against the actual dispatcher
+excerpt. Removing its print-generation guard in memory made the
+stale generation assertion fail in the compiled test executable.
+The test mocks the generation store and device backends, so an actual
+reinstallation with a live old device client remains open. See
+kernel/windows8/process.c:1483 for the guard.
+[Native spool and host mutation results](../../evidence/audit/stage13crt2-spool-and-generation-mutation.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
