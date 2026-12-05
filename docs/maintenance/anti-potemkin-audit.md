@@ -1760,3 +1760,20 @@ A device client held alive across reinstallation remains unverified.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 61 - two independent GPU owners on the current candidate
+
+The stage13crt2 QEMU test ran x64 fixtures in the 7-Zip and Notepad++
+AppIds with distinct expected pixel colors and two simultaneous
+contexts. The second owner retained the same process/context handle
+through first-app removal. Exact pixels were verified before stopping
+its service and after reboot. The test recorded zero retained GPU
+contexts. Reproduce with private_services1412_native.py --gpu
+--image-revision stage13crt2, substituting stage13crt2 for stage13audit
+in the harness. The fixture executes real VirGL work within each
+AppId. Original render applications and physical graphics acceptance
+remain open.
+[Two-owner VirGL and service evidence](../../evidence/audit/stage13crt2-two-gpu-owners.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
