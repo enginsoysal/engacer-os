@@ -612,3 +612,10 @@ instrumented-runtime diagnostic. The standard-image positive and
 negative results remain separate. The trace's runtime SHA-256
 identifies the substituted observer build.
 [Console diagnostic trace](../../evidence/audit/original-sqldiff-console-diagnostic.json)
+
+The direct console control failed on the previous standard runtime.
+Its first `CreateFileW("CONOUT$", GENERIC_WRITE, ..., OPEN_EXISTING)`
+operation returned error 50. It never reached the writes or original
+application. This isolates the console-device refusal from SQLite's
+database operations.
+[Old standard-runtime console control](../../evidence/audit/console-output-handle-before.json)
