@@ -1184,3 +1184,33 @@ the failure case. [Same-ISO USB and HDA evidence](../../evidence/audit/stage13au
 The audio caller is synthetic. Original multimedia callers, the rest
 of the device matrix and physical hardware remain open. Audit coverage
 remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 35 — keyboard and mouse on the same M14.13 development ISO
+
+The raw-input observer now checks its results under Python optimization,
+clears stale results before starting, and hashes the ISO before cloning
+the installed boot fixture. The synthetic Win64 probe checks the
+supplied displacement and allows independent runs with different
+signed X and Y values.
+
+In QEMU, the USB mouse reconnected with a new handle, the stale handle
+was refused, and the keyboard continued delivering packets and key
+chords. The reconnected mouse delivered (-9,14), both middle-button
+transitions and a +120 wheel delta. The separate AppId run used (11,-7).
+It exercised the private probe inside each separately installed app
+environment. The Notepad++ AppId still received input after removing
+the 7-Zip installation and after an installed disk-only reboot.
+All four paired phases retained zero app pages. Independent stopped
+disk readback confirmed the missing first ownership record and the
+surviving second ownership record and exact private probe binary.
+
+Use `py -3.10 -O tests/m14/keyboard1413_native.py --image-revision
+stage13audit --isolation` with `--hotplug --motion -9 14` and with
+`--pair --motion 11 -7`. [Same-ISO raw input and ownership
+evidence](../../evidence/audit/stage13audit-exact-raw-input.json)
+
+The app environments were installed from their packages, and the raw
+input caller was synthetic. Original app input behavior across the
+physical-device matrix remains open. Audit coverage remains 0 of 8
+areas signed off, and the M14 roadmap remains 10 of 17 (59%).

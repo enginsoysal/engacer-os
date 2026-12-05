@@ -12,10 +12,13 @@ parser = argparse.ArgumentParser(description=__doc__)
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--isolation", action="store_true")
 mode.add_argument("--capture", action="store_true")
-parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input", "stage13capture", "stage13fsctl", "stage13signal"))
+parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input", "stage13capture", "stage13fsctl", "stage13signal", "stage13audit"))
 parser.add_argument("--hotplug", action="store_true")
 parser.add_argument("--pair", action="store_true", help="Run input checks across two installed AppIds")
+parser.add_argument("--motion", type=int, nargs=2, default=(3, -2), metavar=("DX", "DY"))
 args = parser.parse_args()
+if any(not -31 <= value <= 31 or value == 0 for value in args.motion):
+    parser.error("--motion requires two nonzero displacements in the range -31 to 31")
 if args.hotplug and not args.isolation:
     parser.error("--hotplug requires --isolation")
 if args.pair and (not args.isolation or args.hotplug):
@@ -33,14 +36,23 @@ from original_window_trace4 import wait_for
 from window144_native import ROOT, StoppedDisk, c, clone, f, library, output, t, task, ui
 
 
+def require(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
+
 def main():
     stage = ROOT / "build/m14-native" / REVISION
-    out = stage / ("keyboard-pair" if args.pair else "pointer-capture" if args.capture else "keyboard")
+    out = stage / ("keyboard-pair" if args.pair else "pointer-capture" if args.capture else "keyboard-hotplug" if args.hotplug else "keyboard")
     out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").unlink(missing_ok=True)
     c.OUT = out
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
-    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    require(baseline["passed"] and baseline["build_id"] == manifest["build_id"], 'baseline["passed"] and baseline["build_id"] == manifest["build_id"]')
+    iso_name = ui.IMAGE12 + ".iso"
+    require(baseline["iso_sha256"] == manifest["artifacts"][iso_name]["sha256"]
+            == ui.q.digest(ROOT / "dist" / iso_name), "The input baseline does not belong to the verified ISO")
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{REVISION}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-keyboard")
@@ -81,9 +93,10 @@ def main():
                 command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition),
                          "/out:" + str(library_path)])
                 libraries.append(library_path)
+        motion_defines = [f"-DTEST_MOUSE_X={args.motion[0]}", f"-DTEST_MOUSE_Y={args.motion[1]}"] if args.isolation else []
         command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                  "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
-                 "-mno-stack-arg-probe", *(["-DTEST_RAW_HOTPLUG"] if args.hotplug else []),
+                 "-mno-stack-arg-probe", *(["-DTEST_RAW_HOTPLUG"] if args.hotplug else []), *motion_defines,
                  "-c", source, "-o", obj])
         command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console",
                  "/entry:entry", "/dynamicbase", "/fixed:no", "/out:" + str(fixture), obj,
@@ -98,6 +111,7 @@ def main():
         return guest
 
     def desktop(guest):
+        guest.wait("M7_DESKTOP_READY build=" + baseline["build_id"])
         pointer = ui.Pointer(guest)
         pointer.drain()
         c.key(guest, "esc")
@@ -140,7 +154,7 @@ def main():
         task(guest, pointer, 12003, 600)
         if args.pair:
             pointer.desktop(12013, True)
-            assert c.flag(guest, "picker12") == 9
+            require(c.flag(guest, "picker12") == 9, 'c.flag(guest, "picker12") == 9')
             pointer.desktop(54019, True)
             c.key(guest, "ctrl", "a")
             c.type_text(guest, "/Users/Owner/Downloads")
@@ -151,7 +165,7 @@ def main():
             task(guest, pointer, 12000)
             pointer.desktop(12001, True)
             task(guest, pointer, 12003, 600)
-            assert second + "/product.bin" in f.entries(guest)
+            require(second + "/product.bin" in f.entries(guest), 'second + "/product.bin" in f.entries(guest)')
 
     volume = StoppedDisk(disk, library())
     try:
@@ -204,14 +218,14 @@ def main():
             wait_for(guest, lambda: "M1413_RAW_MOUSE_RECONNECTED_PASS" in output(guest))
         wait_for(guest, lambda: "M146_CHORD_READY" in output(guest) or "M146_CHORD_FAIL" in output(guest))
         if args.isolation:
-            assert "M1413_PRIVATE_KEY_QUEUE_PASS" in output(guest), output(guest)
-            assert "M1413_RAW_INPUT_DEVICE_INFO_PASS" in output(guest), output(guest)
+            require("M1413_PRIVATE_KEY_QUEUE_PASS" in output(guest), output(guest))
+            require("M1413_RAW_INPUT_DEVICE_INFO_PASS" in output(guest), output(guest))
             if not args.hotplug:
-                assert control_held(), "Control was released before the app checked its queue"
+                require(control_held(), "Control was released before the app checked its queue")
             wait_for(guest, lambda: not control_held())
             guest.qmp("input-send-event", {"events": [
-                {"type": "rel", "data": {"axis": "x", "value": 3}},
-                {"type": "rel", "data": {"axis": "y", "value": -2}},
+                {"type": "rel", "data": {"axis": "x", "value": args.motion[0]}},
+                {"type": "rel", "data": {"axis": "y", "value": args.motion[1]}},
             ]})
             wait_for(guest, lambda: "M1413_RAW_MOUSE_PACKET_PASS" in output(guest))
             for down, marker_name in ((True, "DOWN"), (False, "UP")):
@@ -225,7 +239,7 @@ def main():
             ]})
             wait_for(guest, lambda: "M1413_RAW_MOUSE_WHEEL_PASS" in output(guest))
         if args.capture:
-            assert "M1413_CAPTURE_OWNER_PASS" in output(guest), output(guest)
+            require("M1413_CAPTURE_OWNER_PASS" in output(guest), output(guest))
         keys = (
             ("c", "C"), ("h", "H"), ("i", "I"), ("j", "J"),
             ("backspace", "BACKSPACE"), ("tab", "TAB"), ("ret", "ENTER"),
@@ -235,19 +249,19 @@ def main():
             wait_for(guest, lambda: f"M146_CHORD_{name}\n" in output(guest))
         guest.wait("M8_JOB_DONE", marker)
         pointer.drain()
-        assert "M146_CHORD_IDENTITY_PASS" in output(guest)
+        require("M146_CHORD_IDENTITY_PASS" in output(guest), '"M146_CHORD_IDENTITY_PASS" in output(guest)')
         if args.isolation:
-            assert "M1413_RAW_KEYBOARD_PACKET_PASS" in output(guest), output(guest)
+            require("M1413_RAW_KEYBOARD_PACKET_PASS" in output(guest), output(guest))
         retained_pages = f.stats(guest)[0] - before
         if root:
             transition_after = transition_stack_pages(guest)
-            assert transition_before in (0, 4) and transition_after == 4
+            require(transition_before in (0, 4) and transition_after == 4, 'transition_before in (0, 4) and transition_after == 4')
             stack_pages = transition_after - transition_before
             retained_pages -= stack_pages
             phases[label.rstrip("-")] = {"windows_transition_stack_pages": stack_pages,
                                          "retained_app_pages": retained_pages}
-        assert retained_pages == 0, (label, before, retained_pages)
-        assert ui.integer(guest, "ui_resident144", True) == 0
+        require(retained_pages == 0, (label, before, retained_pages))
+        require(ui.integer(guest, "ui_resident144", True) == 0, 'ui.integer(guest, "ui_resident144", True) == 0')
         (out / (label + "serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
         (out / (label + "caller-output.txt")).write_text(output(guest), encoding="utf-8")
         return [name for _, name in keys], retained_pages
@@ -262,7 +276,7 @@ def main():
             pointer.desktop(12002, True)
             task(guest, pointer, 12003, 600)
             entries = f.entries(guest)
-            assert product + "/product.bin" not in entries and second + "/product.bin" in entries
+            require(product + "/product.bin" not in entries and second + "/product.bin" in entries, 'product + "/product.bin" not in entries and second + "/product.bin" in entries')
             exercise(guest, pointer, "app-b-after-", second)
     if args.pair:
         with boot("keyboard-reboot") as guest:
@@ -275,7 +289,7 @@ def main():
         report["private_queue_while_control_physically_held"] = True
         report["raw_input_keyboard_mouse_and_foreign_handle_rejection"] = True
         report["raw_keyboard_packet_delivered"] = True
-        report["raw_mouse_delta"] = [3, -2]
+        report["raw_mouse_delta"] = list(args.motion)
         report["raw_mouse_middle_button_transitions"] = True
         report["raw_mouse_wheel_delta"] = 120
     if args.hotplug:

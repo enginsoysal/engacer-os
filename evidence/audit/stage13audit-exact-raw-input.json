@@ -1,0 +1,101 @@
+{
+  "passed": true,
+  "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+  "source_commit": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "profiles": {
+    "hotplug": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "fixture_sha256": "c1bbeb183c0ed39b91cadd32fa44387eed67be41c3324cb62bf7352e3e53087d",
+      "control_chords": [
+        "C",
+        "H",
+        "I",
+        "J",
+        "BACKSPACE",
+        "TAB",
+        "ENTER"
+      ],
+      "retained_pages": 0,
+      "private_queue_while_control_physically_held": true,
+      "raw_input_keyboard_mouse_and_foreign_handle_rejection": true,
+      "raw_keyboard_packet_delivered": true,
+      "raw_mouse_delta": [
+        -9,
+        14
+      ],
+      "raw_mouse_middle_button_transitions": true,
+      "raw_mouse_wheel_delta": 120,
+      "mouse_reconnected_with_new_handle": true,
+      "old_handle_rejected_after_unplug_and_reconnect": true,
+      "keyboard_continued_after_mouse_removal": true,
+      "observed_logs_sha256": {
+        "caller-output.txt": "ef7cc3f8542f0258a3956e53c545ac167c2738b4f002908d59d781964a0e9e01",
+        "serial.log": "c857f5f7cb1e5b0183e09037f7ae75b65e6631e6f6fb67d10547e3be01db071e"
+      }
+    },
+    "pair": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "fixture_sha256": "eb2b997946c10b1ca84c2b78b0ae5607ab866be331ae8e3b79e30532f0b22874",
+      "control_chords": [
+        "C",
+        "H",
+        "I",
+        "J",
+        "BACKSPACE",
+        "TAB",
+        "ENTER"
+      ],
+      "retained_pages": 0,
+      "private_queue_while_control_physically_held": true,
+      "raw_input_keyboard_mouse_and_foreign_handle_rejection": true,
+      "raw_keyboard_packet_delivered": true,
+      "raw_mouse_delta": [
+        11,
+        -7
+      ],
+      "raw_mouse_middle_button_transitions": true,
+      "raw_mouse_wheel_delta": 120,
+      "app_ids": {
+        "7-Zip": "{23170F69-40C1-2702-2606-000001000000}",
+        "Notepad++": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+      },
+      "input_checks_by_phase": {
+        "app-a": {
+          "windows_transition_stack_pages": 4,
+          "retained_app_pages": 0
+        },
+        "app-b-before": {
+          "windows_transition_stack_pages": 0,
+          "retained_app_pages": 0
+        },
+        "app-b-after": {
+          "windows_transition_stack_pages": 0,
+          "retained_app_pages": 0
+        },
+        "app-b-reboot": {
+          "windows_transition_stack_pages": 4,
+          "retained_app_pages": 0
+        }
+      },
+      "observed_logs_sha256": {
+        "app-a-caller-output.txt": "5013863ddbc4f3c86627cd1acf59942bc849ec523a8cabacf5a78099e39ae9fb",
+        "app-a-serial.log": "75812b4d7df64a4d544809f914fc26f4f82b03290a259d62e66edf19229a16ad",
+        "app-b-before-caller-output.txt": "5013863ddbc4f3c86627cd1acf59942bc849ec523a8cabacf5a78099e39ae9fb",
+        "app-b-before-serial.log": "de4bc37d06977ea6adf84a572dcf661c0c822b4c26bbd69399650474029f1938",
+        "app-b-after-caller-output.txt": "5013863ddbc4f3c86627cd1acf59942bc849ec523a8cabacf5a78099e39ae9fb",
+        "app-b-after-serial.log": "c8501c4e84bf6d083b4b89a257685ecabe82969889cff7d2672d928ecd9ed4bc",
+        "app-b-reboot-caller-output.txt": "5013863ddbc4f3c86627cd1acf59942bc849ec523a8cabacf5a78099e39ae9fb",
+        "app-b-reboot-serial.log": "75812b4d7df64a4d544809f914fc26f4f82b03290a259d62e66edf19229a16ad"
+      },
+      "verified_removal_and_remaining_private_fixture_from_disk": true
+    }
+  },
+  "observer_sources": {
+    "tests/m14/keyboard1413_native.py": "b4efe646df047dd0b522981760ea0eef301dd6e9b0057151d2a7b1f905770ba0",
+    "tests/m14/keyboard1413_probe.c": "2e703531cd3376009e2a89a2745ae726a009900c843820814f6c3b3792e5c2a0"
+  }
+}

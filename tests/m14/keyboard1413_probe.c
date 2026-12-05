@@ -1,6 +1,13 @@
 /* Reuse the native keyboard caller after checking a previously empty message queue. */
 #include <stdint.h>
 
+#ifndef TEST_MOUSE_X
+#define TEST_MOUSE_X 3
+#endif
+#ifndef TEST_MOUSE_Y
+#define TEST_MOUSE_Y (-2)
+#endif
+
 #define TEST_RAW_KEYBOARD
 static void raw_register_probe(uint64_t);
 static void raw_data_probe(int64_t);
@@ -40,7 +47,7 @@ static void raw_data_probe(int64_t token){
             say("M1413_RAW_KEYBOARD_PACKET_PASS\n");
     }else{
         check(!report.mouse.type&&bytes==sizeof(report.mouse),"raw mouse packet malformed");
-        if(!report.mouse.flags&&report.mouse.x==3&&report.mouse.y==-2)
+        if(!report.mouse.flags&&report.mouse.x==TEST_MOUSE_X&&report.mouse.y==TEST_MOUSE_Y)
             say("M1413_RAW_MOUSE_PACKET_PASS\n");
         if(report.mouse.button_flags&0x10)say("M1413_RAW_MOUSE_MIDDLE_DOWN\n");
         if(report.mouse.button_flags&0x20)say("M1413_RAW_MOUSE_MIDDLE_UP\n");
