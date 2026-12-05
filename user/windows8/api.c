@@ -995,7 +995,13 @@ static int MS f_SetConsoleMode(HANDLE h,unsigned mode){
  if(mode!=console_mode8[slot]){last8(50);return 0;}
  return 1;
 }
-static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){if(console_slot1411(h)<=0||!out){last8(6);return 0;}int16_t*data=out;memset(data,0,22);data[0]=120;data[1]=50;data[4]=7;data[7]=119;data[8]=49;data[9]=120;data[10]=50;return 1;}
+static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){
+ if(console_slot1411(h)<=0){last8(6);return 0;}
+ if(!out){last8(87);return 0;}
+ // The job console provides a byte stream without a Win32 screen buffer.
+ last8(50);
+ return 0;
+}
 static uint64_t console_handlers8[16];
 static unsigned console_handler_count8,ignore_console8;
 static int MS f_FreeConsole(void){

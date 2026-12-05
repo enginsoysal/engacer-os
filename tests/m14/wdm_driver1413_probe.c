@@ -30,8 +30,14 @@ static int console_first(unsigned event){
 }
 __declspec(dllimport) int GetConsoleMode(H,unsigned *);
 __declspec(dllimport) int SetConsoleMode(H,unsigned);
+__declspec(dllimport) int GetConsoleScreenBufferInfo(H,void *);
 static void verify_console(void){
     H output=GetStdHandle((unsigned)-11);
+    uint16_t screen[11];
+    for(unsigned i=0;i<11;++i)screen[i]=0x5ba3;
+    if(GetConsoleScreenBufferInfo(output,screen)||GetLastError()!=50||
+       GetConsoleScreenBufferInfo(0,screen)||GetLastError()!=6)ExitProcess(101);
+    for(unsigned i=0;i<11;++i)if(screen[i]!=0x5ba3)ExitProcess(102);
     unsigned mode=0,after=0;
     if(!GetConsoleMode(output,&mode)||!SetConsoleMode(output,mode)||
        SetConsoleMode(output,~mode)||GetLastError()!=50||
