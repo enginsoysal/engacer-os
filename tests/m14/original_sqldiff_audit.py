@@ -191,7 +191,7 @@ def main():
     if args.changeset:
         result.pop("matched_missing_arguments")
         try:
-            actual = ui.s.s.document(disk, product + "/actual.changeset")
+            actual = ui.s.s.document(disk, "/Users/Owner/Documents/actual.changeset")
         except AssertionError as error:
             if "Expected persistent file not found" not in str(error):
                 raise
