@@ -344,14 +344,14 @@ def main():
             raise AssertionError(f"Repair restored unexpected bytes for {damaged_dll}: {actual_digest}")
         pair["app_a_repaired_dll_sha256"] = actual_digest
         pair["app_a_service_after_repair"] = run_service(guest, pointer, product, True)
-        pair["app_b_background_after_repair"] = run_background_service(guest, pointer, second, "start")
-        if args.gpu:
-            before_removal = gpu_contexts(guest)
-            if not (len(before_removal) == 1):
-                raise AssertionError('Acceptance check failed: len(before_removal) == 1')
         drain_idle = pointer.drain
         pointer.drain = lambda: drain_edges(guest)
         try:
+            pair["app_b_background_after_repair"] = run_background_service(guest, pointer, second, "start")
+            if args.gpu:
+                before_removal = gpu_contexts(guest)
+                if len(before_removal) != 1:
+                    raise AssertionError(before_removal)
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             action(guest, pointer, 12003, timeout=600)
