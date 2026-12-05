@@ -667,3 +667,28 @@ message are now verified for the pinned original binary. This closes
 the tested console finding. It qualifies neither every Windows
 console API nor the wider application matrix.
 [Native error-path regression](../../evidence/audit/original-sqldiff-console-error-after.json)
+
+### IPPS end-to-end replay
+
+A fresh owned guest replayed the two-AppId IPPS loopback test on
+the verified historical development ISO with build ID
+`517cfaa0a053f57709f6c456a2e98ef8`. The endpoint received eight
+PDF jobs and the expected twelve query and cancellation requests
+over TLS 1.2. The second app continued printing after removal
+of the first and after an ISO-free restart. The two measured
+four-page increases were attributable to the Windows transition
+stack. The subsequent same-boot print operations retained zero
+additional pages.
+
+The existing capture retained only the last boot. Independent
+Ethernet/IP/TCP readback found 32 outbound and 16 inbound printer
+payload frames in that capture. The parser counted no payload for
+the wrong port and refused a truncated copy. The strengthened
+test retains separate captures for both boots, sends fresh PDF
+content for each app, and requires the actual received-byte
+hashes and both traffic directions. Its optimized native replay
+is in progress. This is a controlled virtual printer test with
+owned probes under the two installed AppIds, with physical
+printer output still unverified.
+
+[Native two-owner IPPS replay](../../evidence/audit/ipps-two-owners-baseline-replay.json)
