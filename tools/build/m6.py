@@ -52,7 +52,9 @@ def pack(parts, compressed=False, extended_search=False):
         return struct.pack('<I',len(pages))+b''.join(record(k,v,extended_search) for k,v in sorted(pages.items()))
     return struct.pack('<I',len(pages))+b''.join(struct.pack('<I',k|(0x80000000 if not any(v) else 0))+(v if any(v) else b'') for k,v in sorted(pages.items()))
 
-def build(revision="standard",profile_path=None,desktop=False,disk_manager=False,desktop_first=False,polished=False,standard_apps=False,installer_ux=False,windows=False,graphics=False,hardware=False,devices=False,m11=False,m12=False,m13=False,m14=False):
+def build(revision="standard",profile_path=None,desktop=False,disk_manager=False,desktop_first=False,polished=False,standard_apps=False,installer_ux=False,windows=False,graphics=False,hardware=False,devices=False,m11=False,m12=False,m13=False,m14=False,*,efi_builder=None):
+    if efi_builder is not None and (not m14 or revision=="standard"):
+        raise ValueError("A custom EFI builder requires an isolated M14 revision")
     m13=m13 or m14
     m12=m12 or m13
     m11=m11 or m12
@@ -74,6 +76,8 @@ def build(revision="standard",profile_path=None,desktop=False,disk_manager=False
     if profile['id']=='engineos':profile={**profile,'name':'Engine OS'}
     base=main('M5',distro=profile,m6=True,m6_revision=revision,m7=desktop,m71=disk_manager,m72=desktop_first,m73=polished,m74=standard_apps,m75=installer_ux,m8=windows,m9=graphics,m92=hardware,m10=devices,m11=m11,m12=m12,m13=m13,m14=m14)
     kernel=compact_elf((work/'KERNEL.ELF').read_bytes());efi=(work/'BOOTX64.EFI').read_bytes();init=(work/'INIT.BIN').read_bytes()
+    if efi_builder is not None:
+        efi=efi_builder(kernel,init,base['build_id'],live=False)
     installed=work/'installed';installed.mkdir(exist_ok=True)
     (installed/'KERNEL.ELF').write_bytes(kernel)
     if desktop:shutil.copyfile(work/'kernel.map',installed/'kernel.map')
@@ -93,6 +97,15 @@ def build(revision="standard",profile_path=None,desktop=False,disk_manager=False
         image=(work/'KERNEL.ELF').read_bytes();phoff=struct.unpack_from('<Q',image,32)[0];stride,count=struct.unpack_from('<HH',image,54)
         high=max(struct.unpack_from('<Q',image,phoff+i*stride+24)[0]+struct.unpack_from('<Q',image,phoff+i*stride+40)[0] for i in range(count) if struct.unpack_from('<I',image,phoff+i*stride)[0]==1)
         if high>0x800000:raise RuntimeError('M12 live image exceeds the qualified low-memory envelope; redesign placement before publishing')
+    if efi_builder is not None:
+        live_kernel=(work/'KERNEL.ELF').read_bytes()
+        live_init=(work/'INIT.BIN').read_bytes()
+        live_efi=efi_builder(live_kernel,live_init,live['build_id'],live=True)
+        (work/'normal/efi-fat.img').write_bytes(fat32([
+            (4,b'BOOTX64 EFI',live_efi),(2,b'KERNEL  ELF',live_kernel),
+            (2,b'INIT    BIN',live_init)],maximum=12*1024*1024))
+        live['efi_sha256']={'installed':hashlib.sha256(efi).hexdigest(),
+                            'live':hashlib.sha256(live_efi).hexdigest()}
     media=dual_media(work,name)
     live.update(milestone=prefix,build_revision=revision,distribution=profile,qualification_scope='M71-VM-v1' if disk_manager else 'M7-VM-v1' if desktop else 'M6-VM-v1',qualification='Requires the exact artifact acceptance report; building alone does not qualify runtime',release_version=('0.7.1' if disk_manager else '0.7.0' if desktop else '0.6.0')+('' if revision=='standard' else '+'+revision),installed_kernel_sha256=hashlib.sha256(kernel).hexdigest(),installer_payload_bytes=len(payload),bios_media_layout=media,limits=['Qualify the exact artifact digests against evidence/M6/acceptance-results.json','SATA/AHCI 512-byte logical-sector blank targets only, 2 GiB to 2 TiB','Native extent volume: 1024 entries, 63-byte path components, contiguous copy-on-write files','ISO-assisted verified-slot update/rollback/repair; interrupted boot replay can require ISO recovery','Single local profile, no authentication/ACLs or cross-layout migration; no desktop or Windows/DOS application runtime'])
     if desktop:
