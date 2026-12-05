@@ -161,7 +161,17 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
 #ifdef ENGINE_M72
     efi_runtime_services*rt=system->runtime;
     if(!rt||!table_valid(&rt->header,UINT64_C(0x56524553544e5552),sizeof(*rt)))fail("runtime services table");
-    efi_status registration=boot72_register(rt);
+    efi_status registration;
+#if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
+    efi_guid dp={0x09576e91,0x6d3f,0x11d2,{0x8e,0x39,0x00,0xa0,0xc9,0x69,0x72,0x3b}};
+    void *device_path=0;
+    const uint8_t *partition=0;
+    if(!EFI_ERROR(bs->handle_protocol(loaded->device,&dp,&device_path)))
+        partition=boot72_partition(device_path);
+    registration=partition?boot72_register_path(rt,partition,0):boot72_register(rt);
+#else
+    registration=boot72_register(rt);
+#endif
     if(EFI_ERROR(registration)){
         serial_text("M72_UEFI_BOOT_REGISTER_FAILED status=");serial_hex(registration);serial_text("\n");
         typedef struct {void*reset;efi_status(*write)(void*,uint16_t*);} boot72_console;

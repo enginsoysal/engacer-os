@@ -7,14 +7,16 @@ static void boot72_name(uint16_t *name,unsigned number){
  const char*hex="0123456789ABCDEF";name[0]='B';name[1]='o';name[2]='o';name[3]='t';
  for(unsigned i=0;i<4;++i)name[4+i]=(uint16_t)hex[(number>>(12-i*4))&15];name[8]=0;
 }
-static efi_status boot72_register(efi_runtime_services*rt){
+static efi_status boot72_register_path(efi_runtime_services*rt,const uint8_t *partition,unsigned *changed){
+ if(changed)*changed=0;
  if(!rt||!rt->get_variable||!rt->set_variable)return EFI_INVALID_PARAMETER;
  const uint16_t description[]=ENGINE_PRODUCT_UTF16;
  const uint16_t path[]=u"\\EFI\\BOOT\\BOOTX64.EFI";
  uint8_t option[256]={0},current[256];uint16_t order[256],next[257],name[9];
- unsigned path_bytes=4+sizeof(path)+4,bytes=6+sizeof(description)+path_bytes;
+ unsigned path_bytes=(partition?42:0)+4+sizeof(path)+4,bytes=6+sizeof(description)+path_bytes;
  option[0]=1;option[4]=(uint8_t)path_bytes;option[5]=(uint8_t)(path_bytes>>8);
  memcpy(option+6,description,sizeof(description));unsigned at=6+sizeof(description);
+ if(partition){memcpy(option+at,partition,42);at+=42;}
  option[at]=4;option[at+1]=4;option[at+2]=(uint8_t)(4+sizeof(path));option[at+3]=0;
  memcpy(option+at+4,path,sizeof(path));at+=4+sizeof(path);option[at]=0x7f;option[at+1]=0xff;option[at+2]=4;
  uint64_t size=sizeof(order);uint32_t attrs=0;efi_status status=rt->get_variable((uint16_t*)u"BootOrder",&boot72_global,&attrs,&size,order);
@@ -35,7 +37,25 @@ static efi_status boot72_register(efi_runtime_services*rt){
  unsigned used=1;next[0]=(uint16_t)owned;for(unsigned i=0;i<count;++i)if(order[i]!=owned)next[used++]=order[i];
  if(used>256)return EFI_INVALID_PARAMETER;
  if(size!=used*2||memcmp(order,next,used*2)){
+ if(changed)*changed=1;
  status=rt->set_variable((uint16_t*)u"BootOrder",&boot72_global,7,used*2,next);if(EFI_ERROR(status))return status;}
  size=sizeof(order);attrs=0;status=rt->get_variable((uint16_t*)u"BootOrder",&boot72_global,&attrs,&size,order);
  if(EFI_ERROR(status))return status;return attrs==7&&size==used*2&&!memcmp(order,next,used*2)?0:EFI_INVALID_PARAMETER;
 }
+
+static efi_status boot72_register(efi_runtime_services *rt){
+ return boot72_register_path(rt,0,0);
+}
+
+#ifdef ENGINE_M14
+static const uint8_t *boot72_partition(const uint8_t *path){
+ for(unsigned at=0;path&&at<1024;){
+  const uint8_t *node=path+at;
+  unsigned size=(unsigned)node[2]|((unsigned)node[3]<<8);
+  if(size<4||size>1024-at||node[0]==0x7f)return 0;
+  if(node[0]==4&&node[1]==1&&size==42&&node[40]==2&&node[41]==2)return node;
+  at+=size;
+ }
+ return 0;
+}
+#endif
