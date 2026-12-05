@@ -57,7 +57,7 @@ static unsigned controller_selected,initialization_status=B_ABSENT;
 static unsigned transfer_remaining,bulk_waiting,controller_bdf,port_count,primary_streams;static unsigned pending_ports,pending_hubs,rejected_ports;
 static uint64_t uas_abort_wait;static unsigned uas_abort_done,uas_abort_remaining;
 static uint64_t uas_status_wait,uas_data_wait;static unsigned uas_status_done,uas_data_done,uas_status_remaining,uas_data_remaining;
-static uint64_t command_wait,transfer_wait;static unsigned command_done,transfer_done,completion_slot;
+static uint64_t command_wait,transfer_wait,control_data_wait;static unsigned command_done,transfer_done,completion_slot,control_data_done;
 static inline uint32_t pci(unsigned bdf,unsigned reg){uint32_t v;uint32_t a=0x80000000u|(bdf<<8)|(reg&252);__asm__ volatile("outl %0,%1"::"a"(a),"Nd"((uint16_t)0xcf8));__asm__ volatile("inl %1,%0":"=a"(v):"Nd"((uint16_t)0xcfc));return v;}
 static void pci_set(unsigned bdf,unsigned reg,uint32_t v){uint32_t a=0x80000000u|(bdf<<8)|(reg&252);__asm__ volatile("outl %0,%1"::"a"(a),"Nd"((uint16_t)0xcf8));__asm__ volatile("outl %0,%1"::"a"(v),"Nd"((uint16_t)0xcfc));}
 static uint64_t page(void){uint64_t p=page_alloc();if(p)++dma_pages;return p;}
@@ -197,7 +197,7 @@ usb_keyboard_activity21(changed21);
 static void consume(void){
     for(unsigned bounded=0;bounded<256;++bounded){trb *e=&events[event_index];uint32_t ctrl=e->control;if((ctrl&1)!=event_cycle)break;__asm__ volatile("lfence":::"memory");uint64_t p=e->parameter;unsigned status=e->status,kind=(ctrl>>10)&63,cc=status>>24,slot=ctrl>>24;
         if(kind==33&&p==command_wait){command_done=cc;completion_slot=slot;}
-        if(kind==32){if(uas_abort_wait&&p==uas_abort_wait){uas_abort_done=cc;uas_abort_remaining=status&0xffffff;}else if(uas_status_wait&&p==uas_status_wait){uas_status_done=cc;uas_status_remaining=status&0xffffff;}else if(uas_data_wait&&p==uas_data_wait){uas_data_done=cc;uas_data_remaining=status&0xffffff;}else if(transfer_wait&&p==transfer_wait){transfer_done=cc;transfer_remaining=status&0xffffff;}else for(unsigned i=0;i<device_count;++i){device *d=&devices[i];if(!d->dead&&d->kind!=3&&d->slot==slot&&((ctrl>>16)&31)==d->endpoint){if((cc==1||cc==13)&&(status&0xffffff)<=d->packet){input_complete(d,d->packet-(status&0xffffff));submit_input(d);}else{serial_text("M4_USB_ENDPOINT_ERROR\n");}break;}}}
+        if(kind==32){if(uas_abort_wait&&p==uas_abort_wait){uas_abort_done=cc;uas_abort_remaining=status&0xffffff;}else if(uas_status_wait&&p==uas_status_wait){uas_status_done=cc;uas_status_remaining=status&0xffffff;}else if(uas_data_wait&&p==uas_data_wait){uas_data_done=cc;uas_data_remaining=status&0xffffff;}else if(control_data_wait&&p==control_data_wait){control_data_done=cc;}else if(transfer_wait&&p==transfer_wait){transfer_done=cc;transfer_remaining=status&0xffffff;}else for(unsigned i=0;i<device_count;++i){device *d=&devices[i];if(!d->dead&&d->kind!=3&&d->slot==slot&&((ctrl>>16)&31)==d->endpoint){if((cc==1||cc==13)&&(status&0xffffff)<=d->packet){input_complete(d,d->packet-(status&0xffffff));submit_input(d);}else{serial_text("M4_USB_ENDPOINT_ERROR\n");}break;}}}
         if(kind==34){unsigned n=(unsigned)(p>>24)&255;if(n&&n<=port_count&&n<=32){__atomic_fetch_or(&pending_ports,1u<<(n-1),__ATOMIC_RELEASE);volatile uint32_t *port=op+0x100+(n-1)*4;unsigned state=*port;if(state&(1u<<17))rejected_ports&=~(1u<<(n-1));*port=(state&0x200)|(state&0xfe0000);}}
         if(++event_index==256){event_index=0;event_cycle^=1;}
     }
@@ -209,9 +209,21 @@ static unsigned control(device *d,unsigned type,unsigned request,unsigned value,
     if((type&128)&&size)memset((void*)(uintptr_t)d->buffer,0,size);
     uint64_t setup=(uint64_t)type|((uint64_t)request<<8)|((uint64_t)value<<16)|((uint64_t)index<<32)|((uint64_t)size<<48);
     push(&d->control,setup,8,(2u<<10)|(1u<<6)|((size?(type&128?3u:2u):0u)<<16));
-    if(size)push(&d->control,d->buffer,size,(3u<<10)|((type&128)?1u<<16:0));
-    transfer_done=0;transfer_wait=push(&d->control,0,0,(4u<<10)|(1u<<5)|((!size||!(type&128))?1u<<16:0));
-    __asm__ volatile("mfence":::"memory");doorbell[d->slot]=1;uint64_t end=m3_clock_ticks()+100;unsigned spins=0;while(!transfer_done){consume();if(m3_clock_ticks()>end||++spins==10000000)return 0;__asm__ volatile("pause");}return transfer_done==1||transfer_done==13;
+    control_data_done=0;
+    control_data_wait=size?push(&d->control,d->buffer,size,(3u<<10)|((type&128)?(1u<<16)|(1u<<2):0)):0;
+    transfer_done=0;transfer_remaining=0;
+    transfer_wait=push(&d->control,0,0,(4u<<10)|(1u<<5)|((!size||!(type&128))?1u<<16:0));
+    __asm__ volatile("mfence":::"memory");doorbell[d->slot]=1;
+    uint64_t end=m3_clock_ticks()+100;
+    unsigned spins=0;
+    while(!transfer_done){
+        consume();
+        if((control_data_done&&control_data_done!=1&&control_data_done!=13)||
+           m3_clock_ticks()>end||++spins==10000000)break;
+        __asm__ volatile("pause");
+    }
+    control_data_wait=0;transfer_wait=0;
+    return transfer_done==1&&!transfer_remaining&&(!control_data_done||control_data_done==1);
 }
 static uint32_t *context(uint64_t address,unsigned n){return (uint32_t*)(uintptr_t)(address+(uint64_t)n*context_size);}
 static unsigned mass_configure(device*,unsigned,unsigned,unsigned,unsigned);
