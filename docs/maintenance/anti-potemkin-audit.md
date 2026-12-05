@@ -1990,3 +1990,25 @@ but the VMware refusal was observed from ISO. A Dell Precision
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 74 - early UEFI diagnostics visible without a serial port
+
+The loader now prints its entry and any pre-ExitBootServices
+failure to the validated firmware console. It stops using the
+console ahead of the first ExitBootServices attempt. The standard
+stage13bootdiag raw USB installed under QEMU OVMF and the VM booted
+the installed disk twice with USB detached.
+
+For the negative case package the same BOOTX64.EFI and KERNEL.ELF
+using media.fat32 and media.gpt but omit INIT.BIN. Boot it with
+OVMF and use a QMP screendump after the serial log reports
+LOADER_REJECT: open boot file. Omit isa-debug-exit to retain the
+failure screen. Both the serial output and the observed screen
+showed the loader start and the file-open failure. This does not
+identify the cause on the physical Dell or cover failure after
+firmware handoff.
+[QEMU USB report](../../evidence/audit/stage13bootdiag-usb.json)
+[Observed firmware screen](../../evidence/audit/stage13bootdiag-missing-init.png)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
