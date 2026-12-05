@@ -29,7 +29,7 @@ if args.reference_hid and not args.driver:
 if args.console_fix and not args.driver:
     parser.error("--console-fix requires --driver")
 revision = ("stage13buffer" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
-            "stage13wgl" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
+            "stage13paint" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -58,7 +58,7 @@ def build(out):
                                "glScissor", "glEnable", "glDisable")
         exports["gdi32"] = ("ChoosePixelFormat", "SetPixelFormat", "SwapBuffers")
         exports["user32"] = ("GetDC", "ReleaseDC", "RegisterClassW", "CreateWindowExW",
-                             "DestroyWindow", "DefWindowProcW", "GetClientRect", "MoveWindow")
+                             "DestroyWindow", "DefWindowProcW", "GetClientRect", "MoveWindow", "UpdateWindow")
         exports["kernel32"] += ("Sleep",)
     elif args.gpu:
         exports["engacergpu"] = ("EngacerGpuCreateContext", "EngacerGpuClear",
@@ -244,6 +244,7 @@ def main():
                       scissor_disable_restored_full_clear=True,
                       swaps=12, compositor_matching_pixels=visible_pixels,
                       window_native_target_far_corner_verified=True, window_target_resizes=2,
+                      move_window_repaint_callback_verified=True,
                       second_target_survived_both_window_resizes=True,
                       stale_context_rejected=True, invalid_read_preserved_output=True,
                       second_target_survived_first_context_removal=True, retained_pages=retained)
