@@ -20,14 +20,18 @@ parser.add_argument("--compare", action="store_true", help="Run the original exe
 parser.add_argument("--capture-pipe", action="store_true", help="Capture the original child process output through an inherited pipe")
 parser.add_argument("--io-control", action="store_true")
 parser.add_argument("--changeset", action="store_true", help="Compare persistent changeset files rather than console text")
+parser.add_argument("--revision", choices=("stage13fmt", "stage13con"), default="stage13fmt")
+parser.add_argument("--console-handles", action="store_true")
 args = parser.parse_args()
+if args.console_handles and (not args.compare or args.io_control or args.changeset):
+    parser.error("--console-handles requires --compare and excludes other controls")
 if args.changeset and (not args.compare or args.io_control):
     parser.error("--changeset requires --compare and excludes --io-control")
 if args.io_control and not args.capture_pipe:
     parser.error("--io-control requires --capture-pipe")
 if args.capture_pipe and not args.compare:
     parser.error("--capture-pipe requires --compare")
-revision = "stage13fmt"
+revision = args.revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -45,6 +49,8 @@ def launcher(work):
         exports += ("CreatePipe", "SetHandleInformation", "ReadFile", "WriteFile", "GetStdHandle")
     if args.io_control:
         exports += ("CreateFileW", "GetCommandLineW", "GetFileType")
+    if args.console_handles:
+        exports = tuple(dict.fromkeys((*exports, "CreateFileW", "GetFileType", "GetStdHandle", "WriteConsoleW")))
     provider.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(exports) + "\n", encoding="ascii")
     library_path = work / "kernel32.lib"
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(provider),
@@ -55,6 +61,7 @@ def launcher(work):
              *(["-DCAPTURE_PIPE"] if args.capture_pipe else []),
              *(["-DIO_CONTROL"] if args.io_control else []),
              *(["-DCHANGESET"] if args.changeset else []),
+             *(["-DCONSOLE_CONTROL"] if args.console_handles else []),
              "-c", ROOT / "tests/m14/original_sqldiff_launcher.c", "-o", obj])
     exe = work / "sqldiff-launcher.exe"
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/manifest:no",
@@ -234,6 +241,10 @@ def main():
                                                      == target.execute("SELECT * FROM sample ORDER BY id").fetchall())
         result["passed"] = observed_original and (
             exit_code == 0 and result["verified_replay"] if args.compare else result["matched_missing_arguments"])
+    if args.console_handles:
+        result["console_handle_control"] = all(marker in output.splitlines()
+                                               for marker in ("CONOUT_FIRST", "CONOUT_SECOND"))
+        result["passed"] = result["passed"] and result["console_handle_control"]
     data = json.dumps(result, indent=2)
     name = "original-sqldiff-audit.json"
     if args.compare:
@@ -242,6 +253,8 @@ def main():
         name = "original-sqldiff-changeset.json"
     elif args.io_control:
         name = "original-sqldiff-io-control.json"
+    if args.console_handles:
+        name = "original-sqldiff-console-handles.json"
     (stage / name).write_text(data + "\n", encoding="utf-8")
     print(data)
     if not result["passed"]:

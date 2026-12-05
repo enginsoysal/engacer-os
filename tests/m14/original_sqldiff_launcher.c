@@ -98,9 +98,40 @@ static wchar_t command[] =
 #endif
     L"\"C:\\Program Files\\7-Zip\\before.db\" \"C:\\Program Files\\7-Zip\\after.db\"";
 #endif
+#ifdef CONSOLE_CONTROL
+__declspec(dllimport) handle GetStdHandle(int);
+__declspec(dllimport) handle CreateFileW(const wchar_t *, unsigned, unsigned, void *, unsigned, unsigned, handle);
+__declspec(dllimport) unsigned GetFileType(handle);
+__declspec(dllimport) int WriteConsoleW(handle, const wchar_t *, unsigned, unsigned *, void *);
+
+static void console_control(void) {
+    handle original = GetStdHandle(-11);
+    handle invalid = (handle)(uintptr_t)-1;
+    handle first = CreateFileW(L"CONOUT$", 0x40000000u, 3, 0, 3, 0, 0);
+    handle second = CreateFileW(L"conout$", 0x40000000u, 3, 0, 3, 0, 0);
+    if (first == invalid || second == invalid || first == second || first == original
+            || second == original || GetFileType(first) != 2 || GetFileType(second) != 2)
+        ExitProcess(0xe0000u | GetLastError());
+    unsigned written;
+    if (!WriteConsoleW(first, L"CONOUT_FIRST\n", 13, &written, 0) || written != 13)
+        ExitProcess(0xe1000u | GetLastError());
+    if (!CloseHandle(first) || WriteConsoleW(first, L"stale", 5, &written, 0) || GetLastError() != 6)
+        ExitProcess(0xe2000u | GetLastError());
+    if (CreateFileW(L"CONOUT$", 0x40000000u, 3, 0, 2, 0, 0) != invalid)
+        ExitProcess(0xe3000u);
+    if (GetStdHandle(-11) != original
+            || !WriteConsoleW(second, L"CONOUT_SECOND\n", 14, &written, 0) || written != 14
+            || !CloseHandle(second))
+        ExitProcess(0xe4000u | GetLastError());
+}
+#endif
+
 static const wchar_t *volatile image = executable;
 
 void entry(void) {
+#ifdef CONSOLE_CONTROL
+    console_control();
+#endif
 #ifdef IO_CONTROL
     io_control();
 #endif
