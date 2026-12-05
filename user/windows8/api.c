@@ -934,13 +934,16 @@ static unsigned MS f_RtlNtStatusToDosError(uint32_t status){
   case 0xc0000005:return 998;
   case 0xc0000008:return 6;
   case 0xc000000d:return 87;
+  case 0xc0000010:return 1;
   case 0xc0000011:return 38;
   case 0xc0000017:return 8;
   case 0xc0000022:return 5;
   case 0xc0000034:return 2;
   case 0xc0000035:return 183;
   case 0xc000003a:return 3;
+  case 0xc000003e:return 23;
   case 0xc0000043:return 32;
+  case 0xc0000056:return 5;
   case 0xc0000061:return 1314;
   case 0xc000007b:return 193;
   case 0xc000009a:return 1450;

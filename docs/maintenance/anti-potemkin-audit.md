@@ -2879,3 +2879,21 @@ under Python optimization. The M14.13 validation-only command
 reached the local missing-acceptance check before any GitHub call.
 No M14.13 acceptance report was created. M14 roadmap progress
 remains 10 of 17 (59%).
+
+
+### Round 116 - driver error translation
+
+The private driver path already returns STATUS_INVALID_DEVICE_REQUEST,
+STATUS_DATA_ERROR and STATUS_DELETE_PENDING, but the ntdll translator
+returned ERROR_MR_MID_NOT_FOUND for all three. The mappings now agree
+with Windows (1, 23 and 5 respectively).
+
+Compiled the exact old and new translators and compared the new one
+against Windows ntdll on 52 inputs, including wrapped NT statuses.
+The old implementation returned 317 for each of the three driver
+statuses, and the new implementation passed. No guest build of this
+change has been tested. DbgPrintEx remains unresolved for original
+WinUSB. The existing user-mode vDbgPrintExWithPrefix export is
+silent because the protected runtime has no attached kernel
+debugger. This does not establish driver diagnostic output.
+M14 roadmap progress remains 10 of 17 (59%).
