@@ -1507,3 +1507,16 @@ remain open, as does a two-build clean reproducibility test.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 47 - clean-checkout installation with the corrected packager
+
+The independent detached checkout of 07f340c6 built the stage13stable
+candidate using the stage 13 distro manifest. The compact QEMU test
+installed that exact ISO and booted the resulting disk twice with
+installer media removed. Reproduce with the round 43 commands and
+replace stage13repro with stage13stable in the build and test commands.
+A repeat build and full feature and physical acceptance remain open.
+[Build hashes and QEMU results](../../evidence/audit/stage13stable-clean-build-and-boot.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

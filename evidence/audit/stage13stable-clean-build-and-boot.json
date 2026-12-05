@@ -1,0 +1,55 @@
+{
+  "round": 47,
+  "source_commit": "07f340c6",
+  "revision": "stage13stable",
+  "artifact_sha256": {
+    "EngacerOS-M14STAGE13STABLE.iso": "76829d033af272c36bab1236ae74749a5878cd62a90ee568a4e8644175045e0c",
+    "EngacerOS-M14STAGE13STABLE-usb.img": "84a56278fc4c7aaa959068432d6694dc87995c14fd35eff8afb9a5713c8052cd",
+    "m14stage13stable-build-manifest.json": "a068eb5f1c0e2220cc96b1b55a0d1e1e6740c564b5c014f44b010d7413b2be5e"
+  },
+  "qemu": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.13",
+    "build_id": "9833b7d1b3728140e47f7bde27e94570",
+    "iso_sha256": "76829d033af272c36bab1236ae74749a5878cd62a90ee568a4e8644175045e0c",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "194a6ac8abd64f779037e5bcfdf298bc",
+    "checks": [
+      "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent installer-media-free startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17567,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  }
+}
