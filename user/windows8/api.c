@@ -59,6 +59,7 @@ static unsigned app_type8,exit_count8;static uint64_t exit_callbacks8[64],mather
 static uint32_t fmode8,commode8;static char **initenv8;
 typedef struct {uint64_t ptr;uint32_t count,pad;uint64_t base;uint32_t flags,file,charbuf,bufsiz;uint64_t tmp;} crt_file8;
 static crt_file8 iob8[3];
+static HANDLE crt_std_handles8[3];
 static uint64_t process_started8;
 typedef struct {uint64_t base,size;unsigned live,protect;} virtual8;
 static virtual8 virtual_blocks8[128];static uint64_t next_virtual8=UINT64_C(0x128000000);
@@ -227,7 +228,7 @@ enum { CRT_EOF8=0x10, CRT_ERROR8=0x20 };
 static int crt_write8(crt_file8 *stream,const void *bytes,unsigned size){
  if(stream!=iob8+1&&stream!=iob8+2)return -1;
  unsigned written=0;
- HANDLE handle=f_GetStdHandle(stream==iob8+1?-11:-12);
+ HANDLE handle=crt_std_handles8[stream-iob8];
  if(f_WriteFile(handle,bytes,size,&written,0)&&written==size)return 0;
  __atomic_fetch_or(&stream->flags,CRT_ERROR8,__ATOMIC_RELAXED);
  return -1;
@@ -249,7 +250,7 @@ static int MS f_fgetc(crt_file8 *stream){
  if(__atomic_load_n(&stream->flags,__ATOMIC_RELAXED)&CRT_EOF8)return -1;
  unsigned char byte;
  unsigned got=0;
- if(f_ReadFile(f_GetStdHandle(-10),&byte,1,&got,0)){
+ if(f_ReadFile(crt_std_handles8[0],&byte,1,&got,0)){
   if(got==1)return byte;
  }else if(f_GetLastError()!=109){ /* ERROR_BROKEN_PIPE is end of input. */
   __atomic_fetch_or(&stream->flags,CRT_ERROR8,__ATOMIC_RELAXED);
@@ -259,7 +260,7 @@ static int MS f_fgetc(crt_file8 *stream){
  return -1;
 }
 static int MS f__isatty(int fd){return fd>=0&&fd<3;}
-static int64_t MS f__get_osfhandle(int fd){return fd>=0&&fd<3?fd+1:-1;}
+static int64_t MS f__get_osfhandle(int fd){return fd>=0&&fd<3?(int64_t)crt_std_handles8[fd]:-1;}
 static WCHAR *MS f_GetCommandLineW(void){return command8;}
 static char *MS f_GetCommandLineA(void){return command_utf8;}
 static uint32_t MS f_GetLastError(void){return *(volatile uint32_t*)(uintptr_t)(teb142()+0x68);}
@@ -2556,5 +2557,5 @@ void init_win8(void){
  char win[512];if(job8->startup_command[0])copy8(command_utf8,job8->startup_command,sizeof(command_utf8));else{winpath8(job8->source,win,sizeof(win));copy8(command_utf8,"\"",sizeof(command_utf8));append8(command_utf8,win,sizeof(command_utf8));append8(command_utf8,"\" ",sizeof(command_utf8));append8(command_utf8,job8->arguments,sizeof(command_utf8));}if(utf8_to16(command_utf8,command8,1200)<0)fail8("Windows command line exceeds its bound.");
  char cwd[256];if(job8->startup_directory[0])copy8(cwd,job8->startup_directory,256);else{copy8(cwd,job8->user_root,256);append8(cwd,"/Documents",256);}winpath8(cwd,win,sizeof(win));if(utf8_to16(win,cwd8,512)<0)fail8("Windows working directory is too long.");
  unsigned at=0,out=0;while(command_utf8[at]&&argc8<63){while(command_utf8[at]==' '||command_utf8[at]=='\t')++at;if(!command_utf8[at])break;argv8[argc8++]=argv_text8+out;unsigned quoted=0;while(command_utf8[at]){char c=command_utf8[at++];if(c=='\"'){quoted^=1;continue;}if(!quoted&&(c==' '||c=='\t'))break;if(out+1>=sizeof(argv_text8))fail8("Windows arguments exceed their bound.");argv_text8[out++]=c;}argv_text8[out++]=0;}argv8[argc8]=0;
- for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;}process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)process_started8;(void)app_type8;(void)error8;(void)file_oem8;
+ for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;crt_std_handles8[i]=f_GetStdHandle(-10-(int)i);}process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)process_started8;(void)app_type8;(void)error8;(void)file_oem8;
 }
