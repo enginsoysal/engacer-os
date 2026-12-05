@@ -812,3 +812,12 @@ This checks the archived evidence bytes and current host behavior.
 Requalifying the historical media or current guest storage remains a
 separate test. Audit coverage remains 0 of 8 areas signed off, and the
 M14 roadmap remains at 10 of 17 (59%).
+
+
+Across 18 active acceptance records containing an `evidence_sha256`
+map, all 2,716 references matched. The superseded [M7 Night profile
+record](../../evidence/M7/history/night-profile-line-endings/README.md)
+sits in a history directory without the 176 attachments it references.
+Its companion README records the source byte mismatch that required
+a new Night build. The current M7 acceptance record has 176 matching
+references. Digest agreement establishes byte identity only.
