@@ -692,3 +692,13 @@ owned probes under the two installed AppIds, with physical
 printer output still unverified.
 
 [Native two-owner IPPS replay](../../evidence/audit/ipps-two-owners-baseline-replay.json)
+
+The native print test previously left the previous `results.json`
+success in place when a new invocation failed before reaching its
+report writer. The entry point now records an unpassed running
+state before any setup and replaces it with a failed state on
+exception. An isolated optimized host check preloaded an old
+success, then injected an endpoint-startup error. The current report
+was unpassed both during setup and after failure. The original
+historical evidence remains separate from the per-run report.
+[Stale success regression](../../evidence/audit/ipps-stale-report-rejection.json)

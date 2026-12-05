@@ -1,0 +1,13 @@
+{
+  "while_running": {
+    "passed": false,
+    "state": "running",
+    "revision": "stage13devipps"
+  },
+  "after_failure": {
+    "passed": false,
+    "state": "failed",
+    "revision": "stage13devipps",
+    "error": "Injected endpoint startup failure"
+  }
+}
