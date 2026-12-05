@@ -1777,3 +1777,18 @@ remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 62 - native WGL pixel and compositor checks
+
+On stage13crt2 the Windows x64 WGL probe verified 96 readback pixels,
+16 scissor readback pixels and 87,162 matching compositor pixels.
+The second target survived two window resizes and removal of the
+first context. Stale context operations were rejected, invalid
+readback preserved the output buffer, and zero pages remained.
+Run file_control1413_native.py --image-revision stage13crt2 --gpu
+--wgl after allowing the new revision in that test harness.
+This is a synthetic caller on QEMU virtio-gpu-gl-pci.
+[WGL and compositor results](../../evidence/audit/stage13crt2-wgl-readback.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
