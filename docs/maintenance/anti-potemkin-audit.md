@@ -2041,3 +2041,30 @@ kernel and init authenticity.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 76 - streaming loader builds with payload authentication
+
+The authenticated loader now hashes the kernel sequentially, including
+the buffered ELF header, and copies each segment from the exact
+bytes fed into that hash. It compares the final digest and verifies
+the init payload before handing control to the kernel. The legacy
+whole-file loader uses the same verification routine. The ordinary
+streaming path retains its existing direct segment reads.
+
+Both authenticated loader variants compiled and linked as x64 EFI
+applications with pinned Clang and LLD under warnings-as-errors.
+The smoke check supplied placeholder digest declarations, so this is
+build evidence only. Reproduce by compiling loader.c, payload_trust.c,
+runtime/sha256.c, runtime/memory.c and handoff.S for
+x86_64-pc-windows-msvc with ENGINE_SECURE_PAYLOAD, then repeat with
+ENGINE_M10. Provide build.h and payload-digests.h in a temporary
+include directory and link with subsystem efi_application, entry
+efi_main and no default libraries.
+
+Signing and packaging an exact M14.13 distro, testing a trusted
+boot and tampered payloads, and qualifying installation and physical
+firmware remain open. No signing policy or trust enrollment was
+changed in this round.
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

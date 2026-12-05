@@ -106,7 +106,13 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
 #endif
     uint64_t init_size=0;
 #ifdef ENGINE_M10
-    elf_plan plan;kernel_stream10(root,&plan);
+    elf_plan plan;
+#ifdef ENGINE_SECURE_PAYLOAD
+    uint8_t kernel_digest[32];
+    kernel_stream10(root,&plan,kernel_digest);
+#else
+    kernel_stream10(root,&plan);
+#endif
 #else
     uint64_t elf_size=0;
     uint8_t *elf=read_file(root,(uint16_t*)u"\\KERNEL.ELF",
@@ -124,7 +130,10 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
         4096,
 #endif
         &init_size);
-#ifdef ENGINE_SECURE_PAYLOAD
+#if defined(ENGINE_SECURE_PAYLOAD) && defined(ENGINE_M10)
+    extern unsigned engine_payload_trust_digest(efi_system_table*,const uint8_t[32],const void*,size_t);
+    if(engine_payload_trust_digest(system,kernel_digest,init,init_size))fail("payload SHA256 or firmware trust state");
+#elif defined(ENGINE_SECURE_PAYLOAD)
     extern unsigned engine_payload_trust(efi_system_table*,const void*,size_t,const void*,size_t);
     if(engine_payload_trust(system,elf,elf_size,init,init_size))fail("payload SHA256 or firmware trust state");
 #endif
