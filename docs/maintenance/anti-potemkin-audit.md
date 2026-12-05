@@ -259,3 +259,10 @@ packager's revision name limit. The combined `stage13iso` candidate
 uses a supported name and contains both fixes. Its installed QEMU tests
 are pending. Coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
+
+The negative test on the old installed build confirmed the false positive.
+The guest actually reported vector 13 in place of vector 6 for the first
+probe, then System Monitor still reported success. The test stopped with
+exit 1. Reproduce with `py -3.10 tests/m14/isolation_diagnostic_native.py
+--revision stage13calc --mutate-probe`.
+[Negative QEMU evidence](../../evidence/audit/isolation-diagnostic-mutated-before.json)
