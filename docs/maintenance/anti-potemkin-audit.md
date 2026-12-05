@@ -1405,3 +1405,29 @@ to its own signed artifacts. The current VMware result does not
 diagnose the Dell Precision 7520 black screen with Secure Boot off.
 Physical boot and a signed M14.13 release remain open. Audit coverage
 remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 42 — raw USB IMG and legacy BIOS on the same candidate
+
+QEMU UEFI opened the exact M14.13 raw IMG from an xHCI USB mass-storage
+device. The firmware serial log identified the USB boot path before
+loader entry. No optical medium was attached. Installation and the
+desktop restart succeeded. Two subsequent independent starts used
+the installed disk with neither USB installer nor ISO attached.
+The original IMG remained byte-identical.
+
+The same candidate's ISO independently installed and booted in
+QEMU with SeaBIOS. Serial output recorded the BIOS kernel handoff
+on the installer and both later disk-only starts. Independent
+readback checked installer success, actual build identity and the
+installed-volume marker in both profiles.
+
+Reproduce with `py -3.10 -O tests/m14/native1.py --stage 13
+--image-revision stage13audit --profile compact --media usb` and
+the same invocation with `--firmware bios` in place of
+`--media usb`. [Raw IMG, BIOS and disk-only
+evidence](../../evidence/audit/stage13audit-exact-usb-bios-boot.json)
+
+Virtual USB and BIOS qualification leaves the Dell Precision 7520's
+firmware, USB stick and display behavior open. Audit coverage remains
+0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
