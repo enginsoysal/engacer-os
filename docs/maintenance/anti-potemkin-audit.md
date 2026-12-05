@@ -2140,3 +2140,26 @@ physical Dell remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 80 - installer deploys the signed loader
+
+The M14 media builder accepts an explicit owner EFI builder for an
+isolated revision. The installed loader binds the compact kernel and
+installed init bytes. The live loader independently binds the live
+kernel and init, which incorporate the installer payload. The manifest
+records both signed EFI hashes. The ordinary build path remains unsigned.
+
+The stage13enrolled raw USB booted and installed in QEMU using
+disposable owner-enrolled OVMF variables. The installer reported
+M6_INSTALL_PASS. With USB retained, the recovery loader chain-started
+the installed loader, which failed fixed kernel allocation. After
+disconnecting USB the untouched disk written by the installer
+booted twice with Secure Boot enabled and verified both payloads.
+The direct boot used the enrolled policy template without the
+installer boot entry and normal disk discovery. The retained-USB
+restart is a confirmed open failure, so this is not full installation
+acceptance. Stock OEM trust and the physical Dell remain open.
+[Signed installation and disk-only traces](../../evidence/audit/stage13enrolled-signed-install.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
