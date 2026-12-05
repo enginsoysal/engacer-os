@@ -1632,3 +1632,25 @@ new msvcrt fgetc adapter directly.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 54 - native CRT redirected stdin
+
+The stage13crt QEMU guest read five bytes (00 ff 80 11 5d) through
+msvcrt!fgetc and observed EOF twice after closing the pipe writer.
+The x64 PE is tests/m14/crtpipe_audit.c. Compile freestanding with
+Clang for x86_64-pc-windows-msvc; link at base 0x14000000 with
+entry:entry, subsystem:console, no default libraries and import
+libraries for the declared functions. Run via the same disposable
+picker flow as round 50. Require the exact success marker and exit 0.
+The read function pointer also supplies a PE relocation.
+
+On Windows the same executable exited 20 at the first read. This
+exposes a compatibility difference in using SetStdHandle after CRT
+initialization. Test inherited redirection with a separately launched
+child to compare equivalent startup conditions. The guest result
+establishes direct adapter behavior only. Interactive console input,
+full stdio semantics and the original bzip2recover case remain open.
+[Native CRT pipe result](../../evidence/audit/stage13crt-native-pipe.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
