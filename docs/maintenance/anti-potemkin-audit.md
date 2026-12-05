@@ -3014,3 +3014,28 @@ stage13reloc --driver --reference-driver winusb, and
 vmware_starter14.py / vmware4.py --stage 13 --image-revision
 stage13reloc. M14 roadmap progress remains 10 of 17 (59%).
 [Installed QEMU and VMware results](../../evidence/audit/stage13reloc-native.json)
+
+
+### Round 122 - native event signaling with prior state
+
+NtSetEvent now signals the existing kernel-backed Windows event
+and can return its old state in the same syscall. The kernel checks
+that it can copy the old state to the caller before signaling.
+Win32 SetEvent continues to use the same event path without a
+prior-state pointer.
+
+The clean stage13event image from 4dfed0e5 installed in QEMU at
+128 MiB and completed two disk-only boots. A native x64 probe
+verified notification and synchronization event behavior, old state,
+a null output, an invalid output that left the event unsignaled,
+and a closed handle. The same outcomes were checked against Windows
+ntdll directly. The normal private driver tests passed as well.
+
+Reproduce with native1.py --stage 13 --image-revision stage13event
+--profile compact, then file_control1413_native.py --image-revision
+stage13event --driver --reference-driver winusb. Driver-supplied
+KEVENT pointers, dispatcher-object type errors outside the tested
+profile, and original WinUSB remain open.
+M14 roadmap progress remains 10 of 17 (59%).
+[Windows native event contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-zwsetevent)
+[Installed event and WDM check](../../evidence/audit/stage13event-native.json)
