@@ -82,10 +82,30 @@ static void verify_cancel(unsigned code){
     if(WaitForSingleObject(worker,1000)||CancelSynchronousIo(worker)||GetLastError()!=1168||
        !CloseHandle(worker))ExitProcess(95);
 }
+#ifdef EVENT_STATE_FIXTURE1413
+__declspec(dllimport) H CreateEventW(void *,int,int,const uint16_t *);
+static void verify_event_state(void){
+    int32_t (*set)(H,int32_t *)=GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"NtSetEvent");
+    H manual=CreateEventW(0,1,0,0),automatic=CreateEventW(0,0,0,0);
+    int32_t previous=-1;
+    if(!set||!manual||!automatic)ExitProcess(114);
+    if(set(manual,(int32_t *)(uintptr_t)1)!=(int32_t)0xc0000005u||
+       WaitForSingleObject(manual,0)!=258)ExitProcess(115);
+    if(set(manual,&previous)||previous||WaitForSingleObject(manual,0)||
+       set(manual,&previous)||previous!=1||WaitForSingleObject(manual,0))ExitProcess(116);
+    if(set(automatic,0)||WaitForSingleObject(automatic,0)||
+       WaitForSingleObject(automatic,0)!=258||set(automatic,&previous)||previous)ExitProcess(117);
+    if(!CloseHandle(manual)||!CloseHandle(automatic)||
+       set(manual,&previous)!=(int32_t)0xc0000008u)ExitProcess(118);
+}
+#endif
 void entry(void);
 void *volatile relocation1413=&entry;
 void entry(void){
     verify_console();
+#ifdef EVENT_STATE_FIXTURE1413
+    verify_event_state();
+#endif
 #ifdef STATUS_FIXTURE1413
     unsigned (*translate)(uint32_t)=GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"RtlNtStatusToDosError");
     if(!translate||translate(0xc0000010u)!=1)ExitProcess(103);

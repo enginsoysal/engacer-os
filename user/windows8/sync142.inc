@@ -57,6 +57,16 @@ static HANDLE MS f_OpenMutexW(unsigned access,int inherit,const WCHAR *name){
 static int MS f_ReleaseMutex(HANDLE mutex){return sync_operate_api142(mutex,6,0,0);}
 static int MS f_SetEvent(HANDLE handle){return sync_operate_api142(handle,1,0,0);}
 static int MS f_ResetEvent(HANDLE handle){return sync_operate_api142(handle,2,0,0);}
+#ifdef ENGINE_M14
+static int32_t MS f_NtSetEvent(HANDLE handle,int32_t *previous){
+ switch((int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,1,(uintptr_t)previous,0,0)){
+ case 0:return 0;
+ case -5:return (int32_t)0xc0000022u;
+ case -6:return (int32_t)0xc0000008u;
+ default:return (int32_t)0xc0000005u;
+ }
+}
+#endif
 static int MS f_ReleaseSemaphore(HANDLE handle,int count,int*previous){return sync_operate_api142(handle,3,(uint64_t)(int64_t)count,(uint64_t)previous);}
 static int MS f_SetWaitableTimer(HANDLE handle,const int64_t*due,int period,void*callback,void*argument,int resume){
  (void)argument;if(!due||period<0){last8(87);return 0;}if(callback||resume){last8(50);return 0;}int64_t value=*due;uint64_t now=sys8(W8_SYS_TIME,0,0,0,0,0),delay;

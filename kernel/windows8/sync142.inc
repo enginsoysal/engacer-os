@@ -158,7 +158,12 @@ static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint
   return 0;
  }
  if(!(cap->access&2))return -5;
- if(operation==1||operation==2){if(o->kind!=1)return -6;o->count=operation==1;}
+ if(operation==1||operation==2){
+  if(o->kind!=1)return -6;
+  int32_t previous=o->count;
+  if(value&&user8(value,&previous,sizeof(previous),1))return -998;
+  o->count=operation==1;
+ }
  else if(operation==3){if(o->kind!=2)return -6;if(!value||value>INT32_MAX)return -87;if(value>(uint64_t)(o->maximum-o->count))return -298;int previous=o->count;if(argument&&user8(argument,&previous,4,1))return -87;o->count+=(int)value;}
  else if(operation==4){if(o->kind!=3)return -6;if(argument>INT32_MAX)return -87;o->due=value;o->period=(unsigned)argument;o->count=0;o->active=1;}
  else if(operation==5){if(o->kind!=3)return -6;o->active=0;}
