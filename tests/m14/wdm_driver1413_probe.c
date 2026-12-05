@@ -107,6 +107,10 @@ void entry(void){
         L"C:\\Program Files\\7-Zip\\DriverWrongSubsystem1413.sys",
         L"C:\\Program Files\\7-Zip\\DriverWriteExecute1413.sys",
         L"C:\\Program Files\\7-Zip\\DriverBadSectionRange1413.sys",
+#ifdef BAD_RELOCATION_DRIVER_FIXTURE1413
+        L"C:\\Program Files\\7-Zip\\DriverBadRelocBlock1413.sys",
+        L"C:\\Program Files\\7-Zip\\DriverBadRelocType1413.sys",
+#endif
 #endif
     };
     for(unsigned i=0;i<sizeof(malformed)/sizeof(*malformed);++i)

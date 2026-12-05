@@ -469,6 +469,37 @@ static unsigned managed_image1411(int file,uint64_t length,uint32_t image_size,u
 }
 #endif
 
+static const char *apply_relocations141(module141 *module,uint32_t rva,uint32_t size,uint64_t delta){
+ if(!rva||!size)return "The Windows image has no usable relocation directory.";
+ if(!range141(rva,size,module->size))return "The Windows relocation directory is outside its image.";
+ for(uint32_t offset=0;offset<size;){
+  const uint8_t *block=module->base+rva+offset;
+  if(size-offset<8)return "The Windows relocation block is invalid.";
+  uint32_t page=u32(block),bytes=u32(block+4);
+  if(bytes<8||(bytes&1)||bytes>size-offset)return "The Windows relocation block is invalid.";
+  for(uint32_t at=8;at<bytes;at+=2){
+   unsigned item=u16(block+at),type=item>>12;
+   if(!type)continue;
+   if(type!=10)return "The Windows relocation type is unsupported.";
+   uint64_t target=(uint64_t)page+(item&4095);
+   if(!range141(target,8,module->size))return "The Windows relocation target is outside its image.";
+   uint64_t value=u64(module->base+target)+delta;
+   memcpy(module->base+target,&value,sizeof(value));
+  }
+  offset+=bytes;
+ }
+ return 0;
+}
+#ifdef ENGINE_M14
+static uint64_t discard_unstarted_driver141(module141 *module,unsigned *error,unsigned reason){
+ if(sys8(W8_SYS_UNMAP,(uintptr_t)module->base,module->size,0,0,0))
+  fail8("The rejected Windows driver could not be unmapped.");
+ memset(module,0,sizeof(*module));
+ --loading141;
+ if(error)*error=reason;
+ return 0;
+}
+#endif
 #ifdef ENGINE_M14
 __attribute__((minsize))
 #endif
@@ -590,20 +621,22 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),rva=u32(s+12);if(raw){read141(file,info.size,u32(s+20),m->base+rva,raw);for(unsigned j=0;j<raw;++j)fingerprint=(fingerprint^m->base[rva+j])*16777619u;}}
  close8(file);print8(len8(path)>=sizeof("/System/Windows/Installer/")-1&&!memcmp(path,"/System/Windows/Installer/",sizeof("/System/Windows/Installer/")-1)?"Mapped Engacer service image: ":"Mapped original image: ");print8(name);print8(" bytes=");number8(size);print8(" source-fnv32=");number8(fingerprint);print8("\n");
  uint64_t delta=address-preferred;
- if(delta&&!il_only){if(!reloc||!reloc_size)fail8("The Windows image has no usable relocation directory.");rva141(m,reloc,reloc_size);uint64_t off=0;while(off<reloc_size){uint8_t*b=rva141(m,(uint64_t)reloc+off,8);uint32_t page=u32(b),bytes=u32(b+4);if(bytes<8||(bytes&1)||bytes>reloc_size-off)fail8("The Windows relocation block is invalid.");b=rva141(m,(uint64_t)reloc+off,bytes);for(unsigned j=8;j<bytes;j+=2){unsigned item=u16(b+j),type=item>>12;if(!type)continue;if(type!=10)fail8("The Windows relocation type is unsupported.");uint64_t*p=rva141(m,(uint64_t)page+(item&4095),8);*p+=delta;}off+=bytes;}}
+ if(delta&&!il_only){
+  const char *failure=apply_relocations141(m,reloc,reloc_size,delta);
+  if(failure){
+#ifdef ENGINE_M14
+   if(driver_image1413)return discard_unstarted_driver141(m,error,193);
+#endif
+   fail8(failure);
+  }
+ }
  m->unwind_rva=il_only?0:u32(directories+24);m->unwind_bytes=il_only?0:u32(directories+28);if(m->unwind_bytes%12||m->unwind_bytes/12>262144)fail8("The Windows exception directory exceeds the supported table layout.");
  uint32_t unwind_end142=0;for(unsigned at=0;at<m->unwind_bytes;at+=12){uint8_t*function=rva141(m,(uint64_t)m->unwind_rva+at,12);uint32_t begin=u32(function),end=u32(function+4),data=u32(function+8);if(begin<unwind_end142||begin>=end||end>m->size||(data&3)||!range141(data,4,m->size))fail8("The Windows runtime-function table is not ordered or contains invalid ranges.");unwind_end142=end;}
  m->exports=il_only?0:u32(directories);m->export_size=il_only?0:u32(directories+4);if(m->exports)rva141(m,m->exports,m->export_size);else if(m->export_size)fail8("The Windows export directory has no address.");
  m->search_flags=flags&~8u;
  int old=parent141;parent141=(int)index;unsigned direct=il_only?0:imports141(m,u32(directories+8),u32(directories+12),0,!inspect141),delayed=il_only?0:imports141(m,u32(directories+104),u32(directories+108),1,0);parent141=old;
 #ifdef ENGINE_M14
- if(direct==UINT32_MAX){
-  if(sys8(W8_SYS_UNMAP,address,size,0,0,0))fail8("The rejected Windows driver could not be unmapped.");
-  memset(m,0,sizeof(*m));
-  --loading141;
-  if(error)*error=127;
-  return 0;
- }
+ if(direct==UINT32_MAX)return discard_unstarted_driver141(m,error,127);
 #endif
  if(!inspect141&&!il_only)tls_prepare142(m,index,u32(directories+72),u32(directories+76));
  if(sys8(W8_SYS_PROTECT,address,size,1,0,0))fail8("The Windows image could not receive final read-only protection.");

@@ -22,7 +22,7 @@ parser.add_argument("--reference-hid", dest="reference_driver", action="store_co
                     help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"),
+parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"),
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
@@ -97,14 +97,16 @@ def build(out):
     defines = ["-DWHP_LONG_MODE1413"] if args.whp_long else []
     if args.driver:
         defines.extend((f"-DWDM_BUFFERED_INPUT={wdm_input}", f"-DWDM_PENDING_INPUT={pending_input}"))
-        if revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+        if revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
             defines.append("-DSTATUS_FIXTURE1413")
-        if revision in ("stage13missing", "stage13badpe", "stage13sections"):
+        if revision in ("stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
             defines.append("-DMISSING_DRIVER_FIXTURE1413")
-        if revision in ("stage13badpe", "stage13sections"):
+        if revision in ("stage13badpe", "stage13sections", "stage13reloc"):
             defines.append("-DBAD_PE_DRIVER_FIXTURE1413")
-        if revision == "stage13sections":
+        if revision in ("stage13sections", "stage13reloc"):
             defines.append("-DBAD_SECTION_DRIVER_FIXTURE1413")
+        if revision == "stage13reloc":
+            defines.append("-DBAD_RELOCATION_DRIVER_FIXTURE1413")
     if args.whp_long:
         defines.append(f"-DWHP_AMD64_ADDEND={amd64_addend}")
     if not (args.whp or args.gpu or args.driver):
@@ -131,28 +133,28 @@ def build_driver(out, unsupported=False):
                "IoAllocateWorkItem\nIoFreeWorkItem\nIoQueueWorkItem\n"
                "IoAcquireCancelSpinLock\nIoReleaseCancelSpinLock\n"
                "MmGetSystemRoutineAddress\n")
-    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
         exports += "ExAcquireFastMutexUnsafe\nExReleaseFastMutexUnsafe\n"
-    if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+    if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
         exports += "RtlCompareMemory\n"
-    if revision in ("stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+    if revision in ("stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
         exports += "RtlGUIDFromString\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(imports)])
     defines = ["-DUNSUPPORTED_DRIVER_IMPORT1413"] if unsupported else []
-    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
         defines.append("-DFAST_MUTEX_FIXTURE1413")
-    if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+    if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
         defines.append("-DCOMPARE_MEMORY_FIXTURE1413")
 
-    if revision in ("stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+    if revision in ("stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
         defines.append("-DGUID_FIXTURE1413")
-    if revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+    if revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
         defines.append("-DSTATUS_FIXTURE1413")
     libraries = [imports]
-    if revision in ("stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+    if revision in ("stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
         defines.append("-DUSB_DESCRIPTOR_FIXTURE1413")
         usb_definition = out / "wdm-usbd.def"
         usb_imports = out / "wdm-usbd.lib"
@@ -239,14 +241,14 @@ def main():
         if driver:
             volume.put(product + "/Driver1413.sys", driver)
             volume.put(product + "/DriverUnsupported1413.sys", unsupported_driver)
-            if revision in ("stage13badpe", "stage13sections"):
+            if revision in ("stage13badpe", "stage13sections", "stage13reloc"):
                 header_offset = int.from_bytes(driver[60:64], "little")
                 malformed = {
                     "DriverBadSignature1413.sys": bytes(64),
                     "DriverBadOffset1413.sys": b"MZ" + bytes(58) + (4096).to_bytes(4, "little"),
                     "DriverShortHeader1413.sys": driver[:header_offset + 24 + 32],
                 }
-                if revision == "stage13sections":
+                if revision in ("stage13sections", "stage13reloc"):
                     optional = header_offset + 24
                     sections = optional + int.from_bytes(driver[header_offset + 20:header_offset + 22], "little")
                     wrong_subsystem = bytearray(driver)
@@ -260,6 +262,25 @@ def main():
                         "DriverWrongSubsystem1413.sys": wrong_subsystem,
                         "DriverWriteExecute1413.sys": write_execute,
                         "DriverBadSectionRange1413.sys": bad_section_range,
+                    })
+                if revision == "stage13reloc":
+                    count = int.from_bytes(driver[header_offset + 6:header_offset + 8], "little")
+                    reloc_rva = int.from_bytes(driver[optional + 152:optional + 156], "little")
+                    for section in range(sections, sections + count * 40, 40):
+                        start = int.from_bytes(driver[section + 12:section + 16], "little")
+                        length = int.from_bytes(driver[section + 16:section + 20], "little")
+                        if start <= reloc_rva and reloc_rva + 10 <= start + length:
+                            file_offset = int.from_bytes(driver[section + 20:section + 24], "little") + reloc_rva - start
+                            break
+                    else:
+                        raise AssertionError("Fixture has no file-backed relocation block")
+                    bad_block = bytearray(driver)
+                    bad_block[file_offset + 4:file_offset + 8] = (6).to_bytes(4, "little")
+                    bad_type = bytearray(driver)
+                    bad_type[file_offset + 8:file_offset + 10] = (0x3000).to_bytes(2, "little")
+                    malformed.update({
+                        "DriverBadRelocBlock1413.sys": bad_block,
+                        "DriverBadRelocType1413.sys": bad_type,
                     })
                 for name, image in malformed.items():
                     volume.put(product + "/" + name, bytes(image))
@@ -364,19 +385,19 @@ def main():
                       cancelled_output_buffer_preserved=True,
                       registered_cancel_callback_taken_once=True,
                       successful_request_after_cancellation=True)
-        if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+        if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
             report["fast_mutex_worker_observed_protected_phase"]=True
-        if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+        if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
             report["memory_comparison_prefix_cases"] = 34
-        if revision in ("stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+        if revision in ("stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
             report["usb_descriptor_parse_checks"] = 9
-        if revision in ("stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+        if revision in ("stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
             report["counted_guid_conversion_checks"] = 3
-        if revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections"):
+        if revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
             report["driver_status_to_win32"] = {"invalid_device_request": 1, "data_error": 23, "delete_pending": 5}
-        if revision in ("stage13missing", "stage13badpe", "stage13sections"):
+        if revision in ("stage13missing", "stage13badpe", "stage13sections", "stage13reloc"):
             report["missing_driver_failed_and_caller_continued"] = True
-        if revision in ("stage13badpe", "stage13sections"):
+        if revision in ("stage13badpe", "stage13sections", "stage13reloc"):
             report["malformed_driver_images_rejected"] = {
                 name: hashlib.sha256(image).hexdigest() for name, image in malformed.items()
             }
