@@ -9,7 +9,8 @@ import secrets
 import sys
 
 import replay7
-from print1413_endpoint import printer, sample_pdf
+from print1413_capture import inspect_capture
+from print1413_endpoint import PORT, printer, sample_pdf
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--submit", action="store_true", help="Send the fixture PDF to an owned loopback IPPS printer")
@@ -117,13 +118,17 @@ def main():
         require(source.is_relative_to(own.resolve()) and source.name == "owned.img", 'Prepared input is outside the owned printer fixture directory')
     work, disk, _ = clone(ui, source, "m1413-print-spool")
 
+    captures = []
+
     def boot(name):
         extra = []
         if submit and name != "install-product":
+            capture = out / (name + "-network.pcap")
+            captures.append(capture)
             extra = ["-cpu", "max,x2apic=off", "-rtc", "base=utc,clock=host",
                      "-netdev", "user,id=printnet", "-device",
                      "e1000,id=printcard,netdev=printnet,mac=52:54:00:12:34:56",
-                     "-object", f"filter-dump,id=printcapture,netdev=printnet,file={out / 'network.pcap'}"]
+                     "-object", f"filter-dump,id=printcapture,netdev=printnet,file={capture}"]
         guest = ui.guest(work / name, disk, media="installed", ready="M7_DESKTOP_READY", ram=128, extra=extra)
         ui.s.normal_boot(guest)
         return guest
@@ -242,8 +247,12 @@ def main():
         require(all(job["tls"] == "TLSv1.2" for job in jobs), 'The endpoint did not negotiate TLS 1.2')
         require(control == [{"operation": operation, "printer_job_id": job + step}
                            for job in range(1, 9, 2) for operation, step in ((9, 0), (8, 0), (9, 1))], 'IPP querying and cancellation did not target the expected jobs')
+        network = [inspect_capture(path, PORT) for path in captures]
+        require(len(network) == 2 and all(r["outgoing_tcp_payload_frames"] and r["incoming_tcp_payload_frames"]
+                                         for r in network), "Both print boots must have real printer TCP traffic")
         report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
-                      runs=measurements, printer_jobs=jobs, job_control=control,
+                      runs=measurements, printer_jobs=jobs, job_control=control, network_captures=network,
+                      expected_pdf_sha256=[hashlib.sha256(pdf_a).hexdigest(), hashlib.sha256(pdf_b).hexdigest()],
                       app_b_printed_after_app_a_removal_and_reboot=True)
         (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))
