@@ -85,6 +85,9 @@ def main():
     second = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
     package = "npp.8.9.9.1.Installer.x64.msi"
     download = "/Users/Owner/Downloads/" + package
+    damaged_dll = product + "/7z.dll"
+    provenance = json.loads((ROOT / "third_party/7zip/provenance.json").read_bytes())
+    expected_dll = provenance["original_payload_sha256"]["_7z.dll"]
     volume_lib = library(("remove",))
     if args.gpu:
         notify_dll, notify_app = notification_probe(out / "red", gpu_color=0xffff0000)
@@ -235,8 +238,9 @@ def main():
             raise AssertionError('Acceptance check failed: second + "/product.bin" in f.entries(guest)')
     volume = StoppedDisk(disk, volume_lib)
     try:
-        if not (volume_lib.v6_remove(ctypes.byref(volume.volume), (product + "/7z.dll").encode()) == 0):
-            raise AssertionError('Acceptance check failed: volume_lib.v6_remove(ctypes.byref(volume.volume), (product + "/7z.dll").encode()) == 0')
+        status = volume_lib.v6_remove(ctypes.byref(volume.volume), damaged_dll.encode())
+        if status != 0:
+            raise AssertionError(f"Could not remove {damaged_dll} from the owned fixture: {status}")
         for root in (product, second):
             for leaf in ("service-probe.exe", "service-client.exe", "service-reopen.exe",
                          "service-start.exe", "service-stop.exe", "com-server.exe"):
@@ -281,7 +285,10 @@ def main():
         return
     with boot("private-services-run") as guest:
         pointer = desktop(guest)
-        pair = {"app_a_service": run_service(guest, pointer, product, False),
+        if damaged_dll in f.entries(guest):
+            raise AssertionError(f"Repair fixture still contains {damaged_dll}")
+        pair = {"app_a_dll_absent_before_repair": True,
+                "app_a_service": run_service(guest, pointer, product, False),
                 "app_b_service": run_service(guest, pointer, second, False)}
         if audio:
             play(guest, pointer, product)
@@ -331,6 +338,11 @@ def main():
         choose_product(guest, pointer, product)
         pointer.desktop(12302, True)
         pair["app_a_repair_retry"] = action(guest, pointer, 12003, timeout=600)
+        actual_dll = ui.s.s.document(disk, damaged_dll, 8 * 1024**2)
+        actual_digest = hashlib.sha256(actual_dll).hexdigest()
+        if actual_digest != expected_dll:
+            raise AssertionError(f"Repair restored unexpected bytes for {damaged_dll}: {actual_digest}")
+        pair["app_a_repaired_dll_sha256"] = actual_digest
         pair["app_a_service_after_repair"] = run_service(guest, pointer, product, True)
         pair["app_b_background_after_repair"] = run_background_service(guest, pointer, second, "start")
         if args.gpu:
