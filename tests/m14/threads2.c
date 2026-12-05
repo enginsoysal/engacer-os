@@ -39,6 +39,50 @@ static unsigned worker(void*arg){
  return 20+n;
 }
 #ifdef PREEMPTION_PROBE
+__declspec(dllimport) int GetThreadPriority(U);
+__declspec(dllimport) int SetThreadPriority(U,int);
+static U priority_release,priority_ready[2];
+static unsigned dispatch_count,dispatch_order[2];
+static unsigned priority_worker(void *arg) {
+ unsigned id=(unsigned)(U)arg;
+ if(!SetEvent(priority_ready[id])||WaitForSingleObject(priority_release,5000)!=0)
+  ExitProcess(61);
+ unsigned slot=__atomic_fetch_add(&dispatch_count,1u,__ATOMIC_RELAXED);
+ if(slot>=2)ExitProcess(62);
+ dispatch_order[slot]=id;
+ return 80u+id;
+}
+static void check_priority(unsigned high) {
+ dispatch_count=0;
+ priority_release=CreateEventW(0,1,0,0);
+ priority_ready[0]=CreateEventW(0,1,0,0);
+ priority_ready[1]=CreateEventW(0,1,0,0);
+ if(!priority_release||!priority_ready[0]||!priority_ready[1])ExitProcess(63);
+ U threads[2];
+ for(unsigned i=0;i<2;++i){
+  int priority=i==high?2:-2;
+  threads[i]=CreateThread(0,0,priority_worker,(void*)(U)i,4,0);
+  if(!threads[i]||GetThreadPriority(threads[i])!=0||!SetThreadPriority(threads[i],priority)
+     ||GetThreadPriority(threads[i])!=priority)ExitProcess(64);
+ }
+ if(ResumeThread(threads[0])!=1||ResumeThread(threads[1])!=1
+    ||WaitForMultipleObjects(2,priority_ready,1,5000)!=0||dispatch_count
+    ||!SetEvent(priority_release)||WaitForMultipleObjects(2,threads,1,5000)!=0)
+  ExitProcess(65);
+ char trace[]="M142_PRIORITY_ORDER ? ?\n";
+ trace[20]=(char)('0'+dispatch_order[0]);
+ trace[22]=(char)('0'+dispatch_order[1]);
+ unsigned written;
+ if(!WriteFile(GetStdHandle((unsigned)-11),trace,sizeof(trace)-1,&written,0)
+    ||written!=sizeof(trace)-1)ExitProcess(66);
+ if(dispatch_count!=2||dispatch_order[0]!=high||dispatch_order[1]==high)ExitProcess(67);
+ for(unsigned i=0;i<2;++i){
+  unsigned code;
+  if(!GetExitCodeThread(threads[i],&code)||code!=80u+i
+     ||!CloseHandle(threads[i])||!CloseHandle(priority_ready[i]))ExitProcess(68);
+ }
+ if(!CloseHandle(priority_release))ExitProcess(69);
+}
 static unsigned turn;
 static unsigned exchange(unsigned mine) {
  for (unsigned round=0;round<16;++round) {
@@ -67,6 +111,8 @@ void* volatile relocation_anchor=&entry;
 void entry(void){
 #ifdef PREEMPTION_PROBE
  check_preemption();
+ check_priority(0);
+ check_priority(1);
 #endif
  tls=TlsAlloc();if(tls==~0u)ExitProcess(1);
  InitializeCriticalSection(&gate);TlsSetValue(tls,42);

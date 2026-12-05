@@ -23,6 +23,12 @@ sleep_observations=[]
 def require(condition, detail):
  if not condition:raise AssertionError(detail)
 
+def check_preemption(text):
+ lines=text.splitlines()
+ require('M142_CPU_ONLY_32_HANDOFFS_PASS' in lines,text)
+ require([line for line in lines if line.startswith('M142_PRIORITY_ORDER')]==
+         ['M142_PRIORITY_ORDER 0 1','M142_PRIORITY_ORDER 1 0'],text)
+
 def task(g,p,action):
  at=len(g.log());p.desktop(action,True,settle=False);g.wait('M8_CPL3_CREATED',at)
  deadline=time.monotonic()+180
@@ -64,11 +70,11 @@ def main():
    g.wait('M7_DESKTOP_READY build='+meta['build_id'])
    p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);t.launch(g,p,'windows apps',19)
    text=task(g,p,12005);require('M142_THREADS_TLS_WAIT_SLEEP_LOCK_PASS' in text,text)
-   if args.preemption:require('M142_CPU_ONLY_32_HANDOFFS_PASS' in text,text)
+   if args.preemption:check_preemption(text)
    before=f.stats(g)[0];samples=[]
    for n in range(args.cycles):
     text=task(g,p,12005);require('M142_THREADS_TLS_WAIT_SLEEP_LOCK_PASS' in text,text)
-    if args.preemption:require('M142_CPU_ONLY_32_HANDOFFS_PASS' in text,text)
+    if args.preemption:check_preemption(text)
     delta=f.stats(g)[0]-before;require(delta==0,(n,delta))
     samples.append(dict(turn=n+1,retained_pages=delta))
    require(2 in sleep_observations,sleep_observations)

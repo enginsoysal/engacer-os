@@ -1042,3 +1042,28 @@ This establishes native noncooperative thread progress on the recorded
 development build. Scheduler fairness across priorities, multiprocess
 pressure and the remaining kernel coverage stay open. Audit coverage
 remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 30 — Windows thread priority changes actual execution order
+
+The earlier priority fixture checked API set/get and thread completion.
+The new variant creates two suspended threads in the same order,
+assigns priorities +2 and -2, and releases both workers from a shared
+manual-reset event. An atomic index records the order of the first
+operation by each worker. The second case reverses the priority
+assignment while preserving creation and resume order.
+
+Two launches on the installed QEMU development image succeeded. The
+first priority assignment yielded worker order 0,1 and the reversed
+assignment yielded 1,0. A deliberately fixed ordering fed to the
+optimized host oracle failed even with the previous round's CPU-only
+handoff success marker present. This demonstrates a real scheduling
+effect under these two ready-thread conditions.
+
+Reproduce with `py -3.10 -O tests/m14/thread_native2.py
+--image-revision stage13con --preemption --cycles 1`.
+[Native thread priority report](../../evidence/audit/windows-thread-priority-native.json)
+
+This does not qualify every priority band, starvation behavior, or
+scheduling across competing processes. Audit coverage remains 0 of 8
+areas signed off, and the M14 roadmap remains 10 of 17 (59%).
