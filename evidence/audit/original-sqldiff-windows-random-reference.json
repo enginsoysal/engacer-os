@@ -1,0 +1,12 @@
+{
+  "seed": 1413,
+  "original_rows": 64,
+  "target_rows": 64,
+  "verified_replay": true,
+  "result_lines": 23,
+  "file_sha256": {
+    "before.db": "b3add32fc81e38bdfb0a8564a03b917f2821e4d2d9c75921ab4f58a47173a7bc",
+    "after.db": "0f3050130014d4d900b4c75805901264b35d14143f8a582c8ab5ffe8863f5859",
+    "expected.sql": "84f8575466d1dd98dd11a4e18c812329869f2d625563130d0ba66b983af4c45f"
+  }
+}

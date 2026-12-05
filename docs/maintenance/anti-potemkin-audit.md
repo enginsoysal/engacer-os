@@ -464,3 +464,18 @@ file readback and the mapped-image fingerprint and is being repeated.
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
+
+The corrected probe confirmed the original executable bytes on the native
+volume and observed the matching PE mapped size (3506176) and FNV source
+fingerprint (46296804). It reached the native PE entry path. The Windows
+and Engacer exit values were both 1, but only Windows emitted the
+missing-arguments diagnostic. This is **partial implementation**.
+The no-argument probe did not qualify actual database comparison.
+
+A separate Windows control compared two independently seeded SQLite
+databases. Its 23-line SQL output, replayed against the first database
+using the host Python SQLite engine, reconstructed the second
+database's rows. This establishes the reference for a native positive
+test. Native comparison and stderr fidelity remain open.
+[Original x64 startup](../../evidence/audit/original-sqldiff-amd64-startup.json)
+[Windows database comparison reference](../../evidence/audit/original-sqldiff-windows-random-reference.json)

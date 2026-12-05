@@ -1,0 +1,22 @@
+{
+  "build_id": "96ae636596364a2499e3026584b275af",
+  "iso_sha256": "55248518173bd53b2f16d625250f20183b1ec86d3df2c463e451b9e647cfa655",
+  "archive_sha3_256": "e171f3993a992edf076746926dd52b5e2ebfabaee38818e74987e1d8112ab987",
+  "original_sha256": "8e85cba911afcff723542468a27a2abba1f65b1616159085a05ffe8a74d37b84",
+  "scope": "Ordinary product picker, original x64 sqldiff with no arguments",
+  "original_file_bytes": 3471872,
+  "pe_mapped_bytes": 3506176,
+  "windows_exit": 1,
+  "windows_output": "sqldiff.exe: two database arguments required\n\"sqldiff.exe --help\" for more help\n",
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "",
+  "native_output": "Mapped original image: sqldiff.exe bytes=3506176 source-fnv32=46296804\nRunning the original Windows executable in a protected process.\n\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "matched_missing_arguments": false
+}
