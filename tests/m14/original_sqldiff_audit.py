@@ -97,8 +97,11 @@ def main():
     stage = ROOT / "build/m14-native" / revision
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
-    if not baseline["passed"] or baseline["build_id"] != manifest["build_id"]:
-        raise RuntimeError("The installed baseline belongs to another build")
+    iso_name = ui.IMAGE12 + ".iso"
+    if (not baseline["passed"] or baseline["build_id"] != manifest["build_id"]
+            or baseline["iso_sha256"] != manifest["artifacts"][iso_name]["sha256"]
+            or baseline["iso_sha256"] != ui.q.digest(ROOT / "dist" / iso_name)):
+        raise RuntimeError("The installed baseline does not belong to the verified ISO")
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "original-sqldiff-audit")
@@ -130,6 +133,8 @@ def main():
         return guest
 
     def desktop(guest):
+        if "M7_DESKTOP_READY build=" + baseline["build_id"] not in guest.log():
+            raise RuntimeError("The guest did not boot the verified baseline build")
         pointer = ui.Pointer(guest)
         pointer.drain()
         c.key(guest, "esc")
