@@ -17,7 +17,7 @@ and negative checks, and responses to confirmed findings are recorded.
 | Storage, installation and recovery | In progress |
 | Windows loader, API behavior and original applications | In progress |
 | Native desktop applications and visible state | In progress |
-| Devices, acceleration and virtual hardware | Pending |
+| Devices, acceleration and virtual hardware | In progress |
 | Distribution, release and documentation claims | Pending |
 
 ## Round 1 — Optimized tests and fault injection
@@ -357,3 +357,35 @@ progress. Assembly binding, broader Windows application compatibility
 and storage coverage remain open. Audit coverage is still 0 of 8
 areas complete. The M14 roadmap records 10 of 17 stages (59%).
 [Microsoft formatter contract](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-formatmessagew)
+
+The negative QEMU run used the same executable as the Windows reference.
+Both Windows entry points rejected 128 out of 128 sampled unknown IDs.
+The old Engacer ANSI entry point did the same. Its Unicode entry point
+accepted all 128 and wrote the same generic sentence. The test rejected
+the old image. The ANSI control also found six specific English message
+mismatches. An independent host comparison checked all 23 replacement
+table entries against Windows with no mismatches. The rebuilt native
+candidate still needs its same-executable retest.
+[Negative Windows and QEMU differential evidence](../../evidence/audit/format-message-native-before.json)
+
+## Round 14 — M14.13 development evidence identities
+
+Independent inventory of the 99 development JSON files identified
+62 development build IDs. Fifty reports matched an available local
+manifest and the actual SHA-256 of its ISO. Forty-three carried a
+build ID and ISO hash without a local matching manifest. Six had no
+complete ISO identity pair, including two source-level driver
+inventories. Those categories measure local provenance availability.
+A matching hash establishes artifact identity. Claim-level validation
+still needs the exact test, scope and captured observations.
+
+Run `py -3.10 tests/m14/development_evidence_inventory.py` from the
+project root. The report lists each input SHA, per-report result, and
+the separately read ISO digests. The set covers many different images.
+M14.13 final acceptance still needs one release candidate and the
+original-caller, ownership, teardown and resource checks required by
+the milestone across the declared device profiles.
+
+Audit coverage remains 0 of 8 areas signed off. M14 roadmap progress
+remains 10 of 17 (59%).
+[Development evidence inventory](../../evidence/audit/m1413-local-evidence-inventory.json)
