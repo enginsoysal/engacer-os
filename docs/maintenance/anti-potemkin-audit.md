@@ -2969,3 +2969,24 @@ Reproduce with native1.py --stage 13 --image-revision stage13badpe
 stage13badpe --driver --reference-driver winusb.
 M14 roadmap progress remains 10 of 17 (59%).
 [Installed invalid-image regression](../../evidence/audit/stage13badpe-native-wdm.json)
+
+
+### Round 120 - recoverable unmapped driver section rejection
+
+Additional validation failures before image mapping now return
+STATUS_INVALID_IMAGE_FORMAT on the private driver path. The QEMU
+stage13sections ISO from clean source 7ff323c4 installed at 128 MiB
+and booted twice from disk. A native x64 test caller requested a
+driver with the wrong subsystem, a driver with a writable executable
+section, and a driver with section data beyond EOF. All three were
+rejected with unchanged input. It then exercised normal driver I/O
+in the same process, with zero retained pages. The three earlier
+header cases and the missing-file check passed again.
+
+Reproduce with native1.py --stage 13 --image-revision stage13sections
+--profile compact, then file_control1413_native.py --image-revision
+stage13sections --driver --reference-driver winusb. These cases stop
+before mapping. Post-mapping relocation and import table failures
+still need separate lifecycle work. Original WinUSB remains blocked
+at KeLeaveCriticalRegion. M14 roadmap progress remains 10 of 17 (59%).
+[Installed invalid section results](../../evidence/audit/stage13sections-native-wdm.json)
