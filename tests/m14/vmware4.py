@@ -71,8 +71,12 @@ def original_window_tasks(g,out,stage):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--stage',type=int,required=True);parser.add_argument('--inspect-input',action='store_true');parser.add_argument('--boot-only',action='store_true');parser.add_argument('--image-revision');args=parser.parse_args();stage=args.stage
-    require_check((stage in (4, 10, 11, 12)), 'VMware check failed: stage in (4, 10, 11, 12)')
-    if args.boot_only:require_check((stage==12), 'VMware check failed: stage==12')
+    if stage not in (4, 10, 11, 12, 13):
+        parser.error('Choose an implemented VMware stage')
+    if args.boot_only and stage not in (12, 13):
+        parser.error('--boot-only requires stage 12 or 13')
+    if stage == 13 and not (args.boot_only and args.image_revision):
+        parser.error('Stage 13 requires an isolated revision and --boot-only')
     stage_revision=f'stage{stage}'
     revision=args.image_revision or stage_revision
     if args.image_revision and (len(revision)>16 or not re.fullmatch(stage_revision+r'[a-z][a-z0-9]*',revision)):

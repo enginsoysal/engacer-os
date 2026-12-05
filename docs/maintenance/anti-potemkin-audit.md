@@ -1127,3 +1127,30 @@ Reproduce with `py -3.10 -O tests/m14/svga1413_vmware.py
 Physical GPU qualification and spontaneous timeout recovery stay open.
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+
+## Round 33 — same committed development media in QEMU and VMware
+
+Built `stage13audit` from the exact inputs of commit
+`86b0978f2395d3ddcf68569c97ac93da50e52d81`. The current checkout was
+used after confirming the bytes of all 891 build sources against Git.
+The VMware starter contained the exact same ISO bytes. The separately
+generated VM disks were blank before installation.
+
+QEMU and VMware each installed the image and booted it twice with
+the ISO detached. Independent log readback verified the build ID in
+all six installation and startup logs and the installed-volume marker
+on all four detached boots. VMware retained the host's original VM
+inventory and used its UEFI starter with Secure Boot off.
+
+Build via `tools/build/m6.py` using revision `stage13audit` and profile
+`distros/engacer-desktop-m14-stage13.json`. Package the starter via
+`py -3.10 -O tools/release/vmware_starter14.py --stage 13
+--image-revision stage13audit`. Run `tests/m14/native1.py --stage 13
+--image-revision stage13audit --profile compact` and
+`tests/m14/vmware4.py --stage 13 --image-revision stage13audit --boot-only`.
+[Same-media install and disk boot evidence](../../evidence/audit/stage13audit-exact-qemu-vmware-boot.json)
+
+Full feature acceptance on this exact build, Secure Boot and physical
+hardware still need separate runs. Audit coverage remains 0 of 8 areas
+signed off, and the M14 roadmap remains 10 of 17 (59%).
