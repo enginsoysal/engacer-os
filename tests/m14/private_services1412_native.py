@@ -51,15 +51,18 @@ def audio_sample(left, right, periods=600):
 
 def audio_result(path, expected):
     raw = path.read_bytes()
-    assert raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"
-    assert struct.unpack_from("<IHHIIHH", raw, 16) == (16, 1, 2, 48000, 192000, 4, 16)
+    if not (raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"):
+        raise AssertionError('Acceptance check failed: raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"')
+    if not (struct.unpack_from("<IHHIIHH", raw, 16) == (16, 1, 2, 48000, 192000, 4, 16)):
+        raise AssertionError('Acceptance check failed: struct.unpack_from("<IHHIIHH", raw, 16) == (16, 1, 2, 48000, 192000, 4, 16)')
     counts = dict.fromkeys(expected, 0)
     for left, right in struct.iter_unpack("<hh", raw[44:]):
         if abs(left) > 500 and abs(right - 2 * left) <= 8 and "7-Zip" in counts:
             counts["7-Zip"] += 1
         if abs(right) > 500 and abs(left + 2 * right) <= 8 and "Notepad++" in counts:
             counts["Notepad++"] += 1
-    assert all(frames >= 12000 for frames in counts.values()), counts
+    if not (all(frames >= 12000 for frames in counts.values())):
+        raise AssertionError(counts)
     return {"sha256": hashlib.sha256(raw).hexdigest(), "matching_pcm_frames": counts}
 
 
@@ -73,7 +76,8 @@ def main():
     c.OUT = out
     meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
     baseline = json.loads((stage / "compact/results.json").read_text(encoding="utf-8"))
-    assert baseline["passed"] and baseline["build_id"] == meta["build_id"]
+    if not (baseline["passed"] and baseline["build_id"] == meta["build_id"]):
+        raise AssertionError('Acceptance check failed: baseline["passed"] and baseline["build_id"] == meta["build_id"]')
     original = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
                 / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, original, "m14-app-services-" + revision)
@@ -137,7 +141,8 @@ def main():
             raise TimeoutError(guest.log()[start:][-1500:])
         pointer.drain()
         status, message, console = output(guest)
-        assert status[2] == expected_exit, (status, message, console)
+        if not (status[2] == expected_exit):
+            raise AssertionError((status, message, console))
         return console
 
     def choose_product(guest, pointer, root):
@@ -153,9 +158,12 @@ def main():
         leaf = "service-reopen.exe" if persisted else "service-client.exe"
         select(guest, pointer, root + "/" + leaf)
         console = action(guest, pointer, 54011)
-        assert console.count("M1411_PRIVATE_SCM_DISPATCH_PASS") == 2, console
-        assert "M1411_PRIVATE_SCM_REGISTRATION_PASS" in console, console
-        assert "M1411_LOCAL_COM_BROKER_PASS" in console, console
+        if not (console.count("M1411_PRIVATE_SCM_DISPATCH_PASS") == 2):
+            raise AssertionError(console)
+        if not ("M1411_PRIVATE_SCM_REGISTRATION_PASS" in console):
+            raise AssertionError(console)
+        if not ("M1411_LOCAL_COM_BROKER_PASS" in console):
+            raise AssertionError(console)
         return console
 
     def run_background_service(guest, pointer, root, verb):
@@ -164,7 +172,8 @@ def main():
         select(guest, pointer, root + "/service-" + verb + ".exe")
         console = action(guest, pointer, 54011)
         marker = "M1411_BACKGROUND_SERVICE_STARTED" if verb == "start" else "M1411_BACKGROUND_SERVICE_STOPPED"
-        assert marker in console, console
+        if not (marker in console):
+            raise AssertionError(console)
         return console
 
     def play(guest, pointer, root):
@@ -173,10 +182,13 @@ def main():
         select(guest, pointer, root + "/audio-probe.exe")
         marker = len(guest.log())
         console = action(guest, pointer, 54011)
-        assert "M1413_AUDIO_CALLER_PASS" in console, console
+        if not ("M1413_AUDIO_CALLER_PASS" in console):
+            raise AssertionError(console)
         log = guest.log()[marker:]
-        assert log.count("M74_AUDIO_HDA_PLAYING") == 1, log
-        assert log.count("M74_AUDIO_FINISHED") == 1, log
+        if not (log.count("M74_AUDIO_HDA_PLAYING") == 1):
+            raise AssertionError(log)
+        if not (log.count("M74_AUDIO_FINISHED") == 1):
+            raise AssertionError(log)
 
     def drain_edges(guest):
         deadline = time.monotonic() + 30
@@ -203,9 +215,11 @@ def main():
         pointer = desktop(guest)
         pointer.desktop(12001, True)
         action(guest, pointer, 12003, timeout=600)
-        assert product + "/product.bin" in f.entries(guest)
+        if not (product + "/product.bin" in f.entries(guest)):
+            raise AssertionError('Acceptance check failed: product + "/product.bin" in f.entries(guest)')
         pointer.desktop(12013, True)
-        assert c.flag(guest, "picker12") == 9
+        if not (c.flag(guest, "picker12") == 9):
+            raise AssertionError('Acceptance check failed: c.flag(guest, "picker12") == 9')
         pointer.desktop(54019, True)
         c.key(guest, "ctrl", "a")
         c.type_text(guest, "/Users/Owner/Downloads")
@@ -213,13 +227,16 @@ def main():
         pointer.drain()
         select(guest, pointer, download)
         pointer.desktop(54011, True)
-        assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)
+        if not ("M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)):
+            raise AssertionError('Acceptance check failed: "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)')
         pointer.desktop(12001, True)
         action(guest, pointer, 12003, timeout=600)
-        assert second + "/product.bin" in f.entries(guest)
+        if not (second + "/product.bin" in f.entries(guest)):
+            raise AssertionError('Acceptance check failed: second + "/product.bin" in f.entries(guest)')
     volume = StoppedDisk(disk, volume_lib)
     try:
-        assert volume_lib.v6_remove(ctypes.byref(volume.volume), (product + "/7z.dll").encode()) == 0
+        if not (volume_lib.v6_remove(ctypes.byref(volume.volume), (product + "/7z.dll").encode()) == 0):
+            raise AssertionError('Acceptance check failed: volume_lib.v6_remove(ctypes.byref(volume.volume), (product + "/7z.dll").encode()) == 0')
         for root in (product, second):
             for leaf in ("service-probe.exe", "service-client.exe", "service-reopen.exe",
                          "service-start.exe", "service-stop.exe", "com-server.exe"):
@@ -245,9 +262,12 @@ def main():
             select(guest, pointer, second + "/audio-busy.exe")
             marker = len(guest.log())
             console = action(guest, pointer, 54011)
-            assert "M1413_AUDIO_OTHER_APP_BUSY_PASS" in console, console
-            assert "M74_AUDIO_HDA_PLAYING" not in guest.log()[marker:]
-            assert "M74_AUDIO_FINISHED" not in guest.log()[marker:]
+            if not ("M1413_AUDIO_OTHER_APP_BUSY_PASS" in console):
+                raise AssertionError(console)
+            if not ("M74_AUDIO_HDA_PLAYING" not in guest.log()[marker:]):
+                raise AssertionError('Acceptance check failed: "M74_AUDIO_HDA_PLAYING" not in guest.log()[marker:]')
+            if not ("M74_AUDIO_FINISHED" not in guest.log()[marker:]):
+                raise AssertionError('Acceptance check failed: "M74_AUDIO_FINISHED" not in guest.log()[marker:]')
             run_background_service(guest, pointer, product, "stop")
             play(guest, pointer, second)
         report = {
@@ -275,12 +295,15 @@ def main():
             ]
             if args.gpu:
                 concurrent = gpu_contexts(guest)
-                assert len(concurrent) == 2 and concurrent[0][0] != concurrent[1][0], concurrent
+                if not (len(concurrent) == 2 and concurrent[0][0] != concurrent[1][0]):
+                    raise AssertionError(concurrent)
             pair["simultaneous_services"].append(run_background_service(guest, pointer, product, "stop"))
             if args.gpu:
-                assert len(gpu_contexts(guest)) == 1
+                if not (len(gpu_contexts(guest)) == 1):
+                    raise AssertionError('Acceptance check failed: len(gpu_contexts(guest)) == 1')
                 pair["simultaneous_services"].append(run_background_service(guest, pointer, second, "stop"))
-                assert not gpu_contexts(guest)
+                if not (not gpu_contexts(guest)):
+                    raise AssertionError('Acceptance check failed: not gpu_contexts(guest)')
         finally:
             pointer.drain = drain_idle
         choose_product(guest, pointer, product)
@@ -292,8 +315,10 @@ def main():
         guest.qmp("stop")
         maintenance = product + "/.EngacerMSI/maintenance"
         entries = f.entries(guest)
-        assert any(path.startswith(maintenance + "/") for path in entries)
-        assert second + "/product.bin" in entries
+        if not (any(path.startswith(maintenance + "/") for path in entries)):
+            raise AssertionError('Acceptance check failed: any(path.startswith(maintenance + "/") for path in entries)')
+        if not (second + "/product.bin" in entries):
+            raise AssertionError('Acceptance check failed: second + "/product.bin" in entries')
         pair["interrupted_app_a_repair"] = staging
         try:
             guest.qmp("quit")
@@ -310,16 +335,19 @@ def main():
         pair["app_b_background_after_repair"] = run_background_service(guest, pointer, second, "start")
         if args.gpu:
             before_removal = gpu_contexts(guest)
-            assert len(before_removal) == 1
+            if not (len(before_removal) == 1):
+                raise AssertionError('Acceptance check failed: len(before_removal) == 1')
         drain_idle = pointer.drain
         pointer.drain = lambda: drain_edges(guest)
         try:
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             action(guest, pointer, 12003, timeout=600)
-            assert not any(path == product or path.startswith(product + "/") for path in f.entries(guest))
+            if not (not any(path == product or path.startswith(product + "/") for path in f.entries(guest))):
+                raise AssertionError('Acceptance check failed: not any(path == product or path.startswith(product + "/") for path in f.entries(guest))')
             if args.gpu:
-                assert gpu_contexts(guest) == before_removal
+                if not (gpu_contexts(guest) == before_removal):
+                    raise AssertionError('Acceptance check failed: gpu_contexts(guest) == before_removal')
             pair["app_b_service_still_running_after_removal"] = run_background_service(
                 guest, pointer, second, "stop")
         finally:
@@ -330,9 +358,11 @@ def main():
         pointer = desktop(guest)
         pair["app_b_service_after_reboot"] = run_service(guest, pointer, second, True)
         if args.gpu:
-            assert not gpu_contexts(guest)
+            if not (not gpu_contexts(guest)):
+                raise AssertionError('Acceptance check failed: not gpu_contexts(guest)')
             address, size = ui.symbol("gpu1413_windows", installed=True)
-            assert ui.memory(guest, address, size) == bytes(size)
+            if not (ui.memory(guest, address, size) == bytes(size)):
+                raise AssertionError('Acceptance check failed: ui.memory(guest, address, size) == bytes(size)')
         if audio:
             play(guest, pointer, second)
     report = {"passed": True, "source_commit": meta["source_commit"], "build_id": meta["build_id"],
