@@ -54,6 +54,7 @@ static void calculate74(app7_view *v,unsigned key){
         if(v->length>=24){v->calc_error=1;return;}v->text[v->length++]=(char)key;v->text[v->length]=0;v->cursor=v->length;v->calc_error=(unsigned)parse74(v);return;
     }
     if(key==8){if(v->length)--v->length;v->text[v->length]=0;v->cursor=v->length;v->calc_error=(unsigned)parse74(v);v->entered=1;return;}
+    if(v->calc_error)return;
     int64_t result=v->number;int error=0;
     if(key=='='){
         if(v->operation=='+')error=__builtin_add_overflow(v->operand,v->number,&result);
