@@ -20,6 +20,23 @@ and negative checks, and responses to confirmed findings are recorded.
 | Devices, acceleration and virtual hardware | In progress |
 | Distribution, release and documentation claims | In progress |
 
+### Evidence and remaining coverage
+
+| Area | Independently observed | Coverage still required |
+| --- | --- | --- |
+| Test validity and evidence provenance | Optimized and deliberately failed checks for staged releases, refusal keys, resource cleanup and key desktop paths | Inventory and review other test entry points, evidence writers and success gates |
+| Build, boot and artifact identity | Public M14.12 revision 3 artifact readback and separate QEMU and VMware installation and disk boot. Development ISO identity used for subsequent native tests | Rebuild and boot one exact final M14.13 candidate on the declared firmware and hardware profiles |
+| Kernel scheduling, paging and isolation | Native guard outcomes and a same-build negative diagnostic test. Owned child and application teardown checks | Cover all declared scheduler, page mapping, memory pressure, and isolated process combinations |
+| Storage, installation and recovery | FAT32 write-readback negative tests, installed app repair, preserved Calendar bytes and USB replacement data | Native filesystem transaction, installer, migration and power-loss cases across supported transports |
+| Windows loader, API behavior and original applications | Real original 7-Zip and SQLite operations, independent Win32 comparisons, negative observations for unsupported or incomplete paths | Wider untouched application matrix, required ABI edges, shared lifecycle regressions and missing-runtime cases |
+| Native desktop applications and visible state | Calculator, Calendar, System Monitor and window repaint runtime probes | Inventory remaining desktop applications and use action and persistence checks in addition to rendering |
+| Devices, acceleration and virtual hardware | Native virtual USB detach, GPU work and measured release of resources in recorded development profiles | Rerun the milestone acceptance matrix on one candidate and verify original callers and physical-device claims |
+| Distribution, release and documentation claims | Verified public historical payload identity and corrected stale current-release descriptions | Read back all actual release links and rendered pages for the final candidate and reconcile support claims |
+
+Each observation applies to its recorded build, profile and command. A
+development report or a passing test in isolation does not qualify the
+other devices, application versions or build combinations in its row.
+
 ## Round 1 — Optimized tests and fault injection
 
 The private-service test put the DLL removal and installer preview inside
