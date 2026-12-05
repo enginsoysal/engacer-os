@@ -38,13 +38,13 @@ def attribute(tag, name, value):
 
 
 @contextmanager
-def printer(certs, out, control=None, documents=None, interrupted=None):
+def printer(certs, out, control=None, documents=None, interrupted=None, job_names=None):
     jobs = []
     uri = f"ipps://{HOST}:{PORT}/ipp/print".encode()
     common = (b"\x01" + attribute(0x47, b"attributes-charset", b"utf-8")
               + attribute(0x48, b"attributes-natural-language", b"en"))
-    request = (common + attribute(0x45, b"printer-uri", uri)
-               + attribute(0x49, b"document-format", b"application/pdf") + b"\x03")
+    request_prefix = common + attribute(0x45, b"printer-uri", uri)
+    document_format = attribute(0x49, b"document-format", b"application/pdf") + b"\x03"
     class Endpoint(BaseHTTPRequestHandler):
         def do_POST(self):
             if (self.path != "/ipp/print" or self.headers.get("Host") != f"{HOST}:{PORT}" or
@@ -64,6 +64,14 @@ def printer(certs, out, control=None, documents=None, interrupted=None):
             reply = b"\x01\x01\x00\x00" + body[4:8] + common
             expected = (sample_pdf() if documents is None else
                         documents[job_id - 1] if job_id <= len(documents) else None)
+            job_name = None
+            if operation == 2 and job_names is not None:
+                if job_id > len(job_names):
+                    self.send_error(400)
+                    return
+                job_name = job_names[job_id - 1]
+            name_attribute = attribute(0x42, b"job-name", job_name.encode("utf-8")) if job_name is not None else b""
+            request = request_prefix + name_attribute + document_format
             if operation == 2 and expected is not None and body[8:] == request + expected:
                 received = body[8 + len(request):]
                 digest = hashlib.sha256(received).hexdigest()
@@ -75,6 +83,8 @@ def printer(certs, out, control=None, documents=None, interrupted=None):
                 jobs.append(dict(request_id=struct.unpack_from(">I", body, 4)[0],
                                  tls=self.connection.version(), bytes=len(received),
                                  sha256=digest))
+                if job_name is not None:
+                    jobs[-1]["job_name"] = job_name
             elif control is not None and operation in (8, 9) and jobs:
                 job_id = len(jobs)
                 target = (common + attribute(0x45, b"printer-uri", uri)

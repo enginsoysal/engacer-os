@@ -19,7 +19,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--submit", action="store_true", help="Send the fixture PDF to an owned loopback IPPS printer")
 parser.add_argument("--prepared", type=Path, help="Reuse a stopped owned fixture disk from this test")
 parser.add_argument("--job-control", action="store_true", help="Query and delete submitted jobs")
-parser.add_argument("--image-revision", choices=("stage13device", "stage13devipps", "stage13cancelip", "stage13audit"),
+parser.add_argument("--image-revision", choices=("stage13device", "stage13devipps", "stage13cancelip", "stage13audit", "stage13jobmeta"),
                     help="Run the probe on the device generation image or its IPPS test profile")
 parser.add_argument("--two-apps", action="store_true", help="Check isolated print jobs under 7-Zip and Notepad++")
 parser.add_argument("--cancel-active", action="store_true", help="Abort a pending IPPS transfer and print again")
@@ -35,6 +35,8 @@ if args.job_control and not args.submit:
     parser.error("--job-control requires --submit")
 if args.image_revision in ("stage13device", "stage13audit") and args.submit:
     parser.error("--submit requires an image built with the loopback printer trust profile")
+if args.image_revision == "stage13jobmeta" and (not args.job_control or args.two_apps):
+    parser.error("stage13jobmeta requires --submit --job-control for the single-owner metadata case")
 submit = args.submit
 REVISION = args.image_revision or ("stage13devipps" if args.two_apps else "stage13job" if args.job_control else
                                    "stage13ipps" if submit else "stage13spool")
@@ -355,7 +357,9 @@ def run_test(stage, out):
                               staged_bytes=len(staged), staged_pages=len(pages))
 
     interrupted = [] if args.cancel_active else None
-    endpoint = (printer(ROOT / "build/m14-native/stage13ipps/fixture", out, control, interrupted=interrupted)
+    expected_titles = ("M14.13 print probe", "Second M14.13 print probe") if REVISION == "stage13jobmeta" else None
+    endpoint = (printer(ROOT / "build/m14-native/stage13ipps/fixture", out, control,
+                        interrupted=interrupted, job_names=expected_titles)
                 if submit else nullcontext([]))
     with endpoint as jobs, boot("print-spool") as guest:
         if submit:
@@ -392,6 +396,9 @@ def run_test(stage, out):
         require((out / "received.pdf").read_bytes() == sample_pdf(), 'The received PDF bytes differ')
         report["scope"] = "Native Windows Winspool submission to an owned loopback IPPS endpoint"
         report["printer_job"] = jobs[0]
+        if expected_titles is not None:
+            require(tuple(job["job_name"] for job in jobs) == expected_titles, jobs)
+            report["job_metadata"] = jobs
         if args.cancel_active:
             require(interrupted == [hashlib.sha256(sample_pdf()).hexdigest()], interrupted)
             report.update(cancelled_during_pending_response=True, end_doc_error=995,

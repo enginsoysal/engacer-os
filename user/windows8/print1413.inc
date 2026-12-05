@@ -66,7 +66,7 @@ typedef struct {
 
 static int MS f_GetJobW(HANDLE printer,unsigned id,unsigned level,void *output,unsigned size,unsigned *needed){
  if(!needed||level!=1||!id){last8(87);return 0;}
- w8_print_metadata1413 data;
+ w8_print_metadata1413 data={0};
  if(print_call1413(W8_PRINT_METADATA1413,printer,&data,id)<0)return 0;
  WCHAR queue[1024];
  if(utf8_to16(data.queue,queue,1024)<0){last8(1113);return 0;}
