@@ -79,8 +79,11 @@ static void io_control(void) {
 #else
 static const wchar_t executable[] = L"C:\\Program Files\\7-Zip\\sqldiff.exe";
 static wchar_t command[] =
-    L"\"C:\\Program Files\\7-Zip\\sqldiff.exe\" \"C:\\Program Files\\7-Zip\\before.db\" \"C:\\Program Files\\7-Zip\\after.db\"";
-
+    L"\"C:\\Program Files\\7-Zip\\sqldiff.exe\" "
+#ifdef CHANGESET
+    L"--changeset \"C:\\Program Files\\7-Zip\\actual.changeset\" "
+#endif
+    L"\"C:\\Program Files\\7-Zip\\before.db\" \"C:\\Program Files\\7-Zip\\after.db\"";
 #endif
 static const wchar_t *volatile image = executable;
 

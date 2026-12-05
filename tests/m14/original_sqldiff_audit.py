@@ -19,7 +19,10 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--compare", action="store_true", help="Run the original executable with two seeded databases")
 parser.add_argument("--capture-pipe", action="store_true", help="Capture the original child process output through an inherited pipe")
 parser.add_argument("--io-control", action="store_true")
+parser.add_argument("--changeset", action="store_true", help="Compare persistent changeset files rather than console text")
 args = parser.parse_args()
+if args.changeset and (not args.compare or args.io_control):
+    parser.error("--changeset requires --compare and excludes --io-control")
 if args.io_control and not args.capture_pipe:
     parser.error("--io-control requires --capture-pipe")
 if args.capture_pipe and not args.compare:
@@ -51,6 +54,7 @@ def launcher(work):
              "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
              *(["-DCAPTURE_PIPE"] if args.capture_pipe else []),
              *(["-DIO_CONTROL"] if args.io_control else []),
+             *(["-DCHANGESET"] if args.changeset else []),
              "-c", ROOT / "tests/m14/original_sqldiff_launcher.c", "-o", obj])
     exe = work / "sqldiff-launcher.exe"
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/manifest:no",
@@ -95,11 +99,13 @@ def main():
     if args.compare:
         seed_databases(reference)
     inputs = ("before.db", "after.db") if args.compare else ()
-    windows = subprocess.run([executable, *inputs], cwd=reference if args.compare else vendor,
+    windows_options = ("--changeset", "expected.changeset") if args.changeset else ()
+    windows = subprocess.run([executable, *windows_options, *inputs], cwd=reference if args.compare else vendor,
                              capture_output=True, text=True, timeout=15)
     expected = "two database arguments required"
     if args.compare:
-        if windows.returncode or not windows.stdout:
+        reference_data = (reference / "expected.changeset").read_bytes() if args.changeset else windows.stdout
+        if windows.returncode or not reference_data:
             raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
     elif windows.returncode != 1 or expected not in windows.stderr + windows.stdout:
         raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
@@ -182,7 +188,20 @@ def main():
                   observed_original=observed_original, native_state=state, native_exit=exit_code, native_message=message,
                   native_output=output, trace=log.splitlines(),
                   matched_missing_arguments=exit_code == windows.returncode and expected in output)
-    if args.io_control:
+    if args.changeset:
+        result.pop("matched_missing_arguments")
+        try:
+            actual = ui.s.s.document(disk, product + "/actual.changeset")
+        except AssertionError as error:
+            if "Expected persistent file not found" not in str(error):
+                raise
+            actual = b""
+        result.update(native_changeset_bytes=len(actual), windows_changeset_bytes=len(reference_data),
+                      native_changeset_sha256=hashlib.sha256(actual).hexdigest(),
+                      windows_changeset_sha256=hashlib.sha256(reference_data).hexdigest(),
+                      fixture_hashes={name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()},
+                      passed=observed_original and exit_code == 0 and actual == reference_data)
+    elif args.io_control:
         def fnv(data):
             value = 2166136261
             for byte in data:
@@ -219,7 +238,9 @@ def main():
     name = "original-sqldiff-audit.json"
     if args.compare:
         name = "original-sqldiff-pipe.json" if args.capture_pipe else "original-sqldiff-compare.json"
-    if args.io_control:
+    if args.changeset:
+        name = "original-sqldiff-changeset.json"
+    elif args.io_control:
         name = "original-sqldiff-io-control.json"
     (stage / name).write_text(data + "\n", encoding="utf-8")
     print(data)
