@@ -1890,3 +1890,26 @@ capture against a new build remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 68 - native two-title IPPS job lifecycle
+
+The clean build first found an uninitialized output parameter
+warning treated as an error. After initialization, the fixed title
+array exceeded the live low-memory limit. Metadata now uses one
+page allocated on demand per active printer handle and reclaimed
+on close. The build retained the 8 MiB limit and the corrected
+candidate installed and booted twice in QEMU with its ISO removed.
+
+The owned TLS loopback endpoint accepted two exact title attributes
+and identical PDF hashes. The native caller verified requested
+buffer size, printer URI, RAW datatype and original document title.
+It queried task 1, deleted it and queried task 2. Zero managed pages
+remained after the caller closed. Build stage13jobmeta with the IPPS
+test distro, then run native1.py --stage 13 --image-revision
+stage13jobmeta --profile compact and print1413_native.py
+--image-revision stage13jobmeta --submit --job-control. The harness
+uses the existing loopback certificate fixture.
+[Exact build, boot and printer results](../../evidence/audit/stage13jobmeta-ipps-titles.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
