@@ -658,3 +658,12 @@ The no-argument diagnostic remains a separate regression test.
 
 [Console and original binary retest](../../evidence/audit/console-output-handle-after.json)
 [Exact native installation and disk boots](../../evidence/audit/stage13con-qemu-install.json)
+
+The separate no-argument regression on build
+`71b73c66cad5cf7dfe7e5be8cd9584be` also passed. The original process
+returned exit code 1 and emitted the same missing-database diagnostic
+as Windows. Both the positive SQL output and the negative console
+message are now verified for the pinned original binary. This closes
+the tested console finding. It qualifies neither every Windows
+console API nor the wider application matrix.
+[Native error-path regression](../../evidence/audit/original-sqldiff-console-error-after.json)
