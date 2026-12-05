@@ -1,0 +1,17 @@
+{
+  "round": 45,
+  "baseline": "stage13repro-media-repeat.json",
+  "procedure": "Repeat round 44 from the same three files and same M14STAGE13PACK volume label, two seconds apart. Redirect dist into a temporary directory. Parse one result with PyCdlib, verify the BIOS and UEFI catalog structure and compare extracted boot members to the pre-fix digests.",
+  "repeat_sha256": {
+    "iso": "c59644081fa22b38e2db04767ebadebb822cd8c6f33ec0bffc9613ba14b1d632",
+    "usb": "0f6e2144ca1e210b6e068135726d50b02a553032c45148fcff59b9beda29037a"
+  },
+  "boot_members_match_baseline": {
+    "/BIOS.IMG;1": "95f8f4f6108b90e2ca910d853c6993eb713daf5accfa420f3dff7042ea189b32",
+    "/EFI.IMG;1": "a35a3a993bcd9d75222a92cead7215f5614a558e5fa0d5517b47a189ecb2669f"
+  },
+  "remaining": [
+    "Boot the corrected images",
+    "Build twice from clean checkouts and compare final images"
+  ]
+}

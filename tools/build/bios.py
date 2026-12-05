@@ -5,7 +5,7 @@ Only creates generated images. No host block device or existing VM is opened.
 from pathlib import Path
 import hashlib,json,struct,subprocess,zlib
 from m1 import ROOT,pinned_tools
-from media import gpt,pycdlib
+from media import gpt,pycdlib,write_boot_iso
 
 def flatten64(data,kernel_limit=0x400000):
     if len(data)<64 or data[:6]!=b'\x7fELF\x02\x01' or struct.unpack_from('<H',data,18)[0]!=62:raise ValueError('BIOS kernel must be ELF64 x86-64')
@@ -64,7 +64,7 @@ def dual_media(build,milestone='M45'):
     usb=gpt(fat,('Engacer OS ' if milestone.startswith(('M10','M11','M12','M13','M14')) else 'Engine OS ')+milestone,first=32768 if expanded else 16384 if milestone.startswith('M7') else 8192,bios=(mbr,stage2,raw),bios_limit=limit-0x200000);(dist/(stem+'-'+milestone+'-usb.img')).write_bytes(usb)
     placeholder,cd_stage,cd_raw,ignored=stages(work/'cd-layout',kernel,init,2048,1,17,kernel_limit=limit,chain_live=chain_live);blob=placeholder+bytes(1536)+cd_stage+cd_raw;boot_file=work/'bios-cd.img';boot_file.write_bytes(blob)
     iso=pycdlib.PyCdlib();iso.new(interchange_level=3,vol_ident=('ENGACER_OS_' if milestone.startswith(('M10','M11','M12','M13','M14')) else 'ENGINE_OS_')+milestone);iso.add_file(str(boot_file),iso_path='/BIOS.IMG;1');iso.add_file(str(build/'normal/efi-fat.img'),iso_path='/EFI.IMG;1');iso.add_eltorito('/BIOS.IMG;1',platform_id=0,boot_load_size=4);iso.add_eltorito('/EFI.IMG;1',platform_id=0xef,efi=True,boot_load_size=1)
-    target=dist/(stem+'-'+milestone+'.iso');iso.write(str(target));iso.close();reader=pycdlib.PyCdlib();reader.open(str(target));extent=reader.get_record(iso_path='/BIOS.IMG;1').extent_location();reader.close()
+    target=dist/(stem+'-'+milestone+'.iso');write_boot_iso(iso, target);reader=pycdlib.PyCdlib();reader.open(str(target));extent=reader.get_record(iso_path='/BIOS.IMG;1').extent_location();reader.close()
     mbr,cd_stage,cd_raw,cd_config=stages(work/'cd',kernel,init,2048,extent+1,extent+17,kernel_limit=limit,chain_live=chain_live);final=mbr+bytes(1536)+cd_stage+cd_raw
     if len(final)!=len(blob):raise RuntimeError('BIOS CD layout changed')
     with target.open('r+b') as f:f.seek(extent*2048);f.write(final)

@@ -1483,3 +1483,15 @@ write time and verify repeated hashes and boot behavior.
 
 This check covers packaging only. Audit coverage remains 0 of 8 areas
 signed off. The M14 roadmap remains 10 of 17 (59%).
+
+### Round 45 - stable timestamps in the boot ISO packager
+
+Both ISO entry points now use a fixed UTC volume and directory date.
+The writer also replaces the primary descriptor modification field
+that PyCdlib generates during serialization. Repeating the round 44
+test gave identical hashes for both ISOs and both USB images. The
+parsed BIOS and UEFI boot members matched the pre-fix payload hashes.
+Boot verification of the corrected ISO and a second independent full
+build remain open. Audit coverage remains 0 of 8 areas signed off, and
+the M14 roadmap remains 10 of 17 (59%).
+[Corrected packaging evidence](../../evidence/audit/stage13repro-media-repeat-fixed.json)
