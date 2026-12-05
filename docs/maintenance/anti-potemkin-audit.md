@@ -2340,3 +2340,21 @@ references. Guest verification is pending. This repairs a shared
 driver lifecycle primitive. WinUSB still needs the missing mutex and
 framework exports.
 [Windows remove-lock contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-ioreleaseremovelockandwait)
+
+### Round 89 - WDM and USB removal regression on a clean build
+
+The stage13wdm standard ISO from 9a9678e9 installed in QEMU and
+booted disk-only twice. The synthetic x64 driver exercised concurrent
+remove-lock acquisition, completion of an outstanding request and
+cancellation. Admission stayed closed, teardown retained zero pages,
+and a separate request succeeded after cancellation. Real WinUSB
+was still rejected at the fast mutex import. The xHCI tests also
+passed during active BOT and UAS disconnect, freeing 7 and 8 DMA
+pages and reading fresh replacement payloads across reboot.
+
+Reproduce with native1.py on stage13wdm, then file_control1413_native.py
+--image-revision stage13wdm --driver --reference-driver winusb
+(admit the new revision in that test), and usb_transfer_detach1413_native.py
+with and without --uas. This records the lifecycle correction and
+leaves original driver support open.
+[WDM and USB results](../../evidence/audit/stage13wdm-removal-and-usb.json)
