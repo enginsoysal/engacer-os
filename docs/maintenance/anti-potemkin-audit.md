@@ -589,3 +589,9 @@ pending on the repaired ISO.
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
+
+The console trace report is intentionally identified as an
+instrumented-runtime diagnostic. The standard-image positive and
+negative results remain separate. The trace's runtime SHA-256
+identifies the substituted observer build.
+[Console diagnostic trace](../../evidence/audit/original-sqldiff-console-diagnostic.json)
