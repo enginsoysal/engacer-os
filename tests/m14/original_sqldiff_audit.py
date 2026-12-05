@@ -22,6 +22,7 @@ parser.add_argument("--io-control", action="store_true")
 parser.add_argument("--changeset", action="store_true", help="Compare persistent changeset files rather than console text")
 parser.add_argument("--revision", choices=("stage13fmt", "stage13con"), default="stage13fmt")
 parser.add_argument("--console-handles", action="store_true")
+parser.add_argument("--seed", type=int, help="Reproduce a randomized database case; requires --compare")
 args = parser.parse_args()
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
     parser.error("--console-handles requires --compare and excludes other controls")
@@ -31,6 +32,8 @@ if args.io_control and not args.capture_pipe:
     parser.error("--io-control requires --capture-pipe")
 if args.capture_pipe and not args.compare:
     parser.error("--capture-pipe requires --compare")
+if args.seed is not None and not args.compare:
+    parser.error("--seed requires --compare")
 revision = args.revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -69,14 +72,17 @@ def launcher(work):
     return exe.read_bytes()
 
 
-def seed_databases(work):
-    rng = random.Random(1413)
+def seed_databases(work, seed):
+    rng = random.Random(1413 if seed is None else seed)
     source = {i: rng.getrandbits(64).to_bytes(8, "big").hex() for i in range(1, 65)}
     target = source.copy()
     for i in rng.sample(list(source), 7):
         del target[i]
     for i in rng.sample(list(target), 9) + list(range(65, 72)):
         target[i] = rng.getrandbits(64).to_bytes(8, "big").hex()
+    if seed is not None:
+        for index, text in zip(range(65, 72), ("", "'", "O'Brien", ",;--", " a ", "x" * 317, '"quoted"')):
+            target[index] = text
     for name, rows in (("before.db", source), ("after.db", target)):
         with sqlite3.connect(work / name) as database:
             database.execute("CREATE TABLE sample(id INTEGER PRIMARY KEY, value TEXT NOT NULL)")
@@ -84,6 +90,17 @@ def seed_databases(work):
 
 
 def main():
+    stage = ROOT / "build/m14-native" / revision
+    report_name = "original-sqldiff-audit.json"
+    if args.compare:
+        report_name = "original-sqldiff-pipe.json" if args.capture_pipe else "original-sqldiff-compare.json"
+    if args.changeset:
+        report_name = "original-sqldiff-changeset.json"
+    elif args.io_control:
+        report_name = "original-sqldiff-io-control.json"
+    if args.console_handles:
+        report_name = "original-sqldiff-console-handles.json"
+    (stage / report_name).unlink(missing_ok=True)
     vendor = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Audits/sqlite-3540100"
     zip_path = vendor / "sqlite-tools-win-x64-3540100.zip"
     pin = "e171f3993a992edf076746926dd52b5e2ebfabaee38818e74987e1d8112ab987"
@@ -94,7 +111,6 @@ def main():
     executable = vendor / "sqldiff.exe"
     if executable.read_bytes() != original:
         raise RuntimeError("The Windows comparison file differs from the vendor executable")
-    stage = ROOT / "build/m14-native" / revision
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     iso_name = ui.IMAGE12 + ".iso"
@@ -107,7 +123,7 @@ def main():
     work, disk, _ = clone(ui, source, "original-sqldiff-audit")
     reference = work
     if args.compare:
-        seed_databases(reference)
+        seed_databases(reference, args.seed)
     inputs = ("before.db", "after.db") if args.compare else ()
     windows_options = ("--changeset", "expected.changeset") if args.changeset else ()
     windows = subprocess.run([executable, *windows_options, *inputs], cwd=reference if args.compare else vendor,
@@ -192,7 +208,7 @@ def main():
                          f"source-fnv32={fingerprint(original)}") in output
     observed_original = observed_original and "M8_CPL3_CREATED" in log
     result = dict(build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
-                  archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
+                  dataset_seed=args.seed, archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
                   scope="Original x64 sqldiff with independent database inputs" if args.compare else
                         "Ordinary product picker, original x64 sqldiff with no arguments",
                   original_file_bytes=len(original), pe_mapped_bytes=mapped_size,
@@ -251,19 +267,10 @@ def main():
                                                for marker in ("CONOUT_FIRST", "CONOUT_SECOND"))
         result["passed"] = result["passed"] and result["console_handle_control"]
     data = json.dumps(result, indent=2)
-    name = "original-sqldiff-audit.json"
-    if args.compare:
-        name = "original-sqldiff-pipe.json" if args.capture_pipe else "original-sqldiff-compare.json"
-    if args.changeset:
-        name = "original-sqldiff-changeset.json"
-    elif args.io_control:
-        name = "original-sqldiff-io-control.json"
-    if args.console_handles:
-        name = "original-sqldiff-console-handles.json"
-    (stage / name).write_text(data + "\n", encoding="utf-8")
+    (stage / report_name).write_text(data + "\n", encoding="utf-8")
     print(data)
     if not result["passed"]:
-        raise AssertionError(f"Native sqldiff comparison disagreed with the reference. See {name}.")
+        raise AssertionError(f"Native sqldiff comparison disagreed with the reference. See {report_name}.")
 
 
 if __name__ == "__main__":

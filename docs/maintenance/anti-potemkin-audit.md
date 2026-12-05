@@ -881,3 +881,30 @@ then execute the result.
 These storage-callback tests leave live guest and physical power-loss
 recovery open. Audit coverage remains 0 of 8 areas signed off, and the M14
 roadmap remains 10 of 17 (59%).
+
+
+## Round 24 — original SQLite binary on unseen database inputs
+
+The earlier pipe comparison used a fixed fixture. The runner now accepts
+a recorded seed to vary row contents and selected row IDs, with explicit
+empty strings, apostrophes, punctuation, surrounding spaces and a long
+value. The development ISO, original vendor archive and executable are still
+checked by digest. The runner clears its previous result before vendor
+preflight. A temporary wrong vendor digest failed preflight and removed a
+seeded success report before starting QEMU.
+
+With seed `1962276700`, original x64 `sqldiff.exe` ran as a child on the
+installed development image and produced 23 statements over its
+inherited pipe. Normalized SQL matched the Windows reference. Independent
+replay yielded all 64 expected rows including exact string contents.
+Removing the insert for row 67 from the observed output caused a
+readback mismatch despite the original successful exit.
+
+Reproduce with `py -3.10 -O tests/m14/original_sqldiff_audit.py
+--revision stage13con --compare --capture-pipe --seed 1962276700`.
+
+[Native output and replay evidence](../../evidence/audit/original-sqldiff-randomized-native.json)
+
+This is genuine execution of one vendor tool on the recorded development
+image. The wider original-application matrix remains open. Audit coverage
+remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
