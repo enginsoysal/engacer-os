@@ -1792,3 +1792,16 @@ This is a synthetic caller on QEMU virtio-gpu-gl-pci.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 63 - negative control for far-corner WGL readback
+
+Changing only the expected far-corner pixel in a temporary copy of
+wgl1413_probe.c made the exact round 62 guest fail with exit 102.
+The host test reported failure and returned exit 1. The original
+ISO and the initial positive report were retained. This validates
+the readback assertion for this pixel, including propagation of a
+failure from the guest to the test process.
+[Mutation and observed exits](../../evidence/audit/stage13crt2-wgl-negative-oracle.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

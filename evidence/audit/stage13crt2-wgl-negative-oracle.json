@@ -1,0 +1,14 @@
+{
+  "round": 63,
+  "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+  "build_id": "85bf779227e96a9ea797ff46daddcfea",
+  "positive": "stage13crt2-wgl-readback.json",
+  "procedure": "Repeat round 62 using a temporary copy of tests/m14/wgl1413_probe.c. Change far!=0xffff4000u to far!=0xffff4001u. Pass that copy to the existing probe compile step and use a separate results directory.",
+  "host_exit": 1,
+  "guest_exit": 102,
+  "guest_trace": [
+    "M142_ROOT_EXIT pid=0x0000000000000009 code=0x0000000000000066",
+    "M8_JOB_FAILED code=0x0000000000000066"
+  ],
+  "scope": "Mutation of an expected pixel in the guest test fixture; production ISO unchanged"
+}
