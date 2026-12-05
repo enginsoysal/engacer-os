@@ -958,3 +958,35 @@ recorded development build. Abrupt interruption during commit,
 concurrent writers, WAL mode and broader application compatibility
 remain open. Audit coverage remains 0 of 8 areas signed off, and the M14
 roadmap remains 10 of 17 (59%).
+
+
+## Round 27 — independent disk reader integrity under optimization
+
+The shared offline reader in `tests/m7/session.py` put GPT header and
+entry-array CRC validation, the payload CRC, and its maximum read size
+inside Python assertions. A read of the actual stopped Round 26 QEMU
+image returned corrupted bytes under optimization when its last
+SQLite payload byte was flipped at the reader boundary. Classify this
+as a high-severity validation gap in the audit harness. Round 26 also
+included a separate normal-mode raw read of the same database.
+
+The integrity and size checks now run under `python -O`. The real,
+unchanged stopped image still produces the exact audited SHA-256. A
+read-only wrapper separately flipped one byte in the primary GPT
+header CRC (byte 16 of LBA 1), one byte at the start of the GPT entry
+array, the signature byte of both Engine metadata banks, and the final
+payload byte. All four altered reads were refused. Passing a maximum
+size one byte below the real SQLite file length was also refused.
+The wrapper opened the source image in read mode and injected each
+mutation into returned bytes.
+
+To reproduce, use the owned Round 26 image, read
+`/Users/Owner/Documents/audit-write.db` through `session.document`
+under `py -3.10 -O`, and repeat with the mutations above applied to
+separate read streams. The two bank headers are 71 4 KiB blocks apart
+starting at the fifth GPT partition. [Readback and corruption
+evidence](../../evidence/audit/offline-volume-corruption-optimized.json)
+
+This verifies the evidence reader's rejection paths. Guest crash
+recovery and physical storage qualification remain open. Audit coverage
+remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).

@@ -1,0 +1,14 @@
+{
+  "scope": "Read-only corruptions applied to reads of a stopped QEMU image",
+  "build_id": "71b73c66cad5cf7dfe7e5be8cd9584be",
+  "unaltered_database_sha256": "73eb10ed5b2ba661bda0745b9361b694b767c646a58c6904b1961babd669fd93",
+  "old_optimized_read_accepted_corrupt_payload": true,
+  "hardened_optimized_refusals": {
+    "header": "Primary GPT header CRC mismatch",
+    "table": "Primary GPT entry array CRC mismatch",
+    "banks": "No valid Engine volume metadata bank",
+    "payload": "Persistent file CRC mismatch: /Users/Owner/Documents/audit-write.db",
+    "limit": "Persistent file type or size rejected: /Users/Owner/Documents/audit-write.db"
+  },
+  "observer_sha256": "d1d62512696624b9575746f79cd8b3523dee0436f4035c0e3b3cbc422c2513da"
+}
