@@ -1,4 +1,5 @@
 #include <engine/storage.h>
+#include <engine/usb_descriptor.h>
 #include <engine/windows/wdm1413.h>
 #ifdef ENGINE_M10
 #include <engine/hardware10.h>
@@ -237,7 +238,7 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
 #ifdef ENGINE_M10
  unsigned report_length10=0;
 #endif
-    for(unsigned off=0;off+2<=total;){unsigned len=data[off],type=data[off+1];if(len<2||len>total-off)return 0;if(type==4&&len>=9){interface=data[off+2];alternate=data[off+3];kind=data[off+5]==3&&data[off+6]==1?data[off+7]:data[off+5]==8&&data[off+6]==6&&data[off+7]==80?3:data[off+5]==8&&data[off+6]==6&&data[off+7]==98?4:data[off+5]==9?9:0;}
+    for(unsigned off=0;off<total;){unsigned len=usb_descriptor_length(data+off,total-off);if(!len)return 0;unsigned type=data[off+1];if(type==4&&len>=9){interface=data[off+2];alternate=data[off+3];kind=data[off+5]==3&&data[off+6]==1?data[off+7]:data[off+5]==8&&data[off+6]==6&&data[off+7]==80?3:data[off+5]==8&&data[off+6]==6&&data[off+7]==98?4:data[off+5]==9?9:0;}
 #ifdef ENGINE_M10
         if((kind==1||kind==2)&&type==0x21&&len>=9&&data[off+6]==0x22)report_length10=(unsigned)data[off+7]|((unsigned)data[off+8]<<8);
 #endif

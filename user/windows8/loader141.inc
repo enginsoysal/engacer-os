@@ -3,6 +3,7 @@
 #include "module142.h"
 #ifdef ENGINE_M14
 #include <engine/windows/wdm1413.h>
+#include <engine/usb_descriptor.h>
 static unsigned driver_image1413,driver_active1413,driver_completed1413;
 static wdm1413_irp *driver_request1413;
 static lock142 driver_request_lock1413;
@@ -165,8 +166,53 @@ static void *MS driver_routine_address1413(const wdm1413_unicode_string *source)
  if(!routine){print8("Unresolved driver routine: ");print8(symbol);print8("\n");}
  return routine;
 }
+static const uint8_t *driver_descriptor_start1413(const uint8_t *buffer,uint32_t total,const void *start){
+ uintptr_t base=(uintptr_t)buffer,position=(uintptr_t)start;
+ if(!buffer||total<2||position<base||position-base>=total||
+    sys8(W8_SYS_ACCESS,base,total,1,0,0))return 0;
+ return buffer+(position-base);
+}
+static const void *MS driver_parse_descriptors1413(const uint8_t *buffer,uint32_t total,
+                                                  const void *start,int32_t type){
+ const uint8_t *descriptor=driver_descriptor_start1413(buffer,total,start);
+ if(!descriptor||type<0||type>255)return 0;
+ const uint8_t *end=buffer+total;
+ while(descriptor<end){
+  unsigned length=usb_descriptor_length(descriptor,(size_t)(end-descriptor));
+  if(!length)return 0;
+  if(descriptor[1]==type)return descriptor;
+  descriptor+=length;
+ }
+ return 0;
+}
+static const void *MS driver_parse_configuration1413(const uint8_t *buffer,const void *start,
+                                                     int32_t number,int32_t alternate,int32_t class_code,
+                                                     int32_t subclass,int32_t protocol){
+ if(!buffer||sys8(W8_SYS_ACCESS,(uintptr_t)buffer,9,1,0,0)||buffer[0]<9||buffer[1]!=2)return 0;
+ uint32_t total=buffer[2]|((uint32_t)buffer[3]<<8);
+ if(total<buffer[0])return 0;
+ const uint8_t *descriptor=driver_descriptor_start1413(buffer,total,start);
+ if(!descriptor)return 0;
+ const uint8_t *end=buffer+total;
+ while(descriptor<end){
+  unsigned length=usb_descriptor_length(descriptor,(size_t)(end-descriptor));
+  if(!length)return 0;
+  if(descriptor[1]==4&&length>=9&&(number==-1||descriptor[2]==number)&&
+     (alternate==-1||descriptor[3]==alternate)&&(class_code==-1||descriptor[5]==class_code)&&
+     (subclass==-1||descriptor[6]==subclass)&&(protocol==-1||descriptor[7]==protocol))
+   return descriptor;
+  descriptor+=length;
+ }
+ return 0;
+}
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
- if(ordinal||!name||case8(dll,"ntoskrnl.exe"))return 0;
+ if(ordinal||!name)return 0;
+ if(!case8(dll,"usbd.sys")){
+  if(equal8(name,"USBD_ParseDescriptors"))return (void *)driver_parse_descriptors1413;
+  if(equal8(name,"USBD_ParseConfigurationDescriptorEx"))return (void *)driver_parse_configuration1413;
+  return 0;
+ }
+ if(case8(dll,"ntoskrnl.exe"))return 0;
  if(equal8(name,"ExAcquireFastMutexUnsafe"))return (void *)driver_fast_mutex_acquire1413;
  if(equal8(name,"ExReleaseFastMutexUnsafe"))return (void *)driver_fast_mutex_release1413;
  if(equal8(name,"MmGetSystemRoutineAddress"))return (void *)driver_routine_address1413;

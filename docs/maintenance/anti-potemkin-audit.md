@@ -2720,3 +2720,26 @@ Reproduce with native1.py --stage 13 --image-revision stage13compare
 stage13compare --driver --reference-driver winusb. M14 roadmap
 progress remains 10 of 17 (59%).
 [Installed QEMU and WDM results](../../evidence/audit/stage13compare-wdm-native.json)
+
+
+### Round 109 - shared USB descriptor bounds and USBD lookups
+
+USB enumeration and the private Windows driver loader now use the
+same length validation for descriptor headers. The loader resolves
+USBD_ParseDescriptors and USBD_ParseConfigurationDescriptorEx from
+usbd.sys. It checks the guest buffer range, advances by validated
+descriptor lengths and returns the first matching descriptor at or
+after the requested start. Interface queries support independent
+number, alternate setting, class, subclass and protocol filters.
+
+Compiled the exact driver parsing code and shared header into a
+temporary DLL. 1,024 generated configurations (seed
+12171574440076422277) matched independently calculated offsets for
+both exports. The test rejected inaccessible tails, out-of-range
+starts, invalid filter values, zero entries and overlong entries.
+The guest address validation syscall was simulated in this host
+test. A fresh QEMU guest import and the native USB regressions
+still require execution. These two imports cover descriptor lookup;
+original driver start and actual WinUSB transfer remain open.
+M14 roadmap progress remains 10 of 17 (59%).
+[USBD descriptor contracts](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/usbdlib/nf-usbdlib-usbd_parsedescriptors)
