@@ -1,16 +1,19 @@
 """Run native Winspool staging and rejection checks on an owned QEMU guest."""
 import argparse
 from contextlib import nullcontext
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
 from pathlib import Path
 import secrets
+import struct
+import tempfile
 import sys
 
 import replay7
 from print1413_capture import inspect_capture
-from print1413_endpoint import PORT, printer, sample_pdf
+from print1413_endpoint import HOST, PORT, printer, sample_pdf
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--submit", action="store_true", help="Send the fixture PDF to an owned loopback IPPS printer")
@@ -20,7 +23,10 @@ parser.add_argument("--image-revision", choices=("stage13device", "stage13devipp
                     help="Run the probe on the device generation image or its IPPS test profile")
 parser.add_argument("--two-apps", action="store_true", help="Check isolated print jobs under 7-Zip and Notepad++")
 parser.add_argument("--cancel-active", action="store_true", help="Abort a pending IPPS transfer and print again")
+parser.add_argument("--untrusted-first", action="store_true", help="Reject an untrusted TLS peer before testing both print owners")
 args = parser.parse_args()
+if args.untrusted_first and not args.two_apps:
+    parser.error("--untrusted-first requires --two-apps")
 if args.cancel_active and (not args.submit or args.job_control or args.two_apps):
     parser.error("--cancel-active requires --submit without other print modes")
 if args.two_apps and not args.job_control:
@@ -91,6 +97,26 @@ def write_result(out, report):
     temporary = out / "results.json.tmp"
     temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     temporary.replace(out / "results.json")
+
+
+def untrusted_certificate(directory):
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, HOST)])
+    now = datetime.now(timezone.utc)
+    certificate = (x509.CertificateBuilder().subject_name(subject).issuer_name(subject)
+                   .public_key(key.public_key()).serial_number(x509.random_serial_number())
+                   .not_valid_before(now - timedelta(days=1)).not_valid_after(now + timedelta(days=1))
+                   .add_extension(x509.SubjectAlternativeName([x509.DNSName(HOST)]), critical=False)
+                   .sign(key, hashes.SHA256()))
+    (directory / "peer.pem").write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+    (directory / "peer-private.pem").write_bytes(key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    return certificate.fingerprint(hashes.SHA256()).hex()
 
 
 def main():
@@ -244,6 +270,37 @@ def run_test(stage, out):
                                      windows_transition_pages=transition_pages))
 
         certs = ROOT / "build/m14-native/stage13ipps/fixture"
+        rejection = None
+        if args.untrusted_first:
+            with tempfile.TemporaryDirectory(prefix="untrusted-ipps-", dir=work) as directory:
+                untrusted = Path(directory)
+                fingerprint = untrusted_certificate(untrusted)
+                with printer(untrusted, out, documents=expected) as rejected_jobs:
+                    with boot("print-untrusted") as guest:
+                        guest.wait("M7_DHCP_CONFIGURED", timeout=120)
+                        pointer = desktop(guest)
+                        choose_product(guest, pointer, app_a)
+                        pointer.desktop(12301, True)
+                        select(guest, pointer, app_a + "/7zFM.exe")
+                        marker = len(guest.log())
+                        pointer.desktop(54011, True, settle=False)
+                        guest.wait("M8_CPL3_CREATED", marker)
+                        guest.wait("M8_JOB_FAILED", marker)
+                        pointer.drain()
+                        address, _ = ui.symbol("info8", installed=True)
+                        state, _, exit_code = struct.unpack("<III", ui.memory(guest, address, 12))
+                        require((state, exit_code) == (3, 102), (state, exit_code))
+                        for symbol in ("print_jobs1413", "current_transfer"):
+                            address, size = ui.symbol(symbol, installed=True)
+                            require(ui.memory(guest, address, size) == bytes(size), symbol)
+                require(not rejected_jobs, "The untrusted endpoint received a submitted PDF")
+                traffic = inspect_capture(captures.pop(), PORT)
+                require(traffic["outgoing_tcp_payload_frames"] and traffic["incoming_tcp_payload_frames"],
+                        "The untrusted endpoint was not contacted in both directions")
+                rejection = dict(certificate_sha256=fingerprint, application_exit=exit_code,
+                                 accepted_jobs=len(rejected_jobs), spool_and_transfer_reclaimed=True,
+                                 network_capture=traffic)
+
         with printer(certs, out, control, expected) as jobs:
             with boot("print-spool") as guest:
                 guest.wait("M7_DHCP_CONFIGURED", timeout=120)
@@ -269,6 +326,8 @@ def run_test(stage, out):
                       runs=measurements, printer_jobs=jobs, job_control=control, network_captures=network,
                       expected_pdf_sha256=[hashlib.sha256(pdf_a).hexdigest(), hashlib.sha256(pdf_b).hexdigest()],
                       app_b_printed_after_app_a_removal_and_reboot=True)
+        if rejection is not None:
+            report["untrusted_certificate_rejection"] = rejection
         write_result(out, report)
         print(json.dumps(report, indent=2))
         return
