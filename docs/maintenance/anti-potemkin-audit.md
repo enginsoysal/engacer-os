@@ -783,10 +783,32 @@ readback. The journal ran 543 checks against production C; changing the
 foreign-file patch outcome expected by the oracle to success caused it
 to fail and remove a seeded stale success report.
 
-[Volume run](../../evidence/M6/volume-results.json) ·
+[Volume run](../../evidence/audit/volume6-host-optimized.json) ·
 [MSI journal run](../../evidence/audit/msi-journal-optimized.json)
 
 These tests qualify host execution with adapter faults. Guest power-loss
 recovery and physical storage qualification remain open. Audit coverage
 remains 0 of 8 areas signed off, and the M14 roadmap remains at 10 of 17
 (59%).
+
+
+## Round 21 — frozen M6 evidence provenance
+
+The Round 20 storage rerun wrote into the M6 release evidence directory
+and replaced a report already pinned by M6 acceptance. This was an
+evidence integrity regression with high severity. The new report's
+SHA-256 started with `9f58bde3`, while the existing acceptance records
+`c521c8a8`. The two reports also identify different native C and header
+inputs.
+
+Restored the original release report by exact hash and independently
+checked all 106 evidence hashes in the [M6 acceptance record](../../evidence/M6/acceptance-results.json).
+All matched. The volume runner now writes fresh reports under
+`build/m6/volume`. A new optimized run passed, and the separately archived
+[audit result](../../evidence/audit/volume6-host-optimized.json) matches the
+current runner's SHA-256. Reproduce with `py -3.10 -O tests/m6/volume.py`.
+
+This checks the archived evidence bytes and current host behavior.
+Requalifying the historical media or current guest storage remains a
+separate test. Audit coverage remains 0 of 8 areas signed off, and the
+M14 roadmap remains at 10 of 17 (59%).

@@ -11,19 +11,17 @@
       "passed": true
     },
     {
-      "name": "interrupted replacements recover a complete version; acknowledged replacements recover the new bytes",
+      "name": "write/flush and torn-write interruptions: remount yields complete old or complete new file with valid checksum",
       "passed": true,
-      "attempted_fault_cases": 188,
-      "triggered_fault_cases": 182
+      "fault_cases": 188
     },
     {
       "name": "independent header/table CRC inspection, payload corruption detected, dual invalid metadata refuses mount",
       "passed": true
     }
   ],
-  "test_sha256": "a1a98ee33041d01d3b154830f34200dd993d7002ad4b99226df71c1619f860ff",
-  "source_sha256": "81f2350110f9f616e511ea75c71dca077c5d5eae3f34f56d2450240fb6b8e482",
-  "header_sha256": "4947da3d659fcffb89241a1b046f3f5fb2bc59719e452614559721f5b0100e32",
+  "source_sha256": "4265bd7ef014526709ccd8d6201cbd9b49f0f03bf272fd761adfe42681934fd7",
+  "header_sha256": "c762851c066e53b3fc514eef780ea23ebd9a2e40a1992a5b7a1d6f0560b11309",
   "volume_state_bytes": 864320,
   "whole_file_buffer_required": false,
   "guest_qualification": false

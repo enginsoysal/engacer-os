@@ -15,7 +15,7 @@ def require(condition, detail):
         raise AssertionError(detail)
 
 def main():
-    work=ROOT/'build/m6/volume';work.mkdir(parents=True,exist_ok=True);out=ROOT/'evidence/M6';out.mkdir(exist_ok=True);checks=[];result={'passed':False,'scope':'actual C storage host execution, not guest install qualification','checks':checks}
+    work=ROOT/'build/m6/volume';work.mkdir(parents=True,exist_ok=True);out=work;checks=[];result={'passed':False,'scope':'actual C storage host execution, not guest install qualification','checks':checks}
     try:
         tools=pinned_tools();src=ROOT/'kernel/storage/volume6.c'
         flags=['-std=c17','-O2','-Wall','-Wextra','-Werror','-ffreestanding','-fno-builtin','-fno-stack-protector','-I',ROOT/'include']
