@@ -1,0 +1,16 @@
+{
+  "round": 81,
+  "tested_commit": "73d096a3",
+  "build_id": "413b96d2f396a6a272d3f8f4b9f5c0ff",
+  "iso_sha256": "2376611dc246766ff22978b2964dd2527857172b8055822dcd60e8f981dd1472",
+  "usb_sha256": "bcdbec31ccf69e50d7cd2286864b509d49b3b04517db2ec23de9370ecf6fe8b6",
+  "passed": false,
+  "trace": [
+    "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000000 SetupMode=0x0000000000000001",
+    "M6_INSTALL_PASS",
+    "M75_USER_RESTART",
+    "M75_CHAIN_KERNEL_GUARD_UNAVAILABLE status=0x800000000000000e",
+    "M75_CHAIN_DISK_LOADER",
+    "LOADER_REJECT: kernel fixed allocation"
+  ]
+}

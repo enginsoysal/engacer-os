@@ -2163,3 +2163,24 @@ acceptance. Stock OEM trust and the physical Dell remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 81 - retained-USB memory guard rejected
+
+An experimental guard reserved the possible installed kernel range
+before firmware LoadImage and would free it before StartImage.
+On a fresh signed stage13chainfix installation in enrolled QEMU,
+firmware returned EFI_NOT_FOUND for the reservation before the disk
+loader was loaded. The disk loader still failed its fixed allocation.
+This rules out a repair that protects the range only around LoadImage.
+The unsuccessful guard was reverted. The serial log reported the
+loader rejection before the host QMP disconnect.
+
+The current boot option uses a file-only UEFI path in bootentry72.inc.
+With matching USB attached, firmware can select the live loader
+before chain-starting the disk loader. Investigate using the real
+installed ESP device path or inspecting the pre-chain memory map.
+Direct disk boot after disconnecting USB remains verified in round 80.
+[Failed guarded-restart evidence](../../evidence/audit/stage13chainfix-retained-usb-retest.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
