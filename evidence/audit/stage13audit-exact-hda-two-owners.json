@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+  "source_commit": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "lifecycle": {
+    "app_ids": {
+      "7-Zip": "{23170F69-40C1-2702-2606-000001000000}",
+      "Notepad++": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+    },
+    "fixture_sha256": "774b1c6aac132f46c2a44173e3aa03066db435a461f19847c5edfb4cdff4754e",
+    "both_before_repair": {
+      "sha256": "bfa4536f4a786ec4868b2204183a3752b9b46a9a6bfaf0a19ca0a7a20a1dfff8",
+      "matching_pcm_frames": {
+        "7-Zip": 28800,
+        "Notepad++": 28800
+      },
+      "exact_pcm_frames": {
+        "7-Zip": 28800,
+        "Notepad++": 28800
+      },
+      "serial_sha256": "6270e64e72b6440674c4365a56330590417fe4428b3cab7ecae0d78cd10a0b3a"
+    },
+    "after_removal": {
+      "sha256": "e75e0e2fb4c6bb1593ec9f436559f59b897b8fa9676b970f2a099a2d64f3b4c0",
+      "matching_pcm_frames": {
+        "Notepad++": 28800
+      },
+      "exact_pcm_frames": {
+        "Notepad++": 28800
+      },
+      "serial_sha256": "6c0cd5bdcb37d61f98a261c593363614e92f49e61c19eabc4c912fb85cb5edc2"
+    },
+    "after_reboot": {
+      "sha256": "779cc95b046e47900a3d1c8376f86ffce4838971bfbe62691464284bfc37ee4c",
+      "matching_pcm_frames": {
+        "Notepad++": 28800
+      },
+      "exact_pcm_frames": {
+        "Notepad++": 28800
+      },
+      "serial_sha256": "53ec2720aa5c846847fd4735044c36d59b7f4b75c75dda7082c81cb3d18a06f1"
+    }
+  },
+  "contention": {
+    "passed": true,
+    "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+    "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+    "app_ids": {
+      "7-Zip": "{23170F69-40C1-2702-2606-000001000000}",
+      "Notepad++": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+    },
+    "foreign_stop_preserved_active_stream": true,
+    "foreign_playback_error": 170,
+    "second_app_played_after_owner_stop": true,
+    "output": {
+      "sha256": "6c8d39fde0c82328568cd086b03346a0e2964810346ac7de47be8a66a1113a4d",
+      "matching_pcm_frames": {
+        "Notepad++": 28800
+      },
+      "exact_pcm_frames": {
+        "Notepad++": 28800
+      },
+      "owner_pcm_prefix_before_second_app_frames": 12000
+    }
+  },
+  "independent_stopped_disk_ownership_readback": true,
+  "unrelated_same_ratio_audio_rejected_by_oracle": true,
+  "observer_sha256": "2ea682ce5a14e5e6190e75252812a08c753eb7221d380f0e2ce9c5c94cce21ea"
+}

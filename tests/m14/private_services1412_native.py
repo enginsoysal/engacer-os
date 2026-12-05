@@ -13,7 +13,7 @@ import wave
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-audio_revisions = ("stage13job", "stage13device", "stage13fsctl")
+audio_revisions = ("stage13job", "stage13device", "stage13fsctl", "stage13audit")
 gpu_revisions = ("stage13gpuab", "stage13fsctl", "stage13buffer")
 parser.add_argument("--image-revision", default="stage12final",
                     choices=sorted({"stage12final", *audio_revisions, *gpu_revisions}))
@@ -49,7 +49,7 @@ def audio_sample(left, right, periods=600):
     return buffer.getvalue()
 
 
-def audio_result(path, expected):
+def audio_result(path, expected, contention=False):
     raw = path.read_bytes()
     if not (raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"):
         raise AssertionError('Acceptance check failed: raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"')
@@ -63,7 +63,27 @@ def audio_result(path, expected):
             counts["Notepad++"] += 1
     if not (all(frames >= 12000 for frames in counts.values())):
         raise AssertionError(counts)
-    return {"sha256": hashlib.sha256(raw).hexdigest(), "matching_pcm_frames": counts}
+    pcm = raw[44:]
+    exact = {}
+    for name, channels in (("7-Zip", (3000, 6000)), ("Notepad++", (6000, -3000))):
+        signal = audio_sample(*channels)[44:]
+        start = pcm.find(signal)
+        if name in expected:
+            if start < 0 or start % 4:
+                raise AssertionError(f"Exact PCM missing for {name}")
+            exact[name] = len(signal) // 4
+        elif start >= 0:
+            raise AssertionError(f"Unexpected complete stream for {name}")
+    result = {"sha256": hashlib.sha256(raw).hexdigest(),
+              "matching_pcm_frames": counts, "exact_pcm_frames": exact}
+    if contention:
+        owner = audio_sample(1500, 1500, periods=250)[44:]
+        owner_start = pcm.find(owner)
+        second_start = pcm.find(audio_sample(6000, -3000)[44:])
+        if owner_start < 0 or owner_start % 4 or second_start <= owner_start:
+            raise AssertionError("Owner PCM was missing or played after the second app")
+        result["owner_pcm_prefix_before_second_app_frames"] = len(owner) // 4
+    return result
 
 
 
@@ -73,11 +93,15 @@ def main():
                    "private-services-audio" if args.audio else
                    "private-services-gpu" if args.gpu else "private-services")
     out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").unlink(missing_ok=True)
     c.OUT = out
     meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
     baseline = json.loads((stage / "compact/results.json").read_text(encoding="utf-8"))
     if not (baseline["passed"] and baseline["build_id"] == meta["build_id"]):
         raise AssertionError('Acceptance check failed: baseline["passed"] and baseline["build_id"] == meta["build_id"]')
+    iso_name = ui.IMAGE12 + ".iso"
+    if baseline["iso_sha256"] != meta["artifacts"][iso_name]["sha256"] or baseline["iso_sha256"] != ui.q.digest(ROOT / "dist" / iso_name):
+        raise AssertionError("Installed baseline does not belong to the verified ISO")
     original = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
                 / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, original, "m14-app-services-" + revision)
@@ -115,6 +139,7 @@ def main():
         return vm
 
     def desktop(guest):
+        guest.wait("M7_DESKTOP_READY build=" + baseline["build_id"])
         pointer = ui.Pointer(guest)
         pointer.drain()
         c.key(guest, "esc")
@@ -279,7 +304,7 @@ def main():
             "app_ids": {"7-Zip": product.rsplit("/", 1)[1], "Notepad++": second.rsplit("/", 1)[1]},
             "foreign_stop_preserved_active_stream": True, "foreign_playback_error": 170,
             "second_app_played_after_owner_stop": True,
-            "output": audio_result(work / "private-services-contention.wav", ("Notepad++",)),
+            "output": audio_result(work / "private-services-contention.wav", ("Notepad++",), contention=True),
         }
         (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         return

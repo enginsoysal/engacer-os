@@ -1243,3 +1243,37 @@ The file-control evidence covers tested operations on regular files.
 Physical GPU, general device IOCTL support and the full release matrix
 remain open. Audit coverage remains 0 of 8 areas signed off, and the
 M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 37 — exact HDA arbitration and AppId lifecycle on the shared ISO
+
+The two-AppId HDA observer previously recognized channel ratios.
+It now additionally requires the exact input PCM, rejects the other
+app's complete signal where it should be absent, and checks that
+contention playback contains the owner's signal before the second
+app's signal. A constant signal satisfying the old channel-ratio
+rule failed the strengthened oracle under Python optimization.
+The observer checks the ISO hash and clears stale results before boot.
+
+On the exact `stage13audit` ISO from Round 33, both AppIds played their
+own complete 28,800-frame signals. The Notepad++ AppId played the
+same exact signal again after removing the 7-Zip AppId and after
+a disk-only reboot. Stopped-disk readback confirmed the first app's
+ownership record was gone while the second retained its ownership,
+test executable and private WAV.
+
+In a separate QEMU run on that same ISO, a foreign stop attempt
+preserved the active stream, and the second AppId received busy
+error 170. The recording contained at least 12,000 exact frames from
+the active owner followed by all 28,800 exact frames from the
+second AppId after the owner stopped.
+
+Run `py -3.10 -O tests/m14/private_services1412_native.py
+--image-revision stage13audit --audio` with and without
+`--audio-contention`. [Same-ISO HDA arbitration and lifecycle
+evidence](../../evidence/audit/stage13audit-exact-hda-two-owners.json)
+
+These tests use synthetic Windows audio callers in real installed app
+environments. Original multimedia callers, physical audio and controller
+reset stay open. Audit coverage remains 0 of 8 areas signed off, and the
+M14 roadmap remains 10 of 17 (59%).
