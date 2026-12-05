@@ -38,7 +38,7 @@ static void chain75_try(efi_handle image,efi_system_table*system,efi_loaded_imag
  }
  if(at>=1024||!hard)return;const uint16_t name[]=u"\\EFI\\BOOT\\BOOTX64.EFI";unsigned n=4+sizeof(name);
  path[at]=4;path[at+1]=4;path[at+2]=(uint8_t)n;path[at+3]=(uint8_t)(n>>8);memcpy(path+at+4,name,sizeof(name));at+=n;memcpy(path+at,"\x7f\xff\x04\0",4);
-#if defined(ENGINE_M14) && defined(ENGINE_M72) && defined(ENGINE_SECURE_PAYLOAD)
+#if defined(ENGINE_M14) && defined(ENGINE_M72)
  const uint8_t *partition=boot72_partition(source);
  efi_runtime_services *rt=system->runtime;
  unsigned changed=0;

@@ -47,7 +47,7 @@ static efi_status boot72_register(efi_runtime_services *rt){
  return boot72_register_path(rt,0,0);
 }
 
-#if defined(ENGINE_M14) && defined(ENGINE_SECURE_PAYLOAD)
+#ifdef ENGINE_M14
 static const uint8_t *boot72_partition(const uint8_t *path){
  for(unsigned at=0;path&&at<1024;){
   const uint8_t *node=path+at;
