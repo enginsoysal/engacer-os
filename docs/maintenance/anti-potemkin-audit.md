@@ -2394,3 +2394,20 @@ Reproduce with native1.py --stage 13 --image-revision stage13mutex
 --profile compact, followed by file_control1413_native.py
 --image-revision stage13mutex --driver --reference-driver winusb.
 [QEMU boot and WDM results](../../evidence/audit/stage13mutex-native-wdm.json)
+
+
+### Round 92 - negative guest test for driver synchronization
+
+On the exact stage13mutex ISO from round 91, removed only the dispatch
+thread's fast mutex acquire and release from the temporary guest fixture.
+The worker still used the real mutex. The guest probe exited with 89
+(serial code 0x59), the failure at the pending request for control code
+0x80002014 in tests/m14/wdm_driver1413_probe.c. The harness rejected the
+run and emitted no passing report. The temporary source was restored
+byte for byte. The mutated Driver1413.sys SHA-256 was
+a61298eb3ce07ee07e10c609a9ca4535d3c38d99b79682d14339452c6c279f0c.
+
+To reproduce, use the round 91 build, remove the two calls in the
+dispatch path only, and run file_control1413_native.py --image-revision
+stage13mutex --driver. Compare wdm-driver-serial.log with the exit code
+above. Original WinUSB execution remains open.
