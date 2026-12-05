@@ -21,6 +21,18 @@ args = parser.parse_args()
 REVISION = args.image_revision
 
 
+def require(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
+
+def identical_pixel_fraction(reference, visible):
+    difference = ImageChops.difference(reference, visible)
+    red, green, blue = difference.split()
+    maximum = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    return maximum.histogram()[0] / (difference.width * difference.height)
+
+
 def verify_move(guest, out):
     display = guest.connect_display()
     width, height = display.width, display.height
@@ -46,26 +58,25 @@ def verify_move(guest, out):
     guest.wait("M9_DRAG_PROFILE", offset=marker, timeout=15)
     profile = next(line for line in guest.read()[marker:].splitlines() if line.startswith("M9_DRAG_PROFILE"))
     match = re.search(r"fifo_copies=(0x[0-9a-f]+)", profile)
-    assert match and int(match[1], 16) > 0, profile
+    require(match and int(match[1], 16) > 0, profile)
     v.shot(guest, out, "after-drag")
     box = (left + 24, top + 46, left + 225, top + 180)
     moved_box = tuple(value + (dy if index % 2 else dx) for index, value in enumerate(box))
     with Image.open(out / "before-drag.png") as original, Image.open(out / "after-drag.png") as moved:
         reference = original.convert("RGB").crop(box)
-        assert len(reference.getcolors(10000)) > 4
-        difference = ImageChops.difference(reference, moved.convert("RGB").crop(moved_box)).convert("L")
-        match_ratio = difference.histogram()[0] / (difference.width * difference.height)
-        assert match_ratio > 0.98, (match_ratio, profile)
+        require(len(reference.getcolors(10000)) > 4, 'len(reference.getcolors(10000)) > 4')
+        match_ratio = identical_pixel_fraction(reference, moved.convert("RGB").crop(moved_box))
+        require(match_ratio > 0.98, (match_ratio, profile))
     result = dict(completed_fifo_copies=int(match[1], 16), visible_content_match=match_ratio,
                   displacement_pixels=[dx, dy], framebuffer_pixels=[width, height])
     if REVISION in ("stage13blit", "stage13fifo", *FENCE_REVISIONS):
         elided = re.search(r"fifo_upload_elided_pixels=(0x[0-9a-f]+)", profile)
-        assert elided and int(elided[1], 16) > 0, profile
+        require(elided and int(elided[1], 16) > 0, profile)
         result["framebuffer_upload_pixels_avoided"] = int(elided[1], 16)
     if REVISION in FENCE_REVISIONS:
-        assert "M1413_SVGA_FIFO_FENCE_ENABLED" in guest.read()
+        require("M1413_SVGA_FIFO_FENCE_ENABLED" in guest.read(), '"M1413_SVGA_FIFO_FENCE_ENABLED" in guest.read()')
         fences = re.search(r"fifo_fences=(0x[0-9a-f]+)", profile)
-        assert fences and int(fences[1], 16) == int(match[1], 16), profile
+        require(fences and int(fences[1], 16) == int(match[1], 16), profile)
         result["device_confirmed_fences"] = int(fences[1], 16)
     return result
 
@@ -111,17 +122,14 @@ def verify_windows_move(guest, out, desktop_counts):
         time.sleep(0.1)
     (out / "windows-drag-serial.log").write_text(guest.read(), encoding="utf-8")
     v.shot(guest, out, "windows-after-drag")
-    assert copied == 2, f"Expected two SVGA copies while moving the Windows window, got {copied}"
-    assert "M9_SVGA_QUARANTINED" not in guest.read(), "SVGA fell back before the recovery self-test"
+    require(copied == 2, f"Expected two SVGA copies while moving the Windows window, got {copied}")
+    require("M9_SVGA_QUARANTINED" not in guest.read(), "SVGA fell back before the recovery self-test")
     with Image.open(out / "windows-before-drag.png") as original, Image.open(out / "windows-after-drag.png") as moved:
         reference = original.convert("RGB").crop((105, 166, 335, 237))
         visible = moved.convert("RGB").crop((145, 196, 375, 267))
-        assert len(reference.getcolors(10000)) > 4
-        difference = ImageChops.difference(reference, visible)
-        red, green, blue = difference.split()
-        matched = ImageChops.lighter(ImageChops.lighter(red, green), blue).histogram()[0]
-        match_ratio = matched / (difference.width * difference.height)
-        assert match_ratio > 0.98, match_ratio
+        require(len(reference.getcolors(10000)) > 4, 'len(reference.getcolors(10000)) > 4')
+        match_ratio = identical_pixel_fraction(reference, visible)
+        require(match_ratio > 0.98, match_ratio)
     m.guest_click10(guest, 854, 120)
     guest.wait("M8_JOB_DONE code=0x0000000000000000", offset=marker, timeout=90)
     result = dict(caller="bundled original 7-Zip File Manager",
@@ -129,7 +137,7 @@ def verify_windows_move(guest, out, desktop_counts):
                   displacement_pixels=[40, 30], original_app_closed=True)
     if REVISION in FENCE_REVISIONS:
         fences = re.findall(r"^M9_DRAG_PROFILE[^\n]* fifo_fences=(0x[0-9a-f]+)", log[before_drag:], re.M)
-        assert fences and int(fences[-1], 16) - desktop_counts["device_confirmed_fences"] == copied
+        require(fences and int(fences[-1], 16) - desktop_counts["device_confirmed_fences"] == copied, 'fences and int(fences[-1], 16) - desktop_counts["device_confirmed_fences"] == copied')
         result["device_confirmed_fences"] = copied
     return result
 
@@ -141,16 +149,17 @@ def main():
         out = out / "windows"
     work = out / uuid.uuid4().hex
     work.mkdir(parents=True)
+    (out / "results.json").unlink(missing_ok=True)
     dist = ROOT / "dist"
     manifest = json.loads((dist / f"m14{REVISION}-build-manifest.json").read_bytes())
     starter_manifest = json.loads((dist / f"m14{REVISION}-starter-manifest.json").read_bytes())
     archive = dist / (image + "-VMware.zip")
     iso = image + ".iso"
     iso_hash = manifest["artifacts"][iso]["sha256"]
-    assert starter_manifest["build_id"] == manifest["build_id"]
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() == starter_manifest["sha256"]
+    require(starter_manifest["build_id"] == manifest["build_id"], 'starter_manifest["build_id"] == manifest["build_id"]')
+    require(hashlib.sha256(archive.read_bytes()).hexdigest() == starter_manifest["sha256"], 'hashlib.sha256(archive.read_bytes()).hexdigest() == starter_manifest["sha256"]')
     with zipfile.ZipFile(archive) as bundle:
-        assert hashlib.sha256(bundle.read("EngacerOS/" + iso)).hexdigest() == iso_hash
+        require(hashlib.sha256(bundle.read("EngacerOS/" + iso)).hexdigest() == iso_hash, 'hashlib.sha256(bundle.read("EngacerOS/" + iso)).hexdigest() == iso_hash')
         bundle.extractall(work)
 
     starter = work / "EngacerOS"
@@ -177,7 +186,7 @@ def main():
         marker = len(guest.read())
         v.enter(guest)
         guest.wait("M7_DESKTOP_READY build=" + manifest["build_id"], offset=marker, timeout=180)
-        assert "M9_VMWARE_SVGA_FIFO_ACTIVE" in guest.read()[marker:]
+        require("M9_VMWARE_SVGA_FIFO_ACTIVE" in guest.read()[marker:], '"M9_VMWARE_SVGA_FIFO_ACTIVE" in guest.read()[marker:]')
         guest.rfb.close()
         guest.rfb = None
         v.key(guest, 0xff1b)
@@ -198,9 +207,9 @@ def main():
                 v.key(guest, ord(char))
             v.enter(guest)
             guest.wait("M139_DISPLAY_RECOVERY_SELFTEST_TRANSITION", offset=marker)
-            assert "M139_SVGA_FRAMEBUFFER_RECOVERY" in guest.read()[marker:]
+            require("M139_SVGA_FRAMEBUFFER_RECOVERY" in guest.read()[marker:], '"M139_SVGA_FRAMEBUFFER_RECOVERY" in guest.read()[marker:]')
         else:
-            assert "M9_SVGA_QUARANTINED timeout" in serial
+            require("M9_SVGA_QUARANTINED timeout" in serial, '"M9_SVGA_QUARANTINED timeout" in serial')
         v.shot(guest, out, "framebuffer-recovery")
         v.key(guest, 0xffeb)
         for char in "calculator":
@@ -212,7 +221,7 @@ def main():
         log = guest.read()
         (out / "serial.log").write_text(log, encoding="utf-8")
 
-    assert v.old.v.inventory() == before
+    require(v.old.v.inventory() == before, 'v.old.v.inventory() == before')
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=iso_hash,
                   starter_sha256=starter_manifest["sha256"], profile="VMware SVGA, UEFI",
                   svga_fifo_active=True, simulated_completion_timeout=recovery=="simulated-timeout",

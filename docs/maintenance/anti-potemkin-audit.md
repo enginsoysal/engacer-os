@@ -1096,3 +1096,34 @@ This verifies QEMU playback of the supplied signal and an explicit
 failure profile. Physical audio, controller-reset recovery and the
 final M14.13 release matrix stay open. Audit coverage remains 0 of 8
 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 32 — VMware SVGA exact visible pixels
+
+The desktop drag observer converted RGB differences to luminance before
+counting matching pixels. Changing the red value of every pixel by one
+in an actual framebuffer crop still scored 100% under that comparison.
+The corrected RGB comparator rejected all altered pixels. This was an
+oracle defect, separate from the observed guest rendering.
+
+The first optimized VMware rerun timed out reading the framebuffer
+because optimization skipped an authentication-status read embedded in
+an assertion. The shared loopback framebuffer observers now execute the
+handshake reads, bounds checks and coverage checks under optimization.
+The SVGA runner also applies its own checks under optimization and
+removes a prior result before testing.
+
+The new VMware UEFI run verified the starter archive and embedded ISO.
+Both the native desktop drag and bundled 7-Zip window drag produced
+two device-confirmed FIFO fences and 100% matching RGB pixels in the
+translated captures. The independent re-read reproduced exact RGB.
+The subsequent framebuffer fallback used the explicit simulated
+timeout, and Calculator opened afterward.
+
+Reproduce with `py -3.10 -O tests/m14/svga1413_vmware.py
+--image-revision stage13signal --windows`.
+[VMware RGB and fence evidence](../../evidence/audit/vmware-svga-exact-rgb-native.json)
+
+Physical GPU qualification and spontaneous timeout recovery stay open.
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

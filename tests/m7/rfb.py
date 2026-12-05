@@ -8,6 +8,11 @@ import struct
 import time
 
 
+def require(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
+
 class RFB:
     def __init__(self,port,password):
         from cryptography.hazmat.primitives.ciphers import Cipher,modes
@@ -15,23 +20,23 @@ class RFB:
         self.socket=socket.create_connection(('127.0.0.1',port),timeout=5)
         self.socket.settimeout(5)
         try:
-            version=self.read(12);assert version.startswith(b'RFB 003.')
+            version=self.read(12);require(version.startswith(b'RFB 003.'), "version.startswith(b'RFB 003.')")
             modern=int(version[8:11])>=8;self.socket.sendall(b'RFB 003.008\n' if modern else b'RFB 003.003\n')
             if modern:
-                count=self.read(1)[0];assert count and count<=32
-                methods=self.read(count);assert 2 in methods,'Owned fixture must require its ephemeral VNC password'
+                count=self.read(1)[0];require(count and count<=32, 'count and count<=32')
+                methods=self.read(count);require(2 in methods, 'Owned fixture must require its ephemeral VNC password')
                 self.socket.sendall(b'\x02')
-            else:assert struct.unpack('!I',self.read(4))[0]==2
+            else:require(struct.unpack('!I',self.read(4))[0]==2, "struct.unpack('!I',self.read(4))[0]==2")
             challenge=self.read(16)
-            assert len(password)==8
+            require(len(password)==8, 'len(password)==8')
             key=bytes(int(f'{value:08b}'[::-1],2) for value in password.encode('ascii'))
             encryptor=Cipher(TripleDES(key*3),modes.ECB()).encryptor()
             self.socket.sendall(encryptor.update(challenge)+encryptor.finalize())
-            assert struct.unpack('!I',self.read(4))[0]==0,'Owned fixture authentication failed'
+            require(struct.unpack('!I',self.read(4))[0]==0, 'Owned fixture authentication failed')
             self.socket.sendall(b'\x01')
             initial=self.read(24);self.width,self.height=struct.unpack_from('!HH',initial)
-            length=struct.unpack_from('!I',initial,20)[0];assert length<=65536;self.read(length)
-            assert 320<=self.width<=4096 and 200<=self.height<=2160
+            length=struct.unpack_from('!I',initial,20)[0];require(length<=65536, 'length<=65536');self.read(length)
+            require(320<=self.width<=4096 and 200<=self.height<=2160, '320<=self.width<=4096 and 200<=self.height<=2160')
             pixel=struct.pack('!BBBBHHHBBBxxx',32,24,0,1,255,255,255,16,8,0)
             self.socket.sendall(b'\x00\x00\x00\x00'+pixel)
             self.socket.sendall(struct.pack('!BBHi',2,0,1,0))
@@ -54,16 +59,16 @@ class RFB:
         while True:
             kind=self.read(1)[0]
             if kind==0:
-                _,count=struct.unpack('!BH',self.read(3));assert count<=4096
+                _,count=struct.unpack('!BH',self.read(3));require(count<=4096, 'count<=4096')
                 for _ in range(count):
                     x,y,width,height,encoding=struct.unpack('!HHHHi',self.read(12))
-                    assert encoding==0 and width<=self.width-x and height<=self.height-y
+                    require(encoding==0 and width<=self.width-x and height<=self.height-y, 'encoding==0 and width<=self.width-x and height<=self.height-y')
                     raw=self.read(width*height*4)
                     image.paste(Image.frombytes('RGB',(width,height),raw,'raw','BGRX'),(x,y))
                 image.save(path);return
             if kind==2:continue
             if kind==3:
-                header=self.read(7);length=struct.unpack_from('!I',header,3)[0];assert length<=1024**2;self.read(length);continue
+                header=self.read(7);length=struct.unpack_from('!I',header,3)[0];require(length<=1024**2, 'length<=1024**2');self.read(length);continue
             raise AssertionError('Unsupported owned RFB server message '+str(kind))
 
     def key(self,value,down):self.socket.sendall(struct.pack('!BBHI',4,int(down),0,value))
