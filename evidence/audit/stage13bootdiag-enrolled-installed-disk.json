@@ -1,0 +1,32 @@
+{
+  "round": 79,
+  "loader_sha256": "01708799a47211ea0b61c7cc9ca43f7189287d14e492af401a2ad3c8b208ce67",
+  "kernel_sha256": "6796a487982639a8490d9c2015e0518f1550f7e288c42a103369c87f4325df6b",
+  "init_sha256": "f5b54baddea2b4d78598ec6e40041ff0785666f280984217b76dec3af0a31f4d",
+  "owner_certificate_sha256": "315a2dc910ee9552a4f5907e21cf501eba093ed1faf24bf138724ed5f2790ef4",
+  "enrollment": {
+    "case": "enroll",
+    "guest_exit": 33,
+    "trace": [
+      "ENROLL_TEST_POLICY_PASS"
+    ]
+  },
+  "installer_wrote_signed_loader": false,
+  "offline_updated_clone_of": "f8fdd61ecb5f4e85ac527e7f8e9ce1e7",
+  "disk_only_runs": [
+    [
+      "M75_INSTALLED_LOADER",
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+      "LOADER_PAYLOAD_SHA256_OK",
+      "ENGINE_OS_KERNEL_ENTRY build=eda4e55f59dcd0e9f144616d88061fd6",
+      "M7_DESKTOP_READY build=eda4e55f59dcd0e9f144616d88061fd6"
+    ],
+    [
+      "M75_INSTALLED_LOADER",
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+      "LOADER_PAYLOAD_SHA256_OK",
+      "ENGINE_OS_KERNEL_ENTRY build=eda4e55f59dcd0e9f144616d88061fd6",
+      "M7_DESKTOP_READY build=eda4e55f59dcd0e9f144616d88061fd6"
+    ]
+  ]
+}

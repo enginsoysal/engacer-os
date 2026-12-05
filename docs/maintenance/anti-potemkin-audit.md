@@ -2116,3 +2116,27 @@ and boot, stock OEM trust and the physical Dell remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 79 - installed disk boots with an enrolled signing key
+
+A disposable clone of the round 74 installed disk booted twice to
+the desktop under QEMU SecureBoot=1 and SetupMode=0 without installer
+media. The installed-mode EFI verifier used new digests computed from
+the exact files on its EFI partition. In particular, installed INIT.BIN
+differs from live INIT.BIN and needs its own digest. No host firmware
+or original fixture disk was modified.
+
+To reproduce, clone the stage13bootdiag compact USB installation with
+qemu-img. Locate the ESP by its GPT type GUID and extract KERNEL.ELF
+and INIT.BIN from FAT. Repeat the round 78 compilation and signing
+without ENGINE_SETUP_MEDIA75 and with those installed digests. Replace
+the EFI partition on the clone with a FAT volume containing the signed
+loader and the unchanged installed kernel, init and ENGINE.DSK. Boot
+from that disk twice using the same disposable enrolled OVMF variables.
+The installer did not write the signed loader in this test. Building
+installation media that deploy it automatically, OEM trust and the
+physical Dell remain open.
+[Installed-disk observations](../../evidence/audit/stage13bootdiag-enrolled-installed-disk.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
