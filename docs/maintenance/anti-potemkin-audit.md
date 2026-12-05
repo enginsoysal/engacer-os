@@ -167,3 +167,11 @@ corrected candidate is still being built and qualified.
 
 Audit coverage remains 0 of 8 areas end to end. M14 roadmap progress
 remains 10 of 17 stages marked complete (59%).
+
+The corrected MoveWindow candidate passed the same optimized QEMU probe.
+It verified the no-repaint and immediate repaint observations, two live
+resizes, 12 swaps, 87,162 matching visible pixels and zero retained pages.
+The negative run and successful result are recorded below.
+
+- [Old build rejection](../../evidence/M14/13/development/qemu-move-window-repaint-before.log)
+- [Corrected build](../../evidence/M14/13/development/qemu-move-window-repaint.json)
