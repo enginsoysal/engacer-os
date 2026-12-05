@@ -38,16 +38,6 @@ static void chain75_try(efi_handle image,efi_system_table*system,efi_loaded_imag
  }
  if(at>=1024||!hard)return;const uint16_t name[]=u"\\EFI\\BOOT\\BOOTX64.EFI";unsigned n=4+sizeof(name);
  path[at]=4;path[at+1]=4;path[at+2]=(uint8_t)n;path[at+3]=(uint8_t)(n>>8);memcpy(path+at+4,name,sizeof(name));at+=n;memcpy(path+at,"\x7f\xff\x04\0",4);
-#if defined(ENGINE_M14) && defined(ENGINE_M72)
- const uint8_t *partition=boot72_partition(source);
- efi_runtime_services *rt=system->runtime;
- unsigned changed=0;
- if(partition&&rt&&rt->reset_system&&
-    !EFI_ERROR(boot72_register_path(rt,partition,&changed))&&changed){
-  serial_text("M75_CHAIN_TARGET_RESTART\n");
-  ((void(*)(uint32_t,efi_status,uint64_t,void*))rt->reset_system)(0,0,0,0);
- }
-#endif
  efi_handle child=0;efi_status status=bs->load_image(0,image,path,0,0,&child);
  if(!EFI_ERROR(status)&&child){serial_text("M75_CHAIN_DISK_LOADER\n");status=bs->start_image(child,0,0);}
  serial_text("M75_CHAIN_RETURNED status=");serial_hex(status);serial_text("\n");

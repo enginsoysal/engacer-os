@@ -32,13 +32,13 @@ def main():
     out=ROOT/'evidence/M7.3/bootentry';out.mkdir(parents=True,exist_ok=True);report={'passed':False,'checks':[]}
     try:
         work=ROOT/'build/m73/host';work.mkdir(parents=True,exist_ok=True);tools=pinned_tools()
-        wrapper=work/'bootentry.c';wrapper.write_bytes(b'#include "boot/uefi/uefi.h"\n#include "boot/uefi/bootentry72.inc"\nuint64_t engine_boot_register(efi_runtime_services*r){return boot72_register(r); }\nuint64_t engine_boot_register_partition(efi_runtime_services*r,const uint8_t*p,unsigned*c){return boot72_register_path(r,p,c);}\n')
+        wrapper=work/'bootentry.c';wrapper.write_bytes(b'#include "boot/uefi/uefi.h"\n#include "boot/uefi/bootentry72.inc"\nuint64_t engine_boot_register(efi_runtime_services*r){return boot72_register(r);}\n')
         objects=[]
         for source,name in [(wrapper,'bootentry'),(ROOT/'runtime/memory.c','memory')]:
             obj=work/(name+'.obj');objects.append(obj)
             args=[tools['clang'],'--target=x86_64-pc-windows-msvc','-std=c17','-O2','-ffreestanding','-fno-builtin','-fno-stack-protector','-Wall','-Wextra','-Werror','-I',ROOT,'-I',ROOT/'include','-c',source,'-o',obj]
             p=subprocess.run(list(map(str,args)),capture_output=True,text=True);assert p.returncode==0,p.stderr.replace(str(ROOT),'<project-root>')
-        p=subprocess.run(list(map(str,[tools['lld-link'],'/dll','/noentry','/nodefaultlib','/export:engine_boot_register','/export:engine_boot_register_partition',*objects,'/out:'+str(work/'bootentry.dll')])),capture_output=True,text=True);assert p.returncode==0,p.stderr
+        p=subprocess.run(list(map(str,[tools['lld-link'],'/dll','/noentry','/nodefaultlib','/export:engine_boot_register',*objects,'/out:'+str(work/'bootentry.dll')])),capture_output=True,text=True);assert p.returncode==0,p.stderr
         lib=c.CDLL(str(work/'bootentry.dll'));fn=lib.engine_boot_register;fn.argtypes=[c.POINTER(Runtime)];fn.restype=c.c_uint64
         foreign={'Boot0001':(7,b'foreign OS option'),'BootE000':(7,b'foreign large '+b'x'*400),'BootOrder':(7,struct.pack('<HHH',1,0xe000,1))}
         state=Variables(foreign);assert fn(c.byref(state.runtime))==0
@@ -53,20 +53,6 @@ def main():
         length=struct.unpack_from('<H',node,2)[0];assert node[4:length].decode('utf-16-le').rstrip('\0')=='\\EFI\\BOOT\\BOOTX64.EFI'
         writes=list(state.writes);assert fn(c.byref(state.runtime))==0 and state.writes==writes
         report['checks'] += ['exact short-form FilePath load option independently decoded','foreign entries and relative order/duplicates preserved, occupied identifier skipped','readback-verified registration is idempotent: second boot performs zero writes']
-        partition_fn=lib.engine_boot_register_partition
-        partition_fn.argtypes=[c.POINTER(Runtime),c.c_char_p,c.POINTER(c.c_uint)]
-        partition_fn.restype=c.c_uint64
-        partition=struct.pack('<BBHIQQ16sBB',4,1,42,2,10240,262144,bytes(range(16)),2,2)
-        changed=c.c_uint()
-        assert partition_fn(c.byref(state.runtime),partition,c.byref(changed))==0 and changed.value==1
-        direct=state.values['BootE002'][1]
-        assert direct[stop+2:]==partition+node
-        assert struct.unpack_from('<H',direct,4)[0]==len(partition+node)
-        assert struct.unpack('<5H',state.values['BootOrder'][1])==(0xe002,0xe001,1,0xe000,1)
-        writes=list(state.writes)
-        assert partition_fn(c.byref(state.runtime),partition,c.byref(changed))==0 and not changed.value
-        assert state.writes==writes
-        report['checks'].append('GPT partition-bound option precedes the short path and is idempotent')
         empty=Variables();assert fn(c.byref(empty.runtime))==0
         denied=Variables(foreign,True);assert fn(c.byref(denied.runtime))&ERROR and denied.values==foreign
         for attrs,raw in [(7,b'\x01'),(3,b'\x01\0'),(7,b'\0'*514)]:
