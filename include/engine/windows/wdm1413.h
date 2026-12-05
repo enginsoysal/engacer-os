@@ -126,13 +126,24 @@ static inline unsigned wdm1413_remove_release(wdm1413_remove_lock *lock){
     return next==1;
 }
 
-static inline unsigned wdm1413_remove_begin(wdm1413_remove_lock *lock){
+static inline unsigned wdm1413_remove_close(wdm1413_remove_lock *lock,unsigned release_caller){
     uint64_t state=__atomic_load_n(&lock->state,__ATOMIC_ACQUIRE),next;
     do{
-        if(state&1)return state==1;
-        next=(state?state-(UINT64_C(1)<<32):0)|1;
+        unsigned count=(unsigned)(state>>32);
+        if(state&1){
+            if(!release_caller||!count)return state==1;
+            --count;
+        }else if(count){
+            --count; /* Drop the initial owner reference. */
+            if(release_caller&&count)--count;
+        }
+        next=((uint64_t)count<<32)|1;
     }while(!__atomic_compare_exchange_n(&lock->state,&state,next,1,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE));
     return next==1;
+}
+
+static inline unsigned wdm1413_remove_begin(wdm1413_remove_lock *lock){
+    return wdm1413_remove_close(lock,0);
 }
 
 _Static_assert(sizeof(wdm1413_unicode_string)==16,"x64 UNICODE_STRING size");

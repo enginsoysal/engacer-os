@@ -2322,3 +2322,21 @@ stage13checked --driver --reference-driver winusb. The audit applied
 the equivalent driver and revision substitution to that harness in
 memory and ran under Python optimization.
 [Original WinUSB refusal report](../../evidence/audit/stage13checked-winusb-native-refusal.json)
+
+### Round 88 - close WDM removal admission atomically
+
+The private WDM adapter released the caller reference before marking
+the object removed. That left a window for a new acquisition between
+the two atomic operations. The adapter now drops the caller and
+initial owner references in the same compare-exchange that closes
+admission. An existing outstanding request can still release its
+reference, and removal waits for that final release.
+
+A standalone x64 executable using the production header passed tests
+for close with an outstanding reference, rejection of a subsequent
+acquire, final release, repeated close, the xHCI close path that does
+not drop a caller reference, and immediate completion with no other
+references. Guest verification is pending. This repairs a shared
+driver lifecycle primitive. WinUSB still needs the missing mutex and
+framework exports.
+[Windows remove-lock contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-ioreleaseremovelockandwait)

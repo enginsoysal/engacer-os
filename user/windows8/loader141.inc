@@ -118,8 +118,8 @@ static void MS driver_remove_release1413(wdm1413_remove_lock *lock,void *tag,uin
 }
 static void MS driver_remove_wait1413(wdm1413_remove_lock *lock,void *tag,uint32_t bytes){
  if(bytes!=sizeof(*lock))return;
- driver_remove_release1413(lock,tag,bytes);
- if(wdm1413_remove_begin(lock))return;
+ (void)tag;
+ if(wdm1413_remove_close(lock,1))return;
  while(__atomic_load_n(&lock->state,__ATOMIC_ACQUIRE)!=1)sys8(W8_SYS_SLEEP,1,0,0,0,0);
 }
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal);
