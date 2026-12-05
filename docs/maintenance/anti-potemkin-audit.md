@@ -40,3 +40,9 @@ a shortlist of function names that may perform work. This narrower scan
 includes multiline expressions. Each candidate still needs review. The
 private-service scenario now checks the DLL is absent in the running guest
 before repair and hashes the restored bytes against the original MSI payload.
+
+The first optimized VM run reached the repair sequence and then timed out
+waiting for an idle CPU while a GPU client was running. That run supplies
+no passing end-to-end report. The observer now waits for consumed input
+edges during active GPU work. An already-running VM still uses the
+earlier observer, so its outcome will be recorded separately.
