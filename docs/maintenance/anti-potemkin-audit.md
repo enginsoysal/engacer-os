@@ -146,3 +146,24 @@ The original and corrected builds are under test. The scope is client
 repaint timing. Parent-region repaint and other Win32 window messages
 require separate qualification. The Win32 contract is documented in
 [Microsoft's MoveWindow reference](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-movewindow).
+
+## Round 7 — Installer fault-injection entry points
+
+Three more native scenario entry points used assertions to perform setup
+mutations. The AppX scenario stages package bytes and drops framework
+files, the lifecycle scenario deletes product and generation records,
+and the repair scenario deletes a sidecar and the executable. Optimized
+Python would skip these writes and remove result checks.
+
+Commit 25b60b03 makes these entry points refuse optimization before
+starting a scenario. Each refused a real optimized invocation. Each
+still accepted its help invocation in standard mode. A full rerun of
+these legacy scenarios is outstanding. The guest installer was outside
+the scope of this correction.
+
+The prior MoveWindow candidate was rejected by the native probe at
+exit code 107 after the no-repaint move caused a pending paint. The
+corrected candidate is still being built and qualified.
+
+Audit coverage remains 0 of 8 areas end to end. M14 roadmap progress
+remains 10 of 17 stages marked complete (59%).
