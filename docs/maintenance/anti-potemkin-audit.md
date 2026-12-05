@@ -1705,3 +1705,17 @@ Original media app and physical audio acceptance remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 58 - active USB transfer teardown on the current candidate
+
+The exact stage13crt2 QEMU guest handled disconnection during active
+USB storage transfers for BOT and UAS. Seven and eight DMA pages,
+respectively, were reclaimed. The replacement device supplied a new
+3,072-byte random payload that persisted across a disk-only restart.
+The source backings were unchanged. This establishes virtual
+transport teardown and resumed storage access. Physical controllers,
+and native execution of original Windows USB drivers, remain open.
+[USB test results](../../evidence/audit/stage13crt2-usb-transfer-detach.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
