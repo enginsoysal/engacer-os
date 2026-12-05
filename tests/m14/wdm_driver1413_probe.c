@@ -1,4 +1,11 @@
 #include <stdint.h>
+
+#ifndef WDM_BUFFERED_INPUT
+#define WDM_BUFFERED_INPUT 20
+#endif
+#ifndef WDM_PENDING_INPUT
+#define WDM_PENDING_INPUT 5
+#endif
 typedef uint64_t H;
 __declspec(dllimport) int32_t EngacerDriverControlW(const uint16_t *,unsigned,uint32_t *);
 __declspec(dllimport) int32_t EngacerDriverControlExW(const uint16_t *,unsigned,const void *,uint32_t,
@@ -79,13 +86,13 @@ void entry(void);
 void *volatile relocation1413=&entry;
 void entry(void){
     verify_console();
-    uint32_t value=20;
+    uint32_t value=WDM_BUFFERED_INPUT;
     unsigned written=0;
     static const uint16_t unsupported[]=L"C:\\Program Files\\7-Zip\\DriverUnsupported1413.sys";
-    if(EngacerDriverControlW(unsupported,0x80002000u,&value)!=(int32_t)0xc0000139u||value!=20)
+    if(EngacerDriverControlW(unsupported,0x80002000u,&value)!=(int32_t)0xc0000139u||value!=WDM_BUFFERED_INPUT)
         ExitProcess(84);
-    if(EngacerDriverControlW(driver,0x80002000u,&value)||value!=41)ExitProcess(81);
-    if(EngacerDriverControlW(driver,0x80002004u,&value)!=(int32_t)0xc000000du||value!=41)
+    if(EngacerDriverControlW(driver,0x80002000u,&value)||value!=2u*WDM_BUFFERED_INPUT+1u)ExitProcess(81);
+    if(EngacerDriverControlW(driver,0x80002004u,&value)!=(int32_t)0xc000000du||value!=2u*WDM_BUFFERED_INPUT+1u)
         ExitProcess(82);
     const uint16_t input=0x4241;
     uint64_t output=UINT64_C(0x8877665544332211);
@@ -99,15 +106,15 @@ void entry(void){
     completed=99;
     if(EngacerDriverControlExW(driver,0x80002010u,0,0,0,0,&completed)||completed)
         ExitProcess(88);
-    value=5;
-    if(EngacerDriverControlW(driver,0x80002014u,&value)||value!=42)ExitProcess(89);
-    value=5;
-    if(EngacerDriverControlW(driver,0x80002018u,&value)||value!=42)ExitProcess(90);
+    value=WDM_PENDING_INPUT;
+    if(EngacerDriverControlW(driver,0x80002014u,&value)||value!=WDM_PENDING_INPUT+37u)ExitProcess(89);
+    value=WDM_PENDING_INPUT;
+    if(EngacerDriverControlW(driver,0x80002018u,&value)||value!=WDM_PENDING_INPUT+37u)ExitProcess(90);
     if(CancelSynchronousIo(0)||GetLastError()!=6)ExitProcess(92);
     verify_cancel(0x8000201cu);
     verify_cancel(0x80002020u);
-    value=20;
-    if(EngacerDriverControlW(driver,0x80002000u,&value)||value!=41)ExitProcess(96);
+    value=WDM_BUFFERED_INPUT;
+    if(EngacerDriverControlW(driver,0x80002000u,&value)||value!=2u*WDM_BUFFERED_INPUT+1u)ExitProcess(96);
     static const char message[]="M1413_WDM_DRIVER_CALLBACK_PASS\n";
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(83);
     ExitProcess(0);

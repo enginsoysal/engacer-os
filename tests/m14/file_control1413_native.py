@@ -36,6 +36,9 @@ if args.console_fix and not args.driver:
 revision = ("stage13buffer" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
             "stage13paint" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 revision = args.image_revision or revision
+wdm_input = 317 if revision == "stage13audit" else 20
+pending_input = 193 if revision == "stage13audit" else 5
+amd64_addend = 0x37 if revision == "stage13audit" else 0x21
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -89,6 +92,10 @@ def build(out):
         libraries.append(library_path)
     probe = "whp1413_probe.c" if args.whp else "wgl1413_probe.c" if args.wgl else "gpu1413_probe.c" if args.gpu else "wdm_driver1413_probe.c" if args.driver else "file_control1413_probe.c"
     defines = ["-DWHP_LONG_MODE1413"] if args.whp_long else []
+    if args.driver:
+        defines.extend((f"-DWDM_BUFFERED_INPUT={wdm_input}", f"-DWDM_PENDING_INPUT={pending_input}"))
+    if args.whp_long:
+        defines.append(f"-DWHP_AMD64_ADDEND={amd64_addend}")
     if not (args.whp or args.gpu or args.driver):
         defines.append(f"-DFILE_CONTROL_BYTES={args.file_size}")
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
@@ -219,6 +226,7 @@ def main():
                 output = task(guest, pointer, 12100, observe=observe_wgl if args.wgl else None)
             finally:
                 (out / (name + "-serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
+            (out / (name + "-caller-output.txt")).write_text(output, encoding="utf-8")
             if not (expected in output):
                 raise AssertionError(output)
             if args.reference_hid:
@@ -244,7 +252,7 @@ def main():
                       guest_unmapped_fault_gpa=4096, vcpu_cancelled_by_sibling_thread=True,
                       retained_pages=nested)
         if args.whp_long:
-            report.update(amd64_halt_rax="0x11223344556677a9", amd64_halt_rip="0x20000e",
+            report.update(amd64_halt_rax=f"{0x1122334455667788 + amd64_addend:#x}", amd64_halt_rip="0x20000e",
                           amd64_unmapped_fault_gpa="0x6000", amd64_control_register_roundtrip=True,
                           amd64_port_write=0x5a, amd64_emulated_port_read=0x42, amd64_port=0x3f8)
     elif args.wgl:
@@ -273,7 +281,7 @@ def main():
         if not (retained == 0):
             raise AssertionError(retained)
         report.update(driver_sha256=hashlib.sha256(driver).hexdigest(),
-                      buffered_request_input=20, buffered_request_output=41,
+                      buffered_request_input=wdm_input, buffered_request_output=wdm_input * 2 + 1,
                       unsupported_request_rejected=True, retained_pages=retained,
                       unsupported_driver_sha256=hashlib.sha256(unsupported_driver).hexdigest(),
                       unknown_import_rejected_and_app_continued=True,
@@ -284,7 +292,7 @@ def main():
                       counted_dynamic_kernel_routine_lookup_verified=True,
                       unavailable_mapping_routine_rejected=True,
                       pending_request_completed_on_worker_thread=True,
-                      pending_request_output=42,
+                      pending_request_input=pending_input, pending_request_output=pending_input + 37,
                       removal_waited_for_pending_reference=True,
                       concurrent_acquire_during_removal_rejected=True,
                       pending_request_cancelled_by_sibling_thread=True,

@@ -1313,3 +1313,35 @@ These tests qualify the reported virtual rendering paths. Original
 OpenGL callers, wider compute and physical GPUs remain open. Audit
 coverage remains 0 of 8 areas signed off, and the M14 roadmap remains
 10 of 17 (59%).
+
+
+## Round 39 — private software driver and nested guest on the shared ISO
+
+On the exact `stage13audit` ISO from Round 33, the synthetic user-mode
+WDM fixture returned 635 for buffered input 317 and 230 for deferred
+input 193. The previous historical values were 20 and 5, respectively.
+The caller also verified cancellation, removal drain, output buffer
+preservation, and recovery after an unresolved import. The stopped
+disk contained the exact supported and unsupported driver images.
+The installed original 7-Zip executable matched the pinned upstream
+payload and produced a ZIP whose bytes extracted to the same input
+both in the guest and through the independent ZIP reader.
+
+On the same ISO under QEMU nested AMD SVM, the WHP test changed the
+nested AMD64 program's addend to 0x37 and observed RAX
+`0x11223344556677bf` after halt. Disk readback located the altered
+instructions in the installed probe. The probe checked mapped and
+unmapped guest addresses, port I/O exits and emulated input, cancellation,
+and teardown with zero retained managed pages. The separate QEMU
+profile with SVM disabled refused setup.
+
+Use `py -3.10 -O tests/m14/file_control1413_native.py
+--image-revision stage13audit` with `--driver --console-fix` and with
+`--whp --whp-long`. [Same-ISO WDM, original 7-Zip and nested-guest
+evidence](../../evidence/audit/stage13audit-exact-wdm-whp.json)
+
+This verifies the app-private software-driver path and the tested
+virtualization profile. Privileged hardware drivers, broader Windows
+hypervisor APIs and physical virtualization qualification remain open.
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

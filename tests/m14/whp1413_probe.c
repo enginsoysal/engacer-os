@@ -39,6 +39,9 @@ static unsigned cancel_vcpu(void *parameter){
 }
 
 #ifdef WHP_LONG_MODE1413
+#ifndef WHP_AMD64_ADDEND
+#define WHP_AMD64_ADDEND 0x21
+#endif
 static void io_mismatch(unsigned code,int32_t status,const uint64_t *result){
     const uint64_t words[]={ (uint32_t)status,result[0],result[1],result[4],
                              result[8],result[9],result[10] };
@@ -55,7 +58,7 @@ static void io_mismatch(unsigned code,int32_t status,const uint64_t *result){
 static void run_long_mode(H partition){
     static const unsigned char instructions[]={
         0x48,0xb8,0x88,0x77,0x66,0x55,0x44,0x33,0x22,0x11,
-        0x48,0x83,0xc0,0x21,0xf4,
+        0x48,0x83,0xc0,WHP_AMD64_ADDEND,0xf4,
         0x48,0xa1,0x00,0x10,0x20,0x00,0x00,0x00,0x00,0x00,0xf4,
         0x66,0xba,0xf8,0x03,0xb0,0x5a,0xee,0xec,0xf4
     };
@@ -86,7 +89,7 @@ static void run_long_mode(H partition){
     if(WHvRunVirtualProcessor(partition,0,result,sizeof(result))||
        result[0]!=8||(result[1]&0xffff)!=0x14||result[4]!=0x20000e||
        WHvGetVirtualProcessorRegisters(partition,0,&rax,1,&value)||
-       value.low!=UINT64_C(0x11223344556677a9))ExitProcess(114);
+       value.low!=UINT64_C(0x1122334455667788)+WHP_AMD64_ADDEND)ExitProcess(114);
     initial[5].low=0x20000f;
     if(WHvSetVirtualProcessorRegisters(partition,0,names+5,1,initial+5)||
        WHvRunVirtualProcessor(partition,0,result,sizeof(result))||

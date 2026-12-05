@@ -1,0 +1,81 @@
+{
+  "passed": true,
+  "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+  "source_commit": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "profiles": {
+    "whp": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "fixture_sha256": "71ffcc8eaed2b5554510302542d2331337db8d0d48398f8180ce27f6db5a7c1b",
+      "setup_on_nested_svm": true,
+      "setup_rejected_without_svm": true,
+      "stale_handle_rejected": true,
+      "vcpu_created_deleted_recreated": true,
+      "register_roundtrip": true,
+      "unsupported_register_set_atomic": true,
+      "gpa_map_unmap_and_source_release": true,
+      "guest_halt_rax": 5146,
+      "guest_unmapped_fault_gpa": 4096,
+      "vcpu_cancelled_by_sibling_thread": true,
+      "retained_pages": 0,
+      "amd64_halt_rax": "0x11223344556677bf",
+      "amd64_halt_rip": "0x20000e",
+      "amd64_unmapped_fault_gpa": "0x6000",
+      "amd64_control_register_roundtrip": true,
+      "amd64_port_write": 90,
+      "amd64_emulated_port_read": 66,
+      "amd64_port": 1016,
+      "caller_and_serial_sha256": {
+        "nested-serial.log": "de4bc37d06977ea6adf84a572dcf661c0c822b4c26bbd69399650474029f1938",
+        "nested-caller-output.txt": "4df2cd398b1c6e2472d62598c35d8264a5b57270a0473228d7f02bdbdb9b6a84",
+        "absent-serial.log": "de4bc37d06977ea6adf84a572dcf661c0c822b4c26bbd69399650474029f1938",
+        "absent-caller-output.txt": "7e12e3b4bea1f3ef2d2be6e3961e3740e6f8527825c1f268300b8b3ff7dfc324"
+      },
+      "nested_amd64_machine_code_verified_on_disk": "48b888776655443322114883c037f4"
+    },
+    "wdm-driver": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "fixture_sha256": "3fc3a0b0899279b7bb6cf68672465ef7d5733340e26f76e44ae441546e635c5c",
+      "driver_sha256": "6dcbccf2d469ac3e5d0f1761a53a93a0116950bb29ef692b26276a809edbd811",
+      "buffered_request_input": 317,
+      "buffered_request_output": 635,
+      "unsupported_request_rejected": true,
+      "retained_pages": 0,
+      "unsupported_driver_sha256": "f34ff0c6795c5beaa64d2e58e435f05e6beafc0616d6cb159ab18048fafc12f6",
+      "unknown_import_rejected_and_app_continued": true,
+      "counted_unicode_init_copy_and_truncation_verified": true,
+      "variable_buffer_lengths_and_tail_preservation": true,
+      "oversized_request_and_completion_rejected": true,
+      "driver_remove_lock_closed_admission": true,
+      "counted_dynamic_kernel_routine_lookup_verified": true,
+      "unavailable_mapping_routine_rejected": true,
+      "pending_request_completed_on_worker_thread": true,
+      "pending_request_input": 193,
+      "pending_request_output": 230,
+      "removal_waited_for_pending_reference": true,
+      "concurrent_acquire_during_removal_rejected": true,
+      "pending_request_cancelled_by_sibling_thread": true,
+      "cancelled_output_buffer_preserved": true,
+      "registered_cancel_callback_taken_once": true,
+      "successful_request_after_cancellation": true,
+      "console_ctrl_break_dispatched_on_worker_in_reverse_registration_order": true,
+      "invalid_signal_and_unsupported_group_rejected": true,
+      "unsupported_screen_buffer_query_preserved_output": true,
+      "original_7zip_roundtrip_sha256": "8b9c40272de59dca70dbcf70784f25b6d196ec293d816173217ca4d336ef6a35",
+      "caller_and_serial_sha256": {
+        "wdm-driver-serial.log": "de4bc37d06977ea6adf84a572dcf661c0c822b4c26bbd69399650474029f1938",
+        "wdm-driver-caller-output.txt": "c23260a9228013cc424611c740e950d1421a108fed08d7289b9229165bbd470d"
+      },
+      "verified_unmodified_7zip_sha256": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76",
+      "independent_zip_and_stopped_disk_readback": true
+    }
+  },
+  "observer_sources": {
+    "tests/m14/file_control1413_native.py": "830bb06b5a86b7c920ac8d021f8763d464ab787bca87f85a57e1cdb64d9f4333",
+    "tests/m14/wdm_driver1413_probe.c": "2b0e74f14c73166c3a0974d9d350859e0572306befc45ac479626b133b030143",
+    "tests/m14/whp1413_probe.c": "8df9a0114ab5b2f2ae21122e507648239e84f300557e06e1eacecc7be08d2e1f"
+  }
+}
