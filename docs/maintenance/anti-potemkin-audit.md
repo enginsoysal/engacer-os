@@ -1067,3 +1067,32 @@ Reproduce with `py -3.10 -O tests/m14/thread_native2.py
 This does not qualify every priority band, starvation behavior, or
 scheduling across competing processes. Audit coverage remains 0 of 8
 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 31 — Windows audio publishes the supplied PCM waveform
+
+The previous HDA observer could accept any loud stereo signal with a
+2:1 channel ratio. Its playback call and validation gates were Python
+assertions, so optimization could remove the call and the checks. The
+observer now executes the operation and checks under optimization,
+verifies the source ISO, and clears stale results before starting.
+
+The synthetic x64 caller sent a WAV with 120 seeded polarity symbols
+repeated five times. The recorded QEMU ICH9 HDA output began with all
+28,800 stereo PCM frames byte for byte. The optimized oracle rejected
+an unrelated 2:1 waveform and the inverted sequence. The guest
+reported a released audio owner and zero active DMA bytes after the
+process exited. On a separate installed development build started
+without an HDA controller, both attempts returned device error 1117
+and retained zero DMA bytes.
+
+Reproduce with `py -3.10 -O tests/m14/audio1413_native.py
+--image-revision stage13con --seed 1487319245` and
+`py -3.10 -O tests/m14/audio1413_native.py --image-revision stage13status
+--without-controller`. [Audio output and no-controller
+evidence](../../evidence/audit/hda-seeded-waveform-native.json)
+
+This verifies QEMU playback of the supplied signal and an explicit
+failure profile. Physical audio, controller-reset recovery and the
+final M14.13 release matrix stay open. Audit coverage remains 0 of 8
+areas signed off, and the M14 roadmap remains 10 of 17 (59%).

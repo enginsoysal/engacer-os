@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import random
 from pathlib import Path
 import struct
 import sys
@@ -14,7 +15,8 @@ from audio1413_build import build
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--without-controller", action="store_true")
-parser.add_argument("--image-revision", default="stage13", choices=("stage13", "stage13watch", "stage13status"))
+parser.add_argument("--image-revision", default="stage13", choices=("stage13", "stage13watch", "stage13status", "stage13con"))
+parser.add_argument("--seed", type=int, help="Record a distinctive pseudo-random PCM sequence")
 args = parser.parse_args()
 revision = args.image_revision
 if args.without_controller and revision != "stage13status":
@@ -27,16 +29,34 @@ sys.meta_path.insert(0, replay7.ReplayLoader())
 from window144_native import ROOT, StoppedDisk, c, clone, library, t, task, ui
 
 
+def require(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
+
+def captured_pattern(frames, pattern, width):
+    signal = bytes((1 if left > 500 else 0) if abs(left) > 500 and abs(right - 2*left) <= 8 else 2
+                   for left, right in frames)
+    for phase in range(width):
+        if pattern in signal[phase::width]:
+            return True
+    return False
+
+
 def main():
     stage = ROOT / "build/m14-native" / revision
     out = stage / ("audio-no-controller" if args.without_controller else "audio")
     out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").unlink(missing_ok=True)
     c.OUT = out
-    fixture = build(out / "fixture", check_status=revision == "stage13status",
+    fixture = build(out / "fixture", check_status=revision in ("stage13status", "stage13con"),
                     without_controller=args.without_controller)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
-    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    require(baseline["passed"] and baseline["build_id"] == manifest["build_id"], 'baseline["passed"] and baseline["build_id"] == manifest["build_id"]')
+    iso_name = ui.IMAGE12 + ".iso"
+    require(baseline["iso_sha256"] == manifest["artifacts"][iso_name]["sha256"]
+            == ui.q.digest(ROOT / "dist" / iso_name), "The audio baseline does not belong to the verified ISO")
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-audio")
@@ -54,6 +74,7 @@ def main():
         return guest
 
     def desktop(guest):
+        guest.wait("M7_DESKTOP_READY build=" + baseline["build_id"])
         pointer = ui.Pointer(guest)
         pointer.drain()
         c.key(guest, "esc")
@@ -67,11 +88,19 @@ def main():
         task(guest, pointer, 12003)
 
     sample = io.BytesIO()
+    pattern = None
     with wave.open(sample, "wb") as stream:
         stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
-        period = b"".join(struct.pack("<hh", sign * 3000, sign * 6000)
-                          for sign in ([1] * 24 + [-1] * 24))
-        stream.writeframes(period * 600)
+        if args.seed is None:
+            period = b"".join(struct.pack("<hh", sign * 3000, sign * 6000)
+                              for sign in ([1] * 24 + [-1] * 24))
+            stream.writeframes(period * 600)
+        else:
+            rng = random.Random(args.seed)
+            pattern = bytes(rng.getrandbits(1) for _ in range(120))
+            stream.writeframes(b"".join(struct.pack("<hh", 3000 if bit else -3000,
+                                                    6000 if bit else -6000) * 48
+                                        for bit in pattern) * 5)
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     volume = StoppedDisk(disk, library())
     try:
@@ -85,17 +114,17 @@ def main():
         pointer = desktop(guest)
         marker = len(guest.log())
         expected = "M1413_AUDIO_NO_CONTROLLER_PASS" if args.without_controller else "M1413_AUDIO_CALLER_PASS"
-        assert expected in task(guest, pointer, 12100)
+        require(expected in task(guest, pointer, 12100), 'expected in task(guest, pointer, 12100)')
         log = guest.log()[marker:]
-        assert log.count("M74_AUDIO_HDA_PLAYING") == (0 if args.without_controller else 2), log
-        assert log.count("M74_AUDIO_FINISHED") == (0 if args.without_controller else 1), log
-        assert ui.memory(guest, ui.symbol("owner74", 8, True)[0], 8) == bytes(8)
+        require(log.count("M74_AUDIO_HDA_PLAYING") == (0 if args.without_controller else 2), log)
+        require(log.count("M74_AUDIO_FINISHED") == (0 if args.without_controller else 1), log)
+        require(ui.memory(guest, ui.symbol("owner74", 8, True)[0], 8) == bytes(8), 'ui.memory(guest, ui.symbol("owner74", 8, True)[0], 8) == bytes(8)')
         state = ui.memory(guest, ui.symbol("info74", installed=True)[0], 64)
-        assert struct.unpack_from("<Q", state, 40)[0] == 0
+        require(struct.unpack_from("<Q", state, 40)[0] == 0, 'struct.unpack_from("<Q", state, 40)[0] == 0')
         (out / "serial.log").write_text(log, encoding="utf-8")
 
     if args.without_controller:
-        assert log.count("M74_AUDIO_START_FAILED stage=0x0000000000000001") == 2, log
+        require(log.count("M74_AUDIO_START_FAILED stage=0x0000000000000001") == 2, log)
         report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                       controller_present=False, device_error=1117, playback_attempts=2,
                       fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
@@ -105,15 +134,22 @@ def main():
         return
 
     raw = capture.read_bytes()
-    assert raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"
-    assert struct.unpack_from("<IHHIIHH", raw, 16) == (16, 1, 2, 48000, 192000, 4, 16)
+    require(raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data", 'raw[:4] == b"RIFF" and raw[8:16] == b"WAVEfmt " and raw[36:40] == b"data"')
+    require(struct.unpack_from("<IHHIIHH", raw, 16) == (16, 1, 2, 48000, 192000, 4, 16), 'struct.unpack_from("<IHHIIHH", raw, 16) == (16, 1, 2, 48000, 192000, 4, 16)')
     # The Windows QEMU WAV backend can leave both size fields unset.
-    assert struct.unpack_from("<I", raw, 4)[0] in (0, len(raw) - 8)
-    assert struct.unpack_from("<I", raw, 40)[0] in (0, len(raw) - 44)
-    stereo = struct.iter_unpack("<hh", raw[44:])
+    require(struct.unpack_from("<I", raw, 4)[0] in (0, len(raw) - 8), 'struct.unpack_from("<I", raw, 4)[0] in (0, len(raw) - 8)')
+    require(struct.unpack_from("<I", raw, 40)[0] in (0, len(raw) - 44), 'struct.unpack_from("<I", raw, 40)[0] in (0, len(raw) - 44)')
+    stereo = list(struct.iter_unpack("<hh", raw[44:]))
     matches = sum(abs(left) > 500 and abs(right - 2 * left) <= 8 for left, right in stereo)
-    assert matches >= 12000, matches
+    require(matches >= 12000, matches)
+    if pattern is not None:
+        require(captured_pattern(stereo, pattern, 48), "HDA capture lacks the seeded stereo sequence")
+        require(not captured_pattern(stereo, bytes(1 - bit for bit in pattern), 48),
+                "HDA capture incorrectly matches the inverted stereo sequence")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
+                  seed=args.seed, seeded_pattern_observed=pattern is not None,
+                  inverted_pattern_rejected=pattern is not None,
+                  input_sha256=hashlib.sha256(sample.getvalue()).hexdigest(),
                   fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
                   output_sha256=hashlib.sha256(raw).hexdigest(),
                   valid_stereo_frames=matches, dma_bytes_after_process_exit=0)

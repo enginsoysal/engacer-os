@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "build_id": "71b73c66cad5cf7dfe7e5be8cd9584be",
+  "iso_sha256": "fcbf1e1dc97f0bf1cbeb09cc3b338dbcab69ac196672e8ff180f5019641be2be",
+  "seed": 1487319245,
+  "seeded_pattern_observed": true,
+  "inverted_pattern_rejected": true,
+  "input_sha256": "c3f21ac867a8c47f1b6923ebd7b7135a87b97797cf4de22ee468a048a62bdd43",
+  "fixture_sha256": "8940e31e1baa0a68ef70bf4cf87478c415b99341ef263a7fc6c7a0a037ec7137",
+  "output_sha256": "74e385199d3a7f9d7e9dec47c64f257ee780cb3879249f1e29090857106b07f0",
+  "valid_stereo_frames": 28800,
+  "dma_bytes_after_process_exit": 0,
+  "exact_pcm_substring_offset": 0,
+  "different_valid_stereo_waveform_rejected": true,
+  "no_controller_on_separate_build": {
+    "passed": true,
+    "build_id": "18d27ba62ea142cb78c3a0962a3d4a43",
+    "iso_sha256": "f401637e5deb68af2ab36ad1bf9496a5ae98b84e29c73996c11ed3435618f186",
+    "controller_present": false,
+    "device_error": 1117,
+    "playback_attempts": 2,
+    "fixture_sha256": "378decb5fec11a84081905c3e5a5b5f6235f0fa1c2e2fca297d68f9c4d21d8b2",
+    "dma_bytes_after_process_exit": 0
+  },
+  "observer_sha256": "4766c193cb0a33fdc07946c6e71936bcc578b58b285f20057476a69b8c046990",
+  "serial_sha256": "63bce83664d370b0aa32d5e61f8e3a11d166dfe0a6da8be168b69c92c29a686f",
+  "no_controller_serial_sha256": "38b84a769468a55a4b3a26c6b8c81432589ff657b154f80348c7bbe776e4ca81"
+}
