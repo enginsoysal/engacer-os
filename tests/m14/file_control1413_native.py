@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import secrets
 from pathlib import Path
 import sys
 import zipfile
@@ -38,8 +39,8 @@ if args.console_fix and not args.driver:
 revision = ("stage13buffer" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
             "stage13paint" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 revision = args.image_revision or revision
-wdm_input = 317 if revision in ("stage13audit", "stage13checked", "stage13mutex") else 20
-pending_input = 193 if revision in ("stage13audit", "stage13checked", "stage13mutex") else 5
+wdm_input = 1024 + secrets.randbelow((1 << 30) - 1024) if args.driver else None
+pending_input = 1024 + secrets.randbelow((1 << 30) - 1024) if args.driver else None
 amd64_addend = 0x37 if revision in ("stage13audit", "stage13checked", "stage13mutex") else 0x21
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -146,7 +147,9 @@ def main():
                    ("wdm-reference-hid" if args.reference_driver=="hidclass" else "wdm-reference-winusb") if args.reference_driver else
                    "wdm-driver" if args.driver else "file-control")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").unlink(missing_ok=True)
+    for artifact in ("results.json", "first-unresolved-import.txt",
+                     "wdm-driver-caller-output.txt", "wdm-driver-serial.log"):
+        (out / artifact).unlink(missing_ok=True)
     c.OUT = out
     fixture = build(out)
     driver = build_driver(out) if args.driver else None

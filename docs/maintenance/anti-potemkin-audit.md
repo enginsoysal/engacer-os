@@ -2452,3 +2452,18 @@ same acceptance criterion.
 Repository audit coverage remains 0 of 8 areas signed off. The M14
 roadmap still records 10 of 17 stages closed (59%).
 [Windows critical-region contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/critical-regions-and-guarded-regions)
+
+
+### Round 95 - fresh WDM inputs and evidence
+
+The WDM guest runner now chooses new buffered and pending request
+inputs for each run. The report records both. On the exact stage13mutex
+ISO from round 91, buffered input 998376865 returned 1996753731 and
+pending input 218939553 returned 218939590, with zero retained driver
+pages and the same original WinUSB rejection.
+
+The runner clears its previous WDM logs and import sidecar before
+building the fixture. A controlled early build failure left neither
+a stale WDM log nor a previous passing report and preserved an
+unrelated file. The M14 roadmap remains 10 of 17 stages closed (59%).
+[QEMU results](../../evidence/audit/stage13mutex-random-wdm.json)
