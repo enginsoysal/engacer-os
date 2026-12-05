@@ -21,39 +21,49 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--stage', type=int, required=True)
     stage = parser.parse_args().stage
-    assert 1 <= stage <= 15
+    if not (1 <= stage <= 15):
+        raise AssertionError('Stage must be between 1 and 15')
     prefix = f'm14stage{stage}'
     image = f'EngacerOS-M14STAGE{stage}'
     dist = ROOT / 'dist'
     manifests = [dist / f'{prefix}-{kind}-manifest.json' for kind in ('build', 'starter')]
     meta, starter = map(load, manifests)
     accepted = load(ROOT / f'evidence/M14/{stage}/acceptance-results.json')
-    assert accepted['passed'] and accepted['qualification'] == f'M14-STAGE{stage}-VM-v1'
-    assert accepted['build_id'] == meta['build_id'] == starter['build_id']
-    assert accepted['vmware_zip_sha256'] == starter['sha256']
+    if not (accepted['passed'] and accepted['qualification'] == f'M14-STAGE{stage}-VM-v1'):
+        raise AssertionError('Exact stage acceptance is missing')
+    if not (accepted['build_id'] == meta['build_id'] == starter['build_id']):
+        raise AssertionError('Build, starter and acceptance identities differ')
+    if not (accepted['vmware_zip_sha256'] == starter['sha256']):
+        raise AssertionError('Accepted VMware archive digest differs from its manifest')
     assets = [dist / name for name in meta['artifacts']]
     for path in assets:
-        assert sha(path) == meta['artifacts'][path.name]['sha256']
+        if not (sha(path) == meta['artifacts'][path.name]['sha256']):
+            raise AssertionError(f'Build asset digest differs: {path.name}')
     archive = dist / starter['archive']
-    assert sha(archive) == starter['sha256']
+    if not (sha(archive) == starter['sha256']):
+        raise AssertionError('Starter archive digest differs from its manifest')
     assets += [archive, *manifests]
     notice = dist / f'{image}-THIRD-PARTY-NOTICES.txt'
     with zipfile.ZipFile(archive) as source:
-        assert source.testzip() is None
+        if not (source.testzip() is None):
+            raise AssertionError('Starter ZIP failed integrity verification')
         notice.write_bytes(source.read('EngacerOS/THIRD-PARTY-NOTICES.txt'))
     assets.append(notice)
     for original, name in [('third_party/7zip/7z2606-src.tar.xz', '7z2606-src.tar.xz'), ('third_party/libmspack/COPYING.LIB', 'COPYING.LIB')]:
         path = dist / name
         shutil.copyfile(ROOT / original, path)
-        assert sha(path) == sha(ROOT / original)
+        if not (sha(path) == sha(ROOT / original)):
+            raise AssertionError(f'Copied license or source asset differs: {path.name}')
         assets.append(path)
-    assert len(assets) == len({p.name for p in assets}) == 19
+    if not (len(assets) == len({p.name for p in assets}) == 19):
+        raise AssertionError('Expected 19 distinct assets before checksums')
     checks = dist / f'M14STAGE{stage}-SHA256SUMS.txt'
     checks.write_bytes(''.join(sha(p) + '  ' + p.name + '\n' for p in sorted(assets)).encode())
     assets.append(checks)
     for path in assets:
         data = privacy_input(path.read_bytes())
-        assert b'C:\\Users\\' not in data and b'C:/Users/' not in data, path.name
+        if not (b'C:\\Users\\' not in data and b'C:/Users/' not in data):
+            raise AssertionError(path.name)
     result = dict(build_id=meta['build_id'], qualification=accepted['qualification'], assets=[dict(name=p.name, sha256=sha(p), size=p.stat().st_size) for p in sorted(assets)])
     out = ROOT / f'build/m14-native/stage{stage}'
     out.mkdir(parents=True, exist_ok=True)

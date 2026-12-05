@@ -16,6 +16,11 @@ from m8 import privacy_input
 spec=importlib.util.spec_from_file_location('starter11',ROOT/'tools/release/vmware_starter11.py')
 base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
 
+def require_release_check(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
 def current_notices14():
     """Current source notices do not depend on retaining an old release ZIP."""
     text=('Engacer OS M14 third-party notices\n\n'
@@ -41,11 +46,13 @@ def main():
         if len(revision)>16 or not re.fullmatch(stage_revision+r'[a-z][a-z0-9]*',revision):
             parser.error('Choose an isolated revision of the selected M14 stage')
     else:
-        assert not (ROOT/f'evidence/M14/{args.stage}/publication-results.json').exists(),'Published media are immutable'
+        if not (not (ROOT/f'evidence/M14/{args.stage}/publication-results.json').exists()):
+            raise AssertionError('Published media are immutable')
     image=f'EngacerOS-M14{revision.upper()}'
     meta=json.loads((ROOT/f'dist/m14{revision}-build-manifest.json').read_text(encoding='utf-8'))
-    assert meta['qualification_scope']==f'M14-{revision.upper()}-VM-v1'
-    iso=ROOT/'dist'/(image+'.iso');assert hashlib.sha256(iso.read_bytes()).hexdigest()==meta['artifacts'][iso.name]['sha256']
+    if not (meta['qualification_scope']==f'M14-{revision.upper()}-VM-v1'):
+        raise AssertionError('Validation failed at vmware_starter14.py:47')
+    iso=ROOT/'dist'/(image+'.iso');require_release_check((hashlib.sha256(iso.read_bytes()).hexdigest()==meta['artifacts'][iso.name]['sha256']), 'Validation failed at vmware_starter14.py:48')
     folder=ROOT/f'build/m14-native/starter/{revision}'/uuid.uuid4().hex;folder.mkdir(parents=True)
     tool=Path('C:/Program Files/VMware/VMware Workstation/vmware-vdiskmanager.exe')
     subprocess.run([str(tool),'-c','-s','20GB','-a','ide','-t','0',str(folder/'EngacerOS.vmdk')],capture_output=True,check=True,timeout=60,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
@@ -62,12 +69,15 @@ def main():
     archive=ROOT/'dist'/(image+'-VMware.zip')
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as out:
         for file in sorted(folder.iterdir()):
-            data=privacy_input(file.read_bytes());assert b'C:\\Users\\' not in data and b'C:/Users/' not in data
+            data=privacy_input(file.read_bytes());require_release_check((b'C:\\Users\\' not in data and b'C:/Users/' not in data), 'Validation failed at vmware_starter14.py:65')
             out.write(file,'EngacerOS/'+file.name)
     with zipfile.ZipFile(archive) as check:
-        assert check.testzip() is None
-        assert check.read('EngacerOS/EngacerOS.vmx').decode()==base.configuration(image)
-        assert hashlib.sha256(check.read('EngacerOS/'+iso.name)).hexdigest()==meta['artifacts'][iso.name]['sha256']
+        if not (check.testzip() is None):
+            raise AssertionError('Validation failed at vmware_starter14.py:68')
+        if not (check.read('EngacerOS/EngacerOS.vmx').decode()==base.configuration(image)):
+            raise AssertionError('Validation failed at vmware_starter14.py:69')
+        if not (hashlib.sha256(check.read('EngacerOS/'+iso.name)).hexdigest()==meta['artifacts'][iso.name]['sha256']):
+            raise AssertionError('Validation failed at vmware_starter14.py:70')
     report=dict(passed=True,archive=archive.name,sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),size=archive.stat().st_size,image=image,build_id=meta['build_id'],members=[p.name for p in sorted(folder.iterdir())],disk='new growable 20-GiB SATA; not preinstalled',firmware='UEFI, Secure Boot off',boot_order_forced=False,all_shipped_devices_enabled=True)
     (ROOT/f'dist/m14{revision}-starter-manifest.json').write_bytes((json.dumps(report,indent=2)+'\n').encode())
     print(json.dumps(report,indent=2))
