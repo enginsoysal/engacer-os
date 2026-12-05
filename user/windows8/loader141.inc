@@ -122,6 +122,24 @@ static void MS driver_remove_wait1413(wdm1413_remove_lock *lock,void *tag,uint32
  if(wdm1413_remove_close(lock,1))return;
  while(__atomic_load_n(&lock->state,__ATOMIC_ACQUIRE)!=1)sys8(W8_SYS_SLEEP,1,0,0,0,0);
 }
+static void MS driver_fast_mutex_acquire1413(wdm1413_fast_mutex_state *lock){
+ uint64_t thread=tid142();
+ if(!lock||((uintptr_t)lock&7)||!thread||
+    sys8(W8_SYS_ACCESS,(uintptr_t)lock,sizeof(*lock),2,0,0))
+  fail8("Invalid private driver fast mutex.");
+ while(!wdm1413_fast_mutex_try(lock,thread)){
+  if(__atomic_load_n(&lock->owner,__ATOMIC_RELAXED)==thread)
+   fail8("Recursive private driver fast mutex acquisition.");
+  sys8(W8_SYS_SLEEP,1,0,0,0);
+ }
+}
+static void MS driver_fast_mutex_release1413(wdm1413_fast_mutex_state *lock){
+ uint64_t thread=tid142();
+ if(!lock||((uintptr_t)lock&7)||!thread||
+    sys8(W8_SYS_ACCESS,(uintptr_t)lock,sizeof(*lock),2,0,0)||
+    !wdm1413_fast_mutex_release(lock,thread))
+  fail8("Private driver fast mutex released without ownership.");
+}
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal);
 static void *MS driver_routine_address1413(const wdm1413_unicode_string *source){
  if(!source||sys8(W8_SYS_ACCESS,(uintptr_t)source,sizeof(*source),1,0,0))return 0;
@@ -143,6 +161,8 @@ static void *MS driver_routine_address1413(const wdm1413_unicode_string *source)
 }
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(ordinal||!name||case8(dll,"ntoskrnl.exe"))return 0;
+ if(equal8(name,"ExAcquireFastMutexUnsafe"))return (void *)driver_fast_mutex_acquire1413;
+ if(equal8(name,"ExReleaseFastMutexUnsafe"))return (void *)driver_fast_mutex_release1413;
  if(equal8(name,"MmGetSystemRoutineAddress"))return (void *)driver_routine_address1413;
  if(equal8(name,"IoAcquireCancelSpinLock"))return (void *)driver_cancel_acquire1413;
  if(equal8(name,"IoReleaseCancelSpinLock"))return (void *)driver_cancel_release1413;

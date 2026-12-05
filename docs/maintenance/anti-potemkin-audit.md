@@ -2358,3 +2358,20 @@ Reproduce with native1.py on stage13wdm, then file_control1413_native.py
 with and without --uas. This records the lifecycle correction and
 leaves original driver support open.
 [WDM and USB results](../../evidence/audit/stage13wdm-removal-and-usb.json)
+
+### Round 90 - private driver fast mutex synchronization
+
+Added ExAcquireFastMutexUnsafe and ExReleaseFastMutexUnsafe to the
+private x64 driver resolver. An atomic flag grants exclusive ownership,
+contending threads suspend in the existing wait path, and only the
+owner can release. Recursive use terminates with a diagnostic. The
+private interface has no foreign kernel APC or IRQL model. The regular
+ExAcquireFastMutex and ExReleaseFastMutex entry points remain absent.
+
+Four native host threads exercised the production atomic helpers for
+40,000 critical sections. The shared counter matched, no overlap
+was observed, and non-owner and repeated release were denied. The
+check loaded a DLL built with the pinned compiler from a temporary
+source including wdm1413.h. Guest verification is pending. The
+remaining WinUSB imports and framework behavior remain open.
+[Microsoft fast mutex contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/fast-mutexes-and-guarded-mutexes)

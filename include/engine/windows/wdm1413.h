@@ -103,6 +103,29 @@ typedef struct {
     uint64_t reserved_remove_event[3];
 } wdm1413_remove_lock;
 
+/* x64 FAST_MUTEX fields used by the private driver synchronization adapter. */
+typedef struct {
+    int32_t count;
+    uint32_t reserved_alignment;
+    uint64_t owner;
+} wdm1413_fast_mutex_state;
+
+static inline unsigned wdm1413_fast_mutex_try(wdm1413_fast_mutex_state *lock,uint64_t thread){
+    int32_t expected=1;
+    if(!__atomic_compare_exchange_n(&lock->count,&expected,0,0,__ATOMIC_ACQUIRE,__ATOMIC_RELAXED))
+        return 0;
+    __atomic_store_n(&lock->owner,thread,__ATOMIC_RELAXED);
+    return 1;
+}
+
+static inline unsigned wdm1413_fast_mutex_release(wdm1413_fast_mutex_state *lock,uint64_t thread){
+    if(__atomic_load_n(&lock->owner,__ATOMIC_RELAXED)!=thread||
+       __atomic_load_n(&lock->count,__ATOMIC_RELAXED)!=0)return 0;
+    __atomic_store_n(&lock->owner,0,__ATOMIC_RELAXED);
+    __atomic_store_n(&lock->count,1,__ATOMIC_RELEASE);
+    return 1;
+}
+
 /* An owner reference keeps the object alive until removal closes admission. */
 static inline void wdm1413_remove_init(wdm1413_remove_lock *lock){
     __atomic_store_n(&lock->state,UINT64_C(1)<<32,__ATOMIC_RELEASE);
