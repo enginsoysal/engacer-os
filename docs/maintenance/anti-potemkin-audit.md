@@ -1607,3 +1607,12 @@ existing pipe and file paths. Guest runtime verification is pending.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+The detached checkout of 6ad2024b built stage13crt, installed its ISO
+in QEMU, and booted twice from disk with installer media removed. The
+round 50 application probe still failed. The new exports disappeared
+from the import errors and further unsupported exports reached the
+24-error reporting cap. A controlled host test passed seven checks of
+the exact stream adapter. Actual redirected CRT I/O in the guest
+remains unverified.
+[Build, boot and application retest](../../evidence/audit/stage13crt-build-boot-and-retest.json)
