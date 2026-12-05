@@ -2225,3 +2225,26 @@ inspect the firmware variable store and memory map across a reset.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 84 - failed restart variables match the installed GPT
+
+Read the disposable OVMF vars.fd from round 83 after QEMU exited.
+The authenticated variable store contained thirteen BootE001
+records and thirteen BootNext records. In each series twelve
+records had state 0x3d and the last had state 0x3f. BootNext
+contained E001, and the active BootOrder began with E001 then E000.
+The E001 hard-drive node named GPT partition 2, starting at LBA
+10240 and covering 262144 sectors. Its unique GUID and bounds
+matched the installed disk's EFI partition exactly.
+
+Reproduce by reading the copied authenticated OVMF store after
+the round 83 run. Select BootOrder, BootNext and BootE001 records
+under the EFI global variable GUID, then decode the hard-drive node
+and compare it with the target GPT entry. This establishes that the
+write persisted and that a wrong partition GUID or range did not
+cause the observed failure. Why firmware continued to select E000
+remains open. No reset logic was changed in this round.
+[NVRAM and GPT readback](../../evidence/audit/stage13bootnext-nvram-readback.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
