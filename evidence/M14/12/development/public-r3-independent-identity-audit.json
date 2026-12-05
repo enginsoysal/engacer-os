@@ -1,0 +1,57 @@
+{
+  "release": "https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3",
+  "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4",
+  "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+  "downloaded_asset_sha256": {
+    "EngacerOS-M14STAGE12PRIVATE-VMware.zip": "58b55188f0ddaf339bac296ba0c87783a3643d4d75565b432c4e80cf3e6b7f05",
+    "EngacerOS-M14STAGE12PRIVATE.iso": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+    "m14stage12private-build-manifest.json": "8f1db5bd0c0d5dfb0d3326a5d260176690c8bbdd4f95c121f625533761ca063a",
+    "m14stage12private-starter-manifest.json": "0d80447feaae9927c6ff3514261bb893c712c593173413c48def0f4aeba616db",
+    "qemu-private-x86-candidate-boot.json": "e397a5ca875f6aa8391ceac1b57024e1e9f6daeaaa802e9405480ad8c65677de",
+    "qemu-private-x86-candidate-original-exe.json": "cb42bc79b8df4418a2698316ade42b3f969addab751803d8fc086bf2076c9904",
+    "qemu-private-x86-candidate-x64-dependencies.json": "99b8ba787ed382a2cc1987dfebc388bdbf127808605918faee4308bc9803cd7a",
+    "qemu-private-x86-candidate-x64-lifecycle.json": "684c18be391bed0fc22ee0783d4478adcc8c0f99607000947d45392726c04d6d",
+    "qemu-private-x86-msi-removal.json": "c7b96c48b3c8aa3d582c22e1eb21e3692131d0f3ea2b4186b45170ce7f740dd6",
+    "SHA256SUMS.txt": "4e807eec3716418c2a1dcc636a5d08b946966a67eed41692bb8d9cb3dbd5873d",
+    "vmware-private-x86-candidate-original-msi.json": "55ebea95966df9cc2fd673ed749994211ecdc350e62a9ff98af1e4c69a3b257f"
+  },
+  "manifest_source_blobs_checked": 876,
+  "embedded_iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+  "reports": {
+    "qemu-private-x86-candidate-boot.json": {
+      "passed": true,
+      "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+      "iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f"
+    },
+    "qemu-private-x86-candidate-original-exe.json": {
+      "passed": true,
+      "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+      "iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+      "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4"
+    },
+    "qemu-private-x86-candidate-x64-dependencies.json": {
+      "passed": true,
+      "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+      "iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+      "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4"
+    },
+    "qemu-private-x86-candidate-x64-lifecycle.json": {
+      "passed": true,
+      "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+      "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4"
+    },
+    "qemu-private-x86-msi-removal.json": {
+      "passed": true,
+      "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+      "iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+      "source_commit": "b6639ce6d8dc9c74f2a6d5e24f8e8db2d8f809f4"
+    },
+    "vmware-private-x86-candidate-original-msi.json": {
+      "passed": true,
+      "build_id": "10d64417e141d9d9dea69bd05e415aeb",
+      "iso_sha256": "d4d016425860d6cebda7d65351e4360b486160af4cae83cb05faff8e8da3f16f",
+      "starter_sha256": "58b55188f0ddaf339bac296ba0c87783a3643d4d75565b432c4e80cf3e6b7f05"
+    }
+  },
+  "scope": "Independent public byte and source identity verification. Report metadata was compared without re-executing all cited scenarios."
+}
