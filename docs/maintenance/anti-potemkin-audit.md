@@ -1533,3 +1533,17 @@ mode. Physical and full application acceptance remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 49 - Windows application task in VMware
+
+Stage 13 previously forced the boot-only harness path. Removing that
+CLI restriction while still requiring an isolated revision allowed
+the existing original MSI and file-manager window test to run against
+the exact round 48 starter. Guest input installed the bundled MSI and
+launched, moved and closed the application window. This checks one
+known bundled application and its window lifecycle. Previously unseen
+applications and broader GUI behavior remain open.
+[VMware original MSI evidence](../../evidence/audit/stage13stable-vmware-original-msi.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

@@ -75,8 +75,8 @@ def main():
         parser.error('Choose an implemented VMware stage')
     if args.boot_only and stage not in (12, 13):
         parser.error('--boot-only requires stage 12 or 13')
-    if stage == 13 and not (args.boot_only and args.image_revision):
-        parser.error('Stage 13 requires an isolated revision and --boot-only')
+    if stage == 13 and not args.image_revision:
+        parser.error('Stage 13 requires an isolated revision')
     stage_revision=f'stage{stage}'
     revision=args.image_revision or stage_revision
     if args.image_revision and (len(revision)>16 or not re.fullmatch(stage_revision+r'[a-z][a-z0-9]*',revision)):
