@@ -3,7 +3,17 @@
 
 typedef void *handle;
 typedef struct { handle process, thread; unsigned pid, tid; } process_info;
-__declspec(dllimport) int CreateProcessW(const wchar_t *, wchar_t *, void *, void *, int, unsigned, void *, const wchar_t *, void *, process_info *);
+typedef struct {
+    unsigned size;
+    wchar_t *reserved, *desktop, *title;
+    unsigned x, y, width, height, columns, rows, fill, flags;
+    uint16_t show, reserved_bytes;
+    void *reserved_data;
+    handle input, output, error;
+} startup_info;
+_Static_assert(sizeof(startup_info) == 104 && offsetof(startup_info, flags) == 60,
+               "Win64 STARTUPINFOW layout");
+__declspec(dllimport) int CreateProcessW(const wchar_t *, wchar_t *, void *, void *, int, unsigned, void *, const wchar_t *, startup_info *, process_info *);
 __declspec(dllimport) unsigned WaitForSingleObject(handle, unsigned);
 __declspec(dllimport) int GetExitCodeProcess(handle, unsigned *);
 __declspec(dllimport) int CloseHandle(handle);
@@ -20,6 +30,7 @@ __declspec(dllimport) handle GetStdHandle(int);
 
 #ifdef IO_CONTROL
 __declspec(dllimport) wchar_t *GetCommandLineW(void);
+__declspec(dllimport) unsigned GetFileType(handle);
 __declspec(dllimport) handle CreateFileW(const wchar_t *, unsigned, unsigned, void *, unsigned, unsigned, handle);
 
 static const wchar_t executable[] = L"C:\\Program Files\\7-Zip\\sqldiff-launcher.exe";
@@ -55,6 +66,8 @@ static void io_control(void) {
     for (unsigned i = 0; flag[i]; ++i) {
         if (*cursor++ != flag[i]) ExitProcess(0xc0002u);
     }
+    if (GetFileType(GetStdHandle(-11)) != 3 || GetFileType(GetStdHandle(-12)) != 3)
+        ExitProcess(0xc0003u);
     unsigned hashes[2];
     for (unsigned file = 0; file < 2; ++file) {
         while (*cursor == ' ') ++cursor;
@@ -91,7 +104,7 @@ void entry(void) {
 #ifdef IO_CONTROL
     io_control();
 #endif
-    uint64_t startup[13] = {104};
+    startup_info startup = {.size = sizeof(startup)};
     process_info child = {0};
     unsigned inherit = 0;
 #ifdef CAPTURE_PIPE
@@ -99,13 +112,13 @@ void entry(void) {
     handle reader, writer;
     if (!CreatePipe(&reader, &writer, &security, 4096) || !SetHandleInformation(reader, 1, 0))
         ExitProcess(0x50000u | GetLastError());
-    startup[7] = 0x100u;
-    startup[10] = (uint64_t)(uintptr_t)GetStdHandle(-10);
-    startup[11] = (uint64_t)(uintptr_t)writer;
-    startup[12] = (uint64_t)(uintptr_t)writer;
+    startup.flags = 0x100u;
+    startup.input = GetStdHandle(-10);
+    startup.output = writer;
+    startup.error = writer;
     inherit = 1;
 #endif
-    if (!CreateProcessW(image, command, 0, 0, inherit, 0, 0, 0, startup, &child))
+    if (!CreateProcessW(image, command, 0, 0, inherit, 0, 0, 0, &startup, &child))
         ExitProcess(0x10000u | GetLastError());
 #ifdef CAPTURE_PIPE
     if (!CloseHandle(writer)) ExitProcess(0x60000u | GetLastError());

@@ -44,7 +44,7 @@ def launcher(work):
     if args.capture_pipe:
         exports += ("CreatePipe", "SetHandleInformation", "ReadFile", "WriteFile", "GetStdHandle")
     if args.io_control:
-        exports += ("CreateFileW", "GetCommandLineW")
+        exports += ("CreateFileW", "GetCommandLineW", "GetFileType")
     provider.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(exports) + "\n", encoding="ascii")
     library_path = work / "kernel32.lib"
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(provider),
