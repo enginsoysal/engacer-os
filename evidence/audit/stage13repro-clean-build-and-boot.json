@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "baseline_commit_refused": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "font_only_fix_refused_during_link": "4777ad64a411702efee989b234ac305baeea8b00",
+  "fixed_source_commit": "5d9b82c951f9c60d3a7a37363beefa16e6ba9f61",
+  "isolated_detached_git_checkout": true,
+  "build_directory_is_ordinary_not_junction": true,
+  "compiled_inputs_verified": 891,
+  "artifacts_verified": 13,
+  "manifest_sha256": "e6342ec995e030cca72dc1a101da5a0c4f43f2b52026be4bc405b29f5bb94129",
+  "font_header_sha256": "7f0d694a71a0713629fe3b3cbb3a8ce39bfaaa528cf86c5f5bc1ab2d6d8d34bb",
+  "iso_sha256": "0aedc6545de1d9cc754bbfc999ff56148915de30bead8998785dd7d04f03363f",
+  "qemu": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.13",
+    "build_id": "816d804c2d30e3bac3043354c2daaceb",
+    "iso_sha256": "0aedc6545de1d9cc754bbfc999ff56148915de30bead8998785dd7d04f03363f",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "c3ec1c3b4b494c27bf526354b6ec43d1",
+    "checks": [
+      "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent installer-media-free startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17567,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  },
+  "qemu_logs_sha256": {
+    "install.log": "82ae949aaefc32549fbdd747706a3baaaceb54257f1d4fecc4501de0621f47b7",
+    "disk-only-1.log": "97bfdda18a2a5a2895e80560d423e4143ba2ad78eedc3033d260e9c435813432",
+    "disk-only-2.log": "d7a608adb22a132c644efea59ff3889a0803d33254dba1579f8c6ab945203933"
+  }
+}

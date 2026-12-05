@@ -1431,3 +1431,40 @@ evidence](../../evidence/audit/stage13audit-exact-usb-bios-boot.json)
 Virtual USB and BIOS qualification leaves the Dell Precision 7520's
 firmware, USB stick and display behavior open. Audit coverage remains
 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 43 — clean checkout build failure and repair
+
+A detached checkout of the Round 33 source commit failed on Windows
+after provisioning dependencies. Its ordinary `build/m14-native`
+directory selected the minimal raster profile instead of M14's
+validated font atlas. The original workspace silently relied on
+a junction whose resolved directory name was `m14`. This was a
+high-severity clean-build defect. Correcting raster selection made
+compilation proceed to a second failure at link time. Installer
+bundle generation used the same directory-name assumption and
+omitted app catalog and notice symbols.
+
+Both generators now take the logical build profile. M13 and M14
+raster output from arbitrarily named directories matched the
+reviewed raster-lock hashes. The corresponding bundle source matched
+the output generated using the old directory names as well.
+
+At commit `5d9b82c9`, a clean detached checkout with a regular build
+directory produced the `stage13repro` ISO. Independently verified all
+891 build inputs against Git and all 13 produced artifacts against
+their recorded size and digest. The new image installed in QEMU and
+booted from the installed disk twice with media detached.
+
+On Windows use a short checkout path or Git's `core.longpaths=true`
+to materialize deep historical evidence paths. Use the existing
+pinned build toolchain and Python dependencies. Build `stage13repro`
+with `tools/build/m6.py` and `distros/engacer-desktop-m14-stage13.json`,
+then run `py -3.10 -O tests/m14/native1.py --stage 13
+--image-revision stage13repro --profile compact`.
+[Clean build and native boot evidence](../../evidence/audit/stage13repro-clean-build-and-boot.json)
+
+The fixed build is a new revision. Full feature and hardware
+acceptance, and byte-identical repeat builds of that revision, remain
+open. Audit coverage remains 0 of 8 areas signed off, and the M14
+roadmap remains 10 of 17 (59%).
