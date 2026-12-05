@@ -2273,3 +2273,35 @@ physical device qualification remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 86 - actual Windows driver imports and M14.13 acceptance
+
+Extracted current AMD64 imports from four Windows system drivers with
+the llvm-readobj adjacent to pinned Clang. Compare each import by
+provider and symbol against driver_import1413 in
+user/windows8/loader141.inc:144. The static match counts do not measure
+ABI correctness or vendor driver compatibility. The unresolved counts
+establish that these four binaries cannot reach DriverEntry through
+the current resolver. No driver binary was loaded in this check.
+
+| Driver | Matched | Unresolved |
+| --- | ---: | ---: |
+| usbaudio2.sys | 7 | 63 |
+| winusb.sys | 3 | 53 |
+| hidclass.sys | 12 | 149 |
+| stornvme.sys | 0 | 25 |
+
+[Per-symbol results and original file hashes](../../evidence/audit/m14-13-original-driver-import-coverage.json)
+
+| Current acceptance criterion | Established evidence | Open work |
+| --- | --- | --- |
+| Original callers perform real device work | Synthetic native device and WDM workflows, original 7-Zip and SQLite application paths | Original device callers and original privileged driver contracts |
+| Two owned apps remain independent through lifecycle changes | VirGL and IPPS tests through app removal and reboot | Update and fault coverage for supported device profiles, with original callers |
+| Reset, fault and stale-handle behavior | Native USB detach, WGL invalid handle, WDM cancellation and mocked generation guard mutation | Live old-generation device client across reinstall, allocation failures and physical recovery |
+| Resource arbitration and reclamation | HDA exclusivity, simultaneous VirGL contexts and per-owner IPPS cleanup | Measure the remaining CPU, RAM, VRAM, DMA and latency cases on supported profiles |
+| Privileged and global driver contracts | Static resolver inventory above and isolated synthetic software-driver execution | WDF binding, USB/class contracts and Storport support with real driver and device lifecycle tests |
+| Release and physical qualification | Standard QEMU and VMware installation and enrolled 512 MiB QEMU Secure Boot | Exact final release matrix, standard OEM trust, physical Dell boot, source and website publication |
+
+No overall M14.13 percentage follows from these criteria. The M14
+roadmap still records 10 of 17 closed (59%). Repository audit coverage
+remains 0 of 8 areas signed off.
