@@ -32,5 +32,6 @@
     "22c9b678",
     "fb59a94c"
   ],
-  "passed": true
+  "passed": true,
+  "audit_correction": "The fixture placed STARTF_USESTDHANDLES at offset 56 instead of 60. This run does not verify output through an inherited pipe."
 }

@@ -509,8 +509,8 @@ the test can distinguish console handling from missing SQL output.
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
 
-The inherited-pipe test ran the unchanged vendor image and received
-an ordinary end-of-stream with no SQL bytes. Both the child and launcher
+The initial attempted pipe redirection ran the unchanged vendor image
+and received an ordinary end-of-stream with no SQL bytes. Both the child and launcher
 exited with code 0. The independent output oracle correctly failed the
 test and recorded the discrepancy. Redirecting the output alone does
 not resolve the compatibility gap. The next check isolates file reads
@@ -524,8 +524,10 @@ database paths through the same CreateProcess route. It read both
 complete files through Win32 CreateFileW and ReadFile. Their independently
 calculated FNV results matched the host: `22c9b678` and `fb59a94c`.
 The child wrote one result through stdout and the other through stderr.
-Both arrived at the parent through the inherited pipe. This confirms
-that the input bytes and inherited streams work for direct Win32 I/O.
+Both appeared in the job output. This confirms the input bytes and
+direct Win32 output. A later trace found that the fixture had placed
+the inherited-stream flag at the wrong offset, so this control did
+not prove pipe transport.
 The original sqldiff executable still produced no SQL, so the gap
 remains open in the original executable's runtime path. Reproduce the
 control with `py -3.10 tests/m14/original_sqldiff_audit.py --compare
@@ -559,6 +561,31 @@ mode and missing-argument diagnostic still need correction.
 [Native changeset result](../../evidence/audit/original-sqldiff-native-changeset.json)
 [Protected output-path attempt](../../evidence/audit/original-sqldiff-native-changeset-protected-path.json)
 [Vendor implementation and options](https://raw.githubusercontent.com/sqlite/sqlite/version-3.54.1/tool/sqldiff.c)
+
+Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
+progress remains 10 of 17 (59%).
+
+### SQLite pipe correction and console repair
+
+Diagnostic observation showed that the child received default output
+handles even in the requested pipe mode. The test had put
+`STARTF_USESTDHANDLES` at byte 56 instead of 60. The fixture now
+uses the actual Win64 layout and asserts its field offsets.
+On the unchanged development ISO, the correctly redirected
+original binary produced all 23 SQL statements. The result matched
+Windows and independently replaying the statements reconstructed
+the expected 64 rows. This corrects the earlier pipe conclusion.
+
+The diagnostic runtime also observed successful database reads
+followed by a console-path CreateFileW refusal with error 50.
+Microsoft's UCRT opens `CONOUT$` for console output. The compatibility
+runtime now opens a process-local output handle that uses the
+existing console writer and supports independent closure. The
+plain-console native comparison and stale-handle control are
+pending on the repaired ISO.
+
+[Verified inherited-pipe result](../../evidence/audit/original-sqldiff-native-pipe-verified.json)
+[CreateFileW console-device contract](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew#consoles)
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).

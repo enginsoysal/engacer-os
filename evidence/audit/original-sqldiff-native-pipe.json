@@ -31,5 +31,6 @@
   },
   "sql_lines": 0,
   "verified_replay": false,
-  "passed": false
+  "passed": false,
+  "audit_correction": "The fixture placed STARTF_USESTDHANDLES at offset 56 instead of 60. This run does not verify output through an inherited pipe."
 }
