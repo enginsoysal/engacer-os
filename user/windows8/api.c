@@ -218,10 +218,46 @@ static char *MS f_strchr(const char*s,int c){do{if((uint8_t)*s==(uint8_t)c)retur
 static char *MS f_strstr(const char*a,const char*b){unsigned n=len8(b);if(!n)return (char*)a;for(;*a;++a)if(len8(a)>=n&&!memcmp(a,b,n))return (char*)a;return 0;}
 static WCHAR *MS f_wcsstr(const WCHAR*a,const WCHAR*b){unsigned n=wlen8(b);if(!n)return (WCHAR*)a;for(;*a;++a)if(wlen8(a)>=n&&!memcmp(a,b,n*2))return (WCHAR*)a;return 0;}
 static crt_file8 *MS f___iob_func(void){return iob8;}
-static int MS f_fputc(int c,crt_file8*f){if(!f||f->file<1||f->file>2)return -1;char s[2]={(char)c,0};sys8(W8_SYS_OUTPUT,(uint64_t)s,1,0,0,0);return (uint8_t)c;}
-static int MS f_fputs(const char*s,crt_file8*f){if(!f||f->file<1||f->file>2)return -1;print8(s);return 0;}
-static int MS f_fflush(crt_file8*f){if(f&&(f<iob8||f>=iob8+3))return -1;return 0;}
-static int MS f_fgetc(crt_file8*f){(void)f;return -1;}
+static HANDLE MS f_GetStdHandle(int32_t kind);
+static int MS f_ReadFile(HANDLE h,void *out,unsigned size,unsigned *got,void *overlapped);
+static int MS f_WriteFile(HANDLE h,const void *in,unsigned size,unsigned *written,void *overlapped);
+static uint32_t MS f_GetLastError(void);
+
+enum { CRT_EOF8=0x10, CRT_ERROR8=0x20 };
+static int crt_write8(crt_file8 *stream,const void *bytes,unsigned size){
+ if(stream!=iob8+1&&stream!=iob8+2)return -1;
+ unsigned written=0;
+ HANDLE handle=f_GetStdHandle(stream==iob8+1?-11:-12);
+ if(f_WriteFile(handle,bytes,size,&written,0)&&written==size)return 0;
+ __atomic_fetch_or(&stream->flags,CRT_ERROR8,__ATOMIC_RELAXED);
+ return -1;
+}
+static int MS f_fputc(int c,crt_file8 *stream){
+ unsigned char byte=(unsigned char)c;
+ return crt_write8(stream,&byte,1)<0?-1:byte;
+}
+static int MS f_fputs(const char *text,crt_file8 *stream){
+ size_t size=strlen(text);
+ return size>UINT32_MAX?-1:crt_write8(stream,text,(unsigned)size);
+}
+static int MS f_fflush(crt_file8 *stream){
+ /* Standard streams are unbuffered here: writes have already reached the handle. */
+ return !stream||stream==iob8||stream==iob8+1||stream==iob8+2?0:-1;
+}
+static int MS f_fgetc(crt_file8 *stream){
+ if(stream!=iob8)return -1;
+ if(__atomic_load_n(&stream->flags,__ATOMIC_RELAXED)&CRT_EOF8)return -1;
+ unsigned char byte;
+ unsigned got=0;
+ if(f_ReadFile(f_GetStdHandle(-10),&byte,1,&got,0)){
+  if(got==1)return byte;
+ }else if(f_GetLastError()!=109){ /* ERROR_BROKEN_PIPE is end of input. */
+  __atomic_fetch_or(&stream->flags,CRT_ERROR8,__ATOMIC_RELAXED);
+  return -1;
+ }
+ __atomic_fetch_or(&stream->flags,CRT_EOF8,__ATOMIC_RELAXED);
+ return -1;
+}
 static int MS f__isatty(int fd){return fd>=0&&fd<3;}
 static int64_t MS f__get_osfhandle(int fd){return fd>=0&&fd<3?fd+1:-1;}
 static WCHAR *MS f_GetCommandLineW(void){return command8;}

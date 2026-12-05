@@ -1593,3 +1593,17 @@ supported. The prior unsupported-import result remains authoritative.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 52 - standard CRT streams use the existing handle I/O
+
+The shared standard-stream adapter now reads stdin through ReadFile
+and writes stdout and stderr through WriteFile. It distinguishes EOF
+from read errors internally, preserves byte values including NUL and
+0xff, and reports write failures. These streams are unbuffered, so
+fflush has no CRT buffer to drain. This change covers standard streams
+only. The existing Win32 console input path still returns no bytes;
+the change makes redirected standard input usable through the
+existing pipe and file paths. Guest runtime verification is pending.
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
