@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "build_id": "1c501029be84716e8122999f63c627e7",
+  "iso_sha256": "3baf6d846077f7b24936d6c1f2b0ca8719c4e37561b680217d20ab595a4cb6e0",
+  "invalid_input": {
+    "text": "2.1234567",
+    "error": 1
+  },
+  "after_equals": {
+    "text": "2.1234567",
+    "error": 1
+  },
+  "recovered": {
+    "text": "3.123456",
+    "error": 0
+  }
+}

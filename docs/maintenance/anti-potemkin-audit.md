@@ -199,3 +199,15 @@ The negative QEMU run on public M14.12 revision 3 reproduced the bug:
 the native app reported an error for 2.1234567, then displayed 3.123456
 and dropped the error after equals. That run correctly failed the new
 test. The fixed candidate is still building.
+
+The corrected development ISO installed in QEMU and passed two disk-only
+starts. On the installed guest, the same probe observed `2.1234567` with
+the error set both before and after equals. Backspace followed by equals
+produced `3.123456` and cleared the error. This verifies the Calculator
+repair on native QEMU. The broader desktop audit remains open.
+[Native evidence](../../evidence/audit/calculator-native-error-recovery.json)
+
+The next desktop check covers failed Calendar note loads. Calendar launches
+a new window from the tray, so the tray date selection does not replace an
+open window's draft. The note-loading path still needs a negative test for
+an unreadable or malformed note after switching from a valid note.
