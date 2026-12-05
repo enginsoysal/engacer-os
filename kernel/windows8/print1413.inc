@@ -5,6 +5,9 @@ static struct print_job1413 {
  unsigned bytes,job,submitted,remote,operation,cancelled;
  char uri[1024];
 } print_jobs1413[SPACES142];
+static struct {
+ uint16_t staged[128],submitted[128];
+} print_titles1413[SPACES142];
 static uint64_t printer_handle1413;
 static uint32_t printer_request1413;
 
@@ -19,6 +22,7 @@ static void clear_document1413(struct print_job1413 *job){
   job->pages[i]=0;
  }
  job->job=job->bytes=0;
+ memset(print_titles1413[active_space142].staged,0,sizeof(print_titles1413[0].staged));
 }
 
 static void release_printer1413(void){
@@ -27,6 +31,7 @@ static void release_printer1413(void){
  ipp1413_release(job->owner);
  clear_document1413(job);
  memset(job,0,sizeof(*job));
+ memset(print_titles1413+active_space142,0,sizeof(print_titles1413[0]));
 }
 
 static unsigned read_print1413(void *context,uint64_t offset,void *output,unsigned bytes){
@@ -65,7 +70,14 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
   job->operation=operation;
   return 0;
  }
- if(op!=W8_PRINT_WRITE1413&&(pointer||size))return -87;
+ if(op==W8_PRINT_METADATA1413){
+  if(!pointer||!size||size!=job->submitted||!job->remote)return -87;
+  w8_print_metadata1413 data={0};
+  memcpy(data.title,print_titles1413[active_space142].submitted,sizeof(data.title));
+  memcpy(data.queue,job->uri,sizeof(data.queue));
+  return user8(pointer,&data,sizeof(data),1)?-998:0;
+ }
+ if(op!=W8_PRINT_WRITE1413&&op!=W8_PRINT_START1413&&(pointer||size))return -87;
  if(op==W8_PRINT_CLOSE1413){release_printer1413();return 0;}
  if(op==W8_PRINT_ABORT1413){
   if(job->operation)job->cancelled=1;
@@ -76,6 +88,11 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
  }
  if(op==W8_PRINT_START1413){
   if(job->job||job->operation||job->cancelled)return -170;
+  uint16_t title[128]={0};
+  if(!pointer||!size||size>sizeof(title)||size%sizeof(title[0]))return -87;
+  if(user8(pointer,title,(unsigned)size,0))return -998;
+  if(title[size/sizeof(title[0])-1])return -87;
+  memcpy(print_titles1413[active_space142].staged,title,sizeof(title));
   return job->job=next_print_request1413();
  }
  if(op==W8_PRINT_RESULT1413){
@@ -88,7 +105,11 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
   job->operation=0;
   ipp1413_release(owner);
   if(operation==IPP1413_PRINT_JOB){
-   if(accepted&&reply.job_id){job->submitted=job->job;job->remote=reply.job_id;}
+   if(accepted&&reply.job_id){
+    job->submitted=job->job;job->remote=reply.job_id;
+    memcpy(print_titles1413[active_space142].submitted,print_titles1413[active_space142].staged,
+           sizeof(print_titles1413[0].submitted));
+   }
    clear_document1413(job);
    return accepted&&reply.job_id?0:-1117;
   }

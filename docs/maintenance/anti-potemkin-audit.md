@@ -1854,3 +1854,22 @@ and a short buffer using an actual owned printer endpoint.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 66 - retain and return local print job metadata
+
+The Windows spool adapter now copies the caller's UTF-16 title into
+the native job. The accepted title stays attached to the submitted
+job and is available only through the existing process-owned printer
+handle and job ID. GetJobW level 1 now reports the needed buffer
+length and returns the stored title, printer URI and RAW datatype
+with pointers inside the caller's buffer.
+
+The existing IPP and spool owner host suite passed, including owned
+metadata readback and refusal after deletion. The native job-control
+fixture now checks buffer sizing and two different titles. A clean
+build and endpoint run of the updated native fixture remain open.
+The title is retained locally. Sending it as IPP job-name and
+returning other available remote job metadata remain open.
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

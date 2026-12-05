@@ -18,8 +18,9 @@ static void copy8(char *out,const char *in,unsigned cap){
  unsigned i=0;while(i+1<cap&&in[i]){out[i]=in[i];++i;}out[i]=0;
 }
 static unsigned user8(uint64_t addr,void *out,unsigned bytes,unsigned write){
- if(!addr||write)return 1;
- memcpy(out,(const void *)(uintptr_t)addr,bytes);
+ if(!addr)return 1;
+ if(write)memcpy((void *)(uintptr_t)addr,out,bytes);
+ else memcpy(out,(const void *)(uintptr_t)addr,bytes);
  return 0;
 }
 static unsigned string8(uint64_t addr,char *out,unsigned cap){
@@ -52,11 +53,13 @@ void ipp1413_release(uint64_t owner){if(active_owner==owner)active_owner=0;}
 #include "../../kernel/windows8/print1413.inc"
 
 __declspec(dllexport) unsigned print_owner1413(void){
+ const uint16_t title[]={'A','u','d','i','t',0};
+ w8_print_metadata1413 metadata;
  const char uri[]="ipps://printer.test/ipp/print";
  input8.process_id=11;
  int64_t first=printer_call1413(W8_PRINT_OPEN1413,0,(uintptr_t)uri,0);
  if(first<=0)return 1;
- int64_t job=printer_call1413(W8_PRINT_START1413,first,0,0);
+ int64_t job=printer_call1413(W8_PRINT_START1413,first,(uintptr_t)title,sizeof(title));
  if(job<=0||printer_call1413(W8_PRINT_WRITE1413,first,(uintptr_t)"%PDF-",5)!=5||
     printer_call1413(W8_PRINT_END1413,first,0,0)||printer_call1413(W8_PRINT_RESULT1413,first,0,0)||
     allocated)return 2;
@@ -71,19 +74,22 @@ __declspec(dllexport) unsigned print_owner1413(void){
  release_printer1413();
  active_space142=0;
  input8.process_id=11;
+ if(printer_call1413(W8_PRINT_METADATA1413,first,(uintptr_t)&metadata,job)||
+    memcmp(metadata.title,title,sizeof(title))||memcmp(metadata.queue,uri,sizeof(uri)))return 12;
  if(printer_call1413(W8_PRINT_QUERY1413,first,0,job)||operation_seen!=IPP1413_GET_JOB_ATTRIBUTES||
     remote_seen!=71||printer_call1413(W8_PRINT_RESULT1413,first,0,0)!=9)return 6;
  if(printer_call1413(W8_PRINT_DELETE1413,first,0,job)||operation_seen!=IPP1413_CANCEL_JOB||
     remote_seen!=71||printer_call1413(W8_PRINT_RESULT1413,first,0,0))return 7;
- if(printer_call1413(W8_PRINT_QUERY1413,first,0,job)!=-87)return 8;
- if(printer_call1413(W8_PRINT_START1413,first,0,0)<=0||
+ if(printer_call1413(W8_PRINT_QUERY1413,first,0,job)!=-87||
+    printer_call1413(W8_PRINT_METADATA1413,first,(uintptr_t)&metadata,job)!=-87)return 8;
+ if(printer_call1413(W8_PRINT_START1413,first,(uintptr_t)title,sizeof(title))<=0||
     printer_call1413(W8_PRINT_WRITE1413,first,(uintptr_t)"%PDF-",5)!=5||
     printer_call1413(W8_PRINT_END1413,first,0,0))return 9;
  if(printer_call1413(W8_PRINT_ABORT1413,first,0,0)||active_owner||allocated||
-    printer_call1413(W8_PRINT_START1413,first,0,0)!=-170||
+    printer_call1413(W8_PRINT_START1413,first,(uintptr_t)title,sizeof(title))!=-170||
     printer_call1413(W8_PRINT_RESULT1413,first,0,0)!=-995||
     printer_call1413(W8_PRINT_RESULT1413,first,0,0)!=-87||
-    printer_call1413(W8_PRINT_START1413,first,0,0)<=0)return 10;
+    printer_call1413(W8_PRINT_START1413,first,(uintptr_t)title,sizeof(title))<=0)return 10;
  release_printer1413();
  return active_owner||allocated?11:0;
 }

@@ -36,6 +36,18 @@ static unsigned end_cancelled(void *printer){
 #ifdef PRINT1413_OBSERVE_SPOOL
 __declspec(dllimport) void Sleep(unsigned);
 #endif
+#ifdef PRINT1413_JOB_CONTROL
+static int job_text(const uint64_t *info,unsigned bytes,unsigned field,const uint16_t *expected){
+    uintptr_t begin=(uintptr_t)info+96,end=(uintptr_t)info+bytes,at=(uintptr_t)info[field];
+    if(at<begin||at>=end||at%2)return 0;
+    for(;at+2<=end;at+=2,++expected){
+        uint16_t actual=*(const uint16_t *)at;
+        if(actual!=*expected)return 0;
+        if(!actual)return 1;
+    }
+    return 0;
+}
+#endif
 void entry(void){
     H printer=0;
 #ifdef PRINT1413_SUBMIT
@@ -70,17 +82,19 @@ void entry(void){
     if(!EndDocPrinter(printer))ExitProcess(102);
 #ifdef PRINT1413_JOB_CONTROL
     unsigned needed=0;
-    uint64_t info[12];
-    if(GetJobW(printer,next,1,0,0,&needed)||needed!=sizeof(info)||GetLastError()!=122)ExitProcess(103);
+    uint64_t info[320];
+    if(GetJobW(printer,next,1,0,0,&needed)||needed<=96||needed>sizeof(info)||GetLastError()!=122)ExitProcess(103);
     if(!GetJobW(printer,next,1,info,sizeof(info),&needed)||info[0]!=next||
-       (uint32_t)info[7]!=0x1000)ExitProcess(104);
+       (uint32_t)info[7]!=0x1000||!job_text(info,needed,1,queue)||
+       !job_text(info,needed,4,doc.name)||!job_text(info,needed,5,L"RAW"))ExitProcess(104);
     if(!SetJobW(printer,next,0,0,5))ExitProcess(105);
     if(GetJobW(printer,next,1,info,sizeof(info),&needed)||GetLastError()!=87)ExitProcess(106);
-    unsigned last=StartDocPrinterW(printer,1,&doc);
+    const doc_info last_doc={L"Second M14.13 print probe",0,L"RAW"};
+    unsigned last=StartDocPrinterW(printer,1,&last_doc);
     if(!last||last==next||!WritePrinter(printer,sample1413,sizeof(sample1413),&written)||
        written!=sizeof(sample1413)||!EndDocPrinter(printer))ExitProcess(107);
     if(!GetJobW(printer,last,1,info,sizeof(info),&needed)||info[0]!=last||
-       (uint32_t)info[7]!=0x1080)ExitProcess(108);
+       (uint32_t)info[7]!=0x1080||!job_text(info,needed,4,last_doc.name))ExitProcess(108);
 #endif
 #elif defined(PRINT1413_OBSERVE_SPOOL)
     if(!WritePrinter(printer,sample1413,sizeof(sample1413),&written)||written!=sizeof(sample1413))ExitProcess(99);

@@ -32,7 +32,10 @@ static unsigned MS f_StartDocPrinterW(HANDLE printer,unsigned level,const print_
  if(level!=1||!doc||!doc->document){last8(87);return 0;}
  if(doc->output||!doc->datatype||doc->datatype[0]!='R'||doc->datatype[1]!='A'||
     doc->datatype[2]!='W'||doc->datatype[3]){last8(1804);return 0;}
- int64_t job=print_call1413(W8_PRINT_START1413,printer,0,0);
+ unsigned length=0;
+ while(length<128&&doc->document[length])++length;
+ if(length==128){last8(206);return 0;}
+ int64_t job=print_call1413(W8_PRINT_START1413,printer,doc->document,(length+1)*sizeof(WCHAR));
  return job<0?0:(unsigned)job;
 }
 static int MS f_WritePrinter(HANDLE printer,const void *buffer,unsigned bytes,unsigned *written){
@@ -63,8 +66,15 @@ typedef struct {
 
 static int MS f_GetJobW(HANDLE printer,unsigned id,unsigned level,void *output,unsigned size,unsigned *needed){
  if(!needed||level!=1||!id){last8(87);return 0;}
- *needed=sizeof(print_info1413);
- if(size<sizeof(print_info1413)||!output){last8(122);return 0;}
+ w8_print_metadata1413 data;
+ if(print_call1413(W8_PRINT_METADATA1413,printer,&data,id)<0)return 0;
+ WCHAR queue[1024];
+ if(utf8_to16(data.queue,queue,1024)<0){last8(1113);return 0;}
+ static const WCHAR raw[]={ 'R','A','W',0 };
+ unsigned queue_bytes=(wlen8(queue)+1)*sizeof(WCHAR);
+ unsigned title_bytes=(wlen8(data.title)+1)*sizeof(WCHAR);
+ *needed=sizeof(print_info1413)+queue_bytes+title_bytes+sizeof(raw);
+ if(size<*needed||!output){last8(122);return 0;}
  if(print_call1413(W8_PRINT_QUERY1413,printer,0,id)<0)return 0;
  int64_t state=wait_print1413(printer);
  if(state<0)return 0;
@@ -72,6 +82,15 @@ static int MS f_GetJobW(HANDLE printer,unsigned id,unsigned level,void *output,u
  static const unsigned flags[]={0x1000,1,16,2,256,2,128|0x1000};
  if(state<3||state>9){last8(1117);return 0;}
  print_info1413 info={0};
+ WCHAR *strings=(WCHAR *)((uint8_t *)output+sizeof(info));
+ info.printer=strings;
+ memcpy(strings,queue,queue_bytes);
+ strings+=queue_bytes/sizeof(WCHAR);
+ info.document=strings;
+ memcpy(strings,data.title,title_bytes);
+ strings+=title_bytes/sizeof(WCHAR);
+ info.datatype=strings;
+ memcpy(strings,raw,sizeof(raw));
  info.id=id;
  info.status=flags[state-3];
  memcpy(output,&info,sizeof(info));
