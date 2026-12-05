@@ -46,3 +46,22 @@ waiting for an idle CPU while a GPU client was running. That run supplies
 no passing end-to-end report. The observer now waits for consumed input
 edges during active GPU work. An already-running VM still uses the
 earlier observer, so its outcome will be recorded separately.
+
+## Round 2 — M14 release gate bypass
+
+The M14 build, VMware packaging, asset assembly and GitHub publication
+entry points used 47 Python assertions for release gates. The release
+readback check accepted a deliberately incorrect asset digest under
+optimization. Commit de2b4d34 makes these gates unconditional.
+
+A controlled 20-asset readback accepted the valid record in normal and
+optimized mode. The former implementation accepted the altered digest in
+optimized mode. The replacement rejected it in both modes. Actual
+optimized invocations of the builder, VMware starter and publication
+validator rejected already accepted M14.2 before creating output or
+publishing. No publication was attempted.
+
+Earlier release families still contain assertions in their publication
+paths. Those paths, complete public artifact readback, and the remaining
+test inventory are open. End-to-end audit coverage remains 0 of 8 areas.
+M14 roadmap progress remains 10 of 17 stages marked complete (59%).
