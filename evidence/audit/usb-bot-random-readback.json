@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "build_id": "bd84eda5e39eeeecd100452ff7661d47",
+  "iso_sha256": "bf500f4c375ad04e4367f65f10f2a73cf3b3daa098b530011487cbd54b5ec0de",
+  "transport": "BOT",
+  "in_flight_transfer_disconnected": true,
+  "released_dma_pages": 7,
+  "replacement_probed": true,
+  "backing_unchanged": true,
+  "replacement_file_sha256": "8b05dab0bcb436130cfa7a4cbfae369252b15708b89062a745bdc3dc0104e99f",
+  "random_payload_bytes": 3072,
+  "source_disk_sha256": "fbf955f8b3ea0e9d2aac938b0100774513d6ded00726600032101a90911e5f60",
+  "host_observed_disconnect_ms": 79.0
+}

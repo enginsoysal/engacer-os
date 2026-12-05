@@ -389,3 +389,28 @@ the milestone across the declared device profiles.
 Audit coverage remains 0 of 8 areas signed off. M14 roadmap progress
 remains 10 of 17 (59%).
 [Development evidence inventory](../../evidence/audit/m1413-local-evidence-inventory.json)
+
+All 64 relative local links in the M14.13 milestone resolve to tracked
+files in this checkout.
+
+## Round 15 — Native USB detach and random byte readback
+
+The older USB test used removable Python assertions for the baseline,
+in-flight deadline, DMA counts, and imported bytes. The strengthened
+test verifies the ISO hash and booted build explicitly. It generates
+3072 random bytes outside the guest and compares them with the data
+read from the stopped VM's filesystem after hot replacement.
+
+The installed QEMU BOT run passed under Python optimization. It
+observed the in-flight transfer, reclaimed exactly seven DMA pages,
+read the new device's data byte for byte, and preserved the backing
+image SHA-256. Reproduce with `py -3.10 -O
+tests/m14/usb_transfer_detach1413_native.py --image-revision
+stage13iso`. The UAS run with `--uas` is in progress. This round
+covers the declared virtual xHCI storage path. Physical devices,
+other controllers and full M14.13 acceptance remain open.
+
+[Native BOT audit evidence](../../evidence/audit/usb-bot-random-readback.json)
+
+Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
+progress remains 10 of 17 (59%).
