@@ -11,8 +11,10 @@ import sys
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--revision", choices=("stage13iso",), default="stage13iso")
-revision = parser.parse_args().revision
+parser.add_argument("--revision", choices=("stage13iso", "stage13fmt"), default="stage13iso")
+parser.add_argument("--probe", choices=("activation-context", "format-message"), default="activation-context")
+args = parser.parse_args()
+revision = args.revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -24,6 +26,8 @@ def build(work):
     tools = pinned_tools()
     exports = ("GetModuleHandleW", "GetStdHandle", "GetLastError", "SetLastError",
                "QueryActCtxW", "WriteFile", "ExitProcess")
+    if args.probe == "format-message":
+        exports += ("FormatMessageA", "FormatMessageW")
     definition = work / "kernel32.def"
     definition.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(exports) + "\n")
     imports = work / "kernel32.lib"
@@ -31,6 +35,7 @@ def build(work):
     obj = work / "probe.obj"
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
              "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
+             *(["-DFORMAT_MESSAGE_AUDIT"] if args.probe == "format-message" else []),
              "-c", ROOT / "tests/m14/actctx_query_audit.c", "-o", obj])
     exe = work / "probe.exe"
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/manifest:no",
@@ -39,7 +44,8 @@ def build(work):
 
 
 def rows(output):
-    return [tuple(map(int, row.split())) for row in re.findall(r"^ACTCTX_AUDIT ([0-9 ]+)$", output, re.M)]
+    prefix = "FORMAT" if args.probe == "format-message" else "ACTCTX"
+    return [tuple(map(int, row.split())) for row in re.findall(rf"^{prefix}_AUDIT ([0-9 ]+)$", output, re.M)]
 
 
 def main():
@@ -54,8 +60,15 @@ def main():
     exe = build(work)
     host_output = subprocess.check_output([exe], text=True, timeout=15)
     host = rows(host_output)
-    if len(host) != 5 or [row[:2] for row in host] != [(2, 64), (6, 0), (6, 1), (6, 64), (6, 256)]:
-        raise AssertionError(host)
+    if args.probe == "format-message":
+        summary = [row for row in host if row[1] == 0xffffffff]
+        if len(host) != 32 or [row[2:4] for row in summary] != [(128, 128)] * 2:
+            raise AssertionError(host)
+        columns = ["wide", "code", "length", "last_error", "text_hash", "untouched"]
+    else:
+        if [row[:2] for row in host] != [(2, 64), (6, 0), (6, 1), (6, 64), (6, 256)]:
+            raise AssertionError(host)
+        columns = ["info", "capacity", "success", "last_error", "used", "changed_bytes"]
 
     def launch(label):
         guest = ui.guest(work / label, disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
@@ -89,10 +102,10 @@ def main():
     passed = native == host
     report = dict(passed=passed, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),
-                  columns=["info", "capacity", "success", "last_error", "used", "changed_bytes"],
+                  columns=columns,
                   windows=host, native=native, output=output)
     result = json.dumps(report, indent=2)
-    (stage / "activation-context-audit.json").write_text(result + "\n", encoding="utf-8")
+    (stage / (args.probe + "-audit.json")).write_text(result + "\n", encoding="utf-8")
     print(result)
     if not passed:
         raise AssertionError(native)
