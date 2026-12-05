@@ -33,3 +33,10 @@ possible side effects. These are review candidates.
 Verification in progress: run the installed two-AppId VirGL and private
 service lifecycle suite under Python optimization. Audit coverage is still
 0 of 8 areas verified end to end.
+
+The follow-up syntax-tree inventory parsed 993 Python test files and found
+11,039 remaining assertions. It flagged 118 assertions in 34 files based on
+a shortlist of function names that may perform work. This narrower scan
+includes multiline expressions. Each candidate still needs review. The
+private-service scenario now checks the DLL is absent in the running guest
+before repair and hashes the restored bytes against the original MSI payload.
