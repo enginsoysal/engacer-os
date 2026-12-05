@@ -641,3 +641,20 @@ recorded development ISO is a separate check.
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
+
+### Repaired console output on the exact native image
+
+QEMU installed build `71b73c66cad5cf7dfe7e5be8cd9584be` and
+completed two disk-only starts. The same console-handle probe that
+failed on the old image opened two distinct handles. Each produced
+a visible write. Closing the first rejected a subsequent write
+through that handle and left the second handle and stdout usable.
+
+The unchanged original `sqldiff.exe` then compared the same two
+databases via the ordinary console, without redirection. All 23
+SQL statements matched Windows after line-ending normalization.
+Applying that SQL independently reproduced the target rows.
+The no-argument diagnostic remains a separate regression test.
+
+[Console and original binary retest](../../evidence/audit/console-output-handle-after.json)
+[Exact native installation and disk boots](../../evidence/audit/stage13con-qemu-install.json)
