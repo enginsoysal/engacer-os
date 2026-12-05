@@ -21,14 +21,15 @@ def header(folder,faces,glyphs,data,extras=None):
     text+='static const char font73_license[]={'+','.join(map(str,(folder/'OFL.txt').read_bytes()+b'\0'))+'};\n'
     return text
 
-def prepare(work):
+def prepare(work, *, profile=None):
+    profile = work.name if profile is None else profile
     folder=ROOT/'third_party/inter';provenance=json.loads((folder/'provenance.json').read_text(encoding='utf-8'))
     for name,digest in provenance['files'].items():
         if hashlib.sha256((folder/name).read_bytes()).hexdigest()!=digest:raise ValueError('Pinned Inter source changed: '+name)
     glyphs=[];data=bytearray();faces=[]
     for weight in (400,600):
         for size in SIZES:
-            if work.name in ('m12','m13','m14') and weight==600:
+            if profile in ('m12','m13','m14') and weight==600:
                 # M12 replaces legacy heading sizes; keep index slots, not unused masks.
                 faces.append(faces[0]);continue
             if (weight==400 and size>32) or (weight==600 and size==16):
@@ -45,7 +46,7 @@ def prepare(work):
                     while count<255 and at+count<len(raw) and raw[at+count]==raw[at]:count+=1
                     encoded.extend((count,raw[at]));at+=count
                 glyphs.append((len(data),len(encoded),w,h,x0,y0,round(font.getlength(char))));data.extend(encoded)
-    secondary=work.name in ('m11','m12','m13','m14')
+    secondary=profile in ('m11','m12','m13','m14')
     if secondary:
         # Original Inter, rasterized at actual 14/21/28 px for 100/150/200%.
         for size in (14,21,28):
@@ -61,7 +62,7 @@ def prepare(work):
                     while count<255 and at+count<len(raw) and raw[at+count]==raw[at]:count+=1
                     encoded.extend((count,raw[at]));at+=count
                 glyphs.append((len(data),len(encoded),w,h,x0,y0,round(font.getlength(char))));data.extend(encoded)
-    semantic=work.name in ('m12','m13','m14')
+    semantic=profile in ('m12','m13','m14')
     if semantic:
         # Section 21 and heading 28, independently rasterized at actual scales.
         for index,size in enumerate((21,32,42,28,42,56)):
@@ -88,7 +89,7 @@ def prepare(work):
     lock=json.loads(lock_path.read_text())
     if actual!=lock:raise ValueError('Rasterizer/output differs from reviewed lock: '+str(actual))
     packet_report=None
-    if work.name=='m14':
+    if profile=='m14':
         from font146 import repack
         glyphs,data,extras,packet_report=repack(folder,faces,glyphs,data)
         text=header(folder,faces,glyphs,data,extras)

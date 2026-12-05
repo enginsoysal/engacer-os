@@ -45,7 +45,8 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         sources.append(ROOT/'tools/build/distro.py')
     if m73:
         from font73 import prepare as prepare_font
-        prepare_font(BUILD)
+        font_profile='m14' if m14 else 'm13' if m13 else flavor
+        prepare_font(BUILD,profile=font_profile)
         sources.append(ROOT/'tools/build/font73.py')
         if m14:sources.append(ROOT/'tools/build/font146.py')
         sources.extend(p for p in (ROOT/'third_party/inter').iterdir() if p.is_file())
