@@ -2945,3 +2945,27 @@ Reproduce with native1.py --stage 13 --image-revision stage13missing
 stage13missing --driver --reference-driver winusb.
 M14 roadmap progress remains 10 of 17 (59%).
 [Installed missing-driver test](../../evidence/audit/stage13missing-native-wdm.json)
+
+
+### Round 119 - recoverable malformed driver headers
+
+The private loader now closes its file and returns invalid image
+format when its initial DOS, PE or optional-header checks or section
+table reads fail. The normal executable loader retains its fatal
+diagnostics. The clean stage13badpe image from af5e3453 installed
+at 128 MiB and completed two disk-only QEMU boots.
+
+The installed app requested three independent bad images. An invalid
+signature, a PE offset beyond EOF and a truncated optional header
+all returned STATUS_INVALID_IMAGE_FORMAT with the request input
+unchanged. The same caller then completed normal WDM work and
+continued after rejecting the original WinUSB import. The report
+identifies the three test inputs by SHA-256. Deeper malformed images,
+including invalid relocations and callback RVAs, remain outside this
+check. Original WinUSB still stops at KeLeaveCriticalRegion.
+
+Reproduce with native1.py --stage 13 --image-revision stage13badpe
+--profile compact, then file_control1413_native.py --image-revision
+stage13badpe --driver --reference-driver winusb.
+M14 roadmap progress remains 10 of 17 (59%).
+[Installed invalid-image regression](../../evidence/audit/stage13badpe-native-wdm.json)
