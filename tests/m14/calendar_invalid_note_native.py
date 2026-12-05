@@ -11,7 +11,7 @@ import sys
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--revision", choices=("stage13calc", "stage13calendar"), default="stage13calendar")
+parser.add_argument("--revision", choices=("stage13calc", "stage13calendar", "stage13iso"), default="stage13iso")
 revision = parser.parse_args().revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))

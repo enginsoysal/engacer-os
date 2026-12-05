@@ -9,8 +9,8 @@ import sys
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--revision", choices=("stage13calc", "stage13isolation", "stage13isolationmutation"),
-                    default="stage13isolation")
+parser.add_argument("--revision", choices=("stage13calc", "stage13iso", "stage13isomut"),
+                    default="stage13iso")
 args = parser.parse_args()
 revision = args.revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
@@ -54,7 +54,7 @@ def main():
         ("fault", 14), ("contained", 2), ("fault", 14), ("contained", 2),
         ("contained", 2), ("diagnostic", "M7_APP_ISOLATION_PASS"),
     ]
-    if revision == "stage13isolationmutation":
+    if revision == "stage13isomut":
         expected = [("fault", 3), ("contained", 2), ("diagnostic", "M7_APP_ISOLATION_FAILED")]
     report = dict(passed=events == expected, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   trace=trace, observed=events, expected=expected)
