@@ -215,6 +215,26 @@ static int usb_descriptors(void){
            !USBD_ParseConfigurationDescriptorEx(bytes,bytes,-1,1,8,6,98);
 }
 #endif
+#ifdef GUID_FIXTURE1413
+__declspec(dllimport) int32_t RtlGUIDFromString(const wdm1413_unicode_string *,void *);
+static int guid_from_string(void){
+    static const uint16_t text[]=L"{00112233-4455-6677-8899-aAbBcCdDeEfF}";
+    static const uint16_t invalid[]=L"{00112233-4455-6677-8899-aAbBcCdDeExF}";
+    static const uint8_t expected[]={0x33,0x22,0x11,0,0x55,0x44,0x77,0x66,
+                                     0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff};
+    uint8_t actual[16];
+    wdm1413_unicode_string guid={.length=sizeof(text)-2,.maximum_length=sizeof(text),
+                                  .buffer=(uintptr_t)text};
+    if(RtlGUIDFromString(&guid,actual))return 0;
+    for(unsigned i=0;i<sizeof(actual);++i)if(actual[i]!=expected[i])return 0;
+    guid.buffer=(uintptr_t)invalid;
+    if(RtlGUIDFromString(&guid,actual)!=(int32_t)0xc000000du)return 0;
+    for(unsigned i=0;i<sizeof(actual);++i)if(actual[i]!=expected[i])return 0;
+    guid.buffer=(uintptr_t)text;
+    guid.length-=2;
+    return RtlGUIDFromString(&guid,actual)==(int32_t)0xc000000du;
+}
+#endif
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
@@ -225,6 +245,9 @@ int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *regist
     if(!registry||driver->size!=sizeof(*driver)||!driver->device_object)return (int32_t)0xc000000du;
 #ifdef USB_DESCRIPTOR_FIXTURE1413
     if(!usb_descriptors())return (int32_t)0xc000000du;
+#endif
+#ifdef GUID_FIXTURE1413
+    if(!guid_from_string())return (int32_t)0xc000000du;
 #endif
     static const uint16_t text[]=L"A\u03a9Z";
     wdm1413_unicode_string source;

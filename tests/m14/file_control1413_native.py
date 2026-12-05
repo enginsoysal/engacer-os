@@ -22,7 +22,7 @@ parser.add_argument("--reference-hid", dest="reference_driver", action="store_co
                     help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd"),
+parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid"),
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
@@ -123,22 +123,26 @@ def build_driver(out, unsupported=False):
                "IoAllocateWorkItem\nIoFreeWorkItem\nIoQueueWorkItem\n"
                "IoAcquireCancelSpinLock\nIoReleaseCancelSpinLock\n"
                "MmGetSystemRoutineAddress\n")
-    if revision in ("stage13mutex", "stage13compare", "stage13usbd"):
+    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid"):
         exports += "ExAcquireFastMutexUnsafe\nExReleaseFastMutexUnsafe\n"
-    if revision in ("stage13compare", "stage13usbd"):
+    if revision in ("stage13compare", "stage13usbd", "stage13guid"):
         exports += "RtlCompareMemory\n"
+    if revision == "stage13guid":
+        exports += "RtlGUIDFromString\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(imports)])
     defines = ["-DUNSUPPORTED_DRIVER_IMPORT1413"] if unsupported else []
-    if revision in ("stage13mutex", "stage13compare", "stage13usbd"):
+    if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid"):
         defines.append("-DFAST_MUTEX_FIXTURE1413")
-    if revision in ("stage13compare", "stage13usbd"):
+    if revision in ("stage13compare", "stage13usbd", "stage13guid"):
         defines.append("-DCOMPARE_MEMORY_FIXTURE1413")
 
+    if revision == "stage13guid":
+        defines.append("-DGUID_FIXTURE1413")
     libraries = [imports]
-    if revision == "stage13usbd":
+    if revision in ("stage13usbd", "stage13guid"):
         defines.append("-DUSB_DESCRIPTOR_FIXTURE1413")
         usb_definition = out / "wdm-usbd.def"
         usb_imports = out / "wdm-usbd.lib"
@@ -326,12 +330,14 @@ def main():
                       cancelled_output_buffer_preserved=True,
                       registered_cancel_callback_taken_once=True,
                       successful_request_after_cancellation=True)
-        if revision in ("stage13mutex", "stage13compare", "stage13usbd"):
+        if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid"):
             report["fast_mutex_worker_observed_protected_phase"]=True
-        if revision in ("stage13compare", "stage13usbd"):
+        if revision in ("stage13compare", "stage13usbd", "stage13guid"):
             report["memory_comparison_prefix_cases"] = 34
-        if revision == "stage13usbd":
+        if revision in ("stage13usbd", "stage13guid"):
             report["usb_descriptor_parse_checks"] = 9
+        if revision == "stage13guid":
+            report["counted_guid_conversion_checks"] = 3
         if args.console_fix:
             report.update(console_ctrl_break_dispatched_on_worker_in_reverse_registration_order=True,
                           invalid_signal_and_unsupported_group_rejected=True,

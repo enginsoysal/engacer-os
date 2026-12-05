@@ -16,7 +16,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 audio_revisions = ("stage13job", "stage13device", "stage13fsctl", "stage13audit")
 gpu_revisions = ("stage13gpuab", "stage13fsctl", "stage13buffer", "stage13audit", "stage13retire")
 parser.add_argument("--image-revision", default="stage12final",
-                    choices=sorted({"stage12final", *audio_revisions, *gpu_revisions}))
+                    choices=sorted({"stage12final", "stage13guid", *audio_revisions, *gpu_revisions}))
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--audio", action="store_true", help="Verify both apps can output PCM through QEMU HDA")
 mode.add_argument("--gpu", action="store_true", help="Verify independent VirGL render targets")
