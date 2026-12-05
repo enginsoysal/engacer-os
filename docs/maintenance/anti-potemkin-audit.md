@@ -2743,3 +2743,29 @@ still require execution. These two imports cover descriptor lookup;
 original driver start and actual WinUSB transfer remain open.
 M14 roadmap progress remains 10 of 17 (59%).
 [USBD descriptor contracts](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/usbdlib/nf-usbdlib-usbd_parsedescriptors)
+
+
+### Round 110 - installed guest USBD and native USB regression
+
+The stage13usbd image from clean source d104ae5c installed in QEMU at
+128 MiB and passed two disk-only boots. The x64 private driver
+resolved both descriptor exports directly from usbd.sys and
+executed nine accepted and rejected lookup cases during DriverEntry.
+The original WinUSB driver still stopped before DriverEntry at
+KeLeaveCriticalRegion. The synthetic driver passed the prior
+buffered I/O, mutex and cancellation checks too.
+
+On the same image, hot detach during active BOT and UAS storage
+transfers reclaimed exactly seven and eight DMA pages respectively.
+Each replacement device imported a fresh random 3,072-byte payload,
+verified byte for byte after reboot, with both backing images
+unchanged.
+
+Reproduce with native1.py --stage 13 --image-revision stage13usbd
+--profile compact, then file_control1413_native.py --image-revision
+stage13usbd --driver --reference-driver winusb, and
+usb_transfer_detach1413_native.py --image-revision stage13usbd both
+with and without --uas. This records the descriptor and native USB
+paths. Original WinUSB transfers and physical-device qualification
+remain unverified. M14 roadmap progress remains 10 of 17 (59%).
+[Installed USBD and USB results](../../evidence/audit/stage13usbd-native-usb.json)
