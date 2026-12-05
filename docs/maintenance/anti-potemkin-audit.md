@@ -1376,3 +1376,32 @@ End-to-end IPPS remains independently qualified only on the separately
 configured development trust profile. Physical printing and broad
 application compatibility remain open. Audit coverage remains 0 of 8
 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
+
+
+## Round 41 — Secure Boot on the exact M14.13 development media
+
+Two disposable VMware UEFI VMs used the same ISO and blank starter
+disk. With Secure Boot disabled, the M14.13 kernel entered and the
+installer appeared. With it enabled, VMware firmware logged
+`SECUREBOOT: Unsigned.` and `SECUREBOOT: Image DENIED.` before the
+loader or kernel ran. The framebuffer fell through to EFI network
+boot. The host VM inventory was unchanged.
+
+Independent inspection extracted the x64 EFI program from the ISO's
+El Torito FAT image and from the USB IMG's GPT EFI partition. Both
+contained identical EFI program bytes. The PE certificate table
+address and size were both zero. This confirms the development
+artifacts are unsigned and fail this Secure Boot policy.
+
+To reproduce, extract two disposable copies of the Round 33 VMware
+starter and set `uefi.secureBoot.enabled` to `FALSE` and `TRUE`
+respectively in their VMX files. Use the same verified ISO bytes and
+new blank disks. Compare the firmware `vmware.log` and guest serial
+output. [Firmware and EFI inspection](../../evidence/audit/stage13audit-secure-boot-refusal.json) ·
+[Firmware screen](../../evidence/audit/stage13audit-secure-boot-refused.png)
+
+The historical owner-enrolled M4.5 Secure Boot qualification applies
+to its own signed artifacts. The current VMware result does not
+diagnose the Dell Precision 7520 black screen with Secure Boot off.
+Physical boot and a signed M14.13 release remain open. Audit coverage
+remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
