@@ -1757,6 +1757,27 @@ static void check_broker_pair(int persisted,int owns_apartment){
     if(owns_apartment)uninitialize();
 }
 
+static void check_progid_guid(void){
+    static const uint16_t key_name[]=u"Software\\Classes\\Engacer.Fixture.1\\CLSID";
+    static const uint16_t text[]=u"{00112233-4455-6677-8899-AABBCCDDEEFF}";
+    static const uint8_t expected[]={0x33,0x22,0x11,0,0x55,0x44,0x77,0x66,
+                                    0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff};
+    Handle ole=LoadLibraryA("ole32.dll"),advapi=LoadLibraryA("advapi32.dll"),key=0;
+    int (*resolve)(const uint16_t *,void *)=GetProcAddress(ole,"CLSIDFromProgID");
+    int (*create)(Handle,const uint16_t *,unsigned,void *,unsigned,unsigned,void *,Handle *,unsigned *)=
+        GetProcAddress(advapi,"RegCreateKeyExW");
+    int (*set)(Handle,const uint16_t *,unsigned,unsigned,const void *,unsigned)=
+        GetProcAddress(advapi,"RegSetValueExW");
+    int (*close)(Handle)=GetProcAddress(advapi,"RegCloseKey");
+    uint8_t actual[16];
+    if(!resolve||!create||!set||!close||create(0x80000001u,key_name,0,0,0,2,0,&key,0)||
+       set(key,u"",0,1,text,sizeof(text))||close(key)||resolve(u"Engacer.Fixture.1",actual))ExitProcess(381);
+    for(unsigned i=0;i<16;++i)if(actual[i]!=expected[i])ExitProcess(382);
+    static const char pass[]="M1411_PRIVATE_PROGID_GUID_PASS\n";
+    unsigned count=0;
+    if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&count,0)||count!=sizeof(pass)-1)ExitProcess(382);
+}
+
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -1820,16 +1841,7 @@ static void check_private_com(void){
     unsigned winrt_bytes=0;
     if(!WriteFile(GetStdHandle(-11),winrt_pass,sizeof(winrt_pass)-1,&winrt_bytes,0)||
        winrt_bytes!=sizeof(winrt_pass)-1)ExitProcess(430);
-    static const uint16_t progid_key[]=u"Software\\Classes\\Engacer.Fixture.1\\CLSID";
-    static const uint16_t class_string[]=u"{00112233-4455-6677-8899-AABBCCDDEEFF}";
-    static const uint8_t expected_clsid[]={0x33,0x22,0x11,0,0x55,0x44,0x77,0x66,
-                                          0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff};
-    int (*resolve_progid)(const uint16_t *,void *)=GetProcAddress(ole,"CLSIDFromProgID");
-    uint8_t resolved_clsid[16];
-    if(!resolve_progid||reg_create(0x80000001u,progid_key,0,0,0,2,0,&key,0)||
-       reg_set(key,u"",0,1,class_string,sizeof(class_string))||reg_close(key)||
-       resolve_progid(u"Engacer.Fixture.1",resolved_clsid))ExitProcess(381);
-    for(unsigned i=0;i<16;++i)if(resolved_clsid[i]!=expected_clsid[i])ExitProcess(382);
+    check_progid_guid();
     static const uint16_t typelib_key[]=u"Software\\Classes\\TypeLib\\{00000012-0000-0000-0000-000000000000}\\a.b\\0\\win64";
     Handle automation=LoadLibraryA("oleaut32.dll");
     int (*typelib)(const void *,uint16_t,uint16_t,unsigned,uint16_t **)=
@@ -2473,7 +2485,10 @@ void entry(void) {
     int service_mode=service_client_mode();
     if(service_mode){
         check_service_registration(service_mode-1);
-        if(service_mode<=2)check_broker_pair(service_mode==2,1);
+        if(service_mode<=2){
+            check_broker_pair(service_mode==2,1);
+            check_progid_guid();
+        }
         ExitProcess(0);
     }
     check_top_level_filter();

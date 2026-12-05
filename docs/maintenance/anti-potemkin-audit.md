@@ -2834,3 +2834,29 @@ before. A rebuilt guest driver import and COM regression remain
 pending. Original WinUSB execution remains open.
 M14 roadmap progress remains 10 of 17 (59%).
 [Windows RtlGUIDFromString contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlguidfromstring)
+
+
+### Round 114 - installed WDM and COM GUID verification
+
+The clean stage13guid ISO from c56f852a installed at 128 MiB and
+booted from disk twice. The native x64 test driver resolved
+RtlGUIDFromString via ntoskrnl and checked exact binary byte order,
+rejection of invalid digits with unchanged output and rejection of
+a truncated counted string. Previously verified USBD lookups and
+WDM request tests passed on the same image.
+
+The full two-app services and COM broker regression passed.
+Inspection showed that its existing broker marker did not exercise
+CLSIDFromProgID itself. The test fixture now runs that existing
+registry-to-GUID assertion in service clients too. A separate boot
+from a clone of the completed regression disk ran the new
+service-reopen.exe fixture for B and emitted the distinct
+M1411_PRIVATE_PROGID_GUID_PASS marker.
+
+Reproduce with native1.py --stage 13 --image-revision stage13guid
+--profile compact, file_control1413_native.py --image-revision
+stage13guid --driver --reference-driver winusb, and
+private_services1412_native.py --image-revision stage13guid.
+Original WinUSB still fails at KeLeaveCriticalRegion. M14
+roadmap progress remains 10 of 17 (59%).
+[Installed driver and COM results](../../evidence/audit/stage13guid-native-driver-and-com.json)
