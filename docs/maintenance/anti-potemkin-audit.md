@@ -2813,3 +2813,24 @@ events were simulated separately; no physical short-reply trace
 was collected. M14 roadmap progress remains 10 of 17 (59%).
 [Intel xHCI specification](https://www.intel.com/content/dam/www/public/us/en/documents/technical-specifications/extensible-host-controler-interface-usb-xhci.pdf#page=471)
 [QEMU USB results](../../evidence/audit/stage13usbctl-native-usb.json)
+
+
+### Round 113 - counted GUID conversion for private drivers
+
+Moved the existing COM GUID grammar into a shared bounded parser.
+The private driver resolver now exposes RtlGUIDFromString with
+counted UTF-16 input and guest read/write range checks. It converts
+the Microsoft mixed-endian binary layout and copies it to the caller
+after successful parsing.
+
+Compiled the exact wrapper and parser into a temporary DLL with
+simulated address checks. Compared 5,120 accepted and invalid inputs
+built from 1,024 random GUIDs against Windows ntdll, seed
+1247969695914088046. Status codes and successful bytes matched.
+For invalid inputs, Engacer leaves the output untouched, whereas
+the observed Windows implementation sometimes wrote a prefix before
+returning an error. The COM call uses the same canonical grammar as
+before. A rebuilt guest driver import and COM regression remain
+pending. Original WinUSB execution remains open.
+M14 roadmap progress remains 10 of 17 (59%).
+[Windows RtlGUIDFromString contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlguidfromstring)

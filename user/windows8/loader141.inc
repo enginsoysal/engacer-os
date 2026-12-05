@@ -3,6 +3,7 @@
 #include "module142.h"
 #ifdef ENGINE_M14
 #include <engine/windows/wdm1413.h>
+#include <engine/windows/guid.h>
 #include <engine/usb_descriptor.h>
 static unsigned driver_image1413,driver_active1413,driver_completed1413;
 static wdm1413_irp *driver_request1413;
@@ -166,6 +167,20 @@ static void *MS driver_routine_address1413(const wdm1413_unicode_string *source)
  if(!routine){print8("Unresolved driver routine: ");print8(symbol);print8("\n");}
  return routine;
 }
+static int32_t MS driver_guid_from_string1413(const wdm1413_unicode_string *source,void *destination){
+ const int32_t invalid=(int32_t)0xc000000du;
+ if(!source||!destination||
+    sys8(W8_SYS_ACCESS,(uintptr_t)source,sizeof(*source),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)destination,16,2,0,0))return invalid;
+ wdm1413_unicode_string text=*source;
+ const uint16_t *characters=(const uint16_t *)(uintptr_t)text.buffer;
+ if(!characters||text.length<76||(text.length&1)||text.length>text.maximum_length||
+    sys8(W8_SYS_ACCESS,text.buffer,text.length,1,0,0))return invalid;
+ uint8_t guid[16];
+ if((text.length>76&&characters[38])||!win_guid_parse(characters,38,guid))return invalid;
+ memcpy(destination,guid,sizeof(guid));
+ return 0;
+}
 static const uint8_t *driver_descriptor_start1413(const uint8_t *buffer,uint32_t total,const void *start){
  uintptr_t base=(uintptr_t)buffer,position=(uintptr_t)start;
  if(!buffer||total<2||position<base||position-base>=total||
@@ -225,6 +240,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
  if(equal8(name,"RtlCopyUnicodeString"))return (void *)driver_string_copy1413;
  if(equal8(name,"RtlCompareMemory"))return (void *)driver_compare_memory1413;
+ if(equal8(name,"RtlGUIDFromString"))return (void *)driver_guid_from_string1413;
  if(equal8(name,"IoInitializeRemoveLockEx"))return (void *)driver_remove_init1413;
  if(equal8(name,"IoAcquireRemoveLockEx"))return (void *)driver_remove_acquire1413;
  if(equal8(name,"IoReleaseRemoveLockEx"))return (void *)driver_remove_release1413;
