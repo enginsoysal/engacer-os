@@ -74,9 +74,9 @@ static unsigned document(void *context,uint64_t offset,void *out,unsigned bytes)
 }
 __declspec(dllexport) unsigned run_print1413(void){
  if(ipp1413_start(17,"ipps://printer.test/ipp/print",IPP1413_PRINT_JOB,7,0,
-                  "application/pdf",sizeof(pdf)-1,document,0))return 1;
+                  "application/pdf","Wire title",sizeof(pdf)-1,document,0))return 1;
  if(!ipp1413_start(18,"ipps://printer.test/ipp/print",IPP1413_PRINT_JOB,8,0,
-                   "application/pdf",sizeof(pdf)-1,document,0))return 2;
+                   "application/pdf","Wire title",sizeof(pdf)-1,document,0))return 2;
  ipp1413_cancel(18);
  if(ipp1413_status(17,0)!=IPP1413_RESOLVING||lease!=NET7_TRANSFER_PRINT)return 3;
  for(unsigned step=0;step<128&&ipp1413_status(17,0)<IPP1413_COMPLETE;++step)ipp1413_pump();
@@ -85,7 +85,7 @@ __declspec(dllexport) unsigned run_print1413(void){
  if(lease||connected||ipp1413_status(18,0)!=IPP1413_IDLE)return 5;
  ipp1413_release(17);
  if(!ipp1413_start(18,"ipp://printer.test/ipp/print",IPP1413_PRINT_JOB,8,0,
-                   "application/pdf",sizeof(pdf)-1,document,0)||lease)return 6;
+                   "application/pdf","Wire title",sizeof(pdf)-1,document,0)||lease)return 6;
  return ipp1413_status(17,0)!=IPP1413_IDLE||transfer_pages?7:0;
 }
 __declspec(dllexport) unsigned request_bytes1413(void){return sent;}

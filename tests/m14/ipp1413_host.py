@@ -46,6 +46,7 @@ def transport(out, tools):
     require(b"\r\nContent-Type: application/ipp\r\n" in prefix, 'HTTP content type is missing')
     require(b"\r\nContent-Length: " + str(len(payload)).encode() + b"\r\n" in prefix, 'HTTP content length does not match the payload')
     require(payload.startswith(struct.pack(">BBHI", 1, 1, 2, 7)), 'IPP Print-Job header differs')
+    require(attribute(0x42, b"job-name", b"Wire title") in payload, "Submitted job name differs")
     require(payload.endswith(b"\x03%PDF-1.4\nPrint test\n"), 'Submitted PDF bytes differ')
     print("PASS IPPS transport with short writes, fragmented reply and owner arbitration")
 
@@ -81,7 +82,7 @@ def main():
              "/export:ipp1413_request", "/export:ipp1413_response", "/out:" + str(dll), obj])
     lib = c.CDLL(str(dll))
     request = lib.ipp1413_request
-    request.argtypes = [c.c_void_p, c.c_uint, c.c_uint, c.c_uint32, c.c_char_p, c.c_uint32, c.c_char_p]
+    request.argtypes = [c.c_void_p, c.c_uint, c.c_uint, c.c_uint32, c.c_char_p, c.c_uint32, c.c_char_p, c.c_char_p]
     request.restype = c.c_uint
 
     class Reply(c.Structure):
@@ -99,20 +100,24 @@ def main():
     common = (b"\x01" + attribute(0x47, b"attributes-charset", b"utf-8")
               + attribute(0x48, b"attributes-natural-language", b"en"))
     prefix = common + attribute(0x45, b"printer-uri", uri)
-    for operation, job_id, mime, extra in (
-        (2, 0, format_name, attribute(0x49, b"document-format", format_name)),
-        (8, 41, None, attribute(0x21, b"job-id", struct.pack(">I", 41))),
-        (9, 41, None, attribute(0x21, b"job-id", struct.pack(">I", 41))),
+    title = "Afdruk \u20ac".encode()
+    for operation, job_id, mime, name, extra in (
+        (2, 0, format_name, title, attribute(0x42, b"job-name", title) + attribute(0x49, b"document-format", format_name)),
+        (8, 41, None, None, attribute(0x21, b"job-id", struct.pack(">I", 41))),
+        (9, 41, None, None, attribute(0x21, b"job-id", struct.pack(">I", 41))),
     ):
         expected = header(operation) + prefix + extra + b"\x03"
-        used = request(buf, len(expected), operation, request_id, uri, job_id, mime)
+        used = request(buf, len(expected), operation, request_id, uri, job_id, mime, name)
         require(used == len(expected) and buf.raw[:used] == expected, 'IPP request differs from the independent encoding')
         for capacity in range(used):
-            require(not request(buf, capacity, operation, request_id, uri, job_id, mime), 'IPP request accepted an undersized buffer')
-    require(not request(buf, len(buf), 2, request_id, b"http://printer.test", 0, format_name), 'Non-IPP printer URI was accepted')
-    require(not request(buf, len(buf), 2, 0, uri, 0, format_name), 'Zero IPP request ID was accepted')
-    require(not request(buf, len(buf), 2, request_id, uri, 0, b"application/pdf\r"), 'Control characters were accepted in the MIME value')
-    require(not request(buf, len(buf), 8, request_id, uri, 0, None), 'A job-control request omitted its job ID')
+            require(not request(buf, capacity, operation, request_id, uri, job_id, mime, name), 'IPP request accepted an undersized buffer')
+    require(not request(buf, len(buf), 2, request_id, b"http://printer.test", 0, format_name, None), 'Non-IPP printer URI was accepted')
+    require(not request(buf, len(buf), 2, 0, uri, 0, format_name, None), 'Zero IPP request ID was accepted')
+    require(not request(buf, len(buf), 2, request_id, uri, 0, b"application/pdf\r", None), 'Control characters were accepted in the MIME value')
+    require(not request(buf, len(buf), 8, request_id, uri, 0, None, None), 'A job-control request omitted its job ID')
+
+    require(not request(buf, len(buf), 2, request_id, uri, 0, format_name, b"x" * 256), "Oversized job name was accepted")
+    require(not request(buf, len(buf), 8, request_id, uri, 41, None, title), "Job query accepted a print-only name")
 
     accepted = (header(0) + common + b"\x02"
                 + attribute(0x21, b"job-id", struct.pack(">I", 41))

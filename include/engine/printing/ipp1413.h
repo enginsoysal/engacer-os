@@ -16,7 +16,7 @@ typedef struct {
 
 /* Returns the encoded prefix length. Append document bytes only for Print-Job. */
 unsigned ipp1413_request(uint8_t *out,unsigned capacity,unsigned operation,uint32_t request_id,
-                         const char *printer,uint32_t job_id,const char *format);
+                         const char *printer,uint32_t job_id,const char *format,const char *job_name);
 /* Reads a complete IPP response body, independently of HTTP status. */
 unsigned ipp1413_response(const uint8_t *data,unsigned length,uint32_t request_id,ipp1413_reply *reply);
 

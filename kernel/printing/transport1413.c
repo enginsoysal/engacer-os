@@ -49,7 +49,7 @@ static void header_number(uint64_t number){
 }
 
 static unsigned prepare(const char *printer,unsigned operation,uint32_t request_id,
-                        uint32_t job_id,const char *format,uint64_t document_bytes){
+                        uint32_t job_id,const char *format,const char *job_name,uint64_t document_bytes){
     static const char scheme[]="ipps://";
     char url[1026]="https://";
     unsigned size=0;
@@ -62,7 +62,7 @@ static unsigned prepare(const char *printer,unsigned operation,uint32_t request_
     for(unsigned n=7;n<size&&printer[n]!='/'&&printer[n]!='?';++n)port_explicit|=printer[n]==':';
     if(!port_explicit)transfer.url.port=631;
     transfer.prefix_bytes=ipp1413_request(transfer.prefix,sizeof(transfer.prefix),
-                                          operation,request_id,printer,job_id,format);
+                                          operation,request_id,printer,job_id,format,job_name);
     if(!transfer.prefix_bytes)return 1;
     /* The bounded original URI limits the combined host, path and headers. */
     header_text("POST ");
@@ -78,7 +78,7 @@ static unsigned prepare(const char *printer,unsigned operation,uint32_t request_
 }
 
 unsigned ipp1413_start(uint64_t owner,const char *printer,unsigned operation,uint32_t request_id,
-                       uint32_t job_id,const char *format,uint64_t document_bytes,
+                       uint32_t job_id,const char *format,const char *job_name,uint64_t document_bytes,
                        ipp1413_read_document read_document,void *context){
     if(!owner||!printer||active()||(current_transfer&&transfer.owner!=owner))return 1;
     if(operation==IPP1413_PRINT_JOB?(!read_document||!document_bytes||document_bytes>64u*1024*1024)
@@ -93,7 +93,7 @@ unsigned ipp1413_start(uint64_t owner,const char *printer,unsigned operation,uin
     }
     memset(&transfer,0,sizeof(transfer));
     transfer.owner=owner;
-    unsigned invalid=prepare(printer,operation,request_id,job_id,format,document_bytes);
+    unsigned invalid=prepare(printer,operation,request_id,job_id,format,job_name,document_bytes);
     if(!invalid)transfer.address=tls1413_print_address(transfer.url.host);
     if(invalid||(!transfer.address&&net7_resolve(transfer.url.host))){
         finish(IPP1413_FAILED);

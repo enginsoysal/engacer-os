@@ -66,7 +66,7 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
   if(pointer||!size||size!=job->submitted||!job->remote)return -87;
   if(job->operation||job->cancelled)return -170;
   unsigned operation=op==W8_PRINT_QUERY1413?IPP1413_GET_JOB_ATTRIBUTES:IPP1413_CANCEL_JOB;
-  if(ipp1413_start(owner,job->uri,operation,next_print_request1413(),job->remote,0,0,0,0))return -1117;
+  if(ipp1413_start(owner,job->uri,operation,next_print_request1413(),job->remote,0,0,0,0,0))return -1117;
   job->operation=operation;
   return 0;
  }
@@ -139,7 +139,17 @@ static int64_t printer_call1413(uint64_t op,uint64_t handle,uint64_t pointer,uin
  if(op==W8_PRINT_END1413){
   if(state!=IPP1413_IDLE)return -170;
   if(job->bytes<5||memcmp((const void *)(uintptr_t)job->pages[0],"%PDF-",5))return -1804;
-  if(ipp1413_start(owner,job->uri,IPP1413_PRINT_JOB,job->job,0,"application/pdf",
+  const uint16_t *title=print_titles1413[active_space142].staged;
+  unsigned units=0,at=0,used=0;
+  char name[256];
+  while(title[units])++units;
+  while(at<units){
+   uint32_t codepoint;
+   if(!decode_utf16_143(title,units,&at,&codepoint)||
+      !encode_utf8_143(codepoint,name,sizeof(name)-1,&used))return -1113;
+  }
+  name[used]=0;
+  if(ipp1413_start(owner,job->uri,IPP1413_PRINT_JOB,job->job,0,"application/pdf",name,
                    job->bytes,read_print1413,job))return -1117;
   job->operation=IPP1413_PRINT_JOB;
   return 0;

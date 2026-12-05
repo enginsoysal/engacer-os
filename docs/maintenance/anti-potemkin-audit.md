@@ -1873,3 +1873,20 @@ returning other available remote job metadata remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 67 - encode the real print title on the IPP wire
+
+Print-Job now converts the owned UTF-16 title into bounded UTF-8 and
+adds it as the IPP job-name operation attribute. Get-Job-Attributes
+and Cancel-Job omit this field. The independent IPP byte oracle
+checked a non-ASCII title and every shorter output capacity. The
+transport test observed the exact name attribute in its HTTP body,
+and the spool owner test verified the caller's title at submission.
+The host suite also rejects overlong names and names on job queries.
+
+Reproduce with py -3.10 -O tests/m14/ipp1413_host.py using the pinned
+toolchain. The updated guest job-control test and real loopback IPPS
+capture against a new build remain open.
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

@@ -34,7 +34,7 @@ static unsigned attribute(ipp_writer *writer,uint8_t tag,const char *name,
 }
 
 unsigned ipp1413_request(uint8_t *out,unsigned capacity,unsigned operation,uint32_t request_id,
-                         const char *printer,uint32_t job_id,const char *format){
+                         const char *printer,uint32_t job_id,const char *format,const char *job_name){
     unsigned uri_size=text_length(printer,1023);
     unsigned print=operation==IPP1413_PRINT_JOB;
     if(!out||capacity<10||!request_id||request_id>0x7fffffffu||uri_size<7)return 0;
@@ -42,7 +42,7 @@ unsigned ipp1413_request(uint8_t *out,unsigned capacity,unsigned operation,uint3
     unsigned scheme=printer[3]=='s'?4:3;
     if(printer[scheme]!=':'||printer[scheme+1]!='/'||printer[scheme+2]!='/'||uri_size<=scheme+3)return 0;
     if(!print&&operation!=IPP1413_GET_JOB_ATTRIBUTES&&operation!=IPP1413_CANCEL_JOB)return 0;
-    if(print?job_id!=0:(!job_id||job_id>0x7fffffffu||format))return 0;
+    if(print?job_id!=0:(!job_id||job_id>0x7fffffffu||format||job_name))return 0;
     out[0]=out[1]=1;
     put16(out+2,operation);
     put32(out+4,request_id);
@@ -52,6 +52,11 @@ unsigned ipp1413_request(uint8_t *out,unsigned capacity,unsigned operation,uint3
        !attribute(&writer,0x48,"attributes-natural-language","en",2)||
        !attribute(&writer,0x45,"printer-uri",printer,uri_size))return 0;
     if(print){
+        if(job_name&&*job_name){
+            unsigned bytes=0;
+            while(bytes<256&&job_name[bytes])++bytes;
+            if(bytes>255||!attribute(&writer,0x42,"job-name",job_name,bytes))return 0;
+        }
         if(!attribute(&writer,0x49,"document-format",format,text_length(format,255)))return 0;
     }else{
         uint8_t integer[4];
