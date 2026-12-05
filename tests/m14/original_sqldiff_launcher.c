@@ -89,6 +89,15 @@ static void io_control(void) {
     }
     ExitProcess(0);
 }
+#elif defined(SQLITE_WRITE)
+static const wchar_t executable[] = L"C:\\Program Files\\7-Zip\\sqlite3.exe";
+static wchar_t command[] =
+    L"\"C:\\Program Files\\7-Zip\\sqlite3.exe\" -batch -bail "
+    L"\"C:\\Users\\Owner\\Documents\\audit-write.db\" "
+    L"\"BEGIN; DELETE FROM sample WHERE id=65; ROLLBACK; "
+    L"BEGIN; UPDATE sample SET value=value||'!' WHERE id=67; "
+    L"INSERT INTO sample VALUES(100, 'persisted'); COMMIT; "
+    L"SELECT id,hex(value) FROM sample ORDER BY id;\"";
 #elif defined(SQLITE_SHELL)
 static const wchar_t executable[] = L"C:\\Program Files\\7-Zip\\sqlite3.exe";
 static wchar_t command[] =

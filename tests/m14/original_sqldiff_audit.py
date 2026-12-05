@@ -23,6 +23,7 @@ parser.add_argument("--changeset", action="store_true", help="Compare persistent
 parser.add_argument("--revision", choices=("stage13fmt", "stage13con"), default="stage13fmt")
 parser.add_argument("--console-handles", action="store_true")
 parser.add_argument("--sqlite-shell", action="store_true", help="Run the original sqlite3 shell and compare a read-only query")
+parser.add_argument("--sqlite-write", action="store_true", help="Commit and roll back transactions with the original SQLite shell")
 parser.add_argument("--seed", type=int, help="Reproduce a randomized database case; requires --compare")
 args = parser.parse_args()
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
@@ -38,6 +39,8 @@ if args.seed is not None and not args.compare:
 if args.sqlite_shell and (not args.compare or not args.capture_pipe or args.changeset
                           or args.io_control or args.console_handles):
     parser.error("--sqlite-shell requires --compare --capture-pipe and excludes controls")
+if args.sqlite_write and (not args.sqlite_shell or args.seed is None):
+    parser.error("--sqlite-write requires --sqlite-shell and an explicit --seed")
 vendor_name = "sqlite3.exe" if args.sqlite_shell else "sqldiff.exe"
 revision = args.revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
@@ -66,7 +69,7 @@ def launcher(work):
     obj = work / "sqldiff-launcher.obj"
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
              "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
-             *(["-DSQLITE_SHELL"] if args.sqlite_shell else []),
+             *(["-DSQLITE_WRITE"] if args.sqlite_write else ["-DSQLITE_SHELL"] if args.sqlite_shell else []),
              *(["-DCAPTURE_PIPE"] if args.capture_pipe else []),
              *(["-DIO_CONTROL"] if args.io_control else []),
              *(["-DCHANGESET"] if args.changeset else []),
@@ -108,6 +111,8 @@ def main():
         report_name = "original-sqldiff-console-handles.json"
     if args.sqlite_shell:
         report_name = "original-sqlite-shell.json"
+    if args.sqlite_write:
+        report_name = "original-sqlite-write.json"
     (stage / report_name).unlink(missing_ok=True)
     vendor = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Audits/sqlite-3540100"
     zip_path = vendor / "sqlite-tools-win-x64-3540100.zip"
@@ -134,6 +139,13 @@ def main():
     inputs = ("before.db", "after.db") if args.compare else ()
     windows_options = ("--changeset", "expected.changeset") if args.changeset else ()
     windows_args = ("-batch", "-readonly", "after.db", "SELECT id,hex(value) FROM sample ORDER BY id;") if args.sqlite_shell else (*windows_options, *inputs)
+    if args.sqlite_write:
+        (reference / "windows.db").write_bytes((reference / "after.db").read_bytes())
+        windows_args = ("-batch", "-bail", "windows.db",
+                        "BEGIN; DELETE FROM sample WHERE id=65; ROLLBACK; "
+                        "BEGIN; UPDATE sample SET value=value||'!' WHERE id=67; "
+                        "INSERT INTO sample VALUES(100, 'persisted'); COMMIT; "
+                        "SELECT id,hex(value) FROM sample ORDER BY id;")
     windows = subprocess.run([executable, *windows_args], cwd=reference if args.compare else vendor,
                              capture_output=True, text=True, timeout=15)
     expected = "two database arguments required"
@@ -166,6 +178,7 @@ def main():
         t.launch(guest, pointer, "windows apps", 19)
         return pointer
 
+    write_path = "/Users/Owner/Documents/audit-write.db"
     with boot("prepare-installed-shell") as guest:
         pointer = desktop(guest)
         pointer.desktop(12001, True)
@@ -174,6 +187,8 @@ def main():
     volume = StoppedDisk(disk, library())
     try:
         volume.put(path, original)
+        if args.sqlite_write:
+            volume.put(write_path, payloads["after.db"])
         for name, data in payloads.items():
             volume.put(product + "/" + name, data)
     finally:
@@ -228,6 +243,9 @@ def main():
         result.pop("matched_missing_arguments")
         with sqlite3.connect(reference / "after.db") as target:
             rows = target.execute("SELECT id,value FROM sample ORDER BY id").fetchall()
+        if args.sqlite_write:
+            rows = [(key, value + "!" if key == 67 else value) for key, value in rows]
+            rows.append((100, "persisted"))
         expected_rows = [f"{key}|{value.encode('utf-8').hex().upper()}" for key, value in rows]
         observed_rows = [line for line in output.splitlines() if re.fullmatch(r"[0-9]+\|[0-9A-F]*", line)]
         result.update(scope="Original x64 SQLite shell read-only query over a seeded database",
@@ -236,6 +254,18 @@ def main():
                       matched_independent_rows=observed_rows == expected_rows)
         result["passed"] = (observed_original and exit_code == 0
                             and result["matched_windows"] and result["matched_independent_rows"])
+        if args.sqlite_write:
+            data = ui.s.s.document(disk, write_path, 16 * 1024 * 1024)
+            (work / "readback.db").write_bytes(data)
+            with sqlite3.connect(work / "readback.db") as stored:
+                integrity = stored.execute("PRAGMA integrity_check").fetchone()[0]
+                persisted = stored.execute("SELECT id,value FROM sample ORDER BY id").fetchall()
+            result.update(scope="Original x64 SQLite shell commit and rollback with stopped-disk readback",
+                          database_sha256=hashlib.sha256(data).hexdigest(),
+                          original_database_sha256=hashlib.sha256(payloads["after.db"]).hexdigest(),
+                          disk_integrity=integrity, disk_rows_match=persisted == rows,
+                          rollback_row_preserved=(65, "") in persisted)
+            result["passed"] = result["passed"] and integrity == "ok" and persisted == rows
     elif args.changeset:
         result.pop("matched_missing_arguments")
         try:

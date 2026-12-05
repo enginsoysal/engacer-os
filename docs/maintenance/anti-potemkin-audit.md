@@ -934,3 +934,27 @@ Classify the observed query as genuine. The test did not exercise
 database writes, interactive shell editing or arbitrary Windows
 applications. Audit coverage remains 0 of 8 areas signed off, and the M14
 roadmap remains 10 of 17 (59%).
+
+
+## Round 26 — original SQLite transaction and persistent readback
+
+The unmodified x64 SQLite shell ran in the installed QEMU guest against
+a randomized database in Documents. It rolled back a deletion, then
+committed a text update and an insert. All 65 queried rows matched Windows
+and the independently computed result. The stopped guest image was
+read again with GPT, volume metadata and payload CRC checks active.
+The on-disk database passed SQLite integrity checking, matched all rows
+in the Windows-written database and retained the rolled-back row.
+The unchanged input database failed the persisted row comparison despite
+being structurally valid.
+
+Reproduce with `py -3.10 -O tests/m14/original_sqldiff_audit.py
+--revision stage13con --compare --capture-pipe --sqlite-shell
+--sqlite-write --seed 1091730739`.
+[Native transaction and readback](../../evidence/audit/original-sqlite-write-native.json)
+
+This establishes genuine commit and rollback for one application on the
+recorded development build. Abrupt interruption during commit,
+concurrent writers, WAL mode and broader application compatibility
+remain open. Audit coverage remains 0 of 8 areas signed off, and the M14
+roadmap remains 10 of 17 (59%).
