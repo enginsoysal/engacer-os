@@ -36,10 +36,19 @@ def main():
     backing=work/"usb.img"
     replacement=work/"replacement.img"
     payload=secrets.token_bytes(3072)
-    backing.write_bytes(media["gpt"](media["fat32"]([(2,b"HELLO   TXT",secrets.token_bytes(len(payload)))]),
+    old_payload=secrets.token_bytes(len(payload))
+    backing.write_bytes(media["gpt"](media["fat32"]([(2,b"HELLO   TXT",old_payload)]),
                                     "USB detach test"))
     replacement.write_bytes(media["gpt"](media["fat32"]([(2,b"HELLO   TXT",payload)]),"USB replacement"))
     digests={path:hashlib.sha256(path.read_bytes()).hexdigest() for path in (backing,replacement)}
+    destination="/Users/Owner/Downloads/HELLO.TXT"
+    try:
+        n.ui.s.s.document(disk,destination)
+    except AssertionError as error:
+        if str(error)!="Expected persistent file not found: "+destination:
+            raise
+    else:
+        raise AssertionError("The destination was already present before import")
     guest=n.ui.guest(work/"test",disk,media="installed",ready="M7_DESKTOP_READY",ram=128)
     n.ui.s.normal_boot(guest)
     def value(g,name):
@@ -100,17 +109,25 @@ def main():
         marker=len(g.log())
         pointer.desktop(21004,True)
         g.wait("M12_USB_COOPERATIVE_IMPORTED",marker)
-    imported=n.ui.s.s.document(disk,"/Users/Owner/Downloads/HELLO.TXT")
+    imported=n.ui.s.s.document(disk,destination)
     if imported!=payload:
         raise AssertionError("The imported bytes differ from the independently generated payload")
     for path,digest in digests.items():
         if hashlib.sha256(path.read_bytes()).hexdigest()!=digest:
             raise AssertionError(f"USB hot replacement changed the backing image {path.name}")
+    reboot=n.ui.guest(work/"readback-boot",disk,media="installed",ready="M7_DESKTOP_READY",ram=128)
+    n.ui.s.normal_boot(reboot)
+    with reboot as g:
+        g.wait("M7_DESKTOP_READY build="+baseline["build_id"])
+    if n.ui.s.s.document(disk,destination)!=payload:
+        raise AssertionError("The exact imported bytes did not survive the installed restart")
     report={"passed":True,"build_id":baseline["build_id"],"iso_sha256":baseline["iso_sha256"],
                       "transport":"UAS" if args.uas else "BOT","in_flight_transfer_disconnected":True,"released_dma_pages":before-initial,
                       "replacement_probed":True,"backing_unchanged":True,
                       "backing_sha256":digests[backing],"replacement_backing_sha256":digests[replacement],
                       "replacement_file_sha256":hashlib.sha256(imported).hexdigest(),
+                      "destination_absent_before_import":True,"disk_only_reboots_after_import":1,
+                      "previous_device_file_sha256":hashlib.sha256(old_payload).hexdigest(),
                       "random_payload_bytes":len(payload),"source_disk_sha256":proof["source_sha256"],
                       "host_observed_disconnect_ms":disconnect_ms}
     print(json.dumps(report,indent=2))
