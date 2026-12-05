@@ -101,6 +101,8 @@ def fixtures(work, profile_pins, framework_review):
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Run this scenario without Python optimization to preserve fixture operations and acceptance checks.")
     parser = argparse.ArgumentParser()
     parser.add_argument("--install", action="store_true")
     parser.add_argument("--framework-review", action="store_true")
