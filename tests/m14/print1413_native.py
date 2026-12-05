@@ -40,6 +40,11 @@ sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
 
 
+def require(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
+
 def build(out, pdf=None):
     out.mkdir(parents=True, exist_ok=True)
     tools = pinned_tools()
@@ -94,13 +99,17 @@ def main():
     second_fixture = build(out / "notepad", pdf_b) if args.two_apps else None
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
-    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    iso_name = ui.IMAGE12 + ".iso"
+    require(baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+            and baseline["iso_sha256"] == manifest["artifacts"][iso_name]["sha256"]
+            and baseline["iso_sha256"] == ui.q.digest(ROOT / "dist" / iso_name),
+            "The installed print baseline does not belong to the verified ISO")
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{REVISION}-compact"
               / baseline["owned_fixture"] / "owned.img")
     if args.prepared:
         own = Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m1413-print-spool"
         source = args.prepared.resolve(strict=True)
-        assert source.is_relative_to(own.resolve()) and source.name == "owned.img"
+        require(source.is_relative_to(own.resolve()) and source.name == "owned.img", 'Prepared input is outside the owned printer fixture directory')
     work, disk, _ = clone(ui, source, "m1413-print-spool")
 
     def boot(name):
@@ -161,10 +170,10 @@ def main():
                 c.key(guest, "ret")
                 select(guest, pointer, download)
                 pointer.desktop(54011, True)
-                assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
+                require("M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000), 'Native MSI preview did not complete successfully')
                 pointer.desktop(12001, True)
                 task(guest, pointer, 12003, timeout=900)
-                assert app_b + "/product.bin" in f.entries(guest)
+                require(app_b + "/product.bin" in f.entries(guest), "The second app's installed record is missing")
 
         volume = StoppedDisk(disk, library())
         try:
@@ -195,16 +204,16 @@ def main():
             pages = f.stats(guest)[0]
             transition_before = windows_transition_pages(guest)
             text = task(guest, pointer, 54011)
-            assert "M1413_PRINT_SUBMITTED_PASS" in text, text
+            require("M1413_PRINT_SUBMITTED_PASS" in text, text)
             retained = f.stats(guest)[0] - pages
             transition_after = windows_transition_pages(guest)
-            assert transition_before in (0, 4) and transition_after == 4
+            require(transition_before in (0, 4) and transition_after == 4, 'The measured Windows transition-stack pages differ')
             transition_pages = transition_after - transition_before
-            assert retained == transition_pages, (retained, transition_before)
+            require(retained == transition_pages, (retained, transition_before))
             for symbol in ("print_jobs1413", "current_transfer"):
                 address, size = ui.symbol(symbol, installed=True)
-                assert ui.memory(guest, address, size) == bytes(size), symbol
-            assert len(jobs) == first + 2, jobs
+                require(ui.memory(guest, address, size) == bytes(size), symbol)
+            require(len(jobs) == first + 2, jobs)
             measurements.append(dict(app_id=root.rsplit("/", 1)[1], printer_job_ids=[first + 1, first + 2],
                                      spool_and_transfer_reclaimed=True, guest_page_delta=retained,
                                      windows_transition_pages=transition_pages))
@@ -219,15 +228,15 @@ def main():
                 choose_product(guest, pointer, app_a)
                 pointer.desktop(12002, True)
                 task(guest, pointer, 12003, timeout=600)
-                assert app_a + "/product.bin" not in f.entries(guest)
+                require(app_a + "/product.bin" not in f.entries(guest), "The removed app's installed record remains present")
                 run_print(guest, pointer, app_b)
             with boot("print-reboot") as guest:
                 guest.wait("M7_DHCP_CONFIGURED", timeout=120)
                 run_print(guest, desktop(guest), app_b)
-        assert [job["sha256"] for job in jobs] == [hashlib.sha256(pdf).hexdigest() for pdf in expected]
-        assert all(job["tls"] == "TLSv1.2" for job in jobs)
-        assert control == [{"operation": operation, "printer_job_id": job + step}
-                           for job in range(1, 9, 2) for operation, step in ((9, 0), (8, 0), (9, 1))]
+        require([job["sha256"] for job in jobs] == [hashlib.sha256(pdf).hexdigest() for pdf in expected], 'The endpoint received different PDF byte hashes')
+        require(all(job["tls"] == "TLSv1.2" for job in jobs), 'The endpoint did not negotiate TLS 1.2')
+        require(control == [{"operation": operation, "printer_job_id": job + step}
+                           for job in range(1, 9, 2) for operation, step in ((9, 0), (8, 0), (9, 1))], 'IPP querying and cancellation did not target the expected jobs')
         report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                       runs=measurements, printer_jobs=jobs, job_control=control,
                       app_b_printed_after_app_a_removal_and_reboot=True)
@@ -249,9 +258,9 @@ def main():
         finally:
             (out / "serial.log").write_text(guest.log()[marker:], encoding="utf-8")
         expected = "M1413_PRINT_SUBMITTED_PASS" if submit else "M1413_PRINT_SPOOL_PASS"
-        assert expected in text, text
+        require(expected in text, text)
         retained_pages = f.stats(guest)[0] - baseline_pages
-        assert retained_pages == 0
+        require(retained_pages == 0, 'The print operation retained additional pages')
         (out / "caller-output.txt").write_text(text, encoding="utf-8")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
@@ -259,18 +268,18 @@ def main():
                   rejected_cleartext_queue=True, rejected_non_pdf=True, print_submitted=submit,
                   retained_pages=retained_pages)
     if submit:
-        assert len(jobs) == (2 if args.job_control else 1), jobs
-        assert all(job["tls"] == "TLSv1.2" for job in jobs), jobs
-        assert (out / "received.pdf").read_bytes() == sample_pdf()
+        require(len(jobs) == (2 if args.job_control else 1), jobs)
+        require(all(job["tls"] == "TLSv1.2" for job in jobs), jobs)
+        require((out / "received.pdf").read_bytes() == sample_pdf(), 'The received PDF bytes differ')
         report["scope"] = "Native Windows Winspool submission to an owned loopback IPPS endpoint"
         report["printer_job"] = jobs[0]
         if args.cancel_active:
-            assert interrupted == [hashlib.sha256(sample_pdf()).hexdigest()], interrupted
+            require(interrupted == [hashlib.sha256(sample_pdf()).hexdigest()], interrupted)
             report.update(cancelled_during_pending_response=True, end_doc_error=995,
                           same_handle_print_after_cancel=True)
         if args.job_control:
-            assert control == [{"operation": 9, "printer_job_id": 1}, {"operation": 8, "printer_job_id": 1},
-                               {"operation": 9, "printer_job_id": 2}], control
+            require(control == [{"operation": 9, "printer_job_id": 1}, {"operation": 8, "printer_job_id": 1},
+                               {"operation": 9, "printer_job_id": 2}], control)
             report["job_control"] = control
             report["printer_reported_completed"] = True
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
