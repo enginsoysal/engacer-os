@@ -9,6 +9,11 @@ sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
 
 
+def require(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
+
 def attribute(tag, name, value):
     return struct.pack(">BH", tag, len(name)) + name + struct.pack(">H", len(value)) + value
 
@@ -33,15 +38,15 @@ def transport(out, tools):
     lib = c.CDLL(str(dll))
     lib.run_print1413.restype = c.c_uint
     result = lib.run_print1413()
-    assert result == 0, f"Print transport assertion {result}"
+    require(result == 0, f"Print transport assertion {result}")
     lib.request_data1413.restype = c.c_void_p
     lib.request_bytes1413.restype = c.c_uint
     prefix, payload = c.string_at(lib.request_data1413(), lib.request_bytes1413()).split(b"\r\n\r\n", 1)
-    assert prefix.startswith(b"POST /ipp/print HTTP/1.1\r\nHost: printer.test:631\r\n")
-    assert b"\r\nContent-Type: application/ipp\r\n" in prefix
-    assert b"\r\nContent-Length: " + str(len(payload)).encode() + b"\r\n" in prefix
-    assert payload.startswith(struct.pack(">BBHI", 1, 1, 2, 7))
-    assert payload.endswith(b"\x03%PDF-1.4\nPrint test\n")
+    require(prefix.startswith(b"POST /ipp/print HTTP/1.1\r\nHost: printer.test:631\r\n"), 'HTTP destination and Host header differ')
+    require(b"\r\nContent-Type: application/ipp\r\n" in prefix, 'HTTP content type is missing')
+    require(b"\r\nContent-Length: " + str(len(payload)).encode() + b"\r\n" in prefix, 'HTTP content length does not match the payload')
+    require(payload.startswith(struct.pack(">BBHI", 1, 1, 2, 7)), 'IPP Print-Job header differs')
+    require(payload.endswith(b"\x03%PDF-1.4\nPrint test\n"), 'Submitted PDF bytes differ')
     print("PASS IPPS transport with short writes, fragmented reply and owner arbitration")
 
 
@@ -59,7 +64,7 @@ def spool_owner(out, tools):
     lib = c.CDLL(str(dll))
     lib.print_owner1413.restype = c.c_uint
     result = lib.print_owner1413()
-    assert result == 0, f"Print ownership assertion {result}"
+    require(result == 0, f"Print ownership assertion {result}")
     print("PASS printer job IDs and handles stay private across independent process spaces")
 
 
@@ -101,28 +106,28 @@ def main():
     ):
         expected = header(operation) + prefix + extra + b"\x03"
         used = request(buf, len(expected), operation, request_id, uri, job_id, mime)
-        assert used == len(expected) and buf.raw[:used] == expected
+        require(used == len(expected) and buf.raw[:used] == expected, 'IPP request differs from the independent encoding')
         for capacity in range(used):
-            assert not request(buf, capacity, operation, request_id, uri, job_id, mime)
-    assert not request(buf, len(buf), 2, request_id, b"http://printer.test", 0, format_name)
-    assert not request(buf, len(buf), 2, 0, uri, 0, format_name)
-    assert not request(buf, len(buf), 2, request_id, uri, 0, b"application/pdf\r")
-    assert not request(buf, len(buf), 8, request_id, uri, 0, None)
+            require(not request(buf, capacity, operation, request_id, uri, job_id, mime), 'IPP request accepted an undersized buffer')
+    require(not request(buf, len(buf), 2, request_id, b"http://printer.test", 0, format_name), 'Non-IPP printer URI was accepted')
+    require(not request(buf, len(buf), 2, 0, uri, 0, format_name), 'Zero IPP request ID was accepted')
+    require(not request(buf, len(buf), 2, request_id, uri, 0, b"application/pdf\r"), 'Control characters were accepted in the MIME value')
+    require(not request(buf, len(buf), 8, request_id, uri, 0, None), 'A job-control request omitted its job ID')
 
     accepted = (header(0) + common + b"\x02"
                 + attribute(0x21, b"job-id", struct.pack(">I", 41))
                 + attribute(0x23, b"job-state", struct.pack(">I", 9)) + b"\x03")
     result = Reply()
-    assert response(accepted, len(accepted), request_id, c.byref(result))
-    assert (result.job_id, result.job_state, result.status_code) == (41, 9, 0)
+    require(response(accepted, len(accepted), request_id, c.byref(result)), 'Valid printer response was rejected')
+    require((result.job_id, result.job_state, result.status_code) == (41, 9, 0), 'Accepted job identity, status or state differs')
     for length in range(len(accepted)):
-        assert not response(accepted, length, request_id, c.byref(result))
+        require(not response(accepted, length, request_id, c.byref(result)), 'Truncated printer response was accepted')
     for payload, rid in ((accepted, request_id + 1), (accepted + b"extra", request_id),
                          (accepted[:-5] + b"\0\0\0\x02\x03", request_id)):
-        assert not response(payload, len(payload), rid, c.byref(result))
+        require(not response(payload, len(payload), rid, c.byref(result)), 'Invalid printer response was accepted')
     rejected = header(0x0400) + common + b"\x03"
-    assert response(rejected, len(rejected), request_id, c.byref(result))
-    assert (result.job_id, result.job_state, result.status_code) == (0, 0, 0x0400)
+    require(response(rejected, len(rejected), request_id, c.byref(result)), 'Valid printer refusal response was rejected')
+    require((result.job_id, result.job_state, result.status_code) == (0, 0, 0x0400), 'Printer refusal status or default fields differ')
     print("PASS IPP/1.1 Print-Job, Get-Job-Attributes, Cancel-Job and response bounds")
     transport(out, tools)
     spool_owner(out, tools)
