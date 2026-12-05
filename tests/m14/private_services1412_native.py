@@ -161,15 +161,15 @@ def main():
         t.launch(guest, pointer, "windows apps", 19)
         return pointer
 
-    def select(guest, pointer, path, settle=True):
+    def select(guest, pointer, path):
         row = f.entries(guest)[path]["index"]
         for _ in range(128):
             if any(control[5] == 55000 + row for control in f.controls(guest)):
-                pointer.desktop(55000 + row, True, settle=settle)
+                pointer.desktop(55000 + row, True)
                 return
             if not any(control[5] == 54023 for control in f.controls(guest)):
                 break
-            pointer.desktop(54023, True, settle=settle)
+            pointer.desktop(54023, True)
         raise AssertionError("Picker path missing: " + path)
 
     def action(guest, pointer, control, expected_exit=0, timeout=300):
@@ -256,22 +256,43 @@ def main():
             time.sleep(.025)
         raise TimeoutError("Guest did not consume its queued input")
 
-    def review_installer(guest, pointer, path):
-        pointer.desktop(12013, True, settle=False)
-        if not (c.flag(guest, "picker12") == 9):
-            raise AssertionError('Acceptance check failed: c.flag(guest, "picker12") == 9')
-        if path == download:
-            pointer.desktop(54019, True)
-            c.key(guest, "ctrl", "a")
-            c.type_text(guest, "/Users/Owner/Downloads")
-            c.key(guest, "ret")
-        elif not any(control[5] == 55000 + f.entries(guest)[path]["index"]
-                     for control in f.controls(guest)):
-            pointer.desktop(54017, True, settle=False)  # Downloads
-        select(guest, pointer, path, settle=False)
-        pointer.desktop(54011, True, settle=False)
-        if not ("M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)):
-            raise AssertionError('Acceptance check failed: "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)')
+    def review_installer(guest, pointer):
+        pointer.desktop(12013, True)
+        if c.flag(guest, "picker12") != 9:
+            raise AssertionError("Windows installer chooser did not open")
+        pointer.desktop(54019, True)
+        c.key(guest, "ctrl", "a")
+        c.type_text(guest, "/Users/Owner/Downloads")
+        c.key(guest, "ret")
+        select(guest, pointer, download)
+        pointer.desktop(54011, True)
+        if "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" not in action(guest, pointer, 12000):
+            raise AssertionError("The installer did not pass review")
+
+    def reopen_windows_apps(guest, pointer):
+        pointer.desktop(49002, True, settle=False)
+        if not c.flag(guest, "launcher"):
+            pointer.desktop(0, True, settle=False)
+        if c.flag(guest, "start_manage11"):
+            pointer.desktop(42008, True, settle=False)
+        pointer.desktop(42004, True, settle=False)
+
+        def send_key(*keys):
+            guest.qmp("send-key", {"keys": [{"type": "qcode", "data": key} for key in keys], "hold-time": 40})
+            time.sleep(.16)
+            pointer.drain()
+
+        send_key("ctrl", "a")
+        for character in "windows apps":
+            send_key("spc" if character == " " else character)
+        rows = t.s.results(guest)
+        matches = [index for index, row in enumerate(rows) if row == (1, 19)]
+        if len(matches) != 1:
+            raise AssertionError(rows)
+        if len(rows) == 1:
+            send_key("ret")
+        else:
+            pointer.desktop(42200 + matches[0], True, settle=False)
 
     def gpu_contexts(guest):
         address = ui.symbol("gpu1413_contexts", 32, True)[0]
@@ -290,7 +311,7 @@ def main():
         action(guest, pointer, 12003, timeout=600)
         if not (product + "/product.bin" in f.entries(guest)):
             raise AssertionError('Acceptance check failed: product + "/product.bin" in f.entries(guest)')
-        review_installer(guest, pointer, download)
+        review_installer(guest, pointer)
         pointer.desktop(12001, True)
         action(guest, pointer, 12003, timeout=600)
         if not (second + "/product.bin" in f.entries(guest)):
@@ -445,7 +466,7 @@ def main():
                 removed_generation, = struct.unpack("<Q", ui.s.s.document(disk, generation_record, 8))
                 if removed_generation != original_generation:
                     raise AssertionError((original_generation, removed_generation))
-                review_installer(guest, pointer, "/Users/Owner/Downloads/7z2606-x64.msi")
+                reopen_windows_apps(guest, pointer)
                 pointer.desktop(12001, True, settle=False)
                 action(guest, pointer, 12003, timeout=600)
                 if product + "/product.bin" not in f.entries(guest):

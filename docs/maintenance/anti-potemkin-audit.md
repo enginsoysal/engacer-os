@@ -2661,3 +2661,25 @@ checkpoint. A full cold-start observer using the chooser remains
 unverified, as does original privileged driver execution.
 M14 roadmap progress remains 10 of 17 (59%).
 [Continuous peer results](../../evidence/audit/stage13retire-continuous-peer-reinstall.json)
+
+
+### Round 106 - full installed VirGL lifecycle
+
+The cold-start two-app observer passed from the clean stage13retire
+installation. It installed both original MSI packages, exercised
+separate rendered colors, interrupted and retried A's repair,
+confirmed that A could not be removed while its service was active,
+and stopped A. B kept the same process and GPU handle across A's
+removal and reinstall. The persistent generation sequence was
+1, 1, 2 and the reinstalled 7-Zip DLL matched the package digest.
+B verified pixels before stopping and after reboot. No GPU context
+was retained.
+
+Reopening Windows Apps after removal uses the normal default-MSI
+entry point established in round 105. Reproduce with
+private_services1412_native.py --gpu --image-revision stage13retire
+--remove-active-gpu-service --reinstall-with-live-gpu-peer. The
+report hashes the exact observer. The separate chooser issue, original
+privileged drivers, physical qualification and release closure remain
+open. M14 roadmap progress remains 10 of 17 (59%).
+[Full VirGL lifecycle results](../../evidence/audit/stage13retire-full-virgl-lifecycle.json)
