@@ -1688,3 +1688,20 @@ original bzip2recover case remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 57 - audio regression on the current CRT candidate
+
+The exact stage13crt2 ISO still performed PCM playback through
+QEMU HDA. The host capture contained 28,800 valid stereo frames.
+It matched a new seeded pattern and rejected the inverted pattern.
+Removing the controller produced device error 1117 on two attempts.
+Both runs reported zero retained DMA bytes after process exit.
+Reproduce with tests/m14/audio1413_native.py --image-revision
+stage13crt2 --seed 918273645, then repeat with --without-controller.
+For this audit the revision was added to the harness allowlist in
+memory. This is a virtual HDA test using the development x64 caller.
+Original media app and physical audio acceptance remain open.
+[Audio results](../../evidence/audit/stage13crt2-hda.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
