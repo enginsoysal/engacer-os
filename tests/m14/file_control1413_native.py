@@ -21,7 +21,7 @@ parser.add_argument("--reference-hid", dest="reference_driver", action="store_co
                     help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked"),
+parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex"),
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
@@ -38,9 +38,9 @@ if args.console_fix and not args.driver:
 revision = ("stage13buffer" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
             "stage13paint" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 revision = args.image_revision or revision
-wdm_input = 317 if revision in ("stage13audit", "stage13checked") else 20
-pending_input = 193 if revision in ("stage13audit", "stage13checked") else 5
-amd64_addend = 0x37 if revision in ("stage13audit", "stage13checked") else 0x21
+wdm_input = 317 if revision in ("stage13audit", "stage13checked", "stage13mutex") else 20
+pending_input = 193 if revision in ("stage13audit", "stage13checked", "stage13mutex") else 5
+amd64_addend = 0x37 if revision in ("stage13audit", "stage13checked", "stage13mutex") else 0x21
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -122,11 +122,16 @@ def build_driver(out, unsupported=False):
                "IoAllocateWorkItem\nIoFreeWorkItem\nIoQueueWorkItem\n"
                "IoAcquireCancelSpinLock\nIoReleaseCancelSpinLock\n"
                "MmGetSystemRoutineAddress\n")
+    if revision == "stage13mutex":
+        exports += "ExAcquireFastMutexUnsafe\nExReleaseFastMutexUnsafe\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(imports)])
     defines = ["-DUNSUPPORTED_DRIVER_IMPORT1413"] if unsupported else []
+    if revision == "stage13mutex":
+        defines.append("-DFAST_MUTEX_FIXTURE1413")
+
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
              *defines, "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-I", ROOT / "include",
              "-c", ROOT / "tests/m14/wdm_driver1413_fixture.c", "-o", obj])
@@ -301,6 +306,8 @@ def main():
                       cancelled_output_buffer_preserved=True,
                       registered_cancel_callback_taken_once=True,
                       successful_request_after_cancellation=True)
+        if revision == "stage13mutex":
+            report["fast_mutex_worker_observed_protected_phase"]=True
         if args.console_fix:
             report.update(console_ctrl_break_dispatched_on_worker_in_reverse_registration_order=True,
                           invalid_signal_and_unsupported_group_rejected=True,

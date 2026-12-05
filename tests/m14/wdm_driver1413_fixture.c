@@ -14,6 +14,12 @@ __declspec(dllimport) void *MmGetSystemRoutineAddress(const wdm1413_unicode_stri
 __declspec(dllimport) void IoAcquireCancelSpinLock(uint8_t *);
 __declspec(dllimport) void IoReleaseCancelSpinLock(uint8_t);
 static wdm1413_remove_lock device_lifetime;
+#ifdef FAST_MUTEX_FIXTURE1413
+__declspec(dllimport) void ExAcquireFastMutexUnsafe(wdm1413_fast_mutex_state *);
+__declspec(dllimport) void ExReleaseFastMutexUnsafe(wdm1413_fast_mutex_state *);
+static wdm1413_fast_mutex_state fixture_mutex={.count=1};
+static unsigned mutex_worker_started,mutex_phase;
+#endif
 typedef struct {
     wdm1413_irp *request;
     wdm1413_device_object *device;
@@ -41,6 +47,14 @@ static void complete_pending(wdm1413_device_object *device,void *context){
     pending_control1413 *operation=context;
     wdm1413_irp *request=operation->request;
     int32_t new_reference=(int32_t)0xc0000056u;
+#ifdef FAST_MUTEX_FIXTURE1413
+    if(!operation->removing&&!operation->cancelable){
+        __atomic_store_n(&mutex_worker_started,1,__ATOMIC_RELEASE);
+        ExAcquireFastMutexUnsafe(&fixture_mutex);
+        if(__atomic_load_n(&mutex_phase,__ATOMIC_ACQUIRE)!=1)new_reference=0;
+        ExReleaseFastMutexUnsafe(&fixture_mutex);
+    }
+#endif
     if(operation->removing){
         while(!(__atomic_load_n(&device_lifetime.state,__ATOMIC_ACQUIRE)&1))
             __asm__ volatile("pause");
@@ -109,7 +123,26 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
                 IoReleaseCancelSpinLock(level);
             }
             stack->control|=1;
+#ifdef FAST_MUTEX_FIXTURE1413
+            if(!removing&&!cancelable){
+                __atomic_store_n(&mutex_worker_started,0,__ATOMIC_RELAXED);
+                __atomic_store_n(&mutex_phase,0,__ATOMIC_RELAXED);
+                ExAcquireFastMutexUnsafe(&fixture_mutex);
+            }
+#endif
             IoQueueWorkItem(item,complete_pending,1,&pending);
+#ifdef FAST_MUTEX_FIXTURE1413
+            if(!removing&&!cancelable){
+                unsigned spins=0;
+                while(!__atomic_load_n(&mutex_worker_started,__ATOMIC_ACQUIRE)&&spins++<10000000)
+                    __asm__ volatile("pause");
+                if(__atomic_load_n(&mutex_worker_started,__ATOMIC_ACQUIRE)){
+                    for(unsigned delay=0;delay<100000;++delay)__asm__ volatile("pause");
+                    __atomic_store_n(&mutex_phase,1,__ATOMIC_RELEASE);
+                }
+                ExReleaseFastMutexUnsafe(&fixture_mutex);
+            }
+#endif
             if(removing){
                 IoReleaseRemoveLockAndWaitEx(&device_lifetime,device,sizeof(device_lifetime));
                 if(__atomic_load_n(&device_lifetime.state,__ATOMIC_ACQUIRE)!=1){
