@@ -755,3 +755,38 @@ remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
+
+
+## Round 20 — host-storage recovery and MSI journal
+
+The M6 volume runner and MSI journal runner embedded production calls
+inside Python assertions. Optimization removed 32 checks in the volume
+runner and 47 in the MSI runner, including calls that created fixtures
+and executed the operations under test. The original optimized volume
+runner failed at the corruption stage after silently skipping its
+earlier checks. Classify this as defective test evidence, high severity,
+since those earlier checks could be reported as passed without running.
+The MSI runner also left prior success JSON in place after a failed rerun.
+
+Both runners now evaluate the checks under optimization. The MSI runner
+clears stale reports before starting. The volume runner requires every
+acknowledged replacement to return the complete new byte sequence after
+remount. A failed write may recover either complete checksummed version.
+Reproduce with `py -3.10 -O tests/m6/volume.py` and
+`py -3.10 -O tests/m14/journal147_host.py`.
+
+The production C volume code passed 188 attempted injection positions,
+of which 182 reached a write or flush callback. A temporary mutation
+supplied the old bytes for the replacement while retaining the
+independent new-byte expectation. The optimized runner failed at
+readback. The journal ran 543 checks against production C; changing the
+foreign-file patch outcome expected by the oracle to success caused it
+to fail and remove a seeded stale success report.
+
+[Volume run](../../evidence/M6/volume-results.json) ·
+[MSI journal run](../../evidence/audit/msi-journal-optimized.json)
+
+These tests qualify host execution with adapter faults. Guest power-loss
+recovery and physical storage qualification remain open. Audit coverage
+remains 0 of 8 areas signed off, and the M14 roadmap remains at 10 of 17
+(59%).

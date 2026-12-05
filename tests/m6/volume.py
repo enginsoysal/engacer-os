@@ -1,5 +1,6 @@
 """Host-execute actual native C storage on disposable sparse regular files."""
 import ctypes as c,hashlib,json,struct,subprocess,sys,tempfile,zlib,traceback
+from contextlib import ExitStack
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools/build'))
 from m1 import pinned_tools
@@ -9,6 +10,10 @@ FLUSH=c.CFUNCTYPE(c.c_uint,c.c_void_p)
 SOURCE=c.CFUNCTYPE(c.c_uint,c.c_void_p,c.c_uint64,c.c_void_p,c.c_uint)
 class Entry(c.Structure):_fields_=[('path',c.c_char*256),('first',c.c_uint64),('size',c.c_uint64),('crc',c.c_uint32),('kind',c.c_uint32)]
 class Volume(c.Structure):_fields_=[('context',c.c_void_p),('read',IO),('write',IO),('flush',FLUSH),('blocks',c.c_uint64),('generation',c.c_uint64),('active',c.c_uint),('mounted',c.c_uint),('readonly',c.c_uint),('previous_valid',c.c_uint),('entries',Entry*1024),('previous',Entry*1024),('pending',Entry*1024),('page',c.c_ubyte*4096)]
+def require(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
 def main():
     work=ROOT/'build/m6/volume';work.mkdir(parents=True,exist_ok=True);out=ROOT/'evidence/M6';out.mkdir(exist_ok=True);checks=[];result={'passed':False,'scope':'actual C storage host execution, not guest install qualification','checks':checks}
     try:
@@ -50,57 +55,61 @@ def main():
         @SOURCE
         def alternate(ctx,off,p,n):c.memmove(p,pattern(off,n,71),n);return 0
         def read(v,path,off,n):
-            raw=c.create_string_buffer(n);actual=c.c_uint();s=lib.v6_read(c.byref(v),path,off,raw,n,c.byref(actual));assert s==0,s;return raw.raw[:actual.value]
+            raw=c.create_string_buffer(n);actual=c.c_uint();s=lib.v6_read(c.byref(v),path,off,raw,n,c.byref(actual));require(s==0, s);return raw.raw[:actual.value]
         temporary_base=new_work('volume')
-        with tempfile.TemporaryDirectory(dir=temporary_base) as td:
-            assert Path(td).resolve().is_relative_to(temporary_base.resolve())
-            disk=Disk(Path(td)/'owned-large.img',20*1024**3);v=disk.volume();assert lib.v6_format(c.byref(v))==0
-            assert lib.v6_mkdir(c.byref(v),b'/Users')==0;assert lib.v6_mkdir(c.byref(v),b'/Users/Owner')==0
-            size=2*1024**2+113;path=b'/Users/Owner/large.bin';assert lib.v6_put(c.byref(v),path,size,source,None)==0
-            assert lib.v6_verify(c.byref(v),path)==0
-            assert lib.v6_capacity(c.byref(v))==disk.size-160*4096 and lib.v6_used(c.byref(v))==(size+4095)//4096*4096
+        with tempfile.TemporaryDirectory(dir=temporary_base) as td, ExitStack() as disks:
+            require(Path(td).resolve().is_relative_to(temporary_base.resolve()), 'Path(td).resolve().is_relative_to(temporary_base.resolve())')
+            disk=Disk(Path(td)/'owned-large.img',20*1024**3);disks.callback(disk.f.close);v=disk.volume();require(lib.v6_format(c.byref(v))==0, 'lib.v6_format(c.byref(v))==0')
+            require(lib.v6_mkdir(c.byref(v),b'/Users')==0, "lib.v6_mkdir(c.byref(v),b'/Users')==0");require(lib.v6_mkdir(c.byref(v),b'/Users/Owner')==0, "lib.v6_mkdir(c.byref(v),b'/Users/Owner')==0")
+            size=2*1024**2+113;path=b'/Users/Owner/large.bin';require(lib.v6_put(c.byref(v),path,size,source,None)==0, 'lib.v6_put(c.byref(v),path,size,source,None)==0')
+            require(lib.v6_verify(c.byref(v),path)==0, 'lib.v6_verify(c.byref(v),path)==0')
+            require(lib.v6_capacity(c.byref(v))==disk.size-160*4096 and lib.v6_used(c.byref(v))==(size+4095)//4096*4096, 'lib.v6_capacity(c.byref(v))==disk.size-160*4096 and lib.v6_used(c.byref(v))==(size+4095)//4096*4096')
             for i in range(3):
-                v=disk.volume();assert lib.v6_mount(c.byref(v))==0
-                for off,n in [(0,7001),(4093,17000),(size-5000,8192),(size,20)]:assert read(v,path,off,n)==pattern(off,min(n,size-off))
-                assert lib.v6_verify(c.byref(v),path)==0
+                v=disk.volume();require(lib.v6_mount(c.byref(v))==0, 'lib.v6_mount(c.byref(v))==0')
+                for off,n in [(0,7001),(4093,17000),(size-5000,8192),(size,20)]:require(read(v,path,off,n)==pattern(off,min(n,size-off)), 'read(v,path,off,n)==pattern(off,min(n,size-off))')
+                require(lib.v6_verify(c.byref(v),path)==0, 'lib.v6_verify(c.byref(v),path)==0')
             checks.append({'name':'20 GiB sparse target, full data capacity accounting, >2 MiB file, streaming partial reads and three remounts','passed':True})
             for bad in [b'/../x',b'/Users//x',b'/missing/x',b'/Users/Owner/'+b'a'*64,b'/Users/Owner/a\\b']:
-                assert lib.v6_put(c.byref(v),bad,1,source,None)==2
-            assert lib.v6_remove(c.byref(v),b'/Users')==2
-            assert lib.v6_put(c.byref(v),path,2**64-1,source,None)==5
-            assert lib.v6_put(c.byref(v),path,12345,alternate,None)==0
-            assert read(v,path,0,12345)==pattern(0,12345,71)
-            assert lib.v6_remove(c.byref(v),path)==0
-            assert lib.v6_remove(c.byref(v),path)==3
-            assert lib.v6_mkdir(c.byref(v),b'/Users/Owner/reused')==0
+                require(lib.v6_put(c.byref(v),bad,1,source,None)==2, 'lib.v6_put(c.byref(v),bad,1,source,None)==2')
+            require(lib.v6_remove(c.byref(v),b'/Users')==2, "lib.v6_remove(c.byref(v),b'/Users')==2")
+            require(lib.v6_put(c.byref(v),path,2**64-1,source,None)==5, 'lib.v6_put(c.byref(v),path,2**64-1,source,None)==5')
+            require(lib.v6_put(c.byref(v),path,12345,alternate,None)==0, 'lib.v6_put(c.byref(v),path,12345,alternate,None)==0')
+            require(read(v,path,0,12345)==pattern(0,12345,71), 'read(v,path,0,12345)==pattern(0,12345,71)')
+            require(lib.v6_remove(c.byref(v),path)==0, 'lib.v6_remove(c.byref(v),path)==0')
+            require(lib.v6_remove(c.byref(v),path)==3, 'lib.v6_remove(c.byref(v),path)==3')
+            require(lib.v6_mkdir(c.byref(v),b'/Users/Owner/reused')==0, "lib.v6_mkdir(c.byref(v),b'/Users/Owner/reused')==0")
             checks.append({'name':'invalid paths, oversized writes, nonempty-directory refusal, replacement and deletion','passed':True})
             # Each injected interruption uses an independently recreated owned image.
-            cases=0
+            cases=0;triggered=0
             for torn in [False,True]:
                 for fault in range(1,95):
-                    d=Disk(Path(td)/('fault-'+str(int(torn))+'-'+str(fault)+'.img'),16*1024**2);w=d.volume();assert lib.v6_format(c.byref(w))==0
-                    assert lib.v6_put(c.byref(w),b'/document',65537,source,None)==0
+                    d=Disk(Path(td)/('fault-'+str(int(torn))+'-'+str(fault)+'.img'),16*1024**2);disks.callback(d.f.close);w=d.volume();require(lib.v6_format(c.byref(w))==0, 'lib.v6_format(c.byref(w))==0')
+                    require(lib.v6_put(c.byref(w),b'/document',65537,source,None)==0, "lib.v6_put(c.byref(w),b'/document',65537,source,None)==0")
                     d.calls=0;d.fail=fault;d.torn=torn
                     status=lib.v6_put(c.byref(w),b'/document',65537,alternate,None)
-                    assert status in (0,1)
-                    if status==1:assert w.readonly==1
-                    d.fail=0;w=d.volume();assert lib.v6_mount(c.byref(w))==0
+                    require(status in (0,1), 'status in (0,1)')
+                    if status==1:require(w.readonly==1, 'w.readonly==1')
+                    triggered += d.calls >= fault
+                    d.fail=0;w=d.volume();require(lib.v6_mount(c.byref(w))==0, 'lib.v6_mount(c.byref(w))==0')
                     data=read(w,b'/document',0,65537)
-                    assert data in (pattern(0,65537),pattern(0,65537,71))
-                    assert lib.v6_verify(c.byref(w),b'/document')==0
+                    if status == 0:
+                        require(data == pattern(0,65537,71), 'acknowledged replacement lost after remount')
+                    else:
+                        require(data in (pattern(0,65537),pattern(0,65537,71)), 'interrupted replacement recovered neither full version')
+                    require(lib.v6_verify(c.byref(w),b'/document')==0, "lib.v6_verify(c.byref(w),b'/document')==0")
                     d.f.close();cases+=1
-            checks.append({'name':'write/flush and torn-write interruptions: remount yields complete old or complete new file with valid checksum','passed':True,'fault_cases':cases})
+            checks.append({'name':'interrupted replacements recover a complete version; acknowledged replacements recover the new bytes','passed':True,'attempted_fault_cases':cases,'triggered_fault_cases':triggered})
             # Independent byte-level validation and corruption of both metadata generations.
-            d=Disk(Path(td)/'corrupt.img',8*1024**2);w=d.volume();assert lib.v6_format(c.byref(w))==0
-            assert lib.v6_put(c.byref(w),b'/document',9000,source,None)==0
-            d.f.seek(w.active*71*4096);header=d.f.read(4096);assert header[:8]==b'ENGINEV6' and zlib.crc32(header[:4092])==struct.unpack_from('<I',header,4092)[0]
-            d.f.seek((w.active*71+1)*4096);table=d.f.read(1024*280);assert zlib.crc32(table)==struct.unpack_from('<I',header,36)[0]
-            e=next(e for e in w.entries if e.kind==1);d.f.seek(e.first*4096);d.f.write(b'corrupt');d.f.flush();assert lib.v6_verify(c.byref(w),b'/document')==2
+            d=Disk(Path(td)/'corrupt.img',8*1024**2);disks.callback(d.f.close);w=d.volume();require(lib.v6_format(c.byref(w))==0, 'lib.v6_format(c.byref(w))==0')
+            require(lib.v6_put(c.byref(w),b'/document',9000,source,None)==0, "lib.v6_put(c.byref(w),b'/document',9000,source,None)==0")
+            d.f.seek(w.active*71*4096);header=d.f.read(4096);require(header[:8]==b'ENGINEV6' and zlib.crc32(header[:4092])==struct.unpack_from('<I',header,4092)[0], "header[:8]==b'ENGINEV6' and zlib.crc32(header[:4092])==struct.unpack_from('<I',header,4092)[0]")
+            d.f.seek((w.active*71+1)*4096);table=d.f.read(1024*280);require(zlib.crc32(table)==struct.unpack_from('<I',header,36)[0], "zlib.crc32(table)==struct.unpack_from('<I',header,36)[0]")
+            e=next(e for e in w.entries if e.kind==1);d.f.seek(e.first*4096);d.f.write(b'corrupt');d.f.flush();require(lib.v6_verify(c.byref(w),b'/document')==2, "lib.v6_verify(c.byref(w),b'/document')==2")
             for bank in [0,1]:d.f.seek(bank*71*4096);d.f.write(b'bad-magic')
-            w=d.volume();assert lib.v6_mount(c.byref(w))==2 and w.readonly and not w.mounted
+            w=d.volume();require(lib.v6_mount(c.byref(w))==2 and w.readonly and not w.mounted, 'lib.v6_mount(c.byref(w))==2 and w.readonly and not w.mounted')
             d.f.close();disk.f.close()
             checks.append({'name':'independent header/table CRC inspection, payload corruption detected, dual invalid metadata refuses mount','passed':True})
-        result.update(passed=True,source_sha256=hashlib.sha256(src.read_bytes()).hexdigest(),header_sha256=hashlib.sha256((ROOT/'include/engine/storage/volume6.h').read_bytes()).hexdigest(),volume_state_bytes=c.sizeof(Volume),whole_file_buffer_required=False,guest_qualification=False)
+        result.update(test_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),passed=True,source_sha256=hashlib.sha256(src.read_bytes()).hexdigest(),header_sha256=hashlib.sha256((ROOT/'include/engine/storage/volume6.h').read_bytes()).hexdigest(),volume_state_bytes=c.sizeof(Volume),whole_file_buffer_required=False,guest_qualification=False)
     except Exception:
         result['error']=redact(traceback.format_exc());print(result['error'])
     (out/'volume-results.json').write_bytes((json.dumps(result,indent=2)+'\n').encode())
