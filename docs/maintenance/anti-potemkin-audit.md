@@ -12,11 +12,11 @@ and negative checks, and responses to confirmed findings are recorded.
 | Area | State |
 | --- | --- |
 | Test validity and evidence provenance | In progress |
-| Build, boot and artifact identity | Pending |
-| Kernel scheduling, paging and isolation | Pending |
-| Storage, installation and recovery | Pending |
+| Build, boot and artifact identity | In progress |
+| Kernel scheduling, paging and isolation | In progress |
+| Storage, installation and recovery | In progress |
 | Windows loader, API behavior and original applications | Pending |
-| Native desktop applications and visible state | Pending |
+| Native desktop applications and visible state | In progress |
 | Devices, acceleration and virtual hardware | Pending |
 | Distribution, release and documentation claims | Pending |
 
@@ -266,3 +266,27 @@ probe, then System Monitor still reported success. The test stopped with
 exit 1. Reproduce with `py -3.10 tests/m14/isolation_diagnostic_native.py
 --revision stage13calc --mutate-probe`.
 [Negative QEMU evidence](../../evidence/audit/isolation-diagnostic-mutated-before.json)
+
+## Round 11 — Disk-format write verification
+
+**Genuine implementation in tested host scope.** The FAT32 formatter
+writes and reads back real sectors through the production disk adapter,
+as implemented in `kernel/install/disk71.c:16`. A successful control
+wrote the expected signatures. Five separate 64 MiB formatting runs
+then acknowledged but discarded one write each. Both boot sectors,
+both FSInfo sectors and the first FAT reserved entries independently
+caused the operation to return `D71_IO`. The test checked the bytes
+directly on the in-memory disk.
+
+Reproduce with `py -3.10 tests/m71/write_readback_audit.py`. A
+temporary Windows host DLL built from the same C with the readback
+comparison outcome ignored returned success after losing the primary
+boot-sector write. The audit correctly failed on that mutant. The
+production source was untouched. The test covers visibility through
+the block interface, while power-loss and native adapter cases are
+still part of the wider storage audit.
+
+[Disk-format audit evidence](../../evidence/audit/disk-format-write-readback.json)
+
+Coverage remains 0 of 8 areas signed off, and M14 roadmap progress
+remains 10 of 17 (59%).
