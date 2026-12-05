@@ -2990,3 +2990,27 @@ before mapping. Post-mapping relocation and import table failures
 still need separate lifecycle work. Original WinUSB remains blocked
 at KeLeaveCriticalRegion. M14 roadmap progress remains 10 of 17 (59%).
 [Installed invalid section results](../../evidence/audit/stage13sections-native-wdm.json)
+
+
+### Round 121 - relocation failure after driver mapping
+
+The loader bounds each relocation block and target before use.
+For private drivers, relocation failure now unmaps the image and
+clears its module slot using the same cleanup as an unavailable
+import. On the clean stage13reloc ISO, a native caller requested a
+driver with an undersized relocation block and another with an
+unsupported relocation type. Both were mapped then rejected with
+STATUS_INVALID_IMAGE_FORMAT and unchanged input. The same caller
+completed valid driver I/O, with zero retained pages in total.
+
+QEMU and VMware independently installed the same ISO and booted
+twice without it. The original 7-Zip MSI and file manager also
+passed in VMware, exercising an ordinary Windows image on the
+shared loader. Original WinUSB still stops at KeLeaveCriticalRegion.
+
+Reproduce with native1.py --stage 13 --image-revision stage13reloc
+--profile compact, file_control1413_native.py --image-revision
+stage13reloc --driver --reference-driver winusb, and
+vmware_starter14.py / vmware4.py --stage 13 --image-revision
+stage13reloc. M14 roadmap progress remains 10 of 17 (59%).
+[Installed QEMU and VMware results](../../evidence/audit/stage13reloc-native.json)
