@@ -38,7 +38,8 @@ def main():
     c.OUT = out
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
-    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    if not (baseline["passed"] and baseline["build_id"] == manifest["build_id"]):
+        raise AssertionError("VirGL acceptance check failed")
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-virgl")
@@ -65,15 +66,21 @@ def main():
                 terminal = bytes(t.app_view(guest).text)
                 log = guest.log()[marker:]
                 if label == "virgl":
-                    assert expected_marker in log, log
-                    assert terminal_marker in terminal, terminal
+                    if not (expected_marker in log):
+                        raise AssertionError(log)
+                    if not (terminal_marker in terminal):
+                        raise AssertionError(terminal)
                     if rect:
-                        assert "M1413_GPU_RECT verified_pixels=16" in log, log
+                        if not ("M1413_GPU_RECT verified_pixels=16" in log):
+                            raise AssertionError(log)
                 else:
-                    assert expected_marker not in log
-                    assert b"No secondary VirtIO GPU was found." in terminal, terminal
+                    if not (expected_marker not in log):
+                        raise AssertionError("VirGL acceptance check failed")
+                    if not (b"No secondary VirtIO GPU was found." in terminal):
+                        raise AssertionError(terminal)
                 retained = f.stats(guest)[0] - pages_before
-                assert retained == 0, retained
+                if not (retained == 0):
+                    raise AssertionError(retained)
                 results[label] = {"retained_dma_or_mapping_pages": retained}
             except Exception:
                 # Read host renderer diagnostics after the owned VM has stopped.

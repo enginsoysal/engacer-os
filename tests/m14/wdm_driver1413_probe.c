@@ -28,7 +28,14 @@ static int console_first(unsigned event){
     __atomic_store_n(&console_trace,event==1&&prior==11?12:19,__ATOMIC_RELEASE);
     return 1;
 }
+__declspec(dllimport) int GetConsoleMode(H,unsigned *);
+__declspec(dllimport) int SetConsoleMode(H,unsigned);
 static void verify_console(void){
+    H output=GetStdHandle((unsigned)-11);
+    unsigned mode=0,after=0;
+    if(!GetConsoleMode(output,&mode)||!SetConsoleMode(output,mode)||
+       SetConsoleMode(output,~mode)||GetLastError()!=50||
+       !GetConsoleMode(output,&after)||after!=mode)ExitProcess(100);
     int (*generate)(unsigned,unsigned)=GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"GenerateConsoleCtrlEvent");
     if(!generate)ExitProcess(97);
     console_sender=GetCurrentThreadId();

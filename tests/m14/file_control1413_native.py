@@ -28,7 +28,7 @@ if args.reference_hid and not args.driver:
     parser.error("--reference-hid requires --driver")
 if args.console_fix and not args.driver:
     parser.error("--console-fix requires --driver")
-revision = ("stage13signal" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
+revision = ("stage13mode" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
             "stage13wgl" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -69,7 +69,8 @@ def build(out):
         exports["engacerdriver"] = ("EngacerDriverControlW", "EngacerDriverControlExW")
         exports["kernel32"] += ("CreateThread", "CancelSynchronousIo", "WaitForSingleObject",
                                 "GetLastError", "CloseHandle", "Sleep", "SetConsoleCtrlHandler",
-                                "GetModuleHandleW", "GetProcAddress", "GetCurrentThreadId")
+                                "GetModuleHandleW", "GetProcAddress", "GetCurrentThreadId",
+                                "GetConsoleMode", "SetConsoleMode")
     else:
         exports["kernel32"] += ("CreateFileW", "DeviceIoControl", "CloseHandle", "GetLastError",
                                "CreateEventW", "WaitForSingleObject", "GetOverlappedResult")
