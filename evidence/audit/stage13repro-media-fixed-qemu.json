@@ -1,0 +1,26 @@
+{
+  "source_commit": "07f340c6",
+  "iso_sha256": "c59644081fa22b38e2db04767ebadebb822cd8c6f33ec0bffc9613ba14b1d632",
+  "procedure": "Use tools/vm/config.py arguments() with the round 45 ISO, 1024 MiB RAM, Q35/TCG, CD boot, no disk and no network. Run once with OVMF and again with both pflash drives removed and -bios bios-256k.bin. Read the serial output and terminate each VM two seconds after ENGINE_OS_KERNEL_ENTRY appears.",
+  "scope": "Live CD firmware-to-kernel smoke test",
+  "runs": {
+    "uefi": [
+      "ENGINE_OS_KERNEL_ENTRY build=816d804c2d30e3bac3043354c2daaceb",
+      "M13_STARTUP_PHASE value=0x0000000000000000",
+      "M3_PREEMPTION_PASS",
+      "M2_PAGE_ACCOUNTING_BALANCED",
+      "M2_ISOLATION_PASS",
+      "M13_STARTUP_PHASE value=0x0000000000000001",
+      "M13_STARTUP_PHASE value=0x0000000000000002",
+      "M13_STARTUP_PHASE value=0x0000000000000003"
+    ],
+    "bios": [
+      "ENGINE_OS_KERNEL_ENTRY build=816d804c2d30e3bac3043354c2daaceb",
+      "M13_STARTUP_PHASE value=0x0000000000000000",
+      "M3_PREEMPTION_PASS",
+      "M2_PAGE_ACCOUNTING_BALANCED",
+      "M2_ISOLATION_PASS",
+      "M13_STARTUP_PHASE value=0x0000000000000001"
+    ]
+  }
+}

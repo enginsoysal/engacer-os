@@ -1495,3 +1495,15 @@ Boot verification of the corrected ISO and a second independent full
 build remain open. Audit coverage remains 0 of 8 areas signed off, and
 the M14 roadmap remains 10 of 17 (59%).
 [Corrected packaging evidence](../../evidence/audit/stage13repro-media-repeat-fixed.json)
+
+### Round 46 - live boot of the corrected ISO
+
+The exact round 45 ISO reached kernel entry under QEMU OVMF and
+SeaBIOS. Both runs reported preemption and balanced page accounting.
+The test booted the live CD without a disk and stopped shortly after
+kernel entry. Installer and full feature acceptance for this ISO
+remain open, as does a two-build clean reproducibility test.
+[QEMU serial evidence and reproduction instructions](../../evidence/audit/stage13repro-media-fixed-qemu.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
