@@ -1547,3 +1547,28 @@ applications and broader GUI behavior remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 50 - unseen x64 bzip2recover import failure
+
+Classify this as partial implementation of Windows runtime compatibility
+(medium severity). The unmodified Git for Windows bzip2recover 1.0.8
+binary produced its usage message and exit code 1 on Windows with no
+arguments. The exact stage13stable guest mapped the verified bytes, but
+the PE import resolver rejected 24 msvcrt.dll imports before the app
+could print that message. The job correctly failed. Comparing only the
+exit code would have produced a false pass.
+
+Reproduce by using the existing no-argument executable picker journey
+in tests/m14/original_sqldiff_audit.py with the stage13stable baseline.
+For this audit the harness was adapted in memory to allow that revision,
+source the original binary from Git for Windows mingw64/bin, and compare
+the Windows 'usage is' output. The guest and vendor binary were
+unmodified. See user/windows8/loader141.inc:306 and :317 for the genuine
+unsupported-import path and user/windows8/providers145.inc:2 for the
+provider table. Implement and independently test the missing CRT
+semantics through the shared provider, then run a functional bzip2recover
+case with a generated input. This round covers startup only.
+[Native and Windows observations](../../evidence/audit/stage13stable-original-bzip2recover.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

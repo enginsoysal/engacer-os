@@ -1,0 +1,26 @@
+{
+  "build_id": "9833b7d1b3728140e47f7bde27e94570",
+  "iso_sha256": "76829d033af272c36bab1236ae74749a5878cd62a90ee568a4e8644175045e0c",
+  "executable": "bzip2recover.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "288e19b3b6aa826fd650c308f4c0756954e5ead10b4f4aa9dc0e8adc34b446bb",
+  "scope": "Ordinary product picker, original x64 bzip2recover with no arguments",
+  "original_file_bytes": 50679,
+  "pe_mapped_bytes": 1687552,
+  "windows_exit": 1,
+  "windows_output": "bzip2recover 1.0.8: extracts blocks from damaged .bz2 files.\nbzip2recover.exe: usage is `bzip2recover.exe damaged_file_name'.\n\trestrictions on size of recovered file: None\n",
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "A required Windows function is not available yet.",
+  "native_output": "Mapped original image: bzip2recover.exe bytes=1687552 source-fnv32=861278982\nUnsupported import: msvcrt.dll!___lc_codepage_func\nUnsupported import: msvcrt.dll!___mb_cur_max_func\nUnsupported import: msvcrt.dll!__iob_func\nUnsupported import: msvcrt.dll!_amsg_exit\nUnsupported import: msvcrt.dll!_close\nUnsupported import: msvcrt.dll!_errno\nUnsupported import: msvcrt.dll!_fdopen\nUnsupported import: msvcrt.dll!_lock\nUnsupported import: msvcrt.dll!_open\nUnsupported import: msvcrt.dll!_unlock\nUnsupported import: msvcrt.dll!_write\nUnsupported import: msvcrt.dll!abort\nUnsupported import: msvcrt.dll!calloc\nUnsupported import: msvcrt.dll!fclose\nUnsupported import: msvcrt.dll!fopen\nUnsupported import: msvcrt.dll!fprintf\nUnsupported import: msvcrt.dll!fwrite\nUnsupported import: msvcrt.dll!getc\nUnsupported import: msvcrt.dll!localeconv\nUnsupported import: msvcrt.dll!perror\nUnsupported import: msvcrt.dll!putc\nUnsupported import: msvcrt.dll!signal\nUnsupported import: msvcrt.dll!strerror\nUnsupported import: msvcrt.dll!strncmp\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 A required Windows function is not available yet.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "matched_missing_arguments": false,
+  "passed": false
+}
