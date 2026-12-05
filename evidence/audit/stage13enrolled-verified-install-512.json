@@ -1,0 +1,76 @@
+{
+  "round": 85,
+  "harness_correction": "Copy enrolled variables after constructing the display fixture. Run with Python assertions enabled.",
+  "result": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.13",
+    "build_id": "7c44960664864b6f123baa53d47c48ea",
+    "iso_sha256": "dbec7ab08b6a228edcb6ead719ef53e381ddfe7e1f21ae3e9ce55b6c1bf84878",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 512,
+    "owned_fixture": "c71b16b8916146c1906c376d8708e179",
+    "checks": [
+      "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent installer-media-free startups use ordinary firmware discovery"
+    ],
+    "media": "usb",
+    "usb_sha256": "8f72ac87574ff0ad330c1f187524376c691f2b894a3868210b0e0030dc5adada",
+    "raw_installer_attached_over_xhci": true,
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1054,
+        1054,
+        98516,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  },
+  "serial": {
+    "install": [
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+      "LOADER_PAYLOAD_SHA256_OK",
+      "M6_INSTALL_PASS",
+      "M75_USER_RESTART",
+      "M75_INSTALLED_LOADER",
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+      "LOADER_PAYLOAD_SHA256_OK",
+      "M7_DESKTOP_READY build=7c44960664864b6f123baa53d47c48ea"
+    ],
+    "disk-only-1": [
+      "M75_INSTALLED_LOADER",
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+      "LOADER_PAYLOAD_SHA256_OK",
+      "M7_DESKTOP_READY build=7c44960664864b6f123baa53d47c48ea"
+    ],
+    "disk-only-2": [
+      "M75_INSTALLED_LOADER",
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+      "LOADER_PAYLOAD_SHA256_OK",
+      "M7_DESKTOP_READY build=7c44960664864b6f123baa53d47c48ea"
+    ]
+  }
+}

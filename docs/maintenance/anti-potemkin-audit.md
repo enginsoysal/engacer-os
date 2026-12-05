@@ -2248,3 +2248,28 @@ remains open. No reset logic was changed in this round.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 85 - correct the Secure Boot installer test environment
+
+Rounds 80 through 84 require a scope correction. The UI harness at
+tests/m74/ui.py:81 overwrites bytes reserved for its empty-variable
+template. Running with Python optimization disabled its guard and
+overwrote the enrolled store's initial record. The round 80 installer
+trace actually shows SecureBoot=0, although its separate direct
+disk-only probes show SecureBoot=1. The earlier standalone live,
+tamper and installed-disk probes bypassed the UI harness and retain
+their recorded scope.
+
+The corrected test installed the enrolled store after constructing
+the UI fixture and left Python assertions enabled. With 128 MiB the
+stage13enrolled medium stopped at allocate low pages before setup.
+With 512 MiB the exact signed medium installed in QEMU, booted the
+installed loader after a restart with USB attached, and then booted
+twice with USB detached. Each successful boot trace reports
+SecureBoot=1 and SetupMode=0. This verifies the default signed
+installation path on this virtual profile. Lower-memory support and
+physical device qualification remain open.
+[Corrected Secure Boot installation evidence](../../evidence/audit/stage13enrolled-verified-install-512.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
