@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import random
 import re
 import sqlite3
 import struct
@@ -44,6 +45,20 @@ def launcher(work):
     return exe.read_bytes()
 
 
+def seed_databases(work):
+    rng = random.Random(1413)
+    source = {i: rng.getrandbits(64).to_bytes(8, "big").hex() for i in range(1, 65)}
+    target = source.copy()
+    for i in rng.sample(list(source), 7):
+        del target[i]
+    for i in rng.sample(list(target), 9) + list(range(65, 72)):
+        target[i] = rng.getrandbits(64).to_bytes(8, "big").hex()
+    for name, rows in (("before.db", source), ("after.db", target)):
+        with sqlite3.connect(work / name) as database:
+            database.execute("CREATE TABLE sample(id INTEGER PRIMARY KEY, value TEXT NOT NULL)")
+            database.executemany("INSERT INTO sample VALUES (?, ?)", rows.items())
+
+
 def main():
     vendor = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Audits/sqlite-3540100"
     zip_path = vendor / "sqlite-tools-win-x64-3540100.zip"
@@ -55,7 +70,17 @@ def main():
     executable = vendor / "sqldiff.exe"
     if executable.read_bytes() != original:
         raise RuntimeError("The Windows comparison file differs from the vendor executable")
-    reference = vendor / "random-db"
+    stage = ROOT / "build/m14-native" / revision
+    baseline = json.loads((stage / "compact/results.json").read_bytes())
+    manifest = json.loads(ui.manifest_path12().read_bytes())
+    if not baseline["passed"] or baseline["build_id"] != manifest["build_id"]:
+        raise RuntimeError("The installed baseline belongs to another build")
+    source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
+              / baseline["owned_fixture"] / "owned.img")
+    work, disk, _ = clone(ui, source, "original-sqldiff-audit")
+    reference = work
+    if args.compare:
+        seed_databases(reference)
     inputs = ("before.db", "after.db") if args.compare else ()
     windows = subprocess.run([executable, *inputs], cwd=reference if args.compare else vendor,
                              capture_output=True, text=True, timeout=15)
@@ -66,22 +91,11 @@ def main():
     elif windows.returncode != 1 or expected not in windows.stderr + windows.stdout:
         raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
 
-    stage = ROOT / "build/m14-native" / revision
-    baseline = json.loads((stage / "compact/results.json").read_bytes())
-    manifest = json.loads(ui.manifest_path12().read_bytes())
-    if not baseline["passed"] or baseline["build_id"] != manifest["build_id"]:
-        raise RuntimeError("The installed baseline belongs to another build")
-    source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
-              / baseline["owned_fixture"] / "owned.img")
-    work, disk, _ = clone(ui, source, "original-sqldiff-audit")
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     path = product + "/sqldiff.exe"
     launch_path = product + "/sqldiff-launcher.exe" if args.compare else path
     payloads = {name: (reference / name).read_bytes() for name in inputs}
     if args.compare:
-        hashes = json.loads((reference / "reference.json").read_bytes())["file_sha256"]
-        if any(hashlib.sha256(data).hexdigest() != hashes[name] for name, data in payloads.items()):
-            raise AssertionError("The database fixture changed")
         payloads["sqldiff-launcher.exe"] = launcher(work)
 
     def boot(label):
@@ -145,15 +159,14 @@ def main():
     mapped_size = struct.unpack_from("<I", original, pe_header + 24 + 56)[0]
     observed_original = (f"Mapped original image: sqldiff.exe bytes={mapped_size} "
                          f"source-fnv32={fingerprint(original)}") in output
-    if not observed_original or "M8_CPL3_CREATED" not in log:
-        raise AssertionError((state, message, output, log))
+    observed_original = observed_original and "M8_CPL3_CREATED" in log
     result = dict(build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
                   scope="Original x64 sqldiff with independent database inputs" if args.compare else
                         "Ordinary product picker, original x64 sqldiff with no arguments",
                   original_file_bytes=len(original), pe_mapped_bytes=mapped_size,
                   windows_exit=windows.returncode, windows_output=(windows.stdout + windows.stderr).replace(str(executable), "sqldiff.exe"),
-                  native_state=state, native_exit=exit_code, native_message=message,
+                  observed_original=observed_original, native_state=state, native_exit=exit_code, native_message=message,
                   native_output=output, trace=log.splitlines(),
                   matched_missing_arguments=exit_code == windows.returncode and expected in output)
     if args.compare:
@@ -163,7 +176,7 @@ def main():
         result["fixture_hashes"] = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
         result["sql_lines"] = len(sql.splitlines())
         result["verified_replay"] = False
-        if sql:
+        if result["matches_windows_sql"]:
             with sqlite3.connect(":memory:") as parsed:
                 disk = sqlite3.connect(reference / "before.db")
                 try:
@@ -174,10 +187,14 @@ def main():
                 with sqlite3.connect(reference / "after.db") as target:
                     result["verified_replay"] = (parsed.execute("SELECT * FROM sample ORDER BY id").fetchall()
                                                  == target.execute("SELECT * FROM sample ORDER BY id").fetchall())
+    result["passed"] = observed_original and (
+        exit_code == 0 and result["verified_replay"] if args.compare else result["matched_missing_arguments"])
     data = json.dumps(result, indent=2)
     name = "original-sqldiff-compare.json" if args.compare else "original-sqldiff-audit.json"
     (stage / name).write_text(data + "\n", encoding="utf-8")
     print(data)
+    if not result["passed"]:
+        raise AssertionError(f"Native sqldiff comparison disagreed with the reference. See {name}.")
 
 
 if __name__ == "__main__":
