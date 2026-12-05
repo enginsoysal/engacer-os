@@ -78,7 +78,7 @@ static int MS f_QueryActCtxW(unsigned flags,HANDLE context,const void*sub,unsign
     case 1:length=16;break;
     case 2:length=64;break;
     case 5:length=12;break;
-    case 6:error=50;break; /* Compatibility elements require an activation-context provider. */
+    case 6:return 1;
     default:error=87;break;
    }
    if(!error){
