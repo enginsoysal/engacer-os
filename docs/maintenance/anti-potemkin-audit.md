@@ -1927,3 +1927,20 @@ in addition to the PDF body.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 70 - two IPPS owners and untrusted certificate control
+
+On stage13jobmeta, the loopback printer received eight PDF jobs
+with the correct document titles and AppId-specific payload hashes.
+The second app printed after removal of the first and after a cold
+restart. The harness independently verified the kernel spool slots,
+the title-storage pointers and transport state were cleared after
+every completed client. The untrusted test endpoint received TLS
+traffic but accepted zero jobs. Reproduce with print1413_native.py
+--image-revision stage13jobmeta --submit --job-control --two-apps
+--untrusted-first and the round 68 test distro and certificate fixture.
+Original print clients and physical printers remain unverified.
+[Two-owner print and certificate evidence](../../evidence/audit/stage13jobmeta-ipps-two-owners.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

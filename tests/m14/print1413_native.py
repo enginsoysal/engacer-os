@@ -35,8 +35,8 @@ if args.job_control and not args.submit:
     parser.error("--job-control requires --submit")
 if args.image_revision in ("stage13device", "stage13audit") and args.submit:
     parser.error("--submit requires an image built with the loopback printer trust profile")
-if args.image_revision == "stage13jobmeta" and (not args.job_control or args.two_apps):
-    parser.error("stage13jobmeta requires --submit --job-control for the single-owner metadata case")
+if args.image_revision == "stage13jobmeta" and not args.job_control:
+    parser.error("stage13jobmeta requires --submit --job-control for the metadata case")
 submit = args.submit
 REVISION = args.image_revision or ("stage13devipps" if args.two_apps else "stage13job" if args.job_control else
                                    "stage13ipps" if submit else "stage13spool")
@@ -242,7 +242,10 @@ def run_test(stage, out):
             volume.close()
 
     control = [] if args.job_control else None
+    expected_titles = ("M14.13 print probe", "Second M14.13 print probe") if REVISION == "stage13jobmeta" else None
     if args.two_apps:
+        titles = expected_titles * 4 if expected_titles else None
+        spool_symbols = ("print_jobs1413", "current_transfer", "print_titles1413") if titles else ("print_jobs1413", "current_transfer")
         expected = [pdf_a, pdf_a, pdf_b, pdf_b, pdf_b, pdf_b, pdf_b, pdf_b]
         measurements = []
 
@@ -268,7 +271,7 @@ def run_test(stage, out):
             require(transition_before in (0, 4) and transition_after == 4, 'The measured Windows transition-stack pages differ')
             transition_pages = transition_after - transition_before
             require(retained == transition_pages, (retained, transition_before))
-            for symbol in ("print_jobs1413", "current_transfer"):
+            for symbol in spool_symbols:
                 address, size = ui.symbol(symbol, installed=True)
                 require(ui.memory(guest, address, size) == bytes(size), symbol)
             require(len(jobs) == first + 2, jobs)
@@ -282,7 +285,7 @@ def run_test(stage, out):
             with tempfile.TemporaryDirectory(prefix="untrusted-ipps-", dir=work) as directory:
                 untrusted = Path(directory)
                 fingerprint = untrusted_certificate(untrusted)
-                with printer(untrusted, out, documents=expected) as rejected_jobs:
+                with printer(untrusted, out, documents=expected, job_names=titles) as rejected_jobs:
                     with boot("print-untrusted") as guest:
                         guest.wait("M7_DHCP_CONFIGURED", timeout=120)
                         pointer = desktop(guest)
@@ -297,7 +300,7 @@ def run_test(stage, out):
                         address, _ = ui.symbol("info8", installed=True)
                         state, _, exit_code = struct.unpack("<III", ui.memory(guest, address, 12))
                         require((state, exit_code) == (3, 102), (state, exit_code))
-                        for symbol in ("print_jobs1413", "current_transfer"):
+                        for symbol in spool_symbols:
                             address, size = ui.symbol(symbol, installed=True)
                             require(ui.memory(guest, address, size) == bytes(size), symbol)
                 require(not rejected_jobs, "The untrusted endpoint received a submitted PDF")
@@ -308,7 +311,7 @@ def run_test(stage, out):
                                  accepted_jobs=len(rejected_jobs), spool_and_transfer_reclaimed=True,
                                  network_capture=traffic)
 
-        with printer(certs, out, control, expected) as jobs:
+        with printer(certs, out, control, expected, job_names=titles) as jobs:
             with boot("print-spool") as guest:
                 guest.wait("M7_DHCP_CONFIGURED", timeout=120)
                 pointer = desktop(guest)
@@ -357,7 +360,6 @@ def run_test(stage, out):
                               staged_bytes=len(staged), staged_pages=len(pages))
 
     interrupted = [] if args.cancel_active else None
-    expected_titles = ("M14.13 print probe", "Second M14.13 print probe") if REVISION == "stage13jobmeta" else None
     endpoint = (printer(ROOT / "build/m14-native/stage13ipps/fixture", out, control,
                         interrupted=interrupted, job_names=expected_titles)
                 if submit else nullcontext([]))
