@@ -702,3 +702,10 @@ success, then injected an endpoint-startup error. The current report
 was unpassed both during setup and after failure. The original
 historical evidence remains separate from the per-run report.
 [Stale success regression](../../evidence/audit/ipps-stale-report-rejection.json)
+
+A separate integrity readback grouped the audit's ISO-bound reports
+by build and independently hashed all five corresponding local ISO
+files. Every recorded build-and-digest pair matched its local
+manifest and ISO bytes. This check also includes negative results;
+an artifact identity link does not change a failed test's outcome.
+[Audit artifact readback](../../evidence/audit/local-audit-iso-readback.json)
