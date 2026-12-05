@@ -38,7 +38,22 @@ static void chain75_try(efi_handle image,efi_system_table*system,efi_loaded_imag
  }
  if(at>=1024||!hard)return;const uint16_t name[]=u"\\EFI\\BOOT\\BOOTX64.EFI";unsigned n=4+sizeof(name);
  path[at]=4;path[at+1]=4;path[at+2]=(uint8_t)n;path[at+3]=(uint8_t)(n>>8);memcpy(path+at+4,name,sizeof(name));at+=n;memcpy(path+at,"\x7f\xff\x04\0",4);
- efi_handle child=0;efi_status status=bs->load_image(0,image,path,0,0,&child);
+ efi_handle child=0;
+#ifdef ENGINE_M14
+ /* Keep firmware image loading out of the installed kernel's fixed range.
+    The installed image build bounds this range at 0x5f8000. */
+ uint64_t kernel_base=0x200000;
+ const uint64_t kernel_pages=(0x5f8000-0x200000)/4096;
+ efi_status guard=bs->allocate_pages(2,2,kernel_pages,&kernel_base);
+ if(EFI_ERROR(guard)){
+  serial_text("M75_CHAIN_KERNEL_GUARD_UNAVAILABLE status=");serial_hex(guard);serial_text("\n");
+ }
+#endif
+ efi_status status=bs->load_image(0,image,path,0,0,&child);
+#ifdef ENGINE_M14
+ if(!EFI_ERROR(guard)&&EFI_ERROR(bs->free_pages(kernel_base,kernel_pages)))
+  fail("release chain-loader kernel range");
+#endif
  if(!EFI_ERROR(status)&&child){serial_text("M75_CHAIN_DISK_LOADER\n");status=bs->start_image(child,0,0);}
  serial_text("M75_CHAIN_RETURNED status=");serial_hex(status);serial_text("\n");
 }
