@@ -619,3 +619,25 @@ operation returned error 50. It never reached the writes or original
 application. This isolates the console-device refusal from SQLite's
 database operations.
 [Old standard-runtime console control](../../evidence/audit/console-output-handle-before.json)
+
+## Round 18 — IPP host validation under optimization
+
+**Misleading test success.** In `tests/m14/ipp1413_host.py`, removable
+assertions checked the independent request bytes and performed several
+parser calls, including truncated responses and short output buffers.
+An altered expected end-of-attributes byte made the ordinary old test
+fail. The same deliberately incorrect expectation printed all three
+PASS lines under Python optimization.
+
+The test now evaluates IPP requests, responses, transfer results and
+ownership checks in both modes. Normal and optimized runs passed with
+the correct expectation and refused the same mutation before a PASS
+marker. Reproduce the positive check using `py -3.10 -O
+tests/m14/ipp1413_host.py`. The transport host fixture uses controlled
+I/O. The independent native two-AppId loopback IPPS replay on the
+recorded development ISO is a separate check.
+
+[Host mutation evidence](../../evidence/audit/ipp-host-optimized-checks.json)
+
+Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
+progress remains 10 of 17 (59%).
