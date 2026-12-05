@@ -2597,3 +2597,19 @@ its next child was created in the same foreground task, which never
 completed within 300 seconds. A full reinstall with B live remains
 unverified. M14 roadmap progress remains 10 of 17 (59%).
 [Original console output and status](../../evidence/audit/stage13retire-original-7zip-console.json)
+
+
+### Round 103 - live reinstall separated from service-start diagnosis
+
+Two more installed QEMU runs passed service startup and App A
+removal with the peer still active. Both opened the native MSI
+chooser (serial purpose 9), then failed to find the original MSI row.
+Typing the Downloads path without an idle wait and clicking the
+Downloads shortcut reproduced the failure. No reinstall started.
+The observer now reports a missing picker row directly instead of
+waiting for a Next control that may not be present. It also writes
+the guest status, console, serial tail and live GPU owner/handle
+pairs when a foreground Windows task times out.
+
+Python syntax validation passed. Live peer reinstall remains
+unverified. M14 roadmap progress remains 10 of 17 (59%).

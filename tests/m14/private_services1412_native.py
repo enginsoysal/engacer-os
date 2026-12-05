@@ -103,7 +103,8 @@ def main():
                    "private-services-audio" if args.audio else
                    "private-services-gpu" if args.gpu else "private-services")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").unlink(missing_ok=True)
+    for artifact in ("results.json", "timeout.json"):
+        (out / artifact).unlink(missing_ok=True)
     c.OUT = out
     meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
     baseline = json.loads((stage / "compact/results.json").read_text(encoding="utf-8"))
@@ -166,6 +167,8 @@ def main():
             if any(control[5] == 55000 + row for control in f.controls(guest)):
                 pointer.desktop(55000 + row, True, settle=settle)
                 return
+            if not any(control[5] == 54023 for control in f.controls(guest)):
+                break
             pointer.desktop(54023, True, settle=settle)
         raise AssertionError("Picker path missing: " + path)
 
@@ -179,7 +182,19 @@ def main():
                 break
             time.sleep(.1)
         else:
-            raise TimeoutError(guest.log()[start:][-1500:])
+            status, message, console = output(guest)
+            diagnostic = {
+                "control": control,
+                "timeout_seconds": timeout,
+                "status": status,
+                "message": message,
+                "console": console,
+                "serial_tail": guest.log()[start:][-12000:],
+            }
+            if args.gpu:
+                diagnostic["gpu_owner_handle_pairs"] = gpu_contexts(guest)
+            (out / "timeout.json").write_text(json.dumps(diagnostic, indent=2) + "\n", encoding="utf-8")
+            raise TimeoutError(f"Windows Apps control {control} timed out: {out / 'timeout.json'}")
         pointer.drain()
         status, message, console = output(guest)
         if not (status[2] == expected_exit):
@@ -245,20 +260,13 @@ def main():
         pointer.desktop(12013, True, settle=False)
         if not (c.flag(guest, "picker12") == 9):
             raise AssertionError('Acceptance check failed: c.flag(guest, "picker12") == 9')
-        pointer.desktop(54019, True, settle=False)
-        def send_key(*keys):
-            guest.qmp("send-key", {"keys": [{"type": "qcode", "data": key} for key in keys], "hold-time": 40})
-            time.sleep(.16)
-            pointer.drain()
-
-        send_key("ctrl", "a")
-        for character in "/Users/Owner/Downloads":
-            if character.isupper():
-                send_key("shift", character.lower())
-            else:
-                send_key("slash" if character == "/" else character)
-        send_key("ret")
-        pointer.drain()
+        if path == download:
+            pointer.desktop(54019, True)
+            c.key(guest, "ctrl", "a")
+            c.type_text(guest, "/Users/Owner/Downloads")
+            c.key(guest, "ret")
+        else:
+            pointer.desktop(54017, True, settle=False)  # Downloads
         select(guest, pointer, path, settle=False)
         pointer.desktop(54011, True, settle=False)
         if not ("M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in action(guest, pointer, 12000)):
