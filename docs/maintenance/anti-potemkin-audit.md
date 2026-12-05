@@ -65,3 +65,26 @@ Earlier release families still contain assertions in their publication
 paths. Those paths, complete public artifact readback, and the remaining
 test inventory are open. End-to-end audit coverage remains 0 of 8 areas.
 M14 roadmap progress remains 10 of 17 stages marked complete (59%).
+
+The optimized two-AppId QEMU run on build 16f2ecccf09e80a77af946d0aefc7dba
+passed. It observed the missing DLL before repair and measured SHA-256
+500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e after
+repair, matching the original payload. App B retained its own VirGL
+context after app A was removed. Evidence is recorded in
+[qemu-repair-optimized-audit.json](../../evidence/M14/13/development/qemu-repair-optimized-audit.json).
+
+## Round 3 — Remaining optimized release entry points
+
+The release directory contained 22 entry points with 155 remaining
+assertions. These entry points now reject optimized execution because it
+would remove their checks. All 22 rejected real optimized invocations.
+The older VMware configuration helpers are still importable for the
+current packager because their checked workflows are entered separately.
+M14.13 development media packaged successfully with the M14 VMware
+packager under optimization. Its exact build ID was
+16f2ecccf09e80a77af946d0aefc7dba. Historical accepted artifacts were
+outside the test writes.
+
+Both release-tool checks and a native repair scenario now have scoped
+positive and negative evidence. Full audit coverage is 0 of 8 areas.
+M14 roadmap progress remains 10 of 17 stages marked complete (59%).
