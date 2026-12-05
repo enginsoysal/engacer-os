@@ -7,8 +7,8 @@ static void boot72_name(uint16_t *name,unsigned number){
  const char*hex="0123456789ABCDEF";name[0]='B';name[1]='o';name[2]='o';name[3]='t';
  for(unsigned i=0;i<4;++i)name[4+i]=(uint16_t)hex[(number>>(12-i*4))&15];name[8]=0;
 }
-static efi_status boot72_register_path(efi_runtime_services*rt,const uint8_t *partition,unsigned *changed){
- if(changed)*changed=0;
+static efi_status boot72_register_path(efi_runtime_services*rt,const uint8_t *partition,unsigned *created){
+ if(created)*created=0;
  if(!rt||!rt->get_variable||!rt->set_variable)return EFI_INVALID_PARAMETER;
  const uint16_t description[]=ENGINE_PRODUCT_UTF16;
  const uint16_t path[]=u"\\EFI\\BOOT\\BOOTX64.EFI";
@@ -30,14 +30,14 @@ static efi_status boot72_register_path(efi_runtime_services*rt,const uint8_t *pa
  else if(!EFI_ERROR(status)&&attribute==7&&length==bytes&&!memcmp(current,option,bytes)){owned=n;break;}
  else if(EFI_ERROR(status)&&status!=EFI_BUFFER_TOO_SMALL)return status;}
  if(owned==UINT32_MAX){if(free==UINT32_MAX)return EFI_INVALID_PARAMETER;owned=free;boot72_name(name,owned);
- status=rt->set_variable(name,&boot72_global,7,bytes,option);if(EFI_ERROR(status))return status;}
+ status=rt->set_variable(name,&boot72_global,7,bytes,option);if(EFI_ERROR(status))return status;
+ if(created)*created=owned;}
  boot72_name(name,owned);uint64_t length=sizeof(current);attrs=0;
  status=rt->get_variable(name,&boot72_global,&attrs,&length,current);
  if(EFI_ERROR(status))return status;if(attrs!=7||length!=bytes||memcmp(current,option,bytes))return EFI_INVALID_PARAMETER;
  unsigned used=1;next[0]=(uint16_t)owned;for(unsigned i=0;i<count;++i)if(order[i]!=owned)next[used++]=order[i];
  if(used>256)return EFI_INVALID_PARAMETER;
  if(size!=used*2||memcmp(order,next,used*2)){
- if(changed)*changed=1;
  status=rt->set_variable((uint16_t*)u"BootOrder",&boot72_global,7,used*2,next);if(EFI_ERROR(status))return status;}
  size=sizeof(order);attrs=0;status=rt->get_variable((uint16_t*)u"BootOrder",&boot72_global,&attrs,&size,order);
  if(EFI_ERROR(status))return status;return attrs==7&&size==used*2&&!memcmp(order,next,used*2)?0:EFI_INVALID_PARAMETER;

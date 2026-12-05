@@ -41,11 +41,14 @@ static void chain75_try(efi_handle image,efi_system_table*system,efi_loaded_imag
 #if defined(ENGINE_M14) && defined(ENGINE_M72) && defined(ENGINE_SECURE_PAYLOAD)
  const uint8_t *partition=boot72_partition(source);
  efi_runtime_services *rt=system->runtime;
- unsigned changed=0;
+ unsigned created=0;
  if(partition&&rt&&rt->reset_system&&
-    !EFI_ERROR(boot72_register_path(rt,partition,&changed))&&changed){
-  serial_text("M75_CHAIN_TARGET_RESTART\n");
-  ((void(*)(uint32_t,efi_status,uint64_t,void*))rt->reset_system)(0,0,0,0);
+    !EFI_ERROR(boot72_register_path(rt,partition,&created))&&created){
+  uint16_t next=(uint16_t)created;
+  if(!EFI_ERROR(rt->set_variable((uint16_t*)u"BootNext",&boot72_global,7,sizeof(next),&next))){
+   serial_text("M75_CHAIN_TARGET_RESTART\n");
+   ((void(*)(uint32_t,efi_status,uint64_t,void*))rt->reset_system)(0,0,0,0);
+  }
  }
 #endif
  efi_handle child=0;efi_status status=bs->load_image(0,image,path,0,0,&child);
