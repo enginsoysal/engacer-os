@@ -65,14 +65,16 @@ def printer(certs, out, control=None, documents=None, interrupted=None):
             expected = (sample_pdf() if documents is None else
                         documents[job_id - 1] if job_id <= len(documents) else None)
             if operation == 2 and expected is not None and body[8:] == request + expected:
+                received = body[8 + len(request):]
+                digest = hashlib.sha256(received).hexdigest()
                 if interrupted is not None and not interrupted:
-                    interrupted.append(hashlib.sha256(expected).hexdigest())
+                    interrupted.append(digest)
                     time.sleep(5)
                     return
-                (out / "received.pdf").write_bytes(body[-len(expected):])
+                (out / "received.pdf").write_bytes(received)
                 jobs.append(dict(request_id=struct.unpack_from(">I", body, 4)[0],
-                                 tls=self.connection.version(), bytes=len(expected),
-                                 sha256=hashlib.sha256(expected).hexdigest()))
+                                 tls=self.connection.version(), bytes=len(received),
+                                 sha256=digest))
             elif control is not None and operation in (8, 9) and jobs:
                 job_id = len(jobs)
                 target = (common + attribute(0x45, b"printer-uri", uri)
