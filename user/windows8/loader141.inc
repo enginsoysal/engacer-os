@@ -274,7 +274,21 @@ uint64_t pe8_module(const char *name){
  return 0;
 }
 const char*pe8_path(uint64_t base){int i=slot141(base);return i<0?0:modules141[i].path;}
-static void read141(int file,uint64_t size,uint64_t off,void*out,unsigned bytes){if(!range141(off,bytes,size)||seek8(file,(int64_t)off,0)!=(int64_t)off||read8(file,out,bytes)!=(int)bytes)fail8("The Windows image is truncated or could not be read.");}
+static unsigned read_exact141(int file,uint64_t size,uint64_t off,void *out,unsigned bytes){
+ return range141(off,bytes,size)&&seek8(file,(int64_t)off,0)==(int64_t)off&&read8(file,out,bytes)==(int)bytes;
+}
+static void read141(int file,uint64_t size,uint64_t off,void *out,unsigned bytes){
+ if(!read_exact141(file,size,off,out,bytes))fail8("The Windows image is truncated or could not be read.");
+}
+static uint64_t reject_header141(int file,unsigned *error,const char *message){
+#ifdef ENGINE_M14
+ if(driver_image1413&&error){close8(file);*error=193;return 0;}
+#else
+ (void)file;
+ (void)error;
+#endif
+ fail8(message);
+}
 static unsigned leaf141(const char*name){unsigned n=0;for(;name[n];++n)if(n>=95||name[n]=='/'||name[n]=='\\'||name[n]==':'||(unsigned char)name[n]<32)return 0;return n&&name[0]!='.';}
 static unsigned candidate141(const char*folder,const char*name,char*out){
  copy8(out,folder,256);if(len8(out)+len8(name)+2>=256)return 0;append8(out,"/",256);append8(out,name,256);w8_file_info info;if(!stat8(out,&info))return info.kind==1;
@@ -492,15 +506,24 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
 #endif
   fail8("The Windows image could not be opened.");
  }
- uint8_t dos[64],header[24],optional[512],sections[32][40];read141(file,info.size,0,dos,64);uint32_t offset=u32(dos+60);read141(file,info.size,offset,header,24);
- if(u16(dos)!=0x5a4d||u32(header)!=0x4550)fail8("The Windows image does not have a valid PE signature.");
+ uint8_t dos[64],header[24],optional[512],sections[32][40];
+ if(!read_exact141(file,info.size,0,dos,sizeof(dos)))
+  return reject_header141(file,error,"The Windows image is truncated or could not be read.");
+ uint32_t offset=u32(dos+60);
+ if(u16(dos)!=0x5a4d||!read_exact141(file,info.size,offset,header,sizeof(header))||u32(header)!=0x4550)
+  return reject_header141(file,error,"The Windows image does not have a valid PE signature.");
  unsigned pe32=u16(header+4)==0x014c;
- if(pe32&&!(index&&external&&(flags&8u)))fail8("This image targets Windows x86. This runtime currently executes x64 code.");
- if(!pe32&&u16(header+4)!=0x8664)fail8("This image uses an unsupported Windows processor architecture.");
- unsigned number=u16(header+6),options=u16(header+20);if(!number||number>32||options<(pe32?224u:240u)||options>sizeof(optional))fail8("The Windows image has an unsupported section/header count.");read141(file,info.size,(uint64_t)offset+24,optional,options);
+ if(pe32&&!(index&&external&&(flags&8u)))
+  return reject_header141(file,error,"This image targets Windows x86. This runtime currently executes x64 code.");
+ if(!pe32&&u16(header+4)!=0x8664)
+  return reject_header141(file,error,"This image uses an unsupported Windows processor architecture.");
+ unsigned number=u16(header+6),options=u16(header+20);
+ if(!number||number>32||options<(pe32?224u:240u)||options>sizeof(optional)||
+    !read_exact141(file,info.size,(uint64_t)offset+24,optional,options))
+  return reject_header141(file,error,"The Windows image has an unsupported section/header count.");
  const uint8_t *directories=optional+(pe32?96:112);
  if(u16(optional)!=(pe32?0x10b:0x20b)||u32(directories-4)<16)
-  fail8("The Windows image has an unsupported PE header layout.");
+  return reject_header141(file,error,"The Windows image has an unsupported PE header layout.");
  for(unsigned directory=0;directory<16;++directory){uint32_t rva=u32(directories+directory*8),bytes=u32(directories+4+directory*8);if(!rva&&bytes)fail8("The Windows data directory has no address.");if(rva&&bytes&&!range141(rva,bytes,directory==4?info.size:u32(optional+56)))fail8("The Windows data directory is outside its image or file.");}
  if(u16(optional+68)==W8_IMAGE_NATIVE_SUBSYSTEM1413){
   if(inspect141)print8("Native-subsystem Windows image: inspection only.\n");
@@ -522,7 +545,8 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
   fail8("The driver runtime requires a native-subsystem image.");
 #endif
  uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
- read141(file,info.size,(uint64_t)offset+24+options,sections,number*40);
+ if(!read_exact141(file,info.size,(uint64_t)offset+24+options,sections,number*40))
+  return reject_header141(file,error,"The Windows section table is truncated.");
  unsigned il_only=0;
 #ifdef ENGINE_M14
  /* An app runtime may map entryless IL metadata or a ReadyToRun DLL. */
