@@ -2787,3 +2787,29 @@ This was the standard UEFI starter with Secure Boot disabled.
 Physical qualification and original privileged driver operation
 remain open. M14 roadmap progress remains 10 of 17 (59%).
 [VMware results](../../evidence/audit/stage13usbd-native-vmware.json)
+
+
+### Round 112 - xHCI short control replies
+
+The existing xHCI control path waited only on the Status Stage TRB
+and accepted short completion as success. A descriptor caller
+could parse bytes beyond the actual reply from the zeroed buffer.
+Control IN now requests a separate completion on a short Data Stage
+and rejects it even after successful Status Stage completion. Both
+wait pointers are cleared on timeout and completion.
+
+A compiled host check of the actual control routine against simulated
+TRB events verified full and zero-byte success and short reply,
+residual status, stall and timeout rejection. The stage13usbctl ISO
+from clean source 603e5c15 installed and booted twice from disk in
+QEMU. Active BOT and UAS disconnect and fresh replacement passed with
+seven and eight DMA pages reclaimed, respectively. Random imported
+bytes were still identical after reboot.
+
+Reproduce with native1.py --stage 13 --image-revision stage13usbctl
+--profile compact, followed by usb_transfer_detach1413_native.py
+--image-revision stage13usbctl both with and without --uas. Short
+events were simulated separately; no physical short-reply trace
+was collected. M14 roadmap progress remains 10 of 17 (59%).
+[Intel xHCI specification](https://www.intel.com/content/dam/www/public/us/en/documents/technical-specifications/extensible-host-controler-interface-usb-xhci.pdf#page=471)
+[QEMU USB results](../../evidence/audit/stage13usbctl-native-usb.json)
