@@ -18,12 +18,76 @@ __declspec(dllimport) int WriteFile(handle, const void *, unsigned, unsigned *, 
 __declspec(dllimport) handle GetStdHandle(int);
 #endif
 
+#ifdef IO_CONTROL
+__declspec(dllimport) wchar_t *GetCommandLineW(void);
+__declspec(dllimport) handle CreateFileW(const wchar_t *, unsigned, unsigned, void *, unsigned, unsigned, handle);
+
+static const wchar_t executable[] = L"C:\\Program Files\\7-Zip\\sqldiff-launcher.exe";
+static wchar_t command[] =
+    L"\"C:\\Program Files\\7-Zip\\sqldiff-launcher.exe\" --io-control "
+    L"\"C:\\Program Files\\7-Zip\\before.db\" \"C:\\Program Files\\7-Zip\\after.db\"";
+
+static unsigned measure(const wchar_t *name) {
+    handle file = CreateFileW(name, 0x80000000u, 1, 0, 3, 0x80, 0);
+    if (file == (handle)(uintptr_t)-1) ExitProcess(0x90000u | GetLastError());
+    unsigned hash = 2166136261u, count;
+    unsigned char buffer[1024];
+    do {
+        if (!ReadFile(file, buffer, sizeof(buffer), &count, 0)) ExitProcess(0xa0000u | GetLastError());
+        for (unsigned i = 0; i < count; ++i) hash = (hash ^ buffer[i]) * 16777619u;
+    } while (count);
+    if (!CloseHandle(file)) ExitProcess(0xb0000u | GetLastError());
+    return hash;
+}
+
+static void io_control(void) {
+    wchar_t *cursor = GetCommandLineW();
+    if (*cursor == '"') {
+        ++cursor;
+        while (*cursor && *cursor != '"') ++cursor;
+        if (*cursor) ++cursor;
+    } else {
+        while (*cursor && *cursor != ' ') ++cursor;
+    }
+    while (*cursor == ' ') ++cursor;
+    if (!*cursor) return;
+    const wchar_t flag[] = L"--io-control";
+    for (unsigned i = 0; flag[i]; ++i) {
+        if (*cursor++ != flag[i]) ExitProcess(0xc0002u);
+    }
+    unsigned hashes[2];
+    for (unsigned file = 0; file < 2; ++file) {
+        while (*cursor == ' ') ++cursor;
+        if (*cursor++ != '"') ExitProcess(0xc0000u);
+        wchar_t path[256];
+        unsigned n = 0;
+        while (*cursor && *cursor != '"' && n < 255) path[n++] = *cursor++;
+        if (*cursor++ != '"') ExitProcess(0xc0001u);
+        path[n] = 0;
+        hashes[file] = measure(path);
+    }
+    const char digits[] = "0123456789abcdef";
+    for (unsigned file = 0; file < 2; ++file) {
+        char label[] = "SQLDIFF_IO 00000000\n";
+        for (unsigned i = 0; i < 8; ++i) label[11 + i] = digits[(hashes[file] >> (28 - i * 4)) & 15u];
+        unsigned sent;
+        if (!WriteFile(GetStdHandle(file ? -12 : -11), label, sizeof(label) - 1, &sent, 0)
+                || sent != sizeof(label) - 1) ExitProcess(0xd0000u | GetLastError());
+    }
+    ExitProcess(0);
+}
+#else
 static const wchar_t executable[] = L"C:\\Program Files\\7-Zip\\sqldiff.exe";
-static const wchar_t *volatile image = executable;
 static wchar_t command[] =
     L"\"C:\\Program Files\\7-Zip\\sqldiff.exe\" \"C:\\Program Files\\7-Zip\\before.db\" \"C:\\Program Files\\7-Zip\\after.db\"";
 
+#endif
+static const wchar_t *volatile image = executable;
+
 void entry(void) {
+#ifdef IO_CONTROL
+    io_control();
+#endif
     uint64_t startup[13] = {104};
     process_info child = {0};
     unsigned inherit = 0;

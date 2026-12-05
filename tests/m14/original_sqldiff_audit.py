@@ -18,7 +18,10 @@ import replay7
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--compare", action="store_true", help="Run the original executable with two seeded databases")
 parser.add_argument("--capture-pipe", action="store_true", help="Capture the original child process output through an inherited pipe")
+parser.add_argument("--io-control", action="store_true")
 args = parser.parse_args()
+if args.io_control and not args.capture_pipe:
+    parser.error("--io-control requires --capture-pipe")
 if args.capture_pipe and not args.compare:
     parser.error("--capture-pipe requires --compare")
 revision = "stage13fmt"
@@ -37,6 +40,8 @@ def launcher(work):
                "GetLastError", "ExitProcess")
     if args.capture_pipe:
         exports += ("CreatePipe", "SetHandleInformation", "ReadFile", "WriteFile", "GetStdHandle")
+    if args.io_control:
+        exports += ("CreateFileW", "GetCommandLineW")
     provider.write_text("LIBRARY kernel32.dll\nEXPORTS\n" + "\n".join(exports) + "\n", encoding="ascii")
     library_path = work / "kernel32.lib"
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(provider),
@@ -45,6 +50,7 @@ def launcher(work):
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
              "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
              *(["-DCAPTURE_PIPE"] if args.capture_pipe else []),
+             *(["-DIO_CONTROL"] if args.io_control else []),
              "-c", ROOT / "tests/m14/original_sqldiff_launcher.c", "-o", obj])
     exe = work / "sqldiff-launcher.exe"
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/manifest:no",
@@ -176,31 +182,45 @@ def main():
                   observed_original=observed_original, native_state=state, native_exit=exit_code, native_message=message,
                   native_output=output, trace=log.splitlines(),
                   matched_missing_arguments=exit_code == windows.returncode and expected in output)
-    if args.compare:
-        result.pop("matched_missing_arguments")
-        sql = "\n".join(line for line in output.splitlines() if re.match(r"^(INSERT|DELETE|UPDATE) ", line))
-        result["capture_pipe"] = args.capture_pipe
-        result["matches_windows_sql"] = sql == windows.stdout.strip()
-        result["fixture_hashes"] = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
-        result["sql_lines"] = len(sql.splitlines())
-        result["verified_replay"] = False
-        if result["matches_windows_sql"]:
-            with sqlite3.connect(":memory:") as parsed:
-                disk = sqlite3.connect(reference / "before.db")
-                try:
-                    disk.backup(parsed)
-                finally:
-                    disk.close()
-                parsed.executescript(sql)
-                with sqlite3.connect(reference / "after.db") as target:
-                    result["verified_replay"] = (parsed.execute("SELECT * FROM sample ORDER BY id").fetchall()
-                                                 == target.execute("SELECT * FROM sample ORDER BY id").fetchall())
-    result["passed"] = observed_original and (
-        exit_code == 0 and result["verified_replay"] if args.compare else result["matched_missing_arguments"])
+    if args.io_control:
+        def fnv(data):
+            value = 2166136261
+            for byte in data:
+                value = ((value ^ byte) * 16777619) & 0xffffffff
+            return f"{value:08x}"
+
+        expected_hashes = [fnv(payloads[name]) for name in inputs]
+        observed_hashes = re.findall(r"^SQLDIFF_IO ([0-9a-f]{8})$", output, re.M)
+        result.update(io_control=True, expected_hashes=expected_hashes, observed_hashes=observed_hashes,
+                      passed=exit_code == 0 and expected_hashes == observed_hashes)
+    else:
+        if args.compare:
+            result.pop("matched_missing_arguments")
+            sql = "\n".join(line for line in output.splitlines() if re.match(r"^(INSERT|DELETE|UPDATE) ", line))
+            result["capture_pipe"] = args.capture_pipe
+            result["matches_windows_sql"] = sql == windows.stdout.strip()
+            result["fixture_hashes"] = {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
+            result["sql_lines"] = len(sql.splitlines())
+            result["verified_replay"] = False
+            if result["matches_windows_sql"]:
+                with sqlite3.connect(":memory:") as parsed:
+                    disk = sqlite3.connect(reference / "before.db")
+                    try:
+                        disk.backup(parsed)
+                    finally:
+                        disk.close()
+                    parsed.executescript(sql)
+                    with sqlite3.connect(reference / "after.db") as target:
+                        result["verified_replay"] = (parsed.execute("SELECT * FROM sample ORDER BY id").fetchall()
+                                                     == target.execute("SELECT * FROM sample ORDER BY id").fetchall())
+        result["passed"] = observed_original and (
+            exit_code == 0 and result["verified_replay"] if args.compare else result["matched_missing_arguments"])
     data = json.dumps(result, indent=2)
     name = "original-sqldiff-audit.json"
     if args.compare:
         name = "original-sqldiff-pipe.json" if args.capture_pipe else "original-sqldiff-compare.json"
+    if args.io_control:
+        name = "original-sqldiff-io-control.json"
     (stage / name).write_text(data + "\n", encoding="utf-8")
     print(data)
     if not result["passed"]:
