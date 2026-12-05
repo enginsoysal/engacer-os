@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import secrets
 import sys
 
 import replay7
@@ -93,10 +94,14 @@ def main():
     c.OUT = out
     app_a = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     app_b = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
-    pdf_a = sample_pdf()
-    pdf_b = sample_pdf(b"Engacer M14.13 Notepad++ IPPS test")
-    fixture = build(out)
-    second_fixture = build(out / "notepad", pdf_b) if args.two_apps else None
+    if args.two_apps:
+        pdf_a = sample_pdf(b"Engacer audit App A " + secrets.token_hex(16).encode("ascii"))
+        pdf_b = sample_pdf(b"Engacer audit App B " + secrets.token_hex(16).encode("ascii"))
+        fixture = build(out, pdf_a)
+        second_fixture = build(out / "notepad", pdf_b)
+    else:
+        fixture = build(out)
+        second_fixture = None
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     iso_name = ui.IMAGE12 + ".iso"
