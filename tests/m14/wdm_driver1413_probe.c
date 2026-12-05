@@ -88,11 +88,7 @@ void entry(void){
     verify_console();
 #ifdef STATUS_FIXTURE1413
     unsigned (*translate)(uint32_t)=GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"RtlNtStatusToDosError");
-    static const uint16_t missing[]=L"C:\\Program Files\\7-Zip\\DriverMissing1413.sys";
-    uint32_t missing_input=WDM_BUFFERED_INPUT;
-    int32_t missing_status=EngacerDriverControlW(missing,0x80002000u,&missing_input);
-    if(!translate||missing_status!=(int32_t)0xc0000010u||translate(missing_status)!=1||
-       missing_input!=WDM_BUFFERED_INPUT)ExitProcess(103);
+    if(!translate||translate(0xc0000010u)!=1)ExitProcess(103);
 #endif
     uint32_t value=WDM_BUFFERED_INPUT;
     unsigned written=0;

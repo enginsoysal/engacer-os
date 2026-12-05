@@ -2897,3 +2897,27 @@ WinUSB. The existing user-mode vDbgPrintExWithPrefix export is
 silent because the protected runtime has no attached kernel
 debugger. This does not establish driver diagnostic output.
 M14 roadmap progress remains 10 of 17 (59%).
+
+
+### Round 117 - native driver error translation
+
+The stage13status image from cb202a7c installed in QEMU at 128 MiB
+and booted twice from disk. In the installed guest, the x64 caller
+resolved RtlNtStatusToDosError through the normal ntdll export.
+It translated the data error from an oversized driver completion
+and the delete-pending error from acquisition after remove-lock
+shutdown. Output buffers and completion lengths were checked.
+A direct translation of STATUS_INVALID_DEVICE_REQUEST also passed.
+
+The first version attempted to obtain that third status by opening a
+missing driver image. This terminated the caller with the image-read
+diagnostic instead of returning the intended status, so the final
+fixture uses a direct translation for that value. The report hashes
+the exact guest caller source, independently of the ISO source ID.
+
+Reproduce with native1.py --stage 13 --image-revision stage13status
+--profile compact, then file_control1413_native.py --image-revision
+stage13status --driver --reference-driver winusb. Original WinUSB
+still stopped before DriverEntry at KeLeaveCriticalRegion. M14
+roadmap progress remains 10 of 17 (59%).
+[Installed status translation results](../../evidence/audit/stage13status-native-wdm.json)
