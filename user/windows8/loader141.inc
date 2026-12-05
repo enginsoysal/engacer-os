@@ -455,6 +455,9 @@ static unsigned managed_image1411(int file,uint64_t length,uint32_t image_size,u
 }
 #endif
 
+#ifdef ENGINE_M14
+__attribute__((minsize))
+#endif
 static uint64_t load141_with_search(const char*path,unsigned external,unsigned*error,unsigned flags){
  (void)error;
  const char*name=basename141(path);if(!leaf141(name)||len8(path)>=256)fail8("The Windows module path exceeds its bound.");
