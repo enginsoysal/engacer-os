@@ -1,0 +1,12 @@
+{
+  "round": 82,
+  "tested_commit": "87a23bd8",
+  "iso_sha256": "bec567fb9c1ada4b928fb9bb42281ed134fb27d5a8bf9d7eb40fe7e5629fd1e6",
+  "usb_sha256": "d8b00cc3185188880c215dc2190ee4862bf5ee316d6a21279f6807f583ec615a",
+  "installation_passed": true,
+  "retained_usb_restart_passed": false,
+  "boot_target_restart_count": 12,
+  "followup_commit": "b8c036cf",
+  "followup_host_test_passed": true,
+  "followup_guest_test": "pending"
+}

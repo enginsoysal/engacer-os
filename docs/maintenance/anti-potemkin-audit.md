@@ -2184,3 +2184,24 @@ Direct disk boot after disconnecting USB remains verified in round 80.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 82 - GPT-bound startup option and one-shot restart
+
+The authenticated loader can now register a UEFI path naming the
+installed GPT EFI partition. The host test independently decoded
+the partition node and checked foreign entry preservation and
+idempotence. The first signed build reached 0x8008b0 and was refused
+by the existing 8 MiB live limit. Size optimization of the live
+desktop restored a build within that limit.
+
+The signed stage13direct build installed in QEMU, but OVMF kept
+selecting the original USB entry after reset. Updating BootOrder
+alone caused repeated restarts. The follow-up now requests BootNext
+only when it creates a direct entry, so the same entry cannot cause
+another automatic reset on later boots. The host test passed again.
+A new signed installation run is required to verify the one-shot
+restart with USB retained.
+[Observed restart failure](../../evidence/audit/stage13direct-retained-usb-restart.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
