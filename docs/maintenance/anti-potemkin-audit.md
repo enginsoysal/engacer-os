@@ -2683,3 +2683,21 @@ report hashes the exact observer. The separate chooser issue, original
 privileged drivers, physical qualification and release closure remain
 open. M14 roadmap progress remains 10 of 17 (59%).
 [Full VirGL lifecycle results](../../evidence/audit/stage13retire-full-virgl-lifecycle.json)
+
+
+### Round 107 - original driver memory comparison contract
+
+Added RtlCompareMemory to the private ntoskrnl resolver. The
+implementation returns the length of the common byte prefix, including
+zero for an empty comparison. This satisfies one previously unresolved
+import from the captured original WinUSB binary.
+
+Compiled the exact production function into a temporary DLL and
+compared it against Windows ntdll RtlCompareMemory with 4,096 generated
+pairs of buffers, seed 14912500489293358835. Lengths were 1 through
+8,192 bytes, with either a random changed byte or entirely equal
+buffers. Both implementations also returned zero for length zero.
+Guest binding of this export is still pending. The WinUSB critical
+region and WDF/USBD contracts remain open. M14 roadmap progress
+remains 10 of 17 (59%).
+[Windows RtlCompareMemory contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlcomparememory)

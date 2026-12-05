@@ -85,6 +85,12 @@ static void MS driver_work_queue1413(void *item,driver_work_callback1413 callbac
  driver_work1413.thread=driver_worker_start1413(driver_work_run1413,0);
  if(!driver_work1413.thread)driver_work1413.error=(int32_t)0xc000009au;
 }
+static size_t MS driver_compare_memory1413(const void *left,const void *right,size_t length){
+ const unsigned char *a=left,*b=right;
+ size_t matched=0;
+ while(matched<length&&a[matched]==b[matched])++matched;
+ return matched;
+}
 static void MS driver_string_init1413(wdm1413_unicode_string *string,const uint16_t *source){
  uint16_t units=0;
  if(source)while(units<32766&&source[units])++units;
@@ -172,6 +178,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
  if(equal8(name,"RtlCopyUnicodeString"))return (void *)driver_string_copy1413;
+ if(equal8(name,"RtlCompareMemory"))return (void *)driver_compare_memory1413;
  if(equal8(name,"IoInitializeRemoveLockEx"))return (void *)driver_remove_init1413;
  if(equal8(name,"IoAcquireRemoveLockEx"))return (void *)driver_remove_acquire1413;
  if(equal8(name,"IoReleaseRemoveLockEx"))return (void *)driver_remove_release1413;
