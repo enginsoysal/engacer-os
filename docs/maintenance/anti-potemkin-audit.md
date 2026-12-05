@@ -821,3 +821,33 @@ sits in a history directory without the 176 attachments it references.
 Its companion README records the source byte mismatch that required
 a new Night build. The current M7 acceptance record has 176 matching
 references. Digest agreement establishes byte identity only.
+
+
+## Round 22 — native resume from a seeded registry migration
+
+The migration runner used Python assertions for the fixture build check,
+fixture preparation and post-boot byte comparisons. Optimization
+removed those operations and checks. It also left a prior success report
+after a failed preflight. This is a high-severity test evidence defect.
+The checks now execute under optimization, stale results are cleared at
+startup, and the shared owned-image clone checks remain active.
+
+Run `py -3.10 -O tests/m14/migration1410_native.py --stage 12` with the
+existing matching private A/B fixture. On two installed QEMU boots from
+an owned disk, the migration preserved all nine legacy records, copied
+seven exact payloads to private storage, skipped one modified value and
+one competing ownership claim, removed the seeded staging tree, and
+wrote the expected journal receipt. An optimized run supplied with an
+incorrect fixture build ID failed before cloning and removed the prior
+success report. An optimized clone invocation also refused an external
+source path.
+
+The recovery precondition was seeded on a stopped disk. This proves
+native handling of that state. Exact interruption during a live
+migration, interrupted EXE migration and physical storage remain
+unverified by this run.
+
+[Native readback report](../../evidence/audit/migration1412-optimized-native.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
