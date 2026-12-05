@@ -1,0 +1,234 @@
+{
+  "round": 64,
+  "runs": {
+    "scheduler": {
+      "passed": true,
+      "revision": "stage13crt2",
+      "build_id": "85bf779227e96a9ea797ff46daddcfea",
+      "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+      "synthetic": true,
+      "checks": [
+        "4 genuine Windows threads per process",
+        "suspended start and resume",
+        "real timed sleeps",
+        "wait-all joins and zero-timeout",
+        "distinct thread IDs",
+        "recursive contended critical sections",
+        "per-thread dynamic TLS isolation",
+        "real thread return codes",
+        "24 sequential thread-close/reuse cycles within each process",
+        "wait-all preserves unsatisfied object states",
+        "named event independent handles",
+        "auto/manual reset and event producer wake",
+        "semaphore limit and consumption",
+        "one-shot/periodic timers and cancellation",
+        "3 repeated process closes retain zero pages"
+      ],
+      "samples": [
+        {
+          "turn": 1,
+          "retained_pages": 0
+        },
+        {
+          "turn": 2,
+          "retained_pages": 0
+        },
+        {
+          "turn": 3,
+          "retained_pages": 0
+        }
+      ],
+      "sleep_cpu_halt_observations": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "output": "Mapped original image: 7z.exe bytes=24576 source-fnv32=4081992954\nRunning the original Windows executable in a protected process.\n\nM142_CPU_ONLY_32_HANDOFFS_PASS\nM142_PRIORITY_ORDER 0 1\nM142_PRIORITY_ORDER 1 0\nM142_SLEEP_IDLE_BEGIN\nM142_THREADS_TLS_WAIT_SLEEP_LOCK_PASS\n",
+      "fixture_sha256": "5c5075709a7f1b43159a7e91227e94d01b40735c1e9296be7888cba7afbca3fe",
+      "cpu_only_handoffs_per_run": 32
+    },
+    "diagnostic": {
+      "passed": true,
+      "build_id": "85bf779227e96a9ea797ff46daddcfea",
+      "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+      "trace": [
+        "M7_APP_RING3_CREATED kind=0x0000000000000004",
+        "M7_APP_FAULT vector=0x0000000000000006",
+        "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+        "M7_APP_RING3_CREATED kind=0x0000000000000004",
+        "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000008",
+        "M7_APP_RING3_CREATED kind=0x0000000000000004",
+        "M7_APP_FAULT vector=0x000000000000000e",
+        "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+        "M7_APP_RING3_CREATED kind=0x0000000000000004",
+        "M7_APP_FAULT vector=0x000000000000000e",
+        "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+        "M7_APP_RING3_CREATED kind=0x0000000000000004",
+        "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+        "M7_APP_ISOLATION_PASS"
+      ],
+      "observed": [
+        [
+          "fault",
+          6
+        ],
+        [
+          "contained",
+          2
+        ],
+        [
+          "contained",
+          8
+        ],
+        [
+          "fault",
+          14
+        ],
+        [
+          "contained",
+          2
+        ],
+        [
+          "fault",
+          14
+        ],
+        [
+          "contained",
+          2
+        ],
+        [
+          "contained",
+          2
+        ],
+        [
+          "diagnostic",
+          "M7_APP_ISOLATION_PASS"
+        ]
+      ],
+      "expected": [
+        [
+          "fault",
+          6
+        ],
+        [
+          "contained",
+          2
+        ],
+        [
+          "contained",
+          8
+        ],
+        [
+          "fault",
+          14
+        ],
+        [
+          "contained",
+          2
+        ],
+        [
+          "fault",
+          14
+        ],
+        [
+          "contained",
+          2
+        ],
+        [
+          "contained",
+          2
+        ],
+        [
+          "diagnostic",
+          "M7_APP_ISOLATION_PASS"
+        ]
+      ],
+      "mutation": null
+    }
+  }
+}

@@ -1805,3 +1805,21 @@ failure from the guest to the test process.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 64 - callback-free thread handoffs and contained CPU faults
+
+On stage13crt2 the x64 thread fixture completed 32 CPU-only handoffs
+per run and yielded opposite worker orders with reversed priorities.
+Three repeat closes each retained zero managed pages. The separate
+System Monitor diagnostic matched the runtime trace, including one
+invalid-opcode and two page faults contained in user processes.
+Reproduce with thread_native2.py --image-revision stage13crt2
+--preemption --cycles 3 and isolation_diagnostic_native.py
+--revision stage13crt2, adding that revision to each harness and
+using the matching ISO name. Both ran with optimization enabled.
+This does not cover every priority class, memory pressure condition
+or cross-process scheduling workload.
+[Scheduler and isolation observations](../../evidence/audit/stage13crt2-scheduler-isolation.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
