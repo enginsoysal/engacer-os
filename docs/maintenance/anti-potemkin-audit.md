@@ -2093,3 +2093,26 @@ Boot remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 78 - signed streaming boot under owner-enrolled OVMF
+
+A fresh disposable code-signing certificate was enrolled using the
+existing TCG-only M4.5 enroller and a temporary OVMF variable store.
+The pinned SignTool signed the round 77 streaming verifier. A copy
+of that variable store was supplied to each new QEMU instance.
+The xHCI USB with the signed verifier and unchanged M14.13 payloads
+entered the kernel under SecureBoot=1 and SetupMode=0. The unsigned
+verifier received Access Denied from firmware. The same signed
+verifier refused both one-byte payload changes with exit 69.
+
+Reproduce round 77 using the existing secure.py enrollment header
+and tests/m45/firmware/enroll.c, but sign the current streaming
+loader with the ephemeral certificate via owner.sign_image.
+Give only disposable QEMU instances copies of the enrolled vars.
+The certificate is test-specific. This proves an authenticated
+live boot with enrolled virtual firmware. Installed-disk signing
+and boot, stock OEM trust and the physical Dell remain open.
+[Owner-enrolled boot observations](../../evidence/audit/stage13bootdiag-enrolled-secure-boot.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).

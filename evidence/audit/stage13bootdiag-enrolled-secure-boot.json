@@ -1,0 +1,48 @@
+{
+  "round": 78,
+  "loader_sha256": "86ee596dffe9fb6cac4f162f9e5dc260acac9decd450849922ece0356dc2bdd5",
+  "kernel_sha256": "80f122050bc78037c85c6b2cce770f7440777c31151c03f0347e045923138ec4",
+  "init_sha256": "44f941e862c5dff7755434abb369852de4747597f50fbfc99fe8eb1d1decced0",
+  "owner_certificate_sha256": "4787e18f62790b0394557ec1315dab963588b565cc24dc23f6b9b7718202cc18",
+  "enrollment": {
+    "case": "enroll",
+    "guest_exit": 33,
+    "trace": [
+      "ENROLL_TEST_POLICY_PASS"
+    ]
+  },
+  "runs": [
+    {
+      "case": "valid",
+      "guest_exit": null,
+      "trace": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_PAYLOAD_SHA256_OK",
+        "ENGINE_OS_KERNEL_ENTRY build=eda4e55f59dcd0e9f144616d88061fd6"
+      ]
+    },
+    {
+      "case": "kernel",
+      "guest_exit": 69,
+      "trace": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    },
+    {
+      "case": "init",
+      "guest_exit": 69,
+      "trace": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    },
+    {
+      "case": "unsigned",
+      "guest_exit": null,
+      "trace": [
+        "BdsDxe: failed to load Boot0001 \"UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:02.0-3\" from PciRoot(0x0)/Pci(0x2,0x0)/USB(0x2,0x0): Access Denied"
+      ]
+    }
+  ]
+}
