@@ -1960,3 +1960,16 @@ stage13checked and omitting --boot-only from vmware4.py.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 72 - current USB and legacy BIOS install
+
+QEMU installed stage13checked from the raw USB IMG via xHCI under
+UEFI and from the ISO using SeaBIOS. Each installed guest then
+booted from disk twice with its installation medium disconnected.
+Reproduce with native1.py --stage 13 --image-revision stage13checked
+--profile compact using --media usb and then --firmware bios in
+separate runs. Physical USB boot and Secure Boot remain open.
+[USB and SeaBIOS reports](../../evidence/audit/stage13checked-usb-bios.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
