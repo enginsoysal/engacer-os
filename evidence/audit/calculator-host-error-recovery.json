@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "host_only": true,
+  "normal_cases": 17,
+  "error_cases": 5,
+  "recovery_cases": 2,
+  "random_seed": 740613,
+  "independent_decimal_cases": 512,
+  "invalid_input_persistence_cases": 4,
+  "audited_recovery_cases": 2
+}

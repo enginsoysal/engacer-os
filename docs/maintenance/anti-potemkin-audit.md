@@ -175,3 +175,22 @@ The negative run and successful result are recorded below.
 
 - [Old build rejection](../../evidence/M14/13/development/qemu-move-window-repaint-before.log)
 - [Corrected build](../../evidence/M14/13/development/qemu-move-window-repaint.json)
+
+## Round 8 — Calculator used a stale value after invalid input
+
+Entering 1 + 2.1234567 and pressing equals originally cleared the error
+and calculated from the last valid six-place value. An invalid edit now
+stays invalid until the user clears it or corrects the entry. The
+existing six-place arithmetic and truncation rules still apply.
+
+The former production calculation failed the expanded host test.
+The repaired implementation passed 17 established cases and 512 seeded
+comparisons against Python Decimal. Four invalid operation cases
+preserved the error and two corrected entries recovered exact results.
+The host test ran with Python optimization and uses unconditional gates.
+[Host evidence](../../evidence/audit/calculator-host-error-recovery.json)
+
+The installed QEMU test for the published and corrected builds is
+running. It drives Calculator by normal guest input and checks the
+native application state consumed by the display. This round does not
+mark the desktop audit area complete. M14 roadmap progress remains 59%.
