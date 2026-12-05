@@ -2205,3 +2205,23 @@ restart with USB retained.
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
+
+### Round 83 - BootNext restart still repeated in enrolled QEMU
+
+The clean signed stage13bootnext build installed successfully.
+Firmware repeatedly chose the file-only BootE000 entry, even
+after the new GPT-bound entry and BootNext were written. The
+serial trace recorded repeated automatic restarts and no installed
+desktop. The host timed out after the guest did not consume the
+previous pointer edge. The automatic reset and target-bound
+registration changes were reverted. Disk-only Secure Boot
+from round 80 remains the verified path.
+
+Reproduce with b8c036cf using the round 80 owner-signed build and
+enrolled QEMU setup with revision stage13bootnext. Leave USB
+attached during the installer restart. Future diagnosis should
+inspect the firmware variable store and memory map across a reset.
+[BootNext failure evidence](../../evidence/audit/stage13bootnext-retained-usb-retest.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
