@@ -280,7 +280,7 @@ static unsigned read_exact141(int file,uint64_t size,uint64_t off,void *out,unsi
 static void read141(int file,uint64_t size,uint64_t off,void *out,unsigned bytes){
  if(!read_exact141(file,size,off,out,bytes))fail8("The Windows image is truncated or could not be read.");
 }
-static uint64_t reject_header141(int file,unsigned *error,const char *message){
+static uint64_t reject_unmapped_image141(int file,unsigned *error,const char *message){
 #ifdef ENGINE_M14
  if(driver_image1413&&error){close8(file);*error=193;return 0;}
 #else
@@ -508,29 +508,29 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  }
  uint8_t dos[64],header[24],optional[512],sections[32][40];
  if(!read_exact141(file,info.size,0,dos,sizeof(dos)))
-  return reject_header141(file,error,"The Windows image is truncated or could not be read.");
+  return reject_unmapped_image141(file,error,"The Windows image is truncated or could not be read.");
  uint32_t offset=u32(dos+60);
  if(u16(dos)!=0x5a4d||!read_exact141(file,info.size,offset,header,sizeof(header))||u32(header)!=0x4550)
-  return reject_header141(file,error,"The Windows image does not have a valid PE signature.");
+  return reject_unmapped_image141(file,error,"The Windows image does not have a valid PE signature.");
  unsigned pe32=u16(header+4)==0x014c;
  if(pe32&&!(index&&external&&(flags&8u)))
-  return reject_header141(file,error,"This image targets Windows x86. This runtime currently executes x64 code.");
+  return reject_unmapped_image141(file,error,"This image targets Windows x86. This runtime currently executes x64 code.");
  if(!pe32&&u16(header+4)!=0x8664)
-  return reject_header141(file,error,"This image uses an unsupported Windows processor architecture.");
+  return reject_unmapped_image141(file,error,"This image uses an unsupported Windows processor architecture.");
  unsigned number=u16(header+6),options=u16(header+20);
  if(!number||number>32||options<(pe32?224u:240u)||options>sizeof(optional)||
     !read_exact141(file,info.size,(uint64_t)offset+24,optional,options))
-  return reject_header141(file,error,"The Windows image has an unsupported section/header count.");
+  return reject_unmapped_image141(file,error,"The Windows image has an unsupported section/header count.");
  const uint8_t *directories=optional+(pe32?96:112);
  if(u16(optional)!=(pe32?0x10b:0x20b)||u32(directories-4)<16)
-  return reject_header141(file,error,"The Windows image has an unsupported PE header layout.");
- for(unsigned directory=0;directory<16;++directory){uint32_t rva=u32(directories+directory*8),bytes=u32(directories+4+directory*8);if(!rva&&bytes)fail8("The Windows data directory has no address.");if(rva&&bytes&&!range141(rva,bytes,directory==4?info.size:u32(optional+56)))fail8("The Windows data directory is outside its image or file.");}
+  return reject_unmapped_image141(file,error,"The Windows image has an unsupported PE header layout.");
+ for(unsigned directory=0;directory<16;++directory){uint32_t rva=u32(directories+directory*8),bytes=u32(directories+4+directory*8);if(!rva&&bytes)return reject_unmapped_image141(file,error,"The Windows data directory has no address.");if(rva&&bytes&&!range141(rva,bytes,directory==4?info.size:u32(optional+56)))return reject_unmapped_image141(file,error,"The Windows data directory is outside its image or file.");}
  if(u16(optional+68)==W8_IMAGE_NATIVE_SUBSYSTEM1413){
   if(inspect141)print8("Native-subsystem Windows image: inspection only.\n");
 #ifdef ENGINE_M14
   else if(driver_image1413){
    if(pe32||u32(directories+72)||u32(directories+104))
-    fail8("The driver runtime requires an AMD64 image without TLS or delayed imports.");
+    return reject_unmapped_image141(file,error,"The driver runtime requires an AMD64 image without TLS or delayed imports.");
   }
 #endif
   else{
@@ -542,11 +542,11 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  if(!inspect141&&index==0&&((u16(header+22)&0x2000)||(u16(optional+68)!=3&&u16(optional+68)!=2)))fail8("This Windows executable subsystem is not supported. The app was not started.");
 #ifdef ENGINE_M14
  if(driver_image1413&&u16(optional+68)!=W8_IMAGE_NATIVE_SUBSYSTEM1413)
-  fail8("The driver runtime requires a native-subsystem image.");
+  return reject_unmapped_image141(file,error,"The driver runtime requires a native-subsystem image.");
 #endif
- uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)fail8("The Windows image size, headers or entry point are invalid.");
+ uint32_t size=u32(optional+56),headers=u32(optional+60),entry=u32(optional+16);if(!size||size>IMAGE141_LIMIT||headers>info.size||headers>size||headers<(uint64_t)offset+24+options+(uint64_t)number*40||entry>=size)return reject_unmapped_image141(file,error,"The Windows image size, headers or entry point are invalid.");
  if(!read_exact141(file,info.size,(uint64_t)offset+24+options,sections,number*40))
-  return reject_header141(file,error,"The Windows section table is truncated.");
+  return reject_unmapped_image141(file,error,"The Windows section table is truncated.");
  unsigned il_only=0;
 #ifdef ENGINE_M14
  /* An app runtime may map entryless IL metadata or a ReadyToRun DLL. */
@@ -568,9 +568,9 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  if(il_only)entry=0;
  uint32_t alignment=u32(optional+32);
  if(alignment<4096||(alignment&(alignment-1))||(!il_only&&alignment!=4096)||(size&(alignment-1)))
-  fail8("The Windows image has unsupported native section alignment.");
+  return reject_unmapped_image141(file,error,"The Windows image has unsupported native section alignment.");
  uint32_t previous=(headers+4095u)&~4095u;
- for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),span=u32(s+8)>raw?u32(s+8):raw,rva=u32(s+12),flags=u32(s+36);if(!span)continue;if((rva&(alignment-1))||rva<previous||!range141(rva,span,size)||!range141(u32(s+20),raw,info.size)||((flags&0xa0000000u)==0xa0000000u))fail8("The Windows image has overlapping, writable-executable or invalid sections.");previous=(rva+span+4095u)&~4095u;}
+ for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),span=u32(s+8)>raw?u32(s+8):raw,rva=u32(s+12),flags=u32(s+36);if(!span)continue;if((rva&(alignment-1))||rva<previous||!range141(rva,span,size)||!range141(u32(s+20),raw,info.size)||((flags&0xa0000000u)==0xa0000000u))return reject_unmapped_image141(file,error,"The Windows image has overlapping, writable-executable or invalid sections.");previous=(rva+span+4095u)&~4095u;}
  uint64_t preferred=pe32?u32(optional+28):u64(optional+24);
  uint32_t reloc=u32(directories+40),reloc_size=u32(directories+44);
  uint64_t address;
@@ -581,7 +581,7 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
   low=!pe32&&w8_fixed_pe_range1412(preferred,size);
 #endif
   if((preferred&65535)||(!high&&!low))
-   fail8("The fixed Windows image base is outside the supported x64 address range.");
+   return reject_unmapped_image141(file,error,"The fixed Windows image base is outside the supported x64 address range.");
   address=preferred;
  }else address=address141(size);
  if(sys8(W8_SYS_RESERVE,address,size,3,0,0))fail8("The Windows image could not reserve its bounded address range.");

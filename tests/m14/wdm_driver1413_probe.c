@@ -102,7 +102,12 @@ void entry(void){
     static const uint16_t *const malformed[]={
         L"C:\\Program Files\\7-Zip\\DriverBadSignature1413.sys",
         L"C:\\Program Files\\7-Zip\\DriverBadOffset1413.sys",
-        L"C:\\Program Files\\7-Zip\\DriverShortHeader1413.sys"
+        L"C:\\Program Files\\7-Zip\\DriverShortHeader1413.sys",
+#ifdef BAD_SECTION_DRIVER_FIXTURE1413
+        L"C:\\Program Files\\7-Zip\\DriverWrongSubsystem1413.sys",
+        L"C:\\Program Files\\7-Zip\\DriverWriteExecute1413.sys",
+        L"C:\\Program Files\\7-Zip\\DriverBadSectionRange1413.sys",
+#endif
     };
     for(unsigned i=0;i<sizeof(malformed)/sizeof(*malformed);++i)
         if(EngacerDriverControlW(malformed[i],0x80002000u,&value)!=(int32_t)0xc000007bu||
