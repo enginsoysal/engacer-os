@@ -1616,3 +1616,19 @@ from the import errors and further unsupported exports reached the
 the exact stream adapter. Actual redirected CRT I/O in the guest
 remains unverified.
 [Build, boot and application retest](../../evidence/audit/stage13crt-build-boot-and-retest.json)
+
+### Round 53 - original SQLite regression after CRT changes
+
+The unmodified vendor SQLite shell on stage13crt returned all 65
+expected rows for seed 3279841627. Its output matched the same vendor
+binary on Windows and independently derived rows. Stopped-disk
+readback passed database integrity checking, preserved the committed
+changes, and retained the row from the rollback. The harness used the
+round 40 command with stage13crt and the new seed, allowing the new
+revision in memory. This verifies the known SQLite transaction and
+process-output journey on the new candidate. It does not exercise the
+new msvcrt fgetc adapter directly.
+[SQLite regression report](../../evidence/audit/stage13crt-original-sqlite-regression.json)
+
+Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
+remains 10 of 17 (59%).
