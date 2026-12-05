@@ -290,3 +290,19 @@ still part of the wider storage audit.
 
 Coverage remains 0 of 8 areas signed off, and M14 roadmap progress
 remains 10 of 17 (59%).
+
+### QEMU follow-up for rounds 9 and 10
+
+Development build `bd84eda5e39eeeecd100452ff7661d47` completed
+an installation and two disk-only boots under QEMU. The Calendar retest
+confirmed an empty editor and a read-error notice after the malformed
+load. Editing and attempting to save preserved the original bytes, as
+verified by direct readback from the stopped test disk.
+[Verified Calendar repair](../../evidence/audit/calendar-invalid-note-after.json)
+
+System Monitor passed with the expected event sequence in the unmodified
+guest. On a separate disposable fixture the same substituted processor
+exception previously accepted was contained and rejected as the wrong
+result. This verifies the diagnostic repair on this build.
+[Corrected normal trace](../../evidence/audit/isolation-diagnostic-after.json)
+[Corrected negative trace](../../evidence/audit/isolation-diagnostic-mutated-after.json)
