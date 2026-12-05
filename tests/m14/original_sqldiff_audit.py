@@ -107,7 +107,7 @@ def main():
     result = dict(build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
                   scope="Ordinary product picker, original x64 sqldiff with no arguments",
-                  windows_exit=windows.returncode, windows_output=windows.stdout + windows.stderr,
+                  windows_exit=windows.returncode, windows_output=(windows.stdout + windows.stderr).replace(str(executable), "sqldiff.exe"),
                   native_state=state, native_exit=exit_code, native_message=message,
                   native_output=output, trace=log.splitlines(),
                   matched_missing_arguments=exit_code == windows.returncode and expected in output)
