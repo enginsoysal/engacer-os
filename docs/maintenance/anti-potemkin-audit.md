@@ -414,3 +414,27 @@ other controllers and full M14.13 acceptance remain open.
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
+
+### QEMU follow-up for rounds 13 and 15
+
+Build `96ae636596364a2499e3026584b275af` installed and completed
+two startups from disk. On that build, the identical owned Win64
+fixture matched Windows on 15 known codes for each of the ANSI
+and Unicode entry points. Both rejected every one of their 128
+unknown-ID requests with error 317 and left the caller buffers
+intact. The bounded English system-message repair is verified.
+Other languages and message resources outside this profile remain
+outside the tested implementation.
+[Corrected native formatter evidence](../../evidence/audit/format-message-native-after.json)
+
+The initial UAS fixture attempted to reuse a QEMU block node still
+held by the throttled disk. That run stopped with a QMP permission
+conflict before replacement. The revised fixture uses two physically
+separate test backing files with independent random content. Both
+UAS and BOT passed under Python optimization, with eight and seven
+DMA pages reclaimed, respectively. Both backing-file hashes matched
+their initial values, and all 3072 bytes imported into the guest came
+from the replacement. Neither test establishes physical hardware
+acceptance.
+[UAS evidence](../../evidence/audit/usb-uas-independent-replacement.json)
+[BOT evidence](../../evidence/audit/usb-bot-independent-replacement.json)
