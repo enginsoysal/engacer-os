@@ -185,8 +185,12 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
     if(stack->parameters.device_control.code==0x80002010u&&
        !IoAcquireRemoveLockEx(&device_lifetime,request,__FILE__,__LINE__,sizeof(device_lifetime))){
         IoReleaseRemoveLockAndWaitEx(&device_lifetime,request,sizeof(device_lifetime));
-        if(IoAcquireRemoveLockEx(&device_lifetime,request,__FILE__,__LINE__,sizeof(device_lifetime))==
-           (int32_t)0xc0000056u)status=0;
+        int32_t acquire=IoAcquireRemoveLockEx(&device_lifetime,request,__FILE__,__LINE__,sizeof(device_lifetime));
+#ifdef STATUS_FIXTURE1413
+        status=acquire;
+#else
+        if(acquire==(int32_t)0xc0000056u)status=0;
+#endif
     }
     request->io_status.result.status=status;
     IofCompleteRequest(request,0);

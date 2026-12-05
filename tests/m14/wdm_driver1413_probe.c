@@ -86,6 +86,14 @@ void entry(void);
 void *volatile relocation1413=&entry;
 void entry(void){
     verify_console();
+#ifdef STATUS_FIXTURE1413
+    unsigned (*translate)(uint32_t)=GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"RtlNtStatusToDosError");
+    static const uint16_t missing[]=L"C:\\Program Files\\7-Zip\\DriverMissing1413.sys";
+    uint32_t missing_input=WDM_BUFFERED_INPUT;
+    int32_t missing_status=EngacerDriverControlW(missing,0x80002000u,&missing_input);
+    if(!translate||missing_status!=(int32_t)0xc0000010u||translate(missing_status)!=1||
+       missing_input!=WDM_BUFFERED_INPUT)ExitProcess(103);
+#endif
     uint32_t value=WDM_BUFFERED_INPUT;
     unsigned written=0;
     static const uint16_t unsupported[]=L"C:\\Program Files\\7-Zip\\DriverUnsupported1413.sys";
@@ -99,12 +107,20 @@ void entry(void){
     uint32_t completed=99;
     if(EngacerDriverControlExW(driver,0x80002008u,&input,sizeof(input),&output,sizeof(output),&completed)||
        completed!=2||output!=UINT64_C(0x8877665544335a59))ExitProcess(85);
-    if(EngacerDriverControlExW(driver,0x8000200cu,0,0,&output,sizeof(output),&completed)!=(int32_t)0xc000003eu||
-       completed||output!=UINT64_C(0x8877665544335a59))ExitProcess(86);
+    int32_t oversized=EngacerDriverControlExW(driver,0x8000200cu,0,0,&output,sizeof(output),&completed);
+    if(oversized!=(int32_t)0xc000003eu||completed||output!=UINT64_C(0x8877665544335a59))ExitProcess(86);
+#ifdef STATUS_FIXTURE1413
+    if(translate(oversized)!=23)ExitProcess(104);
+#endif
     if(EngacerDriverControlExW(driver,0x80002008u,&input,65537,&output,sizeof(output),&completed)!=(int32_t)0xc000000du)
         ExitProcess(87);
     completed=99;
-    if(EngacerDriverControlExW(driver,0x80002010u,0,0,0,0,&completed)||completed)
+    int32_t removed=EngacerDriverControlExW(driver,0x80002010u,0,0,0,0,&completed);
+#ifdef STATUS_FIXTURE1413
+    if(removed!=(int32_t)0xc0000056u||translate(removed)!=5||completed)
+#else
+    if(removed||completed)
+#endif
         ExitProcess(88);
     value=WDM_PENDING_INPUT;
     if(EngacerDriverControlW(driver,0x80002014u,&value)||value!=WDM_PENDING_INPUT+37u)ExitProcess(89);
