@@ -16,13 +16,19 @@ fixture = r"""
 #include <engine/windows/raw_input1413.h>
 #include <engine/ui/gpu1413.h>
 
-typedef struct { uint64_t app_generation1410; } private_space142;
+typedef struct { uint64_t app_generation1410; unsigned background_service1411; } private_space142;
 static private_space142 client;
 static private_space142 *spaces142[] = {&client};
 static unsigned active_space142;
 static uint64_t stored_generation;
 static unsigned corrupt_generation, audio_starts, audio_releases, print_calls, raw_device_calls, raw_packet_calls;
-static unsigned gpu_clears;
+typedef struct { unsigned kind; } v6_entry;
+static v6_entry bundle = {2};
+static unsigned bundle_missing, gpu_clears;
+static const v6_entry *find8(const char *path){
+    assert(path[0] == 'A');
+    return bundle_missing ? 0 : &bundle;
+}
 static struct { uint64_t process_id; } input8 = {12};
 
 static unsigned app_owner_root1412(const private_space142 *space, char root[256]){
@@ -137,6 +143,13 @@ int main(void){
     corrupt_generation = 1;
     assert(dispatch(W8_SYS_GPU1413,W8_GPU_CLEAR1413,17,0xff123456,0,0) == -5);
     assert(gpu_clears == 1);
+    corrupt_generation = 0;
+    client.background_service1411 = 1;
+    assert(dispatch(W8_SYS_GPU1413,W8_GPU_CLEAR1413,17,0xff123456,0,0) == 0);
+    bundle_missing = 1;
+    assert(dispatch(W8_SYS_GPU1413,W8_GPU_CLEAR1413,17,0xff123456,0,0) == -5);
+    assert(dispatch(W8_SYS_AUDIO1413,1,0,0,0,0) == -5);
+    assert(gpu_clears == 2);
     assert(dispatch(W8_SYS_PRINT1413,1,0,0,0,0) == -5);
     assert(dispatch(W8_SYS_AUDIO1413,1,0,0,0,0) == -5);
     assert(dispatch(W8_SYS_RAWINPUT1413,W8_RAW_LIST1413,0,0,0,0) == -5);

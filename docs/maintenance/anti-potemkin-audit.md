@@ -2486,3 +2486,21 @@ clear assertion. The production source was left intact. This is
 dispatch coverage with a mocked generation store and GPU backend.
 Native retention of a live old-generation GPU client across an actual
 reinstall remains unverified. M14 roadmap progress remains 10 of 17 (59%).
+
+
+### Round 97 - background device requests after bundle removal
+
+Installation generations intentionally persist after removal. The
+device gate compared the generation alone, so a surviving background
+service could still pass it after removal of its bundle directory.
+Foreground clients block maintenance via w8_pending. Background
+services do not.
+
+The production gate now requires the bundle directory for background
+requests. The host regression preserves the generation record while
+removing the simulated directory. GPU and audio requests are denied.
+The previous gate fails the stale GPU clear assertion and the new
+gate passes. Run py -3.10 tests/m14/device_generation1413_host.py.
+The test uses production dispatch with simulated storage and device
+backends. A live QEMU reinstall and teardown test remains open.
+M14 roadmap progress remains 10 of 17 (59%).

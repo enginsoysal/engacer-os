@@ -631,8 +631,12 @@ static unsigned device_installation_current1413(void){
  const private_space142 *space=spaces142[active_space142];
  char root[256];
  uint64_t generation;
- return app_owner_root1412(space,root)&&!app_generation1410(root,0,&generation)&&
-        generation==space->app_generation1410;
+ if(!app_owner_root1412(space,root))return 0;
+ if(space->background_service1411){
+  const v6_entry *bundle=find8(root);
+  if(!bundle||bundle->kind!=2)return 0;
+ }
+ return !app_generation1410(root,0,&generation)&&generation==space->app_generation1410;
 }
 static void bootstrap_record_path1412(char path[256],const char *root){
  copy8(path,root,256);
