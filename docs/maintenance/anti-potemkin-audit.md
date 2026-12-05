@@ -132,3 +132,17 @@ observer also completed the positive run under optimization.
 These tests qualify the specified public artifact and virtual profiles.
 Physical boot and other build editions remain open. End-to-end audit
 coverage remains 0 of 8 areas. M14 roadmap progress remains 59%.
+
+## Round 6 — MoveWindow repaint semantics
+
+The Win32 MoveWindow implementation ignored bRepaint. A move requested
+with repaint enabled could return before any client WM_PAINT callback.
+The updated client path uses UpdateWindow for an immediate callback and
+honors the no-repaint request in the automatic client invalidation path.
+The native probe counts callbacks with repaint disabled and enabled
+before exercising the existing WGL resize and presentation checks.
+
+The original and corrected builds are under test. The scope is client
+repaint timing. Parent-region repaint and other Win32 window messages
+require separate qualification. The Win32 contract is documented in
+[Microsoft's MoveWindow reference](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-movewindow).
