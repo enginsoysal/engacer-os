@@ -2305,3 +2305,20 @@ the current resolver. No driver binary was loaded in this check.
 No overall M14.13 percentage follows from these criteria. The M14
 roadmap still records 10 of 17 closed (59%). Repository audit coverage
 remains 0 of 8 areas signed off.
+
+### Round 87 - original WinUSB rejected before its entry point
+
+The standard stage13checked candidate refused the exact local AMD64
+winusb.sys from round 86 with STATUS_ENTRYPOINT_NOT_FOUND. The
+first unresolved import was ntoskrnl.exe!ExReleaseFastMutexUnsafe.
+The caller continued and completed its separate native software-driver
+request, cancellation and removal-lock checks with zero retained
+pages. This demonstrates honest refusal of this driver rather than
+working WinUSB device I/O. The full import list in round 86 still
+defines the remaining integration scope.
+
+Reproduce with file_control1413_native.py --image-revision
+stage13checked --driver --reference-driver winusb. The audit applied
+the equivalent driver and revision substitution to that harness in
+memory and ran under Python optimization.
+[Original WinUSB refusal report](../../evidence/audit/stage13checked-winusb-native-refusal.json)

@@ -16,10 +16,12 @@ mode.add_argument("--whp", action="store_true", help="Run the WHP partition test
 mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process ownership test")
 mode.add_argument("--driver", action="store_true", help="Run the app-private WDM ABI fixture")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
-parser.add_argument("--reference-hid", action="store_true", help="Check rejection of the local Windows HID class reference")
+parser.add_argument("--reference-driver", choices=("hidclass", "winusb"), help="Check rejection of an unmodified local Windows driver")
+parser.add_argument("--reference-hid", dest="reference_driver", action="store_const", const="hidclass",
+                    help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit",),
+parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked"),
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
@@ -29,16 +31,16 @@ if args.wgl and not args.gpu:
     parser.error("--wgl requires --gpu")
 if args.whp_long and not args.whp:
     parser.error("--whp-long requires --whp")
-if args.reference_hid and not args.driver:
-    parser.error("--reference-hid requires --driver")
+if args.reference_driver and not args.driver:
+    parser.error("--reference-driver requires --driver")
 if args.console_fix and not args.driver:
     parser.error("--console-fix requires --driver")
 revision = ("stage13buffer" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
             "stage13paint" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 revision = args.image_revision or revision
-wdm_input = 317 if revision == "stage13audit" else 20
-pending_input = 193 if revision == "stage13audit" else 5
-amd64_addend = 0x37 if revision == "stage13audit" else 0x21
+wdm_input = 317 if revision in ("stage13audit", "stage13checked") else 20
+pending_input = 193 if revision in ("stage13audit", "stage13checked") else 5
+amd64_addend = 0x37 if revision in ("stage13audit", "stage13checked") else 0x21
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -136,16 +138,16 @@ def build_driver(out, unsupported=False):
 def main():
     stage = ROOT / "build/m14-native" / revision
     out = stage / ("whp" if args.whp else "gpu" if args.gpu else
-                   "wdm-reference-hid" if args.reference_hid else
+                   ("wdm-reference-hid" if args.reference_driver=="hidclass" else "wdm-reference-winusb") if args.reference_driver else
                    "wdm-driver" if args.driver else "file-control")
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").unlink(missing_ok=True)
     c.OUT = out
     fixture = build(out)
     driver = build_driver(out) if args.driver else None
-    if args.reference_hid:
+    if args.reference_driver:
         unsupported_driver = (Path(os.environ["SystemRoot"]) /
-                              "System32/drivers/hidclass.sys").read_bytes()
+                              f"System32/drivers/{args.reference_driver}.sys").read_bytes()
     else:
         unsupported_driver = build_driver(out, unsupported=True) if args.driver else None
     manifest = json.loads(ui.manifest_path12().read_bytes())
@@ -229,7 +231,7 @@ def main():
             (out / (name + "-caller-output.txt")).write_text(output, encoding="utf-8")
             if not (expected in output):
                 raise AssertionError(output)
-            if args.reference_hid:
+            if args.reference_driver:
                 missing_import = next((line for line in output.splitlines()
                                        if line.startswith("Unsupported import: ")), None)
                 if not (missing_import):
@@ -304,8 +306,8 @@ def main():
                           invalid_signal_and_unsupported_group_rejected=True,
                           unsupported_screen_buffer_query_preserved_output=True,
                           original_7zip_roundtrip_sha256=hashlib.sha256(original).hexdigest())
-        if args.reference_hid:
-            report.update(original_driver="hidclass.sys",
+        if args.reference_driver:
+            report.update(original_driver=args.reference_driver+".sys",
                           original_driver_rejected_before_driver_entry=True,
                           first_unresolved_import=(out / "first-unresolved-import.txt")
                           .read_text(encoding="utf-8").strip().removeprefix("Unsupported import: "))
