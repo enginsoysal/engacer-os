@@ -727,3 +727,31 @@ qualifies the declared loopback TLS profile, with physical
 printing and integrated candidate acceptance still open.
 
 [Randomized two-owner native print evidence](../../evidence/audit/ipps-two-owners-random-optimized.json)
+
+## Round 19 — Native IPPS rejects an untrusted certificate
+
+**Genuine implementation in the declared loopback scope.** The QEMU
+guest connected to the expected printer hostname. The endpoint
+presented a freshly generated, self-signed certificate for that same
+hostname. The native application reached EndDocPrinter and exited
+with its expected rejection code 102. The endpoint accepted zero
+jobs, and the spool and transfer state were empty after process exit.
+
+Independent packet readback extracted the 752-byte DER leaf certificate
+from the actual TLS handshake. Its SHA-256 matched the generated
+untrusted certificate in the run record. Repeating on the same
+verified development image with the trusted endpoint delivered eight
+randomized PDF jobs, including App B after removing App A and an
+ISO-free restart. Both app ownership and positive recovery checks
+remained active under Python optimization.
+
+Reproduce with `py -3.10 -O tests/m14/print1413_native.py --submit
+--job-control --two-apps --image-revision stage13devipps
+--untrusted-first`. This round observes the historical development
+trust profile. A physical printer and the overall release acceptance
+remain open.
+
+[Native negative and trusted recovery evidence](../../evidence/audit/ipps-untrusted-certificate-native.json)
+
+Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
+progress remains 10 of 17 (59%).
