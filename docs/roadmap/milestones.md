@@ -11,7 +11,7 @@ for qualified media and scope.
 
 ## Completed owner priority - 17 November 2026
 
-[M13.0â€“M13.12](../milestones/m13.md) are the final dedicated installation, desktop appearance and everyday-usability sequence before hardware recognition. M13.0 includes the task-first BrixCanvas portal and search design. Each stage requires tests, English docs, GitHub and verified actual website publication before the next. M12.18 was the native download at the beginning of that historical sequence. M13.0-M13.13 subsequently closed within their recorded and owner-revised scopes.
+[M13.0–M13.12](../milestones/m13.md) are the final dedicated installation, desktop appearance and everyday-usability sequence before hardware recognition. M13.0 includes the task-first BrixCanvas portal and search design. Each stage requires tests, English docs, GitHub and verified actual website publication before the next. M12.18 was the native download at the beginning of that historical sequence. M13.0-M13.13 subsequently closed within their recorded and owner-revised scopes.
 
 ## Completed owner priority - 16 November 2026
 
@@ -60,23 +60,23 @@ M9 automatic hardware support precedes further Windows application expansion. Th
 
 M9.2 now delivers the named automatic writable-controller matrix, independent VMware startup and clipped off-screen windows. Broader hardware work stays ahead of Windows expansion: resolve known boot-topology gaps, truthful active/limited device inventory, additional useful storage/network/input/audio support, safe reconnect and GPU/display work. [Current controller scope](../milestones/m9.2.md), [guide](../handbook/install-m92.md).
 
-## Historical owner priority â€” 8 November 2026
+## Historical owner priority — 8 November 2026
 
 M7.5 follows owner-reported installation confusion and startup failure. The novice path now uses a visible disk list, retained choices, bounded partial redraw and actual installed Restart. [Nine-gate acceptance](../../evidence/M7.5/acceptance-results.json), [manual](../handbook/install-m75.md), [scope and limits](../milestones/m7.5.md). Exact original-owner VM diagnosis and human studies remain separate.
 
-## Historical owner priority â€” 7 November 2026
+## Historical owner priority — 7 November 2026
 
 **M7.3 is complete within M73-VM-v1:** native visual quality, clear guided steps, readable text and actual 4K sizing. Clarity, convenience, user friendliness, graphical quality and readability remain mandatory for later changes. [Delivery](../milestones/m7.3.md), [review](../architecture/usability-review-m73.md), [current tutorial](../handbook/install-m73.md). M8 now delivers its first separately bounded original MSI/console profile; the wider program remains in progress.
 
-## Historical M7.2 priority â€” 7 November 2026
+## Historical M7.2 priority — 7 November 2026
 
-Deliver **M7.2: convenient graphical installation â†’ visible real desktop and folder navigation**, before expanding applications or starting M8. The installer must open the persistent desktop immediately, and independent disk boot must pass ordinary firmware discovery using the same VMware configuration and retained NVRAM. [Delivery and acceptance](../milestones/m7.2.md), [design decisions](../architecture/desktop-m72.md), [tutorial](../handbook/install-m72.md). Historical milestone acceptance is retained; it is not a claim that the user has successfully booted the current build.
+Deliver **M7.2: convenient graphical installation → visible real desktop and folder navigation**, before expanding applications or starting M8. The installer must open the persistent desktop immediately, and independent disk boot must pass ordinary firmware discovery using the same VMware configuration and retained NVRAM. [Delivery and acceptance](../milestones/m7.2.md), [design decisions](../architecture/desktop-m72.md), [tutorial](../handbook/install-m72.md). Historical milestone acceptance is retained; it is not a claim that the user has successfully booted the current build.
 
-Updated 2026-11-06. M0â€“M6 are complete within their documented technical acceptance scopes; [status](status.md) and fresh evidence govern each claim. M4.5 completion uses the explicitly user-approved M45-VM-v1 scope. Later milestones are planned, not implicit capabilities.
+Updated 2026-11-06. M0–M6 are complete within their documented technical acceptance scopes; [status](status.md) and fresh evidence govern each claim. M4.5 completion uses the explicitly user-approved M45-VM-v1 scope. Later milestones are planned, not implicit capabilities.
 
 The implementation owner is the coding agent; the user sets product scope and accepts results. Each milestone needs reproducible commands, build/source/artifact identity, negative cases, resource accounting and visible limitations. A mock/stub or screenshot alone never proves a complete feature. CPU/RAM efficiency is measured from M2 onward; it is not inferred from configured guest memory.
 
-## M0 â€” architecture and technical feasibility
+## M0 — architecture and technical feasibility
 
 **Depends on:** product requirements. **What:** define boot/native ABI/object/memory/driver contracts, generation semantics, directory views and the first build/test platform. Compare C17/assembly with alternatives; choose toolchain, UEFI strategy, development storage and 16/32/64-bit direction.
 
@@ -84,7 +84,7 @@ The implementation owner is the coding agent; the user sets product scope and ac
 
 **Acceptance:** pinned tools/firmware, 51 technical checks plus document/inventory gate; architecture sufficiently precise for M1. **Risk/limit:** actual guest syscalls, TLS, races and Linux/Mach behavior remain later gates; unavailable physical hardware does not block virtual M1. [M0](../milestones/m0.md).
 
-## M1 â€” own bootable kernel and diagnostics
+## M1 — own bootable kernel and diagnostics
 
 **Depends on:** M0. **What:** cross-build, original UEFI loader, ELF validation/link layout, initmanifest, memory ownership/handoff, own stack/page tables, GDT/TSS/IDT, serial/framebuffer and debugger/symbols.
 
@@ -92,7 +92,7 @@ The implementation owner is the coding agent; the user sets product scope and ac
 
 **Acceptance:** real kernel boots from both media in QEMU, matching loader/kernel build IDs; genuine #UD reports RIP/error/symbol/source; corrupt inputs are rejected; normal framebuffer persists. Original suite: 29 M1 checks plus M0 regression. **Risk/limit:** M1's broad bootstrap map is not safe for untrusted apps; physical boot is unqualified. One VMware M1 boot was user-observed. [M1](../milestones/m1.md).
 
-## M2 â€” isolated native processes and controlled objects
+## M2 — isolated native processes and controlled objects
 
 **Depends on:** M1. **What:** backed page allocation, separate address spaces, CPL3 entry/return, native syscall gateway, generation/type/rights-checked handles, bounded messages, explicit shared memory and complete process cleanup.
 
@@ -100,7 +100,7 @@ The implementation owner is the coding agent; the user sets product scope and ac
 
 **Acceptance:** actual private same-VA sentinels, IPC/shared-page round trip, reduced rights, stale handles, quotas and invalid pointers; deliberate user supervisor-write, NX, guard, code-write, I/O/CLI and bad-return faults do not take down kernel/survivors. Repeated fresh processes restore allocator/object baselines. Publish a new ISO, screenshot and measured low-RAM/idle results. **Risk/limit:** trusted native probes only; no arbitrary Windows programs, preemption, starvation safety, general VM, or installer. [M2](../milestones/m2.md).
 
-## M3 â€” memory policy, scheduling and concurrency
+## M3 — memory policy, scheduling and concurrency
 
 **Depends on:** M2. **What:** timer interrupts/preemption, deadlines, thread state/TLS, cancellation and correct waits, additional CPUs, commit/reservation policy, pressure/OOM, shared/COW mappings and page faults.
 
@@ -110,7 +110,7 @@ The implementation owner is the coding agent; the user sets product scope and ac
 
 M3 closes this gate in the bounded native VM profile documented in [M3](../milestones/m3.md): actual CPL3 execution on 1/2/4 CPUs, fixed process affinity, serialized kernel dispatch, x87/SSE/TLS, hardware-clock waits, anonymous COW/commit and tested budget pressure. Native thread/space/page quotas and unsupported AVX/migration/file paging are explicit. [Fresh acceptance](../../evidence/M3/acceptance-results.json) must pass; this is not general hardware or Windows app qualification.
 
-## M4 â€” storage, discovery and input
+## M4 — storage, discovery and input
 
 **Depends on:** M3. **What:** bus/protocol driver binding, block queues/DMA, the chosen writable filesystem/VFS, buffering/flush, USB controller and keyboard/mouse.
 
@@ -120,7 +120,7 @@ M3 closes this gate in the bounded native VM profile documented in [M3](../miles
 
 The implemented acceptance profile and explicit limits are in the [M4 contract](../milestones/m4-contract.md): bounded ext2/UTF-8 namespace, kernel file handles, AHCI MSI/HLT requests, conservative offline copy recovery and directly attached QEMU xHCI boot HID. Unsupported filesystem features and controllers are refused; completion is not a consumer filesystem durability or universal hardware claim.
 
-## M4.5 â€” broader virtual boot, device protocols and trust
+## M4.5 — broader virtual boot, device protocols and trust
 
 **Depends on:** M4. **Status:** complete within the user-approved M45-VM-v1 contract. **What:** own BIOS/UEFI ISO/USB paths, ordinary AHCI/NVMe/ATA/VirtIO/BOT/UAS inspection, checked GPT/MBR/FAT32/ext2, explicit binding/error inventory, input/hub reconnect, fault/deadline containment, bounded resources and owner-enrolled VM trust/update/rotation.
 
@@ -128,7 +128,7 @@ The implemented acceptance profile and explicit limits are in the [M4 contract](
 
 **Acceptance:** 29 gates against one exact build/media identity, 23 trust checks, five VMware profiles, managed-page/HLT/idle observations and M4/M3/M0 regressions. [Contract](../milestones/m4.5-scope.json), [fresh acceptance](../../evidence/M4.5/acceptance-results.json), [final release](../releases/m45-v0.4.5.md). **Limits:** no installer/installed boot, desktop/network/GPU acceleration, ARM64 or Windows app execution. Public media are unsigned; the enabled-Secure-Boot profile uses separately enrolled QEMU owner policy.
 
-## M5 â€” live boot, real installation and recovery
+## M5 — live boot, real installation and recovery
 
 **Depends on:** M4.5. **What:** live/write-layer profile, target disk inventory, partition/EFI setup, verified OS placement, independent installed boot, recovery mode and update activation/rollback format.
 
@@ -136,15 +136,15 @@ The implemented acceptance profile and explicit limits are in the [M4 contract](
 
 **Acceptance:** start ISO/USB live, install, detach media, boot installed disk, cancel before writes, handle copy failure and demonstrate recovery. **Risk:** first-install success does not prove atomic updates; non-journaled storage needs an explicit integrity boundary. No simulated install screen counts. See the [M5 implementation](../milestones/m5.md), [installation tutorial](../handbook/install.md) and [acceptance](../../evidence/M5/acceptance-results.json) for actual runtime behavior and exact limits.
 
-## M5.1 â€” guided setup and distribution profiles
+## M5.1 — guided setup and distribution profiles
 
 **Depends on:** M5. **What:** discoverable numbered Try/Install/Repair routes, disk review/back, readable errors/progress and optional diagnostics; actual profile-based custom ISO builds. **How/why:** a bounded state machine in the existing IRQ/HLT console avoids a heavyweight GUI dependency while removing mandatory terminal syntax. Versioned recipes separate identity/content from the original kernel and mandatory safety guards. **Acceptance:** full menu-only install/cancel/persistence/repair tasks, actual alternative distro boot/install, unsafe recipe refusal, resource checks and VMware 20-GiB SATA profiles. [Contract](../milestones/m5.1.md), [product principles](../architecture/product-principles.md). **Limits:** keyboard text UI, data packages only, no human study/desktop/app runtime or universal hardware claim.
 
-## Current product priorities â€” owner revision 2026-11-06
+## Current product priorities — owner revision 2026-11-06
 
-The next three milestones replace the previous future numbering. Completed M0â€“M5.1 scopes and immutable releases remain historical technical achievements. M5/M5.1 demonstrate native installation and a guided prototype; they do not satisfy the broader product installation/desktop requirements below. The [previous future schedule](history/2026-11-06-previous-future-milestones.md) is retained as history only.
+The next three milestones replace the previous future numbering. Completed M0–M5.1 scopes and immutable releases remain historical technical achievements. M5/M5.1 demonstrate native installation and a guided prototype; they do not satisfy the broader product installation/desktop requirements below. The [previous future schedule](history/2026-11-06-previous-future-milestones.md) is retained as history only.
 
-## M6 â€” real product installation
+## M6 — real product installation
 
 **Status:** complete within [M6-VM-v1](../milestones/m6-scope.json), with [exact acceptance](../../evidence/M6/acceptance-results.json) and [release instructions](../releases/m6-v0.6.0.md).
 
@@ -154,7 +154,7 @@ The next three milestones replace the previous future numbering. Completed M0â�
 
 **Acceptance:** a new user completes installation using screen guidance; available capacity is accounted for; large files and non-demo user data survive multiple independent boots with ISO/USB detached; user/settings setup persists; cancellation/refusal does not change unrelated data; interrupted copy/write/activation paths have demonstrated recovery, integrity checks and readable errors. Qualify exact VMware BIOS/UEFI media/controllers and resource measurements. No desktop or Windows app claim is inferred from passing this milestone.
 
-## M7 â€” real desktop experience
+## M7 — real desktop experience
 
 **Priority 2. Depends on:** M6. Deliver an actual native graphical session with independently managed windows, mouse/keyboard focus, fonts, clipboard, launcher, file manager, settings and real native applications for opening/editing/saving documents. Desktop/theme choices must be implemented profile options, not ignored configuration fields. Keep Advanced/verbose available without requiring them for ordinary work.
 
@@ -162,11 +162,11 @@ Include supported networking, automatic setup, name resolution, valid-time/certi
 
 **Acceptance:** boot an installed system into the desktop; open/move/resize/switch several windows; create/edit/save/reopen files across restart; change persistent settings; download and verify a real file, reject invalid certificates and recover from network loss; contain an app crash while the desktop remains usable. Measure idle CPU, damage-driven repainting, peak/retained RAM/VRAM and responsiveness under memory pressure. Start with a bounded CPU-rendered path if appropriate; GPU acceleration is added when a target needs it. Publish exact tested limits. A native text editor is not evidence of Windows application compatibility.
 
-## M7.1 â€” installer disk and partition management
+## M7.1 — installer disk and partition management
 
 The owner added this before M8 after testing M7 on an existing disk. Deliver native guided partition inspection, GPT/primary-MBR creation/deletion, FAT32/Engine quick formatting, safe cancel/consent and explicit whole-disk replacement through the installer. Preserve other partitions in individual operations, and qualify existing-disk installation through detached desktop boot. Logical partitions, resize/move, non-destructive conversion, secure erase and dual-boot installation remain outside this bounded release. [Contract, choices and acceptance](../milestones/m7.1.md).
 
-## M8 â€” original MS-DOS and Windows 1.x through Windows 11 applications
+## M8 — original MS-DOS and Windows 1.x through Windows 11 applications
 
 The first **M8-MSI1-VM-v1** delivery covers original 7-Zip 26.06 x64 MSI installation, console execution/use, removal and reinstall. [Exact scope](../milestones/m8-msi.md), [release](../releases/m8-v0.8.0.md). This does not close the tracks below.
 
@@ -184,7 +184,7 @@ This is a substantial program of independently qualified submilestones, not one 
 | M8.6 graphics/audio/drivers | Required GDI/DirectDraw/Direct3D/media/input plus a real native acceleration path when needed; explicit device, DRM, anticheat and external-service gates |
 | M8.7 real application tasks | Original 7-Zip installer-to-uninstall first, then separately pinned Steam client/games and Adobe targets; no adapted demos or success-only stubs |
 
-**Acceptance:** per original app/version/architecture/profile: clean setup/install, first launch, useful tasks, restart, repeated launch, save/reopen and removal where applicable; failures and isolation/resource bounds tested. The [expanded inventory](windows-targets.json), [WC1â€“WC7](windows-compatibility.md) and exact evidence govern claims. Unknown apps remain unqualified. External authority, unavailable devices/services and unimplemented guest drivers are explicit blockers, not reasons to fake success.
+**Acceptance:** per original app/version/architecture/profile: clean setup/install, first launch, useful tasks, restart, repeated launch, save/reopen and removal where applicable; failures and isolation/resource bounds tested. The [expanded inventory](windows-targets.json), [WC1–WC7](windows-compatibility.md) and exact evidence govern claims. Unknown apps remain unqualified. External authority, unavailable devices/services and unimplemented guest drivers are explicit blockers, not reasons to fake success.
 
 ## Deferred tracks and cross-cutting gates
 
