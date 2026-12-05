@@ -2429,3 +2429,26 @@ the exact runner check against the recorded log. This is a replay of
 caller output from round 91. Original privileged driver execution,
 physical qualification and repository-wide audit closure remain open.
 The M14 roadmap still records 10 of 17 stages closed (59%).
+
+
+### Round 94 - kernel APC prerequisite for original WinUSB
+
+Classification: partial implementation. The native runtime implements
+user APC queuing and alertable delivery (kernel/windows8/process.c
+1813-1844 and user/windows8/sync142.inc 66-84). The private driver
+resolver (user/windows8/loader141.inc 162 onward) does not expose
+critical regions. Source inspection found no normal or special kernel
+APC delivery model backing those routines. The installed-guest WinUSB
+run in round 91 independently reached that missing import.
+
+Severity: high for original WinUSB acceptance. Implement nested
+per-thread critical regions with deferred user and normal kernel
+delivery and preserved special kernel APC delivery. Test nested enter
+and leave, cross-thread independence, delivery on final leave and
+worker teardown before exposing the imports. WDF binding, USBD and
+the real transfer/removal checks remain separate dependencies of that
+same acceptance criterion.
+
+Repository audit coverage remains 0 of 8 areas signed off. The M14
+roadmap still records 10 of 17 stages closed (59%).
+[Windows critical-region contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/critical-regions-and-guarded-regions)
