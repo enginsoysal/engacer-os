@@ -9,7 +9,7 @@
     800
   ],
   "configured_guest_mib": 128,
-  "owned_fixture": "0053bf8298054439abf6abb7961ff8fb",
+  "owned_fixture": "5268020205524a749b9c8263fb53d4b6",
   "checks": [
     "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
     "Two independent no-ISO startups use ordinary firmware discovery"

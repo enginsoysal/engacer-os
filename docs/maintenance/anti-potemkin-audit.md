@@ -109,3 +109,26 @@ this readback. The run did not independently repeat all six guest tests.
 
 End-to-end audit coverage remains 0 of 8 areas. M14 roadmap progress
 remains 10 of 17 stages marked complete (59%).
+
+## Round 5 — Execute the public M14.12 revision 3 media
+
+The separately downloaded ISO installed in an owned QEMU guest and
+booted from disk twice. The separately downloaded VMware starter also
+installed and booted from disk twice. VMware additionally installed the
+original MSI and opened, moved and closed the original 7-Zip file manager.
+The audit observed the exact published build ID on disk-only startup.
+
+The QEMU observer previously copied the ISO digest from a manifest
+without measuring the file used for the run. The VMware observer
+measured the starter but omitted a check against the starter manifest.
+Commit efdc457b adds both comparisons and keeps the selected observer
+gates unconditional. Under optimization the newer observers refused
+altered ISO and ZIP bytes before starting a VM. The hardened QEMU
+observer also completed the positive run under optimization.
+
+- [QEMU boot report](../../evidence/M14/12/development/qemu-public-r3-independent-boot.json)
+- [VMware boot and original 7-Zip report](../../evidence/M14/12/development/vmware-public-r3-independent-boot.json)
+
+These tests qualify the specified public artifact and virtual profiles.
+Physical boot and other build editions remain open. End-to-end audit
+coverage remains 0 of 8 areas. M14 roadmap progress remains 59%.
