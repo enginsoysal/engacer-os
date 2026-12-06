@@ -609,3 +609,27 @@ fixture launched and handled input on that ISO.
 [Clean installation and boots](../../evidence/audit/stage13pelog/compact.json)
 [Native hotplug report](../../evidence/audit/stage13pelog/keyboard-hotplug.json)
 [Corrected guest probe output](../../evidence/audit/stage13pelog/caller-output.txt)
+
+### Input rerun could retain a stale passing receipt
+
+The hotplug runner removed its previous results.json after validating the
+requested source commit, manifest and ISO digest. Under optimization an
+invalid preflight correctly raised an error while the prior passing
+receipt remained on disk. A consumer of the receipt could mistake the
+old success for a result of the current attempt.
+
+Commit 84e614de invalidates the previous receipt as soon as the output path
+is derived. Extracted preflight checks from before and after the edit were
+run under Python optimization against four disposable inputs. A wrong
+commit, missing manifest and wrong digest failed in both versions. All
+three left a stale receipt before the edit and none did after it. Exact
+media passed preflight and removed the old receipt in both versions.
+On the existing clean stage13pelog ISO, the actual optimized runner
+rejected an all-zero requested source commit with exit 1 and removed
+the seeded passing receipt. Repeating the test with the ISO's actual
+source commit exited 0 after QEMU completed the input and hotplug checks.
+The newly generated report matched the first positive change's report
+byte for byte in the Windows workspace. This finding is closed at the
+input observer boundary.
+
+[Input rerun control](../../evidence/audit/stage13pelog/stale-receipt-control.json)

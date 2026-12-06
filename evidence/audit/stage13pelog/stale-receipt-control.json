@@ -1,0 +1,17 @@
+{
+  "observer_commit": "84e614de2cf5a5edcf9d61c19e0fcb390e54ca1b",
+  "iso_sha256": "b54f1b2ef0b62d4ebb249b9579a5aa0372b3679c621ab74882fb1c4dd120b656",
+  "negative": {
+    "expected_source_commit": "0000000000000000000000000000000000000000",
+    "host_exit": 1,
+    "prior_receipt_present_before": true,
+    "receipt_present_after": false,
+    "diagnostic": "RuntimeError: Expected media for 0000000000000000000000000000000000000000, found a572536091a3510678b0cbff38f9678b98cd9faa"
+  },
+  "positive": {
+    "host_exit": 0,
+    "report": "keyboard-hotplug.json",
+    "repeated_result_sha256": "ffe826af18df936ad810c2cb3f4d1beebdbeaffe097e8d68d5898c056c3492e8",
+    "identical_to_prior_verified_result": true
+  }
+}
