@@ -444,7 +444,8 @@ static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *r
 
 #include "d3d9-transform.inc"
 
-static int MS d3d9_draw_up(d3d9_device *device,unsigned primitive,unsigned count,
+/* The Windows ABI preserves XMM6–XMM15 across calls into the SSE raster path. */
+static int MS __attribute__((target("sse2"))) d3d9_draw_up(d3d9_device *device,unsigned primitive,unsigned count,
                             const uint8_t *stream,unsigned stride)
 {
  unsigned xyz=device->fvf==0x42u,vertex_bytes=xyz?16:20;
