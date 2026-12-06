@@ -987,6 +987,17 @@ static int MS f_SetCurrentDirectoryW(const WCHAR*name){
 #include "temporary143.inc"
 static int MS f_GetDiskFreeSpaceExW(const WCHAR*root,uint64_t*available,uint64_t*total,uint64_t*free){if(root&&((root[0]!='C'&&root[0]!='c')||root[1]!=':')){last8(3);return 0;}uint64_t space=sys8(W8_SYS_INFO,3,0,0,0,0);if(available)*available=space;if(free)*free=space;if(total)*total=sys8(W8_SYS_INFO,4,0,0,0,0);return 1;}
 static unsigned file_oem8;
+static unsigned MS f_GetFileAttributesA(const char *name){
+ WCHAR wide[512];
+ if(!name){last8(87);return UINT32_MAX;}
+ if(!f_MultiByteToWideChar(file_oem8?1:0,0,name,-1,wide,512))return UINT32_MAX;
+ return f_GetFileAttributesW(wide);
+}
+static int MS f_SetCurrentDirectoryA(const char *name){
+ WCHAR wide[512];
+ if(!name){last8(87);return 0;}
+ return f_MultiByteToWideChar(file_oem8?1:0,0,name,-1,wide,512)&&f_SetCurrentDirectoryW(wide);
+}
 static HANDLE MS f_CreateFileA(const char *name,unsigned access,unsigned share,void *security,
                                unsigned creation,unsigned flags,HANDLE template){
  WCHAR wide[512];
@@ -1083,6 +1094,11 @@ static HANDLE MS f_FindFirstFileExA(const char *name,unsigned level,void *out,
  if(handle==UINT64_MAX||find_data_ansi1411(wide,out,codepage))return handle;
  f_FindClose(handle);
  return UINT64_MAX;
+}
+static HANDLE MS f_FindFirstFileA(const char *name,void *out){
+ if(!out){last8(87);return UINT64_MAX;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,320,2,0,0)){last8(998);return UINT64_MAX;}
+ return f_FindFirstFileExA(name,0,out,0,0,0);
 }
 static int MS f_FindNextFileA(HANDLE handle,void *out){
  if(!out){last8(87);return 0;}
@@ -2594,7 +2610,7 @@ static const api8 api8_table[]={
 #endif
  {"__CxxFrameHandler",guard_frame146,2},{"?terminate@@YAXXZ",guard_cxx8,2},{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
  API8(GetEnvironmentVariableW,1),API8(GetEnvironmentVariableA,1),API8(SetEnvironmentVariableW,1),API8(SetEnvironmentVariableA,1),API8(GetEnvironmentStringsW,1),API8(GetEnvironmentStringsA,1),API8(FreeEnvironmentStringsW,1),API8(FreeEnvironmentStringsA,1),API8(ExpandEnvironmentStringsW,1),API8(ExpandEnvironmentStringsA,1),API8(OpenProcess,1),API8(ReadProcessMemory,1),API8(FlushInstructionCache,1),API8(QueryFullProcessImageNameW,1),API8(CreateProcessW,1),API8(CreateProcessA,1),API8(GetExitCodeProcess,1),API8(GetProcessId,1),API8(TerminateProcess,1),API8(GetStartupInfoW,1),API8(GetStartupInfoA,1),API8(ExitProcess,1),API8(GetCommandLineW,1),API8(GetCommandLineA,1),API8(GetLastError,1),API8(SetLastError,1),API8(GetCurrentProcessId,1),API8(GetCurrentThreadId,1),API8(GetCurrentProcess,1),API8(GetCurrentThread,1),API8(GetStdHandle,1),API8(GetTickCount,1),API8(QueryPerformanceCounter,1),API8(QueryPerformanceFrequency,1),API8(GetSystemTimeAsFileTime,1),API8(GetVersion,1),API8(GetVersionExW,1),API8(GetSystemInfo,1),API8(GetProcessAffinityMask,1),API8(SetProcessAffinityMask,1),API8(SetThreadAffinityMask,1),API8(GlobalMemoryStatusEx,1),API8(GetLargePageMinimum,1),API8(VirtualAlloc,1),API8(VirtualFree,1),API8(VirtualProtect,1),API8(VirtualQuery,1),API8(TlsAlloc,1),API8(TlsFree,1),API8(TlsGetValue,1),API8(TlsSetValue,1),API8(IsProcessorFeaturePresent,1),
- API8(CreateFileW,1),API8(CreateFileA,1),API8(ReadFile,1),API8(WriteFile,1),API8(SetFilePointer,1),API8(SetFilePointerEx,1),API8(GetFileSize,1),API8(GetFileSizeEx,1),API8(SetEndOfFile,1),API8(FlushFileBuffers,1),API8(LockFileEx,1),API8(UnlockFileEx,1),API8(LockFile,1),API8(UnlockFile,1),API8(GetFileInformationByHandle,1),API8(SetFileTime,1),API8(GetFileAttributesW,1),API8(SetFileAttributesW,1),API8(CreateDirectoryW,1),API8(DeleteFileW,1),API8(RemoveDirectoryW,1),API8(MoveFileW,1),API8(MoveFileExW,1),API8(MoveFileWithProgressW,1),API8(CreateHardLinkW,1),API8(GetFullPathNameW,1),API8(GetFullPathNameA,1),API8(GetCurrentDirectoryW,1),API8(GetCurrentDirectoryA,1),API8(SetCurrentDirectoryW,1),API8(GetTempPathW,1),API8(GetTempPathA,1),API8(GetTempFileNameW,1),API8(GetTempFileNameA,1),API8(GetDiskFreeSpaceExW,1),API8(GetDiskFreeSpaceW,1),API8(GetLogicalDriveStringsW,1),API8(FindFirstFileW,1),API8(FindNextFileW,1),API8(FindClose,1),API8(FindFirstStreamW,1),API8(FindNextStreamW,1),API8(DeviceIoControl,1),
+ API8(CreateFileW,1),API8(CreateFileA,1),API8(ReadFile,1),API8(WriteFile,1),API8(SetFilePointer,1),API8(SetFilePointerEx,1),API8(GetFileSize,1),API8(GetFileSizeEx,1),API8(SetEndOfFile,1),API8(FlushFileBuffers,1),API8(LockFileEx,1),API8(UnlockFileEx,1),API8(LockFile,1),API8(UnlockFile,1),API8(GetFileInformationByHandle,1),API8(SetFileTime,1),API8(GetFileAttributesW,1),API8(GetFileAttributesA,1),API8(SetFileAttributesW,1),API8(CreateDirectoryW,1),API8(DeleteFileW,1),API8(RemoveDirectoryW,1),API8(MoveFileW,1),API8(MoveFileExW,1),API8(MoveFileWithProgressW,1),API8(CreateHardLinkW,1),API8(GetFullPathNameW,1),API8(GetFullPathNameA,1),API8(GetCurrentDirectoryW,1),API8(GetCurrentDirectoryA,1),API8(SetCurrentDirectoryW,1),API8(SetCurrentDirectoryA,1),API8(GetTempPathW,1),API8(GetTempPathA,1),API8(GetTempFileNameW,1),API8(GetTempFileNameA,1),API8(GetDiskFreeSpaceExW,1),API8(GetDiskFreeSpaceW,1),API8(GetLogicalDriveStringsW,1),API8(FindFirstFileW,1),API8(FindFirstFileA,1),API8(FindNextFileW,1),API8(FindClose,1),API8(FindFirstStreamW,1),API8(FindNextStreamW,1),API8(DeviceIoControl,1),
 #ifdef ENGINE_M14
  API8(CreatePipe,1),API8(DuplicateHandle,1),API8(GetHandleInformation,1),API8(SetHandleInformation,1),API8(SetStdHandle,1),API8(GetFileType,1),API8(GetPriorityClass,1),
 #endif
@@ -2745,7 +2761,7 @@ static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
- dll=api_set_target1411(dll);
+ dll=api_set_target1411(dll,name);
  if(!case8(dll,"d3d9.dll")&&name&&equal8(name,"Direct3DCreate9"))return f_Direct3DCreate9;
  if(!case8(dll,"opengl32.dll")&&name){
   if(equal8(name,"wglCreateContext"))return f_wglCreateContext;
