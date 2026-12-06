@@ -6173,3 +6173,29 @@ signoff remains 0 of 8 areas.
 [VMware installation and application receipt](../../evidence/audit/stage13cursor/vmware.json)
 [VMware close timing samples](../../evidence/audit/stage13cursor/vmware-close-observations.json)
 [QEMU texture query regression](../../evidence/audit/stage13cursor/texture-memory-regression.json)
+
+### Round 238 - Secure Boot refusal on the exact current unsigned media
+
+The exact stage13cursor ISO and raw USB were tested in pinned
+secure OVMF under QEMU TCG with SMM enabled. Each enrolled case
+used its own copy of the historical test enrollment. Both boot
+entries were explicitly refused with Access Denied before any
+Engacer loader output. With fresh unenrolled variable templates,
+both exact media reached the installer and reported the expected
+kernel build ID. The initial observer also demanded a trust-policy
+serial line from the unsigned loader, so it recorded these two
+control cases as failures. The receipt preserves that result and
+adds the separately verified kernel and installer observation.
+
+Independent extraction compared EFI.IMG from the ISO with the
+EFI GPT partition from USB. Both contain the same BOOTX64.EFI
+SHA-256 and its PE32+ certificate directory is empty. Source
+media and the original enrolled variables hash stayed unchanged.
+
+Classification: genuine virtual firmware rejection of unsigned
+media. The older signed owner-enrolled qualification does not
+carry over to this candidate. No physical Dell test took place,
+and no claim is made about the cause of the earlier black screen.
+Full audit signoff remains 0 of 8 areas.
+
+[Exact-media security policy observations](../../evidence/audit/stage13cursor/secure-boot-rejection.json)
