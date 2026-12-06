@@ -1,5 +1,9 @@
 /* Reuse the native keyboard caller after checking a previously empty message queue. */
 #include <stdint.h>
+#ifdef TEST_USB_INTERFACE
+#include <engine/windows8.h>
+#include <engine/windows/usb_interface1413.h>
+#endif
 
 #ifndef TEST_MOUSE_X
 #define TEST_MOUSE_X 3
@@ -59,6 +63,31 @@ static void raw_data_probe(int64_t token){
 #ifdef TEST_RAW_HOTPLUG
 __declspec(dllimport) void Sleep(unsigned);
 
+#ifdef TEST_USB_INTERFACE
+static int64_t usb_interface(unsigned operation,uint64_t token,w8_usb_interface1413 *out,unsigned length){
+    register uint64_t fourth __asm__("r10") = length;
+    register uint64_t fifth __asm__("r8") = 0;
+    uint64_t call=W8_SYS_USB_INTERFACE1413;
+    __asm__ volatile("int $0x80" : "+a"(call)
+                     : "D"((uint64_t)operation),"S"(token),"d"((uintptr_t)out),
+                       "r"(fourth),"r"(fifth) : "memory","rcx","r11");
+    return (int64_t)call;
+}
+
+static void check_usb_interface(uint64_t session,unsigned protocol){
+    w8_usb_interface1413 identity;
+    check(!usb_interface(W8_USB_INTERFACE_QUERY1413,session,&identity,sizeof(identity)),
+          "USB interface query failed");
+    check(identity.vendor==0x0627&&identity.product==1&&!identity.revision&&
+          !identity.interface_number&&identity.boot_protocol==protocol,
+          "USB interface identity differed from the QEMU descriptor");
+    check(usb_interface(W8_USB_INTERFACE_QUERY1413,session^(UINT64_C(1)<<32),
+                        &identity,sizeof(identity))==-6,"USB interface accepted a foreign session");
+    check(usb_interface(W8_USB_INTERFACE_QUERY1413,session,&identity,sizeof(identity)-1)==-87,
+          "USB interface accepted a short output");
+}
+#endif
+
 static unsigned wait_devices(raw_device *devices,unsigned expected){
     for(unsigned attempt=0;attempt<500;++attempt){
         unsigned count=4;
@@ -96,15 +125,35 @@ void entry(void){
               "foreign process token accepted by Raw Input");
     }
     check(types==3,"USB keyboard and mouse were not both listed");
-    say("M1413_RAW_INPUT_DEVICE_INFO_PASS\n");
 #ifdef TEST_RAW_HOTPLUG
     uint64_t mouse=devices[devices[0].type==0?0:1].handle;
     uint64_t keyboard=devices[devices[0].type==1?0:1].handle;
+#ifdef TEST_USB_INTERFACE
+    int64_t key_session=usb_interface(W8_USB_INTERFACE_OPEN1413,keyboard,0,0);
+    check(key_session>0,"USB keyboard bind failed");
+    check_usb_interface((uint64_t)key_session,1);
+    check(usb_interface(W8_USB_INTERFACE_OPEN1413,mouse,0,0)==-170,
+          "second bind silently replaced the live interface");
+    check(!usb_interface(W8_USB_INTERFACE_CLOSE1413,(uint64_t)key_session,0,0),
+          "USB keyboard close failed");
+    int64_t mouse_session=usb_interface(W8_USB_INTERFACE_OPEN1413,mouse,0,0);
+    check(mouse_session>0&&mouse_session!=key_session,"USB mouse bind failed");
+    check_usb_interface((uint64_t)mouse_session,2);
+    say("M1413_USB_INTERFACE_DESCRIPTOR_PASS\n");
+#endif
+#endif
+    say("M1413_RAW_INPUT_DEVICE_INFO_PASS\n");
+#ifdef TEST_RAW_HOTPLUG
     check(wait_devices(devices,1)&&devices[0].handle==keyboard,"USB mouse did not detach independently");
     raw_info stale={.size=sizeof(stale)};
     unsigned bytes=sizeof(stale);
     check(GetRawInputDeviceInfoW(mouse,0x2000000b,&stale,&bytes)==(unsigned)-1,
           "disconnected Raw Input handle remained valid");
+#ifdef TEST_USB_INTERFACE
+    w8_usb_interface1413 removed;
+    check(usb_interface(W8_USB_INTERFACE_QUERY1413,(uint64_t)mouse_session,&removed,sizeof(removed))==-6,
+          "removed USB interface remained queryable");
+#endif
     say("M1413_RAW_MOUSE_DISCONNECTED_PASS\n");
     check(wait_devices(devices,2),"USB mouse did not reconnect");
     uint64_t replacement=devices[devices[0].type==0?0:1].handle;
@@ -114,6 +163,17 @@ void entry(void){
     bytes=sizeof(stale);
     check(GetRawInputDeviceInfoW(replacement,0x2000000b,&stale,&bytes)==sizeof(stale)&&!stale.type,
           "replacement Raw Input handle rejected");
+#ifdef TEST_USB_INTERFACE
+    check(usb_interface(W8_USB_INTERFACE_QUERY1413,(uint64_t)mouse_session,&removed,sizeof(removed))==-6,
+          "replacement revived stale USB session");
+    check(usb_interface(W8_USB_INTERFACE_OPEN1413,mouse,0,0)==-6,"stale USB token reopened");
+    int64_t new_session=usb_interface(W8_USB_INTERFACE_OPEN1413,replacement,0,0);
+    check(new_session>0&&new_session!=mouse_session,"replacement USB bind failed");
+    check_usb_interface((uint64_t)new_session,2);
+    check(!usb_interface(W8_USB_INTERFACE_CLOSE1413,(uint64_t)new_session,0,0),
+          "replacement USB interface close failed");
+    say("M1413_USB_INTERFACE_GENERATION_PASS\n");
+#endif
     say("M1413_RAW_MOUSE_RECONNECTED_PASS\n");
 #endif
     chord_entry();

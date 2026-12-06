@@ -17,6 +17,7 @@ parser.add_argument("--image-revision", default="stage13status")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--require-neutral-pe-log", action="store_true")
 parser.add_argument("--hotplug", action="store_true")
+parser.add_argument("--usb-interface", action="store_true")
 parser.add_argument("--pair", action="store_true", help="Run input checks across two installed AppIds")
 parser.add_argument("--motion", type=int, nargs=2, default=(3, -2), metavar=("DX", "DY"))
 args = parser.parse_args()
@@ -26,6 +27,8 @@ if any(not -31 <= value <= 31 or value == 0 for value in args.motion):
     parser.error("--motion requires two nonzero displacements in the range -31 to 31")
 if args.hotplug and not args.isolation:
     parser.error("--hotplug requires --isolation")
+if args.usb_interface and not args.hotplug:
+    parser.error("--usb-interface requires --hotplug")
 if args.pair and (not args.isolation or args.hotplug):
     parser.error("--pair requires --isolation with the keyboard and mouse attached")
 REVISION = args.image_revision
@@ -104,6 +107,7 @@ def main():
         command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                  "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
                  "-mno-stack-arg-probe", *(["-DTEST_RAW_HOTPLUG"] if args.hotplug else []), *motion_defines,
+                 *(["-DTEST_USB_INTERFACE", "-I", ROOT / "include"] if args.usb_interface else []),
                  "-c", source, "-o", obj])
         command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console",
                  "/entry:entry", "/dynamicbase", "/fixed:no", "/out:" + str(fixture), obj,
@@ -272,6 +276,9 @@ def main():
         (out / (label + "serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
         caller_output = output(guest)
         (out / (label + "caller-output.txt")).write_text(caller_output, encoding="utf-8")
+        if args.usb_interface:
+            require("M1413_USB_INTERFACE_DESCRIPTOR_PASS" in caller_output.splitlines() and
+                    "M1413_USB_INTERFACE_GENERATION_PASS" in caller_output.splitlines(), caller_output)
         if args.require_neutral_pe_log:
             require(any(line.startswith("Mapped PE image: 7zFM.exe bytes=")
                         for line in caller_output.splitlines()), caller_output)

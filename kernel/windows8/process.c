@@ -11,6 +11,7 @@
 #include <engine/wintxn147.h>
 #include <engine/winexe148.h>
 #include <engine/win-msi-command1412.h>
+#include <engine/windows/usb_interface1413.h>
 #define ENGINE_EXE_BROKER148 1
 static unsigned installer_user_grant147(const char*,unsigned);
 static unsigned exe_user_grant148(const char*,unsigned);
@@ -74,6 +75,8 @@ typedef struct {
  unsigned count,cancel,created_root,current,cursor,object;
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
+ uint64_t usb_interface_device1413;
+ uint32_t usb_interface_session1413;
  unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412;
  char setup_id1412[33];
  unsigned setup_published1412;
@@ -722,6 +725,47 @@ static unsigned device_installation_current1413(void){
   if(!bundle||bundle->kind!=2)return 0;
  }
  return !app_generation1410(root,0,&generation)&&generation==space->app_generation1410;
+}
+
+static unsigned usb_input_interface1413(uint64_t device,usb_interface1413 *snapshot){
+ unsigned slot=(unsigned)(device&255);
+ return (device>>32)==input8.process_id&&slot&&slot<=RAW1413_SLOTS&&
+        usb_interface_snapshot1413(slot-1,snapshot)&&
+        (snapshot->kind==1||snapshot->kind==2)&&
+        snapshot->generation==((device>>8)&0xffffffu);
+}
+
+static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t output,
+                                     uint64_t length){
+ private_space142 *space=spaces142[active_space142];
+ usb_interface1413 snapshot;
+ uint64_t session=((uint64_t)input8.process_id<<32)|space->usb_interface_session1413;
+ switch(operation){
+ case W8_USB_INTERFACE_OPEN1413:
+  if(output||length)return -87;
+  if(!usb_input_interface1413(token,&snapshot))return -6;
+  if(space->usb_interface_device1413&&
+     usb_input_interface1413(space->usb_interface_device1413,&snapshot))return -170;
+  if(space->usb_interface_session1413==UINT32_MAX)return -8;
+  space->usb_interface_device1413=token;
+  ++space->usb_interface_session1413;
+  return (int64_t)(session+1);
+ case W8_USB_INTERFACE_QUERY1413:{
+  if(!output||length!=sizeof(w8_usb_interface1413))return -87;
+  if(token!=session||!space->usb_interface_device1413||
+     !usb_input_interface1413(space->usb_interface_device1413,&snapshot))return -6;
+  w8_usb_interface1413 reply={.vendor=snapshot.vendor,.product=snapshot.product,
+   .revision=snapshot.revision,.interface_number=snapshot.interface_number,
+   .boot_protocol=snapshot.kind};
+  return user8(output,&reply,sizeof(reply),1)?-998:0;
+ }
+ case W8_USB_INTERFACE_CLOSE1413:
+  if(output||length)return -87;
+  if(token!=session||!space->usb_interface_device1413)return -6;
+  space->usb_interface_device1413=0;
+  return 0;
+ default:return -87;
+ }
 }
 static void bootstrap_record_path1412(char path[256],const char *root){
  copy8(path,root,256);
@@ -1606,6 +1650,10 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_RAWINPUT1413:
     if(!device_installation_current1413())return -5;
     return a<=W8_RAW_INFO1413?raw_input1413(a,b,c,d,e):raw_report1413(a,b,c,d,e);
+ case W8_SYS_USB_INTERFACE1413:
+  if(e)return -87;
+  if(!device_installation_current1413())return -5;
+  return usb_interface_call1413(a,b,c,d);
  case W8_SYS_GPU1413:
 #ifndef ENGINE_SETUP_MEDIA75
   if(e)return -87;
