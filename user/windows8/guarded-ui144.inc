@@ -87,8 +87,6 @@ static NORETURN void MS ui_guard144_83(void){fail8("Not implemented: advapi32.dl
 static NORETURN void MS ui_guard144_84(void){fail8("Not implemented: advapi32.dll!LookupAccountNameW");}
 static NORETURN void MS ui_guard144_85(void){fail8("Not implemented: advapi32.dll!LsaOpenPolicy");}
 static NORETURN void MS ui_guard144_86(void){fail8("Not implemented: advapi32.dll!GetUserNameW");}
-static NORETURN void MS ui_guard144_87(void){fail8("Not implemented: advapi32.dll!RegOpenKeyExA");}
-static NORETURN void MS ui_guard144_88(void){fail8("Not implemented: advapi32.dll!RegQueryValueExA");}
 static NORETURN void MS ui_guard144_89(void){fail8("Not implemented: advapi32.dll!RegDeleteKeyExW");}
 static NORETURN void MS ui_guard144_90(void){fail8("Not implemented: advapi32.dll!LsaClose");}
 static NORETURN void MS ui_guard144_91(void){fail8("Not implemented: shell32.dll!ExtractIconExW");}
@@ -250,8 +248,6 @@ static const guard_export144 guards144[]={
 {5,0,"LookupAccountNameW",ui_guard144_84},
 {5,0,"LsaOpenPolicy",ui_guard144_85},
 {5,0,"GetUserNameW",ui_guard144_86},
-{5,0,"RegOpenKeyExA",ui_guard144_87},
-{5,0,"RegQueryValueExA",ui_guard144_88},
 {5,0,"RegDeleteKeyExW",ui_guard144_89},
 {5,0,"LsaClose",ui_guard144_90},
 {10,0,"ExtractIconExW",ui_guard144_91},

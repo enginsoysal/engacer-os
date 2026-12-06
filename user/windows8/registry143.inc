@@ -50,6 +50,46 @@ static int MS f_RegQueryValueExW(HANDLE handle,const WCHAR*name,unsigned*reserve
  w8_registry_request143 request={.root=view,.name=(uint64_t)(uintptr_t)name,.data=(uint64_t)(uintptr_t)out,.bytes=bytes?*bytes:0};w8_registry_result143 result={0};status=registry_api143(4,&request,&result);
  if(!status||status==234){if(type)*type=result.type;if(bytes)*bytes=result.bytes;}if(view!=handle)f_RegCloseKey(view);return status;
 }
+static int MS f_RegOpenKeyExA(HANDLE root,const char *name,unsigned options,unsigned access,HANDLE *out)
+{
+ WCHAR wide[768];
+ if(!out)return 87;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return 998;
+ *out=0;
+ if(name&&!f_MultiByteToWideChar(0,0,name,-1,wide,768))return (int)f_GetLastError();
+ return f_RegOpenKeyExW(root,name?wide:0,options,access,out);
+}
+static int MS f_RegQueryValueExA(HANDLE key,const char *name,unsigned *reserved,
+                                 unsigned *type,void *out,unsigned *bytes)
+{
+ if(reserved||(out&&!bytes))return 87;
+ if((bytes&&sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0))||
+    (type&&sys8(W8_SYS_ACCESS,(uintptr_t)type,sizeof(*type),2,0,0)))return 998;
+ WCHAR wide_name[256],raw[1024];
+ if(name&&!f_MultiByteToWideChar(0,0,name,-1,wide_name,256))return (int)f_GetLastError();
+ unsigned kind=0,raw_size=sizeof(raw);
+ int status=f_RegQueryValueExW(key,name?wide_name:0,0,&kind,raw,&raw_size);
+ if(status)return status;
+ unsigned string=kind==1||kind==2||kind==7;
+ unsigned required=raw_size;
+ if(string&&raw_size){
+  if(raw_size&1)return 13;
+  int converted=f_WideCharToMultiByte(0,0,raw,(int)(raw_size/2),0,0,0,0);
+  if(!converted)return (int)f_GetLastError();
+  required=(unsigned)converted;
+ }
+ unsigned capacity=bytes?*bytes:0;
+ if(type)*type=kind;
+ if(bytes)*bytes=required;
+ if(!out||!required)return 0;
+ if(capacity<required)return 234;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,required,2,0,0))return 998;
+ if(string){
+  if(!f_WideCharToMultiByte(0,0,raw,(int)(raw_size/2),out,(int)required,0,0))
+   return (int)f_GetLastError();
+ }else memcpy(out,raw,required);
+ return 0;
+}
 static int MS f_RegSetValueExW(HANDLE handle,const WCHAR*name,unsigned reserved,unsigned type,const void*data,unsigned bytes){
  if(reserved||(!data&&bytes))return 87;if(bytes>2048)return 1450;if((handle&UINT64_C(0xfffffffff0000000))==UINT64_C(0xc0000000)
 #ifndef ENGINE_M14
