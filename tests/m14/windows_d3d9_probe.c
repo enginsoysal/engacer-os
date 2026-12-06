@@ -5,6 +5,8 @@
 #include <d3d9.h>
 
 int _fltused;
+_Static_assert(sizeof(D3DADAPTER_IDENTIFIER9) == 1104, "x64 adapter identifier ABI");
+_Static_assert(sizeof(D3DCAPS9) == 304, "x64 device caps ABI");
 
 typedef struct {
     float x, y, z, rhw;
@@ -34,6 +36,15 @@ void entry(void)
     check(window != 0, 40);
     IDirect3D9 *api = Direct3DCreate9(D3D_SDK_VERSION);
     check(api != 0, 41);
+    D3DADAPTER_IDENTIFIER9 adapter;
+    D3DCAPS9 caps;
+    check(IDirect3D9_GetAdapterIdentifier(api, 0, 0, &adapter) == D3D_OK &&
+          adapter.DeviceName[0] && adapter.Description[0], 60);
+    check(IDirect3D9_GetAdapterIdentifier(api, IDirect3D9_GetAdapterCount(api), 0,
+                                        &adapter) == D3DERR_INVALIDCALL, 61);
+    check(IDirect3D9_GetDeviceCaps(api, 0, D3DDEVTYPE_HAL, &caps) == D3D_OK &&
+          caps.DeviceType == D3DDEVTYPE_HAL && caps.AdapterOrdinal == 0 &&
+          caps.NumSimultaneousRTs >= 1 && caps.MaxPrimitiveCount >= 1, 62);
     D3DPRESENT_PARAMETERS params = {
         .BackBufferWidth = 64, .BackBufferHeight = 64,
         .BackBufferFormat = D3DFMT_X8R8G8B8, .BackBufferCount = 1,
@@ -44,6 +55,11 @@ void entry(void)
     check(IDirect3D9_CreateDevice(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, window,
                                   D3DCREATE_SOFTWARE_VERTEXPROCESSING, &params, &device) == D3D_OK,
           42);
+    D3DCAPS9 device_caps;
+    check(IDirect3DDevice9_GetDeviceCaps(device, &device_caps) == D3D_OK &&
+          device_caps.DeviceType == caps.DeviceType &&
+          device_caps.AdapterOrdinal == caps.AdapterOrdinal &&
+          device_caps.NumSimultaneousRTs == caps.NumSimultaneousRTs, 63);
     check(IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE) == D3D_OK, 43);
     check(IDirect3DDevice9_SetFVF(device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE) == D3D_OK, 44);
     IDirect3DSurface9 *target = 0, *readback = 0, *wrong_size = 0;

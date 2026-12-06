@@ -8,6 +8,7 @@
 #define D3D9_NO_INTERFACE ((int32_t)0x80004002u)
 #define D3D9_XRGB 22u
 #define D3D9_ARGB 21u
+#define D3D9_MAX_PRIMITIVES 4096u
 
 typedef const void *const *d3d9_vtable;
 typedef struct {d3d9_vtable vtable;unsigned refs;} d3d9_object;
@@ -34,9 +35,28 @@ typedef struct {
 typedef struct {int32_t pitch;void *bits;} d3d9_locked;
 typedef struct {uint32_t format,type,usage,pool,samples,quality,width,height;} d3d9_desc;
 typedef struct {uint32_t width,height,refresh,format;} d3d9_display_mode;
+typedef struct {
+ char driver[512],description[512],device_name[32];
+ uint64_t driver_version;
+ uint32_t vendor_id,device_id,subsystem_id,revision;
+ uint8_t identifier[16];
+ uint32_t whql_level;
+} d3d9_adapter_identifier;
+typedef struct {
+ uint32_t device_type,adapter_ordinal;
+ uint32_t caps,caps2,caps3,presentation_intervals;
+ uint32_t display_and_pipeline_caps[39];
+ uint32_t max_primitive_count;
+ uint32_t vertex_and_shader_caps[12];
+ uint32_t adapters_in_group,vertex_declaration_types,simultaneous_targets;
+ uint32_t advanced_caps[15];
+} d3d9_caps;
 
 _Static_assert(offsetof(d3d9_parameters,window)==32 && sizeof(d3d9_parameters)==64,"D3D9 present ABI");
 _Static_assert(sizeof(d3d9_locked)==16 && sizeof(d3d9_desc)==32,"D3D9 surface ABI");
+_Static_assert(sizeof(d3d9_adapter_identifier)==1104,"D3D9 adapter identifier ABI");
+_Static_assert(sizeof(d3d9_caps)==304 && offsetof(d3d9_caps,simultaneous_targets)==240,
+               "D3D9 caps ABI");
 
 static const void *const d3d9_api_methods[17],*const d3d9_device_methods[119],
                   *const d3d9_surface_methods[17];
@@ -153,6 +173,42 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
 }
 
 static unsigned MS d3d9_adapter_count(d3d9_object *api){(void)api;return 1;}
+static int MS d3d9_get_adapter_identifier(d3d9_object *api,unsigned adapter,unsigned flags,
+                                           d3d9_adapter_identifier *out)
+{
+ (void)api;
+ if(adapter||(flags&~2u)||!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))
+  return D3D9_INVALID;
+ memset(out,0,sizeof(*out));
+ copy8(out->driver,"d3d9.dll",sizeof(out->driver));
+ copy8(out->description,"Engacer Direct3D 9 software adapter",sizeof(out->description));
+ for(unsigned i=0;i<sizeof(display_adapter148)/sizeof(display_adapter148[0]);++i)
+  out->device_name[i]=(char)display_adapter148[i];
+ static const uint8_t software_id[16]={0x9a,0xd3,0x04,0xa7,0x45,0x20,0x57,0x4d,
+                                      0xb5,0xa3,0xdc,0xad,0x36,0x08,0xee,0xba};
+ memcpy(out->identifier,software_id,sizeof(software_id));
+ return 0;
+}
+
+static int MS d3d9_get_caps(d3d9_object *api,unsigned adapter,unsigned type,d3d9_caps *out)
+{
+ (void)api;
+ if(adapter||!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return D3D9_INVALID;
+ if(type!=1)return D3D9_UNAVAILABLE;
+ memset(out,0,sizeof(*out));
+ out->device_type=type;
+ out->presentation_intervals=0x80000000u; /* Immediate software presentation. */
+ out->max_primitive_count=D3D9_MAX_PRIMITIVES;
+ out->adapters_in_group=1;
+ out->simultaneous_targets=1;
+ return 0;
+}
+
+static int MS d3d9_device_get_caps(d3d9_device *device,d3d9_caps *out)
+{
+ return d3d9_get_caps(device->api,0,1,out);
+}
+
 static int d3d9_current_mode(d3d9_display_mode *out)
 {
  if(!out)return D3D9_INVALID;
@@ -270,7 +326,7 @@ static int MS d3d9_draw_up(d3d9_device *device,unsigned primitive,unsigned count
                             const uint8_t *stream,unsigned stride)
 {
  if(!d3d9_same_thread(device)||!device->in_scene||device->fvf!=0x44u||
-    primitive!=4||count>4096||stride<20||stride>2048||!stream)return D3D9_INVALID;
+    primitive!=4||count>D3D9_MAX_PRIMITIVES||stride<20||stride>2048||!stream)return D3D9_INVALID;
  if(!count)return 0;
  if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,((uint64_t)count*3-1)*stride+20,1,0,0))return D3D9_INVALID;
  d3d9_surface *target=&device->target;
@@ -390,13 +446,15 @@ static float MS __attribute__((target("sse2"))) d3d9_no_npatch(d3d9_device *devi
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 static const void *const d3d9_api_methods[17]={
  [0 ... 16]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
- [4]=d3d9_adapter_count,[6]=d3d9_adapter_mode_count,[7]=d3d9_adapter_enum_mode,
- [8]=d3d9_adapter_display_mode,[9]=d3d9_check_device_type,[15]=d3d9_adapter_monitor,
+ [4]=d3d9_adapter_count,[5]=d3d9_get_adapter_identifier,[6]=d3d9_adapter_mode_count,
+ [7]=d3d9_adapter_enum_mode,[8]=d3d9_adapter_display_mode,[9]=d3d9_check_device_type,
+ [14]=d3d9_get_caps,[15]=d3d9_adapter_monitor,
  [16]=d3d9_create_device
 };
 static const void *const d3d9_device_methods[119]={
  [0 ... 118]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
- [3]=d3d9_cooperative,[4]=d3d9_no_memory_query,[6]=d3d9_get_api,[8]=d3d9_device_display_mode,
+ [3]=d3d9_cooperative,[4]=d3d9_no_memory_query,[6]=d3d9_get_api,[7]=d3d9_device_get_caps,
+ [8]=d3d9_device_display_mode,
  [11]=d3d9_unsupported_void,[12]=d3d9_no_memory_query,[15]=d3d9_one_chain,
  [17]=d3d9_present,[18]=d3d9_get_backbuffer,[21]=d3d9_unsupported_void,[22]=d3d9_unsupported_void,
  [32]=d3d9_read_target,[36]=d3d9_create_offscreen,[38]=d3d9_get_target,
