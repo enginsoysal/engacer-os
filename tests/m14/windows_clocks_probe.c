@@ -20,6 +20,22 @@ static I64 epoch_seconds(U64 filetime)
     return filetime >= epoch ? (I64)((filetime - epoch) / 10000000) : -1;
 }
 
+static void print_number(U64 value)
+{
+    char digits[22];
+    unsigned offset = sizeof(digits) - 1;
+    unsigned written = 0;
+    digits[offset] = '\n';
+    do {
+        digits[--offset] = (char)('0' + value % 10);
+        value /= 10;
+    } while (value);
+    if (!WriteFile(GetStdHandle((unsigned)-11), digits + offset,
+                   sizeof(digits) - offset, &written, 0)
+        || written != sizeof(digits) - offset)
+        ExitProcess(3);
+}
+
 void entry(void)
 {
     U64 utc_before = 0, utc_after = 0;
@@ -38,6 +54,8 @@ void entry(void)
     if (elapsed < 100 || elapsed > 5000)
         ExitProcess(2);
 
+    print_number((U64)utc);
+    print_number(elapsed);
     unsigned written = 0;
     if (!WriteFile(GetStdHandle((unsigned)-11), output, sizeof(message) - 1, &written, 0)
         || written != sizeof(message) - 1)
