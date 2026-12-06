@@ -75,6 +75,10 @@ static void present_color(void){
     H dc=GetDC(window);
     int index=dc?ChoosePixelFormat(dc,&format):0;
     if(index!=2||!SetPixelFormat(dc,index,&format))ExitProcess(92);
+    H other_dc=GetDC(window);
+    if(!other_dc||SetPixelFormat(other_dc,index,&format)||!ReleaseDC(window,dc))
+        ExitProcess(109);
+    dc=other_dc;
     H context=wglCreateContext(dc);
     int client[4];
     if(!context||!GetClientRect(window,client)||client[2]<300||client[3]<160)ExitProcess(93);

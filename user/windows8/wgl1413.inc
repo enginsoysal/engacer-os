@@ -29,12 +29,22 @@ static int MS f_ChoosePixelFormat(HANDLE dc,const pixel_format1413 *format){
  last8(50);
  return 0;
 }
+static unsigned *wgl_format_slot1413(native_dc144 *target){
+ if(target->window==DESKTOP_HANDLE148||target->window_surface)return &target->pixel_format1413;
+ ui_window_runtime144 *window=ui_window_lookup144(target->window);
+ return window?&window->pixel_format1413:0;
+}
+static unsigned wgl_format1413(native_dc144 *target){
+ unsigned *slot=wgl_format_slot1413(target);
+ return slot?*slot:0;
+}
 static int MS f_SetPixelFormat(HANDLE dc,int index,const pixel_format1413 *format){
  native_dc144 *target=dc_lookup144(dc);
  if(!target)return 0;
- if(target->pixel_format1413||index<1||index>2){last8(87);return 0;}
+ unsigned *slot=wgl_format_slot1413(target);
+ if(!slot||*slot||index<1||index>2){last8(87);return 0;}
  if(f_ChoosePixelFormat(dc,format)!=index)return 0;
- target->pixel_format1413=(unsigned)index;
+ *slot=(unsigned)index;
  return 1;
 }
 static wgl_context1413 *wgl_lookup1413(HANDLE handle){
@@ -48,9 +58,10 @@ static wgl_context1413 *wgl_lookup1413(HANDLE handle){
 static HANDLE MS f_wglCreateContext(HANDLE dc){
  native_dc144 *target=dc_lookup144(dc);
  if(!target)return 0;
- if(!target->pixel_format1413){last8(2000);return 0;}
+ unsigned format=wgl_format1413(target);
+ if(!format){last8(2000);return 0;}
  int width=4,height=4;
- if(target->pixel_format1413==2){
+ if(format==2){
   win_rect144 client;
   if(!f_GetClientRect(target->window,&client))return 0;
   width=client.right-client.left;
@@ -115,7 +126,7 @@ static void MS __attribute__((target("sse2"))) f_glClearColor(float red,float gr
 }
 static int wgl_resize1413(wgl_context1413 *context,native_dc144 *target){
  if(!target)return 0;
- if(target->pixel_format1413!=2)return 1;
+ if(wgl_format1413(target)!=2)return 1;
  win_rect144 client;
  if(!f_GetClientRect(target->window,&client))return 0;
  int width=client.right-client.left,height=client.bottom-client.top;
@@ -220,7 +231,7 @@ static int MS f_SwapBuffers(HANDLE dc){
  lock_enter142(&ui_lock144);
  wgl_context1413 *context=wgl_lookup1413(0);
  native_dc144 *target=dc_lookup144(dc);
- if(!context||context->dc!=dc||!target||target->pixel_format1413!=2){
+ if(!context||context->dc!=dc||!target||wgl_format1413(target)!=2){
   lock_leave142(&ui_lock144);
   last8(6);
   return 0;
