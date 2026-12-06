@@ -406,3 +406,16 @@ stage13kapcf from detached test commit 7c5e5802. The earlier
 stage13kapct receipt remains the negative control. Use the same
 probe binary for both images and run kernel_apc1413_verify.py
 against both reports.
+
+The corrected stage13kapcf fixture image installed and started twice
+without install media. The exact x64 test binary used for the earlier
+failure exited 0 on both images. Only the corrected guest passes the
+independent sequence check. On each thread a special callback ran at
+positive depth and a normal callback ran once at zero depth. The second
+thread's normal callback appears after final leave and before its user
+APC dequeue and exit path. This verifies ready-thread and final-leave
+delivery for trusted native kernel callbacks. WinUSB driver admission
+and delivery to its private driver routines remain separate.
+
+[Corrected native trace](../../evidence/audit/stage13kapcf/kernel-apc-native.json)
+[Independent callback sequence result](../../evidence/audit/stage13kapcf/kernel-apc-verified.json)
