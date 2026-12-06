@@ -6403,3 +6403,27 @@ remaining findstr imports are open. Full audit signoff remains
 0 of 8 areas.
 
 [Windows differential results](../../evidence/audit/stage13cursor/crt-secure-strings-differential.json)
+
+### Round 247 - Exact ABI comparison and original findstr retest
+
+Build tests/m14/crt_secure_strings_native.c as a freestanding
+x64 console PE with kernel32.lib and an msvcrt import library
+exporting strcpy_s, strncpy_s, strcat_s and _errno. On the old
+stage13cursor image the PE failed before entry with all three
+string imports unresolved. The same PE ran in Windows and on
+stage13crtstr, a clean build of 0a500c70 installed and restarted
+twice in QEMU without media. Both executions returned 0 and
+emitted ad0397da over the 600 seeded operations. This is native
+ABI evidence for the three scoped functions.
+
+The original findstr.exe and exact input from round 245 were
+retested on stage13crtstr. None of the three repaired exports
+appeared among the unresolved imports. The original process
+still stopped before entry with _splitpath_s first. The list
+now also reaches fgets, isalnum and isxdigit before hitting
+the diagnostics cap. Actual original application search remains
+unverified. Full audit signoff remains 0 of 8 areas.
+
+[Old-image negative control](../../evidence/audit/stage13cursor/crt-secure-strings-negative.json)
+[Native ABI comparison](../../evidence/audit/stage13crtstr/crt-secure-strings-positive.json)
+[Original findstr retest](../../evidence/audit/stage13crtstr/findstr-import-retest.json)
