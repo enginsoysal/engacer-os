@@ -1,5 +1,32 @@
 /* Compatibility coordinates are 96-DPI logical units; the compositor applies the native display scale. */
 typedef struct {int left,top,right,bottom;} win_rect144;
+
+static int MS f_SetRect(win_rect144 *out,int left,int top,int right,int bottom){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return 0;
+ *out=(win_rect144){left,top,right,bottom};
+ return 1;
+}
+
+static int rect_nonempty144(win_rect144 rect){
+ return rect.left<rect.right&&rect.top<rect.bottom;
+}
+
+static int MS f_UnionRect(win_rect144 *out,const win_rect144 *a,const win_rect144 *b){
+ if(!out||!a||!b||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)a,sizeof(*a),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)b,sizeof(*b),1,0,0))return 0;
+ win_rect144 left=*a,right=*b;
+ int left_present=rect_nonempty144(left),right_present=rect_nonempty144(right);
+ if(!left_present)*out=right_present?right:(win_rect144){0};
+ else if(!right_present)*out=left;
+ else *out=(win_rect144){
+  left.left<right.left?left.left:right.left,
+  left.top<right.top?left.top:right.top,
+  left.right>right.right?left.right:right.right,
+  left.bottom>right.bottom?left.bottom:right.bottom
+ };
+ return left_present||right_present;
+}
 static unsigned window_metrics144(wui_metrics144*out){int64_t status=ui_call144(WUI_METRICS144,0,out,0);if(status<0){last8((unsigned)-status);return 0;}return 1;}
 static HANDLE MS f_GetDesktopWindow(void){wui_metrics144 metrics;return window_metrics144(&metrics)?DESKTOP_HANDLE148:0;}
 #ifdef ENGINE_M14
