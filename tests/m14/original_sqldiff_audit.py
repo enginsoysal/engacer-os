@@ -28,6 +28,7 @@ parser.add_argument("--seed", type=int, help="Reproduce a randomized database ca
 parser.add_argument("--startup-exe", type=Path, help="Compare an original executable with no arguments")
 parser.add_argument("--startup-text", help="Text expected in both startup results")
 parser.add_argument("--startup-exit", type=int, help="Expected exit of a startup probe, default 0")
+parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--startup-dialog-button", nargs=2, action="append", default=[],
                     metavar=("TITLE", "BUTTON"), help="Click a visible guest dialog button")
 parser.add_argument("--expect-import-refusal", action="store_true",
@@ -138,6 +139,10 @@ def main():
         report_name = "original-sqlite-write.json"
     if args.startup_exe:
         report_name = f"original-{args.startup_exe.stem}-startup.json"
+    manifest = json.loads(ui.manifest_path12().read_bytes())
+    if args.source_commit and manifest.get("source_commit") != args.source_commit:
+        raise RuntimeError(f"Expected media for {args.source_commit}, "
+                           f"found {manifest.get('source_commit')}")
     (stage / report_name).unlink(missing_ok=True)
     vendor = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Audits/sqlite-3540100"
     zip_path = vendor / "sqlite-tools-win-x64-3540100.zip"
@@ -152,7 +157,6 @@ def main():
         with zipfile.ZipFile(zip_path) as archive:
             original = archive.read(vendor_name)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
-    manifest = json.loads(ui.manifest_path12().read_bytes())
     iso_name = ui.IMAGE12 + ".iso"
     if (not baseline["passed"] or baseline["build_id"] != manifest["build_id"]
             or baseline["iso_sha256"] != manifest["artifacts"][iso_name]["sha256"]
@@ -288,7 +292,8 @@ def main():
         scope = "Original x64 sqldiff with independent database inputs"
     elif args.startup_exe:
         scope = "Windows and Engacer result comparison of a caller-supplied x64 executable"
-    result = dict(build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
+    result = dict(build_id=manifest["build_id"], source_commit=manifest.get("source_commit"),
+                  iso_sha256=baseline["iso_sha256"],
                   executable=vendor_name, dataset_seed=args.seed, archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
                   scope=scope,
                   original_file_bytes=len(original), pe_mapped_bytes=mapped_size,

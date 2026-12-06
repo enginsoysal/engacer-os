@@ -4670,3 +4670,16 @@ build and both installed guest tests are pending at this checkpoint.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
 [Previous ISO rejection](../../evidence/audit/stage13wide-probe-fixed-base-refusal.json)
+
+The revision label stage13fixedpe already had development artifacts
+from dfeb0c2b in the validation checkout. The first asynchronous VM
+probe selected that older ISO and was refused at its preferred base.
+That result does not exercise 3f06800c. The new watcher requires the
+expected full manifest commit and a matching compact report build ID.
+
+The startup harness now accepts --source-commit and checks it before
+removing any previous report. As a negative control, run against
+stage13wide with the full 3f06800c commit. The harness returns 1 for
+the mismatch with the e53ea051 manifest and the prior Bubbles report
+retains its SHA-256. This checks the wrong-source refusal even where
+the old manifest, ISO and compact report agree with each other.
