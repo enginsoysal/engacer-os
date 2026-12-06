@@ -1,0 +1,75 @@
+{
+  "executable_sha256": "2479e6b73dc3ae9f80e74c13a7708961365a06b1437e4e40e96d5a48a9b0b57f",
+  "parser_library_sha256": "814558cfd4bc67c077ae765fa98c05de6816e209184f27511ba99b925364ab35",
+  "table_counts": [
+    [
+      2,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "rejected_mutations": 8,
+  "type_matching_checks": {
+    "complete_object": [
+      1,
+      [
+        0,
+        -1,
+        12
+      ]
+    ],
+    "non_primary_base": [
+      1,
+      [
+        4,
+        -1,
+        4
+      ]
+    ],
+    "catch_all": [
+      1,
+      [
+        0,
+        -1,
+        12
+      ]
+    ],
+    "different_type": [
+      0,
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "qualification_mismatch": [
+      0,
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "qualification_match": [
+      1,
+      [
+        4,
+        -1,
+        4
+      ]
+    ],
+    "invalid_throw_table": [
+      -1,
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  }
+}

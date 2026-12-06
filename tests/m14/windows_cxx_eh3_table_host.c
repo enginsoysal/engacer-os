@@ -1,5 +1,5 @@
 /* Exercise the runtime parser directly against a mapped compiler fixture. */
-#include "../../user/windows8/cxx-eh3-table.h"
+#include "../../user/windows8/cxx-eh3-type.h"
 
 __declspec(dllexport)
 int inspect_eh3(const uint8_t *image, uint32_t size, uint32_t rva, uint32_t *observed)
@@ -32,4 +32,24 @@ int inspect_eh3(const uint8_t *image, uint32_t size, uint32_t rva, uint32_t *obs
             cxx_eh3_state_at(&table,ip-1)!=previous) return 0;
     }
     return 1;
+}
+
+__declspec(dllexport)
+int match_eh3(const uint8_t *image, const uint8_t *catch_image, uint32_t size,
+              uint32_t throw_rva, uint32_t catch_rva, uint32_t adjectives,
+              int32_t *observed)
+{
+    cxx_eh3_table thrown_table={.image=image,.size=size};
+    cxx_eh3_table catch_table={.image=catch_image,.size=size};
+    cxx_eh3_throw thrown;
+    if (!cxx_eh3_throw_at(&thrown_table,throw_rva,&thrown)) return -1;
+    cxx_eh3_type type;
+    cxx_eh3_catch handler={.type=catch_rva,.adjectives=adjectives};
+    int status=cxx_eh3_match(&thrown_table,&thrown,&catch_table,&handler,&type);
+    if (status==1) {
+        observed[0]=type.member;
+        observed[1]=type.virtual_table;
+        observed[2]=(int32_t)type.size;
+    }
+    return status;
 }

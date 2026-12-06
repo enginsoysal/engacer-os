@@ -4759,3 +4759,28 @@ completed. The PE export and native callback execution are still absent.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
 [Parser results](../../evidence/audit/windows-cxx-eh3-table-host.json)
+
+### Round 186 - EH3 thrown-type selection
+
+Relink the round 184 fixture with /map:probe.map. The resulting PE
+retains the same SHA-256. Build the host adapter from round 185 and
+pass the link map with --link-map. The linker resolves the actual
+throw info and type descriptors; the host passes independently mapped
+copies to the matcher. The full Payload resolves at offset zero and
+the secondary Right base resolves at offset four. Wildcard matching,
+a different decorated name, const qualification in both directions
+and an out-of-image throw table are checked separately.
+
+The compiler-produced fixture and all eight parser mutation checks
+still pass. The seven added type-matching checks all pass, including
+the three mismatch or invalid-data controls. The parser and matcher
+do not dispatch an exception yet. Applying the pointer adjustment,
+copying catch objects, recording rethrow state and invoking cleanup
+and catch funclets remain runtime work.
+
+Classification: genuine bounded thrown-type decoding and selection
+under the host adapter, partial EH3 implementation. Seven of seven
+new scoped controls completed. Whole-audit signoff remains 0 of 8
+areas and M14.13 remains open.
+
+[Host type-matching result](../../evidence/audit/windows-cxx-eh3-type-host.json)
