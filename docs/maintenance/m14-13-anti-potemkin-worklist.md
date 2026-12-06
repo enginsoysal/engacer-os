@@ -366,3 +366,20 @@ native queue delivery evidence, wait-time kernel APC semantics and
 the private WDM callback bridge before WinUSB imports can be offered.
 
 [Kernel APC queue positive and mutation controls](../../evidence/audit/apc-region-kernel-queue-host.json)
+
+Reproduce native queue observation in a disposable checkout of
+226ac62d by applying tests/m14/kernel_apc1413_native_fixture.patch
+and committing only that change. Build stage13kapct using the
+standard M14.13 development distro. Install it with native1.py
+--stage 13 --image-revision stage13kapct --profile compact.
+Compile tests/m14/critical_region1413_probe.c as a freestanding
+AMD64 Windows executable linked with kernel32.lib. Invoke
+original_sqldiff_audit.py with --revision stage13kapct, the
+full fixture source commit as --source-commit, --startup-exe
+and --observe-startup. Then pass the JSON report to
+kernel_apc1413_verify.py. The observer alone records guest behavior
+and its process exit code does not establish a successful guest.
+The trace verifier checks a successful guest plus one special
+callback at positive depth and one normal callback at zero depth
+for each exercised thread. The clean stage13kapc build omits the
+test producer.
