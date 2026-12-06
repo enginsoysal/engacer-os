@@ -5797,3 +5797,24 @@ remains 0 of 8 areas, with individual checks passing.
 
 [Two-app QEMU report](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
 [WHP QEMU report](../../evidence/audit/stage13d3dalpha/whp.json)
+
+### Round 221 - Historical publication readback can skip checks
+
+Severity: high for test evidence. Classification: Potemkin test gate
+under optimized Python. At $base, tests/m14/final_readback5.py:76
+used an assertion for the GitHub release tag and asset count on the
+path to recording passed=true. The observer checked release metadata;
+this check did not validate downloaded asset bytes.
+
+The negative control extracts the actual release gate from each
+revision using ast.parse and compiles it with optimize=0, 1 and 2.
+It supplies the expected tag and 20 assets, a wrong tag with 20
+assets, and the expected tag with 19 assets. The old gate accepts
+both invalid records under optimization. The replacement rejects
+them at every level and accepts the expected record at every level.
+All 19 readback assertions were replaced with unconditional checks.
+The complete live historical readback was not rerun.
+
+Full audit signoff remains 0 of 8 areas. M14.13 remains open.
+
+[Publication readback negative control](../../evidence/audit/final-readback5-optimization.json)

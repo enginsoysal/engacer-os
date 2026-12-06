@@ -1,0 +1,131 @@
+{
+  "scope": "Extracted historical release metadata gate; no live publication or asset bytes checked.",
+  "cases": [
+    {
+      "version": "before",
+      "optimize": 0,
+      "tag": "m145-v0.14.5",
+      "asset_count": 20,
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 0,
+      "tag": "wrong-tag",
+      "asset_count": 20,
+      "accepted": false
+    },
+    {
+      "version": "before",
+      "optimize": 0,
+      "tag": "m145-v0.14.5",
+      "asset_count": 19,
+      "accepted": false
+    },
+    {
+      "version": "before",
+      "optimize": 1,
+      "tag": "m145-v0.14.5",
+      "asset_count": 20,
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 1,
+      "tag": "wrong-tag",
+      "asset_count": 20,
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 1,
+      "tag": "m145-v0.14.5",
+      "asset_count": 19,
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 2,
+      "tag": "m145-v0.14.5",
+      "asset_count": 20,
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 2,
+      "tag": "wrong-tag",
+      "asset_count": 20,
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 2,
+      "tag": "m145-v0.14.5",
+      "asset_count": 19,
+      "accepted": true
+    },
+    {
+      "version": "after",
+      "optimize": 0,
+      "tag": "m145-v0.14.5",
+      "asset_count": 20,
+      "accepted": true
+    },
+    {
+      "version": "after",
+      "optimize": 0,
+      "tag": "wrong-tag",
+      "asset_count": 20,
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 0,
+      "tag": "m145-v0.14.5",
+      "asset_count": 19,
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 1,
+      "tag": "m145-v0.14.5",
+      "asset_count": 20,
+      "accepted": true
+    },
+    {
+      "version": "after",
+      "optimize": 1,
+      "tag": "wrong-tag",
+      "asset_count": 20,
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 1,
+      "tag": "m145-v0.14.5",
+      "asset_count": 19,
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 2,
+      "tag": "m145-v0.14.5",
+      "asset_count": 20,
+      "accepted": true
+    },
+    {
+      "version": "after",
+      "optimize": 2,
+      "tag": "wrong-tag",
+      "asset_count": 20,
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 2,
+      "tag": "m145-v0.14.5",
+      "asset_count": 19,
+      "accepted": false
+    }
+  ]
+}
