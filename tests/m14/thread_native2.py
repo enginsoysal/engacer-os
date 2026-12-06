@@ -1,14 +1,16 @@
 """Execute synthetic Windows threading code in the actual CPL3 runtime."""
-import argparse,hashlib,json,os,struct,sys,time,traceback
+import argparse,hashlib,json,os,re,struct,sys,time,traceback
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--image-revision',choices=('stage2','stage13con'),default='stage2')
+parser.add_argument('--image-revision',default='stage2')
 parser.add_argument('--preemption',action='store_true')
 parser.add_argument('--cycles',type=int,choices=range(1,21),default=20)
 args=parser.parse_args() if Path(sys.argv[0]).resolve()==Path(__file__).resolve() else parser.parse_args([])
 revision=args.image_revision
-os.environ['ENGACER12_IMAGE']='EngacerOS-M14STAGE2' if revision!='stage13con' else 'EngacerOS-M14STAGE13CON'
+if revision!='stage2' and not re.fullmatch(r'stage13[a-z0-9]{0,8}',revision):
+ parser.error('--image-revision must identify stage2 or an isolated stage 13 image')
+os.environ['ENGACER12_IMAGE']='EngacerOS-M14'+revision.upper()
 sys.path[:0]=[str(ROOT/'tests/m12'),str(ROOT/'tests/m13')]
 import taskbar_observe as t
 ui=t.ui;c=t.c;f=t.f
@@ -53,9 +55,11 @@ def main():
  meta=json.loads(ui.manifest_path12().read_text(encoding='utf-8'))
  baseline=json.loads((stage/'compact/results.json').read_text(encoding='utf-8'))
  require(baseline['passed'] and baseline['build_id']==meta['build_id'],"baseline['passed'] and baseline['build_id']==meta['build_id']")
- require(baseline['iso_sha256']==ui.q.digest(ui.iso_path12()),'Installed baseline ISO hash differs')
+ iso=ui.iso_path12()
+ require(baseline['iso_sha256']==meta['artifacts'][iso.name]['sha256']==ui.q.digest(iso),
+         'Installed baseline ISO hash differs')
  source=Path(os.environ['LOCALAPPDATA'])/f'EngineOS/Tests/M6/m141-{revision}-compact'/baseline['owned_fixture']/'owned.img'
- work,disk,cloned=clone(ui,source,'m142-threads');report=dict(passed=False,revision=revision,build_id=meta['build_id'],iso_sha256=baseline['iso_sha256'],synthetic=True,checks=[])
+ work,disk,cloned=clone(ui,source,'m142-threads');report=dict(passed=False,revision=revision,build_id=meta['build_id'],iso_sha256=baseline['iso_sha256'],source_commit=meta.get('source_commit'),synthetic=True,checks=[])
  product='/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}'
  try:
   boot=ui.guest(work/'prepare',disk,media='installed',ready='M7_DESKTOP_READY',ram=128);ui.s.normal_boot(boot)

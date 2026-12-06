@@ -6245,3 +6245,34 @@ owner-enrolled virtual profile. Factory trust and physical boot
 are still unverified. Full audit signoff remains 0 of 8 areas.
 
 [Signed ISO and payload corruption controls](../../evidence/audit/stage13cursec-payload-controls.json)
+
+### Round 241 - Native isolation and scheduler controls on one image
+
+Both observers now admit isolated current stage 13 revisions and
+check the actual ISO digest, manifest and booted build ID. Run
+python -O tests/m14/isolation_diagnostic_native.py --revision
+stage13cursor with and without --mutate-probe. The installed
+unmodified diagnostic recorded the ordered invalid-opcode and
+page-fault outcomes and reported isolation pass. The disposable
+Calculator probe mutation changed the first exception to vector
+13. The kernel contained it and the System Monitor diagnostic
+reported failure. The observer passes the mutation case by
+requiring exactly that failure sequence.
+
+Run python -O tests/m14/thread_native2.py --image-revision
+stage13cursor --preemption --cycles 3. The four-thread Windows
+fixture recorded 32 CPU-only handoffs per run. Reversing the
+priority assignments reversed the measured worker order.
+Both virtual CPUs halted during timed sleep. All three measured
+process closes retained zero pages. The fixture substituted
+7z.exe on a clone and is identified as synthetic in the report.
+
+Classification: genuine fault containment for these probes and
+genuine scheduler effects for the tested ready-thread workloads.
+This leaves cross-process fairness, sustained memory pressure
+and broader isolation profiles open. Full audit signoff remains
+0 of 8 areas.
+
+[Isolation diagnostic](../../evidence/audit/stage13cursor/isolation-diagnostic.json)
+[Fault mutation](../../evidence/audit/stage13cursor/isolation-diagnostic-mutation.json)
+[Scheduler and thread teardown](../../evidence/audit/stage13cursor/thread-preemption.json)

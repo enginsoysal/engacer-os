@@ -10,11 +10,12 @@ import sys
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--revision", choices=("stage13calc", "stage13iso"),
-                    default="stage13iso")
+parser.add_argument("--revision", default="stage13iso")
 parser.add_argument("--mutate-probe", action="store_true", help="Substitute a different expected-to-be-contained fault in the disposable Calculator fixture")
 args = parser.parse_args()
 revision = args.revision
+if not re.fullmatch(r"stage13[a-z0-9]{0,8}", revision):
+    parser.error("--revision must identify an isolated stage 13 image")
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
 sys.meta_path.insert(0, replay7.ReplayLoader())
@@ -24,10 +25,16 @@ from fixture1 import StoppedDisk, library
 
 def main():
     stage = ROOT / "build/m14-native" / revision
+    name = "isolation-diagnostic-mutation" if args.mutate_probe else "isolation-diagnostic-audit"
+    output = stage / (name + ".json")
+    output.unlink(missing_ok=True)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     if not baseline["passed"] or baseline["build_id"] != manifest["build_id"]:
         raise RuntimeError("The installed baseline belongs to another build")
+    iso = ROOT / "dist" / (ui.IMAGE12 + ".iso")
+    if baseline["iso_sha256"] != manifest["artifacts"][iso.name]["sha256"] or baseline["iso_sha256"] != ui.q.digest(iso):
+        raise RuntimeError("The installed isolation baseline differs from the verified ISO")
     original = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
                 / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, original, "isolation-selftest-audit")
@@ -51,6 +58,8 @@ def main():
     guest = ui.guest(work / "desktop", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
     ui.s.normal_boot(guest)
     with guest:
+        if "M7_DESKTOP_READY build=" + baseline["build_id"] not in guest.log():
+            raise RuntimeError("The cloned disk did not boot the verified build")
         pointer = ui.Pointer(guest)
         pointer.drain()
         c.key(guest, "esc")
@@ -77,10 +86,10 @@ def main():
     if args.mutate_probe:
         expected = [("fault", 13), ("contained", 2), ("diagnostic", "M7_APP_ISOLATION_FAILED")]
     report = dict(passed=events == expected, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
-                  trace=trace, observed=events, expected=expected, mutation=mutation)
+                  source_commit=manifest.get("source_commit"), trace=trace,
+                  observed=events, expected=expected, mutation=mutation)
     result = json.dumps(report, indent=2)
-    name = "isolation-diagnostic-mutation" if args.mutate_probe else "isolation-diagnostic-audit"
-    (stage / (name + ".json")).write_text(result + "\n", encoding="utf-8")
+    output.write_text(result + "\n", encoding="utf-8")
     print(result)
     if events != expected:
         raise AssertionError((expected, events))
