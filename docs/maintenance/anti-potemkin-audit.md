@@ -3172,3 +3172,20 @@ acceptance. M14 roadmap progress is 10 of 17 (59%).
 [Before-fix serial evidence](../../evidence/audit/stage13event-wgl-format-before.log)
 [Installed compact baseline](../../evidence/audit/stage13pixfmt-compact.json)
 [WGL result](../../evidence/audit/stage13pixfmt-wgl.json)
+
+### Round 129 - exact WGL candidate media on VMware
+
+The same stage13pixfmt ISO from fc4834a6 passed the normal blank-disk
+VMware installation and two boots with the ISO disconnected. The build
+ID and ISO SHA-256 match the QEMU compact result. The enabled-device
+starter ran with standard UEFI and Secure Boot off. The pinned original
+7-Zip MSI installed and its file manager opened, moved and closed.
+This verifies normal use of an original Windows GUI executable on this
+image. WGL acceleration was tested on QEMU VirGL in round 128.
+
+Reproduce with vmware_starter14.py --stage 13 --image-revision
+stage13pixfmt and tests/m14/vmware4.py with the same arguments.
+Physical hardware, signed release boot and original hardware-driver
+completion remain open. M14 roadmap progress is 10 of 17 (59%).
+
+[Exact VMware report](../../evidence/audit/stage13pixfmt-vmware.json)
