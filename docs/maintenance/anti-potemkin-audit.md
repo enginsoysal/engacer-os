@@ -3146,3 +3146,29 @@ experiment does not exercise Engacer end to end or establish class or
 private DC compatibility. M14 roadmap progress remains 10 of 17 (59%).
 
 [ReleaseDC reference](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-releasedc)
+
+### Round 128 - window pixel format survives DC replacement
+
+Classification: partial WGL implementation with a false success on a
+second window format assignment. Severity: medium. Before fc4834a6,
+user/windows8/wgl1413.inc:32 stored the format only on the current DC.
+A second DC for the same window could therefore set the format again.
+The repair puts the format on the window and preserves the existing
+offscreen DC path. The probe in tests/m14/wgl1413_probe.c:78 attempts a
+second assignment, releases the first DC and renders using the second.
+
+Run file_control1413_native.py --image-revision stage13event --gpu --wgl
+with the updated probe against the old installed compact image. The guest
+exits 109 at the duplicate-assignment check. Build stage13pixfmt from
+fc4834a6 and run native1.py --stage 13 --image-revision stage13pixfmt
+--profile compact before rerunning the WGL probe with stage13pixfmt.
+QEMU installed the new image, booted twice without installer media,
+and the WGL probe passed with 12 swaps, 87162 matching compositor pixels
+and zero retained app pages. This remains a color and presentation test
+on VirGL. Original rendering callers and physical GPUs still require
+acceptance. M14 roadmap progress is 10 of 17 (59%).
+
+[Windows SetPixelFormat contract](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setpixelformat)
+[Before-fix serial evidence](../../evidence/audit/stage13event-wgl-format-before.log)
+[Installed compact baseline](../../evidence/audit/stage13pixfmt-compact.json)
+[WGL result](../../evidence/audit/stage13pixfmt-wgl.json)
