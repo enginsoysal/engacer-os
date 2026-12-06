@@ -27,7 +27,16 @@ void entry(void)
 #endif
     const DWORD pixels[] = {0xff43281a, 0xffc7a359, 0xff11ce86, 0xffae0975};
     HBITMAP input = CreateBitmap(2, 2, 1, 32, pixels);
+#ifdef CHECK_CLIP_EXCLUSION
+    const DWORD initial_pixels[] = {
+        0xff0122bb, 0xff0122bb, 0xff0122bb, 0xff0122bb,
+        0xff0122bb, 0xff0122bb, 0xff0122bb, 0xff0122bb,
+        0xff0122bb, 0xff0122bb, 0xff0122bb, 0xff0122bb,
+    };
+    HBITMAP output = CreateBitmap(4, 3, 1, 32, initial_pixels);
+#else
     HBITMAP output = CreateBitmap(4, 3, 1, 32, 0);
+#endif
     check(input && output, 106);
     HGDIOBJ original_source = SelectObject(source, input);
     HGDIOBJ original_dest = SelectObject(destination, output);
@@ -38,6 +47,12 @@ void entry(void)
           info.bmiHeader.biWidth == 2 && info.bmiHeader.biHeight == 2 &&
           info.bmiHeader.biPlanes == 1 && info.bmiHeader.biBitCount == 32 &&
           info.bmiHeader.biSizeImage == 16, 108);
+#ifdef CHECK_CLIP_EXCLUSION
+    RECT bounds;
+    check(ExcludeClipRect(destination, 2, 1, 3, 2) == COMPLEXREGION, 134);
+    check(GetClipBox(destination, &bounds) == COMPLEXREGION &&
+          bounds.left == 0 && bounds.top == 0 && bounds.right == 4 && bounds.bottom == 3, 135);
+#endif
     check(BitBlt(destination, 1, 1, 2, 2, source, 0, 0, SRCCOPY), 109);
     info.bmiHeader.biWidth = 4;
     info.bmiHeader.biHeight = -3;
@@ -46,9 +61,14 @@ void entry(void)
     capture[12] = 0xabcdef98;
     check(GetDIBits(destination, output, 0, 3, capture, &info, DIB_RGB_COLORS) == 3, 110);
     for (unsigned y = 0; y < 2; ++y)
-        for (unsigned x = 0; x < 2; ++x)
+        for (unsigned x = 0; x < 2; ++x) {
+            DWORD expected = pixels[y * 2 + x];
+#ifdef CHECK_CLIP_EXCLUSION
+            if (x == 1 && y == 0) expected = initial_pixels[6];
+#endif
             check((capture[(y + 1) * 4 + x + 1] & 0x00ffffff) ==
-                  (pixels[y * 2 + x] & 0x00ffffff), 111);
+                  (expected & 0x00ffffff), 111);
+        }
     check(capture[12] == 0xabcdef98, 112);
     check(DeleteObject(input), 113);
     check(SelectObject(source, original_source) == original_source, 116);

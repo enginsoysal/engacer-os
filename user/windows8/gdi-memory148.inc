@@ -24,6 +24,7 @@ static HANDLE gdi_select_bitmap148(native_dc144 *dc,HANDLE object)
   if(next)next->selected_dc=dc->handle;
   gdi_unselect_bitmap148(previous);
   dc->clip=(win_rect144){0,0,next?(int)next->width:1,next?(int)next->height:1};
+  dc->region_active=0;dc->region_count=0;
  }
  lock_leave142(&image_lock144);
  return result;
@@ -123,15 +124,12 @@ static int MS f_GetDIBits(HANDLE handle,HANDLE bitmap,unsigned start,unsigned co
  return (int)count;
 }
 
-static int MS f_BitBlt(HANDLE destination,int x,int y,int width,int height,HANDLE source,
-                       int sx,int sy,unsigned operation)
+static int gdi_copy_box148(native_dc144 *dst,int x,int y,int width,int height,
+                             native_dc144 *src,int sx,int sy,win_rect144 clip)
 {
- native_dc144 *dst=dc_lookup144(destination),*src=dc_lookup144(source);
- if(!dst||!src||!src->memory||operation!=0x00cc0020u||width<=0||height<=0){last8(50);return 0;}
  lock_enter142(&image_lock144);
  unsigned from_width=src->bitmap?src->bitmap->width:1,from_height=src->bitmap?src->bitmap->height:1;
  uint32_t *from=src->bitmap?src->bitmap->pixels:&src->stock_pixel;
- win_rect144 clip=dst->clip;
  if(!dst->memory&&(dst->window==DESKTOP_HANDLE148||dst->menu_surface||dst->window_surface)){
   lock_leave142(&image_lock144);last8(50);return 0;
  }
@@ -169,4 +167,18 @@ static int MS f_BitBlt(HANDLE destination,int x,int y,int width,int height,HANDL
  free8(copy);
  if(status<0)last8((unsigned)-status);
  return status==0;
+}
+
+static int MS f_BitBlt(HANDLE destination,int x,int y,int width,int height,HANDLE source,
+                       int sx,int sy,unsigned operation)
+{
+ native_dc144 *dst=dc_lookup144(destination),*src=dc_lookup144(source);
+ if(!dst||!src||!src->memory||operation!=0x00cc0020u||width<=0||height<=0){last8(50);return 0;}
+ if(!dst->region_active)return gdi_copy_box148(dst,x,y,width,height,src,sx,sy,dst->clip);
+ if(dst==src&&dst->region_count>1){last8(50);return 0;}
+ for(unsigned i=0;i<dst->region_count;++i){
+  win_rect144 clip=rect_intersection148(dst->clip,dst->region[i]);
+  if(rect_nonempty144(clip)&&!gdi_copy_box148(dst,x,y,width,height,src,sx,sy,clip))return 0;
+ }
+ return 1;
 }

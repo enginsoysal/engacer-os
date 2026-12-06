@@ -4,12 +4,33 @@ typedef struct native_dc144 {struct native_dc144*next;HANDLE handle,window,font;
  image_object144 *bitmap;
  unsigned memory;
  uint32_t stock_pixel;
+ unsigned region_active,region_count;
+ win_rect144 region[32];
 #endif
 } native_dc144;
 static native_dc144*dcs144;static unsigned dc_serial144,dc_count144;
 static native_dc144*dc_lookup144(HANDLE h){lock_enter142(&ui_lock144);for(native_dc144*d=dcs144;d;d=d->next)if(d->handle==h&&d->thread==tid142()){lock_leave142(&ui_lock144);return d;}lock_leave142(&ui_lock144);last8(6);return 0;}
 static uint32_t color_native144(uint32_t color){return((color&255)<<16)|(color&0xff00)|((color>>16)&255);}
-static int draw_call144(native_dc144*d,wui_draw144*draw){if(d->window==DESKTOP_HANDLE148){last8(5);return 0;}if(d->window_surface){last8(50);return 0;}draw->clip=(wui_rect144){d->clip.left,d->clip.top,d->clip.right-d->clip.left,d->clip.bottom-d->clip.top};int64_t status=ui_call144(d->menu_surface?WUI_MENUDRAW145:WUI_DRAW144,d->window,draw,0);if(status<0){last8((unsigned)-status);return 0;}return 1;}
+static int draw_clipped144(native_dc144*d,wui_draw144*draw,win_rect144 clip){
+ draw->clip=(wui_rect144){clip.left,clip.top,clip.right-clip.left,clip.bottom-clip.top};
+ int64_t status=ui_call144(d->menu_surface?WUI_MENUDRAW145:WUI_DRAW144,d->window,draw,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
+static int draw_call144(native_dc144*d,wui_draw144*draw){
+ if(d->window==DESKTOP_HANDLE148){last8(5);return 0;}
+ if(d->window_surface){last8(50);return 0;}
+#ifdef ENGINE_M14
+ if(d->region_active){
+  for(unsigned i=0;i<d->region_count;++i){
+   win_rect144 clip=rect_intersection148(d->clip,d->region[i]);
+   if(rect_nonempty144(clip)&&!draw_clipped144(d,draw,clip))return 0;
+  }
+  return 1;
+ }
+#endif
+ return draw_clipped144(d,draw,d->clip);
+}
 static HANDLE MS f_GetDC(HANDLE h){if(!h)h=DESKTOP_HANDLE148;lock_enter142(&ui_lock144);if(h!=DESKTOP_HANDLE148){ui_window_runtime144*w=ui_window_lookup144(h);if(!w||w->thread!=tid142()){lock_leave142(&ui_lock144);last8(w?50:1400);return 0;}}win_rect144 rect;if(!f_GetClientRect(h,&rect)){lock_leave142(&ui_lock144);return 0;}if(dc_count144==64){lock_leave142(&ui_lock144);last8(1816);return 0;}native_dc144*d=calloc8(1,sizeof(*d));if(!d){lock_leave142(&ui_lock144);last8(8);return 0;}d->handle=UINT64_C(0x4443000000000000)|++dc_serial144;d->window=h;d->thread=tid142();d->foreground=0;d->background=0xffffff;d->background_mode=2;d->font=UINT64_C(0x464f00000000000d);d->clip=rect;d->next=dcs144;dcs144=d;++dc_count144;HANDLE result=d->handle;lock_leave142(&ui_lock144);return result;}
 static int MS f_ReleaseDC(HANDLE h,HANDLE handle){(void)h;lock_enter142(&ui_lock144);native_dc144*d=dc_lookup144(handle);
 #ifdef ENGINE_M14
@@ -23,6 +44,57 @@ static int MS f_ReleaseDC(HANDLE h,HANDLE handle){(void)h;lock_enter142(&ui_lock
 #ifdef ENGINE_M14
 /* A true full-window metadata DC. Non-client pixel submission is not enabled. */
 static HANDLE MS f_GetWindowDC(HANDLE h){HANDLE dc=f_GetDC(h);if(!dc)return 0;win_rect144 r;if(!f_GetWindowRect(h?h:DESKTOP_HANDLE148,&r)){f_ReleaseDC(h,dc);return 0;}native_dc144*d=dc_lookup144(dc);d->window_surface=1;d->clip=(win_rect144){0,0,r.right-r.left,r.bottom-r.top};return dc;}
+
+static int gdi_region_description148(const native_dc144 *dc,win_rect144 *bounds){
+ *bounds=(win_rect144){0};
+ unsigned parts=dc->region_active?dc->region_count:1,used=0;
+ uint64_t area=0;
+ for(unsigned i=0;i<parts;++i){
+  win_rect144 rect=dc->region_active?rect_intersection148(dc->clip,dc->region[i]):dc->clip;
+  if(!rect_nonempty144(rect))continue;
+  if(!used)*bounds=rect;
+  else *bounds=(win_rect144){bounds->left<rect.left?bounds->left:rect.left,
+                            bounds->top<rect.top?bounds->top:rect.top,
+                            bounds->right>rect.right?bounds->right:rect.right,
+                            bounds->bottom>rect.bottom?bounds->bottom:rect.bottom};
+  ++used;
+  area+=(uint64_t)((int64_t)rect.right-rect.left)*((int64_t)rect.bottom-rect.top);
+ }
+ uint64_t box=(uint64_t)((int64_t)bounds->right-bounds->left)*((int64_t)bounds->bottom-bounds->top);
+ return !used?1:area==box?2:3;
+}
+
+static int MS f_GetClipBox(HANDLE handle,win_rect144 *bounds){
+ native_dc144 *dc=dc_lookup144(handle);
+ if(!dc||!bounds||sys8(W8_SYS_ACCESS,(uintptr_t)bounds,sizeof(*bounds),2,0,0))return 0;
+ return gdi_region_description148(dc,bounds);
+}
+
+static int MS f_ExcludeClipRect(HANDLE handle,int left,int top,int right,int bottom){
+ native_dc144 *dc=dc_lookup144(handle);
+ if(!dc)return 0;
+ win_rect144 excluded={left,top,right,bottom},next[32],bounds;
+ unsigned count=dc->region_active?dc->region_count:1,kept=0;
+ for(unsigned i=0;i<count;++i){
+  win_rect144 r=dc->region_active?dc->region[i]:dc->clip;
+  win_rect144 cut=rect_intersection148(r,excluded);
+  win_rect144 remainder[4]={r,{0},{0},{0}};
+  if(rect_nonempty144(cut)){
+   remainder[0]=(win_rect144){r.left,r.top,r.right,cut.top};
+   remainder[1]=(win_rect144){r.left,cut.bottom,r.right,r.bottom};
+   remainder[2]=(win_rect144){r.left,cut.top,cut.left,cut.bottom};
+   remainder[3]=(win_rect144){cut.right,cut.top,r.right,cut.bottom};
+  }
+  for(unsigned j=0;j<4;++j){
+   if(!rect_nonempty144(remainder[j]))continue;
+   if(kept==sizeof(next)/sizeof(next[0])){last8(1816);return 0;}
+   next[kept++]=remainder[j];
+  }
+ }
+ dc->region_active=1;dc->region_count=kept;
+ memcpy(dc->region,next,kept*sizeof(next[0]));
+ return gdi_region_description148(dc,&bounds);
+}
 
 typedef int (MS *monitor_callback148)(HANDLE,HANDLE,win_rect144 *,int64_t);
 static int MS f_EnumDisplayMonitors(HANDLE dc,const win_rect144 *clip,monitor_callback148 callback,int64_t data){

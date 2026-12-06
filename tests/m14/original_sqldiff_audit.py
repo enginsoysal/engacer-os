@@ -37,6 +37,8 @@ parser.add_argument("--observe-startup", action="store_true",
                     help="Record a bounded guest startup observation without grading application success")
 parser.add_argument("--capture-text", action="append", default=[],
                     help="Capture a guest screenshot when application output contains this text")
+parser.add_argument("--startup-arg", action="append", default=[],
+                    help="Launch the original executable with this argument through CreateProcessW")
 args = parser.parse_args()
 if not re.fullmatch(r"stage13[a-z0-9]*", args.revision):
     parser.error("--revision must be a lowercase stage13 build revision")
@@ -54,6 +56,8 @@ if args.startup_dialog_button and not (args.startup_exe and args.startup_text):
     parser.error("--startup-dialog-button requires a Windows and guest startup comparison")
 if args.capture_text and (not args.startup_exe or args.expect_import_refusal):
     parser.error("--capture-text requires application startup observation or comparison")
+if args.startup_arg and (not args.startup_exe or args.expect_import_refusal):
+    parser.error("--startup-arg requires application startup observation or comparison")
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
     parser.error("--console-handles requires --compare and excludes other controls")
 if args.changeset and (not args.compare or args.io_control):
@@ -97,6 +101,22 @@ def launcher(work):
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(provider),
              "/out:" + str(library_path)])
     obj = work / "sqldiff-launcher.obj"
+    startup_flags = []
+    if args.startup_arg:
+        executable = "C:\\Program Files\\7-Zip\\" + vendor_name
+        command_line = subprocess.list2cmdline([executable, *args.startup_arg])
+        if "\0" in command_line or len(command_line.encode("utf-16-le")) >= 2048:
+            raise ValueError("The startup command exceeds the launcher text bound")
+
+        def wide_units(value):
+            units = value.encode("utf-16-le")
+            return ", ".join(str(item[0]) for item in struct.iter_unpack("<H", units)) + ", 0"
+
+        header = work / "startup-arguments.h"
+        header.write_text("static const wchar_t executable[] = {" + wide_units(executable) +
+                          "};\nstatic wchar_t command[] = {" + wide_units(command_line) + "};\n",
+                          encoding="ascii")
+        startup_flags = ["-DSTARTUP_ARGUMENTS", "-I", str(work)]
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra", "-Werror",
              "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
              *(["-DSQLITE_WRITE"] if args.sqlite_write else ["-DSQLITE_SHELL"] if args.sqlite_shell else []),
@@ -104,6 +124,7 @@ def launcher(work):
              *(["-DIO_CONTROL"] if args.io_control else []),
              *(["-DCHANGESET"] if args.changeset else []),
              *(["-DCONSOLE_CONTROL"] if args.console_handles else []),
+             *startup_flags,
              "-c", ROOT / "tests/m14/original_sqldiff_launcher.c", "-o", obj])
     exe = work / "sqldiff-launcher.exe"
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/manifest:no",
@@ -145,6 +166,8 @@ def main():
         report_name = "original-sqlite-write.json"
     if args.startup_exe:
         suffix = "observation" if args.observe_startup else "startup"
+        if args.startup_arg:
+            suffix += "-args"
         report_name = f"original-{args.startup_exe.stem}-{suffix}.json"
     manifest = json.loads(ui.manifest_path12().read_bytes())
     if args.source_commit and manifest.get("source_commit") != args.source_commit:
@@ -179,7 +202,7 @@ def main():
         seed_databases(reference, args.seed)
     inputs = ("before.db", "after.db") if args.compare else ()
     windows_options = ("--changeset", "expected.changeset") if args.changeset else ()
-    windows_args = ("-batch", "-readonly", "after.db", "SELECT id,hex(value) FROM sample ORDER BY id;") if args.sqlite_shell else (*windows_options, *inputs)
+    windows_args = ("-batch", "-readonly", "after.db", "SELECT id,hex(value) FROM sample ORDER BY id;") if args.sqlite_shell else (*windows_options, *inputs, *args.startup_arg)
     if args.sqlite_write:
         (reference / "windows.db").write_bytes((reference / "after.db").read_bytes())
         windows_args = ("-batch", "-bail", "windows.db",
@@ -201,9 +224,9 @@ def main():
 
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     path = product + "/" + vendor_name
-    launch_path = product + "/sqldiff-launcher.exe" if args.compare else path
+    launch_path = product + "/sqldiff-launcher.exe" if args.compare or args.startup_arg else path
     payloads = {name: (reference / name).read_bytes() for name in inputs}
-    if args.compare:
+    if args.compare or args.startup_arg:
         payloads["sqldiff-launcher.exe"] = launcher(work)
 
     def boot(label):
@@ -315,8 +338,10 @@ def main():
         message = raw[304:496].split(b"\0", 1)[0].decode(errors="replace")
     pe_header = struct.unpack_from("<I", original, 60)[0]
     mapped_size = struct.unpack_from("<I", original, pe_header + 24 + 56)[0]
-    observed_original = (f"Mapped original image: {vendor_name} bytes={mapped_size} "
-                         f"source-fnv32={fingerprint(original)}") in output
+    original_marker = (f"Mapped original image: {vendor_name} bytes={mapped_size} "
+                       f"source-fnv32={fingerprint(original)}")
+    _, mapped, original_output = output.partition(original_marker)
+    observed_original = bool(mapped)
     observed_original = observed_original and "M8_CPL3_CREATED" in log
     scope = "Ordinary product picker, original x64 executable with no arguments"
     if args.compare:
@@ -338,7 +363,7 @@ def main():
         result.update(scope="Guest-only startup diagnostic; no application qualification",
                       source_filename=args.startup_exe.name, passed=None,
                       finished_during_observation=finished,
-                      entry_dispatch_observed="Running the original Windows executable in a protected process." in output,
+                      entry_dispatch_observed="Running the original Windows executable in a protected process." in original_output,
                       unsupported_imports=[line for line in output.splitlines() if line.startswith("Unsupported import: ")],
                       observed_windows=list(observed_windows.values()))
     elif args.expect_import_refusal:
@@ -429,6 +454,9 @@ def main():
     if args.startup_dialog_button:
         result["dialog_actions"] = dialog_actions
         result["passed"] = result["passed"] and len(dialog_actions) == len(args.startup_dialog_button)
+    if args.startup_arg:
+        result["startup_arguments"] = args.startup_arg
+        result["launcher_sha256"] = hashlib.sha256(payloads["sqldiff-launcher.exe"]).hexdigest()
     if args.capture_text:
         result["captures"] = captures
         if len(captures) != len(args.capture_text):

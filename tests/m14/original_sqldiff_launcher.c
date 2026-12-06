@@ -28,7 +28,9 @@ __declspec(dllimport) int WriteFile(handle, const void *, unsigned, unsigned *, 
 __declspec(dllimport) handle GetStdHandle(int);
 #endif
 
-#ifdef IO_CONTROL
+#ifdef STARTUP_ARGUMENTS
+#include "startup-arguments.h"
+#elif defined(IO_CONTROL)
 __declspec(dllimport) wchar_t *GetCommandLineW(void);
 __declspec(dllimport) unsigned GetFileType(handle);
 __declspec(dllimport) handle CreateFileW(const wchar_t *, unsigned, unsigned, void *, unsigned, unsigned, handle);
