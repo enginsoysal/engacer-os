@@ -301,3 +301,6 @@ kernel/desktop/saver21.inc -text whitespace=cr-at-eol
 evidence/M14/** -text -whitespace
 tools/m14/** -text whitespace=cr-at-eol
 tests/m14/** -text whitespace=cr-at-eol
+
+# Preserve the pinned upstream license bytes on Windows.
+third_party/musl-math/COPYRIGHT -text
