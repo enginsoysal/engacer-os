@@ -5554,3 +5554,29 @@ Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 [Compact installation](../../evidence/audit/stage13d3dsub/compact.json)
 [Exact-byte surface comparison](../../evidence/audit/stage13d3dsub/original-windows-d3d9-subresource-startup.json)
 [Original sampler and stage trace](../../evidence/audit/stage13d3dsub/original-Bubbles-observation-args-window.json)
+
+### Round 212 — sampled mip pixels and original viewport requirement
+
+Source 99f37f7f7f906308549c1ceed67f9e9a1ba86970. Compact
+installation and disk-only boots passed. Build the Windows SDK fixture
+with D3D9_TEXTURE_PROBE and D3D9_TEXTURE_SAMPLE_PROBE. The identical
+binary reads back black from the top level and RGB (18, 27, 36) from
+the generated first mip, over separately cleared backgrounds. It
+binds the texture before dropping the application reference, so
+successful pixels also exercise retained binding ownership.
+
+Original Bubbles /s remains running. The captured content at
+(30,60,1250,680) is black except for 99 cursor-area pixels in the
+first capture. The repeated unavailable-call RVAs 0x9ef1 and 0x9fd7
+both follow device vtable offset 0x178, slot 47 (SetViewport).
+The unmodified executable changes viewport state while rendering.
+A correct implementation needs to affect transformation, clipping
+and clears. Animation remains unverified.
+
+Classification: genuine generated mip sampling in the tested software
+path, partial original Bubbles execution. Full audit signoff remains
+0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dsamp/compact.json)
+[Exact-byte generated mip pixel comparison](../../evidence/audit/stage13d3dsamp/original-windows-d3d9-sample-startup.json)
+[Original viewport trace and captures](../../evidence/audit/stage13d3dsamp/original-Bubbles-observation-args-window.json)
