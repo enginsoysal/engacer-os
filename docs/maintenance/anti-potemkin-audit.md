@@ -5337,3 +5337,33 @@ process exit in the tested software profile. Full audit signoff remains
 
 [Exit observation with page counters](../../evidence/audit/stage13d3dfull/original-windows-d3d9-fullscreen-exit-observation.json)
 [Exit pixel verification](../../evidence/audit/stage13d3dfull/exit-pixels.json)
+
+### Round 204 — real D16 comparison and original device creation
+
+Source ed17878e54cff7b6176ab0fdda07f58439da4bc7. The compact QEMU
+installation and disk-only boots passed. Build the Windows SDK fixture
+with D3D9_DEPTH_PROBE. The same x64 binary passed on Windows and Engacer.
+It queried D16, enabled a depth surface, cleared it, drew an overlapping
+farther triangle, and checked that the nearer color was preserved in
+the actual render target. In a separate freestanding raster probe,
+the original header exited 0. A temporary copy with the less-equal
+test changed to unconditional success exited 55. Compile the archived
+probe next to either header using clang --target=x86_64-pc-windows-msvc
+-std=c17 -O2 -ffreestanding -fno-stack-protector and link with
+kernel32.lib /nodefaultlib /entry:entry /subsystem:console.
+
+The original queried depth formats D16, D24X8, D24S8, D24X4S4 and D32.
+It now passes format selection and reaches CreateDevice, which rejects
+the requested profile. The call at RVA 0x10350 dispatches IDirect3D9
+slot 16 and returns to 0x10355. Both visible captures remain identical.
+The trace does not identify which field of the creation request failed.
+
+Classification: genuine D16 storage and comparison in the exercised
+software path, partial original Bubbles execution. Other depth and
+stencil formats remain unsupported. Full audit signoff is 0 of 8 areas
+(0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3ddepth/compact.json)
+[Exact-byte Windows and Engacer D16 comparison](../../evidence/audit/stage13d3ddepth/original-windows-d3d9-depth-startup.json)
+[Depth mutation results](../../evidence/audit/stage13d3ddepth/raster-depth-mutation.json)
+[Original device creation attempt](../../evidence/audit/stage13d3ddepth/original-Bubbles-observation-args-window.json)
