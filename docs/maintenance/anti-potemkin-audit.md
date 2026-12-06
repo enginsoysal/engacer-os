@@ -3467,3 +3467,19 @@ remains 10 of 17 (59%).
 
 [QEMU compact](../../evidence/audit/stage13quiesce-compact.json)
 [VMware install and disk boot](../../evidence/audit/stage13quiesce-vmware.json)
+
+### Round 142 - cumulative WDM regression on the SMP repair image
+
+The installed stage13quiesce ISO from be8f57e8 passed the cumulative
+private WDM suite. It included eight malformed PE inputs, successful
+compiled fixture execution with fresh randomized values, missing and
+duplicate completion rejection, cancellation, native and driver event
+checks and the HAL counter. Teardown retained zero app pages. The ISO
+SHA-256 and build ID match both firmware reports in round 141.
+Reproduce with file_control1413_native.py --image-revision
+stage13quiesce --driver --reference-driver winusb after the compact
+baseline. Earlier feature selections remain available for reproducing
+the historic tests. Original WinUSB stops at KeLeaveCriticalRegion.
+M14 roadmap progress remains 10 of 17 (59%).
+
+[Cumulative WDM report](../../evidence/audit/stage13quiesce-wdm.json)
