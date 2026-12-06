@@ -24,7 +24,11 @@ static void paint_release144(HANDLE);
 static int64_t position_changed148(HANDLE,int64_t);
 static int64_t ui_call144(unsigned op,HANDLE handle,void*pointer,uint64_t arg){return(int64_t)sys8(W8_SYS_UI144,op,handle,(uint64_t)(uintptr_t)pointer,arg,0);}
 static unsigned ui_wide144(WCHAR*out,unsigned cap,const WCHAR*in){unsigned n=0;while(in&&in[n]){if(n+1>=cap){last8(206);return 0;}out[n]=in[n];++n;}out[n]=0;return 1;}
-static ui_class144 *ui_class_lookup144(const WCHAR*name){for(ui_class144*c=ui_classes144;c;c=c->next){if((uintptr_t)name<=65535){if(c->atom==(uintptr_t)name)return c;}else if(!f_wcscmp(c->name,name)||(int64_t)sys8(W8_SYS_TEXT143,1,(uint64_t)(uintptr_t)c->name,(uint64_t)(uintptr_t)name,0,0)==0)return c;}return 0;}
+static unsigned ui_class_name_equal144(const WCHAR *left,const WCHAR *right){
+ return !f_wcscmp(left,right)||
+        (int64_t)sys8(W8_SYS_TEXT143,1,(uintptr_t)left,(uintptr_t)right,0,0)==0;
+}
+static ui_class144 *ui_class_lookup144(const WCHAR*name){for(ui_class144*c=ui_classes144;c;c=c->next){if((uintptr_t)name<=65535){if(c->atom==(uintptr_t)name)return c;}else if(ui_class_name_equal144(c->name,name))return c;}return 0;}
 static ui_window_runtime144 *ui_window_lookup144(HANDLE handle){for(ui_window_runtime144*w=ui_runtime_windows144;w;w=w->next)if(w->handle==handle)return w;return 0;}
 static unsigned ui_refresh144(ui_window_runtime144*w){wui_view144 view;int64_t status=ui_call144(WUI_QUERY144,w->handle,&view,0);if(status<0){last8((unsigned)-status);return 0;}w->description=view.description;return 1;}
 static unsigned ui_sync144(ui_window_runtime144*w){int64_t result=ui_call144(WUI_UPDATE144,w->handle,&w->description,0);if(result<0){last8((unsigned)-result);return 0;}return 1;}

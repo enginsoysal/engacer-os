@@ -92,7 +92,7 @@ static int64_t MS control_proc144(HANDLE handle,unsigned message,uint64_t wp,int
  return f_DefWindowProcW(handle,message,wp,lp);
 }
 static unsigned ui_builtin144(const WCHAR*name){
- if((uintptr_t)name<=65535)return 0;lock_enter142(&ui_lock144);for(unsigned i=0;i<sizeof(control_classes144)/sizeof(control_classes144[0]);++i){const control_class144*d=control_classes144+i;if(f_wcscmp(d->name,name))continue;
+ if((uintptr_t)name<=65535)return 0;lock_enter142(&ui_lock144);for(unsigned i=0;i<sizeof(control_classes144)/sizeof(control_classes144[0]);++i){const control_class144*d=control_classes144+i;if(!ui_class_name_equal144(d->name,name))continue;
   if(ui_class_lookup144(d->name)){lock_leave142(&ui_lock144);return 1;}ui_class_definition144 definition={0};definition.style=8;definition.proc=control_proc144;definition.name=d->name;definition.cursor=UINT64_C(0x43000000)|(d->kind==C144_EDIT?32513:32512);unsigned registered=f_RegisterClassW(&definition)!=0;lock_leave142(&ui_lock144);return registered;
  }lock_leave142(&ui_lock144);return 0;
 }
