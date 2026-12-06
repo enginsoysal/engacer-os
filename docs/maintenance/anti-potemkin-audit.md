@@ -3285,3 +3285,31 @@ M14 roadmap progress is 10 of 17 (59%).
 [UEFI result](../../evidence/audit/stage13fixedpe-uefi.json)
 [SeaBIOS result](../../evidence/audit/stage13fixedpe-bios.json)
 [Original pdftotext result](../../evidence/audit/stage13fixedpe-pdftotext-imports.json)
+
+### Round 134 - ANSI directory imports use live path state
+
+GetCurrentDirectoryA now reads the same process working directory as
+GetCurrentDirectoryW and converts through the configured ANSI codec.
+GetSystemWindowsDirectoryA uses the same compatibility path as its W
+form. Eight host checks exercised the exact helper bodies and codec,
+including a multibyte path, a short buffer and rejected pointers.
+
+The installed stage13ansipath image from 0c78e72a passed the compact
+QEMU installation and two disk-only boots. Compile
+tests/m14/ansi_directory_probe.c as a freestanding AMD64 Win32 console
+PE with entry and the declared kernel32 imports. Run it with
+original_sqldiff_audit.py --revision stage13ansipath --startup-exe
+ansi-directory-probe.exe --startup-text M14_ANSI_DIRECTORY_PASS.
+The test-built probe passed on Windows and in Engacer, including
+matching A/W strings and the short-buffer result.
+
+Repeat the same runner with the unmodified Git for Windows
+pdftotext.exe and the expected text "Usage: pdftotext [options]".
+The two directory imports no longer appear in the unresolved list.
+Other Win32 and CRT imports still prevent entry. Classification:
+genuine directory APIs within the tested profile, partial application
+compatibility. M14 roadmap progress is 10 of 17 (59%).
+
+[QEMU compact](../../evidence/audit/stage13ansipath-compact.json)
+[Directory probe](../../evidence/audit/stage13ansipath-directory-probe.json)
+[Original pdftotext](../../evidence/audit/stage13ansipath-pdftotext-imports.json)
