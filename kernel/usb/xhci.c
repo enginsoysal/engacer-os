@@ -15,7 +15,7 @@ typedef struct {unsigned slot,port,kind,endpoint,packet,interval,parent,hub_port
 unsigned wheel10;
 #ifdef ENGINE_M14
 uint16_t vendor,product,revision;
-uint8_t interface_number;
+uint8_t interface_number,interface_count;
 #endif
 #ifdef ENGINE_M11
 unsigned gui_used11;
@@ -258,6 +258,10 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
     d->protocol=data[6];unsigned actual=data[7];if(speed>=4){if(actual!=9)return 0;actual=512;}else if((speed==2&&actual!=8)||(speed==3&&actual!=64)||(speed==1&&actual!=8&&actual!=16&&actual!=32&&actual!=64))return 0;
     if(actual!=packet){input[1]=2;ep[1]=(actual<<16)|(4u<<3)|(3u<<1);if(!command(d->input,(13u<<10)|(d->slot<<24)))return 0;}
     if(!control(d,128,6,0x200,0,9))return 0;unsigned total=(unsigned)data[2]|((unsigned)data[3]<<8),configuration=data[5];if(total<9||total>256||!control(d,128,6,0x200,0,total))return 0;
+#if defined(ENGINE_M10) && defined(ENGINE_M14)
+    if(data[0]!=9||data[1]!=2||!data[4])return 0;
+    d->interface_count=data[4];
+#endif
     unsigned interface=0,alternate=0,kind=0,endpoint=0,maxpacket=0,interval=0,out_endpoint=0,out_packet=0,uas_address[5]={0},uas_packet[5]={0},uas_stream[5]={0},last_address=0,last_packet=0,last_streams=0;
 #ifdef ENGINE_M10
  unsigned report_length10=0;
@@ -634,7 +638,7 @@ unsigned usb_interface_snapshot1413(unsigned index,usb_interface1413 *snapshot){
     if(!d->slot||d->dead||!d->kind)return 0;
     *snapshot=(usb_interface1413){.generation=d->generation,.vendor=d->vendor,
       .product=d->product,.revision=d->revision,.interface_number=d->interface_number,
-      .kind=(uint8_t)d->kind};
+      .kind=(uint8_t)d->kind,.interface_count=d->interface_count};
     return 1;
 }
 #endif

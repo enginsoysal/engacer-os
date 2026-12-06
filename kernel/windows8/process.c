@@ -756,7 +756,7 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
      !usb_input_interface1413(space->usb_interface_device1413,&snapshot))return -6;
   w8_usb_interface1413 reply={.vendor=snapshot.vendor,.product=snapshot.product,
    .revision=snapshot.revision,.interface_number=snapshot.interface_number,
-   .boot_protocol=snapshot.kind};
+   .boot_protocol=snapshot.kind,.interface_count=snapshot.interface_count};
   return user8(output,&reply,sizeof(reply),1)?-998:0;
  }
  case W8_USB_INTERFACE_CLOSE1413:
@@ -764,6 +764,10 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
   if(token!=session||!space->usb_interface_device1413)return -6;
   space->usb_interface_device1413=0;
   return 0;
+ case W8_USB_INTERFACE_CURRENT1413:
+  if(token||output||length)return -87;
+  return space->usb_interface_device1413&&
+         usb_input_interface1413(space->usb_interface_device1413,&snapshot)?(int64_t)session:0;
  default:return -87;
  }
 }

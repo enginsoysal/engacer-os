@@ -49,6 +49,11 @@ typedef struct {
 /* Guest-visible driver, device and MDL headers. Reserved regions are opaque
    until their corresponding runtime contracts are implemented. */
 typedef struct {
+    uint8_t format_id[16];
+    uint32_t property_id;
+} wdm1413_property_key;
+
+typedef struct {
     uint16_t length,maximum_length;
     uint32_t reserved_alignment;
     uint64_t buffer;

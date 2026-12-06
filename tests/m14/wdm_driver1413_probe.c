@@ -1,4 +1,20 @@
 #include <stdint.h>
+#ifdef USB_PROPERTY_FIXTURE1413
+#include <engine/windows8.h>
+#include <engine/windows/raw_input1413.h>
+#include <engine/windows/usb_interface1413.h>
+__declspec(dllimport) unsigned GetRawInputDeviceList(raw1413_device *,unsigned *,unsigned);
+
+static int64_t usb_session(unsigned operation,uint64_t token){
+    register uint64_t fourth __asm__("r10") = 0;
+    register uint64_t fifth __asm__("r8") = 0;
+    uint64_t call=W8_SYS_USB_INTERFACE1413;
+    __asm__ volatile("int $0x80" : "+a"(call)
+                     : "D"((uint64_t)operation),"S"(token),"d"(UINT64_C(0)),
+                       "r"(fourth),"r"(fifth) : "memory","rcx","r11");
+    return (int64_t)call;
+}
+#endif
 
 #ifndef WDM_BUFFERED_INPUT
 #define WDM_BUFFERED_INPUT 20
@@ -115,6 +131,17 @@ __declspec(dllimport) int QueryPerformanceCounter(uint64_t *);
 #endif
 void entry(void){
     verify_console();
+#ifdef USB_PROPERTY_FIXTURE1413
+    uint32_t rejected=WDM_BUFFERED_INPUT;
+    if(EngacerDriverControlW(driver,0x80002000u,&rejected)!=(int32_t)0xc000003eu||
+       rejected!=WDM_BUFFERED_INPUT)ExitProcess(144);
+    raw1413_device devices[8];
+    unsigned count=8;
+    unsigned found=GetRawInputDeviceList(devices,&count,sizeof(*devices));
+    if(!found||found>count||count>8)ExitProcess(145);
+    int64_t usb=usb_session(W8_USB_INTERFACE_OPEN1413,devices[0].device);
+    if(usb<=0)ExitProcess(146);
+#endif
 #ifdef EVENT_STATE_FIXTURE1413
     verify_event_state();
 #endif
@@ -214,5 +241,10 @@ void entry(void){
     emit_result(observation,sizeof(observation)-1,value);
     static const char message[]="M1413_WDM_DRIVER_CALLBACK_PASS\n";
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(83);
+#ifdef USB_PROPERTY_FIXTURE1413
+    if(usb_session(W8_USB_INTERFACE_CLOSE1413,(uint64_t)usb))ExitProcess(147);
+    static const char property_message[]="M1413_WDM_USB_PROPERTY_PASS\n";
+    if(!WriteFile(GetStdHandle((unsigned)-11),property_message,sizeof(property_message)-1,&written,0))ExitProcess(148);
+#endif
     ExitProcess(0);
 }

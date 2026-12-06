@@ -20,6 +20,7 @@ mode.add_argument("--driver", action="store_true", help="Run the app-private WDM
 parser.add_argument("--dispatch-status-check", action="store_true")
 parser.add_argument("--critical-region", action="store_true", help="Verify WDM critical region imports in DriverEntry")
 parser.add_argument("--device-references", action="store_true", help="Verify private WDM device object references")
+parser.add_argument("--usb-properties", action="store_true", help="Query the hardware IDs of a USB-backed PDO")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
 parser.add_argument("--reference-driver", choices=("hidclass", "winusb"), help="Check rejection of an unmodified local Windows driver")
@@ -43,6 +44,8 @@ if args.retain_device_reference and not args.device_references:
     parser.error("--retain-device-reference requires --device-references")
 if args.device_references and not args.driver:
     parser.error("--device-references requires --driver")
+if args.usb_properties and (not args.driver or args.device_references):
+    parser.error("--usb-properties requires --driver without --device-references")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -96,6 +99,8 @@ def build(out):
                                "WaitForSingleObject", "GetExitCodeProcess", "CloseHandle", "GetLastError")
     elif args.driver:
         exports["engacerdriver"] = ("EngacerDriverControlW", "EngacerDriverControlExW")
+        if args.usb_properties:
+            exports["user32"] = ("GetRawInputDeviceList",)
         exports["kernel32"] += ("CreateThread", "CancelSynchronousIo", "WaitForSingleObject",
                                 "GetLastError", "CloseHandle", "Sleep", "SetConsoleCtrlHandler",
                                 "GetModuleHandleW", "GetProcAddress", "GetCurrentThreadId",
@@ -115,6 +120,8 @@ def build(out):
     probe = "whp1413_probe.c" if args.whp else "wgl1413_probe.c" if args.wgl else "gpu1413_probe.c" if args.gpu else "wdm_driver1413_probe.c" if args.driver else "file_control1413_probe.c"
     defines = ["-DWHP_LONG_MODE1413"] if args.whp_long else []
     if args.driver:
+        if args.usb_properties:
+            defines.append("-DUSB_PROPERTY_FIXTURE1413")
         if args.dispatch_status_check:
             defines.append("-DDISPATCH_STATUS_FIXTURE1413")
         defines.extend((f"-DWDM_BUFFERED_INPUT={wdm_input}", f"-DWDM_PENDING_INPUT={pending_input}"))
@@ -137,7 +144,7 @@ def build(out):
     if not (args.whp or args.gpu or args.driver):
         defines.append(f"-DFILE_CONTROL_BYTES={args.file_size}")
     command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
-             *defines, "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-c",
+             *defines, "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-I", ROOT / "include", "-c",
              ROOT / "tests/m14" / probe, "-o", obj])
     command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console", "/entry:entry",
              "/dynamicbase", "/fixed:no", "/out:" + str(exe), obj, *libraries])
@@ -172,6 +179,8 @@ def build_driver(out, unsupported=False):
         exports += "KeEnterCriticalRegion\nKeLeaveCriticalRegion\nKeAreApcsDisabled\n"
     if args.device_references:
         exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\n"
+    if args.usb_properties:
+        exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\nIoGetDevicePropertyData\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
@@ -183,6 +192,8 @@ def build_driver(out, unsupported=False):
         defines.append("-DCRITICAL_REGION_FIXTURE1413")
     if args.device_references:
         defines.append("-DDEVICE_REFERENCE_FIXTURE1413")
+    if args.usb_properties:
+        defines.append("-DUSB_PROPERTY_FIXTURE1413")
     if args.retain_device_reference:
         defines.append("-DRETAIN_DEVICE_REFERENCE1413")
     if args.dispatch_status_check:
@@ -418,6 +429,10 @@ def main():
                       child_output_survived_parent_context_removal=True, retained_pages=retained)
     elif args.driver:
         retained, caller_output = test("wdm-driver", "M1413_WDM_DRIVER_CALLBACK_PASS")
+        if args.usb_properties:
+            if "M1413_WDM_USB_PROPERTY_PASS" not in caller_output.splitlines():
+                raise AssertionError(caller_output)
+            report["usb_property_fixture_completed"] = True
         expected_results = {"BUFFERED": wdm_input * 2 + 1, "PENDING": pending_input + 37,
                             "DRAINING": pending_input + 37}
         observations = {}

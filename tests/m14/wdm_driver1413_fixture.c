@@ -352,10 +352,12 @@ static unsigned check_critical_regions(void){
     return outer&&inner&&after_inner&&!KeAreApcsDisabled();
 }
 #endif
-#ifdef DEVICE_REFERENCE_FIXTURE1413
+#if defined(DEVICE_REFERENCE_FIXTURE1413) || defined(USB_PROPERTY_FIXTURE1413)
 __declspec(dllimport) wdm1413_device_object *IoGetAttachedDeviceReference(wdm1413_device_object *);
 __declspec(dllimport) wdm1413_device_object *IoGetLowerDeviceObject(wdm1413_device_object *);
 __declspec(dllimport) intptr_t ObfDereferenceObject(const void *);
+#endif
+#ifdef DEVICE_REFERENCE_FIXTURE1413
 static unsigned check_device_references(wdm1413_device_object *device){
     wdm1413_device_object *first=IoGetAttachedDeviceReference(device);
     wdm1413_device_object *second=IoGetAttachedDeviceReference(device);
@@ -365,6 +367,33 @@ static unsigned check_device_references(wdm1413_device_object *device){
     ObfDereferenceObject(second);
 #endif
     return 1;
+}
+#endif
+#ifdef USB_PROPERTY_FIXTURE1413
+__declspec(dllimport) int32_t IoGetDevicePropertyData(wdm1413_device_object *,
+    const wdm1413_property_key *,uint32_t,uint32_t,uint32_t,void *,uint32_t *,uint32_t *);
+static unsigned check_usb_property(wdm1413_device_object *device){
+    wdm1413_device_object *pdo=IoGetLowerDeviceObject(device);
+    if(!pdo||pdo==device||IoGetLowerDeviceObject(pdo))return 0;
+    wdm1413_device_object *top=IoGetAttachedDeviceReference(pdo);
+    if(top!=device)return 0;
+    ObfDereferenceObject(top);
+    wdm1413_property_key key={{0x4e,0x25,0x5c,0xa4,0x1c,0xdf,0xfd,0x4e,
+                              0x80,0x20,0x67,0xd1,0x46,0xa8,0x50,0xe0},3};
+    static const uint16_t expected[]=L"USB\\VID_0627&PID_0001&REV_0000\0USB\\VID_0627&PID_0001\0";
+    uint16_t actual[sizeof(expected)/2]={0};
+    uint32_t required=0,type=0;
+    unsigned valid=IoGetDevicePropertyData(device,&key,0,0,0,0,&required,&type)==(int32_t)0xc000000du&&
+       IoGetDevicePropertyData(pdo,&key,0,1,0,0,&required,&type)==(int32_t)0xc000000du&&
+       IoGetDevicePropertyData(pdo,&key,0,0,0,0,&required,&type)==(int32_t)0xc0000023u&&
+       required==sizeof(expected)&&
+       IoGetDevicePropertyData(pdo,&key,0,0,sizeof(actual),actual,&required,&type)==0&&
+       type==0x2012&&required==sizeof(expected);
+    for(unsigned i=0;i<sizeof(expected)/2;++i)if(actual[i]!=expected[i])valid=0;
+    ++key.property_id;
+    valid=valid&&IoGetDevicePropertyData(pdo,&key,0,0,sizeof(actual),actual,&required,&type)==(int32_t)0xc0000034u;
+    ObfDereferenceObject(pdo);
+    return valid;
 }
 #endif
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
@@ -384,6 +413,9 @@ int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *regist
     if(!check_driver_pool())return (int32_t)0xc000000du;
 #endif
     if(!registry||driver->size!=sizeof(*driver)||!driver->device_object)return (int32_t)0xc000000du;
+#ifdef USB_PROPERTY_FIXTURE1413
+    if(!check_usb_property((wdm1413_device_object *)driver->device_object))return (int32_t)0xc000003eu;
+#endif
 #ifdef DEVICE_REFERENCE_FIXTURE1413
     if(!check_device_references((wdm1413_device_object *)driver->device_object))
         return (int32_t)0xc000000du;

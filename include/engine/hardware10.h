@@ -32,7 +32,7 @@ unsigned input14_snapshot(void);
 typedef struct {
  uint32_t generation;
  uint16_t vendor,product,revision;
- uint8_t interface_number,kind;
+ uint8_t interface_number,kind,interface_count;
 } usb_interface1413;
 unsigned usb_interface_snapshot1413(unsigned index,usb_interface1413 *snapshot);
 unsigned input14_pointer_snapshot(void);
