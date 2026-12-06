@@ -6744,3 +6744,24 @@ compiled and loaded the host DLL and passed its eleven cases. This
 verifies the host harness and the included focus broker logic in
 its two-owner fixture. It does not qualify QEMU/VMware guest input
 or physical mouse capture. Full audit signoff remains 0 of 8 areas.
+
+### Round 261 - Native Raw Input at a different mouse displacement
+
+The M14.13 input runner accepts a validated development revision
+and can require the full source commit. A wrong pin is rejected
+before any previous results for that run are removed. A negative
+test supplied forty zeroes and confirmed the existing result hash
+was unchanged.
+
+A clean QEMU installation from 46ca19fd ran the AMD64 input probe
+with --isolation --motion -19 27 under Python 3.10 -O. The actual
+app checked the movement carried by GetRawInputData against those
+two signed values before emitting its marker. It also checked the
+private key queue and observed Ctrl+C, middle-button transitions,
+a wheel delta of 120, and seven chord events. No app pages remained
+allocated after exit. The probe is purpose-built and this run covers
+one QEMU USB profile. Physical input, VMware and broader original-app
+qualification remain separate. Full audit signoff is 0 of 8 areas.
+
+[Native input summary](../../evidence/audit/stage13crtmode/keyboard-isolation.json)
+[Native caller transcript](../../evidence/audit/stage13crtmode/keyboard-caller-output.txt)

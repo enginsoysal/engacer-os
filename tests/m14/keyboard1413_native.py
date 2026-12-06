@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 
 import replay7
@@ -12,11 +13,14 @@ parser = argparse.ArgumentParser(description=__doc__)
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--isolation", action="store_true")
 mode.add_argument("--capture", action="store_true")
-parser.add_argument("--image-revision", default="stage13status", choices=("stage13status", "stage13input", "stage13capture", "stage13fsctl", "stage13signal", "stage13audit"))
+parser.add_argument("--image-revision", default="stage13status")
+parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--hotplug", action="store_true")
 parser.add_argument("--pair", action="store_true", help="Run input checks across two installed AppIds")
 parser.add_argument("--motion", type=int, nargs=2, default=(3, -2), metavar=("DX", "DY"))
 args = parser.parse_args()
+if not re.fullmatch(r"stage13[a-z0-9]*", args.image_revision):
+    parser.error("--image-revision must name an M14.13 build")
 if any(not -31 <= value <= 31 or value == 0 for value in args.motion):
     parser.error("--motion requires two nonzero displacements in the range -31 to 31")
 if args.hotplug and not args.isolation:
@@ -44,15 +48,17 @@ def require(condition, detail):
 def main():
     stage = ROOT / "build/m14-native" / REVISION
     out = stage / ("keyboard-pair" if args.pair else "pointer-capture" if args.capture else "keyboard-hotplug" if args.hotplug else "keyboard")
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").unlink(missing_ok=True)
-    c.OUT = out
     manifest = json.loads(ui.manifest_path12().read_bytes())
+    if args.source_commit and manifest.get("source_commit") != args.source_commit:
+        raise RuntimeError(f"Expected media for {args.source_commit}, found {manifest.get('source_commit')}")
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     require(baseline["passed"] and baseline["build_id"] == manifest["build_id"], 'baseline["passed"] and baseline["build_id"] == manifest["build_id"]')
     iso_name = ui.IMAGE12 + ".iso"
     require(baseline["iso_sha256"] == manifest["artifacts"][iso_name]["sha256"]
             == ui.q.digest(ROOT / "dist" / iso_name), "The input baseline does not belong to the verified ISO")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").unlink(missing_ok=True)
+    c.OUT = out
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{REVISION}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-keyboard")
