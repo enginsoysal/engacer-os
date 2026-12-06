@@ -2,12 +2,13 @@
 enum { CRT_STREAMS1413=29, CRT_TEXT1413=0x4000, CRT_BINARY1413=0x8000 };
 typedef struct {
  crt_file8 file;
+ crt_file8 *record;
  lock142 lock;
  HANDLE handle;
  unsigned modes,append;
  int pending;
 } crt_stream1413;
-static crt_stream1413 crt_streams1413[CRT_STREAMS1413];
+static crt_stream1413 crt_streams1413[CRT_STREAMS1413],crt_standard1413[3];
 static lock142 crt_stream_table1413;
 
 static int crt_file_error1413(unsigned error){
@@ -22,7 +23,18 @@ static int crt_file_error1413(unsigned error){
  return 5;
 }
 
+static void crt_initialize_standard1413(void){
+ for(unsigned i=0;i<CRT_STREAMS1413;++i)crt_streams1413[i].record=&crt_streams1413[i].file;
+ for(unsigned i=0;i<3;++i){
+  crt_standard1413[i].record=iob8+i;
+  crt_standard1413[i].handle=crt_std_handles8[i];
+  crt_standard1413[i].modes=CRT_TEXT1413|(i?2u:1u);
+  crt_standard1413[i].pending=-1;
+ }
+}
+
 static crt_stream1413 *crt_stream_lookup1413(crt_file8 *file){
+ for(unsigned i=0;i<3;++i)if(file==iob8+i)return crt_standard1413+i;
  for(unsigned i=0;i<CRT_STREAMS1413;++i)if(file==&crt_streams1413[i].file)return &crt_streams1413[i];
  return 0;
 }
@@ -54,6 +66,7 @@ static crt_file8 *MS f_fopen(const char *path,const char *mode){
   return 0;
  }
  stream->file=(crt_file8){.flags=update?0x80u:operation=='r'?1u:2u,.file=i+3};
+ stream->record=&stream->file;
  stream->modes=translation|((access>>31)&1u)|((access>>29)&2u);
  stream->append=operation=='a';
  stream->pending=-1;
@@ -66,6 +79,7 @@ static crt_file8 *MS f_fopen(const char *path,const char *mode){
 static int MS f_fclose(crt_file8 *file){
  crt_stream1413 *stream=crt_stream_lookup1413(file);
  if(!stream){*f__errno()=22;return -1;}
+ for(unsigned i=0;i<3;++i)if(stream==crt_standard1413+i){*f__errno()=9;return -1;}
  lock_enter142(&crt_stream_table1413);
  lock_enter142(&stream->lock);
  if(!stream->handle){
@@ -97,23 +111,24 @@ static int crt_stream_raw_get1413(crt_stream1413 *stream){
  uint8_t byte;
  unsigned got=0;
  if(!f_ReadFile(stream->handle,&byte,1,&got,0)){
-  stream->file.flags|=CRT_ERROR8;*f__errno()=crt_file_error1413(f_GetLastError());return -1;
+  if(f_GetLastError()==109)return -1;
+  stream->record->flags|=CRT_ERROR8;*f__errno()=crt_file_error1413(f_GetLastError());return -1;
  }
  return got?byte:-1;
 }
 
 static int crt_stream_get1413(crt_stream1413 *stream){
  if(!stream->handle||!(stream->modes&1)){
-  stream->file.flags|=CRT_ERROR8;*f__errno()=9;return -1;
+  stream->record->flags|=CRT_ERROR8;*f__errno()=9;return -1;
  }
- if(stream->file.flags&CRT_EOF8)return -1;
+ if(stream->record->flags&CRT_EOF8)return -1;
  int byte=crt_stream_raw_get1413(stream);
  if(byte<0){
-  if(!(stream->file.flags&CRT_ERROR8))stream->file.flags|=CRT_EOF8;
+  if(!(stream->record->flags&CRT_ERROR8))stream->record->flags|=CRT_EOF8;
   return -1;
  }
  if(stream->modes&CRT_TEXT1413){
-  if(byte==26){stream->file.flags|=CRT_EOF8;return -1;}
+  if(byte==26){stream->record->flags|=CRT_EOF8;return -1;}
   if(byte==13){
    int next=crt_stream_raw_get1413(stream);
    if(next==10)return 10;
@@ -178,9 +193,23 @@ static int crt_stream_write1413(crt_file8 *file,const void *bytes,unsigned size)
   if(!error&&written!=provided)error=5;
   input+=consumed;size-=consumed;
  }
- if(error){stream->file.flags|=CRT_ERROR8;*f__errno()=error;}
+ if(error){stream->record->flags|=CRT_ERROR8;*f__errno()=error;}
  lock_leave142(&stream->lock);
  return error?-1:0;
+}
+
+static int MS f__setmode(int fd,int mode){
+ if(mode!=CRT_TEXT1413&&mode!=CRT_BINARY1413){*f__errno()=22;return -1;}
+ if(fd<0||fd>=3+CRT_STREAMS1413){*f__errno()=9;return -1;}
+ crt_stream1413 *stream=fd<3?crt_standard1413+fd:crt_streams1413+(fd-3);
+ lock_enter142(&stream->lock);
+ if(!stream->handle||stream->handle==UINT64_MAX){
+  lock_leave142(&stream->lock);*f__errno()=9;return -1;
+ }
+ int previous=(int)(stream->modes&(CRT_TEXT1413|CRT_BINARY1413));
+ stream->modes=(stream->modes&~(CRT_TEXT1413|CRT_BINARY1413))|(unsigned)mode;
+ lock_leave142(&stream->lock);
+ return previous;
 }
 
 static int64_t crt_stream_handle1413(int fd){

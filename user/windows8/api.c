@@ -349,18 +349,16 @@ static int crt_stream_flush_all1413(void);
 static int64_t crt_stream_handle1413(int);
 #endif
 static int crt_write8(crt_file8 *stream,const void *bytes,unsigned size){
- if(stream!=iob8+1&&stream!=iob8+2){
 #ifdef ENGINE_M14
-  return crt_stream_write1413(stream,bytes,size);
+ return crt_stream_write1413(stream,bytes,size);
 #else
-  return -1;
-#endif
- }
+ if(stream!=iob8+1&&stream!=iob8+2)return -1;
  unsigned written=0;
  HANDLE handle=crt_std_handles8[stream-iob8];
  if(f_WriteFile(handle,bytes,size,&written,0)&&written==size)return 0;
  __atomic_fetch_or(&stream->flags,CRT_ERROR8,__ATOMIC_RELAXED);
  return -1;
+#endif
 }
 static int MS f_fputc(int c,crt_file8 *stream){
  unsigned char byte=(unsigned char)c;
@@ -387,13 +385,10 @@ static int MS f_fflush(crt_file8 *stream){
 #endif
 }
 static int MS f_fgetc(crt_file8 *stream){
- if(stream!=iob8){
 #ifdef ENGINE_M14
-  return crt_stream_getc1413(stream);
+ return crt_stream_getc1413(stream);
 #else
-  return -1;
-#endif
- }
+ if(stream!=iob8)return -1;
  if(__atomic_load_n(&stream->flags,__ATOMIC_RELAXED)&CRT_EOF8)return -1;
  unsigned char byte;
  unsigned got=0;
@@ -405,6 +400,7 @@ static int MS f_fgetc(crt_file8 *stream){
  }
  __atomic_fetch_or(&stream->flags,CRT_EOF8,__ATOMIC_RELAXED);
  return -1;
+#endif
 }
 static int MS f__isatty(int fd){return fd>=0&&fd<3;}
 static int64_t MS f__get_osfhandle(int fd){
@@ -2589,13 +2585,13 @@ static const api8 api8_table[]={
  API8(EventActivityIdControl,5),
  API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),API8(strcpy_s,2),API8(strncpy_s,2),API8(strcat_s,2),API8(_splitpath_s,2),
  API8(tolower,2),API8(islower,2),API8(isalpha,2),API8(isupper,2),API8(isalnum,2),API8(isxdigit,2),
- API8(_strlwr,2),API8(_strupr,2),API8(strcspn,2),API8(strcoll,2),API8(_stricmp,2),API8(_strnicoll,2),
+ API8(_strlwr,2),API8(_strupr,2),API8(strcspn,2),API8(strcoll,2),API8(_stricmp,2),API8(_strnicoll,2),API8(_strncoll,2),API8(_itoa_s,2),API8(_ultoa,2),
  API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
 #ifdef ENGINE_M14
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
  API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),
  API8(_callnewh,2),API8(_amsg_exit,2),
- API8(_vsnwprintf,2),API8(fopen,2),API8(fclose,2),API8(fgets,2),API8(_fileno,2),
+ API8(_vsnwprintf,2),API8(fopen,2),API8(fclose,2),API8(fgets,2),API8(_fileno,2),API8(_setmode,2),
  API8(InitOnceInitialize,1),API8(InitOnceBeginInitialize,1),API8(InitOnceComplete,1),API8(InitOnceExecuteOnce,1),
  {"?_set_new_handler@@YAP6AH_K@ZP6AH0@Z@Z",(void*)(uintptr_t)&f__set_new_handler,2},
  {"?_query_new_handler@@YAP6AH_K@ZXZ",(void*)(uintptr_t)&f__query_new_handler,2},
@@ -2868,5 +2864,9 @@ void init_win8(void){
  char win[512];if(job8->startup_command[0])copy8(command_utf8,job8->startup_command,sizeof(command_utf8));else{winpath8(job8->source,win,sizeof(win));copy8(command_utf8,"\"",sizeof(command_utf8));append8(command_utf8,win,sizeof(command_utf8));append8(command_utf8,"\" ",sizeof(command_utf8));append8(command_utf8,job8->arguments,sizeof(command_utf8));}if(utf8_to16(command_utf8,command8,1200)<0)fail8("Windows command line exceeds its bound.");
  char cwd[256];if(job8->startup_directory[0])copy8(cwd,job8->startup_directory,256);else{copy8(cwd,job8->user_root,256);append8(cwd,"/Documents",256);}winpath8(cwd,win,sizeof(win));if(utf8_to16(win,cwd8,512)<0)fail8("Windows working directory is too long.");
  unsigned at=0,out=0;while(command_utf8[at]&&argc8<63){while(command_utf8[at]==' '||command_utf8[at]=='\t')++at;if(!command_utf8[at])break;argv8[argc8++]=argv_text8+out;unsigned quoted=0;while(command_utf8[at]){char c=command_utf8[at++];if(c=='\"'){quoted^=1;continue;}if(!quoted&&(c==' '||c=='\t'))break;if(out+1>=sizeof(argv_text8))fail8("Windows arguments exceed their bound.");argv_text8[out++]=c;}argv_text8[out++]=0;}argv8[argc8]=0;
- for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;crt_std_handles8[i]=f_GetStdHandle(-10-(int)i);}process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)app_type8;(void)error8;(void)file_oem8;
+ for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;crt_std_handles8[i]=f_GetStdHandle(-10-(int)i);}
+#ifdef ENGINE_M14
+ crt_initialize_standard1413();
+#endif
+ process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)app_type8;(void)error8;(void)file_oem8;
 }

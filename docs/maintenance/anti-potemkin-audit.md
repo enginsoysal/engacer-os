@@ -6582,3 +6582,25 @@ open. Full audit signoff remains 0 of 8 areas.
 [Previous-image negative control](../../evidence/audit/stage13crtfile/ansi-apiset-negative.json)
 [Native API-set comparison](../../evidence/audit/stage13apiset/ansi-apiset-positive.json)
 [Original findstr retest](../../evidence/audit/stage13apiset/findstr-import-retest.json)
+
+### Round 254 - Real descriptor translation mode and numeric CRT exports
+
+The CRT stream backend now applies text or binary translation to
+both standard streams and opened file descriptors. _setmode changes
+the active mode and returns the previous mode. Invalid flags and
+unavailable descriptors return an error. The implementation uses
+the existing CRLF and Ctrl-Z stream path. Unicode translation
+modes are outside this implementation.
+
+Implemented _itoa_s, _ultoa and C-locale _strncoll. The production
+functions matched Windows msvcrt in 2,400 seeded host cases,
+including INT32_MIN, unsigned nondecimal representations, short
+buffers and invalid radix. The differential uncovered Windows'
+range-error precedence when a one-byte buffer and invalid radix
+coincide; the final implementation matches it. The M14 API
+translation unit passed a freestanding x64 warning-clean syntax
+check. Native _setmode and original application retests remain
+open. Full audit signoff remains 0 of 8 areas.
+
+[Windows numeric and collation differential](../../evidence/audit/stage13apiset/crt-number-collation-differential.json)
+[Microsoft CRT translation mode contract](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/setmode?view=msvc-160)

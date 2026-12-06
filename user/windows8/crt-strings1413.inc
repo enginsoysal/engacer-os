@@ -142,3 +142,44 @@ static int MS f__strnicoll(const char *left,const char *right,size_t count){
 static int MS f__stricmp(const char *left,const char *right){
  return f__strnicoll(left,right,SIZE_MAX);
 }
+
+static unsigned crt_unsigned_digits1413(uint32_t value,unsigned radix,char reverse[32]){
+ static const char digits[]="0123456789abcdefghijklmnopqrstuvwxyz";
+ unsigned length=0;
+ do{reverse[length++]=digits[value%radix];value/=radix;}while(value);
+ return length;
+}
+
+static int MS f__itoa_s(int32_t value,char *destination,size_t capacity,int radix){
+ if(!destination||!capacity)
+  return crt_string_error1413(destination,capacity,CRT_INVALID_STRING1413);
+ if(capacity==1)return crt_string_error1413(destination,capacity,CRT_STRING_RANGE1413);
+ if(radix<2||radix>36)
+  return crt_string_error1413(destination,capacity,CRT_INVALID_STRING1413);
+ unsigned negative=value<0&&radix==10;
+ uint32_t magnitude=negative?0u-(uint32_t)value:(uint32_t)value;
+ char reverse[32];
+ unsigned digits=crt_unsigned_digits1413(magnitude,(unsigned)radix,reverse);
+ if(digits+negative>=capacity)return crt_string_error1413(destination,capacity,CRT_STRING_RANGE1413);
+ if(negative)*destination++='-';
+ for(unsigned i=0;i<digits;++i)destination[i]=reverse[digits-i-1];
+ destination[digits]=0;
+ return 0;
+}
+
+static char *MS f__ultoa(uint32_t value,char *destination,int radix){
+ if(!destination||radix<2||radix>36){*f__errno()=CRT_INVALID_STRING1413;return 0;}
+ char reverse[32];
+ unsigned digits=crt_unsigned_digits1413(value,(unsigned)radix,reverse);
+ for(unsigned i=0;i<digits;++i)destination[i]=reverse[digits-i-1];
+ destination[digits]=0;
+ return destination;
+}
+
+static int MS f__strncoll(const char *left,const char *right,size_t count){
+ while(count--){
+  uint8_t a=(uint8_t)*left++,b=(uint8_t)*right++;
+  if(a!=b||!a)return (a>b)-(a<b);
+ }
+ return 0;
+}

@@ -1,0 +1,12 @@
+{
+  "seed": 1413254,
+  "itoa_cases": 1200,
+  "itoa_returns": {
+    "0": 864,
+    "22": 93,
+    "34": 243
+  },
+  "ultoa_cases": 600,
+  "strncoll_cases": 600,
+  "scope": "Compiled production functions compared to Windows msvcrt in the C locale"
+}
