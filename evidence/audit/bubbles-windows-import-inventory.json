@@ -1,0 +1,281 @@
+{
+  "scope": "Static import inventory of the original Windows binary",
+  "sha256": "a637ce0c1ef6b723969ca8791680f7016cef71993381844799cb63700426654b",
+  "command": "llvm-readobj --coff-imports Bubbles.scr",
+  "imported_modules": 20,
+  "imports": [
+    {
+      "dll": "ADVAPI32.dll",
+      "symbols": [
+        "EventUnregister (270)",
+        "EventRegister (268)",
+        "EventSetInformation (269)",
+        "EventWriteTransfer (276)",
+        "EventActivityIdControl (265)",
+        "RegOpenKeyExW (648)",
+        "RegQueryValueExW (661)",
+        "RegCloseKey (599)",
+        "RegOpenKeyExA (647)",
+        "RegQueryValueExA (660)"
+      ]
+    },
+    {
+      "dll": "KERNEL32.dll",
+      "symbols": [
+        "LeaveCriticalSection (1014)",
+        "CreateMutexExW (250)",
+        "GetCurrentProcessId (583)",
+        "CreateSemaphoreExW (269)",
+        "Sleep (1486)",
+        "GetTickCount (834)",
+        "ReleaseSRWLockShared (1265)",
+        "ReleaseSRWLockExclusive (1264)",
+        "InitOnceBeginInitialize (916)",
+        "OutputDebugStringA (1104)",
+        "IsProcessorFeaturePresent (958)",
+        "MulDiv (1064)",
+        "CreateThreadpoolTimer (280)",
+        "OpenSemaphoreW (1097)",
+        "WaitForSingleObject (1579)",
+        "DeleteCriticalSection (308)",
+        "InitializeCriticalSectionEx (925)",
+        "InitializeCriticalSection (923)",
+        "EnterCriticalSection (348)",
+        "AcquireSRWLockShared (1)",
+        "AcquireSRWLockExclusive (0)",
+        "WaitForSingleObjectEx (1580)",
+        "CloseThreadpoolTimer (173)",
+        "WaitForThreadpoolTimerCallbacks (1582)",
+        "SetThreadpoolTimer (1463)",
+        "ReleaseMutex (1260)",
+        "ReleaseSemaphore (1266)",
+        "CloseHandle (162)",
+        "SetLastError (1406)",
+        "OutputDebugStringW (1105)",
+        "IsDebuggerPresent (950)",
+        "GetLastError (658)",
+        "DebugBreak (298)",
+        "GetModuleFileNameA (677)",
+        "GetModuleHandleExW (681)",
+        "HeapFree (902)",
+        "GetProcAddress (738)",
+        "GetModuleHandleW (682)",
+        "HeapAlloc (898)",
+        "GetProcessHeap (745)",
+        "GetCurrentThreadId (587)",
+        "FormatMessageW (469)",
+        "InitOnceComplete (917)"
+      ]
+    },
+    {
+      "dll": "GDI32.dll",
+      "symbols": [
+        "ExcludeClipRect (482)",
+        "SetTextColor (940)",
+        "SetBkColor (900)",
+        "CreateFontW (68)",
+        "GetDeviceCaps (659)",
+        "GetStockObject (727)",
+        "DeleteDC (403)",
+        "DeleteObject (406)",
+        "BitBlt (19)",
+        "GetDIBits (658)",
+        "CreateBitmap (41)",
+        "CreateCompatibleDC (49)",
+        "SelectObject (893)"
+      ]
+    },
+    {
+      "dll": "USER32.dll",
+      "symbols": [
+        "SystemParametersInfoA (968)",
+        "SetRectEmpty (893)",
+        "PostMessageW (705)",
+        "GetMessageW (407)",
+        "PostQuitMessage (706)",
+        "TranslateMessage (986)",
+        "DispatchMessageW (194)",
+        "EnumDisplaySettingsW (267)",
+        "LoadCursorW (620)",
+        "LoadIconW (622)",
+        "RegisterClassW (756)",
+        "GetClientRect (316)",
+        "AdjustWindowRect (3)",
+        "CreateWindowExW (123)",
+        "SystemParametersInfoW (970)",
+        "PeekMessageW (701)",
+        "SetTimer (910)",
+        "KillTimer (612)",
+        "SetCursor (837)",
+        "BeginPaint (18)",
+        "FillRect (281)",
+        "EndPaint (252)",
+        "DefWindowProcW (172)",
+        "UnionRect (992)",
+        "ScreenToClient (804)",
+        "InvalidateRect (565)",
+        "UpdateWindow (1012)",
+        "SetRect (892)",
+        "DrawTextW (227)",
+        "MessageBoxW (670)",
+        "GetSystemMetrics (473)",
+        "GetDC (333)",
+        "EnumDisplayMonitors (263)",
+        "OffsetRect (686)",
+        "IntersectRect (564)",
+        "LoadStringW (635)",
+        "SetWindowPos (928)"
+      ]
+    },
+    {
+      "dll": "msvcrt.dll",
+      "symbols": [
+        "?terminate@@YAXXZ (52)",
+        "__CxxFrameHandler3 (98)",
+        "_onexit (668)",
+        "__dllonexit (132)",
+        "_unlock (846)",
+        "_lock (498)",
+        "_commode (219)",
+        "_fmode (304)",
+        "_acmdln (171)",
+        "memset (1187)",
+        "__C_specific_handler (94)",
+        "_initterm (393)",
+        "__setusermatherr (153)",
+        "_ismbblead (421)",
+        "_cexit (202)",
+        "_exit (279)",
+        "exit (1087)",
+        "__set_app_type (151)",
+        "__getmainargs (136)",
+        "_amsg_exit (183)",
+        "_XcptFilter (90)",
+        "_callnewh (200)",
+        "malloc (1171)",
+        "free (1113)",
+        "_purecall (682)",
+        "time (1265)",
+        "srand (1225)",
+        "memmove_s (1186)",
+        "memcpy_s (1184)",
+        "_vsnwprintf (886)",
+        "rand (1204)",
+        "iswdigit (1152)",
+        "_atoi64 (189)",
+        "qsort (1201)",
+        "_finite (300)",
+        "acosf (1058)",
+        "atan2f (1065)",
+        "cosf (1081)",
+        "memcmp (1182)",
+        "memcpy (1183)",
+        "sinf (1218)",
+        "sqrtf (1224)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-processthreads-l1-1-0.dll",
+      "symbols": [
+        "GetCurrentProcess (12)",
+        "GetStartupInfoW (34)",
+        "TerminateProcess (85)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-synch-l1-2-0.dll",
+      "symbols": [
+        "WakeAllConditionVariable (57)",
+        "SleepConditionVariableSRW (47)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-errorhandling-l1-1-0.dll",
+      "symbols": [
+        "UnhandledExceptionFilter (17)",
+        "SetUnhandledExceptionFilter (15)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-profile-l1-1-0.dll",
+      "symbols": [
+        "QueryPerformanceCounter (0)",
+        "QueryPerformanceFrequency (1)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-sysinfo-l1-1-0.dll",
+      "symbols": [
+        "GetVersionExA (31)",
+        "GetSystemTimeAsFileTime (24)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-rtlsupport-l1-1-0.dll",
+      "symbols": [
+        "RtlLookupFunctionEntry (11)",
+        "RtlCaptureContext (2)",
+        "RtlVirtualUnwind (17)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-string-l1-1-0.dll",
+      "symbols": [
+        "WideCharToMultiByte (7)",
+        "MultiByteToWideChar (6)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-com-l1-1-0.dll",
+      "symbols": [
+        "CoInitializeEx (40)",
+        "CoUninitialize (70)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-processenvironment-l1-1-0.dll",
+      "symbols": [
+        "GetCommandLineW (5)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-registry-l1-1-0.dll",
+      "symbols": [
+        "RegCreateKeyExW (3)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-libraryloader-l1-2-1.dll",
+      "symbols": [
+        "FindResourceW (11)"
+      ]
+    },
+    {
+      "dll": "api-ms-win-core-libraryloader-l1-2-0.dll",
+      "symbols": [
+        "LockResource (30)",
+        "SizeofResource (33)",
+        "LoadResource (27)"
+      ]
+    },
+    {
+      "dll": "COMCTL32.dll",
+      "symbols": [
+        "InitCommonControlsEx (124)",
+        " (344)"
+      ]
+    },
+    {
+      "dll": "d3d9.dll",
+      "symbols": [
+        "Direct3DCreate9 (10)"
+      ]
+    },
+    {
+      "dll": "WINMM.dll",
+      "symbols": [
+        "timeGetTime (138)"
+      ]
+    }
+  ]
+}

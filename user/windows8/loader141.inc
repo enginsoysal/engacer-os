@@ -551,7 +551,10 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
 #ifdef ENGINE_M14
      if(driver_image1413)return UINT32_MAX;
 #endif
-     if(++missing==24)fail8("A required Windows function is not available yet.");
+     if(++missing==24){
+      print8("Import diagnostics stopped after 24 unresolved entries; subsequent imports were not checked.\n");
+      fail8("A required Windows function is not available yet.");
+     }
     }else *(uint64_t*)rva141(m,(uint64_t)iat+(uint64_t)i*8,8)=(uint64_t)(uintptr_t)fn;
    }
   }if(!ended)fail8("The Windows import array is not terminated.");
