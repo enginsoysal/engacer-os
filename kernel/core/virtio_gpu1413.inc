@@ -419,6 +419,7 @@ static unsigned gpu1413_compute(gpu1413_device *gpu,unsigned seed){
        !gpu1413_submit(gpu,&buffer,sizeof(buffer),0x1100,0)||
        !gpu1413_submit(gpu,&attach,sizeof(attach),0x1100,0)||
        !gpu1413_submit(gpu,&backing,sizeof(backing),0x1100,0))return 0;
+    gpu->resource[0]=buffer_id;
     uint32_t *results=(void *)(uintptr_t)gpu->pixels[0];
     for(unsigned i=0;i<words;++i)results[i]=0x12345670u+i;
     if(!gpu1413_submit(gpu,&transfer,sizeof(transfer),0x1100,++gpu->fence))return 0;
