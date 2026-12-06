@@ -5000,3 +5000,40 @@ completed. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 [Compact installation](../../evidence/audit/stage13initonce-compact.json)
 [Exact-byte InitOnce comparison](../../evidence/audit/stage13initonce-probe.json)
 [Original Bubbles entry observation](../../evidence/audit/stage13initonce-bubbles-observation.json)
+
+### Round 193 - native RECT behavior and monitor enumeration boundary
+
+Build 13bb2bdc as stage13d3drect and rerun the optimized compact
+control. Build windows_rect_probe.c without CHECK_MONITOR_GEOMETRY
+using the Windows SDK and freestanding AMD64 target, linking user32
+and kernel32 with /nodefaultlib /subsystem:console /entry:entry
+/base:0x140000000 /fixed /timestamp:0. Run the exact executable on
+Windows and installed Engacer with --startup-text
+M14_RECT_OPERATIONS_PASS. Both verify emptying, signed offset,
+32-bit wraparound, guard words and NULL arguments.
+
+Original Bubbles advances beyond SetRectEmpty and fails with return
+RVA 0xfcca at a virtual call. The return RVA is not a direct import
+call. The routine at RVA 0x6200 gets the desktop HDC, loads callback
+RVA 0x7980 into R8, clears RDX and tail-jumps at RVA 0x623f through
+IAT RVA 0x1f910, which resolves to USER32!EnumDisplayMonitors. This
+matches the recorded HDC, NULL rectangle and callback arguments.
+No visible Bubbles window was observed.
+
+The source implements intersection geometry, the ANSI work-area
+query and monitor enumeration from actual guest display bounds.
+A temporary clipped DC is supplied for callbacks with an input DC.
+Compile the reference fixture with -DCHECK_MONITOR_GEOMETRY to test
+aliased intersections, an empty intersection, A/W work-area parity,
+clipped desktop and HDC enumeration and a callback that stops the
+scan. This extended fixture passes on Windows. The source-pinned
+stage13monitor build of 25ff5701 and both guest probes are pending.
+
+Classification: genuine native RECT behavior and partial original
+Bubbles startup. Four scoped controls completed, including the
+Windows extended reference. Whole-audit signoff remains 0 of 8
+areas and M14.13 is open.
+
+[Compact installation](../../evidence/audit/stage13d3drect-compact.json)
+[Exact-byte RECT comparison](../../evidence/audit/stage13d3drect-probe.json)
+[Original Bubbles startup observation](../../evidence/audit/stage13d3drect-bubbles-observation.json)
