@@ -6329,3 +6329,29 @@ with a four-page first-use residual of unresolved origin. Full audit
 signoff remains 0 of 8 areas.
 
 [Independent managed page measurements](../../evidence/audit/stage13cursor/memory-pressure-teardown.json)
+
+### Round 244 - Attribute the four cold-start pages to the transition stack
+
+At kernel/windows8/process.c:528 prepare_transition8 allocates
+four global kernel entry stack pages the first time Windows CPL3
+runs. It installs writable supervisor-only NX PTEs and retains
+the stack for later transitions. The process-owned allocator is
+separate. Observe the actual entry_pt slots for TRAP8 before
+launch and after both exits using --observe-managed-pages.
+
+Two fresh installed QEMU boots on stage13cursor ran the pressure
+probe and a minimal control importing only Sleep and ExitProcess.
+In both, the four slots were empty before launch and held four
+distinct physical pages after exit. All entries had the expected
+present, writable, supervisor-only and NX bits. The four exact
+mappings were reused on the repeat. Total managed pages moved
+from 1,048 to 1,052 on the first launch, then stayed at 1,052.
+The control never requests a VirtualAlloc. The four-page cold
+residual in round 243 is the kernel transition stack in these runs.
+
+This does not independently attribute the smaller in-process
+allocator baseline difference from round 242. Full audit signoff
+remains 0 of 8 areas.
+
+[Pressure probe PTE readback](../../evidence/audit/stage13cursor/memory-pressure-transition-pages.json)
+[Minimal process control](../../evidence/audit/stage13cursor/transition-allocation-control.json)

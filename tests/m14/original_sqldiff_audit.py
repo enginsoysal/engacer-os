@@ -313,7 +313,16 @@ def main():
         image_cleanup = None
         managed_pages = None
         if args.observe_managed_pages:
-            managed_pages = {"before_launch": f.stats(guest)[0], "peak_during_run": 0}
+            entry_table_address = ui.symbol("entry_pt", 8, installed=True)[0]
+            entry_table = struct.unpack("<Q", ui.memory(guest, entry_table_address, 8))[0]
+            # TRAP8 = KERNEL_STACK + 0x80000 in the x64 process entry path.
+            transition_slot = ((0xFFFF800000001000 + 0x80000) >> 12) & 511
+
+            def transition_slots():
+                return list(struct.unpack("<4Q", ui.memory(guest, entry_table + 8 * transition_slot, 32)))
+
+            managed_pages = {"before_launch": f.stats(guest)[0], "peak_during_run": 0,
+                             "transition_entries_before": transition_slots()}
         if args.observe_image_cleanup:
             pages_address = ui.symbol("ui_image_pages148", installed=True)[0]
             def image_pages():
@@ -392,6 +401,7 @@ def main():
         pointer.drain()
         if managed_pages is not None and finished:
             managed_pages["after_exit"] = f.stats(guest)[0]
+            managed_pages["transition_entries_after"] = transition_slots()
         if image_cleanup is not None and finished:
             image_cleanup["after_exit"] = image_pages()
             ui.raw_shot(guest, capture_dir, "after-exit", True)
@@ -411,6 +421,7 @@ def main():
             guest.wait("M8_JOB_DONE", repeat_marker)
             pointer.drain()
             repeat["after_exit"] = f.stats(guest)[0]
+            repeat["transition_entries_after"] = transition_slots()
             managed_pages["repeat"] = repeat
     pe_header = struct.unpack_from("<I", original, 60)[0]
     mapped_size = struct.unpack_from("<I", original, pe_header + 24 + 56)[0]
