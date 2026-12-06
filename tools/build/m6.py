@@ -81,7 +81,8 @@ def build(revision="standard",profile_path=None,desktop=False,disk_manager=False
     installed=work/'installed';installed.mkdir(exist_ok=True)
     (installed/'KERNEL.ELF').write_bytes(kernel)
     if desktop:shutil.copyfile(work/'kernel.map',installed/'kernel.map')
-    mbr,stage,raw,config=stages(installed/'bios',kernel,init,stage_lba=2048,kernel_lba=2112,kernel_limit=0x5f8000 if desktop else 0x400000)
+    mbr,stage,raw,config=stages(installed/'bios',kernel,init,stage_lba=2048,kernel_lba=2112,kernel_limit=0x800000 if m14 else 0x5f8000 if desktop else 0x400000,
+                                 stored_limit=(ESP-2112)*512 if m14 else None)
     low=bytearray(4096);low[:446]=mbr[:446];low[510:512]=b'\x55\xaa'
     fat_files=[(4,b'BOOTX64 EFI',efi),(2,b'KERNEL  ELF',kernel),(2,b'INIT    BIN',init)]
     if installer_ux:fat_files.append((2,b'ENGINE  DSK',b'ENGDISK1'+base['build_id'].encode()))

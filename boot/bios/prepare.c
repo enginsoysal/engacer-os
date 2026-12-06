@@ -19,6 +19,8 @@ uint32_t bios_prepare(void){
     for(unsigned i=0;i<bios_e820_count;++i){if(raw[i].length>UINT64_MAX-raw[i].base)reject("E820 overflow");for(unsigned j=i;j&&raw[j].base<raw[j-1].base;--j){e820_entry tmp=raw[j];raw[j]=raw[j-1];raw[j-1]=tmp;}}
     for(unsigned i=1;i<bios_e820_count;++i)if(raw[i-1].length&&raw[i].length&&raw[i].base<raw[i-1].base+raw[i-1].length)reject("E820 overlap");
     for(unsigned i=0;i<6;++i)if(!available(reserved[i].physical_address,reserved[i].byte_length))reject("loader/kernel region not usable");
+    if(BIOS_STORED_BYTES<BIOS_KERNEL_BYTES)
+        memset((void*)(uintptr_t)(0x200000+BIOS_STORED_BYTES),0,BIOS_KERNEL_BYTES-BIOS_STORED_BYTES);
     if(checksum((void*)(uintptr_t)0x200000,BIOS_KERNEL_BYTES)!=BIOS_KERNEL_CRC)reject("kernel raw CRC");
     for(unsigned i=0;i<bios_e820_count;++i){uint64_t start=raw[i].base,end=start+raw[i].length;unsigned type=raw[i].type==1?7:raw[i].type==3?9:raw[i].type==4?10:0;if(type!=7){add(start,end,type);continue;}
         if(start<4096){add(start,end<4096?end:4096,0);start=end<4096?end:4096;}
