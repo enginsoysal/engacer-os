@@ -1,0 +1,54 @@
+{
+  "build_id": "8ab8a0125204c7c10d14d552456f9678",
+  "original_usb_sha256": "cd433e62aa47bae787a6d21e0b8d9f862c9e80bb89c344cefedd8f40ae77bee1",
+  "original_usb_unchanged": true,
+  "enrollment": {
+    "profile": "test owner only",
+    "certificate_sha256": "a3efb3e22f1651f8237a5e5763ec643fd83bfadde0214f6069b07affc2f4ead5",
+    "firmware_sha256": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+    "variables_sha256": "69686797180c7f4a460b025df68d1526f0462387ae7b2789f1ff934625cbaf03"
+  },
+  "cases": [
+    {
+      "case": "signed-iso",
+      "sha256": "0e49aa3724b022708d1d948b943cea1f7d53a73dfd4c90fe95fcff2b487d8fcd",
+      "changed_byte_offset": null,
+      "before": null,
+      "after": null,
+      "exit_before_stop": null,
+      "passed": true,
+      "markers": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_PAYLOAD_SHA256_OK",
+        "ENGINE_OS_KERNEL_ENTRY build=8ab8a0125204c7c10d14d552456f9678",
+        "M6_WIZARD_READY"
+      ]
+    },
+    {
+      "case": "kernel",
+      "sha256": "e72ae2bbac18861c07f0bfd3e95c4d78c03f4e00b48033ac669ce0a3cbf7a109",
+      "changed_byte_offset": 22341551,
+      "before": 20,
+      "after": 21,
+      "exit_before_stop": 69,
+      "passed": true,
+      "markers": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    },
+    {
+      "case": "init",
+      "sha256": "6a567dd13ee00fa2cad0b9bcd52f753237bf4fae9fe7e24170048499c8b95157",
+      "changed_byte_offset": 25428855,
+      "before": 0,
+      "after": 1,
+      "exit_before_stop": 69,
+      "passed": true,
+      "markers": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    }
+  ]
+}

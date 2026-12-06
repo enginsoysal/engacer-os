@@ -6223,3 +6223,25 @@ profile. Dell hardware and factory OEM trust remain unverified.
 Full audit signoff remains 0 of 8 areas.
 
 [Signed installation and verified boot markers](../../evidence/audit/stage13cursec-enrolled-install.json)
+
+### Round 240 - Exact signed ISO and live integrity negative controls
+
+The signed stage13cursec companion ISO from round 239 reached the
+installer in the same pinned, owner-enrolled OVMF profile. The
+loader reported SecureBoot=1, SetupMode=0 and verified both
+payload hashes. That run stopped at the installer.
+
+Two separate copies of the signed raw USB changed one byte each
+at the end of KERNEL.ELF (offset 22341551) and INIT.BIN (25428855).
+The offsets were resolved through the GPT EFI partition and FAT
+cluster chains. The EFI executable and all other bytes were left
+unchanged. Boot each copy over xHCI with its own clone of the
+enrolled variable store. Both loaders reported the enforced
+firmware policy and rejected the payload with exit 69 before
+kernel entry. The original signed USB hash still matched.
+
+Classification: genuine signed live payload enforcement in the
+owner-enrolled virtual profile. Factory trust and physical boot
+are still unverified. Full audit signoff remains 0 of 8 areas.
+
+[Signed ISO and payload corruption controls](../../evidence/audit/stage13cursec-payload-controls.json)
