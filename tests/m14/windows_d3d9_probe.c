@@ -166,10 +166,34 @@ void entry(void)
     check(IDirect3DSurface9_UnlockRect(cursor) == D3D_OK, 137);
     check(IDirect3DDevice9_SetCursorProperties(device, 4, 5, cursor) == D3D_OK, 138);
     IDirect3DSurface9_Release(cursor);
+#ifdef D3D9_CURSOR_VISIBLE_PROBE
+    check(IDirect3DDevice9_Clear(device, 0, 0, D3DCLEAR_TARGET, 0xff112233, 1.0f, 0)
+          == D3D_OK, 143);
+    check(IDirect3DDevice9_Present(device, 0, 0, 0, 0) == D3D_OK, 144);
+    IDirect3DDevice9_SetCursorPosition(device, 300, 240, D3DCURSOR_IMMEDIATE_UPDATE);
+#endif
     check(!IDirect3DDevice9_ShowCursor(device, TRUE), 139);
     check(IDirect3DDevice9_ShowCursor(device, TRUE), 140);
+#ifdef D3D9_CURSOR_VISIBLE_PROBE
+    static const char cursor_shown[] = "M14_D3D9_CURSOR_SHOWN\n";
+    DWORD cursor_written = 0;
+    Sleep(200);
+    check(WriteFile(GetStdHandle(STD_ERROR_HANDLE), cursor_shown, sizeof(cursor_shown)-1,
+        &cursor_written, 0) && cursor_written == sizeof(cursor_shown)-1, 145);
+    Sleep(1400);
+#endif
     check(IDirect3DDevice9_ShowCursor(device, FALSE), 141);
     check(!IDirect3DDevice9_ShowCursor(device, FALSE), 142);
+#ifdef D3D9_CURSOR_VISIBLE_PROBE
+    static const char cursor_hidden[] = "M14_D3D9_CURSOR_HIDDEN\n";
+    Sleep(200);
+    check(WriteFile(GetStdHandle(STD_ERROR_HANDLE), cursor_hidden, sizeof(cursor_hidden)-1,
+        &cursor_written, 0) && cursor_written == sizeof(cursor_hidden)-1, 146);
+    Sleep(1400);
+    IDirect3DDevice9_Release(device);
+    IDirect3D9_Release(api);
+    DestroyWindow(window);
+#endif
     ExitProcess(0);
 #endif
     D3DCAPS9 device_caps;
