@@ -5745,3 +5745,31 @@ coverage. Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 [VMware repeat](../../evidence/audit/stage13d3dtris/vmware-retest/results.json)
 [First VMware result](../../evidence/audit/stage13d3dtris/vmware-first-run/results.json)
 [Private WDM and original WinUSB results](../../evidence/audit/stage13d3dalpha/wdm-winusb.json)
+
+### Round 219 — registry evidence gate skipped by optimized Python
+
+Severity: high for test evidence. Classification: Potemkin test gate
+under optimized Python. The predecessor of commit 4c2912b0 used
+assertions at tests/m14/registry143_native.py:29,41,44,53 for build
+identity, native success markers, retained pages and restart readback.
+The report could reach passed=true even with those checks removed
+by optimization.
+
+Extract the old restart assertion from the predecessor of 4c2912b0
+using ast.parse and compile that statement with optimize=0, 1 and 2.
+Provide output without M143_REGISTRY_RESTART_PASS. The old gate
+rejects in mode 0 and accepts in modes 1 and 2. Repeat by compiling
+the replacement require_registry_marker function and calling it
+with the same output. It rejects in all three modes. The other
+three gates are now unconditional as well. Python syntax compilation
+and the extracted-gate negative control passed. The local historical
+M14.3 baseline report exists, but its matching ISO manifest is absent,
+so the old native scenario was not rerun here.
+
+The M14.13 two-app observer now accepts current revisions with actual
+manifest, digest and optional source-commit validation. A deliberately
+wrong commit was rejected before guest execution. The valid A/B
+lifecycle is in progress. Full audit signoff remains 0 of 8 areas
+(0%). M14.13 remains open.
+
+[Registry optimization negative control](../../evidence/audit/registry143-check-optimization.json)
