@@ -4,6 +4,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'evidence/M14/0'
 def read(p):return json.loads((OUT/p).read_text(encoding='utf-8-sig'))
 def main():
+ if not __debug__:
+  raise RuntimeError('Run publication closure without Python optimization to keep its checks active')
  assert not (OUT/'publication-results.json').exists(),'Closed research delivery is immutable'
  accepted=read('acceptance-results.json');downloads=read('downloads.json');release=read('github-release.json');saved=read('native-editor-save.json');browser=read('public-browser-verification.json');site=read('website-readback.json');links=read('website-links.json');source=read('publication-source.json');workflows=read('publication-workflows.json')
  assert all(r['passed'] for r in [accepted,downloads,browser,site,links,source])

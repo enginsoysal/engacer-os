@@ -6689,3 +6689,24 @@ optimization error. The M14.8 canonical verifier still provides the
 same normal-mode checks to the adapter. Historical acceptance reports
 were not regenerated and VM campaigns were not replayed for this
 change. Full audit signoff remains 0 of 8 areas.
+
+### Round 258 - M14 publication source and closure evidence
+
+High severity for evidence integrity. Eight M14 closure helpers used
+assertions to compare compiled-source digests. Under Python 3.10 -O
+all accepted an all-zero SHA-256 for the real Git blob at
+tests/m14/close7_scoped.py. The close entry points also used assertions
+for their evidence and publication-record immutability checks.
+
+Reproduce by importing verify_inputs_at_commit from close1 through
+close4 and close4_scoped through close7_scoped with tests/m14 on
+PYTHONPATH. Pass HEAD and a mapping from tests/m14/close7_scoped.py
+to its Git blob SHA-256 from git show HEAD:<path>. Repeat with 64
+zeroes. Under -O all eight now accept the real digest and reject
+the changed one. The explicit Git header checks also remain active.
+
+Invoked close0, close1 through close4, close4_scoped through
+close7_scoped, and close148_partial with Python 3.10 -O --help.
+All ten exited with the explicit optimization error before
+closure work. These tests read local Git data and do not qualify
+historical release claims. Full audit signoff remains 0 of 8 areas.
