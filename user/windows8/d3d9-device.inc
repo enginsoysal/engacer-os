@@ -30,7 +30,7 @@ struct d3d9_device {
  d3d9_object *api;
  HANDLE window,focus;
  uint64_t thread;
- unsigned in_scene,cull,fvf,flags,fullscreen;
+ unsigned in_scene,cull,fvf,flags,fullscreen,cursor_configured;
  uint16_t *depth;
  unsigned depth_enabled,depth_write,depth_compare;
  unsigned lighting;
@@ -117,6 +117,10 @@ static unsigned MS d3d9_release(d3d9_object *object)
  if(object->vtable==d3d9_device_methods){
   d3d9_device *device=(d3d9_device *)object;
   d3d9_texture_unbind(device);
+  if(device->cursor_configured){
+   wui_device_cursor_request1413 request={.device=(uintptr_t)device};
+   ui_call144(WUI_DEVICE_CURSOR1413,device->window,&request,WUI_DEVICE_CURSOR_RELEASE1413);
+  }
   if(device->fullscreen)
    ui_call144(WUI_PRESENT_GL1413,device->window,0,WUI_FULLSCREEN_RELEASE1413);
   free8(device->depth);
@@ -685,6 +689,35 @@ static int MS d3d9_present(d3d9_device *device,const void *source,const void *ta
  return status==0?0:status==-8||status==-1816?D3D9_NO_MEMORY:D3D9_LOST;
 }
 
+static int MS d3d9_set_cursor_properties(d3d9_device *device,unsigned hot_x,unsigned hot_y,
+                                        d3d9_surface *surface)
+{
+ if(!d3d9_same_thread(device)||!surface||surface->object.vtable!=d3d9_surface_methods||
+    surface->device!=device||surface->width!=WUI_DEVICE_CURSOR_SIDE1413||
+    surface->height!=WUI_DEVICE_CURSOR_SIDE1413||surface->format!=D3D9_ARGB||
+    surface->locked||hot_x>=surface->width||hot_y>=surface->height)return D3D9_INVALID;
+ wui_device_cursor_request1413 request={.device=(uintptr_t)device,.pixels=(uintptr_t)surface->pixels,
+                                       .hot_x=hot_x,.hot_y=hot_y};
+ int64_t result=ui_call144(WUI_DEVICE_CURSOR1413,device->window,&request,WUI_DEVICE_CURSOR_IMAGE1413);
+ if(result<0)return result==-8?D3D9_NO_MEMORY:D3D9_INVALID;
+ device->cursor_configured=1;
+ return 0;
+}
+
+static void MS d3d9_set_cursor_position(d3d9_device *device,int x,int y,unsigned flags)
+{
+ if(!device->cursor_configured||!d3d9_same_thread(device)||(flags&~1u))return;
+ wui_device_cursor_request1413 request={.device=(uintptr_t)device,.x=x,.y=y};
+ ui_call144(WUI_DEVICE_CURSOR1413,device->window,&request,WUI_DEVICE_CURSOR_MOVE1413);
+}
+
+static int MS d3d9_show_cursor(d3d9_device *device,int visible)
+{
+ if(!device->cursor_configured||!d3d9_same_thread(device))return 0;
+ wui_device_cursor_request1413 request={.device=(uintptr_t)device,.x=visible!=0};
+ return ui_call144(WUI_DEVICE_CURSOR1413,device->window,&request,WUI_DEVICE_CURSOR_SHOW1413)==1;
+}
+
 static unsigned MS d3d9_one_chain(d3d9_device *device){(void)device;return 1;}
 static unsigned MS d3d9_available_texture_memory(d3d9_device *device){
  (void)device;
@@ -715,7 +748,7 @@ static const void *const d3d9_device_methods[119]={
  [0 ... 118]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
  [3]=d3d9_cooperative,[4]=d3d9_available_texture_memory,[6]=d3d9_get_api,[7]=d3d9_device_get_caps,
  [8]=d3d9_device_display_mode,
- [11]=d3d9_unsupported_void,[12]=d3d9_no_memory_query,[15]=d3d9_one_chain,
+ [10]=d3d9_set_cursor_properties,[11]=d3d9_set_cursor_position,[12]=d3d9_show_cursor,[15]=d3d9_one_chain,
  [17]=d3d9_present,[18]=d3d9_get_backbuffer,[21]=d3d9_unsupported_void,[22]=d3d9_unsupported_void,
  [23]=d3d9_create_texture,[30]=d3d9_update_surface,[31]=d3d9_update_texture,
  [32]=d3d9_read_target,[36]=d3d9_create_offscreen,[38]=d3d9_get_target,

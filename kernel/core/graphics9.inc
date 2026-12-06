@@ -217,7 +217,58 @@ static void cursor_draw19(unsigned px,unsigned py,unsigned scale){
  cursor9_x=left;cursor9_y=top;cursor9_w=right-left;cursor9_h=bottom-top;cursor9_visible=1;
 }
 #endif
+#ifdef ENGINE_M14
+#include <engine/winui144.h>
+static wui_device_cursor_view1413 device_cursor9;
+static uint32_t device_cursor_pixels9[WUI_DEVICE_CURSOR_SIDE1413*WUI_DEVICE_CURSOR_SIDE1413];
+
+unsigned graphics9_device_cursor(const wui_device_cursor_view1413 *cursor)
+{
+ uint64_t revision=cursor?cursor->revision:0;
+ if(device_cursor9.revision==revision)return 0;
+ graphics9_hide_cursor();
+ device_cursor9=cursor?*cursor:(wui_device_cursor_view1413){0};
+ if(cursor){
+  memcpy(device_cursor_pixels9,cursor->pixels,sizeof(device_cursor_pixels9));
+  device_cursor9.pixels=device_cursor_pixels9;
+ }
+ return 1;
+}
+
+static void graphics9_draw_device_cursor(unsigned mouse_x,unsigned mouse_y)
+{
+ graphics9_hide_cursor();
+ if(!device_cursor9.visible)return;
+ graphics9_flush();
+ int64_t ox=(device_cursor9.positioned?(int64_t)device_cursor9.x:mouse_x)-device_cursor9.hot_x;
+ int64_t oy=(device_cursor9.positioned?(int64_t)device_cursor9.y:mouse_y)-device_cursor9.hot_y;
+ int64_t left=ox<0?0:ox,top=oy<0?0:oy;
+ int64_t right=ox+WUI_DEVICE_CURSOR_SIDE1413,bottom=oy+WUI_DEVICE_CURSOR_SIDE1413;
+ if(right>screen->framebuffer_width)right=screen->framebuffer_width;
+ if(bottom>screen->framebuffer_height)bottom=screen->framebuffer_height;
+ if(left>=right||top>=bottom)return;
+ for(int64_t y=top;y<bottom;++y)for(int64_t x=left;x<right;++x){
+  uint32_t argb=device_cursor_pixels9[(y-oy)*WUI_DEVICE_CURSOR_SIDE1413+x-ox];
+  unsigned alpha=argb>>24;
+  if(!alpha)continue;
+  uint32_t fg=color(argb&0xffffff),bg=*pixel9((unsigned)x,(unsigned)y),value=0;
+  for(unsigned shift=0;shift<24;shift+=8)
+   value|=(((((fg>>shift)&255)*alpha+((bg>>shift)&255)*(255-alpha)+127)/255)<<shift);
+  *(volatile uint32_t*)(uintptr_t)(screen->framebuffer.physical_address+
+       (uint64_t)y*screen->framebuffer_stride_bytes+(uint64_t)x*4)=value;
+ }
+ __asm__ volatile("sfence":::"memory");
+ uint32_t words[]={1,(unsigned)left,(unsigned)top,(unsigned)(right-left),(unsigned)(bottom-top)};
+ if(svga9_command(words,5))++graphics9.fifo_updates;
+ cursor9_x=(unsigned)left;cursor9_y=(unsigned)top;
+ cursor9_w=(unsigned)(right-left);cursor9_h=(unsigned)(bottom-top);cursor9_visible=1;
+}
+#endif
+
 static void graphics9_cursor(unsigned x,unsigned y,unsigned scale){
+#ifdef ENGINE_M14
+ if(device_cursor9.pixels){if(!batch9)graphics9_draw_device_cursor(x,y);return;}
+#endif
 #ifdef ENGINE_M13
  if(cursor_kind19){cursor_draw19(x,y,scale);return;}
 #endif

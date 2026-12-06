@@ -9,6 +9,10 @@ typedef struct {
 const graphics9_info *graphics9_current(void);
 void graphics9_present(unsigned,unsigned,unsigned,unsigned);
 void graphics9_hide_cursor(void);
+#ifdef ENGINE_M14
+#include <engine/winui144.h>
+unsigned graphics9_device_cursor(const wui_device_cursor_view1413 *);
+#endif
 void graphics9_flush(void);
 void graphics9_begin_batch(void);
 void graphics9_end_batch(void);

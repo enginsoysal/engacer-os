@@ -865,6 +865,8 @@ static void render(void) {
     if(fullscreen!=last_fullscreen||(fullscreen&&revision!=fullscreen_revision))whole();
     last_fullscreen=fullscreen;
     fullscreen_revision=revision;
+    unsigned cursor_changed=foreign_device_cursor1413(fullscreen,pointer_x,pointer_y);
+    if(cursor_changed&&!model.damaged)usb_mouse_draw();
 #endif
     if(!model.damaged)return;
     /* Invalidate the old cursor before discarding its saved framebuffer pixels. */
@@ -1339,6 +1341,7 @@ static void pointer(void) {
         if(fullscreen){
             foreign_mouse_client144(fullscreen,x,y,buttons,previous_buttons);
             pointer_x=x;pointer_y=y;previous_buttons=buttons;
+            foreign_device_cursor1413(fullscreen,x,y);
             usb_mouse_draw();
             return;
         }

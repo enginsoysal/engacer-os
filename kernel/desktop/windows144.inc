@@ -108,6 +108,18 @@ static unsigned foreign_key144(int key){
  if(vk){unsigned scan=keymap145(vk,4,input10_layout());uint64_t lp=1|((uint64_t)(scan&255)<<16)|(scan&0xff00?UINT64_C(1)<<24:0);w8_ui_input144(handle,0x100,vk,lp);w8_ui_input144(handle,0x101,vk,lp|UINT64_C(0xc0000000));}return 1;
 }
 #ifdef ENGINE_M14
+static unsigned foreign_device_cursor1413(uint64_t fullscreen,unsigned x,unsigned y)
+{
+ uint64_t handle=fullscreen;
+ if(!handle&&!dragging&&!launcher&&!context11&&!picker_live12()&&!file_dialog_state11.mode){
+  uint64_t token=desktop_hit(&model,(int)x,(int)y);
+  if(foreign_cursor_kind144(token,x,y)!=UINT32_MAX)
+   handle=apps[desktop_lookup(&model,token)-model.windows].foreign144;
+ }
+ wui_device_cursor_view1413 cursor;
+ return graphics9_device_cursor(handle&&w8_ui_device_cursor1413(handle,&cursor)?&cursor:0);
+}
+
 static uint64_t foreign_fullscreen1413(wui_image_view148 *image)
 {
  if(model.focused>=DESKTOP_WINDOWS||desktop_focus11||launcher||context11||picker_live12()||

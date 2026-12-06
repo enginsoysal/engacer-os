@@ -16,6 +16,8 @@ typedef struct {wui_view144 view;unsigned space,thread,generation,draw_count,dra
 #ifdef ENGINE_M14
  ui_image148*images148;unsigned image_count148,fullscreen1413;
  unsigned raw_types1413;
+ uint64_t cursor_device1413;
+ wui_device_cursor_view1413 cursor1413;
 #endif
 } ui_window144;
 _Static_assert(sizeof(ui_window144)<=4096,"Window metadata exceeds one page");
@@ -172,6 +174,7 @@ static void ui_destroy144(uint64_t handle){
 #ifdef ENGINE_M14
  for(unsigned i=0;i<RAW1413_PACKETS;++i)if(raw_events1413[i].window==handle)raw_events1413[i]=(raw1413_event){0};
  clip_owner_destroy146(handle);picker_owner_destroy146(handle);ui_images_release148(w);
+ ui_free144((void *)w->cursor1413.pixels);
  if(ui_foreground148==handle)ui_foreground148=0;if(ui_foreground_pending148==handle)ui_foreground_pending148=0;
 #endif
  /* Parent teardown is bounded by the global window quota. Owners are distinct. */
@@ -216,11 +219,72 @@ static unsigned ui_description144(wui_description144*d,uint64_t self){
 #include "picker146.inc"
 #include "atom147.inc"
 #endif
+#ifdef ENGINE_M14
+static uint64_t ui_cursor_revision1413;
+
+static int64_t ui_device_cursor1413(uint64_t handle,uint64_t pointer,uint64_t command)
+{
+ ui_window144 *window=ui_owned144(handle);
+ if(!window)return -1400;
+ wui_device_cursor_request1413 request;
+ if(user8(pointer,&request,sizeof(request),0))return -998;
+ if(!request.device)return -87;
+ wui_device_cursor_view1413 *cursor=&window->cursor1413;
+ if(command==WUI_DEVICE_CURSOR_IMAGE1413){
+  if(window->thread!=current142)return -5;
+  if(window->cursor_device1413&&window->cursor_device1413!=request.device)return -170;
+  if(request.hot_x>=WUI_DEVICE_CURSOR_SIDE1413||request.hot_y>=WUI_DEVICE_CURSOR_SIDE1413)return -87;
+  uint32_t *pixels=ui_page144();
+  if(!pixels)return -8;
+  if(user8(request.pixels,pixels,4096,0)){ui_free144(pixels);return -998;}
+  ui_free144((void *)cursor->pixels);
+  window->cursor_device1413=request.device;
+  cursor->pixels=pixels;
+  cursor->hot_x=request.hot_x;
+  cursor->hot_y=request.hot_y;
+ }else{
+  if(window->cursor_device1413!=request.device)return -6;
+  if(command==WUI_DEVICE_CURSOR_RELEASE1413){
+   ui_free144((void *)cursor->pixels);
+   *cursor=(wui_device_cursor_view1413){0};
+   window->cursor_device1413=0;
+   ++ui_revision144;
+   return 0;
+  }
+  if(window->thread!=current142)return -5;
+  if(command==WUI_DEVICE_CURSOR_SHOW1413){
+   if(request.x<0||request.x>1)return -87;
+   unsigned previous=cursor->visible;
+   cursor->visible=(unsigned)request.x;
+   cursor->revision=++ui_cursor_revision1413;
+   ++ui_revision144;
+   return previous;
+  }
+  if(command!=WUI_DEVICE_CURSOR_MOVE1413)return -87;
+  cursor->x=request.x;
+  cursor->y=request.y;
+  cursor->positioned=1;
+ }
+ cursor->revision=++ui_cursor_revision1413;
+ ++ui_revision144;
+ return 0;
+}
+
+unsigned w8_ui_device_cursor1413(uint64_t handle,wui_device_cursor_view1413 *out)
+{
+ ui_window144 *window=ui_lookup144(handle);
+ if(!window||!window->cursor1413.pixels)return 0;
+ *out=window->cursor1413;
+ return 1;
+}
+#endif
+
 static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64_t argument,uint64_t extra,trap_frame*f){
  if(extra)return -87;
 #ifdef ENGINE_M14
  if(op==WUI_ATOM147)return atom_call147(handle,pointer,argument);
  if(op==WUI_MESSAGE148)return handle||argument?-87:message_call148(pointer);
+ if(op==WUI_DEVICE_CURSOR1413)return ui_device_cursor1413(handle,pointer,argument);
  if(op==WUI_PRESENT_GL1413&&argument)return ui_fullscreen_call1413(handle,pointer,argument);
  if(op==WUI_IMAGE148||op==WUI_PRESENT_GL1413)
   return argument?-87:ui_image_call148(handle,pointer,op==WUI_PRESENT_GL1413);
