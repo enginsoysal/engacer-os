@@ -4618,3 +4618,31 @@ This establishes two host checks, with two guest checks pending.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
 [Windows host comparison](../../evidence/audit/windows-wide-format-host.json)
+
+### Round 182 final guest results
+
+Build e53ea051 as stage13wide with the M14.13 distro recipe. The
+optimized compact QEMU run installed and booted twice without the ISO.
+The first probe link was rejected at loader141.inc:758 because its fixed
+base lay outside the supported range. Relink the fixture with
+/base:0x111000000 /fixed, leaving the test source unchanged. Run the
+optimized startup harness with --startup-text M14_WIDE_FORMAT_PASS.
+Windows and installed Engacer both return zero and print the marker
+with the same executable SHA-256. Run the same fixture on stage13crtold
+with --expect-import-refusal. That older ISO rejects that exact PE
+at its missing _vsnwprintf import, before application dispatch.
+
+The original Bubbles binary now reports two missing imports,
+__CxxFrameHandler3 and Direct3DCreate9. It still stops before entry.
+The two originally pending guest controls and two added controls
+(the compact install and old-media refusal) are verified. The
+completed round has six of six scoped controls. Classification:
+genuine native formatting for the exercised ABI and format cases,
+partial overall Windows formatter and PE layout compatibility.
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13wide-compact.json)
+[Initial fixed-base refusal](../../evidence/audit/stage13wide-probe-fixed-base-refusal.json)
+[Same fixture refused by the old ISO](../../evidence/audit/stage13wide-old-import-refusal.json)
+[Windows and installed Engacer passing result](../../evidence/audit/stage13wide-probe.json)
+[Original Bubbles refusal](../../evidence/audit/stage13wide-bubbles-refusal.json)
