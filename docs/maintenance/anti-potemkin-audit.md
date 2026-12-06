@@ -5199,3 +5199,27 @@ M14.13 remains open.
 
 [Compact installation](../../evidence/audit/stage13d3dtrace/compact.json)
 [Original call trace and captures](../../evidence/audit/stage13d3dtrace/original-Bubbles-observation-args-window.json)
+
+### Round 199 — Direct3D software adapter and capability discovery
+
+Source 05390a873b9c9603336d5be78468f0843facc7b2. The Windows SDK x64
+probe checks adapter identity, invalid adapter rejection, API and device
+capability agreement, and the previous render and readback results.
+The identical binary exited zero and emitted M14_D3D9_PIXELS_PASS
+on Windows and Engacer. An initial run with a mistyped expected marker
+was rejected on Windows before guest execution. The archived report
+uses the correct marker and includes both results.
+
+Bubbles /s no longer records the four Direct3D adapter query failures.
+The two captured frames have identical SHA-256, and the trace contains
+no CreateDevice profile rejection. The software provider advertises
+zero texture and shader capabilities. Determine which capability or
+windowing decision prevents device creation before adding a feature.
+
+Classification: genuine adapter query and rendering behavior within
+the exercised software profile, partial original Bubbles execution.
+Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dcaps/compact.json)
+[Windows SDK probe](../../evidence/audit/stage13d3dcaps/original-windows-d3d9-caps-startup.json)
+[Original screen saver trace and captures](../../evidence/audit/stage13d3dcaps/original-Bubbles-observation-args-window.json)
