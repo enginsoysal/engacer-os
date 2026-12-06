@@ -5473,3 +5473,24 @@ remains 0 of 8 areas (0%). M14.13 remains open.
 [Pixel diagnostic](../../evidence/audit/stage13d3dxform/original-windows-d3d9-transform-diagnostic-observation.json)
 [Bounds diagnostic](../../evidence/audit/stage13d3dxform/original-windows-d3d9-transform-bounds-observation.json)
 [Original Bubbles trace and captures](../../evidence/audit/stage13d3dxform/original-Bubbles-observation-args-window.json)
+
+### Round 209 — exact transform comparison after SIMD ABI fix
+
+Source 6452ede12ff5ee90c05082fd36257e4a121f3178. The installed-guest
+probe uses the exact same SHA-256 as the failed round 208 binary.
+It now exits zero and prints M14_D3D9_PIXELS_PASS on Windows and
+Engacer. The second triangle moves to the expected position under the
+new view matrix. The only production change between these two builds
+is enabling SSE2 on the Windows DrawPrimitiveUP entry point. The
+compiled object now contains prologue saves and epilogue restores for
+all XMM6–XMM15 registers. This supports the ABI diagnosis and explains
+why a test binary with different register allocation could hide it.
+
+Classification: genuine unlit XYZ transform and shading for the
+tested view translation. Broader clipping, projection and texture
+coverage remain open. Full audit signoff remains 0 of 8 areas (0%).
+M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dxabi/compact.json)
+[Exact-byte transform comparison](../../evidence/audit/stage13d3dxabi/original-windows-d3d9-transform-startup.json)
+[Compiled register save and restore](../../evidence/audit/stage13d3dxabi/draw-up-xmm.txt)
