@@ -1,0 +1,33 @@
+{
+  "scope": "Exact signed M14.13 development USB, disposable owner-enrolled OVMF tamper rejection",
+  "passed": true,
+  "build_id": "09a7c793d377fde02ff7c09475573567",
+  "original_usb_sha256": "ebcd7c65f3c02d79cab9fcc5be0e0042fa2f375b0bb10045015390da80ce369a",
+  "firmware_sha256": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+  "observations": [
+    {
+      "payload": "kernel",
+      "offset": 22325167,
+      "original_byte": 20,
+      "altered_byte": 21,
+      "sha256": "565a2e7a3347a33ad3fc264f8b49a0e360403855424da369f10a034faddda481",
+      "exit": 69,
+      "observed": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    },
+    {
+      "payload": "init",
+      "offset": 22325260,
+      "original_byte": 0,
+      "altered_byte": 1,
+      "sha256": "81e9090af656c44dd77fc6e40aa4eb4f4f5a051de2646a8d55ce1662dd6ddbca",
+      "exit": 69,
+      "observed": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    }
+  ]
+}

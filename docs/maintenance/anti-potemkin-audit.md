@@ -3753,3 +3753,25 @@ partial application compatibility. M14 roadmap progress is
 [Win32 mutex contract](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createmutexexw)
 [Windows and Engacer mutex test](../../evidence/audit/stage13mutexex-probe.json)
 [Original Bubbles recheck](../../evidence/audit/stage13mutexex-bubbles-refusal.json)
+
+### Round 153 - signed M14.13 loader rejects modified payload copies
+
+The exact signed stage13poolsec USB from round 145 was checked against
+its recorded SHA-256. Two disposable copies each had one byte changed.
+The kernel copy changed the final byte of the unique KERNEL.ELF file
+at USB byte offset 22325167. The init copy changed the byte at offset
+22325260, inside the aligned INIT.BIN file immediately after the kernel.
+The signed EFI executable was identical in both copies.
+
+Use the same pinned QEMU secure firmware, SMM, and a fresh copy of the
+enrolled variable store per run. Attach each raw USB via xHCI. Both
+cases report SecureBoot=1 and SetupMode=0, then fail explicitly at
+payload SHA256 verification and exit with 69 before setup starts.
+The original USB hash was verified again after the test.
+
+Classification: genuine signed-loader payload enforcement on the
+owner-enrolled virtual profile. Factory OEM trust, physical Dell boot
+and release acceptance remain open. M14 roadmap progress is
+10 of 17 (59%).
+
+[Exact tamper offsets, digests and firmware observations](../../evidence/audit/stage13poolsec-tamper-rejection.json)
