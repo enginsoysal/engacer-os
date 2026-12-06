@@ -85,8 +85,9 @@ void entry(void)
     worker = CreateThread(0, 0, waiting_thread, &controls, 0, 0);
     check(worker && WaitForSingleObject(controls.entered, 10000) == 0, 216);
     Sleep(30);
-    check(QueueUserAPC(record_apc, worker, (uintptr_t)&waiting_result) != 0 &&
-          SetEvent(controls.release), 217);
+    check(QueueUserAPC(record_apc, worker, (uintptr_t)&waiting_result) != 0, 217);
+    Sleep(30);
+    check(SetEvent(controls.release), 220);
     check(WaitForSingleObject(worker, 10000) == 0 && GetExitCodeThread(worker, &result) &&
           result == 0 && CloseHandle(worker), 218);
     check(CloseHandle(controls.entered) && CloseHandle(controls.release), 219);

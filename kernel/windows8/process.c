@@ -229,17 +229,26 @@ int w8_queue_kernel_apc1413(uint32_t process_id,uint64_t thread_id,
  return -6;
 }
 
+static unsigned kernel_apc_index1413(const thread142 *thread){
+ for(unsigned i=0;i<thread->kernel_apc_count;++i)
+  if(!thread->critical_region_depth||thread->kernel_apcs[i].special)return i;
+ return thread->kernel_apc_count;
+}
+
+static unsigned waiting_kernel_apc1413(const thread142 *thread){
+ return (thread->state==T142_SLEEP||thread->state==T142_OBJECT)&&
+        kernel_apc_index1413(thread)<thread->kernel_apc_count;
+}
+
 static unsigned take_kernel_apc1413(thread142 *thread,kernel_apc1413 *apc){
- for(unsigned i=0;i<thread->kernel_apc_count;++i){
-  if(thread->critical_region_depth&&!thread->kernel_apcs[i].special)continue;
-  *apc=thread->kernel_apcs[i];
-  --thread->kernel_apc_count;
-  memmove(thread->kernel_apcs+i,thread->kernel_apcs+i+1,
-          (thread->kernel_apc_count-i)*sizeof(*apc));
-  thread->kernel_apcs[thread->kernel_apc_count]=(kernel_apc1413){0};
-  return 1;
- }
- return 0;
+ unsigned i=kernel_apc_index1413(thread);
+ if(i==thread->kernel_apc_count)return 0;
+ *apc=thread->kernel_apcs[i];
+ --thread->kernel_apc_count;
+ memmove(thread->kernel_apcs+i,thread->kernel_apcs+i+1,
+         (thread->kernel_apc_count-i)*sizeof(*apc));
+ thread->kernel_apcs[thread->kernel_apc_count]=(kernel_apc1413){0};
+ return 1;
 }
 
 static void dispatch_kernel_apcs1413(thread142 *thread){
@@ -247,6 +256,24 @@ static void dispatch_kernel_apcs1413(thread142 *thread){
   kernel_apc1413 apc;
   if(!take_kernel_apc1413(thread,&apc))break;
   apc.callback(apc.context);
+ }
+}
+
+/* Run a kernel callback for a blocked thread without completing its wait. */
+static void dispatch_waiting_kernel_apc1413(void){
+ unsigned saved_space=active_space142;
+ for(unsigned p=0;p<SPACES142;++p)if(spaces142[p]){
+  for(unsigned i=0;i<THREADS142;++i){
+   thread142 *thread=spaces142[p]->threads+i;
+   if(!waiting_kernel_apc1413(thread))continue;
+   active_space142=p;
+   unsigned saved_thread=current142;
+   current142=i;
+   dispatch_kernel_apcs1413(thread);
+   current142=saved_thread;
+   active_space142=saved_space;
+   return;
+  }
  }
 }
 #endif
@@ -966,7 +993,11 @@ static int64_t critical_region1413(thread142 *thread,unsigned leave){
 unsigned w8_pending(void){for(unsigned i=0;i<SPACES142;++i)if(foreground_space1411(i))return 1;return 0;}
 unsigned w8_runnable(void){
  refresh_sync_waits142();unsigned runnable=0,needed=sync_deadline_needed142();uint64_t now=m3_clock_ticks()*10;
- for(unsigned p=0;p<SPACES142;++p)if(spaces142[p])for(unsigned i=0;i<THREADS142;++i){thread142*t=spaces142[p]->threads+i;if(t->state==T142_READY)runnable=1;if((t->state==T142_SLEEP||t->state==T142_PARK||t->state==T144_GUI)&&t->deadline!=UINT64_MAX){needed=1;if(now>=t->deadline)runnable=1;}}
+ for(unsigned p=0;p<SPACES142;++p)if(spaces142[p])for(unsigned i=0;i<THREADS142;++i){thread142*t=spaces142[p]->threads+i;if(t->state==T142_READY)runnable=1;
+#ifdef ENGINE_M14
+  if(waiting_kernel_apc1413(t))runnable=1;
+#endif
+  if((t->state==T142_SLEEP||t->state==T142_PARK||t->state==T144_GUI)&&t->deadline!=UINT64_MAX){needed=1;if(now>=t->deadline)runnable=1;}}
  timer_needed142=needed;timer_claim142(1,needed);return runnable;
 }
 unsigned w8_clock_event142(void){return timer_needed142;}
@@ -992,7 +1023,12 @@ static void trace_apc1411(const char *operation,unsigned slot){
  serial_text("\n");
 }
 void w8_pump(void){
- if(!choose_space142())return;uint64_t flags;__asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");__asm__ volatile("movq %%cr3,%0":"=r"(w8_kernel_cr3));
+ uint64_t flags;__asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");
+#ifdef ENGINE_M14
+ dispatch_waiting_kernel_apc1413();
+#endif
+ if(!choose_space142()){if(flags&512)__asm__ volatile("sti":::"memory");return;}
+ __asm__ volatile("movq %%cr3,%0":"=r"(w8_kernel_cr3));
 #ifdef ENGINE_M14
  dispatch_kernel_apcs1413(threads142+current142);
 #endif
