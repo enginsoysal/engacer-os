@@ -1393,6 +1393,9 @@ static int MS f_GenerateConsoleCtrlEvent(unsigned event,unsigned group){
 static void MS f_SetFileApisToOEM(void){file_oem8=1;}
 static int MS f_AreFileApisANSI(void){return !file_oem8;}
 #include "codepage147.inc"
+#ifdef ENGINE_M14
+#include "crt-wide-format1413.inc"
+#endif
 static unsigned MS f_GetConsoleCP(void){if(__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE)==UINT64_MAX){last8(6);return 0;}return f_GetOEMCP();}
 static unsigned MS f_GetConsoleOutputCP(void){return f_GetConsoleCP();}
 static int MS f_WriteConsoleW(HANDLE handle,const WCHAR *text,unsigned units,
@@ -2515,6 +2518,7 @@ static const api8 api8_table[]={
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
  API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),
  API8(_callnewh,2),API8(_amsg_exit,2),
+ API8(_vsnwprintf,2),
  {"?_set_new_handler@@YAP6AH_K@ZP6AH0@Z@Z",(void*)(uintptr_t)&f__set_new_handler,2},
  {"?_query_new_handler@@YAP6AH_K@ZXZ",(void*)(uintptr_t)&f__query_new_handler,2},
 #endif

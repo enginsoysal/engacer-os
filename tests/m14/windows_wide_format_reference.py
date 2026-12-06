@@ -14,7 +14,9 @@ import struct
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--integer-text-library", type=Path,
-                        help="Check the Engacer integer and text formatter host build")
+                        help="Check the integer and text subset against an older host build")
+    parser.add_argument("--formatter-library", type=Path,
+                        help="Check the Engacer formatter host build against Windows")
     options = parser.parse_args()
     if os.name != "nt" or platform.machine().lower() not in ("amd64", "x86_64") or ctypes.sizeof(ctypes.c_void_p) != 8:
         raise SystemExit("Run with native x64 Python on Windows")
@@ -27,8 +29,9 @@ def main():
     sentinel = 0xDADA
 
     implementation = None
-    if options.integer_text_library:
-        implementation = ctypes.CDLL(str(options.integer_text_library.resolve())).format_wide
+    library_path = options.formatter_library or options.integer_text_library
+    if library_path:
+        implementation = ctypes.CDLL(str(library_path.resolve())).format_wide
         implementation.argtypes = format_wide.argtypes
         implementation.restype = format_wide.restype
 
@@ -50,13 +53,13 @@ def main():
         result = format_wide(buffer, count, pattern, slots)
         if buffer[count] != sentinel:
             raise RuntimeError(f"MSVCRT wrote outside the declared buffer for {pattern!r}")
-        if implementation and not any(isinstance(v, float) for v in values):
+        if implementation and (options.formatter_library or not any(isinstance(v, float) for v in values)):
             actual = (ctypes.c_uint16 * (count + 1))(*([sentinel] * (count + 1)))
             actual_result = implementation(actual, count, pattern, slots)
             if actual_result != result or bytes(actual) != bytes(buffer):
                 raise RuntimeError(f"{pattern!r} count={count} values={values!r}: "
-                                   f"expected {result}, {bytes(buffer).hex()}, "
-                                   f"got {actual_result}, {bytes(actual).hex()}")
+                                   f"expected {result}, {bytes(buffer)[:100].hex()}, "
+                                   f"got {actual_result}, {bytes(actual)[:100].hex()}")
         return {
             "format": pattern, "count": count,
             "values": [{"bytes_hex": v.hex()} if isinstance(v, bytes) else v for v in values],
@@ -72,6 +75,13 @@ def main():
         cases.append(observe("%+*.*I64d/%#I64X", rng.randrange(48), rng.randrange(-18, 19),
                              rng.randrange(-1, 21), rng.randrange(-(1 << 63), 1 << 63),
                              rng.getrandbits(64)))
+    if options.formatter_library:
+        for value in (0.0, -0.0, 0.1, 2.5, 9.5, 1.96875, 5e-324, 1.7976931348623157e308):
+            for pattern in ("% .0f", "%+020.4e", "%#.12G", "%.17g", "%.25f", "%.13a", "%.0a"):
+                cases.append(observe(pattern, 384, value))
+        for _ in range(32):
+            value = struct.unpack("<d", struct.pack("<Q", rng.getrandbits(64)))[0]
+            cases.append(observe("%.*g", rng.randrange(48), rng.randrange(1, 18), value))
     print(json.dumps({"runtime_sha256": hashlib.sha256(library.read_bytes()).hexdigest(),
                       "seed": 1413, "sentinel": sentinel, "cases": cases}, indent=2))
 

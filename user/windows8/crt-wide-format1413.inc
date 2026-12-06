@@ -57,6 +57,8 @@ static void crt_wide_number1413(crt_wide_sink1413 *sink,uint64_t number,
  if(flags&wf_left)crt_wide_pad1413(sink,' ',spaces);
 }
 
+#include "crt-wide-float1413.inc"
+
 static int MS f__vsnwprintf(WCHAR *buffer,size_t capacity,const WCHAR *format,
                           const uint64_t *args)
 {
@@ -106,6 +108,11 @@ static int MS f__vsnwprintf(WCHAR *buffer,size_t capacity,const WCHAR *format,
   conversion=*format;
   if(!conversion)goto unsupported;
   ++format;
+  if(conversion=='f'||conversion=='e'||conversion=='E'||conversion=='g'||
+     conversion=='G'||conversion=='a'||conversion=='A'){
+   crt_wide_float1413(&sink,*args++,conversion,flags,width,precision);
+   continue;
+  }
   if(conversion=='c'||conversion=='C'||conversion=='s'||conversion=='S'){
    int wide=charset?charset>0:conversion=='c'||conversion=='s';
    uint64_t value=*args++;
