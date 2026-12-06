@@ -538,3 +538,25 @@ ntoskrnl.exe!IoGetDevicePropertyData. No USB transfer is yet evidenced.
 
 [Native device reference result and WinUSB refusal](../../evidence/audit/stage13wdmref/wdm-device-references-winusb.json)
 [Retained reference failure diagnostic](../../evidence/audit/stage13wdmref/retained-reference-diagnostic.txt)
+
+### WinUSB device-property dependency
+
+`pe8_driver_control1413` constructs a request-local device object in
+`user/windows8/loader141.inc`. The loader receives an installed driver path
+and a buffered control request. There is no physical USB device associated
+with that object. The xHCI driver reads a device descriptor in
+`kernel/usb/xhci.c` during enumeration and reuses the transfer buffer for the
+configuration descriptor. The current path therefore cannot supply an
+authoritative Windows device property for that object.
+
+The next dependency is associating an admitted private driver session with
+an explicitly selected native USB interface and its live device generation.
+Verify that association against two interfaces and that the old association
+fails after unplug and reattach. A fixture should then compare properties
+read through the associated object to the enumerated device, exercise size
+queries, and reject unknown keys and stale objects. Keep the original WinUSB
+binary comparison as a separate test. Resolving the property import alone
+does not establish the owned transfer, cancellation or stale-generation
+behavior required by the milestone.
+
+[WDK device-property query contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetdevicepropertydata)
