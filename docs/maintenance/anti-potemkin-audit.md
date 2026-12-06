@@ -5580,3 +5580,35 @@ path, partial original Bubbles execution. Full audit signoff remains
 [Compact installation](../../evidence/audit/stage13d3dsamp/compact.json)
 [Exact-byte generated mip pixel comparison](../../evidence/audit/stage13d3dsamp/original-windows-d3d9-sample-startup.json)
 [Original viewport trace and captures](../../evidence/audit/stage13d3dsamp/original-Bubbles-observation-args-window.json)
+
+### Round 213 — viewport transformation and clipping
+
+Source d952908c2d528522bebe7a293f0d56f7f2a3c55c. Compact
+installation and disk-only boots passed. Build the Windows SDK fixture
+with D3D9_VIEWPORT_PROBE. The same binary on Windows and Engacer reads
+three independent render-target samples: transformed foreground
+inside the viewport, cleared background inside the viewport, and
+the preserved prior color outside. It restores the default viewport
+and runs the original two frame checks.
+
+The original screen saver no longer calls an unavailable viewport
+method. Its central crop is flat black except for 99 pixels at the
+cursor. The trace reports no further unavailable device vtable
+methods, but it does not trace every invalid parameter return. Black
+pixels still leave original animation unverified.
+
+Windows accepted and retained a viewport extending beyond the target
+in two separate diagnostic runs. This differs from the documented
+invalid-viewport behavior for impossible geometry. The initial Engacer
+implementation rejected any extension. Commit ad1e6f96 allows bounded
+extension and clips the writes to the render target. The padded edge
+probe passed on Windows and its native comparison is pending.
+
+Classification: genuine viewport output in the measured software
+profile, partial original Bubbles execution. Full audit signoff
+remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dview/compact.json)
+[Exact-byte viewport comparison](../../evidence/audit/stage13d3dview/original-windows-d3d9-viewport-startup.json)
+[Original screen saver trace and captures](../../evidence/audit/stage13d3dview/original-Bubbles-observation-args-window.json)
+[Direct3D 9 viewport reference](https://learn.microsoft.com/en-us/windows/desktop/direct3d9/viewports-and-clipping)
