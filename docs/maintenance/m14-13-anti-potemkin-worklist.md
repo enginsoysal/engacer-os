@@ -633,3 +633,30 @@ byte for byte in the Windows workspace. This finding is closed at the
 input observer boundary.
 
 [Input rerun control](../../evidence/audit/stage13pelog/stale-receipt-control.json)
+
+### Kernel USB interface identity session
+
+Commit 16f9a67b opens a read-only session for an explicitly selected
+live USB input interface. It checks the current app installation, the
+Raw Input handle's process, slot and USB generation, then returns a
+separate session token. Queries revalidate the USB generation. Closing
+the session or replacing it after detach prevents reuse of the old
+token. The kernel returns the actual vendor, product, device revision,
+interface number and HID boot protocol observed at enumeration.
+
+The clean stage13usbif ISO installed in QEMU and booted twice without
+installation media. The command
+`py -3.10 -O tests/m14/keyboard1413_native.py --image-revision stage13usbif --source-commit 16f9a67b0e7e42ab24b96808fb59c3d2187be7c6 --isolation --hotplug --motion 7 -3 --usb-interface --require-neutral-pe-log`
+checked both HID protocols and compared descriptor values to the QEMU
+device definitions. It rejected foreign tokens, short output and a
+second live bind. It also checked that detach invalidated the session,
+reconnect kept the old tokens invalid and a fresh session queried the
+replacement. The probe completed ordinary input operations with zero
+retained app pages. The Windows driver loader still has to attach the
+kernel-backed session to a real device object and implement the typed
+property call and USB transfer path.
+
+[QEMU USB HID descriptors](https://github.com/qemu/qemu/blob/master/hw/usb/dev-hid.c)
+[Clean installation and boots](../../evidence/audit/stage13usbif/compact.json)
+[Native probe report](../../evidence/audit/stage13usbif/usb-interface-hotplug.json)
+[Guest descriptor and generation observations](../../evidence/audit/stage13usbif/caller-output.txt)
