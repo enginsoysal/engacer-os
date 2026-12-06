@@ -5988,3 +5988,26 @@ exclusive device classes remain unverified. Full audit signoff
 remains 0 of 8 areas.
 
 [Two-owner audio retest](../../evidence/audit/stage13d3dalpha/private-services-audio-contention.json)
+
+### Round 230 - In-flight USB removal on the current audit image
+
+Run python -O tests/m14/usb_transfer_detach1413_native.py
+--image-revision stage13d3dalpha, then repeat with --uas. Both
+installed QEMU runs passed on build ae85b3529db395a9dd30811ca008e219
+and ISO SHA-256
+849ad9a308c08dd9df6658516e75fc40c0d60a5aeabfbde3e83f1a99a2a95ab0.
+Each run removed a throttled xHCI storage device while a transfer was
+in flight. BOT returned seven DMA pages and UAS returned eight.
+Both runs left the two backing images byte-identical and imported
+3,072 independently randomized bytes from the replacement. The
+readback matched after a disk-only restart.
+
+| Transport | Replacement file SHA-256 | Observed disconnect |
+| --- | --- | --- |
+| BOT | ebd256fdb32f001fbfb5acb9aae2b36167855a6c504d0c2d5ed63b8db096ca23 | 109 ms |
+| UAS | 8c15af6f5bd39509813c1572b27310baf042993147ea7cbc646394b19910fedf | 172 ms |
+
+Classification: genuine native xHCI storage removal and recovery
+on the two tested virtual transports. The measurements are individual
+host-observed timings. Physical USB and original WinUSB remain open.
+Full audit signoff remains 0 of 8 areas.
