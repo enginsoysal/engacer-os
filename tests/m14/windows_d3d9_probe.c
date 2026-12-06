@@ -37,18 +37,41 @@ static void check_texture_upload(IDirect3DDevice9 *device)
           IDirect3DTexture9_GetLevelDesc(destination, 0, &desc) == D3D_OK &&
           desc.Width == 8 && desc.Height == 4 && desc.Format == D3DFMT_A8R8G8B8, 92);
     D3DLOCKED_RECT lock;
+#ifdef D3D9_TEXTURE_SURFACE_PROBE
+    IDirect3DSurface9 *source_surface = 0, *dest_surface = 0;
+    check(IDirect3DTexture9_GetSurfaceLevel(staging, 0, &source_surface) == D3D_OK &&
+          IDirect3DTexture9_GetSurfaceLevel(destination, 0, &dest_surface) == D3D_OK, 97);
+    check(IDirect3DSurface9_LockRect(source_surface, &lock, 0, 0) == D3D_OK &&
+          lock.Pitch >= 8 * 4, 93);
+#else
     check(IDirect3DTexture9_LockRect(staging, 0, &lock, 0, 0) == D3D_OK &&
           lock.Pitch >= 8 * 4, 93);
+#endif
     for (unsigned y = 0; y < 4; ++y) {
         DWORD *row = (DWORD *)((BYTE *)lock.pBits + y * lock.Pitch);
         for (unsigned x = 0; x < 8; ++x) row[x] = 0xff000000u | ((x + 8 * y) * 0x010203u);
     }
+#ifdef D3D9_TEXTURE_SURFACE_PROBE
+    check(IDirect3DSurface9_UnlockRect(source_surface) == D3D_OK, 94);
+    check(IDirect3DTexture9_LockRect(staging, 0, &lock, 0, D3DLOCK_READONLY) == D3D_OK &&
+          ((const DWORD *)lock.pBits)[3] == 0xff030609u, 98);
+    check(IDirect3DTexture9_UnlockRect(staging, 0) == D3D_OK, 99);
+    check(IDirect3DDevice9_UpdateSurface(device, source_surface, 0, dest_surface, 0)
+          == D3D_OK, 100);
+    IDirect3DTexture9_Release(staging);
+    check(IDirect3DSurface9_LockRect(source_surface, &lock, 0, D3DLOCK_READONLY) == D3D_OK &&
+          ((const DWORD *)lock.pBits)[3] == 0xff030609u, 101);
+    check(IDirect3DSurface9_UnlockRect(source_surface) == D3D_OK, 102);
+    IDirect3DSurface9_Release(source_surface);
+    IDirect3DSurface9_Release(dest_surface);
+#else
     check(IDirect3DTexture9_UnlockRect(staging, 0) == D3D_OK, 94);
     check(IDirect3DDevice9_UpdateTexture(device, (IDirect3DBaseTexture9 *)staging,
                     (IDirect3DBaseTexture9 *)destination) == D3D_OK, 95);
+    IDirect3DTexture9_Release(staging);
+#endif
     check(IDirect3DTexture9_GetAutoGenFilterType(destination) == D3DTEXF_LINEAR, 96);
     IDirect3DTexture9_GenerateMipSubLevels(destination);
-    IDirect3DTexture9_Release(staging);
     IDirect3DTexture9_Release(destination);
 }
 #endif

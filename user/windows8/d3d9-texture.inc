@@ -14,6 +14,7 @@ struct d3d9_texture {
  uint32_t *pixels;
  unsigned format,pool,usage,levels,filter;
  d3d9_mip_level mip[D3D9_MAX_MIP_LEVELS];
+ d3d9_surface surface[D3D9_MAX_MIP_LEVELS];
 };
 
 static void d3d9_texture_destroy(d3d9_texture *texture)
@@ -54,6 +55,13 @@ static int MS d3d9_create_texture(d3d9_device *device,unsigned width,unsigned he
  texture->levels=count;
  texture->filter=2;
  memcpy(texture->mip,mip,count*sizeof(*mip));
+ unsigned exposed=usage?1:count;
+ for(unsigned i=0;i<exposed;++i)
+  texture->surface[i]=(d3d9_surface){
+   .object={d3d9_surface_methods,0},.device=device,.texture=texture,.level=i,
+   .pixels=texture->pixels+mip[i].offset,.width=mip[i].width,.height=mip[i].height,
+   .format=format,.pool=pool,.usage=usage
+  };
  d3d9_addref(&device->object);
  *out=texture;
  return 0;
@@ -97,6 +105,15 @@ static int MS d3d9_texture_desc(d3d9_texture *texture,unsigned level,d3d9_desc *
     sys8(W8_SYS_ACCESS,(uintptr_t)desc,sizeof(*desc),2,0,0))return D3D9_INVALID;
  const d3d9_mip_level *mip=&texture->mip[level];
  *desc=(d3d9_desc){texture->format,1,texture->usage,texture->pool,0,0,mip->width,mip->height};
+ return 0;
+}
+static int MS d3d9_texture_surface(d3d9_texture *texture,unsigned level,d3d9_surface **out)
+{
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return D3D9_INVALID;
+ *out=0;
+ if(!d3d9_same_thread(texture->device)||level>=d3d9_texture_levels(texture))return D3D9_INVALID;
+ *out=&texture->surface[level];
+ d3d9_surface_addref(*out);
  return 0;
 }
 
@@ -143,5 +160,39 @@ static int MS d3d9_update_texture(d3d9_device *device,d3d9_texture *from,d3d9_te
   memcpy(to->pixels+b->offset,from->pixels+a->offset,(size_t)a->width*a->height*4);
  }
  d3d9_texture_generate(to);
+ return 0;
+}
+
+typedef struct {int32_t x,y;} d3d9_point;
+static int MS d3d9_update_surface(d3d9_device *device,d3d9_surface *from,const win_rect144 *region,
+                                 d3d9_surface *to,const d3d9_point *destination)
+{
+ if(!d3d9_same_thread(device)||!from||!to||
+    from->object.vtable!=d3d9_surface_methods||to->object.vtable!=d3d9_surface_methods||
+    from->device!=device||to->device!=device||from->pool!=2||to->pool!=0||
+    from->format!=to->format||
+    (from->texture?from->texture->mip[from->level].locked:from->locked))
+  return D3D9_INVALID;
+ win_rect144 rect={0,0,(int)from->width,(int)from->height};
+ d3d9_point point={0};
+ if(region){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)region,sizeof(rect),1,0,0))return D3D9_INVALID;
+  rect=*region;
+ }
+ if(destination){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)destination,sizeof(point),1,0,0))return D3D9_INVALID;
+  point=*destination;
+ }
+ if(rect.left<0||rect.top<0||rect.right<=rect.left||rect.bottom<=rect.top||
+    (unsigned)rect.right>from->width||(unsigned)rect.bottom>from->height||
+    point.x<0||point.y<0)return D3D9_INVALID;
+ unsigned width=(unsigned)(rect.right-rect.left),height=(unsigned)(rect.bottom-rect.top);
+ if((unsigned)point.x+width>to->width||(unsigned)point.y+height>to->height)return D3D9_INVALID;
+ for(unsigned row=0;row<height;++row){
+  const uint32_t *src=from->pixels+((unsigned)rect.top+row)*from->width+(unsigned)rect.left;
+  uint32_t *dst=to->pixels+((unsigned)point.y+row)*to->width+(unsigned)point.x;
+  memcpy(dst,src,width*4);
+ }
+ if(to->texture&&to->level==0)d3d9_texture_generate(to->texture);
  return 0;
 }

@@ -20,8 +20,9 @@ typedef struct d3d9_texture d3d9_texture;
 typedef struct {
  d3d9_object object;
  d3d9_device *device;
+ d3d9_texture *texture;
  uint32_t *pixels;
- unsigned width,height,format,pool,locked,usage;
+ unsigned width,height,format,pool,locked,usage,level;
 } d3d9_surface;
 struct d3d9_device {
  d3d9_object object;
@@ -69,6 +70,8 @@ _Static_assert(sizeof(d3d9_caps)==304 && offsetof(d3d9_caps,simultaneous_targets
 static const void *const d3d9_api_methods[17],*const d3d9_device_methods[119],
                   *const d3d9_surface_methods[17],*const d3d9_texture_methods[22];
 static void d3d9_texture_destroy(d3d9_texture *texture);
+static int MS d3d9_texture_lock(d3d9_texture *,unsigned,d3d9_locked *,const win_rect144 *,unsigned);
+static int MS d3d9_texture_unlock(d3d9_texture *,unsigned);
 static const uint8_t d3d9_iunknown[16]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
 static const uint8_t d3d9_iapi[16]={0xca,0xcb,0xbd,0x81,0xd4,0x64,0x6d,0x42,0xae,0x8d,0xad,1,0x47,0xf4,0x27,0x5c};
 static const uint8_t d3d9_idevice[16]={0x96,0x3b,0x22,0xd0,0x7a,0xbf,0xfd,0x43,0x92,0xbd,0xa4,0x3b,0x0d,0x82,0xb9,0xeb};
@@ -109,6 +112,10 @@ static unsigned MS d3d9_release(d3d9_object *object)
  }else if(object->vtable==d3d9_surface_methods){
   d3d9_surface *surface=(d3d9_surface *)object;
   d3d9_device *device=surface->device;
+  if(surface->texture){
+   d3d9_release((d3d9_object *)surface->texture);
+   return 0;
+  }
   if(surface==&device->target){
    d3d9_release(&device->object);
    return 0;
@@ -123,7 +130,10 @@ static unsigned MS d3d9_release(d3d9_object *object)
 static unsigned MS d3d9_surface_addref(d3d9_surface *surface)
 {
  unsigned refs=d3d9_addref(&surface->object);
- if(refs==1&&surface==&surface->device->target)d3d9_addref(&surface->device->object);
+ if(refs==1){
+  if(surface->texture)d3d9_addref((d3d9_object *)surface->texture);
+  else if(surface==&surface->device->target)d3d9_addref(&surface->device->object);
+ }
  return refs;
 }
 
@@ -516,13 +526,14 @@ static int MS d3d9_create_offscreen(d3d9_device *device,unsigned width,unsigned 
 static int MS d3d9_read_target(d3d9_device *device,d3d9_surface *from,d3d9_surface *to)
 {
  if(!d3d9_same_thread(device)||from!=&device->target||!to||to->object.vtable!=d3d9_surface_methods||
-    to->device!=device||to->pool!=2||to->locked||from->width!=to->width||
+    to->device!=device||to->pool!=2||to->texture||to->locked||from->width!=to->width||
     from->height!=to->height||from->format!=to->format)return D3D9_INVALID;
  memcpy(to->pixels,from->pixels,(size_t)from->width*from->height*4);
  return 0;
 }
 static int MS d3d9_lock_surface(d3d9_surface *surface,d3d9_locked *out,const win_rect144 *in,unsigned flags)
 {
+ if(surface->texture)return d3d9_texture_lock(surface->texture,surface->level,out,in,flags);
  if(!d3d9_same_thread(surface->device)||surface->pool!=2||!out||surface->locked||(flags&~0x810u))
   return D3D9_INVALID;
  unsigned x=0,y=0;
@@ -538,6 +549,7 @@ static int MS d3d9_lock_surface(d3d9_surface *surface,d3d9_locked *out,const win
 }
 static int MS d3d9_unlock_surface(d3d9_surface *surface)
 {
+ if(surface->texture)return d3d9_texture_unlock(surface->texture,surface->level);
  if(!d3d9_same_thread(surface->device)||!surface->locked)return D3D9_INVALID;
  surface->locked=0;
  return 0;
@@ -549,6 +561,14 @@ static int MS d3d9_surface_desc(d3d9_surface *surface,d3d9_desc *desc)
  return 0;
 }
 static unsigned MS d3d9_surface_type(d3d9_surface *surface){(void)surface;return 1;}
+static int MS d3d9_surface_container(d3d9_surface *surface,const void *iid,void **out)
+{
+ if(!iid||!out||sys8(W8_SYS_ACCESS,(uintptr_t)iid,16,1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return D3D9_INVALID;
+ *out=0;
+ if(!surface->texture)return D3D9_NO_INTERFACE;
+ return d3d9_query((d3d9_object *)surface->texture,iid,out);
+}
 static int MS d3d9_surface_device(d3d9_surface *surface,d3d9_device **out)
 {
  if(!out)return D3D9_INVALID;
@@ -602,7 +622,7 @@ static const void *const d3d9_device_methods[119]={
  [8]=d3d9_device_display_mode,
  [11]=d3d9_unsupported_void,[12]=d3d9_no_memory_query,[15]=d3d9_one_chain,
  [17]=d3d9_present,[18]=d3d9_get_backbuffer,[21]=d3d9_unsupported_void,[22]=d3d9_unsupported_void,
- [23]=d3d9_create_texture,[31]=d3d9_update_texture,
+ [23]=d3d9_create_texture,[30]=d3d9_update_surface,[31]=d3d9_update_texture,
  [32]=d3d9_read_target,[36]=d3d9_create_offscreen,[38]=d3d9_get_target,
  [41]=d3d9_scene_begin,[42]=d3d9_scene_end,[43]=d3d9_clear,[44]=d3d9_set_transform,
  [45]=d3d9_get_transform,[57]=d3d9_set_state,
@@ -612,7 +632,7 @@ static const void *const d3d9_device_methods[119]={
 static const void *const d3d9_surface_methods[17]={
  [0 ... 16]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_surface_addref,[2]=d3d9_release,
  [3]=d3d9_surface_device,[7]=d3d9_no_memory_query,[8]=d3d9_no_memory_query,
- [9]=d3d9_surface_preload,[10]=d3d9_surface_type,[12]=d3d9_surface_desc,
+ [9]=d3d9_surface_preload,[10]=d3d9_surface_type,[11]=d3d9_surface_container,[12]=d3d9_surface_desc,
  [13]=d3d9_lock_surface,[14]=d3d9_unlock_surface
 };
 static const void *const d3d9_texture_methods[22]={
@@ -621,7 +641,7 @@ static const void *const d3d9_texture_methods[22]={
  [9]=d3d9_unsupported_void,[10]=d3d9_texture_type,[11]=d3d9_no_memory_query,
  [12]=d3d9_no_memory_query,[13]=d3d9_texture_levels,[14]=d3d9_texture_set_filter,
  [15]=d3d9_texture_filter,[16]=d3d9_texture_generate,[17]=d3d9_texture_desc,
- [19]=d3d9_texture_lock,[20]=d3d9_texture_unlock
+ [18]=d3d9_texture_surface,[19]=d3d9_texture_lock,[20]=d3d9_texture_unlock
 };
 #pragma clang diagnostic pop
 
