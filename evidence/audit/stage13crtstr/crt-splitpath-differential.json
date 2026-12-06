@@ -1,0 +1,10 @@
+{
+  "seed": 1413248,
+  "cases": 1600,
+  "return_counts": {
+    "22": 299,
+    "0": 1039,
+    "34": 262
+  },
+  "scope": "Production _splitpath_s vs Windows msvcrt in the default single-byte CRT locale; compares components, errno and guard bytes"
+}

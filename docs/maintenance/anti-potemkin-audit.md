@@ -6427,3 +6427,24 @@ unverified. Full audit signoff remains 0 of 8 areas.
 [Old-image negative control](../../evidence/audit/stage13cursor/crt-secure-strings-negative.json)
 [Native ABI comparison](../../evidence/audit/stage13crtstr/crt-secure-strings-positive.json)
 [Original findstr retest](../../evidence/audit/stage13crtstr/findstr-import-retest.json)
+
+### Round 248 - Generic narrow CRT path splitting
+
+The next unresolved findstr import, msvcrt.dll!_splitpath_s, now
+parses drive, directory, base filename and extension in the
+runtime's single-byte locale. It validates optional output buffer
+pairs and capacities before copying any component. On invalid
+arguments or short buffers it clears supplied nonempty destinations
+and reports CRT errno.
+
+A host differential compiled the production implementation and
+matched Windows msvcrt.dll on all 1,600 cases, with seed 1413248.
+Cases included drive-relative, UNC, slash and backslash separators,
+empty components, dot files, absent outputs and undersized buffers.
+The comparison checked error codes, errno, resulting strings and
+bytes beyond capacity. The M14 API unit passed its freestanding
+x64 syntax check. Multibyte locale behavior and native ABI execution
+for this export are still unverified. Full audit signoff remains 0
+of 8 areas.
+
+[Windows path split differential](../../evidence/audit/stage13crtstr/crt-splitpath-differential.json)
