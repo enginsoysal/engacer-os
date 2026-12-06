@@ -9,6 +9,14 @@ typedef struct { unsigned x,y,width,height; } d3d9_raster_clip;
 typedef uint32_t (*d3d9_fragment)(const void *,const d3d9_screen_vertex *,
                                   const d3d9_screen_vertex *,const d3d9_screen_vertex *,
                                   int64_t,int64_t,int64_t,uint32_t);
+typedef struct {
+ const d3d9_raster_clip *clip;
+ d3d9_fragment fragment;
+ const void *context;
+ uint16_t *depth;
+ unsigned cull,depth_compare,depth_write;
+ unsigned alpha_compare,alpha_ref,source_blend,dest_blend,blend_op,opaque;
+} d3d9_raster_state;
 
 #define D3D9_RASTER_COORDBOUND (32768*256)
 
@@ -71,12 +79,51 @@ static inline int d3d9_depth_pass(unsigned comparison,uint16_t value,uint16_t pr
     }
 }
 
+static inline unsigned d3d9_blend_factor(unsigned factor,unsigned source,unsigned dest,
+                                        unsigned source_alpha,unsigned dest_alpha)
+{
+ switch(factor){
+ case 1:return 0;
+ case 2:return 255;
+ case 3:return source;
+ case 4:return 255-source;
+ case 5:return source_alpha;
+ case 6:return 255-source_alpha;
+ case 7:return dest_alpha;
+ case 8:return 255-dest_alpha;
+ case 9:return dest;
+ case 10:return 255-dest;
+ default:return 0;
+ }
+}
+
+static inline uint32_t d3d9_blend_pixel(const d3d9_raster_state *state,uint32_t source,uint32_t dest)
+{
+ uint32_t out=0;
+ for(unsigned shift=0;shift<32;shift+=8){
+  unsigned s=(source>>shift)&255,d=(dest>>shift)&255;
+  unsigned a=s*d3d9_blend_factor(state->source_blend,s,d,source>>24,dest>>24);
+  unsigned b=d*d3d9_blend_factor(state->dest_blend,s,d,source>>24,dest>>24);
+  int scaled;
+  switch(state->blend_op){
+  case 2:scaled=(int)a-(int)b;break;
+  case 3:scaled=(int)b-(int)a;break;
+  case 4:scaled=(int)(s<d?s:d)*255;break;
+  case 5:scaled=(int)(s>d?s:d)*255;break;
+  default:scaled=(int)(a+b);break;
+  }
+  unsigned value=scaled<0?0:scaled>=65025?255:(unsigned)(scaled+127)/255;
+  out|=value<<shift;
+ }
+ return out;
+}
+
 static inline int d3d9_triangle(uint32_t *pixels,unsigned width,unsigned height,
                                d3d9_screen_vertex a,d3d9_screen_vertex b,d3d9_screen_vertex c,
-                               unsigned cull,uint16_t *depth,unsigned comparison,unsigned depth_write,
-                               d3d9_fragment fragment,const void *context,
-                               const d3d9_raster_clip *clip)
+                               const d3d9_raster_state *state)
 {
+    unsigned cull=state->cull;
+    const d3d9_raster_clip *clip=state->clip;
     if (!pixels || !width || !height || width>32768u || height>32768u ||
         cull<1 || cull>3) return 0;
     const d3d9_screen_vertex vertices[]={a,b,c};
@@ -111,16 +158,21 @@ static inline int d3d9_triangle(uint32_t *pixels,unsigned width,unsigned height,
         uint32_t *row=pixels+(uint32_t)y*width;
         for (int32_t x=left;x<=right;++x) {
             if (w0>=threshold0 && w1>=threshold1 && w2>=threshold2) {
-                if (depth) {
+                uint16_t *stored=0,value=0;
+                if (state->depth) {
                     /* The maximum twice-area is 2^48 within the coordinate bound. */
                     uint64_t weighted=(uint64_t)w0*a.depth+(uint64_t)w1*b.depth+(uint64_t)w2*c.depth;
-                    uint16_t value=(uint16_t)((weighted+(uint64_t)area/2)/(uint64_t)area);
-                    uint16_t *stored=depth+(uint32_t)y*width+x;
-                    if(!d3d9_depth_pass(comparison,value,*stored))goto next_pixel;
-                    if(depth_write)*stored=value;
+                    value=(uint16_t)((weighted+(uint64_t)area/2)/(uint64_t)area);
+                    stored=state->depth+(uint32_t)y*width+x;
+                    if(!d3d9_depth_pass(state->depth_compare,value,*stored))goto next_pixel;
                 }
                 uint32_t color=d3d9_color(a,b,c,w0,w1,w2,area);
-                row[x]=fragment?fragment(context,&a,&b,&c,w0,w1,w2,color):color;
+                if(state->fragment)color=state->fragment(state->context,&a,&b,&c,w0,w1,w2,color);
+                if(state->alpha_compare&&!d3d9_depth_pass(state->alpha_compare,color>>24,state->alpha_ref))
+                    goto next_pixel;
+                if(stored&&state->depth_write)*stored=value;
+                if(state->blend_op)color=d3d9_blend_pixel(state,color,row[x]);
+                row[x]=state->opaque?color|0xff000000u:color;
             }
 next_pixel:
             w0+=(int64_t)(b.y-c.y)*256;

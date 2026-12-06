@@ -138,7 +138,7 @@ static __attribute__((target("sse2"))) uint32_t d3d9_texture_fragment(const void
   mixed|=d3d9_stage_component(stage[0],stage[1]==2?source:diffuse,
                               stage[2]==2?source:diffuse,diffuse)<<shift;
  }
- return s->device->target.format==D3D9_XRGB?mixed|0xff000000u:mixed;
+ return mixed;
 }
 
 static __attribute__((target("sse2"))) double d3d9_abs_double(double value)
@@ -179,9 +179,5 @@ static __attribute__((target("sse2"))) int d3d9_draw_textured(d3d9_device *devic
  if(level>=texture->levels)level=texture->levels-1;
  const d3d9_mip_level *mip=&texture->mip[level];
  d3d9_sampler_draw draw={device,texture->pixels+mip->offset,mip->width,mip->height,filter==2};
- d3d9_surface *target=&device->target;
- return d3d9_triangle(target->pixels,target->width,target->height,v[0],v[1],v[2],
-                      device->cull,device->depth_enabled?device->depth:0,
-                      device->depth_compare,device->depth_write,d3d9_texture_fragment,&draw,
-                      &device->viewport.rectangle);
+ return d3d9_rasterize(device,v[0],v[1],v[2],d3d9_texture_fragment,&draw);
 }

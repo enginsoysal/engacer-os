@@ -177,6 +177,38 @@ void entry(void)
     check(IDirect3DDevice9_GetRenderTargetData(device, target, wrong_size) == D3DERR_INVALIDCALL, 48);
     IDirect3DSurface9_Release(wrong_size);
 
+#ifdef D3D9_ALPHA_PROBE
+    screen_vertex alpha_quad[] = {
+        {6, 6, 0.5f, 1, 0x80ff0000}, {30, 6, 0.5f, 1, 0x80ff0000},
+        {6, 30, 0.5f, 1, 0x80ff0000},
+    };
+    check(IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHABLENDENABLE, TRUE) == D3D_OK &&
+          IDirect3DDevice9_SetRenderState(device, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA) == D3D_OK &&
+          IDirect3DDevice9_SetRenderState(device, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA) == D3D_OK &&
+          IDirect3DDevice9_Clear(device, 0, 0, D3DCLEAR_TARGET, 0xff0000ff, 1, 0)
+              == D3D_OK, 124);
+    check(IDirect3DDevice9_BeginScene(device) == D3D_OK &&
+          IDirect3DDevice9_DrawPrimitiveUP(device, D3DPT_TRIANGLELIST, 1, alpha_quad,
+                                           sizeof(alpha_quad[0])) == D3D_OK, 125);
+    for (unsigned i=0; i<3; ++i) alpha_quad[i].x += 32;
+    check(IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE, TRUE) == D3D_OK &&
+          IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHAFUNC, D3DCMP_GREATER) == D3D_OK &&
+          IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHAREF, 128) == D3D_OK &&
+          IDirect3DDevice9_DrawPrimitiveUP(device, D3DPT_TRIANGLELIST, 1, alpha_quad,
+                                           sizeof(alpha_quad[0])) == D3D_OK &&
+          IDirect3DDevice9_EndScene(device) == D3D_OK, 126);
+    D3DLOCKED_RECT alpha_readback;
+    check(IDirect3DDevice9_GetRenderTargetData(device, target, readback) == D3D_OK &&
+          IDirect3DSurface9_LockRect(readback, &alpha_readback, 0, D3DLOCK_READONLY)
+          == D3D_OK, 127);
+    check(pixel(&alpha_readback, 12, 12) == 0x0080007f &&
+          pixel(&alpha_readback, 44, 12) == 0x000000ff &&
+          pixel(&alpha_readback, 61, 61) == 0x000000ff, 128);
+    check(IDirect3DSurface9_UnlockRect(readback) == D3D_OK &&
+          IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE, FALSE) == D3D_OK &&
+          IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHABLENDENABLE, FALSE) == D3D_OK, 129);
+#endif
+
 #ifdef D3D9_VIEWPORT_PROBE
     D3DVIEWPORT9 full, inset = {.X=16, .Y=16, .Width=16, .Height=16, .MinZ=0, .MaxZ=1};
     check(IDirect3DDevice9_GetViewport(device, &full) == D3D_OK &&

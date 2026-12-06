@@ -34,6 +34,7 @@ struct d3d9_device {
  uint16_t *depth;
  unsigned depth_enabled,depth_write,depth_compare;
  unsigned lighting;
+ unsigned alpha_test,alpha_compare,alpha_ref,alpha_blend,source_blend,dest_blend,blend_op;
  d3d9_viewport viewport;
  d3d9_texture *bound_texture;
  unsigned sampler[14],texture_stage[7];
@@ -252,6 +253,10 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  device->thread=tid142();device->cull=3;
  device->viewport=(d3d9_viewport){{0,0,width,height},0,0x3f800000u};
  device->lighting=1;
+ device->source_blend=2;
+ device->dest_blend=1;
+ device->blend_op=1;
+ device->alpha_compare=8;
  device->sampler[1]=device->sampler[2]=device->sampler[5]=device->sampler[6]=1;
  device->texture_stage[1]=4;
  device->texture_stage[2]=device->texture_stage[5]=2;
@@ -435,9 +440,16 @@ static int MS d3d9_set_state(d3d9_device *device,unsigned state,unsigned value)
  switch(state){
  case 7:if(value>1||(value&&!device->depth))return D3D9_INVALID;device->depth_enabled=value;break;
  case 14:if(value>1)return D3D9_INVALID;device->depth_write=value;break;
+ case 15:if(value>1)return D3D9_INVALID;device->alpha_test=value;break;
+ case 19:if(value<1||value>10)return D3D9_INVALID;device->source_blend=value;break;
+ case 20:if(value<1||value>10)return D3D9_INVALID;device->dest_blend=value;break;
  case 22:if(value<1||value>3)return D3D9_INVALID;device->cull=value;break;
  case 23:if(value<1||value>8)return D3D9_INVALID;device->depth_compare=value;break;
+ case 24:if(value>255)return D3D9_INVALID;device->alpha_ref=value;break;
+ case 25:if(value<1||value>8)return D3D9_INVALID;device->alpha_compare=value;break;
+ case 27:if(value>1)return D3D9_INVALID;device->alpha_blend=value;break;
  case 137:if(value>1)return D3D9_INVALID;device->lighting=value;break;
+ case 171:if(value<1||value>5)return D3D9_INVALID;device->blend_op=value;break;
  default:return D3D9_INVALID;
  }
  return 0;
@@ -448,9 +460,16 @@ static int MS d3d9_get_state(d3d9_device *device,unsigned state,unsigned *value)
  switch(state){
  case 7:*value=device->depth_enabled;break;
  case 14:*value=device->depth_write;break;
+ case 15:*value=device->alpha_test;break;
+ case 19:*value=device->source_blend;break;
+ case 20:*value=device->dest_blend;break;
  case 22:*value=device->cull;break;
  case 23:*value=device->depth_compare;break;
+ case 24:*value=device->alpha_ref;break;
+ case 25:*value=device->alpha_compare;break;
+ case 27:*value=device->alpha_blend;break;
  case 137:*value=device->lighting;break;
+ case 171:*value=device->blend_op;break;
  default:return D3D9_INVALID;
  }
  return 0;
@@ -489,6 +508,20 @@ static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *r
  return 0;
 }
 
+static int d3d9_rasterize(d3d9_device *device,d3d9_screen_vertex a,
+                          d3d9_screen_vertex b,d3d9_screen_vertex c,
+                          d3d9_fragment fragment,const void *context)
+{
+ const d3d9_surface *target=&device->target;
+ d3d9_raster_state state={.clip=&device->viewport.rectangle,.fragment=fragment,.context=context,
+  .cull=device->cull,.depth=device->depth_enabled?device->depth:0,
+  .depth_compare=device->depth_compare,.depth_write=device->depth_write,
+  .alpha_compare=device->alpha_test?device->alpha_compare:0,.alpha_ref=device->alpha_ref,
+  .blend_op=device->alpha_blend?device->blend_op:0,.source_blend=device->source_blend,
+  .dest_blend=device->dest_blend,.opaque=target->format==D3D9_XRGB};
+ return d3d9_triangle(target->pixels,target->width,target->height,a,b,c,&state);
+}
+
 #include "d3d9-transform.inc"
 
 static int d3d9_invalid_draw(const d3d9_device *device,unsigned primitive,unsigned stride,
@@ -525,7 +558,6 @@ static int MS __attribute__((target("sse2"))) d3d9_draw_up(d3d9_device *device,u
  unsigned vertex_count=primitive==4?count*3:count+2;
  if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,(uint64_t)(vertex_count-1)*stride+vertex_bytes,1,0,0))
   return d3d9_invalid_draw(device,primitive,stride,"DrawPrimitiveUP stream",caller);
- d3d9_surface *target=&device->target;
  for(unsigned i=0;i<count;++i){
   const uint8_t *corners[3];
   for(unsigned j=0;j<3;++j)corners[j]=stream+d3d9_triangle_vertex(primitive,i,j)*stride;
@@ -542,17 +574,13 @@ static int MS __attribute__((target("sse2"))) d3d9_draw_up(d3d9_device *device,u
       !d3d9_screen_coord(words[1],&vertices[j].y)||
       !d3d9_depth_value(words[2],&vertices[j].depth)||
       (words[3]&0x80000000u)||!words[3]||words[3]>=0x7f800000u)return D3D9_INVALID;
-   vertices[j].color=words[4]|(target->format==D3D9_XRGB?0xff000000u:0);
+   vertices[j].color=words[4];
   }
   if(textured&&device->bound_texture&&device->texture_stage[1]!=1){
    if(!d3d9_draw_textured(device,vertices,input))return D3D9_INVALID;
    continue;
   }
-  if(!d3d9_triangle(target->pixels,target->width,target->height,
-                    vertices[0],vertices[1],vertices[2],device->cull,
-                    device->depth_enabled?device->depth:0,
-                    device->depth_compare,device->depth_write,0,0,
-                    &device->viewport.rectangle))return D3D9_INVALID;
+  if(!d3d9_rasterize(device,vertices[0],vertices[1],vertices[2],0,0))return D3D9_INVALID;
  }
  return 0;
 }

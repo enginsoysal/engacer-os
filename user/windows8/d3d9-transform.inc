@@ -133,7 +133,6 @@ static __attribute__((target("sse2"))) int d3d9_draw_xyz(d3d9_device *device,
   count=d3d9_clip_plane(vertices[plane&1],count,vertices[1-(plane&1)],plane);
   if(count<3)return 1;
  }
- d3d9_surface *target=&device->target;
  d3d9_raster_clip vp=device->viewport.rectangle;
  float min_z,max_z;
  memcpy(&min_z,&device->viewport.min_z,4);
@@ -153,13 +152,9 @@ static __attribute__((target("sse2"))) int d3d9_draw_xyz(d3d9_device *device,
                       .depth=(uint16_t)(depth*UINT16_MAX+0.5)};
   for(unsigned j=0;j<4;++j)
    u.color|=(uint32_t)(v->color[j]+0.5)<<(8*j);
-  if(target->format==D3D9_XRGB)u.color|=0xff000000u;
   screen[used++]=u;
  }
  for(unsigned i=2;i<used;++i)
-  if(!d3d9_triangle(target->pixels,target->width,target->height,
-                    screen[0],screen[i-1],screen[i],device->cull,
-                    device->depth_enabled?device->depth:0,
-                    device->depth_compare,device->depth_write,0,0,&vp))return 0;
+  if(!d3d9_rasterize(device,screen[0],screen[i-1],screen[i],0,0))return 0;
  return 1;
 }
