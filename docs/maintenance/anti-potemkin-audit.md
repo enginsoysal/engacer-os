@@ -6867,3 +6867,28 @@ with probe binaries, and does not qualify the original applications
 as input callers. Full audit signoff remains 0 of 8 areas.
 
 [Two-AppId input lifecycle results](../../evidence/audit/stage13crtmode/keyboard-pair.json)
+
+### Round 267 - Independent unmodified Windows sort executable
+
+Partial implementation, medium severity for Windows compatibility.
+Unmodified Microsoft sort.exe sorted 137 generated records on Windows.
+Its full CRLF output matched the independently sorted byte sequence.
+On the clean stage13crtmode QEMU installation the same binary and
+input hashes were verified. The guest mapped the file and exited 1
+before calling the entry point, with 14 unresolved imports.
+The first was msvcrt.dll!_wcsncoll. No guest sorting is evidenced.
+
+Generate the input in Python 3.10 with random.Random(1413267).
+Sample 137 distinct integers from range(9000000) and format each as
+seven zero-padded decimal digits. Join with CRLF, including a final
+CRLF, and save as engacer-sort-seeded.txt. Compare the original
+Windows sort output to the same records independently sorted in
+ascending lexical order. In the exact-image guest observer use
+--observe-startup, --startup-exe, --startup-input and a startup
+argument of C:\Program Files\7-Zip\engacer-sort-seeded.txt.
+Resolve the missing contracts generically and repeat full-output
+and error-path comparisons before qualifying the application.
+Full audit signoff remains 0 of 8 areas.
+
+[Independent Windows output verification](../../evidence/audit/stage13crtmode/sort-windows-reference.json)
+[Guest startup and import diagnostics](../../evidence/audit/stage13crtmode/sort-guest-observation.json)
