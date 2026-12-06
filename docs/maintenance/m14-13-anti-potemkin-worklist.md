@@ -524,3 +524,17 @@ It must report the outstanding reference before unload and leave no
 passing result. QEMU results remain pending at this checkpoint.
 
 [Private device reference controls](../../evidence/audit/wdm-device-reference-host.json)
+
+The clean stage13wdmref ISO from 0e1c9e0a installed and booted
+twice. The normal WDM driver balanced both object references, observed
+the expected single-device topology, and completed its actual buffered
+request and cancellation regression with zero retained app pages.
+The negative fixture leaves one reference open on the same installed
+baseline. Its guest stopped with "Private WDM device still referenced
+before unload" and left no passing report. The SHA-256 of the untouched
+WinUSB binary matches the earlier runs. It now resolves the tested
+reference exports and stops before DriverEntry at
+ntoskrnl.exe!IoGetDevicePropertyData. No USB transfer is yet evidenced.
+
+[Native device reference result and WinUSB refusal](../../evidence/audit/stage13wdmref/wdm-device-references-winusb.json)
+[Retained reference failure diagnostic](../../evidence/audit/stage13wdmref/retained-reference-diagnostic.txt)
