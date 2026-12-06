@@ -3512,3 +3512,31 @@ M14 roadmap progress is 10 of 17 (59%).
 [Before-fix serial evidence](../../evidence/audit/stage13quiesce-irp-status-before.log)
 [Installed compact baseline](../../evidence/audit/stage13irp-compact.json)
 [After-fix WDM result](../../evidence/audit/stage13irp-wdm.json)
+
+### Round 144 - private driver pool backed by resident pages
+
+The supported zero-initialized, non-executable private pool profile
+uses resident pages mapped by the kernel for the owning process.
+ExAllocatePool2 rejects unsupported required flags, zero size or tag,
+requests above 64 KiB, and requests beyond 16 live slots. The matching
+ExFreePoolWithTag checks the base and tag before releasing mappings.
+Outstanding slots are released after workers and unload complete.
+The profile has no paged, executable or arbitrary kernel-address pool.
+
+The fixture fills all 16 slots, checks alignment and zero contents,
+checks quota failure and writes a sentinel before freeing and
+reallocating a slot. Each load intentionally leaves one allocation
+for teardown. Subsequent requests in the same process repeat the
+full quota check. Process teardown retained zero pages.
+
+Build 74db68dc as stage13pool, install and boot it twice with
+native1.py --stage 13 --image-revision stage13pool --profile compact,
+then run file_control1413_native.py --image-revision stage13pool
+--driver --dispatch-status-check --reference-driver winusb. QEMU
+passed. Classification: genuine resident allocation and cleanup
+within the supported driver runtime. Original WinUSB is still
+rejected before DriverEntry. M14 roadmap progress is 10 of 17 (59%).
+
+[Microsoft pool contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-exallocatepool2)
+[Installed compact baseline](../../evidence/audit/stage13pool-compact.json)
+[Private pool result](../../evidence/audit/stage13pool-wdm.json)
