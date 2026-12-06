@@ -290,6 +290,20 @@ static int32_t MS driver_event_wait1413(void *object,unsigned reason,int8_t mode
  return result==0||result==258?(int32_t)result:(int32_t)0xc0000008u;
 }
 
+static void MS driver_enter_critical_region1413(void){
+ if(sys8(W8_SYS_PROCESSES148,0,W8_PROCESS_CRITICAL_REGION1413,0,0,0))
+  fail8("Private driver critical region could not be entered.");
+}
+
+static void MS driver_leave_critical_region1413(void){
+ if(sys8(W8_SYS_PROCESSES148,1,W8_PROCESS_CRITICAL_REGION1413,0,0,0))
+  fail8("Unbalanced private driver critical region.");
+}
+
+static uint8_t MS driver_apcs_disabled1413(void){
+ return sys8(W8_SYS_PROCESSES148,2,W8_PROCESS_CRITICAL_REGION1413,0,0,0)==1;
+}
+
 static void driver_events_close1413(void){
  for(unsigned i=0;i<16;++i)
   if(driver_events1413[i].handle)
@@ -365,6 +379,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(case8(dll,"ntoskrnl.exe"))return 0;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
+ if(equal8(name,"KeEnterCriticalRegion"))return (void *)driver_enter_critical_region1413;
+ if(equal8(name,"KeLeaveCriticalRegion"))return (void *)driver_leave_critical_region1413;
+ if(equal8(name,"KeAreApcsDisabled"))return (void *)driver_apcs_disabled1413;
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;

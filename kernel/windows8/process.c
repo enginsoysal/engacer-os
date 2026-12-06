@@ -1936,8 +1936,9 @@ static int64_t dispatch8(trap_frame*f){
   if(b==25)return d||e?-87:process_service_stop1411(a,c);
   if(b==26)return a||c||d||e?-87:process_service_take_control1411();
   if(b==W8_PROCESS_CRITICAL_REGION1413){
-   if(a>1||c||d||e)return -87;
+   if(a>2||c||d||e)return -87;
    thread142 *thread=threads142+current142;
+   if(a==2)return thread->critical_region_depth!=0;
    int64_t result=critical_region1413(thread,(unsigned)a);
    if(!result&&a&&!thread->critical_region_depth)dispatch_kernel_apcs1413(thread);
    return result;

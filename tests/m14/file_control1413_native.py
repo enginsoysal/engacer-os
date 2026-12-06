@@ -18,6 +18,7 @@ mode.add_argument("--whp", action="store_true", help="Run the WHP partition test
 mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process ownership test")
 mode.add_argument("--driver", action="store_true", help="Run the app-private WDM ABI fixture")
 parser.add_argument("--dispatch-status-check", action="store_true")
+parser.add_argument("--critical-region", action="store_true", help="Verify WDM critical region imports in DriverEntry")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
 parser.add_argument("--reference-driver", choices=("hidclass", "winusb"), help="Check rejection of an unmodified local Windows driver")
 parser.add_argument("--reference-hid", dest="reference_driver", action="store_const", const="hidclass",
@@ -36,6 +37,8 @@ if args.wgl and not args.gpu:
     parser.error("--wgl requires --gpu")
 if args.whp_long and not args.whp:
     parser.error("--whp-long requires --whp")
+if args.critical_region and not args.driver:
+    parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
     parser.error("--reference-driver requires --driver")
 if args.console_fix and not args.driver:
@@ -159,6 +162,8 @@ def build_driver(out, unsupported=False):
         exports += "KeInitializeEvent\nKeSetEvent\nKeWaitForSingleObject\n"
     if revision == "stage13pool":
         exports += "ExAllocatePool2\nExFreePoolWithTag\n"
+    if args.critical_region:
+        exports += "KeEnterCriticalRegion\nKeLeaveCriticalRegion\nKeAreApcsDisabled\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
@@ -166,6 +171,8 @@ def build_driver(out, unsupported=False):
     defines = ["-DUNSUPPORTED_DRIVER_IMPORT1413"] if unsupported else []
     if revision == "stage13pool":
         defines.append("-DPOOL_FIXTURE1413")
+    if args.critical_region:
+        defines.append("-DCRITICAL_REGION_FIXTURE1413")
     if args.dispatch_status_check:
         defines.append("-DDISPATCH_STATUS_FIXTURE1413")
     if revision in ("stage13kevent", "stage13quiesce", "stage13irp", "stage13pool"):
@@ -455,6 +462,8 @@ def main():
             report["native_driver_pool_zero_fill_quota_and_cleanup_verified"] = True
         if args.dispatch_status_check:
             report["inconsistent_dispatch_and_completion_rejected"] = True
+        if args.critical_region:
+            report["driver_entry_verified_nested_critical_regions"] = True
         if wdm_base_revision == "stage13event":
             report["native_event_previous_state_verified"] = True
         if args.console_fix:
