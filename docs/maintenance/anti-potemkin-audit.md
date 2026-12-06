@@ -5279,3 +5279,39 @@ restoration and resource reclamation after normal release and exit.
 Retest the original executable after the independent full-frame test.
 
 Whole-audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+### Round 202 — first verified fullscreen software frame and desktop restore
+
+Source 5730603930b1807373a8c12fce06164d8d82f393, build
+96169f607e1c11de106ef12175214b57. Compact QEMU installation and
+two disk-only starts passed. The Windows SDK probe built with
+D3D9_VISIBLE_PROBE and D3D9_FULLSCREEN_PROBE drew two different frames
+and read back its render target before presenting. The guest process
+exited zero. No Windows host comparison was performed in this round.
+
+Run tests/m14/windows_d3d9_fullscreen_verify.py with the archived
+fullscreen observation JSON. The verifier reconstructs each expected
+1280×800 frame from the fixture geometry. On both captures, 1,023,901
+of 1,024,000 RGB pixels match and all 99 differences are confined to
+the same cursor box. The foreground triangle moved between frames.
+Three pixels in the taskbar region returned to the taskbar color after
+Release while the probe window was still alive. Changing the bottom-left
+pixel of a temporary capture and recomputing its hash failed the verifier.
+
+The original Bubbles /s passes the HAL fullscreen type check and
+now reaches five previously unreachable CheckDeviceFormat calls
+(IDirect3D9 slot 10, original return RVAs 0x10bff, 0x10d02, 0x10d78,
+0x10dea, 0x10e5c). Both of its captures are still identical.
+The tested fullscreen path is software, current-mode, 1280×800 and
+scale 2. Mode changes, larger backbuffers, lost-focus and process-exit
+tests, and original rendered output remain open.
+
+Classification: genuine fullscreen output and ordinary desktop restore
+in the checked profile, partial original application execution. Full
+audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dfull/compact.json)
+[Fullscreen probe and captures](../../evidence/audit/stage13d3dfull/original-windows-d3d9-fullscreen-observation.json)
+[Independent pixel comparison](../../evidence/audit/stage13d3dfull/pixels.json)
+[Rejected edge mutation](../../evidence/audit/stage13d3dfull/negative-edge.json)
+[Original Bubbles trace and captures](../../evidence/audit/stage13d3dfull/original-Bubbles-observation-args-window.json)
