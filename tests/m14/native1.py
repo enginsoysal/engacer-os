@@ -55,7 +55,9 @@ def main():
   if usb_hash!=meta['artifacts'][usb.name]['sha256']:
    raise AssertionError('Test USB bytes differ from the build manifest')
  resolution,ram,scale={'ordinary':((1920,1080),512,50011),'compact':((1280,800),128,50011),'1024':((1024,768),128,50011),'150':((1920,1200),512,50012),'4k':((3840,2160),1024,50013)}[args.profile]
- work=ui.q.new_work('m141-'+label+'-'+profile_label);disk=ui.q.sparse_disk(work/'owned.img',2*1024**3)
+ suite='m141-'+label+'-'+profile_label
+ if len(suite)>32:suite='m-'+label+'-'+profile_label
+ work=ui.q.new_work(suite);disk=ui.q.sparse_disk(work/'owned.img',2*1024**3)
  report=dict(passed=False,baseline=args.baseline,stage='M12.18 baseline' if args.baseline else f'M14.{args.stage}',build_id=meta['build_id'],iso_sha256=actual_hash,physical=list(resolution),configured_guest_mib=ram,owned_fixture=work.name,checks=[])
  try:
   if args.firmware=='bios':report['firmware']='bios'

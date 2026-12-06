@@ -3313,3 +3313,21 @@ compatibility. M14 roadmap progress is 10 of 17 (59%).
 [QEMU compact](../../evidence/audit/stage13ansipath-compact.json)
 [Directory probe](../../evidence/audit/stage13ansipath-directory-probe.json)
 [Original pdftotext](../../evidence/audit/stage13ansipath-pdftotext-imports.json)
+
+### Round 135 - same-media firmware and original application regression
+
+The stage13ansipath ISO built from 0c78e72a passed installation and
+two disk-only starts on QEMU UEFI, QEMU SeaBIOS and VMware UEFI.
+The three reports carry the same build ID and SHA-256. VMware
+installed the pinned original 7-Zip MSI and opened, moved and closed
+its file-manager window. Secure Boot was off. No privileged driver
+or physical hardware acceptance follows from these checks.
+
+The original SeaBIOS invocation failed before launch because
+tests/m14/native1.py generated a 33-character workspace suite name
+for a valid image revision and profile. The runner now shortens
+only oversized suite names and preserves the report directory.
+The same invocation then passed. M14 roadmap progress is 10 of 17 (59%).
+
+[QEMU SeaBIOS](../../evidence/audit/stage13ansipath-bios.json)
+[VMware UEFI and original 7-Zip](../../evidence/audit/stage13ansipath-vmware.json)
