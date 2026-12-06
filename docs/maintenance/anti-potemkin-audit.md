@@ -4255,3 +4255,31 @@ Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
 [Compact QEMU report](../../evidence/audit/stage13gpurz-compact.json)
 [Installed WGL resize and presentation](../../evidence/audit/stage13gpurz-wgl.json)
+
+### Round 171 - GPU resize test rejects a corrupted initial pixel
+
+In a detached test checkout of a3ffc21b, change the color passed to
+gpu1413_clear inside gpu1413_resize_owned from 0 to 0xff3388ccu.
+Commit only that mutation. Building from uncommitted modified bytes
+was rejected by the source integrity check. Build the committed
+variant as stage13gpubad. As in round 170, run native1.py with
+--stage 13 --image-revision stage13gpubad --profile compact and
+file_control1413_native.py --gpu --wgl --image-revision stage13gpubad
+under Python optimization.
+
+The modified ISO installed and booted twice from disk. The WGL
+fixture exited with 106 at its initial-pixel readback check and both
+M142_ROOT_EXIT and M8_JOB_FAILED recorded 0x6a. The harness failed
+with exit 1. This distinguishes a bad GPU result from a failed boot
+or a test that accepts any successful graphics call. Restore the
+detached checkout to the base commit after the run.
+
+Classification: genuine negative control for the pixel oracle,
+with runtime behavior reproducible from the recorded one-line
+mutation. Two scoped checks completed (2/2). Shared-device reset
+and recovery after transport faults are still unverified in this
+round. Whole-audit signoff remains 0 of 8 areas and M14.13 remains
+open.
+
+[Modified image install and disk boot](../../evidence/audit/stage13gpubad-compact.json)
+[Exact mutation and intended guest failure](../../evidence/audit/stage13gpubad-negative.json)
