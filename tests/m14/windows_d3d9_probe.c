@@ -1,0 +1,96 @@
+/* Render and read back pixels using the Windows SDK's Direct3D 9 ABI. */
+#define COBJMACROS
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <d3d9.h>
+
+int _fltused;
+
+typedef struct {
+    float x, y, z, rhw;
+    DWORD color;
+} screen_vertex;
+
+static void check(int condition, unsigned code)
+{
+    if (!condition) ExitProcess(code);
+}
+
+static DWORD pixel(const D3DLOCKED_RECT *rect, unsigned x, unsigned y)
+{
+    const BYTE *row = (const BYTE *)rect->pBits + y * rect->Pitch;
+    return ((const DWORD *)row)[x] & 0x00ffffff;
+}
+
+void entry(void)
+{
+    HWND window = CreateWindowExW(0, L"STATIC", L"D3D9 readback fixture", WS_POPUP,
+                                  0, 0, 64, 64, 0, 0, GetModuleHandleW(0), 0);
+    check(window != 0, 40);
+    IDirect3D9 *api = Direct3DCreate9(D3D_SDK_VERSION);
+    check(api != 0, 41);
+    D3DPRESENT_PARAMETERS params = {
+        .BackBufferWidth = 64, .BackBufferHeight = 64,
+        .BackBufferFormat = D3DFMT_X8R8G8B8, .BackBufferCount = 1,
+        .SwapEffect = D3DSWAPEFFECT_DISCARD, .hDeviceWindow = window, .Windowed = TRUE,
+        .PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE,
+    };
+    IDirect3DDevice9 *device = 0;
+    check(IDirect3D9_CreateDevice(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, window,
+                                  D3DCREATE_SOFTWARE_VERTEXPROCESSING, &params, &device) == D3D_OK,
+          42);
+    check(IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE) == D3D_OK, 43);
+    check(IDirect3DDevice9_SetFVF(device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE) == D3D_OK, 44);
+    IDirect3DSurface9 *target = 0, *readback = 0, *wrong_size = 0;
+    check(IDirect3DDevice9_GetRenderTarget(device, 0, &target) == D3D_OK, 45);
+    check(IDirect3DDevice9_CreateOffscreenPlainSurface(device, 64, 64, D3DFMT_X8R8G8B8,
+                        D3DPOOL_SYSTEMMEM, &readback, 0) == D3D_OK, 46);
+    check(IDirect3DDevice9_CreateOffscreenPlainSurface(device, 32, 32, D3DFMT_X8R8G8B8,
+                        D3DPOOL_SYSTEMMEM, &wrong_size, 0) == D3D_OK, 47);
+    check(IDirect3DDevice9_GetRenderTargetData(device, target, wrong_size) == D3DERR_INVALIDCALL, 48);
+    IDirect3DSurface9_Release(wrong_size);
+
+    for (unsigned frame = 0; frame < 2; ++frame) {
+        float offset = frame ? 24.0f : 0.0f;
+        DWORD background = frame ? 0x00e71c29 : 0x001497ad;
+        DWORD foreground = frame ? 0x006be8f9 : 0x00e49b23;
+        screen_vertex vertices[] = {
+            { 6.0f + offset, 6.0f, 0.5f, 1.0f, 0xff000000 | foreground },
+            { 30.0f + offset, 6.0f, 0.5f, 1.0f, 0xff000000 | foreground },
+            { 6.0f + offset, 30.0f, 0.5f, 1.0f, 0xff000000 | foreground },
+        };
+        check(IDirect3DDevice9_Clear(device, 0, 0, D3DCLEAR_TARGET, background, 1.0f, 0) == D3D_OK, 49);
+        check(IDirect3DDevice9_BeginScene(device) == D3D_OK, 50);
+        check(IDirect3DDevice9_DrawPrimitiveUP(device, D3DPT_TRIANGLELIST, 1,
+                                                vertices, sizeof(vertices[0])) == D3D_OK, 51);
+        check(IDirect3DDevice9_EndScene(device) == D3D_OK, 52);
+        check(IDirect3DDevice9_GetRenderTargetData(device, target, readback) == D3D_OK, 53);
+        D3DLOCKED_RECT locked;
+        check(IDirect3DSurface9_LockRect(readback, &locked, 0, D3DLOCK_READONLY) == D3D_OK, 54);
+        check(locked.Pitch >= 64 * 4 &&
+              pixel(&locked, frame ? 36 : 12, 12) == foreground &&
+              pixel(&locked, frame ? 12 : 36, 12) == background &&
+              pixel(&locked, 61, 61) == background, 55);
+#ifdef D3D9_DUMP_PIXELS
+        for (unsigned y = 0; y < 64; ++y) {
+            DWORD count = 0;
+            const BYTE *row = (const BYTE *)locked.pBits + y * locked.Pitch;
+            check(WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), row, 64 * 4, &count, 0) &&
+                  count == 64 * 4, 59);
+        }
+#endif
+        check(IDirect3DSurface9_UnlockRect(readback) == D3D_OK, 56);
+        check(IDirect3DDevice9_Present(device, 0, 0, 0, 0) == D3D_OK, 57);
+    }
+
+    IDirect3DSurface9_Release(readback);
+    IDirect3DSurface9_Release(target);
+    IDirect3DDevice9_Release(device);
+    IDirect3D9_Release(api);
+    DestroyWindow(window);
+    static const char message[] = "M14_D3D9_PIXELS_PASS\n";
+    DWORD written = 0;
+    check(WriteFile(GetStdHandle(STD_ERROR_HANDLE), message, sizeof(message) - 1, &written, 0) &&
+          written == sizeof(message) - 1, 58);
+    ExitProcess(0);
+}

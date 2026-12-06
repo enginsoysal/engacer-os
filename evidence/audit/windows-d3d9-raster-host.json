@@ -1,0 +1,8 @@
+{
+  "reference_sha256": "482a8017e813c8031e967719ab9316290566f575b344141f0700bef7a737f1d7",
+  "raster_host_sha256": "dbe2965f5a1c885fff430274bd2ed33bb9db5f12670f494df131c2c988a00969",
+  "reference_rgbx_sha256": "7a0144f11c3c735fcde7e23d8b78f98fcafddef7dec556b7f61196fd0b1e6a0f",
+  "compared_pixels": 8192,
+  "differing_rgb_pixels": 0,
+  "cull_and_nonfinite_controls": 4
+}

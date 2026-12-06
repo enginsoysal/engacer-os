@@ -4832,3 +4832,33 @@ unqualified. Whole-audit signoff is 0 of 8 areas and M14.13 is open.
 [Exact-byte Windows and Engacer EH3 comparison](../../evidence/audit/stage13cxxeh-probe.json)
 [Reversed cleanup-order expectation](../../evidence/audit/stage13cxxeh-negative-order.json)
 [Original Bubbles refusal](../../evidence/audit/stage13cxxeh-bubbles-refusal.json)
+
+### Round 188 - Direct3D 9 Windows reference and software triangle coverage
+
+Compile windows_d3d9_probe.c using the Windows SDK 10.0.22621.0
+headers and clang --target=x86_64-pc-windows-msvc -std=c17 -O2
+-ffreestanding -fno-stack-protector. Link with kernel32.lib, user32.lib
+and d3d9.lib using /nodefaultlib /timestamp:0 /subsystem:console
+/entry:entry /base:0x140000000 /fixed. Windows draws and presents two
+frames and rejects a different-sized readback surface. With
+-DD3D9_DUMP_PIXELS the program also writes both raw targets to stdout.
+
+Compile windows_d3d9_raster_host.c as a freestanding host DLL via
+lld-link /dll /noentry /nodefaultlib. Run windows_d3d9_raster_host.py
+under Python optimization with the binary readback variant and that
+DLL. The isolated rasterizer matches the RGB values of every one of
+the 8192 Windows pixels over two shifted and recolored triangles.
+The changed-color culled calls leave the buffers intact and NaN input
+is rejected. Flipping the least significant output bit in a temporary
+rasterizer variant causes the comparator to fail on 300 pixels in
+the first frame.
+
+Run the original test fixture on source-pinned stage13cxxeh with
+--expect-import-refusal. The guest maps the PE and rejects its missing
+Direct3DCreate9 before entry. The software rasterizer does not yet
+have a Direct3D device, surface or presentation path in Engacer.
+Hardware acceleration is unverified. Four scoped checks completed.
+Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
+
+[Windows readback and host raster comparison](../../evidence/audit/windows-d3d9-raster-host.json)
+[Exact-byte Engacer refusal](../../evidence/audit/stage13cxxeh-d3d9-refusal.json)
