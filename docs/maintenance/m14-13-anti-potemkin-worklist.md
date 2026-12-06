@@ -449,3 +449,17 @@ fixture. The private WDM imports and original WinUSB are still open.
 
 [Blocked guest proof](../../evidence/audit/stage13kapcw/kernel-apc-verified.json)
 [Blocked dispatcher mutation](../../evidence/audit/apc-region-blocked-dispatch-host.json)
+
+The WDM bridge in 442f479e binds enter, leave and the APC-disabled
+query to the same scheduler-thread state. The DriverEntry regression
+requires disabled state across nested entry and the inner leave, and
+enabled state after the outer leave.
+
+The old installed stage13kapcw image rejected the new WDM driver at
+ntoskrnl.exe!KeAreApcsDisabled. The spawned caller exited 81, the host
+runner exited 1, and no success report existed. The driver image
+hash was b74b6873eaeac391a8add9df9a63e54994ff0de0e1160cb89e1b7cce199779ca.
+This is the negative control for the WDM import path. The clean repair
+image and unmodified WinUSB comparison remain in progress.
+
+[Old WDM guest failure](../../evidence/audit/stage13kapcw/wdm-critical-region-before.log)
