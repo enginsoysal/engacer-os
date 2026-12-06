@@ -1,5 +1,8 @@
 /* Bounded WDM ABI fixture for an app-private buffered request. */
 #include <engine/windows/wdm1413.h>
+#ifdef COUNTER_FIXTURE1413
+__declspec(dllimport) int64_t KeQueryPerformanceCounter(int64_t *);
+#endif
 __declspec(dllimport) void IofCompleteRequest(wdm1413_irp *,int8_t);
 __declspec(dllimport) void RtlInitUnicodeString(wdm1413_unicode_string *,const uint16_t *);
 __declspec(dllimport) void RtlCopyUnicodeString(wdm1413_unicode_string *,const wdm1413_unicode_string *);
@@ -188,6 +191,17 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
         }
         return 0;
     }
+#ifdef COUNTER_FIXTURE1413
+    if(code==0x8000202cu&&buffer&&stack->parameters.device_control.output_length==4){
+        int64_t frequency=0,first=KeQueryPerformanceCounter(&frequency),last=first;
+        for(unsigned i=0;i<4096&&last==first;++i)last=KeQueryPerformanceCounter(0);
+        if(first>=0&&last>first&&frequency>=10000000&&frequency<=UINT32_MAX){
+            *buffer=(uint32_t)frequency;
+            request->io_status.information=4;
+            status=0;
+        }
+    }
+#endif
     if(stack->parameters.device_control.code==0x8000200cu){
         request->io_status.information=stack->parameters.device_control.output_length+1;
         status=0;

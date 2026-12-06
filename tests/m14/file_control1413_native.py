@@ -23,7 +23,7 @@ parser.add_argument("--reference-hid", dest="reference_driver", action="store_co
                     help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event", "stage13pixfmt"),
+parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event", "stage13pixfmt", "stage13counter"),
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
@@ -56,6 +56,8 @@ def build(out):
     tools = pinned_tools()
     obj, exe = out / "probe.obj", out / "probe.exe"
     exports = {"kernel32": ("WriteFile", "GetStdHandle", "ExitProcess")}
+    if revision == "stage13counter":
+        exports["kernel32"] += ("QueryPerformanceCounter", "QueryPerformanceFrequency")
     if args.whp:
         exports["winhvplatform"] = ("WHvCreatePartition", "WHvSetPartitionProperty",
                                     "WHvSetupPartition", "WHvDeletePartition",
@@ -100,6 +102,8 @@ def build(out):
     defines = ["-DWHP_LONG_MODE1413"] if args.whp_long else []
     if args.driver:
         defines.extend((f"-DWDM_BUFFERED_INPUT={wdm_input}", f"-DWDM_PENDING_INPUT={pending_input}"))
+        if revision == "stage13counter":
+            defines.append("-DCOUNTER_FIXTURE1413")
         if revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
             defines.append("-DSTATUS_FIXTURE1413")
         if revision in ("stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
@@ -159,6 +163,13 @@ def build_driver(out, unsupported=False):
     if revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
         defines.append("-DSTATUS_FIXTURE1413")
     libraries = [imports]
+    if revision == "stage13counter":
+        defines.append("-DCOUNTER_FIXTURE1413")
+        hal_definition = out / "wdm-hal.def"
+        hal_imports = out / "wdm-hal.lib"
+        hal_definition.write_text("LIBRARY hal.dll\nEXPORTS\nKeQueryPerformanceCounter\n", encoding="ascii")
+        command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(hal_definition), "/out:" + str(hal_imports)])
+        libraries.append(hal_imports)
     if revision in ("stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
         defines.append("-DUSB_DESCRIPTOR_FIXTURE1413")
         usb_definition = out / "wdm-usbd.def"
@@ -417,6 +428,8 @@ def main():
             report["malformed_driver_images_rejected"] = {
                 name: hashlib.sha256(image).hexdigest() for name, image in malformed.items()
             }
+        if revision == "stage13counter":
+            report["native_driver_counter_matches_win32_frequency"] = True
         if revision == "stage13event":
             report["native_event_previous_state_verified"] = True
         if args.console_fix:

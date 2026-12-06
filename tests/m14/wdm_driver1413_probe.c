@@ -109,6 +109,10 @@ static void emit_result(char *line,unsigned length,uint32_t value){
     if(!WriteFile(GetStdHandle((unsigned)-11),line,length,&written,0)||
        written!=length)ExitProcess(83);
 }
+#ifdef COUNTER_FIXTURE1413
+__declspec(dllimport) int QueryPerformanceFrequency(uint64_t *);
+__declspec(dllimport) int QueryPerformanceCounter(uint64_t *);
+#endif
 void entry(void){
     verify_console();
 #ifdef EVENT_STATE_FIXTURE1413
@@ -117,6 +121,13 @@ void entry(void){
 #ifdef STATUS_FIXTURE1413
     unsigned (*translate)(uint32_t)=GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"RtlNtStatusToDosError");
     if(!translate||translate(0xc0000010u)!=1)ExitProcess(103);
+#endif
+#ifdef COUNTER_FIXTURE1413
+    uint64_t frequency=0,start=0,end=0;
+    uint32_t driver_frequency=0;
+    if(!QueryPerformanceFrequency(&frequency)||!QueryPerformanceCounter(&start)||
+       EngacerDriverControlW(driver,0x8000202cu,&driver_frequency)||
+       driver_frequency!=frequency||!QueryPerformanceCounter(&end)||end<=start)ExitProcess(121);
 #endif
     uint32_t value=WDM_BUFFERED_INPUT;
     unsigned written=0;
