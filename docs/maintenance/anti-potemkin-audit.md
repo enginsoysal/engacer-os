@@ -6672,3 +6672,20 @@ M9, M9.2, M12 and M13 publishers already refuse -O at startup.
 This was confirmed by invoking each with -O --help and observing the
 guard with exit 1. No publisher mutation or HTTP request was needed.
 Other evidence writers and full audit signoff remain open (0 of 8).
+
+### Round 257 - M14 historical acceptance entry points
+
+High severity for evidence integrity. The M14.1 through M14.8
+verifiers use assertions as required acceptance gates before writing
+passing evidence. In tests/m14/verify8.py the source and artifact
+hash comparisons and the 147-task campaign completion gate disappear
+under Python -O. The release8 adapter in verify148_final.py also
+loses its check that exactly one campaign path is rewritten.
+
+All nine entry points now reject optimized execution before reading
+the campaign or writing reports. Reproduced by running each file
+directly with Python 3.10 -O. All nine exited 1 with the explicit
+optimization error. The M14.8 canonical verifier still provides the
+same normal-mode checks to the adapter. Historical acceptance reports
+were not regenerated and VM campaigns were not replayed for this
+change. Full audit signoff remains 0 of 8 areas.

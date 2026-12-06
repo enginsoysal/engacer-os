@@ -3,6 +3,8 @@ import hashlib,json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 def main():
+ if not __debug__:
+  raise RuntimeError('Run milestone acceptance without Python optimization to keep its checks active')
  canonical=ROOT/'tests/m14/verify8.py';raw=canonical.read_bytes();source=raw.decode('utf-8');before="work/'development/final8'";assert source.count(before)==1;source=source.replace(before,"work/'development/release8'")
  scope=dict(__file__=str(canonical),__name__='final148_verification');exec(compile(source,str(canonical),'exec'),scope);scope['main']()
  out=ROOT/'evidence/M14/8';accepted=json.loads((out/'acceptance-results.json').read_text(encoding='utf-8'))

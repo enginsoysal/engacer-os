@@ -11,6 +11,8 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def write(p,v):p.write_bytes((json.dumps(v,indent=2)+'\n').encode())
 
 def main():
+ if not __debug__:
+  raise RuntimeError('Run milestone acceptance without Python optimization to keep its checks active')
  work=ROOT/'build/m14-native/stage8';final=ROOT/'evidence/M14/8';assert not(final/'publication-results.json').exists()
  meta=read(ROOT/'dist/m14stage8-build-manifest.json');build=meta['build_id'];assert meta['qualification_scope']=='M14-STAGE8-VM-v1'
  for path,digest in meta['source_sha256'].items():assert sha(ROOT/path)==digest,path
