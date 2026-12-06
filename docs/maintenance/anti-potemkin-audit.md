@@ -5665,3 +5665,26 @@ audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 [Exact-byte topology comparison](../../evidence/audit/stage13d3dtris/original-windows-d3d9-topology-startup.json)
 [Original screen saver observation](../../evidence/audit/stage13d3dtris/original-Bubbles-observation-args-window.json)
 [Original rendered bubble](../../evidence/audit/stage13d3dtris/Bubbles-captures/observe-2.png)
+
+### Round 216 — rendered bubble changes between initialized frames
+
+The original Bubbles /s run on the round 215 ISO uses the observer
+from b398d1ce with --observe-window-delay 5 and
+--observe-window-interval 4. It captures two initialized frames from
+the same window at 5.016 and 9.344 seconds after first visibility.
+Both capture digests match the report. The cursor is outside the
+Pillow crop (1,40,400,739). ImageChops.difference of the RGB crops
+finds 7,540 differing pixels. The nonblack bounding boxes are
+(6,618,219,699) and (7,618,220,699), crop-relative. The visible bubble
+shifts horizontally and its colors change. Both captures show the
+native desktop chrome and taskbar, so this is windowed software
+rendering. Frame rate, alpha fidelity, fullscreen placement and
+hardware acceleration require their own qualification.
+
+Classification: genuine changing output of the unmodified Bubbles
+binary in the observed QEMU software profile. Full audit signoff
+remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Original delayed observation](../../evidence/audit/stage13d3dtris/original-Bubbles-observation-args-window-delayed.json)
+[First initialized frame](../../evidence/audit/stage13d3dtris/Bubbles-captures-delayed/observe-1.png)
+[Second initialized frame](../../evidence/audit/stage13d3dtris/Bubbles-captures-delayed/observe-2.png)
