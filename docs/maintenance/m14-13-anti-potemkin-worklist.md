@@ -171,3 +171,26 @@ profiles reported zero retained guest pages. These are QEMU observations.
 
 Progress on this initial worklist is 6 of 9 rows closed. The next
 row is the Direct3D cursor and texture memory queries.
+
+Item 7 is closed for the confirmed constant cursor and texture-budget
+responses. Verified the current vtable routes the relevant methods
+to the cursor broker and the software allocator estimate. The old
+cursor probe failed at setup with exit 138. The repaired QEMU cursor
+capture passed the current full-frame pixel verifier under Python
+optimization with 256 visible magenta pixels and zero when hidden.
+Changing one pixel and updating its capture hash was rejected by the
+pixel check. The archived before/after-exit owned image count was zero.
+
+The exact same texture-budget executable failed on the old ISO with
+exit 130 and passed on the repaired ISO. Its success marker is gated
+on the software allocation estimate dropping by 4 MiB during texture
+allocation and recovering after release. Both repaired results match
+the installed QEMU baseline identity. The fresh check verified saved
+captures and reports. The software amount is an allocator estimate,
+and the cursor result covers the tested 32x32 graphics profile.
+
+[Cursor and texture control reconciliation](../../evidence/audit/d3d9-cursor-budget-control-reconciliation.json)
+[Native texture budget probe](../../evidence/audit/stage13cursor/texture-memory-regression.json)
+
+Progress on this initial worklist is 7 of 9 rows closed. The next
+row is the pointer capture host failure gate.
