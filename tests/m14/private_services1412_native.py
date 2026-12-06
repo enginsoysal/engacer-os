@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import struct
 import time
@@ -13,10 +14,9 @@ import wave
 import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
-audio_revisions = ("stage13job", "stage13device", "stage13fsctl", "stage13audit")
-gpu_revisions = ("stage13gpuab", "stage13fsctl", "stage13buffer", "stage13audit", "stage13retire", "stage13gpuword")
 parser.add_argument("--image-revision", default="stage12final",
-                    choices=sorted({"stage12final", "stage13guid", *audio_revisions, *gpu_revisions}))
+                    help="Installed M14.12 baseline or isolated M14.13 development revision")
+parser.add_argument("--source-commit", help="Require the ISO manifest to identify this Git commit")
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--audio", action="store_true", help="Verify both apps can output PCM through QEMU HDA")
 mode.add_argument("--gpu", action="store_true", help="Verify independent VirGL render targets")
@@ -33,10 +33,11 @@ if args.remove_active_gpu_service and not args.gpu:
 if args.audio_contention and not args.audio:
     parser.error("--audio-contention requires --audio")
 revision = args.image_revision
-if args.audio and revision not in audio_revisions:
-    parser.error("--audio requires the M14.13 development image")
-if args.gpu and revision not in gpu_revisions:
-    parser.error("--gpu requires an M14.13 VirGL development image")
+is_stage13 = re.fullmatch(r"stage13[a-z0-9]{0,8}", revision)
+if revision != "stage12final" and not is_stage13:
+    parser.error("--image-revision requires stage12final or an M14.13 development revision")
+if (args.audio or args.gpu) and not is_stage13:
+    parser.error("The device probe requires an M14.13 development revision")
 artifact_revision = "EngacerOS-M14" + revision.upper()
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE2", artifact_revision),
                              ("EngacerOS-M14STAGE7", artifact_revision),
@@ -107,6 +108,8 @@ def main():
         (out / artifact).unlink(missing_ok=True)
     c.OUT = out
     meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
+    if args.source_commit and meta.get("source_commit") != args.source_commit:
+        raise AssertionError("Installed baseline source commit differs from the requested commit")
     baseline = json.loads((stage / "compact/results.json").read_text(encoding="utf-8"))
     if not (baseline["passed"] and baseline["build_id"] == meta["build_id"]):
         raise AssertionError('Acceptance check failed: baseline["passed"] and baseline["build_id"] == meta["build_id"]')
