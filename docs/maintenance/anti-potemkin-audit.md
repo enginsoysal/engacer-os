@@ -4190,3 +4190,36 @@ Four scoped checks completed (4/4). Whole-audit signoff remains
 [Windows and Engacer numeric probe](../../evidence/audit/stage13numbers-probe.json)
 [Missing-sort negative control](../../evidence/audit/stage13numbers-negative.json)
 [Original Bubbles refusal](../../evidence/audit/stage13numbers-bubbles-refusal.json)
+
+### Round 169 - thread-local Windows activity identifiers
+
+Build ee19c03e as stage13activity and install with native1.py
+--stage 13 --image-revision stage13activity --profile compact.
+Compile tests/m14/activity_id_probe.c as a freestanding AMD64 Win32
+console PE with entry and no default libraries. Import
+EventActivityIdControl from Advapi32 and the remaining functions
+from Kernel32. Run original_sqldiff_audit.py under Python optimization
+with --revision stage13activity --startup-exe activity-id-probe.exe
+--startup-text M14_ACTIVITY_ID_PASS.
+
+The same binary passed on Windows and installed QEMU. It checked
+the five control modes, 128 distinct generated identifiers, empty
+initial state of new threads, unchanged parent state and rejection
+of an invalid control code. The Windows negative variant omits the
+first SET_ID call and exits with 5 at the parent readback.
+
+The generated identifier reserves a kernel process ID and a
+per-process atomic sequence. These observations exercise activity
+ID state, not an ETW event transport or cross-process runtime
+uniqueness. Bubbles no longer reports EventActivityIdControl as
+missing. It still stops before entry with 16 unresolved imports,
+including Direct3DCreate9.
+
+Classification: genuine thread-local ID control, partial original
+application compatibility. Four scoped checks completed (4/4).
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13activity-compact.json)
+[Windows and Engacer activity probe](../../evidence/audit/stage13activity-probe.json)
+[Missing SET_ID negative control](../../evidence/audit/stage13activity-negative.json)
+[Original Bubbles refusal](../../evidence/audit/stage13activity-bubbles-refusal.json)
