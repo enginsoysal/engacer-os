@@ -4036,3 +4036,24 @@ Classification: genuine early validation. Host checks completed
 (3/3). The QEMU import diagnostic check was restarted under the
 valid revision stage13impcap using the same loader source.
 M14.13 remains open. Whole-audit signoff remains 0 of 8 areas.
+
+### Round 164 - installed loader exposes the import diagnostic cap
+
+Build 4dc9e659 as stage13impcap and install using native1.py
+--stage 13 --image-revision stage13impcap --profile compact.
+The QEMU install and two independent disk-only boots passed.
+Run original_sqldiff_audit.py under Python optimization with
+--revision stage13impcap --startup-exe Bubbles.scr
+--expect-import-refusal. The original binary retains its recorded
+SHA-256. It no longer lists LockResource or SizeofResource from
+libraryloader l1-2-0. The guest now lists d3d9.dll!Direct3DCreate9
+as unresolved and explicitly declares that its list stopped at 24.
+The job exited with failure before original image entry.
+
+Classification: genuine bounded loader diagnostics and confirmed
+Direct3D9 import rejection. Installed and original-image diagnostic
+checks completed (2/2). Whole-audit signoff remains 0 of 8 areas
+and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13impcap-compact.json)
+[Original Bubbles refusal and cap marker](../../evidence/audit/stage13impcap-bubbles-refusal.json)
