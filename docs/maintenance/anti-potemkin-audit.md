@@ -4883,3 +4883,38 @@ compare the exact round 188 PE with Windows using the pinned startup
 harness and --startup-text M14_D3D9_PIXELS_PASS. The QEMU build and
 guest result are pending. One of three scoped checks is complete.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+### Round 189 guest observations and follow-up
+
+Stage13d3d9 passes the compact installed QEMU control. The same
+Direct3D 9 probe reaches its entrypoint, then exits at check 40.
+CreateWindowExW could not initially resolve STATIC because unregistered
+built-in names were compared case-sensitively. Commit 3d012f5e shares
+the existing case-insensitive comparison with built-in class resolution.
+The fresh stage13d3dui build and exact-byte rerun are in progress.
+
+The distinct --observe-startup path records a bounded guest attempt
+without an application pass result. On the old source-pinned ISO,
+Bubbles is refused before entry. On stage13d3d9, the same original
+binary has zero reported unresolved imports and reaches its entrypoint,
+then exits before any visible window was observed. The refusal address
+0x110008788 and image base 0x110000000 give return RVA 0x8788. Disassemble
+the original Bubbles.scr at RVA 0x8781 and resolve the call's IAT slot
+at RVA 0x1f6f0. It is kernel32.dll!InitOnceBeginInitialize. The nearby
+dynamic feature-configuration misses do not identify this call.
+
+Commit a2e7bb85 implements Win32 one-time initialization using atomic
+publication, process-private parking, retry after failed initialization
+and distinct synchronous and asynchronous states. Freestanding syntax
+validation passed. Native and concurrent qualification remains pending.
+
+Classification: original Bubbles startup advances to real execution,
+partial application support. The initial renderer fixture still fails
+before Direct3D calls. Of the original three controls, syntax and
+compact guest installation passed and the Direct3D probe failed.
+Both added Bubbles observation controls completed without granting an
+application pass. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
+
+[Compact installation](../../evidence/audit/stage13d3d9-compact.json)
+[Exact-byte window creation failure](../../evidence/audit/stage13d3d9-window-failure.json)
+[Original Bubbles entry observation](../../evidence/audit/stage13d3d9-bubbles-observation.json)

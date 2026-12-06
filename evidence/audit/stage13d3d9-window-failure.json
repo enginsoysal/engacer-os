@@ -1,0 +1,27 @@
+{
+  "build_id": "00684e3a0270e93d21dff76061c71556",
+  "source_commit": "465878d177403a91f843eef36badc586d28bfebe",
+  "iso_sha256": "cf3cb8c2ca8a9fc34ba94b0763898c7115aa995774b9f8a79990eb59729c3fb2",
+  "executable": "windows-d3d9-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "c5f435fce1bc6d2ab85d3db06ae2e5c4ce6f1d00349c94784a5c19fa4ee64575",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 4096,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_D3D9_PIXELS_PASS\n",
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 40,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-probe.exe bytes=16384 source-fnv32=2763532953\nRunning the original Windows executable in a protected process.\n\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000028",
+    "M8_JOB_FAILED code=0x0000000000000028"
+  ],
+  "passed": false,
+  "matched_startup_result": false
+}
