@@ -3589,3 +3589,32 @@ the digest for user/windows8/loader141.inc with 64 zeros for the
 negative case. This checks source integrity, independently of native
 capability acceptance. M14.13 remains open and M14 roadmap progress
 is 10 of 17 (59%).
+
+### Round 147 - randomized VirGL compute readback and teardown repair
+
+Classification: genuine native driver self-test and partial GPU compute
+coverage. The original demonstration compiled a fixed shader and
+compared real readback, but the JSON populated the expected values.
+The terminal diagnostic now accepts a 16-bit seed, places it in
+the shader operand and reports the four values measured from the
+DMA buffer plus the actual completed fence sequence.
+
+Testing exposed a teardown regression in kernel/core/virtio_gpu1413.inc.
+The compute command created buffer ID 1 but did not record it in the
+slot used by the shared unref path. VirGL rejected the unref of ID 0
+with response 0x1203. Commit adeceab1 records the actual resource ID.
+
+Build adeceab1 as stage13gpuword. After native1.py --stage 13
+--image-revision stage13gpuword --profile compact, run
+virgl1413_native.py --image-revision stage13gpuword --seed 53968
+and repeat with --seed 65535. Both measured outputs matched the
+independently calculated values, each completed five fences, and
+the virtual profile without VirGL declined the command.
+Both profiles retained zero DMA or mapping pages. App-submitted
+Windows compute and physical GPUs still require separate acceptance.
+M14 roadmap progress is 10 of 17 (59%).
+
+[Before-fix teardown](../../evidence/audit/stage13gpuword-teardown-before.log)
+[Installed compact baseline](../../evidence/audit/stage13gpuword-compact.json)
+[Seed 53968](../../evidence/audit/stage13gpuword-seed53968.json)
+[Seed 65535](../../evidence/audit/stage13gpuword-seed65535.json)
