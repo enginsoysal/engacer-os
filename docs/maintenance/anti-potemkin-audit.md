@@ -3258,3 +3258,30 @@ BIOS load format to avoid storing zero-filled gaps. Then validate both
 firmware paths on the same media and rerun the original executable.
 The ordinary build layout is preserved. M14 roadmap progress is
 10 of 17 (59%).
+
+### Round 133 - fixed PE mapping with unchanged BIOS disk layout
+
+The installed kernel now reserves 0x400000 through 0x57ffff for
+x64 fixed-base images. The BIOS bundle stores 3702784 bytes of the
+5472256-byte memory image. The BIOS loader clears the omitted zero
+tail after E820 validation and checks the full image CRC before
+handoff. BIOS kernel LBA 2112 and ESP LBA 10240 remain unchanged.
+
+Build dfeb0c2b as stage13fixedpe. Run native1.py --stage 13
+--image-revision stage13fixedpe --profile compact with default UEFI
+and with --firmware bios. Both installed the same ISO and completed
+two disk-only boots. The address-range host test passed with M14,
+with M14 setup, and without M14.
+
+Run original_sqldiff_audit.py --revision stage13fixedpe --startup-exe
+"C:/Program Files/Git/mingw64/bin/pdftotext.exe" --startup-text
+"Usage: pdftotext [options]". The guest mapped the original image
+at the previously rejected address. It stopped before entry with
+missing Windows imports, including RegEnumValueA and several CRT
+functions. Classification: genuine fixed mapping and partial
+application compatibility. Actual PDF conversion remains open.
+M14 roadmap progress is 10 of 17 (59%).
+
+[UEFI result](../../evidence/audit/stage13fixedpe-uefi.json)
+[SeaBIOS result](../../evidence/audit/stage13fixedpe-bios.json)
+[Original pdftotext result](../../evidence/audit/stage13fixedpe-pdftotext-imports.json)

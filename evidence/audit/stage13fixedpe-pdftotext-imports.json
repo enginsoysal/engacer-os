@@ -1,0 +1,26 @@
+{
+  "build_id": "4eb31418e6df8b6d5cb9aec7bf5656f3",
+  "iso_sha256": "fa5ba6aef30a950e048db3634db35a0a45b1ee7a1765d0ee460dd9e5e26ddb53",
+  "executable": "pdftotext.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "252d2b345662ba6d3705d79d53dad059aa8ef14f9dcf3afe015facbf1ca995e0",
+  "scope": "Ordinary product picker, original x64 executable with no arguments",
+  "original_file_bytes": 1537966,
+  "pe_mapped_bytes": 1560576,
+  "windows_exit": 99,
+  "windows_output": "pdftotext version 4.00\nCopyright 1996-2017 Glyph & Cog, LLC\nUsage: pdftotext [options] <PDF-file> [<text-file>]\n  -f <int>             : first page to convert\n  -l <int>             : last page to convert\n  -layout              : maintain original physical layout\n  -simple              : simple one-column page layout\n  -table               : similar to -layout, but optimized for tables\n  -lineprinter         : use strict fixed-pitch/height layout\n  -raw                 : keep strings in content stream order\n  -fixed <number>      : assume fixed-pitch (or tabular) text\n  -linespacing <number>: fixed line spacing for LinePrinter mode\n  -clip                : separate clipped text\n  -nodiag              : discard diagonal text\n  -enc <string>        : output text encoding name\n  -eol <string>        : output end-of-line convention (unix, dos, or mac)\n  -nopgbrk             : don't insert page breaks between pages\n  -bom                 : insert a Unicode BOM at the start of the text file\n  -opw <string>        : owner password (for encrypted files)\n  -upw <string>        : user password (for encrypted files)\n  -q                   : don't print any messages or errors\n  -cfg <string>        : configuration file to use in place of .xpdfrc\n  -v                   : print copyright and version info\n  -h                   : print usage information\n  -help                : print usage information\n  --help               : print usage information\n  -?                   : print usage information\n",
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "A required Windows function is not available yet.",
+  "native_output": "Mapped original image: pdftotext.exe bytes=1560576 source-fnv32=2686935258\nUnsupported import: ADVAPI32.dll!RegEnumValueA\nUnsupported import: KERNEL32.dll!GetCurrentDirectoryA\nUnsupported import: KERNEL32.dll!GetSystemWindowsDirectoryA\nUnsupported import: KERNEL32.dll!GetVersionExA\nUnsupported import: KERNEL32.dll!__C_specific_handler\nUnsupported import: msvcrt.dll!___lc_codepage_func\nUnsupported import: msvcrt.dll!___mb_cur_max_func\nUnsupported import: msvcrt.dll!__doserrno\nUnsupported import: msvcrt.dll!__lconv_init\nUnsupported import: msvcrt.dll!__pioinfo\nUnsupported import: msvcrt.dll!_amsg_exit\nUnsupported import: msvcrt.dll!_errno\nUnsupported import: msvcrt.dll!_filelengthi64\nUnsupported import: msvcrt.dll!_fileno\nUnsupported import: msvcrt.dll!_fileno\nUnsupported import: msvcrt.dll!_lock\nUnsupported import: msvcrt.dll!_lseeki64\nUnsupported import: msvcrt.dll!_mkdir\nUnsupported import: msvcrt.dll!_setmode\nUnsupported import: msvcrt.dll!_stricmp\nUnsupported import: msvcrt.dll!_strnicmp\nUnsupported import: msvcrt.dll!_time64\nUnsupported import: msvcrt.dll!_unlock\nUnsupported import: msvcrt.dll!_wfopen\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 A required Windows function is not available yet.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "matched_missing_arguments": false,
+  "passed": false
+}

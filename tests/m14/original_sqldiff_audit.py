@@ -20,7 +20,7 @@ parser.add_argument("--compare", action="store_true", help="Run the original exe
 parser.add_argument("--capture-pipe", action="store_true", help="Capture the original child process output through an inherited pipe")
 parser.add_argument("--io-control", action="store_true")
 parser.add_argument("--changeset", action="store_true", help="Compare persistent changeset files rather than console text")
-parser.add_argument("--revision", choices=("stage13fmt", "stage13con", "stage13audit", "stage13pixfmt"), default="stage13fmt")
+parser.add_argument("--revision", choices=("stage13fmt", "stage13con", "stage13audit", "stage13pixfmt", "stage13fixedpe"), default="stage13fmt")
 parser.add_argument("--console-handles", action="store_true")
 parser.add_argument("--sqlite-shell", action="store_true", help="Run the original sqlite3 shell and compare a read-only query")
 parser.add_argument("--sqlite-write", action="store_true", help="Commit and roll back transactions with the original SQLite shell")
@@ -333,7 +333,7 @@ def main():
     (stage / report_name).write_text(data + "\n", encoding="utf-8")
     print(data)
     if not result["passed"]:
-        raise AssertionError(f"Native SQLite comparison disagreed with the reference. See {report_name}.")
+        raise AssertionError(f"Native application result disagreed with the reference. See {report_name}.")
 
 
 if __name__ == "__main__":
