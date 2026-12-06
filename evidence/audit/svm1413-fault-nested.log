@@ -1,0 +1,5 @@
+svm selftest
+M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a
+M1413_SVM_MEMORY_TEST exit=0x0000000000000400 address=0x0000000000001000
+SVM guest ran, returned the expected result and faulted on unmapped memory.
+engine>

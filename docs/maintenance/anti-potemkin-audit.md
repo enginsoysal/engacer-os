@@ -5837,3 +5837,29 @@ current-image WHP execution in round 220 is a separate observer.
 Full audit signoff remains 0 of 8 areas. M14.13 remains open.
 
 [SVM observer negative controls](../../evidence/audit/svm1413-check-optimization.json)
+
+### Round 223 - Historical SVM image rerun with optimized Python
+
+The local ISO hash matched the baseline receipt
+(e4d85fb8a161328d6cb4436e427ad6eea422328dc2cf3fdf8064a4468d8d404f)
+and the baseline and manifest both identified build
+efaebfbd5f9d34ea129d52418b70c516. The guest booted from a clone of
+the corresponding installed baseline disk.
+
+Run python -O tests/m14/svm1413_native.py --image-revision
+stage13svmfault. Exit 0. The installed guest returned AX=0x141a on
+HLT, reported a nested page fault at 0x1000, and refused the same
+selftest with SVM disabled. Both CPU profiles returned to their
+initial guest page count. Classification: genuine implementation
+for the tested QEMU fixture.
+
+Adding --preemption demands the additional BX marker. The same
+historical guest did not emit it and the test exited 1 at the
+unconditional gate. This is a runtime negative control for the
+observer, not a qualification of interrupt preemption. The previous
+results.json remained on disk after that failed invocation and was
+replaced by the subsequent successful run. Consume the exit status
+and the fresh report together. Full audit signoff remains 0 of 8.
+
+[Successful native rerun](../../evidence/audit/svm1413-fault-results.json)
+[Rejected invocation guest log](../../evidence/audit/svm1413-fault-preemption-rejected.log)
