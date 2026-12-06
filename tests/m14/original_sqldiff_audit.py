@@ -33,13 +33,15 @@ parser.add_argument("--startup-dialog-button", nargs=2, action="append", default
                     metavar=("TITLE", "BUTTON"), help="Click a visible guest dialog button")
 parser.add_argument("--expect-import-refusal", action="store_true",
                     help="Verify guest import rejection without running the binary on Windows")
+parser.add_argument("--observe-startup", action="store_true",
+                    help="Record a bounded guest startup observation without grading application success")
 args = parser.parse_args()
 if not re.fullmatch(r"stage13[a-z0-9]*", args.revision):
     parser.error("--revision must be a lowercase stage13 build revision")
-if args.expect_import_refusal and (not args.startup_exe or args.startup_text):
-    parser.error("--expect-import-refusal requires --startup-exe and excludes --startup-text")
-if args.startup_exe and (args.compare or not (args.startup_text or args.expect_import_refusal)):
-    parser.error("--startup-exe requires --startup-text or --expect-import-refusal and excludes --compare")
+guest_only = args.expect_import_refusal or args.observe_startup
+startup_modes = sum((bool(args.startup_text), args.expect_import_refusal, args.observe_startup))
+if (args.startup_exe and (args.compare or startup_modes != 1)) or (startup_modes and not args.startup_exe):
+    parser.error("Choose --startup-exe with exactly one startup mode and without --compare")
 if args.startup_text and not args.startup_exe:
     parser.error("--startup-text requires --startup-exe")
 if args.startup_exit is not None and not (
@@ -64,7 +66,7 @@ if args.sqlite_shell and (not args.compare or not args.capture_pipe or args.chan
 if args.sqlite_write and (not args.sqlite_shell or args.seed is None):
     parser.error("--sqlite-write requires --sqlite-shell and an explicit --seed")
 vendor_name = args.startup_exe.name if args.startup_exe else "sqlite3.exe" if args.sqlite_shell else "sqldiff.exe"
-if args.expect_import_refusal:
+if guest_only:
     vendor_name = args.startup_exe.with_suffix(".exe").name
 revision = args.revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
@@ -138,7 +140,8 @@ def main():
     if args.sqlite_write:
         report_name = "original-sqlite-write.json"
     if args.startup_exe:
-        report_name = f"original-{args.startup_exe.stem}-startup.json"
+        suffix = "observation" if args.observe_startup else "startup"
+        report_name = f"original-{args.startup_exe.stem}-{suffix}.json"
     manifest = json.loads(ui.manifest_path12().read_bytes())
     if args.source_commit and manifest.get("source_commit") != args.source_commit:
         raise RuntimeError(f"Expected media for {args.source_commit}, "
@@ -182,7 +185,7 @@ def main():
                         "SELECT id,hex(value) FROM sample ORDER BY id;")
     windows = None
     expected = args.startup_text or "two database arguments required"
-    if not args.expect_import_refusal:
+    if not guest_only:
         windows = subprocess.run([executable, *windows_args], cwd=reference if args.compare else vendor,
                                  capture_output=True, text=True, timeout=15)
         if args.compare:
@@ -250,12 +253,22 @@ def main():
         if args.startup_dialog_button:
             from original_window_trace4 import views
             scale = c.flag(guest, "scale73") / 2
+        observed_windows = {}
+        if args.observe_startup:
+            from original_window_trace4 import views
+            existing_windows = {window["handle"] for window in views(guest)}
         marker = len(guest.log())
         pointer.desktop(54011, True, settle=False)
-        deadline = time.monotonic() + 120
+        deadline = time.monotonic() + (12 if args.observe_startup else 120)
+        finished = False
         while time.monotonic() < deadline:
             log = guest.log()[marker:]
+            if args.observe_startup:
+                for window in views(guest):
+                    if window["handle"] not in existing_windows and window["visible"]:
+                        observed_windows[window["handle"]] = window
             if "M8_JOB_DONE" in log or "M8_JOB_FAILED" in log:
+                finished = True
                 break
             if len(dialog_actions) < len(args.startup_dialog_button):
                 title, label = args.startup_dialog_button[len(dialog_actions)]
@@ -275,7 +288,7 @@ def main():
                         pointer.down(False)
                         dialog_actions.append({"title": title, "button": label})
             time.sleep(0.1)
-        else:
+        if not finished and not args.observe_startup:
             raise TimeoutError("The native original binary attempt did not finish")
         pointer.drain()
         raw = ui.memory(guest, ui.symbol("info8", installed=True)[0], 496 + 16384)
@@ -302,7 +315,15 @@ def main():
                   observed_original=observed_original, native_state=state, native_exit=exit_code, native_message=message,
                   native_output=output, trace=log.splitlines(),
                   matched_missing_arguments=windows is not None and exit_code == windows.returncode and expected in output)
-    if args.expect_import_refusal:
+    if args.observe_startup:
+        result.pop("matched_missing_arguments")
+        result.update(scope="Guest-only startup diagnostic; no application qualification",
+                      source_filename=args.startup_exe.name, passed=None,
+                      finished_during_observation=finished,
+                      entry_dispatch_observed="Running the original Windows executable in a protected process." in output,
+                      unsupported_imports=[line for line in output.splitlines() if line.startswith("Unsupported import: ")],
+                      observed_windows=list(observed_windows.values()))
+    elif args.expect_import_refusal:
         result.pop("matched_missing_arguments")
         result.update(scope="Guest-only import refusal of a byte-identical Windows executable",
                       source_filename=args.startup_exe.name, passed=False,
@@ -390,11 +411,13 @@ def main():
     if args.startup_dialog_button:
         result["dialog_actions"] = dialog_actions
         result["passed"] = result["passed"] and len(dialog_actions) == len(args.startup_dialog_button)
-    if args.startup_exe and not args.expect_import_refusal:
+    if args.startup_exe and not guest_only:
         result["matched_startup_result"] = result.pop("matched_missing_arguments")
     data = json.dumps(result, indent=2)
     (stage / report_name).write_text(data + "\n", encoding="utf-8")
     print(data)
+    if args.observe_startup:
+        return
     if not (result.get("observed_import_refusal") if args.expect_import_refusal else result["passed"]):
         raise AssertionError(f"Native application result disagreed with the reference. See {report_name}.")
 
