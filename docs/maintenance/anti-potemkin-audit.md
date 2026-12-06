@@ -6604,3 +6604,27 @@ open. Full audit signoff remains 0 of 8 areas.
 
 [Windows numeric and collation differential](../../evidence/audit/stage13apiset/crt-number-collation-differential.json)
 [Microsoft CRT translation mode contract](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/setmode?view=msvc-160)
+
+### Round 255 - Descriptor-mode executable and negative control
+
+The standalone x64 test in tests/m14/crt_mode_native.c writes three
+lines while switching text to binary and back on the same descriptor.
+It tests rejection of an invalid mode and reads the file back in
+binary mode. The expected bytes are alpha CR LF, beta LF, gamma CR LF.
+The test also checks that changing stdout mode returns its prior mode.
+
+Compile the probe with clang targeting x86_64-pc-windows-msvc using
+-O2 -ffreestanding -fno-stack-protector. Link with lld-link using
+/timestamp:0 /entry:entry /subsystem:console /nodefaultlib, the Windows
+SDK x64 kernel32.lib, and an x64 msvcrt.dll import library exporting
+fopen, fclose, fputs, fgetc, fflush, _fileno, _setmode and _errno.
+Run it in a writable scratch directory. The positive marker is
+M14_CRT_MODE_PASS and the exit code must be zero.
+
+The exact executable passed on Windows. The prior clean stage13apiset
+image mapped it but reported msvcrt.dll!_setmode as unresolved and
+returned exit 1 before dispatching its entry point. The new image must
+still pass the exact same executable and stopped-disk comparison.
+Full audit signoff remains 0 of 8 areas.
+
+[Prior-image negative control](../../evidence/audit/stage13apiset/original-windows-crt-mode-observation.json)
