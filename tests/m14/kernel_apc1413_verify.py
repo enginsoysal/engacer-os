@@ -1,11 +1,11 @@
 """Verify scheduler callback order in the disposable native APC test image."""
+import argparse
 import json
 from pathlib import Path
 import re
-import sys
 
 
-def verify(report):
+def verify(report, require_blocked=False):
     if (report["native_exit"] != 0 or not report["entry_dispatch_observed"] or
             "M14_CRITICAL_REGION_USER_APC_PASS" not in report["native_output"]):
         raise ValueError("The native APC probe failed")
@@ -35,8 +35,27 @@ def verify(report):
         if (len(callbacks) != 2 or callbacks[0][0] != "special" or callbacks[0][1] == 0
                 or callbacks[1] != ("normal", 0)):
             raise ValueError(f"Unexpected kernel APC sequence: {sequence}")
-    return {"passed": True, "iso_sha256": report["iso_sha256"], "thread_events": events}
+    result = {"passed": True, "iso_sha256": report["iso_sha256"], "thread_events": events}
+    if require_blocked:
+        waiter = next(thread for thread, sequence in events.items() if len(sequence) == 4)
+        endpoint = f"M1411_APC audit-blocked-special {waiter} state=0x0000000000000006"
+        leave = f"M1411_APC audit-leave {waiter} depth=0x0000000000000000"
+        trace = report["trace"]
+        queue = [
+            index for index, line in enumerate(trace)
+            if line.startswith("M1411_APC queue ") and f"tid={waiter} " in line
+            and "state=0x0000000000000006 alertable=0x0000000000000001" in line
+        ]
+        if (len(queue) != 1 or trace.count(endpoint) != 1 or
+                not queue[0] < trace.index(endpoint) < trace.index(leave)):
+            raise ValueError(f"No special kernel APC delivered during the blocked wait for {waiter}")
+        result["blocked_special_thread"] = waiter
+    return result
 
 
 if __name__ == "__main__":
-    print(json.dumps(verify(json.loads(Path(sys.argv[1]).read_bytes())), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("--require-blocked", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(verify(json.loads(args.report.read_bytes()), args.require_blocked), indent=2))

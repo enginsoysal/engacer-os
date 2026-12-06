@@ -419,3 +419,18 @@ and delivery to its private driver routines remain separate.
 
 [Corrected native trace](../../evidence/audit/stage13kapcf/kernel-apc-native.json)
 [Independent callback sequence result](../../evidence/audit/stage13kapcf/kernel-apc-verified.json)
+
+The blocked-thread scheduler change is cd2c0ae6. A sleeping or
+object-waiting thread with eligible kernel work makes the scheduler
+runnable for callback service. The pump runs that callback with the
+target thread selected and preserves the wait state. The updated
+native probe leaves the event unsignaled after posting to the blocked
+thread, so callback delivery can be observed independently of a later
+event signal. The isolated blocked fixture patch is based on cd2c0ae6.
+It adds a special native callback when the test sends a user APC to
+the blocked recipient. Its image is stage13kapcw from a8308831.
+
+The verifier's --require-blocked mode rejects missing delivery and
+callbacks first seen after the thread becomes ready. Those negative
+controls passed using controlled trace changes. The ISO and real
+blocked-state callback result are still pending.

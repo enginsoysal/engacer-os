@@ -1,0 +1,61 @@
+diff --git a/kernel/windows8/process.c b/kernel/windows8/process.c
+index f9417e42..8426dbc9 100644
+--- a/kernel/windows8/process.c
++++ b/kernel/windows8/process.c
+@@ -985,6 +985,37 @@ static int64_t critical_region1413(thread142 *thread,unsigned leave){
+  }
+  return 0;
+ }
++static void kernel_apc_audit_callback(uintptr_t special){
++ serial_text(special?"M1411_APC audit-special ":"M1411_APC audit-normal ");
++ serial_hex(thread_token142(current142));
++ serial_text("\n");
++}
++
++static int64_t kernel_apc_audit_region(unsigned leave){
++ thread142 *thread=threads142+current142;
++ int64_t result=critical_region1413(thread,leave);
++ if(result)return result;
++ serial_text(leave?"M1411_APC audit-leave ":"M1411_APC audit-enter ");
++ serial_hex(thread_token142(current142));
++ serial_text(" depth=");
++ serial_hex(thread->critical_region_depth);
++ serial_text("\n");
++ if(!leave&&thread->critical_region_depth==1){
++  uint64_t tid=thread_token142(current142);
++  int normal=w8_queue_kernel_apc1413(input8.process_id,tid,kernel_apc_audit_callback,0,0);
++  int special=w8_queue_kernel_apc1413(input8.process_id,tid,kernel_apc_audit_callback,1,1);
++  if(normal||special)return -1816;
++ }
++ return 0;
++}
++static void kernel_apc_wait_audit_callback(uintptr_t unused){
++ (void)unused;
++ serial_text("M1411_APC audit-blocked-special ");
++ serial_hex(thread_token142(current142));
++ serial_text(" state=");
++ serial_hex(threads142[current142].state);
++ serial_text("\n");
++}
+ #endif
+ #include "sync142.inc"
+ #ifdef ENGINE_M14
+@@ -1938,7 +1969,7 @@ static int64_t dispatch8(trap_frame*f){
+   if(b==W8_PROCESS_CRITICAL_REGION1413){
+    if(a>1||c||d||e)return -87;
+    thread142 *thread=threads142+current142;
+-   int64_t result=critical_region1413(thread,(unsigned)a);
++   int64_t result=kernel_apc_audit_region((unsigned)a);
+    if(!result&&a&&!thread->critical_region_depth)dispatch_kernel_apcs1413(thread);
+    return result;
+   }
+@@ -1956,6 +1987,9 @@ static int64_t dispatch8(trap_frame*f){
+    target->apcs[tail][1]=d;
+    ++target->apc_count;
+    trace_apc1411("queue",(unsigned)slot);
++   if(target->state==T142_OBJECT&&target->critical_region_depth&&
++      w8_queue_kernel_apc1413(input8.process_id,thread_token142((unsigned)slot),
++                             kernel_apc_wait_audit_callback,0,1))return -1816;
+    if(target->alertable&&user_apc_ready1413(target)&&(target->state==T142_SLEEP||target->state==T142_OBJECT)){
+     target->alertable=0;
+     target->state=T142_READY;
