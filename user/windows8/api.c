@@ -2203,7 +2203,7 @@ static const api8 api8_table[]={
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
  API8(VirtualLock,1),API8(VirtualUnlock,1),
- API8(CreateThreadpoolTimer,1),API8(SetThreadpoolTimer,1),API8(CloseThreadpoolTimer,1),
+ API8(CreateThreadpoolTimer,1),API8(SetThreadpoolTimer,1),API8(WaitForThreadpoolTimerCallbacks,1),API8(CloseThreadpoolTimer,1),
  API8(CreateMemoryResourceNotification,1),API8(QueryMemoryResourceNotification,1),
  API8(SwitchToThread,1),
  API8(EnumTimeFormatsW,1),
