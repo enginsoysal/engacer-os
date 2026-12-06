@@ -4529,3 +4529,23 @@ scoped controls completed, including the expected Bubbles refusal.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
 [Fatal CRT comparison](../../evidence/audit/stage13crtold-fatal.json)
+
+### Round 179 - distinguish loader refusal from application failure
+
+Run the optimized startup harness against Bubbles.scr on stage13crtold
+with --expect-import-refusal. Repeat with a byte-identical copy of the
+fatal CRT fixture, named legacy-crt-fatal-refusal-negative.exe, using
+the same option. Bubbles was refused before dispatch at loader141.inc:929
+and the verifier exited zero. The fatal fixture reached dispatch, returned
+255 in the guest and the verifier rejected the refusal claim with exit 1.
+
+The verifier now also requires a nonzero guest exit and absence of the
+entry dispatch marker when classifying import refusal. The generic
+startup report describes its input as caller-supplied, since this path
+can accept either a third-party binary or an authored fixture.
+Classification: genuine loader refusal and genuine post-dispatch failure
+in the two observed cases. Both scoped checks completed. Whole-audit
+signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Original Bubbles refusal](../../evidence/audit/stage13crtold-bubbles-refusal.json)
+[Post-dispatch negative control](../../evidence/audit/stage13crtold-refusal-negative.json)

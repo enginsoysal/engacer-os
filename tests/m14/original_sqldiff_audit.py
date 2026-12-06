@@ -283,10 +283,14 @@ def main():
     observed_original = (f"Mapped original image: {vendor_name} bytes={mapped_size} "
                          f"source-fnv32={fingerprint(original)}") in output
     observed_original = observed_original and "M8_CPL3_CREATED" in log
+    scope = "Ordinary product picker, original x64 executable with no arguments"
+    if args.compare:
+        scope = "Original x64 sqldiff with independent database inputs"
+    elif args.startup_exe:
+        scope = "Windows and Engacer result comparison of a caller-supplied x64 executable"
     result = dict(build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   executable=vendor_name, dataset_seed=args.seed, archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
-                  scope="Original x64 sqldiff with independent database inputs" if args.compare else
-                        "Ordinary product picker, original x64 executable with no arguments",
+                  scope=scope,
                   original_file_bytes=len(original), pe_mapped_bytes=mapped_size,
                   windows_exit=windows.returncode if windows is not None else None,
                   windows_output=(windows.stdout + windows.stderr).replace(str(executable), vendor_name) if windows is not None else None,
@@ -297,8 +301,9 @@ def main():
         result.pop("matched_missing_arguments")
         result.update(scope="Guest-only import refusal of a byte-identical Windows executable",
                       source_filename=args.startup_exe.name, passed=False,
-                      observed_import_refusal=observed_original and state == 3 and
+                      observed_import_refusal=observed_original and state == 3 and exit_code != 0 and
                       "M8_JOB_FAILED" in log and
+                      "Running the original Windows executable in a protected process." not in output and
                       any(line.startswith("Unsupported import: ") for line in output.splitlines()))
     elif args.sqlite_shell:
         result.pop("matched_missing_arguments")
