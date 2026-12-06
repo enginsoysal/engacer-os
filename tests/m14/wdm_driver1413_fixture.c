@@ -3,6 +3,26 @@
 #ifdef COUNTER_FIXTURE1413
 __declspec(dllimport) int64_t KeQueryPerformanceCounter(int64_t *);
 #endif
+#ifdef KEVENT_FIXTURE1413
+__declspec(dllimport) void KeInitializeEvent(void *,unsigned,uint8_t);
+__declspec(dllimport) int32_t KeSetEvent(void *,int32_t,uint8_t);
+__declspec(dllimport) int32_t KeWaitForSingleObject(void *,unsigned,int8_t,uint8_t,const int64_t *);
+static uint64_t worker_event[3];
+static int check_events(void){
+    uint64_t manual[3],automatic[3],unregistered[3];
+    int64_t poll=0,short_wait=-10000;
+    KeInitializeEvent(manual,0,0);
+    KeInitializeEvent(automatic,1,1);
+    return KeWaitForSingleObject(manual,0,0,0,&poll)==258&&
+           KeWaitForSingleObject(manual,0,0,0,&short_wait)==258&&
+           KeSetEvent(manual,0,0)==0&&KeSetEvent(manual,0,0)!=0&&
+           KeWaitForSingleObject(manual,0,0,0,&poll)==0&&
+           KeWaitForSingleObject(manual,0,0,0,&poll)==0&&
+           KeWaitForSingleObject(automatic,0,0,0,&poll)==0&&
+           KeWaitForSingleObject(automatic,0,0,0,&poll)==258&&
+           KeWaitForSingleObject(unregistered,0,0,0,&poll)==(int32_t)0xc00000bbu;
+}
+#endif
 __declspec(dllimport) void IofCompleteRequest(wdm1413_irp *,int8_t);
 __declspec(dllimport) void RtlInitUnicodeString(wdm1413_unicode_string *,const uint16_t *);
 __declspec(dllimport) void RtlCopyUnicodeString(wdm1413_unicode_string *,const wdm1413_unicode_string *);
@@ -95,6 +115,9 @@ static void complete_pending(wdm1413_device_object *device,void *context){
         request->io_status.result.status=0;
         request->io_status.information=4;
     }else request->io_status.result.status=(int32_t)0xc000000du;
+#ifdef KEVENT_FIXTURE1413
+    if(!operation->removing&&!operation->cancelable)KeSetEvent(worker_event,0,0);
+#endif
     IoFreeWorkItem(operation->item);
     IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
     if(operation->cancelable!=2)IofCompleteRequest(request,0);
@@ -157,6 +180,9 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
                 ExAcquireFastMutexUnsafe(&fixture_mutex);
             }
 #endif
+#ifdef KEVENT_FIXTURE1413
+            if(!removing&&!cancelable)KeInitializeEvent(worker_event,1,0);
+#endif
             IoQueueWorkItem(item,complete_pending,1,&pending);
 #ifdef FAST_MUTEX_FIXTURE1413
             if(!removing&&!cancelable){
@@ -168,6 +194,12 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
                     __atomic_store_n(&mutex_phase,1,__ATOMIC_RELEASE);
                 }
                 ExReleaseFastMutexUnsafe(&fixture_mutex);
+            }
+#endif
+#ifdef KEVENT_FIXTURE1413
+            if(!removing&&!cancelable){
+                int64_t limit=-20000000;
+                if(KeWaitForSingleObject(worker_event,0,0,0,&limit))return status;
             }
 #endif
             if(removing){
@@ -270,6 +302,9 @@ static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
 #ifdef UNSUPPORTED_DRIVER_IMPORT1413
     if(ExGetPreviousMode()!=1)return (int32_t)0xc000000du;
+#endif
+#ifdef KEVENT_FIXTURE1413
+    if(!check_events())return (int32_t)0xc000000du;
 #endif
     if(!registry||driver->size!=sizeof(*driver)||!driver->device_object)return (int32_t)0xc000000du;
 #ifdef USB_DESCRIPTOR_FIXTURE1413

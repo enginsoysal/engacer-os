@@ -23,7 +23,7 @@ parser.add_argument("--reference-hid", dest="reference_driver", action="store_co
                     help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event", "stage13pixfmt", "stage13counter"),
+parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event", "stage13pixfmt", "stage13counter", "stage13kevent"),
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
@@ -148,11 +148,15 @@ def build_driver(out, unsupported=False):
         exports += "RtlCompareMemory\n"
     if revision in ("stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
         exports += "RtlGUIDFromString\n"
+    if revision == "stage13kevent":
+        exports += "KeInitializeEvent\nKeSetEvent\nKeWaitForSingleObject\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(imports)])
     defines = ["-DUNSUPPORTED_DRIVER_IMPORT1413"] if unsupported else []
+    if revision == "stage13kevent":
+        defines.append("-DKEVENT_FIXTURE1413")
     if revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
         defines.append("-DFAST_MUTEX_FIXTURE1413")
     if revision in ("stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
@@ -428,6 +432,8 @@ def main():
             report["malformed_driver_images_rejected"] = {
                 name: hashlib.sha256(image).hexdigest() for name, image in malformed.items()
             }
+        if revision == "stage13kevent":
+            report["native_driver_event_signal_wait_verified"] = True
         if revision == "stage13counter":
             report["native_driver_counter_matches_win32_frequency"] = True
         if revision == "stage13event":

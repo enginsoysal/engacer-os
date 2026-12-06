@@ -220,6 +220,83 @@ static const void *MS driver_parse_configuration1413(const uint8_t *buffer,const
  }
  return 0;
 }
+/* Driver events keep their signal state and wait queues in kernel objects. */
+static struct {void *object; HANDLE handle;} driver_events1413[16];
+static lock142 driver_event_lock1413;
+
+static HANDLE driver_event_handle1413(const void *object){
+ HANDLE handle=0;
+ lock_enter142(&driver_event_lock1413);
+ for(unsigned i=0;i<16;++i)
+  if(driver_events1413[i].handle&&driver_events1413[i].object==object){
+   handle=driver_events1413[i].handle;
+   break;
+  }
+ lock_leave142(&driver_event_lock1413);
+ return handle;
+}
+
+static void MS driver_event_init1413(void *object,unsigned type,uint8_t initial){
+ if(!object||((uintptr_t)object&7)||type>1||
+    sys8(W8_SYS_ACCESS,(uintptr_t)object,24,2,0,0))
+  fail8("Invalid private driver event.");
+ lock_enter142(&driver_event_lock1413);
+ unsigned slot=16;
+ for(unsigned i=0;i<16;++i){
+  if(driver_events1413[i].object==object){slot=i;break;}
+  if(slot==16&&!driver_events1413[i].handle)slot=i;
+ }
+ if(slot==16)fail8("Private driver event quota exhausted.");
+ if(driver_events1413[slot].handle)
+  sys8(W8_SYS_SYNC_CLOSE,driver_events1413[slot].handle,0,0,0,0);
+ w8_sync_request142 request={.kind=1,.manual=type==0,.count=initial!=0,.maximum=1};
+ w8_sync_result142 result={0};
+ if(sys8(W8_SYS_SYNC_CREATE,(uintptr_t)&request,(uintptr_t)&result,0,0,0))
+  fail8("Could not allocate private driver event.");
+ driver_events1413[slot].object=object;
+ driver_events1413[slot].handle=result.handle;
+ lock_leave142(&driver_event_lock1413);
+}
+
+static int32_t MS driver_event_set1413(void *object,int32_t increment,uint8_t wait){
+ HANDLE handle=driver_event_handle1413(object);
+ int32_t previous=0;
+ if(increment||wait||!handle||
+    sys8(W8_SYS_SYNC_OPERATION,handle,1,(uintptr_t)&previous,0,0))
+  fail8("Unsupported private driver event signal.");
+ return previous;
+}
+
+static int32_t MS driver_event_wait1413(void *object,unsigned reason,int8_t mode,
+                                     uint8_t alertable,const int64_t *timeout){
+ (void)reason;
+ HANDLE handle=driver_event_handle1413(object);
+ if(!handle||mode||alertable)return (int32_t)0xc00000bbu;
+ uint32_t milliseconds=UINT32_MAX;
+ if(timeout){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)timeout,sizeof(*timeout),1,0,0))
+   return (int32_t)0xc0000005u;
+  int64_t limit;
+  memcpy(&limit,timeout,sizeof(limit));
+  uint64_t now=limit>0?sys8(W8_SYS_TIME,1,0,0,0,0):0;
+  uint64_t units=limit<0?(uint64_t)(-(limit+1))+1:
+                 (uint64_t)limit>now?(uint64_t)limit-now:0;
+  uint64_t delay=units/10000+(units%10000!=0);
+  if(delay>=UINT32_MAX)return (int32_t)0xc000000du;
+  milliseconds=(uint32_t)delay;
+ }
+ w8_wait_request142 request={.handles={handle},.count=1,.timeout=milliseconds};
+ int64_t result=(int64_t)sys8(W8_SYS_WAIT_OBJECTS,(uintptr_t)&request,0,0,0,0);
+ return result==0||result==258?(int32_t)result:(int32_t)0xc0000008u;
+}
+
+static void driver_events_close1413(void){
+ for(unsigned i=0;i<16;++i)
+  if(driver_events1413[i].handle)
+   sys8(W8_SYS_SYNC_CLOSE,driver_events1413[i].handle,0,0,0,0);
+ memset(driver_events1413,0,sizeof(driver_events1413));
+}
+
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
  int64_t counter=(int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)frequency,0,0,0);
  if(counter<0)fail8("Invalid driver performance counter output.");
@@ -234,6 +311,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
   return 0;
  }
  if(case8(dll,"ntoskrnl.exe"))return 0;
+ if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
+ if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
+ if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
  if(equal8(name,"ExAcquireFastMutexUnsafe"))return (void *)driver_fast_mutex_acquire1413;
  if(equal8(name,"ExReleaseFastMutexUnsafe"))return (void *)driver_fast_mutex_release1413;
  if(equal8(name,"MmGetSystemRoutineAddress"))return (void *)driver_routine_address1413;
@@ -770,6 +850,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   }
  }
  lock_enter142(&loader_lock142);
+ driver_events_close1413();
  if(base)pe8_release_impl142(base);
  driver_active1413=0;
  lock_leave142(&loader_lock142);
