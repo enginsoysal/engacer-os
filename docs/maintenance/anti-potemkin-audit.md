@@ -3127,3 +3127,22 @@ Keep the negative cases in the software suite. Privileged driver
 completion remains open. M14 roadmap progress is 10 of 17 (59%).
 
 [Completion-count report](../../evidence/audit/stage13event-wdm-completion-count.json)
+
+### Round 127 - ReleaseDC window argument on Windows
+
+Static review flagged user/windows8/painting144.inc:8 because ReleaseDC
+discards the HWND and finds the display context by handle and calling
+thread. In a Windows host check, two fresh hidden STATIC windows A and B
+were created on one thread with CreateWindowExW. GetDC(A) returned a
+common DC. ReleaseDC(B, dc) returned 1 and the subsequent ReleaseDC(A, dc)
+returned 0. Both windows were destroyed. This reproduces the observable
+behavior of the Engacer path for a mismatched valid HWND on the same thread.
+The published signature describes the window whose DC is released.
+
+Classification: genuine release implementation by static inspection,
+with the mismatched-window case consistent with the Windows reference.
+No production change is warranted on the basis of this case. The Windows
+experiment does not exercise Engacer end to end or establish class or
+private DC compatibility. M14 roadmap progress remains 10 of 17 (59%).
+
+[ReleaseDC reference](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-releasedc)
