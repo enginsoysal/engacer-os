@@ -6765,3 +6765,23 @@ qualification remain separate. Full audit signoff is 0 of 8 areas.
 
 [Native input summary](../../evidence/audit/stage13crtmode/keyboard-isolation.json)
 [Native caller transcript](../../evidence/audit/stage13crtmode/keyboard-caller-output.txt)
+
+### Round 262 - Native capture ownership across processes
+
+On the exact stage13crtmode QEMU installation, the optimized input
+runner with --capture loaded the purpose-built AMD64 probe in the
+installed 7-Zip app environment. Its parent owned pointer capture.
+A separate CPL3 child confirmed that GetCapture could not read the
+parent window and ReleaseCapture failed with access denied. The
+parent retained and then explicitly released capture. Both jobs
+exited successfully and the test observed zero retained pages.
+
+The transcript says the probe was mapped as 7zFM.exe. This is the
+executable pathname in the disposable fixture, and the mapped bytes
+are the scripted capture probe. This run cannot be counted as
+original 7-Zip application qualification. The two-AppId input
+lifecycle and non-QEMU profiles are separate checks. Full audit
+signoff remains 0 of 8 areas.
+
+[Native capture summary](../../evidence/audit/stage13crtmode/pointer-capture.json)
+[Native capture caller transcript](../../evidence/audit/stage13crtmode/pointer-capture-caller.txt)

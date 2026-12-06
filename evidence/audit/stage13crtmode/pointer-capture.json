@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "build_id": "b6c3422545e7935fd959c940834e3c1f",
+  "iso_sha256": "4fd5c89db23c6f5d0eaea5f624b5d1f270dfd2d1e087edfc7b06a54da7907462",
+  "fixture_sha256": "3e12017b94e4724aed68d82cee61d0503c98b54feadd87282cea75810a3609c0",
+  "control_chords": [
+    "C",
+    "H",
+    "I",
+    "J",
+    "BACKSPACE",
+    "TAB",
+    "ENTER"
+  ],
+  "retained_pages": 0,
+  "foreign_process_cannot_release_pointer_capture": true
+}

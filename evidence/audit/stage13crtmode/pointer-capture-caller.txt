@@ -1,0 +1,16 @@
+Mapped original image: 7zFM.exe bytes=20480 source-fnv32=282172200
+Running the original Windows executable in a protected process.
+
+Mapped original image: CaptureChild1413.exe bytes=20480 source-fnv32=282172200
+Running the original Windows executable in a protected process.
+
+M1413_CAPTURE_OWNER_PASS
+M146_CHORD_READY
+M146_CHORD_C
+M146_CHORD_H
+M146_CHORD_I
+M146_CHORD_J
+M146_CHORD_BACKSPACE
+M146_CHORD_TAB
+M146_CHORD_ENTER
+M146_CHORD_IDENTITY_PASS
