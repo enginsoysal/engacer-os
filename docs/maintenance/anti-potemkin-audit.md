@@ -6841,3 +6841,19 @@ windows. The next attempt enters the removal phase on a separate
 ordinary disk boot. It still checks B both immediately after A is
 removed in that session and on a subsequent independent disk boot.
 Neither interrupted attempt can be used as post-removal evidence.
+
+### Round 266 - Start launch observer accepted ambiguous and absent launches
+
+In tests/m12/taskbar_observe.py the shared launch helper checked
+Start result uniqueness and new-window count only with assertions.
+The M14.13 input runner uses this helper. Under optimization the old
+helper accepted duplicate matching results and a preexisting window
+with an unchanged count. This could misattribute a subsequent
+interaction to a launch that never happened.
+
+Executed the old and new launch functions with optimize=1 and
+controlled dependencies. A single matching Windows Apps result
+with count 0 then 1 passed both. Duplicate matching results and a
+count of 1 then 1 passed before and were rejected after the fix.
+These are host controls of the observer, with native coverage
+tracked separately. Full audit signoff remains 0 of 8 areas.
