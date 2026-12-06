@@ -5367,3 +5367,26 @@ stencil formats remain unsupported. Full audit signoff is 0 of 8 areas
 [Exact-byte Windows and Engacer D16 comparison](../../evidence/audit/stage13d3ddepth/original-windows-d3d9-depth-startup.json)
 [Depth mutation results](../../evidence/audit/stage13d3ddepth/raster-depth-mutation.json)
 [Original device creation attempt](../../evidence/audit/stage13d3ddepth/original-Bubbles-observation-args-window.json)
+
+### Round 205 — original swap-effect rejection
+
+The compact QEMU installation and two disk-only starts passed on
+22fdab2701e7599add3304e4deb52650bc983eee. Bubbles /s queried a
+fullscreen mode, then asked CreateDevice for a windowed device with
+zero backbuffer dimensions, one X8R8G8B8 backbuffer, D16 depth,
+software vertex processing and D3DSWAPEFFECT_COPY (3). The expanded
+rejection trace shows that the software provider required DISCARD
+(1) even for a windowed device. This is the identified CreateDevice
+blocker on the measured run.
+
+Commit b990ab5c admits single-buffer windowed COPY presentation
+through the existing copied frame path. A Windows SDK probe built with
+D3D9_COPY_PROBE and D3D9_DEPTH_PROBE verified on Windows that foreground
+and background pixels survive Present. Its exact-PE Engacer comparison
+and the original Bubbles retest are pending.
+
+Classification: partial original application execution. Full audit
+signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dparam/compact.json)
+[Original presentation parameters](../../evidence/audit/stage13d3dparam/original-Bubbles-observation-args-window.json)
