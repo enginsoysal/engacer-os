@@ -4362,3 +4362,38 @@ signoff remains 0 of 8 areas and M14.13 remains open.
 
 [Modified ISO install and disk boot](../../evidence/audit/stage13gpuerr-compact.json)
 [Real device error, recovery and exact test patch](../../evidence/audit/stage13gpuerr-recovery.json)
+
+### Round 175 - native modal TaskDialog and real common-button selection
+
+Build c228639b as stage13taskdlg and install with native1.py
+--stage 13 --image-revision stage13taskdlg --profile compact.
+Compile tests/m14/task_dialog_probe.c as a freestanding AMD64 Win32
+console PE with entry. Import TaskDialog from COMCTL32 ordinal 344
+using TaskDialog @344 NONAME, and embed a manifest requesting
+Common-Controls 6.0.0.0 with public-key token 6595b64144ccf1df.
+Run original_sqldiff_audit.py under Python optimization with
+--revision stage13taskdlg --startup-exe task-dialog-probe.exe
+--startup-text M14_TASK_DIALOG_PASS --startup-dialog-button
+"Task dialog default" OK --startup-dialog-button "Task dialog Retry" Retry.
+
+The first guest attempt timed out in the test helper while looking
+for a Windows-style foreground button. The final run uses QEMU
+pointer clicks on each visible, named guest button. Windows uses
+the binary's owned test helper to select a native button. The same
+binary passed in both systems and returned the expected ID for the
+default OK and selected Retry buttons. Exact report includes both
+guest pointer actions. Resource strings, icon variants, text
+wrapping, cancellation and all combinations of common buttons
+require further coverage. The runtime explicitly refuses stock icons.
+
+The byte-identical Bubbles recheck no longer reports COMCTL32
+ordinal 344. Fifteen imports remain unresolved, including
+Direct3DCreate9. Classification: genuine native modal dialog for the
+exercised cases, partial TaskDialog and app compatibility.
+Three scoped checks completed (3/3). Whole-audit signoff remains
+0 of 8 areas and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13taskdlg-compact.json)
+[Initial guest automation failure](../../evidence/audit/stage13taskdlg-first-run.json)
+[Windows and actual QEMU button selections](../../evidence/audit/stage13taskdlg-probe.json)
+[Original Bubbles refusal](../../evidence/audit/stage13taskdlg-bubbles-refusal.json)

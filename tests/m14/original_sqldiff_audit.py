@@ -27,6 +27,8 @@ parser.add_argument("--sqlite-write", action="store_true", help="Commit and roll
 parser.add_argument("--seed", type=int, help="Reproduce a randomized database case; requires --compare")
 parser.add_argument("--startup-exe", type=Path, help="Compare an original executable with no arguments")
 parser.add_argument("--startup-text", help="Text expected in both startup results")
+parser.add_argument("--startup-dialog-button", nargs=2, action="append", default=[],
+                    metavar=("TITLE", "BUTTON"), help="Click a visible guest dialog button")
 parser.add_argument("--expect-import-refusal", action="store_true",
                     help="Verify guest import rejection without running the binary on Windows")
 args = parser.parse_args()
@@ -38,6 +40,8 @@ if args.startup_exe and (args.compare or not (args.startup_text or args.expect_i
     parser.error("--startup-exe requires --startup-text or --expect-import-refusal and excludes --compare")
 if args.startup_text and not args.startup_exe:
     parser.error("--startup-text requires --startup-exe")
+if args.startup_dialog_button and not (args.startup_exe and args.startup_text):
+    parser.error("--startup-dialog-button requires a Windows and guest startup comparison")
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
     parser.error("--console-handles requires --compare and excludes other controls")
 if args.changeset and (not args.compare or args.io_control):
@@ -233,6 +237,10 @@ def main():
         else:
             raise AssertionError("The original vendor binary was missing from the picker")
         pointer.desktop(55000 + index, True)
+        dialog_actions = []
+        if args.startup_dialog_button:
+            from original_window_trace4 import views
+            scale = c.flag(guest, "scale73") / 2
         marker = len(guest.log())
         pointer.desktop(54011, True, settle=False)
         deadline = time.monotonic() + 120
@@ -240,6 +248,23 @@ def main():
             log = guest.log()[marker:]
             if "M8_JOB_DONE" in log or "M8_JOB_FAILED" in log:
                 break
+            if len(dialog_actions) < len(args.startup_dialog_button):
+                title, label = args.startup_dialog_button[len(dialog_actions)]
+                guest_windows = views(guest)
+                dialog = next((w for w in guest_windows if w["class_name"] == "#32770"
+                               and w["visible"] and w["title"] == title), None)
+                if dialog:
+                    button = next((w for w in guest_windows if w["parent"] == dialog["handle"]
+                                   and w["visible"] and w["enabled"]
+                                   and w["class_name"] == "Button" and w["title"] == label), None)
+                    if button:
+                        x, y = dialog["bounds"][:2]
+                        bx, by, width, height = button["bounds"]
+                        pointer.move(int((x + 1 + bx + width // 2) * scale),
+                                     int((y + 40 + by + height // 2) * scale))
+                        pointer.down(True)
+                        pointer.down(False)
+                        dialog_actions.append({"title": title, "button": label})
             time.sleep(0.1)
         else:
             raise TimeoutError("The native original binary attempt did not finish")
@@ -347,6 +372,9 @@ def main():
         result["console_handle_control"] = all(marker in output.splitlines()
                                                for marker in ("CONOUT_FIRST", "CONOUT_SECOND"))
         result["passed"] = result["passed"] and result["console_handle_control"]
+    if args.startup_dialog_button:
+        result["dialog_actions"] = dialog_actions
+        result["passed"] = result["passed"] and len(dialog_actions) == len(args.startup_dialog_button)
     data = json.dumps(result, indent=2)
     (stage / report_name).write_text(data + "\n", encoding="utf-8")
     print(data)

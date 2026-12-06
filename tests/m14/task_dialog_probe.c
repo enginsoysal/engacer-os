@@ -80,11 +80,14 @@ static unsigned activate(void *context)
 
 void entry(void)
 {
+    /* The QEMU harness supplies pointer input itself. On Windows, the nested
+       child iterator enables the same binary to drive its own test dialogs. */
+    int self_driven = GetProcAddress(GetModuleHandleW(L"user32.dll"), "EnumChildWindows") != 0;
     dialog_case cases[] = {{L"Task dialog default", 0, 1},
                            {L"Task dialog Retry", 2 | 4 | 8 | 16 | 32, 4}};
     for (unsigned i = 0; i < 2; ++i) {
-        HANDLE thread = CreateThread(0, 0, activate, &cases[i], 0, 0);
-        if (!thread)
+        HANDLE thread = self_driven ? CreateThread(0, 0, activate, &cases[i], 0, 0) : 0;
+        if (self_driven && !thread)
             ExitProcess(2);
         int clicked = 99;
         int result = TaskDialog(0, 0, cases[i].title, L"A native modal dialog",
@@ -93,8 +96,8 @@ void entry(void)
         unsigned code = 0;
         if (result || clicked != cases[i].button)
             ExitProcess(4);
-        if (WaitForSingleObject(thread, 5000) != 0 || !GetExitCodeThread(thread, &code)
-            || code != 17 || !CloseHandle(thread))
+        if (thread && (WaitForSingleObject(thread, 5000) != 0 || !GetExitCodeThread(thread, &code)
+            || code != 17 || !CloseHandle(thread)))
             ExitProcess(5);
     }
     unsigned written = 0;

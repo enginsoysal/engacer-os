@@ -1,0 +1,26 @@
+{
+  "build_id": "724b7e5db11e20750176b44b0f1c4ea3",
+  "iso_sha256": "9d90d68e96711efb7ba471bbe03c817222d768ddb3bd33760c8dd72752459517",
+  "executable": "task-dialog-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "719353ea72e110661bd3019ec32d8c50e05c1f583847ede04b937e5ddb430ec0",
+  "scope": "Ordinary product picker, original x64 executable with no arguments",
+  "original_file_bytes": 5632,
+  "pe_mapped_bytes": 24576,
+  "windows_exit": 0,
+  "windows_output": "M14_TASK_DIALOG_PASS\n",
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 3,
+  "native_message": "",
+  "native_output": "Mapped original image: task-dialog-probe.exe bytes=24576 source-fnv32=1948920674\nRunning the original Windows executable in a protected process.\n\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000003",
+    "M8_JOB_FAILED code=0x0000000000000003"
+  ],
+  "matched_missing_arguments": false,
+  "passed": false
+}
