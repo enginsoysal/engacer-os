@@ -70,6 +70,11 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
     if m11:sources.extend(sorted((ROOT/'tools/build').glob('m11*.py')))
     if m12:sources.extend(sorted((ROOT/'tools/build').glob('m12*.py')))
     if m14:
+        math_root=ROOT/'third_party/musl-math'
+        math_pins=json.loads((math_root/'provenance.json').read_text(encoding='utf-8'))['files']
+        for filename,expected in math_pins.items():
+            if sha(math_root/filename)!=expected:raise ValueError('Pinned musl math bytes changed: '+filename)
+        sources.extend(path for path in math_root.rglob('*') if path.is_file())
         sources.extend(sorted((ROOT/'tools/build').glob('m14*.py')))
         sources.append(ROOT/'tools/build/msi147.py')
         sources.append(ROOT/'tools/build/tools147.py')

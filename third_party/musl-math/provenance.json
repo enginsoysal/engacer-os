@@ -1,0 +1,19 @@
+{
+  "version": "1.2.5",
+  "archive": "https://codeload.github.com/ifduyue/musl/tar.gz/refs/tags/v1.2.5",
+  "archive_sha256": "83ff394502d1c334b040ea9bc66ec48bba453585e25b05f4bde3741d8245d883",
+  "files": {
+    "COPYRIGHT": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+    "sinf.c": "2583af55446f07da3225186c368a7aae5a0a0a0edab268967f4122b92e222b87",
+    "cosf.c": "33cf828e8e733da2b72c723b9ff20057b9a4f10df72a3923dadcb626c23d222c",
+    "__rem_pio2f.c": "b73a0219ba4a34e39ed904b5008126ff1b12dfa1a4a380941363c8db5088d756",
+    "__rem_pio2_large.c": "b97f19fb5951c83a0c10506fab35646caefde13bd03100ad2af55ef00af0b9fb",
+    "__sindf.c": "de7026bcd159b7d06a8cbcc162df722014f3b1a3cc4183116b6b7829eef1d118",
+    "__cosdf.c": "0ba872cc7e26b93bb9784d19fee84b263e1fa3543a76ec3c0893aea47453a2a7",
+    "acosf.c": "b20b3dcb58ce7cc55963945f8cb83efbf064b29d2da3011f2cec5d08459f2aa7",
+    "atan2f.c": "31a61a0a4c7b00db625b708525f24673a83df868a3e363042c9cc9dcf0aaeec8",
+    "atanf.c": "e0533d7b72aabce311a758a1f94fd15e5d4067be73b716cb1f425df5bc9039d6",
+    "floor.c": "b9ccb9363719a84be218d60c56717f4fb0234e170c305e36ce21c30e1f42f8e1",
+    "scalbn.c": "a2e766283ed30c2b30c71e01dbdabef58faf92cc9aa84a01c1ce1069b6625696"
+  }
+}

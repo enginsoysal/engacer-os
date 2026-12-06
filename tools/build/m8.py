@@ -38,6 +38,9 @@ def runtime(work, tools, common, msix_publishers=()):
                                          'fmont', 'modpow2', 'montmul', 'muladd',
                                          'ninv31', 'sub', 'tmont'))
         dependencies.append('third_party/bearssl/src/int/i32_div32.c')
+        dependencies.extend('third_party/musl-math/' + name + '.c' for name in (
+            'sinf', 'cosf', 'acosf', 'atan2f', 'atanf', '__sindf', '__cosdf',
+            '__rem_pio2f', '__rem_pio2_large', 'floor', 'scalbn'))
     for name in sources:
         source = ROOT / 'user/windows8' / (name + '.c')
         if not source.is_file():
@@ -53,7 +56,12 @@ def runtime(work, tools, common, msix_publishers=()):
         objects.append(obj)
     for source in dependencies:
         obj = work / ('windows8-' + Path(source).stem + '.o')
-        command([tools['clang'], '--target=x86_64-unknown-none-elf', *common,
+        flags = common
+        if source.startswith('third_party/musl-math/'):
+            flags = [option for option in common if option != '-mgeneral-regs-only']
+            flags += ['-I', ROOT / 'third_party/musl-math/engacer-include']
+            flags += [f'-D{name}=engacer_math_{name}' for name in ('sinf', 'cosf', 'acosf', 'atan2f')]
+        command([tools['clang'], '--target=x86_64-unknown-none-elf', *flags,
                  '-mcmodel=large', '-fno-pic', '-fno-pie', '-fno-asynchronous-unwind-tables',
                  '-DMSPACK_NO_DEFAULT_SYSTEM', '-DSIZEOF_OFF_T=8', '-DDEBUG=0',
                  '-I', ROOT / 'third_party/libmspack-port', '-I', ROOT / 'third_party/libmspack',

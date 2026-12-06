@@ -284,6 +284,36 @@ static float MS __attribute__((target("sse2"))) f_sqrtf(float value){
  __asm__("sqrtss %1,%0":"=x"(root):"x"(value));
  return root;
 }
+#ifdef ENGINE_M14
+float engacer_math_acosf(float);
+float engacer_math_atan2f(float,float);
+float engacer_math_cosf(float);
+float engacer_math_sinf(float);
+#define CRT_FLOAT8 __attribute__((target("sse2")))
+static uint32_t CRT_FLOAT8 float_magnitude8(float value){
+ uint32_t bits;
+ memcpy(&bits,&value,sizeof(bits));
+ return bits&UINT32_C(0x7fffffff);
+}
+static float MS CRT_FLOAT8 f_acosf(float value){
+ if(float_magnitude8(value)>UINT32_C(0x3f800000))*f__errno()=33;
+ return engacer_math_acosf(value);
+}
+static float MS CRT_FLOAT8 f_atan2f(float y,float x){
+ if(float_magnitude8(x)>UINT32_C(0x7f800000)||
+    float_magnitude8(y)>UINT32_C(0x7f800000))*f__errno()=33;
+ return engacer_math_atan2f(y,x);
+}
+static float MS CRT_FLOAT8 f_cosf(float value){
+ if(float_magnitude8(value)>=UINT32_C(0x7f800000))*f__errno()=33;
+ return engacer_math_cosf(value);
+}
+static float MS CRT_FLOAT8 f_sinf(float value){
+ if(float_magnitude8(value)>=UINT32_C(0x7f800000))*f__errno()=33;
+ return engacer_math_sinf(value);
+}
+#undef CRT_FLOAT8
+#endif
 static int MS f_memcmp(const void*a,const void*b,size_t n){return memcmp(a,b,n);}
 static size_t MS f_strlen(const char*s){return strlen(s);}
 static int MS f_strcmp(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return (uint8_t)*a-(uint8_t)*b;}
@@ -2478,6 +2508,9 @@ static const api8 api8_table[]={
  API8(EventActivityIdControl,5),
  API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),
  API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
+#ifdef ENGINE_M14
+ API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
+#endif
  API8(_lock,2),API8(_unlock,2),API8(GetVersionExA,1),
  API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
  {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},

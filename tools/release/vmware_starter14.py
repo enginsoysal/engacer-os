@@ -33,7 +33,8 @@ def current_notices14():
            'third_party/mozilla-ca/provenance.json','third_party/inter/OFL.txt',
            'third_party/miniz/LICENSE','third_party/7zip/LICENSE.txt',
            'third_party/libmspack/COPYING.LIB','third_party/unicode/LICENSE.txt',
-           'third_party/unicode/provenance.json']
+           'third_party/unicode/provenance.json','third_party/musl-math/COPYRIGHT',
+           'third_party/musl-math/provenance.json']
     for path in paths:text+='\n===== '+path+' =====\n\n'+(ROOT/path).read_text(encoding='utf-8')+'\n'
     return text
 
