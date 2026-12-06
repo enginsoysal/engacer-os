@@ -3345,3 +3345,29 @@ Precision 7520 and OEM Secure Boot remain open. M14 roadmap
 progress is 10 of 17 (59%).
 
 [Exact USB IMG report](../../evidence/audit/stage13ansipath-usb.json)
+
+### Round 137 - WinUSB direct import gap by provider
+
+Static inventory of the Windows host binary matches the SHA-256 from
+the guest reference runs. Compare pe() in tools/m14/inventory.py with
+the explicit user-mode driver resolver in user/windows8/loader141.inc:223.
+Of 56 unique imports per provider, 9 have explicit resolver entries
+and 47 do not. NT exports account for 7 matches and 36 gaps. USBD has
+2 matches and no gaps. HAL, WPP recorder and WDF loader have 1, 5 and 5
+gaps respectively. The JSON preserves the individual symbols and
+whether they are direct or delayed. Name matches are only a static
+upper bound on the verified ABI. The WDF function table brings
+additional runtime dependencies beyond the import table.
+
+Classification: partial driver compatibility, high severity if
+presented as working WinUSB. The first observed QEMU failure at
+KeLeaveCriticalRegion is consistent with the inventory. Normal kernel
+APC delivery, nesting and ownership need real scheduler and lifecycle
+semantics. The existing user APC queue in kernel/windows8/process.c
+does not supply these contracts. The next acceptance work needs the
+driver runtime and WDF request/device lifecycle plus independently
+observed hardware I/O and cancellation. M14 roadmap progress is
+10 of 17 (59%).
+
+[Exact static gap](../../evidence/audit/winusb-private-resolver-gap.json)
+[Critical region semantics](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/critical-regions-and-guarded-regions)

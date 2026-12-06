@@ -1,0 +1,104 @@
+{
+  "scope": "Static comparison of WinUSB import names and the private driver resolver, no DriverEntry or transfer claim",
+  "commit": "f7507471fdce1c11bc17d6c9263edaab3d5fe05f",
+  "binary": "winusb.sys",
+  "sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "architecture": "x64",
+  "resolver": "user/windows8/loader141.inc",
+  "groups": [
+    {
+      "provider": "ntoskrnl.exe",
+      "delayed": false,
+      "matched": [
+        "ExAcquireFastMutexUnsafe",
+        "ExReleaseFastMutexUnsafe",
+        "MmGetSystemRoutineAddress",
+        "RtlCompareMemory",
+        "RtlCopyUnicodeString",
+        "RtlGUIDFromString",
+        "RtlInitUnicodeString"
+      ],
+      "missing": [
+        "DbgPrintEx",
+        "ExAllocatePool2",
+        "ExFreePoolWithTag",
+        "ExInterlockedInsertHeadList",
+        "ExInterlockedInsertTailList",
+        "ExInterlockedRemoveHeadList",
+        "IoAllocateMdl",
+        "IoBuildPartialMdl",
+        "IoFreeMdl",
+        "IoGetAttachedDeviceReference",
+        "IoGetDevicePropertyData",
+        "IoGetLowerDeviceObject",
+        "IoSetDeviceInterfacePropertyData",
+        "IoWMIRegistrationControl",
+        "KeAcquireSpinLockRaiseToDpc",
+        "KeEnterCriticalRegion",
+        "KeInitializeEvent",
+        "KeInitializeSpinLock",
+        "KeLeaveCriticalRegion",
+        "KeReleaseSpinLock",
+        "KeSetEvent",
+        "KeWaitForSingleObject",
+        "ObfDereferenceObject",
+        "PoDirectedDripsSetDeviceFlags",
+        "RtlArmFeatureUsageProviderFlushNotification",
+        "RtlGetVersion",
+        "RtlNotifyFeatureUsage",
+        "RtlQueryFeatureConfiguration",
+        "RtlQueryFeatureConfigurationChangeStamp",
+        "RtlRandomEx",
+        "RtlRecordFeatureUsage",
+        "RtlRegisterFeatureConfigurationChangeNotification",
+        "RtlRegisterFeatureUsageProvider",
+        "RtlUnregisterFeatureConfigurationChangeNotification",
+        "RtlUnregisterFeatureUsageProvider",
+        "_wcsnicmp"
+      ]
+    },
+    {
+      "provider": "hal.dll",
+      "delayed": false,
+      "matched": [],
+      "missing": [
+        "KeQueryPerformanceCounter"
+      ]
+    },
+    {
+      "provider": "usbd.sys",
+      "delayed": false,
+      "matched": [
+        "USBD_ParseConfigurationDescriptorEx",
+        "USBD_ParseDescriptors"
+      ],
+      "missing": []
+    },
+    {
+      "provider": "wpprecorder.sys",
+      "delayed": false,
+      "matched": [],
+      "missing": [
+        "WppAutoLogStart",
+        "WppAutoLogStop",
+        "WppAutoLogTrace",
+        "imp_WppRecorderConfigure",
+        "imp_WppRecorderReplay"
+      ]
+    },
+    {
+      "provider": "wdfldr.sys",
+      "delayed": false,
+      "matched": [],
+      "missing": [
+        "WdfLdrQueryInterface",
+        "WdfVersionBind",
+        "WdfVersionBindClass",
+        "WdfVersionUnbind",
+        "WdfVersionUnbindClass"
+      ]
+    }
+  ],
+  "matched": 9,
+  "missing": 47
+}
