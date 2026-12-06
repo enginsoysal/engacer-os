@@ -10,10 +10,11 @@ static void check(int condition, unsigned code)
 
 #ifdef CHECK_MONITOR_GEOMETRY
 static unsigned monitor_calls;
+static HDC expected_dc;
 static BOOL CALLBACK observe_monitor(HMONITOR monitor,HDC dc,LPRECT rectangle,LPARAM data)
 {
     ++monitor_calls;
-    check(monitor && !dc && data == 0x1234567887654321LL, 97);
+    check(monitor && !!dc == !!expected_dc && data == 0x1234567887654321LL, 97);
     check(rectangle->left == 10 && rectangle->top == 12 &&
           rectangle->right == 25 && rectangle->bottom == 31, 98);
     return FALSE;
@@ -36,8 +37,12 @@ static void check_monitor_geometry(void)
     RECT clip = {10, 12, 25, 31};
     check(!EnumDisplayMonitors(0, &clip, observe_monitor, 0x1234567887654321LL) &&
           monitor_calls == 1, 102);
+    expected_dc = GetDC(0);
+    check(expected_dc && !EnumDisplayMonitors(expected_dc, &clip, observe_monitor,
+                                               0x1234567887654321LL) &&
+          monitor_calls == 2 && ReleaseDC(0, expected_dc), 104);
     SetRectEmpty(&clip);
-    check(EnumDisplayMonitors(0, &clip, observe_monitor, 0) && monitor_calls == 1, 103);
+    check(EnumDisplayMonitors(0, &clip, observe_monitor, 0) && monitor_calls == 2, 103);
 }
 #endif
 

@@ -20,8 +20,9 @@ static int MS f_EnumDisplayMonitors(HANDLE dc,const win_rect144 *clip,monitor_ca
  wui_metrics144 metrics;
  if(!window_metrics144(&metrics))return 0;
  win_rect144 visible={0,0,(int)metrics.width,(int)metrics.height};
+ native_dc144 *surface=0;
  if(dc){
-  native_dc144 *surface=dc_lookup144(dc);
+  surface=dc_lookup144(dc);
   if(!surface)return 0;
   win_rect144 origin={0};
   if(surface->window!=DESKTOP_HANDLE148){
@@ -33,7 +34,16 @@ static int MS f_EnumDisplayMonitors(HANDLE dc,const win_rect144 *clip,monitor_ca
   visible=rect_intersection148(visible,surface->clip);
  }
  if(clip)visible=rect_intersection148(visible,*clip);
- return !rect_nonempty144(visible)||callback(MONITOR_HANDLE148,dc,&visible,data);
+ if(!rect_nonempty144(visible))return 1;
+ if(!surface)return callback(MONITOR_HANDLE148,0,&visible,data);
+ HANDLE window=surface->window;
+ HANDLE view=surface->window_surface?f_GetWindowDC(window):f_GetDC(window);
+ if(!view)return 0;
+ native_dc144 *view_surface=dc_lookup144(view);
+ view_surface->clip=visible;
+ int result=callback(MONITOR_HANDLE148,view,&visible,data);
+ f_ReleaseDC(window,view);
+ return result;
 }
 #endif
 static int MS f_GetDeviceCaps(HANDLE dc,int index){if(!dc_lookup144(dc))return 0;wui_metrics144 metrics;if(!window_metrics144(&metrics))return 0;switch(index){case 2:case 14:case 36:return 1;case 8:return(int)metrics.width;case 10:return(int)metrics.height;case 12:return 32;case 24:return -1;case 88:case 90:return 96;default:last8(50);return 0;}}
