@@ -15,15 +15,20 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def write(path,value):path.write_bytes((json.dumps(value,indent=2)+'\n').encode())
 
 def git_inputs(records):
+    if not records:
+        raise AssertionError('The build manifest has no source inputs')
     paths=list(records)
     raw=subprocess.run(['git','cat-file','--batch'],cwd=ROOT,input=''.join('HEAD:'+p+'\n' for p in paths).encode(),capture_output=True,check=True).stdout
     at=0
     for path in paths:
         end=raw.index(b'\n',at);header=raw[at:end].split()
-        assert len(header)==3 and header[1]==b'blob',path
+        if len(header)!=3 or header[1]!=b'blob':
+            raise AssertionError(('Git source is not a blob',path))
         size=int(header[2]);body=raw[end+1:end+1+size];at=end+size+2
-        assert hashlib.sha256(body).hexdigest()==records[path],('Git source differs',path)
-        assert sha(ROOT/path)==records[path],('Working source differs',path)
+        if hashlib.sha256(body).hexdigest()!=records[path]:
+            raise AssertionError(('Git source differs',path))
+        if sha(ROOT/path)!=records[path]:
+            raise AssertionError(('Working source differs',path))
 
 def desktop_state(path):
     text=path.read_text();sections={}

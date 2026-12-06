@@ -3566,3 +3566,26 @@ after the UI fixture is constructed, run the native1 xHCI test with
 entry. M14 roadmap progress is 10 of 17 (59%).
 
 [Signed media and firmware-policy evidence](../../evidence/audit/stage13poolsec-enrolled-boot.json)
+
+### Round 146 - release source-digest check survives Python optimization
+
+Classification: partial release verification, high severity. The shared
+publish check in tests/m12/verify_components.py:17 used assert for both
+the Git blob and working-file digests. publish14.py delegates source
+verification to that helper. Python -O removed the assertions, and the
+old helper accepted an all-zero SHA-256 for user/windows8/loader141.inc.
+
+Explicit exceptions now reject empty input, missing blobs and
+mismatched Git or working-file digests. Under Python -O, the authentic
+single-file input passed, a wrong digest and a missing path failed,
+and an injected wrong working-file digest failed. The complete signed
+stage13poolsec manifest verified 893 actual inputs against Git and
+disk. Replacing the loader digest in that manifest with zeros failed.
+
+Reproduce with PYTHONPATH including tests/m12 and call
+verify_components.git_inputs with source_sha256 from
+dist/m14stage13poolsec-build-manifest.json under py -3.10 -O. Replace
+the digest for user/windows8/loader141.inc with 64 zeros for the
+negative case. This checks source integrity, independently of native
+capability acceptance. M14.13 remains open and M14 roadmap progress
+is 10 of 17 (59%).
