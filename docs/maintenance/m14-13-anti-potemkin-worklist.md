@@ -236,3 +236,35 @@ Progress on this initial worklist is 9 of 9 rows closed. The
 M14.13 handoff still requires reviewing the mandatory acceptance
 criteria against their original-caller, device and deployment evidence.
 This worklist alone does not close the milestone or the wider audit.
+
+## Handoff to M14.13 implementation
+
+The nine confirmed findings in the initial acceptance-related worklist
+have closed with scoped controls. The wider repository audit remains
+open. The M14.13 development evidence covers several distinct builds.
+None of those builds constitutes final stage acceptance.
+
+| Mandatory acceptance | Verified development evidence | Remaining work |
+| --- | --- | --- |
+| Original caller delivers actual graphics, compute, media, input or device work | Original Bubbles draws animated pixels in QEMU using software Direct3D. VirGL compute, input, HDA and IPPS fixture clients observe real device or endpoint results. | Qualify original callers for the remaining device capabilities on declared profiles. Measure original graphics fidelity and performance and distinguish software and hardware acceleration. |
+| Two apps share the device with separate ownership through remove, fault and update | Private-service VirGL repair, removal and reinstall preserved the peer context. Native input, HDA and IPPS fixtures demonstrated separate AppIds and survived removal or reboot in their recorded cases. | Exercise actual update and app fault while the peer continues device work, including original callers where required. Check ownership and private component hashes before and after each operation. |
+| Reset, removal, timeout, failed allocation, cancellation and privilege enforcement | QEMU USB detach/reattach rejected old handles. VirGL, WDM and media fixtures cover selected failure, cancellation and teardown paths. Unsigned boot and tampered payload refusal were verified on enrolled QEMU. | Run the complete fault matrix for the supported device profiles, including native platform-driver protection and fault-time resource recovery. |
+| Concurrent and exclusive resource arbitration | Two independent VirGL contexts and an exclusive HDA stream were observed. IPPS endpoint and owner isolation were tested. | Verify applicable arbitration outcomes with the final candidate and required original callers. |
+| Privileged and global driver contracts | WDM software fixtures exercise buffered and pending requests, completion, cancellation and teardown. Untouched WinUSB and HID class still stop before DriverEntry. Their import and ABI inventories are recorded. | Implement contracts in dependency order and qualify original WinUSB, HID class, USB Audio 2.0 and NVMe behavior against controlled devices. A resolved import or successful DriverEntry alone is insufficient. |
+| Device profiles and measured cost | Individual development reports contain fault cleanup, retained page, DMA and operation observations on specific profiles. | Measure attributable CPU, RAM, VRAM, DMA, latency, I/O and idle costs for each final profile, including physical hardware. |
+| Exact release and publication | Multiple development ISOs have independent QEMU and VMware installation and disk-boot proof. Owner-enrolled Secure Boot is verified on QEMU. | Build one clean final candidate, rerun the scoped matrix in QEMU, VMware and on declared physical hardware, then publish its hashes, ISO, results, English manuals and website. Factory-trust Secure Boot and the physical Dell remain unverified. |
+
+Use the [app ownership contract](../architecture/windows-app-environments.md)
+throughout. Continue in order with the device/driver ownership and
+contract baseline, followed by device mediation, arbitration, original
+operations, per-app teardown and exact release acceptance. The first
+concrete driver boundary is WinUSB's critical-region contract. The
+original WinUSB run hit KeLeaveCriticalRegion before DriverEntry. Derive
+matched enter/leave, thread ownership and delivery semantics before
+adding an export. Then use the original binary to confirm its next
+boundary and ultimately a completed owned transfer and cancellation.
+
+[Original WinUSB refusal](../../evidence/audit/stage13d3dalpha/wdm-winusb-scope-retest.json)
+[Original HID class refusal](../../evidence/audit/stage13d3dalpha/wdm-hid-scope-retest.json)
+[Independent app lifecycle](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
+[Paired native input](../../evidence/audit/stage13crtmode/keyboard-pair.json)
