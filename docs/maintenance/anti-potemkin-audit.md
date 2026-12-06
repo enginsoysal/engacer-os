@@ -4332,3 +4332,33 @@ and runtime verification remain open. Whole-audit signoff remains
 0 of 8 areas and M14.13 remains open.
 
 [Manifest identity and ordinal inventory](../../evidence/audit/bubbles-comctl32-ordinal.json)
+
+### Round 174 - actual VirtIO GPU error response and app recovery
+
+In an isolated checkout of 58bf6171, apply and commit the exact
+reproduction_patch in stage13gpuerr-recovery.json. The patch
+substitutes one unsupported VirtIO command for a clear with a
+unique test color and extends the WGL fixture. The command still
+passes through the normal DMA queue to the actual virtual device.
+Build as stage13gpuerr and run native1.py --stage 13
+--image-revision stage13gpuerr --profile compact followed by
+file_control1413_native.py --gpu --wgl --image-revision
+stage13gpuerr under Python optimization.
+
+QEMU returned error response 0x1200 to request type zero.
+Both contexts in the process lost their native objects and their
+next use reported a GL error. The fixture deleted the old WGL
+objects, recreated a native context, and read back 16 exact
+pixels from a new clear. The ordinary presentation checks
+then passed and the guest reported zero retained pages. The
+readback_pixels field inherited from the ordinary fixture covers
+the normal suite and does not include those extra 16 pixels.
+
+Classification: genuine recovery from a virtual device command
+rejection. Two scoped checks completed (2/2). Physical device
+disconnect, command timeouts, preservation across a shared-device
+reset and original renderer support remain open. Whole-audit
+signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Modified ISO install and disk boot](../../evidence/audit/stage13gpuerr-compact.json)
+[Real device error, recovery and exact test patch](../../evidence/audit/stage13gpuerr-recovery.json)
