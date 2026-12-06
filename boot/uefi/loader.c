@@ -199,17 +199,32 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
     boot->kernel=(os_boot_range){plan.low,plan.high-plan.low};
     boot->initimage=(os_boot_range){(uint64_t)(uintptr_t)init,init_size};
     efi_gop *gop=0;
+    const char *display_error="UEFI graphics output is unavailable.";
     if(!EFI_ERROR(bs->locate_protocol(&gop_guid,0,(void**)&gop)) && gop && gop->mode && gop->mode->info && gop->mode->info_size>=36) {
 #ifdef ENGINE_M73
         preferred_display73(gop);
 #endif
-        efi_gop_mode *m=gop->mode;efi_gop_info *v=m->info;
-        if(v->format<=1 && m->framebuffer && m->framebuffer<UINT64_C(0x100000000) &&
-           m->framebuffer_size<=UINT64_C(0x100000000)-m->framebuffer && v->pixels_per_scanline<=UINT32_MAX/4) {
+        efi_gop_mode *m=gop->mode;
+        efi_gop_info *v=m&&m->info_size>=36?m->info:0;
+        if(!v||v->format>1)display_error="UEFI graphics mode has no supported pixel format.";
+        else if(m->framebuffer>=UINT64_C(0x100000000) ||
+                m->framebuffer_size>UINT64_C(0x100000000)-m->framebuffer)
+            display_error="UEFI framebuffer crosses the 4 GiB address limit.";
+        else if(!m->framebuffer||!v->width||!v->height||v->width>8192||v->height>8192||
+                v->pixels_per_scanline<v->width||v->pixels_per_scanline>UINT32_MAX/4||
+                (uint64_t)v->pixels_per_scanline*4*v->height>m->framebuffer_size)
+            display_error="UEFI framebuffer size or stride is invalid.";
+        else {
             boot->framebuffer=(os_boot_range){m->framebuffer,m->framebuffer_size};
             boot->framebuffer_stride_bytes=v->pixels_per_scanline*4;boot->framebuffer_format=v->format+1;
             boot->framebuffer_width=v->width;boot->framebuffer_height=v->height;
+            display_error=0;
         }
+    }
+    if(display_error){
+        serial_text("ENGINE_DISPLAY_WARNING: ");serial_text(display_error);serial_text("\n");
+        console_text("\r\n" ENGINE_PRODUCT_NAME ": ");console_text(display_error);
+        console_text("\r\nGraphical output may be unavailable after startup.\r\n");
     }
     if(system->table_count>1024 || (system->table_count&&!system->tables))fail("configuration table count");
     for(uint64_t i=0;i<system->table_count;++i)if(!memcmp(&system->tables[i].guid,&acpi_guid,16)) {
