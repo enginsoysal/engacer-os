@@ -268,3 +268,49 @@ boundary and ultimately a completed owned transfer and cancellation.
 [Original HID class refusal](../../evidence/audit/stage13d3dalpha/wdm-hid-scope-retest.json)
 [Independent app lifecycle](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
 [Paired native input](../../evidence/audit/stage13crtmode/keyboard-pair.json)
+
+### WinUSB critical-region prerequisite
+
+The developer-host System32/drivers/winusb.sys SHA-256 matches
+the x64 reference and native refusal receipt
+(3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7).
+It imports both KeEnterCriticalRegion and KeLeaveCriticalRegion,
+as well as WDF binding, USBD descriptor and device-object services.
+The first unresolved import is a diagnostic ordering result.
+
+Microsoft defines a recursively entered, thread-local critical
+region. Each enter has a matching leave. User APCs and normal
+kernel APCs defer while inside. Special kernel APCs remain
+eligible. The last leave re-enables eligible delivery.
+
+Current Engacer has real user APC queueing and delivery at alertable
+wait/sleep points. See kernel/windows8/process.c for queueing, waking
+and dequeueing, kernel/windows8/sync142.inc for wait readiness, and
+user/windows8/sync142.inc for protected dispatch. The private WDM
+worker/cancellation callbacks in user/windows8/loader141.inc are
+separate. No existing normal/special kernel APC delivery path or
+critical-region depth crosses those boundaries. A work item is not
+a kernel APC and a depth counter alone cannot supply this contract.
+
+Implementation sequence for this dependency:
+
+1. Associate nesting depth with the scheduler thread and its
+   lifetime. Make the same depth authoritative at alertable wait,
+   sleep, wake and dequeue, rather than maintaining a driver-local
+   shadow. Exercise two threads, nesting and teardown.
+2. Model normal and special kernel APC eligibility separately, and
+   deliver eligible pending callbacks on the owning thread in the
+   appropriate execution context. Verify a normal callback remains
+   pending through the first of two leaves, that it runs once after
+   the final leave, and that eligible special callbacks still run.
+3. Expose both driver imports once those conditions can be tested
+   through the normal admitted driver path. Verify the untouched
+   WinUSB image again and retain the separate WDF/USB binding and
+   real owned transfer gates.
+
+This checkpoint establishes the dependency and its negative test.
+No critical-region export has been admitted in this checkpoint.
+
+[Microsoft critical-region contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/critical-regions-and-guarded-regions)
+[Microsoft KeEnterCriticalRegion](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-keentercriticalregion)
+[Checked driver imports](../../evidence/M14/13/development/windows-device-driver-imports.json)
