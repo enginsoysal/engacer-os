@@ -1,0 +1,26 @@
+{
+  "build_id": "3307fcd1d9083ca6058dc3ecd8b83456",
+  "iso_sha256": "e7e9f7249451b6032274d7aa149fac234275e3146a0da9f864d2053cdfc06fbb",
+  "executable": "pdftotext.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "252d2b345662ba6d3705d79d53dad059aa8ef14f9dcf3afe015facbf1ca995e0",
+  "scope": "Ordinary product picker, unmodified pdftotext x64 with no arguments",
+  "original_file_bytes": 1537966,
+  "pe_mapped_bytes": 1560576,
+  "windows_exit": 99,
+  "windows_output": "pdftotext version 4.00\nCopyright 1996-2017 Glyph & Cog, LLC\nUsage: pdftotext [options] <PDF-file> [<text-file>]\n  -f <int>             : first page to convert\n  -l <int>             : last page to convert\n  -layout              : maintain original physical layout\n  -simple              : simple one-column page layout\n  -table               : similar to -layout, but optimized for tables\n  -lineprinter         : use strict fixed-pitch/height layout\n  -raw                 : keep strings in content stream order\n  -fixed <number>      : assume fixed-pitch (or tabular) text\n  -linespacing <number>: fixed line spacing for LinePrinter mode\n  -clip                : separate clipped text\n  -nodiag              : discard diagonal text\n  -enc <string>        : output text encoding name\n  -eol <string>        : output end-of-line convention (unix, dos, or mac)\n  -nopgbrk             : don't insert page breaks between pages\n  -bom                 : insert a Unicode BOM at the start of the text file\n  -opw <string>        : owner password (for encrypted files)\n  -upw <string>        : user password (for encrypted files)\n  -q                   : don't print any messages or errors\n  -cfg <string>        : configuration file to use in place of .xpdfrc\n  -v                   : print copyright and version info\n  -h                   : print usage information\n  -help                : print usage information\n  --help               : print usage information\n  -?                   : print usage information\n",
+  "observed_original": false,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "The fixed Windows image base is outside the supported x64 address range.",
+  "native_output": "\nEngacer OS: The fixed Windows image base is outside the supported x64 address range.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 The fixed Windows image base is outside the supported x64 address range.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "matched_missing_arguments": false,
+  "passed": false
+}

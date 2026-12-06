@@ -3210,3 +3210,32 @@ additional vendor apps and device drivers remains open. M14 roadmap
 progress is 10 of 17 (59%).
 
 [Original SQLite transaction evidence](../../evidence/audit/stage13pixfmt-original-sqlite-write.json)
+
+### Round 131 - original pdftotext fixed-address image rejected
+
+Classification: partial x64 PE loader compatibility, medium severity.
+The previously untested Xpdf pdftotext 4.00 shipped with Git for Windows
+ran on Windows without arguments, printed its usage, and exited 99.
+The installed stage13pixfmt guest launched the picker job, then rejected
+the exact same executable before mapping it. SHA-256:
+252d2b345662ba6d3705d79d53dad059aa8ef14f9dcf3afe015facbf1ca995e0.
+
+PE machine is 0x8664, preferred base 0x400000, SizeOfImage 0x17d000,
+and the base relocation directory is absent. The loader check in
+user/windows8/loader141.inc:608-615 uses the shared low fixed range in
+include/engine/windows8.h:14-17, which ends at 0x420000. The executable
+needs the range through 0x57d000 exclusive. The failure is explicit.
+Extend the legitimate fixed-image range only after checking kernel
+page-table boundaries, conflicting mappings and image permissions.
+Then retest actual PDF conversion with a generated input.
+
+Reproduce with the no-argument executable picker path in
+tests/m14/original_sqldiff_audit.py on stage13pixfmt. Use
+C:/Program Files/Git/mingw64/bin/pdftotext.exe instead of the SQLite
+archive member and require the Windows exit 99 plus
+Usage: pdftotext [options]. This audit adapted the harness in memory.
+A separate Git LFS attempt hit the harness's 8 MiB disk-readback cap
+before guest launch. It produced no app-compatibility result.
+M14 roadmap progress is 10 of 17 (59%).
+
+[Original pdftotext startup evidence](../../evidence/audit/stage13pixfmt-original-pdftotext-before.json)
