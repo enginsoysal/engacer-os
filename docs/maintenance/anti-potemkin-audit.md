@@ -4223,3 +4223,35 @@ Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 [Windows and Engacer activity probe](../../evidence/audit/stage13activity-probe.json)
 [Missing SET_ID negative control](../../evidence/audit/stage13activity-negative.json)
 [Original Bubbles refusal](../../evidence/audit/stage13activity-bubbles-refusal.json)
+
+### Round 170 - initialize VirGL resize targets before committing dimensions
+
+Previously, user/windows8/wgl1413.inc committed the new dimensions
+before attempting a separate GPU clear. A transient failure of that
+clear could leave the runtime reporting a successful subsequent resize
+at the same dimensions without repeating initialization. Severity:
+medium, inconsistent state after a failed device operation.
+
+Commit a3ffc21b performs the clear in the kernel resize sequence,
+after binding the new target and before releasing the old target
+or exposing new dimensions. The kernel reports failure if any of
+those operations fail. Device-command failure can still reset the
+shared device, as documented by the kernel's existing recovery path.
+
+Build a3ffc21b as stage13gpurz and run native1.py --stage 13
+--image-revision stage13gpurz --profile compact under Python
+optimization. Run file_control1413_native.py --gpu --wgl
+--image-revision stage13gpurz on the installed image. The updated
+fixture reads the far corner immediately after both size changes,
+before application drawing, and requires zero. It then verifies
+clear colors, the second context's retained output and real
+presentation. The compositor capture had 87,162 matching pixels
+and the guest reported zero retained pages after teardown.
+
+Classification: genuine native VirGL resize and presentation on
+the tested QEMU profile. Installed and graphics regression checks
+completed (2/2). No backend fault was injected in this run.
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13gpurz-compact.json)
+[Installed WGL resize and presentation](../../evidence/audit/stage13gpurz-wgl.json)
