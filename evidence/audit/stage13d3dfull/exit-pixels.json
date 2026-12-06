@@ -1,0 +1,40 @@
+{
+  "build_id": "96169f607e1c11de106ef12175214b57",
+  "source_commit": "5730603930b1807373a8c12fce06164d8d82f393",
+  "iso_sha256": "d9821414af147b12f8abaf8fb9f9e6988f597a0310b64e5c4ad09d4eec6d30da",
+  "frames": [
+    {
+      "matching_pixels": 1023901,
+      "cursor_box": [
+        964,
+        653,
+        974,
+        671
+      ]
+    },
+    {
+      "matching_pixels": 1023901,
+      "cursor_box": [
+        964,
+        653,
+        974,
+        671
+      ]
+    }
+  ],
+  "taskbar_samples": [
+    [
+      0,
+      799
+    ],
+    [
+      640,
+      780
+    ],
+    [
+      1279,
+      799
+    ]
+  ],
+  "passed": true
+}

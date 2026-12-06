@@ -9,14 +9,25 @@ from PIL import Image, ImageChops, ImageDraw
 
 def verify(path):
     report = json.loads(path.read_bytes())
-    markers = ["M14_D3D9_FRAME_ONE", "M14_D3D9_FRAME_TWO", "M14_D3D9_FULLSCREEN_RELEASED"]
-    if (report["native_state"] != 2 or report["native_exit"] != 0
-            or "M14_D3D9_PIXELS_PASS" not in report["native_output"]
+    markers = ["M14_D3D9_FRAME_ONE", "M14_D3D9_FRAME_TWO"]
+    cleanup = report.get("image_cleanup")
+    if cleanup is None:
+        markers.append("M14_D3D9_FULLSCREEN_RELEASED")
+        tail_ok = (report["native_state"] == 2 and report["native_exit"] == 0
+                   and "M14_D3D9_PIXELS_PASS" in report["native_output"])
+        captures = report["captures"]
+    else:
+        before = cleanup["before_launch"]
+        tail_ok = (report["native_state"] == 3 and report["native_exit"] == 67
+                   and cleanup["at_captures"] == [before + 1000] * 2
+                   and cleanup["after_exit"] == before)
+        captures = [*report["captures"], cleanup["capture"]]
+    if (not tail_ok
             or not report["observed_original"]
             or [capture["text"] for capture in report["captures"]] != markers):
         raise ValueError("The fullscreen executable did not complete all checks")
     images = []
-    for capture in report["captures"]:
+    for capture in captures:
         data = path.parent / capture["file"]
         if hashlib.sha256(data.read_bytes()).hexdigest() != capture["sha256"]:
             raise ValueError(f"{data.name}: capture hash differs")

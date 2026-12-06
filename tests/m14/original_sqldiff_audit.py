@@ -37,6 +37,8 @@ parser.add_argument("--observe-startup", action="store_true",
                     help="Record a bounded guest startup observation without grading application success")
 parser.add_argument("--capture-text", action="append", default=[],
                     help="Capture a guest screenshot when application output contains this text")
+parser.add_argument("--observe-image-cleanup", action="store_true",
+                    help="Measure retained image pages and capture the screen after process exit")
 parser.add_argument("--startup-arg", action="append", default=[],
                     help="Launch the original executable with this argument through CreateProcessW")
 parser.add_argument("--observe-window-class",
@@ -58,6 +60,8 @@ if args.startup_dialog_button and not (args.startup_exe and args.startup_text):
     parser.error("--startup-dialog-button requires a Windows and guest startup comparison")
 if args.capture_text and (not args.startup_exe or args.expect_import_refusal):
     parser.error("--capture-text requires application startup observation or comparison")
+if args.observe_image_cleanup and not (args.observe_startup and args.capture_text):
+    parser.error("--observe-image-cleanup requires --observe-startup and --capture-text")
 if args.startup_arg and (not args.startup_exe or args.expect_import_refusal):
     parser.error("--startup-arg requires application startup observation or comparison")
 if args.observe_window_class and (not args.observe_startup or args.capture_text):
@@ -288,6 +292,12 @@ def main():
             scale = c.flag(guest, "scale73") / 2
         observed_windows = {}
         captures = []
+        image_cleanup = None
+        if args.observe_image_cleanup:
+            pages_address = ui.symbol("ui_image_pages148", installed=True)[0]
+            def image_pages():
+                return struct.unpack("<I", ui.memory(guest, pages_address, 4))[0]
+            image_cleanup = {"before_launch": image_pages(), "at_captures": []}
         if args.capture_text or args.observe_window_class:
             capture_dir = stage / f"{args.startup_exe.stem}-captures"
             capture_dir.mkdir(exist_ok=True)
@@ -312,6 +322,8 @@ def main():
                     png = capture_dir / f"{name}.png"
                     captures.append({"text": capture_marker, "file": png.relative_to(stage).as_posix(),
                                      "sha256": hashlib.sha256(png.read_bytes()).hexdigest()})
+                    if image_cleanup is not None:
+                        image_cleanup["at_captures"].append(image_pages())
             if args.observe_startup:
                 for window in views(guest):
                     if window["handle"] not in existing_windows and window["visible"]:
@@ -349,6 +361,12 @@ def main():
         if not finished and not args.observe_startup:
             raise TimeoutError("The native original binary attempt did not finish")
         pointer.drain()
+        if image_cleanup is not None and finished:
+            image_cleanup["after_exit"] = image_pages()
+            ui.raw_shot(guest, capture_dir, "after-exit", True)
+            png = capture_dir / "after-exit.png"
+            image_cleanup["capture"] = {"file": png.relative_to(stage).as_posix(),
+                                        "sha256": hashlib.sha256(png.read_bytes()).hexdigest()}
         raw = ui.memory(guest, ui.symbol("info8", installed=True)[0], 496 + 16384)
         state, _, exit_code = struct.unpack_from("<III", raw)
         output = raw[496:].split(b"\0", 1)[0].decode(errors="replace")
@@ -383,6 +401,8 @@ def main():
                       entry_dispatch_observed="Running the original Windows executable in a protected process." in original_output,
                       unsupported_imports=[line for line in output.splitlines() if line.startswith("Unsupported import: ")],
                       observed_windows=list(observed_windows.values()))
+        if image_cleanup is not None:
+            result["image_cleanup"] = image_cleanup
     elif args.expect_import_refusal:
         result.pop("matched_missing_arguments")
         result.update(scope="Guest-only import refusal of a byte-identical Windows executable",

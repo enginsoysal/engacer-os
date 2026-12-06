@@ -5315,3 +5315,25 @@ audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 [Independent pixel comparison](../../evidence/audit/stage13d3dfull/pixels.json)
 [Rejected edge mutation](../../evidence/audit/stage13d3dfull/negative-edge.json)
 [Original Bubbles trace and captures](../../evidence/audit/stage13d3dfull/original-Bubbles-observation-args-window.json)
+
+### Round 203 — fullscreen cleanup on process exit
+
+Use the round 202 ISO and compile the Windows SDK fixture with the
+additional D3D9_EXIT_WITH_FRAME_PROBE define. Run the updated observer
+with --observe-image-cleanup and both frame markers. The fixture
+exits with 67 while holding its window, Direct3D device and live
+fullscreen frame. No application release marker is present.
+
+The kernel retained-image page counter was 0 before launch, 1,000
+at each frame capture, and 0 after exit. The two presented PNGs match
+the corresponding normal-release PNGs byte for byte. The independent
+verifier checks those physical pixels and the restored taskbar after
+exit. The measured counter covers compositor image pages. Process
+allocation accounting and focus-loss paths need separate checks.
+
+Classification: genuine cleanup of the copied fullscreen frame on
+process exit in the tested software profile. Full audit signoff remains
+0 of 8 areas (0%). M14.13 remains open.
+
+[Exit observation with page counters](../../evidence/audit/stage13d3dfull/original-windows-d3d9-fullscreen-exit-observation.json)
+[Exit pixel verification](../../evidence/audit/stage13d3dfull/exit-pixels.json)

@@ -1,0 +1,73 @@
+{
+  "build_id": "96169f607e1c11de106ef12175214b57",
+  "source_commit": "5730603930b1807373a8c12fce06164d8d82f393",
+  "iso_sha256": "d9821414af147b12f8abaf8fb9f9e6988f597a0310b64e5c4ad09d4eec6d30da",
+  "executable": "windows-d3d9-fullscreen-exit.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "5b52e045f37524eff6b8c8fbbdef0da29254a233d8de12310363e8a334724669",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 4608,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 67,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-fullscreen-exit.exe bytes=16384 source-fnv32=3623752906\nRunning the original Windows executable in a protected process.\n\nM14_D3D9_FRAME_ONE\nM14_D3D9_FRAME_TWO\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000043",
+    "M8_JOB_FAILED code=0x0000000000000043"
+  ],
+  "source_filename": "windows-d3d9-fullscreen-exit.exe",
+  "passed": null,
+  "finished_during_observation": true,
+  "entry_dispatch_observed": true,
+  "unsupported_imports": [],
+  "observed_windows": [
+    {
+      "handle": 6288150979716055296,
+      "parent": 0,
+      "owner": 0,
+      "bounds": [
+        200,
+        190,
+        320,
+        200
+      ],
+      "style": 2415919104,
+      "visible": 1,
+      "enabled": 1,
+      "menu_height": 0,
+      "title": "D3D9 readback fixture",
+      "class_name": "Static"
+    }
+  ],
+  "image_cleanup": {
+    "before_launch": 0,
+    "at_captures": [
+      1000,
+      1000
+    ],
+    "after_exit": 0,
+    "capture": {
+      "file": "windows-d3d9-fullscreen-exit-captures/after-exit.png",
+      "sha256": "3ca546f76ddc975f6846625b8a056ad3ec2b0ae9ec1f77b3b92159335f92352f"
+    }
+  },
+  "captures": [
+    {
+      "text": "M14_D3D9_FRAME_ONE",
+      "file": "windows-d3d9-fullscreen-exit-captures/frame-1.png",
+      "sha256": "8b95f995d008c07b69984dc80a905d230577ec82b1e0c7c17cdaecd5b403483b"
+    },
+    {
+      "text": "M14_D3D9_FRAME_TWO",
+      "file": "windows-d3d9-fullscreen-exit-captures/frame-2.png",
+      "sha256": "742b9b67712553a40a92d67e5f3df97a8043ef963d81ab2bf5412181cab13732"
+    }
+  ]
+}

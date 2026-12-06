@@ -126,6 +126,9 @@ void entry(void)
 #endif
     }
 
+#ifdef D3D9_EXIT_WITH_FRAME_PROBE
+    ExitProcess(67);
+#endif
     IDirect3DSurface9_Release(readback);
     IDirect3DSurface9_Release(target);
     IDirect3DDevice9_Release(device);
