@@ -1,0 +1,40 @@
+{
+  "build_id": "6c429a7bea07a5d13a0831728f4d3ee4",
+  "source_commit": "495371a558334e1dd4c68a9487e1ec91d2e37f0a",
+  "iso_sha256": "d1772161c9143afa323c8231af455066df58df4b4457094b20035190ede919cc",
+  "executable": "Bubbles.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "a637ce0c1ef6b723969ca8791680f7016cef71993381844799cb63700426654b",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 860160,
+  "pe_mapped_bytes": 872448,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "",
+  "native_output": "Mapped original image: sqldiff-launcher.exe bytes=20480 source-fnv32=1773256786\nRunning the original Windows executable in a protected process.\n\nMapped original image: Bubbles.exe bytes=872448 source-fnv32=2312931969\nRunning the original Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: ntdll.dll!RtlDisownModuleHeapAllocation\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: kernel32.dll!LogStagedFeatureUsage\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nDirect3D 9 unavailable: CheckDeviceType caller=4563465941 image=4563402752\nDirect3D 9 device type=3 display=22 backbuffer=22 windowed=0\nDirect3D 9 unavailable: CheckDeviceType caller=4563465941 image=4563402752\nDirect3D 9 device type=2 display=22 backbuffer=22 windowed=0\nDirect3D 9 unavailable: interface method caller=4563483693 image=4563402752\nLow-address access violation image offsets: Bubbles.exe+80962 Bubbles.exe+81512 Bubbles.exe+47594 Bubbles.exe+70960 Bubbles.exe+67656 Bubbles.exe+72783 Bubbles.exe+57095 Bubbles.exe+7988\n\nEngacer OS: Legacy Windows exception filtering is not implemented in this Windows profile.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009",
+    "M8_PROCESS_FAULT vector=0x000000000000000e rip=0x0000000110013c42 address=0x0000000000000000",
+    "M8_PROGRESS percent=0x0000000000000000 Legacy Windows exception filtering is not implemented in this Windows profile.",
+    "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000001",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "source_filename": "Bubbles.scr",
+  "passed": null,
+  "finished_during_observation": true,
+  "entry_dispatch_observed": true,
+  "unsupported_imports": [],
+  "observed_windows": [],
+  "startup_arguments": [
+    "/s"
+  ],
+  "launcher_sha256": "57c7d04fef514912991447c367116ec648cb70a0b7239156918551502775858c",
+  "captures": []
+}

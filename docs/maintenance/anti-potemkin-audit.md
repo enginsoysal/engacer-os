@@ -5494,3 +5494,34 @@ M14.13 remains open.
 [Compact installation](../../evidence/audit/stage13d3dxabi/compact.json)
 [Exact-byte transform comparison](../../evidence/audit/stage13d3dxabi/original-windows-d3d9-transform-startup.json)
 [Compiled register save and restore](../../evidence/audit/stage13d3dxabi/draw-up-xmm.txt)
+
+### Round 210 — texture upload and generated mip storage
+
+Source 495371a558334e1dd4c68a9487e1ec91d2e37f0a. The Windows SDK
+fixture built with D3D9_TEXTURE_PROBE passed on Windows and Engacer.
+It locks and fills a system-memory texture, creates a default-pool
+autogen destination, checks the exposed top level, uploads data,
+and requests mip generation. The guest probe does not observe
+generated sublevels in a draw. The isolated production mip filter
+probe verifies actual ARGB values for point and linear filtering,
+including a 1×4 chain. Replacing linear filtering with point
+filtering in a temporary header makes that probe exit 60.
+
+Original Bubbles /s no longer records CreateTexture rejection.
+It reaches texture slot 18 (GetSurfaceLevel), at call RVA 0x13c28
+and return RVA 0x13c2d. The call leaves the initialized output
+pointer null. The original executable subsequently dereferences
+that pointer at 0x13c42 and exits 1. Its surface accessor and
+texture sampling need functional implementations and native pixel
+tests. The observed legacy exception-filter path is also incomplete.
+
+Classification: genuine bounded storage, upload and isolated
+mip filter behavior, partial texture rendering and original
+application execution. Full audit signoff remains 0 of 8 areas
+(0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dtex/compact.json)
+[Exact-byte texture upload comparison](../../evidence/audit/stage13d3dtex/original-windows-d3d9-texture-startup.json)
+[Mip filter mutation](../../evidence/audit/stage13d3dtex/mip-filter-mutation.json)
+[Original missing surface accessor](../../evidence/audit/stage13d3dtex/original-Bubbles-observation-args-window.json)
+[Direct3D 9 automatic mipmap semantics](https://learn.microsoft.com/en-us/windows/desktop/direct3d9/automatic-generation-of-mipmaps)

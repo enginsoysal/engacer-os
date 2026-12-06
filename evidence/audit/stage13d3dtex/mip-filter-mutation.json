@@ -1,0 +1,1 @@
+{"original_exit":0,"mutation_exit":60,"mutation":"Treat linear filter as point filter in a temporary copy of d3d9-mipmap.h."}
