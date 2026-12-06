@@ -368,7 +368,7 @@ static int32_t MS driver_get_device_property1413(wdm1413_device_object *pdo,
  if(key->property_id!=3||memcmp(key->format_id,device_key,sizeof(device_key))||
     identity.interface_count!=1)return missing;
  if(size&&!data)return invalid;
- uint16_t ids[]=L"USB\\VID_0000&PID_0000&REV_0000\0USB\\VID_0000&PID_0000\0";
+ uint16_t ids[]=u"USB\\VID_0000&PID_0000&REV_0000\0USB\\VID_0000&PID_0000\0";
  *required=sizeof(ids);
  if(size<sizeof(ids))return (int32_t)0xc0000023u;
  if(sys8(W8_SYS_ACCESS,(uintptr_t)data,sizeof(ids),2,0,0))return invalid;

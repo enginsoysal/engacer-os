@@ -21,6 +21,7 @@ parser.add_argument("--dispatch-status-check", action="store_true")
 parser.add_argument("--critical-region", action="store_true", help="Verify WDM critical region imports in DriverEntry")
 parser.add_argument("--device-references", action="store_true", help="Verify private WDM device object references")
 parser.add_argument("--usb-properties", action="store_true", help="Query the hardware IDs of a USB-backed PDO")
+parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
 parser.add_argument("--reference-driver", choices=("hidclass", "winusb"), help="Check rejection of an unmodified local Windows driver")
@@ -251,6 +252,8 @@ def main():
     else:
         unsupported_driver = build_driver(out, unsupported=True) if args.driver else None
     manifest = json.loads(ui.manifest_path12().read_bytes())
+    if args.source_commit and manifest.get("source_commit") != args.source_commit:
+        raise RuntimeError(f"Expected media for {args.source_commit}, found {manifest.get('source_commit')}")
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     if not (baseline["passed"] and baseline["build_id"] == manifest["build_id"]):
         raise AssertionError("Required native check failed")
@@ -387,6 +390,7 @@ def main():
             return f.stats(guest)[0] - pages_before, output
 
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
+                  source_commit=manifest.get("source_commit"),
                   fixture_sha256=hashlib.sha256(fixture).hexdigest())
     if args.whp:
         marker = "M1413_WHP_LONG_MODE_PASS" if args.whp_long else "M1413_WHP_CANCEL_PASS"
