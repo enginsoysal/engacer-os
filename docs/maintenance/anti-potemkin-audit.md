@@ -4126,3 +4126,36 @@ and M14.13 remains open.
 [Compact QEMU report](../../evidence/audit/stage13clocks-compact.json)
 [Windows and Engacer clock readings](../../evidence/audit/stage13clocks-probe.json)
 [Original Bubbles refusal](../../evidence/audit/stage13clocks-bubbles-refusal.json)
+
+### Round 167 - checked CRT memory operations and thread-local errno
+
+Build a66845a4 as stage13crtmem and install with native1.py
+--stage 13 --image-revision stage13crtmem --profile compact.
+Compile tests/m14/crt_memory_probe.c as a freestanding AMD64 Win32
+console PE with entry and no default libraries. Import memcpy_s,
+memmove_s and _errno from MSVCRT, and the rest from Kernel32.
+Run original_sqldiff_audit.py under Python optimization with
+--revision stage13crtmem --startup-exe crt-memory-probe.exe
+--startup-text M14_CRT_MEMORY_PASS.
+
+The same binary passed on Windows and installed QEMU. The probe
+checks exact output over 64 seeded inputs, forward and backward
+overlap, zero-length behavior, NULL source, undersized destination
+and errno isolation across two threads. The Windows negative variant
+substitutes success without copying at the first memcpy_s call.
+It exits with 2 at the destination-byte check.
+
+The byte-identical Bubbles recheck no longer lists either memory
+import as unresolved. It still stops before entry, with 21 unresolved
+imports including Direct3DCreate9. This round covers legacy MSVCRT
+behavior observed on the reference Windows host and does not qualify
+UCRT invalid-parameter dispatch.
+
+Classification: genuine bounded copy and move operations with
+thread-local errno. Four scoped checks completed (4/4).
+Whole-audit signoff remains 0 of 8 areas. M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13crtmem-compact.json)
+[Windows and Engacer memory probe](../../evidence/audit/stage13crtmem-probe.json)
+[Success-without-copying negative control](../../evidence/audit/stage13crtmem-negative.json)
+[Original Bubbles refusal](../../evidence/audit/stage13crtmem-bubbles-refusal.json)

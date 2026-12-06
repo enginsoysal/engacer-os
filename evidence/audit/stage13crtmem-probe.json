@@ -1,0 +1,26 @@
+{
+  "build_id": "60711508db48886c71c7a9f22cae8890",
+  "iso_sha256": "605852673565198a34040ec37437bc5f5b86e092584ab74519713dff6161807a",
+  "executable": "crt-memory-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "0efe9aa636fe91a61487e528574f4c194e8dbaa5c563c085f5fd160833117201",
+  "scope": "Ordinary product picker, original x64 executable with no arguments",
+  "original_file_bytes": 4096,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": 0,
+  "windows_output": "M14_CRT_MEMORY_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: crt-memory-probe.exe bytes=20480 source-fnv32=2572869742\nRunning the original Windows executable in a protected process.\n\nM14_CRT_MEMORY_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "matched_missing_arguments": true,
+  "passed": true
+}
