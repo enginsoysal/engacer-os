@@ -314,3 +314,15 @@ No critical-region export has been admitted in this checkpoint.
 [Microsoft critical-region contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/critical-regions-and-guarded-regions)
 [Microsoft KeEnterCriticalRegion](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-keentercriticalregion)
 [Checked driver imports](../../evidence/M14/13/development/windows-device-driver-imports.json)
+
+The first scheduler checkpoint is 72a9aae7. It adds per-thread nesting
+and uses the same user APC eligibility predicate for wakeup, dequeue,
+sleep and wait readiness. The internal process operation acts only on
+the calling thread and rejects underflow and overflow. No WDM entry
+point is exposed. Eight host checks on the compiled production helpers
+passed. The x64 probe dispatched on the old stage13crtmode guest and
+exited 207 at the first recursive-enter check. The new clean
+stage13apc build and positive native probe are running.
+
+[Host state controls](../../evidence/audit/apc-region-host-gates.json)
+[Old-image negative control](../../evidence/audit/stage13crtmode/critical-region-before.json)

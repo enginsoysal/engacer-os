@@ -1,0 +1,31 @@
+{
+  "build_id": "b6c3422545e7935fd959c940834e3c1f",
+  "source_commit": "46ca19fdc41b87f5067f69e87edc6dfe14d8f19a",
+  "iso_sha256": "4fd5c89db23c6f5d0eaea5f624b5d1f270dfd2d1e087edfc7b06a54da7907462",
+  "executable": "engacer-critical-region.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "bc27f716c32f1750870e961e7f94dd15ab29fa9b1344145e0be4bfaaeecdcc0f",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 2560,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 207,
+  "native_message": "",
+  "native_output": "Mapped original image: engacer-critical-region.exe bytes=16384 source-fnv32=1049814130\nRunning the original Windows executable in a protected process.\n\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x00000000000000cf",
+    "M8_JOB_FAILED code=0x00000000000000cf"
+  ],
+  "source_filename": "engacer-critical-region.exe",
+  "passed": null,
+  "finished_during_observation": true,
+  "entry_dispatch_observed": true,
+  "unsupported_imports": [],
+  "observed_windows": []
+}
