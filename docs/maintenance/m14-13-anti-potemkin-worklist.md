@@ -463,3 +463,19 @@ This is the negative control for the WDM import path. The clean repair
 image and unmodified WinUSB comparison remain in progress.
 
 [Old WDM guest failure](../../evidence/audit/stage13kapcw/wdm-critical-region-before.log)
+
+The clean stage13wdmcr ISO from 442f479e installed in QEMU and
+started twice without installer media. The installed WDM test driver
+passed its nested critical-region checks in DriverEntry and completed
+its buffered request and cancellation tests with zero retained pages.
+This time the unmodified WinUSB continued import resolution beyond
+KeLeaveCriticalRegion. It stopped before DriverEntry at
+ntoskrnl.exe!ObfDereferenceObject. Its source SHA-256 remains identical
+to the recorded Windows reference. WinUSB device operation is open.
+
+The earlier negative run and this positive run used the same fixture
+source but have different linked driver hashes. An additional old-ISO
+control reuses the exact positive driver bytes and is in progress.
+
+[Installed WDM and WinUSB observations](../../evidence/audit/stage13wdmcr/wdm-critical-region-winusb.json)
+[Guest caller output](../../evidence/audit/stage13wdmcr/wdm-caller-output.txt)

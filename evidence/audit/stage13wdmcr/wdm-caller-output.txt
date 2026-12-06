@@ -1,0 +1,33 @@
+Mapped original image: 7zFM.exe bytes=20480 source-fnv32=3194211541
+Running the original Windows executable in a protected process.
+
+Mapped original image: DriverUnsupported1413.sys bytes=143360 source-fnv32=2122044986
+Unsupported import: ntoskrnl.exe!ObfDereferenceObject
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_PENDING_RESULT=3ff4db75
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_DRAINING_RESULT=3ff4db75
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+Mapped original image: Driver1413.sys bytes=20480 source-fnv32=1764192727
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_BUFFERED_RESULT=21c335ad
+M1413_WDM_DRIVER_CALLBACK_PASS
