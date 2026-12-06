@@ -8,6 +8,12 @@ static void check(int condition,unsigned code)
     if (!condition) ExitProcess(code);
 }
 
+static int same_name(const WCHAR *left,const WCHAR *right)
+{
+    while (*left && *left == *right) { ++left; ++right; }
+    return *left == *right;
+}
+
 void entry(void)
 {
     IDirect3D9 *api = Direct3DCreate9(D3D_SDK_VERSION);
@@ -18,8 +24,8 @@ void entry(void)
     static DISPLAY_DEVICEW adapter = {.cb = sizeof(adapter)};
     unsigned index = 0;
     for (; index < 64 && EnumDisplayDevicesW(0, index, &adapter, 0); ++index)
-        if (lstrcmpiW(adapter.DeviceName, monitor_info.szDevice) == 0) break;
-    check(index < 64 && lstrcmpiW(adapter.DeviceName, monitor_info.szDevice) == 0 &&
+        if (same_name(adapter.DeviceName, monitor_info.szDevice)) break;
+    check(index < 64 && same_name(adapter.DeviceName, monitor_info.szDevice) &&
           (adapter.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP), 123);
     static DISPLAY_DEVICEW display = {.cb = sizeof(display)};
     check(EnumDisplayDevicesW(adapter.DeviceName, 0, &display, 0) &&

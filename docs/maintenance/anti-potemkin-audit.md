@@ -5073,3 +5073,38 @@ areas and M14.13 remains open.
 [Compact installation](../../evidence/audit/stage13monitor-compact.json)
 [Exact-byte monitor comparison](../../evidence/audit/stage13monitor-probe.json)
 [Original Bubbles monitor callback observation](../../evidence/audit/stage13monitor-bubbles-observation.json)
+
+### Round 195 - native GDI memory pixels and the first Bubbles dialog
+
+Source-pinned stage13gdimem (ec83b20f) passes the installed compact
+QEMU control. The original memory-DC probe bytes match the Windows
+run and both return zero. The probe verifies 32-bit bitmap metadata
+and readback, pixel copying to an offset, refusal of conflicting
+selection, a buffer guard and delayed destruction of a selected bitmap.
+
+The same original Bubbles.exe now remains running over the bounded
+observation and creates a visible dialog with the message
+"Unspecified error encountered." This is evidence of original
+application UI execution, with no Bubbles rendering qualification.
+The last reported dynamic miss is USER32!EnumDisplayDevicesW.
+Temporal proximity does not prove that it caused the dialog.
+
+Commit 7a3f2a6c adds enumeration of the real single guest display
+profile and namable current display settings. The Direct3D software
+adapter now exposes that profile's monitor and current mode and
+checks the supported windowed formats. SetupAPI monitor interface
+IDs and unsupported profiles are explicitly refused. Commit d85fc9d1
+also routes CreateFontW through native logical font allocation.
+The display and extended font reference fixtures both pass on
+Windows. The source-pinned stage13display build and three guest
+runs are pending.
+
+Classification: genuine native memory GDI and partial original
+Bubbles startup. The five scoped controls completed, including
+the compact boot, GDI guest comparison, original Bubbles startup
+observation and two Windows reference fixtures. Whole-audit signoff
+remains 0 of 8 areas and M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13gdimem-compact.json)
+[Exact-byte GDI memory probe](../../evidence/audit/stage13gdimem-probe.json)
+[Original Bubbles dialog observation](../../evidence/audit/stage13gdimem-bubbles-observation.json)
