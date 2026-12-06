@@ -1,0 +1,23 @@
+{
+  "seed": 1413246,
+  "cases_per_operation": 600,
+  "return_counts": {
+    "strcpy_s": {
+      "22": 95,
+      "34": 303,
+      "0": 202
+    },
+    "strcat_s": {
+      "22": 385,
+      "34": 165,
+      "0": 50
+    },
+    "strncpy_s": {
+      "22": 77,
+      "0": 388,
+      "80": 80,
+      "34": 55
+    }
+  },
+  "scope": "Windows msvcrt differential of compiled production functions; compares errno, successful bytes, failure terminator and guard bytes"
+}

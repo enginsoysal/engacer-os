@@ -6382,3 +6382,24 @@ The application did not perform the requested search in Engacer.
 Full audit signoff remains 0 of 8 areas.
 
 [Original findstr comparison and import trace](../../evidence/audit/stage13cursor/original-findstr-comparison.json)
+
+### Round 246 - Generic bounded CRT strings for original binaries
+
+The findstr import inventory identified three missing functions
+with shared CRT behavior. The msvcrt provider now implements
+strcpy_s, strncpy_s and strcat_s in user/windows8/crt-strings1413.inc.
+The implementations bound capacity, terminate the result, handle
+zero count and _TRUNCATE, and report the applicable errno on
+parameter and range errors. They use the existing CRT errno cell.
+
+A seeded host differential (seed 1413246) compiled the actual
+production functions into a host DLL and compared 600 inputs per
+operation against Windows msvcrt.dll. All 1,800 cases matched
+return values, errno, success bytes and overflow guards. Failure
+checks compared the specified empty destination and preserved
+bytes beyond capacity. The M14 API translation unit passed a
+freestanding x64 compile check. Native guest coverage and the
+remaining findstr imports are open. Full audit signoff remains
+0 of 8 areas.
+
+[Windows differential results](../../evidence/audit/stage13cursor/crt-secure-strings-differential.json)

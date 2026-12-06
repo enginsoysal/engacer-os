@@ -206,6 +206,7 @@ static void *MS f_memcpy(void*d,const void*s,size_t n){return memcpy(d,s,n);}
 static void *MS f_memset(void*d,int c,size_t n){return memset(d,c,n);}
 static void *MS f_memmove(void*d,const void*s,size_t n){return memmove(d,s,n);}
 static int *MS f__errno(void){return &crt_errno8[tid142()&255];}
+#include "crt-strings1413.inc"
 static int copy_error8(void *dest,size_t capacity,const void *source,size_t count){
  if(!dest||!source)return 22;
  return count>capacity?34:0;
@@ -2523,7 +2524,7 @@ static const api8 api8_table[]={
  API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
  API8(time,2),{"_time64",(void*)(uintptr_t)&f_time,2},
  API8(EventActivityIdControl,5),
- API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),
+ API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),API8(strcpy_s,2),API8(strncpy_s,2),API8(strcat_s,2),
  API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
 #ifdef ENGINE_M14
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
