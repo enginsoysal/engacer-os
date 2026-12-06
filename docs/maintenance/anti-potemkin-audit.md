@@ -4549,3 +4549,25 @@ signoff remains 0 of 8 areas and M14.13 remains open.
 
 [Original Bubbles refusal](../../evidence/audit/stage13crtold-bubbles-refusal.json)
 [Post-dispatch negative control](../../evidence/audit/stage13crtold-refusal-negative.json)
+
+### Round 180 - independent Windows wide formatter reference
+
+Run py -3.10 -O tests/m14/windows_wide_format_reference.py on native
+Windows x64. The tool calls _vsnwprintf in System32/msvcrt.dll and
+records the DLL hash, Windows x64 argument slots as typed inputs, return
+values and complete UTF-16 buffer bytes. All 35 inputs preserve the
+guard code unit. A second capture matches the first byte for byte.
+
+For abc with capacity two, legacy MSVCRT writes two characters and
+returns -1. At capacity three it writes all three and returns 3
+without a terminator. At capacity four it also writes a terminator.
+The reference covers UTF-16 precision, mixed wide and narrow strings,
+legacy exponent spelling, pointer formatting, signed 64-bit minimum
+and 24 seeded width, precision and integer combinations.
+
+Classification: a verified Windows reference and an unimplemented
+Engacer import. Both scoped reference controls completed. No native
+Engacer formatting result is claimed. Whole-audit signoff remains
+0 of 8 areas and M14.13 remains open.
+
+[Windows runtime reference](../../evidence/audit/windows-wide-format-reference.json)
