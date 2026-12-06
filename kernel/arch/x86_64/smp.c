@@ -66,7 +66,14 @@ NORETURN void m3_ap_return(unsigned index){
         /* A published mailbox may be observed before its doorbell IPI. Invalidate before ACK. */
         if(command==0||command==2)m3_invalidate_shared();
         if(command==2)s->value=*(volatile uint64_t*)(uintptr_t)SHARED;
-        if(command==3){set(0x320,0x10000|241);store(&s->done,request);store(&s->ready,2);halt_forever();}
+        if(command==3){
+            __asm__ volatile("cli":::"memory");
+            set(0x320,0x10000|241);
+            store(&s->ready,2);
+            /* The BSP inspects ready after observing the completion. */
+            store(&s->done,request);
+            halt_forever();
+        }
         store(&s->done,request);
     }
 }
