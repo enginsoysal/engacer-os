@@ -3918,3 +3918,40 @@ open. Other callers, privileged drivers and physical hardware
 require their own evidence.
 
 [Integrated VMware report](../../evidence/audit/stage13gopdiag-vmware-verified.json)
+
+### Round 160 - Windows COM API set routing and apartment lifetime
+
+The original Bubbles.exe loader trace showed unresolved
+CoInitializeEx and CoUninitialize imports under the COM API set.
+Windows LoadLibraryW resolved that contract to combase.dll, with
+identical GetProcAddress results for both exports. Engacer now
+routes that contract to its existing COM provider.
+
+Build 9f7b9b0f as stage13comset with the desktop stage 13 distro
+and install the compact QEMU baseline. Compile
+tests/m14/com_api_set_probe.c as a freestanding AMD64 Win32 console
+PE with entry and no default libraries. Link the two COM imports
+from api-ms-win-core-com-l1-1-0.dll and the other three from
+kernel32.dll. Run original_sqldiff_audit.py under Python optimization
+with --revision stage13comset --startup-exe com-api-set-probe.exe
+--startup-text M14_COM_API_SET_PASS. Both systems returned success,
+retained the initial COM mode after one of two uninitializations,
+and accepted the other mode after the final uninitialization.
+The initial probe had no base relocations and failed before entry
+on Engacer. The verified build of the probe retains a real relocation.
+The startup verifier now requires exit zero on Windows as well.
+
+Repeat on the original Bubbles.scr with --expect-import-refusal.
+The two COM imports are no longer among the missing imports.
+Bubbles still stops before entry on other imports. No rendering
+was observed.
+
+Classification: genuine COM routing and apartment lifetime in
+this profile, partial application compatibility. Installed build,
+differential probe and original-binary refusal checks completed
+(3/3). Whole-audit signoff remains 0 of 8 areas. M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13comset-compact.json)
+[Windows and Engacer COM probe](../../evidence/audit/stage13comset-probe.json)
+[Initial fixed-base probe refusal](../../evidence/audit/stage13comset-fixed-probe-refusal.json)
+[Original Bubbles refusal](../../evidence/audit/stage13comset-bubbles-refusal.json)

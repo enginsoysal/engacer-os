@@ -7,6 +7,10 @@ __declspec(dllimport) HANDLE GetStdHandle(unsigned);
 __declspec(dllimport) int WriteFile(HANDLE, const void *, unsigned, unsigned *, void *);
 __declspec(dllimport) void ExitProcess(unsigned);
 
+static const char message[] = "M14_COM_API_SET_PASS\n";
+/* Keep a base relocation so the loader can choose the image address. */
+static const char *volatile output = message;
+
 void entry(void)
 {
     unsigned written = 0;
@@ -23,8 +27,7 @@ void entry(void)
     if (CoInitializeEx(0, 2) != 0)
         ExitProcess(5);
     CoUninitialize();
-    static const char message[] = "M14_COM_API_SET_PASS\n";
-    if (!WriteFile(GetStdHandle((unsigned)-11), message, sizeof(message) - 1, &written, 0)
+    if (!WriteFile(GetStdHandle((unsigned)-11), output, sizeof(message) - 1, &written, 0)
         || written != sizeof(message) - 1)
         ExitProcess(6);
     ExitProcess(0);

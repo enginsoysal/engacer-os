@@ -1,0 +1,26 @@
+{
+  "build_id": "15e4a6fbe49d5ba7e6c640fc9e3e9318",
+  "iso_sha256": "aab73d4c908aef9a2a7b004d39471bfc41960514b377f9167c9d83c2ce640dd4",
+  "executable": "com-api-set-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "81c1e59f498b3f2493ecc788d8f882de2633d118fedc4474e94bd2b149f0f12e",
+  "scope": "Ordinary product picker, original x64 executable with no arguments",
+  "original_file_bytes": 3072,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": 0,
+  "windows_output": "M14_COM_API_SET_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: com-api-set-probe.exe bytes=20480 source-fnv32=3570772088\nRunning the original Windows executable in a protected process.\n\nM14_COM_API_SET_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "matched_missing_arguments": true,
+  "passed": true
+}
