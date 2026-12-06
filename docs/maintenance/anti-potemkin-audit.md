@@ -5880,3 +5880,24 @@ It exited 1 and results.json was absent. Run it again without
 same ISO hash, HLT result, page fault address and zero retained
 guest pages for both profiles. These runs share an output directory
 and were executed sequentially. Full audit signoff remains 0 of 8.
+
+### Round 225 - Historical WHP image runs the SVM interrupt fixture
+
+Run python -O tests/m14/svm1413_native.py --image-revision
+stage13whp --preemption after verifying the ISO SHA-256 against
+the compact installed baseline receipt. Build
+4fbcc0bda15ac1606d6f60e1a5c4f2ba and ISO SHA-256
+a8f38c8fa6d30c6b37748f6e6897af822e81e2515e995f941c12d98ab5da9e2f
+matched. The guest was booted from a clone of the corresponding
+installed baseline disk.
+
+Exit 0. Serial output recorded HLT with the expected AX and BX,
+port and MSR exits 0x7b and 0x7c, an unmapped read at 0x1000,
+and an external interrupt exit 0x60. The SVM-disabled profile
+refused execution and both profiles retained zero guest pages.
+Classification: genuine implementation for this fixed nested QEMU
+fixture. The physical AMD path and broader guest compatibility
+remain unverified. Full audit signoff remains 0 of 8 areas.
+
+[WHP image SVM report](../../evidence/audit/svm1413-whp-results.json)
+[Nested SVM serial output](../../evidence/audit/svm1413-whp-nested.log)

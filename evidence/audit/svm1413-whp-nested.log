@@ -1,0 +1,9 @@
+svm selftest
+M1413_SVM_DEVICE_TEST port_exit=0x000000000000007b msr_exit=0x000000000000007c
+M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a bx=0x000000000000141a
+M1413_SVM_MEMORY_TEST exit=0x0000000000000400 address=0x0000000000001000
+SVM guest ran, returned the expected result and faulted on unmapped memory.
+engine> svm preempt
+M1413_SVM_IRQ_TEST exit=0x0000000000000060 remaining=0x0000000005e6f7a0
+SVM guest returned control on a host interrupt.
+engine>
