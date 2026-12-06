@@ -22,6 +22,22 @@ static int rect_nonempty144(win_rect144 rect){
  return rect.left<rect.right&&rect.top<rect.bottom;
 }
 
+#ifdef ENGINE_M14
+static win_rect144 rect_intersection148(win_rect144 a,win_rect144 b){
+ win_rect144 result={a.left>b.left?a.left:b.left,a.top>b.top?a.top:b.top,
+                     a.right<b.right?a.right:b.right,a.bottom<b.bottom?a.bottom:b.bottom};
+ return rect_nonempty144(result)?result:(win_rect144){0};
+}
+
+static int MS f_IntersectRect(win_rect144 *out,const win_rect144 *a,const win_rect144 *b){
+ if(!out||!a||!b||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)a,sizeof(*a),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)b,sizeof(*b),1,0,0))return 0;
+ *out=rect_intersection148(*a,*b);
+ return rect_nonempty144(*out);
+}
+#endif
+
 static int MS f_UnionRect(win_rect144 *out,const win_rect144 *a,const win_rect144 *b){
  if(!out||!a||!b||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)||
     sys8(W8_SYS_ACCESS,(uintptr_t)a,sizeof(*a),1,0,0)||
@@ -153,6 +169,14 @@ static int MS f_IsZoomed(HANDLE handle){wui_view144 v;return window_view144(hand
 static unsigned MS f_GetDialogBaseUnits(void){wui_metrics144 m;return window_metrics144(&m)?(m.base_x&65535)|(m.base_y<<16):0;}
 static int MS f_MapDialogRect(HANDLE handle,win_rect144*rect){if(!rect||!f_IsWindow(handle)){last8(87);return 0;}unsigned units=f_GetDialogBaseUnits();int64_t values[4]={(int64_t)rect->left*(units&65535)/4,(int64_t)rect->top*(units>>16)/8,(int64_t)rect->right*(units&65535)/4,(int64_t)rect->bottom*(units>>16)/8};for(unsigned i=0;i<4;++i)if(values[i]<INT32_MIN||values[i]>INT32_MAX){last8(87);return 0;}*rect=(win_rect144){(int)values[0],(int)values[1],(int)values[2],(int)values[3]};return 1;}
 static int MS f_SystemParametersInfoW(unsigned action,unsigned value,void*out,unsigned flags){(void)value;if(!out||flags){last8(87);return 0;}wui_metrics144 m;if(!window_metrics144(&m))return 0;if(action==0x30){*(win_rect144*)out=(win_rect144){0,0,(int)m.width,(int)m.work_height};return 1;}last8(50);return 0;}
+#ifdef ENGINE_M14
+static int MS f_SystemParametersInfoA(unsigned action,unsigned value,void*out,unsigned flags){
+ /* SPI_GETWORKAREA uses the same RECT on both entry points. */
+ if(action!=0x30){last8(50);return 0;}
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(win_rect144),2,0,0)){last8(998);return 0;}
+ return f_SystemParametersInfoW(action,value,out,flags);
+}
+#endif
 static HANDLE MS f_MonitorFromWindow(HANDLE handle,unsigned flags){if(flags>2){last8(87);return 0;}if(!f_IsWindow(handle)&&!flags)return 0;return UINT64_C(0x4d000001);}
 #ifdef ENGINE_M14
 #include "monitor148.inc"

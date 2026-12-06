@@ -13,6 +13,28 @@ static int MS f_ReleaseDC(HANDLE h,HANDLE handle){(void)h;lock_enter142(&ui_lock
 #ifdef ENGINE_M14
 /* A true full-window metadata DC. Non-client pixel submission is not enabled. */
 static HANDLE MS f_GetWindowDC(HANDLE h){HANDLE dc=f_GetDC(h);if(!dc)return 0;win_rect144 r;if(!f_GetWindowRect(h?h:DESKTOP_HANDLE148,&r)){f_ReleaseDC(h,dc);return 0;}native_dc144*d=dc_lookup144(dc);d->window_surface=1;d->clip=(win_rect144){0,0,r.right-r.left,r.bottom-r.top};return dc;}
+
+typedef int (MS *monitor_callback148)(HANDLE,HANDLE,win_rect144 *,int64_t);
+static int MS f_EnumDisplayMonitors(HANDLE dc,const win_rect144 *clip,monitor_callback148 callback,int64_t data){
+ if(!callback||(clip&&sys8(W8_SYS_ACCESS,(uintptr_t)clip,sizeof(*clip),1,0,0))){last8(87);return 0;}
+ wui_metrics144 metrics;
+ if(!window_metrics144(&metrics))return 0;
+ win_rect144 visible={0,0,(int)metrics.width,(int)metrics.height};
+ if(dc){
+  native_dc144 *surface=dc_lookup144(dc);
+  if(!surface)return 0;
+  win_rect144 origin={0};
+  if(surface->window!=DESKTOP_HANDLE148){
+   if(surface->window_surface){
+    if(!f_GetWindowRect(surface->window,&origin))return 0;
+   }else if(!f_ClientToScreen(surface->window,&origin))return 0;
+  }
+  f_OffsetRect(&visible,-origin.left,-origin.top);
+  visible=rect_intersection148(visible,surface->clip);
+ }
+ if(clip)visible=rect_intersection148(visible,*clip);
+ return !rect_nonempty144(visible)||callback(MONITOR_HANDLE148,dc,&visible,data);
+}
 #endif
 static int MS f_GetDeviceCaps(HANDLE dc,int index){if(!dc_lookup144(dc))return 0;wui_metrics144 metrics;if(!window_metrics144(&metrics))return 0;switch(index){case 2:case 14:case 36:return 1;case 8:return(int)metrics.width;case 10:return(int)metrics.height;case 12:return 32;case 24:return -1;case 88:case 90:return 96;default:last8(50);return 0;}}
 static int MS f_InvalidateRect(HANDLE h,const win_rect144*in,int erase){ui_window_runtime144*w=ui_window_lookup144(h);if(!w||w->thread!=tid142()){last8(w?50:1400);return 0;}win_rect144 client;if(!f_GetClientRect(h,&client))return 0;win_rect144 r=in?*in:client;if(r.left<0)r.left=0;if(r.top<0)r.top=0;if(r.right>client.right)r.right=client.right;if(r.bottom>client.bottom)r.bottom=client.bottom;if(r.left>=r.right||r.top>=r.bottom)return 1;if(w->invalid){if(r.left>w->damage.x)r.left=w->damage.x;if(r.top>w->damage.y)r.top=w->damage.y;if(r.right<w->damage.x+w->damage.width)r.right=w->damage.x+w->damage.width;if(r.bottom<w->damage.y+w->damage.height)r.bottom=w->damage.y+w->damage.height;}w->damage=(wui_rect144){r.left,r.top,r.right-r.left,r.bottom-r.top};w->invalid=1;w->paint_seen148=0;w->erase|=erase!=0;return 1;}
