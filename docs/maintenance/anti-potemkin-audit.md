@@ -4803,3 +4803,32 @@ are pending at this checkpoint. The change does not yet have evidence
 for cross-module execution, nested exceptions thrown from cleanups,
 foreign exceptions, nontrivial copy constructors or broad C++ runtime
 compatibility. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
+
+### Round 187 final guest results
+
+The compact QEMU installation and two installer-free boots pass on
+the ISO built from 4d0c0e46. The identical x64 PE from round 184 now
+runs on Windows and installed Engacer, returning zero with the same
+success marker. The probe checks the two destructor effects in order,
+the secondary-base reference, and the complete object after rethrow
+into the outer catch.
+
+Compile the alternate fixture with -DNEGATIVE_CLEANUP_ORDER and run
+the pinned startup harness with --startup-exit 31 and
+--startup-text M14_CXX_EH3_WRONG_ORDER_REJECTED. The alternate fixture
+takes the failure branch after observing the order that contradicts
+the inverted expectation. It returns 31 with the expected diagnostic
+on both systems.
+
+Repeat the source-pinned run with the original Bubbles screen saver
+and --expect-import-refusal. Direct3DCreate9 is the sole reported
+unresolved import. The binary still fails before entry. The five
+scoped controls are complete, including the build-time syntax check.
+Classification: genuine native EH3 behavior for the tested typed
+catch, cleanup and rethrow path. Other C++ exception paths remain
+unqualified. Whole-audit signoff is 0 of 8 areas and M14.13 is open.
+
+[Compact installation and boot](../../evidence/audit/stage13cxxeh-compact.json)
+[Exact-byte Windows and Engacer EH3 comparison](../../evidence/audit/stage13cxxeh-probe.json)
+[Reversed cleanup-order expectation](../../evidence/audit/stage13cxxeh-negative-order.json)
+[Original Bubbles refusal](../../evidence/audit/stage13cxxeh-bubbles-refusal.json)

@@ -36,6 +36,16 @@ extern "C" void entry()
         try {
             throw_payload(value);
         } catch (const Right &part) {
+#ifdef NEGATIVE_CLEANUP_ORDER
+            if (part.right == 29 && trace == 21) {
+                static const char message[] = "M14_CXX_EH3_WRONG_ORDER_REJECTED\n";
+                unsigned written = 0;
+                if (!WriteFile(GetStdHandle((unsigned)-11), message, sizeof(message) - 1, &written, 0)
+                    || written != sizeof(message) - 1)
+                    ExitProcess(36);
+                ExitProcess(31);
+            }
+#endif
             if (part.right != 29 || trace != 21)
                 ExitProcess(31);
             trace = trace * 10 + 3;
