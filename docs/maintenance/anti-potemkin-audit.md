@@ -3899,3 +3899,22 @@ profile. The direct readback check passed (1/1). Whole-audit signoff
 remains 0 of 8 areas and M14.13 remains open.
 
 [Independent VMware disk readback](../../evidence/audit/stage13gopdiag-vmware-readback.json)
+
+### Round 159 - integrated original-code VMware verification
+
+Run the round 158 test code (bee0c5c9) under Python optimization,
+using tests/m14/vmware4.py --stage 13 --image-revision stage13gopdiag.
+The same ISO used in round 155 passed the blank-disk installation,
+two independent disk-only boots, the three visible file-manager
+actions and the cold readback of the exact 7zFM.exe on that disk.
+The SHA-256 of the installed executable matches the original MSI
+payload and the visible translation retained 99.97 percent of
+the measured pixels at the expected offset.
+
+Classification: genuine original-file identity and visible use
+in this VMware UEFI development profile. Integrated rerun passed
+(1/1). Whole-audit signoff remains 0 of 8 areas and M14.13 remains
+open. Other callers, privileged drivers and physical hardware
+require their own evidence.
+
+[Integrated VMware report](../../evidence/audit/stage13gopdiag-vmware-verified.json)
