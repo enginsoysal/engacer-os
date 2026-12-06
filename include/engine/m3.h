@@ -16,6 +16,8 @@ void m3_smp_test(void);
 unsigned m3_smp_pressure(unsigned);
 void m3_smp_stop(void);
 unsigned m3_cpu(void);
+uint64_t m3_performance_counter(void);
+uint64_t m3_performance_frequency(void);
 uint64_t m3_clock_ticks(void);
 uint64_t m3_clock_microseconds(void);
 void m3_clock_probe(void);

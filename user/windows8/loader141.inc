@@ -220,8 +220,14 @@ static const void *MS driver_parse_configuration1413(const uint8_t *buffer,const
  }
  return 0;
 }
+static int64_t MS driver_performance_counter1413(int64_t *frequency){
+ int64_t counter=(int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)frequency,0,0,0);
+ if(counter<0)fail8("Invalid driver performance counter output.");
+ return counter;
+}
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(ordinal||!name)return 0;
+ if(!case8(dll,"hal.dll")&&equal8(name,"KeQueryPerformanceCounter"))return (void *)driver_performance_counter1413;
  if(!case8(dll,"usbd.sys")){
   if(equal8(name,"USBD_ParseDescriptors"))return (void *)driver_parse_descriptors1413;
   if(equal8(name,"USBD_ParseConfigurationDescriptorEx"))return (void *)driver_parse_configuration1413;

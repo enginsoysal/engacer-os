@@ -1941,7 +1941,13 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_WAKE:{unsigned woke=0;for(unsigned i=0;i<THREADS142&&woke<b;++i)if(threads142[i].state==T142_PARK&&threads142[i].address==a){threads142[i].state=T142_READY;threads142[i].frame.rax=0;++woke;}return woke;}
  case W8_SYS_EXIT:finish8((unsigned)a);break;
- case W8_SYS_TIME:return a?((int64_t)now8()):(int64_t)(m3_clock_ticks()*10);
+ case W8_SYS_TIME:
+  if(a==2){
+   uint64_t frequency=m3_performance_frequency();
+   if(b&&user8(b,&frequency,sizeof(frequency),1))return -998;
+   return (int64_t)m3_performance_counter();
+  }
+  return a?((int64_t)now8()):(int64_t)(m3_clock_ticks()*10);
  case W8_SYS_YIELD:{
   if(a>1||b||c||d||e)return -87;
   if(a){

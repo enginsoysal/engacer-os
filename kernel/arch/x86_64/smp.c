@@ -3,7 +3,7 @@
 #include <engine/boot/validate_v0.h>
 #define SHARED UINT64_C(0xffff800000080000)
 static volatile uint32_t *apic;
-static volatile uint64_t *hpet;static uint64_t clock_divisor;
+static volatile uint64_t *hpet;static uint64_t clock_divisor,hpet_frequency;
 static unsigned ids[M3_CPUS],cpu_count,bsp_id,use_rdtscp;
 static uint64_t retained,period,counter,pressure_ticks[M3_CPUS];
 static unsigned pressure_active,pressure_checks,early_completions;
@@ -90,6 +90,7 @@ static void discover(const os_boot_info_v0 *boot){
     ((uint64_t*)(uintptr_t)kernel_pd((unsigned)(base>>30)))[(base>>21)&511]|=0x18;
     hpet=(volatile uint64_t*)(uintptr_t)base;uint64_t caps=hpet[0],period_fs=caps>>32;
     if(!(caps&(1u<<13))||!period_fs||period_fs>100000000)bad("64-bit HPET required");
+    hpet_frequency=UINT64_C(1000000000000000)/period_fs;
     clock_divisor=(UINT64_C(10000000000000)+period_fs-1)/period_fs;hpet[2]=0;
     for(unsigned i=0;i<((caps>>8)&31)+1;++i)hpet[32+i*4]&=~UINT64_C(4);
     hpet[30]=0;hpet[2]=1;
@@ -148,6 +149,8 @@ void m3_smp_test(void){
 void m3_smp_stop(void){command(3);wait_all();for(unsigned i=1;i<cpu_count;++i)if(load(&cpus[i].ready)!=2)bad("CPU quiesce");}
 uint64_t m3_smp_pages(void){return retained;}
 
+uint64_t m3_performance_counter(void){return hpet[30];}
+uint64_t m3_performance_frequency(void){return hpet_frequency;}
 uint64_t m3_clock_ticks(void){return hpet[30]/clock_divisor;}
 uint64_t m3_clock_microseconds(void){
     /* Interpolate the already validated 10-ms HPET divisor without multiplying

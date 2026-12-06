@@ -282,8 +282,17 @@ static uint32_t MS f_GetTickCount(void){return (uint32_t)sys8(W8_SYS_TIME,0,0,0,
 #ifdef ENGINE_M14
 static uint64_t MS f_GetTickCount64(void){return sys8(W8_SYS_TIME,0,0,0,0,0);}
 #endif
-static int MS f_QueryPerformanceCounter(uint64_t*out){if(!out){last8(87);return 0;}*out=sys8(W8_SYS_TIME,0,0,0,0,0);return 1;}
-static int MS f_QueryPerformanceFrequency(uint64_t*out){if(!out){last8(87);return 0;}*out=1000;return 1;}
+static int MS f_QueryPerformanceCounter(uint64_t*out){
+ if(!out){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return 0;}
+ *out=sys8(W8_SYS_TIME,2,0,0,0,0);
+ return 1;
+}
+static int MS f_QueryPerformanceFrequency(uint64_t*out){
+ if(!out){last8(87);return 0;}
+ if((int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)out,0,0,0)<0){last8(998);return 0;}
+ return 1;
+}
 static void MS f_GetSystemTimeAsFileTime(uint64_t*out){if(out)*out=sys8(W8_SYS_TIME,1,0,0,0,0);}
 #include "version-mask148.h"
 static uint64_t MS f_VerSetConditionMask(uint64_t mask,uint32_t type,uint8_t condition){return version_mask148(mask,type,condition);}
