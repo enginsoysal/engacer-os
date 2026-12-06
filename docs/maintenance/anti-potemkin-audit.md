@@ -3990,3 +3990,30 @@ Completed this round: 3 of 3 checks. Whole-audit signoff remains
 [Compact QEMU report](../../evidence/audit/stage13coresets-compact.json)
 [Windows and Engacer registry/resource probe](../../evidence/audit/stage13coresets-probe.json)
 [Original Bubbles refusal](../../evidence/audit/stage13coresets-bubbles-refusal.json)
+
+### Round 162 - distinguish the diagnostic limit from renderer support
+
+The native import binder in user/windows8/loader141.inc stops at
+its 24th unresolved normal import. The fixed-length lists in earlier
+Bubbles audit reports cannot be used to count remaining imports.
+Commit 4dc9e659 adds an explicit cap notice and maps the older
+libraryloader l1-2-0 alias. Windows resolves that alias to KernelBase
+and returns addresses for LockResource and SizeofResource.
+
+Run llvm-readobj --coff-imports on the original Bubbles.scr, whose
+sha256 is recorded alongside the inventory. It lists a static
+d3d9.dll dependency and Direct3DCreate9. There is no Direct3D9
+provider in the Engacer runtime. The existing GPU ABI provides
+surface allocation, resize, fill, readback and presentation via the
+native compositor. The VirGL compute self-test directly submits its
+own shader and buffers from kernel code. Neither path establishes a
+Direct3D9 device, draw call or application-provided shader interface.
+
+Classification: genuine bounded loader refusal, misleading if the
+reported list is read as complete, and an unimplemented original
+renderer dependency. Static import inventory and Windows alias
+verification are complete. Runtime cap notice and older alias
+integration remain under test in stage13importcap. Whole-audit
+signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Original binary import inventory](../../evidence/audit/bubbles-windows-import-inventory.json)
