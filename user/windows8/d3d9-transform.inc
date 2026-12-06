@@ -122,12 +122,12 @@ static __attribute__((target("sse2"))) unsigned d3d9_clip_plane(const d3d9_clip_
 }
 
 static __attribute__((target("sse2"))) int d3d9_draw_xyz(d3d9_device *device,
-                                                        const uint8_t *stream,unsigned stride)
+                                                        const uint8_t *const input[3])
 {
  /* A triangle clipped by six planes has at most nine vertices. */
  d3d9_clip_vertex vertices[2][9];
  for(unsigned i=0;i<3;++i)
-  if(!d3d9_clip_input(device,stream+i*stride,&vertices[0][i]))return 0;
+  if(!d3d9_clip_input(device,input[i],&vertices[0][i]))return 0;
  unsigned count=3;
  for(unsigned plane=0;plane<6;++plane){
   count=d3d9_clip_plane(vertices[plane&1],count,vertices[1-(plane&1)],plane);

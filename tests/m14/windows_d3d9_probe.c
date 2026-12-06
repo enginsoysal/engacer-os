@@ -151,7 +151,13 @@ void entry(void)
 #endif
     IDirect3DTexture9_Release(uploaded);
 #endif
-    check(IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE) == D3D_OK, 43);
+    check(IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE,
+#ifdef D3D9_TOPOLOGY_PROBE
+                 D3DCULL_CCW
+#else
+                 D3DCULL_NONE
+#endif
+          ) == D3D_OK, 43);
 #ifdef D3D9_TRANSFORM_PROBE
     check(IDirect3DDevice9_SetRenderState(device, D3DRS_LIGHTING, FALSE) == D3D_OK, 75);
     check(IDirect3DDevice9_SetFVF(device, D3DFVF_XYZ | D3DFVF_DIFFUSE) == D3D_OK, 44);
@@ -224,6 +230,8 @@ void entry(void)
     for (unsigned frame = 0; frame < 2; ++frame) {
         DWORD background = frame ? 0x00e71c29 : 0x001497ad;
         DWORD foreground = frame ? 0x006be8f9 : 0x00e49b23;
+        D3DPRIMITIVETYPE primitive = D3DPT_TRIANGLELIST;
+        UINT primitive_count = 1;
 #ifdef D3D9_TRANSFORM_PROBE
         typedef struct { float x, y, z; DWORD color; } model_vertex;
         model_vertex vertices[] = {
@@ -244,7 +252,19 @@ void entry(void)
             { 6.0f + offset, 6.0f, 0.5f, 1.0f, 0xffffffff, 0.0625f, 0.125f },
             { 30.0f + offset, 6.0f, 0.5f, 1.0f, 0xffffffff, 0.0625f, 0.125f },
             { 6.0f + offset, 30.0f, 0.5f, 1.0f, 0xffffffff, 0.0625f, 0.125f },
+#ifdef D3D9_TOPOLOGY_PROBE
+            { 30.0f + offset, 30.0f, 0.5f, 1.0f, 0xffffffff, 0.0625f, 0.125f },
+#endif
         };
+#ifdef D3D9_TOPOLOGY_PROBE
+        primitive = frame ? D3DPT_TRIANGLEFAN : D3DPT_TRIANGLESTRIP;
+        primitive_count = 2;
+        if (frame) {
+            textured_vertex swap = vertices[2];
+            vertices[2] = vertices[3];
+            vertices[3] = swap;
+        }
+#endif
         foreground = frame ? 0x00121b24 : 0;
         check(IDirect3DDevice9_SetSamplerState(device, 0, D3DSAMP_MAXMIPLEVEL, frame)
               == D3D_OK, 106);
@@ -263,7 +283,7 @@ void entry(void)
 #endif
         check(IDirect3DDevice9_Clear(device, 0, 0, clear, background, 1.0f, 0) == D3D_OK, 49);
         check(IDirect3DDevice9_BeginScene(device) == D3D_OK, 50);
-        check(IDirect3DDevice9_DrawPrimitiveUP(device, D3DPT_TRIANGLELIST, 1,
+        check(IDirect3DDevice9_DrawPrimitiveUP(device, primitive, primitive_count,
                                                 vertices, sizeof(vertices[0])) == D3D_OK, 51);
 #ifdef D3D9_DEPTH_PROBE
         for (unsigned i = 0; i < 3; ++i) {
@@ -283,6 +303,9 @@ void entry(void)
               pixel(&locked, 61, 61) == background &&
               pixel(&locked, params.BackBufferWidth - 1, params.BackBufferHeight - 1)
                   == background, 55);
+#ifdef D3D9_TOPOLOGY_PROBE
+        check(pixel(&locked, frame ? 50 : 26, 26) == foreground, 123);
+#endif
 #ifdef D3D9_DUMP_PIXELS
         for (unsigned y = 0; y < 64; ++y) {
             DWORD count = 0;

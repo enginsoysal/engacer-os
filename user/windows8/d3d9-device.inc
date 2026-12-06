@@ -502,6 +502,14 @@ static int d3d9_invalid_draw(const d3d9_device *device,unsigned primitive,unsign
  return D3D9_INVALID;
 }
 
+static unsigned d3d9_triangle_vertex(unsigned primitive,unsigned triangle,unsigned corner)
+{
+ if(primitive==4)return triangle*3+corner;
+ if(primitive==6)return corner?triangle+corner:0;
+ /* A strip flips the first two vertices on each odd triangle. */
+ return triangle+(corner<2?corner^(triangle&1u):corner);
+}
+
 /* The Windows ABI preserves XMM6–XMM15 across calls into the SSE raster path. */
 static int MS __attribute__((target("sse2"))) d3d9_draw_up(d3d9_device *device,unsigned primitive,unsigned count,
                             const uint8_t *stream,unsigned stride)
@@ -511,23 +519,25 @@ static int MS __attribute__((target("sse2"))) d3d9_draw_up(d3d9_device *device,u
  uintptr_t caller=(uintptr_t)__builtin_return_address(0);
  if(!d3d9_same_thread(device)||!device->in_scene||
     (xyz?device->lighting:(!textured&&device->fvf!=0x44u))||
-    primitive!=4||count>D3D9_MAX_PRIMITIVES||stride<vertex_bytes||stride>2048||!stream)
+    primitive<4||primitive>6||count>D3D9_MAX_PRIMITIVES||stride<vertex_bytes||stride>2048||!stream)
   return d3d9_invalid_draw(device,primitive,stride,"DrawPrimitiveUP state",caller);
  if(!count)return 0;
- if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,((uint64_t)count*3-1)*stride+vertex_bytes,1,0,0))
+ unsigned vertex_count=primitive==4?count*3:count+2;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,(uint64_t)(vertex_count-1)*stride+vertex_bytes,1,0,0))
   return d3d9_invalid_draw(device,primitive,stride,"DrawPrimitiveUP stream",caller);
- if(xyz){
-  for(unsigned i=0;i<count;++i,stream+=3*stride)
-   if(!d3d9_draw_xyz(device,stream,stride))return D3D9_INVALID;
-  return 0;
- }
  d3d9_surface *target=&device->target;
  for(unsigned i=0;i<count;++i){
+  const uint8_t *corners[3];
+  for(unsigned j=0;j<3;++j)corners[j]=stream+d3d9_triangle_vertex(primitive,i,j)*stride;
+  if(xyz){
+   if(!d3d9_draw_xyz(device,corners))return D3D9_INVALID;
+   continue;
+  }
   d3d9_screen_vertex vertices[3]={0};
   uint32_t input[3][7];
-  for(unsigned j=0;j<3;++j,stream+=stride){
+  for(unsigned j=0;j<3;++j){
    uint32_t *words=input[j];
-   memcpy(words,stream,vertex_bytes);
+   memcpy(words,corners[j],vertex_bytes);
    if(!d3d9_screen_coord(words[0],&vertices[j].x)||
       !d3d9_screen_coord(words[1],&vertices[j].y)||
       !d3d9_depth_value(words[2],&vertices[j].depth)||
