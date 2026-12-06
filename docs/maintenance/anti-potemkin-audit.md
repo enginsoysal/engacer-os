@@ -5638,3 +5638,30 @@ Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 [Compact installation](../../evidence/audit/stage13d3dedge/compact.json)
 [Exact-byte edge viewport comparison](../../evidence/audit/stage13d3dedge/original-windows-d3d9-viewport-extent-startup.json)
 [Original screen saver observation](../../evidence/audit/stage13d3dedge/original-Bubbles-observation-args-window.json)
+
+### Round 215 — original Bubbles draws a textured shape
+
+Source d4a674c08a944de702dc29fc8b0b830afd66c25a. Compact installation
+and disk-only boots passed. The same Windows SDK binary verifies
+textured strips and fans with clockwise-front winding, sampling
+interior pixels from both triangles after upload. It passed on
+Windows and Engacer.
+
+The unmodified Bubbles /s remains running. The first capture shows
+the pre-render window background. The second, taken roughly eight
+seconds later, clearly shows a colored bubble near the lower-left of
+the black client area. In the crop (30,60,1250,680), 13,312 pixels
+differ from black in the late frame, including the visible cursor.
+This is original rendered output. The two captures do not establish
+movement between initialized frames. The new delayed observer allows
+that separate check. Alpha blending is implemented in fd129b90 and
+its exact native pixel comparison is pending.
+
+Classification: genuine original rendered output in the measured
+software profile, partial original application qualification. Full
+audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dtris/compact.json)
+[Exact-byte topology comparison](../../evidence/audit/stage13d3dtris/original-windows-d3d9-topology-startup.json)
+[Original screen saver observation](../../evidence/audit/stage13d3dtris/original-Bubbles-observation-args-window.json)
+[Original rendered bubble](../../evidence/audit/stage13d3dtris/Bubbles-captures/observe-2.png)
