@@ -4972,3 +4972,31 @@ Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 [Pixel comparison](../../evidence/audit/stage13d3dui-screen-pixels.json)
 [Frame one](../../evidence/audit/windows-d3d9-visible-probe-captures/frame-1.png)
 [Frame two](../../evidence/audit/windows-d3d9-visible-probe-captures/frame-2.png)
+
+### Round 192 - native run-once concurrency and original entry recheck
+
+Build a2e7bb85 as stage13initonce and run the optimized compact
+baseline. Boot the installed media and compare the round 190 probe
+using --startup-text M14_INIT_ONCE_PASS and --source-commit with
+the full a2e7bb85 Git hash. The same bytes return 0 on both systems,
+including the timed second-thread wait, failed first claim, retry
+and successful publication, async winner and rejected second completion,
+and the failed initializer callback followed by a successful retry.
+
+Use --observe-startup for original Bubbles on the same pinned build.
+The entrypoint runs and the old InitOnce refusal is passed. The next
+generic refusal is at 0x110003792 for image base 0x110000000. The
+original call at RVA 0x378b addresses IAT RVA 0x1f818, which resolves
+to USER32.dll!SetRectEmpty. No visible screen saver window was observed.
+Commit 13bb2bdc implements that operation by reusing SetRect and
+adds the separately imported OffsetRect. It passes x64 freestanding
+syntax validation. Its native behavior and the next original
+application result still need verification.
+
+Classification: genuine native run-once behavior in the tested cases,
+partial original Bubbles compatibility. The three scoped controls
+completed. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
+
+[Compact installation](../../evidence/audit/stage13initonce-compact.json)
+[Exact-byte InitOnce comparison](../../evidence/audit/stage13initonce-probe.json)
+[Original Bubbles entry observation](../../evidence/audit/stage13initonce-bubbles-observation.json)
