@@ -6857,3 +6857,13 @@ with count 0 then 1 passed both. Duplicate matching results and a
 count of 1 then 1 passed before and were rejected after the fix.
 These are host controls of the observer, with native coverage
 tracked separately. Full audit signoff remains 0 of 8 areas.
+
+The third attempt passed all four phases. The probe received input
+in both AppIds before removal, in B after removal, and in B after
+a separate disk reboot. No app pages remained in any phase. Cold
+boots each acquired four permanent Windows entry-stack pages, shown
+separately. This qualifies the stated paired QEMU input sequence
+with probe binaries, and does not qualify the original applications
+as input callers. Full audit signoff remains 0 of 8 areas.
+
+[Two-AppId input lifecycle results](../../evidence/audit/stage13crtmode/keyboard-pair.json)
