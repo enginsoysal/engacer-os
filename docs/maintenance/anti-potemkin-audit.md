@@ -5715,3 +5715,33 @@ Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 [Exact-byte alpha comparison](../../evidence/audit/stage13d3dalpha/original-windows-d3d9-alpha-startup.json)
 [Original alpha-build trace](../../evidence/audit/stage13d3dalpha/original-Bubbles-observation-args-window.json)
 [Failed VMware report](../../evidence/audit/stage13d3dtris/vmware-first-run/results.json)
+
+### Round 218 — VMware repeat and original WinUSB boundary
+
+VMware UEFI with Secure Boot off installed the exact round 215 ISO,
+then booted the same disk twice with the ISO disconnected. The original
+7-Zip MSI installed and its file manager opened, moved and closed.
+Independent stopped-disk readback matches the original MSI payload
+SHA-256. The moved window matched 99.973% of the original interior.
+The first after-close sample matched only 0.0314%. Because the passing
+run cleared on its first sample, the retry does not establish why the
+first run captured the file manager still visible. Both runs remain
+reported.
+
+The exact round 217 alpha ISO also ran file_control1413_native.py
+--driver --reference-driver winusb --image-revision stage13d3dalpha.
+The private test driver exercised fresh buffered and pending values,
+concurrent removal admission, cancellation and a successful follow-up
+request. The reported retained page delta is zero. The local original
+winusb.sys is still refused before DriverEntry at
+ntoskrnl.exe!KeLeaveCriticalRegion. The test passes by verifying
+that explicit refusal. It provides no original USB transfer coverage.
+
+Classification: demonstrated VMware install, boot and measured original
+7-Zip window lifecycle on the passing run, with an earlier close-gate
+failure. Genuine private fixture behavior and partial privileged driver
+coverage. Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+[VMware repeat](../../evidence/audit/stage13d3dtris/vmware-retest/results.json)
+[First VMware result](../../evidence/audit/stage13d3dtris/vmware-first-run/results.json)
+[Private WDM and original WinUSB results](../../evidence/audit/stage13d3dalpha/wdm-winusb.json)
