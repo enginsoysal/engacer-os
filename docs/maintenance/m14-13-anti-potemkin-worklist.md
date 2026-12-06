@@ -61,3 +61,25 @@ host. They do not model a modified native repair driver.
 
 Progress on this initial worklist is 1 of 9 rows closed. The next
 row is the IPP host validation and native print metadata.
+
+Item 2 is closed for the confirmed IPP observer and print-title
+findings. Recompiled the current host encoder and ran the host suite
+in normal and optimized mode. Correct expectations produced all three
+PASS markers in both modes. Changing only the expected end tag from
+0x03 to 0xff in memory exited 1 before any PASS in both modes.
+
+The archived installed QEMU success and wrong-title refusal use the
+same ISO, fixture and accepted PDF hashes. Two distinct titles were
+received with identical PDF bytes. Changing the second expected title
+produced HTTP 400, native exit 107 and host exit 1. This closes the
+specific title and observer defects, using a fresh host retest and
+archived native controls. Physical printers and original clients are
+outside these fixture results.
+
+[IPP host retest and native report reconciliation](../../evidence/audit/ipps-acceptance-control-reconciliation.json)
+[Original host failure and repair](../../evidence/audit/ipp-host-optimized-checks.json)
+[Native positive](../../evidence/audit/stage13jobmeta-ipps-titles.json)
+[Native wrong-title refusal](../../evidence/audit/stage13jobmeta-ipps-negative-title.json)
+
+Progress on this initial worklist is 2 of 9 rows closed. The next
+row is WDM request completion and dispatch status.

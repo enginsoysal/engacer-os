@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "observer_sha256": "36c30fca32303e683219ca5e45f6199687e5ed14625422fda1ddf570c9378e56",
+  "encoder_source_sha256": "78c72b0f92e85074662800a3293167972eac1271803d726b8650abb1a0a0868a",
+  "mutation": "Change expected IPP end tag 0x03 to 0xff in memory",
+  "host_cases": {
+    "normal_valid": {
+      "exit_code": 0,
+      "pass_markers": [
+        "PASS IPP/1.1 Print-Job, Get-Job-Attributes, Cancel-Job and response bounds",
+        "PASS IPPS transport with short writes, fragmented reply and owner arbitration",
+        "PASS printer job IDs and handles stay private across independent process spaces"
+      ],
+      "error": null
+    },
+    "normal_mutated": {
+      "exit_code": 1,
+      "pass_markers": [],
+      "error": "AssertionError: IPP request differs from the independent encoding"
+    },
+    "optimized_valid": {
+      "exit_code": 0,
+      "pass_markers": [
+        "PASS IPP/1.1 Print-Job, Get-Job-Attributes, Cancel-Job and response bounds",
+        "PASS IPPS transport with short writes, fragmented reply and owner arbitration",
+        "PASS printer job IDs and handles stay private across independent process spaces"
+      ],
+      "error": null
+    },
+    "optimized_mutated": {
+      "exit_code": 1,
+      "pass_markers": [],
+      "error": "AssertionError: IPP request differs from the independent encoding"
+    }
+  },
+  "archived_native_controls": {
+    "iso_sha256": "6db93be2ef2680c1a4935fac8f2401bcb55b42615656303b5fd110672ef3b534",
+    "fixture_sha256": "4abf19fe0ed3328c414e4606ca60981ef3f953e6e2f055523ed57732ebd5932f",
+    "positive_titles": [
+      "M14.13 print probe",
+      "Second M14.13 print probe"
+    ],
+    "negative_http_statuses": [
+      200,
+      200,
+      200,
+      400
+    ],
+    "negative_guest_exit": 107,
+    "negative_host_exit": 1
+  }
+}
