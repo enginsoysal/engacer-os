@@ -4091,3 +4091,38 @@ and M14.13 remains open.
 [Compact QEMU report](../../evidence/audit/stage13timer-compact.json)
 [Windows and Engacer timer wait](../../evidence/audit/stage13timer-probe.json)
 [Original Bubbles refusal](../../evidence/audit/stage13timer-bubbles-refusal.json)
+
+### Round 166 - Windows multimedia and CRT clocks
+
+Build 23bcc60c as stage13clocks and install with native1.py
+--stage 13 --image-revision stage13clocks --profile compact.
+Compile tests/m14/windows_clocks_probe.c as a freestanding AMD64
+Win32 console PE with entry. Import timeGetTime from WinMM,
+time and _time64 from MSVCRT, and the remaining functions from
+Kernel32. Run original_sqldiff_audit.py under Python optimization
+with --revision stage13clocks --startup-exe windows-clocks-probe.exe
+--startup-text M14_WINDOWS_CLOCKS_PASS.
+
+The same binary passed on Windows and the installed QEMU guest.
+It measured 165 ms and 150 ms respectively around Sleep(150).
+The guest UTC value 1796559384 fell between the Windows reference
+sample 1796559306 and host report time. CRT storage and return
+values agreed with the respective FILETIME readings. Kernel review
+traces UTC to the RTC plus elapsed microseconds and uptime to the
+scheduler clock. WinMM period control and wraparound runtime
+testing are outside this run.
+
+Recheck the original Bubbles.scr using --expect-import-refusal.
+The two original clock imports are no longer unresolved. Bubbles
+still fails before entry, including on the missing Direct3D9
+factory. It reported 23 unresolved entries on this build.
+
+Classification: genuine clock integration for the verified static
+imports, partial application compatibility. Installed build,
+differential clock probe and original application recheck passed
+(3/3 scoped checks). Whole-audit signoff remains 0 of 8 areas
+and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13clocks-compact.json)
+[Windows and Engacer clock readings](../../evidence/audit/stage13clocks-probe.json)
+[Original Bubbles refusal](../../evidence/audit/stage13clocks-bubbles-refusal.json)
