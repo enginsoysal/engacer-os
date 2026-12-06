@@ -1,0 +1,85 @@
+{
+  "passed": true,
+  "scope": "Extracted production observer gates. Archived native positive control checked separately.",
+  "old_commit": "fcaad151d789a8413e49d6141112663ebb3a2c07",
+  "fixed_commit": "975e06112ebedba676fbd4ef79b185b618f606b0",
+  "observer": "tests/m14/private_services1412_native.py",
+  "native_positive": "evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json",
+  "cases": {
+    "remove/old/O0": {
+      "rejected": true,
+      "executed": true
+    },
+    "remove/fixed/O0": {
+      "rejected": true,
+      "executed": true
+    },
+    "preview/old/O0": {
+      "rejected": true,
+      "executed": true
+    },
+    "preview/fixed/O0": {
+      "rejected": true,
+      "executed": true
+    },
+    "valid/O0": {
+      "rejected": false
+    },
+    "dll-never-removed/O0": {
+      "rejected": true
+    },
+    "wrong-repair-bytes/O0": {
+      "rejected": true
+    },
+    "remove/old/O1": {
+      "rejected": false,
+      "executed": false
+    },
+    "remove/fixed/O1": {
+      "rejected": true,
+      "executed": true
+    },
+    "preview/old/O1": {
+      "rejected": false,
+      "executed": false
+    },
+    "preview/fixed/O1": {
+      "rejected": true,
+      "executed": true
+    },
+    "valid/O1": {
+      "rejected": false
+    },
+    "dll-never-removed/O1": {
+      "rejected": true
+    },
+    "wrong-repair-bytes/O1": {
+      "rejected": true
+    },
+    "remove/old/O2": {
+      "rejected": false,
+      "executed": false
+    },
+    "remove/fixed/O2": {
+      "rejected": true,
+      "executed": true
+    },
+    "preview/old/O2": {
+      "rejected": false,
+      "executed": false
+    },
+    "preview/fixed/O2": {
+      "rejected": true,
+      "executed": true
+    },
+    "valid/O2": {
+      "rejected": false
+    },
+    "dll-never-removed/O2": {
+      "rejected": true
+    },
+    "wrong-repair-bytes/O2": {
+      "rejected": true
+    }
+  }
+}

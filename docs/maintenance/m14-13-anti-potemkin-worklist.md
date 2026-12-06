@@ -42,3 +42,22 @@ release gates and unrelated acceptance reports stay in the broader audit.
    repair still need a paired negative check before closing this row.
 
 [Archived positive run](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
+
+Item 1 is closed for the private-service observer defect. The negative
+control extracted the real old assert statements and the corrected
+statements from the two recorded Git blobs, then ran them with
+compile optimize levels 0, 1 and 2. A remove operation returning 5
+and an installer preview missing its marker both failed on the old
+normal-mode observer. The old optimized observer skipped both calls.
+The repaired observer executed and rejected both in all three modes.
+Its separate absence and digest gates rejected a DLL that was never
+removed and a DLL restored with wrong bytes. Valid data passed.
+The native reference is the archived positive run above. The
+restored DLL digest also matches the checked-in original MSI payload
+provenance. The negative controls perturb the observer inputs on the
+host. They do not model a modified native repair driver.
+
+[Twenty-one controlled outcomes](../../evidence/audit/private-service-repair-observer-controls.json)
+
+Progress on this initial worklist is 1 of 9 rows closed. The next
+row is the IPP host validation and native print metadata.
