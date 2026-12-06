@@ -432,6 +432,11 @@ static uint32_t MS f_GetTickCount(void){return (uint32_t)sys8(W8_SYS_TIME,0,0,0,
 #ifdef ENGINE_M14
 static uint64_t MS f_GetTickCount64(void){return sys8(W8_SYS_TIME,0,0,0,0,0);}
 #endif
+static int32_t MS f_clock(void){
+ uint64_t now=sys8(W8_SYS_TIME,0,0,0,0,0);
+ if(now<process_started8||now-process_started8>INT32_MAX)return -1;
+ return (int32_t)(now-process_started8);
+}
 static int MS f_QueryPerformanceCounter(uint64_t*out){
  if(!out){last8(87);return 0;}
  if(sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return 0;}
@@ -2522,9 +2527,11 @@ static const api8 api8_table[]={
  API8(RegisterClassW,4),API8(GetClassInfoW,4),API8(RegisterClassExW,4),API8(GetClassInfoExW,4),API8(UnregisterClassW,4),API8(CallWindowProcW,4),API8(SendMessageW,4),API8(CreateWindowExW,4),API8(DestroyWindow,4),API8(PostMessageW,4),API8(PostQuitMessage,4),API8(PeekMessageW,4),API8(GetMessageW,4),API8(DispatchMessageW,4),API8(TranslateMessage,4),API8(DefWindowProcW,4),API8(SetWindowTextW,4),API8(GetWindowTextW,4),API8(GetWindowTextLengthW,4),API8(GetWindowLongPtrW,4),API8(SetWindowLongPtrW,4),API8(ShowWindow,4),API8(GetParent,4),API8(IsWindow,4),
  API8(AddVectoredExceptionHandler,1),API8(AddVectoredContinueHandler,1),API8(RemoveVectoredExceptionHandler,1),API8(RemoveVectoredContinueHandler,1),API8(SetUnhandledExceptionFilter,1),API8(UnhandledExceptionFilter,1),
  API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
- API8(time,2),{"_time64",(void*)(uintptr_t)&f_time,2},
+ API8(clock,2),API8(time,2),{"_time64",(void*)(uintptr_t)&f_time,2},
  API8(EventActivityIdControl,5),
  API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),API8(strcpy_s,2),API8(strncpy_s,2),API8(strcat_s,2),API8(_splitpath_s,2),
+ API8(tolower,2),API8(islower,2),API8(isalpha,2),API8(isupper,2),API8(isalnum,2),API8(isxdigit,2),
+ API8(_strlwr,2),API8(_strupr,2),API8(strcspn,2),API8(strcoll,2),API8(_stricmp,2),API8(_strnicoll,2),
  API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
 #ifdef ENGINE_M14
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
@@ -2803,5 +2810,5 @@ void init_win8(void){
  char win[512];if(job8->startup_command[0])copy8(command_utf8,job8->startup_command,sizeof(command_utf8));else{winpath8(job8->source,win,sizeof(win));copy8(command_utf8,"\"",sizeof(command_utf8));append8(command_utf8,win,sizeof(command_utf8));append8(command_utf8,"\" ",sizeof(command_utf8));append8(command_utf8,job8->arguments,sizeof(command_utf8));}if(utf8_to16(command_utf8,command8,1200)<0)fail8("Windows command line exceeds its bound.");
  char cwd[256];if(job8->startup_directory[0])copy8(cwd,job8->startup_directory,256);else{copy8(cwd,job8->user_root,256);append8(cwd,"/Documents",256);}winpath8(cwd,win,sizeof(win));if(utf8_to16(win,cwd8,512)<0)fail8("Windows working directory is too long.");
  unsigned at=0,out=0;while(command_utf8[at]&&argc8<63){while(command_utf8[at]==' '||command_utf8[at]=='\t')++at;if(!command_utf8[at])break;argv8[argc8++]=argv_text8+out;unsigned quoted=0;while(command_utf8[at]){char c=command_utf8[at++];if(c=='\"'){quoted^=1;continue;}if(!quoted&&(c==' '||c=='\t'))break;if(out+1>=sizeof(argv_text8))fail8("Windows arguments exceed their bound.");argv_text8[out++]=c;}argv_text8[out++]=0;}argv8[argc8]=0;
- for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;crt_std_handles8[i]=f_GetStdHandle(-10-(int)i);}process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)process_started8;(void)app_type8;(void)error8;(void)file_oem8;
+ for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;crt_std_handles8[i]=f_GetStdHandle(-10-(int)i);}process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)app_type8;(void)error8;(void)file_oem8;
 }

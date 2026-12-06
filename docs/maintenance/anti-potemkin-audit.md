@@ -6470,3 +6470,25 @@ findstr execution. Full audit signoff remains 0 of 8 areas.
 [Old-image negative control](../../evidence/audit/stage13crtstr/crt-splitpath-negative.json)
 [Native path ABI comparison](../../evidence/audit/stage13split/crt-splitpath-positive.json)
 [Original findstr retest](../../evidence/audit/stage13split/findstr-import-retest.json)
+
+### Round 250 - CRT clock and core narrow text operations
+
+The msvcrt provider now implements clock using elapsed monotonic
+milliseconds since init_win8 recorded process startup. A backwards
+reading or a value beyond signed 32-bit clock_t returns -1.
+The existing multibyte lead-byte classifier now feeds _splitpath_s
+when a supported DBCS code page is active. The provider also
+implements C-locale narrow classification, case conversion,
+reject-set scanning and narrow string comparisons.
+
+Compiled production text entry points matched Windows msvcrt
+on 1,542 classification cases, 1,800 string comparisons or
+conversions and 1,400 valid encoded paths across seven code
+pages. Five controlled clock cases covered zero, elapsed time,
+backward time and overflow boundaries. The full freestanding
+M14 API unit passed its syntax check. Native timer execution and
+the remaining original findstr stream/locale surface stay open.
+Full audit signoff remains 0 of 8 areas.
+
+[Differential cases and clock limits](../../evidence/audit/stage13split/crt-text-clock-differential.json)
+[Microsoft CRT clock contract](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/clock?view=msvc-170)
