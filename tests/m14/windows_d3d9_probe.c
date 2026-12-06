@@ -201,7 +201,22 @@ void entry(void)
     check(pixel(&viewport_readback, 18, 18) == 0x00159641 &&
           pixel(&viewport_readback, 30, 30) == 0x00263c91 &&
           pixel(&viewport_readback, 8, 8) == 0x00912719, 116);
-    check(IDirect3DSurface9_UnlockRect(readback) == D3D_OK &&
+    check(IDirect3DSurface9_UnlockRect(readback) == D3D_OK, 117);
+#ifdef D3D9_EXTENDED_VIEWPORT_PROBE
+    D3DVIEWPORT9 edge = {.X=60, .Y=60, .Width=16, .Height=16, .MinZ=0, .MaxZ=1};
+    check(IDirect3DDevice9_SetViewport(device, &edge) == D3D_OK &&
+          IDirect3DDevice9_GetViewport(device, &current) == D3D_OK &&
+          current.Width == 16 && current.X == 60, 118);
+    check(IDirect3DDevice9_Clear(device, 0, 0, D3DCLEAR_TARGET, 0xff26a431, 1, 0)
+          == D3D_OK, 119);
+    check(IDirect3DDevice9_GetRenderTargetData(device, target, readback) == D3D_OK &&
+          IDirect3DSurface9_LockRect(readback, &viewport_readback, 0, D3DLOCK_READONLY)
+          == D3D_OK, 120);
+    check(pixel(&viewport_readback, 63, 63) == 0x0026a431 &&
+          pixel(&viewport_readback, 59, 59) == 0x00912719, 121);
+    check(IDirect3DSurface9_UnlockRect(readback) == D3D_OK, 122);
+#endif
+    check(
           IDirect3DDevice9_SetViewport(device, &full) == D3D_OK &&
           IDirect3DDevice9_SetFVF(device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE) == D3D_OK, 117);
 #endif

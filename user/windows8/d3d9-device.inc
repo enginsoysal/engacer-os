@@ -462,7 +462,10 @@ static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *r
  d3d9_surface *target=&device->target;
  if(target->format==D3D9_XRGB)color|=0xff000000u;
  d3d9_raster_clip vp=device->viewport.rectangle;
- win_rect144 all={(int)vp.x,(int)vp.y,(int)(vp.x+vp.width),(int)(vp.y+vp.height)};
+ unsigned right=vp.x+vp.width,bottom=vp.y+vp.height;
+ win_rect144 all={(int)vp.x,(int)vp.y,
+                  (int)(right<target->width?right:target->width),
+                  (int)(bottom<target->height?bottom:target->height)};
  if(!count){count=1;rect=&all;}
  for(unsigned i=0;i<count;++i){
   int left=rect[i].left>all.left?rect[i].left:all.left;

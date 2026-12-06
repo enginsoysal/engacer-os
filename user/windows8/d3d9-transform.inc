@@ -41,8 +41,9 @@ static int MS d3d9_set_viewport(d3d9_device *device,const d3d9_viewport *input)
     sys8(W8_SYS_ACCESS,(uintptr_t)input,sizeof(*input),1,0,0))return D3D9_INVALID;
  d3d9_viewport v=*input;
  const d3d9_raster_clip rect=v.rectangle;
- if(!rect.width||!rect.height||(uint64_t)rect.x+rect.width>device->target.width||
-    (uint64_t)rect.y+rect.height>device->target.height)return D3D9_INVALID;
+ /* A viewport can extend past the target. Bound coordinates before rasterization. */
+ if(!rect.width||!rect.height||(uint64_t)rect.x+rect.width>32768u||
+    (uint64_t)rect.y+rect.height>32768u)return D3D9_INVALID;
  if(v.min_z==0x80000000u)v.min_z=0;
  if(v.max_z==0x80000000u)v.max_z=0;
  if(v.min_z>v.max_z||v.max_z>0x3f800000u)return D3D9_INVALID;
