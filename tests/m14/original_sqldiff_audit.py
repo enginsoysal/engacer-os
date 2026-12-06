@@ -176,7 +176,7 @@ def main():
             reference_data = (reference / "expected.changeset").read_bytes() if args.changeset else windows.stdout
             if windows.returncode or not reference_data:
                 raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
-        elif (not args.startup_exe and windows.returncode != 1) or expected not in windows.stderr + windows.stdout:
+        elif windows.returncode != (0 if args.startup_exe else 1) or expected not in windows.stderr + windows.stdout:
             raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
 
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
