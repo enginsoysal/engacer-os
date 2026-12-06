@@ -3331,3 +3331,17 @@ The same invocation then passed. M14 roadmap progress is 10 of 17 (59%).
 
 [QEMU SeaBIOS](../../evidence/audit/stage13ansipath-bios.json)
 [VMware UEFI and original 7-Zip](../../evidence/audit/stage13ansipath-vmware.json)
+
+### Round 136 - exact USB image installs on virtual xHCI
+
+The raw stage13ansipath USB IMG built from 0c78e72a installed in
+QEMU over xHCI with UEFI, then the installed disk booted twice with
+the USB installer disconnected. Build ID and ISO hash match round 135.
+The USB file hash was checked independently against the result.
+Reproduce with py -3.10 -O tests/m14/native1.py --stage 13
+--image-revision stage13ansipath --profile compact --media usb.
+The virtual route is verified. Physical USB boot on the Dell
+Precision 7520 and OEM Secure Boot remain open. M14 roadmap
+progress is 10 of 17 (59%).
+
+[Exact USB IMG report](../../evidence/audit/stage13ansipath-usb.json)
