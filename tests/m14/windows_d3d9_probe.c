@@ -152,6 +152,26 @@ void entry(void)
         &budget_written, 0) && budget_written == sizeof(budget_ok)-1, 134);
     ExitProcess(0);
 #endif
+#ifdef D3D9_CURSOR_PROBE
+    IDirect3DSurface9 *cursor = 0;
+    check(IDirect3DDevice9_CreateOffscreenPlainSurface(device, 32, 32,
+        D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &cursor, 0) == D3D_OK, 135);
+    D3DLOCKED_RECT cursor_lock;
+    check(IDirect3DSurface9_LockRect(cursor, &cursor_lock, 0, 0) == D3D_OK, 136);
+    for (unsigned y = 0; y < 32; ++y) {
+        DWORD *row = (DWORD *)((BYTE *)cursor_lock.pBits + y * cursor_lock.Pitch);
+        for (unsigned x = 0; x < 32; ++x)
+            row[x] = x < 16 && y < 16 ? 0xffff00ffu : 0;
+    }
+    check(IDirect3DSurface9_UnlockRect(cursor) == D3D_OK, 137);
+    check(IDirect3DDevice9_SetCursorProperties(device, 4, 5, cursor) == D3D_OK, 138);
+    IDirect3DSurface9_Release(cursor);
+    check(!IDirect3DDevice9_ShowCursor(device, TRUE), 139);
+    check(IDirect3DDevice9_ShowCursor(device, TRUE), 140);
+    check(IDirect3DDevice9_ShowCursor(device, FALSE), 141);
+    check(!IDirect3DDevice9_ShowCursor(device, FALSE), 142);
+    ExitProcess(0);
+#endif
     D3DCAPS9 device_caps;
     check(IDirect3DDevice9_GetDeviceCaps(device, &device_caps) == D3D_OK &&
           device_caps.DeviceType == caps.DeviceType &&

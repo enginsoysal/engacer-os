@@ -6095,3 +6095,27 @@ Full audit signoff remains 0 of 8 areas.
 
 [Clean installation](../../evidence/audit/stage13texmem/compact.json)
 [Native positive control](../../evidence/audit/stage13texmem/texture-memory-positive.json)
+
+### Round 235 - Native cursor negative control
+
+Build tests/m14/windows_d3d9_probe.c with D3D9_CURSOR_PROBE and
+the x64 Windows SDK. On the exact installed stage13texmem QEMU
+image from round 234, the probe created a 32x32 ARGB system
+surface and wrote a magenta pattern through LockRect. The next
+operation, SetCursorProperties with hotspot (4,5), returned
+unavailable. The guest exited 138, before its ShowCursor state
+sequence. The recorded PE SHA-256 is
+c88d441b60673f607bacbffc5b6aa6d6bb6f0262edf8d8432461b15290bfbcab.
+
+The native window broker currently stores only a per-process
+system cursor ID (kernel/windows8/ui144.inc:37,261,317).
+Its desktop bridge selects one of the system cursor shapes
+(kernel/desktop/windows144.inc:45,78). A complete Direct3D path
+needs an owned cursor bitmap, hotspot, position and a compositor
+overlay, plus release on device and window teardown. The state
+sequence is necessary but needs accompanying visible output checks.
+The guest test confirms the earlier incomplete-API finding.
+No cursor production change was made. Full audit signoff remains
+0 of 8 areas.
+
+[Native cursor negative control](../../evidence/audit/stage13texmem/cursor-negative-control.json)
