@@ -22,12 +22,13 @@ NORETURN void exit8(unsigned status){job8->status=status;sys8(W8_SYS_EXIT,status
 NORETURN void fail8(const char*s){copy8(job8->message,s,sizeof(job8->message));print8("\n" ENGINE_PRODUCT_NAME ": ");print8(s);print8("\n");exit8(1);}
 typedef struct __attribute__((aligned(16))) block8 {size_t size;struct block8*next;unsigned free,reserved;} block8;
 _Static_assert(sizeof(block8)==32,"Windows heap payloads require 16-byte alignment.");
+#define PROCESS_HEAP_LIMIT8 (W8_HEAP+32*1024*1024)
 static block8 *heap8;static uint64_t heap_end8=W8_HEAP;
 static void *allocate142(size_t bytes){
  if(!bytes)bytes=1;if(bytes>24*1024*1024)return 0;bytes=(bytes+15)&~(size_t)15;
  for(block8*b=heap8;b;b=b->next)if(b->free&&b->size>=bytes){
   if(b->size>bytes+sizeof(block8)+32){block8*n=(void*)((uint8_t*)(b+1)+bytes);*n=(block8){b->size-bytes-sizeof(*n),b->next,1,0};b->size=bytes;b->next=n;}b->free=0;return b+1;}
- size_t total=(bytes+sizeof(block8)+4095)&~(size_t)4095;if(heap_end8+total>W8_HEAP+32*1024*1024)return 0;
+ size_t total=(bytes+sizeof(block8)+4095)&~(size_t)4095;if(heap_end8+total>PROCESS_HEAP_LIMIT8)return 0;
  if(sys8(W8_SYS_MAP,heap_end8,total,3,0,0))return 0;block8*b=(void*)(uintptr_t)heap_end8;heap_end8+=total;*b=(block8){total-sizeof(*b),0,0,0};
  if(!heap8)heap8=b;else{block8*last=heap8;while(last->next)last=last->next;last->next=b;}
  if(b->size>bytes+sizeof(block8)+32){block8*tail=(void*)((uint8_t*)(b+1)+bytes);*tail=(block8){b->size-bytes-sizeof(*tail),0,1,0};b->size=bytes;b->next=tail;}return b+1;
@@ -86,6 +87,17 @@ unsigned process_heap_walk1411(heap_walk_entry1411 *entry){
  return status;
 }
 size_t allocation_size8(const void*p){size_t result=SIZE_MAX;lock_enter142(&heap_lock142);check_process_heap1411();for(block8*b=heap8;b;b=b->next)if((const void*)(b+1)==p&&!b->free){result=b->size;break;}lock_leave142(&heap_lock142);return result;}
+size_t process_heap_available8(void){
+ lock_enter142(&heap_lock142);
+ check_process_heap1411();
+ uint64_t unmapped=PROCESS_HEAP_LIMIT8-heap_end8;
+ uint64_t physical=sys8(W8_SYS_INFO,2,0,0,0,0);
+ size_t available=unmapped<physical?unmapped:physical;
+ for(const block8 *block=heap8;block;block=block->next)
+  if(block->free)available+=block->size;
+ lock_leave142(&heap_lock142);
+ return available;
+}
 unsigned validate_process_heap1411(const void *pointer){
  lock_enter142(&heap_lock142);
  uint64_t cursor=W8_HEAP;

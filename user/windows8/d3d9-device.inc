@@ -686,6 +686,12 @@ static int MS d3d9_present(d3d9_device *device,const void *source,const void *ta
 }
 
 static unsigned MS d3d9_one_chain(d3d9_device *device){(void)device;return 1;}
+static unsigned MS d3d9_available_texture_memory(d3d9_device *device){
+ (void)device;
+ /* Software textures use the process heap. This is a coarse allocation estimate. */
+ const size_t mib=1024u*1024u;
+ return (unsigned)(((process_heap_available8()+mib/2)/mib)*mib);
+}
 static unsigned MS d3d9_no_memory_query(d3d9_device *device){(void)device;return 0;}
 static int MS d3d9_software_vertex_processing(d3d9_device *device){return device->flags==0x20u;}
 static void MS d3d9_surface_preload(d3d9_surface *surface){(void)surface; /* System RAM is already resident on access. */}
@@ -707,7 +713,7 @@ static const void *const d3d9_api_methods[17]={
 };
 static const void *const d3d9_device_methods[119]={
  [0 ... 118]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
- [3]=d3d9_cooperative,[4]=d3d9_no_memory_query,[6]=d3d9_get_api,[7]=d3d9_device_get_caps,
+ [3]=d3d9_cooperative,[4]=d3d9_available_texture_memory,[6]=d3d9_get_api,[7]=d3d9_device_get_caps,
  [8]=d3d9_device_display_mode,
  [11]=d3d9_unsupported_void,[12]=d3d9_no_memory_query,[15]=d3d9_one_chain,
  [17]=d3d9_present,[18]=d3d9_get_backbuffer,[21]=d3d9_unsupported_void,[22]=d3d9_unsupported_void,

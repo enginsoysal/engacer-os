@@ -6037,3 +6037,19 @@ round. Full audit signoff remains 0 of 8 areas.
 
 [Microsoft ShowCursor contract](https://learn.microsoft.com/en-us/windows/win32/api/d3d9helper/nf-d3d9helper-idirect3ddevice9-showcursor)
 [Microsoft texture memory query contract](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9-getavailabletexturemem)
+
+### Round 232 - Software texture memory uses the real allocator state
+
+Replaced the unconditional zero in Direct3D device slot 4 with an
+estimate from the runtime allocator used by software textures. It
+counts reusable blocks plus uncommitted heap capacity bounded by
+free physical memory. The API rounds to the nearest MiB. This is
+a coarse estimate of software allocation capacity, with fragmentation
+and allocation overhead left to the allocator.
+
+The extracted production functions passed four host cases covering
+heap capacity, physical scarcity, occupied blocks and released blocks.
+The runtime and API translation units generated freestanding x64
+objects at -O2. No installed guest was rebuilt for this change in
+this round. Cursor visibility from round 231 remains open.
+Full audit signoff remains 0 of 8 areas.

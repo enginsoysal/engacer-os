@@ -43,6 +43,7 @@ _Static_assert(sizeof(heap_walk_entry1411)==40,"AMD64 PROCESS_HEAP_ENTRY ABI");
 unsigned process_heap_walk1411(heap_walk_entry1411 *);
 void free8(void*);
 size_t allocation_size8(const void*);
+size_t process_heap_available8(void);
 unsigned validate_process_heap1411(const void*);
 void enable_heap_termination1411(void);
 unsigned heap_termination_enabled1411(void);
