@@ -51,6 +51,14 @@ void entry(void)
         .SwapEffect = D3DSWAPEFFECT_DISCARD, .hDeviceWindow = window, .Windowed = TRUE,
         .PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE,
     };
+#ifdef D3D9_DEPTH_PROBE
+    check(IDirect3D9_CheckDeviceFormat(api, 0, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8,
+              D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D16) == D3D_OK, 68);
+    check(IDirect3D9_CheckDepthStencilMatch(api, 0, D3DDEVTYPE_HAL,
+              D3DFMT_X8R8G8B8, D3DFMT_X8R8G8B8, D3DFMT_D16) == D3D_OK, 69);
+    params.EnableAutoDepthStencil = TRUE;
+    params.AutoDepthStencilFormat = D3DFMT_D16;
+#endif
 #ifdef D3D9_FULLSCREEN_PROBE
     D3DDISPLAYMODE mode;
     check(IDirect3D9_GetAdapterDisplayMode(api, 0, &mode) == D3D_OK, 64);
@@ -92,10 +100,23 @@ void entry(void)
             { 30.0f + offset, 6.0f, 0.5f, 1.0f, 0xff000000 | foreground },
             { 6.0f + offset, 30.0f, 0.5f, 1.0f, 0xff000000 | foreground },
         };
-        check(IDirect3DDevice9_Clear(device, 0, 0, D3DCLEAR_TARGET, background, 1.0f, 0) == D3D_OK, 49);
+        DWORD clear = D3DCLEAR_TARGET;
+#ifdef D3D9_DEPTH_PROBE
+        clear |= D3DCLEAR_ZBUFFER;
+        check(IDirect3DDevice9_SetRenderState(device, D3DRS_ZFUNC, D3DCMP_LESSEQUAL) == D3D_OK, 70);
+#endif
+        check(IDirect3DDevice9_Clear(device, 0, 0, clear, background, 1.0f, 0) == D3D_OK, 49);
         check(IDirect3DDevice9_BeginScene(device) == D3D_OK, 50);
         check(IDirect3DDevice9_DrawPrimitiveUP(device, D3DPT_TRIANGLELIST, 1,
                                                 vertices, sizeof(vertices[0])) == D3D_OK, 51);
+#ifdef D3D9_DEPTH_PROBE
+        for (unsigned i = 0; i < 3; ++i) {
+            vertices[i].z = 0.75f;
+            vertices[i].color = 0xff402030;
+        }
+        check(IDirect3DDevice9_DrawPrimitiveUP(device, D3DPT_TRIANGLELIST, 1,
+                                              vertices, sizeof(vertices[0])) == D3D_OK, 71);
+#endif
         check(IDirect3DDevice9_EndScene(device) == D3D_OK, 52);
         check(IDirect3DDevice9_GetRenderTargetData(device, target, readback) == D3D_OK, 53);
         D3DLOCKED_RECT locked;

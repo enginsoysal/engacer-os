@@ -8,6 +8,7 @@
 #define D3D9_NO_INTERFACE ((int32_t)0x80004002u)
 #define D3D9_XRGB 22u
 #define D3D9_ARGB 21u
+#define D3D9_D16 80u
 #define D3D9_MAX_PRIMITIVES 4096u
 
 typedef const void *const *d3d9_vtable;
@@ -25,6 +26,8 @@ struct d3d9_device {
  HANDLE window,focus;
  uint64_t thread;
  unsigned in_scene,cull,fvf,flags,fullscreen;
+ uint16_t *depth;
+ unsigned depth_enabled,depth_write,depth_compare;
  d3d9_surface target;
 };
 typedef struct {
@@ -45,7 +48,7 @@ typedef struct {
 typedef struct {
  uint32_t device_type,adapter_ordinal;
  uint32_t caps,caps2,caps3,presentation_intervals;
- uint32_t display_and_pipeline_caps[39];
+ uint32_t cursor_and_raster_caps[4],depth_comparisons,other_pipeline_caps[34];
  uint32_t max_primitive_count;
  uint32_t vertex_and_shader_caps[12];
  uint32_t adapters_in_group,vertex_declaration_types,simultaneous_targets;
@@ -90,6 +93,7 @@ static unsigned MS d3d9_release(d3d9_object *object)
   d3d9_device *device=(d3d9_device *)object;
   if(device->fullscreen)
    ui_call144(WUI_PRESENT_GL1413,device->window,0,WUI_FULLSCREEN_RELEASE1413);
+  free8(device->depth);
   free8(device->target.pixels);
   d3d9_release(device->api);
  }else if(object->vtable==d3d9_surface_methods){
@@ -128,6 +132,17 @@ static int MS d3d9_query(d3d9_object *object,const void *iid,void **result)
 }
 
 static int d3d9_format(unsigned format){return format==D3D9_XRGB||format==D3D9_ARGB;}
+static int d3d9_depth_value(uint32_t bits,uint16_t *out)
+{
+ if(bits==0x80000000u)bits=0;
+ if(bits>0x3f800000u)return 0;
+ unsigned exponent=bits>>23;
+ if(exponent<110){*out=0;return 1;}
+ unsigned shift=150-exponent;
+ uint64_t scaled=(uint64_t)((bits&0x7fffffu)|0x800000u)*UINT16_MAX;
+ *out=(uint16_t)((scaled+(UINT64_C(1)<<(shift-1)))>>shift);
+ return 1;
+}
 static int d3d9_extent(unsigned width,unsigned height)
 {
  return width&&height&&width<=2048&&height<=2048&&(uint64_t)width*height<=1024u*1024u;
@@ -157,7 +172,7 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
 {
  if(!parameters||!out)return D3D9_INVALID;
  *out=0;
- if(adapter||type!=1||flags!=0x20u||parameters->depth||
+ if(adapter||type!=1||flags!=0x20u||(parameters->depth&&parameters->depth_format!=D3D9_D16)||
     parameters->samples||parameters->quality||parameters->flags||parameters->refresh||
     (parameters->interval!=0&&parameters->interval!=1&&parameters->interval!=0x80000000u)||
     parameters->count>1||parameters->swap!=1){
@@ -183,7 +198,15 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  if(!d3d9_surface_init(&device->target,device,width,height,format,0)){free8(device);return D3D9_NO_MEMORY;}
  device->api=api;device->window=window;device->focus=focus;device->flags=flags;
  device->thread=tid142();device->cull=3;
+ if(parameters->depth){
+  device->depth=calloc8((size_t)width*height,sizeof(*device->depth));
+  if(!device->depth){free8(device->target.pixels);free8(device);return D3D9_NO_MEMORY;}
+ }
+ device->depth_enabled=parameters->depth!=0;
+ device->depth_write=1;
+ device->depth_compare=4;
  if(fullscreen&&ui_call144(WUI_PRESENT_GL1413,window,0,WUI_FULLSCREEN_ACQUIRE1413)<0){
+  free8(device->depth);
   free8(device->target.pixels);
   free8(device);
   return D3D9_UNAVAILABLE;
@@ -221,6 +244,7 @@ static int MS d3d9_get_caps(d3d9_object *api,unsigned adapter,unsigned type,d3d9
  memset(out,0,sizeof(*out));
  out->device_type=type;
  out->presentation_intervals=0x80000000u; /* Immediate software presentation. */
+ out->depth_comparisons=0xffu;
  out->max_primitive_count=D3D9_MAX_PRIMITIVES;
  out->adapters_in_group=1;
  out->simultaneous_targets=1;
@@ -276,6 +300,23 @@ static int MS d3d9_check_device_type(d3d9_object *api,unsigned adapter,unsigned 
  }
  return D3D9_UNAVAILABLE;
 }
+static int MS d3d9_check_device_format(d3d9_object *api,unsigned adapter,unsigned type,
+                                      unsigned display,unsigned usage,unsigned resource,unsigned format)
+{
+ (void)api;
+ if(adapter)return D3D9_INVALID;
+ return type==1&&display==D3D9_XRGB&&usage==2&&resource==1&&format==D3D9_D16?
+        0:D3D9_UNAVAILABLE;
+}
+
+static int MS d3d9_check_depth_match(d3d9_object *api,unsigned adapter,unsigned type,
+                                     unsigned display,unsigned color,unsigned depth)
+{
+ (void)api;
+ if(adapter)return D3D9_INVALID;
+ return type==1&&display==D3D9_XRGB&&d3d9_format(color)&&depth==D3D9_D16?
+        0:D3D9_UNAVAILABLE;
+}
 static HANDLE MS d3d9_adapter_monitor(d3d9_object *api,unsigned adapter)
 {
  (void)api;
@@ -323,22 +364,38 @@ static int MS d3d9_get_fvf(d3d9_device *device,unsigned *fvf)
 }
 static int MS d3d9_set_state(d3d9_device *device,unsigned state,unsigned value)
 {
- if(!d3d9_same_thread(device)||state!=22||value<1||value>3)return D3D9_INVALID;
- device->cull=value;
+ if(!d3d9_same_thread(device))return D3D9_INVALID;
+ switch(state){
+ case 7:if(value>1||(value&&!device->depth))return D3D9_INVALID;device->depth_enabled=value;break;
+ case 14:if(value>1)return D3D9_INVALID;device->depth_write=value;break;
+ case 22:if(value<1||value>3)return D3D9_INVALID;device->cull=value;break;
+ case 23:if(value<1||value>8)return D3D9_INVALID;device->depth_compare=value;break;
+ default:return D3D9_INVALID;
+ }
  return 0;
 }
 static int MS d3d9_get_state(d3d9_device *device,unsigned state,unsigned *value)
 {
- if(state!=22||!value)return D3D9_INVALID;
- *value=device->cull;
+ if(!value)return D3D9_INVALID;
+ switch(state){
+ case 7:*value=device->depth_enabled;break;
+ case 14:*value=device->depth_write;break;
+ case 22:*value=device->cull;break;
+ case 23:*value=device->depth_compare;break;
+ default:return D3D9_INVALID;
+ }
  return 0;
 }
 
 static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *rect,
                          unsigned flags,uint32_t color,uint32_t depth,unsigned stencil)
 {
- (void)depth;(void)stencil;
- if(!d3d9_same_thread(device)||flags!=1||count>4096||(count&&!rect))return D3D9_INVALID;
+ (void)stencil;
+ if(!d3d9_same_thread(device)||!flags||(flags&~3u)||count>4096||
+    (count&&(!rect||sys8(W8_SYS_ACCESS,(uintptr_t)rect,count*sizeof(*rect),1,0,0))))
+  return D3D9_INVALID;
+ uint16_t depth_value=0;
+ if((flags&2)&&(!device->depth||!d3d9_depth_value(depth,&depth_value)))return D3D9_INVALID;
  d3d9_surface *target=&device->target;
  if(target->format==D3D9_XRGB)color|=0xff000000u;
  win_rect144 all={0,0,(int)target->width,(int)target->height};
@@ -349,7 +406,11 @@ static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *r
   int bottom=rect[i].bottom<all.bottom?rect[i].bottom:all.bottom;
   if(left>=right||top>=bottom)continue;
   for(int y=top;y<bottom;++y)
-   for(int x=left;x<right;++x)target->pixels[(unsigned)y*target->width+(unsigned)x]=color;
+   for(int x=left;x<right;++x){
+    unsigned index=(unsigned)y*target->width+(unsigned)x;
+    if(flags&1)target->pixels[index]=color;
+    if(flags&2)device->depth[index]=depth_value;
+   }
  }
  return 0;
 }
@@ -369,12 +430,14 @@ static int MS d3d9_draw_up(d3d9_device *device,unsigned primitive,unsigned count
    memcpy(words,stream,sizeof(words));
    if(!d3d9_screen_coord(words[0],&vertices[j].x)||
       !d3d9_screen_coord(words[1],&vertices[j].y)||
-      (words[2]&0x7fffffffu)>0x3f800000u||
+      !d3d9_depth_value(words[2],&vertices[j].depth)||
       (words[3]&0x80000000u)||!words[3]||words[3]>=0x7f800000u)return D3D9_INVALID;
    vertices[j].color=words[4]|(target->format==D3D9_XRGB?0xff000000u:0);
   }
   if(!d3d9_triangle(target->pixels,target->width,target->height,
-                    vertices[0],vertices[1],vertices[2],device->cull))return D3D9_INVALID;
+                    vertices[0],vertices[1],vertices[2],device->cull,
+                    device->depth_enabled?device->depth:0,
+                    device->depth_compare,device->depth_write))return D3D9_INVALID;
  }
  return 0;
 }
@@ -481,6 +544,7 @@ static const void *const d3d9_api_methods[17]={
  [0 ... 16]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
  [4]=d3d9_adapter_count,[5]=d3d9_get_adapter_identifier,[6]=d3d9_adapter_mode_count,
  [7]=d3d9_adapter_enum_mode,[8]=d3d9_adapter_display_mode,[9]=d3d9_check_device_type,
+ [10]=d3d9_check_device_format,[12]=d3d9_check_depth_match,
  [14]=d3d9_get_caps,[15]=d3d9_adapter_monitor,
  [16]=d3d9_create_device
 };

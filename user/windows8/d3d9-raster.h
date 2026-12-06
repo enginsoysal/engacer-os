@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 /* Transformed color vertices in signed 24.8 screen coordinates. */
-typedef struct { int32_t x,y; uint32_t color; } d3d9_screen_vertex;
+typedef struct { int32_t x,y; uint32_t color; uint16_t depth; } d3d9_screen_vertex;
 
 #define D3D9_RASTER_COORDBOUND (32768*256)
 
@@ -52,9 +52,24 @@ static inline uint32_t d3d9_color(d3d9_screen_vertex a,d3d9_screen_vertex b,
 }
 
 /* Direct3D 9 transformed vertices address integer pixel centers. */
+static inline int d3d9_depth_pass(unsigned comparison,uint16_t value,uint16_t previous)
+{
+    switch(comparison){
+    case 1:return 0;
+    case 2:return value<previous;
+    case 3:return value==previous;
+    case 4:return value<=previous;
+    case 5:return value>previous;
+    case 6:return value!=previous;
+    case 7:return value>=previous;
+    case 8:return 1;
+    default:return 0;
+    }
+}
+
 static inline int d3d9_triangle(uint32_t *pixels,unsigned width,unsigned height,
                                d3d9_screen_vertex a,d3d9_screen_vertex b,d3d9_screen_vertex c,
-                               unsigned cull)
+                               unsigned cull,uint16_t *depth,unsigned comparison,unsigned depth_write)
 {
     if (!pixels || !width || !height || width>32768u || height>32768u ||
         cull<1 || cull>3) return 0;
@@ -82,8 +97,19 @@ static inline int d3d9_triangle(uint32_t *pixels,unsigned width,unsigned height,
         int64_t w0=e0,w1=e1,w2=e2;
         uint32_t *row=pixels+(uint32_t)y*width;
         for (int32_t x=left;x<=right;++x) {
-            if (w0>=threshold0 && w1>=threshold1 && w2>=threshold2)
-                row[x]=d3d9_color(a,b,c,w0,w1,w2,area);
+            if (w0>=threshold0 && w1>=threshold1 && w2>=threshold2) {
+                if (!depth) row[x]=d3d9_color(a,b,c,w0,w1,w2,area);
+                else {
+                    /* The maximum twice-area is 2^48 within the coordinate bound. */
+                    uint64_t weighted=(uint64_t)w0*a.depth+(uint64_t)w1*b.depth+(uint64_t)w2*c.depth;
+                    uint16_t value=(uint16_t)((weighted+(uint64_t)area/2)/(uint64_t)area);
+                    uint16_t *stored=depth+(uint32_t)y*width+x;
+                    if(d3d9_depth_pass(comparison,value,*stored)){
+                        row[x]=d3d9_color(a,b,c,w0,w1,w2,area);
+                        if(depth_write)*stored=value;
+                    }
+                }
+            }
             w0+=(int64_t)(b.y-c.y)*256;
             w1+=(int64_t)(c.y-a.y)*256;
             w2+=(int64_t)(a.y-b.y)*256;
