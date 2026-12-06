@@ -6492,3 +6492,32 @@ Full audit signoff remains 0 of 8 areas.
 
 [Differential cases and clock limits](../../evidence/audit/stage13split/crt-text-clock-differential.json)
 [Microsoft CRT clock contract](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/clock?view=msvc-170)
+
+### Round 251 - Native elapsed-time and CRT text comparison
+
+The clean 6267743f source checkout built stage13crttext, installed
+in QEMU and restarted twice from disk without the ISO. Build
+tests/m14/crt_text_clock_native.c with the x64 Windows SDK and
+the named imports from msvcrt.dll. Run the exact PE in Windows
+and with original_sqldiff_audit.py --revision stage13crttext
+--startup-exe and --startup-text "M14_CRT_TEXT_CLOCK 15f70e4e".
+
+Both executions returned 0 and produced the same checksum. The
+clock advanced during a real 180 ms Sleep and agreed with the
+measured GetTickCount64 interval within 50 ms. The probe also
+checked C-locale character classes and case operations, and a
+CP932 path whose trail byte resembles a backslash. The exact PE
+was refused by the previous stage13split loader on the missing
+text and time imports.
+
+The unchanged original findstr.exe still stops before entry.
+The first unresolved import is now fopen. The visible remainder
+includes CRT streams, formatting and locale, NT text conversion,
+and Windows API-set exports. The diagnostic remains capped at
+24 entries. Classification: genuine implementation for the
+verified calls, partial original application compatibility.
+Full audit signoff remains 0 of 8 areas.
+
+[Previous-image negative control](../../evidence/audit/stage13split/crt-text-clock-negative.json)
+[Native time and text comparison](../../evidence/audit/stage13crttext/crt-text-clock-positive.json)
+[Original findstr retest](../../evidence/audit/stage13crttext/findstr-import-retest.json)
