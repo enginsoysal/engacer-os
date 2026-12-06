@@ -278,6 +278,7 @@ def main():
                                         product if args.pair else None)
         if args.pair:
             exercise(guest, pointer, "app-b-before-", second)
+            pointer = desktop(guest)
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             task(guest, pointer, 12003, 600)

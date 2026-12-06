@@ -6802,3 +6802,17 @@ Full audit signoff remains 0 of 8 areas.
 
 [USB hotplug summary](../../evidence/audit/stage13crtmode/keyboard-hotplug.json)
 [USB hotplug caller transcript](../../evidence/audit/stage13crtmode/keyboard-hotplug-caller.txt)
+
+### Round 264 - Two-AppId input test interrupted before app removal
+
+The optimized stage13crtmode paired run with --isolation --pair
+--motion 23 -11 reached successful input checks for app A and app B
+before removal. The observer then timed out in choose_product at
+control 12200 while attempting to reopen the Installed apps list.
+It exited 1 without a passing result. This attempt supplies no proof
+of removal or post-reboot behavior.
+
+The retry opens Windows Apps through its ordinary desktop launch
+before starting removal, giving that step a known navigation state.
+The removal, app B input and restart checks remain required.
+Full audit signoff remains 0 of 8 areas.
