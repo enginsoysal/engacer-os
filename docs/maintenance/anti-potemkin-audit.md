@@ -4115,7 +4115,7 @@ testing are outside this run.
 Recheck the original Bubbles.scr using --expect-import-refusal.
 The two original clock imports are no longer unresolved. Bubbles
 still fails before entry, including on the missing Direct3D9
-factory. It reported 23 unresolved entries on this build.
+factory. It reported 22 unresolved entries on this build.
 
 Classification: genuine clock integration for the verified static
 imports, partial application compatibility. Installed build,
@@ -4146,7 +4146,7 @@ substitutes success without copying at the first memcpy_s call.
 It exits with 2 at the destination-byte check.
 
 The byte-identical Bubbles recheck no longer lists either memory
-import as unresolved. It still stops before entry, with 21 unresolved
+import as unresolved. It still stops before entry, with 20 unresolved
 imports including Direct3DCreate9. This round covers legacy MSVCRT
 behavior observed on the reference Windows host and does not qualify
 UCRT invalid-parameter dispatch.
@@ -4180,7 +4180,7 @@ and exits with 3 at the first ordering error. Floating-point status
 flags and locale-specific numeric parsing were outside this probe.
 
 The byte-identical Bubbles recheck no longer lists these four
-imports. It still stops before entry, with 17 unresolved imports
+imports. It still stops before entry, with 16 unresolved imports
 including Direct3DCreate9. Classification: genuine generic CRT
 operations in the tested profile, partial original app compatibility.
 Four scoped checks completed (4/4). Whole-audit signoff remains
@@ -4212,7 +4212,7 @@ The generated identifier reserves a kernel process ID and a
 per-process atomic sequence. These observations exercise activity
 ID state, not an ETW event transport or cross-process runtime
 uniqueness. Bubbles no longer reports EventActivityIdControl as
-missing. It still stops before entry with 16 unresolved imports,
+missing. It still stops before entry with 15 unresolved imports,
 including Direct3DCreate9.
 
 Classification: genuine thread-local ID control, partial original
@@ -4387,7 +4387,7 @@ wrapping, cancellation and all combinations of common buttons
 require further coverage. The runtime explicitly refuses stock icons.
 
 The byte-identical Bubbles recheck no longer reports COMCTL32
-ordinal 344. Fifteen imports remain unresolved, including
+ordinal 344. Fourteen imports remain unresolved, including
 Direct3DCreate9. Classification: genuine native modal dialog for the
 exercised cases, partial TaskDialog and app compatibility.
 Three scoped checks completed (3/3). Whole-audit signoff remains
@@ -4421,7 +4421,7 @@ two of the runtime's private lock indices.
 Rerun the round 175 button test with the expanded case containing
 all six standard buttons. The default OK and Retry both return
 the expected IDs on the new ISO after actual guest clicks. The
-original Bubbles recheck reports 12 unresolved imports. The
+original Bubbles recheck reports 11 unresolved imports. The
 three imports added this round are no longer listed. Bubbles
 still stops before entry, including on Direct3DCreate9.
 
