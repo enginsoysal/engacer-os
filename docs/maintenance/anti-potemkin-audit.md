@@ -5416,3 +5416,30 @@ remains 0 of 8 areas (0%). M14.13 remains open.
 [Compact installation](../../evidence/audit/stage13d3dcopy/compact.json)
 [Exact-byte Windows and Engacer COPY comparison](../../evidence/audit/stage13d3dcopy/original-windows-d3d9-copy-startup.json)
 [Original ANSI registry guard](../../evidence/audit/stage13d3dcopy/original-Bubbles-observation-args-window.json)
+
+### Round 207 — ANSI registry comparison and original rendering prerequisites
+
+Source 8a16bdd2d36ce801e984c4f7ab4c1d85287c39e9. Compact QEMU
+installation and disk-only boots passed. The identical x64 Windows
+SDK probe wrote data through the Unicode registry path, then read
+REG_MULTI_SZ and REG_DWORD through ANSI calls. It checked the ANSI
+byte count, ERROR_MORE_DATA with a short buffer, and an absent value.
+Both Windows and Engacer exited zero.
+
+Original Bubbles /s passes the previous ANSI registry guard and stays
+active. Its two QEMU captures remain identical. Disassemble the
+original file around preferred VAs 0x14000b91e and 0x140013b80.
+The recorded return RVAs 0xb92a and 0x13b8c identify device vtable
+slots 44 (SetTransform) and 23 (CreateTexture). The first call sets
+transform state 2 (VIEW). The second requests A8R8G8B8 default-pool
+texture storage, level count zero and D3DUSAGE_AUTOGENMIPMAP.
+Correct remediation needs transforms consumed by drawing and mipmap
+data that is actually generated and sampled.
+
+Classification: genuine ANSI registry reads in the exercised path,
+partial original Bubbles execution. Full audit signoff remains 0 of
+8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13regansi/compact.json)
+[Exact-byte ANSI registry comparison](../../evidence/audit/stage13regansi/original-windows-registry-ansi-startup.json)
+[Original Direct3D device calls](../../evidence/audit/stage13regansi/original-Bubbles-observation-args-window.json)
