@@ -3239,3 +3239,22 @@ before guest launch. It produced no app-compatibility result.
 M14 roadmap progress is 10 of 17 (59%).
 
 [Original pdftotext startup evidence](../../evidence/audit/stage13pixfmt-original-pdftotext-before.json)
+
+### Round 132 - fixed PE expansion intersects the BIOS disk layout
+
+A full private 2 MiB page-table span is structurally compatible with
+the page-table index in kernel/windows8/process.c, but the installed
+BIOS image cannot carry the resulting kernel at its existing LBAs.
+A clean build of d34ad8c9 successfully linked the installed ELF with
+the writable segment at 0x600000 and end at 0x7b4950. It then failed
+the physical bounds check in tools/build/bios.py:18. The maximum in
+tools/build/m6.py:84 is tied to the installed BIOS raw kernel at
+LBA 2112 and the ESP at LBA 10240. An uncoordinated bound increase
+would overlap the ESP. The production change was reverted.
+
+Classification remains partial x64 PE loader compatibility. Remediation
+requires coordinating the installed BIOS storage layout or changing the
+BIOS load format to avoid storing zero-filled gaps. Then validate both
+firmware paths on the same media and rerun the original executable.
+The ordinary build layout is preserved. M14 roadmap progress is
+10 of 17 (59%).

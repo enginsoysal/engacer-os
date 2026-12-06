@@ -25,7 +25,13 @@ parser.add_argument("--console-handles", action="store_true")
 parser.add_argument("--sqlite-shell", action="store_true", help="Run the original sqlite3 shell and compare a read-only query")
 parser.add_argument("--sqlite-write", action="store_true", help="Commit and roll back transactions with the original SQLite shell")
 parser.add_argument("--seed", type=int, help="Reproduce a randomized database case; requires --compare")
+parser.add_argument("--startup-exe", type=Path, help="Compare an original executable with no arguments")
+parser.add_argument("--startup-text", help="Text expected in both startup results")
 args = parser.parse_args()
+if args.startup_exe and (args.compare or not args.startup_text):
+    parser.error("--startup-exe requires --startup-text and excludes --compare")
+if args.startup_text and not args.startup_exe:
+    parser.error("--startup-text requires --startup-exe")
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
     parser.error("--console-handles requires --compare and excludes other controls")
 if args.changeset and (not args.compare or args.io_control):
@@ -41,7 +47,7 @@ if args.sqlite_shell and (not args.compare or not args.capture_pipe or args.chan
     parser.error("--sqlite-shell requires --compare --capture-pipe and excludes controls")
 if args.sqlite_write and (not args.sqlite_shell or args.seed is None):
     parser.error("--sqlite-write requires --sqlite-shell and an explicit --seed")
-vendor_name = "sqlite3.exe" if args.sqlite_shell else "sqldiff.exe"
+vendor_name = args.startup_exe.name if args.startup_exe else "sqlite3.exe" if args.sqlite_shell else "sqldiff.exe"
 revision = args.revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -113,14 +119,21 @@ def main():
         report_name = "original-sqlite-shell.json"
     if args.sqlite_write:
         report_name = "original-sqlite-write.json"
+    if args.startup_exe:
+        report_name = f"original-{args.startup_exe.stem}-startup.json"
     (stage / report_name).unlink(missing_ok=True)
     vendor = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Audits/sqlite-3540100"
     zip_path = vendor / "sqlite-tools-win-x64-3540100.zip"
     pin = "e171f3993a992edf076746926dd52b5e2ebfabaee38818e74987e1d8112ab987"
-    if hashlib.sha3_256(zip_path.read_bytes()).hexdigest() != pin:
-        raise RuntimeError("The vendor archive fails its published hash")
-    with zipfile.ZipFile(zip_path) as archive:
-        original = archive.read(vendor_name)
+    if args.startup_exe:
+        vendor = args.startup_exe.resolve(strict=True).parent
+        pin = None
+        original = args.startup_exe.read_bytes()
+    else:
+        if hashlib.sha3_256(zip_path.read_bytes()).hexdigest() != pin:
+            raise RuntimeError("The vendor archive fails its published hash")
+        with zipfile.ZipFile(zip_path) as archive:
+            original = archive.read(vendor_name)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
     iso_name = ui.IMAGE12 + ".iso"
@@ -148,12 +161,12 @@ def main():
                         "SELECT id,hex(value) FROM sample ORDER BY id;")
     windows = subprocess.run([executable, *windows_args], cwd=reference if args.compare else vendor,
                              capture_output=True, text=True, timeout=15)
-    expected = "two database arguments required"
+    expected = args.startup_text or "two database arguments required"
     if args.compare:
         reference_data = (reference / "expected.changeset").read_bytes() if args.changeset else windows.stdout
         if windows.returncode or not reference_data:
             raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
-    elif windows.returncode != 1 or expected not in windows.stderr + windows.stdout:
+    elif (not args.startup_exe and windows.returncode != 1) or expected not in windows.stderr + windows.stdout:
         raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
 
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
@@ -233,7 +246,7 @@ def main():
     result = dict(build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   executable=vendor_name, dataset_seed=args.seed, archive_sha3_256=pin, original_sha256=hashlib.sha256(original).hexdigest(),
                   scope="Original x64 sqldiff with independent database inputs" if args.compare else
-                        "Ordinary product picker, original x64 sqldiff with no arguments",
+                        "Ordinary product picker, original x64 executable with no arguments",
                   original_file_bytes=len(original), pe_mapped_bytes=mapped_size,
                   windows_exit=windows.returncode, windows_output=(windows.stdout + windows.stderr).replace(str(executable), vendor_name),
                   observed_original=observed_original, native_state=state, native_exit=exit_code, native_message=message,
