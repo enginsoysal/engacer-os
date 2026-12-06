@@ -6638,3 +6638,10 @@ values on stdout. Stdout bytes themselves were not compared.
 
 [Clean QEMU installation and boots](../../evidence/audit/stage13crtmode/qemu-compact.json)
 [Windows comparison and disk readback](../../evidence/audit/stage13crtmode/original-windows-crt-mode-startup.json)
+
+The unchanged Microsoft findstr.exe and seeded input were retested on
+the same ISO. Unresolved imports fell from 17 to 13. The program still
+stops before dispatching its entry point, with sprintf_s the first
+unresolved import. This remains a partial compatibility implementation.
+
+[Retest of unmodified Microsoft findstr](../../evidence/audit/stage13crtmode/findstr-import-retest.json)
