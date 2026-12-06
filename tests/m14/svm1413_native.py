@@ -19,6 +19,11 @@ sys.meta_path.insert(0, replay7.ReplayLoader())
 from window144_native import ROOT, c, clone, f, t, ui
 
 
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
 def main():
     stage = ROOT / "build/m14-native" / revision
     out = stage / "svm-native"
@@ -26,7 +31,7 @@ def main():
     c.OUT = out
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
-    assert baseline["passed"] and baseline["build_id"] == manifest["build_id"]
+    require(baseline["passed"] and baseline["build_id"] == manifest["build_id"], 'Baseline failed or build ID differs from the manifest')
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-svm")
@@ -55,23 +60,23 @@ def main():
                     expected = "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a"
                     if args.preemption:
                         expected += " bx=0x000000000000141a"
-                    assert expected in log, log
-                    assert b"SVM guest ran, returned the expected result" in terminal, terminal
+                    require(expected in log, 'Nested guest did not report the expected HLT exit and result')
+                    require(b"SVM guest ran, returned the expected result" in terminal, 'Terminal did not confirm the expected nested guest result')
                     if args.preemption:
-                        assert "M1413_SVM_DEVICE_TEST port_exit=0x000000000000007b msr_exit=0x000000000000007c" in log, log
+                        require("M1413_SVM_DEVICE_TEST port_exit=0x000000000000007b msr_exit=0x000000000000007c" in log, 'Expected port and MSR exits were absent')
                     if revision in ("stage13svmfault", "stage13whp"):
-                        assert "M1413_SVM_MEMORY_TEST exit=0x0000000000000400 address=0x0000000000001000" in log, log
+                        require("M1413_SVM_MEMORY_TEST exit=0x0000000000000400 address=0x0000000000001000" in log, 'Expected nested page fault at address 0x1000 was absent')
                 else:
-                    assert "M1413_SVM_TEST" not in log
-                    assert b"AMD SVM is unavailable." in terminal or b"AMD SVM CPUID leaves are unavailable." in terminal, terminal
+                    require("M1413_SVM_TEST" not in log, 'Guest ran with SVM disabled')
+                    require(b"AMD SVM is unavailable." in terminal or b"AMD SVM CPUID leaves are unavailable." in terminal, 'Terminal did not report SVM unavailable')
                 if args.preemption and label == "nested":
                     c.type_text(guest, "svm preempt")
                     c.key(guest, "ret")
                     pointer.drain()
-                    assert "M1413_SVM_IRQ_TEST exit=0x0000000000000060" in guest.log()[marker:]
-                    assert b"SVM guest returned control on a host interrupt." in bytes(t.app_view(guest).text)
+                    require("M1413_SVM_IRQ_TEST exit=0x0000000000000060" in guest.log()[marker:], 'Expected external interrupt exit was absent')
+                    require(b"SVM guest returned control on a host interrupt." in bytes(t.app_view(guest).text), 'Terminal did not report interrupt preemption')
                 retained = f.stats(guest)[0] - pages_before
-                assert retained == 0, retained
+                require(retained == 0, 'Guest page count did not return to baseline')
                 results[label] = {"cpu": cpu, "retained_guest_pages": retained}
             finally:
                 (out / (label + ".log")).write_text(guest.log()[marker:], encoding="utf-8")

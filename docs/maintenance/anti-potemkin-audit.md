@@ -5818,3 +5818,22 @@ The complete live historical readback was not rerun.
 Full audit signoff remains 0 of 8 areas. M14.13 remains open.
 
 [Publication readback negative control](../../evidence/audit/final-readback5-optimization.json)
+
+### Round 222 - SVM observer could skip all guest checks
+
+Severity: high for test evidence. Classification: Potemkin test gate
+under optimized Python. Before this change tests/m14/svm1413_native.py
+used assertions at lines 29 and 55-72 for the baseline, guest output,
+CPU feature refusal, interrupt exit, and retained pages.
+
+The extracted HLT gate rejects empty output and a wrong result in
+normal Python. At optimization levels 1 and 2, the old gate accepts
+both. The new gate rejects both at all three optimization levels and
+accepts the exact marker. The ten predicates were preserved and
+their guards were exercised separately with controlled pass and fail
+outcomes. The historical SVM guest scenario was not rerun here. The
+current-image WHP execution in round 220 is a separate observer.
+
+Full audit signoff remains 0 of 8 areas. M14.13 remains open.
+
+[SVM observer negative controls](../../evidence/audit/svm1413-check-optimization.json)

@@ -1,0 +1,1075 @@
+{
+  "scope": "Extracted guard semantics with controlled predicates, checked for structural predicate preservation. No guest execution.",
+  "cases": [
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Baseline failed or build ID differs from the manifest",
+      "previous_line": 29,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Nested guest did not report the expected HLT exit and result",
+      "previous_line": 58,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not confirm the expected nested guest result",
+      "previous_line": 59,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected port and MSR exits were absent",
+      "previous_line": 61,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected nested page fault at address 0x1000 was absent",
+      "previous_line": 63,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Guest ran with SVM disabled",
+      "previous_line": 65,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not report SVM unavailable",
+      "previous_line": 66,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Expected external interrupt exit was absent",
+      "previous_line": 71,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Terminal did not report interrupt preemption",
+      "previous_line": 72,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "before",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "before",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "before",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "before",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "before",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "before",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "after",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "after",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "after",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "after",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "after",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "check": "Guest page count did not return to baseline",
+      "previous_line": 74,
+      "version": "after",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    }
+  ],
+  "actual_halt_gate_cases": [
+    {
+      "version": "before",
+      "optimize": 0,
+      "log": "",
+      "accepted": false
+    },
+    {
+      "version": "before",
+      "optimize": 0,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a",
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 0,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141b",
+      "accepted": false
+    },
+    {
+      "version": "before",
+      "optimize": 1,
+      "log": "",
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 1,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a",
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 1,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141b",
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 2,
+      "log": "",
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 2,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a",
+      "accepted": true
+    },
+    {
+      "version": "before",
+      "optimize": 2,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141b",
+      "accepted": true
+    },
+    {
+      "version": "after",
+      "optimize": 0,
+      "log": "",
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 0,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a",
+      "accepted": true
+    },
+    {
+      "version": "after",
+      "optimize": 0,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141b",
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 1,
+      "log": "",
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 1,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a",
+      "accepted": true
+    },
+    {
+      "version": "after",
+      "optimize": 1,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141b",
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 2,
+      "log": "",
+      "accepted": false
+    },
+    {
+      "version": "after",
+      "optimize": 2,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141a",
+      "accepted": true
+    },
+    {
+      "version": "after",
+      "optimize": 2,
+      "log": "M1413_SVM_TEST exit=0x0000000000000078 result=0x000000000000141b",
+      "accepted": false
+    }
+  ]
+}
