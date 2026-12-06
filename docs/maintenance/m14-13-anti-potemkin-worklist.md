@@ -326,3 +326,17 @@ stage13apc build and positive native probe are running.
 
 [Host state controls](../../evidence/audit/apc-region-host-gates.json)
 [Old-image negative control](../../evidence/audit/stage13crtmode/critical-region-before.json)
+
+The stage13apc image from 72a9aae7 installed and booted twice from
+disk without installer media. The exact x64 binary rejected on the
+previous ISO now exited zero with M14_CRITICAL_REGION_USER_APC_PASS.
+The runtime trace shows the sibling queue and dequeue while the
+primary APC was still pending, then one primary dequeue. The probe
+checks that the first leave does not deliver the primary APC, final
+leave followed by an alertable wait does deliver it once, and an
+unmatched leave is rejected. This completes the native user-APC
+checkpoint. Normal and special kernel APC delivery and the WinUSB
+driver imports remain open.
+
+[Clean QEMU installation](../../evidence/audit/stage13apc/qemu-compact.json)
+[Native thread and callback proof](../../evidence/audit/stage13apc/critical-region-native.json)
