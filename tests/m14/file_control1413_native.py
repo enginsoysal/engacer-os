@@ -369,14 +369,19 @@ def main():
                       child_output_survived_parent_context_removal=True, retained_pages=retained)
     elif args.driver:
         retained, caller_output = test("wdm-driver", "M1413_WDM_DRIVER_CALLBACK_PASS")
-        observations = re.findall(r"^M1413_WDM_BUFFERED_RESULT=([0-9a-f]{8})$", caller_output, re.MULTILINE)
-        if len(observations) != 1 or int(observations[0], 16) != wdm_input * 2 + 1:
-            raise AssertionError(f"Unexpected guest buffered result: {observations!r}")
+        expected_results = {"BUFFERED": wdm_input * 2 + 1, "PENDING": pending_input + 37,
+                            "DRAINING": pending_input + 37}
+        observations = {}
+        for name, expected_value in expected_results.items():
+            values = re.findall(rf"^M1413_WDM_{name}_RESULT=([0-9a-f]{{8}})$", caller_output, re.MULTILINE)
+            if len(values) != 1 or int(values[0], 16) != expected_value:
+                raise AssertionError(f"Unexpected guest {name} result: {values!r}")
+            observations[name] = int(values[0], 16)
         if not (retained == 0):
             raise AssertionError(retained)
         report.update(driver_sha256=hashlib.sha256(driver).hexdigest(),
                       caller_role="compiled WDM test probe",
-                      buffered_request_input=wdm_input, buffered_request_output=int(observations[0], 16),
+                      buffered_request_input=wdm_input, buffered_request_output=observations["BUFFERED"],
                       unsupported_request_rejected=True, retained_pages=retained,
                       unsupported_driver_sha256=hashlib.sha256(unsupported_driver).hexdigest(),
                       unknown_import_rejected_and_app_continued=True,
@@ -387,7 +392,8 @@ def main():
                       counted_dynamic_kernel_routine_lookup_verified=True,
                       unavailable_mapping_routine_rejected=True,
                       pending_request_completed_on_worker_thread=True,
-                      pending_request_input=pending_input, pending_request_output=pending_input + 37,
+                      pending_request_input=pending_input, pending_request_output=observations["PENDING"],
+                      draining_request_output=observations["DRAINING"],
                       removal_waited_for_pending_reference=True,
                       concurrent_acquire_during_removal_rejected=True,
                       pending_request_cancelled_by_sibling_thread=True,

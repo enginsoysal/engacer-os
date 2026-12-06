@@ -3089,3 +3089,22 @@ again stopped at KeLeaveCriticalRegion. No additional closure gate is
 satisfied. M14 roadmap progress remains 10 of 17 (59%).
 
 [Measured report](../../evidence/audit/stage13event-wdm-measured.json)
+
+### Round 125 - measured pending and removal-drain responses
+
+The pending software request and the request completed while removal
+waited now emit separate guest measurements. The host checks both
+against the randomized input. The prior pending output field held the
+calculated expectation, although the guest checked its actual response.
+Classification: genuine completion for the software fixture. Severity:
+low for the report provenance gap now corrected.
+
+Reproduce on the installed stage13event compact image with
+`py -3.10 -O tests/m14/file_control1413_native.py --image-revision
+stage13event --driver --reference-driver winusb`. Results from both
+paths were 659365775 for input 659365738, with zero retained pages.
+WinUSB was still rejected before DriverEntry. Cancellation remains a
+separate guest check, and hardware-driver completion remains open.
+M14 roadmap progress remains 10 of 17 (59%).
+
+[Measured report](../../evidence/audit/stage13event-wdm-pending-measured.json)

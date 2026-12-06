@@ -101,6 +101,14 @@ static void verify_event_state(void){
 #endif
 void entry(void);
 void *volatile relocation1413=&entry;
+static void emit_result(char *line,unsigned length,uint32_t value){
+    static const char hex[]="0123456789abcdef";
+    for(unsigned i=0;i<8;++i)
+        line[length-2-i]=hex[(value>>(4*i))&15u];
+    unsigned written;
+    if(!WriteFile(GetStdHandle((unsigned)-11),line,length,&written,0)||
+       written!=length)ExitProcess(83);
+}
 void entry(void){
     verify_console();
 #ifdef EVENT_STATE_FIXTURE1413
@@ -164,19 +172,19 @@ void entry(void){
         ExitProcess(88);
     value=WDM_PENDING_INPUT;
     if(EngacerDriverControlW(driver,0x80002014u,&value)||value!=WDM_PENDING_INPUT+37u)ExitProcess(89);
+    char pending[]="M1413_WDM_PENDING_RESULT=00000000\n";
+    emit_result(pending,sizeof(pending)-1,value);
     value=WDM_PENDING_INPUT;
     if(EngacerDriverControlW(driver,0x80002018u,&value)||value!=WDM_PENDING_INPUT+37u)ExitProcess(90);
+    char draining[]="M1413_WDM_DRAINING_RESULT=00000000\n";
+    emit_result(draining,sizeof(draining)-1,value);
     if(CancelSynchronousIo(0)||GetLastError()!=6)ExitProcess(92);
     verify_cancel(0x8000201cu);
     verify_cancel(0x80002020u);
     value=WDM_BUFFERED_INPUT;
     if(EngacerDriverControlW(driver,0x80002000u,&value)||value!=2u*WDM_BUFFERED_INPUT+1u)ExitProcess(96);
     char observation[]="M1413_WDM_BUFFERED_RESULT=00000000\n";
-    static const char hex[]="0123456789abcdef";
-    for(unsigned i=0;i<8;++i)
-        observation[sizeof(observation)-3-i]=hex[(value>>(4*i))&15u];
-    if(!WriteFile(GetStdHandle((unsigned)-11),observation,sizeof(observation)-1,&written,0)||
-       written!=sizeof(observation)-1)ExitProcess(83);
+    emit_result(observation,sizeof(observation)-1,value);
     static const char message[]="M1413_WDM_DRIVER_CALLBACK_PASS\n";
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(83);
     ExitProcess(0);
