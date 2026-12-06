@@ -104,6 +104,10 @@ unsigned pe8_software_dispatch148(w8_exception_record142*,w8_context142*);
 NORETURN void pe8_rtl_unwind148(uint64_t,uint64_t,w8_exception_record142*,uint64_t,w8_context142*,uint64_t);
 NORETURN void exception_resume148(w8_context142*);
 int seh_c_specific142(w8_exception_record142*,uint64_t,w8_context142*,void*);
+#ifdef ENGINE_M14
+int seh_cpp3_148(w8_exception_record142*,uint64_t,w8_context142*,void*);
+void MS pe8_cxx_prepare148(uint64_t,uint64_t,uint64_t[4]);
+#endif
 uint64_t pe8_virtual_unwind1411(unsigned,uint64_t,uint64_t,const void *,w8_context142 *,
                                uint64_t *,uint64_t *,void *);
 const void *pe8_lookup_function1411(uint64_t,uint64_t *);

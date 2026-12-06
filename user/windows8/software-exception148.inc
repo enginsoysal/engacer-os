@@ -10,6 +10,20 @@ NORETURN void exception_resume148(w8_context142*context){
 }
 static NORETURN void MS f_RtlUnwindEx(uint64_t target,uint64_t ip,w8_exception_record142*record,uint64_t value,w8_context142*context,uint64_t history){pe8_rtl_unwind148(target,ip,record,value,context,history);}
 #ifdef ENGINE_M14
+__attribute__((naked)) static NORETURN void MS f__CxxThrowException(void *object,const void *info)
+{
+ /* Put the record arguments in PE caller home slots and discard helper frames before raising. */
+ __asm__ volatile("sub $40,%rsp; lea 48(%rsp),%r8; call pe8_cxx_prepare148;"
+                  "add $40,%rsp; lea 8(%rsp),%r9; mov $4,%r8d;"
+                  "mov $1,%edx; mov $0xe06d7363,%ecx; jmp f_RaiseException");
+}
+
+static int MS f___CxxFrameHandler3(w8_exception_record142 *record,uint64_t frame,
+                                   w8_context142 *context,void *dispatcher)
+{
+ return seh_cpp3_148(record,frame,context,dispatcher);
+}
+
 static NORETURN void MS f_RaiseFailFastException(const w8_exception_record142 *record,
                                                  const w8_context142 *context,unsigned flags){
  (void)context;(void)flags;
