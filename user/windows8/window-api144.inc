@@ -7,6 +7,17 @@ static int MS f_SetRect(win_rect144 *out,int left,int top,int right,int bottom){
  return 1;
 }
 
+static int MS f_SetRectEmpty(win_rect144 *out){return f_SetRect(out,0,0,0,0);}
+
+static int MS f_OffsetRect(win_rect144 *rect,int x,int y){
+ if(!rect||sys8(W8_SYS_ACCESS,(uintptr_t)rect,sizeof(*rect),3,0,0))return 0;
+ *rect=(win_rect144){
+  (int32_t)((uint32_t)rect->left+(uint32_t)x),(int32_t)((uint32_t)rect->top+(uint32_t)y),
+  (int32_t)((uint32_t)rect->right+(uint32_t)x),(int32_t)((uint32_t)rect->bottom+(uint32_t)y)
+ };
+ return 1;
+}
+
 static int rect_nonempty144(win_rect144 rect){
  return rect.left<rect.right&&rect.top<rect.bottom;
 }

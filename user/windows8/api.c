@@ -2374,6 +2374,7 @@ static const api8 api8_table[]={
  API8(MulDiv,1),
  API8(GetWindowLongW,4),
  API8(AdjustWindowRectEx,4),API8(AdjustWindowRect,4),
+ API8(SetRectEmpty,4),API8(OffsetRect,4),
  API8(SetWindowPos,4),
  API8(MonitorFromRect,4),API8(MonitorFromPoint,4),API8(GetMonitorInfoW,4),API8(SetForegroundWindow,4),API8(GetForegroundWindow,4),API8(MsgWaitForMultipleObjects,4),API8(MapWindowPoints,4),API8(GetTickCount64,1),API8(RaiseException,1),API8(RtlUnwindEx,1),API8(CopyFileW,1),API8(FormatMessageA,1),
  API8(GetWindowDC,4),API8(DrawTextExW,4),API8(DrawTextW,4),
