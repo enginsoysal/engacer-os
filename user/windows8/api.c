@@ -2172,6 +2172,7 @@ static void MS f_type_info_destructor(void*p){(void)p; /* type_info carries no c
 #include "exception142.inc"
 #ifdef ENGINE_M14
 #include "software-exception148.inc"
+#include "init-once148.inc"
 #include "shell-notify148.inc"
 #endif
 #include "heap-api144.inc"
@@ -2521,6 +2522,7 @@ static const api8 api8_table[]={
  API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),
  API8(_callnewh,2),API8(_amsg_exit,2),
  API8(_vsnwprintf,2),
+ API8(InitOnceInitialize,1),API8(InitOnceBeginInitialize,1),API8(InitOnceComplete,1),API8(InitOnceExecuteOnce,1),
  {"?_set_new_handler@@YAP6AH_K@ZP6AH0@Z@Z",(void*)(uintptr_t)&f__set_new_handler,2},
  {"?_query_new_handler@@YAP6AH_K@ZXZ",(void*)(uintptr_t)&f__query_new_handler,2},
 #endif
