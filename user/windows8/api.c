@@ -294,6 +294,15 @@ static int MS f_QueryPerformanceFrequency(uint64_t*out){
  return 1;
 }
 static void MS f_GetSystemTimeAsFileTime(uint64_t*out){if(out)*out=sys8(W8_SYS_TIME,1,0,0,0,0);}
+static int64_t MS f_time(int64_t *out){
+ if(out&&sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return -1;
+ const uint64_t unix_epoch=UINT64_C(116444736000000000);
+ uint64_t ticks=sys8(W8_SYS_TIME,1,0,0,0,0);
+ uint64_t seconds=ticks>=unix_epoch?(ticks-unix_epoch)/10000000:UINT64_MAX;
+ int64_t result=seconds<=UINT64_C(32535215999)?(int64_t)seconds:-1;
+ if(out)*out=result;
+ return result;
+}
 #include "version-mask148.h"
 static uint64_t MS f_VerSetConditionMask(uint64_t mask,uint32_t type,uint8_t condition){return version_mask148(mask,type,condition);}
 static uint32_t MS f_GetVersion(void){return 0x1db10106u;}
@@ -2322,6 +2331,7 @@ static const api8 api8_table[]={
  API8(RegisterClassW,4),API8(GetClassInfoW,4),API8(RegisterClassExW,4),API8(GetClassInfoExW,4),API8(UnregisterClassW,4),API8(CallWindowProcW,4),API8(SendMessageW,4),API8(CreateWindowExW,4),API8(DestroyWindow,4),API8(PostMessageW,4),API8(PostQuitMessage,4),API8(PeekMessageW,4),API8(GetMessageW,4),API8(DispatchMessageW,4),API8(TranslateMessage,4),API8(DefWindowProcW,4),API8(SetWindowTextW,4),API8(GetWindowTextW,4),API8(GetWindowTextLengthW,4),API8(GetWindowLongPtrW,4),API8(SetWindowLongPtrW,4),API8(ShowWindow,4),API8(GetParent,4),API8(IsWindow,4),
  API8(AddVectoredExceptionHandler,1),API8(AddVectoredContinueHandler,1),API8(RemoveVectoredExceptionHandler,1),API8(RemoveVectoredContinueHandler,1),API8(SetUnhandledExceptionFilter,1),API8(UnhandledExceptionFilter,1),
  API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
+ API8(time,2),{"_time64",(void*)(uintptr_t)&f_time,2},
  API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
  {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
  {"__CxxFrameHandler",guard_frame146,2},{"_CxxThrowException",guard_throw146,2},{"?terminate@@YAXXZ",guard_cxx8,2},{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
@@ -2494,7 +2504,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"SetPixelFormat"))return f_SetPixelFormat;
   if(equal8(name,"SwapBuffers"))return f_SwapBuffers;
  }
- if(!case8(dll,"winmm.dll")&&name&&equal8(name,"PlaySoundW"))return f_PlaySoundW;
+ if(!case8(dll,"winmm.dll")&&name){
+  if(equal8(name,"PlaySoundW"))return f_PlaySoundW;
+  if(equal8(name,"timeGetTime"))return f_GetTickCount;
+ }
  if(!case8(dll,"winhvplatform.dll")&&name){
   if(equal8(name,"WHvCreatePartition"))return f_WHvCreatePartition;
   if(equal8(name,"WHvSetPartitionProperty"))return f_WHvSetPartitionProperty;
