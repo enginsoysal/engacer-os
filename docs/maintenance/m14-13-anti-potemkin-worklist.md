@@ -512,3 +512,15 @@ implementing that stack.
 
 [Microsoft object lifetime contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/life-cycle-of-an-object)
 [Microsoft attached device reference contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetattacheddevicereference)
+
+The private device reference implementation is 0e1c9e0a.
+Five extracted host controls exercised balanced references, refusal
+of an unmatched release, a foreign address, counter overflow and
+new acquisition during close. The stage13wdmref native positive
+test uses --driver --critical-region --device-references
+--reference-driver winusb. The same image's negative run also uses
+--retain-device-reference but omits the original-driver comparison.
+It must report the outstanding reference before unload and leave no
+passing result. QEMU results remain pending at this checkpoint.
+
+[Private device reference controls](../../evidence/audit/wdm-device-reference-host.json)
