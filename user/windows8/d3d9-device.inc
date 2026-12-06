@@ -67,13 +67,14 @@ static const uint8_t d3d9_isurface[16]={0x3a,0xaf,0xfb,0x0c,0xf6,0x9f,0x9a,0x42,
 static const uint8_t d3d9_iresource[16]={0x5d,0xc0,0xee,0x05,0x7d,0x8f,0x62,0x43,0xb9,0x99,0xd1,0xba,0xf3,0x57,0xc7,0x04};
 
 static unsigned d3d9_diagnostic_count;
-static void d3d9_diagnostic(const char *operation,uint64_t caller)
+static int d3d9_diagnostic(const char *operation,uint64_t caller)
 {
  unsigned count=__atomic_load_n(&d3d9_diagnostic_count,__ATOMIC_RELAXED);
  if(count>=16||!__atomic_compare_exchange_n(&d3d9_diagnostic_count,&count,count+1,0,
-                                          __ATOMIC_RELAXED,__ATOMIC_RELAXED))return;
+                                          __ATOMIC_RELAXED,__ATOMIC_RELAXED))return 0;
  print8("Direct3D 9 unavailable: ");print8(operation);print8(" caller=");number8(caller);
  print8(" image=");number8(pe8_main());print8("\n");
+ return 1;
 }
 
 static int MS d3d9_unsupported(void){
@@ -241,8 +242,14 @@ static int MS d3d9_check_device_type(d3d9_object *api,unsigned adapter,unsigned 
 {
  (void)api;
  if(adapter)return D3D9_INVALID;
- return type==1&&windowed&&display==D3D9_XRGB&&(!backbuffer||d3d9_format(backbuffer))?
-        0:D3D9_UNAVAILABLE;
+ if(type==1&&windowed&&display==D3D9_XRGB&&(!backbuffer||d3d9_format(backbuffer)))return 0;
+ if(d3d9_diagnostic("CheckDeviceType",(uintptr_t)__builtin_return_address(0))){
+  print8("Direct3D 9 device type=");number8(type);
+  print8(" display=");number8(display);
+  print8(" backbuffer=");number8(backbuffer);
+  print8(" windowed=");number8((unsigned)windowed);print8("\n");
+ }
+ return D3D9_UNAVAILABLE;
 }
 static HANDLE MS d3d9_adapter_monitor(d3d9_object *api,unsigned adapter)
 {
