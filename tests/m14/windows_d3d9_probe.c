@@ -51,6 +51,9 @@ void entry(void)
         .SwapEffect = D3DSWAPEFFECT_DISCARD, .hDeviceWindow = window, .Windowed = TRUE,
         .PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE,
     };
+#ifdef D3D9_COPY_PROBE
+    params.SwapEffect = D3DSWAPEFFECT_COPY;
+#endif
 #ifdef D3D9_DEPTH_PROBE
     check(IDirect3D9_CheckDeviceFormat(api, 0, D3DDEVTYPE_HAL, D3DFMT_X8R8G8B8,
               D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D16) == D3D_OK, 68);
@@ -137,6 +140,13 @@ void entry(void)
 #endif
         check(IDirect3DSurface9_UnlockRect(readback) == D3D_OK, 56);
         check(IDirect3DDevice9_Present(device, 0, 0, 0, 0) == D3D_OK, 57);
+#ifdef D3D9_COPY_PROBE
+        check(IDirect3DDevice9_GetRenderTargetData(device, target, readback) == D3D_OK &&
+              IDirect3DSurface9_LockRect(readback, &locked, 0, D3DLOCK_READONLY) == D3D_OK, 72);
+        check(pixel(&locked, frame ? 36 : 12, 12) == foreground &&
+              pixel(&locked, 61, 61) == background, 73);
+        check(IDirect3DSurface9_UnlockRect(readback) == D3D_OK, 74);
+#endif
 #ifdef D3D9_VISIBLE_PROBE
         static const char presented[][20]={"M14_D3D9_FRAME_ONE\n","M14_D3D9_FRAME_TWO\n"};
         DWORD written = 0;

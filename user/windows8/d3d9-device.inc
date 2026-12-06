@@ -9,6 +9,8 @@
 #define D3D9_XRGB 22u
 #define D3D9_ARGB 21u
 #define D3D9_D16 80u
+#define D3D9_SWAP_DISCARD 1u
+#define D3D9_SWAP_COPY 3u
 #define D3D9_MAX_PRIMITIVES 4096u
 
 typedef const void *const *d3d9_vtable;
@@ -192,7 +194,9 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  if(adapter||type!=1||flags!=0x20u||(parameters->depth&&parameters->depth_format!=D3D9_D16)||
     parameters->samples||parameters->quality||parameters->flags||parameters->refresh||
     (parameters->interval!=0&&parameters->interval!=1&&parameters->interval!=0x80000000u)||
-    parameters->count>1||parameters->swap!=1)
+    parameters->count>1||
+    (parameters->swap!=D3D9_SWAP_DISCARD&&
+     !(parameters->windowed&&parameters->swap==D3D9_SWAP_COPY)))
   return d3d9_reject_profile(adapter,type,flags,parameters,(uintptr_t)__builtin_return_address(0));
  HANDLE window=parameters->window?parameters->window:focus;
  win_rect144 client;
@@ -541,6 +545,7 @@ static int MS d3d9_present(d3d9_device *device,const void *source,const void *ta
  wui_image_request148 image={.pixels=(uintptr_t)(opaque?opaque:surface->pixels),.width=surface->width,
   .height=surface->height,.stride=(int32_t)(surface->width*4),.format=2,
   .clip_width=(int)surface->width,.clip_height=(int)surface->height};
+ /* The compositor copies the image, so COPY keeps the same backbuffer contents. */
  int64_t status=ui_call144(WUI_PRESENT_GL1413,device->window,&image,
                            device->fullscreen?WUI_FULLSCREEN_PRESENT1413:0);
  if(opaque)free8(opaque);
