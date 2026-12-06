@@ -6551,3 +6551,34 @@ Full audit signoff remains 0 of 8 areas.
 [Previous-image negative control](../../evidence/audit/stage13crttext/crt-streams-negative.json)
 [Native file stream and persisted-byte comparison](../../evidence/audit/stage13crtfile/crt-streams-positive.json)
 [Original findstr retest](../../evidence/audit/stage13crtfile/findstr-import-retest.json)
+
+### Round 253 - Verify native file and mapping exports through API sets
+
+Commit dfb79aeb adds ANSI wrappers over the existing file attribute,
+search and working-directory providers. It routes three additional
+API-set contracts to the implemented symbols for OEM file mode,
+lstrlenA and CreateFileMappingA. The developer-host Windows loader
+resolved all six names from the exact contracts. The new aliases
+route only the named symbols, without asserting support for whole
+DLL surfaces.
+
+The clean stage13apiset image installed in QEMU and booted twice
+from disk. The exact x64 test PE imported six functions from five
+named API-set contracts, verified by llvm-readobj --coff-imports.
+It was refused on the older stage13crtfile image. The same bytes
+ran successfully in Windows and Engacer, toggled file encoding,
+changed working directory, queried actual and missing files,
+enumerated a wildcard match with its size, and wrote to and read
+an anonymous mapped section after the handle closed. Reproduce
+from tests/m14/ansi_apiset_native.c with import libraries named
+for those contracts and verify the M14_ANSI_APISET_PASS marker.
+
+The original findstr test retains 17 unresolved imports on this
+image, down from 23 in round 252, and still stops before entry.
+Console, localization, delay-load and CRT requirements remain
+open. Full audit signoff remains 0 of 8 areas.
+
+[Microsoft API-set loader model](https://learn.microsoft.com/en-us/windows/win32/apiindex/api-set-loader-operation)
+[Previous-image negative control](../../evidence/audit/stage13crtfile/ansi-apiset-negative.json)
+[Native API-set comparison](../../evidence/audit/stage13apiset/ansi-apiset-positive.json)
+[Original findstr retest](../../evidence/audit/stage13apiset/findstr-import-retest.json)
