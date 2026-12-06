@@ -35,6 +35,29 @@ static int MS d3d9_get_transform(d3d9_device *device,unsigned state,uint32_t *ma
  return 0;
 }
 
+static int MS d3d9_set_viewport(d3d9_device *device,const d3d9_viewport *input)
+{
+ if(!d3d9_same_thread(device)||!input||
+    sys8(W8_SYS_ACCESS,(uintptr_t)input,sizeof(*input),1,0,0))return D3D9_INVALID;
+ d3d9_viewport v=*input;
+ const d3d9_raster_clip rect=v.rectangle;
+ if(!rect.width||!rect.height||(uint64_t)rect.x+rect.width>device->target.width||
+    (uint64_t)rect.y+rect.height>device->target.height)return D3D9_INVALID;
+ if(v.min_z==0x80000000u)v.min_z=0;
+ if(v.max_z==0x80000000u)v.max_z=0;
+ if(v.min_z>v.max_z||v.max_z>0x3f800000u)return D3D9_INVALID;
+ device->viewport=v;
+ return 0;
+}
+
+static int MS d3d9_get_viewport(d3d9_device *device,d3d9_viewport *out)
+{
+ if(!d3d9_same_thread(device)||!out||
+    sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return D3D9_INVALID;
+ *out=device->viewport;
+ return 0;
+}
+
 static __attribute__((target("sse2"))) int d3d9_clip_input(const d3d9_device *device,
              const uint8_t *input,d3d9_clip_vertex *vertex)
 {
@@ -110,6 +133,10 @@ static __attribute__((target("sse2"))) int d3d9_draw_xyz(d3d9_device *device,
   if(count<3)return 1;
  }
  d3d9_surface *target=&device->target;
+ d3d9_raster_clip vp=device->viewport.rectangle;
+ float min_z,max_z;
+ memcpy(&min_z,&device->viewport.min_z,4);
+ memcpy(&max_z,&device->viewport.max_z,4);
  d3d9_screen_vertex screen[9];
  unsigned used=0;
  for(unsigned i=0;i<count;++i){
@@ -119,9 +146,10 @@ static __attribute__((target("sse2"))) int d3d9_draw_xyz(d3d9_device *device,
   double z=v->position[2]*inv;
   if(z<0)z=0;
   if(z>1)z=1;
-  d3d9_screen_vertex u={.x=(int32_t)((v->position[0]*inv+1)*target->width*128+0.5),
-                      .y=(int32_t)((1-v->position[1]*inv)*target->height*128+0.5),
-                      .depth=(uint16_t)(z*UINT16_MAX+0.5)};
+  double depth=min_z+z*((double)max_z-min_z);
+  d3d9_screen_vertex u={.x=(int32_t)(vp.x*256+(v->position[0]*inv+1)*vp.width*128+0.5),
+                      .y=(int32_t)(vp.y*256+(1-v->position[1]*inv)*vp.height*128+0.5),
+                      .depth=(uint16_t)(depth*UINT16_MAX+0.5)};
   for(unsigned j=0;j<4;++j)
    u.color|=(uint32_t)(v->color[j]+0.5)<<(8*j);
   if(target->format==D3D9_XRGB)u.color|=0xff000000u;
@@ -131,6 +159,6 @@ static __attribute__((target("sse2"))) int d3d9_draw_xyz(d3d9_device *device,
   if(!d3d9_triangle(target->pixels,target->width,target->height,
                     screen[0],screen[i-1],screen[i],device->cull,
                     device->depth_enabled?device->depth:0,
-                    device->depth_compare,device->depth_write,0,0))return 0;
+                    device->depth_compare,device->depth_write,0,0,&vp))return 0;
  return 1;
 }

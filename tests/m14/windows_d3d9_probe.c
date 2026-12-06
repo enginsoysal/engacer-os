@@ -171,6 +171,41 @@ void entry(void)
     check(IDirect3DDevice9_GetRenderTargetData(device, target, wrong_size) == D3DERR_INVALIDCALL, 48);
     IDirect3DSurface9_Release(wrong_size);
 
+#ifdef D3D9_VIEWPORT_PROBE
+    D3DVIEWPORT9 full, inset = {.X=16, .Y=16, .Width=16, .Height=16, .MinZ=0, .MaxZ=1};
+    check(IDirect3DDevice9_GetViewport(device, &full) == D3D_OK &&
+          full.Width == 64 && full.Height == 64, 108);
+    check(IDirect3DDevice9_Clear(device, 0, 0, D3DCLEAR_TARGET, 0xff912719, 1, 0)
+          == D3D_OK, 109);
+    check(IDirect3DDevice9_SetViewport(device, &inset) == D3D_OK, 110);
+    D3DVIEWPORT9 current;
+    check(IDirect3DDevice9_GetViewport(device, &current) == D3D_OK &&
+          current.X == inset.X && current.Width == inset.Width, 111);
+    check(IDirect3DDevice9_Clear(device, 0, 0, D3DCLEAR_TARGET, 0xff263c91, 1, 0)
+          == D3D_OK, 112);
+    check(IDirect3DDevice9_SetRenderState(device, D3DRS_LIGHTING, FALSE) == D3D_OK &&
+          IDirect3DDevice9_SetFVF(device, D3DFVF_XYZ | D3DFVF_DIFFUSE) == D3D_OK, 113);
+    struct {float x,y,z; DWORD color;} clipped_vertices[] = {
+        {-1.0f, 1.0f, 0.5f, 0xff159641},
+        { 1.0f, 1.0f, 0.5f, 0xff159641},
+        {-1.0f,-1.0f, 0.5f, 0xff159641},
+    };
+    check(IDirect3DDevice9_BeginScene(device) == D3D_OK &&
+          IDirect3DDevice9_DrawPrimitiveUP(device, D3DPT_TRIANGLELIST, 1,
+                      clipped_vertices, sizeof(clipped_vertices[0])) == D3D_OK &&
+          IDirect3DDevice9_EndScene(device) == D3D_OK, 114);
+    D3DLOCKED_RECT viewport_readback;
+    check(IDirect3DDevice9_GetRenderTargetData(device, target, readback) == D3D_OK &&
+          IDirect3DSurface9_LockRect(readback, &viewport_readback, 0, D3DLOCK_READONLY)
+          == D3D_OK, 115);
+    check(pixel(&viewport_readback, 18, 18) == 0x00159641 &&
+          pixel(&viewport_readback, 30, 30) == 0x00263c91 &&
+          pixel(&viewport_readback, 8, 8) == 0x00912719, 116);
+    check(IDirect3DSurface9_UnlockRect(readback) == D3D_OK &&
+          IDirect3DDevice9_SetViewport(device, &full) == D3D_OK &&
+          IDirect3DDevice9_SetFVF(device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE) == D3D_OK, 117);
+#endif
+
     for (unsigned frame = 0; frame < 2; ++frame) {
         DWORD background = frame ? 0x00e71c29 : 0x001497ad;
         DWORD foreground = frame ? 0x006be8f9 : 0x00e49b23;

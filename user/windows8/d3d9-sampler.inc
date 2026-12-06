@@ -182,5 +182,6 @@ static __attribute__((target("sse2"))) int d3d9_draw_textured(d3d9_device *devic
  d3d9_surface *target=&device->target;
  return d3d9_triangle(target->pixels,target->width,target->height,v[0],v[1],v[2],
                       device->cull,device->depth_enabled?device->depth:0,
-                      device->depth_compare,device->depth_write,d3d9_texture_fragment,&draw);
+                      device->depth_compare,device->depth_write,d3d9_texture_fragment,&draw,
+                      &device->viewport.rectangle);
 }

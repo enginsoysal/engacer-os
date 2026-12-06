@@ -5,6 +5,7 @@
 
 /* Transformed color vertices in signed 24.8 screen coordinates. */
 typedef struct { int32_t x,y; uint32_t color; uint16_t depth; float u,v,rhw; } d3d9_screen_vertex;
+typedef struct { unsigned x,y,width,height; } d3d9_raster_clip;
 typedef uint32_t (*d3d9_fragment)(const void *,const d3d9_screen_vertex *,
                                   const d3d9_screen_vertex *,const d3d9_screen_vertex *,
                                   int64_t,int64_t,int64_t,uint32_t);
@@ -73,7 +74,8 @@ static inline int d3d9_depth_pass(unsigned comparison,uint16_t value,uint16_t pr
 static inline int d3d9_triangle(uint32_t *pixels,unsigned width,unsigned height,
                                d3d9_screen_vertex a,d3d9_screen_vertex b,d3d9_screen_vertex c,
                                unsigned cull,uint16_t *depth,unsigned comparison,unsigned depth_write,
-                               d3d9_fragment fragment,const void *context)
+                               d3d9_fragment fragment,const void *context,
+                               const d3d9_raster_clip *clip)
 {
     if (!pixels || !width || !height || width>32768u || height>32768u ||
         cull<1 || cull>3) return 0;
@@ -91,6 +93,13 @@ static inline int d3d9_triangle(uint32_t *pixels,unsigned width,unsigned height,
     top=top<0?0:(top+255)/256;
     right=right/256>=(int32_t)width?(int32_t)width-1:right/256;
     bottom=bottom/256>=(int32_t)height?(int32_t)height-1:bottom/256;
+    if(clip){
+        int32_t end_x=(int32_t)(clip->x+clip->width)-1,end_y=(int32_t)(clip->y+clip->height)-1;
+        if(left<(int32_t)clip->x)left=(int32_t)clip->x;
+        if(top<(int32_t)clip->y)top=(int32_t)clip->y;
+        if(right>end_x)right=end_x;
+        if(bottom>end_y)bottom=end_y;
+    }
     int64_t e0=d3d9_edge(b,c,left*256,top*256);
     int64_t e1=d3d9_edge(c,a,left*256,top*256);
     int64_t e2=d3d9_edge(a,b,left*256,top*256);

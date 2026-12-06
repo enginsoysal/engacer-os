@@ -17,6 +17,7 @@ typedef const void *const *d3d9_vtable;
 typedef struct {d3d9_vtable vtable;unsigned refs;} d3d9_object;
 typedef struct d3d9_device d3d9_device;
 typedef struct d3d9_texture d3d9_texture;
+typedef struct {d3d9_raster_clip rectangle;uint32_t min_z,max_z;} d3d9_viewport;
 typedef struct {
  d3d9_object object;
  d3d9_device *device;
@@ -33,6 +34,7 @@ struct d3d9_device {
  uint16_t *depth;
  unsigned depth_enabled,depth_write,depth_compare;
  unsigned lighting;
+ d3d9_viewport viewport;
  d3d9_texture *bound_texture;
  unsigned sampler[14],texture_stage[7];
  uint32_t transforms[3][16];
@@ -65,6 +67,7 @@ typedef struct {
 
 _Static_assert(offsetof(d3d9_parameters,window)==32 && sizeof(d3d9_parameters)==64,"D3D9 present ABI");
 _Static_assert(sizeof(d3d9_locked)==16 && sizeof(d3d9_desc)==32,"D3D9 surface ABI");
+_Static_assert(sizeof(d3d9_viewport)==24,"D3D9 viewport ABI");
 _Static_assert(sizeof(d3d9_adapter_identifier)==1104,"D3D9 adapter identifier ABI");
 _Static_assert(sizeof(d3d9_caps)==304 && offsetof(d3d9_caps,simultaneous_targets)==240,
                "D3D9 caps ABI");
@@ -247,6 +250,7 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  if(!d3d9_surface_init(&device->target,device,width,height,format,0)){free8(device);return D3D9_NO_MEMORY;}
  device->api=api;device->window=window;device->focus=focus;device->flags=flags;
  device->thread=tid142();device->cull=3;
+ device->viewport=(d3d9_viewport){{0,0,width,height},0,0x3f800000u};
  device->lighting=1;
  device->sampler[1]=device->sampler[2]=device->sampler[5]=device->sampler[6]=1;
  device->texture_stage[1]=4;
@@ -457,10 +461,12 @@ static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *r
  if((flags&2)&&(!device->depth||!d3d9_depth_value(depth,&depth_value)))return D3D9_INVALID;
  d3d9_surface *target=&device->target;
  if(target->format==D3D9_XRGB)color|=0xff000000u;
- win_rect144 all={0,0,(int)target->width,(int)target->height};
+ d3d9_raster_clip vp=device->viewport.rectangle;
+ win_rect144 all={(int)vp.x,(int)vp.y,(int)(vp.x+vp.width),(int)(vp.y+vp.height)};
  if(!count){count=1;rect=&all;}
  for(unsigned i=0;i<count;++i){
-  int left=rect[i].left>0?rect[i].left:0,top=rect[i].top>0?rect[i].top:0;
+  int left=rect[i].left>all.left?rect[i].left:all.left;
+  int top=rect[i].top>all.top?rect[i].top:all.top;
   int right=rect[i].right<all.right?rect[i].right:all.right;
   int bottom=rect[i].bottom<all.bottom?rect[i].bottom:all.bottom;
   if(left>=right||top>=bottom)continue;
@@ -512,7 +518,8 @@ static int MS __attribute__((target("sse2"))) d3d9_draw_up(d3d9_device *device,u
   if(!d3d9_triangle(target->pixels,target->width,target->height,
                     vertices[0],vertices[1],vertices[2],device->cull,
                     device->depth_enabled?device->depth:0,
-                    device->depth_compare,device->depth_write,0,0))return D3D9_INVALID;
+                    device->depth_compare,device->depth_write,0,0,
+                    &device->viewport.rectangle))return D3D9_INVALID;
  }
  return 0;
 }
@@ -646,7 +653,7 @@ static const void *const d3d9_device_methods[119]={
  [23]=d3d9_create_texture,[30]=d3d9_update_surface,[31]=d3d9_update_texture,
  [32]=d3d9_read_target,[36]=d3d9_create_offscreen,[38]=d3d9_get_target,
  [41]=d3d9_scene_begin,[42]=d3d9_scene_end,[43]=d3d9_clear,[44]=d3d9_set_transform,
- [45]=d3d9_get_transform,[57]=d3d9_set_state,
+ [45]=d3d9_get_transform,[47]=d3d9_set_viewport,[48]=d3d9_get_viewport,[57]=d3d9_set_state,
  [58]=d3d9_get_state,[64]=d3d9_get_texture,[65]=d3d9_set_texture,
  [66]=d3d9_get_stage,[67]=d3d9_set_stage,[68]=d3d9_get_sampler,[69]=d3d9_set_sampler,
  [78]=d3d9_software_vertex_processing,[80]=d3d9_no_npatch,
