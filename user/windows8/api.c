@@ -333,6 +333,9 @@ static crt_file8 *MS f___iob_func(void){return iob8;}
 static HANDLE MS f_GetStdHandle(int32_t kind);
 static int MS f_ReadFile(HANDLE h,void *out,unsigned size,unsigned *got,void *overlapped);
 static int MS f_WriteFile(HANDLE h,const void *in,unsigned size,unsigned *written,void *overlapped);
+#ifdef ENGINE_M14
+#include "crt-legacy1413.inc"
+#endif
 static uint32_t MS f_GetLastError(void);
 
 enum { CRT_EOF8=0x10, CRT_ERROR8=0x20 };
@@ -2510,6 +2513,10 @@ static const api8 api8_table[]={
  API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
 #ifdef ENGINE_M14
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
+ API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),
+ API8(_callnewh,2),API8(_amsg_exit,2),
+ {"?_set_new_handler@@YAP6AH_K@ZP6AH0@Z@Z",(void*)(uintptr_t)&f__set_new_handler,2},
+ {"?_query_new_handler@@YAP6AH_K@ZXZ",(void*)(uintptr_t)&f__query_new_handler,2},
 #endif
  API8(_lock,2),API8(_unlock,2),API8(GetVersionExA,1),
  API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
