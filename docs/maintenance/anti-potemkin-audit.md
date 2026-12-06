@@ -5968,3 +5968,23 @@ on disconnect. The first unresolved import is only the first observed
 blocker. Full audit signoff remains 0 of 8 areas.
 
 [Original HID refusal and WDM fixture results](../../evidence/audit/stage13d3dalpha/wdm-hid-scope-retest.json)
+
+### Round 229 - Exclusive HDA arbitration on the current audit image
+
+Run tests/m14/private_services1412_native.py --audio --audio-contention
+--image-revision stage13d3dalpha --source-commit
+fd129b90eda939cdd8d19234aa36395cbe99f79d. The source pin, manifest and ISO
+checks passed. The installed QEMU test used two AppIds with private
+test executables and WAV data. A foreign stop preserved A's active
+stream, B received busy error 170 while A owned the output, and B
+played after A stopped. The recording contained 12,000 owner-prefix
+frames followed by B's 28,800 exact PCM frames.
+
+Classification: genuine exclusive arbitration for the virtual HDA
+fixture. This repeats the older stage13audit arbitration evidence on
+the alpha build and fills the virtual HDA contention case in the
+round 226 matrix. Original audio callers, physical audio and other
+exclusive device classes remain unverified. Full audit signoff
+remains 0 of 8 areas.
+
+[Two-owner audio retest](../../evidence/audit/stage13d3dalpha/private-services-audio-contention.json)
