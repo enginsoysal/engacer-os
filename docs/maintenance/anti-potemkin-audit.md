@@ -3189,3 +3189,24 @@ Physical hardware, signed release boot and original hardware-driver
 completion remain open. M14 roadmap progress is 10 of 17 (59%).
 
 [Exact VMware report](../../evidence/audit/stage13pixfmt-vmware.json)
+
+### Round 130 - original SQLite transaction on the WGL candidate
+
+Classification: genuine native execution of the unmodified x64 SQLite
+shell and persistent filesystem operations for this workload. On the
+same ISO used in rounds 128 and 129, seed 3618247091 produced 65 rows
+matching both the Windows vendor binary and the independent query.
+The database extracted from the stopped VM passed integrity_check.
+Committed rows were present and the rolled-back deletion left row 65
+intact. The archived vendor binary is pinned by archive and PE digests.
+
+Reproduce with py -3.10 -O tests/m14/original_sqldiff_audit.py
+--revision stage13pixfmt --compare --capture-pipe --sqlite-shell
+--sqlite-write --seed 3618247091 after preparing the compact baseline.
+The tested runner allowed this image revision in memory. The same
+revision has been added to the checked-in runner. This is a new
+dataset for an already-tested application. Compatibility with
+additional vendor apps and device drivers remains open. M14 roadmap
+progress is 10 of 17 (59%).
+
+[Original SQLite transaction evidence](../../evidence/audit/stage13pixfmt-original-sqlite-write.json)
