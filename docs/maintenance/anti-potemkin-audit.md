@@ -3725,3 +3725,31 @@ progress is 10 of 17 (59%).
 [Installed framebuffer baseline](../../evidence/audit/stage13display-compact.json)
 [Windows and Engacer measurements](../../evidence/audit/stage13display-mode-probe.json)
 [Original Bubbles on the new image](../../evidence/audit/stage13display-bubbles-refusal.json)
+
+### Round 152 - extended mutex handles backed by kernel ownership
+
+CreateMutexExW uses the existing named-object, initial-owner and
+scheduler wait paths. It grants the requested access mask and validates
+the supported security attributes. Custom security descriptors still
+return an explicit refusal. The new guest probe tested initial ownership,
+a same-name alias reporting ERROR_ALREADY_EXISTS, rejection when waiting
+on an alias without SYNCHRONIZE, and a second thread acquiring the mutex
+only after the owning thread releases it. The same probe passed on
+Windows. Cross-process inheritance through this new entry point has
+not been independently exercised.
+
+Build 10191913 as stage13mutexex and install the compact QEMU baseline.
+Compile tests/m14/mutex_ex_probe.c as a freestanding AMD64 Win32 console
+PE with entry and its declared kernel32 imports. Run
+original_sqldiff_audit.py --revision stage13mutexex --startup-exe
+mutex-ex-probe.exe --startup-text M14_MUTEX_EX_PASS. Repeat with
+Bubbles.scr and --expect-import-refusal. The original executable no
+longer reports CreateMutexExW as missing but still stops before entry.
+
+Classification: genuine mutex operations in the tested profile,
+partial application compatibility. M14 roadmap progress is
+10 of 17 (59%).
+
+[Win32 mutex contract](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createmutexexw)
+[Windows and Engacer mutex test](../../evidence/audit/stage13mutexex-probe.json)
+[Original Bubbles recheck](../../evidence/audit/stage13mutexex-bubbles-refusal.json)
