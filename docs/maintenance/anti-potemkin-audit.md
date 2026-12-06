@@ -5525,3 +5525,32 @@ application execution. Full audit signoff remains 0 of 8 areas
 [Mip filter mutation](../../evidence/audit/stage13d3dtex/mip-filter-mutation.json)
 [Original missing surface accessor](../../evidence/audit/stage13d3dtex/original-Bubbles-observation-args-window.json)
 [Direct3D 9 automatic mipmap semantics](https://learn.microsoft.com/en-us/windows/desktop/direct3d9/automatic-generation-of-mipmaps)
+
+### Round 211 — shared texture surfaces and original frame clear
+
+Source f7540445864094ee9290eddd6ae0ec21c57d7b15. Compact QEMU
+installation and disk-only boots passed. Build the Windows SDK fixture
+with D3D9_TEXTURE_PROBE and D3D9_TEXTURE_SURFACE_PROBE. The identical
+binary passes on Windows and Engacer. A staging pixel written through
+a surface is visible via the texture lock. UpdateSurface succeeds and
+the staging surface remains readable after release of the original
+texture reference. Destination texture sampling still needs coverage.
+
+Bubbles /s no longer faults on the null surface and stays active.
+The screenshot crop (30,60,1250,680) changes from flat RGB
+(243,246,250) to flat black across all 756,400 pixels. This confirms
+visible window output changed but shows no animation. The new
+unavailable-call trace identifies device slot 69 (SetSamplerState,
+return RVAs 0xc5f5 through 0xc711) and slot 67 (SetTextureStageState,
+starting at 0xc72f). Reproduce with llvm-objdump at the original PE
+image base 0x140000000 and read the vtable offsets 0x228 and 0x218
+before each indirect dispatch. Functional state changes need to affect
+the sampled texels and rendered pixels.
+
+Classification: genuine surface aliasing and reference lifetime in
+the measured software profile, partial original Bubbles execution.
+Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dsub/compact.json)
+[Exact-byte surface comparison](../../evidence/audit/stage13d3dsub/original-windows-d3d9-subresource-startup.json)
+[Original sampler and stage trace](../../evidence/audit/stage13d3dsub/original-Bubbles-observation-args-window.json)

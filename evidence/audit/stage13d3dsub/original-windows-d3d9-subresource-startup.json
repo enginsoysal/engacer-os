@@ -1,0 +1,27 @@
+{
+  "build_id": "5bc933336dca2d6d5fb232da688bab0b",
+  "source_commit": "f7540445864094ee9290eddd6ae0ec21c57d7b15",
+  "iso_sha256": "e387d5652bb94d68d08ae8afbad1f815b3ca6cb886ff074dd17f3c945d19ddd1",
+  "executable": "windows-d3d9-subresource.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "70e1d2aeec07834898689aafc7f2e560f81304e89da5f16bbffaabf6e5ff9d22",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 5120,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_D3D9_PIXELS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-subresource.exe bytes=16384 source-fnv32=1842939200\nRunning the original Windows executable in a protected process.\n\nM14_D3D9_PIXELS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}
