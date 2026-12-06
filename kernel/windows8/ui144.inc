@@ -14,7 +14,7 @@ typedef struct ui_image148 ui_image148;
 #endif
 typedef struct {wui_view144 view;unsigned space,thread,generation,draw_count,draw_capacity;ui_draw_page144*draws;wui_rect144 normal_bounds;unsigned restore_max,menu_count,menu_capacity;ui_draw_page144*menu_draws;
 #ifdef ENGINE_M14
- ui_image148*images148;unsigned image_count148;
+ ui_image148*images148;unsigned image_count148,fullscreen1413;
  unsigned raw_types1413;
 #endif
 } ui_window144;
@@ -221,6 +221,7 @@ static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64
 #ifdef ENGINE_M14
  if(op==WUI_ATOM147)return atom_call147(handle,pointer,argument);
  if(op==WUI_MESSAGE148)return handle||argument?-87:message_call148(pointer);
+ if(op==WUI_PRESENT_GL1413&&argument)return ui_fullscreen_call1413(handle,pointer,argument);
  if(op==WUI_IMAGE148||op==WUI_PRESENT_GL1413)
   return argument?-87:ui_image_call148(handle,pointer,op==WUI_PRESENT_GL1413);
  if(op==WUI_RASTER148)return argument?-87:ui_raster_call148(handle,pointer);

@@ -24,7 +24,7 @@ struct d3d9_device {
  d3d9_object *api;
  HANDLE window,focus;
  uint64_t thread;
- unsigned in_scene,cull,fvf,flags;
+ unsigned in_scene,cull,fvf,flags,fullscreen;
  d3d9_surface target;
 };
 typedef struct {
@@ -88,6 +88,8 @@ static unsigned MS d3d9_release(d3d9_object *object)
  if(refs)return refs;
  if(object->vtable==d3d9_device_methods){
   d3d9_device *device=(d3d9_device *)object;
+  if(device->fullscreen)
+   ui_call144(WUI_PRESENT_GL1413,device->window,0,WUI_FULLSCREEN_RELEASE1413);
   free8(device->target.pixels);
   d3d9_release(device->api);
  }else if(object->vtable==d3d9_surface_methods){
@@ -141,13 +143,21 @@ static int d3d9_surface_init(d3d9_surface *surface,d3d9_device *device,unsigned 
  return 1;
 }
 static int d3d9_same_thread(const d3d9_device *device){return device->thread==tid142();}
+static int d3d9_fullscreen_mode(d3d9_display_mode *out)
+{
+ wui_metrics144 metrics;
+ if(!window_metrics144(&metrics)||metrics.scale!=2||!d3d9_extent(metrics.width,metrics.height))
+  return 0;
+ *out=(d3d9_display_mode){metrics.width,metrics.height,0,D3D9_XRGB};
+ return 1;
+}
 
 static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type,HANDLE focus,
                                   unsigned flags,d3d9_parameters *parameters,d3d9_device **out)
 {
  if(!parameters||!out)return D3D9_INVALID;
  *out=0;
- if(adapter||type!=1||flags!=0x20u||!parameters->windowed||parameters->depth||
+ if(adapter||type!=1||flags!=0x20u||parameters->depth||
     parameters->samples||parameters->quality||parameters->flags||parameters->refresh||
     (parameters->interval!=0&&parameters->interval!=1&&parameters->interval!=0x80000000u)||
     parameters->count>1||parameters->swap!=1){
@@ -160,6 +170,12 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  unsigned width=parameters->width?parameters->width:(unsigned)(client.right-client.left);
  unsigned height=parameters->height?parameters->height:(unsigned)(client.bottom-client.top);
  unsigned format=parameters->format?parameters->format:D3D9_XRGB;
+ unsigned fullscreen=!parameters->windowed;
+ if(fullscreen){
+  d3d9_display_mode mode;
+  if(!d3d9_fullscreen_mode(&mode)||width!=mode.width||height!=mode.height||format!=mode.format||
+     parameters->interval==1)return D3D9_UNAVAILABLE;
+ }
  if(!d3d9_extent(width,height)||!d3d9_format(format))return D3D9_INVALID;
  d3d9_device *device=calloc8(1,sizeof(*device));
  if(!device)return D3D9_NO_MEMORY;
@@ -167,6 +183,12 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  if(!d3d9_surface_init(&device->target,device,width,height,format,0)){free8(device);return D3D9_NO_MEMORY;}
  device->api=api;device->window=window;device->focus=focus;device->flags=flags;
  device->thread=tid142();device->cull=3;
+ if(fullscreen&&ui_call144(WUI_PRESENT_GL1413,window,0,WUI_FULLSCREEN_ACQUIRE1413)<0){
+  free8(device->target.pixels);
+  free8(device);
+  return D3D9_UNAVAILABLE;
+ }
+ device->fullscreen=fullscreen;
  d3d9_addref(api);
  parameters->width=width;parameters->height=height;parameters->format=format;parameters->count=1;
  *out=device;
@@ -243,6 +265,9 @@ static int MS d3d9_check_device_type(d3d9_object *api,unsigned adapter,unsigned 
  (void)api;
  if(adapter)return D3D9_INVALID;
  if(type==1&&windowed&&display==D3D9_XRGB&&(!backbuffer||d3d9_format(backbuffer)))return 0;
+ d3d9_display_mode mode;
+ if(type==1&&!windowed&&display==D3D9_XRGB&&backbuffer==D3D9_XRGB&&
+    d3d9_fullscreen_mode(&mode))return 0;
  if(d3d9_diagnostic("CheckDeviceType",(uintptr_t)__builtin_return_address(0))){
   print8("Direct3D 9 device type=");number8(type);
   print8(" display=");number8(display);
@@ -437,9 +462,10 @@ static int MS d3d9_present(d3d9_device *device,const void *source,const void *ta
  wui_image_request148 image={.pixels=(uintptr_t)(opaque?opaque:surface->pixels),.width=surface->width,
   .height=surface->height,.stride=(int32_t)(surface->width*4),.format=2,
   .clip_width=(int)surface->width,.clip_height=(int)surface->height};
- int64_t status=ui_call144(WUI_PRESENT_GL1413,device->window,&image,0);
+ int64_t status=ui_call144(WUI_PRESENT_GL1413,device->window,&image,
+                           device->fullscreen?WUI_FULLSCREEN_PRESENT1413:0);
  if(opaque)free8(opaque);
- return status==0?0:status==-8?D3D9_NO_MEMORY:D3D9_LOST;
+ return status==0?0:status==-8||status==-1816?D3D9_NO_MEMORY:D3D9_LOST;
 }
 
 static unsigned MS d3d9_one_chain(d3d9_device *device){(void)device;return 1;}

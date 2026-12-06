@@ -856,6 +856,16 @@ static void cursor_context20(i11_target,unsigned,unsigned);
 #endif
 static void render(void) {
     desktop_rect dirty;
+#ifdef ENGINE_M14
+    static uint64_t last_fullscreen;
+    static unsigned fullscreen_revision;
+    wui_image_view148 fullscreen_image;
+    uint64_t fullscreen=foreign_fullscreen1413(&fullscreen_image);
+    unsigned revision=w8_ui_revision144();
+    if(fullscreen!=last_fullscreen||(fullscreen&&revision!=fullscreen_revision))whole();
+    last_fullscreen=fullscreen;
+    fullscreen_revision=revision;
+#endif
     if(!model.damaged)return;
     /* Invalidate the old cursor before discarding its saved framebuffer pixels. */
 #ifdef ENGINE_M9
@@ -868,6 +878,16 @@ static void render(void) {
     control_count=0;
 #ifdef ENGINE_M13
     if(saver_phase21==2){saver_draw21();gui7_clip_reset();graphics9_flush();++paints;painted_pixels+=(uint64_t)dirty.width*dirty.height;return;}
+#endif
+#ifdef ENGINE_M14
+    if(fullscreen){
+        ui148_image(0,0,&fullscreen_image);
+        gui7_clip_reset();
+        usb_mouse_draw();
+        ++paints;
+        painted_pixels+=(uint64_t)dirty.width*dirty.height;
+        return;
+    }
 #endif
 #ifdef ENGINE_M13
     wallpaper15(dirty);
@@ -1312,6 +1332,18 @@ static void cursor_context20(i11_target hit11,unsigned x,unsigned y){
 #endif
 static void pointer(void) {
     unsigned x,y,buttons;usb_mouse_state(&x,&y,&buttons);
+#ifdef ENGINE_M14
+    if(x!=pointer_x||y!=pointer_y||buttons!=previous_buttons){
+        wui_image_view148 image;
+        uint64_t fullscreen=foreign_fullscreen1413(&image);
+        if(fullscreen){
+            foreign_mouse_client144(fullscreen,x,y,buttons,previous_buttons);
+            pointer_x=x;pointer_y=y;previous_buttons=buttons;
+            usb_mouse_draw();
+            return;
+        }
+    }
+#endif
 #ifdef ENGINE_M9
     if(x==pointer_x&&y==pointer_y&&buttons==previous_buttons)return;
     uint64_t began9=m3_clock_ticks();unsigned moved9=dragging&&(buttons&1);

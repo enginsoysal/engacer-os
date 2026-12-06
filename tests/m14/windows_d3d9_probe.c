@@ -51,6 +51,17 @@ void entry(void)
         .SwapEffect = D3DSWAPEFFECT_DISCARD, .hDeviceWindow = window, .Windowed = TRUE,
         .PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE,
     };
+#ifdef D3D9_FULLSCREEN_PROBE
+    D3DDISPLAYMODE mode;
+    check(IDirect3D9_GetAdapterDisplayMode(api, 0, &mode) == D3D_OK, 64);
+    check(IDirect3D9_CheckDeviceType(api, 0, D3DDEVTYPE_HAL, mode.Format,
+                                   mode.Format, FALSE) == D3D_OK, 65);
+    params.BackBufferWidth = mode.Width;
+    params.BackBufferHeight = mode.Height;
+    params.BackBufferFormat = mode.Format;
+    params.Windowed = FALSE;
+    Sleep(200);
+#endif
     IDirect3DDevice9 *device = 0;
     check(IDirect3D9_CreateDevice(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, window,
                                   D3DCREATE_SOFTWARE_VERTEXPROCESSING, &params, &device) == D3D_OK,
@@ -64,7 +75,8 @@ void entry(void)
     check(IDirect3DDevice9_SetFVF(device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE) == D3D_OK, 44);
     IDirect3DSurface9 *target = 0, *readback = 0, *wrong_size = 0;
     check(IDirect3DDevice9_GetRenderTarget(device, 0, &target) == D3D_OK, 45);
-    check(IDirect3DDevice9_CreateOffscreenPlainSurface(device, 64, 64, D3DFMT_X8R8G8B8,
+    check(IDirect3DDevice9_CreateOffscreenPlainSurface(device, params.BackBufferWidth,
+                        params.BackBufferHeight, params.BackBufferFormat,
                         D3DPOOL_SYSTEMMEM, &readback, 0) == D3D_OK, 46);
     check(IDirect3DDevice9_CreateOffscreenPlainSurface(device, 32, 32, D3DFMT_X8R8G8B8,
                         D3DPOOL_SYSTEMMEM, &wrong_size, 0) == D3D_OK, 47);
@@ -91,7 +103,9 @@ void entry(void)
         check(locked.Pitch >= 64 * 4 &&
               pixel(&locked, frame ? 36 : 12, 12) == foreground &&
               pixel(&locked, frame ? 12 : 36, 12) == background &&
-              pixel(&locked, 61, 61) == background, 55);
+              pixel(&locked, 61, 61) == background &&
+              pixel(&locked, params.BackBufferWidth - 1, params.BackBufferHeight - 1)
+                  == background, 55);
 #ifdef D3D9_DUMP_PIXELS
         for (unsigned y = 0; y < 64; ++y) {
             DWORD count = 0;
@@ -115,6 +129,13 @@ void entry(void)
     IDirect3DSurface9_Release(readback);
     IDirect3DSurface9_Release(target);
     IDirect3DDevice9_Release(device);
+#ifdef D3D9_FULLSCREEN_PROBE
+    static const char restored[] = "M14_D3D9_FULLSCREEN_RELEASED\n";
+    DWORD restored_bytes = 0;
+    check(WriteFile(GetStdHandle(STD_ERROR_HANDLE), restored, sizeof(restored) - 1,
+                    &restored_bytes, 0) && restored_bytes == sizeof(restored) - 1, 66);
+    Sleep(1200);
+#endif
     IDirect3D9_Release(api);
     DestroyWindow(window);
     static const char message[] = "M14_D3D9_PIXELS_PASS\n";

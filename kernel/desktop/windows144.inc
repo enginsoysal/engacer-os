@@ -107,6 +107,36 @@ static unsigned foreign_key144(int key){
  unsigned vk=key==128?0x25:key==129?0x27:key==133?0x26:key==134?0x28:key==130?0x24:key==131?0x23:key==132?0x2e:key==27?0x1b:0;
  if(vk){unsigned scan=keymap145(vk,4,input10_layout());uint64_t lp=1|((uint64_t)(scan&255)<<16)|(scan&0xff00?UINT64_C(1)<<24:0);w8_ui_input144(handle,0x100,vk,lp);w8_ui_input144(handle,0x101,vk,lp|UINT64_C(0xc0000000));}return 1;
 }
+#ifdef ENGINE_M14
+static uint64_t foreign_fullscreen1413(wui_image_view148 *image)
+{
+ if(model.focused>=DESKTOP_WINDOWS||desktop_focus11||launcher||context11||picker_live12()||
+    file_dialog_state11.mode||model.windows[model.focused].minimized)return 0;
+ uint64_t handle=apps[model.focused].foreign144;
+ return handle&&w8_ui_fullscreen1413(handle,image)?handle:0;
+}
+#endif
+
+static void foreign_mouse_client144(uint64_t handle,unsigned x,unsigned y,
+                                    unsigned buttons,unsigned previous)
+{
+ unsigned modifiers=0;
+#ifdef ENGINE_M14
+ w8_ui_modifiers145(handle,input14_pointer_snapshot());
+#endif
+#ifdef ENGINE_M11
+ modifiers=input11_pointer_modifiers();
+#endif
+ uint64_t lp=(x&65535)|((uint64_t)(y&65535)<<16);
+ unsigned flags=(buttons&1?1:0)|(buttons&2?2:0)|(buttons&4?16:0)|
+                (modifiers&1?8:0)|(modifiers&2?4:0);
+ w8_ui_input144(handle,0x20,0,lp);
+ w8_ui_input144(handle,0x200,flags,lp);
+ if((buttons^previous)&1)w8_ui_input144(handle,buttons&1?0x201:0x202,flags,lp);
+ if((buttons^previous)&2)w8_ui_input144(handle,buttons&2?0x204:0x205,flags,lp);
+ if((buttons^previous)&4)w8_ui_input144(handle,buttons&4?0x207:0x208,flags,lp);
+}
+
 static void foreign_pointer144(unsigned x,unsigned y,unsigned buttons,unsigned previous){
 #ifdef ENGINE_M14
  if(picker_live12()&&picker_foreign12())return;
@@ -114,18 +144,7 @@ static void foreign_pointer144(unsigned x,unsigned y,unsigned buttons,unsigned p
 
  uint64_t captured=w8_ui_capture_root144();uint64_t token=desktop_hit(&model,(int)x,(int)y);if(captured)for(unsigned i=0;i<DESKTOP_WINDOWS;++i)if(model.windows[i].live&&apps[i].foreign144==captured){token=desktop_token(&model,i);break;}desktop_window*w=desktop_lookup(&model,token);if(!w||dragging||launcher)return;uint64_t handle=apps[w-model.windows].foreign144;if(!handle||(!captured&&((int)x<=w->bounds.x||(int)x>=w->bounds.x+w->bounds.width-1||(int)y<w->bounds.y+40||(int)y>=w->bounds.y+w->bounds.height-1)))return;
  wui_view144 v;if(!w8_ui_at144((unsigned)(handle&255),&v)||!v.description.enabled)return;
-#ifdef ENGINE_M14
- w8_ui_modifiers145(handle,input14_pointer_snapshot());
-#endif
  unsigned menu=w8_ui_menuheight145(handle);if(!captured&&(int)y<w->bounds.y+40+(int)menu){if((buttons^previous)&1)w8_ui_input144(handle,buttons&1?0xa1:0xa2,5,(x&65535)|((uint64_t)(y&65535)<<16));return;}
- unsigned modifiers=0;
-#ifdef ENGINE_M11
- modifiers=input11_pointer_modifiers();
-#endif
- uint64_t lp=((x-(unsigned)(w->bounds.x+1))&65535)|((uint64_t)((y-(unsigned)(w->bounds.y+40+menu))&65535)<<16);unsigned flags=(buttons&1?1:0)|(buttons&2?2:0)|(buttons&4?16:0)|(modifiers&1?8:0)|(modifiers&2?4:0);
- w8_ui_input144(handle,0x20,0,lp);
- w8_ui_input144(handle,0x200,flags,lp);
- if((buttons^previous)&1)w8_ui_input144(handle,buttons&1?0x201:0x202,flags,lp);
- if((buttons^previous)&2)w8_ui_input144(handle,buttons&2?0x204:0x205,flags,lp);
- if((buttons^previous)&4)w8_ui_input144(handle,buttons&4?0x207:0x208,flags,lp);
+ foreign_mouse_client144(handle,x-(unsigned)(w->bounds.x+1),
+                         y-(unsigned)(w->bounds.y+40+menu),buttons,previous);
 }
