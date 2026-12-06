@@ -5177,3 +5177,25 @@ original Bubbles execution. Full audit signoff remains 0 of 8 areas
 [Compact installation](../../evidence/audit/stage13clip/compact.json)
 [GDI clipping probe](../../evidence/audit/stage13clip/original-windows-gdi-clip-probe-startup.json)
 [Original screen saver observation](../../evidence/audit/stage13clip/original-Bubbles-observation-args-window.json)
+
+### Round 198 — original Direct3D adapter queries
+
+Source 205c2e132d5bd0e27882657b307c563dc950c98d. Compact QEMU
+installation and two disk-only starts passed on the diagnostic ISO.
+Both Bubbles /s window captures have the same SHA-256. The recorded
+unavailable-method calls originate at RVAs 0xf3fb and 0xf652.
+Disassemble the original Bubbles.scr, whose preferred image base is
+0x140000000, around 0x14000f3f2 and 0x14000f649 with llvm-objdump -d.
+The load before each indirect dispatch reads the IDirect3D9 vtable
+at offset 0x28 and 0x70 respectively, corresponding to slots 5
+(GetAdapterIdentifier) and 14 (GetDeviceCaps). Both slots default to
+the unavailable handler in user/windows8/d3d9-device.inc. The trace
+contains no CreateDevice profile rejection in this run.
+
+Classification: partial original application execution. Capability
+discovery must describe actual renderer support before retesting
+device creation and pixels. Full audit signoff is 0 of 8 areas (0%).
+M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dtrace/compact.json)
+[Original call trace and captures](../../evidence/audit/stage13d3dtrace/original-Bubbles-observation-args-window.json)
