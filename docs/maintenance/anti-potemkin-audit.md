@@ -3775,3 +3775,28 @@ and release acceptance remain open. M14 roadmap progress is
 10 of 17 (59%).
 
 [Exact tamper offsets, digests and firmware observations](../../evidence/audit/stage13poolsec-tamper-rejection.json)
+
+### Round 154 - installed Secure Boot payload enforcement
+
+The installed disk from round 145 was tested without USB or optical
+media in the same disposable owner-enrolled OVMF profile. The test
+used three independently created QCOW2 overlays over the same raw
+installed SATA disk. The unchanged overlay reached the desktop for
+the expected build ID. In one of the other overlays, a single byte
+in the installed kernel was changed. In the other, a single byte
+in the installed INIT.BIN was changed. Both returned exit 69 with
+the payload SHA256 refusal before desktop startup. All three
+reported SecureBoot=1 and SetupMode=0. The installed source disk's
+full SHA-256 was unchanged after the experiment.
+
+Reproduce by using the owned_fixture from round 145, locating the
+unique installed kernel bytes in the EFI partition and the aligned
+INIT.BIN after it, and patching only the reported offsets in
+separate overlays. Boot each using copies of the enrolled vars
+from the installation with ordinary UEFI disk discovery.
+
+Classification: genuine installed-loader payload enforcement in the
+tested virtual trust profile. Physical boot and factory trust remain
+open. M14 roadmap progress is 10 of 17 (59%).
+
+[Installed-disk exact offsets and outcomes](../../evidence/audit/stage13poolsec-installed-tamper-rejection.json)

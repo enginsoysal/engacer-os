@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "build_id": "09a7c793d377fde02ff7c09475573567",
+  "installed_source_sha256": "1d1b0bbbca46d03c43d5006de97535c51d5377fd08680868598a5e007a0bf59c",
+  "original_disk_unchanged": true,
+  "firmware_sha256": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+  "installer_removed": true,
+  "observations": [
+    {
+      "payload": "original",
+      "offset": null,
+      "original_byte": null,
+      "changed_byte": null,
+      "exit": null,
+      "observed": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "M7_DESKTOP_READY build=09a7c793d377fde02ff7c09475573567"
+      ]
+    },
+    {
+      "payload": "kernel",
+      "offset": 8211887,
+      "original_byte": 20,
+      "changed_byte": 21,
+      "exit": 69,
+      "observed": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    },
+    {
+      "payload": "init",
+      "offset": 8211980,
+      "original_byte": 0,
+      "changed_byte": 1,
+      "exit": 69,
+      "observed": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_REJECT: payload SHA256 or firmware trust state"
+      ]
+    }
+  ]
+}
