@@ -5223,3 +5223,24 @@ Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 [Compact installation](../../evidence/audit/stage13d3dcaps/compact.json)
 [Windows SDK probe](../../evidence/audit/stage13d3dcaps/original-windows-d3d9-caps-startup.json)
 [Original screen saver trace and captures](../../evidence/audit/stage13d3dcaps/original-Bubbles-observation-args-window.json)
+
+### Round 200 — original screen saver fullscreen device check
+
+Source b54d5580a9a407c1cc4c9e23b02edc1676f706b6. The compact QEMU
+installation and two disk-only starts passed. The pinned original
+Bubbles.scr /s run logged three CheckDeviceType rejections at return RVA
+0xf6d5. The call at RVA 0xf6d0 dispatches IDirect3D9 vtable slot 9.
+Each call requested fullscreen X8R8G8B8 for both display and backbuffer.
+The original binary queried HAL, SW and REF in that order. The current
+software renderer's CheckDeviceType rejects fullscreen before any
+CreateDevice profile rejection is observed. A crop from (30,60) to
+(1250,680) shows just 99 changed RGB pixels in a 10 by 18 cursor-sized
+region. This is insufficient to qualify animation.
+
+Classification: partial Direct3D and original application execution.
+Fullscreen requires an actual owned presentation path and a full-size
+pixel test with teardown before the API can advertise support. Whole
+audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dtype/compact.json)
+[Fullscreen query trace and captures](../../evidence/audit/stage13d3dtype/original-Bubbles-observation-args-window.json)
