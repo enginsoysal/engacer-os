@@ -52,6 +52,7 @@ void entry(void)
     }
     check(count >= 2 && count < BLOCKS && GetLastError() == ERROR_NOT_ENOUGH_MEMORY, 153);
     uint64_t under_pressure = available();
+    Sleep(600); /* Allow the VM observer to sample while the pages are owned. */
     check(before >= under_pressure + (uint64_t)count * BLOCK_BYTES, 154);
     for (unsigned block = 0; block < count; ++block)
         for (unsigned offset = 0; offset < BLOCK_BYTES; offset += PAGE_BYTES)

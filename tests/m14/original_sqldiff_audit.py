@@ -41,6 +41,8 @@ parser.add_argument("--observe-image-cleanup", action="store_true",
                     help="Measure retained image pages and capture the screen after process exit")
 parser.add_argument("--startup-arg", action="append", default=[],
                     help="Launch the original executable with this argument through CreateProcessW")
+parser.add_argument("--observe-managed-pages", action="store_true",
+                    help="Record kernel-managed pages before, during and after a guest startup diagnostic")
 parser.add_argument("--observe-window-class",
                     help="Capture up to two screenshots while a new window of this class is visible")
 parser.add_argument("--observe-window-interval", type=float, default=0.75,
@@ -68,6 +70,8 @@ if args.observe_image_cleanup and not (args.observe_startup and args.capture_tex
     parser.error("--observe-image-cleanup requires --observe-startup and --capture-text")
 if args.startup_arg and (not args.startup_exe or args.expect_import_refusal):
     parser.error("--startup-arg requires application startup observation or comparison")
+if args.observe_managed_pages and not args.observe_startup:
+    parser.error("--observe-managed-pages requires --observe-startup")
 if args.observe_window_class and (not args.observe_startup or args.capture_text):
     parser.error("--observe-window-class requires --observe-startup without --capture-text")
 if not 0 < args.observe_window_interval < 11:
@@ -286,17 +290,20 @@ def main():
     booted = boot("original-x64-binary")
     with booted as guest:
         pointer = desktop(guest)
-        pointer.desktop(12208, True)
-        pointer.desktop(12200, True)
-        pointer.desktop(12301, True)
-        index = f.entries(guest)[launch_path]["index"]
-        for _ in range(128):
-            if any(row[5] == 55000 + index for row in f.controls(guest)):
-                break
-            pointer.desktop(54023, True)
-        else:
-            raise AssertionError("The original vendor binary was missing from the picker")
-        pointer.desktop(55000 + index, True)
+        def select_executable():
+            pointer.desktop(12208, True)
+            pointer.desktop(12200, True)
+            pointer.desktop(12301, True)
+            index = f.entries(guest)[launch_path]["index"]
+            for _ in range(128):
+                if any(row[5] == 55000 + index for row in f.controls(guest)):
+                    break
+                pointer.desktop(54023, True)
+            else:
+                raise AssertionError("The original vendor binary was missing from the picker")
+            pointer.desktop(55000 + index, True)
+
+        select_executable()
         dialog_actions = []
         if args.startup_dialog_button:
             from original_window_trace4 import views
@@ -304,6 +311,9 @@ def main():
         observed_windows = {}
         captures = []
         image_cleanup = None
+        managed_pages = None
+        if args.observe_managed_pages:
+            managed_pages = {"before_launch": f.stats(guest)[0], "peak_during_run": 0}
         if args.observe_image_cleanup:
             pages_address = ui.symbol("ui_image_pages148", installed=True)[0]
             def image_pages():
@@ -354,6 +364,8 @@ def main():
                                              "sha256": hashlib.sha256(png.read_bytes()).hexdigest(),
                                              "seconds_since_window_seen": round(now - first_window_seen, 3)})
                             next_window_capture = time.monotonic() + args.observe_window_interval
+            if managed_pages is not None:
+                managed_pages["peak_during_run"] = max(managed_pages["peak_during_run"], f.stats(guest)[0])
             if "M8_JOB_DONE" in log or "M8_JOB_FAILED" in log:
                 finished = True
                 break
@@ -378,6 +390,8 @@ def main():
         if not finished and not args.observe_startup:
             raise TimeoutError("The native original binary attempt did not finish")
         pointer.drain()
+        if managed_pages is not None and finished:
+            managed_pages["after_exit"] = f.stats(guest)[0]
         if image_cleanup is not None and finished:
             image_cleanup["after_exit"] = image_pages()
             ui.raw_shot(guest, capture_dir, "after-exit", True)
@@ -388,6 +402,16 @@ def main():
         state, _, exit_code = struct.unpack_from("<III", raw)
         output = raw[496:].split(b"\0", 1)[0].decode(errors="replace")
         message = raw[304:496].split(b"\0", 1)[0].decode(errors="replace")
+        if managed_pages is not None and finished and state == 2 and exit_code == 0:
+            select_executable()
+            repeat = {"before_launch": f.stats(guest)[0]}
+            repeat_marker = len(guest.log())
+            pointer.desktop(54011, True, settle=False)
+            guest.wait("M8_CPL3_CREATED", repeat_marker)
+            guest.wait("M8_JOB_DONE", repeat_marker)
+            pointer.drain()
+            repeat["after_exit"] = f.stats(guest)[0]
+            managed_pages["repeat"] = repeat
     pe_header = struct.unpack_from("<I", original, 60)[0]
     mapped_size = struct.unpack_from("<I", original, pe_header + 24 + 56)[0]
     original_marker = (f"Mapped original image: {vendor_name} bytes={mapped_size} "
@@ -420,6 +444,8 @@ def main():
                       observed_windows=list(observed_windows.values()))
         if image_cleanup is not None:
             result["image_cleanup"] = image_cleanup
+        if managed_pages is not None:
+            result["managed_pages"] = managed_pages
     elif args.expect_import_refusal:
         result.pop("matched_missing_arguments")
         result.update(scope="Guest-only import refusal of a byte-identical Windows executable",

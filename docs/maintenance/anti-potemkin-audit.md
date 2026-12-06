@@ -6305,3 +6305,27 @@ genuine bounded allocation, refusal and reuse in this profile.
 Full audit signoff remains 0 of 8 areas.
 
 [Memory allocation and reuse guest receipt](../../evidence/audit/stage13cursor/memory-pressure.json)
+
+### Round 243 - External page counts through pressure and process teardown
+
+Build the updated memory_pressure_native.c and repeat the round 242
+command with --observe-managed-pages. The VM observer reads the
+kernel stats symbol via QMP before and during the process and after
+exit. The guest probe holds its allocations for 600 ms to make the
+pressure sample observable. It again returned 0 with the expected
+allocation refusal, zero-filled address reuse and payload checks.
+
+Kernel-managed pages measured 1,048 before launch, 9,555 at the
+observed peak and 1,052 after exit. The strict initial equality check
+failed on the four-page baseline change. A second successful launch
+on the same guest measured 1,052 before and after, showing no further
+retention in this repeat. This does not identify those first four
+pages or separately attribute the 24 pages seen in the in-process
+measurement. Neither a fully unchanged cold baseline nor an
+accumulating leak was observed in these trials.
+
+Classification: genuine bounded memory pressure and process cleanup
+with a four-page first-use residual of unresolved origin. Full audit
+signoff remains 0 of 8 areas.
+
+[Independent managed page measurements](../../evidence/audit/stage13cursor/memory-pressure-teardown.json)
