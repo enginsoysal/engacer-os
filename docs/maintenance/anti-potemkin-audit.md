@@ -4434,3 +4434,51 @@ M14.13 remains open.
 [Windows and Engacer lock and version probe](../../evidence/audit/stage13rtcore-probe.json)
 [TaskDialog regression](../../evidence/audit/stage13rtcore-dialog.json)
 [Original Bubbles refusal](../../evidence/audit/stage13rtcore-bubbles-refusal.json)
+
+### Round 177 - native float trigonometry and MSI memory regression
+
+The Windows CRT now calls a pinned musl 1.2.5 math subset under
+its native ABI. Verify source hashes using
+third_party/musl-math/provenance.json. The freestanding port
+compiles the unchanged upstream functions. The Win32 wrappers
+retain the observed MSVCRT domain-error status.
+
+The first integrated link exceeded the 1 MiB runtime limit.
+Commit dca5eb01 moves the CFB FAT from static storage to a
+sector-sized allocation after FAT geometry validation. A normal
+close releases it. The linked PT_LOAD span is 926,760 bytes,
+leaving 121,816 bytes under the unchanged limit. The five existing
+msi_template1412_host.py checks passed. The broader
+install147_host.py fixture currently fails to compile because
+its host shim lacks declarations used by stream147.inc. The
+installed QEMU probe successfully prepared an original 7-Zip
+installation before executing the fixture.
+
+Build dca5eb01 as stage13trig. Run native1.py --stage 13
+--image-revision stage13trig --profile compact. Generate
+windows_trig_vectors.inc with tests/m14/windows_trig_vectors.py
+using Windows MSVCRT. Compile windows_trig_probe.c as a
+freestanding AMD64 Win32 console PE with entry, include the
+generated directory, and link sinf, cosf, acosf, atan2f and
+_errno from MSVCRT and the remaining entry points from Kernel32.
+Run original_sqldiff_audit.py under Python optimization with
+--revision stage13trig --startup-exe windows-trig-probe.exe
+--startup-text M14_TRIG_PASS.
+
+The same binary passed on Windows and Engacer for 128 inputs
+per function within 3 ULP, including maximum finite inputs,
+subnormal inputs and signed zero. Four explicit domain errors
+also matched. A Windows fixture variant returning zero for
+sine fails at comparison with exit 1. The original Bubbles
+binary reports seven unresolved imports, including Direct3DCreate9,
+and still stops before entry.
+
+Classification: genuine floating-point routines and on-demand
+MSI allocation in the tested cases. The five scoped checks
+passed. Broader MSI host test remains unavailable. Whole-audit
+signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13trig-compact.json)
+[Windows and Engacer float comparison](../../evidence/audit/stage13trig-probe.json)
+[Constant sine negative control](../../evidence/audit/stage13trig-negative.json)
+[Original Bubbles refusal](../../evidence/audit/stage13trig-bubbles-refusal.json)
