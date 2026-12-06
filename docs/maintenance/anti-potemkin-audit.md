@@ -5244,3 +5244,38 @@ audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
 [Compact installation](../../evidence/audit/stage13d3dtype/compact.json)
 [Fullscreen query trace and captures](../../evidence/audit/stage13d3dtype/original-Bubbles-observation-args-window.json)
+
+### Round 201 — fullscreen presentation contract audit
+
+Severity: high for original fullscreen application compatibility.
+Classification: partial implementation. At audited source b54d5580,
+user/windows8/d3d9-device.inc:440 submits a copied client-area frame
+over WUI_PRESENT_GL1413. kernel/windows8/image148.inc:8 validates the
+window owner and thread, and lines 10–20 bound and copy the frame.
+The installed Bubbles observation in round 200 exercises the unsupported
+fullscreen query. The code review below explains why relaxing that
+query alone cannot provide physically fullscreen output.
+
+- kernel/desktop/session.c:741–767 draws native chrome before foreign
+  content. kernel/desktop/windows144.inc:43 always insets that content
+  by one horizontal pixel and 40 top pixels. Neither path tests for an
+  active fullscreen presentation.
+- kernel/desktop/session.c:927–943 draws the taskbar after all ordinary
+  windows. An ordinary frame covering those coordinates would still be
+  overdrawn. kernel/desktop/windows144.inc:115–125 also computes client
+  hit testing and input using the framed offsets.
+- kernel/windows8/image148.inc:10 limits one copied image to 4 MiB.
+  1280×800×4 fits at 4,096,000 bytes. 1920×1080×4 requires 8,294,400
+  bytes and fails before composition. The 2,048-page global retained
+  budget at line 17 includes the previous frame until replacement.
+
+Remediation: use a compositor-owned fullscreen presentation for the
+current physical mode with a validated foreground window and device
+lifetime. Drawing and input must use the same output rectangle. Restore
+ordinary composition when focus or ownership ends. Keep the existing
+memory limits explicit when negotiating the mode. Independently compare
+edge and interior pixels, including the former taskbar area, and verify
+restoration and resource reclamation after normal release and exit.
+Retest the original executable after the independent full-frame test.
+
+Whole-audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
