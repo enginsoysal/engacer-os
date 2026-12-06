@@ -9,6 +9,7 @@ import shutil
 import socket
 import struct
 import subprocess
+import tempfile
 import traceback
 import time
 import uuid
@@ -67,6 +68,31 @@ def verify_original_window_frames(out, dx, dy):
                   'File manager contents did not move with the caption drag')
     require_check(observations['after_close_match'] < 0.9, 'File manager remained visible after close')
     return observations
+
+
+def verify_original_file_manager(disk):
+    tool = Path('C:/Program Files/qemu/qemu-img.exe')
+    options = dict(capture_output=True, check=True, timeout=120,
+                   creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    info = json.loads(subprocess.run([str(tool), 'info', '-f', 'vmdk', '--output=json', str(disk)],
+                                     **options).stdout)
+    with tempfile.TemporaryDirectory(dir=disk.parent) as directory:
+        raw = Path(directory) / 'inspection.img'
+        with raw.open('xb'):
+            pass
+        subprocess.run(['fsutil', 'sparse', 'setflag', str(raw)], **options)
+        with raw.open('r+b') as handle:
+            handle.truncate(info['virtual-size'])
+        subprocess.run([str(tool), 'convert', '-n', '--target-is-zero', '-f', 'vmdk',
+                        '-O', 'raw', '-S', '4k', str(disk), str(raw)], **options)
+        path = '/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe'
+        installed = m.s.s.document(raw, path, 8 * 1024**2)
+    provenance = json.loads((ROOT / 'third_party/7zip/provenance.json').read_text(encoding='utf-8'))
+    expected = provenance['original_payload_sha256']['_7zFM.exe']
+    actual = hashlib.sha256(installed).hexdigest()
+    require_check(actual == expected, 'Installed VMware 7zFM.exe differs from the original MSI payload')
+    return {'path': path, 'size': len(installed), 'sha256': actual,
+            'expected_sha256': expected}
 
 
 def original_window_tasks(g,out,stage):
@@ -212,6 +238,9 @@ def main():
                 g.wait('M7_DESKTOP_READY build='+meta['build_id']);require_check(('M6_INSTALLED_VOLUME' in g.read()), "VMware check failed: 'M6_INSTALLED_VOLUME' in g.read()")
                 v.shot(g,out,f'disk-only-{number}');(out/f'disk-only-{number}.log').write_bytes(g.read().encode())
         report['checks'].append('Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order')
+        if not args.boot_only:
+            report['original_window']['installed_file'] = verify_original_file_manager(g.folder / 'EngacerOS.vmdk')
+            report['original_window']['original_identity_basis'] = 'Pinned MSI and independent stopped VMware disk readback'
         report['passed']=True
     except Exception:
         report['error']=v.old.v.redact(traceback.format_exc());raise

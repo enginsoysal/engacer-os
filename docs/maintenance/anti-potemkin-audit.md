@@ -3874,3 +3874,28 @@ signoff remains 0 of 8 areas. M14.13 remains in development.
 
 [Fresh VMware report](../../evidence/audit/stage13gopdiag-vmware-frames.json)
 [Deliberately missing window actions](../../evidence/audit/stage13gopdiag-vmware-frame-negative.json)
+
+### Round 158 - original file manager on the installed VMware disk
+
+Round 157 tied the window actions to a pinned MSI but did not check
+its installed executable on the VMware disk. The VMware acceptance
+suite now checks that file after the guest is stopped following both
+disk-only boots. It converts the owned VMDK to a temporary sparse raw
+image, uses the independent volume reader to read 7zFM.exe, and
+compares its SHA-256 with the recorded original MSI payload.
+The comparison runs under Python optimization.
+
+Invoke verify_original_file_manager from tests/m14/vmware4.py on the
+stopped same-vm/EngacerOS.vmdk produced by round 157. The volume
+reader returned 1,001,472 bytes and the exact expected digest.
+Hashing the source VMDK before and after readback produced the same
+digest. This round exercised the new readback against the existing
+owned guest disk. A fresh end-to-end rerun with readback incorporated
+remains open.
+
+Classification: genuine installed original file identity and
+previously verified visible window behavior in the named VMware
+profile. The direct readback check passed (1/1). Whole-audit signoff
+remains 0 of 8 areas and M14.13 remains open.
+
+[Independent VMware disk readback](../../evidence/audit/stage13gopdiag-vmware-readback.json)
