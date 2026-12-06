@@ -16,6 +16,7 @@
 typedef const void *const *d3d9_vtable;
 typedef struct {d3d9_vtable vtable;unsigned refs;} d3d9_object;
 typedef struct d3d9_device d3d9_device;
+typedef struct d3d9_texture d3d9_texture;
 typedef struct {
  d3d9_object object;
  d3d9_device *device;
@@ -66,12 +67,15 @@ _Static_assert(sizeof(d3d9_caps)==304 && offsetof(d3d9_caps,simultaneous_targets
                "D3D9 caps ABI");
 
 static const void *const d3d9_api_methods[17],*const d3d9_device_methods[119],
-                  *const d3d9_surface_methods[17];
+                  *const d3d9_surface_methods[17],*const d3d9_texture_methods[22];
+static void d3d9_texture_destroy(d3d9_texture *texture);
 static const uint8_t d3d9_iunknown[16]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
 static const uint8_t d3d9_iapi[16]={0xca,0xcb,0xbd,0x81,0xd4,0x64,0x6d,0x42,0xae,0x8d,0xad,1,0x47,0xf4,0x27,0x5c};
 static const uint8_t d3d9_idevice[16]={0x96,0x3b,0x22,0xd0,0x7a,0xbf,0xfd,0x43,0x92,0xbd,0xa4,0x3b,0x0d,0x82,0xb9,0xeb};
 static const uint8_t d3d9_isurface[16]={0x3a,0xaf,0xfb,0x0c,0xf6,0x9f,0x9a,0x42,0x99,0xb3,0xa2,0x79,0x6a,0xf8,0xb8,0x9b};
 static const uint8_t d3d9_iresource[16]={0x5d,0xc0,0xee,0x05,0x7d,0x8f,0x62,0x43,0xb9,0x99,0xd1,0xba,0xf3,0x57,0xc7,0x04};
+static const uint8_t d3d9_itexture[16]={0x27,0x12,0xc3,0x85,0xe5,0x3d,0x00,0x4f,0x9b,0x3a,0xf1,0x1a,0xc3,0x8c,0x18,0xb5};
+static const uint8_t d3d9_ibasetexture[16]={0x7e,0xa8,0x0c,0x58,0x3c,0x1d,0x54,0x4d,0x99,0x1d,0xb7,0xd3,0xe3,0xc2,0x98,0xce};
 
 static unsigned d3d9_diagnostic_count;
 static int d3d9_diagnostic(const char *operation,uint64_t caller)
@@ -100,6 +104,8 @@ static unsigned MS d3d9_release(d3d9_object *object)
   free8(device->depth);
   free8(device->target.pixels);
   d3d9_release(device->api);
+ }else if(object->vtable==d3d9_texture_methods){
+  d3d9_texture_destroy((d3d9_texture *)object);
  }else if(object->vtable==d3d9_surface_methods){
   d3d9_surface *surface=(d3d9_surface *)object;
   d3d9_device *device=surface->device;
@@ -126,9 +132,11 @@ static int MS d3d9_query(d3d9_object *object,const void *iid,void **result)
  if(!iid||!result)return D3D9_INVALID;
  *result=0;
  const uint8_t *own=object->vtable==d3d9_api_methods?d3d9_iapi:
-                    object->vtable==d3d9_device_methods?d3d9_idevice:d3d9_isurface;
+                    object->vtable==d3d9_device_methods?d3d9_idevice:
+                    object->vtable==d3d9_texture_methods?d3d9_itexture:d3d9_isurface;
  if(memcmp(iid,own,16)&&memcmp(iid,d3d9_iunknown,16)&&
-    (own!=d3d9_isurface||memcmp(iid,d3d9_iresource,16)))return D3D9_NO_INTERFACE;
+    ((own!=d3d9_isurface&&own!=d3d9_itexture)||memcmp(iid,d3d9_iresource,16))&&
+    (own!=d3d9_itexture||memcmp(iid,d3d9_ibasetexture,16)))return D3D9_NO_INTERFACE;
  if(own==d3d9_isurface)d3d9_surface_addref((d3d9_surface *)object);
  else d3d9_addref(object);
  *result=object;
@@ -576,6 +584,8 @@ static void MS d3d9_surface_preload(d3d9_surface *surface){(void)surface; /* Sys
 static NORETURN void MS d3d9_unsupported_void(void){fail8("The Direct3D 9 method is unavailable in this software profile.");}
 static float MS __attribute__((target("sse2"))) d3d9_no_npatch(d3d9_device *device){(void)device;return 0.0f;}
 
+#include "d3d9-texture.inc"
+
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 static const void *const d3d9_api_methods[17]={
@@ -592,6 +602,7 @@ static const void *const d3d9_device_methods[119]={
  [8]=d3d9_device_display_mode,
  [11]=d3d9_unsupported_void,[12]=d3d9_no_memory_query,[15]=d3d9_one_chain,
  [17]=d3d9_present,[18]=d3d9_get_backbuffer,[21]=d3d9_unsupported_void,[22]=d3d9_unsupported_void,
+ [23]=d3d9_create_texture,[31]=d3d9_update_texture,
  [32]=d3d9_read_target,[36]=d3d9_create_offscreen,[38]=d3d9_get_target,
  [41]=d3d9_scene_begin,[42]=d3d9_scene_end,[43]=d3d9_clear,[44]=d3d9_set_transform,
  [45]=d3d9_get_transform,[57]=d3d9_set_state,
@@ -603,6 +614,14 @@ static const void *const d3d9_surface_methods[17]={
  [3]=d3d9_surface_device,[7]=d3d9_no_memory_query,[8]=d3d9_no_memory_query,
  [9]=d3d9_surface_preload,[10]=d3d9_surface_type,[12]=d3d9_surface_desc,
  [13]=d3d9_lock_surface,[14]=d3d9_unlock_surface
+};
+static const void *const d3d9_texture_methods[22]={
+ [0 ... 21]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
+ [3]=d3d9_texture_device,[7]=d3d9_no_memory_query,[8]=d3d9_no_memory_query,
+ [9]=d3d9_unsupported_void,[10]=d3d9_texture_type,[11]=d3d9_no_memory_query,
+ [12]=d3d9_no_memory_query,[13]=d3d9_texture_levels,[14]=d3d9_texture_set_filter,
+ [15]=d3d9_texture_filter,[16]=d3d9_texture_generate,[17]=d3d9_texture_desc,
+ [19]=d3d9_texture_lock,[20]=d3d9_texture_unlock
 };
 #pragma clang diagnostic pop
 

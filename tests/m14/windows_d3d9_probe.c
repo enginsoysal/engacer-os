@@ -24,6 +24,35 @@ static DWORD pixel(const D3DLOCKED_RECT *rect, unsigned x, unsigned y)
     return ((const DWORD *)row)[x] & 0x00ffffff;
 }
 
+#ifdef D3D9_TEXTURE_PROBE
+static void check_texture_upload(IDirect3DDevice9 *device)
+{
+    IDirect3DTexture9 *staging = 0, *destination = 0;
+    check(IDirect3DDevice9_CreateTexture(device, 8, 4, 1, 0, D3DFMT_A8R8G8B8,
+                                       D3DPOOL_SYSTEMMEM, &staging, 0) == D3D_OK, 90);
+    check(IDirect3DDevice9_CreateTexture(device, 8, 4, 0, D3DUSAGE_AUTOGENMIPMAP,
+              D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &destination, 0) == D3D_OK, 91);
+    D3DSURFACE_DESC desc;
+    check(IDirect3DTexture9_GetLevelCount(destination) == 1 &&
+          IDirect3DTexture9_GetLevelDesc(destination, 0, &desc) == D3D_OK &&
+          desc.Width == 8 && desc.Height == 4 && desc.Format == D3DFMT_A8R8G8B8, 92);
+    D3DLOCKED_RECT lock;
+    check(IDirect3DTexture9_LockRect(staging, 0, &lock, 0, 0) == D3D_OK &&
+          lock.Pitch >= 8 * 4, 93);
+    for (unsigned y = 0; y < 4; ++y) {
+        DWORD *row = (DWORD *)((BYTE *)lock.pBits + y * lock.Pitch);
+        for (unsigned x = 0; x < 8; ++x) row[x] = 0xff000000u | ((x + 8 * y) * 0x010203u);
+    }
+    check(IDirect3DTexture9_UnlockRect(staging, 0) == D3D_OK, 94);
+    check(IDirect3DDevice9_UpdateTexture(device, (IDirect3DBaseTexture9 *)staging,
+                    (IDirect3DBaseTexture9 *)destination) == D3D_OK, 95);
+    check(IDirect3DTexture9_GetAutoGenFilterType(destination) == D3DTEXF_LINEAR, 96);
+    IDirect3DTexture9_GenerateMipSubLevels(destination);
+    IDirect3DTexture9_Release(staging);
+    IDirect3DTexture9_Release(destination);
+}
+#endif
+
 void entry(void)
 {
 #ifdef D3D9_VISIBLE_PROBE
@@ -82,6 +111,9 @@ void entry(void)
           device_caps.DeviceType == caps.DeviceType &&
           device_caps.AdapterOrdinal == caps.AdapterOrdinal &&
           device_caps.NumSimultaneousRTs == caps.NumSimultaneousRTs, 63);
+#ifdef D3D9_TEXTURE_PROBE
+    check_texture_upload(device);
+#endif
     check(IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE) == D3D_OK, 43);
 #ifdef D3D9_TRANSFORM_PROBE
     check(IDirect3DDevice9_SetRenderState(device, D3DRS_LIGHTING, FALSE) == D3D_OK, 75);
