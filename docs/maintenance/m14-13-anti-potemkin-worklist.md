@@ -149,3 +149,25 @@ for a native replay of that historical image.
 
 Progress on this initial worklist is 5 of 9 rows closed. The next
 row is the SVM observer and stale success receipt.
+
+Item 6 is closed for the confirmed SVM observer defects. A further
+preflight gap was reproduced in the same observer: a matching build ID
+with different ISO bytes could reach the clone step. The observer now
+compares the installed baseline digest, manifest digest and ISO bytes.
+
+Executed the historical and current main preflight under optimization
+using disposable fixture paths. The original left stale passing proof
+when its manifest was absent, and reached clone with altered ISO bytes.
+The current observer removed the stale result in both cases and
+rejected the altered image before clone. Exact media reached clone
+after clearing the old result. These host cases deliberately stop
+before boot. The archived QEMU transcripts independently record HLT,
+the correct nested result, port and MSR exits, a page fault at 0x1000,
+and interrupt return. The disabled-SVM log reports unavailable. Both
+profiles reported zero retained guest pages. These are QEMU observations.
+
+[SVM observer controls](../../evidence/audit/svm-observer-media-and-stale-controls.json)
+[Archived QEMU results](../../evidence/audit/svm1413-whp-results.json)
+
+Progress on this initial worklist is 6 of 9 rows closed. The next
+row is the Direct3D cursor and texture memory queries.

@@ -34,6 +34,10 @@ def main():
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     require(baseline["passed"] and baseline["build_id"] == manifest["build_id"], 'Baseline failed or build ID differs from the manifest')
+    iso_name = ui.IMAGE12 + ".iso"
+    require(baseline["iso_sha256"] == manifest["artifacts"][iso_name]["sha256"]
+            == ui.q.digest(ROOT / "dist" / iso_name),
+            "The SVM baseline does not belong to the verified ISO")
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{revision}-compact"
               / baseline["owned_fixture"] / "owned.img")
     work, disk, _ = clone(ui, source, "m1413-svm")

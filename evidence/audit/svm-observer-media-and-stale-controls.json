@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "scope": "Actual optimized main preflight with controlled fixtures and archived native logs",
+  "observer_sha256": "6dc500e655b527537b358f74ab2283a5ecb6fed4f56d057610d3d94458b66c91",
+  "cases": {
+    "old/manifest_missing": {
+      "outcome": "manifest-missing",
+      "stale_success_exists": true
+    },
+    "old/different_media": {
+      "outcome": "reached-clone",
+      "stale_success_exists": true
+    },
+    "old/exact_media": {
+      "outcome": "reached-clone",
+      "stale_success_exists": true
+    },
+    "current/manifest_missing": {
+      "outcome": "manifest-missing",
+      "stale_success_exists": false
+    },
+    "current/different_media": {
+      "outcome": "media-rejected",
+      "stale_success_exists": false
+    },
+    "current/exact_media": {
+      "outcome": "reached-clone",
+      "stale_success_exists": false
+    }
+  },
+  "native_iso_sha256": "a8f38c8fa6d30c6b37748f6e6897af822e81e2515e995f941c12d98ab5da9e2f"
+}
