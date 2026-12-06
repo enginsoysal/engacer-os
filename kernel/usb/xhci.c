@@ -13,6 +13,10 @@ typedef struct {trb *base;unsigned index,cycle;} ring;
 typedef struct {unsigned slot,port,kind,endpoint,packet,interval,parent,hub_port,route,depth,speed,hub_ports,rejected_children,tt_slot,tt_port,protocol;uint64_t input,output,buffer;ring control,interrupt,bulk_out,uas_status;uint64_t data,sectors;unsigned out_endpoint,bytes,tag,dead,storage_index,generation,uas,status_endpoint,uas_command_complete,uas_abort_data_stopped;uint64_t reads,wait_halts;uint8_t last[8];
 #ifdef ENGINE_M10
 unsigned wheel10;
+#ifdef ENGINE_M14
+uint16_t vendor,product,revision;
+uint8_t interface_number;
+#endif
 #ifdef ENGINE_M11
 unsigned gui_used11;
 #endif
@@ -243,7 +247,15 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
     dcbaa[d->slot]=d->output;uint32_t *input=context(d->input,0),*slot=context(d->input,1),*ep=context(d->input,2);input[1]=3;slot[0]=d->route|(speed<<20)|(1u<<27);slot[1]=(port_number+1)<<16;slot[2]=d->tt_slot|(d->tt_port<<8);
     unsigned packet=speed==3?64:speed>=4?512:8;ep[1]=(packet<<16)|(4u<<3)|(3u<<1);ep[2]=(uint32_t)(uintptr_t)d->control.base|1;ep[4]=8;
     if(!command(d->input,(11u<<10)|(d->slot<<24)))return 0;
-    if(!control(d,128,6,0x100,0,18))return 0;uint8_t *data=(uint8_t*)(uintptr_t)d->buffer;d->protocol=data[6];unsigned actual=data[7];if(speed>=4){if(actual!=9)return 0;actual=512;}else if((speed==2&&actual!=8)||(speed==3&&actual!=64)||(speed==1&&actual!=8&&actual!=16&&actual!=32&&actual!=64))return 0;
+    if(!control(d,128,6,0x100,0,18))return 0;
+    uint8_t *data=(uint8_t*)(uintptr_t)d->buffer;
+    if(data[0]!=18||data[1]!=1)return 0;
+#if defined(ENGINE_M10) && defined(ENGINE_M14)
+    d->vendor=data[8]|((unsigned)data[9]<<8);
+    d->product=data[10]|((unsigned)data[11]<<8);
+    d->revision=data[12]|((unsigned)data[13]<<8);
+#endif
+    d->protocol=data[6];unsigned actual=data[7];if(speed>=4){if(actual!=9)return 0;actual=512;}else if((speed==2&&actual!=8)||(speed==3&&actual!=64)||(speed==1&&actual!=8&&actual!=16&&actual!=32&&actual!=64))return 0;
     if(actual!=packet){input[1]=2;ep[1]=(actual<<16)|(4u<<3)|(3u<<1);if(!command(d->input,(13u<<10)|(d->slot<<24)))return 0;}
     if(!control(d,128,6,0x200,0,9))return 0;unsigned total=(unsigned)data[2]|((unsigned)data[3]<<8),configuration=data[5];if(total<9||total>256||!control(d,128,6,0x200,0,total))return 0;
     unsigned interface=0,alternate=0,kind=0,endpoint=0,maxpacket=0,interval=0,out_endpoint=0,out_packet=0,uas_address[5]={0},uas_packet[5]={0},uas_stream[5]={0},last_address=0,last_packet=0,last_streams=0;
@@ -259,6 +271,9 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
         if(kind==4&&type==0x24&&len>=4){unsigned pipe=data[off+2];if(!pipe||pipe>4||uas_address[pipe]||!last_address||!last_packet)return 0;uas_address[pipe]=last_address;uas_packet[pipe]=last_packet;uas_stream[pipe]=last_streams;}
         if(type==5&&len>=7&&kind==3&&(data[off+3]&3)==2){unsigned address=data[off+2],packet=(unsigned)data[off+4]|((unsigned)data[off+5]<<8);if(address&128){endpoint=address&15;maxpacket=packet;}else{out_endpoint=address&15;out_packet=packet;}}
         if(type==5&&len>=7&&(kind==1||kind==2||kind==9)&&(data[off+2]&128)&&(data[off+3]&3)==3){endpoint=data[off+2]&15;maxpacket=(unsigned)data[off+4]|((unsigned)data[off+5]<<8);interval=data[off+6];break;}off+=len;}
+#if defined(ENGINE_M10) && defined(ENGINE_M14)
+    d->interface_number=(uint8_t)interface;
+#endif
     if(kind==4){d->kind=3;d->uas=1;if(!control(d,0,9,configuration,0,0)||(alternate&&!control(d,1,11,alternate,interface,0))||!uas_configure(d,uas_address,uas_packet,uas_stream))return 0;serial_text("M45_USB_UAS_ONLINE speed=");serial_hex(d->speed);serial_text(" streams=");serial_hex(d->speed==4);serial_text("\n");return 1;}
     if(kind==3){if(!endpoint||!out_endpoint||!maxpacket||!out_packet||maxpacket>1024||out_packet>1024||!speed||speed==2||speed>4||(speed==1&&(maxpacket>64||out_packet>64))||(speed==3&&(maxpacket>512||out_packet>512)))return 0;d->kind=3;if(!control(d,0,9,configuration,0,0)||!mass_configure(d,endpoint,out_endpoint,maxpacket,out_packet))return 0;if(index>=device_count)device_count=index+1;return 1;}
     if((kind!=1&&kind!=2&&kind!=9)||!endpoint||!maxpacket||maxpacket>64||!interval||(speed>=3&&interval>16))return 0;d->kind=kind;d->endpoint=endpoint*2+1;d->packet=maxpacket;d->interval=interval;
@@ -613,12 +628,14 @@ void usb_mouse_state(unsigned*x,unsigned*y,unsigned*b){
 
 #ifdef ENGINE_M10
 #ifdef ENGINE_M14
-unsigned usb_hid_device1413(unsigned index,unsigned *generation){
+unsigned usb_interface_snapshot1413(unsigned index,usb_interface1413 *snapshot){
     if(index>=device_count)return 0;
     const device *d=devices+index;
-    if(!d->slot||d->dead||(d->kind!=1&&d->kind!=2))return 0;
-    *generation=d->generation;
-    return d->kind;
+    if(!d->slot||d->dead||!d->kind)return 0;
+    *snapshot=(usb_interface1413){.generation=d->generation,.vendor=d->vendor,
+      .product=d->product,.revision=d->revision,.interface_number=d->interface_number,
+      .kind=(uint8_t)d->kind};
+    return 1;
 }
 #endif
 usb10_info usb10_current(void){usb10_info s={.active=active,.bdf=controller_bdf,.status=initialization_status,.pages=dma_pages,.keys=key_events,.motion=mouse_events};for(unsigned i=0;i<device_count;++i){device*d=&devices[i];if(!d->slot||d->dead)continue;s.keyboards+=d->kind==1;s.mice+=d->kind==2;s.disks+=d->kind==3;s.hubs+=d->kind==9;}return s;}

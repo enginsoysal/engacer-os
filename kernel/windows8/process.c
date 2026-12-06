@@ -515,12 +515,12 @@ static int64_t raw_input1413(unsigned operation,uint64_t data,uint64_t size,
  raw1413_device list[RAW1413_SLOTS];
  unsigned count=0;
  for(unsigned i=0;i<RAW1413_SLOTS;++i){
-  unsigned generation;
-  unsigned kind=usb_hid_device1413(i,&generation);
-  if(!kind||generation>0xffffffu)continue;
+  usb_interface1413 interface;
+  if(!usb_interface_snapshot1413(i,&interface)||interface.generation>0xffffffu||
+     (interface.kind!=1&&interface.kind!=2))continue;
   list[count++]=(raw1413_device){
-   .device=((uint64_t)input8.process_id<<32)|((uint64_t)generation<<8)|(i+1),
-   .type=kind==1?RAW1413_KEYBOARD:RAW1413_MOUSE,
+   .device=((uint64_t)input8.process_id<<32)|((uint64_t)interface.generation<<8)|(i+1),
+   .type=interface.kind==1?RAW1413_KEYBOARD:RAW1413_MOUSE,
   };
  }
  if(operation==W8_RAW_LIST1413){
