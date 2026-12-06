@@ -4315,3 +4315,20 @@ remains 0 of 8 areas and M14.13 remains open.
 [Compact QEMU report](../../evidence/audit/stage13gpulos-compact.json)
 [WGL recovery and real pixel readback](../../evidence/audit/stage13gpulos-wgl.json)
 [Regression reproduced on the earlier ISO](../../evidence/audit/stage13gpulos-old-image-negative.json)
+
+### Round 173 - identify the original renderer ordinal import
+
+The Bubbles refusal reports COMCTL32.dll ordinal 344. Inspect
+the application manifest in the pinned Bubbles.scr and run
+llvm-readobj --coff-exports on the native x64 provider files.
+Bubbles requests Microsoft.Windows.Common-Controls 6.0.0.0.
+The two inspected WinSxS version 6 copies export TaskDialog
+at ordinal 344. The System32 copy has no address at that ordinal.
+The native Engacer runtime does not export TaskDialog.
+
+Classification: confirmed missing original-renderer dependency.
+Manifest and provider checks completed (2/2). Implementation
+and runtime verification remain open. Whole-audit signoff remains
+0 of 8 areas and M14.13 remains open.
+
+[Manifest identity and ordinal inventory](../../evidence/audit/bubbles-comctl32-ordinal.json)
