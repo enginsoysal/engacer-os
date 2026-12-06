@@ -1,0 +1,74 @@
+{
+  "scope": "Disposable owner-enrolled OVMF, Secure Boot enabled. No OEM trust claim.",
+  "certificate_sha256": "dee021a452f2c3fc8b706a36d6d9d7a5ace629f6bf1b4ea00339742a18620863",
+  "firmware_sha256": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+  "policy_observations": {
+    "install": [
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000"
+    ],
+    "disk-only-1": [
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000"
+    ],
+    "disk-only-2": [
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000"
+    ]
+  },
+  "result": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.13",
+    "build_id": "09a7c793d377fde02ff7c09475573567",
+    "iso_sha256": "7808c986ce20a11e58cf528676bd39f7e9f5180664bec7346add84434a231b8c",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 512,
+    "owned_fixture": "ebea7c748d124da58c032f2ba208a103",
+    "checks": [
+      "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent installer-media-free startups use ordinary firmware discovery"
+    ],
+    "media": "usb",
+    "usb_sha256": "ebcd7c65f3c02d79cab9fcc5be0e0042fa2f375b0bb10045015390da80ce369a",
+    "raw_installer_attached_over_xhci": true,
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1055,
+        1055,
+        98164,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  },
+  "source_commit": "333bc137",
+  "signed_loaders": {
+    "installed": "2ad4df26307ec1dcc2f880aadd4ae5fe54f64b23859de13311cabde312c7ebb5",
+    "live": "f580a1fc10f3e504a6c01a32193006982c3904850cbd9a27ecc3756c04312703"
+  },
+  "unsigned_control": {
+    "iso_sha256": "c4b62723edd87a97ce957ef6d48b70feabbad5f190f30f3d78815de35908c185",
+    "observation": "BdsDxe: failed to load Boot0001 \"UEFI QEMU DVD-ROM QM00005 \" from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0): Access Denied"
+  }
+}

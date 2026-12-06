@@ -3540,3 +3540,29 @@ rejected before DriverEntry. M14 roadmap progress is 10 of 17 (59%).
 [Microsoft pool contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-exallocatepool2)
 [Installed compact baseline](../../evidence/audit/stage13pool-compact.json)
 [Private pool result](../../evidence/audit/stage13pool-wdm.json)
+
+### Round 145 - signed installation with disposable Secure Boot enrollment
+
+An isolated build of 333bc137 used the existing streaming EFI builder
+with a disposable test certificate. The QEMU OVMF firmware and its
+fresh enrolled variable store were separate from host firmware.
+The ordinary xHCI USB installation and both disk-only boots passed at
+512 MiB. All four loader entries reported SecureBoot=1 and SetupMode=0.
+The enrolled store was copied after creating the UI guest fixture.
+The test ran with Python assertions enabled.
+
+The enrolled firmware rejected the matching unsigned development
+ISO at the firmware entry with Access Denied. Independent hashes
+match both signed artifacts. The temporary signing key was removed.
+This establishes owner-enrolled virtual Secure Boot for this image.
+Physical Dell qualification and factory OEM trust remain open.
+
+Reproduce by building M45 for the test helper, calling secure.prepare
+with a unique work name, booting its enrollment ISO in pinned OVMF
+secure firmware with SMM, and building stage13poolsec with
+m6.build and owner.streaming_efi_builder. Apply the enrolled variables
+after the UI fixture is constructed, run the native1 xHCI test with
+512 MiB, and require the enabled-policy marker for every loader
+entry. M14 roadmap progress is 10 of 17 (59%).
+
+[Signed media and firmware-policy evidence](../../evidence/audit/stage13poolsec-enrolled-boot.json)
