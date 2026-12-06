@@ -135,6 +135,23 @@ void entry(void)
     check(IDirect3D9_CreateDevice(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, window,
                                   D3DCREATE_SOFTWARE_VERTEXPROCESSING, &params, &device) == D3D_OK,
           42);
+#ifdef D3D9_TEXTURE_BUDGET_PROBE
+    const UINT mib = 1024u * 1024u;
+    UINT before = IDirect3DDevice9_GetAvailableTextureMem(device);
+    check(before >= 4 * mib && before % mib == 0, 130);
+    IDirect3DTexture9 *budget_texture = 0;
+    check(IDirect3DDevice9_CreateTexture(device, 1024, 1024, 1, 0,
+        D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &budget_texture, 0) == D3D_OK, 131);
+    UINT during = IDirect3DDevice9_GetAvailableTextureMem(device);
+    check(during < before && before - during == 4 * mib, 132);
+    IDirect3DTexture9_Release(budget_texture);
+    check(IDirect3DDevice9_GetAvailableTextureMem(device) == before, 133);
+    static const char budget_ok[] = "M14_D3D9_TEXTURE_BUDGET_PASS\n";
+    DWORD budget_written = 0;
+    check(WriteFile(GetStdHandle(STD_ERROR_HANDLE), budget_ok, sizeof(budget_ok)-1,
+        &budget_written, 0) && budget_written == sizeof(budget_ok)-1, 134);
+    ExitProcess(0);
+#endif
     D3DCAPS9 device_caps;
     check(IDirect3DDevice9_GetDeviceCaps(device, &device_caps) == D3D_OK &&
           device_caps.DeviceType == caps.DeviceType &&
