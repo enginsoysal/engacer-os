@@ -35,3 +35,6 @@ static unsigned MS f_GetSystemDirectoryA(char *out,unsigned capacity){
 static unsigned MS f_GetWindowsDirectoryA(char *out,unsigned capacity){
  return copy_system_directory_ansi1411(out,capacity,windows_directory1411);
 }
+static unsigned MS f_GetSystemWindowsDirectoryA(char *out,unsigned capacity){
+ return f_GetWindowsDirectoryA(out,capacity);
+}
