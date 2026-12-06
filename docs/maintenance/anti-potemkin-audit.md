@@ -3800,3 +3800,27 @@ tested virtual trust profile. Physical boot and factory trust remain
 open. M14 roadmap progress is 10 of 17 (59%).
 
 [Installed-disk exact offsets and outcomes](../../evidence/audit/stage13poolsec-installed-tamper-rejection.json)
+
+### Round 155 - UEFI graphics diagnostics before kernel entry
+
+Build 5e70ac89 as stage13gopdiag with
+distros/engacer-desktop-m14-stage13.json. Run tests/m14/native1.py
+with --stage 13 --image-revision stage13gopdiag --profile compact
+under Python optimization. The 128 MiB QEMU profile installed the ISO
+and booted twice from disk without installer media.
+
+Boot the same ISO using tools/vm with UEFI, 512 MiB RAM and the
+additional QEMU arguments -vga none. Serial reported that UEFI graphics
+output was unavailable, followed by ELF_LOADED, EXIT_BOOT_SERVICES_OK
+and the kernel entry marker identifying the same build. Normal QEMU
+graphics and the no-VGA branch were tested. The firmware console warning
+and the other rejection branches lack independent runtime evidence.
+Framebuffers crossing 4 GiB remain unsupported. The Dell black screen
+and its firmware path remain unverified.
+
+Classification: genuine loader diagnostic and kernel entry without a VGA
+device on the tested profile. M14 roadmap progress is 10 of 17 (59%).
+Full audit signoff remains 0 of 8 areas.
+
+[Installed QEMU baseline](../../evidence/audit/stage13gopdiag-compact.json)
+[No-VGA marker sequence](../../evidence/audit/stage13gopdiag-absent.json)
