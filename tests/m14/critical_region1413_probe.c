@@ -10,11 +10,16 @@ IMPORT int GetExitCodeThread(handle, unsigned *);
 IMPORT int CloseHandle(handle);
 IMPORT unsigned QueueUserAPC(void (*)(uintptr_t), handle, uintptr_t);
 IMPORT unsigned SleepEx(unsigned, int);
+IMPORT void Sleep(unsigned);
+IMPORT handle CreateEventW(void *, int, int, const uint16_t *);
+IMPORT int SetEvent(handle);
+IMPORT unsigned WaitForSingleObjectEx(handle, unsigned, int);
 IMPORT handle GetStdHandle(unsigned);
 IMPORT int WriteFile(handle, const void *, unsigned, unsigned *, void *);
 IMPORT __declspec(noreturn) void ExitProcess(unsigned);
 
-static unsigned primary_result, sibling_result;
+static unsigned primary_result, sibling_result, waiting_result;
+typedef struct { handle entered, release; } wait_controls;
 
 static int64_t critical_region(unsigned leave)
 {
@@ -43,6 +48,18 @@ static unsigned sibling(void *argument)
     return SleepEx(0, 1) == 192 && sibling_result == 1 ? 0 : 3;
 }
 
+static unsigned waiting_thread(void *argument)
+{
+    wait_controls *controls = argument;
+    if (critical_region(0) != 0 || !SetEvent(controls->entered))
+        return 1;
+    if (WaitForSingleObjectEx(controls->release, 10000, 1) != 0 || waiting_result != 0)
+        return 2;
+    if (critical_region(1) != 0 || SleepEx(0, 1) != 192 || waiting_result != 1)
+        return 3;
+    return 0;
+}
+
 static void check(int condition, unsigned code)
 {
     if (!condition)
@@ -62,6 +79,17 @@ void entry(void)
     check(critical_region(1) == 0 && SleepEx(0, 1) == 0 && primary_result == 0, 211);
     check(critical_region(1) == 0 && SleepEx(0, 1) == 192 && primary_result == 1, 212);
     check(SleepEx(0, 1) == 0 && primary_result == 1, 213);
+
+    wait_controls controls = {CreateEventW(0, 0, 0, 0), CreateEventW(0, 0, 0, 0)};
+    check(controls.entered && controls.release, 215);
+    worker = CreateThread(0, 0, waiting_thread, &controls, 0, 0);
+    check(worker && WaitForSingleObject(controls.entered, 10000) == 0, 216);
+    Sleep(30);
+    check(QueueUserAPC(record_apc, worker, (uintptr_t)&waiting_result) != 0 &&
+          SetEvent(controls.release), 217);
+    check(WaitForSingleObject(worker, 10000) == 0 && GetExitCodeThread(worker, &result) &&
+          result == 0 && CloseHandle(worker), 218);
+    check(CloseHandle(controls.entered) && CloseHandle(controls.release), 219);
 
     static const char marker[] = "M14_CRITICAL_REGION_USER_APC_PASS\n";
     unsigned written = 0;

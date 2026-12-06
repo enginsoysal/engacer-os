@@ -340,3 +340,13 @@ driver imports remain open.
 
 [Clean QEMU installation](../../evidence/audit/stage13apc/qemu-compact.json)
 [Native thread and callback proof](../../evidence/audit/stage13apc/critical-region-native.json)
+
+The additional native probe queues an APC from the primary thread while
+the recipient is in a critical region and is already blocked on a real
+alertable event wait. On stage13apc the queue trace confirms OBJECT
+state with alertable enabled. The event, rather than APC delivery,
+completes the blocked wait. After leaving the region the recipient's
+next alertable sleep delivers the callback once. This verifies the
+queue-to-wakeup and object-wait routes on the same recorded ISO.
+
+[Native alertable wait and cross-thread queue](../../evidence/audit/stage13apc/critical-region-alertable-wait.json)
