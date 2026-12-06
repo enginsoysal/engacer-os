@@ -13,6 +13,8 @@ def public(data):
     return data
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     assert not (OUT/'publication-results.json').exists()
     meta=load(ROOT/'dist/m12stage16-build-manifest.json');starter=load(ROOT/'dist/m12stage16-starter-manifest.json');groups=['access-native','access-profiles','access-ownership','access-invalid','access-effects','access-firstuse','access-host','access-guards','bios','vmware-results','motion','taskbar-host','pack-host','recovery'];reports={name:load(WORK/name/'results.json') for name in groups};native=reports['access-native'];profiles=reports['access-profiles'];iso=meta['artifacts']['EngacerOS-M12STAGE16.iso']['sha256']
     assert meta['release_version']=='0.12.16' and meta['qualification_scope']=='M12-STAGE16-VM-v1'

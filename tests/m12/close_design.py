@@ -18,6 +18,8 @@ def write(name, value):
     (OUT / name).write_text(json.dumps(value, indent=2)+'\n', encoding='utf-8')
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     design = load('design-results.json')
     visual = load('visual-review.json')
     site = load('website-readback.json')

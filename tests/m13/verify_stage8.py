@@ -5,6 +5,8 @@ ROOT=base.ROOT;rules=base.rules;read=base.read;write=base.write;sha=base.sha
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     out=ROOT/'evidence/M13/8';assert not (out/'publication-results.json').exists()
     work=ROOT/'build/m13/stage8';meta=read(ROOT/'dist/m13stage8-build-manifest.json');starter=read(ROOT/'dist/m13stage8-starter-manifest.json');iso=meta['artifacts']['EngacerOS-M13STAGE8.iso']['sha256']
     names=('ordinary','compact','1024','150','4k')

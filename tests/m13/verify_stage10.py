@@ -5,6 +5,8 @@ ROOT=base.ROOT;read=base.read;write=base.write;sha=base.sha;rules=base.rules
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     out=ROOT/'evidence/M13/10';out.mkdir(parents=True,exist_ok=True)
     assert not (out/'publication-results.json').exists()
     work=ROOT/'build/m13/stage10'

@@ -13,6 +13,8 @@ def public(data):
     return data
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     assert not (OUT/'publication-results.json').exists()
     meta=load(ROOT/'dist/m12stage18-build-manifest.json');starter=load(ROOT/'dist/m12stage18-starter-manifest.json');groups=['setup-profiles','setup-native-ordinary','setup-native-compact','settings-native','settings-invalid','feedback-native','feedback-busy','desktop-native','files-native','presentation-native','transfers-native','dialogs-native','start-native','taskbar-native','multitask-native','restore-native','tray-native','tray-network','tray-optional','setup-safety','setup-minimal','usb-negative','usb-quota','bios-stress','website-observations','access-native','access-profiles','access-ownership','access-invalid','access-effects','access-firstuse','access-host','access-guards','performance-native','performance-interrupt','raster-host','bios','matrix-summary','motion','taskbar-host','pack-host','recovery'];reports={name:load(WORK/name/'results.json') for name in groups};native=reports['access-native'];profiles=reports['access-profiles'];iso=meta['artifacts']['EngacerOS-M12STAGE18.iso']['sha256']
     assert meta['release_version']=='0.12.18' and meta['qualification_scope']=='M12-STAGE18-VM-v1'

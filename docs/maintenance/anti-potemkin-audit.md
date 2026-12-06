@@ -6710,3 +6710,21 @@ close7_scoped, and close148_partial with Python 3.10 -O --help.
 All ten exited with the explicit optimization error before
 closure work. These tests read local Git data and do not qualify
 historical release claims. Full audit signoff remains 0 of 8 areas.
+
+### Round 259 - M12 and M13 acceptance and closure entry points
+
+High severity for evidence integrity. Reviewed milestone entry
+points in tests/m12 and tests/m13 with assertion gates and acceptance
+or publication reports. For example, the owner-scoped 5,400-second
+minimum in tests/m13/verify_stage13.py disappears under Python -O
+while its acceptance writer still emits passed=True. The M12 and
+M13 close_stage entry points likewise lose prerequisite report
+checks in optimized execution.
+
+Added early optimization guards to 33 entry points, following the
+existing historical publisher guards. Every changed script was run
+under Python 3.10 -O --help and exited with code 1 and the explicit
+guard before reaching its evidence workflow. Imported helpers and
+normal-mode verification retain their existing entry points. This
+round did not replay the historical VM campaigns. Full audit signoff
+remains 0 of 8 areas.

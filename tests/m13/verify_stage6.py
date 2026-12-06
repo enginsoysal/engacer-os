@@ -17,6 +17,8 @@ def copy_case(source,dest,build_id):
   else:(dest/p.name).write_bytes(p.read_bytes().replace(str(ROOT).encode(),b'<project-root>'))
 
 def main():
+ if not __debug__:
+  raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
  out=ROOT/'evidence/M13/6';assert not (out/'publication-results.json').exists();work=ROOT/'build/m13/stage6';meta=read(ROOT/'dist/m13stage6-build-manifest.json');starter=read(ROOT/'dist/m13stage6-starter-manifest.json');iso=meta['artifacts']['EngacerOS-M13STAGE6.iso']['sha256']
  profiles={n:read(work/n/'results.json') for n in ('ordinary','compact','1024','150','4k')};starts={n:read(work/('start-'+n)/'results.json') for n in profiles};themes={n:read(work/('themes-'+n)/'results.json') for n in profiles};tasks={n:read(work/n/'results.json') for n in ('taskbar-native','tray-native','alignment','vmware-results')}
  assert meta['release_version']=='0.13.6' and meta['qualification_scope']=='M13-STAGE6-VM-v1'

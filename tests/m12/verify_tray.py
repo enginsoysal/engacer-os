@@ -13,6 +13,8 @@ def public(data):
     return data
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     assert not (OUT/'publication-results.json').exists()
     meta=load(ROOT/'dist/m12stage12-build-manifest.json');starter=load(ROOT/'dist/m12stage12-starter-manifest.json')
     groups=['tray-native','tray-profiles','tray-network','tray-optional','tray-busy','bios','vmware-results','motion','taskbar-host','pack-host','recovery']

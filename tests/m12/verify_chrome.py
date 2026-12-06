@@ -6,6 +6,8 @@ ROOT=common.ROOT;WORK=ROOT/'build/m12/stage4';OUT=ROOT/'evidence/M12/4'
 load=common.load;sha=common.sha;write=common.write
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     assert not (OUT/'publication-results.json').exists()
     meta=load(ROOT/'dist/m12stage4-build-manifest.json');starter=load(ROOT/'dist/m12stage4-starter-manifest.json')
     native=load(WORK/'chrome-native/results.json');host=load(WORK/'chrome-host/results.json')

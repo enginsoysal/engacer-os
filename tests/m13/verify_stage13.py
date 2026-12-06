@@ -13,6 +13,8 @@ read, sha, write = base.read, base.sha, base.write
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     out = ROOT / 'evidence/M13/13'
     assert not (out / 'publication-results.json').exists(), 'Closed releases are immutable'
     work = ROOT / 'build/m13/stage13'

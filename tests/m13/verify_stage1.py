@@ -6,6 +6,8 @@ spec=importlib.util.spec_from_file_location('resource_rules12',ROOT/'tests/m12/v
 def read(path):return json.loads(path.read_text(encoding='utf-8'))
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
+ if not __debug__:
+  raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
  work=ROOT/'build/m13/stage1';out=ROOT/'evidence/M13/1';meta=read(ROOT/'dist/m13stage1-build-manifest.json');starter=read(ROOT/'dist/m13stage1-starter-manifest.json')
  assert meta['qualification_scope']=='M13-STAGE1-VM-v1' and meta['release_version']=='0.13.1'
  iso=meta['artifacts']['EngacerOS-M13STAGE1.iso']['sha256'];profiles={name:read(work/name/'results.json') for name in ('ordinary','compact','1024','150','4k')};vmware=read(work/'vmware-results/results.json');host=read(work/'host-results.json')

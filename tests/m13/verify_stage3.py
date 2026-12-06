@@ -5,6 +5,8 @@ import verify_stage2 as base
 ROOT=base.ROOT;rules=base.rules
 read=base.read;sha=base.sha;write=base.write
 def main():
+ if not __debug__:
+  raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
  out=ROOT/'evidence/M13/3';assert not (out/'publication-results.json').exists();work=ROOT/'build/m13/stage3';meta=read(ROOT/'dist/m13stage3-build-manifest.json');starter=read(ROOT/'dist/m13stage3-starter-manifest.json');iso=meta['artifacts']['EngacerOS-M13STAGE3.iso']['sha256']
  profiles={n:read(work/n/'results.json') for n in ('ordinary','compact','1024','150','4k')}
  names=['disk-compact-sata-keyboard','disk-150-sata','disk-4k-sata',*['disk-ordinary-'+c+'-blank' for c in ('sata','ide','mptsas','nvme','virtio')],'disk-safety','disk-protection','disk-resources','qemu-pvscsi-refusal'];tasks={n:read(work/n/'results.json') for n in names};vm=read(work/'vmware-results/results.json')
