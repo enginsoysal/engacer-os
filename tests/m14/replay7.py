@@ -45,7 +45,11 @@ class ReplayLoader(importlib.abc.MetaPathFinder, importlib.abc.Loader):
             before="pointers=struct.unpack('<32Q',ui.memory(g,ui.symbol('ui_windows144',installed=True)[0],256))"
             if not (text.count(before)==1):
                 raise AssertionError(f'Unexpected replay input for {module.__name__}')
-            text=text.replace(before,"slots=ui.symbol('ui_windows144',installed=True);assert slots[1]==128*8;pointers=struct.unpack('<128Q',ui.memory(g,slots[0],slots[1]))")
+            if text.count('\n '+before)!=1:
+                raise AssertionError(f'Unexpected indentation for {module.__name__}')
+            text=text.replace(before, "slots=ui.symbol('ui_windows144',installed=True)\n"
+                                     " if slots[1]!=128*8: raise AssertionError('Unexpected window slot layout')\n"
+                                     " pointers=struct.unpack('<128Q',ui.memory(g,slots[0],slots[1]))")
         if module.__name__ == 'dialog145_build':
             before='104:template(count=32),105:template(count=31)'
             if not (text.count(before)==1):

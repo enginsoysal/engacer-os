@@ -213,3 +213,26 @@ app environment, distinct from an original third-party application.
 
 Progress on this initial worklist is 8 of 9 rows closed. The next
 row is the replay loader and Start launch observer.
+
+Item 9 is closed for the confirmed replay and Start observer defects.
+The real canonical window observer loads and enumerates an empty
+128-slot table through the repaired replay adapter under optimization.
+The adapter rejects a source missing its rewrite anchors before
+executing the module. Its emitted window table check is now explicit
+as well. The old generated assert vanished under optimization and
+let a short table reach struct.unpack. A malformed table now stops
+with a clear layout failure before the pointer read. Media-dependent
+imports were controlled in the host probe because the historical
+stage7 kernel map is not present.
+
+The real Start observer launch function was extracted for three
+controlled cases. The optimized old function accepted duplicate
+matches and an unchanged window count. The current function rejects
+both and accepts a unique result that opens exactly one new window.
+
+[Replay and Start controls](../../evidence/audit/replay-and-start-observer-controls.json)
+
+Progress on this initial worklist is 9 of 9 rows closed. The
+M14.13 handoff still requires reviewing the mandatory acceptance
+criteria against their original-caller, device and deployment evidence.
+This worklist alone does not close the milestone or the wider audit.
