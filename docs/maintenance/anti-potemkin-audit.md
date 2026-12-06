@@ -3039,3 +3039,34 @@ profile, and original WinUSB remain open.
 M14 roadmap progress remains 10 of 17 (59%).
 [Windows native event contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-zwsetevent)
 [Installed event and WDM check](../../evidence/audit/stage13event-native.json)
+
+### Round 123 - WDM buffered-response mutation
+
+Classification: genuine buffered callback for the supported software
+fixture. The wider foreign hardware driver contract is partial and remains
+unverified for actual device requests from WinUSB. Severity: high for
+treating this fixture as a hardware-driver acceptance gate.
+
+Using the installed stage13event image from 4dfed0e5, change only
+`*buffer=*buffer*2+1;` to `*buffer=*buffer*2+2;` in
+`tests/m14/wdm_driver1413_fixture.c:117` in a disposable checkout.
+Run `py -3.10 -O tests/m14/file_control1413_native.py --image-revision
+stage13event --driver --reference-driver winusb` against the compact baseline.
+The independent caller check in `tests/m14/wdm_driver1413_probe.c:142`
+exited with 81 (0x51), and the host runner exited with 1. Restore the
+fixture and repeat the same command. The new randomized buffered value
+365311786 produced 730623573, and the runner reported zero retained pages.
+
+The executable named 7zFM.exe on this test disk is the compiled probe
+from `tests/m14/file_control1413_native.py:98`. The loader wording
+"Mapped original image" identifies mapped PE bytes and supplies no
+third-party provenance. The original Microsoft binary in this run
+was WinUSB, which stopped at KeLeaveCriticalRegion before DriverEntry.
+
+Keep this test as a software callback regression. Require separate
+completion evidence from an unmodified driver and a real device before
+closing the hardware-driver gate. M14 roadmap progress remains 10 of 17
+(59%). This round verifies one callback and does not close an audit area.
+
+[Mutation serial log](../../evidence/audit/stage13event-wdm-mutation.log)
+[Restored fixture result](../../evidence/audit/stage13event-wdm-recheck.json)
