@@ -4057,3 +4057,37 @@ and M14.13 remains open.
 
 [Compact QEMU report](../../evidence/audit/stage13impcap-compact.json)
 [Original Bubbles refusal and cap marker](../../evidence/audit/stage13impcap-bubbles-refusal.json)
+
+### Round 165 - timer callback completion waits use real events
+
+Build eca6a8ea as stage13timer, install with native1.py --stage 13
+--image-revision stage13timer --profile compact and verify two
+disk-only boots. Compile tests/m14/timer_wait_probe.c as a freestanding
+AMD64 Win32 console PE with entry and its declared Kernel32 imports.
+Run original_sqldiff_audit.py under Python optimization with
+--revision stage13timer --startup-exe timer-wait-probe.exe
+--startup-text M14_TIMER_WAIT_PASS.
+
+Windows and the installed QEMU guest both exercised two waiters
+against a callback held on a separate event. The timer was disarmed.
+Neither waiter could finish before the held callback was released.
+Both then returned only after callback completion. A Windows test
+variant omitting the wait in wait_callback exited with 5 at the
+premature-return check.
+
+Engacer uses one worker per timer and dispatches directly. It has no
+pending callback queue to cancel. This evidence covers calls with
+both cancel flags against an active callback. It does not cover
+Windows-style overlapping periodic callbacks or callback environments.
+Bubbles no longer reports the missing wait entry point, but is still
+refused before entry, including on Direct3DCreate9.
+
+Classification: genuine active-callback synchronization, partial
+Windows threadpool behavior. Four checks completed (4/4): compact
+installation, Windows/Engacer differential, Windows negative control
+and Bubbles import recheck. Whole-audit signoff remains 0 of 8 areas
+and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13timer-compact.json)
+[Windows and Engacer timer wait](../../evidence/audit/stage13timer-probe.json)
+[Original Bubbles refusal](../../evidence/audit/stage13timer-bubbles-refusal.json)

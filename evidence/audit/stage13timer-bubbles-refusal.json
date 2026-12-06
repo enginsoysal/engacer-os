@@ -1,0 +1,27 @@
+{
+  "build_id": "94f90e2484158092d24c44f06bf483e9",
+  "iso_sha256": "f6a66228c446f1f35d6edbf095528c857212a92dea5a3ab1c8e17fba2e1589c4",
+  "executable": "Bubbles.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "a637ce0c1ef6b723969ca8791680f7016cef71993381844799cb63700426654b",
+  "scope": "Guest-only import refusal of a byte-identical Windows executable",
+  "original_file_bytes": 860160,
+  "pe_mapped_bytes": 872448,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "A required Windows function is not available yet.",
+  "native_output": "Mapped original image: Bubbles.exe bytes=872448 source-fnv32=2312931969\nUnsupported import: ADVAPI32.dll!EventActivityIdControl\nUnsupported import: msvcrt.dll!__CxxFrameHandler3\nUnsupported import: msvcrt.dll!_unlock\nUnsupported import: msvcrt.dll!_lock\nUnsupported import: msvcrt.dll!_ismbblead\nUnsupported import: msvcrt.dll!_amsg_exit\nUnsupported import: msvcrt.dll!_callnewh\nUnsupported import: msvcrt.dll!time\nUnsupported import: msvcrt.dll!memmove_s\nUnsupported import: msvcrt.dll!memcpy_s\nUnsupported import: msvcrt.dll!_vsnwprintf\nUnsupported import: msvcrt.dll!iswdigit\nUnsupported import: msvcrt.dll!_atoi64\nUnsupported import: msvcrt.dll!qsort\nUnsupported import: msvcrt.dll!_finite\nUnsupported import: msvcrt.dll!acosf\nUnsupported import: msvcrt.dll!atan2f\nUnsupported import: msvcrt.dll!cosf\nUnsupported import: msvcrt.dll!sinf\nUnsupported import: msvcrt.dll!sqrtf\nUnsupported import: api-ms-win-core-sysinfo-l1-1-0.dll!GetVersionExA\nUnsupported import: COMCTL32.dll!344\nUnsupported import: d3d9.dll!Direct3DCreate9\nUnsupported import: WINMM.dll!timeGetTime\nImport diagnostics stopped after 24 unresolved entries; subsequent imports were not checked.\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 A required Windows function is not available yet.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "source_filename": "Bubbles.scr",
+  "passed": false,
+  "observed_import_refusal": true
+}
