@@ -65,6 +65,7 @@ typedef struct {uint64_t base,size;unsigned live,protect;} virtual8;
 static virtual8 virtual_blocks8[128];static uint64_t next_virtual8=UINT64_C(0x128000000);
 enum { TLS_FIXED8=64, TLS_SLOTS8=1088 };
 static uint64_t tls_values8[16][TLS_SLOTS8-TLS_FIXED8],tls_used8[TLS_SLOTS8/64];
+static int crt_errno8[16];
 static unsigned thread_error_modes1411[16];
 static lock142 tls_lock142;
 static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()+0x68)=e;}
@@ -203,6 +204,27 @@ static void *MS f_realloc(void*p,size_t size){return realloc8(p,size);}
 static void *MS f_memcpy(void*d,const void*s,size_t n){return memcpy(d,s,n);}
 static void *MS f_memset(void*d,int c,size_t n){return memset(d,c,n);}
 static void *MS f_memmove(void*d,const void*s,size_t n){return memmove(d,s,n);}
+static int *MS f__errno(void){return &crt_errno8[tid142()&255];}
+static int copy_error8(void *dest,size_t capacity,const void *source,size_t count){
+ if(!dest||!source)return 22;
+ return count>capacity?34:0;
+}
+static int MS f_memcpy_s(void *dest,size_t capacity,const void *source,size_t count){
+ if(!count)return 0;
+ int error=copy_error8(dest,capacity,source,count);
+ if(error){
+  if(dest)memset(dest,0,capacity);
+  *f__errno()=error;
+ }else memcpy(dest,source,count);
+ return error;
+}
+static int MS f_memmove_s(void *dest,size_t capacity,const void *source,size_t count){
+ if(!count)return 0;
+ int error=copy_error8(dest,capacity,source,count);
+ if(error)*f__errno()=error;
+ else memmove(dest,source,count);
+ return error;
+}
 static int MS f_memcmp(const void*a,const void*b,size_t n){return memcmp(a,b,n);}
 static size_t MS f_strlen(const char*s){return strlen(s);}
 static int MS f_strcmp(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return (uint8_t)*a-(uint8_t)*b;}
@@ -1006,6 +1028,7 @@ fls_thread_exit147();
 actctx_thread_exit1411();sys8(W8_SYS_THREAD_EXIT,code,0,0,0,0);pe8_exit(code);}
 static void thread_entry142(uint64_t entry,void*arg){
  unsigned row=tid142()&255;lock_enter142(&tls_lock142);memset(tls_values8[row],0,sizeof(tls_values8[row]));lock_leave142(&tls_lock142);
+ crt_errno8[row]=0;
  thread_error_modes1411[row]=0;
  pe8_thread_attach();
  dispatch_user_apcs1411();
@@ -2332,6 +2355,7 @@ static const api8 api8_table[]={
  API8(AddVectoredExceptionHandler,1),API8(AddVectoredContinueHandler,1),API8(RemoveVectoredExceptionHandler,1),API8(RemoveVectoredContinueHandler,1),API8(SetUnhandledExceptionFilter,1),API8(UnhandledExceptionFilter,1),
  API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
  API8(time,2),{"_time64",(void*)(uintptr_t)&f_time,2},
+ API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),
  API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
  {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
  {"__CxxFrameHandler",guard_frame146,2},{"_CxxThrowException",guard_throw146,2},{"?terminate@@YAXXZ",guard_cxx8,2},{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
