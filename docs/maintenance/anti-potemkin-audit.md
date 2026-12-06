@@ -6521,3 +6521,33 @@ Full audit signoff remains 0 of 8 areas.
 [Previous-image negative control](../../evidence/audit/stage13split/crt-text-clock-negative.json)
 [Native time and text comparison](../../evidence/audit/stage13crttext/crt-text-clock-positive.json)
 [Original findstr retest](../../evidence/audit/stage13crttext/findstr-import-retest.json)
+
+### Round 252 - Real CRT file streams and byte-exact persisted output
+
+Commit 1ceb6625 connects fopen, fclose, fgets and _fileno to
+process-owned Win32 file handles. Supported stream reads and writes
+reuse the native file path and enforce text CRLF and Ctrl-Z behavior.
+The kernel append operation selects end-of-file and writes within
+the same dispatch. Existing fputc, fputs and fflush can now operate
+on owned streams.
+
+The clean stage13crtfile image installed in QEMU and booted twice
+from disk. The same x64 fixture refused by stage13crttext for four
+missing stream imports passed in Windows and Engacer. Run
+tests/m14/crt_streams_native.c linked to msvcrt and kernel32, then
+original_sqldiff_audit.py --revision stage13crtfile --startup-text
+M14_CRT_NATIVE_STREAMS_PASS --startup-readback
+engacer-crt-stream-1413-7d2f.txt with that PE. The stopped native disk
+contained exactly the 19 output bytes written to the Windows scratch
+directory. The fixture checks the missing file error, descriptor
+mapping, text write, binary append, and distinct text/binary reads.
+
+Classification: genuine stream operations for the tested modes.
+Legacy CRT mode modifiers, standard-stream closing, and a+ trailing
+Ctrl-Z handling remain open. The original findstr now reaches
+_setmode as its first unresolved import and still stops before entry.
+Full audit signoff remains 0 of 8 areas.
+
+[Previous-image negative control](../../evidence/audit/stage13crttext/crt-streams-negative.json)
+[Native file stream and persisted-byte comparison](../../evidence/audit/stage13crtfile/crt-streams-positive.json)
+[Original findstr retest](../../evidence/audit/stage13crtfile/findstr-import-retest.json)

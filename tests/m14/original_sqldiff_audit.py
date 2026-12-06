@@ -39,6 +39,8 @@ parser.add_argument("--capture-text", action="append", default=[],
                     help="Capture a guest screenshot when application output contains this text")
 parser.add_argument("--observe-image-cleanup", action="store_true",
                     help="Measure retained image pages and capture the screen after process exit")
+parser.add_argument("--startup-readback",
+                    help="Compare one file written to the guest Documents folder and the host scratch directory")
 parser.add_argument("--startup-input", action="append", type=Path, default=[],
                     help="Stage a caller-supplied data file alongside the executable")
 parser.add_argument("--startup-arg", action="append", default=[],
@@ -70,6 +72,9 @@ if args.capture_text and (not args.startup_exe or args.expect_import_refusal):
     parser.error("--capture-text requires application startup observation or comparison")
 if args.observe_image_cleanup and not (args.observe_startup and args.capture_text):
     parser.error("--observe-image-cleanup requires --observe-startup and --capture-text")
+if args.startup_readback and (not args.startup_text or
+                              not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", args.startup_readback)):
+    parser.error("--startup-readback requires --startup-text and a plain filename")
 if args.startup_input and not (args.startup_exe and args.observe_startup):
     parser.error("--startup-input requires a guest startup observation")
 if args.startup_arg and (not args.startup_exe or args.expect_import_refusal):
@@ -242,7 +247,7 @@ def main():
     windows = None
     expected = args.startup_text or "two database arguments required"
     if not guest_only:
-        windows = subprocess.run([executable, *windows_args], cwd=reference if args.compare else vendor,
+        windows = subprocess.run([executable, *windows_args], cwd=reference if args.compare or args.startup_readback else vendor,
                                  capture_output=True, text=True, timeout=15)
         if args.compare:
             reference_data = (reference / "expected.changeset").read_bytes() if args.changeset else windows.stdout
@@ -571,6 +576,15 @@ def main():
                 result["passed"] = False
     elif args.observe_window_class:
         result["captures"] = captures
+    if args.startup_readback and result["passed"]:
+        expected_file = (reference / args.startup_readback).read_bytes()
+        actual_file = ui.s.s.document(disk, "/Users/Owner/Documents/" + args.startup_readback)
+        result["startup_readback"] = dict(
+            filename=args.startup_readback, bytes=len(actual_file),
+            windows_sha256=hashlib.sha256(expected_file).hexdigest(),
+            guest_sha256=hashlib.sha256(actual_file).hexdigest(),
+            matched=actual_file == expected_file)
+        result["passed"] = result["startup_readback"]["matched"]
     if args.startup_exe and not guest_only:
         result["matched_startup_result"] = result.pop("matched_missing_arguments")
     data = json.dumps(result, indent=2)
