@@ -4683,3 +4683,24 @@ stage13wide with the full 3f06800c commit. The harness returns 1 for
 the mismatch with the e53ea051 manifest and the prior Bubbles report
 retains its SHA-256. This checks the wrong-source refusal even where
 the old manifest, ISO and compact report agree with each other.
+
+### Round 183 final guest results
+
+The new compact ISO matches source 3f06800c and build
+8492f20274957c020d469c4bd7b1dfab. It installs and starts twice
+without installer media. The originally refused wide-format fixture
+now runs byte-identically at its original fixed address and returns
+zero with the same marker as Windows. The separate VM fixture also
+returns zero. The guest refuses the overlapping reservation with
+error 487, then reserves 384 MiB, commits and accesses the first and
+last pages, and releases the region.
+
+Classification: genuine bounded fixed-image mapping and real
+reserve/commit/release with resident writes at the tested edges.
+All five scoped controls completed, including the stale-source
+negative control. These results cover the standard base and two
+fixtures. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
+
+[Compact installation and boot](../../evidence/audit/stage13fixedpe-current-compact.json)
+[Previously refused PE at its original fixed address](../../evidence/audit/stage13fixedpe-default-address.json)
+[Fixed image and 384 MiB reservation](../../evidence/audit/stage13fixedpe-large-vm.json)
