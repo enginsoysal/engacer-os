@@ -24,8 +24,13 @@ static DWORD pixel(const D3DLOCKED_RECT *rect, unsigned x, unsigned y)
 
 void entry(void)
 {
+#ifdef D3D9_VISIBLE_PROBE
+    HWND window = CreateWindowExW(0, L"STATIC", L"D3D9 readback fixture", WS_POPUP | WS_VISIBLE,
+                                  200, 190, 160, 160, 0, 0, GetModuleHandleW(0), 0);
+#else
     HWND window = CreateWindowExW(0, L"STATIC", L"D3D9 readback fixture", WS_POPUP,
                                   0, 0, 64, 64, 0, 0, GetModuleHandleW(0), 0);
+#endif
     check(window != 0, 40);
     IDirect3D9 *api = Direct3DCreate9(D3D_SDK_VERSION);
     check(api != 0, 41);
@@ -81,6 +86,14 @@ void entry(void)
 #endif
         check(IDirect3DSurface9_UnlockRect(readback) == D3D_OK, 56);
         check(IDirect3DDevice9_Present(device, 0, 0, 0, 0) == D3D_OK, 57);
+#ifdef D3D9_VISIBLE_PROBE
+        static const char presented[][20]={"M14_D3D9_FRAME_ONE\n","M14_D3D9_FRAME_TWO\n"};
+        DWORD written = 0;
+        check(WriteFile(GetStdHandle(STD_ERROR_HANDLE), presented[frame],
+                        sizeof(presented[frame]) - 1, &written, 0) &&
+              written == sizeof(presented[frame]) - 1, 83);
+        Sleep(1200);
+#endif
     }
 
     IDirect3DSurface9_Release(readback);

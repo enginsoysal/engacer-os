@@ -4945,3 +4945,30 @@ Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 [Compact installation](../../evidence/audit/stage13d3dui-compact.json)
 [Exact-byte Direct3D result](../../evidence/audit/stage13d3dui-probe.json)
 [Windows run-once reference](../../evidence/audit/windows-init-once-reference.json)
+
+### Round 191 - visible Direct3D 9 software composition
+
+Rebuild the round 188 PE fixture with -DD3D9_VISIBLE_PROBE. Launch it
+with the startup harness on stage13d3dui pinned to the full 3d012f5e
+commit. Pass --startup-text M14_D3D9_PIXELS_PASS and two --capture-text
+arguments, M14_D3D9_FRAME_ONE and M14_D3D9_FRAME_TWO. The comparison
+runs the same visible fixture on Windows and Engacer. The observer
+captures QEMU displays after each completed Present.
+
+Run windows_d3d9_present_verify.py under optimized Python with the
+saved startup report and the independent Windows D3D9_DUMP_PIXELS
+executable from round 188. Both 64 by 64 screen regions are visible
+at x=201, y=230. All 8192 screen RGB pixels match the corresponding
+Windows readback pixels. In a separate capture copy, replace pixel
+(213,242) with the background and refresh its recorded hash. The
+comparison exits 1 on pixel content despite the matching digest.
+
+Classification: genuine visible software rendering for the tested
+D3D9 profile. Three scoped controls completed, including the capture
+mutation. This does not establish hardware or original-app rendering.
+Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
+
+[Presented-frame startup report](../../evidence/audit/stage13d3dui-visible-startup.json)
+[Pixel comparison](../../evidence/audit/stage13d3dui-screen-pixels.json)
+[Frame one](../../evidence/audit/windows-d3d9-visible-probe-captures/frame-1.png)
+[Frame two](../../evidence/audit/windows-d3d9-visible-probe-captures/frame-2.png)

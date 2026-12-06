@@ -1,0 +1,25 @@
+{
+  "build_id": "32e840ef2ce4c6701defc5c5a1a250ef",
+  "source_commit": "3d012f5ea297c2432e802bdacd887f427ed9e5fb",
+  "iso_sha256": "32d546b75c658c38c74e3b6b50eec786b5b380d56a586d4602cedeec1266bf01",
+  "captures": [
+    {
+      "screen_origin": [
+        201,
+        230
+      ],
+      "matching_pixels": 4096,
+      "capture_sha256": "63f4fb272fa09bb49391885214625d6a04cb5074c27eecde2f164fbe1b1c83a8"
+    },
+    {
+      "screen_origin": [
+        201,
+        230
+      ],
+      "matching_pixels": 4096,
+      "capture_sha256": "73e1e8fe47bf3bf9a75d658a0f50d61f7316711f2fd6348ae33a058f8c88d5d3"
+    }
+  ],
+  "windows_readback_sha256": "7a0144f11c3c735fcde7e23d8b78f98fcafddef7dec556b7f61196fd0b1e6a0f",
+  "passed": true
+}

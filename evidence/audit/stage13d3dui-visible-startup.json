@@ -1,0 +1,39 @@
+{
+  "build_id": "32e840ef2ce4c6701defc5c5a1a250ef",
+  "source_commit": "3d012f5ea297c2432e802bdacd887f427ed9e5fb",
+  "iso_sha256": "32d546b75c658c38c74e3b6b50eec786b5b380d56a586d4602cedeec1266bf01",
+  "executable": "windows-d3d9-visible-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "f8271731f2ef3b78f91cb08282d682b47159acf572d4c0f089c43bf25cdf8bf5",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 4096,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_D3D9_FRAME_ONE\nM14_D3D9_FRAME_TWO\nM14_D3D9_PIXELS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-visible-probe.exe bytes=16384 source-fnv32=3756038423\nRunning the original Windows executable in a protected process.\n\nM14_D3D9_FRAME_ONE\nM14_D3D9_FRAME_TWO\nM14_D3D9_PIXELS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "captures": [
+    {
+      "text": "M14_D3D9_FRAME_ONE",
+      "file": "windows-d3d9-visible-probe-captures/frame-1.png",
+      "sha256": "63f4fb272fa09bb49391885214625d6a04cb5074c27eecde2f164fbe1b1c83a8"
+    },
+    {
+      "text": "M14_D3D9_FRAME_TWO",
+      "file": "windows-d3d9-visible-probe-captures/frame-2.png",
+      "sha256": "73e1e8fe47bf3bf9a75d658a0f50d61f7316711f2fd6348ae33a058f8c88d5d3"
+    }
+  ],
+  "matched_startup_result": true
+}

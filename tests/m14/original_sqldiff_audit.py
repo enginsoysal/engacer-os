@@ -35,6 +35,8 @@ parser.add_argument("--expect-import-refusal", action="store_true",
                     help="Verify guest import rejection without running the binary on Windows")
 parser.add_argument("--observe-startup", action="store_true",
                     help="Record a bounded guest startup observation without grading application success")
+parser.add_argument("--capture-text", action="append", default=[],
+                    help="Capture a guest screenshot when application output contains this text")
 args = parser.parse_args()
 if not re.fullmatch(r"stage13[a-z0-9]*", args.revision):
     parser.error("--revision must be a lowercase stage13 build revision")
@@ -50,6 +52,8 @@ if args.startup_exit is not None and not (
     parser.error("--startup-exit requires a startup comparison and an exit code from 0 to 255")
 if args.startup_dialog_button and not (args.startup_exe and args.startup_text):
     parser.error("--startup-dialog-button requires a Windows and guest startup comparison")
+if args.capture_text and (not args.startup_exe or args.expect_import_refusal):
+    parser.error("--capture-text requires application startup observation or comparison")
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
     parser.error("--console-handles requires --compare and excludes other controls")
 if args.changeset and (not args.compare or args.io_control):
@@ -254,6 +258,11 @@ def main():
             from original_window_trace4 import views
             scale = c.flag(guest, "scale73") / 2
         observed_windows = {}
+        captures = []
+        if args.capture_text:
+            output_address = ui.symbol("info8", installed=True)[0] + 496
+            capture_dir = stage / f"{args.startup_exe.stem}-captures"
+            capture_dir.mkdir(exist_ok=True)
         if args.observe_startup:
             from original_window_trace4 import views
             existing_windows = {window["handle"] for window in views(guest)}
@@ -263,6 +272,15 @@ def main():
         finished = False
         while time.monotonic() < deadline:
             log = guest.log()[marker:]
+            if len(captures) < len(args.capture_text):
+                capture_marker = args.capture_text[len(captures)]
+                text = ui.memory(guest, output_address, 16384).split(b"\0", 1)[0].decode(errors="replace")
+                if capture_marker in text:
+                    name = f"frame-{len(captures)+1}"
+                    ui.raw_shot(guest, capture_dir, name, True)
+                    png = capture_dir / f"{name}.png"
+                    captures.append({"text": capture_marker, "file": png.relative_to(stage).as_posix(),
+                                     "sha256": hashlib.sha256(png.read_bytes()).hexdigest()})
             if args.observe_startup:
                 for window in views(guest):
                     if window["handle"] not in existing_windows and window["visible"]:
@@ -411,6 +429,12 @@ def main():
     if args.startup_dialog_button:
         result["dialog_actions"] = dialog_actions
         result["passed"] = result["passed"] and len(dialog_actions) == len(args.startup_dialog_button)
+    if args.capture_text:
+        result["captures"] = captures
+        if len(captures) != len(args.capture_text):
+            result["capture_incomplete"] = True
+            if not args.observe_startup:
+                result["passed"] = False
     if args.startup_exe and not guest_only:
         result["matched_startup_result"] = result.pop("matched_missing_arguments")
     data = json.dumps(result, indent=2)
