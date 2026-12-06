@@ -4571,3 +4571,25 @@ Engacer formatting result is claimed. Whole-audit signoff remains
 0 of 8 areas and M14.13 remains open.
 
 [Windows runtime reference](../../evidence/audit/windows-wide-format-reference.json)
+
+### Round 181 - integer and text formatter core with host comparison
+
+Compile tests/m14/windows_wide_format_host.c with clang
+--target=x86_64-pc-windows-msvc -O2 -ffreestanding -fno-stack-protector.
+Link the object with lld-link /dll /noentry /nodefaultlib and pass the
+DLL to windows_wide_format_reference.py --integer-text-library under
+optimized Python. The host adapter compiles the Engacer C source
+directly. Its integer and text paths match the MSVCRT return value and
+all UTF-16 output and guard bytes on 34 of the 34 relevant cases.
+The floating-point reference case is outside this host comparison.
+
+In a temporary copy, change the final success boundary from
+sink.count<=capacity to sink.count<capacity and rebuild the adapter.
+The same comparison exits 1 on abc at capacity three. Windows returns
+3, and the mutated adapter returns -1 with otherwise identical bytes.
+
+Classification: genuine, partial formatter core exercised on the
+Windows host. The PE export remains unbound while the floating-point
+and remaining locale and format semantics are incomplete. Both scoped
+host controls completed. No native Engacer execution is claimed.
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
