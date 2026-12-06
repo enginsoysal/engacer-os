@@ -83,7 +83,12 @@ void entry(void)
           device_caps.AdapterOrdinal == caps.AdapterOrdinal &&
           device_caps.NumSimultaneousRTs == caps.NumSimultaneousRTs, 63);
     check(IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE) == D3D_OK, 43);
+#ifdef D3D9_TRANSFORM_PROBE
+    check(IDirect3DDevice9_SetRenderState(device, D3DRS_LIGHTING, FALSE) == D3D_OK, 75);
+    check(IDirect3DDevice9_SetFVF(device, D3DFVF_XYZ | D3DFVF_DIFFUSE) == D3D_OK, 44);
+#else
     check(IDirect3DDevice9_SetFVF(device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE) == D3D_OK, 44);
+#endif
     IDirect3DSurface9 *target = 0, *readback = 0, *wrong_size = 0;
     check(IDirect3DDevice9_GetRenderTarget(device, 0, &target) == D3D_OK, 45);
     check(IDirect3DDevice9_CreateOffscreenPlainSurface(device, params.BackBufferWidth,
@@ -95,14 +100,29 @@ void entry(void)
     IDirect3DSurface9_Release(wrong_size);
 
     for (unsigned frame = 0; frame < 2; ++frame) {
-        float offset = frame ? 24.0f : 0.0f;
         DWORD background = frame ? 0x00e71c29 : 0x001497ad;
         DWORD foreground = frame ? 0x006be8f9 : 0x00e49b23;
+#ifdef D3D9_TRANSFORM_PROBE
+        typedef struct { float x, y, z; DWORD color; } model_vertex;
+        model_vertex vertices[] = {
+            { -0.8125f, 0.8125f, 0.5f, 0xff000000 | foreground },
+            { -0.0625f, 0.8125f, 0.5f, 0xff000000 | foreground },
+            { -0.8125f, 0.0625f, 0.5f, 0xff000000 | foreground },
+        };
+        D3DMATRIX view = {0}, read_view;
+        view._11 = view._22 = view._33 = view._44 = 1.0f;
+        view._41 = frame ? 0.75f : 0.0f;
+        check(IDirect3DDevice9_SetTransform(device, D3DTS_VIEW, &view) == D3D_OK, 76);
+        check(IDirect3DDevice9_GetTransform(device, D3DTS_VIEW, &read_view) == D3D_OK &&
+              read_view._41 == view._41, 77);
+#else
+        float offset = frame ? 24.0f : 0.0f;
         screen_vertex vertices[] = {
             { 6.0f + offset, 6.0f, 0.5f, 1.0f, 0xff000000 | foreground },
             { 30.0f + offset, 6.0f, 0.5f, 1.0f, 0xff000000 | foreground },
             { 6.0f + offset, 30.0f, 0.5f, 1.0f, 0xff000000 | foreground },
         };
+#endif
         DWORD clear = D3DCLEAR_TARGET;
 #ifdef D3D9_DEPTH_PROBE
         clear |= D3DCLEAR_ZBUFFER;

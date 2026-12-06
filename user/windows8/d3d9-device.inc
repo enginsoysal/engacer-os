@@ -30,6 +30,8 @@ struct d3d9_device {
  unsigned in_scene,cull,fvf,flags,fullscreen;
  uint16_t *depth;
  unsigned depth_enabled,depth_write,depth_compare;
+ unsigned lighting;
+ uint32_t transforms[3][16];
  d3d9_surface target;
 };
 typedef struct {
@@ -218,6 +220,9 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  if(!d3d9_surface_init(&device->target,device,width,height,format,0)){free8(device);return D3D9_NO_MEMORY;}
  device->api=api;device->window=window;device->focus=focus;device->flags=flags;
  device->thread=tid142();device->cull=3;
+ device->lighting=1;
+ for(unsigned stage=0;stage<3;++stage)
+  for(unsigned i=0;i<4;++i)device->transforms[stage][5*i]=0x3f800000u;
  if(parameters->depth){
   device->depth=calloc8((size_t)width*height,sizeof(*device->depth));
   if(!device->depth){free8(device->target.pixels);free8(device);return D3D9_NO_MEMORY;}
@@ -372,7 +377,7 @@ static int MS d3d9_scene_end(d3d9_device *device)
 }
 static int MS d3d9_set_fvf(d3d9_device *device,unsigned fvf)
 {
- if(!d3d9_same_thread(device)||fvf!=0x44u)return D3D9_INVALID;
+ if(!d3d9_same_thread(device)||(fvf!=0x44u&&fvf!=0x42u))return D3D9_INVALID;
  device->fvf=fvf;
  return 0;
 }
@@ -390,6 +395,7 @@ static int MS d3d9_set_state(d3d9_device *device,unsigned state,unsigned value)
  case 14:if(value>1)return D3D9_INVALID;device->depth_write=value;break;
  case 22:if(value<1||value>3)return D3D9_INVALID;device->cull=value;break;
  case 23:if(value<1||value>8)return D3D9_INVALID;device->depth_compare=value;break;
+ case 137:if(value>1)return D3D9_INVALID;device->lighting=value;break;
  default:return D3D9_INVALID;
  }
  return 0;
@@ -402,6 +408,7 @@ static int MS d3d9_get_state(d3d9_device *device,unsigned state,unsigned *value)
  case 14:*value=device->depth_write;break;
  case 22:*value=device->cull;break;
  case 23:*value=device->depth_compare;break;
+ case 137:*value=device->lighting;break;
  default:return D3D9_INVALID;
  }
  return 0;
@@ -435,13 +442,22 @@ static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *r
  return 0;
 }
 
+#include "d3d9-transform.inc"
+
 static int MS d3d9_draw_up(d3d9_device *device,unsigned primitive,unsigned count,
                             const uint8_t *stream,unsigned stride)
 {
- if(!d3d9_same_thread(device)||!device->in_scene||device->fvf!=0x44u||
-    primitive!=4||count>D3D9_MAX_PRIMITIVES||stride<20||stride>2048||!stream)return D3D9_INVALID;
+ unsigned xyz=device->fvf==0x42u,vertex_bytes=xyz?16:20;
+ if(!d3d9_same_thread(device)||!device->in_scene||
+    (xyz?device->lighting:device->fvf!=0x44u)||
+    primitive!=4||count>D3D9_MAX_PRIMITIVES||stride<vertex_bytes||stride>2048||!stream)return D3D9_INVALID;
  if(!count)return 0;
- if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,((uint64_t)count*3-1)*stride+20,1,0,0))return D3D9_INVALID;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,((uint64_t)count*3-1)*stride+vertex_bytes,1,0,0))return D3D9_INVALID;
+ if(xyz){
+  for(unsigned i=0;i<count;++i,stream+=3*stride)
+   if(!d3d9_draw_xyz(device,stream,stride))return D3D9_INVALID;
+  return 0;
+ }
  d3d9_surface *target=&device->target;
  for(unsigned i=0;i<count;++i){
   d3d9_screen_vertex vertices[3];
@@ -576,7 +592,8 @@ static const void *const d3d9_device_methods[119]={
  [11]=d3d9_unsupported_void,[12]=d3d9_no_memory_query,[15]=d3d9_one_chain,
  [17]=d3d9_present,[18]=d3d9_get_backbuffer,[21]=d3d9_unsupported_void,[22]=d3d9_unsupported_void,
  [32]=d3d9_read_target,[36]=d3d9_create_offscreen,[38]=d3d9_get_target,
- [41]=d3d9_scene_begin,[42]=d3d9_scene_end,[43]=d3d9_clear,[57]=d3d9_set_state,
+ [41]=d3d9_scene_begin,[42]=d3d9_scene_end,[43]=d3d9_clear,[44]=d3d9_set_transform,
+ [45]=d3d9_get_transform,[57]=d3d9_set_state,
  [58]=d3d9_get_state,[78]=d3d9_software_vertex_processing,[80]=d3d9_no_npatch,
  [83]=d3d9_draw_up,[89]=d3d9_set_fvf,[90]=d3d9_get_fvf
 };
