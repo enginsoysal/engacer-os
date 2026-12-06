@@ -6628,3 +6628,13 @@ still pass the exact same executable and stopped-disk comparison.
 Full audit signoff remains 0 of 8 areas.
 
 [Prior-image negative control](../../evidence/audit/stage13apiset/original-windows-crt-mode-observation.json)
+
+The clean stage13crtmode ISO from 46ca19fd installed in QEMU and
+started twice with no installer medium. The same probe exited zero
+on Windows and Engacer. An independent comparison after guest shutdown
+read all 19 bytes from the installed disk and matched the Windows file.
+This qualifies ANSI mode switching on owned descriptors and return
+values on stdout. Stdout bytes themselves were not compared.
+
+[Clean QEMU installation and boots](../../evidence/audit/stage13crtmode/qemu-compact.json)
+[Windows comparison and disk readback](../../evidence/audit/stage13crtmode/original-windows-crt-mode-startup.json)
