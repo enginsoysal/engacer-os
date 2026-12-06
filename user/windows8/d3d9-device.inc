@@ -33,6 +33,8 @@ struct d3d9_device {
  uint16_t *depth;
  unsigned depth_enabled,depth_write,depth_compare;
  unsigned lighting;
+ d3d9_texture *bound_texture;
+ unsigned sampler[14],texture_stage[7];
  uint32_t transforms[3][16];
  d3d9_surface target;
 };
@@ -69,7 +71,11 @@ _Static_assert(sizeof(d3d9_caps)==304 && offsetof(d3d9_caps,simultaneous_targets
 
 static const void *const d3d9_api_methods[17],*const d3d9_device_methods[119],
                   *const d3d9_surface_methods[17],*const d3d9_texture_methods[22];
-static void d3d9_texture_destroy(d3d9_texture *texture);
+static unsigned d3d9_texture_release(d3d9_texture *);
+static unsigned d3d9_texture_addref(d3d9_texture *);
+static void d3d9_texture_unbind(d3d9_device *);
+static __attribute__((target("sse2"))) int d3d9_draw_textured(d3d9_device *,
+                                          d3d9_screen_vertex *,const uint32_t [3][7]);
 static int MS d3d9_texture_lock(d3d9_texture *,unsigned,d3d9_locked *,const win_rect144 *,unsigned);
 static int MS d3d9_texture_unlock(d3d9_texture *,unsigned);
 static const uint8_t d3d9_iunknown[16]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
@@ -95,20 +101,23 @@ static int MS d3d9_unsupported(void){
  d3d9_diagnostic("interface method",(uintptr_t)__builtin_return_address(0));
  return D3D9_UNAVAILABLE;
 }
-static unsigned MS d3d9_addref(d3d9_object *object){return __atomic_add_fetch(&object->refs,1,__ATOMIC_RELAXED);}
+static unsigned MS d3d9_addref(d3d9_object *object){
+ if(object->vtable==d3d9_texture_methods)return d3d9_texture_addref((d3d9_texture *)object);
+ return __atomic_add_fetch(&object->refs,1,__ATOMIC_RELAXED);
+}
 static unsigned MS d3d9_release(d3d9_object *object)
 {
+ if(object->vtable==d3d9_texture_methods)return d3d9_texture_release((d3d9_texture *)object);
  unsigned refs=__atomic_sub_fetch(&object->refs,1,__ATOMIC_ACQ_REL);
  if(refs)return refs;
  if(object->vtable==d3d9_device_methods){
   d3d9_device *device=(d3d9_device *)object;
+  d3d9_texture_unbind(device);
   if(device->fullscreen)
    ui_call144(WUI_PRESENT_GL1413,device->window,0,WUI_FULLSCREEN_RELEASE1413);
   free8(device->depth);
   free8(device->target.pixels);
   d3d9_release(device->api);
- }else if(object->vtable==d3d9_texture_methods){
-  d3d9_texture_destroy((d3d9_texture *)object);
  }else if(object->vtable==d3d9_surface_methods){
   d3d9_surface *surface=(d3d9_surface *)object;
   d3d9_device *device=surface->device;
@@ -239,6 +248,11 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  device->api=api;device->window=window;device->focus=focus;device->flags=flags;
  device->thread=tid142();device->cull=3;
  device->lighting=1;
+ device->sampler[1]=device->sampler[2]=device->sampler[5]=device->sampler[6]=1;
+ device->texture_stage[1]=4;
+ device->texture_stage[2]=device->texture_stage[5]=2;
+ device->texture_stage[3]=device->texture_stage[6]=1;
+ device->texture_stage[4]=2;
  for(unsigned stage=0;stage<3;++stage)
   for(unsigned i=0;i<4;++i)device->transforms[stage][5*i]=0x3f800000u;
  if(parameters->depth){
@@ -395,7 +409,7 @@ static int MS d3d9_scene_end(d3d9_device *device)
 }
 static int MS d3d9_set_fvf(d3d9_device *device,unsigned fvf)
 {
- if(!d3d9_same_thread(device)||(fvf!=0x44u&&fvf!=0x42u))return D3D9_INVALID;
+ if(!d3d9_same_thread(device)||(fvf!=0x44u&&fvf!=0x42u&&fvf!=0x144u))return D3D9_INVALID;
  device->fvf=fvf;
  return 0;
 }
@@ -466,9 +480,10 @@ static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *r
 static int MS __attribute__((target("sse2"))) d3d9_draw_up(d3d9_device *device,unsigned primitive,unsigned count,
                             const uint8_t *stream,unsigned stride)
 {
- unsigned xyz=device->fvf==0x42u,vertex_bytes=xyz?16:20;
+ unsigned xyz=device->fvf==0x42u,textured=device->fvf==0x144u;
+ unsigned vertex_bytes=xyz?16:textured?28:20;
  if(!d3d9_same_thread(device)||!device->in_scene||
-    (xyz?device->lighting:device->fvf!=0x44u)||
+    (xyz?device->lighting:(!textured&&device->fvf!=0x44u))||
     primitive!=4||count>D3D9_MAX_PRIMITIVES||stride<vertex_bytes||stride>2048||!stream)return D3D9_INVALID;
  if(!count)return 0;
  if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,((uint64_t)count*3-1)*stride+vertex_bytes,1,0,0))return D3D9_INVALID;
@@ -479,20 +494,25 @@ static int MS __attribute__((target("sse2"))) d3d9_draw_up(d3d9_device *device,u
  }
  d3d9_surface *target=&device->target;
  for(unsigned i=0;i<count;++i){
-  d3d9_screen_vertex vertices[3];
+  d3d9_screen_vertex vertices[3]={0};
+  uint32_t input[3][7];
   for(unsigned j=0;j<3;++j,stream+=stride){
-   uint32_t words[5];
-   memcpy(words,stream,sizeof(words));
+   uint32_t *words=input[j];
+   memcpy(words,stream,vertex_bytes);
    if(!d3d9_screen_coord(words[0],&vertices[j].x)||
       !d3d9_screen_coord(words[1],&vertices[j].y)||
       !d3d9_depth_value(words[2],&vertices[j].depth)||
       (words[3]&0x80000000u)||!words[3]||words[3]>=0x7f800000u)return D3D9_INVALID;
    vertices[j].color=words[4]|(target->format==D3D9_XRGB?0xff000000u:0);
   }
+  if(textured&&device->bound_texture&&device->texture_stage[1]!=1){
+   if(!d3d9_draw_textured(device,vertices,input))return D3D9_INVALID;
+   continue;
+  }
   if(!d3d9_triangle(target->pixels,target->width,target->height,
                     vertices[0],vertices[1],vertices[2],device->cull,
                     device->depth_enabled?device->depth:0,
-                    device->depth_compare,device->depth_write))return D3D9_INVALID;
+                    device->depth_compare,device->depth_write,0,0))return D3D9_INVALID;
  }
  return 0;
 }
@@ -605,6 +625,7 @@ static NORETURN void MS d3d9_unsupported_void(void){fail8("The Direct3D 9 method
 static float MS __attribute__((target("sse2"))) d3d9_no_npatch(d3d9_device *device){(void)device;return 0.0f;}
 
 #include "d3d9-texture.inc"
+#include "d3d9-sampler.inc"
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winitializer-overrides"
@@ -626,7 +647,9 @@ static const void *const d3d9_device_methods[119]={
  [32]=d3d9_read_target,[36]=d3d9_create_offscreen,[38]=d3d9_get_target,
  [41]=d3d9_scene_begin,[42]=d3d9_scene_end,[43]=d3d9_clear,[44]=d3d9_set_transform,
  [45]=d3d9_get_transform,[57]=d3d9_set_state,
- [58]=d3d9_get_state,[78]=d3d9_software_vertex_processing,[80]=d3d9_no_npatch,
+ [58]=d3d9_get_state,[64]=d3d9_get_texture,[65]=d3d9_set_texture,
+ [66]=d3d9_get_stage,[67]=d3d9_set_stage,[68]=d3d9_get_sampler,[69]=d3d9_set_sampler,
+ [78]=d3d9_software_vertex_processing,[80]=d3d9_no_npatch,
  [83]=d3d9_draw_up,[89]=d3d9_set_fvf,[90]=d3d9_get_fvf
 };
 static const void *const d3d9_surface_methods[17]={

@@ -131,6 +131,6 @@ static __attribute__((target("sse2"))) int d3d9_draw_xyz(d3d9_device *device,
   if(!d3d9_triangle(target->pixels,target->width,target->height,
                     screen[0],screen[i-1],screen[i],device->cull,
                     device->depth_enabled?device->depth:0,
-                    device->depth_compare,device->depth_write))return 0;
+                    device->depth_compare,device->depth_write,0,0))return 0;
  return 1;
 }

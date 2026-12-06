@@ -12,15 +12,50 @@ struct d3d9_texture {
  d3d9_object object;
  d3d9_device *device;
  uint32_t *pixels;
- unsigned format,pool,usage,levels,filter;
+ unsigned format,pool,usage,levels,filter,bound;
  d3d9_mip_level mip[D3D9_MAX_MIP_LEVELS];
  d3d9_surface surface[D3D9_MAX_MIP_LEVELS];
 };
 
-static void d3d9_texture_destroy(d3d9_texture *texture)
+static lock142 d3d9_texture_refs;
+
+static void d3d9_texture_free(d3d9_texture *texture)
 {
  free8(texture->pixels);
- d3d9_release(&texture->device->object);
+ free8(texture);
+}
+
+/* Bound textures stay allocated. Only external references keep the device alive. */
+static unsigned d3d9_texture_addref(d3d9_texture *texture)
+{
+ lock_enter142(&d3d9_texture_refs);
+ unsigned refs=++texture->object.refs;
+ if(refs==1)d3d9_addref(&texture->device->object);
+ unsigned visible=refs+texture->bound;
+ lock_leave142(&d3d9_texture_refs);
+ return visible;
+}
+
+static unsigned d3d9_texture_release(d3d9_texture *texture)
+{
+ lock_enter142(&d3d9_texture_refs);
+ d3d9_device *device=texture->device;
+ unsigned refs=--texture->object.refs,visible=refs+texture->bound;
+ lock_leave142(&d3d9_texture_refs);
+ if(!visible)d3d9_texture_free(texture);
+ if(!refs)d3d9_release(&device->object);
+ return visible;
+}
+
+static void d3d9_texture_unbind(d3d9_device *device)
+{
+ lock_enter142(&d3d9_texture_refs);
+ d3d9_texture *old=device->bound_texture;
+ device->bound_texture=0;
+ unsigned destroy=0;
+ if(old){old->bound=0;destroy=!old->object.refs;}
+ lock_leave142(&d3d9_texture_refs);
+ if(destroy)d3d9_texture_free(old);
 }
 
 static int MS d3d9_create_texture(d3d9_device *device,unsigned width,unsigned height,

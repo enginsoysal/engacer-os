@@ -25,7 +25,7 @@ static DWORD pixel(const D3DLOCKED_RECT *rect, unsigned x, unsigned y)
 }
 
 #ifdef D3D9_TEXTURE_PROBE
-static void check_texture_upload(IDirect3DDevice9 *device)
+static IDirect3DTexture9 *check_texture_upload(IDirect3DDevice9 *device)
 {
     IDirect3DTexture9 *staging = 0, *destination = 0;
     check(IDirect3DDevice9_CreateTexture(device, 8, 4, 1, 0, D3DFMT_A8R8G8B8,
@@ -49,7 +49,13 @@ static void check_texture_upload(IDirect3DDevice9 *device)
 #endif
     for (unsigned y = 0; y < 4; ++y) {
         DWORD *row = (DWORD *)((BYTE *)lock.pBits + y * lock.Pitch);
-        for (unsigned x = 0; x < 8; ++x) row[x] = 0xff000000u | ((x + 8 * y) * 0x010203u);
+        for (unsigned x = 0; x < 8; ++x) {
+#ifdef D3D9_TEXTURE_SAMPLE_PROBE
+            row[x] = 0xff000000u | ((x + 8 * y) * 0x040608u);
+#else
+            row[x] = 0xff000000u | ((x + 8 * y) * 0x010203u);
+#endif
+        }
     }
 #ifdef D3D9_TEXTURE_SURFACE_PROBE
     check(IDirect3DSurface9_UnlockRect(source_surface) == D3D_OK, 94);
@@ -72,7 +78,7 @@ static void check_texture_upload(IDirect3DDevice9 *device)
 #endif
     check(IDirect3DTexture9_GetAutoGenFilterType(destination) == D3DTEXF_LINEAR, 96);
     IDirect3DTexture9_GenerateMipSubLevels(destination);
-    IDirect3DTexture9_Release(destination);
+    return destination;
 }
 #endif
 
@@ -135,12 +141,23 @@ void entry(void)
           device_caps.AdapterOrdinal == caps.AdapterOrdinal &&
           device_caps.NumSimultaneousRTs == caps.NumSimultaneousRTs, 63);
 #ifdef D3D9_TEXTURE_PROBE
-    check_texture_upload(device);
+    IDirect3DTexture9 *uploaded = check_texture_upload(device);
+#ifdef D3D9_TEXTURE_SAMPLE_PROBE
+    check(IDirect3DDevice9_SetTexture(device, 0, (IDirect3DBaseTexture9 *)uploaded) == D3D_OK, 103);
+    check(IDirect3DDevice9_SetTextureStageState(device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1)
+           == D3D_OK, 104);
+    check(IDirect3DDevice9_SetSamplerState(device, 0, D3DSAMP_MIPFILTER, D3DTEXF_POINT)
+           == D3D_OK, 105);
+#endif
+    IDirect3DTexture9_Release(uploaded);
 #endif
     check(IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE) == D3D_OK, 43);
 #ifdef D3D9_TRANSFORM_PROBE
     check(IDirect3DDevice9_SetRenderState(device, D3DRS_LIGHTING, FALSE) == D3D_OK, 75);
     check(IDirect3DDevice9_SetFVF(device, D3DFVF_XYZ | D3DFVF_DIFFUSE) == D3D_OK, 44);
+#elif defined(D3D9_TEXTURE_SAMPLE_PROBE)
+    check(IDirect3DDevice9_SetFVF(device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1)
+          == D3D_OK, 44);
 #else
     check(IDirect3DDevice9_SetFVF(device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE) == D3D_OK, 44);
 #endif
@@ -170,6 +187,17 @@ void entry(void)
         check(IDirect3DDevice9_SetTransform(device, D3DTS_VIEW, &view) == D3D_OK, 76);
         check(IDirect3DDevice9_GetTransform(device, D3DTS_VIEW, &read_view) == D3D_OK &&
               read_view._41 == view._41, 77);
+#elif defined(D3D9_TEXTURE_SAMPLE_PROBE)
+        typedef struct { float x, y, z, rhw; DWORD color; float u,v; } textured_vertex;
+        float offset = frame ? 24.0f : 0.0f;
+        textured_vertex vertices[] = {
+            { 6.0f + offset, 6.0f, 0.5f, 1.0f, 0xffffffff, 0.0625f, 0.125f },
+            { 30.0f + offset, 6.0f, 0.5f, 1.0f, 0xffffffff, 0.0625f, 0.125f },
+            { 6.0f + offset, 30.0f, 0.5f, 1.0f, 0xffffffff, 0.0625f, 0.125f },
+        };
+        foreground = frame ? 0x00121b24 : 0;
+        check(IDirect3DDevice9_SetSamplerState(device, 0, D3DSAMP_MAXMIPLEVEL, frame)
+              == D3D_OK, 106);
 #else
         float offset = frame ? 24.0f : 0.0f;
         screen_vertex vertices[] = {
@@ -237,6 +265,9 @@ void entry(void)
 #endif
     IDirect3DSurface9_Release(readback);
     IDirect3DSurface9_Release(target);
+#ifdef D3D9_TEXTURE_SAMPLE_PROBE
+    check(IDirect3DDevice9_SetTexture(device, 0, 0) == D3D_OK, 107);
+#endif
     IDirect3DDevice9_Release(device);
 #ifdef D3D9_FULLSCREEN_PROBE
     static const char restored[] = "M14_D3D9_FULLSCREEN_RELEASED\n";
