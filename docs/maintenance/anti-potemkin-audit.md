@@ -4736,3 +4736,26 @@ Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
 [Windows positive and mutation](../../evidence/audit/windows-cxx-eh3-reference.json)
 [Exact-byte Engacer refusal](../../evidence/audit/stage13fixedpe-cxx-eh3-refusal.json)
+
+### Round 185 - compiler-produced EH3 metadata parser
+
+Compile windows_cxx_eh3_table_host.c freestanding with clang targeting
+x86_64-pc-windows-msvc at -O2 and link with lld-link /dll /noentry
+/nodefaultlib. Run py -3.10 -O tests/m14/windows_cxx_eh3_table_host.py
+with the round 184 PE and the linked host DLL. The adapter passes the
+real compiler-produced exception directory and mapped sections to
+cxx-eh3-table.h. The decoder recovers two try ranges and three catches
+in the main function and one cleanup callback in the throwing function.
+Each IP-to-state boundary returns the expected state on either side.
+
+Eight independent in-memory metadata changes are rejected, covering
+bad magic, unbounded state arrays, a cyclic cleanup state and
+out-of-image IP entries in both tables. The original signed-off
+Windows behavior and current guest refusal from round 184 are unchanged.
+
+Classification: genuine bounded EH3 metadata decoding, partial
+implementation of the overall C++ runtime. Both scoped parser controls
+completed. The PE export and native callback execution are still absent.
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Parser results](../../evidence/audit/windows-cxx-eh3-table-host.json)
