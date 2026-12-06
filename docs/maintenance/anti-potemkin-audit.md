@@ -6053,3 +6053,22 @@ The runtime and API translation units generated freestanding x64
 objects at -O2. No installed guest was rebuilt for this change in
 this round. Cursor visibility from round 231 remains open.
 Full audit signoff remains 0 of 8 areas.
+
+### Round 233 - Native negative control for the texture memory query
+
+The historical stage13d3dalpha installed guest mapped and executed
+a Windows SDK x64 probe using the public Direct3D device vtable.
+The probe exits 130 if its initial available texture memory is
+below 4 MiB or is not rounded to MiB. Otherwise it allocates a
+1024x1024 A8R8G8B8 system-memory texture, requires the estimate to
+fall by 4 MiB, releases the texture, and requires the original
+estimate to return. The historical guest exited 130 in CPL3 with
+no missing imports, as expected from the constant-zero handler.
+The guest-only observer itself returned 0 because it records
+observations; the authoritative process result is native_exit.
+
+A separate clean checkout of 3aa061c2 is building stage13texmem
+for the positive guest test. The negative control alone does not
+qualify the replacement. Full audit signoff remains 0 of 8 areas.
+
+[Historical guest negative control](../../evidence/audit/stage13d3dalpha/texture-memory-negative-control.json)
