@@ -289,6 +289,8 @@ def main():
             exercise(guest, desktop(guest), "app-b-reboot-", second)
 
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
+                  source_commit=manifest.get("source_commit"),
+                  executable_scope="Purpose-built AMD64 probe in a disposable installed app environment",
                   fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
                   control_chords=keys, retained_pages=retained_pages)
     if args.isolation:

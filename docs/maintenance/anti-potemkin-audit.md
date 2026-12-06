@@ -6785,3 +6785,20 @@ signoff remains 0 of 8 areas.
 
 [Native capture summary](../../evidence/audit/stage13crtmode/pointer-capture.json)
 [Native capture caller transcript](../../evidence/audit/stage13crtmode/pointer-capture-caller.txt)
+
+### Round 263 - Native input after USB mouse removal and reattachment
+
+On the exact stage13crtmode QEMU installation the optimized test
+with --isolation --hotplug --motion 17 -24 detached the USB mouse
+and added a replacement through QMP. The purpose-built AMD64 guest
+probe observed disconnection and reattachment, rejected the stale
+device handle, and received the new signed movement, mouse buttons,
+wheel and keyboard chords. There were zero retained app pages.
+Future input reports record the source commit and fixture scope
+to make the provenance clear even when read outside this audit.
+
+The run covers an emulated USB mouse and one app environment.
+Full audit signoff remains 0 of 8 areas.
+
+[USB hotplug summary](../../evidence/audit/stage13crtmode/keyboard-hotplug.json)
+[USB hotplug caller transcript](../../evidence/audit/stage13crtmode/keyboard-hotplug-caller.txt)
