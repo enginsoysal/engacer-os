@@ -1,0 +1,31 @@
+{
+  "build_id": "e9780c51c721fe4e834bb3d2e56336ae",
+  "source_commit": "c1b8477534bc5e2480c4efa2f2591c19f8e21831",
+  "iso_sha256": "231ed8331ad3ea6be95fd48bca8d44777c73230d5aa33f5fb19617a1a43550bc",
+  "executable": "windows-memory-pressure.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "3f3dbc72bb2b9525d48a1de145f1f3b7b6bd65a4dbeb156e50f71d47b49727ed",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 3072,
+  "pe_mapped_bytes": 12288,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-memory-pressure.exe bytes=12288 source-fnv32=3205592938\nRunning the original Windows executable in a protected process.\n\nVirtualAlloc failed: base=0 bytes=16777216 flags=12288 protect=4 error=8\n2\n70262784\n36610048\n70164480\nM14_MEMORY_PRESSURE_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "source_filename": "windows-memory-pressure.exe",
+  "passed": null,
+  "finished_during_observation": true,
+  "entry_dispatch_observed": true,
+  "unsupported_imports": [],
+  "observed_windows": []
+}

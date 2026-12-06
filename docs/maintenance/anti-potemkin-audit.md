@@ -6276,3 +6276,32 @@ and broader isolation profiles open. Full audit signoff remains
 [Isolation diagnostic](../../evidence/audit/stage13cursor/isolation-diagnostic.json)
 [Fault mutation](../../evidence/audit/stage13cursor/isolation-diagnostic-mutation.json)
 [Scheduler and thread teardown](../../evidence/audit/stage13cursor/thread-preemption.json)
+
+### Round 242 - Native Windows memory-pressure probe
+
+Build tests/m14/memory_pressure_native.c as a freestanding x64
+console PE with kernel32.lib and entry, then run it through
+original_sqldiff_audit.py --revision stage13cursor --startup-exe
+with --observe-startup on the pinned installed image. Require
+guest native_exit=0 and M14_MEMORY_PRESSURE_PASS.
+
+On the 128 MiB QEMU guest, two 16 MiB VirtualAlloc blocks were
+mapped and touched. The next allocation returned error 8 while
+36,610,048 bytes of guest physical memory were still free.
+The probe reread every written page, freed a block, verified
+double-free refusal, reallocated the same address, and observed
+a zero-initialized first byte on each reused page. The measured
+free bytes before, under load and after release were 70,262,784,
+36,610,048 and 70,164,480. Releasing both data blocks recovered
+all 8,192 data pages. The pre-allocation free-memory baseline
+still differed by 24 pages while the process was running.
+
+The source guards per-process owned pages in
+kernel/windows8/process.c:31,256 and rolls back partially mapped
+pages at lines 327-333. This result is consistent with that
+owned-page limit. It does not show global exhaustion or establish
+the cause or lifetime of the remaining 24 pages. Classification:
+genuine bounded allocation, refusal and reuse in this profile.
+Full audit signoff remains 0 of 8 areas.
+
+[Memory allocation and reuse guest receipt](../../evidence/audit/stage13cursor/memory-pressure.json)
