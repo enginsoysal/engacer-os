@@ -20,16 +20,20 @@ parser.add_argument("--compare", action="store_true", help="Run the original exe
 parser.add_argument("--capture-pipe", action="store_true", help="Capture the original child process output through an inherited pipe")
 parser.add_argument("--io-control", action="store_true")
 parser.add_argument("--changeset", action="store_true", help="Compare persistent changeset files rather than console text")
-parser.add_argument("--revision", choices=("stage13fmt", "stage13con", "stage13audit", "stage13pixfmt", "stage13fixedpe", "stage13ansipath"), default="stage13fmt")
+parser.add_argument("--revision", choices=("stage13fmt", "stage13con", "stage13audit", "stage13pixfmt", "stage13fixedpe", "stage13ansipath", "stage13gpuword"), default="stage13fmt")
 parser.add_argument("--console-handles", action="store_true")
 parser.add_argument("--sqlite-shell", action="store_true", help="Run the original sqlite3 shell and compare a read-only query")
 parser.add_argument("--sqlite-write", action="store_true", help="Commit and roll back transactions with the original SQLite shell")
 parser.add_argument("--seed", type=int, help="Reproduce a randomized database case; requires --compare")
 parser.add_argument("--startup-exe", type=Path, help="Compare an original executable with no arguments")
 parser.add_argument("--startup-text", help="Text expected in both startup results")
+parser.add_argument("--expect-import-refusal", action="store_true",
+                    help="Verify guest import rejection without running the binary on Windows")
 args = parser.parse_args()
-if args.startup_exe and (args.compare or not args.startup_text):
-    parser.error("--startup-exe requires --startup-text and excludes --compare")
+if args.expect_import_refusal and (not args.startup_exe or args.startup_text):
+    parser.error("--expect-import-refusal requires --startup-exe and excludes --startup-text")
+if args.startup_exe and (args.compare or not (args.startup_text or args.expect_import_refusal)):
+    parser.error("--startup-exe requires --startup-text or --expect-import-refusal and excludes --compare")
 if args.startup_text and not args.startup_exe:
     parser.error("--startup-text requires --startup-exe")
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
@@ -48,6 +52,8 @@ if args.sqlite_shell and (not args.compare or not args.capture_pipe or args.chan
 if args.sqlite_write and (not args.sqlite_shell or args.seed is None):
     parser.error("--sqlite-write requires --sqlite-shell and an explicit --seed")
 vendor_name = args.startup_exe.name if args.startup_exe else "sqlite3.exe" if args.sqlite_shell else "sqldiff.exe"
+if args.expect_import_refusal:
+    vendor_name = args.startup_exe.with_suffix(".exe").name
 revision = args.revision
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
                              ("m14stage7", "m14" + revision)))
@@ -159,15 +165,17 @@ def main():
                         "BEGIN; UPDATE sample SET value=value||'!' WHERE id=67; "
                         "INSERT INTO sample VALUES(100, 'persisted'); COMMIT; "
                         "SELECT id,hex(value) FROM sample ORDER BY id;")
-    windows = subprocess.run([executable, *windows_args], cwd=reference if args.compare else vendor,
-                             capture_output=True, text=True, timeout=15)
+    windows = None
     expected = args.startup_text or "two database arguments required"
-    if args.compare:
-        reference_data = (reference / "expected.changeset").read_bytes() if args.changeset else windows.stdout
-        if windows.returncode or not reference_data:
+    if not args.expect_import_refusal:
+        windows = subprocess.run([executable, *windows_args], cwd=reference if args.compare else vendor,
+                                 capture_output=True, text=True, timeout=15)
+        if args.compare:
+            reference_data = (reference / "expected.changeset").read_bytes() if args.changeset else windows.stdout
+            if windows.returncode or not reference_data:
+                raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
+        elif (not args.startup_exe and windows.returncode != 1) or expected not in windows.stderr + windows.stdout:
             raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
-    elif (not args.startup_exe and windows.returncode != 1) or expected not in windows.stderr + windows.stdout:
-        raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
 
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     path = product + "/" + vendor_name
@@ -248,11 +256,19 @@ def main():
                   scope="Original x64 sqldiff with independent database inputs" if args.compare else
                         "Ordinary product picker, original x64 executable with no arguments",
                   original_file_bytes=len(original), pe_mapped_bytes=mapped_size,
-                  windows_exit=windows.returncode, windows_output=(windows.stdout + windows.stderr).replace(str(executable), vendor_name),
+                  windows_exit=windows.returncode if windows is not None else None,
+                  windows_output=(windows.stdout + windows.stderr).replace(str(executable), vendor_name) if windows is not None else None,
                   observed_original=observed_original, native_state=state, native_exit=exit_code, native_message=message,
                   native_output=output, trace=log.splitlines(),
-                  matched_missing_arguments=exit_code == windows.returncode and expected in output)
-    if args.sqlite_shell:
+                  matched_missing_arguments=windows is not None and exit_code == windows.returncode and expected in output)
+    if args.expect_import_refusal:
+        result.pop("matched_missing_arguments")
+        result.update(scope="Guest-only import refusal of a byte-identical Windows executable",
+                      source_filename=args.startup_exe.name, passed=False,
+                      observed_import_refusal=observed_original and state == 3 and
+                      "M8_JOB_FAILED" in log and
+                      any(line.startswith("Unsupported import: ") for line in output.splitlines()))
+    elif args.sqlite_shell:
         result.pop("matched_missing_arguments")
         with sqlite3.connect(reference / "after.db") as target:
             rows = target.execute("SELECT id,value FROM sample ORDER BY id").fetchall()
@@ -332,7 +348,7 @@ def main():
     data = json.dumps(result, indent=2)
     (stage / report_name).write_text(data + "\n", encoding="utf-8")
     print(data)
-    if not result["passed"]:
+    if not (result.get("observed_import_refusal") if args.expect_import_refusal else result["passed"]):
         raise AssertionError(f"Native application result disagreed with the reference. See {report_name}.")
 
 

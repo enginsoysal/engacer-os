@@ -3646,3 +3646,30 @@ stage13gpuword. M14 roadmap progress is 10 of 17 (59%).
 [Two-owner VirGL lifecycle](../../evidence/audit/stage13gpuword-virgl-lifecycle.json)
 [WGL presentation](../../evidence/audit/stage13gpuword-wgl.json)
 [VMware and original 7-Zip](../../evidence/audit/stage13gpuword-vmware.json)
+
+### Round 149 - original Microsoft graphics caller rejected before entry
+
+The Windows host's x64 Bubbles.scr is a Direct3D 9 application with a
+direct import of d3d9.dll!Direct3DCreate9. tools/m14/inventory.py
+identified this dependency from the original PE. The byte-identical
+file was copied as Bubbles.exe for the existing app picker and its
+installed bytes were checked. On the exact stage13gpuword ISO the
+guest mapped the original image, reported unresolved imports and
+exited before application entry. The capped runtime list starts
+with EventActivityIdControl, CreateMutexExW and
+WaitForThreadpoolTimerCallbacks. It must not be used as a full
+dependency inventory. The Windows host did not launch the screensaver.
+
+Reproduce with original_sqldiff_audit.py --revision stage13gpuword
+--startup-exe <Windows System32 path to Bubbles.scr>
+--expect-import-refusal. This mode checks the guest trace and keeps
+the compatibility passed field false even when the expected refusal
+is observed. The existing Windows comparison mode was retested with
+the ANSI directory probe and passed on both systems.
+
+Classification: partial Windows graphics compatibility, high severity
+if the WGL fixture is presented as proof of general GPU app support.
+A functional Direct3D device and rendering path are still required
+for this caller. M14 roadmap progress remains 10 of 17 (59%).
+
+[Original binary load result](../../evidence/audit/stage13gpuword-original-bubbles-refusal.json)
