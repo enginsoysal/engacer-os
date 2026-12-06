@@ -1,0 +1,26 @@
+{
+  "build_id": "d396a29cb2862d1ab86fe03a9c0a6dcb",
+  "iso_sha256": "5808fccc87c922393feb300a42692cdaec453953a1c51fb5412c974a8a78c9c7",
+  "executable": "display-mode-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "999385abed545541d877ddb795cbc2f1e617e2ff15dc96074b441bcebaf8b9fd",
+  "scope": "Ordinary product picker, original x64 executable with no arguments",
+  "original_file_bytes": 3584,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": 0,
+  "windows_output": "M14_DISPLAY_MODE_PASS 01920x01080x00032\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: display-mode-probe.exe bytes=20480 source-fnv32=1037790206\nRunning the original Windows executable in a protected process.\n\nM14_DISPLAY_MODE_PASS 01280x00800x00032\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "matched_missing_arguments": true,
+  "passed": true
+}

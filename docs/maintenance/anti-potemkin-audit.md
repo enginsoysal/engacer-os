@@ -3698,3 +3698,30 @@ graphics application compatibility. M14 roadmap progress is
 [Before-fix probe](../../evidence/audit/stage13gpuword-rect-api-before.json)
 [Windows and Engacer results](../../evidence/audit/stage13rectapi-probe.json)
 [Original Bubbles on the new image](../../evidence/audit/stage13rectapi-bubbles-refusal.json)
+
+### Round 151 - live physical display mode through Win32
+
+EnumDisplaySettingsW now obtains the physical framebuffer dimensions
+from the same native display state used by the compositor. It reports
+the active 32-bit primary mode using the Win64 DEVMODEW layout. The
+supported queries are the current primary display and index zero.
+Refresh rate, alternate modes and named devices remain unsupported.
+
+Build 1f787926 as stage13display and install the compact QEMU baseline.
+Compile tests/m14/display_mode_probe.c as a freestanding AMD64 Win32
+console PE with entry and its declared user32 and kernel32 imports.
+Run original_sqldiff_audit.py --revision stage13display --startup-exe
+display-mode-probe.exe --startup-text M14_DISPLAY_MODE_PASS. The same
+probe measured 1920x1080x32 on Windows and 1280x800x32 in Engacer,
+matching the installed QEMU framebuffer. The original Bubbles SCR
+no longer reports EnumDisplaySettingsW as missing but still stops
+before entry at unrelated imports.
+
+Classification: genuine active framebuffer mode query, partial
+display enumeration and application compatibility. M14 roadmap
+progress is 10 of 17 (59%).
+
+[Win32 display mode contract](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumdisplaysettingsw)
+[Installed framebuffer baseline](../../evidence/audit/stage13display-compact.json)
+[Windows and Engacer measurements](../../evidence/audit/stage13display-mode-probe.json)
+[Original Bubbles on the new image](../../evidence/audit/stage13display-bubbles-refusal.json)
