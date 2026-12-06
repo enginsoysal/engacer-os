@@ -83,3 +83,26 @@ outside these fixture results.
 
 Progress on this initial worklist is 2 of 9 rows closed. The next
 row is WDM request completion and dispatch status.
+
+Item 3 is closed for the confirmed private WDM software-request defects.
+Compiled the original and repaired production gates from 44200c11
+and its parent, and confirmed the current gate is unchanged. Eight
+host cases demonstrated that mismatched dispatch/completion and
+synchronous success marked pending changed from accepted to rejected.
+Valid pending requests and matching completions remain accepted by
+the gate. Missing or duplicate completions remain rejected.
+
+The archived installed-guest failure logs contain exit 81 for the
+wrong buffered result and exit 122 for the original false success.
+The repaired native report matches the installed build and ISO
+digest, derives 83,554,229 from the actual response to input
+41,777,114, and reports zero retained pages. The guest probe also
+checks zero bytes and unchanged output on invalid completion.
+The fresh host check covers only the extracted decision gate.
+Original WinUSB still stops before DriverEntry.
+
+[Host cases and native evidence reconciliation](../../evidence/audit/wdm-completion-control-reconciliation.json)
+[Repaired native guest report](../../evidence/audit/stage13irp-wdm.json)
+
+Progress on this initial worklist is 3 of 9 rows closed. The next
+row is WGL format assignment and VirGL resize initialization.
