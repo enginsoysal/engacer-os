@@ -5901,3 +5901,29 @@ remain unverified. Full audit signoff remains 0 of 8 areas.
 
 [WHP image SVM report](../../evidence/audit/svm1413-whp-results.json)
 [Nested SVM serial output](../../evidence/audit/svm1413-whp-nested.log)
+
+### Round 226 - M14.13 acceptance reconciliation
+
+The criteria at docs/milestones/m14-13.md:455-479 were compared
+with the recorded native runs. Mixed per-image observations cannot
+qualify a final build. Each row remains open.
+
+| Criterion | Strongest observed evidence | Remaining acceptance test |
+| --- | --- | --- |
+| Original callers perform measured device work | A stock Bubbles binary produces changing rendered output in QEMU. Original WinUSB is rejected before DriverEntry at KeLeaveCriticalRegion. | Run original callers for each declared device profile, including actual I/O on the supported hardware. |
+| Two apps retain separate device state through lifecycle operations | A/B fixture services retain separate VirGL contexts during A removal/reinstall and recover after interrupted repair on stage13d3dalpha. | Repeat with original device clients on the declared shared physical device and cover A update and fault. |
+| Device and resource failure paths | On stage13d3dalpha the WHP fixture rejects a stale vCPU handle and confirms cancellation and page reclamation. The WDM fixture covers supported synthetic I/O. | Qualify device reset, removal, timeout, failed allocation, cancellation and privilege refusal on the same candidate across the declared profiles. |
+| Simultaneous and exclusive arbitration | Simultaneous fixture GPU clients were observed. | Demonstrate exclusive device contention, refusal and safe transfer of ownership after teardown. |
+| Privileged driver contracts | Original WinUSB import refusal is reproducible. The private WDM path provides scoped fixture evidence. | Resolve the APC and WDF contracts required by original drivers, then demonstrate driver initialization and actual owned I/O. |
+| Measured overhead and recovery | QEMU test receipts include scoped page or GPU context reclamation. | Measure attributable CPU, RAM, VRAM, DMA, latency, I/O and idle costs for the declared profiles. |
+| Final source, artifacts and documentation | Separate development images passed scoped QEMU and VMware checks. | Qualify one final image, including a physical Dell boot if claiming support, then read back the release and manuals. |
+
+The historical SVM preemption pass in round 225 is guest-side
+evidence for the fixed QEMU payload. It does not resolve any
+physical qualification row. M14.13 remains open and full audit
+signoff remains 0 of 8 areas.
+
+[Original WinUSB refusal](../../evidence/audit/stage13d3dalpha/wdm-winusb.json)
+[A/B VirGL retest](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
+[Current-image WHP fixture](../../evidence/audit/stage13d3dalpha/whp.json)
+[Same-image VMware retest](../../evidence/audit/stage13d3dtris/vmware-retest/results.json)
