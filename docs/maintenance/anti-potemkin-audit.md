@@ -3844,3 +3844,33 @@ application acceptance remain open. M14 roadmap progress is 10 of 17
 (59%). Full audit signoff remains 0 of 8 areas.
 
 [Exact-media VMware report](../../evidence/audit/stage13gopdiag-vmware.json)
+
+### Round 157 - verify VMware file-manager movement from captured pixels
+
+The previous tests/m14/vmware4.py original_window_tasks reported a
+window move based on sending mouse input and saving screenshots, with
+no assertion on the resulting frame. A successful job exit alone
+does not measure movement. Severity: medium, test evidence gap.
+
+The test now compares the original window interior with the region
+translated 40 pixels right and 30 down, the stationary region and
+the before-launch and after-close frames. Rerun tests/m14/vmware4.py
+with Python optimization, --stage 13 and --image-revision
+stage13gopdiag against the same VMware starter as round 156. The
+fresh install and disk boots passed. Translated pixel agreement was
+99.97 percent; agreement at the original position was 73.86 percent.
+
+In separate temporary copies of the four captures, replace the
+open frame with the pre-launch image, the moved frame with the
+original position, or the closed frame with the moved image. Each
+case fails the corresponding verification under Python optimization.
+These mutations validate the frame verifier, not the original
+program's complete GUI or the installed executable's identity.
+
+Classification: prior movement evidence was insufficient; visible
+launch, movement and close are now independently measured on the
+recorded VMware profile. Round checks complete: 5 of 5. Whole-audit
+signoff remains 0 of 8 areas. M14.13 remains in development.
+
+[Fresh VMware report](../../evidence/audit/stage13gopdiag-vmware-frames.json)
+[Deliberately missing window actions](../../evidence/audit/stage13gopdiag-vmware-frame-negative.json)

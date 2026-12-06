@@ -40,6 +40,35 @@ def observer_port8():
         except OSError:continue
     raise RuntimeError('No free owned loopback observation port outside the outbound range')
 
+def verify_original_window_frames(out, dx, dy):
+    from PIL import Image, ImageChops
+
+    def capture(name, box):
+        with Image.open(out / (name + '.png')) as frame:
+            return frame.convert('RGB').crop(box)
+
+    def match_fraction(left, right):
+        red, green, blue = ImageChops.difference(left, right).split()
+        difference = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+        return difference.histogram()[0] / (left.width * left.height)
+
+    # Sample inside the documented first-run placement, away from the mouse.
+    box = (100, 110, 700, 460)
+    translated = (box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy)
+    original = capture('original-file-manager', box)
+    observations = {
+        'before_launch_match': match_fraction(original, capture('original-msi-installed', box)),
+        'translated_match': match_fraction(original, capture('original-file-manager-moved', translated)),
+        'stationary_match': match_fraction(original, capture('original-file-manager-moved', box)),
+        'after_close_match': match_fraction(original, capture('original-file-manager-closed', translated)),
+    }
+    require_check(observations['before_launch_match'] < 0.9, 'File manager did not visibly open')
+    require_check(observations['translated_match'] > 0.98 and observations['stationary_match'] < 0.95,
+                  'File manager contents did not move with the caption drag')
+    require_check(observations['after_close_match'] < 0.9, 'File manager remained visible after close')
+    return observations
+
+
 def original_window_tasks(g,out,stage):
     # Real guest RFB only. No host application execution or desktop input.
     display=g.connect_display();display.key(0xffe9,True);display.press(0xffc1);display.key(0xffe9,False);time.sleep(.3)
@@ -66,7 +95,8 @@ def original_window_tasks(g,out,stage):
     v.shot(g,out,'original-file-manager-moved')
     m.guest_click10(g,854,120);g.wait('M8_JOB_DONE code=0x0000000000000000',offset=at,timeout=90);require_check(('M8_JOB_FAILED' not in g.read()[at:]), "VMware check failed: 'M8_JOB_FAILED' not in g.read()[at:]")
     v.shot(g,out,'original-file-manager-closed')
-    return {'passed':True,'scope':'Original supported MSI installation and original file-manager window launch/move/normal close in exact enabled-device VMware starter; not complete GUI app tasks','expected_original_sha256':'a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931','original_identity_basis':'Pinned bundled MSI verification; full installed payload SHA-256 independently checked in native QEMU profiles','input':'Authenticated loopback RFB of this new owned headless guest'}
+    frames=verify_original_window_frames(out,40,30)
+    return {'passed':True,'scope':'Original supported MSI installation and original file-manager window launch/move/normal close in exact enabled-device VMware starter; not complete GUI app tasks','expected_original_sha256':'a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931','original_identity_basis':'Pinned bundled MSI verification; full installed payload SHA-256 independently checked in native QEMU profiles','input':'Authenticated loopback RFB of this new owned headless guest','pixel_observations':frames}
 
 
 def main():
