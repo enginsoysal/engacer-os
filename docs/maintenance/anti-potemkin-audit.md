@@ -4397,3 +4397,40 @@ Three scoped checks completed (3/3). Whole-audit signoff remains
 [Initial guest automation failure](../../evidence/audit/stage13taskdlg-first-run.json)
 [Windows and actual QEMU button selections](../../evidence/audit/stage13taskdlg-probe.json)
 [Original Bubbles refusal](../../evidence/audit/stage13taskdlg-bubbles-refusal.json)
+
+### Round 176 - CRT lock recursion and ANSI version layout
+
+Build 672550f6 as stage13rtcore and install with native1.py
+--stage 13 --image-revision stage13rtcore --profile compact.
+Compile tests/m14/crt_lock_version_probe.c as a freestanding AMD64
+Win32 console PE with entry and no default libraries. Import _lock
+and _unlock from MSVCRT, GetVersionExA through the sysinfo l1-1-0
+API set and the other functions from Kernel32. Run
+original_sqldiff_audit.py under Python optimization with
+--revision stage13rtcore --startup-exe crt-lock-version-probe.exe
+--startup-text M14_CRT_LOCK_VERSION_PASS.
+
+On Windows and installed QEMU a separate lock index stayed usable.
+A worker blocked until the last of two recursive acquisitions was
+released. The ANSI and Unicode APIs agreed within each OS, the
+148-byte ANSI write preserved the extension bytes, and the 149-byte
+structure was rejected. Engacer still exposes the established
+Windows 6.1 application compatibility profile. The lock test covers
+two of the runtime's private lock indices.
+
+Rerun the round 175 button test with the expanded case containing
+all six standard buttons. The default OK and Retry both return
+the expected IDs on the new ISO after actual guest clicks. The
+original Bubbles recheck reports 12 unresolved imports. The
+three imports added this round are no longer listed. Bubbles
+still stops before entry, including on Direct3DCreate9.
+
+Classification: genuine native lock ownership and version-buffer
+handling, partial application compatibility. Four scoped checks
+completed (4/4). Whole-audit signoff remains 0 of 8 areas and
+M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13rtcore-compact.json)
+[Windows and Engacer lock and version probe](../../evidence/audit/stage13rtcore-probe.json)
+[TaskDialog regression](../../evidence/audit/stage13rtcore-dialog.json)
+[Original Bubbles refusal](../../evidence/audit/stage13rtcore-bubbles-refusal.json)
