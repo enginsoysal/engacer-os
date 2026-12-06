@@ -3414,3 +3414,37 @@ M14 roadmap progress is 10 of 17 (59%).
 
 [Before-fix serial evidence](../../evidence/audit/stage13ansipath-hal-counter-before.log)
 [After-fix report](../../evidence/audit/stage13counter-wdm.json)
+
+### Round 140 - scheduler-backed driver events and VMware startup race
+
+KeInitializeEvent, KeSetEvent, and KeWaitForSingleObject now use real
+kernel events for the supported private WDM profile. The native driver
+checked notification and automatic reset behavior, an unsignaled bounded
+wait, prior signal state, an unregistered dispatcher object and a worker
+signal. The test rejects a failed worker wait even if the worker later
+completes its IRP. Objects are closed after workers and unload finish.
+This profile accepts nonalertable KernelMode waits and SetEvent without
+a priority boost or IRQL handoff. Other dispatcher types and inline
+inspection of the Windows event header are outside the profile.
+
+The runtime initially exceeded its existing 1 MiB bound. Optimizing
+the M14 loader translation unit for size let the image build without
+increasing the bound. Build b2cb86ba as stage13kevent and reproduce
+with native1.py --stage 13 --image-revision stage13kevent --profile
+compact, then file_control1413_native.py --image-revision stage13kevent
+--driver --reference-driver winusb. The final guest test used the
+stricter fixture from this audit commit. QEMU installed and booted
+twice without media. Driver teardown retained zero pages.
+
+The VMware starter installed and ran original 7-Zip, but one disk
+boot failed with M3_SMP_FAIL CPU quiesce. The AP previously published
+mailbox completion before its quiescent state, while the BSP checked
+the state as soon as it saw completion. Commit d68cb435 reverses
+that publication order and masks interrupts before acknowledgement.
+A fresh image must verify the fix. Original WinUSB still stops at
+KeLeaveCriticalRegion. M14 roadmap progress is 10 of 17 (59%).
+
+[Driver event semantics](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-keinitializeevent)
+[QEMU compact](../../evidence/audit/stage13kevent-compact.json)
+[Driver event check](../../evidence/audit/stage13kevent-wdm.json)
+[VMware failure report](../../evidence/audit/stage13kevent-vmware-first.json)

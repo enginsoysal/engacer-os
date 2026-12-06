@@ -199,7 +199,10 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
 #ifdef KEVENT_FIXTURE1413
             if(!removing&&!cancelable){
                 int64_t limit=-20000000;
-                if(KeWaitForSingleObject(worker_event,0,0,0,&limit))return status;
+                if(KeWaitForSingleObject(worker_event,0,0,0,&limit)){
+                    stack->control&=(uint8_t)~1u;
+                    return 0x103;
+                }
             }
 #endif
             if(removing){
