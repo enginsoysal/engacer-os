@@ -3,7 +3,7 @@ import argparse,hashlib,json,re,shutil,struct,zlib
 from m1 import ROOT
 from m2 import main
 from m5_layout import compact_elf,trim
-from media import fat32
+from media import fat32, validate_media_milestone
 from bios import stages,dual_media
 from distro import load
 ESP=10240
@@ -72,6 +72,7 @@ def build(revision="standard",profile_path=None,desktop=False,disk_manager=False
     prefix="M14" if m14 else "M13" if m13 else "M12" if m12 else "M11" if m11 else "M10" if devices else "M92" if hardware else "M9" if graphics else "M8" if windows else "M75" if installer_ux else "M74" if standard_apps else "M73" if polished else "M72" if desktop_first else "M71" if disk_manager else "M7" if desktop else "M6"
     stem='EngacerOS' if devices else 'EngineOS'
     name=prefix+("" if revision=="standard" else revision.upper())
+    validate_media_milestone(name)
     work=(ROOT/'build'/('m14-native' if m14 else 'm13-native' if m13 else prefix.lower())).resolve();work.mkdir(parents=True,exist_ok=True);profile=load(profile_path or ROOT/('distros/engacer-hardware.json' if devices else 'distros/engineos-hardware.json' if hardware else 'distros/engineos-graphics.json' if graphics else 'distros/engineos-windows.json' if windows else 'distros/engineos-apps.json' if standard_apps else 'distros/engineos-polished.json' if polished else 'distros/engineos-workspace.json' if desktop_first else 'distros/engineos-disk.json' if disk_manager else 'distros/engineos-desktop.json' if desktop else 'distros/engineos.json'),desktop=desktop,standard_apps=standard_apps,windows=windows)
     if profile['id']=='engineos':profile={**profile,'name':'Engine OS'}
     base=main('M5',distro=profile,m6=True,m6_revision=revision,m7=desktop,m71=disk_manager,m72=desktop_first,m73=polished,m74=standard_apps,m75=installer_ux,m8=windows,m9=graphics,m92=hardware,m10=devices,m11=m11,m12=m12,m13=m13,m14=m14)

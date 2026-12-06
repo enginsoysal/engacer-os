@@ -102,8 +102,12 @@ def write_boot_iso(iso, target):
         image.write(volume_timestamp)
 
 
-def package(output,efi,kernel,init,milestone='M1'):
+def validate_media_milestone(milestone):
     if milestone not in ('M1','M2','M3','M4','M45','M5','M6','M7','M8','M9') and not re.fullmatch(r'M(?:[6789][A-Z0-9]{1,16}|1[01234][A-Z0-9]{0,15})',milestone):raise ValueError('milestone')
+
+
+def package(output,efi,kernel,init,milestone='M1'):
+    validate_media_milestone(milestone)
     stem='EngacerOS' if milestone.startswith(('M10','M11','M12','M13','M14')) else 'EngineOS'
     output.mkdir(parents=True,exist_ok=True)
     fat=fat32([(4,b'BOOTX64 EFI',efi),(2,b'KERNEL  ELF',kernel),(2,b'INIT    BIN',init)],maximum=12*1024*1024 if milestone.startswith(('M8','M9','M10','M11','M12','M13','M14')) else 4*1024*1024)
