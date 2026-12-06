@@ -45,6 +45,8 @@ parser.add_argument("--observe-window-class",
                     help="Capture up to two screenshots while a new window of this class is visible")
 parser.add_argument("--observe-window-interval", type=float, default=0.75,
                     help="Seconds between the two window screenshots")
+parser.add_argument("--observe-window-delay", type=float, default=0,
+                    help="Seconds from first visibility to the first screenshot")
 args = parser.parse_args()
 if not re.fullmatch(r"stage13[a-z0-9]*", args.revision):
     parser.error("--revision must be a lowercase stage13 build revision")
@@ -70,6 +72,9 @@ if args.observe_window_class and (not args.observe_startup or args.capture_text)
     parser.error("--observe-window-class requires --observe-startup without --capture-text")
 if not 0 < args.observe_window_interval < 11:
     parser.error("--observe-window-interval must be between zero and eleven seconds")
+if not (0 <= args.observe_window_delay < 11 and
+        args.observe_window_delay + args.observe_window_interval < 11):
+    parser.error("The window screenshot delays must fit within the observation")
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
     parser.error("--console-handles requires --compare and excludes other controls")
 if args.changeset and (not args.compare or args.io_control):
@@ -182,6 +187,8 @@ def main():
             suffix += "-args"
         if args.observe_window_class:
             suffix += "-window"
+            if args.observe_window_delay:
+                suffix += "-delayed"
         report_name = f"original-{args.startup_exe.stem}-{suffix}.json"
     manifest = json.loads(ui.manifest_path12().read_bytes())
     if args.source_commit and manifest.get("source_commit") != args.source_commit:
@@ -303,13 +310,15 @@ def main():
                 return struct.unpack("<I", ui.memory(guest, pages_address, 4))[0]
             image_cleanup = {"before_launch": image_pages(), "at_captures": []}
         if args.capture_text or args.observe_window_class:
-            capture_dir = stage / f"{args.startup_exe.stem}-captures"
+            suffix = "-captures-delayed" if args.observe_window_delay else "-captures"
+            capture_dir = stage / f"{args.startup_exe.stem}{suffix}"
             capture_dir.mkdir(exist_ok=True)
         if args.capture_text:
             output_address = ui.symbol("info8", installed=True)[0] + 496
         if args.observe_startup:
             from original_window_trace4 import views
             existing_windows = {window["handle"] for window in views(guest)}
+        first_window_seen = None
         next_window_capture = 0.0
         marker = len(guest.log())
         pointer.desktop(54011, True, settle=False)
@@ -333,13 +342,17 @@ def main():
                     if window["handle"] not in existing_windows and window["visible"]:
                         observed_windows[window["handle"]] = window
                         now = time.monotonic()
+                        if args.observe_window_class == window["class_name"] and first_window_seen is None:
+                            first_window_seen = now
+                            next_window_capture = now + args.observe_window_delay
                         if (args.observe_window_class == window["class_name"] and len(captures) < 2
                                 and now >= next_window_capture):
                             name = f"observe-{len(captures)+1}"
                             ui.raw_shot(guest, capture_dir, name, True)
                             png = capture_dir / f"{name}.png"
                             captures.append({"window": window, "file": png.relative_to(stage).as_posix(),
-                                             "sha256": hashlib.sha256(png.read_bytes()).hexdigest()})
+                                             "sha256": hashlib.sha256(png.read_bytes()).hexdigest(),
+                                             "seconds_since_window_seen": round(now - first_window_seen, 3)})
                             next_window_capture = time.monotonic() + args.observe_window_interval
             if "M8_JOB_DONE" in log or "M8_JOB_FAILED" in log:
                 finished = True
