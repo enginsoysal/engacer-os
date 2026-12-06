@@ -5688,3 +5688,30 @@ remains 0 of 8 areas (0%). M14.13 remains open.
 [Original delayed observation](../../evidence/audit/stage13d3dtris/original-Bubbles-observation-args-window-delayed.json)
 [First initialized frame](../../evidence/audit/stage13d3dtris/Bubbles-captures-delayed/observe-1.png)
 [Second initialized frame](../../evidence/audit/stage13d3dtris/Bubbles-captures-delayed/observe-2.png)
+
+### Round 217 — measured alpha output and VMware close-gate failure
+
+Source fd129b90eda939cdd8d19234aa36395cbe99f79d. The D3D9_ALPHA_PROBE
+fixture reads back a red source with alpha 128 blended over blue as
+RGB (128,0,127). A second triangle with the same alpha fails a strict
+greater-than-128 alpha test and preserves blue. The exact x64 binary
+passed on Windows and Engacer. Compact installation and disk-only
+boots passed. The original Bubbles screen still shows a colored bubble
+in the late capture. No Windows visual parity is claimed.
+
+The separate VMware run used the exact round 215 ISO and failed the
+7-Zip close-pixel gate after observing successful process completion.
+The captured frame still shows the original window. Source
+11b2bbca retains the same pixel threshold and observes the framebuffer
+for up to eight seconds after completion. This distinguishes a delayed
+repaint from a window that remains visible. The earlier failed frames
+are preserved and the same ISO retest is pending.
+
+Classification: genuine software alpha blend and alpha discard in the
+checked path. VMware close behavior remains unverified on this image.
+Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dalpha/compact.json)
+[Exact-byte alpha comparison](../../evidence/audit/stage13d3dalpha/original-windows-d3d9-alpha-startup.json)
+[Original alpha-build trace](../../evidence/audit/stage13d3dalpha/original-Bubbles-observation-args-window.json)
+[Failed VMware report](../../evidence/audit/stage13d3dtris/vmware-first-run/results.json)
