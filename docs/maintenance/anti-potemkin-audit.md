@@ -4159,3 +4159,34 @@ Whole-audit signoff remains 0 of 8 areas. M14.13 remains open.
 [Windows and Engacer memory probe](../../evidence/audit/stage13crtmem-probe.json)
 [Success-without-copying negative control](../../evidence/audit/stage13crtmem-negative.json)
 [Original Bubbles refusal](../../evidence/audit/stage13crtmem-bubbles-refusal.json)
+
+### Round 168 - legacy CRT sort, conversion and scalar arithmetic
+
+Build 06256c2e as stage13numbers and install with native1.py
+--stage 13 --image-revision stage13numbers --profile compact.
+Compile tests/m14/crt_numbers_probe.c as a freestanding AMD64 Win32
+console PE with entry and no default libraries. Import _atoi64,
+qsort, _errno, _finite and sqrtf from MSVCRT and the remaining
+functions from Kernel32. Run original_sqldiff_audit.py under Python
+optimization with --revision stage13numbers --startup-exe
+crt-numbers-probe.exe --startup-text M14_CRT_NUMBERS_PASS.
+
+The same binary passed on Windows and installed QEMU. It verified
+all 97 records in both sort orders, including duplicate keys and
+record integrity. It checked decimal overflow and errno, finite
+classification, 127 integer roots, signed zero and the error for a
+negative radicand. The Windows negative variant omits the qsort call
+and exits with 3 at the first ordering error. Floating-point status
+flags and locale-specific numeric parsing were outside this probe.
+
+The byte-identical Bubbles recheck no longer lists these four
+imports. It still stops before entry, with 17 unresolved imports
+including Direct3DCreate9. Classification: genuine generic CRT
+operations in the tested profile, partial original app compatibility.
+Four scoped checks completed (4/4). Whole-audit signoff remains
+0 of 8 areas and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13numbers-compact.json)
+[Windows and Engacer numeric probe](../../evidence/audit/stage13numbers-probe.json)
+[Missing-sort negative control](../../evidence/audit/stage13numbers-negative.json)
+[Original Bubbles refusal](../../evidence/audit/stage13numbers-bubbles-refusal.json)
