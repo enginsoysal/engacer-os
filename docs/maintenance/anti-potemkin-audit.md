@@ -5390,3 +5390,29 @@ signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
 [Compact installation](../../evidence/audit/stage13d3dparam/compact.json)
 [Original presentation parameters](../../evidence/audit/stage13d3dparam/original-Bubbles-observation-args-window.json)
+
+### Round 206 — windowed COPY confirmed and an ANSI registry guard reached
+
+Source b990ab5c0d2c8a721d5179d4a472ab3f53c49030. Compact QEMU
+installation and disk-only boots passed. The initial COPY probe
+encountered a QMP timeout in the launcher before execution. A fresh
+run on the same recorded ISO passed. With D3D9_COPY_PROBE and
+D3D9_DEPTH_PROBE, the identical x64 binary verified that render-target
+foreground and background pixels survived Present on both systems.
+
+The original Bubbles /s no longer records a CreateDevice profile
+rejection. It exits 1 on advapi32.dll!RegOpenKeyExA, then the native
+launcher propagates exit 1. No screen captures were taken before that
+exit. At b990ab5c this export and RegQueryValueExA were fatal guards in
+user/windows8/guarded-ui144.inc:90–91, although the owned registry path
+was available for Unicode callers. Commit 8a16bdd2 replaces the ANSI
+guards with conversion through that same registry path. The Windows
+SDK ANSI probe passed on Windows. The native comparison is pending.
+
+Classification: genuine COPY backbuffer preservation in the measured
+software path, partial original Bubbles execution. Full audit signoff
+remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dcopy/compact.json)
+[Exact-byte Windows and Engacer COPY comparison](../../evidence/audit/stage13d3dcopy/original-windows-d3d9-copy-startup.json)
+[Original ANSI registry guard](../../evidence/audit/stage13d3dcopy/original-Bubbles-observation-args-window.json)
