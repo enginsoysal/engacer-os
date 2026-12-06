@@ -1,5 +1,5 @@
 diff --git a/kernel/windows8/process.c b/kernel/windows8/process.c
-index e072eceb..91bb6ac4 100644
+index ae0dff69..15cad331 100644
 --- a/kernel/windows8/process.c
 +++ b/kernel/windows8/process.c
 @@ -958,6 +958,29 @@ static int64_t critical_region1413(thread142 *thread,unsigned leave){
@@ -32,12 +32,12 @@ index e072eceb..91bb6ac4 100644
  #endif
  #include "sync142.inc"
  #ifdef ENGINE_M14
-@@ -1900,7 +1923,7 @@ static int64_t dispatch8(trap_frame*f){
-   if(b==25)return d||e?-87:process_service_stop1411(a,c);
-   if(b==26)return a||c||d||e?-87:process_service_take_control1411();
-   if(b==W8_PROCESS_CRITICAL_REGION1413)
--   return a>1||c||d||e?-87:critical_region1413(threads142+current142,(unsigned)a);
-+   return a>1||c||d||e?-87:kernel_apc_audit_region((unsigned)a);
- #endif
-   if(b==15){
-    if(e)return -87;
+@@ -1902,7 +1925,7 @@ static int64_t dispatch8(trap_frame*f){
+   if(b==W8_PROCESS_CRITICAL_REGION1413){
+    if(a>1||c||d||e)return -87;
+    thread142 *thread=threads142+current142;
+-   int64_t result=critical_region1413(thread,(unsigned)a);
++   int64_t result=kernel_apc_audit_region((unsigned)a);
+    if(!result&&a&&!thread->critical_region_depth)dispatch_kernel_apcs1413(thread);
+    return result;
+   }

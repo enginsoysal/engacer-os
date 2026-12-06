@@ -400,3 +400,9 @@ syntax check passed. The native fixture must now be rebuilt and retested.
 [Clean boot proof](../../evidence/audit/stage13kapc/qemu-compact.json)
 [Uninstrumented user APC regression](../../evidence/audit/stage13kapc/user-apc-regression.json)
 [Native early-exit failure](../../evidence/audit/stage13kapct/early-exit-before.json)
+
+The current test patch applies to 121d9869 and was built as
+stage13kapcf from detached test commit 7c5e5802. The earlier
+stage13kapct receipt remains the negative control. Use the same
+probe binary for both images and run kernel_apc1413_verify.py
+against both reports.
