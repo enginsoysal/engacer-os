@@ -1,0 +1,27 @@
+{
+  "build_id": "06be08b5d010d220a0ca5b7cf493db98",
+  "source_commit": "25ff57015d1ae64d708e36b971947903bbb9c079",
+  "iso_sha256": "4e15ef60c91d7c89877e2edf9566b402f3835bc58e2014839560885a35f808c9",
+  "executable": "windows-monitor-geometry-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "a99d20364999ad08c2f33e6f979aa9eb90f50468dfcc3f3acb7282e7fa0f08df",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 3584,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_RECT_OPERATIONS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-monitor-geometry-probe.exe bytes=16384 source-fnv32=1841743925\nRunning the original Windows executable in a protected process.\n\nM14_RECT_OPERATIONS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

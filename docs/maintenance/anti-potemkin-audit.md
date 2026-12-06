@@ -5037,3 +5037,39 @@ areas and M14.13 is open.
 [Compact installation](../../evidence/audit/stage13d3drect-compact.json)
 [Exact-byte RECT comparison](../../evidence/audit/stage13d3drect-probe.json)
 [Original Bubbles startup observation](../../evidence/audit/stage13d3drect-bubbles-observation.json)
+
+### Round 194 - monitor callbacks and the original GDI memory boundary
+
+Source-pinned stage13monitor (25ff5701) passes the compact installed
+QEMU control. The extended windows_rect_probe.c case matches Windows
+on the same executable bytes. It verifies aliased intersections,
+the native work area through the A/W queries, two clipped monitor
+callbacks with and without a display DC, data preservation across
+the callback ABI and early exit. This is a one-monitor Engacer profile.
+
+On the exact same ISO, original Bubbles reaches the monitor callback.
+The new guard return address is 0x110007a1d. At original Bubbles.scr
+RVA 0x7a16 the instruction calls through IAT RVA 0x1f698, the
+GDI32!CreateCompatibleDC slot. The subsequent original instructions
+at 0x7a42 and 0x7aae request CreateBitmap and GetDIBits. No visible
+Bubbles window was observed.
+
+Commit ec83b20f implements process-local memory DCs, 32-bit bitmap
+selection and ownership, deferred deletion of selected bitmaps,
+DIB metadata/readback, and SRCCOPY from memory surfaces. Arbitrary
+screen capture and unsupported bit depths or raster operations are
+outside this profile. Compile windows_gdi_memory_probe.c with the
+Windows SDK, kernel32.lib, user32.lib and gdi32.lib, using the same
+freestanding AMD64 build options as the Direct3D probe. Windows returns
+M14_GDI_MEMORY_PASS including independent checks of pixel bytes and
+deferred deletion. The source-pinned stage13gdimem build and guest
+comparison are pending.
+
+Classification: genuine native monitor callback and geometry behavior,
+partial Bubbles compatibility. Four scoped controls completed,
+including the Windows GDI reference. Full audit signoff is 0 of 8
+areas and M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13monitor-compact.json)
+[Exact-byte monitor comparison](../../evidence/audit/stage13monitor-probe.json)
+[Original Bubbles monitor callback observation](../../evidence/audit/stage13monitor-bubbles-observation.json)
