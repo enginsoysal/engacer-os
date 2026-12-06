@@ -66,6 +66,7 @@ static virtual8 virtual_blocks8[128];static uint64_t next_virtual8=UINT64_C(0x12
 enum { TLS_FIXED8=64, TLS_SLOTS8=1088 };
 static uint64_t tls_values8[16][TLS_SLOTS8-TLS_FIXED8],tls_used8[TLS_SLOTS8/64];
 static int crt_errno8[16];
+static uint64_t activity_ids8[16][2],activity_sequence8;
 static unsigned thread_error_modes1411[16];
 static lock142 tls_lock142;
 static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()+0x68)=e;}
@@ -347,6 +348,41 @@ static uint32_t MS f_GetLastError(void){return *(volatile uint32_t*)(uintptr_t)(
 static void MS f_SetLastError(uint32_t error){last8(error);}
 static uint32_t MS f_GetCurrentProcessId(void){return *(volatile uint32_t*)(uintptr_t)(teb142()+0x40);}
 static uint32_t MS f_GetCurrentThreadId(void){return tid142();}
+static unsigned MS f_EventActivityIdControl(unsigned operation,void *activity){
+ unsigned access;
+ switch(operation){
+ case 1:case 3:case 5:access=2;break;
+ case 2:access=1;break;
+ case 4:access=3;break;
+ default:return 87;
+ }
+ if(!activity||sys8(W8_SYS_ACCESS,(uintptr_t)activity,16,access,0,0))return 87;
+ uint64_t *current=activity_ids8[tid142()&255],previous[2];
+ if(operation==1){memcpy(activity,current,16);return 0;}
+ if(operation==2){memcpy(current,activity,16);return 0;}
+ if(operation==4){
+  memcpy(previous,current,16);
+  memcpy(current,activity,16);
+  memcpy(activity,previous,16);
+  return 0;
+ }
+
+ /* Process IDs are unique until restart; reserve a sequence per process. */
+ uint64_t sequence=__atomic_load_n(&activity_sequence8,__ATOMIC_RELAXED);
+ do{
+  if(sequence==UINT64_C(0x3fffffffffffffff))return 8;
+ }while(!__atomic_compare_exchange_n(&activity_sequence8,&sequence,sequence+1,0,
+                                     __ATOMIC_RELAXED,__ATOMIC_RELAXED));
+ ++sequence;
+ uint64_t generated[2]={((uint64_t)job8->process_id)|UINT64_C(0x8000000000000000),
+                        ((sequence&~UINT64_C(63))<<2)|UINT64_C(0x80)|(sequence&63)};
+ if(operation==3)memcpy(activity,generated,16);
+ else{
+  memcpy(activity,current,16);
+  memcpy(current,generated,16);
+ }
+ return 0;
+}
 static HANDLE MS f_GetCurrentProcess(void){return UINT64_MAX;}
 static HANDLE MS f_GetCurrentThread(void){return UINT64_MAX-1;}
 static HANDLE MS f_GetStdHandle(int32_t kind){
@@ -1087,6 +1123,7 @@ actctx_thread_exit1411();sys8(W8_SYS_THREAD_EXIT,code,0,0,0,0);pe8_exit(code);}
 static void thread_entry142(uint64_t entry,void*arg){
  unsigned row=tid142()&255;lock_enter142(&tls_lock142);memset(tls_values8[row],0,sizeof(tls_values8[row]));lock_leave142(&tls_lock142);
  crt_errno8[row]=0;
+ memset(activity_ids8[row],0,sizeof(activity_ids8[row]));
  thread_error_modes1411[row]=0;
  pe8_thread_attach();
  dispatch_user_apcs1411();
@@ -2413,6 +2450,7 @@ static const api8 api8_table[]={
  API8(AddVectoredExceptionHandler,1),API8(AddVectoredContinueHandler,1),API8(RemoveVectoredExceptionHandler,1),API8(RemoveVectoredContinueHandler,1),API8(SetUnhandledExceptionFilter,1),API8(UnhandledExceptionFilter,1),
  API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
  API8(time,2),{"_time64",(void*)(uintptr_t)&f_time,2},
+ API8(EventActivityIdControl,5),
  API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),
  API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
  API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
