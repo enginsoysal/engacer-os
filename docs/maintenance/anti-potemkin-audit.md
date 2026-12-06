@@ -6119,3 +6119,30 @@ No cursor production change was made. Full audit signoff remains
 0 of 8 areas.
 
 [Native cursor negative control](../../evidence/audit/stage13texmem/cursor-negative-control.json)
+
+### Round 236 - Native Direct3D software cursor composition
+
+Commit c1b84775 implements the 32x32 ARGB cursor path. The
+window broker copies pixels into an owned page and associates
+the image, hotspot, visibility and position with the device and
+window. The compositor blends the image over the framebuffer
+and restores the background when hidden. Device and window
+teardown release the owned state.
+
+The clean stage13cursor build installed in QEMU and booted twice
+from disk without installer media. The x64 probe completed the
+show/show/hide/hide previous-state sequence and moved the
+cursor to (300,240) with hotspot (4,5). The independent verifier
+matched every pixel across both 1280x800 screenshots. The shown
+image had exactly 256 magenta pixels and the hidden image had
+zero. A host control changed one pixel while updating its hash;
+the pixel verifier still rejected the altered screenshot. The
+reported compositor image count returned to zero after exit.
+
+Classification: genuine cursor composition for this fullscreen
+32x32 QEMU path. Wider cursor formats, physical graphics and
+original application cursor use remain unverified. Full audit
+signoff remains 0 of 8 areas.
+
+[Compact installation](../../evidence/audit/stage13cursor/compact.json)
+[Cursor test and capture hashes](../../evidence/audit/stage13cursor/cursor-observation.json)
