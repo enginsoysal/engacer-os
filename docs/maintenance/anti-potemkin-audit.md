@@ -3448,3 +3448,22 @@ KeLeaveCriticalRegion. M14 roadmap progress is 10 of 17 (59%).
 [QEMU compact](../../evidence/audit/stage13kevent-compact.json)
 [Driver event check](../../evidence/audit/stage13kevent-wdm.json)
 [VMware failure report](../../evidence/audit/stage13kevent-vmware-first.json)
+
+### Round 141 - fresh image verifies the AP acknowledgement repair
+
+Build be8f57e8 as stage13quiesce. The repaired application processor
+publishes its quiescent state before the release store acknowledging
+the BSP. QEMU and VMware independently installed the same ISO and
+completed two disk-only boots. VMware also installed the original
+7-Zip MSI and moved and closed its file manager. VMware used ordinary
+UEFI with Secure Boot off.
+
+Reproduce with native1.py --stage 13 --image-revision stage13quiesce
+--profile compact, and vmware_starter14.py plus vmware4.py with stage 13
+and the same revision. Classification: genuine repair of the observed
+SMP acknowledgement ordering race. This regression run does not
+qualify every SMP profile or physical hardware. M14 roadmap progress
+remains 10 of 17 (59%).
+
+[QEMU compact](../../evidence/audit/stage13quiesce-compact.json)
+[VMware install and disk boot](../../evidence/audit/stage13quiesce-vmware.json)
