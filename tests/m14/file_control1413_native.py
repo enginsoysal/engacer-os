@@ -19,6 +19,8 @@ mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process 
 mode.add_argument("--driver", action="store_true", help="Run the app-private WDM ABI fixture")
 parser.add_argument("--dispatch-status-check", action="store_true")
 parser.add_argument("--critical-region", action="store_true", help="Verify WDM critical region imports in DriverEntry")
+parser.add_argument("--device-references", action="store_true", help="Verify private WDM device object references")
+parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
 parser.add_argument("--reference-driver", choices=("hidclass", "winusb"), help="Check rejection of an unmodified local Windows driver")
 parser.add_argument("--reference-hid", dest="reference_driver", action="store_const", const="hidclass",
@@ -37,6 +39,10 @@ if args.wgl and not args.gpu:
     parser.error("--wgl requires --gpu")
 if args.whp_long and not args.whp:
     parser.error("--whp-long requires --whp")
+if args.retain_device_reference and not args.device_references:
+    parser.error("--retain-device-reference requires --device-references")
+if args.device_references and not args.driver:
+    parser.error("--device-references requires --driver")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -164,6 +170,8 @@ def build_driver(out, unsupported=False):
         exports += "ExAllocatePool2\nExFreePoolWithTag\n"
     if args.critical_region:
         exports += "KeEnterCriticalRegion\nKeLeaveCriticalRegion\nKeAreApcsDisabled\n"
+    if args.device_references:
+        exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
@@ -173,6 +181,10 @@ def build_driver(out, unsupported=False):
         defines.append("-DPOOL_FIXTURE1413")
     if args.critical_region:
         defines.append("-DCRITICAL_REGION_FIXTURE1413")
+    if args.device_references:
+        defines.append("-DDEVICE_REFERENCE_FIXTURE1413")
+    if args.retain_device_reference:
+        defines.append("-DRETAIN_DEVICE_REFERENCE1413")
     if args.dispatch_status_check:
         defines.append("-DDISPATCH_STATUS_FIXTURE1413")
     if revision in ("stage13kevent", "stage13quiesce", "stage13irp", "stage13pool"):
@@ -464,6 +476,8 @@ def main():
             report["inconsistent_dispatch_and_completion_rejected"] = True
         if args.critical_region:
             report["driver_entry_verified_nested_critical_regions"] = True
+        if args.device_references:
+            report["driver_entry_verified_private_device_references"] = True
         if wdm_base_revision == "stage13event":
             report["native_event_previous_state_verified"] = True
         if args.console_fix:

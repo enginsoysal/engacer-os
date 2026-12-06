@@ -10,6 +10,9 @@ static wdm1413_irp *driver_request1413;
 static lock142 driver_request_lock1413;
 static lock142 driver_cancel_lock1413,driver_cancel_call_lock1413;
 static unsigned driver_pending_owner1413;
+static lock142 driver_device_lock1413;
+static wdm1413_device_object *driver_device1413;
+static unsigned driver_device_refs1413,driver_device_closing1413;
 static unsigned driver_callback1413(const module141 *module,uint64_t address);
 
 typedef void (MS *driver_work_callback1413)(wdm1413_device_object *,void *);
@@ -304,6 +307,34 @@ static uint8_t MS driver_apcs_disabled1413(void){
  return sys8(W8_SYS_PROCESSES148,2,W8_PROCESS_CRITICAL_REGION1413,0,0,0)==1;
 }
 
+/* The private buffered driver owns one device and has no attached stack. */
+static wdm1413_device_object *MS driver_get_attached_device1413(wdm1413_device_object *object){
+ lock_enter142(&driver_device_lock1413);
+ unsigned admitted=object&&object==driver_device1413&&!driver_device_closing1413&&
+                   driver_device_refs1413<UINT32_MAX;
+ if(admitted)++driver_device_refs1413;
+ lock_leave142(&driver_device_lock1413);
+ if(!admitted)fail8("Invalid private WDM device reference.");
+ return object;
+}
+
+static wdm1413_device_object *MS driver_get_lower_device1413(wdm1413_device_object *object){
+ lock_enter142(&driver_device_lock1413);
+ unsigned admitted=object&&object==driver_device1413&&!driver_device_closing1413;
+ lock_leave142(&driver_device_lock1413);
+ if(!admitted)fail8("Invalid private WDM device stack query.");
+ return 0;
+}
+
+static intptr_t MS driver_dereference_device1413(const void *object){
+ lock_enter142(&driver_device_lock1413);
+ unsigned admitted=object&&object==driver_device1413&&driver_device_refs1413;
+ if(admitted)--driver_device_refs1413;
+ lock_leave142(&driver_device_lock1413);
+ if(!admitted)fail8("Unbalanced private WDM device reference.");
+ return 0; /* The WDM return register is reserved. */
+}
+
 static void driver_events_close1413(void){
  for(unsigned i=0;i<16;++i)
   if(driver_events1413[i].handle)
@@ -379,6 +410,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(case8(dll,"ntoskrnl.exe"))return 0;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
+ if(equal8(name,"IoGetAttachedDeviceReference"))return (void *)driver_get_attached_device1413;
+ if(equal8(name,"IoGetLowerDeviceObject"))return (void *)driver_get_lower_device1413;
+ if(equal8(name,"ObfDereferenceObject"))return (void *)driver_dereference_device1413;
  if(equal8(name,"KeEnterCriticalRegion"))return (void *)driver_enter_critical_region1413;
  if(equal8(name,"KeLeaveCriticalRegion"))return (void *)driver_leave_critical_region1413;
  if(equal8(name,"KeAreApcsDisabled"))return (void *)driver_apcs_disabled1413;
@@ -876,6 +910,10 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   wdm1413_device_object device={.type=3,.size=sizeof(device),.driver_object=(uintptr_t)&driver,
                                .stack_size=1,.device_type=code>>16};
   driver.device_object=(uintptr_t)&device;
+  lock_enter142(&driver_device_lock1413);
+  driver_device1413=&device;
+  driver_device_refs1413=driver_device_closing1413=0;
+  lock_leave142(&driver_device_lock1413);
   wdm1413_unicode_string registry={0};
   uint64_t entry=base+module->entry;
   if(module->entry&&driver_callback1413(module,entry)){
@@ -922,10 +960,20 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
       }else if(status==0x103)status=unsupported;
      }
     }
+    lock_enter142(&driver_device_lock1413);
+    driver_device_closing1413=1;
+    unsigned retained=driver_device_refs1413;
+    lock_leave142(&driver_device_lock1413);
+    if(retained)fail8("Private WDM device still referenced before unload.");
     if(driver_callback1413(module,driver.driver_unload))
      ((void(MS*)(wdm1413_driver_object *))(uintptr_t)driver.driver_unload)(&driver);
    }
   }
+  lock_enter142(&driver_device_lock1413);
+  unsigned retained=driver_device_refs1413;
+  driver_device1413=0;
+  lock_leave142(&driver_device_lock1413);
+  if(retained)fail8("Private WDM device still referenced at teardown.");
  }
  lock_enter142(&loader_lock142);
  driver_events_close1413();

@@ -352,6 +352,21 @@ static unsigned check_critical_regions(void){
     return outer&&inner&&after_inner&&!KeAreApcsDisabled();
 }
 #endif
+#ifdef DEVICE_REFERENCE_FIXTURE1413
+__declspec(dllimport) wdm1413_device_object *IoGetAttachedDeviceReference(wdm1413_device_object *);
+__declspec(dllimport) wdm1413_device_object *IoGetLowerDeviceObject(wdm1413_device_object *);
+__declspec(dllimport) intptr_t ObfDereferenceObject(const void *);
+static unsigned check_device_references(wdm1413_device_object *device){
+    wdm1413_device_object *first=IoGetAttachedDeviceReference(device);
+    wdm1413_device_object *second=IoGetAttachedDeviceReference(device);
+    if(first!=device||second!=device||IoGetLowerDeviceObject(device))return 0;
+    ObfDereferenceObject(first);
+#ifndef RETAIN_DEVICE_REFERENCE1413
+    ObfDereferenceObject(second);
+#endif
+    return 1;
+}
+#endif
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
@@ -369,6 +384,10 @@ int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *regist
     if(!check_driver_pool())return (int32_t)0xc000000du;
 #endif
     if(!registry||driver->size!=sizeof(*driver)||!driver->device_object)return (int32_t)0xc000000du;
+#ifdef DEVICE_REFERENCE_FIXTURE1413
+    if(!check_device_references((wdm1413_device_object *)driver->device_object))
+        return (int32_t)0xc000000du;
+#endif
 #ifdef USB_DESCRIPTOR_FIXTURE1413
     if(!usb_descriptors())return (int32_t)0xc000000du;
 #endif
