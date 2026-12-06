@@ -167,6 +167,23 @@ static int d3d9_fullscreen_mode(d3d9_display_mode *out)
  return 1;
 }
 
+static int d3d9_reject_profile(unsigned adapter,unsigned type,unsigned behavior,
+                               const d3d9_parameters *p,uintptr_t caller)
+{
+ if(d3d9_diagnostic("CreateDevice profile",caller)){
+  print8("Direct3D 9 adapter=");number8(adapter);
+  print8(" type=");number8(type);print8(" behavior=");number8(behavior);
+  print8(" width=");number8(p->width);print8(" height=");number8(p->height);
+  print8(" format=");number8(p->format);print8(" count=");number8(p->count);
+  print8(" samples=");number8(p->samples);print8(" quality=");number8(p->quality);
+  print8(" swap=");number8(p->swap);print8(" windowed=");number8(p->windowed);
+  print8(" depth=");number8(p->depth);print8(" depth_format=");number8(p->depth_format);
+  print8(" flags=");number8(p->flags);print8(" refresh=");number8(p->refresh);
+  print8(" interval=");number8(p->interval);print8("\n");
+ }
+ return D3D9_UNAVAILABLE;
+}
+
 static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type,HANDLE focus,
                                   unsigned flags,d3d9_parameters *parameters,d3d9_device **out)
 {
@@ -175,10 +192,8 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  if(adapter||type!=1||flags!=0x20u||(parameters->depth&&parameters->depth_format!=D3D9_D16)||
     parameters->samples||parameters->quality||parameters->flags||parameters->refresh||
     (parameters->interval!=0&&parameters->interval!=1&&parameters->interval!=0x80000000u)||
-    parameters->count>1||parameters->swap!=1){
-  d3d9_diagnostic("CreateDevice profile",(uintptr_t)__builtin_return_address(0));
-  return D3D9_UNAVAILABLE;
- }
+    parameters->count>1||parameters->swap!=1)
+  return d3d9_reject_profile(adapter,type,flags,parameters,(uintptr_t)__builtin_return_address(0));
  HANDLE window=parameters->window?parameters->window:focus;
  win_rect144 client;
  if(!window||!f_GetClientRect(window,&client))return D3D9_INVALID;
@@ -189,7 +204,8 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  if(fullscreen){
   d3d9_display_mode mode;
   if(!d3d9_fullscreen_mode(&mode)||width!=mode.width||height!=mode.height||format!=mode.format||
-     parameters->interval==1)return D3D9_UNAVAILABLE;
+     parameters->interval==1)
+   return d3d9_reject_profile(adapter,type,flags,parameters,(uintptr_t)__builtin_return_address(0));
  }
  if(!d3d9_extent(width,height)||!d3d9_format(format))return D3D9_INVALID;
  d3d9_device *device=calloc8(1,sizeof(*device));
