@@ -225,6 +225,64 @@ static int MS f_memmove_s(void *dest,size_t capacity,const void *source,size_t c
  else memmove(dest,source,count);
  return error;
 }
+static int64_t MS f__atoi64(const char *text){
+ if(!text){*f__errno()=22;return 0;}
+ while(*text==' '||(*text>='\t'&&*text<='\r'))++text;
+ unsigned negative=*text=='-';
+ if(negative||*text=='+')++text;
+ uint64_t limit=(uint64_t)INT64_MAX+negative,value=0;
+ while(*text>='0'&&*text<='9'){
+  unsigned digit=(unsigned)(*text++-'0');
+  if(value>(limit-digit)/10){
+   *f__errno()=34;
+   return negative?INT64_MIN:INT64_MAX;
+  }
+  value=value*10+digit;
+ }
+ if(value==(uint64_t)INT64_MAX+1)return INT64_MIN;
+ return negative?-(int64_t)value:(int64_t)value;
+}
+typedef int (MS *crt_sort_compare8)(const void *,const void *);
+static void crt_swap8(uint8_t *left,uint8_t *right,size_t width){
+ for(size_t byte=0;byte<width;++byte){
+  uint8_t value=left[byte];
+  left[byte]=right[byte];
+  right[byte]=value;
+ }
+}
+static void crt_sift_down8(uint8_t *base,size_t root,size_t count,size_t width,
+                           crt_sort_compare8 compare){
+ while(root<count/2){
+  size_t child=root*2+1;
+  if(child+1<count&&compare(base+child*width,base+(child+1)*width)<0)++child;
+  if(compare(base+root*width,base+child*width)>=0)return;
+  crt_swap8(base+root*width,base+child*width,width);
+  root=child;
+ }
+}
+static void MS f_qsort(void *base,size_t count,size_t width,crt_sort_compare8 compare){
+ if(count<2)return;
+ if(!base||!compare||!width||count>SIZE_MAX/width){*f__errno()=22;return;}
+ for(size_t i=count/2;i;--i)crt_sift_down8(base,i-1,count,width,compare);
+ while(--count){
+  crt_swap8(base,(uint8_t*)base+count*width,width);
+  crt_sift_down8(base,0,count,width,compare);
+ }
+}
+static int MS __attribute__((target("sse2"))) f__finite(double value){
+ uint64_t bits;
+ memcpy(&bits,&value,sizeof(bits));
+ return (bits&UINT64_C(0x7ff0000000000000))!=UINT64_C(0x7ff0000000000000);
+}
+static float MS __attribute__((target("sse2"))) f_sqrtf(float value){
+ uint32_t bits;
+ memcpy(&bits,&value,sizeof(bits));
+ uint32_t magnitude=bits&UINT32_C(0x7fffffff);
+ if(magnitude>UINT32_C(0x7f800000)||((bits>>31)&&magnitude))*f__errno()=33;
+ float root;
+ __asm__("sqrtss %1,%0":"=x"(root):"x"(value));
+ return root;
+}
 static int MS f_memcmp(const void*a,const void*b,size_t n){return memcmp(a,b,n);}
 static size_t MS f_strlen(const char*s){return strlen(s);}
 static int MS f_strcmp(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return (uint8_t)*a-(uint8_t)*b;}
@@ -2356,6 +2414,7 @@ static const api8 api8_table[]={
  API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
  API8(time,2),{"_time64",(void*)(uintptr_t)&f_time,2},
  API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),
+ API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
  API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
  {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
  {"__CxxFrameHandler",guard_frame146,2},{"_CxxThrowException",guard_throw146,2},{"?terminate@@YAXXZ",guard_cxx8,2},{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
