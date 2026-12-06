@@ -33,6 +33,7 @@ typedef struct {
 } d3d9_parameters;
 typedef struct {int32_t pitch;void *bits;} d3d9_locked;
 typedef struct {uint32_t format,type,usage,pool,samples,quality,width,height;} d3d9_desc;
+typedef struct {uint32_t width,height,refresh,format;} d3d9_display_mode;
 
 _Static_assert(offsetof(d3d9_parameters,window)==32 && sizeof(d3d9_parameters)==64,"D3D9 present ABI");
 _Static_assert(sizeof(d3d9_locked)==16 && sizeof(d3d9_desc)==32,"D3D9 surface ABI");
@@ -136,6 +137,52 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
 }
 
 static unsigned MS d3d9_adapter_count(d3d9_object *api){(void)api;return 1;}
+static int d3d9_current_mode(d3d9_display_mode *out)
+{
+ if(!out)return D3D9_INVALID;
+ wui_display_mode144 mode;
+ if(ui_call144(WUI_METRICS144,0,&mode,1)<0||!mode.width||!mode.height||mode.bits_per_pixel!=32)
+  return D3D9_UNAVAILABLE;
+ *out=(d3d9_display_mode){mode.width,mode.height,0,D3D9_XRGB};
+ return 0;
+}
+static unsigned MS d3d9_adapter_mode_count(d3d9_object *api,unsigned adapter,unsigned format)
+{
+ (void)api;
+ d3d9_display_mode mode;
+ return !adapter&&format==D3D9_XRGB&&d3d9_current_mode(&mode)==0;
+}
+static int MS d3d9_adapter_enum_mode(d3d9_object *api,unsigned adapter,unsigned format,
+                                     unsigned index,d3d9_display_mode *out)
+{
+ (void)api;
+ if(adapter||index||format!=D3D9_XRGB)return D3D9_INVALID;
+ return d3d9_current_mode(out);
+}
+static int MS d3d9_adapter_display_mode(d3d9_object *api,unsigned adapter,d3d9_display_mode *out)
+{
+ (void)api;
+ return adapter?D3D9_INVALID:d3d9_current_mode(out);
+}
+static int MS d3d9_check_device_type(d3d9_object *api,unsigned adapter,unsigned type,
+                                      unsigned display,unsigned backbuffer,int windowed)
+{
+ (void)api;
+ if(adapter)return D3D9_INVALID;
+ return type==1&&windowed&&display==D3D9_XRGB&&(!backbuffer||d3d9_format(backbuffer))?
+        0:D3D9_UNAVAILABLE;
+}
+static HANDLE MS d3d9_adapter_monitor(d3d9_object *api,unsigned adapter)
+{
+ (void)api;
+ d3d9_display_mode mode;
+ return !adapter&&d3d9_current_mode(&mode)==0?MONITOR_HANDLE148:0;
+}
+static int MS d3d9_device_display_mode(d3d9_device *device,unsigned chain,d3d9_display_mode *out)
+{
+ (void)device;
+ return chain?D3D9_INVALID:d3d9_current_mode(out);
+}
 static int MS d3d9_get_api(d3d9_device *device,d3d9_object **out)
 {
  if(!out)return D3D9_INVALID;
@@ -327,11 +374,13 @@ static float MS __attribute__((target("sse2"))) d3d9_no_npatch(d3d9_device *devi
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 static const void *const d3d9_api_methods[17]={
  [0 ... 16]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
- [4]=d3d9_adapter_count,[6]=d3d9_no_memory_query,[15]=d3d9_no_memory_query,[16]=d3d9_create_device
+ [4]=d3d9_adapter_count,[6]=d3d9_adapter_mode_count,[7]=d3d9_adapter_enum_mode,
+ [8]=d3d9_adapter_display_mode,[9]=d3d9_check_device_type,[15]=d3d9_adapter_monitor,
+ [16]=d3d9_create_device
 };
 static const void *const d3d9_device_methods[119]={
  [0 ... 118]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
- [3]=d3d9_cooperative,[4]=d3d9_no_memory_query,[6]=d3d9_get_api,
+ [3]=d3d9_cooperative,[4]=d3d9_no_memory_query,[6]=d3d9_get_api,[8]=d3d9_device_display_mode,
  [11]=d3d9_unsupported_void,[12]=d3d9_no_memory_query,[15]=d3d9_one_chain,
  [17]=d3d9_present,[18]=d3d9_get_backbuffer,[21]=d3d9_unsupported_void,[22]=d3d9_unsupported_void,
  [32]=d3d9_read_target,[36]=d3d9_create_offscreen,[38]=d3d9_get_target,

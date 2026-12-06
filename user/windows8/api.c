@@ -2378,6 +2378,7 @@ static const api8 api8_table[]={
  API8(SetRectEmpty,4),API8(OffsetRect,4),
 #ifdef ENGINE_M14
  API8(IntersectRect,4),API8(EnumDisplayMonitors,4),API8(SystemParametersInfoA,4),
+ API8(EnumDisplayDevicesW,4),
  API8(CreateCompatibleDC,8),API8(DeleteDC,8),API8(CreateBitmap,8),API8(GetDIBits,8),
  API8(BitBlt,8),
 #endif

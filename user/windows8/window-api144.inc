@@ -69,8 +69,18 @@ typedef struct {
 _Static_assert(sizeof(win_display_mode144)==220,"Win64 DEVMODEW size");
 _Static_assert(offsetof(win_display_mode144,bits_per_pixel)==168,"Win64 DEVMODEW display fields");
 
+#ifdef ENGINE_M14
+static const WCHAR display_adapter148[]=u"\\\\.\\DISPLAY1";
+static unsigned display_adapter_name148(const WCHAR *name){
+ return !name||((uintptr_t)name>65535&&ui_class_name_equal144(display_adapter148,name));
+}
+#endif
 static int MS f_EnumDisplaySettingsW(const WCHAR *device,unsigned index,win_display_mode144 *out){
+#ifdef ENGINE_M14
+ if(!display_adapter_name148(device)||(index!=0&&index!=UINT32_MAX&&index!=UINT32_MAX-1))return 0;
+#else
  if(device||(index!=0&&index!=UINT32_MAX))return 0;
+#endif
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),3,0,0)||
     out->size!=sizeof(*out))return 0;
  wui_display_mode144 mode;
@@ -79,6 +89,9 @@ static int MS f_EnumDisplaySettingsW(const WCHAR *device,unsigned index,win_disp
   .size=sizeof(*out),.fields=0x1c0000,
   .bits_per_pixel=mode.bits_per_pixel,.width=mode.width,.height=mode.height
  };
+#ifdef ENGINE_M14
+ memcpy(out->device,display_adapter148,sizeof(display_adapter148));
+#endif
  return 1;
 }
 static HANDLE MS f_GetDesktopWindow(void){wui_metrics144 metrics;return window_metrics144(&metrics)?DESKTOP_HANDLE148:0;}
