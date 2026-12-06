@@ -6448,3 +6448,25 @@ for this export are still unverified. Full audit signoff remains 0
 of 8 areas.
 
 [Windows path split differential](../../evidence/audit/stage13crtstr/crt-splitpath-differential.json)
+
+### Round 249 - Installed CRT path ABI control
+
+The clean image stage13split from 848a2ced installed in QEMU and
+booted from disk twice without installer media. Build the Windows
+x64 fixture tests/m14/crt_secure_strings_native.c with
+CRT_SPLITPATH_PROBE and link the msvcrt import names including
+_splitpath_s. The exact PE refused by stage13crtstr at the
+unresolved path import executed successfully in Windows and the
+new guest. Both emitted 2aed3678 over 600 prior string operations
+and 240 path cases covering valid paths and failure handling.
+
+The unchanged original findstr.exe and sampled input from round
+245 still failed before application entry. The first unresolved
+import is now msvcrt.dll!clock. The staged data and PE hashes
+match the previous observations. This verifies the path export
+in the declared narrow locale and does not qualify original
+findstr execution. Full audit signoff remains 0 of 8 areas.
+
+[Old-image negative control](../../evidence/audit/stage13crtstr/crt-splitpath-negative.json)
+[Native path ABI comparison](../../evidence/audit/stage13split/crt-splitpath-positive.json)
+[Original findstr retest](../../evidence/audit/stage13split/findstr-import-retest.json)
