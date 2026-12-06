@@ -1,0 +1,356 @@
+/* Process-private Direct3D 9 software color pipeline. */
+#include "d3d9-raster.h"
+
+#define D3D9_INVALID ((int32_t)0x8876086cu)
+#define D3D9_UNAVAILABLE ((int32_t)0x8876086au)
+#define D3D9_LOST ((int32_t)0x88760868u)
+#define D3D9_NO_MEMORY ((int32_t)0x8007000eu)
+#define D3D9_NO_INTERFACE ((int32_t)0x80004002u)
+#define D3D9_XRGB 22u
+#define D3D9_ARGB 21u
+
+typedef const void *const *d3d9_vtable;
+typedef struct {d3d9_vtable vtable;unsigned refs;} d3d9_object;
+typedef struct d3d9_device d3d9_device;
+typedef struct {
+ d3d9_object object;
+ d3d9_device *device;
+ uint32_t *pixels;
+ unsigned width,height,format,pool,locked,usage;
+} d3d9_surface;
+struct d3d9_device {
+ d3d9_object object;
+ d3d9_object *api;
+ HANDLE window,focus;
+ uint64_t thread;
+ unsigned in_scene,cull,fvf,flags;
+ d3d9_surface target;
+};
+typedef struct {
+ uint32_t width,height,format,count,samples,quality,swap;
+ HANDLE window;
+ uint32_t windowed,depth,depth_format,flags,refresh,interval;
+} d3d9_parameters;
+typedef struct {int32_t pitch;void *bits;} d3d9_locked;
+typedef struct {uint32_t format,type,usage,pool,samples,quality,width,height;} d3d9_desc;
+
+_Static_assert(offsetof(d3d9_parameters,window)==32 && sizeof(d3d9_parameters)==64,"D3D9 present ABI");
+_Static_assert(sizeof(d3d9_locked)==16 && sizeof(d3d9_desc)==32,"D3D9 surface ABI");
+
+static const void *const d3d9_api_methods[17],*const d3d9_device_methods[119],
+                  *const d3d9_surface_methods[17];
+static const uint8_t d3d9_iunknown[16]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+static const uint8_t d3d9_iapi[16]={0xca,0xcb,0xbd,0x81,0xd4,0x64,0x6d,0x42,0xae,0x8d,0xad,1,0x47,0xf4,0x27,0x5c};
+static const uint8_t d3d9_idevice[16]={0x96,0x3b,0x22,0xd0,0x7a,0xbf,0xfd,0x43,0x92,0xbd,0xa4,0x3b,0x0d,0x82,0xb9,0xeb};
+static const uint8_t d3d9_isurface[16]={0x3a,0xaf,0xfb,0x0c,0xf6,0x9f,0x9a,0x42,0x99,0xb3,0xa2,0x79,0x6a,0xf8,0xb8,0x9b};
+static const uint8_t d3d9_iresource[16]={0x5d,0xc0,0xee,0x05,0x7d,0x8f,0x62,0x43,0xb9,0x99,0xd1,0xba,0xf3,0x57,0xc7,0x04};
+
+static int MS d3d9_unsupported(void){return D3D9_UNAVAILABLE;}
+static unsigned MS d3d9_addref(d3d9_object *object){return __atomic_add_fetch(&object->refs,1,__ATOMIC_RELAXED);}
+static unsigned MS d3d9_release(d3d9_object *object)
+{
+ unsigned refs=__atomic_sub_fetch(&object->refs,1,__ATOMIC_ACQ_REL);
+ if(refs)return refs;
+ if(object->vtable==d3d9_device_methods){
+  d3d9_device *device=(d3d9_device *)object;
+  free8(device->target.pixels);
+  d3d9_release(device->api);
+ }else if(object->vtable==d3d9_surface_methods){
+  d3d9_surface *surface=(d3d9_surface *)object;
+  d3d9_device *device=surface->device;
+  if(surface==&device->target){
+   d3d9_release(&device->object);
+   return 0;
+  }
+  free8(surface->pixels);
+  d3d9_release(&device->object);
+ }
+ free8(object);
+ return 0;
+}
+
+static unsigned MS d3d9_surface_addref(d3d9_surface *surface)
+{
+ unsigned refs=d3d9_addref(&surface->object);
+ if(refs==1&&surface==&surface->device->target)d3d9_addref(&surface->device->object);
+ return refs;
+}
+
+static int MS d3d9_query(d3d9_object *object,const void *iid,void **result)
+{
+ if(!iid||!result)return D3D9_INVALID;
+ *result=0;
+ const uint8_t *own=object->vtable==d3d9_api_methods?d3d9_iapi:
+                    object->vtable==d3d9_device_methods?d3d9_idevice:d3d9_isurface;
+ if(memcmp(iid,own,16)&&memcmp(iid,d3d9_iunknown,16)&&
+    (own!=d3d9_isurface||memcmp(iid,d3d9_iresource,16)))return D3D9_NO_INTERFACE;
+ if(own==d3d9_isurface)d3d9_surface_addref((d3d9_surface *)object);
+ else d3d9_addref(object);
+ *result=object;
+ return 0;
+}
+
+static int d3d9_format(unsigned format){return format==D3D9_XRGB||format==D3D9_ARGB;}
+static int d3d9_extent(unsigned width,unsigned height)
+{
+ return width&&height&&width<=2048&&height<=2048&&(uint64_t)width*height<=1024u*1024u;
+}
+static int d3d9_surface_init(d3d9_surface *surface,d3d9_device *device,unsigned width,
+                              unsigned height,unsigned format,unsigned pool)
+{
+ uint32_t *pixels=calloc8((size_t)width*height,4);
+ if(!pixels)return 0;
+ *surface=(d3d9_surface){.object={d3d9_surface_methods,pool==0?0:1},
+  .device=device,.pixels=pixels,.width=width,.height=height,.format=format,
+  .pool=pool,.usage=pool==0?1:0};
+ return 1;
+}
+static int d3d9_same_thread(const d3d9_device *device){return device->thread==tid142();}
+
+static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type,HANDLE focus,
+                                  unsigned flags,d3d9_parameters *parameters,d3d9_device **out)
+{
+ if(!parameters||!out)return D3D9_INVALID;
+ *out=0;
+ if(adapter||type!=1||flags!=0x20u||!parameters->windowed||parameters->depth||
+    parameters->samples||parameters->quality||parameters->flags||parameters->refresh||
+    (parameters->interval!=0&&parameters->interval!=1&&parameters->interval!=0x80000000u)||
+    parameters->count>1||parameters->swap!=1)return D3D9_UNAVAILABLE;
+ HANDLE window=parameters->window?parameters->window:focus;
+ win_rect144 client;
+ if(!window||!f_GetClientRect(window,&client))return D3D9_INVALID;
+ unsigned width=parameters->width?parameters->width:(unsigned)(client.right-client.left);
+ unsigned height=parameters->height?parameters->height:(unsigned)(client.bottom-client.top);
+ unsigned format=parameters->format?parameters->format:D3D9_XRGB;
+ if(!d3d9_extent(width,height)||!d3d9_format(format))return D3D9_INVALID;
+ d3d9_device *device=calloc8(1,sizeof(*device));
+ if(!device)return D3D9_NO_MEMORY;
+ device->object=(d3d9_object){d3d9_device_methods,1};
+ if(!d3d9_surface_init(&device->target,device,width,height,format,0)){free8(device);return D3D9_NO_MEMORY;}
+ device->api=api;device->window=window;device->focus=focus;device->flags=flags;
+ device->thread=tid142();device->cull=3;
+ d3d9_addref(api);
+ parameters->width=width;parameters->height=height;parameters->format=format;parameters->count=1;
+ *out=device;
+ return 0;
+}
+
+static unsigned MS d3d9_adapter_count(d3d9_object *api){(void)api;return 1;}
+static int MS d3d9_get_api(d3d9_device *device,d3d9_object **out)
+{
+ if(!out)return D3D9_INVALID;
+ d3d9_addref(device->api);*out=device->api;return 0;
+}
+static int MS d3d9_cooperative(d3d9_device *device)
+{
+ return d3d9_same_thread(device)&&f_IsWindow(device->window)?0:D3D9_LOST;
+}
+static int MS d3d9_scene_begin(d3d9_device *device)
+{
+ if(!d3d9_same_thread(device)||device->in_scene)return D3D9_INVALID;
+ if(!f_IsWindow(device->window))return D3D9_LOST;
+ device->in_scene=1;
+ return 0;
+}
+static int MS d3d9_scene_end(d3d9_device *device)
+{
+ if(!d3d9_same_thread(device)||!device->in_scene)return D3D9_INVALID;
+ device->in_scene=0;
+ return 0;
+}
+static int MS d3d9_set_fvf(d3d9_device *device,unsigned fvf)
+{
+ if(!d3d9_same_thread(device)||fvf!=0x44u)return D3D9_INVALID;
+ device->fvf=fvf;
+ return 0;
+}
+static int MS d3d9_get_fvf(d3d9_device *device,unsigned *fvf)
+{
+ if(!fvf)return D3D9_INVALID;
+ *fvf=device->fvf;
+ return 0;
+}
+static int MS d3d9_set_state(d3d9_device *device,unsigned state,unsigned value)
+{
+ if(!d3d9_same_thread(device)||state!=22||value<1||value>3)return D3D9_INVALID;
+ device->cull=value;
+ return 0;
+}
+static int MS d3d9_get_state(d3d9_device *device,unsigned state,unsigned *value)
+{
+ if(state!=22||!value)return D3D9_INVALID;
+ *value=device->cull;
+ return 0;
+}
+
+static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *rect,
+                         unsigned flags,uint32_t color,uint32_t depth,unsigned stencil)
+{
+ (void)depth;(void)stencil;
+ if(!d3d9_same_thread(device)||flags!=1||count>4096||(count&&!rect))return D3D9_INVALID;
+ d3d9_surface *target=&device->target;
+ if(target->format==D3D9_XRGB)color|=0xff000000u;
+ win_rect144 all={0,0,(int)target->width,(int)target->height};
+ if(!count){count=1;rect=&all;}
+ for(unsigned i=0;i<count;++i){
+  int left=rect[i].left>0?rect[i].left:0,top=rect[i].top>0?rect[i].top:0;
+  int right=rect[i].right<all.right?rect[i].right:all.right;
+  int bottom=rect[i].bottom<all.bottom?rect[i].bottom:all.bottom;
+  if(left>=right||top>=bottom)continue;
+  for(int y=top;y<bottom;++y)
+   for(int x=left;x<right;++x)target->pixels[(unsigned)y*target->width+(unsigned)x]=color;
+ }
+ return 0;
+}
+
+static int MS d3d9_draw_up(d3d9_device *device,unsigned primitive,unsigned count,
+                            const uint8_t *stream,unsigned stride)
+{
+ if(!d3d9_same_thread(device)||!device->in_scene||device->fvf!=0x44u||
+    primitive!=4||count>4096||stride<20||stride>2048||!stream)return D3D9_INVALID;
+ if(!count)return 0;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,((uint64_t)count*3-1)*stride+20,1,0,0))return D3D9_INVALID;
+ d3d9_surface *target=&device->target;
+ for(unsigned i=0;i<count;++i){
+  d3d9_screen_vertex vertices[3];
+  for(unsigned j=0;j<3;++j,stream+=stride){
+   uint32_t words[5];
+   memcpy(words,stream,sizeof(words));
+   if(!d3d9_screen_coord(words[0],&vertices[j].x)||
+      !d3d9_screen_coord(words[1],&vertices[j].y)||
+      (words[2]&0x7fffffffu)>0x3f800000u||
+      (words[3]&0x80000000u)||!words[3]||words[3]>=0x7f800000u)return D3D9_INVALID;
+   vertices[j].color=words[4]|(target->format==D3D9_XRGB?0xff000000u:0);
+  }
+  if(!d3d9_triangle(target->pixels,target->width,target->height,
+                    vertices[0],vertices[1],vertices[2],device->cull))return D3D9_INVALID;
+ }
+ return 0;
+}
+
+static int MS d3d9_get_target(d3d9_device *device,unsigned index,d3d9_surface **out)
+{
+ if(index||!out)return D3D9_INVALID;
+ d3d9_surface_addref(&device->target);
+ *out=&device->target;
+ return 0;
+}
+static int MS d3d9_get_backbuffer(d3d9_device *device,unsigned chain,unsigned index,
+                                   unsigned type,d3d9_surface **out)
+{
+ return chain||type?D3D9_INVALID:d3d9_get_target(device,index,out);
+}
+static int MS d3d9_create_offscreen(d3d9_device *device,unsigned width,unsigned height,
+                                    unsigned format,unsigned pool,d3d9_surface **out,HANDLE *shared)
+{
+ if(!out)return D3D9_INVALID;
+ *out=0;
+ if(!d3d9_same_thread(device)||pool!=2||shared||!d3d9_extent(width,height)||!d3d9_format(format))
+  return D3D9_INVALID;
+ d3d9_surface *surface=calloc8(1,sizeof(*surface));
+ if(!surface)return D3D9_NO_MEMORY;
+ if(!d3d9_surface_init(surface,device,width,height,format,pool)){free8(surface);return D3D9_NO_MEMORY;}
+ d3d9_addref(&device->object);
+ *out=surface;
+ return 0;
+}
+static int MS d3d9_read_target(d3d9_device *device,d3d9_surface *from,d3d9_surface *to)
+{
+ if(!d3d9_same_thread(device)||from!=&device->target||!to||to->object.vtable!=d3d9_surface_methods||
+    to->device!=device||to->pool!=2||to->locked||from->width!=to->width||
+    from->height!=to->height||from->format!=to->format)return D3D9_INVALID;
+ memcpy(to->pixels,from->pixels,(size_t)from->width*from->height*4);
+ return 0;
+}
+static int MS d3d9_lock_surface(d3d9_surface *surface,d3d9_locked *out,const win_rect144 *in,unsigned flags)
+{
+ if(!d3d9_same_thread(surface->device)||surface->pool!=2||!out||surface->locked||(flags&~0x810u))
+  return D3D9_INVALID;
+ unsigned x=0,y=0;
+ if(in){
+  if(in->left<0||in->top<0||in->right<=in->left||in->bottom<=in->top||
+     (unsigned)in->right>surface->width||(unsigned)in->bottom>surface->height)return D3D9_INVALID;
+  x=(unsigned)in->left;y=(unsigned)in->top;
+ }
+ out->bits=surface->pixels+(size_t)y*surface->width+x;
+ out->pitch=(int32_t)(surface->width*4);
+ surface->locked=1;
+ return 0;
+}
+static int MS d3d9_unlock_surface(d3d9_surface *surface)
+{
+ if(!d3d9_same_thread(surface->device)||!surface->locked)return D3D9_INVALID;
+ surface->locked=0;
+ return 0;
+}
+static int MS d3d9_surface_desc(d3d9_surface *surface,d3d9_desc *desc)
+{
+ if(!desc)return D3D9_INVALID;
+ *desc=(d3d9_desc){surface->format,1,surface->usage,surface->pool,0,0,surface->width,surface->height};
+ return 0;
+}
+static unsigned MS d3d9_surface_type(d3d9_surface *surface){(void)surface;return 1;}
+static int MS d3d9_surface_device(d3d9_surface *surface,d3d9_device **out)
+{
+ if(!out)return D3D9_INVALID;
+ *out=surface->device;d3d9_addref(&surface->device->object);return 0;
+}
+static int MS d3d9_present(d3d9_device *device,const void *source,const void *target,HANDLE override,
+                           const void *dirty)
+{
+ if(!d3d9_same_thread(device)||device->in_scene||source||target||dirty||
+    (override&&override!=device->window))return D3D9_INVALID;
+ const d3d9_surface *surface=&device->target;
+ uint32_t *opaque=0;
+ if(surface->format==D3D9_ARGB){
+  size_t count=(size_t)surface->width*surface->height;
+  opaque=alloc8(count*4);
+  if(!opaque)return D3D9_NO_MEMORY;
+  for(size_t i=0;i<count;++i)opaque[i]=surface->pixels[i]|0xff000000u;
+ }
+ wui_image_request148 image={.pixels=(uintptr_t)(opaque?opaque:surface->pixels),.width=surface->width,
+  .height=surface->height,.stride=(int32_t)(surface->width*4),.format=2,
+  .clip_width=(int)surface->width,.clip_height=(int)surface->height};
+ int64_t status=ui_call144(WUI_PRESENT_GL1413,device->window,&image,0);
+ if(opaque)free8(opaque);
+ return status==0?0:status==-8?D3D9_NO_MEMORY:D3D9_LOST;
+}
+
+static unsigned MS d3d9_one_chain(d3d9_device *device){(void)device;return 1;}
+static unsigned MS d3d9_no_memory_query(d3d9_device *device){(void)device;return 0;}
+static int MS d3d9_software_vertex_processing(d3d9_device *device){return device->flags==0x20u;}
+static void MS d3d9_surface_preload(d3d9_surface *surface){(void)surface; /* System RAM is already resident on access. */}
+static NORETURN void MS d3d9_unsupported_void(void){fail8("The Direct3D 9 method is unavailable in this software profile.");}
+static float MS __attribute__((target("sse2"))) d3d9_no_npatch(d3d9_device *device){(void)device;return 0.0f;}
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winitializer-overrides"
+static const void *const d3d9_api_methods[17]={
+ [0 ... 16]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
+ [4]=d3d9_adapter_count,[6]=d3d9_no_memory_query,[15]=d3d9_no_memory_query,[16]=d3d9_create_device
+};
+static const void *const d3d9_device_methods[119]={
+ [0 ... 118]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_addref,[2]=d3d9_release,
+ [3]=d3d9_cooperative,[4]=d3d9_no_memory_query,[6]=d3d9_get_api,
+ [11]=d3d9_unsupported_void,[12]=d3d9_no_memory_query,[15]=d3d9_one_chain,
+ [17]=d3d9_present,[18]=d3d9_get_backbuffer,[21]=d3d9_unsupported_void,[22]=d3d9_unsupported_void,
+ [32]=d3d9_read_target,[36]=d3d9_create_offscreen,[38]=d3d9_get_target,
+ [41]=d3d9_scene_begin,[42]=d3d9_scene_end,[43]=d3d9_clear,[57]=d3d9_set_state,
+ [58]=d3d9_get_state,[78]=d3d9_software_vertex_processing,[80]=d3d9_no_npatch,
+ [83]=d3d9_draw_up,[89]=d3d9_set_fvf,[90]=d3d9_get_fvf
+};
+static const void *const d3d9_surface_methods[17]={
+ [0 ... 16]=d3d9_unsupported,[0]=d3d9_query,[1]=d3d9_surface_addref,[2]=d3d9_release,
+ [3]=d3d9_surface_device,[7]=d3d9_no_memory_query,[8]=d3d9_no_memory_query,
+ [9]=d3d9_surface_preload,[10]=d3d9_surface_type,[12]=d3d9_surface_desc,
+ [13]=d3d9_lock_surface,[14]=d3d9_unlock_surface
+};
+#pragma clang diagnostic pop
+
+static d3d9_object *MS f_Direct3DCreate9(unsigned sdk)
+{
+ if(sdk!=32u)return 0;
+ d3d9_object *api=alloc8(sizeof(*api));
+ if(api)*api=(d3d9_object){d3d9_api_methods,1};
+ return api;
+}

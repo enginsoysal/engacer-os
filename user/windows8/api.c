@@ -2671,6 +2671,7 @@ static int MS f_EngacerGpuDeleteContext(HANDLE context){
  return !gpu_api1413(W8_GPU_DELETE1413,context,0);
 }
 #include "wgl1413.inc"
+#include "d3d9-device.inc"
 static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
  /* SND_FILENAME | SND_ASYNC, with optional SND_NODEFAULT. */
  const unsigned required=0x20001,allowed=required|2;
@@ -2685,6 +2686,7 @@ static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  dll=api_set_target1411(dll);
+ if(!case8(dll,"d3d9.dll")&&name&&equal8(name,"Direct3DCreate9"))return f_Direct3DCreate9;
  if(!case8(dll,"opengl32.dll")&&name){
   if(equal8(name,"wglCreateContext"))return f_wglCreateContext;
   if(equal8(name,"wglMakeCurrent"))return f_wglMakeCurrent;
