@@ -12,7 +12,8 @@
 #define W8_X86_BASE UINT64_C(0x40000000)
 #define W8_X86_LIMIT UINT64_C(0x60000000)
 #define W8_FIXED_PE_BASE1412 UINT64_C(0x400000)
-#define W8_FIXED_PE_LIMIT1412 UINT64_C(0x420000)
+/* One 2 MiB page-table span, reserved by the installed kernel linker script. */
+#define W8_FIXED_PE_LIMIT1412 UINT64_C(0x600000)
 static inline unsigned w8_fixed_pe_range1412(uint64_t base,uint64_t bytes){
  return base>=W8_FIXED_PE_BASE1412&&base<W8_FIXED_PE_LIMIT1412&&bytes<=W8_FIXED_PE_LIMIT1412-base;
 }
