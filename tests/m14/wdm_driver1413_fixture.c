@@ -23,6 +23,32 @@ static int check_events(void){
            KeWaitForSingleObject(unregistered,0,0,0,&poll)==(int32_t)0xc00000bbu;
 }
 #endif
+#ifdef POOL_FIXTURE1413
+__declspec(dllimport) void *ExAllocatePool2(uint64_t,size_t,uint32_t);
+__declspec(dllimport) void ExFreePoolWithTag(void *,uint32_t);
+static int check_driver_pool(void){
+    const uint32_t tag=0x6c6f6f50u;
+    unsigned char *slots[16];
+    if(ExAllocatePool2(0x80,16,tag)||ExAllocatePool2(0x40,0,tag)||
+       ExAllocatePool2(0x40,16,0)||ExAllocatePool2(0x40,65537,tag))return 0;
+    for(unsigned i=0;i<16;++i){
+        unsigned bytes=i?37:65536;
+        slots[i]=ExAllocatePool2(0x40,bytes,tag);
+        if(!slots[i]||((uintptr_t)slots[i]&4095))return 0;
+        for(unsigned j=0;j<i;++j)if(slots[i]==slots[j])return 0;
+        if(slots[i][0]||slots[i][bytes-1])return 0;
+        slots[i][bytes-1]=0x95;
+    }
+    if(ExAllocatePool2(0x40,1,tag))return 0;
+    ExFreePoolWithTag(slots[15],tag);
+    unsigned char *replacement=ExAllocatePool2(0x40,37,tag);
+    if(!replacement||replacement[36])return 0;
+    ExFreePoolWithTag(replacement,tag);
+    /* Leave one live block for the loader's driver unload cleanup. */
+    for(unsigned i=1;i<15;++i)ExFreePoolWithTag(slots[i],tag);
+    return 1;
+}
+#endif
 __declspec(dllimport) void IofCompleteRequest(wdm1413_irp *,int8_t);
 __declspec(dllimport) void RtlInitUnicodeString(wdm1413_unicode_string *,const uint16_t *);
 __declspec(dllimport) void RtlCopyUnicodeString(wdm1413_unicode_string *,const wdm1413_unicode_string *);
@@ -319,6 +345,9 @@ int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *regist
 #endif
 #ifdef KEVENT_FIXTURE1413
     if(!check_events())return (int32_t)0xc000000du;
+#endif
+#ifdef POOL_FIXTURE1413
+    if(!check_driver_pool())return (int32_t)0xc000000du;
 #endif
     if(!registry||driver->size!=sizeof(*driver)||!driver->device_object)return (int32_t)0xc000000du;
 #ifdef USB_DESCRIPTOR_FIXTURE1413

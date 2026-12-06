@@ -297,6 +297,58 @@ static void driver_events_close1413(void){
  memset(driver_events1413,0,sizeof(driver_events1413));
 }
 
+/* Driver-private resident pages outside the Win32 VirtualAlloc ranges. */
+#define DRIVER_POOL_BASE1413 UINT64_C(0x138000000)
+#define DRIVER_POOL_SLOT1413 65536u
+static struct {unsigned bytes,tag;} driver_pool1413[16];
+static lock142 driver_pool_lock1413;
+
+static uint64_t driver_pool_address1413(unsigned index){
+ return DRIVER_POOL_BASE1413+(uint64_t)index*DRIVER_POOL_SLOT1413;
+}
+
+static void *MS driver_pool_allocate1413(uint64_t flags,size_t size,uint32_t tag){
+ if((uint32_t)flags!=0x40||!size||size>DRIVER_POOL_SLOT1413||!tag)return 0;
+ unsigned bytes=(unsigned)(size+4095)&~4095u;
+ uint64_t address=0;
+ lock_enter142(&driver_pool_lock1413);
+ for(unsigned i=0;i<16;++i){
+  if(driver_pool1413[i].bytes)continue;
+  uint64_t base=driver_pool_address1413(i);
+  if(sys8(W8_SYS_MAP,base,bytes,3,0,0))continue;
+  driver_pool1413[i].bytes=bytes;
+  driver_pool1413[i].tag=tag;
+  address=base;
+  break;
+ }
+ lock_leave142(&driver_pool_lock1413);
+ return (void *)(uintptr_t)address;
+}
+
+static void driver_pool_release1413(unsigned slot){
+ if(sys8(W8_SYS_UNMAP,driver_pool_address1413(slot),driver_pool1413[slot].bytes,0,0,0))
+  fail8("Private driver pool mapping could not be released.");
+ driver_pool1413[slot].bytes=0;
+ driver_pool1413[slot].tag=0;
+}
+
+static void MS driver_pool_free1413(void *address,uint32_t tag){
+ uint64_t offset=(uintptr_t)address-DRIVER_POOL_BASE1413;
+ unsigned slot=(unsigned)(offset/DRIVER_POOL_SLOT1413);
+ if(offset>=16u*DRIVER_POOL_SLOT1413||(offset%DRIVER_POOL_SLOT1413))
+  fail8("Invalid private driver pool address.");
+ lock_enter142(&driver_pool_lock1413);
+ if(!driver_pool1413[slot].bytes||driver_pool1413[slot].tag!=tag)
+  fail8("Invalid private driver pool tag or lifetime.");
+ driver_pool_release1413(slot);
+ lock_leave142(&driver_pool_lock1413);
+}
+
+static void driver_pool_close1413(void){
+ for(unsigned i=0;i<16;++i)
+  if(driver_pool1413[i].bytes)driver_pool_release1413(i);
+}
+
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
  int64_t counter=(int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)frequency,0,0,0);
  if(counter<0)fail8("Invalid driver performance counter output.");
@@ -311,6 +363,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
   return 0;
  }
  if(case8(dll,"ntoskrnl.exe"))return 0;
+ if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
+ if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
@@ -853,6 +907,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  }
  lock_enter142(&loader_lock142);
  driver_events_close1413();
+ driver_pool_close1413();
  if(base)pe8_release_impl142(base);
  driver_active1413=0;
  lock_leave142(&loader_lock142);
