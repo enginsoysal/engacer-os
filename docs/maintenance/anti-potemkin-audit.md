@@ -3618,3 +3618,31 @@ M14 roadmap progress is 10 of 17 (59%).
 [Installed compact baseline](../../evidence/audit/stage13gpuword-compact.json)
 [Seed 53968](../../evidence/audit/stage13gpuword-seed53968.json)
 [Seed 65535](../../evidence/audit/stage13gpuword-seed65535.json)
+
+### Round 148 - same-media VirGL lifecycle and WGL presentation
+
+The stage13gpuword ISO from adeceab1 passed the two-owner VirGL
+observer, WGL presentation, and the VMware installation and original
+7-Zip window regression. All reports have the same build ID and ISO
+digest as the seeded compute test.
+
+The two original MSI installations owned separate test services and
+two live GPU contexts. The Notepad++ test service kept its process ID
+and GPU handle during the 7-Zip removal and reinstall. It verified
+pixels before stopping and after reboot. No GPU contexts were
+retained. A separate WGL test completed 12 swaps, observed 87162
+matching compositor pixels, and retained zero app pages. The GPU
+callers are test fixtures using the app ownership and Windows API
+paths. Physical GPU qualification and unmodified Windows GPU
+callers remain open.
+
+Reproduce with private_services1412_native.py --gpu --image-revision
+stage13gpuword --remove-active-gpu-service --reinstall-with-live-gpu-peer
+and file_control1413_native.py --image-revision stage13gpuword --gpu
+--wgl after the compact baseline. Test the identical ISO in VMware
+with vmware_starter14.py and vmware4.py --stage 13 --image-revision
+stage13gpuword. M14 roadmap progress is 10 of 17 (59%).
+
+[Two-owner VirGL lifecycle](../../evidence/audit/stage13gpuword-virgl-lifecycle.json)
+[WGL presentation](../../evidence/audit/stage13gpuword-wgl.json)
+[VMware and original 7-Zip](../../evidence/audit/stage13gpuword-vmware.json)
