@@ -6728,3 +6728,19 @@ guard before reaching its evidence workflow. Imported helpers and
 normal-mode verification retain their existing entry points. This
 round did not replay the historical VM campaigns. Full audit signoff
 remains 0 of 8 areas.
+
+### Round 260 - False green in M14.13 pointer-capture host test
+
+High severity for this test's evidence integrity. In
+tests/m14/capture1413_host.py:25 the Python assertion was the only
+check of the DLL's result before printing PASS. Under Python 3.10
+-O, a controlled ctypes.CDLL substitute returning failure case 7
+printed PASS and exited zero. The substitute only exercised the
+Python result gate and did not model native input.
+
+The runner now raises unconditionally for a nonzero result. The
+same injected case exits 1 and reports case 7. A real optimized run
+compiled and loaded the host DLL and passed its eleven cases. This
+verifies the host harness and the included focus broker logic in
+its two-owner fixture. It does not qualify QEMU/VMware guest input
+or physical mouse capture. Full audit signoff remains 0 of 8 areas.

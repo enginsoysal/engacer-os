@@ -22,7 +22,8 @@ def main():
     capture = ctypes.CDLL(str(dll)).capture1413
     capture.restype = ctypes.c_uint
     result = capture()
-    assert result == 0, f"Kernel capture check failed at assertion {result}"
+    if result != 0:
+        raise RuntimeError(f"Kernel capture check failed at case {result}")
     print("PASS 11 kernel pointer capture assertions")
 
 
