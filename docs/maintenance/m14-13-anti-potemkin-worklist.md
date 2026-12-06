@@ -577,3 +577,35 @@ Descriptor value readback and exclusive driver-session binding remain open.
 [Clean installation and boots](../../evidence/audit/stage13usbprop/compact.json)
 [Native hotplug report](../../evidence/audit/stage13usbprop/keyboard-hotplug.json)
 [Guest probe output](../../evidence/audit/stage13usbprop/caller-output.txt)
+
+### Additional finding from the hotplug run
+
+The guest loader messages called the purpose-built input probe an
+"original Windows executable" despite the test runner compiling the probe
+and installing it in the fixture's executable slot. This is a misleading
+provenance diagnostic. The same wording was emitted for arbitrary mapped PE
+images. The loader itself has no matching vendor-binary provenance check.
+
+Commit a5725360 changes both messages to identify the PE mapping and
+Windows entry dispatch. The load and dispatch operations are unchanged.
+Existing observer checks recognize the legacy wording for older media.
+The SQLDiff observer continues to compare the expected size and
+fingerprint before associating the result with its externally pinned
+binary. The new hotplug observer option --require-neutral-pe-log rejects
+the old guest transcript, a transcript containing both old and new claims,
+and transcripts missing the expected dispatch or mapped image. The
+optimized observer accepted a neutral synthetic transcript.
+
+The clean stage13pelog build from a5725360 installed and booted twice
+without installation media. The command
+`py -3.10 -O tests/m14/keyboard1413_native.py --image-revision stage13pelog --source-commit a572536091a3510678b0cbff38f9678b98cd9faa --isolation --hotplug --motion 7 -3 --require-neutral-pe-log`
+ran the same probe bytes as the old build, with fixture SHA-256
+3578d670ecd754b40d1ba45d44adf12a9542dfc818f8a65df46021fb7a5393ed.
+The installed guest printed both neutral messages, completed the
+input and removal checks, and retained zero app pages. The old
+provenance diagnostic finding is closed. This result proves the
+fixture launched and handled input on that ISO.
+
+[Clean installation and boots](../../evidence/audit/stage13pelog/compact.json)
+[Native hotplug report](../../evidence/audit/stage13pelog/keyboard-hotplug.json)
+[Corrected guest probe output](../../evidence/audit/stage13pelog/caller-output.txt)
