@@ -6146,3 +6146,30 @@ signoff remains 0 of 8 areas.
 
 [Compact installation](../../evidence/audit/stage13cursor/compact.json)
 [Cursor test and capture hashes](../../evidence/audit/stage13cursor/cursor-observation.json)
+
+### Round 237 - Same-image VMware installation and QEMU regression
+
+The stage13cursor VMware starter build ID and embedded ISO SHA-256
+match the QEMU compact installation from round 236. Reproduce
+with python -O tools/release/vmware_starter14.py and python -O
+tests/m14/vmware4.py, both with --stage 13 --image-revision
+stage13cursor. The blank-disk installation passed and the installed
+disk booted twice with the ISO disconnected. This VMware profile
+uses UEFI with Secure Boot off.
+
+An original 7-Zip MSI installed and the file manager opened, moved
+and closed. The stopped VMware disk had the exact expected PE hash.
+The first after-close sample still matched 99.973% of the moved
+window. The next sample matched 0.0314%. This run directly observed
+the transient that the earlier round 218 retry could not reproduce.
+
+The same-ISO QEMU process-level regression independently passed
+the 4 MiB texture allocation and recovery query from round 234.
+The VMware run qualified install, boot and the observed original
+window operations. Direct3D cursor pixels were checked in QEMU.
+Physical hardware and Secure Boot remain unverified. Full audit
+signoff remains 0 of 8 areas.
+
+[VMware installation and application receipt](../../evidence/audit/stage13cursor/vmware.json)
+[VMware close timing samples](../../evidence/audit/stage13cursor/vmware-close-observations.json)
+[QEMU texture query regression](../../evidence/audit/stage13cursor/texture-memory-regression.json)
