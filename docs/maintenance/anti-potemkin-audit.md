@@ -4646,3 +4646,27 @@ Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 [Same fixture refused by the old ISO](../../evidence/audit/stage13wide-old-import-refusal.json)
 [Windows and installed Engacer passing result](../../evidence/audit/stage13wide-probe.json)
 [Original Bubbles refusal](../../evidence/audit/stage13wide-bubbles-refusal.json)
+
+### Round 183 - standard fixed PE32+ base and large VM coexistence
+
+The first round 182 fixture was accepted by Windows and refused by
+Engacer before import parsing at loader141.inc:758. Its ordinary
+0x140000000 fixed base collided with the start of Engacer's large
+VirtualAlloc region. Commit 3f06800c separates the upper page-table
+branch boundary from the large-allocation start. M14 now reserves
+[0x140000000, 0x148000000) for aligned fixed PE32+ images, and the space
+above it still fits the full 384 MiB reservation. The loader still
+requires a bounded reservation and applies image section permissions.
+
+Build 3f06800c as stage13fixedpe. Run the compact installed QEMU test
+and retry the exact previously refused probe without relinking it.
+Separately compile windows_fixed_image_vm_probe.c as freestanding x64,
+link with /nodefaultlib /timestamp:0 /subsystem:console /entry:entry
+/base:0x140000000 /fixed and link its declarations from Kernel32.
+The second probe verifies the image base, rejection of a VirtualAlloc
+reservation on the loaded image, a 384 MiB reservation, two actual
+writes at the edges and release. It passes on Windows. The clean M14
+build and both installed guest tests are pending at this checkpoint.
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Previous ISO rejection](../../evidence/audit/stage13wide-probe-fixed-base-refusal.json)
