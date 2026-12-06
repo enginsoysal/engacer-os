@@ -3070,3 +3070,22 @@ closing the hardware-driver gate. M14 roadmap progress remains 10 of 17
 
 [Mutation serial log](../../evidence/audit/stage13event-wdm-mutation.log)
 [Restored fixture result](../../evidence/audit/stage13event-wdm-recheck.json)
+
+### Round 124 - measured WDM result in the report
+
+The host previously populated the buffered result with the expected
+arithmetic. The guest checked the actual response before exiting, as
+verified by the mutation in round 123, but the JSON gave readers no
+observable value to compare. The x64 probe now prints the actual
+response and the host requires exactly one measurement and checks it
+against the randomized input. The report identifies the caller as a
+compiled test probe.
+
+The same installed QEMU stage13event image from 4dfed0e5 passed
+file_control1413_native.py --image-revision stage13event --driver
+--reference-driver winusb under Python optimization. The probe submitted
+33609537 and observed 67219075. Teardown retained zero pages. WinUSB
+again stopped at KeLeaveCriticalRegion. No additional closure gate is
+satisfied. M14 roadmap progress remains 10 of 17 (59%).
+
+[Measured report](../../evidence/audit/stage13event-wdm-measured.json)

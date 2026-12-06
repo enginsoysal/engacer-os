@@ -171,6 +171,12 @@ void entry(void){
     verify_cancel(0x80002020u);
     value=WDM_BUFFERED_INPUT;
     if(EngacerDriverControlW(driver,0x80002000u,&value)||value!=2u*WDM_BUFFERED_INPUT+1u)ExitProcess(96);
+    char observation[]="M1413_WDM_BUFFERED_RESULT=00000000\n";
+    static const char hex[]="0123456789abcdef";
+    for(unsigned i=0;i<8;++i)
+        observation[sizeof(observation)-3-i]=hex[(value>>(4*i))&15u];
+    if(!WriteFile(GetStdHandle((unsigned)-11),observation,sizeof(observation)-1,&written,0)||
+       written!=sizeof(observation)-1)ExitProcess(83);
     static const char message[]="M1413_WDM_DRIVER_CALLBACK_PASS\n";
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(83);
     ExitProcess(0);

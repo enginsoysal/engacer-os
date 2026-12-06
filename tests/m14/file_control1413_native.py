@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import secrets
 from pathlib import Path
 import sys
@@ -313,7 +314,7 @@ def main():
             finally:
                 (out / (name + "-serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
             (out / (name + "-caller-output.txt")).write_text(output, encoding="utf-8")
-            if not (expected in output):
+            if expected not in output.splitlines():
                 raise AssertionError(output)
             if args.reference_driver:
                 lines = output.splitlines()
@@ -325,14 +326,14 @@ def main():
                 if not missing_import.startswith("Unsupported import: "):
                     raise AssertionError(output)
                 (out / "first-unresolved-import.txt").write_text(missing_import + "\n", encoding="utf-8")
-            return f.stats(guest)[0] - pages_before
+            return f.stats(guest)[0] - pages_before, output
 
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   fixture_sha256=hashlib.sha256(fixture).hexdigest())
     if args.whp:
         marker = "M1413_WHP_LONG_MODE_PASS" if args.whp_long else "M1413_WHP_CANCEL_PASS"
-        nested = test("nested", marker, "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
-        absent = test("absent", "M1413_WHP_NO_SVM_PASS", "max,svm=off,x2apic=off")
+        nested, _ = test("nested", marker, "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off")
+        absent, _ = test("absent", "M1413_WHP_NO_SVM_PASS", "max,svm=off,x2apic=off")
         if not (nested == absent == 0):
             raise AssertionError((nested, absent))
         report.update(setup_on_nested_svm=True, setup_rejected_without_svm=True,
@@ -346,7 +347,7 @@ def main():
                           amd64_unmapped_fault_gpa="0x6000", amd64_control_register_roundtrip=True,
                           amd64_port_write=0x5a, amd64_emulated_port_read=0x42, amd64_port=0x3f8)
     elif args.wgl:
-        retained = test("gpu", "M1413_WGL_COLOR_PASS")
+        retained, _ = test("gpu", "M1413_WGL_COLOR_PASS")
         if not (retained == 0 and visible_pixels >= 1024):
             raise AssertionError((retained, visible_pixels))
         report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=96,
@@ -360,18 +361,22 @@ def main():
                       stale_context_rejected=True, invalid_read_preserved_output=True,
                       second_target_survived_first_context_removal=True, retained_pages=retained)
     elif args.gpu:
-        retained = test("gpu", "M1413_GPU_PROCESS_ISOLATION_PASS")
+        retained, _ = test("gpu", "M1413_GPU_PROCESS_ISOLATION_PASS")
         if not (retained == 0):
             raise AssertionError(retained)
         report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=64,
                       foreign_handle_rejected=True, stale_handle_rejected=True,
                       child_output_survived_parent_context_removal=True, retained_pages=retained)
     elif args.driver:
-        retained = test("wdm-driver", "M1413_WDM_DRIVER_CALLBACK_PASS")
+        retained, caller_output = test("wdm-driver", "M1413_WDM_DRIVER_CALLBACK_PASS")
+        observations = re.findall(r"^M1413_WDM_BUFFERED_RESULT=([0-9a-f]{8})$", caller_output, re.MULTILINE)
+        if len(observations) != 1 or int(observations[0], 16) != wdm_input * 2 + 1:
+            raise AssertionError(f"Unexpected guest buffered result: {observations!r}")
         if not (retained == 0):
             raise AssertionError(retained)
         report.update(driver_sha256=hashlib.sha256(driver).hexdigest(),
-                      buffered_request_input=wdm_input, buffered_request_output=wdm_input * 2 + 1,
+                      caller_role="compiled WDM test probe",
+                      buffered_request_input=wdm_input, buffered_request_output=int(observations[0], 16),
                       unsupported_request_rejected=True, retained_pages=retained,
                       unsupported_driver_sha256=hashlib.sha256(unsupported_driver).hexdigest(),
                       unknown_import_rejected_and_app_continued=True,
@@ -418,7 +423,7 @@ def main():
                           first_unresolved_import=(out / "first-unresolved-import.txt")
                           .read_text(encoding="utf-8").strip().removeprefix("Unsupported import: "))
     else:
-        retained = test("file-control", "M1413_FILE_CONTROL_PASS")
+        retained, _ = test("file-control", "M1413_FILE_CONTROL_PASS")
         payload = ui.s.s.document(disk, "/Users/Owner/Documents/FileControl1413.bin")
         if payload != b"\x01" + bytes(args.file_size - 1) or retained != 0:
             raise AssertionError("File-control payload or resource lifetime was incorrect")
