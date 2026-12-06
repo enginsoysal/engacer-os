@@ -130,3 +130,22 @@ only. Original applications and physical GPUs remain separate.
 
 Progress on this initial worklist is 4 of 9 rows closed. The next
 row is the optimized registry observer.
+
+Item 5 is closed for the historical registry observer defect.
+Executed the old assertions and the current checks for build
+identity, normal completion marker, restart marker, and zero
+retained pages in Python optimization levels 0, 1 and 2. All 48
+positive and negative outcomes matched. The old optimized code
+accepted invalid input in each group. The repaired checks rejected
+every invalid input and still accepted each valid input.
+
+This verifies the evidence gate itself. The unavailable matching
+M14.3 baseline manifest prevented a historical guest replay.
+The separately recorded M14.13 A/B lifecycle is not a substitute
+for a native replay of that historical image.
+
+[All four observer gates](../../evidence/audit/registry143-all-observer-controls.json)
+[Original restart control](../../evidence/audit/registry143-check-optimization.json)
+
+Progress on this initial worklist is 5 of 9 rows closed. The next
+row is the SVM observer and stale success receipt.

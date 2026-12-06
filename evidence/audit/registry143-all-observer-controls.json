@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "scope": "Extracted M14.3 observer; no native runtime qualification",
+  "cases": {
+    "build/O0": {
+      "old_invalid": "rejected",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "build/O1": {
+      "old_invalid": "accepted",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "build/O2": {
+      "old_invalid": "accepted",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "retained_pages/O0": {
+      "old_invalid": "rejected",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "retained_pages/O1": {
+      "old_invalid": "accepted",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "retained_pages/O2": {
+      "old_invalid": "accepted",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "app/O0": {
+      "old_invalid": "rejected",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "app/O1": {
+      "old_invalid": "accepted",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "app/O2": {
+      "old_invalid": "accepted",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "restart/O0": {
+      "old_invalid": "rejected",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "restart/O1": {
+      "old_invalid": "accepted",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    },
+    "restart/O2": {
+      "old_invalid": "accepted",
+      "old_valid": "accepted",
+      "current_invalid": "rejected",
+      "current_valid": "accepted"
+    }
+  }
+}
