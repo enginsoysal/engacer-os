@@ -4593,3 +4593,28 @@ Windows host. The PE export remains unbound while the floating-point
 and remaining locale and format semantics are incomplete. Both scoped
 host controls completed. No native Engacer execution is claimed.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+### Round 182 - legacy floating-point formatter and PE export
+
+Commit e53ea051 connects the formatter to x64 MSVCRT. It converts
+binary64 to decimal using integer arithmetic, with explicit rounding,
+legacy exponent spelling, signed zero, and separate hexadecimal and
+non-finite paths. The selected text codec remains Windows-1252.
+The formatter does not cover every legacy locale and conversion.
+Unrecognized conversions return -1 instead of reporting success.
+
+Rebuild the host adapter as in round 181. Run the optimized Windows
+reference script with --formatter-library pointing to the DLL.
+The return value and each output and guard byte match native MSVCRT
+for all 123 cases, including minimum subnormal, largest finite,
+signed zero, exact rounding cases and 32 generated binary64 values.
+
+Compile windows_wide_format_probe.c with the Windows x64 target
+and link to _vsnwprintf from MSVCRT and the three declared Kernel32
+imports, using /nodefaultlib /subsystem:console /entry:entry. The
+resulting x64 variadic probe passes on Windows. The stage13wide
+QEMU build and installed comparison are pending at this checkpoint.
+This establishes two host checks, with two guest checks pending.
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Windows host comparison](../../evidence/audit/windows-wide-format-host.json)
