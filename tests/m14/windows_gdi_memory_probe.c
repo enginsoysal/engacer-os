@@ -1,0 +1,50 @@
+/* Native memory DC selection, bitmap ownership, pixel blits and readback. */
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+static void check(int condition, unsigned code)
+{
+    if (!condition) ExitProcess(code);
+}
+
+void entry(void)
+{
+    HDC source = CreateCompatibleDC(0);
+    HDC destination = CreateCompatibleDC(source);
+    check(source && destination, 105);
+    const DWORD pixels[] = {0xff43281a, 0xffc7a359, 0xff11ce86, 0xffae0975};
+    HBITMAP input = CreateBitmap(2, 2, 1, 32, pixels);
+    HBITMAP output = CreateBitmap(4, 3, 1, 32, 0);
+    check(input && output, 106);
+    HGDIOBJ original_source = SelectObject(source, input);
+    HGDIOBJ original_dest = SelectObject(destination, output);
+    check(original_source && original_dest && !SelectObject(destination, input), 107);
+    BITMAPINFO info = {0};
+    info.bmiHeader.biSize = sizeof(info.bmiHeader);
+    check(GetDIBits(source, input, 0, 2, 0, &info, DIB_RGB_COLORS) == 1 &&
+          info.bmiHeader.biWidth == 2 && info.bmiHeader.biHeight == 2 &&
+          info.bmiHeader.biPlanes == 1 && info.bmiHeader.biBitCount == 32 &&
+          info.bmiHeader.biSizeImage == 16, 108);
+    check(BitBlt(destination, 1, 1, 2, 2, source, 0, 0, SRCCOPY), 109);
+    info.bmiHeader.biWidth = 4;
+    info.bmiHeader.biHeight = -3;
+    info.bmiHeader.biCompression = BI_RGB;
+    DWORD capture[13] = {0};
+    capture[12] = 0xabcdef98;
+    check(GetDIBits(destination, output, 0, 3, capture, &info, DIB_RGB_COLORS) == 3, 110);
+    for (unsigned y = 0; y < 2; ++y)
+        for (unsigned x = 0; x < 2; ++x)
+            check((capture[(y + 1) * 4 + x + 1] & 0x00ffffff) ==
+                  (pixels[y * 2 + x] & 0x00ffffff), 111);
+    check(capture[12] == 0xabcdef98, 112);
+    check(DeleteObject(input), 113);
+    check(SelectObject(source, original_source) == original_source, 116);
+    check(!DeleteObject(input), 117);
+    check((DWORD)(ULONG_PTR)SelectObject(destination, original_dest) == (DWORD)(ULONG_PTR)output &&
+          DeleteObject(output) && DeleteDC(destination) && DeleteDC(source), 114);
+    static const char message[] = "M14_GDI_MEMORY_PASS\n";
+    DWORD written = 0;
+    check(WriteFile(GetStdHandle(STD_ERROR_HANDLE), message, sizeof(message) - 1, &written, 0) &&
+          written == sizeof(message) - 1, 115);
+    ExitProcess(0);
+}

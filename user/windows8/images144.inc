@@ -1,7 +1,14 @@
 /* Lazy process-private image objects; copied image-list pixels survive source destruction. */
 #include "dib-core144.h"
-typedef struct image_object144 {struct image_object144*next;uint64_t handle,resource;unsigned kind,width,height,shared,count,capacity,grow,background;uint32_t*pixels;uint32_t**items;} image_object144;
+typedef struct image_object144 {struct image_object144*next;uint64_t handle,resource;unsigned kind,width,height,shared,count,capacity,grow,background;uint32_t*pixels;uint32_t**items;
+#ifdef ENGINE_M14
+ HANDLE selected_dc;
+ unsigned delete_pending;
+#endif
+} image_object144;
+#ifndef ENGINE_M14
 _Static_assert(sizeof(image_object144)==72,"Image background reuses metadata padding");
+#endif
 #ifdef ENGINE_M14
 #define SHIELD_RESOURCE148 UINT64_C(0x534849454c443134)
 static uint32_t*shield_pixels148;static unsigned shield_refs148;
@@ -46,7 +53,11 @@ static int MS f_DeleteObject(HANDLE handle){
 #ifdef ENGINE_M14
  if(font_handle148(handle))return font_delete148(handle);
 #endif
-lock_enter142(&image_lock144);image_object144*p=image_find144(handle,2);if(!p){lock_leave142(&image_lock144);return 0;}image_destroy144(p);lock_leave142(&image_lock144);return 1;}
+lock_enter142(&image_lock144);image_object144*p=image_find144(handle,2);if(!p){lock_leave142(&image_lock144);return 0;}
+#ifdef ENGINE_M14
+if(p->selected_dc){p->delete_pending=1;lock_leave142(&image_lock144);return 1;}
+#endif
+image_destroy144(p);lock_leave142(&image_lock144);return 1;}
 static HANDLE MS f_ImageList_Create(int width,int height,unsigned flags,int initial,int grow){if(width<=0||height<=0||width>1024||height>1024||initial<0||initial>512||grow<0||grow>512||(flags&~0xffu)){last8(87);return 0;}lock_enter142(&image_lock144);image_object144*p=image_new144(3,(unsigned)width,(unsigned)height);if(p){p->resource=flags;p->background=UINT32_MAX;p->grow=(unsigned)grow;unsigned cap=initial?(unsigned)initial:4;p->items=image_memory144((size_t)cap*sizeof(void*));if(!p->items){image_destroy144(p);p=0;}else p->capacity=cap;}HANDLE result=p?p->handle:0;lock_leave142(&image_lock144);return result;}
 static int MS f_ImageList_Destroy(HANDLE handle){lock_enter142(&image_lock144);image_object144*p=image_find144(handle,3);if(!p){lock_leave142(&image_lock144);return 0;}image_destroy144(p);lock_leave142(&image_lock144);return 1;}
 static int MS f_ImageList_GetImageCount(HANDLE handle){lock_enter142(&image_lock144);image_object144*p=image_find144(handle,3);int count=p?(int)p->count:0;lock_leave142(&image_lock144);return count;}

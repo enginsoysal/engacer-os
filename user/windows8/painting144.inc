@@ -1,11 +1,21 @@
 /* Native display-list DCs. Every retained primitive crosses checked copied IPC. */
-typedef struct native_dc144 {struct native_dc144*next;HANDLE handle,window,font;unsigned thread,menu_surface,window_surface,pixel_format1413;uint32_t foreground,background;int background_mode;win_rect144 clip;} native_dc144;
+typedef struct native_dc144 {struct native_dc144*next;HANDLE handle,window,font;unsigned thread,menu_surface,window_surface,pixel_format1413;uint32_t foreground,background;int background_mode;win_rect144 clip;
+#ifdef ENGINE_M14
+ image_object144 *bitmap;
+ unsigned memory;
+ uint32_t stock_pixel;
+#endif
+} native_dc144;
 static native_dc144*dcs144;static unsigned dc_serial144,dc_count144;
 static native_dc144*dc_lookup144(HANDLE h){lock_enter142(&ui_lock144);for(native_dc144*d=dcs144;d;d=d->next)if(d->handle==h&&d->thread==tid142()){lock_leave142(&ui_lock144);return d;}lock_leave142(&ui_lock144);last8(6);return 0;}
 static uint32_t color_native144(uint32_t color){return((color&255)<<16)|(color&0xff00)|((color>>16)&255);}
 static int draw_call144(native_dc144*d,wui_draw144*draw){if(d->window==DESKTOP_HANDLE148){last8(5);return 0;}if(d->window_surface){last8(50);return 0;}draw->clip=(wui_rect144){d->clip.left,d->clip.top,d->clip.right-d->clip.left,d->clip.bottom-d->clip.top};int64_t status=ui_call144(d->menu_surface?WUI_MENUDRAW145:WUI_DRAW144,d->window,draw,0);if(status<0){last8((unsigned)-status);return 0;}return 1;}
 static HANDLE MS f_GetDC(HANDLE h){if(!h)h=DESKTOP_HANDLE148;lock_enter142(&ui_lock144);if(h!=DESKTOP_HANDLE148){ui_window_runtime144*w=ui_window_lookup144(h);if(!w||w->thread!=tid142()){lock_leave142(&ui_lock144);last8(w?50:1400);return 0;}}win_rect144 rect;if(!f_GetClientRect(h,&rect)){lock_leave142(&ui_lock144);return 0;}if(dc_count144==64){lock_leave142(&ui_lock144);last8(1816);return 0;}native_dc144*d=calloc8(1,sizeof(*d));if(!d){lock_leave142(&ui_lock144);last8(8);return 0;}d->handle=UINT64_C(0x4443000000000000)|++dc_serial144;d->window=h;d->thread=tid142();d->foreground=0;d->background=0xffffff;d->background_mode=2;d->font=UINT64_C(0x464f00000000000d);d->clip=rect;d->next=dcs144;dcs144=d;++dc_count144;HANDLE result=d->handle;lock_leave142(&ui_lock144);return result;}
-static int MS f_ReleaseDC(HANDLE h,HANDLE handle){(void)h;lock_enter142(&ui_lock144);native_dc144*d=dc_lookup144(handle);if(!d){lock_leave142(&ui_lock144);last8(6);return 0;}native_dc144**link=&dcs144;while(*link!=d)link=&(*link)->next;*link=d->next;
+static int MS f_ReleaseDC(HANDLE h,HANDLE handle){(void)h;lock_enter142(&ui_lock144);native_dc144*d=dc_lookup144(handle);
+#ifdef ENGINE_M14
+ if(d&&d->memory)d=0;
+#endif
+ if(!d){lock_leave142(&ui_lock144);last8(6);return 0;}native_dc144**link=&dcs144;while(*link!=d)link=&(*link)->next;*link=d->next;
 #ifdef ENGINE_M14
  font_select148(d->font,0);
 #endif

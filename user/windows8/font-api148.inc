@@ -1,5 +1,5 @@
 /* DC font selection is real: retained text and measurement use the same strike. */
-static HANDLE MS f_SelectObject(HANDLE dc,HANDLE object){native_dc144*d=dc_lookup144(dc);if(!d)return 0;if(!font_select148(object,1))return 0;HANDLE previous=d->font;d->font=object;font_select148(previous,0);return previous;}
+static HANDLE MS f_SelectObject(HANDLE dc,HANDLE object){native_dc144*d=dc_lookup144(dc);if(!d)return 0;if(d->memory&&!font_handle148(object))return gdi_select_bitmap148(d,object);if(!font_select148(object,1))return 0;HANDLE previous=d->font;d->font=object;font_select148(previous,0);return previous;}
 static HANDLE MS f_GetCurrentObject(HANDLE dc,unsigned kind){native_dc144*d=dc_lookup144(dc);if(!d)return 0;if(kind!=6){last8(50);return 0;}return d->font;}
 typedef struct {int32_t height,ascent,descent,internal,external,average,maximum,weight,overhang,aspect_x,aspect_y;WCHAR first,last,default_char,break_char;uint8_t italic,underlined,struck,pitch,charset,pad[3];} textmetric148;
 _Static_assert(sizeof(textmetric148)==60,"Win64 TEXTMETRICW layout");
