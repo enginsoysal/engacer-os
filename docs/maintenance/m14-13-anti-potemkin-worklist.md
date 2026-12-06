@@ -1,0 +1,44 @@
+# M14.13 anti-Potemkin worklist
+
+Review the recorded findings in the order below. Close one before starting
+the next. Closure requires the original failure, a repair, a positive check
+and a negative check at the appropriate layer. A host test can establish a
+Python result gate. Device behavior requires a native guest observation.
+
+The rows are the first inventory pass over confirmed findings that directly
+affect M14.13 evidence. The inventory is still open. Its row count is not
+a denominator for the whole repository or for M14.13 completion.
+
+| Order | Confirmed finding | Existing audit rounds | Evidence still to reconcile |
+| --- | --- | --- | --- |
+| 1 | Optimized private-service test skipped DLL removal and installer preview | 1, 106, 220 | Bind the old skipped actions and the post-fix positive, removal, and readback controls to the exact observer revisions. |
+| 2 | IPP host validation could print PASS after a bad byte and native print success omitted metadata | 18, 65–70 | Check host mutation and native wrong-title evidence separately. |
+| 3 | WDM could report successful requests with invalid completion or dispatch status | 123–126, 143 | Verify the before and after reports, exact image identity, unchanged failure output and proper completion. |
+| 4 | WGL allowed a second format assignment and VirGL resize could expose uninitialized pixels | 128, 170–172 | Verify the old failures and the positive and deliberately wrong-pixel checks. |
+| 5 | Optimized registry observer skipped restart and retained-page checks | 219–220 | Verify the historical gate test. The M14.3 native baseline manifest was absent, so the current two-AppId route has separate evidence. |
+| 6 | SVM observer skipped required checks or left stale success on failed reruns | 222–225 | Verify both the runtime observation and the failed-rerun receipt invalidation. |
+| 7 | Direct3D cursor and texture queries returned constant values | 231–237 | Verify the old guest refusals, allocator delta and compositor pixel evidence separately. |
+| 8 | Pointer capture host runner printed PASS when the DLL reported failure | 260, 262 | Verify the host failure gate and native ownership probe evidence within their separate scopes. |
+| 9 | Replay loader or Start observer could accept invalid execution under optimization | 265–266 | Confirm a valid replay still executes under optimization and that the scoped launch controls cover ambiguous and absent launches. |
+
+Compatible failures have a separate disposition. Original WinUSB and HID
+class drivers stop before DriverEntry. The original sort and findstr binaries
+stop at unresolved imports. The staged CRT work predates this worklist and
+does not count as a repaired false-success finding.
+
+Use the [audit log](anti-potemkin-audit.md) for reproduction and the
+[M14.13 criteria](../milestones/m14-13.md) for the eventual handoff. Historical
+release gates and unrelated acceptance reports stay in the broader audit.
+
+## Current item
+
+1. Private-service repair observer. The archived optimized positive run
+   identifies ISO source fd129b90 and build ae85b3529db395a9dd30811ca008e219.
+   Recomputed the archived observer SHA-256 from the Git blob at 975e0611
+   and verified an exact match. The report records App A's DLL absent
+   before repair and recovered DLL SHA-256
+   500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e.
+   The original assertion side effect and post-fix rejection of a broken
+   repair still need a paired negative check before closing this row.
+
+[Archived positive run](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
