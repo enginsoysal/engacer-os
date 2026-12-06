@@ -84,7 +84,7 @@ void entry(void)
        child iterator enables the same binary to drive its own test dialogs. */
     int self_driven = GetProcAddress(GetModuleHandleW(L"user32.dll"), "EnumChildWindows") != 0;
     dialog_case cases[] = {{L"Task dialog default", 0, 1},
-                           {L"Task dialog Retry", 2 | 4 | 8 | 16 | 32, 4}};
+                           {L"Task dialog Retry", 1 | 2 | 4 | 8 | 16 | 32, 4}};
     for (unsigned i = 0; i < 2; ++i) {
         HANDLE thread = self_driven ? CreateThread(0, 0, activate, &cases[i], 0, 0) : 0;
         if (self_driven && !thread)
