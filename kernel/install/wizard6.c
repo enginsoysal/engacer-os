@@ -224,7 +224,7 @@ static void terminal_command(void){
  console_text("svm selftest: run the built-in SVM guest and verify its exit.\n");
 #ifndef ENGINE_SETUP_MEDIA75
  console_text("gpu selftest: render and verify pixels on a secondary VirtIO GPU.\n");
- console_text("gpu compute: dispatch and verify a VirGL compute shader.\n");
+ console_text("gpu compute [seed]: dispatch and verify a VirGL compute shader.\n");
 #endif
 #endif
  }
@@ -237,8 +237,20 @@ static void terminal_command(void){
  else if(!memcmp(command,"svm preempt",12))console_text(svm1413_preemption_selftest());
 #endif
 #ifndef ENGINE_SETUP_MEDIA75
- else if(!memcmp(command,"gpu selftest",13))console_text(gpu1413_selftest(0));
- else if(!memcmp(command,"gpu compute",12))console_text(gpu1413_selftest(1));
+ else if(!memcmp(command,"gpu selftest",13))console_text(gpu1413_selftest(0,0));
+ else if(!memcmp(command,"gpu compute",11)&&(command[11]==0||command[11]==' ')){
+  unsigned seed=0,valid=1;
+  if(command[11]){
+   const char *digit=command+12;
+   valid=*digit!=0;
+   for(;valid&&*digit;++digit){
+    if(*digit<'0'||*digit>'9'){valid=0;break;}
+    seed=seed*10+(unsigned)(*digit-'0');
+    if(seed>65535)valid=0;
+   }
+  }
+  console_text(valid?gpu1413_selftest(1,seed):"Use gpu compute with a seed from 0 to 65535.\n");
+ }
 #endif
 #endif
  else if(!v)console_text("Boot the installed system to access persistent files.\n");

@@ -2,6 +2,8 @@
 import argparse
 import json
 import os
+import re
+import secrets
 from pathlib import Path
 import sys
 
@@ -9,14 +11,20 @@ import replay7
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--image-revision", default="stage13virgl",
-                    choices=("stage13virgl", "stage13virglab", "stage13compute", "stage13rect"))
-revision = parser.parse_args().image_revision
+                    choices=("stage13virgl", "stage13virglab", "stage13compute", "stage13rect", "stage13gpuword"))
+parser.add_argument("--seed", type=int, help="Reproduce a seeded compute case")
+args = parser.parse_args()
+revision = args.image_revision
 rect = revision == "stage13rect"
 paired = revision in ("stage13virglab", "stage13rect")
 fences = 10 if rect else 7
-compute = revision == "stage13compute"
+seeded = revision == "stage13gpuword"
+compute = seeded or revision == "stage13compute"
+if args.seed is not None and (not seeded or not 0 <= args.seed <= 65535):
+    parser.error("--seed requires stage13gpuword and a value from 0 to 65535")
+seed = args.seed if args.seed is not None else (1 + secrets.randbelow(65535) if seeded else 0)
 if compute:
-    command = "gpu compute"
+    command = f"gpu compute {seed}" if seeded else "gpu compute"
     expected_marker = "M1413_VIRGL_COMPUTE words=4 values=0x3f800000,0x3f800001,0x3f800002,0x3f800003 fences=5"
     terminal_marker = b"VirtIO GPU verified four compute results."
 else:
@@ -66,7 +74,18 @@ def main():
                 terminal = bytes(t.app_view(guest).text)
                 log = guest.log()[marker:]
                 if label == "virgl":
-                    if not (expected_marker in log):
+                    if seeded:
+                        match = re.search(r"^M1413_VIRGL_COMPUTE seed=(0x[0-9a-f]+) values=((?:0x[0-9a-f]+,)*0x[0-9a-f]+) fences=(0x[0-9a-f]+)$",
+                                          log, re.MULTILINE)
+                        if not match:
+                            raise AssertionError(log)
+                        measured_seed = int(match[1], 16)
+                        measured_words = [int(value, 16) for value in match[2].split(",")]
+                        measured_fences = int(match[3], 16)
+                        if (measured_seed != seed or measured_words != [0x3f800000 + seed + i for i in range(4)]
+                                or measured_fences != 5):
+                            raise AssertionError(match[0])
+                    elif expected_marker not in log:
                         raise AssertionError(log)
                     if not (terminal_marker in terminal):
                         raise AssertionError(terminal)
@@ -74,7 +93,7 @@ def main():
                         if not ("M1413_GPU_RECT verified_pixels=16" in log):
                             raise AssertionError(log)
                 else:
-                    if not (expected_marker not in log):
+                    if ("M1413_VIRGL_COMPUTE" if seeded else expected_marker) in log:
                         raise AssertionError("VirGL acceptance check failed")
                     if not (b"No secondary VirtIO GPU was found." in terminal):
                         raise AssertionError(terminal)
@@ -93,7 +112,11 @@ def main():
                 (out / (label + ".log")).write_text(guest.log()[marker:], encoding="utf-8")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
                   device=gpu, display="egl-headless with separate console VGA", profiles=results)
-    if compute:
+    if seeded:
+        report.update(scope="Native VirGL compute self-test", seed=measured_seed,
+                      compute_invocations=len(measured_words), readback_uint32=measured_words,
+                      device_fences=measured_fences)
+    elif compute:
         report.update(compute_invocations=4, readback_uint32=[0x3f800000, 0x3f800001, 0x3f800002, 0x3f800003], device_fences=5)
     elif paired:
         report.update(readback_pixels=48, expected_bgra=["0xffff0000", "0xff00ff00"],

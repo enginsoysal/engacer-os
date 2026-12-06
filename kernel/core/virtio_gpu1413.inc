@@ -365,12 +365,12 @@ static unsigned gpu1413_compute_supported(gpu1413_device *gpu){
     return (features&compute_bit)!=0;
 }
 
-static unsigned gpu1413_compute(gpu1413_device *gpu){
+static unsigned gpu1413_compute(gpu1413_device *gpu,unsigned seed){
     enum { context_id=1,buffer_id=1,shader_id=1,compute_stage=5,words=4,bytes=words*4 };
     // TGSI integer temporaries pass through GLSL float registers. Use normal
     // float bit patterns for output so ANGLE cannot flush them to zero.
-    const uint32_t first_result=0x3f800000u;
-    static const char shader[]=
+    const uint32_t first_result=0x3f800000u+seed;
+    char shader[]=
         "COMP\n"
         "PROPERTY CS_FIXED_BLOCK_WIDTH 4\n"
         "PROPERTY CS_FIXED_BLOCK_HEIGHT 1\n"
@@ -383,6 +383,12 @@ static unsigned gpu1413_compute(gpu1413_device *gpu){
         "UADD TEMP[1].x, SV[0].xxxx, IMM[0].zzzz\n"
         "STORE BUFFER[0].x, TEMP[0].xxxx, TEMP[1].xxxx\n"
         "END\n";
+    for(unsigned i=0;i+10<sizeof(shader);++i){
+        if(memcmp(shader+i,"1065353216",10))continue;
+        uint32_t digits=first_result;
+        for(unsigned j=0;j<10;++j){shader[i+9-j]=(char)('0'+digits%10);digits/=10;}
+        break;
+    }
     enum { text_words=(sizeof(shader)+3)/4 };
     gpu->pixels[0]=page_alloc();
     if(!gpu->pixels[0])return 0;
@@ -435,8 +441,16 @@ static unsigned gpu1413_compute(gpu1413_device *gpu){
         matches=0;
     }
     if(!matches)return 0;
+    uint32_t observed[words];
+    memcpy(observed,results,sizeof(observed));
     if(!gpu1413_destroy_surface(gpu,0))return 0;
-    serial_text("M1413_VIRGL_COMPUTE words=4 values=0x3f800000,0x3f800001,0x3f800002,0x3f800003 fences=5\n");
+    serial_text("M1413_VIRGL_COMPUTE seed=");serial_hex(seed);
+    serial_text(" values=");
+    for(unsigned i=0;i<words;++i){
+        if(i)serial_text(",");
+        serial_hex(observed[i]);
+    }
+    serial_text(" fences=");serial_hex(gpu->fence);serial_text("\n");
     return 1;
 }
 
@@ -621,7 +635,7 @@ void gpu1413_release(uint64_t owner){
     gpu1413_unlock();
 }
 
-static const char *gpu1413_selftest(unsigned compute){
+static const char *gpu1413_selftest(unsigned compute,unsigned seed){
     if(!gpu1413_try_lock())return "The GPU is in use.\n";
     if(gpu1413_windows.queue){
         gpu1413_unlock();
@@ -631,7 +645,7 @@ static const char *gpu1413_selftest(unsigned compute){
     const char *message="No secondary VirtIO GPU was found.\n";
     if(gpu1413_find(&gpu)){
         unsigned bound=gpu1413_bind(&gpu),supported=bound&&(!compute||gpu1413_compute_supported(&gpu));
-        unsigned passed=supported&&(compute?gpu1413_compute(&gpu):gpu1413_render(&gpu));
+        unsigned passed=supported&&(compute?gpu1413_compute(&gpu,seed):gpu1413_render(&gpu));
         unsigned reset=gpu1413_close(&gpu);
         if(bound&&compute&&!supported&&reset)message="The VirGL device did not advertise compute shaders.\n";
         else if(passed&&reset)message=compute?"VirtIO GPU verified four compute results.\n":
