@@ -28,6 +28,8 @@ def main():
     stage = ROOT / "build/m14-native" / revision
     out = stage / "svm-native"
     out.mkdir(parents=True, exist_ok=True)
+    report_path = out / "results.json"
+    report_path.unlink(missing_ok=True)
     c.OUT = out
     manifest = json.loads(ui.manifest_path12().read_bytes())
     baseline = json.loads((stage / "compact/results.json").read_bytes())
@@ -87,7 +89,7 @@ def main():
         report["device_intercepts"] = {"port_read": 0x7b, "msr_read": 0x7c}
     if revision in ("stage13svmfault", "stage13whp"):
         report["nested_page_fault"] = {"unmapped_read_address": 4096, "exit_code": 0x400}
-    (out / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
 

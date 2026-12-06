@@ -5863,3 +5863,20 @@ and the fresh report together. Full audit signoff remains 0 of 8.
 
 [Successful native rerun](../../evidence/audit/svm1413-fault-results.json)
 [Rejected invocation guest log](../../evidence/audit/svm1413-fault-preemption-rejected.log)
+
+### Round 224 - Failed SVM reruns left stale success receipts
+
+Severity: medium for evidence integrity. Before this change
+tests/m14/svm1413_native.py:30,90 never invalidated a previous
+results.json before beginning a rerun. Round 223 observed that
+a failed real guest run left the earlier success report readable.
+
+The observer now invalidates its previous receipt before opening
+the manifest or launching a guest. Reproduce sequentially on the
+round 223 image with an existing success receipt. Run the observer
+under python -O with --image-revision stage13svmfault --preemption.
+It exited 1 and results.json was absent. Run it again without
+--preemption. It exited 0 and freshly wrote passed=true with the
+same ISO hash, HLT result, page fault address and zero retained
+guest pages for both profiles. These runs share an output directory
+and were executed sequentially. Full audit signoff remains 0 of 8.
