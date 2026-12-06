@@ -4704,3 +4704,35 @@ fixtures. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 [Compact installation and boot](../../evidence/audit/stage13fixedpe-current-compact.json)
 [Previously refused PE at its original fixed address](../../evidence/audit/stage13fixedpe-default-address.json)
 [Fixed image and 384 MiB reservation](../../evidence/audit/stage13fixedpe-large-vm.json)
+
+### Round 184 - legacy x64 C++ exception reference and native refusal
+
+Compile windows_cxx_eh3_probe.cpp with clang++ --target=x86_64-pc-windows-msvc
+-std=c++17 -O2 -fexceptions -fcxx-exceptions -fno-stack-protector.
+Use lld-link /nodefaultlib /timestamp:0 /subsystem:console /entry:entry
+/base:0x140000000 /fixed /opt:ref with MSVCRT imports __CxxFrameHandler3
+and _CxxThrowException and the declared Kernel32 imports. The fixture
+emits real compiler exception descriptors and funclets. Its freestanding
+type descriptor vtable exits with 35 if unexpectedly invoked.
+
+Windows selects the non-primary Right base of a thrown Payload, runs
+both cleanup funclets in order, and rethrows to the outer typed catch.
+The reference returns zero after observing the caught subobject, full
+payload and destructor ordering. Changing the first catch's expected
+cleanup order from 21 to 12 makes the Windows fixture exit 31.
+
+Run the exact positive executable through the optimized startup
+harness with --revision stage13fixedpe --source-commit
+3f06800c6d772eb82ace8caae9744d5304d54dab --expect-import-refusal.
+The guest maps the same bytes and rejects __CxxFrameHandler3 before
+dispatch. The named _CxxThrowException import currently resolves to
+guard_throw146, so its availability is also not execution evidence.
+The frame handler implementation still needs real C++ type matching,
+cleanup and catch transfer, including rethrow state.
+
+Classification: genuine native Windows execution of the reference,
+unimplemented Engacer EH3 behavior. Three scoped checks completed.
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Windows positive and mutation](../../evidence/audit/windows-cxx-eh3-reference.json)
+[Exact-byte Engacer refusal](../../evidence/audit/stage13fixedpe-cxx-eh3-refusal.json)

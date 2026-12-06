@@ -1,0 +1,9 @@
+{
+  "windows_runtime_sha256": "fc1447db4e4814cbcb002179a8003a41f383fc417879f628727043cab8c25093",
+  "reference_sha256": "2479e6b73dc3ae9f80e74c13a7708961365a06b1437e4e40e96d5a48a9b0b57f",
+  "reference_exit": 0,
+  "reference_output": "M14_CXX_EH3_PASS",
+  "mutation_sha256": "ff130b3c3f60e903db4b2294f67413fe1f55266a11991140a7325e38da6e79a5",
+  "mutation_exit": 31,
+  "mutation": "Expect destructor order 12 instead of the observed 21"
+}

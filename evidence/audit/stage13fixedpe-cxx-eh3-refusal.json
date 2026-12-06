@@ -1,0 +1,28 @@
+{
+  "build_id": "8492f20274957c020d469c4bd7b1dfab",
+  "source_commit": "3f06800c6d772eb82ace8caae9744d5304d54dab",
+  "iso_sha256": "9417a5a88074c9d20d60345ac659d77fde34c5739ebdef8d630180b4c43e6aa9",
+  "executable": "windows-cxx-eh3-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "2479e6b73dc3ae9f80e74c13a7708961365a06b1437e4e40e96d5a48a9b0b57f",
+  "scope": "Guest-only import refusal of a byte-identical Windows executable",
+  "original_file_bytes": 4096,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "A required Windows function is not available yet.",
+  "native_output": "Mapped original image: windows-cxx-eh3-probe.exe bytes=20480 source-fnv32=750514015\nUnsupported import: msvcrt.dll!__CxxFrameHandler3\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 A required Windows function is not available yet.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "source_filename": "windows-cxx-eh3-probe.exe",
+  "passed": false,
+  "observed_import_refusal": true
+}
