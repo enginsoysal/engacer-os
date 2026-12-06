@@ -3483,3 +3483,32 @@ the historic tests. Original WinUSB stops at KeLeaveCriticalRegion.
 M14 roadmap progress remains 10 of 17 (59%).
 
 [Cumulative WDM report](../../evidence/audit/stage13quiesce-wdm.json)
+
+### Round 143 - false success from inconsistent synchronous IRP status
+
+Classification: partial WDM implementation, medium-severity false
+success for malformed software driver callbacks. The original completion
+gate in user/windows8/loader141.inc used the IRP status after one
+completion even if synchronous dispatch returned an error. It also
+accepted synchronous success after the driver marked the IRP pending.
+The repaired private dispatch path requires matching statuses on
+synchronous completion and a valid worker-backed pending result when
+the pending bit is set.
+
+On the installed stage13quiesce image the new guest probe exited 122
+(0x7a) when the failed dispatch leaked a successful result. With
+44200c11 built as stage13irp the cumulative suite passed and both
+malformed callbacks returned STATUS_INVALID_DEVICE_REQUEST with zero
+bytes and the caller output unchanged. Teardown retained zero pages.
+QEMU installed the new ISO and booted twice without media.
+
+Reproduce with file_control1413_native.py --image-revision
+stage13quiesce or stage13irp --driver --dispatch-status-check
+--reference-driver winusb, using the corresponding installed compact
+baseline. Original WinUSB still stops at KeLeaveCriticalRegion.
+M14 roadmap progress is 10 of 17 (59%).
+
+[Microsoft WDM completion guidance](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/different-ways-of-handling-irps-cheat-sheet)
+[Before-fix serial evidence](../../evidence/audit/stage13quiesce-irp-status-before.log)
+[Installed compact baseline](../../evidence/audit/stage13irp-compact.json)
+[After-fix WDM result](../../evidence/audit/stage13irp-wdm.json)
