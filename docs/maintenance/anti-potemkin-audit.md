@@ -4482,3 +4482,50 @@ signoff remains 0 of 8 areas and M14.13 remains open.
 [Windows and Engacer float comparison](../../evidence/audit/stage13trig-probe.json)
 [Constant sine negative control](../../evidence/audit/stage13trig-negative.json)
 [Original Bubbles refusal](../../evidence/audit/stage13trig-bubbles-refusal.json)
+
+### Round 178 - legacy CRT classes, allocation callbacks and fatal exit
+
+Build a55f8a26 as stage13crtold and run native1.py --stage 13
+--image-revision stage13crtold --profile compact. Commit 93b99dd5
+contains tests/m14/legacy_crt_probe.c and the runtime comparison
+harness. Compile that probe with clang --target=x86_64-pc-windows-msvc
+-O2 -ffreestanding -fno-builtin -fno-stack-protector and link
+with lld-link /nodefaultlib /timestamp:0 /subsystem:console /entry:entry,
+using its declared MSVCRT and Kernel32 imports. For the fatal variant
+also compile with -DCHECK_FATAL_CRT and link with /base:0x111000000 /fixed.
+Run original_sqldiff_audit.py under Python optimization with
+--revision stage13crtold --startup-exe legacy-crt-regular.exe
+--startup-text M14_LEGACY_CRT_PASS. For the fatal variant use
+--startup-exe legacy-crt-fatal.exe --startup-text R6008 --startup-exit 255.
+
+The ordinary probe is an authored fixture run byte-identically on
+Windows and installed Engacer. The reference checks cover all 65,536
+wide code units and all 256 lead bytes for each of six code pages.
+The probe also checks rejection of an unsupported code page without
+changing the prior setting, callback registration and removal, and
+callback return and argument handling with a 64-bit allocation size.
+This proves character classification and explicit callback dispatch.
+Allocator failure integration and code-page conversion are outside
+this probe's coverage.
+
+The byte-identical third-party Bubbles binary now reports three
+unresolved imports, down from seven in round 177. It still stops
+before entry on __CxxFrameHandler3, _vsnwprintf and Direct3DCreate9.
+The refusal report records observed_import_refusal=true and
+passed=false because the app itself did not run.
+
+[Compact QEMU report](../../evidence/audit/stage13crtold-compact.json)
+[Windows and Engacer CRT comparison](../../evidence/audit/stage13crtold-regular.json)
+[Original Bubbles refusal](../../evidence/audit/stage13crtold-bubbles-refusal.json)
+
+The fatal fixture exited with 255 and emitted the same R6008 diagnostic
+on Windows and Engacer. This verifies stderr and termination on that
+specific error path. GUI diagnostics and other error codes remain
+unverified.
+
+Classification: genuine implementations in the evaluated CRT paths,
+partial C runtime and original application compatibility. All eight
+scoped controls completed, including the expected Bubbles refusal.
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
+
+[Fatal CRT comparison](../../evidence/audit/stage13crtold-fatal.json)
