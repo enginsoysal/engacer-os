@@ -97,10 +97,12 @@ static int MS f_wglMakeCurrent(HANDLE dc,HANDLE handle){
 static int MS f_wglDeleteContext(HANDLE handle){
  lock_enter142(&ui_lock144);
  wgl_context1413 *context=handle?wgl_lookup1413(handle):0;
- int ok=context&&f_EngacerGpuDeleteContext(handle);
- if(ok)*context=(wgl_context1413){0};
+ int64_t status=context?(int64_t)sys8(W8_SYS_GPU1413,W8_GPU_DELETE1413,handle,0,0,0):-6;
+ /* A device reset can invalidate the kernel object before its WGL owner deletes it. */
+ int ok=context&&(status==0||status==-6);
+ if(ok||status==-1117)*context=(wgl_context1413){0};
  lock_leave142(&ui_lock144);
- if(!context)last8(6);
+ if(!ok)last8((unsigned)-status);
  return ok;
 }
 static void wgl_thread_exit1413(void){

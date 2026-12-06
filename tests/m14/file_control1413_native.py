@@ -72,6 +72,7 @@ def build(out):
         exports["kernel32"] += ("VirtualAlloc", "VirtualFree", "VirtualProtect", "CreateThread",
                                "WaitForSingleObject", "GetExitCodeThread", "CloseHandle", "Sleep")
     elif args.wgl:
+        exports["engacergpu"] = ("EngacerGpuDeleteContext",)
         exports["opengl32"] = ("wglCreateContext", "wglMakeCurrent", "wglDeleteContext",
                                "glClearColor", "glClear", "glReadPixels", "glGetError",
                                "glScissor", "glEnable", "glDisable")
@@ -374,10 +375,12 @@ def main():
                           amd64_unmapped_fault_gpa="0x6000", amd64_control_register_roundtrip=True,
                           amd64_port_write=0x5a, amd64_emulated_port_read=0x42, amd64_port=0x3f8)
     elif args.wgl:
-        retained, _ = test("gpu", "M1413_WGL_COLOR_PASS")
-        if not (retained == 0 and visible_pixels >= 1024):
-            raise AssertionError((retained, visible_pixels))
-        report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=96,
+        retained, observed = test("gpu", "M1413_WGL_COLOR_PASS")
+        recovered = "M1413_WGL_RECREATED" in observed.splitlines()
+        if not (retained == 0 and visible_pixels >= 1024 and recovered):
+            raise AssertionError((retained, visible_pixels, recovered))
+        report.update(device="virtio-gpu-gl-pci", contexts=2, readback_pixels=112,
+                      stale_native_context_recreated=recovered,
                       scissor_readback_pixels=16, scissor_changed_pixels=2,
                       scissor_clipped_negative_origin=True, scissor_rejected_negative_width=True,
                       scissor_disable_restored_full_clear=True,

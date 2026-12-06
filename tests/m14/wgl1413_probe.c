@@ -41,6 +41,7 @@ __declspec(dllimport) void glScissor(int,int,int,int);
 __declspec(dllimport) void glEnable(unsigned);
 __declspec(dllimport) void glDisable(unsigned);
 __declspec(dllimport) void glReadPixels(int,int,int,int,unsigned,unsigned,void *);
+__declspec(dllimport) int EngacerGpuDeleteContext(H);
 __declspec(dllimport) unsigned glGetError(void);
 __declspec(dllimport) H GetStdHandle(unsigned);
 __declspec(dllimport) int WriteFile(H,const void *,unsigned,unsigned *,void *);
@@ -167,7 +168,20 @@ void entry(void){
     if(!wglMakeCurrent(0,0)||!wglDeleteContext(first)||wglMakeCurrent(dc,first)||
        !wglMakeCurrent(dc,second))ExitProcess(88);
     read_color(0xff0000ffu);
-    if(!wglMakeCurrent(0,0)||!wglDeleteContext(second)||!ReleaseDC(0,dc))ExitProcess(89);
+    if(!wglMakeCurrent(0,0)||!EngacerGpuDeleteContext(second)||
+       !wglDeleteContext(second)||wglMakeCurrent(dc,second))ExitProcess(89);
+    H recreated=wglCreateContext(dc);
+    H peer=wglCreateContext(dc);
+    if(!recreated||!peer||recreated==second||!wglMakeCurrent(dc,recreated))ExitProcess(110);
+    glClearColor(0,1.0f,0,1.0f);
+    glClear(0x4000);
+    read_color(0xff00ff00u);
+    if(!wglMakeCurrent(0,0)||!wglDeleteContext(recreated)||!wglDeleteContext(peer)||
+       !ReleaseDC(0,dc))ExitProcess(111);
+    static const char recovery[]="M1413_WGL_RECREATED\n";
+    unsigned recovered;
+    if(!WriteFile(GetStdHandle((unsigned)-11),recovery,sizeof(recovery)-1,&recovered,0)||
+       recovered!=sizeof(recovery)-1)ExitProcess(112);
     present_color();
     static const char message[]="M1413_WGL_COLOR_PASS\n";
     unsigned written=0;
