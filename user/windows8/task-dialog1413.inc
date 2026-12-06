@@ -60,24 +60,24 @@ static int MS f_TaskDialog(HANDLE owner,HANDLE instance,const WCHAR *title,
  dialog_template145 *parsed=calloc8(1,sizeof(*parsed));
  if(!parsed)return (int)0x8007000eu;
  parsed->style=0x80c80800;
- parsed->width=392;parsed->height=94;
+ parsed->width=408;parsed->height=94;
  parsed->title.text=window_title;
  int text_x=icon?44:12;
  if(icon)parsed->items[parsed->count++]=(dialog_item145){
   .style=0x50000003,.id=100,.x=12,.y=12,.width=26,.height=26,
   .class_name={.ordinal=0x82},.title={.ordinal=(unsigned)(uintptr_t)icon}};
  if(main_instruction[0])parsed->items[parsed->count++]=(dialog_item145){
-  .style=0x50000000,.id=101,.x=text_x,.y=12,.width=380-text_x,.height=20,
+  .style=0x50000000,.id=101,.x=text_x,.y=12,.width=396-text_x,.height=20,
   .class_name={.ordinal=0x82},.title={.text=main_instruction}};
  if(body[0])parsed->items[parsed->count++]=(dialog_item145){
   .style=0x50000000,.id=102,.x=text_x,.y=main_instruction[0]?36:12,
-  .width=380-text_x,.height=20,.class_name={.ordinal=0x82},.title={.text=body}};
+  .width=396-text_x,.height=20,.class_name={.ordinal=0x82},.title={.text=body}};
  unsigned position=0;
  for(unsigned i=0;i<6;++i){
   if(!(buttons&(1u<<i)))continue;
   parsed->items[parsed->count++]=(dialog_item145){
    .style=0x50010000u|(position==0),.id=ids[i],
-   .x=380-(int)(64*(count-position)),.y=70,.width=59,.height=14,
+   .x=396-(int)(64*(count-position)),.y=70,.width=59,.height=14,
    .class_name={.ordinal=0x80},.title={.text=labels[i]}};
   ++position;
  }

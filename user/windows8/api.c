@@ -422,7 +422,24 @@ static int64_t MS f_time(int64_t *out){
 #include "version-mask148.h"
 static uint64_t MS f_VerSetConditionMask(uint64_t mask,uint32_t type,uint8_t condition){return version_mask148(mask,type,condition);}
 static uint32_t MS f_GetVersion(void){return 0x1db10106u;}
-static int MS f_GetVersionExW(void*data){uint32_t*n=data;if(!n||(n[0]!=276&&n[0]!=284)){last8(87);return 0;}unsigned bytes=n[0];memset((uint8_t*)data+4,0,bytes-4);n[1]=6;n[2]=1;n[3]=7601;n[4]=2;if(bytes==284)((uint8_t*)data)[282]=1;return 1;}
+static int version_info8(void *data,unsigned base_size,unsigned extended_size){
+ if(!data||sys8(W8_SYS_ACCESS,(uintptr_t)data,sizeof(uint32_t),1,0,0)){
+  last8(87);return 0;
+ }
+ uint32_t *fields=data;
+ unsigned bytes=fields[0];
+ if((bytes!=base_size&&bytes!=extended_size)
+    ||sys8(W8_SYS_ACCESS,(uintptr_t)data,bytes,2,0,0)){
+  last8(87);return 0;
+ }
+ /* The established Windows application compatibility profile. */
+ memset((uint8_t*)data+4,0,bytes-4);
+ fields[1]=6;fields[2]=1;fields[3]=7601;fields[4]=2;
+ if(bytes==extended_size)((uint8_t*)data)[extended_size-2]=1;
+ return 1;
+}
+static int MS f_GetVersionExA(void *data){return version_info8(data,148,156);}
+static int MS f_GetVersionExW(void *data){return version_info8(data,276,284);}
 #include "version-compare148.h"
 static int MS f_VerifyVersionInfoW(const void*data,unsigned types,uint64_t mask){
  if(!data||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)data,284,1,0,0)||*(const uint32_t*)data!=284){last8(87);return 0;}
@@ -1036,6 +1053,13 @@ static void MS f_EnterCriticalSection(critical8*c){uint64_t self=tid142();for(;;
 static int MS f_TryEnterCriticalSection(critical8*c){uint64_t self=tid142(),owner=0;if(c->owner==self){++c->recursion;return 1;}if(!__atomic_compare_exchange_n(&c->owner,&owner,self,0,__ATOMIC_ACQUIRE,__ATOMIC_RELAXED))return 0;c->recursion=1;c->lock=0;return 1;}
 static void MS f_LeaveCriticalSection(critical8*c){if(c->owner!=tid142()||c->recursion<=0)fail8("A Windows critical section was released without ownership.");if(!--c->recursion){c->lock=-1;__atomic_store_n(&c->owner,0,__ATOMIC_RELEASE);sys8(W8_SYS_WAKE,(uint64_t)(uintptr_t)&c->owner,UINT32_MAX,0,0,0);}}
 static void MS f_DeleteCriticalSection(critical8*c){if(c->owner||c->recursion)fail8("A Windows process deleted an owned critical section.");memset(c,0,sizeof(*c));}
+static critical8 crt_locks8[64];
+static critical8 *crt_lock8(unsigned index){
+ if(index>=sizeof(crt_locks8)/sizeof(*crt_locks8))fail8("Unsupported CRT lock index.");
+ return &crt_locks8[index];
+}
+static void MS f__lock(unsigned index){f_EnterCriticalSection(crt_lock8(index));}
+static void MS f__unlock(unsigned index){f_LeaveCriticalSection(crt_lock8(index));}
 #ifdef ENGINE_M14
 static int MS f_RtlInitializeCriticalSection(critical8 *section){
  f_InitializeCriticalSection(section);
@@ -2454,6 +2478,7 @@ static const api8 api8_table[]={
  API8(EventActivityIdControl,5),
  API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),
  API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
+ API8(_lock,2),API8(_unlock,2),API8(GetVersionExA,1),
  API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
  {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
  {"__CxxFrameHandler",guard_frame146,2},{"_CxxThrowException",guard_throw146,2},{"?terminate@@YAXXZ",guard_cxx8,2},{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
