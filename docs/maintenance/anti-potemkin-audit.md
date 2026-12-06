@@ -5108,3 +5108,46 @@ remains 0 of 8 areas and M14.13 remains open.
 [Compact installation](../../evidence/audit/stage13gdimem-compact.json)
 [Exact-byte GDI memory probe](../../evidence/audit/stage13gdimem-probe.json)
 [Original Bubbles dialog observation](../../evidence/audit/stage13gdimem-bubbles-observation.json)
+
+### Round 196 - display and font verification, original Bubbles /s
+
+Source-pinned stage13display (7a3f2a6c) passes the installed compact
+QEMU control. Windows and Engacer agree on the exact-byte display
+inventory and extended GDI font probes. The display test connects
+the Direct3D adapter monitor to USER32 enumeration and display mode
+queries. The font test checks the requested logical fields, selection,
+measured text and object lifetime. It does not compare the shape
+of rasterized fonts.
+
+With no arguments, original Bubbles still shows the same error
+dialog even though EnumDisplayDevicesW is now available. The new
+--startup-arg option launches the same PE bytes via CreateProcessW.
+The separate Windows startup-args probe checks /s, a quoted argument,
+a non-ASCII character and a trailing backslash in the child. Both
+systems confirm the exact parsed arguments.
+
+Original Bubbles launched with --observe-startup --startup-arg /s
+creates its visible D3DSaverWndClass window as a child. It then exits
+1 on a guarded call. Return RVA 0x1075f corresponds to the original
+instruction at RVA 0x10758 calling IAT RVA 0x1f640, which is GDI32
+ExcludeClipRect. This run records window creation and native failure;
+it does not prove animated output.
+
+Commit e9bb7318 adds actual exclusion geometry for retained draws
+and supported GDI bitmap blits. The extended memory probe compiled
+with CHECK_CLIP_EXCLUSION verifies both reported region complexity
+and an excluded destination pixel on Windows. The source-pinned
+stage13clip build, the native clipped-blit probe and the original
+/s retest are pending.
+
+Classification: genuine native display, font and argv behavior in
+the checked profile, partial original Bubbles execution. Seven
+scoped controls completed. Whole-audit signoff remains 0 of 8 areas
+and M14.13 is open.
+
+[Compact installation](../../evidence/audit/stage13display-compact.json)
+[Display and current mode](../../evidence/audit/stage13display-probe.json)
+[Font and GDI comparison](../../evidence/audit/stage13display-font.json)
+[Exact child arguments](../../evidence/audit/stage13display-startup-args.json)
+[Original no-argument mode](../../evidence/audit/stage13display-bubbles-observation.json)
+[Original screen saver mode](../../evidence/audit/stage13display-bubbles-saver.json)
