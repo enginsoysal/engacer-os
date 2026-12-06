@@ -194,3 +194,22 @@ and the cursor result covers the tested 32x32 graphics profile.
 
 Progress on this initial worklist is 7 of 9 rows closed. The next
 row is the pointer capture host failure gate.
+
+Item 8 is closed for the capture host false green. A disposable C
+fixture changed only the first expected capture owner from 257 to
+258. The DLL built from that fixture returned case 1 with the real
+focus broker code. The old runner rejected it normally but printed
+PASS and exited zero under optimization. The current optimized runner
+reported case 1 and exited 1. Its genuine unmodified DLL still passed
+all eleven cases. Four real DLL runs matched the expected outcomes.
+
+The archived installed QEMU capture job matches its compact build and
+ISO, has the separate cross-process caller marker and recorded zero
+retained pages. The archived caller is a probe placed in the installed
+app environment, distinct from an original third-party application.
+
+[Real DLL mutation](../../evidence/audit/pointer-capture-host-mutation.json)
+[Archived QEMU capture ownership](../../evidence/audit/stage13crtmode/pointer-capture.json)
+
+Progress on this initial worklist is 8 of 9 rows closed. The next
+row is the replay loader and Start launch observer.

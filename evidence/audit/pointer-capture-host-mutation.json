@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "mutation": "Change first expected capture owner from 257 to 258 in host fixture",
+  "host_fixture_sha256": "59cfdd0b2d997fbb0e44a54477ec811ccf4bb08a9e6841ec1b2b1787ebf802be",
+  "cases": {
+    "old_plain_mutated": {
+      "exit_code": 1,
+      "stdout": "",
+      "last_error": "AssertionError: Kernel capture check failed at assertion 1"
+    },
+    "old_optimized_mutated": {
+      "exit_code": 0,
+      "stdout": "PASS 11 kernel pointer capture assertions",
+      "last_error": null
+    },
+    "fixed_optimized_mutated": {
+      "exit_code": 1,
+      "stdout": "",
+      "last_error": "RuntimeError: Kernel capture check failed at case 1"
+    },
+    "fixed_optimized_genuine": {
+      "exit_code": 0,
+      "stdout": "PASS 11 kernel pointer capture assertions",
+      "last_error": null
+    }
+  },
+  "native_iso_sha256": "4fd5c89db23c6f5d0eaea5f624b5d1f270dfd2d1e087edfc7b06a54da7907462"
+}
