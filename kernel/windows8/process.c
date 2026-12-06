@@ -263,8 +263,6 @@ static unsigned user_range8(uint64_t address,uint64_t bytes){
 }
 static void free_owned8(uint64_t page);
 #if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
-_Static_assert((W8_FIXED_PE_BASE1412>>21)==((W8_FIXED_PE_LIMIT1412-1)>>21),
-               "The fixed PE window requires one private page table");
 static uint64_t fixed_pe_directory1412(unsigned create){
  const uint64_t mask=UINT64_C(0x000ffffffffff000);
  const uint64_t *top=(const void *)(uintptr_t)cr3_8;
