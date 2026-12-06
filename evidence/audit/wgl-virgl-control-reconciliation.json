@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "Extracted WGL format functions and archived native controls",
+  "host_result_order": [
+    "first_window_dc",
+    "second_dc_same_window",
+    "first_offscreen_dc",
+    "second_offscreen_dc"
+  ],
+  "host_result_masks": {
+    "old": 15,
+    "fixed": 13
+  },
+  "old_native_format_failure": 109,
+  "mutated_resize_native_failure": 106,
+  "reconstructed_mutation_sha256": "9299078875603806236f5868360a61e9cd338fc7e94e7ce02b67c8a40a914ca7"
+}

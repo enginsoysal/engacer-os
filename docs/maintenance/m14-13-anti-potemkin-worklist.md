@@ -106,3 +106,27 @@ Original WinUSB still stops before DriverEntry.
 
 Progress on this initial worklist is 3 of 9 rows closed. The next
 row is WGL format assignment and VirGL resize initialization.
+
+Item 4 is closed for the confirmed duplicate-format and resize
+initialization defects. The extracted old and current production WGL
+functions were compiled in separate host DLLs. Both accept the first
+DC on a window and independent offscreen DCs. The old implementation
+also accepted a second DC setting the same window's format. Current
+code rejects that duplicate. The archived pre-fix guest failed at
+the matching check with exit 109, while the paired post-fix install
+and WGL report passed.
+
+The archived resize run shows two resizes, 87,162 matching visible
+pixels and zero retained pages. Reconstructed the wrong-color variant
+from its base Git blob and exactly matched the recorded mutated
+source hash. Its own matching ISO installed before its guest rejected
+the initial pixel with exit 106. Native runs were checked against
+their archived test records. The new host run covers format ownership
+only. Original applications and physical GPUs remain separate.
+
+[Host recheck and archived control reconciliation](../../evidence/audit/wgl-virgl-control-reconciliation.json)
+[Repaired resize result](../../evidence/audit/stage13gpurz-wgl.json)
+[Wrong-color native failure](../../evidence/audit/stage13gpubad-negative.json)
+
+Progress on this initial worklist is 4 of 9 rows closed. The next
+row is the optimized registry observer.
