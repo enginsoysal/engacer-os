@@ -10,6 +10,11 @@ __declspec(dllimport) void *GetStdHandle(unsigned);
 __declspec(dllimport) int WriteFile(void *, const void *, unsigned, unsigned *, void *);
 __declspec(dllimport) __declspec(noreturn) void ExitProcess(unsigned);
 
+#ifdef CRT_SPLITPATH_PROBE
+__declspec(dllimport) int _splitpath_s(const char *, char *, size_t, char *, size_t,
+                                       char *, size_t, char *, size_t);
+#endif
+
 static uint32_t random_state = 1413246;
 static uint32_t digest = 2166136261u;
 
@@ -23,6 +28,48 @@ static void record(unsigned byte)
 {
     digest = (digest ^ byte) * 16777619u;
 }
+
+#ifdef CRT_SPLITPATH_PROBE
+static void check_split_paths(void)
+{
+    static const char alphabet[] = "abcdefXYZ09:/\\.. -_";
+    static const char *const paths[] = {"", "C:", "C:foo.", "C:\\name\\.profile",
+        "\\\\server\\share\\name.ext", "\\\\?\\C:\\file.txt", "a.txt:stream", "../file", ".."};
+    for (unsigned trial = 0; trial < 240; ++trial) {
+        char generated[48], buffers[4][64];
+        unsigned length = sample(sizeof(generated));
+        for (unsigned i = 0; i < length; ++i)
+            generated[i] = alphabet[sample(sizeof(alphabet) - 1)];
+        generated[length] = 0;
+        const char *path = trial < sizeof(paths) / sizeof(*paths) ? paths[trial] : generated;
+        if (trial % 41 == 40) path = 0;
+        unsigned capacity[4];
+        char *output[4];
+        for (unsigned part = 0; part < 4; ++part) {
+            for (unsigned i = 0; i < sizeof(buffers[part]); ++i) buffers[part][i] = 'Z';
+            capacity[part] = trial % 3 ? sizeof(buffers[part]) : sample(12);
+            output[part] = (trial + part) % 17 ? buffers[part] : 0;
+            if (!output[part] && trial % 2) capacity[part] = 0;
+        }
+        *_errno() = 123;
+        int error = _splitpath_s(path, output[0], capacity[0], output[1], capacity[1],
+                                  output[2], capacity[2], output[3], capacity[3]);
+        record((unsigned)error);
+        record((unsigned)*_errno());
+        for (unsigned part = 0; part < 4; ++part) {
+            unsigned writable = output[part] ? capacity[part] : 0;
+            for (unsigned i = writable; i < sizeof(buffers[part]); ++i)
+                if (buffers[part][i] != 'Z') ExitProcess(167);
+            if (!writable) continue;
+            for (unsigned i = 0; i < writable; ++i) {
+                record((unsigned char)buffers[part][i]);
+                if (!buffers[part][i]) break;
+                if (i + 1 == writable || error) ExitProcess(168);
+            }
+        }
+    }
+}
+#endif
 
 void entry(void)
 {
@@ -59,6 +106,9 @@ void entry(void)
         for (unsigned i = capacity; i < sizeof(destination); ++i)
             if (destination[i] != 'Z' && destination[i] != 0) ExitProcess(165);
     }
+#ifdef CRT_SPLITPATH_PROBE
+    check_split_paths();
+#endif
     static const char digits[] = "0123456789abcdef";
     char line[] = "M14_CRT_STRINGS 00000000\n";
     for (unsigned i = 0; i < 8; ++i)
