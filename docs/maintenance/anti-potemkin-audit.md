@@ -4017,3 +4017,22 @@ integration remain under test in stage13importcap. Whole-audit
 signoff remains 0 of 8 areas and M14.13 remains open.
 
 [Original binary import inventory](../../evidence/audit/bubbles-windows-import-inventory.json)
+
+### Round 163 - validate image revision names before compiling
+
+The stage13importcap build compiled and then failed in media.package:
+the 16-character revision passed m6's input check but exceeded
+the 15-character suffix limit of M14 media. Reproduced by calling
+m6.build with that revision and m14=True. Severity: low, build
+workflow rejects a bad label too late.
+
+Commit f8f8d18c shares the packaging validation with the start of
+m6.build. Under Python optimization, replace m6.main with a callback
+that fails if invoked, then call m6.build with the bad label.
+It raises ValueError before invoking the callback. M14 with 15
+suffix characters and M6 with 16 both pass the shared validator.
+
+Classification: genuine early validation. Host checks completed
+(3/3). The QEMU import diagnostic check was restarted under the
+valid revision stage13impcap using the same loader source.
+M14.13 remains open. Whole-audit signoff remains 0 of 8 areas.
