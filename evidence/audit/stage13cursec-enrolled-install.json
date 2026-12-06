@@ -1,0 +1,95 @@
+{
+  "signing_scope": "Disposable owner-enrolled OVMF, no OEM trust",
+  "enrollment": {
+    "profile": "test owner only",
+    "certificate_sha256": "a3efb3e22f1651f8237a5e5763ec643fd83bfadde0214f6069b07affc2f4ead5",
+    "firmware_sha256": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+    "variables_sha256": "69686797180c7f4a460b025df68d1526f0462387ae7b2789f1ff934625cbaf03"
+  },
+  "enforced_runs": {
+    "install": {
+      "enforced_entries": 2,
+      "sha256": "5015fa65b435940f88b7a67373c84876b0bb27af70199a8590639c3906d1a3c6",
+      "policy_and_boot_lines": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_PAYLOAD_SHA256_OK",
+        "ENGINE_OS_KERNEL_ENTRY build=8ab8a0125204c7c10d14d552456f9678",
+        "M6_INSTALL_PASS",
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_PAYLOAD_SHA256_OK",
+        "ENGINE_OS_KERNEL_ENTRY build=8ab8a0125204c7c10d14d552456f9678",
+        "M7_DESKTOP_READY build=8ab8a0125204c7c10d14d552456f9678"
+      ]
+    },
+    "disk-only-1": {
+      "enforced_entries": 1,
+      "sha256": "0310cbf739bcbc78ab14f19e91734fb8479a0c974a667727ddb144690825daff",
+      "policy_and_boot_lines": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_PAYLOAD_SHA256_OK",
+        "ENGINE_OS_KERNEL_ENTRY build=8ab8a0125204c7c10d14d552456f9678",
+        "M7_DESKTOP_READY build=8ab8a0125204c7c10d14d552456f9678"
+      ]
+    },
+    "disk-only-2": {
+      "enforced_entries": 1,
+      "sha256": "692777555cce5595efb1a4ec93cffdbe20913d1d236294f23ad88ed85e083540",
+      "policy_and_boot_lines": [
+        "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+        "LOADER_PAYLOAD_SHA256_OK",
+        "ENGINE_OS_KERNEL_ENTRY build=8ab8a0125204c7c10d14d552456f9678",
+        "M7_DESKTOP_READY build=8ab8a0125204c7c10d14d552456f9678"
+      ]
+    }
+  },
+  "result": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.13",
+    "build_id": "8ab8a0125204c7c10d14d552456f9678",
+    "iso_sha256": "0e49aa3724b022708d1d948b943cea1f7d53a73dfd4c90fe95fcff2b487d8fcd",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 512,
+    "owned_fixture": "8eb1d9575b8a455cab174fbd5bcf30c6",
+    "checks": [
+      "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent installer-media-free startups use ordinary firmware discovery"
+    ],
+    "media": "usb",
+    "usb_sha256": "cd433e62aa47bae787a6d21e0b8d9f862c9e80bb89c344cefedd8f40ae77bee1",
+    "raw_installer_attached_over_xhci": true,
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1055,
+        1055,
+        98163,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 28,
+        "after": 28,
+        "halted": 2
+      },
+      {
+        "before": 28,
+        "after": 28,
+        "halted": 2
+      },
+      {
+        "before": 28,
+        "after": 28,
+        "halted": 2
+      }
+    ]
+  },
+  "source_commit": "c1b8477534bc5e2480c4efa2f2591c19f8e21831",
+  "temporary_test_private_key_removed": true
+}

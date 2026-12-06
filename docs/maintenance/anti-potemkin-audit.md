@@ -6199,3 +6199,27 @@ and no claim is made about the cause of the earlier black screen.
 Full audit signoff remains 0 of 8 areas.
 
 [Exact-media security policy observations](../../evidence/audit/stage13cursor/secure-boot-rejection.json)
+
+### Round 239 - Current source boots with Secure Boot under enrolled OVMF
+
+Built stage13cursec from the same clean source commit c1b84775
+as stage13cursor, with fresh disposable owner signing via
+secure.prepare and owner.streaming_efi_builder. This is a separate
+signed artifact with its own build ID and media hashes. The temporary
+test private key was removed after signing.
+
+Run the native1 xHCI USB installation at the compact 1280x800
+resolution with 512 MiB and pinned OVMF secure firmware, SMM and
+copied enrolled variables. The install and both unforced boots
+from disk passed. The wrapper used 512 MiB in QEMU; the original
+compact receipt labels its default 128 MiB. The published audit
+receipt records the actual configuration. All four loader entries
+report SecureBoot=1, SetupMode=0 and successful payload SHA-256
+verification. The ISO digest identifies the companion artifact.
+This run booted the raw USB image and the installed disk.
+
+Classification: genuine Secure Boot for the owner-enrolled virtual
+profile. Dell hardware and factory OEM trust remain unverified.
+Full audit signoff remains 0 of 8 areas.
+
+[Signed installation and verified boot markers](../../evidence/audit/stage13cursec-enrolled-install.json)
