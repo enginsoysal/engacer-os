@@ -413,7 +413,13 @@ static int MS d3d9_scene_end(d3d9_device *device)
 }
 static int MS d3d9_set_fvf(d3d9_device *device,unsigned fvf)
 {
- if(!d3d9_same_thread(device)||(fvf!=0x44u&&fvf!=0x42u&&fvf!=0x144u))return D3D9_INVALID;
+ if(!d3d9_same_thread(device))return D3D9_INVALID;
+ if(fvf!=0x44u&&fvf!=0x42u&&fvf!=0x144u){
+  if(d3d9_diagnostic("SetFVF",(uintptr_t)__builtin_return_address(0))){
+   print8("Direct3D 9 FVF=");number8(fvf);print8("\n");
+  }
+  return D3D9_INVALID;
+ }
  device->fvf=fvf;
  return 0;
 }
@@ -485,17 +491,31 @@ static int MS d3d9_clear(d3d9_device *device,unsigned count,const win_rect144 *r
 
 #include "d3d9-transform.inc"
 
+static int d3d9_invalid_draw(const d3d9_device *device,unsigned primitive,unsigned stride,
+                             const char *reason,uintptr_t caller)
+{
+ if(d3d9_diagnostic(reason,caller)){
+  print8("Direct3D 9 FVF=");number8(device->fvf);
+  print8(" primitive=");number8(primitive);
+  print8(" stride=");number8(stride);print8("\n");
+ }
+ return D3D9_INVALID;
+}
+
 /* The Windows ABI preserves XMM6–XMM15 across calls into the SSE raster path. */
 static int MS __attribute__((target("sse2"))) d3d9_draw_up(d3d9_device *device,unsigned primitive,unsigned count,
                             const uint8_t *stream,unsigned stride)
 {
  unsigned xyz=device->fvf==0x42u,textured=device->fvf==0x144u;
  unsigned vertex_bytes=xyz?16:textured?28:20;
+ uintptr_t caller=(uintptr_t)__builtin_return_address(0);
  if(!d3d9_same_thread(device)||!device->in_scene||
     (xyz?device->lighting:(!textured&&device->fvf!=0x44u))||
-    primitive!=4||count>D3D9_MAX_PRIMITIVES||stride<vertex_bytes||stride>2048||!stream)return D3D9_INVALID;
+    primitive!=4||count>D3D9_MAX_PRIMITIVES||stride<vertex_bytes||stride>2048||!stream)
+  return d3d9_invalid_draw(device,primitive,stride,"DrawPrimitiveUP state",caller);
  if(!count)return 0;
- if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,((uint64_t)count*3-1)*stride+vertex_bytes,1,0,0))return D3D9_INVALID;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)stream,((uint64_t)count*3-1)*stride+vertex_bytes,1,0,0))
+  return d3d9_invalid_draw(device,primitive,stride,"DrawPrimitiveUP stream",caller);
  if(xyz){
   for(unsigned i=0;i<count;++i,stream+=3*stride)
    if(!d3d9_draw_xyz(device,stream,stride))return D3D9_INVALID;

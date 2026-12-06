@@ -43,6 +43,8 @@ parser.add_argument("--startup-arg", action="append", default=[],
                     help="Launch the original executable with this argument through CreateProcessW")
 parser.add_argument("--observe-window-class",
                     help="Capture up to two screenshots while a new window of this class is visible")
+parser.add_argument("--observe-window-interval", type=float, default=0.75,
+                    help="Seconds between the two window screenshots")
 args = parser.parse_args()
 if not re.fullmatch(r"stage13[a-z0-9]*", args.revision):
     parser.error("--revision must be a lowercase stage13 build revision")
@@ -66,6 +68,8 @@ if args.startup_arg and (not args.startup_exe or args.expect_import_refusal):
     parser.error("--startup-arg requires application startup observation or comparison")
 if args.observe_window_class and (not args.observe_startup or args.capture_text):
     parser.error("--observe-window-class requires --observe-startup without --capture-text")
+if not 0 < args.observe_window_interval < 11:
+    parser.error("--observe-window-interval must be between zero and eleven seconds")
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
     parser.error("--console-handles requires --compare and excludes other controls")
 if args.changeset and (not args.compare or args.io_control):
@@ -336,7 +340,7 @@ def main():
                             png = capture_dir / f"{name}.png"
                             captures.append({"window": window, "file": png.relative_to(stage).as_posix(),
                                              "sha256": hashlib.sha256(png.read_bytes()).hexdigest()})
-                            next_window_capture = time.monotonic() + 0.75
+                            next_window_capture = time.monotonic() + args.observe_window_interval
             if "M8_JOB_DONE" in log or "M8_JOB_FAILED" in log:
                 finished = True
                 break
