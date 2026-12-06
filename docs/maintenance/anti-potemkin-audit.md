@@ -4283,3 +4283,35 @@ open.
 
 [Modified image install and disk boot](../../evidence/audit/stage13gpubad-compact.json)
 [Exact mutation and intended guest failure](../../evidence/audit/stage13gpubad-negative.json)
+
+### Round 172 - WGL recovery after loss of the native GPU context
+
+Before 58bf6171, deleting a WGL context kept its runtime slot
+occupied when the native handle was already gone. Severity:
+medium, the process can lose the ability to recreate contexts
+while the owning thread continues to run.
+
+Build 58bf6171 as stage13gpulos and install with native1.py
+--stage 13 --image-revision stage13gpulos --profile compact.
+Run file_control1413_native.py --gpu --wgl --image-revision
+stage13gpulos under Python optimization. The probe deletes the
+last kernel GPU context via the native GPU API, which takes the
+kernel device-close path. It then deletes the stale WGL object,
+checks that it cannot be rebound, opens two new contexts and
+reads back the expected color. Presentation and both resize
+checks still pass. The run reports zero retained pages.
+
+Run the same updated probe against the earlier stage13gpurz ISO.
+It fails with guest code 89 at the stale-context cleanup check.
+The manipulated lifetime is an explicit native delete by the
+owning fixture. There was no GPU command timeout or disconnect.
+
+Classification: genuine recovery from a missing native object in
+the tested profile. Three scoped checks completed (3/3).
+Transport fault recovery, original renderer compatibility and
+physical GPU qualification remain open. Whole-audit signoff
+remains 0 of 8 areas and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13gpulos-compact.json)
+[WGL recovery and real pixel readback](../../evidence/audit/stage13gpulos-wgl.json)
+[Regression reproduced on the earlier ISO](../../evidence/audit/stage13gpulos-old-image-negative.json)

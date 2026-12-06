@@ -1,0 +1,11 @@
+{
+  "build_id": "877d8f71aee25afe6cf1f7cc33e7e8f8",
+  "iso_sha256": "71f669fe0205ccfa83615a06e5ce42d13da18c0d4007364fe6a71e017af8d9ac",
+  "scope": "New WGL recovery probe on the previous ISO before the context loss fix",
+  "expected_guest_exit": 89,
+  "runner_exit": 1,
+  "observed_serial": [
+    "M142_ROOT_EXIT pid=0x0000000000000009 code=0x0000000000000059",
+    "M8_JOB_FAILED code=0x0000000000000059"
+  ]
+}
