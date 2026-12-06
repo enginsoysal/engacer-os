@@ -479,3 +479,36 @@ control reuses the exact positive driver bytes and is in progress.
 
 [Installed WDM and WinUSB observations](../../evidence/audit/stage13wdmcr/wdm-critical-region-winusb.json)
 [Guest caller output](../../evidence/audit/stage13wdmcr/wdm-caller-output.txt)
+
+The exact positive driver image
+b04213a1c2b80aa9db24999637840ec29acb4e65ca145087b2081b8abfb3a4fc
+was injected unchanged into the old stage13kapcw installed disk.
+The old loader refused ntoskrnl.exe!KeAreApcsDisabled, the caller
+exited 81, and no success report existed. The identical mapped
+driver fingerprint 1764192727 is visible in both guest outputs.
+This completes the exact-driver before/after comparison.
+
+[Exact-driver negative serial result](../../evidence/audit/stage13kapcw/wdm-critical-region-exact-before.log)
+
+### WinUSB device object lifetime prerequisite
+
+Microsoft's lifetime contract pairs references returned by
+IoGetAttachedDeviceReference and IoGetLowerDeviceObject with
+ObDereferenceObject. Engacer's private WDM path currently creates
+one device object on the control-call stack. It loads the driver,
+dispatches a request, joins any worker, calls DriverUnload and releases
+the image within that call. It has no reference bookkeeping or lower
+device attached to that object.
+
+The first supported reference scope will therefore be the existing
+owned single-device topology. Track references independently of the
+driver-writable DEVICE_OBJECT bytes, reject unknown objects and an
+unmatched release, and preserve the object until outstanding references
+are drained or the private process is torn down. Verify the root return
+with no attached devices and no lower result for that topology. A real
+attached stack is still needed for the eventual original WinUSB
+transfer. Do not equate resolving ObfDereferenceObject with
+implementing that stack.
+
+[Microsoft object lifetime contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/life-cycle-of-an-object)
+[Microsoft attached device reference contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetattacheddevicereference)
