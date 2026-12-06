@@ -46,7 +46,20 @@ static const uint8_t d3d9_idevice[16]={0x96,0x3b,0x22,0xd0,0x7a,0xbf,0xfd,0x43,0
 static const uint8_t d3d9_isurface[16]={0x3a,0xaf,0xfb,0x0c,0xf6,0x9f,0x9a,0x42,0x99,0xb3,0xa2,0x79,0x6a,0xf8,0xb8,0x9b};
 static const uint8_t d3d9_iresource[16]={0x5d,0xc0,0xee,0x05,0x7d,0x8f,0x62,0x43,0xb9,0x99,0xd1,0xba,0xf3,0x57,0xc7,0x04};
 
-static int MS d3d9_unsupported(void){return D3D9_UNAVAILABLE;}
+static unsigned d3d9_diagnostic_count;
+static void d3d9_diagnostic(const char *operation,uint64_t caller)
+{
+ unsigned count=__atomic_load_n(&d3d9_diagnostic_count,__ATOMIC_RELAXED);
+ if(count>=16||!__atomic_compare_exchange_n(&d3d9_diagnostic_count,&count,count+1,0,
+                                          __ATOMIC_RELAXED,__ATOMIC_RELAXED))return;
+ print8("Direct3D 9 unavailable: ");print8(operation);print8(" caller=");number8(caller);
+ print8(" image=");number8(pe8_main());print8("\n");
+}
+
+static int MS d3d9_unsupported(void){
+ d3d9_diagnostic("interface method",(uintptr_t)__builtin_return_address(0));
+ return D3D9_UNAVAILABLE;
+}
 static unsigned MS d3d9_addref(d3d9_object *object){return __atomic_add_fetch(&object->refs,1,__ATOMIC_RELAXED);}
 static unsigned MS d3d9_release(d3d9_object *object)
 {
@@ -116,7 +129,10 @@ static int MS d3d9_create_device(d3d9_object *api,unsigned adapter,unsigned type
  if(adapter||type!=1||flags!=0x20u||!parameters->windowed||parameters->depth||
     parameters->samples||parameters->quality||parameters->flags||parameters->refresh||
     (parameters->interval!=0&&parameters->interval!=1&&parameters->interval!=0x80000000u)||
-    parameters->count>1||parameters->swap!=1)return D3D9_UNAVAILABLE;
+    parameters->count>1||parameters->swap!=1){
+  d3d9_diagnostic("CreateDevice profile",(uintptr_t)__builtin_return_address(0));
+  return D3D9_UNAVAILABLE;
+ }
  HANDLE window=parameters->window?parameters->window:focus;
  win_rect144 client;
  if(!window||!f_GetClientRect(window,&client))return D3D9_INVALID;
@@ -398,7 +414,10 @@ static const void *const d3d9_surface_methods[17]={
 
 static d3d9_object *MS f_Direct3DCreate9(unsigned sdk)
 {
- if(sdk!=32u)return 0;
+ if(sdk!=32u){
+  d3d9_diagnostic("SDK version",(uintptr_t)__builtin_return_address(0));
+  return 0;
+ }
  d3d9_object *api=alloc8(sizeof(*api));
  if(api)*api=(d3d9_object){d3d9_api_methods,1};
  return api;
