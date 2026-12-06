@@ -6072,3 +6072,26 @@ for the positive guest test. The negative control alone does not
 qualify the replacement. Full audit signoff remains 0 of 8 areas.
 
 [Historical guest negative control](../../evidence/audit/stage13d3dalpha/texture-memory-negative-control.json)
+
+### Round 234 - Clean build and native texture memory positive control
+
+Built stage13texmem from detached source
+3aa061c2c189f1c85c8fbcc30893f245152a0b0b. The compact QEMU test
+installed the image and booted twice without installer media. The
+budget probe then ran on the installed guest with the source pin
+and ISO hash checked. The exact PE from round 233
+(b03a657b162a0bd9a341f942477115cb04ea5da3bc0732c8cd18abf4b74173d1)
+now exited 0 and emitted M14_D3D9_TEXTURE_BUDGET_PASS. Its
+4 MiB texture allocation reduced the query by 4 MiB, and release
+restored the initial estimate. Both conditions are checked before
+the marker. The old image exited 130 with that same executable.
+
+The fixture is reproducible from tests/m14/windows_d3d9_probe.c
+with D3D9_TEXTURE_BUDGET_PROBE and the x64 Windows SDK. The
+tracked build was byte-identical to the tested PE after normalizing
+the COFF timestamp. Classification: genuine query for the tested
+software process heap. Cursor composition remains open.
+Full audit signoff remains 0 of 8 areas.
+
+[Clean installation](../../evidence/audit/stage13texmem/compact.json)
+[Native positive control](../../evidence/audit/stage13texmem/texture-memory-positive.json)
