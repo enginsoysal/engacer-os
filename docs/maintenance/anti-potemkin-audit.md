@@ -3955,3 +3955,38 @@ differential probe and original-binary refusal checks completed
 [Windows and Engacer COM probe](../../evidence/audit/stage13comset-probe.json)
 [Initial fixed-base probe refusal](../../evidence/audit/stage13comset-fixed-probe-refusal.json)
 [Original Bubbles refusal](../../evidence/audit/stage13comset-bubbles-refusal.json)
+
+### Round 161 - Windows registry and PE resource API set routing
+
+Build efa2089c as stage13coresets and install the compact QEMU
+baseline. Windows maps the registry l1-1-0 and libraryloader l1-2-1
+contracts to KernelBase. Engacer routes them to its existing Advapi32
+registry and Kernel32 resource implementations.
+
+Compile tests/m14/core_api_sets_probe.c as a freestanding AMD64
+Win32 console PE with entry. Import FindResourceW, LoadResource,
+LockResource and SizeofResource via the libraryloader contract.
+Import RegCreateKeyExW, RegSetValueExW, RegQueryValueExW and
+RegCloseKey via the registry contract. RegDeleteKeyW uses Advapi32
+because the Windows registry contract does not expose it. Use
+llvm-rc with LANGUAGE 9, 1 and 101 RCDATA {0x4ab3, 0xc951}.
+Run original_sqldiff_audit.py under Python optimization with
+--revision stage13coresets --startup-exe core-api-sets-probe.exe
+--startup-text M14_CORE_API_SETS_PASS.
+
+Both systems rejected the missing resource ID and verified the
+embedded bytes, registry value readback and key deletion. Repeat
+with the byte-identical Bubbles.scr and --expect-import-refusal.
+Its RegCreateKeyExW and FindResourceW imports are no longer listed
+as missing. That executable still stops at other imports, including
+an older libraryloader contract. The provider aliases do not model
+all Windows API-set export boundaries.
+
+Classification: genuine registry and resource operations in the
+tested profile, partial original application compatibility.
+Completed this round: 3 of 3 checks. Whole-audit signoff remains
+0 of 8 areas and M14.13 remains open.
+
+[Compact QEMU report](../../evidence/audit/stage13coresets-compact.json)
+[Windows and Engacer registry/resource probe](../../evidence/audit/stage13coresets-probe.json)
+[Original Bubbles refusal](../../evidence/audit/stage13coresets-bubbles-refusal.json)
