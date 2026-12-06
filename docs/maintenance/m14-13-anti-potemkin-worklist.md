@@ -383,3 +383,20 @@ The trace verifier checks a successful guest plus one special
 callback at positive depth and one normal callback at zero depth
 for each exercised thread. The clean stage13kapc build omits the
 test producer.
+
+The clean stage13kapc image installed and booted twice, and the same
+user APC regression passed. The separately instrumented stage13kapct
+image exposed a kernel callback defect. The second thread ran the
+special callback inside its region, left the region and exited before
+another scheduler turn. The pending normal callback was never delivered.
+The guest executable itself exited zero. The independent trace verifier
+rejected the missing callback.
+
+The repair dispatches eligible native kernel callbacks at the final
+successful leave, before resuming the user thread. Inner and invalid
+leaves still keep the existing behavior. The full compilation-unit
+syntax check passed. The native fixture must now be rebuilt and retested.
+
+[Clean boot proof](../../evidence/audit/stage13kapc/qemu-compact.json)
+[Uninstrumented user APC regression](../../evidence/audit/stage13kapc/user-apc-regression.json)
+[Native early-exit failure](../../evidence/audit/stage13kapct/early-exit-before.json)
