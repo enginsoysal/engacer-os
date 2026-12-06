@@ -464,6 +464,7 @@ def main():
                           original_7zip_roundtrip_sha256=hashlib.sha256(original).hexdigest())
         if args.reference_driver:
             report.update(original_driver=args.reference_driver+".sys",
+                          original_driver_compatibility_verified=False,
                           original_driver_rejected_before_driver_entry=True,
                           first_unresolved_import=(out / "first-unresolved-import.txt")
                           .read_text(encoding="utf-8").strip().removeprefix("Unsupported import: "))

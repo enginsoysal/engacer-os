@@ -5927,3 +5927,22 @@ signoff remains 0 of 8 areas.
 [A/B VirGL retest](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
 [Current-image WHP fixture](../../evidence/audit/stage13d3dalpha/whp.json)
 [Same-image VMware retest](../../evidence/audit/stage13d3dtris/vmware-retest/results.json)
+
+### Round 227 - Explicit WinUSB verdict in the WDM receipt
+
+Classification: partial implementation. The fixture report at
+tests/m14/file_control1413_native.py:465-470 now distinguishes
+overall test success from original driver compatibility. The exact
+stage13d3dalpha ISO was rerun in QEMU using --driver
+--reference-driver winusb --image-revision stage13d3dalpha.
+The private test driver exercised fresh buffered and pending values
+and returned to its initial retained page count. The original
+winusb.sys image was again refused before DriverEntry at
+ntoskrnl.exe!KeLeaveCriticalRegion. The receipt records the refusal
+and original_driver_compatibility_verified=false. The fixture
+return code is 0 because the expected refusal was observed.
+
+No physical transfer was exercised. M14.13 remains open and
+full audit signoff remains 0 of 8 areas.
+
+[Scope-explicit WinUSB retest](../../evidence/audit/stage13d3dalpha/wdm-winusb-scope-retest.json)
