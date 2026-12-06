@@ -298,7 +298,7 @@ static uint64_t *pte8(uint64_t va,unsigned create){
   if(!directory)return 0;
  }
 #endif
- if(va>=W8_LARGE_VM_BASE1411){
+ if(va>=W8_UPPER_PD_BASE){
   const uint64_t *top=(const void *)(uintptr_t)cr3_8;
   uint64_t *branch=(void *)(uintptr_t)(top[0]&UINT64_C(0x000ffffffffff000));
   directory=branch[5]&UINT64_C(0x000ffffffffff000);

@@ -5,7 +5,15 @@
 #include <engine/wincontext142.h>
 #include <engine/winprocess148.h>
 #define W8_BASE UINT64_C(0x100000000)
-#define W8_LARGE_VM_BASE1411 UINT64_C(0x140000000)
+#define W8_UPPER_PD_BASE UINT64_C(0x140000000)
+#ifdef ENGINE_M14
+/* Keep the PE32+ default executable base clear of automatic VM allocations. */
+#define W8_FIXED_HIGH_PE_BASE W8_UPPER_PD_BASE
+#define W8_FIXED_HIGH_PE_LIMIT UINT64_C(0x148000000)
+#define W8_LARGE_VM_BASE1411 W8_FIXED_HIGH_PE_LIMIT
+#else
+#define W8_LARGE_VM_BASE1411 W8_UPPER_PD_BASE
+#endif
 #define W8_LIMIT UINT64_C(0x160000000)
 #define W8_LARGE_VM_MAX1411 (384u*1024u*1024u)
 /* Below 4 GiB and above the kernel's page allocator ceiling. */

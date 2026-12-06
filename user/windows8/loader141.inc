@@ -753,6 +753,8 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
   unsigned low=0;
 #ifdef ENGINE_M14
   low=!pe32&&w8_fixed_pe_range1412(preferred,size);
+  high=high||(!pe32&&preferred>=W8_FIXED_HIGH_PE_BASE&&
+              preferred<W8_FIXED_HIGH_PE_LIMIT&&size<=W8_FIXED_HIGH_PE_LIMIT-preferred);
 #endif
   if((preferred&65535)||(!high&&!low))
    return reject_unmapped_image141(file,error,"The fixed Windows image base is outside the supported x64 address range.");
