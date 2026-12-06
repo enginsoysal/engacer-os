@@ -5612,3 +5612,29 @@ remains 0 of 8 areas (0%). M14.13 remains open.
 [Exact-byte viewport comparison](../../evidence/audit/stage13d3dview/original-windows-d3d9-viewport-startup.json)
 [Original screen saver trace and captures](../../evidence/audit/stage13d3dview/original-Bubbles-observation-args-window.json)
 [Direct3D 9 viewport reference](https://learn.microsoft.com/en-us/windows/desktop/direct3d9/viewports-and-clipping)
+
+### Round 214 — viewport beyond the backbuffer and original draw topology
+
+Source ad1e6f96fc4f2052f2ecad4f6b0f698e58133be4. Compact QEMU
+installation and two disk-only boots passed. Build the Windows SDK
+fixture with D3D9_VIEWPORT_PROBE and D3D9_EXTENDED_VIEWPORT_PROBE.
+The exact x64 binary accepts a 16×16 viewport starting at (60,60)
+with a 64×64 target. It reads back the cleared corner at (63,63) and
+the prior color outside the viewport at (59,59) on both systems.
+
+The original screen saver remains running and its captures are
+identical. Static disassembly identifies DrawPrimitiveUP calls
+with primitive 6 (triangle fan) and stride 28 at 0xae0f–0xae2a
+and elsewhere. The prior renderer accepted only primitive 4,
+triangle list. Commit d4a674c0 implements fans and strips using
+shared rasterization and alternate strip winding. The Windows SDK
+textured topology fixture passed on Windows. The same binary and
+a delayed original-image capture are pending on QEMU.
+
+Classification: genuine bounded extended viewport output in the
+measured software profile, partial original Bubbles execution.
+Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Compact installation](../../evidence/audit/stage13d3dedge/compact.json)
+[Exact-byte edge viewport comparison](../../evidence/audit/stage13d3dedge/original-windows-d3d9-viewport-extent-startup.json)
+[Original screen saver observation](../../evidence/audit/stage13d3dedge/original-Bubbles-observation-args-window.json)
