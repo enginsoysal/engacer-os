@@ -34,7 +34,9 @@ def desktop_state(path):
     text=path.read_text();sections={}
     for section in ('bss','data'):
         found=re.findall(r'^\s*[0-9a-f]+\s+[0-9a-f]+\s+([0-9a-f]+)\s+\d+\s+.*kernel_desktop_session-kernel.o:\(\.'+section+r'\)$',text,re.M)
-        assert len(found)==1,(section,found);sections[section]=int(found[0],16)
+        if len(found) != 1:
+            raise AssertionError(f'Expected one desktop {section} section, found {len(found)}')
+        sections[section] = int(found[0], 16)
     return dict(bytes=sum(sections.values()),sections=sections,map_sha256=sha(path))
 
 def copy_report(source,dest):
@@ -45,6 +47,8 @@ def copy_report(source,dest):
             else:(dest/file.name).write_bytes(file.read_bytes().replace(str(ROOT).encode(),b'<project-root>'))
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run M12.1 acceptance without Python optimization to keep its checks active')
     meta=load(ROOT/'dist/m12stage1-build-manifest.json')
     starter=load(ROOT/'dist/m12stage1-starter-manifest.json')
     native=load(WORK/'components/results.json');bios=load(WORK/'bios/results.json')

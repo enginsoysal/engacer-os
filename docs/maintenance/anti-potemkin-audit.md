@@ -6645,3 +6645,30 @@ stops before dispatching its entry point, with sprintf_s the first
 unresolved import. This remains a partial compatibility implementation.
 
 [Retest of unmodified Microsoft findstr](../../evidence/audit/stage13crtmode/findstr-import-retest.json)
+
+### Round 256 - Historical acceptance evidence under Python optimization
+
+High severity for evidence integrity. In tests/m12/verify_components.py
+the desktop_state cardinality assertion disappeared with Python -O.
+The old parser accepted two copies of each section and reported only
+the first sizes. M12.1 acceptance could also reach its passed=True
+writers with its assertion gates removed. Several M12 and M13 stages
+import this shared resource parser.
+
+The map parser now rejects missing or duplicate sections in both
+modes. Reproduce in a temporary map with the following lines, then
+append both lines again and call desktop_state on the result.
+
+    0 0 10 1 kernel_desktop_session-kernel.o:(.bss)
+    0 0 20 1 kernel_desktop_session-kernel.o:(.data)
+
+Using Python 3.10 -O, both fixtures previously returned 48 bytes.
+The valid fixture still returns 48 and the duplicate fixture now
+raises AssertionError. Direct M12.1 acceptance with -O now exits
+before reading fixtures or writing proof. Historical VM acceptance
+was not rerun and existing reports were not rewritten.
+
+M9, M9.2, M12 and M13 publishers already refuse -O at startup.
+This was confirmed by invoking each with -O --help and observing the
+guard with exit 1. No publisher mutation or HTTP request was needed.
+Other evidence writers and full audit signoff remain open (0 of 8).
