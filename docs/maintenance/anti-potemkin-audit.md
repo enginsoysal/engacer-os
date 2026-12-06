@@ -5773,3 +5773,27 @@ lifecycle is in progress. Full audit signoff remains 0 of 8 areas
 (0%). M14.13 remains open.
 
 [Registry optimization negative control](../../evidence/audit/registry143-check-optimization.json)
+
+### Round 220 - Exact-image QEMU ownership and vCPU retests
+
+Both observers completed against build ae85b3529db395a9dd30811ca008e219
+from fd129b90eda939cdd8d19234aa36395cbe99f79d, ISO SHA-256
+849ad9a308c08dd9df6658516e75fc40c0d60a5aeabfbde3e83f1a99a2a95ab0.
+
+Run tests/m14/private_services1412_native.py with --gpu,
+--image-revision stage13d3dalpha, --source-commit set to the commit
+above, --remove-active-gpu-service and --reinstall-with-live-gpu-peer.
+The test exercised removal and reinstall of A while B retained its own
+GPU service, interrupted repair recovery, and persistence across reboot.
+Classification: genuine ownership behavior for these fixture services.
+
+The WHP observer exercised nested SVM, refusal without SVM, stale vCPU
+handle rejection, guest halt, an unmapped GPA exit at 0x6000, sibling
+cancellation, emulated port input/output and zero retained pages.
+Classification: genuine behavior for the tested QEMU fixture. Physical
+hardware, original WinUSB initialization and general WHP application
+compatibility remain unverified by these two runs. Full audit signoff
+remains 0 of 8 areas, with individual checks passing.
+
+[Two-app QEMU report](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
+[WHP QEMU report](../../evidence/audit/stage13d3dalpha/whp.json)
