@@ -49,6 +49,7 @@ def require(condition, detail):
 def main():
     stage = ROOT / "build/m14-native" / REVISION
     out = stage / ("keyboard-pair" if args.pair else "pointer-capture" if args.capture else "keyboard-hotplug" if args.hotplug else "keyboard")
+    (out / "results.json").unlink(missing_ok=True)
     manifest = json.loads(ui.manifest_path12().read_bytes())
     if args.source_commit and manifest.get("source_commit") != args.source_commit:
         raise RuntimeError(f"Expected media for {args.source_commit}, found {manifest.get('source_commit')}")
@@ -58,7 +59,6 @@ def main():
     require(baseline["iso_sha256"] == manifest["artifacts"][iso_name]["sha256"]
             == ui.q.digest(ROOT / "dist" / iso_name), "The input baseline does not belong to the verified ISO")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").unlink(missing_ok=True)
     c.OUT = out
     source = (Path(os.environ["LOCALAPPDATA"]) / f"EngineOS/Tests/M6/m141-{REVISION}-compact"
               / baseline["owned_fixture"] / "owned.img")
