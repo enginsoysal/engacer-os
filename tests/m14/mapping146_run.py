@@ -20,7 +20,7 @@ def main():
     text=task(g,p,12100);assert 'M146_SHARED_MAPPING_PRIVATE_PROCESSES_LIFETIMES_LIMITS_PASS' in text,text
     assert len(t.records(g))==1 and t.records(g)[0]['token']==front['token'];assert ui.integer(g,'ui_resident144',True)==0 and ui.integer(g,'mapping_resident146',True)==0
     retained=f.stats(g)[0]-before;assert retained==0,(cycle,retained);samples.append(dict(cycle=cycle+1,retained_pages=retained,actual_private_child_processes=3,readonly_child_fault_contained=True))
-   c.shot(g,'shared-mapping-lifetimes');value=task(g,p,12005);assert 'Mapped original image: 7z.exe' in value and '7-Zip' in value
+   c.shot(g,'shared-mapping-lifetimes');value=task(g,p,12005);assert any(marker + 'image: 7z.exe' in value for marker in ('Mapped PE ', 'Mapped original ')) and '7-Zip' in value
    report.update(passed=True,cycles=samples,subsequent_original_console_success=True,output=text);(out/'serial.log').write_bytes(g.log().encode())
 
  except Exception:report['error']=ui.q.clean(traceback.format_exc());raise

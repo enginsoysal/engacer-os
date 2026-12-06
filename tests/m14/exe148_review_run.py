@@ -26,7 +26,7 @@ def main():
       p.desktop(54023,True)
      else:raise AssertionError('EXE source is not reachable in the installer list')
      p.desktop(55000+row,True);p.desktop(54011,True);assert not c.flag(g,'file_dialog_state11');before=f.entries(g);output=task(g,p,12000);after=f.entries(g);assert before==after,'Read-only EXE review changed the volume entries'
-     assert 'Mapped original image'not in output and not c.flag(g,'w8_active');review=state();assert review[4]==(4 if index==0 else 0) and review[1]==(1 if index==0 else 0),review
+     assert not any(marker in output for marker in ('Mapped PE image:', 'Mapped original image:')) and not c.flag(g,'w8_active');review=state();assert review[4]==(4 if index==0 else 0) and review[1]==(1 if index==0 else 0),review
      raw=ui.memory(g,ui.symbol('info8',installed=True)[0],496)
      if index==0:
       digest=ui.memory(g,address+68,32);assert digest==hashlib.sha256(data).digest();assert review[5:9]==(4,227,2,1),review;assert raw[40:136].split(b'\0')[0]==b'SumatraPDF'

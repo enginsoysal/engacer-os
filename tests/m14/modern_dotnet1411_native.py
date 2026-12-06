@@ -128,7 +128,7 @@ def main():
         (out / "serial.log").write_text(guest.log(), encoding="utf-8")
     report = {
         "passed": (state[2] == 37 and "M1411_MODERN_DOTNET_PASS" in console
-                   and "Mapped original image: PrivateNative.dll " in console),
+                   and any(marker + 'image: PrivateNative.dll ' in console for marker in ('Mapped PE ', 'Mapped original '))),
         "build_id": manifest["build_id"],
         "iso_sha256": baseline["iso_sha256"],
         "framework_version": version,

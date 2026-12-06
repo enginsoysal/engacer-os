@@ -43,7 +43,7 @@ def main():
     p.desktop(54026,True);assert picker()[1]==0;p.desktop(54010,True);ready('M146_PICKER_REPLACE_READY',8);p.desktop(54011,True);assert picker()[1]==1;p.desktop(54025,True);g.wait('M8_JOB_DONE',at);p.drain();assert 'M146_COMMON_DIALOG_BYTES_CANCEL_REPLACE_PASS'in output(g),output(g)
     assert len(t.records(g))==1 and t.records(g)[0]['token']==front['token'];assert not c.flag(g,'file_dialog_state11') and ui.integer(g,'ui_resident144',True)==0;assert ui.memory(g,ui.symbol('picker_request',installed=True)[0],8)==bytes(8)
     retained=f.stats(g)[0]-before;assert retained==0,retained;report['cycles'].append(dict(cycle=cycle+1,retained_pages=retained,cancel_preserves_buffer=True,nt4_and_current_structures=True,short_buffer_required_units=True,filters_exclude_binary=True,unicode_open_read_save_replace=True,dialog_does_not_create_destination=True))
-   value=task(g,p,12005);assert 'Mapped original image: 7z.exe'in value and '7-Zip'in value;report['subsequent_original_console_success']=True
+   value=task(g,p,12005);assert any(marker + 'image: 7z.exe' in value for marker in ('Mapped PE ', 'Mapped original ')) and '7-Zip'in value;report['subsequent_original_console_success']=True
   assert ui.s.s.document(disk,source_path,8192)==payload.encode();assert ui.s.s.document(disk,target_path,8192)==final.encode();report.update(passed=True,source_unchanged=True,saved_bytes_independently_verified=True)
  except Exception:report['error']=ui.q.clean(traceback.format_exc());raise
  finally:(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print(json.dumps(report,indent=2),flush=True)

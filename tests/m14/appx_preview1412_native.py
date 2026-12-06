@@ -1094,7 +1094,7 @@ def main():
                         if location != locations[-1]:
                             pointer.desktop(54011, True)
                     output = task(guest, pointer, 54011)
-                    assert "Mapped original image: 7z.exe" in output and "7-Zip" in output, output
+                    assert any(marker + 'image: 7z.exe' in output for marker in ('Mapped PE ', 'Mapped original ')) and "7-Zip" in output, output
                 report["original_setup_launched_published_x64_after_cold_restart"] = True
                 if args.original_setup_repair:
                     payload = stage + "/Drive/7-Zip/7z.exe"
@@ -1240,7 +1240,7 @@ def main():
                         pointer.desktop(12301, True)
                         pointer.desktop(55000 + entries[neighbor_root + "/7z.exe"]["index"], True)
                         output = task(guest, pointer, 54011)
-                        assert "Mapped original image: 7z.exe" in output and "7-Zip" in output, output
+                        assert any(marker + 'image: 7z.exe' in output for marker in ('Mapped PE ', 'Mapped original ')) and "7-Zip" in output, output
                     report["original_setup_owner_removal_preserved_neighbor_and_cold_launch"] = True
         if args.interrupt_repair:
             report["interrupted_repair_preserved_installed_state_and_cold_retry_launched"] = True

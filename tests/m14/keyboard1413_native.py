@@ -15,6 +15,7 @@ mode.add_argument("--isolation", action="store_true")
 mode.add_argument("--capture", action="store_true")
 parser.add_argument("--image-revision", default="stage13status")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
+parser.add_argument("--require-neutral-pe-log", action="store_true")
 parser.add_argument("--hotplug", action="store_true")
 parser.add_argument("--pair", action="store_true", help="Run input checks across two installed AppIds")
 parser.add_argument("--motion", type=int, nargs=2, default=(3, -2), metavar=("DX", "DY"))
@@ -269,7 +270,14 @@ def main():
         require(retained_pages == 0, (label, before, retained_pages))
         require(ui.integer(guest, "ui_resident144", True) == 0, 'ui.integer(guest, "ui_resident144", True) == 0')
         (out / (label + "serial.log")).write_text(guest.log()[marker:], encoding="utf-8")
-        (out / (label + "caller-output.txt")).write_text(output(guest), encoding="utf-8")
+        caller_output = output(guest)
+        (out / (label + "caller-output.txt")).write_text(caller_output, encoding="utf-8")
+        if args.require_neutral_pe_log:
+            require(any(line.startswith("Mapped PE image: 7zFM.exe bytes=")
+                        for line in caller_output.splitlines()), caller_output)
+            require("Running the Windows executable in a protected process." in caller_output, caller_output)
+            require("Mapped original image:" not in caller_output and
+                    "Running the original Windows executable" not in caller_output, caller_output)
         return [name for _, name in keys], retained_pages
 
     with boot("keyboard") as guest:

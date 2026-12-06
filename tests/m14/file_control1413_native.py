@@ -366,7 +366,7 @@ def main():
             if args.reference_driver:
                 lines = output.splitlines()
                 mapped = next((index for index, line in enumerate(lines)
-                               if line.startswith("Mapped original image: DriverUnsupported1413.sys ")), None)
+                               if line.startswith(("Mapped PE image: DriverUnsupported1413.sys ", "Mapped original image: DriverUnsupported1413.sys "))), None)
                 if mapped is None or mapped + 1 == len(lines):
                     raise AssertionError(output)
                 missing_import = lines[mapped + 1]

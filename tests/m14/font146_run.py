@@ -109,7 +109,7 @@ def main():
                 assert len(t.records(g)) == 1 and t.records(g)[0]['token'] == front['token']
                 report['cycles'].append(dict(cycle=cycle + 1, retained_pages=retained, normal_owned_window_close=True))
             value = task(g, p, 12005)
-            assert 'Mapped original image: 7z.exe' in value and '7-Zip' in value
+            assert any(marker + 'image: 7z.exe' in value for marker in ('Mapped PE ', 'Mapped original ')) and '7-Zip' in value
             report['subsequent_original_console_success'] = True
             (out / 'serial.log').write_bytes(g.log().encode())
         report['passed'] = True

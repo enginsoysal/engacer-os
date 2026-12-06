@@ -443,9 +443,9 @@ def main():
             managed_pages["repeat"] = repeat
     pe_header = struct.unpack_from("<I", original, 60)[0]
     mapped_size = struct.unpack_from("<I", original, pe_header + 24 + 56)[0]
-    original_marker = (f"Mapped original image: {vendor_name} bytes={mapped_size} "
+    original_marker = (f"Mapped PE image: {vendor_name} bytes={mapped_size} "
                        f"source-fnv32={fingerprint(original)}")
-    _, mapped, original_output = output.partition(original_marker)
+    _, mapped, original_output = output.replace("Mapped original image: ", "Mapped PE image: ").partition(original_marker)
     observed_original = bool(mapped)
     observed_original = observed_original and "M8_CPL3_CREATED" in log
     scope = "Ordinary product picker, original x64 executable with no arguments"
@@ -468,7 +468,7 @@ def main():
         result.update(scope="Guest-only startup diagnostic; no application qualification",
                       source_filename=args.startup_exe.name, passed=None,
                       finished_during_observation=finished,
-                      entry_dispatch_observed="Running the original Windows executable in a protected process." in original_output,
+                      entry_dispatch_observed="Windows executable in a protected process." in original_output,
                       unsupported_imports=[line for line in output.splitlines() if line.startswith("Unsupported import: ")],
                       observed_windows=list(observed_windows.values()))
         if image_cleanup is not None:
@@ -481,7 +481,7 @@ def main():
                       source_filename=args.startup_exe.name, passed=False,
                       observed_import_refusal=observed_original and state == 3 and exit_code != 0 and
                       "M8_JOB_FAILED" in log and
-                      "Running the original Windows executable in a protected process." not in output and
+                      "Windows executable in a protected process." not in output and
                       any(line.startswith("Unsupported import: ") for line in output.splitlines()))
     elif args.sqlite_shell:
         result.pop("matched_missing_arguments")

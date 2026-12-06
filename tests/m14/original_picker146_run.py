@@ -34,7 +34,7 @@ def journey(g, p, report, front, before, format_before):
                   termination_scope='Explicit native Cancel task; normal 7zG C++ cancellation is not qualified')
     assert any(row['token'] == front['token'] for row in t.records(g))
     value = task(g, p, 12005)
-    assert 'Mapped original image: 7z.exe' in value and '7-Zip' in value
+    assert any(marker + 'image: 7z.exe' in value for marker in ('Mapped PE ', 'Mapped original ')) and '7-Zip' in value
     report['subsequent_original_console_success'] = True
     c.shot(g, 'desktop-after-original-dialog-task')
 

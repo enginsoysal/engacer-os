@@ -381,7 +381,7 @@ def main():
         shim_state, shim_message, shim_output = output(guest)
         assert shim_state[0] == 2 and shim_state[2] == 0, (
             shim_state, shim_message, shim_output)
-        assert "Mapped original image: mscoree.dll" in shim_output, shim_output
+        assert any(marker + 'image: mscoree.dll' in shim_output for marker in ('Mapped PE ', 'Mapped original ')), shim_output
         (out / "framework-serial.log").write_text(guest.log(), encoding="utf-8")
 
     framework_binary = (compiler.parent / "mscoreei.dll").read_bytes()
@@ -636,7 +636,7 @@ def main():
             select(guest, pointer, second + "/DotnetProbe.exe")
             console = action(guest, pointer, 54011, 37)
             assert "M1411_MODERN_DOTNET_PASS" in console, console
-            assert "Mapped original image: PrivateNative.dll " in console, console
+            assert any(marker + 'image: PrivateNative.dll ' in console for marker in ('Mapped PE ', 'Mapped original ')), console
             assert "M1410_NATIVE_I386_THUNK_PASS" in console, console
             return console
 

@@ -109,7 +109,7 @@ def main():
                                              owner_output_preserved=True, abandoned_thread_output_preserved=True,
                                              picker_and_window_pages_released=True, retained_pages=retained))
             value = task(g, p, 12005)
-            assert 'Mapped original image: 7z.exe' in value and '7-Zip' in value
+            assert any(marker + 'image: 7z.exe' in value for marker in ('Mapped PE ', 'Mapped original ')) and '7-Zip' in value
             report['subsequent_original_console_success'] = True
             (out / 'serial.log').write_bytes(g.log().encode())
         report['passed'] = True
