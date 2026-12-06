@@ -3397,3 +3397,20 @@ M14 roadmap progress is 10 of 17 (59%).
 [Microsoft HAL counter contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-kequeryperformancecounter)
 [Installed compact baseline](../../evidence/audit/stage13counter-compact.json)
 [HAL and Win32 guest check](../../evidence/audit/stage13counter-wdm.json)
+
+### Round 139 - missing HAL counter negative control
+
+The round 138 probe and software driver were run against the older
+stage13ansipath image. The test runner was adapted in memory to
+select the same counter fixture options for the earlier image.
+The guest mapped the fixture driver, reported hal.dll!KeQueryPerformanceCounter
+as unresolved and exited 121 (0x79) at the counter check. The host
+runner returned 1. This is the expected failure for a missing import.
+The same probe passes on stage13counter. No production code was changed.
+
+Classification: the native regression detects this absent HAL contract.
+Original WinUSB still requires the other contracts in round 137.
+M14 roadmap progress is 10 of 17 (59%).
+
+[Before-fix serial evidence](../../evidence/audit/stage13ansipath-hal-counter-before.log)
+[After-fix report](../../evidence/audit/stage13counter-wdm.json)
