@@ -46,7 +46,7 @@ typedef struct {
  uint64_t created_time,exit_time,scheduled_ticks,scheduled_cycles;
  uint64_t apcs[THREAD_APCS1411][2];
  unsigned apc_head,apc_count,alertable;
- unsigned message_wait_mask;
+ unsigned message_wait_mask,critical_region_depth;
  uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all,stack_guarantee;
 } thread142;
 typedef struct {unsigned live,generation,object,kind,access;} process_handle142;
@@ -886,6 +886,22 @@ static void cancel_framework_chain1412(void);
 #include "process142.inc"
 #ifdef ENGINE_M14
 #define W8_NAMED_OWNER (spaces142[active_space142]->named_owner1410)
+#endif
+/* User APCs remain queued while the scheduler thread is in a critical region. */
+static unsigned user_apc_ready1413(const thread142 *thread){
+ return !thread->critical_region_depth&&thread->apc_count;
+}
+#ifdef ENGINE_M14
+static int64_t critical_region1413(thread142 *thread,unsigned leave){
+ if(leave){
+  if(!thread->critical_region_depth)return -87;
+  --thread->critical_region_depth;
+ }else{
+  if(thread->critical_region_depth==UINT32_MAX)return -1816;
+  ++thread->critical_region_depth;
+ }
+ return 0;
+}
 #endif
 #include "sync142.inc"
 #ifdef ENGINE_M14
@@ -1824,6 +1840,8 @@ static int64_t dispatch8(trap_frame*f){
   if(b==24)return c||d||e?-87:process_service_validate1411(a);
   if(b==25)return d||e?-87:process_service_stop1411(a,c);
   if(b==26)return a||c||d||e?-87:process_service_take_control1411();
+  if(b==W8_PROCESS_CRITICAL_REGION1413)
+   return a>1||c||d||e?-87:critical_region1413(threads142+current142,(unsigned)a);
 #endif
   if(b==15){
    if(e)return -87;
@@ -1838,7 +1856,7 @@ static int64_t dispatch8(trap_frame*f){
    target->apcs[tail][1]=d;
    ++target->apc_count;
    trace_apc1411("queue",(unsigned)slot);
-   if(target->alertable&&(target->state==T142_SLEEP||target->state==T142_OBJECT)){
+   if(target->alertable&&user_apc_ready1413(target)&&(target->state==T142_SLEEP||target->state==T142_OBJECT)){
     target->alertable=0;
     target->state=T142_READY;
     target->frame.rax=192;
@@ -1848,7 +1866,7 @@ static int64_t dispatch8(trap_frame*f){
   if(b==16){
    if(c||d||e)return -87;
    thread142 *thread=threads142+current142;
-   if(!thread->apc_count)return 0;
+   if(!user_apc_ready1413(thread))return 0;
    unsigned head=thread->apc_head;
    if(user8(a,thread->apcs[head],sizeof(thread->apcs[head]),1))return -998;
    thread->apc_head=(head+1)%THREAD_APCS1411;
@@ -1943,7 +1961,7 @@ static int64_t dispatch8(trap_frame*f){
   thread142*t=threads142+current142;
   if(!park&&(b>1||c||d||e))return -87;
   t->alertable=!park&&b;
-  if(t->alertable&&t->apc_count){t->alertable=0;return 192;}
+  if(t->alertable&&user_apc_ready1413(t)){t->alertable=0;return 192;}
   t->state=delay?(park?T142_PARK:T142_SLEEP):T142_READY;
   t->address=park?a:0;t->deadline=delay==UINT32_MAX?UINT64_MAX:m3_clock_ticks()*10+delay;
   context8=*f;context8.rax=0;w8_active=0;w8_escape();break;

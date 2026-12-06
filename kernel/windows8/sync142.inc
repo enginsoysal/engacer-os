@@ -120,7 +120,7 @@ static unsigned sync_deadline_needed142(void){unsigned saved=active_space142,nee
 #endif
  for(unsigned n=0;n<t->wait_count;++n){int slot=sync_slot142(t->wait_handles[n]);if(slot>=0){sync_object142*o=sync_object_at142(spaces142[p]->sync_handles[slot].object);if((o->kind==3&&o->active)||o->kind==5){needed=1;break;}}}}}active_space142=saved;return needed;}
 static int64_t finish_wait142(trap_frame *frame,thread142 *thread,unsigned timeout){
- if(thread->alertable&&thread->apc_count){thread->alertable=0;return 192;}
+ if(thread->alertable&&user_apc_ready1413(thread)){thread->alertable=0;return 192;}
  int64_t result=evaluate_wait142(thread,1);
  if(result!=-1)return result;
  if(!timeout)return 258;
