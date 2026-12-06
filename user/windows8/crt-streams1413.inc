@@ -1,0 +1,219 @@
+/* CRT streams use process-owned Win32 handles and unbuffered native I/O. */
+enum { CRT_STREAMS1413=29, CRT_TEXT1413=0x4000, CRT_BINARY1413=0x8000 };
+typedef struct {
+ crt_file8 file;
+ lock142 lock;
+ HANDLE handle;
+ unsigned modes,append;
+ int pending;
+} crt_stream1413;
+static crt_stream1413 crt_streams1413[CRT_STREAMS1413];
+static lock142 crt_stream_table1413;
+
+static int crt_file_error1413(unsigned error){
+ if(error==2||error==3)return 2;
+ if(error==4)return 24;
+ if(error==5||error==32)return 13;
+ if(error==6)return 9;
+ if(error==8)return 12;
+ if(error==80||error==183)return 17;
+ if(error==87)return 22;
+ if(error==112)return 28;
+ return 5;
+}
+
+static crt_stream1413 *crt_stream_lookup1413(crt_file8 *file){
+ for(unsigned i=0;i<CRT_STREAMS1413;++i)if(file==&crt_streams1413[i].file)return &crt_streams1413[i];
+ return 0;
+}
+
+static crt_file8 *MS f_fopen(const char *path,const char *mode){
+ if(!path||!*path||!mode||(*mode!='r'&&*mode!='w'&&*mode!='a')){*f__errno()=22;return 0;}
+ unsigned operation=(uint8_t)*mode++,translation=0,update=0,exclusive=0;
+ for(;*mode;++mode){
+  if((*mode=='b'||*mode=='t')&&!translation)translation=*mode=='b'?CRT_BINARY1413:CRT_TEXT1413;
+  else if(*mode=='+'&&!update)update=1;
+  else if(*mode=='x'&&operation=='w'&&!exclusive)exclusive=1;
+  else{*f__errno()=22;return 0;}
+ }
+ if(!translation)translation=fmode8==CRT_BINARY1413?CRT_BINARY1413:CRT_TEXT1413;
+ unsigned access=((operation=='r'||update)?0x80000000u:0)|((operation!='r'||update)?0x40000000u:0);
+ unsigned creation=operation=='r'?3:operation=='a'?4:exclusive?1:2;
+ lock_enter142(&crt_stream_table1413);
+ unsigned i=0;
+ while(i<CRT_STREAMS1413&&crt_streams1413[i].handle)++i;
+ if(i==CRT_STREAMS1413){lock_leave142(&crt_stream_table1413);*f__errno()=24;return 0;}
+ crt_stream1413 *stream=crt_streams1413+i;
+ lock_enter142(&stream->lock);
+ HANDLE handle=f_CreateFileA(path,access,3,0,creation,0x80,0);
+ if(handle==UINT64_MAX){
+  int error=crt_file_error1413(f_GetLastError());
+  lock_leave142(&stream->lock);
+  lock_leave142(&crt_stream_table1413);
+  *f__errno()=error;
+  return 0;
+ }
+ stream->file=(crt_file8){.flags=update?0x80u:operation=='r'?1u:2u,.file=i+3};
+ stream->modes=translation|((access>>31)&1u)|((access>>29)&2u);
+ stream->append=operation=='a';
+ stream->pending=-1;
+ stream->handle=handle;
+ lock_leave142(&stream->lock);
+ lock_leave142(&crt_stream_table1413);
+ return &stream->file;
+}
+
+static int MS f_fclose(crt_file8 *file){
+ crt_stream1413 *stream=crt_stream_lookup1413(file);
+ if(!stream){*f__errno()=22;return -1;}
+ lock_enter142(&crt_stream_table1413);
+ lock_enter142(&stream->lock);
+ if(!stream->handle){
+  lock_leave142(&stream->lock);lock_leave142(&crt_stream_table1413);
+  *f__errno()=9;return -1;
+ }
+ int ok=f_CloseHandle(stream->handle);
+ int error=ok?0:crt_file_error1413(f_GetLastError());
+ if(ok){stream->handle=0;stream->file=(crt_file8){0};}
+ lock_leave142(&stream->lock);
+ lock_leave142(&crt_stream_table1413);
+ if(error)*f__errno()=error;
+ return ok?0:-1;
+}
+
+static int MS f__fileno(crt_file8 *file){
+ for(unsigned i=0;i<3;++i)if(file==iob8+i)return (int)i;
+ crt_stream1413 *stream=crt_stream_lookup1413(file);
+ if(!stream){*f__errno()=22;return -1;}
+ lock_enter142(&stream->lock);
+ int fd=stream->handle?(int)stream->file.file:-1;
+ lock_leave142(&stream->lock);
+ if(fd<0)*f__errno()=9;
+ return fd;
+}
+
+static int crt_stream_raw_get1413(crt_stream1413 *stream){
+ if(stream->pending>=0){int byte=stream->pending;stream->pending=-1;return byte;}
+ uint8_t byte;
+ unsigned got=0;
+ if(!f_ReadFile(stream->handle,&byte,1,&got,0)){
+  stream->file.flags|=CRT_ERROR8;*f__errno()=crt_file_error1413(f_GetLastError());return -1;
+ }
+ return got?byte:-1;
+}
+
+static int crt_stream_get1413(crt_stream1413 *stream){
+ if(!stream->handle||!(stream->modes&1)){
+  stream->file.flags|=CRT_ERROR8;*f__errno()=9;return -1;
+ }
+ if(stream->file.flags&CRT_EOF8)return -1;
+ int byte=crt_stream_raw_get1413(stream);
+ if(byte<0){
+  if(!(stream->file.flags&CRT_ERROR8))stream->file.flags|=CRT_EOF8;
+  return -1;
+ }
+ if(stream->modes&CRT_TEXT1413){
+  if(byte==26){stream->file.flags|=CRT_EOF8;return -1;}
+  if(byte==13){
+   int next=crt_stream_raw_get1413(stream);
+   if(next==10)return 10;
+   stream->pending=next;
+  }
+ }
+ return byte;
+}
+
+static int crt_stream_getc1413(crt_file8 *file){
+ crt_stream1413 *stream=crt_stream_lookup1413(file);
+ if(!stream){*f__errno()=22;return -1;}
+ lock_enter142(&stream->lock);
+ int value=crt_stream_get1413(stream);
+ lock_leave142(&stream->lock);
+ return value;
+}
+
+static char *MS f_fgets(char *destination,int count,crt_file8 *file){
+ crt_stream1413 *stream=crt_stream_lookup1413(file);
+ if(!destination||count<=0||(!stream&&file!=iob8)){*f__errno()=22;return 0;}
+ if(stream)lock_enter142(&stream->lock);
+ int used=0;
+ while(used<count-1){
+  int byte=stream?crt_stream_get1413(stream):f_fgetc(file);
+  if(byte<0)break;
+  destination[used++]=(char)byte;
+  if(byte==10)break;
+ }
+ if(stream)lock_leave142(&stream->lock);
+ if(!used&&count>1)return 0;
+ destination[used]=0;
+ return destination;
+}
+
+static int crt_stream_write1413(crt_file8 *file,const void *bytes,unsigned size){
+ crt_stream1413 *stream=crt_stream_lookup1413(file);
+ if(!stream){*f__errno()=22;return -1;}
+ lock_enter142(&stream->lock);
+ int error=0;
+ if(!stream->handle||!(stream->modes&2))error=9;
+ const uint8_t *input=bytes;
+ while(!error&&size){
+  uint8_t translated[512];
+  const void *payload=input;
+  unsigned consumed=size>4096?4096:size,provided=consumed;
+  if(stream->modes&CRT_TEXT1413){
+   provided=0;consumed=0;
+   while(consumed<size&&provided+1<sizeof(translated)){
+    if(input[consumed]==10)translated[provided++]=13;
+    translated[provided++]=input[consumed++];
+   }
+   payload=translated;
+  }
+  unsigned written=0;
+  if(stream->append){
+   int64_t result=file_api143(stream->handle,W8_FILE_APPEND1413,(uintptr_t)payload,provided);
+   if(result>=0)written=(unsigned)result;
+   else error=crt_file_error1413(f_GetLastError());
+  }else if(!f_WriteFile(stream->handle,payload,provided,&written,0))
+   error=crt_file_error1413(f_GetLastError());
+  if(!error&&written!=provided)error=5;
+  input+=consumed;size-=consumed;
+ }
+ if(error){stream->file.flags|=CRT_ERROR8;*f__errno()=error;}
+ lock_leave142(&stream->lock);
+ return error?-1:0;
+}
+
+static int64_t crt_stream_handle1413(int fd){
+ if(fd<3||fd>=3+CRT_STREAMS1413){*f__errno()=9;return -1;}
+ crt_stream1413 *stream=crt_streams1413+(fd-3);
+ lock_enter142(&stream->lock);
+ HANDLE handle=stream->handle;
+ lock_leave142(&stream->lock);
+ if(!handle){*f__errno()=9;return -1;}
+ return (int64_t)handle;
+}
+
+static int crt_stream_flush1413(crt_file8 *file){
+ crt_stream1413 *stream=crt_stream_lookup1413(file);
+ if(!stream){*f__errno()=22;return -1;}
+ lock_enter142(&stream->lock);
+ int error=!stream->handle?9:0;
+ if(!error&&(stream->modes&2)&&!f_FlushFileBuffers(stream->handle))
+  error=crt_file_error1413(f_GetLastError());
+ lock_leave142(&stream->lock);
+ if(error)*f__errno()=error;
+ return error?-1:0;
+}
+
+static int crt_stream_flush_all1413(void){
+ int error=0;
+ for(unsigned i=0;i<CRT_STREAMS1413;++i){
+  crt_stream1413 *stream=crt_streams1413+i;
+  lock_enter142(&stream->lock);
+  if(stream->handle&&(stream->modes&2)&&!f_FlushFileBuffers(stream->handle))
+   error=crt_file_error1413(f_GetLastError());
+  lock_leave142(&stream->lock);
+ }
+ if(error)*f__errno()=error;
+ return error?-1:0;
+}

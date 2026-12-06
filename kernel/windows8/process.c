@@ -1695,6 +1695,15 @@ static int64_t dispatch8(trap_frame*f){
     if(d||e)return -87;
     if(!device_installation_current1413())return -5;
     return file_control1413(grant,object,c);
+   case W8_FILE_APPEND1413:{
+    if(e||d>4096)return -87;
+    if(!(grant->access&2))return -5;
+    uint64_t *position=file_position143(grant),previous=*position;
+    *position=object->size;
+    int64_t written=file_write143((unsigned)slot,c,(unsigned)d);
+    if(written<0)*position=previous;
+    return written;
+   }
    case W8_FILE_WRITE148:return e||d>UINT32_MAX?-87:file_write_large148((unsigned)slot,c,(unsigned)d);
    case W8_FILE_READ_AT1411:case W8_FILE_WRITE_AT1411:{
     if(d>4096)return -87;

@@ -118,6 +118,7 @@ typedef struct {uint64_t offset,length;uint32_t flags,reserved;} w8_file_lock_re
 #define W8_FILE_GET_INHERIT1411 28u
 #define W8_FILE_SET_INHERIT1411 29u
 #define W8_FILE_CONTROL1413 30u
+#define W8_FILE_APPEND1413 31u
 typedef struct {
  uint64_t input,output,overlapped;
  uint32_t code,input_bytes,output_bytes,reserved;

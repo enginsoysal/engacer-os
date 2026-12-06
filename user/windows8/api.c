@@ -186,10 +186,11 @@ static int MS f_MultiByteToWideChar(unsigned,unsigned,const char*,int,WCHAR*,int
 static int MS f_WideCharToMultiByte(unsigned,unsigned,const WCHAR*,int,char*,int,const char*,int*);
 #include "environment143.inc"
 static void callbacks8(void){while(exit_count8){uint64_t callback=exit_callbacks8[--exit_count8];if(callback)((void(MS*)(void))(uintptr_t)callback)();}}
-static NORETURN void MS f_exit(unsigned code){callbacks8();pe8_exit(code);}
+static int MS f_fflush(crt_file8 *stream);
+static NORETURN void MS f_exit(unsigned code){callbacks8();f_fflush(0);pe8_exit(code);}
 static NORETURN void MS f__exit(unsigned code){pe8_exit(code);}
 static NORETURN void MS f_ExitProcess(unsigned code){pe8_exit(code);}
-static void MS f__cexit(void){callbacks8();}
+static void MS f__cexit(void){callbacks8();f_fflush(0);}
 static void MS f__c_exit(void){exit_count8=0;}
 static uint64_t MS f__onexit(uint64_t fn){if(exit_count8==64)return 0;exit_callbacks8[exit_count8++]=fn;return fn;}
 static uint64_t MS f___dllonexit(uint64_t fn,uint64_t**begin,uint64_t**end){if(!begin||!end)return 0;size_t count=*begin&&*end>=*begin?(size_t)(*end-*begin):0;if(count>=64)return 0;uint64_t*p=realloc8(*begin,(count+1)*8);if(!p)return 0;p[count]=fn;*begin=p;*end=p+count+1;return fn;}
@@ -340,8 +341,21 @@ static int MS f_WriteFile(HANDLE h,const void *in,unsigned size,unsigned *writte
 static uint32_t MS f_GetLastError(void);
 
 enum { CRT_EOF8=0x10, CRT_ERROR8=0x20 };
+#ifdef ENGINE_M14
+static int crt_stream_getc1413(crt_file8 *);
+static int crt_stream_write1413(crt_file8 *,const void *,unsigned);
+static int crt_stream_flush1413(crt_file8 *);
+static int crt_stream_flush_all1413(void);
+static int64_t crt_stream_handle1413(int);
+#endif
 static int crt_write8(crt_file8 *stream,const void *bytes,unsigned size){
- if(stream!=iob8+1&&stream!=iob8+2)return -1;
+ if(stream!=iob8+1&&stream!=iob8+2){
+#ifdef ENGINE_M14
+  return crt_stream_write1413(stream,bytes,size);
+#else
+  return -1;
+#endif
+ }
  unsigned written=0;
  HANDLE handle=crt_std_handles8[stream-iob8];
  if(f_WriteFile(handle,bytes,size,&written,0)&&written==size)return 0;
@@ -358,10 +372,28 @@ static int MS f_fputs(const char *text,crt_file8 *stream){
 }
 static int MS f_fflush(crt_file8 *stream){
  /* Standard streams are unbuffered here: writes have already reached the handle. */
- return !stream||stream==iob8||stream==iob8+1||stream==iob8+2?0:-1;
+ if(stream==iob8||stream==iob8+1||stream==iob8+2)return 0;
+ if(!stream){
+#ifdef ENGINE_M14
+  return crt_stream_flush_all1413();
+#else
+  return 0;
+#endif
+ }
+#ifdef ENGINE_M14
+ return crt_stream_flush1413(stream);
+#else
+ return -1;
+#endif
 }
 static int MS f_fgetc(crt_file8 *stream){
- if(stream!=iob8)return -1;
+ if(stream!=iob8){
+#ifdef ENGINE_M14
+  return crt_stream_getc1413(stream);
+#else
+  return -1;
+#endif
+ }
  if(__atomic_load_n(&stream->flags,__ATOMIC_RELAXED)&CRT_EOF8)return -1;
  unsigned char byte;
  unsigned got=0;
@@ -375,7 +407,14 @@ static int MS f_fgetc(crt_file8 *stream){
  return -1;
 }
 static int MS f__isatty(int fd){return fd>=0&&fd<3;}
-static int64_t MS f__get_osfhandle(int fd){return fd>=0&&fd<3?(int64_t)crt_std_handles8[fd]:-1;}
+static int64_t MS f__get_osfhandle(int fd){
+ if(fd>=0&&fd<3)return (int64_t)crt_std_handles8[fd];
+#ifdef ENGINE_M14
+ return crt_stream_handle1413(fd);
+#else
+ return -1;
+#endif
+}
 static WCHAR *MS f_GetCommandLineW(void){return command8;}
 static char *MS f_GetCommandLineA(void){return command_utf8;}
 static uint32_t MS f_GetLastError(void){return *(volatile uint32_t*)(uintptr_t)(teb142()+0x68);}
@@ -1169,6 +1208,9 @@ static unsigned MS f_RtlNtStatusToDosError(uint32_t status){
 static int token_close1411(HANDLE handle);
 #endif
 #include "sync142.inc"
+#ifdef ENGINE_M14
+#include "crt-streams1413.inc"
+#endif
 #ifdef ENGINE_M14
 #include "completion-port1411.inc"
 #endif
@@ -2537,7 +2579,7 @@ static const api8 api8_table[]={
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
  API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),
  API8(_callnewh,2),API8(_amsg_exit,2),
- API8(_vsnwprintf,2),
+ API8(_vsnwprintf,2),API8(fopen,2),API8(fclose,2),API8(fgets,2),API8(_fileno,2),
  API8(InitOnceInitialize,1),API8(InitOnceBeginInitialize,1),API8(InitOnceComplete,1),API8(InitOnceExecuteOnce,1),
  {"?_set_new_handler@@YAP6AH_K@ZP6AH0@Z@Z",(void*)(uintptr_t)&f__set_new_handler,2},
  {"?_query_new_handler@@YAP6AH_K@ZXZ",(void*)(uintptr_t)&f__query_new_handler,2},
