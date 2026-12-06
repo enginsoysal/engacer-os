@@ -6834,3 +6834,10 @@ ran = True. Before the fix exec_module ran it and exited zero under
 The legacy replay CLI also retains its stage and closure checks
 under optimization. Existing replay receipts were not regenerated.
 Full audit signoff remains 0 of 8 areas.
+
+The second paired attempt also exited 1 before removal, this time
+waiting for Start search control 42004 after closing the fixture
+windows. The next attempt enters the removal phase on a separate
+ordinary disk boot. It still checks B both immediately after A is
+removed in that session and on a subsequent independent disk boot.
+Neither interrupted attempt can be used as post-removal evidence.

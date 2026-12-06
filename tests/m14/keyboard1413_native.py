@@ -278,14 +278,16 @@ def main():
                                         product if args.pair else None)
         if args.pair:
             exercise(guest, pointer, "app-b-before-", second)
+    if args.pair:
+        with boot("keyboard-remove") as guest:
             pointer = desktop(guest)
             choose_product(guest, pointer, product)
             pointer.desktop(12002, True)
             task(guest, pointer, 12003, 600)
             entries = f.entries(guest)
-            require(product + "/product.bin" not in entries and second + "/product.bin" in entries, 'product + "/product.bin" not in entries and second + "/product.bin" in entries')
+            require(product + "/product.bin" not in entries and second + "/product.bin" in entries,
+                    "App A must be removed while App B remains installed")
             exercise(guest, pointer, "app-b-after-", second)
-    if args.pair:
         with boot("keyboard-reboot") as guest:
             exercise(guest, desktop(guest), "app-b-reboot-", second)
 
