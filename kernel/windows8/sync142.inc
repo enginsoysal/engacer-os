@@ -56,8 +56,8 @@ static void mutex_acquire1411(sync_object142 *object,uint64_t thread){
 static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_only,uint64_t inherit,uint64_t explicit_access){
  w8_sync_request142 r;w8_sync_result142 result={0};if(user8(request,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1)||open_only>1)return -87;unsigned error=sync_name142(r.name);if(error)return -(int64_t)error;if(r.kind<1||r.kind>5||r.manual>1||(r.access&~0x1f0003u))return -87;
  if(r.kind==5&&(r.name[0]||open_only||!r.manual))return -87;
- if(explicit_access>1||(explicit_access&&(open_only||r.kind!=2)))return -87;
- if(inherit>1||(inherit&&(open_only||r.kind!=1)))return -87;
+ if(explicit_access>1||(explicit_access&&(open_only||(r.kind!=2&&r.kind!=4))))return -87;
+ if(inherit>1||(inherit&&(open_only||(r.kind!=1&&r.kind!=4))))return -87;
  if(open_only&&!r.name[0])return -87;if(!open_only&&((r.kind==2&&(r.manual||r.count<0||r.maximum<=0||r.count>r.maximum))||(r.kind!=2&&(r.count<0||r.count>1||r.maximum!=1))))return -87;
 
 #ifdef ENGINE_M14

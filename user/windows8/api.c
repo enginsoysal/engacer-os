@@ -2278,7 +2278,7 @@ static const api8 api8_table[]={
  API8(CoWaitForMultipleHandles,9),API8(CoRegisterInitializeSpy,9),API8(CoRevokeInitializeSpy,9),API8(CoCreateGuid,9),API8(CoGetObjectContext,9),API8(CoGetContextToken,9),API8(CoGetMarshalSizeMax,9),API8(CoMarshalInterface,9),API8(CoUnmarshalInterface,9),API8(CoReleaseMarshalData,9),API8(CoCreateFreeThreadedMarshaler,9),
  API8(VirtualAllocExNuma,1),API8(K32GetProcessMemoryInfo,1),
  API8(GetLogicalProcessorInformationEx,1),API8(GetThreadGroupAffinity,1),API8(GetProcessGroupAffinity,1),
- API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateFileMappingA,1),API8(CancelIoEx,1),API8(CancelSynchronousIo,1),
+ API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateMutexExW,1),API8(CreateFileMappingA,1),API8(CancelIoEx,1),API8(CancelSynchronousIo,1),
  API8(RtlInstallFunctionTableCallback,1),API8(RtlDeleteFunctionTable,1),
  API8(RtlAddFunctionTable,1),API8(RtlAddFunctionTable,30),
  API8(FlsGetValue2,1),API8(GetTempPath2W,1),API8(GetSystemTimePreciseAsFileTime,1),
