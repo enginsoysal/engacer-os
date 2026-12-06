@@ -4784,3 +4784,22 @@ new scoped controls completed. Whole-audit signoff remains 0 of 8
 areas and M14.13 remains open.
 
 [Host type-matching result](../../evidence/audit/windows-cxx-eh3-type-host.json)
+
+### Round 187 - connect EH3 dispatch to the AMD64 runtime
+
+Commit 4d0c0e46 binds the x64 CRT throw and EH3 frame-handler exports.
+The throw thunk carries the PE caller's object and metadata into the
+existing software exception path. The frame handler walks matching
+try states, binds the catch object, invokes selected unwind funclets
+and resumes at the continuation returned by the catch funclet.
+A catch can propagate the same thrown object to a surrounding handler.
+
+The M14 PE and Win32 API translation units passed freestanding x64
+syntax checks. Build 4d0c0e46 as stage13cxxeh with the M14.13 distro.
+Run the optimized compact install, then the round 184 compiler fixture
+with --source-commit set to the full 4d0c0e46 Git hash and
+--startup-text M14_CXX_EH3_PASS. The QEMU build and native comparison
+are pending at this checkpoint. The change does not yet have evidence
+for cross-module execution, nested exceptions thrown from cleanups,
+foreign exceptions, nontrivial copy constructors or broad C++ runtime
+compatibility. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
