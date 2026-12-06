@@ -6011,3 +6011,29 @@ Classification: genuine native xHCI storage removal and recovery
 on the two tested virtual transports. The measurements are individual
 host-observed timings. Physical USB and original WinUSB remain open.
 Full audit signoff remains 0 of 8 areas.
+
+### Round 231 - Direct3D cursor method has no cursor behavior
+
+Classification: Potemkin implementation of IDirect3DDevice9::ShowCursor.
+Severity: medium for the Windows graphics ABI. At
+user/windows8/d3d9-device.inc:689,708-712, device slot 12 points to
+d3d9_no_memory_query. That handler ignores its object and always
+returns zero. The neighboring cursor-position slot dispatches to
+an explicit unsupported handler. The texture-memory query at slot
+4 also returns a constant zero, with no allocator measurement.
+
+Reproduce by extracting the single d3d9_no_memory_query definition
+from line 689, defining MS empty and d3d9_device as any dummy
+struct, and compiling a host probe that calls the definition twice.
+It prints 0 0. Check the slot 12 assignment in the source to match
+that result to ShowCursor. This is source-level behavior with a host
+probe, not a guest UI observation. ShowCursor must use the requested
+visibility and return the previous state. Implement the cursor
+backing image, visibility and position through the owned window
+or compositor, and verify visible pixels plus a show/show/hide
+sequence. For texture memory, measure the supported texture pool
+or document its absent estimate. Neither gap is repaired in this
+round. Full audit signoff remains 0 of 8 areas.
+
+[Microsoft ShowCursor contract](https://learn.microsoft.com/en-us/windows/win32/api/d3d9helper/nf-d3d9helper-idirect3ddevice9-showcursor)
+[Microsoft texture memory query contract](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9-getavailabletexturemem)
