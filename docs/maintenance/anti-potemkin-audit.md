@@ -5151,3 +5151,29 @@ and M14.13 is open.
 [Exact child arguments](../../evidence/audit/stage13display-startup-args.json)
 [Original no-argument mode](../../evidence/audit/stage13display-bubbles-observation.json)
 [Original screen saver mode](../../evidence/audit/stage13display-bubbles-saver.json)
+
+### Round 197 — native clipping and original screen saver frames
+
+Source e9bb731805ab16256a615d844a70c97f060b2c2f, build
+5d7b4774caff560a455d2f6d80d17312. The compact installation passed.
+The identical x64 GDI probe produced M14_GDI_MEMORY_PASS on Windows
+and Engacer, including a complex exclusion region and a destination
+pixel preserved by the clip during BitBlt.
+
+The unmodified Bubbles.scr launched with /s created D3DSaverWndClass
+and was still running when the observation ended. The capture observer
+from 205c2e13 was run against the pinned e9bb7318 ISO. Both captured
+PNG hashes match the report. Compare RGB pixels in the Pillow crop
+(30, 60, 1250, 680). The first frame has 756,400 pixels of RGB
+(243, 246, 250). The second has 756,301 of that color and 99 changed
+pixels in crop-relative bounds (934, 593, 944, 611). These captures
+provide no evidence of screen saver animation. Follow-up will trace
+the actual Direct3D device and interface calls.
+
+Classification: genuine GDI clipping in the exercised path, partial
+original Bubbles execution. Full audit signoff remains 0 of 8 areas
+(0% formally signed off). M14.13 is open.
+
+[Compact installation](../../evidence/audit/stage13clip/compact.json)
+[GDI clipping probe](../../evidence/audit/stage13clip/original-windows-gdi-clip-probe-startup.json)
+[Original screen saver observation](../../evidence/audit/stage13clip/original-Bubbles-observation-args-window.json)
