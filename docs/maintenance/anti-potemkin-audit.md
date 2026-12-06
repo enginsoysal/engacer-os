@@ -3108,3 +3108,22 @@ separate guest check, and hardware-driver completion remains open.
 M14 roadmap progress remains 10 of 17 (59%).
 
 [Measured report](../../evidence/audit/stage13event-wdm-pending-measured.json)
+
+### Round 126 - reject success without exactly one WDM completion
+
+Classification: genuine completion-count enforcement for the app-private
+software request. The runtime condition in user/windows8/loader141.inc:754
+requires one completion before publishing the response. The fixture
+exercises success return and a modified system buffer with no completion
+and with two completions. In both cases the guest caller observed
+STATUS_INVALID_DEVICE_REQUEST, zero bytes written and its output sentinel
+intact. This covers false success for the software request boundary.
+
+Reproduce on the installed stage13event compact image with
+`py -3.10 -O tests/m14/file_control1413_native.py --image-revision
+stage13event --driver --reference-driver winusb`. QEMU passed and
+retained zero app pages. Original WinUSB stopped before DriverEntry.
+Keep the negative cases in the software suite. Privileged driver
+completion remains open. M14 roadmap progress is 10 of 17 (59%).
+
+[Completion-count report](../../evidence/audit/stage13event-wdm-completion-count.json)

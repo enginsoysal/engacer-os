@@ -170,6 +170,13 @@ void entry(void){
     if(removed||completed)
 #endif
         ExitProcess(88);
+    for(unsigned code=0x80002024u;code<=0x80002028u;code+=4){
+        uint32_t rejected_output=0xaabbccddu;
+        completed=99;
+        if(EngacerDriverControlExW(driver,code,&input,sizeof(input),
+                                   &rejected_output,sizeof(rejected_output),&completed)!=(int32_t)0xc0000010u||
+           rejected_output!=0xaabbccddu||completed)ExitProcess(code==0x80002024u?119:120);
+    }
     value=WDM_PENDING_INPUT;
     if(EngacerDriverControlW(driver,0x80002014u,&value)||value!=WDM_PENDING_INPUT+37u)ExitProcess(89);
     char pending[]="M1413_WDM_PENDING_RESULT=00000000\n";

@@ -177,6 +177,17 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
             return 0x103;
         }
     }
+    if((code==0x80002024u||code==0x80002028u)&&buffer){
+        *buffer=0;
+        request->io_status.result.status=0;
+        request->io_status.information=4;
+        IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
+        if(code==0x80002028u){
+            IofCompleteRequest(request,0);
+            IofCompleteRequest(request,0);
+        }
+        return 0;
+    }
     if(stack->parameters.device_control.code==0x8000200cu){
         request->io_status.information=stack->parameters.device_control.output_length+1;
         status=0;

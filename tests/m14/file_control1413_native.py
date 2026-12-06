@@ -387,6 +387,7 @@ def main():
                       unknown_import_rejected_and_app_continued=True,
                       counted_unicode_init_copy_and_truncation_verified=True,
                       variable_buffer_lengths_and_tail_preservation=True,
+                      missing_and_duplicate_completion_rejected=True,
                       oversized_request_and_completion_rejected=True,
                       driver_remove_lock_closed_admission=True,
                       counted_dynamic_kernel_routine_lookup_verified=True,
