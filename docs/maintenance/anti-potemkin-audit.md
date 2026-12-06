@@ -3371,3 +3371,29 @@ observed hardware I/O and cancellation. M14 roadmap progress is
 
 [Exact static gap](../../evidence/audit/winusb-private-resolver-gap.json)
 [Critical region semantics](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/critical-regions-and-guarded-regions)
+
+### Round 138 - native performance counter for HAL and Win32
+
+The private HAL import KeQueryPerformanceCounter and Win32 QPC now
+read the same guest HPET counter exposed by the kernel. Frequency
+is derived from the HPET period register. The prior Win32 adapter
+returned a scheduler-derived millisecond value and a constant 1 kHz.
+The coarse timeout and wall-clock paths retain their existing contract.
+
+Build 26219631 as stage13counter. Install with native1.py --stage 13
+--image-revision stage13counter --profile compact and run
+file_control1413_native.py --image-revision stage13counter --driver
+--reference-driver winusb. The installed x64 probe confirmed that the
+counter advanced, the HAL driver could omit the frequency pointer,
+and the driver-reported frequency matched Win32. QEMU installed and
+booted twice without media. Driver teardown retained zero pages.
+
+Classification: genuine timer contract on the tested HPET profile.
+This addresses the sole HAL import in the round 137 static inventory.
+WinUSB still stops before DriverEntry at KeLeaveCriticalRegion. No
+hardware transfer or physical-device qualification follows.
+M14 roadmap progress is 10 of 17 (59%).
+
+[Microsoft HAL counter contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-kequeryperformancecounter)
+[Installed compact baseline](../../evidence/audit/stage13counter-compact.json)
+[HAL and Win32 guest check](../../evidence/audit/stage13counter-wdm.json)
