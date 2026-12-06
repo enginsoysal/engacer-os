@@ -5946,3 +5946,25 @@ No physical transfer was exercised. M14.13 remains open and
 full audit signoff remains 0 of 8 areas.
 
 [Scope-explicit WinUSB retest](../../evidence/audit/stage13d3dalpha/wdm-winusb-scope-retest.json)
+
+### Round 228 - Original HID class driver refusal on the same candidate
+
+Classification: partial implementation. Severity: high for original
+HID driver acceptance. Run tests/m14/file_control1413_native.py
+--driver --reference-driver hidclass --image-revision stage13d3dalpha
+with the matching compact installed baseline. The observer loads
+the local Windows System32/drivers/hidclass.sys bytes. Their SHA-256
+is 550a5ff35559ea9805feca5f5c739a61a82fa1dea62d5ae2758b222fc10a3a4a.
+
+On the same QEMU image as round 227, the guest recorded
+ntoskrnl.exe!RtlRegisterFeatureUsageProvider as the first unresolved
+import and refused the driver before DriverEntry. The private
+fixture completed new buffered and pending requests and returned
+to its initial retained page count. The genuine fixture behavior
+does not qualify the original HID driver. To qualify that driver,
+implement its required NT and HIDPARSE contracts and demonstrate
+descriptor parsing, delivery to the owner, and queued read completion
+on disconnect. The first unresolved import is only the first observed
+blocker. Full audit signoff remains 0 of 8 areas.
+
+[Original HID refusal and WDM fixture results](../../evidence/audit/stage13d3dalpha/wdm-hid-scope-retest.json)
