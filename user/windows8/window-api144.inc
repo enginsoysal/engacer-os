@@ -28,6 +28,32 @@ static int MS f_UnionRect(win_rect144 *out,const win_rect144 *a,const win_rect14
  return left_present||right_present;
 }
 static unsigned window_metrics144(wui_metrics144*out){int64_t status=ui_call144(WUI_METRICS144,0,out,0);if(status<0){last8((unsigned)-status);return 0;}return 1;}
+typedef struct {
+ WCHAR device[32];
+ uint16_t spec_version,driver_version,size,driver_extra;
+ uint32_t fields;
+ uint8_t display_options[16];
+ uint16_t printer_options[5];
+ WCHAR form_name[32];
+ uint16_t log_pixels;
+ uint32_t bits_per_pixel,width,height,flags,frequency;
+ uint32_t extended[8];
+} win_display_mode144;
+_Static_assert(sizeof(win_display_mode144)==220,"Win64 DEVMODEW size");
+_Static_assert(offsetof(win_display_mode144,bits_per_pixel)==168,"Win64 DEVMODEW display fields");
+
+static int MS f_EnumDisplaySettingsW(const WCHAR *device,unsigned index,win_display_mode144 *out){
+ if(device||(index!=0&&index!=UINT32_MAX))return 0;
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),3,0,0)||
+    out->size!=sizeof(*out))return 0;
+ wui_display_mode144 mode;
+ if(ui_call144(WUI_METRICS144,0,&mode,1)<0)return 0;
+ *out=(win_display_mode144){
+  .size=sizeof(*out),.fields=0x1c0000,
+  .bits_per_pixel=mode.bits_per_pixel,.width=mode.width,.height=mode.height
+ };
+ return 1;
+}
 static HANDLE MS f_GetDesktopWindow(void){wui_metrics144 metrics;return window_metrics144(&metrics)?DESKTOP_HANDLE148:0;}
 #ifdef ENGINE_M14
 #define WINDOW_STATION1411 UINT64_C(0x5753540000000001)

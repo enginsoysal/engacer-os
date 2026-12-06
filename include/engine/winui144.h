@@ -20,6 +20,7 @@ typedef struct {int32_t x,y,width,height;} wui_rect144;
 /* Kind 4 carries copied pixels. Kind 6 references a retained image. */
 typedef struct {wui_rect144 bounds,clip;uint32_t kind,color;union {char text[512];uint32_t pixels[128];};} wui_draw144;
 typedef struct {uint32_t width,height,work_height,scale,base_x,base_y,pointer_x,pointer_y;} wui_metrics144;
+typedef struct {uint32_t width,height,bits_per_pixel;} wui_display_mode144;
 typedef struct {uint64_t id,callback;uint32_t period,reserved;} wui_timer144;
 /* Fixed-width copied IPC; these are not pointers into kernel memory. */
 typedef struct {uint64_t window,wparam,lparam;uint32_t message,time;int32_t x,y;uint32_t reserved[2];} wui_message144;
