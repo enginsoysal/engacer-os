@@ -3673,3 +3673,28 @@ A functional Direct3D device and rendering path are still required
 for this caller. M14 roadmap progress remains 10 of 17 (59%).
 
 [Original binary load result](../../evidence/audit/stage13gpuword-original-bubbles-refusal.json)
+
+### Round 150 - rectangle operations exercised by a native caller
+
+SetRect and UnionRect now implement signed rectangle operations in
+user/windows8/window-api144.inc and export through user32. Invalid
+user pointers are rejected. The x64 probe tests 64 generated pairs,
+empty and inverted rectangles, destination aliasing, and the signed
+coordinate extremes. The same probe passed on Windows and Engacer.
+The old stage13gpuword image rejected both imports.
+
+Build a0e50624 as stage13rectapi and prepare the compact baseline.
+Compile tests/m14/rect_api_probe.c as a freestanding AMD64 Win32 console
+PE with entry and its declared user32 and kernel32 imports. Run
+original_sqldiff_audit.py --revision stage13rectapi --startup-exe
+rect-api-probe.exe --startup-text M14_RECT_API_PASS. Repeat with
+Bubbles.scr and --expect-import-refusal. The Microsoft executable
+still stops before entry, although these two symbols disappear from
+the error list. Classification: genuine rectangle APIs and partial
+graphics application compatibility. M14 roadmap progress is
+10 of 17 (59%).
+
+[Win32 UnionRect contract](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-unionrect)
+[Before-fix probe](../../evidence/audit/stage13gpuword-rect-api-before.json)
+[Windows and Engacer results](../../evidence/audit/stage13rectapi-probe.json)
+[Original Bubbles on the new image](../../evidence/audit/stage13rectapi-bubbles-refusal.json)
