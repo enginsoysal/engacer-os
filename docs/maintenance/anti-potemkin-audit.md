@@ -4862,3 +4862,24 @@ Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 
 [Windows readback and host raster comparison](../../evidence/audit/windows-d3d9-raster-host.json)
 [Exact-byte Engacer refusal](../../evidence/audit/stage13cxxeh-d3d9-refusal.json)
+
+### Round 189 - connect the software renderer to the Direct3D 9 ABI
+
+Commit 465878d1 exposes Direct3DCreate9 with a process-private software
+color device. Device and surface references retain their backing
+objects. It allocates a backbuffer and system-memory surfaces, clears
+and rasterizes transformed vertices, copies compatible targets for
+readback, and sends a copied frame through the existing compositor
+presentation operation. Unsupported HRESULT methods return
+D3DERR_NOTAVAILABLE. Only the implemented windowed software vertex
+profile is accepted. This does not qualify hardware rendering,
+textures, shaders, depth/stencil, fullscreen or the complete D3D9
+interface.
+
+The M14 Win32 runtime translation unit passed a freestanding AMD64
+syntax check with warnings as errors. Build 465878d1 as stage13d3d9
+with the M14.13 distro recipe. After the optimized compact QEMU run,
+compare the exact round 188 PE with Windows using the pinned startup
+harness and --startup-text M14_D3D9_PIXELS_PASS. The QEMU build and
+guest result are pending. One of three scoped checks is complete.
+Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
