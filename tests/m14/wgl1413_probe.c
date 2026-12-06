@@ -96,6 +96,12 @@ static void present_color(void){
             ExitProcess(100);
         if(frame==10&&(!MoveWindow(window,180,120,400,260,1)||!GetClientRect(window,client)||
            enlarged[2]<=client[2]||enlarged[3]<=client[3]))ExitProcess(101);
+        if(frame==5||frame==10){
+            const int *bounds=frame==5?enlarged:client;
+            uint32_t initial=0xffffffffu;
+            glReadPixels(bounds[2]-1,bounds[3]-1,1,1,0x1908,0x1401,&initial);
+            if(glGetError()||initial)ExitProcess(106);
+        }
         glClearColor(frame==11?0.5f:0.0f,0.25f,1.0f,1.0f);
         glClear(0x4000);
         if(glGetError()||!SwapBuffers(dc))ExitProcess(94);

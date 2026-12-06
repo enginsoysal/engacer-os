@@ -136,7 +136,7 @@ static int wgl_resize1413(wgl_context1413 *context,native_dc144 *target){
  if(result<0){last8((unsigned)-result);return 0;}
  context->width=width;
  context->height=height;
- return f_EngacerGpuClear(context->handle,0);
+ return 1;
 }
 static void MS f_glScissor(int x,int y,int width,int height){
  lock_enter142(&ui_lock144);

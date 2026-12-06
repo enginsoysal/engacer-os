@@ -540,6 +540,7 @@ int64_t gpu1413_resize_owned(uint64_t owner,uint64_t handle,unsigned width,unsig
     unsigned context=(unsigned)slot+1;
     unsigned previous=gpu->resource[slot],resource=previous==context?context+2:context;
     if(!gpu1413_bind_target(gpu,context,resource,width,height,pixels,pages)||
+       !gpu1413_clear(gpu,(unsigned)slot,0)||
        !gpu1413_drop_target(gpu,context,previous)){
         if(gpu1413_close_device())
             for(unsigned i=0;i<pages;++i)page_free(pixels+(uint64_t)i*4096);

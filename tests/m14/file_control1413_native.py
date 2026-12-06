@@ -24,10 +24,12 @@ parser.add_argument("--reference-hid", dest="reference_driver", action="store_co
                     help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event", "stage13pixfmt", "stage13counter", "stage13kevent", "stage13quiesce", "stage13irp", "stage13pool", "stage13gpuword"),
+parser.add_argument("--image-revision",
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
+if args.image_revision and not re.fullmatch(r"stage13[a-z0-9]{0,8}", args.image_revision):
+    parser.error("--image-revision must be a lowercase stage13 build revision")
 if not 100 <= args.file_size <= 8192 or (args.file_size != 100 and (args.whp or args.gpu or args.driver)):
     parser.error("--file-size requires the file-control probe and a size from 100 to 8192")
 if args.wgl and not args.gpu:
