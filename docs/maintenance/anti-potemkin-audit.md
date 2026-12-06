@@ -3824,3 +3824,23 @@ Full audit signoff remains 0 of 8 areas.
 
 [Installed QEMU baseline](../../evidence/audit/stage13gopdiag-compact.json)
 [No-VGA marker sequence](../../evidence/audit/stage13gopdiag-absent.json)
+
+### Round 156 - VMware recheck of the same UEFI diagnostic build
+
+Package stage13gopdiag with tools/release/vmware_starter14.py
+and run tests/m14/vmware4.py, both under Python optimization with
+--stage 13 --image-revision stage13gopdiag. The test hashes the ISO
+inside the starter archive. Its SHA-256 and build ID match the ISO
+used in round 155. VMware UEFI with Secure Boot off installed from
+a blank disk and completed two independent boots with the ISO
+disconnected. The original 7-Zip file-manager window opened, moved
+and closed after MSI installation. This VMware run checks the pinned
+MSI identity and window behavior. It does not hash the installed EXE
+or establish complete GUI compatibility.
+
+Classification: genuine installed VMware execution in the declared
+profile. Physical Dell boot, exact final media and full driver and
+application acceptance remain open. M14 roadmap progress is 10 of 17
+(59%). Full audit signoff remains 0 of 8 areas.
+
+[Exact-media VMware report](../../evidence/audit/stage13gopdiag-vmware.json)
