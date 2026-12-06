@@ -39,6 +39,8 @@ parser.add_argument("--capture-text", action="append", default=[],
                     help="Capture a guest screenshot when application output contains this text")
 parser.add_argument("--observe-image-cleanup", action="store_true",
                     help="Measure retained image pages and capture the screen after process exit")
+parser.add_argument("--startup-input", action="append", type=Path, default=[],
+                    help="Stage a caller-supplied data file alongside the executable")
 parser.add_argument("--startup-arg", action="append", default=[],
                     help="Launch the original executable with this argument through CreateProcessW")
 parser.add_argument("--observe-managed-pages", action="store_true",
@@ -68,6 +70,8 @@ if args.capture_text and (not args.startup_exe or args.expect_import_refusal):
     parser.error("--capture-text requires application startup observation or comparison")
 if args.observe_image_cleanup and not (args.observe_startup and args.capture_text):
     parser.error("--observe-image-cleanup requires --observe-startup and --capture-text")
+if args.startup_input and not (args.startup_exe and args.observe_startup):
+    parser.error("--startup-input requires a guest startup observation")
 if args.startup_arg and (not args.startup_exe or args.expect_import_refusal):
     parser.error("--startup-arg requires application startup observation or comparison")
 if args.observe_managed_pages and not args.observe_startup:
@@ -251,6 +255,15 @@ def main():
     path = product + "/" + vendor_name
     launch_path = product + "/sqldiff-launcher.exe" if args.compare or args.startup_arg else path
     payloads = {name: (reference / name).read_bytes() for name in inputs}
+    startup_inputs = {}
+    reserved_names = {vendor_name.casefold(), "sqldiff-launcher.exe"}
+    for input_path in args.startup_input:
+        name = input_path.name
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", name) or name.casefold() in reserved_names:
+            raise ValueError(f"Invalid or duplicate startup input filename: {name}")
+        reserved_names.add(name.casefold())
+        payloads[name] = input_path.read_bytes()
+        startup_inputs[name] = hashlib.sha256(payloads[name]).hexdigest()
     if args.compare or args.startup_arg:
         payloads["sqldiff-launcher.exe"] = launcher(work)
 
@@ -545,6 +558,8 @@ def main():
     if args.startup_dialog_button:
         result["dialog_actions"] = dialog_actions
         result["passed"] = result["passed"] and len(dialog_actions) == len(args.startup_dialog_button)
+    if startup_inputs:
+        result["startup_input_sha256"] = startup_inputs
     if args.startup_arg:
         result["startup_arguments"] = args.startup_arg
         result["launcher_sha256"] = hashlib.sha256(payloads["sqldiff-launcher.exe"]).hexdigest()

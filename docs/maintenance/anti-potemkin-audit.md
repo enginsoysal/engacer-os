@@ -6355,3 +6355,30 @@ remains 0 of 8 areas.
 
 [Pressure probe PTE readback](../../evidence/audit/stage13cursor/memory-pressure-transition-pages.json)
 [Minimal process control](../../evidence/audit/stage13cursor/transition-allocation-control.json)
+
+### Round 245 - Previously unseen original Windows findstr with random input
+
+Classification: partial Windows CRT compatibility. Severity: high
+for this original binary. The Windows reference ran the local
+System32/findstr.exe with /L and a seeded literal against a
+32-row ASCII file. The independent Python selection and Windows
+stdout agreed on all five randomly placed matches. The receipt
+records the seed, exact matches and SHA-256 of the file and PE.
+
+Reproduce the guest with original_sqldiff_audit.py --revision
+stage13cursor --startup-exe pointing at that findstr.exe,
+--startup-input sample.txt, --startup-arg=/L and the recorded
+literal and guest file path, and --observe-startup. The isolated
+stage13cursor guest mapped the unmodified PE and then refused it
+before entry. The first unresolved import was msvcrt.dll!_splitpath_s,
+followed by secure string, file stream, character classification,
+locale and time APIs. The diagnostic limit stopped after 24
+unresolved entries, so the recorded list is not exhaustive.
+
+Remediation: implement and independently verify the required
+CRT contracts in the generic runtime, then rerun the same input
+and a seeded no-match control. The observed refusal is explicit.
+The application did not perform the requested search in Engacer.
+Full audit signoff remains 0 of 8 areas.
+
+[Original findstr comparison and import trace](../../evidence/audit/stage13cursor/original-findstr-comparison.json)
