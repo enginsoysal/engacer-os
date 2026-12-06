@@ -350,3 +350,19 @@ next alertable sleep delivers the callback once. This verifies the
 queue-to-wakeup and object-wait routes on the same recorded ISO.
 
 [Native alertable wait and cross-thread queue](../../evidence/audit/stage13apc/critical-region-alertable-wait.json)
+
+The native scheduler now has a bounded kernel-owned callback queue
+keyed by process, thread token and generation. At the ready-thread
+boundary a critical region defers normal callbacks while allowing
+special callbacks behind them to run. The extracted production queue
+and dispatcher passed ownership, nesting, ordering, exactly-once and
+capacity checks. Removing the normal deferral condition caused the
+fixture to fail at case 3. The full kernel translation unit passed a
+warning-clean syntax check.
+
+This is a ready-thread checkpoint for trusted native kernel clients.
+The callback API is not exposed to CPL3 drivers. It still needs
+native queue delivery evidence, wait-time kernel APC semantics and
+the private WDM callback bridge before WinUSB imports can be offered.
+
+[Kernel APC queue positive and mutation controls](../../evidence/audit/apc-region-kernel-queue-host.json)

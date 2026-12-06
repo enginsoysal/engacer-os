@@ -214,6 +214,13 @@ unsigned w8_published_setup_path1412(const char*,const char*,const char*);
 unsigned w8_start_app1410(const char*,const char*,const char*,const char*);
 unsigned w8_start_reviewed147(unsigned,const char*,const char*,const char*,const char*,const uint8_t[32]);
 unsigned w8_pending(void);
+#if defined(ENGINE_M14) && !defined(W8_USER)
+typedef void (*w8_kernel_apc_fn1413)(uintptr_t context);
+/* Native scheduler CPU only. Callbacks run at the ready-thread boundary,
+   with interrupts disabled. Callbacks must not block or enter user code. */
+int w8_queue_kernel_apc1413(uint32_t process_id,uint64_t thread_id,
+                           w8_kernel_apc_fn1413 callback,uintptr_t context,unsigned special);
+#endif
 unsigned w8_tasks_alive(void);
 unsigned w8_runnable(void);
 void w8_pump(void);

@@ -34,6 +34,14 @@ extern void *memmove(void*,const void*,size_t);
 typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy,inherit,shared;} file8;
 #define THREADS142 16u
 #define THREAD_APCS1411 16u
+#ifdef ENGINE_M14
+#define KERNEL_APCS1413 4u
+typedef struct {
+ w8_kernel_apc_fn1413 callback;
+ uintptr_t context;
+ unsigned special;
+} kernel_apc1413;
+#endif
 #define THREAD_STACK142(i) (UINT64_C(0x104000000)+(uint64_t)(i)*0x200000)
 #define EXCEPTION_TOP142(i) (UINT64_C(0x108000000)+((uint64_t)(i)+1)*0x200000)
 #define THREAD_TEB142(i) (W8_TEB+(uint64_t)(i)*0x10000)
@@ -47,6 +55,10 @@ typedef struct {
  uint64_t apcs[THREAD_APCS1411][2];
  unsigned apc_head,apc_count,alertable;
  unsigned message_wait_mask,critical_region_depth;
+#ifdef ENGINE_M14
+ kernel_apc1413 kernel_apcs[KERNEL_APCS1413];
+ unsigned kernel_apc_count;
+#endif
  uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all,stack_guarantee;
 } thread142;
 typedef struct {unsigned live,generation,object,kind,access;} process_handle142;
@@ -194,6 +206,50 @@ static int thread_slot142(uint64_t token){
  unsigned i=(unsigned)(token&255);
  return i<THREADS142&&threads142[i].state&&!threads142[i].closed&&threads142[i].generation==((token&UINT64_C(0x3fffffff))>>8)&&(token&UINT64_C(0xffffffffc0000000))==UINT64_C(0x40000000)?(int)i:-1;
 }
+#ifdef ENGINE_M14
+static int enqueue_kernel_apc1413(thread142 *thread,kernel_apc1413 apc){
+ if(thread->kernel_apc_count==KERNEL_APCS1413)return -1816;
+ thread->kernel_apcs[thread->kernel_apc_count++]=apc;
+ return 0;
+}
+
+int w8_queue_kernel_apc1413(uint32_t process_id,uint64_t thread_id,
+                           w8_kernel_apc_fn1413 callback,uintptr_t context,unsigned special){
+ if(!process_id||!callback||special>1)return -87;
+ unsigned slot=(unsigned)(thread_id&255);
+ if(slot>=THREADS142)return -6;
+ for(unsigned i=0;i<SPACES142;++i){
+  private_space142 *space=spaces142[i];
+  if(!space||space->input.process_id!=process_id)continue;
+  thread142 *thread=space->threads+slot;
+  uint64_t expected=UINT64_C(0x40000000)|((uint64_t)thread->generation<<8)|slot;
+  if(thread_id!=expected||thread->state==T142_FREE||thread->state==T142_EXITED||thread->exiting)return -6;
+  return enqueue_kernel_apc1413(thread,(kernel_apc1413){callback,context,special});
+ }
+ return -6;
+}
+
+static unsigned take_kernel_apc1413(thread142 *thread,kernel_apc1413 *apc){
+ for(unsigned i=0;i<thread->kernel_apc_count;++i){
+  if(thread->critical_region_depth&&!thread->kernel_apcs[i].special)continue;
+  *apc=thread->kernel_apcs[i];
+  --thread->kernel_apc_count;
+  memmove(thread->kernel_apcs+i,thread->kernel_apcs+i+1,
+          (thread->kernel_apc_count-i)*sizeof(*apc));
+  thread->kernel_apcs[thread->kernel_apc_count]=(kernel_apc1413){0};
+  return 1;
+ }
+ return 0;
+}
+
+static void dispatch_kernel_apcs1413(thread142 *thread){
+ for(unsigned n=0;n<KERNEL_APCS1413;++n){
+  kernel_apc1413 apc;
+  if(!take_kernel_apc1413(thread,&apc))break;
+  apc.callback(apc.context);
+ }
+}
+#endif
 static void save_thread142(void){threads142[current142].frame=context8;memcpy(threads142[current142].fx,fx8,512);}
 static int choose_thread142(void){
  uint64_t now=m3_clock_ticks()*10;
@@ -937,6 +993,9 @@ static void trace_apc1411(const char *operation,unsigned slot){
 }
 void w8_pump(void){
  if(!choose_space142())return;uint64_t flags;__asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");__asm__ volatile("movq %%cr3,%0":"=r"(w8_kernel_cr3));
+#ifdef ENGINE_M14
+ dispatch_kernel_apcs1413(threads142+current142);
+#endif
  uint32_t lo,hi;__asm__ volatile("rdmsr":"=a"(lo),"=d"(hi):"c"(0xc0000101u));old_gs8=((uint64_t)hi<<32)|lo;__asm__ volatile("wrmsr"::"a"((uint32_t)threads142[current142].teb),"d"((uint32_t)(threads142[current142].teb>>32)),"c"(0xc0000101u));
  pic8=in8(0x21);out8(0x21,pic8&~1u);interrupts_set_kernel_stack(TRAP8+16384);quantum8=0;w8_active=1;
  uint64_t started=m3_clock_ticks();

@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "scope": "Extracted production kernel queue and dispatcher with controlled scheduler state",
+  "checks": [
+    "nested normal deferral",
+    "special delivery in critical region",
+    "owner separation",
+    "FIFO",
+    "exactly once",
+    "capacity",
+    "stale and exited target rejection"
+  ],
+  "mutation": "Remove the normal APC critical-region gate",
+  "results": {
+    "current": 0,
+    "forced_delivery": 3
+  }
+}
