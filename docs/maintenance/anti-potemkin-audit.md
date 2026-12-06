@@ -4918,3 +4918,30 @@ application pass. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 [Compact installation](../../evidence/audit/stage13d3d9-compact.json)
 [Exact-byte window creation failure](../../evidence/audit/stage13d3d9-window-failure.json)
 [Original Bubbles entry observation](../../evidence/audit/stage13d3d9-bubbles-observation.json)
+
+### Round 190 - native Direct3D software readback and run-once reference
+
+The stage13d3dui ISO built from 3d012f5e installs in compact QEMU and
+boots twice without installer media. The unchanged round 188 PE now
+returns zero on Windows and Engacer. It clears and rasterizes both
+frames, verifies interior and exterior colors through surface
+readback, rejects the wrong-size copy, and calls Present successfully.
+The previous media refused the uppercase STATIC class before any
+Direct3D operation. Classification: genuine native software rendering
+and readback in the tested profile. The fixture does not establish
+onscreen composition, hardware acceleration or original app rendering.
+
+Compile windows_init_once_probe.c as a freestanding AMD64 Win32 console
+PE and link its declarations from Kernel32 with /nodefaultlib,
+/entry:entry, /base:0x140000000 and /fixed. Windows verifies a blocked
+second thread, retry after relinquishing a failed claim, published
+context and payload, asynchronous winner/loser behavior and callback
+failure/retry. The same binary is queued for stage13initonce on
+a2e7bb85, with a separate bounded original Bubbles observation.
+The three scoped checks completed here are compact installation,
+Direct3D guest compatibility and the Windows run-once reference.
+Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
+
+[Compact installation](../../evidence/audit/stage13d3dui-compact.json)
+[Exact-byte Direct3D result](../../evidence/audit/stage13d3dui-probe.json)
+[Windows run-once reference](../../evidence/audit/windows-init-once-reference.json)
