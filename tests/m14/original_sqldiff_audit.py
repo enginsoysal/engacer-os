@@ -27,6 +27,7 @@ parser.add_argument("--sqlite-write", action="store_true", help="Commit and roll
 parser.add_argument("--seed", type=int, help="Reproduce a randomized database case; requires --compare")
 parser.add_argument("--startup-exe", type=Path, help="Compare an original executable with no arguments")
 parser.add_argument("--startup-text", help="Text expected in both startup results")
+parser.add_argument("--startup-exit", type=int, help="Expected exit of a startup probe, default 0")
 parser.add_argument("--startup-dialog-button", nargs=2, action="append", default=[],
                     metavar=("TITLE", "BUTTON"), help="Click a visible guest dialog button")
 parser.add_argument("--expect-import-refusal", action="store_true",
@@ -40,6 +41,10 @@ if args.startup_exe and (args.compare or not (args.startup_text or args.expect_i
     parser.error("--startup-exe requires --startup-text or --expect-import-refusal and excludes --compare")
 if args.startup_text and not args.startup_exe:
     parser.error("--startup-text requires --startup-exe")
+if args.startup_exit is not None and not (
+    args.startup_exe and args.startup_text and 0 <= args.startup_exit <= 255
+):
+    parser.error("--startup-exit requires a startup comparison and an exit code from 0 to 255")
 if args.startup_dialog_button and not (args.startup_exe and args.startup_text):
     parser.error("--startup-dialog-button requires a Windows and guest startup comparison")
 if args.console_handles and (not args.compare or args.io_control or args.changeset):
@@ -180,7 +185,7 @@ def main():
             reference_data = (reference / "expected.changeset").read_bytes() if args.changeset else windows.stdout
             if windows.returncode or not reference_data:
                 raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
-        elif windows.returncode != (0 if args.startup_exe else 1) or expected not in windows.stderr + windows.stdout:
+        elif windows.returncode != ((args.startup_exit or 0) if args.startup_exe else 1) or expected not in windows.stderr + windows.stdout:
             raise AssertionError((windows.returncode, windows.stdout, windows.stderr))
 
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
@@ -375,6 +380,8 @@ def main():
     if args.startup_dialog_button:
         result["dialog_actions"] = dialog_actions
         result["passed"] = result["passed"] and len(dialog_actions) == len(args.startup_dialog_button)
+    if args.startup_exe and not args.expect_import_refusal:
+        result["matched_startup_result"] = result.pop("matched_missing_arguments")
     data = json.dumps(result, indent=2)
     (stage / report_name).write_text(data + "\n", encoding="utf-8")
     print(data)
