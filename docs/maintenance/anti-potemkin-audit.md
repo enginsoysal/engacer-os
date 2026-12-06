@@ -6816,3 +6816,21 @@ The retry opens Windows Apps through its ordinary desktop launch
 before starting removal, giving that step a known navigation state.
 The removal, app B input and restart checks remain required.
 Full audit signoff remains 0 of 8 areas.
+
+### Round 265 - Replay observer could execute after a missing rewrite
+
+In tests/m14/replay7.py the expected source anchors were checked by
+assertions. Under Python 3.10 -O the replay loader executed an altered
+original_window_trace4 module even though its required rewrite
+anchors were absent. This is a high-severity evidence-integrity
+finding for replay runs because an unadapted observer can silently
+execute against a different runtime layout.
+
+The loader now rejects unexpected rewrite anchors explicitly.
+The regression probe set replay7.ROOT and DIRECTORY to a temporary
+directory containing an original_window_trace4.py with only
+ran = True. Before the fix exec_module ran it and exited zero under
+-O. After the fix the identical probe raised before executing it.
+The legacy replay CLI also retains its stage and closure checks
+under optimization. Existing replay receipts were not regenerated.
+Full audit signoff remains 0 of 8 areas.
