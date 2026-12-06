@@ -12,6 +12,19 @@ void entry(void)
     HDC source = CreateCompatibleDC(0);
     HDC destination = CreateCompatibleDC(source);
     check(source && destination, 105);
+#ifdef CHECK_FONT_CREATION
+    HFONT font = CreateFontW(-21, 0, 0, 0, FW_NORMAL, FALSE, TRUE, FALSE,
+                             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                             DEFAULT_QUALITY, DEFAULT_PITCH, L"Arial");
+    LOGFONTW logical;
+    check(font && GetObjectW(font, sizeof(logical), &logical) == sizeof(logical) &&
+          logical.lfHeight == -21 && logical.lfWeight == FW_NORMAL && logical.lfUnderline, 118);
+    HGDIOBJ initial_font = SelectObject(source, font);
+    SIZE metrics;
+    check(initial_font && GetTextExtentPoint32W(source, L"Bounded GDI text", 16, &metrics) &&
+          metrics.cx > 0 && metrics.cy > 0, 119);
+    check(SelectObject(source, initial_font) && DeleteObject(font), 120);
+#endif
     const DWORD pixels[] = {0xff43281a, 0xffc7a359, 0xff11ce86, 0xffae0975};
     HBITMAP input = CreateBitmap(2, 2, 1, 32, pixels);
     HBITMAP output = CreateBitmap(4, 3, 1, 32, 0);
