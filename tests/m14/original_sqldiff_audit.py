@@ -20,7 +20,7 @@ parser.add_argument("--compare", action="store_true", help="Run the original exe
 parser.add_argument("--capture-pipe", action="store_true", help="Capture the original child process output through an inherited pipe")
 parser.add_argument("--io-control", action="store_true")
 parser.add_argument("--changeset", action="store_true", help="Compare persistent changeset files rather than console text")
-parser.add_argument("--revision", choices=("stage13fmt", "stage13con", "stage13audit", "stage13pixfmt", "stage13fixedpe", "stage13ansipath", "stage13gpuword", "stage13rectapi", "stage13display", "stage13mutexex"), default="stage13fmt")
+parser.add_argument("--revision", default="stage13fmt")
 parser.add_argument("--console-handles", action="store_true")
 parser.add_argument("--sqlite-shell", action="store_true", help="Run the original sqlite3 shell and compare a read-only query")
 parser.add_argument("--sqlite-write", action="store_true", help="Commit and roll back transactions with the original SQLite shell")
@@ -30,6 +30,8 @@ parser.add_argument("--startup-text", help="Text expected in both startup result
 parser.add_argument("--expect-import-refusal", action="store_true",
                     help="Verify guest import rejection without running the binary on Windows")
 args = parser.parse_args()
+if not re.fullmatch(r"stage13[a-z0-9]*", args.revision):
+    parser.error("--revision must be a lowercase stage13 build revision")
 if args.expect_import_refusal and (not args.startup_exe or args.startup_text):
     parser.error("--expect-import-refusal requires --startup-exe and excludes --startup-text")
 if args.startup_exe and (args.compare or not (args.startup_text or args.expect_import_refusal)):
