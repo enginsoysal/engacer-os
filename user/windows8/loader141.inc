@@ -836,7 +836,9 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
      unsigned completions=driver_completed1413;
      lock_leave142(&driver_request_lock1413);
      lock_leave142(&driver_cancel_call_lock1413);
-     if(status==unsupported&&(result!=0x103||pending_ok)&&completions==1){
+     unsigned valid_completion=result==0x103?pending_ok:
+        !(stack.control&1)&&result==request.io_status.result.status;
+     if(status==unsupported&&valid_completion&&completions==1){
       status=request.io_status.result.status;
       if(status>=0&&status!=0x103){
        if(request.io_status.information>output_length)status=(int32_t)0xc000003eu;

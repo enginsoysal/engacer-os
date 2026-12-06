@@ -215,6 +215,17 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
             return 0x103;
         }
     }
+#ifdef DISPATCH_STATUS_FIXTURE1413
+    if((code==0x80002030u||code==0x80002034u)&&buffer){
+        *buffer=0;
+        request->io_status.result.status=0;
+        request->io_status.information=4;
+        IoReleaseRemoveLockEx(&device_lifetime,request,sizeof(device_lifetime));
+        if(code==0x80002034u)stack->control|=1;
+        IofCompleteRequest(request,0);
+        return code==0x80002030u?(int32_t)0xc000000du:0;
+    }
+#endif
     if((code==0x80002024u||code==0x80002028u)&&buffer){
         *buffer=0;
         request->io_status.result.status=0;

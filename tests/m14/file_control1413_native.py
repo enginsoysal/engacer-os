@@ -17,13 +17,14 @@ mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--whp", action="store_true", help="Run the WHP partition test")
 mode.add_argument("--gpu", action="store_true", help="Run the VirGL GPU process ownership test")
 mode.add_argument("--driver", action="store_true", help="Run the app-private WDM ABI fixture")
+parser.add_argument("--dispatch-status-check", action="store_true")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
 parser.add_argument("--reference-driver", choices=("hidclass", "winusb"), help="Check rejection of an unmodified local Windows driver")
 parser.add_argument("--reference-hid", dest="reference_driver", action="store_const", const="hidclass",
                     help="Check rejection of the local Windows HID class reference")
 parser.add_argument("--whp-long", action="store_true", help="Exercise a paged AMD64 guest after the real-mode cases")
 parser.add_argument("--wgl", action="store_true", help="Exercise Windows OpenGL imports on VirGL")
-parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event", "stage13pixfmt", "stage13counter", "stage13kevent", "stage13quiesce"),
+parser.add_argument("--image-revision", choices=("stage13audit", "stage13checked", "stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event", "stage13pixfmt", "stage13counter", "stage13kevent", "stage13quiesce", "stage13irp"),
                     help="Run the same trace on the shared M14.13 development ISO")
 parser.add_argument("--file-size", type=int, default=100)
 args = parser.parse_args()
@@ -40,7 +41,7 @@ if args.console_fix and not args.driver:
 revision = ("stage13buffer" if args.console_fix else "stage13whplong" if args.whp_long else "stage13whp" if args.whp else
             "stage13paint" if args.wgl else "stage13gpuapp" if args.gpu else "stage13fsctl")
 revision = args.image_revision or revision
-wdm_base_revision = "stage13event" if revision == "stage13quiesce" else revision
+wdm_base_revision = "stage13event" if revision in ("stage13quiesce", "stage13irp") else revision
 wdm_input = 1024 + secrets.randbelow((1 << 30) - 1024) if args.driver else None
 pending_input = 1024 + secrets.randbelow((1 << 30) - 1024) if args.driver else None
 amd64_addend = 0x37 if revision in ("stage13audit", "stage13checked", "stage13mutex") else 0x21
@@ -57,7 +58,7 @@ def build(out):
     tools = pinned_tools()
     obj, exe = out / "probe.obj", out / "probe.exe"
     exports = {"kernel32": ("WriteFile", "GetStdHandle", "ExitProcess")}
-    if revision in ("stage13counter", "stage13quiesce"):
+    if revision in ("stage13counter", "stage13quiesce", "stage13irp"):
         exports["kernel32"] += ("QueryPerformanceCounter", "QueryPerformanceFrequency")
     if args.whp:
         exports["winhvplatform"] = ("WHvCreatePartition", "WHvSetPartitionProperty",
@@ -102,8 +103,10 @@ def build(out):
     probe = "whp1413_probe.c" if args.whp else "wgl1413_probe.c" if args.wgl else "gpu1413_probe.c" if args.gpu else "wdm_driver1413_probe.c" if args.driver else "file_control1413_probe.c"
     defines = ["-DWHP_LONG_MODE1413"] if args.whp_long else []
     if args.driver:
+        if args.dispatch_status_check:
+            defines.append("-DDISPATCH_STATUS_FIXTURE1413")
         defines.extend((f"-DWDM_BUFFERED_INPUT={wdm_input}", f"-DWDM_PENDING_INPUT={pending_input}"))
-        if revision in ("stage13counter", "stage13quiesce"):
+        if revision in ("stage13counter", "stage13quiesce", "stage13irp"):
             defines.append("-DCOUNTER_FIXTURE1413")
         if wdm_base_revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
             defines.append("-DSTATUS_FIXTURE1413")
@@ -149,14 +152,16 @@ def build_driver(out, unsupported=False):
         exports += "RtlCompareMemory\n"
     if wdm_base_revision in ("stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
         exports += "RtlGUIDFromString\n"
-    if revision in ("stage13kevent", "stage13quiesce"):
+    if revision in ("stage13kevent", "stage13quiesce", "stage13irp"):
         exports += "KeInitializeEvent\nKeSetEvent\nKeWaitForSingleObject\n"
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
     command([tools["lld-link"], "/lib", "/machine:x64", "/def:" + str(definition), "/out:" + str(imports)])
     defines = ["-DUNSUPPORTED_DRIVER_IMPORT1413"] if unsupported else []
-    if revision in ("stage13kevent", "stage13quiesce"):
+    if args.dispatch_status_check:
+        defines.append("-DDISPATCH_STATUS_FIXTURE1413")
+    if revision in ("stage13kevent", "stage13quiesce", "stage13irp"):
         defines.append("-DKEVENT_FIXTURE1413")
     if wdm_base_revision in ("stage13mutex", "stage13compare", "stage13usbd", "stage13guid", "stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
         defines.append("-DFAST_MUTEX_FIXTURE1413")
@@ -168,7 +173,7 @@ def build_driver(out, unsupported=False):
     if wdm_base_revision in ("stage13status", "stage13missing", "stage13badpe", "stage13sections", "stage13reloc", "stage13event"):
         defines.append("-DSTATUS_FIXTURE1413")
     libraries = [imports]
-    if revision in ("stage13counter", "stage13quiesce"):
+    if revision in ("stage13counter", "stage13quiesce", "stage13irp"):
         defines.append("-DCOUNTER_FIXTURE1413")
         hal_definition = out / "wdm-hal.def"
         hal_imports = out / "wdm-hal.lib"
@@ -433,10 +438,12 @@ def main():
             report["malformed_driver_images_rejected"] = {
                 name: hashlib.sha256(image).hexdigest() for name, image in malformed.items()
             }
-        if revision in ("stage13kevent", "stage13quiesce"):
+        if revision in ("stage13kevent", "stage13quiesce", "stage13irp"):
             report["native_driver_event_signal_wait_verified"] = True
-        if revision in ("stage13counter", "stage13quiesce"):
+        if revision in ("stage13counter", "stage13quiesce", "stage13irp"):
             report["native_driver_counter_matches_win32_frequency"] = True
+        if args.dispatch_status_check:
+            report["inconsistent_dispatch_and_completion_rejected"] = True
         if wdm_base_revision == "stage13event":
             report["native_event_previous_state_verified"] = True
         if args.console_fix:
