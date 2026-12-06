@@ -1,0 +1,27 @@
+{
+  "build_id": "234380c50d1c558dfbcefc2e656596e4",
+  "source_commit": "464495306ed1b9ba33dc38a4ace6f323b80233c1",
+  "iso_sha256": "fb34f745716f8e6d819c4b9df84798dcd6fdb3de4bf9a223f19a211f206eb93a",
+  "executable": "windows-d3d9-transform.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "9e85c99d33685d3a1c0b4db800c90d699478a9b00453696a6302302679a48c42",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 4608,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_D3D9_PIXELS_PASS\n",
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 55,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-transform.exe bytes=16384 source-fnv32=231410146\nRunning the original Windows executable in a protected process.\n\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000037",
+    "M8_JOB_FAILED code=0x0000000000000037"
+  ],
+  "passed": false,
+  "matched_startup_result": false
+}

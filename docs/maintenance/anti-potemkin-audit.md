@@ -5443,3 +5443,33 @@ partial original Bubbles execution. Full audit signoff remains 0 of
 [Compact installation](../../evidence/audit/stage13regansi/compact.json)
 [Exact-byte ANSI registry comparison](../../evidence/audit/stage13regansi/original-windows-registry-ansi-startup.json)
 [Original Direct3D device calls](../../evidence/audit/stage13regansi/original-Bubbles-observation-args-window.json)
+
+### Round 208 — transform rendering first comparison fails
+
+Source 464495306ed1b9ba33dc38a4ace6f323b80233c1. The compact
+installation passed. The Windows SDK transform fixture compiles
+with D3D9_TRANSFORM_PROBE and draws an identical model-space triangle
+under two different view matrices. The same binary passed on Windows
+and failed on Engacer at pixel check 55. The instrumented binary
+showed correct first-frame pixels and background where the translated
+triangle should have appeared. A further diagnostic variant with an
+added bounding-box readback produced both expected triangle bounds.
+Those variants do not override the failed original comparison.
+
+The old DrawPrimitiveUP entry point did not save nonvolatile XMM
+registers around its call into an SSE2 transform routine. The Windows
+caller is entitled to retain values in those registers. Commit
+6452ede1 enables SSE2 on the entry point itself to preserve the
+Windows calling convention. The exact original test binary is being
+rerun against that build.
+
+Original Bubbles /s no longer records the SetTransform rejection.
+It still records CreateTexture at 0x13b8c. The two screen captures
+remain identical. Classification: partial transform implementation
+and partial original application execution. Full audit signoff
+remains 0 of 8 areas (0%). M14.13 remains open.
+
+[Failed exact-byte comparison](../../evidence/audit/stage13d3dxform/original-windows-d3d9-transform-startup.json)
+[Pixel diagnostic](../../evidence/audit/stage13d3dxform/original-windows-d3d9-transform-diagnostic-observation.json)
+[Bounds diagnostic](../../evidence/audit/stage13d3dxform/original-windows-d3d9-transform-bounds-observation.json)
+[Original Bubbles trace and captures](../../evidence/audit/stage13d3dxform/original-Bubbles-observation-args-window.json)
