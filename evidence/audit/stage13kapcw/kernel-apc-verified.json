@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "iso_sha256": "62f3a9065da579e8105d755c673b44eae4ec38eb2df6eca6dd8f6d72995200f6",
+  "thread_events": {
+    "0x0000000040000100": [
+      [
+        "enter",
+        1
+      ],
+      [
+        "enter",
+        2
+      ],
+      [
+        "special",
+        null
+      ],
+      [
+        "leave",
+        1
+      ],
+      [
+        "leave",
+        0
+      ],
+      [
+        "normal",
+        null
+      ]
+    ],
+    "0x0000000040000301": [
+      [
+        "enter",
+        1
+      ],
+      [
+        "special",
+        null
+      ],
+      [
+        "leave",
+        0
+      ],
+      [
+        "normal",
+        null
+      ]
+    ]
+  },
+  "blocked_special_thread": "0x0000000040000301"
+}

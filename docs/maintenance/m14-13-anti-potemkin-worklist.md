@@ -434,3 +434,18 @@ The verifier's --require-blocked mode rejects missing delivery and
 callbacks first seen after the thread becomes ready. Those negative
 controls passed using controlled trace changes. The ISO and real
 blocked-state callback result are still pending.
+
+The stage13kapcw fixture ISO installed and started twice from disk.
+The independent verifier accepted its guest trace. The special native
+callback ran with the target still in OBJECT state, after the alertable
+queue operation and before the event released that wait. Normal
+delivery followed the final leave. A separate host check on the real
+waiting dispatcher preserved the controlled target's wait token and
+state, restored the original thread selection, and rejected a mutation
+that marks the target ready before delivery.
+
+This qualifies the blocked-wait scheduler route in this QEMU native
+fixture. The private WDM imports and original WinUSB are still open.
+
+[Blocked guest proof](../../evidence/audit/stage13kapcw/kernel-apc-verified.json)
+[Blocked dispatcher mutation](../../evidence/audit/apc-region-blocked-dispatch-host.json)
