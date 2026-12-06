@@ -560,3 +560,20 @@ does not establish the owned transfer, cancellation or stale-generation
 behavior required by the milestone.
 
 [WDK device-property query contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetdevicepropertydata)
+
+The xHCI descriptor snapshot in cadff553 retains the vendor, product and
+revision from enumeration before the transfer buffer is reused. The existing
+Raw Input listing now uses the snapshot's device generation. A clean
+stage13usbprop QEMU installation booted twice without installation media.
+On the same ISO, the purpose-built AMD64 probe observed both keyboard and
+mouse, rejected the old mouse handle after unplug and after reconnect,
+used the replacement, and continued to receive keyboard input. QEMU
+motion (7, -3) reached the caller as supplied. The caller log uses the
+installed fixture's 7zFM.exe name, and the report identifies the actual
+probe binary by SHA-256. No third-party execution claim follows from
+the fixture name. This run covers native input and generation behavior.
+Descriptor value readback and exclusive driver-session binding remain open.
+
+[Clean installation and boots](../../evidence/audit/stage13usbprop/compact.json)
+[Native hotplug report](../../evidence/audit/stage13usbprop/keyboard-hotplug.json)
+[Guest probe output](../../evidence/audit/stage13usbprop/caller-output.txt)
