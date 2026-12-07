@@ -1,0 +1,19 @@
+{
+  "scope": "Read-only stream mutations of the stopped disk from the native BOT disk-only reboot",
+  "build_id": "f7a68df7509a8af6636860f5b36cfca2",
+  "iso_sha256": "937afda9f733b5121f7e7ccaaa13b2a68581f57937725fd5e17d4a11198fabaf",
+  "guest_path": "/Users/Owner/Downloads/HELLO.TXT",
+  "observer": "tests\\m7\\session.py",
+  "observer_sha256": "d1d62512696624b9575746f79cd8b3523dee0436f4035c0e3b3cbc422c2513da",
+  "optimization": 2,
+  "positive_bytes": 3072,
+  "positive_sha256": "de5640a1ed65321f6ebf80f50b195887b2c3d4995060819d679cb31a5d52904a",
+  "old_accepted_flipped_last_byte": true,
+  "current_refusals": {
+    "header": "Primary GPT header CRC mismatch",
+    "table": "Primary GPT entry array CRC mismatch",
+    "banks": "No valid Engine volume metadata bank",
+    "payload": "Persistent file CRC mismatch: /Users/Owner/Downloads/HELLO.TXT",
+    "limit": "Persistent file type or size rejected: /Users/Owner/Downloads/HELLO.TXT"
+  }
+}

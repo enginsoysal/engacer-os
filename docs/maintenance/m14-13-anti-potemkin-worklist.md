@@ -1065,3 +1065,18 @@ on this candidate.
 
 [Observer controls](../../evidence/audit/stage13wdmlist/thread-observer-controls.json)
 [Native scheduler result](../../evidence/audit/stage13wdmlist/thread-preemption.json)
+
+### Reconcile the offline volume reader from audit Round 27
+
+Observer repair 668c6bf9 moves disk integrity checks outside Python
+assertions. Repeated the test using the stopped stage13wdmlist disk
+after the BOT replacement and disk-only restart. The reader compiled
+at optimization level 2 returned the expected SHA-256 for all 3,072
+native payload bytes. The old optimized code returned a payload with
+one flipped byte. The current reader rejected separate GPT header,
+GPT entry array, both metadata bank headers, payload and read limit
+controls. The read wrapper opened the source in binary read mode and
+changed only bytes delivered to the observer.
+
+[Original corruption evidence](../../evidence/audit/offline-volume-corruption-optimized.json)
+[Current disk reader controls](../../evidence/audit/stage13wdmlist/offline-volume-controls.json)
