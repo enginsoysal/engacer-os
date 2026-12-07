@@ -555,6 +555,7 @@ static int32_t MS driver_version1413(void *data){
 #include "wdm-mdl1413.inc"
 #include "wdm-debug1413.inc"
 #include "wdf1413.inc"
+#include "wpp1413.inc"
 
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
  int64_t counter=(int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)frequency,0,0,0);
@@ -589,6 +590,14 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(!case8(dll,"wdfldr.sys")){
   if((name&&equal8(name,"WdfVersionBind"))||ordinal==6)return (void *)wdf_bind1413;
   if((name&&equal8(name,"WdfVersionUnbind"))||ordinal==8)return (void *)wdf_unbind1413;
+  return 0;
+ }
+ if(!case8(dll,"wpprecorder.sys")){
+  if((name&&equal8(name,"WppAutoLogStart"))||ordinal==3)return (void *)wpp_start1413;
+  if((name&&equal8(name,"WppAutoLogStop"))||ordinal==4)return (void *)wpp_stop1413;
+  if((name&&equal8(name,"WppAutoLogTrace"))||ordinal==5)return (void *)wpp_trace1413;
+  if((name&&equal8(name,"imp_WppRecorderConfigure"))||ordinal==6)return (void *)wpp_configure1413;
+  if((name&&equal8(name,"imp_WppRecorderReplay"))||ordinal==17)return (void *)wpp_replay1413;
   return 0;
  }
  if(ordinal||!name)return 0;
@@ -1220,6 +1229,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   driver_usb_session1413=0;
   lock_leave142(&driver_device_lock1413);
   if(retained)fail8("Private WDM device still referenced at teardown.");
+  wpp_clear1413();
   wdf_revoke1413();
   memset(&wdf1413,0,sizeof(wdf1413));
   driver_wmi_close1413();
