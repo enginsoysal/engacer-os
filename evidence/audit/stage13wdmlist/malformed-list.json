@@ -1,0 +1,10 @@
+{
+  "source_commit": "08a2650264b9b10acddc607d17740ebc82b6eba8",
+  "iso_sha256": "937afda9f733b5121f7e7ccaaa13b2a68581f57937725fd5e17d4a11198fabaf",
+  "additional_argument": "--invalid-list-links",
+  "guest_exit": 1,
+  "host_exit": 1,
+  "passing_receipt_present": false,
+  "diagnostic": "Inconsistent private interlocked list links.",
+  "driver_sha256": "ccf82c9786df60d565685b9e96c0f8d081fbf0395958e89127715fc033c72945"
+}

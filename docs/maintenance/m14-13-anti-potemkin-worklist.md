@@ -965,3 +965,35 @@ separate implementation requirements.
 [Clean installation and boots](../../evidence/audit/stage13wdmmdl/compact.json)
 [Native partial MDL and WinUSB observations](../../evidence/audit/stage13wdmmdl/partial-mdl-winusb.json)
 [Out-of-range partial MDL refusal](../../evidence/audit/stage13wdmmdl/out-of-range-partial-mdl.json)
+
+### Private interlocked list operations
+
+Commit 08a26502 implements ExInterlockedInsertHeadList,
+ExInterlockedInsertTailList and ExInterlockedRemoveHeadList over the
+private scheduler spin lock. It validates the adjacent reciprocal
+links before updating them. Insert returns the previous edge,
+remove returns the removed first element, and an empty list returns
+NULL. Native hardware interrupt exclusion remains the responsibility
+of the physical host kernel.
+
+A host DLL built from the production operations with a lock adapter
+matched 8,192 seeded operations against a Python deque, including
+returned entries, empty cases, reinsertion and both links of every
+element after each operation. The clean stage13wdmlist ISO installed
+and booted twice without media. The installed WDM fixture checked
+both insertion return values, removal order, reciprocal pointers,
+empty state and element reuse. The spin-lock regression also passed
+with zero retained app pages.
+
+On the same ISO, the independent `--invalid-list-links` run changed
+a back-link immediately before removal. The guest reported
+"Inconsistent private interlocked list links", exited 1, and left no
+passing receipt. The original WinUSB SHA-256 matched the earlier
+comparisons. It now stops before DriverEntry at
+`ntoskrnl.exe!RtlQueryFeatureConfigurationChangeStamp`. No original
+driver USB transfer has been observed.
+
+[WDK doubly linked list contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/singly-and-doubly-linked-lists)
+[Clean installation and boots](../../evidence/audit/stage13wdmlist/compact.json)
+[Native list checks and WinUSB observations](../../evidence/audit/stage13wdmlist/interlocked-list-winusb.json)
+[Malformed list refusal](../../evidence/audit/stage13wdmlist/malformed-list.json)
