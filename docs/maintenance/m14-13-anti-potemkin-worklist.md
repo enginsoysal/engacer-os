@@ -1428,3 +1428,31 @@ WppRecorder.sys!imp_WppRecorderConfigure and still stops before DriverEntry.
 [Native logging control](../../evidence/audit/stage13dbg/dbg-native.json)
 [Host formatting and mutation control](../../evidence/audit/stage13dbg/dbg-host.json)
 [Original WinUSB retest](../../evidence/audit/stage13dbg/original-winusb.json)
+
+### Private WPP default recorder
+
+Commits e50a5715 and f2b588a5 add a private bounded default WPP log.
+The Windows recorder and WinUSB images distinguish a control block for
+configure and replay from the opaque handle passed to the trace producer.
+The implementation copies validated argument fields into a 16-entry ring
+and writes replay records to app diagnostics at passive level. Replay
+uses a session label and level filter. Global ETW session delivery remains
+outside this implementation.
+
+QEMU installed the candidate and started twice with the installer removed.
+A compiled x64 WDM producer on the installed guest recorded 20 messages.
+Replay returned exactly the last 16 in order with both original binary
+fields. A too-low level, an invalid field, a disabled log and a closed
+recorder produced no extra records. The host test also covered timestamp
+rounding and stale producer handles, and its payload comparison detected
+a one-bit mutation of the production capture code.
+
+The unmodified WinUSB reached WDFLDR.SYS!WdfLdrQueryInterface in the import
+resolver. It still stopped before DriverEntry and performed no USB I/O.
+
+[Recorder configuration contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wpprecorder/ns-wpprecorder-_recorder_configure_params)
+[Windows ABI observations](../../evidence/audit/stage13wpp/wpp-reference.json)
+[Installed QEMU baseline](../../evidence/audit/stage13wpp/qemu-installed.json)
+[Native recorder test](../../evidence/audit/stage13wpp/wpp-native.json)
+[Host and mutation test](../../evidence/audit/stage13wpp/wpp-host.json)
+[Original WinUSB retest](../../evidence/audit/stage13wpp/original-winusb.json)

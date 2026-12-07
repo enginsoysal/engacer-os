@@ -1,0 +1,13 @@
+{
+  "scope": "ABI comparison against the local Windows images using llvm-objdump -p and -d. No Windows binaries are included.",
+  "reference_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "recorder_sha256": "6cee9524050675be70941200f7e8c3d4aab22fa2d0a91aadd09885694d248977",
+  "observations": {
+    "Start 0x1400025a0": "RCX control block, RDX driver object, R8 registry path. Recorder handle stored at control+0x40.",
+    "Stop 0x140001270": "Resolves the log through the control block and clears its +0x40 handle.",
+    "Configure 0x140001120": "RCX is the control block, RDX is settings. The helper at 0x1400015e0 follows the handle from control+0x40.",
+    "Replay 0x1400019c0": "RCX is the control block, RDX a session handle. R8D must equal 0x40000000. Calls the same helper at 0x140001a1a.",
+    "Trace 0x140002b00": "RCX is the recorder handle. Returns zero after capture or an NTSTATUS failure. WinUSB passes a null-terminated list of pointer and size pairs.",
+    "WinUSB configure 0x14001f10b": "Sets up a 16-byte configuration, CreateDefaultLog true, UseTimeStamp true and PreciseTimeStamp default."
+  }
+}
