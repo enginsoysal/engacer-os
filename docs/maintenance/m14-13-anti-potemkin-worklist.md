@@ -1601,3 +1601,31 @@ Original device creation, file-object callbacks and USB transfers remain open.
 [Native PnP tests](../../evidence/audit/stage13pnp/pnp-native.json)
 [Host cleanup mutation](../../evidence/audit/stage13pnp/pnp-host.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13pnp/driver-execution.log)
+
+### Private WDF file object lifecycle
+
+Commit 3d740bc3 adds registered file create, cleanup and close callbacks for
+an admitted private USB device. The synchronous control entry constructs a
+framework file object, accepts exactly one successful open completion
+before dispatch, and revokes both handles at their lifecycle boundaries.
+This is the single-control-request path. It does not expose a persistent
+Windows file handle or support pending open completions.
+
+The exact development ISO installed and started twice from disk without
+the ISO. An installed x64 driver with an owned USB session exercised
+open, dispatch, cleanup and close. The same driver checked explicit denial,
+duplicate completion, invalid configuration and missing completion. The
+host test checked other-thread access, stale handles and detected a
+mutation that accepted duplicate completions.
+
+The original WinUSB trace returns from WdfDeviceInitSetFileObjectConfig.
+Its next indirect call loads slot 72 at guest 0x11003925d (image RVA
+0x1925d), WdfDeviceInitSetRequestAttributes. That slot is unpopulated and
+the original faults at zero before device creation or USB transfer.
+
+[WDF file configuration](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdfdevice/ns-wdfdevice-_wdf_fileobject_config)
+[KMDF 1.15 table](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/publicinc/wdf/kmdf/1.15/wdffuncenum.h)
+[Installed QEMU baseline](../../evidence/audit/stage13wdffile/qemu-installed.json)
+[Native file callbacks](../../evidence/audit/stage13wdffile/file-native.json)
+[Host completion mutation](../../evidence/audit/stage13wdffile/file-host.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdffile/driver-execution.log)
