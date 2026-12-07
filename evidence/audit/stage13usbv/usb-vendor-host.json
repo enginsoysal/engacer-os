@@ -1,0 +1,7 @@
+{
+  "checks": 4608,
+  "seed": 141305,
+  "source_commit": "49b26ded67cd940263535253f527b426d6f82984",
+  "fixture_sha256": "4f67f53975e8223b5e16ed21eddaf4970b20c048a5d505b10b9fe7b47b9a4612",
+  "scope": "Production descriptor classifier, with randomized interfaces and malformed, duplicate or non-vendor descriptors"
+}

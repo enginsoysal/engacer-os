@@ -1224,3 +1224,26 @@ llvm-objdump -d --start-address=0x1404fb540 --stop-address=0x1404fb57c $kernel
 
 The addresses are specific to the stated binary. Export RVAs and image
 base are available from the first command for other Windows builds.
+
+### Native USB configuration for a vendor-specific interface
+
+Commit 49b26ded retains a validated single vendor interface with one
+alternate setting on the native xHCI controller. The device acknowledges
+SET_CONFIGURATION and returns the selected configuration through
+GET_CONFIGURATION before the kernel retains the slot. The controller
+owns endpoint zero. This change does not arm data endpoints or grant app
+access. Boot HID and native storage continue through their existing paths.
+
+The preceding ISO rejected the same QEMU FTDI emulator after enumeration.
+The candidate installed in QEMU and booted twice from disk. On the
+installed system, the emulator configured successfully at boot and again
+after removal and reconnection. QEMU's device-side trace captured both
+configuration readbacks. An unrelated USB tablet was refused through a
+hub. The first test only matched root-port refusal and timed out despite
+that hub refusal. The repeated test checked both locations. The host
+classifier control exercised 4,608 generated descriptor cases.
+
+[Previous-build comparison](../../evidence/audit/stage13usbv/usb-vendor-before.json)
+[Installed QEMU baseline](../../evidence/audit/stage13usbv/qemu-installed.json)
+[Device-side and guest evidence](../../evidence/audit/stage13usbv/usb-vendor-native.json)
+[Descriptor control](../../evidence/audit/stage13usbv/usb-vendor-host.json)
