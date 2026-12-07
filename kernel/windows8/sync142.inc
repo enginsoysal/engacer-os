@@ -158,6 +158,22 @@ static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint
   return 0;
  }
  if(!(cap->access&2))return -5;
+#ifdef ENGINE_M14
+ if(operation==W8_SYNC_TIMER_REPLACE1413||operation==W8_SYNC_TIMER_CANCEL1413){
+  if(o->kind!=3)return -6;
+  if(argument||(operation==W8_SYNC_TIMER_CANCEL1413&&value))return -87;
+  update_sync_timer142(o,m3_clock_ticks()*10);
+  unsigned previous=o->active;
+  if(operation==W8_SYNC_TIMER_REPLACE1413){
+   o->due=value;
+   o->period=0;
+   o->count=0;
+   o->active=1;
+  }else o->active=0;
+  refresh_sync_waits142();
+  return previous;
+ }
+#endif
  if(operation==1||operation==2){
   if(o->kind!=1)return -6;
   int32_t previous=o->count;

@@ -252,14 +252,15 @@ static const void *MS driver_parse_configuration1413(const uint8_t *buffer,const
  return 0;
 }
 /* Driver events keep their signal state and wait queues in kernel objects. */
-static struct {void *object; HANDLE handle;} driver_events1413[16];
+static struct {void *object; HANDLE handle; unsigned kind;} driver_events1413[16];
 static lock142 driver_event_lock1413;
 
-static HANDLE driver_event_handle1413(const void *object){
+static HANDLE driver_dispatch_handle1413(const void *object,unsigned kind){
  HANDLE handle=0;
  lock_enter142(&driver_event_lock1413);
  for(unsigned i=0;i<16;++i)
-  if(driver_events1413[i].handle&&driver_events1413[i].object==object){
+  if(driver_events1413[i].handle&&driver_events1413[i].object==object&&
+     (!kind||driver_events1413[i].kind==kind)){
    handle=driver_events1413[i].handle;
    break;
   }
@@ -267,10 +268,10 @@ static HANDLE driver_event_handle1413(const void *object){
  return handle;
 }
 
-static void MS driver_event_init1413(void *object,unsigned type,uint8_t initial){
+static void driver_dispatch_init1413(void *object,unsigned type,unsigned kind,uint8_t initial){
  if(!object||((uintptr_t)object&7)||type>1||
-    sys8(W8_SYS_ACCESS,(uintptr_t)object,24,2,0,0))
-  fail8("Invalid private driver event.");
+    sys8(W8_SYS_ACCESS,(uintptr_t)object,kind==1?24:64,2,0,0))
+  fail8("Invalid private driver dispatcher object.");
  lock_enter142(&driver_event_lock1413);
  unsigned slot=16;
  for(unsigned i=0;i<16;++i){
@@ -280,17 +281,51 @@ static void MS driver_event_init1413(void *object,unsigned type,uint8_t initial)
  if(slot==16)fail8("Private driver event quota exhausted.");
  if(driver_events1413[slot].handle)
   sys8(W8_SYS_SYNC_CLOSE,driver_events1413[slot].handle,0,0,0,0);
- w8_sync_request142 request={.kind=1,.manual=type==0,.count=initial!=0,.maximum=1};
+ w8_sync_request142 request={.kind=kind,.manual=type==0,.count=initial!=0,.maximum=1};
  w8_sync_result142 result={0};
  if(sys8(W8_SYS_SYNC_CREATE,(uintptr_t)&request,(uintptr_t)&result,0,0,0))
   fail8("Could not allocate private driver event.");
  driver_events1413[slot].object=object;
  driver_events1413[slot].handle=result.handle;
+ driver_events1413[slot].kind=kind;
  lock_leave142(&driver_event_lock1413);
 }
 
+static void MS driver_event_init1413(void *object,unsigned type,uint8_t initial){
+ driver_dispatch_init1413(object,type,1,initial);
+}
+
+static void MS driver_timer_initialize_ex1413(void *object,unsigned type){
+ driver_dispatch_init1413(object,type,3,0);
+}
+
+static void MS driver_timer_initialize1413(void *object){
+ driver_timer_initialize_ex1413(object,0);
+}
+
+static uint8_t MS driver_timer_set1413(void *object,int64_t due,const void *dpc){
+ HANDLE handle=driver_dispatch_handle1413(object,3);
+ if(!handle||dpc)fail8("Invalid private timer or unsupported timer callback.");
+ uint64_t now=sys8(W8_SYS_TIME,0,0,0,0,0);
+ uint64_t clock=due>0?sys8(W8_SYS_TIME,1,0,0,0,0):0;
+ uint64_t units=due<0?(uint64_t)(-(due+1))+1:
+                (uint64_t)due>clock?(uint64_t)due-clock:0;
+ uint64_t delay=units/10000+(units%10000!=0);
+ if(delay>UINT64_MAX-now)fail8("Private driver timer deadline overflow.");
+ int64_t previous=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,W8_SYNC_TIMER_REPLACE1413,now+delay,0,0);
+ if(previous<0)fail8("Private driver timer could not be armed.");
+ return (uint8_t)previous;
+}
+
+static uint8_t MS driver_timer_cancel1413(void *object){
+ HANDLE handle=driver_dispatch_handle1413(object,3);
+ int64_t previous=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,W8_SYNC_TIMER_CANCEL1413,0,0,0);
+ if(previous<0)fail8("Invalid private driver timer cancellation.");
+ return (uint8_t)previous;
+}
+
 static int32_t MS driver_event_set1413(void *object,int32_t increment,uint8_t wait){
- HANDLE handle=driver_event_handle1413(object);
+ HANDLE handle=driver_dispatch_handle1413(object,1);
  int32_t previous=0;
  if(increment||wait||!handle||
     sys8(W8_SYS_SYNC_OPERATION,handle,1,(uintptr_t)&previous,0,0))
@@ -299,7 +334,7 @@ static int32_t MS driver_event_set1413(void *object,int32_t increment,uint8_t wa
 }
 
 static int32_t MS driver_event_reset1413(void *object){
- HANDLE handle=driver_event_handle1413(object);
+ HANDLE handle=driver_dispatch_handle1413(object,1);
  int32_t previous=0;
  if(!handle||sys8(W8_SYS_SYNC_OPERATION,handle,2,(uintptr_t)&previous,0,0))
   fail8("Invalid private driver event reset.");
@@ -311,7 +346,7 @@ static void MS driver_event_clear1413(void *object){(void)driver_event_reset1413
 static int32_t MS driver_event_wait1413(void *object,unsigned reason,int8_t mode,
                                      uint8_t alertable,const int64_t *timeout){
  (void)reason;
- HANDLE handle=driver_event_handle1413(object);
+ HANDLE handle=driver_dispatch_handle1413(object,0);
  if(!handle||mode||alertable)return (int32_t)0xc00000bbu;
  uint32_t milliseconds=UINT32_MAX;
  if(timeout){
@@ -1013,6 +1048,10 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeEnterCriticalRegion"))return (void *)driver_enter_critical_region1413;
  if(equal8(name,"KeLeaveCriticalRegion"))return (void *)driver_leave_critical_region1413;
  if(equal8(name,"KeAreApcsDisabled"))return (void *)driver_apcs_disabled1413;
+ if(equal8(name,"KeInitializeTimer"))return (void *)driver_timer_initialize1413;
+ if(equal8(name,"KeInitializeTimerEx"))return (void *)driver_timer_initialize_ex1413;
+ if(equal8(name,"KeSetTimer"))return (void *)driver_timer_set1413;
+ if(equal8(name,"KeCancelTimer"))return (void *)driver_timer_cancel1413;
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeClearEvent"))return (void *)driver_event_clear1413;
