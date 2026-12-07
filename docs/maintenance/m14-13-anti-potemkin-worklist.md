@@ -838,3 +838,40 @@ at `ntoskrnl.exe!RtlUnregisterFeatureUsageProvider`.
 [Clean installation and boots](../../evidence/audit/stage13wdmspin/compact.json)
 [Native spin-lock checks and WinUSB refusal](../../evidence/audit/stage13wdmspin/spin-locks-winusb.json)
 [Invalid release control](../../evidence/audit/stage13wdmspin/invalid-release.json)
+
+### Private feature-use provider lifecycle
+
+The local Windows 10.0.26100.9711 kernel exports register/unregister,
+flush-arm and usage-record routines. The original WinUSB binary calls
+register with a callback, descriptor and output handle, and uses that
+handle for arm and unregister. Its callback handles reason 1. The
+record call sites pass a buffer and a count of eight-byte records.
+
+Commit f5ace18d implements a bounded invocation-local provider table.
+Arming queues a callback, repeated arms coalesce, and unregister
+delivers a pending callback before invalidating the handle. Callbacks
+also run at private driver dispatch boundaries. Actual usage records
+are aggregated by feature and reporting kind and emitted in the local
+driver diagnostic stream. This scope leaves Windows feature configuration,
+system-wide telemetry and asynchronous kernel flush timing open.
+
+The clean stage13wdmfeat ISO installed and booted twice without media.
+The WDM fixture required exact callback counts and distinct handles
+after reuse. Twelve invocations each reported 31 from three submitted
+values. The spin-lock regression also passed with zero retained app
+pages. The extracted provider implementation passed quota, coalescing,
+synchronous retirement, stale lookup, aggregation and teardown host
+checks with the runtime calls substituted.
+
+On the same ISO, the independent `--stale-feature-provider` control
+armed a retired handle. The guest reported the invalid handle and
+exited 1. The host exited 1 and left no passing receipt.
+
+The original WinUSB SHA-256 matched the earlier comparisons.
+It now rejects before DriverEntry at `ntoskrnl.exe!RtlNotifyFeatureUsage`.
+The original driver still has no observed USB data transfer.
+
+[Clean installation and boots](../../evidence/audit/stage13wdmfeat/compact.json)
+[Native provider and original WinUSB comparison](../../evidence/audit/stage13wdmfeat/feature-provider-winusb.json)
+[Guest usage output](../../evidence/audit/stage13wdmfeat/caller-output.txt)
+[Retired provider refusal](../../evidence/audit/stage13wdmfeat/stale-provider.json)

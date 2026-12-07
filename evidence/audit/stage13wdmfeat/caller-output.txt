@@ -1,0 +1,45 @@
+Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1611749041
+Running the Windows executable in a protected process.
+
+Mapped PE image: DriverUnsupported1413.sys bytes=143360 source-fnv32=2122044986
+Unsupported import: ntoskrnl.exe!RtlNotifyFeatureUsage
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+M1413_WDM_PENDING_RESULT=2f1423ed
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+M1413_WDM_DRAINING_RESULT=2f1423ed
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=609093765
+Unresolved driver routine: MmMapIoSpace
+WDM feature usage: 372614/2=31
+M1413_WDM_BUFFERED_RESULT=470d032b
+M1413_WDM_DRIVER_CALLBACK_PASS

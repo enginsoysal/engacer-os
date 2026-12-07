@@ -1,0 +1,10 @@
+{
+  "source_commit": "f5ace18d2eb83b4bf97e3007b59204f6a4370d70",
+  "iso_sha256": "ee33d53b758df38cc227701b2fe63ba8ece1ec0c8695f53c13dffb2189b46263",
+  "additional_argument": "--stale-feature-provider",
+  "guest_exit": 1,
+  "host_exit": 1,
+  "passing_receipt_present": false,
+  "diagnostic": "Invalid private feature provider flush handle.",
+  "driver_sha256": "9da668c604a114005f2db6ddb9c77fdfbc111957dd5185517e9608d4b20a88f4"
+}
