@@ -199,20 +199,25 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
 
 #include "wdf-pnp1413.inc"
 #include "wdf-file1413.inc"
+#include "wdf-registry1413.inc"
 
 static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [31]=(void *)wdf_device_object1413,
  [33]=(void *)wdf_physical_device1413,
  [46]=(void *)wdf_assign_idle1413,
+ [48]=(void *)wdf_device_open_registry1413,
  [55]=(void *)wdf_set_pnp1413,
  [62]=(void *)wdf_set_exclusive1413,
  [71]=(void *)wdf_set_file_config1413,
  [72]=(void *)wdf_set_request_attributes1413,
  [75]=(void *)wdf_device_create1413,
  [116]=(void *)wdf_driver_create1413,
+ [125]=(void *)wdf_fdo_open_registry1413,
  [137]=(void *)wdf_file_name1413,
  [139]=(void *)wdf_file_device1413,
  [202]=(void *)wdf_typed_context1413,
+ [231]=(void *)wdf_registry_close1413,
+ [240]=(void *)wdf_registry_query_ulong1413,
  [263]=(void *)wdf_complete_open1413,
  [265]=(void *)wdf_complete_open_info1413,
  [277]=(void *)wdf_create_request_file1413,
@@ -279,6 +284,7 @@ static void wdf_release_objects1413(void){
   sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_IDLE_TIMEOUT1413,driver_usb_session1413,0,0,0);
   wdf1413.idle_configured=0;
  }
+ wdf_registry_close_all1413();
  wdf1413.driver_handle=0;
  wdf1413.device_handle=0;
  wdf1413.globals.driver=0;
