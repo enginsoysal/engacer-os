@@ -104,6 +104,12 @@ static unsigned wdf_control_live1413(wdf1413_globals *globals,uint64_t request){
  return wdf_control1413&&wdf_object_scope1413(globals)&&request&&request==wdf1413.file.request;
 }
 
+static uint64_t MS wdf_control_get_queue1413(wdf1413_globals *globals,uint64_t request){
+ if(!wdf_control_live1413(globals,request)||wdf_control1413->completions)return 0;
+ uint64_t handle=wdf_control1413->next?wdf_control1413->next:wdf_control1413->queue;
+ return wdf_live_queue1413(handle)?handle:0;
+}
+
 static void MS wdf_object_reference1413(wdf1413_globals *globals,uint64_t handle,
                                         void *tag,int32_t line,const char *file){
  (void)tag;(void)line;(void)file;
