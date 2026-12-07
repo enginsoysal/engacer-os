@@ -995,6 +995,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoFreeMdl"))return (void *)driver_mdl_free1413;
  if(equal8(name,"MmProbeAndLockPages"))return (void *)driver_mdl_probe_lock1413;
  if(equal8(name,"MmBuildMdlForNonPagedPool"))return (void *)driver_mdl_build_nonpaged1413;
+ if(equal8(name,"MmMapLockedPagesSpecifyCache"))return (void *)driver_mdl_map1413;
+ if(equal8(name,"MmUnmapLockedPages"))return (void *)driver_mdl_unmap1413;
  if(equal8(name,"MmUnlockPages"))return (void *)driver_mdl_unlock1413;
  if(equal8(name,"_wcsnicmp"))return (void *)driver_wcsnicmp1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;

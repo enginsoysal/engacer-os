@@ -4,7 +4,7 @@ enum { MDL1413_MAPPED=1, MDL1413_LOCKED=2, MDL1413_NONPAGED=4, MDL1413_PARTIAL=0
        MDL1413_TAG=0x3331444d };
 typedef struct mdl_slot1413 {
  wdm1413_mdl *header;
- uint64_t address,pin;
+ uint64_t address,pin,view;
  uint32_t length,capacity,children,flags;
  struct mdl_slot1413 *parent;
 } mdl_slot1413;
@@ -23,7 +23,7 @@ static mdl_slot1413 *mdl_lookup1413(const wdm1413_mdl *header){
 static void mdl_write_header1413(mdl_slot1413 *slot,unsigned flags){
  slot->flags=flags;
  *slot->header=(wdm1413_mdl){.size=(int16_t)(sizeof(*slot->header)+slot->capacity*sizeof(uint64_t)),
-  .flags=(int16_t)flags,.mapped_system_va=flags&MDL1413_MAPPED?slot->address:0,
+  .flags=(int16_t)flags,.mapped_system_va=flags&MDL1413_MAPPED?slot->view:0,
   .start_va=slot->address&~UINT64_C(4095),.byte_count=slot->length,
   .byte_offset=(uint32_t)(slot->address&4095u)};
 }
@@ -55,6 +55,7 @@ static unsigned mdl_pin1413(mdl_slot1413 *slot,unsigned write,unsigned flags){
  int64_t pin=(int64_t)sys8(W8_SYS_WDM_MDL1413,W8_MDL_PIN1413,slot->address,slot->length,write,0);
  if(pin<=0)return 0;
  slot->pin=(uint64_t)pin;
+ if(flags&MDL1413_MAPPED)slot->view=slot->address;
  mdl_write_header1413(slot,flags);
  return 1;
 }
@@ -99,6 +100,7 @@ static void MS driver_mdl_partial1413(wdm1413_mdl *source,wdm1413_mdl *target,
   if(valid){
    to->address=start;to->length=length;to->parent=from;
    ++from->children;
+   if(from->flags&MDL1413_MAPPED)to->view=from->view+(start-from->address);
    unsigned flags=MDL1413_PARTIAL|(from->flags&(MDL1413_NONPAGED|MDL1413_MAPPED));
    mdl_write_header1413(to,flags);
   }
@@ -107,7 +109,50 @@ static void MS driver_mdl_partial1413(wdm1413_mdl *source,wdm1413_mdl *target,
  if(!valid)fail8("Private partial MDL exceeds its locked source or target capacity.");
 }
 
+/* Only isolated driver-space mappings of ordinary cached RAM are supported. */
+static void *MS driver_mdl_map1413(wdm1413_mdl *header,uint8_t mode,unsigned cache,
+                                   void *requested,unsigned fatal,unsigned priority){
+ const unsigned no_write=0x80000000u,no_execute=0x40000000u;
+ unsigned level=priority&~(no_write|no_execute);
+ if(mode||cache!=1||requested||fatal||(level!=0&&level!=16&&level!=32))return 0;
+ lock_enter142(&driver_mdls_lock1413);
+ mdl_slot1413 *slot=mdl_lookup1413(header);
+ int64_t mapped=0;
+ if(slot&&!(slot->flags&MDL1413_MAPPED)&&!slot->children){
+  mdl_slot1413 *root=slot;
+  while(root->parent)root=root->parent;
+  if(root->pin)mapped=(int64_t)sys8(W8_SYS_WDM_MDL1413,W8_MDL_MAP1413,root->pin,
+                                    slot->address,slot->length,(priority&no_write)!=0);
+  if(mapped>0){
+   slot->view=(uint64_t)mapped;
+   mdl_write_header1413(slot,slot->flags|MDL1413_MAPPED);
+  }
+ }
+ lock_leave142(&driver_mdls_lock1413);
+ return mapped>0?(void *)(uintptr_t)mapped:0;
+}
+
+static unsigned mdl_drop_mapping1413(mdl_slot1413 *slot){
+ if(!(slot->flags&MDL1413_MAPPED)||slot->view==slot->address)return 1;
+ if(slot->parent&&(slot->parent->flags&MDL1413_MAPPED))return 1;
+ if(sys8(W8_SYS_WDM_MDL1413,W8_MDL_UNMAP1413,slot->view,0,0,0))return 0;
+ slot->view=0;
+ mdl_write_header1413(slot,slot->flags&~MDL1413_MAPPED);
+ return 1;
+}
+
+static void MS driver_mdl_unmap1413(void *address,wdm1413_mdl *header){
+ lock_enter142(&driver_mdls_lock1413);
+ mdl_slot1413 *slot=mdl_lookup1413(header);
+ unsigned ok=slot&&slot->view==(uintptr_t)address&&slot->view&&
+             slot->view!=slot->address&&!slot->children&&
+             (!slot->parent||!(slot->parent->flags&MDL1413_MAPPED))&&mdl_drop_mapping1413(slot);
+ lock_leave142(&driver_mdls_lock1413);
+ if(!ok)fail8("Invalid private MDL mapping release.");
+}
+
 static unsigned mdl_unpin1413(mdl_slot1413 *slot){
+ if(!mdl_drop_mapping1413(slot))return 0;
  if(!slot->pin)return 1;
  if(sys8(W8_SYS_WDM_MDL1413,W8_MDL_UNPIN1413,slot->pin,0,0,0))return 0;
  slot->pin=0;
