@@ -39,24 +39,33 @@ static wdm1413_device_object *MS wdf_io_target_wdm1413(wdf1413_globals *globals,
  return wdf_io_target1413(globals,handle)&&wdf_usb_session_live1413()?driver_usb_pdo1413:0;
 }
 
+enum { WDF_TARGET_STARTED1413=1,WDF_TARGET_STOPPED1413=2,WDF_TARGET_DELETED1413=5,WDF_TARGET_PURGED1413=6 };
+
 static int32_t MS wdf_usb_target_start1413(wdf1413_globals *globals,uint64_t handle){
  wdf_object1413 *target=wdf_io_target1413(globals,handle);
  if(!target)return (int32_t)0xc0000008u;
  if(!wdf_usb_session_live1413())return (int32_t)0xc000009du;
- target->usb.stopped=0;
+ target->usb.io_state=WDF_TARGET_STARTED1413;
  return 0;
 }
 
 static void MS wdf_usb_target_stop1413(wdf1413_globals *globals,uint64_t handle,unsigned action){
  wdf_object1413 *target=wdf_io_target1413(globals,handle);
- if(target&&action>=1&&action<=3)target->usb.stopped=1;
+ if(target&&action>=1&&action<=3)target->usb.io_state=WDF_TARGET_STOPPED1413;
 }
 
 static unsigned MS wdf_usb_target_state1413(wdf1413_globals *globals,uint64_t handle){
  const wdf_object1413 *target=wdf_io_target1413(globals,handle);
  if(!target)return 0;
- if(!wdf_usb_session_live1413())return 5;
- return target->usb.stopped?2:1;
+ if(!wdf_usb_session_live1413())return WDF_TARGET_DELETED1413;
+ return target->usb.io_state?target->usb.io_state:WDF_TARGET_STARTED1413;
+}
+
+static void MS wdf_io_target_purge1413(wdf1413_globals *globals,uint64_t handle,unsigned action){
+ wdf_object1413 *target=wdf_io_target1413(globals,handle);
+ /* The owning dispatcher serializes sends and completes them before
+  * returning. No transfer can be in flight when it purges this target. */
+ if(target&&(action==1||action==2))target->usb.io_state=WDF_TARGET_PURGED1413;
 }
 
 static void MS wdf_usb_allow_short_buffer1413(wdf1413_globals *globals,uint64_t handle){
@@ -70,7 +79,7 @@ static int32_t wdf_usb_pipe_transfer1413(wdf1413_globals *globals,uint64_t handl
  if(done)*done=0;
  const wdf_object1413 *pipe=wdf_usb_object1413(globals,handle,WDF_OBJECT_USB_PIPE1413);
  if(!pipe)return (int32_t)0xc0000008u;
- if(pipe->usb.stopped)return (int32_t)0xc0000184u;
+ if(pipe->usb.io_state>WDF_TARGET_STARTED1413)return (int32_t)0xc0000184u;
  if(options){
   if(!interface_access1413(options,sizeof(*options),1)||options->size!=sizeof(*options))
    return wdf_invalid1413;

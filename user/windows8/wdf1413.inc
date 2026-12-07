@@ -339,6 +339,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [381]=(void *)wdf_work_parent1413,
  [382]=(void *)wdf_work_flush1413,
  [386]=(void *)wdf_usb_setting_count1413,
+ [420]=(void *)wdf_io_target_purge1413,
  [421]=(void *)wdf_usb_create_configured1413,
  [438]=(void *)wdf_stop_idle_actual1413,
  [439]=(void *)wdf_resume_idle_actual1413

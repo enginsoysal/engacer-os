@@ -25,7 +25,7 @@ typedef struct {
   struct {
    uint64_t children[2];
    uint8_t descriptor[9];
-   uint8_t stopped,allow_short_buffer;
+   uint8_t io_state,allow_short_buffer;
   } usb;
   struct {
    uintptr_t otherwise,read,write,control,internal,stop,resume;
