@@ -8,7 +8,7 @@ typedef struct {
  size_t offset,length;
  uintptr_t callback,context;
  int32_t status;
- unsigned pending;
+ unsigned pending,cancelled;
 } wdf1413_transfer;
 typedef struct {
  uint64_t target;

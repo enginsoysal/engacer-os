@@ -14,6 +14,8 @@ typedef struct {
  uint64_t information,queue,next,input_memory,output_memory;
  wdf1413_transfer transfer;
  uint64_t pending_transfer;
+ uintptr_t cancel_routine;
+ unsigned cancelled;
  unsigned completions,stopping,acknowledged,driver_refs;
  int32_t status;
 } wdf1413_control;
@@ -125,10 +127,36 @@ static void MS wdf_object_dereference1413(wdf1413_globals *globals,uint64_t hand
  if(object)wdf_object_finalize1413(object);
 }
 
+static int32_t MS wdf_mark_cancelable_ex1413(wdf1413_globals *globals,uint64_t request,uintptr_t routine){
+ if(!wdf_control_live1413(globals,request)||wdf_control1413->completions||wdf_control1413->next||
+    wdf_control1413->cancel_routine||!driver_callback1413(feature_module1413,routine))return wdf_invalid1413;
+ if(wdf_control1413->cancelled)return (int32_t)0xc0000120u;
+ wdf_control1413->cancel_routine=routine;
+ return 0;
+}
+
+static void MS wdf_mark_cancelable1413(wdf1413_globals *globals,uint64_t request,uintptr_t routine){
+ int32_t status=wdf_mark_cancelable_ex1413(globals,request,routine);
+ if(status==(int32_t)0xc0000120u)((void(MS*)(uint64_t))routine)(request);
+ else if(status<0)fail8("Invalid private WDF cancellation registration.");
+}
+
+static int32_t MS wdf_unmark_cancelable1413(wdf1413_globals *globals,uint64_t request){
+ if(!wdf_control_live1413(globals,request)||wdf_control1413->completions)return wdf_invalid1413;
+ if(wdf_control1413->cancelled)return (int32_t)0xc0000120u;
+ if(!wdf_control1413->cancel_routine)return wdf_invalid1413;
+ wdf_control1413->cancel_routine=0;
+ return 0;
+}
+
+static uint8_t MS wdf_is_cancelled1413(wdf1413_globals *globals,uint64_t request){
+ return wdf_control_live1413(globals,request)&&wdf_control1413->cancelled;
+}
+
 static int32_t MS wdf_control_forward1413(wdf1413_globals *globals,uint64_t request,
                                          uint64_t target){
  if(!wdf_control_live1413(globals,request)||
-    wdf_control1413->stopping||target==wdf_control1413->queue||wdf_control1413->next||wdf_control1413->completions)
+    wdf_control1413->stopping||wdf_control1413->cancel_routine||target==wdf_control1413->queue||wdf_control1413->next||wdf_control1413->completions)
   return wdf_invalid1413;
  const wdf_object1413 *queue=wdf_live_queue1413(target);
  if(!queue)return wdf_invalid1413;
@@ -288,6 +316,13 @@ static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,void *transfe
   wdf_work_drain1413(0);
   if(control.completions)break;
   if(!control.next)wdf_control_stop1413(&control,wdf_live_queue1413(queue));
+  if(!control.next&&!control.completions&&control.cancel_routine){
+   uintptr_t routine=control.cancel_routine;
+   control.cancel_routine=0;
+   control.cancelled=1;
+   ((void(MS*)(uint64_t))routine)(wdf1413.file.request);
+   wdf_usb_drain_transfer1413();
+  }
   if(control.completions)break;
   queue=control.next;
  }

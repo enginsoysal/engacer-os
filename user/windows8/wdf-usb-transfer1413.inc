@@ -208,7 +208,8 @@ static void wdf_usb_execute_transfer1413(uint64_t request,wdf1413_transfer *tran
  uint8_t *buffer=wdf_memory_buffer1413(globals,transfer->memory,&capacity);
  uint32_t done=0;
  int32_t status=wdf_invalid1413;
- if(buffer&&offset<=capacity&&length<=capacity-offset&&length<=W8_USB_BULK_MAX1413){
+ if(transfer->cancelled)status=(int32_t)0xc0000120u;
+ else if(buffer&&offset<=capacity&&length<=capacity-offset&&length<=W8_USB_BULK_MAX1413){
   wdf1413_memory_descriptor memory={.type=1,.value=buffer+offset,.access.size=(uint32_t)length};
   status=wdf_usb_pipe_transfer1413(globals,pipe->handle,0,0,&memory,&done,input);
  }
@@ -247,7 +248,15 @@ static uint8_t MS wdf_usb_send_request1413(wdf1413_globals *globals,uint64_t req
     wdf_control1413->pending_transfer)return 0;
  wdf_control1413->pending_transfer=request;
  transfer->status=0x103;
+ transfer->cancelled=0;
  transfer->pending=1;
+ return 1;
+}
+
+static uint8_t MS wdf_usb_cancel_sent1413(wdf1413_globals *globals,uint64_t request){
+ wdf1413_transfer *transfer=wdf_usb_request_transfer1413(globals,request);
+ if(!transfer||!transfer->pending||transfer->cancelled)return 0;
+ transfer->cancelled=1;
  return 1;
 }
 
