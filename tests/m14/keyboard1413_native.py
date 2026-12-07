@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import random
 import sys
 
 import replay7
@@ -18,6 +19,7 @@ parser.add_argument("--source-commit", help="Require the ISO manifest to identif
 parser.add_argument("--require-neutral-pe-log", action="store_true")
 parser.add_argument("--hotplug", action="store_true")
 parser.add_argument("--usb-interface", action="store_true")
+parser.add_argument("--usb-serial-seed", type=int, default=1413)
 parser.add_argument("--pair", action="store_true", help="Run input checks across two installed AppIds")
 parser.add_argument("--motion", type=int, nargs=2, default=(3, -2), metavar=("DX", "DY"))
 args = parser.parse_args()
@@ -50,6 +52,8 @@ def require(condition, detail):
 
 
 def main():
+    serial_rng = random.Random(args.usb_serial_seed)
+    usb_serials = [f"{serial_rng.getrandbits(64):016x}" for _ in range(3)] if args.usb_interface else []
     stage = ROOT / "build/m14-native" / REVISION
     out = stage / ("keyboard-pair" if args.pair else "pointer-capture" if args.capture else "keyboard-hotplug" if args.hotplug else "keyboard")
     (out / "results.json").unlink(missing_ok=True)
@@ -104,10 +108,11 @@ def main():
                          "/out:" + str(library_path)])
                 libraries.append(library_path)
         motion_defines = [f"-DTEST_MOUSE_X={args.motion[0]}", f"-DTEST_MOUSE_Y={args.motion[1]}"] if args.isolation else []
+        usb_defines = [f"-DTEST_USB_SERIAL_{i}=0x{value}ULL" for i, value in enumerate(usb_serials)]
         command([tools["clang"], "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                  "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector",
                  "-mno-stack-arg-probe", *(["-DTEST_RAW_HOTPLUG"] if args.hotplug else []), *motion_defines,
-                 *(["-DTEST_USB_INTERFACE", "-I", ROOT / "include"] if args.usb_interface else []),
+                 *(["-DTEST_USB_INTERFACE", "-I", ROOT / "include"] if args.usb_interface else []), *usb_defines,
                  "-c", source, "-o", obj])
         command([tools["lld-link"], "/nodefaultlib", "/timestamp:0", "/subsystem:console",
                  "/entry:entry", "/dynamicbase", "/fixed:no", "/out:" + str(fixture), obj,
@@ -118,6 +123,11 @@ def main():
         if args.hotplug and name == "keyboard":
             guest.args = [value.replace("usb-mouse,bus=xhci.0", "usb-mouse,id=raw-mouse,bus=xhci.0")
                           for value in guest.args]
+            if args.usb_interface:
+                guest.args = [value.replace("usb-kbd,bus=xhci.0", f"usb-kbd,bus=xhci.0,serial={usb_serials[0]}")
+                              .replace("usb-mouse,id=raw-mouse,bus=xhci.0",
+                                       f"usb-mouse,id=raw-mouse,bus=xhci.0,serial={usb_serials[1]}")
+                              for value in guest.args]
         ui.s.normal_boot(guest)
         return guest
 
@@ -225,7 +235,10 @@ def main():
             wait_for(guest, lambda: "M1413_RAW_INPUT_DEVICE_INFO_PASS" in output(guest))
             guest.qmp("device_del", {"id": "raw-mouse"})
             wait_for(guest, lambda: "M1413_RAW_MOUSE_DISCONNECTED_PASS" in output(guest))
-            guest.qmp("device_add", {"driver": "usb-mouse", "id": "raw-mouse-reconnected", "bus": "xhci.0"})
+            replacement = {"driver": "usb-mouse", "id": "raw-mouse-reconnected", "bus": "xhci.0"}
+            if args.usb_interface:
+                replacement["serial"] = usb_serials[2]
+            guest.qmp("device_add", replacement)
             wait_for(guest, lambda: "M1413_RAW_MOUSE_RECONNECTED_PASS" in output(guest))
         wait_for(guest, lambda: "M146_CHORD_READY" in output(guest) or "M146_CHORD_FAIL" in output(guest))
         if args.isolation:
@@ -322,6 +335,9 @@ def main():
         report["mouse_reconnected_with_new_handle"] = True
         report["old_handle_rejected_after_unplug_and_reconnect"] = True
         report["keyboard_continued_after_mouse_removal"] = True
+    if args.usb_interface:
+        report["usb_serial_seed"] = args.usb_serial_seed
+        report["verified_usb_serials"] = dict(zip(("keyboard", "mouse", "replacement"), usb_serials))
     if args.pair:
         report["app_ids"] = {"7-Zip": product.rsplit("/", 1)[1], "Notepad++": second.rsplit("/", 1)[1]}
         report["input_checks_by_phase"] = phases

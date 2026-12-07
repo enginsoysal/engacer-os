@@ -74,13 +74,18 @@ static int64_t usb_interface(unsigned operation,uint64_t token,w8_usb_interface1
     return (int64_t)call;
 }
 
-static void check_usb_interface(uint64_t session,unsigned protocol){
+static void check_usb_interface(uint64_t session,unsigned protocol,uint64_t serial){
     w8_usb_interface1413 identity;
     check(!usb_interface(W8_USB_INTERFACE_QUERY1413,session,&identity,sizeof(identity)),
           "USB interface query failed");
     check(identity.vendor==0x0627&&identity.product==1&&!identity.revision&&
-          !identity.interface_number&&identity.boot_protocol==protocol,
+          !identity.interface_number&&identity.interface_count==1&&identity.boot_protocol==protocol,
           "USB interface identity differed from the QEMU descriptor");
+    check(identity.port&&!identity.route&&identity.serial_units==16,"USB identity lacked the serial or root port");
+    static const char digits[]="0123456789abcdef";
+    for(unsigned i=0;i<16;++i)
+        check(identity.serial[i]==(uint16_t)digits[(serial>>(60-4*i))&15u],
+              "USB serial differed from the configured QEMU device");
     check(usb_interface(W8_USB_INTERFACE_QUERY1413,session^(UINT64_C(1)<<32),
                         &identity,sizeof(identity))==-6,"USB interface accepted a foreign session");
     check(usb_interface(W8_USB_INTERFACE_QUERY1413,session,&identity,sizeof(identity)-1)==-87,
@@ -131,14 +136,14 @@ void entry(void){
 #ifdef TEST_USB_INTERFACE
     int64_t key_session=usb_interface(W8_USB_INTERFACE_OPEN1413,keyboard,0,0);
     check(key_session>0,"USB keyboard bind failed");
-    check_usb_interface((uint64_t)key_session,1);
+    check_usb_interface((uint64_t)key_session,1,TEST_USB_SERIAL_0);
     check(usb_interface(W8_USB_INTERFACE_OPEN1413,mouse,0,0)==-170,
           "second bind silently replaced the live interface");
     check(!usb_interface(W8_USB_INTERFACE_CLOSE1413,(uint64_t)key_session,0,0),
           "USB keyboard close failed");
     int64_t mouse_session=usb_interface(W8_USB_INTERFACE_OPEN1413,mouse,0,0);
     check(mouse_session>0&&mouse_session!=key_session,"USB mouse bind failed");
-    check_usb_interface((uint64_t)mouse_session,2);
+    check_usb_interface((uint64_t)mouse_session,2,TEST_USB_SERIAL_1);
     say("M1413_USB_INTERFACE_DESCRIPTOR_PASS\n");
 #endif
 #endif
@@ -169,7 +174,7 @@ void entry(void){
     check(usb_interface(W8_USB_INTERFACE_OPEN1413,mouse,0,0)==-6,"stale USB token reopened");
     int64_t new_session=usb_interface(W8_USB_INTERFACE_OPEN1413,replacement,0,0);
     check(new_session>0&&new_session!=mouse_session,"replacement USB bind failed");
-    check_usb_interface((uint64_t)new_session,2);
+    check_usb_interface((uint64_t)new_session,2,TEST_USB_SERIAL_2);
     check(!usb_interface(W8_USB_INTERFACE_CLOSE1413,(uint64_t)new_session,0,0),
           "replacement USB interface close failed");
     say("M1413_USB_INTERFACE_GENERATION_PASS\n");

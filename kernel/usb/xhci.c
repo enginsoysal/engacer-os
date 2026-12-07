@@ -14,8 +14,7 @@ typedef struct {unsigned slot,port,kind,endpoint,packet,interval,parent,hub_port
 #ifdef ENGINE_M10
 unsigned wheel10;
 #ifdef ENGINE_M14
-uint16_t vendor,product,revision;
-uint8_t interface_number,interface_count;
+w8_usb_interface1413 identity;
 #endif
 #ifdef ENGINE_M11
 unsigned gui_used11;
@@ -229,6 +228,25 @@ static unsigned control(device *d,unsigned type,unsigned request,unsigned value,
     control_data_wait=0;transfer_wait=0;
     return transfer_done==1&&!transfer_remaining&&(!control_data_done||control_data_done==1);
 }
+#if defined(ENGINE_M10) && defined(ENGINE_M14)
+static void usb_serial1413(device *d,unsigned index){
+    if(!index||!control(d,128,6,0x300,0,4))return;
+    const uint8_t *descriptor=(const uint8_t *)(uintptr_t)d->buffer;
+    if(descriptor[0]<4||(descriptor[0]&1)||descriptor[1]!=3)return;
+    unsigned language=descriptor[2]|((unsigned)descriptor[3]<<8);
+    if(!language||!control(d,128,6,0x300|index,language,2))return;
+    unsigned bytes=descriptor[0];
+    if(bytes<4||(bytes&1)||descriptor[1]!=3||bytes>2+2*W8_USB_SERIAL_MAX1413||
+       !control(d,128,6,0x300|index,language,bytes)||
+       descriptor[0]!=bytes||descriptor[1]!=3)return;
+    unsigned units=(bytes-2)/2;
+    for(unsigned i=0;i<units;++i)
+        if(!descriptor[2+2*i]&&!descriptor[3+2*i])return;
+    for(unsigned i=0;i<units;++i)
+        d->identity.serial[i]=descriptor[2+2*i]|((unsigned)descriptor[3+2*i]<<8);
+    d->identity.serial_units=(uint8_t)units;
+}
+#endif
 static uint32_t *context(uint64_t address,unsigned n){return (uint32_t*)(uintptr_t)(address+(uint64_t)n*context_size);}
 static unsigned mass_configure(device*,unsigned,unsigned,unsigned,unsigned);
 static unsigned mass_probe(unsigned);
@@ -251,16 +269,17 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
     uint8_t *data=(uint8_t*)(uintptr_t)d->buffer;
     if(data[0]!=18||data[1]!=1)return 0;
 #if defined(ENGINE_M10) && defined(ENGINE_M14)
-    d->vendor=data[8]|((unsigned)data[9]<<8);
-    d->product=data[10]|((unsigned)data[11]<<8);
-    d->revision=data[12]|((unsigned)data[13]<<8);
+    d->identity.vendor=data[8]|((unsigned)data[9]<<8);
+    d->identity.product=data[10]|((unsigned)data[11]<<8);
+    d->identity.revision=data[12]|((unsigned)data[13]<<8);
+    unsigned serial_index=data[16];
 #endif
     d->protocol=data[6];unsigned actual=data[7];if(speed>=4){if(actual!=9)return 0;actual=512;}else if((speed==2&&actual!=8)||(speed==3&&actual!=64)||(speed==1&&actual!=8&&actual!=16&&actual!=32&&actual!=64))return 0;
     if(actual!=packet){input[1]=2;ep[1]=(actual<<16)|(4u<<3)|(3u<<1);if(!command(d->input,(13u<<10)|(d->slot<<24)))return 0;}
     if(!control(d,128,6,0x200,0,9))return 0;unsigned total=(unsigned)data[2]|((unsigned)data[3]<<8),configuration=data[5];if(total<9||total>256||!control(d,128,6,0x200,0,total))return 0;
 #if defined(ENGINE_M10) && defined(ENGINE_M14)
     if(data[0]!=9||data[1]!=2||!data[4])return 0;
-    d->interface_count=data[4];
+    d->identity.interface_count=data[4];
 #endif
     unsigned interface=0,alternate=0,kind=0,endpoint=0,maxpacket=0,interval=0,out_endpoint=0,out_packet=0,uas_address[5]={0},uas_packet[5]={0},uas_stream[5]={0},last_address=0,last_packet=0,last_streams=0;
 #ifdef ENGINE_M10
@@ -276,7 +295,7 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
         if(type==5&&len>=7&&kind==3&&(data[off+3]&3)==2){unsigned address=data[off+2],packet=(unsigned)data[off+4]|((unsigned)data[off+5]<<8);if(address&128){endpoint=address&15;maxpacket=packet;}else{out_endpoint=address&15;out_packet=packet;}}
         if(type==5&&len>=7&&(kind==1||kind==2||kind==9)&&(data[off+2]&128)&&(data[off+3]&3)==3){endpoint=data[off+2]&15;maxpacket=(unsigned)data[off+4]|((unsigned)data[off+5]<<8);interval=data[off+6];break;}off+=len;}
 #if defined(ENGINE_M10) && defined(ENGINE_M14)
-    d->interface_number=(uint8_t)interface;
+    d->identity.interface_number=(uint8_t)interface;
 #endif
     if(kind==4){d->kind=3;d->uas=1;if(!control(d,0,9,configuration,0,0)||(alternate&&!control(d,1,11,alternate,interface,0))||!uas_configure(d,uas_address,uas_packet,uas_stream))return 0;serial_text("M45_USB_UAS_ONLINE speed=");serial_hex(d->speed);serial_text(" streams=");serial_hex(d->speed==4);serial_text("\n");return 1;}
     if(kind==3){if(!endpoint||!out_endpoint||!maxpacket||!out_packet||maxpacket>1024||out_packet>1024||!speed||speed==2||speed>4||(speed==1&&(maxpacket>64||out_packet>64))||(speed==3&&(maxpacket>512||out_packet>512)))return 0;d->kind=3;if(!control(d,0,9,configuration,0,0)||!mass_configure(d,endpoint,out_endpoint,maxpacket,out_packet))return 0;if(index>=device_count)device_count=index+1;return 1;}
@@ -302,6 +321,9 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
 #endif
     /* SET_IDLE is optional for boot mice; interrupt completion still reports changes. */
     if(d->kind==1&&!control(d,0x21,10,0,interface,0))return 0;
+#if defined(ENGINE_M10) && defined(ENGINE_M14)
+    if(kind==1||kind==2)usb_serial1413(d,serial_index);
+#endif
     memset((void*)(uintptr_t)d->input,0,4096);input=context(d->input,0);slot=context(d->input,1);memcpy(slot,(void*)(uintptr_t)d->output,context_size);slot[0]=(slot[0]&~(31u<<27))|(d->endpoint<<27);input[1]=1|(1u<<d->endpoint);
     ep=context(d->input,d->endpoint+1);unsigned exponent=0;if(speed<=2){unsigned n=interval;while(n>1){++exponent;n>>=1;}exponent+=3;}else exponent=interval-1;
     ep[0]=exponent<<16;ep[1]=(maxpacket<<16)|(7u<<3)|(3u<<1);ep[2]=(uint32_t)(uintptr_t)d->interrupt.base|1;ep[4]=(maxpacket<<16)|maxpacket;
@@ -636,9 +658,12 @@ unsigned usb_interface_snapshot1413(unsigned index,usb_interface1413 *snapshot){
     if(index>=device_count)return 0;
     const device *d=devices+index;
     if(!d->slot||d->dead||!d->kind)return 0;
-    *snapshot=(usb_interface1413){.generation=d->generation,.vendor=d->vendor,
-      .product=d->product,.revision=d->revision,.interface_number=d->interface_number,
-      .kind=(uint8_t)d->kind,.interface_count=d->interface_count};
+    snapshot->generation=d->generation;
+    snapshot->identity=d->identity;
+    snapshot->identity.controller_bdf=controller_bdf;
+    snapshot->identity.port=d->port;
+    snapshot->identity.route=d->route;
+    snapshot->identity.boot_protocol=(uint8_t)d->kind;
     return 1;
 }
 #endif

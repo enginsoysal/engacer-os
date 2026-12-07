@@ -520,10 +520,10 @@ static int64_t raw_input1413(unsigned operation,uint64_t data,uint64_t size,
  for(unsigned i=0;i<RAW1413_SLOTS;++i){
   usb_interface1413 interface;
   if(!usb_interface_snapshot1413(i,&interface)||interface.generation>0xffffffu||
-     (interface.kind!=1&&interface.kind!=2))continue;
+     (interface.identity.boot_protocol!=1&&interface.identity.boot_protocol!=2))continue;
   list[count++]=(raw1413_device){
    .device=((uint64_t)input8.process_id<<32)|((uint64_t)interface.generation<<8)|(i+1),
-   .type=interface.kind==1?RAW1413_KEYBOARD:RAW1413_MOUSE,
+   .type=interface.identity.boot_protocol==1?RAW1413_KEYBOARD:RAW1413_MOUSE,
   };
  }
  if(operation==W8_RAW_LIST1413){
@@ -731,7 +731,7 @@ static unsigned usb_input_interface1413(uint64_t device,usb_interface1413 *snaps
  unsigned slot=(unsigned)(device&255);
  return (device>>32)==input8.process_id&&slot&&slot<=RAW1413_SLOTS&&
         usb_interface_snapshot1413(slot-1,snapshot)&&
-        (snapshot->kind==1||snapshot->kind==2)&&
+        (snapshot->identity.boot_protocol==1||snapshot->identity.boot_protocol==2)&&
         snapshot->generation==((device>>8)&0xffffffu);
 }
 
@@ -754,10 +754,7 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
   if(!output||length!=sizeof(w8_usb_interface1413))return -87;
   if(token!=session||!space->usb_interface_device1413||
      !usb_input_interface1413(space->usb_interface_device1413,&snapshot))return -6;
-  w8_usb_interface1413 reply={.vendor=snapshot.vendor,.product=snapshot.product,
-   .revision=snapshot.revision,.interface_number=snapshot.interface_number,
-   .boot_protocol=snapshot.kind,.interface_count=snapshot.interface_count};
-  return user8(output,&reply,sizeof(reply),1)?-998:0;
+  return user8(output,&snapshot.identity,sizeof(snapshot.identity),1)?-998:0;
  }
  case W8_USB_INTERFACE_CLOSE1413:
   if(output||length)return -87;
