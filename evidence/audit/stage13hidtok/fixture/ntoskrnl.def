@@ -1,0 +1,7 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+IoGetRequestorProcess
+PsReferencePrimaryToken
+PsDereferencePrimaryToken
+SeQuerySessionIdToken
+IofCompleteRequest
