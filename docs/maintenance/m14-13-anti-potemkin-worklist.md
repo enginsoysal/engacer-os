@@ -1711,3 +1711,31 @@ registry helper. Original USB I/O remains unverified.
 [Native collection lifecycle](../../evidence/audit/stage13wdfobj/collection-native.json)
 [Host reference-retention mutation](../../evidence/audit/stage13wdfobj/collection-host.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfobj/driver-execution.log)
+
+### WDF context owner and persistent registry strings
+
+Commits d5bb1379 and 69321546 resolve a context's live owning handle and
+add WDF string objects backed by copied UTF-16 data. Registry reads
+decode REG_SZ and REG_MULTI_SZ from the existing private store. They
+preserve existing collection entries on a failed append or malformed
+list. Standard object access maps to a private read capability without
+granting write access.
+
+The exact development image installed and started twice off disk without
+the ISO. An installed x64 caller wrote real registry strings and the
+driver decoded them on first run and again after reboot. The fixture
+checked exact UTF-16 content, malformed-list rollback, wrong type,
+stale handles and exact context-pointer reverse lookup. A host mutation
+that left a partially decoded string appended failed.
+
+The original WinUSB passes the context-owner lookup and registry string
+calls. With no GUID strings provisioned for the fixture device, it
+continues into the optional registry lookup and faults at unpopulated
+slot 229, WdfRegistryOpenKey, at guest 0x11003b0b9 (image RVA 0x1b0b9).
+No original USB transfer has been verified.
+
+[WDF multi-string behavior](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdfregistry/nf-wdfregistry-wdfregistryquerymultistring)
+[Installed QEMU baseline](../../evidence/audit/stage13wdfstr/qemu-installed.json)
+[Native registry strings and reboot](../../evidence/audit/stage13wdfstr/string-native.json)
+[Host rollback mutation](../../evidence/audit/stage13wdfstr/string-host.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfstr/driver-execution.log)
