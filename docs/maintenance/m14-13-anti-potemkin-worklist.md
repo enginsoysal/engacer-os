@@ -1882,3 +1882,19 @@ preinitialized Size and missed this calling pattern.
 [Host guard and mutation test](../../evidence/audit/stage13wdfpool/pool-host.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfpool/driver-execution.log)
 [Microsoft WDF pipe information implementation](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/framework/shared/targets/usb/fxusbpipe.cpp#L1771)
+
+### Pipe information without an initialized Size
+
+Development commit `0422cfb2` installed in QEMU and started twice
+without installer media. The installed x64 probe completed reads
+of both pipes into zero-initialized structures and verified that Size
+stayed zero, before and after reboot.
+
+Original WinUSB progressed through pipe interpretation and called
+WdfMemoryCreate at slot 192 through offset 0x600. The indirect call
+at guest 0x110028110 reached the absent slot and the private process
+faulted. Original USB transfer qualification remains open.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfinfo/qemu-installed.json)
+[Native pipe information](../../evidence/audit/stage13wdfinfo/pipeinfo-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfinfo/driver-execution.log)
