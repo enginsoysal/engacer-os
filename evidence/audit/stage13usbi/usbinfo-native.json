@@ -1,0 +1,12 @@
+{
+  "build_id": "55956e5a3c4e0f8942a635b8a02fdc13",
+  "iso_sha256": "0d7183e06b220f0e322f7770ad5f913e18c0259b7e98b448d53dd9297720c8e5",
+  "source_commit": "12bb89eede91f3f4a27921901ac87079f5c37704",
+  "caller_sha256": "3abdb440e1b6febbf205334003649cba0deba675b7473ddc7013b1a28396d090",
+  "driver_sha256": "56e6cc2123d4ad4c766d13afa67270ec167067bee5035b14d45975eaccdf9a67",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=492913626\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nWAKE_STOP 122 2 0\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nWAKE_SUSPEND 1 0\nWAKE_STOP 15d 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 15d 0 0\nM1413_WDF_USBINFO_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=492913626\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nWAKE_STOP 122 2 0\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3286699291\nWAKE_SUSPEND 1 0\nWAKE_STOP 15d 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 15d 0 0\nM1413_WDF_USBINFO_PASS\n"
+  },
+  "scope": "Native USB device information matches device/configuration descriptors, with valid size and typed targets"
+}

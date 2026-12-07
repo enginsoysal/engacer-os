@@ -1999,3 +1999,19 @@ transfers remain open.
 [Installed QEMU baseline](../../evidence/audit/stage13wdfquota/qemu-installed.json)
 [Native quota test](../../evidence/audit/stage13wdfquota/quota-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfquota/driver-execution.log)
+
+### Native USB device information
+
+Development commit `12bb89ee` installed in QEMU and started twice
+without installer media. The installed x64 probe compared WDF
+device information against the device and configuration descriptors
+and the native bulk profile. It also checked invalid sizes and object
+types. These checks passed before and after reboot.
+
+The original WinUSB passes the USB information call and reaches
+WdfDeviceStopIdleActual, slot 438. The trace shows table offset 0xdb0
+at guest 0x11003c020. Original bulk transfers remain unverified.
+
+[Installed QEMU baseline](../../evidence/audit/stage13usbi/qemu-installed.json)
+[Native USB information](../../evidence/audit/stage13usbi/usbinfo-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13usbi/driver-execution.log)
