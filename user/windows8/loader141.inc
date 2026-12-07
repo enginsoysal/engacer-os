@@ -11,6 +11,8 @@ static wdm1413_irp *driver_request1413;
 static lock142 driver_request_lock1413;
 static lock142 driver_cancel_lock1413,driver_cancel_call_lock1413;
 static unsigned driver_pending_owner1413;
+static uint64_t driver_wdf_cancel_owner1413;
+#define WDF_CANCEL_SIGNALED1413 (UINT64_C(1)<<63)
 static wdm1413_irp *driver_wmi_request1413;
 static unsigned driver_wmi_completions1413;
 static lock142 driver_device_lock1413;
@@ -48,6 +50,10 @@ static void MS driver_cancel_release1413(uint8_t level){
  lock_leave142(&driver_cancel_lock1413);
 }
 int pe8_driver_cancel1413(unsigned owner){
+ // The WDF dispatcher invokes its own cancel callback on the owning thread.
+ uint64_t expected=owner;
+ if(owner&&__atomic_compare_exchange_n(&driver_wdf_cancel_owner1413,&expected,
+      WDF_CANCEL_SIGNALED1413|owner,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))return 1;
  // Keep the driver and request live until the callback has returned, even
  // when the callback releases the cancel lock and completes the request.
  lock_enter142(&driver_cancel_call_lock1413);

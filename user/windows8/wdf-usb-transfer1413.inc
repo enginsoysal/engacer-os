@@ -267,9 +267,23 @@ static void wdf_usb_drain_transfer1413(void){
   wdf1413_transfer *transfer=wdf_usb_request_transfer1413(&wdf1413.globals,request);
   if(!transfer)fail8("Private WDF request retired with a queued transfer.");
   const wdf_object1413 *pipe=wdf_usb_object1413(&wdf1413.globals,transfer->pipe,WDF_OBJECT_USB_PIPE1413);
+  if(!pipe)fail8("Private WDF pipe retired with a queued transfer.");
+  if(control->cancel_routine){
+   uint64_t owner=tid142();
+   __atomic_store_n(&driver_wdf_cancel_owner1413,owner,__ATOMIC_RELEASE);
+   // Let another ready app thread cancel before handing the transfer to xHCI.
+   sys8(W8_SYS_SLEEP,0,0,0,0,0);
+   uint64_t state=__atomic_exchange_n(&driver_wdf_cancel_owner1413,0,__ATOMIC_ACQ_REL);
+   if(state&WDF_CANCEL_SIGNALED1413){
+    uintptr_t routine=control->cancel_routine;
+    control->cancel_routine=0;
+    control->cancelled=1;
+    ((void(MS*)(uint64_t))routine)(wdf1413.file.request);
+    transfer->cancelled=1;
+   }
+  }
   control->pending_transfer=0;
   transfer->pending=0;
-  if(!pipe)fail8("Private WDF pipe retired with a queued transfer.");
   wdf_usb_execute_transfer1413(request,transfer,pipe,1);
  }
  if(control->pending_transfer)fail8("Private WDF transfer did not drain before request retirement.");
