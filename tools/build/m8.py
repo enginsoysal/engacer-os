@@ -41,6 +41,9 @@ def runtime(work, tools, common, msix_publishers=()):
         dependencies.extend('third_party/musl-math/' + name + '.c' for name in (
             'sinf', 'cosf', 'acosf', 'atan2f', 'atanf', '__sindf', '__cosdf',
             '__rem_pio2f', '__rem_pio2_large', 'floor', 'scalbn'))
+    compact_sections = '-DENGINE_M14' in common
+    if compact_sections:
+        common = [*common, '-ffunction-sections', '-fdata-sections']
     for name in sources:
         source = ROOT / 'user/windows8' / (name + '.c')
         if not source.is_file():
@@ -68,7 +71,8 @@ def runtime(work, tools, common, msix_publishers=()):
                  '-I', ROOT / 'third_party/bearssl/src',
                  '-c', ROOT / source, '-o', obj])
         objects.append(obj)
-    command([tools['ld.lld'], '-T', ROOT / 'user/windows8/linker.ld', '--build-id=none',
+    link_flags = ['--gc-sections'] if compact_sections else []
+    command([tools['ld.lld'], '-T', ROOT / 'user/windows8/linker.ld', '--build-id=none', *link_flags,
              '-o', work / 'WINDOWS8.ELF', *objects])
     from m5_layout import compact_elf
     image = work / 'WINDOWS8.ELF'
