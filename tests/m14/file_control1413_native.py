@@ -28,6 +28,7 @@ parser.add_argument("--spin-locks", action="store_true", help="Exercise private 
 parser.add_argument("--invalid-spin-release", action="store_true", help="Deliberately restore a wrong spin-lock level")
 parser.add_argument("--feature-provider", action="store_true", help="Check WDM feature provider callback and usage reporting")
 parser.add_argument("--stale-feature-provider", action="store_true", help="Arm a provider after unregistering it")
+parser.add_argument("--feature-notifications", action="store_true", help="Check typed driver feature notifications")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
@@ -68,6 +69,8 @@ if args.feature_provider and not args.driver:
     parser.error("--feature-provider requires --driver")
 if args.stale_feature_provider and not args.feature_provider:
     parser.error("--stale-feature-provider requires --feature-provider")
+if args.feature_notifications and not args.driver:
+    parser.error("--feature-notifications requires --driver")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -210,6 +213,8 @@ def build_driver(out, unsupported=False):
     if args.feature_provider:
         exports += ("RtlRegisterFeatureUsageProvider\nRtlUnregisterFeatureUsageProvider\n"
                     "RtlArmFeatureUsageProviderFlushNotification\nRtlRecordFeatureUsage\n")
+    if args.feature_notifications:
+        exports += "RtlNotifyFeatureUsage\n"
     if args.device_references:
         exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\n"
     if args.usb_properties:
@@ -236,6 +241,8 @@ def build_driver(out, unsupported=False):
         defines.append("-DFEATURE_PROVIDER_FIXTURE1413")
     if args.stale_feature_provider:
         defines.append("-DSTALE_FEATURE_PROVIDER_FIXTURE1413")
+    if args.feature_notifications:
+        defines.append("-DFEATURE_NOTIFICATION_FIXTURE1413")
     if args.device_references:
         defines.append("-DDEVICE_REFERENCE_FIXTURE1413")
     if args.usb_properties:
@@ -489,6 +496,12 @@ def main():
             if not totals or any(value != "31" for value in totals):
                 raise AssertionError(f"Unexpected feature-provider totals: {totals!r}")
             report["private_feature_provider_totals"] = [int(value) for value in totals]
+        if args.feature_notifications:
+            reports = re.findall(r"^WDM feature notification: (\d+/\d+/\d+)$", caller_output, re.MULTILINE)
+            expected = ["372615/9/13", "372615/9/19", "372616/40/19"]
+            if not reports or len(reports) % len(expected) or reports != expected * (len(reports) // len(expected)):
+                raise AssertionError(f"Unexpected feature notifications: {reports!r}")
+            report["private_feature_notifications"] = reports
         if args.usb_properties:
             if "M1413_WDM_USB_PROPERTY_PASS" not in caller_output.splitlines():
                 raise AssertionError(caller_output)

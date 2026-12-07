@@ -11,6 +11,11 @@ typedef struct {
 } feature_usage1413;
 typedef struct {
  uint32_t feature;
+ uint16_t kind,options;
+} feature_notification1413;
+_Static_assert(sizeof(feature_notification1413)==8,"Feature notification ABI");
+typedef struct {
+ uint32_t feature;
  uint16_t kind;
  uint64_t count;
 } feature_total1413;
@@ -26,6 +31,8 @@ static struct {
 } feature_providers1413[8];
 static feature_total1413 feature_totals1413[64];
 static unsigned feature_total_count1413,feature_dropped1413;
+static feature_notification1413 feature_notifications1413[64];
+static unsigned feature_notification_count1413;
 
 static int feature_slot1413(uint64_t handle){
  unsigned slot=(unsigned)(handle&7);
@@ -130,6 +137,18 @@ static void MS driver_feature_record1413(const feature_usage1413 *usage,size_t c
  lock_leave142(&feature_lock1413);
 }
 
+static int32_t MS driver_feature_notify1413(const feature_notification1413 *report){
+ if(!interface_access1413(report,sizeof(*report),1))return (int32_t)0xc000000du;
+ lock_enter142(&feature_lock1413);
+ if(feature_notification_count1413==sizeof(feature_notifications1413)/sizeof(*feature_notifications1413)){
+  lock_leave142(&feature_lock1413);
+  return (int32_t)0xc000009au;
+ }
+ feature_notifications1413[feature_notification_count1413++]=*report;
+ lock_leave142(&feature_lock1413);
+ return 0;
+}
+
 static void driver_feature_flush1413(void){
  for(unsigned i=0;i<8;++i)driver_feature_deliver1413(i);
 }
@@ -144,6 +163,12 @@ static void driver_feature_close1413(void){
  if(feature_dropped1413){
   print8("WDM feature reports dropped: ");number8(feature_dropped1413);print8("\n");
  }
+ for(unsigned i=0;i<feature_notification_count1413;++i){
+  const feature_notification1413 *value=&feature_notifications1413[i];
+  print8("WDM feature notification: ");number8(value->feature);print8("/");
+  number8(value->kind);print8("/");number8(value->options);print8("\n");
+ }
  feature_module1413=0;
  feature_total_count1413=feature_dropped1413=0;
+ feature_notification_count1413=0;
 }

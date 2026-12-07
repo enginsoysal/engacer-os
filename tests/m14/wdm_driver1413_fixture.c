@@ -501,6 +501,20 @@ static unsigned feature_dispatch_ready(void){
 }
 #endif
 
+#ifdef FEATURE_NOTIFICATION_FIXTURE1413
+typedef struct {uint32_t feature;uint16_t kind,options;} feature_notice;
+__declspec(dllimport) int32_t RtlNotifyFeatureUsage(const feature_notice *);
+static unsigned check_feature_notifications(void){
+    feature_notice report={372615,9,13};
+    if(RtlNotifyFeatureUsage(0)!=(int32_t)0xc000000du||RtlNotifyFeatureUsage(&report))return 0;
+    report.options=19;
+    if(RtlNotifyFeatureUsage(&report))return 0;
+    ++report.feature;
+    report.kind=40;
+    return !RtlNotifyFeatureUsage(&report);
+}
+#endif
+
 #ifdef SPIN_LOCK_FIXTURE1413
 #include <engine/windows8.h>
 __declspec(dllimport) void KeInitializeSpinLock(uint64_t *);
@@ -552,6 +566,9 @@ static unsigned check_wcsnicmp(void){
 #endif
 
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
+#ifdef FEATURE_NOTIFICATION_FIXTURE1413
+    if(!check_feature_notifications())return (int32_t)0xc000003eu;
+#endif
 #ifdef FEATURE_PROVIDER_FIXTURE1413
     if(!feature_start())return (int32_t)0xc000003eu;
 #endif
