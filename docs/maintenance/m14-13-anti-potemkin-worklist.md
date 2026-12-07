@@ -1684,3 +1684,30 @@ at zero. AddDevice has not completed and original USB I/O remains open.
 [Native persistence and negative tests](../../evidence/audit/stage13wdfreg/registry-native.json)
 [Host type-check mutation](../../evidence/audit/stage13wdfreg/registry-host.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfreg/driver-execution.log)
+
+### Private WDF collection and object ownership
+
+Commits 8743e674, 0571432e and 3a8a6375 add scoped collection and object
+handles, ordered membership, real reference retention and parent teardown.
+The graph is bounded and rejects reference cycles. The implementation
+only collects objects managed by its private object table. Device,
+file and request handles still have separate lifetime implementations.
+The first build hit the 1 MiB runtime link limit. On-demand allocation
+of collection objects restored the original limit without raising it.
+
+The exact development image installed and started twice from disk without
+the ISO. An installed x64 fixture added duplicate references, removed
+them individually, verified deferred destruction, rejected a cycle
+and verified child cleanup. A host mutation that removed reference
+retention failed the same lifetime assertion.
+
+The original WinUSB passes WdfCollectionCreate. Its next fault is a
+call through the unpopulated slot 204, WdfObjectContextGetObject, from
+guest address 0x11003aaf2 (image RVA 0x1aaf2), in its device interface
+registry helper. Original USB I/O remains unverified.
+
+[Framework collection semantics](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/framework-object-collections)
+[Installed QEMU baseline](../../evidence/audit/stage13wdfobj/qemu-installed.json)
+[Native collection lifecycle](../../evidence/audit/stage13wdfobj/collection-native.json)
+[Host reference-retention mutation](../../evidence/audit/stage13wdfobj/collection-host.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfobj/driver-execution.log)

@@ -1,0 +1,9 @@
+{
+  "build_id": "0b30d66ae7dfc954544f1fd5ba4c784a",
+  "iso_sha256": "906c3b34e0012a6428a5cec1d8c100f0979d32ed9df134dfc7bde5110aac59e4",
+  "source_commit": "3a8a6375798295845e512dfc4469ea610dabaaa2",
+  "caller_sha256": "faaaff4ac4ae91e172c5ea45d7a19a64c86a76158dc67cc11d1393e071759dd5",
+  "driver_sha256": "b662765525aa67497961a23bcd768b6d2634bb40e3d34da8631eca9db5ce8a99",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=209953624\nRunning the Windows executable in a protected process.\n\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=221761362\nCOLLECTION events=1234\nM1413_WDF_COLLECTION_PASS\n",
+  "scope": "Native WDF ordered collection membership, duplicate references, cycle rejection, deferred destruction and parent teardown"
+}
