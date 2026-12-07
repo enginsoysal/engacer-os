@@ -483,6 +483,7 @@ static void driver_pool_close1413(void){
 
 #include "wdm-interface1413.inc"
 #include "wdm-feature1413.inc"
+#include "wdm-mdl1413.inc"
 
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
  int64_t counter=(int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)frequency,0,0,0);
@@ -508,6 +509,12 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlNotifyFeatureUsage"))return (void *)driver_feature_notify1413;
  if(equal8(name,"RtlRandomEx"))return (void *)driver_random_ex1413;
+ if(equal8(name,"IoAllocateMdl"))return (void *)driver_mdl_allocate1413;
+ if(equal8(name,"IoBuildPartialMdl"))return (void *)driver_mdl_partial1413;
+ if(equal8(name,"IoFreeMdl"))return (void *)driver_mdl_free1413;
+ if(equal8(name,"MmProbeAndLockPages"))return (void *)driver_mdl_probe_lock1413;
+ if(equal8(name,"MmBuildMdlForNonPagedPool"))return (void *)driver_mdl_build_nonpaged1413;
+ if(equal8(name,"MmUnlockPages"))return (void *)driver_mdl_unlock1413;
  if(equal8(name,"_wcsnicmp"))return (void *)driver_wcsnicmp1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
@@ -1097,6 +1104,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  driver_events_close1413();
  driver_feature_close1413();
  memset(driver_interfaces1413,0,sizeof(driver_interfaces1413));
+ driver_mdls_close1413();
  driver_pool_close1413();
  if(base)pe8_release_impl142(base);
  driver_active1413=0;

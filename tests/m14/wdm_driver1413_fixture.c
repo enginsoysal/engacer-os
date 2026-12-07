@@ -458,6 +458,60 @@ static unsigned interface_properties(wdm1413_device_object *device,unsigned oper
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
+#ifdef MDL_FIXTURE1413
+#include <engine/windows8.h>
+#ifndef POOL_FIXTURE1413
+__declspec(dllimport) void *ExAllocatePool2(uint64_t,size_t,uint32_t);
+__declspec(dllimport) void ExFreePoolWithTag(void *,uint32_t);
+#endif
+__declspec(dllimport) wdm1413_mdl *IoAllocateMdl(void *,uint32_t,uint8_t,uint8_t,wdm1413_irp *);
+__declspec(dllimport) void IoFreeMdl(wdm1413_mdl *);
+__declspec(dllimport) void IoBuildPartialMdl(wdm1413_mdl *,wdm1413_mdl *,void *,uint32_t);
+__declspec(dllimport) void MmBuildMdlForNonPagedPool(wdm1413_mdl *);
+__declspec(dllimport) void MmProbeAndLockPages(wdm1413_mdl *,uint8_t,unsigned);
+__declspec(dllimport) void MmUnlockPages(wdm1413_mdl *);
+
+static int64_t try_unmap(void *p){
+    register uint64_t fourth __asm__("r10") = 0;
+    register uint64_t fifth __asm__("r8") = 0;
+    uint64_t call=W8_SYS_UNMAP;
+    __asm__ volatile("int $0x80" : "+a"(call)
+                     : "D"((uintptr_t)p),"S"(UINT64_C(8192)),"d"(UINT64_C(0)),
+                       "r"(fourth),"r"(fifth) : "memory","rcx","r11");
+    return (int64_t)call;
+}
+
+static unsigned check_mdl(void){
+    const uint32_t tag=0x46544c4du;
+    uint8_t *buffer=ExAllocatePool2(0x40,8192,tag);
+    if(!buffer)return 0;
+    for(unsigned i=0;i<8192;++i)buffer[i]=(uint8_t)(i*19u+73u);
+    wdm1413_mdl *root=IoAllocateMdl(buffer+37,8010,0,0,0);
+    wdm1413_mdl *child=IoAllocateMdl(buffer+4080,200,0,0,0);
+    if(!root||!child||root->byte_count!=8010||root->byte_offset!=37||root->flags)return 0;
+    MmBuildMdlForNonPagedPool(root);
+#ifdef INVALID_PARTIAL_MDL_FIXTURE1413
+    IoBuildPartialMdl(root,child,buffer+36,200);
+#endif
+    IoBuildPartialMdl(root,child,buffer+4080,200);
+    unsigned valid=child->byte_count==200&&child->byte_offset==4080&&
+       child->mapped_system_va==(uintptr_t)(buffer+4080)&&try_unmap(buffer)==-5;
+    const uint8_t *view=(const uint8_t *)(uintptr_t)child->mapped_system_va;
+    for(unsigned i=0;i<200;++i)if(view[i]!=(uint8_t)((i+4080u)*19u+73u))valid=0;
+    IoFreeMdl(child);
+    IoFreeMdl(root);
+    root=IoAllocateMdl(buffer,8192,0,0,0);
+    if(!root)return 0;
+    MmProbeAndLockPages(root,1,1);
+    valid=valid&&(root->flags&2)&&try_unmap(buffer)==-5;
+    MmUnlockPages(root);
+    valid=valid&&!root->flags;
+    IoFreeMdl(root);
+    ExFreePoolWithTag(buffer,tag);
+    return valid;
+}
+#endif
+
 #ifdef RANDOM_EX_FIXTURE1413
 __declspec(dllimport) uint32_t RtlRandomEx(uint32_t *);
 static unsigned check_random_ex(void){
@@ -578,6 +632,9 @@ static unsigned check_wcsnicmp(void){
 #endif
 
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
+#ifdef MDL_FIXTURE1413
+    if(!check_mdl())return (int32_t)0xc000003eu;
+#endif
 #ifdef RANDOM_EX_FIXTURE1413
     if(!check_random_ex())return (int32_t)0xc000003eu;
 #endif

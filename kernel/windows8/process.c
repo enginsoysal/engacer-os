@@ -80,6 +80,8 @@ typedef struct {
  uint64_t app_generation1410;
  uint64_t usb_interface_device1413;
  uint32_t usb_interface_session1413;
+ uint32_t mdl_pin_serial1413;
+ struct {uint64_t address,bytes;uint32_t token;} mdl_pins1413[16];
  unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412;
  char setup_id1412[33];
  unsigned setup_published1412;
@@ -1224,6 +1226,47 @@ static int64_t virtual_lock1411(uint64_t base,uint64_t bytes,unsigned unlock){
  return 0;
 }
 #ifdef ENGINE_M14
+static unsigned mdl_range_pinned1413(uint64_t address,uint64_t bytes){
+ const private_space142 *space=spaces142[active_space142];
+ for(unsigned i=0;i<16;++i){
+  if(!space->mdl_pins1413[i].token)continue;
+  uint64_t first=space->mdl_pins1413[i].address,last=first+space->mdl_pins1413[i].bytes;
+  if(address<last&&first<address+bytes)return 1;
+ }
+ return 0;
+}
+
+static int64_t mdl_pin_call1413(uint64_t operation,uint64_t address,uint64_t bytes,uint64_t write){
+ private_space142 *space=spaces142[active_space142];
+ if(operation==W8_MDL_UNPIN1413){
+  if(!address||address>UINT32_MAX||bytes||write)return -87;
+  for(unsigned i=0;i<16;++i)if(space->mdl_pins1413[i].token==address){
+   space->mdl_pins1413[i].token=0;
+   return 0;
+  }
+  return -6;
+ }
+ if(operation!=W8_MDL_PIN1413||address<W8_HEAP||write>1||
+    !bytes||bytes>W8_MDL_MAX_BYTES1413||!user_range8(address,bytes))return -87;
+ unsigned slot=0;
+ while(slot<16&&space->mdl_pins1413[slot].token)++slot;
+ if(slot==16||space->mdl_pin_serial1413==UINT32_MAX)return -8;
+ uint64_t first=address&~UINT64_C(4095),last=(address+bytes+4095)&~UINT64_C(4095);
+ for(uint64_t at=first;at<last;at+=4096){
+  uint64_t *pte=pte8(at,0);
+  if(!pte||!(*pte&(1|RESERVED141))||(*pte&(MAP_SHARED146|PAGE_UNCOMMITTED1411))||
+     !(*pte&NX)||(write&&!(*pte&2)))return -998;
+ }
+ for(uint64_t at=first;at<last;at+=4096){
+  uint64_t *pte=pte8(at,0);
+  if(!(*pte&1)&&commit141(at,(unsigned)write,0))return -8;
+ }
+ space->mdl_pins1413[slot].address=first;
+ space->mdl_pins1413[slot].bytes=last-first;
+ space->mdl_pins1413[slot].token=++space->mdl_pin_serial1413;
+ return space->mdl_pins1413[slot].token;
+}
+
 static unsigned framework_library1412(const char *journal,const win_tx_header147 *header,
                                       const v6_entry *entry,const char *relative){
  const unsigned stride=sizeof(win_tx_record147)+sizeof(win_tx_file147);
@@ -1680,6 +1723,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_UI144:return ui_syscall144(a,b,c,d,e,f);
 #ifdef ENGINE_M14
  case W8_SYS_WDM_SPIN1413:return d||e?-87:driver_spin_call1413(a,b,c);
+ case W8_SYS_WDM_MDL1413:return e?-87:mdl_pin_call1413(a,b,c,d);
  case W8_SYS_MAPPING146:return e?-87:mapping_call146(a,b,c,d);
  case W8_SYS_PIPE147:return e?-87:pipe_call147(a,b,c,d,f);
  case W8_SYS_ALIAS147:return alias_set147(a,b,c,d,e);
@@ -1750,6 +1794,7 @@ static int64_t dispatch8(trap_frame*f){
   if(e||!b||(a&4095)||(b&4095)||!user_range8(a,b)||b>32*1024*1024)return -87;
   unsigned image_write=0;
 #ifdef ENGINE_M14
+  if(mdl_range_pinned1413(a,b))return -5;
   if(c==11){
    if(a<UINT64_C(0x110000000)||b!=4096)return -50;
    image_write=1;
@@ -1838,6 +1883,9 @@ static int64_t dispatch8(trap_frame*f){
   if(!b||(a&4095)||(b&4095)||!user_range8(a,b)||
      b>((f->rax==W8_SYS_UNMAP&&a>=W8_LARGE_VM_BASE1411)?W8_LARGE_VM_MAX1411:32u*1024u*1024u))return -1;
   if(f->rax==W8_SYS_PROTECT&&c!=1&&c!=3&&c!=5)return -1;
+#ifdef ENGINE_M14
+  if(mdl_range_pinned1413(a,b))return -5;
+#endif
   for(uint64_t at=a;at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141)))return -1;
 #ifdef ENGINE_M14
  if(f->rax==W8_SYS_PROTECT&&whp1413_page_mapped(*p&WHP1413_PAGE_ADDRESS))return -1;

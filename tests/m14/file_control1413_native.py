@@ -30,6 +30,8 @@ parser.add_argument("--feature-provider", action="store_true", help="Check WDM f
 parser.add_argument("--stale-feature-provider", action="store_true", help="Arm a provider after unregistering it")
 parser.add_argument("--feature-notifications", action="store_true", help="Check typed driver feature notifications")
 parser.add_argument("--random-ex", action="store_true", help="Verify the WDM seeded random-number export")
+parser.add_argument("--mdl", action="store_true", help="Exercise pinned MDLs and real partial-buffer reads")
+parser.add_argument("--invalid-partial-mdl", action="store_true", help="Build a partial MDL outside its source")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
@@ -74,6 +76,10 @@ if args.feature_notifications and not args.driver:
     parser.error("--feature-notifications requires --driver")
 if args.random_ex and not args.driver:
     parser.error("--random-ex requires --driver")
+if args.mdl and not args.driver:
+    parser.error("--mdl requires --driver")
+if args.invalid_partial_mdl and not args.mdl:
+    parser.error("--invalid-partial-mdl requires --mdl")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -220,6 +226,11 @@ def build_driver(out, unsupported=False):
         exports += "RtlNotifyFeatureUsage\n"
     if args.random_ex:
         exports += "RtlRandomEx\n"
+    if args.mdl:
+        if revision != "stage13pool":
+            exports += "ExAllocatePool2\nExFreePoolWithTag\n"
+        exports += ("IoAllocateMdl\nIoBuildPartialMdl\nIoFreeMdl\nMmBuildMdlForNonPagedPool\n"
+                    "MmProbeAndLockPages\nMmUnlockPages\n")
     if args.device_references:
         exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\n"
     if args.usb_properties:
@@ -250,6 +261,10 @@ def build_driver(out, unsupported=False):
         defines.append("-DFEATURE_NOTIFICATION_FIXTURE1413")
     if args.random_ex:
         defines.append("-DRANDOM_EX_FIXTURE1413")
+    if args.mdl:
+        defines.append("-DMDL_FIXTURE1413")
+    if args.invalid_partial_mdl:
+        defines.append("-DINVALID_PARTIAL_MDL_FIXTURE1413")
     if args.device_references:
         defines.append("-DDEVICE_REFERENCE_FIXTURE1413")
     if args.usb_properties:
@@ -498,6 +513,8 @@ def main():
             report["kernel_wcsnicmp_fixture_completed"] = True
         if args.random_ex:
             report["private_random_ex_fixture_completed"] = True
+        if args.mdl:
+            report["private_mdl_fixture_completed"] = True
         if args.spin_locks:
             report["private_spin_lock_fixture_completed"] = True
         if args.feature_provider:
