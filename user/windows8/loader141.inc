@@ -1171,8 +1171,12 @@ static unsigned driver_callback1413(const module141 *module,uint64_t address){
 int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
                                uint32_t input_length,uint32_t output_length,uint32_t *written){
  const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc0000010u;
+ /* FILE_DEVICE_USBEX WinUSB query-interface and get-descriptor controls. */
+ unsigned usb_query=code==0x0350c068u||code==0x0350c004u;
  if(!dependency_path_owned141(path)||!modules141[0].state||inspect141||
-    !(code&0x80000000u)||(code&3))return invalid;
+    (!(code&0x80000000u)&&!usb_query)||(code&3))return invalid;
+ if(usb_query&&(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0)<=0)
+  return (int32_t)0xc0000022u;
  lock_enter142(&loader_lock142);
  if(driver_active1413||terminating142||pe8_module(basename141(path))){
   lock_leave142(&loader_lock142);
@@ -1191,11 +1195,12 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  case 193:status=(int32_t)0xc000007bu;break;
  default:status=unsupported;break;
  }
- if(base){
+ int64_t usb_session=base?(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0):0;
+ if(base&&usb_query&&usb_session<=0)status=(int32_t)0xc0000022u;
+ if(base&&(!usb_query||usb_session>0)){
   module141 *module=modules141+slot141(base);
   feature_module1413=module;
   driver_config_refresh1413();
-  int64_t usb_session=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0);
   wdm1413_driver_object driver={.type=4,.size=sizeof(driver),.driver_start=base,.driver_size=module->size};
   wdm1413_device_object device={.type=3,.size=sizeof(device),.driver_object=(uintptr_t)&driver,
                                .stack_size=usb_session>0?2:1,.device_type=code>>16};
