@@ -174,6 +174,9 @@ static void MS driver_fast_mutex_release_safe1413(wdm1413_fast_mutex_state *lock
   fail8("Private fast mutex cannot restore the thread execution level.");
 }
 
+static int MS driver_seh1413(w8_exception_record142 *record,uint64_t frame,w8_context142 *context,void *dispatcher){
+ return seh_c_specific142(record,frame,context,dispatcher);
+}
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal);
 static void *MS driver_routine_address1413(const wdm1413_unicode_string *source){
  if(!source||sys8(W8_SYS_ACCESS,(uintptr_t)source,sizeof(*source),1,0,0))return 0;
@@ -842,6 +845,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
  if(equal8(name,"ZwOpenKey"))return (void *)wdm_registry_open1413;
  if(equal8(name,"ZwQueryValueKey"))return (void *)wdm_registry_query1413;
  if(equal8(name,"ZwSetValueKey"))return (void *)wdm_registry_set1413;
