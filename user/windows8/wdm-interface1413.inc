@@ -72,6 +72,20 @@ static int32_t interface_registry_status1413(int64_t status){
  }
 }
 
+static unsigned interface_digest1413(w8_usb_interface1413 *identity,const void *suffix,
+                                      unsigned suffix_bytes,uint8_t digest[32]){
+ /* Serial-backed identities survive a port move. Devices without a readable
+    serial are scoped to the enumerated controller and port path. */
+ if(identity->serial_units)identity->controller_bdf=identity->port=identity->route=0;
+ uint64_t install=sys8(W8_SYS_INFO,W8_INFO_INSTALL_GENERATION1412,0,0,0,0);
+ engine_sha256_context hash;
+ engine_sha256_init(&hash);
+ return install&&engine_sha256_update(&hash,job8->product_root,len8(job8->product_root)+1)&&
+    engine_sha256_update(&hash,&install,sizeof(install))&&
+    engine_sha256_update(&hash,identity,sizeof(*identity))&&
+    (!suffix_bytes||engine_sha256_update(&hash,suffix,suffix_bytes))&&engine_sha256_final(&hash,digest);
+}
+
 static int32_t MS driver_register_interface1413(wdm1413_device_object *pdo,const uint8_t *class_id,
  const wdm1413_unicode_string *reference,wdm1413_unicode_string *name){
  if(!interface_access1413(name,sizeof(*name),2)||!interface_access1413(class_id,16,1))
@@ -83,17 +97,8 @@ static int32_t MS driver_register_interface1413(wdm1413_device_object *pdo,const
  w8_usb_interface1413 identity;
  int32_t status=if_invalid1413;
  if(!pdo||pdo!=driver_usb_pdo1413||driver_device_closing1413||!interface_identity1413(&identity))goto done;
- /* Serial-backed identities survive a port move. Devices without a readable
-    serial are scoped to the enumerated controller and port path. */
- if(identity.serial_units)identity.controller_bdf=identity.port=identity.route=0;
- uint64_t install=sys8(W8_SYS_INFO,W8_INFO_INSTALL_GENERATION1412,0,0,0,0);
- engine_sha256_context hash;
  uint8_t digest[32];
- engine_sha256_init(&hash);
- if(!install||!engine_sha256_update(&hash,job8->product_root,len8(job8->product_root)+1)||
-    !engine_sha256_update(&hash,&install,sizeof(install))||
-    !engine_sha256_update(&hash,&identity,sizeof(identity))||
-    !engine_sha256_update(&hash,class_id,16)||!engine_sha256_final(&hash,digest))goto done;
+ if(!interface_digest1413(&identity,class_id,16,digest))goto done;
  uint16_t link[IF1413_LINK_UNITS]={0};
  memcpy(link,interface_link_prefix1413,sizeof(interface_link_prefix1413)-2);
  interface_hex1413(link+sizeof(interface_link_prefix1413)/2-1,digest,sizeof(digest));
@@ -160,7 +165,7 @@ static interface_registration1413 *interface_link1413(const wdm1413_unicode_stri
  return 0;
 }
 
-static int32_t interface_durable1413(interface_registration1413 *item,const wdm1413_property_key *key,
+static int32_t interface_durable1413(const uint16_t *path,unsigned create,const wdm1413_property_key *key,
  uint32_t locale,unsigned operation,interface_value1413 *value){
  uint8_t identity[sizeof(*key)+sizeof(locale)];
  uint16_t name[2*sizeof(identity)+1];
@@ -168,7 +173,7 @@ static int32_t interface_durable1413(interface_registration1413 *item,const wdm1
  memcpy(identity+sizeof(*key),&locale,sizeof(locale));
  interface_hex1413(name,identity,sizeof(identity));
  w8_registry_result143 result={0};
- int64_t status=interface_key1413(item->path,0,operation==4?1:2,&result);
+ int64_t status=interface_key1413(path,create,operation==4?1:2,&result);
  if(status)return interface_registry_status1413(status);
  w8_registry_request143 request={.root=result.handle,.name=(uintptr_t)name,
    .type=3,.data=(uintptr_t)value,.bytes=sizeof(*value)};
@@ -211,7 +216,7 @@ static int32_t MS driver_set_interface_property1413(const wdm1413_unicode_string
  if(flags){
   interface_value1413 value={.type=type,.size=size};
   if(data)memcpy(value.bytes,data,size);
-  status=interface_durable1413(item,key,locale,data?3:6,&value);
+  status=interface_durable1413(item->path,0,key,locale,data?3:6,&value);
   if(!status&&slot)slot->live=0;
  }else if(!data){
   if(slot){slot->live=0;status=0;}
@@ -247,7 +252,7 @@ static int32_t MS driver_get_interface_property1413(const wdm1413_unicode_string
   if(slot->live&&slot->locale==locale&&!memcmp(&slot->key,key,sizeof(*key))){value=&slot->value;break;}
  }
  if(!value){
-  status=interface_durable1413(item,key,locale,4,&loaded);
+  status=interface_durable1413(item->path,0,key,locale,4,&loaded);
   if(status)goto done;
   value=&loaded;
  }
@@ -260,4 +265,71 @@ static int32_t MS driver_get_interface_property1413(const wdm1413_unicode_string
 done:
  lock_leave142(&driver_interfaces_lock1413);
  return status;
+}
+
+
+static const uint16_t device_property_prefix1413[]=u"Software\\Engacer\\DeviceProperties\\";
+enum { DEVICE_PROPERTY_PATH_UNITS1413=sizeof(device_property_prefix1413)/2+64 };
+
+static unsigned device_hardware_ids_key1413(const wdm1413_property_key *key){
+ static const uint8_t format[16]={0x4e,0x25,0x5c,0xa4,0x1c,0xdf,0xfd,0x4e,
+                                0x80,0x20,0x67,0xd1,0x46,0xa8,0x50,0xe0};
+ return key->property_id==3&&!memcmp(key->format_id,format,sizeof(format));
+}
+
+static int32_t device_property_path1413(const wdm1413_device_object *pdo,uint16_t *path){
+ lock_enter142(&driver_device_lock1413);
+ unsigned owned=pdo&&pdo==driver_usb_pdo1413&&!driver_device_closing1413;
+ w8_usb_interface1413 identity;
+ unsigned live=owned&&interface_identity1413(&identity);
+ lock_leave142(&driver_device_lock1413);
+ if(!owned)return if_invalid1413;
+ if(!live)return if_removed1413;
+ uint8_t digest[32];
+ if(!interface_digest1413(&identity,0,0,digest))return if_invalid1413;
+ memcpy(path,device_property_prefix1413,sizeof(device_property_prefix1413)-2);
+ interface_hex1413(path+sizeof(device_property_prefix1413)/2-1,digest,sizeof(digest));
+ return 0;
+}
+
+static int32_t MS driver_set_device_property1413(wdm1413_device_object *pdo,
+ const wdm1413_property_key *key,uint32_t locale,uint32_t flags,uint32_t type,uint32_t size,const void *data){
+ if(driver_execution_level1413()||!interface_access1413(key,sizeof(*key),1)||
+    locale==0x400||locale==0x800||flags>1||size>IF1413_DATA||(!data&&(size||type))||
+    (data&&(!interface_access1413(data,size,1)||!interface_value_valid1413(type,size,data))))
+  return if_invalid1413;
+ if(device_hardware_ids_key1413(key))return (int32_t)0xc0000022u;
+ uint16_t path[DEVICE_PROPERTY_PATH_UNITS1413];
+ int32_t status=device_property_path1413(pdo,path);
+ if(status)return status;
+ interface_value1413 value={.type=type,.size=size};
+ if(data)memcpy(value.bytes,data,size);
+ /* Windows 8 and later persist both accepted flag values. */
+ return interface_durable1413(path,data!=0,key,locale,data?3:6,&value);
+}
+
+static int32_t MS driver_get_device_property1413(wdm1413_device_object *pdo,
+ const wdm1413_property_key *key,uint32_t locale,uint32_t flags,uint32_t size,
+ void *data,uint32_t *required,uint32_t *type){
+ if(!interface_access1413(key,sizeof(*key),1)||!interface_access1413(required,sizeof(*required),2)||
+    !interface_access1413(type,sizeof(*type),2)||locale==0x400||locale==0x800||flags||
+    (size&&!data))return if_invalid1413;
+ if(device_hardware_ids_key1413(key)){
+  int32_t status=driver_usb_hardware_ids1413(pdo,size,data,required);
+  if(!status)*type=0x2012u; /* DEVPROP_TYPE_STRING_LIST */
+  return status==(int32_t)0xc0000010u?if_invalid1413:status;
+ }
+ if(driver_execution_level1413())return if_invalid1413;
+ uint16_t path[DEVICE_PROPERTY_PATH_UNITS1413];
+ int32_t status=device_property_path1413(pdo,path);
+ if(status)return status;
+ interface_value1413 value;
+ status=interface_durable1413(path,0,key,locale,4,&value);
+ if(status)return status;
+ *required=value.size;
+ if(size<value.size)return if_small1413;
+ if(!interface_access1413(data,value.size,2))return if_invalid1413;
+ memcpy(data,value.bytes,value.size);
+ *type=value.type;
+ return 0;
 }
