@@ -1,0 +1,13 @@
+{
+  "build_id": "c4e6fc3f0c74b222a689d41c3592df41",
+  "iso_sha256": "8e513883d5fde0ac82a0ca581fd6753c851703ac85c3fadbcb8a986511c06e3c",
+  "source_commit": "700d29f67bff0b4cc0a2b833e6b60e3b14379395",
+  "seed": 762119,
+  "caller_sha256": "79a900a9d9d052d10c0361640a4ada1c44f07249a1c5dfcd7823d8ad4f743199",
+  "driver_sha256": "0014b387be34691df404460a28eefaf137a3ba87cdaa2270ea509f7c0008d79b",
+  "output": {
+    "on": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3976715952\nRunning the Windows executable in a protected process.\n\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=843887997\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=843887997\nM1413_PE_COOKIE_PASS\n",
+    "off": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3976715952\nRunning the Windows executable in a protected process.\n\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=843887997\nWindows driver security-cookie initialization requires hardware randomness.\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=843887997\nWindows driver security-cookie initialization requires hardware randomness.\nM1413_PE_COOKIE_NO_ENTROPY_PASS\n"
+  },
+  "scope": "Native compiler-protected driver reads fresh nondefault 48-bit cookie on two independent mappings and rejects loading without entropy"
+}

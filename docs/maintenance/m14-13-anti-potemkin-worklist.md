@@ -1513,3 +1513,34 @@ an unresolved import. WinUSB initialization and actual USB I/O remain open.
 [Host mutation test](../../evidence/audit/stage13wdfc/wdf-class-host.json)
 [Original WinUSB guest fault](../../evidence/audit/stage13wdfc/original-winusb-serial.log)
 [Fixture source](../../evidence/audit/stage13wdfc/repro/)
+
+### Hardware-random PE stack cookies for private x64 drivers
+
+Commit 700d29f6 initializes the relocated security-cookie slot described
+by the PE32+ load configuration. The slot must be in a writable,
+non-executable image section. The loader uses the existing hardware-random
+source, treats the compiler sentinel and zero as invalid samples and
+rejects initialization when entropy is unavailable.
+
+The exact development ISO installed and started twice off disk without
+the ISO. An x64 fixture built with compiler stack protection completed
+requests against two independent mappings with distinct nondefault
+cookies. On the explicit RDRAND-disabled QEMU profile, both mappings
+were rejected with untouched result buffers. The host test also rejected
+malformed metadata and detected the mutation that skipped the cookie write.
+
+The original WinUSB image advanced past its PE startup cookie check.
+With the app holding the USB session, the protected process returned the
+ordinary status 0xc000000d and logged no process fault. Disassembly at
+WinUSB RVA 0x114b3–0x114d6 shows the framework stub copies the counted
+registry path and supplies the copy to WdfVersionBind, where the private
+loader currently requires pointer equality. The original-run harness
+does not yet instrument the binding rejection, so that diagnosis still
+requires confirmation in the guest. No original USB transfer is proven.
+
+[PE load configuration](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-image_load_config_directory64)
+[Installed QEMU baseline](../../evidence/audit/stage13cookie/qemu-installed.json)
+[Native cookie tests](../../evidence/audit/stage13cookie/pe-cookie-native.json)
+[Host bounds and mutation test](../../evidence/audit/stage13cookie/pe-cookie-host.json)
+[Original WinUSB retest](../../evidence/audit/stage13cookie/winusb-entry.json)
+[Compiler-protected test fixture](../../evidence/audit/stage13cookie/cookie-native/)
