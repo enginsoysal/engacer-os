@@ -30,7 +30,7 @@ static struct {
  wdf1413_globals globals;
  uint64_t driver_handle,init_handle,device_handle;
  uintptr_t add,unload;
- unsigned adding;
+ unsigned adding,idle_configured;
 } wdf1413;
 static uint64_t wdf_serial1413;
 static const int32_t wdf_invalid1413=(int32_t)0xc000000du;
@@ -90,9 +90,35 @@ static wdm1413_device_object *MS wdf_physical_device1413(wdf1413_globals *global
  return wdf_device_object1413(globals,device)?driver_usb_pdo1413:0;
 }
 
+typedef struct {
+ uint32_t size,caps,dx_state,timeout,user_control,enabled,system_wake,timeout_type,exclude_cold;
+} wdf1413_idle_settings;
+_Static_assert(sizeof(wdf1413_idle_settings)==36,"KMDF 1.15 idle settings layout");
+
+static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
+                                    const wdf1413_idle_settings *settings){
+ if(driver_execution_level1413()||!wdf_physical_device1413(globals,device)||
+    !interface_access1413(settings,sizeof(*settings),1)||settings->size!=sizeof(*settings))
+  return wdf_invalid1413;
+ /* Driver-managed, non-waking S0 idle with a retained USB link and fixed timeout. */
+ if(settings->caps!=1||settings->dx_state!=4||settings->user_control!=1||
+    settings->enabled>1||settings->system_wake!=0||settings->timeout_type!=0||
+    settings->exclude_cold!=1||(!settings->timeout&&settings->enabled))return wdf_unsupported1413;
+ uint64_t timeout=settings->enabled?settings->timeout:0;
+ int64_t error=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_IDLE_TIMEOUT1413,
+                            driver_usb_session1413,timeout,0,0);
+ if(error==-50)return wdf_unsupported1413;
+ if(error==-6)return (int32_t)0xc000009du;
+ if(error==-5)return (int32_t)0xc0000022u;
+ if(error)return (int32_t)0xc0000185u;
+ wdf1413.idle_configured=!!timeout;
+ return 0;
+}
+
 static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [31]=(void *)wdf_device_object1413,
  [33]=(void *)wdf_physical_device1413,
+ [46]=(void *)wdf_assign_idle1413,
  [75]=(void *)wdf_device_create1413,
  [116]=(void *)wdf_driver_create1413
 };
@@ -151,6 +177,10 @@ static int32_t wdf_add_device1413(void){
 static void wdf_unload1413(void){
  if(wdf1413.driver_handle&&wdf1413.unload)
   ((void (MS *)(uint64_t))wdf1413.unload)(wdf1413.driver_handle);
+ if(wdf1413.idle_configured){
+  sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_IDLE_TIMEOUT1413,driver_usb_session1413,0,0,0);
+  wdf1413.idle_configured=0;
+ }
  wdf1413.driver_handle=0;
  wdf1413.device_handle=0;
  wdf1413.globals.driver=0;

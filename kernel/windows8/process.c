@@ -79,7 +79,8 @@ typedef struct {
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
  uint64_t usb_interface_device1413;
- uint32_t usb_interface_session1413;
+ uint32_t usb_interface_session1413,usb_idle_timeout1413;
+ uint64_t usb_idle_deadline1413;
  uint32_t mdl_pin_serial1413;
  struct {uint64_t address,bytes;uint32_t token;} mdl_pins1413[16];
  unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412;
@@ -834,6 +835,44 @@ static int64_t usb_link_call1413(uint64_t device,uint64_t operation,uint64_t out
  return query&&user8(output,&state,sizeof(state),1)?-998:0;
 }
 
+static void usb_idle_rearm1413(private_space142 *space){
+ space->usb_idle_deadline1413=space->usb_idle_timeout1413?
+     m3_clock_microseconds()/1000+space->usb_idle_timeout1413+1:0;
+}
+
+static int64_t usb_idle_configure1413(private_space142 *space,uint64_t timeout,uint64_t unused){
+ if(unused||timeout>UINT32_MAX)return -87;
+ usb_interface1413 snapshot;
+ uint64_t device=space->usb_interface_device1413;
+ if(!(device&USB_VENDOR_TOKEN1413)||!usb_session_device1413(device,&snapshot))return -6;
+ unsigned state=0;
+ unsigned operation=timeout?W8_USB_INTERFACE_LINK_STATE1413:W8_USB_INTERFACE_RESUME1413;
+ unsigned status=usb_vendor_link1413((unsigned)(device&127)-1,snapshot.generation,operation,&state);
+ if(status)return usb_bulk_status1413(status);
+ space->usb_idle_timeout1413=(unsigned)timeout;
+ usb_idle_rearm1413(space);
+ return 0;
+}
+
+static unsigned usb_idle_timers1413(uint64_t now){
+ unsigned needed=0;
+ for(unsigned i=0;i<SPACES142;++i){
+  private_space142 *space=spaces142[i];
+  if(!space||!space->usb_idle_deadline1413)continue;
+  if(now<space->usb_idle_deadline1413){needed=1;continue;}
+  space->usb_idle_deadline1413=0;
+  if(!device_space_installation_current1413(space))continue;
+  uint64_t device=space->usb_interface_device1413;
+  unsigned index=(unsigned)(device&127)-1,generation=(unsigned)((device>>8)&0xffffffu),state=0;
+  uint64_t flags;
+  __asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");
+  unsigned status=usb_vendor_link1413(index,generation,W8_USB_INTERFACE_SUSPEND1413,&state);
+  if(flags&512)__asm__ volatile("sti":::"memory");
+  if(!status)serial_text("M1413_USB_IDLE_TIMEOUT_SUSPEND\n");
+ }
+ return needed;
+}
+
 static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t output,
                                      uint64_t length){
  private_space142 *space=spaces142[active_space142];
@@ -841,18 +880,29 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  uint64_t session=((uint64_t)input8.process_id<<32)|space->usb_interface_session1413;
  switch(operation){
  case W8_USB_INTERFACE_LIST_VENDOR1413:return usb_vendor_list1413(token,output,length);
- case W8_USB_INTERFACE_LINK_STATE1413:case W8_USB_INTERFACE_SUSPEND1413:case W8_USB_INTERFACE_RESUME1413:
+ case W8_USB_INTERFACE_IDLE_TIMEOUT1413:
+  return session==token?usb_idle_configure1413(space,output,length):-6;
+ case W8_USB_INTERFACE_LINK_STATE1413:case W8_USB_INTERFACE_SUSPEND1413:case W8_USB_INTERFACE_RESUME1413:{
   if(session!=token)return -6;
-  return usb_link_call1413(space->usb_interface_device1413,operation,output,length);
- case W8_USB_INTERFACE_BULK_PIPES1413:case W8_USB_INTERFACE_BULK1413:
+  int64_t result=usb_link_call1413(space->usb_interface_device1413,operation,output,length);
+  if(!result&&operation==W8_USB_INTERFACE_RESUME1413)usb_idle_rearm1413(space);
+  if(!result&&operation==W8_USB_INTERFACE_SUSPEND1413)space->usb_idle_deadline1413=0;
+  return result;
+ }
+ case W8_USB_INTERFACE_BULK_PIPES1413:case W8_USB_INTERFACE_BULK1413:{
   if(session!=token)return -6;
-  return usb_bulk_call1413(space->usb_interface_device1413,operation,output,length);
+  int64_t result=usb_bulk_call1413(space->usb_interface_device1413,operation,output,length);
+  if(result>=0&&operation==W8_USB_INTERFACE_BULK1413)usb_idle_rearm1413(space);
+  return result;
+ }
  case W8_USB_INTERFACE_OPEN1413:
   if(output||length)return -87;
   if(!usb_session_device1413(token,&snapshot))return -6;
   if((space->usb_interface_device1413&&usb_session_device1413(space->usb_interface_device1413,&snapshot))||
      ((token&USB_VENDOR_TOKEN1413)&&usb_vendor_claimed1413(token)))return -170;
   if(space->usb_interface_session1413==UINT32_MAX)return -8;
+  space->usb_idle_timeout1413=0;
+  space->usb_idle_deadline1413=0;
   space->usb_interface_device1413=token;
   ++space->usb_interface_session1413;
   return (int64_t)(session+1);
@@ -865,6 +915,8 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  case W8_USB_INTERFACE_CLOSE1413:
   if(output||length)return -87;
   if(token!=session||!space->usb_interface_device1413)return -6;
+  space->usb_idle_timeout1413=0;
+  space->usb_idle_deadline1413=0;
   space->usb_interface_device1413=0;
   return 0;
  case W8_USB_INTERFACE_CURRENT1413:
@@ -1182,6 +1234,9 @@ static int64_t critical_region1413(thread142 *thread,unsigned leave){
 unsigned w8_pending(void){for(unsigned i=0;i<SPACES142;++i)if(foreground_space1411(i))return 1;return 0;}
 unsigned w8_runnable(void){
  refresh_sync_waits142();unsigned runnable=0,needed=sync_deadline_needed142();uint64_t now=m3_clock_ticks()*10;
+#ifdef ENGINE_M14
+ needed|=usb_idle_timers1413(m3_clock_microseconds()/1000);
+#endif
  for(unsigned p=0;p<SPACES142;++p)if(spaces142[p])for(unsigned i=0;i<THREADS142;++i){thread142*t=spaces142[p]->threads+i;if(t->state==T142_READY)runnable=1;
 #ifdef ENGINE_M14
   if(waiting_kernel_apc1413(t))runnable=1;
