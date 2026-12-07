@@ -1351,3 +1351,23 @@ PoDirectedDripsSetDeviceFlags.
 [Native lifecycle](../../evidence/audit/stage13kmdf/kmdf-native.json)
 [Mutation and validation controls](../../evidence/audit/stage13kmdf/kmdf-host.json)
 [Original WinUSB retest](../../evidence/audit/stage13kmdf/original-winusb.json)
+
+### KMDF S0 idle deadline backed by the native USB controller
+
+Commit a0c11fa8 connects KMDF 1.15 slot 46 to a kernel timer for the
+owned USB attachment. This profile supports a driver-managed timeout,
+no remote wake, and a retained USB link. The timer belongs to the
+session. Bulk completion rearms it, and closure or KMDF unload disarms
+it. Unsupported policy settings are refused.
+
+The exact QEMU build installed and booted twice from disk. An x64 WDF
+probe assigned a 113 ms idle timeout, observed the link suspended after
+the deadline, disabled the policy and checked that it remained awake.
+Independent QEMU MMIO reads recorded PORTSC 0x663 and 0x603. Host controls
+verified argument rejection, propagation of a disconnected session and
+the unload request. This does not establish support for system-managed
+idle policy, remote wake, or PoDirectedDripsSetDeviceFlags.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfidle/qemu-installed.json)
+[Slot 46 and controller-register evidence](../../evidence/audit/stage13wdfidle/idle-native.json)
+[Host policy controls](../../evidence/audit/stage13wdfidle/idle-host.json)

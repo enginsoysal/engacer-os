@@ -1,0 +1,12 @@
+{
+  "source_commit": "a0c11fa86245f448d7063492d951759351da05f2",
+  "passed": true,
+  "scope": "Production KMDF slot 46 and unload with controlled kernel USB policy syscall",
+  "checks": [
+    "Reject unsupported system-managed policy",
+    "Reject foreign WDF device",
+    "Propagate disconnected USB handle",
+    "Pass timeout to owning USB session",
+    "Disarm timeout on driver unload"
+  ]
+}
