@@ -537,6 +537,18 @@ static void driver_pool_close1413(void){
 }
 
 #include "wdm-interface1413.inc"
+#include "version-profile148.h"
+
+static int32_t MS driver_version1413(void *data){
+ const int32_t invalid=(int32_t)0xc000000du;
+ const unsigned base_size=276,extended_size=284;
+ if(driver_execution_level1413()||!interface_access1413(data,sizeof(uint32_t),1))return invalid;
+ const unsigned bytes=*(const uint32_t*)data;
+ if((bytes!=base_size&&bytes!=extended_size)||!interface_access1413(data,bytes,2))return invalid;
+ version_profile148(data,bytes,extended_size);
+ return 0;
+}
+
 #include "wdm-feature1413.inc"
 #include "wdm-feature-config1413.inc"
 #include "wdm-wmi1413.inc"
@@ -566,6 +578,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlRegisterFeatureUsageProvider"))return (void *)driver_feature_register1413;
  if(equal8(name,"RtlUnregisterFeatureUsageProvider"))return (void *)driver_feature_unregister1413;
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
+ if(equal8(name,"RtlGetVersion"))return (void *)driver_version1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlQueryFeatureConfigurationChangeStamp"))return (void *)driver_config_stamp_query1413;
  if(equal8(name,"RtlQueryFeatureConfiguration"))return (void *)driver_config_query1413;

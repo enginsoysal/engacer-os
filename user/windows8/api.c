@@ -494,8 +494,9 @@ static int64_t MS f_time(int64_t *out){
  return result;
 }
 #include "version-mask148.h"
+#include "version-profile148.h"
 static uint64_t MS f_VerSetConditionMask(uint64_t mask,uint32_t type,uint8_t condition){return version_mask148(mask,type,condition);}
-static uint32_t MS f_GetVersion(void){return 0x1db10106u;}
+static uint32_t MS f_GetVersion(void){return windows_build148<<16|windows_minor148<<8|windows_major148;}
 static int version_info8(void *data,unsigned base_size,unsigned extended_size){
  if(!data||sys8(W8_SYS_ACCESS,(uintptr_t)data,sizeof(uint32_t),1,0,0)){
   last8(87);return 0;
@@ -506,10 +507,7 @@ static int version_info8(void *data,unsigned base_size,unsigned extended_size){
     ||sys8(W8_SYS_ACCESS,(uintptr_t)data,bytes,2,0,0)){
   last8(87);return 0;
  }
- /* The established Windows application compatibility profile. */
- memset((uint8_t*)data+4,0,bytes-4);
- fields[1]=6;fields[2]=1;fields[3]=7601;fields[4]=2;
- if(bytes==extended_size)((uint8_t*)data)[extended_size-2]=1;
+ version_profile148(data,bytes,extended_size);
  return 1;
 }
 static int MS f_GetVersionExA(void *data){return version_info8(data,148,156);}
@@ -521,7 +519,7 @@ static int MS f_VerifyVersionInfoW(const void*data,unsigned types,uint64_t mask)
  uint32_t requested[8]={n[2],n[1],n[3],n[4],words[139],words[138],words[140],bytes[282]};
  /* The established compatibility profile, not the actual host Windows version.
   * This predicate never substitutes for feature discovery or API qualification. */
- const uint32_t current[8]={1,6,7601,2,0,0,0,1};
+ const uint32_t current[8]={windows_minor148,windows_major148,windows_build148,windows_platform148,0,0,0,windows_product148};
  unsigned status=version_compare148(current,requested,types,mask);if(status){last8(status);return 0;}return 1;
 }
 static void MS f_GetSystemInfo(void*out){memset(out,0,48);*(uint16_t*)out=9;*(uint32_t*)((uint8_t*)out+4)=4096;*(uint64_t*)((uint8_t*)out+8)=W8_BASE;*(uint64_t*)((uint8_t*)out+16)=W8_LIMIT-1;*(uint64_t*)((uint8_t*)out+24)=1;*(uint32_t*)((uint8_t*)out+32)=1;*(uint32_t*)((uint8_t*)out+36)=8664;*(uint32_t*)((uint8_t*)out+40)=65536;*(uint16_t*)((uint8_t*)out+44)=6;}
