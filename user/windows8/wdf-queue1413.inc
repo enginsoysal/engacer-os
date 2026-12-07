@@ -1,4 +1,4 @@
-/* Private buffered device controls are delivered on the owning thread. */
+/* Private device controls are delivered on the owning thread. */
 typedef struct {
  uint32_t size,dispatch,power;
  uint8_t allow_zero,is_default;
@@ -9,7 +9,7 @@ typedef struct {
 _Static_assert(sizeof(wdf1413_queue_config)==96,"KMDF queue configuration layout");
 
 typedef struct {
- void *buffer;
+ void *input_buffer,*output_buffer;
  uint32_t input,output;
  uint64_t information,queue,next;
  unsigned completions,stopping,acknowledged;
@@ -148,7 +148,7 @@ static int32_t wdf_control_buffer1413(wdf1413_globals *globals,uint64_t request,
  if(actual)*actual=0;
  size_t length=output?wdf_control1413->output:wdf_control1413->input;
  if(!length||minimum>length)return (int32_t)0xc0000023u;
- *result=wdf_control1413->buffer;
+ *result=output?wdf_control1413->output_buffer:wdf_control1413->input_buffer;
  if(actual)*actual=length;
  return 0;
 }
@@ -200,14 +200,14 @@ static void wdf_control_stop1413(wdf1413_control *control,wdf_object1413 *target
  wdf_work_drain1413(0);
 }
 
-static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,uint32_t input,
+static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,void *transfer,uint32_t input,
                                         uint32_t output,uint32_t *written){
  uint64_t queue=wdf_default_queue1413(&wdf1413.globals,wdf1413.device_handle);
  if(!queue)return wdf_unsupported1413;
  if(wdf_serial1413==UINT64_MAX)return (int32_t)0xc000009au;
  int32_t status=wdf_context_open1413(&wdf1413.request_context,&wdf1413.request_spec);
  if(status<0)return status;
- wdf1413_control control={.buffer=buffer,.input=input,.output=output};
+ wdf1413_control control={.input_buffer=buffer,.output_buffer=transfer,.input=input,.output=output};
  wdf1413.file.request=++wdf_serial1413;
  wdf_control1413=&control;
  for(unsigned hop=0;queue&&hop<WDF_OBJECT_SLOTS1413;hop++){

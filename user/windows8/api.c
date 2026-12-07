@@ -2698,18 +2698,30 @@ static int32_t MS f_WHvCancelRunVirtualProcessor(HANDLE partition,unsigned index
 static int32_t MS f_EngacerDriverControlExW(const WCHAR *path,unsigned code,
  const void *input,uint32_t input_length,void *output,uint32_t output_length,uint32_t *written){
  char native[256];
+ unsigned method=code&3u;
+ if(method==3)return (int32_t)0xc000000du;
  if(input_length>65536||output_length>65536||!nativepath8(path,native)||
     sys8(W8_SYS_ACCESS,(uintptr_t)written,sizeof(*written),2,0,0)||
     (input_length&&sys8(W8_SYS_ACCESS,(uintptr_t)input,input_length,1,0,0))||
-    (output_length&&sys8(W8_SYS_ACCESS,(uintptr_t)output,output_length,2,0,0)))
+    (output_length&&sys8(W8_SYS_ACCESS,(uintptr_t)output,output_length,method==1?1:2,0,0)))
   return (int32_t)0xc000000du;
- uint32_t capacity=input_length>output_length?input_length:output_length;
+ uint32_t capacity=method||input_length>output_length?input_length:output_length;
  void *buffer=capacity?calloc8(1,capacity):0;
  if(capacity&&!buffer)return (int32_t)0xc000009au;
+ void *transfer=buffer;
+ if(method){
+  transfer=output_length?calloc8(1,output_length):0;
+  if(output_length&&!transfer){
+   if(buffer)free8(buffer);
+   return (int32_t)0xc000009au;
+  }
+  if(method==1&&output_length)memcpy(transfer,output,output_length);
+ }
  if(input_length)memcpy(buffer,input,input_length);
  uint32_t completed=0;
- int32_t status=pe8_driver_control1413(native,code,buffer,input_length,output_length,&completed);
- if(completed)memcpy(output,buffer,completed);
+ int32_t status=pe8_driver_control1413(native,code,buffer,transfer,input_length,output_length,&completed);
+ if(completed&&method!=1)memcpy(output,transfer,completed);
+ if(method&&transfer)free8(transfer);
  *written=completed;
  if(buffer)free8(buffer);
  return status;

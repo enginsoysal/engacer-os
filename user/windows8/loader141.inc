@@ -1168,14 +1168,15 @@ static unsigned driver_callback1413(const module141 *module,uint64_t address){
         !sys8(W8_SYS_ACCESS,address,1,4,0,0);
 }
 
-int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
+int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void *transfer,
                                uint32_t input_length,uint32_t output_length,uint32_t *written){
  const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc0000010u;
- /* FILE_DEVICE_USBEX WinUSB query-interface and get-descriptor controls. */
- unsigned usb_query=code==0x0350c068u||code==0x0350c004u;
+ /* FILE_DEVICE_USBEX WinUSB interface, descriptor and bulk controls. */
+ unsigned usb_control=code==0x0350c068u||code==0x0350c004u||
+                      code==0x0350401eu||code==0x03508021u;
  if(!dependency_path_owned141(path)||!modules141[0].state||inspect141||
-    (!(code&0x80000000u)&&!usb_query)||(code&3))return invalid;
- if(usb_query&&(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0)<=0)
+    (!usb_control&&(!(code&0x80000000u)||(code&3))))return invalid;
+ if(usb_control&&(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0)<=0)
   return (int32_t)0xc0000022u;
  lock_enter142(&loader_lock142);
  if(driver_active1413||terminating142||pe8_module(basename141(path))){
@@ -1196,8 +1197,8 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  default:status=unsupported;break;
  }
  int64_t usb_session=base?(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0):0;
- if(base&&usb_query&&usb_session<=0)status=(int32_t)0xc0000022u;
- if(base&&(!usb_query||usb_session>0)){
+ if(base&&usb_control&&usb_session<=0)status=(int32_t)0xc0000022u;
+ if(base&&(!usb_control||usb_session>0)){
   module141 *module=modules141+slot141(base);
   feature_module1413=module;
   driver_config_refresh1413();
@@ -1240,7 +1241,8 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
     if(added>=0)added=wdf_file_open1413();
     if(added<0)status=added;
     uint64_t dispatch=driver.major_function[14];
-    if(added>=0&&driver_callback1413(module,dispatch)){
+    if(added>=0&&(code&3)&&driver_callback1413(module,dispatch))status=unsupported;
+    else if(added>=0&&driver_callback1413(module,dispatch)){
      wdm1413_io_stack stacks[2]={0};
      wdm1413_io_stack *stack=&stacks[device.stack_size-1];
      *stack=(wdm1413_io_stack){.major_function=14,.device_object=(uintptr_t)&device,
@@ -1285,7 +1287,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
       }else if(status==0x103)status=unsupported;
      }
     }else if(added>=0){
-     status=wdf_dispatch_control1413(code,buffer,input_length,output_length,written);
+     status=wdf_dispatch_control1413(code,buffer,transfer,input_length,output_length,written);
     }
     wdf_file_close1413();
     lock_enter142(&driver_device_lock1413);
