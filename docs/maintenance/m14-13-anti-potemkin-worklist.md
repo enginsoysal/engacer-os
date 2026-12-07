@@ -1822,3 +1822,20 @@ still unverified.
 [Installed QEMU baseline](../../evidence/audit/stage13wdfroute/qemu-installed.json)
 [Native queue forwarding](../../evidence/audit/stage13wdfroute/routed-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfroute/driver-execution.log)
+
+### Native USB target and descriptors
+
+Development commit `734e68cc` installed in QEMU and started twice
+without installer media. The installed x64 probe read the FTDI identity
+and complete configuration, including both bulk endpoint descriptors,
+through the USB target before and after reboot. The fixture also checked
+short buffers, invalid object types and deleted targets.
+
+The original WinUSB passes USB target creation and both descriptor
+calls, then faults at WdfUsbTargetDeviceSelectConfig. The trace shows
+slot 330 through offset 0xa50 at guest 0x11003eac7, with a default
+multi-interface configuration request. Original transfers remain open.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfusb/qemu-installed.json)
+[Native target and descriptors](../../evidence/audit/stage13wdfusb/usbtarget-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfusb/driver-execution.log)
