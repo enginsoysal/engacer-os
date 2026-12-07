@@ -1482,3 +1482,34 @@ evidence of original-driver initialization or USB I/O.
 [Host cleanup mutation](../../evidence/audit/stage13wdfq/wdf-query-host.json)
 [Original WinUSB retest](../../evidence/audit/stage13wdfq/original-winusb.json)
 [Fixture source](../../evidence/audit/stage13wdfq/repro/)
+
+### Private WDF class provider and client binding
+
+Commit 265fc7d4 implements one class provider and one live binding for the
+admitted private driver image. It initializes registered code, checks the
+client name and version, calls the provider, validates the executable
+function table, and rolls it back or revokes it on failure or teardown.
+It cannot load a separate class-extension image or a global class provider.
+The ordinal mappings use the actual WDFLDR exports of the reference Windows
+image. Older scratch fixtures that used import hints as ordinals need
+rebuilding with the correct exports.
+
+The exact ISO installed and started twice without its media. A native x64
+driver registered and called a real provider function, exercised missing
+providers, mismatched versions, an invalid callback table and foreign
+globals, then verified repeated unbind, table clearing and deinitialization.
+The same assertions with the production code on the host rejected a
+mutation that left detached function pointers in the client table.
+
+The original WinUSB now maps and executes its PE entry point. The guest
+recorded vector 13 at 0x11003f034. With the image mapped at 0x110020000,
+this is WinUSB RVA 0x1f034, the compiler's fast-fail instruction in the
+startup cookie check. The original-run harness failed because it expected
+an unresolved import. WinUSB initialization and actual USB I/O remain open.
+
+[Windows class ABI reference](https://doxygen.reactos.org/d1/d05/wdfldr_8h_source.html)
+[Installed QEMU baseline](../../evidence/audit/stage13wdfc/qemu-installed.json)
+[Native class provider lifecycle](../../evidence/audit/stage13wdfc/wdf-class-native.json)
+[Host mutation test](../../evidence/audit/stage13wdfc/wdf-class-host.json)
+[Original WinUSB guest fault](../../evidence/audit/stage13wdfc/original-winusb-serial.log)
+[Fixture source](../../evidence/audit/stage13wdfc/repro/)

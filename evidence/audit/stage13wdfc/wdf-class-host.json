@@ -1,0 +1,9 @@
+{
+  "scope": "Production WDF class implementation, same fixture assertions with host access and KMDF binding adapters",
+  "normal": "0xc0000194",
+  "mutation_result": "0xc000003e",
+  "normal_sha256": "ac465fa5c8cd42a8d818cfd14fcb3873be6b700556a5b0d23e0db5e2ba5feabd",
+  "mutation_sha256": "11b095b1fe2a257f4572b99b39a8b99d344465c37849bbc33e01a0aecdc8c80c",
+  "mutation": "Leave provider function pointers in detached client table",
+  "source_commit": "265fc7d43873cecc98e2b04f6f242c07f95f72b7"
+}
