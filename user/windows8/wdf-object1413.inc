@@ -1,7 +1,8 @@
 /* Private WDF object hierarchy. Collection entries hold references; handles
  * are never reused during a process lifetime even when a slot is reclaimed. */
 enum { WDF_OBJECT_SLOTS1413=16,WDF_COLLECTION_SLOTS1413=32,
-       WDF_OBJECT_PLAIN1413=1,WDF_OBJECT_COLLECTION1413=2,WDF_OBJECT_STRING1413=3,WDF_OBJECT_QUEUE1413=4,WDF_OBJECT_USB_TARGET1413=5 };
+       WDF_OBJECT_PLAIN1413=1,WDF_OBJECT_COLLECTION1413=2,WDF_OBJECT_STRING1413=3,WDF_OBJECT_QUEUE1413=4,WDF_OBJECT_USB_TARGET1413=5,
+       WDF_OBJECT_USB_INTERFACE1413=6,WDF_OBJECT_USB_PIPE1413=7 };
 typedef struct {
  uint64_t handle,parent;
  unsigned kind,refs,closing,dead,count,slot;
@@ -9,6 +10,10 @@ typedef struct {
  wdm1413_unicode_string string;
  union {
   uint64_t items[WDF_COLLECTION_SLOTS1413];
+  struct {
+   uint64_t children[2];
+   uint8_t descriptor[9];
+  } usb;
   struct {
    uintptr_t otherwise,read,write,control,internal;
   } queue;

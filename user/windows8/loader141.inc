@@ -1308,7 +1308,10 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  driver_events_close1413();
  driver_config_close1413();
  driver_feature_close1413();
- memset(driver_interfaces1413,0,sizeof(driver_interfaces1413));
+ lock_enter142(&driver_interfaces_lock1413);
+ if(driver_interfaces1413)free8(driver_interfaces1413);
+ driver_interfaces1413=0;
+ lock_leave142(&driver_interfaces_lock1413);
  driver_mdls_close1413();
  driver_pool_close1413();
  if(base)pe8_release_impl142(base);

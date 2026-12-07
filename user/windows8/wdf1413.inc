@@ -209,6 +209,7 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
 #include "wdf-registry1413.inc"
 #include "wdf-string1413.inc"
 #include "wdf-usb1413.inc"
+#include "wdf-usb-config1413.inc"
 
 static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [13]=(void *)wdf_collection_create1413,
@@ -259,6 +260,18 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [324]=(void *)wdf_usb_device_descriptor1413,
  [325]=(void *)wdf_usb_config_descriptor1413,
  [329]=(void *)wdf_usb_interfaces1413,
+ [330]=(void *)wdf_usb_select1413,
+ [341]=(void *)wdf_usb_pipe_info1413,
+ [342]=(void *)wdf_usb_pipe_in1413,
+ [343]=(void *)wdf_usb_pipe_out1413,
+ [357]=(void *)wdf_usb_interface_number1413,
+ [358]=(void *)wdf_usb_interface_endpoints1413,
+ [359]=(void *)wdf_usb_interface_descriptor1413,
+ [362]=(void *)wdf_usb_get_interface1413,
+ [363]=(void *)wdf_usb_setting1413,
+ [364]=(void *)wdf_usb_pipe_count1413,
+ [365]=(void *)wdf_usb_get_pipe1413,
+ [386]=(void *)wdf_usb_setting_count1413,
  [421]=(void *)wdf_usb_create_configured1413
 };
 

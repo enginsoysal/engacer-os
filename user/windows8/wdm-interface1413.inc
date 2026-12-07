@@ -6,7 +6,7 @@ static const uint16_t interface_path_prefix1413[]=u"Software\\Engacer\\DeviceInt
 enum {
  IF1413_LINK_UNITS=sizeof(interface_link_prefix1413)/2+64,
  IF1413_KEY_UNITS=sizeof(interface_path_prefix1413)/2+64,
- IF1413_DATA=512,
+ IF1413_DATA=512,IF1413_SLOTS=4,
  IF1413_STRING_TAG=0x33314955
 };
 typedef struct {
@@ -23,7 +23,7 @@ typedef struct {
  uint16_t link[IF1413_LINK_UNITS],path[IF1413_KEY_UNITS];
  interface_property1413 properties[8];
 } interface_registration1413;
-static interface_registration1413 driver_interfaces1413[4];
+static interface_registration1413 *driver_interfaces1413;
 static lock142 driver_interfaces_lock1413;
 
 static const int32_t if_invalid1413=(int32_t)0xc000000du;
@@ -97,8 +97,12 @@ static int32_t MS driver_register_interface1413(wdm1413_device_object *pdo,const
  uint16_t link[IF1413_LINK_UNITS]={0};
  memcpy(link,interface_link_prefix1413,sizeof(interface_link_prefix1413)-2);
  interface_hex1413(link+sizeof(interface_link_prefix1413)/2-1,digest,sizeof(digest));
+ if(!driver_interfaces1413){
+  driver_interfaces1413=calloc8(IF1413_SLOTS,sizeof(*driver_interfaces1413));
+  if(!driver_interfaces1413){status=if_full1413;goto done;}
+ }
  interface_registration1413 *slot=0;
- for(unsigned i=0;i<4;++i){
+ for(unsigned i=0;i<IF1413_SLOTS;++i){
   interface_registration1413 *item=&driver_interfaces1413[i];
   if(!memcmp(item->link,link,sizeof(link))){slot=item;break;}
   if(!slot&&!item->link[0])slot=item;
@@ -145,7 +149,8 @@ static interface_registration1413 *interface_link1413(const wdm1413_unicode_stri
  if(!interface_access1413(name,sizeof(*name),1)||!name->length||
     (name->length&1)||name->length>=2*IF1413_LINK_UNITS||name->length>name->maximum_length||
     !interface_access1413((void *)(uintptr_t)name->buffer,name->length,1))return 0;
- for(unsigned i=0;i<4;++i){
+ if(!driver_interfaces1413)return 0;
+ for(unsigned i=0;i<IF1413_SLOTS;++i){
   interface_registration1413 *item=&driver_interfaces1413[i];
   if(!item->link[0])continue;
   unsigned units=0;
