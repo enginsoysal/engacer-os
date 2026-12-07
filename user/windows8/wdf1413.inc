@@ -89,7 +89,6 @@ static struct {
  int32_t request_error,exclusive_error;
  unsigned exclusive,objects_closing;
  uint64_t default_queue;
- uintptr_t queue_control,queue_otherwise;
  struct {
   uint64_t handle,request,owner,create_request;
   wdm1413_unicode_string name;
@@ -235,6 +234,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [137]=(void *)wdf_file_name1413,
  [139]=(void *)wdf_file_device1413,
  [152]=(void *)wdf_queue_create1413,
+ [157]=(void *)wdf_queue_device1413,
  [202]=(void *)wdf_typed_context1413,
  [204]=(void *)wdf_context_object1413,
  [207]=(void *)wdf_object_create1413,
@@ -249,6 +249,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [269]=(void *)wdf_control_input1413,
  [270]=(void *)wdf_control_output1413,
  [277]=(void *)wdf_create_request_file1413,
+ [281]=(void *)wdf_control_forward1413,
  [304]=(void *)wdf_resource_count1413,
  [305]=(void *)wdf_resource_descriptor1413,
  [308]=(void *)wdf_string_create1413,

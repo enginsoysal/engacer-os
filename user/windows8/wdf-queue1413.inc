@@ -11,7 +11,7 @@ _Static_assert(sizeof(wdf1413_queue_config)==96,"KMDF queue configuration layout
 typedef struct {
  void *buffer;
  uint32_t input,output;
- uint64_t information;
+ uint64_t information,queue,next;
  unsigned completions;
  int32_t status;
 } wdf1413_control;
@@ -26,11 +26,11 @@ static int32_t MS wdf_queue_create1413(wdf1413_globals *globals,uint64_t device,
  if(result)*result=0;
  wdf1413_queue_config local=*config;
  if(local.driver||local.power>2||local.allow_zero>1||local.is_default>1)return wdf_invalid1413;
- if(!local.is_default||local.dispatch<1||local.dispatch>2||local.internal||
+ if(local.dispatch<1||local.dispatch>2||
     local.stop||local.resume||local.canceled||
     (local.dispatch==1&&local.presented))return wdf_unsupported1413;
- if(wdf_object_find1413(wdf1413.default_queue))return (int32_t)0xc0000035u;
- uintptr_t callbacks[]={local.otherwise,local.read,local.write,local.control};
+ if(local.is_default&&wdf_object_find1413(wdf1413.default_queue))return (int32_t)0xc0000035u;
+ uintptr_t callbacks[]={local.otherwise,local.read,local.write,local.control,local.internal};
  for(unsigned i=0;i<sizeof(callbacks)/sizeof(*callbacks);i++)
   if(callbacks[i]&&!driver_callback1413(feature_module1413,callbacks[i]))return wdf_invalid1413;
  wdf1413_object_attributes owned={.size=sizeof(owned),.execution=1,.synchronization=1};
@@ -43,21 +43,45 @@ static int32_t MS wdf_queue_create1413(wdf1413_globals *globals,uint64_t device,
  uint64_t queue=0;
  int32_t status=wdf_object_make1413(globals,&owned,&queue,WDF_OBJECT_QUEUE1413);
  if(status<0)return status;
- wdf1413.default_queue=queue;
- wdf1413.queue_control=local.control;
- wdf1413.queue_otherwise=local.otherwise;
+ wdf_object1413 *object=wdf_object_find1413(queue);
+ object->queue.otherwise=local.otherwise;
+ object->queue.read=local.read;
+ object->queue.write=local.write;
+ object->queue.control=local.control;
+ object->queue.internal=local.internal;
+ if(local.is_default)wdf1413.default_queue=queue;
  if(result)*result=queue;
  return 0;
 }
 
+static wdf_object1413 *wdf_live_queue1413(uint64_t handle){
+ wdf_object1413 *queue=wdf_object_find1413(handle);
+ return queue&&queue->kind==WDF_OBJECT_QUEUE1413&&!queue->closing?queue:0;
+}
+
+static uint64_t MS wdf_queue_device1413(wdf1413_globals *globals,uint64_t handle){
+ if(!wdf_object_scope1413(globals))return 0;
+ wdf_object1413 *queue=wdf_live_queue1413(handle);
+ return queue?queue->parent:0;
+}
+
 static uint64_t MS wdf_default_queue1413(wdf1413_globals *globals,uint64_t device){
- wdf_object1413 *queue=wdf_object_find1413(wdf1413.default_queue);
+ wdf_object1413 *queue=wdf_live_queue1413(wdf1413.default_queue);
  return wdf_object_scope1413(globals)&&device&&device==wdf1413.device_handle&&
         queue&&!queue->closing?queue->handle:0;
 }
 
 static unsigned wdf_control_live1413(wdf1413_globals *globals,uint64_t request){
  return wdf_control1413&&wdf_object_scope1413(globals)&&request&&request==wdf1413.file.request;
+}
+
+static int32_t MS wdf_control_forward1413(wdf1413_globals *globals,uint64_t request,
+                                         uint64_t target){
+ if(!wdf_control_live1413(globals,request)||!wdf_live_queue1413(target)||
+    target==wdf_control1413->queue||wdf_control1413->next||wdf_control1413->completions)
+  return wdf_invalid1413;
+ wdf_control1413->next=target;
+ return 0;
 }
 
 static void MS wdf_complete_info1413(wdf1413_globals *globals,uint64_t request,
@@ -67,7 +91,8 @@ static void MS wdf_complete_info1413(wdf1413_globals *globals,uint64_t request,
   return;
  }
  wdf1413_control *control=wdf_control1413;
- if(control->completions<2)control->completions++;
+ if(control->next)control->completions=2;
+ else if(control->completions<2)control->completions++;
  control->status=status;
  control->information=information;
 }
@@ -78,7 +103,7 @@ static void MS wdf_complete1413(wdf1413_globals *globals,uint64_t request,int32_
 
 static int32_t wdf_control_buffer1413(wdf1413_globals *globals,uint64_t request,
  size_t minimum,void **result,size_t *actual,unsigned output){
- if(!wdf_control_live1413(globals,request)||wdf_control1413->completions||
+ if(!wdf_control_live1413(globals,request)||wdf_control1413->completions||wdf_control1413->next||
     !interface_access1413(result,sizeof(*result),2)||
     (actual&&!interface_access1413(actual,sizeof(*actual),2)))return wdf_invalid1413;
  *result=0;
@@ -103,18 +128,30 @@ static int32_t MS wdf_control_output1413(wdf1413_globals *globals,uint64_t reque
 static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,uint32_t input,
                                         uint32_t output,uint32_t *written){
  uint64_t queue=wdf_default_queue1413(&wdf1413.globals,wdf1413.device_handle);
- if(!queue||(!wdf1413.queue_control&&!wdf1413.queue_otherwise))return wdf_unsupported1413;
+ if(!queue)return wdf_unsupported1413;
  if(wdf_serial1413==UINT64_MAX)return (int32_t)0xc000009au;
  int32_t status=wdf_context_open1413(&wdf1413.request_context,&wdf1413.request_spec);
  if(status<0)return status;
  wdf1413_control control={.buffer=buffer,.input=input,.output=output};
  wdf1413.file.request=++wdf_serial1413;
  wdf_control1413=&control;
- if(wdf1413.queue_control)
-  ((void(MS*)(uint64_t,uint64_t,size_t,size_t,uint32_t))wdf1413.queue_control)
-   (queue,wdf1413.file.request,output,input,code);
- else
-  ((void(MS*)(uint64_t,uint64_t))wdf1413.queue_otherwise)(queue,wdf1413.file.request);
+ for(unsigned hop=0;queue&&hop<WDF_OBJECT_SLOTS1413;hop++){
+  wdf_object1413 *target=wdf_live_queue1413(queue);
+  control.queue=queue;
+  control.next=0;
+  if(!target||(!target->queue.control&&!target->queue.otherwise)){
+   control.status=wdf_unsupported1413;
+   control.completions=1;
+   break;
+  }
+  if(target->queue.control)
+   ((void(MS*)(uint64_t,uint64_t,size_t,size_t,uint32_t))target->queue.control)
+    (queue,wdf1413.file.request,output,input,code);
+  else
+   ((void(MS*)(uint64_t,uint64_t))target->queue.otherwise)(queue,wdf1413.file.request);
+  if(control.completions)break;
+  queue=control.next;
+ }
  wdf_control1413=0;
  wdf_context_close1413(wdf1413.file.request,&wdf1413.request_context);
  wdf1413.file.request=0;

@@ -7,7 +7,12 @@ typedef struct {
  unsigned kind,refs,closing,dead,count,slot;
  wdf1413_context context;
  wdm1413_unicode_string string;
- uint64_t items[WDF_COLLECTION_SLOTS1413];
+ union {
+  uint64_t items[WDF_COLLECTION_SLOTS1413];
+  struct {
+   uintptr_t otherwise,read,write,control,internal;
+  } queue;
+ };
 } wdf_object1413;
 static wdf_object1413 *wdf_objects1413[WDF_OBJECT_SLOTS1413];
 
