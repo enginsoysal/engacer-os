@@ -25,7 +25,7 @@ static struct {
  wpp1413_control_tail *control;
  uint64_t context;
  unsigned enabled, timestamp, next, count;
- wpp1413_record records[WPP1413_RECORDS];
+ wpp1413_record *records;
 } wpp1413;
 
 static void MS wpp_start1413(void *control,wdm1413_driver_object *driver,
@@ -36,6 +36,11 @@ static void MS wpp_start1413(void *control,wdm1413_driver_object *driver,
  if(!wdf_image_access1413(tail,12,2))return;
  lock_enter142(&wpp_lock1413);
  if(!wpp1413.control){
+  wpp1413.records=calloc8(WPP1413_RECORDS,sizeof(*wpp1413.records));
+  if(!wpp1413.records){
+   lock_leave142(&wpp_lock1413);
+   return;
+  }
   wpp1413.control=tail;
   wpp1413.context=++wpp_generation1413;
   wpp1413.enabled=1;
@@ -50,6 +55,7 @@ static void wpp_clear1413(void){
   wpp1413.control->context=0;
   wpp1413.control->verbose=wpp1413.control->reserved=0;
  }
+ if(wpp1413.records)free8(wpp1413.records);
  memset(&wpp1413,0,sizeof(wpp1413));
 }
 
@@ -75,7 +81,7 @@ static void MS wpp_configure1413(const void *control,const wpp1413_settings *set
   wpp1413.timestamp=timestamp;
   if(!wpp1413.enabled){
    wpp1413.next=wpp1413.count=0;
-   memset(wpp1413.records,0,sizeof(wpp1413.records));
+   memset(wpp1413.records,0,WPP1413_RECORDS*sizeof(*wpp1413.records));
   }
  }
  lock_leave142(&wpp_lock1413);
