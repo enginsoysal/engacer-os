@@ -374,6 +374,12 @@ static unsigned driver_origin_pid1413(const wdm1413_irp *request){
 /* The process object is opaque to the driver. Its identity is backed by the
  * kernel's active app process, the only origin for private control requests. */
 static const uint8_t driver_process_object1413;
+static char driver_process_image1413[16];
+
+static const char *MS driver_process_image_name1413(const void *process){
+ return process==&driver_process_object1413?driver_process_image1413:0;
+}
+
 
 static const void *MS driver_requestor_process1413(const wdm1413_irp *request){
  return driver_origin_pid1413(request)?&driver_process_object1413:0;
@@ -980,6 +986,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoGetRequestorProcess"))return (void *)driver_requestor_process1413;
  if(equal8(name,"PsGetCurrentProcessId"))return (void *)driver_current_pid1413;
  if(equal8(name,"PsGetCurrentThreadId"))return (void *)driver_current_tid1413;
+ if(equal8(name,"PsGetProcessImageFileName"))return (void *)driver_process_image_name1413;
  if(equal8(name,"PsGetProcessId"))return (void *)driver_process_pid1413;
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
@@ -1549,6 +1556,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
  if(base&&(!usb_control||usb_session>0)){
   module141 *module=modules141+slot141(base);
   feature_module1413=module;
+  copy8(driver_process_image1413,modules141[0].name,sizeof(driver_process_image1413));
   driver_config_refresh1413();
   wdm1413_driver_object driver={.type=4,.size=sizeof(driver),.driver_start=base,.driver_size=module->size};
   wdm1413_device_object device={.type=3,.size=sizeof(device),.driver_object=(uintptr_t)&driver,
@@ -1669,6 +1677,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
  driver_events_close1413();
  driver_etw_close1413();
  driver_token_refs1413=0;
+ memset(driver_process_image1413,0,sizeof(driver_process_image1413));
  driver_config_close1413();
  wdm_registry_close_all1413();
  driver_feature_close1413();
