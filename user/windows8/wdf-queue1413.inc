@@ -12,7 +12,7 @@ typedef struct {
  void *buffer;
  uint32_t input,output;
  uint64_t information,queue,next;
- unsigned completions,stopping;
+ unsigned completions,stopping,acknowledged;
  int32_t status;
 } wdf1413_control;
 
@@ -27,10 +27,10 @@ static int32_t MS wdf_queue_create1413(wdf1413_globals *globals,uint64_t device,
  wdf1413_queue_config local=*config;
  if(local.driver||local.power>2||local.allow_zero>1||local.is_default>1)return wdf_invalid1413;
  if(local.dispatch<1||local.dispatch>2||
-    local.resume||local.canceled||
+    local.canceled||
     (local.dispatch==1&&local.presented))return wdf_unsupported1413;
  if(local.is_default&&wdf_object_find1413(wdf1413.default_queue))return (int32_t)0xc0000035u;
- uintptr_t callbacks[]={local.otherwise,local.read,local.write,local.control,local.internal,local.stop};
+ uintptr_t callbacks[]={local.otherwise,local.read,local.write,local.control,local.internal,local.stop,local.resume};
  for(unsigned i=0;i<sizeof(callbacks)/sizeof(*callbacks);i++)
   if(callbacks[i]&&!driver_callback1413(feature_module1413,callbacks[i]))return wdf_invalid1413;
  wdf1413_object_attributes owned={.size=sizeof(owned),.execution=1,.synchronization=1};
@@ -50,6 +50,8 @@ static int32_t MS wdf_queue_create1413(wdf1413_globals *globals,uint64_t device,
  object->queue.control=local.control;
  object->queue.internal=local.internal;
  object->queue.stop=local.stop;
+ object->queue.resume=local.resume;
+ object->queue.power_managed=local.power!=0;
  if(local.is_default)wdf1413.default_queue=queue;
  if(result)*result=queue;
  return 0;
@@ -126,6 +128,43 @@ static int32_t MS wdf_control_output1413(wdf1413_globals *globals,uint64_t reque
  return wdf_control_buffer1413(globals,request,minimum,result,actual,1);
 }
 
+enum { WDF_STOP_SUSPEND1413=1,WDF_STOP_PURGE1413=2 };
+
+static void MS wdf_stop_ack1413(wdf1413_globals *globals,uint64_t request,uint8_t requeue){
+ if(!wdf_control_live1413(globals,request)||wdf_control1413->completions||
+    wdf_control1413->stopping!=WDF_STOP_SUSPEND1413||wdf_control1413->acknowledged)return;
+ wdf_control1413->acknowledged=requeue?2:1;
+}
+
+static void wdf_control_stop1413(wdf1413_control *control,wdf_object1413 *target){
+ if(!target||!target->queue.stop)return;
+ uint64_t queue=target->handle,request=wdf1413.file.request;
+ uint64_t session=driver_usb_session1413;
+ uint32_t state=0;
+ if(session&&target->queue.power_managed&&target->queue.resume&&
+    !sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_LINK_STATE1413,session,(uintptr_t)&state,sizeof(state),0)&&
+    state==W8_USB_LINK_SUSPENDED1413){
+  control->stopping=WDF_STOP_SUSPEND1413;
+  control->acknowledged=0;
+  ((void(MS*)(uint64_t,uint64_t,uint32_t))target->queue.stop)(queue,request,control->stopping);
+  if(control->completions)return;
+  target=wdf_live_queue1413(queue);
+  if(target&&control->acknowledged&&
+     !sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_RESUME1413,session,0,0,0)){
+   control->stopping=0;
+   if(control->acknowledged==2)control->next=queue;
+   else ((void(MS*)(uint64_t,uint64_t))target->queue.resume)(queue,request);
+   wdf_work_drain1413(0);
+   if(control->completions||control->next)return;
+   target=wdf_live_queue1413(queue);
+  }
+ }
+ if(!target)return;
+ control->stopping=WDF_STOP_PURGE1413;
+ ((void(MS*)(uint64_t,uint64_t,uint32_t))target->queue.stop)(queue,request,control->stopping);
+ wdf_work_drain1413(0);
+}
+
 static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,uint32_t input,
                                         uint32_t output,uint32_t *written){
  uint64_t queue=wdf_default_queue1413(&wdf1413.globals,wdf1413.device_handle);
@@ -152,16 +191,8 @@ static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,uint32_t inpu
    ((void(MS*)(uint64_t,uint64_t))target->queue.otherwise)(queue,wdf1413.file.request);
   wdf_work_drain1413(0);
   if(control.completions)break;
-  if(!control.next){
-   /* The private synchronous device instance is torn down after this
-    * operation. Give its queue a chance to purge the outstanding request. */
-   target=wdf_live_queue1413(queue);
-   if(target&&target->queue.stop){
-    control.stopping=1;
-    ((void(MS*)(uint64_t,uint64_t,uint32_t))target->queue.stop)(queue,wdf1413.file.request,2);
-   }
-   break;
-  }
+  if(!control.next)wdf_control_stop1413(&control,wdf_live_queue1413(queue));
+  if(control.completions)break;
   queue=control.next;
  }
  wdf_control1413=0;

@@ -27,7 +27,8 @@ typedef struct {
    uint8_t descriptor[9];
   } usb;
   struct {
-   uintptr_t otherwise,read,write,control,internal,stop;
+   uintptr_t otherwise,read,write,control,internal,stop,resume;
+   unsigned power_managed;
   } queue;
  };
 } wdf_object1413;

@@ -258,6 +258,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [270]=(void *)wdf_control_output1413,
  [277]=(void *)wdf_create_request_file1413,
  [281]=(void *)wdf_control_forward1413,
+ [284]=(void *)wdf_stop_ack1413,
  [285]=(void *)wdf_request_irp1413,
  [304]=(void *)wdf_resource_count1413,
  [305]=(void *)wdf_resource_descriptor1413,
