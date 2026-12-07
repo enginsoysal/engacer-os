@@ -700,6 +700,7 @@ unsigned usb_interface_snapshot1413(unsigned index,usb_interface1413 *snapshot){
     const device *d=devices+index;
     if(!d->slot||d->dead||!d->kind)return 0;
     snapshot->generation=d->generation;
+    snapshot->vendor=d->kind==USB_VENDOR_INTERFACE1413;
     snapshot->identity=d->identity;
     snapshot->identity.controller_bdf=controller_bdf;
     snapshot->identity.port=d->port;

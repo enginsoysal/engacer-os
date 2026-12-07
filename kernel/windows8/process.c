@@ -721,8 +721,7 @@ static unsigned valid_dependency_request1412(const w8_dependency_request1412 *re
 static unsigned app_owner_root1412(const private_space142 *space,char root[256]){
  return win_product_make147(root,256,space->app_id1410);
 }
-static unsigned device_installation_current1413(void){
- const private_space142 *space=spaces142[active_space142];
+static unsigned device_space_installation_current1413(const private_space142 *space){
  char root[256];
  uint64_t generation;
  if(!app_owner_root1412(space,root))return 0;
@@ -733,12 +732,49 @@ static unsigned device_installation_current1413(void){
  return !app_generation1410(root,0,&generation)&&generation==space->app_generation1410;
 }
 
-static unsigned usb_input_interface1413(uint64_t device,usb_interface1413 *snapshot){
- unsigned slot=(unsigned)(device&255);
- return (device>>32)==input8.process_id&&slot&&slot<=RAW1413_SLOTS&&
-        usb_interface_snapshot1413(slot-1,snapshot)&&
-        (snapshot->identity.boot_protocol==1||snapshot->identity.boot_protocol==2)&&
-        snapshot->generation==((device>>8)&0xffffffu);
+static unsigned device_installation_current1413(void){
+ return device_space_installation_current1413(spaces142[active_space142]);
+}
+
+enum { USB_VENDOR_TOKEN1413=128 };
+
+static unsigned usb_session_device1413(uint64_t device,usb_interface1413 *snapshot){
+ unsigned slot=(unsigned)(device&127);
+ if((device>>32)!=input8.process_id||!slot||slot>RAW1413_SLOTS||
+    !usb_interface_snapshot1413(slot-1,snapshot)||
+    snapshot->generation!=((device>>8)&0xffffffu))return 0;
+ if(device&USB_VENDOR_TOKEN1413)return snapshot->vendor;
+ return snapshot->identity.boot_protocol==1||snapshot->identity.boot_protocol==2;
+}
+
+static int64_t usb_vendor_list1413(uint64_t token,uint64_t output,uint64_t bytes){
+ if(token||bytes%sizeof(w8_usb_vendor_device1413)||
+    bytes>RAW1413_SLOTS*sizeof(w8_usb_vendor_device1413)||(!output&&bytes))return -87;
+ w8_usb_vendor_device1413 list[RAW1413_SLOTS];
+ unsigned count=0;
+ for(unsigned i=0;i<RAW1413_SLOTS;++i){
+  usb_interface1413 snapshot;
+  if(!usb_interface_snapshot1413(i,&snapshot)||!snapshot.vendor||
+     snapshot.generation>0xffffffu)continue;
+  list[count++]=(w8_usb_vendor_device1413){
+   .device=((uint64_t)input8.process_id<<32)|((uint64_t)snapshot.generation<<8)|
+           USB_VENDOR_TOKEN1413|(i+1),
+   .identity=snapshot.identity
+  };
+ }
+ if(!output)return count;
+ if(bytes<count*sizeof(*list))return -122;
+ return count&&user8(output,list,count*sizeof(*list),1)?-998:(int64_t)count;
+}
+
+static unsigned usb_vendor_claimed1413(uint64_t token){
+ for(unsigned i=0;i<SPACES142;++i){
+  const private_space142 *other=spaces142[i];
+  if(i!=active_space142&&other&&
+     (uint32_t)other->usb_interface_device1413==(uint32_t)token&&
+     device_space_installation_current1413(other))return 1;
+ }
+ return 0;
 }
 
 static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t output,
@@ -747,11 +783,12 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  usb_interface1413 snapshot;
  uint64_t session=((uint64_t)input8.process_id<<32)|space->usb_interface_session1413;
  switch(operation){
+ case W8_USB_INTERFACE_LIST_VENDOR1413:return usb_vendor_list1413(token,output,length);
  case W8_USB_INTERFACE_OPEN1413:
   if(output||length)return -87;
-  if(!usb_input_interface1413(token,&snapshot))return -6;
-  if(space->usb_interface_device1413&&
-     usb_input_interface1413(space->usb_interface_device1413,&snapshot))return -170;
+  if(!usb_session_device1413(token,&snapshot))return -6;
+  if((space->usb_interface_device1413&&usb_session_device1413(space->usb_interface_device1413,&snapshot))||
+     ((token&USB_VENDOR_TOKEN1413)&&usb_vendor_claimed1413(token)))return -170;
   if(space->usb_interface_session1413==UINT32_MAX)return -8;
   space->usb_interface_device1413=token;
   ++space->usb_interface_session1413;
@@ -759,7 +796,7 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  case W8_USB_INTERFACE_QUERY1413:{
   if(!output||length!=sizeof(w8_usb_interface1413))return -87;
   if(token!=session||!space->usb_interface_device1413||
-     !usb_input_interface1413(space->usb_interface_device1413,&snapshot))return -6;
+     !usb_session_device1413(space->usb_interface_device1413,&snapshot))return -6;
   return user8(output,&snapshot.identity,sizeof(snapshot.identity),1)?-998:0;
  }
  case W8_USB_INTERFACE_CLOSE1413:
@@ -770,7 +807,7 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  case W8_USB_INTERFACE_CURRENT1413:
   if(token||output||length)return -87;
   return space->usb_interface_device1413&&
-         usb_input_interface1413(space->usb_interface_device1413,&snapshot)?(int64_t)session:0;
+         usb_session_device1413(space->usb_interface_device1413,&snapshot)?(int64_t)session:0;
  default:return -87;
  }
 }

@@ -30,7 +30,7 @@ void input10_toggle_caps(void);
 #ifdef ENGINE_M14
 unsigned input14_snapshot(void);
 #include <engine/windows/usb_interface1413.h>
-typedef struct { uint32_t generation; w8_usb_interface1413 identity; } usb_interface1413;
+typedef struct { uint32_t generation; unsigned vendor; w8_usb_interface1413 identity; } usb_interface1413;
 unsigned usb_interface_snapshot1413(unsigned index,usb_interface1413 *snapshot);
 unsigned input14_pointer_snapshot(void);
 void input_feed_key146(uint8_t,unsigned);
