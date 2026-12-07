@@ -1,0 +1,17 @@
+{
+  "build_id": "7e47db341bbed2331c1d70732a14c068",
+  "iso_sha256": "90abf72cf2ee4a81d1af892fd28e0d9b4e5b073ae5eb3dbb83f46aa0c7d31919",
+  "source_commit": "12aa6aa123bd684dc6eab5dec5819575bc50132f",
+  "caller_sha256": "7c2cea2240c83a81d7e0ad8f8e08f3a6f6738d90fa7b7bb6d505933047e05243",
+  "driver_sha256": "8846941ce517a1b0b99f6276fa35ac1130a3d845fac93bfac53b58b19e11a802",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1929250292\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nWAKE_STOP 127 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nWAKE_SUSPEND 1 0\nWAKE_STOP 163 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 163 0 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nM1413_WDF_PURGE_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1929250292\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nWAKE_STOP 127 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nWAKE_SUSPEND 1 0\nWAKE_STOP 163 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 163 0 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=2374043700\nM1413_WDF_PURGE_PASS\n"
+  },
+  "socket_received": {
+    "seed": "b25518a3000117",
+    "reboot": "b25518a3000117"
+  },
+  "socket_sent": "640fc2980b",
+  "scope": "Native queue purge denies admission until restart; pending forwarded requests cancel; real bulk regression"
+}

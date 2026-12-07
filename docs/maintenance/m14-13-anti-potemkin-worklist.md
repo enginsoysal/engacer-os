@@ -2068,3 +2068,20 @@ Original bulk transfer verification remains open.
 [Installed QEMU baseline](../../evidence/audit/stage13local/qemu-installed.json)
 [Native local target and bulk regression](../../evidence/audit/stage13local/localtarget-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13local/driver-execution.log)
+
+### Synchronous queue purge and restart
+
+Development commit `12aa6aa1` installed in QEMU and started twice
+without installer media. The installed x64 probe verified cancellation
+of an already forwarded request and rejection of new requests to the
+purged queue. Restart allowed forwarding again, and the independent
+socket peer verified real USB traffic in both directions.
+
+The original WinUSB passes synchronous queue purge and faults when it
+calls WdfIoTargetPurge during device shutdown, slot 420. The trace
+loads offset 0xd20 at guest 0x11003c462 and calls through it at
+0x11003c4c4. Original USB transfers remain unverified.
+
+[Installed QEMU baseline](../../evidence/audit/stage13purge/qemu-installed.json)
+[Native queue purge, restart and bulk regression](../../evidence/audit/stage13purge/purge-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13purge/driver-execution.log)
