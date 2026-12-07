@@ -1,0 +1,12 @@
+{
+  "build_id": "a07ec75086860a49d568c9d9f70284ea",
+  "iso_sha256": "499770d5539ca743f026c1a0d3c2baaaf7d7949aa77fc002d0267f36fb347e93",
+  "source_commit": "8c0794069d84eecbd71d4c3be00e4fffb068b58f",
+  "caller_sha256": "c29b85bcbd3b65484e53a55b0affe2de246711c392d80ff6589a401bdefffae8",
+  "driver_sha256": "cb0d1294a24fbe6a0bb30be0ef472ab5263221ec0159690f80da9720810edb3c",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1074116352\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nM1413_WDF_STOP_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1074116352\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=714776168\nM1413_WDF_STOP_PASS\n"
+  },
+  "scope": "Native queue purge callback completes an outstanding control as cancelled and rejects forwarding during purge"
+}

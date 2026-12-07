@@ -1,0 +1,263 @@
+#include <stdint.h>
+#include <engine/windows/wdm1413.h>
+typedef struct {uint32_t size;const uint16_t *name;uint32_t major,minor,build,count;const void *const **table;void *module;} bind_info;
+typedef struct {uint32_t size;uintptr_t add,unload;uint32_t flags,tag;} config;
+__declspec(dllimport) int32_t WdfVersionBind(wdm1413_driver_object *,const wdm1413_unicode_string *,const bind_info *,void **);
+__declspec(dllimport) void IofCompleteRequest(wdm1413_irp *,int8_t);
+static const void *const *table;
+static void *globals;
+static const bind_info info={sizeof(info),L"KmdfLibrary",1,15,0,444,&table,0};
+__declspec(dllimport) void *ExAllocatePool2(uint64_t,size_t,uint32_t);
+__declspec(dllimport) void ExFreePoolWithTag(void *,uint32_t);
+static int32_t check_pool(void){
+ const int32_t error=(int32_t)0xc000003eu;
+ volatile uint8_t *memory=ExAllocatePool2(0x40,4097,0x446d664bu);
+ if(!memory||memory[0]||memory[4096])return error;
+ memory[0]=0xfa;
+ memory[4096]=0xce;
+ ExFreePoolWithTag((void *)memory,0);
+ volatile uint8_t *reused=ExAllocatePool2(0x40,4097,0x416d664bu);
+ if(reused!=memory||reused[0]||reused[4096])return error;
+ ExFreePoolWithTag((void *)reused,0x416d664bu);
+ return 0;
+}
+static uint64_t queue,destination;
+static wdm1413_driver_object *loader_driver;
+static uint64_t owner,device;
+static uint32_t value;
+static uint16_t test_number[]=L"TestNumberTAIL";
+static const uint16_t wrong_type[]=L"WrongType",missing[]=L"MissingValue";
+static int32_t query(uint64_t key,const uint16_t *name,unsigned units,uint32_t *out){
+ const wdm1413_unicode_string text={.length=units*2,.maximum_length=units*2,.buffer=(uintptr_t)name};
+ return ((int32_t (*)(void *,uint64_t,const wdm1413_unicode_string *,uint32_t *))table[240])(globals,key,&text,out);
+}
+typedef struct {
+ uint32_t size,dispatch,power;
+ unsigned char zero,is_default;
+ uintptr_t otherwise,read,write,control,internal,stop,resume,canceled;
+ uint32_t presented;
+ uintptr_t driver;
+} queue_config;
+static void control(uint64_t current,uint64_t request,size_t output,size_t input,uint32_t code){
+ typedef int32_t (*buffer_query)(void *,uint64_t,size_t,void **,size_t *);
+ void (*complete)(void *,uint64_t,int32_t,uint64_t)=(void *)table[265];
+ buffer_query get_input=(void *)table[269],get_output=(void *)table[270];
+ void *in=0,*out=0;
+ size_t bytes=0;
+ if(current!=destination||input!=4||output!=4||
+    get_input(globals,request,5,&in,&bytes)!=(int32_t)0xc0000023u||
+    get_input(globals,request,4,&in,&bytes)||bytes!=4||
+    get_output(globals,request,4,&out,&bytes)||bytes!=4){
+  complete(globals,request,(int32_t)0xc000003eu,0);
+  return;
+ }
+ if(code==0x80002010u)return;
+ if(code==0x80002004u){
+  complete(globals,request,(int32_t)0xc0000022u,0);
+  return;
+ }
+ *(uint32_t *)out=*(uint32_t *)in^value;
+ complete(globals,request,0,4);
+ if(code==0x80002008u)complete(globals,request,0,4);
+}
+static void stop(uint64_t current,uint64_t request,uint32_t flags){
+ int32_t (*forward)(void *,uint64_t,uint64_t)=(void *)table[281];
+ void (*complete)(void *,uint64_t,int32_t)=(void *)table[263];
+ int32_t status=(int32_t)0xc000003eu;
+ if(current==destination&&flags==2&&forward(globals,request,queue)==(int32_t)0xc000000du)
+  status=(int32_t)0xc0000120u;
+ complete(globals,request,status);
+}
+static void route(uint64_t current,uint64_t request,size_t output,size_t input,uint32_t code){
+ (void)output;(void)input;
+ int32_t (*forward)(void *,uint64_t,uint64_t)=(void *)table[281];
+ void (*complete)(void *,uint64_t,int32_t)=(void *)table[263];
+ if(current!=queue||forward(globals,request,queue)!=(int32_t)0xc000000du||
+    forward(globals,request,UINT64_MAX)!=(int32_t)0xc000000du||
+    forward(globals,request,destination)){
+  complete(globals,request,(int32_t)0xc000003eu);
+  return;
+ }
+ if(code==0x8000200cu)complete(globals,request,0);
+}
+static int32_t verify_pipes(uint64_t target,const uint8_t *raw,unsigned length){
+ const int32_t error=(int32_t)0xc000003eu;
+ typedef struct {uint32_t size,type;uint64_t modes[3];} selection;
+ typedef struct {
+  uint32_t size,packet;
+  uint8_t endpoint,interval,setting;
+  uint32_t type,maximum;
+ } pipe_info;
+ int32_t (*select)(void *,uint64_t,const void *,selection *)=(void *)table[330];
+ uint64_t (*get_interface)(void *,uint64_t,uint8_t)=(void *)table[362];
+ uint64_t (*get_pipe)(void *,uint64_t,uint8_t,pipe_info *)=(void *)table[365];
+ uint8_t (*count)(void *,uint64_t)=(void *)table[364];
+ uint8_t (*is_in)(void *,uint64_t)=(void *)table[342];
+ uint8_t (*is_out)(void *,uint64_t)=(void *)table[343];
+ selection cfg={sizeof(cfg),3,{0}};
+ if(get_interface(globals,target,0)||select(globals,target,0,&cfg)||cfg.modes[2]!=1)
+  return error;
+ uint64_t interface=get_interface(globals,target,0);
+ if(!interface||count(globals,interface)!=2||get_interface(globals,target,1)||
+    get_pipe(globals,interface,2,0)||get_pipe(globals,target,0,0))return error;
+ unsigned index=0;
+ uint64_t first=0;
+ for(unsigned offset=9;offset<length;offset+=raw[offset]){
+  const uint8_t *d=raw+offset;
+  if(d[1]!=5)continue;
+  pipe_info info={0};
+  void (*get_info)(void *,uint64_t,pipe_info *)=(void *)table[341];
+  uint64_t pipe=get_pipe(globals,interface,(uint8_t)index++,0);
+  get_info(globals,pipe,&info);
+  if(!pipe||info.endpoint!=d[2]||info.packet!=(unsigned)(d[4]|d[5]<<8)||
+     info.size||info.maximum!=1024||info.type!=3||info.interval!=d[6]||info.setting||
+     is_in(globals,pipe)!=!!(d[2]&128)||is_out(globals,pipe)==is_in(globals,pipe))return error;
+  if(!first)first=pipe;
+ }
+ cfg.type=6;
+ if(select(globals,target,0,&cfg)!=(int32_t)0xc00000bbu||get_interface(globals,target,0)!=interface)
+  return error;
+ cfg.type=2;
+ if(select(globals,target,0,&cfg)||(cfg.modes[0]&255)!=2||!cfg.modes[1]||
+    cfg.modes[1]==interface||count(globals,interface)||is_in(globals,first)||is_out(globals,first))
+  return error;
+ return 0;
+}
+static int32_t verify_memory(void){
+ const int32_t error=(int32_t)0xc000003eu;
+ typedef struct {
+  uint32_t size;
+  uintptr_t cleanup,destroy;
+  uint32_t execution,sync;
+  uint64_t parent,override,context;
+ } attributes;
+ int32_t (*create)(void *,const attributes *,uint32_t,uint32_t,size_t,uint64_t *,void **)=(void *)table[192];
+ int32_t (*create_object)(void *,const attributes *,uint64_t *)=(void *)table[207];
+ void *(*get)(void *,uint64_t,size_t *)=(void *)table[194];
+ void (*remove)(void *,uint64_t)=(void *)table[208];
+ uint64_t handle=88,parent=0,replacement=0;
+ size_t length=0;
+ void *buffer=(void *)88;
+ if(create(globals,0,512,0,0,&handle,&buffer)!=(int32_t)0xc000000du||handle||buffer||
+    create(globals,0,512,0,65537,&handle,&buffer)!=(int32_t)0xc000009au||handle||buffer||
+    create_object(globals,0,&parent)||!parent)return error;
+ attributes owner={.size=sizeof(owner),.execution=1,.sync=1,.parent=UINT64_MAX};
+ if(create(globals,&owner,512,0,4097,&handle,&buffer)!=(int32_t)0xc000000du||handle||buffer)
+  return error;
+ owner.parent=parent;
+ if(create(globals,&owner,512,0x446d664bu,4097,&handle,&buffer)||!handle||!buffer||
+    get(globals,handle,&length)!=buffer||length!=4097||((uintptr_t)buffer&4095))return error;
+ volatile uint8_t *bytes=buffer;
+ bytes[4096]=0x76;
+ if(((volatile uint8_t *)get(globals,handle,0))[4096]!=0x76)return error;
+ remove(globals,parent);
+ if(get(globals,handle,0)||get(globals,parent,0)||
+    create(globals,0,0,0,4097,&replacement,0)||replacement==handle||
+    get(globals,replacement,0)!=buffer||bytes[4096])return error;
+ remove(globals,replacement);
+ return 0;
+}
+static int32_t verify_usb(void){
+ const int32_t error=(int32_t)0xc000003eu;
+ struct {uint32_t size,version;} config={8,0x601};
+ int32_t (*make)(void *,uint64_t,const void *,const void *,uint64_t *)=(void *)table[421];
+ void (*describe)(void *,uint64_t,uint8_t *)=(void *)table[324];
+ int32_t (*configuration)(void *,uint64_t,uint8_t *,uint16_t *)=(void *)table[325];
+ uint8_t (*interfaces)(void *,uint64_t)=(void *)table[329];
+ void (*remove)(void *,uint64_t)=(void *)table[208];
+ uint64_t target=42;
+ if(make(globals,device,&config,0,&target)!=(int32_t)0xc00000bbu||target)return error;
+ config.version=0x602;
+ if(make(globals,device,&config,0,&target)||!target||target==device||interfaces(globals,target)!=1)
+  return error;
+ uint8_t descriptor[19]={0};
+ descriptor[18]=77;
+ describe(globals,target,descriptor);
+ if(descriptor[0]!=18||descriptor[1]!=1||descriptor[8]!=3||descriptor[9]!=4||
+    descriptor[10]!=1||descriptor[11]!=0x60||descriptor[18]!=77)return error;
+ uint16_t length=0;
+ uint8_t bytes[257];
+ if(configuration(globals,target,0,&length)!=(int32_t)0xc0000023u||length<25||length>256)
+  return error;
+ uint16_t actual=1;
+ bytes[0]=42;
+ if(configuration(globals,target,bytes,&actual)!=(int32_t)0xc0000023u||actual!=length||bytes[0]!=42)
+  return error;
+ bytes[length]=77;
+ if(configuration(globals,target,bytes,&length)||bytes[0]!=9||bytes[1]!=2||
+    (bytes[2]|(bytes[3]<<8))!=length||bytes[4]!=1||bytes[length]!=77)return error;
+ unsigned endpoints=0;
+ for(unsigned offset=9;offset<length;offset+=bytes[offset]){
+  if(bytes[offset]<2||bytes[offset]>length-offset)return error;
+  if(bytes[offset+1]==5&&bytes[offset]>=7&&(bytes[offset+3]&3)==2)
+   endpoints|=bytes[offset+2]&128?1u:2u;
+ }
+ if(endpoints!=3||verify_pipes(target,bytes,length))return error;
+ remove(globals,target);
+ if(configuration(globals,target,0,&length)!=(int32_t)0xc0000008u||
+    configuration(globals,device,0,&length)!=(int32_t)0xc0000008u)return error;
+ return 0;
+}
+static int32_t add(uint64_t handle,uint64_t init){
+ if(handle!=owner||!init)return (int32_t)0xc000003eu;
+ wdm1413_driver_object *(*get_driver)(void *,uint64_t)=(void *)table[118];
+ if(get_driver(globals,owner)!=loader_driver||
+    get_driver(globals,0)||get_driver(globals,init)||get_driver(0,owner))
+  return (int32_t)0xc000003eu;
+ const int32_t error=(int32_t)0xc000003eu;
+ int32_t (*open)(void *,uint64_t,unsigned,unsigned,void *,uint64_t *)=(void *)table[125];
+ void (*close)(void *,uint64_t)=(void *)table[231];
+ uint64_t key=9;
+ if(open(globals,init,1,2,0,&key)!=(int32_t)0xc0000022u||key||
+    open(globals,init,1,0x80000000u,0,&key)||!key)return error;
+ uint32_t untouched=63;
+ if(query(key,missing,12,&untouched)!=(int32_t)0xc0000034u||untouched!=63||
+    query(key,wrong_type,9,&untouched)!=(int32_t)0xc0000024u||untouched!=63||
+    query(key,test_number,10,&value)||value!=0xa47319deu)return error;
+ close(globals,key);
+ if(query(key,test_number,10,&untouched)!=(int32_t)0xc0000008u||untouched!=63)return error;
+ if(((int32_t (*)(void *,uint64_t *,const void *,uint64_t *))table[75])(globals,&init,0,&device))return error;
+ if(check_pool()||verify_memory()||verify_usb())return error;
+ uint64_t reopened=0;
+ if(((int32_t (*)(void *,uint64_t,unsigned,unsigned,void *,uint64_t *))table[48])(globals,device,1,1,0,&reopened)||
+    !reopened||reopened==key||query(reopened,test_number,10,&untouched)||untouched!=value)return error;
+ const wdm1413_unicode_string child_name={.length=34,.maximum_length=36,.buffer=(uintptr_t)L"Settings\\Advanced"};
+ const wdm1413_unicode_string missing_key={.length=14,.maximum_length=16,.buffer=(uintptr_t)L"Missing"};
+ const wdm1413_unicode_string escaped={.length=14,.maximum_length=16,.buffer=(uintptr_t)L"..\\Else"};
+ const wdm1413_unicode_string absolute={.length=10,.maximum_length=12,.buffer=(uintptr_t)L"\\Root"};
+ int32_t (*open_child)(void *,uint64_t,const wdm1413_unicode_string *,unsigned,const void *,uint64_t *)=(void *)table[229];
+ uint64_t child=99;
+ if(open_child(globals,reopened,&child_name,0x20019u,0,&child)!=(int32_t)0xc0000022u||child)return error;
+ close(globals,reopened);
+ if(open_child(globals,reopened,&child_name,1,0,&child)!=(int32_t)0xc0000008u||child)return error;
+ if(((int32_t (*)(void *,uint64_t,unsigned,unsigned,void *,uint64_t *))table[48])(globals,device,1,0x1f0000u,0,&reopened))return error;
+ if(open_child(globals,reopened,&missing_key,1,0,&child)!=(int32_t)0xc0000034u||child||
+    open_child(globals,reopened,&escaped,1,0,&child)!=(int32_t)0xc000000du||child||
+    open_child(globals,reopened,&absolute,1,0,&child)!=(int32_t)0xc000000du||child||
+    open_child(globals,reopened,&child_name,0x20019u,0,&child)||!child)return error;
+ close(globals,reopened);
+ if(query(child,test_number,10,&untouched)||untouched!=0x5c832a01u)return error;
+ close(globals,child);
+ queue_config cfg={.size=sizeof(cfg),.dispatch=2,.power=2,.is_default=1,
+                         .control=(uintptr_t)route,.internal=(uintptr_t)control,.presented=UINT32_MAX};
+ int32_t (*create)(void *,uint64_t,const queue_config *,const void *,uint64_t *)=(void *)table[152];
+ uint64_t (*get_queue)(void *,uint64_t)=(void *)table[92];
+ uint64_t duplicate=42;
+ if(create(globals,device,&cfg,0,&queue)||!queue||get_queue(globals,device)!=queue||
+    create(globals,device,&cfg,0,&duplicate)!=(int32_t)0xc0000035u||duplicate)return error;
+ cfg.is_default=0;
+ cfg.control=(uintptr_t)control;
+ cfg.stop=(uintptr_t)stop;
+ if(create(globals,device,&cfg,0,&destination)||!destination||destination==queue)return error;
+ uint64_t (*get_device)(void *,uint64_t)=(void *)table[157];
+ if(get_device(globals,destination)!=device||get_device(globals,owner)||
+    get_queue(globals,device)!=queue)return error;
+ return 0;
+}
+int32_t DriverEntry(wdm1413_driver_object *object,wdm1413_unicode_string *registry){
+ if(WdfVersionBind(object,registry,&info,&globals)||!globals||!table)return (int32_t)0xc000003eu;
+ loader_driver=object;
+ const config cfg={sizeof(cfg),(uintptr_t)add,0,0,0x444b4d44};
+ return ((int32_t (*)(void *,wdm1413_driver_object *,const wdm1413_unicode_string *,const void *,const config *,uint64_t *))table[116])(globals,object,registry,0,&cfg,&owner);
+}
+void *volatile relocation_anchor=(void*)DriverEntry;

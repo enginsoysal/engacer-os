@@ -1916,3 +1916,19 @@ call at guest 0x11002827d, followed by the failure branch at
 [Installed QEMU baseline](../../evidence/audit/stage13wdfmem/qemu-installed.json)
 [Native WDF memory](../../evidence/audit/stage13wdfmem/memory-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfmem/driver-execution.log)
+
+### Queue stop on synchronous teardown
+
+Development commit `8c079406` installed in QEMU and started twice
+without installer media. The installed x64 probe forwarded a control
+to a second queue and left it outstanding. The registered stop
+callback received the purge action, was prevented from forwarding the
+request and completed it as cancelled, before and after reboot.
+
+Original WinUSB passed the per-pipe queue creation and faulted at
+WdfRequestCreate, slot 247. The trace shows the call through offset
+0x7b8 at guest 0x1100282e0. Original USB transfer qualification is open.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfstop/qemu-installed.json)
+[Native queue stop](../../evidence/audit/stage13wdfstop/stop-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfstop/driver-execution.log)
