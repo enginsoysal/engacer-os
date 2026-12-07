@@ -1229,7 +1229,9 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   driver_usb_session1413=0;
   lock_leave142(&driver_device_lock1413);
   if(retained)fail8("Private WDM device still referenced at teardown.");
+  lock_enter142(&wpp_lock1413);
   wpp_clear1413();
+  lock_leave142(&wpp_lock1413);
   wdf_revoke1413();
   memset(&wdf1413,0,sizeof(wdf1413));
   driver_wmi_close1413();

@@ -61,7 +61,7 @@ static void MS wpp_stop1413(void *control,wdm1413_driver_object *driver){
  lock_leave142(&wpp_lock1413);
 }
 
-static void MS wpp_configure1413(uint64_t context,const wpp1413_settings *settings){
+static void MS wpp_configure1413(const void *control,const wpp1413_settings *settings){
  if(driver_execution_level1413()||!interface_access1413(settings,8,1))return;
  unsigned size=settings->size, timestamp=0;
  if(size!=8&&size!=16)return;
@@ -70,7 +70,7 @@ static void MS wpp_configure1413(uint64_t context,const wpp1413_settings *settin
   if(settings->timestamp==1)timestamp=settings->precise==1?2:1;
  }
  lock_enter142(&wpp_lock1413);
- if(context&&context==wpp1413.context){
+ if(wpp1413.control&&control==(uint8_t *)wpp1413.control-0x40){
   wpp1413.enabled=settings->enabled!=0;
   wpp1413.timestamp=timestamp;
   if(!wpp1413.enabled){
@@ -81,9 +81,10 @@ static void MS wpp_configure1413(uint64_t context,const wpp1413_settings *settin
  lock_leave142(&wpp_lock1413);
 }
 
-static void MS wpp_trace1413(uint64_t context,uint8_t level,uint32_t flags,
+static int32_t MS wpp_trace1413(uint64_t context,uint8_t level,uint32_t flags,
  const void *guid,unsigned message,...){
- if(!context||driver_execution_level1413()||!interface_access1413(guid,16,1))return;
+ const int32_t invalid=(int32_t)0xc000000du;
+ if(!context||driver_execution_level1413()||!interface_access1413(guid,16,1))return invalid;
  wpp1413_record entry={0};
  entry.level=level;
  entry.flags=flags;
@@ -103,16 +104,19 @@ static void MS wpp_trace1413(uint64_t context,uint8_t level,uint32_t flags,
   entry.bytes+=(uint16_t)size;
  }
  __builtin_ms_va_end(args);
- if(!valid)return;
+ if(!valid)return invalid;
  lock_enter142(&wpp_lock1413);
- if(context==wpp1413.context&&wpp1413.enabled){
-  if(wpp1413.timestamp)entry.timestamp=sys8(W8_SYS_TIME,1,0,0,0,0);
-  if(wpp1413.timestamp==1)entry.timestamp-=entry.timestamp%10000;
-  wpp1413.records[wpp1413.next]=entry;
-  wpp1413.next=(wpp1413.next+1)%WPP1413_RECORDS;
-  if(wpp1413.count<WPP1413_RECORDS)wpp1413.count++;
+ if(context!=wpp1413.context||!wpp1413.enabled){
+  lock_leave142(&wpp_lock1413);
+  return (int32_t)0xc0000001u;
  }
+ if(wpp1413.timestamp)entry.timestamp=sys8(W8_SYS_TIME,1,0,0,0,0);
+ if(wpp1413.timestamp==1)entry.timestamp-=entry.timestamp%10000;
+ wpp1413.records[wpp1413.next]=entry;
+ wpp1413.next=(wpp1413.next+1)%WPP1413_RECORDS;
+ if(wpp1413.count<WPP1413_RECORDS)wpp1413.count++;
  lock_leave142(&wpp_lock1413);
+ return 0;
 }
 
 static char *wpp_hex1413(char *out,uint64_t value,unsigned digits){
@@ -121,10 +125,10 @@ static char *wpp_hex1413(char *out,uint64_t value,unsigned digits){
  return out;
 }
 
-static void MS wpp_replay1413(uint64_t context,uint64_t session,uint32_t flags,uint8_t level){
- if(!context||!session||flags!=0x40000000u||driver_execution_level1413())return;
+static void MS wpp_replay1413(const void *control,uint64_t session,uint32_t flags,uint8_t level){
+ if(!control||!session||flags!=0x40000000u||driver_execution_level1413())return;
  lock_enter142(&wpp_lock1413);
- if(context==wpp1413.context&&wpp1413.enabled){
+ if(wpp1413.control&&control==(uint8_t *)wpp1413.control-0x40&&wpp1413.enabled){
   unsigned first=(wpp1413.next+WPP1413_RECORDS-wpp1413.count)%WPP1413_RECORDS;
   for(unsigned i=0;i<wpp1413.count;i++){
    const wpp1413_record *entry=&wpp1413.records[(first+i)%WPP1413_RECORDS];
