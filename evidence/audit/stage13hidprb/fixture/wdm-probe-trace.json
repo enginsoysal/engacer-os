@@ -1,0 +1,12 @@
+{
+  "build_id": "d1994967427d42c2ef7a415da75e25f0",
+  "iso_sha256": "c8ec30f072ba0e2dcd0e9053d82b2a639ae3e9ed8bf6b9738aa42f8a2d0be456",
+  "source_commit": "1f48037dd354393010c100f1b1eb3e766edd0091",
+  "caller_sha256": "c65752d07f4f75a95e3ed1ef1a4e5bffadc4229a0562e48e99a025c9b6eeb095",
+  "fixture_sha256": "b1a8da3cd79cddefee5ef8495c8c4e6f52475836d1e36d7f626ad33c192d7d48",
+  "output": "Mapped PE image: 7zFM.exe bytes=24576 source-fnv32=2928028740\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=692079376\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM buffer access and alignment exceptions caught by native x64 driver"
+}
