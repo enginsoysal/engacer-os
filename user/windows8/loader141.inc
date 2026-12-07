@@ -569,6 +569,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlQueryFeatureConfigurationChangeStamp"))return (void *)driver_config_stamp_query1413;
  if(equal8(name,"RtlQueryFeatureConfiguration"))return (void *)driver_config_query1413;
+ if(equal8(name,"RtlRegisterFeatureConfigurationChangeNotification"))return (void *)driver_config_subscribe1413;
+ if(equal8(name,"RtlUnregisterFeatureConfigurationChangeNotification"))return (void *)driver_config_unsubscribe1413;
  if(equal8(name,"RtlNotifyFeatureUsage"))return (void *)driver_feature_notify1413;
  if(equal8(name,"RtlRandomEx"))return (void *)driver_random_ex1413;
  if(equal8(name,"IoAllocateMdl"))return (void *)driver_mdl_allocate1413;
@@ -1121,7 +1123,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
      driver_work1413.module=module;
      driver_work1413.device=&device;
      driver_work1413.owner=tid142();
-     driver_config_refresh1413();
+     driver_config_boundary1413();
      int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)dispatch)(&device,&request);
      unsigned pending_ok=driver_work1413.thread&&(stack->control&1);
      if(result==0x103&&pending_ok){
@@ -1140,6 +1142,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
      unsigned completions=driver_completed1413;
      lock_leave142(&driver_request_lock1413);
      lock_leave142(&driver_cancel_call_lock1413);
+     driver_config_boundary1413();
      unsigned valid_completion=result==0x103?pending_ok:
         !(stack->control&1)&&result==request.io_status.result.status;
      if(status==unsupported&&valid_completion&&completions==1){
@@ -1169,6 +1172,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  }
  lock_enter142(&loader_lock142);
  driver_events_close1413();
+ driver_config_close1413();
  driver_feature_close1413();
  memset(driver_interfaces1413,0,sizeof(driver_interfaces1413));
  driver_mdls_close1413();

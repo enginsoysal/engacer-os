@@ -15,6 +15,16 @@ static uint64_t driver_config_stamp1413;
 static driver_feature_store1413 driver_config_stores1413[2];
 static int32_t driver_config_error1413;
 
+typedef void (MS *driver_config_callback1413)(void *);
+typedef struct {
+ uint64_t handle,observed;
+ driver_config_callback1413 callback;
+ void *context;
+ unsigned delivering;
+} driver_config_subscription1413;
+static uint64_t driver_config_subscription_serial1413;
+static driver_config_subscription1413 driver_config_subscriptions1413[8];
+
 static int64_t driver_config_registry1413(unsigned operation,w8_registry_request143 *request,
                                          w8_registry_result143 *result){
  request->result=(uintptr_t)result;
@@ -96,4 +106,81 @@ static int32_t MS driver_config_query1413(uint32_t id,unsigned type,uint64_t *st
  }
  lock_leave142(&driver_config_lock1413);
  return status;
+}
+
+static int32_t MS driver_config_subscribe1413(driver_config_callback1413 callback,void *context,
+                                             const uint64_t *observed,uint64_t *handle){
+ const int32_t invalid=(int32_t)0xc000000du;
+ if(!interface_access1413(handle,sizeof(*handle),2))return invalid;
+ uint64_t prior=0;
+ if(observed){
+  if(!interface_access1413(observed,sizeof(*observed),1))return invalid;
+  prior=*observed;
+ }
+ *handle=0;
+ if(driver_execution_level1413()||!feature_module1413||
+    !driver_callback1413(feature_module1413,(uintptr_t)callback))return invalid;
+ lock_enter142(&driver_config_lock1413);
+ int32_t status=driver_config_error1413;
+ if(!status){
+  status=(int32_t)0xc000009au;
+  for(unsigned i=0;i<8&&driver_config_subscription_serial1413<UINT64_MAX/8;++i){
+   driver_config_subscription1413 *slot=driver_config_subscriptions1413+i;
+   if(slot->handle)continue;
+   uint64_t value=++driver_config_subscription_serial1413*8+i;
+   *slot=(driver_config_subscription1413){.handle=value,
+          .observed=observed?prior:driver_config_stamp1413,.callback=callback,.context=context};
+   *handle=value;
+   status=0;
+   break;
+  }
+ }
+ lock_leave142(&driver_config_lock1413);
+ return status;
+}
+
+static int32_t MS driver_config_unsubscribe1413(uint64_t handle){
+ if(driver_execution_level1413())return (int32_t)0xc000000du;
+ lock_enter142(&driver_config_lock1413);
+ driver_config_subscription1413 *slot=driver_config_subscriptions1413+(handle&7);
+ int32_t status=(int32_t)0xc0000008u;
+ if(handle&&slot->handle==handle){
+  if(slot->delivering&&slot->delivering!=tid142())status=(int32_t)0xc000009eu;
+  else{
+   memset(slot,0,sizeof(*slot));
+   status=0;
+  }
+ }
+ lock_leave142(&driver_config_lock1413);
+ return status;
+}
+
+static void driver_config_boundary1413(void){
+ driver_config_refresh1413();
+ for(unsigned i=0;i<8;++i){
+  driver_config_callback1413 callback=0;
+  void *context=0;
+  uint64_t handle=0;
+  lock_enter142(&driver_config_lock1413);
+  driver_config_subscription1413 *slot=driver_config_subscriptions1413+i;
+  if(!driver_config_error1413&&slot->handle&&!slot->delivering&&slot->observed!=driver_config_stamp1413){
+   slot->observed=driver_config_stamp1413;
+   slot->delivering=tid142();
+   handle=slot->handle;
+   callback=slot->callback;
+   context=slot->context;
+  }
+  lock_leave142(&driver_config_lock1413);
+  if(!callback)continue;
+  callback(context);
+  lock_enter142(&driver_config_lock1413);
+  if(slot->handle==handle)slot->delivering=0;
+  lock_leave142(&driver_config_lock1413);
+ }
+}
+
+static void driver_config_close1413(void){
+ lock_enter142(&driver_config_lock1413);
+ memset(driver_config_subscriptions1413,0,sizeof(driver_config_subscriptions1413));
+ lock_leave142(&driver_config_lock1413);
 }

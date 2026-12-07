@@ -76,7 +76,7 @@ static int32_t driver_wmi_validate1413(const driver_wmi_registration1413 *regist
 static int32_t MS driver_wmi_control1413(wdm1413_device_object *device,unsigned action){
  const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc00000bbu;
  if(!device||device!=driver_device1413||!driver_wmi1413.module||
-    driver_wmi1413.owner!=tid142()||action<WMI_REGISTER1413||action>WMI_UPDATE1413)
+    driver_wmi1413.owner!=tid142()||driver_execution_level1413()||action<WMI_REGISTER1413||action>WMI_UPDATE1413)
   return invalid;
  if(driver_wmi1413.querying)return (int32_t)0xc000009eu;
  if(action==WMI_UPDATE1413)return unsupported;
