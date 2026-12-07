@@ -535,6 +535,7 @@ static void driver_pool_close1413(void){
 
 #include "wdm-interface1413.inc"
 #include "wdm-feature1413.inc"
+#include "wdm-feature-config1413.inc"
 #include "wdm-mdl1413.inc"
 
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
@@ -562,6 +563,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlUnregisterFeatureUsageProvider"))return (void *)driver_feature_unregister1413;
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
+ if(equal8(name,"RtlQueryFeatureConfigurationChangeStamp"))return (void *)driver_config_stamp_query1413;
+ if(equal8(name,"RtlQueryFeatureConfiguration"))return (void *)driver_config_query1413;
  if(equal8(name,"RtlNotifyFeatureUsage"))return (void *)driver_feature_notify1413;
  if(equal8(name,"RtlRandomEx"))return (void *)driver_random_ex1413;
  if(equal8(name,"IoAllocateMdl"))return (void *)driver_mdl_allocate1413;
@@ -1075,6 +1078,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  if(base){
   module141 *module=modules141+slot141(base);
   feature_module1413=module;
+  driver_config_refresh1413();
   int64_t usb_session=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0);
   wdm1413_driver_object driver={.type=4,.size=sizeof(driver),.driver_start=base,.driver_size=module->size};
   wdm1413_device_object device={.type=3,.size=sizeof(device),.driver_object=(uintptr_t)&driver,
@@ -1111,6 +1115,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
      driver_work1413.module=module;
      driver_work1413.device=&device;
      driver_work1413.owner=tid142();
+     driver_config_refresh1413();
      int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)dispatch)(&device,&request);
      unsigned pending_ok=driver_work1413.thread&&(stack->control&1);
      if(result==0x103&&pending_ok){
