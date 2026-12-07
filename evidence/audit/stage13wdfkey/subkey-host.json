@@ -1,0 +1,9 @@
+{
+  "scope": "Production WDF relative registry adapter with scoped parent broker and syscall substitutes",
+  "normal": 0,
+  "mutation_result": 9,
+  "normal_sha256": "d6ea84fcc998c4a632e22b9d070c29d7e81e6b4773526968a53229eb37766f0d",
+  "mutation_sha256": "6522cba370c8bb614d8b02099f8a92352ecc898bf09f256e41d5679affc55c6a",
+  "mutation": "Discard the parent capability when opening a relative key",
+  "source_commit": "2460f40669205e328074761848c15e7d3ff77891"
+}

@@ -1,0 +1,12 @@
+{
+  "build_id": "496614ad38e9ca62644b8f9e31f7839e",
+  "iso_sha256": "c1bb5180fbcefa02a7108f3f26a7b4cafbf21ead32d8c54ca42e648963a36816",
+  "source_commit": "2460f40669205e328074761848c15e7d3ff77891",
+  "caller_sha256": "89d5bdf2316cafd061ec0f97b76fad0fc2ca801df3bc6d9248998dbda116ca9c",
+  "driver_sha256": "34c4e6b467f8fd349fc7055236b6cc51d3b33667aac2ccf0d8da550bca1ddfed",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=375674012\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2367014922\nM1413_WDF_SUBKEY_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=375674012\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2367014922\nM1413_WDF_SUBKEY_PASS\n"
+  },
+  "scope": "Native existing relative child keys, independently persisted values, parent capability limits, absolute/missing path and stale handle rejection"
+}

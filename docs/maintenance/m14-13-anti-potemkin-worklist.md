@@ -1739,3 +1739,22 @@ No original USB transfer has been verified.
 [Native registry strings and reboot](../../evidence/audit/stage13wdfstr/string-native.json)
 [Host rollback mutation](../../evidence/audit/stage13wdfstr/string-host.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfstr/driver-execution.log)
+
+### Existing relative registry subkeys
+
+Development commit `2460f406` opens existing child keys through the
+private parent registry capability. The exact QEMU image installed and
+started twice without installer media. The installed x64 probe read a
+child value before and after reboot and exercised access limits, absent
+and absolute paths, traversal, and stale handles. The host mutation
+that re-rooted the child lookup failed.
+
+The original WinUSB continued past the optional registry lookup and
+faulted when it called unpopulated slot 152, WdfIoQueueCreate. The
+instruction trace shows the call through offset 0x4c0 at guest
+0x110039d97. Original-driver USB transfers remain unverified.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfkey/qemu-installed.json)
+[Native subkey and reboot test](../../evidence/audit/stage13wdfkey/subkey-native.json)
+[Host parent-capability mutation](../../evidence/audit/stage13wdfkey/subkey-host.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfkey/driver-execution.log)
