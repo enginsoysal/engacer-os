@@ -42,12 +42,15 @@ static void wdf_context_close1413(uint64_t handle,wdf1413_context *context){
  *context=(wdf1413_context){0};
 }
 
+static const wdf1413_context *wdf_object_context1413(wdf1413_globals *,uint64_t);
+
 static void *MS wdf_typed_context1413(wdf1413_globals *globals,uint64_t object,
                                        const wdf1413_context_type *type){
  if(!object||!type||!wdf_globals_live1413(globals))return 0;
  const wdf1413_context *context=0;
  if(object==wdf1413.device_handle)context=&wdf1413.device_context;
  if(object==wdf1413.file.request&&wdf1413.file.owner==tid142())context=&wdf1413.request_context;
+ if(!context)context=wdf_object_context1413(globals,object);
  return context&&context->spec.type==type?context->data:0;
 }
 

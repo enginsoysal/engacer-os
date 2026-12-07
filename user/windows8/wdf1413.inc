@@ -75,7 +75,7 @@ static struct {
  const void *const **table;
  wdf1413_globals **output;
  wdf1413_globals globals;
- uint64_t driver_handle,init_handle,device_handle;
+ uint64_t driver_handle,init_handle,device_handle,thread;
  uintptr_t add,unload;
  unsigned adding,idle_configured;
  wdf1413_pnp_callbacks pnp;
@@ -197,11 +197,20 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
  return 0;
 }
 
+#include "wdf-object1413.inc"
 #include "wdf-pnp1413.inc"
 #include "wdf-file1413.inc"
 #include "wdf-registry1413.inc"
 
 static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
+ [13]=(void *)wdf_collection_create1413,
+ [14]=(void *)wdf_collection_count1413,
+ [15]=(void *)wdf_collection_add1413,
+ [16]=(void *)wdf_collection_remove1413,
+ [17]=(void *)wdf_collection_remove_at1413,
+ [18]=(void *)wdf_collection_item1413,
+ [19]=(void *)wdf_collection_first1413,
+ [20]=(void *)wdf_collection_last1413,
  [31]=(void *)wdf_device_object1413,
  [33]=(void *)wdf_physical_device1413,
  [46]=(void *)wdf_assign_idle1413,
@@ -216,6 +225,8 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [137]=(void *)wdf_file_name1413,
  [139]=(void *)wdf_file_device1413,
  [202]=(void *)wdf_typed_context1413,
+ [207]=(void *)wdf_object_create1413,
+ [208]=(void *)wdf_object_delete1413,
  [231]=(void *)wdf_registry_close1413,
  [240]=(void *)wdf_registry_query_ulong1413,
  [263]=(void *)wdf_complete_open1413,
@@ -238,6 +249,7 @@ static int32_t MS wdf_bind1413(wdm1413_driver_object *driver,const wdm1413_unico
     !wdf_image_access1413(info->table,sizeof(*info->table),2)||info->table==(void*)globals)
   return wdf_invalid1413;
  wdf1413.binding=info;
+ wdf1413.thread=tid142();
  wdf1413.table=info->table;
  wdf1413.output=globals;
  const char *name=feature_module1413->name;
@@ -284,6 +296,7 @@ static void wdf_release_objects1413(void){
   sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_IDLE_TIMEOUT1413,driver_usb_session1413,0,0,0);
   wdf1413.idle_configured=0;
  }
+ wdf_object_close_children1413(wdf1413.driver_handle);
  wdf_registry_close_all1413();
  wdf1413.driver_handle=0;
  wdf1413.device_handle=0;
@@ -293,6 +306,7 @@ static void wdf_release_objects1413(void){
 static void wdf_unload1413(void){
  wdf_pnp_stop1413();
  if(wdf1413.device_handle){
+  wdf_object_close_children1413(wdf1413.device_handle);
   wdf_context_close1413(wdf1413.device_handle,&wdf1413.device_context);
   wdf1413.device_handle=0;
  }
