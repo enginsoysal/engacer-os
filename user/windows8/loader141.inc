@@ -525,7 +525,9 @@ static void MS driver_pool_free1413(void *address,uint32_t tag){
  if(offset>=16u*DRIVER_POOL_SLOT1413||(offset%DRIVER_POOL_SLOT1413))
   fail8("Invalid private driver pool address.");
  lock_enter142(&driver_pool_lock1413);
- if(!driver_pool1413[slot].bytes||driver_pool1413[slot].tag!=tag)
+ /* ExFreePool expands to ExFreePoolWithTag(address, 0). A supplied
+  * nonzero tag remains an exact check against this driver's allocation. */
+ if(!driver_pool1413[slot].bytes||(tag&&driver_pool1413[slot].tag!=tag))
   fail8("Invalid private driver pool tag or lifetime.");
  driver_pool_release1413(slot);
  lock_leave142(&driver_pool_lock1413);
