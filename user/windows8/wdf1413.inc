@@ -145,7 +145,10 @@ static int32_t MS wdf_bind1413(wdm1413_driver_object *driver,const wdm1413_unico
  return 0;
 }
 
+#include "wdf-class1413.inc"
+
 static void wdf_revoke1413(void){
+ wdf_class_close1413();
  if(wdf_image_access1413(wdf1413.table,sizeof(*wdf1413.table),2))*wdf1413.table=0;
  if(wdf_image_access1413(wdf1413.output,sizeof(*wdf1413.output),2))*wdf1413.output=0;
  wdf1413.binding=0;
@@ -157,7 +160,7 @@ static void wdf_revoke1413(void){
 static int32_t MS wdf_unbind1413(const wdm1413_unicode_string *registry,
                                 const wdf1413_bind *info,wdf1413_globals *globals){
  if(driver_execution_level1413()||!wdf_globals_live1413(globals)||registry!=wdf1413.registry||
-    info!=wdf1413.binding||wdf1413.driver_handle)return wdf_invalid1413;
+    info!=wdf1413.binding||wdf1413.driver_handle||wdf_class1413.busy)return wdf_invalid1413;
  wdf_revoke1413();
  return 0;
 }

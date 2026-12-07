@@ -589,8 +589,11 @@ static int32_t MS driver_drips_clear1413(const wdm1413_device_object *pdo,uint32
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(!case8(dll,"wdfldr.sys")){
   if((name&&equal8(name,"WdfLdrQueryInterface"))||ordinal==4)return (void *)wdf_query_loader1413;
-  if((name&&equal8(name,"WdfVersionBind"))||ordinal==6)return (void *)wdf_bind1413;
-  if((name&&equal8(name,"WdfVersionUnbind"))||ordinal==8)return (void *)wdf_unbind1413;
+  if((name&&equal8(name,"WdfRegisterClassLibrary"))||ordinal==5)return (void *)wdf_class_register1413;
+  if((name&&equal8(name,"WdfVersionBind"))||ordinal==7)return (void *)wdf_bind1413;
+  if((name&&equal8(name,"WdfVersionBindClass"))||ordinal==8)return (void *)wdf_class_bind1413;
+  if((name&&equal8(name,"WdfVersionUnbind"))||ordinal==9)return (void *)wdf_unbind1413;
+  if((name&&equal8(name,"WdfVersionUnbindClass"))||ordinal==10)return (void *)wdf_class_unbind1413;
   return 0;
  }
  if(!case8(dll,"wpprecorder.sys")){
