@@ -613,26 +613,18 @@ static void device_hex1413(uint16_t *text,uint16_t value){
  for(unsigned i=0;i<4;++i)text[i]=(uint16_t)digits[(value>>(12-4*i))&15u];
 }
 
-static int32_t MS driver_get_device_property1413(wdm1413_device_object *pdo,
- const wdm1413_property_key *key,uint32_t locale,uint32_t flags,uint32_t size,
- void *data,uint32_t *required,uint32_t *type){
- static const uint8_t device_key[16]={0x4e,0x25,0x5c,0xa4,0x1c,0xdf,0xfd,0x4e,
-                                    0x80,0x20,0x67,0xd1,0x46,0xa8,0x50,0xe0};
- const int32_t invalid=(int32_t)0xc000000du,missing=(int32_t)0xc0000034u;
- if(!key||!required||!type||flags||locale==0x400||locale==0x800||
-    sys8(W8_SYS_ACCESS,(uintptr_t)key,sizeof(*key),1,0,0)||
-    sys8(W8_SYS_ACCESS,(uintptr_t)required,sizeof(*required),2,0,0)||
-    sys8(W8_SYS_ACCESS,(uintptr_t)type,sizeof(*type),2,0,0))return invalid;
+static int32_t driver_usb_hardware_ids1413(wdm1413_device_object *pdo,
+ uint32_t size,void *data,uint32_t *required){
+ const int32_t invalid=(int32_t)0xc000000du;
  lock_enter142(&driver_device_lock1413);
  uint64_t session=pdo&&pdo==driver_usb_pdo1413&&!driver_device_closing1413?
                   driver_usb_session1413:0;
  lock_leave142(&driver_device_lock1413);
- if(!session)return invalid;
+ if(!session)return (int32_t)0xc0000010u;
  w8_usb_interface1413 identity;
  if(sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_QUERY1413,session,
     (uintptr_t)&identity,sizeof(identity),0))return (int32_t)0xc000009du;
- if(key->property_id!=3||memcmp(key->format_id,device_key,sizeof(device_key))||
-    identity.interface_count!=1)return missing;
+ if(identity.interface_count!=1)return (int32_t)0xc0000034u;
  if(size&&!data)return invalid;
  uint16_t ids[]=u"USB\\VID_0000&PID_0000&REV_0000\0USB\\VID_0000&PID_0000\0";
  *required=sizeof(ids);
@@ -644,8 +636,34 @@ static int32_t MS driver_get_device_property1413(wdm1413_device_object *pdo,
  device_hex1413(ids+39,identity.vendor);
  device_hex1413(ids+48,identity.product);
  memcpy(data,ids,sizeof(ids));
- *type=0x2012u; /* DEVPROP_TYPE_STRING_LIST */
  return 0;
+}
+
+static int32_t MS driver_get_device_property1413(wdm1413_device_object *pdo,
+ const wdm1413_property_key *key,uint32_t locale,uint32_t flags,uint32_t size,
+ void *data,uint32_t *required,uint32_t *type){
+ static const uint8_t device_key[16]={0x4e,0x25,0x5c,0xa4,0x1c,0xdf,0xfd,0x4e,
+                                    0x80,0x20,0x67,0xd1,0x46,0xa8,0x50,0xe0};
+ const int32_t invalid=(int32_t)0xc000000du;
+ if(!key||!required||!type||flags||locale==0x400||locale==0x800||
+    sys8(W8_SYS_ACCESS,(uintptr_t)key,sizeof(*key),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)required,sizeof(*required),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)type,sizeof(*type),2,0,0))return invalid;
+ if(key->property_id!=3||memcmp(key->format_id,device_key,sizeof(device_key)))
+  return (int32_t)0xc0000034u;
+ int32_t status=driver_usb_hardware_ids1413(pdo,size,data,required);
+ if(!status)*type=0x2012u; /* DEVPROP_TYPE_STRING_LIST */
+ return status==(int32_t)0xc0000010u?invalid:status;
+}
+
+static int32_t MS driver_get_registry_property1413(wdm1413_device_object *pdo,
+ uint32_t property,uint32_t size,void *data,uint32_t *required){
+ enum {DevicePropertyHardwareID=1};
+ if(property!=DevicePropertyHardwareID)return (int32_t)0xc00000f0u;
+ if(!required||driver_execution_level1413()||
+    sys8(W8_SYS_ACCESS,(uintptr_t)required,sizeof(*required),2,0,0))
+  return (int32_t)0xc000000du;
+ return driver_usb_hardware_ids1413(pdo,size,data,required);
 }
 
 static void driver_events_close1413(void){
@@ -982,6 +1000,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
  if(equal8(name,"IoGetAttachedDeviceReference"))return (void *)driver_get_attached_device1413;
+ if(equal8(name,"IoGetDeviceProperty"))return (void *)driver_get_registry_property1413;
  if(equal8(name,"IoGetDevicePropertyData"))return (void *)driver_get_device_property1413;
  if(equal8(name,"IoRegisterDeviceInterface"))return (void *)driver_register_interface1413;
  if(equal8(name,"IoGetDeviceInterfacePropertyData"))return (void *)driver_get_interface_property1413;
