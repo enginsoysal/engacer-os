@@ -17,6 +17,8 @@ static wdm1413_irp *driver_wmi_request1413;
 static unsigned driver_wmi_completions1413;
 static lock142 driver_device_lock1413;
 static wdm1413_device_object *driver_device1413,*driver_usb_pdo1413;
+static wdm1413_device_object *driver_children1413[8];
+static unsigned driver_child_refs1413[8];
 static unsigned driver_device_refs1413,driver_usb_pdo_refs1413,driver_device_closing1413;
 static uint64_t driver_usb_session1413;
 static unsigned driver_callback1413(const module141 *module,uint64_t address);
@@ -576,15 +578,34 @@ static wdm1413_device_object *MS driver_get_lower_device1413(wdm1413_device_obje
  return lower;
 }
 
+/* The caller holds driver_device_lock1413. Only this driver's live devices are admitted. */
+static unsigned *driver_object_refs1413(const void *object){
+ if(!object)return 0;
+ if(object==driver_device1413)return &driver_device_refs1413;
+ if(object==driver_usb_pdo1413)return &driver_usb_pdo_refs1413;
+ for(unsigned i=0;i<8;i++)
+  if(object==driver_children1413[i])return &driver_child_refs1413[i];
+ return 0;
+}
+
+static intptr_t MS driver_reference_device1413(const void *object){
+ lock_enter142(&driver_device_lock1413);
+ unsigned *refs=driver_object_refs1413(object);
+ unsigned admitted=refs&&*refs<UINT32_MAX&&!driver_device_closing1413;
+ if(admitted)++*refs;
+ lock_leave142(&driver_device_lock1413);
+ if(!admitted)fail8("Invalid private WDM object reference.");
+ return 0; /* The WDM return register is reserved. */
+}
+
 static intptr_t MS driver_dereference_device1413(const void *object){
  lock_enter142(&driver_device_lock1413);
- unsigned *refs=object&&object==driver_device1413?&driver_device_refs1413:
-                object&&object==driver_usb_pdo1413?&driver_usb_pdo_refs1413:0;
+ unsigned *refs=driver_object_refs1413(object);
  unsigned admitted=refs&&*refs;
  if(admitted)--*refs;
  lock_leave142(&driver_device_lock1413);
  if(!admitted)fail8("Unbalanced private WDM device reference.");
- return 0; /* The WDM return register is reserved. */
+ return 0;
 }
 
 static void device_hex1413(uint16_t *text,uint16_t value){
@@ -712,7 +733,6 @@ static int32_t MS driver_version1413(void *data){
 /* Private unnamed WDM devices are owned by the active driver. Naming and
  * exposure of child devices require a PnP instance, outside this allocator. */
 #define DRIVER_DEVICE_TAG1413 0x76654445u
-static wdm1413_device_object *driver_children1413[8];
 static unsigned driver_bus_refresh1413,driver_bus_children1413;
 
 static void MS driver_invalidate_relations1413(wdm1413_device_object *device,unsigned relation){
@@ -809,7 +829,7 @@ static void MS driver_delete_device1413(wdm1413_device_object *device){
  lock_enter142(&driver_device_lock1413);
  unsigned slot=0;
  while(slot<8&&driver_children1413[slot]!=device)++slot;
- if(!device||slot==8||device->attached_device||device->reference_count||!wdf1413.driver)
+ if(!device||slot==8||device->attached_device||device->reference_count||driver_child_refs1413[slot]||!wdf1413.driver)
   fail8("Invalid private WDM device deletion.");
  uintptr_t *link=&wdf1413.driver->device_object;
  for(unsigned i=0;*link!=(uintptr_t)device;i++){
@@ -967,6 +987,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoGetDeviceInterfacePropertyData"))return (void *)driver_get_interface_property1413;
  if(equal8(name,"IoSetDeviceInterfacePropertyData"))return (void *)driver_set_interface_property1413;
  if(equal8(name,"IoGetLowerDeviceObject"))return (void *)driver_get_lower_device1413;
+ if(equal8(name,"ObfReferenceObject"))return (void *)driver_reference_device1413;
  if(equal8(name,"ObfDereferenceObject"))return (void *)driver_dereference_device1413;
  if(equal8(name,"KeEnterCriticalRegion"))return (void *)driver_enter_critical_region1413;
  if(equal8(name,"KeLeaveCriticalRegion"))return (void *)driver_leave_critical_region1413;
@@ -1662,6 +1683,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
   }
   lock_enter142(&driver_device_lock1413);
   unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
+  for(unsigned i=0;i<8;i++)retained|=driver_child_refs1413[i]!=0;
   driver_device1413=driver_usb_pdo1413=0;
   driver_usb_session1413=0;
   lock_leave142(&driver_device_lock1413);
