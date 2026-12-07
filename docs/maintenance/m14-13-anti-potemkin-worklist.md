@@ -1573,3 +1573,31 @@ created WDF device or original USB I/O.
 [Host content mutation](../../evidence/audit/stage13wdfpath/wdf-path-host.json)
 [Original WinUSB retest](../../evidence/audit/stage13wdfpath/winusb-entry.json)
 [Original AddDevice instruction trace](../../evidence/audit/stage13wdfpath/driver-execution.log)
+
+### Owned USB PnP callback lifecycle
+
+Commit 77f9421c adds KMDF slot 55 and runs callbacks across the private USB
+device lifetime. It validates executable callback addresses, resumes the
+kernel-owned USB session before starting, supplies distinct raw and
+translated resource-list handles for the USB function, and unwinds the
+phases that ran. Controller IRQs, MMIO and DMA remain owned by the kernel.
+This implementation covers initial start and final teardown. It does not
+cover planned query-stop, resource rebalance or callback delivery across
+repeated idle transitions.
+
+The exact development image installed and started twice off disk without
+the ISO. An installed x64 driver with an owned USB session tested successful
+start/dispatch/stop, failed hardware preparation, failed D0 entry and a
+malformed callback. It read the actual active USB link state at callbacks.
+The host test detected removal of the ReleaseHardware call.
+
+The original WinUSB trace now returns from slot 55. The next indirect
+call loads slot 71 at guest 0x1100391d8 (image RVA 0x191d8),
+WdfDeviceInitSetFileObjectConfig. The unpopulated slot faults at zero.
+Original device creation, file-object callbacks and USB transfers remain open.
+
+[WDF callback ordering](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/pnp-and-power-management-callback-sequences)
+[Installed QEMU baseline](../../evidence/audit/stage13pnp/qemu-installed.json)
+[Native PnP tests](../../evidence/audit/stage13pnp/pnp-native.json)
+[Host cleanup mutation](../../evidence/audit/stage13pnp/pnp-host.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13pnp/driver-execution.log)
