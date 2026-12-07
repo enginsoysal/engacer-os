@@ -30,7 +30,7 @@ def _greedy(page):
     return bytes(out)
 
 
-def _chained(page, depth=8):
+def _chained(page, depth=8, lazy=False):
     """Bound the candidates per four-byte key within one page."""
     assert len(page) == 4096
     out = bytearray(); matches = {}; anchor = i = 0
@@ -42,15 +42,27 @@ def _chained(page, depth=8):
         key = page[at:at+4]; chain = matches.setdefault(key, [])
         chain.append(at)
         if len(chain) > depth: del chain[0]
-    while i + 4 <= 4096:
-        old = None; end = i + 3
-        for candidate in reversed(matches.get(page[i:i+4], ())):
-            stop = i + 4
-            while stop < 4096 and page[candidate+stop-i] == page[stop]: stop += 1
+    def longest(at):
+        old = None; end = at + 3
+        for candidate in reversed(matches.get(page[at:at+4], ())):
+            stop = at + 4
+            while stop < 4096 and page[candidate+stop-at] == page[stop]: stop += 1
             if stop > end: old, end = candidate, stop
             if end == 4096: break
+        return old, end
+
+    while i + 4 <= 4096:
+        old, end = longest(i)
         remember(i)
-        if old is None: i += 1; continue
+        if old is None:
+            i += 1
+            continue
+        if lazy and end < 4096 and i + 5 <= 4096:
+            # One more literal can expose a longer match and avoid a short record.
+            _, next_end = longest(i+1)
+            if next_end > end+2:
+                i += 1
+                continue
         literals = i-anchor; count = end-i-4
         out.append((min(literals,15)<<4)|min(count,15))
         if literals >= 15: length(literals-15)
@@ -69,8 +81,8 @@ def compress(page, extended_search=False):
     best = chained if len(chained) < len(greedy) else greedy
     if extended_search:
         extended = _chained(page, depth=16)
-        if len(extended) < len(best):
-            best = extended
+        lazy = _chained(page, depth=16, lazy=True)
+        best = min((best, extended, lazy), key=len)
     return best
 
 
