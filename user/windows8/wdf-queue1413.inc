@@ -11,7 +11,7 @@ _Static_assert(sizeof(wdf1413_queue_config)==96,"KMDF queue configuration layout
 typedef struct {
  void *input_buffer,*output_buffer;
  uint32_t input,output;
- uint64_t information,queue,next;
+ uint64_t information,queue,next,input_memory,output_memory;
  unsigned completions,stopping,acknowledged;
  int32_t status;
 } wdf1413_control;
@@ -163,6 +163,35 @@ static int32_t MS wdf_control_output1413(wdf1413_globals *globals,uint64_t reque
  return wdf_control_buffer1413(globals,request,minimum,result,actual,1);
 }
 
+/* The request owns the buffer. Its WDFMEMORY view expires with it. */
+static int32_t wdf_control_memory1413(wdf1413_globals *globals,uint64_t request,
+                                      uint64_t *result,unsigned output){
+ if(!wdf_control_live1413(globals,request)||wdf_control1413->completions||wdf_control1413->next||
+    !interface_access1413(result,sizeof(*result),2))return wdf_invalid1413;
+ *result=0;
+ wdf1413_control *control=wdf_control1413;
+ size_t length=output?control->output:control->input;
+ if(!length)return (int32_t)0xc0000023u;
+ uint64_t *handle=output?&control->output_memory:&control->input_memory;
+ if(!*handle){
+  int32_t status=wdf_object_make1413(globals,0,handle,WDF_OBJECT_MEMORY1413);
+  if(status<0)return status;
+  wdf_object1413 *memory=wdf_object_find1413(*handle);
+  memory->memory.buffer=output?control->output_buffer:control->input_buffer;
+  memory->memory.length=length;
+ }
+ *result=*handle;
+ return 0;
+}
+
+static int32_t MS wdf_control_input_memory1413(wdf1413_globals *globals,uint64_t request,uint64_t *result){
+ return wdf_control_memory1413(globals,request,result,0);
+}
+
+static int32_t MS wdf_control_output_memory1413(wdf1413_globals *globals,uint64_t request,uint64_t *result){
+ return wdf_control_memory1413(globals,request,result,1);
+}
+
 enum { WDF_STOP_SUSPEND1413=1,WDF_STOP_PURGE1413=2 };
 
 static void MS wdf_stop_ack1413(wdf1413_globals *globals,uint64_t request,uint8_t requeue){
@@ -236,6 +265,8 @@ static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,void *transfe
   queue=control.next;
  }
  wdf_control1413=0;
+ if(control.input_memory)wdf_object_retire1413(wdf_object_find1413(control.input_memory));
+ if(control.output_memory)wdf_object_retire1413(wdf_object_find1413(control.output_memory));
  wdf_context_close1413(wdf1413.file.request,&wdf1413.request_context);
  wdf1413.file.request=0;
  if(control.completions!=1||control.status==0x103||control.information>output)

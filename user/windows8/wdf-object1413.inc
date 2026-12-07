@@ -104,7 +104,7 @@ static void wdf_object_finalize1413(wdf_object1413 *object){
  /* Leave the handle and context visible through the destroy callback. */
  object->dead=0;
  wdf_context_close1413(object->handle,&object->context);
- if(object->kind==WDF_OBJECT_MEMORY1413&&object->memory.buffer)
+ if(object->kind==WDF_OBJECT_MEMORY1413&&object->memory.tag)
   driver_pool_free1413(object->memory.buffer,object->memory.tag);
  if(object->kind==WDF_OBJECT_REQUEST1413&&object->request)free8(object->request);
  if(object->string.buffer)free8((void *)(uintptr_t)object->string.buffer);
@@ -144,7 +144,8 @@ static void wdf_object_close_children1413(uint64_t parent){
 
 static void MS wdf_object_delete1413(wdf1413_globals *globals,uint64_t handle){
  wdf_object1413 *object=wdf_object_find1413(handle);
- if(wdf_object_scope1413(globals)&&object&&object->kind!=WDF_OBJECT_LOCAL_TARGET1413)
+ if(wdf_object_scope1413(globals)&&object&&object->kind!=WDF_OBJECT_LOCAL_TARGET1413&&
+    (object->kind!=WDF_OBJECT_MEMORY1413||object->memory.tag))
   wdf_object_retire1413(object);
 }
 
