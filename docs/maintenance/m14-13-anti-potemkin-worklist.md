@@ -1093,3 +1093,19 @@ hash and source commit are in the receipt. This qualifies the source
 integrity gate for that development build.
 
 [Release source integrity controls](../../evidence/audit/stage13wdmlist/source-integrity-controls.json)
+
+### Reconcile the System Monitor diagnostic from audit Round 10
+
+The original diagnostic accepted the wrong contained CPU exception.
+The archived before and after runs preserve that result and the
+repair. On two fresh clones of the exact stage13wdmlist installation,
+the normal diagnostic reported the expected exception vectors and
+passed. The altered Calculator fixture generated exception vector
+13. The kernel contained the app and System Monitor reported
+isolation failure. The harness receipt records successful observation
+of that expected rejection. This test covers the diagnostic paths
+exercised in QEMU.
+
+[Original wrong exception accepted](../../evidence/audit/isolation-diagnostic-mutated-before.json)
+[Current native diagnostic](../../evidence/audit/stage13wdmlist/isolation-diagnostic.json)
+[Current wrong exception rejected](../../evidence/audit/stage13wdmlist/isolation-diagnostic-mutation.json)
