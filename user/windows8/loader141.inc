@@ -580,6 +580,60 @@ static int32_t MS driver_version1413(void *data){
  * exposure of child devices require a PnP instance, outside this allocator. */
 #define DRIVER_DEVICE_TAG1413 0x76654445u
 static wdm1413_device_object *driver_children1413[8];
+static unsigned driver_bus_refresh1413,driver_bus_children1413;
+
+static void MS driver_invalidate_relations1413(wdm1413_device_object *device,unsigned relation){
+ lock_enter142(&driver_device_lock1413);
+ if(relation||!device||device!=driver_usb_pdo1413||driver_device_closing1413)
+  fail8("Unsupported private WDM device relations source.");
+ driver_bus_refresh1413=1;
+ lock_leave142(&driver_device_lock1413);
+}
+
+static void driver_refresh_relations1413(void){
+ if(!driver_bus_refresh1413)return;
+ driver_bus_refresh1413=0;
+ wdm1413_driver_object *driver=wdf1413.driver;
+ uintptr_t dispatch=driver->major_function[27];
+ if(!driver_callback1413(feature_module1413,dispatch)||!driver_device1413)
+  fail8("Private WDM bus has no PnP dispatch.");
+ wdm1413_io_stack stacks[2]={0};
+ stacks[1]=(wdm1413_io_stack){.major_function=27,.minor_function=7,
+                             .device_object=(uintptr_t)driver_device1413};
+ wdm1413_irp request={.type=6,.size=sizeof(request),.stack_count=2,.current_location=2,
+  .current_stack=(uintptr_t)&stacks[1],.io_status.result.status=(int32_t)0xc00000bbu};
+ lock_enter142(&driver_request_lock1413);
+ if(driver_request1413)fail8("Private WDM relation query overlaps another dispatch.");
+ driver_request1413=&request;
+ driver_completed1413=0;
+ lock_leave142(&driver_request_lock1413);
+ int32_t status=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))dispatch)(driver_device1413,&request);
+ lock_enter142(&driver_request_lock1413);
+ unsigned completions=driver_completed1413;
+ driver_request1413=0;
+ lock_leave142(&driver_request_lock1413);
+ if(status||completions!=1||stacks[1].control&1||request.io_status.result.status)
+  fail8("Private WDM bus relations query did not complete successfully.");
+ struct {uint32_t count,padding;uintptr_t objects[8];} *relations=(void *)request.io_status.information;
+ uintptr_t offset=(uintptr_t)relations-DRIVER_POOL_BASE1413;
+ if(offset>=16u*DRIVER_POOL_SLOT1413||offset%DRIVER_POOL_SLOT1413)
+  fail8("Private WDM bus relations buffer is outside its pool.");
+ lock_enter142(&driver_pool_lock1413);
+ unsigned bytes=driver_pool1413[offset/DRIVER_POOL_SLOT1413].bytes;
+ if(bytes<8||relations->count>8||bytes<8+relations->count*sizeof(uintptr_t))
+  fail8("Invalid private WDM bus relations length.");
+ unsigned children=0;
+ for(unsigned i=0;i<relations->count;i++){
+  unsigned slot=0;
+  while(slot<8&&(!driver_children1413[slot]||(uintptr_t)driver_children1413[slot]!=relations->objects[i]))++slot;
+  if(slot==8||(children&(1u<<slot)))fail8("Invalid private WDM bus child.");
+  children|=1u<<slot;
+ }
+ driver_bus_children1413=children;
+ lock_leave142(&driver_pool_lock1413);
+ driver_pool_free1413(relations,0);
+}
+
 
 static int32_t MS driver_create_device1413(wdm1413_driver_object *driver,uint32_t extension,
  const wdm1413_unicode_string *name,uint32_t type,uint32_t characteristics,uint8_t exclusive,
@@ -634,6 +688,7 @@ static void MS driver_delete_device1413(wdm1413_device_object *device){
  }
  *link=device->next_device;
  driver_children1413[slot]=0;
+ driver_bus_children1413&=~(1u<<slot);
  driver_pool_free1413(device,DRIVER_DEVICE_TAG1413);
  lock_leave142(&driver_device_lock1413);
 }
@@ -786,6 +841,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"IoInvalidateDeviceRelations"))return (void *)driver_invalidate_relations1413;
  if(equal8(name,"IoCreateDevice"))return (void *)driver_create_device1413;
  if(equal8(name,"IoDeleteDevice"))return (void *)driver_delete_device1413;
  if(equal8(name,"IoAllocateDriverObjectExtension"))return (void *)driver_extension_allocate1413;
@@ -1429,7 +1485,9 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
     }else if(added>=0){
      status=wdf_dispatch_control1413(code,buffer,transfer,input_length,output_length,written);
     }
+    driver_refresh_relations1413();
     wdf_file_close1413();
+    driver_refresh_relations1413();
     lock_enter142(&driver_device_lock1413);
     driver_device_closing1413=1;
     unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
@@ -1464,6 +1522,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
  lock_leave142(&driver_interfaces_lock1413);
  driver_mdls_close1413();
  memset(driver_children1413,0,sizeof(driver_children1413));
+ driver_bus_refresh1413=driver_bus_children1413=0;
  memset(driver_extensions1413,0,sizeof(driver_extensions1413));
  driver_pool_close1413();
  if(base)pe8_release_impl142(base);
