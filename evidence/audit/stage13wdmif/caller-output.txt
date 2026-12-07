@@ -1,0 +1,42 @@
+Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1844608808
+Running the Windows executable in a protected process.
+
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: DriverUnsupported1413.sys bytes=143360 source-fnv32=2122044986
+Unsupported import: ntoskrnl.exe!_wcsnicmp
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_PENDING_RESULT=07e11890
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_DRAINING_RESULT=07e11890
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_BUFFERED_RESULT=3eb95bc7
+M1413_WDM_DRIVER_CALLBACK_PASS
+M1413_WDM_USB_PROPERTY_PASS
+M1413_WDM_INTERFACE_PROPERTY_PASS

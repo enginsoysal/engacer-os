@@ -735,3 +735,29 @@ resolution and the property store still need implementation.
 [Native USB serial and hotplug report](../../evidence/audit/stage13usbser/usb-serial-hotplug.json)
 [Guest probe output](../../evidence/audit/stage13usbser/caller-output.txt)
 [WDM property regression and WinUSB blocker](../../evidence/audit/stage13usbser/wdm-usb-properties-winusb.json)
+
+### Registered USB interface properties
+
+Commit a4cc0d05 implements registration against the live USB PDO and
+resolves properties against the resulting counted symbolic-link name.
+The registration key is derived from the app installation, the
+observed USB identity and the requested class GUID. The existing app
+registry stores the registration and persistent typed properties.
+A bounded in-memory overlay handles volatile values for the active
+private driver invocation. Updating a property copies the caller's
+data. Reading or modifying a property revalidates the backing session.
+Driver teardown clears live link registrations and volatile values.
+
+The clean stage13wdmif ISO installed and booted twice without media.
+On the installed image the fixture wrote a generated value, re-registered
+and read it after a driver unload, checked volatile overlay and deletion,
+then removed the persistent value. It also checked malformed link refusal,
+output sizing and type. The original WinUSB SHA-256 remained unchanged.
+The first unresolved import moved to `ntoskrnl.exe!_wcsnicmp`, still
+before DriverEntry. Windows device-path open, interface enable/disable
+and physical transfers remain open. The independent reader-only test
+after a disk-only boot is running with observer commit 0f6b1b6a.
+
+[Clean installation and boots](../../evidence/audit/stage13wdmif/compact.json)
+[Native interface-property results and original WinUSB refusal](../../evidence/audit/stage13wdmif/wdm-interface-properties-winusb.json)
+[Guest probe output](../../evidence/audit/stage13wdmif/caller-output.txt)
