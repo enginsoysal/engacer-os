@@ -1,0 +1,10 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+IoCreateDevice
+IoDeleteDevice
+IoInvalidateDeviceRelations
+IoGetLowerDeviceObject
+ObfDereferenceObject
+IofCompleteRequest
+ExAllocatePool2
+DbgPrintEx

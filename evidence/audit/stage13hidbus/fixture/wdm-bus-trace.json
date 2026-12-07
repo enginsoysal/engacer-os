@@ -1,0 +1,13 @@
+{
+  "build_id": "d1e30a10a00ee35d3e84161ab6edc379",
+  "iso_sha256": "5b806a59b1bc0036323fc4ed43dda4b88fdf09a92d807c56981ebb86e1d716b3",
+  "source_commit": "16ed38bd7f17d1b42865828d1796b24dcc9a4601",
+  "caller_sha256": "c54ee7e56ebd99913ddf94a1d50ed3fc6861404ac7f7f8ccc424123937653b38",
+  "fixture_sha256": "2051eeab92f3f01f83f70348ad6f47ddddcc98cbcd6aa2a22d9ad7614ab1d386",
+  "passed": true,
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2819327220\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=3590252678\nWDM_BUS_RELATIONS_CALLBACK\nWDM_BUS_UNLOAD_AFTER_RELATIONS\nWDM_BUS_RELATIONS_PASS\n",
+  "status": null,
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Private WDM BusRelations invalidation, guest callback, validation and unload"
+}
