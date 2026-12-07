@@ -1,0 +1,8 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+KeInitializeEvent
+KeSetEvent
+KeClearEvent
+KeResetEvent
+KeWaitForSingleObject
+IofCompleteRequest
