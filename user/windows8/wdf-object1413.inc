@@ -1,11 +1,12 @@
 /* Private WDF object hierarchy. Collection entries hold references; handles
  * are never reused during a process lifetime even when a slot is reclaimed. */
 enum { WDF_OBJECT_SLOTS1413=16,WDF_COLLECTION_SLOTS1413=32,
-       WDF_OBJECT_PLAIN1413=1,WDF_OBJECT_COLLECTION1413=2 };
+       WDF_OBJECT_PLAIN1413=1,WDF_OBJECT_COLLECTION1413=2,WDF_OBJECT_STRING1413=3 };
 typedef struct {
  uint64_t handle,parent;
  unsigned kind,refs,closing,dead,count,slot;
  wdf1413_context context;
+ wdm1413_unicode_string string;
  uint64_t items[WDF_COLLECTION_SLOTS1413];
 } wdf_object1413;
 static wdf_object1413 *wdf_objects1413[WDF_OBJECT_SLOTS1413];
@@ -79,6 +80,7 @@ static void wdf_object_finalize1413(wdf_object1413 *object){
  /* Leave the handle and context visible through the destroy callback. */
  object->dead=0;
  wdf_context_close1413(object->handle,&object->context);
+ if(object->string.buffer)free8((void *)(uintptr_t)object->string.buffer);
  wdf_objects1413[object->slot]=0;
  free8(object);
 }
@@ -179,4 +181,15 @@ static void MS wdf_collection_remove1413(wdf1413_globals *globals,uint64_t colle
   wdf_collection_drop1413(object,i);
   return;
  }
+}
+
+static uint64_t MS wdf_context_object1413(wdf1413_globals *globals,const void *data){
+ if(!data||!wdf_object_scope1413(globals))return 0;
+ if(data==wdf1413.device_context.data)return wdf1413.device_handle;
+ if(data==wdf1413.request_context.data)return wdf1413.file.request;
+ for(unsigned i=0;i<WDF_OBJECT_SLOTS1413;i++){
+  const wdf_object1413 *object=wdf_objects1413[i];
+  if(object&&object->context.data==data)return object->handle;
+ }
+ return 0;
 }

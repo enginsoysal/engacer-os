@@ -201,6 +201,7 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
 #include "wdf-pnp1413.inc"
 #include "wdf-file1413.inc"
 #include "wdf-registry1413.inc"
+#include "wdf-string1413.inc"
 
 static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [13]=(void *)wdf_collection_create1413,
@@ -225,15 +226,20 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [137]=(void *)wdf_file_name1413,
  [139]=(void *)wdf_file_device1413,
  [202]=(void *)wdf_typed_context1413,
+ [204]=(void *)wdf_context_object1413,
  [207]=(void *)wdf_object_create1413,
  [208]=(void *)wdf_object_delete1413,
  [231]=(void *)wdf_registry_close1413,
+ [237]=(void *)wdf_registry_query_multi1413,
+ [239]=(void *)wdf_registry_query_string1413,
  [240]=(void *)wdf_registry_query_ulong1413,
  [263]=(void *)wdf_complete_open1413,
  [265]=(void *)wdf_complete_open_info1413,
  [277]=(void *)wdf_create_request_file1413,
  [304]=(void *)wdf_resource_count1413,
- [305]=(void *)wdf_resource_descriptor1413
+ [305]=(void *)wdf_resource_descriptor1413,
+ [308]=(void *)wdf_string_create1413,
+ [309]=(void *)wdf_string_get1413
 };
 
 static int32_t MS wdf_bind1413(wdm1413_driver_object *driver,const wdm1413_unicode_string *registry,
