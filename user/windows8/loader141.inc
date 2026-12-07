@@ -886,6 +886,29 @@ static void driver_pool_close1413(void){
   if(driver_pool1413[i].bytes)driver_pool_release1413(i);
 }
 
+enum { DRIVER_IRP_TAG1413=0x33315249u };
+
+static wdm1413_irp *MS driver_irp_allocate1413(int8_t stack_count,uint8_t charge_quota){
+ if(stack_count<=0||stack_count==INT8_MAX||charge_quota>1)return 0;
+ /* All windows runtime pool pages are charged to the current process. */
+ size_t size=sizeof(wdm1413_irp)+(unsigned)stack_count*sizeof(wdm1413_io_stack);
+ wdm1413_irp *request=driver_pool_allocate1413(0x40,size,DRIVER_IRP_TAG1413);
+ if(!request)return 0;
+ memset(request,0,size);
+ request->type=6;
+ request->size=(uint16_t)size;
+ request->stack_count=stack_count;
+ request->current_location=stack_count+1;
+ request->current_stack=(uintptr_t)request+size;
+ uintptr_t list=(uintptr_t)request->reserved_thread_list;
+ request->reserved_thread_list[0]=request->reserved_thread_list[1]=list;
+ return request;
+}
+
+static void MS driver_irp_free1413(wdm1413_irp *request){
+ driver_pool_free1413(request,DRIVER_IRP_TAG1413);
+}
+
 #include "wdm-interface1413.inc"
 #include "version-profile148.h"
 
@@ -1149,6 +1172,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlUnregisterFeatureConfigurationChangeNotification"))return (void *)driver_config_unsubscribe1413;
  if(equal8(name,"RtlNotifyFeatureUsage"))return (void *)driver_feature_notify1413;
  if(equal8(name,"RtlRandomEx"))return (void *)driver_random_ex1413;
+ if(equal8(name,"IoAllocateIrp"))return (void *)driver_irp_allocate1413;
+ if(equal8(name,"IoFreeIrp"))return (void *)driver_irp_free1413;
  if(equal8(name,"IoAllocateMdl"))return (void *)driver_mdl_allocate1413;
  if(equal8(name,"IoBuildPartialMdl"))return (void *)driver_mdl_partial1413;
  if(equal8(name,"IoFreeMdl"))return (void *)driver_mdl_free1413;
