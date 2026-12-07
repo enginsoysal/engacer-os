@@ -1,0 +1,16 @@
+{
+  "scope": "Production snapshot and query code compiled against a controlled registry boundary",
+  "seed": 684371,
+  "feature_id": 1152771504,
+  "fixture_sha256": "4bb9dad73f271dac068800fc425c07129884879b4cf6b2d2191de110868cc615",
+  "checks": [
+    "empty store returns not-found and leaves configuration intact",
+    "valid runtime entry returns exact id, flags and payload",
+    "boot store separate",
+    "invalid type and null stamp refused",
+    "same snapshot retains stamp",
+    "duplicate values and invalid flags refused without publishing",
+    "changed payload increments stamp",
+    "deleted value increments stamp and returns not-found"
+  ]
+}

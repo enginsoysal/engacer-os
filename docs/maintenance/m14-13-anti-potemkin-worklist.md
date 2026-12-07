@@ -1126,3 +1126,25 @@ verify the associated feature state and notification semantics before
 counting native driver behavior. Untouched driver startup and useful
 device transfer are separate acceptance observations. The wider audit
 coverage table remains open, including other observers and platforms.
+
+### App-private feature configuration snapshots
+
+Commit 5a99b40d reads the owning app's HKCU Boot and Runtime binary
+values at passive WDM dispatch boundaries. The snapshot stamp advances
+only when the validated configuration changes. Missing entries return
+STATUS_NOT_FOUND with the current stamp and preserve the output
+configuration. Two independent scopes are kept for Boot and Runtime.
+
+Installed QEMU tests on exact build 79cb074b04c25773ceb76464825dc143
+added, updated and removed a seeded Runtime setting through the real
+app-private registry. The driver read the exact payloads, observed
+stable stamps for unchanged values and rejected malformed data.
+The fresh ISO installed and started twice from disk. The unmodified
+winusb.sys image still stops before DriverEntry. Its first unresolved
+import advanced to ntoskrnl.exe!IoWMIRegistrationControl. This test
+establishes private feature reads and stamp behavior. Original USB
+data transfer remains pending.
+
+[Windows read-only comparison](../../evidence/audit/stage13featureconfig/windows-reference-feature-query.json)
+[Native configuration changes](../../evidence/audit/stage13featureconfig/feature-config-native.json)
+[Original WinUSB retest](../../evidence/audit/stage13featureconfig/feature-config-winusb-after.json)
