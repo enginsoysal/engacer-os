@@ -1080,3 +1080,16 @@ changed only bytes delivered to the observer.
 
 [Original corruption evidence](../../evidence/audit/offline-volume-corruption-optimized.json)
 [Current disk reader controls](../../evidence/audit/stage13wdmlist/offline-volume-controls.json)
+
+### Reconcile the release source gate from audit Round 146
+
+The historical publisher helper accepted a forged loader hash under
+optimization. Helper repair a56fff7f checks both the Git blob and the
+working file explicitly. On the exact stage13wdmlist checkout, it
+authenticated all 929 recorded inputs at optimization level 2. A
+forged manifest digest, an empty manifest, a missing Git blob and an
+injected divergent working-file digest all failed. The exact manifest
+hash and source commit are in the receipt. This qualifies the source
+integrity gate for that development build.
+
+[Release source integrity controls](../../evidence/audit/stage13wdmlist/source-integrity-controls.json)
