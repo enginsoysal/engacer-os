@@ -82,6 +82,15 @@ depends on the APIs and setup actions the package uses.
 
 ## Resume a verified SumatraPDF operation
 
+The dedicated recovery entry applies to the original SumatraPDF 3.6.1
+x64 installer. Its SHA-256 is
+`1eee71cccd2ea6e94d5bcea54ee2f759844da3e1a0ee2f6045035b1d17b94381`.
+Engacer OS checks that exact installer, its expected payload inventory
+and its shortcuts. Other builds must be assessed separately through
+the ordinary installer review. This recovery scope does not qualify
+the PDF reader's features.
+
+
 If **Finish installation** appears in an interrupted SumatraPDF entry, the
 installer has already passed Engacer OS's checks. Choose it to recheck the
 files and shortcuts and complete registration for that installation. An entry

@@ -4,6 +4,14 @@ The current native release is [M14.12 revision 3](../releases/m1412-v0.14.12-r3.
 
 Each release binds its own source, media and named native scenarios. General Windows GUI compatibility, arbitrary EXE installers, modern browsers and standalone Windows x86 or Win16/DOS applications remain outside the qualified scope.
 
+Start-up compatibility depends on the executable and its dependencies.
+In the 6f4fc9b1 development audit, original x64 ripgrep and Microsoft
+`fc.exe` both stopped before their entry points at unresolved imports.
+The ripgrep sample required additional Win32 and NT APIs. The
+`fc.exe` sample required `msvcrt.dll!sprintf_s` and also had unresolved
+`ulib.dll` imports. The audit did not supply `ulib.dll` to the guest.
+
+
 ## Independent Windows app environments
 
 The [23 November 2026 contract](windows-app-environments.md) selects one
