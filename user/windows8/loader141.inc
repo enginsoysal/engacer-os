@@ -575,6 +575,7 @@ static int32_t MS driver_version1413(void *data){
 #include "wdm-mdl1413.inc"
 #include "wdm-debug1413.inc"
 #include "wdf1413.inc"
+#include "wdm-registry1413.inc"
 
 /* Private unnamed WDM devices are owned by the active driver. Naming and
  * exposure of child devices require a PnP instance, outside this allocator. */
@@ -841,6 +842,10 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"ZwOpenKey"))return (void *)wdm_registry_open1413;
+ if(equal8(name,"ZwQueryValueKey"))return (void *)wdm_registry_query1413;
+ if(equal8(name,"ZwSetValueKey"))return (void *)wdm_registry_set1413;
+ if(equal8(name,"ZwClose"))return (void *)wdm_registry_close1413;
  if(equal8(name,"IoInvalidateDeviceRelations"))return (void *)driver_invalidate_relations1413;
  if(equal8(name,"IoCreateDevice"))return (void *)driver_create_device1413;
  if(equal8(name,"IoDeleteDevice"))return (void *)driver_delete_device1413;
@@ -1515,6 +1520,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
  driver_events_close1413();
  driver_etw_close1413();
  driver_config_close1413();
+ wdm_registry_close_all1413();
  driver_feature_close1413();
  lock_enter142(&driver_interfaces_lock1413);
  if(driver_interfaces1413)free8(driver_interfaces1413);
