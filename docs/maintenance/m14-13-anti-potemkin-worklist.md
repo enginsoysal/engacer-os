@@ -875,3 +875,31 @@ The original driver still has no observed USB data transfer.
 [Native provider and original WinUSB comparison](../../evidence/audit/stage13wdmfeat/feature-provider-winusb.json)
 [Guest usage output](../../evidence/audit/stage13wdmfeat/caller-output.txt)
 [Retired provider refusal](../../evidence/audit/stage13wdmfeat/stale-provider.json)
+
+### Private feature notifications
+
+The local Windows kernel implementation and the original WinUSB call
+site show an eight-byte notification with a 32-bit feature ID and two
+16-bit reporting fields. The Windows routine copies the notification
+before returning and reports a capacity error if its queue is full.
+Commit f89a730e implements a bounded local FIFO and emits the complete
+tuples to the driver diagnostic stream on teardown. The local queue
+has no Windows system-wide subscription or WNF target delivery.
+
+A temporary host DLL compiled the exact queue function with substituted
+runtime calls. It accepted 64 seeded, randomly generated notifications
+in order, rejected an overflow and a null pointer, and verified the
+previous records after both refusals. The clean stage13wdmnote ISO
+installed and booted twice without media. The guest emitted all 36
+notifications in the expected order, including distinct IDs, kinds
+and options after changing its caller buffer. The fixture also
+required refusal of a null report and reran the separate provider
+callback checks with zero retained app pages.
+
+The original WinUSB SHA-256 matched the earlier comparisons. The
+first unresolved import is now `ntoskrnl.exe!RtlRandomEx`, still before
+DriverEntry. This test remains a startup diagnostic.
+
+[Host queue controls](../../evidence/audit/stage13wdmnote/feature-notification-host.json)
+[Clean installation and boots](../../evidence/audit/stage13wdmnote/compact.json)
+[Native notification and WinUSB observations](../../evidence/audit/stage13wdmnote/feature-notification-winusb.json)
