@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "build_id": "f7a68df7509a8af6636860f5b36cfca2",
+  "iso_sha256": "937afda9f733b5121f7e7ccaaa13b2a68581f57937725fd5e17d4a11198fabaf",
+  "transport": "BOT",
+  "in_flight_transfer_disconnected": true,
+  "released_dma_pages": 7,
+  "replacement_probed": true,
+  "backing_unchanged": true,
+  "backing_sha256": "3b4782155a6b2776c92bdb91e1098efaeea5f723ff3b1741844883409be3a05c",
+  "replacement_backing_sha256": "77f999779fed27cb66d1182306db71d448ed99dc769c90f6a5fcc24e6201d5f0",
+  "replacement_file_sha256": "de5640a1ed65321f6ebf80f50b195887b2c3d4995060819d679cb31a5d52904a",
+  "destination_absent_before_import": true,
+  "disk_only_reboots_after_import": 1,
+  "previous_device_file_sha256": "9ec60cc10792ac83f15c090984ebb78f74c620565a5ab2e57cd1a7cbeb419736",
+  "random_payload_bytes": 3072,
+  "source_disk_sha256": "706966408e3bca293e2412578bd34ff8099127005baf276879b8311f2871c2bc",
+  "host_observed_disconnect_ms": 156.0
+}

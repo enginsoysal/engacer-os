@@ -1011,10 +1011,14 @@ gates rejected them at every level and retained the positive paths.
 
 The archived positive BOT and UAS runs used independently generated
 replacement bytes, and later runs verified retention across disk-only
-restart. A fresh BOT rerun against the exact stage13wdmlist development
-image is running. This work concerns the native xHCI storage path and
-its acceptance gates. It does not qualify use of WinUSB.
+restart. The fresh BOT rerun against the exact stage13wdmlist ISO
+passed under Python optimization. It detached a device with an active
+transfer, reclaimed seven DMA pages, and verified all 3,072 independently
+generated replacement bytes before and after a disk-only boot. Both
+backing-image hashes remained unchanged. This work concerns the native
+xHCI storage path and its acceptance gates. It does not qualify WinUSB.
 
 [USB observer controls](../../evidence/audit/usb-detach-observer-reconciliation.json)
 [Archived BOT result](../../evidence/audit/usb-bot-independent-replacement.json)
 [Archived UAS result](../../evidence/audit/usb-uas-independent-replacement.json)
+[Fresh BOT replacement and restart](../../evidence/audit/stage13wdmlist/usb-bot-readback.json)
