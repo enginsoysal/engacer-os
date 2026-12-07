@@ -1,0 +1,12 @@
+{
+  "build_id": "a810e90a23d184c771c5bdb86373dcef",
+  "iso_sha256": "f666ee3dcd04655d6f44dfbc629a733c00d62e620839af8d5748a50284299cae",
+  "source_commit": "ff4b0d5dbaef4b95bde0fb143b4a9dc57907348e",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "ae6df9e34f49d7f27648c3bdc8871c8495b68e79e06366ad14cf6e0c9fc958a6",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=611504282\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Native one-shot timer DPC, cancellation, rearming, context and dispatch level"
+}
