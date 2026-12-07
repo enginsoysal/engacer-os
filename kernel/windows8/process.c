@@ -79,7 +79,7 @@ typedef struct {
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
  uint64_t usb_interface_device1413;
- uint32_t usb_interface_session1413,usb_idle_timeout1413;
+ uint32_t usb_interface_session1413,usb_idle_timeout1413,usb_drips_flags1413;
  uint64_t usb_idle_deadline1413;
  uint32_t mdl_pin_serial1413;
  struct {uint64_t address,bytes;uint32_t token;} mdl_pins1413[16];
@@ -873,6 +873,27 @@ static unsigned usb_idle_timers1413(uint64_t now){
  return needed;
 }
 
+static int64_t usb_drips_call1413(private_space142 *space,uint64_t operation,uint64_t mask,uint64_t clear){
+ if((mask&~UINT64_C(63))||clear>1||
+    (operation==W8_USB_INTERFACE_DIRECTED_SUSPEND1413&&(mask||clear)))return -87;
+ if(mask&~(uint64_t)W8_USB_DRIPS_SKIP_DEVICE1413)return -50;
+ usb_interface1413 snapshot;
+ uint64_t device=space->usb_interface_device1413;
+ if(!(device&USB_VENDOR_TOKEN1413)||!usb_session_device1413(device,&snapshot))return -6;
+ unsigned state=0,index=(unsigned)(device&127)-1;
+ unsigned status=usb_vendor_link1413(index,snapshot.generation,W8_USB_INTERFACE_LINK_STATE1413,&state);
+ if(status)return usb_bulk_status1413(status);
+ if(operation==W8_USB_INTERFACE_DRIPS_FLAGS1413){
+  if(clear)space->usb_drips_flags1413&=~(unsigned)mask;
+  else space->usb_drips_flags1413|=(unsigned)mask;
+  return 0;
+ }
+ if(space->usb_drips_flags1413&W8_USB_DRIPS_SKIP_DEVICE1413)return -50;
+ status=usb_vendor_link1413(index,snapshot.generation,W8_USB_INTERFACE_SUSPEND1413,&state);
+ if(!status)space->usb_idle_deadline1413=0;
+ return usb_bulk_status1413(status);
+}
+
 static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t output,
                                      uint64_t length){
  private_space142 *space=spaces142[active_space142];
@@ -880,6 +901,8 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  uint64_t session=((uint64_t)input8.process_id<<32)|space->usb_interface_session1413;
  switch(operation){
  case W8_USB_INTERFACE_LIST_VENDOR1413:return usb_vendor_list1413(token,output,length);
+ case W8_USB_INTERFACE_DRIPS_FLAGS1413:case W8_USB_INTERFACE_DIRECTED_SUSPEND1413:
+  return session==token?usb_drips_call1413(space,operation,output,length):-6;
  case W8_USB_INTERFACE_IDLE_TIMEOUT1413:
   return session==token?usb_idle_configure1413(space,output,length):-6;
  case W8_USB_INTERFACE_LINK_STATE1413:case W8_USB_INTERFACE_SUSPEND1413:case W8_USB_INTERFACE_RESUME1413:{
@@ -903,6 +926,7 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
   if(space->usb_interface_session1413==UINT32_MAX)return -8;
   space->usb_idle_timeout1413=0;
   space->usb_idle_deadline1413=0;
+  space->usb_drips_flags1413=0;
   space->usb_interface_device1413=token;
   ++space->usb_interface_session1413;
   return (int64_t)(session+1);
@@ -917,6 +941,7 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
   if(token!=session||!space->usb_interface_device1413)return -6;
   space->usb_idle_timeout1413=0;
   space->usb_idle_deadline1413=0;
+  space->usb_drips_flags1413=0;
   space->usb_interface_device1413=0;
   return 0;
  case W8_USB_INTERFACE_CURRENT1413:

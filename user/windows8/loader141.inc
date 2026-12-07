@@ -560,6 +560,30 @@ static int64_t MS driver_performance_counter1413(int64_t *frequency){
  if(counter<0)fail8("Invalid driver performance counter output.");
  return counter;
 }
+static int32_t driver_drips_flags1413(const wdm1413_device_object *pdo,uint32_t flags,unsigned clear){
+ const int32_t invalid=(int32_t)0xc000000du;
+ if(driver_execution_level1413()||(flags&~63u))return invalid;
+ lock_enter142(&driver_device_lock1413);
+ uint64_t session=pdo&&pdo==driver_usb_pdo1413&&!driver_device_closing1413?driver_usb_session1413:0;
+ lock_leave142(&driver_device_lock1413);
+ if(!session)return invalid;
+ int64_t status=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_DRIPS_FLAGS1413,session,flags,clear,0);
+ switch(status){
+ case 0:return 0;
+ case -5:return (int32_t)0xc0000022u;
+ case -6:return (int32_t)0xc000009du;
+ case -50:return (int32_t)0xc00000bbu;
+ default:return invalid;
+ }
+}
+
+static int32_t MS driver_drips_set1413(const wdm1413_device_object *pdo,uint32_t flags){
+ return driver_drips_flags1413(pdo,flags,0);
+}
+static int32_t MS driver_drips_clear1413(const wdm1413_device_object *pdo,uint32_t flags){
+ return driver_drips_flags1413(pdo,flags,1);
+}
+
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(!case8(dll,"wdfldr.sys")){
   if((name&&equal8(name,"WdfVersionBind"))||ordinal==6)return (void *)wdf_bind1413;
@@ -584,6 +608,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlRegisterFeatureUsageProvider"))return (void *)driver_feature_register1413;
  if(equal8(name,"RtlUnregisterFeatureUsageProvider"))return (void *)driver_feature_unregister1413;
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
+ if(equal8(name,"PoDirectedDripsSetDeviceFlags"))return (void *)driver_drips_set1413;
+ if(equal8(name,"PoDirectedDripsClearDeviceFlags"))return (void *)driver_drips_clear1413;
  if(equal8(name,"RtlGetVersion"))return (void *)driver_version1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlQueryFeatureConfigurationChangeStamp"))return (void *)driver_config_stamp_query1413;
