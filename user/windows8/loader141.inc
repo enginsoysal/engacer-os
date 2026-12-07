@@ -340,6 +340,15 @@ static int MS driver_wcsnicmp1413(const uint16_t *left,const uint16_t *right,siz
  return 0;
 }
 
+static uint32_t MS driver_random_ex1413(uint32_t *seed){
+ if(!seed||sys8(W8_SYS_ACCESS,(uintptr_t)seed,sizeof(*seed),3,0,0))
+  fail8("Invalid private RtlRandomEx seed buffer.");
+ /* Legacy seed recurrence, with a 64-bit intermediate for all ULONG seeds. */
+ uint32_t next=(uint32_t)(((uint64_t)*seed*0x7fffffedu+0x7fffffc3u)%0x7fffffffu);
+ *seed=next;
+ return next;
+}
+
 static wdm1413_device_object *MS driver_get_attached_device1413(wdm1413_device_object *object){
  lock_enter142(&driver_device_lock1413);
  unsigned admitted=object&&(object==driver_device1413||object==driver_usb_pdo1413)&&!driver_device_closing1413&&
@@ -498,6 +507,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlNotifyFeatureUsage"))return (void *)driver_feature_notify1413;
+ if(equal8(name,"RtlRandomEx"))return (void *)driver_random_ex1413;
  if(equal8(name,"_wcsnicmp"))return (void *)driver_wcsnicmp1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;

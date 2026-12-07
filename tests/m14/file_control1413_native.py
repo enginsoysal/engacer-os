@@ -29,6 +29,7 @@ parser.add_argument("--invalid-spin-release", action="store_true", help="Deliber
 parser.add_argument("--feature-provider", action="store_true", help="Check WDM feature provider callback and usage reporting")
 parser.add_argument("--stale-feature-provider", action="store_true", help="Arm a provider after unregistering it")
 parser.add_argument("--feature-notifications", action="store_true", help="Check typed driver feature notifications")
+parser.add_argument("--random-ex", action="store_true", help="Verify the WDM seeded random-number export")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
@@ -71,6 +72,8 @@ if args.stale_feature_provider and not args.feature_provider:
     parser.error("--stale-feature-provider requires --feature-provider")
 if args.feature_notifications and not args.driver:
     parser.error("--feature-notifications requires --driver")
+if args.random_ex and not args.driver:
+    parser.error("--random-ex requires --driver")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -215,6 +218,8 @@ def build_driver(out, unsupported=False):
                     "RtlArmFeatureUsageProviderFlushNotification\nRtlRecordFeatureUsage\n")
     if args.feature_notifications:
         exports += "RtlNotifyFeatureUsage\n"
+    if args.random_ex:
+        exports += "RtlRandomEx\n"
     if args.device_references:
         exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\n"
     if args.usb_properties:
@@ -243,6 +248,8 @@ def build_driver(out, unsupported=False):
         defines.append("-DSTALE_FEATURE_PROVIDER_FIXTURE1413")
     if args.feature_notifications:
         defines.append("-DFEATURE_NOTIFICATION_FIXTURE1413")
+    if args.random_ex:
+        defines.append("-DRANDOM_EX_FIXTURE1413")
     if args.device_references:
         defines.append("-DDEVICE_REFERENCE_FIXTURE1413")
     if args.usb_properties:
@@ -489,6 +496,8 @@ def main():
         retained, caller_output = test("wdm-driver", "M1413_WDM_DRIVER_CALLBACK_PASS")
         if args.wcsnicmp:
             report["kernel_wcsnicmp_fixture_completed"] = True
+        if args.random_ex:
+            report["private_random_ex_fixture_completed"] = True
         if args.spin_locks:
             report["private_spin_lock_fixture_completed"] = True
         if args.feature_provider:

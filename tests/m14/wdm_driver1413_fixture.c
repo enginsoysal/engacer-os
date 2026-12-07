@@ -458,6 +458,18 @@ static unsigned interface_properties(wdm1413_device_object *device,unsigned oper
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
+#ifdef RANDOM_EX_FIXTURE1413
+__declspec(dllimport) uint32_t RtlRandomEx(uint32_t *);
+static unsigned check_random_ex(void){
+    uint32_t zero=0,large=0xffffffffu,seed=0x10203040u;
+    if(RtlRandomEx(&zero)!=0x7fffffc3u||zero!=0x7fffffc3u||
+       RtlRandomEx(&large)!=0x7fffffb1u||large!=0x7fffffb1u||
+       RtlRandomEx(&seed)!=0x5dbc9b41u||seed!=0x5dbc9b41u)return 0;
+    uint32_t second=RtlRandomEx(&seed);
+    return second==seed&&second!=0x5dbc9b41u&&second<0x7fffffffu;
+}
+#endif
+
 #ifdef FEATURE_PROVIDER_FIXTURE1413
 typedef struct {uintptr_t begin,end;void *context;uint32_t flags,reserved;} provider_data;
 typedef struct {uint32_t feature;uint16_t kind,count;} usage_entry;
@@ -566,6 +578,9 @@ static unsigned check_wcsnicmp(void){
 #endif
 
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
+#ifdef RANDOM_EX_FIXTURE1413
+    if(!check_random_ex())return (int32_t)0xc000003eu;
+#endif
 #ifdef FEATURE_NOTIFICATION_FIXTURE1413
     if(!check_feature_notifications())return (int32_t)0xc000003eu;
 #endif
