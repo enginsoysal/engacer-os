@@ -4,16 +4,16 @@ enum { WDF_OBJECT_SLOTS1413=16,WDF_COLLECTION_SLOTS1413=32,
        WDF_OBJECT_PLAIN1413=1,WDF_OBJECT_COLLECTION1413=2 };
 typedef struct {
  uint64_t handle,parent;
- unsigned kind,refs,closing,dead,count;
+ unsigned kind,refs,closing,dead,count,slot;
  wdf1413_context context;
  uint64_t items[WDF_COLLECTION_SLOTS1413];
 } wdf_object1413;
-static wdf_object1413 wdf_objects1413[WDF_OBJECT_SLOTS1413];
+static wdf_object1413 *wdf_objects1413[WDF_OBJECT_SLOTS1413];
 
 static wdf_object1413 *wdf_object_find1413(uint64_t handle){
  if(!handle)return 0;
  for(unsigned i=0;i<WDF_OBJECT_SLOTS1413;i++)
-  if(wdf_objects1413[i].handle==handle)return wdf_objects1413+i;
+  if(wdf_objects1413[i]&&wdf_objects1413[i]->handle==handle)return wdf_objects1413[i];
  return 0;
 }
 
@@ -42,11 +42,14 @@ static int32_t wdf_object_make1413(wdf1413_globals *globals,
  int32_t status=wdf_parse_attributes1413(attributes,&spec);
  if(status<0)return status;
  for(unsigned i=0;i<WDF_OBJECT_SLOTS1413;i++){
-  wdf_object1413 *object=wdf_objects1413+i;
-  if(object->handle)continue;
+  if(wdf_objects1413[i])continue;
   if(wdf_serial1413==UINT64_MAX)break;
+  wdf_object1413 *object=calloc8(1,sizeof(*object));
+  if(!object)return (int32_t)0xc000009au;
   status=wdf_context_open1413(&object->context,&spec);
-  if(status<0)return status;
+  if(status<0){free8(object);return status;}
+  object->slot=i;
+  wdf_objects1413[i]=object;
   object->handle=++wdf_serial1413;
   object->parent=parent;
   object->kind=kind;
@@ -76,7 +79,8 @@ static void wdf_object_finalize1413(wdf_object1413 *object){
  /* Leave the handle and context visible through the destroy callback. */
  object->dead=0;
  wdf_context_close1413(object->handle,&object->context);
- memset(object,0,sizeof(*object));
+ wdf_objects1413[object->slot]=0;
+ free8(object);
 }
 
 static void wdf_collection_drop1413(wdf_object1413 *object,unsigned index){
@@ -97,7 +101,7 @@ static void wdf_object_retire1413(wdf_object1413 *object){
   ((void(MS*)(uint64_t))cleanup)(object->handle);
  }
  for(unsigned i=0;i<WDF_OBJECT_SLOTS1413;i++)
-  if(wdf_objects1413[i].parent==object->handle)wdf_object_retire1413(wdf_objects1413+i);
+  if(wdf_objects1413[i]&&wdf_objects1413[i]->parent==object->handle)wdf_object_retire1413(wdf_objects1413[i]);
  while(object->count)wdf_collection_drop1413(object,object->count-1);
  object->dead=1;
  wdf_object_finalize1413(object);
@@ -106,7 +110,7 @@ static void wdf_object_retire1413(wdf_object1413 *object){
 static void wdf_object_close_children1413(uint64_t parent){
  if(!parent)return;
  for(unsigned i=0;i<WDF_OBJECT_SLOTS1413;i++)
-  if(wdf_objects1413[i].parent==parent)wdf_object_retire1413(wdf_objects1413+i);
+  if(wdf_objects1413[i]&&wdf_objects1413[i]->parent==parent)wdf_object_retire1413(wdf_objects1413[i]);
 }
 
 static void MS wdf_object_delete1413(wdf1413_globals *globals,uint64_t handle){
@@ -121,7 +125,7 @@ static wdf_object1413 *wdf_collection_live1413(wdf1413_globals *globals,uint64_t
 }
 
 static unsigned wdf_collection_reaches1413(const wdf_object1413 *object,uint64_t target,unsigned *seen){
- unsigned bit=1u<<(object-wdf_objects1413);
+ unsigned bit=1u<<object->slot;
  if(*seen&bit)return 0;
  *seen|=bit;
  if(object->handle==target)return 1;
