@@ -1,0 +1,12 @@
+{
+  "build_id": "a6a88124d6d4fdb6cd2b91432ead1726",
+  "iso_sha256": "8516848cfbbe190c7c76b16df6eaaf6a1d3109077a69668a56a2483abcb404f9",
+  "source_commit": "ff1ce74ce9a505892754bbdf3ffb21d93b78593e",
+  "caller_sha256": "fb85400a1ceef5384ae64af4edf1d440c447163046f642e99518b018c1def2c2",
+  "fixture_sha256": "82651b0f21cfad6eb6c666eb90bc0ceefef5a53054812d14cd84204f1e125495",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=569727423\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=468104846\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM requestor session matches Win32 and unknown IRP is rejected"
+}
