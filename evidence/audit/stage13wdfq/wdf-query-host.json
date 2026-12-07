@@ -1,0 +1,9 @@
+{
+  "scope": "Production WDF query, provisional object release and failure callback with host adapters",
+  "normal": 0,
+  "mutation_result": 6,
+  "normal_sha256": "756a361940dd0f55103d979deec1ed0c8cb830a9ebdce27c6259a0f6fd454836",
+  "mutation_sha256": "c5e2ff230430b8d6c66d70f64bb30599a9f4c5ab41f6e176f0d075f90c6d8ba1",
+  "mutation": "Leave provisional driver handle live after cleanup",
+  "source_commit": "fdf2deced67751eaa7921a39b01e6edbbe7842b5"
+}

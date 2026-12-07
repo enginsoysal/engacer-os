@@ -1,0 +1,10 @@
+{
+  "build_id": "2c23e749fc4c51c18d16969d97459803",
+  "iso_sha256": "4c87aa09d683af937a0163a2df99821c791535ca39f609f8b54d23019886bb07",
+  "source_commit": "fdf2deced67751eaa7921a39b01e6edbbe7842b5",
+  "seed": 762119,
+  "caller_sha256": "1dbe5f20d45fd3e8bf4e8990b6552e5a62d3b0594e536fdf0dcd17355feba211",
+  "driver_sha256": "2caf757f3be7d471e4b735b10bdcc55734cc3a0f44064b7fa720f903fe13b5ef",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2079836864\nRunning the Windows executable in a protected process.\n\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=1067205383\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=1067205383\nM1413_WDF_ENTRY_FAILURE_PASS\n",
+  "scope": "Native x64 WDF query rejection, scoped entry failure rollback, unbind, and two independent initialization failures"
+}

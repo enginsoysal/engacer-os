@@ -1456,3 +1456,29 @@ resolver. It still stopped before DriverEntry and performed no USB I/O.
 [Native recorder test](../../evidence/audit/stage13wpp/wpp-native.json)
 [Host and mutation test](../../evidence/audit/stage13wpp/wpp-host.json)
 [Original WinUSB retest](../../evidence/audit/stage13wpp/original-winusb.json)
+
+### WDF loader driver-entry failure interface
+
+Commit fdf2dece exposes the 24-byte driver-entry failure interface selected
+by the Windows loader GUID. Its framework callback releases the owning
+binding's provisional driver object. The loader rejects unrecognized GUIDs,
+malformed interface headers, foreign globals and stale bindings.
+
+The exact ISO installed and started twice from disk without the ISO. A
+native x64 WDM fixture created a provisional WDF driver object, checked that
+ordinary unbind rejected it while live, then called the queried failure
+callback and successfully unbound. The caller observed the deliberate
+initialization failure twice with its I/O buffer preserved. A host test
+failed when the provisional handle release was removed.
+
+The original WinUSB now stops at WDFLDR.SYS!WdfVersionUnbindClass before
+DriverEntry. The reference image's class descriptor interval contains only
+padding and requests no live class binding. This import result supplies no
+evidence of original-driver initialization or USB I/O.
+
+[Windows reference provenance](../../evidence/audit/stage13wdfq/wdf-query-reference.json)
+[Installed QEMU baseline](../../evidence/audit/stage13wdfq/qemu-installed.json)
+[Native failure and unbind](../../evidence/audit/stage13wdfq/wdf-query-native.json)
+[Host cleanup mutation](../../evidence/audit/stage13wdfq/wdf-query-host.json)
+[Original WinUSB retest](../../evidence/audit/stage13wdfq/original-winusb.json)
+[Fixture source](../../evidence/audit/stage13wdfq/repro/)
