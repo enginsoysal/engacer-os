@@ -24,6 +24,8 @@ parser.add_argument("--usb-properties", action="store_true", help="Query the har
 parser.add_argument("--interface-properties", action="store_true", help="Exercise registered interface property storage")
 parser.add_argument("--interface-reboot", action="store_true", help="Read a saved interface property after a disk-only boot")
 parser.add_argument("--wcsnicmp", action="store_true", help="Exercise the kernel CRT comparison export")
+parser.add_argument("--spin-locks", action="store_true", help="Exercise private dispatch-level spin locks")
+parser.add_argument("--invalid-spin-release", action="store_true", help="Deliberately restore a wrong spin-lock level")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
@@ -56,6 +58,10 @@ if args.interface_reboot and not args.interface_properties:
     parser.error("--interface-reboot requires --interface-properties")
 if args.wcsnicmp and not args.driver:
     parser.error("--wcsnicmp requires --driver")
+if args.spin_locks and not args.driver:
+    parser.error("--spin-locks requires --driver")
+if args.invalid_spin_release and not args.spin_locks:
+    parser.error("--invalid-spin-release requires --spin-locks")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -193,6 +199,8 @@ def build_driver(out, unsupported=False):
         exports += "KeEnterCriticalRegion\nKeLeaveCriticalRegion\nKeAreApcsDisabled\n"
     if args.wcsnicmp:
         exports += "_wcsnicmp\n"
+    if args.spin_locks:
+        exports += "KeInitializeSpinLock\nKeAcquireSpinLockRaiseToDpc\nKeReleaseSpinLock\nKeGetCurrentIrql\n"
     if args.device_references:
         exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\n"
     if args.usb_properties:
@@ -211,6 +219,10 @@ def build_driver(out, unsupported=False):
         defines.append("-DCRITICAL_REGION_FIXTURE1413")
     if args.wcsnicmp:
         defines.append("-DWCSNICMP_FIXTURE1413")
+    if args.spin_locks:
+        defines.append("-DSPIN_LOCK_FIXTURE1413")
+    if args.invalid_spin_release:
+        defines.append("-DSPIN_BAD_RELEASE_FIXTURE1413")
     if args.device_references:
         defines.append("-DDEVICE_REFERENCE_FIXTURE1413")
     if args.usb_properties:
@@ -457,6 +469,8 @@ def main():
         retained, caller_output = test("wdm-driver", "M1413_WDM_DRIVER_CALLBACK_PASS")
         if args.wcsnicmp:
             report["kernel_wcsnicmp_fixture_completed"] = True
+        if args.spin_locks:
+            report["private_spin_lock_fixture_completed"] = True
         if args.usb_properties:
             if "M1413_WDM_USB_PROPERTY_PASS" not in caller_output.splitlines():
                 raise AssertionError(caller_output)

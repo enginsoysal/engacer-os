@@ -452,6 +452,41 @@ static unsigned interface_properties(wdm1413_device_object *device,unsigned oper
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
+#ifdef SPIN_LOCK_FIXTURE1413
+#include <engine/windows8.h>
+__declspec(dllimport) void KeInitializeSpinLock(uint64_t *);
+__declspec(dllimport) uint8_t KeAcquireSpinLockRaiseToDpc(uint64_t *);
+__declspec(dllimport) void KeReleaseSpinLock(uint64_t *,uint8_t);
+__declspec(dllimport) uint8_t KeGetCurrentIrql(void);
+static int64_t spin_call(uint64_t call,uint64_t a,uint64_t b,uint64_t c){
+    register uint64_t fourth __asm__("r10") = 0;
+    register uint64_t fifth __asm__("r8") = 0;
+    __asm__ volatile("int $0x80" : "+a"(call)
+                     : "D"(a),"S"(b),"d"(c),"r"(fourth),"r"(fifth) : "memory","rcx","r11");
+    return (int64_t)call;
+}
+
+static unsigned check_spin_locks(void){
+    static uint64_t first,second;
+    KeInitializeSpinLock(&first);
+    KeInitializeSpinLock(&second);
+    unsigned valid=KeGetCurrentIrql()==0&&!first&&!second;
+    uint8_t a=KeAcquireSpinLockRaiseToDpc(&first);
+    uint8_t b=KeAcquireSpinLockRaiseToDpc(&second);
+    valid=valid&&!a&&b==2&&KeGetCurrentIrql()==2&&first&&second&&
+       spin_call(W8_SYS_SLEEP,1,0,0)==-87&&
+       spin_call(W8_SYS_WDM_SPIN1413,W8_SPIN_ACQUIRE1413,(uintptr_t)&first,0)==-87&&
+       spin_call(W8_SYS_WDM_SPIN1413,W8_SPIN_RELEASE1413,(uintptr_t)&first,a)==-87;
+#ifdef SPIN_BAD_RELEASE_FIXTURE1413
+    KeReleaseSpinLock(&second,0);
+#endif
+    KeReleaseSpinLock(&second,b);
+    valid=valid&&KeGetCurrentIrql()==2&&first&&!second;
+    KeReleaseSpinLock(&first,a);
+    return valid&&KeGetCurrentIrql()==0&&!first&&!second;
+}
+#endif
+
 #ifdef WCSNICMP_FIXTURE1413
 __declspec(dllimport) int _wcsnicmp(const uint16_t *,const uint16_t *,size_t);
 static unsigned check_wcsnicmp(void){
@@ -468,6 +503,9 @@ static unsigned check_wcsnicmp(void){
 #endif
 
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
+#ifdef SPIN_LOCK_FIXTURE1413
+    if(!check_spin_locks())return (int32_t)0xc000003eu;
+#endif
 #ifdef WCSNICMP_FIXTURE1413
     if(!check_wcsnicmp())return (int32_t)0xc000003eu;
 #endif

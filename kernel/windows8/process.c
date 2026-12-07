@@ -37,6 +37,7 @@ typedef struct {char path[256];uint64_t position,size;unsigned live,write,object
 #define THREAD_APCS1411 16u
 #ifdef ENGINE_M14
 #define KERNEL_APCS1413 4u
+#define DRIVER_SPIN_DEPTH1413 8u
 typedef struct {
  w8_kernel_apc_fn1413 callback;
  uintptr_t context;
@@ -59,6 +60,8 @@ typedef struct {
 #ifdef ENGINE_M14
  kernel_apc1413 kernel_apcs[KERNEL_APCS1413];
  unsigned kernel_apc_count;
+ unsigned driver_spin_count1413,driver_spin_ticks1413;
+ uint64_t driver_spins1413[DRIVER_SPIN_DEPTH1413];
 #endif
  uint64_t exception_stack,exception_packets[4],wait_handles[32];unsigned wait_count,wait_all,stack_guarantee;
 } thread142;
@@ -233,6 +236,7 @@ int w8_queue_kernel_apc1413(uint32_t process_id,uint64_t thread_id,
 }
 
 static unsigned kernel_apc_index1413(const thread142 *thread){
+ if(thread->driver_spin_count1413)return thread->kernel_apc_count;
  for(unsigned i=0;i<thread->kernel_apc_count;++i)
   if(!thread->critical_region_depth||thread->kernel_apcs[i].special)return i;
  return thread->kernel_apc_count;
@@ -1017,9 +1021,47 @@ static void cancel_framework_chain1412(void);
 #endif
 /* User APCs remain queued while the scheduler thread is in a critical region. */
 static unsigned user_apc_ready1413(const thread142 *thread){
+#ifdef ENGINE_M14
+ if(thread->driver_spin_count1413)return 0;
+#endif
  return !thread->critical_region_depth&&thread->apc_count;
 }
 #ifdef ENGINE_M14
+/* The private Windows scheduler is single-CPU. Requests and timer
+   decisions use the same serialized kernel thread state. */
+static int64_t driver_spin_call1413(uint64_t operation,uint64_t address,uint64_t saved){
+ thread142 *thread=threads142+current142;
+ unsigned count=thread->driver_spin_count1413;
+ if(operation==W8_SPIN_LEVEL1413)return address||saved?-87:count?2:0;
+ if(!address||(address&7u))return -87;
+ if(!user_range8(address,sizeof(uint64_t)))return -998;
+ uint64_t *page=pte8(address,0);
+ if(!page||(*page&7u)!=7u)return -998;
+ uint64_t value=0;
+ if(operation==W8_SPIN_INITIALIZE1413){
+  if(saved||count)return -87;
+  return user8(address,&value,sizeof(value),1)?-998:0;
+ }
+ if(user8(address,&value,sizeof(value),0))return -998;
+ uint64_t owner=thread_token142(current142);
+ if(operation==W8_SPIN_ACQUIRE1413){
+  if(saved||value||count==DRIVER_SPIN_DEPTH1413)return -87;
+  if(user8(address,&owner,sizeof(owner),1))return -998;
+  thread->driver_spins1413[count]=address;
+  thread->driver_spin_count1413=count+1;
+  if(!count)thread->driver_spin_ticks1413=0;
+  return count?2:0;
+ }
+ if(operation!=W8_SPIN_RELEASE1413||!count||thread->driver_spins1413[count-1]!=address||
+    value!=owner||saved!=(count==1?0u:2u))return -87;
+ value=0;
+ if(user8(address,&value,sizeof(value),1))return -998;
+ thread->driver_spins1413[count-1]=0;
+ thread->driver_spin_count1413=count-1;
+ if(count==1)dispatch_kernel_apcs1413(thread);
+ return 0;
+}
+
 static int64_t critical_region1413(thread142 *thread,unsigned leave){
  if(leave){
   if(!thread->critical_region_depth)return -87;
@@ -1630,11 +1672,14 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  if(!app_context_current1410(spaces142[active_space142]))return -5;
+ if(threads142[current142].driver_spin_count1413&&f->rax!=W8_SYS_WDM_SPIN1413&&
+    f->rax!=W8_SYS_EXIT&&f->rax!=W8_SYS_OUTPUT)return -87;
 #endif
  uint64_t a=f->rdi,b=f->rsi,c=f->rdx,d=f->r10,e=f->r8;char path[256];
  switch(f->rax){
  case W8_SYS_UI144:return ui_syscall144(a,b,c,d,e,f);
 #ifdef ENGINE_M14
+ case W8_SYS_WDM_SPIN1413:return d||e?-87:driver_spin_call1413(a,b,c);
  case W8_SYS_MAPPING146:return e?-87:mapping_call146(a,b,c,d);
  case W8_SYS_PIPE147:return e?-87:pipe_call147(a,b,c,d,f);
  case W8_SYS_ALIAS147:return alias_set147(a,b,c,d,e);
@@ -2162,6 +2207,21 @@ static int64_t dispatch8(trap_frame*f){
 #endif
 trap_frame *w8_trap(trap_frame*f){
  if(!w8_active)return f;
+#ifdef ENGINE_M14
+ thread142 *spin_thread=threads142+current142;
+ if(spin_thread->driver_spin_count1413){
+  if(f->vector==32){
+   out8(0x20,0x20);
+   if(++spin_thread->driver_spin_ticks1413<=4)return f;
+   serial_text("M1413_PRIVATE_DRIVER_SPIN_TIMEOUT\n");
+   finish8(1460);
+  }
+  if(f->vector<32){
+   serial_text("M1413_PRIVATE_DRIVER_SPIN_CPU_FAULT\n");
+   finish8(998);
+  }
+ }
+#endif
  if(f->vector==14){uint64_t address;__asm__ volatile("movq %%cr2,%0":"=r"(address));
   if(!(f->error&1)&&user_range8(address,1)&&!commit141(address,(f->error&2)!=0,(f->error&16)!=0))return f;
   thread142 *thread=threads142+current142;

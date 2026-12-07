@@ -306,7 +306,28 @@ static void MS driver_leave_critical_region1413(void){
 }
 
 static uint8_t MS driver_apcs_disabled1413(void){
- return sys8(W8_SYS_PROCESSES148,2,W8_PROCESS_CRITICAL_REGION1413,0,0,0)==1;
+ return sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0)==2||
+        sys8(W8_SYS_PROCESSES148,2,W8_PROCESS_CRITICAL_REGION1413,0,0,0)==1;
+}
+
+static void MS driver_spin_initialize1413(uint64_t *lock){
+ if(sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_INITIALIZE1413,(uintptr_t)lock,0,0,0))
+  fail8("Invalid private WDM spin lock initialization.");
+}
+
+static uint8_t MS driver_spin_acquire1413(uint64_t *lock){
+ int64_t previous=(int64_t)sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_ACQUIRE1413,(uintptr_t)lock,0,0,0);
+ if(previous<0)fail8("Invalid private WDM spin lock acquisition.");
+ return (uint8_t)previous;
+}
+
+static void MS driver_spin_release1413(uint64_t *lock,uint8_t previous){
+ if(sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_RELEASE1413,(uintptr_t)lock,previous,0,0))
+  fail8("Invalid private WDM spin lock release.");
+}
+
+static uint8_t MS driver_execution_level1413(void){
+ return (uint8_t)sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0);
 }
 
 static int MS driver_wcsnicmp1413(const uint16_t *left,const uint16_t *right,size_t count){
@@ -467,6 +488,10 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
   return 0;
  }
  if(case8(dll,"ntoskrnl.exe"))return 0;
+ if(equal8(name,"KeInitializeSpinLock"))return (void *)driver_spin_initialize1413;
+ if(equal8(name,"KeAcquireSpinLockRaiseToDpc"))return (void *)driver_spin_acquire1413;
+ if(equal8(name,"KeReleaseSpinLock"))return (void *)driver_spin_release1413;
+ if(equal8(name,"KeGetCurrentIrql"))return (void *)driver_execution_level1413;
  if(equal8(name,"_wcsnicmp"))return (void *)driver_wcsnicmp1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
