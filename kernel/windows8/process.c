@@ -58,6 +58,9 @@ typedef struct {
  unsigned apc_head,apc_count,alertable;
  unsigned message_wait_mask,critical_region_depth;
 #ifdef ENGINE_M14
+ unsigned driver_fast_mutex_depth1413;
+#endif
+#ifdef ENGINE_M14
  kernel_apc1413 kernel_apcs[KERNEL_APCS1413];
  unsigned kernel_apc_count;
  unsigned driver_spin_count1413,driver_spin_ticks1413;
@@ -240,7 +243,7 @@ int w8_queue_kernel_apc1413(uint32_t process_id,uint64_t thread_id,
 }
 
 static unsigned kernel_apc_index1413(const thread142 *thread){
- if(thread->driver_spin_count1413)return thread->kernel_apc_count;
+ if(thread->driver_spin_count1413||thread->driver_fast_mutex_depth1413)return thread->kernel_apc_count;
  for(unsigned i=0;i<thread->kernel_apc_count;++i)
   if(!thread->critical_region_depth||thread->kernel_apcs[i].special)return i;
  return thread->kernel_apc_count;
@@ -1231,7 +1234,7 @@ static void cancel_framework_chain1412(void);
 /* User APCs remain queued while the scheduler thread is in a critical region. */
 static unsigned user_apc_ready1413(const thread142 *thread){
 #ifdef ENGINE_M14
- if(thread->driver_spin_count1413)return 0;
+ if(thread->driver_spin_count1413||thread->driver_fast_mutex_depth1413)return 0;
 #endif
  return !thread->critical_region_depth&&thread->apc_count;
 }
@@ -1241,7 +1244,19 @@ static unsigned user_apc_ready1413(const thread142 *thread){
 static int64_t driver_spin_call1413(uint64_t operation,uint64_t address,uint64_t saved){
  thread142 *thread=threads142+current142;
  unsigned count=thread->driver_spin_count1413;
- if(operation==W8_SPIN_LEVEL1413)return address||saved?-87:count?2:0;
+ unsigned base_level=thread->driver_fast_mutex_depth1413?1:0;
+ if(operation==W8_SPIN_LEVEL1413)return address||saved?-87:count?2:base_level;
+ if(operation==W8_FAST_MUTEX_ENTER1413||operation==W8_FAST_MUTEX_LEAVE1413){
+  if(address||saved||count)return -87;
+  if(operation==W8_FAST_MUTEX_ENTER1413){
+   if(thread->driver_fast_mutex_depth1413==UINT32_MAX)return -1816;
+   ++thread->driver_fast_mutex_depth1413;
+  }else{
+   if(!thread->driver_fast_mutex_depth1413)return -87;
+   if(!--thread->driver_fast_mutex_depth1413)dispatch_kernel_apcs1413(thread);
+  }
+  return 0;
+ }
  if(!address||(address&7u))return -87;
  if(!user_range8(address,sizeof(uint64_t)))return -998;
  uint64_t *page=pte8(address,0);
@@ -1259,10 +1274,10 @@ static int64_t driver_spin_call1413(uint64_t operation,uint64_t address,uint64_t
   thread->driver_spins1413[count]=address;
   thread->driver_spin_count1413=count+1;
   if(!count)thread->driver_spin_ticks1413=0;
-  return count?2:0;
+  return count?2:base_level;
  }
  if(operation!=W8_SPIN_RELEASE1413||!count||thread->driver_spins1413[count-1]!=address||
-    value!=owner||saved!=(count==1?0u:2u))return -87;
+    value!=owner||saved!=(count==1?base_level:2u))return -87;
  value=0;
  if(user8(address,&value,sizeof(value),1))return -998;
  thread->driver_spins1413[count-1]=0;

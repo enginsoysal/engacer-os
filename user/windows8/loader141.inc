@@ -162,6 +162,18 @@ static void MS driver_fast_mutex_release1413(wdm1413_fast_mutex_state *lock){
     !wdm1413_fast_mutex_release(lock,thread))
   fail8("Private driver fast mutex released without ownership.");
 }
+static void MS driver_fast_mutex_acquire_safe1413(wdm1413_fast_mutex_state *lock){
+ if(sys8(W8_SYS_WDM_SPIN1413,W8_FAST_MUTEX_ENTER1413,0,0,0,0))
+  fail8("Private fast mutex cannot raise the thread execution level.");
+ driver_fast_mutex_acquire1413(lock);
+}
+
+static void MS driver_fast_mutex_release_safe1413(wdm1413_fast_mutex_state *lock){
+ driver_fast_mutex_release1413(lock);
+ if(sys8(W8_SYS_WDM_SPIN1413,W8_FAST_MUTEX_LEAVE1413,0,0,0,0))
+  fail8("Private fast mutex cannot restore the thread execution level.");
+}
+
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal);
 static void *MS driver_routine_address1413(const wdm1413_unicode_string *source){
  if(!source||sys8(W8_SYS_ACCESS,(uintptr_t)source,sizeof(*source),1,0,0))return 0;
@@ -315,7 +327,7 @@ static void MS driver_leave_critical_region1413(void){
 }
 
 static uint8_t MS driver_apcs_disabled1413(void){
- return sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0)==2||
+ return sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0)!=0||
         sys8(W8_SYS_PROCESSES148,2,W8_PROCESS_CRITICAL_REGION1413,0,0,0)==1;
 }
 
@@ -663,6 +675,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"ExAcquireFastMutex"))return (void *)driver_fast_mutex_acquire_safe1413;
+ if(equal8(name,"ExReleaseFastMutex"))return (void *)driver_fast_mutex_release_safe1413;
  if(equal8(name,"ExAcquireFastMutexUnsafe"))return (void *)driver_fast_mutex_acquire1413;
  if(equal8(name,"ExReleaseFastMutexUnsafe"))return (void *)driver_fast_mutex_release1413;
  if(equal8(name,"MmGetSystemRoutineAddress"))return (void *)driver_routine_address1413;
