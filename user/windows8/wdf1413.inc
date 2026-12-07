@@ -77,7 +77,7 @@ static struct {
  wdf1413_globals globals;
  uint64_t driver_handle,init_handle,device_handle,thread;
  uintptr_t add,unload;
- unsigned adding,idle_configured;
+ unsigned adding,idle_timeout,idle_holds;
  wdf1413_pnp_callbacks pnp;
  int32_t pnp_error;
  unsigned prepared,in_d0,managed;
@@ -182,6 +182,15 @@ typedef struct {
 } wdf1413_idle_settings;
 _Static_assert(sizeof(wdf1413_idle_settings)==36,"KMDF 1.15 idle settings layout");
 
+static int32_t wdf_idle_set_native1413(unsigned timeout){
+ int64_t error=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_IDLE_TIMEOUT1413,
+                            driver_usb_session1413,timeout,0,0);
+ if(error==-50)return wdf_unsupported1413;
+ if(error==-6)return (int32_t)0xc000009du;
+ if(error==-5)return (int32_t)0xc0000022u;
+ return error?(int32_t)0xc0000185u:0;
+}
+
 static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
                                     const wdf1413_idle_settings *settings){
  if(driver_execution_level1413()||!wdf_physical_device1413(globals,device)||
@@ -191,15 +200,45 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
  if(settings->caps!=1||settings->dx_state!=4||settings->user_control!=1||
     settings->enabled>1||settings->system_wake!=0||settings->timeout_type!=0||
     settings->exclude_cold!=1||(!settings->timeout&&settings->enabled))return wdf_unsupported1413;
- uint64_t timeout=settings->enabled?settings->timeout:0;
- int64_t error=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_IDLE_TIMEOUT1413,
-                            driver_usb_session1413,timeout,0,0);
- if(error==-50)return wdf_unsupported1413;
- if(error==-6)return (int32_t)0xc000009du;
- if(error==-5)return (int32_t)0xc0000022u;
- if(error)return (int32_t)0xc0000185u;
- wdf1413.idle_configured=!!timeout;
+ unsigned timeout=settings->enabled?settings->timeout:0;
+ int32_t status=wdf_idle_set_native1413(wdf1413.idle_holds?0:timeout);
+ if(status>=0)wdf1413.idle_timeout=timeout;
+ return status;
+}
+
+static int32_t MS wdf_stop_idle1413(wdf1413_globals *globals,uint64_t device,uint8_t wait){
+ if(driver_execution_level1413()||wait>1||!wdf_physical_device1413(globals,device)||
+    __atomic_load_n(&wdf1413.thread,__ATOMIC_ACQUIRE)!=tid142())return wdf_invalid1413;
+ if(wdf1413.idle_holds==UINT32_MAX)return (int32_t)0xc000009au;
+ if(sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0)!=driver_usb_session1413)
+  return (int32_t)0xc000009du;
+ if(!wdf1413.idle_holds){
+  int32_t status=wdf_idle_set_native1413(0);
+  if(status<0)return status;
+ }
+ ++wdf1413.idle_holds;
  return 0;
+}
+
+static void MS wdf_resume_idle1413(wdf1413_globals *globals,uint64_t device){
+ if(driver_execution_level1413()||!wdf_physical_device1413(globals,device)||
+    __atomic_load_n(&wdf1413.thread,__ATOMIC_ACQUIRE)!=tid142()||!wdf1413.idle_holds)return;
+ if(!--wdf1413.idle_holds&&wdf1413.idle_timeout){
+  int32_t status=wdf_idle_set_native1413(wdf1413.idle_timeout);
+  if(status<0&&status!=(int32_t)0xc000009du)fail8("Private WDF idle timeout restore failed.");
+ }
+}
+
+static int32_t MS wdf_stop_idle_actual1413(wdf1413_globals *globals,uint64_t device,uint8_t wait,
+ const void *tag,int32_t line,const char *file){
+ (void)tag;(void)line;(void)file;
+ return wdf_stop_idle1413(globals,device,wait);
+}
+
+static void MS wdf_resume_idle_actual1413(wdf1413_globals *globals,uint64_t device,
+ const void *tag,int32_t line,const char *file){
+ (void)tag;(void)line;(void)file;
+ wdf_resume_idle1413(globals,device);
 }
 
 #include "wdf-object1413.inc"
@@ -232,6 +271,8 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [71]=(void *)wdf_set_file_config1413,
  [72]=(void *)wdf_set_request_attributes1413,
  [75]=(void *)wdf_device_create1413,
+ [88]=(void *)wdf_stop_idle1413,
+ [89]=(void *)wdf_resume_idle1413,
  [92]=(void *)wdf_default_queue1413,
  [116]=(void *)wdf_driver_create1413,
  [118]=(void *)wdf_wdm_driver1413,
@@ -285,7 +326,9 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [381]=(void *)wdf_work_parent1413,
  [382]=(void *)wdf_work_flush1413,
  [386]=(void *)wdf_usb_setting_count1413,
- [421]=(void *)wdf_usb_create_configured1413
+ [421]=(void *)wdf_usb_create_configured1413,
+ [438]=(void *)wdf_stop_idle_actual1413,
+ [439]=(void *)wdf_resume_idle_actual1413
 };
 
 static int32_t MS wdf_bind1413(wdm1413_driver_object *driver,const wdm1413_unicode_string *registry,
@@ -348,10 +391,8 @@ static int32_t wdf_add_device1413(void){
 
 static void wdf_release_objects1413(void){
  wdf1413.objects_closing=1;
- if(wdf1413.idle_configured){
-  sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_IDLE_TIMEOUT1413,driver_usb_session1413,0,0,0);
-  wdf1413.idle_configured=0;
- }
+ if(wdf1413.idle_timeout||wdf1413.idle_holds)(void)wdf_idle_set_native1413(0);
+ wdf1413.idle_timeout=wdf1413.idle_holds=0;
  wdf_object_close_children1413(wdf1413.driver_handle);
  wdf_registry_close_all1413();
  wdf1413.driver_handle=0;
