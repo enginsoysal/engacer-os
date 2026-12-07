@@ -1,0 +1,21 @@
+{
+  "build_id": "8afdad20860e1000e3e8c65682246571",
+  "iso_sha256": "b5c9cebe8348c872e7818f811d01c561da21f636f6b5081626e0c5efb442ec0e",
+  "source_commit": "54d154846cd0c273f39b20f81ffd1c8c45b20ada",
+  "caller_sha256": "a68478d69ee3e07c5f62854f070dc96d7e4a675d5f7e780c5f5f9685a616b802",
+  "original_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "socket_received": "b50be19fc4f8c8d2e641217e7e",
+  "socket_expected": "b50be19fc4f8c8d2e641217e7e",
+  "socket_reply": "0889581360c38517b9",
+  "passed_bulk": false,
+  "passed_cancel": false,
+  "output": " OUTPUT Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=784155634\nRunning the Windows executable in a protected process.\n\nWINUSB_NO_SESSION=c0000022 00\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nUnresolved driver routine: IoGetInitiatorProcess\nUnresolved driver routine: IoIncrementKeepAliveCount\nUnresolved driver routine: IoDecrementKeepAliveCount\nWDM feature usage: 61975673/2=1\nWINUSB_INTERFACE=00000000 00\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nUnresolved driver routine: IoGetInitiatorProcess\nUnresolved driver routine: IoIncrementKeepAliveCount\nUnresolved driver routine: IoDecrementKeepAliveCount\nWDM feature usage: 61975673/2=1\nWDM feature usage: 62506948/2=1\nWINUSB_ENTRY_STATUS=00000000 00\nWINUSB_DESCRIPTOR=00000000 12 12 01 00 02 00 00 00 08 03 04 01 60 00 04 01 02 04 01\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nUnresolved driver routine: IoGetInitiatorProcess\nUnresolved driver routine: IoIncrementKeepAliveCount\nUnresolved driver routine: IoDecrementKeepAliveCount\nWDM feature usage: 61975673/2=1\nWINUSB_BULK_OUT=00000000 0d b5 0b e1 9f c4 f8 c8 d2 e6 41 21 7e 7e\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nUnresolved driver routine: IoGetInitiatorProcess\nUnresolved driver routine: IoIncrementKeepAliveCount\nUnresolved driver routine: IoDecrementKeepAliveCount\nLow-address access violation image offsets:\nUnhandled exception code=3221225477 flags=0 parameters=2\nThe Windows process ended after an unhandled native exception.\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": {
+    "vector": "0x000000000000000e",
+    "rip": "0x0000000000000000",
+    "address": "0x0000000000000000"
+  },
+  "scope": "Original x64 WinUSB bulk I/O and descriptor diagnostic with an owned QEMU USB session"
+}
