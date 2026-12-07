@@ -1,0 +1,12 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+ExAllocatePool2
+ExFreePoolWithTag
+IoAllocateMdl
+IoFreeMdl
+IoBuildPartialMdl
+MmProbeAndLockPages
+MmUnlockPages
+MmMapLockedPagesSpecifyCache
+MmUnmapLockedPages
+IofCompleteRequest
