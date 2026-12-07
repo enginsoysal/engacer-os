@@ -12,6 +12,8 @@ typedef struct {
  void *input_buffer,*output_buffer;
  uint32_t input,output;
  uint64_t information,queue,next,input_memory,output_memory;
+ uint64_t transfer_pipe,transfer_memory;
+ size_t transfer_offset,transfer_length;
  unsigned completions,stopping,acknowledged;
  int32_t status;
 } wdf1413_control;

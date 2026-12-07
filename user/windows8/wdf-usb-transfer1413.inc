@@ -124,3 +124,36 @@ static int32_t MS wdf_usb_pipe_read1413(wdf1413_globals *globals,uint64_t handle
  const wdf1413_send_options *options,const wdf1413_memory_descriptor *memory,uint32_t *done){
  return wdf_usb_pipe_transfer1413(globals,handle,request,options,memory,done,1);
 }
+
+/* Formatting binds a live request to a pipe and memory range; sending is separate. */
+static int32_t wdf_usb_format_pipe1413(wdf1413_globals *globals,uint64_t pipe_handle,
+ uint64_t request,uint64_t memory_handle,const size_t *range,unsigned input){
+ if(!wdf_control_live1413(globals,request)||wdf_control1413->completions||wdf_control1413->next)
+  return wdf_invalid1413;
+ const wdf_object1413 *pipe=wdf_usb_object1413(globals,pipe_handle,WDF_OBJECT_USB_PIPE1413);
+ if(!pipe||!!(pipe->usb.descriptor[2]&128)!=input)return wdf_invalid1413;
+ size_t offset=0,length=0,capacity=0;
+ if(memory_handle&&!wdf_memory_buffer1413(globals,memory_handle,&capacity))return wdf_invalid1413;
+ if(range){
+  if(!interface_access1413(range,2*sizeof(*range),1)||!memory_handle)return wdf_invalid1413;
+  offset=range[0];
+  length=range[1];
+ }
+ if(offset>capacity||length>capacity-offset)return wdf_invalid1413;
+ if(!length)length=capacity-offset;
+ wdf_control1413->transfer_pipe=pipe_handle;
+ wdf_control1413->transfer_memory=memory_handle;
+ wdf_control1413->transfer_offset=offset;
+ wdf_control1413->transfer_length=length;
+ return 0;
+}
+
+static int32_t MS wdf_usb_format_write1413(wdf1413_globals *globals,uint64_t pipe,
+ uint64_t request,uint64_t memory,const size_t *range){
+ return wdf_usb_format_pipe1413(globals,pipe,request,memory,range,0);
+}
+
+static int32_t MS wdf_usb_format_read1413(wdf1413_globals *globals,uint64_t pipe,
+ uint64_t request,uint64_t memory,const size_t *range){
+ return wdf_usb_format_pipe1413(globals,pipe,request,memory,range,1);
+}
