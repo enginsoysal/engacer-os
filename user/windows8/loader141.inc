@@ -367,6 +367,15 @@ static int32_t MS driver_requestor_session1413(const wdm1413_irp *request,uint32
  return 0;
 }
 
+static NORETURN void MS driver_bugcheck1413(uint32_t code,uintptr_t first,uintptr_t second,
+                                          uintptr_t third,uintptr_t fourth){
+ (void)first;(void)second;(void)third;(void)fourth;
+ print8("Private WDM driver bug check code=");
+ number8(code);
+ print8("\n");
+ exit8(0xc0000409u);
+}
+
 static unsigned driver_list_address1413(const wdm1413_list_entry *entry){
  return entry&&!((uintptr_t)entry&7u);
 }
@@ -858,6 +867,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"KeBugCheckEx"))return (void *)driver_bugcheck1413;
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
  if(equal8(name,"ZwOpenKey"))return (void *)wdm_registry_open1413;
