@@ -87,7 +87,7 @@ static struct {
  wdf1413_context device_context,request_context;
  wdf1413_context_spec request_spec;
  int32_t request_error,exclusive_error;
- unsigned exclusive;
+ unsigned exclusive,objects_closing;
  struct {
   uint64_t handle,request,owner;
   wdm1413_unicode_string name;
@@ -292,6 +292,7 @@ static int32_t wdf_add_device1413(void){
 }
 
 static void wdf_release_objects1413(void){
+ wdf1413.objects_closing=1;
  if(wdf1413.idle_configured){
   sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_IDLE_TIMEOUT1413,driver_usb_session1413,0,0,0);
   wdf1413.idle_configured=0;
@@ -301,10 +302,12 @@ static void wdf_release_objects1413(void){
  wdf1413.driver_handle=0;
  wdf1413.device_handle=0;
  wdf1413.globals.driver=0;
+ wdf1413.objects_closing=0;
 }
 
 static void wdf_unload1413(void){
  wdf_pnp_stop1413();
+ wdf1413.objects_closing=1;
  if(wdf1413.device_handle){
   wdf_object_close_children1413(wdf1413.device_handle);
   wdf_context_close1413(wdf1413.device_handle,&wdf1413.device_context);

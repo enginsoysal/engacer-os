@@ -23,7 +23,7 @@ static unsigned wdf_object_scope1413(const wdf1413_globals *globals){
 
 static int32_t wdf_object_make1413(wdf1413_globals *globals,
  const wdf1413_object_attributes *attributes,uint64_t *result,unsigned kind){
- if(!wdf_object_scope1413(globals)||!wdf1413.driver_handle||
+ if(!wdf_object_scope1413(globals)||!wdf1413.driver_handle||wdf1413.objects_closing||
     !interface_access1413(result,sizeof(*result),2))return wdf_invalid1413;
  *result=0;
  uint64_t parent=wdf1413.driver_handle;
@@ -120,13 +120,14 @@ static wdf_object1413 *wdf_collection_live1413(wdf1413_globals *globals,uint64_t
         !object->closing?object:0;
 }
 
-static unsigned wdf_collection_reaches1413(const wdf_object1413 *object,uint64_t target,unsigned seen){
+static unsigned wdf_collection_reaches1413(const wdf_object1413 *object,uint64_t target,unsigned *seen){
  unsigned bit=1u<<(object-wdf_objects1413);
- if(seen&bit)return 0;
+ if(*seen&bit)return 0;
+ *seen|=bit;
  if(object->handle==target)return 1;
  for(unsigned i=0;i<object->count;i++){
   const wdf_object1413 *child=wdf_object_find1413(object->items[i]);
-  if(child&&wdf_collection_reaches1413(child,target,seen|bit))return 1;
+  if(child&&wdf_collection_reaches1413(child,target,seen))return 1;
  }
  return 0;
 }
@@ -134,7 +135,8 @@ static unsigned wdf_collection_reaches1413(const wdf_object1413 *object,uint64_t
 static int32_t MS wdf_collection_add1413(wdf1413_globals *globals,uint64_t collection,uint64_t handle){
  wdf_object1413 *object=wdf_collection_live1413(globals,collection);
  wdf_object1413 *member=wdf_object_find1413(handle);
- if(!object||!member||member->closing||wdf_collection_reaches1413(member,collection,0))
+ unsigned seen=0;
+ if(!object||!member||member->closing||wdf_collection_reaches1413(member,collection,&seen))
   return wdf_invalid1413;
  if(object->count==WDF_COLLECTION_SLOTS1413)return (int32_t)0xc000009au;
  object->items[object->count++]=handle;
