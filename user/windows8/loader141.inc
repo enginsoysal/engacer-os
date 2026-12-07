@@ -1020,6 +1020,10 @@ static void*pe8_symbol_impl142(uint64_t base,const char*name,unsigned ordinal){
  }
  return rva141(m,result,1);
 }
+#ifdef ENGINE_M14
+/* The entire sentinel page is noncanonical on both AMD64 address widths. */
+static const uintptr_t driver_bad_pointer1413=UINT64_C(0x8000000000000000);
+#endif
 static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned delay,unsigned bind){
  if(!address){if(bytes)fail8("The Windows import directory has no address.");return 0;}unsigned stride=delay?32:20,terminated=0,count=0,missing=0;
  rva141(m,address,bytes);
@@ -1032,9 +1036,11 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
    if(bind&&!delay){
     void *fn;
 #ifdef ENGINE_M14
-    if(driver_image1413)
-     fn=driver_import1413(dll,symbol,ordinal);
-    else
+    if(driver_image1413){
+     if(symbol&&!case8(dll,"ntoskrnl.exe")&&equal8(symbol,"MmBadPointer"))
+      fn=(void *)&driver_bad_pointer1413;
+     else fn=driver_import1413(dll,symbol,ordinal);
+    }else
 #endif
      fn=resolve8(dll,symbol,ordinal);
     if(!fn){
