@@ -1932,3 +1932,18 @@ WdfRequestCreate, slot 247. The trace shows the call through offset
 [Installed QEMU baseline](../../evidence/audit/stage13wdfstop/qemu-installed.json)
 [Native queue stop](../../evidence/audit/stage13wdfstop/stop-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfstop/driver-execution.log)
+
+### Driver-created WDF requests
+
+Development commit `588573d3` installed in QEMU and started twice
+without installer media. The installed x64 probe created an untargeted
+request and a pipe-targeted request, checked their independent WDM IRP
+and stack storage, rejected an invalid target and verified deletion.
+
+Original WinUSB passed WdfRequestCreate and then faulted at
+WdfWorkItemCreate, slot 379. The trace shows table offset 0xbd8 at
+guest 0x110028474. No original USB transfer has been verified.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfreq/qemu-installed.json)
+[Native WDF requests](../../evidence/audit/stage13wdfreq/request-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfreq/driver-execution.log)
