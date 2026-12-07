@@ -816,6 +816,7 @@ unsigned usb_vendor_descriptors1413(unsigned index,unsigned generation,w8_usb_de
     device *d=usb_vendor_current1413(index,generation);
     if(!d)return B_ABSENT;
     *descriptors=d->descriptors;
+    descriptors->high_speed=d->speed==3;
     return B_OK;
 }
 

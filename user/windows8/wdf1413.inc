@@ -265,6 +265,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [308]=(void *)wdf_string_create1413,
  [309]=(void *)wdf_string_get1413,
  [322]=(void *)wdf_usb_create1413,
+ [323]=(void *)wdf_usb_information1413,
  [324]=(void *)wdf_usb_device_descriptor1413,
  [325]=(void *)wdf_usb_config_descriptor1413,
  [329]=(void *)wdf_usb_interfaces1413,

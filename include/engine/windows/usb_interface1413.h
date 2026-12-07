@@ -32,9 +32,10 @@ _Static_assert(sizeof(w8_usb_vendor_device1413)==288,"USB vendor list ABI");
 enum { W8_USB_DEVICE_DESCRIPTOR1413=18,W8_USB_CONFIGURATION_MAX1413=256 };
 typedef struct {
  uint16_t configuration_length;
+ uint8_t high_speed,reserved;
  uint8_t device[W8_USB_DEVICE_DESCRIPTOR1413],configuration[W8_USB_CONFIGURATION_MAX1413];
 } w8_usb_descriptors1413;
-_Static_assert(sizeof(w8_usb_descriptors1413)==276,"USB descriptor snapshot ABI");
+_Static_assert(sizeof(w8_usb_descriptors1413)==278,"USB descriptor snapshot ABI");
 
 enum { W8_USB_BULK_MAX1413=1024 };
 typedef struct {

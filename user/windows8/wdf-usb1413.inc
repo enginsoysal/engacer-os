@@ -44,6 +44,28 @@ static int32_t wdf_usb_target_snapshot1413(wdf1413_globals *globals,uint64_t han
  return wdf_usb_snapshot1413(descriptors);
 }
 
+typedef struct {
+ uint32_t size,usbdi_version,usb_version,host_capabilities,traits;
+} wdf1413_usb_information;
+_Static_assert(sizeof(wdf1413_usb_information)==20,"KMDF USB information layout");
+
+static int32_t MS wdf_usb_information1413(wdf1413_globals *globals,uint64_t handle,
+                                          wdf1413_usb_information *information){
+ if(!interface_access1413(information,sizeof(*information),3)||
+    information->size!=sizeof(*information))return wdf_invalid1413;
+ w8_usb_descriptors1413 descriptors;
+ int32_t status=wdf_usb_target_snapshot1413(globals,handle,&descriptors);
+ if(status<0)return status;
+ uint8_t attributes=descriptors.configuration[7];
+ *information=(wdf1413_usb_information){
+  .size=sizeof(*information),
+  .usb_version=descriptors.device[2]|(uint32_t)descriptors.device[3]<<8,
+  .traits=((attributes&0x40)?1u:0u)|((attributes&0x20)?2u:0u)|(descriptors.high_speed?4u:0u)
+ };
+ /* The native broker does not advertise a legacy Windows USBDI bus interface. */
+ return 0;
+}
+
 static void MS wdf_usb_device_descriptor1413(wdf1413_globals *globals,uint64_t handle,uint8_t *output){
  w8_usb_descriptors1413 descriptors;
  if(interface_access1413(output,sizeof(descriptors.device),2)&&
