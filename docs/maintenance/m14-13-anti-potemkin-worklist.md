@@ -1859,3 +1859,26 @@ acceptance remains open.
 [Native interface and pipe handles](../../evidence/audit/stage13wdfpipe/usbpipes-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfpipe/driver-execution.log)
 [Original WinUSB serial diagnostic](../../evidence/audit/stage13wdfpipe/winusb-trace-serial.log)
+
+### Private pool release and original pipe metadata
+
+Development commit `d4b0835b` installed in QEMU and started twice
+without installer media. The installed x64 probe dirtied two pages,
+freed the allocation without an explicit tag, and observed zeros on
+reuse before and after reboot. The host mapping adapter verified the
+unmaps, wrong-tag and double-free rejection. Restoring the mandatory
+tag check failed the positive zero-tag case.
+
+WinUSB completes its default USB configuration and proceeds into
+pipe initialization. It exits with STATUS_NOT_SUPPORTED instead of a
+process fault. The trace shows that it zeroes its pipe-information
+buffer and calls slot 341 at guest 0x110027f97. The development slot
+required a preset Size even though the Microsoft implementation
+writes the fields without reading Size. The earlier fixture had
+preinitialized Size and missed this calling pattern.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfpool/qemu-installed.json)
+[Native pool release and reuse](../../evidence/audit/stage13wdfpool/pool-native.json)
+[Host guard and mutation test](../../evidence/audit/stage13wdfpool/pool-host.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfpool/driver-execution.log)
+[Microsoft WDF pipe information implementation](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/framework/shared/targets/usb/fxusbpipe.cpp#L1771)

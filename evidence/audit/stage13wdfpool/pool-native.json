@@ -1,0 +1,12 @@
+{
+  "build_id": "ca0833c6c04006bfa24cc0052911a19b",
+  "iso_sha256": "9d2ad4c19202ef96a89dbe44f75a78ad1e1696add4c15adc87c20c42bd710a13",
+  "source_commit": "d4b0835bf2039ee8d72b15f8dc999b6ecd13bace",
+  "caller_sha256": "8137ce981e6399e72ff25204f33ccafa4db2586c62223dcab3029632309f90bc",
+  "driver_sha256": "6d1bf2d9f1e6c804baacdf9091d44ebb846f9b3b01f3540d6602ab474d398890",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2109814221\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=773154250\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=773154250\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=773154250\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=773154250\nM1413_WDF_POOL_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2109814221\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=773154250\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=773154250\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=773154250\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=773154250\nM1413_WDF_POOL_PASS\n"
+  },
+  "scope": "Native private driver pool zero-tag and tagged frees, actual unmap and zeroed reuse"
+}
