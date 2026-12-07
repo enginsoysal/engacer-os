@@ -5,9 +5,11 @@ the next. Closure requires the original failure, a repair, a positive check
 and a negative check at the appropriate layer. A host test can establish a
 Python result gate. Device behavior requires a native guest observation.
 
-The rows are the first inventory pass over confirmed findings that directly
-affect M14.13 evidence. The inventory is still open. Its row count is not
-a denominator for the whole repository or for M14.13 completion.
+The nine initial findings below are closed with the recorded positive and
+negative controls. The follow-up sections record the additional confirmed
+findings reviewed for this handoff. The handoff decisions are scoped to
+the builds and paths in the receipts. The broader audit remains open
+across the eight areas listed in its coverage table.
 
 | Order | Confirmed finding | Existing audit rounds | Evidence still to reconcile |
 | --- | --- | --- | --- |
@@ -1109,3 +1111,18 @@ exercised in QEMU.
 [Original wrong exception accepted](../../evidence/audit/isolation-diagnostic-mutated-before.json)
 [Current native diagnostic](../../evidence/audit/stage13wdmlist/isolation-diagnostic.json)
 [Current wrong exception rejected](../../evidence/audit/stage13wdmlist/isolation-diagnostic-mutation.json)
+
+### Scoped handoff disposition
+
+The initial nine findings, the later executable diagnostic and input
+receipt defects, and the supplemental observer reconciliations above
+have recorded controls. The release tooling checks in broader audit
+Rounds 2 and 3 have their own positive and negative results. Keep their
+historical artifact scopes when reviewing the final candidate.
+
+Continue the mandatory acceptance table with the first unresolved
+original WinUSB import, RtlQueryFeatureConfigurationChangeStamp, and
+verify the associated feature state and notification semantics before
+counting native driver behavior. Untouched driver startup and useful
+device transfer are separate acceptance observations. The wider audit
+coverage table remains open, including other observers and platforms.
