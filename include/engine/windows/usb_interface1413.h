@@ -4,7 +4,8 @@
 #include <stdint.h>
 
 enum { W8_USB_INTERFACE_OPEN1413, W8_USB_INTERFACE_QUERY1413, W8_USB_INTERFACE_CLOSE1413,
-       W8_USB_INTERFACE_CURRENT1413, W8_USB_INTERFACE_LIST_VENDOR1413 };
+       W8_USB_INTERFACE_CURRENT1413, W8_USB_INTERFACE_LIST_VENDOR1413,
+       W8_USB_INTERFACE_BULK_PIPES1413, W8_USB_INTERFACE_BULK1413 };
 enum { W8_USB_SERIAL_MAX1413=126 };
 typedef struct {
  uint32_t controller_bdf,port,route;
@@ -21,5 +22,17 @@ typedef struct {
  uint32_t reserved;
 } w8_usb_vendor_device1413;
 _Static_assert(sizeof(w8_usb_vendor_device1413)==288,"USB vendor list ABI");
+
+enum { W8_USB_BULK_MAX1413=1024 };
+typedef struct {
+ uint8_t input,output;
+ uint16_t reserved;
+} w8_usb_bulk_pipes1413;
+typedef struct {
+ uint64_t buffer;
+ uint32_t length,endpoint;
+} w8_usb_bulk_request1413;
+_Static_assert(sizeof(w8_usb_bulk_pipes1413)==4,"USB pipe addresses ABI");
+_Static_assert(sizeof(w8_usb_bulk_request1413)==16,"USB bulk request ABI");
 
 #endif

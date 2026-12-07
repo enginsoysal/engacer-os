@@ -429,6 +429,15 @@ static unsigned commit141(uint64_t va,unsigned write,unsigned execute){
  uint64_t*p=pte8(va,0);if(!p||(*p&1)||!(*p&RESERVED141)||(*p&PAGE_UNCOMMITTED1411)||(write&&!(*p&2))||(execute&&(*p&NX)))return 1;
  uint64_t physical=allocate8();if(!physical)return 1;*p=physical|(*p&(NX|6|WRITE_WATCH1411))|1;++lazy_faults141;account_memory1411(1,0);__asm__ volatile("invlpg (%0)"::"r"(va):"memory");return 0;
 }
+static unsigned user_access142(uint64_t address,uint64_t bytes,uint64_t access){
+ if(!bytes||!user_range8(address,bytes)||!access||(access&~UINT64_C(7)))return 0;
+ for(uint64_t at=address&~UINT64_C(4095);at<address+bytes;at+=4096){
+  const uint64_t *entry=pte8(at,0);
+  if(!entry||!(*entry&(1|RESERVED141))||(*entry&PAGE_UNCOMMITTED1411)||
+     ((access&2)&&!(*entry&2))||((access&4)&&(*entry&NX)))return 0;
+ }
+ return 1;
+}
 static unsigned user8(uint64_t va,void*buffer,unsigned bytes,unsigned to_user){
  if(!user_range8(va,bytes))return 1;uint8_t*b=buffer;
  while(bytes){uint64_t*p=pte8(va,0);if(p&&!(*p&1)&&(*p&RESERVED141)&&commit141(va,to_user,0))return 1;if(!p||!(*p&1)||(to_user&&!(*p&2)))return 1;unsigned n=4096-(unsigned)(va&4095);if(n>bytes)n=bytes;void*physical=(void*)(uintptr_t)((*p&UINT64_C(0x000ffffffffff000))+(va&4095));
@@ -777,6 +786,43 @@ static unsigned usb_vendor_claimed1413(uint64_t token){
  return 0;
 }
 
+static int64_t usb_bulk_status1413(unsigned status){
+ switch(status){
+ case B_OK:return 0;
+ case B_ABSENT:return -6;
+ case B_DENIED:return -87;
+ case B_UNSUPPORTED:return -50;
+ case B_TIMEOUT:return -121;
+ default:return -1117;
+ }
+}
+
+static int64_t usb_bulk_call1413(uint64_t device,uint64_t operation,uint64_t output,uint64_t length){
+ usb_interface1413 snapshot;
+ if(!(device&USB_VENDOR_TOKEN1413)||!usb_session_device1413(device,&snapshot))return -6;
+ unsigned index=(unsigned)(device&127)-1;
+ if(operation==W8_USB_INTERFACE_BULK_PIPES1413){
+  w8_usb_bulk_pipes1413 pipes;
+  if(!output||length!=sizeof(pipes))return -87;
+  unsigned status=usb_vendor_pipes1413(index,snapshot.generation,&pipes);
+  if(status)return usb_bulk_status1413(status);
+  return user8(output,&pipes,sizeof(pipes),1)?-998:0;
+ }
+ w8_usb_bulk_request1413 request;
+ if(!output||length!=sizeof(request))return -87;
+ if(user8(output,&request,sizeof(request),0))return -998;
+ if(!request.buffer||!request.length||request.length>W8_USB_BULK_MAX1413)return -87;
+ unsigned input=!!(request.endpoint&128);
+ if(!user_access142(request.buffer,request.length,input?2:1))return -998;
+ uint8_t buffer[W8_USB_BULK_MAX1413];
+ if(!input&&user8(request.buffer,buffer,request.length,0))return -998;
+ unsigned transferred=0;
+ unsigned status=usb_vendor_bulk1413(index,snapshot.generation,request.endpoint,buffer,request.length,&transferred);
+ if(status)return usb_bulk_status1413(status);
+ if(input&&transferred&&user8(request.buffer,buffer,transferred,1))return -998;
+ return transferred;
+}
+
 static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t output,
                                      uint64_t length){
  private_space142 *space=spaces142[active_space142];
@@ -784,6 +830,9 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  uint64_t session=((uint64_t)input8.process_id<<32)|space->usb_interface_session1413;
  switch(operation){
  case W8_USB_INTERFACE_LIST_VENDOR1413:return usb_vendor_list1413(token,output,length);
+ case W8_USB_INTERFACE_BULK_PIPES1413:case W8_USB_INTERFACE_BULK1413:
+  if(session!=token)return -6;
+  return usb_bulk_call1413(space->usb_interface_device1413,operation,output,length);
  case W8_USB_INTERFACE_OPEN1413:
   if(output||length)return -87;
   if(!usb_session_device1413(token,&snapshot))return -6;
@@ -2212,7 +2261,7 @@ static int64_t dispatch8(trap_frame*f){
   }return user8(a,&snapshot,sizeof(snapshot),1)?-998:0;
  }
  case W8_SYS_THREAD_LIST:{w8_thread_snapshot result[THREADS142];memset(result,0,sizeof(result));unsigned count=0;for(unsigned i=0;i<THREADS142;++i)if(threads142[i].state&&threads142[i].state!=T142_EXITED){result[i]=(w8_thread_snapshot){threads142[i].teb,(uint32_t)thread_token142(i),threads142[i].state};++count;}return user8(a,result,sizeof(result),1)?-1:(int64_t)count;}
- case W8_SYS_ACCESS:{if(!b||!user_range8(a,b)||!c||(c&~7u))return -1;for(uint64_t at=a&~UINT64_C(4095);at<a+b;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141))||(*p&PAGE_UNCOMMITTED1411)||((c&2)&&!(*p&2))||((c&4)&&(*p&NX)))return -1;}return 0;}
+ case W8_SYS_ACCESS:return user_access142(a,b,c)?0:-1;
  case W8_SYS_QUIESCE:for(unsigned i=0;i<THREADS142;++i)if(i!=current142&&threads142[i].state){if(threads142[i].state!=T142_EXITED)threads142[i].exit_time=now8();threads142[i].state=T142_EXITED;threads142[i].code=(unsigned)a;}return 0;
  case W8_SYS_THREAD_CLOSE:{
   int slot=thread_slot142(a);if(slot<0)return -1;

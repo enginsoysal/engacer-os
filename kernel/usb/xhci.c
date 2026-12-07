@@ -201,7 +201,7 @@ usb_keyboard_activity21(changed21);
 static void consume(void){
     for(unsigned bounded=0;bounded<256;++bounded){trb *e=&events[event_index];uint32_t ctrl=e->control;if((ctrl&1)!=event_cycle)break;__asm__ volatile("lfence":::"memory");uint64_t p=e->parameter;unsigned status=e->status,kind=(ctrl>>10)&63,cc=status>>24,slot=ctrl>>24;
         if(kind==33&&p==command_wait){command_done=cc;completion_slot=slot;}
-        if(kind==32){if(uas_abort_wait&&p==uas_abort_wait){uas_abort_done=cc;uas_abort_remaining=status&0xffffff;}else if(uas_status_wait&&p==uas_status_wait){uas_status_done=cc;uas_status_remaining=status&0xffffff;}else if(uas_data_wait&&p==uas_data_wait){uas_data_done=cc;uas_data_remaining=status&0xffffff;}else if(control_data_wait&&p==control_data_wait){control_data_done=cc;}else if(transfer_wait&&p==transfer_wait){transfer_done=cc;transfer_remaining=status&0xffffff;}else for(unsigned i=0;i<device_count;++i){device *d=&devices[i];if(!d->dead&&d->kind!=3&&d->slot==slot&&((ctrl>>16)&31)==d->endpoint){if((cc==1||cc==13)&&(status&0xffffff)<=d->packet){input_complete(d,d->packet-(status&0xffffff));submit_input(d);}else{serial_text("M4_USB_ENDPOINT_ERROR\n");}break;}}}
+        if(kind==32){if(uas_abort_wait&&p==uas_abort_wait){uas_abort_done=cc;uas_abort_remaining=status&0xffffff;}else if(uas_status_wait&&p==uas_status_wait){uas_status_done=cc;uas_status_remaining=status&0xffffff;}else if(uas_data_wait&&p==uas_data_wait){uas_data_done=cc;uas_data_remaining=status&0xffffff;}else if(control_data_wait&&p==control_data_wait){control_data_done=cc;}else if(transfer_wait&&p==transfer_wait){transfer_done=cc;transfer_remaining=status&0xffffff;}else for(unsigned i=0;i<device_count;++i){device *d=&devices[i];if(!d->dead&&(d->kind==1||d->kind==2||d->kind==9)&&d->slot==slot&&((ctrl>>16)&31)==d->endpoint){if((cc==1||cc==13)&&(status&0xffffff)<=d->packet){input_complete(d,d->packet-(status&0xffffff));submit_input(d);}else{serial_text("M4_USB_ENDPOINT_ERROR\n");}break;}}}
         if(kind==34){unsigned n=(unsigned)(p>>24)&255;if(n&&n<=port_count&&n<=32){__atomic_fetch_or(&pending_ports,1u<<(n-1),__ATOMIC_RELEASE);volatile uint32_t *port=op+0x100+(n-1)*4;unsigned state=*port;if(state&(1u<<17))rejected_ports&=~(1u<<(n-1));*port=(state&0x200)|(state&0xfe0000);}}
         if(++event_index==256){event_index=0;event_cycle^=1;}
     }
@@ -232,7 +232,8 @@ static unsigned control(device *d,unsigned type,unsigned request,unsigned value,
 #if defined(ENGINE_M10) && defined(ENGINE_M14)
 /* Recognize the bounded single-interface vendor profile independently of VID/PID.
  * The native controller keeps endpoint zero; no foreign data endpoint is armed here. */
-static unsigned vendor_interface1413(const uint8_t *data,unsigned total,unsigned *interface){
+typedef struct {unsigned number,in,out,in_packet,out_packet,bulk_count;} vendor_interface;
+static unsigned vendor_interface1413(const uint8_t *data,unsigned total,vendor_interface *interface){
     if(data[4]!=1)return 0;
     unsigned seen=0,endpoints=0,expected=0,addresses=0;
     for(unsigned off=9;off<total;){
@@ -242,7 +243,7 @@ static unsigned vendor_interface1413(const uint8_t *data,unsigned total,unsigned
         if(descriptor[1]==4){
             if(seen||len<9||descriptor[3]||descriptor[5]!=0xff)return 0;
             seen=1;
-            *interface=descriptor[2];
+            interface->number=descriptor[2];
             expected=descriptor[4];
         }else if(descriptor[1]==5){
             if(!seen||len<7)return 0;
@@ -251,6 +252,15 @@ static unsigned vendor_interface1413(const uint8_t *data,unsigned total,unsigned
             unsigned bit=1u<<(2*number+(address>>7));
             if(addresses&bit)return 0;
             addresses|=bit;
+            if(type==2){
+                ++interface->bulk_count;
+                unsigned packet=descriptor[4]|((unsigned)descriptor[5]<<8);
+                if(address&128){
+                    interface->in=number;interface->in_packet=packet;
+                }else{
+                    interface->out=number;interface->out_packet=packet;
+                }
+            }
             ++endpoints;
         }
         off+=len;
@@ -277,7 +287,7 @@ static void usb_serial1413(device *d,unsigned index){
 }
 #endif
 static uint32_t *context(uint64_t address,unsigned n){return (uint32_t*)(uintptr_t)(address+(uint64_t)n*context_size);}
-static unsigned mass_configure(device*,unsigned,unsigned,unsigned,unsigned);
+static unsigned bulk_pair_configure(device*,unsigned,unsigned,unsigned,unsigned);
 static unsigned mass_probe(unsigned);
 static unsigned uas_configure(device*,const unsigned*,const unsigned*,const unsigned*);
 static unsigned uas_scsi(device*,const uint8_t*,unsigned,unsigned);
@@ -309,11 +319,17 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
 #if defined(ENGINE_M10) && defined(ENGINE_M14)
     if(data[0]!=9||data[1]!=2||!data[4])return 0;
     d->identity.interface_count=data[4];
-    unsigned vendor_interface=0;
-    if(vendor_interface1413(data,total,&vendor_interface)){
+    vendor_interface vendor={0};
+    if(vendor_interface1413(data,total,&vendor)){
         if(!configuration||!control(d,0,9,configuration,0,0)||
            !control(d,0x80,8,0,0,1)||data[0]!=configuration)return 0;
-        d->identity.interface_number=(uint8_t)vendor_interface;
+        d->identity.interface_number=(uint8_t)vendor.number;
+        /* USB 2.0 bulk packet sizes. Other profiles retain only endpoint zero. */
+        if(vendor.bulk_count==2&&vendor.in&&vendor.out&&(speed==1||speed==3)&&
+           (speed==3?(vendor.in_packet==512&&vendor.out_packet==512):
+            ((vendor.in_packet==8||vendor.in_packet==16||vendor.in_packet==32||vendor.in_packet==64)&&
+             (vendor.out_packet==8||vendor.out_packet==16||vendor.out_packet==32||vendor.out_packet==64)))&&
+           !bulk_pair_configure(d,vendor.in,vendor.out,vendor.in_packet,vendor.out_packet))return 0;
         usb_serial1413(d,serial_index);
         d->kind=USB_VENDOR_INTERFACE1413;
         serial_text("M1413_USB_VENDOR_CONFIGURED vid=");serial_hex(d->identity.vendor);
@@ -339,7 +355,7 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
     d->identity.interface_number=(uint8_t)interface;
 #endif
     if(kind==4){d->kind=3;d->uas=1;if(!control(d,0,9,configuration,0,0)||(alternate&&!control(d,1,11,alternate,interface,0))||!uas_configure(d,uas_address,uas_packet,uas_stream))return 0;serial_text("M45_USB_UAS_ONLINE speed=");serial_hex(d->speed);serial_text(" streams=");serial_hex(d->speed==4);serial_text("\n");return 1;}
-    if(kind==3){if(!endpoint||!out_endpoint||!maxpacket||!out_packet||maxpacket>1024||out_packet>1024||!speed||speed==2||speed>4||(speed==1&&(maxpacket>64||out_packet>64))||(speed==3&&(maxpacket>512||out_packet>512)))return 0;d->kind=3;if(!control(d,0,9,configuration,0,0)||!mass_configure(d,endpoint,out_endpoint,maxpacket,out_packet))return 0;if(index>=device_count)device_count=index+1;return 1;}
+    if(kind==3){if(!endpoint||!out_endpoint||!maxpacket||!out_packet||maxpacket>1024||out_packet>1024||!speed||speed==2||speed>4||(speed==1&&(maxpacket>64||out_packet>64))||(speed==3&&(maxpacket>512||out_packet>512)))return 0;d->kind=3;if(!control(d,0,9,configuration,0,0)||!bulk_pair_configure(d,endpoint,out_endpoint,maxpacket,out_packet))return 0;if(index>=device_count)device_count=index+1;return 1;}
     if((kind!=1&&kind!=2&&kind!=9)||!endpoint||!maxpacket||maxpacket>64||!interval||(speed>=3&&interval>16))return 0;d->kind=kind;d->endpoint=endpoint*2+1;d->packet=maxpacket;d->interval=interval;
     if(!control(d,0,9,configuration,0,0)||((kind==1||kind==2)&&!control(d,0x21,11,0,interface,0)))return 0;
 #ifdef ENGINE_M10
@@ -407,7 +423,7 @@ void usb_hardware_inventory(unsigned bdf){
 #else
 " - read-only transfer verified\n"
 #endif
-:" - storage unavailable\n"):d->kind==USB_VENDOR_INTERFACE1413?" - configured, endpoint zero only\n":" - driver bound\n");if(d->kind==9){console_text("USB rejected hub-port mask: ");console_hex(d->rejected_children);console_text("\n");}}
+:" - storage unavailable\n"):d->kind==USB_VENDOR_INTERFACE1413?(d->endpoint?" - configured, bulk pipes available\n":" - configured, endpoint zero only\n"):" - driver bound\n");if(d->kind==9){console_text("USB rejected hub-port mask: ");console_hex(d->rejected_children);console_text("\n");}}
 }
 unsigned usb_irq(uint64_t *frame){if(active&&bulk_waiting&&frame[15]==32){out8(0x20,0x20);return 1;}if(!active||frame[15]!=145)return 0;++irq_count;consume();*(volatile uint32_t*)(uintptr_t)0xfee000b0=0;return 1;}
 unsigned usb_mouse_pending(void){return __atomic_load_n(&mouse_dirty,__ATOMIC_ACQUIRE);}
@@ -422,7 +438,7 @@ serial_text("M11_POINTER_QUEUE_OVERFLOWS=");serial_hex(mouse_overflows11);serial
 #endif
 unsigned online=0;for(unsigned i=0;i<device_count;++i)online+=devices[i].slot&&!devices[i].dead;console_text("USB devices=");console_hex(online);console_text(" driver pages=");console_hex(dma_pages);console_text(" IRQs=");console_hex(irq_count);console_text("\nUSB keys=");console_hex(key_events);console_text(" mouse events=");console_hex(mouse_events);console_text(" buttons=");console_hex(mouse_buttons);console_text("\n");page_stats memory=pages_stats();console_text("Managed current bytes=");console_hex(memory.current_pages*4096);console_text(" peak bytes=");console_hex(memory.peak_pages*4096);console_text("\n");}
 
-static unsigned mass_configure(device *d,unsigned in,unsigned out,unsigned in_packet,unsigned out_packet){
+static unsigned bulk_pair_configure(device *d,unsigned in,unsigned out,unsigned in_packet,unsigned out_packet){
     d->endpoint=in*2+1;d->out_endpoint=out*2;d->storage_index=STORAGE_MAX;d->data=page();if(!d->data||!ring_init(&d->bulk_out))return 0;
     memset((void*)(uintptr_t)d->input,0,4096);uint32_t *input=context(d->input,0),*slot=context(d->input,1);memcpy(slot,(void*)(uintptr_t)d->output,context_size);unsigned top=d->endpoint>d->out_endpoint?d->endpoint:d->out_endpoint;slot[0]=(slot[0]&~(31u<<27))|(top<<27);input[1]=1|(1u<<d->endpoint)|(1u<<d->out_endpoint);
     for(unsigned i=0;i<2;++i){unsigned endpoint=i?d->out_endpoint:d->endpoint,packet=i?out_packet:in_packet;uint32_t *ep=context(d->input,endpoint+1);ring *r=i?&d->bulk_out:&d->interrupt;ep[1]=(packet<<16)|((i?2u:6u)<<3)|(3u<<1);ep[2]=(uint32_t)(uintptr_t)r->base|1;ep[4]=1024;}
@@ -695,6 +711,41 @@ void usb_mouse_state(unsigned*x,unsigned*y,unsigned*b){
 
 #ifdef ENGINE_M10
 #ifdef ENGINE_M14
+static device *usb_vendor_current1413(unsigned index,unsigned generation){
+    if(index>=device_count)return 0;
+    device *d=devices+index;
+    return d->slot&&!d->dead&&d->kind==USB_VENDOR_INTERFACE1413&&
+           d->generation==generation&&usb_root_present(d)?d:0;
+}
+
+unsigned usb_vendor_pipes1413(unsigned index,unsigned generation,w8_usb_bulk_pipes1413 *pipes){
+    device *d=usb_vendor_current1413(index,generation);
+    if(!d)return B_ABSENT;
+    if(!d->endpoint||!d->out_endpoint)return B_UNSUPPORTED;
+    *pipes=(w8_usb_bulk_pipes1413){.input=(uint8_t)(128+d->endpoint/2),.output=(uint8_t)(d->out_endpoint/2)};
+    return B_OK;
+}
+
+unsigned usb_vendor_bulk1413(unsigned index,unsigned generation,unsigned endpoint,void *buffer,
+                             unsigned length,unsigned *transferred){
+    device *d=usb_vendor_current1413(index,generation);
+    if(!d)return B_ABSENT;
+    unsigned input=!!(endpoint&128);
+    unsigned selected=input?d->endpoint:d->out_endpoint;
+    if(!selected)return B_UNSUPPORTED;
+    if(endpoint!=selected/2+(input?128:0)||!length||length>W8_USB_BULK_MAX1413)return B_DENIED;
+    void *bounce=(void *)(uintptr_t)d->data;
+    if(!input)memcpy(bounce,buffer,length);
+    unsigned status=bulk_endpoint(d,input?&d->interrupt:&d->bulk_out,selected,d->data,length,input,transferred);
+    if(status){
+        /* An unresolved TD can still own the ring and bounce page until Disable Slot. */
+        d->dead=1;
+        return status;
+    }
+    if(input)memcpy(buffer,bounce,*transferred);
+    return B_OK;
+}
+
 unsigned usb_interface_snapshot1413(unsigned index,usb_interface1413 *snapshot){
     if(index>=device_count)return 0;
     const device *d=devices+index;
