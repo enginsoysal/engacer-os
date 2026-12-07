@@ -1046,3 +1046,22 @@ open.
 [Host amplitude and alignment controls](../../evidence/audit/stage13wdmlist/hda-pcm-oracle-controls.json)
 [Native exact PCM](../../evidence/audit/stage13wdmlist/hda-exact-pcm.json)
 [Native no-controller rejection](../../evidence/audit/stage13wdmlist/hda-no-controller.json)
+
+### Reconcile the scheduler observer from audit Rounds 29 and 30
+
+The original result assertion accepted missing success output under
+Python optimization. Extracted controls reproduce that false green
+at both optimization levels. The corrected observer accepts the
+expected output and rejects a missing handoff result, unchanged
+priority order, reversed order and extra dispatch records at all
+three optimization levels.
+
+A fresh disk-only QEMU run from the exact stage13wdmlist installation
+completed 32 CPU-only handoffs per launch. Reversing the two fixture
+thread priorities reversed the actual dispatch order. One repeated
+process close retained zero pages. The fixture is a synthetic PE
+executed in user mode. This establishes the tested scheduler effects
+on this candidate.
+
+[Observer controls](../../evidence/audit/stage13wdmlist/thread-observer-controls.json)
+[Native scheduler result](../../evidence/audit/stage13wdmlist/thread-preemption.json)
