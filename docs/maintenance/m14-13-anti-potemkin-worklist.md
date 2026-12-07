@@ -1785,3 +1785,21 @@ Original USB transfers remain unverified.
 [Native queue controls](../../evidence/audit/stage13wdfqueue/queue-native.json)
 [Native WPP regression](../../evidence/audit/stage13wdfqueue/wpp-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfqueue/driver-execution.log)
+
+### WDM driver-object identity
+
+Development commit `71623066` installed in QEMU and started twice
+without the ISO. Before and after reboot the installed x64 fixture
+compared the pointer returned by WdfDriverWdmGetDriverObject with the
+pointer passed to DriverEntry. Null, initializer and invalid globals
+arguments returned no object.
+
+The original WinUSB cleanup passes the repaired lookup without a
+guest exception and exposes its earlier queue-create failure as
+STATUS_NOT_SUPPORTED. Its device-control and internal-device-control
+callback offsets are recorded with the executed failure branch.
+
+[QEMU installation and boot](../../evidence/audit/stage13wdfdrv/qemu-installed.json)
+[Native driver identity](../../evidence/audit/stage13wdfdrv/driverobj-native.json)
+[Original WinUSB outcome](../../evidence/audit/stage13wdfdrv/winusb-trace.json)
+[Queue return analysis](../../evidence/audit/stage13wdfdrv/queue-return-analysis.txt)
