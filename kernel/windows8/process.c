@@ -79,7 +79,8 @@ typedef struct {
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
  uint64_t usb_interface_device1413;
- uint32_t usb_interface_session1413,usb_idle_timeout1413,usb_drips_flags1413;
+ uint64_t usb_interface_session1413;
+ uint32_t usb_idle_timeout1413,usb_drips_flags1413;
  uint64_t usb_idle_deadline1413;
  uint32_t mdl_pin_serial1413;
  struct {uint64_t address,bytes;uint32_t token;} mdl_pins1413[16];
@@ -894,11 +895,28 @@ static int64_t usb_drips_call1413(private_space142 *space,uint64_t operation,uin
  return usb_bulk_status1413(status);
 }
 
+/* Persist issuance before publishing a handle. The counter belongs to the
+ * installed volume so process exit, app removal and reboot cannot recycle it. */
+static int64_t usb_reserve_session1413(void){
+ const char directory[]="/Data/Windows/InstallGenerations";
+ const char path[]="/Data/Windows/InstallGenerations/usb-sessions";
+ const uint64_t base=UINT64_C(1)<<62;
+ uint64_t session=base;
+ const v6_entry *entry=find8(path);
+ if(entry&&(entry->kind!=1||entry->size!=sizeof(session)||v6_verify(m6_volume(),path)||
+            exact8(path,0,&session,sizeof(session))||session<=base||session>INT64_MAX))return -1117;
+ if(session==INT64_MAX)return -8;
+ ++session;
+ if(protected_prepare143(directory)||v6_put(m6_volume(),path,sizeof(session),memory_source8,&session))
+  return -1117;
+ return (int64_t)session;
+}
+
 static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t output,
                                      uint64_t length){
  private_space142 *space=spaces142[active_space142];
  usb_interface1413 snapshot;
- uint64_t session=((uint64_t)input8.process_id<<32)|space->usb_interface_session1413;
+ uint64_t session=space->usb_interface_session1413;
  switch(operation){
  case W8_USB_INTERFACE_LIST_VENDOR1413:return usb_vendor_list1413(token,output,length);
  case W8_USB_INTERFACE_DRIPS_FLAGS1413:case W8_USB_INTERFACE_DIRECTED_SUSPEND1413:
@@ -927,18 +945,20 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
   if(result>=0&&operation==W8_USB_INTERFACE_BULK1413)usb_idle_rearm1413(space);
   return result;
  }
- case W8_USB_INTERFACE_OPEN1413:
+ case W8_USB_INTERFACE_OPEN1413:{
   if(output||length)return -87;
   if(!usb_session_device1413(token,&snapshot))return -6;
   if((space->usb_interface_device1413&&usb_session_device1413(space->usb_interface_device1413,&snapshot))||
      ((token&USB_VENDOR_TOKEN1413)&&usb_vendor_claimed1413(token)))return -170;
-  if(space->usb_interface_session1413==UINT32_MAX)return -8;
+  int64_t fresh=usb_reserve_session1413();
+  if(fresh<0)return fresh;
   space->usb_idle_timeout1413=0;
   space->usb_idle_deadline1413=0;
   space->usb_drips_flags1413=0;
   space->usb_interface_device1413=token;
-  ++space->usb_interface_session1413;
-  return (int64_t)(session+1);
+  space->usb_interface_session1413=(uint64_t)fresh;
+  return fresh;
+ }
  case W8_USB_INTERFACE_QUERY1413:{
   if(!output||length!=sizeof(w8_usb_interface1413))return -87;
   if(token!=session||!space->usb_interface_device1413||
@@ -952,6 +972,7 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
   space->usb_idle_deadline1413=0;
   space->usb_drips_flags1413=0;
   space->usb_interface_device1413=0;
+  space->usb_interface_session1413=0;
   return 0;
  case W8_USB_INTERFACE_CURRENT1413:
   if(token||output||length)return -87;
