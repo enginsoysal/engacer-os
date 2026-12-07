@@ -1839,3 +1839,23 @@ multi-interface configuration request. Original transfers remain open.
 [Installed QEMU baseline](../../evidence/audit/stage13wdfusb/qemu-installed.json)
 [Native target and descriptors](../../evidence/audit/stage13wdfusb/usbtarget-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfusb/driver-execution.log)
+
+### Native USB configuration and pipes
+
+Development commit `af191033` installed in QEMU and started twice
+without installer media. The installed x64 probe selected the existing
+native configuration and compared both pipe handles with their endpoint
+descriptors before and after reboot. Reselection retired the previous
+interface and pipes, whereas an unsupported selection left them usable.
+
+The unmodified WinUSB run hit the runtime pool guard. At guest
+0x11002851f it passed a zero tag to the imported ExFreePoolWithTag and
+the runtime terminated the process with a tag or lifetime diagnostic.
+The reproduction script exited with an assertion because the run ended
+before a normal NTSTATUS or a guest processor fault. USB transfer
+acceptance remains open.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfpipe/qemu-installed.json)
+[Native interface and pipe handles](../../evidence/audit/stage13wdfpipe/usbpipes-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfpipe/driver-execution.log)
+[Original WinUSB serial diagnostic](../../evidence/audit/stage13wdfpipe/winusb-trace-serial.log)
