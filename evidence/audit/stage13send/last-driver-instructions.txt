@@ -1,0 +1,18 @@
+0x11003b3f4:  41 5e                    popq     %r14
+0x11003b3f6:  c3                       retq
+
+Trace 0: 0000028f81ef67c0 [00000000/000000011003b3cf/0040c2b3/ff028200]
+Stopped execution of TB chain before 0000028f81ef67c0 [000000011003b3cf]
+----------------
+IN:
+0x11003b3cf:  0f 1f 44 00 00           nopl     (%rax, %rax)
+0x11003b3d4:  48 89 3d 25 ae ff ff     movq     %rdi, -0x51db(%rip)
+0x11003b3db:  48 8b 5c 24 40           movq     0x40(%rsp), %rbx
+0x11003b3e0:  48 8b 74 24 48           movq     0x48(%rsp), %rsi
+0x11003b3e5:  89 3d ed b1 ff ff        movl     %edi, -0x4e13(%rip)
+0x11003b3eb:  48 8b 7c 24 50           movq     0x50(%rsp), %rdi
+0x11003b3f0:  48 83 c4 30              addq     $0x30, %rsp
+0x11003b3f4:  41 5e                    popq     %r14
+0x11003b3f6:  c3                       retq
+
+Trace 0: 0000028f81ef6bc0 [00000000/000000011003b3cf/0041c2b3/ff028200]
