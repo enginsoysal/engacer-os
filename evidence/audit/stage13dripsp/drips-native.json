@@ -1,0 +1,26 @@
+{
+  "build_id": "b25a4b19fef802579a13d7b1273a3115",
+  "iso_sha256": "ef3b465ecf363c629098ee313211db55fd246d2bc17dc7b50961269070f1c28c",
+  "source_commit": "63f0330c7987c13c7dccd5b7e14c5d7c4d58ba9e",
+  "caller_sha256": "f32e99716231ef609841c22485d8e5ded7293b6921ed8f132d3db566b6e43568",
+  "driver_sha256": "0759d832299cf61c0e4b5978604ad7b661996089e1381f6a6a5160733be55a06",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2751602262\nRunning the Windows executable in a protected process.\n\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=3759464894\nM1413_DRIPS_DIRECTED_SUSPEND_PASS\nWDM feature usage: 1413444/37=1\nWDM feature usage: 1413444/36=1\nM1413_KMDF_BIND_ADD_UNLOAD_PASS\n",
+  "portsc": {
+    "during_idle": {
+      "address": "0xc0000004a0",
+      "register": "0x663",
+      "state": 3
+    },
+    "directed": {
+      "address": "0xc0000004a0",
+      "register": "0x663",
+      "state": 3
+    },
+    "disabled": {
+      "address": "0xc0000004a0",
+      "register": "0x603",
+      "state": 0
+    }
+  },
+  "scope": "Actual PoDirectedDrips set/clear imports control participation in the local directed USB transition; ordinary KMDF idle still suspends while excluded; MMIO verifies both accepted U3 transitions and final U0"
+}

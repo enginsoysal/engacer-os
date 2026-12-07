@@ -1371,3 +1371,36 @@ idle policy, remote wake, or PoDirectedDripsSetDeviceFlags.
 [Installed QEMU baseline](../../evidence/audit/stage13wdfidle/qemu-installed.json)
 [Slot 46 and controller-register evidence](../../evidence/audit/stage13wdfidle/idle-native.json)
 [Host policy controls](../../evidence/audit/stage13wdfidle/idle-host.json)
+
+### Directed power exclusion for the owned USB device
+
+The Windows public PDB and the matching kernel executable identify the
+DirectedDripsState.Flags consumer. Bit 1 skips the current device as a
+directed-power candidate and leaves traversal of its children possible.
+The reference WinUSB asks for that bit on its physical device. Commit
+717da77e applies that exclusion to the owned USB root-port session. It
+supports the observed bit, preserves normal S0 idle, and does not provide
+machine-wide Modern Standby. MS-compatible Set and Clear are backed by
+the actual directed link transition and reject unavailable flags.
+
+The installed QEMU probe confirmed that the exclusion rejected a directed
+transition, ordinary KMDF idle still reached U3, and clearing the flag
+allowed a directed transition. QEMU independently read PORTSC 0x663 for
+both accepted transitions and 0x603 after resume. Removing the exclusion
+check in a scratch build failed the host test. The original winusb.sys
+advanced to DbgPrintEx and still stopped before DriverEntry.
+
+The first live image exceeded the 8 MiB installer boundary by 432 bytes.
+Commit 63f0330c improves the existing lossless page encoding with a
+bounded lookahead and keeps the original encodings as alternatives. The
+actual C decoder recovered all 907 improved pages of the rejected pack
+byte for byte. The accepted candidate's live image ends at 0x7fc1b0,
+leaving 15,952 bytes below the unchanged firmware reservation. This exact
+ISO installed in QEMU and booted twice from disk without the ISO.
+
+[Windows symbol and comparison provenance](../../evidence/audit/stage13dripsp/drips-windows-reference.json)
+[Native directed power and register evidence](../../evidence/audit/stage13dripsp/drips-native.json)
+[Exclusion test mutation](../../evidence/audit/stage13dripsp/drips-mutation.json)
+[Lossless page verification and live limit](../../evidence/audit/stage13dripsp/pack-regression.json)
+[Installed QEMU baseline](../../evidence/audit/stage13dripsp/qemu-installed.json)
+[Original WinUSB retest](../../evidence/audit/stage13dripsp/original-winusb.json)

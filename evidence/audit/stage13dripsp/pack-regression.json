@@ -1,0 +1,14 @@
+{
+  "rejected_pack_sha256": "c2dad7791f2a42df8ba2cb309caba3f238ab831c9930a3ebd99a900685b972b7",
+  "rejected_live_top": "0x8001b0",
+  "limit": "0x800000",
+  "records": 1643,
+  "improved_pages": 907,
+  "bytes_saved": 15582,
+  "verified_exact_with_native_decoder": true,
+  "candidate_live_top": "0x7fc1b0",
+  "margin_bytes": 15952,
+  "source_commit": "63f0330c7987c13c7dccd5b7e14c5d7c4d58ba9e",
+  "candidate_payload_bytes": 2854641,
+  "candidate_kernel_sha256": "ae82165346df0162b0e57f7a1f8c9aefff13c4d26d87819b04730748b369f2b3"
+}

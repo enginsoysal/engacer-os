@@ -1,0 +1,16 @@
+{
+  "winusb_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "kernel_sha256": "4a6af9a3dbbeb440c4a9fbe8a4d6832eae751ac3a85860d860b8313a737a2e3a",
+  "pdb_guid": "B661C6FE-7299-1D16-0FE3-7C48B8BC5470",
+  "pdb_sha256": "f4f5c5d8dbaf7df07538df9a4cb788c8d6840bdc06fb61e5977e6617f20e1c10",
+  "pdb_url": "https://msdl.microsoft.com/download/symbols/ntkrnlmp.pdb/B661C6FE72991D160FE37C48B8BC54701/ntkrnlmp.pdb",
+  "setter_rva": "0x4bd210",
+  "flags_field": "DeviceNode.DirectedDripsState.Flags at 0x2f8",
+  "public_consumer": "PopDirectedDripsBuildBroadcastTreePartial",
+  "consumer_rva": "0x771b90",
+  "test_instruction_rva": "0x771bea",
+  "branch_if_set": "0x771c2a",
+  "observed": "Mask 0x2 skips the current device as a directed-power candidate while allowing child traversal when present",
+  "original_winusb_call_rva": "0x19703",
+  "original_winusb_mask": "0x2"
+}

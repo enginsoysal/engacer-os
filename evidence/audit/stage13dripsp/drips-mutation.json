@@ -1,0 +1,9 @@
+{
+  "source_commit": "717da77e2b285eaffd96b78339db9e3987b0d023",
+  "original_status": 0,
+  "mutated_status": 3,
+  "original_sha256": "7d6c50f2b96b3ed151862f18069bcd52480c280fd8cd5de65de7a5c975c0b866",
+  "mutant_sha256": "67cb1ffee3c4882487eb1d0311ee391562e94c3d33a2f659b18cd0347852fc22",
+  "scope": "Production policy dispatcher with controlled device status; removing the gate wrongly submits a directed suspend",
+  "mutation": "Skip the bit 1 exclusion check in a scratch copy"
+}
