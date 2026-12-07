@@ -1,7 +1,7 @@
 /* Private WDF object hierarchy. Collection entries hold references; handles
  * are never reused during a process lifetime even when a slot is reclaimed. */
 enum { WDF_OBJECT_SLOTS1413=16,WDF_COLLECTION_SLOTS1413=32,
-       WDF_OBJECT_PLAIN1413=1,WDF_OBJECT_COLLECTION1413=2,WDF_OBJECT_STRING1413=3 };
+       WDF_OBJECT_PLAIN1413=1,WDF_OBJECT_COLLECTION1413=2,WDF_OBJECT_STRING1413=3,WDF_OBJECT_QUEUE1413=4 };
 typedef struct {
  uint64_t handle,parent;
  unsigned kind,refs,closing,dead,count,slot;

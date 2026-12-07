@@ -1277,6 +1277,8 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
        else *written=(uint32_t)request.io_status.information;
       }else if(status==0x103)status=unsupported;
      }
+    }else if(added>=0){
+     status=wdf_dispatch_control1413(code,buffer,input_length,output_length,written);
     }
     wdf_file_close1413();
     lock_enter142(&driver_device_lock1413);

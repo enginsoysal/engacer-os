@@ -88,8 +88,10 @@ static struct {
  wdf1413_context_spec request_spec;
  int32_t request_error,exclusive_error;
  unsigned exclusive,objects_closing;
+ uint64_t default_queue;
+ uintptr_t queue_control,queue_otherwise;
  struct {
-  uint64_t handle,request,owner;
+  uint64_t handle,request,owner,create_request;
   wdm1413_unicode_string name;
   int32_t status;
   unsigned completions;
@@ -200,6 +202,7 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
 #include "wdf-object1413.inc"
 #include "wdf-pnp1413.inc"
 #include "wdf-file1413.inc"
+#include "wdf-queue1413.inc"
 #include "wdf-registry1413.inc"
 #include "wdf-string1413.inc"
 
@@ -221,10 +224,12 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [71]=(void *)wdf_set_file_config1413,
  [72]=(void *)wdf_set_request_attributes1413,
  [75]=(void *)wdf_device_create1413,
+ [92]=(void *)wdf_default_queue1413,
  [116]=(void *)wdf_driver_create1413,
  [125]=(void *)wdf_fdo_open_registry1413,
  [137]=(void *)wdf_file_name1413,
  [139]=(void *)wdf_file_device1413,
+ [152]=(void *)wdf_queue_create1413,
  [202]=(void *)wdf_typed_context1413,
  [204]=(void *)wdf_context_object1413,
  [207]=(void *)wdf_object_create1413,
@@ -234,8 +239,10 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [237]=(void *)wdf_registry_query_multi1413,
  [239]=(void *)wdf_registry_query_string1413,
  [240]=(void *)wdf_registry_query_ulong1413,
- [263]=(void *)wdf_complete_open1413,
- [265]=(void *)wdf_complete_open_info1413,
+ [263]=(void *)wdf_complete1413,
+ [265]=(void *)wdf_complete_info1413,
+ [269]=(void *)wdf_control_input1413,
+ [270]=(void *)wdf_control_output1413,
  [277]=(void *)wdf_create_request_file1413,
  [304]=(void *)wdf_resource_count1413,
  [305]=(void *)wdf_resource_descriptor1413,

@@ -32,7 +32,7 @@ static const wdm1413_unicode_string *MS wdf_file_name1413(wdf1413_globals *globa
 }
 
 static uint64_t MS wdf_create_request_file1413(wdf1413_globals *globals,uint64_t request){
- return request&&request==wdf1413.file.request&&!wdf1413.file.completions&&
+ return request&&request==wdf1413.file.request&&(!wdf1413.file.completions||wdf1413.file.request!=wdf1413.file.create_request)&&
         wdf_file_live1413(globals,wdf1413.file.handle)?wdf1413.file.handle:0;
 }
 
@@ -46,10 +46,6 @@ static void MS wdf_complete_open_info1413(wdf1413_globals *globals,uint64_t requ
  }
  wdf1413.file.completions=1;
  wdf1413.file.status=information||status==0x103?(int32_t)0xc000003eu:status;
-}
-
-static void MS wdf_complete_open1413(wdf1413_globals *globals,uint64_t request,int32_t status){
- wdf_complete_open_info1413(globals,request,status,0);
 }
 
 static int32_t wdf_file_open1413(void){
@@ -67,7 +63,7 @@ static int32_t wdf_file_open1413(void){
   memset(&wdf1413.file,0,sizeof(wdf1413.file));
   return status;
  }
- wdf1413.file.request=++wdf_serial1413;
+ wdf1413.file.create_request=wdf1413.file.request=++wdf_serial1413;
  ((void(MS*)(uint64_t,uint64_t,uint64_t))call)
   (wdf1413.device_handle,wdf1413.file.request,wdf1413.file.handle);
  status=wdf1413.file.completions==1?wdf1413.file.status:(int32_t)0xc000003eu;
