@@ -1200,3 +1200,27 @@ at `ntoskrnl.exe!PoDirectedDripsSetDeviceFlags`. USB transfer remains pending.
 [Native version control](../../evidence/audit/stage13rtlv/version-native.json)
 [Host version control](../../evidence/audit/stage13rtlv/version-host.json)
 [Original WinUSB retest](../../evidence/audit/stage13rtlv/original-winusb.json)
+
+The read-only comparison of local x64 `ntoskrnl.exe` confirms that the
+Set and Clear exports validate an associated device power record and a
+six-bit mask, then update the record by setting or clearing the supplied
+bits. In the reference `winusb.sys`, the call site obtains its device from
+the framework and checks the returned NTSTATUS. Engacer's current USB
+interface syscall exposes only an owned HID identity snapshot and session
+lifetime. It has no matching device power record or directed idle path.
+Both the WDF device association and backing USB power state therefore need
+implementation before this call can report that it changed device policy.
+
+Read-only comparison commands on Windows x64, with the installed
+`ntoskrnl.exe` SHA-256
+`4a6af9a3dbbeb440c4a9fbe8a4d6832eae751ac3a85860d860b8313a737a2e3a`:
+
+```powershell
+$kernel = "$env:SystemRoot/System32/ntoskrnl.exe"
+llvm-readobj --file-headers --coff-exports $kernel
+llvm-objdump -d --start-address=0x1404bd210 --stop-address=0x1404bd24b $kernel
+llvm-objdump -d --start-address=0x1404fb540 --stop-address=0x1404fb57c $kernel
+```
+
+The addresses are specific to the stated binary. Export RVAs and image
+base are available from the first command for other Windows builds.
