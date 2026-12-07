@@ -62,6 +62,27 @@ static wdf_object1413 *wdf_live_queue1413(uint64_t handle){
  return queue&&queue->kind==WDF_OBJECT_QUEUE1413&&!queue->closing?queue:0;
 }
 
+static void MS wdf_queue_start1413(wdf1413_globals *globals,uint64_t handle){
+ if(!wdf_object_scope1413(globals))return;
+ wdf_object1413 *queue=wdf_live_queue1413(handle);
+ if(queue)queue->queue.purged=0;
+}
+
+static void MS wdf_queue_purge1413(wdf1413_globals *globals,uint64_t handle){
+ if(!wdf_object_scope1413(globals))return;
+ wdf_object1413 *queue=wdf_live_queue1413(handle);
+ if(!queue)return;
+ wdf1413_control *control=wdf_control1413;
+ if(control&&control->queue==handle&&!control->completions&&!control->next)
+  fail8("Private WDF queue cannot synchronously purge its own active request.");
+ queue->queue.purged=1;
+ if(control&&control->next==handle&&!control->completions){
+  control->next=0;
+  control->completions=1;
+  control->status=(int32_t)0xc0000120u;
+ }
+}
+
 static uint64_t MS wdf_queue_device1413(wdf1413_globals *globals,uint64_t handle){
  if(!wdf_object_scope1413(globals))return 0;
  wdf_object1413 *queue=wdf_live_queue1413(handle);
@@ -80,9 +101,12 @@ static unsigned wdf_control_live1413(wdf1413_globals *globals,uint64_t request){
 
 static int32_t MS wdf_control_forward1413(wdf1413_globals *globals,uint64_t request,
                                          uint64_t target){
- if(!wdf_control_live1413(globals,request)||!wdf_live_queue1413(target)||
+ if(!wdf_control_live1413(globals,request)||
     wdf_control1413->stopping||target==wdf_control1413->queue||wdf_control1413->next||wdf_control1413->completions)
   return wdf_invalid1413;
+ const wdf_object1413 *queue=wdf_live_queue1413(target);
+ if(!queue)return wdf_invalid1413;
+ if(queue->queue.purged)return (int32_t)0xc0200204u;
  wdf_control1413->next=target;
  return 0;
 }
@@ -179,6 +203,11 @@ static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,uint32_t inpu
   wdf_object1413 *target=wdf_live_queue1413(queue);
   control.queue=queue;
   control.next=0;
+  if(target&&target->queue.purged){
+   control.status=(int32_t)0xc0000184u;
+   control.completions=1;
+   break;
+  }
   if(!target||(!target->queue.control&&!target->queue.otherwise)){
    control.status=wdf_unsupported1413;
    control.completions=1;

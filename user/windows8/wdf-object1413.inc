@@ -29,7 +29,7 @@ typedef struct {
   } usb;
   struct {
    uintptr_t otherwise,read,write,control,internal,stop,resume;
-   unsigned power_managed;
+   unsigned power_managed,purged;
   } queue;
  };
 } wdf_object1413;
