@@ -1220,6 +1220,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"PsGetCurrentThreadId"))return (void *)driver_current_tid1413;
  if(equal8(name,"PsGetProcessImageFileName"))return (void *)driver_process_image_name1413;
  if(equal8(name,"PsGetProcessId"))return (void *)driver_process_pid1413;
+ if(equal8(name,"_vsnwprintf"))return resolve8("msvcrt.dll",name,0);
  if(equal8(name,"RtlGetActiveConsoleId"))return (void *)driver_active_console1413;
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
