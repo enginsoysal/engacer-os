@@ -5,6 +5,8 @@ import io
 import json
 import os
 import random
+import re
+import secrets
 from pathlib import Path
 import struct
 import sys
@@ -13,14 +15,17 @@ import wave
 import replay7
 from audio1413_build import build
 
-STATUS_REVISIONS = ("stage13status", "stage13con", "stage13audit")
+LEGACY_REVISIONS = ("stage13", "stage13watch")
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--without-controller", action="store_true")
-parser.add_argument("--image-revision", default="stage13", choices=("stage13", "stage13watch", *STATUS_REVISIONS))
+parser.add_argument("--image-revision", default="stage13")
+parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--seed", type=int, help="Record a distinctive pseudo-random PCM sequence")
 args = parser.parse_args()
 revision = args.image_revision
-if args.without_controller and revision not in STATUS_REVISIONS:
+if not re.fullmatch(r"stage13[a-z0-9]*", revision):
+    parser.error("--image-revision must be a lowercase stage13 build revision")
+if args.without_controller and revision in LEGACY_REVISIONS:
     parser.error("--without-controller requires the Stage 13 image with device error codes")
 replay7.REPLACEMENTS.extend((
     ("EngacerOS-M14STAGE7", "EngacerOS-M14" + revision.upper()),
@@ -35,12 +40,14 @@ def require(condition, detail):
         raise AssertionError(detail)
 
 
-def captured_pattern(frames, pattern, width):
-    signal = bytes((1 if left > 500 else 0) if abs(left) > 500 and abs(right - 2*left) <= 8 else 2
-                   for left, right in frames)
-    for phase in range(width):
-        if pattern in signal[phase::width]:
+def captured_pcm(capture, expected):
+    if not expected or len(expected) % 4:
+        return False
+    offset = capture.find(expected)
+    while offset >= 0:
+        if offset % 4 == 0:
             return True
+        offset = capture.find(expected, offset + 1)
     return False
 
 
@@ -50,10 +57,12 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").unlink(missing_ok=True)
     c.OUT = out
-    fixture = build(out / "fixture", check_status=revision in STATUS_REVISIONS,
+    fixture = build(out / "fixture", check_status=revision not in LEGACY_REVISIONS,
                     without_controller=args.without_controller)
     baseline = json.loads((stage / "compact/results.json").read_bytes())
     manifest = json.loads(ui.manifest_path12().read_bytes())
+    if args.source_commit and manifest.get("source_commit") != args.source_commit:
+        raise RuntimeError(f"Expected media for {args.source_commit}, found {manifest.get('source_commit')}")
     require(baseline["passed"] and baseline["build_id"] == manifest["build_id"], 'baseline["passed"] and baseline["build_id"] == manifest["build_id"]')
     iso_name = ui.IMAGE12 + ".iso"
     require(baseline["iso_sha256"] == manifest["artifacts"][iso_name]["sha256"]
@@ -89,19 +98,15 @@ def main():
         task(guest, pointer, 12003)
 
     sample = io.BytesIO()
-    pattern = None
+    seed = args.seed if args.seed is not None else secrets.randbits(64)
+    rng = random.Random(seed)
+    pattern = bytes(rng.getrandbits(1) for _ in range(120))
+    expected_pcm = b"".join(struct.pack("<hh", 3000 if bit else -3000,
+                                        6000 if bit else -6000) * 48
+                            for bit in pattern) * 5
     with wave.open(sample, "wb") as stream:
         stream.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
-        if args.seed is None:
-            period = b"".join(struct.pack("<hh", sign * 3000, sign * 6000)
-                              for sign in ([1] * 24 + [-1] * 24))
-            stream.writeframes(period * 600)
-        else:
-            rng = random.Random(args.seed)
-            pattern = bytes(rng.getrandbits(1) for _ in range(120))
-            stream.writeframes(b"".join(struct.pack("<hh", 3000 if bit else -3000,
-                                                    6000 if bit else -6000) * 48
-                                        for bit in pattern) * 5)
+        stream.writeframes(expected_pcm)
     product = "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}"
     volume = StoppedDisk(disk, library())
     try:
@@ -127,6 +132,7 @@ def main():
     if args.without_controller:
         require(log.count("M74_AUDIO_START_FAILED stage=0x0000000000000001") == 2, log)
         report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
+                      source_commit=manifest.get("source_commit"),
                       controller_present=False, device_error=1117, playback_attempts=2,
                       fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
                       dma_bytes_after_process_exit=0)
@@ -143,13 +149,14 @@ def main():
     stereo = list(struct.iter_unpack("<hh", raw[44:]))
     matches = sum(abs(left) > 500 and abs(right - 2 * left) <= 8 for left, right in stereo)
     require(matches >= 12000, matches)
-    if pattern is not None:
-        require(captured_pattern(stereo, pattern, 48), "HDA capture lacks the seeded stereo sequence")
-        require(not captured_pattern(stereo, bytes(1 - bit for bit in pattern), 48),
-                "HDA capture incorrectly matches the inverted stereo sequence")
+    require(captured_pcm(raw[44:], expected_pcm), "HDA capture lacks the complete byte-exact PCM sequence")
+    inverse = b"".join(struct.pack("<hh", -left, -right)
+                       for left, right in struct.iter_unpack("<hh", expected_pcm))
+    require(not captured_pcm(raw[44:], inverse), "HDA capture contains the complete inverted PCM sequence")
     report = dict(passed=True, build_id=manifest["build_id"], iso_sha256=baseline["iso_sha256"],
-                  seed=args.seed, seeded_pattern_observed=pattern is not None,
-                  inverted_pattern_rejected=pattern is not None,
+                  source_commit=manifest.get("source_commit"),
+                  seed=seed, seeded_pattern_observed=True, inverted_pattern_rejected=True,
+                  exact_pcm_bytes_observed=len(expected_pcm),
                   input_sha256=hashlib.sha256(sample.getvalue()).hexdigest(),
                   fixture_sha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
                   output_sha256=hashlib.sha256(raw).hexdigest(),
