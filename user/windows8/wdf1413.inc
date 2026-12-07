@@ -41,6 +41,33 @@ typedef struct {
 } wdf1413_file_config;
 _Static_assert(sizeof(wdf1413_file_config)==40,"KMDF file object config layout");
 
+typedef struct wdf1413_context_type {
+ uint32_t size;
+ const char *name;
+ size_t bytes;
+ const struct wdf1413_context_type *unique;
+ uintptr_t get_unique;
+} wdf1413_context_type;
+typedef struct {
+ uint32_t size;
+ uintptr_t cleanup,destroy;
+ uint32_t execution,synchronization;
+ uint64_t parent;
+ size_t override;
+ const wdf1413_context_type *context;
+} wdf1413_object_attributes;
+typedef struct {
+ const wdf1413_context_type *type;
+ size_t bytes;
+ uintptr_t cleanup,destroy;
+} wdf1413_context_spec;
+typedef struct {
+ wdf1413_context_spec spec;
+ void *data;
+} wdf1413_context;
+_Static_assert(sizeof(wdf1413_context_type)==40&&sizeof(wdf1413_object_attributes)==56,
+               "KMDF typed context layouts");
+
 static struct {
  wdm1413_driver_object *driver;
  const wdm1413_unicode_string *registry;
@@ -57,6 +84,10 @@ static struct {
  uint64_t raw_resources,translated_resources;
  wdf1413_file_config file_config;
  int32_t file_error;
+ wdf1413_context device_context,request_context;
+ wdf1413_context_spec request_spec;
+ int32_t request_error,exclusive_error;
+ unsigned exclusive;
  struct {
   uint64_t handle,request,owner;
   wdm1413_unicode_string name;
@@ -109,6 +140,8 @@ static int32_t MS wdf_driver_create1413(wdf1413_globals *globals,wdm1413_driver_
  return 0;
 }
 
+#include "wdf-context1413.inc"
+
 static int32_t MS wdf_device_create1413(wdf1413_globals *globals,uint64_t *init,
  const void *attributes,uint64_t *result){
  if(driver_execution_level1413()||!wdf_globals_live1413(globals)||!wdf1413.adding||
@@ -117,7 +150,13 @@ static int32_t MS wdf_device_create1413(wdf1413_globals *globals,uint64_t *init,
     !wdf1413.init_handle||*init!=wdf1413.init_handle)return wdf_invalid1413;
  if(wdf1413.pnp_error)return wdf1413.pnp_error;
  if(wdf1413.file_error)return wdf1413.file_error;
- if(attributes)return wdf_unsupported1413;
+ if(wdf1413.request_error)return wdf1413.request_error;
+ if(wdf1413.exclusive_error)return wdf1413.exclusive_error;
+ wdf1413_context_spec spec;
+ int32_t status=wdf_parse_attributes1413(attributes,&spec);
+ if(status<0)return status;
+ status=wdf_context_open1413(&wdf1413.device_context,&spec);
+ if(status<0)return status;
  wdf1413.device_handle=++wdf_serial1413;
  wdf1413.init_handle=0;
  *init=0;
@@ -166,11 +205,14 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [33]=(void *)wdf_physical_device1413,
  [46]=(void *)wdf_assign_idle1413,
  [55]=(void *)wdf_set_pnp1413,
+ [62]=(void *)wdf_set_exclusive1413,
  [71]=(void *)wdf_set_file_config1413,
+ [72]=(void *)wdf_set_request_attributes1413,
  [75]=(void *)wdf_device_create1413,
  [116]=(void *)wdf_driver_create1413,
  [137]=(void *)wdf_file_name1413,
  [139]=(void *)wdf_file_device1413,
+ [202]=(void *)wdf_typed_context1413,
  [263]=(void *)wdf_complete_open1413,
  [265]=(void *)wdf_complete_open_info1413,
  [277]=(void *)wdf_create_request_file1413,
@@ -244,6 +286,10 @@ static void wdf_release_objects1413(void){
 
 static void wdf_unload1413(void){
  wdf_pnp_stop1413();
+ if(wdf1413.device_handle){
+  wdf_context_close1413(wdf1413.device_handle,&wdf1413.device_context);
+  wdf1413.device_handle=0;
+ }
  if(wdf1413.driver_handle&&wdf1413.unload)
   ((void (MS *)(uint64_t))wdf1413.unload)(wdf1413.driver_handle);
  wdf_release_objects1413();
