@@ -823,6 +823,17 @@ static int64_t usb_bulk_call1413(uint64_t device,uint64_t operation,uint64_t out
  return transferred;
 }
 
+static int64_t usb_link_call1413(uint64_t device,uint64_t operation,uint64_t output,uint64_t length){
+ usb_interface1413 snapshot;
+ if(!(device&USB_VENDOR_TOKEN1413)||!usb_session_device1413(device,&snapshot))return -6;
+ unsigned query=operation==W8_USB_INTERFACE_LINK_STATE1413;
+ if(query?(!output||length!=sizeof(uint32_t)):(output||length))return -87;
+ unsigned state=0;
+ unsigned status=usb_vendor_link1413((unsigned)(device&127)-1,snapshot.generation,(unsigned)operation,&state);
+ if(status)return usb_bulk_status1413(status);
+ return query&&user8(output,&state,sizeof(state),1)?-998:0;
+}
+
 static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t output,
                                      uint64_t length){
  private_space142 *space=spaces142[active_space142];
@@ -830,6 +841,9 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  uint64_t session=((uint64_t)input8.process_id<<32)|space->usb_interface_session1413;
  switch(operation){
  case W8_USB_INTERFACE_LIST_VENDOR1413:return usb_vendor_list1413(token,output,length);
+ case W8_USB_INTERFACE_LINK_STATE1413:case W8_USB_INTERFACE_SUSPEND1413:case W8_USB_INTERFACE_RESUME1413:
+  if(session!=token)return -6;
+  return usb_link_call1413(space->usb_interface_device1413,operation,output,length);
  case W8_USB_INTERFACE_BULK_PIPES1413:case W8_USB_INTERFACE_BULK1413:
   if(session!=token)return -6;
   return usb_bulk_call1413(space->usb_interface_device1413,operation,output,length);

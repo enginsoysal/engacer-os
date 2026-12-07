@@ -718,6 +718,95 @@ static device *usb_vendor_current1413(unsigned index,unsigned generation){
            d->generation==generation&&usb_root_present(d)?d:0;
 }
 
+enum {
+    XHCI_LINK_U0=0, XHCI_LINK_U3=3, XHCI_LINK_RESUME=15,
+    XHCI_PORT_LINK_MASK=15u<<5, XHCI_PORT_LINK_WRITE=1u<<16,
+    XHCI_PORT_WRITE_PRESERVE=(1u<<9)|(3u<<14)|(7u<<25),
+    XHCI_PORT_ENABLED=3, XHCI_USB2_RESUME_US=20000
+};
+
+static unsigned vendor_port_link1413(uint32_t status){return (status&XHCI_PORT_LINK_MASK)>>5;}
+
+static void vendor_port_write1413(volatile uint32_t *port,unsigned link){
+    *port=(*port&XHCI_PORT_WRITE_PRESERVE)|XHCI_PORT_LINK_WRITE|(link<<5);
+}
+
+static unsigned vendor_port_wait1413(volatile uint32_t *port,unsigned link){
+    uint64_t end=m3_clock_microseconds()+100000;
+    do{
+        uint32_t status=*port;
+        if((status&XHCI_PORT_ENABLED)!=XHCI_PORT_ENABLED)return B_ABSENT;
+        if(vendor_port_link1413(status)==link)return B_OK;
+        __asm__ volatile("pause");
+    }while(m3_clock_microseconds()<end);
+    return B_TIMEOUT;
+}
+
+static unsigned vendor_port_resume1413(device *d,volatile uint32_t *port){
+    uint32_t status=*port;
+    if((status&XHCI_PORT_ENABLED)!=XHCI_PORT_ENABLED)return B_ABSENT;
+    unsigned link=vendor_port_link1413(status);
+    if(link==XHCI_LINK_U0)return B_OK;
+    if(link!=XHCI_LINK_U3&&link!=XHCI_LINK_RESUME)return B_IO;
+    if(link==XHCI_LINK_U3)vendor_port_write1413(port,XHCI_LINK_RESUME);
+    uint64_t until=m3_clock_microseconds()+XHCI_USB2_RESUME_US;
+    while(m3_clock_microseconds()<until){
+        if((*port&XHCI_PORT_ENABLED)!=XHCI_PORT_ENABLED)return B_ABSENT;
+        __asm__ volatile("pause");
+    }
+    vendor_port_write1413(port,XHCI_LINK_U0);
+    unsigned result=vendor_port_wait1413(port,XHCI_LINK_U0);
+    if(!result){
+        doorbell[d->slot]=1;
+        if(d->endpoint)doorbell[d->slot]=d->endpoint;
+        if(d->out_endpoint)doorbell[d->slot]=d->out_endpoint;
+    }
+    return result;
+}
+
+static unsigned vendor_port_suspend1413(device *d,volatile uint32_t *port){
+    uint32_t status=*port;
+    if((status&XHCI_PORT_ENABLED)!=XHCI_PORT_ENABLED)return B_ABSENT;
+    unsigned link=vendor_port_link1413(status);
+    if(link==XHCI_LINK_U3)return B_OK;
+    if(link!=XHCI_LINK_U0||bulk_waiting)return B_IO;
+    const unsigned endpoints[]={d->out_endpoint,d->endpoint,1};
+    for(unsigned i=0;i<sizeof(endpoints)/sizeof(endpoints[0]);++i){
+        unsigned endpoint=endpoints[i];
+        if(!endpoint)continue;
+        volatile const uint32_t *ctx=context(d->output,endpoint);
+        unsigned state=*ctx&7u;
+        if(state==3)continue;
+        if(state!=1||!command(0,(15u<<10)|(endpoint<<16)|(1u<<23)|(d->slot<<24))){
+            d->dead=1;
+            return B_IO;
+        }
+    }
+    if((*port&XHCI_PORT_ENABLED)!=XHCI_PORT_ENABLED)return B_ABSENT;
+    vendor_port_write1413(port,XHCI_LINK_U3);
+    unsigned result=vendor_port_wait1413(port,XHCI_LINK_U3);
+    if(result==B_TIMEOUT)d->dead=1;
+    return result;
+}
+
+unsigned usb_vendor_link1413(unsigned index,unsigned generation,unsigned operation,unsigned *state){
+    device *d=usb_vendor_current1413(index,generation);
+    if(!d)return B_ABSENT;
+    if(d->parent!=USB_MAX_DEVICES||(d->speed!=1&&d->speed!=3))return B_UNSUPPORTED;
+    volatile uint32_t *port=op+0x100+(d->port-1)*4;
+    switch(operation){
+    case W8_USB_INTERFACE_LINK_STATE1413:{
+        uint32_t status=*port;
+        if((status&XHCI_PORT_ENABLED)!=XHCI_PORT_ENABLED)return B_ABSENT;
+        *state=vendor_port_link1413(status);
+        return B_OK;
+    }
+    case W8_USB_INTERFACE_SUSPEND1413:return vendor_port_suspend1413(d,port);
+    case W8_USB_INTERFACE_RESUME1413:return vendor_port_resume1413(d,port);
+    default:return B_DENIED;
+    }
+}
+
 unsigned usb_vendor_pipes1413(unsigned index,unsigned generation,w8_usb_bulk_pipes1413 *pipes){
     device *d=usb_vendor_current1413(index,generation);
     if(!d)return B_ABSENT;
@@ -734,6 +823,10 @@ unsigned usb_vendor_bulk1413(unsigned index,unsigned generation,unsigned endpoin
     unsigned selected=input?d->endpoint:d->out_endpoint;
     if(!selected)return B_UNSUPPORTED;
     if(endpoint!=selected/2+(input?128:0)||!length||length>W8_USB_BULK_MAX1413)return B_DENIED;
+    if(d->parent==USB_MAX_DEVICES){
+        unsigned power=vendor_port_resume1413(d,op+0x100+(d->port-1)*4);
+        if(power)return power;
+    }
     void *bounce=(void *)(uintptr_t)d->data;
     if(!input)memcpy(bounce,buffer,length);
     unsigned status=bulk_endpoint(d,input?&d->interrupt:&d->bulk_out,selected,d->data,length,input,transferred);

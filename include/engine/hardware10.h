@@ -32,6 +32,7 @@ unsigned input14_snapshot(void);
 #include <engine/windows/usb_interface1413.h>
 typedef struct { uint32_t generation; unsigned vendor; w8_usb_interface1413 identity; } usb_interface1413;
 unsigned usb_interface_snapshot1413(unsigned index,usb_interface1413 *snapshot);
+unsigned usb_vendor_link1413(unsigned index,unsigned generation,unsigned operation,unsigned *state);
 unsigned usb_vendor_pipes1413(unsigned index,unsigned generation,w8_usb_bulk_pipes1413 *pipes);
 unsigned usb_vendor_bulk1413(unsigned index,unsigned generation,unsigned endpoint,void *buffer,
                              unsigned length,unsigned *transferred);
