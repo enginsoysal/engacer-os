@@ -50,7 +50,8 @@ static int32_t wdf_registry_open_device1413(unsigned key_type,unsigned access,
  /* WDF can open the private hardware key with standard object
   * rights alone. This broker retains only the supported read view. */
  if(!access||(access&~0x1f0019u))return (int32_t)0xc0000022u;
- access=(access&0x20019u)|1u;
+ unsigned specific=access&0x19u;
+ access=(access&0x20000u)|(specific?specific:1u);
  w8_usb_interface1413 identity;
  if(!driver_usb_session1413||
     (int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_QUERY1413,
