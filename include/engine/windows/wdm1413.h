@@ -53,6 +53,11 @@ typedef struct {
     uint32_t property_id;
 } wdm1413_property_key;
 
+typedef struct wdm1413_list_entry {
+    struct wdm1413_list_entry *next,*previous;
+} wdm1413_list_entry;
+_Static_assert(sizeof(wdm1413_list_entry)==16,"Windows x64 doubly linked list entry");
+
 typedef struct {
     uint16_t length,maximum_length;
     uint32_t reserved_alignment;

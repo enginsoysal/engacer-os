@@ -32,6 +32,8 @@ parser.add_argument("--feature-notifications", action="store_true", help="Check 
 parser.add_argument("--random-ex", action="store_true", help="Verify the WDM seeded random-number export")
 parser.add_argument("--mdl", action="store_true", help="Exercise pinned MDLs and real partial-buffer reads")
 parser.add_argument("--invalid-partial-mdl", action="store_true", help="Build a partial MDL outside its source")
+parser.add_argument("--interlocked-lists", action="store_true", help="Exercise ordered atomic doubly linked list operations")
+parser.add_argument("--invalid-list-links", action="store_true", help="Supply inconsistent reciprocal list links")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
@@ -80,6 +82,10 @@ if args.mdl and not args.driver:
     parser.error("--mdl requires --driver")
 if args.invalid_partial_mdl and not args.mdl:
     parser.error("--invalid-partial-mdl requires --mdl")
+if args.interlocked_lists and not args.driver:
+    parser.error("--interlocked-lists requires --driver")
+if args.invalid_list_links and not args.interlocked_lists:
+    parser.error("--invalid-list-links requires --interlocked-lists")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -231,6 +237,10 @@ def build_driver(out, unsupported=False):
             exports += "ExAllocatePool2\nExFreePoolWithTag\n"
         exports += ("IoAllocateMdl\nIoBuildPartialMdl\nIoFreeMdl\nMmBuildMdlForNonPagedPool\n"
                     "MmProbeAndLockPages\nMmUnlockPages\n")
+    if args.interlocked_lists:
+        if not args.spin_locks:
+            exports += "KeInitializeSpinLock\n"
+        exports += "ExInterlockedInsertHeadList\nExInterlockedInsertTailList\nExInterlockedRemoveHeadList\n"
     if args.device_references:
         exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\n"
     if args.usb_properties:
@@ -265,6 +275,10 @@ def build_driver(out, unsupported=False):
         defines.append("-DMDL_FIXTURE1413")
     if args.invalid_partial_mdl:
         defines.append("-DINVALID_PARTIAL_MDL_FIXTURE1413")
+    if args.interlocked_lists:
+        defines.append("-DINTERLOCKED_LIST_FIXTURE1413")
+    if args.invalid_list_links:
+        defines.append("-DINVALID_INTERLOCKED_LIST_FIXTURE1413")
     if args.device_references:
         defines.append("-DDEVICE_REFERENCE_FIXTURE1413")
     if args.usb_properties:
@@ -515,6 +529,8 @@ def main():
             report["private_random_ex_fixture_completed"] = True
         if args.mdl:
             report["private_mdl_fixture_completed"] = True
+        if args.interlocked_lists:
+            report["private_interlocked_list_fixture_completed"] = True
         if args.spin_locks:
             report["private_spin_lock_fixture_completed"] = True
         if args.feature_provider:

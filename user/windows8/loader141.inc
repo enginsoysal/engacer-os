@@ -330,6 +330,58 @@ static uint8_t MS driver_execution_level1413(void){
  return (uint8_t)sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0);
 }
 
+static unsigned driver_list_address1413(const wdm1413_list_entry *entry){
+ return entry&&!((uintptr_t)entry&7u);
+}
+
+static wdm1413_list_entry *driver_list_insert1413(wdm1413_list_entry *head,
+ wdm1413_list_entry *entry,uint64_t *lock,unsigned tail){
+ if(!driver_list_address1413(head)||!driver_list_address1413(entry)||entry==head)
+  fail8("Invalid private interlocked list entry.");
+ uint8_t previous=driver_spin_acquire1413(lock);
+ wdm1413_list_entry *neighbor=tail?head->previous:head->next;
+ if(!driver_list_address1413(neighbor)||neighbor==entry||
+    (tail?neighbor->next:neighbor->previous)!=head){
+  driver_spin_release1413(lock,previous);
+  fail8("Inconsistent private interlocked list links.");
+ }
+ wdm1413_list_entry *left=tail?neighbor:head,*right=tail?head:neighbor;
+ entry->previous=left;
+ entry->next=right;
+ left->next=entry;
+ right->previous=entry;
+ driver_spin_release1413(lock,previous);
+ return neighbor==head?0:neighbor;
+}
+
+static wdm1413_list_entry *MS driver_list_insert_head1413(wdm1413_list_entry *head,
+ wdm1413_list_entry *entry,uint64_t *lock){
+ return driver_list_insert1413(head,entry,lock,0);
+}
+
+static wdm1413_list_entry *MS driver_list_insert_tail1413(wdm1413_list_entry *head,
+ wdm1413_list_entry *entry,uint64_t *lock){
+ return driver_list_insert1413(head,entry,lock,1);
+}
+
+static wdm1413_list_entry *MS driver_list_remove_head1413(wdm1413_list_entry *head,uint64_t *lock){
+ if(!driver_list_address1413(head))fail8("Invalid private interlocked list head.");
+ uint8_t previous=driver_spin_acquire1413(lock);
+ wdm1413_list_entry *first=head->next;
+ if(!driver_list_address1413(first)||first->previous!=head||
+    !driver_list_address1413(first->next)||first->next->previous!=first||
+    (first!=head&&first->next==first)){
+  driver_spin_release1413(lock,previous);
+  fail8("Inconsistent private interlocked list links.");
+ }
+ if(first!=head){
+  head->next=first->next;
+  first->next->previous=head;
+ }
+ driver_spin_release1413(lock,previous);
+ return first==head?0:first;
+}
+
 static int MS driver_wcsnicmp1413(const uint16_t *left,const uint16_t *right,size_t count){
  for(size_t i=0;i<count;++i){
   unsigned a=left[i],b=right[i];
@@ -503,6 +555,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeAcquireSpinLockRaiseToDpc"))return (void *)driver_spin_acquire1413;
  if(equal8(name,"KeReleaseSpinLock"))return (void *)driver_spin_release1413;
  if(equal8(name,"KeGetCurrentIrql"))return (void *)driver_execution_level1413;
+ if(equal8(name,"ExInterlockedInsertHeadList"))return (void *)driver_list_insert_head1413;
+ if(equal8(name,"ExInterlockedInsertTailList"))return (void *)driver_list_insert_tail1413;
+ if(equal8(name,"ExInterlockedRemoveHeadList"))return (void *)driver_list_remove_head1413;
  if(equal8(name,"RtlRegisterFeatureUsageProvider"))return (void *)driver_feature_register1413;
  if(equal8(name,"RtlUnregisterFeatureUsageProvider"))return (void *)driver_feature_unregister1413;
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;

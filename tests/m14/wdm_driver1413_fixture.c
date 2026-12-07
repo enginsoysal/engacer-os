@@ -458,6 +458,36 @@ static unsigned interface_properties(wdm1413_device_object *device,unsigned oper
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
+#ifdef INTERLOCKED_LIST_FIXTURE1413
+__declspec(dllimport) void KeInitializeSpinLock(uint64_t *);
+__declspec(dllimport) wdm1413_list_entry *ExInterlockedInsertHeadList(wdm1413_list_entry *,wdm1413_list_entry *,uint64_t *);
+__declspec(dllimport) wdm1413_list_entry *ExInterlockedInsertTailList(wdm1413_list_entry *,wdm1413_list_entry *,uint64_t *);
+__declspec(dllimport) wdm1413_list_entry *ExInterlockedRemoveHeadList(wdm1413_list_entry *,uint64_t *);
+static unsigned check_interlocked_lists(void){
+    uint64_t lock;
+    KeInitializeSpinLock(&lock);
+    wdm1413_list_entry head={&head,&head},first={0},second={0},third={0};
+    if(ExInterlockedRemoveHeadList(&head,&lock)||
+       ExInterlockedInsertTailList(&head,&first,&lock)||
+       ExInterlockedInsertHeadList(&head,&second,&lock)!=&first||
+       ExInterlockedInsertTailList(&head,&third,&lock)!=&first)return 0;
+    if(head.next!=&second||head.previous!=&third||
+       second.previous!=&head||second.next!=&first||
+       first.previous!=&second||first.next!=&third||
+       third.previous!=&first||third.next!=&head)return 0;
+#ifdef INVALID_INTERLOCKED_LIST_FIXTURE1413
+    first.previous=&head;
+    ExInterlockedRemoveHeadList(&head,&lock);
+#endif
+    if(ExInterlockedRemoveHeadList(&head,&lock)!=&second||head.next!=&first||first.previous!=&head||
+       ExInterlockedRemoveHeadList(&head,&lock)!=&first||head.next!=&third||third.previous!=&head||
+       ExInterlockedRemoveHeadList(&head,&lock)!=&third||head.next!=&head||head.previous!=&head||
+       ExInterlockedRemoveHeadList(&head,&lock))return 0;
+    return !ExInterlockedInsertHeadList(&head,&first,&lock)&&
+           ExInterlockedRemoveHeadList(&head,&lock)==&first&&!lock;
+}
+#endif
+
 #ifdef MDL_FIXTURE1413
 #include <engine/windows8.h>
 #ifndef POOL_FIXTURE1413
@@ -632,6 +662,9 @@ static unsigned check_wcsnicmp(void){
 #endif
 
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
+#ifdef INTERLOCKED_LIST_FIXTURE1413
+    if(!check_interlocked_lists())return (int32_t)0xc000003eu;
+#endif
 #ifdef MDL_FIXTURE1413
     if(!check_mdl())return (int32_t)0xc000003eu;
 #endif
