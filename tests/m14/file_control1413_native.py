@@ -22,6 +22,7 @@ parser.add_argument("--critical-region", action="store_true", help="Verify WDM c
 parser.add_argument("--device-references", action="store_true", help="Verify private WDM device object references")
 parser.add_argument("--usb-properties", action="store_true", help="Query the hardware IDs of a USB-backed PDO")
 parser.add_argument("--interface-properties", action="store_true", help="Exercise registered interface property storage")
+parser.add_argument("--interface-reboot", action="store_true", help="Read a saved interface property after a disk-only boot")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
@@ -50,6 +51,8 @@ if args.usb_properties and (not args.driver or args.device_references):
     parser.error("--usb-properties requires --driver without --device-references")
 if args.interface_properties and not args.usb_properties:
     parser.error("--interface-properties requires --usb-properties")
+if args.interface_reboot and not args.interface_properties:
+    parser.error("--interface-reboot requires --interface-properties")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -72,7 +75,7 @@ sys.path.insert(0, str(ROOT / "tools/build"))
 from m1 import command, pinned_tools
 
 
-def build(out):
+def build(out, interface_phase=0):
     tools = pinned_tools()
     obj, exe = out / "probe.obj", out / "probe.exe"
     exports = {"kernel32": ("WriteFile", "GetStdHandle", "ExitProcess")}
@@ -128,6 +131,8 @@ def build(out):
             defines.append("-DUSB_PROPERTY_FIXTURE1413")
         if args.interface_properties:
             defines.append("-DUSB_INTERFACE_PROPERTY_FIXTURE1413")
+        if interface_phase:
+            defines.append(f"-DUSB_INTERFACE_REBOOT_PHASE={interface_phase}")
         if args.dispatch_status_check:
             defines.append("-DDISPATCH_STATUS_FIXTURE1413")
         defines.extend((f"-DWDM_BUFFERED_INPUT={wdm_input}", f"-DWDM_PENDING_INPUT={pending_input}"))
@@ -254,7 +259,7 @@ def main():
                      "wdm-driver-caller-output.txt", "wdm-driver-serial.log"):
         (out / artifact).unlink(missing_ok=True)
     c.OUT = out
-    fixture = build(out)
+    fixture = build(out, 1 if args.interface_reboot else 0)
     driver = build_driver(out) if args.driver else None
     if args.reference_driver:
         unsupported_driver = (Path(os.environ["SystemRoot"]) /
@@ -374,7 +379,7 @@ def main():
             visible_pixels = sum(count for count, color in frame.convert("RGB").getcolors(frame.width * frame.height)
                                  if color == (128, 64, 255))
 
-    def test(name, expected, cpu=None):
+    def test(name, expected, cpu=None, inspect_reference=True):
         with boot(name, cpu) as guest:
             pointer = desktop(guest)
             task(guest, pointer, 12005)
@@ -387,7 +392,7 @@ def main():
             (out / (name + "-caller-output.txt")).write_text(output, encoding="utf-8")
             if expected not in output.splitlines():
                 raise AssertionError(output)
-            if args.reference_driver:
+            if args.reference_driver and inspect_reference:
                 lines = output.splitlines()
                 mapped = next((index for index, line in enumerate(lines)
                                if line.startswith(("Mapped PE image: DriverUnsupported1413.sys ", "Mapped original image: DriverUnsupported1413.sys "))), None)
@@ -451,6 +456,24 @@ def main():
             if "M1413_WDM_INTERFACE_PROPERTY_PASS" not in caller_output.splitlines():
                 raise AssertionError(caller_output)
             report["usb_interface_property_fixture_completed"] = True
+        if args.interface_reboot:
+            if "M1413_WDM_INTERFACE_REBOOT_VALUE_SAVED" not in caller_output.splitlines():
+                raise AssertionError(caller_output)
+            reader_dir = out / "reboot-reader"
+            reader_dir.mkdir(exist_ok=True)
+            reader = build(reader_dir, 2)
+            volume = StoppedDisk(disk, library())
+            try:
+                volume.put(product + "/7zFM.exe", reader)
+            finally:
+                volume.close()
+            reader_retained, _ = test("wdm-interface-reboot", "M1413_WDM_INTERFACE_REBOOT_READ_PASS",
+                                      inspect_reference=False)
+            if reader_retained != 0:
+                raise AssertionError(reader_retained)
+            report.update(interface_property_after_disk_only_boot=True,
+                          interface_reboot_reader_sha256=hashlib.sha256(reader).hexdigest(),
+                          interface_reboot_retained_pages=reader_retained)
         expected_results = {"BUFFERED": wdm_input * 2 + 1, "PENDING": pending_input + 37,
                             "DRAINING": pending_input + 37}
         observations = {}

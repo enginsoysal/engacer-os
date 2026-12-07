@@ -142,6 +142,18 @@ void entry(void){
     int64_t usb=usb_session(W8_USB_INTERFACE_OPEN1413,devices[0].device);
     if(usb<=0)ExitProcess(146);
 #ifdef USB_INTERFACE_PROPERTY_FIXTURE1413
+#if USB_INTERFACE_REBOOT_PHASE == 2
+    uint32_t saved=WDM_BUFFERED_INPUT^0x22158037u;
+    if(EngacerDriverControlW(driver,0x80002044u,&saved)||saved!=(WDM_BUFFERED_INPUT^0x22158037u))
+        ExitProcess(153);
+    if(EngacerDriverControlW(driver,0x80002048u,&saved)||
+       usb_session(W8_USB_INTERFACE_CLOSE1413,(uint64_t)usb))ExitProcess(154);
+    static const char read_marker[]="M1413_WDM_INTERFACE_REBOOT_READ_PASS\n";
+    unsigned read_written=0;
+    if(!WriteFile(GetStdHandle((unsigned)-11),read_marker,sizeof(read_marker)-1,&read_written,0))
+        ExitProcess(155);
+    ExitProcess(0);
+#endif
     for(unsigned code=0x80002040u;code<=0x80002048u;code+=4){
         uint32_t payload=WDM_BUFFERED_INPUT^0x87268135u;
         if(EngacerDriverControlW(driver,code,&payload)||payload!=(WDM_BUFFERED_INPUT^0x87268135u))
@@ -249,6 +261,14 @@ void entry(void){
     static const char message[]="M1413_WDM_DRIVER_CALLBACK_PASS\n";
     if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(message)-1,&written,0))ExitProcess(83);
 #ifdef USB_PROPERTY_FIXTURE1413
+#if USB_INTERFACE_REBOOT_PHASE == 1
+    uint32_t saved=WDM_BUFFERED_INPUT^0x22158037u;
+    if(EngacerDriverControlW(driver,0x80002040u,&saved)||saved!=(WDM_BUFFERED_INPUT^0x22158037u))
+        ExitProcess(156);
+    static const char save_marker[]="M1413_WDM_INTERFACE_REBOOT_VALUE_SAVED\n";
+    if(!WriteFile(GetStdHandle((unsigned)-11),save_marker,sizeof(save_marker)-1,&written,0))
+        ExitProcess(157);
+#endif
     if(usb_session(W8_USB_INTERFACE_CLOSE1413,(uint64_t)usb))ExitProcess(147);
     static const char property_message[]="M1413_WDM_USB_PROPERTY_PASS\n";
     if(!WriteFile(GetStdHandle((unsigned)-11),property_message,sizeof(property_message)-1,&written,0))ExitProcess(148);
