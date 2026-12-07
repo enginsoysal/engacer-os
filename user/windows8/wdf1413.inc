@@ -293,6 +293,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [179]=(void *)wdf_io_target_wdm1413,
  [192]=(void *)wdf_memory_create1413,
  [194]=(void *)wdf_memory_buffer1413,
+ [197]=(void *)wdf_memory_copy_from1413,
  [202]=(void *)wdf_typed_context1413,
  [204]=(void *)wdf_context_object1413,
  [205]=(void *)wdf_object_reference1413,

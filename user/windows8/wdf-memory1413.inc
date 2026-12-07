@@ -35,3 +35,15 @@ static void *MS wdf_memory_buffer1413(wdf1413_globals *globals,uint64_t handle,s
  if(length)*length=object->memory.length;
  return object->memory.buffer;
 }
+
+static int32_t MS wdf_memory_copy_from1413(wdf1413_globals *globals,uint64_t handle,
+                                           size_t offset,const void *source,size_t bytes){
+ size_t capacity=0;
+ uint8_t *destination=wdf_memory_buffer1413(globals,handle,&capacity);
+ if(!destination||!bytes)return wdf_invalid1413;
+ if(offset>capacity||bytes>capacity-offset)return (int32_t)0xc0000023u;
+ if(!interface_access1413(source,bytes,1)||!interface_access1413(destination+offset,bytes,2))
+  return wdf_invalid1413;
+ memmove(destination+offset,source,bytes);
+ return 0;
+}
