@@ -1544,3 +1544,32 @@ requires confirmation in the guest. No original USB transfer is proven.
 [Host bounds and mutation test](../../evidence/audit/stage13cookie/pe-cookie-host.json)
 [Original WinUSB retest](../../evidence/audit/stage13cookie/winusb-entry.json)
 [Compiler-protected test fixture](../../evidence/audit/stage13cookie/cookie-native/)
+
+### Ownership checks for copied WDF registry paths
+
+Commit 0ab56f8e associates the app-private driver lifetime with a counted
+service path derived from its image name. WDF bind, create and unbind and
+WPP start check copied paths by length and contents within that lifetime.
+The service path names the private driver identity and does not create a
+service registration or open a registry handle.
+
+The exact development ISO installed and started twice without its media.
+An independent x64 WDF fixture bound, created its provisional driver object
+and unbound using a separate copy of the path. A changed path and an invalid
+buffer were rejected. The host test detected removal of the content check.
+
+The unmodified WinUSB advanced through its PE entry point and framework
+driver initialization. QEMU instruction tracing shows the original
+EvtDriverDeviceAdd body ran and loaded function-table slot 55 at guest
+0x11003917c (image RVA 0x1917c). That slot is
+WdfDeviceInitSetPnpPowerEventCallbacks and remains unpopulated. The call
+through the null slot caused the observed page fault at zero. The test
+proves entry into AddDevice with an owned USB session. It does not prove a
+created WDF device or original USB I/O.
+
+[KMDF callback registration contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdfdevice/nf-wdfdevice-wdfdeviceinitsetpnppowereventcallbacks)
+[Installed QEMU baseline](../../evidence/audit/stage13wdfpath/qemu-installed.json)
+[Native copied-path check](../../evidence/audit/stage13wdfpath/wdf-path-native.json)
+[Host content mutation](../../evidence/audit/stage13wdfpath/wdf-path-host.json)
+[Original WinUSB retest](../../evidence/audit/stage13wdfpath/winusb-entry.json)
+[Original AddDevice instruction trace](../../evidence/audit/stage13wdfpath/driver-execution.log)

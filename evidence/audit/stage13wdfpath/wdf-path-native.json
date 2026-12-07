@@ -1,0 +1,10 @@
+{
+  "build_id": "82ae44c4643b2ca00539200e2d577bfe",
+  "iso_sha256": "9dbabac1e9dc62fe77ac09d3d824fbc8a1eb7e3d3180ebc4ba2602c0f8142a14",
+  "source_commit": "0ab56f8e74a2ca322336b2e4d062f3eb1c16b33f",
+  "seed": 762119,
+  "caller_sha256": "14ddb0e1f006ba5630011709d50abe33a0e34dcbbe9721487324bba9f81bbb4b",
+  "driver_sha256": "ab38079b24dd8d07b70d50a21f2f05635e8411e15758eee466db84422b276a13",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1406345558\nRunning the Windows executable in a protected process.\n\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=837555770\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=837555770\nM1413_WDF_OWNED_PATH_PASS\n",
+  "scope": "Native WDF bind, create and unbind against independent copies of the counted private service path, with bad path and bad buffer rejection"
+}
