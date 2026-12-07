@@ -14,11 +14,15 @@ typedef struct {
  uint64_t information,queue,next,input_memory,output_memory;
  uint64_t transfer_pipe,transfer_memory;
  size_t transfer_offset,transfer_length;
+ uintptr_t transfer_callback,transfer_context;
+ int32_t transfer_status;
+ unsigned transfer_pending;
  unsigned completions,stopping,acknowledged;
  int32_t status;
 } wdf1413_control;
 
 static wdf1413_control *wdf_control1413;
+static void wdf_usb_drain_transfer1413(void);
 
 static int32_t MS wdf_queue_create1413(wdf1413_globals *globals,uint64_t device,
  const wdf1413_queue_config *config,const wdf1413_object_attributes *attributes,uint64_t *result){
@@ -260,6 +264,7 @@ static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,void *transfe
     (queue,wdf1413.file.request,output,input,code);
   else
    ((void(MS*)(uint64_t,uint64_t))target->queue.otherwise)(queue,wdf1413.file.request);
+  wdf_usb_drain_transfer1413();
   wdf_work_drain1413(0);
   if(control.completions)break;
   if(!control.next)wdf_control_stop1413(&control,wdf_live_queue1413(queue));
