@@ -166,6 +166,10 @@ static int32_t MS wdf_device_create1413(wdf1413_globals *globals,uint64_t *init,
  return 0;
 }
 
+static wdm1413_driver_object *MS wdf_wdm_driver1413(wdf1413_globals *globals,uint64_t driver){
+ return wdf_globals_live1413(globals)&&driver&&driver==wdf1413.driver_handle?wdf1413.driver:0;
+}
+
 static wdm1413_device_object *MS wdf_device_object1413(wdf1413_globals *globals,uint64_t device){
  return wdf_globals_live1413(globals)&&device&&device==wdf1413.device_handle?driver_device1413:0;
 }
@@ -226,6 +230,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [75]=(void *)wdf_device_create1413,
  [92]=(void *)wdf_default_queue1413,
  [116]=(void *)wdf_driver_create1413,
+ [118]=(void *)wdf_wdm_driver1413,
  [125]=(void *)wdf_fdo_open_registry1413,
  [137]=(void *)wdf_file_name1413,
  [139]=(void *)wdf_file_device1413,
