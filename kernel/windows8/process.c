@@ -2354,6 +2354,8 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  }
  case W8_SYS_PROCESSES148:{
+  /* All Windows processes run in the interactive desktop session. */
+  const uint32_t interactive_session=1;
 #ifdef ENGINE_M14
   if(b==17)return d||e?-87:process_wow64_status1411(a,c);
   if(b==18)return c||d||e?-87:process_self_access1411(a,8);
@@ -2365,6 +2367,7 @@ static int64_t dispatch8(trap_frame*f){
   if(b==24)return c||d||e?-87:process_service_validate1411(a);
   if(b==25)return d||e?-87:process_service_stop1411(a,c);
   if(b==26)return a||c||d||e?-87:process_service_take_control1411();
+  if(b==W8_PROCESS_ACTIVE_CONSOLE1413)return a||c||d||e?-87:(int64_t)interactive_session;
   if(b==W8_PROCESS_CRITICAL_REGION1413){
    if(a>2||c||d||e)return -87;
    thread142 *thread=threads142+current142;
@@ -2445,9 +2448,7 @@ static int64_t dispatch8(trap_frame*f){
    if(a>UINT32_MAX||!c||d||e)return -87;
    int64_t target=query_process_space1411((unsigned)a);
    if(target<0)return target;
-   // All Windows processes run in the interactive desktop session.
-   const uint32_t session=1;
-   return user8(c,(void *)&session,sizeof(session),1)?-998:0;
+   return user8(c,(void *)&interactive_session,sizeof(interactive_session),1)?-998:0;
   }
   _Static_assert(SPACES142==W8_PROCESS_SNAPSHOT_MAX148,"Process inventory must cover every Windows space");
   if(c||d||e||(b>1&&b!=13))return -87;

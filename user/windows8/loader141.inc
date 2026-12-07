@@ -593,6 +593,11 @@ static int32_t MS driver_query_token_session1413(const void *token,uint32_t *ses
  return status;
 }
 
+static uint32_t MS driver_active_console1413(void){
+ int64_t session=(int64_t)sys8(W8_SYS_PROCESSES148,0,W8_PROCESS_ACTIVE_CONSOLE1413,0,0,0);
+ return session<0?UINT32_MAX:(uint32_t)session;
+}
+
 static int32_t MS driver_requestor_session1413(const wdm1413_irp *request,uint32_t *session){
  if(!session||driver_execution_level1413()>1||
     sys8(W8_SYS_ACCESS,(uintptr_t)session,sizeof(*session),2,0,0))return (int32_t)0xc000000du;
@@ -1190,6 +1195,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"PsGetCurrentThreadId"))return (void *)driver_current_tid1413;
  if(equal8(name,"PsGetProcessImageFileName"))return (void *)driver_process_image_name1413;
  if(equal8(name,"PsGetProcessId"))return (void *)driver_process_pid1413;
+ if(equal8(name,"RtlGetActiveConsoleId"))return (void *)driver_active_console1413;
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
  if(equal8(name,"ZwOpenKey"))return (void *)wdm_registry_open1413;
