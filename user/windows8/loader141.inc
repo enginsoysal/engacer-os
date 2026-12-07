@@ -1230,6 +1230,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
    if(initialized<0)status=initialized;
    else{
     int32_t added=wdf_add_device1413();
+    if(added>=0)added=wdf_file_open1413();
     if(added<0)status=added;
     uint64_t dispatch=driver.major_function[14];
     if(added>=0&&driver_callback1413(module,dispatch)){
@@ -1277,6 +1278,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
       }else if(status==0x103)status=unsupported;
      }
     }
+    wdf_file_close1413();
     lock_enter142(&driver_device_lock1413);
     driver_device_closing1413=1;
     unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;

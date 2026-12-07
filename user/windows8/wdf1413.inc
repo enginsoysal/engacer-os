@@ -34,6 +34,13 @@ typedef struct {
 } wdf1413_pnp_callbacks;
 _Static_assert(sizeof(wdf1413_pnp_callbacks)==144,"KMDF 1.15 PnP callback layout");
 
+typedef struct {
+ uint32_t size;
+ uintptr_t create,close,cleanup;
+ uint32_t forward,file_class;
+} wdf1413_file_config;
+_Static_assert(sizeof(wdf1413_file_config)==40,"KMDF file object config layout");
+
 static struct {
  wdm1413_driver_object *driver;
  const wdm1413_unicode_string *registry;
@@ -48,6 +55,14 @@ static struct {
  int32_t pnp_error;
  unsigned prepared,in_d0,managed;
  uint64_t raw_resources,translated_resources;
+ wdf1413_file_config file_config;
+ int32_t file_error;
+ struct {
+  uint64_t handle,request,owner;
+  wdm1413_unicode_string name;
+  int32_t status;
+  unsigned completions;
+ } file;
 } wdf1413;
 static uint64_t wdf_serial1413;
 static const int32_t wdf_invalid1413=(int32_t)0xc000000du;
@@ -101,6 +116,7 @@ static int32_t MS wdf_device_create1413(wdf1413_globals *globals,uint64_t *init,
     !interface_access1413(result,sizeof(*result),2)||init==result||
     !wdf1413.init_handle||*init!=wdf1413.init_handle)return wdf_invalid1413;
  if(wdf1413.pnp_error)return wdf1413.pnp_error;
+ if(wdf1413.file_error)return wdf1413.file_error;
  if(attributes)return wdf_unsupported1413;
  wdf1413.device_handle=++wdf_serial1413;
  wdf1413.init_handle=0;
@@ -143,14 +159,21 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
 }
 
 #include "wdf-pnp1413.inc"
+#include "wdf-file1413.inc"
 
 static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [31]=(void *)wdf_device_object1413,
  [33]=(void *)wdf_physical_device1413,
  [46]=(void *)wdf_assign_idle1413,
  [55]=(void *)wdf_set_pnp1413,
+ [71]=(void *)wdf_set_file_config1413,
  [75]=(void *)wdf_device_create1413,
  [116]=(void *)wdf_driver_create1413,
+ [137]=(void *)wdf_file_name1413,
+ [139]=(void *)wdf_file_device1413,
+ [263]=(void *)wdf_complete_open1413,
+ [265]=(void *)wdf_complete_open_info1413,
+ [277]=(void *)wdf_create_request_file1413,
  [304]=(void *)wdf_resource_count1413,
  [305]=(void *)wdf_resource_descriptor1413
 };
