@@ -997,3 +997,24 @@ driver USB transfer has been observed.
 [Clean installation and boots](../../evidence/audit/stage13wdmlist/compact.json)
 [Native list checks and WinUSB observations](../../evidence/audit/stage13wdmlist/interlocked-list-winusb.json)
 [Malformed list refusal](../../evidence/audit/stage13wdmlist/malformed-list.json)
+
+### Reconcile the USB detach observer from audit Round 15
+
+The original USB removal observer lost five relevant acceptance gates
+under Python optimization. This finding was repaired in d3d3d61b but
+was omitted from the first nine-row worklist. The old and current
+source gates were extracted and run for valid and invalid baseline,
+timeout, DMA reclaim, replacement DMA count and payload data at
+optimization levels 0, 1 and 2. All 60 outcomes matched expectations.
+The optimized old gates accepted each invalid condition. The current
+gates rejected them at every level and retained the positive paths.
+
+The archived positive BOT and UAS runs used independently generated
+replacement bytes, and later runs verified retention across disk-only
+restart. A fresh BOT rerun against the exact stage13wdmlist development
+image is running. This work concerns the native xHCI storage path and
+its acceptance gates. It does not qualify use of WinUSB.
+
+[USB observer controls](../../evidence/audit/usb-detach-observer-reconciliation.json)
+[Archived BOT result](../../evidence/audit/usb-bot-independent-replacement.json)
+[Archived UAS result](../../evidence/audit/usb-uas-independent-replacement.json)
