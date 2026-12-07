@@ -134,10 +134,14 @@ static void MS wdf_usb_interface_descriptor1413(wdf1413_globals *globals,uint64_
 
 static void MS wdf_usb_pipe_info1413(wdf1413_globals *globals,uint64_t handle,wdf1413_usb_pipe_info *info){
  const wdf_object1413 *pipe=wdf_usb_object1413(globals,handle,WDF_OBJECT_USB_PIPE1413);
- if(!pipe||!interface_access1413(info,sizeof(*info),3)||info->size!=sizeof(*info))return;
+ if(!pipe||!interface_access1413(info,sizeof(*info),2))return;
  const uint8_t *descriptor=pipe->usb.descriptor;
- *info=(wdf1413_usb_pipe_info){.size=sizeof(*info),.packet=(descriptor[4]|descriptor[5]<<8)&0x7ff,
-  .endpoint=descriptor[2],.interval=descriptor[6],.type=3};
+ info->packet=(descriptor[4]|descriptor[5]<<8)&0x7ff;
+ info->endpoint=descriptor[2];
+ info->interval=descriptor[6];
+ info->setting=0;
+ info->type=3;
+ info->maximum=W8_USB_BULK_MAX1413;
 }
 
 static uint64_t MS wdf_usb_get_pipe1413(wdf1413_globals *globals,uint64_t handle,
