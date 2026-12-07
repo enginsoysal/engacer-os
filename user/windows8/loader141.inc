@@ -575,6 +575,55 @@ static int32_t MS driver_version1413(void *data){
 #include "wdm-mdl1413.inc"
 #include "wdm-debug1413.inc"
 #include "wdf1413.inc"
+
+/* The current driver owns its client-keyed extensions until unload. */
+#define DRIVER_EXTENSION_TAG1413 0x43747845u
+static struct {const void *key;void *data;} driver_extensions1413[8];
+static lock142 driver_extensions_lock1413;
+
+static int32_t MS driver_extension_allocate1413(wdm1413_driver_object *driver,const void *key,
+                                                uint32_t size,void **result){
+ const int32_t invalid=(int32_t)0xc000000du,resources=(int32_t)0xc000009au;
+ if(!driver||driver!=wdf1413.driver||!key||!size||size>DRIVER_POOL_SLOT1413||
+    driver_execution_level1413()>1||!interface_access1413(result,sizeof(*result),2))return invalid;
+ *result=0;
+ lock_enter142(&driver_extensions_lock1413);
+ unsigned available=8;
+ int32_t status=resources;
+ for(unsigned i=0;i<8;i++){
+  if(driver_extensions1413[i].key==key){
+   status=(int32_t)0xc0000035u;
+   goto done;
+  }
+  if(!driver_extensions1413[i].key&&available==8)available=i;
+ }
+ if(available<8){
+  void *data=driver_pool_allocate1413(0x40,size,DRIVER_EXTENSION_TAG1413);
+  if(data){
+   memset(data,0,size);
+   driver_extensions1413[available].key=key;
+   driver_extensions1413[available].data=data;
+   *result=data;
+   status=0;
+  }
+ }
+ done:
+ lock_leave142(&driver_extensions_lock1413);
+ return status;
+}
+
+static void *MS driver_extension_get1413(wdm1413_driver_object *driver,const void *key){
+ if(!driver||driver!=wdf1413.driver||!key)return 0;
+ lock_enter142(&driver_extensions_lock1413);
+ void *data=0;
+ for(unsigned i=0;i<8;i++)if(driver_extensions1413[i].key==key){
+  data=driver_extensions1413[i].data;
+  break;
+ }
+ lock_leave142(&driver_extensions_lock1413);
+ return data;
+}
+
 #include "wpp1413.inc"
 
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
@@ -675,6 +724,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"IoAllocateDriverObjectExtension"))return (void *)driver_extension_allocate1413;
+ if(equal8(name,"IoGetDriverObjectExtension"))return (void *)driver_extension_get1413;
  if(equal8(name,"EtwRegister"))return (void *)driver_etw_register1413;
  if(equal8(name,"EtwUnregister"))return (void *)driver_etw_unregister1413;
  if(equal8(name,"EtwWriteTransfer"))return (void *)driver_etw_write_transfer1413;
@@ -1348,6 +1399,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
  driver_interfaces1413=0;
  lock_leave142(&driver_interfaces_lock1413);
  driver_mdls_close1413();
+ memset(driver_extensions1413,0,sizeof(driver_extensions1413));
  driver_pool_close1413();
  if(base)pe8_release_impl142(base);
  driver_active1413=0;
