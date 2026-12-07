@@ -1,0 +1,10 @@
+{
+  "source_commit": "beff45b539d83cdb8ba4d75d977f9dc7a253886f",
+  "original_status": 0,
+  "mutated_status": 2,
+  "cases_per_build": 256,
+  "original_sha256": "f463c16d73d1c869a870a942b6b84f56ea6f82a44d40cc383f06837ae7ab8d15",
+  "mutant_sha256": "b3290d9b28d52c05fcd404c0867ae6fc869c5e04c83ca5522a6255b06be94d72",
+  "scope": "Actual syscall dispatcher with controlled device peer; the short IN payload and untouched buffer tail are required",
+  "mutation": "Suppress the one copy from the completed IN transfer into the user buffer in a scratch copy"
+}

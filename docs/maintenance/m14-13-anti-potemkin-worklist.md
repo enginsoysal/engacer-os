@@ -1273,3 +1273,34 @@ application data through it.
 [Native session and reattachment evidence](../../evidence/audit/stage13usbown/ownership-native.json)
 [Host session control](../../evidence/audit/stage13usbown/ownership-host.json)
 [Disabled-arbitration mutation](../../evidence/audit/stage13usbown/ownership-mutation.json)
+
+### Native USB bulk data through the owned interface
+
+Commit beff45b5 uses the endpoint descriptors to configure a full-speed or
+high-speed bulk IN/OUT pair. The private session syscall validates the
+attachment, direction, length and user buffer. The xHCI controller moves
+the data through a kernel-owned DMA buffer. Failed transfers quarantine
+the slot until normal controller removal so unresolved DMA is not reused.
+The current operation is synchronous and limited to 1,024 bytes.
+
+The exact candidate installed and booted twice from disk in QEMU. An
+installed x64 probe wrote 29 seeded bytes and received 31 different bytes
+from the independent QEMU device socket. The probe checked the short IN
+length, preserved tail, invalid pipe, excessive size, invalid address and
+closed-session refusal. The first run used a read-only buffer for the
+invalid IN pipe test and hit the address guard. The second hit a socket
+teardown race after payload validation. The final run isolated the pipe
+check with writable memory and awaited the peer before shutting down QEMU.
+A host mutation removing the copy back to the caller failed all 256 cases.
+
+The reference winusb.sys still stops before DriverEntry at
+`ntoskrnl.exe!PoDirectedDripsSetDeviceFlags`. Read-only inspection of the
+same binary establishes a KMDF 1.15 bind record with 444 table slots.
+The native bulk test does not execute that framework or the original driver.
+
+[Installed QEMU baseline](../../evidence/audit/stage13usbbulk/qemu-installed.json)
+[Native bidirectional payload](../../evidence/audit/stage13usbbulk/bulk-native.json)
+[Suppressed copy mutation](../../evidence/audit/stage13usbbulk/bulk-mutation.json)
+[Original WinUSB retest](../../evidence/audit/stage13usbbulk/original-winusb.json)
+[WinUSB bind record](../../evidence/audit/stage13usbbulk/winusb-wdf-bind-reference.json)
+[WDF loader contract](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/framework/shared/inc/private/common/fxldr.h)

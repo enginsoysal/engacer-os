@@ -1,0 +1,11 @@
+{
+  "build_id": "0394a8f5f6392d1afb9548f6066d2079",
+  "iso_sha256": "1cb477942dea0ca565feaa356b942b59303bbea9faa4088917373ad1c721ddca",
+  "source_commit": "beff45b539d83cdb8ba4d75d977f9dc7a253886f",
+  "caller_sha256": "02d8498aae297b48735182a4e885f8c4b39d6b79007412d4ef537bb50db90346",
+  "seed": 1413227,
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=415169746\nRunning the Windows executable in a protected process.\n\nM1413_VENDOR_BULK_OUT_PASS\nM1413_VENDOR_BULK_IN_PASS\nM1413_VENDOR_BULK_BOUNDS_PASS\n",
+  "device_socket_received": "0529e87994a28d6357f78a22ae2d4ea75e33a8ee0967808bfb9e24722a",
+  "device_socket_sent": "b91502239cac5060f14efd7c6e25f51455546013f97ce9eb8ff557b3aa1706",
+  "scope": "Native xHCI bulk IN and OUT with independent QEMU device peer and guest short-read, invalid request and stale-session assertions"
+}
