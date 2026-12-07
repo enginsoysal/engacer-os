@@ -22,6 +22,7 @@ static unsigned driver_child_refs1413[8];
 static unsigned driver_device_refs1413,driver_usb_pdo_refs1413,driver_device_closing1413;
 static uint64_t driver_usb_session1413;
 static unsigned driver_callback1413(const module141 *module,uint64_t address);
+static const module141 *feature_module1413;
 
 typedef void (MS *driver_work_callback1413)(wdm1413_device_object *,void *);
 static struct {
@@ -252,20 +253,117 @@ static const void *MS driver_parse_configuration1413(const uint8_t *buffer,const
  return 0;
 }
 /* Driver events keep their signal state and wait queues in kernel objects. */
-static struct {void *object; HANDLE handle; unsigned kind;} driver_events1413[16];
+typedef void (MS *driver_dpc_routine1413)(void *,void *,void *,void *);
+typedef struct {void *object,*context;driver_dpc_routine1413 routine;} driver_dpc1413;
+typedef struct {void *object;HANDLE handle;unsigned kind;uint64_t deadline;driver_dpc1413 *dpc;} driver_dispatch1413;
+static driver_dispatch1413 driver_events1413[16];
+static driver_dpc1413 driver_dpcs1413[16];
+static struct {HANDLE wake,thread;unsigned stopping;uint64_t spin,executing;} driver_dpc_worker1413;
+static void MS driver_spin_initialize1413(uint64_t *lock);
+static uint8_t MS driver_spin_acquire1413(uint64_t *lock);
+static void MS driver_spin_release1413(uint64_t *lock,uint8_t previous);
 static lock142 driver_event_lock1413;
 
-static HANDLE driver_dispatch_handle1413(const void *object,unsigned kind){
- HANDLE handle=0;
- lock_enter142(&driver_event_lock1413);
- for(unsigned i=0;i<16;++i)
+/* The caller holds driver_event_lock1413. */
+static driver_dispatch1413 *driver_dispatch_find1413(const void *object,unsigned kind){
+ if(object)for(unsigned i=0;i<16;++i)
   if(driver_events1413[i].handle&&driver_events1413[i].object==object&&
-     (!kind||driver_events1413[i].kind==kind)){
-   handle=driver_events1413[i].handle;
-   break;
-  }
+     (!kind||driver_events1413[i].kind==kind))return &driver_events1413[i];
+ return 0;
+}
+
+static HANDLE driver_dispatch_handle1413(const void *object,unsigned kind){
+ lock_enter142(&driver_event_lock1413);
+ driver_dispatch1413 *slot=driver_dispatch_find1413(object,kind);
+ HANDLE handle=slot?slot->handle:0;
  lock_leave142(&driver_event_lock1413);
  return handle;
+}
+
+static void driver_dpc_wake1413(void){
+ if(driver_dpc_worker1413.wake&&
+    sys8(W8_SYS_SYNC_OPERATION,driver_dpc_worker1413.wake,1,0,0,0))
+  fail8("Private DPC worker could not be signaled.");
+}
+
+static unsigned MS driver_dpc_run1413(void *unused){
+ (void)unused;
+ for(;;){
+  lock_enter142(&driver_event_lock1413);
+  if(driver_dpc_worker1413.stopping){
+   lock_leave142(&driver_event_lock1413);
+   return 0;
+  }
+  uint64_t deadline=UINT64_MAX,now=sys8(W8_SYS_TIME,0,0,0,0,0);
+  driver_dispatch1413 *ready=0;
+  for(unsigned i=0;i<16;i++){
+   driver_dispatch1413 *slot=&driver_events1413[i];
+   if(slot->dpc&&slot->deadline<deadline){ready=slot;deadline=slot->deadline;}
+  }
+  if(ready&&deadline<=now){
+   driver_dpc1413 dpc=*ready->dpc;
+   ready->dpc=0;
+   lock_leave142(&driver_event_lock1413);
+   uint8_t level=driver_spin_acquire1413(&driver_dpc_worker1413.spin);
+   __atomic_store_n(&driver_dpc_worker1413.executing,tid142(),__ATOMIC_RELEASE);
+   dpc.routine(dpc.object,dpc.context,0,0);
+   __atomic_store_n(&driver_dpc_worker1413.executing,0,__ATOMIC_RELEASE);
+   driver_spin_release1413(&driver_dpc_worker1413.spin,level);
+   continue;
+  }
+  uint64_t delay=deadline-now;
+  w8_wait_request142 request={.handles={driver_dpc_worker1413.wake},.count=1,
+   .timeout=deadline==UINT64_MAX?UINT32_MAX:delay>=UINT32_MAX?UINT32_MAX-1:(uint32_t)delay};
+  lock_leave142(&driver_event_lock1413);
+  int64_t result=(int64_t)sys8(W8_SYS_WAIT_OBJECTS,(uintptr_t)&request,0,0,0,0);
+  if(result!=0&&result!=258)fail8("Private DPC worker wait failed.");
+ }
+}
+
+static void driver_dpc_start1413(void){
+ if(driver_dpc_worker1413.thread)return;
+ w8_sync_request142 request={.kind=1,.maximum=1};
+ w8_sync_result142 result={0};
+ if(sys8(W8_SYS_SYNC_CREATE,(uintptr_t)&request,(uintptr_t)&result,0,0,0))
+  fail8("Could not allocate private DPC worker event.");
+ driver_dpc_worker1413.wake=result.handle;
+ driver_spin_initialize1413(&driver_dpc_worker1413.spin);
+ driver_dpc_worker1413.thread=driver_worker_start1413(driver_dpc_run1413,0);
+ if(!driver_dpc_worker1413.thread)fail8("Could not start private DPC worker.");
+}
+
+static void driver_dpc_stop1413(void){
+ lock_enter142(&driver_event_lock1413);
+ driver_dpc_worker1413.stopping=1;
+ HANDLE thread=driver_dpc_worker1413.thread;
+ driver_dpc_wake1413();
+ lock_leave142(&driver_event_lock1413);
+ if(thread){
+  driver_worker_join1413(thread);
+  if(sys8(W8_SYS_SYNC_CLOSE,driver_dpc_worker1413.wake,0,0,0,0))
+   fail8("Could not close private DPC worker event.");
+  driver_dpc_worker1413.thread=driver_dpc_worker1413.wake=0;
+ }
+}
+
+static void MS driver_dpc_init1413(void *object,driver_dpc_routine1413 routine,void *context){
+ if(!object||((uintptr_t)object&7)||sys8(W8_SYS_ACCESS,(uintptr_t)object,64,2,0,0)||
+    !driver_callback1413(feature_module1413,(uintptr_t)routine))
+  fail8("Invalid private DPC initialization.");
+ lock_enter142(&driver_event_lock1413);
+ for(unsigned i=0;i<16;++i){
+  if(driver_dpcs1413[i].object==object)fail8("Private DPC already initialized.");
+  if(!driver_dpcs1413[i].object){
+   driver_dpcs1413[i]=(driver_dpc1413){object,context,routine};
+   lock_leave142(&driver_event_lock1413);
+   return;
+  }
+ }
+ fail8("Private DPC quota exhausted.");
+}
+
+static uint8_t MS driver_is_executing_dpc1413(void){
+ return __atomic_load_n(&driver_dpc_worker1413.executing,__ATOMIC_ACQUIRE)==tid142();
 }
 
 static void driver_dispatch_init1413(void *object,unsigned type,unsigned kind,uint8_t initial){
@@ -285,9 +383,8 @@ static void driver_dispatch_init1413(void *object,unsigned type,unsigned kind,ui
  w8_sync_result142 result={0};
  if(sys8(W8_SYS_SYNC_CREATE,(uintptr_t)&request,(uintptr_t)&result,0,0,0))
   fail8("Could not allocate private driver event.");
- driver_events1413[slot].object=object;
- driver_events1413[slot].handle=result.handle;
- driver_events1413[slot].kind=kind;
+ driver_events1413[slot]=(driver_dispatch1413){.object=object,.handle=result.handle,.kind=kind};
+ driver_dpc_wake1413();
  lock_leave142(&driver_event_lock1413);
 }
 
@@ -304,23 +401,43 @@ static void MS driver_timer_initialize1413(void *object){
 }
 
 static uint8_t MS driver_timer_set1413(void *object,int64_t due,const void *dpc){
- HANDLE handle=driver_dispatch_handle1413(object,3);
- if(!handle||dpc)fail8("Invalid private timer or unsupported timer callback.");
+
  uint64_t now=sys8(W8_SYS_TIME,0,0,0,0,0);
  uint64_t clock=due>0?sys8(W8_SYS_TIME,1,0,0,0,0):0;
  uint64_t units=due<0?(uint64_t)(-(due+1))+1:
                 (uint64_t)due>clock?(uint64_t)due-clock:0;
  uint64_t delay=units/10000+(units%10000!=0);
  if(delay>UINT64_MAX-now)fail8("Private driver timer deadline overflow.");
- int64_t previous=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,W8_SYNC_TIMER_REPLACE1413,now+delay,0,0);
+ lock_enter142(&driver_event_lock1413);
+ driver_dispatch1413 *slot=driver_dispatch_find1413(object,3);
+ if(!slot)fail8("Invalid private timer.");
+ driver_dpc1413 *callback=0;
+ if(dpc){
+  for(unsigned i=0;i<16;++i)if(driver_dpcs1413[i].object==dpc){callback=&driver_dpcs1413[i];break;}
+  if(!callback||driver_dpc_worker1413.stopping)fail8("Invalid private timer DPC.");
+  for(unsigned i=0;i<16;++i)
+   if(&driver_events1413[i]!=slot&&driver_events1413[i].dpc==callback)
+    fail8("Private DPC is already assigned to another timer.");
+  driver_dpc_start1413();
+ }
+ int64_t previous=(int64_t)sys8(W8_SYS_SYNC_OPERATION,slot->handle,W8_SYNC_TIMER_REPLACE1413,now+delay,0,0);
  if(previous<0)fail8("Private driver timer could not be armed.");
+ slot->deadline=now+delay;
+ slot->dpc=callback;
+ driver_dpc_wake1413();
+ lock_leave142(&driver_event_lock1413);
  return (uint8_t)previous;
 }
 
 static uint8_t MS driver_timer_cancel1413(void *object){
- HANDLE handle=driver_dispatch_handle1413(object,3);
- int64_t previous=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,W8_SYNC_TIMER_CANCEL1413,0,0,0);
+ lock_enter142(&driver_event_lock1413);
+ driver_dispatch1413 *slot=driver_dispatch_find1413(object,3);
+ if(!slot)fail8("Invalid private timer cancellation.");
+ int64_t previous=(int64_t)sys8(W8_SYS_SYNC_OPERATION,slot->handle,W8_SYNC_TIMER_CANCEL1413,0,0,0);
  if(previous<0)fail8("Invalid private driver timer cancellation.");
+ if(previous)slot->dpc=0;
+ driver_dpc_wake1413();
+ lock_leave142(&driver_event_lock1413);
  return (uint8_t)previous;
 }
 
@@ -706,6 +823,8 @@ static void driver_events_close1413(void){
   if(driver_events1413[i].handle)
    sys8(W8_SYS_SYNC_CLOSE,driver_events1413[i].handle,0,0,0,0);
  memset(driver_events1413,0,sizeof(driver_events1413));
+ memset(driver_dpcs1413,0,sizeof(driver_dpcs1413));
+ memset(&driver_dpc_worker1413,0,sizeof(driver_dpc_worker1413));
 }
 
 /* Driver-private resident pages outside the Win32 VirtualAlloc ranges. */
@@ -1048,6 +1167,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeEnterCriticalRegion"))return (void *)driver_enter_critical_region1413;
  if(equal8(name,"KeLeaveCriticalRegion"))return (void *)driver_leave_critical_region1413;
  if(equal8(name,"KeAreApcsDisabled"))return (void *)driver_apcs_disabled1413;
+ if(equal8(name,"KeInitializeDpc"))return (void *)driver_dpc_init1413;
+ if(equal8(name,"KeIsExecutingDpc"))return (void *)driver_is_executing_dpc1413;
  if(equal8(name,"KeInitializeTimer"))return (void *)driver_timer_initialize1413;
  if(equal8(name,"KeInitializeTimerEx"))return (void *)driver_timer_initialize_ex1413;
  if(equal8(name,"KeSetTimer"))return (void *)driver_timer_set1413;
@@ -1736,11 +1857,13 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
     unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
     lock_leave142(&driver_device_lock1413);
     if(retained)fail8("Private WDM device still referenced before unload.");
+    driver_dpc_stop1413();
     wdf_unload1413();
     if(driver_callback1413(module,driver.driver_unload))
      ((void(MS*)(wdm1413_driver_object *))(uintptr_t)driver.driver_unload)(&driver);
    }
   }
+  driver_dpc_stop1413();
   lock_enter142(&driver_device_lock1413);
   unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
   for(unsigned i=0;i<8;i++)retained|=driver_child_refs1413[i]!=0;

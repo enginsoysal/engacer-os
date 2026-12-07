@@ -21,7 +21,6 @@ typedef struct {
 } feature_total1413;
 
 static lock142 feature_lock1413;
-static const module141 *feature_module1413;
 static uint64_t feature_serial1413;
 static struct {
  uint64_t handle;
