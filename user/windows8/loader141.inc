@@ -576,6 +576,68 @@ static int32_t MS driver_version1413(void *data){
 #include "wdm-debug1413.inc"
 #include "wdf1413.inc"
 
+/* Private unnamed WDM devices are owned by the active driver. Naming and
+ * exposure of child devices require a PnP instance, outside this allocator. */
+#define DRIVER_DEVICE_TAG1413 0x76654445u
+static wdm1413_device_object *driver_children1413[8];
+
+static int32_t MS driver_create_device1413(wdm1413_driver_object *driver,uint32_t extension,
+ const wdm1413_unicode_string *name,uint32_t type,uint32_t characteristics,uint8_t exclusive,
+ wdm1413_device_object **result){
+ const int32_t invalid=(int32_t)0xc000000du,resources=(int32_t)0xc000009au;
+ if(!interface_access1413(result,sizeof(*result),2))return invalid;
+ *result=0;
+ if(!driver||driver!=wdf1413.driver||driver_execution_level1413()>1||exclusive>1||
+    extension>DRIVER_POOL_SLOT1413-sizeof(wdm1413_device_object))return invalid;
+ if(name)return (int32_t)0xc00000bbu;
+ lock_enter142(&driver_device_lock1413);
+ unsigned slot=0;
+ while(slot<8&&driver_children1413[slot])++slot;
+ int32_t status=resources;
+ if(slot<8&&!driver_device_closing1413){
+  size_t bytes=sizeof(wdm1413_device_object)+extension;
+  wdm1413_device_object *device=driver_pool_allocate1413(0x40,bytes,DRIVER_DEVICE_TAG1413);
+  if(device){
+   memset(device,0,bytes);
+   device->type=3;
+   device->size=sizeof(*device);
+   device->driver_object=(uintptr_t)driver;
+   device->device_extension=extension?(uintptr_t)(device+1):0;
+   device->device_type=type;
+   device->characteristics=characteristics;
+   device->flags=0x80u|(exclusive?8u:0u);
+   device->stack_size=1;
+   device->next_device=driver->device_object;
+   driver->device_object=(uintptr_t)device;
+   driver_children1413[slot]=device;
+   *result=device;
+   status=0;
+  }
+ }
+ lock_leave142(&driver_device_lock1413);
+ return status;
+}
+
+static void MS driver_delete_device1413(wdm1413_device_object *device){
+ lock_enter142(&driver_device_lock1413);
+ unsigned slot=0;
+ while(slot<8&&driver_children1413[slot]!=device)++slot;
+ if(!device||slot==8||device->attached_device||device->reference_count||!wdf1413.driver)
+  fail8("Invalid private WDM device deletion.");
+ uintptr_t *link=&wdf1413.driver->device_object;
+ for(unsigned i=0;*link!=(uintptr_t)device;i++){
+  wdm1413_device_object *current=(void *)*link;
+  unsigned known=0;
+  for(unsigned j=0;j<8;j++)known|=current&&current==driver_children1413[j];
+  if(i==8||!known)fail8("Inconsistent private WDM driver device list.");
+  link=&current->next_device;
+ }
+ *link=device->next_device;
+ driver_children1413[slot]=0;
+ driver_pool_free1413(device,DRIVER_DEVICE_TAG1413);
+ lock_leave142(&driver_device_lock1413);
+}
+
 /* The current driver owns its client-keyed extensions until unload. */
 #define DRIVER_EXTENSION_TAG1413 0x43747845u
 static struct {const void *key;void *data;} driver_extensions1413[8];
@@ -724,6 +786,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"IoCreateDevice"))return (void *)driver_create_device1413;
+ if(equal8(name,"IoDeleteDevice"))return (void *)driver_delete_device1413;
  if(equal8(name,"IoAllocateDriverObjectExtension"))return (void *)driver_extension_allocate1413;
  if(equal8(name,"IoGetDriverObjectExtension"))return (void *)driver_extension_get1413;
  if(equal8(name,"EtwRegister"))return (void *)driver_etw_register1413;
@@ -1399,6 +1463,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
  driver_interfaces1413=0;
  lock_leave142(&driver_interfaces_lock1413);
  driver_mdls_close1413();
+ memset(driver_children1413,0,sizeof(driver_children1413));
  memset(driver_extensions1413,0,sizeof(driver_extensions1413));
  driver_pool_close1413();
  if(base)pe8_release_impl142(base);
