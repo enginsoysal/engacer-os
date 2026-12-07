@@ -2031,3 +2031,23 @@ guest 0x11003c1b9. Original bulk transfers remain open.
 [Installed QEMU baseline](../../evidence/audit/stage13hold/qemu-installed.json)
 [Native USB idle reference test](../../evidence/audit/stage13hold/idlehold-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13hold/driver-execution.log)
+
+### Native synchronous WDF bulk transfers
+
+Development commit `31bfe60f` installed in QEMU and started twice
+without installer media. The installed x64 test driver sent the
+same verified seven-byte payload to an independent host socket peer
+before and after reboot. The peer returned five bytes, which the
+driver checked after the device's two FTDI status bytes. The probe
+also checked stopped-target and wrong-direction rejections and the
+default packet-size rule.
+
+Original WinUSB passed WdfIoTargetStart during its hardware startup
+and reached WdfDeviceGetIoTarget in the file-open path. The trace
+shows slot 42 through offset 0x150 at guest 0x11003a717. The socket
+evidence applies to the test driver. Original-driver transfers
+remain unverified.
+
+[Installed QEMU baseline](../../evidence/audit/stage13tio/qemu-installed.json)
+[Native WDF bulk with independent socket peer](../../evidence/audit/stage13tio/targetio-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13tio/driver-execution.log)
