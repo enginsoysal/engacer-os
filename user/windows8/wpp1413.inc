@@ -31,7 +31,7 @@ static struct {
 static void MS wpp_start1413(void *control,wdm1413_driver_object *driver,
  const wdm1413_unicode_string *registry){
  if(driver_execution_level1413()||!driver||driver!=wdf1413.driver||
-    registry!=wdf1413.registry||!wdf_image_access1413(control,0x4c,1))return;
+    !wdf_registry_matches1413(registry)||!wdf_image_access1413(control,0x4c,1))return;
  wpp1413_control_tail *tail=(void *)((uint8_t *)control+0x40);
  if(!wdf_image_access1413(tail,12,2))return;
  lock_enter142(&wpp_lock1413);

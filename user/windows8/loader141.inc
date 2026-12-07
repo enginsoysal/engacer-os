@@ -1207,7 +1207,20 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   driver_device_refs1413=driver_usb_pdo_refs1413=driver_device_closing1413=0;
   lock_leave142(&driver_device_lock1413);
   driver_wmi_open1413(module,&driver);
+  /* The service path is local to this app's driver lifetime. It is an
+   * identity here; no host or shared registry handle leaves the loader. */
+  static const WCHAR service_prefix[]=u"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\";
+  WCHAR service_path[192];
+  unsigned prefix=sizeof(service_prefix)/sizeof(*service_prefix)-1;
+  memcpy(service_path,service_prefix,prefix*sizeof(*service_path));
+  int units=utf8_to16(module->name,service_path+prefix,sizeof(service_path)/sizeof(*service_path)-prefix);
+  unsigned name_bytes=len8(module->name);
+  if(units>4&&name_bytes>4&&!case8(module->name+name_bytes-4,".sys"))units-=4;
   wdm1413_unicode_string registry={0};
+  if(units>0){
+   service_path[prefix+(unsigned)units]=0;
+   driver_string_init1413(&registry,service_path);
+  }
   wdf1413.driver=&driver;
   wdf1413.registry=&registry;
   uint64_t entry=base+module->entry;

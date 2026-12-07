@@ -44,6 +44,15 @@ static unsigned wdf_image_access1413(const void *p,size_t bytes,unsigned mask){
  return offset<=module->size&&bytes<=module->size-offset&&interface_access1413(p,bytes,mask);
 }
 
+static unsigned wdf_registry_matches1413(const wdm1413_unicode_string *path){
+ const wdm1413_unicode_string *owned=wdf1413.registry;
+ if(!owned||!interface_access1413(path,sizeof(*path),1)||path->length!=owned->length||
+    path->length>path->maximum_length||(path->length&1))return 0;
+ const void *value=(const void *)(uintptr_t)path->buffer;
+ return !path->length||(interface_access1413(value,path->length,1)&&
+                        !memcmp(value,(const void *)(uintptr_t)owned->buffer,path->length));
+}
+
 static unsigned wdf_globals_live1413(const wdf1413_globals *globals){
  return wdf1413.binding&&globals==&wdf1413.globals;
 }
@@ -51,7 +60,7 @@ static unsigned wdf_globals_live1413(const wdf1413_globals *globals){
 static int32_t MS wdf_driver_create1413(wdf1413_globals *globals,wdm1413_driver_object *driver,
  const wdm1413_unicode_string *registry,const void *attributes,const wdf1413_driver_config *config,uint64_t *result){
  if(driver_execution_level1413()||!wdf_globals_live1413(globals)||driver!=wdf1413.driver||
-    registry!=wdf1413.registry||!interface_access1413(config,sizeof(*config),1)||
+    !wdf_registry_matches1413(registry)||!interface_access1413(config,sizeof(*config),1)||
     (result&&!interface_access1413(result,sizeof(*result),2)))return wdf_invalid1413;
  if(result)*result=0;
  if(config->size!=sizeof(*config)||wdf1413.driver_handle)return wdf_invalid1413;
@@ -126,7 +135,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
 static int32_t MS wdf_bind1413(wdm1413_driver_object *driver,const wdm1413_unicode_string *registry,
                              const wdf1413_bind *info,wdf1413_globals **globals){
  static const uint16_t component[]=u"KmdfLibrary";
- if(driver_execution_level1413()||driver!=wdf1413.driver||!driver||registry!=wdf1413.registry||
+ if(driver_execution_level1413()||driver!=wdf1413.driver||!driver||!wdf_registry_matches1413(registry)||
     wdf1413.binding||!wdf_image_access1413(info,sizeof(*info),1)||
     !wdf_image_access1413(globals,sizeof(*globals),2))return wdf_invalid1413;
  if(info->size!=sizeof(*info)||info->major!=1||info->minor!=15||info->build||
@@ -159,7 +168,7 @@ static void wdf_revoke1413(void){
 
 static int32_t MS wdf_unbind1413(const wdm1413_unicode_string *registry,
                                 const wdf1413_bind *info,wdf1413_globals *globals){
- if(driver_execution_level1413()||!wdf_globals_live1413(globals)||registry!=wdf1413.registry||
+ if(driver_execution_level1413()||!wdf_globals_live1413(globals)||!wdf_registry_matches1413(registry)||
     info!=wdf1413.binding||wdf1413.driver_handle||wdf_class1413.busy)return wdf_invalid1413;
  wdf_revoke1413();
  return 0;
