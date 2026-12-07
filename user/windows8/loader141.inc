@@ -10,7 +10,7 @@ static unsigned driver_image1413,driver_active1413,driver_completed1413;
 static wdm1413_irp *driver_request1413;
 static lock142 driver_request_lock1413;
 static lock142 driver_cancel_lock1413,driver_cancel_call_lock1413;
-static unsigned driver_pending_owner1413;
+static unsigned driver_pending_owner1413,driver_requestor_pid1413;
 static uint64_t driver_wdf_cancel_owner1413;
 #define WDF_CANCEL_SIGNALED1413 (UINT64_C(1)<<63)
 static wdm1413_irp *driver_wmi_request1413;
@@ -352,6 +352,19 @@ static void MS driver_spin_release1413(uint64_t *lock,uint8_t previous){
 
 static uint8_t MS driver_execution_level1413(void){
  return (uint8_t)sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0);
+}
+
+static int32_t MS driver_requestor_session1413(const wdm1413_irp *request,uint32_t *session){
+ if(!session||driver_execution_level1413()>1||
+    sys8(W8_SYS_ACCESS,(uintptr_t)session,sizeof(*session),2,0,0))return (int32_t)0xc000000du;
+ *session=UINT32_MAX;
+ lock_enter142(&driver_request_lock1413);
+ unsigned pid=request&&request==driver_request1413?driver_requestor_pid1413:0;
+ lock_leave142(&driver_request_lock1413);
+ uint32_t value=UINT32_MAX;
+ if(!pid||sys8(W8_SYS_PROCESSES148,pid,7,(uintptr_t)&value,0,0))return (int32_t)0xc0000001u;
+ *session=value;
+ return 0;
 }
 
 static unsigned driver_list_address1413(const wdm1413_list_entry *entry){
@@ -845,6 +858,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
  if(equal8(name,"ZwOpenKey"))return (void *)wdm_registry_open1413;
  if(equal8(name,"ZwQueryValueKey"))return (void *)wdm_registry_query1413;
@@ -1463,6 +1477,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
        .current_stack=(uintptr_t)stack,.requestor_mode=1};
      lock_enter142(&driver_request_lock1413);
      driver_request1413=&request;
+     driver_requestor_pid1413=(unsigned)sys8(W8_SYS_PROCESS_ID,UINT64_MAX,0,0,0,0);
      driver_completed1413=0;
      lock_leave142(&driver_request_lock1413);
      driver_work1413.module=module;
@@ -1483,6 +1498,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
      memset(&driver_work1413,0,sizeof(driver_work1413));
      lock_enter142(&driver_request_lock1413);
      driver_request1413=0;
+     driver_requestor_pid1413=0;
      driver_pending_owner1413=0;
      unsigned completions=driver_completed1413;
      lock_leave142(&driver_request_lock1413);
