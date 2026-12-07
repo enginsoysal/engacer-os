@@ -1,0 +1,12 @@
+{
+  "observer_commit": "0f6b1b6a7b617e7cadf0074ab37ac73f32cfe378",
+  "source_commit": "a4cc0d05784435db1297a8ea180c1099107dcac0",
+  "iso_sha256": "5d16e4025afc68f1728636a730fada71e77822337db71784271cef5f7a018f3d",
+  "mutation": "Writer phase uses XOR 0x22158038 instead of 0x22158037. Reader phase unchanged.",
+  "writer_save_marker_present": true,
+  "guest_reader_exit": 153,
+  "host_exit": 1,
+  "passing_receipt_present": false,
+  "writer_sha256": "aea5b6ff71383c104c1e79a126dcb774f422a08494fa8710348395023b91a4c8",
+  "reader_sha256": "d4a35adee3f294cfbd9502f26cad9de82b49982922a72f42e68231b2eaf10bcd"
+}

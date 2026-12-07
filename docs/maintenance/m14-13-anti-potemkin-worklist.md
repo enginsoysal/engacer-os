@@ -755,9 +755,22 @@ then removed the persistent value. It also checked malformed link refusal,
 output sizing and type. The original WinUSB SHA-256 remained unchanged.
 The first unresolved import moved to `ntoskrnl.exe!_wcsnicmp`, still
 before DriverEntry. Windows device-path open, interface enable/disable
-and physical transfers remain open. The independent reader-only test
-after a disk-only boot is running with observer commit 0f6b1b6a.
+and physical transfers remain open.
+
+On the same exact ISO, observer commit 0f6b1b6a used
+`py -3.10 -O tests/m14/file_control1413_native.py --image-revision stage13wdmif --source-commit a4cc0d05784435db1297a8ea180c1099107dcac0 --driver --usb-properties --interface-properties --interface-reboot --reference-driver winusb`.
+The writer saved a second generated value. After the guest stopped, the
+runner replaced only the caller executable on the installed disk and
+booted without the ISO. The reader did not write the target property
+before querying it. It matched the saved value, deleted it and retained
+zero app pages. A disposable negative run altered only the writer's
+value, leaving the reader expectation intact. The writer reported a
+completed save, the reader exited 153, and the host exited 1 without a
+passing receipt. The source edit was restored.
 
 [Clean installation and boots](../../evidence/audit/stage13wdmif/compact.json)
 [Native interface-property results and original WinUSB refusal](../../evidence/audit/stage13wdmif/wdm-interface-properties-winusb.json)
 [Guest probe output](../../evidence/audit/stage13wdmif/caller-output.txt)
+[Persistent property read after boot](../../evidence/audit/stage13wdmif/interface-reboot.json)
+[Reader guest output](../../evidence/audit/stage13wdmif/reboot-reader-output.txt)
+[Wrong persisted value control](../../evidence/audit/stage13wdmif/wrong-reboot-value.json)

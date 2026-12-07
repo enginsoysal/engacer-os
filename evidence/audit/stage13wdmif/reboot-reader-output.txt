@@ -1,0 +1,9 @@
+Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2434934262
+Running the Windows executable in a protected process.
+
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=24576 source-fnv32=2736516662
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_INTERFACE_REBOOT_READ_PASS
