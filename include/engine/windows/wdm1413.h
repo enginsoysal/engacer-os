@@ -23,6 +23,11 @@ typedef struct {
             uint32_t code, reserved_code_alignment;
             uint64_t type3_input_buffer;
         } device_control;
+        struct {
+            uint64_t provider_id,data_path;
+            uint32_t buffer_size,reserved_alignment;
+            uint64_t buffer;
+        } wmi;
         uint64_t reserved_parameters[4];
     } parameters;
     uint64_t device_object, file_object, completion_routine, context;
@@ -207,6 +212,8 @@ _Static_assert(offsetof(wdm1413_io_stack, parameters.device_control) == 8, "x64 
 _Static_assert(offsetof(wdm1413_io_stack, parameters.device_control.input_length) == 16, "x64 control input length");
 _Static_assert(offsetof(wdm1413_io_stack, parameters.device_control.code) == 24, "x64 control code");
 _Static_assert(offsetof(wdm1413_io_stack, parameters.device_control.type3_input_buffer) == 32, "x64 control buffer");
+_Static_assert(offsetof(wdm1413_io_stack, parameters.wmi.buffer_size)==24,"x64 WMI buffer size");
+_Static_assert(offsetof(wdm1413_io_stack, parameters.wmi.buffer)==32,"x64 WMI buffer");
 _Static_assert(offsetof(wdm1413_io_stack, device_object) == 40, "x64 I/O device object");
 _Static_assert(offsetof(wdm1413_io_stack, completion_routine) == 56, "x64 completion routine");
 _Static_assert(sizeof(wdm1413_irp) == 208, "x64 IRP size");

@@ -11,6 +11,8 @@ static wdm1413_irp *driver_request1413;
 static lock142 driver_request_lock1413;
 static lock142 driver_cancel_lock1413,driver_cancel_call_lock1413;
 static unsigned driver_pending_owner1413;
+static wdm1413_irp *driver_wmi_request1413;
+static unsigned driver_wmi_completions1413;
 static lock142 driver_device_lock1413;
 static wdm1413_device_object *driver_device1413,*driver_usb_pdo1413;
 static unsigned driver_device_refs1413,driver_usb_pdo_refs1413,driver_device_closing1413;
@@ -32,6 +34,7 @@ static void MS driver_complete1413(wdm1413_irp *request,uint8_t boost){
  (void)boost;
  lock_enter142(&driver_request_lock1413);
  if(request&&request==driver_request1413)++driver_completed1413;
+ if(request&&request==driver_wmi_request1413)++driver_wmi_completions1413;
  lock_leave142(&driver_request_lock1413);
 }
 /* The private driver runs at user privilege. This lock serializes the
@@ -536,6 +539,7 @@ static void driver_pool_close1413(void){
 #include "wdm-interface1413.inc"
 #include "wdm-feature1413.inc"
 #include "wdm-feature-config1413.inc"
+#include "wdm-wmi1413.inc"
 #include "wdm-mdl1413.inc"
 
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
@@ -597,6 +601,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoAllocateWorkItem"))return (void *)driver_work_allocate1413;
  if(equal8(name,"IoFreeWorkItem"))return (void *)driver_work_free1413;
  if(equal8(name,"IoQueueWorkItem"))return (void *)driver_work_queue1413;
+ if(equal8(name,"IoWMIRegistrationControl"))return (void *)driver_wmi_control1413;
  if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
  if(equal8(name,"RtlFreeUnicodeString"))return (void *)driver_string_free1413;
@@ -1092,6 +1097,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   driver_usb_session1413=usb_session>0?(uint64_t)usb_session:0;
   driver_device_refs1413=driver_usb_pdo_refs1413=driver_device_closing1413=0;
   lock_leave142(&driver_device_lock1413);
+  driver_wmi_open1413(module,&driver);
   wdm1413_unicode_string registry={0};
   uint64_t entry=base+module->entry;
   if(module->entry&&driver_callback1413(module,entry)){
@@ -1159,6 +1165,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   driver_usb_session1413=0;
   lock_leave142(&driver_device_lock1413);
   if(retained)fail8("Private WDM device still referenced at teardown.");
+  driver_wmi_close1413();
  }
  lock_enter142(&loader_lock142);
  driver_events_close1413();
