@@ -1898,3 +1898,21 @@ faulted. Original USB transfer qualification remains open.
 [Installed QEMU baseline](../../evidence/audit/stage13wdfinfo/qemu-installed.json)
 [Native pipe information](../../evidence/audit/stage13wdfinfo/pipeinfo-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfinfo/driver-execution.log)
+
+### WDF memory lifetime
+
+Development commit `6939cbab` installed in QEMU and started twice
+without installer media. The installed x64 driver checked the
+length and contents of its allocation, invalid-parent rollback,
+parent-driven cleanup, stale handles and zeroed reuse before and
+after reboot.
+
+The original WinUSB succeeded at WdfMemoryCreate and at the first
+per-pipe queue creation. It returned STATUS_NOT_SUPPORTED after
+creating the next queue with a stop callback. This is the slot 152
+call at guest 0x11002827d, followed by the failure branch at
+0x110028286. Original USB transfers remain unverified.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfmem/qemu-installed.json)
+[Native WDF memory](../../evidence/audit/stage13wdfmem/memory-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfmem/driver-execution.log)

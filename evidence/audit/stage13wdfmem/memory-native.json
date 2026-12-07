@@ -1,0 +1,12 @@
+{
+  "build_id": "5d7e976cb753e37269b4a7bff867674c",
+  "iso_sha256": "240b7e6f0e9e3cba7ece7b22aa3fe08b8ea51168f6b9836167f01ad51d1a355b",
+  "source_commit": "6939cbab5a78d4e3aa5bf7ba096cd997b21de5ef",
+  "caller_sha256": "955155d4b90163915ad115ea2a166e1121136b6eb3d99819b2d3f03ee74e05de",
+  "driver_sha256": "eb0b065293229ff69d9455ae7c002247d2481976eaf11f8ce1061445ed54ccf3",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1841429198\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2033083180\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2033083180\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2033083180\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2033083180\nM1413_WDF_MEMORY_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1841429198\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2033083180\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2033083180\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2033083180\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2033083180\nM1413_WDF_MEMORY_PASS\n"
+  },
+  "scope": "Native WDF memory, length and contents, parent cleanup, failed allocation rollback and stale handles"
+}
