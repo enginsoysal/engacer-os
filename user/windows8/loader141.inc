@@ -553,6 +553,7 @@ static int32_t MS driver_version1413(void *data){
 #include "wdm-feature-config1413.inc"
 #include "wdm-wmi1413.inc"
 #include "wdm-mdl1413.inc"
+#include "wdf1413.inc"
 
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
  int64_t counter=(int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)frequency,0,0,0);
@@ -560,6 +561,11 @@ static int64_t MS driver_performance_counter1413(int64_t *frequency){
  return counter;
 }
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
+ if(!case8(dll,"wdfldr.sys")){
+  if((name&&equal8(name,"WdfVersionBind"))||ordinal==6)return (void *)wdf_bind1413;
+  if((name&&equal8(name,"WdfVersionUnbind"))||ordinal==8)return (void *)wdf_unbind1413;
+  return 0;
+ }
  if(ordinal||!name)return 0;
  if(!case8(dll,"hal.dll")&&equal8(name,"KeQueryPerformanceCounter"))return (void *)driver_performance_counter1413;
  if(!case8(dll,"usbd.sys")){
@@ -1114,14 +1120,18 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   lock_leave142(&driver_device_lock1413);
   driver_wmi_open1413(module,&driver);
   wdm1413_unicode_string registry={0};
+  wdf1413.driver=&driver;
+  wdf1413.registry=&registry;
   uint64_t entry=base+module->entry;
   if(module->entry&&driver_callback1413(module,entry)){
    int32_t initialized=((int32_t(MS*)(wdm1413_driver_object *,wdm1413_unicode_string *))(uintptr_t)entry)(&driver,&registry);
    driver_feature_flush1413();
    if(initialized<0)status=initialized;
    else{
+    int32_t added=wdf_add_device1413();
+    if(added<0)status=added;
     uint64_t dispatch=driver.major_function[14];
-    if(driver_callback1413(module,dispatch)){
+    if(added>=0&&driver_callback1413(module,dispatch)){
      wdm1413_io_stack stacks[2]={0};
      wdm1413_io_stack *stack=&stacks[device.stack_size-1];
      *stack=(wdm1413_io_stack){.major_function=14,.device_object=(uintptr_t)&device,
@@ -1171,6 +1181,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
     unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
     lock_leave142(&driver_device_lock1413);
     if(retained)fail8("Private WDM device still referenced before unload.");
+    wdf_unload1413();
     if(driver_callback1413(module,driver.driver_unload))
      ((void(MS*)(wdm1413_driver_object *))(uintptr_t)driver.driver_unload)(&driver);
    }
@@ -1181,6 +1192,8 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   driver_usb_session1413=0;
   lock_leave142(&driver_device_lock1413);
   if(retained)fail8("Private WDM device still referenced at teardown.");
+  wdf_revoke1413();
+  memset(&wdf1413,0,sizeof(wdf1413));
   driver_wmi_close1413();
  }
  lock_enter142(&loader_lock142);

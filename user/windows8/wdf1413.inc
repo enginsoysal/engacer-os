@@ -1,0 +1,157 @@
+/* Private KMDF 1.15 binding and lifecycle. Indices follow the published WDK table. */
+enum { WDF1413_FUNCTIONS=444 };
+typedef struct {
+ uint32_t size;
+ const uint16_t *component;
+ uint32_t major,minor,build,count;
+ const void *const **table;
+ void *module;
+} wdf1413_bind;
+typedef struct {
+ uint32_t size;
+ uintptr_t add,unload;
+ uint32_t flags,tag;
+} wdf1413_driver_config;
+typedef struct {
+ uint64_t driver;
+ uint32_t flags,tag;
+ char name[32];
+ uint8_t displace_unload;
+} wdf1413_globals;
+_Static_assert(sizeof(wdf1413_bind)==48&&sizeof(wdf1413_driver_config)==32&&
+               sizeof(wdf1413_globals)==56,"Private x64 KMDF layouts");
+
+static struct {
+ wdm1413_driver_object *driver;
+ const wdm1413_unicode_string *registry;
+ const wdf1413_bind *binding;
+ const void *const **table;
+ wdf1413_globals **output;
+ wdf1413_globals globals;
+ uint64_t driver_handle,init_handle,device_handle;
+ uintptr_t add,unload;
+ unsigned adding;
+} wdf1413;
+static uint64_t wdf_serial1413;
+static const int32_t wdf_invalid1413=(int32_t)0xc000000du;
+static const int32_t wdf_unsupported1413=(int32_t)0xc00000bbu;
+
+static unsigned wdf_image_access1413(const void *p,size_t bytes,unsigned mask){
+ const module141 *module=feature_module1413;
+ uintptr_t address=(uintptr_t)p;
+ if(!module||address<(uintptr_t)module->base)return 0;
+ uint64_t offset=address-(uintptr_t)module->base;
+ return offset<=module->size&&bytes<=module->size-offset&&interface_access1413(p,bytes,mask);
+}
+
+static unsigned wdf_globals_live1413(const wdf1413_globals *globals){
+ return wdf1413.binding&&globals==&wdf1413.globals;
+}
+
+static int32_t MS wdf_driver_create1413(wdf1413_globals *globals,wdm1413_driver_object *driver,
+ const wdm1413_unicode_string *registry,const void *attributes,const wdf1413_driver_config *config,uint64_t *result){
+ if(driver_execution_level1413()||!wdf_globals_live1413(globals)||driver!=wdf1413.driver||
+    registry!=wdf1413.registry||!interface_access1413(config,sizeof(*config),1)||
+    (result&&!interface_access1413(result,sizeof(*result),2)))return wdf_invalid1413;
+ if(result)*result=0;
+ if(config->size!=sizeof(*config)||wdf1413.driver_handle)return wdf_invalid1413;
+ if(attributes||config->flags)return wdf_unsupported1413;
+ if(!driver_callback1413(feature_module1413,config->add)||
+    (config->unload&&!driver_callback1413(feature_module1413,config->unload)))return wdf_invalid1413;
+ if(wdf_serial1413>UINT64_MAX-3)return (int32_t)0xc000009au;
+ wdf1413.driver_handle=++wdf_serial1413;
+ wdf1413.globals.driver=wdf1413.driver_handle;
+ wdf1413.globals.tag=config->tag;
+ wdf1413.add=config->add;
+ wdf1413.unload=config->unload;
+ if(result)*result=wdf1413.driver_handle;
+ return 0;
+}
+
+static int32_t MS wdf_device_create1413(wdf1413_globals *globals,uint64_t *init,
+ const void *attributes,uint64_t *result){
+ if(driver_execution_level1413()||!wdf_globals_live1413(globals)||!wdf1413.adding||
+    !interface_access1413(init,sizeof(*init),3)||
+    !interface_access1413(result,sizeof(*result),2)||init==result||
+    !wdf1413.init_handle||*init!=wdf1413.init_handle)return wdf_invalid1413;
+ if(attributes)return wdf_unsupported1413;
+ wdf1413.device_handle=++wdf_serial1413;
+ wdf1413.init_handle=0;
+ *init=0;
+ *result=wdf1413.device_handle;
+ return 0;
+}
+
+static wdm1413_device_object *MS wdf_device_object1413(wdf1413_globals *globals,uint64_t device){
+ return wdf_globals_live1413(globals)&&device&&device==wdf1413.device_handle?driver_device1413:0;
+}
+
+static wdm1413_device_object *MS wdf_physical_device1413(wdf1413_globals *globals,uint64_t device){
+ return wdf_device_object1413(globals,device)?driver_usb_pdo1413:0;
+}
+
+static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
+ [31]=(void *)wdf_device_object1413,
+ [33]=(void *)wdf_physical_device1413,
+ [75]=(void *)wdf_device_create1413,
+ [116]=(void *)wdf_driver_create1413
+};
+
+static int32_t MS wdf_bind1413(wdm1413_driver_object *driver,const wdm1413_unicode_string *registry,
+                             const wdf1413_bind *info,wdf1413_globals **globals){
+ static const uint16_t component[]=u"KmdfLibrary";
+ if(driver_execution_level1413()||driver!=wdf1413.driver||!driver||registry!=wdf1413.registry||
+    wdf1413.binding||!wdf_image_access1413(info,sizeof(*info),1)||
+    !wdf_image_access1413(globals,sizeof(*globals),2))return wdf_invalid1413;
+ if(info->size!=sizeof(*info)||info->major!=1||info->minor!=15||info->build||
+    info->count!=WDF1413_FUNCTIONS)return (int32_t)0xc0000059u;
+ if(!wdf_image_access1413(info->component,sizeof(component),1)||
+    memcmp(info->component,component,sizeof(component))||
+    !wdf_image_access1413(info->table,sizeof(*info->table),2)||info->table==(void*)globals)
+  return wdf_invalid1413;
+ wdf1413.binding=info;
+ wdf1413.table=info->table;
+ wdf1413.output=globals;
+ const char *name=feature_module1413->name;
+ for(unsigned i=0;i<sizeof(wdf1413.globals.name)-1&&name[i];++i)wdf1413.globals.name[i]=name[i];
+ *wdf1413.table=wdf_table1413;
+ *globals=&wdf1413.globals;
+ return 0;
+}
+
+static void wdf_revoke1413(void){
+ if(wdf_image_access1413(wdf1413.table,sizeof(*wdf1413.table),2))*wdf1413.table=0;
+ if(wdf_image_access1413(wdf1413.output,sizeof(*wdf1413.output),2))*wdf1413.output=0;
+ wdf1413.binding=0;
+ wdf1413.table=0;
+ wdf1413.output=0;
+ memset(&wdf1413.globals,0,sizeof(wdf1413.globals));
+}
+
+static int32_t MS wdf_unbind1413(const wdm1413_unicode_string *registry,
+                                const wdf1413_bind *info,wdf1413_globals *globals){
+ if(driver_execution_level1413()||!wdf_globals_live1413(globals)||registry!=wdf1413.registry||
+    info!=wdf1413.binding||wdf1413.driver_handle)return wdf_invalid1413;
+ wdf_revoke1413();
+ return 0;
+}
+
+static int32_t wdf_add_device1413(void){
+ if(!wdf1413.binding)return 0;
+ if(!wdf1413.driver_handle||!driver_usb_pdo1413)return wdf_unsupported1413;
+ wdf1413.init_handle=++wdf_serial1413;
+ wdf1413.adding=1;
+ int32_t status=((int32_t (MS *)(uint64_t,uint64_t))wdf1413.add)(wdf1413.driver_handle,wdf1413.init_handle);
+ wdf1413.adding=0;
+ wdf1413.init_handle=0;
+ if(status<0)return status;
+ return wdf1413.device_handle?0:wdf_invalid1413;
+}
+
+static void wdf_unload1413(void){
+ if(wdf1413.driver_handle&&wdf1413.unload)
+  ((void (MS *)(uint64_t))wdf1413.unload)(wdf1413.driver_handle);
+ wdf1413.driver_handle=0;
+ wdf1413.device_handle=0;
+ wdf1413.globals.driver=0;
+}
