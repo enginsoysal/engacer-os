@@ -1,0 +1,15 @@
+{
+  "source_commit": "56561530a69fe7683d02a72c682fcb085c8f97e6",
+  "function_path": "user/windows8/loader141.inc",
+  "function": "driver_wcsnicmp1413",
+  "windows_kernel_version": "10.0.26100.9711 (WinBuild.160101.0800)",
+  "windows_kernel_sha256": "4a6af9a3dbbeb440c4a9fbe8a4d6832eae751ac3a85860d860b8313a737a2e3a",
+  "windows_kernel_export_rva": "0x5001c0",
+  "windows_host_reference": "ntdll.dll!_wcsnicmp",
+  "windows_host_reference_sha256": "651ac9041af8e6b5ebd331d53163244c0a27d36d1433f0f15cac1f28c5f2e82c",
+  "single_utf16_units": 65536,
+  "random_sequences": 4096,
+  "random_seed": 1413,
+  "zero_count_accepts_null_pointers": true,
+  "exact_result_mismatches": 0
+}

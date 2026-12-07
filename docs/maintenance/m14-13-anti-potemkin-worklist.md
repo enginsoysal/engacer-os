@@ -774,3 +774,33 @@ passing receipt. The source edit was restored.
 [Persistent property read after boot](../../evidence/audit/stage13wdmif/interface-reboot.json)
 [Reader guest output](../../evidence/audit/stage13wdmif/reboot-reader-output.txt)
 [Wrong persisted value control](../../evidence/audit/stage13wdmif/wrong-reboot-value.json)
+
+### Kernel bounded wide-string comparison
+
+The local Windows 10.0.26100.9711 kernel exports _wcsnicmp at
+RVA 0x5001c0. Static inspection identified ASCII uppercase folding,
+bounded UTF-16 code-unit reads, termination at NUL, and the difference
+between the first unequal folded code units. Commit 56561530
+implements those semantics in the private ntoskrnl export table.
+The host test compiled the production function body and compared
+it to Windows ntdll's equivalent export. All 65,536 individual
+UTF-16 code units compared against 'A', 4,096 seeded bounded strings
+and a zero-count null-pointer call returned exactly the reference
+values. This test is a host comparison, not a WinUSB load result.
+
+The clean stage13wdmcmp installation booted twice without its ISO.
+The WDM probe called the import with bounded nonterminated buffers,
+an embedded NUL, non-ASCII values and signed ordering checks. The
+same guest run repeated USB device and interface property tests and
+reported zero retained pages. Reproduce with
+`py -3.10 -O tests/m14/file_control1413_native.py --image-revision stage13wdmcmp --source-commit 56561530a69fe7683d02a72c682fcb085c8f97e6 --driver --wcsnicmp --usb-properties --interface-properties --reference-driver winusb`.
+The original WinUSB SHA-256 matched the earlier runs. It now stops
+at `ntoskrnl.exe!KeAcquireSpinLockRaiseToDpc` before DriverEntry.
+That dependency requires actual lock exclusion plus the private
+driver scheduler's dispatch-level rules. Native hardware interrupt
+priority and device mediation remain kernel responsibilities.
+
+[Microsoft bounded comparison reference](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/strnicmp-wcsnicmp-mbsnicmp-strnicmp-l-wcsnicmp-l-mbsnicmp-l?view=msvc-170)
+[Windows comparison inputs and reference hashes](../../evidence/audit/stage13wdmcmp/wcsnicmp-host-reference.json)
+[Clean installation and boots](../../evidence/audit/stage13wdmcmp/compact.json)
+[Native comparison and original WinUSB refusal](../../evidence/audit/stage13wdmcmp/wcsnicmp-winusb.json)
