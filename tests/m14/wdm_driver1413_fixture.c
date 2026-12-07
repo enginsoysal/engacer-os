@@ -155,10 +155,16 @@ __declspec(dllimport) int8_t ExGetPreviousMode(void);
 #ifdef USB_INTERFACE_PROPERTY_FIXTURE1413
 static unsigned interface_properties(wdm1413_device_object *,unsigned,uint32_t *);
 #endif
+#ifdef FEATURE_PROVIDER_FIXTURE1413
+static unsigned feature_dispatch_ready(void);
+#endif
 static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
     wdm1413_io_stack *stack=(void *)(uintptr_t)request->current_stack;
     uint32_t *buffer=(void *)(uintptr_t)request->system_buffer;
     int32_t status=(int32_t)0xc000000du;
+#ifdef FEATURE_PROVIDER_FIXTURE1413
+    if(!feature_dispatch_ready())return (int32_t)0xc000003eu;
+#endif
     if(IoAcquireRemoveLockEx(&device_lifetime,request,__FILE__,__LINE__,sizeof(device_lifetime)))
         return status;
     if(device->device_type==0x8000&&stack->major_function==14&&
@@ -452,6 +458,49 @@ static unsigned interface_properties(wdm1413_device_object *device,unsigned oper
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
+#ifdef FEATURE_PROVIDER_FIXTURE1413
+typedef struct {uintptr_t begin,end;void *context;uint32_t flags,reserved;} provider_data;
+typedef struct {uint32_t feature;uint16_t kind,count;} usage_entry;
+typedef void (*provider_callback)(uint32_t,uintptr_t,void *);
+__declspec(dllimport) int32_t RtlRegisterFeatureUsageProvider(provider_callback,const provider_data *,uint64_t *);
+__declspec(dllimport) void RtlUnregisterFeatureUsageProvider(uint64_t);
+__declspec(dllimport) void RtlArmFeatureUsageProviderFlushNotification(uint64_t,uint32_t);
+__declspec(dllimport) void RtlRecordFeatureUsage(const usage_entry *,size_t);
+static uint64_t deferred_provider;
+static unsigned sync_count,deferred_count;
+static void feature_callback(uint32_t reason,uintptr_t extra,void *context){
+    if(reason!=1||extra||(context!=&sync_count&&context!=&deferred_count))return;
+    ++*(unsigned *)context;
+    const usage_entry item={372614,2,context==&sync_count?11:13};
+    RtlRecordFeatureUsage(&item,1);
+}
+static unsigned feature_start(void){
+    uint64_t first=0;
+    provider_data description={.context=&sync_count,.flags=1};
+    if(RtlRegisterFeatureUsageProvider(feature_callback,&description,&first)||!first)return 0;
+    RtlArmFeatureUsageProviderFlushNotification(first,1);
+    RtlArmFeatureUsageProviderFlushNotification(first,1);
+    if(sync_count)return 0;
+    RtlUnregisterFeatureUsageProvider(first);
+    if(sync_count!=1)return 0;
+#ifdef STALE_FEATURE_PROVIDER_FIXTURE1413
+    RtlArmFeatureUsageProviderFlushNotification(first,1);
+#endif
+    const usage_entry item={372614,2,7};
+    RtlRecordFeatureUsage(&item,1);
+    description.context=&deferred_count;
+    if(RtlRegisterFeatureUsageProvider(feature_callback,&description,&deferred_provider)||
+       !deferred_provider||deferred_provider==first)return 0;
+    RtlArmFeatureUsageProviderFlushNotification(deferred_provider,1);
+    return !deferred_count;
+}
+static unsigned feature_dispatch_ready(void){
+    if(deferred_count!=1||!deferred_provider)return 0;
+    RtlUnregisterFeatureUsageProvider(deferred_provider);
+    return deferred_count==1;
+}
+#endif
+
 #ifdef SPIN_LOCK_FIXTURE1413
 #include <engine/windows8.h>
 __declspec(dllimport) void KeInitializeSpinLock(uint64_t *);
@@ -503,6 +552,9 @@ static unsigned check_wcsnicmp(void){
 #endif
 
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
+#ifdef FEATURE_PROVIDER_FIXTURE1413
+    if(!feature_start())return (int32_t)0xc000003eu;
+#endif
 #ifdef SPIN_LOCK_FIXTURE1413
     if(!check_spin_locks())return (int32_t)0xc000003eu;
 #endif

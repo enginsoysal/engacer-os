@@ -473,6 +473,7 @@ static void driver_pool_close1413(void){
 }
 
 #include "wdm-interface1413.inc"
+#include "wdm-feature1413.inc"
 
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
  int64_t counter=(int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)frequency,0,0,0);
@@ -492,6 +493,10 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeAcquireSpinLockRaiseToDpc"))return (void *)driver_spin_acquire1413;
  if(equal8(name,"KeReleaseSpinLock"))return (void *)driver_spin_release1413;
  if(equal8(name,"KeGetCurrentIrql"))return (void *)driver_execution_level1413;
+ if(equal8(name,"RtlRegisterFeatureUsageProvider"))return (void *)driver_feature_register1413;
+ if(equal8(name,"RtlUnregisterFeatureUsageProvider"))return (void *)driver_feature_unregister1413;
+ if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
+ if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"_wcsnicmp"))return (void *)driver_wcsnicmp1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
@@ -996,6 +1001,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  }
  if(base){
   module141 *module=modules141+slot141(base);
+  feature_module1413=module;
   int64_t usb_session=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0);
   wdm1413_driver_object driver={.type=4,.size=sizeof(driver),.driver_start=base,.driver_size=module->size};
   wdm1413_device_object device={.type=3,.size=sizeof(device),.driver_object=(uintptr_t)&driver,
@@ -1013,6 +1019,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
   uint64_t entry=base+module->entry;
   if(module->entry&&driver_callback1413(module,entry)){
    int32_t initialized=((int32_t(MS*)(wdm1413_driver_object *,wdm1413_unicode_string *))(uintptr_t)entry)(&driver,&registry);
+   driver_feature_flush1413();
    if(initialized<0)status=initialized;
    else{
     uint64_t dispatch=driver.major_function[14];
@@ -1039,6 +1046,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
       lock_leave142(&driver_request_lock1413);
      }
      if(driver_work1413.thread)driver_worker_join1413(driver_work1413.thread);
+     driver_feature_flush1413();
      if(driver_work1413.error)status=driver_work1413.error;
      lock_enter142(&driver_cancel_call_lock1413);
      memset(&driver_work1413,0,sizeof(driver_work1413));
@@ -1076,6 +1084,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  }
  lock_enter142(&loader_lock142);
  driver_events_close1413();
+ driver_feature_close1413();
  memset(driver_interfaces1413,0,sizeof(driver_interfaces1413));
  driver_pool_close1413();
  if(base)pe8_release_impl142(base);
