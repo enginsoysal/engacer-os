@@ -1,0 +1,12 @@
+{
+  "build_id": "b03539c4d39cefe26b08048039031dad",
+  "iso_sha256": "aa80bb21235b4e5ea1c307e333442893f3703bf1772bd7b1c21a2a4233f1f64c",
+  "source_commit": "fa27df75e4f1e8ae545b93172f1a7e79f0a7bc9c",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "1c7ab1e9d986f3811f667d6542ee30ff520e093edeb70de51c148a3d55c39152",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=2885337551\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM process image name matched to loaded application and invalid object rejected"
+}
