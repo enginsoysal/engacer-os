@@ -660,3 +660,46 @@ property call and USB transfer path.
 [Clean installation and boots](../../evidence/audit/stage13usbif/compact.json)
 [Native probe report](../../evidence/audit/stage13usbif/usb-interface-hotplug.json)
 [Guest descriptor and generation observations](../../evidence/audit/stage13usbif/caller-output.txt)
+
+### WDM USB hardware-ID query
+
+Commit a13d364c attaches a lower device object when the caller has
+explicitly selected a live kernel USB identity session before private
+driver loading. The upper driver object and lower bus object have
+separate reference counts. IoGetDevicePropertyData rechecks the
+kernel session and generates the single-interface USB HardwareIds
+string list from the device descriptor. The query requires the lower
+object and refuses unknown keys. Composite USB identifiers remain
+outside this implementation. Build correction 545e1584 uses a C UTF-16
+literal for the ELF runtime and adds exact source-commit validation to
+the native observer. A temporary host DLL compiled the exact property
+function with substituted kernel calls. It matched independently
+formatted output and required lengths for 64 seeded descriptor triples
+and refused the composite case. This checks encoding and sizing only.
+
+The clean stage13wdmprop ISO installed and booted twice without media.
+On the installed image,
+`py -3.10 -O tests/m14/file_control1413_native.py --image-revision stage13wdmprop --source-commit 545e15846a504f89dcf8f99cc3fa12a0a525a547 --driver --usb-properties --reference-driver winusb`
+verified the returned type, USB hardware IDs, required length,
+reserved-flag refusal, wrong-object refusal, unknown-key refusal and
+balanced references. The probe first verified failure without a USB
+selection and then completed buffered and cancellation requests with
+zero retained pages.
+
+On the same ISO, a disposable fixture changed only the two expected
+VID strings from 0627 to 0628. Without the reference-driver comparison,
+the guest exited 81 and the host exited 1 without a passing receipt or
+property success marker. The disposable fixture edit was restored.
+
+The original WinUSB SHA-256 matched the earlier comparison.
+Its first unresolved import moved to
+`ntoskrnl.exe!IoSetDeviceInterfacePropertyData`. It still rejects before
+DriverEntry. The next dependency is a genuine registered device
+interface and interface-property store with an owned symbolic link
+and removal lifetime. USB request transfer remains open.
+
+[WDK property query contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetdevicepropertydata)
+[Windows single-interface USB identifiers](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/standard-usb-identifiers)
+[Clean installation and boots](../../evidence/audit/stage13wdmprop/compact.json)
+[Native property result and original WinUSB comparison](../../evidence/audit/stage13wdmprop/wdm-usb-properties-winusb.json)
+[Wrong hardware ID control](../../evidence/audit/stage13wdmprop/wrong-hardware-id.json)
