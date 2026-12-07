@@ -16,6 +16,7 @@ typedef struct {unsigned slot,port,kind,endpoint,packet,interval,parent,hub_port
 unsigned wheel10;
 #ifdef ENGINE_M14
 w8_usb_interface1413 identity;
+w8_usb_descriptors1413 descriptors;
 #endif
 #ifdef ENGINE_M11
 unsigned gui_used11;
@@ -308,6 +309,7 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
     uint8_t *data=(uint8_t*)(uintptr_t)d->buffer;
     if(data[0]!=18||data[1]!=1)return 0;
 #if defined(ENGINE_M10) && defined(ENGINE_M14)
+    memcpy(d->descriptors.device,data,sizeof(d->descriptors.device));
     d->identity.vendor=data[8]|((unsigned)data[9]<<8);
     d->identity.product=data[10]|((unsigned)data[11]<<8);
     d->identity.revision=data[12]|((unsigned)data[13]<<8);
@@ -321,6 +323,9 @@ static unsigned enumerate_path(unsigned port_number,unsigned index,unsigned pare
     d->identity.interface_count=data[4];
     vendor_interface vendor={0};
     if(vendor_interface1413(data,total,&vendor)){
+        if(data[2]+((unsigned)data[3]<<8)!=total||data[5]!=configuration)return 0;
+        d->descriptors.configuration_length=(uint16_t)total;
+        memcpy(d->descriptors.configuration,data,total);
         if(!configuration||!control(d,0,9,configuration,0,0)||
            !control(d,0x80,8,0,0,1)||data[0]!=configuration)return 0;
         d->identity.interface_number=(uint8_t)vendor.number;
@@ -805,6 +810,13 @@ unsigned usb_vendor_link1413(unsigned index,unsigned generation,unsigned operati
     case W8_USB_INTERFACE_RESUME1413:return vendor_port_resume1413(d,port);
     default:return B_DENIED;
     }
+}
+
+unsigned usb_vendor_descriptors1413(unsigned index,unsigned generation,w8_usb_descriptors1413 *descriptors){
+    device *d=usb_vendor_current1413(index,generation);
+    if(!d)return B_ABSENT;
+    *descriptors=d->descriptors;
+    return B_OK;
 }
 
 unsigned usb_vendor_pipes1413(unsigned index,unsigned generation,w8_usb_bulk_pipes1413 *pipes){

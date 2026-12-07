@@ -912,6 +912,15 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
   if(!result&&operation==W8_USB_INTERFACE_SUSPEND1413)space->usb_idle_deadline1413=0;
   return result;
  }
+ case W8_USB_INTERFACE_DESCRIPTORS1413:{
+  if(!output||length!=sizeof(w8_usb_descriptors1413))return -87;
+  uint64_t device=space->usb_interface_device1413;
+  if(session!=token||!(device&USB_VENDOR_TOKEN1413)||!usb_session_device1413(device,&snapshot))return -6;
+  w8_usb_descriptors1413 descriptors;
+  unsigned status=usb_vendor_descriptors1413((unsigned)(device&127)-1,snapshot.generation,&descriptors);
+  if(status)return usb_bulk_status1413(status);
+  return user8(output,&descriptors,sizeof(descriptors),1)?-998:0;
+ }
  case W8_USB_INTERFACE_BULK_PIPES1413:case W8_USB_INTERFACE_BULK1413:{
   if(session!=token)return -6;
   int64_t result=usb_bulk_call1413(space->usb_interface_device1413,operation,output,length);

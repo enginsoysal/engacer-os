@@ -208,6 +208,7 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
 #include "wdf-queue1413.inc"
 #include "wdf-registry1413.inc"
 #include "wdf-string1413.inc"
+#include "wdf-usb1413.inc"
 
 static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [13]=(void *)wdf_collection_create1413,
@@ -253,7 +254,12 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [304]=(void *)wdf_resource_count1413,
  [305]=(void *)wdf_resource_descriptor1413,
  [308]=(void *)wdf_string_create1413,
- [309]=(void *)wdf_string_get1413
+ [309]=(void *)wdf_string_get1413,
+ [322]=(void *)wdf_usb_create1413,
+ [324]=(void *)wdf_usb_device_descriptor1413,
+ [325]=(void *)wdf_usb_config_descriptor1413,
+ [329]=(void *)wdf_usb_interfaces1413,
+ [421]=(void *)wdf_usb_create_configured1413
 };
 
 static int32_t MS wdf_bind1413(wdm1413_driver_object *driver,const wdm1413_unicode_string *registry,
