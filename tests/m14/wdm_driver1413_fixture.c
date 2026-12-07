@@ -152,6 +152,9 @@ static void complete_pending(wdm1413_device_object *device,void *context){
 __declspec(dllimport) int8_t ExGetPreviousMode(void);
 #endif
 
+#ifdef USB_INTERFACE_PROPERTY_FIXTURE1413
+static unsigned interface_properties(wdm1413_device_object *,unsigned,uint32_t *);
+#endif
 static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
     wdm1413_io_stack *stack=(void *)(uintptr_t)request->current_stack;
     uint32_t *buffer=(void *)(uintptr_t)request->system_buffer;
@@ -180,6 +183,14 @@ static int32_t control(wdm1413_device_object *device,wdm1413_irp *request){
         }
     }
     unsigned code=stack->parameters.device_control.code;
+#ifdef USB_INTERFACE_PROPERTY_FIXTURE1413
+    if((code==0x80002040u||code==0x80002044u||code==0x80002048u)&&buffer&&
+       stack->parameters.device_control.input_length==4&&stack->parameters.device_control.output_length==4&&
+       interface_properties(device,code,buffer)){
+        request->io_status.information=4;
+        status=0;
+    }
+#endif
     unsigned removing=code==0x80002018u,cancelable=code==0x80002020u?2:code==0x8000201cu;
     if((code==0x80002014u||removing||cancelable)&&stack->parameters.device_control.input_length==4&&
        stack->parameters.device_control.output_length==4){
@@ -392,6 +403,48 @@ static unsigned check_usb_property(wdm1413_device_object *device){
     for(unsigned i=0;i<sizeof(expected)/2;++i)if(actual[i]!=expected[i])valid=0;
     ++key.property_id;
     valid=valid&&IoGetDevicePropertyData(pdo,&key,0,0,sizeof(actual),actual,&required,&type)==(int32_t)0xc0000034u;
+    ObfDereferenceObject(pdo);
+    return valid;
+}
+#endif
+#ifdef USB_INTERFACE_PROPERTY_FIXTURE1413
+__declspec(dllimport) int32_t IoRegisterDeviceInterface(wdm1413_device_object *,const uint8_t *,
+    const wdm1413_unicode_string *,wdm1413_unicode_string *);
+__declspec(dllimport) int32_t IoSetDeviceInterfacePropertyData(const wdm1413_unicode_string *,
+    const wdm1413_property_key *,uint32_t,uint32_t,uint32_t,uint32_t,const void *);
+__declspec(dllimport) int32_t IoGetDeviceInterfacePropertyData(const wdm1413_unicode_string *,
+    const wdm1413_property_key *,uint32_t,uint32_t,uint32_t,void *,uint32_t *,uint32_t *);
+__declspec(dllimport) void RtlFreeUnicodeString(wdm1413_unicode_string *);
+
+static unsigned interface_properties(wdm1413_device_object *device,unsigned operation,uint32_t *buffer){
+    uint8_t class_id[16]={2,0xa9,0x6d,0x0b,0x0d,0xc0,0x42,0x4c,0xa8,0x20,0x18,0x33,0x66,0x77,0x11,1};
+    const wdm1413_property_key key={{0x48,0xb9,0x6d,0xb,0xd1,0x90,0x42,0x4c,0xa8,0x20,0x18,0x33,0x66,0x77,0x11,1},2};
+    wdm1413_unicode_string link={0};
+    wdm1413_device_object *pdo=IoGetLowerDeviceObject(device);
+    if(!pdo)return 0;
+    int32_t registered=IoRegisterDeviceInterface(pdo,class_id,0,&link);
+    unsigned valid=registered>=0&&link.buffer&&link.length&&
+                   (operation==0x80002040u||registered==0x40000000);
+    uint32_t required=0,type=0,value=0;
+    if(valid&&operation==0x80002040u){
+        uint16_t *characters=(uint16_t *)(uintptr_t)link.buffer;
+        characters[0]^=1;
+        valid=IoSetDeviceInterfacePropertyData(&link,&key,0,1,7,4,buffer)==(int32_t)0xc0000034u;
+        characters[0]^=1;
+        valid=valid&&!IoSetDeviceInterfacePropertyData(&link,&key,0,1,7,4,buffer);
+    }else if(valid&&operation==0x80002044u){
+        uint32_t overlay=~*buffer;
+        valid=IoGetDeviceInterfacePropertyData(&link,&key,0,0,0,0,&required,&type)==(int32_t)0xc0000023u&&required==4&&
+           !IoGetDeviceInterfacePropertyData(&link,&key,0,0,4,&value,&required,&type)&&value==*buffer&&type==7&&
+           !IoSetDeviceInterfacePropertyData(&link,&key,0,0,7,4,&overlay)&&
+           !IoGetDeviceInterfacePropertyData(&link,&key,0,0,4,&value,&required,&type)&&value==overlay&&
+           !IoSetDeviceInterfacePropertyData(&link,&key,0,0,0,0,0)&&
+           !IoGetDeviceInterfacePropertyData(&link,&key,0,0,4,&value,&required,&type)&&value==*buffer;
+    }else if(valid){
+        valid=!IoSetDeviceInterfacePropertyData(&link,&key,0,1,0,0,0)&&
+           IoGetDeviceInterfacePropertyData(&link,&key,0,0,4,&value,&required,&type)==(int32_t)0xc0000034u;
+    }
+    RtlFreeUnicodeString(&link);
     ObfDereferenceObject(pdo);
     return valid;
 }

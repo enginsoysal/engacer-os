@@ -441,6 +441,8 @@ static void driver_pool_close1413(void){
   if(driver_pool1413[i].bytes)driver_pool_release1413(i);
 }
 
+#include "wdm-interface1413.inc"
+
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
  int64_t counter=(int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)frequency,0,0,0);
  if(counter<0)fail8("Invalid driver performance counter output.");
@@ -459,6 +461,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
  if(equal8(name,"IoGetAttachedDeviceReference"))return (void *)driver_get_attached_device1413;
  if(equal8(name,"IoGetDevicePropertyData"))return (void *)driver_get_device_property1413;
+ if(equal8(name,"IoRegisterDeviceInterface"))return (void *)driver_register_interface1413;
+ if(equal8(name,"IoGetDeviceInterfacePropertyData"))return (void *)driver_get_interface_property1413;
+ if(equal8(name,"IoSetDeviceInterfacePropertyData"))return (void *)driver_set_interface_property1413;
  if(equal8(name,"IoGetLowerDeviceObject"))return (void *)driver_get_lower_device1413;
  if(equal8(name,"ObfDereferenceObject"))return (void *)driver_dereference_device1413;
  if(equal8(name,"KeEnterCriticalRegion"))return (void *)driver_enter_critical_region1413;
@@ -477,6 +482,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoQueueWorkItem"))return (void *)driver_work_queue1413;
  if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
+ if(equal8(name,"RtlFreeUnicodeString"))return (void *)driver_string_free1413;
  if(equal8(name,"RtlCopyUnicodeString"))return (void *)driver_string_copy1413;
  if(equal8(name,"RtlCompareMemory"))return (void *)driver_compare_memory1413;
  if(equal8(name,"RtlGUIDFromString"))return (void *)driver_guid_from_string1413;
@@ -1034,6 +1040,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,
  }
  lock_enter142(&loader_lock142);
  driver_events_close1413();
+ memset(driver_interfaces1413,0,sizeof(driver_interfaces1413));
  driver_pool_close1413();
  if(base)pe8_release_impl142(base);
  driver_active1413=0;

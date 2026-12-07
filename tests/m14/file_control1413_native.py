@@ -21,6 +21,7 @@ parser.add_argument("--dispatch-status-check", action="store_true")
 parser.add_argument("--critical-region", action="store_true", help="Verify WDM critical region imports in DriverEntry")
 parser.add_argument("--device-references", action="store_true", help="Verify private WDM device object references")
 parser.add_argument("--usb-properties", action="store_true", help="Query the hardware IDs of a USB-backed PDO")
+parser.add_argument("--interface-properties", action="store_true", help="Exercise registered interface property storage")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
@@ -47,6 +48,8 @@ if args.device_references and not args.driver:
     parser.error("--device-references requires --driver")
 if args.usb_properties and (not args.driver or args.device_references):
     parser.error("--usb-properties requires --driver without --device-references")
+if args.interface_properties and not args.usb_properties:
+    parser.error("--interface-properties requires --usb-properties")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -123,6 +126,8 @@ def build(out):
     if args.driver:
         if args.usb_properties:
             defines.append("-DUSB_PROPERTY_FIXTURE1413")
+        if args.interface_properties:
+            defines.append("-DUSB_INTERFACE_PROPERTY_FIXTURE1413")
         if args.dispatch_status_check:
             defines.append("-DDISPATCH_STATUS_FIXTURE1413")
         defines.extend((f"-DWDM_BUFFERED_INPUT={wdm_input}", f"-DWDM_PENDING_INPUT={pending_input}"))
@@ -182,6 +187,9 @@ def build_driver(out, unsupported=False):
         exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\n"
     if args.usb_properties:
         exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\nIoGetDevicePropertyData\n"
+    if args.interface_properties:
+        exports += ("IoRegisterDeviceInterface\nIoSetDeviceInterfacePropertyData\n"
+                    "IoGetDeviceInterfacePropertyData\nRtlFreeUnicodeString\n")
     if unsupported:
         exports += "ExGetPreviousMode\n"
     definition.write_text("LIBRARY ntoskrnl.exe\nEXPORTS\n" + exports, encoding="ascii")
@@ -195,6 +203,8 @@ def build_driver(out, unsupported=False):
         defines.append("-DDEVICE_REFERENCE_FIXTURE1413")
     if args.usb_properties:
         defines.append("-DUSB_PROPERTY_FIXTURE1413")
+    if args.interface_properties:
+        defines.append("-DUSB_INTERFACE_PROPERTY_FIXTURE1413")
     if args.retain_device_reference:
         defines.append("-DRETAIN_DEVICE_REFERENCE1413")
     if args.dispatch_status_check:
@@ -437,6 +447,10 @@ def main():
             if "M1413_WDM_USB_PROPERTY_PASS" not in caller_output.splitlines():
                 raise AssertionError(caller_output)
             report["usb_property_fixture_completed"] = True
+        if args.interface_properties:
+            if "M1413_WDM_INTERFACE_PROPERTY_PASS" not in caller_output.splitlines():
+                raise AssertionError(caller_output)
+            report["usb_interface_property_fixture_completed"] = True
         expected_results = {"BUFFERED": wdm_input * 2 + 1, "PENDING": pending_input + 37,
                             "DRAINING": pending_input + 37}
         observations = {}

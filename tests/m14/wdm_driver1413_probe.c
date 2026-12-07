@@ -141,6 +141,13 @@ void entry(void){
     if(!found||found>count||count>8)ExitProcess(145);
     int64_t usb=usb_session(W8_USB_INTERFACE_OPEN1413,devices[0].device);
     if(usb<=0)ExitProcess(146);
+#ifdef USB_INTERFACE_PROPERTY_FIXTURE1413
+    for(unsigned code=0x80002040u;code<=0x80002048u;code+=4){
+        uint32_t payload=WDM_BUFFERED_INPUT^0x87268135u;
+        if(EngacerDriverControlW(driver,code,&payload)||payload!=(WDM_BUFFERED_INPUT^0x87268135u))
+            ExitProcess(149+(code-0x80002040u)/4);
+    }
+#endif
 #endif
 #ifdef EVENT_STATE_FIXTURE1413
     verify_event_state();
@@ -245,6 +252,10 @@ void entry(void){
     if(usb_session(W8_USB_INTERFACE_CLOSE1413,(uint64_t)usb))ExitProcess(147);
     static const char property_message[]="M1413_WDM_USB_PROPERTY_PASS\n";
     if(!WriteFile(GetStdHandle((unsigned)-11),property_message,sizeof(property_message)-1,&written,0))ExitProcess(148);
+#ifdef USB_INTERFACE_PROPERTY_FIXTURE1413
+    static const char interface_message[]="M1413_WDM_INTERFACE_PROPERTY_PASS\n";
+    if(!WriteFile(GetStdHandle((unsigned)-11),interface_message,sizeof(interface_message)-1,&written,0))ExitProcess(152);
+#endif
 #endif
     ExitProcess(0);
 }
