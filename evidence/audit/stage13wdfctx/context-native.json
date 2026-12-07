@@ -1,0 +1,9 @@
+{
+  "build_id": "2539ded0ad0fbc1c9816774b1b3c49c8",
+  "iso_sha256": "5e780e54475075795c12fffca9f862b4edc8641d4b7d2ec45ab6ab7bf421a6d4",
+  "source_commit": "26007d5d83e284fc030ac1ecfe1cb7a058b09e82",
+  "caller_sha256": "d42e19ed1ee102367707e2e98ce2319ba51030452d7a528647c935f07d7eb8e6",
+  "driver_sha256": "caa1ee3410ece2dc287733aeb7d18a560d45e794a1b9f17fea4ab0683e7d6042",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1859933395\nRunning the Windows executable in a protected process.\n\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=3855508222\nCTX mode=0 events=12345678\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=3855508222\nCTX mode=1 events=12378\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=3855508222\nCTX mode=2 events=0\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=3855508222\nCTX mode=3 events=0\nM1413_WDF_CONTEXT_PASS\n",
+  "scope": "Native WDF device and request contexts, distinct typed zeroed storage, lifecycle callbacks, stale handles and invalid attributes"
+}

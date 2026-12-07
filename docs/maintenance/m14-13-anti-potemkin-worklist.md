@@ -1629,3 +1629,30 @@ the original faults at zero before device creation or USB transfer.
 [Native file callbacks](../../evidence/audit/stage13wdffile/file-native.json)
 [Host completion mutation](../../evidence/audit/stage13wdffile/file-host.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdffile/driver-execution.log)
+
+### Typed private WDF device and request contexts
+
+Commit 26007d5d implements the KMDF request attributes setter, typed object
+storage for the private WDF device and synchronous file-open request,
+and the exclusive-device setting. Each typed instance gets a distinct
+zeroed allocation. Type information and callbacks are image-scoped.
+Cleanup and destroy run before the corresponding allocation is released.
+
+The exact development ISO installed and started twice off disk without
+the ISO. An installed x64 fixture checked distinct 48-byte and 448-byte
+contexts, wrong types and handles, failed open cleanup, rejection of
+undersized overrides and the normal callback sequence through final
+device release. The host test checked allocation failure, cross-thread
+request scope, and detected a mutation that leaked the context.
+
+The original WinUSB passes the request attributes and exclusive setters.
+The trace advances to its FDO registry helper and the unpopulated slot
+125, WdfFdoInitOpenRegistryKey, at guest 0x11003a924 (image RVA 0x1a924).
+The call faults at zero before the device is created. Original USB I/O
+has not yet occurred.
+
+[Typed context ABI](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdfobject/ns-wdfobject-_wdf_object_context_type_info)
+[Installed QEMU baseline](../../evidence/audit/stage13wdfctx/qemu-installed.json)
+[Native context lifecycle](../../evidence/audit/stage13wdfctx/context-native.json)
+[Host context leak mutation](../../evidence/audit/stage13wdfctx/context-host.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfctx/driver-execution.log)
