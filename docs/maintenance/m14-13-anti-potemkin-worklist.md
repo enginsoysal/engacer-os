@@ -1947,3 +1947,20 @@ guest 0x110028474. No original USB transfer has been verified.
 [Installed QEMU baseline](../../evidence/audit/stage13wdfreq/qemu-installed.json)
 [Native WDF requests](../../evidence/audit/stage13wdfreq/request-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfreq/driver-execution.log)
+
+### Work items on a private passive thread
+
+Development commit `ae1195ca` installed in QEMU and started twice
+without installer media. The installed x64 probe checked an actual
+separate worker thread, deferred execution, coalescing of duplicate
+enqueues, flush completion and parent identity before and after reboot.
+
+Original WinUSB successfully created its work item for the first
+pipe. The second pipe's queue then requested a resume callback as
+well as a stop callback. The call at 0x1100283a7 enters slot 152 and
+the branch at 0x1100283b2 handles its failure. The original process
+returned STATUS_NOT_SUPPORTED. Original USB transfers remain open.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfwork/qemu-installed.json)
+[Native WDF worker](../../evidence/audit/stage13wdfwork/work-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfwork/driver-execution.log)
