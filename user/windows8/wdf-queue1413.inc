@@ -124,8 +124,19 @@ static void MS wdf_complete_info1413(wdf1413_globals *globals,uint64_t request,
  control->information=information;
 }
 
+static void MS wdf_control_set_information1413(wdf1413_globals *globals,uint64_t request,
+                                               uint64_t information){
+ if(wdf_control_live1413(globals,request)&&!wdf_control1413->completions&&!wdf_control1413->next)
+  wdf_control1413->information=information;
+}
+
+static uint64_t MS wdf_control_get_information1413(wdf1413_globals *globals,uint64_t request){
+ return wdf_control_live1413(globals,request)&&!wdf_control1413->completions&&!wdf_control1413->next?
+        wdf_control1413->information:0;
+}
+
 static void MS wdf_complete1413(wdf1413_globals *globals,uint64_t request,int32_t status){
- wdf_complete_info1413(globals,request,status,0);
+ wdf_complete_info1413(globals,request,status,wdf_control_get_information1413(globals,request));
 }
 
 static int32_t wdf_control_buffer1413(wdf1413_globals *globals,uint64_t request,
