@@ -1758,3 +1758,27 @@ instruction trace shows the call through offset 0x4c0 at guest
 [Native subkey and reboot test](../../evidence/audit/stage13wdfkey/subkey-native.json)
 [Host parent-capability mutation](../../evidence/audit/stage13wdfkey/subkey-host.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfkey/driver-execution.log)
+
+### Buffered default queue controls
+
+Development commit `a1f98361` installed in QEMU and started twice from
+disk without installer media. The installed x64 probe submitted three
+buffered controls before and after reboot. It checked the XOR result
+from the actual queue callback, insufficient buffer size, duplicate
+default-queue rejection, an explicit denied request and rejection of
+duplicate completion. This path handles synchronous buffered device
+controls through the private profile entry point.
+
+The WPP recorder allocated its bounded ring during start and released
+it during stop. The host test also exercised allocation failure and
+detected changes to captured payloads. Native replay reproduced all
+sixteen expected records on the same development image.
+
+Original WinUSB passed queue creation and faulted at unpopulated slot
+118, WdfDriverWdmGetDriverObject. The trace shows the call through
+offset 0x3b0 at guest 0x11003b356. Original USB transfers remain unverified.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfqueue/qemu-installed.json)
+[Native queue controls](../../evidence/audit/stage13wdfqueue/queue-native.json)
+[Native WPP regression](../../evidence/audit/stage13wdfqueue/wpp-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfqueue/driver-execution.log)
