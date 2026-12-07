@@ -354,13 +354,43 @@ static uint8_t MS driver_execution_level1413(void){
  return (uint8_t)sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0);
 }
 
+static unsigned driver_origin_pid1413(const wdm1413_irp *request){
+ lock_enter142(&driver_request_lock1413);
+ unsigned pid=request&&request==driver_request1413?driver_requestor_pid1413:0;
+ lock_leave142(&driver_request_lock1413);
+ return pid;
+}
+
+/* The process object is opaque to the driver. Its identity is backed by the
+ * kernel's active app process, the only origin for private control requests. */
+static const uint8_t driver_process_object1413;
+
+static const void *MS driver_requestor_process1413(const wdm1413_irp *request){
+ return driver_origin_pid1413(request)?&driver_process_object1413:0;
+}
+
+static const void *MS driver_initiator_process1413(const void *file){
+ (void)file;
+ /* Private opens are issued directly in the owning app. There is no
+  * different, delegated creator attached to a file object. */
+ return 0;
+}
+
+static uintptr_t MS driver_current_pid1413(void){
+ return sys8(W8_SYS_PROCESS_ID,UINT64_MAX,0,0,0,0);
+}
+
+static uintptr_t MS driver_current_tid1413(void){return tid142();}
+
+static uintptr_t MS driver_process_pid1413(const void *process){
+ return process==&driver_process_object1413?driver_current_pid1413():0;
+}
+
 static int32_t MS driver_requestor_session1413(const wdm1413_irp *request,uint32_t *session){
  if(!session||driver_execution_level1413()>1||
     sys8(W8_SYS_ACCESS,(uintptr_t)session,sizeof(*session),2,0,0))return (int32_t)0xc000000du;
  *session=UINT32_MAX;
- lock_enter142(&driver_request_lock1413);
- unsigned pid=request&&request==driver_request1413?driver_requestor_pid1413:0;
- lock_leave142(&driver_request_lock1413);
+ unsigned pid=driver_origin_pid1413(request);
  uint32_t value=UINT32_MAX;
  if(!pid||sys8(W8_SYS_PROCESSES148,pid,7,(uintptr_t)&value,0,0))return (int32_t)0xc0000001u;
  *session=value;
@@ -868,6 +898,11 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
  if(equal8(name,"KeBugCheckEx"))return (void *)driver_bugcheck1413;
+ if(equal8(name,"IoGetInitiatorProcess"))return (void *)driver_initiator_process1413;
+ if(equal8(name,"IoGetRequestorProcess"))return (void *)driver_requestor_process1413;
+ if(equal8(name,"PsGetCurrentProcessId"))return (void *)driver_current_pid1413;
+ if(equal8(name,"PsGetCurrentThreadId"))return (void *)driver_current_tid1413;
+ if(equal8(name,"PsGetProcessId"))return (void *)driver_process_pid1413;
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
  if(equal8(name,"ZwOpenKey"))return (void *)wdm_registry_open1413;
