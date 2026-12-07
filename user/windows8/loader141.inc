@@ -675,6 +675,11 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"EtwRegister"))return (void *)driver_etw_register1413;
+ if(equal8(name,"EtwUnregister"))return (void *)driver_etw_unregister1413;
+ if(equal8(name,"EtwWriteTransfer"))return (void *)driver_etw_write_transfer1413;
+ if(equal8(name,"EtwWrite"))return (void *)driver_etw_write1413;
+ if(equal8(name,"EtwSetInformation"))return (void *)driver_etw_information1413;
  if(equal8(name,"ExAcquireFastMutex"))return (void *)driver_fast_mutex_acquire_safe1413;
  if(equal8(name,"ExReleaseFastMutex"))return (void *)driver_fast_mutex_release_safe1413;
  if(equal8(name,"ExAcquireFastMutexUnsafe"))return (void *)driver_fast_mutex_acquire1413;
@@ -1335,6 +1340,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
  }
  lock_enter142(&loader_lock142);
  driver_events_close1413();
+ driver_etw_close1413();
  driver_config_close1413();
  driver_feature_close1413();
  lock_enter142(&driver_interfaces_lock1413);

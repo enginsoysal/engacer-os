@@ -28,6 +28,12 @@ unsigned tid142(void);
 #ifdef ENGINE_M14
 HANDLE driver_worker_start1413(unsigned (MS *entry)(void *),void *context);
 void driver_worker_join1413(HANDLE worker);
+int32_t MS driver_etw_register1413(const void *,const void *,void *,uint64_t *);
+int32_t MS driver_etw_unregister1413(uint64_t);
+int32_t MS driver_etw_write_transfer1413(uint64_t,const void *,const void *,const void *,unsigned,const void *);
+int32_t MS driver_etw_write1413(uint64_t,const void *,const void *,unsigned,const void *);
+int32_t MS driver_etw_information1413(uint64_t,unsigned,const void *,unsigned);
+void driver_etw_close1413(void);
 #endif
 void lock_enter142(lock142*);
 void lock_leave142(lock142*);
