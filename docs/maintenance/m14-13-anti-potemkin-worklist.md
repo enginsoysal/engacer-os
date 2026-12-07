@@ -1656,3 +1656,31 @@ has not yet occurred.
 [Native context lifecycle](../../evidence/audit/stage13wdfctx/context-native.json)
 [Host context leak mutation](../../evidence/audit/stage13wdfctx/context-host.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfctx/driver-execution.log)
+
+### App-private WDF hardware registry
+
+Commit c0f5dbc7 connects WDF hardware-key open, DWORD query and close to
+the existing app-private registry broker. The key path comes from the live
+owned USB interface identity. A private instance key is provisioned on
+its first open. WDF capabilities are read-only and closed on driver
+teardown. Hardware-profile and software-key variants remain unsupported.
+
+The exact development ISO installed and started twice off disk without
+the ISO. An installed x64 caller wrote an exact DWORD and binary control
+through Win32. The driver read the DWORD via both FDO and device WDF
+paths, rejected the wrong type, a missing value, a closed handle and
+write access. After reboot, the test ran from the existing key without
+re-seeding the values. The host test detected accepting the binary value
+as a DWORD.
+
+The original WinUSB passes the hardware registry open/query/close
+sequence, creates its private WDF device and writes to the typed context.
+The execution trace then loads the unpopulated slot 13,
+WdfCollectionCreate, at guest 0x11003947f (image RVA 0x1947f), and faults
+at zero. AddDevice has not completed and original USB I/O remains open.
+
+[WDF hardware registry contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdffdo/nf-wdffdo-wdffdoinitopenregistrykey)
+[Installed QEMU baseline](../../evidence/audit/stage13wdfreg/qemu-installed.json)
+[Native persistence and negative tests](../../evidence/audit/stage13wdfreg/registry-native.json)
+[Host type-check mutation](../../evidence/audit/stage13wdfreg/registry-host.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfreg/driver-execution.log)
