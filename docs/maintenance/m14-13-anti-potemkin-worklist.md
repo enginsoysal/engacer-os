@@ -804,3 +804,37 @@ priority and device mediation remain kernel responsibilities.
 [Windows comparison inputs and reference hashes](../../evidence/audit/stage13wdmcmp/wcsnicmp-host-reference.json)
 [Clean installation and boots](../../evidence/audit/stage13wdmcmp/compact.json)
 [Native comparison and original WinUSB refusal](../../evidence/audit/stage13wdmcmp/wcsnicmp-winusb.json)
+
+### Private dispatch-level spin locks
+
+Commit c77b85c4 implements the executive spin-lock trio with kernel-owned
+thread state and caller-resident lock storage. The private Windows
+scheduler uses one CPU. While a thread holds a lock, it defers Windows
+thread switching and APC delivery and refuses blocking syscalls.
+Nested acquisitions track their addresses and require LIFO release with
+the recorded prior level. A timer watchdog terminates a stuck private
+process, and a CPU exception while elevated terminates that process.
+The host hardware interrupt priority stays under native kernel control.
+
+The clean stage13wdmspin ISO installed in QEMU and booted twice without
+media. The native fixture checked nested acquisition, current and
+restored levels, retained lock state, and rejection of sleep, recursive
+acquisition and out-of-order release. The same run passed the critical
+region and CRT regression and left zero app pages. An extracted host
+test of the kernel handler covered 35 transitions with a synthetic
+page table, including an exhausted depth budget and APC-dispatch hook
+invocation only after final release.
+
+On the same installed ISO, the independent `--invalid-spin-release`
+run supplied the wrong saved level to the imported release routine.
+The guest logged "Invalid private WDM spin lock release", exited 1
+and produced no passing receipt. This does not measure native CPU
+interrupt priority, test watchdog expiry, or verify multi-CPU Windows
+dispatch. The unmodified WinUSB comparison now stops before DriverEntry
+at `ntoskrnl.exe!RtlUnregisterFeatureUsageProvider`.
+
+[WDK acquisition contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-keacquirespinlockraisetodpc)
+[WDK spin-lock and dispatch-level rules](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/preventing-errors-and-deadlocks-while-using-spin-locks)
+[Clean installation and boots](../../evidence/audit/stage13wdmspin/compact.json)
+[Native spin-lock checks and WinUSB refusal](../../evidence/audit/stage13wdmspin/spin-locks-winusb.json)
+[Invalid release control](../../evidence/audit/stage13wdmspin/invalid-release.json)
