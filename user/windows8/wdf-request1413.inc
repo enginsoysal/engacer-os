@@ -1,6 +1,8 @@
 /* A driver-created request owns its empty IRP independently of any
  * delivered file or queue request. Its target is checked again on send. */
 static void wdf_request_reset1413(wdf1413_owned_request *request,int32_t status){
+ memset(&request->transfer,0,sizeof(request->transfer));
+ request->transfer.status=status;
  memset(&request->irp,0,sizeof(request->irp));
  memset(request->stacks,0,sizeof(request->stacks));
  unsigned stack_count=request->target?2:1;
@@ -55,7 +57,8 @@ static int32_t MS wdf_request_reuse1413(wdf1413_globals *globals,uint64_t handle
     params->size!=sizeof(*params))return wdf_invalid1413;
  if(params->flags)return wdf_unsupported1413;
  const wdf_object1413 *object=wdf_object_find1413(handle);
- if(!object||object->closing||object->kind!=WDF_OBJECT_REQUEST1413)return wdf_invalid1413;
+ if(!object||object->closing||object->kind!=WDF_OBJECT_REQUEST1413||object->request->transfer.pending)
+  return wdf_invalid1413;
  wdf_request_reset1413(object->request,params->status);
  return 0;
 }
