@@ -174,9 +174,7 @@ static int32_t wdf_add_device1413(void){
  return wdf1413.device_handle?0:wdf_invalid1413;
 }
 
-static void wdf_unload1413(void){
- if(wdf1413.driver_handle&&wdf1413.unload)
-  ((void (MS *)(uint64_t))wdf1413.unload)(wdf1413.driver_handle);
+static void wdf_release_objects1413(void){
  if(wdf1413.idle_configured){
   sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_IDLE_TIMEOUT1413,driver_usb_session1413,0,0,0);
   wdf1413.idle_configured=0;
@@ -184,4 +182,38 @@ static void wdf_unload1413(void){
  wdf1413.driver_handle=0;
  wdf1413.device_handle=0;
  wdf1413.globals.driver=0;
+}
+
+static void wdf_unload1413(void){
+ if(wdf1413.driver_handle&&wdf1413.unload)
+  ((void (MS *)(uint64_t))wdf1413.unload)(wdf1413.driver_handle);
+ wdf_release_objects1413();
+}
+
+static int32_t MS wdf_entry_failure1413(const wdf1413_bind *info,wdf1413_globals *globals){
+ if(driver_execution_level1413()||!wdf_globals_live1413(globals)||info!=wdf1413.binding||
+    wdf1413.adding||wdf1413.device_handle)return wdf_invalid1413;
+ /* Failed initialization discards provisional objects before VersionUnbind. */
+ wdf_release_objects1413();
+ return 0;
+}
+
+typedef struct {
+ const uint8_t *type;
+ uint32_t size;
+ int32_t (MS *notify)(const wdf1413_bind *,wdf1413_globals *);
+} wdf1413_entry_failure_interface;
+_Static_assert(sizeof(wdf1413_entry_failure_interface)==24,"WDF loader entry failure interface");
+
+static int32_t MS wdf_query_loader1413(wdf1413_entry_failure_interface *query){
+ /* GUID_WDF_LOADER_INTERFACE_DRIVER_ENTRY_FAILURE, little-endian first fields. */
+ static const uint8_t type[16]={0xc5,0x3f,0xd8,0x91,0x6f,0x3d,0x6d,0x4e,
+                               0xb6,0x9e,0x0e,0xa2,0x6c,0xd3,0x82,0xe7};
+ if(driver_execution_level1413()||!interface_access1413(query,12,1)||
+    !interface_access1413(query->type,sizeof(type),1))return wdf_invalid1413;
+ if(memcmp(query->type,type,sizeof(type)))return (int32_t)0xc00002b9u;
+ if(query->size!=sizeof(*query)||!interface_access1413(query,sizeof(*query),2))
+  return wdf_invalid1413;
+ query->notify=wdf_entry_failure1413;
+ return 0;
 }
