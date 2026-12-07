@@ -252,6 +252,7 @@ static void MS wdf_resume_idle_actual1413(wdf1413_globals *globals,uint64_t devi
 #include "wdf-string1413.inc"
 #include "wdf-usb1413.inc"
 #include "wdf-usb-config1413.inc"
+#include "wdf-usb-transfer1413.inc"
 
 static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [13]=(void *)wdf_collection_create1413,
@@ -281,6 +282,9 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [139]=(void *)wdf_file_device1413,
  [152]=(void *)wdf_queue_create1413,
  [157]=(void *)wdf_queue_device1413,
+ [171]=(void *)wdf_usb_target_start1413,
+ [172]=(void *)wdf_usb_target_stop1413,
+ [173]=(void *)wdf_usb_target_state1413,
  [192]=(void *)wdf_memory_create1413,
  [194]=(void *)wdf_memory_buffer1413,
  [202]=(void *)wdf_typed_context1413,
@@ -314,6 +318,9 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [341]=(void *)wdf_usb_pipe_info1413,
  [342]=(void *)wdf_usb_pipe_in1413,
  [343]=(void *)wdf_usb_pipe_out1413,
+ [345]=(void *)wdf_usb_allow_short_buffer1413,
+ [346]=(void *)wdf_usb_pipe_write1413,
+ [348]=(void *)wdf_usb_pipe_read1413,
  [357]=(void *)wdf_usb_interface_number1413,
  [358]=(void *)wdf_usb_interface_endpoints1413,
  [359]=(void *)wdf_usb_interface_descriptor1413,

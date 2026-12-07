@@ -1,0 +1,96 @@
+/* Synchronous private bulk transfers use the configured xHCI endpoints. */
+typedef struct {
+ uint32_t type;
+ void *value;
+ union { uint32_t size; const size_t *offset; } access;
+} wdf1413_memory_descriptor;
+typedef struct {uint32_t size,flags;int64_t timeout;} wdf1413_send_options;
+_Static_assert(sizeof(wdf1413_memory_descriptor)==24&&sizeof(wdf1413_send_options)==16,
+               "KMDF transfer layouts");
+
+static wdf_object1413 *wdf_usb_io_target1413(wdf1413_globals *globals,uint64_t handle){
+ wdf_object1413 *object=wdf_usb_object1413(globals,handle,WDF_OBJECT_USB_PIPE1413);
+ return object?object:wdf_usb_object1413(globals,handle,WDF_OBJECT_USB_TARGET1413);
+}
+
+static unsigned wdf_usb_session_live1413(void){
+ return driver_usb_session1413&&sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,
+                                     0,0,0,0)==driver_usb_session1413;
+}
+
+static int32_t MS wdf_usb_target_start1413(wdf1413_globals *globals,uint64_t handle){
+ wdf_object1413 *target=wdf_usb_io_target1413(globals,handle);
+ if(!target)return (int32_t)0xc0000008u;
+ if(!wdf_usb_session_live1413())return (int32_t)0xc000009du;
+ target->usb.stopped=0;
+ return 0;
+}
+
+static void MS wdf_usb_target_stop1413(wdf1413_globals *globals,uint64_t handle,unsigned action){
+ wdf_object1413 *target=wdf_usb_io_target1413(globals,handle);
+ if(target&&action>=1&&action<=3)target->usb.stopped=1;
+}
+
+static unsigned MS wdf_usb_target_state1413(wdf1413_globals *globals,uint64_t handle){
+ const wdf_object1413 *target=wdf_usb_io_target1413(globals,handle);
+ if(!target)return 0;
+ if(!wdf_usb_session_live1413())return 5;
+ return target->usb.stopped?2:1;
+}
+
+static void MS wdf_usb_allow_short_buffer1413(wdf1413_globals *globals,uint64_t handle){
+ wdf_object1413 *pipe=wdf_usb_object1413(globals,handle,WDF_OBJECT_USB_PIPE1413);
+ if(pipe)pipe->usb.allow_short_buffer=1;
+}
+
+static int32_t wdf_usb_pipe_transfer1413(wdf1413_globals *globals,uint64_t handle,uint64_t request,
+ const wdf1413_send_options *options,const wdf1413_memory_descriptor *memory,uint32_t *done,unsigned input){
+ if(done&&!interface_access1413(done,sizeof(*done),2))return wdf_invalid1413;
+ if(done)*done=0;
+ const wdf_object1413 *pipe=wdf_usb_object1413(globals,handle,WDF_OBJECT_USB_PIPE1413);
+ if(!pipe)return (int32_t)0xc0000008u;
+ if(pipe->usb.stopped)return (int32_t)0xc0000184u;
+ if(options){
+  if(!interface_access1413(options,sizeof(*options),1)||options->size!=sizeof(*options))
+   return wdf_invalid1413;
+  if(options->flags&~1u)return wdf_unsupported1413;
+ }
+ if(request){
+  const wdf_object1413 *object=wdf_object_find1413(request);
+  if(!object||object->closing||object->kind!=WDF_OBJECT_REQUEST1413||
+     (object->request->target&&object->request->target!=handle))return wdf_invalid1413;
+ }
+ if(!interface_access1413(memory,sizeof(*memory),1))return wdf_invalid1413;
+ void *buffer;
+ size_t size;
+ if(memory->type==1){
+  buffer=memory->value;
+  size=memory->access.size;
+ }else if(memory->type==3&&!memory->access.offset){
+  buffer=wdf_memory_buffer1413(globals,(uintptr_t)memory->value,&size);
+ }else return wdf_unsupported1413;
+ unsigned endpoint=pipe->usb.descriptor[2];
+ if(!buffer||!size||size>W8_USB_BULK_MAX1413||!!(endpoint&128)!=input||
+    !interface_access1413(buffer,size,input?2:1))return wdf_invalid1413;
+ unsigned packet=(pipe->usb.descriptor[4]|pipe->usb.descriptor[5]<<8)&0x7ff;
+ if(input&&!pipe->usb.allow_short_buffer&&(!packet||size%packet))return wdf_invalid1413;
+ w8_usb_bulk_request1413 transfer={.buffer=(uintptr_t)buffer,.length=(uint32_t)size,.endpoint=endpoint};
+ int64_t result=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_BULK1413,driver_usb_session1413,
+                              (uintptr_t)&transfer,sizeof(transfer),0);
+ if(result==-6)return (int32_t)0xc000009du;
+ if(result==-121)return (int32_t)0xc00000b5u;
+ if(result==-50)return wdf_unsupported1413;
+ if(result<0||(uint64_t)result>size)return (int32_t)0xc0000185u;
+ if(done)*done=(uint32_t)result;
+ return 0;
+}
+
+static int32_t MS wdf_usb_pipe_write1413(wdf1413_globals *globals,uint64_t handle,uint64_t request,
+ const wdf1413_send_options *options,const wdf1413_memory_descriptor *memory,uint32_t *done){
+ return wdf_usb_pipe_transfer1413(globals,handle,request,options,memory,done,0);
+}
+
+static int32_t MS wdf_usb_pipe_read1413(wdf1413_globals *globals,uint64_t handle,uint64_t request,
+ const wdf1413_send_options *options,const wdf1413_memory_descriptor *memory,uint32_t *done){
+ return wdf_usb_pipe_transfer1413(globals,handle,request,options,memory,done,1);
+}
