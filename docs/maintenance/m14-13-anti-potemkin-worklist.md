@@ -1964,3 +1964,22 @@ returned STATUS_NOT_SUPPORTED. Original USB transfers remain open.
 [Installed QEMU baseline](../../evidence/audit/stage13wdfwork/qemu-installed.json)
 [Native WDF worker](../../evidence/audit/stage13wdfwork/work-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfwork/driver-execution.log)
+
+### Native USB link resume during a request
+
+Development commit `d2486bda` installed in QEMU and started twice
+without installer media. The initial fixture failed. The revised
+fixture supplied the complete USB syscall argument set and logged the
+observed link states. On the same installed image it saw U3 in the
+stop callback, acknowledged the request, then saw U0 and completed it
+from the resume callback, before and after reboot.
+
+The original WinUSB succeeded at creating the second per-pipe queue
+and returned STATUS_INSUFFICIENT_RESOURCES at the second work item
+creation. The trace shows slot 379 at guest 0x11002847b and its failure
+branch at 0x11002848a. Original bulk transfers remain open.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfwake/qemu-installed.json)
+[Initial fixture failure](../../evidence/audit/stage13wdfwake/initial-fixture-failure-serial.log)
+[Native xHCI link resume](../../evidence/audit/stage13wdfwake/resume-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfwake/driver-execution.log)
