@@ -1,0 +1,12 @@
+{
+  "build_id": "4f517d210c2190e1b9a95ed6f8d996d3",
+  "iso_sha256": "e1de6d50c52e32636a6fa80fb8835f9473bbff6012cefe5d2c5e59d06f7c5fb8",
+  "source_commit": "0e4cff42cd29b4eae6ffec36d08d230808a86b7f",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "0b1d33b5449f0b451660129b66ac666a7c7b02288650765a1afa36b0a5e5a532",
+  "output": "Invalid private WDM device deletion. OUTPUT Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=2038729806\n\nEngacer OS: Invalid private WDM device deletion.\n",
+  "status": null,
+  "runtime_diagnostic": "Engacer OS: Invalid private WDM device deletion.",
+  "process_fault": null,
+  "scope": "WDM private object references, retained"
+}

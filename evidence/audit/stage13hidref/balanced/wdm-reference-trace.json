@@ -1,0 +1,12 @@
+{
+  "build_id": "4f517d210c2190e1b9a95ed6f8d996d3",
+  "iso_sha256": "e1de6d50c52e32636a6fa80fb8835f9473bbff6012cefe5d2c5e59d06f7c5fb8",
+  "source_commit": "0e4cff42cd29b4eae6ffec36d08d230808a86b7f",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "14c2d025c662eae019a78bbe827d44c12307016e4d82c64402d2a78c61e57aae",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=2571734435\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM private object references, balanced"
+}
