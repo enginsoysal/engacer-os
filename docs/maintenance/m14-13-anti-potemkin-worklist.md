@@ -903,3 +903,29 @@ DriverEntry. This test remains a startup diagnostic.
 [Host queue controls](../../evidence/audit/stage13wdmnote/feature-notification-host.json)
 [Clean installation and boots](../../evidence/audit/stage13wdmnote/compact.json)
 [Native notification and WinUSB observations](../../evidence/audit/stage13wdmnote/feature-notification-winusb.json)
+
+### Private seeded random generation
+
+Commit a2f4aff3 implements the published seeded ULONG contract for
+RtlRandomEx with the legacy seed recurrence. An extracted host test
+compared 16,412 consecutive updates, including boundary seeds and
+4,096 randomly seeded sequences, to Windows ntdll's caller seed
+updates. Every Engacer result equaled its updated seed and stayed in
+the documented range. The modern Windows kernel's locally inspected
+export writes a generated value without using the incoming seed.
+No exact return-sequence equivalence with this modern kernel build
+is claimed. Stage13wdmrand installed and booted twice without its ISO.
+The installed WDM fixture called RtlRandomEx with three different
+starting seeds, including both ULONG extremes. It checked the
+returned values, updated seeds and a subsequent call. Feature
+notifications also passed with zero retained app pages.
+
+The original WinUSB SHA-256 matched the earlier comparisons and now
+stops before DriverEntry at `ntoskrnl.exe!IoBuildPartialMdl`. A partial
+memory descriptor needs trusted source bounds and shared page
+lifetime. DMA must remain under the native kernel with the owning
+request and its cancellation/removal path.
+
+[WDK RtlRandomEx contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-rtlrandomex)
+[Clean installation and boots](../../evidence/audit/stage13wdmrand/compact.json)
+[Native seeded random and WinUSB observations](../../evidence/audit/stage13wdmrand/random-ex-winusb.json)
