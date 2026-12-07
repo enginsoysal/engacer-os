@@ -2099,3 +2099,10 @@ one diagnostic boot through the private driver-control API. Original
 WinUSB DLL application entry points, repeated or varied traffic, error
 paths, and other emulators and devices require separate qualification.
 [Exact build and byte evidence](../../evidence/audit/stage13copy/winusb-trace.json)
+
+The `stage13getqueue` run from `b575db62` exercised the original WinUSB
+cancellation callback through `CancelSynchronousIo`. The pending read
+completed with `STATUS_CANCELLED`, returned zero bytes and left its
+sentinel unchanged. The next read returned the exact independent peer
+payload on the same USB session. This cancellation happens before xHCI
+submission. [Cancellation and recovery evidence](../../evidence/audit/stage13getqueue/winusb-trace.json)
