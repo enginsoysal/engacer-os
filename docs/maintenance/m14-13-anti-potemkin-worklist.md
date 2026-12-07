@@ -1803,3 +1803,22 @@ callback offsets are recorded with the executed failure branch.
 [Native driver identity](../../evidence/audit/stage13wdfdrv/driverobj-native.json)
 [Original WinUSB outcome](../../evidence/audit/stage13wdfdrv/winusb-trace.json)
 [Queue return analysis](../../evidence/audit/stage13wdfdrv/queue-return-analysis.txt)
+
+### Device-owned queue routing
+
+Development commit `57e78215` installed in QEMU and started twice
+without installer media. The installed x64 fixture forwarded a buffered
+control to a second queue before and after reboot. The second queue
+produced the exact expected bytes. The fixture rejected self-forwarding,
+invalid queue handles and attempts to complete a forwarded request
+from the first queue.
+
+Original WinUSB proceeds past queue initialization and faults at
+WdfUsbTargetDeviceCreateWithParameters, slot 421, with an eight-byte
+configuration and client contract 0x602. The guest instruction at
+0x11003c8af loads table offset 0xd28. Original-driver transfers are
+still unverified.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfroute/qemu-installed.json)
+[Native queue forwarding](../../evidence/audit/stage13wdfroute/routed-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfroute/driver-execution.log)
