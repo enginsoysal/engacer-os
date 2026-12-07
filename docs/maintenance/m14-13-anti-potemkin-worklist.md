@@ -1022,3 +1022,27 @@ xHCI storage path and its acceptance gates. It does not qualify WinUSB.
 [Archived BOT result](../../evidence/audit/usb-bot-independent-replacement.json)
 [Archived UAS result](../../evidence/audit/usb-uas-independent-replacement.json)
 [Fresh BOT replacement and restart](../../evidence/audit/stage13wdmlist/usb-bot-readback.json)
+
+### Reconcile the HDA observer from audit Round 31
+
+Round 31 restored playback and outcome checks under optimization.
+Its polarity oracle still accepted different amplitudes and a
+one-sample alteration. Both false greens reproduced using the actual
+old oracle at optimization level 2. Observer commit 3ab83bce requires
+the complete frame-aligned PCM payload and generates an independent
+seed when none is supplied. The corrected oracle accepted the exact
+frames with and without surrounding silence. It rejected half
+amplitude, one changed sample, inversion, truncation and unaligned
+bytes.
+
+On the clean stage13wdmlist ISO (08a26502), the optimized observer
+with seed 1487319245 matched all 115,200 PCM bytes. The paired
+`--without-controller` run on the same installed image returned
+device error 1117 twice and left zero active DMA bytes. Both runs
+used the previously verified installation. This closes the waveform
+evidence defect for QEMU. Physical audio and reset recovery remain
+open.
+
+[Host amplitude and alignment controls](../../evidence/audit/stage13wdmlist/hda-pcm-oracle-controls.json)
+[Native exact PCM](../../evidence/audit/stage13wdmlist/hda-exact-pcm.json)
+[Native no-controller rejection](../../evidence/audit/stage13wdmlist/hda-no-controller.json)
