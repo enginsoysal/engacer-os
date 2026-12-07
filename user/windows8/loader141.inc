@@ -553,6 +553,7 @@ static int32_t MS driver_version1413(void *data){
 #include "wdm-feature-config1413.inc"
 #include "wdm-wmi1413.inc"
 #include "wdm-mdl1413.inc"
+#include "wdm-debug1413.inc"
 #include "wdf1413.inc"
 
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
@@ -610,6 +611,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
  if(equal8(name,"PoDirectedDripsSetDeviceFlags"))return (void *)driver_drips_set1413;
  if(equal8(name,"PoDirectedDripsClearDeviceFlags"))return (void *)driver_drips_clear1413;
+ if(equal8(name,"DbgPrintEx"))return (void *)driver_debug_print1413;
  if(equal8(name,"RtlGetVersion"))return (void *)driver_version1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlQueryFeatureConfigurationChangeStamp"))return (void *)driver_config_stamp_query1413;
