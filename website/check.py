@@ -10,6 +10,11 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def require(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
+
 def verify(base, directory):
     checks = []
     for file in sorted(directory.rglob("*")):
@@ -19,27 +24,29 @@ def verify(base, directory):
         with urlopen(Request(base.rstrip("/") + "/" + relative,
                              headers={"Cache-Control": "no-cache"}), timeout=30) as response:
             data = response.read()
-            assert response.status == 200, relative
-            assert data == file.read_bytes(), f"Deployed bytes differ: {relative}"
+            require(response.status == 200, f'Unexpected HTTP status for {relative}: {response.status}')
+            require(data == file.read_bytes(), f"Deployed bytes differ: {relative}")
             checks.append({"path": relative, "status": response.status,
                            "sha256": hashlib.sha256(data).hexdigest(),
                            "content_type": response.headers.get("Content-Type")})
     snapshot = json.loads((directory / "snapshot.json").read_text(encoding="utf-8"))
-    assert len(snapshot["docs"]) >= 53
-    assert "docs/handbook/vmware-storage.md" in snapshot["docs"]
+    require(len(snapshot["docs"]) >= 53, "Insufficient documents in snapshot")
+    require("docs/handbook/vmware-storage.md" in snapshot["docs"], "Missing VMware storage guide")
     release = next(r for r in snapshot["releases"] if r["tag_name"] == "m45-v0.4.5")
-    assert not release["prerelease"]
+    require(not release["prerelease"], "M4.5 release is marked as a prerelease")
     iso = next(a for a in release["assets"] if a["name"] == "EngineOS-M45.iso")
-    assert iso["digest"] == "sha256:774ea677c74a7d593fb392160833a8f70c42af69a54a2b44f47b4bbc401ddc03"
+    require(iso["digest"] == "sha256:774ea677c74a7d593fb392160833a8f70c42af69a54a2b44f47b4bbc401ddc03",
+            "Unexpected M4.5 ISO digest")
     for asset in release["assets"]:
-        assert asset["browser_download_url"].startswith(
-            "https://github.com/enginsoysal/engacer-os/releases/download/m45-v0.4.5/")
+        require(asset["browser_download_url"].startswith(
+            "https://github.com/enginsoysal/engacer-os/releases/download/m45-v0.4.5/"),
+            "Unexpected M4.5 asset URL")
     acceptance = json.loads((ROOT / "evidence/M4.5/acceptance-results.json").read_text(encoding="utf-8"))
-    assert acceptance["passed"] and acceptance["full_m45_complete"]
-    assert acceptance["scope_id"] == "M45-VM-v1"
+    require(acceptance["passed"] and acceptance["full_m45_complete"], "M4.5 acceptance is incomplete")
+    require(acceptance["scope_id"] == "M45-VM-v1", "Unexpected M4.5 acceptance scope")
     for path, digest in acceptance["evidence_sha256"].items():
         actual = hashlib.sha256((ROOT / "evidence/M4.5" / path).read_bytes()).hexdigest()
-        assert actual == digest, f"Frozen evidence changed: {path}"
+        require(actual == digest, f"Frozen evidence changed: {path}")
     return {"passed": True, "checked_at": datetime.now(timezone.utc).isoformat(),
             "url": base, "source_commit": subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip(),
@@ -55,6 +62,7 @@ if __name__ == "__main__":
     parser.add_argument("--directory", type=Path, default=ROOT / "build/site")
     parser.add_argument("--output", type=Path, default=ROOT / "evidence/documentation/website-results.json")
     args = parser.parse_args()
+    args.output.unlink(missing_ok=True)
     result = verify(args.url, args.directory)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes((json.dumps(result, indent=2) + "\n").encode("utf-8"))
