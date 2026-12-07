@@ -1,0 +1,10 @@
+{
+  "source_commit": "a5d2c6846085124d55cbb3b1066ad33ace4807fa",
+  "source_file": "user/windows8/wdm-feature-config1413.inc",
+  "mutation": "Replace callback(context) with (void)context in a scratch copy",
+  "fixture_feature_id": 1760622828,
+  "original_exit": 0,
+  "mutated_exit": 11,
+  "failed_assertion": "Exactly one callback sees the changed store payload and stamp",
+  "mutant_dll_sha256": "3e58c011f8d12595beac56d6a1790db8a7b3008171ecb9fefbf8817a5a784431"
+}

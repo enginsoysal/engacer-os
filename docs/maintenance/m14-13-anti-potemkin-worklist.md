@@ -1167,3 +1167,19 @@ was demonstrated.
 
 [Native WMI registration and refusal controls](../../evidence/audit/stage13wmi/wmi-registration-native.json)
 [Original WinUSB retest](../../evidence/audit/stage13wmi/wmi-winusb-after.json)
+
+### Private feature configuration notifications
+
+Commit a5d2c684 dispatches owned callbacks at passive WDM boundaries when
+an app-private feature snapshot changes. The QEMU guest probe wrote a real
+private registry value and verified the changed stamp and payload, one
+callback delivery, removal of a second subscription and rejection of its
+revoked handle. A host mutation that suppressed invocation failed the
+callback assertion. The exact development media installed and booted
+twice from disk. The original WinUSB driver stops before DriverEntry at
+`ntoskrnl.exe!RtlGetVersion`. USB transfer remains pending.
+
+[Installed QEMU baseline](../../evidence/audit/stage13fcnotify/fcnotify-baseline.json)
+[Native notification control](../../evidence/audit/stage13fcnotify/fcnotify-native.json)
+[Suppressed-callback mutation](../../evidence/audit/stage13fcnotify/fcnotify-mutation.json)
+[Original WinUSB retest](../../evidence/audit/stage13fcnotify/fcnotify-winusb-after.json)
