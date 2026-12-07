@@ -1983,3 +1983,19 @@ branch at 0x11002848a. Original bulk transfers remain open.
 [Initial fixture failure](../../evidence/audit/stage13wdfwake/initial-fixture-failure-serial.log)
 [Native xHCI link resume](../../evidence/audit/stage13wdfwake/resume-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13wdfwake/driver-execution.log)
+
+### Private WDF object quota
+
+Development commit `f47e28fd` installed in QEMU and started twice
+without installer media. The installed x64 probe allocated 32 WDF
+objects, rejected the 33rd, then proved reclamation without reusing
+a handle. It also repeated the USB link suspend/resume control.
+
+Original WinUSB passes work item creation and the remaining per-pipe
+setup. It faults at WdfUsbTargetDeviceRetrieveInformation, slot 323,
+through table offset 0xa18 at guest 0x11003ca1c. Original USB
+transfers remain open.
+
+[Installed QEMU baseline](../../evidence/audit/stage13wdfquota/qemu-installed.json)
+[Native quota test](../../evidence/audit/stage13wdfquota/quota-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13wdfquota/driver-execution.log)

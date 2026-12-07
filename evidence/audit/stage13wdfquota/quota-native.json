@@ -1,0 +1,12 @@
+{
+  "build_id": "6bd42448175fc66f4cf2a7ced33f38df",
+  "iso_sha256": "9812a3c64ba30561a68bca507c180c9032a5df20edf61c245f0a5c8641d766a4",
+  "source_commit": "f47e28fd5659adca08c6666b7c9e929acfc930cc",
+  "caller_sha256": "897eec7973a39d545858bdcb3d5c1ee744445105f366b57b71cd1556ba922fb0",
+  "driver_sha256": "e8550b3f03a62bebdd504f58a41c81ece21978de5692ee889d1474a3d12ee45a",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=4111734878\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nWAKE_STOP 122 2 0\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nWAKE_SUSPEND 1 0\nWAKE_STOP 15d 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 15d 0 0\nM1413_WDF_QUOTA_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=4111734878\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nWAKE_STOP 122 2 0\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=503084517\nWAKE_SUSPEND 1 0\nWAKE_STOP 15d 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 15d 0 0\nM1413_WDF_QUOTA_PASS\n"
+  },
+  "scope": "Private WDF object quota exhaustion, cleanup and native USB queue suspend/resume"
+}
