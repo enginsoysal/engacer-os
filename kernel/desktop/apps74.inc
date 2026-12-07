@@ -115,7 +115,13 @@ static void init74(unsigned kind,application *app){
             "Archive Manager extracts Stored/Deflate ZIP files into a fresh Downloads folder. Image Viewer opens BMP pictures; Screenshot saves a native BMP in Pictures/Screenshots.\n\n"
             "Browser is a bounded HTML/text browser with checked HTTPS and Links. JavaScript, CSS layout, forms and embedded pictures are not supported.\n\n"
             "Media Player accepts 16-bit PCM WAV at 44.1/48 kHz, mono or stereo, using a supported analog HDA output. Other codecs and video are not implemented.\n\n"
-#ifdef ENGINE_M8
+#ifdef ENGINE_M14
+            "Windows Apps installs selected Windows x64 applications. To try the included original 7-Zip, "
+            "choose Install 7-Zip, confirm, then Open 7-Zip. Create and extract a test archive in Documents. "
+            "Supported installations keep private application files and settings. Remove app keeps personal documents. "
+            "Installer and GUI support depends on the application and version. Standalone Windows x86 and MS-DOS apps "
+            "are outside the supported profile. Licenses are available inside Windows Apps. "
+#elif defined(ENGINE_M8)
             "Windows Apps installs and runs the included original 7-Zip 26.06 x64 console program from MSI. "
             "Open Windows Apps, choose Install 7-Zip, confirm, then Open 7-Zip. Create and extract a test archive in Documents. "
             "Remove app keeps your documents. Licenses are available inside Windows Apps. "
