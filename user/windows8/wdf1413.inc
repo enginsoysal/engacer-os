@@ -21,6 +21,19 @@ typedef struct {
 _Static_assert(sizeof(wdf1413_bind)==48&&sizeof(wdf1413_driver_config)==32&&
                sizeof(wdf1413_globals)==56,"Private x64 KMDF layouts");
 
+enum {
+ WDF_PNP_D0_ENTRY1413,WDF_PNP_POST_INTERRUPTS1413,WDF_PNP_D0_EXIT1413,WDF_PNP_PRE_INTERRUPTS1413,
+ WDF_PNP_PREPARE1413,WDF_PNP_RELEASE1413,WDF_PNP_MANAGED_CLEANUP1413,WDF_PNP_MANAGED_FLUSH1413,
+ WDF_PNP_MANAGED_INIT1413,WDF_PNP_MANAGED_SUSPEND1413,WDF_PNP_MANAGED_RESTART1413,
+ WDF_PNP_SURPRISE1413,WDF_PNP_QUERY_REMOVE1413,WDF_PNP_QUERY_STOP1413,
+ WDF_PNP_USAGE1413,WDF_PNP_RELATIONS1413,WDF_PNP_USAGE_EX1413,WDF_PNP_COUNT1413
+};
+typedef struct {
+ uint32_t size;
+ uintptr_t callbacks[WDF_PNP_COUNT1413];
+} wdf1413_pnp_callbacks;
+_Static_assert(sizeof(wdf1413_pnp_callbacks)==144,"KMDF 1.15 PnP callback layout");
+
 static struct {
  wdm1413_driver_object *driver;
  const wdm1413_unicode_string *registry;
@@ -31,6 +44,10 @@ static struct {
  uint64_t driver_handle,init_handle,device_handle;
  uintptr_t add,unload;
  unsigned adding,idle_configured;
+ wdf1413_pnp_callbacks pnp;
+ int32_t pnp_error;
+ unsigned prepared,in_d0,managed;
+ uint64_t raw_resources,translated_resources;
 } wdf1413;
 static uint64_t wdf_serial1413;
 static const int32_t wdf_invalid1413=(int32_t)0xc000000du;
@@ -83,6 +100,7 @@ static int32_t MS wdf_device_create1413(wdf1413_globals *globals,uint64_t *init,
     !interface_access1413(init,sizeof(*init),3)||
     !interface_access1413(result,sizeof(*result),2)||init==result||
     !wdf1413.init_handle||*init!=wdf1413.init_handle)return wdf_invalid1413;
+ if(wdf1413.pnp_error)return wdf1413.pnp_error;
  if(attributes)return wdf_unsupported1413;
  wdf1413.device_handle=++wdf_serial1413;
  wdf1413.init_handle=0;
@@ -124,12 +142,17 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
  return 0;
 }
 
+#include "wdf-pnp1413.inc"
+
 static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [31]=(void *)wdf_device_object1413,
  [33]=(void *)wdf_physical_device1413,
  [46]=(void *)wdf_assign_idle1413,
+ [55]=(void *)wdf_set_pnp1413,
  [75]=(void *)wdf_device_create1413,
- [116]=(void *)wdf_driver_create1413
+ [116]=(void *)wdf_driver_create1413,
+ [304]=(void *)wdf_resource_count1413,
+ [305]=(void *)wdf_resource_descriptor1413
 };
 
 static int32_t MS wdf_bind1413(wdm1413_driver_object *driver,const wdm1413_unicode_string *registry,
@@ -183,7 +206,7 @@ static int32_t wdf_add_device1413(void){
  wdf1413.adding=0;
  wdf1413.init_handle=0;
  if(status<0)return status;
- return wdf1413.device_handle?0:wdf_invalid1413;
+ return wdf1413.device_handle?wdf_pnp_start1413():wdf_invalid1413;
 }
 
 static void wdf_release_objects1413(void){
@@ -197,6 +220,7 @@ static void wdf_release_objects1413(void){
 }
 
 static void wdf_unload1413(void){
+ wdf_pnp_stop1413();
  if(wdf1413.driver_handle&&wdf1413.unload)
   ((void (MS *)(uint64_t))wdf1413.unload)(wdf1413.driver_handle);
  wdf_release_objects1413();
