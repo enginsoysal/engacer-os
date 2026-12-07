@@ -1304,3 +1304,33 @@ The native bulk test does not execute that framework or the original driver.
 [Original WinUSB retest](../../evidence/audit/stage13usbbulk/original-winusb.json)
 [WinUSB bind record](../../evidence/audit/stage13usbbulk/winusb-wdf-bind-reference.json)
 [WDF loader contract](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/framework/shared/inc/private/common/fxldr.h)
+
+### Native root USB 2.0 link power transitions
+
+Commit 987c689f stops the configured endpoint rings of an owned root-port
+vendor interface before requesting xHCI U3. Resume observes the USB 2.0
+signalling interval and checks the port's return to U0 before ringing the
+endpoints. A bulk request also resumes the port before its transfer.
+The private entry points reject calls without the matching live session.
+This scope covers the native USB link, without claiming Windows DFx or
+system-wide Modern Standby support.
+
+The exact QEMU candidate installed and started twice from disk. An
+independent QEMU MMIO read observed the device port register change from
+0x663 (U3) to 0x603 (U0), first through explicit resume and a second time
+when a bulk request woke the link. The independent socket peer verified
+the bidirectional payload after resume. A host mutation forwarding the
+unrelated PORTSC bits failed all 3,072 generated control cases.
+
+The original winusb.sys still stops before DriverEntry at
+`PoDirectedDripsSetDeviceFlags`. The reference call follows table slot 46
+(WdfDeviceAssignS0IdleSettings) and uses the physical device from slot 33
+(WdfDeviceWdmGetPhysicalDevice). Static inspection shows it supplies the
+mask 0x2 in this build. The mask's DFx meaning and its WDF device policy
+lifetime are separate from the verified native USB link transitions.
+
+[Installed QEMU baseline](../../evidence/audit/stage13usbpm/qemu-installed.json)
+[MMIO and socket evidence](../../evidence/audit/stage13usbpm/power-native.json)
+[PORTSC mutation](../../evidence/audit/stage13usbpm/power-port-mask.json)
+[Original WinUSB retest](../../evidence/audit/stage13usbpm/original-winusb.json)
+[KMDF 1.15 table](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/publicinc/wdf/kmdf/1.15/wdffuncenum.h)

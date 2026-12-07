@@ -1,0 +1,33 @@
+{
+  "build_id": "bf4d78a728742d3a4bf25547d66b745f",
+  "iso_sha256": "4de4955cb9c28595e46516967ba9fcea45b451cbda874ae3a878f3110048c63c",
+  "source_commit": "987c689f49e5334851ad2b99aa1f049e60d27f53",
+  "caller_sha256": "a78501ef5d6ab65625ba92be5863efcc862686565ba22c9c9c06545ba8dfb099",
+  "seed": 1413227,
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=4015869258\nRunning the Windows executable in a protected process.\n\nM1413_VENDOR_LINK_SUSPENDED\nM1413_VENDOR_LINK_EXPLICIT_RESUME\nM1413_VENDOR_LINK_SUSPENDED_AGAIN\nM1413_VENDOR_LINK_BULK_RESUME\nM1413_VENDOR_BULK_OUT_PASS\nM1413_VENDOR_BULK_IN_PASS\nM1413_VENDOR_BULK_BOUNDS_PASS\n",
+  "device_socket_received": "0529e87994a28d6357f78a22ae2d4ea75e33a8ee0967808bfb9e24722a",
+  "device_socket_sent": "b91502239cac5060f14efd7c6e25f51455546013f97ce9eb8ff557b3aa1706",
+  "portsc_observations": {
+    "M1413_VENDOR_LINK_SUSPENDED": {
+      "address": "0xc0000004a0",
+      "register": "0x663",
+      "link": 3
+    },
+    "M1413_VENDOR_LINK_EXPLICIT_RESUME": {
+      "address": "0xc0000004a0",
+      "register": "0x603",
+      "link": 0
+    },
+    "M1413_VENDOR_LINK_SUSPENDED_AGAIN": {
+      "address": "0xc0000004a0",
+      "register": "0x663",
+      "link": 3
+    },
+    "M1413_VENDOR_LINK_BULK_RESUME": {
+      "address": "0xc0000004a0",
+      "register": "0x603",
+      "link": 0
+    }
+  },
+  "scope": "Root USB 2.0 xHCI U3 suspend and U0 resume confirmed through MMIO, then exact x64 bulk payloads verified across QEMU device socket"
+}

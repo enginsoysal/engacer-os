@@ -1,0 +1,9 @@
+{
+  "source_commit": "987c689f49e5334851ad2b99aa1f049e60d27f53",
+  "mutation": "Pass unrelated status bits back into PORTSC instead of preserving only writable control bits",
+  "cases_per_build": 3072,
+  "mutated_mismatches": 3072,
+  "original_sha256": "7d4df9cb7fe1ea0751fa7e8463fe64d57aec5479bf9c63cb6a2e80dd4a612b51",
+  "mutant_sha256": "fe73d0f78b96f119d2c79a0f890184097273def83c6b74dfd118cbed8d13dfd4",
+  "scope": "Production PORTSC compose/read helpers with generated register states; no emulated hardware involved"
+}
