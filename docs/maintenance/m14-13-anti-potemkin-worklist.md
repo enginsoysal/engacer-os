@@ -703,3 +703,35 @@ and removal lifetime. USB request transfer remains open.
 [Clean installation and boots](../../evidence/audit/stage13wdmprop/compact.json)
 [Native property result and original WinUSB comparison](../../evidence/audit/stage13wdmprop/wdm-usb-properties-winusb.json)
 [Wrong hardware ID control](../../evidence/audit/stage13wdmprop/wrong-hardware-id.json)
+
+### Device instance identity for interface registration
+
+The WDK interface registration distinguishes a persistent registered
+instance from the currently attached device generation. A slot number
+or a vendor/product pair alone cannot identify that instance. Commit
+e18333ce extends the live HID interface observation with the xHCI
+controller and physical route and with the USB serial read from string
+descriptors. The serial query validates the descriptor type, length
+and selected language. Missing or invalid serial data remains absent.
+
+The clean stage13usbser ISO installed and booted twice without media.
+The QEMU harness supplied three distinct serials based on seed 295774.
+The guest matched all UTF-16 units for the keyboard, initial mouse and
+replacement mouse, observed root-port information and verified that
+the old connection could not query the replacement. An extracted host
+test of the actual descriptor routine observed preserved non-ASCII
+UTF-16 and refusal of seven malformed, missing or failed descriptor
+cases using a control-transfer adapter. That check does not exercise
+physical hardware. The WDM hardware-ID probe also passed again on the
+same ISO, including the buffered/cancellation checks, and unmodified
+WinUSB still stopped at IoSetDeviceInterfacePropertyData. The widened snapshot is available as input for
+future interface registrations. Persistent registration, symbolic-link
+resolution and the property store still need implementation.
+
+[WDK interface registration contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-ioregisterdeviceinterface)
+[WDK interface property flags](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iosetdeviceinterfacepropertydata)
+[QEMU USB serial descriptor generation](https://github.com/qemu/qemu/blob/master/hw/usb/desc.c)
+[Clean installation and boots](../../evidence/audit/stage13usbser/compact.json)
+[Native USB serial and hotplug report](../../evidence/audit/stage13usbser/usb-serial-hotplug.json)
+[Guest probe output](../../evidence/audit/stage13usbser/caller-output.txt)
+[WDM property regression and WinUSB blocker](../../evidence/audit/stage13usbser/wdm-usb-properties-winusb.json)

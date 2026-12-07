@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "build_id": "af78864c6b0d2cd6f9d037eeaf5fb009",
+  "iso_sha256": "fd942b784c758460c42e862d791da0fc5869d6e90076206b7df6a00c2275df47",
+  "source_commit": "e18333cea50abb96fb64768c4d5e62afe428d48d",
+  "executable_scope": "Purpose-built AMD64 probe in a disposable installed app environment",
+  "fixture_sha256": "d528175ad554e0750b37dbeea71f8f0997320f99966ce68c7e839bef90033cbe",
+  "control_chords": [
+    "C",
+    "H",
+    "I",
+    "J",
+    "BACKSPACE",
+    "TAB",
+    "ENTER"
+  ],
+  "retained_pages": 0,
+  "private_queue_while_control_physically_held": true,
+  "raw_input_keyboard_mouse_and_foreign_handle_rejection": true,
+  "raw_keyboard_packet_delivered": true,
+  "raw_mouse_delta": [
+    7,
+    -3
+  ],
+  "raw_mouse_middle_button_transitions": true,
+  "raw_mouse_wheel_delta": 120,
+  "mouse_reconnected_with_new_handle": true,
+  "old_handle_rejected_after_unplug_and_reconnect": true,
+  "keyboard_continued_after_mouse_removal": true,
+  "usb_serial_seed": 295774,
+  "verified_usb_serials": {
+    "keyboard": "e7a43fb84afe1678",
+    "mouse": "6286a26353c17d90",
+    "replacement": "99fd8735bef6e467"
+  }
+}
