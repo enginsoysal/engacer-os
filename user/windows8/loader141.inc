@@ -386,6 +386,43 @@ static uintptr_t MS driver_process_pid1413(const void *process){
  return process==&driver_process_object1413?driver_current_pid1413():0;
 }
 
+static const uint8_t driver_token_object1413;
+static unsigned driver_token_refs1413;
+static lock142 driver_token_lock1413;
+
+static const void *MS driver_reference_primary_token1413(const void *process){
+ if(process!=&driver_process_object1413||driver_execution_level1413()||
+    (int64_t)sys8(W8_SYS_SECURITY148,0,0,0,0,0)<0)return 0;
+ lock_enter142(&driver_token_lock1413);
+ unsigned available=driver_token_refs1413!=UINT32_MAX;
+ if(available)++driver_token_refs1413;
+ lock_leave142(&driver_token_lock1413);
+ return available?&driver_token_object1413:0;
+}
+
+static void MS driver_dereference_primary_token1413(const void *token){
+ lock_enter142(&driver_token_lock1413);
+ if(token!=&driver_token_object1413||!driver_token_refs1413)
+  fail8("Unbalanced private WDM token reference.");
+ --driver_token_refs1413;
+ lock_leave142(&driver_token_lock1413);
+}
+
+static int32_t MS driver_query_token_session1413(const void *token,uint32_t *session){
+ if(driver_execution_level1413()>1||!session||
+    sys8(W8_SYS_ACCESS,(uintptr_t)session,sizeof(*session),2,0,0))return (int32_t)0xc000000du;
+ lock_enter142(&driver_token_lock1413);
+ int32_t status=(int32_t)0xc0000008u;
+ if(token==&driver_token_object1413&&driver_token_refs1413){
+  uint32_t value=UINT32_MAX;
+  if(sys8(W8_SYS_PROCESSES148,driver_current_pid1413(),7,(uintptr_t)&value,0,0))
+   status=(int32_t)0xc0000001u;
+  else{*session=value;status=0;}
+ }
+ lock_leave142(&driver_token_lock1413);
+ return status;
+}
+
 static int32_t MS driver_requestor_session1413(const wdm1413_irp *request,uint32_t *session){
  if(!session||driver_execution_level1413()>1||
     sys8(W8_SYS_ACCESS,(uintptr_t)session,sizeof(*session),2,0,0))return (int32_t)0xc000000du;
@@ -924,6 +961,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"ProbeForRead"))return (void *)driver_probe_read1413;
  if(equal8(name,"ProbeForWrite"))return (void *)driver_probe_write1413;
  if(equal8(name,"KeBugCheckEx"))return (void *)driver_bugcheck1413;
+ if(equal8(name,"SeQuerySessionIdToken"))return (void *)driver_query_token_session1413;
+ if(equal8(name,"PsReferencePrimaryToken"))return (void *)driver_reference_primary_token1413;
+ if(equal8(name,"PsDereferencePrimaryToken"))return (void *)driver_dereference_primary_token1413;
  if(equal8(name,"IoGetInitiatorProcess"))return (void *)driver_initiator_process1413;
  if(equal8(name,"IoGetRequestorProcess"))return (void *)driver_requestor_process1413;
  if(equal8(name,"PsGetCurrentProcessId"))return (void *)driver_current_pid1413;
@@ -1616,6 +1656,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
  lock_enter142(&loader_lock142);
  driver_events_close1413();
  driver_etw_close1413();
+ driver_token_refs1413=0;
  driver_config_close1413();
  wdm_registry_close_all1413();
  driver_feature_close1413();
