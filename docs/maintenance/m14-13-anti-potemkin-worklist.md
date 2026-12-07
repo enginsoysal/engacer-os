@@ -1247,3 +1247,29 @@ classifier control exercised 4,608 generated descriptor cases.
 [Installed QEMU baseline](../../evidence/audit/stage13usbv/qemu-installed.json)
 [Device-side and guest evidence](../../evidence/audit/stage13usbv/usb-vendor-native.json)
 [Descriptor control](../../evidence/audit/stage13usbv/usb-vendor-host.json)
+
+### Exclusive sessions for native vendor USB interfaces
+
+Commit 25b0d7bf exposes configured vendor interfaces to the installed
+Windows app through the private USB interface syscall. The device token
+includes the process ID and USB attachment generation. A second process
+cannot claim the live interface while its current installation owns it.
+An expired installation no longer blocks admission. Removal invalidates
+the device token and access through its existing session, including after
+reattachment to the controller.
+
+The exact candidate installed in QEMU and booted twice from disk. A native
+x64 fixture used two concurrently admitted processes of the same installed
+product. The child was refused while the parent held the interface, could
+open it after close, and returned its claim on exit. The parent then held a
+session through a real QEMU USB detach. The new attachment came with a
+fresh token and the old session could no longer query it. A host control
+modeled installation-generation revocation, and mutating out arbitration
+caused the second-owner assertion to fail. This exercises private sessions
+against the native USB controller. It does not initialize WinUSB or send
+application data through it.
+
+[Installed QEMU baseline](../../evidence/audit/stage13usbown/qemu-installed.json)
+[Native session and reattachment evidence](../../evidence/audit/stage13usbown/ownership-native.json)
+[Host session control](../../evidence/audit/stage13usbown/ownership-host.json)
+[Disabled-arbitration mutation](../../evidence/audit/stage13usbown/ownership-mutation.json)
