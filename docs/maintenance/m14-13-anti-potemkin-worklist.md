@@ -2085,3 +2085,17 @@ loads offset 0xd20 at guest 0x11003c462 and calls through it at
 [Installed QEMU baseline](../../evidence/audit/stage13purge/qemu-installed.json)
 [Native queue purge, restart and bulk regression](../../evidence/audit/stage13purge/purge-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13purge/driver-execution.log)
+
+### Original WinUSB bulk I/O on QEMU
+
+The installed `stage13copy` build from `8e25b26c` ran the original AMD64
+Microsoft WinUSB driver from the local Windows installation. The FTDI
+USB device was attached to QEMU xHCI. Its independent socket peer received
+`b2 55 18 a3 00 01 17` and returned `64 0f c2 98 0b`. The app read those
+five bytes after the two FTDI status bytes. Both calls reported seven
+bytes and success. The sessionless interface query returned access denied.
+The interface query within a session still returned no payload. This is
+one diagnostic boot through the private driver-control API. Original
+WinUSB DLL application entry points, repeated or varied traffic, error
+paths, and other emulators and devices require separate qualification.
+[Exact build and byte evidence](../../evidence/audit/stage13copy/winusb-trace.json)
