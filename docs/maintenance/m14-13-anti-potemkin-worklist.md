@@ -2015,3 +2015,19 @@ at guest 0x11003c020. Original bulk transfers remain unverified.
 [Installed QEMU baseline](../../evidence/audit/stage13usbi/qemu-installed.json)
 [Native USB information](../../evidence/audit/stage13usbi/usbinfo-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13usbi/driver-execution.log)
+
+### Native USB idle references
+
+Development commit `8344158d` installed in QEMU and started twice
+without installer media. The installed x64 probe held two idle
+references. Releasing one kept the xHCI link in U0 beyond the idle
+timeout. Releasing the last allowed U3. A subsequent hold woke the
+link to U0, both before and after reboot.
+
+Original WinUSB acquired the idle reference and faulted at
+WdfIoTargetStart. The trace shows slot 171 through offset 0x558 at
+guest 0x11003c1b9. Original bulk transfers remain open.
+
+[Installed QEMU baseline](../../evidence/audit/stage13hold/qemu-installed.json)
+[Native USB idle reference test](../../evidence/audit/stage13hold/idlehold-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13hold/driver-execution.log)
