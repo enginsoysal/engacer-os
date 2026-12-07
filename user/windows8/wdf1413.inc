@@ -204,6 +204,7 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
 
 #include "wdf-object1413.inc"
 #include "wdf-memory1413.inc"
+#include "wdf-request1413.inc"
 #include "wdf-pnp1413.inc"
 #include "wdf-file1413.inc"
 #include "wdf-queue1413.inc"
@@ -249,12 +250,14 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [237]=(void *)wdf_registry_query_multi1413,
  [239]=(void *)wdf_registry_query_string1413,
  [240]=(void *)wdf_registry_query_ulong1413,
+ [247]=(void *)wdf_request_create1413,
  [263]=(void *)wdf_complete1413,
  [265]=(void *)wdf_complete_info1413,
  [269]=(void *)wdf_control_input1413,
  [270]=(void *)wdf_control_output1413,
  [277]=(void *)wdf_create_request_file1413,
  [281]=(void *)wdf_control_forward1413,
+ [285]=(void *)wdf_request_irp1413,
  [304]=(void *)wdf_resource_count1413,
  [305]=(void *)wdf_resource_descriptor1413,
  [308]=(void *)wdf_string_create1413,
