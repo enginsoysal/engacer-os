@@ -8,9 +8,10 @@ typedef struct {uint32_t size,flags;int64_t timeout;} wdf1413_send_options;
 _Static_assert(sizeof(wdf1413_memory_descriptor)==24&&sizeof(wdf1413_send_options)==16,
                "KMDF transfer layouts");
 
-static wdf_object1413 *wdf_usb_io_target1413(wdf1413_globals *globals,uint64_t handle){
+static wdf_object1413 *wdf_io_target1413(wdf1413_globals *globals,uint64_t handle){
  wdf_object1413 *object=wdf_usb_object1413(globals,handle,WDF_OBJECT_USB_PIPE1413);
- return object?object:wdf_usb_object1413(globals,handle,WDF_OBJECT_USB_TARGET1413);
+ if(!object)object=wdf_usb_object1413(globals,handle,WDF_OBJECT_USB_TARGET1413);
+ return object?object:wdf_usb_object1413(globals,handle,WDF_OBJECT_LOCAL_TARGET1413);
 }
 
 static unsigned wdf_usb_session_live1413(void){
@@ -18,8 +19,28 @@ static unsigned wdf_usb_session_live1413(void){
                                      0,0,0,0)==driver_usb_session1413;
 }
 
+static uint64_t MS wdf_device_io_target1413(wdf1413_globals *globals,uint64_t device){
+ if(!wdf_object_scope1413(globals)||!wdf_physical_device1413(globals,device)||
+    !wdf_usb_session_live1413())return 0;
+ wdf_object1413 *target=wdf_usb_object1413(globals,wdf1413.local_target,WDF_OBJECT_LOCAL_TARGET1413);
+ if(target)return target->handle;
+ const wdf1413_object_attributes owned={.size=sizeof(owned),.execution=1,.synchronization=1,.parent=device};
+ uint64_t handle=0;
+ if(wdf_object_make1413(globals,&owned,&handle,WDF_OBJECT_LOCAL_TARGET1413)<0)return 0;
+ wdf1413.local_target=handle;
+ return handle;
+}
+
+static uint64_t MS wdf_io_target_device1413(wdf1413_globals *globals,uint64_t handle){
+ return wdf_io_target1413(globals,handle)?wdf1413.device_handle:0;
+}
+
+static wdm1413_device_object *MS wdf_io_target_wdm1413(wdf1413_globals *globals,uint64_t handle){
+ return wdf_io_target1413(globals,handle)&&wdf_usb_session_live1413()?driver_usb_pdo1413:0;
+}
+
 static int32_t MS wdf_usb_target_start1413(wdf1413_globals *globals,uint64_t handle){
- wdf_object1413 *target=wdf_usb_io_target1413(globals,handle);
+ wdf_object1413 *target=wdf_io_target1413(globals,handle);
  if(!target)return (int32_t)0xc0000008u;
  if(!wdf_usb_session_live1413())return (int32_t)0xc000009du;
  target->usb.stopped=0;
@@ -27,12 +48,12 @@ static int32_t MS wdf_usb_target_start1413(wdf1413_globals *globals,uint64_t han
 }
 
 static void MS wdf_usb_target_stop1413(wdf1413_globals *globals,uint64_t handle,unsigned action){
- wdf_object1413 *target=wdf_usb_io_target1413(globals,handle);
+ wdf_object1413 *target=wdf_io_target1413(globals,handle);
  if(target&&action>=1&&action<=3)target->usb.stopped=1;
 }
 
 static unsigned MS wdf_usb_target_state1413(wdf1413_globals *globals,uint64_t handle){
- const wdf_object1413 *target=wdf_usb_io_target1413(globals,handle);
+ const wdf_object1413 *target=wdf_io_target1413(globals,handle);
  if(!target)return 0;
  if(!wdf_usb_session_live1413())return 5;
  return target->usb.stopped?2:1;

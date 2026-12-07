@@ -88,7 +88,7 @@ static struct {
  wdf1413_context_spec request_spec;
  int32_t request_error,exclusive_error;
  unsigned exclusive,objects_closing;
- uint64_t default_queue;
+ uint64_t default_queue,local_target;
  struct {
   uint64_t handle,request,owner,create_request;
   wdm1413_unicode_string name;
@@ -265,6 +265,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [20]=(void *)wdf_collection_last1413,
  [31]=(void *)wdf_device_object1413,
  [33]=(void *)wdf_physical_device1413,
+ [42]=(void *)wdf_device_io_target1413,
  [46]=(void *)wdf_assign_idle1413,
  [48]=(void *)wdf_device_open_registry1413,
  [55]=(void *)wdf_set_pnp1413,
@@ -285,6 +286,9 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [171]=(void *)wdf_usb_target_start1413,
  [172]=(void *)wdf_usb_target_stop1413,
  [173]=(void *)wdf_usb_target_state1413,
+ [174]=(void *)wdf_io_target_device1413,
+ [178]=(void *)wdf_io_target_wdm1413,
+ [179]=(void *)wdf_io_target_wdm1413,
  [192]=(void *)wdf_memory_create1413,
  [194]=(void *)wdf_memory_buffer1413,
  [202]=(void *)wdf_typed_context1413,

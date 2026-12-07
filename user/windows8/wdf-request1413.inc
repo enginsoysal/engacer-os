@@ -8,7 +8,8 @@ static int32_t MS wdf_request_create1413(wdf1413_globals *globals,
  if(target){
   const wdf_object1413 *device=wdf_object_find1413(target);
   if(!device||device->closing||
-     (device->kind!=WDF_OBJECT_USB_TARGET1413&&device->kind!=WDF_OBJECT_USB_PIPE1413))
+     (device->kind!=WDF_OBJECT_USB_TARGET1413&&device->kind!=WDF_OBJECT_USB_PIPE1413&&
+      device->kind!=WDF_OBJECT_LOCAL_TARGET1413))
    return (int32_t)0xc0000008u;
  }
  wdf1413_owned_request *request=calloc8(1,sizeof(*request));
