@@ -45,10 +45,14 @@ def embed(work,live,*,build_profile=None):
 def pack(parts, compressed=False, extended_search=False):
     pages={}
     for lba,content in parts:
-        assert lba%8==0
+        if lba%8:
+            raise ValueError(f'Installer page is not aligned at sector {lba}')
         for offset in range(0,len(content),4096):
             page=content[offset:offset+4096].ljust(4096,b'\0')
-            where=lba+offset//512;assert where not in pages;pages[where]=page
+            where=lba+offset//512
+            if where in pages:
+                raise ValueError(f'Installer pages overlap at sector {where}')
+            pages[where]=page
     if compressed:
         from m12_pack import record
         return struct.pack('<I',len(pages))+b''.join(record(k,v,extended_search) for k,v in sorted(pages.items()))
