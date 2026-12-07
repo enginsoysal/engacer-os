@@ -14,14 +14,14 @@ across the eight areas listed in its coverage table.
 | Order | Confirmed finding | Existing audit rounds | Evidence still to reconcile |
 | --- | --- | --- | --- |
 | 1 | Optimized private-service test skipped DLL removal and installer preview | 1, 106, 220 | Bind the old skipped actions and the post-fix positive, removal, and readback controls to the exact observer revisions. |
-| 2 | IPP host validation could print PASS after a bad byte and native print success omitted metadata | 18, 65–70 | Check host mutation and native wrong-title evidence separately. |
-| 3 | WDM could report successful requests with invalid completion or dispatch status | 123–126, 143 | Verify the before and after reports, exact image identity, unchanged failure output and proper completion. |
-| 4 | WGL allowed a second format assignment and VirGL resize could expose uninitialized pixels | 128, 170–172 | Verify the old failures and the positive and deliberately wrong-pixel checks. |
-| 5 | Optimized registry observer skipped restart and retained-page checks | 219–220 | Verify the historical gate test. The M14.3 native baseline manifest was absent, so the current two-AppId route has separate evidence. |
-| 6 | SVM observer skipped required checks or left stale success on failed reruns | 222–225 | Verify both the runtime observation and the failed-rerun receipt invalidation. |
-| 7 | Direct3D cursor and texture queries returned constant values | 231–237 | Verify the old guest refusals, allocator delta and compositor pixel evidence separately. |
+| 2 | IPP host validation could print PASS after a bad byte and native print success omitted metadata | 18, 65â€“70 | Check host mutation and native wrong-title evidence separately. |
+| 3 | WDM could report successful requests with invalid completion or dispatch status | 123â€“126, 143 | Verify the before and after reports, exact image identity, unchanged failure output and proper completion. |
+| 4 | WGL allowed a second format assignment and VirGL resize could expose uninitialized pixels | 128, 170â€“172 | Verify the old failures and the positive and deliberately wrong-pixel checks. |
+| 5 | Optimized registry observer skipped restart and retained-page checks | 219â€“220 | Verify the historical gate test. The M14.3 native baseline manifest was absent, so the current two-AppId route has separate evidence. |
+| 6 | SVM observer skipped required checks or left stale success on failed reruns | 222â€“225 | Verify both the runtime observation and the failed-rerun receipt invalidation. |
+| 7 | Direct3D cursor and texture queries returned constant values | 231â€“237 | Verify the old guest refusals, allocator delta and compositor pixel evidence separately. |
 | 8 | Pointer capture host runner printed PASS when the DLL reported failure | 260, 262 | Verify the host failure gate and native ownership probe evidence within their separate scopes. |
-| 9 | Replay loader or Start observer could accept invalid execution under optimization | 265–266 | Confirm a valid replay still executes under optimization and that the scoped launch controls cover ambiguous and absent launches. |
+| 9 | Replay loader or Start observer could accept invalid execution under optimization | 265â€“266 | Confirm a valid replay still executes under optimization and that the scoped launch controls cover ambiguous and absent launches. |
 
 Compatible failures have a separate disposition. Original WinUSB and HID
 class drivers stop before DriverEntry. The original sort and findstr binaries
@@ -1532,7 +1532,7 @@ malformed metadata and detected the mutation that skipped the cookie write.
 The original WinUSB image advanced past its PE startup cookie check.
 With the app holding the USB session, the protected process returned the
 ordinary status 0xc000000d and logged no process fault. Disassembly at
-WinUSB RVA 0x114b3–0x114d6 shows the framework stub copies the counted
+WinUSB RVA 0x114b3â€“0x114d6 shows the framework stub copies the counted
 registry path and supplies the copy to WdfVersionBind, where the private
 loader currently requires pointer equality. The original-run harness
 does not yet instrument the binding rejection, so that diagnosis still
@@ -1774,9 +1774,12 @@ it during stop. The host test also exercised allocation failure and
 detected changes to captured payloads. Native replay reproduced all
 sixteen expected records on the same development image.
 
-Original WinUSB passed queue creation and faulted at unpopulated slot
-118, WdfDriverWdmGetDriverObject. The trace shows the call through
-offset 0x3b0 at guest 0x11003b356. Original USB transfers remain unverified.
+Original WinUSB called queue creation, received failure and entered its
+cleanup path. Its first queue supplies both device-control and
+internal-device-control callbacks, and the development runtime accepted
+only the former. The cleanup path faulted at unpopulated slot 118,
+WdfDriverWdmGetDriverObject, through offset 0x3b0 at guest 0x11003b356.
+Original USB transfers remain unverified.
 
 [Installed QEMU baseline](../../evidence/audit/stage13wdfqueue/qemu-installed.json)
 [Native queue controls](../../evidence/audit/stage13wdfqueue/queue-native.json)
