@@ -929,3 +929,39 @@ request and its cancellation/removal path.
 [WDK RtlRandomEx contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-rtlrandomex)
 [Clean installation and boots](../../evidence/audit/stage13wdmrand/compact.json)
 [Native seeded random and WinUSB observations](../../evidence/audit/stage13wdmrand/random-ex-winusb.json)
+
+### Private memory descriptor page lifetime
+
+Commit 1f0187ac adds a kernel pin for private, nonexecutable Windows
+heap, virtual-allocation and pool pages. The pin makes committed
+reservations resident and excludes unmapping and protection changes
+that overlap the pinned pages. Shared mappings, thread stacks and
+uncommitted reservations are outside the pin profile. A private MDL
+holds the pin and a partial MDL retains its source, so freeing or
+unlocking the source while a partial child exists is refused.
+
+An extracted host check of the kernel pin helpers used a page-table
+adapter to exercise demand commit, page-rounded ranges, overlapping
+pin lifetime, stale-token refusal and refusal of inaccessible or
+shared mappings. This is a gate test, not physical DMA evidence.
+
+The clean stage13wdmmdl ISO installed and booted twice without media.
+The fixture verified the bytes in a 200-byte partial view crossing a
+page boundary, refusal of unmapping while pages were pinned, and
+unlock/removal followed by normal pool release. The random-number
+regression passed on the same installed image with zero retained app
+pages. An independent `--invalid-partial-mdl` run on the same ISO used
+an address one byte before the source. It explicitly refused the
+subrange, exited 1 in the guest and host and left no passing receipt.
+
+The original WinUSB SHA-256 matched the earlier comparisons and now
+stops before DriverEntry at `ntoskrnl.exe!ExInterlockedInsertHeadList`.
+This CPU view keeps physical page identifiers inside the kernel.
+IRP-attached MDLs, DMA mapping and USB transfer cancellation remain
+separate implementation requirements.
+
+[WDK partial MDL contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iobuildpartialmdl)
+[WDK page locking contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-mmprobeandlockpages)
+[Clean installation and boots](../../evidence/audit/stage13wdmmdl/compact.json)
+[Native partial MDL and WinUSB observations](../../evidence/audit/stage13wdmmdl/partial-mdl-winusb.json)
+[Out-of-range partial MDL refusal](../../evidence/audit/stage13wdmmdl/out-of-range-partial-mdl.json)
