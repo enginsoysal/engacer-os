@@ -18,7 +18,7 @@ typedef struct {
 } wdf1413_owned_request;
 typedef struct {
  uint64_t handle,parent;
- unsigned kind,refs,closing,dead,count,slot;
+ unsigned kind,refs,driver_refs,closing,dead,count,slot;
  wdf1413_context context;
  wdm1413_unicode_string string;
  union {
@@ -108,7 +108,7 @@ static const wdf1413_context *wdf_object_context1413(wdf1413_globals *globals,ui
 }
 
 static void wdf_object_finalize1413(wdf_object1413 *object){
- if(!object->dead||object->refs)return;
+ if(!object->dead||object->refs||object->driver_refs)return;
  /* Leave the handle and context visible through the destroy callback. */
  object->dead=0;
  wdf_context_close1413(object->handle,&object->context);

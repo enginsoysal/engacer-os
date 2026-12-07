@@ -14,7 +14,7 @@ typedef struct {
  uint64_t information,queue,next,input_memory,output_memory;
  wdf1413_transfer transfer;
  uint64_t pending_transfer;
- unsigned completions,stopping,acknowledged;
+ unsigned completions,stopping,acknowledged,driver_refs;
  int32_t status;
 } wdf1413_control;
 
@@ -100,6 +100,29 @@ static uint64_t MS wdf_default_queue1413(wdf1413_globals *globals,uint64_t devic
 
 static unsigned wdf_control_live1413(wdf1413_globals *globals,uint64_t request){
  return wdf_control1413&&wdf_object_scope1413(globals)&&request&&request==wdf1413.file.request;
+}
+
+static void MS wdf_object_reference1413(wdf1413_globals *globals,uint64_t handle,
+                                        void *tag,int32_t line,const char *file){
+ (void)tag;(void)line;(void)file;
+ if(!wdf_object_scope1413(globals))return;
+ wdf_object1413 *object=wdf_object_find1413(handle);
+ unsigned *refs=wdf_control_live1413(globals,handle)?&wdf_control1413->driver_refs:
+                 object&&!object->closing?&object->driver_refs:0;
+ if(!refs||*refs==UINT32_MAX)fail8("Invalid private WDF object reference.");
+ ++*refs;
+}
+
+static void MS wdf_object_dereference1413(wdf1413_globals *globals,uint64_t handle,
+                                          void *tag,int32_t line,const char *file){
+ (void)tag;(void)line;(void)file;
+ if(!wdf_object_scope1413(globals))return;
+ wdf_object1413 *object=wdf_object_find1413(handle);
+ unsigned *refs=wdf_control_live1413(globals,handle)?&wdf_control1413->driver_refs:
+                 object?&object->driver_refs:0;
+ if(!refs||!*refs)fail8("Unbalanced private WDF object reference.");
+ --*refs;
+ if(object)wdf_object_finalize1413(object);
 }
 
 static int32_t MS wdf_control_forward1413(wdf1413_globals *globals,uint64_t request,
@@ -268,6 +291,7 @@ static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,void *transfe
   if(control.completions)break;
   queue=control.next;
  }
+ if(control.driver_refs)fail8("Private WDF control retained after dispatch.");
  wdf_control1413=0;
  if(control.input_memory)wdf_object_retire1413(wdf_object_find1413(control.input_memory));
  if(control.output_memory)wdf_object_retire1413(wdf_object_find1413(control.output_memory));
