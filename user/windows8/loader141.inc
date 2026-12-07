@@ -296,6 +296,16 @@ static int32_t MS driver_event_set1413(void *object,int32_t increment,uint8_t wa
  return previous;
 }
 
+static int32_t MS driver_event_reset1413(void *object){
+ HANDLE handle=driver_event_handle1413(object);
+ int32_t previous=0;
+ if(!handle||sys8(W8_SYS_SYNC_OPERATION,handle,2,(uintptr_t)&previous,0,0))
+  fail8("Invalid private driver event reset.");
+ return previous;
+}
+
+static void MS driver_event_clear1413(void *object){(void)driver_event_reset1413(object);}
+
 static int32_t MS driver_event_wait1413(void *object,unsigned reason,int8_t mode,
                                      uint8_t alertable,const int64_t *timeout){
  (void)reason;
@@ -957,6 +967,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeAreApcsDisabled"))return (void *)driver_apcs_disabled1413;
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
+ if(equal8(name,"KeClearEvent"))return (void *)driver_event_clear1413;
+ if(equal8(name,"KeResetEvent"))return (void *)driver_event_reset1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
  if(equal8(name,"ProbeForRead"))return (void *)driver_probe_read1413;
  if(equal8(name,"ProbeForWrite"))return (void *)driver_probe_write1413;
