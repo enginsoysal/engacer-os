@@ -1,0 +1,12 @@
+{
+  "build_id": "58c0106397fae0e6aaf963750d47247f",
+  "iso_sha256": "a43efeea64f0cc321c4957531f5abb0f7fd4c19dec74c8a69d24b6bb9bf10bf4",
+  "source_commit": "fbca49a34dd4b00fb303198e3232128ed84e198e",
+  "caller_sha256": "dfb600c804e95043aaa4ba7ea6fe3d02fa2b8f2c95334502ad66c6fbaac0f8eb",
+  "fixture_sha256": "7985de14b445694ad52cfb6d12e3910f33a6cdb4567897db66c8368ffbaba9a6",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=4002603327\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=693560856\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM active console ID compared with live requestor and Win32 process session"
+}
