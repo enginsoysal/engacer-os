@@ -1404,3 +1404,27 @@ ISO installed in QEMU and booted twice from disk without the ISO.
 [Lossless page verification and live limit](../../evidence/audit/stage13dripsp/pack-regression.json)
 [Installed QEMU baseline](../../evidence/audit/stage13dripsp/qemu-installed.json)
 [Original WinUSB retest](../../evidence/audit/stage13dripsp/original-winusb.json)
+
+### Private DbgPrintEx output
+
+Commit beb9a9b9 routes enabled driver diagnostics to the owning app's
+output stream. It validates and bounds the data and handles the numeric,
+pointer, and Unicode formats present in the reference WinUSB binary. It
+uses the default error filter and caps each output at 512 bytes. The
+installed test exercises calls at passive level. Userspace memory checks
+are still restricted while a private driver holds a spin lock.
+
+The exact QEMU build installed and booted twice from disk. A native x64
+WDM probe checked variadic register and stack arguments, zero-padding,
+counted Unicode, the default filter, invalid-pointer rejection, unsupported
+format rejection and truncation. Both guest runs completed their assertions.
+The first host runner failed while printing Unicode to a CP1252 console
+and the rerun emitted ASCII-safe JSON. A host mutation forcing numeric
+digits to zero was detected. The unmodified winusb.sys advanced to
+WppRecorder.sys!imp_WppRecorderConfigure and still stops before DriverEntry.
+
+[WDK contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-dbgprintex)
+[Installed QEMU baseline](../../evidence/audit/stage13dbg/qemu-installed.json)
+[Native logging control](../../evidence/audit/stage13dbg/dbg-native.json)
+[Host formatting and mutation control](../../evidence/audit/stage13dbg/dbg-host.json)
+[Original WinUSB retest](../../evidence/audit/stage13dbg/original-winusb.json)
