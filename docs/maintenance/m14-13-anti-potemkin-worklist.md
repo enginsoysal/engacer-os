@@ -2051,3 +2051,20 @@ remain unverified.
 [Installed QEMU baseline](../../evidence/audit/stage13tio/qemu-installed.json)
 [Native WDF bulk with independent socket peer](../../evidence/audit/stage13tio/targetio-native.json)
 [Original WinUSB instruction trace](../../evidence/audit/stage13tio/driver-execution.log)
+
+### Device-owned local I/O target
+
+Development commit `481c6fc0` installed in QEMU and started twice
+without installer media. The installed x64 probe checked the stable
+local target handle, exact native PDO and independent stop/start
+state. It repeated bidirectional USB bulk transfers with the socket
+peer before and after reboot.
+
+Original WinUSB passed local target lookup and reached
+WdfIoQueuePurgeSynchronously while cleaning up the file object. The
+trace shows slot 164 through offset 0x520 at guest 0x11003a091.
+Original bulk transfer verification remains open.
+
+[Installed QEMU baseline](../../evidence/audit/stage13local/qemu-installed.json)
+[Native local target and bulk regression](../../evidence/audit/stage13local/localtarget-native.json)
+[Original WinUSB instruction trace](../../evidence/audit/stage13local/driver-execution.log)

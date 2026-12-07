@@ -1,0 +1,17 @@
+{
+  "build_id": "399e6eb1b62c88560b544887783877b5",
+  "iso_sha256": "6f92cc7bef67e921e2b1f2e0267f5b086d64f6db397a4fd4b7e0e8db8c638d15",
+  "source_commit": "481c6fc0df5b033a036d6c2c03abc185cc7bbc20",
+  "caller_sha256": "6fd2e27ddc3983fecdb6654c965c1ee007a044ee0507efb157ea8acf5ad41b66",
+  "driver_sha256": "a4847db339cf4d40963a93d40424b2c1ebe653d4465404aa24ebf88f5e912c5d",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3954995694\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nWAKE_STOP 127 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nWAKE_SUSPEND 1 0\nWAKE_STOP 163 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 163 0 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nM1413_WDF_LOCALTARGET_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3954995694\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nWAKE_STOP 127 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nWAKE_SUSPEND 1 0\nWAKE_STOP 163 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 163 0 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=1573181114\nM1413_WDF_LOCALTARGET_PASS\n"
+  },
+  "socket_received": {
+    "seed": "b25518a3000117",
+    "reboot": "b25518a3000117"
+  },
+  "socket_sent": "640fc2980b",
+  "scope": "Device-owned local I/O target, exact PDO and lifecycle, with bidirectional pipe transfer regression"
+}
