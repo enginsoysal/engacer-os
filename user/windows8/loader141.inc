@@ -593,6 +593,14 @@ static int32_t MS driver_query_token_session1413(const void *token,uint32_t *ses
  return status;
 }
 
+/* No kernel shim database is installed. Match the disabled provider's
+ * STATUS_NOT_FOUND contract without inspecting or writing caller buffers. */
+static int32_t MS driver_shim_device_flags1413(const void *device_id,const void *provider,
+                                              uint64_t *flags){
+ (void)device_id;(void)provider;(void)flags;
+ return (int32_t)0xc0000225u;
+}
+
 static uint32_t MS driver_active_console1413(void){
  int64_t session=(int64_t)sys8(W8_SYS_PROCESSES148,0,W8_PROCESS_ACTIVE_CONSOLE1413,0,0,0);
  return session<0?UINT32_MAX:(uint32_t)session;
@@ -1221,6 +1229,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"PsGetProcessImageFileName"))return (void *)driver_process_image_name1413;
  if(equal8(name,"PsGetProcessId"))return (void *)driver_process_pid1413;
  if(equal8(name,"_vsnwprintf"))return resolve8("msvcrt.dll",name,0);
+ if(equal8(name,"KseQueryDeviceFlags"))return (void *)driver_shim_device_flags1413;
  if(equal8(name,"RtlGetActiveConsoleId"))return (void *)driver_active_console1413;
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
