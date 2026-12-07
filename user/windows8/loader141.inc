@@ -923,6 +923,46 @@ static const char *apply_relocations141(module141 *module,uint32_t rva,uint32_t 
  return 0;
 }
 #ifdef ENGINE_M14
+/* IMAGE_LOAD_CONFIG_DIRECTORY64, after relocation and before final W^X. */
+static const char *driver_cookie1413(module141 *module,uint32_t rva,uint32_t bytes,
+                                    const uint8_t sections[][40],unsigned number){
+ enum { COOKIE_OFFSET=88, GUARD_FLAGS_OFFSET=144, GUARD_COOKIE_UNUSED=0x800 };
+ const char *bad="Invalid Windows driver load configuration or security-cookie address.";
+ if(!rva&&!bytes)return 0;
+ if(!rva||bytes<4||!range141(rva,bytes,module->size))return bad;
+ const uint8_t *config=module->base+rva;
+ uint32_t size=u32(config);
+ if(size<4||size>bytes)return bad;
+ if(size<COOKIE_OFFSET+8)return 0;
+ if(size>=GUARD_FLAGS_OFFSET+4&&(u32(config+GUARD_FLAGS_OFFSET)&GUARD_COOKIE_UNUSED))return 0;
+ uint64_t address=u64(config+COOKIE_OFFSET);
+ if(!address)return 0;
+ const uint64_t base=(uintptr_t)module->base;
+ if(address<base||(address&7)||!range141(address-base,8,module->size))return bad;
+ uint64_t target=address-base;
+ unsigned writable=0;
+ for(unsigned i=0;i<number;i++){
+  const uint8_t *section=sections[i];
+  uint32_t start=u32(section+12),flags=u32(section+36);
+  uint32_t raw=u32(section+16),span=u32(section+8);
+  if(raw>span)span=raw;
+  if((flags&0xe0000000u)==0xc0000000u&&target>=start&&range141(target-start,8,span)){
+   writable=1;
+   break;
+  }
+ }
+ if(!writable)return bad;
+ const uint64_t initial=UINT64_C(0x2b992ddfa232),mask=UINT64_C(0x0000ffffffffffff);
+ for(unsigned attempt=0;attempt<8;attempt++){
+  uint64_t cookie;
+  if(!hardware_random8(&cookie,sizeof(cookie)))break;
+  cookie&=mask;
+  if(!cookie||cookie==initial)continue;
+  memcpy(module->base+target,&cookie,sizeof(cookie));
+  return 0;
+ }
+ return "Windows driver security-cookie initialization requires hardware randomness.";
+}
 static uint64_t discard_unstarted_driver141(module141 *module,unsigned *error,unsigned reason){
  if(sys8(W8_SYS_UNMAP,(uintptr_t)module->base,module->size,0,0,0))
   fail8("The rejected Windows driver could not be unmapped.");
@@ -1071,6 +1111,13 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  int old=parent141;parent141=(int)index;unsigned direct=il_only?0:imports141(m,u32(directories+8),u32(directories+12),0,!inspect141),delayed=il_only?0:imports141(m,u32(directories+104),u32(directories+108),1,0);parent141=old;
 #ifdef ENGINE_M14
  if(direct==UINT32_MAX)return discard_unstarted_driver141(m,error,127);
+ if(driver_image1413){
+  const char *cookie_error=driver_cookie1413(m,u32(directories+80),u32(directories+84),sections,number);
+  if(cookie_error){
+   print8(cookie_error);print8("\n");
+   return discard_unstarted_driver141(m,error,193);
+  }
+ }
 #endif
  if(!inspect141&&!il_only)tls_prepare142(m,index,u32(directories+72),u32(directories+76));
  if(sys8(W8_SYS_PROTECT,address,size,1,0,0))fail8("The Windows image could not receive final read-only protection.");

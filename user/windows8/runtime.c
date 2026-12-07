@@ -5,6 +5,24 @@ uint64_t sys8(uint64_t n,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e)
  register uint64_t r8 __asm__("r8")=e;register uint64_t r10 __asm__("r10")=d;
  __asm__ volatile("int $0x80":"+a"(n):"D"(a),"S"(b),"d"(c),"r"(r10),"r"(r8):"memory","rcx","r11");return n;
 }
+int hardware_random8(void *out,unsigned bytes){
+ uint32_t a,b,c,d;
+ __asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));
+ if(!(c&(1u<<30)))return 0;
+ uint8_t *destination=out;
+ while(bytes){
+  uint64_t value=0;
+  unsigned char ready=0;
+  for(unsigned retry=0;retry<16&&!ready;++retry)
+   __asm__ volatile("rdrand %0; setc %1":"=r"(value),"=qm"(ready));
+  if(!ready)return 0;
+  unsigned count=bytes>8?8:bytes;
+  memcpy(destination,&value,count);
+  destination+=count;
+  bytes-=count;
+ }
+ return 1;
+}
 unsigned len8(const char*s){unsigned n=0;if(s)while(s[n])++n;return n;}
 unsigned wlen8(const WCHAR*s){unsigned n=0;if(s)while(s[n])++n;return n;}
 int equal8(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return *a==*b;}

@@ -11,6 +11,7 @@ typedef uint64_t HANDLE;
 typedef struct {uint32_t lo,hi;} FILETIME;
 extern w8_mailbox *const job8;
 uint64_t sys8(uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t);
+int hardware_random8(void *out,unsigned bytes);
 NORETURN void fail8(const char*);
 NORETURN void exit8(unsigned);
 void print8(const char*);
