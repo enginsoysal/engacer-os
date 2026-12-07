@@ -1183,3 +1183,20 @@ twice from disk. The original WinUSB driver stops before DriverEntry at
 [Native notification control](../../evidence/audit/stage13fcnotify/fcnotify-native.json)
 [Suppressed-callback mutation](../../evidence/audit/stage13fcnotify/fcnotify-mutation.json)
 [Original WinUSB retest](../../evidence/audit/stage13fcnotify/fcnotify-winusb-after.json)
+
+### Private WDM compatibility version
+
+Commit c316aba0 returns the existing Windows compatibility profile through
+RtlGetVersion. It uses the same profile values as the Win32 version APIs.
+The installed QEMU probe exercised both documented output layouts, rejected
+an invalid size, and checked that fields beyond the declared layout were
+preserved. The host control checked 2,636 combinations of buffer size,
+access and execution level. The exact development media installed and
+booted twice from disk. The original WinUSB driver stops before DriverEntry
+at `ntoskrnl.exe!PoDirectedDripsSetDeviceFlags`. USB transfer remains pending.
+
+[WDK contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlgetversion)
+[Installed QEMU baseline](../../evidence/audit/stage13rtlv/qemu-installed.json)
+[Native version control](../../evidence/audit/stage13rtlv/version-native.json)
+[Host version control](../../evidence/audit/stage13rtlv/version-host.json)
+[Original WinUSB retest](../../evidence/audit/stage13rtlv/original-winusb.json)

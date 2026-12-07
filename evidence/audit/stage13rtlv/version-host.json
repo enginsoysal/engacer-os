@@ -1,0 +1,8 @@
+{
+  "checks": 2636,
+  "seed": 1413284,
+  "source_commit": "c316aba05676042bee855c71e2b840b7b908021c",
+  "fixture_sha256": "6c85469135dae3e4ab893f92ea2a4b37d579301d64994dad6370825fde9610ae",
+  "scope": "Production version function and common profile compiled with controlled access ranges and current IRQL",
+  "outcome": "Both layouts preserve bytes beyond the declared size; rejected calls preserve all bytes"
+}

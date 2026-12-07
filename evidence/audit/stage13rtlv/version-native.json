@@ -1,0 +1,10 @@
+{
+  "build_id": "5a7d6be615d8c2b54d26ca866f4d5052",
+  "iso_sha256": "d2102911174cac98de1ff88f7bd6cbd2acf8d20868cee1b355e3ef0c5459b7a2",
+  "source_commit": "c316aba05676042bee855c71e2b840b7b908021c",
+  "seed": 762119,
+  "caller_sha256": "a8fdbc6d00c175996c069bee5cbffd960790bd18937935ef8becb5993d092e15",
+  "driver_sha256": "ca816af26a4bd9d3458c2c7ba447704d7b4376a84b8261d6d7e9d8b51d0853ec",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=192414070\nRunning the Windows executable in a protected process.\n\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=628161458\nM1413_WDM_VERSION_PROFILE_PASS\n",
+  "scope": "Native WDM compatibility version: base and extended layouts, rejected size and output boundaries"
+}
