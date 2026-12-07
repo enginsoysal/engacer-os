@@ -452,7 +452,25 @@ static unsigned interface_properties(wdm1413_device_object *device,unsigned oper
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
+#ifdef WCSNICMP_FIXTURE1413
+__declspec(dllimport) int _wcsnicmp(const uint16_t *,const uint16_t *,size_t);
+static unsigned check_wcsnicmp(void){
+    const uint16_t first[]={'U','s','B','a'},second[]={'u','S','b','b'};
+    const uint16_t nuls[]={'G',0,'Z'},other[]={'g',0,'q'};
+    const uint16_t upper[]={0x00c4,0},lower[]={0x00e4,0};
+    const uint16_t high[]={0xffff,0};
+    return !_wcsnicmp(0,0,0)&&!_wcsnicmp(first,second,3)&&
+           _wcsnicmp(first,second,4)==-1&&_wcsnicmp(second,first,4)==1&&
+           !_wcsnicmp(nuls,other,3)&&_wcsnicmp(nuls,second,3)=='g'-'u'&&
+           _wcsnicmp(upper,lower,1)==-32&&_wcsnicmp(high,upper,1)==0xffff-0x00c4&&
+           _wcsnicmp(L"[",L"A",1)==-6&&_wcsnicmp(L"A",L"Ab",3)==-'b';
+}
+#endif
+
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
+#ifdef WCSNICMP_FIXTURE1413
+    if(!check_wcsnicmp())return (int32_t)0xc000003eu;
+#endif
 #ifdef CRITICAL_REGION_FIXTURE1413
     if(!check_critical_regions())return (int32_t)0xc000000du;
 #endif

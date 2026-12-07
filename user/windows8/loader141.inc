@@ -309,6 +309,16 @@ static uint8_t MS driver_apcs_disabled1413(void){
  return sys8(W8_SYS_PROCESSES148,2,W8_PROCESS_CRITICAL_REGION1413,0,0,0)==1;
 }
 
+static int MS driver_wcsnicmp1413(const uint16_t *left,const uint16_t *right,size_t count){
+ for(size_t i=0;i<count;++i){
+  unsigned a=left[i],b=right[i];
+  if(a>='A'&&a<='Z')a+='a'-'A';
+  if(b>='A'&&b<='Z')b+='a'-'A';
+  if(a!=b||!a)return (int)a-(int)b;
+ }
+ return 0;
+}
+
 static wdm1413_device_object *MS driver_get_attached_device1413(wdm1413_device_object *object){
  lock_enter142(&driver_device_lock1413);
  unsigned admitted=object&&(object==driver_device1413||object==driver_usb_pdo1413)&&!driver_device_closing1413&&
@@ -457,6 +467,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
   return 0;
  }
  if(case8(dll,"ntoskrnl.exe"))return 0;
+ if(equal8(name,"_wcsnicmp"))return (void *)driver_wcsnicmp1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
  if(equal8(name,"IoGetAttachedDeviceReference"))return (void *)driver_get_attached_device1413;

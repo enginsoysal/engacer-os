@@ -23,6 +23,7 @@ parser.add_argument("--device-references", action="store_true", help="Verify pri
 parser.add_argument("--usb-properties", action="store_true", help="Query the hardware IDs of a USB-backed PDO")
 parser.add_argument("--interface-properties", action="store_true", help="Exercise registered interface property storage")
 parser.add_argument("--interface-reboot", action="store_true", help="Read a saved interface property after a disk-only boot")
+parser.add_argument("--wcsnicmp", action="store_true", help="Exercise the kernel CRT comparison export")
 parser.add_argument("--source-commit", help="Require the ISO manifest to identify this full Git commit")
 parser.add_argument("--retain-device-reference", action="store_true", help="Leave a live reference to test teardown rejection")
 parser.add_argument("--console-fix", action="store_true", help="Use the isolated console-control candidate")
@@ -53,6 +54,8 @@ if args.interface_properties and not args.usb_properties:
     parser.error("--interface-properties requires --usb-properties")
 if args.interface_reboot and not args.interface_properties:
     parser.error("--interface-reboot requires --interface-properties")
+if args.wcsnicmp and not args.driver:
+    parser.error("--wcsnicmp requires --driver")
 if args.critical_region and not args.driver:
     parser.error("--critical-region requires --driver")
 if args.reference_driver and not args.driver:
@@ -188,6 +191,8 @@ def build_driver(out, unsupported=False):
         exports += "ExAllocatePool2\nExFreePoolWithTag\n"
     if args.critical_region:
         exports += "KeEnterCriticalRegion\nKeLeaveCriticalRegion\nKeAreApcsDisabled\n"
+    if args.wcsnicmp:
+        exports += "_wcsnicmp\n"
     if args.device_references:
         exports += "IoGetAttachedDeviceReference\nIoGetLowerDeviceObject\nObfDereferenceObject\n"
     if args.usb_properties:
@@ -204,6 +209,8 @@ def build_driver(out, unsupported=False):
         defines.append("-DPOOL_FIXTURE1413")
     if args.critical_region:
         defines.append("-DCRITICAL_REGION_FIXTURE1413")
+    if args.wcsnicmp:
+        defines.append("-DWCSNICMP_FIXTURE1413")
     if args.device_references:
         defines.append("-DDEVICE_REFERENCE_FIXTURE1413")
     if args.usb_properties:
@@ -448,6 +455,8 @@ def main():
                       child_output_survived_parent_context_removal=True, retained_pages=retained)
     elif args.driver:
         retained, caller_output = test("wdm-driver", "M1413_WDM_DRIVER_CALLBACK_PASS")
+        if args.wcsnicmp:
+            report["kernel_wcsnicmp_fixture_completed"] = True
         if args.usb_properties:
             if "M1413_WDM_USB_PROPERTY_PASS" not in caller_output.splitlines():
                 raise AssertionError(caller_output)
