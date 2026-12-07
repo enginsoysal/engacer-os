@@ -2,7 +2,7 @@
  * are never reused during a process lifetime even when a slot is reclaimed. */
 enum { WDF_OBJECT_SLOTS1413=16,WDF_COLLECTION_SLOTS1413=32,
        WDF_OBJECT_PLAIN1413=1,WDF_OBJECT_COLLECTION1413=2,WDF_OBJECT_STRING1413=3,WDF_OBJECT_QUEUE1413=4,WDF_OBJECT_USB_TARGET1413=5,
-       WDF_OBJECT_USB_INTERFACE1413=6,WDF_OBJECT_USB_PIPE1413=7,WDF_OBJECT_MEMORY1413=8,WDF_OBJECT_REQUEST1413=9 };
+       WDF_OBJECT_USB_INTERFACE1413=6,WDF_OBJECT_USB_PIPE1413=7,WDF_OBJECT_MEMORY1413=8,WDF_OBJECT_REQUEST1413=9,WDF_OBJECT_WORK1413=10 };
 typedef struct {
  uint64_t target;
  wdm1413_irp irp;
@@ -15,6 +15,7 @@ typedef struct {
  wdm1413_unicode_string string;
  union {
   uint64_t items[WDF_COLLECTION_SLOTS1413];
+  struct {uintptr_t callback;uint64_t scheduled;} work;
   wdf1413_owned_request *request;
   struct {
    void *buffer;
@@ -40,7 +41,7 @@ static wdf_object1413 *wdf_object_find1413(uint64_t handle){
 }
 
 static unsigned wdf_object_scope1413(const wdf1413_globals *globals){
- return wdf_globals_live1413(globals)&&!driver_execution_level1413()&&wdf1413.thread==tid142();
+ return wdf_globals_live1413(globals)&&!driver_execution_level1413()&&__atomic_load_n(&wdf1413.thread,__ATOMIC_ACQUIRE)==tid142();
 }
 
 static int32_t wdf_object_make1413(wdf1413_globals *globals,

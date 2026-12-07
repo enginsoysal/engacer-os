@@ -205,6 +205,7 @@ static int32_t MS wdf_assign_idle1413(wdf1413_globals *globals,uint64_t device,
 #include "wdf-object1413.inc"
 #include "wdf-memory1413.inc"
 #include "wdf-request1413.inc"
+#include "wdf-work1413.inc"
 #include "wdf-pnp1413.inc"
 #include "wdf-file1413.inc"
 #include "wdf-queue1413.inc"
@@ -277,6 +278,10 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [363]=(void *)wdf_usb_setting1413,
  [364]=(void *)wdf_usb_pipe_count1413,
  [365]=(void *)wdf_usb_get_pipe1413,
+ [379]=(void *)wdf_work_create1413,
+ [380]=(void *)wdf_work_enqueue1413,
+ [381]=(void *)wdf_work_parent1413,
+ [382]=(void *)wdf_work_flush1413,
  [386]=(void *)wdf_usb_setting_count1413,
  [421]=(void *)wdf_usb_create_configured1413
 };
@@ -333,7 +338,10 @@ static int32_t wdf_add_device1413(void){
  wdf1413.adding=0;
  wdf1413.init_handle=0;
  if(status<0)return status;
- return wdf1413.device_handle?wdf_pnp_start1413():wdf_invalid1413;
+ if(!wdf1413.device_handle)return wdf_invalid1413;
+ status=wdf_pnp_start1413();
+ if(status>=0)wdf_work_drain1413(0);
+ return status;
 }
 
 static void wdf_release_objects1413(void){
@@ -351,7 +359,9 @@ static void wdf_release_objects1413(void){
 }
 
 static void wdf_unload1413(void){
+ wdf_work_drain1413(0);
  wdf_pnp_stop1413();
+ wdf_work_drain1413(0);
  wdf1413.objects_closing=1;
  if(wdf1413.device_handle){
   wdf_object_close_children1413(wdf1413.device_handle);

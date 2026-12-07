@@ -150,6 +150,7 @@ static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,uint32_t inpu
     (queue,wdf1413.file.request,output,input,code);
   else
    ((void(MS*)(uint64_t,uint64_t))target->queue.otherwise)(queue,wdf1413.file.request);
+  wdf_work_drain1413(0);
   if(control.completions)break;
   if(!control.next){
    /* The private synchronous device instance is torn down after this
