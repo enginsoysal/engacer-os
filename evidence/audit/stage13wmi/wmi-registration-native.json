@@ -1,0 +1,10 @@
+{
+  "build_id": "194d00e7056903a7d3e5eefb85896e1c",
+  "iso_sha256": "538822edd86d5470c14511e1ad566a1c24144de7ba2e5f87369b1ec04f89f682",
+  "source_commit": "9f15ae84bc3281e14e6881488cc6cd56553497b5",
+  "seed": 187640,
+  "caller_sha256": "a689030703d269a5d8a9a93711c6f61001ef1a64e947e9d7f78f56c48455b9cb",
+  "driver_sha256": "7672b62641aa230a0a5a80f0a924f85b151573099fe7413ff69faa858b1daa6c",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1803941392\nRunning the Windows executable in a protected process.\n\nMapped PE image: WmiRegistration.sys bytes=20480 source-fnv32=1875221194\nM1413_WDM_WMI_REGISTRATION_VALIDATED_PASS\n",
+  "scope": "Synthetic WDM caller and driver with registration, invalid response, duplicate completion, reregistration and removal controls"
+}

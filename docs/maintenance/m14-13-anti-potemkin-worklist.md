@@ -1148,3 +1148,22 @@ data transfer remains pending.
 [Windows read-only comparison](../../evidence/audit/stage13featureconfig/windows-reference-feature-query.json)
 [Native configuration changes](../../evidence/audit/stage13featureconfig/feature-config-native.json)
 [Original WinUSB retest](../../evidence/audit/stage13featureconfig/feature-config-winusb-after.json)
+
+### Private WMI registration dispatch
+
+Commit 9f15ae84 sends IRP_MN_REGINFO_EX to the admitted device's
+driver dispatch and retains a validated private registration.
+The installed QEMU probe checked ordinary registration, invalid
+device and action rejection, a malformed reply, duplicate completion,
+replacement and deregistration. Unsupported GUID updates are
+reported explicitly. This is a private synchronous registration
+route. It has no system-wide WMI provider service.
+
+The exact development media installed and booted twice from disk.
+The unmodified WinUSB loader moved to
+ntoskrnl.exe!RtlUnregisterFeatureConfigurationChangeNotification
+and still stopped before DriverEntry. No original USB transfer
+was demonstrated.
+
+[Native WMI registration and refusal controls](../../evidence/audit/stage13wmi/wmi-registration-native.json)
+[Original WinUSB retest](../../evidence/audit/stage13wmi/wmi-winusb-after.json)
