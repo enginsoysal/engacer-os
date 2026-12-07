@@ -406,6 +406,30 @@ static NORETURN void MS driver_bugcheck1413(uint32_t code,uintptr_t first,uintpt
  exit8(0xc0000409u);
 }
 
+static __attribute__((used,noinline)) uint32_t MS driver_probe_access1413(const void *buffer,
+ size_t length,uint32_t alignment,unsigned permissions){
+ if(!length)return 0;
+ if(!alignment||(alignment&(alignment-1)))return 0xc000000du;
+ if((uintptr_t)buffer&(alignment-1))return 0x80000002u;
+ if(driver_execution_level1413()>1)return 0xc000000du;
+ return sys8(W8_SYS_ACCESS,(uintptr_t)buffer,length,permissions,0,0)?0xc0000005u:0;
+}
+
+/* Raise from the PE caller's stack so its C handler can catch a bad probe. */
+__attribute__((naked)) static void MS driver_probe_read1413(const void *buffer,size_t length,uint32_t alignment){
+ __asm__ volatile("mov $1, %r9d; jmp driver_probe_dispatch1413");
+}
+
+__attribute__((naked)) static void MS driver_probe_write1413(const void *buffer,size_t length,uint32_t alignment){
+ __asm__ volatile("mov $2, %r9d; jmp driver_probe_dispatch1413");
+}
+
+__attribute__((used,naked)) static void MS driver_probe_dispatch1413(void){
+ __asm__ volatile("sub $40, %rsp; call driver_probe_access1413; add $40, %rsp;"
+                  "test %eax, %eax; jz 1f; mov %eax, %ecx; mov $1, %edx;"
+                  "xor %r8d, %r8d; xor %r9d, %r9d; jmp f_RaiseException; 1: ret");
+}
+
 static unsigned driver_list_address1413(const wdm1413_list_entry *entry){
  return entry&&!((uintptr_t)entry&7u);
 }
@@ -897,6 +921,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
+ if(equal8(name,"ProbeForRead"))return (void *)driver_probe_read1413;
+ if(equal8(name,"ProbeForWrite"))return (void *)driver_probe_write1413;
  if(equal8(name,"KeBugCheckEx"))return (void *)driver_bugcheck1413;
  if(equal8(name,"IoGetInitiatorProcess"))return (void *)driver_initiator_process1413;
  if(equal8(name,"IoGetRequestorProcess"))return (void *)driver_requestor_process1413;
