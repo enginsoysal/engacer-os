@@ -303,6 +303,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [239]=(void *)wdf_registry_query_string1413,
  [240]=(void *)wdf_registry_query_ulong1413,
  [247]=(void *)wdf_request_create1413,
+ [249]=(void *)wdf_request_reuse1413,
  [253]=(void *)wdf_usb_send_request1413,
  [254]=(void *)wdf_usb_request_status1413,
  [260]=(void *)wdf_usb_set_completion1413,
