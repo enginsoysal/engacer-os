@@ -1334,3 +1334,20 @@ lifetime are separate from the verified native USB link transitions.
 [PORTSC mutation](../../evidence/audit/stage13usbpm/power-port-mask.json)
 [Original WinUSB retest](../../evidence/audit/stage13usbpm/original-winusb.json)
 [KMDF 1.15 table](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/publicinc/wdf/kmdf/1.15/wdffuncenum.h)
+
+### Private KMDF 1.15 driver and USB device lifecycle
+
+Commit 443720d9 resolves WDFLDR bind and unbind by name and ordinal.
+Its KMDF 1.15 function table provides driver creation, device creation,
+and access to the assigned functional and physical WDM device objects.
+The installed WDF probe checked rejection of a wrong table count and device
+initialization handle, real AddDevice and request dispatch, then unload and
+revocation of the table and globals. A scratch mutation suppressing
+AddDevice failed the host test. The exact build installed and booted twice
+from disk. The original WinUSB still stops before DriverEntry at
+PoDirectedDripsSetDeviceFlags.
+
+[Installed QEMU baseline](../../evidence/audit/stage13kmdf/qemu-installed.json)
+[Native lifecycle](../../evidence/audit/stage13kmdf/kmdf-native.json)
+[Mutation and validation controls](../../evidence/audit/stage13kmdf/kmdf-host.json)
+[Original WinUSB retest](../../evidence/audit/stage13kmdf/original-winusb.json)
