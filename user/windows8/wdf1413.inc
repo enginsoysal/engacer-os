@@ -229,6 +229,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [204]=(void *)wdf_context_object1413,
  [207]=(void *)wdf_object_create1413,
  [208]=(void *)wdf_object_delete1413,
+ [229]=(void *)wdf_registry_open_child1413,
  [231]=(void *)wdf_registry_close1413,
  [237]=(void *)wdf_registry_query_multi1413,
  [239]=(void *)wdf_registry_query_string1413,

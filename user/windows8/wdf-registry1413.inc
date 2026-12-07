@@ -41,37 +41,45 @@ static void wdf_registry_usb_path1413(WCHAR *path,const w8_usb_interface1413 *id
  *out=0;
 }
 
+static unsigned wdf_registry_read_access1413(unsigned access){
+ if(access&0x80000000u)access=(access&~0x80000000u)|0x20019u;
+ if(!access||(access&~0x1f0019u))return 0;
+ /* Standard-only requests obtain the private read view. Specific
+  * access bits remain limited to the requested registry operations. */
+ return (access&0x19u)?access&0x20019u:0x20019u;
+}
+
+static int32_t wdf_registry_open_capability1413(unsigned operation,uint64_t parent,
+ const WCHAR *path,unsigned access,uint64_t *result){
+ unsigned slot=0;
+ while(slot<WDF_REGISTRY_KEYS1413&&wdf_registry_keys1413[slot].handle)slot++;
+ if(slot==WDF_REGISTRY_KEYS1413||wdf_serial1413==UINT64_MAX)return (int32_t)0xc000009au;
+ w8_registry_request143 request={.root=parent,.name=(uintptr_t)path,.access=access};
+ w8_registry_result143 opened={0};
+ int64_t error=driver_config_registry1413(operation,&request,&opened);
+ if(error)return wdf_registry_status1413(error);
+ wdf_registry_keys1413[slot].capability=opened.handle;
+ *result=wdf_registry_keys1413[slot].handle=++wdf_serial1413;
+ return 0;
+}
+
 static int32_t wdf_registry_open_device1413(unsigned key_type,unsigned access,
                                              const void *attributes,uint64_t *result){
  if(!interface_access1413(result,sizeof(*result),2))return wdf_invalid1413;
  *result=0;
  if(key_type!=1||attributes)return wdf_unsupported1413;
- if(access&0x80000000u)access=(access&~0x80000000u)|0x20019u;
- /* WDF can open the private hardware key with standard object
-  * rights alone. This broker retains only the supported read view. */
- if(!access||(access&~0x1f0019u))return (int32_t)0xc0000022u;
- unsigned specific=access&0x19u;
- access=(access&0x20000u)|(specific?specific:1u);
+ access=wdf_registry_read_access1413(access);
+ if(!access)return (int32_t)0xc0000022u;
  w8_usb_interface1413 identity;
  if(!driver_usb_session1413||
     (int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_QUERY1413,
                   driver_usb_session1413,(uintptr_t)&identity,sizeof(identity),0))
   return (int32_t)0xc000009du;
  if(identity.serial_units>W8_USB_SERIAL_MAX1413)return wdf_invalid1413;
- unsigned slot=0;
- while(slot<WDF_REGISTRY_KEYS1413&&wdf_registry_keys1413[slot].handle)slot++;
- if(slot==WDF_REGISTRY_KEYS1413||wdf_serial1413==UINT64_MAX)return (int32_t)0xc000009au;
  WCHAR path[600];
  wdf_registry_usb_path1413(path,&identity);
- w8_registry_request143 request={.root=0x80000001u,.name=(uintptr_t)path,.access=access};
- w8_registry_result143 opened={0};
- /* Enumerated hardware gets a persistent, initially empty private key.
-  * The returned registry capability carries only the requested read rights. */
- int64_t error=driver_config_registry1413(2,&request,&opened);
- if(error)return wdf_registry_status1413(error);
- wdf_registry_keys1413[slot].capability=opened.handle;
- *result=wdf_registry_keys1413[slot].handle=++wdf_serial1413;
- return 0;
+ /* Enumeration provisions a persistent, initially empty private key. */
+ return wdf_registry_open_capability1413(2,0x80000001u,path,access,result);
 }
 
 static int32_t MS wdf_fdo_open_registry1413(wdf1413_globals *globals,uint64_t init,
@@ -93,6 +101,44 @@ static unsigned wdf_registry_slot1413(uint64_t handle){
  return handle?slot:WDF_REGISTRY_KEYS1413;
 }
 
+static unsigned wdf_registry_copy_name1413(const wdm1413_unicode_string *name,WCHAR *terminated){
+ if(!interface_access1413(name,sizeof(*name),1)||(name->length&1)||
+    name->length>name->maximum_length||name->length>=512)return 0;
+ const void *text=(const void *)(uintptr_t)name->buffer;
+ if(name->length){
+  if(!interface_access1413(text,name->length,1))return 0;
+  memcpy(terminated,text,name->length);
+ }
+ unsigned units=name->length/2;
+ for(unsigned i=0;i<units;i++)if(!terminated[i])return 0;
+ terminated[units]=0;
+ return 1;
+}
+
+static int32_t MS wdf_registry_open_child1413(wdf1413_globals *globals,uint64_t parent,
+ const wdm1413_unicode_string *name,unsigned access,const void *attributes,uint64_t *result){
+ if(!wdf_object_scope1413(globals)||!interface_access1413(result,sizeof(*result),2))
+  return wdf_invalid1413;
+ *result=0;
+ if(!parent||attributes)return wdf_unsupported1413;
+ unsigned slot=wdf_registry_slot1413(parent);
+ if(slot==WDF_REGISTRY_KEYS1413)return (int32_t)0xc0000008u;
+ access=wdf_registry_read_access1413(access);
+ if(!access)return (int32_t)0xc0000022u;
+ WCHAR path[256];
+ if(!wdf_registry_copy_name1413(name,path)||!path[0])return wdf_invalid1413;
+ const WCHAR *segment=path;
+ for(const WCHAR *unit=path;;unit++){
+  if(*unit=='/')return wdf_invalid1413;
+  if(*unit&&*unit!='\\')continue;
+  if(unit==segment||(segment[0]=='.'&&
+     (unit-segment==1||(unit-segment==2&&segment[1]=='.'))))return wdf_invalid1413;
+  if(!*unit)break;
+  segment=unit+1;
+ }
+ return wdf_registry_open_capability1413(1,wdf_registry_keys1413[slot].capability,path,access,result);
+}
+
 static void wdf_registry_close_slot1413(unsigned slot){
  w8_registry_request143 request={.root=wdf_registry_keys1413[slot].capability};
  if(driver_config_registry1413(5,&request,0))fail8("Private WDF registry capability could not close.");
@@ -112,20 +158,11 @@ static void wdf_registry_close_all1413(void){
 
 static int32_t wdf_registry_read1413(wdf1413_globals *globals,uint64_t handle,
  const wdm1413_unicode_string *name,void *data,uint32_t bytes,w8_registry_result143 *result){
- if(driver_execution_level1413()||!wdf_globals_live1413(globals)||
-    !interface_access1413(name,sizeof(*name),1)||
-    (name->length&1)||name->length>name->maximum_length||name->length>=512)return wdf_invalid1413;
+ if(driver_execution_level1413()||!wdf_globals_live1413(globals))return wdf_invalid1413;
  unsigned slot=wdf_registry_slot1413(handle);
  if(slot==WDF_REGISTRY_KEYS1413)return (int32_t)0xc0000008u;
  WCHAR terminated[256];
- const void *text=(const void *)(uintptr_t)name->buffer;
- if(name->length){
-  if(!interface_access1413(text,name->length,1))return wdf_invalid1413;
-  memcpy(terminated,text,name->length);
- }
- unsigned units=name->length/2;
- for(unsigned i=0;i<units;i++)if(!terminated[i])return wdf_invalid1413;
- terminated[units]=0;
+ if(!wdf_registry_copy_name1413(name,terminated))return wdf_invalid1413;
  w8_registry_request143 request={.root=wdf_registry_keys1413[slot].capability,
   .name=(uintptr_t)terminated,.data=(uintptr_t)data,.bytes=bytes};
  return wdf_registry_status1413(driver_config_registry1413(4,&request,result));
