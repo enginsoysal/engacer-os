@@ -23,8 +23,8 @@ across the eight areas listed in its coverage table.
 | 8 | Pointer capture host runner printed PASS when the DLL reported failure | 260, 262 | Verify the host failure gate and native ownership probe evidence within their separate scopes. |
 | 9 | Replay loader or Start observer could accept invalid execution under optimization | 265â€“266 | Confirm a valid replay still executes under optimization and that the scoped launch controls cover ambiguous and absent launches. |
 
-Compatible failures have a separate disposition. Original WinUSB and HID
-class drivers stop before DriverEntry. The original sort and findstr binaries
+Compatible failures have a separate disposition. At the audit baseline,
+both original drivers stopped before DriverEntry. The original sort and findstr binaries
 stop at unresolved imports. The staged CRT work predates this worklist and
 does not count as a repaired false-success finding.
 
@@ -2106,3 +2106,24 @@ completed with `STATUS_CANCELLED`, returned zero bytes and left its
 sentinel unchanged. The next read returned the exact independent peer
 payload on the same USB session. This cancellation happens before xHCI
 submission. [Cancellation and recovery evidence](../../evidence/audit/stage13getqueue/winusb-trace.json)
+
+
+### Original HID class loading and remaining I/O work
+
+The AMD64 Microsoft HID class driver still stops before DriverEntry.
+The installed stage13hidkd QEMU run resolved the debugger status import
+and stopped at IoIncrementKeepAliveCount. The debugger status query
+reports that the private driver environment lacks a Windows debugger
+transport. The keep-alive contract concerns the lifetime of an owning
+application with a device file open. The WDF USB idle hold controls a
+device power state and cannot establish the process-lifetime contract.
+
+[Original driver load](../../evidence/audit/stage13hidkd/original/hidclass-trace.json)
+· [Debugger query](../../evidence/audit/stage13hidkd/fixture/wdm-debugger-trace.json)
+· [IRP allocation](../../evidence/audit/stage13hidirp/fixture/wdm-irp-trace.json)
+· [Persistent USB device properties](../../evidence/audit/stage13hidpset/fixture/wdm-device-property-trace.json)
+· [Activity ID exchange](../../evidence/audit/stage13hidact/fixture/wdm-activity-trace.json)
+
+HID profile acceptance remains open. It requires successful initialization
+and report parsing, delivery to the owning client and resolution of queued
+reads when the device is removed.
