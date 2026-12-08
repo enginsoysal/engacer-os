@@ -1526,6 +1526,31 @@ static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uin
 
 #include "wdm-pofx1413.inc"
 
+/* Internal Windows platform power-information providers are absent. */
+static int32_t MS driver_power_information1413(unsigned level,const void *input,
+ uint32_t input_size,void *output,uint32_t output_size){
+ (void)level;
+ if(driver_execution_level1413()||
+    (input_size&&!interface_access1413(input,input_size,1))||
+    (output_size&&!interface_access1413(output,output_size,2)))return wdf_invalid1413;
+ return wdf_unsupported1413;
+}
+
+typedef int (MS *driver_once_callback1413)(uint64_t *,void *,void **);
+extern int MS f_InitOnceExecuteOnce(uint64_t *,driver_once_callback1413,void *,void **);
+
+static int32_t MS driver_run_once1413(uint64_t *once,driver_once_callback1413 callback,
+ void *argument,void **result){
+ if(driver_execution_level1413()>1||((uintptr_t)once&7u)||
+    !interface_access1413(once,sizeof(*once),3)||
+    (result&&!interface_access1413(result,sizeof(*result),2))||
+    !driver_callback1413(feature_module1413,(uintptr_t)callback))return wdf_invalid1413;
+ driver_enter_critical_region1413();
+ int initialized=f_InitOnceExecuteOnce(once,callback,argument,result);
+ driver_leave_critical_region1413();
+ return initialized?0:(int32_t)0xc0000001u;
+}
+
 /* Vista and later do not use this call to advance the power IRP queue. */
 static void MS driver_start_next_power_irp1413(wdm1413_irp *request){
  (void)request;
@@ -1621,6 +1646,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"PoUnregisterPowerSettingCallback"))return (void *)power_unregister1413;
  if(equal8(name,"PoSetPowerState"))return (void *)driver_set_power_state1413;
  if(equal8(name,"PoRequestPowerIrp"))return (void *)driver_request_power_irp1413;
+ if(equal8(name,"ZwPowerInformation"))return (void *)driver_power_information1413;
+ if(equal8(name,"RtlRunOnceExecuteOnce"))return (void *)driver_run_once1413;
  if(equal8(name,"PoFxRegisterDevice"))return (void *)pofx_register1413;
  if(equal8(name,"PoFxStartDevicePowerManagement"))return (void *)pofx_start1413;
  if(equal8(name,"PoFxActivateComponent"))return (void *)pofx_activate1413;

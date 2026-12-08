@@ -57,7 +57,7 @@ static int MS f_InitOnceComplete(uint64_t *once,unsigned flags,void *context)
 
 typedef int (MS *once_callback148)(uint64_t *,void *,void **);
 
-static int MS f_InitOnceExecuteOnce(uint64_t *once,once_callback148 callback,void *argument,void **out)
+int MS f_InitOnceExecuteOnce(uint64_t *once,once_callback148 callback,void *argument,void **out)
 {
  if(!callback){last8(87);return 0;}
  int pending;
