@@ -1,0 +1,12 @@
+{
+  "build_id": "6e72293eb57f4fcceca25a0b777b8e68",
+  "iso_sha256": "58ef9f32feb6daf4bff53b933c2a62adabad8326984c9c1c0642be5654698805",
+  "source_commit": "74837624465b710e2a625006bd4020cd3bb4c0b6",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "ac9e7ac78fc1bba82d5175a26ed02dc6f748275dc0d3601bedcc88fcaa76520c",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=3628880381\nDRIVER_PATH_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Driver Unicode path compared to loaded module, ANSI allocation, conversion and free"
+}

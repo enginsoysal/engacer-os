@@ -1,0 +1,12 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+ZwQuerySystemInformation
+PsGetVersion
+RtlGetVersion
+IofCompleteRequest
+DbgPrintEx
+IoQueryFullDriverPath
+RtlUnicodeStringToAnsiString
+RtlInitAnsiString
+RtlFreeAnsiString
+RtlFreeUnicodeString
