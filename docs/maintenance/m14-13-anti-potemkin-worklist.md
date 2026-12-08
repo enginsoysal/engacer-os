@@ -2127,3 +2127,31 @@ device power state and cannot establish the process-lifetime contract.
 HID profile acceptance remains open. It requires successful initialization
 and report parsing, delivery to the owning client and resolution of queued
 reads when the device is removed.
+
+### WinUSB application entry points and controller cancellation
+
+On the installed QEMU candidate from `3f76ce5a`, a diagnostic caller
+claims a vendor interface and explicitly publishes its app-private driver
+binding. It opens the returned link through CreateFileW. The original AMD64
+winusb.dll, ucrtbase.dll and winusb.sys then initialize the handle, return the
+18-byte device descriptor, and transfer exact bytes in both directions. The
+QEMU USB serial peer captures the outbound bytes and supplies independent
+inbound bytes. The DLL reports cancellation with Win32 error 995 after xHCI
+has accepted and then retired the transfer. The cancelled read writes no
+bytes, and a subsequent transfer succeeds on the same handle.
+
+[Controller events](../../evidence/audit/stage13usbstat/serial-events.txt)
+· [Original DLL and driver traces](../../evidence/audit/stage13usbstat/winusb-trace.json)
+· [Independently varied payloads](../../evidence/audit/stage13qstate/varied/winusb-trace.json)
+
+The MSI reinstall test removes and reinstalls the product at the same path,
+then restarts the guest. The former handle is rejected by DeviceIoControl and
+CloseHandle, its former link cannot be opened, and the original DLL reads the
+descriptor with the newly issued handle.
+[Reinstall and disk-only start evidence](../../evidence/audit/stage13usbstat/reinstall/generation.json)
+
+Automatic device-interface discovery and binding for unmodified
+third-party Windows callers are open. This evidence uses one virtual
+vendor USB interface under QEMU. The final image, VMware, physical
+hardware, remaining driver profiles, two-app arbitration and resource
+qualification remain open.
