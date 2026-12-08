@@ -70,6 +70,26 @@ typedef struct {
 } wdm1413_unicode_string;
 
 typedef struct {
+    int16_t type;
+    uint16_t size;
+    uint32_t alignment;
+    uint64_t device_object, reserved_vpb, fs_context, fs_context2;
+    uint64_t reserved_cache[2];
+    int32_t final_status;
+    uint32_t reserved_alignment;
+    uint64_t reserved_related_file;
+    uint8_t reserved_access[8];
+    uint32_t flags, reserved_padding;
+    wdm1413_unicode_string name;
+    uint64_t reserved_tail[14];
+} wdm1413_file_object;
+
+_Static_assert(sizeof(wdm1413_file_object)==0xd8,"Windows x64 file object size");
+_Static_assert(offsetof(wdm1413_file_object,fs_context)==0x18,"Windows x64 file context offset");
+_Static_assert(offsetof(wdm1413_file_object,name)==0x58,"Windows x64 file name offset");
+
+
+typedef struct {
     int16_t type,size;
     uint32_t reserved_align;
     uint64_t device_object;

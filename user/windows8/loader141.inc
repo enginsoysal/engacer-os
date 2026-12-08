@@ -35,6 +35,9 @@ static struct {
  int32_t error;
 } driver_work1413;
 
+/* A WDM file exists for one invocation of the private synchronous route. */
+static wdm1413_file_object *driver_file1413;
+
 static void MS driver_complete1413(wdm1413_irp *request,uint8_t boost){
  (void)boost;
  lock_enter142(&driver_request_lock1413);
@@ -610,6 +613,13 @@ static int32_t MS driver_activity_control1413(unsigned operation,void *activity)
  return (int32_t)result;
 }
 
+static int32_t MS driver_file_keep_alive1413(const wdm1413_file_object *file,const void *process){
+ if(!file||file!=driver_file1413||process!=&driver_process_object1413)
+  return (int32_t)0xc000000du;
+ /* Engacer has no Windows background-app suspension policy. */
+ return (int32_t)0xc00000bbu;
+}
+
 static uint8_t MS driver_debugger_not_present1413(void){
  /* The private WDM runtime has no Windows kernel debugger transport. */
  return 1;
@@ -1177,6 +1187,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlUnregisterFeatureConfigurationChangeNotification"))return (void *)driver_config_unsubscribe1413;
  if(equal8(name,"RtlNotifyFeatureUsage"))return (void *)driver_feature_notify1413;
  if(equal8(name,"RtlRandomEx"))return (void *)driver_random_ex1413;
+ if(equal8(name,"IoIncrementKeepAliveCount")||equal8(name,"IoDecrementKeepAliveCount"))
+  return (void *)driver_file_keep_alive1413;
  if(equal8(name,"IoAllocateIrp"))return (void *)driver_irp_allocate1413;
  if(equal8(name,"IoFreeIrp"))return (void *)driver_irp_free1413;
  if(equal8(name,"IoAllocateMdl"))return (void *)driver_mdl_allocate1413;
@@ -1760,6 +1772,35 @@ static int pe8_release_impl142(uint64_t base){if(terminating142)return 0;int ind
  for(unsigned pass=0;pass<MODULES141;++pass){int chosen=-1;for(unsigned i=1;i<MODULES141;++i)if(modules141[i].state&&!(reachable&(UINT32_C(1)<<i))&&(chosen<0||modules141[i].sequence>modules141[chosen].sequence))chosen=(int)i;if(chosen<0)break;module141*m=modules141+chosen;if(m->attached)tls_notify_impl142(m,0);if(m->attached&&m->dll&&m->entry)(void)((int(MS*)(void*,unsigned,void*))(m->base+m->entry))(m->base,0,0);tls_release_module142((unsigned)chosen);resource_release144((uint64_t)(uintptr_t)m->base);if(sys8(W8_SYS_UNMAP,(uint64_t)(uintptr_t)m->base,m->size,0,0,0))fail8("The Windows module could not be released.");for(unsigned i=0;i<MODULES141;++i)modules141[i].dependencies&=~(UINT32_C(1)<<chosen);memset(m,0,sizeof(*m));}return 1;
 }
 #ifdef ENGINE_M14
+/* Lifecycle callbacks share the request-origin and completion bookkeeping. */
+static int32_t driver_file_dispatch1413(const module141 *module,wdm1413_driver_object *driver,
+ wdm1413_device_object *device,wdm1413_file_object *file,unsigned major){
+ uintptr_t callback=driver->major_function[major];
+ if(!callback)return 0;
+ if(!driver_callback1413(module,callback))return (int32_t)0xc000000du;
+ wdm1413_io_stack stacks[2]={0};
+ wdm1413_io_stack *stack=&stacks[device->stack_size-1];
+ *stack=(wdm1413_io_stack){.major_function=(uint8_t)major,.device_object=(uintptr_t)device,
+   .file_object=(uintptr_t)file};
+ wdm1413_irp request={.type=6,.size=sizeof(request),.stack_count=device->stack_size,
+  .current_location=device->stack_size,.requestor_mode=1,.current_stack=(uintptr_t)stack,
+  .original_file_object=(uintptr_t)file};
+ lock_enter142(&driver_request_lock1413);
+ driver_completed1413=0;
+ driver_request1413=&request;
+ driver_requestor_pid1413=driver_current_pid1413();
+ lock_leave142(&driver_request_lock1413);
+ int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))callback)(device,&request);
+ lock_enter142(&driver_request_lock1413);
+ unsigned completions=driver_completed1413;
+ driver_request1413=0;
+ driver_requestor_pid1413=0;
+ lock_leave142(&driver_request_lock1413);
+ if(result==0x103||(stack->control&1)||completions!=1||request.io_status.result.status!=result)
+  return (int32_t)0xc000003eu;
+ return result;
+}
+
 static unsigned driver_callback1413(const module141 *module,uint64_t address){
  uint64_t base=(uintptr_t)module->base;
  return address>=base&&address-base<module->size&&
@@ -1837,7 +1878,14 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
    if(initialized<0)status=initialized;
    else{
     int32_t added=wdf_add_device1413();
-    if(added>=0)added=wdf_file_open1413();
+    wdm1413_file_object file={.type=5,.size=sizeof(file),.device_object=(uintptr_t)&device};
+    unsigned wdm_open=0;
+    if(added>=0&&driver.major_function[14]&&!wdf1413.file_config.size){
+     driver_file1413=&file;
+     added=driver_file_dispatch1413(module,&driver,&device,&file,0);
+     wdm_open=added>=0;
+     if(!wdm_open)driver_file1413=0;
+    }else if(added>=0)added=wdf_file_open1413();
     if(added<0)status=added;
     uint64_t dispatch=driver.major_function[14];
     if(added>=0&&(code&3)&&driver_callback1413(module,dispatch))status=unsupported;
@@ -1845,10 +1893,12 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
      wdm1413_io_stack stacks[2]={0};
      wdm1413_io_stack *stack=&stacks[device.stack_size-1];
      *stack=(wdm1413_io_stack){.major_function=14,.device_object=(uintptr_t)&device,
+       .file_object=(uintptr_t)driver_file1413,
        .parameters.device_control={.output_length=output_length,.input_length=input_length,.code=code}};
      wdm1413_irp request={.type=6,.size=sizeof(request),.stack_count=device.stack_size,
        .current_location=device.stack_size,.system_buffer=(uintptr_t)buffer,
-       .current_stack=(uintptr_t)stack,.requestor_mode=1};
+       .current_stack=(uintptr_t)stack,.requestor_mode=1,
+       .original_file_object=(uintptr_t)driver_file1413};
      lock_enter142(&driver_request_lock1413);
      driver_request1413=&request;
      driver_requestor_pid1413=(unsigned)sys8(W8_SYS_PROCESS_ID,UINT64_MAX,0,0,0,0);
@@ -1891,6 +1941,15 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
      status=wdf_dispatch_control1413(code,buffer,transfer,input_length,output_length,written);
     }
     driver_refresh_relations1413();
+    if(wdm_open){
+     int32_t cleanup=driver_file_dispatch1413(module,&driver,&device,&file,18);
+     int32_t close=driver_file_dispatch1413(module,&driver,&device,&file,2);
+     driver_file1413=0;
+     if(status>=0&&(cleanup<0||close<0)){
+      status=cleanup<0?cleanup:close;
+      *written=0;
+     }
+    }
     wdf_file_close1413();
     driver_refresh_relations1413();
     lock_enter142(&driver_device_lock1413);
