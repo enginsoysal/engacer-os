@@ -321,6 +321,7 @@ static struct {HANDLE wake,thread;unsigned stopping;uint64_t spin,executing;} dr
 static void MS driver_spin_initialize1413(uint64_t *lock);
 static uint8_t MS driver_spin_acquire1413(uint64_t *lock);
 static void MS driver_spin_release1413(uint64_t *lock,uint8_t previous);
+static uint8_t MS driver_execution_level1413(void);
 static lock142 driver_event_lock1413;
 
 /* The caller holds driver_event_lock1413. */
