@@ -1,0 +1,12 @@
+{
+  "build_id": "17580f71a8e10da9692643d9d52a481c",
+  "iso_sha256": "422616ae54cde7f69aa7cda0503339bc5105da0e406fcae783ebac07c54efe40",
+  "source_commit": "95788551e66bb1b6bc44ac00a0bbd02e03910173",
+  "caller_sha256": "84cda04df1145dda8199485512ba0c5d79c5406aa168a88de1b85dbba833c634",
+  "fixture_sha256": "6b926c0fa02d8d2942c7349f5be78b7b973907e3239a857cd574edf2e8ef3ec5",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2603026766\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=827234304\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM attach, depth tracking, referenced stack traversal and sequential detach for a live USB PDO"
+}
