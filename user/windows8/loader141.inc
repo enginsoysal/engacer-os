@@ -180,6 +180,24 @@ static void MS driver_fast_mutex_release_safe1413(wdm1413_fast_mutex_state *lock
   fail8("Private fast mutex cannot restore the thread execution level.");
 }
 
+/* Guarded and fast mutexes share APC-level exclusion in the Windows 8+ ABI.
+ * Initialize the guarded object's dispatcher header and empty wait list. */
+static void MS driver_guarded_mutex_init1413(void *object){
+ enum {guarded_header_bytes=0x30};
+ if(!object||((uintptr_t)object&7)||
+    sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0)>1||
+    sys8(W8_SYS_ACCESS,(uintptr_t)object,guarded_header_bytes,2,0,0))
+  fail8("Invalid private guarded mutex storage.");
+ uint8_t *bytes=object;
+ uintptr_t list=(uintptr_t)(bytes+0x20);
+ memset(bytes,0,guarded_header_bytes);
+ ((wdm1413_fast_mutex_state *)object)->count=1;
+ bytes[0x18]=1;
+ bytes[0x1a]=6;
+ memcpy(bytes+0x20,&list,sizeof(list));
+ memcpy(bytes+0x28,&list,sizeof(list));
+}
+
 static int MS driver_seh1413(w8_exception_record142 *record,uint64_t frame,w8_context142 *context,void *dispatcher){
  return seh_c_specific142(record,frame,context,dispatcher);
 }
@@ -1262,6 +1280,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"EtwWriteTransfer"))return (void *)driver_etw_write_transfer1413;
  if(equal8(name,"EtwWrite"))return (void *)driver_etw_write1413;
  if(equal8(name,"EtwSetInformation"))return (void *)driver_etw_information1413;
+ if(equal8(name,"KeInitializeGuardedMutex"))return (void *)driver_guarded_mutex_init1413;
+ if(equal8(name,"KeAcquireGuardedMutex"))return (void *)driver_fast_mutex_acquire_safe1413;
+ if(equal8(name,"KeReleaseGuardedMutex"))return (void *)driver_fast_mutex_release_safe1413;
  if(equal8(name,"ExAcquireFastMutex"))return (void *)driver_fast_mutex_acquire_safe1413;
  if(equal8(name,"ExReleaseFastMutex"))return (void *)driver_fast_mutex_release_safe1413;
  if(equal8(name,"ExAcquireFastMutexUnsafe"))return (void *)driver_fast_mutex_acquire1413;
