@@ -554,6 +554,63 @@ static uint8_t MS driver_apcs_disabled1413(void){
         sys8(W8_SYS_PROCESSES148,2,W8_PROCESS_CRITICAL_REGION1413,0,0,0)==1;
 }
 
+/* A set low bit owns the lock. Shared owners are counted in units of 16.
+ * The private adapter parks contenders without storing host wait pointers
+ * in the driver's lock word. */
+static void driver_push_check1413(uint64_t *lock,unsigned flags){
+ if(!lock||((uintptr_t)lock&7)||flags||
+    sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0)>1)
+  fail8("Invalid private executive push lock operation.");
+}
+
+static uint8_t MS driver_push_try_exclusive1413(uint64_t *lock,unsigned flags){
+ driver_push_check1413(lock,flags);
+ uint64_t value=0;
+ return __atomic_compare_exchange_n(lock,&value,1,0,__ATOMIC_ACQUIRE,__ATOMIC_RELAXED);
+}
+
+static void driver_push_acquire1413(uint64_t *lock,unsigned flags,unsigned shared){
+ driver_push_check1413(lock,flags);
+ uint64_t value=__atomic_load_n(lock,__ATOMIC_RELAXED);
+ for(;;){
+  if(!value||(shared&&value>1)){
+   if(value>=UINT32_MAX-16u)fail8("Private executive push lock reader count exceeded its limit.");
+   uint64_t next=shared?((value+16)|1):1;
+   if(__atomic_compare_exchange_n(lock,&value,next,0,__ATOMIC_ACQUIRE,__ATOMIC_RELAXED))return;
+   continue;
+  }
+  if((int64_t)sys8(W8_SYS_PARK,(uintptr_t)lock,(uint32_t)value,UINT32_MAX,0,0)<0)
+   fail8("Private executive push lock wait failed.");
+  value=__atomic_load_n(lock,__ATOMIC_RELAXED);
+ }
+}
+
+static void driver_push_release1413(uint64_t *lock,unsigned flags,unsigned shared){
+ driver_push_check1413(lock,flags);
+ uint64_t value=__atomic_load_n(lock,__ATOMIC_RELAXED);
+ for(;;){
+  if(shared?((value&15)!=1||value<17):value!=1)
+   fail8("Private executive push lock release has no matching acquisition.");
+  uint64_t next=shared&&value>17?value-16:0;
+  if(!__atomic_compare_exchange_n(lock,&value,next,0,__ATOMIC_RELEASE,__ATOMIC_RELAXED))continue;
+  if(!next)sys8(W8_SYS_WAKE,(uintptr_t)lock,UINT32_MAX,0,0,0);
+  return;
+ }
+}
+
+static void MS driver_push_acquire_exclusive1413(uint64_t *lock,unsigned flags){
+ driver_push_acquire1413(lock,flags,0);
+}
+static void MS driver_push_acquire_shared1413(uint64_t *lock,unsigned flags){
+ driver_push_acquire1413(lock,flags,1);
+}
+static void MS driver_push_release_exclusive1413(uint64_t *lock,unsigned flags){
+ driver_push_release1413(lock,flags,0);
+}
+static void MS driver_push_release_shared1413(uint64_t *lock,unsigned flags){
+ driver_push_release1413(lock,flags,1);
+}
+
 static void MS driver_spin_initialize1413(uint64_t *lock){
  if(sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_INITIALIZE1413,(uintptr_t)lock,0,0,0))
   fail8("Invalid private WDM spin lock initialization.");
@@ -1796,6 +1853,11 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"ExReleaseSpinLockShared"))return (void *)driver_ex_spin_release_shared1413;
  if(equal8(name,"ExReleaseSpinLockExclusive"))return (void *)driver_ex_spin_release_exclusive1413;
  if(equal8(name,"ExReleaseSpinLockSharedFromDpcLevel"))return (void *)driver_ex_spin_release_shared_dpc1413;
+ if(equal8(name,"ExTryAcquirePushLockExclusiveEx"))return (void *)driver_push_try_exclusive1413;
+ if(equal8(name,"ExAcquirePushLockExclusiveEx"))return (void *)driver_push_acquire_exclusive1413;
+ if(equal8(name,"ExAcquirePushLockSharedEx"))return (void *)driver_push_acquire_shared1413;
+ if(equal8(name,"ExReleasePushLockExclusiveEx"))return (void *)driver_push_release_exclusive1413;
+ if(equal8(name,"ExReleasePushLockSharedEx"))return (void *)driver_push_release_shared1413;
  if(equal8(name,"ExAllocateTimer"))return (void *)executive_timer_allocate1413;
  if(equal8(name,"ExSetTimer"))return (void *)executive_timer_set1413;
  if(equal8(name,"ExDeleteTimer"))return (void *)executive_timer_delete1413;
