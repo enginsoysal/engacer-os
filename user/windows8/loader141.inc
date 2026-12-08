@@ -42,23 +42,28 @@ static struct {
 static wdm1413_file_object *driver_file1413;
 
 typedef struct driver_power_wait1413 {
- struct driver_power_wait1413 *next;
  wdm1413_irp *request;
  HANDLE event;
  unsigned completed;
 } driver_power_wait1413;
-static driver_power_wait1413 *driver_power_waits1413;
+static driver_power_wait1413 driver_power_waits1413[16];
 
 static void MS driver_complete1413(wdm1413_irp *request,uint8_t boost){
  (void)boost;
  lock_enter142(&driver_request_lock1413);
  if(request&&request==driver_request1413)++driver_completed1413;
  if(request&&request==driver_wmi_request1413)++driver_wmi_completions1413;
- for(driver_power_wait1413 *wait=driver_power_waits1413;wait;wait=wait->next){
+ for(unsigned i=0;request&&i<16;i++){
+  driver_power_wait1413 *wait=&driver_power_waits1413[i];
   if(wait->request!=request)continue;
   if(!wait->completed++){
-   if(sys8(W8_SYS_SYNC_OPERATION,wait->event,1,0,0,0))
+   int64_t error=(int64_t)sys8(W8_SYS_SYNC_OPERATION,wait->event,1,0,0,0);
+   if(error){
+    print8("Private driver power event signal status: ");
+    number8((uint32_t)error);
+    print8("\n");
     fail8("Private driver power completion could not be signaled.");
+   }
   }
   break;
  }
@@ -1405,9 +1410,20 @@ static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uin
 
  wdm1413_irp *request=driver_irp_allocate1413(dispatch?2:1,0);
  w8_sync_result142 event={0};
+ driver_power_wait1413 *wait=0;
  if(request&&dispatch){
   w8_sync_request142 create={.kind=1,.maximum=1};
-  if(sys8(W8_SYS_SYNC_CREATE,(uintptr_t)&create,(uintptr_t)&event,0,0,0)){
+  if(!sys8(W8_SYS_SYNC_CREATE,(uintptr_t)&create,(uintptr_t)&event,0,0,0)){
+   lock_enter142(&driver_request_lock1413);
+   for(unsigned i=0;i<16;i++)if(!driver_power_waits1413[i].request){
+    wait=&driver_power_waits1413[i];
+    *wait=(driver_power_wait1413){.request=request,.event=event.handle};
+    break;
+   }
+   lock_leave142(&driver_request_lock1413);
+  }
+  if(!wait){
+   if(event.handle)sys8(W8_SYS_SYNC_CLOSE,event.handle,0,0,0,0);
    driver_irp_free1413(request);
    request=0;
   }
@@ -1422,11 +1438,6 @@ static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uin
    --request->current_location;
    request->current_stack=(uintptr_t)stack;
    request->io_status.result.status=(int32_t)0xc00000bbu;
-   driver_power_wait1413 wait={.request=request,.event=event.handle};
-   lock_enter142(&driver_request_lock1413);
-   wait.next=driver_power_waits1413;
-   driver_power_waits1413=&wait;
-   lock_leave142(&driver_request_lock1413);
    int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))dispatch)(top,request);
    if(result==0x103){
     w8_wait_request142 pending={.handles={event.handle},.count=1,.timeout=UINT32_MAX};
@@ -1434,13 +1445,12 @@ static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uin
      fail8("Private driver power completion wait failed.");
    }
    lock_enter142(&driver_request_lock1413);
-   driver_power_wait1413 **link=&driver_power_waits1413;
-   while(*link!=&wait)link=&(*link)->next;
-   *link=wait.next;
+   unsigned completed=wait->completed;
+   *wait=(driver_power_wait1413){0};
    lock_leave142(&driver_request_lock1413);
    if(sys8(W8_SYS_SYNC_CLOSE,event.handle,0,0,0,0))
     fail8("Private driver power completion event could not be closed.");
-   if(wait.completed!=1)request->io_status.result.status=
+   if(completed!=1)request->io_status.result.status=
       result<0?result:(int32_t)0xc0000185u;
   }else driver_call_lower1413(pdo,request);
   if(completion)completion(device,minor,state,context,&request->io_status);
