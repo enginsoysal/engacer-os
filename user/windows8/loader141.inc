@@ -1318,6 +1318,25 @@ static int32_t MS driver_drips_clear1413(const wdm1413_device_object *pdo,uint32
 
 #include "wdm-power1413.inc"
 
+/* Wake attribution belongs to the individual wait/wake request. */
+static unsigned driver_wait_wake1413(const wdm1413_irp *request){
+ if(!driver_irp_has_stack1413(request))return 0;
+ const wdm1413_io_stack *stack=(const void *)(uintptr_t)request->current_stack;
+ if(request->current_location>request->stack_count)--stack;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)stack,sizeof(*stack),1,0,0))return 0;
+ return stack->major_function==0x16&&stack->minor_function==0;
+}
+
+static uint8_t MS driver_get_system_wake1413(const wdm1413_irp *request){
+ return driver_wait_wake1413(request) &&
+        __atomic_load_n(&request->private_system_wake,__ATOMIC_ACQUIRE);
+}
+
+static void MS driver_set_system_wake1413(wdm1413_irp *request){
+ if(driver_wait_wake1413(request))
+  __atomic_store_n(&request->private_system_wake,1,__ATOMIC_RELEASE);
+}
+
 /* Record the state reported by each device object. The bus driver
  * performs the underlying hardware transition before reporting D0. */
 static uint32_t MS driver_set_power_state1413(wdm1413_device_object *device,
@@ -1388,6 +1407,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"PoRegisterPowerSettingCallback"))return (void *)power_register1413;
  if(equal8(name,"PoUnregisterPowerSettingCallback"))return (void *)power_unregister1413;
  if(equal8(name,"PoSetPowerState"))return (void *)driver_set_power_state1413;
+ if(equal8(name,"PoGetSystemWake"))return (void *)driver_get_system_wake1413;
+ if(equal8(name,"PoSetSystemWake"))return (void *)driver_set_system_wake1413;
  if(equal8(name,"ExSubscribeWnfStateChange"))return (void *)wnf_subscribe1413;
  if(equal8(name,"ExUnsubscribeWnfStateChange")||equal8(name,"ExQueryWnfStateData")||
     equal8(name,"ZwQueryWnfStateData"))return (void *)wnf_unavailable1413;
