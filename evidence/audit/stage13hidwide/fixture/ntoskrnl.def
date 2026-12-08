@@ -1,0 +1,5 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+wcsncmp
+_wcsnicmp
+IofCompleteRequest
