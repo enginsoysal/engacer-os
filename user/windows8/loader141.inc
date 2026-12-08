@@ -1723,6 +1723,7 @@ static int32_t MS driver_run_once1413(uint64_t *once,driver_once_callback1413 ca
 }
 
 #include "wdm-ex-timer1413.inc"
+#include "wdm-ex-work1413.inc"
 
 /* Vista and later do not use this call to advance the power IRP queue. */
 static void MS driver_start_next_power_irp1413(wdm1413_irp *request){
@@ -1858,6 +1859,10 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"ExAcquirePushLockSharedEx"))return (void *)driver_push_acquire_shared1413;
  if(equal8(name,"ExReleasePushLockExclusiveEx"))return (void *)driver_push_release_exclusive1413;
  if(equal8(name,"ExReleasePushLockSharedEx"))return (void *)driver_push_release_shared1413;
+ if(equal8(name,"ExQueueWorkItem")){
+  executive_work1413.requested=1;
+  return (void *)executive_work_queue1413;
+ }
  if(equal8(name,"ExAllocateTimer"))return (void *)executive_timer_allocate1413;
  if(equal8(name,"ExSetTimer"))return (void *)executive_timer_set1413;
  if(equal8(name,"ExDeleteTimer"))return (void *)executive_timer_delete1413;
@@ -2749,6 +2754,8 @@ static int32_t driver_instance_open1413(driver_instance1413 *context,const char 
  wdf1413.registry=&context->registry;
  uint64_t entry=context->base+module->entry;
  if(!module->entry||!driver_callback1413(module,entry))return unsupported;
+ int32_t worker=executive_work_start1413();
+ if(worker<0)return worker;
  int32_t initialized=((int32_t(MS*)(wdm1413_driver_object *,wdm1413_unicode_string *))(uintptr_t)entry)
     (driver,&context->registry);
  driver_feature_flush1413();
@@ -2791,12 +2798,15 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
    lock_leave142(&driver_device_lock1413);
    if(retained)fail8("Private WDM device still referenced before unload.");
    driver_dpc_stop1413();
+   executive_work_stop1413();
    wdf_unload1413();
    if(driver_callback1413(module,driver->driver_unload))
     ((void(MS*)(wdm1413_driver_object *))(uintptr_t)driver->driver_unload)(driver);
   }
   executive_timer_stop_all1413();
   driver_dpc_stop1413();
+  executive_work_stop1413();
+  memset(&executive_work1413,0,sizeof(executive_work1413));
   lock_enter142(&driver_device_lock1413);
   unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
   for(unsigned i=0;i<8;i++)retained|=driver_child_refs1413[i]!=0||driver_child_lower1413[i]!=0;
