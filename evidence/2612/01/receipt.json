@@ -1,0 +1,28 @@
+{
+  "test_sha256": "c39775ab25fad41d4bb8eed35253db4883a4e68dfdfae3112c40250248387c45",
+  "limitations": [
+    "Synthetic x64 probe apps, not original third-party application qualification",
+    "No A update/repair/uninstall lifecycle in this milestone",
+    "No WinUSB/physical device/VMware/physical-machine qualification",
+    "Does not claim general Windows x64 compatibility"
+  ],
+  "report_sha256": "422a5e78ee4fa2e4b1754d11e01fe0891dacd5e3e6319cc3d00570e66d061686",
+  "built_from": "f860e60699fdade198991acb270dfbe670011836",
+  "serial_logs": [
+    {
+      "sha256": "19c639f87c154c04af19d252a7456f1ccc44dddc7b40e58783aa02c7318db459",
+      "path": "evidence/2612/01/serial-0.log"
+    },
+    {
+      "sha256": "f688ac4c6d74010dd52915b56c6b1274d2ba744cf95c091ecf36839100a96a7b",
+      "path": "evidence/2612/01/serial-1.log"
+    }
+  ],
+  "build_id": "e56acb68a8a567d488b73ac62bedc755",
+  "iso_sha256": "d4eee2de9e26d600be3a46bed478cd95f58e1c36e4e4d9b827f3760e97b41b1c",
+  "test": "tests/m14/private1410_native.py",
+  "status": "passed",
+  "scope": "QEMU BIOS installed AMD64 probe apps; same DLL, temp-file and registry names in two AppIds; different bytes and non-overlapping disk blocks; restart; dependency request remains owner-local",
+  "milestone": "2612.01",
+  "report": "evidence/2612/01/qemu-private-ab.json"
+}
