@@ -1,0 +1,26 @@
+{
+  "build_id": "71deef2aeb03f3e91fb5c61bd3afffee",
+  "source_commit": "07440bf9ea6c677f468edab94b049ce876eee8e9",
+  "iso_sha256": "1c588f1f68b44b04cb9c66268becb57b7648c50c23eeaf1bd14f36600e2c8ec3",
+  "original_sha256": {
+    "usbaudio2.sys": "25a4218f0042937b21f229590821a5ac04b7ebc2ff8449879bc70a03be3f8255",
+    "portcls.sys": "eed0b8025a2681e0d298c60651463c84bb91f133227662eaa41dff633a80edf9",
+    "wpprecorder.sys": "6cee9524050675be70941200f7e8c3d4aab22fa2d0a91aadd09885694d248977",
+    "wdfldr.sys": "c8c16040527306552c5d374b69ea245579eaa3db7269b5d9a83fa769b51523f9",
+    "ks.sys": "f181ccfe65a10483e124b173cc249942540f1a6db38507d67f10ec6af1308421",
+    "ksthunk.sys": "95cb9cfbadc89a582a7a6eedaed88554b489a549a57f76f68e7e46c83f26d352"
+  },
+  "caller_sha256": "f24c6cfb3424b273519a02773fffee8a378e11aebeb9494c99e1c2f4641214ae",
+  "device_model": "QEMU xHCI usb-serial; not a USB Audio Class device",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2291136354\nRunning the Windows executable in a protected process.\n\nMapped PE image: usbaudio2.sys bytes=409600 source-fnv32=2473939280\nUnsupported import: ntoskrnl.exe!_purecall\nUSBAUDIO2_CONTROL_STATUS=c0000139 USED=00000000 OUTPUT=cccccccc\n",
+  "serial": "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008\nM8_PROGRESS percent=0x0000000000000000 \nM142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000\nM8_JOB_DONE code=0x0000000000000000\n",
+  "driver_entry_status": null,
+  "control_status": "0xc0000139",
+  "unresolved": [
+    "ntoskrnl.exe!_purecall"
+  ],
+  "process_fault": null,
+  "portcls_export_resolution": false,
+  "audio_endpoint_or_stream_verified": false,
+  "scope": "Unmodified x64 usbaudio2.sys dependency/import probe only; attached QEMU device is USB serial, not USB Audio Class"
+}

@@ -908,6 +908,11 @@ static uint32_t MS driver_random_ex1413(uint32_t *seed){
  return next;
 }
 
+/* A pure-virtual dispatch is a driver failure; never report it as success. */
+static int32_t MS driver_pure_call1413(void){
+ fail8("Original kernel driver invoked a pure virtual function.");
+}
+
 /* The caller holds driver_device_lock1413. Only this driver's live devices are admitted. */
 static unsigned *driver_object_refs1413(const void *object){
  if(!object)return 0;
@@ -1836,6 +1841,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
   return 0;
  }
  if(ordinal||!name)return 0;
+ if(!case8(dll,"ntoskrnl.exe")&&equal8(name,"_purecall"))return (void *)driver_pure_call1413;
  if(!case8(dll,"hal.dll")&&equal8(name,"KeQueryPerformanceCounter"))return (void *)driver_performance_counter1413;
  if(!case8(dll,"usbd.sys")){
   if(equal8(name,"USBD_ParseDescriptors"))return (void *)driver_parse_descriptors1413;
