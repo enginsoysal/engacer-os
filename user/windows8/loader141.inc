@@ -19,6 +19,8 @@ static lock142 driver_device_lock1413;
 static wdm1413_device_object *driver_device1413,*driver_usb_pdo1413;
 static wdm1413_device_object *driver_children1413[8];
 static unsigned driver_child_refs1413[8];
+static uint32_t driver_child_power1413[8];
+static uint32_t driver_device_power1413,driver_usb_pdo_power1413;
 static wdm1413_device_object *driver_child_lower1413[8];
 static unsigned driver_device_refs1413,driver_usb_pdo_refs1413,driver_device_closing1413;
 static uint64_t driver_usb_session1413;
@@ -1204,6 +1206,7 @@ static int32_t MS driver_create_device1413(wdm1413_driver_object *driver,uint32_
    device->next_device=driver->device_object;
    driver->device_object=(uintptr_t)device;
    driver_children1413[slot]=device;
+   driver_child_power1413[slot]=0;
    *result=device;
    status=0;
   }
@@ -1315,6 +1318,26 @@ static int32_t MS driver_drips_clear1413(const wdm1413_device_object *pdo,uint32
 
 #include "wdm-power1413.inc"
 
+/* Record the state reported by each device object. The bus driver
+ * performs the underlying hardware transition before reporting D0. */
+static uint32_t MS driver_set_power_state1413(wdm1413_device_object *device,
+                                               unsigned type,uint32_t state){
+ unsigned level=driver_execution_level1413();
+ if(!device||type!=1||state<1||state>4||level>(state==1?2u:1u))return 0;
+ lock_enter142(&driver_device_lock1413);
+ unsigned slot=driver_child_slot1413(device);
+ uint32_t *reported=device==driver_device1413?&driver_device_power1413:
+                    device==driver_usb_pdo1413?&driver_usb_pdo_power1413:
+                    slot<8?&driver_child_power1413[slot]:0;
+ uint32_t previous=0;
+ if(reported){
+  previous=*reported;
+  *reported=state;
+ }
+ lock_leave142(&driver_device_lock1413);
+ return previous;
+}
+
 /* No WNF provider is installed in the private driver host. Its ABI must
  * report the unavailable service rather than publish invented state. */
 static int32_t MS wnf_unavailable1413(void){
@@ -1364,6 +1387,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
  if(equal8(name,"PoRegisterPowerSettingCallback"))return (void *)power_register1413;
  if(equal8(name,"PoUnregisterPowerSettingCallback"))return (void *)power_unregister1413;
+ if(equal8(name,"PoSetPowerState"))return (void *)driver_set_power_state1413;
  if(equal8(name,"ExSubscribeWnfStateChange"))return (void *)wnf_subscribe1413;
  if(equal8(name,"ExUnsubscribeWnfStateChange")||equal8(name,"ExQueryWnfStateData")||
     equal8(name,"ZwQueryWnfStateData"))return (void *)wnf_unavailable1413;
@@ -2179,6 +2203,7 @@ static int32_t driver_instance_open1413(driver_instance1413 *context,const char 
  driver_usb_pdo1413=usb_session>0?&context->usb_pdo:0;
  driver_usb_session1413=usb_session>0?(uint64_t)usb_session:0;
  driver_device_refs1413=driver_usb_pdo_refs1413=driver_device_closing1413=0;
+ driver_device_power1413=driver_usb_pdo_power1413=0;
  lock_leave142(&driver_device_lock1413);
  driver_wmi_open1413(module,driver);
  power_stopping1413=0;
