@@ -1,4 +1,4 @@
-import hashlib, json, os, re, shutil, subprocess, sys
+import hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 import replay7
 replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7","EngacerOS-M14STAGE13HIDUSB"),("m14stage7","m14stage13hidusb")))
@@ -54,8 +54,17 @@ try:
 finally:volume.close()
 with boot("original-hidusb") as g:
     p=desktop(g);marker=len(g.log())
-    try:output=task(g,p,12100)
-    except AssertionError as error:output=str(error)
+    try:
+        output=task(g,p,12100)
+    except AssertionError as error:
+        output=str(error)
+        if "HIDUSB_CONTROL_STATUS=" not in output:
+            for _ in range(24):
+                time.sleep(.25)
+                serial=g.log()[marker:]
+                if "HIDUSB_CONTROL_STATUS=" in serial or "Unsupported import:" in serial or "M8_PROCESS_FAULT" in serial:
+                    output += "\n" + serial
+                    break
     finally:
         (out/"hidusb-serial.log").write_text(g.log()[marker:],encoding="utf-8")
         serial=g.log()[marker:]
@@ -74,5 +83,9 @@ report=dict(build_id=receipt["build_id"],iso_sha256=receipt["iso_sha256"],source
             hid_device_enumeration_verified=False,hid_report_io_verified=False)
 (out/"hidusb-trace.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True))
-if not entry or entry[1].lower()!="00000000" or not report["hid_register_minidriver_resolved"] or unresolved or fault:
+if unresolved or fault or (control and control[1].lower() not in ("00000000","c0000139")):
+    raise SystemExit("Original HID USB mini-driver caller failed with a recorded loader or process error")
+if not control and not entry:
+    raise SystemExit("Original HID USB mini-driver outcome is indeterminate: no caller or DriverEntry status")
+if not entry or entry[1].lower()!="00000000" or not report["hid_register_minidriver_resolved"]:
     raise SystemExit("Original HID USB mini-driver did not complete DriverEntry cleanly")
