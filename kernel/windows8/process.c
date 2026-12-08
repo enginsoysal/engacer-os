@@ -83,7 +83,7 @@ typedef struct {
  uint64_t app_generation1410;
  uint64_t usb_interface_device1413;
  uint64_t usb_interface_session1413;
- uint32_t usb_idle_timeout1413,usb_drips_flags1413;
+ uint32_t usb_idle_timeout1413,usb_drips_flags1413,usb_transfer_pending1413;
  uint64_t usb_idle_deadline1413;
  uint32_t mdl_pin_serial1413;
  struct {uint64_t address,bytes;uint32_t token;} mdl_pins1413[16];
@@ -585,8 +585,13 @@ static int64_t raw_input1413(unsigned operation,uint64_t data,uint64_t size,
 }
 
 #endif
+#ifdef ENGINE_M14
+static void usb_abandon1413(uint64_t device);
+#endif
 static void release8(void){if(!spaces142[active_space142])return;
 #ifdef ENGINE_M14
+ if(spaces142[active_space142]->usb_transfer_pending1413)
+  usb_abandon1413(spaces142[active_space142]->usb_interface_device1413);
  audio74_release(input8.process_id);
  release_printer1413();
  release_whp1413();
@@ -764,6 +769,12 @@ static unsigned device_installation_current1413(void){
 
 enum { USB_VENDOR_TOKEN1413=128 };
 
+static void usb_abandon1413(uint64_t device){
+ unsigned slot=(unsigned)(device&127);
+ if(slot&&(device&USB_VENDOR_TOKEN1413))
+  (void)usb_vendor_async1413(slot-1,(device>>8)&0xffffffu,W8_USB_INTERFACE_BULK_CANCEL1413,0,0,0,0);
+}
+
 static unsigned usb_session_device1413(uint64_t device,usb_interface1413 *snapshot){
  unsigned slot=(unsigned)(device&127);
  if((device>>32)!=input8.process_id||!slot||slot>RAW1413_SLOTS||
@@ -810,6 +821,9 @@ static int64_t usb_bulk_status1413(unsigned status){
  case B_DENIED:return -87;
  case B_UNSUPPORTED:return -50;
  case B_TIMEOUT:return -121;
+ case USB_VENDOR_PENDING1413:return -997;
+ case USB_VENDOR_CANCELLED1413:return -995;
+ case USB_VENDOR_BUSY1413:return -170;
  default:return -1117;
  }
 }
@@ -825,6 +839,11 @@ static int64_t usb_bulk_call1413(uint64_t device,uint64_t operation,uint64_t out
   if(status)return usb_bulk_status1413(status);
   return user8(output,&pipes,sizeof(pipes),1)?-998:0;
  }
+ if(operation==W8_USB_INTERFACE_BULK_CANCEL1413){
+  if(output||length)return -87;
+  unsigned completed=0;
+  return usb_bulk_status1413(usb_vendor_async1413(index,snapshot.generation,operation,0,0,0,&completed));
+ }
  w8_usb_bulk_request1413 request;
  if(!output||length!=sizeof(request))return -87;
  if(user8(output,&request,sizeof(request),0))return -998;
@@ -832,9 +851,11 @@ static int64_t usb_bulk_call1413(uint64_t device,uint64_t operation,uint64_t out
  unsigned input=!!(request.endpoint&128);
  if(!user_access142(request.buffer,request.length,input?2:1))return -998;
  uint8_t buffer[W8_USB_BULK_MAX1413];
- if(!input&&user8(request.buffer,buffer,request.length,0))return -998;
+ if(!input&&operation!=W8_USB_INTERFACE_BULK_POLL1413&&user8(request.buffer,buffer,request.length,0))return -998;
  unsigned transferred=0;
- unsigned status=usb_vendor_bulk1413(index,snapshot.generation,request.endpoint,buffer,request.length,&transferred);
+ unsigned status=operation==W8_USB_INTERFACE_BULK1413?
+     usb_vendor_bulk1413(index,snapshot.generation,request.endpoint,buffer,request.length,&transferred):
+     usb_vendor_async1413(index,snapshot.generation,operation,request.endpoint,buffer,request.length,&transferred);
  if(status)return usb_bulk_status1413(status);
  if(input&&transferred&&user8(request.buffer,buffer,transferred,1))return -998;
  return transferred;
@@ -954,10 +975,21 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
   if(status)return usb_bulk_status1413(status);
   return user8(output,&descriptors,sizeof(descriptors),1)?-998:0;
  }
+ case W8_USB_INTERFACE_BULK_BEGIN1413:case W8_USB_INTERFACE_BULK_POLL1413:
+ case W8_USB_INTERFACE_BULK_CANCEL1413:
  case W8_USB_INTERFACE_BULK_PIPES1413:case W8_USB_INTERFACE_BULK1413:{
   if(session!=token)return -6;
+  if((operation==W8_USB_INTERFACE_BULK_POLL1413||operation==W8_USB_INTERFACE_BULK_CANCEL1413)&&
+     !space->usb_transfer_pending1413)return -6;
   int64_t result=usb_bulk_call1413(space->usb_interface_device1413,operation,output,length);
-  if(result>=0&&operation==W8_USB_INTERFACE_BULK1413)usb_idle_rearm1413(space);
+  if(operation==W8_USB_INTERFACE_BULK_BEGIN1413&&result==-997)space->usb_transfer_pending1413=1;
+  if((operation==W8_USB_INTERFACE_BULK_POLL1413&&result!=-997&&result!=-998&&result!=-87)||
+     (operation==W8_USB_INTERFACE_BULK_CANCEL1413&&result!=-170&&result!=-87))
+   space->usb_transfer_pending1413=0;
+  if(operation==W8_USB_INTERFACE_BULK_BEGIN1413&&result==-997)space->usb_idle_deadline1413=0;
+  if((result>=0&&operation==W8_USB_INTERFACE_BULK1413)||
+     (result!=-997&&result!=-170&&operation==W8_USB_INTERFACE_BULK_POLL1413)||
+     (result==-995&&operation==W8_USB_INTERFACE_BULK_CANCEL1413))usb_idle_rearm1413(space);
   return result;
  }
  case W8_USB_INTERFACE_OPEN1413:{
@@ -970,6 +1002,8 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
   space->usb_idle_timeout1413=0;
   space->usb_idle_deadline1413=0;
   space->usb_drips_flags1413=0;
+  if(space->usb_transfer_pending1413)usb_abandon1413(space->usb_interface_device1413);
+  space->usb_transfer_pending1413=0;
   space->usb_interface_device1413=token;
   space->usb_interface_session1413=(uint64_t)fresh;
   return fresh;
@@ -983,6 +1017,8 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  case W8_USB_INTERFACE_CLOSE1413:
   if(output||length)return -87;
   if(token!=session||!space->usb_interface_device1413)return -6;
+  if(space->usb_transfer_pending1413)usb_abandon1413(space->usb_interface_device1413);
+  space->usb_transfer_pending1413=0;
   space->usb_idle_timeout1413=0;
   space->usb_idle_deadline1413=0;
   space->usb_drips_flags1413=0;

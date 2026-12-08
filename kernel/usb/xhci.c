@@ -17,6 +17,10 @@ unsigned wheel10;
 #ifdef ENGINE_M14
 w8_usb_interface1413 identity;
 w8_usb_descriptors1413 descriptors;
+struct {
+    uint64_t trb,deadline;
+    unsigned endpoint,length,completion,remaining;
+} vendor_transfer;
 #endif
 #ifdef ENGINE_M11
 unsigned gui_used11;
@@ -202,7 +206,16 @@ usb_keyboard_activity21(changed21);
 static void consume(void){
     for(unsigned bounded=0;bounded<256;++bounded){trb *e=&events[event_index];uint32_t ctrl=e->control;if((ctrl&1)!=event_cycle)break;__asm__ volatile("lfence":::"memory");uint64_t p=e->parameter;unsigned status=e->status,kind=(ctrl>>10)&63,cc=status>>24,slot=ctrl>>24;
         if(kind==33&&p==command_wait){command_done=cc;completion_slot=slot;}
-        if(kind==32){if(uas_abort_wait&&p==uas_abort_wait){uas_abort_done=cc;uas_abort_remaining=status&0xffffff;}else if(uas_status_wait&&p==uas_status_wait){uas_status_done=cc;uas_status_remaining=status&0xffffff;}else if(uas_data_wait&&p==uas_data_wait){uas_data_done=cc;uas_data_remaining=status&0xffffff;}else if(control_data_wait&&p==control_data_wait){control_data_done=cc;}else if(transfer_wait&&p==transfer_wait){transfer_done=cc;transfer_remaining=status&0xffffff;}else for(unsigned i=0;i<device_count;++i){device *d=&devices[i];if(!d->dead&&(d->kind==1||d->kind==2||d->kind==9)&&d->slot==slot&&((ctrl>>16)&31)==d->endpoint){if((cc==1||cc==13)&&(status&0xffffff)<=d->packet){input_complete(d,d->packet-(status&0xffffff));submit_input(d);}else{serial_text("M4_USB_ENDPOINT_ERROR\n");}break;}}}
+        if(kind==32){if(uas_abort_wait&&p==uas_abort_wait){uas_abort_done=cc;uas_abort_remaining=status&0xffffff;}else if(uas_status_wait&&p==uas_status_wait){uas_status_done=cc;uas_status_remaining=status&0xffffff;}else if(uas_data_wait&&p==uas_data_wait){uas_data_done=cc;uas_data_remaining=status&0xffffff;}else if(control_data_wait&&p==control_data_wait){control_data_done=cc;}else if(transfer_wait&&p==transfer_wait){transfer_done=cc;transfer_remaining=status&0xffffff;}else for(unsigned i=0;i<device_count;++i){device *d=&devices[i];
+#if defined(ENGINE_M10) && defined(ENGINE_M14)
+            if(d->vendor_transfer.trb&&p==d->vendor_transfer.trb&&d->slot==slot&&
+               ((ctrl>>16)&31)==d->vendor_transfer.endpoint){
+                d->vendor_transfer.completion=cc;
+                d->vendor_transfer.remaining=status&0xffffff;
+                break;
+            }
+#endif
+            if(!d->dead&&(d->kind==1||d->kind==2||d->kind==9)&&d->slot==slot&&((ctrl>>16)&31)==d->endpoint){if((cc==1||cc==13)&&(status&0xffffff)<=d->packet){input_complete(d,d->packet-(status&0xffffff));submit_input(d);}else{serial_text("M4_USB_ENDPOINT_ERROR\n");}break;}}}
         if(kind==34){unsigned n=(unsigned)(p>>24)&255;if(n&&n<=port_count&&n<=32){__atomic_fetch_or(&pending_ports,1u<<(n-1),__ATOMIC_RELEASE);volatile uint32_t *port=op+0x100+(n-1)*4;unsigned state=*port;if(state&(1u<<17))rejected_ports&=~(1u<<(n-1));*port=(state&0x200)|(state&0xfe0000);}}
         if(++event_index==256){event_index=0;event_cycle^=1;}
     }
@@ -525,6 +538,13 @@ static unsigned mass_probe(unsigned index){
 
 static void release_device(unsigned index){
     device *d=&devices[index];
+#if defined(ENGINE_M10) && defined(ENGINE_M14)
+    if(d->vendor_transfer.trb){
+        /* Disconnect hands outstanding DMA ownership to Disable Slot below. */
+        d->vendor_transfer.trb=0;
+        (void)wdm1413_remove_release(&d->transfer_lifetime);
+    }
+#endif
     if(!wdm1413_remove_begin(&d->transfer_lifetime))return;
 #ifdef ENGINE_M11
     if(d->slot&&(d->kind==1||d->kind==2)){input11_usb_modifiers(0);input_feed(141);if(d->kind==2){mouse_head11=mouse_tail11=mouse_press_pending=mouse_buttons=mouse_block11=0;__atomic_store_n(&mouse_dirty,1,__ATOMIC_RELEASE);}}
@@ -774,7 +794,7 @@ static unsigned vendor_port_suspend1413(device *d,volatile uint32_t *port){
     if((status&XHCI_PORT_ENABLED)!=XHCI_PORT_ENABLED)return B_ABSENT;
     unsigned link=vendor_port_link1413(status);
     if(link==XHCI_LINK_U3)return B_OK;
-    if(link!=XHCI_LINK_U0||bulk_waiting)return B_IO;
+    if(link!=XHCI_LINK_U0||bulk_waiting||d->vendor_transfer.trb)return B_IO;
     const unsigned endpoints[]={d->out_endpoint,d->endpoint,1};
     for(unsigned i=0;i<sizeof(endpoints)/sizeof(endpoints[0]);++i){
         unsigned endpoint=endpoints[i];
@@ -847,10 +867,74 @@ static unsigned vendor_retire_td1413(device *d,ring *transfer_ring,unsigned endp
     return stopped;
 }
 
+unsigned usb_vendor_async1413(unsigned index,unsigned generation,unsigned operation,
+                              unsigned endpoint,void *buffer,unsigned length,unsigned *transferred){
+    if(index>=device_count)return B_ABSENT;
+    device *d=&devices[index];
+    if(d->generation!=generation||d->kind!=USB_VENDOR_INTERFACE1413||!d->slot)return B_ABSENT;
+    if(operation==W8_USB_INTERFACE_BULK_BEGIN1413){
+        if(!usb_vendor_current1413(index,generation))return B_ABSENT;
+        if(d->vendor_transfer.trb)return USB_VENDOR_BUSY1413;
+        unsigned input=!!(endpoint&128),selected=input?d->endpoint:d->out_endpoint;
+        if(!selected)return B_UNSUPPORTED;
+        if(endpoint!=selected/2+(input?128:0)||!length||length>W8_USB_BULK_MAX1413)return B_DENIED;
+        if(d->parent==USB_MAX_DEVICES){
+            unsigned status=vendor_port_resume1413(d,op+0x100+(d->port-1)*4);
+            if(status)return status;
+        }
+        if(!wdm1413_remove_acquire(&d->transfer_lifetime))return B_ABSENT;
+        if(!input)memcpy((void *)(uintptr_t)d->data,buffer,length);
+        d->vendor_transfer.endpoint=selected;
+        d->vendor_transfer.length=length;
+        d->vendor_transfer.completion=d->vendor_transfer.remaining=0;
+        d->vendor_transfer.deadline=m3_clock_ticks()+200;
+        ring *transfer_ring=input?&d->interrupt:&d->bulk_out;
+        d->vendor_transfer.trb=push(transfer_ring,d->data,length,(1u<<10)|(1u<<5)|(1u<<2));
+        __asm__ volatile("mfence":::"memory");
+        doorbell[d->slot]=selected;
+        serial_text("M1413_USB_TD_SUBMITTED\n");
+        return USB_VENDOR_PENDING1413;
+    }
+    if(!d->vendor_transfer.trb)return B_ABSENT;
+    unsigned selected=d->vendor_transfer.endpoint,input=selected&1;
+    unsigned cancel=operation==W8_USB_INTERFACE_BULK_CANCEL1413;
+    if(!cancel&&(endpoint!=selected/2+(input?128:0)||length!=d->vendor_transfer.length))return B_DENIED;
+    consume();
+    unsigned completion=d->vendor_transfer.completion,remaining=d->vendor_transfer.remaining;
+    unsigned status=B_OK;
+    if(!usb_root_present(d)){
+        /* The port worker disables the slot before freeing its DMA pages. */
+        d->dead=1;
+        status=B_ABSENT;
+    }else if(!completion){
+        if(!cancel&&m3_clock_ticks()<d->vendor_transfer.deadline)return USB_VENDOR_PENDING1413;
+        ring *transfer_ring=input?&d->interrupt:&d->bulk_out;
+        if(!vendor_retire_td1413(d,transfer_ring,selected)){
+            d->dead=1;
+            status=B_IO;
+        }else{
+            status=cancel?USB_VENDOR_CANCELLED1413:B_TIMEOUT;
+            if(cancel)serial_text("M1413_USB_TD_CANCELLED\n");
+        }
+    }else if((completion!=1&&completion!=13)||remaining>d->vendor_transfer.length||(!input&&remaining)){
+        d->dead=1;
+        status=B_IO;
+    }else if(cancel&&transferred){
+        return USB_VENDOR_BUSY1413;
+    }else if(!cancel){
+        *transferred=d->vendor_transfer.length-remaining;
+        if(input&&*transferred)memcpy(buffer,(const void *)(uintptr_t)d->data,*transferred);
+    }
+    d->vendor_transfer.trb=0;
+    (void)wdm1413_remove_release(&d->transfer_lifetime);
+    return status;
+}
+
 unsigned usb_vendor_bulk1413(unsigned index,unsigned generation,unsigned endpoint,void *buffer,
                              unsigned length,unsigned *transferred){
     device *d=usb_vendor_current1413(index,generation);
     if(!d)return B_ABSENT;
+    if(d->vendor_transfer.trb)return USB_VENDOR_BUSY1413;
     unsigned input=!!(endpoint&128);
     unsigned selected=input?d->endpoint:d->out_endpoint;
     if(!selected)return B_UNSUPPORTED;

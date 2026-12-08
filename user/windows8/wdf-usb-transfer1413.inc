@@ -105,8 +105,26 @@ static int32_t wdf_usb_pipe_transfer1413(wdf1413_globals *globals,uint64_t handl
  unsigned packet=(pipe->usb.descriptor[4]|pipe->usb.descriptor[5]<<8)&0x7ff;
  if(input&&!pipe->usb.allow_short_buffer&&(!packet||size%packet))return wdf_invalid1413;
  w8_usb_bulk_request1413 transfer={.buffer=(uintptr_t)buffer,.length=(uint32_t)size,.endpoint=endpoint};
- int64_t result=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_BULK1413,driver_usb_session1413,
-                              (uintptr_t)&transfer,sizeof(transfer),0);
+ unsigned cancellable=wdf_control1413&&wdf_control1413->cancel_routine;
+ int64_t result=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,
+                              cancellable?W8_USB_INTERFACE_BULK_BEGIN1413:W8_USB_INTERFACE_BULK1413,
+                              driver_usb_session1413,(uintptr_t)&transfer,sizeof(transfer),0);
+ if(cancellable&&result==-997){
+  uint64_t owner=tid142();
+  __atomic_store_n(&driver_wdf_cancel_owner1413,owner,__ATOMIC_RELEASE);
+  do{
+   if(__atomic_load_n(&driver_wdf_cancel_owner1413,__ATOMIC_ACQUIRE)&WDF_CANCEL_SIGNALED1413){
+    int64_t cancelled=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_BULK_CANCEL1413,
+                                    driver_usb_session1413,0,0,0);
+    if(cancelled!=-170){result=cancelled;break;}
+   }
+   result=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_BULK_POLL1413,
+                          driver_usb_session1413,(uintptr_t)&transfer,sizeof(transfer),0);
+   if(result==-997)sys8(W8_SYS_SLEEP,1,0,0,0,0);
+  }while(result==-997);
+  __atomic_store_n(&driver_wdf_cancel_owner1413,0,__ATOMIC_RELEASE);
+ }
+ if(result==-995)return (int32_t)0xc0000120u;
  if(result==-6)return (int32_t)0xc000009du;
  if(result==-121)return (int32_t)0xc00000b5u;
  if(result==-50)return wdf_unsupported1413;
