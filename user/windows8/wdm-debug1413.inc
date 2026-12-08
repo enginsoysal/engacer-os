@@ -46,11 +46,7 @@ static int driver_debug_wide1413(char *out,unsigned capacity,const uint16_t *val
  return (int)bytes;
 }
 
-static int32_t MS driver_debug_print1413(uint32_t component,uint32_t level,const char *format,...){
- (void)component;
- /* Private default filter enables errors, consistent with the NT default mask. */
- uint32_t mask=level<32?1u<<level:level;
- if(!(mask&1))return 0;
+static int32_t driver_debug_vprint1413(const char *format,__builtin_ms_va_list args){
  const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc00000bbu;
  char format_copy[DRIVER_DEBUG_FORMAT1413],output[DRIVER_DEBUG_BYTES1413];
  unsigned end=0;
@@ -63,8 +59,6 @@ static int32_t MS driver_debug_print1413(uint32_t component,uint32_t level,const
  if(end==sizeof(format_copy))return invalid;
  unsigned used=0;
  int32_t status=0;
- __builtin_ms_va_list args;
- __builtin_ms_va_start(args,format);
  for(unsigned i=0;i<end&&used<sizeof(output);++i){
   if(format_copy[i]!='%'){
    DRIVER_DEBUG_APPEND1413(format_copy[i]);
@@ -134,10 +128,30 @@ static int32_t MS driver_debug_print1413(uint32_t component,uint32_t level,const
    DRIVER_DEBUG_APPEND1413(__builtin_va_arg(args,int));
   }else{status=unsupported;break;}
  }
- __builtin_ms_va_end(args);
  if(status)return status;
  if(used&&(int64_t)sys8(W8_SYS_OUTPUT,(uintptr_t)output,used,0,0,0)!=(int64_t)used)
   return (int32_t)0xc0000185u;
  return 0;
 }
+static int32_t MS driver_debug_print1413(uint32_t component,uint32_t level,const char *format,...){
+ (void)component;
+ /* Private default filter enables errors, consistent with the NT default mask. */
+ uint32_t mask=level<32?1u<<level:level;
+ if(!(mask&1))return 0;
+ __builtin_ms_va_list args;
+ __builtin_ms_va_start(args,format);
+ int32_t status=driver_debug_vprint1413(format,args);
+ __builtin_ms_va_end(args);
+ return status;
+}
+
+static int32_t MS driver_debug_print_legacy1413(const char *format,...){
+ /* The legacy channel writes diagnostics into the owning app's output. */
+ __builtin_ms_va_list args;
+ __builtin_ms_va_start(args,format);
+ int32_t status=driver_debug_vprint1413(format,args);
+ __builtin_ms_va_end(args);
+ return status;
+}
+
 #undef DRIVER_DEBUG_APPEND1413

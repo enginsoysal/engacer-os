@@ -1279,6 +1279,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
  if(equal8(name,"PoDirectedDripsSetDeviceFlags"))return (void *)driver_drips_set1413;
  if(equal8(name,"PoDirectedDripsClearDeviceFlags"))return (void *)driver_drips_clear1413;
+ if(equal8(name,"DbgPrint"))return (void *)driver_debug_print_legacy1413;
  if(equal8(name,"DbgPrintEx"))return (void *)driver_debug_print1413;
  if(equal8(name,"RtlGetVersion"))return (void *)driver_version1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
