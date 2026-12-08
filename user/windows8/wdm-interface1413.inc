@@ -168,6 +168,27 @@ static interface_registration1413 *interface_link1413(const wdm1413_unicode_stri
  return 0;
 }
 
+static int32_t MS driver_open_interface_registry1413(const wdm1413_unicode_string *name,
+ unsigned access,uint64_t *result_handle){
+ if(!interface_access1413(result_handle,sizeof(*result_handle),2))return if_invalid1413;
+ *result_handle=0;
+ if(driver_execution_level1413())return if_invalid1413;
+ if(access&0x80000000u)access=(access&~0x80000000u)|0x20019u;
+ if(access&0x40000000u)access=(access&~0x40000000u)|0x20006u;
+ if(!access||(access&~0x2001fu))return (int32_t)0xc0000022u;
+ access=(access&0x1fu)?access&0x2001fu:0x20019u;
+ lock_enter142(&driver_interfaces_lock1413);
+ interface_registration1413 *item=interface_link1413(name);
+ int32_t status=if_missing1413;
+ if(item){
+  w8_registry_result143 opened={0};
+  status=interface_registry_status1413(interface_key1413(item->path,0,access,&opened));
+  if(!status)*result_handle=opened.handle;
+ }
+ lock_leave142(&driver_interfaces_lock1413);
+ return status;
+}
+
 static int32_t MS driver_set_interface_state1413(const wdm1413_unicode_string *name,uint8_t enable){
  if(enable>1||driver_execution_level1413())return if_invalid1413;
  lock_enter142(&driver_interfaces_lock1413);
