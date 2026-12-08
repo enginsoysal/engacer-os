@@ -188,6 +188,8 @@ typedef struct {int64_t offset,length;} file_range1413;
 static int32_t file_dispatch_control1413(const file8 *grant,const file_object143 *object,
                                          const wdm1413_io_stack *stack,wdm1413_irp *irp){
  unsigned code=stack->parameters.device_control.code;
+ unsigned required_access=(code>>14)&3u;
+ if(required_access&~grant->access)return (int32_t)0xc0000022u;
  unsigned output_bytes=stack->parameters.device_control.output_length;
  if(code==FILE_CONTROL_GET_COMPRESSION1413){
   uint16_t compression=0; /* The native extent volume stores uncompressed files. */

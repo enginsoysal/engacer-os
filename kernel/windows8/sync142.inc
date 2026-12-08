@@ -6,6 +6,8 @@
 #define SYNC_OBJECTS142 128u
 #define SYNC_SEPARATOR142 0x5cu
 #define SYNC_TAG142 UINT64_C(0x20000000)
+/* Win32 reserves the bottom two bits for caller-defined handle flags. */
+enum { SYNC_SLOT_SHIFT142=2, SYNC_GENERATION_SHIFT142=8, SYNC_GENERATION_MAX142=0x1fffff };
 #define SYNC_INHERIT1411 0x80000000u
 typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t refs,active,period,creator;uint64_t due;char owner[256];uint16_t name[96];uint64_t mutex_thread;uint32_t mutex_process,mutex_depth,abandoned,padding;} sync_object142;
 _Static_assert(sizeof(sync_object142)==512,"Eight lazy synchronization records per page");
@@ -13,8 +15,8 @@ static uint8_t sync_used142[SYNC_OBJECTS142];static uint64_t sync_pages142[16];s
 static sync_object142*sync_object_at142(unsigned i){return (void*)(uintptr_t)(SYNC_BASE142+(uint64_t)i*512);}
 static unsigned ensure_sync_page142(unsigned i){unsigned page=i/8;if(sync_pages142[page])return 0;uint64_t va=SYNC_BASE142+(uint64_t)page*4096,*pt=(void*)(uintptr_t)kernel_entry_pt();if(pt[(va>>12)&511])return 1;uint64_t physical=page_alloc();if(!physical)return 1;sync_pages142[page]=physical;pt[(va>>12)&511]=physical|3|NX;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");++sync_resident142;group_peak142();return 0;}
 static void free_sync_page142(unsigned i){unsigned page=i/8;for(unsigned n=page*8;n<page*8+8;++n)if(sync_used142[n])return;uint64_t physical=sync_pages142[page];if(!physical)return;uint64_t va=SYNC_BASE142+(uint64_t)page*4096,*pt=(void*)(uintptr_t)kernel_entry_pt();pt[(va>>12)&511]=0;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");sync_pages142[page]=0;--sync_resident142;page_free(physical);}
-static int sync_slot142(uint64_t h){unsigned slot=h&63;if((h&W8_HANDLE_TAG_MASK)!=SYNC_TAG142)return -1;sync_cap142*c=spaces142[active_space142]->sync_handles+slot;return c->live&&c->generation==((h&UINT64_C(0x1fffffff))>>6)&&c->object<SYNC_OBJECTS142&&sync_used142[c->object]?(int)slot:-1;}
-static uint64_t sync_reference142(unsigned object,unsigned access){if(sync_generation142>=0x7fffff)return 0;unsigned slot=0;while(slot<64&&spaces142[active_space142]->sync_handles[slot].live)++slot;if(slot==64)return 0;sync_cap142*c=spaces142[active_space142]->sync_handles+slot;*c=(sync_cap142){1,++sync_generation142,object,access};++sync_object_at142(object)->refs;return SYNC_TAG142|((uint64_t)c->generation<<6)|slot;}
+static int sync_slot142(uint64_t h){unsigned slot=(h>>SYNC_SLOT_SHIFT142)&63;if((h&3)||(h&W8_HANDLE_TAG_MASK)!=SYNC_TAG142)return -1;sync_cap142*c=spaces142[active_space142]->sync_handles+slot;return c->live&&c->generation==((h&UINT64_C(0x1fffffff))>>SYNC_GENERATION_SHIFT142)&&c->object<SYNC_OBJECTS142&&sync_used142[c->object]?(int)slot:-1;}
+static uint64_t sync_reference142(unsigned object,unsigned access){if(sync_generation142>=SYNC_GENERATION_MAX142)return 0;unsigned slot=0;while(slot<64&&spaces142[active_space142]->sync_handles[slot].live)++slot;if(slot==64)return 0;sync_cap142*c=spaces142[active_space142]->sync_handles+slot;*c=(sync_cap142){1,++sync_generation142,object,access};++sync_object_at142(object)->refs;return SYNC_TAG142|((uint64_t)c->generation<<SYNC_GENERATION_SHIFT142)|(slot<<SYNC_SLOT_SHIFT142);}
 static void drop_sync_reference142(sync_cap142*c){unsigned object=c->object;c->live=0;if(!sync_used142[object])return;sync_object142*o=sync_object_at142(object);if(!--o->refs){memset(o,0,sizeof(*o));sync_used142[object]=0;free_sync_page142(object);}}
 static void release_sync_grants142(void){for(unsigned i=0;i<64;++i)if(spaces142[active_space142]->sync_handles[i].live)drop_sync_reference142(spaces142[active_space142]->sync_handles+i);}
 #ifdef ENGINE_M14
