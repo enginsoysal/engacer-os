@@ -1,0 +1,13 @@
+{
+  "build_id": "1ee4d6a3c70b5096c0048275021e364e",
+  "iso_sha256": "10b83c29a2bfad267a0f1e7e48e7ab01d867fffdc0b62d65761d63a2e3f5d0f8",
+  "source_commit": "cb63c2ea8226ba6f3fc8723c33309e53f442806b",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "bef14add4d8a440fc19352f0ee60b437409ca4ce66035f055d1048e96311821f",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=231175949\nEXEC_TIMER_ARMED\nEXEC_TIMER_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "callback_before_input": false,
+  "scope": "Unlimited no-wake timer callback and external keyboard activity"
+}

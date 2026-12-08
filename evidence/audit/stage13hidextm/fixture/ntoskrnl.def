@@ -1,0 +1,8 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+ExAllocateTimer
+ExSetTimer
+ExDeleteTimer
+KeGetCurrentIrql
+IofCompleteRequest
+DbgPrintEx
