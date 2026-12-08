@@ -17,6 +17,5 @@
   "process_fault": null,
   "hid_register_minidriver_resolved": false,
   "hid_device_enumeration_verified": false,
-  "hid_report_io_verified": false,
-  "observation": "Attempted against original HIDUSB runner after PoCallDriver support. Runner halted while waiting for caller completion; no HIDUSB control status or WDM DriverEntry line was observed. This is a timed-out/indeterminate runtime attempt, not a pass and not proof of the IoBuildDeviceIoControlRequest import path."
+  "hid_report_io_verified": false
 }
