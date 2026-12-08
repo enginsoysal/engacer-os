@@ -1,0 +1,11 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+ExAcquireSpinLockExclusive
+ExReleaseSpinLockExclusive
+ExAcquireSpinLockShared
+ExReleaseSpinLockShared
+ExAcquireSpinLockSharedAtDpcLevel
+ExReleaseSpinLockSharedFromDpcLevel
+KeGetCurrentIrql
+IofCompleteRequest
+DbgPrintEx

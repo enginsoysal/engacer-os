@@ -1,0 +1,12 @@
+{
+  "build_id": "09d061935e2d723a9fed958684dbbfd9",
+  "iso_sha256": "88838e84476603d633994681b93b3ea23b5d9eefa01310c5cfd53d0e0ad9a4bb",
+  "source_commit": "fcdc036a3bce9e5deebf48744b5f294911e84fd7",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "0a25eeb5c9e95beb28081f9e3d8ee3ee935a33826e835365a8a02bc0665981d8",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1935941764\nEXEC_LOCK_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Executive spinlock width, nested shared acquisition and IRQL restoration"
+}
