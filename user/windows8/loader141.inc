@@ -2433,14 +2433,16 @@ static void *driver_export_import1413(module141 *owner,const char *dll,const cha
   }
  }
  if(index>=0){
-  if(modules141[index].state!=2||!(driver_export_mapped1413&(UINT32_C(1)<<index))||
-     case8(modules141[index].path,path))return 0;
+  if(modules141[index].state!=2||case8(modules141[index].path,path))return 0;
  }else{
   unsigned error=0;
   index=slot141(load141(path,1,&error));
   if(index<0)return 0;
-  driver_export_mapped1413|=UINT32_C(1)<<index;
  }
+ /* The recursive PE dependency pass can map this app-private provider before
+  * its owner's imports are bound. Record it here so DllInitialize runs before
+  * DriverEntry, regardless of which loader path first mapped the image. */
+ driver_export_mapped1413|=UINT32_C(1)<<index;
  module141 *provider=&modules141[index];
  void *symbol=pe8_symbol_impl142((uintptr_t)provider->base,name,ordinal);
  if(!symbol||!driver_callback1413(provider,(uintptr_t)symbol))return 0;
