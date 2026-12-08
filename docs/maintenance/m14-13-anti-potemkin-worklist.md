@@ -252,7 +252,7 @@ None of those builds constitutes final stage acceptance.
 | Two apps share the device with separate ownership through remove, fault and update | Private-service VirGL repair, removal and reinstall preserved the peer context. Native input, HDA and IPPS fixtures demonstrated separate AppIds and survived removal or reboot in their recorded cases. | Exercise actual update and app fault while the peer continues device work, including original callers where required. Check ownership and private component hashes before and after each operation. |
 | Reset, removal, timeout, failed allocation, cancellation and privilege enforcement | QEMU USB detach/reattach rejected old handles. VirGL, WDM and media fixtures cover selected failure, cancellation and teardown paths. Unsigned boot and tampered payload refusal were verified on enrolled QEMU. | Run the complete fault matrix for the supported device profiles, including native platform-driver protection and fault-time resource recovery. |
 | Concurrent and exclusive resource arbitration | Two independent VirGL contexts and an exclusive HDA stream were observed. IPPS endpoint and owner isolation were tested. | Verify applicable arbitration outcomes with the final candidate and required original callers. |
-| Privileged and global driver contracts | WDM software fixtures exercise buffered and pending requests, completion, cancellation and teardown. Untouched WinUSB and HID class still stop before DriverEntry. Their import and ABI inventories are recorded. | Implement contracts in dependency order and qualify original WinUSB, HID class, USB Audio 2.0 and NVMe behavior against controlled devices. A resolved import or successful DriverEntry alone is insufficient. |
+| Privileged and global driver contracts | WDM software fixtures exercise buffered and pending requests, completion, cancellation and teardown. Original WinUSB now completes QEMU USB transfers through the unmodified Windows DLL and driver. Original HIDCLASS and its dependencies map, and its DriverEntry executes successfully on a later QEMU build. | Qualify original HID device enumeration, report I/O and removal, plus USB Audio 2.0 and NVMe behavior against controlled devices. A resolved import or successful DriverEntry alone is insufficient. |
 | Device profiles and measured cost | Individual development reports contain fault cleanup, retained page, DMA and operation observations on specific profiles. | Measure attributable CPU, RAM, VRAM, DMA, latency, I/O and idle costs for each final profile, including physical hardware. |
 | Exact release and publication | Multiple development ISOs have independent QEMU and VMware installation and disk-boot proof. Owner-enrolled Secure Boot is verified on QEMU. | Build one clean final candidate, rerun the scoped matrix in QEMU, VMware and on declared physical hardware, then publish its hashes, ISO, results, English manuals and website. Factory-trust Secure Boot and the physical Dell remain unverified. |
 
@@ -2110,13 +2110,22 @@ submission. [Cancellation and recovery evidence](../../evidence/audit/stage13get
 
 ### Original HID class loading and remaining I/O work
 
-The AMD64 Microsoft HID class driver still stops before DriverEntry.
-The installed stage13hidkd QEMU run resolved the debugger status import
-and stopped at IoIncrementKeepAliveCount. The debugger status query
-reports that the private driver environment lacks a Windows debugger
-transport. The keep-alive contract concerns the lifetime of an owning
-application with a device file open. The WDF USB idle hold controls a
-device power state and cannot establish the process-lifetime contract.
+The earlier installed stage13hidkd QEMU run stopped before DriverEntry at
+IoIncrementKeepAliveCount. A later installed stage13hidwpp run maps the
+unmodified Microsoft HIDCLASS, WMILIB and HIDPARSE images and executes the
+original HIDCLASS DriverEntry. The runtime instruction trace shows DriverEntry
+returning success. The caller's historical `HIDCLASS_ENTRY_STATUS` label is
+misleading: it records the later `EngacerDriverControlExW` result for an
+arbitrary test IOCTL, which is `STATUS_NOT_SUPPORTED` because this path does
+not create a HID PnP device or an IOCTL queue. It is not a failed DriverEntry
+result and it is not HID report I/O evidence. See the [status correction](../../evidence/audit/stage13hidwpp/hidclass-status-correction.md)
+and [original-driver trace](../../evidence/audit/stage13hidwpp/hidclass-trace.json).
+
+The debugger status query reports that the private driver environment lacks
+a Windows debugger transport. The keep-alive contract concerns the lifetime
+of an owning application with a device file open. The WDF USB idle hold
+controls a device power state and cannot establish the process-lifetime
+contract.
 
 [Original driver load](../../evidence/audit/stage13hidkd/original/hidclass-trace.json)
 · [Debugger query](../../evidence/audit/stage13hidkd/fixture/wdm-debugger-trace.json)
