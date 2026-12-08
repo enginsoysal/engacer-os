@@ -1812,6 +1812,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
 #define IMAGE141_LIMIT (32u*1024*1024)
 #define ARENA141 UINT64_C(0x110000000)
 static module141 modules141[MODULES141];
+static lock142 loader_lock142;
 #ifdef ENGINE_M14
 typedef struct {
  uint64_t section,mapped_base,image_base;
@@ -1862,7 +1863,6 @@ static int32_t MS driver_query_system1413(unsigned type,void *output,uint32_t by
 }
 #endif
 
-static lock142 loader_lock142;
 static unsigned loading141,forwarding141,sequence141,inspect141;
 static int parent141=-1;
 static uint16_t u16(const void*p){uint16_t v;memcpy(&v,p,2);return v;}
