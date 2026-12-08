@@ -1170,7 +1170,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  {
  elf_header header;if(v6_verify(m6_volume(),"/System/Windows/runtime8.elf")||exact8("/System/Windows/runtime8.elf",0,&header,sizeof(header))||memcmp(header.ident,"\177ELF\2\1\1",7)||header.machine!=62||header.type!=2||header.phnum>8||header.phentsize!=56)goto failure;
  unsigned executable=0;for(unsigned i=0;i<header.phnum;++i){elf_segment s;if(exact8("/System/Windows/runtime8.elf",header.phoff+i*56,&s,sizeof(s)))goto failure;if(s.type!=1||!s.memsz)continue;
-  if(s.vaddr<W8_BASE||s.vaddr>=W8_BASE+0x100000||s.memsz>W8_BASE+0x100000-s.vaddr||s.filesz>s.memsz||s.filesz>0x100000||(s.vaddr&4095)||s.flags>6||(s.flags&3)==3)goto failure;
+  if(s.vaddr<W8_BASE||s.vaddr>=W8_RUNTIME_LIMIT||s.memsz>W8_RUNTIME_LIMIT-s.vaddr||s.filesz>s.memsz||(s.vaddr&4095)||s.flags>6||(s.flags&3)==3)goto failure;
   unsigned pages=(unsigned)((s.memsz+4095)/4096);if(map8(s.vaddr,(uint64_t)pages*4096,3))goto failure;
   for(unsigned p=0;p<pages;++p){unsigned n=s.filesz>(uint64_t)p*4096?(unsigned)(s.filesz-(uint64_t)p*4096):0;if(n>4096)n=4096;uint64_t*leaf=pte8(s.vaddr+(uint64_t)p*4096,0);if(n&&exact8("/System/Windows/runtime8.elf",s.offset+(uint64_t)p*4096,(void*)(uintptr_t)(*leaf&UINT64_C(0x000ffffffffff000)),n))goto failure;*leaf=(*leaf&UINT64_C(0x000ffffffffff000))|5|((s.flags&2)?2:0)|((s.flags&1)?0:NX);}
   if((s.flags&1)&&header.entry>=s.vaddr&&header.entry<s.vaddr+s.filesz)executable=1;

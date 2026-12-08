@@ -5,6 +5,8 @@
 #include <engine/wincontext142.h>
 #include <engine/winprocess148.h>
 #define W8_BASE UINT64_C(0x100000000)
+/* Keep the runtime in its own 2 MiB page-table span, below the mailbox. */
+#define W8_RUNTIME_LIMIT (W8_BASE+UINT64_C(0x200000))
 #define W8_UPPER_PD_BASE UINT64_C(0x140000000)
 #ifdef ENGINE_M14
 /* Keep the PE32+ default executable base clear of automatic VM allocations. */
@@ -34,6 +36,7 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
  return base>=low&&base<high&&bytes<=high-base;
 }
 #define W8_MAILBOX UINT64_C(0x100800000)
+_Static_assert(W8_RUNTIME_LIMIT<=W8_MAILBOX,"Windows runtime cannot overlap the mailbox");
 #define W8_ENVIRONMENT143 UINT64_C(0x100900000)
 #define W8_ENVIRONMENT_LIMIT143 16384u
 #define W8_STACK_LOW UINT64_C(0x10a000000)
