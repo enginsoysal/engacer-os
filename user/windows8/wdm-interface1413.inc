@@ -21,6 +21,8 @@ typedef struct {
 } interface_property1413;
 typedef struct {
  uint16_t link[IF1413_LINK_UNITS],path[IF1413_KEY_UNITS];
+ uint8_t class_id[16];
+ unsigned enabled;
  interface_property1413 properties[8];
 } interface_registration1413;
 static interface_registration1413 *driver_interfaces1413;
@@ -131,6 +133,7 @@ static int32_t MS driver_register_interface1413(wdm1413_device_object *pdo,const
    goto done;
   }
   memcpy(slot->link,link,sizeof(link));
+  memcpy(slot->class_id,class_id,sizeof(slot->class_id));
   memcpy(slot->path,path,sizeof(path));
   status=result.disposition==2?0x40000000:0;
  }else status=0x40000000;
@@ -163,6 +166,50 @@ static interface_registration1413 *interface_link1413(const wdm1413_unicode_stri
   if(name->length==2*units&&!memcmp(item->link,(const void *)(uintptr_t)name->buffer,name->length))return item;
  }
  return 0;
+}
+
+static int32_t MS driver_set_interface_state1413(const wdm1413_unicode_string *name,uint8_t enable){
+ if(enable>1||driver_execution_level1413())return if_invalid1413;
+ lock_enter142(&driver_interfaces_lock1413);
+ interface_registration1413 *item=interface_link1413(name);
+ int32_t status=if_missing1413;
+ if(item){
+  w8_usb_interface1413 identity;
+  if(enable&&!interface_identity1413(&identity))status=if_removed1413;
+  else if(item->enabled==enable)status=enable?0x40000000:if_missing1413;
+  else{item->enabled=enable;status=0;}
+ }
+ lock_leave142(&driver_interfaces_lock1413);
+ return status;
+}
+
+static int32_t MS driver_get_interfaces1413(const uint8_t *class_id,const wdm1413_device_object *pdo,
+                                            uint32_t flags,uint16_t **names){
+ if(driver_execution_level1413()||flags>1||!interface_access1413(class_id,16,1)||
+    !interface_access1413(names,sizeof(*names),2)||(pdo&&pdo!=driver_usb_pdo1413))
+  return if_invalid1413;
+ lock_enter142(&driver_interfaces_lock1413);
+ w8_usb_interface1413 identity;
+ uint16_t list[IF1413_SLOTS*IF1413_LINK_UNITS+1];
+ unsigned used=0;
+ if(driver_interfaces1413&&interface_identity1413(&identity)){
+  for(unsigned i=0;i<IF1413_SLOTS;++i){
+   const interface_registration1413 *item=&driver_interfaces1413[i];
+   if(!item->link[0]||(!item->enabled&&!flags)||memcmp(item->class_id,class_id,16))continue;
+   unsigned units=0;
+   while(item->link[units])++units;
+   memcpy(list+used,item->link,(units+1)*sizeof(*list));
+   used+=units+1;
+  }
+ }
+ list[used++]=0;
+ uint16_t *copy=driver_pool_allocate1413(0x40,used*sizeof(*copy),IF1413_STRING_TAG);
+ if(copy){
+  memcpy(copy,list,used*sizeof(*copy));
+  memcpy(names,&copy,sizeof(copy));
+ }
+ lock_leave142(&driver_interfaces_lock1413);
+ return copy?0:if_full1413;
 }
 
 static int32_t interface_durable1413(const uint16_t *path,unsigned create,const wdm1413_property_key *key,

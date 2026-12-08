@@ -1320,6 +1320,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoGetDeviceProperty"))return (void *)driver_get_registry_property1413;
  if(equal8(name,"IoGetDevicePropertyData"))return (void *)driver_get_device_property1413;
  if(equal8(name,"IoSetDevicePropertyData"))return (void *)driver_set_device_property1413;
+ if(equal8(name,"IoSetDeviceInterfaceState"))return (void *)driver_set_interface_state1413;
+ if(equal8(name,"IoGetDeviceInterfaces"))return (void *)driver_get_interfaces1413;
  if(equal8(name,"IoRegisterDeviceInterface"))return (void *)driver_register_interface1413;
  if(equal8(name,"IoGetDeviceInterfacePropertyData"))return (void *)driver_get_interface_property1413;
  if(equal8(name,"IoSetDeviceInterfacePropertyData"))return (void *)driver_set_interface_property1413;
