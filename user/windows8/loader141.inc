@@ -601,6 +601,15 @@ static int32_t MS driver_shim_device_flags1413(const void *device_id,const void 
  return (int32_t)0xc0000225u;
 }
 
+static int32_t MS driver_activity_control1413(unsigned operation,void *activity){
+ unsigned (MS *control)(unsigned,void *)=resolve8("advapi32.dll","EventActivityIdControl",0);
+ if(!control||driver_execution_level1413()>1)return (int32_t)0xc00000bbu;
+ unsigned result=control(operation,activity);
+ if(result==87)return (int32_t)0xc000000du;
+ if(result==8)return (int32_t)0xc000009au;
+ return (int32_t)result;
+}
+
 static uint32_t MS driver_active_console1413(void){
  int64_t session=(int64_t)sys8(W8_SYS_PROCESSES148,0,W8_PROCESS_ACTIVE_CONSOLE1413,0,0,0);
  return session<0?UINT32_MAX:(uint32_t)session;
@@ -1226,6 +1235,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoDeleteDevice"))return (void *)driver_delete_device1413;
  if(equal8(name,"IoAllocateDriverObjectExtension"))return (void *)driver_extension_allocate1413;
  if(equal8(name,"IoGetDriverObjectExtension"))return (void *)driver_extension_get1413;
+ if(equal8(name,"EtwActivityIdControl"))return (void *)driver_activity_control1413;
  if(equal8(name,"EtwRegister"))return (void *)driver_etw_register1413;
  if(equal8(name,"EtwUnregister"))return (void *)driver_etw_unregister1413;
  if(equal8(name,"EtwWriteTransfer"))return (void *)driver_etw_write_transfer1413;
