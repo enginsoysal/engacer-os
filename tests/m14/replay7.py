@@ -38,30 +38,37 @@ class ReplayLoader(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         # Keep the accepted observer intact; adjust its screen-coordinate oracle.
         if module.__name__ == 'original_window_trace4':
             before='title=wide(56,312),class_name=wide(312,440)'
-            assert before in text
+            if not (before in text):
+                raise AssertionError(f'Unexpected replay input for {module.__name__}')
             text=text.replace(before,"menu_height=struct.unpack_from('<I',raw,452)[0],"+before)
         if module.__name__ in ('original_window_trace4','original_menu145_run'):
             before="pointers=struct.unpack('<32Q',ui.memory(g,ui.symbol('ui_windows144',installed=True)[0],256))"
-            assert text.count(before)==1
+            if not (text.count(before)==1):
+                raise AssertionError(f'Unexpected replay input for {module.__name__}')
             text=text.replace(before,"slots=ui.symbol('ui_windows144',installed=True);assert slots[1]==128*8;pointers=struct.unpack('<128Q',ui.memory(g,slots[0],slots[1]))")
         if module.__name__ == 'dialog145_build':
             before='104:template(count=32),105:template(count=31)'
-            assert text.count(before)==1
+            if not (text.count(before)==1):
+                raise AssertionError(f'Unexpected replay input for {module.__name__}')
             text=text.replace(before,'104:template(count=128),105:template(count=127)')
         if module.__name__ == 'dialog145_host':
             for before,after in [('capacity=400','capacity=1600'),('values[1]<=31','values[1]<=127'),('control_quota=31','control_quota=127')]:
-                assert text.count(before)==1
+                if not (text.count(before)==1):
+                    raise AssertionError(f'Unexpected replay input for {module.__name__}')
                 text=text.replace(before,after)
         if module.__name__ == 'original144_run':
             before="node['bounds'][1]+40;scale="
-            assert before in text
+            if not (before in text):
+                raise AssertionError(f'Unexpected replay input for {module.__name__}')
             text=text.replace(before,"node['bounds'][1]+40+node.get('menu_height',0);scale=")
         if module.__name__ == 'vmware4':
             before='assert stage==4'
-            assert text.count(before)==1
+            if not (text.count(before)==1):
+                raise AssertionError(f'Unexpected replay input for {module.__name__}')
             text=text.replace(before,'assert stage==7')
         if module.__name__ == 'controls144_run':
-            assert 'from controls144_build import build' in text
+            if not ('from controls144_build import build' in text):
+                raise AssertionError(f'Unexpected replay input for {module.__name__}')
             text=text.replace('from controls144_build import build','from controls145_build import build')
         observed[source.relative_to(ROOT).as_posix()] = {
             'canonical_sha256': hashlib.sha256(raw).hexdigest(),
@@ -76,11 +83,14 @@ class ReplayLoader(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
 
 def main():
-    assert len(sys.argv) >= 2 and re.fullmatch(r'[a-z][a-z0-9_]*', sys.argv[1])
+    if not (len(sys.argv) >= 2 and re.fullmatch(r'[a-z][a-z0-9_]*', sys.argv[1])):
+        raise AssertionError('Invalid replay invocation, milestone state or media')
     name, arguments = sys.argv[1], sys.argv[2:]
-    assert not (ROOT / 'evidence/M14/7/publication-results.json').exists()
+    if not (not (ROOT / 'evidence/M14/7/publication-results.json').exists()):
+        raise AssertionError('Invalid replay invocation, milestone state or media')
     meta = json.loads((ROOT / 'dist/m14stage7-build-manifest.json').read_text(encoding='utf-8'))
-    assert meta['qualification_scope'] == 'M14-STAGE7-VM-v1'
+    if not (meta['qualification_scope'] == 'M14-STAGE7-VM-v1'):
+        raise AssertionError('Invalid replay invocation, milestone state or media')
     os.environ['ENGACER12_IMAGE'] = 'EngacerOS-M14STAGE7'
     sys.path.insert(0, str(DIRECTORY))
     sys.meta_path.insert(0, ReplayLoader())
