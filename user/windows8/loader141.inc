@@ -2043,161 +2043,183 @@ static unsigned driver_callback1413(const module141 *module,uint64_t address){
         !sys8(W8_SYS_ACCESS,address,1,4,0,0);
 }
 
-int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void *transfer,
-                               uint32_t input_length,uint32_t output_length,uint32_t *written){
+static int32_t driver_dispatch_control1413(module141 *module,wdm1413_driver_object *driver,
+                                           wdm1413_device_object *device,uint32_t code,
+                                           void *buffer,void *transfer,uint32_t input_length,
+                                           uint32_t output_length,uint32_t *written){
+ const int32_t unsupported=(int32_t)0xc0000010u;
+ int32_t status=unsupported;
+ uint64_t dispatch=driver->major_function[14];
+ if(!driver_callback1413(module,dispatch))
+  return wdf_dispatch_control1413(code,buffer,transfer,input_length,output_length,written);
+ if(code&3)return unsupported;
+ wdm1413_io_stack stacks[2]={0};
+ wdm1413_io_stack *stack=&stacks[device->stack_size-1];
+ *stack=(wdm1413_io_stack){.major_function=14,.device_object=(uintptr_t)device,
+   .file_object=(uintptr_t)driver_file1413,
+   .parameters.device_control={.output_length=output_length,.input_length=input_length,.code=code}};
+ wdm1413_irp request={.type=6,.size=sizeof(request),.stack_count=device->stack_size,
+   .current_location=device->stack_size,.system_buffer=(uintptr_t)buffer,
+   .current_stack=(uintptr_t)stack,.requestor_mode=1,
+   .original_file_object=(uintptr_t)driver_file1413};
+ lock_enter142(&driver_request_lock1413);
+ driver_request1413=&request;
+ driver_requestor_pid1413=(unsigned)sys8(W8_SYS_PROCESS_ID,UINT64_MAX,0,0,0,0);
+ driver_completed1413=0;
+ lock_leave142(&driver_request_lock1413);
+ driver_work1413.module=module;
+ driver_work1413.device=device;
+ driver_work1413.owner=tid142();
+ driver_config_boundary1413();
+ int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)dispatch)(device,&request);
+ unsigned pending_ok=driver_work1413.thread&&(stack->control&1);
+ if(result==0x103&&pending_ok){
+  lock_enter142(&driver_request_lock1413);
+  driver_pending_owner1413=tid142();
+  lock_leave142(&driver_request_lock1413);
+ }
+ if(driver_work1413.thread)driver_worker_join1413(driver_work1413.thread);
+ driver_feature_flush1413();
+ if(driver_work1413.error)status=driver_work1413.error;
+ lock_enter142(&driver_cancel_call_lock1413);
+ memset(&driver_work1413,0,sizeof(driver_work1413));
+ lock_enter142(&driver_request_lock1413);
+ driver_request1413=0;
+ driver_requestor_pid1413=0;
+ driver_pending_owner1413=0;
+ unsigned completions=driver_completed1413;
+ lock_leave142(&driver_request_lock1413);
+ lock_leave142(&driver_cancel_call_lock1413);
+ driver_config_boundary1413();
+ unsigned valid_completion=result==0x103?pending_ok:
+    !(stack->control&1)&&result==request.io_status.result.status;
+ if(status==unsupported&&valid_completion&&completions==1){
+  status=request.io_status.result.status;
+  if(status>=0&&status!=0x103){
+   if(request.io_status.information>output_length)status=(int32_t)0xc000003eu;
+   else *written=(uint32_t)request.io_status.information;
+  }else if(status==0x103)status=unsupported;
+ }
+ return status;
+}
+
+typedef struct {
+ uint64_t base;
+ module141 *module;
+ unsigned acquired,initialized,wdm_open;
+ wdm1413_driver_object driver;
+ wdm1413_device_object device,usb_pdo;
+ wdm1413_file_object file;
+ wdm1413_unicode_string registry;
+ WCHAR service_path[192];
+} driver_instance1413;
+
+static int32_t driver_instance_open1413(driver_instance1413 *context,const char *path,
+                                         unsigned device_type,unsigned require_usb){
  const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc0000010u;
- /* FILE_DEVICE_USBEX WinUSB interface, descriptor and bulk controls. */
- unsigned usb_control=code==0x0350c068u||code==0x0350c004u||
-                      code==0x0350401eu||code==0x03508021u;
- if(!dependency_path_owned141(path)||!modules141[0].state||inspect141||
-    (!usb_control&&(!(code&0x80000000u)||(code&3))))return invalid;
- if(usb_control&&(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0)<=0)
-  return (int32_t)0xc0000022u;
  lock_enter142(&loader_lock142);
  if(driver_active1413||terminating142||pe8_module(basename141(path))){
   lock_leave142(&loader_lock142);
   return invalid;
  }
  driver_active1413=driver_image1413=1;
+ context->acquired=1;
  unsigned failure=0;
- uint64_t base=load141(path,1,&failure);
+ context->base=load141(path,1,&failure);
  driver_image1413=0;
  lock_leave142(&loader_lock142);
- int32_t status;
- switch(failure){
- case 2:status=(int32_t)0xc0000034u;break;
- case 5:status=(int32_t)0xc0000022u;break;
- case 127:status=(int32_t)0xc0000139u;break;
- case 193:status=(int32_t)0xc000007bu;break;
- default:status=unsupported;break;
- }
- int64_t usb_session=base?(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0):0;
- if(base&&usb_control&&usb_session<=0)status=(int32_t)0xc0000022u;
- if(base&&(!usb_control||usb_session>0)){
-  module141 *module=modules141+slot141(base);
-  feature_module1413=module;
-  copy8(driver_process_image1413,modules141[0].name,sizeof(driver_process_image1413));
-  driver_config_refresh1413();
-  wdm1413_driver_object driver={.type=4,.size=sizeof(driver),.driver_start=base,.driver_size=module->size};
-  wdm1413_device_object device={.type=3,.size=sizeof(device),.driver_object=(uintptr_t)&driver,
-                               .stack_size=usb_session>0?2:1,.device_type=code>>16};
-  wdm1413_device_object usb_pdo={.type=3,.size=sizeof(usb_pdo),.stack_size=1,
-                                .attached_device=(uintptr_t)&device,.device_type=0x22};
-  driver.device_object=(uintptr_t)&device;
-  lock_enter142(&driver_device_lock1413);
-  driver_device1413=&device;
-  driver_usb_pdo1413=usb_session>0?&usb_pdo:0;
-  driver_usb_session1413=usb_session>0?(uint64_t)usb_session:0;
-  driver_device_refs1413=driver_usb_pdo_refs1413=driver_device_closing1413=0;
-  lock_leave142(&driver_device_lock1413);
-  driver_wmi_open1413(module,&driver);
-  /* The service path is local to this app's driver lifetime. It is an
-   * identity here; no host or shared registry handle leaves the loader. */
-  static const WCHAR service_prefix[]=u"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\";
-  WCHAR service_path[192];
-  unsigned prefix=sizeof(service_prefix)/sizeof(*service_prefix)-1;
-  memcpy(service_path,service_prefix,prefix*sizeof(*service_path));
-  int units=utf8_to16(module->name,service_path+prefix,sizeof(service_path)/sizeof(*service_path)-prefix);
-  unsigned name_bytes=len8(module->name);
-  if(units>4&&name_bytes>4&&!case8(module->name+name_bytes-4,".sys"))units-=4;
-  wdm1413_unicode_string registry={0};
-  if(units>0){
-   service_path[prefix+(unsigned)units]=0;
-   driver_string_init1413(&registry,service_path);
+ if(!context->base){
+  switch(failure){
+  case 2:return (int32_t)0xc0000034u;
+  case 5:return (int32_t)0xc0000022u;
+  case 127:return (int32_t)0xc0000139u;
+  case 193:return (int32_t)0xc000007bu;
+  default:return unsupported;
   }
-  wdf1413.driver=&driver;
-  wdf1413.registry=&registry;
-  uint64_t entry=base+module->entry;
-  if(module->entry&&driver_callback1413(module,entry)){
-   int32_t initialized=((int32_t(MS*)(wdm1413_driver_object *,wdm1413_unicode_string *))(uintptr_t)entry)(&driver,&registry);
-   driver_feature_flush1413();
-   if(initialized<0)status=initialized;
-   else{
-    int32_t added=wdf_add_device1413();
-    wdm1413_file_object file={.type=5,.size=sizeof(file),.device_object=(uintptr_t)&device};
-    unsigned wdm_open=0;
-    if(added>=0&&driver.major_function[14]&&!wdf1413.file_config.size){
-     driver_file1413=&file;
-     added=driver_file_dispatch1413(module,&driver,&device,&file,0);
-     wdm_open=added>=0;
-     if(!wdm_open)driver_file1413=0;
-    }else if(added>=0)added=wdf_file_open1413();
-    if(added<0)status=added;
-    uint64_t dispatch=driver.major_function[14];
-    if(added>=0&&(code&3)&&driver_callback1413(module,dispatch))status=unsupported;
-    else if(added>=0&&driver_callback1413(module,dispatch)){
-     wdm1413_io_stack stacks[2]={0};
-     wdm1413_io_stack *stack=&stacks[device.stack_size-1];
-     *stack=(wdm1413_io_stack){.major_function=14,.device_object=(uintptr_t)&device,
-       .file_object=(uintptr_t)driver_file1413,
-       .parameters.device_control={.output_length=output_length,.input_length=input_length,.code=code}};
-     wdm1413_irp request={.type=6,.size=sizeof(request),.stack_count=device.stack_size,
-       .current_location=device.stack_size,.system_buffer=(uintptr_t)buffer,
-       .current_stack=(uintptr_t)stack,.requestor_mode=1,
-       .original_file_object=(uintptr_t)driver_file1413};
-     lock_enter142(&driver_request_lock1413);
-     driver_request1413=&request;
-     driver_requestor_pid1413=(unsigned)sys8(W8_SYS_PROCESS_ID,UINT64_MAX,0,0,0,0);
-     driver_completed1413=0;
-     lock_leave142(&driver_request_lock1413);
-     driver_work1413.module=module;
-     driver_work1413.device=&device;
-     driver_work1413.owner=tid142();
-     driver_config_boundary1413();
-     int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)dispatch)(&device,&request);
-     unsigned pending_ok=driver_work1413.thread&&(stack->control&1);
-     if(result==0x103&&pending_ok){
-      lock_enter142(&driver_request_lock1413);
-      driver_pending_owner1413=tid142();
-      lock_leave142(&driver_request_lock1413);
-     }
-     if(driver_work1413.thread)driver_worker_join1413(driver_work1413.thread);
-     driver_feature_flush1413();
-     if(driver_work1413.error)status=driver_work1413.error;
-     lock_enter142(&driver_cancel_call_lock1413);
-     memset(&driver_work1413,0,sizeof(driver_work1413));
-     lock_enter142(&driver_request_lock1413);
-     driver_request1413=0;
-     driver_requestor_pid1413=0;
-     driver_pending_owner1413=0;
-     unsigned completions=driver_completed1413;
-     lock_leave142(&driver_request_lock1413);
-     lock_leave142(&driver_cancel_call_lock1413);
-     driver_config_boundary1413();
-     unsigned valid_completion=result==0x103?pending_ok:
-        !(stack->control&1)&&result==request.io_status.result.status;
-     if(status==unsupported&&valid_completion&&completions==1){
-      status=request.io_status.result.status;
-      if(status>=0&&status!=0x103){
-       if(request.io_status.information>output_length)status=(int32_t)0xc000003eu;
-       else *written=(uint32_t)request.io_status.information;
-      }else if(status==0x103)status=unsupported;
-     }
-    }else if(added>=0){
-     status=wdf_dispatch_control1413(code,buffer,transfer,input_length,output_length,written);
-    }
-    driver_refresh_relations1413();
-    if(wdm_open){
-     int32_t cleanup=driver_file_dispatch1413(module,&driver,&device,&file,18);
-     int32_t close=driver_file_dispatch1413(module,&driver,&device,&file,2);
-     driver_file1413=0;
-     if(status>=0&&(cleanup<0||close<0)){
-      status=cleanup<0?cleanup:close;
-      *written=0;
-     }
-    }
-    wdf_file_close1413();
-    driver_refresh_relations1413();
-    lock_enter142(&driver_device_lock1413);
-    driver_device_closing1413=1;
-    unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
-    lock_leave142(&driver_device_lock1413);
-    if(retained)fail8("Private WDM device still referenced before unload.");
-    driver_dpc_stop1413();
-    wdf_unload1413();
-    if(driver_callback1413(module,driver.driver_unload))
-     ((void(MS*)(wdm1413_driver_object *))(uintptr_t)driver.driver_unload)(&driver);
+ }
+ int64_t usb_session=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0);
+ if(require_usb&&usb_session<=0)return (int32_t)0xc0000022u;
+ wdm1413_driver_object *driver=&context->driver;
+ wdm1413_device_object *device=&context->device;
+ module141 *module=modules141+slot141(context->base);
+ context->module=module;
+ feature_module1413=module;
+ copy8(driver_process_image1413,modules141[0].name,sizeof(driver_process_image1413));
+ driver_config_refresh1413();
+ *driver=(wdm1413_driver_object){.type=4,.size=sizeof(*driver),.driver_start=context->base,.driver_size=module->size};
+ *device=(wdm1413_device_object){.type=3,.size=sizeof(*device),.driver_object=(uintptr_t)driver,
+                              .stack_size=usb_session>0?2:1,.device_type=device_type};
+ context->usb_pdo=(wdm1413_device_object){.type=3,.size=sizeof(context->usb_pdo),.stack_size=1,
+                               .attached_device=(uintptr_t)device,.device_type=0x22};
+ driver->device_object=(uintptr_t)device;
+ lock_enter142(&driver_device_lock1413);
+ driver_device1413=device;
+ driver_usb_pdo1413=usb_session>0?&context->usb_pdo:0;
+ driver_usb_session1413=usb_session>0?(uint64_t)usb_session:0;
+ driver_device_refs1413=driver_usb_pdo_refs1413=driver_device_closing1413=0;
+ lock_leave142(&driver_device_lock1413);
+ driver_wmi_open1413(module,driver);
+ /* The service path is local to this app's driver lifetime. It is an
+  * identity here; no host or shared registry handle leaves the loader. */
+ static const WCHAR service_prefix[]=u"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\";
+
+ unsigned prefix=sizeof(service_prefix)/sizeof(*service_prefix)-1;
+ memcpy(context->service_path,service_prefix,prefix*sizeof(*context->service_path));
+ int units=utf8_to16(module->name,context->service_path+prefix,sizeof(context->service_path)/sizeof(*context->service_path)-prefix);
+ unsigned name_bytes=len8(module->name);
+ if(units>4&&name_bytes>4&&!case8(module->name+name_bytes-4,".sys"))units-=4;
+
+ if(units>0){
+  context->service_path[prefix+(unsigned)units]=0;
+  driver_string_init1413(&context->registry,context->service_path);
+ }
+ wdf1413.driver=driver;
+ wdf1413.registry=&context->registry;
+ uint64_t entry=context->base+module->entry;
+ if(!module->entry||!driver_callback1413(module,entry))return unsupported;
+ int32_t initialized=((int32_t(MS*)(wdm1413_driver_object *,wdm1413_unicode_string *))(uintptr_t)entry)
+    (driver,&context->registry);
+ driver_feature_flush1413();
+ if(initialized<0)return initialized;
+ context->initialized=1;
+ int32_t added=wdf_add_device1413();
+ if(added<0)return added;
+ if(!driver->major_function[14]||wdf1413.file_config.size)return wdf_file_open1413();
+ context->file=(wdm1413_file_object){.type=5,.size=sizeof(context->file),.device_object=(uintptr_t)device};
+ driver_file1413=&context->file;
+ added=driver_file_dispatch1413(module,driver,device,&context->file,0);
+ context->wdm_open=added>=0;
+ if(!context->wdm_open)driver_file1413=0;
+ return added;
+}
+
+static int32_t driver_instance_close1413(driver_instance1413 *context){
+ if(!context->acquired)return 0;
+ context->acquired=0;
+ int32_t status=0;
+ module141 *module=context->module;
+ wdm1413_driver_object *driver=&context->driver;
+ wdm1413_device_object *device=&context->device;
+ if(module){
+  if(context->initialized){
+   driver_refresh_relations1413();
+   if(context->wdm_open){
+    int32_t cleanup=driver_file_dispatch1413(module,driver,device,&context->file,18);
+    int32_t close=driver_file_dispatch1413(module,driver,device,&context->file,2);
+    driver_file1413=0;
+    status=cleanup<0?cleanup:close;
    }
+   wdf_file_close1413();
+   driver_refresh_relations1413();
+   lock_enter142(&driver_device_lock1413);
+   driver_device_closing1413=1;
+   unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
+   lock_leave142(&driver_device_lock1413);
+   if(retained)fail8("Private WDM device still referenced before unload.");
+   driver_dpc_stop1413();
+   wdf_unload1413();
+   if(driver_callback1413(module,driver->driver_unload))
+    ((void(MS*)(wdm1413_driver_object *))(uintptr_t)driver->driver_unload)(driver);
   }
   driver_dpc_stop1413();
   lock_enter142(&driver_device_lock1413);
@@ -2231,9 +2253,29 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
  driver_bus_refresh1413=driver_bus_children1413=0;
  memset(driver_extensions1413,0,sizeof(driver_extensions1413));
  driver_pool_close1413();
- if(base)pe8_release_impl142(base);
+ if(context->base)pe8_release_impl142(context->base);
  driver_active1413=0;
  lock_leave142(&loader_lock142);
+ return status;
+}
+
+int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void *transfer,
+                               uint32_t input_length,uint32_t output_length,uint32_t *written){
+ const int32_t invalid=(int32_t)0xc000000du;
+ /* FILE_DEVICE_USBEX WinUSB interface, descriptor and bulk controls. */
+ unsigned usb_control=code==0x0350c068u||code==0x0350c004u||
+                      code==0x0350401eu||code==0x03508021u;
+ if(!dependency_path_owned141(path)||!modules141[0].state||inspect141||
+    (!usb_control&&(!(code&0x80000000u)||(code&3))))return invalid;
+ if(usb_control&&(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0)<=0)
+  return (int32_t)0xc0000022u;
+ driver_instance1413 context={0};
+ int32_t status=driver_instance_open1413(&context,path,code>>16,usb_control);
+ if(status>=0)
+  status=driver_dispatch_control1413(context.module,&context.driver,&context.device,code,buffer,transfer,
+                                     input_length,output_length,written);
+ int32_t closed=driver_instance_close1413(&context);
+ if(status>=0&&closed<0){*written=0;return closed;}
  return status;
 }
 #endif
