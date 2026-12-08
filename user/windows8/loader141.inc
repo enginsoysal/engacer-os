@@ -1635,6 +1635,8 @@ static int32_t MS driver_run_once1413(uint64_t *once,driver_once_callback1413 ca
  return initialized?0:(int32_t)0xc0000001u;
 }
 
+#include "wdm-ex-timer1413.inc"
+
 /* Vista and later do not use this call to advance the power IRP queue. */
 static void MS driver_start_next_power_irp1413(wdm1413_irp *request){
  (void)request;
@@ -1758,6 +1760,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlFreeAnsiString"))return (void *)driver_string_free1413;
  if(equal8(name,"ZwQuerySystemInformation"))return (void *)driver_query_system1413;
  if(equal8(name,"KeQueryTimeIncrement"))return (void *)driver_query_time_increment1413;
+ if(equal8(name,"ExAllocateTimer"))return (void *)executive_timer_allocate1413;
+ if(equal8(name,"ExSetTimer"))return (void *)executive_timer_set1413;
+ if(equal8(name,"ExDeleteTimer"))return (void *)executive_timer_delete1413;
  if(equal8(name,"DbgkWerCaptureLiveKernelDump"))return (void *)driver_live_dump_unavailable1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlQueryFeatureConfigurationChangeStamp"))return (void *)driver_config_stamp_query1413;
@@ -2692,6 +2697,7 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
    if(driver_callback1413(module,driver->driver_unload))
     ((void(MS*)(wdm1413_driver_object *))(uintptr_t)driver->driver_unload)(driver);
   }
+  executive_timer_stop_all1413();
   driver_dpc_stop1413();
   lock_enter142(&driver_device_lock1413);
   unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
