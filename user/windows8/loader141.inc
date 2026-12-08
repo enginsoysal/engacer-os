@@ -19,6 +19,7 @@ static lock142 driver_device_lock1413;
 static wdm1413_device_object *driver_device1413,*driver_usb_pdo1413;
 static wdm1413_device_object *driver_children1413[8];
 static unsigned driver_child_refs1413[8];
+static wdm1413_device_object *driver_child_lower1413[8];
 static unsigned driver_device_refs1413,driver_usb_pdo_refs1413,driver_device_closing1413;
 static uint64_t driver_usb_session1413;
 static unsigned driver_callback1413(const module141 *module,uint64_t address);
@@ -784,28 +785,6 @@ static uint32_t MS driver_random_ex1413(uint32_t *seed){
  return next;
 }
 
-static wdm1413_device_object *MS driver_get_attached_device1413(wdm1413_device_object *object){
- lock_enter142(&driver_device_lock1413);
- unsigned admitted=object&&(object==driver_device1413||object==driver_usb_pdo1413)&&!driver_device_closing1413&&
-                   driver_device_refs1413<UINT32_MAX;
- wdm1413_device_object *top=driver_device1413;
- if(admitted)++driver_device_refs1413;
- lock_leave142(&driver_device_lock1413);
- if(!admitted)fail8("Invalid private WDM device reference.");
- return top;
-}
-
-static wdm1413_device_object *MS driver_get_lower_device1413(wdm1413_device_object *object){
- lock_enter142(&driver_device_lock1413);
- unsigned admitted=object&&(object==driver_device1413||object==driver_usb_pdo1413)&&!driver_device_closing1413;
- wdm1413_device_object *lower=admitted&&object==driver_device1413?driver_usb_pdo1413:0;
- if(lower&&driver_usb_pdo_refs1413==UINT32_MAX)admitted=0;
- if(lower&&admitted)++driver_usb_pdo_refs1413;
- lock_leave142(&driver_device_lock1413);
- if(!admitted)fail8("Invalid private WDM device stack query.");
- return lower;
-}
-
 /* The caller holds driver_device_lock1413. Only this driver's live devices are admitted. */
 static unsigned *driver_object_refs1413(const void *object){
  if(!object)return 0;
@@ -814,6 +793,87 @@ static unsigned *driver_object_refs1413(const void *object){
  for(unsigned i=0;i<8;i++)
   if(object==driver_children1413[i])return &driver_child_refs1413[i];
  return 0;
+}
+
+static unsigned driver_child_slot1413(const wdm1413_device_object *device){
+ if(device)for(unsigned i=0;i<8;i++)if(device==driver_children1413[i])return i;
+ return 8;
+}
+
+static wdm1413_device_object *driver_stack_upper1413(const wdm1413_device_object *target){
+ if(target&&target==driver_usb_pdo1413)return driver_device1413;
+ for(unsigned i=0;i<8;i++)
+  if(target&&driver_child_lower1413[i]==target)return driver_children1413[i];
+ return 0;
+}
+
+static wdm1413_device_object *driver_stack_top1413(wdm1413_device_object *object){
+ if(!driver_object_refs1413(object))return 0;
+ for(unsigned i=0;i<=9;i++){
+  wdm1413_device_object *upper=driver_stack_upper1413(object);
+  if(!upper)return object;
+  object=upper;
+ }
+ return 0;
+}
+
+static wdm1413_device_object *MS driver_get_attached_device1413(wdm1413_device_object *object){
+ lock_enter142(&driver_device_lock1413);
+ wdm1413_device_object *top=driver_stack_top1413(object);
+ unsigned *refs=driver_object_refs1413(top);
+ unsigned admitted=refs&&*refs<UINT32_MAX&&!driver_device_closing1413;
+ if(admitted)++*refs;
+ lock_leave142(&driver_device_lock1413);
+ if(!admitted)fail8("Invalid private WDM device reference.");
+ return top;
+}
+
+static wdm1413_device_object *MS driver_get_lower_device1413(wdm1413_device_object *object){
+ lock_enter142(&driver_device_lock1413);
+ unsigned slot=driver_child_slot1413(object);
+ wdm1413_device_object *lower=slot<8?driver_child_lower1413[slot]:
+                              object==driver_device1413?driver_usb_pdo1413:0;
+ unsigned *refs=driver_object_refs1413(lower);
+ unsigned admitted=driver_object_refs1413(object)&&(!refs||*refs<UINT32_MAX)&&!driver_device_closing1413;
+ if(admitted&&refs)++*refs;
+ lock_leave142(&driver_device_lock1413);
+ if(!admitted)fail8("Invalid private WDM device stack query.");
+ return lower;
+}
+
+static wdm1413_device_object *MS driver_attach_device1413(wdm1413_device_object *source,
+                                                         wdm1413_device_object *target){
+ if(driver_execution_level1413()>1)return 0;
+ lock_enter142(&driver_device_lock1413);
+ unsigned slot=driver_child_slot1413(source);
+ wdm1413_device_object *top=driver_stack_top1413(target);
+ if(slot==8||!top||source==top||driver_child_lower1413[slot]||
+    driver_stack_upper1413(source)||driver_device_closing1413||
+    top->stack_size<1||top->stack_size>=10)top=0;
+ if(top){
+  driver_child_lower1413[slot]=top;
+  top->attached_device=(uintptr_t)source;
+  source->stack_size=top->stack_size+1;
+  source->alignment_requirement=top->alignment_requirement;
+ }
+ lock_leave142(&driver_device_lock1413);
+ return top;
+}
+
+static void MS driver_detach_device1413(wdm1413_device_object *lower){
+ if(driver_execution_level1413())fail8("Invalid private WDM device detachment level.");
+ lock_enter142(&driver_device_lock1413);
+ wdm1413_device_object *source=driver_stack_upper1413(lower);
+ unsigned slot=driver_child_slot1413(source);
+ unsigned admitted=slot<8&&!driver_stack_upper1413(source);
+ if(admitted){
+  driver_child_lower1413[slot]=0;
+  lower->attached_device=0;
+  source->stack_size=1;
+  source->alignment_requirement=0;
+ }
+ lock_leave142(&driver_device_lock1413);
+ if(!admitted)fail8("Invalid private WDM device detachment.");
 }
 
 static intptr_t MS driver_reference_device1413(const void *object){
@@ -1156,7 +1216,8 @@ static void MS driver_delete_device1413(wdm1413_device_object *device){
  lock_enter142(&driver_device_lock1413);
  unsigned slot=0;
  while(slot<8&&driver_children1413[slot]!=device)++slot;
- if(!device||slot==8||device->attached_device||device->reference_count||driver_child_refs1413[slot]||!wdf1413.driver)
+ if(!device||slot==8||driver_stack_upper1413(device)||driver_child_lower1413[slot]||
+    device->reference_count||driver_child_refs1413[slot]||!wdf1413.driver)
   fail8("Invalid private WDM device deletion.");
  uintptr_t *link=&wdf1413.driver->device_object;
  for(unsigned i=0;*link!=(uintptr_t)device;i++){
@@ -1316,6 +1377,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"_wcsnicmp"))return (void *)driver_wcsnicmp1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
+ if(equal8(name,"IoAttachDeviceToDeviceStack"))return (void *)driver_attach_device1413;
+ if(equal8(name,"IoDetachDevice"))return (void *)driver_detach_device1413;
  if(equal8(name,"IoGetAttachedDeviceReference"))return (void *)driver_get_attached_device1413;
  if(equal8(name,"IoGetDeviceProperty"))return (void *)driver_get_registry_property1413;
  if(equal8(name,"IoGetDevicePropertyData"))return (void *)driver_get_device_property1413;
@@ -2138,7 +2201,7 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
   driver_dpc_stop1413();
   lock_enter142(&driver_device_lock1413);
   unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
-  for(unsigned i=0;i<8;i++)retained|=driver_child_refs1413[i]!=0;
+  for(unsigned i=0;i<8;i++)retained|=driver_child_refs1413[i]!=0||driver_child_lower1413[i]!=0;
   driver_device1413=driver_usb_pdo1413=0;
   driver_usb_session1413=0;
   lock_leave142(&driver_device_lock1413);
