@@ -2500,6 +2500,7 @@ static const api8 api8_table[]={
  API8(vDbgPrintExWithPrefix,30),
  API8(RtlVirtualUnwind,30),API8(RtlLookupFunctionEntry,30),API8(RtlVirtualUnwind,1),API8(RtlLookupFunctionEntry,1),
  API8(VerSetConditionMask,30),
+ API8(CreateEventA,1),
  API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),API8(NtQueryInformationFile,30),
  API8(RtlInstallFunctionTableCallback,30),API8(RtlDeleteFunctionTable,30),
  API8(RtlCaptureContext,30),API8(RtlCaptureContext,1),

@@ -31,6 +31,20 @@ static HANDLE MS f_CreateEventW(const void *security,int manual,int initial,cons
 #endif
  return sync_create_with_inheritance1411(1,initial!=0,1,manual!=0,name,0,0,inherit,0);
 }
+#ifdef ENGINE_M14
+static HANDLE MS f_CreateEventA(const void *security,int manual,int initial,const char *name){
+ if(!name)return f_CreateEventW(security,manual,initial,0);
+ WCHAR wide[96];
+ unsigned bytes=0;
+ while(bytes<sizeof(wide)/sizeof(*wide)){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+bytes),1,1,0,0)){last8(998);return 0;}
+  if(!name[bytes++])break;
+ }
+ if(name[bytes-1]){last8(206);return 0;}
+ if(!f_MultiByteToWideChar(0,0,name,(int)bytes,wide,sizeof(wide)/sizeof(*wide)))return 0;
+ return f_CreateEventW(security,manual,initial,wide);
+}
+#endif
 static HANDLE MS f_CreateSemaphoreW(void*security,int initial,int maximum,const WCHAR*name){if(security){last8(50);return 0;}if(initial<0||maximum<=0||initial>maximum){last8(87);return 0;}return sync_create_api142(2,initial,maximum,0,name,0,0);}
 #ifdef ENGINE_M14
 static HANDLE MS f_CreateSemaphoreExW(void *security,int initial,int maximum,
