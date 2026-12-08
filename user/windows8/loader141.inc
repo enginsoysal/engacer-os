@@ -1680,6 +1680,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
  if(equal8(name,"ZwOpenKey"))return (void *)wdm_registry_open1413;
+ if(equal8(name,"IoOpenDeviceRegistryKey"))return (void *)wdm_registry_open_device1413;
  if(equal8(name,"ZwQueryValueKey"))return (void *)wdm_registry_query1413;
  if(equal8(name,"RtlQueryRegistryValues")||equal8(name,"RtlQueryRegistryValuesEx"))
   return (void *)wdm_registry_query_table1413;

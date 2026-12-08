@@ -15,6 +15,42 @@ static unsigned wdm_registry_slot1413(uint64_t handle){
  return 8;
 }
 
+/* The caller holds the WDM registry lock. */
+static int32_t wdm_registry_capability1413(unsigned operation,uint64_t root,const WCHAR *path,
+ unsigned access,uint64_t *result){
+ unsigned slot=8;
+ for(unsigned i=0;i<8;i++)if(!wdm_registry_handles1413[i]){slot=i;break;}
+ if(slot==8)return (int32_t)0xc000009au;
+ w8_registry_request143 request={.root=root,.name=(uintptr_t)path,.access=access};
+ w8_registry_result143 opened={0};
+ int32_t status=wdf_registry_status1413(driver_config_registry1413(operation,&request,&opened));
+ if(!status)*result=wdm_registry_handles1413[slot]=opened.handle;
+ return status;
+}
+
+static int32_t MS wdm_registry_open_device1413(wdm1413_device_object *device,
+ unsigned type,unsigned access,uint64_t *result){
+ if(driver_execution_level1413()||!interface_access1413(result,sizeof(*result),2))return wdf_invalid1413;
+ *result=0;
+ if(type!=1)return wdf_unsupported1413;
+ if(access&0x80000000u)access=(access&~0x80000000u)|0x20019u;
+ if(access&0x40000000u)access=(access&~0x40000000u)|0x20006u;
+ if(!access||(access&~0x1f001fu))return (int32_t)0xc0000022u;
+ access=(access&0x1fu)?access&0x2001fu:0x20019u;
+ lock_enter142(&driver_device_lock1413);
+ uint64_t session=device&&device==driver_usb_pdo1413&&!driver_device_closing1413?
+                  driver_usb_session1413:0;
+ lock_leave142(&driver_device_lock1413);
+ if(!session)return (int32_t)0xc000009du;
+ WCHAR path[600];
+ int32_t status=driver_registry_device_path1413(session,path);
+ if(status)return status;
+ lock_enter142(&wdm_registry_lock1413);
+ status=wdm_registry_capability1413(2,0x80000001u,path,access,result);
+ lock_leave142(&wdm_registry_lock1413);
+ return status;
+}
+
 static int32_t MS wdm_registry_open1413(uint64_t *result,unsigned access,const wdm1413_object_attributes *attributes){
  if(driver_execution_level1413()||!interface_access1413(result,sizeof(*result),2))return wdf_invalid1413;
  *result=0;
@@ -44,16 +80,8 @@ static int32_t MS wdm_registry_open1413(uint64_t *result,unsigned access,const w
   path=local;
  }else if(name[0]=='\\')return wdf_invalid1413;
  lock_enter142(&wdm_registry_lock1413);
- unsigned slot=0;
- while(slot<8&&wdm_registry_handles1413[slot])++slot;
- int32_t status=(int32_t)0xc000009au;
- if(parent&&wdm_registry_slot1413(parent)==8)status=(int32_t)0xc0000008u;
- else if(slot<8){
-  w8_registry_request143 request={.root=parent?parent:0x80000001u,.name=(uintptr_t)path,.access=access};
-  w8_registry_result143 opened={0};
-  status=wdf_registry_status1413(driver_config_registry1413(1,&request,&opened));
-  if(!status)*result=wdm_registry_handles1413[slot]=opened.handle;
- }
+ int32_t status=parent&&wdm_registry_slot1413(parent)==8?(int32_t)0xc0000008u:
+                wdm_registry_capability1413(1,parent?parent:0x80000001u,path,access,result);
  lock_leave142(&wdm_registry_lock1413);
  return status;
 }

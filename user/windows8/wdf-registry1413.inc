@@ -41,6 +41,16 @@ static void wdf_registry_usb_path1413(WCHAR *path,const w8_usb_interface1413 *id
  *out=0;
 }
 
+static int32_t driver_registry_device_path1413(uint64_t session,WCHAR *path){
+ w8_usb_interface1413 identity;
+ if(!session||(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_QUERY1413,
+                           session,(uintptr_t)&identity,sizeof(identity),0))
+  return (int32_t)0xc000009du;
+ if(identity.serial_units>W8_USB_SERIAL_MAX1413)return wdf_invalid1413;
+ wdf_registry_usb_path1413(path,&identity);
+ return 0;
+}
+
 static unsigned wdf_registry_read_access1413(unsigned access){
  if(access&0x80000000u)access=(access&~0x80000000u)|0x20019u;
  if(!access||(access&~0x1f0019u))return 0;
@@ -70,14 +80,9 @@ static int32_t wdf_registry_open_device1413(unsigned key_type,unsigned access,
  if(key_type!=1||attributes)return wdf_unsupported1413;
  access=wdf_registry_read_access1413(access);
  if(!access)return (int32_t)0xc0000022u;
- w8_usb_interface1413 identity;
- if(!driver_usb_session1413||
-    (int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_QUERY1413,
-                  driver_usb_session1413,(uintptr_t)&identity,sizeof(identity),0))
-  return (int32_t)0xc000009du;
- if(identity.serial_units>W8_USB_SERIAL_MAX1413)return wdf_invalid1413;
  WCHAR path[600];
- wdf_registry_usb_path1413(path,&identity);
+ int32_t status=driver_registry_device_path1413(driver_usb_session1413,path);
+ if(status)return status;
  /* Enumeration provisions a persistent, initially empty private key. */
  return wdf_registry_open_capability1413(2,0x80000001u,path,access,result);
 }
