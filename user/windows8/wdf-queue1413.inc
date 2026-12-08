@@ -67,6 +67,23 @@ static wdf_object1413 *wdf_live_queue1413(uint64_t handle){
  return queue&&queue->kind==WDF_OBJECT_QUEUE1413&&!queue->closing?queue:0;
 }
 
+static unsigned MS wdf_queue_state1413(wdf1413_globals *globals,uint64_t handle,
+                                          unsigned *queued,unsigned *delivered){
+ if(!wdf_object_scope1413(globals))return 0;
+ wdf_object1413 *queue=wdf_live_queue1413(handle);
+ if(!queue||(queued&&!interface_access1413(queued,sizeof(*queued),2))||
+    (delivered&&!interface_access1413(delivered,sizeof(*delivered),2)))return 0;
+ const wdf1413_control *control=wdf_control1413;
+ unsigned pending=control&&!control->completions&&control->next==handle;
+ unsigned active=control&&!control->completions&&!control->next&&control->queue==handle;
+ if(queued)*queued=pending;
+ if(delivered)*delivered=active;
+ enum {accept=1,dispatch=2,empty=4,no_driver_requests=8,pnp_held=16};
+ return (queue->queue.purged?0:accept)|(queue->queue.purged||queue->queue.stopped?0:dispatch)|
+        (pending?0:empty)|(active?0:no_driver_requests)|
+        (queue->queue.power_managed&&!wdf1413.in_d0?pnp_held:0);
+}
+
 static void MS wdf_queue_start1413(wdf1413_globals *globals,uint64_t handle){
  if(!wdf_object_scope1413(globals))return;
  wdf_object1413 *queue=wdf_live_queue1413(handle);

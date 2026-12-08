@@ -284,6 +284,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [139]=(void *)wdf_file_device1413,
  [140]=(void *)wdf_file_wdm_object1413,
  [152]=(void *)wdf_queue_create1413,
+ [153]=(void *)wdf_queue_state1413,
  [154]=(void *)wdf_queue_start1413,
  [155]=(void *)wdf_queue_stop1413,
  [157]=(void *)wdf_queue_device1413,
