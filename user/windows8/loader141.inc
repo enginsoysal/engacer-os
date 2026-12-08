@@ -610,6 +610,11 @@ static int32_t MS driver_activity_control1413(unsigned operation,void *activity)
  return (int32_t)result;
 }
 
+static uint8_t MS driver_debugger_not_present1413(void){
+ /* The private WDM runtime has no Windows kernel debugger transport. */
+ return 1;
+}
+
 static uint32_t MS driver_active_console1413(void){
  int64_t session=(int64_t)sys8(W8_SYS_PROCESSES148,0,W8_PROCESS_ACTIVE_CONSOLE1413,0,0,0);
  return session<0?UINT32_MAX:(uint32_t)session;
@@ -1223,6 +1228,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"PsGetProcessId"))return (void *)driver_process_pid1413;
  if(equal8(name,"_vsnwprintf"))return resolve8("msvcrt.dll",name,0);
  if(equal8(name,"KseQueryDeviceFlags"))return (void *)driver_shim_device_flags1413;
+ if(equal8(name,"KdRefreshDebuggerNotPresent"))return (void *)driver_debugger_not_present1413;
  if(equal8(name,"RtlGetActiveConsoleId"))return (void *)driver_active_console1413;
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
