@@ -1,0 +1,9 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+IoOpenDeviceRegistryKey
+IoGetLowerDeviceObject
+ObfDereferenceObject
+IofCompleteRequest
+ZwQueryValueKey
+ZwSetValueKey
+ZwClose
