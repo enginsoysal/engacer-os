@@ -1,0 +1,19 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+ExQueueWorkItem
+ExAcquirePushLockExclusiveEx
+ExReleasePushLockExclusiveEx
+ExAcquirePushLockSharedEx
+ExReleasePushLockSharedEx
+KeEnterCriticalRegion
+KeLeaveCriticalRegion
+KeInitializeEvent
+KeSetEvent
+KeWaitForSingleObject
+KeInitializeSpinLock
+KeAcquireSpinLockRaiseToDpc
+KeReleaseSpinLock
+KeGetCurrentIrql
+PsGetCurrentThreadId
+IofCompleteRequest
+DbgPrintEx

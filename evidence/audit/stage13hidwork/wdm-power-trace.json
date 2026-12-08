@@ -1,0 +1,12 @@
+{
+  "build_id": "7cee52e5bafe518a0900d495a7f17f4d",
+  "iso_sha256": "970dc8e4a7d159fed8c74cd9ace44a1e520270346ec5c87b4887582dc3a78173",
+  "source_commit": "ce4dd8ec7f5849e5a83a71960717801c5f899942",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "6fc6ae325d223761b623191160a0edd7c32e971d6b27ef279916e82c5c32ed5a",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=3716164974\nEXEC_WORK_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Executive work callback on independent passive thread, DPC enqueue and contended push lock"
+}

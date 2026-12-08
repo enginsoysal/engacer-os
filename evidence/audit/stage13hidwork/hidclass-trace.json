@@ -1,0 +1,12 @@
+{
+  "build_id": "7cee52e5bafe518a0900d495a7f17f4d",
+  "iso_sha256": "970dc8e4a7d159fed8c74cd9ace44a1e520270346ec5c87b4887582dc3a78173",
+  "source_commit": "ce4dd8ec7f5849e5a83a71960717801c5f899942",
+  "caller_sha256": "d8567269dc1b83cd39b03a52c7b93b1dbc4db0428f77327850b14ed5e8a499bd",
+  "original_sha256": "550a5ff35559ea9805feca5f5c739a61a82fa1dea62d5ae2758b222fc10a3a4a",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3661452580\nRunning the Windows executable in a protected process.\n\nMapped PE image: hidclass.sys bytes=323584 source-fnv32=3613044429\nUnsupported import: WMILIB.SYS!WmiCompleteRequest\nHIDCLASS_ENTRY_STATUS=c0000139\n",
+  "status": "0xc0000139",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Original x64 HID class loader diagnostic on installed QEMU system"
+}
