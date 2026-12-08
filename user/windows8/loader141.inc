@@ -312,7 +312,7 @@ static const void *MS driver_parse_configuration1413(const uint8_t *buffer,const
 }
 /* Driver events keep their signal state and wait queues in kernel objects. */
 typedef void (MS *driver_dpc_routine1413)(void *,void *,void *,void *);
-typedef struct {void *object,*context;driver_dpc_routine1413 routine;} driver_dpc1413;
+typedef struct {void *object,*context;driver_dpc_routine1413 routine;void *argument1,*argument2;unsigned queued;} driver_dpc1413;
 typedef struct {void *object;HANDLE handle;unsigned kind;uint64_t deadline;driver_dpc1413 *dpc;} driver_dispatch1413;
 static driver_dispatch1413 driver_events1413[16];
 static driver_dpc1413 driver_dpcs1413[16];
@@ -354,13 +354,28 @@ static unsigned MS driver_dpc_run1413(void *unused){
   }
   uint64_t deadline=UINT64_MAX,now=sys8(W8_SYS_TIME,0,0,0,0,0);
   driver_dispatch1413 *ready=0;
+  driver_dpc1413 *queued=0;
+  for(unsigned i=0;i<16;++i)if(driver_dpcs1413[i].object&&driver_dpcs1413[i].queued){queued=&driver_dpcs1413[i];break;}
+  if(queued){
+   driver_dpc1413 dpc=*queued;
+   queued->queued=0;
+   lock_leave142(&driver_event_lock1413);
+   uint8_t level=driver_spin_acquire1413(&driver_dpc_worker1413.spin);
+   __atomic_store_n(&driver_dpc_worker1413.executing,tid142(),__ATOMIC_RELEASE);
+   dpc.routine(dpc.object,dpc.context,dpc.argument1,dpc.argument2);
+   __atomic_store_n(&driver_dpc_worker1413.executing,0,__ATOMIC_RELEASE);
+   driver_spin_release1413(&driver_dpc_worker1413.spin,level);
+   continue;
+  }
   for(unsigned i=0;i<16;i++){
    driver_dispatch1413 *slot=&driver_events1413[i];
    if(slot->dpc&&slot->deadline<deadline){ready=slot;deadline=slot->deadline;}
   }
   if(ready&&deadline<=now){
    driver_dpc1413 dpc=*ready->dpc;
+   driver_dpc1413 *timer_dpc=ready->dpc;
    ready->dpc=0;
+   if(timer_dpc->queued){lock_leave142(&driver_event_lock1413);continue;}
    lock_leave142(&driver_event_lock1413);
    uint8_t level=driver_spin_acquire1413(&driver_dpc_worker1413.spin);
    __atomic_store_n(&driver_dpc_worker1413.executing,tid142(),__ATOMIC_RELEASE);
@@ -418,6 +433,21 @@ static void MS driver_dpc_init1413(void *object,driver_dpc_routine1413 routine,v
   }
  }
  fail8("Private DPC quota exhausted.");
+}
+
+static uint8_t MS driver_dpc_insert1413(void *object,void *argument1,void *argument2){
+ lock_enter142(&driver_event_lock1413);
+ driver_dpc1413 *dpc=0;
+ for(unsigned i=0;i<16;++i)if(driver_dpcs1413[i].object==object){dpc=&driver_dpcs1413[i];break;}
+ if(!dpc)fail8("Invalid private DPC queue request.");
+ if(dpc->queued){lock_leave142(&driver_event_lock1413);return 0;}
+ driver_dpc_start1413();
+ dpc->argument1=argument1;
+ dpc->argument2=argument2;
+ dpc->queued=1;
+ driver_dpc_wake1413();
+ lock_leave142(&driver_event_lock1413);
+ return 1;
 }
 
 static uint8_t MS driver_is_executing_dpc1413(void){
@@ -1965,6 +1995,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeLeaveCriticalRegion"))return (void *)driver_leave_critical_region1413;
  if(equal8(name,"KeAreApcsDisabled"))return (void *)driver_apcs_disabled1413;
  if(equal8(name,"KeInitializeDpc"))return (void *)driver_dpc_init1413;
+ if(equal8(name,"KeInsertQueueDpc"))return (void *)driver_dpc_insert1413;
  if(equal8(name,"KeIsExecutingDpc"))return (void *)driver_is_executing_dpc1413;
  if(equal8(name,"KeInitializeTimer"))return (void *)driver_timer_initialize1413;
  if(equal8(name,"KeInitializeTimerEx"))return (void *)driver_timer_initialize_ex1413;
