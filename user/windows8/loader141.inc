@@ -625,6 +625,55 @@ static uint8_t MS driver_debugger_not_present1413(void){
  return 1;
 }
 
+static int32_t MS driver_find_message1413(uint64_t image,unsigned table,unsigned language,
+                                         unsigned message,const void **entry){
+ const int32_t invalid=(int32_t)0xc000000du,bad_image=(int32_t)0xc000007bu;
+ if(!image||!table||table>UINT16_MAX||language>UINT16_MAX||!entry||
+    driver_execution_level1413()>1||sys8(W8_SYS_ACCESS,(uintptr_t)entry,sizeof(*entry),2,0,0))
+  return invalid;
+ unsigned error=0;
+ uint64_t resource=pe8_find_resource(image,(const WCHAR *)(uintptr_t)table,
+                                    (const WCHAR *)(uintptr_t)1,language,language!=0,&error);
+ if(!resource){
+  switch(error){
+  case 126:return (int32_t)0xc0000135u;
+  case 1812:return (int32_t)0xc0000089u;
+  case 1813:return (int32_t)0xc000008au;
+  case 1814:return (int32_t)0xc000008bu;
+  case 1815:return (int32_t)0xc0000204u;
+  case 8:case 1816:return (int32_t)0xc000009au;
+  default:return bad_image;
+  }
+ }
+ const void *raw;
+ unsigned bytes;
+ if(pe8_resource_data(image,resource,&raw,&bytes)||bytes<4)return bad_image;
+ const uint8_t *data=raw;
+ uint32_t count=u32(data);
+ if(count>(bytes-4)/12)return bad_image;
+ for(uint32_t i=0;i<count;i++){
+  const uint8_t *block=data+4+12*i;
+  uint32_t first=u32(block),last=u32(block+4),offset=u32(block+8);
+  if(first>last)return bad_image;
+  if(message<first||message>last)continue;
+  if(offset<4+12*count||offset>bytes)return bad_image;
+  uint32_t remaining=message-first;
+  for(;;){
+   if(bytes-offset<4)return bad_image;
+   uint16_t length=u16(data+offset);
+   if(length<4||length>bytes-offset)return bad_image;
+   if(!remaining){
+    const void *found=data+offset;
+    memcpy(entry,&found,sizeof(found));
+    return 0;
+   }
+   --remaining;
+   offset+=length;
+  }
+ }
+ return (int32_t)0xc0000109u;
+}
+
 static uint32_t MS driver_active_console1413(void){
  int64_t session=(int64_t)sys8(W8_SYS_PROCESSES148,0,W8_PROCESS_ACTIVE_CONSOLE1413,0,0,0);
  return session<0?UINT32_MAX:(uint32_t)session;
@@ -1241,6 +1290,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"_vsnwprintf"))return resolve8("msvcrt.dll",name,0);
  if(equal8(name,"KseQueryDeviceFlags"))return (void *)driver_shim_device_flags1413;
  if(equal8(name,"KdRefreshDebuggerNotPresent"))return (void *)driver_debugger_not_present1413;
+ if(equal8(name,"RtlFindMessage"))return (void *)driver_find_message1413;
  if(equal8(name,"RtlGetActiveConsoleId"))return (void *)driver_active_console1413;
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
