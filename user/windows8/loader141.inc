@@ -1463,6 +1463,8 @@ static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uin
  return request?0x103:(int32_t)0xc000009au;
 }
 
+#include "wdm-pofx1413.inc"
+
 /* Vista and later do not use this call to advance the power IRP queue. */
 static void MS driver_start_next_power_irp1413(wdm1413_irp *request){
  (void)request;
@@ -1558,6 +1560,14 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"PoUnregisterPowerSettingCallback"))return (void *)power_unregister1413;
  if(equal8(name,"PoSetPowerState"))return (void *)driver_set_power_state1413;
  if(equal8(name,"PoRequestPowerIrp"))return (void *)driver_request_power_irp1413;
+ if(equal8(name,"PoFxRegisterDevice"))return (void *)pofx_register1413;
+ if(equal8(name,"PoFxStartDevicePowerManagement"))return (void *)pofx_start1413;
+ if(equal8(name,"PoFxActivateComponent"))return (void *)pofx_activate1413;
+ if(equal8(name,"PoFxIdleComponent"))return (void *)pofx_idle1413;
+ if(equal8(name,"PoFxSetDeviceIdleTimeout"))return (void *)pofx_timeout1413;
+ if(equal8(name,"PoFxCompleteDevicePowerNotRequired"))return (void *)pofx_not_required1413;
+ if(equal8(name,"PoFxReportDevicePoweredOn"))return (void *)pofx_powered1413;
+ if(equal8(name,"PoFxUnregisterDevice"))return (void *)pofx_unregister1413;
  if(equal8(name,"PoStartNextPowerIrp"))return (void *)driver_start_next_power_irp1413;
  if(equal8(name,"PoGetSystemWake"))return (void *)driver_get_system_wake1413;
  if(equal8(name,"PoSetSystemWake"))return (void *)driver_set_system_wake1413;
@@ -2426,6 +2436,7 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
  wdm1413_device_object *device=&context->device;
  if(module){
   power_stop1413();
+  pofx_stop1413();
   if(context->initialized){
    driver_refresh_relations1413();
    if(context->wdm_open){
@@ -2461,6 +2472,7 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
   memset(&wdf1413,0,sizeof(wdf1413));
   driver_wmi_close1413();
   memset(power_callbacks1413,0,sizeof(power_callbacks1413));
+  memset(&pofx1413,0,sizeof(pofx1413));
  }
  lock_enter142(&loader_lock142);
  driver_events_close1413();
