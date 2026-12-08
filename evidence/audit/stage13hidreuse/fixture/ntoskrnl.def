@@ -1,0 +1,10 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+IoGetLowerDeviceObject
+ObfDereferenceObject
+IoAllocateIrp
+IoFreeIrp
+ExFreePoolWithTag
+IofCallDriver
+IofCompleteRequest
+IoReuseIrp

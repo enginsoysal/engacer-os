@@ -1,0 +1,12 @@
+{
+  "build_id": "c0b6cc00e14a786c6c2eee999aac9e47",
+  "iso_sha256": "a303d8a9fa88fdbc61035a3dc38ce6e6c332d91e7869c6b889b19e856e0b840e",
+  "source_commit": "62cf91bf5d01f4b739f02a6181a9a36ea3f18dfe",
+  "caller_sha256": "cbe208f6b91bb59b0c39470f8d971f1d7b0b2f7322c00a29d517cad47eec756e",
+  "fixture_sha256": "b393a5e33b9cd0f416d7f9b2caf1d8f8d78c79a6a7a2abb105f3f1e1a7c7f26a",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3352714935\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1841423402\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1841423402\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1841423402\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1841423402\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Reuse completed IRP allocation after cancel, verify reset status and stack, then submit actual USB power request"
+}
