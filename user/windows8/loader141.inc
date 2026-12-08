@@ -631,6 +631,14 @@ static int32_t MS driver_activity_control1413(unsigned operation,void *activity)
  return (int32_t)result;
 }
 
+/* Private drivers run with the app token, which has no native Windows
+ * privileges. The guest's PreviousMode argument cannot elevate that token. */
+static uint8_t MS driver_check_privilege1413(uint64_t privilege,int8_t previous_mode){
+ (void)privilege;
+ (void)previous_mode;
+ return 0;
+}
+
 static int32_t MS driver_file_keep_alive1413(const wdm1413_file_object *file,const void *process){
  if(!file||file!=driver_file1413||process!=&driver_process_object1413)
   return (int32_t)0xc000000du;
@@ -1322,6 +1330,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"ProbeForRead"))return (void *)driver_probe_read1413;
  if(equal8(name,"ProbeForWrite"))return (void *)driver_probe_write1413;
  if(equal8(name,"KeBugCheckEx"))return (void *)driver_bugcheck1413;
+ if(equal8(name,"SeSinglePrivilegeCheck"))return (void *)driver_check_privilege1413;
  if(equal8(name,"SeQuerySessionIdToken"))return (void *)driver_query_token_session1413;
  if(equal8(name,"PsReferencePrimaryToken"))return (void *)driver_reference_primary_token1413;
  if(equal8(name,"PsDereferencePrimaryToken"))return (void *)driver_dereference_primary_token1413;
