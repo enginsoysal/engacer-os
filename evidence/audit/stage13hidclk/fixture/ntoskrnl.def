@@ -1,0 +1,9 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+KeQuerySystemTimePrecise
+ExAllocatePoolWithTag
+ExAllocatePoolWithQuotaTag
+ExFreePoolWithTag
+PoSetPowerState
+DbgPrintEx
+IofCompleteRequest
