@@ -944,6 +944,79 @@ static void MS driver_irp_free1413(wdm1413_irp *request){
  driver_pool_free1413(request,DRIVER_IRP_TAG1413);
 }
 
+static unsigned driver_irp_has_stack1413(const wdm1413_irp *request){
+ if(!request||sys8(W8_SYS_ACCESS,(uintptr_t)request,sizeof(*request),3,0,0)||
+    request->type!=6||request->stack_count<1||request->current_location<2||
+    request->current_location>request->stack_count+1)return 0;
+ lock_enter142(&driver_request_lock1413);
+ unsigned primary=request==driver_request1413&&!driver_completed1413;
+ lock_leave142(&driver_request_lock1413);
+ if(primary)return request->stack_count==2&&request->current_location==2;
+ uintptr_t offset=(uintptr_t)request-DRIVER_POOL_BASE1413;
+ if(offset>=16u*DRIVER_POOL_SLOT1413||offset%DRIVER_POOL_SLOT1413)return 0;
+ unsigned slot=(unsigned)(offset/DRIVER_POOL_SLOT1413);
+ size_t size=sizeof(*request)+(unsigned)request->stack_count*sizeof(wdm1413_io_stack);
+ lock_enter142(&driver_pool_lock1413);
+ unsigned valid=driver_pool1413[slot].tag==DRIVER_IRP_TAG1413&&size<=driver_pool1413[slot].bytes&&
+    request->size==size&&request->current_stack==(uintptr_t)(request+1)+
+      (unsigned)(request->current_location-1)*sizeof(wdm1413_io_stack);
+ lock_leave142(&driver_pool_lock1413);
+ return valid;
+}
+
+static int32_t driver_usb_query_id1413(wdm1413_device_object *pdo,unsigned kind,uint64_t *information){
+ if(kind>1)return (int32_t)0xc00000bbu;
+ uint16_t ids[64];
+ uint32_t bytes=0;
+ int32_t status=driver_usb_hardware_ids1413(pdo,sizeof(ids),ids,&bytes);
+ if(status)return status;
+ const uint16_t *start=ids;
+ if(!kind){
+  /* The less-specific second hardware ID is the USB device ID. */
+  while(*start++){}
+  bytes-=(uint32_t)((start-ids)*sizeof(*ids)+sizeof(*ids));
+ }
+ void *copy=driver_pool_allocate1413(0x40,bytes,0x33314449u);
+ if(!copy)return (int32_t)0xc000009au;
+ memcpy(copy,start,bytes);
+ *information=(uintptr_t)copy;
+ return 0;
+}
+
+static int32_t MS driver_call_lower1413(wdm1413_device_object *pdo,wdm1413_irp *request){
+ const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc00000bbu;
+ if(!pdo||pdo!=driver_usb_pdo1413||driver_execution_level1413()||
+    !driver_irp_has_stack1413(request))return invalid;
+ const uint64_t current=request->current_stack;
+ if(current<sizeof(wdm1413_io_stack))return invalid;
+ wdm1413_io_stack *lower=(wdm1413_io_stack *)(uintptr_t)(current-sizeof(*lower));
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)lower,sizeof(*lower),3,0,0)||
+    (lower->completion_routine&&!driver_callback1413(feature_module1413,lower->completion_routine)))
+  return invalid;
+ unsigned control=lower->control;
+ uintptr_t completion=lower->completion_routine,context=lower->context;
+ lower->device_object=(uintptr_t)pdo;
+ --request->current_location;
+ request->current_stack=(uintptr_t)lower;
+ request->io_status.information=0;
+ int32_t status=unsupported;
+ if(request->cancel)status=(int32_t)0xc0000120u;
+ else if(lower->major_function==27&&lower->minor_function==0x13)
+  status=driver_usb_query_id1413(pdo,(unsigned)lower->parameters.reserved_parameters[0],
+                                &request->io_status.information);
+ request->io_status.result.status=status;
+ ++request->current_location;
+ request->current_stack=current;
+ if(completion&&((request->cancel&&(control&0x20))||
+    (status>=0&&(control&0x40))||(status<0&&(control&0x80)))){
+  int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *,void *))completion)
+     (request->current_location<=request->stack_count?driver_device1413:0,request,(void *)context);
+  if(result==(int32_t)0xc0000016u)return status;
+ }
+ driver_complete1413(request,0);
+ return status;
+}
+
 #include "wdm-interface1413.inc"
 #include "version-profile148.h"
 
@@ -1294,6 +1367,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoFreeWorkItem"))return (void *)driver_work_free1413;
  if(equal8(name,"IoQueueWorkItem"))return (void *)driver_work_queue1413;
  if(equal8(name,"IoWMIRegistrationControl"))return (void *)driver_wmi_control1413;
+ if(equal8(name,"IofCallDriver"))return (void *)driver_call_lower1413;
  if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
  if(equal8(name,"RtlFreeUnicodeString"))return (void *)driver_string_free1413;
