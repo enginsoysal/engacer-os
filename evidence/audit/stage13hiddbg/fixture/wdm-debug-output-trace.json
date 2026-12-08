@@ -1,0 +1,12 @@
+{
+  "build_id": "a09107a3a20a07de4f3bac6dc47d5da6",
+  "iso_sha256": "7a57c3faebb779a27965a4c211014d3e33a1d652189e2023eb28b09272ac2666",
+  "source_commit": "ba94f680ce8fb7310ffc88695b73f7bcc86dde32",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "06c61bcff1ed9cdf0fd76dced782acf6ecb08125b07cd3d38b6466cfb1903d0d",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=4139342041\nWDM-LEGACY guest 0ABD -17 %\nWDM-EX 4294967337 Z\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Legacy and extended WDM diagnostics emit exact bounded variadic output"
+}
