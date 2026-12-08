@@ -1,0 +1,19 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+IoGetLowerDeviceObject
+ObfDereferenceObject
+IofCompleteRequest
+PoRequestPowerIrp
+PoFxRegisterDevice
+PoFxStartDevicePowerManagement
+PoFxActivateComponent
+PoFxIdleComponent
+PoFxSetDeviceIdleTimeout
+PoFxCompleteDevicePowerNotRequired
+PoFxReportDevicePoweredOn
+PoFxUnregisterDevice
+KeInitializeEvent
+KeSetEvent
+KeWaitForSingleObject
+KeQuerySystemTimePrecise
+DbgPrintEx
