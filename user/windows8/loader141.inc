@@ -2000,7 +2000,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoSetDeviceInterfaceState"))return (void *)driver_set_interface_state1413;
  if(equal8(name,"IoGetDeviceInterfaces"))return (void *)driver_get_interfaces1413;
  if(equal8(name,"IoRegisterDeviceInterface"))return (void *)driver_register_interface1413;
- if(equal8(name,"IoOpenDeviceInterfaceRegistryKey"))return (void *)driver_open_interface_registry1413;
+ if(equal8(name,"IoOpenDeviceInterfaceRegistryKey"))return (void *)wdm_registry_open_interface1413;
  if(equal8(name,"IoGetDeviceInterfacePropertyData"))return (void *)driver_get_interface_property1413;
  if(equal8(name,"IoSetDeviceInterfacePropertyData"))return (void *)driver_set_interface_property1413;
  if(equal8(name,"IoGetLowerDeviceObject"))return (void *)driver_get_lower_device1413;
@@ -2045,6 +2045,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoGetRequestorSessionId"))return (void *)driver_requestor_session1413;
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
  if(equal8(name,"ZwOpenKey"))return (void *)wdm_registry_open1413;
+ if(equal8(name,"ZwCreateKey"))return (void *)wdm_registry_create1413;
  if(equal8(name,"IoOpenDeviceRegistryKey"))return (void *)wdm_registry_open_device1413;
  if(equal8(name,"ZwQueryValueKey"))return (void *)wdm_registry_query1413;
  if(equal8(name,"RtlQueryRegistryValues")||equal8(name,"RtlQueryRegistryValuesEx"))
