@@ -70,7 +70,33 @@ static wdf_object1413 *wdf_live_queue1413(uint64_t handle){
 static void MS wdf_queue_start1413(wdf1413_globals *globals,uint64_t handle){
  if(!wdf_object_scope1413(globals))return;
  wdf_object1413 *queue=wdf_live_queue1413(handle);
- if(queue)queue->queue.purged=0;
+ if(queue)queue->queue.purged=queue->queue.stopped=0;
+}
+
+static void wdf_queue_notify_stopped1413(uint64_t handle){
+ wdf_object1413 *queue=wdf_live_queue1413(handle);
+ if(!queue||!queue->queue.stop_complete)return;
+ uintptr_t complete=queue->queue.stop_complete;
+ uintptr_t context=queue->queue.stop_context;
+ queue->queue.stop_complete=queue->queue.stop_context=0;
+ ((void(MS*)(uint64_t,uintptr_t))complete)(handle,context);
+}
+
+static void MS wdf_queue_stop1413(wdf1413_globals *globals,uint64_t handle,
+                                 uintptr_t complete,uintptr_t context){
+ if(!wdf_object_scope1413(globals))return;
+ wdf_object1413 *queue=wdf_live_queue1413(handle);
+ if(!queue)return;
+ if(complete&&!driver_callback1413(feature_module1413,complete))
+  fail8("Invalid private WDF queue state callback.");
+ if(queue->queue.stop_complete)
+  fail8("Private WDF queue already has a stop callback.");
+ queue->queue.stopped=1;
+ queue->queue.stop_complete=complete;
+ queue->queue.stop_context=context;
+ const wdf1413_control *control=wdf_control1413;
+ if(!control||control->queue!=handle||control->completions||control->next)
+  wdf_queue_notify_stopped1413(handle);
 }
 
 static void MS wdf_queue_purge1413(wdf1413_globals *globals,uint64_t handle){
@@ -303,6 +329,11 @@ static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,void *transfe
   wdf_object1413 *target=wdf_live_queue1413(queue);
   control.queue=queue;
   control.next=0;
+  if(target&&target->queue.stopped&&!target->queue.purged){
+   control.status=(int32_t)0x80000011u; /* The private runtime cannot hold this request across calls. */
+   control.completions=1;
+   break;
+  }
   if(target&&target->queue.purged){
    control.status=(int32_t)0xc0000184u;
    control.completions=1;
@@ -329,11 +360,13 @@ static int32_t wdf_dispatch_control1413(uint32_t code,void *buffer,void *transfe
    ((void(MS*)(uint64_t))routine)(wdf1413.file.request);
    wdf_usb_drain_transfer1413();
   }
+  if(control.completions||control.next)wdf_queue_notify_stopped1413(queue);
   if(control.completions)break;
   queue=control.next;
  }
  if(control.driver_refs)fail8("Private WDF control retained after dispatch.");
  wdf_control1413=0;
+ wdf_queue_notify_stopped1413(control.queue);
  if(control.input_memory)wdf_object_retire1413(wdf_object_find1413(control.input_memory));
  if(control.output_memory)wdf_object_retire1413(wdf_object_find1413(control.output_memory));
  wdf_context_close1413(wdf1413.file.request,&wdf1413.request_context);
