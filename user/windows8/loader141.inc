@@ -7,6 +7,8 @@
 #include <engine/windows/usb_interface1413.h>
 #include <engine/usb_descriptor.h>
 static unsigned driver_image1413,driver_active1413,driver_completed1413;
+static uint32_t driver_export_mapped1413;
+static unsigned driver_export_count1413;
 static wdm1413_irp *driver_request1413;
 static lock142 driver_request_lock1413;
 static lock142 driver_cancel_lock1413,driver_cancel_call_lock1413;
@@ -2231,6 +2233,28 @@ static void*pe8_symbol_impl142(uint64_t base,const char*name,unsigned ordinal){
  return rva141(m,result,1);
 }
 #ifdef ENGINE_M14
+static void *driver_export_import1413(module141 *owner,const char *dll,const char *name,unsigned ordinal){
+ char path[256];
+ if(!candidate_in_module_directory141((unsigned)(owner-modules141),dll,path)||
+    !dependency_path_owned141(path))return 0;
+ uint64_t base=pe8_module(dll);
+ int index=slot141(base);
+ if(index>=0){
+  if(!(driver_export_mapped1413&(UINT32_C(1)<<index))||case8(modules141[index].path,path))return 0;
+ }else{
+  unsigned error=0;
+  base=load141(path,1,&error);
+  index=slot141(base);
+  if(index<0)return 0;
+  driver_export_mapped1413|=UINT32_C(1)<<index;
+ }
+ module141 *provider=&modules141[index];
+ void *symbol=pe8_symbol_impl142(base,name,ordinal);
+ if(!symbol||!driver_callback1413(provider,(uintptr_t)symbol))return 0;
+ owner->dependencies|=UINT32_C(1)<<index;
+ return symbol;
+}
+
 /* The entire sentinel page is noncanonical on both AMD64 address widths. */
 static const uintptr_t driver_bad_pointer1413=UINT64_C(0x8000000000000000);
 #endif
@@ -2249,7 +2273,11 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
     if(driver_image1413){
      if(symbol&&!case8(dll,"ntoskrnl.exe")&&equal8(symbol,"MmBadPointer"))
       fn=(void *)&driver_bad_pointer1413;
-     else fn=driver_import1413(dll,symbol,ordinal);
+     else{
+      fn=driver_import1413(dll,symbol,ordinal);
+      if(!fn&&case8(dll,"ntoskrnl.exe")&&case8(dll,"wpprecorder.sys"))
+       fn=driver_export_import1413(m,dll,symbol,ordinal);
+     }
     }else
 #endif
      fn=resolve8(dll,symbol,ordinal);
@@ -2583,6 +2611,52 @@ static int pe8_release_impl142(uint64_t base){if(terminating142)return 0;int ind
  for(unsigned pass=0;pass<MODULES141;++pass){int chosen=-1;for(unsigned i=1;i<MODULES141;++i)if(modules141[i].state&&!(reachable&(UINT32_C(1)<<i))&&(chosen<0||modules141[i].sequence>modules141[chosen].sequence))chosen=(int)i;if(chosen<0)break;module141*m=modules141+chosen;if(m->attached)tls_notify_impl142(m,0);if(m->attached&&m->dll&&m->entry)(void)((int(MS*)(void*,unsigned,void*))(m->base+m->entry))(m->base,0,0);tls_release_module142((unsigned)chosen);resource_release144((uint64_t)(uintptr_t)m->base);if(sys8(W8_SYS_UNMAP,(uint64_t)(uintptr_t)m->base,m->size,0,0,0))fail8("The Windows module could not be released.");for(unsigned i=0;i<MODULES141;++i)modules141[i].dependencies&=~(UINT32_C(1)<<chosen);memset(m,0,sizeof(*m));}return 1;
 }
 #ifdef ENGINE_M14
+static unsigned driver_export_order1413[MODULES141];
+
+static int32_t driver_export_start1413(module141 *owner,uint32_t *initialized){
+ uint32_t pending=owner->dependencies&~*initialized;
+ while(pending){
+  unsigned index=(unsigned)__builtin_ctz(pending);
+  uint32_t bit=UINT32_C(1)<<index;
+  pending&=~bit;
+  if(*initialized&bit)continue;
+  module141 *provider=&modules141[index];
+  int32_t status=driver_export_start1413(provider,initialized);
+  if(status<0)return status;
+  uint64_t base=(uintptr_t)provider->base;
+  void *initialize=pe8_symbol_impl142(base,"DllInitialize",0);
+  void *unload=pe8_symbol_impl142(base,"DllUnload",0);
+  if(!driver_callback1413(provider,(uintptr_t)initialize)||!driver_callback1413(provider,(uintptr_t)unload))
+   return (int32_t)0xc0000139u;
+  static const WCHAR prefix[]=u"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\";
+  WCHAR path[sizeof(prefix)/sizeof(*prefix)+96];
+  unsigned start=sizeof(prefix)/sizeof(*prefix)-1;
+  memcpy(path,prefix,start*sizeof(*path));
+  int units=utf8_to16(provider->name,path+start,96);
+  if(units<=4)return (int32_t)0xc000000du;
+  if(!case8(provider->name+len8(provider->name)-4,".sys"))units-=4;
+  path[start+(unsigned)units]=0;
+  wdm1413_unicode_string registry;
+  driver_string_init1413(&registry,path);
+  status=((int32_t(MS*)(wdm1413_unicode_string *))initialize)(&registry);
+  if(status<0)return status;
+  *initialized|=bit;
+  driver_export_order1413[driver_export_count1413++]=index;
+ }
+ return 0;
+}
+
+static int32_t driver_export_stop1413(void){
+ int32_t status=0;
+ while(driver_export_count1413){
+  module141 *provider=&modules141[driver_export_order1413[--driver_export_count1413]];
+  void *unload=pe8_symbol_impl142((uintptr_t)provider->base,"DllUnload",0);
+  int32_t result=((int32_t(MS*)(void))unload)();
+  if(result<0)status=result;
+ }
+ return status;
+}
+
 /* Lifecycle callbacks share the request-origin and completion bookkeeping. */
 static int32_t driver_file_dispatch1413(const module141 *module,wdm1413_driver_object *driver,
  wdm1413_device_object *device,wdm1413_file_object *file,unsigned major){
@@ -2756,6 +2830,9 @@ static int32_t driver_instance_open1413(driver_instance1413 *context,const char 
  if(!module->entry||!driver_callback1413(module,entry))return unsupported;
  int32_t worker=executive_work_start1413();
  if(worker<0)return worker;
+ uint32_t initialized_exports=0;
+ int32_t exports=driver_export_start1413(module,&initialized_exports);
+ if(exports<0)return exports;
  int32_t initialized=((int32_t(MS*)(wdm1413_driver_object *,wdm1413_unicode_string *))(uintptr_t)entry)
     (driver,&context->registry);
  driver_feature_flush1413();
@@ -2807,6 +2884,8 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
   driver_dpc_stop1413();
   executive_work_stop1413();
   memset(&executive_work1413,0,sizeof(executive_work1413));
+  int32_t exports=driver_export_stop1413();
+  if(status>=0&&exports<0)status=exports;
   lock_enter142(&driver_device_lock1413);
   unsigned retained=driver_device_refs1413||driver_usb_pdo_refs1413;
   for(unsigned i=0;i<8;i++)retained|=driver_child_refs1413[i]!=0||driver_child_lower1413[i]!=0;
@@ -2841,6 +2920,12 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
  memset(driver_extensions1413,0,sizeof(driver_extensions1413));
  driver_pool_close1413();
  if(context->base)pe8_release_impl142(context->base);
+ while(driver_export_mapped1413){
+  unsigned index=(unsigned)__builtin_ctz(driver_export_mapped1413);
+  driver_export_mapped1413&=~(UINT32_C(1)<<index);
+  pe8_release_impl142((uintptr_t)modules141[index].base);
+ }
+ executive_work1413.requested=0;
  driver_active1413=0;
  lock_leave142(&loader_lock142);
  return status;
