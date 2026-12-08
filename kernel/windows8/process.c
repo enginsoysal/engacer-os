@@ -1305,6 +1305,32 @@ static int64_t driver_spin_call1413(uint64_t operation,uint64_t address,uint64_t
   }
   return 0;
  }
+ if(operation>=W8_SPIN_SHARED_ACQUIRE1413&&operation<=W8_SPIN_EXCLUSIVE_RELEASE1413){
+  uint32_t value=0;
+  if(!address||(address&3u)||!user_access142(address,sizeof(value),3)||
+     user8(address,&value,sizeof(value),0))return -998;
+  unsigned prior=count?2:base_level;
+  unsigned shared=operation<=W8_SPIN_SHARED_RELEASE1413;
+  unsigned acquire=operation==W8_SPIN_SHARED_ACQUIRE1413||operation==W8_SPIN_EXCLUSIVE_ACQUIRE1413;
+  uint64_t tracked=address|(shared?1u:2u);
+  uint32_t locked=shared?1u:UINT32_C(0x80000000);
+  if(acquire){
+   if(saved>1||(saved&&prior!=2)||value||count==DRIVER_SPIN_DEPTH1413)return -87;
+   if(user8(address,&locked,sizeof(locked),1))return -998;
+   thread->driver_spins1413[count]=tracked;
+   thread->driver_spin_count1413=count+1;
+   if(!count)thread->driver_spin_ticks1413=0;
+   return prior;
+  }
+  if(!count||thread->driver_spins1413[count-1]!=tracked||value!=locked||
+     saved!=(count==1?base_level:2u))return -87;
+  value=0;
+  if(user8(address,&value,sizeof(value),1))return -998;
+  thread->driver_spins1413[count-1]=0;
+  thread->driver_spin_count1413=count-1;
+  if(count==1)dispatch_kernel_apcs1413(thread);
+  return 0;
+ }
  if(!address||(address&7u))return -87;
  if(!user_range8(address,sizeof(uint64_t)))return -998;
  uint64_t *page=pte8(address,0);

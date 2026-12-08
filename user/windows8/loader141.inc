@@ -570,6 +570,36 @@ static void MS driver_spin_release1413(uint64_t *lock,uint8_t previous){
   fail8("Invalid private WDM spin lock release.");
 }
 
+static uint8_t driver_ex_spin_acquire1413(uint32_t *lock,unsigned operation,unsigned at_dpc){
+ int64_t previous=(int64_t)sys8(W8_SYS_WDM_SPIN1413,operation,(uintptr_t)lock,at_dpc,0,0);
+ if(previous<0)fail8("Invalid private executive spin lock acquisition.");
+ return (uint8_t)previous;
+}
+
+static void driver_ex_spin_release1413(uint32_t *lock,unsigned operation,uint8_t previous){
+ if(sys8(W8_SYS_WDM_SPIN1413,operation,(uintptr_t)lock,previous,0,0))
+  fail8("Invalid private executive spin lock release.");
+}
+
+static uint8_t MS driver_ex_spin_shared1413(uint32_t *lock){
+ return driver_ex_spin_acquire1413(lock,W8_SPIN_SHARED_ACQUIRE1413,0);
+}
+static uint8_t MS driver_ex_spin_exclusive1413(uint32_t *lock){
+ return driver_ex_spin_acquire1413(lock,W8_SPIN_EXCLUSIVE_ACQUIRE1413,0);
+}
+static void MS driver_ex_spin_shared_dpc1413(uint32_t *lock){
+ driver_ex_spin_acquire1413(lock,W8_SPIN_SHARED_ACQUIRE1413,1);
+}
+static void MS driver_ex_spin_release_shared1413(uint32_t *lock,uint8_t previous){
+ driver_ex_spin_release1413(lock,W8_SPIN_SHARED_RELEASE1413,previous);
+}
+static void MS driver_ex_spin_release_exclusive1413(uint32_t *lock,uint8_t previous){
+ driver_ex_spin_release1413(lock,W8_SPIN_EXCLUSIVE_RELEASE1413,previous);
+}
+static void MS driver_ex_spin_release_shared_dpc1413(uint32_t *lock){
+ driver_ex_spin_release1413(lock,W8_SPIN_SHARED_RELEASE1413,2);
+}
+
 static uint8_t MS driver_execution_level1413(void){
  return (uint8_t)sys8(W8_SYS_WDM_SPIN1413,W8_SPIN_LEVEL1413,0,0,0,0);
 }
@@ -1760,6 +1790,12 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlFreeAnsiString"))return (void *)driver_string_free1413;
  if(equal8(name,"ZwQuerySystemInformation"))return (void *)driver_query_system1413;
  if(equal8(name,"KeQueryTimeIncrement"))return (void *)driver_query_time_increment1413;
+ if(equal8(name,"ExAcquireSpinLockShared"))return (void *)driver_ex_spin_shared1413;
+ if(equal8(name,"ExAcquireSpinLockExclusive"))return (void *)driver_ex_spin_exclusive1413;
+ if(equal8(name,"ExAcquireSpinLockSharedAtDpcLevel"))return (void *)driver_ex_spin_shared_dpc1413;
+ if(equal8(name,"ExReleaseSpinLockShared"))return (void *)driver_ex_spin_release_shared1413;
+ if(equal8(name,"ExReleaseSpinLockExclusive"))return (void *)driver_ex_spin_release_exclusive1413;
+ if(equal8(name,"ExReleaseSpinLockSharedFromDpcLevel"))return (void *)driver_ex_spin_release_shared_dpc1413;
  if(equal8(name,"ExAllocateTimer"))return (void *)executive_timer_allocate1413;
  if(equal8(name,"ExSetTimer"))return (void *)executive_timer_set1413;
  if(equal8(name,"ExDeleteTimer"))return (void *)executive_timer_delete1413;
