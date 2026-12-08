@@ -1,7 +1,7 @@
 import hashlib,json,os,re,shutil,socket,subprocess,sys,threading,time
 from pathlib import Path
 import replay7
-replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7","EngacerOS-M14STAGE13USBAUDIO"),("m14stage7","m14stage13usbaudio")))
+replay7.REPLACEMENTS.extend((("EngacerOS-M14STAGE7","EngacerOS-M14STAGE13"),("m14stage7","m14stage13")))
 sys.meta_path.insert(0,replay7.ReplayLoader())
 from window144_native import ROOT,StoppedDisk,clone,library,t,task,ui
 
@@ -24,11 +24,11 @@ def build_caller():
              "/out:"+str(out/"Caller.exe"),out/"caller.obj",out/"kernel32.lib",out/"engacerdriver.lib"))
 build_caller()
 manifest=json.loads(ui.manifest_path12().read_bytes())
-receipt=json.loads((ROOT/"build/m14-native/stage13usbaudio/compact/results.json").read_bytes())
-iso=ROOT/"dist/EngacerOS-M14STAGE13USBAUDIO.iso"
+receipt=json.loads((ROOT/"build/m14-native/stage13/compact/results.json").read_bytes())
+iso=ROOT/"dist/EngacerOS-M14STAGE13.iso"
 if not receipt["passed"] or receipt["build_id"]!=manifest["build_id"] or receipt["iso_sha256"]!=hashlib.sha256(iso.read_bytes()).hexdigest():
     raise SystemExit("The installed guest does not match the recorded ISO")
-base=Path(os.environ["LOCALAPPDATA"])/"EngineOS/Tests/M6/m141-stage13usbaudio-compact"/receipt["owned_fixture"]/"owned.img"
+base=Path(os.environ["LOCALAPPDATA"])/"EngineOS/Tests/M6/m141-stage13-compact"/receipt["owned_fixture"]/"owned.img"
 work,disk,_=clone(ui,base,"m1413-usbaudio-original-loader")
 listener=socket.socket();listener.bind(("127.0.0.1",0));listener.listen(1);port=listener.getsockname()[1]
 peer_box=[]
