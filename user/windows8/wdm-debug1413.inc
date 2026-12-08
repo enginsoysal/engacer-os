@@ -1,6 +1,6 @@
 /* Private WDM diagnostics use the current application's bounded output stream. */
 enum { DRIVER_DEBUG_BYTES1413=512, DRIVER_DEBUG_FORMAT1413=1024 };
-#define DRIVER_DEBUG_APPEND1413(v) do { if(used<DRIVER_DEBUG_BYTES1413)output[used++]=(char)(v); } while(0)
+#define DRIVER_DEBUG_APPEND1413(v) do { if(used<capacity)output[used++]=(char)(v); } while(0)
 
 static unsigned driver_debug_number1413(char *out,unsigned capacity,uint64_t value,
                                        unsigned radix,unsigned upper,unsigned width,unsigned zeros,unsigned negative){
@@ -46,9 +46,10 @@ static int driver_debug_wide1413(char *out,unsigned capacity,const uint16_t *val
  return (int)bytes;
 }
 
-static int32_t driver_debug_vprint1413(const char *format,__builtin_ms_va_list args){
+static int32_t driver_debug_render1413(const char *format,__builtin_ms_va_list args,
+                                       char *output,unsigned capacity,unsigned *written,unsigned *clipped){
  const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc00000bbu;
- char format_copy[DRIVER_DEBUG_FORMAT1413],output[DRIVER_DEBUG_BYTES1413];
+ char format_copy[DRIVER_DEBUG_FORMAT1413];
  unsigned end=0;
  for(;end<sizeof(format_copy);++end){
   uintptr_t address=(uintptr_t)format+end;
@@ -59,7 +60,8 @@ static int32_t driver_debug_vprint1413(const char *format,__builtin_ms_va_list a
  if(end==sizeof(format_copy))return invalid;
  unsigned used=0;
  int32_t status=0;
- for(unsigned i=0;i<end&&used<sizeof(output);++i){
+ unsigned i=0;
+ for(;i<end&&used<capacity;++i){
   if(format_copy[i]!='%'){
    DRIVER_DEBUG_APPEND1413(format_copy[i]);
    continue;
@@ -71,7 +73,7 @@ static int32_t driver_debug_vprint1413(const char *format,__builtin_ms_va_list a
   unsigned width=0,zeros=format_copy[i]=='0',length=0;
   while(format_copy[i]>='0'&&format_copy[i]<='9'){
    width=width*10+(unsigned)(format_copy[i++]-'0');
-   if(width>sizeof(output)){status=invalid;break;}
+   if(width>DRIVER_DEBUG_BYTES1413){status=invalid;break;}
   }
   if(status)break;
   char modifier=format_copy[i];
@@ -97,7 +99,7 @@ static int32_t driver_debug_vprint1413(const char *format,__builtin_ms_va_list a
     negative=number<0;
     value=negative?0-(uint64_t)number:(uint64_t)number;
    }else value=length==2?__builtin_va_arg(args,uint64_t):__builtin_va_arg(args,unsigned);
-   used+=driver_debug_number1413(output+used,sizeof(output)-used,value,
+   used+=driver_debug_number1413(output+used,capacity-used,value,
       type=='x'||type=='X'||type=='p'?16:10,type=='X'||type=='p',width,zeros,negative);
   }else if(type=='S'||(type=='s'&&length==1)||(type=='Z'&&modifier=='w')){
    if(width||length==2||driver_execution_level1413()){status=unsupported;break;}
@@ -111,13 +113,13 @@ static int32_t driver_debug_vprint1413(const char *format,__builtin_ms_va_list a
     units=entry->length/2;
    }else text=__builtin_va_arg(args,const uint16_t *);
    unsigned truncated=0;
-   int bytes=driver_debug_wide1413(output+used,sizeof(output)-used,text,units,type=='Z',&truncated);
+   int bytes=driver_debug_wide1413(output+used,capacity-used,text,units,type=='Z',&truncated);
    if(bytes<0){status=invalid;break;}
    used+=(unsigned)bytes;
-   if(truncated)break;
+   if(truncated){*clipped=1;break;}
   }else if(type=='s'&&!width&&!length){
    uintptr_t address=(uintptr_t)__builtin_va_arg(args,const char *);
-   while(used<sizeof(output)){
+   while(used<capacity){
     if(!interface_access1413((const void *)address,1,1)){status=invalid;break;}
     char byte=*(const char *)address++;
     if(!byte)break;
@@ -128,6 +130,16 @@ static int32_t driver_debug_vprint1413(const char *format,__builtin_ms_va_list a
    DRIVER_DEBUG_APPEND1413(__builtin_va_arg(args,int));
   }else{status=unsupported;break;}
  }
+ if(status)return status;
+ *written=used;
+ *clipped|=i<end||used==capacity;
+ return 0;
+}
+
+static int32_t driver_debug_vprint1413(const char *format,__builtin_ms_va_list args){
+ char output[DRIVER_DEBUG_BYTES1413];
+ unsigned used=0,clipped=0;
+ int32_t status=driver_debug_render1413(format,args,output,sizeof(output),&used,&clipped);
  if(status)return status;
  if(used&&(int64_t)sys8(W8_SYS_OUTPUT,(uintptr_t)output,used,0,0,0)!=(int64_t)used)
   return (int32_t)0xc0000185u;
@@ -152,6 +164,19 @@ static int32_t MS driver_debug_print_legacy1413(const char *format,...){
  int32_t status=driver_debug_vprint1413(format,args);
  __builtin_ms_va_end(args);
  return status;
+}
+
+static int MS driver_vsnprintf1413(char *destination,size_t count,const char *format,
+                                   __builtin_ms_va_list args){
+ char output[DRIVER_DEBUG_BYTES1413+1];
+ unsigned used=0,clipped=0;
+ if(driver_debug_render1413(format,args,output,sizeof(output),&used,&clipped))return -1;
+ unsigned copy=used<count?used:(unsigned)count;
+ unsigned terminate=!clipped&&used<count;
+ if(copy+terminate&&!interface_access1413(destination,copy+terminate,2))return -1;
+ if(copy)memcpy(destination,output,copy);
+ if(terminate)destination[copy]=0;
+ return used>count||clipped?-1:(int)used;
 }
 
 #undef DRIVER_DEBUG_APPEND1413
