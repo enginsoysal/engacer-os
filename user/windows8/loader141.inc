@@ -2247,19 +2247,24 @@ static void *driver_export_import1413(module141 *owner,const char *dll,const cha
  char path[256];
  if(!candidate_in_module_directory141((unsigned)(owner-modules141),dll,path)||
     !dependency_path_owned141(path))return 0;
- uint64_t base=pe8_module(dll);
- int index=slot141(base);
+ int index=-1;
+ for(unsigned i=1;i<MODULES141;++i){
+  if(modules141[i].state&&!case8(modules141[i].name,dll)){
+   index=(int)i;
+   break;
+  }
+ }
  if(index>=0){
-  if(!(driver_export_mapped1413&(UINT32_C(1)<<index))||case8(modules141[index].path,path))return 0;
+  if(modules141[index].state!=2||!(driver_export_mapped1413&(UINT32_C(1)<<index))||
+     case8(modules141[index].path,path))return 0;
  }else{
   unsigned error=0;
-  base=load141(path,1,&error);
-  index=slot141(base);
+  index=slot141(load141(path,1,&error));
   if(index<0)return 0;
   driver_export_mapped1413|=UINT32_C(1)<<index;
  }
  module141 *provider=&modules141[index];
- void *symbol=pe8_symbol_impl142(base,name,ordinal);
+ void *symbol=pe8_symbol_impl142((uintptr_t)provider->base,name,ordinal);
  if(!symbol||!driver_callback1413(provider,(uintptr_t)symbol))return 0;
  owner->dependencies|=UINT32_C(1)<<index;
  return symbol;
