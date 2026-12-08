@@ -1,0 +1,14 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+KeInitializeGuardedMutex
+KeAcquireGuardedMutex
+KeReleaseGuardedMutex
+KeAreApcsDisabled
+KeGetCurrentIrql
+KeInitializeEvent
+KeSetEvent
+KeWaitForSingleObject
+IoAllocateWorkItem
+IoQueueWorkItem
+IoFreeWorkItem
+IofCompleteRequest

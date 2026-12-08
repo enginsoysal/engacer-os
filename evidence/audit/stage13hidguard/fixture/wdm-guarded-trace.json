@@ -1,0 +1,12 @@
+{
+  "build_id": "1edd7f159ea51ad7a8002a7ab927f598",
+  "iso_sha256": "4b03b4f1e2f96df08eb9e122c5cd447b02cb2ba952ee6e42a733ef87326dfc6e",
+  "source_commit": "f8aca7b29ee51f5a1a36bf6d4df1e929829560b0",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "24bae8d4ab2cccaf1eb87d1e30eb80d31bc73d6dfaff05bff1aae0bf8af6ad8c",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=1669639844\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Contended WDM guarded mutex defers a second thread and restores APC state on release"
+}
