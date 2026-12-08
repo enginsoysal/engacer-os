@@ -1526,6 +1526,22 @@ static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uin
 
 #include "wdm-pofx1413.inc"
 
+static int32_t MS driver_query_system1413(unsigned,void *,uint32_t,uint32_t *);
+
+static uint8_t MS driver_get_version1413(uint32_t *major,uint32_t *minor,uint32_t *build,
+ wdm1413_unicode_string *service_pack){
+ if((major&&!interface_access1413(major,sizeof(*major),2))||
+    (minor&&!interface_access1413(minor,sizeof(*minor),2))||
+    (build&&!interface_access1413(build,sizeof(*build),2))||
+    (service_pack&&!interface_access1413(service_pack,sizeof(*service_pack),2)))
+  fail8("Invalid private driver version output.");
+ if(major)*major=windows_major148;
+ if(minor)*minor=windows_minor148;
+ if(build)*build=windows_build148;
+ if(service_pack)*service_pack=(wdm1413_unicode_string){0};
+ return 0; /* The exposed compatibility version is a free build. */
+}
+
 /* Internal Windows platform power-information providers are absent. */
 static int32_t MS driver_power_information1413(unsigned level,const void *input,
  uint32_t input_size,void *output,uint32_t output_size){
@@ -1667,6 +1683,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"DbgPrint"))return (void *)driver_debug_print_legacy1413;
  if(equal8(name,"DbgPrintEx"))return (void *)driver_debug_print1413;
  if(equal8(name,"RtlGetVersion"))return (void *)driver_version1413;
+ if(equal8(name,"PsGetVersion"))return (void *)driver_get_version1413;
+ if(equal8(name,"ZwQuerySystemInformation"))return (void *)driver_query_system1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlQueryFeatureConfigurationChangeStamp"))return (void *)driver_config_stamp_query1413;
  if(equal8(name,"RtlQueryFeatureConfiguration"))return (void *)driver_config_query1413;
@@ -1794,6 +1812,56 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
 #define IMAGE141_LIMIT (32u*1024*1024)
 #define ARENA141 UINT64_C(0x110000000)
 static module141 modules141[MODULES141];
+#ifdef ENGINE_M14
+typedef struct {
+ uint64_t section,mapped_base,image_base;
+ uint32_t image_size,flags;
+ uint16_t load_order,init_order,load_count,name_offset;
+ char path[256];
+} driver_module_record1413;
+typedef struct {uint32_t count;driver_module_record1413 records[];} driver_module_list1413;
+_Static_assert(sizeof(driver_module_record1413)==296,"AMD64 module information entry");
+_Static_assert(offsetof(driver_module_list1413,records)==8,"AMD64 module information header");
+
+static int32_t MS driver_query_system1413(unsigned type,void *output,uint32_t bytes,uint32_t *required){
+ if(type!=11)return (int32_t)0xc0000003u;
+ if(driver_execution_level1413()||
+    (required&&!interface_access1413(required,sizeof(*required),2)))return wdf_invalid1413;
+ lock_enter142(&loader_lock142);
+ unsigned count=0;
+ for(unsigned i=0;i<MODULES141;i++)if(modules141[i].state&&
+     modules141[i].subsystem==W8_IMAGE_NATIVE_SUBSYSTEM1413)++count;
+ unsigned size=sizeof(driver_module_list1413)+count*sizeof(driver_module_record1413);
+ if(required)*required=size;
+ int32_t status=(int32_t)0xc0000004u;
+ if(bytes>=size){
+  if(interface_access1413(output,size,2)){
+   driver_module_list1413 *list=output;
+   memset(list,0,size);
+   list->count=count;
+   unsigned index=0;
+   for(unsigned i=0;i<MODULES141;i++){
+    const module141 *module=&modules141[i];
+    if(!module->state||module->subsystem!=W8_IMAGE_NATIVE_SUBSYSTEM1413)continue;
+    driver_module_record1413 *record=&list->records[index++];
+    record->mapped_base=record->image_base=(uintptr_t)module->base;
+    record->image_size=module->size;
+    record->load_order=(uint16_t)i;
+    record->load_count=(uint16_t)(module->references>UINT16_MAX?UINT16_MAX:module->references);
+    for(unsigned n=0;n<sizeof(record->path)-1&&module->path[n];n++){
+     char ch=module->path[n];
+     if(ch=='/')record->name_offset=(uint16_t)(n+1);
+     record->path[n]=ch=='/'?'\\':ch;
+    }
+   }
+   status=0;
+  }else status=wdf_invalid1413;
+ }
+ lock_leave142(&loader_lock142);
+ return status;
+}
+#endif
+
 static lock142 loader_lock142;
 static unsigned loading141,forwarding141,sequence141,inspect141;
 static int parent141=-1;
