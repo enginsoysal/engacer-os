@@ -754,14 +754,25 @@ static wdm1413_list_entry *MS driver_list_remove_head1413(wdm1413_list_entry *he
  return first==head?0:first;
 }
 
-static int MS driver_wcsnicmp1413(const uint16_t *left,const uint16_t *right,size_t count){
+static int driver_compare_wide1413(const uint16_t *left,const uint16_t *right,size_t count,
+                                   unsigned ignore_case){
  for(size_t i=0;i<count;++i){
   unsigned a=left[i],b=right[i];
-  if(a>='A'&&a<='Z')a+='a'-'A';
-  if(b>='A'&&b<='Z')b+='a'-'A';
+  if(ignore_case){
+   if(a>='A'&&a<='Z')a+='a'-'A';
+   if(b>='A'&&b<='Z')b+='a'-'A';
+  }
   if(a!=b||!a)return (int)a-(int)b;
  }
  return 0;
+}
+
+static int MS driver_wcsnicmp1413(const uint16_t *left,const uint16_t *right,size_t count){
+ return driver_compare_wide1413(left,right,count,1);
+}
+
+static int MS driver_wcsncmp1413(const uint16_t *left,const uint16_t *right,size_t count){
+ return driver_compare_wide1413(left,right,count,0);
 }
 
 static uint32_t MS driver_random_ex1413(uint32_t *seed){
@@ -1301,6 +1312,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"MmMapLockedPagesSpecifyCache"))return (void *)driver_mdl_map1413;
  if(equal8(name,"MmUnmapLockedPages"))return (void *)driver_mdl_unmap1413;
  if(equal8(name,"MmUnlockPages"))return (void *)driver_mdl_unlock1413;
+ if(equal8(name,"wcsncmp"))return (void *)driver_wcsncmp1413;
  if(equal8(name,"_wcsnicmp"))return (void *)driver_wcsnicmp1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
