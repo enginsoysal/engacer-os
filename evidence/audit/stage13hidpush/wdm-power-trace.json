@@ -1,0 +1,12 @@
+{
+  "build_id": "115f9edab62ef4d4a07ba0f3947d2179",
+  "iso_sha256": "de37a8a7ac82af05c8ecd419ebc8c10d96ca062549cfb27fabdaeb9ad78c98ed",
+  "source_commit": "9d4ad296f697bf3269015a6474a28bf612c5ccf7",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "4617ffb485237c5243c44c575af164012a915da67397681ab6c13a1fa16226bb",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=3830160749\nPUSH_LOCK_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Executive push lock shared counts, exclusivity and negative try-acquisition"
+}
