@@ -28,6 +28,12 @@ typedef struct {
             uint32_t buffer_size,reserved_alignment;
             uint64_t buffer;
         } wmi;
+        struct {
+            uint32_t system_context, reserved_context_alignment;
+            uint32_t type, reserved_type_alignment;
+            uint32_t state, reserved_state_alignment;
+            uint32_t shutdown_type, reserved_shutdown_alignment;
+        } power;
         uint64_t reserved_parameters[4];
     } parameters;
     uint64_t device_object, file_object, completion_routine, context;

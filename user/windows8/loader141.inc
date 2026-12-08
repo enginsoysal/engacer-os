@@ -1079,6 +1079,24 @@ static int32_t driver_usb_query_id1413(wdm1413_device_object *pdo,unsigned kind,
  return 0;
 }
 
+/* A terminal USB device power request is complete only after the
+ * owned native interface has changed link state. */
+static int32_t driver_usb_set_power1413(const wdm1413_io_stack *stack){
+ unsigned state=stack->parameters.power.state;
+ if(stack->parameters.power.type!=1||(state!=1&&state!=4))
+  return (int32_t)0xc00000bbu;
+ unsigned operation=state==1?W8_USB_INTERFACE_RESUME1413:W8_USB_INTERFACE_SUSPEND1413;
+ int64_t status=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,operation,driver_usb_session1413,0,0,0);
+ switch(status){
+ case 0:return 0;
+ case -5:return (int32_t)0xc0000022u;
+ case -6:return (int32_t)0xc000009du;
+ case -50:return (int32_t)0xc00000bbu;
+ case -121:return (int32_t)0xc00000b5u;
+ default:return (int32_t)0xc0000185u;
+ }
+}
+
 static int32_t MS driver_call_lower1413(wdm1413_device_object *pdo,wdm1413_irp *request){
  const int32_t invalid=(int32_t)0xc000000du,unsupported=(int32_t)0xc00000bbu;
  if(!pdo||pdo!=driver_usb_pdo1413||driver_execution_level1413()||
@@ -1100,6 +1118,8 @@ static int32_t MS driver_call_lower1413(wdm1413_device_object *pdo,wdm1413_irp *
  else if(lower->major_function==27&&lower->minor_function==0x13)
   status=driver_usb_query_id1413(pdo,(unsigned)lower->parameters.reserved_parameters[0],
                                 &request->io_status.information);
+ else if(lower->major_function==0x16&&lower->minor_function==2)
+  status=driver_usb_set_power1413(lower);
  request->io_status.result.status=status;
  ++request->current_location;
  request->current_stack=current;
