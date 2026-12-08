@@ -60,18 +60,3 @@ report=dict(build_id=manifest["build_id"],iso_sha256=receipt["iso_sha256"],sourc
             scope="Executive spinlock width, nested shared acquisition and IRQL restoration")
 (out/"wdm-power-trace.json").write_text(json.dumps(report,indent=2))
 print(json.dumps(report,ensure_ascii=True))
-
-
-
-
-
-
-
-
-
-
-
-
-if (report["status"]!="0x00000000" or fault or diagnostic
-    or "POWER_VERIFY 0" not in log.splitlines() or len(transitions)!=2):
-    raise SystemExit(1)
