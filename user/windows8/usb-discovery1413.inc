@@ -51,8 +51,14 @@ static unsigned usb_registry_string1413(HANDLE key,const WCHAR *value,WCHAR *out
 static unsigned usb_registry_has_class1413(HANDLE key,const uint8_t *class_id){
  WCHAR list[256];
  unsigned type=0,bytes=sizeof(list);
- if(f_RegQueryValueExW(key,u"DeviceInterfaceGUIDs",0,&type,list,&bytes)||
-    type!=7||bytes<4||(bytes&1)||bytes>sizeof(list)||list[bytes/2-1]||list[bytes/2-2])return 0;
+ int result=f_RegQueryValueExW(key,u"DeviceInterfaceGUIDs",0,&type,list,&bytes);
+ if(result==2){
+  /* The USB extended-properties descriptor can register a single GUID. */
+  unsigned units=usb_registry_string1413(key,u"DeviceInterfaceGUID",list,sizeof(list)/sizeof(*list));
+  uint8_t parsed[16];
+  return units&&win_guid_parse(list,units,parsed)&&!memcmp(parsed,class_id,sizeof(parsed));
+ }
+ if(result||type!=7||bytes<4||(bytes&1)||bytes>sizeof(list)||list[bytes/2-1]||list[bytes/2-2])return 0;
  unsigned start=0;
  for(unsigned i=0;i<bytes/2&&list[start];++i)if(!list[i]){
   uint8_t parsed[16];
