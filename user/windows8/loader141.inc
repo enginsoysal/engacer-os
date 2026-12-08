@@ -976,6 +976,19 @@ static void *MS driver_pool_allocate1413(uint64_t flags,size_t size,uint32_t tag
  return (void *)(uintptr_t)address;
 }
 
+static void *MS driver_pool_allocate_legacy1413(unsigned type,size_t size,uint32_t tag){
+ unsigned pool=type&~256u; /* POOL_COLD_ALLOCATION is advisory. */
+ if(pool!=0&&pool!=512)return 0; /* NonPagedPool or NonPagedPoolNx. */
+ return driver_pool_allocate1413(0x40,size,tag);
+}
+
+static void *MS driver_pool_allocate_quota1413(unsigned type,size_t size,uint32_t tag){
+ /* The native allocator already charges committed pages to this process. */
+ void *address=driver_pool_allocate_legacy1413(type&~8u,size,tag);
+ if(!address&&!(type&8u))f_RaiseException(0xc000009au,1,0,0);
+ return address;
+}
+
 static void driver_pool_release1413(unsigned slot){
  if(sys8(W8_SYS_UNMAP,driver_pool_address1413(slot),driver_pool1413[slot].bytes,0,0,0))
   fail8("Private driver pool mapping could not be released.");
@@ -1287,6 +1300,14 @@ static void *MS driver_extension_get1413(wdm1413_driver_object *driver,const voi
 
 #include "wpp1413.inc"
 
+static void MS driver_query_system_time_precise1413(uint64_t *result){
+ if(!result||sys8(W8_SYS_ACCESS,(uintptr_t)result,sizeof(*result),2,0,0))
+  fail8("Invalid private driver system time output.");
+ uint64_t now=sys8(W8_SYS_TIME,1,0,0,0,0);
+ if(!now)fail8("The native UTC clock is unavailable.");
+ *result=now;
+}
+
 static int64_t MS driver_performance_counter1413(int64_t *frequency){
  int64_t counter=(int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)frequency,0,0,0);
  if(counter<0)fail8("Invalid driver performance counter output.");
@@ -1438,6 +1459,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"MmUnlockPages"))return (void *)driver_mdl_unlock1413;
  if(equal8(name,"wcsncmp"))return (void *)driver_wcsncmp1413;
  if(equal8(name,"_wcsnicmp"))return (void *)driver_wcsnicmp1413;
+ if(equal8(name,"KeQuerySystemTimePrecise"))return (void *)driver_query_system_time_precise1413;
+ if(equal8(name,"ExAllocatePoolWithTag"))return (void *)driver_pool_allocate_legacy1413;
+ if(equal8(name,"ExAllocatePoolWithQuotaTag"))return (void *)driver_pool_allocate_quota1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
  if(equal8(name,"IoAttachDeviceToDeviceStack"))return (void *)driver_attach_device1413;
