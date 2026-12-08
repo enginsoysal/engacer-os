@@ -113,3 +113,128 @@ static void wdm_registry_close_all1413(void){
   wdm_registry_handles1413[slot]=0;
  }
 }
+
+typedef struct {
+ uintptr_t routine;
+ uint32_t flags;
+ const WCHAR *name;
+ void *context;
+ uint32_t default_type;
+ const void *default_data;
+ uint32_t default_length;
+} wdm_registry_table1413;
+_Static_assert(sizeof(wdm_registry_table1413)==56,"AMD64 RTL_QUERY_REGISTRY_TABLE");
+
+enum {
+ RTL_REGISTRY_REQUIRED1413=4,RTL_REGISTRY_NOEXPAND1413=16,
+ RTL_REGISTRY_DIRECT1413=32,RTL_REGISTRY_TYPECHECK1413=256
+};
+
+static unsigned wdm_registry_counted1413(const WCHAR *text,wdm1413_unicode_string *name){
+ if(!text)return 0;
+ for(unsigned i=0;i<256;i++){
+  if(!interface_access1413(text+i,sizeof(*text),1))return 0;
+  if(!text[i]){
+   *name=(wdm1413_unicode_string){.length=i*2,.maximum_length=i*2+2,.buffer=(uintptr_t)text};
+   return 1;
+  }
+ }
+ return 0;
+}
+
+static int32_t wdm_registry_direct1413(void *context,unsigned type,const void *data,unsigned bytes){
+ const int32_t small=(int32_t)0xc0000023u;
+ if(type==1||type==2||type==7){
+  wdm1413_unicode_string *string=context;
+  if(bytes<2||(bytes&1)||((const WCHAR *)data)[bytes/2-1]||
+     !interface_access1413(string,sizeof(*string),3))return wdf_invalid1413;
+  void *buffer=(void *)(uintptr_t)string->buffer;
+  if(buffer){
+   if(bytes>string->maximum_length)return small;
+   if(!interface_access1413(buffer,bytes,2))return wdf_invalid1413;
+  }else{
+   buffer=driver_pool_allocate1413(0x40,bytes,IF1413_STRING_TAG);
+   if(!buffer)return (int32_t)0xc000009au;
+   string->buffer=(uintptr_t)buffer;
+   string->maximum_length=(uint16_t)bytes;
+  }
+  memcpy(buffer,data,bytes);
+  string->length=(uint16_t)(bytes-2);
+  return 0;
+ }
+ if(bytes>sizeof(uint32_t)){
+  if(!interface_access1413(context,sizeof(int32_t),1))return wdf_invalid1413;
+  int32_t limit=*(const int32_t *)context;
+  unsigned capacity=limit<0?0u-(unsigned)limit:(unsigned)limit;
+  unsigned header=limit<0?0:8;
+  if(capacity<header||bytes>capacity-header)return small;
+  if(!interface_access1413(context,bytes+header,2))return wdf_invalid1413;
+  if(header){
+   uint32_t fields[]={bytes,type};
+   memcpy(context,fields,sizeof(fields));
+  }
+  context=(uint8_t *)context+header;
+ }else if(!interface_access1413(context,bytes,2))return wdf_invalid1413;
+ memcpy(context,data,bytes);
+ return 0;
+}
+
+static int32_t MS wdm_registry_query_table1413(uint32_t relative,const void *path,
+ const wdm_registry_table1413 *table,void *context,const void *environment){
+ const int32_t missing=(int32_t)0xc0000034u,unsupported=(int32_t)0xc00000bbu;
+ if(driver_execution_level1413()||!table)return wdf_invalid1413;
+ uint64_t handle=0;
+ unsigned owned=!(relative&0x40000000u);
+ int32_t status=0;
+ if(owned){
+  if(relative&~0x80000000u)return unsupported;
+  wdm1413_unicode_string name;
+  if(!wdm_registry_counted1413(path,&name))return wdf_invalid1413;
+  wdm1413_object_attributes attributes={.length=sizeof(attributes),.name=&name,.attributes=0x40};
+  status=wdm_registry_open1413(&handle,1,&attributes);
+  if(status&&(status!=missing||!(relative&0x80000000u)))return status;
+ }else{
+  if(relative!=0x40000000u||!path)return wdf_invalid1413;
+  handle=(uintptr_t)path;
+ }
+ (void)context;
+ (void)environment;
+ status=wdf_invalid1413;
+ for(unsigned i=0;i<64;i++){
+  if(!interface_access1413(table+i,sizeof(*table),1))break;
+  wdm_registry_table1413 entry=table[i];
+  if(!entry.name&&!entry.routine){status=0;break;}
+  if(entry.routine||!(entry.flags&RTL_REGISTRY_DIRECT1413)||
+     !(entry.flags&RTL_REGISTRY_TYPECHECK1413)||
+     (entry.flags&~(RTL_REGISTRY_REQUIRED1413|RTL_REGISTRY_NOEXPAND1413|
+                    RTL_REGISTRY_DIRECT1413|RTL_REGISTRY_TYPECHECK1413))){
+   status=unsupported;
+   break;
+  }
+  wdm1413_unicode_string name;
+  if(!wdm_registry_counted1413(entry.name,&name)){status=wdf_invalid1413;break;}
+  uint32_t value[1027],required=0;
+  status=handle?wdm_registry_query1413(handle,&name,2,value,sizeof(value),&required):missing;
+  if(status==missing&&!(entry.flags&RTL_REGISTRY_REQUIRED1413)){
+   unsigned type=entry.default_type&255u;
+   if(!type)continue;
+   if(type!=(entry.default_type>>24)){status=(int32_t)0xc0000024u;break;}
+   if((type==2||type==7)&&!(entry.flags&RTL_REGISTRY_NOEXPAND1413)){status=unsupported;break;}
+   if(!entry.default_length||entry.default_length>4096||
+      !interface_access1413(entry.default_data,entry.default_length,1)){status=wdf_invalid1413;break;}
+   status=wdm_registry_direct1413(entry.context,type,entry.default_data,entry.default_length);
+  }else if(!status){
+   unsigned type=value[1];
+   if(type!=(entry.default_type>>24)){status=(int32_t)0xc0000024u;break;}
+   if((type==2||type==7)&&!(entry.flags&RTL_REGISTRY_NOEXPAND1413)){status=unsupported;break;}
+   status=wdm_registry_direct1413(entry.context,type,value+3,value[2]);
+  }
+  if(status)break;
+  status=wdf_invalid1413;
+ }
+ if(owned&&handle){
+  int32_t closed=wdm_registry_close1413(handle);
+  if(!status)status=closed;
+ }
+ return status;
+}

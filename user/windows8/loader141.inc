@@ -1681,6 +1681,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"__C_specific_handler"))return (void *)driver_seh1413;
  if(equal8(name,"ZwOpenKey"))return (void *)wdm_registry_open1413;
  if(equal8(name,"ZwQueryValueKey"))return (void *)wdm_registry_query1413;
+ if(equal8(name,"RtlQueryRegistryValues")||equal8(name,"RtlQueryRegistryValuesEx"))
+  return (void *)wdm_registry_query_table1413;
  if(equal8(name,"ZwSetValueKey"))return (void *)wdm_registry_set1413;
  if(equal8(name,"ZwClose"))return (void *)wdm_registry_close1413;
  if(equal8(name,"IoInvalidateDeviceRelations"))return (void *)driver_invalidate_relations1413;
