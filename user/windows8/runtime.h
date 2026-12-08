@@ -95,6 +95,13 @@ uint64_t pe8_main(void);
 int64_t pe8_protect145(uint64_t,uint64_t,unsigned,uint64_t);
 int pe8_release(uint64_t);
 int pe8_driver_cancel1413(unsigned);
+#define W8_USB_FILE_TAG1413 (UINT64_C(1)<<62)
+unsigned pe8_usb_publish1413(const char *,WCHAR *,unsigned);
+int64_t pe8_usb_open1413(const WCHAR *,unsigned,unsigned,unsigned,unsigned);
+int64_t pe8_usb_query_file1413(uint64_t);
+int pe8_usb_close1413(uint64_t);
+int32_t pe8_usb_control1413(uint64_t,uint32_t,void *,void *,uint32_t,uint32_t,uint32_t *);
+
 int32_t pe8_driver_control1413(const char *,uint32_t,void *,void *,uint32_t,uint32_t,uint32_t *);
 int64_t pe8_query_memory1411(uint64_t,uint64_t);
 unsigned pe8_disable_thread_notifications(uint64_t);

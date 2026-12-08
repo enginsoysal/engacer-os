@@ -758,6 +758,9 @@ static int64_t file_api143(HANDLE handle,unsigned operation,uint64_t a,uint64_t 
 }
 typedef struct {uint64_t internal,high;uint32_t offset,offset_high;uint64_t event;} overlapped143;
 #ifdef ENGINE_M14
+static unsigned MS f_RtlNtStatusToDosError(uint32_t);
+static int32_t driver_control_buffers1413(const char *,HANDLE,unsigned,const void *,uint32_t,void *,uint32_t,uint32_t *);
+static unsigned usb_file_handle1413(HANDLE handle){return (handle>>62)==1;}
 static int MS f_SetEvent(HANDLE handle);
 static int MS f_ResetEvent(HANDLE handle);
 static unsigned MS f_WaitForSingleObject(HANDLE handle,unsigned timeout);
@@ -806,6 +809,8 @@ static int MS f_GetOverlappedResult(HANDLE handle,const overlapped143 *overlappe
  }
  if(pipe_handle147(handle)){
   if(pipe_api147(WPIPE_QUERY147,handle,0,0)<0)return 0;
+ }else if(usb_file_handle1413(handle)){
+  if(pe8_usb_query_file1413(handle)<0){last8(6);return 0;}
  }else if(file_api143(handle,4,0,0)<0)return 0;
  unsigned status=(unsigned)overlapped->internal;
  if(status==0x103&&wait){
@@ -836,6 +841,9 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  }
  if(access&~0xe00301a0u||share&~7u){last8(87);return UINT64_MAX;}
 #ifdef ENGINE_M14
+ unsigned usb_access=((access>>31)&1u)|((access>>29)&2u);
+ int64_t usb=pe8_usb_open1413(name,usb_access,creation,flags,inherit);
+ if(usb){last8(usb<0?(unsigned)-usb:0);return usb<0?UINT64_MAX:(HANDLE)usb;}
  char device[8];
  if(name&&utf16_to8(name,device,sizeof(device))>=0&&!case8(device,"CONOUT$"))
   return console_output_open(access,creation,inherit);
@@ -1120,7 +1128,12 @@ static int MS f_DeviceIoControl(HANDLE h,unsigned code,void*in,unsigned in_bytes
  if(event&&!f_ResetEvent(event))return 0;
  w8_file_control1413 request={.input=(uintptr_t)in,.output=(uintptr_t)out,
                             .code=code,.input_bytes=in_bytes,.output_bytes=out_bytes};
- int64_t status=file_api143(h,W8_FILE_CONTROL1413,(uintptr_t)&request,0);
+ int64_t status;
+ if(usb_file_handle1413(h)){
+  uint32_t done=0;
+  int32_t nt=driver_control_buffers1413(0,h,code,in,in_bytes,out,out_bytes,&done);
+  status=nt<0?-(int64_t)f_RtlNtStatusToDosError((uint32_t)nt):done;
+ }else status=file_api143(h,W8_FILE_CONTROL1413,(uintptr_t)&request,0);
  unsigned bytes=status<0?0:(unsigned)status;
  if(completion){
   completion->high=bytes;
@@ -1186,7 +1199,8 @@ static int32_t MS f_NtQueryInformationFile(HANDLE handle,io_status_block1413 *io
  if(sys8(W8_SYS_ACCESS,(uintptr_t)ios,sizeof(*ios),2,0,0)||
     sys8(W8_SYS_ACCESS,(uintptr_t)mode,sizeof(*mode),2,0,0))
   return (int32_t)0xc0000005u;
- int64_t result=(int64_t)sys8(W8_SYS_FILE_OP143,handle,W8_FILE_QUERY_MODE1413,0,0,0);
+ int64_t result=usb_file_handle1413(handle)?pe8_usb_query_file1413(handle):
+                (int64_t)sys8(W8_SYS_FILE_OP143,handle,W8_FILE_QUERY_MODE1413,0,0,0);
  if(result<0)return (int32_t)0xc0000008u;
  *mode=(unsigned)result;
  *ios=(io_status_block1413){0,sizeof(*mode)};
@@ -2713,12 +2727,11 @@ static int32_t MS f_WHvRunVirtualProcessor(HANDLE partition,unsigned index,void 
 static int32_t MS f_WHvCancelRunVirtualProcessor(HANDLE partition,unsigned index,unsigned flags){
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CANCEL_VP1413,partition,index,flags,0);
 }
-static int32_t MS f_EngacerDriverControlExW(const WCHAR *path,unsigned code,
+static int32_t driver_control_buffers1413(const char *native,HANDLE handle,unsigned code,
  const void *input,uint32_t input_length,void *output,uint32_t output_length,uint32_t *written){
- char native[256];
  unsigned method=code&3u;
  if(method==3)return (int32_t)0xc000000du;
- if(input_length>65536||output_length>65536||!nativepath8(path,native)||
+ if(input_length>65536||output_length>65536||
     sys8(W8_SYS_ACCESS,(uintptr_t)written,sizeof(*written),2,0,0)||
     (input_length&&sys8(W8_SYS_ACCESS,(uintptr_t)input,input_length,1,0,0))||
     (output_length&&sys8(W8_SYS_ACCESS,(uintptr_t)output,output_length,method==1?1:2,0,0)))
@@ -2737,12 +2750,29 @@ static int32_t MS f_EngacerDriverControlExW(const WCHAR *path,unsigned code,
  }
  if(input_length)memcpy(buffer,input,input_length);
  uint32_t completed=0;
- int32_t status=pe8_driver_control1413(native,code,buffer,transfer,input_length,output_length,&completed);
+ int32_t status=native?pe8_driver_control1413(native,code,buffer,transfer,input_length,output_length,&completed):
+                       pe8_usb_control1413(handle,code,buffer,transfer,input_length,output_length,&completed);
  if(completed&&method!=1)memcpy(output,transfer,completed);
  if(method&&transfer)free8(transfer);
  *written=completed;
  if(buffer)free8(buffer);
  return status;
+}
+static int32_t MS f_EngacerDriverControlExW(const WCHAR *path,unsigned code,
+ const void *input,uint32_t input_length,void *output,uint32_t output_length,uint32_t *written){
+ char native[256];
+ if(!nativepath8(path,native))return (int32_t)0xc000000du;
+ return driver_control_buffers1413(native,0,code,input,input_length,output,output_length,written);
+}
+static int MS f_EngacerPublishUsbDriverW(const WCHAR *driver,WCHAR *name,unsigned capacity){
+ char native[256];
+ if(capacity>256||!nativepath8(driver,native)){last8(87);return 0;}
+ if(!name||sys8(W8_SYS_ACCESS,(uintptr_t)name,capacity*sizeof(*name),2,0,0)){
+  last8(998);return 0;
+ }
+ unsigned error=pe8_usb_publish1413(native,name,capacity);
+ last8(error);
+ return !error;
 }
 static int32_t MS f_EngacerDriverControlW(const WCHAR *path,unsigned code,uint32_t *value){
  if(sys8(W8_SYS_ACCESS,(uintptr_t)value,sizeof(*value),3,0,0))return (int32_t)0xc000000du;
@@ -2831,6 +2861,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(!case8(dll,"engacerdriver.dll")&&name){
   if(equal8(name,"EngacerDriverControlW"))return f_EngacerDriverControlW;
   if(equal8(name,"EngacerDriverControlExW"))return f_EngacerDriverControlExW;
+  if(equal8(name,"EngacerPublishUsbDriverW"))return f_EngacerPublishUsbDriverW;
  }
  if(!case8(dll,"engacergpu.dll")&&name){
   if(equal8(name,"EngacerGpuCreateContext"))return f_EngacerGpuCreateContext;

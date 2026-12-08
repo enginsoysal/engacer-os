@@ -145,6 +145,10 @@ static int iocp_close1411(HANDLE);
 #endif
 static int MS f_CloseHandle(HANDLE handle){
 #ifdef ENGINE_M14
+ if(usb_file_handle1413(handle)){
+  if(pe8_usb_close1413(handle))return 1;
+  last8(6);return 0;
+ }
  int console=console_output_handle(handle,1);
  if(console){if(console<0)last8(6);return console>0;}
  int token=token_close1411(handle);
