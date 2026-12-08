@@ -183,3 +183,31 @@ static int MS f__strncoll(const char *left,const char *right,size_t count){
  }
  return 0;
 }
+
+/* Like the narrow comparisons, these use the CRT's C locale. */
+static int crt_wide_compare1413(const WCHAR *left,const WCHAR *right,size_t count,int fold){
+ while(count--){
+  int a=*left++,b=*right++;
+  if(fold){a=f_tolower(a);b=f_tolower(b);}
+  if(a!=b||!a)return a-b;
+ }
+ return 0;
+}
+
+static int MS f__wcsncoll(const WCHAR *left,const WCHAR *right,size_t count){
+ return crt_wide_compare1413(left,right,count,0);
+}
+
+static int MS f__wcsnicoll(const WCHAR *left,const WCHAR *right,size_t count){
+ /* Legacy msvcrt treats zero as an unbounded folded comparison. */
+ return crt_wide_compare1413(left,right,count?count:SIZE_MAX,1);
+}
+
+static int MS f__wcsicoll(const WCHAR *left,const WCHAR *right){
+ return f__wcsnicoll(left,right,SIZE_MAX);
+}
+
+static int MS f_wcscoll(const WCHAR *left,const WCHAR *right){
+ int difference=f__wcsncoll(left,right,SIZE_MAX);
+ return (difference>0)-(difference<0);
+}

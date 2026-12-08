@@ -1,0 +1,15 @@
+{
+  "seed": 1413268,
+  "windows_provider": "msvcrt.dll",
+  "scope": "C locale, host differential for extracted production C bodies",
+  "passed": true,
+  "checks": {
+    "_strnicmp": 600,
+    "_stricoll": 600,
+    "_wcsncoll": 600,
+    "_wcsnicoll": 600,
+    "_wcsicoll": 600,
+    "wcscoll": 600,
+    "atoi": 600
+  }
+}

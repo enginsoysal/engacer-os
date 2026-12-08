@@ -245,6 +245,15 @@ static int64_t MS f__atoi64(const char *text){
  if(value==(uint64_t)INT64_MAX+1)return INT64_MIN;
  return negative?-(int64_t)value:(int64_t)value;
 }
+static int MS f_atoi(const char *text){
+ if(!text){*f__errno()=22;return 0;}
+ while(*text==' '||(*text>='\t'&&*text<='\r'))++text;
+ unsigned negative=*text=='-';
+ if(negative||*text=='+')++text;
+ uint32_t value=0;
+ while(*text>='0'&&*text<='9')value=value*10+(unsigned)(*text++-'0');
+ return (int32_t)(negative?0u-value:value);
+}
 typedef int (MS *crt_sort_compare8)(const void *,const void *);
 static void crt_swap8(uint8_t *left,uint8_t *right,size_t width){
  for(size_t byte=0;byte<width;++byte){
@@ -2586,7 +2595,9 @@ static const api8 api8_table[]={
  API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),API8(strcpy_s,2),API8(strncpy_s,2),API8(strcat_s,2),API8(_splitpath_s,2),
  API8(tolower,2),API8(islower,2),API8(isalpha,2),API8(isupper,2),API8(isalnum,2),API8(isxdigit,2),
  API8(_strlwr,2),API8(_strupr,2),API8(strcspn,2),API8(strcoll,2),API8(_stricmp,2),API8(_strnicoll,2),API8(_strncoll,2),API8(_itoa_s,2),API8(_ultoa,2),
- API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
+ {"_strnicmp",(void*)(uintptr_t)&f__strnicoll,2},{"_stricoll",(void*)(uintptr_t)&f__stricmp,2},
+ API8(_wcsncoll,2),API8(_wcsnicoll,2),API8(_wcsicoll,2),API8(wcscoll,2),
+ API8(atoi,2),API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
 #ifdef ENGINE_M14
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
  API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),
