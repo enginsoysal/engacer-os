@@ -427,7 +427,7 @@ static void MS driver_dpc_init1413(void *object,driver_dpc_routine1413 routine,v
  for(unsigned i=0;i<16;++i){
   if(driver_dpcs1413[i].object==object)fail8("Private DPC already initialized.");
   if(!driver_dpcs1413[i].object){
-   driver_dpcs1413[i]=(driver_dpc1413){object,context,routine};
+   driver_dpcs1413[i]=(driver_dpc1413){.object=object,.context=context,.routine=routine};
    lock_leave142(&driver_event_lock1413);
    return;
   }
