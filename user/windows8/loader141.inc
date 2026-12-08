@@ -1133,6 +1133,43 @@ static int32_t MS driver_call_lower1413(wdm1413_device_object *pdo,wdm1413_irp *
  return status;
 }
 
+typedef void (MS *driver_power_completion1413)(wdm1413_device_object *,uint8_t,
+                                               uint32_t,void *,wdm1413_io_status *);
+
+static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uint8_t minor,
+ uint32_t state,driver_power_completion1413 completion,void *context,wdm1413_irp **output){
+ if(minor!=0&&minor!=2&&minor!=3)return (int32_t)0xc00000f0u;
+ if(!device||driver_execution_level1413()||
+    (completion&&!driver_callback1413(feature_module1413,(uintptr_t)completion)))
+  return (int32_t)0xc000000du;
+ if(minor!=2||output||(state!=1&&state!=4))return (int32_t)0xc00000bbu;
+
+ lock_enter142(&driver_device_lock1413);
+ wdm1413_device_object *top=driver_stack_top1413(device);
+ unsigned terminal=device==driver_usb_pdo1413&&top==driver_device1413&&
+                   wdf1413.driver&&!wdf1413.driver->major_function[0x16]&&
+                   !driver_device_closing1413;
+ if(terminal)++driver_usb_pdo_refs1413;
+ lock_leave142(&driver_device_lock1413);
+ if(!terminal)return (int32_t)0xc00000bbu;
+
+ wdm1413_irp *request=driver_irp_allocate1413(1,0);
+ if(request){
+  wdm1413_io_stack *stack=(wdm1413_io_stack *)(uintptr_t)request->current_stack-1;
+  stack->major_function=0x16;
+  stack->minor_function=minor;
+  stack->parameters.power.type=1;
+  stack->parameters.power.state=state;
+  driver_call_lower1413(device,request);
+  if(completion)completion(device,minor,state,context,&request->io_status);
+  driver_irp_free1413(request);
+ }
+ lock_enter142(&driver_device_lock1413);
+ --driver_usb_pdo_refs1413;
+ lock_leave142(&driver_device_lock1413);
+ return request?0x103:(int32_t)0xc000009au;
+}
+
 #include "wdm-interface1413.inc"
 #include "version-profile148.h"
 
@@ -1455,6 +1492,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"PoRegisterPowerSettingCallback"))return (void *)power_register1413;
  if(equal8(name,"PoUnregisterPowerSettingCallback"))return (void *)power_unregister1413;
  if(equal8(name,"PoSetPowerState"))return (void *)driver_set_power_state1413;
+ if(equal8(name,"PoRequestPowerIrp"))return (void *)driver_request_power_irp1413;
  if(equal8(name,"PoStartNextPowerIrp"))return (void *)driver_start_next_power_irp1413;
  if(equal8(name,"PoGetSystemWake"))return (void *)driver_get_system_wake1413;
  if(equal8(name,"PoSetSystemWake"))return (void *)driver_set_system_wake1413;
