@@ -61,7 +61,7 @@ def exchange(listener):
             if not chunk:break
             observed.extend(chunk)
         if bytes(observed)==wire_out:
-            time.sleep(1.0)
+            time.sleep(1.5)
             peer.sendall(wire_in)
             reply_sent=True
         peer.settimeout(2)
@@ -95,7 +95,7 @@ report={"build_id":receipt["build_id"],"source_commit":manifest["source_commit"]
  "caller_cancel_result":"WINUSB_CANCEL_API=00000001 00" in output and "WINUSB_CANCEL_RESULT=c0000120 00" in output and "WINUSB_CANCEL_BUFFER=000000cc 00" in output and not fault,
  "controller_cancel_verified":retired>=1 and submitted>=1,
  "followup_read_completed":"WINUSB_BULK_IN=00000000 0b b1 00 08 89 58 13 60 c3 85 17 b9" in output and received==wire_out.hex() and reply_sent and not fault,
- "scope":"Original x64 WinUSB pending bulk-IN cancellation on one QEMU virtual USB serial device; host delays IN data for one second; not physical USB, app-pair ownership or release qualification"}
+ "scope":"Original x64 WinUSB pending bulk-IN cancellation on one QEMU virtual USB serial device; host waits for exact bulk-OUT then delays IN data 1.5 seconds; not physical USB, app-pair ownership or release qualification"}
 report["cancel_completed"]=report["caller_cancel_result"] and report["controller_cancel_verified"]
 report["passed"]=report["cancel_completed"] and report["followup_read_completed"]
 (out/"winusb-cancel-live.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
