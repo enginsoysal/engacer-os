@@ -33,7 +33,7 @@ if not receipt["passed"] or receipt["build_id"]!=manifest["build_id"] or receipt
 base=Path(os.environ["LOCALAPPDATA"])/"EngineOS/Tests/M6/m141-stage13hidusb-compact"/receipt["owned_fixture"]/"owned.img"
 work,disk,_=clone(ui,base,"m1413-original-hidusb")
 def boot(name):
-    extra=["-cpu","max,x2apic=off,rdrand=on","-d","in_asm,exec,nochain","-dfilter","0x110000000+0x200000","-D",str(out/"driver-execution.log")]
+    extra=["-cpu","max,x2apic=off,rdrand=on"]
     vm=ui.guest(work/name,disk,media="installed",ready="M7_DESKTOP_READY",ram=128,extra=extra)
     ui.s.normal_boot(vm)
     return vm
@@ -59,7 +59,6 @@ with boot("original-hidusb") as g:
     finally:
         (out/"hidusb-serial.log").write_text(g.log()[marker:],encoding="utf-8")
         serial=g.log()[marker:]
-trace=(out/"driver-execution.log").read_text(encoding="utf-8",errors="replace") if (out/"driver-execution.log").exists() else ""
 entry=re.search(r"^WDM DriverEntry hidusb\.sys status=0x([0-9a-f]{8})$",output,re.I|re.M)
 control=re.search(r"^HIDUSB_CONTROL_STATUS=([0-9a-f]{8})$",output,re.I|re.M)
 unresolved=re.search(r"Unsupported import: ([^\r\n]+)",output)
@@ -72,9 +71,8 @@ report=dict(build_id=receipt["build_id"],iso_sha256=receipt["iso_sha256"],source
             control_status=("0x"+control[1] if control else None),unresolved_import=(unresolved[1] if unresolved else None),
             process_fault=(dict(zip(("vector","rip","address"),fault.groups())) if fault else None),
             hid_register_minidriver_resolved="Resolved app-private driver export: HIDCLASS.SYS!HidRegisterMinidriver" in output,
-            qemu_driver_trace_sha256=hashlib.sha256(trace.encode("utf-8")).hexdigest(),
             hid_device_enumeration_verified=False,hid_report_io_verified=False)
 (out/"hidusb-trace.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True))
-if not entry or entry[1].lower()!="00000000" or unresolved or fault:
+if not entry or entry[1].lower()!="00000000" or not report["hid_register_minidriver_resolved"] or unresolved or fault:
     raise SystemExit("Original HID USB mini-driver did not complete DriverEntry cleanly")

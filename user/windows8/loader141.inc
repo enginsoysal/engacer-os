@@ -1308,6 +1308,25 @@ static int32_t MS driver_call_lower1413(wdm1413_device_object *pdo,wdm1413_irp *
  return status;
 }
 
+/* IoSetCompletionRoutineEx stores a driver-owned callback in the next lower
+ * stack slot. The current IofCallDriver path is synchronous, so the active
+ * module remains pinned until that callback returns. */
+static int32_t MS driver_set_completion_ex1413(wdm1413_device_object *device,
+ wdm1413_irp *request,uintptr_t callback,void *context,uint8_t success,uint8_t error,uint8_t cancel){
+ const int32_t invalid=(int32_t)0xc000000du;
+ if(!device||device!=driver_device1413||!request||!callback||success>1||error>1||cancel>1||
+    (!success&&!error&&!cancel)||!driver_irp_has_stack1413(request)||
+    !driver_callback1413(feature_module1413,callback))return invalid;
+ uintptr_t current=request->current_stack;
+ if(current<sizeof(wdm1413_io_stack))return invalid;
+ wdm1413_io_stack *lower=(wdm1413_io_stack *)(current-sizeof(*lower));
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)lower,sizeof(*lower),3,0,0))return invalid;
+ lower->completion_routine=callback;
+ lower->context=(uintptr_t)context;
+ lower->control=(lower->control&~0xe0u)|(cancel?0x20u:0)|(success?0x40u:0)|(error?0x80u:0);
+ return 0;
+}
+
 #include "wdm-interface1413.inc"
 #include "version-profile148.h"
 
@@ -1987,6 +2006,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoWMIRegistrationControl"))return (void *)driver_wmi_control1413;
  if(equal8(name,"IoWMIDeviceObjectToProviderId"))return (void *)driver_wmi_provider1413;
  if(equal8(name,"IoWMIWriteEvent"))return (void *)driver_wmi_write_event1413;
+ if(equal8(name,"IoSetCompletionRoutineEx"))return (void *)driver_set_completion_ex1413;
  if(equal8(name,"IofCallDriver"))return (void *)driver_call_lower1413;
  if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
