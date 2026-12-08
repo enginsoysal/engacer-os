@@ -1,0 +1,9 @@
+{
+  "build_id": "fdaf26a95f42c7d14c18383c1d261a8c",
+  "iso_sha256": "0d4200fec97f89683a8fc33203a64b1232d9e02226bf3e096ef4e45cc5621b06",
+  "source_commit": "b22cc3cbe2e2debc9b8a3561f9c8289f58ff950f",
+  "caller_sha256": "bc20c81649ba910dbba66fe2e62965127a5e88ba674914ee9d8f3f3283cac82a",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2561527045\nRunning the Windows executable in a protected process.\n\nFILE_MODE_RESULT=00\n",
+  "status": "0x00000000",
+  "scope": "Two simultaneous file handles with independent mode; short output, unsupported class, null output and closed handle rejected"
+}
