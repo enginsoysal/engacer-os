@@ -1327,6 +1327,16 @@ static int32_t MS driver_set_completion_ex1413(wdm1413_device_object *device,
  return 0;
 }
 
+/* Windows Vista and later route power IRPs through the ordinary I/O manager.
+ * This target models only its synchronous, USB-backed lower stack. */
+static int32_t MS driver_power_call1413(wdm1413_device_object *device,wdm1413_irp *request){
+ if(!request||!driver_irp_has_stack1413(request))return (int32_t)0xc000000du;
+ const wdm1413_io_stack *stack=(const void *)(uintptr_t)request->current_stack;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)stack,sizeof(*stack),1,0,0)||stack->major_function!=0x16)
+  return (int32_t)0xc000000du;
+ return driver_call_lower1413(device,request);
+}
+
 #include "wdm-interface1413.inc"
 #include "version-profile148.h"
 
@@ -2007,6 +2017,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoWMIDeviceObjectToProviderId"))return (void *)driver_wmi_provider1413;
  if(equal8(name,"IoWMIWriteEvent"))return (void *)driver_wmi_write_event1413;
  if(equal8(name,"IoSetCompletionRoutineEx"))return (void *)driver_set_completion_ex1413;
+ if(equal8(name,"PoCallDriver"))return (void *)driver_power_call1413;
  if(equal8(name,"IofCallDriver"))return (void *)driver_call_lower1413;
  if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;

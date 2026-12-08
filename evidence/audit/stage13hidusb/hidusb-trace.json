@@ -1,0 +1,21 @@
+{
+  "build_id": "6d59ba2a2ed31cc0ba8795a08ffd7d15",
+  "iso_sha256": "5cffe10d2a17565adc66f4f17b05d2b9e8a336847e109838714b12ff10dec7c3",
+  "source_commit": "69ae16ccd9356426c2d3ae4106f3bfc64f29c59e",
+  "caller_sha256": "00ccf463bc87bd7dd2604073e407efdfb5c29f6018c66a8b1d94343488894633",
+  "driver_sha256": "eb1d32cf0fb5b294832e6ee9639b63c276b3144c0210554ed107c3799a03cede",
+  "dependency_sha256": {
+    "hidclass.sys": "550a5ff35559ea9805feca5f5c739a61a82fa1dea62d5ae2758b222fc10a3a4a",
+    "usbd.sys": "064e5794cb07aaeec3c72823c9df7285eb93a91c8dc72916ceb9446363161736",
+    "wmilib.sys": "24ef49436964332ee7a8886510ce31e409305779cb4e8cc988642ae1d93b29d8",
+    "hidparse.sys": "4d97b084ad720d9592dc894c72f45c4f4bcffad3ab7aeb87b1ab09808e6da1c1"
+  },
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2246928877\nRunning the Windows executable in a protected process.\n\nMapped PE image: hidusb.sys bytes=81920 source-fnv32=2909122146\nUnsupported import: ntoskrnl.exe!PoCallDriver\nHIDUSB_CONTROL_STATUS=c0000139\n",
+  "driver_entry_status": null,
+  "control_status": "0xc0000139",
+  "unresolved_import": "ntoskrnl.exe!PoCallDriver",
+  "process_fault": null,
+  "hid_register_minidriver_resolved": false,
+  "hid_device_enumeration_verified": false,
+  "hid_report_io_verified": false
+}
