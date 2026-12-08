@@ -79,6 +79,20 @@ static void MS driver_cancel_release1413(uint8_t level){
  (void)level;
  lock_leave142(&driver_cancel_lock1413);
 }
+static uintptr_t driver_cancel_mark1413(wdm1413_irp *request,uint8_t level){
+ __atomic_store_n(&request->cancel,1,__ATOMIC_RELEASE);
+ uintptr_t callback=__atomic_exchange_n(&request->cancel_routine,0,__ATOMIC_ACQ_REL);
+ if(callback)request->cancel_irql=level;
+ return callback;
+}
+
+static unsigned driver_cancel_invoke1413(const module141 *module,uintptr_t callback,
+ wdm1413_device_object *device,wdm1413_irp *request){
+ if(!callback||!driver_callback1413(module,callback))return 0;
+ ((void(MS*)(wdm1413_device_object *,wdm1413_irp *))callback)(device,request);
+ return 1;
+}
+
 int pe8_driver_cancel1413(unsigned owner){
  // The WDF dispatcher invokes its own cancel callback on the owning thread.
  uint64_t expected=owner;
@@ -92,13 +106,10 @@ int pe8_driver_cancel1413(unsigned owner){
  lock_enter142(&driver_request_lock1413);
  wdm1413_irp *request=driver_request1413;
  int marked=request&&owner&&driver_pending_owner1413==owner&&!driver_completed1413&&
-     !__atomic_exchange_n(&request->cancel,1,__ATOMIC_ACQ_REL);
- uint64_t callback=marked?__atomic_exchange_n(&request->cancel_routine,0,__ATOMIC_ACQ_REL):0;
- if(callback)request->cancel_irql=level;
+     !__atomic_load_n(&request->cancel,__ATOMIC_ACQUIRE);
+ uintptr_t callback=marked?driver_cancel_mark1413(request,level):0;
  lock_leave142(&driver_request_lock1413);
- if(callback&&driver_callback1413(driver_work1413.module,callback)){
-  ((void(MS*)(wdm1413_device_object *,wdm1413_irp *))(uintptr_t)callback)(driver_work1413.device,request);
- }
+ driver_cancel_invoke1413(driver_work1413.module,callback,driver_work1413.device,request);
  if(__atomic_load_n(&driver_cancel_lock1413.owner,__ATOMIC_RELAXED)==tid142())
   driver_cancel_release1413(level);
  lock_leave142(&driver_cancel_call_lock1413);
@@ -1105,6 +1116,32 @@ static unsigned driver_irp_has_stack1413(const wdm1413_irp *request){
  return valid;
 }
 
+static uint8_t MS driver_irp_cancel1413(wdm1413_irp *request){
+ if(driver_execution_level1413()||!driver_irp_has_stack1413(request))return 0;
+ lock_enter142(&driver_cancel_call_lock1413);
+ uint8_t level;
+ driver_cancel_acquire1413(&level);
+ lock_enter142(&driver_request_lock1413);
+ unsigned active=request!=driver_request1413||!driver_completed1413;
+ uintptr_t callback=active?driver_cancel_mark1413(request,level):0;
+ lock_leave142(&driver_request_lock1413);
+ wdm1413_device_object *device=0;
+ if(callback&&request->current_location<=request->stack_count){
+  const wdm1413_io_stack *stack=(const void *)(uintptr_t)request->current_stack;
+  if(!sys8(W8_SYS_ACCESS,(uintptr_t)stack,sizeof(*stack),1,0,0)){
+   lock_enter142(&driver_device_lock1413);
+   void *object=(void *)(uintptr_t)stack->device_object;
+   if(driver_object_refs1413(object))device=object;
+   lock_leave142(&driver_device_lock1413);
+  }
+ }
+ unsigned called=driver_cancel_invoke1413(feature_module1413,callback,device,request);
+ if(__atomic_load_n(&driver_cancel_lock1413.owner,__ATOMIC_RELAXED)==tid142())
+  driver_cancel_release1413(level);
+ lock_leave142(&driver_cancel_call_lock1413);
+ return (uint8_t)called;
+}
+
 static int32_t driver_usb_query_id1413(wdm1413_device_object *pdo,unsigned kind,uint64_t *information){
  if(kind>1)return (int32_t)0xc00000bbu;
  uint16_t ids[64];
@@ -1614,6 +1651,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
   return (void *)driver_file_keep_alive1413;
  if(equal8(name,"IoAllocateIrp"))return (void *)driver_irp_allocate1413;
  if(equal8(name,"IoReuseIrp"))return (void *)driver_irp_reuse1413;
+ if(equal8(name,"IoCancelIrp"))return (void *)driver_irp_cancel1413;
  if(equal8(name,"IoFreeIrp"))return (void *)driver_irp_free1413;
  if(equal8(name,"IoAllocateMdl"))return (void *)driver_mdl_allocate1413;
  if(equal8(name,"IoBuildPartialMdl"))return (void *)driver_mdl_partial1413;
