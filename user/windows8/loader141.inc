@@ -2269,6 +2269,8 @@ static void *driver_export_import1413(module141 *owner,const char *dll,const cha
  void *symbol=pe8_symbol_impl142((uintptr_t)provider->base,name,ordinal);
  if(!symbol||!driver_callback1413(provider,(uintptr_t)symbol))return 0;
  owner->dependencies|=UINT32_C(1)<<index;
+ print8("Resolved app-private driver export: ");print8(dll);print8("!");
+ if(name)print8(name);else number8(ordinal);print8("\n");
  return symbol;
 }
 
@@ -2293,6 +2295,9 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
      else{
       fn=driver_import1413(dll,symbol,ordinal);
       if(!fn&&case8(dll,"ntoskrnl.exe")&&case8(dll,"wpprecorder.sys"))
+       fn=driver_export_import1413(m,dll,symbol,ordinal);
+      unsigned dll_length=len8(dll);
+      if(!fn&&dll_length>4&&case8(dll+dll_length-4,".sys"))
        fn=driver_export_import1413(m,dll,symbol,ordinal);
      }
     }else
@@ -2852,6 +2857,11 @@ static int32_t driver_instance_open1413(driver_instance1413 *context,const char 
  if(exports<0)return exports;
  int32_t initialized=((int32_t(MS*)(wdm1413_driver_object *,wdm1413_unicode_string *))(uintptr_t)entry)
     (driver,&context->registry);
+ print8("WDM DriverEntry ");print8(module->name);print8(" status=0x");
+ static const char digits[]="0123456789abcdef";
+ char status_text[9];
+ for(unsigned i=0;i<8;++i)status_text[i]=digits[((uint32_t)initialized>>(28-4*i))&15];
+ status_text[8]=0;print8(status_text);print8("\n");
  driver_feature_flush1413();
  if(initialized<0)return initialized;
  context->initialized=1;
