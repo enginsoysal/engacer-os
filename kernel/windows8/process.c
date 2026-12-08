@@ -2065,7 +2065,7 @@ static int64_t dispatch8(trap_frame*f){
  /* A DPC may set an owned event without blocking. Keep waits, handle
     mutations and other synchronization operations at their usual level. */
  unsigned signal_event=f->rax==W8_SYS_SYNC_OPERATION&&f->rsi==1&&
-                       !f->rdx&&!f->r10&&!f->r8;
+                       !f->rdx&&(!f->r10||f->r10==1)&&!f->r8;
  if(threads142[current142].driver_spin_count1413&&!signal_event&&
     f->rax!=W8_SYS_WDM_SPIN1413&&f->rax!=W8_SYS_EXIT&&f->rax!=W8_SYS_OUTPUT)return -87;
 #endif

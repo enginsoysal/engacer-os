@@ -533,9 +533,15 @@ static uint8_t MS driver_timer_cancel1413(void *object){
 static int32_t MS driver_event_set1413(void *object,int32_t increment,uint8_t wait){
  HANDLE handle=driver_dispatch_handle1413(object,1);
  int32_t previous=0;
- if(increment||wait||!handle||
-    sys8(W8_SYS_SYNC_OPERATION,handle,1,(uintptr_t)&previous,0,0))
-  fail8("Unsupported private driver event signal.");
+ unsigned dpc_level=driver_execution_level1413()==2;
+ if(increment||wait||!handle)fail8("Unsupported private driver event signal.");
+ if(dpc_level){
+  int64_t result=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,1,0,1,0);
+  if(result<0)fail8("Private DPC event signal failed.");
+  return (int32_t)result;
+ }
+ int64_t result=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,1,(uintptr_t)&previous,0,0);
+ if(result<0)fail8("Private driver event signal failed.");
  return previous;
 }
 
