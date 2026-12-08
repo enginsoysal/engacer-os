@@ -1,0 +1,23 @@
+{
+  "build_id": "7f9fef5f9310601b581095233862a67a",
+  "iso_sha256": "33747595a3d0d36352cbf2fa8b41e81447be885ec0d3ae6aa1d0fa994796949c",
+  "source_commit": "f0203e6dac8167066f536fff8b6fe66ef1d5c654",
+  "fixture_sha256": "557fa7ddc6a096cb7589c7d420de3eb517fddde0cf46b91c6680aa1c3e5c2e29",
+  "value": "0x3b5f2151u",
+  "scope": "Owned physical USB device property copied to disk, read after disk-only reboot, then deleted",
+  "phases": [
+    {
+      "phase": 1,
+      "passed": true,
+      "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=4134023156\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=3823229122\nWDM_DEVICE_TEST_STATU=00000000\n",
+      "caller_sha256": "fea84cac374a1d9b3ca349f3164f1a2e31fd3e356a862dfa56964a6c2069c2b3"
+    },
+    {
+      "phase": 2,
+      "passed": true,
+      "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1557792806\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=3823229122\nWDM_DEVICE_TEST_STATU=00000000\n",
+      "caller_sha256": "aa51b127475d371a49e60a647b61bfa8a43de5ed8c68419469fecc5fcbfe330d"
+    }
+  ],
+  "passed": true
+}
