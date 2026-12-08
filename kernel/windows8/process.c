@@ -32,7 +32,7 @@ extern void *memmove(void*,const void*,size_t);
 #define OWN8 10000u
 #define WRITE8_PAGES 2048u
 #define TRAP8 (KERNEL_STACK+0x80000)
-typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy,inherit,shared;} file8;
+typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy,inherit,shared,mode;} file8;
 #define THREADS142 16u
 #define THREAD_APCS1411 16u
 #ifdef ENGINE_M14
@@ -2232,6 +2232,7 @@ static int64_t dispatch8(trap_frame*f){
     if(c>1||d||e)return -87;
     grant->inherit=(unsigned)c;return 0;
    case W8_FILE_COPY148:return d||e?-87:file_copy148((unsigned)slot,c);
+   case W8_FILE_QUERY_MODE1413:return c||d||e?-87:(int64_t)grant->mode;
    case W8_FILE_CONTROL1413:
     if(d||e)return -87;
     if(!device_installation_current1413())return -5;

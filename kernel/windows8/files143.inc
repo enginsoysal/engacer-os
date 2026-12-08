@@ -96,7 +96,8 @@ static unsigned file_resize143(file_object143*object,uint64_t size){
 }
 static int64_t file_open143(const char*path,unsigned access,unsigned share,unsigned creation,unsigned flags,unsigned legacy){
  unsigned inherit=(flags&W8_FILE_OPEN_INHERIT1411)!=0;
- flags&=~W8_FILE_OPEN_INHERIT1411;
+ unsigned asynchronous=(flags&W8_FILE_OPEN_OVERLAPPED1413)!=0;
+ flags&=~(W8_FILE_OPEN_INHERIT1411|W8_FILE_OPEN_OVERLAPPED1413);
  if(access&~(31u|W8_FILE_EXECUTE1411)||share&~7u||creation<1||creation>5)return -87;
  if(!path_content1410(path)||((access&22)&&!path8(path,1)))return -5;
 #ifdef ENGINE_M14
@@ -129,6 +130,7 @@ static int64_t file_open143(const char*path,unsigned access,unsigned share,unsig
  file8*grant=files8+slot;memset(grant,0,sizeof(*grant));grant->live=1;grant->write=(access&2)!=0;grant->access=access;grant->share=share;grant->object=object;grant->generation=++file_generation143;
  grant->size=value->size;grant->legacy=legacy;copy8(grant->path,path,256);++value->refs;if(flags&0x04000000u)value->delete_pending=1;
  grant->inherit=inherit;
+ grant->mode=(asynchronous?0:0x20u)|(flags&0x04000000u?0x1000u:0);
  return slot;
 }
 static uint64_t file_token143(unsigned slot){return W8_FILE_TAG143|((uint64_t)files8[slot].generation<<5)|slot;}

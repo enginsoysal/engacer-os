@@ -858,6 +858,9 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  if(access&0x20000000u)request.access|=W8_FILE_EXECUTE1411|8u;
  if(access&0x20u)request.access|=W8_FILE_EXECUTE1411;
  if(inherit)request.flags|=W8_FILE_OPEN_INHERIT1411;
+#ifdef ENGINE_M14
+ request.flags|=flags&W8_FILE_OPEN_OVERLAPPED1413;
+#endif
  if(!nativepath8(name,request.path))return UINT64_MAX;
  w8_file_info info;int exists=!stat8(request.path,&info);
  int64_t result=(int64_t)sys8(W8_SYS_FILE_OPEN143,(uint64_t)&request,0,0,0,0);if(result<0){last8((unsigned)-result);return UINT64_MAX;}
@@ -1173,6 +1176,20 @@ static unsigned MS f_vDbgPrintExWithPrefix(const char *prefix,unsigned component
  (void)format;
  (void)arguments;
  // No kernel debugger subscribes to protected Windows process diagnostics.
+ return 0;
+}
+typedef struct { uint64_t status, information; } io_status_block1413;
+static int32_t MS f_NtQueryInformationFile(HANDLE handle,io_status_block1413 *ios,
+                                          unsigned *mode,unsigned bytes,unsigned info_class){
+ if(info_class!=16)return (int32_t)0xc0000003u; /* FileModeInformation */
+ if(bytes<sizeof(*mode))return (int32_t)0xc0000004u;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)ios,sizeof(*ios),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)mode,sizeof(*mode),2,0,0))
+  return (int32_t)0xc0000005u;
+ int64_t result=(int64_t)sys8(W8_SYS_FILE_OP143,handle,W8_FILE_QUERY_MODE1413,0,0,0);
+ if(result<0)return (int32_t)0xc0000008u;
+ *mode=(unsigned)result;
+ *ios=(io_status_block1413){0,sizeof(*mode)};
  return 0;
 }
 static unsigned MS f_RtlNtStatusToDosError(uint32_t status){
@@ -2483,7 +2500,7 @@ static const api8 api8_table[]={
  API8(vDbgPrintExWithPrefix,30),
  API8(RtlVirtualUnwind,30),API8(RtlLookupFunctionEntry,30),API8(RtlVirtualUnwind,1),API8(RtlLookupFunctionEntry,1),
  API8(VerSetConditionMask,30),
- API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),
+ API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),API8(NtQueryInformationFile,30),
  API8(RtlInstallFunctionTableCallback,30),API8(RtlDeleteFunctionTable,30),
  API8(RtlCaptureContext,30),API8(RtlCaptureContext,1),
  API8(RtlRestoreContext,30),API8(RtlRestoreContext,1),
