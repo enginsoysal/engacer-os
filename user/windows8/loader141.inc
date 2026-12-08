@@ -912,6 +912,13 @@ static uint32_t MS driver_random_ex1413(uint32_t *seed){
 static int32_t MS driver_pure_call1413(void){
  fail8("Original kernel driver invoked a pure virtual function.");
 }
+static uintptr_t MS driver_bits_set1413(uintptr_t value){
+ value-= (value>>1)&(uintptr_t)0x5555555555555555ull;
+ value=(value&(uintptr_t)0x3333333333333333ull)+((value>>2)&(uintptr_t)0x3333333333333333ull);
+ value=(value+(value>>4))&(uintptr_t)0x0f0f0f0f0f0f0f0full;
+ value*= (uintptr_t)0x0101010101010101ull;
+ return value>>(sizeof(uintptr_t)*8-8);
+}
 
 /* The caller holds driver_device_lock1413. Only this driver's live devices are admitted. */
 static unsigned *driver_object_refs1413(const void *object){
@@ -1842,6 +1849,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  }
  if(ordinal||!name)return 0;
  if(!case8(dll,"ntoskrnl.exe")&&equal8(name,"_purecall"))return (void *)driver_pure_call1413;
+ if(!case8(dll,"ntoskrnl.exe")&&equal8(name,"RtlNumberOfSetBitsUlongPtr"))return (void *)driver_bits_set1413;
  if(!case8(dll,"hal.dll")&&equal8(name,"KeQueryPerformanceCounter"))return (void *)driver_performance_counter1413;
  if(!case8(dll,"usbd.sys")){
   if(equal8(name,"USBD_ParseDescriptors"))return (void *)driver_parse_descriptors1413;
