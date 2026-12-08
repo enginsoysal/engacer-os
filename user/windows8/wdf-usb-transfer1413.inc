@@ -231,9 +231,23 @@ static void wdf_usb_execute_transfer1413(uint64_t request,wdf1413_transfer *tran
   wdf1413_memory_descriptor memory={.type=1,.value=buffer+offset,.access.size=(uint32_t)length};
   status=wdf_usb_pipe_transfer1413(globals,pipe->handle,0,0,&memory,&done,input);
  }
+ if(notify&&status==(int32_t)0xc0000120u&&wdf_control1413->cancel_routine){
+  uintptr_t routine=wdf_control1413->cancel_routine;
+  wdf_control1413->cancel_routine=0;
+  wdf_control1413->cancelled=1;
+  ((void(MS*)(uint64_t))routine)(wdf1413.file.request);
+ }
+ transfer->pending=0;
  transfer->status=status;
  if(notify){
-  wdf1413_usb_completion usb={.usbd_status=status<0?0x80000000u:0,.type=input?6:5,
+  uint32_t usbd_status=0;
+  switch((uint32_t)status){
+  case 0xc0000120u:usbd_status=0xc0010000u;break; /* USBD_STATUS_CANCELED */
+  case 0xc00000b5u:usbd_status=0xc0006000u;break; /* USBD_STATUS_TIMEOUT */
+  case 0xc000009du:usbd_status=0xc0007000u;break; /* USBD_STATUS_DEVICE_GONE */
+  default:if(status<0)usbd_status=0x80000000u;break;
+  }
+  wdf1413_usb_completion usb={.usbd_status=usbd_status,.type=input?6:5,
    .memory=transfer->memory,.length=done,.offset=offset};
   wdf1413_request_completion completion={.size=sizeof(completion),.type=0x40,.status=status,
    .information=done,.usb=&usb};
@@ -301,7 +315,6 @@ static void wdf_usb_drain_transfer1413(void){
    }
   }
   control->pending_transfer=0;
-  transfer->pending=0;
   wdf_usb_execute_transfer1413(request,transfer,pipe,1);
  }
  if(control->pending_transfer)fail8("Private WDF transfer did not drain before request retirement.");
