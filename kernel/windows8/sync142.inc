@@ -9,7 +9,7 @@
 /* Win32 reserves the bottom two bits for caller-defined handle flags. */
 enum { SYNC_SLOT_SHIFT142=2, SYNC_GENERATION_SHIFT142=8, SYNC_GENERATION_MAX142=0x1fffff };
 #define SYNC_INHERIT1411 0x80000000u
-typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t refs,active,period,creator;uint64_t due;char owner[256];uint16_t name[96];uint64_t mutex_thread;uint32_t mutex_process,mutex_depth,abandoned,padding;} sync_object142;
+typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t refs,active,period,creator;uint64_t due;char owner[256];uint16_t name[96];uint64_t mutex_thread;uint32_t mutex_process,mutex_depth,abandoned,deferred_timer;} sync_object142;
 _Static_assert(sizeof(sync_object142)==512,"Eight lazy synchronization records per page");
 static uint8_t sync_used142[SYNC_OBJECTS142];static uint64_t sync_pages142[16];static unsigned sync_generation142;
 static sync_object142*sync_object_at142(unsigned i){return (void*)(uintptr_t)(SYNC_BASE142+(uint64_t)i*512);}
@@ -120,7 +120,7 @@ static unsigned sync_deadline_needed142(void){unsigned saved=active_space142,nee
 #ifdef ENGINE_M14
  if((t->wait_all&2)&&ui_message_timer_deadline148(i,t->message_wait_mask)!=UINT64_MAX){needed=1;break;}
 #endif
- for(unsigned n=0;n<t->wait_count;++n){int slot=sync_slot142(t->wait_handles[n]);if(slot>=0){sync_object142*o=sync_object_at142(spaces142[p]->sync_handles[slot].object);if((o->kind==3&&o->active)||o->kind==5){needed=1;break;}}}}}active_space142=saved;return needed;}
+ for(unsigned n=0;n<t->wait_count;++n){int slot=sync_slot142(t->wait_handles[n]);if(slot>=0){sync_object142*o=sync_object_at142(spaces142[p]->sync_handles[slot].object);if((o->kind==3&&o->active&&!o->deferred_timer)||o->kind==5){needed=1;break;}}}}}active_space142=saved;return needed;}
 static int64_t finish_wait142(trap_frame *frame,thread142 *thread,unsigned timeout){
  if(thread->alertable&&user_apc_ready1413(thread)){thread->alertable=0;return 192;}
  int64_t result=evaluate_wait142(thread,1);
@@ -161,12 +161,14 @@ static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint
  }
  if(!(cap->access&2))return -5;
 #ifdef ENGINE_M14
- if(operation==W8_SYNC_TIMER_REPLACE1413||operation==W8_SYNC_TIMER_CANCEL1413){
+ if(operation==W8_SYNC_TIMER_REPLACE1413||operation==W8_SYNC_TIMER_CANCEL1413||
+    operation==W8_SYNC_TIMER_REPLACE_DEFERRED1413){
   if(o->kind!=3)return -6;
   if(argument||(operation==W8_SYNC_TIMER_CANCEL1413&&value))return -87;
   update_sync_timer142(o,m3_clock_ticks()*10);
   unsigned previous=o->active;
-  if(operation==W8_SYNC_TIMER_REPLACE1413){
+  if(operation!=W8_SYNC_TIMER_CANCEL1413){
+   o->deferred_timer=operation==W8_SYNC_TIMER_REPLACE_DEFERRED1413;
    o->due=value;
    o->period=0;
    o->count=0;
@@ -183,7 +185,7 @@ static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint
   o->count=operation==1;
  }
  else if(operation==3){if(o->kind!=2)return -6;if(!value||value>INT32_MAX)return -87;if(value>(uint64_t)(o->maximum-o->count))return -298;int previous=o->count;if(argument&&user8(argument,&previous,4,1))return -87;o->count+=(int)value;}
- else if(operation==4){if(o->kind!=3)return -6;if(argument>INT32_MAX)return -87;o->due=value;o->period=(unsigned)argument;o->count=0;o->active=1;}
+ else if(operation==4){if(o->kind!=3)return -6;if(argument>INT32_MAX)return -87;o->deferred_timer=0;o->due=value;o->period=(unsigned)argument;o->count=0;o->active=1;}
  else if(operation==5){if(o->kind!=3)return -6;o->active=0;}
  else return -87;refresh_sync_waits142();return 0;
 }

@@ -107,7 +107,7 @@ typedef struct {uint16_t title[128];char queue[1024];} w8_print_metadata1413;
 typedef struct {char source[256],command[1200],directory[256];uint32_t flags;uint64_t environment;uint32_t environment_bytes,error_mode148;uint32_t inherit147,startup_flags147;uint64_t std_handles147[3];} w8_process_request;
 typedef struct {uint32_t type,state,accepted,exit_code,service_exit,checkpoint,wait_hint;} w8_service_status1411;
 typedef struct {uint64_t process,thread;uint32_t process_id,thread_id;} w8_process_result;
-enum { W8_SYNC_TIMER_REPLACE1413=8,W8_SYNC_TIMER_CANCEL1413 };
+enum { W8_SYNC_TIMER_REPLACE1413=8,W8_SYNC_TIMER_CANCEL1413,W8_SYNC_TIMER_REPLACE_DEFERRED1413 };
 typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t access;uint16_t name[96];} w8_sync_request142;
 typedef struct {uint64_t handle;uint32_t existed,pad;} w8_sync_result142;
 typedef struct {uint64_t source,destination,bytes,transferred;} w8_process_read1411;
