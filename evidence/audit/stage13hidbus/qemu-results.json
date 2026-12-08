@@ -2,14 +2,14 @@
   "passed": true,
   "baseline": false,
   "stage": "M14.13",
-  "build_id": "d1e30a10a00ee35d3e84161ab6edc379",
-  "iso_sha256": "5b806a59b1bc0036323fc4ed43dda4b88fdf09a92d807c56981ebb86e1d716b3",
+  "build_id": "caf6a50d2883fbd7ec64c3ddfd1c09f3",
+  "iso_sha256": "81815c2ca7e4d006876df1402e1bd6998863bcc04d50956d640406b76fdc2cd2",
   "physical": [
     1280,
     800
   ],
   "configured_guest_mib": 128,
-  "owned_fixture": "2235ad1fb01644a48da29424532e89fa",
+  "owned_fixture": "7d1877832bc34ee49b57599ea455f4b4",
   "checks": [
     "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
     "Two independent installer-media-free startups use ordinary firmware discovery"

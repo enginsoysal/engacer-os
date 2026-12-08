@@ -1,10 +1,9 @@
 LIBRARY ntoskrnl.exe
 EXPORTS
-IoCreateDevice
-IoDeleteDevice
-IoInvalidateDeviceRelations
 IoGetLowerDeviceObject
 ObfDereferenceObject
+IoAllocateIrp
+IoFreeIrp
+ExFreePoolWithTag
+IofCallDriver
 IofCompleteRequest
-ExAllocatePool2
-DbgPrintEx

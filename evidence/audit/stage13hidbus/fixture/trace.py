@@ -36,7 +36,7 @@ try:
     volume.put("/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/fixture.sys",original_bytes)
 finally:
     volume.close()
-with boot("relations-entry",usb=True) as g:
+with boot("hidclass-entry",usb=True) as g:
     p=desktop(g)
     marker=len(g.log())
     try:
@@ -47,17 +47,16 @@ with boot("relations-entry",usb=True) as g:
         serial=g.log()[marker:]
         (out/"hidclass-trace-serial.log").write_text(g.log(),encoding="utf-8")
 fault=re.search(r"M8_PROCESS_FAULT vector=(0x[0-9a-f]+) rip=(0x[0-9a-f]+) address=(0x[0-9a-f]+)",serial,re.I)
-status=None
-passed=all(mark in log for mark in ("WDM_BUS_RELATIONS_CALLBACK","WDM_BUS_UNLOAD_AFTER_RELATIONS","WDM_BUS_RELATIONS_PASS")) and not fault
+status=re.search(r"^WDM_DEVICE_TEST_STATU=([0-9a-f]{8})$",log,re.I|re.M)
 diagnostic=next((line for line in log.splitlines() if line.startswith("Engacer OS: ")),None)
-if not passed:
+if fault or diagnostic or not status or status[1] != "00000000":
     raise AssertionError(log)
 report=dict(build_id=manifest["build_id"],iso_sha256=receipt["iso_sha256"],source_commit=manifest["source_commit"],
             caller_sha256=hashlib.sha256((out/"Kmdf.exe").read_bytes()).hexdigest(),
             fixture_sha256=hashlib.sha256(original_bytes).hexdigest(),
-            passed=passed, output=log, status=("0x"+status[1] if status else None),
+            output=log, status=("0x"+status[1] if status else None),
             runtime_diagnostic=diagnostic,
             process_fault=(dict(zip(("vector","rip","address"),fault.groups())) if fault else None),
-            scope="Private WDM BusRelations invalidation, guest callback, validation and unload")
-(out/"wdm-bus-trace.json").write_text(json.dumps(report,indent=2))
+            scope="Terminal POWER IRP D3/D0, native link readback U3/U0, unsupported and canceled IRP without link change")
+(out/"wdm-forward-trace.json").write_text(json.dumps(report,indent=2))
 print(json.dumps(report,ensure_ascii=True))
