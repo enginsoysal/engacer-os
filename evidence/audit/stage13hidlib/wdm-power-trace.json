@@ -1,0 +1,13 @@
+{
+  "build_id": "b3263256eb9afda18e7b9243767a21f1",
+  "iso_sha256": "cd20b4c179bef061a02b83d37a85acc578913f981e8e5f7cd1cc9495dfb1e9ee",
+  "source_commit": "2c18167bf8772833cee8f6afd129145c728a0dd0",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "provider_sha256": "c309325c9a7b18ea55303e80f8ec0cf65f38bb306a9118e54930bede38218c2e",
+  "fixture_sha256": "9a7669cacab1822cd818800e64ad2039c82db298f04b3ba3cfe84b8a27a7817a",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1946419320\nMapped PE image: helper.sys bytes=20480 source-fnv32=365128191\nEXPORT_VERIFY 0\nEXPORT_UNLOAD 2\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "App-owned native export initialization, two cross-image imports and unload"
+}

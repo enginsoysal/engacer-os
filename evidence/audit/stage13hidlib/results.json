@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "baseline": false,
+  "stage": "M14.13",
+  "build_id": "b3263256eb9afda18e7b9243767a21f1",
+  "iso_sha256": "cd20b4c179bef061a02b83d37a85acc578913f981e8e5f7cd1cc9495dfb1e9ee",
+  "physical": [
+    1280,
+    800
+  ],
+  "configured_guest_mib": 128,
+  "owned_fixture": "245b3994811c44a9bce0313df1f7aa10",
+  "checks": [
+    "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+    "Two independent installer-media-free startups use ordinary firmware discovery"
+  ],
+  "scale_units": 2,
+  "resources": {
+    "managed_stats": [
+      1048,
+      1048,
+      17224,
+      5
+    ],
+    "framebuffer_bytes": 4096000,
+    "retained_task_delta_pages": 0
+  },
+  "idle_observations": [
+    {
+      "before": 27,
+      "after": 27,
+      "halted": 2
+    },
+    {
+      "before": 27,
+      "after": 27,
+      "halted": 2
+    },
+    {
+      "before": 27,
+      "after": 27,
+      "halted": 2
+    }
+  ]
+}

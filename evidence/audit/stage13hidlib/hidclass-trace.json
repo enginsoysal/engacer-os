@@ -1,0 +1,16 @@
+{
+  "build_id": "b3263256eb9afda18e7b9243767a21f1",
+  "iso_sha256": "cd20b4c179bef061a02b83d37a85acc578913f981e8e5f7cd1cc9495dfb1e9ee",
+  "source_commit": "2c18167bf8772833cee8f6afd129145c728a0dd0",
+  "caller_sha256": "d8567269dc1b83cd39b03a52c7b93b1dbc4db0428f77327850b14ed5e8a499bd",
+  "dependencies_sha256": {
+    "wmilib.sys": "24ef49436964332ee7a8886510ce31e409305779cb4e8cc988642ae1d93b29d8",
+    "hidparse.sys": "4d97b084ad720d9592dc894c72f45c4f4bcffad3ab7aeb87b1ab09808e6da1c1"
+  },
+  "original_sha256": "550a5ff35559ea9805feca5f5c739a61a82fa1dea62d5ae2758b222fc10a3a4a",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3661452580\nRunning the Windows executable in a protected process.\n\nMapped PE image: hidclass.sys bytes=323584 source-fnv32=3613044429\nMapped PE image: wmilib.sys bytes=53248 source-fnv32=2152907175\nMapped PE image: hidparse.sys bytes=102400 source-fnv32=1376662531\nUnsupported import: WppRecorder.sys!imp_WppRecorderLogDelete\nHIDCLASS_ENTRY_STATUS=c0000139\n",
+  "status": "0xc0000139",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Original x64 HID class loader diagnostic on installed QEMU system"
+}
