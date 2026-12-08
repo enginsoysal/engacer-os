@@ -1,0 +1,12 @@
+{
+  "build_id": "55d742e89d84c778e574ebb415322a83",
+  "iso_sha256": "cef6355ead6039be4f05f0f62199332231442101d6ae979a4166d843739d0936",
+  "source_commit": "9e5a211674a3cb1d56139d7b5af0f1f07dad108a",
+  "caller_sha256": "84cda04df1145dda8199485512ba0c5d79c5406aa168a88de1b85dbba833c634",
+  "fixture_sha256": "5c662be4ddcd13e072a44cabe71b260975ee5273633605f8a17d1bed89e2e486",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2603026766\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=3372088365\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Live USB interface list changes on enable and disable with class isolation"
+}
