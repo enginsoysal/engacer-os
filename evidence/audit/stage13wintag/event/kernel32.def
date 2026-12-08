@@ -1,0 +1,14 @@
+LIBRARY kernel32.dll
+EXPORTS
+CreateFileW
+CreateEventA
+WaitForSingleObject
+DeviceIoControl
+GetOverlappedResult
+GetLastError
+CloseHandle
+GetStdHandle
+WriteFile
+ExitProcess
+
+ResetEvent
