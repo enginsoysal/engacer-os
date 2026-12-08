@@ -1801,6 +1801,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
   if((name&&equal8(name,"WppAutoLogStop"))||ordinal==4)return (void *)wpp_stop1413;
   if((name&&equal8(name,"WppAutoLogTrace"))||ordinal==5)return (void *)wpp_trace1413;
   if((name&&equal8(name,"imp_WppRecorderConfigure"))||ordinal==6)return (void *)wpp_configure1413;
+  if((name&&equal8(name,"imp_WppRecorderLogCreate"))||ordinal==12)return (void *)wpp_create1413;
+  if((name&&equal8(name,"imp_WppRecorderLogDelete"))||ordinal==13)return (void *)wpp_delete1413;
   if((name&&equal8(name,"imp_WppRecorderReplay"))||ordinal==17)return (void *)wpp_replay1413;
   return 0;
  }

@@ -18,7 +18,25 @@ typedef struct {
  uint16_t lengths[WPP1413_FIELDS];
  uint8_t guid[16], data[WPP1413_BYTES];
 } wpp1413_record;
+typedef struct {
+ uint32_t size,tag,bytes,error_bytes;
+ uint64_t append_value;
+ uint8_t append_set;
+ uint32_t identifier_bytes;
+ char identifier[16];
+ uint32_t timestamp,precise;
+} wpp1413_create;
+typedef struct {
+ wpp1413_record *records;
+ unsigned capacity,budget,used,next,count;
+} wpp1413_ring;
+typedef struct {
+ uint64_t context;
+ unsigned timestamp;
+ wpp1413_ring ordinary,error;
+} wpp1413_custom;
 _Static_assert(sizeof(wpp1413_settings)==16,"x64 recorder settings");
+_Static_assert(sizeof(wpp1413_create)==56,"x64 recorder log settings");
 static lock142 wpp_lock1413;
 static uint64_t wpp_generation1413;
 static struct {
@@ -27,6 +45,29 @@ static struct {
  unsigned enabled, timestamp, next, count;
  wpp1413_record *records;
 } wpp1413;
+static wpp1413_custom wpp_custom1413[8];
+
+static void wpp_ring_close1413(wpp1413_ring *ring){
+ if(ring->records)free8(ring->records);
+ memset(ring,0,sizeof(*ring));
+}
+
+static unsigned wpp_ring_open1413(wpp1413_ring *ring,unsigned budget){
+ if(!budget)return 1;
+ unsigned capacity=budget/offsetof(wpp1413_record,data);
+ if(!capacity)return 0;
+ ring->records=calloc8(capacity,sizeof(*ring->records));
+ if(!ring->records)return 0;
+ ring->capacity=capacity;
+ ring->budget=budget;
+ return 1;
+}
+
+static void wpp_custom_close1413(wpp1413_custom *log){
+ log->context=0;
+ wpp_ring_close1413(&log->error);
+ wpp_ring_close1413(&log->ordinary);
+}
 
 static void MS wpp_start1413(void *control,wdm1413_driver_object *driver,
  const wdm1413_unicode_string *registry){
@@ -51,12 +92,55 @@ static void MS wpp_start1413(void *control,wdm1413_driver_object *driver,
 }
 
 static void wpp_clear1413(void){
+ for(unsigned i=0;i<8;++i)wpp_custom_close1413(&wpp_custom1413[i]);
  if(wpp1413.control){
   wpp1413.control->context=0;
   wpp1413.control->verbose=wpp1413.control->reserved=0;
  }
  if(wpp1413.records)free8(wpp1413.records);
  memset(&wpp1413,0,sizeof(wpp1413));
+}
+
+static int32_t MS wpp_create1413(const void *control,const wpp1413_create *settings,uint64_t *result){
+ const int32_t invalid=(int32_t)0xc000000du,resources=(int32_t)0xc000009au;
+ if(driver_execution_level1413()||!interface_access1413(settings,48,1)||
+    !interface_access1413(result,sizeof(*result),2))return invalid;
+ unsigned version=settings->size,bytes=settings->bytes,error=settings->error_bytes,timestamp=0;
+ unsigned overhead=offsetof(wpp1413_record,data);
+ if((version!=48&&version!=56)||settings->identifier_bytes>16||
+    bytes>8192||error>bytes||bytes-error<overhead||(error&&error<overhead))return invalid;
+ if(version==56){
+  if(!interface_access1413(settings,56,1)||settings->timestamp>2||settings->precise>2)return invalid;
+  if(settings->timestamp==1)timestamp=settings->precise==1?2:1;
+ }
+ lock_enter142(&wpp_lock1413);
+ int32_t status=invalid;
+ if(wpp1413.control&&control==(uint8_t *)wpp1413.control-0x40){
+  status=resources;
+  for(unsigned i=0;i<8;++i){
+   wpp1413_custom *log=&wpp_custom1413[i];
+   if(log->context)continue;
+   if(wpp_ring_open1413(&log->ordinary,bytes-error)&&wpp_ring_open1413(&log->error,error)){
+    log->context=++wpp_generation1413;
+    log->timestamp=timestamp;
+    *result=log->context;
+    status=0;
+   }else wpp_custom_close1413(log);
+   break;
+  }
+ }
+ lock_leave142(&wpp_lock1413);
+ return status;
+}
+
+static void MS wpp_delete1413(const void *control,uint64_t context){
+ if(!context||driver_execution_level1413())return;
+ lock_enter142(&wpp_lock1413);
+ if(wpp1413.control&&control==(uint8_t *)wpp1413.control-0x40){
+  for(unsigned i=0;i<8;++i)
+   if(wpp_custom1413[i].context==context){wpp_custom_close1413(&wpp_custom1413[i]);break;}
+ }
+ lock_leave142(&wpp_lock1413);
 }
 
 static void MS wpp_stop1413(void *control,wdm1413_driver_object *driver){
@@ -112,17 +196,41 @@ static int32_t MS wpp_trace1413(uint64_t context,uint8_t level,uint32_t flags,
  __builtin_ms_va_end(args);
  if(!valid)return invalid;
  lock_enter142(&wpp_lock1413);
- if(context!=wpp1413.context||!wpp1413.enabled){
-  lock_leave142(&wpp_lock1413);
-  return (int32_t)0xc0000001u;
+ unsigned timestamp=wpp1413.timestamp;
+ wpp1413_ring *ring=0;
+ if(context!=wpp1413.context){
+  for(unsigned i=0;i<8;++i){
+   wpp1413_custom *log=&wpp_custom1413[i];
+   if(log->context!=context)continue;
+   ring=(level<=2&&log->error.capacity)?&log->error:&log->ordinary;
+   timestamp=log->timestamp;
+   break;
+  }
  }
- if(wpp1413.timestamp)entry.timestamp=sys8(W8_SYS_TIME,1,0,0,0,0);
- if(wpp1413.timestamp==1)entry.timestamp-=entry.timestamp%10000;
- wpp1413.records[wpp1413.next]=entry;
- wpp1413.next=(wpp1413.next+1)%WPP1413_RECORDS;
- if(wpp1413.count<WPP1413_RECORDS)wpp1413.count++;
+ int32_t status=0;
+ if(timestamp)entry.timestamp=sys8(W8_SYS_TIME,1,0,0,0,0);
+ if(timestamp==1)entry.timestamp-=entry.timestamp%10000;
+ if(ring){
+  unsigned overhead=offsetof(wpp1413_record,data),bytes=overhead+entry.bytes;
+  if(bytes>ring->budget)status=(int32_t)0x80000005u;
+  else{
+   while(ring->used>ring->budget-bytes||ring->count==ring->capacity){
+    unsigned oldest=(ring->next+ring->capacity-ring->count)%ring->capacity;
+    ring->used-=overhead+ring->records[oldest].bytes;
+    --ring->count;
+   }
+   ring->records[ring->next]=entry;
+   ring->next=(ring->next+1)%ring->capacity;
+   ring->used+=bytes;
+   ++ring->count;
+  }
+ }else if(context==wpp1413.context&&wpp1413.enabled){
+  wpp1413.records[wpp1413.next]=entry;
+  wpp1413.next=(wpp1413.next+1)%WPP1413_RECORDS;
+  if(wpp1413.count<WPP1413_RECORDS)wpp1413.count++;
+ }else status=(int32_t)0xc0000001u;
  lock_leave142(&wpp_lock1413);
- return 0;
+ return status;
 }
 
 static char *wpp_hex1413(char *out,uint64_t value,unsigned digits){
@@ -131,13 +239,12 @@ static char *wpp_hex1413(char *out,uint64_t value,unsigned digits){
  return out;
 }
 
-static void MS wpp_replay1413(const void *control,uint64_t session,uint32_t flags,uint8_t level){
- if(!control||!session||flags!=0x40000000u||driver_execution_level1413())return;
- lock_enter142(&wpp_lock1413);
- if(wpp1413.control&&control==(uint8_t *)wpp1413.control-0x40&&wpp1413.enabled){
-  unsigned first=(wpp1413.next+WPP1413_RECORDS-wpp1413.count)%WPP1413_RECORDS;
-  for(unsigned i=0;i<wpp1413.count;i++){
-   const wpp1413_record *entry=&wpp1413.records[(first+i)%WPP1413_RECORDS];
+static void wpp_replay_ring1413(const wpp1413_record *records,unsigned capacity,
+ unsigned next,unsigned count,uint64_t session,uint8_t level){
+ if(!count)return;
+ unsigned first=(next+capacity-count)%capacity;
+ for(unsigned i=0;i<count;i++){
+   const wpp1413_record *entry=&records[(first+i)%capacity];
    if(level&&entry->level>level)continue;
    char line[700]="WPP ";
    char *out=wpp_hex1413(line+4,session,16);
@@ -154,6 +261,20 @@ static void MS wpp_replay1413(const void *control,uint64_t session,uint32_t flag
    }
    *out++='\n';
    if((int64_t)sys8(W8_SYS_OUTPUT,(uintptr_t)line,out-line,0,0,0)!=out-line)break;
+ }
+}
+
+static void MS wpp_replay1413(const void *control,uint64_t session,uint32_t flags,uint8_t level){
+ if(!control||!session||flags!=0x40000000u||driver_execution_level1413())return;
+ lock_enter142(&wpp_lock1413);
+ if(wpp1413.control&&control==(uint8_t *)wpp1413.control-0x40){
+  if(wpp1413.enabled)wpp_replay_ring1413(wpp1413.records,WPP1413_RECORDS,wpp1413.next,wpp1413.count,session,level);
+  for(unsigned i=0;i<8;++i){
+   const wpp1413_custom *log=&wpp_custom1413[i];
+   if(!log->context)continue;
+   const wpp1413_ring *ordinary=&log->ordinary,*error=&log->error;
+   wpp_replay_ring1413(ordinary->records,ordinary->capacity,ordinary->next,ordinary->count,session,level);
+   wpp_replay_ring1413(error->records,error->capacity,error->next,error->count,session,level);
   }
  }
  lock_leave142(&wpp_lock1413);
