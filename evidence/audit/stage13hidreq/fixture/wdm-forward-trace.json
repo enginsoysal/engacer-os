@@ -1,0 +1,12 @@
+{
+  "build_id": "b528454ad65e97f3b8f2d223c596ea23",
+  "iso_sha256": "66ae97317ebe52fbbcade66127d642d9b9198e92f0ced75155e2e3c42e12ce6b",
+  "source_commit": "e2f1125461d13336a5502ee464fc8e71c4a7b6c8",
+  "caller_sha256": "cbe208f6b91bb59b0c39470f8d971f1d7b0b2f7322c00a29d517cad47eec756e",
+  "fixture_sha256": "0be14afe609835b9dd0b6a618b26e7d75fa0cd5e9bce14d978af0c681fc2644e",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3352714935\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=598304768\nMapped PE image: fixture.sys bytes=20480 source-fnv32=598304768\nMapped PE image: fixture.sys bytes=20480 source-fnv32=598304768\nMapped PE image: fixture.sys bytes=20480 source-fnv32=598304768\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "PoRequestPowerIrp callbacks, native USB link readback, invalid and unsupported submissions"
+}
