@@ -183,7 +183,7 @@ static WCHAR*MS f_lstrcpyW(WCHAR*destination,const WCHAR*source){
  return destination;
 }
 static int MS f_MultiByteToWideChar(unsigned,unsigned,const char*,int,WCHAR*,int);
-static int MS f_WideCharToMultiByte(unsigned,unsigned,const WCHAR*,int,char*,int,const char*,int*);
+int MS f_WideCharToMultiByte(unsigned,unsigned,const WCHAR*,int,char*,int,const char*,int*);
 #include "environment143.inc"
 static void callbacks8(void){while(exit_count8){uint64_t callback=exit_callbacks8[--exit_count8];if(callback)((void(MS*)(void))(uintptr_t)callback)();}}
 static int MS f_fflush(crt_file8 *stream);
