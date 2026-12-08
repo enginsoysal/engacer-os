@@ -7,6 +7,9 @@ typedef struct {
  uint64_t fifo_upload_elided_pixels,fifo_completed_fences;
 } graphics9_info;
 const graphics9_info *graphics9_current(void);
+#ifdef ENGINE_M14
+int graphics9_console_scanout1413(void);
+#endif
 void graphics9_present(unsigned,unsigned,unsigned,unsigned);
 void graphics9_hide_cursor(void);
 #ifdef ENGINE_M14

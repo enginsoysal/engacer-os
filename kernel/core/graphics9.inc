@@ -126,6 +126,21 @@ static void graphics9_begin(void){
  serial_text("M9_GRAPHICS backend=");serial_hex(graphics9.backend);serial_text(" adapter=");serial_hex(graphics9.adapter_id);serial_text(" shadow_bytes=");serial_hex(graphics9.shadow_bytes);serial_text("\n");
 }
 const graphics9_info *graphics9_current(void){return &graphics9;}
+#ifdef ENGINE_M14
+int graphics9_console_scanout1413(void){
+ /* The standard virtual VGA exposes actual palette address source blanking. */
+ if(graphics9.adapter_id!=0x11111234u)return -1;
+ uint64_t flags;
+ uint8_t misc,attribute;
+ __asm__ volatile("pushfq;popq %0;cli":"=r"(flags)::"memory");
+ __asm__ volatile("inb %1,%0":"=a"(misc):"d"((uint16_t)0x3cc));
+ uint16_t status=(misc&1)?0x3da:0x3ba;
+ __asm__ volatile("inb %1,%0":"=a"(attribute):"d"(status));
+ __asm__ volatile("inb %1,%0":"=a"(attribute):"d"((uint16_t)0x3c0));
+ if(flags&512)__asm__ volatile("sti":::"memory");
+ return !!(attribute&0x20);
+}
+#endif
 #ifdef ENGINE_M13
 unsigned graphics9_recovery_selftest(void){
  if(!fifo9)return 0;

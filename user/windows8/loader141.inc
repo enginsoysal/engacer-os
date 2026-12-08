@@ -1313,6 +1313,7 @@ static int32_t MS driver_drips_clear1413(const wdm1413_device_object *pdo,uint32
  return driver_drips_flags1413(pdo,flags,1);
 }
 
+#include "wdm-power1413.inc"
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(!case8(dll,"wdfldr.sys")){
   if((name&&equal8(name,"WdfLdrQueryInterface"))||ordinal==4)return (void *)wdf_query_loader1413;
@@ -1349,6 +1350,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlRegisterFeatureUsageProvider"))return (void *)driver_feature_register1413;
  if(equal8(name,"RtlUnregisterFeatureUsageProvider"))return (void *)driver_feature_unregister1413;
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
+ if(equal8(name,"PoRegisterPowerSettingCallback"))return (void *)power_register1413;
+ if(equal8(name,"PoUnregisterPowerSettingCallback"))return (void *)power_unregister1413;
  if(equal8(name,"PoDirectedDripsSetDeviceFlags"))return (void *)driver_drips_set1413;
  if(equal8(name,"PoDirectedDripsClearDeviceFlags"))return (void *)driver_drips_clear1413;
  if(equal8(name,"DbgPrint"))return (void *)driver_debug_print_legacy1413;
@@ -2163,6 +2166,7 @@ static int32_t driver_instance_open1413(driver_instance1413 *context,const char 
  driver_device_refs1413=driver_usb_pdo_refs1413=driver_device_closing1413=0;
  lock_leave142(&driver_device_lock1413);
  driver_wmi_open1413(module,driver);
+ power_stopping1413=0;
  /* The service path is local to this app's driver lifetime. It is an
   * identity here; no host or shared registry handle leaves the loader. */
  static const WCHAR service_prefix[]=u"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\";
@@ -2205,6 +2209,7 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
  wdm1413_driver_object *driver=&context->driver;
  wdm1413_device_object *device=&context->device;
  if(module){
+  power_stop1413();
   if(context->initialized){
    driver_refresh_relations1413();
    if(context->wdm_open){
@@ -2239,6 +2244,7 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
   wdf_revoke1413();
   memset(&wdf1413,0,sizeof(wdf1413));
   driver_wmi_close1413();
+  memset(power_callbacks1413,0,sizeof(power_callbacks1413));
  }
  lock_enter142(&loader_lock142);
  driver_events_close1413();
