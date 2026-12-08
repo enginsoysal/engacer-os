@@ -1,0 +1,12 @@
+{
+  "build_id": "fc963c355cb488220db3c5383cf1bbe8",
+  "iso_sha256": "5d32890433dfe7d83de7d6027653bacf2ddd59cf4b59c685d24930d756c84b7a",
+  "source_commit": "8dc230ad4eba6f4d3364fe54d968882fcb432dba",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "a0b751e193f46cc85f2ecbb885768e9e98dfaf9d63b734181289f4eb5694b1a2",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1010945499\nWMI_EVENT_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Private WMI provider identity, unavailable delivery and caller retains and frees event"
+}
