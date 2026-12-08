@@ -1341,6 +1341,11 @@ static int32_t MS driver_drips_clear1413(const wdm1413_device_object *pdo,uint32
 
 #include "wdm-power1413.inc"
 
+/* Vista and later do not use this call to advance the power IRP queue. */
+static void MS driver_start_next_power_irp1413(wdm1413_irp *request){
+ (void)request;
+}
+
 /* Wake attribution belongs to the individual wait/wake request. */
 static unsigned driver_wait_wake1413(const wdm1413_irp *request){
  if(!driver_irp_has_stack1413(request))return 0;
@@ -1430,6 +1435,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"PoRegisterPowerSettingCallback"))return (void *)power_register1413;
  if(equal8(name,"PoUnregisterPowerSettingCallback"))return (void *)power_unregister1413;
  if(equal8(name,"PoSetPowerState"))return (void *)driver_set_power_state1413;
+ if(equal8(name,"PoStartNextPowerIrp"))return (void *)driver_start_next_power_irp1413;
  if(equal8(name,"PoGetSystemWake"))return (void *)driver_get_system_wake1413;
  if(equal8(name,"PoSetSystemWake"))return (void *)driver_set_system_wake1413;
  if(equal8(name,"ExSubscribeWnfStateChange"))return (void *)wnf_subscribe1413;
