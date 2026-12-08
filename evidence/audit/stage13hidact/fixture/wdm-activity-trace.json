@@ -1,0 +1,12 @@
+{
+  "build_id": "69bb3a80243b6586af68d5b3b0202259",
+  "iso_sha256": "f4f339f53bf4cec3aa787d21a6924a3c35ba73c37ee22dfa9aeb15d4d6a1c6ed",
+  "source_commit": "7709600b3a9950cde46f8c25231c3213e17d0f86",
+  "caller_sha256": "58e032eb8bbe15bdcec734b4b7f80f3dccee7c89f608138d99f645dbe4c15308",
+  "fixture_sha256": "6f92a8ec238b704c7184d6e684ca33b858d15cbf20254a1b300317c4b9a034b4",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1018274001\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=1446466440\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Live activity IDs on the same thread across Win32 and WDM, unique IDs and invalid operation rejection"
+}
