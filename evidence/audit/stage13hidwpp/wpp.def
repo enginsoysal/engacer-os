@@ -1,0 +1,7 @@
+LIBRARY WppRecorder.sys
+EXPORTS
+WppAutoLogStart
+WppAutoLogTrace
+imp_WppRecorderLogCreate
+imp_WppRecorderLogDelete
+imp_WppRecorderReplay

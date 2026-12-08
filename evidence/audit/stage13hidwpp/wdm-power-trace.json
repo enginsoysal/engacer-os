@@ -1,0 +1,12 @@
+{
+  "build_id": "02960b7c2f92d5db48caaa1c4ab77a2f",
+  "iso_sha256": "df90eb9661e8f5bb98f7ee14d736f4d8813eac634f609325d4c7aec44c414d68",
+  "source_commit": "f34f52f1abd9ebef303c50566b59a2bf50a8032a",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "0085eb5be739db3ee4fb4236e9b9a23a9a7c16d9ba4eea5cd5c05c208c22dff6",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1398300519\nWPP 0000000078611287 01dd86f1a7cc0930 00000080 04 2102 3f27d152a90000000000000000000000 efcdab89\nWPP 0000000078611287 01dd86f1a7cc0930 00000080 04 2103 3f27d152a90000000000000000000000 efcdab89\nWPP 0000000078611287 01dd86f1a7cc0930 00000080 02 4101 3f27d152a90000000000000000000000 efcdab89\nWPP_CUSTOM_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WPP custom ring eviction, error partition and stale-context rejection"
+}
