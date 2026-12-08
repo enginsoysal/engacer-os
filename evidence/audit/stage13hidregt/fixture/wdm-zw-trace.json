@@ -1,0 +1,12 @@
+{
+  "build_id": "eb81d4d8464b8f67327db3c6148f5e9a",
+  "iso_sha256": "a026b6c6d716f1078883383ea78d128214373af50c3f7ca535cd728d6c232fd2",
+  "source_commit": "9aaba75085f40cf1d36225fa9f6b1a95fb7e29f0",
+  "caller_sha256": "707ebecc6be3a6629c47d23063c9e11b2b97d8b369d6efd2e2bffdd881c973e7",
+  "fixture_sha256": "09083790ac3c557cc1bf4e0529f8f0498fb17823ac3ceeea3c41be9ee31c0455",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1005364320\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=3956480036\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Typed WDM registry table queries of stored and missing values, plus mismatched type rejection"
+}

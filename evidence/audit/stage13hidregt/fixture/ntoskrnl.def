@@ -1,0 +1,8 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+ZwOpenKey
+ZwQueryValueKey
+ZwSetValueKey
+ZwClose
+IofCompleteRequest
+RtlQueryRegistryValues
