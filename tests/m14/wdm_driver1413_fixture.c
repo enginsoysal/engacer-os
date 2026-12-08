@@ -336,10 +336,29 @@ static int guid_from_string(void){
     return RtlGUIDFromString(&guid,actual)==(int32_t)0xc000000du;
 }
 #endif
+#ifdef CRITICAL_REGION_FIXTURE1413
+__declspec(dllimport) void KeEnterCriticalRegion(void);
+__declspec(dllimport) void KeLeaveCriticalRegion(void);
+__declspec(dllimport) uint8_t KeAreApcsDisabled(void);
+static unsigned check_critical_regions(void){
+    if(KeAreApcsDisabled())return 0;
+    KeEnterCriticalRegion();
+    unsigned outer=KeAreApcsDisabled();
+    KeEnterCriticalRegion();
+    unsigned inner=KeAreApcsDisabled();
+    KeLeaveCriticalRegion();
+    unsigned after_inner=KeAreApcsDisabled();
+    KeLeaveCriticalRegion();
+    return outer&&inner&&after_inner&&!KeAreApcsDisabled();
+}
+#endif
 static void unload(wdm1413_driver_object *driver){driver->major_function[14]=0;}
 static void (*volatile relocate_fixture)(wdm1413_driver_object *)=unload;
 
 int32_t DriverEntry(wdm1413_driver_object *driver,wdm1413_unicode_string *registry){
+#ifdef CRITICAL_REGION_FIXTURE1413
+    if(!check_critical_regions())return (int32_t)0xc000000du;
+#endif
 #ifdef UNSUPPORTED_DRIVER_IMPORT1413
     if(ExGetPreviousMode()!=1)return (int32_t)0xc000000du;
 #endif
