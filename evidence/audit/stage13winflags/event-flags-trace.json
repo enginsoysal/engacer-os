@@ -1,0 +1,9 @@
+{
+  "build_id": "170a701c038c062261fffd61f94e5fa1",
+  "iso_sha256": "78e069cce40e30834a6110847b5ffa258a5773004745b35fd10047669b3fe1e8",
+  "source_commit": "aef9d426ebe2bf2ad8198af3747bade95d66463b",
+  "caller_sha256": "30355d016e82b80ecbeb6e564d5c1028c266a10465b912efac0a9fb3ab1ad2e6",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=725067808\nRunning the Windows executable in a protected process.\n\nEVENT_FLAGS_RESULT=00\n",
+  "status": "0x00000000",
+  "scope": "Distinct native events preserve the reserved flag bits, report completion on only the selected event and enforce IOCTL access on a read-only handle"
+}
