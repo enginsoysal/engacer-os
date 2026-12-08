@@ -759,7 +759,7 @@ static int64_t file_api143(HANDLE handle,unsigned operation,uint64_t a,uint64_t 
 typedef struct {uint64_t internal,high;uint32_t offset,offset_high;uint64_t event;} overlapped143;
 #ifdef ENGINE_M14
 static unsigned MS f_RtlNtStatusToDosError(uint32_t);
-static int32_t driver_control_buffers1413(const char *,HANDLE,unsigned,const void *,uint32_t,void *,uint32_t,uint32_t *);
+static int32_t driver_control_buffers1413(const char *,HANDLE,unsigned,const void *,uint32_t,void *,uint32_t,uint32_t *,const void *);
 static unsigned usb_file_handle1413(HANDLE handle){return (handle>>62)==1;}
 static int MS f_SetEvent(HANDLE handle);
 static int MS f_ResetEvent(HANDLE handle);
@@ -909,6 +909,10 @@ static int MS f_CancelSynchronousIo(HANDLE thread){
  return 1;
 }
 static int MS f_CancelIoEx(HANDLE handle,const overlapped143 *overlapped){
+ if(usb_file_handle1413(handle)){
+  if(pe8_usb_cancel1413(handle,overlapped))return 1;
+  last8(1168);return 0;
+ }
  if(pipe_handle147(handle))return pipe_api147(WPIPE_NAMED_CANCEL1411,handle,(uintptr_t)overlapped,0)>=0;
  if(!f_GetFileType(handle))return 0;
  // The current file operations complete inline, leaving no pending request.
@@ -1131,7 +1135,7 @@ static int MS f_DeviceIoControl(HANDLE h,unsigned code,void*in,unsigned in_bytes
  int64_t status;
  if(usb_file_handle1413(h)){
   uint32_t done=0;
-  int32_t nt=driver_control_buffers1413(0,h,code,in,in_bytes,out,out_bytes,&done);
+  int32_t nt=driver_control_buffers1413(0,h,code,in,in_bytes,out,out_bytes,&done,completion);
   status=nt<0?-(int64_t)f_RtlNtStatusToDosError((uint32_t)nt):done;
  }else status=file_api143(h,W8_FILE_CONTROL1413,(uintptr_t)&request,0);
  unsigned bytes=status<0?0:(unsigned)status;
@@ -2728,7 +2732,7 @@ static int32_t MS f_WHvCancelRunVirtualProcessor(HANDLE partition,unsigned index
  return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CANCEL_VP1413,partition,index,flags,0);
 }
 static int32_t driver_control_buffers1413(const char *native,HANDLE handle,unsigned code,
- const void *input,uint32_t input_length,void *output,uint32_t output_length,uint32_t *written){
+ const void *input,uint32_t input_length,void *output,uint32_t output_length,uint32_t *written,const void *overlapped){
  unsigned method=code&3u;
  if(method==3)return (int32_t)0xc000000du;
  if(input_length>65536||output_length>65536||
@@ -2751,7 +2755,7 @@ static int32_t driver_control_buffers1413(const char *native,HANDLE handle,unsig
  if(input_length)memcpy(buffer,input,input_length);
  uint32_t completed=0;
  int32_t status=native?pe8_driver_control1413(native,code,buffer,transfer,input_length,output_length,&completed):
-                       pe8_usb_control1413(handle,code,buffer,transfer,input_length,output_length,&completed);
+                       pe8_usb_control1413(handle,code,buffer,transfer,input_length,output_length,&completed,overlapped);
  if(completed&&method!=1)memcpy(output,transfer,completed);
  if(method&&transfer)free8(transfer);
  *written=completed;
@@ -2762,7 +2766,7 @@ static int32_t MS f_EngacerDriverControlExW(const WCHAR *path,unsigned code,
  const void *input,uint32_t input_length,void *output,uint32_t output_length,uint32_t *written){
  char native[256];
  if(!nativepath8(path,native))return (int32_t)0xc000000du;
- return driver_control_buffers1413(native,0,code,input,input_length,output,output_length,written);
+ return driver_control_buffers1413(native,0,code,input,input_length,output,output_length,written,0);
 }
 static int MS f_EngacerPublishUsbDriverW(const WCHAR *driver,WCHAR *name,unsigned capacity){
  char native[256];

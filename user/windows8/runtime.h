@@ -100,7 +100,8 @@ unsigned pe8_usb_publish1413(const char *,WCHAR *,unsigned);
 int64_t pe8_usb_open1413(const WCHAR *,unsigned,unsigned,unsigned,unsigned);
 int64_t pe8_usb_query_file1413(uint64_t);
 int pe8_usb_close1413(uint64_t);
-int32_t pe8_usb_control1413(uint64_t,uint32_t,void *,void *,uint32_t,uint32_t,uint32_t *);
+int32_t pe8_usb_control1413(uint64_t,uint32_t,void *,void *,uint32_t,uint32_t,uint32_t *,const void *);
+unsigned pe8_usb_cancel1413(uint64_t,const void *);
 
 int32_t pe8_driver_control1413(const char *,uint32_t,void *,void *,uint32_t,uint32_t,uint32_t *);
 int64_t pe8_query_memory1411(uint64_t,uint64_t);

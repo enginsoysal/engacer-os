@@ -2263,7 +2263,11 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
  return status;
 }
 
-static lock142 usb_file_lock1413;
+static lock142 usb_file_lock1413,usb_file_request_lock1413;
+static struct {
+ uint64_t handle,owner;
+ const void *overlapped;
+} usb_file_request1413;
 static struct {
  driver_instance1413 *instance;
  uint64_t session;
@@ -2363,8 +2367,20 @@ int pe8_usb_close1413(uint64_t handle){
  return result;
 }
 
+unsigned pe8_usb_cancel1413(uint64_t handle,const void *overlapped){
+ lock_enter142(&usb_file_request_lock1413);
+ uint64_t owner=usb_file_request1413.owner;
+ unsigned cancelled=usb_file_request1413.handle==handle&&owner&&
+                    (!overlapped||overlapped==usb_file_request1413.overlapped)&&
+                    __atomic_compare_exchange_n(&driver_wdf_cancel_owner1413,&owner,
+                       WDF_CANCEL_SIGNALED1413|owner,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE);
+ lock_leave142(&usb_file_request_lock1413);
+ return cancelled;
+}
+
 int32_t pe8_usb_control1413(uint64_t handle,uint32_t code,void *buffer,void *transfer,
-                           uint32_t input_length,uint32_t output_length,uint32_t *written){
+                           uint32_t input_length,uint32_t output_length,uint32_t *written,
+                           const void *overlapped){
  lock_enter142(&usb_file_lock1413);
  driver_instance1413 *instance=usb_file1413.instance;
  int32_t status=(int32_t)0xc0000008u;
@@ -2373,8 +2389,16 @@ int32_t pe8_usb_control1413(uint64_t handle,uint32_t code,void *buffer,void *tra
   if(required&~usb_file1413.access)status=(int32_t)0xc0000022u;
   else{
    wdf1413.file.owner=tid142();
+   lock_enter142(&usb_file_request_lock1413);
+   usb_file_request1413.handle=handle;
+   usb_file_request1413.owner=wdf1413.file.owner;
+   usb_file_request1413.overlapped=overlapped;
+   lock_leave142(&usb_file_request_lock1413);
    status=driver_dispatch_control1413(instance->module,&instance->driver,&instance->device,
                                       code,buffer,transfer,input_length,output_length,written);
+   lock_enter142(&usb_file_request_lock1413);
+   memset(&usb_file_request1413,0,sizeof(usb_file_request1413));
+   lock_leave142(&usb_file_request_lock1413);
   }
  }
  lock_leave142(&usb_file_lock1413);
