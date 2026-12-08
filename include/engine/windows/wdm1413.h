@@ -44,7 +44,7 @@ typedef struct {
     uint16_t size;
     uint32_t reserved_alignment;
     uint64_t mdl_address;
-    uint32_t flags, private_system_wake; /* Host metadata in ABI padding. */
+    uint32_t flags, private_power_flags; /* Host metadata in ABI padding. */
     uint64_t system_buffer;
     uint64_t reserved_thread_list[2];
     wdm1413_io_status io_status;

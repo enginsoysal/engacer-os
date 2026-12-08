@@ -41,12 +41,19 @@ static struct {
 /* A WDM file exists for one invocation of the private synchronous route. */
 static wdm1413_file_object *driver_file1413;
 
+enum { DRIVER_SYSTEM_WAKE1413=1, DRIVER_POWER_ORIGIN1413=2, DRIVER_POWER_DONE1413=4 };
+
 static void MS driver_complete1413(wdm1413_irp *request,uint8_t boost){
  (void)boost;
  lock_enter142(&driver_request_lock1413);
  if(request&&request==driver_request1413)++driver_completed1413;
  if(request&&request==driver_wmi_request1413)++driver_wmi_completions1413;
  lock_leave142(&driver_request_lock1413);
+ if(request&&!sys8(W8_SYS_ACCESS,(uintptr_t)request,sizeof(*request),3,0,0)&&
+    (__atomic_load_n(&request->private_power_flags,__ATOMIC_RELAXED)&DRIVER_POWER_ORIGIN1413)){
+  __atomic_fetch_or(&request->private_power_flags,DRIVER_POWER_DONE1413,__ATOMIC_RELEASE);
+  sys8(W8_SYS_WAKE,(uintptr_t)&request->private_power_flags,1,0,0,0);
+ }
 }
 /* The private driver runs at user privilege. This lock serializes the
  * WDM cancel handoff without changing CPU interrupt priority. */
@@ -1374,25 +1381,44 @@ static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uin
 
  lock_enter142(&driver_device_lock1413);
  wdm1413_device_object *top=driver_stack_top1413(device);
- unsigned terminal=device==driver_usb_pdo1413&&top==driver_device1413&&
-                   wdf1413.driver&&!wdf1413.driver->major_function[0x16]&&
-                   !driver_device_closing1413;
- if(terminal)++driver_usb_pdo_refs1413;
+ uintptr_t dispatch=top==driver_device1413&&wdf1413.driver?
+                    wdf1413.driver->major_function[0x16]:0;
+ unsigned supported=(device==driver_usb_pdo1413||device==driver_device1413)&&
+                    driver_usb_pdo1413&&top==driver_device1413&&!driver_device_closing1413&&
+                    (!dispatch||driver_callback1413(feature_module1413,dispatch));
+ wdm1413_device_object *pdo=driver_usb_pdo1413;
+ if(supported){
+  ++driver_usb_pdo_refs1413;
+  ++driver_device_refs1413;
+ }
  lock_leave142(&driver_device_lock1413);
- if(!terminal)return (int32_t)0xc00000bbu;
+ if(!supported)return (int32_t)0xc00000bbu;
 
- wdm1413_irp *request=driver_irp_allocate1413(1,0);
+ wdm1413_irp *request=driver_irp_allocate1413(dispatch?2:1,0);
  if(request){
   wdm1413_io_stack *stack=(wdm1413_io_stack *)(uintptr_t)request->current_stack-1;
-  stack->major_function=0x16;
-  stack->minor_function=minor;
+  *stack=(wdm1413_io_stack){.major_function=0x16,.minor_function=minor,
+                           .device_object=(uintptr_t)(dispatch?top:pdo)};
   stack->parameters.power.type=1;
   stack->parameters.power.state=state;
-  driver_call_lower1413(device,request);
+  if(dispatch){
+   --request->current_location;
+   request->current_stack=(uintptr_t)stack;
+   request->io_status.result.status=(int32_t)0xc00000bbu;
+   request->private_power_flags=DRIVER_POWER_ORIGIN1413;
+   int32_t result=((int32_t(MS*)(wdm1413_device_object *,wdm1413_irp *))dispatch)(top,request);
+   if(result==0x103){
+    uint32_t flags;
+    while(!((flags=__atomic_load_n(&request->private_power_flags,__ATOMIC_ACQUIRE))&DRIVER_POWER_DONE1413))
+     sys8(W8_SYS_PARK,(uintptr_t)&request->private_power_flags,flags,UINT32_MAX,0,0);
+   }else if(!(__atomic_load_n(&request->private_power_flags,__ATOMIC_ACQUIRE)&DRIVER_POWER_DONE1413))
+    request->io_status.result.status=result<0?result:(int32_t)0xc0000185u;
+  }else driver_call_lower1413(pdo,request);
   if(completion)completion(device,minor,state,context,&request->io_status);
   driver_irp_free1413(request);
  }
  lock_enter142(&driver_device_lock1413);
+ --driver_device_refs1413;
  --driver_usb_pdo_refs1413;
  lock_leave142(&driver_device_lock1413);
  return request?0x103:(int32_t)0xc000009au;
@@ -1414,12 +1440,12 @@ static unsigned driver_wait_wake1413(const wdm1413_irp *request){
 
 static uint8_t MS driver_get_system_wake1413(const wdm1413_irp *request){
  return driver_wait_wake1413(request) &&
-        __atomic_load_n(&request->private_system_wake,__ATOMIC_ACQUIRE);
+        (__atomic_load_n(&request->private_power_flags,__ATOMIC_ACQUIRE)&DRIVER_SYSTEM_WAKE1413);
 }
 
 static void MS driver_set_system_wake1413(wdm1413_irp *request){
  if(driver_wait_wake1413(request))
-  __atomic_store_n(&request->private_system_wake,1,__ATOMIC_RELEASE);
+  __atomic_fetch_or(&request->private_power_flags,DRIVER_SYSTEM_WAKE1413,__ATOMIC_RELEASE);
 }
 
 /* Record the state reported by each device object. The bus driver
