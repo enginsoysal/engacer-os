@@ -34,6 +34,19 @@ static void driver_wmi_close1413(void){
  memset(&driver_wmi1413,0,sizeof(driver_wmi1413));
 }
 
+static uint32_t MS driver_wmi_provider1413(const wdm1413_device_object *device){
+ if(!device||device!=driver_device1413||!driver_wmi1413.module)return 0;
+ uint64_t address=(uintptr_t)device;
+ return (uint32_t)(address^(address>>32));
+}
+
+static int32_t MS driver_wmi_write_event1413(const void *event){
+ if(!event)return (int32_t)0xc000000du;
+ /* This runtime has no user-mode WMI event consumer. The Windows failure
+  * contract leaves the event buffer under the caller's ownership. */
+ return (int32_t)0xc0000001u;
+}
+
 /* Registration name data contains a uint16_t byte count followed by UTF-16. */
 static unsigned driver_wmi_string1413(const void *buffer,unsigned offset,unsigned size){
  if((offset&1)||offset>size||size-offset<2)return 0;

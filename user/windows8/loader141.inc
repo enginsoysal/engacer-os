@@ -1133,6 +1133,10 @@ static void MS driver_pool_free1413(void *address,uint32_t tag){
  lock_leave142(&driver_pool_lock1413);
 }
 
+static void MS driver_pool_free_untagged1413(void *address){
+ driver_pool_free1413(address,0);
+}
+
 static void driver_pool_close1413(void){
  for(unsigned i=0;i<16;++i)
   if(driver_pool1413[i].bytes)driver_pool_release1413(i);
@@ -1897,6 +1901,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"ExAllocatePoolWithQuotaTag"))return (void *)driver_pool_allocate_quota1413;
  if(equal8(name,"ExAllocatePool2"))return (void *)driver_pool_allocate1413;
  if(equal8(name,"ExFreePoolWithTag"))return (void *)driver_pool_free1413;
+ if(equal8(name,"ExFreePool"))return (void *)driver_pool_free_untagged1413;
  if(equal8(name,"IoAttachDeviceToDeviceStack"))return (void *)driver_attach_device1413;
  if(equal8(name,"IoDetachDevice"))return (void *)driver_detach_device1413;
  if(equal8(name,"IoGetAttachedDeviceReference"))return (void *)driver_get_attached_device1413;
@@ -1978,6 +1983,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoFreeWorkItem"))return (void *)driver_work_free1413;
  if(equal8(name,"IoQueueWorkItem"))return (void *)driver_work_queue1413;
  if(equal8(name,"IoWMIRegistrationControl"))return (void *)driver_wmi_control1413;
+ if(equal8(name,"IoWMIDeviceObjectToProviderId"))return (void *)driver_wmi_provider1413;
+ if(equal8(name,"IoWMIWriteEvent"))return (void *)driver_wmi_write_event1413;
  if(equal8(name,"IofCallDriver"))return (void *)driver_call_lower1413;
  if(equal8(name,"IofCompleteRequest"))return (void *)driver_complete1413;
  if(equal8(name,"RtlInitUnicodeString"))return (void *)driver_string_init1413;
@@ -2225,6 +2232,9 @@ static void*pe8_symbol_impl142(uint64_t base,const char*name,unsigned ordinal){
  else if(name){uint8_t*n=rva141(m,u32(e+32),(uint64_t)names*4),*o=rva141(m,u32(e+36),(uint64_t)names*2);for(unsigned i=0;i<names;++i)if(equal8(name141(m,u32(n+i*4)),name)){selected=u16(o+i*2);break;}}
  if(selected>=functions)return 0;uint32_t result=u32((uint8_t*)rva141(m,u32(e+28),(uint64_t)functions*4)+selected*4);if(!result)return 0;
  if(result>=m->exports&&result-m->exports<m->export_size){
+#ifdef ENGINE_M14
+  if(m->subsystem==W8_IMAGE_NATIVE_SUBSYSTEM1413)return 0;
+#endif
   if(++forwarding141>32)fail8("The Windows export forwarder chain is cyclic or too deep.");const char*forward=name141(m,result);if(len8(forward)>=m->export_size-(result-m->exports))fail8("The Windows export forwarder is outside its directory.");
   char dll[96];unsigned n=0;while(forward[n]&&forward[n]!='.'&&n<80){dll[n]=forward[n];++n;}if(forward[n]!='.')fail8("The Windows export forwarder is malformed.");dll[n]=0;append8(dll,".dll",96);const char*symbol=forward+n+1;unsigned ord=0;
   if(*symbol=='#'){++symbol;if(!*symbol)fail8("The forwarded ordinal is empty.");for(;*symbol;++symbol){if(*symbol<'0'||*symbol>'9'||ord>6553)fail8("The forwarded ordinal is invalid.");ord=ord*10+(unsigned)(*symbol-'0');}if(!ord||ord>65535)fail8("The forwarded ordinal is invalid.");symbol=0;}
