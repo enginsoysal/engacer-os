@@ -1,0 +1,15 @@
+{
+  "build_id": "2302f6d9c5304a6fa303a775350ed5f1",
+  "iso_sha256": "781c49b973a60940d6885f18d660b7c9174f8d47c044ff9a9c18ecaacf63371c",
+  "source_commit": "578ffd902ef9645896a8e342f0dc77938038b19e",
+  "caller_sha256": "7eefa428042fe4459e7b51aed1cc54f09cf8d439e38db94e9ee635455cb3f315",
+  "original_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "socket_received": "",
+  "socket_expected": "b25518a3000117",
+  "passed_bulk": false,
+  "output": " OUTPUT Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3328044004\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nWINUSB_INTERFACE=00000000 00\nWINUSB_ENTRY_STATUS=00000000 00\nWINUSB_DESCRIPTOR=00000000 12 12 01 00 02 00 00 00 08 03 04 01 60 00 04 01 02 04 01\nWINUSB_BULK_OUT=00000006 00\nWINUSB_BULK_IN=00000006 00\nWDM feature usage: 61975673/2=1\nWDM feature usage: 62506948/2=1\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Original x64 WinUSB bulk I/O and descriptor diagnostic with an owned QEMU USB session"
+}
