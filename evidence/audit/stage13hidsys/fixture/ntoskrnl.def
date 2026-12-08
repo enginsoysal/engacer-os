@@ -1,0 +1,7 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+ZwQuerySystemInformation
+PsGetVersion
+RtlGetVersion
+IofCompleteRequest
+DbgPrintEx
