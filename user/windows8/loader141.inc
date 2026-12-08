@@ -2357,6 +2357,7 @@ int pe8_usb_close1413(uint64_t handle){
  int result=0;
  if(usb_file1413.instance&&(!handle||handle==usb_file1413.session)){
   wdf1413.file.owner=tid142();
+  __atomic_store_n(&wdf1413.thread,wdf1413.file.owner,__ATOMIC_RELEASE);
   driver_instance_close1413(usb_file1413.instance);
   free8(usb_file1413.instance);
   sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CLOSE1413,usb_file1413.session,0,0,0);
@@ -2389,6 +2390,7 @@ int32_t pe8_usb_control1413(uint64_t handle,uint32_t code,void *buffer,void *tra
   if(required&~usb_file1413.access)status=(int32_t)0xc0000022u;
   else{
    wdf1413.file.owner=tid142();
+   uint64_t previous_thread=__atomic_exchange_n(&wdf1413.thread,wdf1413.file.owner,__ATOMIC_ACQ_REL);
    lock_enter142(&usb_file_request_lock1413);
    usb_file_request1413.handle=handle;
    usb_file_request1413.owner=wdf1413.file.owner;
@@ -2399,6 +2401,7 @@ int32_t pe8_usb_control1413(uint64_t handle,uint32_t code,void *buffer,void *tra
    lock_enter142(&usb_file_request_lock1413);
    memset(&usb_file_request1413,0,sizeof(usb_file_request1413));
    lock_leave142(&usb_file_request_lock1413);
+   __atomic_store_n(&wdf1413.thread,previous_thread,__ATOMIC_RELEASE);
   }
  }
  lock_leave142(&usb_file_lock1413);
