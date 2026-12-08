@@ -1040,21 +1040,45 @@ static void driver_pool_close1413(void){
 
 enum { DRIVER_IRP_TAG1413=0x33315249u };
 
-static wdm1413_irp *MS driver_irp_allocate1413(int8_t stack_count,uint8_t charge_quota){
- if(stack_count<=0||stack_count==INT8_MAX||charge_quota>1)return 0;
- /* All windows runtime pool pages are charged to the current process. */
- size_t size=sizeof(wdm1413_irp)+(unsigned)stack_count*sizeof(wdm1413_io_stack);
- wdm1413_irp *request=driver_pool_allocate1413(0x40,size,DRIVER_IRP_TAG1413);
- if(!request)return 0;
+static void driver_irp_initialize1413(wdm1413_irp *request,int8_t stack_count,int32_t status){
+ size_t size=sizeof(*request)+(unsigned)stack_count*sizeof(wdm1413_io_stack);
  memset(request,0,size);
  request->type=6;
  request->size=(uint16_t)size;
  request->stack_count=stack_count;
  request->current_location=stack_count+1;
  request->current_stack=(uintptr_t)request+size;
+ request->io_status.result.status=status;
  uintptr_t list=(uintptr_t)request->reserved_thread_list;
  request->reserved_thread_list[0]=request->reserved_thread_list[1]=list;
+}
+
+static wdm1413_irp *MS driver_irp_allocate1413(int8_t stack_count,uint8_t charge_quota){
+ if(stack_count<=0||stack_count==INT8_MAX||charge_quota>1)return 0;
+ /* All windows runtime pool pages are charged to the current process. */
+ size_t size=sizeof(wdm1413_irp)+(unsigned)stack_count*sizeof(wdm1413_io_stack);
+ wdm1413_irp *request=driver_pool_allocate1413(0x40,size,DRIVER_IRP_TAG1413);
+ if(request)driver_irp_initialize1413(request,stack_count,0);
  return request;
+}
+
+static void MS driver_irp_reuse1413(wdm1413_irp *request,int32_t status){
+ uintptr_t offset=(uintptr_t)request-DRIVER_POOL_BASE1413;
+ if(offset>=16u*DRIVER_POOL_SLOT1413||offset%DRIVER_POOL_SLOT1413||driver_execution_level1413())
+  fail8("Invalid private WDM IRP reuse.");
+ lock_enter142(&driver_request_lock1413);
+ for(unsigned i=0;i<16;i++)if(driver_power_waits1413[i].request==request)
+  fail8("Cannot reuse a submitted private power IRP.");
+ lock_enter142(&driver_pool_lock1413);
+ unsigned slot=(unsigned)(offset/DRIVER_POOL_SLOT1413);
+ if(driver_pool1413[slot].tag!=DRIVER_IRP_TAG1413||request->type!=6||
+    request->stack_count<1||request->stack_count==INT8_MAX||
+    request->size!=sizeof(*request)+(unsigned)request->stack_count*sizeof(wdm1413_io_stack)||
+    request->size>driver_pool1413[slot].bytes||request->mdl_address)
+  fail8("Cannot reuse an invalid or attached private IRP.");
+ driver_irp_initialize1413(request,request->stack_count,status);
+ lock_leave142(&driver_pool_lock1413);
+ lock_leave142(&driver_request_lock1413);
 }
 
 static void MS driver_irp_free1413(wdm1413_irp *request){
@@ -1589,6 +1613,7 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"IoIncrementKeepAliveCount")||equal8(name,"IoDecrementKeepAliveCount"))
   return (void *)driver_file_keep_alive1413;
  if(equal8(name,"IoAllocateIrp"))return (void *)driver_irp_allocate1413;
+ if(equal8(name,"IoReuseIrp"))return (void *)driver_irp_reuse1413;
  if(equal8(name,"IoFreeIrp"))return (void *)driver_irp_free1413;
  if(equal8(name,"IoAllocateMdl"))return (void *)driver_mdl_allocate1413;
  if(equal8(name,"IoBuildPartialMdl"))return (void *)driver_mdl_partial1413;
