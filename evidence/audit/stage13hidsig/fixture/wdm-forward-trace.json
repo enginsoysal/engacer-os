@@ -1,0 +1,12 @@
+{
+  "build_id": "5d9a78080dca0b9f134383c3e11f9a08",
+  "iso_sha256": "50661001ace95c1949a227a74a414a0226869f8baf99291ca10bb05da5df7706",
+  "source_commit": "8539bf9be826dd3c170c890f636b99aaa74df53a",
+  "caller_sha256": "cbe208f6b91bb59b0c39470f8d971f1d7b0b2f7322c00a29d517cad47eec756e",
+  "fixture_sha256": "501f7cdb6e19e6030a62f27564042b434e69bf5a15952f14293ba551317bfc36",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3352714935\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=4178479525\nMapped PE image: fixture.sys bytes=20480 source-fnv32=4178479525\nMapped PE image: fixture.sys bytes=20480 source-fnv32=4178479525\nMapped PE image: fixture.sys bytes=20480 source-fnv32=4178479525\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Function-driver dispatch, D3 completion deferred to a timer DPC, D0 completion inline, and native USB link readback"
+}

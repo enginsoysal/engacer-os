@@ -1,0 +1,10 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+IoGetLowerDeviceObject
+ObfDereferenceObject
+IofCompleteRequest
+PoRequestPowerIrp
+IofCallDriver
+KeInitializeDpc
+KeInitializeTimer
+KeSetTimer
