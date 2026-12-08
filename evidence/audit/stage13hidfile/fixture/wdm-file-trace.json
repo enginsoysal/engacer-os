@@ -1,0 +1,12 @@
+{
+  "build_id": "94730b32e4c034146b943e73ea376c29",
+  "iso_sha256": "e4cae9dc7a86d9ce7b42f345526a24e5d7d68e2a41a1e1acd1df0cd07b592b91",
+  "source_commit": "8bf23a7392698191806504b548e755786ef1630f",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "0c8871733a62bae287672dfbbbfba0ccfab5a1a9999e15be1e7bfeff53541f9b",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=2789187487\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM create, control, cleanup and close share one file context, unavailable keep-alive and invalid handle rejected"
+}
