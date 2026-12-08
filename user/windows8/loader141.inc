@@ -982,6 +982,8 @@ static void *MS driver_pool_allocate_legacy1413(unsigned type,size_t size,uint32
  return driver_pool_allocate1413(0x40,size,tag);
 }
 
+extern void MS f_RaiseException(unsigned,unsigned,unsigned,const uint64_t *);
+
 static void *MS driver_pool_allocate_quota1413(unsigned type,size_t size,uint32_t tag){
  /* The native allocator already charges committed pages to this process. */
  void *address=driver_pool_allocate_legacy1413(type&~8u,size,tag);
