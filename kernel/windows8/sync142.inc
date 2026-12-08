@@ -157,7 +157,7 @@ static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint
      o->mutex_thread!=thread_token142(current142))return -288;
   --o->mutex_depth;
   if(!o->mutex_depth)refresh_sync_waits142();
-  return 0;
+  return o->mutex_depth;
  }
  if(!(cap->access&2))return -5;
 #ifdef ENGINE_M14

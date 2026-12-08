@@ -548,6 +548,20 @@ static int32_t MS driver_event_reset1413(void *object){
 
 static void MS driver_event_clear1413(void *object){(void)driver_event_reset1413(object);}
 
+static void MS driver_mutex_init1413(void *object,unsigned level){
+ (void)level;
+ driver_dispatch_init1413(object,0,4,0);
+}
+
+static int32_t MS driver_mutex_release1413(void *object,uint8_t wait){
+ if(wait)fail8("Unsupported private mutex release-and-wait mode.");
+ HANDLE handle=driver_dispatch_handle1413(object,4);
+ if(!handle)fail8("Invalid private driver mutex release.");
+ int64_t previous=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,6,0,0,0);
+ if(previous<0)fail8("Private driver mutex released without ownership.");
+ return (int32_t)previous;
+}
+
 static int32_t MS driver_event_wait1413(void *object,unsigned reason,int8_t mode,
                                      uint8_t alertable,const int64_t *timeout){
  (void)reason;
@@ -2004,6 +2018,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"KeInitializeEvent"))return (void *)driver_event_init1413;
  if(equal8(name,"KeSetEvent"))return (void *)driver_event_set1413;
  if(equal8(name,"KeClearEvent"))return (void *)driver_event_clear1413;
+ if(equal8(name,"KeInitializeMutex"))return (void *)driver_mutex_init1413;
+ if(equal8(name,"KeReleaseMutex"))return (void *)driver_mutex_release1413;
  if(equal8(name,"KeResetEvent"))return (void *)driver_event_reset1413;
  if(equal8(name,"KeWaitForSingleObject"))return (void *)driver_event_wait1413;
  if(equal8(name,"ProbeForRead"))return (void *)driver_probe_read1413;
