@@ -1528,6 +1528,64 @@ static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uin
 
 static int32_t MS driver_query_system1413(unsigned,void *,uint32_t,uint32_t *);
 
+static int32_t MS driver_query_path1413(wdm1413_driver_object *driver,wdm1413_unicode_string *result){
+ if(driver_execution_level1413()>1||!interface_access1413(result,sizeof(*result),2))
+  return wdf_invalid1413;
+ *result=(wdm1413_unicode_string){0};
+ if(!driver||driver!=wdf1413.driver)return (int32_t)0xc0000022u;
+ const module141 *module=feature_module1413;
+ if(!module||!module->state||!module->path[0])return (int32_t)0xc0000225u;
+ WCHAR path[256];
+ int units=utf8_to16(module->path,path,sizeof(path)/sizeof(*path));
+ if(units<=0||units>=256)return (int32_t)0xc000003eu;
+ for(int i=0;i<units;i++)if(path[i]=='/')path[i]='\\';
+ uint16_t length=(uint16_t)(units*sizeof(WCHAR)),capacity=length+sizeof(WCHAR);
+ void *copy=driver_pool_allocate1413(0x40,capacity,IF1413_STRING_TAG);
+ if(!copy)return (int32_t)0xc000009au;
+ memcpy(copy,path,length);
+ ((WCHAR *)copy)[units]=0;
+ *result=(wdm1413_unicode_string){.length=length,.maximum_length=capacity,.buffer=(uintptr_t)copy};
+ return 0;
+}
+
+extern int MS f_WideCharToMultiByte(unsigned,unsigned,const WCHAR *,int,char *,int,const char *,int *);
+
+static void MS driver_ansi_init1413(wdm1413_unicode_string *string,const char *text){
+ if(!interface_access1413(string,sizeof(*string),2))fail8("Invalid private ANSI string output.");
+ unsigned length=0;
+ if(text)while(length<UINT16_MAX-1&&text[length])++length;
+ *string=(wdm1413_unicode_string){.length=length,.maximum_length=text?length+1:0,.buffer=(uintptr_t)text};
+}
+
+static int32_t MS driver_unicode_to_ansi1413(wdm1413_unicode_string *result,
+ const wdm1413_unicode_string *source,uint8_t allocate){
+ if(driver_execution_level1413()||allocate>1||!interface_access1413(result,sizeof(*result),3)||
+    !interface_access1413(source,sizeof(*source),1)||source->length>source->maximum_length||
+    (source->length&1))return wdf_invalid1413;
+ const WCHAR *input=(const void *)(uintptr_t)source->buffer;
+ unsigned units=source->length/2;
+ if(units&&!interface_access1413(input,source->length,1))return wdf_invalid1413;
+ int bytes=units?f_WideCharToMultiByte(0,0,input,units,0,0,0,0):0;
+ if((units&&!bytes)||bytes>=UINT16_MAX)return (int32_t)0xc000003eu;
+ char *buffer=(void *)(uintptr_t)result->buffer;
+ if(allocate){
+  buffer=driver_pool_allocate1413(0x40,(unsigned)bytes+1,IF1413_STRING_TAG);
+  if(!buffer)return (int32_t)0xc000009au;
+ }else{
+  if(result->maximum_length<=bytes)return (int32_t)0x80000005u;
+  if(!interface_access1413(buffer,(unsigned)bytes+1,2))return wdf_invalid1413;
+ }
+ if(units&&f_WideCharToMultiByte(0,0,input,units,buffer,bytes,0,0)!=bytes){
+  if(allocate)driver_pool_free1413(buffer,IF1413_STRING_TAG);
+  return (int32_t)0xc000003eu;
+ }
+ buffer[bytes]=0;
+ result->length=(uint16_t)bytes;
+ if(allocate){result->buffer=(uintptr_t)buffer;result->maximum_length=(uint16_t)(bytes+1);}
+ return 0;
+}
+
+
 static uint8_t MS driver_get_version1413(uint32_t *major,uint32_t *minor,uint32_t *build,
  wdm1413_unicode_string *service_pack){
  if((major&&!interface_access1413(major,sizeof(*major),2))||
@@ -1684,6 +1742,10 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"DbgPrintEx"))return (void *)driver_debug_print1413;
  if(equal8(name,"RtlGetVersion"))return (void *)driver_version1413;
  if(equal8(name,"PsGetVersion"))return (void *)driver_get_version1413;
+ if(equal8(name,"IoQueryFullDriverPath"))return (void *)driver_query_path1413;
+ if(equal8(name,"RtlInitAnsiString"))return (void *)driver_ansi_init1413;
+ if(equal8(name,"RtlUnicodeStringToAnsiString"))return (void *)driver_unicode_to_ansi1413;
+ if(equal8(name,"RtlFreeAnsiString"))return (void *)driver_string_free1413;
  if(equal8(name,"ZwQuerySystemInformation"))return (void *)driver_query_system1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlQueryFeatureConfigurationChangeStamp"))return (void *)driver_config_stamp_query1413;
