@@ -1314,6 +1314,18 @@ static int32_t MS driver_drips_clear1413(const wdm1413_device_object *pdo,uint32
 }
 
 #include "wdm-power1413.inc"
+
+/* No WNF provider is installed in the private driver host. Its ABI must
+ * report the unavailable service rather than publish invented state. */
+static int32_t MS wnf_unavailable1413(void){
+ return (int32_t)0xc00000bbu;
+}
+
+static int32_t MS wnf_subscribe1413(void **subscription){
+ if(!subscription)return (int32_t)0xc000000du;
+ *subscription=0;
+ return wnf_unavailable1413();
+}
 static void *driver_import1413(const char *dll,const char *name,unsigned ordinal){
  if(!case8(dll,"wdfldr.sys")){
   if((name&&equal8(name,"WdfLdrQueryInterface"))||ordinal==4)return (void *)wdf_query_loader1413;
@@ -1352,6 +1364,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlArmFeatureUsageProviderFlushNotification"))return (void *)driver_feature_arm1413;
  if(equal8(name,"PoRegisterPowerSettingCallback"))return (void *)power_register1413;
  if(equal8(name,"PoUnregisterPowerSettingCallback"))return (void *)power_unregister1413;
+ if(equal8(name,"ExSubscribeWnfStateChange"))return (void *)wnf_subscribe1413;
+ if(equal8(name,"ExUnsubscribeWnfStateChange")||equal8(name,"ExQueryWnfStateData")||
+    equal8(name,"ZwQueryWnfStateData"))return (void *)wnf_unavailable1413;
  if(equal8(name,"PoDirectedDripsSetDeviceFlags"))return (void *)driver_drips_set1413;
  if(equal8(name,"PoDirectedDripsClearDeviceFlags"))return (void *)driver_drips_clear1413;
  if(equal8(name,"DbgPrint"))return (void *)driver_debug_print_legacy1413;
