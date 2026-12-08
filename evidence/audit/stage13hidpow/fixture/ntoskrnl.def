@@ -1,0 +1,8 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+PoRegisterPowerSettingCallback
+PoUnregisterPowerSettingCallback
+KeInitializeEvent
+KeWaitForSingleObject
+DbgPrintEx
+IofCompleteRequest

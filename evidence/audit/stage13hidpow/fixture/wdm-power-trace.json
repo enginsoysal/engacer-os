@@ -1,0 +1,22 @@
+{
+  "build_id": "75fcdbccaaeae536bb6d1a25d8e21afc",
+  "iso_sha256": "bd82c4eeeca63ff9b6a480947526efaa42d9f4ff69438fbc15127e6e122e4ebf",
+  "source_commit": "27f82bd874d4fd866643c4c60d44382e8a618bb0",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "671dd78583b79c3ecfc778463d9ec620538298f6a997c53d1fd946443ec386c2",
+  "transitions": [
+    {
+      "enabled": false,
+      "attribute_register": "portb[0x03c0] = 0x00"
+    },
+    {
+      "enabled": true,
+      "attribute_register": "portb[0x03c0] = 0x20"
+    }
+  ],
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=3633878588\nPOWER_INITIAL_ON\nPOWER_MONITOR_UNREGISTERED\nPOWER_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Private WDM callbacks observe real QEMU VGA blanking and an independently unregistered subscriber"
+}

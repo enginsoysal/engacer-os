@@ -2155,3 +2155,15 @@ third-party Windows callers are open. This evidence uses one virtual
 vendor USB interface under QEMU. The final image, VMware, physical
 hardware, remaining driver profiles, two-app arbitration and resource
 qualification remain open.
+
+Subsequent testing verified discovery by a Windows caller through
+CfgMgr32 using app-scoped registration written by a reviewed MSI.
+Standard INF installation and SetupAPI discovery remain open.
+[WinUSB evidence](../../evidence/audit/stage13usbprop/)
+
+The private WDM power-setting callbacks observed actual VGA scanout
+changes on the installed QEMU candidate. The fixture observed two
+transitions and verified that an unsubscribed callback stayed inactive.
+On the same image, original HIDCLASS image mapping still stopped before
+DriverEntry on the unresolved ExUnsubscribeWnfStateChange import.
+[HID candidate evidence](../../evidence/audit/stage13hidpow/)
