@@ -26,6 +26,7 @@ static uint32_t driver_device_power1413,driver_usb_pdo_power1413;
 static wdm1413_device_object *driver_child_lower1413[8];
 static unsigned driver_device_refs1413,driver_usb_pdo_refs1413,driver_device_closing1413;
 static uint64_t driver_usb_session1413;
+static wdm1413_driver_object *driver_log_owner1413;
 static unsigned driver_callback1413(const module141 *module,uint64_t address);
 static const module141 *feature_module1413;
 
@@ -1128,7 +1129,7 @@ static void driver_events_close1413(void){
 /* Driver-private resident pages outside the Win32 VirtualAlloc ranges. */
 #define DRIVER_POOL_BASE1413 UINT64_C(0x138000000)
 #define DRIVER_POOL_SLOT1413 65536u
-static struct {unsigned bytes,tag;} driver_pool1413[16];
+static struct {unsigned bytes,tag;size_t requested;} driver_pool1413[16];
 static lock142 driver_pool_lock1413;
 
 static uint64_t driver_pool_address1413(unsigned index){
@@ -1146,6 +1147,7 @@ static void *MS driver_pool_allocate1413(uint64_t flags,size_t size,uint32_t tag
   if(sys8(W8_SYS_MAP,base,bytes,3,0,0))continue;
   driver_pool1413[i].bytes=bytes;
   driver_pool1413[i].tag=tag;
+  driver_pool1413[i].requested=size;
   address=base;
   break;
  }
@@ -1173,6 +1175,7 @@ static void driver_pool_release1413(unsigned slot){
   fail8("Private driver pool mapping could not be released.");
  driver_pool1413[slot].bytes=0;
  driver_pool1413[slot].tag=0;
+ driver_pool1413[slot].requested=0;
 }
 
 static void MS driver_pool_free1413(void *address,uint32_t tag){
@@ -1191,6 +1194,75 @@ static void MS driver_pool_free1413(void *address,uint32_t tag){
 
 static void MS driver_pool_free_untagged1413(void *address){
  driver_pool_free1413(address,0);
+}
+
+enum { DRIVER_ERROR_LOG_TAG1413=0x45674f49u,DRIVER_ERROR_LOG_HEADER1413=44u };
+
+static unsigned driver_error_log_size1413(const void *entry){
+ uintptr_t offset=(uintptr_t)entry-(uintptr_t)DRIVER_POOL_BASE1413;
+ if(!entry||offset>=16u*DRIVER_POOL_SLOT1413||offset%DRIVER_POOL_SLOT1413)return 0;
+ unsigned slot=(unsigned)(offset/DRIVER_POOL_SLOT1413);
+ lock_enter142(&driver_pool_lock1413);
+ unsigned size=driver_pool1413[slot].tag==DRIVER_ERROR_LOG_TAG1413?
+               (unsigned)driver_pool1413[slot].requested:0;
+ lock_leave142(&driver_pool_lock1413);
+ return size;
+}
+
+static void *MS driver_error_log_allocate1413(void *io_object,uint8_t size){
+ unsigned owned=io_object==driver_log_owner1413||io_object==driver_device1413||io_object==driver_usb_pdo1413;
+ lock_enter142(&driver_device_lock1413);
+ for(unsigned i=0;i<8&&!owned;++i)owned=io_object==driver_children1413[i];
+ lock_leave142(&driver_device_lock1413);
+ if(!owned||size<DRIVER_ERROR_LOG_HEADER1413)return 0;
+ void *entry=driver_pool_allocate1413(0x40,size,DRIVER_ERROR_LOG_TAG1413);
+ if(entry)memset(entry,0,size);
+ return entry;
+}
+
+static void MS driver_error_log_free1413(void *entry){
+ if(!driver_error_log_size1413(entry))fail8("Invalid private driver error-log packet.");
+ driver_pool_free1413(entry,DRIVER_ERROR_LOG_TAG1413);
+}
+
+static void MS driver_error_log_write1413(void *entry){
+ unsigned bytes=driver_error_log_size1413(entry);
+ if(bytes<DRIVER_ERROR_LOG_HEADER1413||sys8(W8_SYS_ACCESS,(uintptr_t)entry,bytes,1,0,0))
+  fail8("Invalid private driver error-log packet.");
+ uint16_t dump=0,strings=0,string_offset=0,category=0;
+ int32_t error=0,final=0;
+ uint32_t unique=0,sequence=0,control=0;
+ memcpy(&dump,(uint8_t *)entry+2,2);
+ memcpy(&strings,(uint8_t *)entry+4,2);
+ memcpy(&string_offset,(uint8_t *)entry+6,2);
+ memcpy(&category,(uint8_t *)entry+8,2);
+ memcpy(&error,(uint8_t *)entry+12,4);
+ memcpy(&unique,(uint8_t *)entry+16,4);
+ memcpy(&final,(uint8_t *)entry+20,4);
+ memcpy(&sequence,(uint8_t *)entry+24,4);
+ memcpy(&control,(uint8_t *)entry+28,4);
+ if((dump&3u)||dump>bytes-40u||(strings&&(string_offset<40u+dump||string_offset>=bytes)))
+  fail8("Malformed private driver error-log packet.");
+ unsigned cursor=string_offset;
+ for(unsigned i=0;i<strings;++i){
+  unsigned terminated=0;
+  while(cursor+1<bytes){
+   uint16_t ch;memcpy(&ch,(uint8_t *)entry+cursor,2);cursor+=2;
+   if(!ch){terminated=1;break;}
+  }
+  if(!terminated)fail8("Malformed private driver error-log insertion string.");
+ }
+ print8("WDM_IO_ERROR category=");number8(category);
+ print8(" code=");number8((uint32_t)error);
+ print8(" final=");number8((uint32_t)final);
+ print8(" unique=");number8(unique);
+ print8(" sequence=");number8(sequence);
+ print8(" ioctl=");number8(control);
+ print8(" dump=");number8(dump);
+ print8(" strings=");number8(strings);
+ for(unsigned i=0;i<dump;++i){print8(i?",":" data=");number8(((uint8_t *)entry)[40+i]);}
+ print8("\n");
+ driver_error_log_free1413(entry);
 }
 
 static void driver_pool_close1413(void){
@@ -1971,6 +2043,9 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlRandomEx"))return (void *)driver_random_ex1413;
  if(equal8(name,"IoIncrementKeepAliveCount")||equal8(name,"IoDecrementKeepAliveCount"))
   return (void *)driver_file_keep_alive1413;
+ if(equal8(name,"IoAllocateErrorLogEntry"))return (void *)driver_error_log_allocate1413;
+ if(equal8(name,"IoWriteErrorLogEntry"))return (void *)driver_error_log_write1413;
+ if(equal8(name,"IoFreeErrorLogEntry"))return (void *)driver_error_log_free1413;
  if(equal8(name,"IoAllocateIrp"))return (void *)driver_irp_allocate1413;
  if(equal8(name,"IoReuseIrp"))return (void *)driver_irp_reuse1413;
  if(equal8(name,"IoCancelIrp"))return (void *)driver_irp_cancel1413;
@@ -2941,6 +3016,7 @@ static int32_t driver_instance_open1413(driver_instance1413 *context,const char 
   driver_string_init1413(&context->registry,context->service_path);
  }
  wdf1413.driver=driver;
+ driver_log_owner1413=driver;
  wdf1413.registry=&context->registry;
  uint64_t entry=context->base+module->entry;
  if(!module->entry||!driver_callback1413(module,entry))return unsupported;
@@ -3047,6 +3123,7 @@ static int32_t driver_instance_close1413(driver_instance1413 *context){
   pe8_release_impl142((uintptr_t)modules141[index].base);
  }
  executive_work1413.requested=0;
+ driver_log_owner1413=0;
  driver_active1413=0;
  lock_leave142(&loader_lock142);
  return status;
