@@ -828,6 +828,25 @@ unsigned usb_vendor_pipes1413(unsigned index,unsigned generation,w8_usb_bulk_pip
     return B_OK;
 }
 
+/* The endpoint owns its TD until both stop and dequeue commands complete. */
+static unsigned vendor_retire_td1413(device *d,ring *transfer_ring,unsigned endpoint){
+    if(!usb_root_present(d))return 0;
+    uint64_t flags;
+    __asm__ volatile("pushfq;popq %0;cli":"=r"(flags)::"memory");
+    unsigned selector=(endpoint<<16)|(d->slot<<24);
+    unsigned stopped=command(0,(15u<<10)|selector);
+    if(stopped){
+        if(transfer_ring->index==255){
+            transfer_ring->index=0;
+            transfer_ring->cycle^=1;
+        }
+        uint64_t next=(uint64_t)(uintptr_t)&transfer_ring->base[transfer_ring->index]|transfer_ring->cycle;
+        stopped=command(next,(16u<<10)|selector);
+    }
+    if(flags&512)__asm__ volatile("sti":::"memory");
+    return stopped;
+}
+
 unsigned usb_vendor_bulk1413(unsigned index,unsigned generation,unsigned endpoint,void *buffer,
                              unsigned length,unsigned *transferred){
     device *d=usb_vendor_current1413(index,generation);
@@ -842,10 +861,13 @@ unsigned usb_vendor_bulk1413(unsigned index,unsigned generation,unsigned endpoin
     }
     void *bounce=(void *)(uintptr_t)d->data;
     if(!input)memcpy(bounce,buffer,length);
-    unsigned status=bulk_endpoint(d,input?&d->interrupt:&d->bulk_out,selected,d->data,length,input,transferred);
+    ring *transfer_ring=input?&d->interrupt:&d->bulk_out;
+    unsigned status=bulk_endpoint(d,transfer_ring,selected,d->data,length,input,transferred);
     if(status){
-        /* An unresolved TD can still own the ring and bounce page until Disable Slot. */
-        d->dead=1;
+        if(status!=B_TIMEOUT||!vendor_retire_td1413(d,transfer_ring,selected)){
+            /* An unresolved TD can still own the ring and bounce page until Disable Slot. */
+            d->dead=1;
+        }
         return status;
     }
     if(input)memcpy(buffer,bounce,*transferred);
