@@ -35,6 +35,7 @@ static const char *api_set_target1411(const char *dll,const char *name){
   "api-ms-win-core-handle-l1-1-0.dll",
   "api-ms-win-core-heap-l1-1-0.dll",
   "api-ms-win-core-interlocked-l1-1-0.dll",
+  "api-ms-win-core-io-l1-1-0.dll",
   "api-ms-win-core-kernel32-legacy-l1-1-1.dll",
   "api-ms-win-core-libraryloader-l1-1-0.dll",
   "api-ms-win-core-libraryloader-l1-2-0.dll",

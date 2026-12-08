@@ -1,0 +1,12 @@
+{
+  "build_id": "28900fe7740270e4f7febdf672acf141",
+  "iso_sha256": "fc354fc266dfa3a16080895a7073475ce02bc1655adc6531099d3b7f4bab8d20",
+  "source_commit": "b662749bb69b79148f86aba9fb4f60de05fc29f4",
+  "caller_sha256": "07c6a92289b5de3437bed1996eb8f5eec08146b7776d1b19142129dc30bd8cd5",
+  "original_sha256": "5d4c0816d8c2d809640a9e35a2b519cde5be59bb6c12aea294d2d3d627ae56ae",
+  "output": "A required Windows function is not available yet. OUTPUT Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=848664018\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.dll bytes=53248 source-fnv32=494009014\nUnsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_initterm_e\nUnsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_initterm\nUnsupported import: api-ms-win-crt-private-l1-1-0.dll!_o__cexit\nUnsupported import: api-ms-win-crt-private-l1-1-0.dll!_o__configure_narrow_argv\nUnsupported import: api-ms-win-crt-private-l1-1-0.dll!_o__execute_onexit_table\nUnsupported import: api-ms-win-crt-private-l1-1-0.dll!_o__initialize_narrow_environment\nUnsupported import: api-ms-win-crt-private-l1-1-0.dll!_o__initialize_onexit_table\nUnsupported import: api-ms-win-crt-private-l1-1-0.dll!_o__seh_filter_dll\nUnsupported import: api-ms-win-crt-private-l1-1-0.dll!memcpy\nUnsupported import: api-ms-win-crt-private-l1-1-0.dll!_o___std_type_info_destroy_list\nUnsupported import: api-ms-win-crt-private-l1-1-0.dll!__C_specific_handler\nUnsupported import: api-ms-win-crt-string-l1-1-0.dll!memset\nUnsupported import: api-ms-win-core-io-l1-1-0.dll!DeviceIoControl\nUnsupported import: api-ms-win-core-io-l1-1-0.dll!GetOverlappedResult\nUnsupported import: api-ms-win-core-io-l1-1-0.dll!CancelIoEx\nUnsupported import: ntdll.dll!NtQueryInformationFile\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "status": null,
+  "runtime_diagnostic": "Engacer OS: A required Windows function is not available yet.",
+  "process_fault": null,
+  "scope": "Original x64 WinUSB user DLL loader diagnostic on installed QEMU system"
+}
