@@ -1,0 +1,18 @@
+{
+  "build_id": "d50ebbd182001cb7d71c834c4836ad78",
+  "iso_sha256": "7540f3280616420075e47fbef8098e07541582091b52ca4a9fb7ead13dd78cc6",
+  "source_commit": "96340a5cd94e4eb06e5552f0c24622694d982603",
+  "caller_sha256": "3f4ba4eb3e8ab5655d09eb26267c17085bd6b308732ed23dd9a05075fdc1ba2a",
+  "original_sha256": "5d4c0816d8c2d809640a9e35a2b519cde5be59bb6c12aea294d2d3d627ae56ae",
+  "crt_sha256": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1401786797\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.dll bytes=53248 source-fnv32=494009014\nMapped PE image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nWINUSB_INIT_I=00000006\nWINUSB_INIT_S=00000006\nWINUSB_INIT_A=00000006\n",
+  "init_errors": {
+    "I": "00000006",
+    "S": "00000006",
+    "A": "00000006"
+  },
+  "status": null,
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Original x64 WinUSB user DLL initialization rejection on installed QEMU system"
+}
