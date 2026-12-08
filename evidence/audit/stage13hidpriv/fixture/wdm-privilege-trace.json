@@ -1,0 +1,12 @@
+{
+  "build_id": "c49461bff5668eeabab2e629993bf254",
+  "iso_sha256": "21f270adf2ff3be73e46707f1e0146aad2110122e65d2c99ffd42be2f2799e86",
+  "source_commit": "7cb26ee3b4c52b1a60c7eb376cfefd9a673cc979",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "c9808d3a6e4c95e67be941c2f5855211900783c23139d9c4903b51daa379a597",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=3696306246\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Private WDM app cannot acquire native token privileges in either reported previous mode"
+}
