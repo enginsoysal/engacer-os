@@ -39,6 +39,7 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
 _Static_assert(W8_RUNTIME_LIMIT<=W8_MAILBOX,"Windows runtime cannot overlap the mailbox");
 #define W8_ENVIRONMENT143 UINT64_C(0x100900000)
 #define W8_ENVIRONMENT_LIMIT143 16384u
+#define W8_CLOCK_QUANTUM_MS 10u
 #define W8_STACK_LOW UINT64_C(0x10a000000)
 #define W8_STACK_TOP UINT64_C(0x10a800000)
 #define W8_TEB UINT64_C(0x100a00000)

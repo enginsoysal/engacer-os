@@ -2547,7 +2547,7 @@ static int64_t dispatch8(trap_frame*f){
    if(b&&user8(b,&frequency,sizeof(frequency),1))return -998;
    return (int64_t)m3_performance_counter();
   }
-  return a?((int64_t)now8()):(int64_t)(m3_clock_ticks()*10);
+  return a?((int64_t)now8()):(int64_t)(m3_clock_ticks()*W8_CLOCK_QUANTUM_MS);
  case W8_SYS_YIELD:{
   if(a>1||b||c||d||e)return -87;
   if(a){

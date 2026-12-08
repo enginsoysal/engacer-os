@@ -1528,6 +1528,16 @@ static int32_t MS driver_request_power_irp1413(wdm1413_device_object *device,uin
 
 static int32_t MS driver_query_system1413(unsigned,void *,uint32_t,uint32_t *);
 
+static uint32_t MS driver_query_time_increment1413(void){
+ return W8_CLOCK_QUANTUM_MS*10000u;
+}
+
+/* This restricted driver host has no live kernel dump provider. */
+static int32_t MS driver_live_dump_unavailable1413(void){
+ return wdf_unsupported1413;
+}
+
+
 static int32_t MS driver_query_path1413(wdm1413_driver_object *driver,wdm1413_unicode_string *result){
  if(driver_execution_level1413()>1||!interface_access1413(result,sizeof(*result),2))
   return wdf_invalid1413;
@@ -1747,6 +1757,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
  if(equal8(name,"RtlUnicodeStringToAnsiString"))return (void *)driver_unicode_to_ansi1413;
  if(equal8(name,"RtlFreeAnsiString"))return (void *)driver_string_free1413;
  if(equal8(name,"ZwQuerySystemInformation"))return (void *)driver_query_system1413;
+ if(equal8(name,"KeQueryTimeIncrement"))return (void *)driver_query_time_increment1413;
+ if(equal8(name,"DbgkWerCaptureLiveKernelDump"))return (void *)driver_live_dump_unavailable1413;
  if(equal8(name,"RtlRecordFeatureUsage"))return (void *)driver_feature_record1413;
  if(equal8(name,"RtlQueryFeatureConfigurationChangeStamp"))return (void *)driver_config_stamp_query1413;
  if(equal8(name,"RtlQueryFeatureConfiguration"))return (void *)driver_config_query1413;
