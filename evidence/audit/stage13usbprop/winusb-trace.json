@@ -1,0 +1,24 @@
+{
+  "build_id": "9d190c69a9620aeac02d61695d02cbe6",
+  "iso_sha256": "167a94446286dc622064b4456efef00eef1279ba2124ab178c3a926d0ecbcd0e",
+  "source_commit": "9ac1204736143cb2d5706d4a735ee5951a68691e",
+  "caller_sha256": "e267ae730e18da05ccdeaaa0094ea6abab7e0f05fcf5d884dff4a8f53100b92e",
+  "module_shas": {
+    "winusb.dll": "5d4c0816d8c2d809640a9e35a2b519cde5be59bb6c12aea294d2d3d627ae56ae",
+    "ucrtbase.dll": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca"
+  },
+  "original_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "socket_received": "b25518a3000117",
+  "socket_expected": "b25518a3000117",
+  "passed_bulk": true,
+  "before_registration": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2478818418\nRunning the Windows executable in a protected process.\n\nUSB_DISCOVERY_SIZE=00000000 00\nUSB_DISCOVERY_UNITS=00000001 00\nUSB_DISCOVERY_EMPTY=00000000 00\n",
+  "remove": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\n",
+  "reviewed": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\nMSI original product: 7-Zip 26.06 (x64 edition)\nSelected original files: 106 bytes: 5882028\nAuthored registry entries: 19 shortcuts: 2\nMSI execute actions: 23 custom-action metadata: 0\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+  "registered": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\nMSI verification thread cycles: 4206616342\n",
+  "msi_sha256": "dc32aae9e42efed2852b5256674313b6ceef634ac9ecf8830400a56a542a0c36",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2915695071\nRunning the Windows executable in a protected process.\n\nUSB_DISCOVERY_SIZE=00000000 00\nUSB_DISCOVERY_UNITS=0000002f 00\nUSB_DISCOVERY_FOUND=00000000 00\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nMapped PE image: winusb.dll bytes=53248 source-fnv32=494009014\nMapped PE image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nWINUSB_ENTRY_STATUS=00000000 00\nWINUSB_DESCRIPTOR=00000000 12 12 01 00 02 00 00 00 08 03 04 01 60 00 04 01 02 04 01\nWINUSB_BULK_OUT=00000000 07 b2 55 18 a3 00 01 17\nWINUSB_BULK_IN=00000000 07 b1 00 64 0f c2 98 0b\nWDM feature usage: 61975673/2=1\nWDM feature usage: 62506948/2=1\nWDM feature usage: 62124896/2=1\nWINUSB_LIFETIME=00000000 00\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Original x64 WinUSB bulk I/O and descriptor diagnostic with an owned QEMU USB session"
+}
