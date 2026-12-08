@@ -1,0 +1,12 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+KeInitializeDpc
+KeInsertQueueDpc
+KeIsExecutingDpc
+KeGetCurrentIrql
+KeInitializeEvent
+KeSetEvent
+KeWaitForSingleObject
+KeInitializeMutex
+KeReleaseMutex
+IofCompleteRequest
