@@ -1,0 +1,12 @@
+{
+  "build_id": "433df5756726ff546c42c8ce043f3b39",
+  "iso_sha256": "2c31bec3b2db476d4f332a9055add00036f31e1f441d767f0a6866f50cac48ef",
+  "source_commit": "a07206747a7ea3950441fbf1eae24dc6a98b8f35",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "4a61caf173af54ebc8036e5520a943c7d8acdb8b078f2c3d27952fddc3c75139",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=654338303\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Find second real PE message table entry; reject missing ID and explicit language"
+}
