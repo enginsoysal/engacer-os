@@ -91,6 +91,7 @@ static struct {
  uint64_t default_queue,local_target;
  struct {
   uint64_t handle,request,owner,create_request;
+  wdm1413_file_object *wdm_object;
   wdm1413_unicode_string name;
   int32_t status;
   unsigned completions;
@@ -281,6 +282,7 @@ static const void *const wdf_table1413[WDF1413_FUNCTIONS]={
  [125]=(void *)wdf_fdo_open_registry1413,
  [137]=(void *)wdf_file_name1413,
  [139]=(void *)wdf_file_device1413,
+ [140]=(void *)wdf_file_wdm_object1413,
  [152]=(void *)wdf_queue_create1413,
  [154]=(void *)wdf_queue_start1413,
  [157]=(void *)wdf_queue_device1413,

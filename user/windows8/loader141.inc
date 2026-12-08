@@ -2184,8 +2184,8 @@ static int32_t driver_instance_open1413(driver_instance1413 *context,const char 
  context->initialized=1;
  int32_t added=wdf_add_device1413();
  if(added<0)return added;
- if(!driver->major_function[14]||wdf1413.file_config.size)return wdf_file_open1413();
  context->file=(wdm1413_file_object){.type=5,.size=sizeof(context->file),.device_object=(uintptr_t)device};
+ if(!driver->major_function[14]||wdf1413.file_config.size)return wdf_file_open1413(&context->file);
  driver_file1413=&context->file;
  added=driver_file_dispatch1413(module,driver,device,&context->file,0);
  context->wdm_open=added>=0;
