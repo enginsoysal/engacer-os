@@ -53,9 +53,17 @@ wire_out=bytes.fromhex("b50be19fc4f8c8d2e641217e7e");wire_in=bytes.fromhex("0889
 def exchange(listener):
     listener.settimeout(60);peer,_=listener.accept();observed=bytearray();reply_sent=False
     with peer:
-        # Hold the first IN response long enough for the Windows caller to
-        # cancel its pending transfer, then make it available to the retry.
-        time.sleep(1.0);peer.sendall(wire_in);reply_sent=True
+        # Wait until the guest's preceding OUT proves the app has reached its
+        # device operations. Boot time must not consume the cancellation delay.
+        peer.settimeout(30)
+        while len(observed)<len(wire_out):
+            chunk=peer.recv(256)
+            if not chunk:break
+            observed.extend(chunk)
+        if bytes(observed)==wire_out:
+            time.sleep(1.0)
+            peer.sendall(wire_in)
+            reply_sent=True
         peer.settimeout(2)
         try:
             while len(observed)<len(wire_out):
@@ -75,16 +83,22 @@ with socket.socket() as listener,ThreadPoolExecutor(max_workers=1) as executor:
         serial=g.log()[start:]
     received,reply_sent=peer.result(timeout=40)
 fault=re.search(r"M8_PROCESS_FAULT vector=(0x[0-9a-f]+) rip=(0x[0-9a-f]+) address=(0x[0-9a-f]+)",serial,re.I)
+submitted=serial.count("M1413_USB_TD_SUBMITTED")
+retired=serial.count("M1413_USB_TD_CANCELLED")
 report={"build_id":receipt["build_id"],"source_commit":manifest["source_commit"],"iso_sha256":receipt["iso_sha256"],
  "original_winusb_sha256":hashlib.sha256(original_bytes).hexdigest(),"caller_sha256":hashlib.sha256((out/"Caller.exe").read_bytes()).hexdigest(),
  "device_model":"QEMU xHCI usb-serial via host socket","host_received":received,"host_expected":wire_out.hex(),
  "host_reply":wire_in.hex(),"host_reply_sent":reply_sent,"output":output,
+ "td_submitted_markers":submitted,"td_cancelled_markers":retired,
  "process_fault":dict(zip(("vector","rip","address"),fault.groups())) if fault else None,
  "driver_entry_reached":"WDM DriverEntry winusb.sys status=0x00000000" in output,
- "cancel_completed":"WINUSB_CANCEL_API=00000001 00" in output and "WINUSB_CANCEL_RESULT=c0000120 00" in output and "WINUSB_CANCEL_BUFFER=000000cc 00" in output and not fault,
- "followup_read_completed":"WINUSB_BULK_IN=00000000 0b b1 00 08 89 58 13 60 c3 85 17 b9" in output and not fault,
+ "caller_cancel_result":"WINUSB_CANCEL_API=00000001 00" in output and "WINUSB_CANCEL_RESULT=c0000120 00" in output and "WINUSB_CANCEL_BUFFER=000000cc 00" in output and not fault,
+ "controller_cancel_verified":retired>=1 and submitted>=1,
+ "followup_read_completed":"WINUSB_BULK_IN=00000000 0b b1 00 08 89 58 13 60 c3 85 17 b9" in output and received==wire_out.hex() and reply_sent and not fault,
  "scope":"Original x64 WinUSB pending bulk-IN cancellation on one QEMU virtual USB serial device; host delays IN data for one second; not physical USB, app-pair ownership or release qualification"}
+report["cancel_completed"]=report["caller_cancel_result"] and report["controller_cancel_verified"]
+report["passed"]=report["cancel_completed"] and report["followup_read_completed"]
 (out/"winusb-cancel-live.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
 (out/"winusb-cancel-live-serial.log").write_text(serial,encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True))
-if not report["cancel_completed"] or not report["followup_read_completed"]:raise SystemExit("Original WinUSB cancellation failed")
+if not report["passed"]:raise SystemExit("Original WinUSB controller cancellation was not proven")

@@ -50,6 +50,8 @@ void entry(void){
  status=EngacerDriverControlExW(driver,0x03508021,write_pipe,2,sent,sizeof(sent),&used);
  report("WINUSB_BULK_OUT=",status,used,sent);
  H reader=CreateThread(0,0,read_pending,0,0,0);if(!reader)ExitProcess(15);
+ // Let the guest submit the IN request before asking Windows to cancel it.
+ Sleep(100);
  unsigned cancelled=0;
  for(unsigned i=0;i<1000&&!__atomic_load_n(&read_done,__ATOMIC_ACQUIRE);i++){
   if(CancelSynchronousIo(reader)){cancelled=1;break;}Sleep(0);

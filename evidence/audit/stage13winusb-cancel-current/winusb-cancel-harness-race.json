@@ -1,0 +1,18 @@
+{
+  "build_id": "8e4a0a0956217dc92a5f49fd73e11366",
+  "source_commit": "11d31e6eafa17508b46c9014d731c83ee5784fa8",
+  "iso_sha256": "e7080475cd0b976ff75dd4a658ba49f87d2447a3d59ac1f64e60abf9d9869bec",
+  "original_winusb_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "caller_sha256": "32321c8d887c4802902ffbf0f7ec3e6ff691690c2ea5eba56007c811b5b25a59",
+  "device_model": "QEMU xHCI usb-serial via host socket",
+  "host_received": "",
+  "host_expected": "b50be19fc4f8c8d2e641217e7e",
+  "host_reply": "0889581360c38517b9",
+  "host_reply_sent": true,
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2027100112\nRunning the Windows executable in a protected process.\n\nWINUSB_NO_SESSION=c0000022 00\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: EtwRegisterClassicProvider\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nWDM DriverEntry winusb.sys status=0x00000000\nWDM feature usage: 61975673/2=1\nWDM feature usage: 62506948/2=1\nWINUSB_ENTRY_STATUS=00000000 00\nWINUSB_DESCRIPTOR=00000000 12 12 01 00 02 00 00 00 08 03 04 01 60 00 04 01 02 04 01\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: EtwRegisterClassicProvider\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nWDM DriverEntry winusb.sys status=0x00000000\nWDM feature usage: 61975673/2=1\nWINUSB_BULK_OUT=00000000 0d b5 0b e1 9f c4 f8 c8 d2 e6 41 21 7e 7e\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: EtwRegisterClassicProvider\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nWDM DriverEntry winusb.sys status=0x00000000\nWDM feature usage: 61975673/2=1\nWINUSB_CANCEL_API=00000001 00\nWINUSB_CANCEL_RESULT=c0000120 00\nWINUSB_CANCEL_BUFFER=000000cc 00\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: EtwRegisterClassicProvider\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nWDM DriverEntry winusb.sys status=0x00000000\nWDM feature usage: 61975673/2=1\nWINUSB_BULK_IN=c00000b5 00\n",
+  "process_fault": null,
+  "driver_entry_reached": true,
+  "cancel_completed": true,
+  "followup_read_completed": false,
+  "scope": "Original x64 WinUSB pending bulk-IN cancellation on one QEMU virtual USB serial device; host delays IN data for one second; not physical USB, app-pair ownership or release qualification"
+}
