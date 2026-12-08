@@ -2276,6 +2276,38 @@ static struct {
  WCHAR name[40];
 } usb_file1413;
 
+static struct {
+ uint64_t device;
+ char path[256];
+ WCHAR name[56];
+} usb_discovered1413[8];
+
+static const WCHAR usb_discovered_prefix1413[]=u"\\?\EngacerUsb#";
+
+unsigned pe8_usb_discovered_link1413(const char *path,uint64_t device,WCHAR *name,unsigned capacity){
+ static const WCHAR digits[]=u"0123456789abcdef";
+ unsigned prefix=sizeof(usb_discovered_prefix1413)/sizeof(*name)-1;
+ unsigned units=prefix+33;
+ if(capacity<units||!dependency_path_owned141(path)||!modules141[0].state||inspect141)return 0;
+ uint64_t install=sys8(W8_SYS_INFO,W8_INFO_INSTALL_GENERATION1412,0,0,0,0);
+ if(!install)return 0;
+ unsigned index=(unsigned)(device&127);
+ if(!index||index>sizeof(usb_discovered1413)/sizeof(*usb_discovered1413))return 0;
+ --index;
+ lock_enter142(&usb_file_lock1413);
+ memcpy(name,usb_discovered_prefix1413,prefix*sizeof(*name));
+ for(unsigned i=0;i<16;++i){
+  name[prefix+i]=digits[(install>>(60-4*i))&15u];
+  name[prefix+16+i]=digits[(device>>(60-4*i))&15u];
+ }
+ name[units-1]=0;
+ usb_discovered1413[index].device=device;
+ copy8(usb_discovered1413[index].path,path,sizeof(usb_discovered1413[index].path));
+ memcpy(usb_discovered1413[index].name,name,units*sizeof(*name));
+ lock_leave142(&usb_file_lock1413);
+ return units;
+}
+
 static uint64_t usb_current_session1413(void){
  int64_t session=(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CURRENT1413,0,0,0,0);
  return session>0?(uint64_t)session:0;
@@ -2307,36 +2339,64 @@ unsigned pe8_usb_publish1413(const char *path,WCHAR *name,unsigned capacity){
 }
 
 int64_t pe8_usb_open1413(const WCHAR *name,unsigned access,unsigned creation,unsigned flags,unsigned inherit){
- static const WCHAR prefix[]=u"\\?\EngacerUsbSession#";
- unsigned units=sizeof(prefix)/sizeof(*prefix)-1;
+ static const WCHAR explicit_prefix[]=u"\\?\EngacerUsbSession#";
+ const WCHAR *prefix=explicit_prefix;
+ unsigned digits=16,units=sizeof(explicit_prefix)/sizeof(*prefix)-1;
  if(!name)return 0;
+ if(!sys8(W8_SYS_ACCESS,(uintptr_t)name,sizeof(usb_discovered_prefix1413)-2,1,0,0)&&
+    !memcmp(name,usb_discovered_prefix1413,sizeof(usb_discovered_prefix1413)-2)){
+  prefix=usb_discovered_prefix1413;
+  units=sizeof(usb_discovered_prefix1413)/sizeof(*prefix)-1;
+  digits=32;
+ }
  for(unsigned i=0;i<units;++i){
   if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+i),sizeof(*name),1,0,0)||name[i]!=prefix[i])return 0;
  }
- for(unsigned i=0;i<17;++i)
+ for(unsigned i=0;i<digits;++i){
   if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+units+i),sizeof(*name),1,0,0))return -998;
- if(name[units+16])return -2;
+  if(!name[units+i])return -2;
+ }
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+units+digits),sizeof(*name),1,0,0))return -998;
+ if(name[units+digits])return -2;
  if(inherit||creation!=3||(flags&~0x40000080u))return -50;
  lock_enter142(&usb_file_lock1413);
+ unsigned bytes=(units+digits+1)*sizeof(*name);
+ const char *path=0;
+ uint64_t device=0;
+ if(digits==32){
+  for(unsigned i=0;i<sizeof(usb_discovered1413)/sizeof(*usb_discovered1413);++i){
+   if(usb_discovered1413[i].device&&!memcmp(usb_discovered1413[i].name,name,bytes)){
+    device=usb_discovered1413[i].device;
+    path=usb_discovered1413[i].path;
+    break;
+   }
+  }
+ }else if(usb_file1413.session&&!memcmp(usb_file1413.name,name,bytes))path=usb_file1413.path;
  int64_t result=-2;
- if(usb_file1413.session&&!memcmp(usb_file1413.name,name,(units+17)*sizeof(*name))){
-  if(usb_file1413.session!=usb_current_session1413())result=-6;
-  else if(usb_file1413.instance)result=-32;
+ if(path){
+  if(usb_file1413.instance)result=-32;
   else{
-   driver_instance1413 *instance=calloc8(1,sizeof(*instance));
-   if(!instance)result=-8;
+   int64_t session=device?(int64_t)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_OPEN1413,device,0,0,0):
+                          (int64_t)usb_current_session1413();
+   if(session<=0||(!device&&(uint64_t)session!=usb_file1413.session))result=session<0?session:-6;
    else{
-    int32_t status=driver_instance_open1413(instance,usb_file1413.path,0x350,1);
-    if(status<0){
-     driver_instance_close1413(instance);
-     free8(instance);
-     result=-(int64_t)(status==(int32_t)0xc0000139u?127:status==(int32_t)0xc0000034u?2:31);
-    }else{
-     usb_file1413.instance=instance;
-     usb_file1413.access=access;
-     usb_file1413.mode=(flags&0x40000000u)?0:0x20;
-     result=(int64_t)usb_file1413.session;
+    driver_instance1413 *instance=calloc8(1,sizeof(*instance));
+    if(!instance)result=-8;
+    else{
+     int32_t status=driver_instance_open1413(instance,path,0x350,1);
+     if(status<0){
+      driver_instance_close1413(instance);
+      free8(instance);
+      result=-(int64_t)(status==(int32_t)0xc0000139u?127:status==(int32_t)0xc0000034u?2:31);
+     }else{
+      usb_file1413.instance=instance;
+      usb_file1413.session=(uint64_t)session;
+      usb_file1413.access=access;
+      usb_file1413.mode=(flags&0x40000000u)?0:0x20;
+      result=session;
+     }
     }
+    if(device&&result<0)sys8(W8_SYS_USB_INTERFACE1413,W8_USB_INTERFACE_CLOSE1413,(uint64_t)session,0,0,0);
    }
   }
  }

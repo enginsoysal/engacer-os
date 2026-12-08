@@ -2820,9 +2820,16 @@ static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
  return status==0;
 }
 #endif
+#ifdef ENGINE_M14
+#include "usb-discovery1413.inc"
+#endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  dll=api_set_target1411(dll,name);
+ if(!case8(dll,"cfgmgr32.dll")&&name){
+  if(equal8(name,"CM_Get_Device_Interface_List_SizeW"))return f_CM_Get_Device_Interface_List_SizeW;
+  if(equal8(name,"CM_Get_Device_Interface_ListW"))return f_CM_Get_Device_Interface_ListW;
+ }
  if(!case8(dll,"d3d9.dll")&&name&&equal8(name,"Direct3DCreate9"))return f_Direct3DCreate9;
  if(!case8(dll,"opengl32.dll")&&name){
   if(equal8(name,"wglCreateContext"))return f_wglCreateContext;

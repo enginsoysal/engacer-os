@@ -97,6 +97,7 @@ int pe8_release(uint64_t);
 int pe8_driver_cancel1413(unsigned);
 #define W8_USB_FILE_TAG1413 (UINT64_C(1)<<62)
 unsigned pe8_usb_publish1413(const char *,WCHAR *,unsigned);
+unsigned pe8_usb_discovered_link1413(const char *,uint64_t,WCHAR *,unsigned);
 int64_t pe8_usb_open1413(const WCHAR *,unsigned,unsigned,unsigned,unsigned);
 int64_t pe8_usb_query_file1413(uint64_t);
 int pe8_usb_close1413(uint64_t);
