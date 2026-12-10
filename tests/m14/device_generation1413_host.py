@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[2]
 source = (root / "kernel/windows8/process.c").read_text(encoding="utf-8")
-owner_start = source.index("static unsigned device_installation_current1413(")
-owner_end = source.index("\n}", owner_start) + 2
+owner_start = source.index("static unsigned device_space_installation_current1413(")
+owner_end = source.index("\n}", source.index("static unsigned device_installation_current1413(", owner_start)) + 2
 dispatch_start = source.index(" case W8_SYS_PRINT1413:")
 dispatch_end = source.index(" case W8_SYS_DEPENDENCY1412:", dispatch_start)
 
@@ -42,6 +42,8 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
     return corrupt_generation;
 }
 enum { W8_SYS_PRINT1413, W8_SYS_AUDIO1413, W8_SYS_WHP1413, W8_SYS_GPU1413, W8_SYS_RAWINPUT1413 };
+enum { W8_SYS_USB_INTERFACE1413 = 5 };
+static int64_t usb_interface_call1413(uint64_t a,uint64_t b,uint64_t c,uint64_t d){(void)a;(void)b;(void)c;(void)d;return -5;}
 
 enum { AUDIO74_STARTED, AUDIO74_BUSY, AUDIO74_BAD_SOURCE };
 static void audio74_release(uint64_t owner){

@@ -134,8 +134,13 @@ volatile unsigned w8_active;
 uint64_t w8_saved_rsp,w8_kernel_cr3;
 #ifdef ENGINE_M14
 /* Inherited by children from kernel-owned admission data. */
+static unsigned app_generation1410(const char *root,unsigned reserve,uint64_t *generation);
 static unsigned app_context_current1410(const private_space142 *space){
- return space&&space->app_admission1410&&space->named_owner1410[0];
+ char root[256];uint64_t generation=0;
+ return space&&space->app_admission1410&&space->named_owner1410[0]&&
+        win_product_make147(root,sizeof(root),space->app_id1410)&&
+        !app_generation1410(root,0,&generation)&&generation&&
+        generation==space->app_generation1410;
 }
 static unsigned installer_authority147(void){
  const private_space142 *space=spaces142[active_space142];
@@ -2061,7 +2066,8 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
 #endif
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
- if(!app_context_current1410(spaces142[active_space142]))return -5;
+ if(!app_context_current1410(spaces142[active_space142])&&
+    f->rax!=W8_SYS_EXIT&&f->rax!=W8_SYS_THREAD_EXIT&&f->rax!=W8_SYS_OUTPUT)return -5;
  /* A DPC may set an owned event without blocking. Keep waits, handle
     mutations and other synchronization operations at their usual level. */
  unsigned signal_event=f->rax==W8_SYS_SYNC_OPERATION&&f->rsi==1&&

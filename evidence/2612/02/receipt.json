@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "milestone": "2612.02",
+  "scope": "QEMU native x64 AppId B baseline plus A cross-access denials for private DLL, temp, registry backing and foreign registry handle; three shared-user-file mutation controls fail expected assertions",
+  "build_id": "e56acb68a8a567d488b73ac62bedc755",
+  "source_commit": "f860e60699fdade198991acb270dfbe670011836",
+  "candidate_iso": "dist/EngacerOS-M14STAGE13X.iso",
+  "candidate_iso_sha256": "d4eee2de9e26d600be3a46bed478cd95f58e1c36e4e4d9b827f3760e97b41b1c",
+  "baseline_iso_sha256": "d4eee2de9e26d600be3a46bed478cd95f58e1c36e4e4d9b827f3760e97b41b1c",
+  "source_sha256": {
+    "tests/m14/crossapp1410_native.py": "4fde13169ce2c984313f8a6b1991bc37269f00fedf440c97d4c7da0b2bb66459",
+    "tests/m14/crossapp1410_native.c": "777341a46a989b14c6a60eb851fb29876c0d6a0bbcf9587cf3dd210002f1075b",
+    "tests/m14/crossapp1410_build.py": "5b8034310d4573ea0d200e8ce4e5bb4f1382ae7d46b9a60f239afac290e2b801"
+  },
+  "probe_sha256": "dcda63e3450b08250fea588339aeedbec44166c6f2f04327ba4f44e13fc7b147",
+  "report_sha256": "dfdae05c938c143ecd2d96b046a0876614713ecd8d1ba64f99370aa1a7756b3c",
+  "serial_sha256": {
+    "evidence/2612/02/serial-app-b.log": "367f375324d60181e388f8d81a4601fc9d5e126932795a3e4e5761f0b03d8254",
+    "evidence/2612/02/serial-app-a.log": "e2256042f3d2be3d16b66c03049e0046b2fd7bc553c8a9f38395c50530e81f72",
+    "evidence/2612/02/serial-shared-dll.log": "589e260e8e907bf44b743cc78e71b261163e7a197e08f02d541f7729b7cfd267",
+    "evidence/2612/02/serial-shared-temp.log": "757b0aae6a59989b9e62642a7a24b24eee52e5e7574556d1ce04e4d44e607dbd",
+    "evidence/2612/02/serial-shared-registry.log": "1d85756ca1d395ce606aa6d2e2f094b4949868a45b68d74627209d45c8cb42d6"
+  },
+  "limitations": [
+    "Synthetic native probes; no third-party app compatibility claim",
+    "The tested OS build predates the 2612.03 generation-guard source change"
+  ]
+}
