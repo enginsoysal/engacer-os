@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "build_id": "cadf857d43963abd0882ab18944a2266",
+  "fixture": "378c42be1fce49ab860dead930b9ff1a",
+  "clone": {
+    "source_sha256": "3a7a39b86d92f708da8b29b3db7e07fe31d75acc102cd83389fa03a9c6844c55",
+    "clone_sha256": "3a7a39b86d92f708da8b29b3db7e07fe31d75acc102cd83389fa03a9c6844c55",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 0
+  },
+  "probe_sha256": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}": "8558c837fd03a5e0ced24b1a072ed11734036e72a8b9d59f6e2c9f5b4ae0407c",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}": "ce0bace06e23ab2c635ddb2b399ce1d3a9ec7034da876ae7e8bc4b8726a02f21"
+  },
+  "runs": [],
+  "expected_root_exit_code": 85
+}

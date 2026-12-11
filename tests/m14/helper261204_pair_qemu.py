@@ -11,7 +11,9 @@ B = "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
 
 def main():
     home = Path(os.environ["LOCALAPPDATA"])
-    prior = json.loads((ROOT / "evidence/2612/03/release-reinstall/results.json").read_text())
+    release = "R261204" in ui.IMAGE12
+    receipt = "evidence/2612/04/release-ordinary-reinstall/results.json" if release else "evidence/2612/03/release-reinstall/results.json"
+    prior = json.loads((ROOT / receipt).read_text())
     assert prior["passed"] and prior["build_id"] == json.loads(ui.manifest_path12().read_text())["build_id"]
     fixture = prior["owned_fixture"]
     assert len(fixture) == 32 and all(ch in "0123456789abcdef" for ch in fixture)
@@ -24,7 +26,7 @@ def main():
         volume.put(download, package.read_bytes())
     finally:
         volume.close()
-    out = ROOT / "evidence/2612/04/app-pair"
+    out = ROOT / "evidence/2612/04" / ("release-app-pair" if release else "app-pair")
     out.mkdir(parents=True, exist_ok=True)
     guest = ui.guest(work / "install-b", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
     ui.s.normal_boot(guest)

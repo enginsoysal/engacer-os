@@ -3,7 +3,7 @@ import hashlib,json,os,struct,sys,time,traceback
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-os.environ['ENGACER12_IMAGE']='EngacerOS-M14R261203'
+os.environ.setdefault('ENGACER12_IMAGE','EngacerOS-M14R261203')
 sys.path[:0]=[str(ROOT/'tests/m12'),str(ROOT/'tests/m13'),str(ROOT/'tests/m14')]
 import ui
 import taskbar_observe as desktop
@@ -95,7 +95,7 @@ def main():
  unchanged=not live_baseline and (reinstalled or '--unchanged-control' in sys.argv[1:])
  assert not (ordinary and unchanged)
  mode='ordinary-reinstall' if ordinary else 'live-baseline' if live_baseline else 'private-module-path-control' if reinstalled else 'unchanged-control' if unchanged else 'native-qemu'
- out=ROOT/'evidence/2612/04'/mode
+ out=ROOT/'evidence/2612/04'/('release-'+mode if 'R261204' in ui.IMAGE12 else mode)
  out.mkdir(parents=True,exist_ok=True)
  if reinstalled:
   prior=json.loads((ROOT/'evidence/2612/03/release-reinstall/results.json').read_text(encoding='utf-8'))

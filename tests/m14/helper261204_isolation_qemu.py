@@ -12,14 +12,17 @@ from generation1410_probe_build import build
 
 
 def main():
-    pair = json.loads((ROOT / "evidence/2612/04/app-pair/results.json").read_text())
+    release = "R261204" in ui.IMAGE12
+    base = ROOT / "evidence/2612/04"
+    pair = json.loads((base / ("release-app-pair" if release else "app-pair") / "results.json").read_text())
     assert pair["passed"]
     name = pair["fixture"]
     assert len(name) == 32 and all(ch in "0123456789abcdef" for ch in name)
     disk_root = Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m2612-04-app-pair"
     work, disk, clone_receipt = clone(ui, disk_root / name / "owned.img", "m2612-04-isolation")
     negative = "--wrong-generation-control" in sys.argv[1:]
-    out = ROOT / "evidence/2612/04" / ("wrong-generation-control" if negative else "helper-isolation")
+    mode = "wrong-generation-control" if negative else "helper-isolation"
+    out = base / ("release-" + mode if release else mode)
     out.mkdir(parents=True, exist_ok=True)
     source = ROOT / "tests/m14/helper261204_probe.c"
     probes = {root: build(work / label, True, source, flags).read_bytes()
