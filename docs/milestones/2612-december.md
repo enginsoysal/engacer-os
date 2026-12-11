@@ -24,7 +24,7 @@ selected app profile.
 | --- | --- | --- |
 | [2612.01](2612-01.md) | Dec 08 | **Passed:** two x64 probes use same DLL/temp/registry names with different contents and separate disk backing; A/B still work after restart. |
 | [2612.02](2612-02.md) | Dec 09 | **Open:** QEMU runner currently fails in the app executable picker before the probe runs. |
-| [2612.03](2612-03.md) | Dec 10 | **Implementation and host checks passed; native acceptance open:** full image build and QEMU reinstall/stale-handle test remain. |
+| [2612.03](2612-03.md) | Dec 10 | **Passed in QEMU on Dec 11:** ordinary reinstall advanced the durable generation. A controlled transition rejected both old handles and a new process read both resources. |
 | 2612.04 | Dec 11 | Start an x64 child helper from A; verify kernel-derived AppId and generation persist, and a forged environment/path cannot select B. |
 | 2612.05 | Dec 12 | Load the same DLL name from A and B through normal x64 DLL search; check exports, path resolution and module-cache ownership. |
 | 2612.06 | Dec 13 | Write identical registry key/value names in A and B; verify distinct values through Windows APIs and after cold reboot. |

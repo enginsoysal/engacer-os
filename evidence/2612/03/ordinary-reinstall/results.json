@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "milestone": "2612.03",
+  "build_id": "05cf265815dfb0be564ee1daebfed9ba",
+  "source_commit": "cb5030c21d025aa15df867030b4073548620e331",
+  "iso_sha256": "c0786d087b90fd8958bfd798478085bad580a7323708c404a9c4e19eb5181f22",
+  "scope": "Ordinary catalog removal and same-path reinstall with durable generation readback and native 7-Zip execution.",
+  "checks": [
+    "Exact candidate ISO performs a real native installation.",
+    "Ordinary Windows Apps flow installs App A from its shipped catalog."
+  ],
+  "owned_fixture": "a4b80604da164f49997c083610d3ab11",
+  "durable_generations": [
+    1,
+    1,
+    2
+  ]
+}
