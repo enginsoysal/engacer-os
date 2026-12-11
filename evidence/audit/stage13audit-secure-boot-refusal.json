@@ -1,0 +1,39 @@
+{
+  "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+  "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+  "cases": {
+    "disabled": {
+      "wizard_reached": true,
+      "kernel_entered": true,
+      "capture_sha256": "214ccf01b68470b425e15f86433f599be2ba585859404b22e40a6bac85858a10",
+      "serial_sha256": "209508786143892b498d29c772cc6998fd8760d0948e20647f789cca978c0fd9",
+      "vmware_firmware_events": [
+        "pvnvram: SecureBootMode value: 0"
+      ]
+    },
+    "enabled": {
+      "wizard_reached": false,
+      "kernel_entered": false,
+      "capture_sha256": "cca6fe3c54eba2368de28f72fd4e4062fedcd0b0da8bd41142060e1883322fd7",
+      "serial_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "vmware_firmware_events": [
+        "pvnvram: SecureBootMode value: 3",
+        "SECUREBOOT: Unsigned.",
+        "SECUREBOOT: Hash: 0 in db, 0 in dbx.",
+        "SECUREBOOT: Image DENIED."
+      ]
+    }
+  },
+  "existing_vm_inventory_unchanged": true,
+  "passed": true,
+  "scope": "VMware factory Secure Boot refusal of the current unsigned development boot media",
+  "source_commit": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "usb_img_sha256": "da9fd6a0562fbe9cefd232070f6f8d642c5bc3c112c28b6cbf1ad8ae5f441f77",
+  "iso_and_usb_share_efi_loader": true,
+  "efi_bootloader_sha256": "deda903d6a5933e9dca352a9a252cb911ff7ad2c68af0605b3ba7868108d71c0",
+  "pe_certificate_address_and_size": [
+    0,
+    0
+  ],
+  "physical_hardware_tested": false
+}

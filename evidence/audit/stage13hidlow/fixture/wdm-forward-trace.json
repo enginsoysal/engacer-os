@@ -1,0 +1,12 @@
+{
+  "build_id": "61c71c07d2cbd6b8f8b03c5bfbc6cf53",
+  "iso_sha256": "d476ac691cad19d5686d180e92e5c1ddce70b95593a21f89b97b14069fbffea7",
+  "source_commit": "132d99e828dd5af57ff0beb014ef6833a081212b",
+  "caller_sha256": "a8c90193432266274cc1d7f9fb7919753184b0e73ccc8a9d3f943490c95b02f3",
+  "fixture_sha256": "2f39b266705b67f8a38d34fc9c88527e1d10deb23a06abf1ef6c2a97ffde1ef0",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2936934121\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=567098891\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Forwarded USB hardware-ID IRP compared with device descriptor; completion on success, error and cancellation"
+}

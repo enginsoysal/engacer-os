@@ -1,8 +1,13 @@
 # Milestones and acceptance contract
 
-## Current owner priority - 19 November 2026
+## Windows x64 program
 
-Finish [M14.0-M14.15](../milestones/m14.md) in order for original Windows x64 applications, with complete native tests, English docs, GitHub and actual website delivery after every stage. Continue through M15 for Windows x86; M16 covers Win16/DOS. Native instructions run through Engacer OS APIs/kernel, without an embedded Windows guest. Whole-system CPU/RAM/storage efficiency is core, and M14.15 blocks final release on optimization. Current scoped native media are [M14.4](../releases/m144-v0.14.4.md), with native qualification complete and actual website closure pending; general Windows GUI/browser compatibility remains unavailable.
+Finish the [ordered M14 program](../milestones/m14.md) for original Windows x64
+applications. Each release requires native tests, English documentation, GitHub
+assets and website verification. M14.16 is the final integrated optimization
+and release gate. Original instructions run on Engacer OS through its native
+kernel and compatibility environment. See [current release status](status.md)
+for qualified media and scope.
 
 ## Completed owner priority - 17 November 2026
 

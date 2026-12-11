@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "build_id": "f7a68df7509a8af6636860f5b36cfca2",
+  "iso_sha256": "937afda9f733b5121f7e7ccaaa13b2a68581f57937725fd5e17d4a11198fabaf",
+  "source_commit": "08a2650264b9b10acddc607d17740ebc82b6eba8",
+  "seed": 1487319245,
+  "seeded_pattern_observed": true,
+  "inverted_pattern_rejected": true,
+  "exact_pcm_bytes_observed": 115200,
+  "input_sha256": "c3f21ac867a8c47f1b6923ebd7b7135a87b97797cf4de22ee468a048a62bdd43",
+  "fixture_sha256": "8940e31e1baa0a68ef70bf4cf87478c415b99341ef263a7fc6c7a0a037ec7137",
+  "output_sha256": "ede9c29e7b316bf3b89dfffb88523d1676d43329d34311919d8d20c6be05fc6b",
+  "valid_stereo_frames": 28800,
+  "dma_bytes_after_process_exit": 0
+}

@@ -1,0 +1,11 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+KeInitializeTimer
+KeInitializeTimerEx
+KeSetTimer
+KeCancelTimer
+KeWaitForSingleObject
+IofCompleteRequest
+KeInitializeDpc
+KeIsExecutingDpc
+KeGetCurrentIrql

@@ -1,0 +1,35 @@
+Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3259267424
+Running the Windows executable in a protected process.
+
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Mapped PE image: DriverUnsupported1413.sys bytes=143360 source-fnv32=2122044986
+Unsupported import: ntoskrnl.exe!IoSetDeviceInterfacePropertyData
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_PENDING_RESULT=3d0e2cd1
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_DRAINING_RESULT=3d0e2cd1
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+Mapped PE image: Driver1413.sys bytes=20480 source-fnv32=1801360433
+Unresolved driver routine: MmMapIoSpace
+M1413_WDM_BUFFERED_RESULT=44d91e7f
+M1413_WDM_DRIVER_CALLBACK_PASS
+M1413_WDM_USB_PROPERTY_PASS

@@ -1,0 +1,34 @@
+{
+  "round": 58,
+  "build_id": "85bf779227e96a9ea797ff46daddcfea",
+  "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+  "procedure": "Run py -3.10 -O tests/m14/usb_transfer_detach1413_native.py --image-revision stage13crt2, then repeat with --uas",
+  "runs": [
+    {
+      "transport": "BOT",
+      "passed": true,
+      "released_dma_pages": 7,
+      "host_observed_disconnect_ms": 94,
+      "random_payload_bytes": 3072,
+      "replacement_file_sha256": "e8bf2b00f58accce3ac114ea2c9ba7e2122950bb98b8763743cebd896dde724f",
+      "in_flight_transfer_disconnected": true,
+      "replacement_probed": true,
+      "backing_unchanged": true,
+      "destination_absent_before_import": true,
+      "disk_only_reboots_after_import": 1
+    },
+    {
+      "transport": "UAS",
+      "passed": true,
+      "released_dma_pages": 8,
+      "host_observed_disconnect_ms": 78,
+      "random_payload_bytes": 3072,
+      "replacement_file_sha256": "a153f06b297a7fe1d25fddb541c13056c0d5ec1e7272817c01e8e82a0d2ad4b8",
+      "in_flight_transfer_disconnected": true,
+      "replacement_probed": true,
+      "backing_unchanged": true,
+      "destination_absent_before_import": true,
+      "disk_only_reboots_after_import": 1
+    }
+  ]
+}

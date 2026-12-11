@@ -11,6 +11,10 @@ from fixture1 import library,StoppedDisk
 from m1 import pinned_tools,command
 ui=t.ui;c=t.c;f=t.f
 
+def require_registry_marker(output, marker):
+ if marker not in output:
+  raise AssertionError(f"Native registry probe did not report {marker}: {output}")
+
 def build(out):
  tools=pinned_tools()
  exports={'kernel32':['CreateProcessW','GetExitCodeProcess','WaitForSingleObject','CloseHandle','GetStdHandle','WriteFile','GetCommandLineW','ExitProcess','GetLastError','SetLastError'],
@@ -26,7 +30,8 @@ def build(out):
 def main():
  out=ROOT/'build/m14-native/stage3/registry-native';out.mkdir(parents=True,exist_ok=True);build(out)
  meta=json.loads(ui.manifest_path12().read_text(encoding='utf-8'));base=json.loads((ROOT/'build/m14-native/stage3/apps/results.json').read_text(encoding='utf-8'))
- assert base['passed'] and base['build_id']==meta['build_id']
+ if not base['passed'] or base['build_id'] != meta['build_id']:
+  raise AssertionError("Installed registry baseline does not belong to the requested image")
  source=Path(os.environ['LOCALAPPDATA'])/'EngineOS/Tests/M6/m143-path-apps'/base['owned_fixture']/'owned.img'
  work,disk,cloned=clone(ui,source,'m143-registry');product='/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}'
  report=dict(passed=False,stage='M14.3 development',scope='Synthetic native persistent user registry, rights, sizes, enumeration and private parent/child grants',build_id=meta['build_id'],clone=cloned,owned_fixture=work.name,fixture_sha256={name:hashlib.sha256((out/name).read_bytes()).hexdigest()for name in ['probe.exe','read.exe']})
@@ -38,10 +43,16 @@ def main():
   boot=ui.guest(work/'probe',disk,media='installed',ready='M7_DESKTOP_READY',ram=128);ui.s.normal_boot(boot)
   with boot as g:
    p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);t.launch(g,p,'windows apps',19)
-   warm=task(g,p,12005);assert 'M143_NATIVE_REGISTRY_PASS' in warm,warm;report['warm_output']=warm
+   warm=task(g,p,12005)
+   require_registry_marker(warm,'M143_NATIVE_REGISTRY_PASS')
+   report['warm_output']=warm
    before=f.stats(g)[0];samples=[]
    for turn in range(20):
-    started=time.monotonic();output=task(g,p,12005);assert 'M143_NATIVE_REGISTRY_PASS' in output,output;retained=f.stats(g)[0]-before;assert not retained,(turn,retained)
+    started=time.monotonic();output=task(g,p,12005)
+    require_registry_marker(output,'M143_NATIVE_REGISTRY_PASS')
+    retained=f.stats(g)[0]-before
+    if retained:
+     raise AssertionError(f"Registry probe retained {retained} pages on iteration {turn+1}")
     peak,quanta=struct.unpack_from('<QQ',ui.memory(g,ui.symbol('info8',installed=True)[0],40),24);samples.append(dict(turn=turn+1,retained_pages=retained,peak_group_owned_pages=peak,worker_quanta=quanta,observer_wall_seconds=time.monotonic()-started))
    report['samples']=samples;(out/'serial.log').write_text(g.log(),encoding='utf-8')
   mounted=StoppedDisk(disk,library())
@@ -50,7 +61,8 @@ def main():
   boot=ui.guest(work/'independent',disk,media='installed',ready='M7_DESKTOP_READY',ram=128);ui.s.normal_boot(boot)
   with boot as g:
    p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);t.launch(g,p,'windows apps',19);output=task(g,p,12005)
-   assert 'M143_REGISTRY_RESTART_PASS' in output,output;report['independent_start_output']=output;(out/'restart.log').write_text(g.log(),encoding='utf-8')
+   require_registry_marker(output,'M143_REGISTRY_RESTART_PASS')
+   report['independent_start_output']=output;(out/'restart.log').write_text(g.log(),encoding='utf-8')
   report['passed']=True
  except Exception:report['error']=ui.q.clean(traceback.format_exc());raise
  finally:

@@ -1,0 +1,27 @@
+{
+  "build_id": "2dfb871f4ab2a83aff46ed9d2bc0c238",
+  "source_commit": "4d0c0e465b396097b23926f9dabb66f7f6f88beb",
+  "iso_sha256": "2137f28032e322c6de10bb7a46e89041ee1532af6795d468b40edd637914bc89",
+  "executable": "windows-cxx-eh3-negative-order.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "3ed78f84fe255422bd3c08c33fa7b82e91a4a826b1f95cff0f997f6ef1723c0f",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 4096,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": 31,
+  "windows_output": "M14_CXX_EH3_WRONG_ORDER_REJECTED\n",
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 31,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-cxx-eh3-negative-order.exe bytes=20480 source-fnv32=2309769766\nRunning the original Windows executable in a protected process.\n\nC++ exception image offsets: windows-cxx-eh3-negative-order.exe+4626 windows-cxx-eh3-negative-order.exe+4144\nM14_CXX_EH3_WRONG_ORDER_REJECTED\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x000000000000001f",
+    "M8_JOB_FAILED code=0x000000000000001f"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

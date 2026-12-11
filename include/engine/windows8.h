@@ -5,14 +5,25 @@
 #include <engine/wincontext142.h>
 #include <engine/winprocess148.h>
 #define W8_BASE UINT64_C(0x100000000)
-#define W8_LARGE_VM_BASE1411 UINT64_C(0x140000000)
+/* Keep the runtime in its own 2 MiB page-table span, below the mailbox. */
+#define W8_RUNTIME_LIMIT (W8_BASE+UINT64_C(0x200000))
+#define W8_UPPER_PD_BASE UINT64_C(0x140000000)
+#ifdef ENGINE_M14
+/* Keep the PE32+ default executable base clear of automatic VM allocations. */
+#define W8_FIXED_HIGH_PE_BASE W8_UPPER_PD_BASE
+#define W8_FIXED_HIGH_PE_LIMIT UINT64_C(0x148000000)
+#define W8_LARGE_VM_BASE1411 W8_FIXED_HIGH_PE_LIMIT
+#else
+#define W8_LARGE_VM_BASE1411 W8_UPPER_PD_BASE
+#endif
 #define W8_LIMIT UINT64_C(0x160000000)
 #define W8_LARGE_VM_MAX1411 (384u*1024u*1024u)
 /* Below 4 GiB and above the kernel's page allocator ceiling. */
 #define W8_X86_BASE UINT64_C(0x40000000)
 #define W8_X86_LIMIT UINT64_C(0x60000000)
 #define W8_FIXED_PE_BASE1412 UINT64_C(0x400000)
-#define W8_FIXED_PE_LIMIT1412 UINT64_C(0x420000)
+/* Within one 2 MiB page-table span, reserved by the installed linker script. */
+#define W8_FIXED_PE_LIMIT1412 UINT64_C(0x580000)
 static inline unsigned w8_fixed_pe_range1412(uint64_t base,uint64_t bytes){
  return base>=W8_FIXED_PE_BASE1412&&base<W8_FIXED_PE_LIMIT1412&&bytes<=W8_FIXED_PE_LIMIT1412-base;
 }
@@ -25,8 +36,10 @@ static inline unsigned w8_user_range1410(unsigned compat_x86,uint64_t base,uint6
  return base>=low&&base<high&&bytes<=high-base;
 }
 #define W8_MAILBOX UINT64_C(0x100800000)
+_Static_assert(W8_RUNTIME_LIMIT<=W8_MAILBOX,"Windows runtime cannot overlap the mailbox");
 #define W8_ENVIRONMENT143 UINT64_C(0x100900000)
 #define W8_ENVIRONMENT_LIMIT143 16384u
+#define W8_CLOCK_QUANTUM_MS 10u
 #define W8_STACK_LOW UINT64_C(0x10a000000)
 #define W8_STACK_TOP UINT64_C(0x10a800000)
 #define W8_TEB UINT64_C(0x100a00000)
@@ -57,6 +70,7 @@ typedef struct {
  w8_framework_choice1412 choices[W8_FRAMEWORK_GRAPH_LIMIT1412];
 } w8_framework_review1412;
 #define W8_INFO_INSTALL_GENERATION1412 6u
+#define W8_INFO_CONSOLE_SCANOUT1413 7u
 #define W8_BOOTSTRAP_ARGS1412 "EngacerBootstrapMSI"
 #define W8_BOOTSTRAP_RECORD1412 "/.Engacer/BootstrapMsi.bin"
 #define W8_DEPENDENCY_RECORD1412 "/.Engacer/DependencyRequest.bin"
@@ -71,7 +85,19 @@ enum {W8_SYS_MAP=0x800,W8_SYS_UNMAP,W8_SYS_PROTECT,W8_SYS_OPEN,W8_SYS_READ,
  W8_SYS_METADATA,W8_SYS_INFO,W8_SYS_TRUNCATE,W8_SYS_RESERVE,W8_SYS_VMINFO,
  W8_SYS_THREAD_CREATE,W8_SYS_THREAD_EXIT,W8_SYS_THREAD_RESUME,
  W8_SYS_THREAD_STATUS,W8_SYS_SLEEP,W8_SYS_PARK,W8_SYS_WAKE,W8_SYS_THREAD_CLOSE,W8_SYS_QUIESCE,W8_SYS_THREAD_LIST,W8_SYS_ACCESS,W8_SYS_THREAD_BEGIN_EXIT,W8_SYS_PROCESS_CREATE,W8_SYS_PROCESS_STATUS,
- W8_SYS_PROCESS_CLOSE,W8_SYS_PROCESS_ID,W8_SYS_THREAD_ID,W8_SYS_PROCESS_TERMINATE,W8_SYS_EXCEPTION_REGISTER,W8_SYS_EXCEPTION_RETURN,W8_SYS_PROCESS_EPOCH,W8_SYS_SYNC_CREATE,W8_SYS_SYNC_OPERATION,W8_SYS_SYNC_CLOSE,W8_SYS_WAIT_OBJECTS,W8_SYS_PATH143,W8_SYS_FILE_OPEN143,W8_SYS_FILE_OP143,W8_SYS_REGISTRY143,W8_SYS_TEXT143,W8_SYS_UI144,W8_SYS_PAGE145,W8_SYS_MAPPING146,W8_SYS_PIPE147,W8_SYS_ALIAS147,W8_SYS_STREAM147,W8_SYS_PROCESSES148,W8_SYS_SECURITY148,W8_SYS_SOFTWARE148,W8_SYS_EXE148,W8_SYS_MAINTAIN1410,W8_SYS_STACK_GUARANTEE1411,W8_SYS_VM_QUERY1411,W8_SYS_WRITE_WATCH1411,W8_SYS_VM_LOCK1411,W8_SYS_DEPENDENCY1412};
+ W8_SYS_PROCESS_CLOSE,W8_SYS_PROCESS_ID,W8_SYS_THREAD_ID,W8_SYS_PROCESS_TERMINATE,W8_SYS_EXCEPTION_REGISTER,W8_SYS_EXCEPTION_RETURN,W8_SYS_PROCESS_EPOCH,W8_SYS_SYNC_CREATE,W8_SYS_SYNC_OPERATION,W8_SYS_SYNC_CLOSE,W8_SYS_WAIT_OBJECTS,W8_SYS_PATH143,W8_SYS_FILE_OPEN143,W8_SYS_FILE_OP143,W8_SYS_REGISTRY143,W8_SYS_TEXT143,W8_SYS_UI144,W8_SYS_PAGE145,W8_SYS_MAPPING146,W8_SYS_PIPE147,W8_SYS_ALIAS147,W8_SYS_STREAM147,W8_SYS_PROCESSES148,W8_SYS_SECURITY148,W8_SYS_SOFTWARE148,W8_SYS_EXE148,W8_SYS_MAINTAIN1410,W8_SYS_STACK_GUARANTEE1411,W8_SYS_VM_QUERY1411,W8_SYS_WRITE_WATCH1411,W8_SYS_VM_LOCK1411,W8_SYS_DEPENDENCY1412,W8_SYS_AUDIO1413,W8_SYS_PRINT1413,W8_SYS_WHP1413,W8_SYS_GPU1413,W8_SYS_RAWINPUT1413,
+ W8_SYS_USB_INTERFACE1413,W8_SYS_WDM_SPIN1413,W8_SYS_WDM_MDL1413};
+#define W8_PROCESS_CRITICAL_REGION1413 27u
+#define W8_PROCESS_ACTIVE_CONSOLE1413 28u
+enum { W8_SPIN_INITIALIZE1413,W8_SPIN_ACQUIRE1413,W8_SPIN_RELEASE1413,W8_SPIN_LEVEL1413,
+       W8_FAST_MUTEX_ENTER1413,W8_FAST_MUTEX_LEAVE1413,
+       W8_SPIN_SHARED_ACQUIRE1413,W8_SPIN_SHARED_RELEASE1413,
+       W8_SPIN_EXCLUSIVE_ACQUIRE1413,W8_SPIN_EXCLUSIVE_RELEASE1413 };
+enum { W8_MDL_PIN1413,W8_MDL_UNPIN1413,W8_MDL_MAP1413,W8_MDL_UNMAP1413 };
+#define W8_MDL_MAX_BYTES1413 (1024u*1024u)
+enum {W8_PRINT_OPEN1413=1,W8_PRINT_CLOSE1413,W8_PRINT_START1413,W8_PRINT_WRITE1413,
+ W8_PRINT_END1413,W8_PRINT_RESULT1413,W8_PRINT_ABORT1413,W8_PRINT_QUERY1413,W8_PRINT_DELETE1413,W8_PRINT_METADATA1413};
+typedef struct {uint16_t title[128];char queue[1024];} w8_print_metadata1413;
 /* Current Windows clients use a restricted interactive native-owner profile.
  * Product-scoped installation review is separate from administrator membership. */
 #define W8_SECURITY_AUTHENTICATED148 1u
@@ -83,6 +109,7 @@ enum {W8_SYS_MAP=0x800,W8_SYS_UNMAP,W8_SYS_PROTECT,W8_SYS_OPEN,W8_SYS_READ,
 typedef struct {char source[256],command[1200],directory[256];uint32_t flags;uint64_t environment;uint32_t environment_bytes,error_mode148;uint32_t inherit147,startup_flags147;uint64_t std_handles147[3];} w8_process_request;
 typedef struct {uint32_t type,state,accepted,exit_code,service_exit,checkpoint,wait_hint;} w8_service_status1411;
 typedef struct {uint64_t process,thread;uint32_t process_id,thread_id;} w8_process_result;
+enum { W8_SYNC_TIMER_REPLACE1413=8,W8_SYNC_TIMER_CANCEL1413,W8_SYNC_TIMER_REPLACE_DEFERRED1413 };
 typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t access;uint16_t name[96];} w8_sync_request142;
 typedef struct {uint64_t handle;uint32_t existed,pad;} w8_sync_result142;
 typedef struct {uint64_t source,destination,bytes,transferred;} w8_process_read1411;
@@ -105,6 +132,14 @@ typedef struct {uint64_t offset,length;uint32_t flags,reserved;} w8_file_lock_re
 #define W8_FILE_WRITE_AT1411 27u
 #define W8_FILE_GET_INHERIT1411 28u
 #define W8_FILE_SET_INHERIT1411 29u
+#define W8_FILE_CONTROL1413 30u
+#define W8_FILE_APPEND1413 31u
+#define W8_FILE_QUERY_MODE1413 32u
+#define W8_FILE_OPEN_OVERLAPPED1413 UINT32_C(0x40000000)
+typedef struct {
+ uint64_t input,output,overlapped;
+ uint32_t code,input_bytes,output_bytes,reserved;
+} w8_file_control1413;
 #define W8_FILE_OPEN_INHERIT1411 UINT32_C(0x80000000)
 #define W8_FILE_TAG143 UINT64_C(0x10000000)
 #define W8_REGISTRY_TAG143 UINT64_C(0xa0000000)
@@ -195,6 +230,13 @@ unsigned w8_published_setup_path1412(const char*,const char*,const char*);
 unsigned w8_start_app1410(const char*,const char*,const char*,const char*);
 unsigned w8_start_reviewed147(unsigned,const char*,const char*,const char*,const char*,const uint8_t[32]);
 unsigned w8_pending(void);
+#if defined(ENGINE_M14) && !defined(W8_USER)
+typedef void (*w8_kernel_apc_fn1413)(uintptr_t context);
+/* Native scheduler CPU only. Callbacks run at the ready-thread boundary,
+   with interrupts disabled. Callbacks must not block or enter user code. */
+int w8_queue_kernel_apc1413(uint32_t process_id,uint64_t thread_id,
+                           w8_kernel_apc_fn1413 callback,uintptr_t context,unsigned special);
+#endif
 unsigned w8_tasks_alive(void);
 unsigned w8_runnable(void);
 void w8_pump(void);

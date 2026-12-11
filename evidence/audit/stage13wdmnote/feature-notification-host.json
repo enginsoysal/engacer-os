@@ -1,0 +1,16 @@
+{
+  "source_commit": "f89a730efad23f6f8ce62cea90acc50221d4083a",
+  "function_path": "user/windows8/wdm-feature1413.inc",
+  "function": "driver_feature_notify1413",
+  "windows_kernel_version": "10.0.26100.9711 (WinBuild.160101.0800)",
+  "windows_kernel_sha256": "4a6af9a3dbbeb440c4a9fbe8a4d6832eae751ac3a85860d860b8313a737a2e3a",
+  "windows_kernel_export_rva": "0x378580",
+  "windows_winusb_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "random_seed": 1413,
+  "ordered_reports_verified": 64,
+  "mutated_caller_buffer_checked": true,
+  "overflow_status": "0xc000009a",
+  "null_status": "0xc000000d",
+  "prior_reports_preserved": true,
+  "host_scope": "Exact production function with lock and caller-access adapters"
+}

@@ -1,0 +1,15 @@
+{
+  "build_id": "82ae44c4643b2ca00539200e2d577bfe",
+  "iso_sha256": "9dbabac1e9dc62fe77ac09d3d824fbc8a1eb7e3d3180ebc4ba2602c0f8142a14",
+  "source_commit": "0ab56f8e74a2ca322336b2e4d062f3eb1c16b33f",
+  "caller_sha256": "87cdaa80a4241e1af48f2253050c01fa159c53fc6ae063b7d18f8afa85285543",
+  "original_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "output": " OUTPUT Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3128316623\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nUnresolved driver routine: IoGetInitiatorProcess\nUnresolved driver routine: IoIncrementKeepAliveCount\nUnresolved driver routine: IoDecrementKeepAliveCount\nLow-address access violation image offsets:\nUnhandled exception code=3221225477 flags=0 parameters=2\nThe Windows process ended after an unhandled native exception.\n",
+  "status": null,
+  "process_fault": {
+    "vector": "0x000000000000000e",
+    "rip": "0x0000000000000000",
+    "address": "0x0000000000000000"
+  },
+  "scope": "Original x64 WinUSB loader and initialization diagnosis with an owned QEMU USB session"
+}

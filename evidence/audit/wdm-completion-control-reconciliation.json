@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "scope": "Extracted production decision gate and archived native controls",
+  "repair": "44200c11",
+  "host_cases": {
+    "matching_success": {
+      "old_admitted": true,
+      "fixed_admitted": true
+    },
+    "matching_error": {
+      "old_admitted": true,
+      "fixed_admitted": true
+    },
+    "dispatch_error_completion_success": {
+      "old_admitted": true,
+      "fixed_admitted": false
+    },
+    "synchronous_success_marked_pending": {
+      "old_admitted": true,
+      "fixed_admitted": false
+    },
+    "valid_worker_pending": {
+      "old_admitted": true,
+      "fixed_admitted": true
+    },
+    "invalid_worker_pending": {
+      "old_admitted": false,
+      "fixed_admitted": false
+    },
+    "no_completion": {
+      "old_admitted": false,
+      "fixed_admitted": false
+    },
+    "duplicate_completion": {
+      "old_admitted": false,
+      "fixed_admitted": false
+    }
+  },
+  "native_build_id": "fbe1e2e9eb974c35cff4b248fce53d13",
+  "native_iso_sha256": "b2f05182b79f60285b83b04acc020b7431c0d84945d27fa6e2a99e775a27b2be",
+  "negative_logs": {
+    "stage13event-wdm-mutation.log": {
+      "guest_exit": 81,
+      "sha256": "6255bcfbf4a89d546a9231b435cc545a01c66583579924f1ef0bf8b73bb11ae2"
+    },
+    "stage13quiesce-irp-status-before.log": {
+      "guest_exit": 122,
+      "sha256": "8cd590c005111bd516c35a66a6f0399c4b47a83234a5a3fbf2bf82598a01cf1f"
+    }
+  }
+}

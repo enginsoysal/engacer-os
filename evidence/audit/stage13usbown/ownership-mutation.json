@@ -1,0 +1,9 @@
+{
+  "source_commit": "25b0d7bf6f5f7f96bfaaa3454117b22358d2ff0a",
+  "source_file": "kernel/windows8/process.c",
+  "mutation": "Return zero from the matching current-owner branch of usb_vendor_claimed1413 in a scratch copy",
+  "original_status": 0,
+  "mutated_status": 3,
+  "failed_assertion": "Second live owner is refused",
+  "mutated_dll_sha256": "4cf182ffe828f4ce898dd199e33b5fe0093777548decfd87a70e3dc542cbd869"
+}

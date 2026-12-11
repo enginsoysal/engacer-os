@@ -1,4 +1,7 @@
 """Package a fresh, isolated M12 stage VM; never opens an existing user VM."""
+if not __debug__:
+    raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
+
 import argparse
 import hashlib
 import importlib.util

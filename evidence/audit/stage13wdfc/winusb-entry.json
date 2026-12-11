@@ -1,0 +1,9 @@
+{
+  "build_id": "971f5a2850fc1aa9526ea9232e40617f",
+  "iso_sha256": "d6ec55d239c3ebd70d2bfdc75b130bf295ffd8d326147b7d861f017eab38329d",
+  "source_commit": "265fc7d43873cecc98e2b04f6f242c07f95f72b7",
+  "caller_sha256": "87cdaa80a4241e1af48f2253050c01fa159c53fc6ae063b7d18f8afa85285543",
+  "original_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "output": "The Windows process stopped after an unsupported operation or memory fault. OUTPUT Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3128316623\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\n",
+  "scope": "Original x64 WinUSB loader and initialization diagnosis with an owned QEMU USB session"
+}

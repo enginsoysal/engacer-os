@@ -1,0 +1,37 @@
+{
+  "round": 80,
+  "source_commit": "7314d74a",
+  "build_id": "7c44960664864b6f123baa53d47c48ea",
+  "iso_sha256": "dbec7ab08b6a228edcb6ead719ef53e381ddfe7e1f21ae3e9ce55b6c1bf84878",
+  "usb_sha256": "8f72ac87574ff0ad330c1f187524376c691f2b894a3868210b0e0030dc5adada",
+  "efi_sha256": {
+    "installed": "52fa59ad7a55f44edd0d2db0f64ce15c15c46f3accfc3d0f75b04df7b9dc8152",
+    "live": "f253324e41dcdeb3c1982008a2840b842c50f73999c256995d220473ea87b2bb"
+  },
+  "installer_signed_loader_deployed": true,
+  "retained_usb_restart_passed": false,
+  "installer_trace": [
+    "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000000 SetupMode=0x0000000000000001",
+    "LOADER_PAYLOAD_SHA256_OK",
+    "M6_INSTALL_PASS",
+    "M75_USER_RESTART",
+    "M75_CHAIN_DISK_LOADER",
+    "LOADER_REJECT: kernel fixed allocation"
+  ],
+  "disk_only_runs": [
+    [
+      "M75_INSTALLED_LOADER",
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+      "LOADER_PAYLOAD_SHA256_OK",
+      "ENGINE_OS_KERNEL_ENTRY build=7c44960664864b6f123baa53d47c48ea",
+      "M7_DESKTOP_READY build=7c44960664864b6f123baa53d47c48ea"
+    ],
+    [
+      "M75_INSTALLED_LOADER",
+      "ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000",
+      "LOADER_PAYLOAD_SHA256_OK",
+      "ENGINE_OS_KERNEL_ENTRY build=7c44960664864b6f123baa53d47c48ea",
+      "M7_DESKTOP_READY build=7c44960664864b6f123baa53d47c48ea"
+    ]
+  ]
+}

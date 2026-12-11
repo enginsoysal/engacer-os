@@ -1,0 +1,36 @@
+{
+  "build_id": "22cab9e345172e1c7079354c8645b1f3",
+  "iso_sha256": "80e445a1dcd3bf57f3693b591b74b50c5d34b5566bbaad76d52e2cdacd54bc57",
+  "executable": "task-dialog-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "d24a23ec4141228a5a64d51cd7e48a02416ab3c7818c4db51a4ae081b61f9f77",
+  "scope": "Ordinary product picker, original x64 executable with no arguments",
+  "original_file_bytes": 5632,
+  "pe_mapped_bytes": 24576,
+  "windows_exit": 0,
+  "windows_output": "M14_TASK_DIALOG_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: task-dialog-probe.exe bytes=24576 source-fnv32=2576486052\nRunning the original Windows executable in a protected process.\n\nUnavailable provider export: user32.dll!EnumChildWindows\nM14_TASK_DIALOG_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "matched_missing_arguments": true,
+  "passed": true,
+  "dialog_actions": [
+    {
+      "title": "Task dialog default",
+      "button": "OK"
+    },
+    {
+      "title": "Task dialog Retry",
+      "button": "Retry"
+    }
+  ]
+}

@@ -6,15 +6,17 @@
 #define SYNC_OBJECTS142 128u
 #define SYNC_SEPARATOR142 0x5cu
 #define SYNC_TAG142 UINT64_C(0x20000000)
+/* Win32 reserves the bottom two bits for caller-defined handle flags. */
+enum { SYNC_SLOT_SHIFT142=2, SYNC_GENERATION_SHIFT142=8, SYNC_GENERATION_MAX142=0x1fffff };
 #define SYNC_INHERIT1411 0x80000000u
-typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t refs,active,period,creator;uint64_t due;char owner[256];uint16_t name[96];uint64_t mutex_thread;uint32_t mutex_process,mutex_depth,abandoned,padding;} sync_object142;
+typedef struct {uint32_t kind,manual;int32_t count,maximum;uint32_t refs,active,period,creator;uint64_t due;char owner[256];uint16_t name[96];uint64_t mutex_thread;uint32_t mutex_process,mutex_depth,abandoned,deferred_timer;} sync_object142;
 _Static_assert(sizeof(sync_object142)==512,"Eight lazy synchronization records per page");
 static uint8_t sync_used142[SYNC_OBJECTS142];static uint64_t sync_pages142[16];static unsigned sync_generation142;
 static sync_object142*sync_object_at142(unsigned i){return (void*)(uintptr_t)(SYNC_BASE142+(uint64_t)i*512);}
 static unsigned ensure_sync_page142(unsigned i){unsigned page=i/8;if(sync_pages142[page])return 0;uint64_t va=SYNC_BASE142+(uint64_t)page*4096,*pt=(void*)(uintptr_t)kernel_entry_pt();if(pt[(va>>12)&511])return 1;uint64_t physical=page_alloc();if(!physical)return 1;sync_pages142[page]=physical;pt[(va>>12)&511]=physical|3|NX;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");++sync_resident142;group_peak142();return 0;}
 static void free_sync_page142(unsigned i){unsigned page=i/8;for(unsigned n=page*8;n<page*8+8;++n)if(sync_used142[n])return;uint64_t physical=sync_pages142[page];if(!physical)return;uint64_t va=SYNC_BASE142+(uint64_t)page*4096,*pt=(void*)(uintptr_t)kernel_entry_pt();pt[(va>>12)&511]=0;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");sync_pages142[page]=0;--sync_resident142;page_free(physical);}
-static int sync_slot142(uint64_t h){unsigned slot=h&63;if((h&W8_HANDLE_TAG_MASK)!=SYNC_TAG142)return -1;sync_cap142*c=spaces142[active_space142]->sync_handles+slot;return c->live&&c->generation==((h&UINT64_C(0x1fffffff))>>6)&&c->object<SYNC_OBJECTS142&&sync_used142[c->object]?(int)slot:-1;}
-static uint64_t sync_reference142(unsigned object,unsigned access){if(sync_generation142>=0x7fffff)return 0;unsigned slot=0;while(slot<64&&spaces142[active_space142]->sync_handles[slot].live)++slot;if(slot==64)return 0;sync_cap142*c=spaces142[active_space142]->sync_handles+slot;*c=(sync_cap142){1,++sync_generation142,object,access};++sync_object_at142(object)->refs;return SYNC_TAG142|((uint64_t)c->generation<<6)|slot;}
+static int sync_slot142(uint64_t h){unsigned slot=(h>>SYNC_SLOT_SHIFT142)&63;if((h&W8_HANDLE_TAG_MASK)!=SYNC_TAG142)return -1;sync_cap142*c=spaces142[active_space142]->sync_handles+slot;return c->live&&c->generation==((h&UINT64_C(0x1fffffff))>>SYNC_GENERATION_SHIFT142)&&c->object<SYNC_OBJECTS142&&sync_used142[c->object]?(int)slot:-1;}
+static uint64_t sync_reference142(unsigned object,unsigned access){if(sync_generation142>=SYNC_GENERATION_MAX142)return 0;unsigned slot=0;while(slot<64&&spaces142[active_space142]->sync_handles[slot].live)++slot;if(slot==64)return 0;sync_cap142*c=spaces142[active_space142]->sync_handles+slot;*c=(sync_cap142){1,++sync_generation142,object,access};++sync_object_at142(object)->refs;return SYNC_TAG142|((uint64_t)c->generation<<SYNC_GENERATION_SHIFT142)|(slot<<SYNC_SLOT_SHIFT142);}
 static void drop_sync_reference142(sync_cap142*c){unsigned object=c->object;c->live=0;if(!sync_used142[object])return;sync_object142*o=sync_object_at142(object);if(!--o->refs){memset(o,0,sizeof(*o));sync_used142[object]=0;free_sync_page142(object);}}
 static void release_sync_grants142(void){for(unsigned i=0;i<64;++i)if(spaces142[active_space142]->sync_handles[i].live)drop_sync_reference142(spaces142[active_space142]->sync_handles+i);}
 #ifdef ENGINE_M14
@@ -56,8 +58,8 @@ static void mutex_acquire1411(sync_object142 *object,uint64_t thread){
 static int64_t create_sync142(uint64_t request,uint64_t output,uint64_t open_only,uint64_t inherit,uint64_t explicit_access){
  w8_sync_request142 r;w8_sync_result142 result={0};if(user8(request,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1)||open_only>1)return -87;unsigned error=sync_name142(r.name);if(error)return -(int64_t)error;if(r.kind<1||r.kind>5||r.manual>1||(r.access&~0x1f0003u))return -87;
  if(r.kind==5&&(r.name[0]||open_only||!r.manual))return -87;
- if(explicit_access>1||(explicit_access&&(open_only||r.kind!=2)))return -87;
- if(inherit>1||(inherit&&(open_only||r.kind!=1)))return -87;
+ if(explicit_access>1||(explicit_access&&(open_only||(r.kind!=2&&r.kind!=4))))return -87;
+ if(inherit>1||(inherit&&(open_only||(r.kind!=1&&r.kind!=4))))return -87;
  if(open_only&&!r.name[0])return -87;if(!open_only&&((r.kind==2&&(r.manual||r.count<0||r.maximum<=0||r.count>r.maximum))||(r.kind!=2&&(r.count<0||r.count>1||r.maximum!=1))))return -87;
 
 #ifdef ENGINE_M14
@@ -118,9 +120,9 @@ static unsigned sync_deadline_needed142(void){unsigned saved=active_space142,nee
 #ifdef ENGINE_M14
  if((t->wait_all&2)&&ui_message_timer_deadline148(i,t->message_wait_mask)!=UINT64_MAX){needed=1;break;}
 #endif
- for(unsigned n=0;n<t->wait_count;++n){int slot=sync_slot142(t->wait_handles[n]);if(slot>=0){sync_object142*o=sync_object_at142(spaces142[p]->sync_handles[slot].object);if((o->kind==3&&o->active)||o->kind==5){needed=1;break;}}}}}active_space142=saved;return needed;}
+ for(unsigned n=0;n<t->wait_count;++n){int slot=sync_slot142(t->wait_handles[n]);if(slot>=0){sync_object142*o=sync_object_at142(spaces142[p]->sync_handles[slot].object);if((o->kind==3&&o->active&&!o->deferred_timer)||o->kind==5){needed=1;break;}}}}}active_space142=saved;return needed;}
 static int64_t finish_wait142(trap_frame *frame,thread142 *thread,unsigned timeout){
- if(thread->alertable&&thread->apc_count){thread->alertable=0;return 192;}
+ if(thread->alertable&&user_apc_ready1413(thread)){thread->alertable=0;return 192;}
  int64_t result=evaluate_wait142(thread,1);
  if(result!=-1)return result;
  if(!timeout)return 258;
@@ -155,12 +157,40 @@ static int64_t operate_sync142(uint64_t h,uint64_t operation,uint64_t value,uint
      o->mutex_thread!=thread_token142(current142))return -288;
   --o->mutex_depth;
   if(!o->mutex_depth)refresh_sync_waits142();
-  return 0;
+  return o->mutex_depth;
  }
  if(!(cap->access&2))return -5;
- if(operation==1||operation==2){if(o->kind!=1)return -6;o->count=operation==1;}
+#ifdef ENGINE_M14
+ if(operation==W8_SYNC_TIMER_REPLACE1413||operation==W8_SYNC_TIMER_CANCEL1413||
+    operation==W8_SYNC_TIMER_REPLACE_DEFERRED1413){
+  if(o->kind!=3)return -6;
+  if(argument||(operation==W8_SYNC_TIMER_CANCEL1413&&value))return -87;
+  update_sync_timer142(o,m3_clock_ticks()*10);
+  unsigned previous=o->active;
+  if(operation!=W8_SYNC_TIMER_CANCEL1413){
+   o->deferred_timer=operation==W8_SYNC_TIMER_REPLACE_DEFERRED1413;
+   o->due=value;
+   o->period=0;
+   o->count=0;
+   o->active=1;
+  }else o->active=0;
+  refresh_sync_waits142();
+  return previous;
+ }
+#endif
+ if(operation==1||operation==2){
+  if(o->kind!=1)return -6;
+  int32_t previous=o->count;
+  /* The DPC-safe event signal path has no caller output pointer. Reserve
+     argument 1 for that path so it can still return KeSetEvent's prior
+     signal state without probing or writing a pageable user address. */
+  if(argument==1&&value)return -87;
+  if(value&&user8(value,&previous,sizeof(previous),1))return -998;
+  o->count=operation==1;
+  if(argument==1)return previous;
+ }
  else if(operation==3){if(o->kind!=2)return -6;if(!value||value>INT32_MAX)return -87;if(value>(uint64_t)(o->maximum-o->count))return -298;int previous=o->count;if(argument&&user8(argument,&previous,4,1))return -87;o->count+=(int)value;}
- else if(operation==4){if(o->kind!=3)return -6;if(argument>INT32_MAX)return -87;o->due=value;o->period=(unsigned)argument;o->count=0;o->active=1;}
+ else if(operation==4){if(o->kind!=3)return -6;if(argument>INT32_MAX)return -87;o->deferred_timer=0;o->due=value;o->period=(unsigned)argument;o->count=0;o->active=1;}
  else if(operation==5){if(o->kind!=3)return -6;o->active=0;}
  else return -87;refresh_sync_waits142();return 0;
 }

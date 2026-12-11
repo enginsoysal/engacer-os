@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "build_id": "5a4c468fa10058f95550245047046f65",
+  "iso_sha256": "323eb0dd9139209e1c56a3a06448c6c409e366a181fa136316c30e67295692b1",
+  "guest_ax": 5146,
+  "guest_exit": "HLT",
+  "cpu_profiles": {
+    "absent": {
+      "cpu": "max,svm=off,x2apic=off",
+      "retained_guest_pages": 0
+    },
+    "nested": {
+      "cpu": "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off",
+      "retained_guest_pages": 0
+    }
+  },
+  "host_interrupt_preempted_guest": true,
+  "nested_page_fault": {
+    "unmapped_read_address": 4096,
+    "exit_code": 1024
+  }
+}

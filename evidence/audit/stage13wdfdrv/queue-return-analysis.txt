@@ -1,0 +1,5 @@
+Queue configuration begins at RSP+0x60; RBP=RSP+0x100 from the five pushes, stack allocation, and LEA.
+The first queue config sets callbacks at RBP-0x78 and RBP-0x70, or offsets 0x28 and 0x30 of the configuration.
+Those fields are EvtIoDeviceControl and EvtIoInternalDeviceControl, respectively.
+The trace executes the negative branch from WdfIoQueueCreate at 0x110039da9, then reaches slot 118 while unwinding.
+Other calls to slot 152 in the same routine create nondefault queues after the first succeeds.

@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "build_id": "5d7d6354b58d4b22fd90687aced52d88",
+  "iso_sha256": "831f8f7fe794ada1f258da2f435192fb2e4e1601e7dcb80992452cab0dfd3594",
+  "fixture_sha256": "d930492e41c5f44de335be07bae69e03c2d8b4455d5244ee1fd22711b59e62fd",
+  "driver_sha256": "d3ced5ce429732a684e088bdfd43dc1957faaaeaecc61af479fb8bc054501f2b",
+  "buffered_request_input": 20,
+  "buffered_request_output": 41,
+  "unsupported_request_rejected": true,
+  "retained_pages": 0,
+  "unsupported_driver_sha256": "1759a2d4a6bce00ae5e6d611ffee705a70a68f43cbd663277d80a1bcc79428d3",
+  "unknown_import_rejected_and_app_continued": true,
+  "counted_unicode_init_copy_and_truncation_verified": true,
+  "variable_buffer_lengths_and_tail_preservation": true,
+  "oversized_request_and_completion_rejected": true
+}

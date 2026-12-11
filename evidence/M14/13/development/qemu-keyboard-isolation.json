@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "build_id": "1136fef1d661df7675f0e62a829476e8",
+  "iso_sha256": "a44b80cd7e90a9ea9d5bbe578789cb80ab1243b5eba8aa4daed1357e9b0f9834",
+  "fixture_sha256": "037ee990561bba175ed458a014caefe9786e42003996308ccd392c3bcb2bd4f0",
+  "control_chords": [
+    "C",
+    "H",
+    "I",
+    "J",
+    "BACKSPACE",
+    "TAB",
+    "ENTER"
+  ],
+  "retained_pages": 0,
+  "private_queue_while_control_physically_held": true
+}

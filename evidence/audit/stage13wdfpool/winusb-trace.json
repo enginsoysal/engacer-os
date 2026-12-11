@@ -1,0 +1,12 @@
+{
+  "build_id": "ca0833c6c04006bfa24cc0052911a19b",
+  "iso_sha256": "9d2ad4c19202ef96a89dbe44f75a78ad1e1696add4c15adc87c20c42bd710a13",
+  "source_commit": "d4b0835bf2039ee8d72b15f8dc999b6ecd13bace",
+  "caller_sha256": "87cdaa80a4241e1af48f2253050c01fa159c53fc6ae063b7d18f8afa85285543",
+  "original_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3128316623\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nUnresolved driver routine: IoGetInitiatorProcess\nUnresolved driver routine: IoIncrementKeepAliveCount\nUnresolved driver routine: IoDecrementKeepAliveCount\nWINUSB_ENTRY_STATUS=c00000bb\n",
+  "status": "0xc00000bb",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Original x64 WinUSB loader and initialization diagnosis with an owned QEMU USB session"
+}

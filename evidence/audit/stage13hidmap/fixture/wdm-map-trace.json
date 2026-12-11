@@ -1,0 +1,12 @@
+{
+  "build_id": "59a2f86361e06825ed7a63ce69845376",
+  "iso_sha256": "30a98e4b3013e1057c2e881aea08c00b22659eff59abd9d24f6ac7ecfaa4e60b",
+  "source_commit": "5043e1ac13db475792d2468863f250ff9d42a081",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "c635c0949a7a49ec761c5438348de0bcfe8e3c2238647e3f3b22a8333d4de82e",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=968080721\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Pinned MDL alias coherency, access restrictions, partial view offset, and explicit/implicit unmapping"
+}

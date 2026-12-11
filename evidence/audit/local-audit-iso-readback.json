@@ -1,0 +1,69 @@
+{
+  "scope": "Local artifact identity for audit reports already carrying a build and ISO hash",
+  "read_back_iso_count": 5,
+  "counts": 27,
+  "builds": {
+    "bd84eda5e39eeeecd100452ff7661d47": {
+      "manifest": "m14stage13iso-build-manifest.json",
+      "iso": "EngacerOS-M14STAGE13ISO.iso",
+      "sha256": "bf500f4c375ad04e4367f65f10f2a73cf3b3daa098b530011487cbd54b5ec0de",
+      "reports": [
+        "activation-context-reference.json",
+        "calendar-invalid-note-after.json",
+        "format-message-native-before.json",
+        "isolation-diagnostic-after.json",
+        "isolation-diagnostic-mutated-after.json",
+        "stage13iso-qemu-install.json",
+        "usb-bot-independent-replacement.json",
+        "usb-bot-random-readback.json",
+        "usb-uas-independent-replacement.json"
+      ]
+    },
+    "1c501029be84716e8122999f63c627e7": {
+      "manifest": "m14stage13calc-build-manifest.json",
+      "iso": "EngacerOS-M14STAGE13CALC.iso",
+      "sha256": "3baf6d846077f7b24936d6c1f2b0ca8719c4e37561b680217d20ab595a4cb6e0",
+      "reports": [
+        "calculator-native-error-recovery.json",
+        "calendar-invalid-note-before.json",
+        "isolation-diagnostic-before.json",
+        "isolation-diagnostic-mutated-before.json"
+      ]
+    },
+    "71b73c66cad5cf7dfe7e5be8cd9584be": {
+      "manifest": "m14stage13con-build-manifest.json",
+      "iso": "EngacerOS-M14STAGE13CON.iso",
+      "sha256": "fcbf1e1dc97f0bf1cbeb09cc3b338dbcab69ac196672e8ff180f5019641be2be",
+      "reports": [
+        "console-output-handle-after.json",
+        "original-sqldiff-console-error-after.json",
+        "stage13con-qemu-install.json"
+      ]
+    },
+    "96ae636596364a2499e3026584b275af": {
+      "manifest": "m14stage13fmt-build-manifest.json",
+      "iso": "EngacerOS-M14STAGE13FMT.iso",
+      "sha256": "55248518173bd53b2f16d625250f20183b1ec86d3df2c463e451b9e647cfa655",
+      "reports": [
+        "console-output-handle-before.json",
+        "format-message-native-after.json",
+        "original-sqldiff-amd64-startup.json",
+        "original-sqldiff-console-diagnostic.json",
+        "original-sqldiff-native-changeset-protected-path.json",
+        "original-sqldiff-native-changeset.json",
+        "original-sqldiff-native-compare-before.json",
+        "original-sqldiff-native-io-control.json",
+        "original-sqldiff-native-pipe-verified.json",
+        "original-sqldiff-native-pipe.json"
+      ]
+    },
+    "517cfaa0a053f57709f6c456a2e98ef8": {
+      "manifest": "m14stage13devipps-build-manifest.json",
+      "iso": "EngacerOS-M14STAGE13DEVIPPS.iso",
+      "sha256": "5813d19c226ab30f32b73a01471e39214c0cafef9bde4ee6a4cc2feeb1b31af1",
+      "reports": [
+        "ipps-two-owners-baseline-replay.json"
+      ]
+    }
+  }
+}

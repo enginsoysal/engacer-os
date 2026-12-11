@@ -1,0 +1,114 @@
+{
+  "passed": true,
+  "scope": "Development candidate UEFI boot and installation on exact same media",
+  "source_commit": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "verified_build_inputs": 891,
+  "build_manifest_sha256": "4e331539d442634e839c8aacfc8dc0288007690e16ddeae52f9ccde400a1560e",
+  "iso": "EngacerOS-M14STAGE13AUDIT.iso",
+  "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+  "vmware_archive_sha256": "7ff3a721ab7746ca358b06aca91fae508962ea82cb4ab339117df7562cbb64cc",
+  "profiles": {
+    "qemu": {
+      "result": {
+        "passed": true,
+        "baseline": false,
+        "stage": "M14.13",
+        "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+        "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+        "physical": [
+          1280,
+          800
+        ],
+        "configured_guest_mib": 128,
+        "owned_fixture": "95710ed352c949e79e1a9ef8cde83ad2",
+        "checks": [
+          "Actual reference-size installation, retained-ISO restart, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+          "Two independent no-ISO startups use ordinary firmware discovery"
+        ],
+        "scale_units": 2,
+        "resources": {
+          "managed_stats": [
+            1047,
+            1047,
+            17567,
+            5
+          ],
+          "framebuffer_bytes": 4096000,
+          "retained_task_delta_pages": 0
+        },
+        "idle_observations": [
+          {
+            "before": 27,
+            "after": 27,
+            "halted": 2
+          },
+          {
+            "before": 27,
+            "after": 27,
+            "halted": 2
+          },
+          {
+            "before": 27,
+            "after": 27,
+            "halted": 2
+          }
+        ]
+      },
+      "logs_sha256": {
+        "install.log": "86b864660570c3179066e650606680cbbce8c87930ae1ea1ddc84b51e7fb740d",
+        "disk-only-1.log": "df8941558dbfb55bbbf76ecb80afdb50ca297cef32442732cf09851e73af7d12",
+        "disk-only-2.log": "cd97fc579939b06f064bb34911e4178d41f6b60cbbe3b65181040f59929434a5"
+      },
+      "observer_sha256": "3c792f82103f6a1d43f0f8e56ead56cd7c482df4e00017c71f52f06e1814cdcb"
+    },
+    "vmware": {
+      "result": {
+        "passed": true,
+        "stage": "M14.13",
+        "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+        "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+        "starter_sha256": "7ff3a721ab7746ca358b06aca91fae508962ea82cb4ab339117df7562cbb64cc",
+        "checks": [
+          "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+          "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+          "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+          "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+        ],
+        "scope": "Development candidate install and boot regression without original Windows application test",
+        "observation_port_policy": {
+          "outbound_start": 49152,
+          "outbound_count": 16384,
+          "listener_outside_outbound_range": true,
+          "loopback_only": true
+        },
+        "visible_preview_wake_observations": [
+          {
+            "phase": "preview",
+            "black_fraction": 0.9929211934407552
+          },
+          {
+            "phase": "wake",
+            "body_restored": true,
+            "unchanged_settings_fraction": 0.9874692874692874
+          }
+        ],
+        "inventory_cleanup_observations": [
+          {
+            "count": 0,
+            "owned_test_still_listed": false,
+            "matches_before": true
+          }
+        ],
+        "before_inventory_sha256": [],
+        "after_inventory_sha256": [],
+        "existing_vm_inventory_unchanged": true
+      },
+      "logs_sha256": {
+        "install.log": "16a2a6bc741aa17ec9dfafb23987ac54731cf105eb8b81fb6e93c47525bd6e5d",
+        "disk-only-1.log": "be24856ca2c381343f523f69bc9f4d71ce5118593a988e2078a65a396c738e96",
+        "disk-only-2.log": "4e7695c8954b2774acec6bcd6d1ecd3bc64ac5b6261e94b1fda916747fd9d106"
+      },
+      "observer_sha256": "b5c41c6ad8796c179e60c694034984e0e2b1121f34837d635fe5b15284fe1284"
+    }
+  }
+}

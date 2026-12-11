@@ -1,0 +1,12 @@
+{
+  "build_id": "a87a6120bcb8016f3d1546bd7b274a03",
+  "iso_sha256": "675610c5a99542b1ad3bd7844b42f98c51c61d1ba9861c03880fc9374007652c",
+  "source_commit": "2e05df29c7fd7d444725d0527ff6b193aa62684a",
+  "caller_sha256": "d8567269dc1b83cd39b03a52c7b93b1dbc4db0428f77327850b14ed5e8a499bd",
+  "original_sha256": "550a5ff35559ea9805feca5f5c739a61a82fa1dea62d5ae2758b222fc10a3a4a",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3661452580\nRunning the Windows executable in a protected process.\n\nMapped PE image: hidclass.sys bytes=323584 source-fnv32=3613044429\nUnsupported import: ntoskrnl.exe!IoGetInitiatorProcess\nHIDCLASS_ENTRY_STATUS=c0000139\n",
+  "status": "0xc0000139",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Original x64 HID class loader diagnostic on installed QEMU system"
+}

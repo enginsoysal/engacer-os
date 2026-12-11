@@ -1,0 +1,10 @@
+LIBRARY kernel32.dll
+EXPORTS
+CreateThread
+WaitForSingleObject
+CloseHandle
+CancelSynchronousIo
+Sleep
+ExitProcess
+GetStdHandle
+WriteFile

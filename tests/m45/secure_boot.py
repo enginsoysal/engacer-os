@@ -42,10 +42,10 @@ def main():
     log,code,error=launch('existing-policy-refusal','enroll-refusal-media',enrolled=True)
     checks.append({'name':'signed test enroller refuses nonempty existing platform policy before any SetVariable','passed':code==101 and 'ENROLL_REFUSED_EXISTING_POLICY' in log,'exit':code})
     log,code,error=launch('disabled','unsigned-media',persistent=True)
-    checks.append({'name':'verified loader with Secure Boot disabled still checks payload hashes','passed':'M4_CONSOLE_READY' in log and 'ENGINE_TRUST_POLICY SecureBoot=0x0000000000000000' in log and 'SIGNED_LOADER_PAYLOAD_SHA256_OK' in log})
+    checks.append({'name':'verified loader with Secure Boot disabled still checks payload hashes','passed':'M4_CONSOLE_READY' in log and 'ENGINE_TRUST_POLICY SecureBoot=0x0000000000000000' in log and 'LOADER_PAYLOAD_SHA256_OK' in log})
     for name,media,expected in [('signed','signed-media','boot'),('unsigned','unsigned-media','firmware-reject'),('tampered-loader','bad-loader-media','firmware-reject'),('tampered-kernel','bad-kernel-media','loader-reject'),('tampered-init','bad-init-media','loader-reject')]:
         log,code,error=launch(name,media,enrolled=True,persistent=expected=='boot')
-        if expected=='boot':passed='M4_CONSOLE_READY' in log and 'ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000' in log and 'SIGNED_LOADER_PAYLOAD_SHA256_OK' in log
+        if expected=='boot':passed='M4_CONSOLE_READY' in log and 'ENGINE_TRUST_POLICY SecureBoot=0x0000000000000001 SetupMode=0x0000000000000000' in log and 'LOADER_PAYLOAD_SHA256_OK' in log
         elif expected=='loader-reject':passed=code==69 and 'LOADER_REJECT: payload SHA256' in log and 'ENGINE_OS_KERNEL_ENTRY' not in log
         else:passed='ENGINE_OS_LOADER' not in log and bool(re.search(r'Security Violation|Access Denied|Security.*Violation',log,re.I))
         checks.append({'name':name,'passed':passed,'exit':code,'expected':expected});print(name,'PASS' if passed else 'FAIL',flush=True)
@@ -72,7 +72,7 @@ def main():
     checks.append({'name':'encrypted persistent owner signs changed init; same enrolled policy accepts update','passed':update['identity_reused'] and update['public_certificate_sha256']==pin and update['init_sha256']!=provenance['init_sha256']})
     log,code,error=launch('owner-update',ROOT/'build/m45/secure-update/signed-media',enrolled=True,persistent=True)
     checks[-1]['temporary_private_key_files_removed']=not list((ROOT/'build/m45/secure-update').glob('private-sign-*'))
-    checks[-1]['passed']=checks[-1]['passed'] and checks[-1]['temporary_private_key_files_removed'] and code==33 and 'SIGNED_LOADER_PAYLOAD_SHA256_OK' in log and 'M45_DISCOVERY_PASS' in log
+    checks[-1]['passed']=checks[-1]['passed'] and checks[-1]['temporary_private_key_files_removed'] and code==33 and 'LOADER_PAYLOAD_SHA256_OK' in log and 'M45_DISCOVERY_PASS' in log
     foreign=prepare(work_name='secure-foreign');foreign_identity=load_identity(ROOT/'build/m45/secure-foreign/test-owner-private.pfx',None,foreign['public_certificate_sha256'])
     log,code,error=launch('foreign-owner',ROOT/'build/m45/secure-foreign/signed-media',enrolled=True)
     checks.append({'name':'foreign signing identity denied by existing policy','passed':'ENGINE_OS_LOADER' not in log and bool(re.search(r'Security Violation|Access Denied',log,re.I))})

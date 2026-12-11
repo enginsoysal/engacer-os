@@ -1,0 +1,61 @@
+# December 2026 daily x64 app milestones
+
+The goal is an Engacer OS native environment for original Windows AMD64 apps:
+each app owns its directory, DLLs, registry, runtime copies, helpers, temporary
+files and installation state. Identical names in apps A and B resolve to
+independent contents and backing. No dependency sharing, global mutable app
+registry, hard-link/reflink deduplication or shared app-code pages.
+
+This plan is a daily work queue, not a promise that every item will pass in one
+day or that all M14 functionality will be complete by 31 December. Each daily
+session is capped at 4-6 hours. A milestone passes only when its behavior and
+negative cases pass on a build identified by commit, build ID and media hash.
+If an implementation gap takes longer, keep the same target open and split the
+next correction into another `.XX` revision. Do not mark a finding as a win.
+
+Scope for this month is native x64 apps and x64 app dependencies. Standalone
+x86 apps and x86 helpers, Win16, DOS, Linux and macOS are outside this plan.
+Device-specific x64 dependencies are investigated only where required by the
+selected app profile.
+
+## Daily queue
+
+| Revision | Date | One result to prove |
+| --- | --- | --- |
+| [2612.01](2612-01.md) | Dec 08 | **Passed:** two x64 probes use same DLL/temp/registry names with different contents and separate disk backing; A/B still work after restart. |
+| [2612.02](2612-02.md) | Dec 09 | **Open:** QEMU runner currently fails in the app executable picker before the probe runs. |
+| [2612.03](2612-03.md) | Dec 10 | **Passed in QEMU on Dec 11:** ordinary reinstall advanced the durable generation. A controlled transition rejected both old handles and a new process read both resources. |
+| 2612.04 | Dec 11 | Start an x64 child helper from A; verify kernel-derived AppId and generation persist, and a forged environment/path cannot select B. |
+| 2612.05 | Dec 12 | Load the same DLL name from A and B through normal x64 DLL search; check exports, path resolution and module-cache ownership. |
+| 2612.06 | Dec 13 | Write identical registry key/value names in A and B; verify distinct values through Windows APIs and after cold reboot. |
+| 2612.07 | Dec 14 | Check x64 logical Program Files/System32/AppData/temp mappings and reject traversal or links into B's bundle. |
+| 2612.08 | Dec 15 | Remove A while preserving a user document; verify B's documents, DLLs, registry and actual probe behavior remain intact. |
+| 2612.09 | Dec 16 | Repair A with a changed private DLL; verify B's DLL hash, registry value and behavior stay unchanged. |
+| 2612.10 | Dec 17 | Update A's private component and reboot; prove B retains its old independent component and still runs. |
+| 2612.11 | Dec 18 | Uninstall A and cold-start B; check no foreign backing is removed and old A handles are refused. |
+| 2612.12 | Dec 19 | Interrupt one app-owned install transaction at a durable boundary; recover it without changing B. |
+| 2612.13 | Dec 20 | Install one selected original x64 MSI profile; verify its real payload and registry effects belong only to its AppId. |
+| 2612.14 | Dec 21 | Run one real x64 7-Zip task in its app environment; independently verify output bytes and app-private DLL resolution. |
+| 2612.15 | Dec 22 | Resolve a two-DLL dependency chain in A; place a conflicting same-name DLL in B and prove A never binds to B. |
+| 2612.16 | Dec 23 | Trigger one required late dependency request from A while B is active; verify correct owner, original error and no false installed state. |
+| 2612.17 | Dec 24 | Exercise explicit “Add dependency” targeting for A; test stale/removed target refusal. |
+| 2612.18 | Dec 25 | Open a separate installer normally; prove standalone install remains default and dependency targeting is explicit under Advanced. |
+| 2612.19 | Dec 26 | Exercise the consented assistance route for a verified missing component; reject an optional-probe failure. |
+| 2612.20 | Dec 27 | Run one bounded .NET Framework activation check with a private runtime copy; record exact unsupported activation if it fails. |
+| 2612.21 | Dec 28 | Run one bounded modern .NET activation check with a separate private runtime copy and verify A/B runtime backing. |
+| 2612.22 | Dec 29 | Start same-named app-owned x64 helper services for A and B; stop/remove A and verify B remains responsive. |
+| 2612.23 | Dec 30 | Repeat exact WinUSB transfer and pending-cancel test on the current hashed ISO; keep virtual-device evidence separate from physical USB. |
+| 2612.24 | Dec 31 | Run the December x64 regression on one frozen candidate, reconcile every daily result, and publish the next month's bounded backlog. |
+
+The .NET, service, installer and WinUSB items are acceptance targets, not claims
+that the current implementation already supports them. If a day exposes a
+missing kernel/API contract, the first deliverable is the smallest reproduced
+failure and the next `.XX` revision narrows the fix and retest.
+
+## Daily completion record
+
+For each passed revision, record the source commit, build ID, media SHA-256,
+probe/source hashes, exact output, negative cases, resource results and limits.
+Keep failures and interrupted runs. Do not publish a release or claim broad
+compatibility from synthetic probes. Final public qualification and release
+remain later work after the supported x64 app matrix is explicitly bounded.

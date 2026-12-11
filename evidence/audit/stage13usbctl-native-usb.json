@@ -1,0 +1,87 @@
+{
+  "round": 112,
+  "source_commit": "603e5c15",
+  "boot": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.13",
+    "build_id": "e38e6ce1c97a9705e80b5ae388f6af65",
+    "iso_sha256": "1ebbf0f3a48b7033d6819db7b0375b4766319801a435593f8e334535b0fc8cf0",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "f89e305aed594246ade9d7074522d7ee",
+    "checks": [
+      "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent installer-media-free startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17567,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  },
+  "bulk_only_transport": {
+    "passed": true,
+    "build_id": "e38e6ce1c97a9705e80b5ae388f6af65",
+    "iso_sha256": "1ebbf0f3a48b7033d6819db7b0375b4766319801a435593f8e334535b0fc8cf0",
+    "transport": "BOT",
+    "in_flight_transfer_disconnected": true,
+    "released_dma_pages": 7,
+    "replacement_probed": true,
+    "backing_unchanged": true,
+    "backing_sha256": "b57f0aaab048221ee382d8e75071bd54a4a9aab25d032511caf37db074dd846c",
+    "replacement_backing_sha256": "7c7def8ad858424f31109f3ede53c954283f0ff06a13d63b23ee1fe809bd63d6",
+    "replacement_file_sha256": "c85c5f7a05d320c3fa63a0d15a2a8277c1a1687b48e0dabd646cd53af682c085",
+    "destination_absent_before_import": true,
+    "disk_only_reboots_after_import": 1,
+    "previous_device_file_sha256": "79f18ae1e8487e0a27af5313b1cacedb1f47f8493bbdcf085120ba5b358ad8cf",
+    "random_payload_bytes": 3072,
+    "source_disk_sha256": "de98d1c7e89ed10854c42cf7b412f6de5788ef5fcc48116ea5f6b89263e4a08e",
+    "host_observed_disconnect_ms": 79.0
+  },
+  "usb_attached_scsi": {
+    "passed": true,
+    "build_id": "e38e6ce1c97a9705e80b5ae388f6af65",
+    "iso_sha256": "1ebbf0f3a48b7033d6819db7b0375b4766319801a435593f8e334535b0fc8cf0",
+    "transport": "UAS",
+    "in_flight_transfer_disconnected": true,
+    "released_dma_pages": 8,
+    "replacement_probed": true,
+    "backing_unchanged": true,
+    "backing_sha256": "f2c7c84d384bbf67914095dd66fc8349f961f3838fb388e93b6a4c9ebfda07be",
+    "replacement_backing_sha256": "0cf4a3618967887fce740d0ee27916193d2d8e1de2156f9caa81aaa6398e7080",
+    "replacement_file_sha256": "f028eba98b5355f4a9af3fa16ba75c5bdb21ff223f38d736fcd13880fe96ec7f",
+    "destination_absent_before_import": true,
+    "disk_only_reboots_after_import": 1,
+    "previous_device_file_sha256": "9402de73d29505cde3dba2f6cd3655d1aa2757e5583b046439812e6af5cb978e",
+    "random_payload_bytes": 3072,
+    "source_disk_sha256": "de98d1c7e89ed10854c42cf7b412f6de5788ef5fcc48116ea5f6b89263e4a08e",
+    "host_observed_disconnect_ms": 78.0
+  }
+}

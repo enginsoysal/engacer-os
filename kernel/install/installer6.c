@@ -16,10 +16,20 @@ unsigned quiet_progress74;
 #endif
 #ifdef ENGINE_M71
 #include <engine/install/disk71.h>
-static unsigned replace_disk;static d71_disk replacement;static d71_plan erase_plan;
+#include <engine/process.h>
+#define M71_REPLACEMENT_PAGES ((sizeof(d71_disk)+4095)/4096)
+static d71_disk *replacement;
+static d71_plan erase_plan;
+
+static void clear_replacement(void){
+ if(!replacement)return;
+ uint64_t base=(uintptr_t)replacement;
+ replacement=0;
+ for(unsigned i=0;i<M71_REPLACEMENT_PAGES;++i)page_free(base+(uint64_t)i*4096);
+}
 #endif
 static engine_install_layout layout;static storage_disk target;static unsigned selected=UINT32_MAX,persistent;
-static unsigned restarting,maintenance_mode,active_slot;static v6_volume volume;static uint8_t page[4096],check[4096],entries[16384],identity[512],record[512];
+static unsigned restarting,maintenance_mode,active_slot;static v6_volume volume;static uint8_t page[4096],check[4096],identity[512],record[512];
 static int equals(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return *a==*b;}
 static uint32_t r32(const void*p){uint32_t v;memcpy(&v,p,4);return v;}
 static uint64_t r64(const void*p){uint64_t v;memcpy(&v,p,8);return v;}
@@ -38,7 +48,7 @@ unsigned m6_live(void){return m6_bundle_size!=0;}
 unsigned m6_prepare(unsigned disk){m6_cancel();const storage_disk*d=storage_get(disk);if(!m6_live()||!d||!d->readable||!m6_target_writable(d)||engine_install_plan(d->sectors,d->sector_bytes,&layout))return B_DENIED;unsigned s=blank(disk);restarting=0;if(s==B_DENIED){if(io(disk,40,record,512,0)||memcmp(record,"ENGINEI6",8)||r64(record+8)!=d->sectors||r32(record+72)!=1||r32(record+508)!=m4_crc(record,508))return B_DENIED;if(activation(disk)!=B_DENIED)return B_DENIED;restarting=1;}else if(s)return s;target=*d;selected=disk;if(io(disk,0,identity,512,0)){m6_cancel();return B_IO;}return B_OK;}
 void m6_cancel(void){if(!persistent)selected=UINT32_MAX;
 #ifdef ENGINE_M71
- replace_disk=0;
+ clear_replacement();
 #endif
 }
 #ifdef ENGINE_M71
@@ -48,19 +58,29 @@ static unsigned utility_flush(void*c){return flush((unsigned)(uintptr_t)c);}
 static d71_device utility(unsigned disk){const storage_disk*d=storage_get(disk);return (d71_device){(void*)(uintptr_t)disk,utility_read,utility_write,utility_flush,d?d->sectors:0,d?d->sector_bytes:0};}
 v6_volume*m71_workspace(void){return !persistent?&volume:0;}
 unsigned m71_prepare_replace(unsigned disk){m6_cancel();const storage_disk*d=storage_get(disk);if(!m6_live()||!d||!d->readable||!m6_target_writable(d)||engine_install_plan(d->sectors,d->sector_bytes,&layout))return B_DENIED;
- d71_device dev=utility(disk);if(d71_scan(&dev,&replacement)||d71_prepare(&dev,&replacement,D71_ERASE,0,0,0,0,&erase_plan))return B_IO;
- target=*d;selected=disk;restarting=0;if(io(disk,0,identity,512,0))return B_IO;replace_disk=1;return B_OK;
+ replacement=(void *)(uintptr_t)pages_alloc_run(M71_REPLACEMENT_PAGES);
+ if(!replacement)return B_IO;
+ d71_device dev=utility(disk);
+ if(d71_scan(&dev,replacement)||d71_prepare(&dev,replacement,D71_ERASE,0,0,0,0,&erase_plan)||
+    io(disk,0,identity,512,0)){m6_cancel();return B_IO;}
+ target=*d;selected=disk;restarting=0;return B_OK;
 }
 #endif
 const engine_install_layout *m6_plan(void){return &layout;}
 v6_volume *m6_volume(void){return persistent?&volume:0;}
-static void partition(unsigned n,const uint8_t*type,engine_partition part,const char*name){uint8_t*p=entries+n*128;memcpy(p,type,16);memcpy(p+16,record+56,16);p[31]^=(uint8_t)(n+1);w64(p+32,part.first);w64(p+40,part.last);for(unsigned i=0;name[i]&&i<36;++i)p[56+i*2]=(uint8_t)name[i];}
-static void header(uint64_t where,uint64_t other,uint64_t table){memset(page,0,512);memcpy(page,"EFI PART",8);w32(page+8,0x10000);w32(page+12,92);w64(page+24,where);w64(page+32,other);w64(page+40,34);w64(page+48,layout.sectors-34);memcpy(page+56,record+56,16);w64(page+72,table);w32(page+80,128);w32(page+84,128);w32(page+88,m4_crc(entries,sizeof(entries)));w32(page+16,m4_crc(page,92));}
+static uint32_t crc_update(uint32_t c,const void*p,unsigned n){const uint8_t*b=p;while(n--){c^=*b++;for(unsigned j=0;j<8;++j)c=(c>>1)^(0xedb88320u&-(c&1));}return c;}
+static void partition(unsigned n,const uint8_t*type,engine_partition part,const char*name){uint8_t*p=page+n*128;memcpy(p,type,16);memcpy(p+16,record+56,16);p[31]^=(uint8_t)(n+1);w64(p+32,part.first);w64(p+40,part.last);for(unsigned i=0;name[i]&&i<36;++i)p[56+i*2]=(uint8_t)name[i];}
+static void header(uint64_t where,uint64_t other,uint64_t table,uint32_t entries_crc){memset(page,0,512);memcpy(page,"EFI PART",8);w32(page+8,0x10000);w32(page+12,92);w64(page+24,where);w64(page+32,other);w64(page+40,34);w64(page+48,layout.sectors-34);memcpy(page+56,record+56,16);w64(page+72,table);w32(page+80,128);w32(page+84,128);w32(page+88,entries_crc);w32(page+16,m4_crc(page,92));}
 static unsigned gpt(void){
  static const uint8_t efi[16]={0x28,0x73,0x2a,0xc1,0x1f,0xf8,0xd2,0x11,0xba,0x4b,0,0xa0,0xc9,0x3e,0xc9,0x3b},bios[16]={0x48,0x61,0x68,0x21,0x49,0x64,0x6f,0x6e,0x74,0x4e,0x65,0x65,0x64,0x45,0x46,0x49},system[16]={0x2b,0xd4,0xc3,0xe3,0x47,0x1c,0x0e,0x5e,0x99,0xcb,0xea,0x67,0x1c,0x38,0x72,0xb3},data[16]={0x67,0xba,0x5c,0x40,0xd5,0xd6,0xea,0x5d,0x98,0xe5,0x04,0x21,0x7a,0xa2,0x63,0xf6};
- memset(entries,0,sizeof(entries));partition(0,bios,layout.bios,"Engine BIOS");partition(1,efi,layout.esp,"Engine EFI");partition(2,system,layout.system_a,"Engine System A");partition(3,system,layout.system_b,"Engine System B");partition(4,data,layout.data,"Engine Data");
- for(unsigned i=0;i<32;++i)if(verified(selected,2+i,entries+i*512,512)||verified(selected,layout.backup_table+i,entries+i*512,512))return B_IO;
- header(1,layout.backup_header,2);if(verified(selected,1,page,512))return B_IO;header(layout.backup_header,1,layout.backup_table);if(verified(selected,layout.backup_header,page,512))return B_IO;
+ memset(page,0,1536);partition(0,bios,layout.bios,"Engine BIOS");partition(1,efi,layout.esp,"Engine EFI");partition(2,system,layout.system_a,"Engine System A");partition(3,system,layout.system_b,"Engine System B");partition(4,data,layout.data,"Engine Data");
+ uint32_t crc=~0u;
+ for(unsigned i=0;i<32;++i){
+  uint8_t *sector=page+(i<2?i:2)*512;
+  crc=crc_update(crc,sector,512);
+  if(verified(selected,2+i,sector,512)||verified(selected,layout.backup_table+i,sector,512))return B_IO;
+ }
+ header(1,layout.backup_header,2,~crc);if(verified(selected,1,page,512))return B_IO;header(layout.backup_header,1,layout.backup_table,~crc);if(verified(selected,layout.backup_header,page,512))return B_IO;
  if(io(selected,0,page,512,0))return B_IO;memset(page+446,0,64);page[450]=0xee;w32(page+454,1);w32(page+458,layout.sectors-1>UINT32_MAX?UINT32_MAX:(uint32_t)(layout.sectors-1));return verified(selected,0,page,512);
 }
 static unsigned activation(unsigned disk){const storage_disk*d=storage_get(disk);unsigned found=0;for(unsigned copy=0;copy<2;++copy){if(io(disk,41+copy,page,512,0))continue;if(memcmp(page,"ENGINEI6",8)||r64(page+8)!=d->sectors||r32(page+72)!=2||r32(page+76)>1||r32(page+508)!=m4_crc(page,508))continue;if(found&&r64(page+80)==r64(record+80)&&memcmp(page,record,512))return B_IO;if(!found||r64(page+80)>r64(record+80))memcpy(record,page,512);found=1;}return found?B_OK:B_DENIED;}
@@ -105,7 +125,13 @@ unsigned m6_install(const m6_preferences*p){
 const storage_disk*d=storage_get(selected);if(!d||persistent||!m6_live()||!bundle_valid()||memcmp(d,&target,sizeof(*d))||io(selected,0,page,512,0)||memcmp(page,identity,512))return B_DENIED;
  unsigned userlen=0;while(userlen<32&&p->user[userlen]){char c=p->user[userlen++];if(!((c>='A'&&c<='Z')||(c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'||c=='-'))return B_DENIED;}if(!userlen||userlen==32||p->guide>1)return B_DENIED;
 #ifdef ENGINE_M71
- if(replace_disk){replace_disk=0;d71_device dev=utility(selected);unsigned erase_status=d71_apply(&dev,&replacement,&erase_plan,&volume);if(erase_status)return erase_status==D71_CHANGED?B_DENIED:B_IO;serial_text("M71_REPLACEMENT_METADATA_CLEARED\n");}
+ if(replacement){
+  d71_device dev=utility(selected);
+  unsigned erase_status=d71_apply(&dev,replacement,&erase_plan,&volume);
+  clear_replacement();
+  if(erase_status)return erase_status==D71_CHANGED?B_DENIED:B_IO;
+  serial_text("M71_REPLACEMENT_METADATA_CLEARED\n");
+ }
 #endif
  unsigned s=restarting?B_OK:blank(selected);if(s)return s;if(restarting){if(io(selected,40,record,512,0)||memcmp(record,"ENGINEI6",8)||r64(record+8)!=target.sectors||r32(record+72)!=1||r32(record+508)!=m4_crc(record,508))return B_DENIED;if(activation(selected)!=B_DENIED)return B_DENIED;}memset(record,0,512);memcpy(record,"ENGINEI6",8);w64(record+8,layout.sectors);memcpy(record+24,BUILD_ID,32);uint32_t low,high;__asm__ volatile("rdtsc":"=a"(low),"=d"(high));w64(record+56,((uint64_t)high<<32)|low);w64(record+64,layout.sectors^target.bdf^low);w32(record+72,1);w32(record+508,m4_crc(record,508));if(verified(selected,40,record,512)||flush(selected))return B_IO;
  if(save_slot(0))return B_IO;w32(record+76,0);
@@ -145,8 +171,30 @@ unsigned size=0;while(guide[size])++size;if(v6_put(&volume,guidepath,size,source
  w32(record+72,2);if(activate_record()){persistent=0;return B_IO;}if(verified(selected,42,record,512)||verified(selected,40,record,512)||flush(selected)){persistent=0;return B_IO;}
  m6_progress(100,"Installation verified");serial_text("M6_INSTALL_PASS\n");return B_OK;
 }
-static unsigned valid_layout(void){uint32_t expected=0;for(unsigned copy=0;copy<2;++copy){uint64_t at=copy?layout.backup_header:1,table=copy?layout.backup_table:2;if(io(selected,at,page,512,0)||memcmp(page,"EFI PART",8)||r32(page+12)!=92||r64(page+24)!=at||r64(page+32)!=(copy?1:layout.backup_header)||r64(page+72)!=table||r32(page+80)!=128||r32(page+84)!=128||memcmp(page+56,record+56,16))return B_IO;uint32_t crc=r32(page+16),sum=r32(page+88);w32(page+16,0);if(m4_crc(page,92)!=crc||(copy&&sum!=expected))return B_IO;expected=sum;for(unsigned i=0;i<32;++i){if(io(selected,table+i,page,512,0))return B_IO;if(copy){if(memcmp(page,entries+i*512,512))return B_IO;}else memcpy(entries+i*512,page,512);}if(m4_crc(entries,sizeof(entries))!=sum)return B_IO;}
- const engine_partition *parts[]={&layout.bios,&layout.esp,&layout.system_a,&layout.system_b,&layout.data};for(unsigned i=0;i<5;++i)if(r64(entries+i*128+32)!=parts[i]->first||r64(entries+i*128+40)!=parts[i]->last)return B_IO;return B_OK;}
+static unsigned valid_layout(void){
+ uint32_t expected=0;
+ for(unsigned copy=0;copy<2;++copy){
+  uint64_t at=copy?layout.backup_header:1,table=copy?layout.backup_table:2;
+  if(io(selected,at,page,512,0)||memcmp(page,"EFI PART",8)||r32(page+12)!=92||
+     r64(page+24)!=at||r64(page+32)!=(copy?1:layout.backup_header)||r64(page+72)!=table||
+     r32(page+80)!=128||r32(page+84)!=128||memcmp(page+56,record+56,16))return B_IO;
+  uint32_t crc=r32(page+16),sum=r32(page+88);
+  w32(page+16,0);
+  if(m4_crc(page,92)!=crc||(copy&&sum!=expected))return B_IO;
+  expected=sum;
+ }
+ const engine_partition *parts[]={&layout.bios,&layout.esp,&layout.system_a,&layout.system_b,&layout.data};
+ uint32_t crc=~0u;
+ for(unsigned i=0;i<32;++i){
+  if(io(selected,2+i,page,512,0)||io(selected,layout.backup_table+i,check,512,0)||memcmp(page,check,512))return B_IO;
+  crc=crc_update(crc,page,512);
+  for(unsigned n=i*4;n<(i+1)*4&&n<5;++n){
+   const uint8_t *entry=page+(n%4)*128;
+   if(r64(entry+32)!=parts[n]->first||r64(entry+40)!=parts[n]->last)return B_IO;
+  }
+ }
+ return ~crc==expected?B_OK:B_IO;
+}
 unsigned m6_open(void){
 #ifndef ENGINE_M72
  if(m6_live())return B_ABSENT;
@@ -165,7 +213,6 @@ unsigned m5_record(const void*p){(void)p;return B_DENIED;}
 unsigned m5_flush(void){return B_DENIED;}
 unsigned m5_enable(void){return B_DENIED;}
 
-static uint32_t crc_update(uint32_t c,const void*p,unsigned n){const uint8_t*b=p;while(n--){c^=*b++;for(unsigned j=0;j<8;++j)c=(c>>1)^(0xedb88320u&-(c&1));}return c;}
 static uint64_t slot_first(unsigned slot){return slot?layout.system_b.first:layout.system_a.first;}
 static unsigned save_slot(unsigned slot){
  if(!bundle_valid()||m6_bundle_size>(layout.system_a.last-layout.system_a.first)*512)return B_DENIED;

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "build_id": "18686e985089a7d9b08f9c29febd1af5",
+  "iso_sha256": "30f173ba7418e24ec54db77531e7a192d983906981d580475a44bb7a476cfd75",
+  "fixture_sha256": "9ea692b58cfc331640aa3c4e41d9a3063146031a12264bba0512c7b3b49e8c18",
+  "driver_sha256": "e592296ffe821fc141de16eb9beda677aa597739fa8d7ca1af57067b648f35d8",
+  "buffered_request_input": 20,
+  "buffered_request_output": 41,
+  "unsupported_request_rejected": true,
+  "retained_pages": 0
+}

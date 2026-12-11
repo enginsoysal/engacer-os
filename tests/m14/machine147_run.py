@@ -36,7 +36,7 @@ def main():
    finally:mounted.close()
    boot=ui.guest(work/'restored',disk,media='installed',ready='M7_DESKTOP_READY',ram=128);ui.s.normal_boot(boot)
    with boot as g:
-    p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);t.launch(g,p,'windows apps',19);value=task(g,p,12005);assert 'Mapped original image: 7z.exe' in value and '7-Zip' in value,value;report['checks'].append('Original console succeeds after restoring the production runtime and original program bytes.');(out/'restored.log').write_bytes(g.log().encode())
+    p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);t.launch(g,p,'windows apps',19);value=task(g,p,12005);assert any(marker + 'image: 7z.exe' in value for marker in ('Mapped PE ', 'Mapped original ')) and '7-Zip' in value,value;report['checks'].append('Original console succeeds after restoring the production runtime and original program bytes.');(out/'restored.log').write_bytes(g.log().encode())
    report['passed']=True
   except Exception:report['error']=ui.q.clean(traceback.format_exc());raise
   finally:(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print(json.dumps(report,indent=2),flush=True)

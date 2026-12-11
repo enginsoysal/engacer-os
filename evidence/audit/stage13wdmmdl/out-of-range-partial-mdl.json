@@ -1,0 +1,10 @@
+{
+  "source_commit": "1f0187aca89eb36660c254558ebc0bec69cbd79c",
+  "iso_sha256": "8d4594da22386647e8691bd8f477e65d420130717b25c25dfdd25473c5f3b4a7",
+  "additional_argument": "--invalid-partial-mdl",
+  "guest_exit": 1,
+  "host_exit": 1,
+  "passing_receipt_present": false,
+  "diagnostic": "Private partial MDL exceeds its locked source or target capacity.",
+  "driver_sha256": "8082c520025bd12a3093ae97fd36ec1fbac23aa5c9c28bf99e188e5ba71020cc"
+}

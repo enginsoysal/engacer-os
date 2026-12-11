@@ -3,24 +3,25 @@ import argparse,hashlib,json,re,shutil,struct,zlib
 from m1 import ROOT
 from m2 import main
 from m5_layout import compact_elf,trim
-from media import fat32
+from media import fat32, validate_media_milestone
 from bios import stages,dual_media
 from distro import load
 ESP=10240
 
-def embed(work,live):
+def embed(work,live,*,build_profile=None):
+    build_profile=work.name if build_profile is None else build_profile
     data=(work/'install.pack').read_bytes() if live else b''
     text='#include <engine/install/m6.h>\nconst uint8_t m6_bundle[]={'+','.join(map(str,data or b'\0'))+'};\n'
     text+=f'const unsigned m6_bundle_size={len(data)};\nconst unsigned m6_bundle_crc={zlib.crc32(data)}u;\n'
     profile=json.loads((work/'distro.json').read_text(encoding='utf-8'))
-    records=profile['resolved_files'] if live or work.name not in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14'] else []
+    records=profile['resolved_files'] if live or build_profile not in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14'] else []
     for i,r in enumerate(records):
         if len(r['target'].encode())>228:raise ValueError('M6 profile target leaves insufficient room for the selected account name')
         data=(ROOT/r['source']).read_bytes();text+='static const uint8_t file_'+str(i)+'[]={'+','.join(map(str,data or b'\0'))+'};\n'
     text+='const m6_distribution_file m6_files[]={'+(','.join('{'+json.dumps(r['target'])+',file_'+str(i)+','+str((ROOT/r['source']).stat().st_size)+'}' for i,r in enumerate(records)) or '{0,0,0}')+'};\nconst unsigned m6_file_count='+str(len(records))+';\n'
-    if work.name in ['m7','m71','m72','m73','m74','m75','m8','m9','m92','m10','m11','m12','m13','m14']:
+    if build_profile in ['m7','m71','m72','m73','m74','m75','m8','m9','m92','m10','m11','m12','m13','m14']:
         from m74 import catalogue,descriptor
-        packages=catalogue(windows=work.name in ['m8','m9','m92','m10','m11','m12','m13','m14']) if work.name in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14'] else [dict(name=app,worker=True,ready=True) for app in ['editor','calculator']]
+        packages=catalogue(windows=build_profile in ['m8','m9','m92','m10','m11','m12','m13','m14']) if build_profile in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14'] else [dict(name=app,worker=True,ready=True) for app in ['editor','calculator']]
         for package in packages:
             app=package['name'];data=b''
             if package['ready']:
@@ -28,30 +29,38 @@ def embed(work,live):
             if len(data)>65536:raise ValueError('Native desktop app exceeds the bounded loader size')
             text+='const uint8_t app7_'+app+'_image[]={'+','.join(map(str,data or b'\0'))+'};\n'
             text+='const unsigned app7_'+app+'_size='+str(len(data))+';\n'
-    if work.name in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14']:
+    if build_profile in ['m74','m75','m8','m9','m92','m10','m11','m12','m13','m14']:
         license=(ROOT/'third_party/miniz/LICENSE').read_bytes()
         text+='const uint8_t miniz74_license[]={'+','.join(map(str,license))+'};\nconst unsigned miniz74_license_size='+str(len(license))+';\n'
-    if work.name in ['m8','m9','m92','m10','m11','m12','m13','m14']:
+    if build_profile in ['m8','m9','m92','m10','m11','m12','m13','m14']:
         notices=('7-Zip license and distribution notices\n\n'+(ROOT/'third_party/7zip/LICENSE.txt').read_text(encoding='utf-8')+'\n\nlibmspack LZX decoder: GNU LGPL 2.1\n\n'+(ROOT/'third_party/libmspack/COPYING.LIB').read_text(encoding='utf-8')).replace('\r\n','\n')
-        if work.name=='m14':notices+='\n\nUnicode simple case-fold data: Unicode-3.0\n\n'+(ROOT/'third_party/unicode/LICENSE.txt').read_text(encoding='utf-8')
+        if build_profile=='m14':
+            notices+='\n\nUnicode simple case-fold data: Unicode-3.0\n\n'+(ROOT/'third_party/unicode/LICENSE.txt').read_text(encoding='utf-8')
+            notices+='\n\nMusl 1.2.5 floating-point routines\n\n'+(ROOT/'third_party/musl-math/COPYRIGHT').read_text(encoding='utf-8')
         text+='const char windows8_licenses[]={'+','.join(map(str,notices.encode()+b'\0'))+'};\n'
-        data=(work/'WINDOWS8.ELF').read_bytes() if live and work.name!='m14' else b''
+        data=(work/'WINDOWS8.ELF').read_bytes() if live and build_profile!='m14' else b''
         text+='const uint8_t windows8_runtime_image[]={'+','.join(map(str,data or b'\0'))+'};\nconst unsigned windows8_runtime_size='+str(len(data))+';\n'
     (work/'installer-image.c').write_bytes(text.encode())
 
 def pack(parts, compressed=False, extended_search=False):
     pages={}
     for lba,content in parts:
-        assert lba%8==0
+        if lba%8:
+            raise ValueError(f'Installer page is not aligned at sector {lba}')
         for offset in range(0,len(content),4096):
             page=content[offset:offset+4096].ljust(4096,b'\0')
-            where=lba+offset//512;assert where not in pages;pages[where]=page
+            where=lba+offset//512
+            if where in pages:
+                raise ValueError(f'Installer pages overlap at sector {where}')
+            pages[where]=page
     if compressed:
         from m12_pack import record
         return struct.pack('<I',len(pages))+b''.join(record(k,v,extended_search) for k,v in sorted(pages.items()))
     return struct.pack('<I',len(pages))+b''.join(struct.pack('<I',k|(0x80000000 if not any(v) else 0))+(v if any(v) else b'') for k,v in sorted(pages.items()))
 
-def build(revision="standard",profile_path=None,desktop=False,disk_manager=False,desktop_first=False,polished=False,standard_apps=False,installer_ux=False,windows=False,graphics=False,hardware=False,devices=False,m11=False,m12=False,m13=False,m14=False):
+def build(revision="standard",profile_path=None,desktop=False,disk_manager=False,desktop_first=False,polished=False,standard_apps=False,installer_ux=False,windows=False,graphics=False,hardware=False,devices=False,m11=False,m12=False,m13=False,m14=False,*,efi_builder=None):
+    if efi_builder is not None and (not m14 or revision=="standard"):
+        raise ValueError("A custom EFI builder requires an isolated M14 revision")
     m13=m13 or m14
     m12=m12 or m13
     m11=m11 or m12
@@ -69,14 +78,18 @@ def build(revision="standard",profile_path=None,desktop=False,disk_manager=False
     prefix="M14" if m14 else "M13" if m13 else "M12" if m12 else "M11" if m11 else "M10" if devices else "M92" if hardware else "M9" if graphics else "M8" if windows else "M75" if installer_ux else "M74" if standard_apps else "M73" if polished else "M72" if desktop_first else "M71" if disk_manager else "M7" if desktop else "M6"
     stem='EngacerOS' if devices else 'EngineOS'
     name=prefix+("" if revision=="standard" else revision.upper())
+    validate_media_milestone(name)
     work=(ROOT/'build'/('m14-native' if m14 else 'm13-native' if m13 else prefix.lower())).resolve();work.mkdir(parents=True,exist_ok=True);profile=load(profile_path or ROOT/('distros/engacer-hardware.json' if devices else 'distros/engineos-hardware.json' if hardware else 'distros/engineos-graphics.json' if graphics else 'distros/engineos-windows.json' if windows else 'distros/engineos-apps.json' if standard_apps else 'distros/engineos-polished.json' if polished else 'distros/engineos-workspace.json' if desktop_first else 'distros/engineos-disk.json' if disk_manager else 'distros/engineos-desktop.json' if desktop else 'distros/engineos.json'),desktop=desktop,standard_apps=standard_apps,windows=windows)
     if profile['id']=='engineos':profile={**profile,'name':'Engine OS'}
     base=main('M5',distro=profile,m6=True,m6_revision=revision,m7=desktop,m71=disk_manager,m72=desktop_first,m73=polished,m74=standard_apps,m75=installer_ux,m8=windows,m9=graphics,m92=hardware,m10=devices,m11=m11,m12=m12,m13=m13,m14=m14)
     kernel=compact_elf((work/'KERNEL.ELF').read_bytes());efi=(work/'BOOTX64.EFI').read_bytes();init=(work/'INIT.BIN').read_bytes()
+    if efi_builder is not None:
+        efi=efi_builder(kernel,init,base['build_id'],live=False)
     installed=work/'installed';installed.mkdir(exist_ok=True)
     (installed/'KERNEL.ELF').write_bytes(kernel)
     if desktop:shutil.copyfile(work/'kernel.map',installed/'kernel.map')
-    mbr,stage,raw,config=stages(installed/'bios',kernel,init,stage_lba=2048,kernel_lba=2112,kernel_limit=0x5f8000 if desktop else 0x400000)
+    mbr,stage,raw,config=stages(installed/'bios',kernel,init,stage_lba=2048,kernel_lba=2112,kernel_limit=0x800000 if m14 else 0x5f8000 if desktop else 0x400000,
+                                 stored_limit=(ESP-2112)*512 if m14 else None)
     low=bytearray(4096);low[:446]=mbr[:446];low[510:512]=b'\x55\xaa'
     fat_files=[(4,b'BOOTX64 EFI',efi),(2,b'KERNEL  ELF',kernel),(2,b'INIT    BIN',init)]
     if installer_ux:fat_files.append((2,b'ENGINE  DSK',b'ENGDISK1'+base['build_id'].encode()))
@@ -92,6 +105,15 @@ def build(revision="standard",profile_path=None,desktop=False,disk_manager=False
         image=(work/'KERNEL.ELF').read_bytes();phoff=struct.unpack_from('<Q',image,32)[0];stride,count=struct.unpack_from('<HH',image,54)
         high=max(struct.unpack_from('<Q',image,phoff+i*stride+24)[0]+struct.unpack_from('<Q',image,phoff+i*stride+40)[0] for i in range(count) if struct.unpack_from('<I',image,phoff+i*stride)[0]==1)
         if high>0x800000:raise RuntimeError('M12 live image exceeds the qualified low-memory envelope; redesign placement before publishing')
+    if efi_builder is not None:
+        live_kernel=(work/'KERNEL.ELF').read_bytes()
+        live_init=(work/'INIT.BIN').read_bytes()
+        live_efi=efi_builder(live_kernel,live_init,live['build_id'],live=True)
+        (work/'normal/efi-fat.img').write_bytes(fat32([
+            (4,b'BOOTX64 EFI',live_efi),(2,b'KERNEL  ELF',live_kernel),
+            (2,b'INIT    BIN',live_init)],maximum=12*1024*1024))
+        live['efi_sha256']={'installed':hashlib.sha256(efi).hexdigest(),
+                            'live':hashlib.sha256(live_efi).hexdigest()}
     media=dual_media(work,name)
     live.update(milestone=prefix,build_revision=revision,distribution=profile,qualification_scope='M71-VM-v1' if disk_manager else 'M7-VM-v1' if desktop else 'M6-VM-v1',qualification='Requires the exact artifact acceptance report; building alone does not qualify runtime',release_version=('0.7.1' if disk_manager else '0.7.0' if desktop else '0.6.0')+('' if revision=='standard' else '+'+revision),installed_kernel_sha256=hashlib.sha256(kernel).hexdigest(),installer_payload_bytes=len(payload),bios_media_layout=media,limits=['Qualify the exact artifact digests against evidence/M6/acceptance-results.json','SATA/AHCI 512-byte logical-sector blank targets only, 2 GiB to 2 TiB','Native extent volume: 1024 entries, 63-byte path components, contiguous copy-on-write files','ISO-assisted verified-slot update/rollback/repair; interrupted boot replay can require ISO recovery','Single local profile, no authentication/ACLs or cross-layout migration; no desktop or Windows/DOS application runtime'])
     if desktop:

@@ -1,0 +1,12 @@
+{
+  "build_id": "9423d0a321d3e5b834790afd0098e545",
+  "iso_sha256": "b6e59393c5a327952666e6e81539f4548ff35e5a0f6cf22bd688c2fe5f64d93a",
+  "source_commit": "69321546a81bbb7101dbbdb155dd81631d4f1d37",
+  "caller_sha256": "317b4d0e3d3527067f4ae0610eb6ce0bec2775a41d5f9fa8f15fe13ab3b6d8ec",
+  "driver_sha256": "d140c2e27960788bcbb89804434318d073520489578b94aeeed3f93a690b13cd",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=160633955\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=3863398589\nM1413_WDF_STRING_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=160633955\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=3863398589\nM1413_WDF_STRING_PASS\n"
+  },
+  "scope": "Native persistent REG_MULTI_SZ and REG_SZ values, WDF string ownership, failing decode rollback, exact reverse context lookup, and stale handle rejection"
+}

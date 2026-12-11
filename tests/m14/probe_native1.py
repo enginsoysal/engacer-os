@@ -38,7 +38,7 @@ def main():
             # One-time shared transition stack is initialized before retention samples.
             warm=task(g,p,12005);assert 'M141_SPARSE_FORWARD_REFERENCE_REUSE_PASS' in warm,warm
             assert warm.count('M141_DLL_DETACH')==48 and warm.count('M141_DLL_ATTACH')==50,warm
-            assert warm.rfind('Mapped original image: dynamic.dll')>warm.index('M141_DELAY_CALL_BEGIN'),warm
+            assert max(warm.rfind('Mapped PE image: dynamic.dll'), warm.rfind('Mapped original image: dynamic.dll'))>warm.index('M141_DELAY_CALL_BEGIN'),warm
             report['dependency_output_sample']=warm
             report['fixture_sha256']={name:__import__('hashlib').sha256((fixtures/name).read_bytes()).hexdigest() for name in ('probe.exe','leaf.dll','forward.dll','dynamic.dll')}
             before=f.stats(g)[0];samples=[]

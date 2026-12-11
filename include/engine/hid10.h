@@ -17,4 +17,67 @@ static inline unsigned hid10_boot_wheel(const uint8_t*data,unsigned length){
   }
  }return buttons&&x&&y&&wheel&&bits>=32;
 }
+/* Summary of a report descriptor, independent of the selected boot protocol. */
+typedef struct {
+ uint16_t usage_page,usage,input_bytes,output_bytes,feature_bytes,applications;
+} hid1413_caps;
+
+static inline unsigned hid1413_report_caps(const uint8_t *data,unsigned length,hid1413_caps *caps){
+ typedef struct {unsigned page,size,count,id;} report_state;
+ report_state state={0},saved[8];
+ uint16_t bits[256][3]={{0}};
+ hid1413_caps found={0};
+ unsigned saved_count=0,depth=0,usage=0,have_usage=0,uses_id=0;
+ if(!data||!caps||!length||length>256)return 0;
+ for(unsigned at=0;at<length;){
+  unsigned prefix=data[at++],n=prefix&3,type=(prefix>>2)&3,tag=prefix>>4;
+  if(n==3)n=4;
+  if(prefix==254||n>length-at)return 0;
+  unsigned value=0;
+  for(unsigned i=0;i<n;++i)value|=(unsigned)data[at++]<<(i*8);
+  if(type==1){
+   switch(tag){
+   case 0:state.page=value;break;
+   case 7:state.size=value;break;
+   case 8:if(!value||value>255)return 0;state.id=value;uses_id=1;break;
+   case 9:state.count=value;break;
+   case 10:if(saved_count==8)return 0;saved[saved_count++]=state;break;
+   case 11:if(!saved_count)return 0;state=saved[--saved_count];break;
+   }
+  }else if(type==2&&tag==0&&!have_usage){
+   usage=n==4?value:(state.page<<16)|(value&0xffff);
+   have_usage=1;
+  }else if(type==0){
+   if(tag==10){
+    if(!depth&&value==1){
+     if(!have_usage)return 0;
+     if(!found.applications){found.usage_page=(uint16_t)(usage>>16);found.usage=(uint16_t)usage;}
+     ++found.applications;
+    }
+    ++depth;
+   }else if(tag==12){
+    if(!depth)return 0;
+    --depth;
+   }else if(tag==8||tag==9||tag==11){
+    if(!depth||!state.size||state.size>256||!state.count||state.count>8192)return 0;
+    unsigned field=tag==8?0:tag==9?1:2;
+    uint16_t *total=&bits[state.id][field];
+    unsigned added=state.size*state.count;
+    if(added>8192u-*total)return 0;
+    *total=(uint16_t)(*total+added);
+   }
+   have_usage=0;
+  }
+ }
+ if(depth||saved_count||!found.applications||(uses_id&&(bits[0][0]||bits[0][1]||bits[0][2])))return 0;
+ uint16_t *maximum[]={&found.input_bytes,&found.output_bytes,&found.feature_bytes};
+ for(unsigned id=0;id<256;++id)for(unsigned field=0;field<3;++field){
+  unsigned size=(bits[id][field]+7u)/8u;
+  if(size&&id)++size;
+  if(size>*maximum[field])*maximum[field]=(uint16_t)size;
+ }
+ if(!found.input_bytes&&!found.output_bytes&&!found.feature_bytes)return 0;
+ *caps=found;
+ return 1;
+}
 #endif

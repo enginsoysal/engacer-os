@@ -1,0 +1,13 @@
+{
+  "build_id": "0dcf172b5a976ca20f5c5ab4d7be85ad",
+  "iso_sha256": "bf7f2270c4c357855ae3b3b78f5f7e97eaae07c42f0e778e68170dc72661b1c4",
+  "source_commit": "30d4a75eb98fc6aae2e1dd317254a4ab76cfef78",
+  "caller_sha256": "07c6a92289b5de3437bed1996eb8f5eec08146b7776d1b19142129dc30bd8cd5",
+  "original_sha256": "5d4c0816d8c2d809640a9e35a2b519cde5be59bb6c12aea294d2d3d627ae56ae",
+  "crt_sha256": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+  "output": "A required Windows function is not available yet. OUTPUT Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=848664018\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.dll bytes=53248 source-fnv32=494009014\nMapped PE image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nUnsupported import: ntdll.dll!NtQueryInformationFile\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "status": null,
+  "runtime_diagnostic": "Engacer OS: A required Windows function is not available yet.",
+  "process_fault": null,
+  "scope": "Original x64 WinUSB user DLL loader diagnostic on installed QEMU system"
+}

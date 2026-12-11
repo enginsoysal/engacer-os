@@ -1,0 +1,5 @@
+gpu compute 53968
+M1413_VIRGL_CAPS flags=0x000000001e1e61d5
+M1413_GPU_RESPONSE request=0x0000000000000102 reply=0x0000000000001203
+VirtIO GPU test failed. See the serial log.
+engine>

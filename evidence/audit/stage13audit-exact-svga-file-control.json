@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+  "source_commit": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "profiles": {
+    "vmware_svga": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "starter_sha256": "7ff3a721ab7746ca358b06aca91fae508962ea82cb4ab339117df7562cbb64cc",
+      "profile": "VMware SVGA, UEFI",
+      "svga_fifo_active": true,
+      "simulated_completion_timeout": true,
+      "recovery_trigger": "simulated-timeout",
+      "recovered_to_framebuffer": true,
+      "calculator_opened_after_recovery": true,
+      "existing_vm_inventory_unchanged": true,
+      "accelerated_desktop_move": {
+        "completed_fifo_copies": 2,
+        "visible_content_match": 1.0,
+        "displacement_pixels": [
+          36,
+          24
+        ],
+        "framebuffer_pixels": [
+          1024,
+          768
+        ],
+        "framebuffer_upload_pixels_avoided": 1020800,
+        "device_confirmed_fences": 2
+      },
+      "accelerated_windows_window_move": {
+        "caller": "bundled original 7-Zip File Manager",
+        "completed_fifo_copies": 2,
+        "visible_content_match": 1.0,
+        "displacement_pixels": [
+          40,
+          30
+        ],
+        "original_app_closed": true,
+        "device_confirmed_fences": 2
+      },
+      "independent_exact_rgb_readback": true,
+      "artifacts_sha256": {
+        "before-drag.png": "03892a7686194c01910f0ce09dbf9e1f6f9176f9ce53b90d7077d37d7f9efd67",
+        "after-drag.png": "7eb55f597915d78ba86193af56e92bf9b6e768d0e22b0f2ba5235e7a623044cf",
+        "windows-before-drag.png": "dd6198b58ea534c3e956923cc20812e0ab2d311dcbb0f9bbdbb317966855ca09",
+        "windows-after-drag.png": "84560c5d5fbcd7a251ade0a13202956b0b32108c4d5a6166233f61a152822aac",
+        "serial.log": "11aa2d771aee0de7f83fc7f9755632f0e341110b1f925de731fb2045bd3428e4"
+      }
+    },
+    "qemu_file_control": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "fixture_sha256": "9183413a77627c20548768c5375dfee676af8602de75058c51d8f1451a7e5961",
+      "expected_range": [
+        5302,
+        25
+      ],
+      "file_size": 5327,
+      "persisted_file_sha256": "e4379833dcd7f24a0f2dc7e3c50a56344fb7cc1e76ccd04072386611ecbbc4d8",
+      "retained_pages": 0,
+      "eof_empty": true,
+      "rejected_write_only": true,
+      "rejected_short_buffer": true,
+      "rejected_overflow": true,
+      "rejected_closed_handle": true,
+      "native_compression_format": 0,
+      "short_query_preserved_output": true,
+      "overlapped_completion_signaled": true,
+      "overlapped_error_propagated": true,
+      "independent_stopped_disk_readback": true,
+      "serial_sha256": "de4bc37d06977ea6adf84a572dcf661c0c822b4c26bbd69399650474029f1938"
+    }
+  },
+  "observer_sources": {
+    "tests/m14/svga1413_vmware.py": "1330748e4390b9719e91b49ab41ff05529e578893f37e24e018f3a727b124a50",
+    "tests/m14/file_control1413_native.py": "b58d112bb148d6e3f3ff93a2aeafce9bb4480e20e5d3576c78efd980b9fc94fd",
+    "tests/m14/file_control1413_probe.c": "320153f1c1c3bafe5b63adcf9121e9fe1a6dbbbb725ed777dfaac74e002629d7"
+  }
+}

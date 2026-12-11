@@ -1,8 +1,10 @@
 /* Bounded original GPT/primary-MBR editor. No device writes occur during scan/prepare. */
 #include <engine/base.h>
 #include <engine/install/disk71.h>
-static uint8_t page[4096],verify_page[4096],table[16384],head[512];
-static d71_disk fresh;
+static uint8_t page[4096],verify_sector[512],table[16384],head[512];
+#ifdef ENGINE_M14
+#include <engine/process.h>
+#endif
 static const uint8_t basic[16]={0xa2,0xa0,0xd0,0xeb,0xe5,0xb9,0x33,0x44,0x87,0xc0,0x68,0xb6,0xb7,0x26,0x99,0xc7};
 static const uint8_t native[16]={0x71,0x4e,0x47,0x45,0x2d,0x44,0x41,0x54,0x81,0x71,0x45,0x4e,0x47,0x49,0x4e,0x45};
 static const uint8_t system_type[16]={0x2b,0xd4,0xc3,0xe3,0x47,0x1c,0x0e,0x5e,0x99,0xcb,0xea,0x67,0x1c,0x38,0x72,0xb3};
@@ -14,7 +16,14 @@ static uint32_t crc_more(uint32_t c,const void*p,unsigned n){const uint8_t*b=p;w
 static uint32_t crc(const void*p,unsigned n){return ~crc_more(~0u,p,n);}
 static unsigned eligible(const d71_device*d){return d&&d->read&&d->write&&d->flush&&d->sector_bytes==512&&d->sectors>=4096&&d->sectors<=UINT64_C(4294967296);}
 static unsigned read_at(const d71_device*d,uint64_t lba,void*p,unsigned n){return !n||n>4096||n%512||lba>=d->sectors||n/512>d->sectors-lba?D71_INVALID:d->read(d->context,lba,p,n)?D71_IO:0;}
-static unsigned write_at(const d71_device*d,uint64_t lba,void*p,unsigned n){if(!n||n>4096||n%512||lba>=d->sectors||n/512>d->sectors-lba)return D71_INVALID;return d->write(d->context,lba,p,n)||read_at(d,lba,verify_page,n)||memcmp(p,verify_page,n)?D71_IO:0;}
+static unsigned write_at(const d71_device*d,uint64_t lba,void*p,unsigned n){
+ if(!n||n>4096||n%512||lba>=d->sectors||n/512>d->sectors-lba)return D71_INVALID;
+ if(d->write(d->context,lba,p,n))return D71_IO;
+ const uint8_t*expected=p;
+ for(unsigned i=0;i<n/512;++i)
+  if(read_at(d,lba+i,verify_sector,512)||memcmp(expected+i*512,verify_sector,512))return D71_IO;
+ return 0;
+}
 static unsigned fingerprint(const d71_device*d,unsigned*out){uint32_t c=~0u;for(unsigned i=0;i<97;++i){uint64_t lba=i<64?i:d->sectors-(i-63);if(read_at(d,lba,page,512))return D71_IO;c=crc_more(c,page,512);}*out=~c;return 0;}
 static unsigned header_ok(const d71_device*d,uint8_t*h,unsigned copy){
  if(memcmp(h,"EFI PART",8)||r32(h+8)!=0x10000||r32(h+12)!=92||r32(h+20)||r64(h+24)!=(copy?d->sectors-1:1)||r64(h+32)!=(copy?1:d->sectors-1)||r64(h+72)!=(copy?d->sectors-33:2)||r32(h+80)!=128||r32(h+84)!=128||zero(h+56,16))return 0;
@@ -100,14 +109,15 @@ typedef struct {const d71_device*d;uint64_t first,blocks;} slice;
 static unsigned slice_read(void*c,uint64_t b,void*p,unsigned n){slice*s=c;return n!=4096||b>=s->blocks?D71_INVALID:read_at(s->d,s->first+b*8,p,n);}
 static unsigned slice_write(void*c,uint64_t b,void*p,unsigned n){slice*s=c;return n!=4096||b>=s->blocks?D71_INVALID:write_at(s->d,s->first+b*8,p,n);}
 static unsigned slice_flush(void*c){slice*s=c;return s->d->flush(s->d->context);}
-unsigned d71_apply(const d71_device*d,const d71_disk*s,const d71_plan*p,v6_volume*workspace){
+static unsigned apply_with_readback71(const d71_device*d,const d71_disk*s,const d71_plan*p,
+ v6_volume*workspace,d71_disk *fresh){
  if(!eligible(d)||!s||!p||s->sectors!=d->sectors)return D71_INVALID;unsigned sum;if(fingerprint(d,&sum))return D71_IO;if(sum!=s->fingerprint)return D71_CHANGED;
  /* Re-run semantic validation; callers cannot forge an out-of-bounds plan. */
  d71_plan checked;uint64_t mib=p->last>=p->first?(p->last-p->first+1)/2048:0;unsigned status=d71_prepare(d,s,p->operation,p->index,mib,p->name,p->nonce,&checked);if(status)return status;
  if(memcmp(&checked,p,sizeof(checked)))return D71_CHANGED;
  if(p->operation==D71_ERASE){memset(page,0,sizeof(page));for(unsigned i=0;i<64;i+=8)if(write_at(d,i,page,4096))return D71_IO;for(unsigned i=1;i<=33;++i)if(write_at(d,d->sectors-i,page,512))return D71_IO;return d->flush(d->context)?D71_IO:0;}
  if(p->operation==D71_INITIALIZE){memset(table,0,sizeof(table));if(save_gpt(d,0,p->nonce))return D71_IO;memset(page,0,512);page[450]=0xee;w32(page+454,1);w32(page+458,d->sectors-1>UINT32_MAX?UINT32_MAX:(uint32_t)d->sectors-1);page[510]=0x55;page[511]=0xaa;if(write_at(d,0,page,512)||d->flush(d->context))return D71_IO;return 0;}
- if(p->operation==D71_REPAIR_PRIMARY||p->operation==D71_REPAIR_BACKUP){unsigned source=p->operation==D71_REPAIR_PRIMARY?0:1;memcpy(table,s->tables[source],sizeof(table));fresh.first_usable=r64(s->headers[source]+40);fresh.last_usable=r64(s->headers[source]+48);if(!entries_ok(table,fresh.first_usable,fresh.last_usable))return D71_INVALID;if(save_gpt(d,&fresh,s->headers[source]+56)||d71_scan(d,&fresh)||fresh.valid_copies!=3)return D71_IO;return 0;}
+ if(p->operation==D71_REPAIR_PRIMARY||p->operation==D71_REPAIR_BACKUP){unsigned source=p->operation==D71_REPAIR_PRIMARY?0:1;memcpy(table,s->tables[source],sizeof(table));fresh->first_usable=r64(s->headers[source]+40);fresh->last_usable=r64(s->headers[source]+48);if(!entries_ok(table,fresh->first_usable,fresh->last_usable))return D71_INVALID;if(save_gpt(d,fresh,s->headers[source]+56)||d71_scan(d,fresh)||fresh->valid_copies!=3)return D71_IO;return 0;}
  if(p->operation==D71_FAT32||p->operation==D71_NATIVE){if(p->operation==D71_FAT32)status=format_fat(d,p);else {if(!workspace)return D71_INVALID;slice part={d,p->first,(p->last-p->first+1)/8};memset(workspace,0,sizeof(*workspace));workspace->context=&part;workspace->read=slice_read;workspace->write=slice_write;workspace->flush=slice_flush;workspace->blocks=part.blocks;status=v6_format(workspace);memset(workspace,0,sizeof(*workspace));}if(status)return D71_IO;}
  if(s->scheme==D71_MBR){memcpy(page,s->mbr,512);unsigned index=p->index;if(p->operation==D71_CREATE){for(index=0;index<4;++index)if(!page[446+index*16+4]&&!r32(page+446+index*16+12))break;if(index==4)return D71_FULL;}
   uint8_t*entry=page+446+index*16;if(p->operation==D71_DELETE)memset(entry,0,16);else if(p->operation==D71_CREATE){memset(entry,0,16);entry[1]=entry[5]=0xfe;entry[2]=entry[3]=entry[6]=entry[7]=0xff;entry[4]=0xda;w32(entry+8,(uint32_t)p->first);w32(entry+12,(uint32_t)(p->last-p->first+1));}else entry[4]=p->operation==D71_FAT32?0x0c:0xda;
@@ -116,6 +126,22 @@ unsigned d71_apply(const d71_device*d,const d71_disk*s,const d71_plan*p,v6_volum
  memcpy(table,s->tables[0],sizeof(table));unsigned index=p->index;if(p->operation==D71_CREATE){for(index=0;index<128;++index)if(zero(table+index*128,16))break;if(index==128)return D71_FULL;}
  uint8_t*entry=table+index*128;if(p->operation==D71_DELETE)memset(entry,0,128);else if(p->operation==D71_CREATE){memset(entry,0,128);memcpy(entry,native,16);memcpy(entry+16,p->nonce,16);w64(entry+32,p->first);w64(entry+40,p->last);for(unsigned i=0;p->name[i]&&i<36;++i)entry[56+i*2]=(uint8_t)p->name[i];}else memcpy(entry,p->operation==D71_FAT32?basic:native,16);
  if(!entries_ok(table,s->first_usable,s->last_usable))return D71_INVALID;status=save_gpt(d,s,s->headers[0]+56);if(status)return status;
- if(d71_scan(d,&fresh)||!fresh.editable)return D71_IO;return 0;
+ if(d71_scan(d,fresh)||!fresh->editable)return D71_IO;return 0;
+}
+unsigned d71_apply(const d71_device*d,const d71_disk*s,const d71_plan*p,v6_volume*workspace){
+#ifdef ENGINE_M14
+ /* Reserve the full readback before writes, outside the boot ELF span. */
+ if(!s||!p||s->scheme==D71_MBR||p->operation==D71_ERASE||p->operation==D71_INITIALIZE)
+  return apply_with_readback71(d,s,p,workspace,0);
+ unsigned pages=(sizeof(d71_disk)+4095)/4096;
+ uint64_t address=pages_alloc_run(pages);
+ if(!address)return D71_FULL;
+ unsigned status=apply_with_readback71(d,s,p,workspace,(d71_disk *)(uintptr_t)address);
+ for(unsigned i=0;i<pages;i++)page_free(address+(uint64_t)i*4096);
+ return status;
+#else
+ static d71_disk fresh;
+ return apply_with_readback71(d,s,p,workspace,&fresh);
+#endif
 }
 const char*d71_error(unsigned s){switch(s){case 0:return "Operation completed and verified.";case D71_IO:return "Disk I/O failed. Changes may be incomplete. Refresh before continuing.";case D71_INVALID:return "The partition choice or size is invalid.";case D71_UNSUPPORTED:return "Use a writable supported disk with 512-byte sectors (2 MiB to 2 TiB).";case D71_CHANGED:return "Disk contents changed. Nothing more was written. Refresh and review again.";case D71_PROTECTED:return "Protected system/extended partition or damaged table. Use whole-disk replacement only if intended.";case D71_FULL:return "Not enough contiguous free space or partition slots.";case D71_SMALL:return "Too small or unaligned. FAT32 needs 64 MiB; Engine needs 1 MiB aligned.";default:return "Unknown disk operation error.";}}

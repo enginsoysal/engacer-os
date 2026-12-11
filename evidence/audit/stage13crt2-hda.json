@@ -1,0 +1,28 @@
+{
+  "round": 57,
+  "runs": {
+    "audio": {
+      "passed": true,
+      "build_id": "85bf779227e96a9ea797ff46daddcfea",
+      "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+      "seed": 918273645,
+      "seeded_pattern_observed": true,
+      "inverted_pattern_rejected": true,
+      "input_sha256": "267d1ad36de22e00e7fb29d296d53f28d624025fa6dfecc4de165888072268f9",
+      "fixture_sha256": "8940e31e1baa0a68ef70bf4cf87478c415b99341ef263a7fc6c7a0a037ec7137",
+      "output_sha256": "6e4ad629ff3f40a31ef8040f87315ac8454147167a503f67a70ee150033c6958",
+      "valid_stereo_frames": 28800,
+      "dma_bytes_after_process_exit": 0
+    },
+    "audio-no-controller": {
+      "passed": true,
+      "build_id": "85bf779227e96a9ea797ff46daddcfea",
+      "iso_sha256": "e1b9ed4393512d374c56dfdc786192b2f4b344ae629ece71f943f7ba98fe6e50",
+      "controller_present": false,
+      "device_error": 1117,
+      "playback_attempts": 2,
+      "fixture_sha256": "378decb5fec11a84081905c3e5a5b5f6235f0fa1c2e2fca297d68f9c4d21d8b2",
+      "dma_bytes_after_process_exit": 0
+    }
+  }
+}

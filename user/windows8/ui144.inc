@@ -5,7 +5,7 @@
 typedef int64_t(MS*ui_proc144)(HANDLE,unsigned,uint64_t,int64_t);
 typedef struct {unsigned style;ui_proc144 proc;int cls_extra,win_extra;HANDLE instance,icon,cursor,background;const WCHAR*menu,*name;} ui_class_definition144;
 typedef struct ui_class144 {struct ui_class144*next;ui_class_definition144 definition;WCHAR name[64];unsigned atom,windows;HANDLE small_icon;} ui_class144;
-typedef struct ui_window_runtime144 {struct ui_window_runtime144*next;HANDLE handle,menu;ui_class144*class_;ui_proc144 proc;unsigned thread,destroying,created,extra_size;void*control;void*drop_target;unsigned drop_pending;unsigned invalid,erase,restore_max,paint_seen148;wui_rect144 damage,normal_bounds;int64_t userdata,id;wui_description144 description;uint8_t extra[];} ui_window_runtime144;
+typedef struct ui_window_runtime144 {struct ui_window_runtime144*next;HANDLE handle,menu;ui_class144*class_;ui_proc144 proc;unsigned thread,destroying,created,extra_size;void*control;void*drop_target;unsigned drop_pending;unsigned invalid,erase,restore_max,paint_seen148,pixel_format1413;wui_rect144 damage,normal_bounds;int64_t userdata,id;wui_description144 description;uint8_t extra[];} ui_window_runtime144;
 static ui_class144 *ui_classes144;static ui_window_runtime144 *ui_runtime_windows144;
 static lock142 ui_lock144;static unsigned ui_atom144=0xc000,ui_class_count144;
 static int64_t MS f_DefWindowProcW(HANDLE,unsigned,uint64_t,int64_t);
@@ -24,7 +24,11 @@ static void paint_release144(HANDLE);
 static int64_t position_changed148(HANDLE,int64_t);
 static int64_t ui_call144(unsigned op,HANDLE handle,void*pointer,uint64_t arg){return(int64_t)sys8(W8_SYS_UI144,op,handle,(uint64_t)(uintptr_t)pointer,arg,0);}
 static unsigned ui_wide144(WCHAR*out,unsigned cap,const WCHAR*in){unsigned n=0;while(in&&in[n]){if(n+1>=cap){last8(206);return 0;}out[n]=in[n];++n;}out[n]=0;return 1;}
-static ui_class144 *ui_class_lookup144(const WCHAR*name){for(ui_class144*c=ui_classes144;c;c=c->next){if((uintptr_t)name<=65535){if(c->atom==(uintptr_t)name)return c;}else if(!f_wcscmp(c->name,name)||(int64_t)sys8(W8_SYS_TEXT143,1,(uint64_t)(uintptr_t)c->name,(uint64_t)(uintptr_t)name,0,0)==0)return c;}return 0;}
+static unsigned ui_class_name_equal144(const WCHAR *left,const WCHAR *right){
+ return !f_wcscmp(left,right)||
+        (int64_t)sys8(W8_SYS_TEXT143,1,(uintptr_t)left,(uintptr_t)right,0,0)==0;
+}
+static ui_class144 *ui_class_lookup144(const WCHAR*name){for(ui_class144*c=ui_classes144;c;c=c->next){if((uintptr_t)name<=65535){if(c->atom==(uintptr_t)name)return c;}else if(ui_class_name_equal144(c->name,name))return c;}return 0;}
 static ui_window_runtime144 *ui_window_lookup144(HANDLE handle){for(ui_window_runtime144*w=ui_runtime_windows144;w;w=w->next)if(w->handle==handle)return w;return 0;}
 static unsigned ui_refresh144(ui_window_runtime144*w){wui_view144 view;int64_t status=ui_call144(WUI_QUERY144,w->handle,&view,0);if(status<0){last8((unsigned)-status);return 0;}w->description=view.description;return 1;}
 static unsigned ui_sync144(ui_window_runtime144*w){int64_t result=ui_call144(WUI_UPDATE144,w->handle,&w->description,0);if(result<0){last8((unsigned)-result);return 0;}return 1;}
@@ -51,7 +55,7 @@ static int64_t MS f_CallWindowProcW(ui_proc144 proc,HANDLE window,unsigned messa
 #ifdef ENGINE_M14
 #include "subclass148.inc"
 #endif
-static int64_t MS f_SendMessageW(HANDLE handle,unsigned message,uint64_t wp,int64_t lp){
+static int64_t send_message144(HANDLE handle,unsigned message,uint64_t wp,int64_t lp,unsigned invalidate){
  lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);ui_proc144 proc=w?w->proc:0;unsigned thread=w?w->thread:0;lock_leave142(&ui_lock144);
  if(!proc){last8(1400);return 0;}if(thread!=tid142()){last8(50);return 0;}int64_t result;
 #ifdef ENGINE_M14
@@ -60,7 +64,11 @@ static int64_t MS f_SendMessageW(HANDLE handle,unsigned message,uint64_t wp,int6
 #else
  result=proc(handle,message,wp,lp);
 #endif
- paint_changed144(handle,message);return result;
+ if(invalidate)paint_changed144(handle,message);
+ return result;
+}
+static int64_t MS f_SendMessageW(HANDLE handle,unsigned message,uint64_t wp,int64_t lp){
+ return send_message144(handle,message,wp,lp,1);
 }
 static HANDLE MS f_CreateWindowExW(unsigned exstyle,const WCHAR*class_name,const WCHAR*name,unsigned style,int x,int y,int width,int height,HANDLE parent,HANDLE menu,HANDLE instance,void*parameter){
  lock_enter142(&ui_lock144);ui_class144*c=ui_class_lookup144(class_name);if(!c&&ui_builtin144(class_name))c=ui_class_lookup144(class_name);if(!c){lock_leave142(&ui_lock144);last8(1407);return 0;}
@@ -104,7 +112,14 @@ static int ui_peek144(ui_msg144*out,HANDLE window,unsigned first,unsigned last,u
  }if(!result)return paint_peek144(out,window,first,last,remove);return(int)result;}
 static int MS f_PeekMessageW(ui_msg144*out,HANDLE window,unsigned first,unsigned last,unsigned remove){if(remove&~1u){last8(87);return 0;}return ui_peek144(out,window,first,last,remove)>0;}
 static int MS f_GetMessageW(ui_msg144*out,HANDLE window,unsigned first,unsigned last){for(;;){int result=ui_peek144(out,window,first,last,1);if(result<0)return -1;if(result)return out->message!=0x12;wui_filter144 filter={window,first,last,1,0};int64_t status=ui_call144(WUI_WAIT144,0,0,(uint64_t)(uintptr_t)&filter);if(status<0){last8((unsigned)-status);return -1;}}}
-static int64_t MS f_DispatchMessageW(const ui_msg144*m){if(!m)return 0;if(m->message==0x113&&m->lp){typedef void(MS*timer_proc144)(HANDLE,unsigned,uint64_t,unsigned);((timer_proc144)(uintptr_t)m->lp)(m->window,m->message,m->wp,m->time);return 0;}return m->window?f_SendMessageW(m->window,m->message,m->wp,m->lp):0;}
+#ifdef ENGINE_M14
+#include <engine/windows/raw_input1413.h>
+#endif
+static int64_t MS f_DispatchMessageW(const ui_msg144*m){if(!m)return 0;if(m->message==0x113&&m->lp){typedef void(MS*timer_proc144)(HANDLE,unsigned,uint64_t,unsigned);((timer_proc144)(uintptr_t)m->lp)(m->window,m->message,m->wp,m->time);return 0;}int64_t result=m->window?f_SendMessageW(m->window,m->message,m->wp,m->lp):0;
+#ifdef ENGINE_M14
+ if(m->message==RAW1413_MESSAGE)sys8(W8_SYS_RAWINPUT1413,W8_RAW_RELEASE1413,0,0,(uint64_t)m->lp,0);
+#endif
+ return result;}
 static int MS f_TranslateMessage(const ui_msg144*m){if(!m||m->private_)return 0;if(m->message==0x100&&m->wp>=32&&m->wp<=126)return f_PostMessageW(m->window,0x102,m->wp,m->lp);return 0;}
 static int MS ui_settext144(HANDLE handle,const WCHAR*text){WCHAR copy[128];if(!ui_wide144(copy,128,text))return 0;lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);unsigned ok=0;if(w&&w->thread==tid142()&&ui_refresh144(w)){wui_description144 previous=w->description;memcpy(w->description.title,copy,(wlen8(copy)+1)*2);ok=ui_sync144(w);if(!ok)w->description=previous;}lock_leave142(&ui_lock144);if(!w)last8(1400);return(int)ok;}
 static int MS ui_gettext144(HANDLE handle,WCHAR*out,int capacity){if(!out||capacity<=0){last8(87);return 0;}lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);unsigned n=0;if(w){while(w->description.title[n]&&n+1<(unsigned)capacity){out[n]=w->description.title[n];++n;}out[n]=0;}lock_leave142(&ui_lock144);if(!w)last8(1400);return(int)n;}

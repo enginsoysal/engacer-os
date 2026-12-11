@@ -1,0 +1,18 @@
+{
+  "build_id": "8e4a0a0956217dc92a5f49fd73e11366",
+  "source_commit": "11d31e6eafa17508b46c9014d731c83ee5784fa8",
+  "iso_sha256": "e7080475cd0b976ff75dd4a658ba49f87d2447a3d59ac1f64e60abf9d9869bec",
+  "caller_sha256": "7885b5880590b8271b8d3c54a9599dca57bcffa80d110e9e2ccc0fb21d2e961a",
+  "fixture_sha256": "cfc6e42c330650d70a0187ec2df26636a4b716b6c55a998cea7b3e734c30c267",
+  "driver_entry_status": "0x00000000",
+  "control_status": "0x00000000",
+  "duplicate_queued_dpc_rejected": true,
+  "preserved_first_queue_arguments": true,
+  "dpc_callback_irql_and_execution_state_verified": true,
+  "dpc_event_signal_previous_states_verified": true,
+  "recursive_dispatch_mutex_release_counts_verified": true,
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=136711226\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=2273772365\nWDM DriverEntry fixture.sys status=0x00000000\nWDM_DPC_QUEUE_STATUS=00000000\n",
+  "serial": "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008\nM8_PROGRESS percent=0x0000000000000000 \nM142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000\nM8_JOB_DONE code=0x0000000000000000\n",
+  "process_fault": null,
+  "scope": "Native app-private WDM fixture tests direct DPC queue coalescing, arguments, execution level and recursive dispatcher mutexes"
+}

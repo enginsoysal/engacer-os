@@ -1,0 +1,19 @@
+{
+  "source_commit": "443720d93923894412c40733734bb0a461268363",
+  "original_status": 0,
+  "mutated_status": 6,
+  "mutation": "Suppress AddDevice callback execution in a scratch copy",
+  "rejected_checks": [
+    "Wrong table count",
+    "Nonpassive bind",
+    "Missing assigned physical device",
+    "Foreign device-init handle"
+  ],
+  "tested": [
+    "Driver object creation",
+    "AddDevice callback and associated FDO/PDO",
+    "Unload before unbind",
+    "Table and globals cleared"
+  ],
+  "mutated_dll_sha256": "92aef083ecc367cdf2f6e53d3e2d687c605754003b5e96bb12356d4136e6910b"
+}

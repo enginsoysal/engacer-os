@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "build_id": "b6c3422545e7935fd959c940834e3c1f",
+  "iso_sha256": "4fd5c89db23c6f5d0eaea5f624b5d1f270dfd2d1e087edfc7b06a54da7907462",
+  "source_commit": "46ca19fdc41b87f5067f69e87edc6dfe14d8f19a",
+  "executable_scope": "Purpose-built AMD64 probe in a disposable installed app environment",
+  "fixture_sha256": "e0d9e7507ad8da738aeb4aa0d5d0f33c89698991e2a6f6ddb488b8e667cc238d",
+  "control_chords": [
+    "C",
+    "H",
+    "I",
+    "J",
+    "BACKSPACE",
+    "TAB",
+    "ENTER"
+  ],
+  "retained_pages": 0,
+  "private_queue_while_control_physically_held": true,
+  "raw_input_keyboard_mouse_and_foreign_handle_rejection": true,
+  "raw_keyboard_packet_delivered": true,
+  "raw_mouse_delta": [
+    23,
+    -11
+  ],
+  "raw_mouse_middle_button_transitions": true,
+  "raw_mouse_wheel_delta": 120,
+  "app_ids": {
+    "7-Zip": "{23170F69-40C1-2702-2606-000001000000}",
+    "Notepad++": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+  },
+  "input_checks_by_phase": {
+    "app-a": {
+      "windows_transition_stack_pages": 4,
+      "retained_app_pages": 0
+    },
+    "app-b-before": {
+      "windows_transition_stack_pages": 0,
+      "retained_app_pages": 0
+    },
+    "app-b-after": {
+      "windows_transition_stack_pages": 0,
+      "retained_app_pages": 0
+    },
+    "app-b-reboot": {
+      "windows_transition_stack_pages": 4,
+      "retained_app_pages": 0
+    }
+  }
+}

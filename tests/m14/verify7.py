@@ -7,6 +7,8 @@ sys.path.insert(0,str(ROOT/'tests/m14'))
 def read(path):return json.loads(path.read_text(encoding='utf-8'))
 def write(path,value):path.write_bytes((json.dumps(value,indent=2)+'\n').encode())
 def main():
+ if not __debug__:
+  raise RuntimeError('Run milestone acceptance without Python optimization to keep its checks active')
  work=ROOT/'build/m14-native/stage7';meta=read(ROOT/'dist/m14stage7-build-manifest.json');build=meta['build_id']
  final=ROOT/'evidence/M14/7';assert not(final/'publication-results.json').exists()
  scratch=work/'verification-base';scratch.mkdir(exist_ok=True)

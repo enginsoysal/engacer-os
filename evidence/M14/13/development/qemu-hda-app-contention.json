@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "build_id": "52e31f1f9210b95ef1ecbda37ecbe9bc",
+  "iso_sha256": "674b82158222d551b50191cbf21f70891af33ee894e9a019ce0bf0e1150820c6",
+  "app_ids": {
+    "7-Zip": "{23170F69-40C1-2702-2606-000001000000}",
+    "Notepad++": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+  },
+  "foreign_stop_preserved_active_stream": true,
+  "foreign_playback_error": 170,
+  "second_app_played_after_owner_stop": true,
+  "output": {
+    "sha256": "889185a5c3eb10df529c57464d51fb263acb86e8c2b255a0effd6e8403c70ea6",
+    "matching_pcm_frames": {
+      "Notepad++": 28800
+    }
+  }
+}

@@ -203,6 +203,12 @@ render();
 serial_text("M6_PROGRESS ");serial_hex(p);serial_text("\n");}
 static void testpath(char*p){const char*prefix="/Users/";unsigned n=0;while(*prefix)p[n++]=*prefix++;for(unsigned i=0;preferences.user[i];++i)p[n++]=preferences.user[i];const char*tail="/Documents/large-test.bin";do{p[n++]=*tail;}while(*tail++);}
 static unsigned pattern(void*ctx,uint64_t off,void*p,unsigned n){(void)ctx;for(unsigned i=0;i<n;++i)((uint8_t*)p)[i]=(uint8_t)((off+i)*37+19);return 0;}
+#ifdef ENGINE_M14
+#include "../arch/x86_64/svm1413.inc"
+#ifndef ENGINE_SETUP_MEDIA75
+#include "../core/virtio_gpu1413.inc"
+#endif
+#endif
 static void terminal_command(void){
  if(command_overflow){command_length=command_overflow=0;console_text("Command too long. No command was executed.\nengine> ");return;}command[command_length]=0;v6_volume*v=m6_volume();
  if(!memcmp(command,"menu",5)){terminal=0;command_length=0;
@@ -214,9 +220,38 @@ static void terminal_command(void){
 #ifdef ENGINE_M13
  console_text("display selftest: test SVGA timeout recovery; use framebuffer mode until restart.\n");
 #endif
+#ifdef ENGINE_M14
+ console_text("svm selftest: run the built-in SVM guest and verify its exit.\n");
+#ifndef ENGINE_SETUP_MEDIA75
+ console_text("gpu selftest: render and verify pixels on a secondary VirtIO GPU.\n");
+ console_text("gpu compute [seed]: dispatch and verify a VirGL compute shader.\n");
+#endif
+#endif
  }
 #ifdef ENGINE_M13
  else if(!memcmp(command,"display selftest",17))console_text(graphics9_recovery_selftest()?"Simulated display timeout handled. Check that this window still updates.\n":"Display uses framebuffer presentation; no SVGA test was run.\n");
+#endif
+#ifdef ENGINE_M14
+ else if(!memcmp(command,"svm selftest",13))console_text(svm1413_selftest());
+#ifndef ENGINE_SETUP_MEDIA75
+ else if(!memcmp(command,"svm preempt",12))console_text(svm1413_preemption_selftest());
+#endif
+#ifndef ENGINE_SETUP_MEDIA75
+ else if(!memcmp(command,"gpu selftest",13))console_text(gpu1413_selftest(0,0));
+ else if(!memcmp(command,"gpu compute",11)&&(command[11]==0||command[11]==' ')){
+  unsigned seed=0,valid=1;
+  if(command[11]){
+   const char *digit=command+12;
+   valid=*digit!=0;
+   for(;valid&&*digit;++digit){
+    if(*digit<'0'||*digit>'9'){valid=0;break;}
+    seed=seed*10+(unsigned)(*digit-'0');
+    if(seed>65535)valid=0;
+   }
+  }
+  console_text(valid?gpu1413_selftest(1,seed):"Use gpu compute with a seed from 0 to 65535.\n");
+ }
+#endif
 #endif
  else if(!v)console_text("Boot the installed system to access persistent files.\n");
  else if(!memcmp(command,"volume",7)){console_text("Data capacity bytes: ");console_decimal(v6_capacity(v));console_text("\nCurrent file allocation bytes: ");console_decimal(v6_used(v));console_text("\n");}

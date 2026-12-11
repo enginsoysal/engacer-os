@@ -18,20 +18,25 @@ def main():
         progress = ROOT / 'docs/milestones/m14-progress.json'
         stages = json.loads(progress.read_text(encoding='utf-8'))['stages']
         lab = next(stage for stage in stages if stage['id'] == 'M14.9')
-        assert lab['status'] == 'complete', 'Close the M14.9 reference laboratory first'
+        if not (lab['status'] == 'complete'):
+            raise AssertionError('Close the M14.9 reference laboratory first')
     else:
         previous = ROOT / f'evidence/M14/{args.stage-1}/publication-results.json'
         proof = json.loads(previous.read_text(encoding='utf-8'))
-        assert proof.get('stage') == f'M14.{args.stage-1}', 'Invalid preceding delivery record'
+        if not (proof.get('stage') == f'M14.{args.stage-1}'):
+            raise AssertionError('Invalid preceding delivery record')
         if args.development:
-            assert proof['passed'] or proof.get('native_source_media_passed') is True, (
-                'Verify the preceding native delivery before building development media')
+            if not (proof['passed'] or proof.get('native_source_media_passed') is True):
+                raise AssertionError('Verify the preceding native delivery before building development media')
         else:
-            assert proof['passed'], 'Close the preceding public delivery first'
-    assert not (ROOT / f'evidence/M14/{args.stage}/publication-results.json').exists(), 'Accepted media are immutable'
-    profile_name = 'engacer-desktop-m14-stage12.json' if args.stage == 12 else 'engacer-desktop-m14.json'
+            if not (proof['passed']):
+                raise AssertionError('Close the preceding public delivery first')
+    if not (not (ROOT / f'evidence/M14/{args.stage}/publication-results.json').exists()):
+        raise AssertionError('Accepted media are immutable')
+    profile_name = f'engacer-desktop-m14-stage{args.stage}.json' if args.stage in (12, 13) else 'engacer-desktop-m14.json'
     profile = args.profile or ROOT / 'distros' / profile_name
-    assert json.loads(profile.read_text(encoding='utf-8'))['version'] == f'0.14.{args.stage}'
+    if not (json.loads(profile.read_text(encoding='utf-8'))['version'] == f'0.14.{args.stage}'):
+        raise AssertionError('Validation failed at m14.py:34')
     build('stage'+str(args.stage), profile, m14=True)
 
 if __name__ == '__main__':

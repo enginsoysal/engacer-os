@@ -1,0 +1,12 @@
+{
+  "build_id": "44bfde99854068a0fcb7ba2a885f7259",
+  "iso_sha256": "041ac40e5f4b4118d7b109d5200da12e6753d7623f7e670cd4f9060ba7fddbb8",
+  "source_commit": "57e78215cb8647476f958375a761a99ca7c72490",
+  "caller_sha256": "e8c985ef31edd598251868caa9d818a2d018c2a9a1d9488226632af57a14e1ea",
+  "driver_sha256": "e25a266ac6f14cf34545a1cdfa6b8ce966498ed778623f92710a5628e2a0a08f",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1978949576\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2081078392\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2081078392\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2081078392\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2081078392\nM1413_WDF_ROUTED_QUEUE_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1978949576\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2081078392\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2081078392\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2081078392\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2081078392\nM1413_WDF_ROUTED_QUEUE_PASS\n"
+  },
+  "scope": "Device-owned default and secondary queues, real callback forwarding and rejected invalid ownership and completion"
+}

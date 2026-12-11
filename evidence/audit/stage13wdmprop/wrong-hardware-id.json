@@ -1,0 +1,12 @@
+{
+  "source_commit": "545e15846a504f89dcf8f99cc3fa12a0a525a547",
+  "iso_sha256": "5bbf2e8f38f759d15ca169ba0a74715b6fe6e1fde445c3a616ece7008d8ea8fc",
+  "mutation": "Replace VID_0627 with VID_0628 in the fixture expected strings only",
+  "fixture_source": "tests/m14/wdm_driver1413_fixture.c",
+  "host_exit": 1,
+  "guest_exit": 81,
+  "passing_receipt_present": false,
+  "property_pass_marker_present": false,
+  "positive_driver_sha256": "842c9f5f1a4b812c75839eff228e398dbb296cb04e7ec4cbdf0c5340eaba8b81",
+  "mutated_driver_sha256": "13e5aa9697a729f01b92fbed4826b127dfa004c67ea6bb907cdd0c484bdc983a"
+}

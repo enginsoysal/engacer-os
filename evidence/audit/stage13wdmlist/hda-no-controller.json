@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "build_id": "f7a68df7509a8af6636860f5b36cfca2",
+  "iso_sha256": "937afda9f733b5121f7e7ccaaa13b2a68581f57937725fd5e17d4a11198fabaf",
+  "source_commit": "08a2650264b9b10acddc607d17740ebc82b6eba8",
+  "controller_present": false,
+  "device_error": 1117,
+  "playback_attempts": 2,
+  "fixture_sha256": "378decb5fec11a84081905c3e5a5b5f6235f0fa1c2e2fca297d68f9c4d21d8b2",
+  "dma_bytes_after_process_exit": 0
+}

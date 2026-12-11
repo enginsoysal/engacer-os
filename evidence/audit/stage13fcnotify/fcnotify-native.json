@@ -1,0 +1,10 @@
+{
+  "build_id": "d7d003ddfd2c61642f13f7ca84992af5",
+  "iso_sha256": "65063307eeed78185bd677551cf90ca09391b2e44e46bd05f32bdae16682e66f",
+  "source_commit": "a5d2c6846085124d55cbb3b1066ad33ace4807fa",
+  "seed": 762119,
+  "caller_sha256": "bfbc0ddf3d2c6e99cce116ecd0abe147dfe8b10e57bb5c8476fc4eca22ae6ede",
+  "driver_sha256": "790b22ef4417e64ec092c274680ed6da6f90a2620ac715dbf29d2a94b6a715c3",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2966208837\nRunning the Windows executable in a protected process.\n\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=873594734\nWDM feature usage: 1760622828/31=1\nWDM feature usage: 1760622828/33=1\nM1413_WDM_FEATURE_NOTIFICATION_DISPATCH_PASS\n",
+  "scope": "Synthetic WDM configuration change notification and removal through an actual private registry write"
+}

@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "source_sha256": "73dc656744d41fc0d2f1b80962bc0b97f073e091d5cbb3af4fafe80e32690b83",
+  "ordinary_format_passed": true,
+  "lost_write_cases": [
+    {
+      "metadata": "primary boot sector",
+      "sector": 2048,
+      "acknowledged_lost_writes": 1,
+      "filesystem_metadata_present": false,
+      "format_status": 1
+    },
+    {
+      "metadata": "backup boot sector",
+      "sector": 2054,
+      "acknowledged_lost_writes": 1,
+      "filesystem_metadata_present": false,
+      "format_status": 1
+    },
+    {
+      "metadata": "primary FSInfo",
+      "sector": 2049,
+      "acknowledged_lost_writes": 1,
+      "filesystem_metadata_present": false,
+      "format_status": 1
+    },
+    {
+      "metadata": "backup FSInfo",
+      "sector": 2055,
+      "acknowledged_lost_writes": 1,
+      "filesystem_metadata_present": false,
+      "format_status": 1
+    },
+    {
+      "metadata": "first FAT reserved entries",
+      "sector": 2080,
+      "acknowledged_lost_writes": 1,
+      "filesystem_metadata_present": false,
+      "format_status": 1
+    }
+  ],
+  "mutation": {
+    "changed": "Ignore readback error and byte comparison in temporary host-only build",
+    "rejected": true,
+    "failure": [
+      "primary boot sector",
+      1,
+      0
+    ]
+  }
+}

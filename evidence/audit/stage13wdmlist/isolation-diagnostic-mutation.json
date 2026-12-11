@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "build_id": "f7a68df7509a8af6636860f5b36cfca2",
+  "iso_sha256": "937afda9f733b5121f7e7ccaaa13b2a68581f57937725fd5e17d4a11198fabaf",
+  "source_commit": "08a2650264b9b10acddc607d17740ebc82b6eba8",
+  "trace": [
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_FAULT vector=0x000000000000000d",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+    "M7_APP_ISOLATION_FAILED"
+  ],
+  "observed": [
+    [
+      "fault",
+      13
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "diagnostic",
+      "M7_APP_ISOLATION_FAILED"
+    ]
+  ],
+  "expected": [
+    [
+      "fault",
+      13
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "diagnostic",
+      "M7_APP_ISOLATION_FAILED"
+    ]
+  ],
+  "mutation": {
+    "original_sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473",
+    "mutated_sha256": "9a6e9167d3889a022c11b786bc98bc84787bd4c6fe9ca4a8de60f309e7dbeb79",
+    "expected_exception_vector": 13
+  }
+}

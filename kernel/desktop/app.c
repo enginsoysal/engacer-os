@@ -36,7 +36,8 @@ static program programs[2];
 #define PROGRAM_INDEX(kind) ((kind)==4)
 #endif
 static instance instances[APP7_SLOTS];
-static unsigned transition_ready,current_slot,call_ticks,call_result;
+static unsigned transition_ready,current_slot,call_ticks,call_result,call_vector;
+enum { APP7_VALID_REPLY=256 };
 static uint8_t saved_pic;
 volatile unsigned app7_active;
 uint64_t app7_saved_rsp,app7_kernel_cr3;
@@ -276,7 +277,7 @@ static void transfer(instance *p,unsigned offset,void *buffer,unsigned bytes,int
         offset+=count;data+=count;bytes-=count;
     }
 }
-static unsigned request7(unsigned slot,unsigned command,unsigned key,const void *data,unsigned bytes,app7_view *view,unsigned prepared) {
+static unsigned request7(unsigned slot,unsigned command,unsigned key,const void *data,unsigned bytes,app7_view *view,unsigned prepared,unsigned *vector) {
     if(slot>=APP7_SLOTS||!instances[slot].live||app7_active||bytes>=APP7_TEXT||(!data&&bytes&&!prepared)||!view)return V6_INVALID;
     instance *p=&instances[slot];unsigned header[]={APP7_MAGIC,command,key,bytes};
 #ifdef ENGINE_M74
@@ -293,7 +294,7 @@ static unsigned request7(unsigned slot,unsigned command,unsigned key,const void 
     uint64_t flags;__asm__ volatile("pushfq; popq %0; cli":"=r"(flags)::"memory");
     __asm__ volatile("movq %%cr3,%0":"=r"(app7_kernel_cr3));
     saved_pic=in8(0x21);out8(0x21,0xfe); /* 100-Hz PIT only; restore input IRQs after this bounded call. */
-    current_slot=slot;call_ticks=0;call_result=0;
+    current_slot=slot;call_ticks=0;call_result=0;call_vector=UINT32_MAX;
     interrupts_set_kernel_stack(APP7_TRAP_STACK+4*4096);
     __asm__ volatile("fxrstor64 %0"::"m"(p->fx):"memory");
     app7_active=1;app7_enter(&frame,p->cr3);
@@ -317,18 +318,35 @@ static unsigned request7(unsigned slot,unsigned command,unsigned key,const void 
 #endif
     }
     else {serial_text("M7_APP_CONTAINED kind=");serial_hex(p->kind);serial_text(" status=");serial_hex(call_result);serial_text("\n");app7_close(slot);}
+    if(vector)*vector=call_vector;
     return call_result;
 }
 
-unsigned app7_request(unsigned slot,unsigned command,unsigned key,const void*data,unsigned bytes,app7_view*view){return request7(slot,command,key,data,bytes,view,0);}
+unsigned app7_request(unsigned slot,unsigned command,unsigned key,const void*data,unsigned bytes,app7_view*view){return request7(slot,command,key,data,bytes,view,0,0);}
+
+unsigned app7_probe(unsigned slot,unsigned command,app7_view *view){
+    unsigned expected;
+    switch(command){
+    case APP7_CRASH:expected=6;break;
+    case APP7_SPIN:expected=32;break;
+    case APP7_KERNEL_WRITE:
+    case APP7_CODE_WRITE:expected=14;break;
+    case APP7_BAD_RESULT:expected=APP7_VALID_REPLY;break;
+    default:return 0;
+    }
+    unsigned vector=UINT32_MAX;
+    unsigned status=request7(slot,command,0,0,0,view,0,&vector);
+    return vector==expected&&status==(command==APP7_SPIN?V6_LIMIT:V6_INVALID);
+}
 #ifdef ENGINE_M12
 #include "document12.inc"
 #endif
 
 trap_frame *app7_trap(trap_frame *frame) {
     if(!app7_active||current_slot>=APP7_SLOTS)for(;;)__asm__ volatile("cli; hlt");
+    call_vector=frame->vector;
     if(frame->vector==32){out8(0x20,0x20);if(++call_ticks<10)return frame;call_result=V6_LIMIT;}
-    else if(frame->vector==128&&frame->rax==APP7_DONE)call_result=0;
+    else if(frame->vector==128&&frame->rax==APP7_DONE){call_result=0;call_vector=APP7_VALID_REPLY;}
     else {call_result=V6_INVALID;serial_text("M7_APP_FAULT vector=");serial_hex(frame->vector);serial_text("\n");}
     app7_active=0;app7_escape();
 }

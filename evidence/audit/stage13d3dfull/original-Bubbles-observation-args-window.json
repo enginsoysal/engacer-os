@@ -1,0 +1,95 @@
+{
+  "build_id": "96169f607e1c11de106ef12175214b57",
+  "source_commit": "5730603930b1807373a8c12fce06164d8d82f393",
+  "iso_sha256": "d9821414af147b12f8abaf8fb9f9e6988f597a0310b64e5c4ad09d4eec6d30da",
+  "executable": "Bubbles.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "a637ce0c1ef6b723969ca8791680f7016cef71993381844799cb63700426654b",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 860160,
+  "pe_mapped_bytes": 872448,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 1,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: sqldiff-launcher.exe bytes=20480 source-fnv32=1773256786\nRunning the original Windows executable in a protected process.\n\nMapped original image: Bubbles.exe bytes=872448 source-fnv32=2312931969\nRunning the original Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: ntdll.dll!RtlDisownModuleHeapAllocation\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: kernel32.dll!LogStagedFeatureUsage\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nDirect3D 9 unavailable: interface method caller=4563471359 image=4563402752\nDirect3D 9 unavailable: interface method caller=4563471618 image=4563402752\nDirect3D 9 unavailable: interface method caller=4563471736 image=4563402752\nDirect3D 9 unavailable: interface method caller=4563471850 image=4563402752\nDirect3D 9 unavailable: interface method caller=4563471964 image=4563402752\nDirect3D 9 unavailable: CheckDeviceType caller=4563465941 image=4563402752\nDirect3D 9 device type=3 display=22 backbuffer=22 windowed=0\nDirect3D 9 unavailable: CheckDeviceType caller=4563465941 image=4563402752\nDirect3D 9 device type=2 display=22 backbuffer=22 windowed=0\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009"
+  ],
+  "source_filename": "Bubbles.scr",
+  "passed": null,
+  "finished_during_observation": false,
+  "entry_dispatch_observed": true,
+  "unsupported_imports": [],
+  "observed_windows": [
+    {
+      "handle": 6288150979716055296,
+      "parent": 0,
+      "owner": 0,
+      "bounds": [
+        0,
+        0,
+        1280,
+        740
+      ],
+      "style": 2415919104,
+      "visible": 1,
+      "enabled": 1,
+      "menu_height": 0,
+      "title": "",
+      "class_name": "D3DSaverWndClass"
+    }
+  ],
+  "startup_arguments": [
+    "/s"
+  ],
+  "launcher_sha256": "57c7d04fef514912991447c367116ec648cb70a0b7239156918551502775858c",
+  "captures": [
+    {
+      "window": {
+        "handle": 6288150979716055296,
+        "parent": 0,
+        "owner": 0,
+        "bounds": [
+          0,
+          0,
+          1280,
+          740
+        ],
+        "style": 2415919104,
+        "visible": 1,
+        "enabled": 1,
+        "menu_height": 0,
+        "title": "",
+        "class_name": "D3DSaverWndClass"
+      },
+      "file": "Bubbles-captures/observe-1.png",
+      "sha256": "33d747d2847960d600be987678e2160eaa30ff4a1fbfdc045ab184361e80bbe1"
+    },
+    {
+      "window": {
+        "handle": 6288150979716055296,
+        "parent": 0,
+        "owner": 0,
+        "bounds": [
+          0,
+          0,
+          1280,
+          740
+        ],
+        "style": 2415919104,
+        "visible": 1,
+        "enabled": 1,
+        "menu_height": 0,
+        "title": "",
+        "class_name": "D3DSaverWndClass"
+      },
+      "file": "Bubbles-captures/observe-2.png",
+      "sha256": "33d747d2847960d600be987678e2160eaa30ff4a1fbfdc045ab184361e80bbe1"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "Actual native C via host storage callbacks; simulated write refusal, torn writes, and failed flushes",
+  "baseline": {
+    "rename_python_optimized": {
+      "exit": 0,
+      "observed_cases": 0
+    },
+    "publication_with_ndebug": {
+      "exit": 0,
+      "operations": "removed with assert"
+    }
+  },
+  "hardened": {
+    "rename_python_optimized": {
+      "exit": 0,
+      "observed_cases": 146
+    },
+    "publication_with_ndebug": {
+      "exit": 0,
+      "migration_cases": 146,
+      "maintenance_cases": 146
+    }
+  },
+  "mutations": {
+    "rename_acknowledges_no_op": {
+      "exit": 1,
+      "diagnostic": "successful rename made no disk writes or flushes"
+    },
+    "migration_acknowledges_no_op": {
+      "exit": 1,
+      "diagnostic": "boundaries>2"
+    }
+  },
+  "source_sha256": {
+    "kernel/storage/volume6.c": "81f2350110f9f616e511ea75c71dca077c5d5eae3f34f56d2450240fb6b8e482",
+    "include/engine/storage/volume6.h": "4947da3d659fcffb89241a1b046f3f5fb2bc59719e452614559721f5b0100e32",
+    "tests/m8/rename.py": "bb001fc9d6831c800bb9db79372ea6af3f5b5736dc6414a532a619d87f3b0755",
+    "tests/m14/migration_publication1410_host.c": "a6f665df0f7b50e986914fc86c07435a1818362061e5f4622533feacb917d675"
+  }
+}

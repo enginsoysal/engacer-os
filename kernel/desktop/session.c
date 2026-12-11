@@ -737,6 +737,9 @@ void desktop74_removed(unsigned kind){if(kind==CLOCK74)memset(&time74,0,sizeof(t
 #endif
 #ifdef ENGINE_M8
 #include "windows144.inc"
+#ifdef ENGINE_M14
+#include <engine/windows/raw_input1413.h>
+#endif
 #endif
 static void draw_window(unsigned slot) {
     desktop_window *w=&model.windows[slot];if(w->minimized)return;
@@ -853,6 +856,18 @@ static void cursor_context20(i11_target,unsigned,unsigned);
 #endif
 static void render(void) {
     desktop_rect dirty;
+#ifdef ENGINE_M14
+    static uint64_t last_fullscreen;
+    static unsigned fullscreen_revision;
+    wui_image_view148 fullscreen_image;
+    uint64_t fullscreen=foreign_fullscreen1413(&fullscreen_image);
+    unsigned revision=w8_ui_revision144();
+    if(fullscreen!=last_fullscreen||(fullscreen&&revision!=fullscreen_revision))whole();
+    last_fullscreen=fullscreen;
+    fullscreen_revision=revision;
+    unsigned cursor_changed=foreign_device_cursor1413(fullscreen,pointer_x,pointer_y);
+    if(cursor_changed&&!model.damaged)usb_mouse_draw();
+#endif
     if(!model.damaged)return;
     /* Invalidate the old cursor before discarding its saved framebuffer pixels. */
 #ifdef ENGINE_M9
@@ -865,6 +880,16 @@ static void render(void) {
     control_count=0;
 #ifdef ENGINE_M13
     if(saver_phase21==2){saver_draw21();gui7_clip_reset();graphics9_flush();++paints;painted_pixels+=(uint64_t)dirty.width*dirty.height;return;}
+#endif
+#ifdef ENGINE_M14
+    if(fullscreen){
+        ui148_image(0,0,&fullscreen_image);
+        gui7_clip_reset();
+        usb_mouse_draw();
+        ++paints;
+        painted_pixels+=(uint64_t)dirty.width*dirty.height;
+        return;
+    }
 #endif
 #ifdef ENGINE_M13
     wallpaper15(dirty);
@@ -1200,7 +1225,7 @@ static void action(uint64_t token,unsigned command) {
         unsigned passed=free_slot<DESKTOP_WINDOWS&&app7_available(CALCULATOR);
         uint64_t baseline=pages_stats().current_pages;
         for(unsigned probe=APP7_CRASH;passed&&probe<=APP7_BAD_RESULT;++probe){
-            if(app7_open(free_slot,CALCULATOR)||!app7_request(free_slot,probe,0,0,0,&apps[free_slot].view))passed=0;
+            if(app7_open(free_slot,CALCULATOR)||app7_probe(free_slot,probe,&apps[free_slot].view)==0)passed=0;
             app7_close(free_slot);if(pages_stats().current_pages!=baseline)passed=0;
         }
 #ifdef ENGINE_M74
@@ -1309,6 +1334,19 @@ static void cursor_context20(i11_target hit11,unsigned x,unsigned y){
 #endif
 static void pointer(void) {
     unsigned x,y,buttons;usb_mouse_state(&x,&y,&buttons);
+#ifdef ENGINE_M14
+    if(x!=pointer_x||y!=pointer_y||buttons!=previous_buttons){
+        wui_image_view148 image;
+        uint64_t fullscreen=foreign_fullscreen1413(&image);
+        if(fullscreen){
+            foreign_mouse_client144(fullscreen,x,y,buttons,previous_buttons);
+            pointer_x=x;pointer_y=y;previous_buttons=buttons;
+            foreign_device_cursor1413(fullscreen,x,y);
+            usb_mouse_draw();
+            return;
+        }
+    }
+#endif
 #ifdef ENGINE_M9
     if(x==pointer_x&&y==pointer_y&&buttons==previous_buttons)return;
     uint64_t began9=m3_clock_ticks();unsigned moved9=dragging&&(buttons&1);
@@ -1359,7 +1397,7 @@ static void pointer(void) {
       dragging=0;
 #endif
 #ifdef ENGINE_M9
-      if(drag9.frames){serial_text("M9_DRAG_PROFILE frames=");serial_hex(drag9.frames);serial_text(" ticks=");serial_hex(drag9.ticks);serial_text(" max_ticks=");serial_hex(drag9.longest);serial_text(" cached=");serial_hex(graphics9_current()->copy_frames);serial_text("\n");}
+      if(drag9.frames){serial_text("M9_DRAG_PROFILE frames=");serial_hex(drag9.frames);serial_text(" ticks=");serial_hex(drag9.ticks);serial_text(" max_ticks=");serial_hex(drag9.longest);serial_text(" cached=");serial_hex(graphics9_current()->copy_frames);serial_text(" fifo_copies=");serial_hex(graphics9_current()->fifo_copies);serial_text(" fifo_upload_elided_pixels=");serial_hex(graphics9_current()->fifo_upload_elided_pixels);serial_text(" fifo_fences=");serial_hex(graphics9_current()->fifo_completed_fences);serial_text("\n");}
 #endif
     }
     if(dragging&&(buttons&1)){
@@ -1660,6 +1698,7 @@ NORETURN void desktop_start(const os_boot_info_v0 *boot,const m6_preferences *pr
         foreign_sync144();
 #ifdef ENGINE_M14
         picker_foreign_sync146();
+        w8_raw_pump1413();
 #endif
 unsigned windows_work=w8_runnable();
 #else

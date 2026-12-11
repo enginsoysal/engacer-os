@@ -1,0 +1,12 @@
+{
+  "build_id": "4acd2bcffa890ab0c5ed12578418c437",
+  "iso_sha256": "425c343526ea1b5e7043cc6c8cb9a046d604b7ce8de9d3fd9112d288ebdab9b7",
+  "source_commit": "af1910332356121c80e52f1c0e937d991d6ef0c7",
+  "caller_sha256": "756cbcbdb30e39db2fe29ffe428d17946cce3a1eca259f404e37871a6c92e038",
+  "driver_sha256": "c70bb40c1549d7c5befc717d05d434bf64850f512efa86d9ac50a534140e613b",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3252287250\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2013478183\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2013478183\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2013478183\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2013478183\nM1413_WDF_USB_PIPES_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3252287250\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2013478183\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2013478183\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2013478183\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=2013478183\nM1413_WDF_USB_PIPES_PASS\n"
+  },
+  "scope": "Native USB pipes match configured endpoint descriptors and are revoked on reselection and delete"
+}

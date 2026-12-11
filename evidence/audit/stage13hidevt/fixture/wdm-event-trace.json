@@ -1,0 +1,12 @@
+{
+  "build_id": "e18afbe5dd65bd560cf96f038c1fd8a7",
+  "iso_sha256": "5e0133d1838fe0270ee8563a0150fdeaf3ed68aa5221a5b6657a45ebd8f40297",
+  "source_commit": "f22bc0855619b753e2b83f9ee1e1173f120f257b",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "e179c72f048b463599e7dbacb390e02d1c50da855f3dceaf1d0807a4cc1aa89a",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=3411396072\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM event clear and reset observed through real zero-timeout waits"
+}

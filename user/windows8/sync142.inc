@@ -6,9 +6,9 @@ static HANDLE sync_create_api142(unsigned kind,int count,int maximum,unsigned ma
  return sync_create_with_inheritance1411(kind,count,maximum,manual,name,access,open_only,0,0);
 }
 static int sync_operate_api142(HANDLE handle,unsigned operation,uint64_t value,uint64_t argument){int64_t result=(int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,operation,value,argument,0);if(result<0){last8((unsigned)-result);return 0;}return 1;}
-static HANDLE MS f_CreateEventW(const void *security,int manual,int initial,const WCHAR *name){
- unsigned inherit=0;
 #ifdef ENGINE_M14
+static int sync_security_attributes1411(const void *security,unsigned *inherit){
+ *inherit=0;
  if(security){
   struct {unsigned size,padding;const void *descriptor;int inherit;} attributes;
   if(sys8(W8_SYS_ACCESS,(uintptr_t)security,sizeof(attributes),1,0,0)){
@@ -17,13 +17,34 @@ static HANDLE MS f_CreateEventW(const void *security,int manual,int initial,cons
   memcpy(&attributes,security,sizeof(attributes));
   if(attributes.size!=sizeof(attributes)){last8(87);return 0;}
   if(attributes.descriptor){last8(50);return 0;}
-  inherit=attributes.inherit!=0;
+  *inherit=attributes.inherit!=0;
  }
+ return 1;
+}
+#endif
+static HANDLE MS f_CreateEventW(const void *security,int manual,int initial,const WCHAR *name){
+ unsigned inherit=0;
+#ifdef ENGINE_M14
+ if(!sync_security_attributes1411(security,&inherit))return 0;
 #else
  if(security){last8(50);return 0;}
 #endif
  return sync_create_with_inheritance1411(1,initial!=0,1,manual!=0,name,0,0,inherit,0);
 }
+#ifdef ENGINE_M14
+static HANDLE MS f_CreateEventA(const void *security,int manual,int initial,const char *name){
+ if(!name)return f_CreateEventW(security,manual,initial,0);
+ WCHAR wide[96];
+ unsigned bytes=0;
+ while(bytes<sizeof(wide)/sizeof(*wide)){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+bytes),1,1,0,0)){last8(998);return 0;}
+  if(!name[bytes++])break;
+ }
+ if(name[bytes-1]){last8(206);return 0;}
+ if(!f_MultiByteToWideChar(0,0,name,(int)bytes,wide,sizeof(wide)/sizeof(*wide)))return 0;
+ return f_CreateEventW(security,manual,initial,wide);
+}
+#endif
 static HANDLE MS f_CreateSemaphoreW(void*security,int initial,int maximum,const WCHAR*name){if(security){last8(50);return 0;}if(initial<0||maximum<=0||initial>maximum){last8(87);return 0;}return sync_create_api142(2,initial,maximum,0,name,0,0);}
 #ifdef ENGINE_M14
 static HANDLE MS f_CreateSemaphoreExW(void *security,int initial,int maximum,
@@ -32,6 +53,14 @@ static HANDLE MS f_CreateSemaphoreExW(void *security,int initial,int maximum,
  if(security){last8(50);return 0;}
  if(initial<0||maximum<=0||initial>maximum){last8(87);return 0;}
  return sync_create_with_inheritance1411(2,initial,maximum,0,name,access,0,0,1);
+}
+#endif
+#ifdef ENGINE_M14
+static HANDLE MS f_CreateMutexExW(const void *security,const WCHAR *name,unsigned flags,unsigned access){
+ if((flags&~1u)||(access&~0x1f0001u)){last8(87);return 0;}
+ unsigned inherit;
+ if(!sync_security_attributes1411(security,&inherit))return 0;
+ return sync_create_with_inheritance1411(4,flags&1u,1,0,name,access,0,inherit,1);
 }
 #endif
 static HANDLE MS f_CreateMutexW(void *security,int initial,const WCHAR *name){
@@ -57,6 +86,16 @@ static HANDLE MS f_OpenMutexW(unsigned access,int inherit,const WCHAR *name){
 static int MS f_ReleaseMutex(HANDLE mutex){return sync_operate_api142(mutex,6,0,0);}
 static int MS f_SetEvent(HANDLE handle){return sync_operate_api142(handle,1,0,0);}
 static int MS f_ResetEvent(HANDLE handle){return sync_operate_api142(handle,2,0,0);}
+#ifdef ENGINE_M14
+static int32_t MS f_NtSetEvent(HANDLE handle,int32_t *previous){
+ switch((int64_t)sys8(W8_SYS_SYNC_OPERATION,handle,1,(uintptr_t)previous,0,0)){
+ case 0:return 0;
+ case -5:return (int32_t)0xc0000022u;
+ case -6:return (int32_t)0xc0000008u;
+ default:return (int32_t)0xc0000005u;
+ }
+}
+#endif
 static int MS f_ReleaseSemaphore(HANDLE handle,int count,int*previous){return sync_operate_api142(handle,3,(uint64_t)(int64_t)count,(uint64_t)previous);}
 static int MS f_SetWaitableTimer(HANDLE handle,const int64_t*due,int period,void*callback,void*argument,int resume){
  (void)argument;if(!due||period<0){last8(87);return 0;}if(callback||resume){last8(50);return 0;}int64_t value=*due;uint64_t now=sys8(W8_SYS_TIME,0,0,0,0,0),delay;
@@ -106,6 +145,12 @@ static int iocp_close1411(HANDLE);
 #endif
 static int MS f_CloseHandle(HANDLE handle){
 #ifdef ENGINE_M14
+ if(usb_file_handle1413(handle)){
+  if(pe8_usb_close1413(handle))return 1;
+  last8(6);return 0;
+ }
+ int console=console_output_handle(handle,1);
+ if(console){if(console<0)last8(6);return console>0;}
  int token=token_close1411(handle);
  if(token){if(token<0)last8(6);return token>0;}
  if(iocp_handle1411(handle))return iocp_close1411(handle);

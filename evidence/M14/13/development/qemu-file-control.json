@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "build_id": "632f5a9e4714bb7c2b0b2be46a70b814",
+  "iso_sha256": "b411c431b54fe3e4310e026b4591ca387259bd911219df6fd7ac6878cd69f804",
+  "fixture_sha256": "cb121347ac75150a1b1fd556599a97a745cc9589c3639b6a3a887dc782b4a079",
+  "expected_range": [
+    75,
+    25
+  ],
+  "eof_empty": true,
+  "rejected_write_only": true,
+  "rejected_short_buffer": true,
+  "rejected_overflow": true,
+  "rejected_closed_handle": true
+}

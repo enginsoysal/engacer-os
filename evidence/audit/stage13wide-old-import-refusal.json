@@ -1,0 +1,27 @@
+{
+  "build_id": "25fdae2c633c0cf3b7a8d91d80703b2d",
+  "iso_sha256": "e08655d221cc0425d79ba393ea41ae13401fcbad416f8d4fa09cf401651a24bd",
+  "executable": "windows-wide-format-fixed-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "395d5554bfeb2ae5f38ffdd4583c27ec59bc1908cf2921860bd6c603e6857f6b",
+  "scope": "Guest-only import refusal of a byte-identical Windows executable",
+  "original_file_bytes": 3072,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "A required Windows function is not available yet.",
+  "native_output": "Mapped original image: windows-wide-format-fixed-probe.exe bytes=16384 source-fnv32=3037201122\nUnsupported import: msvcrt.dll!_vsnwprintf\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 A required Windows function is not available yet.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "source_filename": "windows-wide-format-fixed-probe.exe",
+  "passed": false,
+  "observed_import_refusal": true
+}

@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "build_id": "e05597b7c3a817dfa7255983c3fb2d7a",
+  "source_commit": "998fe66157f3644231901f4f02f6f53319c90d58",
+  "owned_fixture": "3d207870524d4afdaf04f7ac22da320c",
+  "recovery_scope": "offline-seeded legacy state, two installed QEMU boots",
+  "observer_sha256": "be7b86a80548cda62153404975b8da2ee3ff1b0c9df628f6f6678f7a4d455d9a",
+  "interrupted_state": "staged and unpublished",
+  "original_values_preserved": 9,
+  "migrated_values": 7,
+  "changed_values_skipped": 1,
+  "competing_values_skipped": 1,
+  "independent_disk_starts": 2,
+  "receipt_sha256": "08ef4b436eca81c99baf1f70d177d43ebf68b7730f70c0ea8de5a9cc9c079903",
+  "matched_local_install_media_sha256": "f07085b9323a72e1545fd106c46c2440f9757fec3f86ab62fd45caa148631f3d",
+  "serial_sha256": {
+    "serial-0.log": "2eb6c950bc01c44dcf07dc360e38914bc3db8004bb712efdf58b241080cf5eaf",
+    "serial-1.log": "bad50ba06e07a2f5d4be9945064cad83bcfc9eee4c6ff833b304d7c94a5ba9d2"
+  }
+}

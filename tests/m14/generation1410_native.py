@@ -2,6 +2,9 @@
 from pathlib import Path
 import sys
 
+if not __debug__:
+    raise SystemExit("Run the generation lifecycle test without Python optimization; its observer uses assertions.")
+
 import replay7
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,8 +20,10 @@ if "--private-registry" in sys.argv:
             path = DIRECTORY / "registry_readback147.py"
             module.__file__ = str(path)
             code = path.read_text(encoding="utf-8")
-            old = "path.startswith(b'/Data/Windows/') and b'/Registry/'in path"
-            new = "path.startswith(b'/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/.Engacer/Registry/')"
+            old = "path.startswith(b'/Data/Windows/') and b'/Registry/'in path and path.rsplit(b'/',1)[-1].startswith(b'v')"
+            new = ("path.startswith(b'/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/.Engacer/Registry/') "
+                   "and (leaf := path.rsplit(b'/',1)[-1]) and "
+                   "(leaf.startswith(b'v') or (len(leaf)==63 and leaf.startswith(b'k') and leaf[33:34]==b'.'))")
             assert code.count(old) == 1
             exec(compile(code.replace(old, new), str(path), "exec"), module.__dict__)
 

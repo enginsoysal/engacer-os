@@ -1,0 +1,31 @@
+{
+  "build_id": "76fd77f1c6ad185cc024235a1a057a52",
+  "source_commit": "a2e7bb85154169d2212c3c269e3b7e5c68f15fca",
+  "iso_sha256": "719ee10a3876c09a56c39d47e6333fee580a7e4c60305d2968f3d27fa5788ec0",
+  "executable": "Bubbles.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "a637ce0c1ef6b723969ca8791680f7016cef71993381844799cb63700426654b",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 860160,
+  "pe_mapped_bytes": 872448,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "Required Windows API is unavailable; see the call-site diagnostic.",
+  "native_output": "Mapped original image: Bubbles.exe bytes=872448 source-fnv32=2312931969\nRunning the original Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: ntdll.dll!RtlDisownModuleHeapAllocation\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: kernel32.dll!LogStagedFeatureUsage\nUnavailable Win32 API caller=0x0000000110003792 main=0x0000000110000000\nABI GPR arguments: 0x0000000120003488 0x00000000000000bc 0xfffffffff001d310 0x0000000120001020\n\nEngacer OS: Required Windows API is unavailable; see the call-site diagnostic.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 Required Windows API is unavailable; see the call-site diagnostic.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "source_filename": "Bubbles.scr",
+  "passed": null,
+  "finished_during_observation": true,
+  "entry_dispatch_observed": true,
+  "unsupported_imports": [],
+  "observed_windows": []
+}

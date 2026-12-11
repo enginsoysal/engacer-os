@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "source_commit": "1a5a7175",
+  "host_reference_images": {
+    "usbaudio2.sys": {
+      "sha256": "25a4218f0042937b21f229590821a5ac04b7ebc2ff8449879bc70a03be3f8255",
+      "subsystem": 1,
+      "parsed_sections": 11
+    },
+    "winusb.sys": {
+      "sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+      "subsystem": 1,
+      "parsed_sections": 11
+    },
+    "hidclass.sys": {
+      "sha256": "550a5ff35559ea9805feca5f5c739a61a82fa1dea62d5ae2758b222fc10a3a4a",
+      "subsystem": 1,
+      "parsed_sections": 13
+    },
+    "stornvme.sys": {
+      "sha256": "0ab6c7af3c70ae48db2d07f5431918aec04bcbe1ff834fecd46d860b13064d84",
+      "subsystem": 1,
+      "parsed_sections": 12
+    }
+  },
+  "host_native_executable_mapping_rejected_before_allocation": true,
+  "qemu_installation_and_disk_boots": true,
+  "qemu_application_controls": {
+    "passed": true,
+    "build_id": "aec44f341c51879cab314acb3d569225",
+    "iso_sha256": "4049ea27c2780508fc3007c8783a7ae128b9666cb81bccddbfeb4fc09ade5b5c",
+    "fixture_sha256": "de12ff0834d628d23d0e6bda5863205c261eb6b40df6ca4b7cce5a3af05cab0b",
+    "expected_range": [
+      75,
+      25
+    ],
+    "eof_empty": true,
+    "rejected_write_only": true,
+    "rejected_short_buffer": true,
+    "rejected_overflow": true,
+    "rejected_closed_handle": true,
+    "native_compression_format": 0,
+    "short_query_preserved_output": true,
+    "overlapped_completion_signaled": true,
+    "overlapped_error_propagated": true
+  }
+}

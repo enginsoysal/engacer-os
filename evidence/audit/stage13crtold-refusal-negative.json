@@ -1,0 +1,27 @@
+{
+  "build_id": "25fdae2c633c0cf3b7a8d91d80703b2d",
+  "iso_sha256": "e08655d221cc0425d79ba393ea41ae13401fcbad416f8d4fa09cf401651a24bd",
+  "executable": "legacy-crt-fatal-refusal-negative.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "164952a68df05adeb8f7e81aa83fe67378eda5f7729e69036ba4e4a7e230d365",
+  "scope": "Guest-only import refusal of a byte-identical Windows executable",
+  "original_file_bytes": 2048,
+  "pe_mapped_bytes": 12288,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 255,
+  "native_message": "",
+  "native_output": "Mapped original image: legacy-crt-fatal-refusal-negative.exe bytes=12288 source-fnv32=1122432714\nRunning the original Windows executable in a protected process.\n\n\r\nruntime error R6008\r\n- not enough space for arguments\r\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x00000000000000ff",
+    "M8_JOB_FAILED code=0x00000000000000ff"
+  ],
+  "source_filename": "legacy-crt-fatal-refusal-negative.exe",
+  "passed": false,
+  "observed_import_refusal": false
+}

@@ -1,0 +1,63 @@
+{
+  "scope": "Extracted historical assertion and current observer functions",
+  "observer": "tests\\m14\\thread_native2.py",
+  "cases": {
+    "matching": [
+      "M142_CPU_ONLY_32_HANDOFFS_PASS",
+      "M142_PRIORITY_ORDER 0 1",
+      "M142_PRIORITY_ORDER 1 0"
+    ],
+    "missing_cpu": [
+      "M142_PRIORITY_ORDER 0 1",
+      "M142_PRIORITY_ORDER 1 0"
+    ],
+    "unchanged_priority": [
+      "M142_CPU_ONLY_32_HANDOFFS_PASS",
+      "M142_PRIORITY_ORDER 0 1",
+      "M142_PRIORITY_ORDER 0 1"
+    ],
+    "wrong_order": [
+      "M142_CPU_ONLY_32_HANDOFFS_PASS",
+      "M142_PRIORITY_ORDER 1 0",
+      "M142_PRIORITY_ORDER 0 1"
+    ],
+    "extra_order": [
+      "M142_CPU_ONLY_32_HANDOFFS_PASS",
+      "M142_PRIORITY_ORDER 0 1",
+      "M142_PRIORITY_ORDER 1 0",
+      "M142_PRIORITY_ORDER 0 1"
+    ]
+  },
+  "optimization": {
+    "0": {
+      "previous_accepts_missing_success": false,
+      "corrected_accepts": {
+        "matching": true,
+        "missing_cpu": false,
+        "unchanged_priority": false,
+        "wrong_order": false,
+        "extra_order": false
+      }
+    },
+    "1": {
+      "previous_accepts_missing_success": true,
+      "corrected_accepts": {
+        "matching": true,
+        "missing_cpu": false,
+        "unchanged_priority": false,
+        "wrong_order": false,
+        "extra_order": false
+      }
+    },
+    "2": {
+      "previous_accepts_missing_success": true,
+      "corrected_accepts": {
+        "matching": true,
+        "missing_cpu": false,
+        "unchanged_priority": false,
+        "wrong_order": false,
+        "extra_order": false
+      }
+    }
+  }
+}

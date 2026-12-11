@@ -1,3 +1,4 @@
+#include <engine/windows/guid.h>
 /* Resolve in-process classes from the current application's registry view. */
 #include "com-local1411.inc"
 static lock142 com_modules_lock1411;
@@ -46,24 +47,6 @@ static int com_private_string1411(HANDLE key,const WCHAR *name,WCHAR *out,unsign
  return 13;
 }
 
-static int com_parse_guid1411(const WCHAR *text,uint8_t guid[16]){
- static const uint8_t order[]={3,2,1,0,5,4,7,6,8,9,10,11,12,13,14,15};
- if(wlen8(text)!=38||*text++!='{')return 0;
- for(unsigned i=0;i<16;++i){
-  if((i==4||i==6||i==8||i==10)&&*text++!='-')return 0;
-  unsigned byte=0;
-  for(unsigned j=0;j<2;++j){
-   unsigned digit=lower8(*text++);
-   if(digit>='0'&&digit<='9')digit-='0';
-   else if(digit>='a'&&digit<='f')digit=digit-'a'+10;
-   else return 0;
-   byte=(byte<<4)|digit;
-  }
-  guid[order[i]]=(uint8_t)byte;
- }
- return *text=='}';
-}
-
 static int MS f_CLSIDFromProgID(const WCHAR *program_id,void *out){
  static const WCHAR prefix[]=u"Software\\Classes\\";
  static const WCHAR suffix[]=u"\\CLSID";
@@ -94,7 +77,7 @@ static int MS f_CLSIDFromProgID(const WCHAR *program_id,void *out){
   uint8_t guid[16];
   error=com_private_string1411(opened,u"",value,39);
   f_RegCloseKey(opened);
-  if(error||!com_parse_guid1411(value,guid))return invalid;
+  if(error||!win_guid_parse(value,wlen8(value),guid))return invalid;
   memcpy(out,guid,sizeof(guid));
   return 0;
  }

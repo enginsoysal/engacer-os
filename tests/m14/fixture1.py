@@ -45,12 +45,15 @@ class StoppedDisk:
     def __init__(self, path, lib):
         path = Path(path).resolve()
         base = (Path(os.environ['LOCALAPPDATA'])/'EngineOS/Tests/M6').resolve()
-        assert path.is_relative_to(base) and path.name=='owned.img' and path.is_file()
+        if not (path.is_relative_to(base) and path.name == 'owned.img' and path.is_file()):
+            raise ValueError(f'Not an owned test disk: {path}')
         self.file = path.open('r+b')
         self.file.seek(1024+4*128)
         part = self.file.read(128)
         first,last = struct.unpack_from('<QQ',part,32)
-        assert first==2369536 and first<last<path.stat().st_size//512
+        if not (first == 2369536 and first < last < path.stat().st_size // 512):
+            self.file.close()
+            raise ValueError('Unexpected owned test disk layout')
         self.offset = first*512
         self.blocks = (last-first+1)//8
         self.read_cb = types.IO(self.read)
@@ -58,7 +61,9 @@ class StoppedDisk:
         self.flush_cb = types.FLUSH(self.flush)
         self.volume = types.Volume(read=self.read_cb,write=self.write_cb,flush=self.flush_cb,blocks=self.blocks)
         self.lib = lib
-        assert lib.v6_mount(c.byref(self.volume))==0
+        if lib.v6_mount(c.byref(self.volume)) != 0:
+            self.file.close()
+            raise RuntimeError('Cannot mount the owned test disk')
 
     def read(self,ctx,block,out,n):
         if n!=4096 or block>=self.blocks:return 1
@@ -79,15 +84,18 @@ class StoppedDisk:
         return 0
 
     def mkdir(self,path):
-        assert self.lib.v6_mkdir(c.byref(self.volume),path.encode()) in (0,4),path
+        if self.lib.v6_mkdir(c.byref(self.volume),path.encode()) not in (0,4):
+            raise RuntimeError(f'Cannot create {path} on the owned test disk')
 
     def put(self,path,data):
         @types.SOURCE
         def source(ctx,offset,out,n):
             c.memmove(out,data[offset:offset+n],n)
             return 0
-        assert self.lib.v6_put(c.byref(self.volume),path.encode(),len(data),source,None)==0,path
-        assert self.lib.v6_verify(c.byref(self.volume),path.encode())==0
+        if self.lib.v6_put(c.byref(self.volume),path.encode(),len(data),source,None) != 0:
+            raise RuntimeError(f'Cannot write {path} to the owned test disk')
+        if self.lib.v6_verify(c.byref(self.volume),path.encode()) != 0:
+            raise RuntimeError(f'Cannot verify {path} on the owned test disk')
 
     def close(self):
         self.file.flush()

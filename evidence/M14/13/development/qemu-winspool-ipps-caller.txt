@@ -1,0 +1,4 @@
+Mapped original image: 7zFM.exe bytes=20480 source-fnv32=3295643799
+Running the original Windows executable in a protected process.
+
+M1413_PRINT_SUBMITTED_PASS

@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "build_id": "c31da9deed0fe3885375bf2f14bc7426",
+  "iso_sha256": "85172ab0d934decc16d83dfdabf8f938de921c7dbed456569268279255e97eb9",
+  "in_flight_transfer_disconnected": true,
+  "released_dma_pages": 7,
+  "replacement_probed": true,
+  "backing_unchanged": true
+}

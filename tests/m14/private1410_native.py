@@ -23,7 +23,8 @@ PACKAGE = "npp.8.9.9.1.Installer.x64.msi"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
-    parser.add_argument("--image-revision", choices=("stage12private",))
+    parser.add_argument("--image-revision", choices=("stage12private", "stage13x"),
+                        help="Run the same private-app isolation probe on an isolated candidate image")
     request_check = parser.add_mutually_exclusive_group()
     request_check.add_argument("--verify-request-removal", action="store_true")
     request_check.add_argument("--verify-request-resolution", action="store_true")
@@ -59,10 +60,11 @@ def main():
         from fixture1 import library
 
         meta = json.loads(ui.manifest_path12().read_text(encoding="utf-8"))
-        base = json.loads((stage / "compact/results.json").read_text(encoding="utf-8"))
+        profile = "compact-bios" if stage_name == "stage13x" else "compact"
+        base = json.loads((stage / profile / "results.json").read_text(encoding="utf-8"))
         assert base["passed"] and base["build_id"] == meta["build_id"]
         home = Path(os.environ["LOCALAPPDATA"])
-        source = home / f"EngineOS/Tests/M6/m141-{stage_name}-compact" / base["owned_fixture"] / "owned.img"
+        source = home / f"EngineOS/Tests/M6/m141-{stage_name}-{profile}" / base["owned_fixture"] / "owned.img"
         work, disk, _ = clone(ui, source, f"m14{number}-private-ab")
         package = (home / "EngacerOS/Research/M14/0" / PACKAGE).read_bytes()
         download = "/Users/Owner/Downloads/" + PACKAGE

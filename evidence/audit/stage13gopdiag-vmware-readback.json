@@ -1,0 +1,10 @@
+{
+  "source_disk_sha256": "7651180f9e27f591edb23d3382e767c82954ec9c6227eff7bcdce86031bfa11d",
+  "source_unchanged": true,
+  "installed_file": {
+    "path": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe",
+    "size": 1001472,
+    "sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931",
+    "expected_sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931"
+  }
+}

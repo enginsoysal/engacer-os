@@ -1,0 +1,26 @@
+{
+  "milestone": "2612.03",
+  "status": "implementation-host-verified-native-acceptance-open",
+  "source_commit": "f860e60699fdade198991acb270dfbe670011836",
+  "production_source_sha256": "04b7aaa46abaab80f7fc54a0c56382a2b049bb9e3f4c15c9d1dfc0784b0d1511",
+  "host_checks": {
+    "tests/m14/generation1410_host.py": {
+      "sha256": "ed7f69b7ed3a52c2e84f2e086d6634e39d93a7a1e90fdc803812bc30219f8543",
+      "status": "passed"
+    },
+    "tests/m14/device_generation1413_host.py": {
+      "sha256": "61ac5cfd8f70413536f7ca10942a6887680eceb486a533ead13049d315f799f1",
+      "status": "passed"
+    },
+    "tests/m14/registry1410_scope_host.py": {
+      "sha256": "18f59fd1518744e36894cafdf31d2865672668e1cae220382db9b75cab1e6a00",
+      "status": "passed"
+    }
+  },
+  "blocked_build": "python tools/build/m14.py --stage 13 --development stopped at build integrity gate: kernel/windows8/process.c differs from committed source bytes",
+  "limits": [
+    "No rebuilt ISO or build ID for this source change",
+    "No QEMU stale-process handle test",
+    "No install-reinstall native lifecycle acceptance"
+  ]
+}

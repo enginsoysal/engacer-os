@@ -1,0 +1,12 @@
+{
+  "build_id": "85427438fc051fc50cf4c0c2d6fc5150",
+  "iso_sha256": "f77f3c5567a9e80aa35751f90d416d3fe183bfcf82b37e7a17f11e62d63c4a9b",
+  "source_commit": "32b8bf0af7cd2d17dc2a402a88ed1c3f692a273b",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "7a099bffcd64cce0d7dd89dec173eec6fdcf80d985a8bb079b3c5b5eb42d0043",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=2216645195\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Private WDM device create, extension, list unlink and delete on installed QEMU system"
+}

@@ -1,0 +1,33 @@
+{
+  "build_id": "e56703850271355a07c3fe4c85d77798",
+  "source_commit": "0a500c70fb8d3d6c86a647d63e200e047ef6f9c5",
+  "iso_sha256": "9373b327a1baea487675644eb5fc8ed79ac9d4aeb188a26dc2343076e1ffc599",
+  "executable": "windows-crt-splitpath.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "ed3ede8acb628b7b3f574a38b5cf6200e4d4cbbb5df652ee5b3c4e7c6c2c126d",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 6656,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "A required Windows function is not available yet.",
+  "native_output": "Mapped original image: windows-crt-splitpath.exe bytes=20480 source-fnv32=3791262916\nUnsupported import: msvcrt.dll!_splitpath_s\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 A required Windows function is not available yet.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "source_filename": "windows-crt-splitpath.exe",
+  "passed": null,
+  "finished_during_observation": true,
+  "entry_dispatch_observed": false,
+  "unsupported_imports": [
+    "Unsupported import: msvcrt.dll!_splitpath_s"
+  ],
+  "observed_windows": []
+}

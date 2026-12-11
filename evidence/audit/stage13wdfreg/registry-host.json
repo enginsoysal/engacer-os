@@ -1,0 +1,9 @@
+{
+  "scope": "Production WDF registry adapter with deterministic USB and registry syscall substitutes",
+  "normal": 0,
+  "mutation_result": 4,
+  "normal_sha256": "1162920f33794fdc6bd9903b44ee45e7fe94b67673b7b2ddb35f1128b339397a",
+  "mutation_sha256": "a59ae7cfb950a80376140211cc7e6357c19101c4c9d867a1a8f62155906ab583",
+  "mutation": "Accept four bytes with the wrong registry type",
+  "source_commit": "c0f5dbc769d1cc9e7ae381417b4589ecabf0a853"
+}

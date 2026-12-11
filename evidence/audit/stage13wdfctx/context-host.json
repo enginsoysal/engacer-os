@@ -1,0 +1,9 @@
+{
+  "scope": "Production typed WDF contexts with allocation, release, owner and memory validation adapters",
+  "normal": 0,
+  "mutation_result": 10,
+  "normal_sha256": "c7c3347e63fabd665d1b592bda3db159ceb0fd594e9c427b1d1e6943da3a5a7c",
+  "mutation_sha256": "084eb9afc3063885c036d1f30f89a7f2e92f42ecb77d3140b40f5849708b8f11",
+  "mutation": "Skip freeing context backing storage after cleanup and destroy",
+  "source_commit": "26007d5d83e284fc030ac1ecfe1cb7a058b09e82"
+}

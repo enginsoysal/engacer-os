@@ -1,0 +1,27 @@
+{
+  "build_id": "8adc28337155c8e28391825caeca4afb",
+  "source_commit": "848a2cedd9d676cc2f4c204bd432abb3d9245c6c",
+  "iso_sha256": "3340683e52e09cb351b8da4de9b7a5a2ec4d893f03a1123134ff7bae111d891c",
+  "executable": "windows-crt-splitpath.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "ed3ede8acb628b7b3f574a38b5cf6200e4d4cbbb5df652ee5b3c4e7c6c2c126d",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 6656,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": 0,
+  "windows_output": "M14_CRT_STRINGS 2aed3678\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-crt-splitpath.exe bytes=20480 source-fnv32=3791262916\nRunning the original Windows executable in a protected process.\n\nM14_CRT_STRINGS 2aed3678\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

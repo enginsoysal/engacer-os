@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "source_commit": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+  "usb_img_sha256": "da9fd6a0562fbe9cefd232070f6f8d642c5bc3c112c28b6cbf1ad8ae5f441f77",
+  "profiles": {
+    "uefi_raw_xhci_usb": {
+      "result": {
+        "passed": true,
+        "baseline": false,
+        "stage": "M14.13",
+        "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+        "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+        "physical": [
+          1280,
+          800
+        ],
+        "configured_guest_mib": 128,
+        "owned_fixture": "7176690653c44427a372a12586298f40",
+        "checks": [
+          "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+          "Two independent installer-media-free startups use ordinary firmware discovery"
+        ],
+        "media": "usb",
+        "usb_sha256": "da9fd6a0562fbe9cefd232070f6f8d642c5bc3c112c28b6cbf1ad8ae5f441f77",
+        "raw_installer_attached_over_xhci": true,
+        "scale_units": 2,
+        "resources": {
+          "managed_stats": [
+            1054,
+            1054,
+            17638,
+            5
+          ],
+          "framebuffer_bytes": 4096000,
+          "retained_task_delta_pages": 0
+        },
+        "idle_observations": [
+          {
+            "before": 27,
+            "after": 27,
+            "halted": 2
+          },
+          {
+            "before": 27,
+            "after": 27,
+            "halted": 2
+          },
+          {
+            "before": 27,
+            "after": 27,
+            "halted": 2
+          }
+        ]
+      },
+      "logs_sha256": {
+        "install.log": "a5b83e49bad89f41b384b7b6629fcf53a8c93a97f3595a7b5552add7002a250a",
+        "disk-only-1.log": "fe13f70ca45cd26cb7ef8ae116e1e8568ce1695d48d78078d40407a5e1946e11",
+        "disk-only-2.log": "89503f44fdaba52abe66cad139fb1a9f1d95753d77e7b8e8b882ab7bc96a1298"
+      }
+    },
+    "legacy_bios_iso": {
+      "result": {
+        "passed": true,
+        "baseline": false,
+        "stage": "M14.13",
+        "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+        "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+        "physical": [
+          1280,
+          800
+        ],
+        "configured_guest_mib": 128,
+        "owned_fixture": "074750762f6a4922aa5ec4a90cc05ed2",
+        "checks": [
+          "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+          "Two independent installer-media-free startups use ordinary firmware discovery"
+        ],
+        "firmware": "bios",
+        "scale_units": 2,
+        "resources": {
+          "managed_stats": [
+            815,
+            815,
+            31488,
+            5
+          ],
+          "framebuffer_bytes": 3145728,
+          "retained_task_delta_pages": 0
+        },
+        "idle_observations": [
+          {
+            "before": 29,
+            "after": 29,
+            "halted": 2
+          },
+          {
+            "before": 29,
+            "after": 29,
+            "halted": 2
+          },
+          {
+            "before": 29,
+            "after": 29,
+            "halted": 2
+          }
+        ]
+      },
+      "logs_sha256": {
+        "install.log": "7881354d22cc04e204694ac224095ccd7044e49261700d0132bb0af7f62637ad",
+        "disk-only-1.log": "1dbb7d51fe6a837866b0ba32ca5b01cb9db0790bfad9f3ae1d75d1c6545b6578",
+        "disk-only-2.log": "05671640de2d6cdd33e3299ed8bb333ed9e727739f1de693909ecaa501a546f5"
+      }
+    }
+  },
+  "observer_sha256": "627dc9101b851d92226a6108722c0119ca2495a14e5f1b42bc1ad0ae50318008",
+  "physical_hardware_tested": false
+}

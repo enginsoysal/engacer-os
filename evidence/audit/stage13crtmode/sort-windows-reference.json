@@ -1,0 +1,10 @@
+{
+  "seed": 1413267,
+  "rows": 137,
+  "executable": "sort.exe",
+  "executable_sha256": "c887e1dab6255d334254817c5b2f51c4aed2d67816c7e55d69c7759acb951c9e",
+  "input_sha256": "0d195e0dbbb3c349be0a5d132bdda001b1a7f33c44df35d57bd3265267ed75cf",
+  "expected_stdout_sha256": "a4b895e04e0ba563e5fba6bf3fcf63a9099b943456a0b08b3931036ac607b58c",
+  "actual_stdout_sha256": "a4b895e04e0ba563e5fba6bf3fcf63a9099b943456a0b08b3931036ac607b58c",
+  "exit_code": 0
+}

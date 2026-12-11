@@ -1,0 +1,78 @@
+{
+  "passed": false,
+  "build_id": "1c501029be84716e8122999f63c627e7",
+  "iso_sha256": "3baf6d846077f7b24936d6c1f2b0ca8719c4e37561b680217d20ab595a4cb6e0",
+  "trace": [
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_FAULT vector=0x000000000000000d",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000008",
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_FAULT vector=0x000000000000000e",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_FAULT vector=0x000000000000000e",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+    "M7_APP_ISOLATION_PASS"
+  ],
+  "observed": [
+    [
+      "fault",
+      13
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "contained",
+      8
+    ],
+    [
+      "fault",
+      14
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "fault",
+      14
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "diagnostic",
+      "M7_APP_ISOLATION_PASS"
+    ]
+  ],
+  "expected": [
+    [
+      "fault",
+      13
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "diagnostic",
+      "M7_APP_ISOLATION_FAILED"
+    ]
+  ],
+  "mutation": {
+    "original_sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473",
+    "mutated_sha256": "9a6e9167d3889a022c11b786bc98bc84787bd4c6fe9ca4a8de60f309e7dbeb79",
+    "expected_exception_vector": 13
+  }
+}

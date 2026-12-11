@@ -1,0 +1,12 @@
+{
+  "build_id": "28900fe7740270e4f7febdf672acf141",
+  "iso_sha256": "fc354fc266dfa3a16080895a7073475ce02bc1655adc6531099d3b7f4bab8d20",
+  "source_commit": "b662749bb69b79148f86aba9fb4f60de05fc29f4",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "70ca9f901b1ab3f578801e5dd930fa386bc09af2cd1ff1c52688da3044c51e1e",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=2246566864\nWDM-EX-RENDER 00BD\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM narrow formatter verifies exact bytes, truncation, zero count, and unchanged boundary"
+}

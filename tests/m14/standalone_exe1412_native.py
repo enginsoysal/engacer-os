@@ -185,7 +185,7 @@ def main():
             pointer.desktop(54011, True)
         choose_row(guest, pointer, payload)
         output = task(guest, pointer, 54011)
-        assert "Mapped original image: 7z.exe" in output and "7-Zip" in output, output
+        assert any(marker + 'image: 7z.exe' in output for marker in ('Mapped PE ', 'Mapped original ')) and "7-Zip" in output, output
 
     if args.remove:
         with start("standalone-remove") as guest:

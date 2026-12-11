@@ -23,5 +23,5 @@ unsigned app7_document12(unsigned slot,const char*path,app7_view*view,unsigned a
     unsigned at=0;while(at<256&&e->path[at]&&e->path[at]==path[at])++at;
     if(at==256||e->path[at]||path[at]||e->kind!=1||e->first!=first||e->size!=total||e->crc!=expected||~sum!=expected)return V6_INVALID;
     if(!apply)return V6_OK;
-    return request7(slot,APP7_LOAD,0,0,(unsigned)total,view,1)?APP12_DOCUMENT_STOPPED:V6_OK;
+    return request7(slot,APP7_LOAD,0,0,(unsigned)total,view,1,0)?APP12_DOCUMENT_STOPPED:V6_OK;
 }

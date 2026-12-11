@@ -12,6 +12,8 @@ def public(data):
                 for variant in (spelling,json.dumps(spelling)[1:-1]):data=data.replace(variant.encode(),label.encode())
     return data
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     assert not (OUT/'publication-results.json').exists()
     meta=load(ROOT/'dist/m12stage9-build-manifest.json');starter=load(ROOT/'dist/m12stage9-starter-manifest.json')
     groups=['start-native','start-profiles','bios','vmware-results','motion','search-host','pack-host','recovery']

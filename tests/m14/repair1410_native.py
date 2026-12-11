@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Run this scenario without Python optimization to preserve fixture operations and acceptance checks.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
     parser.add_argument("--fixture-report", type=Path, help="Qualified A/B fixture report from this build")

@@ -30,6 +30,8 @@ def disk_counters(guest):
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Run this scenario without Python optimization to preserve fixture operations and acceptance checks.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, choices=(10, 12), default=10)
     parser.add_argument("--image-revision", choices=("stage12final", "stage12metrics", "stage12private"))

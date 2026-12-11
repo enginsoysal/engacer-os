@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "stage": "M14.13",
+  "build_id": "e9780c51c721fe4e834bb3d2e56336ae",
+  "iso_sha256": "231ed8331ad3ea6be95fd48bca8d44777c73230d5aa33f5fb19617a1a43550bc",
+  "starter_sha256": "7497c5ff6fd9343ffe8b21289ac7ab4e470aad183217a1270b1333b1131158e3",
+  "checks": [
+    "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+    "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+    "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input",
+    "Two independent boots retain the same disk, VMware configuration and firmware variables with only the ISO disconnected; no forced boot order"
+  ],
+  "observation_port_policy": {
+    "outbound_start": 49152,
+    "outbound_count": 16384,
+    "listener_outside_outbound_range": true,
+    "loopback_only": true
+  },
+  "visible_preview_wake_observations": [
+    {
+      "phase": "preview",
+      "black_fraction": 0.9929211934407552
+    },
+    {
+      "phase": "wake",
+      "body_restored": true,
+      "unchanged_settings_fraction": 0.9874692874692874
+    }
+  ],
+  "original_window": {
+    "passed": true,
+    "scope": "Original supported MSI installation and original file-manager window launch/move/normal close in exact enabled-device VMware starter; not complete GUI app tasks",
+    "expected_original_sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931",
+    "original_identity_basis": "Pinned MSI and independent stopped VMware disk readback",
+    "input": "Authenticated loopback RFB of this new owned headless guest",
+    "pixel_observations": {
+      "before_launch_match": 0.0004904761904761905,
+      "translated_match": 0.9997285714285714,
+      "stationary_match": 0.7385809523809523,
+      "after_close_match": 0.00031428571428571427
+    },
+    "close_match_samples": [
+      0.9997285714285714,
+      0.00031428571428571427
+    ],
+    "installed_file": {
+      "path": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe",
+      "size": 1001472,
+      "sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931",
+      "expected_sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931"
+    }
+  },
+  "inventory_cleanup_observations": [
+    {
+      "count": 0,
+      "owned_test_still_listed": false,
+      "matches_before": true
+    }
+  ],
+  "before_inventory_sha256": [],
+  "after_inventory_sha256": [],
+  "existing_vm_inventory_unchanged": true
+}

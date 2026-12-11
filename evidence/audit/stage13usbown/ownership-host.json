@@ -1,0 +1,13 @@
+{
+  "source_commit": "25b0d7bf6f5f7f96bfaaa3454117b22358d2ff0a",
+  "fixture_sha256": "3378c39875ad073798cd950e93cff72120e7db7c4092ef68321ef24113483308",
+  "scope": "Production session handlers with controlled process, install admission and USB attachment",
+  "checks": [
+    "invalid output pointer or ABI size rejected",
+    "foreign process token rejected",
+    "live owner excludes second process",
+    "owner with revoked install generation loses exclusivity",
+    "detach invalidates query",
+    "old device token and old session rejected after reattach"
+  ]
+}

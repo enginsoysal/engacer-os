@@ -1,0 +1,45 @@
+{
+  "build_id": "71b73c66cad5cf7dfe7e5be8cd9584be",
+  "iso_sha256": "fcbf1e1dc97f0bf1cbeb09cc3b338dbcab69ac196672e8ff180f5019641be2be",
+  "dataset_seed": 1962276700,
+  "archive_sha3_256": "e171f3993a992edf076746926dd52b5e2ebfabaee38818e74987e1d8112ab987",
+  "original_sha256": "8e85cba911afcff723542468a27a2abba1f65b1616159085a05ffe8a74d37b84",
+  "scope": "Original x64 sqldiff with independent database inputs",
+  "original_file_bytes": 3471872,
+  "pe_mapped_bytes": 3506176,
+  "windows_exit": 0,
+  "windows_output": "DELETE FROM sample WHERE id=1;\nUPDATE sample SET value='8fc90a4af299ed91' WHERE id=2;\nDELETE FROM sample WHERE id=6;\nDELETE FROM sample WHERE id=7;\nUPDATE sample SET value='b4692a7713ee3a85' WHERE id=17;\nDELETE FROM sample WHERE id=19;\nUPDATE sample SET value='ec33a230fbf3b8e6' WHERE id=22;\nUPDATE sample SET value='dc03783bb449448b' WHERE id=23;\nUPDATE sample SET value='722eef559cf9730d' WHERE id=25;\nUPDATE sample SET value='0e22560fd845e3b4' WHERE id=28;\nUPDATE sample SET value='18969253a5255bb8' WHERE id=30;\nDELETE FROM sample WHERE id=32;\nUPDATE sample SET value='d8b3c4ea9140e65b' WHERE id=34;\nDELETE FROM sample WHERE id=38;\nDELETE FROM sample WHERE id=47;\nUPDATE sample SET value='710f287649bab2ef' WHERE id=56;\nINSERT INTO sample(id,value) VALUES(65,'');\nINSERT INTO sample(id,value) VALUES(66,'''');\nINSERT INTO sample(id,value) VALUES(67,'O''Brien');\nINSERT INTO sample(id,value) VALUES(68,',;--');\nINSERT INTO sample(id,value) VALUES(69,' a ');\nINSERT INTO sample(id,value) VALUES(70,'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');\nINSERT INTO sample(id,value) VALUES(71,'\"quoted\"');\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: sqldiff-launcher.exe bytes=20480 source-fnv32=1387809127\nRunning the original Windows executable in a protected process.\n\nMapped original image: sqldiff.exe bytes=3506176 source-fnv32=46296804\nRunning the original Windows executable in a protected process.\n\nDELETE FROM sample WHERE id=1;\r\nUPDATE sample SET value='8fc90a4af299ed91' WHERE id=2;\r\nDELETE FROM sample WHERE id=6;\r\nDELETE FROM sample WHERE id=7;\r\nUPDATE sample SET value='b4692a7713ee3a85' WHERE id=17;\r\nDELETE FROM sample WHERE id=19;\r\nUPDATE sample SET value='ec33a230fbf3b8e6' WHERE id=22;\r\nUPDATE sample SET value='dc03783bb449448b' WHERE id=23;\r\nUPDATE sample SET value='722eef559cf9730d' WHERE id=25;\r\nUPDATE sample SET value='0e22560fd845e3b4' WHERE id=28;\r\nUPDATE sample SET value='18969253a5255bb8' WHERE id=30;\r\nDELETE FROM sample WHERE id=32;\r\nUPDATE sample SET value='d8b3c4ea9140e65b' WHERE id=34;\r\nDELETE FROM sample WHERE id=38;\r\nDELETE FROM sample WHERE id=47;\r\nUPDATE sample SET value='710f287649bab2ef' WHERE id=56;\r\nINSERT INTO sample(id,value) VALUES(65,'');\r\nINSERT INTO sample(id,value) VALUES(66,'''');\r\nINSERT INTO sample(id,value) VALUES(67,'O''Brien');\r\nINSERT INTO sample(id,value) VALUES(68,',;--');\r\nINSERT INTO sample(id,value) VALUES(69,' a ');\r\nINSERT INTO sample(id,value) VALUES(70,'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');\r\nINSERT INTO sample(id,value) VALUES(71,'\"quoted\"');\r\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "capture_pipe": true,
+  "matches_windows_sql": true,
+  "fixture_hashes": {
+    "before.db": "90579a56c972401a399d7e2364c5e7e0b581ef52a621f8a92b9da93935ec9a54",
+    "after.db": "cf3a651ad9b764a85b2ab927a61e58d880b6d15062401f30d7216ecfb732a48b",
+    "sqldiff-launcher.exe": "2e33baaf33f82bc5a7c453338f335c0cc7d19d5bc325c7cd3c46ab27326b0fc3"
+  },
+  "sql_lines": 23,
+  "verified_replay": true,
+  "passed": true,
+  "oracle_negative": {
+    "removed_statement": "INSERT INTO sample(id,value) VALUES(67,'O''Brien');",
+    "missing_target_ids": [
+      67
+    ]
+  },
+  "verified_target_rows": 64,
+  "bad_vendor_hash_refused_and_stale_report_cleared": true,
+  "observer_sha256": "dd004bc97597c06d43261c4c68b4bad23ca99abe90c71be3cd581101383ac254"
+}

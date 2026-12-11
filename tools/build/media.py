@@ -74,8 +74,40 @@ def gpt(volume,label='Engine OS M1',first=2048,bios=None,bios_limit=0x200000):
     image[(total-33)*512:(total-1)*512]=entries;image[(total-1)*512:]=header(total-1,1,total-33)
     image[first*512:first*512+len(volume)]=volume;return image
 
-def package(output,efi,kernel,init,milestone='M1'):
+def write_boot_iso(iso, target):
+    # These boot images use a single ISO 9660 descriptor and a flat directory.
+    from pycdlib.dates import DirectoryRecordDate, VolumeDescriptorDate
+
+    volume_timestamp = b'2000010100000000\x00'
+    volume_date = VolumeDescriptorDate()
+    volume_date.parse(volume_timestamp)
+    iso.pvd.volume_creation_date = volume_date
+    iso.pvd.volume_effective_date = volume_date
+
+    directory_date = DirectoryRecordDate()
+    directory_date.parse(bytes((100, 1, 1, 0, 0, 0, 0)))
+    root = iso.pvd.root_dir_record
+    root.date = directory_date
+    for entry in root.children:
+        entry.date = directory_date
+
+    iso.write(str(target))
+    iso.close()
+    # PyCdlib serializes the modification time from the wall clock.
+    with target.open('r+b') as image:
+        image.seek(16 * 2048)
+        if image.read(7) != b'\x01CD001\x01':
+            raise RuntimeError('Expected the primary ISO descriptor at sector 16')
+        image.seek(16 * 2048 + 830)
+        image.write(volume_timestamp)
+
+
+def validate_media_milestone(milestone):
     if milestone not in ('M1','M2','M3','M4','M45','M5','M6','M7','M8','M9') and not re.fullmatch(r'M(?:[6789][A-Z0-9]{1,16}|1[01234][A-Z0-9]{0,15})',milestone):raise ValueError('milestone')
+
+
+def package(output,efi,kernel,init,milestone='M1'):
+    validate_media_milestone(milestone)
     stem='EngacerOS' if milestone.startswith(('M10','M11','M12','M13','M14')) else 'EngineOS'
     output.mkdir(parents=True,exist_ok=True)
     fat=fat32([(4,b'BOOTX64 EFI',efi),(2,b'KERNEL  ELF',kernel),(2,b'INIT    BIN',init)],maximum=12*1024*1024 if milestone.startswith(('M8','M9','M10','M11','M12','M13','M14')) else 4*1024*1024)
@@ -83,4 +115,4 @@ def package(output,efi,kernel,init,milestone='M1'):
     iso=pycdlib.PyCdlib();iso.new(interchange_level=3,vol_ident=('ENGACER_OS_' if milestone.startswith(('M10','M11','M12','M13','M14')) else 'ENGINE_OS_')+milestone)
     iso.add_file(str(output/'efi-fat.img'),iso_path='/EFI.IMG;1')
     iso.add_eltorito('/EFI.IMG;1',platform_id=0xef,efi=True,boot_load_size=1)
-    iso.write(str(output/f'{stem}-{milestone}.iso'));iso.close()
+    write_boot_iso(iso, output/f'{stem}-{milestone}.iso')

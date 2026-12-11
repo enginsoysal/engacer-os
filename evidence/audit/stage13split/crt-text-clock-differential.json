@@ -1,0 +1,8 @@
+{
+  "seed": 1413250,
+  "c_classification_cases": 1542,
+  "string_cases": 1800,
+  "splitpath_codepage_cases": 1400,
+  "clock_boundary_cases": 5,
+  "scope": "Compiled production entry points; text cases compared to Windows msvcrt, clock uses controlled timer inputs. Paths are valid in the tested encoding."
+}

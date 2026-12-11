@@ -1,0 +1,27 @@
+{
+  "build_id": "d53f36f40f4bcd77c752b65a000d061d",
+  "source_commit": "05390a873b9c9603336d5be78468f0843facc7b2",
+  "iso_sha256": "89c3732d03ccf71437a2f7519b8b507b1d16cae3c74954ce8b2a9052d78f1a86",
+  "executable": "windows-d3d9-caps.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "398bac9866fbe91ea343ab001573ba3b7467554d9fab6b12149d0819d3d057f7",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 4096,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_D3D9_PIXELS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-caps.exe bytes=16384 source-fnv32=2621360467\nRunning the original Windows executable in a protected process.\n\nM14_D3D9_PIXELS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

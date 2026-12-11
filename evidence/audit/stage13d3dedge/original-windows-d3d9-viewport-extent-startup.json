@@ -1,0 +1,27 @@
+{
+  "build_id": "ad149916fa38219d492dfd82fc45340d",
+  "source_commit": "ad1e6f96fc4f2052f2ecad4f6b0f698e58133be4",
+  "iso_sha256": "03d6b21b36bec0eb3c8472261666f6dfa7cb36f993dd1370ea89de252457f1ce",
+  "executable": "windows-d3d9-viewport-extent.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "b66787d1a89808cb8d8e95578bd641836c5c52e1b41ca80d1030bb24115a3723",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 5632,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_D3D9_PIXELS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-viewport-extent.exe bytes=16384 source-fnv32=1787305128\nRunning the original Windows executable in a protected process.\n\nM14_D3D9_PIXELS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

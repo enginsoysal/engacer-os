@@ -1,0 +1,19 @@
+{
+  "observer_commit": "3ab83bce",
+  "optimize": 2,
+  "seed": 1487319245,
+  "expected_frames": 28800,
+  "old_false_greens": [
+    "half_amplitude",
+    "one_sample_changed"
+  ],
+  "current_cases": {
+    "exact": true,
+    "frame_aligned_with_silence": true,
+    "half_amplitude": false,
+    "one_sample_changed": false,
+    "inverted": false,
+    "one_frame_short": false,
+    "unaligned_exact_bytes": false
+  }
+}

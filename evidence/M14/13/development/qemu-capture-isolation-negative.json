@@ -1,0 +1,8 @@
+{
+  "build_id": "1136fef1d661df7675f0e62a829476e8",
+  "image_revision": "stage13input",
+  "fixture_sha256": "3e12017b94e4724aed68d82cee61d0503c98b54feadd87282cea75810a3609c0",
+  "expected_probe_exit": 1,
+  "observed_probe_exit": 1,
+  "caller_output": "M146_CHORD_FAIL child released another process capture"
+}

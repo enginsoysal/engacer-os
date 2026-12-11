@@ -1,0 +1,26 @@
+{
+  "build_id": "f9000ad8c571a0daee68901447fc1d1d",
+  "iso_sha256": "6918d4e584787bab599dfce4fe5fc2ff139dca34c26f94ea817a6e6d8a6c2d91",
+  "executable": "crt-numbers-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "7305622e25ceeabc921e676c209fee8452d9c265fba569d6bb80c43bcc2e52c0",
+  "scope": "Ordinary product picker, original x64 executable with no arguments",
+  "original_file_bytes": 4096,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": 0,
+  "windows_output": "M14_CRT_NUMBERS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: crt-numbers-probe.exe bytes=20480 source-fnv32=3098131959\nRunning the original Windows executable in a protected process.\n\nM14_CRT_NUMBERS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "matched_missing_arguments": true,
+  "passed": true
+}

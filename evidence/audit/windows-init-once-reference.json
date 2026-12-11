@@ -1,0 +1,6 @@
+{
+  "executable_sha256": "426d161e44c7bbb86c7c78e39dbc9bbfaa492240ba4674d80af4e16e5e4d1929",
+  "windows_exit": 0,
+  "windows_output": "M14_INIT_ONCE_PASS",
+  "scope": "Synchronous blocking and failed-init retry, async publication, callback failure and retry"
+}

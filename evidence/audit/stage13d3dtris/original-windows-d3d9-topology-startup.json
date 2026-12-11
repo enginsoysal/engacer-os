@@ -1,0 +1,27 @@
+{
+  "build_id": "391c56a9d6992db8cab8e9d0f0250aab",
+  "source_commit": "d4a674c08a944de702dc29fc8b0b830afd66c25a",
+  "iso_sha256": "9aae2b48564cde2681eeb0990f17d20b7949bb9a3f3604c9d6deae6ae8b29737",
+  "executable": "windows-d3d9-topology.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "2dec3e6818f82bc0e524cda4cd862547a28166c5adc3dbcd2856fc8aa7fc886c",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 5632,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_D3D9_PIXELS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-topology.exe bytes=16384 source-fnv32=1580828144\nRunning the original Windows executable in a protected process.\n\nM14_D3D9_PIXELS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

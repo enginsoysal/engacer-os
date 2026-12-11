@@ -1,0 +1,437 @@
+{
+  "round": 86,
+  "scope": "Static matching against current driver resolver; no driver execution",
+  "resolver": "user\\windows8\\loader141.inc",
+  "resolver_exports": [
+    "IoAcquireCancelSpinLock",
+    "IoAcquireRemoveLockEx",
+    "IoAllocateWorkItem",
+    "IoFreeWorkItem",
+    "IoInitializeRemoveLockEx",
+    "IoQueueWorkItem",
+    "IoReleaseCancelSpinLock",
+    "IoReleaseRemoveLockAndWaitEx",
+    "IoReleaseRemoveLockEx",
+    "IofCompleteRequest",
+    "MmGetSystemRoutineAddress",
+    "RtlCopyUnicodeString",
+    "RtlInitUnicodeString"
+  ],
+  "references": {
+    "usbaudio2.sys": {
+      "sha256": "25a4218f0042937b21f229590821a5ac04b7ebc2ff8449879bc70a03be3f8255",
+      "modules": {
+        "ntoskrnl.exe": {
+          "matched": [
+            "IoInitializeRemoveLockEx",
+            "RtlInitUnicodeString",
+            "MmGetSystemRoutineAddress",
+            "IoReleaseRemoveLockAndWaitEx",
+            "IoReleaseRemoveLockEx",
+            "IoAcquireRemoveLockEx",
+            "RtlCopyUnicodeString"
+          ],
+          "unresolved": [
+            "IoSetDeviceInterfacePropertyData",
+            "_purecall",
+            "RtlRegisterFeatureUsageProvider",
+            "RtlRegisterFeatureConfigurationChangeNotification",
+            "RtlQueryFeatureConfiguration",
+            "RtlArmFeatureUsageProviderFlushNotification",
+            "ObfDereferenceObject",
+            "RtlQueryFeatureConfigurationChangeStamp",
+            "RtlUnregisterFeatureConfigurationChangeNotification",
+            "RtlRecordFeatureUsage",
+            "IoWMIRegistrationControl",
+            "IoGetAttachedDeviceReference",
+            "RtlNotifyFeatureUsage",
+            "KeSetEvent",
+            "_vsnwprintf",
+            "RtlFreeUnicodeString",
+            "IoCancelIrp",
+            "IoRegisterDeviceInterface",
+            "KeAcquireSpinLockRaiseToDpc",
+            "PoRequestPowerIrp",
+            "ExFreePoolWithTag",
+            "ExAllocatePool2",
+            "KeReleaseSpinLock",
+            "KeInitializeSpinLock",
+            "RtlUnregisterFeatureUsageProvider",
+            "IoFreeMdl",
+            "DbgPrintEx",
+            "RtlNumberOfSetBitsUlongPtr",
+            "KeInsertQueueDpc",
+            "KeInitializeDpc",
+            "KeInitializeMutex",
+            "KeReleaseMutex",
+            "KeClearEvent",
+            "KeInitializeEvent",
+            "KeWaitForSingleObject",
+            "IoOpenDeviceInterfaceRegistryKey",
+            "ZwCreateKey",
+            "IoOpenDeviceRegistryKey",
+            "ZwQueryValueKey",
+            "ZwClose",
+            "ZwSetValueKey",
+            "ZwOpenKey",
+            "IoWriteErrorLogEntry",
+            "IoAllocateErrorLogEntry",
+            "MmBuildMdlForNonPagedPool",
+            "IoAllocateMdl"
+          ]
+        },
+        "hal.dll": {
+          "matched": [],
+          "unresolved": [
+            "KeQueryPerformanceCounter"
+          ]
+        },
+        "wpprecorder.sys": {
+          "matched": [],
+          "unresolved": [
+            "WppAutoLogStart",
+            "imp_WppRecorderReplay",
+            "WppAutoLogTrace",
+            "WppAutoLogStop"
+          ]
+        },
+        "portcls.sys": {
+          "matched": [],
+          "unresolved": [
+            "PcAddAdapterDevice",
+            "PcInitializeAdapterDriver",
+            "PcRegisterSubdevice",
+            "PcRegisterAdapterPowerManagement",
+            "PcDispatchIrp",
+            "PcNewPort",
+            "PcRegisterPhysicalConnection"
+          ]
+        },
+        "wdfldr.sys": {
+          "matched": [],
+          "unresolved": [
+            "WdfVersionUnbindClass",
+            "WdfVersionBindClass",
+            "WdfVersionBind",
+            "WdfLdrQueryInterface",
+            "WdfVersionUnbind"
+          ]
+        }
+      }
+    },
+    "winusb.sys": {
+      "sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+      "modules": {
+        "ntoskrnl.exe": {
+          "matched": [
+            "RtlInitUnicodeString",
+            "MmGetSystemRoutineAddress",
+            "RtlCopyUnicodeString"
+          ],
+          "unresolved": [
+            "ExReleaseFastMutexUnsafe",
+            "KeLeaveCriticalRegion",
+            "ObfDereferenceObject",
+            "IoGetLowerDeviceObject",
+            "IoGetDevicePropertyData",
+            "ExAllocatePool2",
+            "ExFreePoolWithTag",
+            "IoSetDeviceInterfacePropertyData",
+            "_wcsnicmp",
+            "IoGetAttachedDeviceReference",
+            "RtlCompareMemory",
+            "KeAcquireSpinLockRaiseToDpc",
+            "RtlUnregisterFeatureUsageProvider",
+            "KeSetEvent",
+            "KeInitializeEvent",
+            "RtlNotifyFeatureUsage",
+            "RtlRandomEx",
+            "IoBuildPartialMdl",
+            "ExInterlockedInsertHeadList",
+            "IoAllocateMdl",
+            "ExInterlockedInsertTailList",
+            "IoFreeMdl",
+            "ExInterlockedRemoveHeadList",
+            "RtlQueryFeatureConfigurationChangeStamp",
+            "KeInitializeSpinLock",
+            "KeEnterCriticalRegion",
+            "RtlArmFeatureUsageProviderFlushNotification",
+            "ExAcquireFastMutexUnsafe",
+            "IoWMIRegistrationControl",
+            "RtlRecordFeatureUsage",
+            "RtlUnregisterFeatureConfigurationChangeNotification",
+            "KeWaitForSingleObject",
+            "RtlGetVersion",
+            "PoDirectedDripsSetDeviceFlags",
+            "DbgPrintEx",
+            "RtlQueryFeatureConfiguration",
+            "RtlGUIDFromString",
+            "RtlRegisterFeatureConfigurationChangeNotification",
+            "KeReleaseSpinLock",
+            "RtlRegisterFeatureUsageProvider"
+          ]
+        },
+        "hal.dll": {
+          "matched": [],
+          "unresolved": [
+            "KeQueryPerformanceCounter"
+          ]
+        },
+        "usbd.sys": {
+          "matched": [],
+          "unresolved": [
+            "USBD_ParseDescriptors",
+            "USBD_ParseConfigurationDescriptorEx"
+          ]
+        },
+        "wpprecorder.sys": {
+          "matched": [],
+          "unresolved": [
+            "imp_WppRecorderConfigure",
+            "WppAutoLogTrace",
+            "imp_WppRecorderReplay",
+            "WppAutoLogStart",
+            "WppAutoLogStop"
+          ]
+        },
+        "wdfldr.sys": {
+          "matched": [],
+          "unresolved": [
+            "WdfLdrQueryInterface",
+            "WdfVersionBind",
+            "WdfVersionUnbindClass",
+            "WdfVersionUnbind",
+            "WdfVersionBindClass"
+          ]
+        }
+      }
+    },
+    "hidclass.sys": {
+      "sha256": "550a5ff35559ea9805feca5f5c739a61a82fa1dea62d5ae2758b222fc10a3a4a",
+      "modules": {
+        "ntoskrnl.exe": {
+          "matched": [
+            "RtlCopyUnicodeString",
+            "MmGetSystemRoutineAddress",
+            "IoReleaseCancelSpinLock",
+            "IoInitializeRemoveLockEx",
+            "IoReleaseRemoveLockAndWaitEx",
+            "IofCompleteRequest",
+            "IoQueueWorkItem",
+            "IoFreeWorkItem",
+            "RtlInitUnicodeString",
+            "IoReleaseRemoveLockEx",
+            "IoAllocateWorkItem",
+            "IoAcquireRemoveLockEx"
+          ],
+          "unresolved": [
+            "RtlRegisterFeatureUsageProvider",
+            "RtlRegisterFeatureConfigurationChangeNotification",
+            "RtlQueryFeatureConfiguration",
+            "ExReleaseFastMutex",
+            "RtlArmFeatureUsageProviderFlushNotification",
+            "KeInitializeSpinLock",
+            "RtlQueryFeatureConfigurationChangeStamp",
+            "EtwWriteTransfer",
+            "RtlUnregisterFeatureUsageProvider",
+            "IoAllocateDriverObjectExtension",
+            "RtlUnregisterFeatureConfigurationChangeNotification",
+            "EtwUnregister",
+            "RtlRecordFeatureUsage",
+            "ExAcquireFastMutex",
+            "EtwRegister",
+            "IoWMIRegistrationControl",
+            "KeInitializeEvent",
+            "IoInvalidateDeviceRelations",
+            "ZwQueryValueKey",
+            "ZwOpenKey",
+            "MmBadPointer",
+            "KeSetEvent",
+            "__C_specific_handler",
+            "IoGetRequestorSessionId",
+            "KeBugCheckEx",
+            "IoGetInitiatorProcess",
+            "ProbeForWrite",
+            "PsGetCurrentProcessId",
+            "SeQuerySessionIdToken",
+            "KeClearEvent",
+            "PsGetProcessImageFileName",
+            "ObfReferenceObject",
+            "IoGetDeviceProperty",
+            "MmMapLockedPagesSpecifyCache",
+            "PsGetCurrentThreadId",
+            "IoGetRequestorProcess",
+            "KeWaitForSingleObject",
+            "KeSetTimer",
+            "KeInitializeDpc",
+            "RtlGetActiveConsoleId",
+            "IoFreeIrp",
+            "KeInitializeTimer",
+            "KeCancelTimer",
+            "IoAllocateIrp",
+            "KeResetEvent",
+            "_vsnwprintf",
+            "ZwSetValueKey",
+            "RtlFreeUnicodeString",
+            "KseQueryDeviceFlags",
+            "IoDeleteDevice",
+            "IoSetDevicePropertyData",
+            "IoGetDevicePropertyData",
+            "EtwActivityIdControl",
+            "KdRefreshDebuggerNotPresent",
+            "IoIncrementKeepAliveCount",
+            "RtlFindMessage",
+            "EtwWrite",
+            "IoDecrementKeepAliveCount",
+            "IoCreateDevice",
+            "KeReleaseGuardedMutex",
+            "IofCallDriver",
+            "KeAcquireGuardedMutex",
+            "SeSinglePrivilegeCheck",
+            "DbgPrint",
+            "wcsncmp",
+            "RtlNotifyFeatureUsage",
+            "IoRegisterDeviceInterface",
+            "IoSetDeviceInterfaceState",
+            "IoDetachDevice",
+            "KeInitializeGuardedMutex",
+            "_vsnprintf",
+            "IoAttachDeviceToDeviceStack",
+            "PoUnregisterPowerSettingCallback",
+            "ExUnsubscribeWnfStateChange",
+            "IoSetDeviceInterfacePropertyData",
+            "PoSetPowerState",
+            "PoGetSystemWake",
+            "PoSetSystemWake",
+            "KeQuerySystemTimePrecise",
+            "ExQueryWnfStateData",
+            "PoStartNextPowerIrp",
+            "PoFxActivateComponent",
+            "PoFxRegisterDevice",
+            "PoFxUnregisterDevice",
+            "PoRegisterPowerSettingCallback",
+            "ZwQueryWnfStateData",
+            "PoFxReportDevicePoweredOn",
+            "PoFxIdleComponent",
+            "PoFxStartDevicePowerManagement",
+            "ExSubscribeWnfStateChange",
+            "PoFxSetDeviceIdleTimeout",
+            "IoReuseIrp",
+            "PoFxCompleteDevicePowerNotRequired",
+            "RtlQueryRegistryValues",
+            "ExAllocatePoolWithTag",
+            "ZwClose",
+            "ExFreePoolWithTag",
+            "ExAllocatePool2",
+            "KeReleaseSpinLock",
+            "IoOpenDeviceRegistryKey",
+            "PoRequestPowerIrp",
+            "KeGetCurrentIrql",
+            "IoCancelIrp",
+            "KeAcquireSpinLockRaiseToDpc",
+            "ObfDereferenceObject",
+            "PoDirectedDripsSetDeviceFlags",
+            "ZwPowerInformation",
+            "RtlRunOnceExecuteOnce",
+            "ZwQuerySystemInformation",
+            "ExAllocatePoolWithQuotaTag",
+            "PsGetVersion",
+            "IoQueryFullDriverPath",
+            "RtlFreeAnsiString",
+            "EtwSetInformation",
+            "DbgkWerCaptureLiveKernelDump",
+            "RtlUnicodeStringToAnsiString",
+            "RtlInitAnsiString",
+            "KeQueryTimeIncrement",
+            "ProbeForRead",
+            "KeIsExecutingDpc",
+            "ExSetTimer",
+            "ExReleaseSpinLockExclusive",
+            "ExDeleteTimer",
+            "ExAllocateTimer",
+            "ExTryAcquirePushLockExclusiveEx",
+            "ExReleaseSpinLockSharedFromDpcLevel",
+            "ExQueueWorkItem",
+            "ExAcquirePushLockExclusiveEx",
+            "ExReleasePushLockExclusiveEx",
+            "ExReleaseSpinLockShared",
+            "ExAcquireSpinLockShared",
+            "ExAcquireSpinLockSharedAtDpcLevel",
+            "ExAcquireSpinLockExclusive",
+            "ExReleasePushLockSharedEx",
+            "ExAcquirePushLockSharedEx"
+          ]
+        },
+        "wmilib.sys": {
+          "matched": [],
+          "unresolved": [
+            "WmiCompleteRequest",
+            "WmiSystemControl"
+          ]
+        },
+        "hidparse.sys": {
+          "matched": [],
+          "unresolved": [
+            "HidP_FreeCollectionDescription",
+            "HidP_SysPowerCaps",
+            "HidP_GetCaps",
+            "HidP_SysPowerEvent",
+            "HidP_GetCollectionDescription"
+          ]
+        },
+        "wpprecorder.sys": {
+          "matched": [],
+          "unresolved": [
+            "imp_WppRecorderReplay",
+            "imp_WppRecorderLogDelete",
+            "imp_WppRecorderLogCreate",
+            "WppAutoLogStart",
+            "imp_WppRecorderConfigure",
+            "WppAutoLogStop",
+            "WppAutoLogTrace"
+          ]
+        }
+      }
+    },
+    "stornvme.sys": {
+      "sha256": "0ab6c7af3c70ae48db2d07f5431918aec04bcbe1ff834fecd46d860b13064d84",
+      "modules": {
+        "storport.sys": {
+          "matched": [],
+          "unresolved": [
+            "StorPortSetDeviceQueueDepth",
+            "StorPortQuerySystemTime",
+            "StorPortGetScatterGatherList",
+            "StorPortFreeRegistryBuffer",
+            "StorPortAllocateRegistryBuffer",
+            "StorPortGetDeviceBase",
+            "StorPortPause",
+            "StorPortStallExecution",
+            "StorPortResume",
+            "StorPortExtendedFunction",
+            "StorPortGetBusData",
+            "StorPortInitialize",
+            "StorPortNotification",
+            "StorPortGetUncachedExtension",
+            "StorPortRegistryRead",
+            "StorPortGetPhysicalAddress"
+          ]
+        },
+        "ntoskrnl.exe": {
+          "matched": [],
+          "unresolved": [
+            "RtlUnregisterFeatureConfigurationChangeNotification",
+            "RtlUnregisterFeatureUsageProvider",
+            "RtlQueryFeatureConfigurationChangeStamp",
+            "RtlArmFeatureUsageProviderFlushNotification",
+            "RtlRegisterFeatureConfigurationChangeNotification",
+            "RtlRegisterFeatureUsageProvider",
+            "RtlNotifyFeatureUsage",
+            "RtlQueryFeatureConfiguration",
+            "RtlRecordFeatureUsage"
+          ]
+        }
+      }
+    }
+  }
+}

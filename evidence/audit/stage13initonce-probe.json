@@ -1,0 +1,27 @@
+{
+  "build_id": "76fd77f1c6ad185cc024235a1a057a52",
+  "source_commit": "a2e7bb85154169d2212c3c269e3b7e5c68f15fca",
+  "iso_sha256": "719ee10a3876c09a56c39d47e6333fee580a7e4c60305d2968f3d27fa5788ec0",
+  "executable": "windows-init-once-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "426d161e44c7bbb86c7c78e39dbc9bbfaa492240ba4674d80af4e16e5e4d1929",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 3584,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_INIT_ONCE_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-init-once-probe.exe bytes=16384 source-fnv32=1249329008\nRunning the original Windows executable in a protected process.\n\nM14_INIT_ONCE_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

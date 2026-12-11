@@ -1,0 +1,9 @@
+{
+  "build_id": "ea7172cc4511ecafcde2738d150b3a0c",
+  "iso_sha256": "6c4b89e6353146a542149ee4c597320d2938a5c94dc94d6e91c31382c272c27a",
+  "source_commit": "443720d93923894412c40733734bb0a461268363",
+  "caller_sha256": "f32e99716231ef609841c22485d8e5ded7293b6921ed8f132d3db566b6e43568",
+  "driver_sha256": "556763df1eeaec4aae4a98e1d7be9daedd2b6408e0829fcea095c87efbb80844",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2751602262\nRunning the Windows executable in a protected process.\n\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=977732106\nWDM feature usage: 1413444/36=1\nM1413_KMDF_BIND_ADD_UNLOAD_PASS\n",
+  "scope": "Synthetic x64 driver with true ordinal bind/unbind, rejected count, AddDevice and physical PDO lookup, WDM request and unload"
+}

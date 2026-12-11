@@ -16,13 +16,17 @@ def verify_inputs_at_commit(ref, records, root=ROOT):
     at = 0
     for path in paths:
         end = raw.index(b'\n',at); header = raw[at:end].split()
-        assert len(header)==3 and header[1]==b'blob', ('Missing compiled source',path)
+        if not (len(header)==3 and header[1]==b'blob'):
+            raise AssertionError(('Missing compiled source',path))
         size=int(header[2]); body=raw[end+1:end+1+size]; at=end+size+2
-        assert hashlib.sha256(body).hexdigest()==records[path], ('Compiled source differs',resolved,path)
+        if not (hashlib.sha256(body).hexdigest()==records[path]):
+            raise AssertionError(('Compiled source differs',resolved,path))
     return resolved
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run publication closure without Python optimization to keep its checks active')
     parser = argparse.ArgumentParser()
     parser.add_argument('--stage', type=int, required=True)
     stage = parser.parse_args().stage

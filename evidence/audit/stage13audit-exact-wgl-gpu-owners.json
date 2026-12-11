@@ -1,0 +1,89 @@
+{
+  "passed": true,
+  "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+  "source_commit": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "wgl": {
+    "passed": true,
+    "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+    "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+    "fixture_sha256": "32b24761284dcf3b3cd8013d13cc83d5caacc2480e4364ccdf0621d9a4f2dd77",
+    "device": "virtio-gpu-gl-pci",
+    "contexts": 2,
+    "readback_pixels": 96,
+    "scissor_readback_pixels": 16,
+    "scissor_changed_pixels": 2,
+    "scissor_clipped_negative_origin": true,
+    "scissor_rejected_negative_width": true,
+    "scissor_disable_restored_full_clear": true,
+    "swaps": 12,
+    "compositor_matching_pixels": 87162,
+    "window_native_target_far_corner_verified": true,
+    "window_target_resizes": 2,
+    "move_window_repaint_callback_verified": true,
+    "second_target_survived_both_window_resizes": true,
+    "stale_context_rejected": true,
+    "invalid_read_preserved_output": true,
+    "second_target_survived_first_context_removal": true,
+    "retained_pages": 0,
+    "independent_exact_rgb_rectangle": [
+      181,
+      160,
+      579,
+      379
+    ],
+    "frame_sha256": "4d727ad5d7a752183db5b0fc0155ebaba655f8af3801255987503249dc15c5a4",
+    "serial_sha256": "de4bc37d06977ea6adf84a572dcf661c0c822b4c26bbd69399650474029f1938"
+  },
+  "two_app_contexts": {
+    "app_ids": {
+      "7-Zip": "{23170F69-40C1-2702-2606-000001000000}",
+      "Notepad++": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+    },
+    "expected_bgra": {
+      "7-Zip": "0xff33966a",
+      "Notepad++": "0xffb54683"
+    },
+    "notepad_fixture_sha256": "c13a35eb13f4e12fa24f9fea7d37022712a1083b4c23773594017dc8eda0977b",
+    "simultaneous_process_contexts": 2,
+    "concurrent_owner_handle_pairs": [
+      [
+        21,
+        5388632069
+      ],
+      [
+        23,
+        5388632070
+      ]
+    ],
+    "second_owner_handle_pair_before_first_removal": [
+      28,
+      5388632071
+    ],
+    "second_owner_handle_pair_after_first_removal": [
+      28,
+      5388632071
+    ],
+    "second_context_survived_first_removal": true,
+    "second_service_verified_pixels_before_stop_and_after_reboot": true,
+    "gpu_contexts_retained": 0,
+    "independent_post_boot_ownership_verified": true,
+    "serial_sha256": {
+      "private-services-run": "36af286d04bb4e41ef73dc16b14a1069d0c90c00e7c2b75456ae7946f5238cd3",
+      "private-services-repair-recovery": "f4d3b2f471accb05eebae829417f2cb8c4cbb95d02047366d01245dac488559e",
+      "private-services-reboot": "fcb3ec0c57b6106985d1c6df1901f52ef526954c2254afee9541cae3be4c4506"
+    }
+  },
+  "observer_sha256": "1e6868d322d6138ce4b4796fc112e85a7bda8a512e9ac99109df5994e2638d28",
+  "first_observer_failure": {
+    "serial_sha256": "d867885e77875c1ce839db36fe8d7c0dce3ad0842e6f0c80f65411a1a1e91ec5",
+    "failure": "Pointer idle check timed out after stopping the simultaneous GPU services",
+    "last_serial_lines": [
+      "M142_CHILD_EXIT pid=0x0000000000000015 code=0x0000000000000000",
+      "M128_PICKER_OPEN purpose=0x000000000000000a",
+      "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000019",
+      "M8_PROGRESS percent=0x0000000000000000 ",
+      "M142_ROOT_EXIT pid=0x0000000000000019 code=0x0000000000000000",
+      "M8_JOB_DONE code=0x0000000000000000"
+    ]
+  }
+}

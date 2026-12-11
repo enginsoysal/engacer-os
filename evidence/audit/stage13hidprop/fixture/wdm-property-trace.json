@@ -1,0 +1,12 @@
+{
+  "build_id": "e3a940622180da980a64fca9161f629e",
+  "iso_sha256": "3429b1d3f4ca762b683bb9a29e061ef1b5c4ae2966fdc32e55249d6aeff6cdd0",
+  "source_commit": "322f9abc859f9b20378691c9c1894249a49e355e",
+  "caller_sha256": "a8c90193432266274cc1d7f9fb7919753184b0e73ccc8a9d3f943490c95b02f3",
+  "fixture_sha256": "29b05e43f5e4e886859881367b107385c77be50780b4439499e8903d7714b7e6",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2936934121\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=2806755227\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Legacy WDM hardware IDs compared to USB device descriptor, with rejection and size-query checks"
+}

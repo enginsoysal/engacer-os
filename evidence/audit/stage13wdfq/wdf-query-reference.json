@@ -1,0 +1,16 @@
+{
+  "winusb_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "wdfldr_sha256": "c8c16040527306552c5d374b69ea245579eaa3db7269b5d9a83fa769b51523f9",
+  "wdfldr_pdb_guid": "2C6423C4-5257-04A1-CCA2-287BD7400B1C",
+  "wdfldr_pdb_age": 1,
+  "wdf_runtime_sha256": "03812a3f00659058954e5c36eba00a5862c52f0d93899ed0f72deb80e6a6491e",
+  "wdf_runtime_pdb_guid": "BAB4C7BD-DD57-852F-E389-27CC3136755B",
+  "wdf_runtime_pdb_age": 1,
+  "observations": {
+    "WinUSB image RVA 0x1156f": "Queries a size-24 interface. The requested GUID bytes are at RVA 0x149a8. It calls the interface callback only in the DriverEntry failure path.",
+    "WdfLdr image RVA 0x84fb": "Matches GUID_WDF_LOADER_INTERFACE_DRIVER_ENTRY_FAILURE (91d83fc5-3d6f-4e6d-b69e-0ea26cd382e7), verifies size 24 and writes callback at offset 16.",
+    "WdfLdr image RVA 0x7540": "WdfLdrDriverEntryFailureNotify receives binding and framework globals and forwards to the bound framework.",
+    "Wdf01000 image RVA 0x8dae0": "FxHandleDriverEntryFailure can dispose the framework driver object and clears its reference.",
+    "WinUSB image RVA 0x11624": "Class descriptor enumeration checks bounds and skips the zero padding from RVA 0x161c0 to 0x161d0. The reference image requests no class binding at runtime."
+  }
+}

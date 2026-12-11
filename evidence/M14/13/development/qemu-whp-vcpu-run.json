@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "build_id": "d85746fc3f158695529ec80d40f1f43a",
+  "iso_sha256": "3a51631838e6fd340142b7a7cc09607944dc582cf6e289271de974eb28a726ef",
+  "fixture_sha256": "32bd5a0c44a51137c27eec740ce0c18b555a9d011964d4223ceae5d154f83317",
+  "setup_on_nested_svm": true,
+  "setup_rejected_without_svm": true,
+  "stale_handle_rejected": true,
+  "vcpu_created_deleted_recreated": true,
+  "register_roundtrip": true,
+  "unsupported_register_set_atomic": true,
+  "gpa_map_unmap_and_source_release": true,
+  "guest_halt_rax": 5146,
+  "guest_unmapped_fault_gpa": 4096,
+  "retained_pages": 0
+}

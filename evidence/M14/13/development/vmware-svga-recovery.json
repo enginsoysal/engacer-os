@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "build_id": "e147c420a94ba93453c31e16f09ad3eb",
+  "iso_sha256": "e07ffde8ba882d3a4a2f0835fd361e306d58fd6a9251501c5507c95d6f2c0b0f",
+  "starter_sha256": "78e02b1fcc8385d79d35023902fecf2075d52d1d4942fd9bd061b1cc9349943a",
+  "profile": "VMware SVGA, UEFI",
+  "svga_fifo_active": true,
+  "simulated_completion_timeout": true,
+  "recovered_to_framebuffer": true,
+  "calculator_opened_after_recovery": true,
+  "existing_vm_inventory_unchanged": true
+}

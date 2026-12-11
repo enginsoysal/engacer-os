@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "build_id": "e3cfd3251f800baf1d0994d5778ef7c4",
+  "iso_sha256": "73e91015114a0fb9cce6c68918f46e77cc8d89625cafa6f1bd65cbc4f1bf9e0a",
+  "source_commit": "16f9a67b0e7e42ab24b96808fb59c3d2187be7c6",
+  "executable_scope": "Purpose-built AMD64 probe in a disposable installed app environment",
+  "fixture_sha256": "97bc84fd6f4d01ce3f275a77b9a7c8a253d5143e9cc0513ec4eea56fc23604f6",
+  "control_chords": [
+    "C",
+    "H",
+    "I",
+    "J",
+    "BACKSPACE",
+    "TAB",
+    "ENTER"
+  ],
+  "retained_pages": 0,
+  "private_queue_while_control_physically_held": true,
+  "raw_input_keyboard_mouse_and_foreign_handle_rejection": true,
+  "raw_keyboard_packet_delivered": true,
+  "raw_mouse_delta": [
+    7,
+    -3
+  ],
+  "raw_mouse_middle_button_transitions": true,
+  "raw_mouse_wheel_delta": 120,
+  "mouse_reconnected_with_new_handle": true,
+  "old_handle_rejected_after_unplug_and_reconnect": true,
+  "keyboard_continued_after_mouse_removal": true
+}

@@ -1,0 +1,19 @@
+{
+  "build_id": "cf72bb5b0a327c6559c72d23a06f11b0",
+  "iso_sha256": "eda9f042b66747e728562b9f3774953af03b7223e5b7492cc9f0c498a5144ab4",
+  "source": "kernel/core/virtio_gpu1413.inc",
+  "base_commit": "a3ffc21b3e8fbdd668c53862522924c676bdee88",
+  "mutation_commit": "1de582da50cae94742e886f42369dcbd8e514cc0",
+  "original_source_sha256": "32fe3d1049b1c8d61917c43101d5f227ef966fecb46333a32edabacaccc1b7b5",
+  "mutation_source_sha256": "9299078875603806236f5868360a61e9cd338fc7e94e7ce02b67c8a40a914ca7",
+  "mutation": {
+    "before": "!gpu1413_clear(gpu,(unsigned)slot,0)||",
+    "after": "!gpu1413_clear(gpu,(unsigned)slot,0xff3388ccu)||"
+  },
+  "runner_exit": 1,
+  "guest_expected_exit": 106,
+  "observed_serial": [
+    "M142_ROOT_EXIT pid=0x0000000000000009 code=0x000000000000006a",
+    "M8_JOB_FAILED code=0x000000000000006a"
+  ]
+}

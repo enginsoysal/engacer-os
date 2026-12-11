@@ -1,0 +1,12 @@
+{
+  "build_id": "c40192a194cb7703fe31aecdc3f36242",
+  "iso_sha256": "c9af40f0f71da1482d99a35259c8de2467e36a95c58560520c762f7534876df5",
+  "source_commit": "e66dbef43d66ca8587741196908fb50da4f5c199",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "8bc6962d9334c90354256ca0214fa1e0bf393b8c2a295ebade2fbe0bf74fe4c0",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=1682620572\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Disabled WDM shim policy query returns not-found and leaves the output untouched"
+}

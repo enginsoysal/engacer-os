@@ -1,0 +1,17 @@
+{
+  "build_id": "54eaec2ff5737fd8845e51edfe18dbb5",
+  "iso_sha256": "d2cf0250ecea1a91abf9565f24b9a27a7e2aca6b83ee6b04fb84acb45f7a20a4",
+  "source_commit": "fa10fffc6164474dc17ad68b10cf8d24f3df2a25",
+  "caller_sha256": "abeb3f0c8ff89520a01f860f5d9ac9f32db8ccaae1d8b011235fc63d0c04c343",
+  "driver_sha256": "9cc667b4bf091b78d051cfce8e4ae9570e5005068c8f2f629b7952d9ce728715",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2861428099\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nWAKE_STOP 127 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nWAKE_SUSPEND 1 0\nWAKE_STOP 163 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 163 0 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nM1413_WDF_TARGETPURGE_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2861428099\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nWAKE_STOP 127 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nWAKE_SUSPEND 1 0\nWAKE_STOP 163 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 163 0 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=649874750\nM1413_WDF_TARGETPURGE_PASS\n"
+  },
+  "socket_received": {
+    "seed": "b25518a3000117",
+    "reboot": "b25518a3000117"
+  },
+  "socket_sent": "640fc2980b",
+  "scope": "Native I/O target purge blocks USB transfer until restart; verified bidirectional socket bytes"
+}

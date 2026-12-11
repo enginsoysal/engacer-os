@@ -9,7 +9,7 @@
 #define FAT_ENTRIES8 (WIN_MSI_SOURCE_MAX1412/512u)
 typedef struct {
  const uint8_t *input;
- unsigned sectors,sector_size,fat[FAT_ENTRIES8],mini_fat[16384],mini_count;
+ unsigned sectors,sector_size,*fat,mini_fat[16384],mini_count;
  uint8_t *directory,*mini_stream,*root_entries;
  unsigned directory_size,mini_size;
 } compound_storage1412;
@@ -773,10 +773,12 @@ msi8_table msi8_table_open(const char*name){
  require8(width&&!(t.data.size%width)&&t.data.size/width<=4096,"MSI table row layout is unsupported.");t.rows=t.data.size/width;return t;
 }
 static void close_compound1412(void){
+ if(fat8)free8(fat8);
  if(directory8)free8(directory8);
  if(mini_stream8)free8(mini_stream8);
  if(root_entries8)free8(root_entries8);
  directory8=mini_stream8=root_entries8=0;
+ fat8=0;
  directory_size8=mini_size8=mini_count8=0;
  compound8=0;sectors8=sector_size8=0;
 }
@@ -814,6 +816,8 @@ static void read_fat8(void){
   next=u32db8(sector+(entries-1)*4);
  }
  require8(found==fat_sectors&&(!difat_count||next==END8),"MSI FAT chain is incomplete.");
+ fat8=alloc8((size_t)sectors8*sizeof(*fat8));
+ require8(fat8!=0,"Not enough memory for the MSI FAT.");
  unsigned count=0;
  for(unsigned i=0;i<found;++i){
   for(unsigned j=0;j<i;++j)require8(ids[j]!=ids[i],"MSI FAT sector is repeated.");

@@ -1,0 +1,35 @@
+{
+  "build_id": "e9780c51c721fe4e834bb3d2e56336ae",
+  "source_commit": "c1b8477534bc5e2480c4efa2f2591c19f8e21831",
+  "iso_sha256": "231ed8331ad3ea6be95fd48bca8d44777c73230d5aa33f5fb19617a1a43550bc",
+  "executable": "windows-crt-secure-strings.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "51c9fe5a399f67634dee326faf7120f921c7abe92043fd34b02f4c38578ebfc3",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 3584,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "A required Windows function is not available yet.",
+  "native_output": "Mapped original image: windows-crt-secure-strings.exe bytes=16384 source-fnv32=471924676\nUnsupported import: msvcrt.dll!strcat_s\nUnsupported import: msvcrt.dll!strcpy_s\nUnsupported import: msvcrt.dll!strncpy_s\n\nEngacer OS: A required Windows function is not available yet.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 A required Windows function is not available yet.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "source_filename": "windows-crt-secure-strings.exe",
+  "passed": null,
+  "finished_during_observation": true,
+  "entry_dispatch_observed": false,
+  "unsupported_imports": [
+    "Unsupported import: msvcrt.dll!strcat_s",
+    "Unsupported import: msvcrt.dll!strcpy_s",
+    "Unsupported import: msvcrt.dll!strncpy_s"
+  ],
+  "observed_windows": []
+}

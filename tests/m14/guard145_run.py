@@ -17,7 +17,7 @@ def main():
   with boot as g:
    p=ui.Pointer(g);p.drain();c.key(g,'esc');t.close_all(g,p);front=t.launch(g,p,'windows apps',19);task(g,p,12005);before=f.stats(g)[0];at=len(g.log());p.desktop(12100,True);g.wait('M8_CPL3_CREATED',at);g.wait('M8_JOB_FAILED',at);p.drain();text=output(g);state,command,status=struct.unpack('<3I',ui.memory(g,ui.symbol('info8',installed=True)[0],12));assert state==3 and status and'M145_GUARD_DISCOVERY_PASS'in text and'Unavailable Win32 API caller='in text,(state,status,text)
    trace=decode(fixture,text);assert trace and trace['resolved']and trace['dll']=='shlwapi.dll'and trace['symbol']=='PathIsRelativeW',trace
-   assert len(t.records(g))==1 and t.records(g)[0]['token']==front['token'];assert ui.integer(g,'ui_resident144',True)==0;retained=f.stats(g)[0]-before;assert retained==0,retained;c.shot(g,'explicit-unavailable-import');value=task(g,p,12005);assert'Mapped original image: 7z.exe'in value and'7-Zip'in value
+   assert len(t.records(g))==1 and t.records(g)[0]['token']==front['token'];assert ui.integer(g,'ui_resident144',True)==0;retained=f.stats(g)[0]-before;assert retained==0,retained;c.shot(g,'explicit-unavailable-import');value=task(g,p,12005);assert any(marker + 'image: 7z.exe' in value for marker in ('Mapped PE ', 'Mapped original ')) and'7-Zip'in value
    report.update(passed=True,optional_discovery_returns_null=True,static_call_refused=True,retained_pages=retained,subsequent_original_console_success=True,call_site=trace,refusal_output=text);(out/'serial.log').write_bytes(g.log().encode())
  except Exception:report['error']=ui.q.clean(traceback.format_exc());raise
  finally:(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print(json.dumps(report,indent=2),flush=True)

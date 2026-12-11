@@ -38,12 +38,18 @@ def runtime(work, tools, common, msix_publishers=()):
                                          'fmont', 'modpow2', 'montmul', 'muladd',
                                          'ninv31', 'sub', 'tmont'))
         dependencies.append('third_party/bearssl/src/int/i32_div32.c')
+        dependencies.extend('third_party/musl-math/' + name + '.c' for name in (
+            'sinf', 'cosf', 'acosf', 'atan2f', 'atanf', '__sindf', '__cosdf',
+            '__rem_pio2f', '__rem_pio2_large', 'floor', 'scalbn'))
+    compact_sections = '-DENGINE_M14' in common
+    if compact_sections:
+        common = [*common, '-ffunction-sections', '-fdata-sections']
     for name in sources:
         source = ROOT / 'user/windows8' / (name + '.c')
         if not source.is_file():
             raise ValueError('M8 is not release-ready: missing runtime implementation ' + name)
         obj = work / ('windows8-' + name + '.o')
-        optimize = ['-Oz'] if name == 'api' and '-DENGINE_M14' in common else []
+        optimize = ['-Oz'] if compact_sections else []
         command([tools['clang'], '--target=x86_64-unknown-none-elf', *common, *optimize,
                  '-mcmodel=large', '-fno-pic', '-fno-pie', '-fno-asynchronous-unwind-tables',
                  '-DMSPACK_NO_DEFAULT_SYSTEM', '-DSIZEOF_OFF_T=8', '-DDEBUG=0',
@@ -53,14 +59,20 @@ def runtime(work, tools, common, msix_publishers=()):
         objects.append(obj)
     for source in dependencies:
         obj = work / ('windows8-' + Path(source).stem + '.o')
-        command([tools['clang'], '--target=x86_64-unknown-none-elf', *common,
+        flags = common
+        if source.startswith('third_party/musl-math/'):
+            flags = [option for option in common if option != '-mgeneral-regs-only']
+            flags += ['-I', ROOT / 'third_party/musl-math/engacer-include']
+            flags += [f'-D{name}=engacer_math_{name}' for name in ('sinf', 'cosf', 'acosf', 'atan2f')]
+        command([tools['clang'], '--target=x86_64-unknown-none-elf', *flags,
                  '-mcmodel=large', '-fno-pic', '-fno-pie', '-fno-asynchronous-unwind-tables',
                  '-DMSPACK_NO_DEFAULT_SYSTEM', '-DSIZEOF_OFF_T=8', '-DDEBUG=0',
                  '-I', ROOT / 'third_party/libmspack-port', '-I', ROOT / 'third_party/libmspack',
                  '-I', ROOT / 'third_party/bearssl/src',
                  '-c', ROOT / source, '-o', obj])
         objects.append(obj)
-    command([tools['ld.lld'], '-T', ROOT / 'user/windows8/linker.ld', '--build-id=none',
+    link_flags = ['--gc-sections'] if compact_sections else []
+    command([tools['ld.lld'], '-T', ROOT / 'user/windows8/linker.ld', '--build-id=none', *link_flags,
              '-o', work / 'WINDOWS8.ELF', *objects])
     from m5_layout import compact_elf
     image = work / 'WINDOWS8.ELF'

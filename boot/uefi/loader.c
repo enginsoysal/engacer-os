@@ -20,7 +20,30 @@ static int table_valid(const efi_header *table,uint64_t signature,uint32_t minim
     }
     return ~crc==table->crc;
 }
-static NORETURN void fail(const char *reason) {serial_text("LOADER_REJECT: ");serial_text(reason);serial_text("\n");test_exit(0x22);}
+typedef struct loader_console {
+    void *reset;
+    efi_status (*write)(struct loader_console *,uint16_t *);
+} loader_console;
+static loader_console *console;
+
+static void console_text(const char *text) {
+    if(!console||!console->write)return;
+    uint16_t wide[128];
+    while(*text){
+        unsigned n=0;
+        while(*text&&n+1<sizeof(wide)/sizeof(*wide))wide[n++]=(uint8_t)*text++;
+        wide[n]=0;
+        if(EFI_ERROR(console->write(console,wide)))return;
+    }
+}
+
+static NORETURN void fail(const char *reason) {
+    serial_text("LOADER_REJECT: ");serial_text(reason);serial_text("\n");
+    console_text("\r\n" ENGINE_PRODUCT_NAME " boot stopped: ");
+    console_text(reason);
+    console_text("\r\n");
+    test_exit(0x22);
+}
 static void reserve(uint64_t address,uint64_t length) {
     if(!length || length>UINT64_MAX-address || reservation_count==32)fail("reservation range");
     reservations[reservation_count++]=(os_boot_range){address,length};
@@ -63,6 +86,8 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
     bs=system->boot;
     if(!table_valid(&bs->header,UINT64_C(0x56524553544f4f42),sizeof(*bs)))fail("boot services table");
     bs->watchdog(0,0,0,0);
+    console=system->output;
+    console_text("\r\n" ENGINE_PRODUCT_NAME " UEFI loader started.\r\n");
     uint64_t cr4;__asm__ volatile("movq %%cr4,%0":"=r"(cr4));if(cr4&(1u<<12))fail("LA57 not supported by M1");
     efi_loaded_image *loaded=0;efi_filesystem *fs=0;efi_file *root=0;
     if(EFI_ERROR(bs->handle_protocol(image,&loaded_guid,(void**)&loaded))||!loaded)fail("loaded image protocol");
@@ -81,7 +106,13 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
 #endif
     uint64_t init_size=0;
 #ifdef ENGINE_M10
-    elf_plan plan;kernel_stream10(root,&plan);
+    elf_plan plan;
+#ifdef ENGINE_SECURE_PAYLOAD
+    uint8_t kernel_digest[32];
+    kernel_stream10(root,&plan,kernel_digest);
+#else
+    kernel_stream10(root,&plan);
+#endif
 #else
     uint64_t elf_size=0;
     uint8_t *elf=read_file(root,(uint16_t*)u"\\KERNEL.ELF",
@@ -99,7 +130,10 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
         4096,
 #endif
         &init_size);
-#ifdef ENGINE_SECURE_PAYLOAD
+#if defined(ENGINE_SECURE_PAYLOAD) && defined(ENGINE_M10)
+    extern unsigned engine_payload_trust_digest(efi_system_table*,const uint8_t[32],const void*,size_t);
+    if(engine_payload_trust_digest(system,kernel_digest,init,init_size))fail("payload SHA256 or firmware trust state");
+#elif defined(ENGINE_SECURE_PAYLOAD)
     extern unsigned engine_payload_trust(efi_system_table*,const void*,size_t,const void*,size_t);
     if(engine_payload_trust(system,elf,elf_size,init,init_size))fail("payload SHA256 or firmware trust state");
 #endif
@@ -165,17 +199,32 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
     boot->kernel=(os_boot_range){plan.low,plan.high-plan.low};
     boot->initimage=(os_boot_range){(uint64_t)(uintptr_t)init,init_size};
     efi_gop *gop=0;
+    const char *display_error="UEFI graphics output is unavailable.";
     if(!EFI_ERROR(bs->locate_protocol(&gop_guid,0,(void**)&gop)) && gop && gop->mode && gop->mode->info && gop->mode->info_size>=36) {
 #ifdef ENGINE_M73
         preferred_display73(gop);
 #endif
-        efi_gop_mode *m=gop->mode;efi_gop_info *v=m->info;
-        if(v->format<=1 && m->framebuffer && m->framebuffer<UINT64_C(0x100000000) &&
-           m->framebuffer_size<=UINT64_C(0x100000000)-m->framebuffer && v->pixels_per_scanline<=UINT32_MAX/4) {
+        efi_gop_mode *m=gop->mode;
+        efi_gop_info *v=m&&m->info_size>=36?m->info:0;
+        if(!v||v->format>1)display_error="UEFI graphics mode has no supported pixel format.";
+        else if(m->framebuffer>=UINT64_C(0x100000000) ||
+                m->framebuffer_size>UINT64_C(0x100000000)-m->framebuffer)
+            display_error="UEFI framebuffer crosses the 4 GiB address limit.";
+        else if(!m->framebuffer||!v->width||!v->height||v->width>8192||v->height>8192||
+                v->pixels_per_scanline<v->width||v->pixels_per_scanline>UINT32_MAX/4||
+                (uint64_t)v->pixels_per_scanline*4*v->height>m->framebuffer_size)
+            display_error="UEFI framebuffer size or stride is invalid.";
+        else {
             boot->framebuffer=(os_boot_range){m->framebuffer,m->framebuffer_size};
             boot->framebuffer_stride_bytes=v->pixels_per_scanline*4;boot->framebuffer_format=v->format+1;
             boot->framebuffer_width=v->width;boot->framebuffer_height=v->height;
+            display_error=0;
         }
+    }
+    if(display_error){
+        serial_text("ENGINE_DISPLAY_WARNING: ");serial_text(display_error);serial_text("\n");
+        console_text("\r\n" ENGINE_PRODUCT_NAME ": ");console_text(display_error);
+        console_text("\r\nGraphical output may be unavailable after startup.\r\n");
     }
     if(system->table_count>1024 || (system->table_count&&!system->tables))fail("configuration table count");
     for(uint64_t i=0;i<system->table_count;++i)if(!memcmp(&system->tables[i].guid,&acpi_guid,16)) {
@@ -212,6 +261,8 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
         boot->memory_descriptor_size=(uint32_t)stride;boot->memory_descriptor_version=version;
         boot->crc32=os_boot_crc((uint8_t*)boot);
         if(os_boot_validate((uint8_t*)boot,sizeof(*boot)))fail("outgoing boot header");
+        /* Firmware console services cannot be used after the first exit attempt. */
+        console=0;
         efi_status status=bs->exit_boot_services(image,(os_read32(init+12)==4&&attempt==0)?key+1:key);
         if(status==0) {
             __asm__ volatile("cli; cld":::"memory");

@@ -1,0 +1,12 @@
+{
+  "build_id": "5b7b1d860fcf3b99e13e259bc47e590c",
+  "iso_sha256": "8826718a5174d4b90a1ca4704c266c159e980e148813866784e63cb94675d13d",
+  "source_commit": "94eeee89d4b72935be33f88e505b671b031dd7a9",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "27704e2fd4d8ee0bf8c481c1cdcc20737eed9a925d1ce46ac0defa793b723c04",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=3697572132\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Private WDM debugger status with no Windows kernel debugger transport"
+}

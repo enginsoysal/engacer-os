@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "mutation": "Change the expected IPP end-of-attributes byte from 0x03 to 0xff",
+  "old_test_sha256": "a6d5534cac65102d2b7ab1816425840deee3d334cc27559ada69a62b98f4fbee",
+  "new_test_sha256": "75b7fbe11525d76e26a04e18e68206174823f3e1b9ebcc3ff32484821e5f9c75",
+  "cases": {
+    "before_mutated_standard": {
+      "exit_code": 1,
+      "pass_markers": [],
+      "error": "AssertionError"
+    },
+    "before_mutated_optimized": {
+      "exit_code": 0,
+      "pass_markers": [
+        "PASS IPP/1.1 Print-Job, Get-Job-Attributes, Cancel-Job and response bounds",
+        "PASS IPPS transport with short writes, fragmented reply and owner arbitration",
+        "PASS printer job IDs and handles stay private across independent process spaces"
+      ],
+      "error": null
+    },
+    "after_standard": {
+      "exit_code": 0,
+      "pass_markers": [
+        "PASS IPP/1.1 Print-Job, Get-Job-Attributes, Cancel-Job and response bounds",
+        "PASS IPPS transport with short writes, fragmented reply and owner arbitration",
+        "PASS printer job IDs and handles stay private across independent process spaces"
+      ],
+      "error": null
+    },
+    "after_optimized": {
+      "exit_code": 0,
+      "pass_markers": [
+        "PASS IPP/1.1 Print-Job, Get-Job-Attributes, Cancel-Job and response bounds",
+        "PASS IPPS transport with short writes, fragmented reply and owner arbitration",
+        "PASS printer job IDs and handles stay private across independent process spaces"
+      ],
+      "error": null
+    },
+    "after_mutated_standard": {
+      "exit_code": 1,
+      "pass_markers": [],
+      "error": "AssertionError: IPP request differs from the independent encoding"
+    },
+    "after_mutated_optimized": {
+      "exit_code": 1,
+      "pass_markers": [],
+      "error": "AssertionError: IPP request differs from the independent encoding"
+    }
+  }
+}

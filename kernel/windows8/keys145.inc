@@ -10,10 +10,3 @@ static unsigned ui_input_snapshot145(unsigned message){
 #endif
  return 0;
 }
-static void ui_keys_initialize145(wui_queue144*q){
-#ifdef ENGINE_M14
- unsigned state=input14_snapshot();wui_key_snapshot145(q->keys,state|(input14_pointer_snapshot()&0x700000),1);q->modifiers_sent145=(state>>8)&255;
-#else
- (void)q;
-#endif
-}

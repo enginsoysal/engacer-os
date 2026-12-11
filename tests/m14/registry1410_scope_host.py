@@ -42,6 +42,9 @@ static private_space142 a={.app_generation1410=1}, b={.app_generation1410=2};
 static private_space142 *spaces142[]={&a,&b};
 static unsigned length8(const char *s){return (unsigned)strlen(s);}
 static unsigned active_space142;
+static unsigned app_generation1410(const char *root,unsigned reserve,uint64_t *generation){
+ (void)root;(void)reserve;*generation=spaces142[active_space142]->app_generation1410;return 0;
+}
 static unsigned setup_scope;
 static unsigned setup_scope_active1412(void){return setup_scope;}
 #define W8_NAMED_OWNER (spaces142[active_space142]->named_owner1410)

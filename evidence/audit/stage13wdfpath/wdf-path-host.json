@@ -1,0 +1,9 @@
+{
+  "scope": "Production counted registry path matching with host access adapter",
+  "normal": 0,
+  "mutation_result": 2,
+  "normal_sha256": "b7c133017e5fc89ed0467b79c27b304642a153ec8246d0117cd959be7060eab0",
+  "mutation_sha256": "995708b118b9154cfc396c85466e8bbb04064736f1599a22a3a85f10ff11cdc6",
+  "mutation": "Ignore copied registry path contents after checking length",
+  "source_commit": "0ab56f8e74a2ca322336b2e4d062f3eb1c16b33f"
+}

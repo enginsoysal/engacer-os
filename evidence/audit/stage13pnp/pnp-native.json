@@ -1,0 +1,9 @@
+{
+  "build_id": "49bad567ad69b9808531875e92cda917",
+  "iso_sha256": "8df0177e8a2fe760d59aacb5f9552af79de46f98037af8c4030c60f9f839704b",
+  "source_commit": "77f9421cf0d3d28313970461b0a205a77072bfb3",
+  "caller_sha256": "2af5f6bedc0d9ec911b8332b4d5caa89e77d03e27b09a90a54188c909282190c",
+  "driver_sha256": "03fdc59cdd4de2ad59342f2aee7f2adaeaec61e2d8cece12406971ff497b4bcc",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2848181785\nRunning the Windows executable in a protected process.\n\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=314530061\nPNP mode=0 events=12345678\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=314530061\nPNP mode=1 events=17\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=314530061\nPNP mode=2 events=127\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=314530061\nPNP mode=3 events=0\nM1413_WDF_PNP_PASS\n",
+  "scope": "Native KMDF PnP callbacks across real owned USB activation, failed PrepareHardware, failed D0 entry and malformed callback table"
+}

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "build_id": "bd84eda5e39eeeecd100452ff7661d47",
+  "iso_sha256": "bf500f4c375ad04e4367f65f10f2a73cf3b3daa098b530011487cbd54b5ec0de",
+  "note_prefix": "/Users/Owner/AppData/Calendar/2026-12-",
+  "valid_note": "previous day only",
+  "unreadable_note": "696e76616c6964205554462d383a20ff",
+  "invalid_load_empty": true,
+  "previous_text_absent": true,
+  "original_bytes_unchanged": true
+}

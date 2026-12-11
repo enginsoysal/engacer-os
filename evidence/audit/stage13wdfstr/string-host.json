@@ -1,0 +1,9 @@
+{
+  "scope": "Production WDF string and owner lookup with host USB and registry adapters",
+  "normal": 0,
+  "mutation_result": 4,
+  "normal_sha256": "eba69286417bfcd741bb6a36e5c454fbc3daf6b3ef6f04c9dd7d461932f41273",
+  "mutation_sha256": "f7d8561f07c26760b600a765c74b453deadb32511685768b74136f3c913a0e91",
+  "mutation": "Leave a partially decoded string appended to the collection on failure",
+  "source_commit": "69321546a81bbb7101dbbdb155dd81631d4f1d37"
+}

@@ -1,0 +1,12 @@
+{
+  "build_id": "546cfbfffaad77df998f8504d7a15622",
+  "iso_sha256": "5de8ef07208e01b71bb3600cdaeb40e22bb794c723cfcbbab4121bf7de8db0fe",
+  "source_commit": "b57fba611dcce97fa29da676cb7fbbb826702f04",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "2120d687c99f1642828f2d9e8a8b21fac88411ed7fbcc31b1827c0400161f376",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=3658209161\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM UTF-16 formatting through Windows varargs and truncation without overwrite"
+}

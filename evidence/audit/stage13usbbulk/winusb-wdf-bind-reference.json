@@ -1,0 +1,17 @@
+{
+  "binary": "winusb.sys",
+  "sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "profile": [
+    1,
+    15,
+    0
+  ],
+  "record_bytes": 48,
+  "component": "KmdfLibrary",
+  "table_entries": 444,
+  "table_pointer_storage_rva": "0x16278",
+  "bind_record_rva": "0x16100",
+  "bind_IAT_rva": "0x18030",
+  "globals_pointer_storage_rva": "0x16280",
+  "scope": "Read-only reference binary metadata; WdfVersionBind not executed"
+}

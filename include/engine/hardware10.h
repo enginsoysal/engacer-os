@@ -29,6 +29,17 @@ void input13_pointer(int,int,unsigned);
 void input10_toggle_caps(void);
 #ifdef ENGINE_M14
 unsigned input14_snapshot(void);
+#include <engine/windows/usb_interface1413.h>
+typedef struct { uint32_t generation; unsigned vendor; w8_usb_interface1413 identity; } usb_interface1413;
+unsigned usb_interface_snapshot1413(unsigned index,usb_interface1413 *snapshot);
+unsigned usb_vendor_link1413(unsigned index,unsigned generation,unsigned operation,unsigned *state);
+unsigned usb_vendor_descriptors1413(unsigned index,unsigned generation,w8_usb_descriptors1413 *descriptors);
+unsigned usb_vendor_pipes1413(unsigned index,unsigned generation,w8_usb_bulk_pipes1413 *pipes);
+enum { USB_VENDOR_PENDING1413=6,USB_VENDOR_CANCELLED1413,USB_VENDOR_BUSY1413 };
+unsigned usb_vendor_async1413(unsigned index,unsigned generation,unsigned operation,
+                              unsigned endpoint,void *buffer,unsigned length,unsigned *transferred);
+unsigned usb_vendor_bulk1413(unsigned index,unsigned generation,unsigned endpoint,void *buffer,
+                             unsigned length,unsigned *transferred);
 unsigned input14_pointer_snapshot(void);
 void input_feed_key146(uint8_t,unsigned);
 void input146_begin_key(void);

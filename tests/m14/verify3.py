@@ -10,6 +10,8 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def write(p,data):p.write_bytes((json.dumps(data,indent=2)+'\n').encode('utf-8'))
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone acceptance without Python optimization to keep its checks active')
     out=ROOT/'evidence/M14/3';out.mkdir(parents=True,exist_ok=True)
     assert not (out/'publication-results.json').exists(),'Accepted stage is immutable'
     work=ROOT/'build/m14-native/stage3'

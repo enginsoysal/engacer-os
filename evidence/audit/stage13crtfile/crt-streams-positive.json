@@ -1,0 +1,34 @@
+{
+  "build_id": "9329a552e9abbc4fe06ae57a9056365f",
+  "source_commit": "1ceb6625f988d05d418b67f3da569dc6ffd9b272",
+  "iso_sha256": "dc22ec7a0a041038fd0addf95ad5f22696678e0660051a837a312452a66abbd7",
+  "executable": "windows-crt-streams.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "52f5967f5bc1ba5f5f424388a584628629329c67ff79b6e61f8fb2abb44dd96e",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 3584,
+  "pe_mapped_bytes": 12288,
+  "windows_exit": 0,
+  "windows_output": "M14_CRT_NATIVE_STREAMS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-crt-streams.exe bytes=12288 source-fnv32=3613280548\nRunning the original Windows executable in a protected process.\n\nM14_CRT_NATIVE_STREAMS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "startup_readback": {
+    "filename": "engacer-crt-stream-1413-7d2f.txt",
+    "bytes": 19,
+    "windows_sha256": "71392fd52c728d302ab6f8fc285845498bd0fc845226d4c33f51d8dfca4c3dad",
+    "guest_sha256": "71392fd52c728d302ab6f8fc285845498bd0fc845226d4c33f51d8dfca4c3dad",
+    "matched": true
+  },
+  "matched_startup_result": true
+}

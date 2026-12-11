@@ -4,6 +4,8 @@ import verify_stage2 as base
 ROOT=base.ROOT;read=base.read;write=base.write;sha=base.sha;rules=base.rules
 
 def main():
+ if not __debug__:
+  raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
  out=ROOT/'evidence/M13/9';out.mkdir(parents=True,exist_ok=True);assert not (out/'publication-results.json').exists()
  work=ROOT/'build/m13/stage9';meta=read(ROOT/'dist/m13stage9-build-manifest.json');starter=read(ROOT/'dist/m13stage9-starter-manifest.json');iso=meta['artifacts']['EngacerOS-M13STAGE9.iso']['sha256']
  names=('ordinary','compact','1024','150','4k')

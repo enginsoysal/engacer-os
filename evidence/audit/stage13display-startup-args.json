@@ -1,0 +1,36 @@
+{
+  "build_id": "4ed6d85d7558abdd577b4ab910bc74a8",
+  "source_commit": "7a3f2a6cab2a64c69faa8e81bd5468fedf097d2e",
+  "iso_sha256": "dc6bb3c06c811034514efd21247eae5d6ea0a1ff39debb3a433eb7110f63f46e",
+  "executable": "windows-startup-args-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "2b82bae5e497774a224071ee7fe2aa6abe4432e95676c543ac585e99fbf126cc",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 2048,
+  "pe_mapped_bytes": 12288,
+  "windows_exit": 0,
+  "windows_output": "M14_STARTUP_ARGUMENTS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: sqldiff-launcher.exe bytes=20480 source-fnv32=3066762748\nRunning the original Windows executable in a protected process.\n\nMapped original image: windows-startup-args-probe.exe bytes=12288 source-fnv32=2688800388\nRunning the original Windows executable in a protected process.\n\nM14_STARTUP_ARGUMENTS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "startup_arguments": [
+    "/s",
+    "quoted \" wide",
+    "caf\u00e9\\"
+  ],
+  "launcher_sha256": "b4e2247ce7ccbc0fcaac9658589317732480695265d744845c33e3b36aff1a8e",
+  "matched_startup_result": true
+}

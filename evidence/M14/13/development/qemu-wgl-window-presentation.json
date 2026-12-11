@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "build_id": "c17cef471d3950752824066ddfeb594b",
+  "iso_sha256": "4fb903c5d1da820aab1c10a4f8d82923fba2bf63e7b456b480dd51fa8ee17c39",
+  "fixture_sha256": "b447150071e88c5f593bafb8c9d01ed5e9681129d2219ac2d5277b868b39a7a9",
+  "device": "virtio-gpu-gl-pci",
+  "contexts": 2,
+  "readback_pixels": 64,
+  "swaps": 12,
+  "compositor_matching_pixels": 71242,
+  "stale_context_rejected": true,
+  "invalid_read_preserved_output": true,
+  "second_target_survived_first_context_removal": true,
+  "retained_pages": 0,
+  "screenshot_sha256": "82c96b52762f957bd101c885cee44a0e1e11260704487dcff7c7a70d3a7498c5"
+}

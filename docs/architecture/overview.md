@@ -1,19 +1,26 @@
 # Engacer OS architecture
 
-The current native-qualified stage is [M14.7](../releases/m147-v0.14.7.md), with native/source/media and scoped public delivery complete. M14.8 original x64 EXE installer work is in development. Engacer OS has its own loaders, kernel, installed desktop, Files, Settings, installer and bounded Windows x64 compatibility implementation. It is not a Linux distribution and does not embed a Windows VM. Original 7-Zip console tasks and original 7-Zip/Notepad++ MSI installation/removal and original SumatraPDF EXE installer lifecycle run through its own APIs. General Windows GUI, arbitrary installers, modern browser execution, Windows x86 and Win16/DOS remain later work. [Status](../roadmap/status.md), [current handbook](../handbook/index.md).
+The current native release is [M14.12 revision 3](../releases/m1412-v0.14.12-r3.md). Engacer OS has its own loaders, kernel, installed desktop, Files, Settings, installer and bounded Windows x64 compatibility runtime. Selected original Windows programs execute through Engacer OS APIs. The release qualifies named installation, patching and recovery paths under explicit app ownership. See [current status](../roadmap/status.md), the [Windows dependency guide](../handbook/windows-dependencies-m1412.md) and [release evidence](../milestones/m14-12.md).
 
-Each release binds its own source, media and named native tests. Older M0-M13 results explain established mechanisms; they do not automatically qualify new media. The M14.8 exact candidate retains original 7-Zip window/input/menu/About/folder-navigation preview tasks, retained file/settings/runtime tasks, compact/ordinary/4K installation, independent startup and its exact VMware package. Full original GUI application tasks remain unqualified. Complete public delivery is recorded separately from native acceptance.
+Each release binds its own source, media and named native scenarios. General Windows GUI compatibility, arbitrary EXE installers, modern browsers and standalone Windows x86 or Win16/DOS applications remain outside the qualified scope.
+
+Start-up compatibility depends on the executable and its dependencies.
+In the 6f4fc9b1 development audit, original x64 ripgrep and Microsoft
+`fc.exe` both stopped before their entry points at unresolved imports.
+The ripgrep sample required additional Win32 and NT APIs. The
+`fc.exe` sample required `msvcrt.dll!sprintf_s` and also had unresolved
+`ulib.dll` imports. The audit did not supply `ulib.dll` to the guest.
 
 
-## Planned independent Windows app environments
+## Independent Windows app environments
 
 The [23 November 2026 contract](windows-app-environments.md) selects one
 self-contained app directory, private registry and independently owned
 dependency copies. No cross-app runtime/DLL store or app-code deduplication.
 Ordinary installation stays primary; dependencies use attributable automatic
 assistance, the app context menu or collapsed installer Advanced options.
-The model spans x64, x86 and Win16/DOS management; their execution mechanisms
-remain separate work. This is a planned architecture, not an M14.8 capability.
+M14.12 qualifies selected x64 ownership and maintenance journeys. Later execution
+profiles have their own acceptance criteria.
 
 ## Layers
 

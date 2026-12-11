@@ -1,0 +1,5 @@
+gpu compute
+M1413_VIRGL_CAPS flags=0x000000001e1e61d5
+M1413_VIRGL_COMPUTE words=4 values=0x3f800000,0x3f800001,0x3f800002,0x3f800003 fences=5
+VirtIO GPU verified four compute results.
+engine> 

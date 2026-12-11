@@ -64,7 +64,8 @@ def optional_probe(out, compiler, source):
     return dll.read_bytes(), *launchers
 
 
-def notification_probe(out):
+def notification_probe(out, gpu_color=None, audio_owner=False):
+    out.mkdir(parents=True, exist_ok=True)
     source = ROOT / "tests/m14/dll_notifications1411.c"
     definition = out / "notify-kernel32.def"
     lib = out / "notify-kernel32.lib"
@@ -132,10 +133,27 @@ def notification_probe(out):
     dll = out / "notify.dll"
     exe = out / "notify.exe"
     obj = out / "notify.obj"
+    gpu_flags, gpu_libs = [], []
+    if gpu_color is not None:
+        gpu_definition, gpu_lib = out / "gpu.def", out / "gpu.lib"
+        gpu_definition.write_text("LIBRARY engacergpu.dll\nEXPORTS\n"
+                                  "EngacerGpuCreateContext\nEngacerGpuClear\n"
+                                  "EngacerGpuReadPixels\nEngacerGpuDeleteContext\n", encoding="ascii")
+        subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{gpu_definition}", f"/out:{gpu_lib}"],
+                       check=True)
+        gpu_flags = [f"-DGPU_SERVICE_COLOR1413={gpu_color:#x}u"]
+        gpu_libs = [str(gpu_lib)]
+    if audio_owner:
+        audio_definition, audio_lib = out / "audio.def", out / "audio.lib"
+        audio_definition.write_text("LIBRARY winmm.dll\nEXPORTS\nPlaySoundW\n", encoding="ascii")
+        subprocess.run(["lld-link", "/lib", "/machine:x64", f"/def:{audio_definition}",
+                        f"/out:{audio_lib}"], check=True)
+        gpu_flags.append("-DAUDIO_SERVICE_OWNER1413")
+        gpu_libs.append(str(audio_lib))
     for image, flags, options in (
         (dll, ["-DNOTIFICATION_DLL"], ["/dll", "/entry:dll_entry", str(version_resource)]),
-        (exe, [], ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib),
-                   str(shell_lib), str(trace_lib)]),
+        (exe, gpu_flags, ["/subsystem:console", "/entry:entry", "/manifest:no", str(lib),
+                          str(shell_lib), str(trace_lib), *gpu_libs]),
     ):
         subprocess.run(["clang", "--target=x86_64-pc-windows-msvc", "-O2", "-Wall", "-Wextra",
                         "-Werror", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-mno-stack-arg-probe",
@@ -363,7 +381,7 @@ def main():
         shim_state, shim_message, shim_output = output(guest)
         assert shim_state[0] == 2 and shim_state[2] == 0, (
             shim_state, shim_message, shim_output)
-        assert "Mapped original image: mscoree.dll" in shim_output, shim_output
+        assert any(marker + 'image: mscoree.dll' in shim_output for marker in ('Mapped PE ', 'Mapped original ')), shim_output
         (out / "framework-serial.log").write_text(guest.log(), encoding="utf-8")
 
     framework_binary = (compiler.parent / "mscoreei.dll").read_bytes()
@@ -618,7 +636,7 @@ def main():
             select(guest, pointer, second + "/DotnetProbe.exe")
             console = action(guest, pointer, 54011, 37)
             assert "M1411_MODERN_DOTNET_PASS" in console, console
-            assert "Mapped original image: PrivateNative.dll " in console, console
+            assert any(marker + 'image: PrivateNative.dll ' in console for marker in ('Mapped PE ', 'Mapped original ')), console
             assert "M1410_NATIVE_I386_THUNK_PASS" in console, console
             return console
 

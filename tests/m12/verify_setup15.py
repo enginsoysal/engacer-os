@@ -13,6 +13,8 @@ def public(data):
     return data
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     assert not (OUT/'publication-results.json').exists()
     meta=load(ROOT/'dist/m12stage15-build-manifest.json');starter=load(ROOT/'dist/m12stage15-starter-manifest.json');groups=['setup-native-ordinary','setup-native-compact','setup-profiles','setup-safety','setup-minimal','bios','vmware-results','motion','taskbar-host','pack-host','recovery'];reports={name:load(WORK/name/'results.json') for name in groups};native=reports['setup-native-ordinary'];profiles=reports['setup-profiles'];iso=meta['artifacts']['EngacerOS-M12STAGE15.iso']['sha256']
     assert meta['release_version']=='0.12.15' and meta['qualification_scope']=='M12-STAGE15-VM-v1'

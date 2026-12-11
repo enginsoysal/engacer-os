@@ -177,17 +177,38 @@ static void receive(const void *frame,unsigned bytes) {
 void net7_init(void) {
     (void)net7_nic_init();net7_nic_info nic=net7_nic_status();memcpy(mac,nic.mac,6);net7_retry();
 }
+/* DNS, TLS and TCP share one foreground transfer on the bootstrap CPU. */
+static unsigned transfer_owner;
+unsigned net7_transfer_acquire(unsigned owner){
+    if(!owner||transfer_owner)return 1;
+    transfer_owner=owner;
+    return 0;
+}
+void net7_transfer_release(unsigned owner){
+    if(transfer_owner==owner)transfer_owner=0;
+}
+#ifdef ENGINE_M14
+#include <engine/printing/transport1413.h>
+#endif
+static void transfer_pump(void){
+    tcp7_pump();
+    tls7_pump();
+    download7_pump();
+#ifdef ENGINE_M14
+    ipp1413_pump();
+#endif
+}
 void net7_pump(void) {
     __atomic_exchange_n(&work,0,__ATOMIC_ACQ_REL);
     uint64_t now=m3_clock_ticks();net7_nic_info nic=net7_nic_status();
     if(nic.present&&nic.status){
         if(configuration.state!=NET7_FAILED){dhcp_state=0;dns_state=NET7_DNS_FAILED;configuration.address=0;
             state(NET7_FAILED,"Ethernet initialization failed. Open System details for its status.");}
-        (void)net7_nic_poll(receive);tcp7_pump();tls7_pump();download7_pump();timer(0);return;
+        (void)net7_nic_poll(receive);transfer_pump();timer(0);return;
     }
     if(!nic.online||nic.status){
         if(configuration.state!=NET7_DISCONNECTED&&configuration.state!=NET7_NO_INTERFACE){dhcp_state=0;dns_state=NET7_DNS_FAILED;configuration.address=0;state(NET7_DISCONNECTED,"Ethernet disconnected. Your files are unchanged.");}
-        (void)net7_nic_poll(receive);tcp7_pump();tls7_pump();download7_pump();timer(0);return;
+        (void)net7_nic_poll(receive);transfer_pump();timer(0);return;
     }
     if(configuration.state==NET7_DISCONNECTED||configuration.state==NET7_NO_INTERFACE||
        (configuration.state==NET7_CONNECTED&&now>=lease_expires))net7_retry();
@@ -203,6 +224,6 @@ void net7_pump(void) {
             else {dns_deadline=now+200;dns_sent=0;(void)dns_send();}
         }
     }
-    tcp7_pump();tls7_pump();download7_pump();timer(dhcp_state||dns_state==NET7_DNS_PENDING||tcp7_active());
+    transfer_pump();timer(dhcp_state||dns_state==NET7_DNS_PENDING||tcp7_active());
 }
 net7_configuration net7_current(void) {return configuration;}

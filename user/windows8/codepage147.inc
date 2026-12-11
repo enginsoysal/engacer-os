@@ -14,7 +14,7 @@ static int MS f_MultiByteToWideChar(unsigned cp,unsigned flags,const char*src,in
   unsigned units=v>65535?2:1;if(capacity&&used+units>(unsigned)capacity){last8(122);return 0;}if(out&&capacity){if(units==1)out[used]=(WCHAR)v;else{v-=0x10000;out[used]=(WCHAR)(0xd800+(v>>10));out[used+1]=(WCHAR)(0xdc00+(v&1023));}}used+=units;
  }return (int)used;
 }
-static int MS f_WideCharToMultiByte(unsigned cp,unsigned flags,const WCHAR*src,int count,char*out,int capacity,const char*default_char,int*used_default){
+int MS f_WideCharToMultiByte(unsigned cp,unsigned flags,const WCHAR*src,int count,char*out,int capacity,const char*default_char,int*used_default){
  if(!src||count==0||count< -1||capacity<0||(capacity&&!out)||(flags&~0x400u)||(cp!=0&&cp!=1&&cp!=65001&&cp!=1252)){last8(87);return 0;}unsigned n=count<0?wlen8(src)+1:(unsigned)count,used=0;if(used_default)*used_default=0;
  for(unsigned i=0;i<n;++i){unsigned v=src[i];if(v>=0xd800&&v<=0xdbff){if(i+1>=n||src[i+1]<0xdc00||src[i+1]>0xdfff){last8(1113);return 0;}v=0x10000+((v-0xd800)<<10)+(src[++i]-0xdc00);}else if(v>=0xdc00&&v<=0xdfff){last8(1113);return 0;}
   unsigned encoded147=UINT32_MAX;if(cp==1252){if(v<128||(v>=160&&v<=255))encoded147=v;else for(unsigned k=0;k<32;++k)if(v==cp1252_high147[k]){encoded147=k+128;break;}if(encoded147>255){encoded147=(uint8_t)(default_char?*default_char:'?');if(used_default)*used_default=1;}}

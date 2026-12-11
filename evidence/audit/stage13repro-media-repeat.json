@@ -1,0 +1,57 @@
+{
+  "round": 44,
+  "source_commit": "e540bf05",
+  "classification": "partial implementation",
+  "severity": "medium",
+  "scope": "Two calls to the production dual_media function using identical KERNEL.ELF, INIT.BIN and normal/efi-fat.img from stage13repro, with the same revision label M14STAGE13PACK and a two-second delay. No recompilation of the OS.",
+  "reproduction": [
+    "Build stage13repro from the milestone 14.13 distro manifest as described in round 43.",
+    "Copy KERNEL.ELF, INIT.BIN and normal/efi-fat.img from build/m14-native into a fresh scratch directory, preserving relative paths.",
+    "With tools/build and tools/local/python on PYTHONPATH, import bios and call bios.dual_media(scratch, 'M14STAGE13PACK'). Save SHA-256 and copies of both dist outputs.",
+    "Wait two seconds and repeat the same call. Compare full image bytes and use PyCdlib to extract /BIOS.IMG;1 and /EFI.IMG;1 from both ISOs."
+  ],
+  "iso": {
+    "bytes": 76535808,
+    "sha256": [
+      "0e0730a7a03559322e225d98837765981a9a0e6aaf6b78aee5d45d8b009dd4dd",
+      "99a6c11996677750565a11e1e1c3e9cbd817dd7d5b6d92128b0fe7db54b8af8d"
+    ],
+    "changed_offsets_zero_based": [
+      32946,
+      32947,
+      33591,
+      33592,
+      33593,
+      33594,
+      33608,
+      33609,
+      33610,
+      33611,
+      33642,
+      33643,
+      33644,
+      33645,
+      49174,
+      49175,
+      49208,
+      49209,
+      49242,
+      49243,
+      49286,
+      49287,
+      49330,
+      49331
+    ],
+    "identical_member_sha256": {
+      "/BIOS.IMG;1": "95f8f4f6108b90e2ca910d853c6993eb713daf5accfa420f3dff7042ea189b32",
+      "/EFI.IMG;1": "a35a3a993bcd9d75222a92cead7215f5614a558e5fa0d5517b47a189ecb2669f"
+    }
+  },
+  "usb": {
+    "bytes": 84934656,
+    "equal": true,
+    "sha256": "0f6e2144ca1e210b6e068135726d50b02a553032c45148fcff59b9beda29037a"
+  },
+  "cause": "ISO volume and directory-record wall-clock timestamps. The pinned pycdlib dependency also regenerates the descriptor modification timestamp during serialization.",
+  "remediation": "Use deterministic UTC ISO metadata including the serialized modification timestamp, then repeat media comparison and boot testing. A second full clean build is required to establish full build reproducibility."
+}

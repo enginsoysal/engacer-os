@@ -1,0 +1,12 @@
+{
+  "build_id": "6d2da17269316799e5b72ec765b4e126",
+  "iso_sha256": "6d183147fbb23fdccda5a7a6380f8db1a925987b27c4795d702b3c38f50ba0f8",
+  "source_commit": "a1f983616440165a222c79e58c8044b242a5bb2a",
+  "caller_sha256": "e27d5687cbdd3c0f2cba0cd538a00a188e220da418be7c40a1104d2d8d1bc96c",
+  "driver_sha256": "6100c142089def325966e4c05f058463ea38681d54994874ad01012bb6d2ee95",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3360862294\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2609758665\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2609758665\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2609758665\nM1413_WDF_QUEUE_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3360862294\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2609758665\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2609758665\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2609758665\nM1413_WDF_QUEUE_PASS\n"
+  },
+  "scope": "Native buffered KMDF control dispatch, input and output lengths, callback output and failure statuses"
+}

@@ -8,6 +8,7 @@ SECTIONS {
  . = ALIGN(4096);
  .data : { *(.data .data.* .ldata .ldata.*) } :data
  .bss : { *(COMMON) *(.bss .bss.* .lbss .lbss.*) } :data
- ASSERT(. <= 0x100100000,"Windows runtime exceeds its 1-MiB bound")
+ /* Keep in sync with W8_RUNTIME_LIMIT in include/engine/windows8.h. */
+ ASSERT(. <= 0x100200000,"Windows runtime exceeds its 2-MiB bound")
  /DISCARD/ : { *(.eh_frame*) *(.comment*) *(.note*) }
 }

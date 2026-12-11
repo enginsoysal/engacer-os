@@ -1,0 +1,12 @@
+{
+  "build_id": "a38d1c5e22577b011d28cb8c12cb7e34",
+  "iso_sha256": "3f967db873b3a712c79d6cf7b5265701d05830f78f0d7112e3b802371a580ba5",
+  "source_commit": "40b978ac6fd818e32255fb73a964d5fc1c1a7d29",
+  "caller_sha256": "8ac8fe8a5d70f984246fc25b097c3d1bd56bc561fbcc8b6c75172e4e7ceb1e55",
+  "fixture_sha256": "57114ad736b97532389f2e4048e10386e79f30ee96f82e9eb1a84d3a34c2cc20",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2419597059\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=3306031587\nPOFX_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "PoFx V1 idle timeout, USB D3/D0 completions and native link readback"
+}

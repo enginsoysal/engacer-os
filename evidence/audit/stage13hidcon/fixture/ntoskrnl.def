@@ -1,0 +1,5 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+IoGetRequestorSessionId
+IofCompleteRequest
+RtlGetActiveConsoleId

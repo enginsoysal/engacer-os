@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "current_capture": {
+    "passed": true,
+    "shown_pixels": 256,
+    "hidden_pixels": 0,
+    "position": [
+      300,
+      240
+    ],
+    "hotspot": [
+      4,
+      5
+    ]
+  },
+  "mutated_pixel": [
+    296,
+    235
+  ],
+  "mutation_rehashed": true,
+  "mutation_rejected": true,
+  "old_cursor_exit": 138,
+  "old_budget_exit": 130,
+  "new_budget_exit": 0,
+  "budget_binary_sha256": "b03a657b162a0bd9a341f942477115cb04ea5da3bc0732c8cd18abf4b74173d1",
+  "iso_sha256": "231ed8331ad3ea6be95fd48bca8d44777c73230d5aa33f5fb19617a1a43550bc"
+}

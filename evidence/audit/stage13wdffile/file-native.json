@@ -1,0 +1,9 @@
+{
+  "build_id": "195873f6cca049ce3f45d996e7c9aae0",
+  "iso_sha256": "634e4d0969573c001d607fd19ff327b5a47fe7fbfea4634e1fe4b60a0ec41bfd",
+  "source_commit": "3d740bc33cacda3b04fc27dc94d26b228255faf9",
+  "caller_sha256": "640b954618670bf2aa5a213d0b89e08b044c8f3d1d4d52ca28458a3a5ee2fc7a",
+  "driver_sha256": "4d26431200303ba7976a743915971d51185fb1ecf05bdc31860e4274f2e0316b",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=195380556\nRunning the Windows executable in a protected process.\n\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2865600123\nFILE mode=0 events=1234\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2865600123\nFILE mode=1 events=1\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2865600123\nFILE mode=2 events=1\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2865600123\nFILE mode=3 events=0\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2865600123\nFILE mode=4 events=1\nM1413_WDF_FILE_PASS\n",
+  "scope": "Native synchronous WDF file creation, I/O, cleanup, close and handle revocation for an owned USB session with rejection and duplicate completion controls"
+}

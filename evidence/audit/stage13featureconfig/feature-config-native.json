@@ -1,0 +1,10 @@
+{
+  "build_id": "79cb074b04c25773ceb76464825dc143",
+  "iso_sha256": "b147148eeccd441fe9c72eb60834751fc573d9c7d977502ac8df6a0eb2dedea1",
+  "source_commit": "5a99b40dc83b8b04d4a0318db666b174fb7d6a45",
+  "fixture_id": 1152771504,
+  "caller_sha256": "32e28f49da35a4181d1178a153748c9be1eeb582a1aaaa639c3f87f90673a633",
+  "driver_sha256": "ad068cfb919bebcf11adea04c38ac70145e61f1d7d84e75f455ce55a78cb37d0",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=48443983\nRunning the Windows executable in a protected process.\n\nMapped PE image: FeatureConfig.sys bytes=20480 source-fnv32=3434568291\nMapped PE image: FeatureConfig.sys bytes=20480 source-fnv32=3434568291\nMapped PE image: FeatureConfig.sys bytes=20480 source-fnv32=3434568291\nMapped PE image: FeatureConfig.sys bytes=20480 source-fnv32=3434568291\nMapped PE image: FeatureConfig.sys bytes=20480 source-fnv32=3434568291\nMapped PE image: FeatureConfig.sys bytes=20480 source-fnv32=3434568291\nM1413_WDM_PRIVATE_FEATURE_SET_UPDATE_REMOVE_PASS\n",
+  "scope": "Synthetic WDM caller and driver with actual app-private registry value readback"
+}

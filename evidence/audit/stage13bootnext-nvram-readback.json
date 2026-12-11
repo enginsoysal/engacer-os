@@ -1,0 +1,27 @@
+{
+  "round": 84,
+  "previous_run": "stage13bootnext-retained-usb-retest.json",
+  "vars_sha256": "5bbadd4c151c8ac5449904e902f6c6750a407bd21f92da4f6db726e71ce279d4",
+  "BootE001_record_states": {
+    "0x3d": 12,
+    "0x3f": 1
+  },
+  "BootNext_record_states": {
+    "0x3d": 12,
+    "0x3f": 1
+  },
+  "BootNext_value": "0xe001",
+  "active_BootOrder": [
+    [
+      57345,
+      57344,
+      1,
+      0
+    ]
+  ],
+  "gpt_partition_number": 2,
+  "gpt_partition_guid": "38f34d73-0026-0000-894d-b33800000002",
+  "gpt_start_lba": 10240,
+  "gpt_sectors": 262144,
+  "boot_option_matches_disk_gpt": true
+}

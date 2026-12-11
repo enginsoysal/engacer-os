@@ -1,6 +1,99 @@
 /* Compatibility coordinates are 96-DPI logical units; the compositor applies the native display scale. */
 typedef struct {int left,top,right,bottom;} win_rect144;
+
+static int MS f_SetRect(win_rect144 *out,int left,int top,int right,int bottom){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return 0;
+ *out=(win_rect144){left,top,right,bottom};
+ return 1;
+}
+
+static int MS f_SetRectEmpty(win_rect144 *out){return f_SetRect(out,0,0,0,0);}
+
+static int MS f_OffsetRect(win_rect144 *rect,int x,int y){
+ if(!rect||sys8(W8_SYS_ACCESS,(uintptr_t)rect,sizeof(*rect),3,0,0))return 0;
+ *rect=(win_rect144){
+  (int32_t)((uint32_t)rect->left+(uint32_t)x),(int32_t)((uint32_t)rect->top+(uint32_t)y),
+  (int32_t)((uint32_t)rect->right+(uint32_t)x),(int32_t)((uint32_t)rect->bottom+(uint32_t)y)
+ };
+ return 1;
+}
+
+static int rect_nonempty144(win_rect144 rect){
+ return rect.left<rect.right&&rect.top<rect.bottom;
+}
+
+#ifdef ENGINE_M14
+static win_rect144 rect_intersection148(win_rect144 a,win_rect144 b){
+ win_rect144 result={a.left>b.left?a.left:b.left,a.top>b.top?a.top:b.top,
+                     a.right<b.right?a.right:b.right,a.bottom<b.bottom?a.bottom:b.bottom};
+ return rect_nonempty144(result)?result:(win_rect144){0};
+}
+
+static int MS f_IntersectRect(win_rect144 *out,const win_rect144 *a,const win_rect144 *b){
+ if(!out||!a||!b||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)a,sizeof(*a),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)b,sizeof(*b),1,0,0))return 0;
+ *out=rect_intersection148(*a,*b);
+ return rect_nonempty144(*out);
+}
+#endif
+
+static int MS f_UnionRect(win_rect144 *out,const win_rect144 *a,const win_rect144 *b){
+ if(!out||!a||!b||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)a,sizeof(*a),1,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)b,sizeof(*b),1,0,0))return 0;
+ win_rect144 left=*a,right=*b;
+ int left_present=rect_nonempty144(left),right_present=rect_nonempty144(right);
+ if(!left_present)*out=right_present?right:(win_rect144){0};
+ else if(!right_present)*out=left;
+ else *out=(win_rect144){
+  left.left<right.left?left.left:right.left,
+  left.top<right.top?left.top:right.top,
+  left.right>right.right?left.right:right.right,
+  left.bottom>right.bottom?left.bottom:right.bottom
+ };
+ return left_present||right_present;
+}
 static unsigned window_metrics144(wui_metrics144*out){int64_t status=ui_call144(WUI_METRICS144,0,out,0);if(status<0){last8((unsigned)-status);return 0;}return 1;}
+typedef struct {
+ WCHAR device[32];
+ uint16_t spec_version,driver_version,size,driver_extra;
+ uint32_t fields;
+ uint8_t display_options[16];
+ uint16_t printer_options[5];
+ WCHAR form_name[32];
+ uint16_t log_pixels;
+ uint32_t bits_per_pixel,width,height,flags,frequency;
+ uint32_t extended[8];
+} win_display_mode144;
+_Static_assert(sizeof(win_display_mode144)==220,"Win64 DEVMODEW size");
+_Static_assert(offsetof(win_display_mode144,bits_per_pixel)==168,"Win64 DEVMODEW display fields");
+
+#ifdef ENGINE_M14
+static const WCHAR display_adapter148[]=u"\\\\.\\DISPLAY1";
+static unsigned display_adapter_name148(const WCHAR *name){
+ return !name||((uintptr_t)name>65535&&ui_class_name_equal144(display_adapter148,name));
+}
+#endif
+static int MS f_EnumDisplaySettingsW(const WCHAR *device,unsigned index,win_display_mode144 *out){
+#ifdef ENGINE_M14
+ if(!display_adapter_name148(device)||(index!=0&&index!=UINT32_MAX&&index!=UINT32_MAX-1))return 0;
+#else
+ if(device||(index!=0&&index!=UINT32_MAX))return 0;
+#endif
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),3,0,0)||
+    out->size!=sizeof(*out))return 0;
+ wui_display_mode144 mode;
+ if(ui_call144(WUI_METRICS144,0,&mode,1)<0)return 0;
+ *out=(win_display_mode144){
+  .size=sizeof(*out),.fields=0x1c0000,
+  .bits_per_pixel=mode.bits_per_pixel,.width=mode.width,.height=mode.height
+ };
+#ifdef ENGINE_M14
+ memcpy(out->device,display_adapter148,sizeof(display_adapter148));
+#endif
+ return 1;
+}
 static HANDLE MS f_GetDesktopWindow(void){wui_metrics144 metrics;return window_metrics144(&metrics)?DESKTOP_HANDLE148:0;}
 #ifdef ENGINE_M14
 #define WINDOW_STATION1411 UINT64_C(0x5753540000000001)
@@ -58,7 +151,28 @@ static int MS f_ScreenToClient(HANDLE handle,void*point){return window_point144(
 #ifdef ENGINE_M14
 #include "map-points148.inc"
 #endif
-static int MS f_MoveWindow(HANDLE handle,int x,int y,int width,int height,int repaint){(void)repaint;lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);if(!w||w->thread!=tid142()||!ui_refresh144(w)){lock_leave142(&ui_lock144);last8(w?5:1400);return 0;}wui_description144 previous=w->description;w->description.bounds=(wui_rect144){x,y,width,height};unsigned ok=ui_sync144(w);if(!ok)w->description=previous;lock_leave142(&ui_lock144);if(!ok)return 0;win_rect144 client;f_SendMessageW(handle,3,0,(x&65535)|((int64_t)(y&65535)<<16));if(f_GetClientRect(handle,&client))f_SendMessageW(handle,5,0,(client.right&65535)|((int64_t)(client.bottom&65535)<<16));return 1;}
+static int MS f_UpdateWindow(HANDLE);
+static int MS f_MoveWindow(HANDLE handle,int x,int y,int width,int height,int repaint){
+ lock_enter142(&ui_lock144);
+ ui_window_runtime144 *w=ui_window_lookup144(handle);
+ if(!w||w->thread!=tid142()||!ui_refresh144(w)){
+  lock_leave142(&ui_lock144);
+  last8(w?5:1400);
+  return 0;
+ }
+ wui_description144 previous=w->description;
+ w->description.bounds=(wui_rect144){x,y,width,height};
+ unsigned ok=ui_sync144(w);
+ if(!ok)w->description=previous;
+ lock_leave142(&ui_lock144);
+ if(!ok)return 0;
+ f_SendMessageW(handle,3,0,(x&65535)|((int64_t)(y&65535)<<16));
+ win_rect144 client;
+ if(f_GetClientRect(handle,&client))
+  send_message144(handle,5,0,(client.right&65535)|((int64_t)(client.bottom&65535)<<16),repaint!=0);
+ if(repaint)f_UpdateWindow(handle);
+ return 1;
+}
 static HANDLE MS f_GetDlgItem(HANDLE parent,int id){lock_enter142(&ui_lock144);HANDLE result=0;for(ui_window_runtime144*w=ui_runtime_windows144;w;w=w->next)if(w->description.parent==parent&&w->id==id){result=w->handle;break;}lock_leave142(&ui_lock144);if(!result)last8(1421);return result;}
 static int64_t MS f_SendDlgItemMessageW(HANDLE parent,int id,unsigned message,uint64_t wp,int64_t lp){HANDLE child=f_GetDlgItem(parent,id);return child?f_SendMessageW(child,message,wp,lp):0;}
 static int MS f_SetDlgItemTextW(HANDLE parent,int id,const WCHAR*text){HANDLE child=f_GetDlgItem(parent,id);return child?f_SetWindowTextW(child,text):0;}
@@ -68,6 +182,14 @@ static int MS f_IsZoomed(HANDLE handle){wui_view144 v;return window_view144(hand
 static unsigned MS f_GetDialogBaseUnits(void){wui_metrics144 m;return window_metrics144(&m)?(m.base_x&65535)|(m.base_y<<16):0;}
 static int MS f_MapDialogRect(HANDLE handle,win_rect144*rect){if(!rect||!f_IsWindow(handle)){last8(87);return 0;}unsigned units=f_GetDialogBaseUnits();int64_t values[4]={(int64_t)rect->left*(units&65535)/4,(int64_t)rect->top*(units>>16)/8,(int64_t)rect->right*(units&65535)/4,(int64_t)rect->bottom*(units>>16)/8};for(unsigned i=0;i<4;++i)if(values[i]<INT32_MIN||values[i]>INT32_MAX){last8(87);return 0;}*rect=(win_rect144){(int)values[0],(int)values[1],(int)values[2],(int)values[3]};return 1;}
 static int MS f_SystemParametersInfoW(unsigned action,unsigned value,void*out,unsigned flags){(void)value;if(!out||flags){last8(87);return 0;}wui_metrics144 m;if(!window_metrics144(&m))return 0;if(action==0x30){*(win_rect144*)out=(win_rect144){0,0,(int)m.width,(int)m.work_height};return 1;}last8(50);return 0;}
+#ifdef ENGINE_M14
+static int MS f_SystemParametersInfoA(unsigned action,unsigned value,void*out,unsigned flags){
+ /* SPI_GETWORKAREA uses the same RECT on both entry points. */
+ if(action!=0x30){last8(50);return 0;}
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(win_rect144),2,0,0)){last8(998);return 0;}
+ return f_SystemParametersInfoW(action,value,out,flags);
+}
+#endif
 static HANDLE MS f_MonitorFromWindow(HANDLE handle,unsigned flags){if(flags>2){last8(87);return 0;}if(!f_IsWindow(handle)&&!flags)return 0;return UINT64_C(0x4d000001);}
 #ifdef ENGINE_M14
 #include "monitor148.inc"

@@ -1,0 +1,27 @@
+{
+  "build_id": "e2556a2c9031b4127258a3923e0a5641",
+  "source_commit": "ed17878e54cff7b6176ab0fdda07f58439da4bc7",
+  "iso_sha256": "87036aea683ecccf530a5ca4c26ac85c21d6a045afdbc525ba742af3db33a29c",
+  "executable": "windows-d3d9-depth.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "712a9b4783a3b7b8cac7f6c7e4f0e74808bca527f0b94175353e22e1135de1c9",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 4608,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_D3D9_PIXELS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-depth.exe bytes=16384 source-fnv32=3875501244\nRunning the original Windows executable in a protected process.\n\nM14_D3D9_PIXELS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

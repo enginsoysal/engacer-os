@@ -1,0 +1,7 @@
+Host WinUSB ABI observations, static inspection only.
+winusb.dll SHA256 5D4C0816D8C2D809640A9E35A2B519CDE5BE59BB6C12AEA294D2D3D627AE56AE
+Image base 0x180000000.
+Initialize calls DeviceIoControl with 0x0350C068 (2 bytes in, 2 out), then 0x0350C004 (descriptor output sizes 18 and 9 seen).
+ReadPipe at 0x1800043A3 passes 0x0350401E (METHOD_OUT_DIRECT), two input bytes and the read buffer as the second buffer.
+WritePipe at 0x180005633 passes 0x03508021 (METHOD_IN_DIRECT), two input bytes and the write buffer as the second buffer.
+The private endpoint currently admits only vendor-type buffered controls. The original bulk controls require the direct-I/O request contract on an owned device session.

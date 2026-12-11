@@ -14,9 +14,15 @@ v=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v)
 
 
+def require(condition, detail):
+    if not condition:
+        raise AssertionError(detail)
+
+
 def main():
     work=ROOT/'build/m8/rename'
     work.mkdir(parents=True,exist_ok=True)
+    (work/'results.json').unlink(missing_ok=True)
     tools=pinned_tools()
     flags=['-std=c17','-O2','-Wall','-Wextra','-Werror','-ffreestanding','-fno-builtin',
            '-fno-stack-protector','-DENGINE_M8','-I',ROOT/'include']
@@ -69,48 +75,49 @@ def main():
     stable=b'Independent document'
     disk=Disk()
     volume=disk.volume()
-    assert lib.v6_format(c.byref(volume))==0
-    assert lib.v6_mkdir(c.byref(volume),b'/Documents')==0
+    require(lib.v6_format(c.byref(volume))==0, 'lib.v6_format(c.byref(volume))==0')
+    require(lib.v6_mkdir(c.byref(volume),b'/Documents')==0, "lib.v6_mkdir(c.byref(volume),b'/Documents')==0")
     for name,payload in [(b'a.zip',a),(b'b.zip',b),(b'stable.txt',stable)]:
         @v.SOURCE
         def source(ctx,offset,p,n):
             c.memmove(p,payload[offset:offset+n],n)
             return 0
-        assert lib.v6_put(c.byref(volume),b'/Documents/'+name,len(payload),source,None)==0
+        require(lib.v6_put(c.byref(volume),b'/Documents/'+name,len(payload),source,None)==0, "lib.v6_put(c.byref(volume),b'/Documents/'+name,len(payload),source,None)==0")
 
     baseline=bytes(disk.data)
     for source,target,replace in [(b'/Documents',b'/Moved',0),
                                   (b'/Documents/a.zip',b'/Missing/new.zip',0),
                                   (b'/Documents/a.zip',b'/Documents/b.zip',0),
                                   (b'/Documents/a.zip',b'/../escape',1)]:
-        assert lib.v6_rename(c.byref(volume),source,target,replace)!=0
-        assert bytes(disk.data)==baseline
+        require(lib.v6_rename(c.byref(volume),source,target,replace)!=0, 'lib.v6_rename(c.byref(volume),source,target,replace)!=0')
+        require(bytes(disk.data)==baseline, 'bytes(disk.data)==baseline')
 
     def inspect(d):
         mounted=d.volume()
-        assert lib.v6_mount(c.byref(mounted))==0
+        require(lib.v6_mount(c.byref(mounted))==0, 'lib.v6_mount(c.byref(mounted))==0')
         files={}
         for entry in mounted.entries:
             if entry.kind==1:
                 path=entry.path
-                assert lib.v6_verify(c.byref(mounted),path)==0
+                require(lib.v6_verify(c.byref(mounted),path)==0, 'lib.v6_verify(c.byref(mounted),path)==0')
                 files[path]=bytes(d.data[entry.first*4096:entry.first*4096+entry.size])
         return files
 
     disk.calls=0
-    assert lib.v6_rename(c.byref(volume),b'/Documents/a.zip',b'/Documents/b.zip',1)==0
+    require(lib.v6_rename(c.byref(volume),b'/Documents/a.zip',b'/Documents/b.zip',1)==0, "lib.v6_rename(c.byref(volume),b'/Documents/a.zip',b'/Documents/b.zip',1)==0")
     writes=disk.calls
+    require(writes > 0, 'successful rename made no disk writes or flushes')
     before={b'/Documents/a.zip':a,b'/Documents/b.zip':b,b'/Documents/stable.txt':stable}
     after={b'/Documents/b.zip':a,b'/Documents/stable.txt':stable}
-    assert inspect(disk)==after
+    require(inspect(disk)==after, 'inspect(disk)==after')
     cases=0
     for torn in (False,True):
         for fail in range(1,writes+1):
             interrupted=Disk(baseline,fail=fail,torn=torn)
             mounted=interrupted.volume()
-            assert lib.v6_mount(c.byref(mounted))==0
-            assert lib.v6_rename(c.byref(mounted),b'/Documents/a.zip',b'/Documents/b.zip',1)!=0
-            assert inspect(interrupted) in (before,after)
+            require(lib.v6_mount(c.byref(mounted))==0, 'lib.v6_mount(c.byref(mounted))==0')
+            require(lib.v6_rename(c.byref(mounted),b'/Documents/a.zip',b'/Documents/b.zip',1)!=0, "lib.v6_rename(c.byref(mounted),b'/Documents/a.zip',b'/Documents/b.zip',1)!=0")
+            require(inspect(interrupted) in (before,after), 'inspect(interrupted) in (before,after)')
             cases+=1
     paths=[ROOT/'kernel/storage/volume6.c',ROOT/'include/engine/storage/volume6.h',Path(__file__)]
     report={'passed':True,'scope':'actual C native-volume rename; host execution, no guest app claim',

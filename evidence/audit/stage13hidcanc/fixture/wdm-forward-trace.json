@@ -1,0 +1,12 @@
+{
+  "build_id": "d05b6e77ee38f6ebc2c381e3967bed50",
+  "iso_sha256": "9e60bf772208574f9046cc599f0fb686144db614b15987e24fae8735de680aa7",
+  "source_commit": "665e40b01e3bf83e096a80e05a3ba3a831409243",
+  "caller_sha256": "cbe208f6b91bb59b0c39470f8d971f1d7b0b2f7322c00a29d517cad47eec756e",
+  "fixture_sha256": "2b7adb68ca02df906f8232dced44e7592c080a5ce960f579c6ccc9b8aaa7a60f",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3352714935\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=2552990318\nMapped PE image: fixture.sys bytes=20480 source-fnv32=2552990318\nMapped PE image: fixture.sys bytes=20480 source-fnv32=2552990318\nMapped PE image: fixture.sys bytes=20480 source-fnv32=2552990318\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "IoCancelIrp atomic callback handoff, second cancel without callback, canceled bus submission and native readback"
+}

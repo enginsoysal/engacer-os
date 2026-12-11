@@ -1,0 +1,7 @@
+{
+  "platform": "Windows",
+  "mutation": "Omit qsort while keeping the record and ordering checks",
+  "exit": 3,
+  "expected_exit": 3,
+  "binary_sha256": "831cff885b5997519ede02f08af5337f3816cd78ec10a0e43e72f7788436648c"
+}

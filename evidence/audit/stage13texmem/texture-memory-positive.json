@@ -1,0 +1,31 @@
+{
+  "build_id": "47e6421b840cfa9c70828045c13a1ba1",
+  "source_commit": "3aa061c2c189f1c85c8fbcc30893f245152a0b0b",
+  "iso_sha256": "60a88f9683fe6e76228ca168e2d194cb55ddc96872f9597fd3404b5b5933da9b",
+  "executable": "windows-d3d9-budget.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "b03a657b162a0bd9a341f942477115cb04ea5da3bc0732c8cd18abf4b74173d1",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 2560,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-budget.exe bytes=16384 source-fnv32=1246951229\nRunning the original Windows executable in a protected process.\n\nM14_D3D9_TEXTURE_BUDGET_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "source_filename": "windows-d3d9-budget.exe",
+  "passed": null,
+  "finished_during_observation": true,
+  "entry_dispatch_observed": true,
+  "unsupported_imports": [],
+  "observed_windows": []
+}

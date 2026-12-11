@@ -1,0 +1,9 @@
+{
+  "scope": "Production cookie parser with deterministic test entropy adapter",
+  "normal": 0,
+  "mutation_result": 6,
+  "normal_sha256": "fd82b25d523da1cf44fc2fdfbe7045a2d0aa79bb199d4f2847b0438c88464c7f",
+  "mutation_sha256": "738727e9f4338d92d92f3bd7d7cd8c59d0832b4670720b8a9bfd60c92911e31b",
+  "mutation": "Skip writing the initialized cookie",
+  "source_commit": "700d29f67bff0b4cc0a2b833e6b60e3b14379395"
+}

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "build_id": "f9714c6ac1b24be0689ef9e9e7be5538",
+  "iso_sha256": "b5a25aecf97e2fdc065dddad8275017425e9088bc651b20bdf67010f444312f2",
+  "source_commit": "9bf0d686",
+  "disk_only_starts": 2,
+  "profiles": {
+    "UAS": {
+      "in_flight_transfer_disconnected": true,
+      "released_dma_pages": 8,
+      "replacement_probed": true,
+      "backing_unchanged": true,
+      "replacement_file_byte_match": true,
+      "replacement_file_sha256": "0929e41376e18be0ce3509d3b717197ff9727860b9438d7691336aeec094a4fe",
+      "host_observed_disconnect_ms": 78.0
+    },
+    "BOT": {
+      "in_flight_transfer_disconnected": true,
+      "released_dma_pages": 7,
+      "replacement_probed": true,
+      "backing_unchanged": true,
+      "replacement_file_byte_match": true,
+      "replacement_file_sha256": "0929e41376e18be0ce3509d3b717197ff9727860b9438d7691336aeec094a4fe",
+      "host_observed_disconnect_ms": 78.0
+    }
+  }
+}

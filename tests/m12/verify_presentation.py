@@ -6,6 +6,8 @@ ROOT=common.ROOT;WORK=ROOT/'build/m12/stage6';OUT=ROOT/'evidence/M12/6'
 load=common.load;sha=common.sha;write=common.write
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     assert not (OUT/'publication-results.json').exists()
     meta=load(ROOT/'dist/m12stage6-build-manifest.json');starter=load(ROOT/'dist/m12stage6-starter-manifest.json')
     native=load(WORK/'presentation-native/results.json');host=load(WORK/'presentation-host/results.json');tips=load(WORK/'name-tips/results.json')

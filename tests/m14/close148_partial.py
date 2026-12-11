@@ -4,6 +4,8 @@ from datetime import datetime,timezone
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 def main():
+ if not __debug__:
+  raise RuntimeError('Run publication closure without Python optimization to keep its checks active')
  out=ROOT/'evidence/M14/8'
  def read(p):return json.loads(p.read_text(encoding='utf-8'))
  a=read(out/'acceptance-results.json');d=read(out/'downloads.json');v=read(out/'visual-review.json');r=read(out/'website-readback.json');links=read(out/'website-links.json');home=read(out/'homepage-blocker.json')

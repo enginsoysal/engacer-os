@@ -1,0 +1,12 @@
+{
+  "build_id": "2fad7a420e3ef7d619f7c1c92682193d",
+  "iso_sha256": "85ed2683f68c4845387319b48cb82b904da2e7c8291199f4ee0dc5cddecab353",
+  "source_commit": "e343ae66512ec1bf7a7d393f68b2f9d55919e173",
+  "caller_sha256": "fb85400a1ceef5384ae64af4edf1d440c447163046f642e99518b018c1def2c2",
+  "fixture_sha256": "ba5830e3a5f91a24278c15e0ca6b119b41b4d2890bb9fcf9d6a0a92b396f1a02",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=569727423\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=2622851402\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM primary-token session matches Win32 and released reference is rejected"
+}

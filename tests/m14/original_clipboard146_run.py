@@ -64,7 +64,7 @@ def main():
    for name in invalid:
     p.desktop(54000,True);p.desktop(54016,True);choose_path(folder+'/'+name);c.key(g,'ret');raw=ui.memory(g,*ui.symbol('picker12',installed=True));assert b'not a supported UTF-8 text file'in raw;assert bytes(t.app_view(g).text)==expected and not t.app_view(g).dirty;p.desktop(54010,True);invalid_checks.append(name)
    report['invalid_utf8_keeps_current_document']=invalid_checks
-   p.desktop(49002,True);t.focus(g,p,front);value=task(g,p,12005);assert 'Mapped original image: 7z.exe' in value and '7-Zip' in value;report['subsequent_original_console_success']=True
+   p.desktop(49002,True);t.focus(g,p,front);value=task(g,p,12005);assert any(marker + 'image: 7z.exe' in value for marker in ('Mapped PE ', 'Mapped original ')) and '7-Zip' in value;report['subsequent_original_console_success']=True
   assert ui.s.s.document(disk,saved_path,8192)==expected;assert ui.s.s.document(disk,folder+'/'+leaf,4096)==payload;report['native_saved_bytes_verified']=True;report['source_file_unchanged']=True;report['passed']=True
  except Exception:report['error']=ui.q.clean(traceback.format_exc());raise
  finally:(out/'results.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8');print(json.dumps(report,indent=2),flush=True)

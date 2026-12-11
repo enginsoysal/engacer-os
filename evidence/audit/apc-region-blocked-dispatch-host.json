@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "scope": "Extracted production dispatcher with controlled target state and wait token",
+  "mutation": "Set target ready immediately before delivery",
+  "results": {
+    "valid": 0,
+    "forced_completion": 2
+  },
+  "production_body_sha256": "b488529952c094a7f1ebd2d1f02c6eabab69c731ca2e5893da2e015336015596"
+}

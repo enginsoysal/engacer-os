@@ -1,0 +1,11 @@
+{
+  "scope": "Native implementation compiled with controlled registry and module boundary",
+  "checks": [
+    "initial unchanged store emits no notification",
+    "removed subscription cannot receive a change",
+    "changed payload and stamp visible in exactly one callback",
+    "repeat dispatch does not re-deliver",
+    "dispatch-level unregister refused",
+    "driver teardown revokes old handle"
+  ]
+}

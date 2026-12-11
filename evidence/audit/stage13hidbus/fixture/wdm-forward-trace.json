@@ -1,0 +1,12 @@
+{
+  "build_id": "caf6a50d2883fbd7ec64c3ddfd1c09f3",
+  "iso_sha256": "81815c2ca7e4d006876df1402e1bd6998863bcc04d50956d640406b76fdc2cd2",
+  "source_commit": "46610e079a494c1e25639e99f985a2003d49753c",
+  "caller_sha256": "cbe208f6b91bb59b0c39470f8d971f1d7b0b2f7322c00a29d517cad47eec756e",
+  "fixture_sha256": "131596aea87df733a5935c663f98bb2f8dd28777653e21f89700b0dff26172b4",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3352714935\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=2329489144\nMapped PE image: fixture.sys bytes=20480 source-fnv32=2329489144\nMapped PE image: fixture.sys bytes=20480 source-fnv32=2329489144\nMapped PE image: fixture.sys bytes=20480 source-fnv32=2329489144\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Terminal POWER IRP D3/D0, native link readback U3/U0, unsupported and canceled IRP without link change"
+}

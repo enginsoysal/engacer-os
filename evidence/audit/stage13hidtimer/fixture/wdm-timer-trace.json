@@ -1,0 +1,12 @@
+{
+  "build_id": "531174afd58a7b91196e1f6a92f0f5cd",
+  "iso_sha256": "b9b574f4ddc1bade37193205010575c8975e5fae3252d43a8f6696fc4df40009",
+  "source_commit": "a7530333c12c4f3e0d0acc60f2826664b223e3e5",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "6cb24bc496f64809ab51be63ae05bff415693b1202f689694fdc7c84034e7060",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=2984478313\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Native WDM timer wait, rearm, cancel, expiry, manual and auto-reset behavior"
+}

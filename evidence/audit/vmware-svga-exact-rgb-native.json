@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "build_id": "15fdff067ba7e5e264b17fb9222321e6",
+  "iso_sha256": "dab751d05667dc9cb6d484aff11599c7f98f7292c713f342bc3e341bf116e23c",
+  "starter_sha256": "6e1cb12d570e2bd81f50f70d081a7cef13e710b686aa632caa06796754793eff",
+  "profile": "VMware SVGA, UEFI",
+  "svga_fifo_active": true,
+  "simulated_completion_timeout": true,
+  "recovery_trigger": "simulated-timeout",
+  "recovered_to_framebuffer": true,
+  "calculator_opened_after_recovery": true,
+  "existing_vm_inventory_unchanged": true,
+  "accelerated_desktop_move": {
+    "completed_fifo_copies": 2,
+    "visible_content_match": 1.0,
+    "displacement_pixels": [
+      36,
+      24
+    ],
+    "framebuffer_pixels": [
+      1024,
+      768
+    ],
+    "framebuffer_upload_pixels_avoided": 1020800,
+    "device_confirmed_fences": 2
+  },
+  "accelerated_windows_window_move": {
+    "caller": "bundled original 7-Zip File Manager",
+    "completed_fifo_copies": 2,
+    "visible_content_match": 1.0,
+    "displacement_pixels": [
+      40,
+      30
+    ],
+    "original_app_closed": true,
+    "device_confirmed_fences": 2
+  },
+  "prior_luma_oracle_accepted_all_pixels_with_wrong_red_channel": true,
+  "exact_rgb_oracle_rejected_all_mutated_pixels": true,
+  "artifacts_sha256": {
+    "before-drag.png": "e1d44af1e77bc72c3e95e3c8382a01bf82d49ddb5bcae4e2bd9e35efe9bcad3b",
+    "after-drag.png": "3bda78861ac56c2fa8a7437cbf6c31fd5bb62e3a1e9fe68837cf61b84f8d5b2b",
+    "windows-before-drag.png": "ca959cb595f418600f2909158d91024a301ec227eef2a337b0f47cd00be6e926",
+    "windows-after-drag.png": "3acc5d9a81966ecdece57a3b8232760a61dbfb4c787a20a1a299c32b306dccab",
+    "serial.log": "f353c7b0a1e769715bc44d667c63b20aee91116385500c18319c1014fa72ff60"
+  },
+  "observer_sha256": {
+    "tests/m14/svga1413_vmware.py": "d9971c7ed5c66b6b14e98265a86ec39152d7a0dac3a07f6dfe1465f35ffb4fe5",
+    "tests/m7/rfb.py": "b5820d740ae7a7b558286fcf27aa0fd7b964632004be9f02e138a05a962e5c0c",
+    "tests/m9/rfb.py": "15aaf0c9789ebf3c2550984b378f896f268e3c118f58059bf62e33077a3c3079"
+  }
+}

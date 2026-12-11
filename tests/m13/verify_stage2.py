@@ -13,6 +13,8 @@ def fixed_setup(path):
   assert len(values)==1,(section,values);sections[section]=int(values[0],16)
  return dict(bytes=sum(sections.values()),sections=sections)
 def main():
+ if not __debug__:
+  raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
  out=ROOT/'evidence/M13/2';assert not (out/'publication-results.json').exists()
  work=ROOT/'build/m13/stage2';meta=read(ROOT/'dist/m13stage2-build-manifest.json');starter=read(ROOT/'dist/m13stage2-starter-manifest.json')
  iso=meta['artifacts']['EngacerOS-M13STAGE2.iso']['sha256'];profiles={n:read(work/n/'results.json') for n in ('ordinary','compact','1024','150','4k')};journeys={n:read(work/('journey-'+n)/'results.json') for n in ('pointer','keyboard-compact','pointer-150','pointer-4k')};vm=read(work/'vmware-results/results.json');smoke=read(work/'candidate3-smoke/results.json')

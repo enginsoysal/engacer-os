@@ -1,0 +1,26 @@
+{
+  "build_id": "25fdae2c633c0cf3b7a8d91d80703b2d",
+  "iso_sha256": "e08655d221cc0425d79ba393ea41ae13401fcbad416f8d4fa09cf401651a24bd",
+  "executable": "legacy-crt-regular.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "186579b59ce8d0b9a13cad06b0381629b7dcf169de5022a9c8275b115fd50cc6",
+  "scope": "Ordinary product picker, original x64 executable with no arguments",
+  "original_file_bytes": 4096,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": 0,
+  "windows_output": "M14_LEGACY_CRT_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: legacy-crt-regular.exe bytes=20480 source-fnv32=163296968\nRunning the original Windows executable in a protected process.\n\nM14_LEGACY_CRT_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

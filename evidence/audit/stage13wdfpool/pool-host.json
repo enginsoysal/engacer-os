@@ -1,0 +1,9 @@
+{
+  "revision": "d4b0835bf2039ee8d72b15f8dc999b6ecd13bace",
+  "zero_tag_and_tagged_free": 0,
+  "wrong_tag": 29,
+  "double_free": 29,
+  "mutation_requires_a_tag": 29,
+  "guard_exit_code": 29,
+  "scope": "Production pool code, host mapping and lock adapters"
+}

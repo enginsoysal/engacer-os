@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "build_id": "18d27ba62ea142cb78c3a0962a3d4a43",
+  "iso_sha256": "f401637e5deb68af2ab36ad1bf9496a5ae98b84e29c73996c11ed3435618f186",
+  "fixture_sha256": "33d3090834a12e514b8d1e2ed4611bd47a2342921e41a700cb92c21110e49862",
+  "control_chords": [
+    "C",
+    "H",
+    "I",
+    "J",
+    "BACKSPACE",
+    "TAB",
+    "ENTER"
+  ],
+  "retained_pages": 0
+}

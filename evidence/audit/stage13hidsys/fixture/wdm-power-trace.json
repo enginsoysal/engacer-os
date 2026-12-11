@@ -1,0 +1,12 @@
+{
+  "build_id": "1853003f5c47eb3b717454bc43a3c292",
+  "iso_sha256": "aedb93834f5d9b46b5f545ac833aabcc6e2ec2d8cd4b175f1277151a66af413e",
+  "source_commit": "8a094c0196e2362d5b705c998f933a3779107344",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "47fa483458739a4252a281c5f257e6b503207d88fffc342e61878d1e85af10ce",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=513889466\nMODULE_INFO_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Private WDM module list matched with actual loaded driver and shared version profile"
+}

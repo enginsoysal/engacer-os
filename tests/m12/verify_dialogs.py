@@ -14,6 +14,8 @@ def public(data):
     return data
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     assert not (OUT/'publication-results.json').exists()
     meta=load(ROOT/'dist/m12stage8-build-manifest.json');starter=load(ROOT/'dist/m12stage8-starter-manifest.json')
     groups=['dialogs-native','dialogs-formats-smoke','dialogs-profiles','dialogs-fault','dialogs-preferences','dialogs-storage','dialogs-filters','bios','vmware-results','motion','document-host','pack-host','recovery']

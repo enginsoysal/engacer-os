@@ -1,0 +1,26 @@
+{
+  "build_id": "a455de735a1fbf218be926f4eb4eb2c4",
+  "iso_sha256": "c691840ad6fc9f7c90690b8e19b712fe0bb083faa2be3485b3f53b45bb21d559",
+  "executable": "windows-wide-format-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "5328cefdd045ef493410a70783fb70315af00bbd4f37df7c8d5d47b9505167e8",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 3072,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_WIDE_FORMAT_PASS\n",
+  "observed_original": false,
+  "native_state": 3,
+  "native_exit": 1,
+  "native_message": "The fixed Windows image base is outside the supported x64 address range.",
+  "native_output": "\nEngacer OS: The fixed Windows image base is outside the supported x64 address range.\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 The fixed Windows image base is outside the supported x64 address range.",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ],
+  "passed": false,
+  "matched_startup_result": false
+}

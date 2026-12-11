@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "build_id": "300d04673eb54efe4ed26c19d155139a",
+  "iso_sha256": "cbdec8134f529d03914d65159064dfa4a31ae9c7382829bdcda9eb89ef4f1e93",
+  "fixture_sha256": "037ee990561bba175ed458a014caefe9786e42003996308ccd392c3bcb2bd4f0",
+  "control_chords": [
+    "C",
+    "H",
+    "I",
+    "J",
+    "BACKSPACE",
+    "TAB",
+    "ENTER"
+  ],
+  "retained_pages": 0,
+  "private_queue_while_control_physically_held": true,
+  "hid_report_descriptors": {
+    "keyboard": {
+      "usage_page": 1,
+      "usage": 6,
+      "input_bytes": 8,
+      "output_bytes": 1
+    },
+    "mouse": {
+      "usage_page": 1,
+      "usage": 2,
+      "input_bytes": 4,
+      "output_bytes": 0
+    }
+  },
+  "confirmed_on_disk_boots": 2
+}

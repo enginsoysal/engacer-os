@@ -1,0 +1,82 @@
+{
+  "round": 108,
+  "source_commit": "62972e90",
+  "boot": {
+    "passed": true,
+    "baseline": false,
+    "stage": "M14.13",
+    "build_id": "9aac7411c9aaef8b48119e5010f68203",
+    "iso_sha256": "8aa8ea91fba659e4dffbdb2554b9ff1ef03e670deb7d8a7207d375c3885f59b9",
+    "physical": [
+      1280,
+      800
+    ],
+    "configured_guest_mib": 128,
+    "owned_fixture": "a0e6a8ebaa1848609bb03b3c66fbf8de",
+    "checks": [
+      "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+      "Two independent installer-media-free startups use ordinary firmware discovery"
+    ],
+    "scale_units": 2,
+    "resources": {
+      "managed_stats": [
+        1047,
+        1047,
+        17567,
+        5
+      ],
+      "framebuffer_bytes": 4096000,
+      "retained_task_delta_pages": 0
+    },
+    "idle_observations": [
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      },
+      {
+        "before": 27,
+        "after": 27,
+        "halted": 2
+      }
+    ]
+  },
+  "wdm": {
+    "passed": true,
+    "build_id": "9aac7411c9aaef8b48119e5010f68203",
+    "iso_sha256": "8aa8ea91fba659e4dffbdb2554b9ff1ef03e670deb7d8a7207d375c3885f59b9",
+    "fixture_sha256": "5c61e7eb176f5f93f5ec869c864ea05f049e421686068a2967004ae6bc1337f3",
+    "driver_sha256": "d498023d3000d67f613356e16601211e042e1cf865e552597f6c2254c50748da",
+    "buffered_request_input": 128122966,
+    "buffered_request_output": 256245933,
+    "unsupported_request_rejected": true,
+    "retained_pages": 0,
+    "unsupported_driver_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+    "unknown_import_rejected_and_app_continued": true,
+    "counted_unicode_init_copy_and_truncation_verified": true,
+    "variable_buffer_lengths_and_tail_preservation": true,
+    "oversized_request_and_completion_rejected": true,
+    "driver_remove_lock_closed_admission": true,
+    "counted_dynamic_kernel_routine_lookup_verified": true,
+    "unavailable_mapping_routine_rejected": true,
+    "pending_request_completed_on_worker_thread": true,
+    "pending_request_input": 834869520,
+    "pending_request_output": 834869557,
+    "removal_waited_for_pending_reference": true,
+    "concurrent_acquire_during_removal_rejected": true,
+    "pending_request_cancelled_by_sibling_thread": true,
+    "cancelled_output_buffer_preserved": true,
+    "registered_cancel_callback_taken_once": true,
+    "successful_request_after_cancellation": true,
+    "fast_mutex_worker_observed_protected_phase": true,
+    "memory_comparison_prefix_cases": 34,
+    "original_driver": "winusb.sys",
+    "original_driver_rejected_before_driver_entry": true,
+    "first_unresolved_import": "ntoskrnl.exe!KeLeaveCriticalRegion"
+  }
+}

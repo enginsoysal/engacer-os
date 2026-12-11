@@ -25,6 +25,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
     m7=m7 or m71
     m6=m6 or m7
     flavor='m14-native' if m14 else 'm13-native' if m13 else 'm12' if m12 else 'm11' if m11 else 'm10' if m10 else 'm92' if m92 else 'm9' if m9 else 'm8' if m8 else 'm75' if m75 else 'm74' if m74 else 'm73' if m73 else 'm72' if m72 else 'm71' if m71 else 'm7' if m7 else 'm6'
+    build_profile='m14' if m14 else 'm13' if m13 else flavor
     BUILD=ROOT/'build'/(flavor if m6 else milestone.lower())
     if m13:BUILD=BUILD.resolve()
     tools=pinned_tools();BUILD.mkdir(parents=True,exist_ok=True)
@@ -45,7 +46,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         sources.append(ROOT/'tools/build/distro.py')
     if m73:
         from font73 import prepare as prepare_font
-        prepare_font(BUILD)
+        prepare_font(BUILD,profile=build_profile)
         sources.append(ROOT/'tools/build/font73.py')
         if m14:sources.append(ROOT/'tools/build/font146.py')
         sources.extend(p for p in (ROOT/'third_party/inter').iterdir() if p.is_file())
@@ -69,6 +70,11 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
     if m11:sources.extend(sorted((ROOT/'tools/build').glob('m11*.py')))
     if m12:sources.extend(sorted((ROOT/'tools/build').glob('m12*.py')))
     if m14:
+        math_root=ROOT/'third_party/musl-math'
+        math_pins=json.loads((math_root/'provenance.json').read_text(encoding='utf-8'))['files']
+        for filename,expected in math_pins.items():
+            if sha(math_root/filename)!=expected:raise ValueError('Pinned musl math bytes changed: '+filename)
+        sources.extend(path for path in math_root.rglob('*') if path.is_file())
         sources.extend(sorted((ROOT/'tools/build').glob('m14*.py')))
         sources.append(ROOT/'tools/build/msi147.py')
         sources.append(ROOT/'tools/build/tools147.py')
@@ -112,7 +118,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
     if m7:
         common.extend(('-DENGINE_M7','-I',ROOT/'third_party/bearssl/inc','-I',ROOT/'third_party/bearssl-port'))
         from trust7 import prepare as prepare_trust
-        prepare_trust(BUILD/'trust7.h')
+        prepare_trust(BUILD/'trust7.h',distro.get('print_ca') if distro and m14 else None)
     if milestone in ('M3','M4','M45','M5'):common.append('-DENGINE_M3')
     if milestone in ('M4','M45','M5'):common.append('-DENGINE_M4')
     if milestone in ('M45','M5'):common.append('-DENGINE_M45')
@@ -148,9 +154,10 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         common.append('-DENGINE_M5')
         if m6:
             from m6 import embed
+            embed(BUILD,m5_live,build_profile=build_profile)
         else:
             from m5_layout import embed
-        embed(BUILD,m5_live)
+            embed(BUILD,m5_live)
     def compile_file(path,kind,assembly=False):
         path=Path(path);obj=BUILD/(path.with_suffix('').as_posix().replace('/','_')+'-'+kind+'.o')
         target='x86_64-pc-windows-msvc' if kind=='efi' else 'x86_64-unknown-none-elf'
@@ -158,7 +165,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         if kind=='user':flags=flags+['-mcmodel=large']
         if m14 and m5_live and path.as_posix() in ('kernel/windows8/process.c','kernel/desktop/session.c'):
             # Size-optimize setup media below the reserved UEFI NVS boundary.
-            flags=flags+['-Oz' if path.as_posix()=='kernel/windows8/process.c' else '-Os']
+            flags=flags+['-Oz']
         command([tools['clang'],'--target='+target,*flags,'-c',path.as_posix(),'-o',obj]);return obj
     user=[compile_file('user/probe.c','user')]
     if milestone in ('M3','M4','M45','M5'):user.append(compile_file('user/m3.c','user'))
@@ -203,6 +210,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
     if m71:inputs+=('kernel/install/disk71.c',)
     elif milestone=='M5' and not m6:inputs+=('kernel/install/m5.c','build/m5/installer-image.c')
     if m74:inputs+=('kernel/audio/hda74.c',)
+    if m14:inputs+=('kernel/printing/ipp1413.c','kernel/printing/transport1413.c')
     if m8:inputs+=('kernel/windows8/process.c','kernel/windows8/enter.S','runtime/sha256.c')
     if distro and not m6:inputs+=('kernel/install/guided.c',)
     kernel=[compile_file(p,'kernel',p.endswith('.S')) for p in inputs]

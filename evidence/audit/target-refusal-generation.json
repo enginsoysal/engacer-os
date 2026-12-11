@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "scope": "Host refusal-key and generation checks only; no refusal-body invocation or API compatibility proof",
+  "assertions": 1502,
+  "keys": 559,
+  "immutable_key_bytes": 4472,
+  "sources": {
+    "user/windows8/target-guards145.inc": "be1f1b5a40dccedb02a3bfb0f2aa087f86ca8b35365de75ad1754245c688f63e",
+    "user/windows8/target-refusals145.inc": "e62caf0a3f33308d17cb716bba85e6f6261ad1e0ec7575245152b43770ac9830",
+    "user/windows8/providers145.inc": "b89ddf547db9f04353916a9675566dc0beba4697c00b5106e5aeeda85f4cad45",
+    "tools/build/m14_targets145.py": "5481457355d5a4ad08f70aee2de540e8886200000713a019bebd45a845a4f436",
+    "tests/m14/targets145_host.c": "3032a5aa74cbd323f61c755cecb0017f45cab2d42d00747bd54b8d773d9d8399"
+  },
+  "optimized_python": true,
+  "negative_mutations": [
+    {
+      "mutated": "user/windows8/target-refusals145.inc",
+      "error": "Generated refusal data is stale: user/windows8/target-refusals145.inc",
+      "rejected": true
+    },
+    {
+      "mutated": "user/windows8/providers145.inc",
+      "error": "Frozen provider ID changed: kernel32.dll (1)",
+      "rejected": true
+    }
+  ]
+}

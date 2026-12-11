@@ -1,0 +1,12 @@
+{
+  "build_id": "db705709e07593ce4287575a2a6d8836",
+  "iso_sha256": "99ae7f0efeed33330f318bcbf20de03ae386fe1bbe1c8524596117b780ac7ee3",
+  "source_commit": "d2486bdab05f62cfa512e3bb813ba97c67c170dc",
+  "caller_sha256": "ea167fb08075dd897c56a59b4cbaca50e4a00c3ca3236c0aba1ec831d94fbdec",
+  "driver_sha256": "d91cc272f6648123e803c9d89f19548296d23eeda0a140838357fc7f9ce25f9f",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3901462610\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nWAKE_STOP 7d 2 0\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nWAKE_SUSPEND 1 0\nWAKE_STOP 97 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 97 0 0\nM1413_WDF_RESUME_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3901462610\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nWAKE_STOP 7d 2 0\nMapped PE image: Kmdf.sys bytes=24576 source-fnv32=3807270218\nWAKE_SUSPEND 1 0\nWAKE_STOP 97 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 97 0 0\nM1413_WDF_RESUME_PASS\n"
+  },
+  "scope": "Native queue request preserved over actual xHCI link suspend and resume, stop acknowledgement and completion"
+}

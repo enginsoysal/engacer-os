@@ -1,0 +1,64 @@
+{
+  "build_id": "e9780c51c721fe4e834bb3d2e56336ae",
+  "source_commit": "c1b8477534bc5e2480c4efa2f2591c19f8e21831",
+  "firmware_sha256": "32807682a9e5c0e2d192ecb6077941d4be8bcfa6b9cd6e60830c3a9f48c0555a",
+  "enrolled_vars_sha256": "e473a819d38165f958da3cc67843ba9b43004dcc91ed4458f7b6b4c63ce06520",
+  "vars_source_unchanged": true,
+  "cases": [
+    {
+      "media": "iso",
+      "enrolled": false,
+      "passed": false,
+      "sha256": "231ed8331ad3ea6be95fd48bca8d44777c73230d5aa33f5fb19617a1a43550bc",
+      "firmware_refusal": null,
+      "loader_policy": null,
+      "installer_ready": true,
+      "source_unchanged": true,
+      "booted_expected_build": true
+    },
+    {
+      "media": "iso",
+      "enrolled": true,
+      "passed": true,
+      "sha256": "231ed8331ad3ea6be95fd48bca8d44777c73230d5aa33f5fb19617a1a43550bc",
+      "firmware_refusal": "BdsDxe: failed to load Boot0001 \"UEFI QEMU DVD-ROM QM00005 \" from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0): Access Denied",
+      "loader_policy": null,
+      "installer_ready": false,
+      "source_unchanged": true
+    },
+    {
+      "media": "usb",
+      "enrolled": false,
+      "passed": false,
+      "sha256": "e7efc39ffccd419fb5ff20ef65e224ef84124f98b4af2bf7b17d6e045b4bc5f1",
+      "firmware_refusal": null,
+      "loader_policy": null,
+      "installer_ready": true,
+      "source_unchanged": true,
+      "booted_expected_build": true
+    },
+    {
+      "media": "usb",
+      "enrolled": true,
+      "passed": true,
+      "sha256": "e7efc39ffccd419fb5ff20ef65e224ef84124f98b4af2bf7b17d6e045b4bc5f1",
+      "firmware_refusal": "BdsDxe: failed to load Boot0001 \"UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:02.0-3\" from PciRoot(0x0)/Pci(0x2,0x0)/USB(0x2,0x0): Access Denied",
+      "loader_policy": null,
+      "installer_ready": false,
+      "source_unchanged": true
+    }
+  ],
+  "efi_loaders": {
+    "iso": {
+      "sha256": "f11b8126a811348756a388d185f51901718f9b09792865ac05a27ccf16c1f978",
+      "certificate_offset": 0,
+      "certificate_size": 0
+    },
+    "usb": {
+      "sha256": "f11b8126a811348756a388d185f51901718f9b09792865ac05a27ccf16c1f978",
+      "certificate_offset": 0,
+      "certificate_size": 0
+    }
+  },
+  "observer_scope": "Enrolled firmware refusal is verified for both unsigned media. Factory-template controls booted the expected installer, but the observer's additional loader policy marker requirement failed on both."
+}

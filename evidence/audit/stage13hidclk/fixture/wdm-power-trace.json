@@ -1,0 +1,12 @@
+{
+  "build_id": "35be904a4cdea842a0e5ed4651f3d519",
+  "iso_sha256": "c4e2bd58cb2c6624ce9a3ec3b5bb5d3395232f2df26d05d879374493d189a6da",
+  "source_commit": "776343a9c7d999c69b2e9dc047c84f0ed3938f51",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "6c76f105c9faacedf9b494c1ce940d41faa72fcf6e971015f48333d76eaa0bba",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=2782954616\nCLOCK_UTC 1dd86d145f70662 1dd86d145f72840\nCLOCK_POOL_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM UTC clock, legacy pool and device power state calls"
+}

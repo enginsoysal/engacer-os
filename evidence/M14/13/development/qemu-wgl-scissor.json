@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "build_id": "a686fdaf91bd823afe3d8ca8bf430076",
+  "iso_sha256": "938234e33411145863fd33d1ac9b3eef402499f1110da24e006bcfbb35d734a0",
+  "fixture_sha256": "b2b6dad263c88fce86e44775d830a2a44f38a25876f4c9a51053daa45d94230b",
+  "device": "virtio-gpu-gl-pci",
+  "contexts": 2,
+  "readback_pixels": 96,
+  "swaps": 12,
+  "compositor_matching_pixels": 87162,
+  "window_native_target_far_corner_verified": true,
+  "window_target_resizes": 2,
+  "second_target_survived_both_window_resizes": true,
+  "stale_context_rejected": true,
+  "invalid_read_preserved_output": true,
+  "second_target_survived_first_context_removal": true,
+  "retained_pages": 0,
+  "scissor_readback_pixels": 16,
+  "scissor_changed_pixels": 2,
+  "scissor_clipped_negative_origin": true,
+  "scissor_rejected_negative_width": true,
+  "scissor_disable_restored_full_clear": true
+}

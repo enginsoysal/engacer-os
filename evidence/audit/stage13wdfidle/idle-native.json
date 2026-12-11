@@ -1,0 +1,21 @@
+{
+  "build_id": "b28413827885ea0dea75df272232a3e0",
+  "iso_sha256": "104aa9ea570450fea4e9d1231ab38c77bed10f5b561848b99869a6b5c681c5bd",
+  "source_commit": "a0c11fa86245f448d7063492d951759351da05f2",
+  "caller_sha256": "f32e99716231ef609841c22485d8e5ded7293b6921ed8f132d3db566b6e43568",
+  "driver_sha256": "804f992ecb69e4fb5d2dfae1b3d56c8038c1b6506523eaaa77f6ddcd8738d595",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2751602262\nRunning the Windows executable in a protected process.\n\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=4175683985\nWDM feature usage: 1413444/36=1\nM1413_KMDF_BIND_ADD_UNLOAD_PASS\n",
+  "portsc": {
+    "during_idle": {
+      "address": "0xc0000004a0",
+      "register": "0x663",
+      "state": 3
+    },
+    "disabled": {
+      "address": "0xc0000004a0",
+      "register": "0x603",
+      "state": 0
+    }
+  },
+  "scope": "Synthetic KMDF x64 caller programs S0 idle at table slot 46; independent xHCI PORTSC reads confirm deadline-driven U3 and disable-driven U0"
+}

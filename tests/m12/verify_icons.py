@@ -20,6 +20,8 @@ def artwork():
     return dict(passed=True,original_icons=len(generator.ICONS),generated_files=len(paths),shared_geometry_bytes=sum(len(s) for _,s in generator.ICONS)*7,offset_bytes=(len(generator.ICONS)+1)*2,palette_bytes=2*len(generator.PALETTES[0])*4,sha256={p.as_posix():sha(ROOT/p) for p in paths})
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     meta=load(ROOT/'dist/m12stage2-build-manifest.json');starter=load(ROOT/'dist/m12stage2-starter-manifest.json')
     native=load(WORK/'icons-native/results.json');files=load(WORK/'icons-files/results.json')
     bios=load(WORK/'bios/results.json');vmware=load(WORK/'vmware-results/results.json');motion=load(WORK/'motion/results.json');host=load(WORK/'host-results.json')

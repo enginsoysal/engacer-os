@@ -1,0 +1,17 @@
+{
+  "build_id": "31157a41fe8c0d457cd05962d6e463a2",
+  "iso_sha256": "771c7f0833b8b18c5c8024fb18a879745280ef21f39682eec6edc89a1aaa710d",
+  "source_commit": "31bfe60fdb7f9e1aa1717b5f051cc6ca39d1630f",
+  "caller_sha256": "491cf847f88e6e7d9b3b3c80dc57092d85791f4ba68e63b2335608d55d654fde",
+  "driver_sha256": "8a24cb3c7b3d24570aac104e0dc720d91c293cdf71c1b98a3a2bd58ef1b0bef6",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=4085476074\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nWAKE_STOP 127 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nWAKE_SUSPEND 1 0\nWAKE_STOP 163 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 163 0 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nM1413_WDF_TARGETIO_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=4085476074\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nWAKE_STOP 127 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nWAKE_SUSPEND 1 0\nWAKE_STOP 163 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 163 0 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3062428526\nM1413_WDF_TARGETIO_PASS\n"
+  },
+  "socket_received": {
+    "seed": "b25518a3000117",
+    "reboot": "b25518a3000117"
+  },
+  "socket_sent": "640fc2980b",
+  "scope": "Native WDF pipe stop/start and actual bidirectional xHCI bulk transfers to an independent socket peer"
+}

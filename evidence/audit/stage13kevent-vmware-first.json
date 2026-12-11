@@ -1,0 +1,47 @@
+{
+  "passed": false,
+  "stage": "M14.13",
+  "build_id": "1b7959f25b144d52e032d5337d6e1ba4",
+  "iso_sha256": "9f8af8bc6335f8ec72db43a729407dac194c0f2cfbfd518c19cd62d6266e3d51",
+  "starter_sha256": "da1612ae649d59741fcaf9899c11ca83c6683a730c4047c512083507461981c4",
+  "checks": [
+    "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control",
+    "Exact blank-disk VMware ZIP installs through eight setup steps and restarts with ISO retained into the actual installed desktop, with all shipped devices enabled and DHCP",
+    "Guest mouse and keyboard exercise maximize/restore, Start search and shared native Settings controls without host desktop input"
+  ],
+  "observation_port_policy": {
+    "outbound_start": 49152,
+    "outbound_count": 16384,
+    "listener_outside_outbound_range": true,
+    "loopback_only": true
+  },
+  "visible_preview_wake_observations": [
+    {
+      "phase": "preview",
+      "black_fraction": 0.9929211934407552
+    },
+    {
+      "phase": "wake",
+      "body_restored": true,
+      "unchanged_settings_fraction": 0.9874692874692874
+    }
+  ],
+  "original_window": {
+    "passed": true,
+    "scope": "Original supported MSI installation and original file-manager window launch/move/normal close in exact enabled-device VMware starter; not complete GUI app tasks",
+    "expected_original_sha256": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931",
+    "original_identity_basis": "Pinned bundled MSI verification; full installed payload SHA-256 independently checked in native QEMU profiles",
+    "input": "Authenticated loopback RFB of this new owned headless guest"
+  },
+  "error": "Traceback (most recent call last):\n  File \"<project-root>\\tests\\m14\\vmware4.py\", line 181, in main\n    with g:\n  File \"<project-root>\\tests\\m6\\vmware.py\", line 31, in __enter__\n    self.wait('M6_WIZARD_READY');return self\n  File \"<project-root>\\tests\\m7\\vmware.py\", line 44, in wait\n    return super().wait(text,offset,timeout)\n  File \"<project-root>\\tests\\m6\\vmware.py\", line 45, in wait\n    raise RuntimeError('VMware missing '+text+': '+self.output[-1400:])\nRuntimeError: VMware missing M7_DESKTOP_READY: =0x000000000000a423\r\nM3_USER: M3_HANDLE_RIGHTS_QUOTA_AND_MAPPING_LIFETIME_OK\r\nM3_USER: M3_ROUNDTRIP_TSC samples=0x0000000000000040 min=0x00000000000018cf\r\nM3_USER: M3_ROUNDTRIP_PERCENTILES p50=0x00000000000019ba p95=0x0000000000001a74 max=0x0000000000001b6f\r\nM3_USER: SSE_X87_MXCSR_TLS_ISOLATION_OK\r\nM3_MONOTONIC_CLOCK_CATCHUP_OK\r\nM3_USER: EVENT_ATOMIC_WAIT_WAKE_REUSE_OK\r\nM3_PRESSURE_WINDOW_BEGIN phase=0x0000000000000000\r\nM3_USER: THREAD_QUOTA_NOMEM_ROLLBACK_AND_REUSE_OK\r\nM3_USER: DEADLINE_CANCEL_CLOSE_AND_STALE_THREAD_OK\r\nM3_USER: BLOCKING_MAILBOX_OK\r\nM3_PRESSURE_WINDOW_BEGIN phase=0x0000000000000001\r\nM3_PRESSURE_WINDOW_BEGIN phase=0x0000000000000002\r\nM3_USER: M3_TRANSFER_IPC_SHARED_LIFETIME_OK\r\nM3_USER: COW_CHILD_PRIVATE_WRITE_OK\r\nM3_USER: AP_SIMD_CONTEXT_OK\r\nM3_PRESSURE_WINDOW_BEGIN phase=0x0000000000000003\r\nM3_PRESSURE_WINDOW_BEGIN phase=0x0000000000000004\r\nM3_USER: VM_RESERVE_COMMIT_COW_PRESSURE_RECOVERY_OK\r\nM3_USER: ADVANCED_FAULT_AND_RETURN_ISOLATION_OK\r\nM3_USER: PROCESS_EXIT_CANCELS_BLOCKED_THREADS_OK\r\nM3_DEADLINE_OBSERVATION lateness=0x0000000000000000 idle_halts=0x0000000000000097\r\nM3_PRESSURE_WAIT_HALTS=0x0000000000000000\r\nM3_SMP_STATS cpus=0x0000000000000002 concurrent_allocations=0x0000000000000400 rdtscp_index=0x0000000000000001 early_mailbox_completions=0x0000000000000003 pressure_checks=0x0000000000000005\r\nM3_SMP_ALLOCATOR_TLB_TIMER_PASS\r\nM3_SMP_FAIL CPU quiesce\r\n\n",
+  "inventory_cleanup_observations": [
+    {
+      "count": 0,
+      "owned_test_still_listed": false,
+      "matches_before": true
+    }
+  ],
+  "before_inventory_sha256": [],
+  "after_inventory_sha256": [],
+  "existing_vm_inventory_unchanged": true
+}

@@ -1,0 +1,16 @@
+{
+  "round": 69,
+  "iso_sha256": "6db93be2ef2680c1a4935fac8f2401bcb55b42615656303b5fd110672ef3b534",
+  "fixture_sha256": "4abf19fe0ed3328c414e4606ca60981ef3f953e6e2f055523ed57732ebd5932f",
+  "procedure": "Repeat round 68 while changing only the second expected title to Wrong second title in the host harness and writing to a fresh output directory.",
+  "http_statuses": [
+    200,
+    200,
+    200,
+    400
+  ],
+  "guest_exit": 107,
+  "host_exit": 1,
+  "failure_reported": true,
+  "accepted_pdf_sha256": "f5244ea02b9b65f8fe4797e05a429234094aac3f49ef533d6a79b6f1425abc88"
+}

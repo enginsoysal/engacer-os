@@ -1,5 +1,9 @@
 /* Private GUI capabilities. User callbacks never execute in this broker. */
 #include <engine/winqueue144.h>
+#ifdef ENGINE_M14
+#include <engine/windows/raw_input1413.h>
+#include <engine/keymap145.h>
+#endif
 #include "keys145.inc"
 extern unsigned desktop_native_windows144(void);
 typedef struct ui_draw_page144 {struct ui_draw_page144*next;wui_draw144 items[7];} ui_draw_page144;
@@ -10,7 +14,10 @@ typedef struct ui_image148 ui_image148;
 #endif
 typedef struct {wui_view144 view;unsigned space,thread,generation,draw_count,draw_capacity;ui_draw_page144*draws;wui_rect144 normal_bounds;unsigned restore_max,menu_count,menu_capacity;ui_draw_page144*menu_draws;
 #ifdef ENGINE_M14
- ui_image148*images148;unsigned image_count148;
+ ui_image148*images148;unsigned image_count148,fullscreen1413;
+ unsigned raw_types1413;
+ uint64_t cursor_device1413;
+ wui_device_cursor_view1413 cursor1413;
 #endif
 } ui_window144;
 _Static_assert(sizeof(ui_window144)<=4096,"Window metadata exceeds one page");
@@ -43,7 +50,11 @@ static int ui_find144(const wui_queue144*q,const wui_filter144*f){
   uint64_t child=m->window;for(unsigned depth=0;child&&depth<WUI_WINDOWS144;++depth){ui_window144*w=ui_lookup144(child);if(!w)break;child=w->view.description.parent;if(child==f->window)return (int)i;}
  }return -1;
 }
-static wui_queue144 *ui_queue144(unsigned space,unsigned thread,unsigned create){if(!ui_queues144[space][thread]&&create){ui_queues144[space][thread]=ui_page144();if(ui_queues144[space][thread])ui_keys_initialize145(ui_queues144[space][thread]);}return ui_queues144[space][thread];}
+static wui_queue144 *ui_queue144(unsigned space,unsigned thread,unsigned create){
+ /* A new queue starts with no input. Only consumed broker events commit key state. */
+ if(!ui_queues144[space][thread]&&create)ui_queues144[space][thread]=ui_page144();
+ return ui_queues144[space][thread];
+}
 static unsigned ui_enqueue144(unsigned space,unsigned thread,const wui_message144*m,unsigned native){
  if(space>=SPACES142||!spaces142[space]||thread>=THREADS142)return 0;
  thread142*t=spaces142[space]->threads+thread;if(!t->state||t->state==T142_EXITED||t->exiting)return 0;
@@ -53,10 +64,117 @@ static unsigned ui_enqueue144(unsigned space,unsigned thread,const wui_message14
 #endif
  if(t->state==T144_GUI&&(q->quit||ui_find144(q,&q->waiting)>=0)){t->state=T142_READY;t->frame.rax=0;}return 1;
 }
+#ifdef ENGINE_M14
+enum { RAW1413_PACKETS=24 };
+typedef struct {uint64_t window,token;unsigned slot,generation,type,usage,released,buttons;int x,y,wheel;} raw1413_event;
+static raw1413_event raw_events1413[RAW1413_PACKETS];
+static uint64_t raw_serial1413;
+
+static void raw_capture1413(raw1413_event event){
+ event.window=ui_foreground148;
+ if(!event.window||event.generation>0xffffffu)return;
+ /* The desktop consumes these events on the same CPU with IRQs off. */
+ for(unsigned i=0;i<RAW1413_PACKETS;++i)if(!raw_events1413[i].window){
+  raw_events1413[i]=event;
+  return;
+ }
+}
+
+void w8_raw_keyboard1413(unsigned slot,unsigned generation,unsigned usage,unsigned released){
+ raw_capture1413((raw1413_event){.slot=slot,.generation=generation,.type=RAW1413_KEYBOARD,
+                                .usage=usage,.released=released});
+}
+
+void w8_raw_mouse1413(unsigned slot,unsigned generation,int x,int y,
+                       unsigned prior,unsigned current,int wheel){
+ unsigned changed=prior^current,buttons=wheel?0x400u:0;
+ for(unsigned i=0;i<3;++i)if(changed&(1u<<i))
+  buttons|=1u<<(2*i+!(current&(1u<<i)));
+ if(x||y||buttons)raw_capture1413((raw1413_event){.slot=slot,.generation=generation,.type=RAW1413_MOUSE,
+    .x=x,.y=y,.buttons=buttons,.wheel=wheel*120});
+}
+
+static unsigned raw_vk1413(unsigned usage){
+ if(usage>=4&&usage<=29)return 'A'+usage-4;
+ if(usage>=30&&usage<=39)return "1234567890"[usage-30];
+ if(usage>=40&&usage<=44){static const uint8_t keys[]={13,27,8,9,32};return keys[usage-40];}
+ return 0;
+}
+
+void w8_raw_pump1413(void){
+ for(unsigned i=0;i<RAW1413_PACKETS;++i){
+  raw1413_event *event=raw_events1413+i;
+  if(!event->window||event->token)continue;
+  ui_window144 *window=ui_lookup144(event->window);
+  if(!window||event->window!=ui_foreground148||!(window->raw_types1413&(1u<<event->type))||
+     (event->type==RAW1413_KEYBOARD&&!raw_vk1413(event->usage))||raw_serial1413==UINT64_MAX>>8){*event=(raw1413_event){0};continue;}
+  event->token=(++raw_serial1413<<8)|(i+1);
+  wui_message144 message={.window=event->window,.message=RAW1413_MESSAGE,
+                           .lparam=event->token,.time=(uint32_t)(m3_clock_ticks()*10)};
+  if(!ui_enqueue144(window->space,window->thread,&message,1))*event=(raw1413_event){0};
+ }
+}
+
+static int64_t raw_report1413(unsigned operation,uint64_t data,uint64_t size,
+                              uint64_t token,uint64_t format){
+ if(operation==W8_RAW_REGISTER1413){
+  raw1413_registration registration[2];
+  ui_window144 *targets[2]={0};
+  unsigned types=0;
+  if(size!=sizeof(*registration)||!token||token>2||format)return -87;
+  if(user8(data,registration,(unsigned)token*sizeof(*registration),0))return -998;
+  for(unsigned i=0;i<token;++i){
+   const raw1413_registration *r=registration+i;
+   if(r->usage_page!=1||(r->usage!=2&&r->usage!=6)||(r->flags!=0&&r->flags!=1))return -50;
+   unsigned type=r->usage==2?RAW1413_MOUSE:RAW1413_KEYBOARD;
+   unsigned bit=1u<<type;
+   targets[type]=r->flags?0:ui_owned144(r->window);
+   if((types&bit)||(r->flags?r->window!=0:targets[type]==0))return -87;
+   types|=bit;
+  }
+  for(unsigned i=0;i<WUI_WINDOWS144;++i){
+   ui_window144 *w=ui_windows144[i];
+   if(w&&w->space==active_space142&&w->view.process==input8.process_id){
+    w->raw_types1413&=~types;
+    for(unsigned type=0;type<2;++type)if(w==targets[type])w->raw_types1413|=1u<<type;
+   }
+  }
+  return 0;
+ }
+ unsigned slot=(unsigned)(token&255);
+ if(!slot||slot>RAW1413_PACKETS)return -6;
+ raw1413_event *event=raw_events1413+slot-1;
+ if(event->token!=token||!ui_owned144(event->window))return -6;
+ if(operation==W8_RAW_RELEASE1413){
+  *event=(raw1413_event){0};
+  return 0;
+ }
+ if(format!=RAW1413_INPUT&&format!=RAW1413_HEADER)return -87;
+ unsigned packet_size=event->type==RAW1413_MOUSE?sizeof(raw1413_mouse):sizeof(raw1413_keyboard);
+ uint32_t required=format==RAW1413_INPUT?packet_size:sizeof(raw1413_header),capacity;
+ if(user8(size,&capacity,sizeof(capacity),0)||user8(size,&required,sizeof(required),1))return -998;
+ if(!data)return 0;
+ if(capacity<required)return -122;
+ raw1413_header header={.type=event->type,.size=packet_size,
+  .device=((uint64_t)input8.process_id<<32)|((uint64_t)event->generation<<8)|(event->slot+1)};
+ if(event->type==RAW1413_MOUSE){
+  raw1413_mouse packet={.header=header,.button_flags=(uint16_t)event->buttons,
+                        .button_data=(uint16_t)event->wheel,.x=event->x,.y=event->y};
+  return user8(data,&packet,required,1)?-998:(int64_t)required;
+ }
+ unsigned vk=raw_vk1413(event->usage);
+ raw1413_keyboard packet={.header=header,
+  .scan=(uint16_t)keymap145(vk,0,0),.flags=(uint16_t)event->released,.vkey=(uint16_t)vk,
+  .message=event->released?0x101:0x100};
+ return user8(data,&packet,required,1)?-998:(int64_t)required;
+}
+#endif
 static void ui_destroy144(uint64_t handle){
  ui_window144*w=ui_lookup144(handle);if(!w)return;
 #ifdef ENGINE_M14
+ for(unsigned i=0;i<RAW1413_PACKETS;++i)if(raw_events1413[i].window==handle)raw_events1413[i]=(raw1413_event){0};
  clip_owner_destroy146(handle);picker_owner_destroy146(handle);ui_images_release148(w);
+ ui_free144((void *)w->cursor1413.pixels);
  if(ui_foreground148==handle)ui_foreground148=0;if(ui_foreground_pending148==handle)ui_foreground_pending148=0;
 #endif
  /* Parent teardown is bounded by the global window quota. Owners are distinct. */
@@ -101,12 +219,75 @@ static unsigned ui_description144(wui_description144*d,uint64_t self){
 #include "picker146.inc"
 #include "atom147.inc"
 #endif
+#ifdef ENGINE_M14
+static uint64_t ui_cursor_revision1413;
+
+static int64_t ui_device_cursor1413(uint64_t handle,uint64_t pointer,uint64_t command)
+{
+ ui_window144 *window=ui_owned144(handle);
+ if(!window)return -1400;
+ wui_device_cursor_request1413 request;
+ if(user8(pointer,&request,sizeof(request),0))return -998;
+ if(!request.device)return -87;
+ wui_device_cursor_view1413 *cursor=&window->cursor1413;
+ if(command==WUI_DEVICE_CURSOR_IMAGE1413){
+  if(window->thread!=current142)return -5;
+  if(window->cursor_device1413&&window->cursor_device1413!=request.device)return -170;
+  if(request.hot_x>=WUI_DEVICE_CURSOR_SIDE1413||request.hot_y>=WUI_DEVICE_CURSOR_SIDE1413)return -87;
+  uint32_t *pixels=ui_page144();
+  if(!pixels)return -8;
+  if(user8(request.pixels,pixels,4096,0)){ui_free144(pixels);return -998;}
+  ui_free144((void *)cursor->pixels);
+  window->cursor_device1413=request.device;
+  cursor->pixels=pixels;
+  cursor->hot_x=request.hot_x;
+  cursor->hot_y=request.hot_y;
+ }else{
+  if(window->cursor_device1413!=request.device)return -6;
+  if(command==WUI_DEVICE_CURSOR_RELEASE1413){
+   ui_free144((void *)cursor->pixels);
+   *cursor=(wui_device_cursor_view1413){0};
+   window->cursor_device1413=0;
+   ++ui_revision144;
+   return 0;
+  }
+  if(window->thread!=current142)return -5;
+  if(command==WUI_DEVICE_CURSOR_SHOW1413){
+   if(request.x<0||request.x>1)return -87;
+   unsigned previous=cursor->visible;
+   cursor->visible=(unsigned)request.x;
+   cursor->revision=++ui_cursor_revision1413;
+   ++ui_revision144;
+   return previous;
+  }
+  if(command!=WUI_DEVICE_CURSOR_MOVE1413)return -87;
+  cursor->x=request.x;
+  cursor->y=request.y;
+  cursor->positioned=1;
+ }
+ cursor->revision=++ui_cursor_revision1413;
+ ++ui_revision144;
+ return 0;
+}
+
+unsigned w8_ui_device_cursor1413(uint64_t handle,wui_device_cursor_view1413 *out)
+{
+ ui_window144 *window=ui_lookup144(handle);
+ if(!window||!window->cursor1413.pixels)return 0;
+ *out=window->cursor1413;
+ return 1;
+}
+#endif
+
 static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64_t argument,uint64_t extra,trap_frame*f){
  if(extra)return -87;
 #ifdef ENGINE_M14
  if(op==WUI_ATOM147)return atom_call147(handle,pointer,argument);
  if(op==WUI_MESSAGE148)return handle||argument?-87:message_call148(pointer);
- if(op==WUI_IMAGE148)return argument?-87:ui_image_call148(handle,pointer);
+ if(op==WUI_DEVICE_CURSOR1413)return ui_device_cursor1413(handle,pointer,argument);
+ if(op==WUI_PRESENT_GL1413&&argument)return ui_fullscreen_call1413(handle,pointer,argument);
+ if(op==WUI_IMAGE148||op==WUI_PRESENT_GL1413)
+  return argument?-87:ui_image_call148(handle,pointer,op==WUI_PRESENT_GL1413);
  if(op==WUI_RASTER148)return argument?-87:ui_raster_call148(handle,pointer);
  if(op==WUI_SHELL148){extern uint64_t w8_desktop_association148(unsigned);if(handle||pointer||argument>1)return -87;return (int64_t)w8_desktop_association148(!argument);}
  if(op==WUI_FOREGROUND148){if(pointer||argument>1)return -87;if(argument)return handle?-87:(int64_t)ui_foreground148;ui_window144*w=ui_owned144(handle);if(!w)return -1400;if(w->thread!=current142)return -5;if(w->view.description.parent||!w->view.description.visible||!ui_enabled_chain144(w)||(w->view.description.style&0x20000000u))return -5;ui_window144*old=ui_lookup144(ui_foreground148);if(old&&old->space!=active_space142)return -5;if(!w8_desktop_foreground_allowed148(handle))return -5;__atomic_store_n(&ui_foreground_pending148,handle,__ATOMIC_RELEASE);++ui_revision144;return 1;}
@@ -130,7 +311,13 @@ static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64
  if(op==WUI_CLIPNAME144)return clip_name144(handle,pointer,argument);
  if(op==WUI_METRICS144){
 #ifdef ENGINE_M73
-  if(handle||argument)return -87;unsigned scale=ui73_scale();if(scale<2||scale>4)return -87;unsigned width=ui73_width()*2/scale,height=ui73_height()*2/scale,x=0,y=0,buttons=0;usb_mouse_peek145(&x,&y,&buttons);wui_metrics144 metrics={width,height,height>60?height-60:0,scale,(ui73_measure("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",1)/26+1)/2,16,x,y};return user8(pointer,&metrics,sizeof(metrics),1)?-998:0;
+  if(handle||argument>1)return -87;
+  if(argument){
+   /* The desktop compositor writes 32-bit pixels to this framebuffer. */
+   wui_display_mode144 mode={ui73_width(),ui73_height(),32};
+   return user8(pointer,&mode,sizeof(mode),1)?-998:0;
+  }
+  unsigned scale=ui73_scale();if(scale<2||scale>4)return -87;unsigned width=ui73_width()*2/scale,height=ui73_height()*2/scale,x=0,y=0,buttons=0;usb_mouse_peek145(&x,&y,&buttons);wui_metrics144 metrics={width,height,height>60?height-60:0,scale,(ui73_measure("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",1)/26+1)/2,16,x,y};return user8(pointer,&metrics,sizeof(metrics),1)?-998:0;
 #else
   return -50;
 #endif

@@ -1,0 +1,428 @@
+{
+  "path": "tests/m14/usb_transfer_detach1413_native.py",
+  "before": "9ae0738799709dcb9ec9c82f842e1c79adda6016",
+  "repair": "d3d3d61b",
+  "tested": "1eb10914603d54866407111f82851546ede5d76a",
+  "checks": [
+    {
+      "gate": "baseline",
+      "revision": "old",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "baseline",
+      "revision": "old",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "baseline",
+      "revision": "old",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "baseline",
+      "revision": "old",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "baseline",
+      "revision": "old",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "baseline",
+      "revision": "old",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "baseline",
+      "revision": "current",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "baseline",
+      "revision": "current",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "baseline",
+      "revision": "current",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "baseline",
+      "revision": "current",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "baseline",
+      "revision": "current",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "baseline",
+      "revision": "current",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "deadline",
+      "revision": "old",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "deadline",
+      "revision": "old",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "deadline",
+      "revision": "old",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "deadline",
+      "revision": "old",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "deadline",
+      "revision": "old",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "deadline",
+      "revision": "old",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "deadline",
+      "revision": "current",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "deadline",
+      "revision": "current",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "deadline",
+      "revision": "current",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "deadline",
+      "revision": "current",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "deadline",
+      "revision": "current",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "deadline",
+      "revision": "current",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "old",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "old",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "old",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "old",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "old",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "old",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "current",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "current",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "current",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "current",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "current",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_reclaim",
+      "revision": "current",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "old",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "old",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "old",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "old",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "old",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "old",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "current",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "current",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "current",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "current",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "current",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "dma_replacement",
+      "revision": "current",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "payload",
+      "revision": "old",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "payload",
+      "revision": "old",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "payload",
+      "revision": "old",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "payload",
+      "revision": "old",
+      "optimize": 1,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "payload",
+      "revision": "old",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "payload",
+      "revision": "old",
+      "optimize": 2,
+      "valid": false,
+      "accepted": true
+    },
+    {
+      "gate": "payload",
+      "revision": "current",
+      "optimize": 0,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "payload",
+      "revision": "current",
+      "optimize": 0,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "payload",
+      "revision": "current",
+      "optimize": 1,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "payload",
+      "revision": "current",
+      "optimize": 1,
+      "valid": false,
+      "accepted": false
+    },
+    {
+      "gate": "payload",
+      "revision": "current",
+      "optimize": 2,
+      "valid": true,
+      "accepted": true
+    },
+    {
+      "gate": "payload",
+      "revision": "current",
+      "optimize": 2,
+      "valid": false,
+      "accepted": false
+    }
+  ]
+}

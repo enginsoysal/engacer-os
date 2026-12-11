@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "source_commit": "1464ccd0a5f5638d48926e9f04d84884dbe24b18",
+  "build_id": "8fc20e3b29781425902d21b13f052605",
+  "iso_sha256": "66f281d8971071f9a7d6d85a4567ad91a69bfd60a9220f83439f9a81d93dc581",
+  "observer_sha256": "eba19f27c083d9d68dfd3339060475818104feb210890c0a73a0816ee1211c63",
+  "fixture_sha256": "f415bfa1b482b234ccc4a4b178cb13622f81b250d0db9fb234701a67717b09dc",
+  "owned_fixture": "92b4e9264c1b4302b9f6ad8db99e8bf5",
+  "service_ownership": {
+    "app_a_service": "Mapped original image: service-client.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_PRIVATE_SCM_REGISTRATION_PASS\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: ComFixture.dll bytes=24576 source-fnv32=2220740889\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_LOCAL_COM_BROKER_PASS\n",
+    "app_b_service": "Mapped original image: service-client.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_PRIVATE_SCM_REGISTRATION_PASS\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: ComFixture.dll bytes=24576 source-fnv32=2220740889\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_LOCAL_COM_BROKER_PASS\n",
+    "simultaneous_services": [
+      "Mapped original image: service-start.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_BACKGROUND_SERVICE_STARTED\n",
+      "Mapped original image: service-start.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_BACKGROUND_SERVICE_STARTED\n",
+      "Mapped original image: service-stop.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_BACKGROUND_SERVICE_STOPPED\n"
+    ],
+    "interrupted_app_a_repair": "Staging and checking original application files.",
+    "app_a_service_after_interruption": "Mapped original image: service-reopen.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_PRIVATE_SCM_REGISTRATION_PASS\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: ComFixture.dll bytes=24576 source-fnv32=2220740889\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_LOCAL_COM_BROKER_PASS\n",
+    "app_b_service_after_interruption": "Mapped original image: service-reopen.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_PRIVATE_SCM_REGISTRATION_PASS\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: ComFixture.dll bytes=24576 source-fnv32=2220740889\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_LOCAL_COM_BROKER_PASS\n",
+    "app_a_repair_retry": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=749568 source-fnv32=1513134346\nRunning the native Engacer MSI service in a protected process.\n\n",
+    "app_a_service_after_repair": "Mapped original image: service-reopen.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_PRIVATE_SCM_REGISTRATION_PASS\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: ComFixture.dll bytes=24576 source-fnv32=2220740889\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_LOCAL_COM_BROKER_PASS\n",
+    "app_b_background_after_repair": "Mapped original image: service-start.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_BACKGROUND_SERVICE_STARTED\n",
+    "app_b_service_still_running_after_removal": "Mapped original image: service-stop.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_BACKGROUND_SERVICE_STOPPED\n",
+    "app_b_service_after_reboot": "Mapped original image: service-reopen.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nMapped original image: service-probe.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_PRIVATE_SCM_DISPATCH_PASS\nM1411_PRIVATE_SCM_REGISTRATION_PASS\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nMapped original image: ComFixture.dll bytes=24576 source-fnv32=2220740889\nMapped original image: com-server.exe bytes=86016 source-fnv32=3100089193\nRunning the original Windows executable in a protected process.\n\nM1411_LOCAL_COM_BROKER_PASS\n"
+  },
+  "hda_playback": {
+    "app_ids": {
+      "7-Zip": "{23170F69-40C1-2702-2606-000001000000}",
+      "Notepad++": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+    },
+    "fixture_sha256": "774b1c6aac132f46c2a44173e3aa03066db435a461f19847c5edfb4cdff4754e",
+    "both_before_repair": {
+      "sha256": "a989006e7d4461b3730629e46a1e200060ca2a126e25292fbe5994606d890735",
+      "matching_pcm_frames": {
+        "7-Zip": 28800,
+        "Notepad++": 28800
+      }
+    },
+    "after_removal": {
+      "sha256": "c9ebf692ce05552673688334e7bd321b75335bb90694d15e8cc3452279b052ea",
+      "matching_pcm_frames": {
+        "Notepad++": 28800
+      }
+    },
+    "after_reboot": {
+      "sha256": "3d9695c84d3187b8a316bdc22facb023d7c4cdce884073657dd69ba674b4280a",
+      "matching_pcm_frames": {
+        "Notepad++": 28800
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "milestone": "2612.02",
+  "scope": "QEMU native x64 AppId A attempts B private DLL, registry value and temp file",
+  "build_id": "e56acb68a8a567d488b73ac62bedc755",
+  "source_commit": "f860e60699fdade198991acb270dfbe670011836",
+  "source_disk_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+  "clone": {
+    "source_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+    "clone_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 69206016
+  },
+  "fixture_sha256": "dcda63e3450b08250fea588339aeedbec44166c6f2f04327ba4f44e13fc7b147",
+  "dll_sha256": {
+    "A": "95152adc35e9cbd6c2adc12f69ed4496e78bd22f29ce8813a012db2b97fc9d58",
+    "B": "0c14e1e09351cf1ba903a6e099e461b97d56381a015a2148a06e0b67d2bf485e"
+  },
+  "checks": [
+    {
+      "app": "B",
+      "handle_exported_to_user_documents": true
+    },
+    {
+      "app": "A",
+      "foreign_dll_open_denied": true,
+      "foreign_temp_open_denied": true,
+      "foreign_registry_backing_open_denied": true,
+      "foreign_registry_handle_rejected": true,
+      "same_name_registry_value_remained_A": true,
+      "foreign_value_buffer_unchanged": true
+    }
+  ],
+  "app_list": {
+    "roots": [
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+    ],
+    "available_actions": [
+      12200,
+      12201
+    ]
+  },
+  "negative_controls": [
+    {
+      "shared_resource": "dll",
+      "expected_failed_assertion": 78,
+      "source_disk_clone": {
+        "source_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+        "clone_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+        "logical_bytes": 2147483648,
+        "allocated_bytes": 69206016
+      },
+      "assertion_failed_as_expected": true
+    },
+    {
+      "shared_resource": "temp",
+      "expected_failed_assertion": 79,
+      "source_disk_clone": {
+        "source_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+        "clone_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+        "logical_bytes": 2147483648,
+        "allocated_bytes": 69206016
+      },
+      "assertion_failed_as_expected": true
+    },
+    {
+      "shared_resource": "registry",
+      "expected_failed_assertion": 80,
+      "source_disk_clone": {
+        "source_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+        "clone_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+        "logical_bytes": 2147483648,
+        "allocated_bytes": 69206016
+      },
+      "assertion_failed_as_expected": true
+    }
+  ]
+}

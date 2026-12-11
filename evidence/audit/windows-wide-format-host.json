@@ -1,0 +1,9 @@
+{
+  "source_commit": "e53ea051",
+  "windows_runtime_sha256": "fc1447db4e4814cbcb002179a8003a41f383fc417879f628727043cab8c25093",
+  "host_adapter_sha256": "2d5ccf4e1fb010301df8cc5920c30d73982210fa2d6107636111cd02a2994094",
+  "cases": 123,
+  "seed": 1413,
+  "comparison": "Return value and every UTF-16 output and guard byte",
+  "passed": true
+}

@@ -40,28 +40,36 @@ class Pointer:
 def document(path,wanted,limit=1024*1024):
     """Inspect GPT, metadata-bank CRCs and exact persisted bytes independently."""
     with path.open('rb') as disk:
-        disk.seek(512);header=bytearray(disk.read(512));assert header[:8]==b'EFI PART'
+        disk.seek(512)
+        header=bytearray(disk.read(512))
+        if len(header)!=512 or header[:8]!=b'EFI PART':
+            raise AssertionError('Invalid primary GPT header')
         checksum=struct.unpack_from('<I',header,16)[0];struct.pack_into('<I',header,16,0)
-        assert zlib.crc32(header[:92])==checksum
+        if zlib.crc32(header[:92])!=checksum:
+            raise AssertionError('Primary GPT header CRC mismatch')
         disk.seek(struct.unpack_from('<Q',header,72)[0]*512);table=disk.read(16384)
-        assert zlib.crc32(table)==struct.unpack_from('<I',header,88)[0]
+        if len(table)!=16384 or zlib.crc32(table)!=struct.unpack_from('<I',header,88)[0]:
+            raise AssertionError('Primary GPT entry array CRC mismatch')
         start=struct.unpack_from('<Q',table,4*128+32)[0]*512
         banks=[]
         for bank in range(2):
             disk.seek(start+bank*71*4096);head=disk.read(4096)
-            if head[:8]!=b'ENGINEV6' or zlib.crc32(head[:4092])!=struct.unpack_from('<I',head,4092)[0]:continue
+            if len(head)!=4096 or head[:8]!=b'ENGINEV6' or zlib.crc32(head[:4092])!=struct.unpack_from('<I',head,4092)[0]:continue
             raw=disk.read(1024*280)
-            if zlib.crc32(raw)!=struct.unpack_from('<I',head,36)[0]:continue
+            if len(raw)!=1024*280 or zlib.crc32(raw)!=struct.unpack_from('<I',head,36)[0]:continue
             banks.append((struct.unpack_from('<Q',head,24)[0],raw))
-        assert banks
+        if not banks:
+            raise AssertionError('No valid Engine volume metadata bank')
         raw=max(banks)[1]
         for i in range(1024):
             record=raw[i*280:(i+1)*280]
             if record[:256].split(b'\0')[0].decode()!=wanted:continue
             first,size,crc,kind=struct.unpack_from('<QQII',record,256)
-            assert kind==1 and size<=limit
+            if kind!=1 or size>limit:
+                raise AssertionError('Persistent file type or size rejected: '+wanted)
             disk.seek(start+first*4096);value=disk.read(size)
-            assert zlib.crc32(value)==crc
+            if len(value)!=size or zlib.crc32(value)!=crc:
+                raise AssertionError('Persistent file CRC mismatch: '+wanted)
             return value
     raise AssertionError('Expected persistent file not found: '+wanted)
 

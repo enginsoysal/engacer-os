@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "scope": "Extracted production thread-state helpers, host DLL only",
+  "source_commit": "72a9aae7",
+  "checks": {
+    "unmatched_leave": true,
+    "outer_enter_defers": true,
+    "recursive_enter": true,
+    "sibling_remains_eligible": true,
+    "inner_leave_defers": true,
+    "outer_leave_reenables": true,
+    "overflow_preserves_depth": true,
+    "empty_queue": true
+  }
+}

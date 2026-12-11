@@ -1,0 +1,12 @@
+{
+  "build_id": "ecebc84e7da23cc4ee4d3cd3dad92cb4",
+  "iso_sha256": "8de373ae1862663fbf29ed6b23558c669bc1799bb377b381767f1d179918bbb3",
+  "source_commit": "25b0d7bf6f5f7f96bfaaa3454117b22358d2ff0a",
+  "caller_sha256": "65796f9673ae082cf674f8f56f3dc15d9a541b2db304b6b0f9eb9f68f5a7da52",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3687231142\nRunning the Windows executable in a protected process.\n\nMapped PE image: 7zFM.exe bytes=20480 source-fnv32=3687231142\nRunning the Windows executable in a protected process.\n\nMapped PE image: 7zFM.exe bytes=20480 source-fnv32=3687231142\nRunning the Windows executable in a protected process.\n\nM1413_VENDOR_SESSION_ACTIVE\nM1413_VENDOR_SESSION_REMOVED\nM1413_VENDOR_OWNERSHIP_PASS\n",
+  "events": [
+    "detach",
+    "reattach"
+  ],
+  "scope": "Contending protected process in same installed app, claim released on process exit, live USB detach and stale token rejection after reattach"
+}

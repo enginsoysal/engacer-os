@@ -20,6 +20,8 @@ def fat_state(path):
     return dict(bytes=sum(parts.values()),sections=parts,map_sha256=sha(path))
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     assert not (OUT/'publication-results.json').exists()
     meta=load(ROOT/'dist/m12stage7-build-manifest.json');starter=load(ROOT/'dist/m12stage7-starter-manifest.json')
     native=load(WORK/'transfers-native/results.json');bios=load(WORK/'bios/results.json');vmware=load(WORK/'vmware-results/results.json');motion=load(WORK/'motion/results.json');syntax=load(WORK/'syntax-results.json');reader=load(WORK/'reader-host/results.json')

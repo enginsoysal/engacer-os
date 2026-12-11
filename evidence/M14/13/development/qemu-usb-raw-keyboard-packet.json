@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "build_id": "10675ec343d95ef9b326cd75ce22f944",
+  "iso_sha256": "00713e3603518a4f4b23c8954c7360c38382459886fb9090098ee0694036591a",
+  "fixture_sha256": "b4ede87b18492eae2e5a89172a39d299af27beb7706851c8b901072bb049a836",
+  "control_chords": [
+    "C",
+    "H",
+    "I",
+    "J",
+    "BACKSPACE",
+    "TAB",
+    "ENTER"
+  ],
+  "retained_pages": 0,
+  "private_queue_while_control_physically_held": true,
+  "raw_input_keyboard_mouse_and_foreign_handle_rejection": true,
+  "raw_keyboard_packet_delivered": true,
+  "mouse_reconnected_with_new_handle": true,
+  "old_handle_rejected_after_unplug_and_reconnect": true,
+  "keyboard_continued_after_mouse_removal": true
+}

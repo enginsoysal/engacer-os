@@ -14,6 +14,8 @@ def copy_case(source,dest,diagnostics):
   else:target.write_bytes(file.read_bytes().replace(str(ROOT).encode(),b'<project-root>'))
 
 def main():
+ if not __debug__:
+  raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
  out=ROOT/'evidence/M13/5';assert not (out/'publication-results.json').exists();work=ROOT/'build/m13/stage5';meta=read(ROOT/'dist/m13stage5-build-manifest.json');starter=read(ROOT/'dist/m13stage5-starter-manifest.json');iso=meta['artifacts']['EngacerOS-M13STAGE5.iso']['sha256']
  assert meta['release_version']=='0.13.5' and meta['qualification_scope']=='M13-STAGE5-VM-v1'
  profiles={n:read(work/n/'results.json') for n in ('ordinary','compact','1024','150','4k')};windows={n:read(work/('windows-'+n)/'results.json') for n in ('ordinary','compact','1024','150','4k','odd150')};desktop=read(work/'desktop-native/results.json');chrome=read(work/'chrome-native/results.json');vm=read(work/'vmware-results/results.json');motion=read(work/'motion/results.json')

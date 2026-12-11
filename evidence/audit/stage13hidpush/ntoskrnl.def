@@ -1,0 +1,11 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+ExTryAcquirePushLockExclusiveEx
+ExAcquirePushLockExclusiveEx
+ExReleasePushLockExclusiveEx
+ExAcquirePushLockSharedEx
+ExReleasePushLockSharedEx
+KeEnterCriticalRegion
+KeLeaveCriticalRegion
+IofCompleteRequest
+DbgPrintEx

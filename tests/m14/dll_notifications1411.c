@@ -1447,6 +1447,21 @@ static void exchange_service_pipe(void){
 }
 
 static Handle service_stop_event;
+#ifdef GPU_SERVICE_COLOR1413
+__declspec(dllimport) Handle EngacerGpuCreateContext(void);
+__declspec(dllimport) int EngacerGpuClear(Handle,unsigned);
+__declspec(dllimport) int EngacerGpuReadPixels(Handle,unsigned *,unsigned);
+__declspec(dllimport) int EngacerGpuDeleteContext(Handle);
+
+static void check_service_gpu1413(Handle gpu){
+    unsigned pixels[16];
+    if(!EngacerGpuReadPixels(gpu,pixels,16))ExitProcess(493);
+    for(unsigned i=0;i<16;++i)if(pixels[i]!=GPU_SERVICE_COLOR1413)ExitProcess(494);
+}
+#endif
+#ifdef AUDIO_SERVICE_OWNER1413
+__declspec(dllimport) int PlaySoundW(const uint16_t *,Handle,unsigned);
+#endif
 static void service_probe_handler(unsigned control){
     if(control==1)SetEvent(service_stop_event);
 }
@@ -1462,18 +1477,32 @@ static void service_probe_main(unsigned argc,uint16_t **args){
     Handle pipe=CreateNamedPipeW(service_pipe,3,8,1,512,512,50,0);
     if(pipe==(Handle)-1)ExitProcess(465);
     Handle status_handle=register_handler(args[0],service_probe_handler);
+#ifdef GPU_SERVICE_COLOR1413
+    Handle gpu=EngacerGpuCreateContext();
+    if(!gpu||!EngacerGpuClear(gpu,GPU_SERVICE_COLOR1413))ExitProcess(495);
+    check_service_gpu1413(gpu);
+#endif
+#ifdef AUDIO_SERVICE_OWNER1413
+    if(!PlaySoundW(u"C:\\Program Files\\7-Zip\\Arbitration1413.wav",0,0x20003))ExitProcess(497);
+#endif
     probe_service_status status={.type=16,.state=4,.accepted=1};
     if(!status_handle||!report(status_handle,&status))ExitProcess(450);
     if(!ConnectNamedPipe(pipe,0)&&GetLastError()!=535)ExitProcess(466);
     unsigned count=0,signature=service_owner_signature();
     char request=0;
-    if(!ReadFile(pipe,&request,1,&count,0)||count!=1||request!='?'||
-       !WriteFile(pipe,&signature,sizeof(signature),&count,0)||count!=sizeof(signature))
+    if(!ReadFile(pipe,&request,1,&count,0)||count!=1||request!='?')ExitProcess(467);
+#ifdef GPU_SERVICE_COLOR1413
+    check_service_gpu1413(gpu);
+#endif
+    if(!WriteFile(pipe,&signature,sizeof(signature),&count,0)||count!=sizeof(signature))
         ExitProcess(467);
     static const char pass[]="M1411_PRIVATE_SCM_DISPATCH_PASS\n";
     unsigned bytes=0;
     if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&bytes,0))ExitProcess(443);
     if(WaitForSingleObject(service_stop_event,10000)!=0)ExitProcess(455);
+#ifdef GPU_SERVICE_COLOR1413
+    if(!EngacerGpuDeleteContext(gpu))ExitProcess(496);
+#endif
     CloseHandle(service_stop_event);
     CloseHandle(pipe);
     status.state=1;
@@ -1728,6 +1757,27 @@ static void check_broker_pair(int persisted,int owns_apartment){
     if(owns_apartment)uninitialize();
 }
 
+static void check_progid_guid(void){
+    static const uint16_t key_name[]=u"Software\\Classes\\Engacer.Fixture.1\\CLSID";
+    static const uint16_t text[]=u"{00112233-4455-6677-8899-AABBCCDDEEFF}";
+    static const uint8_t expected[]={0x33,0x22,0x11,0,0x55,0x44,0x77,0x66,
+                                    0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff};
+    Handle ole=LoadLibraryA("ole32.dll"),advapi=LoadLibraryA("advapi32.dll"),key=0;
+    int (*resolve)(const uint16_t *,void *)=GetProcAddress(ole,"CLSIDFromProgID");
+    int (*create)(Handle,const uint16_t *,unsigned,void *,unsigned,unsigned,void *,Handle *,unsigned *)=
+        GetProcAddress(advapi,"RegCreateKeyExW");
+    int (*set)(Handle,const uint16_t *,unsigned,unsigned,const void *,unsigned)=
+        GetProcAddress(advapi,"RegSetValueExW");
+    int (*close)(Handle)=GetProcAddress(advapi,"RegCloseKey");
+    uint8_t actual[16];
+    if(!resolve||!create||!set||!close||create(0x80000001u,key_name,0,0,0,2,0,&key,0)||
+       set(key,u"",0,1,text,sizeof(text))||close(key)||resolve(u"Engacer.Fixture.1",actual))ExitProcess(381);
+    for(unsigned i=0;i<16;++i)if(actual[i]!=expected[i])ExitProcess(382);
+    static const char pass[]="M1411_PRIVATE_PROGID_GUID_PASS\n";
+    unsigned count=0;
+    if(!WriteFile(GetStdHandle(-11),pass,sizeof(pass)-1,&count,0)||count!=sizeof(pass)-1)ExitProcess(382);
+}
+
 static void check_private_com(void){
     static const uint8_t clsid[16]={0x12},iid[16]={0x13},other_iid[16]={0x14};
     static const uint16_t key_name[]=u"Software\\Classes\\CLSID\\{00000012-0000-0000-0000-000000000000}\\InprocServer32";
@@ -1791,16 +1841,7 @@ static void check_private_com(void){
     unsigned winrt_bytes=0;
     if(!WriteFile(GetStdHandle(-11),winrt_pass,sizeof(winrt_pass)-1,&winrt_bytes,0)||
        winrt_bytes!=sizeof(winrt_pass)-1)ExitProcess(430);
-    static const uint16_t progid_key[]=u"Software\\Classes\\Engacer.Fixture.1\\CLSID";
-    static const uint16_t class_string[]=u"{00112233-4455-6677-8899-AABBCCDDEEFF}";
-    static const uint8_t expected_clsid[]={0x33,0x22,0x11,0,0x55,0x44,0x77,0x66,
-                                          0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff};
-    int (*resolve_progid)(const uint16_t *,void *)=GetProcAddress(ole,"CLSIDFromProgID");
-    uint8_t resolved_clsid[16];
-    if(!resolve_progid||reg_create(0x80000001u,progid_key,0,0,0,2,0,&key,0)||
-       reg_set(key,u"",0,1,class_string,sizeof(class_string))||reg_close(key)||
-       resolve_progid(u"Engacer.Fixture.1",resolved_clsid))ExitProcess(381);
-    for(unsigned i=0;i<16;++i)if(resolved_clsid[i]!=expected_clsid[i])ExitProcess(382);
+    check_progid_guid();
     static const uint16_t typelib_key[]=u"Software\\Classes\\TypeLib\\{00000012-0000-0000-0000-000000000000}\\a.b\\0\\win64";
     Handle automation=LoadLibraryA("oleaut32.dll");
     int (*typelib)(const void *,uint16_t,uint16_t,unsigned,uint16_t **)=
@@ -2444,7 +2485,10 @@ void entry(void) {
     int service_mode=service_client_mode();
     if(service_mode){
         check_service_registration(service_mode-1);
-        if(service_mode<=2)check_broker_pair(service_mode==2,1);
+        if(service_mode<=2){
+            check_broker_pair(service_mode==2,1);
+            check_progid_guid();
+        }
         ExitProcess(0);
     }
     check_top_level_filter();

@@ -1,0 +1,23 @@
+    a604: 44 0f 29 7d b0               	movaps	%xmm15, -0x50(%rbp)
+    a609: 44 0f 29 75 a0               	movaps	%xmm14, -0x60(%rbp)
+    a60e: 44 0f 29 6d 90               	movaps	%xmm13, -0x70(%rbp)
+    a613: 44 0f 29 65 80               	movaps	%xmm12, -0x80(%rbp)
+    a618: 44 0f 29 9d 70 ff ff ff      	movaps	%xmm11, -0x90(%rbp)
+    a620: 44 0f 29 95 60 ff ff ff      	movaps	%xmm10, -0xa0(%rbp)
+    a628: 44 0f 29 8d 50 ff ff ff      	movaps	%xmm9, -0xb0(%rbp)
+    a630: 44 0f 29 85 40 ff ff ff      	movaps	%xmm8, -0xc0(%rbp)
+    a638: 0f 29 bd 30 ff ff ff         	movaps	%xmm7, -0xd0(%rbp)
+    a63f: 66 0f 29 b5 20 ff ff ff      	movapd	%xmm6, -0xe0(%rbp)
+    ac6e: f2 0f 10 b5 a8 fe ff ff      	movsd	-0x158(%rbp), %xmm6
+    ac76: 66 0f 28 de                  	movapd	%xmm6, %xmm3
+    ac8a: 66 0f 28 ee                  	movapd	%xmm6, %xmm5
+    af77: 0f 28 b5 20 ff ff ff         	movaps	-0xe0(%rbp), %xmm6
+    af7e: 0f 28 bd 30 ff ff ff         	movaps	-0xd0(%rbp), %xmm7
+    af85: 44 0f 28 85 40 ff ff ff      	movaps	-0xc0(%rbp), %xmm8
+    af8d: 44 0f 28 8d 50 ff ff ff      	movaps	-0xb0(%rbp), %xmm9
+    af95: 44 0f 28 95 60 ff ff ff      	movaps	-0xa0(%rbp), %xmm10
+    af9d: 44 0f 28 9d 70 ff ff ff      	movaps	-0x90(%rbp), %xmm11
+    afa5: 44 0f 28 65 80               	movaps	-0x80(%rbp), %xmm12
+    afaa: 44 0f 28 6d 90               	movaps	-0x70(%rbp), %xmm13
+    afaf: 44 0f 28 75 a0               	movaps	-0x60(%rbp), %xmm14
+    afb4: 44 0f 28 7d b0               	movaps	-0x50(%rbp), %xmm15

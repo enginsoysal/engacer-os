@@ -734,6 +734,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   if(app->calc_error==5){app->calc_error=0;app->maintenance_target1412.command=0;}
   unsigned maintenance=job==W8_REMOVE||job==W8_REPAIR1410||job==W8_UPDATE1410;
   notice(app,(maintenance||command==CONFIRM8)&&result==V6_NOTFOUND?"The installation changed. Select it again before continuing.":
+             maintenance&&result==V6_BUSY?"Close the app and stop its background services, then try again.":
              job==W8_INSTALL&&result==V6_EXISTS?"This app already has files or a recovery record. Open Installed apps.":
              job==W8_INSTALL&&result==V6_FULL?"Free disk space for the reviewed packages before installing.":
              result?"The Windows task could not start. Open System Monitor for memory details.":"");

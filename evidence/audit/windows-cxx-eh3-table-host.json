@@ -1,0 +1,17 @@
+{
+  "executable_sha256": "2479e6b73dc3ae9f80e74c13a7708961365a06b1437e4e40e96d5a48a9b0b57f",
+  "parser_library_sha256": "ff814e0a0c596f8288736114b83448b4bb6e6b8ad0d1e97943bd3d9b8a24d472",
+  "table_counts": [
+    [
+      2,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "rejected_mutations": 8
+}

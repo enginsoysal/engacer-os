@@ -1,0 +1,10 @@
+{
+  "source_commit": "c77b85c4b59d194a344cb895572adf8598765425",
+  "iso_sha256": "6fefac9d32f5b078454e76fba2f6854feaa1923094423ea89d08eb46910338df",
+  "additional_argument": "--invalid-spin-release",
+  "guest_exit": 1,
+  "host_exit": 1,
+  "passing_receipt_present": false,
+  "diagnostic": "Invalid private WDM spin lock release.",
+  "driver_sha256": "8d0c01e9de00aa56222c307b9921140741402ed80962bcbc579a4bcedc608d09"
+}

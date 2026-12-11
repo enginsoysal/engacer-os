@@ -1,0 +1,12 @@
+{
+  "build_id": "369431f9d8b8749037d088e9e6768426",
+  "iso_sha256": "b965fbabe08ae06d46940a134208ce27d691826e09f7f8221ee5f11161462344",
+  "source_commit": "dfe28062e187748025ba3627973e478cb88b5d2d",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "a1a3c6ca4bfadfade79207f084dddba6879c8b4cc28ad09d7b30e9304546cbcb",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=673017764\nRUN_ONCE_VERIFY 0\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM run-once callback count and unchanged output on unsupported power query"
+}

@@ -1,6 +1,34 @@
 /* Input ownership remains a kernel capability; notifications run only in CPL3. */
 static unsigned ui_enabled_chain144(ui_window144*w){for(unsigned depth=0;w&&depth<WUI_WINDOWS144;++depth){if(!w->view.description.enabled)return 0;if(!w->view.description.parent)return 1;w=ui_lookup144(w->view.description.parent);}return 0;}
-static int64_t ui_focus_call144(uint64_t op,uint64_t handle,uint64_t argument){uint64_t*slot=op==WUI_FOCUS144?ui_focus144+active_space142:ui_capture144+active_space142;ui_window144*old=ui_lookup144(*slot);if(argument==1){if(handle)return -87;return old&&old->thread==current142?(int64_t)*slot:0;}if(argument>2)return -87;if(op==WUI_CAPTURE144&&!argument&&handle&&ui_capture_owner144&&!ui_owned144(ui_capture_owner144))return -50;if(argument==2){if(op!=WUI_CAPTURE144||handle)return -87;if(old&&old->thread!=current142)return -5;*slot=0;ui_capture_owner144=0;return 1;}if(handle){ui_window144*w=ui_owned144(handle);if(!w)return -1400;if(w->thread!=current142)return -50;if(!ui_enabled_chain144(w))return -5;}if(old&&old->thread!=current142)return -50;uint64_t previous=*slot;*slot=handle;if(op==WUI_CAPTURE144)ui_capture_owner144=handle;return(int64_t)previous;}
+static int64_t ui_focus_call144(uint64_t op,uint64_t handle,uint64_t argument){
+ unsigned capture=op==WUI_CAPTURE144;
+ uint64_t *slot=(capture?ui_capture144:ui_focus144)+active_space142;
+ ui_window144 *old=ui_lookup144(*slot);
+ if(argument==1){
+  if(handle)return -87;
+  return old&&old->thread==current142?(int64_t)*slot:0;
+ }
+ if(argument>2)return -87;
+ if(argument==2){
+  if(!capture||handle)return -87;
+  if(ui_capture_owner144!=*slot||(old&&old->thread!=current142))return -5;
+  *slot=0;
+  ui_capture_owner144=0;
+  return 1;
+ }
+ if(capture&&ui_capture_owner144&&ui_capture_owner144!=*slot)return -50;
+ if(handle){
+  ui_window144 *window=ui_owned144(handle);
+  if(!window)return -1400;
+  if(window->thread!=current142)return -50;
+  if(!ui_enabled_chain144(window))return -5;
+ }
+ if(old&&old->thread!=current142)return -50;
+ uint64_t previous=*slot;
+ *slot=handle;
+ if(capture)ui_capture_owner144=handle;
+ return (int64_t)previous;
+}
 static unsigned ui_descends144(uint64_t child,uint64_t root){for(unsigned depth=0;child&&depth<WUI_WINDOWS144;++depth){if(child==root)return 1;ui_window144*w=ui_lookup144(child);child=w?w->view.description.parent:0;}return 0;}
 static uint64_t ui_input_target144(uint64_t root,unsigned message,uint64_t*parameter){ui_window144*w=ui_lookup144(root);if(!w)return root;unsigned space=w->space;
  if(message>=0x100&&message<=0x109){ui_window144*focus=ui_lookup144(ui_focus144[space]);return focus&&ui_descends144(focus->view.handle,root)&&ui_enabled_chain144(focus)?focus->view.handle:root;}

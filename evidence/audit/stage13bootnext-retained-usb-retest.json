@@ -1,0 +1,12 @@
+{
+  "round": 83,
+  "tested_commit": "b8c036cf",
+  "build_id": "b0ce71ea3f6832a779fa76a8a079f03a",
+  "iso_sha256": "38437f71fa83d8e1e4ab9c8f57731fb3f139bd2140b342c5790d12a026f7f157",
+  "usb_sha256": "07dc31bea22bff0b6d956495e194db09cdd0898ea6a40a4e9a46b71b54163b10",
+  "installation_passed": true,
+  "retained_usb_restart_passed": false,
+  "restart_count": 13,
+  "attempted_firmware_entry": "BootE000 file-only UEFI path",
+  "final_harness_outcome": "Guest did not consume the previous pointer edge"
+}

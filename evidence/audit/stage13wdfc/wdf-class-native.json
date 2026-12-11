@@ -1,0 +1,10 @@
+{
+  "build_id": "971f5a2850fc1aa9526ea9232e40617f",
+  "iso_sha256": "d6ec55d239c3ebd70d2bfdc75b130bf295ffd8d326147b7d861f017eab38329d",
+  "source_commit": "265fc7d43873cecc98e2b04f6f242c07f95f72b7",
+  "seed": 762119,
+  "caller_sha256": "573e3fe55a964bb1844d3b11add3bd66d78cbf16f5c0084eaa3e8c8041e423d7",
+  "driver_sha256": "81c60c97ce0e7d8d70081021e239677d7996f874f6710bc125b60f7ef847f22d",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2557925663\nRunning the Windows executable in a protected process.\n\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=2892780685\nMapped PE image: FeatureNotify.sys bytes=20480 source-fnv32=2892780685\nM1413_WDF_CLASS_PASS\n",
+  "scope": "Native x64 private WDF class registration, version and missing-provider rejection, callback, rollback, revoke and deinit"
+}

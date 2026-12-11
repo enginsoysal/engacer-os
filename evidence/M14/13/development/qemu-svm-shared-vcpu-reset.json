@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "build_id": "8d0e912db4978680365fbc7217b7c90e",
+  "iso_sha256": "f635d9589a2656faff9bf8e02c2b66ba7eb8cf696b5560a7a88132b6a1ff3b78",
+  "source_commit": "d6c89c09",
+  "native_svm": {
+    "passed": true,
+    "build_id": "8d0e912db4978680365fbc7217b7c90e",
+    "iso_sha256": "f635d9589a2656faff9bf8e02c2b66ba7eb8cf696b5560a7a88132b6a1ff3b78",
+    "guest_ax": 5146,
+    "guest_exit": "HLT",
+    "cpu_profiles": {
+      "absent": {
+        "cpu": "max,svm=off,x2apic=off",
+        "retained_guest_pages": 0
+      },
+      "nested": {
+        "cpu": "max,vendor=AuthenticAMD,svm=on,npt=on,x2apic=off",
+        "retained_guest_pages": 0
+      }
+    }
+  },
+  "windows_whp": {
+    "passed": true,
+    "build_id": "8d0e912db4978680365fbc7217b7c90e",
+    "iso_sha256": "f635d9589a2656faff9bf8e02c2b66ba7eb8cf696b5560a7a88132b6a1ff3b78",
+    "fixture_sha256": "e9c0de5b768055676abc0d20fee4ca7805dc16099c725591c9b71b3213e69c7b",
+    "setup_on_nested_svm": true,
+    "setup_rejected_without_svm": true,
+    "stale_handle_rejected": true,
+    "vcpu_created_deleted_recreated": true,
+    "register_roundtrip": true,
+    "unsupported_register_set_atomic": true,
+    "gpa_map_unmap_and_source_release": true,
+    "retained_pages": 0
+  },
+  "windows_recreated_vcpu_registers": {
+    "RAX": 0,
+    "RIP": 0,
+    "RFLAGS": 2
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "source_commit": "beb9a9b9ebec6bb7752ea3a4ec17bda5230a4aee",
+  "original_status": 0,
+  "mutated_status": 1,
+  "original_sha256": "6650394e8d7a03c2dc791d06340be82d405692b7ede1fce00f212df97202951f",
+  "mutated_sha256": "d4ba9bb1aa55eff3cae3a78ed38380ff11080ce907c26fb1943b6f7583e52e5c",
+  "mutation": "Force every formatted numeric digit to zero in a scratch copy",
+  "checks": [
+    "Microsoft x64 variadic argument layout",
+    "exact Unicode and decimal/hex output",
+    "filtered call avoids dereferencing invalid format",
+    "unreadable pointer and unsupported format rejected without output",
+    "Unicode restricted at DISPATCH_LEVEL",
+    "512-byte cap and no split Unicode sequence",
+    "64-bit integer and INT64_MIN formatting"
+  ]
+}

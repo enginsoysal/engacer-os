@@ -1,0 +1,105 @@
+{
+  "passed": true,
+  "revision": "stage13con",
+  "build_id": "71b73c66cad5cf7dfe7e5be8cd9584be",
+  "iso_sha256": "fcbf1e1dc97f0bf1cbeb09cc3b338dbcab69ac196672e8ff180f5019641be2be",
+  "synthetic": true,
+  "checks": [
+    "4 genuine Windows threads per process",
+    "suspended start and resume",
+    "real timed sleeps",
+    "wait-all joins and zero-timeout",
+    "distinct thread IDs",
+    "recursive contended critical sections",
+    "per-thread dynamic TLS isolation",
+    "real thread return codes",
+    "24 sequential thread-close/reuse cycles within each process",
+    "wait-all preserves unsatisfied object states",
+    "named event independent handles",
+    "auto/manual reset and event producer wake",
+    "semaphore limit and consumption",
+    "one-shot/periodic timers and cancellation",
+    "1 repeated process closes retain zero pages"
+  ],
+  "samples": [
+    {
+      "turn": 1,
+      "retained_pages": 0
+    }
+  ],
+  "sleep_cpu_halt_observations": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "output": "Mapped original image: 7z.exe bytes=24576 source-fnv32=4081992954\nRunning the original Windows executable in a protected process.\n\nM142_CPU_ONLY_32_HANDOFFS_PASS\nM142_PRIORITY_ORDER 0 1\nM142_PRIORITY_ORDER 1 0\nM142_SLEEP_IDLE_BEGIN\nM142_THREADS_TLS_WAIT_SLEEP_LOCK_PASS\n",
+  "fixture_sha256": "5c5075709a7f1b43159a7e91227e94d01b40735c1e9296be7888cba7afbca3fe",
+  "cpu_only_handoffs_per_run": 32,
+  "priority_assignments": [
+    [
+      2,
+      -2
+    ],
+    [
+      -2,
+      2
+    ]
+  ],
+  "observed_orders": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "fixed_order_negative_refused": true,
+  "completed_probe_launches": 2,
+  "serial_sha256": "0377a9b9395f8812321119164bb750620a0fa6dca712464ac33e82dcd35f050d",
+  "observer_sources": {
+    "tests/m14/threads2.c": "19cae1a9b2de6765087fc5a2a8b380c0332c6c465100aded6aa4b4b2d1811136",
+    "tests/m14/build_fixtures2.py": "d82d2ff9edb09a8669aca6b5910f7d482160ccad3f89e18c598b5f58b651a7ae",
+    "tests/m14/thread_native2.py": "6a2b915023036378e50ff6bab53e45ae9d5f973ac6afd3eb61d08262d69b7679"
+  }
+}

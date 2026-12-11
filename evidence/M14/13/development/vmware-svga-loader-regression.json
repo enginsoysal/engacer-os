@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "build_id": "52e31f1f9210b95ef1ecbda37ecbe9bc",
+  "iso_sha256": "674b82158222d551b50191cbf21f70891af33ee894e9a019ce0bf0e1150820c6",
+  "starter_sha256": "feab93cc08db71baad17b6d285f5f2d4365ab13c072013ba6a8255044578401d",
+  "profile": "VMware SVGA, UEFI",
+  "svga_fifo_active": true,
+  "simulated_completion_timeout": true,
+  "recovery_trigger": "simulated-timeout",
+  "recovered_to_framebuffer": true,
+  "calculator_opened_after_recovery": true,
+  "existing_vm_inventory_unchanged": true,
+  "accelerated_desktop_move": {
+    "completed_fifo_copies": 2,
+    "visible_content_match": 1.0,
+    "displacement_pixels": [
+      36,
+      24
+    ],
+    "framebuffer_pixels": [
+      1024,
+      768
+    ],
+    "framebuffer_upload_pixels_avoided": 1020800,
+    "device_confirmed_fences": 2
+  },
+  "accelerated_windows_window_move": {
+    "caller": "bundled original 7-Zip File Manager",
+    "completed_fifo_copies": 2,
+    "visible_content_match": 1.0,
+    "displacement_pixels": [
+      40,
+      30
+    ],
+    "original_app_closed": true,
+    "device_confirmed_fences": 2
+  }
+}

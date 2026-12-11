@@ -1,0 +1,80 @@
+{
+  "build_id": "4ed6d85d7558abdd577b4ab910bc74a8",
+  "source_commit": "7a3f2a6cab2a64c69faa8e81bd5468fedf097d2e",
+  "iso_sha256": "dc6bb3c06c811034514efd21247eae5d6ea0a1ff39debb3a433eb7110f63f46e",
+  "executable": "Bubbles.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "a637ce0c1ef6b723969ca8791680f7016cef71993381844799cb63700426654b",
+  "scope": "Guest-only startup diagnostic; no application qualification",
+  "original_file_bytes": 860160,
+  "pe_mapped_bytes": 872448,
+  "windows_exit": null,
+  "windows_output": null,
+  "observed_original": true,
+  "native_state": 1,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: Bubbles.exe bytes=872448 source-fnv32=2312931969\nRunning the original Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: ntdll.dll!RtlDisownModuleHeapAllocation\nUnavailable provider export: ntdll.dll!RtlDllShutdownInProgress\nUnavailable provider export: kernel32.dll!LogStagedFeatureUsage\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\nUnavailable provider export: ntdll.dll!RtlRegisterFeatureConfigurationChangeNotification\nUnavailable provider export: ntdll.dll!RtlQueryFeatureConfiguration\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008"
+  ],
+  "source_filename": "Bubbles.scr",
+  "passed": null,
+  "finished_during_observation": false,
+  "entry_dispatch_observed": true,
+  "unsupported_imports": [],
+  "observed_windows": [
+    {
+      "handle": 6288150979716055296,
+      "parent": 0,
+      "owner": 0,
+      "bounds": [
+        339,
+        259,
+        602,
+        221
+      ],
+      "style": 2429028352,
+      "visible": 1,
+      "enabled": 1,
+      "menu_height": 0,
+      "title": "",
+      "class_name": "#32770"
+    },
+    {
+      "handle": 6288150979716055553,
+      "parent": 6288150979716055296,
+      "owner": 0,
+      "bounds": [
+        30,
+        20,
+        540,
+        98
+      ],
+      "style": 1342177280,
+      "visible": 1,
+      "enabled": 1,
+      "menu_height": 0,
+      "title": "Unspecified error encountered.",
+      "class_name": "Static"
+    },
+    {
+      "handle": 6288150979716055810,
+      "parent": 6288150979716055296,
+      "owner": 0,
+      "bounds": [
+        425,
+        134,
+        147,
+        28
+      ],
+      "style": 1342242817,
+      "visible": 1,
+      "enabled": 1,
+      "menu_height": 0,
+      "title": "OK",
+      "class_name": "Button"
+    }
+  ]
+}

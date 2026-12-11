@@ -12,7 +12,7 @@ SECTIONS {
   __rodata_end = .;
   /* The installed x64 PE window lies inside the reserved physical ELF span. */
   ASSERT(!DEFINED(engacer_fixed_pe_installed) || . <= 0x400000, "Kernel text and rodata exceed the fixed PE window")
-  . = DEFINED(engacer_fixed_pe_installed) ? 0x420000 : .;
+  . = DEFINED(engacer_fixed_pe_installed) ? 0x580000 : .;
   .data : { *(.data .data.*) } :data
   .bss : { *(COMMON) *(.bss .bss.*) } :data
   /DISCARD/ : { *(.eh_frame*) *(.comment*) *(.note*) }

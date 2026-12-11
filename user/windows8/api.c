@@ -2,7 +2,11 @@
 #include <engine/winmap146.h>
 static uint32_t error8;
 static unsigned global_contains146(const void*);
+static void last8(unsigned);
 static void cleanup_thread144(void);
+#ifdef ENGINE_M14
+static void wgl_thread_exit1413(void);
+#endif
 static WCHAR command8[1200],cwd8[512];
 static lock142 cwd_lock143;
 static char command_utf8[1200],argv_text8[1200],*argv8[64],**env8;
@@ -12,19 +16,57 @@ static unsigned guard_address144(void*);
 static unsigned guard_address145(void*);
 static unsigned argc8,console_mode8[3]={7,3,3};
 static uint64_t console_base1411,console_generation1411;
+#ifdef ENGINE_M14
+#define CONSOLE_OUTPUT_TAG UINT64_C(0x434e000000000000)
+static struct {HANDLE handle;uint64_t base;} console_outputs[16];
+static unsigned console_output_serial;
+static lock142 console_output_lock;
+
+static HANDLE console_output_open(unsigned access,unsigned creation,unsigned inherit){
+ if(access!=0x40000000u||creation!=3||inherit){last8(50);return UINT64_MAX;}
+ lock_enter142(&console_output_lock);
+ uint64_t base=__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE);
+ if(base==UINT64_MAX){lock_leave142(&console_output_lock);last8(6);return UINT64_MAX;}
+ for(unsigned i=0;i<16;++i){
+  if(console_outputs[i].handle&&console_outputs[i].base==base)continue;
+  if(console_output_serial==UINT32_MAX)break;
+  HANDLE handle=CONSOLE_OUTPUT_TAG|((uint64_t)++console_output_serial<<4)|i;
+  console_outputs[i].handle=handle;console_outputs[i].base=base;
+  lock_leave142(&console_output_lock);return handle;
+ }
+ lock_leave142(&console_output_lock);last8(8);return UINT64_MAX;
+}
+
+static int console_output_handle(HANDLE handle,unsigned close){
+ if((handle&UINT64_C(0xffff000000000000))!=CONSOLE_OUTPUT_TAG)return 0;
+ unsigned index=(unsigned)handle&15u;
+ lock_enter142(&console_output_lock);
+ uint64_t base=__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE);
+ int live=base!=UINT64_MAX&&console_outputs[index].handle==handle&&console_outputs[index].base==base;
+ if(live&&close)console_outputs[index].handle=0;
+ lock_leave142(&console_output_lock);return live?1:-1;
+}
+#endif
 static int console_slot1411(HANDLE handle){
  uint64_t base=__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE);
- return base!=UINT64_MAX&&handle>base&&handle-base<=3?(int)(handle-base-1):-1;
+ if(base!=UINT64_MAX&&handle>base&&handle-base<=3)return (int)(handle-base-1);
+#ifdef ENGINE_M14
+ if(console_output_handle(handle,0)>0)return 1;
+#endif
+ return -1;
 }
 static unsigned app_type8,exit_count8;static uint64_t exit_callbacks8[64],matherr8;
 static uint32_t fmode8,commode8;static char **initenv8;
 typedef struct {uint64_t ptr;uint32_t count,pad;uint64_t base;uint32_t flags,file,charbuf,bufsiz;uint64_t tmp;} crt_file8;
 static crt_file8 iob8[3];
+static HANDLE crt_std_handles8[3];
 static uint64_t process_started8;
 typedef struct {uint64_t base,size;unsigned live,protect;} virtual8;
 static virtual8 virtual_blocks8[128];static uint64_t next_virtual8=UINT64_C(0x128000000);
 enum { TLS_FIXED8=64, TLS_SLOTS8=1088 };
 static uint64_t tls_values8[16][TLS_SLOTS8-TLS_FIXED8],tls_used8[TLS_SLOTS8/64];
+static int crt_errno8[16];
+static uint64_t activity_ids8[16][2],activity_sequence8;
 static unsigned thread_error_modes1411[16];
 static lock142 tls_lock142;
 static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()+0x68)=e;}
@@ -141,13 +183,14 @@ static WCHAR*MS f_lstrcpyW(WCHAR*destination,const WCHAR*source){
  return destination;
 }
 static int MS f_MultiByteToWideChar(unsigned,unsigned,const char*,int,WCHAR*,int);
-static int MS f_WideCharToMultiByte(unsigned,unsigned,const WCHAR*,int,char*,int,const char*,int*);
+int MS f_WideCharToMultiByte(unsigned,unsigned,const WCHAR*,int,char*,int,const char*,int*);
 #include "environment143.inc"
 static void callbacks8(void){while(exit_count8){uint64_t callback=exit_callbacks8[--exit_count8];if(callback)((void(MS*)(void))(uintptr_t)callback)();}}
-static NORETURN void MS f_exit(unsigned code){callbacks8();pe8_exit(code);}
+static int MS f_fflush(crt_file8 *stream);
+static NORETURN void MS f_exit(unsigned code){callbacks8();f_fflush(0);pe8_exit(code);}
 static NORETURN void MS f__exit(unsigned code){pe8_exit(code);}
 static NORETURN void MS f_ExitProcess(unsigned code){pe8_exit(code);}
-static void MS f__cexit(void){callbacks8();}
+static void MS f__cexit(void){callbacks8();f_fflush(0);}
 static void MS f__c_exit(void){exit_count8=0;}
 static uint64_t MS f__onexit(uint64_t fn){if(exit_count8==64)return 0;exit_callbacks8[exit_count8++]=fn;return fn;}
 static uint64_t MS f___dllonexit(uint64_t fn,uint64_t**begin,uint64_t**end){if(!begin||!end)return 0;size_t count=*begin&&*end>=*begin?(size_t)(*end-*begin):0;if(count>=64)return 0;uint64_t*p=realloc8(*begin,(count+1)*8);if(!p)return 0;p[count]=fn;*begin=p;*end=p+count+1;return fn;}
@@ -157,30 +200,258 @@ static uint64_t MS f___setusermatherr(uint64_t handler){uint64_t previous=mather
 static int MS f___getmainargs(int*argc,char***argv,char***env,int expand,void*startup){(void)startup;if(expand){last8(50);return -1;}env8=environment_crt143();if(!env8)return -1;initenv8=env8;*argc=(int)argc8;*argv=argv8;*env=env8;return 0;}
 static char***MS f___p___initenv(void){initenv8=environment_crt143();return &initenv8;}
 static void *MS f_malloc(size_t size){return alloc8(size);}
+static void *MS f_calloc(size_t count,size_t size){return calloc8(count,size);}
 static void MS f_free(void*p){free8(p);}
 static void *MS f_realloc(void*p,size_t size){return realloc8(p,size);}
 static void *MS f_memcpy(void*d,const void*s,size_t n){return memcpy(d,s,n);}
 static void *MS f_memset(void*d,int c,size_t n){return memset(d,c,n);}
 static void *MS f_memmove(void*d,const void*s,size_t n){return memmove(d,s,n);}
+static int *MS f__errno(void){return &crt_errno8[tid142()&255];}
+#include "crt-strings1413.inc"
+static int copy_error8(void *dest,size_t capacity,const void *source,size_t count){
+ if(!dest||!source)return 22;
+ return count>capacity?34:0;
+}
+static int MS f_memcpy_s(void *dest,size_t capacity,const void *source,size_t count){
+ if(!count)return 0;
+ int error=copy_error8(dest,capacity,source,count);
+ if(error){
+  if(dest)memset(dest,0,capacity);
+  *f__errno()=error;
+ }else memcpy(dest,source,count);
+ return error;
+}
+static int MS f_memmove_s(void *dest,size_t capacity,const void *source,size_t count){
+ if(!count)return 0;
+ int error=copy_error8(dest,capacity,source,count);
+ if(error)*f__errno()=error;
+ else memmove(dest,source,count);
+ return error;
+}
+static int64_t MS f__atoi64(const char *text){
+ if(!text){*f__errno()=22;return 0;}
+ while(*text==' '||(*text>='\t'&&*text<='\r'))++text;
+ unsigned negative=*text=='-';
+ if(negative||*text=='+')++text;
+ uint64_t limit=(uint64_t)INT64_MAX+negative,value=0;
+ while(*text>='0'&&*text<='9'){
+  unsigned digit=(unsigned)(*text++-'0');
+  if(value>(limit-digit)/10){
+   *f__errno()=34;
+   return negative?INT64_MIN:INT64_MAX;
+  }
+  value=value*10+digit;
+ }
+ if(value==(uint64_t)INT64_MAX+1)return INT64_MIN;
+ return negative?-(int64_t)value:(int64_t)value;
+}
+typedef int (MS *crt_sort_compare8)(const void *,const void *);
+static void crt_swap8(uint8_t *left,uint8_t *right,size_t width){
+ for(size_t byte=0;byte<width;++byte){
+  uint8_t value=left[byte];
+  left[byte]=right[byte];
+  right[byte]=value;
+ }
+}
+static void crt_sift_down8(uint8_t *base,size_t root,size_t count,size_t width,
+                           crt_sort_compare8 compare){
+ while(root<count/2){
+  size_t child=root*2+1;
+  if(child+1<count&&compare(base+child*width,base+(child+1)*width)<0)++child;
+  if(compare(base+root*width,base+child*width)>=0)return;
+  crt_swap8(base+root*width,base+child*width,width);
+  root=child;
+ }
+}
+static void MS f_qsort(void *base,size_t count,size_t width,crt_sort_compare8 compare){
+ if(count<2)return;
+ if(!base||!compare||!width||count>SIZE_MAX/width){*f__errno()=22;return;}
+ for(size_t i=count/2;i;--i)crt_sift_down8(base,i-1,count,width,compare);
+ while(--count){
+  crt_swap8(base,(uint8_t*)base+count*width,width);
+  crt_sift_down8(base,0,count,width,compare);
+ }
+}
+static int MS __attribute__((target("sse2"))) f__finite(double value){
+ uint64_t bits;
+ memcpy(&bits,&value,sizeof(bits));
+ return (bits&UINT64_C(0x7ff0000000000000))!=UINT64_C(0x7ff0000000000000);
+}
+static float MS __attribute__((target("sse2"))) f_sqrtf(float value){
+ uint32_t bits;
+ memcpy(&bits,&value,sizeof(bits));
+ uint32_t magnitude=bits&UINT32_C(0x7fffffff);
+ if(magnitude>UINT32_C(0x7f800000)||((bits>>31)&&magnitude))*f__errno()=33;
+ float root;
+ __asm__("sqrtss %1,%0":"=x"(root):"x"(value));
+ return root;
+}
+#ifdef ENGINE_M14
+float engacer_math_acosf(float);
+float engacer_math_atan2f(float,float);
+float engacer_math_cosf(float);
+float engacer_math_sinf(float);
+#define CRT_FLOAT8 __attribute__((target("sse2")))
+static uint32_t CRT_FLOAT8 float_magnitude8(float value){
+ uint32_t bits;
+ memcpy(&bits,&value,sizeof(bits));
+ return bits&UINT32_C(0x7fffffff);
+}
+static float MS CRT_FLOAT8 f_acosf(float value){
+ if(float_magnitude8(value)>UINT32_C(0x3f800000))*f__errno()=33;
+ return engacer_math_acosf(value);
+}
+static float MS CRT_FLOAT8 f_atan2f(float y,float x){
+ if(float_magnitude8(x)>UINT32_C(0x7f800000)||
+    float_magnitude8(y)>UINT32_C(0x7f800000))*f__errno()=33;
+ return engacer_math_atan2f(y,x);
+}
+static float MS CRT_FLOAT8 f_cosf(float value){
+ if(float_magnitude8(value)>=UINT32_C(0x7f800000))*f__errno()=33;
+ return engacer_math_cosf(value);
+}
+static float MS CRT_FLOAT8 f_sinf(float value){
+ if(float_magnitude8(value)>=UINT32_C(0x7f800000))*f__errno()=33;
+ return engacer_math_sinf(value);
+}
+#undef CRT_FLOAT8
+#endif
 static int MS f_memcmp(const void*a,const void*b,size_t n){return memcmp(a,b,n);}
 static size_t MS f_strlen(const char*s){return strlen(s);}
 static int MS f_strcmp(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return (uint8_t)*a-(uint8_t)*b;}
+static int MS f_strncmp(const char *a,const char *b,size_t count){
+ while(count){
+  unsigned left=(unsigned char)*a++,right=(unsigned char)*b++;
+  if(left!=right||!left)return (int)left-(int)right;
+  --count;
+ }
+ return 0;
+}
 static int MS f_wcscmp(const WCHAR*a,const WCHAR*b){while(*a&&*a==*b){++a;++b;}return (int)*a-(int)*b;}
 static char *MS f_strchr(const char*s,int c){do{if((uint8_t)*s==(uint8_t)c)return (char*)s;}while(*s++);return 0;}
 static char *MS f_strstr(const char*a,const char*b){unsigned n=len8(b);if(!n)return (char*)a;for(;*a;++a)if(len8(a)>=n&&!memcmp(a,b,n))return (char*)a;return 0;}
 static WCHAR *MS f_wcsstr(const WCHAR*a,const WCHAR*b){unsigned n=wlen8(b);if(!n)return (WCHAR*)a;for(;*a;++a)if(wlen8(a)>=n&&!memcmp(a,b,n*2))return (WCHAR*)a;return 0;}
-static int MS f_fputc(int c,crt_file8*f){if(!f||f->file<1||f->file>2)return -1;char s[2]={(char)c,0};sys8(W8_SYS_OUTPUT,(uint64_t)s,1,0,0,0);return (uint8_t)c;}
-static int MS f_fputs(const char*s,crt_file8*f){if(!f||f->file<1||f->file>2)return -1;print8(s);return 0;}
-static int MS f_fflush(crt_file8*f){if(f&&(f<iob8||f>=iob8+3))return -1;return 0;}
-static int MS f_fgetc(crt_file8*f){(void)f;return -1;}
+static crt_file8 *MS f___iob_func(void){return iob8;}
+static HANDLE MS f_GetStdHandle(int32_t kind);
+static int MS f_ReadFile(HANDLE h,void *out,unsigned size,unsigned *got,void *overlapped);
+static int MS f_WriteFile(HANDLE h,const void *in,unsigned size,unsigned *written,void *overlapped);
+#ifdef ENGINE_M14
+#include "crt-legacy1413.inc"
+#endif
+static uint32_t MS f_GetLastError(void);
+
+enum { CRT_EOF8=0x10, CRT_ERROR8=0x20 };
+#ifdef ENGINE_M14
+static int crt_stream_getc1413(crt_file8 *);
+static int crt_stream_write1413(crt_file8 *,const void *,unsigned);
+static int crt_stream_flush1413(crt_file8 *);
+static int crt_stream_flush_all1413(void);
+static int64_t crt_stream_handle1413(int);
+#endif
+static int crt_write8(crt_file8 *stream,const void *bytes,unsigned size){
+#ifdef ENGINE_M14
+ return crt_stream_write1413(stream,bytes,size);
+#else
+ if(stream!=iob8+1&&stream!=iob8+2)return -1;
+ unsigned written=0;
+ HANDLE handle=crt_std_handles8[stream-iob8];
+ if(f_WriteFile(handle,bytes,size,&written,0)&&written==size)return 0;
+ __atomic_fetch_or(&stream->flags,CRT_ERROR8,__ATOMIC_RELAXED);
+ return -1;
+#endif
+}
+static int MS f_fputc(int c,crt_file8 *stream){
+ unsigned char byte=(unsigned char)c;
+ return crt_write8(stream,&byte,1)<0?-1:byte;
+}
+static int MS f_fputs(const char *text,crt_file8 *stream){
+ size_t size=strlen(text);
+ return size>UINT32_MAX?-1:crt_write8(stream,text,(unsigned)size);
+}
+static int MS f_fflush(crt_file8 *stream){
+ /* Standard streams are unbuffered here: writes have already reached the handle. */
+ if(stream==iob8||stream==iob8+1||stream==iob8+2)return 0;
+ if(!stream){
+#ifdef ENGINE_M14
+  return crt_stream_flush_all1413();
+#else
+  return 0;
+#endif
+ }
+#ifdef ENGINE_M14
+ return crt_stream_flush1413(stream);
+#else
+ return -1;
+#endif
+}
+static int MS f_fgetc(crt_file8 *stream){
+#ifdef ENGINE_M14
+ return crt_stream_getc1413(stream);
+#else
+ if(stream!=iob8)return -1;
+ if(__atomic_load_n(&stream->flags,__ATOMIC_RELAXED)&CRT_EOF8)return -1;
+ unsigned char byte;
+ unsigned got=0;
+ if(f_ReadFile(crt_std_handles8[0],&byte,1,&got,0)){
+  if(got==1)return byte;
+ }else if(f_GetLastError()!=109){ /* ERROR_BROKEN_PIPE is end of input. */
+  __atomic_fetch_or(&stream->flags,CRT_ERROR8,__ATOMIC_RELAXED);
+  return -1;
+ }
+ __atomic_fetch_or(&stream->flags,CRT_EOF8,__ATOMIC_RELAXED);
+ return -1;
+#endif
+}
 static int MS f__isatty(int fd){return fd>=0&&fd<3;}
-static int64_t MS f__get_osfhandle(int fd){return fd>=0&&fd<3?fd+1:-1;}
+static int64_t MS f__get_osfhandle(int fd){
+ if(fd>=0&&fd<3)return (int64_t)crt_std_handles8[fd];
+#ifdef ENGINE_M14
+ return crt_stream_handle1413(fd);
+#else
+ return -1;
+#endif
+}
 static WCHAR *MS f_GetCommandLineW(void){return command8;}
 static char *MS f_GetCommandLineA(void){return command_utf8;}
 static uint32_t MS f_GetLastError(void){return *(volatile uint32_t*)(uintptr_t)(teb142()+0x68);}
 static void MS f_SetLastError(uint32_t error){last8(error);}
 static uint32_t MS f_GetCurrentProcessId(void){return *(volatile uint32_t*)(uintptr_t)(teb142()+0x40);}
 static uint32_t MS f_GetCurrentThreadId(void){return tid142();}
+static unsigned MS f_EventActivityIdControl(unsigned operation,void *activity){
+ unsigned access;
+ switch(operation){
+ case 1:case 3:case 5:access=2;break;
+ case 2:access=1;break;
+ case 4:access=3;break;
+ default:return 87;
+ }
+ if(!activity||sys8(W8_SYS_ACCESS,(uintptr_t)activity,16,access,0,0))return 87;
+ uint64_t *current=activity_ids8[tid142()&255],previous[2];
+ if(operation==1){memcpy(activity,current,16);return 0;}
+ if(operation==2){memcpy(current,activity,16);return 0;}
+ if(operation==4){
+  memcpy(previous,current,16);
+  memcpy(current,activity,16);
+  memcpy(activity,previous,16);
+  return 0;
+ }
+
+ /* Process IDs are unique until restart; reserve a sequence per process. */
+ uint64_t sequence=__atomic_load_n(&activity_sequence8,__ATOMIC_RELAXED);
+ do{
+  if(sequence==UINT64_C(0x3fffffffffffffff))return 8;
+ }while(!__atomic_compare_exchange_n(&activity_sequence8,&sequence,sequence+1,0,
+                                     __ATOMIC_RELAXED,__ATOMIC_RELAXED));
+ ++sequence;
+ uint64_t generated[2]={((uint64_t)job8->process_id)|UINT64_C(0x8000000000000000),
+                        ((sequence&~UINT64_C(63))<<2)|UINT64_C(0x80)|(sequence&63)};
+ if(operation==3)memcpy(activity,generated,16);
+ else{
+  memcpy(activity,current,16);
+  memcpy(current,generated,16);
+ }
+ return 0;
+}
 static HANDLE MS f_GetCurrentProcess(void){return UINT64_MAX;}
 static HANDLE MS f_GetCurrentThread(void){return UINT64_MAX-1;}
 static HANDLE MS f_GetStdHandle(int32_t kind){
@@ -196,13 +467,51 @@ static uint32_t MS f_GetTickCount(void){return (uint32_t)sys8(W8_SYS_TIME,0,0,0,
 #ifdef ENGINE_M14
 static uint64_t MS f_GetTickCount64(void){return sys8(W8_SYS_TIME,0,0,0,0,0);}
 #endif
-static int MS f_QueryPerformanceCounter(uint64_t*out){if(!out){last8(87);return 0;}*out=sys8(W8_SYS_TIME,0,0,0,0,0);return 1;}
-static int MS f_QueryPerformanceFrequency(uint64_t*out){if(!out){last8(87);return 0;}*out=1000;return 1;}
+static int32_t MS f_clock(void){
+ uint64_t now=sys8(W8_SYS_TIME,0,0,0,0,0);
+ if(now<process_started8||now-process_started8>INT32_MAX)return -1;
+ return (int32_t)(now-process_started8);
+}
+static int MS f_QueryPerformanceCounter(uint64_t*out){
+ if(!out){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return 0;}
+ *out=sys8(W8_SYS_TIME,2,0,0,0,0);
+ return 1;
+}
+static int MS f_QueryPerformanceFrequency(uint64_t*out){
+ if(!out){last8(87);return 0;}
+ if((int64_t)sys8(W8_SYS_TIME,2,(uintptr_t)out,0,0,0)<0){last8(998);return 0;}
+ return 1;
+}
 static void MS f_GetSystemTimeAsFileTime(uint64_t*out){if(out)*out=sys8(W8_SYS_TIME,1,0,0,0,0);}
+static int64_t MS f_time(int64_t *out){
+ if(out&&sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return -1;
+ const uint64_t unix_epoch=UINT64_C(116444736000000000);
+ uint64_t ticks=sys8(W8_SYS_TIME,1,0,0,0,0);
+ uint64_t seconds=ticks>=unix_epoch?(ticks-unix_epoch)/10000000:UINT64_MAX;
+ int64_t result=seconds<=UINT64_C(32535215999)?(int64_t)seconds:-1;
+ if(out)*out=result;
+ return result;
+}
 #include "version-mask148.h"
+#include "version-profile148.h"
 static uint64_t MS f_VerSetConditionMask(uint64_t mask,uint32_t type,uint8_t condition){return version_mask148(mask,type,condition);}
-static uint32_t MS f_GetVersion(void){return 0x1db10106u;}
-static int MS f_GetVersionExW(void*data){uint32_t*n=data;if(!n||(n[0]!=276&&n[0]!=284)){last8(87);return 0;}unsigned bytes=n[0];memset((uint8_t*)data+4,0,bytes-4);n[1]=6;n[2]=1;n[3]=7601;n[4]=2;if(bytes==284)((uint8_t*)data)[282]=1;return 1;}
+static uint32_t MS f_GetVersion(void){return windows_build148<<16|windows_minor148<<8|windows_major148;}
+static int version_info8(void *data,unsigned base_size,unsigned extended_size){
+ if(!data||sys8(W8_SYS_ACCESS,(uintptr_t)data,sizeof(uint32_t),1,0,0)){
+  last8(87);return 0;
+ }
+ uint32_t *fields=data;
+ unsigned bytes=fields[0];
+ if((bytes!=base_size&&bytes!=extended_size)
+    ||sys8(W8_SYS_ACCESS,(uintptr_t)data,bytes,2,0,0)){
+  last8(87);return 0;
+ }
+ version_profile148(data,bytes,extended_size);
+ return 1;
+}
+static int MS f_GetVersionExA(void *data){return version_info8(data,148,156);}
+static int MS f_GetVersionExW(void *data){return version_info8(data,276,284);}
 #include "version-compare148.h"
 static int MS f_VerifyVersionInfoW(const void*data,unsigned types,uint64_t mask){
  if(!data||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)data,284,1,0,0)||*(const uint32_t*)data!=284){last8(87);return 0;}
@@ -210,7 +519,7 @@ static int MS f_VerifyVersionInfoW(const void*data,unsigned types,uint64_t mask)
  uint32_t requested[8]={n[2],n[1],n[3],n[4],words[139],words[138],words[140],bytes[282]};
  /* The established compatibility profile, not the actual host Windows version.
   * This predicate never substitutes for feature discovery or API qualification. */
- const uint32_t current[8]={1,6,7601,2,0,0,0,1};
+ const uint32_t current[8]={windows_minor148,windows_major148,windows_build148,windows_platform148,0,0,0,windows_product148};
  unsigned status=version_compare148(current,requested,types,mask);if(status){last8(status);return 0;}return 1;
 }
 static void MS f_GetSystemInfo(void*out){memset(out,0,48);*(uint16_t*)out=9;*(uint32_t*)((uint8_t*)out+4)=4096;*(uint64_t*)((uint8_t*)out+8)=W8_BASE;*(uint64_t*)((uint8_t*)out+16)=W8_LIMIT-1;*(uint64_t*)((uint8_t*)out+24)=1;*(uint32_t*)((uint8_t*)out+32)=1;*(uint32_t*)((uint8_t*)out+36)=8664;*(uint32_t*)((uint8_t*)out+40)=65536;*(uint16_t*)((uint8_t*)out+44)=6;}
@@ -359,7 +668,7 @@ static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d,ext
 #else
 static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));if(feature==6)return !!(d&(1u<<25));if(feature==10)return !!(d&(1u<<26));if(feature==13)return !!(d&(1u<<0));if(feature==17)return !!(c&(1u<<0));if(feature==23)return !!(c&(1u<<23));return 0;}
 #endif
-static int MS f_SystemFunction036(void*out,unsigned bytes){uint32_t a,b,c,d;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));if(!(c&(1u<<30)))return 0;uint8_t*p=out;while(bytes){uint64_t v=0;unsigned char ok=0;for(unsigned retry=0;retry<16&&!ok;++retry)__asm__ volatile("rdrand %0; setc %1":"=r"(v),"=qm"(ok));if(!ok)return 0;unsigned n=bytes>8?8:bytes;memcpy(p,&v,n);p+=n;bytes-=n;}return 1;}
+static int MS f_SystemFunction036(void *out,unsigned bytes){return hardware_random8(out,bytes);}
 static uint64_t pointer_cookie1411;
 static uint64_t process_pointer_cookie1411(void){
  uint64_t cookie=__atomic_load_n(&pointer_cookie1411,__ATOMIC_ACQUIRE);
@@ -449,6 +758,9 @@ static int64_t file_api143(HANDLE handle,unsigned operation,uint64_t a,uint64_t 
 }
 typedef struct {uint64_t internal,high;uint32_t offset,offset_high;uint64_t event;} overlapped143;
 #ifdef ENGINE_M14
+static unsigned MS f_RtlNtStatusToDosError(uint32_t);
+static int32_t driver_control_buffers1413(const char *,HANDLE,unsigned,const void *,uint32_t,void *,uint32_t,uint32_t *,const void *);
+static unsigned usb_file_handle1413(HANDLE handle){return (handle>>62)==1;}
 static int MS f_SetEvent(HANDLE handle);
 static int MS f_ResetEvent(HANDLE handle);
 static unsigned MS f_WaitForSingleObject(HANDLE handle,unsigned timeout);
@@ -497,6 +809,8 @@ static int MS f_GetOverlappedResult(HANDLE handle,const overlapped143 *overlappe
  }
  if(pipe_handle147(handle)){
   if(pipe_api147(WPIPE_QUERY147,handle,0,0)<0)return 0;
+ }else if(usb_file_handle1413(handle)){
+  if(pe8_usb_query_file1413(handle)<0){last8(6);return 0;}
  }else if(file_api143(handle,4,0,0)<0)return 0;
  unsigned status=(unsigned)overlapped->internal;
  if(status==0x103&&wait){
@@ -527,6 +841,12 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  }
  if(access&~0xe00301a0u||share&~7u){last8(87);return UINT64_MAX;}
 #ifdef ENGINE_M14
+ unsigned usb_access=((access>>31)&1u)|((access>>29)&2u);
+ int64_t usb=pe8_usb_open1413(name,usb_access,creation,flags,inherit);
+ if(usb){last8(usb<0?(unsigned)-usb:0);return usb<0?UINT64_MAX:(HANDLE)usb;}
+ char device[8];
+ if(name&&utf16_to8(name,device,sizeof(device))>=0&&!case8(device,"CONOUT$"))
+  return console_output_open(access,creation,inherit);
  wpipe_named1411 pipe={.access=((access>>31)&1u)|((access>>29)&2u)};
  unsigned pipe_error=named_pipe_name1411(name,&pipe);
  if(pipe_error!=161){
@@ -546,6 +866,9 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  if(access&0x20000000u)request.access|=W8_FILE_EXECUTE1411|8u;
  if(access&0x20u)request.access|=W8_FILE_EXECUTE1411;
  if(inherit)request.flags|=W8_FILE_OPEN_INHERIT1411;
+#ifdef ENGINE_M14
+ request.flags|=flags&W8_FILE_OPEN_OVERLAPPED1413;
+#endif
  if(!nativepath8(name,request.path))return UINT64_MAX;
  w8_file_info info;int exists=!stat8(request.path,&info);
  int64_t result=(int64_t)sys8(W8_SYS_FILE_OPEN143,(uint64_t)&request,0,0,0,0);if(result<0){last8((unsigned)-result);return UINT64_MAX;}
@@ -579,7 +902,17 @@ static int MS f_WriteFile(HANDLE h,const void*in,unsigned size,unsigned*written,
  if(!size&&file_api143(h,2,(uint64_t)(uintptr_t)in,0)<0)return 0;*written=total;return 1;
 }
 #ifdef ENGINE_M14
+static int MS f_CancelSynchronousIo(HANDLE thread){
+ int64_t id=(int64_t)sys8(W8_SYS_THREAD_ID,thread,2,0,0,0);
+ if(id<0){last8((unsigned)-id);return 0;}
+ if(!pe8_driver_cancel1413((unsigned)id)){last8(1168);return 0;}
+ return 1;
+}
 static int MS f_CancelIoEx(HANDLE handle,const overlapped143 *overlapped){
+ if(usb_file_handle1413(handle)){
+  if(pe8_usb_cancel1413(handle,overlapped))return 1;
+  last8(1168);return 0;
+ }
  if(pipe_handle147(handle))return pipe_api147(WPIPE_NAMED_CANCEL1411,handle,(uintptr_t)overlapped,0)>=0;
  if(!f_GetFileType(handle))return 0;
  // The current file operations complete inline, leaving no pending request.
@@ -645,6 +978,16 @@ static unsigned MS f_GetFullPathNameA(const char*name,unsigned cap,char*out,char
 static unsigned MS f_GetCurrentDirectoryW(unsigned cap,WCHAR*out){
  lock_enter142(&cwd_lock143);unsigned n=wlen8(cwd8);if(cap<=n){lock_leave142(&cwd_lock143);return n+1;}widecopy8(out,cwd8,cap);lock_leave142(&cwd_lock143);return n;
 }
+static unsigned MS f_GetCurrentDirectoryA(unsigned capacity,char *out){
+ WCHAR path[512];
+ if(!f_GetCurrentDirectoryW(512,path))return 0;
+ int bytes=f_WideCharToMultiByte(0,0,path,-1,0,0,0,0);
+ if(!bytes)return 0;
+ if(capacity<(unsigned)bytes)return (unsigned)bytes;
+ if(!out){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,(unsigned)bytes,2,0,0)){last8(998);return 0;}
+ return f_WideCharToMultiByte(0,0,path,-1,out,bytes,0,0)?(unsigned)bytes-1:0;
+}
 static int MS f_SetCurrentDirectoryW(const WCHAR*name){
  char path[256];w8_file_info info;if(!nativepath8(name,path))return 0;if(stat8(path,&info)||info.kind!=2){last8(3);return 0;}
  char win[512];WCHAR directory[512];winpath8(path,win,sizeof(win));if(utf8_to16(win,directory,512)<0){last8(206);return 0;}
@@ -653,6 +996,17 @@ static int MS f_SetCurrentDirectoryW(const WCHAR*name){
 #include "temporary143.inc"
 static int MS f_GetDiskFreeSpaceExW(const WCHAR*root,uint64_t*available,uint64_t*total,uint64_t*free){if(root&&((root[0]!='C'&&root[0]!='c')||root[1]!=':')){last8(3);return 0;}uint64_t space=sys8(W8_SYS_INFO,3,0,0,0,0);if(available)*available=space;if(free)*free=space;if(total)*total=sys8(W8_SYS_INFO,4,0,0,0,0);return 1;}
 static unsigned file_oem8;
+static unsigned MS f_GetFileAttributesA(const char *name){
+ WCHAR wide[512];
+ if(!name){last8(87);return UINT32_MAX;}
+ if(!f_MultiByteToWideChar(file_oem8?1:0,0,name,-1,wide,512))return UINT32_MAX;
+ return f_GetFileAttributesW(wide);
+}
+static int MS f_SetCurrentDirectoryA(const char *name){
+ WCHAR wide[512];
+ if(!name){last8(87);return 0;}
+ return f_MultiByteToWideChar(file_oem8?1:0,0,name,-1,wide,512)&&f_SetCurrentDirectoryW(wide);
+}
 static HANDLE MS f_CreateFileA(const char *name,unsigned access,unsigned share,void *security,
                                unsigned creation,unsigned flags,HANDLE template){
  WCHAR wide[512];
@@ -750,6 +1104,11 @@ static HANDLE MS f_FindFirstFileExA(const char *name,unsigned level,void *out,
  f_FindClose(handle);
  return UINT64_MAX;
 }
+static HANDLE MS f_FindFirstFileA(const char *name,void *out){
+ if(!out){last8(87);return UINT64_MAX;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,320,2,0,0)){last8(998);return UINT64_MAX;}
+ return f_FindFirstFileExA(name,0,out,0,0,0);
+}
 static int MS f_FindNextFileA(HANDLE handle,void *out){
  if(!out){last8(87);return 0;}
  uint32_t wide[148];
@@ -761,7 +1120,38 @@ static HANDLE MS f_FindFirstStreamW(const WCHAR*name,unsigned level,void*out,uns
  memset(out,0,600);*(uint64_t*)out=info.size;utf8_to16("::$DATA",(WCHAR*)((uint8_t*)out+8),296);memset(finds8+slot,0,sizeof(find8));finds8[slot].live=finds8[slot].stream=1;finds8[slot].generation=++find_generation143;HANDLE result=find_token143(slot);lock_leave142(&find_lock143);return result;
 }
 static int MS f_FindNextStreamW(HANDLE handle,void*out){if(!out){last8(87);return 0;}lock_enter142(&find_lock143);int slot=find_slot143(handle);unsigned valid=slot>=0&&finds8[slot].stream;lock_leave142(&find_lock143);last8(valid?38:6);return 0;}
-static int MS f_DeviceIoControl(HANDLE h,unsigned code,void*in,unsigned in_bytes,void*out,unsigned out_bytes,unsigned*returned,void*overlap){(void)code;(void)in;(void)in_bytes;(void)out;(void)out_bytes;(void)overlap;if(returned)*returned=0;last8(h>=256&&h<288?1:6);return 0;}
+static int MS f_DeviceIoControl(HANDLE h,unsigned code,void*in,unsigned in_bytes,void*out,unsigned out_bytes,unsigned*returned,void*overlap){
+#ifdef ENGINE_M14
+ if(!returned&&!overlap){last8(87);return 0;}
+ overlapped143 *completion=overlap;
+ if((returned&&sys8(W8_SYS_ACCESS,(uintptr_t)returned,sizeof(*returned),2,0,0))||
+    (completion&&sys8(W8_SYS_ACCESS,(uintptr_t)completion,sizeof(*completion),3,0,0))){
+  last8(998);return 0;
+ }
+ HANDLE event=completion?completion->event&~UINT64_C(1):0;
+ if(event&&!f_ResetEvent(event))return 0;
+ w8_file_control1413 request={.input=(uintptr_t)in,.output=(uintptr_t)out,
+                            .code=code,.input_bytes=in_bytes,.output_bytes=out_bytes};
+ int64_t status;
+ if(usb_file_handle1413(h)){
+  uint32_t done=0;
+  int32_t nt=driver_control_buffers1413(0,h,code,in,in_bytes,out,out_bytes,&done,completion);
+  status=nt<0?-(int64_t)f_RtlNtStatusToDosError((uint32_t)nt):done;
+ }else status=file_api143(h,W8_FILE_CONTROL1413,(uintptr_t)&request,0);
+ unsigned bytes=status<0?0:(unsigned)status;
+ if(completion){
+  completion->high=bytes;
+  completion->internal=status<0?0xc0070000u|(unsigned)-status:0;
+ }
+ if(returned)*returned=bytes;
+ if(event)f_SetEvent(event);
+ if(status<0)last8((unsigned)-status);
+ return status>=0;
+#else
+ (void)code;(void)in;(void)in_bytes;(void)out;(void)out_bytes;(void)overlap;
+ if(returned)*returned=0;last8(h>=256&&h<288?1:6);return 0;
+#endif
+}
 
 typedef struct {uint64_t debug;int32_t lock,recursion;uint64_t owner,semaphore,spin;} critical8;
 static void MS f_InitializeCriticalSection(critical8*c){memset(c,0,sizeof(*c));c->lock=-1;}
@@ -771,6 +1161,13 @@ static void MS f_EnterCriticalSection(critical8*c){uint64_t self=tid142();for(;;
 static int MS f_TryEnterCriticalSection(critical8*c){uint64_t self=tid142(),owner=0;if(c->owner==self){++c->recursion;return 1;}if(!__atomic_compare_exchange_n(&c->owner,&owner,self,0,__ATOMIC_ACQUIRE,__ATOMIC_RELAXED))return 0;c->recursion=1;c->lock=0;return 1;}
 static void MS f_LeaveCriticalSection(critical8*c){if(c->owner!=tid142()||c->recursion<=0)fail8("A Windows critical section was released without ownership.");if(!--c->recursion){c->lock=-1;__atomic_store_n(&c->owner,0,__ATOMIC_RELEASE);sys8(W8_SYS_WAKE,(uint64_t)(uintptr_t)&c->owner,UINT32_MAX,0,0,0);}}
 static void MS f_DeleteCriticalSection(critical8*c){if(c->owner||c->recursion)fail8("A Windows process deleted an owned critical section.");memset(c,0,sizeof(*c));}
+static critical8 crt_locks8[64];
+static critical8 *crt_lock8(unsigned index){
+ if(index>=sizeof(crt_locks8)/sizeof(*crt_locks8))fail8("Unsupported CRT lock index.");
+ return &crt_locks8[index];
+}
+static void MS f__lock(unsigned index){f_EnterCriticalSection(crt_lock8(index));}
+static void MS f__unlock(unsigned index){f_LeaveCriticalSection(crt_lock8(index));}
 #ifdef ENGINE_M14
 static int MS f_RtlInitializeCriticalSection(critical8 *section){
  f_InitializeCriticalSection(section);
@@ -798,6 +1195,21 @@ static unsigned MS f_vDbgPrintExWithPrefix(const char *prefix,unsigned component
  // No kernel debugger subscribes to protected Windows process diagnostics.
  return 0;
 }
+typedef struct { uint64_t status, information; } io_status_block1413;
+static int32_t MS f_NtQueryInformationFile(HANDLE handle,io_status_block1413 *ios,
+                                          unsigned *mode,unsigned bytes,unsigned info_class){
+ if(info_class!=16)return (int32_t)0xc0000003u; /* FileModeInformation */
+ if(bytes<sizeof(*mode))return (int32_t)0xc0000004u;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)ios,sizeof(*ios),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)mode,sizeof(*mode),2,0,0))
+  return (int32_t)0xc0000005u;
+ int64_t result=usb_file_handle1413(handle)?pe8_usb_query_file1413(handle):
+                (int64_t)sys8(W8_SYS_FILE_OP143,handle,W8_FILE_QUERY_MODE1413,0,0,0);
+ if(result<0)return (int32_t)0xc0000008u;
+ *mode=(unsigned)result;
+ *ios=(io_status_block1413){0,sizeof(*mode)};
+ return 0;
+}
 static unsigned MS f_RtlNtStatusToDosError(uint32_t status){
  if((status>>16)==0xc007u||(status>>16)==0x8007u)return status&0xffffu;
  if((status>>28)==0xdu)status&=~0x10000000u;
@@ -813,16 +1225,22 @@ static unsigned MS f_RtlNtStatusToDosError(uint32_t status){
   case 0xc0000005:return 998;
   case 0xc0000008:return 6;
   case 0xc000000d:return 87;
+  case 0xc0000010:return 1;
   case 0xc0000011:return 38;
   case 0xc0000017:return 8;
   case 0xc0000022:return 5;
   case 0xc0000034:return 2;
   case 0xc0000035:return 183;
   case 0xc000003a:return 3;
+  case 0xc000003e:return 23;
   case 0xc0000043:return 32;
+  case 0xc0000056:return 5;
   case 0xc0000061:return 1314;
   case 0xc000007b:return 193;
   case 0xc000009a:return 1450;
+  case 0xc000009d:return 1167;
+  case 0xc00000b5:return 121;
+  case 0xc0000185:return 1117;
   case 0xc00000bb:return 50;
   case 0xc0000120:return 995;
   case 0xc0000135:return 126;
@@ -839,17 +1257,26 @@ static int token_close1411(HANDLE handle);
 #endif
 #include "sync142.inc"
 #ifdef ENGINE_M14
+#include "crt-streams1413.inc"
+#endif
+#ifdef ENGINE_M14
 #include "completion-port1411.inc"
 #endif
 static unsigned MS f_ResumeThread(HANDLE h){int64_t result=(int64_t)sys8(W8_SYS_THREAD_RESUME,h,0,0,0,0);if(result<0)last8(6);return (unsigned)result;}
 static void actctx_thread_exit1411(void);
-static NORETURN void MS f_ExitThread(unsigned code){if(sys8(W8_SYS_THREAD_BEGIN_EXIT,0,0,0,0,0)==1)pe8_exit(code);cleanup_thread144();pe8_thread_detach();
+static NORETURN void MS f_ExitThread(unsigned code){if(sys8(W8_SYS_THREAD_BEGIN_EXIT,0,0,0,0,0)==1)pe8_exit(code);cleanup_thread144();
+#ifdef ENGINE_M14
+ wgl_thread_exit1413();
+#endif
+ pe8_thread_detach();
 #ifdef ENGINE_M14
 fls_thread_exit147();
 #endif
 actctx_thread_exit1411();sys8(W8_SYS_THREAD_EXIT,code,0,0,0,0);pe8_exit(code);}
 static void thread_entry142(uint64_t entry,void*arg){
  unsigned row=tid142()&255;lock_enter142(&tls_lock142);memset(tls_values8[row],0,sizeof(tls_values8[row]));lock_leave142(&tls_lock142);
+ crt_errno8[row]=0;
+ memset(activity_ids8[row],0,sizeof(activity_ids8[row]));
  thread_error_modes1411[row]=0;
  pe8_thread_attach();
  dispatch_user_apcs1411();
@@ -862,6 +1289,15 @@ static HANDLE MS f_CreateThread(void*security,size_t stack,uint64_t entry,void*a
  int64_t token=(int64_t)sys8(W8_SYS_THREAD_CREATE,(uintptr_t)thread_entry142,entry,(uintptr_t)arg,mode,stack);
  if(token<0){last8(8);return 0;}if(id)*id=(unsigned)token;return (HANDLE)token;
 }
+#ifdef ENGINE_M14
+HANDLE driver_worker_start1413(unsigned (MS *entry)(void *),void *context){
+ return f_CreateThread(0,0,(uintptr_t)entry,context,0,0);
+}
+void driver_worker_join1413(HANDLE worker){
+ if(f_WaitForSingleObject(worker,UINT32_MAX)!=0)fail8("Driver worker wait failed.");
+ f_CloseHandle(worker);
+}
+#endif
 static NORETURN void MS f__endthreadex(unsigned code){f_ExitThread(code);}
 static unsigned MS f_GetThreadId(HANDLE h){int64_t id=(int64_t)sys8(W8_SYS_THREAD_ID,h,0,0,0,0);if(id<0){last8(6);return 0;}return (unsigned)id;}
 static uint64_t MS f__beginthreadex(void*security,unsigned stack,uint64_t entry,void*arg,unsigned flags,unsigned*id){return f_CreateThread(security,stack,entry,arg,flags,id);}
@@ -940,9 +1376,22 @@ static unsigned MS f_GetConsoleTitleW(WCHAR *out,unsigned capacity){
  lock_leave142(&console_title_lock1411);
  return length;
 }
-static int MS f_SetConsoleMode(HANDLE h,unsigned mode){int slot=console_slot1411(h);if(slot<0){last8(6);return 0;}console_mode8[slot]=mode;return 1;}
-static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){if(console_slot1411(h)<=0||!out){last8(6);return 0;}int16_t*data=out;memset(data,0,22);data[0]=120;data[1]=50;data[4]=7;data[7]=119;data[8]=49;data[9]=120;data[10]=50;return 1;}
-static uint64_t console_handlers8[16];static unsigned ignore_console8;
+static int MS f_SetConsoleMode(HANDLE h,unsigned mode){
+ int slot=console_slot1411(h);
+ if(slot<0){last8(6);return 0;}
+ // The current console profile has fixed behavior.
+ if(mode!=console_mode8[slot]){last8(50);return 0;}
+ return 1;
+}
+static int MS f_GetConsoleScreenBufferInfo(HANDLE h,void*out){
+ if(console_slot1411(h)<=0){last8(6);return 0;}
+ if(!out){last8(87);return 0;}
+ // The job console provides a byte stream without a Win32 screen buffer.
+ last8(50);
+ return 0;
+}
+static uint64_t console_handlers8[16];
+static unsigned console_handler_count8,ignore_console8;
 static int MS f_FreeConsole(void){
  lock_enter142(&console_title_lock1411);
  uint64_t previous=console_base1411;
@@ -954,9 +1403,8 @@ static int MS f_FreeConsole(void){
     __atomic_compare_exchange_n(std_handles147+i,&expected,0,0,__ATOMIC_RELEASE,__ATOMIC_RELAXED);
   }
 #endif
+  console_handler_count8=ignore_console8=0;
   __atomic_store_n(&console_base1411,UINT64_MAX,__ATOMIC_RELEASE);
-  memset(console_handlers8,0,sizeof(console_handlers8));
-  ignore_console8=0;
  }
  WCHAR *title=console_title1411;
  console_title1411=0;
@@ -978,10 +1426,72 @@ static int MS f_AllocConsole(void){
  lock_leave142(&console_title_lock1411);
  return 1;
 }
-static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){if(!callback){ignore_console8=add!=0;return 1;}if(add){for(unsigned i=0;i<16;++i)if(!console_handlers8[i]){console_handlers8[i]=callback;return 1;}last8(8);return 0;}for(unsigned i=0;i<16;++i)if(console_handlers8[i]==callback){console_handlers8[i]=0;return 1;}last8(87);return 0;}
+static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){
+ lock_enter142(&console_title_lock1411);
+ unsigned error=0;
+ if(console_base1411==UINT64_MAX)error=6;
+ else if(!callback)ignore_console8=add!=0;
+ else if(add){
+  if(console_handler_count8==16)error=8;
+  else if(sys8(W8_SYS_ACCESS,callback,1,5,0,0))error=998;
+  else console_handlers8[console_handler_count8++]=callback;
+ }else{
+  unsigned i=console_handler_count8;
+  while(i&&console_handlers8[i-1]!=callback)--i;
+  if(!i)error=87;
+  else{
+   --console_handler_count8;
+   memmove(console_handlers8+i-1,console_handlers8+i,
+           (console_handler_count8-i+1)*sizeof(*console_handlers8));
+  }
+ }
+ lock_leave142(&console_title_lock1411);
+ if(error)last8(error);
+ return !error;
+}
+typedef struct {
+ unsigned event,count;
+ uint64_t handlers[16];
+} console_control1413;
+static unsigned MS console_control_worker1413(void *context){
+ console_control1413 signal=*(const console_control1413 *)context;
+ free8(context);
+ while(signal.count){
+  uint64_t callback=signal.handlers[--signal.count];
+  if(((int(MS*)(unsigned))(uintptr_t)callback)(signal.event))return 0;
+ }
+ f_ExitProcess(0xc000013au);
+}
+static int MS f_GenerateConsoleCtrlEvent(unsigned event,unsigned group){
+ if(event>1){last8(87);return 0;}
+ // Each runtime owns a private output console. Process groups are absent.
+ if(group){last8(50);return 0;}
+ lock_enter142(&console_title_lock1411);
+ if(console_base1411==UINT64_MAX){
+  lock_leave142(&console_title_lock1411);
+  last8(6);
+  return 0;
+ }
+ if(!event&&ignore_console8){lock_leave142(&console_title_lock1411);return 1;}
+ console_control1413 *signal=alloc8(sizeof(*signal));
+ if(signal){
+  signal->event=event;
+  signal->count=console_handler_count8;
+  memcpy(signal->handlers,console_handlers8,signal->count*sizeof(*signal->handlers));
+ }
+ lock_leave142(&console_title_lock1411);
+ if(!signal){last8(8);return 0;}
+ HANDLE thread=f_CreateThread(0,0,(uintptr_t)console_control_worker1413,signal,0,0);
+ if(!thread){free8(signal);last8(8);return 0;}
+ f_CloseHandle(thread);
+ return 1;
+}
 static void MS f_SetFileApisToOEM(void){file_oem8=1;}
 static int MS f_AreFileApisANSI(void){return !file_oem8;}
 #include "codepage147.inc"
+#ifdef ENGINE_M14
+#include "crt-wide-format1413.inc"
+#endif
 static unsigned MS f_GetConsoleCP(void){if(__atomic_load_n(&console_base1411,__ATOMIC_ACQUIRE)==UINT64_MAX){last8(6);return 0;}return f_GetOEMCP();}
 static unsigned MS f_GetConsoleOutputCP(void){return f_GetConsoleCP();}
 static int MS f_WriteConsoleW(HANDLE handle,const WCHAR *text,unsigned units,
@@ -1391,10 +1901,7 @@ static int MS f_UrlIsW(const WCHAR *url,unsigned kind){
 #endif
 static WCHAR *MS f_CharUpperW(WCHAR*p){if((uintptr_t)p<=65535){unsigned v=(unsigned)(uintptr_t)p;if(v>='a'&&v<='z')v-=32;return (WCHAR*)(uintptr_t)v;}for(unsigned i=0;p&&p[i];++i)if(p[i]>='a'&&p[i]<='z')p[i]-=32;return p;}
 static const char *MS f_CharPrevExA(unsigned cp,const char*start,const char*current,unsigned flags){(void)flags;if(current<=start)return start;const char*p=current-1;if(cp==65001||cp==0||cp==1)while(p>start&&((uint8_t)*p&0xc0)==0x80)--p;return p;}
-static int MS f_FormatMessageW(unsigned flags,const void*source,unsigned code,unsigned language,void*out,unsigned capacity,void*args){(void)source;(void)language;(void)args;if(!(flags&0x1000u)){last8(50);return 0;}const char*message=code==2?"The file could not be found.":code==3?"The path could not be found.":code==5?"Access is denied.":code==50?"This operation is not supported by this runtime.":code==80||code==183?"The file already exists.":code==8?"Not enough memory.":"The requested operation failed.";WCHAR wide[128];int n=utf8_to16(message,wide,128);if(n<0)return 0;if(flags&0x100u){WCHAR*p=alloc8(((unsigned)n+1)*2);if(!p){last8(8);return 0;}memcpy(p,wide,((unsigned)n+1)*2);*(WCHAR**)out=p;}else{if(capacity<=(unsigned)n){last8(122);return 0;}memcpy(out,wide,((unsigned)n+1)*2);}return n;}
-#ifdef ENGINE_M14
 #include "format-message148.inc"
-#endif
 static void *MS f_LocalFree(void*p){if(!p)return 0;if(global_contains146(p)||allocation_size8(p)==SIZE_MAX){last8(6);return p;}free8(p);return 0;}
 static int leap8(unsigned year){return !(year%4)&&(year%100||!(year%400));}
 static int MS f_FileTimeToSystemTime(const uint64_t*time,uint16_t*out){if(!time||!out)return 0;uint64_t seconds=*time/10000000,days=seconds/86400;unsigned year=1601;uint64_t remaining=days;while(year<=9999&&remaining>=(uint64_t)(365+leap8(year))){remaining-=365+(unsigned)leap8(year);++year;}if(year>9999){last8(87);return 0;}static const unsigned months[]={31,28,31,30,31,30,31,31,30,31,30,31};unsigned month=0;while(month<11){unsigned n=months[month]+(month==1&&leap8(year));if(remaining<n)break;remaining-=n;++month;}out[0]=(uint16_t)year;out[1]=(uint16_t)(month+1);out[2]=(uint16_t)((days+1)%7);out[3]=(uint16_t)(remaining+1);out[4]=(uint16_t)((seconds/3600)%24);out[5]=(uint16_t)((seconds/60)%60);out[6]=(uint16_t)(seconds%60);out[7]=(uint16_t)((*time%10000000)/10000);return 1;}
@@ -1740,9 +2247,11 @@ static int MS legacy_RegCloseKey(HANDLE h){if(h<0x4000||h>=0x4010||!registry_han
 #define GUARD8(symbol,label) static NORETURN void MS symbol(void){fail8(label " is not implemented in this Windows profile.");}
 GUARD8(guard_cxx8,"C++ exception termination")
 /* Keep throw calls distinct from language handlers reached by a hardware fault. */
+#ifndef ENGINE_M14
 static NORETURN void MS guard_throw146(void*object,const void*info){
  print8("Unsupported C++ throw: caller=");number8((uint64_t)(uintptr_t)__builtin_return_address(0));print8(" object=");number8((uint64_t)(uintptr_t)object);if(object&&!sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)object,4,1,0,0)){uint32_t word;memcpy(&word,object,4);print8(" object-word=");number8(word);}print8(" throw-info=");number8((uint64_t)(uintptr_t)info);print8(" main=");number8(pe8_main());print8("\n");fail8("C++ throw propagation is not implemented in this Windows profile.");
 }
+#endif
 static NORETURN void MS guard_frame146(w8_exception_record142*record,uint64_t frame,w8_context142*context,void*dispatcher){
  (void)frame;(void)dispatcher;print8("Unsupported C++ language handler:");
  if(record&&!sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)record,sizeof(*record),1,0,0)){print8(" exception=");number8(record->code);print8(" address=");number8(record->address);}
@@ -1759,6 +2268,7 @@ static void MS f_type_info_destructor(void*p){(void)p; /* type_info carries no c
 #include "exception142.inc"
 #ifdef ENGINE_M14
 #include "software-exception148.inc"
+#include "init-once148.inc"
 #include "shell-notify148.inc"
 #endif
 #include "heap-api144.inc"
@@ -1800,6 +2310,7 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #include "message-wait148.inc"
 #endif
 #ifdef ENGINE_M14
+#include "gdi-memory148.inc"
 #include "font-api148.inc"
 #include "drawtext148.inc"
 #include "gdiplus-startup148.inc"
@@ -1821,6 +2332,7 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #include "accelerators144.inc"
 #include "controls144.inc"
 #include "dialog145.inc"
+#include "task-dialog1413.inc"
 #include "com144.inc"
 #include "shell-link148.inc"
 #ifdef ENGINE_M14
@@ -1940,8 +2452,8 @@ static const api8 api8_table[]={
  API8(RoInitialize,9),API8(RoUninitialize,9),API8(RoGetActivationFactory,9),API8(RoActivateInstance,9),
 #endif
  API8(CoInitializeEx,9),API8(CoInitialize,9),API8(CoUninitialize,9),API8(OleInitialize,9),API8(OleUninitialize,9),API8(RegisterDragDrop,9),API8(RevokeDragDrop,9),
- API8(GetClientRect,4),API8(GetWindowRect,4),API8(ClientToScreen,4),API8(ScreenToClient,4),API8(MoveWindow,4),API8(GetDlgItem,4),API8(SendDlgItemMessageW,4),API8(SetDlgItemTextW,4),API8(SetDlgItemTextA,4),API8(IsWindowEnabled,4),API8(EnableWindow,4),API8(IsZoomed,4),API8(GetDialogBaseUnits,4),API8(MapDialogRect,4),API8(SystemParametersInfoW,4),API8(MonitorFromWindow,4),API8(GetMonitorInfoA,4),API8(GetCursorPos,4),API8(LoadCursorW,4),API8(SetCursor,4),
- API8(InitCommonControls,6),API8(InitCommonControlsEx,6),
+ API8(EnumDisplaySettingsW,4),API8(SetRect,4),API8(UnionRect,4),API8(GetClientRect,4),API8(GetWindowRect,4),API8(ClientToScreen,4),API8(ScreenToClient,4),API8(MoveWindow,4),API8(GetDlgItem,4),API8(SendDlgItemMessageW,4),API8(SetDlgItemTextW,4),API8(SetDlgItemTextA,4),API8(IsWindowEnabled,4),API8(EnableWindow,4),API8(IsZoomed,4),API8(GetDialogBaseUnits,4),API8(MapDialogRect,4),API8(SystemParametersInfoW,4),API8(MonitorFromWindow,4),API8(GetMonitorInfoA,4),API8(GetCursorPos,4),API8(LoadCursorW,4),API8(SetCursor,4),
+ API8(InitCommonControls,6),API8(InitCommonControlsEx,6),API8(TaskDialog,6),
 #ifdef ENGINE_M14
  API8(InitializeSListHead,1),API8(InterlockedFlushSList,1),
  API8(InterlockedPushEntrySList,1),API8(InterlockedPopEntrySList,1),
@@ -1955,17 +2467,24 @@ static const api8 api8_table[]={
  API8(CheckTokenMembership,5),
  API8(GetDesktopWindow,4),
  API8(GetSystemMetrics,4),API8(GetDeviceCaps,8),
- API8(CreateFontIndirectW,8),API8(GetStockObject,8),API8(GetObjectW,8),API8(SelectObject,8),API8(GetCurrentObject,8),API8(GetTextMetricsW,8),API8(GetTextFaceW,8),
+ API8(CreateFontIndirectW,8),API8(CreateFontW,8),API8(GetStockObject,8),API8(GetObjectW,8),API8(SelectObject,8),API8(GetCurrentObject,8),API8(GetTextMetricsW,8),API8(GetTextFaceW,8),
  API8(MulDiv,1),
  API8(GetWindowLongW,4),
  API8(AdjustWindowRectEx,4),API8(AdjustWindowRect,4),
+ API8(SetRectEmpty,4),API8(OffsetRect,4),
+#ifdef ENGINE_M14
+ API8(IntersectRect,4),API8(EnumDisplayMonitors,4),API8(SystemParametersInfoA,4),
+ API8(EnumDisplayDevicesW,4),
+ API8(CreateCompatibleDC,8),API8(DeleteDC,8),API8(CreateBitmap,8),API8(GetDIBits,8),
+ API8(BitBlt,8),API8(ExcludeClipRect,8),API8(GetClipBox,8),
+#endif
  API8(SetWindowPos,4),
  API8(MonitorFromRect,4),API8(MonitorFromPoint,4),API8(GetMonitorInfoW,4),API8(SetForegroundWindow,4),API8(GetForegroundWindow,4),API8(MsgWaitForMultipleObjects,4),API8(MapWindowPoints,4),API8(GetTickCount64,1),API8(RaiseException,1),API8(RtlUnwindEx,1),API8(CopyFileW,1),API8(FormatMessageA,1),
  API8(GetWindowDC,4),API8(DrawTextExW,4),API8(DrawTextW,4),
  API8(SetWindowSubclass,6),API8(GetWindowSubclass,6),API8(RemoveWindowSubclass,6),API8(DefSubclassProc,6),
  API8(IsValidCodePage,1),API8(GetCPInfo,1),API8(IsDBCSLeadByte,1),API8(IsDBCSLeadByteEx,1),
  API8(GetSystemDirectoryW,1),API8(GetWindowsDirectoryW,1),
- API8(GetSystemWindowsDirectoryW,1),
+ API8(GetSystemWindowsDirectoryW,1),API8(GetSystemWindowsDirectoryA,1),
  API8(GetSystemDirectoryA,1),API8(GetWindowsDirectoryA,1),
  API8(LoadLibraryExA,1),API8(DisableThreadLibraryCalls,1),API8(QueryActCtxW,1),
  API8(CreateActCtxW,1),API8(ActivateActCtx,1),API8(DeactivateActCtx,1),API8(ReleaseActCtx,1),
@@ -1979,7 +2498,7 @@ static const api8 api8_table[]={
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
  API8(VirtualLock,1),API8(VirtualUnlock,1),
- API8(CreateThreadpoolTimer,1),API8(SetThreadpoolTimer,1),API8(CloseThreadpoolTimer,1),
+ API8(CreateThreadpoolTimer,1),API8(SetThreadpoolTimer,1),API8(WaitForThreadpoolTimerCallbacks,1),API8(CloseThreadpoolTimer,1),
  API8(CreateMemoryResourceNotification,1),API8(QueryMemoryResourceNotification,1),
  API8(SwitchToThread,1),
  API8(EnumTimeFormatsW,1),
@@ -2002,7 +2521,8 @@ static const api8 api8_table[]={
  API8(vDbgPrintExWithPrefix,30),
  API8(RtlVirtualUnwind,30),API8(RtlLookupFunctionEntry,30),API8(RtlVirtualUnwind,1),API8(RtlLookupFunctionEntry,1),
  API8(VerSetConditionMask,30),
- API8(RtlNtStatusToDosError,30),
+ API8(CreateEventA,1),
+ API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),API8(NtQueryInformationFile,30),
  API8(RtlInstallFunctionTableCallback,30),API8(RtlDeleteFunctionTable,30),
  API8(RtlCaptureContext,30),API8(RtlCaptureContext,1),
  API8(RtlRestoreContext,30),API8(RtlRestoreContext,1),
@@ -2054,7 +2574,7 @@ static const api8 api8_table[]={
  API8(CoWaitForMultipleHandles,9),API8(CoRegisterInitializeSpy,9),API8(CoRevokeInitializeSpy,9),API8(CoCreateGuid,9),API8(CoGetObjectContext,9),API8(CoGetContextToken,9),API8(CoGetMarshalSizeMax,9),API8(CoMarshalInterface,9),API8(CoUnmarshalInterface,9),API8(CoReleaseMarshalData,9),API8(CoCreateFreeThreadedMarshaler,9),
  API8(VirtualAllocExNuma,1),API8(K32GetProcessMemoryInfo,1),
  API8(GetLogicalProcessorInformationEx,1),API8(GetThreadGroupAffinity,1),API8(GetProcessGroupAffinity,1),
- API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateFileMappingA,1),API8(CancelIoEx,1),
+ API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateMutexExW,1),API8(CreateFileMappingA,1),API8(CancelIoEx,1),API8(CancelSynchronousIo,1),
  API8(RtlInstallFunctionTableCallback,1),API8(RtlDeleteFunctionTable,1),
  API8(RtlAddFunctionTable,1),API8(RtlAddFunctionTable,30),
  API8(FlsGetValue2,1),API8(GetTempPath2W,1),API8(GetSystemTimePreciseAsFileTime,1),
@@ -2098,20 +2618,41 @@ static const api8 api8_table[]={
  API8(RegisterClassW,4),API8(GetClassInfoW,4),API8(RegisterClassExW,4),API8(GetClassInfoExW,4),API8(UnregisterClassW,4),API8(CallWindowProcW,4),API8(SendMessageW,4),API8(CreateWindowExW,4),API8(DestroyWindow,4),API8(PostMessageW,4),API8(PostQuitMessage,4),API8(PeekMessageW,4),API8(GetMessageW,4),API8(DispatchMessageW,4),API8(TranslateMessage,4),API8(DefWindowProcW,4),API8(SetWindowTextW,4),API8(GetWindowTextW,4),API8(GetWindowTextLengthW,4),API8(GetWindowLongPtrW,4),API8(SetWindowLongPtrW,4),API8(ShowWindow,4),API8(GetParent,4),API8(IsWindow,4),
  API8(AddVectoredExceptionHandler,1),API8(AddVectoredContinueHandler,1),API8(RemoveVectoredExceptionHandler,1),API8(RemoveVectoredContinueHandler,1),API8(SetUnhandledExceptionFilter,1),API8(UnhandledExceptionFilter,1),
  API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
- API8(malloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
+ API8(clock,2),API8(time,2),{"_time64",(void*)(uintptr_t)&f_time,2},
+ API8(EventActivityIdControl,5),
+ API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),API8(strcpy_s,2),API8(strncpy_s,2),API8(strcat_s,2),API8(_splitpath_s,2),
+ API8(tolower,2),API8(islower,2),API8(isalpha,2),API8(isupper,2),API8(isalnum,2),API8(isxdigit,2),
+ API8(_strlwr,2),API8(_strupr,2),API8(strcspn,2),API8(strcoll,2),API8(_stricmp,2),API8(_strnicoll,2),API8(_strncoll,2),API8(_itoa_s,2),API8(_ultoa,2),
+ API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
+#ifdef ENGINE_M14
+ API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
+ API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),
+ API8(_callnewh,2),API8(_amsg_exit,2),
+ API8(_vsnwprintf,2),API8(fopen,2),API8(fclose,2),API8(fgets,2),API8(_fileno,2),API8(_setmode,2),
+ API8(InitOnceInitialize,1),API8(InitOnceBeginInitialize,1),API8(InitOnceComplete,1),API8(InitOnceExecuteOnce,1),
+ {"?_set_new_handler@@YAP6AH_K@ZP6AH0@Z@Z",(void*)(uintptr_t)&f__set_new_handler,2},
+ {"?_query_new_handler@@YAP6AH_K@ZXZ",(void*)(uintptr_t)&f__query_new_handler,2},
+#endif
+ API8(_lock,2),API8(_unlock,2),API8(GetVersionExA,1),
+ API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
  {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
- {"__CxxFrameHandler",guard_frame146,2},{"_CxxThrowException",guard_throw146,2},{"?terminate@@YAXXZ",guard_cxx8,2},{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
+#ifdef ENGINE_M14
+ API8(_CxxThrowException,2),API8(__CxxFrameHandler3,2),
+#else
+ {"_CxxThrowException",guard_throw146,2},
+#endif
+ {"__CxxFrameHandler",guard_frame146,2},{"?terminate@@YAXXZ",guard_cxx8,2},{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
  API8(GetEnvironmentVariableW,1),API8(GetEnvironmentVariableA,1),API8(SetEnvironmentVariableW,1),API8(SetEnvironmentVariableA,1),API8(GetEnvironmentStringsW,1),API8(GetEnvironmentStringsA,1),API8(FreeEnvironmentStringsW,1),API8(FreeEnvironmentStringsA,1),API8(ExpandEnvironmentStringsW,1),API8(ExpandEnvironmentStringsA,1),API8(OpenProcess,1),API8(ReadProcessMemory,1),API8(FlushInstructionCache,1),API8(QueryFullProcessImageNameW,1),API8(CreateProcessW,1),API8(CreateProcessA,1),API8(GetExitCodeProcess,1),API8(GetProcessId,1),API8(TerminateProcess,1),API8(GetStartupInfoW,1),API8(GetStartupInfoA,1),API8(ExitProcess,1),API8(GetCommandLineW,1),API8(GetCommandLineA,1),API8(GetLastError,1),API8(SetLastError,1),API8(GetCurrentProcessId,1),API8(GetCurrentThreadId,1),API8(GetCurrentProcess,1),API8(GetCurrentThread,1),API8(GetStdHandle,1),API8(GetTickCount,1),API8(QueryPerformanceCounter,1),API8(QueryPerformanceFrequency,1),API8(GetSystemTimeAsFileTime,1),API8(GetVersion,1),API8(GetVersionExW,1),API8(GetSystemInfo,1),API8(GetProcessAffinityMask,1),API8(SetProcessAffinityMask,1),API8(SetThreadAffinityMask,1),API8(GlobalMemoryStatusEx,1),API8(GetLargePageMinimum,1),API8(VirtualAlloc,1),API8(VirtualFree,1),API8(VirtualProtect,1),API8(VirtualQuery,1),API8(TlsAlloc,1),API8(TlsFree,1),API8(TlsGetValue,1),API8(TlsSetValue,1),API8(IsProcessorFeaturePresent,1),
- API8(CreateFileW,1),API8(CreateFileA,1),API8(ReadFile,1),API8(WriteFile,1),API8(SetFilePointer,1),API8(SetFilePointerEx,1),API8(GetFileSize,1),API8(GetFileSizeEx,1),API8(SetEndOfFile,1),API8(FlushFileBuffers,1),API8(LockFileEx,1),API8(UnlockFileEx,1),API8(LockFile,1),API8(UnlockFile,1),API8(GetFileInformationByHandle,1),API8(SetFileTime,1),API8(GetFileAttributesW,1),API8(SetFileAttributesW,1),API8(CreateDirectoryW,1),API8(DeleteFileW,1),API8(RemoveDirectoryW,1),API8(MoveFileW,1),API8(MoveFileExW,1),API8(MoveFileWithProgressW,1),API8(CreateHardLinkW,1),API8(GetFullPathNameW,1),API8(GetFullPathNameA,1),API8(GetCurrentDirectoryW,1),API8(SetCurrentDirectoryW,1),API8(GetTempPathW,1),API8(GetTempPathA,1),API8(GetTempFileNameW,1),API8(GetTempFileNameA,1),API8(GetDiskFreeSpaceExW,1),API8(GetDiskFreeSpaceW,1),API8(GetLogicalDriveStringsW,1),API8(FindFirstFileW,1),API8(FindNextFileW,1),API8(FindClose,1),API8(FindFirstStreamW,1),API8(FindNextStreamW,1),API8(DeviceIoControl,1),
+ API8(CreateFileW,1),API8(CreateFileA,1),API8(ReadFile,1),API8(WriteFile,1),API8(SetFilePointer,1),API8(SetFilePointerEx,1),API8(GetFileSize,1),API8(GetFileSizeEx,1),API8(SetEndOfFile,1),API8(FlushFileBuffers,1),API8(LockFileEx,1),API8(UnlockFileEx,1),API8(LockFile,1),API8(UnlockFile,1),API8(GetFileInformationByHandle,1),API8(SetFileTime,1),API8(GetFileAttributesW,1),API8(GetFileAttributesA,1),API8(SetFileAttributesW,1),API8(CreateDirectoryW,1),API8(DeleteFileW,1),API8(RemoveDirectoryW,1),API8(MoveFileW,1),API8(MoveFileExW,1),API8(MoveFileWithProgressW,1),API8(CreateHardLinkW,1),API8(GetFullPathNameW,1),API8(GetFullPathNameA,1),API8(GetCurrentDirectoryW,1),API8(GetCurrentDirectoryA,1),API8(SetCurrentDirectoryW,1),API8(SetCurrentDirectoryA,1),API8(GetTempPathW,1),API8(GetTempPathA,1),API8(GetTempFileNameW,1),API8(GetTempFileNameA,1),API8(GetDiskFreeSpaceExW,1),API8(GetDiskFreeSpaceW,1),API8(GetLogicalDriveStringsW,1),API8(FindFirstFileW,1),API8(FindFirstFileA,1),API8(FindNextFileW,1),API8(FindClose,1),API8(FindFirstStreamW,1),API8(FindNextStreamW,1),API8(DeviceIoControl,1),
 #ifdef ENGINE_M14
  API8(CreatePipe,1),API8(DuplicateHandle,1),API8(GetHandleInformation,1),API8(SetHandleInformation,1),API8(SetStdHandle,1),API8(GetFileType,1),API8(GetPriorityClass,1),
 #endif
- API8(InitializeCriticalSection,1),API8(InitializeCriticalSectionAndSpinCount,1),API8(InitializeCriticalSectionEx,1),API8(EnterCriticalSection,1),API8(TryEnterCriticalSection,1),API8(LeaveCriticalSection,1),API8(DeleteCriticalSection,1),API8(CreateWaitableTimerW,1),API8(SetWaitableTimer,1),API8(CancelWaitableTimer,1),API8(CreateEventW,1),API8(CreateMutexW,1),API8(OpenMutexW,1),API8(ReleaseMutex,1),API8(CreateSemaphoreW,1),API8(SetEvent,1),API8(ResetEvent,1),API8(ReleaseSemaphore,1),API8(OpenEventW,1),API8(OpenSemaphoreW,1),API8(OpenWaitableTimerW,1),API8(WaitForSingleObject,1),API8(WaitForMultipleObjects,1),API8(CloseHandle,1),API8(CreateThread,1),API8(ExitThread,1),API8(GetExitCodeThread,1),API8(GetThreadId,1),API8(ResumeThread,1),API8(SetThreadStackGuarantee,1),API8(Sleep,1),API8(GetProcessTimes,1),API8(GetConsoleCP,1),API8(GetConsoleOutputCP,1),API8(WriteConsoleW,1),API8(ReadConsoleW,1),API8(GetConsoleMode,1),API8(SetConsoleMode,1),API8(GetConsoleScreenBufferInfo,1),API8(SetConsoleCtrlHandler,1),API8(SetFileApisToOEM,1),API8(GetOEMCP,1),API8(GetACP,1),API8(MultiByteToWideChar,1),API8(WideCharToMultiByte,1),API8(FormatMessageW,1),API8(LocalFree,1),API8(FileTimeToSystemTime,1),API8(FileTimeToDosDateTime,1),API8(DosDateTimeToFileTime,1),API8(FileTimeToLocalFileTime,1),API8(LocalFileTimeToFileTime,1),API8(CompareFileTime,1),API8(GetModuleHandleA,1),API8(GetModuleHandleW,1),API8(GetProcAddress,1),API8(LoadLibraryExW,1),API8(LoadLibraryW,1),API8(LoadLibraryA,1),API8(FreeLibrary,1),API8(GetModuleFileNameW,1),API8(GetModuleFileNameA,1),API8(IsDebuggerPresent,1),
+ API8(InitializeCriticalSection,1),API8(InitializeCriticalSectionAndSpinCount,1),API8(InitializeCriticalSectionEx,1),API8(EnterCriticalSection,1),API8(TryEnterCriticalSection,1),API8(LeaveCriticalSection,1),API8(DeleteCriticalSection,1),API8(CreateWaitableTimerW,1),API8(SetWaitableTimer,1),API8(CancelWaitableTimer,1),API8(CreateEventW,1),API8(CreateMutexW,1),API8(OpenMutexW,1),API8(ReleaseMutex,1),API8(CreateSemaphoreW,1),API8(SetEvent,1),API8(ResetEvent,1),API8(ReleaseSemaphore,1),API8(OpenEventW,1),API8(OpenSemaphoreW,1),API8(OpenWaitableTimerW,1),API8(WaitForSingleObject,1),API8(WaitForMultipleObjects,1),API8(CloseHandle,1),API8(CreateThread,1),API8(ExitThread,1),API8(GetExitCodeThread,1),API8(GetThreadId,1),API8(ResumeThread,1),API8(SetThreadStackGuarantee,1),API8(Sleep,1),API8(GetProcessTimes,1),API8(GetConsoleCP,1),API8(GetConsoleOutputCP,1),API8(WriteConsoleW,1),API8(ReadConsoleW,1),API8(GetConsoleMode,1),API8(SetConsoleMode,1),API8(GetConsoleScreenBufferInfo,1),API8(SetConsoleCtrlHandler,1),API8(GenerateConsoleCtrlEvent,1),API8(SetFileApisToOEM,1),API8(GetOEMCP,1),API8(GetACP,1),API8(MultiByteToWideChar,1),API8(WideCharToMultiByte,1),API8(FormatMessageW,1),API8(LocalFree,1),API8(FileTimeToSystemTime,1),API8(FileTimeToDosDateTime,1),API8(DosDateTimeToFileTime,1),API8(FileTimeToLocalFileTime,1),API8(LocalFileTimeToFileTime,1),API8(CompareFileTime,1),API8(GetModuleHandleA,1),API8(GetModuleHandleW,1),API8(GetProcAddress,1),API8(LoadLibraryExW,1),API8(LoadLibraryW,1),API8(LoadLibraryA,1),API8(FreeLibrary,1),API8(GetModuleFileNameW,1),API8(GetModuleFileNameA,1),API8(IsDebuggerPresent,1),
  API8(CreateFileMappingW,1),API8(OpenFileMappingW,1),API8(MapViewOfFile,1),API8(MapViewOfFileEx,1),API8(UnmapViewOfFile,1),
  API8(CreateMenu,4),API8(CreatePopupMenu,4),API8(IsMenu,4),API8(InsertMenuItemW,4),API8(SetMenuItemInfoW,4),API8(GetMenuItemInfoW,4),API8(GetMenuItemCount,4),API8(GetSubMenu,4),API8(GetMenuItemID,4),API8(DestroyMenu,4),API8(RemoveMenu,4),API8(AppendMenuW,4),API8(EnableMenuItem,4),API8(CheckMenuItem,4),API8(GetMenu,4),API8(SetMenu,4),API8(DrawMenuBar,4),API8(LoadMenuW,4),
  API8(LoadAcceleratorsW,4),API8(CreateAcceleratorTableW,4),API8(CopyAcceleratorTableW,4),API8(DestroyAcceleratorTable,4),API8(TranslateAcceleratorW,4),API8(GetWindowPlacement,4),API8(SetWindowPlacement,4),API8(GetFocus,4),API8(SetFocus,4),API8(GetCapture,4),API8(SetCapture,4),API8(ReleaseCapture,4),API8(SetTimer,4),API8(KillTimer,4),API8(CreateStatusWindowW,6),API8(SetParent,4),API8(CreateToolbarEx,6),API8(SHGetSpecialFolderLocation,10),API8(SHGetFileInfoW,10),API8(SHGetSpecialFolderPathW,10),
  API8(GetDC,4),API8(ReleaseDC,4),API8(InvalidateRect,4),API8(ValidateRect,4),API8(GetUpdateRect,4),API8(UpdateWindow,4),API8(BeginPaint,4),API8(EndPaint,4),API8(GetSysColor,4),API8(GetSysColorBrush,4),API8(FillRect,4),API8(SetTextColor,8),API8(SetBkColor,8),API8(SetBkMode,8),API8(GetTextExtentPoint32W,8),API8(TextOutW,8),
- API8(CharUpperW,4),API8(CharPrevExA,4),API8(LookupPrivilegeValueW,5),API8(OpenProcessToken,5),API8(AdjustTokenPrivileges,5),API8(GetFileSecurityW,5),API8(SetFileSecurityW,5),API8(SystemFunction036,5),API8(RegOpenKeyExW,5),API8(RegQueryValueExW,5),API8(RegCloseKey,5),API8(RegCreateKeyExW,5),API8(RegSetValueExW,5),API8(RegDeleteValueW,5),API8(RegDeleteKeyW,5),API8(RegEnumValueW,5),API8(RegEnumKeyExW,5),API8(RegQueryInfoKeyW,5),API8(RegFlushKey,5)
+ API8(CharUpperW,4),API8(CharPrevExA,4),API8(LookupPrivilegeValueW,5),API8(OpenProcessToken,5),API8(AdjustTokenPrivileges,5),API8(GetFileSecurityW,5),API8(SetFileSecurityW,5),API8(SystemFunction036,5),API8(RegOpenKeyExW,5),API8(RegOpenKeyExA,5),API8(RegQueryValueExW,5),API8(RegQueryValueExA,5),API8(RegCloseKey,5),API8(RegCreateKeyExW,5),API8(RegSetValueExW,5),API8(RegDeleteValueW,5),API8(RegDeleteKeyW,5),API8(RegEnumValueW,5),API8(RegEnumKeyExW,5),API8(RegQueryInfoKeyW,5),API8(RegFlushKey,5)
 };
 #undef API8
 #include "guarded-ui144.inc"
@@ -2119,9 +2660,239 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
 #include "api-set1411.inc"
 #endif
+#ifdef ENGINE_M14
+#include "print1413.inc"
+#include <engine/ui/gpu1413.h>
+#include <engine/windows/whp1413.h>
+#include <engine/windows/raw_input1413.h>
+
+static int MS f_RegisterRawInputDevices(const raw1413_registration *devices,unsigned count,unsigned size){
+ int64_t result=(int64_t)sys8(W8_SYS_RAWINPUT1413,W8_RAW_REGISTER1413,(uintptr_t)devices,size,count,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}
+static unsigned MS f_GetRawInputData(HANDLE packet,unsigned command,void *data,unsigned *bytes,unsigned header){
+ if(header!=sizeof(raw1413_header)){last8(87);return UINT32_MAX;}
+ int64_t result=(int64_t)sys8(W8_SYS_RAWINPUT1413,W8_RAW_DATA1413,(uintptr_t)data,(uintptr_t)bytes,packet,command);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ return (unsigned)result;
+}
+static unsigned MS f_GetRawInputDeviceList(raw1413_device *devices,unsigned *count,unsigned size){
+ int64_t result=(int64_t)sys8(W8_SYS_RAWINPUT1413,W8_RAW_LIST1413,(uintptr_t)devices,(uintptr_t)count,0,size);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ return (unsigned)result;
+}
+static unsigned MS f_GetRawInputDeviceInfo(HANDLE device,unsigned command,void *data,unsigned *bytes){
+ int64_t result=(int64_t)sys8(W8_SYS_RAWINPUT1413,W8_RAW_INFO1413,(uintptr_t)data,(uintptr_t)bytes,device,command);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ return (unsigned)result;
+}
+
+static int32_t MS f_WHvCreatePartition(HANDLE *partition){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CREATE1413,0,0,(uintptr_t)partition,0);
+}
+static int32_t MS f_WHvSetPartitionProperty(HANDLE partition,unsigned code,const void *value,unsigned bytes){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_SET_PROPERTY1413,partition,code,(uintptr_t)value,bytes);
+}
+static int32_t MS f_WHvSetupPartition(HANDLE partition){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_SETUP1413,partition,0,0,0);
+}
+static int32_t MS f_WHvDeletePartition(HANDLE partition){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_DELETE1413,partition,0,0,0);
+}
+static int32_t MS f_WHvCreateVirtualProcessor(HANDLE partition,unsigned index,unsigned flags){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CREATE_VP1413,partition,index,flags,0);
+}
+static int32_t MS f_WHvDeleteVirtualProcessor(HANDLE partition,unsigned index){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_DELETE_VP1413,partition,index,0,0);
+}
+static int32_t MS f_WHvGetVirtualProcessorRegisters(HANDLE partition,unsigned index,
+ const uint32_t *names,unsigned count,whp1413_register_value *values){
+ whp1413_register_io io={(uintptr_t)names,(uintptr_t)values};
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_GET_REGS1413,partition,index,(uintptr_t)&io,count);
+}
+static int32_t MS f_WHvSetVirtualProcessorRegisters(HANDLE partition,unsigned index,
+ const uint32_t *names,unsigned count,const whp1413_register_value *values){
+ whp1413_register_io io={(uintptr_t)names,(uintptr_t)values};
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_SET_REGS1413,partition,index,(uintptr_t)&io,count);
+}
+static int32_t MS f_WHvMapGpaRange(HANDLE partition,void *source,uint64_t guest,
+ uint64_t bytes,unsigned flags){
+ whp1413_gpa_map mapping={(uintptr_t)source,flags};
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_MAP_GPA1413,partition,guest,(uintptr_t)&mapping,bytes);
+}
+static int32_t MS f_WHvUnmapGpaRange(HANDLE partition,uint64_t guest,uint64_t bytes){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_UNMAP_GPA1413,partition,guest,0,bytes);
+}
+static int32_t MS f_WHvRunVirtualProcessor(HANDLE partition,unsigned index,void *context,unsigned bytes){
+ for(;;){
+  int32_t status=(int32_t)sys8(W8_SYS_WHP1413,W8_WHP_RUN_VP1413,partition,index,(uintptr_t)context,bytes);
+  if(status!=WHP1413_CONTINUE)return status;
+  f_Sleep(0);
+ }
+}
+static int32_t MS f_WHvCancelRunVirtualProcessor(HANDLE partition,unsigned index,unsigned flags){
+ return (int32_t)sys8(W8_SYS_WHP1413,W8_WHP_CANCEL_VP1413,partition,index,flags,0);
+}
+static int32_t driver_control_buffers1413(const char *native,HANDLE handle,unsigned code,
+ const void *input,uint32_t input_length,void *output,uint32_t output_length,uint32_t *written,const void *overlapped){
+ unsigned method=code&3u;
+ if(method==3)return (int32_t)0xc000000du;
+ if(input_length>65536||output_length>65536||
+    sys8(W8_SYS_ACCESS,(uintptr_t)written,sizeof(*written),2,0,0)||
+    (input_length&&sys8(W8_SYS_ACCESS,(uintptr_t)input,input_length,1,0,0))||
+    (output_length&&sys8(W8_SYS_ACCESS,(uintptr_t)output,output_length,method==1?1:2,0,0)))
+  return (int32_t)0xc000000du;
+ uint32_t capacity=method||input_length>output_length?input_length:output_length;
+ void *buffer=capacity?calloc8(1,capacity):0;
+ if(capacity&&!buffer)return (int32_t)0xc000009au;
+ void *transfer=buffer;
+ if(method){
+  transfer=output_length?calloc8(1,output_length):0;
+  if(output_length&&!transfer){
+   if(buffer)free8(buffer);
+   return (int32_t)0xc000009au;
+  }
+  if(method==1&&output_length)memcpy(transfer,output,output_length);
+ }
+ if(input_length)memcpy(buffer,input,input_length);
+ uint32_t completed=0;
+ int32_t status=native?pe8_driver_control1413(native,code,buffer,transfer,input_length,output_length,&completed):
+                       pe8_usb_control1413(handle,code,buffer,transfer,input_length,output_length,&completed,overlapped);
+ if(completed&&method!=1)memcpy(output,transfer,completed);
+ if(method&&transfer)free8(transfer);
+ *written=completed;
+ if(buffer)free8(buffer);
+ return status;
+}
+static int32_t MS f_EngacerDriverControlExW(const WCHAR *path,unsigned code,
+ const void *input,uint32_t input_length,void *output,uint32_t output_length,uint32_t *written){
+ char native[256];
+ if(!nativepath8(path,native))return (int32_t)0xc000000du;
+ return driver_control_buffers1413(native,0,code,input,input_length,output,output_length,written,0);
+}
+static int MS f_EngacerPublishUsbDriverW(const WCHAR *driver,WCHAR *name,unsigned capacity){
+ char native[256];
+ if(capacity>256||!nativepath8(driver,native)){last8(87);return 0;}
+ if(!name||sys8(W8_SYS_ACCESS,(uintptr_t)name,capacity*sizeof(*name),2,0,0)){
+  last8(998);return 0;
+ }
+ unsigned error=pe8_usb_publish1413(native,name,capacity);
+ last8(error);
+ return !error;
+}
+static int32_t MS f_EngacerDriverControlW(const WCHAR *path,unsigned code,uint32_t *value){
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)value,sizeof(*value),3,0,0))return (int32_t)0xc000000du;
+ uint32_t result,written;
+ int32_t status=f_EngacerDriverControlExW(path,code,value,sizeof(*value),&result,sizeof(result),&written);
+ if(status>=0&&written==sizeof(result))*value=result;
+ return status;
+}
+static int64_t gpu_api1413(unsigned operation,HANDLE context,uint64_t value){
+ int64_t status=(int64_t)sys8(W8_SYS_GPU1413,operation,context,value,0,0);
+ if(status<0)last8((unsigned)-status);
+ return status;
+}
+static HANDLE MS f_EngacerGpuCreateContext(void){
+ int64_t handle=gpu_api1413(W8_GPU_CREATE1413,0,0);
+ return handle>0?(HANDLE)handle:0;
+}
+static int MS f_EngacerGpuClear(HANDLE context,unsigned bgra){
+ return !gpu_api1413(W8_GPU_CLEAR1413,context,bgra);
+}
+static int MS f_EngacerGpuReadPixels(HANDLE context,uint32_t *pixels,unsigned pixel_count){
+ if(pixel_count<GPU1413_PIXELS){last8(122);return 0;}
+ return !gpu_api1413(W8_GPU_READ1413,context,(uintptr_t)pixels);
+}
+static int MS f_EngacerGpuDeleteContext(HANDLE context){
+ return !gpu_api1413(W8_GPU_DELETE1413,context,0);
+}
+#include "wgl1413.inc"
+#include "d3d9-device.inc"
+static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
+ /* SND_FILENAME | SND_ASYNC, with optional SND_NODEFAULT. */
+ const unsigned required=0x20001,allowed=required|2;
+ char path[256];
+ if(module||(sound?((flags&required)!=required||(flags&~allowed)):flags))return 0;
+ if(sound&&!nativepath8(sound,path))return 0;
+ int64_t status=(int64_t)sys8(W8_SYS_AUDIO1413,sound?(uint64_t)(uintptr_t)path:0,0,0,0,0);
+ if(status<0)last8((unsigned)-status);
+ return status==0;
+}
+#endif
+#ifdef ENGINE_M14
+#include "usb-discovery1413.inc"
+#endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
- dll=api_set_target1411(dll);
+ dll=api_set_target1411(dll,name);
+ if(!case8(dll,"cfgmgr32.dll")&&name){
+  if(equal8(name,"CM_Get_Device_Interface_List_SizeW"))return f_CM_Get_Device_Interface_List_SizeW;
+  if(equal8(name,"CM_Get_Device_Interface_ListW"))return f_CM_Get_Device_Interface_ListW;
+ }
+ if(!case8(dll,"d3d9.dll")&&name&&equal8(name,"Direct3DCreate9"))return f_Direct3DCreate9;
+ if(!case8(dll,"opengl32.dll")&&name){
+  if(equal8(name,"wglCreateContext"))return f_wglCreateContext;
+  if(equal8(name,"wglMakeCurrent"))return f_wglMakeCurrent;
+  if(equal8(name,"wglDeleteContext"))return f_wglDeleteContext;
+  if(equal8(name,"glClearColor"))return f_glClearColor;
+  if(equal8(name,"glClear"))return f_glClear;
+  if(equal8(name,"glScissor"))return f_glScissor;
+  if(equal8(name,"glEnable"))return f_glEnable;
+  if(equal8(name,"glDisable"))return f_glDisable;
+  if(equal8(name,"glReadPixels"))return f_glReadPixels;
+  if(equal8(name,"glGetError"))return f_glGetError;
+ }
+ if(!case8(dll,"gdi32.dll")&&name){
+  if(equal8(name,"ChoosePixelFormat"))return f_ChoosePixelFormat;
+  if(equal8(name,"SetPixelFormat"))return f_SetPixelFormat;
+  if(equal8(name,"SwapBuffers"))return f_SwapBuffers;
+ }
+ if(!case8(dll,"winmm.dll")&&name){
+  if(equal8(name,"PlaySoundW"))return f_PlaySoundW;
+  if(equal8(name,"timeGetTime"))return f_GetTickCount;
+ }
+ if(!case8(dll,"winhvplatform.dll")&&name){
+  if(equal8(name,"WHvCreatePartition"))return f_WHvCreatePartition;
+  if(equal8(name,"WHvSetPartitionProperty"))return f_WHvSetPartitionProperty;
+  if(equal8(name,"WHvSetupPartition"))return f_WHvSetupPartition;
+  if(equal8(name,"WHvDeletePartition"))return f_WHvDeletePartition;
+  if(equal8(name,"WHvCreateVirtualProcessor"))return f_WHvCreateVirtualProcessor;
+  if(equal8(name,"WHvDeleteVirtualProcessor"))return f_WHvDeleteVirtualProcessor;
+  if(equal8(name,"WHvGetVirtualProcessorRegisters"))return f_WHvGetVirtualProcessorRegisters;
+  if(equal8(name,"WHvSetVirtualProcessorRegisters"))return f_WHvSetVirtualProcessorRegisters;
+  if(equal8(name,"WHvMapGpaRange"))return f_WHvMapGpaRange;
+  if(equal8(name,"WHvUnmapGpaRange"))return f_WHvUnmapGpaRange;
+  if(equal8(name,"WHvRunVirtualProcessor"))return f_WHvRunVirtualProcessor;
+  if(equal8(name,"WHvCancelRunVirtualProcessor"))return f_WHvCancelRunVirtualProcessor;
+ }
+ if(!case8(dll,"user32.dll")&&name){
+  if(equal8(name,"GetRawInputDeviceList"))return f_GetRawInputDeviceList;
+  if(equal8(name,"RegisterRawInputDevices"))return f_RegisterRawInputDevices;
+  if(equal8(name,"GetRawInputData"))return f_GetRawInputData;
+  if(equal8(name,"GetRawInputDeviceInfoW")||equal8(name,"GetRawInputDeviceInfoA"))return f_GetRawInputDeviceInfo;
+ }
+ if(!case8(dll,"engacerdriver.dll")&&name){
+  if(equal8(name,"EngacerDriverControlW"))return f_EngacerDriverControlW;
+  if(equal8(name,"EngacerDriverControlExW"))return f_EngacerDriverControlExW;
+  if(equal8(name,"EngacerPublishUsbDriverW"))return f_EngacerPublishUsbDriverW;
+ }
+ if(!case8(dll,"engacergpu.dll")&&name){
+  if(equal8(name,"EngacerGpuCreateContext"))return f_EngacerGpuCreateContext;
+  if(equal8(name,"EngacerGpuClear"))return f_EngacerGpuClear;
+  if(equal8(name,"EngacerGpuReadPixels"))return f_EngacerGpuReadPixels;
+  if(equal8(name,"EngacerGpuDeleteContext"))return f_EngacerGpuDeleteContext;
+ }
+ if(!case8(dll,"winspool.drv")&&name){
+  if(equal8(name,"OpenPrinterW"))return f_OpenPrinterW;
+  if(equal8(name,"StartDocPrinterW"))return f_StartDocPrinterW;
+  if(equal8(name,"WritePrinter"))return f_WritePrinter;
+  if(equal8(name,"EndDocPrinter"))return f_EndDocPrinter;
+  if(equal8(name,"AbortPrinter"))return f_AbortPrinter;
+  if(equal8(name,"ClosePrinter"))return f_ClosePrinter;
+  if(equal8(name,"GetJobW"))return f_GetJobW;
+  if(equal8(name,"SetJobW"))return f_SetJobW;
+ }
 #endif
  unsigned provider=provider8(dll);if(provider==2&&name&&equal8(name,"__initenv")&&!initenv8){initenv8=environment_crt143();if(!initenv8)return 0;}if(provider==3){
 #ifdef ENGINE_M14
@@ -2154,7 +2925,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  switch(ordinal){case 2:return f_SysAllocString;case 4:return f_SysAllocStringLen;case 6:return f_SysFreeString;case 7:return f_SysStringLen;case 9:return f_VariantClear;case 10:return f_VariantCopy;case 149:return f_SysStringByteLen;case 150:return f_SysAllocStringByteLen;}if(name){if(equal8(name,"SysAllocString"))return f_SysAllocString;if(equal8(name,"SysAllocStringLen"))return f_SysAllocStringLen;if(equal8(name,"SysFreeString"))return f_SysFreeString;if(equal8(name,"SysStringLen"))return f_SysStringLen;if(equal8(name,"SysStringByteLen"))return f_SysStringByteLen;if(equal8(name,"SysAllocStringByteLen"))return f_SysAllocStringByteLen;if(equal8(name,"VariantClear"))return f_VariantClear;if(equal8(name,"VariantCopy"))return f_VariantCopy;}return guard_lookup145(provider,name,ordinal);}
  if(provider==6&&!name&&ordinal==17)return f_InitCommonControls;
 #ifdef ENGINE_M14
- if(provider==6&&!name){switch(ordinal){case 410:return f_SetWindowSubclass;case 411:return f_GetWindowSubclass;case 412:return f_RemoveWindowSubclass;case 413:return f_DefSubclassProc;}}
+ if(provider==6&&!name){switch(ordinal){case 344:return f_TaskDialog;case 410:return f_SetWindowSubclass;case 411:return f_GetWindowSubclass;case 412:return f_RemoveWindowSubclass;case 413:return f_DefSubclassProc;}}
 #endif
  if(provider){if(name)for(unsigned i=0;i<sizeof(api8_table)/sizeof(api8_table[0]);++i)if(api8_table[i].provider==provider&&equal8(api8_table[i].name,name))return api8_table[i].address;void*guard=guard_lookup144(provider,name,ordinal);return guard?guard:guard_lookup145(provider,name,ordinal);}void*address=pe8_import(dll,name,ordinal);if(!address&&!case8(dll,"msi.dll"))return guard_lookup145(0,name,ordinal);return address;
 }
@@ -2166,5 +2937,9 @@ void init_win8(void){
  char win[512];if(job8->startup_command[0])copy8(command_utf8,job8->startup_command,sizeof(command_utf8));else{winpath8(job8->source,win,sizeof(win));copy8(command_utf8,"\"",sizeof(command_utf8));append8(command_utf8,win,sizeof(command_utf8));append8(command_utf8,"\" ",sizeof(command_utf8));append8(command_utf8,job8->arguments,sizeof(command_utf8));}if(utf8_to16(command_utf8,command8,1200)<0)fail8("Windows command line exceeds its bound.");
  char cwd[256];if(job8->startup_directory[0])copy8(cwd,job8->startup_directory,256);else{copy8(cwd,job8->user_root,256);append8(cwd,"/Documents",256);}winpath8(cwd,win,sizeof(win));if(utf8_to16(win,cwd8,512)<0)fail8("Windows working directory is too long.");
  unsigned at=0,out=0;while(command_utf8[at]&&argc8<63){while(command_utf8[at]==' '||command_utf8[at]=='\t')++at;if(!command_utf8[at])break;argv8[argc8++]=argv_text8+out;unsigned quoted=0;while(command_utf8[at]){char c=command_utf8[at++];if(c=='\"'){quoted^=1;continue;}if(!quoted&&(c==' '||c=='\t'))break;if(out+1>=sizeof(argv_text8))fail8("Windows arguments exceed their bound.");argv_text8[out++]=c;}argv_text8[out++]=0;}argv8[argc8]=0;
- for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;}process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)process_started8;(void)app_type8;(void)error8;(void)file_oem8;(void)ignore_console8;
+ for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;crt_std_handles8[i]=f_GetStdHandle(-10-(int)i);}
+#ifdef ENGINE_M14
+ crt_initialize_standard1413();
+#endif
+ process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)app_type8;(void)error8;(void)file_oem8;
 }

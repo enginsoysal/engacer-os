@@ -1,0 +1,18 @@
+{
+  "build_id": "ced543a60cd79ed5d2cad39cb9771eeb",
+  "iso_sha256": "258e946278b4572849eb089d5a8a13f09dfa98d931e7aaa9adceda28534e8a47",
+  "source_commit": "3f76ce5a8886c5ec1d45804c06ab4856fff2fa25",
+  "original_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "caller_hashes": [
+    "9b38ea17620926b788e3b0be5490f939b6d89bf2f2b258d2ca8c907a98bfcd97",
+    "451b8ea957e5788e628a0a01d10c2925e2cb360a1cf11a01095e44582490ab60"
+  ],
+  "old_session": "0x4000000000000001",
+  "current_session": "0x4000000000000002",
+  "first": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=201411371\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nWINUSB_SESSION_HIGH=40000000 00\nWINUSB_SESSION_LOW=00000001 00\nMapped PE image: winusb.dll bytes=53248 source-fnv32=494009014\nMapped PE image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nWINUSB_NEW_DESCRIPTOR=00000000 12 12 01 00 02 00 00 00 08 03 04 01 60 00 04 01 02 04 01\nWDM feature usage: 61975673/2=1\nWDM feature usage: 62506948/2=1\nWDM feature usage: 62124896/2=1\n",
+  "remove": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\n",
+  "install": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\nMSI verification thread cycles: 3769745651\n",
+  "second": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3576992957\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nUnresolved driver routine: PsGetVersion\nUnresolved driver routine: WmiTraceMessage\nUnresolved driver routine: WmiQueryTraceInformation\nUnresolved driver routine: IoGetActivityIdIrp\nUnresolved driver routine: IoSetActivityIdIrp\nWINUSB_SESSION_HIGH=40000000 00\nWINUSB_SESSION_LOW=00000002 00\nWINUSB_STALE_CONTROL=00000006 00\nWINUSB_STALE_CLOSE=00000006 00\nWINUSB_STALE_LINK=00000002 00\nMapped PE image: winusb.dll bytes=53248 source-fnv32=494009014\nMapped PE image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nWINUSB_NEW_DESCRIPTOR=00000000 12 12 01 00 02 00 00 00 08 03 04 01 60 00 04 01 02 04 01\nWDM feature usage: 61975673/2=1\nWDM feature usage: 62506948/2=1\nWDM feature usage: 62124896/2=1\n",
+  "passed": true,
+  "scope": "Original WinUSB DLL on a newly installed application after stale Win32 USB handle and interface link rejection"
+}

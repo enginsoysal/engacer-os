@@ -2,7 +2,12 @@
 typedef struct {uint64_t control_pc,image_base,function,establisher,target_ip,context,handler,handler_data,history;uint32_t scope_index,pad;} dispatcher_context142;
 _Static_assert(sizeof(dispatcher_context142)==80,"Windows dispatcher context ABI");
 typedef struct {module141*module;uint8_t*function;uint64_t pc,establisher,handler,data;unsigned handler_flags;} unwind_frame142;
-typedef struct seh_state142 {struct seh_state142*previous;w8_context142*original;uint64_t target,frame,function;w8_context142 selected;unsigned chosen,software148,unwinding148;} seh_state142;
+typedef struct seh_state142 {struct seh_state142*previous;w8_context142*original;uint64_t target,frame,function;w8_context142 selected;unsigned chosen,software148,unwinding148;
+#ifdef ENGINE_M14
+ uint64_t cpp_parent,cpp_info,cpp_object,cpp_destroy;
+ int32_t cpp_stop;
+#endif
+} seh_state142;
 static seh_state142*seh_states142[16];
 typedef struct consolidation1411 {
  struct consolidation1411 *previous;
@@ -208,6 +213,9 @@ const void *pe8_lookup_function1411(uint64_t pc,uint64_t *base){
 }
 #endif
 static dispatcher_context142 dispatcher142(unwind_frame142*f,w8_context142*c,uint64_t target){return (dispatcher_context142){f->pc,(uint64_t)f->module->base,(uint64_t)f->function,f->establisher,target,(uint64_t)c,f->handler,f->data,0,0,0};}
+#ifdef ENGINE_M14
+#include "cxx-eh3-dispatch.inc"
+#endif
 int seh_c_specific142(w8_exception_record142*record,uint64_t frame,w8_context142*context,void*dispatcher){
  (void)context;dispatcher_context142*d=dispatcher;seh_state142*state=seh_states142[tid142()&255u];if(!state)unwind_fail142("The C scope handler has no owned dispatcher.");uint32_t count;checked_unwind_read142(d->handler_data,&count,4);if(count>4096)unwind_fail142("The C exception scope quota was exceeded.");uint64_t relative=d->control_pc-d->image_base;
  for(unsigned i=d->scope_index;i<count;++i){uint32_t row[4];checked_unwind_read142(d->handler_data+4+(uint64_t)i*16,row,16);module141*m=unwind_image142(d->control_pc);if(!m||row[0]>=row[1]||row[1]>m->size||row[2]>=m->size||row[3]>=m->size)unwind_fail142("The C exception scope table is invalid.");if(relative<row[0]||relative>=row[1])continue;
@@ -241,7 +249,12 @@ static unsigned exception_dispatch_mode148(w8_exception_record142*record,w8_cont
  boundary=consolidations1411[thread];
  for(unsigned depth=0;depth<256;++depth){consolidation_cross1411(&walk,&caller,&boundary);uint64_t pc=walk.rip-(caller?1:0);w8_context142 before=walk;unwind_frame142 frame;virtual_unwind142(&walk,pc,&frame);unsigned target=frame.establisher==state.frame&&(uint64_t)frame.function==state.function;record->flags=old_flags|2|(target?32u:0u);
   if(frame.handler&&(frame.handler_flags&2)){dispatcher_context142 d=dispatcher142(&frame,&before,state.target);int result=((int(MS*)(w8_exception_record142*,uint64_t,w8_context142*,dispatcher_context142*))(uintptr_t)frame.handler)(record,frame.establisher,context,&d);if(result!=1)unwind_fail142("The unwind language-handler disposition is unsupported.");}
-  if(target){*context=state.selected;context->rsp=state.frame;context->rip=state.target;context->rax=record->code;record->flags=old_flags;seh_states142[thread]=state.previous;consolidations1411[thread]=boundary;return 2;}caller=1;
+  if(target){
+#ifdef ENGINE_M14
+   if(state.cpp_info)return cpp_complete_catch(&state,record,context,&walk,boundary,old_flags,thread);
+#endif
+   *context=state.selected;context->rsp=state.frame;context->rip=state.target;context->rax=record->code;record->flags=old_flags;seh_states142[thread]=state.previous;consolidations1411[thread]=boundary;return 2;
+  }caller=1;
  }unwind_fail142("The selected Windows unwind target was not reached.");
 }
 

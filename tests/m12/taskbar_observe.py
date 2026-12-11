@@ -37,11 +37,19 @@ def focus(g,p,window):
     if sum(w['app']==app for w in records(g))>1:f.menu(g,p,43020+slot)
     assert f.model(g)[0]==slot and not next(w for w in records(g) if w['slot']==slot)['minimized']
 def launch(g,p,name,kind):
-    before=s.windows(g,kind);s.search(g,p,name);rows=s.results(g);matches=[i for i,row in enumerate(rows) if row==(1,kind)];assert len(matches)==1,rows
-    if len(rows)==1:c.key(g,'ret')
-    else:p.desktop(42200+matches[0],True)
-    assert s.windows(g,kind)==before+1
-    return next(w for w in records(g) if w['slot']==f.model(g)[0])
+    before = s.windows(g, kind)
+    s.search(g, p, name)
+    rows = s.results(g)
+    matches = [index for index, row in enumerate(rows) if row == (1, kind)]
+    if len(matches) != 1:
+        raise AssertionError(('Expected one matching Start result', name, rows))
+    if len(rows) == 1:
+        c.key(g, 'ret')
+    else:
+        p.desktop(42200 + matches[0], True)
+    if s.windows(g, kind) != before + 1:
+        raise AssertionError(('Start did not open exactly one new window', name))
+    return next(window for window in records(g) if window['slot'] == f.model(g)[0])
 def app_view(g):
     address,size=ui.symbol('apps',installed=True);slot=f.model(g)[0]
     from focus_ownership import View

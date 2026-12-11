@@ -1,0 +1,26 @@
+{
+  "build_id": "a455de735a1fbf218be926f4eb4eb2c4",
+  "iso_sha256": "c691840ad6fc9f7c90690b8e19b712fe0bb083faa2be3485b3f53b45bb21d559",
+  "executable": "windows-wide-format-fixed-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "395d5554bfeb2ae5f38ffdd4583c27ec59bc1908cf2921860bd6c603e6857f6b",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 3072,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_WIDE_FORMAT_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-wide-format-fixed-probe.exe bytes=16384 source-fnv32=3037201122\nRunning the original Windows executable in a protected process.\n\nM14_WIDE_FORMAT_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

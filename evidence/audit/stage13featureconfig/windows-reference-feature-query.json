@@ -1,0 +1,27 @@
+{
+  "scope": "Read-only Windows ntdll comparison, not kernel-mode verification",
+  "stamps": [
+    1,
+    1
+  ],
+  "cases": [
+    {
+      "type": 0,
+      "status": "0xc0000225",
+      "stamp": 1,
+      "buffer_unchanged": true
+    },
+    {
+      "type": 1,
+      "status": "0xc0000225",
+      "stamp": 1,
+      "buffer_unchanged": true
+    },
+    {
+      "type": 2,
+      "status": "0xc000000d",
+      "stamp": 4275878590,
+      "buffer_unchanged": true
+    }
+  ]
+}

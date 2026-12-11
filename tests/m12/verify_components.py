@@ -15,21 +15,28 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def write(path,value):path.write_bytes((json.dumps(value,indent=2)+'\n').encode())
 
 def git_inputs(records):
+    if not records:
+        raise AssertionError('The build manifest has no source inputs')
     paths=list(records)
     raw=subprocess.run(['git','cat-file','--batch'],cwd=ROOT,input=''.join('HEAD:'+p+'\n' for p in paths).encode(),capture_output=True,check=True).stdout
     at=0
     for path in paths:
         end=raw.index(b'\n',at);header=raw[at:end].split()
-        assert len(header)==3 and header[1]==b'blob',path
+        if len(header)!=3 or header[1]!=b'blob':
+            raise AssertionError(('Git source is not a blob',path))
         size=int(header[2]);body=raw[end+1:end+1+size];at=end+size+2
-        assert hashlib.sha256(body).hexdigest()==records[path],('Git source differs',path)
-        assert sha(ROOT/path)==records[path],('Working source differs',path)
+        if hashlib.sha256(body).hexdigest()!=records[path]:
+            raise AssertionError(('Git source differs',path))
+        if sha(ROOT/path)!=records[path]:
+            raise AssertionError(('Working source differs',path))
 
 def desktop_state(path):
     text=path.read_text();sections={}
     for section in ('bss','data'):
         found=re.findall(r'^\s*[0-9a-f]+\s+[0-9a-f]+\s+([0-9a-f]+)\s+\d+\s+.*kernel_desktop_session-kernel.o:\(\.'+section+r'\)$',text,re.M)
-        assert len(found)==1,(section,found);sections[section]=int(found[0],16)
+        if len(found) != 1:
+            raise AssertionError(f'Expected one desktop {section} section, found {len(found)}')
+        sections[section] = int(found[0], 16)
     return dict(bytes=sum(sections.values()),sections=sections,map_sha256=sha(path))
 
 def copy_report(source,dest):
@@ -40,6 +47,8 @@ def copy_report(source,dest):
             else:(dest/file.name).write_bytes(file.read_bytes().replace(str(ROOT).encode(),b'<project-root>'))
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run M12.1 acceptance without Python optimization to keep its checks active')
     meta=load(ROOT/'dist/m12stage1-build-manifest.json')
     starter=load(ROOT/'dist/m12stage1-starter-manifest.json')
     native=load(WORK/'components/results.json');bios=load(WORK/'bios/results.json')

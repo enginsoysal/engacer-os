@@ -1,0 +1,26 @@
+{
+  "build_id": "98f2c486996297090c38673e48535ec8",
+  "iso_sha256": "90ef6c144423d562c3601e9a602c8123cac3d1172cd0ee3cf94a87b8b88e2154",
+  "executable": "rect-api-probe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "a35c90deb111a2ec6eb3951df595566ca8a11cf3d0b84d85b45193a4f11261e8",
+  "scope": "Ordinary product picker, original x64 executable with no arguments",
+  "original_file_bytes": 3584,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": 0,
+  "windows_output": "M14_RECT_API_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: rect-api-probe.exe bytes=20480 source-fnv32=3532845265\nRunning the original Windows executable in a protected process.\n\nM14_RECT_API_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "matched_missing_arguments": true,
+  "passed": true
+}

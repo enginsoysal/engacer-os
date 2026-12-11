@@ -1,0 +1,99 @@
+{
+  "passed": true,
+  "build_id": "bd84eda5e39eeeecd100452ff7661d47",
+  "iso_sha256": "bf500f4c375ad04e4367f65f10f2a73cf3b3daa098b530011487cbd54b5ec0de",
+  "fixture_sha256": "39528f934a14c184ba4703056cc4ce9aa0a021e9982f47e535407b3fee6031c5",
+  "columns": [
+    "info",
+    "capacity",
+    "success",
+    "last_error",
+    "used",
+    "changed_bytes"
+  ],
+  "windows": [
+    [
+      2,
+      64,
+      1,
+      456,
+      64,
+      64
+    ],
+    [
+      6,
+      0,
+      1,
+      456,
+      0,
+      0
+    ],
+    [
+      6,
+      1,
+      1,
+      456,
+      0,
+      0
+    ],
+    [
+      6,
+      64,
+      1,
+      456,
+      0,
+      0
+    ],
+    [
+      6,
+      256,
+      1,
+      456,
+      0,
+      0
+    ]
+  ],
+  "native": [
+    [
+      2,
+      64,
+      1,
+      456,
+      64,
+      64
+    ],
+    [
+      6,
+      0,
+      1,
+      456,
+      0,
+      0
+    ],
+    [
+      6,
+      1,
+      1,
+      456,
+      0,
+      0
+    ],
+    [
+      6,
+      64,
+      1,
+      456,
+      0,
+      0
+    ],
+    [
+      6,
+      256,
+      1,
+      456,
+      0,
+      0
+    ]
+  ],
+  "output": "Mapped original image: 7z.exe bytes=20480 source-fnv32=353665539\nRunning the original Windows executable in a protected process.\n\nACTCTX_AUDIT 2 64 1 456 64 64\nACTCTX_AUDIT 6 0 1 456 0 0\nACTCTX_AUDIT 6 1 1 456 0 0\nACTCTX_AUDIT 6 64 1 456 0 0\nACTCTX_AUDIT 6 256 1 456 0 0\n"
+}

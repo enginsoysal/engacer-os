@@ -1,0 +1,12 @@
+{
+  "build_id": "af0e568b53e168752370b4caafcb7164",
+  "iso_sha256": "2a4436c22b5532eeafdb4c1c4107fed69c1e8260a2b5a4497ccb30763d49ad14",
+  "source_commit": "8344158dcaa23c07d33f7bc88fc155a11933ffd8",
+  "caller_sha256": "7498ab646e95a7ad851c251d0d94807d5501e69036182958ddbf1fee4a802505",
+  "driver_sha256": "466568d1f5ee61bbb8fbff7f080d49735653456d3cb2ebd44c5cf2c7fb292175",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3895779312\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nWAKE_STOP 122 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nWAKE_SUSPEND 1 0\nWAKE_STOP 15d 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 15d 0 0\nM1413_WDF_IDLEHOLD_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3895779312\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nWAKE_STOP 122 2 0\nMapped PE image: Kmdf.sys bytes=28672 source-fnv32=3606964566\nWAKE_SUSPEND 1 0\nWAKE_STOP 15d 1 1\nWAKE_STOP_STATE 0 3\nWAKE_RESUME 15d 0 0\nM1413_WDF_IDLEHOLD_PASS\n"
+  },
+  "scope": "Native USB idle references prevent U3 until final release and wake an already suspended link"
+}

@@ -1,0 +1,8 @@
+{
+  "source": "actual native framebuffer physical bytes; no VGA cache or image resizing",
+  "width": 1280,
+  "height": 800,
+  "stride": 5120,
+  "raw_sha256": "4f9a962ec192ef1562713639651e3f66da15da4db6978a37c364cd5596c69c14",
+  "raw_storage": "New file compressed at creation by NTFS; existing fixtures untouched"
+}

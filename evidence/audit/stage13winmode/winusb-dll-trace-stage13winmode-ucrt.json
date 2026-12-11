@@ -1,0 +1,13 @@
+{
+  "build_id": "fdaf26a95f42c7d14c18383c1d261a8c",
+  "iso_sha256": "0d4200fec97f89683a8fc33203a64b1232d9e02226bf3e096ef4e45cc5621b06",
+  "source_commit": "b22cc3cbe2e2debc9b8a3561f9c8289f58ff950f",
+  "caller_sha256": "07c6a92289b5de3437bed1996eb8f5eec08146b7776d1b19142129dc30bd8cd5",
+  "original_sha256": "5d4c0816d8c2d809640a9e35a2b519cde5be59bb6c12aea294d2d3d627ae56ae",
+  "crt_sha256": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=848664018\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.dll bytes=53248 source-fnv32=494009014\nMapped PE image: ucrtbase.dll bytes=1359872 source-fnv32=1187110693\nWINUSB_DLL_STATUS=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Original x64 WinUSB user DLL loader diagnostic on installed QEMU system"
+}

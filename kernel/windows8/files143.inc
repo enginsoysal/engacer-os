@@ -96,7 +96,8 @@ static unsigned file_resize143(file_object143*object,uint64_t size){
 }
 static int64_t file_open143(const char*path,unsigned access,unsigned share,unsigned creation,unsigned flags,unsigned legacy){
  unsigned inherit=(flags&W8_FILE_OPEN_INHERIT1411)!=0;
- flags&=~W8_FILE_OPEN_INHERIT1411;
+ unsigned asynchronous=(flags&W8_FILE_OPEN_OVERLAPPED1413)!=0;
+ flags&=~(W8_FILE_OPEN_INHERIT1411|W8_FILE_OPEN_OVERLAPPED1413);
  if(access&~(31u|W8_FILE_EXECUTE1411)||share&~7u||creation<1||creation>5)return -87;
  if(!path_content1410(path)||((access&22)&&!path8(path,1)))return -5;
 #ifdef ENGINE_M14
@@ -129,6 +130,7 @@ static int64_t file_open143(const char*path,unsigned access,unsigned share,unsig
  file8*grant=files8+slot;memset(grant,0,sizeof(*grant));grant->live=1;grant->write=(access&2)!=0;grant->access=access;grant->share=share;grant->object=object;grant->generation=++file_generation143;
  grant->size=value->size;grant->legacy=legacy;copy8(grant->path,path,256);++value->refs;if(flags&0x04000000u)value->delete_pending=1;
  grant->inherit=inherit;
+ grant->mode=(asynchronous?0:0x20u)|(flags&0x04000000u?0x1000u:0);
  return slot;
 }
 static uint64_t file_token143(unsigned slot){return W8_FILE_TAG143|((uint64_t)files8[slot].generation<<5)|slot;}
@@ -178,6 +180,65 @@ static unsigned close8(unsigned slot,unsigned commit){
  file_clear_dirty143(value);file_objects143[object]=0;file_free_page143((uint64_t)(uintptr_t)value);file_refresh_waits143();return error;
 }
 static void file_release143(void){for(unsigned i=0;i<32;++i)if(files8[i].live)(void)close8(i,0);}
+#ifdef ENGINE_M14
+#include <engine/windows/wdm1413.h>
+enum { FILE_CONTROL_QUERY_RANGES1413=0x940cf, FILE_CONTROL_GET_COMPRESSION1413=0x9003c };
+typedef struct {int64_t offset,length;} file_range1413;
+
+static int32_t file_dispatch_control1413(const file8 *grant,const file_object143 *object,
+                                         const wdm1413_io_stack *stack,wdm1413_irp *irp){
+ unsigned code=stack->parameters.device_control.code;
+ unsigned required_access=(code>>14)&3u;
+ if(required_access&~grant->access)return (int32_t)0xc0000022u;
+ unsigned output_bytes=stack->parameters.device_control.output_length;
+ if(code==FILE_CONTROL_GET_COMPRESSION1413){
+  uint16_t compression=0; /* The native extent volume stores uncompressed files. */
+  if(output_bytes<sizeof(compression))return (int32_t)0xc0000023u;
+  memcpy((void *)(uintptr_t)irp->system_buffer,&compression,sizeof(compression));
+  irp->io_status.information=sizeof(compression);
+  return 0;
+ }
+ if(code!=FILE_CONTROL_QUERY_RANGES1413)return (int32_t)0xc0000010u;
+ if(!(grant->access&1))return (int32_t)0xc0000022u;
+ file_range1413 range;
+ if(stack->parameters.device_control.input_length<sizeof(range))return (int32_t)0xc000000du;
+ if(user8(stack->parameters.device_control.type3_input_buffer,&range,sizeof(range),0))return (int32_t)0xc0000005u;
+ if(range.offset<0||range.length<0||range.offset>INT64_MAX-range.length)return (int32_t)0xc000000du;
+ if(!range.length||(uint64_t)range.offset>=object->size)return 0;
+ uint64_t remaining=object->size-(uint64_t)range.offset;
+ if((uint64_t)range.length>remaining)range.length=(int64_t)remaining;
+ if(output_bytes<sizeof(range))return (int32_t)0xc0000023u;
+ memcpy((void *)(uintptr_t)irp->system_buffer,&range,sizeof(range));
+ irp->io_status.information=sizeof(range);
+ return 0;
+}
+
+static int64_t file_control1413(const file8 *grant,const file_object143 *object,uint64_t address){
+ w8_file_control1413 request;
+ if(user8(address,&request,sizeof(request),0))return -998;
+ if(request.reserved)return -87;
+ if(request.overlapped)return -50;
+ file_range1413 output={0};
+ wdm1413_io_stack stack={.major_function=0x0d,.parameters.device_control={
+    .output_length=request.output_bytes,.input_length=request.input_bytes,.code=request.code,
+    .type3_input_buffer=request.input}};
+ wdm1413_irp irp={.type=6,.size=sizeof(irp),.requestor_mode=1,.stack_count=1,.current_location=1,
+                  .system_buffer=(uintptr_t)&output,.user_buffer=request.output};
+ irp.io_status.result.status=file_dispatch_control1413(grant,object,&stack,&irp);
+ switch((uint32_t)irp.io_status.result.status){
+ case 0:break;
+ case 0xc0000023u:return -122;
+ case 0xc0000010u:return -1;
+ case 0xc0000022u:return -5;
+ case 0xc000000du:return -87;
+ case 0xc0000005u:return -998;
+ default:return -31;
+ }
+ unsigned bytes=(unsigned)irp.io_status.information;
+ if(bytes&&(bytes>sizeof(output)||user8(irp.user_buffer,&output,bytes,1)))return -998;
+ return bytes;
+}
+#endif
 static int64_t file_read143(unsigned slot,uint64_t output,unsigned bytes){
  if(slot>=32||!files8[slot].live)return -6;file8*grant=files8+slot;if(!(grant->access&1))return -5;if(bytes>4096)return -87;
  file_object143*value=file_objects143[grant->object];unsigned count=0;if((*file_position143(grant))<value->size){uint64_t remaining=value->size-(*file_position143(grant));count=remaining<bytes?(unsigned)remaining:bytes;}

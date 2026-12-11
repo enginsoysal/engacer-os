@@ -1,0 +1,7 @@
+{
+  "platform": "Windows",
+  "mutation": "Replace sine in vector checks with positive zero",
+  "exit": 1,
+  "expected_exit": 1,
+  "binary_sha256": "76368f20f838d719555db2ac728a3bcc76d0148d4786503e1f280a528ef5a3f5"
+}

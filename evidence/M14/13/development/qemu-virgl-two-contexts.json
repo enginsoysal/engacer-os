@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "build_id": "d2cc60da5211345c003186db2cc4e72b",
+  "iso_sha256": "eced6f6c66f51ce9d151ad03ef76e1df17d9682c9ba95c7840654703b946eb6a",
+  "device": "virtio-gpu-gl-pci",
+  "display": "egl-headless with separate console VGA",
+  "profiles": {
+    "without_gpu": {
+      "retained_dma_or_mapping_pages": 0
+    },
+    "virgl": {
+      "retained_dma_or_mapping_pages": 0
+    }
+  },
+  "readback_pixels": 48,
+  "expected_bgra": [
+    "0xffff0000",
+    "0xff00ff00"
+  ],
+  "device_fences": 7,
+  "retained_second_context_after_first_teardown": true
+}

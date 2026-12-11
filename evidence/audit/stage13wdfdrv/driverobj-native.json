@@ -1,0 +1,12 @@
+{
+  "build_id": "389a1c0b4b3c8599d3934ec21ff11dcd",
+  "iso_sha256": "64440175449ee46c7854b2556b6b8d84066b0b1012e9b2f185269ca596e7ad6a",
+  "source_commit": "7162306648ba6fbac0086c5975fa755a45dc9310",
+  "caller_sha256": "7cafda5214ee1d8e2f754c65eee000a7a0251a9fe76b8116e3f08de69371914e",
+  "driver_sha256": "8c8cc9c55bd4977af6d70945b89293289897a37006f50e0a1fd41d3222281119",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1740633286\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2790457370\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2790457370\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2790457370\nM1413_WDF_DRIVEROBJ_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1740633286\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2790457370\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2790457370\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=2790457370\nM1413_WDF_DRIVEROBJ_PASS\n"
+  },
+  "scope": "Exact private WDM DriverObject identity from KMDF and rejected invalid handles and globals"
+}

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "scope": "Extracted production reference functions with controlled owned object",
+  "production_body_sha256": "532bcf227f1d421070acece14aaf15c4ba39825534a4ba289a384db071de1136",
+  "results": {
+    "balanced": 0,
+    "unmatched_release": 90,
+    "foreign_object": 90,
+    "overflow": 90,
+    "closing": 90
+  }
+}

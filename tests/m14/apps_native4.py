@@ -25,7 +25,9 @@ def task(g,p,action,timeout=240,observe=None):
     else:raise TimeoutError('The Windows worker did not finish')
     p.drain()
     raw=ui.memory(g,ui.symbol('info8',installed=True)[0],496+16384)
-    assert struct.unpack_from('<III',raw)==(2,struct.unpack_from('<I',raw,4)[0],0),raw[:16]
+    state, _, exit_code = struct.unpack_from('<III', raw)
+    if state != 2 or exit_code != 0:
+        raise AssertionError(raw[:16])
     return raw[496:].split(b'\0')[0].decode(errors='replace')
 
 def main():

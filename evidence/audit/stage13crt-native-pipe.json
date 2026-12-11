@@ -1,0 +1,27 @@
+{
+  "build_id": "81614773085689a5bdb09a1642bd4530",
+  "iso_sha256": "c606874ab127e4cb0091ecbb658d44508532a63188c92e03c28b48fc221eaab8",
+  "executable": "crtpipe.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "e90b35a971ca224ae83c0f48e7ffcec2ae05d01f276a3ef8b1fa4121f82d50ce",
+  "scope": "Ordinary product picker, native CRT redirected stdin and EOF",
+  "original_file_bytes": 3072,
+  "pe_mapped_bytes": 20480,
+  "windows_exit": 20,
+  "windows_output": "",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: crtpipe.exe bytes=20480 source-fnv32=3481810445\nRunning the original Windows executable in a protected process.\n\nCRT_PIPE_BYTES_AND_EOF_OK\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "native_payload_and_eof_passed": true,
+  "windows_matches": false
+}

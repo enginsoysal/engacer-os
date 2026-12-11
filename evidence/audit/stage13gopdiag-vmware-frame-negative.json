@@ -1,0 +1,13 @@
+{
+  "observed": {
+    "before_launch_match": 0.0004904761904761905,
+    "translated_match": 0.9997285714285714,
+    "stationary_match": 0.7385809523809523,
+    "after_close_match": 0.00031428571428571427
+  },
+  "negative": {
+    "missing_launch": "File manager did not visibly open",
+    "missing_drag": "File manager contents did not move with the caption drag",
+    "missing_close": "File manager remained visible after close"
+  }
+}

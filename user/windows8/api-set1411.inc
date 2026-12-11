@@ -1,5 +1,10 @@
 /* Map known import contracts before resolving the target provider or app DLL. */
-static const char *api_set_target1411(const char *dll){
+static const char *api_set_target1411(const char *dll,const char *name){
+ /* Admit only the implemented exports of these additional contracts. */
+ if(name&&((!case8(dll,"api-ms-win-core-string-obsolete-l1-1-0.dll")&&equal8(name,"lstrlenA"))||
+           (!case8(dll,"api-ms-win-core-kernel32-legacy-l1-1-0.dll")&&equal8(name,"CreateFileMappingA"))||
+           (!case8(dll,"api-ms-win-core-file-l1-2-2.dll")&&equal8(name,"SetFileApisToOEM"))))
+  return "kernel32.dll";
  static const char *const crt[]={
   "api-ms-win-crt-conio-l1-1-0.dll",
   "api-ms-win-crt-convert-l1-1-0.dll",
@@ -30,8 +35,11 @@ static const char *api_set_target1411(const char *dll){
   "api-ms-win-core-handle-l1-1-0.dll",
   "api-ms-win-core-heap-l1-1-0.dll",
   "api-ms-win-core-interlocked-l1-1-0.dll",
+  "api-ms-win-core-io-l1-1-0.dll",
   "api-ms-win-core-kernel32-legacy-l1-1-1.dll",
   "api-ms-win-core-libraryloader-l1-1-0.dll",
+  "api-ms-win-core-libraryloader-l1-2-0.dll",
+  "api-ms-win-core-libraryloader-l1-2-1.dll",
   "api-ms-win-core-localization-l1-2-0.dll",
   "api-ms-win-core-memory-l1-1-0.dll",
   "api-ms-win-core-namedpipe-l1-1-0.dll",
@@ -51,7 +59,9 @@ static const char *api_set_target1411(const char *dll){
   if(!case8(dll,crt[i]))return "ucrtbase.dll";
  for(unsigned i=0;i<sizeof(core)/sizeof(*core);++i)
   if(!case8(dll,core[i]))return "kernel32.dll";
- if(!case8(dll,"api-ms-win-core-winrt-l1-1-0.dll")||
+ if(!case8(dll,"api-ms-win-core-registry-l1-1-0.dll"))return "advapi32.dll";
+ if(!case8(dll,"api-ms-win-core-com-l1-1-0.dll")||
+    !case8(dll,"api-ms-win-core-winrt-l1-1-0.dll")||
     !case8(dll,"api-ms-win-core-winrt-string-l1-1-0.dll"))return "combase.dll";
  if(!case8(dll,"api-ms-win-core-rtlsupport-l1-1-0.dll"))return "ntdll.dll";
  return dll;

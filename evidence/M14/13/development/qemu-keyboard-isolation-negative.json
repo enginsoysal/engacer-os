@@ -1,0 +1,8 @@
+{
+  "build_id": "18d27ba62ea142cb78c3a0962a3d4a43",
+  "image_revision": "stage13status",
+  "fixture_sha256": "037ee990561bba175ed458a014caefe9786e42003996308ccd392c3bcb2bd4f0",
+  "expected_probe_exit": 1,
+  "observed_probe_exit": 1,
+  "caller_output": "M146_CHORD_FAIL new queue observed Control before receiving input"
+}

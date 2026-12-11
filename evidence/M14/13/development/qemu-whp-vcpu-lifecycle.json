@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "build_id": "3e987fcdbd1e43c959d9a7c84a929be5",
+  "iso_sha256": "b2e004a8e0d4423d4be5849b587f18f56c4293d4f83eb633fb2e013ab3c0d65b",
+  "fixture_sha256": "5658f5968d8dd29b271ba02178fc18b53a2c8d08a7d53bcf5dbad3ab81ab62d9",
+  "setup_on_nested_svm": true,
+  "setup_rejected_without_svm": true,
+  "stale_handle_rejected": true,
+  "vcpu_created_deleted_recreated": true,
+  "retained_pages": 0
+}

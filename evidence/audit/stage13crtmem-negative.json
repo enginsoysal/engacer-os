@@ -1,0 +1,7 @@
+{
+  "platform": "Windows",
+  "mutation": "Replace first checked memcpy_s with unconditional success without copying",
+  "exit": 2,
+  "expected_exit": 2,
+  "binary_sha256": "58033954b9c1bb04164d81b029d9fb702d2863cbdc957f95af535c2e3ea8aa7f"
+}

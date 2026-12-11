@@ -1,0 +1,12 @@
+{
+  "build_id": "35b85a31d791f95a25dcec75ebaed193",
+  "iso_sha256": "437cb2a93b5b9fda33db2f7a3467dd6fc24dde013afb1e1ac0dbee1ec2afe8ba",
+  "source_commit": "ae0deb18a2f9e9ea4f59c22969de897207c76b83",
+  "caller_sha256": "f23fee6e7aa8f29f492ab245342c2f99bd7bf0a8d65caa087bff8886218ed3e7",
+  "fixture_sha256": "b22505c21d5244f98bb69e44e7a28ec2ee8a346488d78bac9c76ddf8021132b3",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2729809029\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1990659770\nMapped PE image: fixture.sys bytes=20480 source-fnv32=1990659770\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "Private device registry value read after driver reload, read-only and stale handle checks"
+}

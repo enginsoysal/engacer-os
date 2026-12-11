@@ -1,0 +1,9 @@
+{
+  "scope": "Production WDF file lifecycle with simulated owner threads and memory validation",
+  "normal": 0,
+  "mutation_result": 4,
+  "normal_sha256": "aa241745008ed22551088cf5c361652f0c17a8febed2995c29f964810af1eff5",
+  "mutation_sha256": "6dcb0058421015be138fb30bb8dd86037e085fe2311bfb63efd96d37330df63a",
+  "mutation": "Treat duplicate open completion as one completion",
+  "source_commit": "3d740bc33cacda3b04fc27dc94d26b228255faf9"
+}

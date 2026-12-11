@@ -1,0 +1,9 @@
+{
+  "scope": "Production WDF collections and typed object lifetime with host allocation and ownership adapters",
+  "normal": 0,
+  "mutation_result": 4,
+  "normal_sha256": "cd84fc4a3ccff1db350721e4048a7f8b90ad1a0d1bfa03d989d309245e832cad",
+  "mutation_sha256": "46dd7140da72aa42afdf3cfb17f2bd1fbb28fdc7915a3d3c309d670c9c02e66f",
+  "mutation": "Append collection entries without retaining object references",
+  "source_commit": "3a8a6375798295845e512dfc4469ea610dabaaa2"
+}

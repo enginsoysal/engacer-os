@@ -3,6 +3,9 @@
 Never reads an existing VM or disk. Runtime paths are relative and contain no
 remote-control, serial-pipe or host integration credentials.
 """
+if not __debug__:
+    raise RuntimeError("Run this release tool without Python optimization to keep its validation checks active.")
+
 import hashlib
 import json
 from pathlib import Path

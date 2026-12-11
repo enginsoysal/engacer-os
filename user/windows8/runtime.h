@@ -11,6 +11,7 @@ typedef uint64_t HANDLE;
 typedef struct {uint32_t lo,hi;} FILETIME;
 extern w8_mailbox *const job8;
 uint64_t sys8(uint64_t,uint64_t,uint64_t,uint64_t,uint64_t,uint64_t);
+int hardware_random8(void *out,unsigned bytes);
 NORETURN void fail8(const char*);
 NORETURN void exit8(unsigned);
 void print8(const char*);
@@ -24,6 +25,16 @@ void append8(char*,const char*,unsigned);
 typedef struct {uint32_t owner,depth;} lock142;
 uint64_t teb142(void);
 unsigned tid142(void);
+#ifdef ENGINE_M14
+HANDLE driver_worker_start1413(unsigned (MS *entry)(void *),void *context);
+void driver_worker_join1413(HANDLE worker);
+int32_t MS driver_etw_register1413(const void *,const void *,void *,uint64_t *);
+int32_t MS driver_etw_unregister1413(uint64_t);
+int32_t MS driver_etw_write_transfer1413(uint64_t,const void *,const void *,const void *,unsigned,const void *);
+int32_t MS driver_etw_write1413(uint64_t,const void *,const void *,unsigned,const void *);
+int32_t MS driver_etw_information1413(uint64_t,unsigned,const void *,unsigned);
+void driver_etw_close1413(void);
+#endif
 void lock_enter142(lock142*);
 void lock_leave142(lock142*);
 void *alloc8(size_t);
@@ -39,6 +50,7 @@ _Static_assert(sizeof(heap_walk_entry1411)==40,"AMD64 PROCESS_HEAP_ENTRY ABI");
 unsigned process_heap_walk1411(heap_walk_entry1411 *);
 void free8(void*);
 size_t allocation_size8(const void*);
+size_t process_heap_available8(void);
 unsigned validate_process_heap1411(const void*);
 void enable_heap_termination1411(void);
 unsigned heap_termination_enabled1411(void);
@@ -82,6 +94,17 @@ const char *pe8_path(uint64_t);
 uint64_t pe8_main(void);
 int64_t pe8_protect145(uint64_t,uint64_t,unsigned,uint64_t);
 int pe8_release(uint64_t);
+int pe8_driver_cancel1413(unsigned);
+#define W8_USB_FILE_TAG1413 (UINT64_C(1)<<62)
+unsigned pe8_usb_publish1413(const char *,WCHAR *,unsigned);
+unsigned pe8_usb_discovered_link1413(const char *,uint64_t,WCHAR *,unsigned);
+int64_t pe8_usb_open1413(const WCHAR *,unsigned,unsigned,unsigned,unsigned);
+int64_t pe8_usb_query_file1413(uint64_t);
+int pe8_usb_close1413(uint64_t);
+int32_t pe8_usb_control1413(uint64_t,uint32_t,void *,void *,uint32_t,uint32_t,uint32_t *,const void *);
+unsigned pe8_usb_cancel1413(uint64_t,const void *);
+
+int32_t pe8_driver_control1413(const char *,uint32_t,void *,void *,uint32_t,uint32_t,uint32_t *);
 int64_t pe8_query_memory1411(uint64_t,uint64_t);
 unsigned pe8_disable_thread_notifications(uint64_t);
 unsigned pe8_empty_activation_context(uint64_t,unsigned);
@@ -98,6 +121,10 @@ unsigned pe8_software_dispatch148(w8_exception_record142*,w8_context142*);
 NORETURN void pe8_rtl_unwind148(uint64_t,uint64_t,w8_exception_record142*,uint64_t,w8_context142*,uint64_t);
 NORETURN void exception_resume148(w8_context142*);
 int seh_c_specific142(w8_exception_record142*,uint64_t,w8_context142*,void*);
+#ifdef ENGINE_M14
+int seh_cpp3_148(w8_exception_record142*,uint64_t,w8_context142*,void*);
+void MS pe8_cxx_prepare148(uint64_t,uint64_t,uint64_t[4]);
+#endif
 uint64_t pe8_virtual_unwind1411(unsigned,uint64_t,uint64_t,const void *,w8_context142 *,
                                uint64_t *,uint64_t *,void *);
 const void *pe8_lookup_function1411(uint64_t,uint64_t *);

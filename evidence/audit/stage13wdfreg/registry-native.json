@@ -1,0 +1,12 @@
+{
+  "build_id": "a52eccdeec37b4b5250259b3f271fc64",
+  "iso_sha256": "546bd8e28dd42052125143181c08f7e7c50c4207a184aae6c83f42311b07abae",
+  "source_commit": "c0f5dbc769d1cc9e7ae381417b4589ecabf0a853",
+  "caller_sha256": "f6b06db7864f4909d01ba3ededd0d117a59ddf21fe5bba3df86c7b8aedd8e108",
+  "driver_sha256": "2e9f994046fb49aefc499a2091929eb6d9e0e0ec1c3c67966cb55d05fcf5cfd6",
+  "output": {
+    "seed": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=906352684\nRunning the Windows executable in a protected process.\n\nREGISTRY_SEEDED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=1601749973\nM1413_WDF_REGISTRY_PASS\n",
+    "reboot": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=906352684\nRunning the Windows executable in a protected process.\n\nREGISTRY_PERSISTED\nMapped PE image: Kmdf.sys bytes=20480 source-fnv32=1601749973\nM1413_WDF_REGISTRY_PASS\n"
+  },
+  "scope": "Real WDF reads across installed guest reboot, app-private backing, missing and malformed values, write access and stale handle rejection"
+}

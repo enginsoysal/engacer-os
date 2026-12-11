@@ -1,0 +1,32 @@
+{
+  "application_sha256": "a637ce0c1ef6b723969ca8791680f7016cef71993381844799cb63700426654b",
+  "assembly": "Microsoft.Windows.Common-Controls",
+  "requested_version": "6.0.0.0",
+  "requested_architecture": "*",
+  "public_key_token": "6595b64144ccf1df",
+  "ordinal": 344,
+  "command": "llvm-readobj --coff-exports comctl32.dll",
+  "providers": [
+    {
+      "location": "System32",
+      "file_version": "5.82 (WinBuild.160101.0800)",
+      "sha256": "67e04b3a6650430ba7b57ce01180d7a8f2e06fb04570f4c26b511e6cb05b1761",
+      "name": "",
+      "rva": "0x0"
+    },
+    {
+      "location": "WinSxS",
+      "file_version": "5.82 (WinBuild.160101.0800)",
+      "sha256": "645e27c04538e8079b0db62cef14b6353dd83a1b09a68a7d6c1b69e83cfd65e3",
+      "name": "TaskDialog",
+      "rva": "0x1339C0"
+    },
+    {
+      "location": "WinSxS",
+      "file_version": "5.82 (WinBuild.160101.0800)",
+      "sha256": "17de1830bb674729486f229c8dd7041695696700bc4f8810c2b49be33bd9ecfc",
+      "name": "TaskDialog",
+      "rva": "0x133930"
+    }
+  ]
+}

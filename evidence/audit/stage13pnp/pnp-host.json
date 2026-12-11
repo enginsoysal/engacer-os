@@ -1,0 +1,9 @@
+{
+  "scope": "Production WDF PnP callbacks with test USB syscall and image access adapters",
+  "normal": 0,
+  "mutation_result": 5,
+  "normal_sha256": "241defc7cfa9273ef05930d00ad552a15f86c5ebcadc84ee2ecb573e949e6262",
+  "mutation_sha256": "aa653e66ad0b8a054c5bf4f8dbc2245e5afa1a14991be2e789690fd8cd4c851f",
+  "mutation": "Skip ReleaseHardware during stop and failure unwind",
+  "source_commit": "77f9421cf0d3d28313970461b0a205a77072bfb3"
+}

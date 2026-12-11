@@ -1,0 +1,38 @@
+{
+  "passed": false,
+  "stage": "M14.13",
+  "build_id": "391c56a9d6992db8cab8e9d0f0250aab",
+  "iso_sha256": "9aae2b48564cde2681eeb0990f17d20b7949bb9a3f3604c9d6deae6ae8b29737",
+  "starter_sha256": "e488db2492564b7a3fef52028a6da2e8d186215449413ff91a7c8e034628f5e5",
+  "checks": [
+    "Actual RFB mouse opens Screensaver settings, shows native preview and returns without operating the underlying Preview control"
+  ],
+  "observation_port_policy": {
+    "outbound_start": 49152,
+    "outbound_count": 16384,
+    "listener_outside_outbound_range": true,
+    "loopback_only": true
+  },
+  "visible_preview_wake_observations": [
+    {
+      "phase": "preview",
+      "black_fraction": 0.9929211934407552
+    },
+    {
+      "phase": "wake",
+      "body_restored": true,
+      "unchanged_settings_fraction": 0.9874692874692874
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"<project-root>\\tests\\m14\\vmware4.py\", line 230, in main\n    if not args.boot_only:report['original_window']=original_window_tasks(g,out,stage)\n  File \"<project-root>\\tests\\m14\\vmware4.py\", line 124, in original_window_tasks\n    frames=verify_original_window_frames(out,40,30)\n  File \"<project-root>\\tests\\m14\\vmware4.py\", line 69, in verify_original_window_frames\n    require_check(observations['after_close_match'] < 0.9, 'File manager remained visible after close')\n  File \"<project-root>\\tests\\m14\\vmware4.py\", line 25, in require_check\n    raise AssertionError(message)\nAssertionError: File manager remained visible after close\n",
+  "inventory_cleanup_observations": [
+    {
+      "count": 0,
+      "owned_test_still_listed": false,
+      "matches_before": true
+    }
+  ],
+  "before_inventory_sha256": [],
+  "after_inventory_sha256": [],
+  "existing_vm_inventory_unchanged": true
+}

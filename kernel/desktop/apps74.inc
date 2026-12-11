@@ -1,4 +1,6 @@
 /* Native application surfaces. Privileged file/package operations use the broker. */
+#include <engine/desktop/text146.h>
+
 enum { MANAGE74=10000,PACKAGE_PREV74,PACKAGE_NEXT74,PACKAGE_CANCEL74,PACKAGE_APPLY74,
        SETTINGS_BACK74,
        CLOCK_WORLD74=10020,CLOCK_TIMER74,CLOCK_STOPWATCH74,CLOCK_ALARM74,
@@ -61,15 +63,16 @@ static void calendar_path74(application *app){
 }
 static void calendar_load74(application *app){
     calendar_path74(app);unsigned bytes=0;const v6_entry *file=entry(app->path);
-    app->text[0]=0;app->length=app->cursor=app->dirty=0;app->existed=0;app->source_crc=0;
-    if(file){
-        if(file->kind!=1||file->size>=APP7_TEXT||v6_verify(m6_volume(),app->path)||
-           v6_read(m6_volume(),app->path,0,app->text,APP7_TEXT-1,&bytes)){
-            notice(app,"This day's note could not be read. It has not been changed.");return;
-        }
-        app->existed=1;app->source_crc=file->crc;app->text[bytes]=0;
-    }
-    send_app(app,APP7_LOAD,0,app->text,bytes);
+    app->existed=0;app->source_crc=0;
+    unsigned unreadable=file&&(file->kind!=1||file->size>=APP7_TEXT||
+        v6_verify(m6_volume(),app->path)||
+        v6_read(m6_volume(),app->path,0,app->text,APP7_TEXT-1,&bytes)||
+        bytes!=file->size||!text_valid146(app->text,bytes));
+    if(unreadable)bytes=0;
+    else if(file){app->existed=1;app->source_crc=file->crc;}
+    app->text[bytes]=0;
+    if(!send_app(app,APP7_LOAD,0,app->text,bytes)&&unreadable)
+        notice(app,"This day's note could not be read. It has not been changed.");
 }
 #include "formats74.inc"
 #include "disks74.inc"
@@ -112,7 +115,13 @@ static void init74(unsigned kind,application *app){
             "Archive Manager extracts Stored/Deflate ZIP files into a fresh Downloads folder. Image Viewer opens BMP pictures; Screenshot saves a native BMP in Pictures/Screenshots.\n\n"
             "Browser is a bounded HTML/text browser with checked HTTPS and Links. JavaScript, CSS layout, forms and embedded pictures are not supported.\n\n"
             "Media Player accepts 16-bit PCM WAV at 44.1/48 kHz, mono or stereo, using a supported analog HDA output. Other codecs and video are not implemented.\n\n"
-#ifdef ENGINE_M8
+#ifdef ENGINE_M14
+            "Windows Apps installs selected Windows x64 applications. To try the included original 7-Zip, "
+            "choose Install 7-Zip, confirm, then Open 7-Zip. Create and extract a test archive in Documents. "
+            "Supported installations keep private application files and settings. Remove app keeps personal documents. "
+            "Installer and GUI support depends on the application and version. Standalone Windows x86 and MS-DOS apps "
+            "are outside the supported profile. Licenses are available inside Windows Apps. "
+#elif defined(ENGINE_M8)
             "Windows Apps installs and runs the included original 7-Zip 26.06 x64 console program from MSI. "
             "Open Windows Apps, choose Install 7-Zip, confirm, then Open 7-Zip. Create and extract a test archive in Documents. "
             "Remove app keeps your documents. Licenses are available inside Windows Apps. "

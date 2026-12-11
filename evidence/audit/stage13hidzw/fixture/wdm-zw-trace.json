@@ -1,0 +1,12 @@
+{
+  "build_id": "9d1466c008dc1eba5abc5cc9a01f5958",
+  "iso_sha256": "bb7ce4055b424e528ccaae3c03c39fb6fdad50e9f0ab1b1491b60a269793ab7c",
+  "source_commit": "c631b5a64f908adcfd7b46b9ddc7b12567d76ea1",
+  "caller_sha256": "707ebecc6be3a6629c47d23063c9e11b2b97d8b369d6efd2e2bffdd881c973e7",
+  "fixture_sha256": "fb55c8662ddd0f66b44c5e4ec2317cfa88aab4bbd973751e8c978a3b0d220962",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=1005364320\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=16384 source-fnv32=230557620\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM Zw private registry query, size negotiation, write and closed-handle rejection"
+}

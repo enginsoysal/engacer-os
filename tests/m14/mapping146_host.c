@@ -30,18 +30,22 @@ static unsigned char sync_used142[SYNC_OBJECTS142];
 static sync_object142 sync_objects[SYNC_OBJECTS142];
 static sync_object142*sync_object_at142(unsigned i){return sync_objects+i;}
 static unsigned sync_name142(uint16_t*name){for(unsigned i=0;i<96;++i)if(!name[i]){memset(name+i,0,(96-i)*2);return 0;}return 206;}
-/* This fixture exercises anonymous mappings only. */
+/* Anonymous mappings and the early image-admission boundary. */
 typedef struct { uint64_t size; } file_object143;
 typedef struct { unsigned access,object,generation; } file8;
 static file8 files8[1];
 static file_object143 *file_objects143[1];
 static uint8_t io8[4096];
-static int file_handle143(uint64_t handle){(void)handle;abort();}
+static uint8_t native_header[4096];
+static int file_handle143(uint64_t handle){return handle==42?0:-1;}
 static unsigned file_io_lock143(file_object143 *file,unsigned generation,uint64_t offset,uint64_t bytes,unsigned write){
- (void)file;(void)generation;(void)offset;(void)bytes;(void)write;abort();
+ (void)file;(void)generation;(void)offset;(void)bytes;(void)write;return 0;
 }
 static unsigned file_source143(void *file,uint64_t offset,void *out,unsigned bytes){
- (void)file;(void)offset;(void)out;(void)bytes;abort();
+ (void)file;
+ if(offset||bytes!=sizeof(native_header))abort();
+ memcpy(out,native_header,bytes);
+ return 0;
 }
 static void account_memory1411(int pages,int committed){(void)pages;(void)committed;abort();}
 #include "../../kernel/windows8/mapping146.inc"
@@ -51,6 +55,26 @@ static int64_t create(wmap_create146*r,wmap_result146*out,unsigned open){return 
 static void clean(void){for(unsigned i=0;i<SPACES142;++i){active_space142=i;mapping_release146();}active_space142=0;}
 int main(void){
  strcpy(input8.user_root,"/Users/Owner");wmap_create146 r;wmap_result146 out;
+ native_header[0]='M';native_header[1]='Z';native_header[60]=64;
+ uint8_t *pe=native_header+64;
+ pe[0]='P';pe[1]='E';pe[4]=0x64;pe[5]=0x86;pe[6]=1;pe[20]=240;
+ uint8_t *optional=pe+24;
+ optional[0]=0x0b;optional[1]=0x02;optional[33]=16;
+ optional[57]=32;optional[61]=2;optional[68]=1;
+ uint8_t *section=optional+240;
+ section[9]=16;section[13]=16;section[39]=0x20;
+ file_object143 native_file={sizeof(native_header)};
+ file_objects143[0]=&native_file;
+ files8[0].access=1;
+ mapping_object146 rejected={0};
+ CHECK(w8_image_layout_read1411(native_header,sizeof(native_header),sizeof(native_header),&rejected.layout));
+ CHECK(rejected.layout.subsystem==1);
+ CHECK(mapping_fill_image1411(&rejected,42)==193&&!live&&!mapping_resident146);
+ optional[68]=3;fail_allocate=0;
+ CHECK(mapping_fill_image1411(&rejected,42)==8&&!live&&!mapping_resident146);
+ fail_allocate=-1;
+ file_objects143[0]=0;
+
  for(int fail=0;fail<5;++fail){request(&r,8193);fail_allocate=fail;CHECK(create(&r,&out,0)==-8&&!live&&!mapping_resident146&&!mapping_processes146[0]);}
  fail_allocate=-1;request(&r,8193);CHECK(!create(&r,&out,0)&&out.handle&&out.bytes==8193&&!out.existed&&live==5);uint64_t first=out.handle;mapping_object146*object=mapping_objects146[0];for(unsigned page=0;page<3;++page)for(unsigned i=0;i<4096;++i)CHECK(!((unsigned char*)(uintptr_t)object->pages[page])[i]);((unsigned char*)(uintptr_t)object->pages[0])[0]=0x51;
  request(&r,0);r.protection=2;CHECK(!create(&r,&out,0)&&out.existed&&out.bytes==8193&&live==5);uint64_t second=out.handle;CHECK(((unsigned char*)(uintptr_t)object->pages[0])[0]==0x51);

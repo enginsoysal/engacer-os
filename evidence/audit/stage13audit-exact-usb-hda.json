@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+  "source_commit": "86b0978f2395d3ddcf68569c97ac93da50e52d81",
+  "profiles": {
+    "bot": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "transport": "BOT",
+      "in_flight_transfer_disconnected": true,
+      "released_dma_pages": 7,
+      "replacement_probed": true,
+      "backing_unchanged": true,
+      "backing_sha256": "dade9bf8d64c66792728534d9b9c5ab8b6efe478ea7bce646b1aff610b007b67",
+      "replacement_backing_sha256": "ee1f962a6cd52680b3876e44cb06cd843623cc603c3c540ebe3dc23c81cd2426",
+      "replacement_file_sha256": "ed36c9f0080ba771f42510c736e59e23c7fe1515cfdbd65dce6dc27637b82ed9",
+      "destination_absent_before_import": true,
+      "disk_only_reboots_after_import": 1,
+      "previous_device_file_sha256": "c8dca2e81468d716e8546ba98e645c5a69f0a3b8765d3a12800186527c61b9a5",
+      "random_payload_bytes": 3072,
+      "source_disk_sha256": "2703a05ec35e098f83df4f4789a9b7ab64326c8e0cc22712cfad4af8cff7b9f8",
+      "host_observed_disconnect_ms": 78.0,
+      "independent_post_boot_file_and_serial_verified": true
+    },
+    "uas": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "transport": "UAS",
+      "in_flight_transfer_disconnected": true,
+      "released_dma_pages": 8,
+      "replacement_probed": true,
+      "backing_unchanged": true,
+      "backing_sha256": "97994d26662cb1ce01e9094945e3e3bfa598651c0be89682c7fc0e4f88f53586",
+      "replacement_backing_sha256": "db0a8b7aa55c56615389691b4fb0f1ecdd5fa12f850339f7dcc3a47a85dc386c",
+      "replacement_file_sha256": "0e8e664f18ac52cf0a89e0911611dfa25522ac6878913b7f3dcac2b90c1cae0d",
+      "destination_absent_before_import": true,
+      "disk_only_reboots_after_import": 1,
+      "previous_device_file_sha256": "f5372f1ccb0a07dccea154c219f186d3b527bca59f89695515f0bcb44aadbd01",
+      "random_payload_bytes": 3072,
+      "source_disk_sha256": "2703a05ec35e098f83df4f4789a9b7ab64326c8e0cc22712cfad4af8cff7b9f8",
+      "host_observed_disconnect_ms": 93.0,
+      "independent_post_boot_file_and_serial_verified": true
+    },
+    "hda": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "seed": 1096745261,
+      "seeded_pattern_observed": true,
+      "inverted_pattern_rejected": true,
+      "input_sha256": "f3c67c9ce982650448eb222009f4a755c632311a0575ec5946d7c34cb627e478",
+      "fixture_sha256": "8940e31e1baa0a68ef70bf4cf87478c415b99341ef263a7fc6c7a0a037ec7137",
+      "output_sha256": "0e10d93095276f9e47089fb0bd683a846b7187c0169bbe092adae9345499a40d",
+      "valid_stereo_frames": 28800,
+      "dma_bytes_after_process_exit": 0,
+      "verified_exact_pcm_prefix_frames": 28800
+    },
+    "no_hda": {
+      "passed": true,
+      "build_id": "967ad93b4fcf3472cac05896c52fe0f7",
+      "iso_sha256": "859264ce22cc95dc6d35c57e6b9784c261ac7f3b0f334ea1c53300adab826151",
+      "controller_present": false,
+      "device_error": 1117,
+      "playback_attempts": 2,
+      "fixture_sha256": "378decb5fec11a84081905c3e5a5b5f6235f0fa1c2e2fca297d68f9c4d21d8b2",
+      "dma_bytes_after_process_exit": 0
+    }
+  },
+  "observer_sources": {
+    "tests/m14/audio1413_native.py": "5837c024c4fca490b993bd1bcc3062269c92b1f01d747c6950fb0ba2c16826da",
+    "tests/m14/usb_transfer_detach1413_native.py": "cb70a363638c4014a6a4537231fe6bda498656e925ded3ed6c462a8209a81dc1"
+  }
+}

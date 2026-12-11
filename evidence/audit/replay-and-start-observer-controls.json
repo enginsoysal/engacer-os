@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "scope": "Real canonical replay source with controlled UI dependencies and extracted Start launch gate",
+  "cases": {
+    "old/bad_layout": "error",
+    "old/canonical": "executed",
+    "old/missing_anchors": "executed",
+    "current/bad_layout": "AssertionError",
+    "current/canonical": "executed",
+    "current/missing_anchors": "rejected",
+    "old/single": "accepted",
+    "old/duplicate": "accepted",
+    "old/no_new_window": "accepted",
+    "current/single": "accepted",
+    "current/duplicate": "rejected",
+    "current/no_new_window": "rejected"
+  }
+}

@@ -162,7 +162,8 @@ static NORETURN void finish(void) {
     for(uint64_t i=0;i<common_count;++i)page_free(common_pages[i]);
     page_stats s=pages_stats();unsigned live_objects=0;
     for(unsigned i=0;i<OBJECT_SLOTS;++i)live_objects+=objects[i].refs!=0;
-    if(s.current_pages!=base_pages||live_objects||faults!=10
+    unsigned pages_balanced=s.current_pages==base_pages;
+    if(!pages_balanced||live_objects||faults!=10
 #ifndef ENGINE_M3
        ||starts!=45||exits!=35
 #endif
@@ -175,7 +176,11 @@ static NORETURN void finish(void) {
     serial_text(" peak_owned_bytes=");serial_hex(s.peak_pages*4096);serial_text(" retained_owned_bytes=");serial_hex(s.current_pages*4096);
     serial_text(" switches=");serial_hex(switches);serial_text(" syscalls=");serial_hex(syscalls);serial_text(" failures=");serial_hex(failures);serial_text("\n");
     serial_text("M2_BOOT_RESERVED_BYTES=");serial_hex(boot_reserved_bytes);serial_text("\n");
-    serial_text("M2_PAGE_ACCOUNTING_BALANCED\n");
+    if(pages_balanced)serial_text("M2_PAGE_ACCOUNTING_BALANCED\n");
+    else{
+        serial_text("M2_PAGE_ACCOUNTING_MISMATCH expected=");serial_hex(base_pages);
+        serial_text(" actual=");serial_hex(s.current_pages);serial_text("\n");
+    }
     display_m2_result(failures,s.peak_pages*4096,s.current_pages*4096,starts,faults);
     serial_text(failures?"M2_ISOLATION_FAIL\n":"M2_ISOLATION_PASS\n");serial_text("M2_IDLE_HLT\n");
 #ifdef ENGINE_M4

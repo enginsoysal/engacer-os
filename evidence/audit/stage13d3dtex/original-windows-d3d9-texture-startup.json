@@ -1,0 +1,27 @@
+{
+  "build_id": "6c429a7bea07a5d13a0831728f4d3ee4",
+  "source_commit": "495371a558334e1dd4c68a9487e1ec91d2e37f0a",
+  "iso_sha256": "d1772161c9143afa323c8231af455066df58df4b4457094b20035190ede919cc",
+  "executable": "windows-d3d9-texture.exe",
+  "dataset_seed": null,
+  "archive_sha3_256": null,
+  "original_sha256": "e157510899ded8adbc753e3625a7cfb966676c515c2ffebcdeb2f56c8a1575a6",
+  "scope": "Windows and Engacer result comparison of a caller-supplied x64 executable",
+  "original_file_bytes": 5120,
+  "pe_mapped_bytes": 16384,
+  "windows_exit": 0,
+  "windows_output": "M14_D3D9_PIXELS_PASS\n",
+  "observed_original": true,
+  "native_state": 2,
+  "native_exit": 0,
+  "native_message": "",
+  "native_output": "Mapped original image: windows-d3d9-texture.exe bytes=16384 source-fnv32=3158526623\nRunning the original Windows executable in a protected process.\n\nM14_D3D9_PIXELS_PASS\n",
+  "trace": [
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "passed": true,
+  "matched_startup_result": true
+}

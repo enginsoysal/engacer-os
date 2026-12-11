@@ -4,6 +4,8 @@
 
 ## Reproduce
 
+Use a disposable checkout of source commit `98516b4434a16dd0c914903b6b80cf8817e0783f` for the historical qualification below. On current source, `python tests/m6/volume.py` writes its independent host audit to `build/m6/volume/volume-results.json`.
+
 Build with `python tools/build/m6.py`, plus `--revision u1` and `--revision minimal --profile distros/engineos-minimal.json` for the two separate variants. Do not change sources while building or qualifying artifacts.
 
 Run the actual native suites under `tests/m6/`: `layout.py`, `volume.py`, `guided.py` for all four BIOS/UEFI ISO/USB combinations, `maintenance.py`, `failures.py`, `resources.py`, `mouse.py` with USB and `--device ps2`, `terminal.py`, `distribution.py`, and `vmware.py` with EFI and BIOS. Run `python tests/check_repository.py --milestone M6`, then `python tests/m6/verify.py --source-commit 98516b4434a16dd0c914903b6b80cf8817e0783f`.

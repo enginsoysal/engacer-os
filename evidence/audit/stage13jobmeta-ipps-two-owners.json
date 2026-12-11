@@ -1,0 +1,189 @@
+{
+  "passed": true,
+  "build_id": "c39f2b193cbf431615d99e9e2ae13ece",
+  "iso_sha256": "6db93be2ef2680c1a4935fac8f2401bcb55b42615656303b5fd110672ef3b534",
+  "runs": [
+    {
+      "app_id": "{23170F69-40C1-2702-2606-000001000000}",
+      "printer_job_ids": [
+        1,
+        2
+      ],
+      "spool_and_transfer_reclaimed": true,
+      "guest_page_delta": 4,
+      "windows_transition_pages": 4
+    },
+    {
+      "app_id": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "printer_job_ids": [
+        3,
+        4
+      ],
+      "spool_and_transfer_reclaimed": true,
+      "guest_page_delta": 0,
+      "windows_transition_pages": 0
+    },
+    {
+      "app_id": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "printer_job_ids": [
+        5,
+        6
+      ],
+      "spool_and_transfer_reclaimed": true,
+      "guest_page_delta": 0,
+      "windows_transition_pages": 0
+    },
+    {
+      "app_id": "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "printer_job_ids": [
+        7,
+        8
+      ],
+      "spool_and_transfer_reclaimed": true,
+      "guest_page_delta": 4,
+      "windows_transition_pages": 4
+    }
+  ],
+  "printer_jobs": [
+    {
+      "request_id": 2,
+      "tls": "TLSv1.2",
+      "bytes": 627,
+      "sha256": "f444995168261efeebf55c74c9034ef3cd8e28629c76a1b6c1e1e958ee89cfd6",
+      "job_name": "M14.13 print probe"
+    },
+    {
+      "request_id": 5,
+      "tls": "TLSv1.2",
+      "bytes": 627,
+      "sha256": "f444995168261efeebf55c74c9034ef3cd8e28629c76a1b6c1e1e958ee89cfd6",
+      "job_name": "Second M14.13 print probe"
+    },
+    {
+      "request_id": 8,
+      "tls": "TLSv1.2",
+      "bytes": 627,
+      "sha256": "38480b57a3d5cebb329bd2a79305dfd1f323c85a10a735fd4d28d35dae0d1c58",
+      "job_name": "M14.13 print probe"
+    },
+    {
+      "request_id": 11,
+      "tls": "TLSv1.2",
+      "bytes": 627,
+      "sha256": "38480b57a3d5cebb329bd2a79305dfd1f323c85a10a735fd4d28d35dae0d1c58",
+      "job_name": "Second M14.13 print probe"
+    },
+    {
+      "request_id": 14,
+      "tls": "TLSv1.2",
+      "bytes": 627,
+      "sha256": "38480b57a3d5cebb329bd2a79305dfd1f323c85a10a735fd4d28d35dae0d1c58",
+      "job_name": "M14.13 print probe"
+    },
+    {
+      "request_id": 17,
+      "tls": "TLSv1.2",
+      "bytes": 627,
+      "sha256": "38480b57a3d5cebb329bd2a79305dfd1f323c85a10a735fd4d28d35dae0d1c58",
+      "job_name": "Second M14.13 print probe"
+    },
+    {
+      "request_id": 2,
+      "tls": "TLSv1.2",
+      "bytes": 627,
+      "sha256": "38480b57a3d5cebb329bd2a79305dfd1f323c85a10a735fd4d28d35dae0d1c58",
+      "job_name": "M14.13 print probe"
+    },
+    {
+      "request_id": 5,
+      "tls": "TLSv1.2",
+      "bytes": 627,
+      "sha256": "38480b57a3d5cebb329bd2a79305dfd1f323c85a10a735fd4d28d35dae0d1c58",
+      "job_name": "Second M14.13 print probe"
+    }
+  ],
+  "job_control": [
+    {
+      "operation": 9,
+      "printer_job_id": 1
+    },
+    {
+      "operation": 8,
+      "printer_job_id": 1
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 2
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 3
+    },
+    {
+      "operation": 8,
+      "printer_job_id": 3
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 4
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 5
+    },
+    {
+      "operation": 8,
+      "printer_job_id": 5
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 6
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 7
+    },
+    {
+      "operation": 8,
+      "printer_job_id": 7
+    },
+    {
+      "operation": 9,
+      "printer_job_id": 8
+    }
+  ],
+  "network_captures": [
+    {
+      "name": "print-spool-network.pcap",
+      "sha256": "de8cf490e18c64aa9af7fc3c9acb37aa5557698b52e58b79d70d56fb74169b7c",
+      "ethernet_frames": 417,
+      "outgoing_tcp_payload_frames": 96,
+      "incoming_tcp_payload_frames": 52
+    },
+    {
+      "name": "print-reboot-network.pcap",
+      "sha256": "a88771157de7be6674dccb4628bd192109f3bb64fd4fad5e9d6eb97620ec1fc3",
+      "ethernet_frames": 144,
+      "outgoing_tcp_payload_frames": 32,
+      "incoming_tcp_payload_frames": 15
+    }
+  ],
+  "expected_pdf_sha256": [
+    "f444995168261efeebf55c74c9034ef3cd8e28629c76a1b6c1e1e958ee89cfd6",
+    "38480b57a3d5cebb329bd2a79305dfd1f323c85a10a735fd4d28d35dae0d1c58"
+  ],
+  "app_b_printed_after_app_a_removal_and_reboot": true,
+  "untrusted_certificate_rejection": {
+    "certificate_sha256": "9283b407e4a5fc3d1c29135fc7329642d8b2021e8c4d3525f27a604fe021b53f",
+    "application_exit": 102,
+    "accepted_jobs": 0,
+    "spool_and_transfer_reclaimed": true,
+    "network_capture": {
+      "name": "print-untrusted-network.pcap",
+      "sha256": "3f0f466d967ab0d2335d45f3a26da9f94a75988302b235ff5530ce8ce4b50983",
+      "ethernet_frames": 16,
+      "outgoing_tcp_payload_frames": 1,
+      "incoming_tcp_payload_frames": 1
+    }
+  }
+}

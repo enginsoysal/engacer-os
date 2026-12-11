@@ -11,6 +11,8 @@ def input_state(path):
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Run milestone evidence verification without Python optimization to keep its checks active')
     out=ROOT/'evidence/M13/11';out.mkdir(parents=True,exist_ok=True);assert not (out/'publication-results.json').exists()
     work=ROOT/'build/m13/stage11';meta=read(ROOT/'dist/m13stage11-build-manifest.json');starter=read(ROOT/'dist/m13stage11-starter-manifest.json');iso=meta['artifacts']['EngacerOS-M13STAGE11.iso']['sha256']
     names=('ordinary','compact','1024','150','4k');profiles={n:read(work/n/'results.json') for n in names};personal={n:read(work/('personalization-'+n)/'results.json') for n in names}

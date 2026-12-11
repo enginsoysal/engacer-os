@@ -1,0 +1,99 @@
+{
+  "passed": true,
+  "build_id": "f7a68df7509a8af6636860f5b36cfca2",
+  "iso_sha256": "937afda9f733b5121f7e7ccaaa13b2a68581f57937725fd5e17d4a11198fabaf",
+  "source_commit": "08a2650264b9b10acddc607d17740ebc82b6eba8",
+  "trace": [
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_FAULT vector=0x0000000000000006",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000008",
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_FAULT vector=0x000000000000000e",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_FAULT vector=0x000000000000000e",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+    "M7_APP_RING3_CREATED kind=0x0000000000000004",
+    "M7_APP_CONTAINED kind=0x0000000000000004 status=0x0000000000000002",
+    "M7_APP_ISOLATION_PASS"
+  ],
+  "observed": [
+    [
+      "fault",
+      6
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "contained",
+      8
+    ],
+    [
+      "fault",
+      14
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "fault",
+      14
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "diagnostic",
+      "M7_APP_ISOLATION_PASS"
+    ]
+  ],
+  "expected": [
+    [
+      "fault",
+      6
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "contained",
+      8
+    ],
+    [
+      "fault",
+      14
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "fault",
+      14
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "contained",
+      2
+    ],
+    [
+      "diagnostic",
+      "M7_APP_ISOLATION_PASS"
+    ]
+  ],
+  "mutation": null
+}

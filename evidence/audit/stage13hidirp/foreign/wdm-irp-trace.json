@@ -1,0 +1,12 @@
+{
+  "build_id": "c573cf0fc14842d0fa625a7f1fbbe785",
+  "iso_sha256": "8a85611e143b58edc6dfcd217ab32a69a1efb976e5da246e5a9fb4c2216a27ee",
+  "source_commit": "2fff32b7bad04c079bb903533b5452da9b87dae4",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "f7f58b418aa3d7ca2ef727e7aa46c369710ded91d9c6d03cd706e720ea93a071",
+  "output": "Invalid private driver pool address. OUTPUT Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=844199567\n\nEngacer OS: Invalid private driver pool address.\n",
+  "status": null,
+  "runtime_diagnostic": "Engacer OS: Invalid private driver pool address.",
+  "process_fault": null,
+  "scope": "WDM allocated IRP stack and lifetime, foreign"
+}

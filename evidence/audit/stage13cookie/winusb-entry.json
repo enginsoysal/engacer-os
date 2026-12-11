@@ -1,0 +1,11 @@
+{
+  "build_id": "c4e6fc3f0c74b222a689d41c3592df41",
+  "iso_sha256": "8e513883d5fde0ac82a0ca581fd6753c851703ac85c3fadbcb8a986511c06e3c",
+  "source_commit": "700d29f67bff0b4cc0a2b833e6b60e3b14379395",
+  "caller_sha256": "87cdaa80a4241e1af48f2253050c01fa159c53fc6ae063b7d18f8afa85285543",
+  "original_sha256": "3893c030728f73b429dcdafb791563623fdcf87678232a8dc373420dd6c6aef7",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=3128316623\nRunning the Windows executable in a protected process.\n\nMapped PE image: winusb.sys bytes=143360 source-fnv32=2122044986\nWINUSB_ENTRY_STATUS=c000000d\n",
+  "status": "0xc000000d",
+  "process_fault": null,
+  "scope": "Original x64 WinUSB loader and initialization diagnosis with an owned QEMU USB session"
+}

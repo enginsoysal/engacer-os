@@ -1,0 +1,15 @@
+{
+  "source_commit": "08a2650264b9b10acddc607d17740ebc82b6eba8",
+  "build_id": "f7a68df7509a8af6636860f5b36cfca2",
+  "manifest_sha256": "61d6b5871a0d34e7683e96678de85d62a51d9b611d3378560eda9b442c5cefb3",
+  "observer": "tests\\m12\\verify_components.py",
+  "optimization": 2,
+  "authenticated_inputs": 929,
+  "old_accepted_forged_hash": true,
+  "current_refusals": {
+    "forged_manifest": "('Git source differs', 'user/windows8/loader141.inc')",
+    "empty_manifest": "The build manifest has no source inputs",
+    "missing_blob": "('Git source is not a blob', 'nonexistent-source-audit')",
+    "altered_worktree_digest": "('Working source differs', 'user/windows8/loader141.inc')"
+  }
+}

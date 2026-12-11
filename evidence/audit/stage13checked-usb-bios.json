@@ -1,0 +1,100 @@
+{
+  "round": 72,
+  "source_commit": "73d12d94",
+  "runs": {
+    "xHCI_USB": {
+      "passed": true,
+      "baseline": false,
+      "stage": "M14.13",
+      "build_id": "b543cdc94b22670f7f633883f7086e69",
+      "iso_sha256": "089ebbac0dd430e67048f45c4f818cabb92bd7140c17f29e03ca8dbd1de8def5",
+      "physical": [
+        1280,
+        800
+      ],
+      "configured_guest_mib": 128,
+      "owned_fixture": "92f4d373b4e4493892ae4d3f192bc020",
+      "checks": [
+        "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+        "Two independent installer-media-free startups use ordinary firmware discovery"
+      ],
+      "media": "usb",
+      "usb_sha256": "97ac259411d8057a8e4fa9d38a591bde76e1ace567457b28215c63da49323951",
+      "raw_installer_attached_over_xhci": true,
+      "scale_units": 2,
+      "resources": {
+        "managed_stats": [
+          1054,
+          1054,
+          17638,
+          5
+        ],
+        "framebuffer_bytes": 4096000,
+        "retained_task_delta_pages": 0
+      },
+      "idle_observations": [
+        {
+          "before": 27,
+          "after": 27,
+          "halted": 2
+        },
+        {
+          "before": 27,
+          "after": 27,
+          "halted": 2
+        },
+        {
+          "before": 27,
+          "after": 27,
+          "halted": 2
+        }
+      ]
+    },
+    "SeaBIOS_ISO": {
+      "passed": true,
+      "baseline": false,
+      "stage": "M14.13",
+      "build_id": "b543cdc94b22670f7f633883f7086e69",
+      "iso_sha256": "089ebbac0dd430e67048f45c4f818cabb92bd7140c17f29e03ca8dbd1de8def5",
+      "physical": [
+        1280,
+        800
+      ],
+      "configured_guest_mib": 128,
+      "owned_fixture": "d44395db3c81450a839df16c2465f32b",
+      "checks": [
+        "Actual reference-size installation, restart with installer media retained, ordinary keyboard Settings launch, native physical captures and stable idle halt pass",
+        "Two independent installer-media-free startups use ordinary firmware discovery"
+      ],
+      "firmware": "bios",
+      "scale_units": 2,
+      "resources": {
+        "managed_stats": [
+          815,
+          815,
+          31488,
+          5
+        ],
+        "framebuffer_bytes": 3145728,
+        "retained_task_delta_pages": 0
+      },
+      "idle_observations": [
+        {
+          "before": 29,
+          "after": 29,
+          "halted": 2
+        },
+        {
+          "before": 29,
+          "after": 29,
+          "halted": 2
+        },
+        {
+          "before": 29,
+          "after": 29,
+          "halted": 2
+        }
+      ]
+    }
+  }
+}

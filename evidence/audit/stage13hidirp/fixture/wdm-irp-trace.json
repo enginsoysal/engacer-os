@@ -1,0 +1,12 @@
+{
+  "build_id": "c573cf0fc14842d0fa625a7f1fbbe785",
+  "iso_sha256": "8a85611e143b58edc6dfcd217ab32a69a1efb976e5da246e5a9fb4c2216a27ee",
+  "source_commit": "2fff32b7bad04c079bb903533b5452da9b87dae4",
+  "caller_sha256": "131f7b58c89434277f5956931d2e4a2851e6bbfadcede4c7e48d1bc212aeef7f",
+  "fixture_sha256": "251cb6014754fb9ee2c1c07377c3f234a47bbfc8e2cfaf4325355307c29bba13",
+  "output": "Mapped PE image: 7zFM.exe bytes=20480 source-fnv32=2430064746\nRunning the Windows executable in a protected process.\n\nMapped PE image: fixture.sys bytes=12288 source-fnv32=2148473693\nWDM_DEVICE_TEST_STATU=00000000\n",
+  "status": "0x00000000",
+  "runtime_diagnostic": null,
+  "process_fault": null,
+  "scope": "WDM allocated IRP stack and lifetime, fixture"
+}

@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "build_id": "08fc8ee5473013c3d7c331434f5fc10f",
+  "iso_sha256": "da4c8f52d2da2598686bbd78387b6e686389b5e205cdf6307626369ca34e909b",
+  "fixture_sha256": "468d4b212c0567dba0c04435140b8fa07ed93a9adbacb407921d6d10fb91845a",
+  "scope": "Winspool staging, quota, abort, stale handle and teardown",
+  "rejected_cleartext_queue": true,
+  "rejected_non_pdf": true,
+  "print_submitted": false,
+  "retained_pages": 0
+}

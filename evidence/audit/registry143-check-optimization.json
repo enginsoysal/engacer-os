@@ -1,0 +1,11 @@
+{
+  "test": "tests/m14/registry143_native.py",
+  "fixed_commit": "4c2912b0",
+  "control": "The original restart success marker is absent from the returned output",
+  "observations": [
+    {"python_optimization": 0, "original_gate": "rejected", "fixed_gate": "rejected"},
+    {"python_optimization": 1, "original_gate": "accepted", "fixed_gate": "rejected"},
+    {"python_optimization": 2, "original_gate": "accepted", "fixed_gate": "rejected"}
+  ],
+  "scope": "Actual extracted pre-fix restart assertion and replacement function compiled with each optimization level. No native M14.3 boot in this round."
+}
