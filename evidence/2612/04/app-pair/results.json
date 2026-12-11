@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "build_id": "cadf857d43963abd0882ab18944a2266",
+  "fixture": "82e020cad770433db423adf6fd4888d4",
+  "clone": {
+    "source_sha256": "817cce1a5eb4bcdab20ed2dc2bec66bbf596666c35c74adfc6fbdfbc05b0d5f4",
+    "clone_sha256": "817cce1a5eb4bcdab20ed2dc2bec66bbf596666c35c74adfc6fbdfbc05b0d5f4",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 25165824
+  }
+}
