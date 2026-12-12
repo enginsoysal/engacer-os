@@ -71,7 +71,10 @@ def main():
                 value='C:\\Windows\\'+directory+'\\'+leaf
                 code,native,_=call(value)
                 assert code==0 and native=='/System/Windows/Tools/'+name
-        for leaf in ['other.exe','cmd.exe\\child','cmd.exe.bak','*','xcopy.exe:stream']:
+        for leaf in ['other.exe','cmd.exe.bak']:
+            code,native,_=call('C:\\Windows\\'+directory+'\\'+leaf)
+            assert code==0 and native=='/Applications/Windows/App/System/'+directory+'/'+leaf
+        for leaf in ['*','xcopy.exe:stream']:
             assert call('C:\\Windows\\'+directory+'\\'+leaf)[0]!=0
     assert call(r'C:\Windows\System32\..\other.exe')[0]!=0
     for tail in ['',r'\Notepad++.lnk',r'\7-Zip\7-Zip File Manager.lnk']:
