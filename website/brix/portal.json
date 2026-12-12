@@ -20,29 +20,33 @@
         [
           "docs/handbook/website-m130.md",
           "Find your way around this documentation portal"
+        ],
+        [
+          "docs/milestones/2612-december.md",
+          "Follow the December x64 milestones"
         ]
       ]
     },
     {
       "id": "install",
       "title": "Install",
-      "description": "Download, prepare VMware, install and start your persistent desktop.",
+      "description": "Verify the current ISO, install in QEMU and start the installed desktop.",
       "items": [
         [
           "@releases",
-          "Download the tested ISO or prepared VMware package"
+          "Download the current tested ISO and checksum"
         ],
         [
           "docs/handbook/install-m1411.md",
-          "Install and restart in QEMU or VMware"
+          "Use the historical M14.11 installation walkthrough"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
         ],
         [
-          "docs/milestones/m14-12.md",
-          "Check tested configurations and known limits"
+          "docs/milestones/2612-06.md",
+          "Check the daily release scope and acceptance evidence"
         ]
       ]
     },

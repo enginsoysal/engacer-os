@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "build_id": "fd7fd71b8a2335ce49db59f38cd04ac2",
+  "source_commit": "dafd7afa90c96a12709857af2a667a448d095aad",
+  "iso_sha256": "2838d6c874c1e7c09084a511b8e492d3cac04e17adf9eaa9c0923dde6866f430",
+  "fixture": "31c22fdb19b4467f8c0900d49e117057",
+  "observations": [
+    {
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "verify-dll",
+      "output": "Mapped PE image: verify-dll.exe bytes=12288 source-fnv32=2395384872\nRunning the Windows executable in a protected process.\n\nMapped PE image: revision-dll.dll bytes=20480 source-fnv32=2127941578\nM261205_DLL_PATH_CACHE_EXPORT_VERIFIED\n"
+    },
+    {
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "verify-dll",
+      "output": "Mapped PE image: verify-dll.exe bytes=12288 source-fnv32=64762664\nRunning the Windows executable in a protected process.\n\nMapped PE image: revision-dll.dll bytes=20480 source-fnv32=2163484041\nM261205_DLL_PATH_CACHE_EXPORT_VERIFIED\n"
+    },
+    {
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "wrong-dll",
+      "output": "M142_ROOT_EXIT pid=0x000000000000000a code=0x0000000000000042"
+    },
+    {
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "verify-dll",
+      "output": "Mapped PE image: verify-dll.exe bytes=12288 source-fnv32=64762664\nRunning the Windows executable in a protected process.\n\nMapped PE image: revision-dll.dll bytes=20480 source-fnv32=2163484041\nM261205_DLL_PATH_CACHE_EXPORT_VERIFIED\n"
+    },
+    {
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "missing-dll",
+      "output": "Mapped PE image: missing-dll.exe bytes=12288 source-fnv32=2664400675\nRunning the Windows executable in a protected process.\n\nM261205_MISSING_126\n"
+    }
+  ],
+  "dlls": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}": {
+      "expected_export": 1463745086,
+      "sha256": "d435278e9f7180e7f464d953e46af25e35e1983637120351f002cd5ec30c6239"
+    },
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}": {
+      "expected_export": 3611228734,
+      "sha256": "cfff8d67a088b64530f07408ff2adfc4b9b33d3f81eade98cfefd12ecfb184db"
+    }
+  }
+}

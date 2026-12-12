@@ -1,6 +1,8 @@
 # Current status
 
-**Current native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The standard ISO passed installation and two disk-only starts in QEMU and VMware. The qualified Windows x64 scope includes standalone EXE setup and recovery, private storage, and migration and repair under an explicit app owner. [Native acceptance](../../evidence/M14/12/development/qemu-private-x86-candidate-x64-lifecycle.json) and [Windows app guide](../handbook/windows-dependencies-m1412.md).
+**Latest daily x64 release [2612.06](https://github.com/enginsoysal/engacer-os/releases/tag/2612.06).** Two apps wrote different DWORDs under the same HKCU key and value names and read them after a cold boot in QEMU. The [acceptance report](../../evidence/2612/06/release-acceptance.json) identifies the exact ISO. See the [December plan](../milestones/2612-december.md).
+
+**Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The standard ISO passed installation and two disk-only starts in QEMU and VMware. The qualified Windows x64 scope includes standalone EXE setup and recovery, private storage, and migration and repair under an explicit app owner. [Native acceptance](../../evidence/M14/12/development/qemu-private-x86-candidate-x64-lifecycle.json) and [Windows app guide](../handbook/windows-dependencies-m1412.md).
 
 The [M14.12 milestone](../milestones/m14-12.md) tracks the full scope and evidence. Public website readback is tracked separately.
 
@@ -10,7 +12,7 @@ The [M14.12 milestone](../milestones/m14-12.md) tracks the full scope and eviden
 
 Build fdb650a0e4cff632bd4945cc1b024567, compiled source bd12730bf19eee5a4ab496d798a7c0435728fed0, 825 exact inputs. [Acceptance](../../evidence/M14/8/acceptance-results.json), [resources](../../evidence/M14/8/resources.json), [stage](../milestones/m14-8.md), [install](../handbook/install-m148.md).
 
-Arbitrary EXE/MSI installers, the PDF reader, Notepad++ editor, full graphical archive tasks and Firefox execution remain unqualified. The fixtures are not the full product scope. M14.9 contract and reference work is complete. M14.11 native qualification and GitHub delivery are complete. Website readback is tracked separately. M14.13–M14.16 remain planned.
+Arbitrary EXE/MSI installers, the PDF reader, Notepad++ editor, full graphical archive tasks and Firefox execution remain unqualified. The fixtures are not the full product scope. M14.9 contract and reference work is complete. M14.11 native qualification and GitHub delivery are complete. Website readback is tracked separately. M14.13 device and driver work is in development. M14.14 through M14.16 remain planned.
 
 All twenty GitHub release assets were independently downloaded and verified, including ZIP CRC and the embedded ISO. Native homepage Save remains blocked by the reproduced BrixCanvas website-read error; articles synchronize from GitHub. Complete public content checks are recorded separately; a stale homepage is not counted as successful publication. See [combined platform findings](../maintenance/brixcanvas-feedback-m14.txt).
 

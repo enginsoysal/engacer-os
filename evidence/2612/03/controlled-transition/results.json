@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "milestone": "2612.03",
+  "build_id": "90884e2e0ab8f88223c299c4432e5203",
+  "source_commit": "10d0a5ece76aceade235c046e3d1676b49292665",
+  "iso_sha256": "27f626fec899acacc6a41d41baf0e263581b288e2c9b2a67605a21da16a2cf28",
+  "scope": "Controlled allocator transition with native stale and current handle verification.",
+  "checks": [
+    "Exact candidate ISO performs a real native installation.",
+    "Ordinary Windows Apps flow installs App A from its shipped catalog."
+  ],
+  "owned_fixture": "09ef4e4bba7447aaa788025ecdecda8f",
+  "probe_sha256": "7686f6085dd54dd966c010e7f7d07dfc2300573e6f14fe1d5fcdb4751115aed3",
+  "fresh_probe_sha256": "49cbb2f15fc2d8a9811daf0e6fcce76cfa93a62e5d2bd086b0f459a2680f0298",
+  "old_helper_output": "Mapped PE image: generation-probe.exe bytes=12288 source-fnv32=255662249\nRunning the Windows executable in a protected process.\n\nMapped PE image: generation-probe.exe bytes=12288 source-fnv32=255662249\nRunning the Windows executable in a protected process.\n\nM2612_03_BASELINE_HANDLES_VERIFIED\nM2612_03_OLD_HANDLES_REJECTED\n",
+  "fresh_helper_output": "Mapped PE image: generation-fresh.exe bytes=12288 source-fnv32=1038085152\nRunning the Windows executable in a protected process.\n\nMapped PE image: generation-fresh.exe bytes=12288 source-fnv32=1038085152\nRunning the Windows executable in a protected process.\n\nM2612_03_BASELINE_HANDLES_VERIFIED\nM2612_03_UNCHANGED_HANDLES_VERIFIED\n",
+  "durable_generations": [
+    1,
+    2
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "milestone": "2612.03",
+  "status": "passed",
+  "base_source_commit": "cb5030c21d025aa15df867030b4073548620e331",
+  "test_only_source_commit": "10d0a5ece76aceade235c046e3d1676b49292665",
+  "build_id": "90884e2e0ab8f88223c299c4432e5203",
+  "iso_sha256": "27f626fec899acacc6a41d41baf0e263581b288e2c9b2a67605a21da16a2cf28",
+  "durable_generations": [
+    1,
+    2
+  ],
+  "old_file_win32_error": 5,
+  "old_registry_win32_error": 5,
+  "fresh_file_and_registry_reads": true,
+  "sha256": {
+    "evidence/2612/03/controlled-transition/results.json": "87a6355c9899f5adcc5445c72f62cc16076b7337d4996a4873cd5d2e5188da40",
+    "evidence/2612/03/controlled-transition/lifecycle.log": "b715059bfbfe801838f0feca1c8480f56126253f9228b958076cc009648a15ee",
+    "evidence/2612/03/controlled-transition/install.log": "98ad70d825c7092e650528182ceb0e0e676b6550c4bf5a753cd1f1bc3bc27d36",
+    "evidence/2612/03/ordinary-reinstall/results.json": "018ed6da462c0aa422db15d62181b40ecb4942ab7a6a6f93db5941c56392def1",
+    "evidence/2612/03/unchanged-control/results.json": "ab99ee84df4fe9d5e0241ec464bc8035b42f7e6618f238134621e43627398558",
+    "tests/m14/generation1410_host.py": "ed7f69b7ed3a52c2e84f2e086d6634e39d93a7a1e90fdc803812bc30219f8543",
+    "tests/m14/generation1410_native.py": "bddc400bec0e44dc3a5c387b5c86ac782a8c44514bbc5b09bd161eb032d236b5",
+    "tests/m14/generation1410_native_qemu.py": "83aad929cf2a4a633c3e76139ca8ab013bab3ac84bd1e8e28b96b33be634db6b",
+    "tests/m14/generation1410_probe.c": "783eae5841c5d71b1084907db516caabf0e81be1cef6d73006fbb8708cd562cd",
+    "tests/m14/generation1410_probe_build.py": "98cea590d6791b65cff60927b82c934d20eaae3e30b3cce083c17a55b4784eac",
+    "tests/m14/generation1410_survivor.py": "2a8b3837057a081910d34aa48be37d6e0751f7f7b9c527dafaecd59c39dfea9b"
+  },
+  "log_format": "Published logs use LF with trailing whitespace removed."
+}

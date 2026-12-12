@@ -1,0 +1,86 @@
+{
+  "milestone": "2612.04",
+  "passed": true,
+  "build_id": "0ac38168ed34520e52de0a90713a6689",
+  "source_commit": "77dfbee99529c5b36679c40920715d568f68bcff",
+  "iso_sha256": "8d10b759e5606f2906336aeae221067ebc23c38b916f7e964e73cfd22801b3c6",
+  "checks": {
+    "release-ordinary-reinstall": {
+      "passed": true,
+      "milestone": "2612.04",
+      "build_id": "0ac38168ed34520e52de0a90713a6689",
+      "source_commit": "77dfbee99529c5b36679c40920715d568f68bcff",
+      "iso_sha256": "8d10b759e5606f2906336aeae221067ebc23c38b916f7e964e73cfd22801b3c6",
+      "scope": "Ordinary catalog removal and same-path reinstall with durable generation readback and native 7-Zip execution.",
+      "checks": [
+        "Exact candidate ISO performs a real native installation.",
+        "Ordinary Windows Apps flow installs App A from its shipped catalog."
+      ],
+      "owned_fixture": "634693caeea5485293a11634527701f6",
+      "durable_generations": [
+        1,
+        1,
+        2
+      ]
+    },
+    "release-app-pair": {
+      "passed": true,
+      "build_id": "0ac38168ed34520e52de0a90713a6689",
+      "fixture": "96dfc8f1c63d457dbf7f9f035c75e150",
+      "clone": {
+        "source_sha256": "07e0cc6d4e254004d091f2e1e0492ac93c0bf20dad97e61074291ab41a979f14",
+        "clone_sha256": "07e0cc6d4e254004d091f2e1e0492ac93c0bf20dad97e61074291ab41a979f14",
+        "logical_bytes": 2147483648,
+        "allocated_bytes": 25165824
+      }
+    },
+    "release-helper-isolation": {
+      "passed": true,
+      "build_id": "0ac38168ed34520e52de0a90713a6689",
+      "fixture": "aa0ce2541df646678496faf7e9ae8780",
+      "clone": {
+        "source_sha256": "85e814c5aa64ce5e59a8e6e5f5ae0a3746e037928f2c16b2c52c433837f4f5d0",
+        "clone_sha256": "85e814c5aa64ce5e59a8e6e5f5ae0a3746e037928f2c16b2c52c433837f4f5d0",
+        "logical_bytes": 2147483648,
+        "allocated_bytes": 69206016
+      },
+      "probe_sha256": {
+        "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}": "e4ca93cd7094eed7b2a317a1d9d7dac4ff4ba733d62deab110ffaedbe202fc42",
+        "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}": "ce0bace06e23ab2c635ddb2b399ce1d3a9ec7034da876ae7e8bc4b8726a02f21"
+      },
+      "runs": [
+        {
+          "root": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+          "output": "Mapped PE image: helper261204.exe bytes=16384 source-fnv32=3575546236\nRunning the Windows executable in a protected process.\n\nMapped PE image: helper261204.exe bytes=16384 source-fnv32=3575546236\nRunning the Windows executable in a protected process.\n\nM2612_03_BASELINE_HANDLES_VERIFIED\nM2612_04_HELPER_ACCESS_VERIFIED\n",
+          "child_exits": [
+            "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000"
+          ]
+        },
+        {
+          "root": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+          "output": "Mapped PE image: helper261204.exe bytes=16384 source-fnv32=286055789\nRunning the Windows executable in a protected process.\n\nMapped PE image: helper261204.exe bytes=16384 source-fnv32=286055789\nRunning the Windows executable in a protected process.\n\nM2612_03_BASELINE_HANDLES_VERIFIED\nM2612_04_HELPER_ACCESS_VERIFIED\n",
+          "child_exits": [
+            "M142_CHILD_EXIT pid=0x000000000000000b code=0x0000000000000000"
+          ]
+        }
+      ]
+    },
+    "release-wrong-generation-control": {
+      "passed": true,
+      "build_id": "0ac38168ed34520e52de0a90713a6689",
+      "fixture": "91887939c1a044c5b42ac8608b353cac",
+      "clone": {
+        "source_sha256": "85e814c5aa64ce5e59a8e6e5f5ae0a3746e037928f2c16b2c52c433837f4f5d0",
+        "clone_sha256": "85e814c5aa64ce5e59a8e6e5f5ae0a3746e037928f2c16b2c52c433837f4f5d0",
+        "logical_bytes": 2147483648,
+        "allocated_bytes": 69206016
+      },
+      "probe_sha256": {
+        "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}": "8558c837fd03a5e0ced24b1a072ed11734036e72a8b9d59f6e2c9f5b4ae0407c",
+        "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}": "ce0bace06e23ab2c635ddb2b399ce1d3a9ec7034da876ae7e8bc4b8726a02f21"
+      },
+      "runs": [],
+      "expected_root_exit_code": 85
+    }
+  }
+}

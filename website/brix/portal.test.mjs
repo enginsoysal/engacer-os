@@ -14,7 +14,7 @@ test('current task order is explicit and independent of publication date',()=>{
  const rows=portal.sections.flatMap(s=>s.items.map(([path])=>p(path))).reverse();
  const result=portalGroups(rows,{strict:true});
  assert.deepEqual(result.groups.map(g=>g.title),['Start here','Install','Use Engacer OS','Customize','Project & development']);
- assert.equal(result.groups[1].posts[0].readerTitle,'Download the tested ISO or prepared VMware package');
+ assert.equal(result.groups[1].posts[0].readerTitle,'Download the current tested ISO and checksum');
  assert.equal(new Set(result.groups.flatMap(g=>g.posts.map(p=>p.slug))).size,rows.length);
 });
 test('historical installs do not displace current instructions and all stay reachable',()=>{

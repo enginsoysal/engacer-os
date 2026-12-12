@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "milestone": "2612.04",
+  "build_id": "cadf857d43963abd0882ab18944a2266",
+  "source_commit": "8ad5f1d1aedff513643f32519dbace81cf94e8da",
+  "iso_sha256": "8bac0abe4f340dcb1bc5606034214d90d7feb16feb1c90e70f4cf45a9ea64e81",
+  "scope": "Parent and native x64 child observe installation generation 2; child reads its own app file and registry value.",
+  "checks": [],
+  "owned_fixture": "07a4970b949e496bb044b1c117ecc2dd",
+  "installation_generation": 2,
+  "fixture_clone": {
+    "source_sha256": "817cce1a5eb4bcdab20ed2dc2bec66bbf596666c35c74adfc6fbdfbc05b0d5f4",
+    "clone_sha256": "817cce1a5eb4bcdab20ed2dc2bec66bbf596666c35c74adfc6fbdfbc05b0d5f4",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 25165824
+  },
+  "probe_sha256": "b3fc4b14449f0f70281dfa1dafc7f3b091ada4ce6511d38e3627159e87553292",
+  "msi_sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+  "child_exit": "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000",
+  "helper_output": "Mapped PE image: generation-probe.exe bytes=12288 source-fnv32=2724983630\nRunning the Windows executable in a protected process.\n\nMapped PE image: generation-probe.exe bytes=12288 source-fnv32=2724983630\nRunning the Windows executable in a protected process.\n\nM2612_03_BASELINE_HANDLES_VERIFIED\nM2612_03_UNCHANGED_HANDLES_VERIFIED\n"
+}

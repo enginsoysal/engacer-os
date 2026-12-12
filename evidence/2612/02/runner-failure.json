@@ -1,0 +1,31 @@
+{
+  "passed": false,
+  "milestone": "2612.02",
+  "scope": "QEMU native x64 AppId A attempts B private DLL, registry value and temp file",
+  "build_id": "e56acb68a8a567d488b73ac62bedc755",
+  "source_commit": "f860e60699fdade198991acb270dfbe670011836",
+  "source_disk_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+  "clone": {
+    "source_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+    "clone_sha256": "4294f1d3565a3fde5b6895bcc752e5bae0b61bab13d638d2928db4a97630f3c9",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 69206016
+  },
+  "fixture_sha256": "4e7168d6d1f4142ed43a08037109a4794294235788dd306dc40a6238e2ad816c",
+  "dll_sha256": {
+    "A": "95152adc35e9cbd6c2adc12f69ed4496e78bd22f29ce8813a012db2b97fc9d58",
+    "B": "0c14e1e09351cf1ba903a6e099e461b97d56381a015a2148a06e0b67d2bf485e"
+  },
+  "checks": [],
+  "app_list": {
+    "roots": [
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"
+    ],
+    "available_actions": [
+      12200,
+      12201
+    ]
+  },
+  "error": "Traceback (most recent call last):\n  File \"C:\\Users\\EnginSoysal\\AppData\\Local\\EngacerOS\\Audits\\full-6f4fc9b1\\tests\\m14\\crossapp1410_native.py\", line 95, in main\n    choose_file(guest,pointer,B+'/isolation.exe');start_at=len(guest.log());pointer.desktop(54011,True)\n  File \"C:\\Users\\EnginSoysal\\AppData\\Local\\EngacerOS\\Audits\\full-6f4fc9b1\\tests\\m14\\crossapp1410_native.py\", line 78, in choose_file\n    c.key(guest,'ctrl','a');c.type_text(guest,directory);c.key(guest,'ret');pointer.drain()\n  File \"C:\\Users\\EnginSoysal\\AppData\\Local\\EngacerOS\\Audits\\full-6f4fc9b1\\tests\\m12\\components.py\", line 35, in type_text\n    else:key(g,{' ':'spc','/':'slash','.':'dot','-':'minus'}.get(c,c))\n  File \"C:\\Users\\EnginSoysal\\AppData\\Local\\EngacerOS\\Audits\\full-6f4fc9b1\\tests\\m12\\components.py\", line 28, in key\n    g.qmp('send-key',{'keys':[{'type':'qcode','data':n} for n in names],'hold-time':40})\n  File \"C:\\Users\\EnginSoysal\\AppData\\Local\\EngacerOS\\Audits\\full-6f4fc9b1\\tests\\m6\\vm.py\", line 67, in qmp\n    if 'error' in v:raise RuntimeError(str(v['error']))\nRuntimeError: {'class': 'GenericError', 'desc': \"Parameter 'data' does not accept value '{'\"}\n"
+}

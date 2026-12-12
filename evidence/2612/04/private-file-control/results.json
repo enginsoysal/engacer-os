@@ -1,0 +1,20 @@
+{
+  "passed": false,
+  "milestone": "2612.04",
+  "build_id": "cadf857d43963abd0882ab18944a2266",
+  "source_commit": "8ad5f1d1aedff513643f32519dbace81cf94e8da",
+  "iso_sha256": "8bac0abe4f340dcb1bc5606034214d90d7feb16feb1c90e70f4cf45a9ea64e81",
+  "scope": "Parent and native x64 child observe installation generation 2; child reads its own app file and registry value.",
+  "checks": [],
+  "owned_fixture": "80eaf521a828460bba999e1c7c9589d9",
+  "installation_generation": 2,
+  "fixture_clone": {
+    "source_sha256": "817cce1a5eb4bcdab20ed2dc2bec66bbf596666c35c74adfc6fbdfbc05b0d5f4",
+    "clone_sha256": "817cce1a5eb4bcdab20ed2dc2bec66bbf596666c35c74adfc6fbdfbc05b0d5f4",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 25165824
+  },
+  "probe_sha256": "2fc57fadc8679b4a9d56c43294359023b0383c50da6c2056f1b068f9d501a44d",
+  "msi_sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+  "error": "Traceback (most recent call last):\n  File \"<project-root>\\tests\\m14\\helper261204_baseline_qemu.py\", line 161, in main\n    assert 'M2612_03_BASELINE_HANDLES_VERIFIED' in output,output\nAssertionError: Mapped PE image: generation-probe.exe bytes=12288 source-fnv32=3745626903\nRunning the Windows executable in a protected process.\n\nMapped PE image: generation-probe.exe bytes=12288 source-fnv32=3745626903\nRunning the Windows executable in a protected process.\n\n\n"
+}

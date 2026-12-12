@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "milestone": "2612.03",
+  "build_id": "05cf265815dfb0be564ee1daebfed9ba",
+  "source_commit": "cb5030c21d025aa15df867030b4073548620e331",
+  "iso_sha256": "c0786d087b90fd8958bfd798478085bad580a7323708c404a9c4e19eb5181f22",
+  "scope": "Same-generation file and registry handle positive control.",
+  "checks": [
+    "Exact candidate ISO performs a real native installation.",
+    "Ordinary Windows Apps flow installs App A from its shipped catalog."
+  ],
+  "owned_fixture": "11aa443d06d348aeadea3c7939cc684a",
+  "probe_sha256": "c6e72c55d8a7ca2dcb97625e374285556ae19593623e5244f76cdd128fe169b6",
+  "msi_sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+  "helper_output": "Mapped PE image: generation-probe.exe bytes=12288 source-fnv32=2924706557\nRunning the Windows executable in a protected process.\n\nMapped PE image: generation-probe.exe bytes=12288 source-fnv32=2924706557\nRunning the Windows executable in a protected process.\n\nM2612_03_BASELINE_HANDLES_VERIFIED\nM2612_03_UNCHANGED_HANDLES_VERIFIED\n"
+}

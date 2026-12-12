@@ -2,7 +2,7 @@
 
 Engacer OS is an independent own-kernel project with a native graphical installer,
 installed folder desktop and a bounded original 7-Zip Windows console/MSI profile.
-M14.2 is the current qualified native process/thread/TLS, shared synchronization and selected C exception/unwind stage. General Windows GUI/browser execution remains unavailable. The [current status](docs/roadmap/status.md) identifies the accepted release and remaining limits. Read the
+The latest daily x64 release is [2612.06](docs/milestones/2612-06.md). The [current status](docs/roadmap/status.md) identifies the accepted release and remaining limits. Read the
 [architecture](docs/architecture/overview.md), [decisions](docs/architecture/decisions.md)
 and [agent instructions](AGENTS.md) first. Historical Engine OS artifacts remain
 verifiable under their original identities.

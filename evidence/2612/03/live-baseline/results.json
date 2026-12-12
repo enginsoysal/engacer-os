@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "milestone": "2612.03",
+  "build_id": "05cf265815dfb0be564ee1daebfed9ba",
+  "source_commit": "cb5030c21d025aa15df867030b4073548620e331",
+  "iso_sha256": "c0786d087b90fd8958bfd798478085bad580a7323708c404a9c4e19eb5181f22",
+  "scope": "Read-only observation of the baseline while the native helper is still running.",
+  "checks": [],
+  "owned_fixture": "dca01593e75a4fdfa67b338f77835306",
+  "installation_generation": 2,
+  "fixture_clone": {
+    "source_sha256": "135764ef64e822d603516dc744d9787ed649fba46f55c68bef94581f86aab80b",
+    "clone_sha256": "135764ef64e822d603516dc744d9787ed649fba46f55c68bef94581f86aab80b",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 25165824
+  },
+  "probe_sha256": "7686f6085dd54dd966c010e7f7d07dfc2300573e6f14fe1d5fcdb4751115aed3",
+  "msi_sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+  "live_baseline_output": "Mapped PE image: generation-probe.exe bytes=12288 source-fnv32=255662249\nRunning the Windows executable in a protected process.\n\nMapped PE image: generation-probe.exe bytes=12288 source-fnv32=255662249\nRunning the Windows executable in a protected process.\n\nM2612_03_BASELINE_HANDLES_VERIFIED\n"
+}

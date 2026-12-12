@@ -60,7 +60,10 @@ export function build(output){
      }else add('richtext',{html:marked.parser([token]),size:17});
    }
    const post={id:slug,slug,title,status:'published',bodyFormat:'brix',blocks,excerpt:`${categoryNames[categoryFor(p)]} — ${title}. Synced from the canonical Engacer OS repository.`,category:categoryFor(p),tags:['Engacer OS',categoryNames[categoryFor(p)]],author:'Engacer OS project',date:revision.date,featured:p==='docs/handbook/index.md',meta:[{key:'engine_source_path',value:p},{key:'engine_source_commit',value:documentRef}]};
-   if(Buffer.byteLength(JSON.stringify(post))>240*1024)throw Error(`Article exceeds the bounded API payload: ${p}`);
+   if(Buffer.byteLength(JSON.stringify(post))>240*1024||blocks.length>500){
+     post.blocks=[blocks[0],{id:slug+'-full-source',type:'text',props:{
+       text:'This document exceeds the website article limit. Open the canonical source above for the complete document and its evidence links.',size:17}}];
+   }
    posts.push(post);
  }
  const releases=JSON.parse(execFileSync('gh',['api','repos/enginsoysal/engacer-os/releases?per_page=100'],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024})).filter(r=>!r.draft);
@@ -70,22 +73,30 @@ export function build(output){
  const downloads=[];const add=(type,props)=>downloads.push({id:`engine-downloads-${downloads.length+1}`,type,props});
  const generationSource=`<p>Generated from <a href="${GH}/tree/${ref}">canonical source commit ${ref.slice(0,7)}</a> and official GitHub release metadata.</p>`;
  add('richtext',{html:generationSource,size:14});
+ const dailyTag=/^\d{4}\.\d{2}$/.test(latest.tag_name)&&!latest.draft&&!latest.prerelease?latest.tag_name:null;
+ const dailyIso=dailyTag&&latest.assets.find(asset=>asset.name===`EngacerOS-M14R${dailyTag.replace('.','')}.iso`&&asset.digest?.startsWith('sha256:'));
+ const dailyGuide=dailyTag&&`docs/milestones/${dailyTag.replace('.','-')}.md`;
+ const daily=dailyIso&&pathsSet.has(dailyGuide);
+ if(daily){
+   add('richtext',{html:`<p><strong>Current release: Engacer OS ${escape(dailyTag)}</strong> · <a href="${escape(dailyIso.browser_download_url)}">Download the official ISO</a></p><p><a href="${SITE}/blog/${slugFor(dailyGuide)}">Read the matching test scope and reproduction instructions</a>. Use a disposable test VM and verify the SHA-256 below.</p>`,size:17});
+ }
  const stage=stageRelease14(releases)||stageRelease13(releases)||stageRelease12(releases)||stageRelease11(releases);
- if(stage?.id.startsWith('M13')){
+ if(!daily&&stage?.id.startsWith('M13')){
    const progress13=JSON.parse(git('show',`${ref}:docs/milestones/m13-progress.json`));
    const warning=stabilityWarning13(progress13);if(warning)add('richtext',{html:warning,size:17});
  }
  const current=stage?stage.id:releases.some(r=>r.tag_name==='m10-v0.10.0')?'M10':releases.some(r=>r.tag_name==='m92-v0.9.2')?'M92':releases.some(r=>r.tag_name==='m91-v0.9.1')?'M91':releases.some(r=>r.tag_name==='m9-v0.9.0')?'M9':releases.some(r=>r.tag_name==='m8-v0.8.0')?'M8':releases.some(r=>r.tag_name==='m75-v0.7.5')?'M75':releases.some(r=>r.tag_name==='m74-v0.7.4')?'M74':releases.some(r=>r.tag_name==='m73-v0.7.3')?'M73':releases.some(r=>r.tag_name==='m72-v0.7.2')?'M72':releases.some(r=>r.tag_name==='m71-v0.7.1')?'M71':releases.some(r=>r.tag_name==='m7-v0.7.0')?'M7':'M6';
- if(stage)add('richtext',{html:stage.label==='M14.10'?'<p><strong>M14.10 native release:</strong> the same ISO was installed and cold-started in QEMU and VMware. Read the matching qualification for app isolation, MSI maintenance and native i386 helpers.</p>':stage.id.startsWith('M14')?'<p><strong>M14 native stage:</strong> read the matching bounded loader/runtime scope. The included 7-Zip console profile is separate from later general Windows GUI and reusable installer compatibility. Firefox download does not mean Firefox can run. Read the exact matching stage guide.</p>':stage.id.startsWith('M13')?'<p><strong>M13 stage delivery:</strong> use the exact ISO and VMware package with its matching stage tests and guide. Later M13 work, physical hardware and general Windows compatibility are separate qualification.</p>':stage.id.startsWith('M12')?'<p><strong>M12 stage delivery:</strong> use this exact ISO and VMware package with its matching native scope and release guide. Full final M12 controller/application regression is M12.18. Earlier M11 results do not qualify these new bytes.</p>':'<p><strong>Stage delivery:</strong> this download has the qualification recorded in its release guide. The complete M11 controller/application regression is M11.6. Earlier M10 results do not qualify these new bytes.</p>',size:17});
- if(stage?.id.startsWith('M12')){
+ if(!daily&&stage)add('richtext',{html:stage.label==='M14.10'?'<p><strong>M14.10 native release:</strong> the same ISO was installed and cold-started in QEMU and VMware. Read the matching qualification for app isolation, MSI maintenance and native i386 helpers.</p>':stage.id.startsWith('M14')?'<p><strong>M14 native stage:</strong> read the matching bounded loader/runtime scope. The included 7-Zip console profile is separate from later general Windows GUI and reusable installer compatibility. Firefox download does not mean Firefox can run. Read the exact matching stage guide.</p>':stage.id.startsWith('M13')?'<p><strong>M13 stage delivery:</strong> use the exact ISO and VMware package with its matching stage tests and guide. Later M13 work, physical hardware and general Windows compatibility are separate qualification.</p>':stage.id.startsWith('M12')?'<p><strong>M12 stage delivery:</strong> use this exact ISO and VMware package with its matching native scope and release guide. Full final M12 controller/application regression is M12.18. Earlier M11 results do not qualify these new bytes.</p>':'<p><strong>Stage delivery:</strong> this download has the qualification recorded in its release guide. The complete M11 controller/application regression is M11.6. Earlier M10 results do not qualify these new bytes.</p>',size:17});
+ if(!daily&&stage?.id.startsWith('M12')){
    const progress12=JSON.parse(git('show',`${ref}:docs/milestones/m12-progress.json`));
    for(const issue of progress12.known_issues||[])if(issue.status==='open')add('richtext',{html:`<p><strong>Retained observation (${escape(issue.observed_in)}):</strong> ${escape(issue.observation)} Read the matching release scope before testing.</p>`,size:16});
  }
- const currentLabel=stage?stage.label:current==='M92'?'M9.2':current==='M91'?'M9.1':current==='M75'?'M7.5':current==='M74'?'M7.4':current==='M73'?'M7.3':current==='M72'?'M7.2':current==='M71'?'M7.1':current;
- const tag=stage?stage.tag:current==='M10'?'m10-v0.10.0':current==='M92'?'m92-v0.9.2':current==='M91'?'m91-v0.9.1':current==='M9'?'m9-v0.9.0':current==='M8'?'m8-v0.8.0':current==='M75'?'m75-v0.7.5':current==='M74'?'m74-v0.7.4':current==='M73'?'m73-v0.7.3':current==='M72'?'m72-v0.7.2':current==='M71'?'m71-v0.7.1':current==='M7'?'m7-v0.7.0':'m6-v0.6.0';
+ const currentLabel=daily?dailyTag:stage?stage.label:current==='M92'?'M9.2':current==='M91'?'M9.1':current==='M75'?'M7.5':current==='M74'?'M7.4':current==='M73'?'M7.3':current==='M72'?'M7.2':current==='M71'?'M7.1':current;
+ const tag=daily?dailyTag:stage?stage.tag:current==='M10'?'m10-v0.10.0':current==='M92'?'m92-v0.9.2':current==='M91'?'m91-v0.9.1':current==='M9'?'m9-v0.9.0':current==='M8'?'m8-v0.8.0':current==='M75'?'m75-v0.7.5':current==='M74'?'m74-v0.7.4':current==='M73'?'m73-v0.7.3':current==='M72'?'m72-v0.7.2':current==='M71'?'m71-v0.7.1':current==='M7'?'m7-v0.7.0':'m6-v0.6.0';
  const guide=stage?stage.guide:current==='M10'?'install-m10':current==='M92'?'install-m92':current==='M91'?'install-m91':current==='M9'?'install-m9':current==='M8'?'install-m8':current==='M75'?'install-m75':current==='M74'?'install-m74':current==='M73'?'install-m73':current==='M72'?'install-m72':current==='M71'?'install-m71':current==='M7'?'install-m7':'install-m6';
  const stem=stage||current==='M10'?'EngacerOS':'EngineOS',product=stage||current==='M10'?'Engacer OS':'Engine OS';
  const isoTag=current==='M91'?'m9-v0.9.0':tag,isoName=stage?stage.image.replace('EngacerOS-',''):current==='M91'?'M9':current;
+ if(!daily){
  add('text',{text:`Download original Engacer OS and historical Engine OS release files directly from GitHub. Check the complete SHA256 value before booting. ${currentLabel} provides the current graphical installer${current!=='M6'?' and installed desktop':''}; use a separate test VM, a supported disposable test target and disable Secure Boot for public unsigned media. Earlier releases remain historical.`,size:17,color:'#152434'});
  if(releases.some(r=>r.tag_name===tag))add('richtext',{html:`<p><strong>Start here: <a href="${GH}/releases/download/${isoTag}/${stem}-${isoName}.iso">Download the standard ${product} ${currentLabel} ISO</a></strong></p><p>Use the standard ISO for ordinary VMware testing; NIGHT/MINIMAL/U1 images are separate distribution or update examples. Download the accompanying third-party notices. <a href="${SITE}/blog/docs-handbook-${guide}">Follow the installation tutorial</a>.</p>`,size:17});
    if((stage||['M72','M73','M74','M75','M8','M9','M91','M92','M10'].includes(current)))add('richtext',{html:`<p><strong><a href="${GH}/releases/download/${tag}/${stage?stage.image:stem+'-'+current}-VMware.zip">Easiest start: download the prepared VMware ZIP</a></strong>. Extract it all, open ${stem}.vmx, follow Next and Install, then choose ${(stage||['M75','M8','M9','M91','M92','M10'].includes(current))?'Restart to '+product:'Open desktop'}. A new blank growable SATA disk is included; networking is unnecessary.</p>`,size:17});
@@ -95,10 +106,11 @@ if(['M9','M91','M92','M10'].includes(current))add('richtext',{html:`<p>M9 adds a
  if(current==='M10')add('richtext',{html:`<p>M10 adds Settings > Devices, saved US QWERTY/Dvorak choices, qualified mouse scrolling and guarded FAT32 USB file copies with safe removal and reconnect. Broader network/audio/GPU hardware phases remain in progress. <a href="${SITE}/blog/docs-handbook-hardware-m10">Devices and USB tutorial</a>.</p>`,size:17});
  if(current==='M92')add('richtext',{html:`<p>M9.2 adds automatic writable IDE, supported SCSI, NVMe and VirtIO Block controller paths alongside SATA/AHCI. Qualification is per named controller and firmware, with actual installation, persisted files and independent startup. Desktop windows can overlap screen edges while keeping a reachable caption. <a href="${SITE}/blog/docs-milestones-m9-2">Controller matrix and remaining hardware work</a>.</p>`,size:17});
  if(current==='M91')add('richtext',{html:`<p>M9.1 fixes the VMware starter PCIe configuration with Ethernet and sound enabled. The included M9 ISO is unchanged. The older M9 ZIP has a known startup defect. IDE installation and unqualified SCSI controllers remain unsupported.</p>`,size:17});
+ }
  let stable=false;const labels=new Map();for(const r of releases){labels.set(r.tag_name,releaseLabel(r,stable,stage?.tag));if(!r.prerelease)stable=true;}
  const groups=releaseGroups(releases,tag);
  const renderRelease=(add,r)=>{
-   const label=groups.current.includes(r)?labels.get(r.tag_name):r.prerelease?'Design only — no ISO':'Earlier release';
+   const label=groups.current.includes(r)?(daily?'Current daily x64 release':labels.get(r.tag_name)):r.prerelease?'Design only — no ISO':'Earlier release';
    const displayName=(r.name||r.tag_name).replace(/\b(?:Codename:\s*)?Engine OS\b/gi,'Engacer OS');
    add('heading',{text:`${displayName} — ${label}`,level:2,size:27,color:'#152434'});
    add('richtext',{html:`<p>Published ${escape(r.published_at?.slice(0,10)||'unknown')} · <a href="${escape(r.html_url)}">Official release notes</a></p>`,size:15});
