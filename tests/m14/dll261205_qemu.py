@@ -1,4 +1,4 @@
-"""Exercise the native DLL loader on a disposable installed app-pair clone."""
+"""Exercise native DLL lookup on a freshly installed disposable disk."""
 import ctypes
 import hashlib
 import json
@@ -7,28 +7,79 @@ from pathlib import Path
 import secrets
 
 from helper261204_isolation_qemu import (
-    A, B, ROOT, StoppedDisk, build, choose_file, clone, files, front, library, task, ui,
+    A, B, ROOT, StoppedDisk, build, choose_file, files, front, library, task, ui,
 )
+from helper261204_baseline_qemu import desktop, wizard
 from m1 import command, pinned_tools
 
 LEAF = "/System/System32/revision-dll.dll"
 
 
+def install_pair(work, disk, out, build_id):
+    with ui.guest(work / "install", disk, media="iso", ready="M6_WIZARD_READY",
+                  ram=128, resolution=(1280, 800)) as guest:
+        pointer = ui.Pointer(guest)
+        pointer.drain()
+        for action in (2, 50011, 2, 100, 2, 2, 2):
+            wizard(guest, pointer, action)
+        start = len(guest.log())
+        wizard(guest, pointer, 2)
+        guest.wait("M6_INSTALL_PASS", start, 300)
+        start = len(guest.log())
+        wizard(guest, pointer, 84)
+        if "M7_DESKTOP_READY" not in guest.log():
+            guest.wait("M7_DESKTOP_READY", start, 180)
+        (out / "install.log").write_text(guest.log(), encoding="utf-8")
+
+    package = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0/npp.8.9.9.1.Installer.x64.msi"
+    download = "/Users/Owner/Downloads/" + package.name
+    volume = StoppedDisk(disk, library())
+    try:
+        volume.put(download, package.read_bytes())
+    finally:
+        volume.close()
+    boot = ui.guest(work / "install-apps", disk, media="installed", ready="M7_DESKTOP_READY", ram=128)
+    ui.s.normal_boot(boot)
+    with boot as guest:
+        assert "M7_DESKTOP_READY build=" + build_id in guest.log()
+        pointer = ui.Pointer(guest)
+        front(guest, pointer)
+        pointer.desktop(12001, True)
+        task(guest, pointer, 12003, timeout=600)
+        assert A + "/product.bin" in files.entries(guest)
+        front(guest, pointer)
+        pointer.desktop(12013, True)
+        assert desktop.c.flag(guest, "picker12") == 9
+        pointer.desktop(54019, True)
+        desktop.c.key(guest, "ctrl", "a")
+        desktop.c.type_text(guest, "/Users/Owner/Downloads")
+        desktop.c.key(guest, "ret")
+        pointer.drain()
+        choose_file(guest, pointer, download)
+        pointer.desktop(54011, True)
+        assert "M147_NATIVE_MSI_READ_ONLY_PLAN_PASS" in task(guest, pointer, 12000)
+        pointer.desktop(12001, True)
+        task(guest, pointer, 12003, timeout=600)
+        assert B + "/product.bin" in files.entries(guest)
+        (out / "install-apps.log").write_text(guest.log(), encoding="utf-8")
+
+
 def main():
-    pair = json.loads((ROOT / "evidence/2612/04/release-app-pair/results.json").read_text())
     manifest = json.loads(ui.manifest_path12().read_text())
-    assert pair["passed"] and pair["build_id"] == manifest["build_id"]
-    source = (Path(os.environ["LOCALAPPDATA"]) / "EngineOS/Tests/M6/m2612-04-app-pair"
-              / pair["fixture"] / "owned.img")
-    work, disk, receipt = clone(ui, source, "m2612-05-dll")
-    out = ROOT / "build/m14-native/2612-05"
+    iso_sha = hashlib.sha256(ui.iso_path12().read_bytes()).hexdigest()
+    assert manifest["artifacts"][ui.IMAGE12 + ".iso"]["sha256"] == iso_sha
+    out = ROOT / "build/m14-native/2612-05" / ui.IMAGE12
     out.mkdir(parents=True, exist_ok=True)
+    work = ui.q.new_work("m2612-05-dll")
+    disk = ui.q.sparse_disk(work / "owned.img", 2 * 1024**3)
+    install_pair(work, disk, out, manifest["build_id"])
+
     lib = library(["remove"])
     tools = pinned_tools()
     identities = {A: secrets.randbelow(0x7fffffff) + 1}
     identities[B] = identities[A] ^ 0x80000000
     result = dict(passed=False, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
-                  clone=receipt, observations=[], dlls={})
+                  iso_sha256=iso_sha, fixture=work.name, observations=[], dlls={})
 
     def probe(root, name, flag):
         path = build(work / name, source=ROOT / "tests/m14/dll261205_probe.c", extra_flags=(flag,),
