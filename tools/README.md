@@ -1,8 +1,10 @@
 # Host tools and entry points
 
-## Current M14 development and qualified media
+## Current x64 release and historical M14 tools
 
-The current qualified stage is M14.3; its twenty GitHub assets and [complete actual website delivery](../evidence/M14/3/publication-results.json) are independently verified. Read the [stage scope](../docs/milestones/m14-3.md), [exact native acceptance](../evidence/M14/3/acceptance-results.json) and [current distribution recipe](../docs/handbook/distributions.md) before building. Accepted outputs must not be rebuilt in place. Use a separate checkout and distinct custom revision for a personal edition; future stage work uses its own unaccepted output prefix and complete qualification.
+The latest daily release is [2612.06](../docs/milestones/2612-06.md). The milestone links to its source tag and lists the matching build and test commands.
+
+Historical M14.3 has twenty GitHub assets and [complete actual website delivery](../evidence/M14/3/publication-results.json) are independently verified. Read the [stage scope](../docs/milestones/m14-3.md), [exact native acceptance](../evidence/M14/3/acceptance-results.json) and [current distribution recipe](../docs/handbook/distributions.md) before building. Accepted outputs must not be rebuilt in place. Use a separate checkout and distinct custom revision for a personal edition; future stage work uses its own unaccepted output prefix and complete qualification.
 
 The M14 entry points are `tools/build/m14.py`, `tools/release/vmware_starter14.py` and the stage-specific tests under `tests/m14/`. The M14.3 final verifier is `tests/m14/verify3.py`; it requires every matching native report, canonical Git input bytes and exact artifacts. A successful build or an isolated host/parser test is insufficient. Keep large owned VM fixtures and build scratch outside OneDrive. The pinned tool acquisition instructions below remain applicable.
 
@@ -29,7 +31,7 @@ Build with `python tools/build/m72.py`, then package the new blank-disk VMware V
 
 Build the standard native graphical installer with `python tools/build/m6.py`. Use `--revision u1` for a distinct update-test build or `--revision minimal --profile distros/engineos-minimal.json` for the alternate Engine OS profile. Each has separate outputs and manifests. Do not edit build inputs while building or qualifying media.
 
-For normal testing, follow the [VMware tutorial](../docs/handbook/install-m6.md). The generic `tools/vm/run.py` launcher still defaults to historical M5.1 and does not launch M6. Actual M6 automated QEMU/VMware workflows and all qualification commands are listed in [M6 evidence](../evidence/M6/README.md); they create owned disposable targets. [Current release](../docs/releases/m6-v0.6.0.md).
+For normal testing, follow the [VMware tutorial](../docs/handbook/install-m6.md). The generic `tools/vm/run.py` launcher still defaults to historical M5.1 and does not launch M6. Actual M6 automated QEMU/VMware workflows and all qualification commands are listed in [M6 evidence](../evidence/M6/README.md); they create owned disposable targets. [Historical M6 release](../docs/releases/m6-v0.6.0.md).
 
 ## Historical layout and commands
 
