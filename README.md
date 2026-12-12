@@ -5,7 +5,9 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
-**Current native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 app bundles keep their own DLLs, registry and setup sources. The QEMU lifecycle test interrupted an update of app A and verified that a migrated app B still ran after the update, repair and removal of A.
+**Latest daily x64 release [2612.06](https://github.com/enginsoysal/engacer-os/releases/tag/2612.06).** QEMU verified private HKCU DWORDs for two native x64 app identities after a cold boot. See the [milestone](docs/milestones/2612-06.md) and [December plan](docs/milestones/2612-december.md).
+
+**Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 app bundles keep their own DLLs, registry and setup sources. The QEMU lifecycle test interrupted an update of app A and verified that a migrated app B still ran after the update, repair and removal of A.
 
 - [Install and restart in VMware](docs/handbook/install-m1410.md)
 - [Install and manage Windows apps and dependencies](docs/handbook/windows-dependencies-m1412.md)

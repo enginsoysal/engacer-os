@@ -27,7 +27,7 @@ selected app profile.
 | [2612.03](2612-03.md) | Dec 10 | **Passed in QEMU on Dec 11:** ordinary reinstall advanced the durable generation. A controlled transition rejected both old handles and a new process read both resources. |
 | 2612.04 | Dec 11 | Start an x64 child helper from A; verify kernel-derived AppId and generation persist, and a forged environment/path cannot select B. |
 | [2612.05](2612-05.md) | Dec 12 | **Passed in QEMU:** private named DLL search, distinct exports and module references; A returned 126 when its DLL was removed and B still worked. |
-| 2612.06 | Dec 13 | Write identical registry key/value names in A and B; verify distinct values through Windows APIs and after cold reboot. |
+| [2612.06](2612-06.md) | Dec 13 | **Passed in QEMU on Dec 12:** separate private DWORDs at the same HKCU key and value name survived a cold boot, with query-only readback for both apps. |
 | 2612.07 | Dec 14 | Check x64 logical Program Files/System32/AppData/temp mappings and reject traversal or links into B's bundle. |
 | 2612.08 | Dec 15 | Remove A while preserving a user document; verify B's documents, DLLs, registry and actual probe behavior remain intact. |
 | 2612.09 | Dec 16 | Repair A with a changed private DLL; verify B's DLL hash, registry value and behavior stay unchanged. |

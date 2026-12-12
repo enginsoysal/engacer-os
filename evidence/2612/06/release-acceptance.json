@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "build_id": "3bf907f8a819044e3ece990accf62262",
+  "source_commit": "22446472a633d41a77ef25024459999e5efb5490",
+  "iso_sha256": "bc79d14d65a922f8e2244db0244576229e57111473c1dbb3d32545b813fff38a",
+  "key": "HKCU\\Software\\EngacerRegistryRevision",
+  "value_name": "SharedValue",
+  "expected_dwords": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}": 1984041625,
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}": 4131525273
+  },
+  "observations": [
+    {
+      "phase": "write-and-reread",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "mode": "write",
+      "exit_code": 0,
+      "output": "Mapped PE image: registry-write.exe bytes=12288 source-fnv32=3173843420\nRunning the Windows executable in a protected process.\n\nM261206_REG_DWORD=76421299\n"
+    },
+    {
+      "phase": "write-and-reread",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "mode": "write",
+      "exit_code": 0,
+      "output": "Mapped PE image: registry-write.exe bytes=12288 source-fnv32=1499110876\nRunning the Windows executable in a protected process.\n\nM261206_REG_DWORD=f6421299\n"
+    },
+    {
+      "phase": "write-and-reread",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "mode": "read",
+      "exit_code": 0,
+      "output": "Mapped PE image: registry-read.exe bytes=12288 source-fnv32=2946412484\nRunning the Windows executable in a protected process.\n\nM261206_REG_DWORD=76421299\n"
+    },
+    {
+      "phase": "write-and-reread",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "mode": "read",
+      "exit_code": 0,
+      "output": "Mapped PE image: registry-read.exe bytes=12288 source-fnv32=3740246340\nRunning the Windows executable in a protected process.\n\nM261206_REG_DWORD=f6421299\n"
+    },
+    {
+      "phase": "cold-boot-read-only",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "mode": "read",
+      "exit_code": 0,
+      "output": "Mapped PE image: registry-read.exe bytes=12288 source-fnv32=3740246340\nRunning the Windows executable in a protected process.\n\nM261206_REG_DWORD=f6421299\n"
+    },
+    {
+      "phase": "cold-boot-read-only",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "mode": "read",
+      "exit_code": 0,
+      "output": "Mapped PE image: registry-read.exe bytes=12288 source-fnv32=2946412484\nRunning the Windows executable in a protected process.\n\nM261206_REG_DWORD=76421299\n"
+    },
+    {
+      "phase": "cold-boot-read-only",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "mode": "wrong",
+      "exit_code": 79,
+      "output": " OUTPUT Mapped PE image: registry-wrong.exe bytes=12288 source-fnv32=3740246340\nRunning the Windows executable in a protected process.\n\nM261206_REG_DWORD=76421299\n"
+    }
+  ]
+}
