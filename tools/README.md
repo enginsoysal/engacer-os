@@ -2,7 +2,7 @@
 
 ## Current x64 release and historical M14 tools
 
-The latest daily release is [2612.06](../docs/milestones/2612-06.md). The milestone links to its source tag and lists the matching build and test commands.
+Find the latest daily release and its milestone in [Current status](../docs/roadmap/status.md). The milestone links to its source tag and lists the matching build and test commands.
 
 Historical M14.3 has twenty GitHub assets and [complete actual website delivery](../evidence/M14/3/publication-results.json) are independently verified. Read the [stage scope](../docs/milestones/m14-3.md), [exact native acceptance](../evidence/M14/3/acceptance-results.json) and [current distribution recipe](../docs/handbook/distributions.md) before building. Accepted outputs must not be rebuilt in place. Use a separate checkout and distinct custom revision for a personal edition; future stage work uses its own unaccepted output prefix and complete qualification.
 
