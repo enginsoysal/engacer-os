@@ -26,7 +26,7 @@ selected app profile.
 | [2612.02](2612-02.md) | Dec 09 | **Open:** QEMU runner currently fails in the app executable picker before the probe runs. |
 | [2612.03](2612-03.md) | Dec 10 | **Passed in QEMU on Dec 11:** ordinary reinstall advanced the durable generation. A controlled transition rejected both old handles and a new process read both resources. |
 | 2612.04 | Dec 11 | Start an x64 child helper from A; verify kernel-derived AppId and generation persist, and a forged environment/path cannot select B. |
-| 2612.05 | Dec 12 | Load the same DLL name from A and B through normal x64 DLL search; check exports, path resolution and module-cache ownership. |
+| [2612.05](2612-05.md) | Dec 12 | **Passed in QEMU:** private named DLL search, distinct exports and module references; A returned 126 when its DLL was removed and B still worked. |
 | 2612.06 | Dec 13 | Write identical registry key/value names in A and B; verify distinct values through Windows APIs and after cold reboot. |
 | 2612.07 | Dec 14 | Check x64 logical Program Files/System32/AppData/temp mappings and reject traversal or links into B's bundle. |
 | 2612.08 | Dec 15 | Remove A while preserving a user document; verify B's documents, DLLs, registry and actual probe behavior remain intact. |
