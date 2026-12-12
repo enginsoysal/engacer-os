@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/build'))
 from m1 import command,pinned_tools
 
-def build(out, unchanged_control=False, source=None, extra_flags=(), kernel_exports=()):
+def build(out, unchanged_control=False, source=None, extra_flags=(), kernel_exports=(), registry_exports=()):
  out=Path(out);out.mkdir(parents=True,exist_ok=True)
  clang,link=(pinned_tools()[name] for name in ('clang','lld-link'))
  definitions={
@@ -16,6 +16,7 @@ def build(out, unchanged_control=False, source=None, extra_flags=(), kernel_expo
  if source is not None:
   definitions['kernel32']+=' GetEnvironmentVariableW'
  definitions['kernel32'] += ''.join(' ' + name for name in kernel_exports)
+ definitions['advapi32'] += ''.join(' ' + name for name in registry_exports)
  libraries=[]
  for name,exports in definitions.items():
   definition=out/(name+'.def')
