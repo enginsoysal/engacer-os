@@ -37,8 +37,8 @@
           "Download the current tested ISO and checksum"
         ],
         [
-          "docs/handbook/install-m1411.md",
-          "Use the historical M14.11 installation walkthrough"
+          "docs/handbook/install-2612.md",
+          "Install the daily release in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",

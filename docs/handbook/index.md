@@ -5,7 +5,7 @@
 
 **Latest daily x64 release [2612.06](../milestones/2612-06.md).** The exact ISO passed installation and cold-boot registry readback for two native x64 app identities in QEMU.
 
-- [Download and verify the daily release](https://engaceros.brixcanvas.com/blog/downloads)
+- [Download, verify and install in QEMU](install-2612.md)
 - [Original MSI and EXE installer walkthrough](windows-m148.md)
 - [First day with historical M14.11 screenshots](use-m1411.md)
 - [Current supported behavior and limits](../roadmap/status.md)

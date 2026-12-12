@@ -9,7 +9,7 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 **Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 app bundles keep their own DLLs, registry and setup sources. The QEMU lifecycle test interrupted an update of app A and verified that a migrated app B still ran after the update, repair and removal of A.
 
-- [Install and restart in VMware](docs/handbook/install-m1410.md)
+- [Install the daily release in QEMU](docs/handbook/install-2612.md)
 - [Install and manage Windows apps and dependencies](docs/handbook/windows-dependencies-m1412.md)
 - [Release scope and limits](docs/releases/m1412-v0.14.12-r3.md)
 - [Documentation and downloads](https://engaceros.brixcanvas.com/blog/downloads)
