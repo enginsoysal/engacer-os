@@ -479,7 +479,7 @@ static unsigned bootstrap_msi_scope1412(const w8_process_request *process){
  unsigned status=path_user_alias143(&context,cwd,sizeof(cwd));
  if(!status)status=path_append143(cwd,"\\AppData\\Temp",sizeof(cwd));
  w8_path_result143 path;
- if(!status)status=path_policy_with_temp1410(&context,command.package,cwd,0,&path,temporary,0,0);
+ if(!status)status=path_policy_with_temp1410(&context,command.package,cwd,0,&path,temporary,0,0,0);
  if(status)return status;
  if(!prefix8(path.native,temporary)||equal8(path.native,temporary)||!path8(path.native,0))return 5;
  const v6_entry *package=find8(path.native);

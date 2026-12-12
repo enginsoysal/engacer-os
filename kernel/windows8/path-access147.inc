@@ -23,6 +23,9 @@ static unsigned bundle_installer_path1412(const char *path){
 static unsigned app_temp_enabled1410(void){
  return input8.command==W8_RUN&&!installer_authority147();
 }
+static unsigned app_data_enabled261207(void){
+ return app_temp_enabled1410()&&!setup_scope_active1412();
+}
 static void app_work_root1411(const char *kind,char *out){
  char principal[33];
  protected_hash143(input8.user_root,principal);
@@ -46,7 +49,8 @@ static unsigned app_work_grant1411(const char *path){
  if(!app_temp_enabled1410()||!prefix8(path,input8.product_root))return 0;
  const char *suffix=path+length8(input8.product_root);
  const char *kind=prefix8(suffix,"/.Engacer/Temp")?"Temp/":
-                  prefix8(suffix,"/.Engacer/Assembly")?"Assembly/":0;
+                  prefix8(suffix,"/.Engacer/Assembly")?"Assembly/":
+                  app_data_enabled261207()&&prefix8(suffix,"/.Engacer/AppData")?"AppData/":0;
  if(!kind)return 0;
  char directory[256];app_work_root1411(kind,directory);
  return prefix8(path,directory);
@@ -104,6 +108,8 @@ static unsigned path8(const char*p,unsigned write){
  if(setup_scope_active1412()&&!setup_published_scope1412())
   return !write&&(equal8(p,input8.source)||prefix8(p,input8.product_root)||
                    prefix8(p,"/System/Windows/Tools")||prefix8(p,"/System/Windows/Installer"));
+ if(app_data_enabled261207()&&prefix8(p,input8.user_root)&&
+    prefix8(p+length8(input8.user_root),"/AppData"))return 0;
  if(app_temp_enabled1410()&&prefix8(p,input8.user_root)&&
     (prefix8(p+length8(input8.user_root),"/AppData/Temp")||
      prefix8(p+length8(input8.user_root),"/AppData/Local/assembly")||

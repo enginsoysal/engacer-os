@@ -295,7 +295,7 @@ static int64_t file_lock_call143(trap_frame*frame,unsigned slot,uint64_t handle,
  */
 static void registry_bundle_removed1410(const char *path);
 static unsigned removable_setup_tree1412(const char *path,unsigned registered){
- char control[256],registry[256],temporary[256],assembly[256],setup[256];
+ char control[256],registry[256],temporary[256],assembly[256],appdata[256],setup[256];
  copy8(control,path,sizeof(control));
  path_append143(control,"/.Engacer",sizeof(control));
  copy8(registry,control,sizeof(registry));
@@ -304,6 +304,8 @@ static unsigned removable_setup_tree1412(const char *path,unsigned registered){
  path_append143(temporary,"/Temp",sizeof(temporary));
  copy8(assembly,control,sizeof(assembly));
  path_append143(assembly,"/Assembly",sizeof(assembly));
+ copy8(appdata,control,sizeof(appdata));
+ path_append143(appdata,"/AppData",sizeof(appdata));
  copy8(setup,control,sizeof(setup));
  path_append143(setup,"/Setup",sizeof(setup));
  const v6_entry *directory=find8(control);
@@ -314,7 +316,7 @@ static unsigned removable_setup_tree1412(const char *path,unsigned registered){
   const v6_entry *entry=volume->entries+i;
   if(entry->kind&&prefix8(entry->path,path)&&!equal8(entry->path,path)&&
      !equal8(entry->path,control)&&!prefix8(entry->path,registry)&&
-     !prefix8(entry->path,temporary)&&!prefix8(entry->path,assembly)&&!prefix8(entry->path,setup)&&
+     !prefix8(entry->path,temporary)&&!prefix8(entry->path,assembly)&&!prefix8(entry->path,appdata)&&!prefix8(entry->path,setup)&&
      !(entry->kind==1&&(equal8(entry->path+root_length,W8_DEPENDENCY_RECORD1412)||
                        (registered&&equal8(entry->path+root_length,"/product.bin")))))return 0;
  }

@@ -21,10 +21,12 @@ static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_re
 #ifdef ENGINE_M14
  unsigned compat=spaces142[active_space142]->compat_x86;
  if(app_temp_enabled1410()){
-  char temporary[256],assembly[256];
+  char temporary[256],assembly[256],appdata[256];
   app_work_root1411("Temp/",temporary);
   app_work_root1411("Assembly/",assembly);
-  error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,temporary,assembly,compat);
+  app_work_root1411("AppData/",appdata);
+  error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,temporary,assembly,
+                                 app_data_enabled261207()?appdata:0,compat);
   if(error==5&&setup_scope_active1412()&&!compat){
    char drive[256];
    setup_stage_root1412(drive);
@@ -45,13 +47,25 @@ static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_re
   }
   if(error)return -(int64_t)error;
   const char *work=prefix8(result->native,temporary)?temporary:
-                   prefix8(result->native,assembly)?assembly:0;
-  if(work&&app_work_grant1411(result->native)&&!find8(work)){
+                   prefix8(result->native,assembly)?assembly:
+                   prefix8(result->native,appdata)?appdata:0;
+  if(work&&app_work_grant1411(result->native)){
    const v6_entry *bundle=find8(input8.product_root);
    if(!bundle||bundle->kind!=2)return -3;
-   error=protected_prepare143(work);
+   if(!find8(work))error=protected_prepare143(work);
+   if(!error&&work==appdata){
+    static const char *const folders[]={"/Local","/LocalLow","/Roaming"};
+    unsigned prepared=0;
+    for(unsigned i=0;i<sizeof(folders)/sizeof(folders[0])&&!error;++i){
+     char folder[256];copy8(folder,appdata,sizeof(folder));
+     error=path_append143(folder,folders[i],sizeof(folder));
+     if(!error&&!find8(folder)){error=protected_prepare143(folder);prepared=1;}
+    }
+    if(!error&&prepared)
+     error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,temporary,assembly,appdata,compat);
+   }
   }
- }else if(compat)error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,0,0,compat);
+ }else if(compat)error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,0,0,0,compat);
  else
 #endif
  error=path_policy143(&context,text,cwd,(unsigned)flags,result);

@@ -25,6 +25,11 @@ static int MS f_SHGetFolderPathW(HANDLE owner,int csidl,HANDLE token,unsigned fl
  unsigned root=len8(native),extra=len8(suffix);if(root+extra>=256)return shell_folder_error148(out,206);append8(native,suffix,256);
  winpath8(native,windows,sizeof(windows));WCHAR result[260];if(utf8_to16(windows,result,260)<0)return shell_folder_error148(out,206);
  if(!((unsigned)csidl&0x4000u)){
+  if(id==0x1a||id==0x1c){
+   char resolved[256];
+   if(!nativepath8(result,resolved))return shell_folder_error148(out,f_GetLastError());
+   if(!equal8(native,resolved)){copy8(native,resolved,sizeof(native));root=len8(native);extra=0;}
+  }
   w8_file_info info;int status=stat8(native,&info);
   if(status&&((unsigned)csidl&0x8000u)){
    for(unsigned at=root+1;at<=root+extra;++at)if(!native[at]||native[at]=='/'){
