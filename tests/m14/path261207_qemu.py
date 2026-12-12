@@ -1,8 +1,10 @@
 """Verify native x64 path views, physical backing, and negative controls."""
+import argparse
 import hashlib
 import json
 import secrets
 import struct
+from pathlib import Path
 
 from dll261205_qemu import A, B, ROOT, StoppedDisk, build, choose_file, files, front, install_pair, library, task, ui
 
@@ -18,13 +20,22 @@ VIEWS = {
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--installed-fixture", type=Path, help="Reuse a disposable disk from this exact ISO")
+    args = parser.parse_args()
     manifest = json.loads(ui.manifest_path12().read_text())
     iso_sha = hashlib.sha256(ui.iso_path12().read_bytes()).hexdigest()
     assert manifest["artifacts"][ui.IMAGE12 + ".iso"]["sha256"] == iso_sha
     out = ROOT / "build/m14-native/2612-07" / ui.IMAGE12
     out.mkdir(parents=True, exist_ok=True)
-    work = ui.q.new_work("m2612-07-paths")
-    disk = ui.q.sparse_disk(work / "owned.img", 2 * 1024**3)
+    if args.installed_fixture:
+        disk = args.installed_fixture.resolve(strict=True)
+        work = disk.parent
+        assert "M6_INSTALL_PASS" in (out / "install.log").read_text()
+        assert "M7_DESKTOP_READY build=" + manifest["build_id"] in (out / "install-apps.log").read_text()
+    else:
+        work = ui.q.new_work("m2612-07-paths")
+        disk = ui.q.sparse_disk(work / "owned.img", 2 * 1024**3)
     values = {A: secrets.randbits(32)}
     values[B] = values[A] ^ 0x80000000
     result = dict(passed=False, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
@@ -32,10 +43,11 @@ def main():
     document = ui.s.s.document
 
     try:
-        install_pair(work, disk, out, manifest["build_id"])
+        if not args.installed_fixture:
+            install_pair(work, disk, out, manifest["build_id"])
         aliases = {}
         for root in (A, B):
-            record = document(disk, root + "/.EngacerMSI/transaction.bin", 512 * 1024)
+            record = document(disk, root + "/product.bin", 512 * 1024)
             assert record[:8] == b"ENGMTXN1", record[:8]
             aliases[root] = record[400:656].split(b"\0", 1)[0].decode("utf-8")
             assert aliases[root].startswith("C:\\Program Files\\"), aliases[root]
