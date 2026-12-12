@@ -53,11 +53,11 @@
     {
       "id": "use",
       "title": "Use Engacer OS",
-      "description": "Open apps, organize files and change your desktop with illustrated walkthroughs.",
+      "description": "Find guides for everyday desktop tasks. Screenshots in the M14.11 walkthroughs show the interface from that earlier release.",
       "items": [
         [
           "docs/handbook/gallery-m1411.md",
-          "Browse all 19 built-in apps with M14.11 screenshots"
+          "Historical screenshot gallery: 19 built-in apps in M14.11"
         ],
         [
           "docs/handbook/editor-m1411.md",
