@@ -43,7 +43,7 @@ release gates and unrelated acceptance reports stay in the broader audit.
    The original assertion side effect and post-fix rejection of a broken
    repair still need a paired negative check before closing this row.
 
-[Archived positive run](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
+[Archived positive run](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
 
 Item 1 is closed for the private-service observer defect. The negative
 control extracted the real old assert statements and the corrected
@@ -59,7 +59,7 @@ restored DLL digest also matches the checked-in original MSI payload
 provenance. The negative controls perturb the observer inputs on the
 host. They do not model a modified native repair driver.
 
-[Twenty-one controlled outcomes](../../evidence/audit/private-service-repair-observer-controls.json)
+[Twenty-one controlled outcomes](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/private-service-repair-observer-controls.json)
 
 Progress on this initial worklist is 1 of 9 rows closed. The next
 row is the IPP host validation and native print metadata.
@@ -78,10 +78,10 @@ specific title and observer defects, using a fresh host retest and
 archived native controls. Physical printers and original clients are
 outside these fixture results.
 
-[IPP host retest and native report reconciliation](../../evidence/audit/ipps-acceptance-control-reconciliation.json)
-[Original host failure and repair](../../evidence/audit/ipp-host-optimized-checks.json)
-[Native positive](../../evidence/audit/stage13jobmeta-ipps-titles.json)
-[Native wrong-title refusal](../../evidence/audit/stage13jobmeta-ipps-negative-title.json)
+[IPP host retest and native report reconciliation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/ipps-acceptance-control-reconciliation.json)
+[Original host failure and repair](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/ipp-host-optimized-checks.json)
+[Native positive](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13jobmeta-ipps-titles.json)
+[Native wrong-title refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13jobmeta-ipps-negative-title.json)
 
 Progress on this initial worklist is 2 of 9 rows closed. The next
 row is WDM request completion and dispatch status.
@@ -103,8 +103,8 @@ checks zero bytes and unchanged output on invalid completion.
 The fresh host check covers only the extracted decision gate.
 Original WinUSB still stops before DriverEntry.
 
-[Host cases and native evidence reconciliation](../../evidence/audit/wdm-completion-control-reconciliation.json)
-[Repaired native guest report](../../evidence/audit/stage13irp-wdm.json)
+[Host cases and native evidence reconciliation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/wdm-completion-control-reconciliation.json)
+[Repaired native guest report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13irp-wdm.json)
 
 Progress on this initial worklist is 3 of 9 rows closed. The next
 row is WGL format assignment and VirGL resize initialization.
@@ -126,9 +126,9 @@ the initial pixel with exit 106. Native runs were checked against
 their archived test records. The new host run covers format ownership
 only. Original applications and physical GPUs remain separate.
 
-[Host recheck and archived control reconciliation](../../evidence/audit/wgl-virgl-control-reconciliation.json)
-[Repaired resize result](../../evidence/audit/stage13gpurz-wgl.json)
-[Wrong-color native failure](../../evidence/audit/stage13gpubad-negative.json)
+[Host recheck and archived control reconciliation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/wgl-virgl-control-reconciliation.json)
+[Repaired resize result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpurz-wgl.json)
+[Wrong-color native failure](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpubad-negative.json)
 
 Progress on this initial worklist is 4 of 9 rows closed. The next
 row is the optimized registry observer.
@@ -146,8 +146,8 @@ M14.3 baseline manifest prevented a historical guest replay.
 The separately recorded M14.13 A/B lifecycle is not a substitute
 for a native replay of that historical image.
 
-[All four observer gates](../../evidence/audit/registry143-all-observer-controls.json)
-[Original restart control](../../evidence/audit/registry143-check-optimization.json)
+[All four observer gates](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/registry143-all-observer-controls.json)
+[Original restart control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/registry143-check-optimization.json)
 
 Progress on this initial worklist is 5 of 9 rows closed. The next
 row is the SVM observer and stale success receipt.
@@ -168,8 +168,8 @@ the correct nested result, port and MSR exits, a page fault at 0x1000,
 and interrupt return. The disabled-SVM log reports unavailable. Both
 profiles reported zero retained guest pages. These are QEMU observations.
 
-[SVM observer controls](../../evidence/audit/svm-observer-media-and-stale-controls.json)
-[Archived QEMU results](../../evidence/audit/svm1413-whp-results.json)
+[SVM observer controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/svm-observer-media-and-stale-controls.json)
+[Archived QEMU results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/svm1413-whp-results.json)
 
 Progress on this initial worklist is 6 of 9 rows closed. The next
 row is the Direct3D cursor and texture memory queries.
@@ -191,8 +191,8 @@ the installed QEMU baseline identity. The fresh check verified saved
 captures and reports. The software amount is an allocator estimate,
 and the cursor result covers the tested 32x32 graphics profile.
 
-[Cursor and texture control reconciliation](../../evidence/audit/d3d9-cursor-budget-control-reconciliation.json)
-[Native texture budget probe](../../evidence/audit/stage13cursor/texture-memory-regression.json)
+[Cursor and texture control reconciliation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/d3d9-cursor-budget-control-reconciliation.json)
+[Native texture budget probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/texture-memory-regression.json)
 
 Progress on this initial worklist is 7 of 9 rows closed. The next
 row is the pointer capture host failure gate.
@@ -210,8 +210,8 @@ ISO, has the separate cross-process caller marker and recorded zero
 retained pages. The archived caller is a probe placed in the installed
 app environment, distinct from an original third-party application.
 
-[Real DLL mutation](../../evidence/audit/pointer-capture-host-mutation.json)
-[Archived QEMU capture ownership](../../evidence/audit/stage13crtmode/pointer-capture.json)
+[Real DLL mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/pointer-capture-host-mutation.json)
+[Archived QEMU capture ownership](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/pointer-capture.json)
 
 Progress on this initial worklist is 8 of 9 rows closed. The next
 row is the replay loader and Start launch observer.
@@ -232,7 +232,7 @@ controlled cases. The optimized old function accepted duplicate
 matches and an unchanged window count. The current function rejects
 both and accepts a unique result that opens exactly one new window.
 
-[Replay and Start controls](../../evidence/audit/replay-and-start-observer-controls.json)
+[Replay and Start controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/replay-and-start-observer-controls.json)
 
 Progress on this initial worklist is 9 of 9 rows closed. The
 M14.13 handoff still requires reviewing the mandatory acceptance
@@ -266,10 +266,10 @@ matched enter/leave, thread ownership and delivery semantics before
 adding an export. Then use the original binary to confirm its next
 boundary and ultimately a completed owned transfer and cancellation.
 
-[Original WinUSB refusal](../../evidence/audit/stage13d3dalpha/wdm-winusb-scope-retest.json)
-[Original HID class refusal](../../evidence/audit/stage13d3dalpha/wdm-hid-scope-retest.json)
-[Independent app lifecycle](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
-[Paired native input](../../evidence/audit/stage13crtmode/keyboard-pair.json)
+[Original WinUSB refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/wdm-winusb-scope-retest.json)
+[Original HID class refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/wdm-hid-scope-retest.json)
+[Independent app lifecycle](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
+[Paired native input](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/keyboard-pair.json)
 
 ### WinUSB critical-region prerequisite
 
@@ -315,7 +315,7 @@ No critical-region export has been admitted in this checkpoint.
 
 [Microsoft critical-region contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/critical-regions-and-guarded-regions)
 [Microsoft KeEnterCriticalRegion](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-keentercriticalregion)
-[Checked driver imports](../../evidence/M14/13/development/windows-device-driver-imports.json)
+[Checked driver imports](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/M14/13/development/windows-device-driver-imports.json)
 
 The first scheduler checkpoint is 72a9aae7. It adds per-thread nesting
 and uses the same user APC eligibility predicate for wakeup, dequeue,
@@ -326,8 +326,8 @@ passed. The x64 probe dispatched on the old stage13crtmode guest and
 exited 207 at the first recursive-enter check. The new clean
 stage13apc build and positive native probe are running.
 
-[Host state controls](../../evidence/audit/apc-region-host-gates.json)
-[Old-image negative control](../../evidence/audit/stage13crtmode/critical-region-before.json)
+[Host state controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/apc-region-host-gates.json)
+[Old-image negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/critical-region-before.json)
 
 The stage13apc image from 72a9aae7 installed and booted twice from
 disk without installer media. The exact x64 binary rejected on the
@@ -340,8 +340,8 @@ unmatched leave is rejected. This completes the native user-APC
 checkpoint. Normal and special kernel APC delivery and the WinUSB
 driver imports remain open.
 
-[Clean QEMU installation](../../evidence/audit/stage13apc/qemu-compact.json)
-[Native thread and callback proof](../../evidence/audit/stage13apc/critical-region-native.json)
+[Clean QEMU installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13apc/qemu-compact.json)
+[Native thread and callback proof](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13apc/critical-region-native.json)
 
 The additional native probe queues an APC from the primary thread while
 the recipient is in a critical region and is already blocked on a real
@@ -351,7 +351,7 @@ completes the blocked wait. After leaving the region the recipient's
 next alertable sleep delivers the callback once. This verifies the
 queue-to-wakeup and object-wait routes on the same recorded ISO.
 
-[Native alertable wait and cross-thread queue](../../evidence/audit/stage13apc/critical-region-alertable-wait.json)
+[Native alertable wait and cross-thread queue](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13apc/critical-region-alertable-wait.json)
 
 The native scheduler now has a bounded kernel-owned callback queue
 keyed by process, thread token and generation. At the ready-thread
@@ -367,7 +367,7 @@ The callback API is not exposed to CPL3 drivers. It still needs
 native queue delivery evidence, wait-time kernel APC semantics and
 the private WDM callback bridge before WinUSB imports can be offered.
 
-[Kernel APC queue positive and mutation controls](../../evidence/audit/apc-region-kernel-queue-host.json)
+[Kernel APC queue positive and mutation controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/apc-region-kernel-queue-host.json)
 
 Reproduce native queue observation in a disposable checkout of
 226ac62d by applying tests/m14/kernel_apc1413_native_fixture.patch
@@ -399,9 +399,9 @@ successful leave, before resuming the user thread. Inner and invalid
 leaves still keep the existing behavior. The full compilation-unit
 syntax check passed. The native fixture must now be rebuilt and retested.
 
-[Clean boot proof](../../evidence/audit/stage13kapc/qemu-compact.json)
-[Uninstrumented user APC regression](../../evidence/audit/stage13kapc/user-apc-regression.json)
-[Native early-exit failure](../../evidence/audit/stage13kapct/early-exit-before.json)
+[Clean boot proof](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kapc/qemu-compact.json)
+[Uninstrumented user APC regression](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kapc/user-apc-regression.json)
+[Native early-exit failure](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kapct/early-exit-before.json)
 
 The current test patch applies to 121d9869 and was built as
 stage13kapcf from detached test commit 7c5e5802. The earlier
@@ -419,8 +419,8 @@ APC dequeue and exit path. This verifies ready-thread and final-leave
 delivery for trusted native kernel callbacks. WinUSB driver admission
 and delivery to its private driver routines remain separate.
 
-[Corrected native trace](../../evidence/audit/stage13kapcf/kernel-apc-native.json)
-[Independent callback sequence result](../../evidence/audit/stage13kapcf/kernel-apc-verified.json)
+[Corrected native trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kapcf/kernel-apc-native.json)
+[Independent callback sequence result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kapcf/kernel-apc-verified.json)
 
 The blocked-thread scheduler change is cd2c0ae6. A sleeping or
 object-waiting thread with eligible kernel work makes the scheduler
@@ -449,8 +449,8 @@ that marks the target ready before delivery.
 This qualifies the blocked-wait scheduler route in this QEMU native
 fixture. The private WDM imports and original WinUSB are still open.
 
-[Blocked guest proof](../../evidence/audit/stage13kapcw/kernel-apc-verified.json)
-[Blocked dispatcher mutation](../../evidence/audit/apc-region-blocked-dispatch-host.json)
+[Blocked guest proof](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kapcw/kernel-apc-verified.json)
+[Blocked dispatcher mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/apc-region-blocked-dispatch-host.json)
 
 The WDM bridge in 442f479e binds enter, leave and the APC-disabled
 query to the same scheduler-thread state. The DriverEntry regression
@@ -464,7 +464,7 @@ hash was b74b6873eaeac391a8add9df9a63e54994ff0de0e1160cb89e1b7cce199779ca.
 This is the negative control for the WDM import path. The clean repair
 image and unmodified WinUSB comparison remain in progress.
 
-[Old WDM guest failure](../../evidence/audit/stage13kapcw/wdm-critical-region-before.log)
+[Old WDM guest failure](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kapcw/wdm-critical-region-before.log)
 
 The clean stage13wdmcr ISO from 442f479e installed in QEMU and
 started twice without installer media. The installed WDM test driver
@@ -479,8 +479,8 @@ The earlier negative run and this positive run used the same fixture
 source but have different linked driver hashes. An additional old-ISO
 control reuses the exact positive driver bytes and is in progress.
 
-[Installed WDM and WinUSB observations](../../evidence/audit/stage13wdmcr/wdm-critical-region-winusb.json)
-[Guest caller output](../../evidence/audit/stage13wdmcr/wdm-caller-output.txt)
+[Installed WDM and WinUSB observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmcr/wdm-critical-region-winusb.json)
+[Guest caller output](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmcr/wdm-caller-output.txt)
 
 The exact positive driver image
 b04213a1c2b80aa9db24999637840ec29acb4e65ca145087b2081b8abfb3a4fc
@@ -490,7 +490,7 @@ exited 81, and no success report existed. The identical mapped
 driver fingerprint 1764192727 is visible in both guest outputs.
 This completes the exact-driver before/after comparison.
 
-[Exact-driver negative serial result](../../evidence/audit/stage13kapcw/wdm-critical-region-exact-before.log)
+[Exact-driver negative serial result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kapcw/wdm-critical-region-exact-before.log)
 
 ### WinUSB device object lifetime prerequisite
 
@@ -525,7 +525,7 @@ test uses --driver --critical-region --device-references
 It must report the outstanding reference before unload and leave no
 passing result. QEMU results remain pending at this checkpoint.
 
-[Private device reference controls](../../evidence/audit/wdm-device-reference-host.json)
+[Private device reference controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/wdm-device-reference-host.json)
 
 The clean stage13wdmref ISO from 0e1c9e0a installed and booted
 twice. The normal WDM driver balanced both object references, observed
@@ -538,8 +538,8 @@ WinUSB binary matches the earlier runs. It now resolves the tested
 reference exports and stops before DriverEntry at
 ntoskrnl.exe!IoGetDevicePropertyData. No USB transfer is yet evidenced.
 
-[Native device reference result and WinUSB refusal](../../evidence/audit/stage13wdmref/wdm-device-references-winusb.json)
-[Retained reference failure diagnostic](../../evidence/audit/stage13wdmref/retained-reference-diagnostic.txt)
+[Native device reference result and WinUSB refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmref/wdm-device-references-winusb.json)
+[Retained reference failure diagnostic](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmref/retained-reference-diagnostic.txt)
 
 ### WinUSB device-property dependency
 
@@ -576,9 +576,9 @@ probe binary by SHA-256. No third-party execution claim follows from
 the fixture name. This run covers native input and generation behavior.
 Descriptor value readback and exclusive driver-session binding remain open.
 
-[Clean installation and boots](../../evidence/audit/stage13usbprop/compact.json)
-[Native hotplug report](../../evidence/audit/stage13usbprop/keyboard-hotplug.json)
-[Guest probe output](../../evidence/audit/stage13usbprop/caller-output.txt)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbprop/compact.json)
+[Native hotplug report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbprop/keyboard-hotplug.json)
+[Guest probe output](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbprop/caller-output.txt)
 
 ### Additional finding from the hotplug run
 
@@ -608,9 +608,9 @@ input and removal checks, and retained zero app pages. The old
 provenance diagnostic finding is closed. This result proves the
 fixture launched and handled input on that ISO.
 
-[Clean installation and boots](../../evidence/audit/stage13pelog/compact.json)
-[Native hotplug report](../../evidence/audit/stage13pelog/keyboard-hotplug.json)
-[Corrected guest probe output](../../evidence/audit/stage13pelog/caller-output.txt)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pelog/compact.json)
+[Native hotplug report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pelog/keyboard-hotplug.json)
+[Corrected guest probe output](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pelog/caller-output.txt)
 
 ### Input rerun could retain a stale passing receipt
 
@@ -634,7 +634,7 @@ The newly generated report matched the first positive change's report
 byte for byte in the Windows workspace. This finding is closed at the
 input observer boundary.
 
-[Input rerun control](../../evidence/audit/stage13pelog/stale-receipt-control.json)
+[Input rerun control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pelog/stale-receipt-control.json)
 
 ### Kernel USB interface identity session
 
@@ -659,9 +659,9 @@ kernel-backed session to a real device object and implement the typed
 property call and USB transfer path.
 
 [QEMU USB HID descriptors](https://github.com/qemu/qemu/blob/master/hw/usb/dev-hid.c)
-[Clean installation and boots](../../evidence/audit/stage13usbif/compact.json)
-[Native probe report](../../evidence/audit/stage13usbif/usb-interface-hotplug.json)
-[Guest descriptor and generation observations](../../evidence/audit/stage13usbif/caller-output.txt)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbif/compact.json)
+[Native probe report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbif/usb-interface-hotplug.json)
+[Guest descriptor and generation observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbif/caller-output.txt)
 
 ### WDM USB hardware-ID query
 
@@ -702,9 +702,9 @@ and removal lifetime. USB request transfer remains open.
 
 [WDK property query contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetdevicepropertydata)
 [Windows single-interface USB identifiers](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/standard-usb-identifiers)
-[Clean installation and boots](../../evidence/audit/stage13wdmprop/compact.json)
-[Native property result and original WinUSB comparison](../../evidence/audit/stage13wdmprop/wdm-usb-properties-winusb.json)
-[Wrong hardware ID control](../../evidence/audit/stage13wdmprop/wrong-hardware-id.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmprop/compact.json)
+[Native property result and original WinUSB comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmprop/wdm-usb-properties-winusb.json)
+[Wrong hardware ID control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmprop/wrong-hardware-id.json)
 
 ### Device instance identity for interface registration
 
@@ -733,10 +733,10 @@ resolution and the property store still need implementation.
 [WDK interface registration contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-ioregisterdeviceinterface)
 [WDK interface property flags](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iosetdeviceinterfacepropertydata)
 [QEMU USB serial descriptor generation](https://github.com/qemu/qemu/blob/master/hw/usb/desc.c)
-[Clean installation and boots](../../evidence/audit/stage13usbser/compact.json)
-[Native USB serial and hotplug report](../../evidence/audit/stage13usbser/usb-serial-hotplug.json)
-[Guest probe output](../../evidence/audit/stage13usbser/caller-output.txt)
-[WDM property regression and WinUSB blocker](../../evidence/audit/stage13usbser/wdm-usb-properties-winusb.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbser/compact.json)
+[Native USB serial and hotplug report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbser/usb-serial-hotplug.json)
+[Guest probe output](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbser/caller-output.txt)
+[WDM property regression and WinUSB blocker](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbser/wdm-usb-properties-winusb.json)
 
 ### Registered USB interface properties
 
@@ -770,12 +770,12 @@ value, leaving the reader expectation intact. The writer reported a
 completed save, the reader exited 153, and the host exited 1 without a
 passing receipt. The source edit was restored.
 
-[Clean installation and boots](../../evidence/audit/stage13wdmif/compact.json)
-[Native interface-property results and original WinUSB refusal](../../evidence/audit/stage13wdmif/wdm-interface-properties-winusb.json)
-[Guest probe output](../../evidence/audit/stage13wdmif/caller-output.txt)
-[Persistent property read after boot](../../evidence/audit/stage13wdmif/interface-reboot.json)
-[Reader guest output](../../evidence/audit/stage13wdmif/reboot-reader-output.txt)
-[Wrong persisted value control](../../evidence/audit/stage13wdmif/wrong-reboot-value.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmif/compact.json)
+[Native interface-property results and original WinUSB refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmif/wdm-interface-properties-winusb.json)
+[Guest probe output](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmif/caller-output.txt)
+[Persistent property read after boot](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmif/interface-reboot.json)
+[Reader guest output](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmif/reboot-reader-output.txt)
+[Wrong persisted value control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmif/wrong-reboot-value.json)
 
 ### Kernel bounded wide-string comparison
 
@@ -803,9 +803,9 @@ driver scheduler's dispatch-level rules. Native hardware interrupt
 priority and device mediation remain kernel responsibilities.
 
 [Microsoft bounded comparison reference](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/strnicmp-wcsnicmp-mbsnicmp-strnicmp-l-wcsnicmp-l-mbsnicmp-l?view=msvc-170)
-[Windows comparison inputs and reference hashes](../../evidence/audit/stage13wdmcmp/wcsnicmp-host-reference.json)
-[Clean installation and boots](../../evidence/audit/stage13wdmcmp/compact.json)
-[Native comparison and original WinUSB refusal](../../evidence/audit/stage13wdmcmp/wcsnicmp-winusb.json)
+[Windows comparison inputs and reference hashes](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmcmp/wcsnicmp-host-reference.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmcmp/compact.json)
+[Native comparison and original WinUSB refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmcmp/wcsnicmp-winusb.json)
 
 ### Private dispatch-level spin locks
 
@@ -837,9 +837,9 @@ at `ntoskrnl.exe!RtlUnregisterFeatureUsageProvider`.
 
 [WDK acquisition contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-keacquirespinlockraisetodpc)
 [WDK spin-lock and dispatch-level rules](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/preventing-errors-and-deadlocks-while-using-spin-locks)
-[Clean installation and boots](../../evidence/audit/stage13wdmspin/compact.json)
-[Native spin-lock checks and WinUSB refusal](../../evidence/audit/stage13wdmspin/spin-locks-winusb.json)
-[Invalid release control](../../evidence/audit/stage13wdmspin/invalid-release.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmspin/compact.json)
+[Native spin-lock checks and WinUSB refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmspin/spin-locks-winusb.json)
+[Invalid release control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmspin/invalid-release.json)
 
 ### Private feature-use provider lifecycle
 
@@ -873,10 +873,10 @@ The original WinUSB SHA-256 matched the earlier comparisons.
 It now rejects before DriverEntry at `ntoskrnl.exe!RtlNotifyFeatureUsage`.
 The original driver still has no observed USB data transfer.
 
-[Clean installation and boots](../../evidence/audit/stage13wdmfeat/compact.json)
-[Native provider and original WinUSB comparison](../../evidence/audit/stage13wdmfeat/feature-provider-winusb.json)
-[Guest usage output](../../evidence/audit/stage13wdmfeat/caller-output.txt)
-[Retired provider refusal](../../evidence/audit/stage13wdmfeat/stale-provider.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmfeat/compact.json)
+[Native provider and original WinUSB comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmfeat/feature-provider-winusb.json)
+[Guest usage output](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmfeat/caller-output.txt)
+[Retired provider refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmfeat/stale-provider.json)
 
 ### Private feature notifications
 
@@ -902,9 +902,9 @@ The original WinUSB SHA-256 matched the earlier comparisons. The
 first unresolved import is now `ntoskrnl.exe!RtlRandomEx`, still before
 DriverEntry. This test remains a startup diagnostic.
 
-[Host queue controls](../../evidence/audit/stage13wdmnote/feature-notification-host.json)
-[Clean installation and boots](../../evidence/audit/stage13wdmnote/compact.json)
-[Native notification and WinUSB observations](../../evidence/audit/stage13wdmnote/feature-notification-winusb.json)
+[Host queue controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmnote/feature-notification-host.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmnote/compact.json)
+[Native notification and WinUSB observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmnote/feature-notification-winusb.json)
 
 ### Private seeded random generation
 
@@ -929,8 +929,8 @@ lifetime. DMA must remain under the native kernel with the owning
 request and its cancellation/removal path.
 
 [WDK RtlRandomEx contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-rtlrandomex)
-[Clean installation and boots](../../evidence/audit/stage13wdmrand/compact.json)
-[Native seeded random and WinUSB observations](../../evidence/audit/stage13wdmrand/random-ex-winusb.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmrand/compact.json)
+[Native seeded random and WinUSB observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmrand/random-ex-winusb.json)
 
 ### Private memory descriptor page lifetime
 
@@ -964,9 +964,9 @@ separate implementation requirements.
 
 [WDK partial MDL contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iobuildpartialmdl)
 [WDK page locking contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-mmprobeandlockpages)
-[Clean installation and boots](../../evidence/audit/stage13wdmmdl/compact.json)
-[Native partial MDL and WinUSB observations](../../evidence/audit/stage13wdmmdl/partial-mdl-winusb.json)
-[Out-of-range partial MDL refusal](../../evidence/audit/stage13wdmmdl/out-of-range-partial-mdl.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmmdl/compact.json)
+[Native partial MDL and WinUSB observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmmdl/partial-mdl-winusb.json)
+[Out-of-range partial MDL refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmmdl/out-of-range-partial-mdl.json)
 
 ### Private interlocked list operations
 
@@ -996,9 +996,9 @@ comparisons. It now stops before DriverEntry at
 driver USB transfer has been observed.
 
 [WDK doubly linked list contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/singly-and-doubly-linked-lists)
-[Clean installation and boots](../../evidence/audit/stage13wdmlist/compact.json)
-[Native list checks and WinUSB observations](../../evidence/audit/stage13wdmlist/interlocked-list-winusb.json)
-[Malformed list refusal](../../evidence/audit/stage13wdmlist/malformed-list.json)
+[Clean installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/compact.json)
+[Native list checks and WinUSB observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/interlocked-list-winusb.json)
+[Malformed list refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/malformed-list.json)
 
 ### Reconcile the USB detach observer from audit Round 15
 
@@ -1020,10 +1020,10 @@ generated replacement bytes before and after a disk-only boot. Both
 backing-image hashes remained unchanged. This work concerns the native
 xHCI storage path and its acceptance gates. It does not qualify WinUSB.
 
-[USB observer controls](../../evidence/audit/usb-detach-observer-reconciliation.json)
-[Archived BOT result](../../evidence/audit/usb-bot-independent-replacement.json)
-[Archived UAS result](../../evidence/audit/usb-uas-independent-replacement.json)
-[Fresh BOT replacement and restart](../../evidence/audit/stage13wdmlist/usb-bot-readback.json)
+[USB observer controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/usb-detach-observer-reconciliation.json)
+[Archived BOT result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/usb-bot-independent-replacement.json)
+[Archived UAS result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/usb-uas-independent-replacement.json)
+[Fresh BOT replacement and restart](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/usb-bot-readback.json)
 
 ### Reconcile the HDA observer from audit Round 31
 
@@ -1045,9 +1045,9 @@ used the previously verified installation. This closes the waveform
 evidence defect for QEMU. Physical audio and reset recovery remain
 open.
 
-[Host amplitude and alignment controls](../../evidence/audit/stage13wdmlist/hda-pcm-oracle-controls.json)
-[Native exact PCM](../../evidence/audit/stage13wdmlist/hda-exact-pcm.json)
-[Native no-controller rejection](../../evidence/audit/stage13wdmlist/hda-no-controller.json)
+[Host amplitude and alignment controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/hda-pcm-oracle-controls.json)
+[Native exact PCM](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/hda-exact-pcm.json)
+[Native no-controller rejection](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/hda-no-controller.json)
 
 ### Reconcile the scheduler observer from audit Rounds 29 and 30
 
@@ -1065,8 +1065,8 @@ process close retained zero pages. The fixture is a synthetic PE
 executed in user mode. This establishes the tested scheduler effects
 on this candidate.
 
-[Observer controls](../../evidence/audit/stage13wdmlist/thread-observer-controls.json)
-[Native scheduler result](../../evidence/audit/stage13wdmlist/thread-preemption.json)
+[Observer controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/thread-observer-controls.json)
+[Native scheduler result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/thread-preemption.json)
 
 ### Reconcile the offline volume reader from audit Round 27
 
@@ -1080,8 +1080,8 @@ GPT entry array, both metadata bank headers, payload and read limit
 controls. The read wrapper opened the source in binary read mode and
 changed only bytes delivered to the observer.
 
-[Original corruption evidence](../../evidence/audit/offline-volume-corruption-optimized.json)
-[Current disk reader controls](../../evidence/audit/stage13wdmlist/offline-volume-controls.json)
+[Original corruption evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/offline-volume-corruption-optimized.json)
+[Current disk reader controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/offline-volume-controls.json)
 
 ### Reconcile the release source gate from audit Round 146
 
@@ -1094,7 +1094,7 @@ injected divergent working-file digest all failed. The exact manifest
 hash and source commit are in the receipt. This qualifies the source
 integrity gate for that development build.
 
-[Release source integrity controls](../../evidence/audit/stage13wdmlist/source-integrity-controls.json)
+[Release source integrity controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/source-integrity-controls.json)
 
 ### Reconcile the System Monitor diagnostic from audit Round 10
 
@@ -1108,9 +1108,9 @@ isolation failure. The harness receipt records successful observation
 of that expected rejection. This test covers the diagnostic paths
 exercised in QEMU.
 
-[Original wrong exception accepted](../../evidence/audit/isolation-diagnostic-mutated-before.json)
-[Current native diagnostic](../../evidence/audit/stage13wdmlist/isolation-diagnostic.json)
-[Current wrong exception rejected](../../evidence/audit/stage13wdmlist/isolation-diagnostic-mutation.json)
+[Original wrong exception accepted](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/isolation-diagnostic-mutated-before.json)
+[Current native diagnostic](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/isolation-diagnostic.json)
+[Current wrong exception rejected](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdmlist/isolation-diagnostic-mutation.json)
 
 ### Scoped handoff disposition
 
@@ -1145,9 +1145,9 @@ import advanced to ntoskrnl.exe!IoWMIRegistrationControl. This test
 establishes private feature reads and stamp behavior. Original USB
 data transfer remains pending.
 
-[Windows read-only comparison](../../evidence/audit/stage13featureconfig/windows-reference-feature-query.json)
-[Native configuration changes](../../evidence/audit/stage13featureconfig/feature-config-native.json)
-[Original WinUSB retest](../../evidence/audit/stage13featureconfig/feature-config-winusb-after.json)
+[Windows read-only comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13featureconfig/windows-reference-feature-query.json)
+[Native configuration changes](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13featureconfig/feature-config-native.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13featureconfig/feature-config-winusb-after.json)
 
 ### Private WMI registration dispatch
 
@@ -1165,8 +1165,8 @@ ntoskrnl.exe!RtlUnregisterFeatureConfigurationChangeNotification
 and still stopped before DriverEntry. No original USB transfer
 was demonstrated.
 
-[Native WMI registration and refusal controls](../../evidence/audit/stage13wmi/wmi-registration-native.json)
-[Original WinUSB retest](../../evidence/audit/stage13wmi/wmi-winusb-after.json)
+[Native WMI registration and refusal controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wmi/wmi-registration-native.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wmi/wmi-winusb-after.json)
 
 ### Private feature configuration notifications
 
@@ -1179,10 +1179,10 @@ callback assertion. The exact development media installed and booted
 twice from disk. The original WinUSB driver stops before DriverEntry at
 `ntoskrnl.exe!RtlGetVersion`. USB transfer remains pending.
 
-[Installed QEMU baseline](../../evidence/audit/stage13fcnotify/fcnotify-baseline.json)
-[Native notification control](../../evidence/audit/stage13fcnotify/fcnotify-native.json)
-[Suppressed-callback mutation](../../evidence/audit/stage13fcnotify/fcnotify-mutation.json)
-[Original WinUSB retest](../../evidence/audit/stage13fcnotify/fcnotify-winusb-after.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fcnotify/fcnotify-baseline.json)
+[Native notification control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fcnotify/fcnotify-native.json)
+[Suppressed-callback mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fcnotify/fcnotify-mutation.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fcnotify/fcnotify-winusb-after.json)
 
 ### Private WDM compatibility version
 
@@ -1196,10 +1196,10 @@ booted twice from disk. The original WinUSB driver stops before DriverEntry
 at `ntoskrnl.exe!PoDirectedDripsSetDeviceFlags`. USB transfer remains pending.
 
 [WDK contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlgetversion)
-[Installed QEMU baseline](../../evidence/audit/stage13rtlv/qemu-installed.json)
-[Native version control](../../evidence/audit/stage13rtlv/version-native.json)
-[Host version control](../../evidence/audit/stage13rtlv/version-host.json)
-[Original WinUSB retest](../../evidence/audit/stage13rtlv/original-winusb.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rtlv/qemu-installed.json)
+[Native version control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rtlv/version-native.json)
+[Host version control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rtlv/version-host.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rtlv/original-winusb.json)
 
 The read-only comparison of local x64 `ntoskrnl.exe` confirms that the
 Set and Clear exports validate an associated device power record and a
@@ -1243,10 +1243,10 @@ hub. The first test only matched root-port refusal and timed out despite
 that hub refusal. The repeated test checked both locations. The host
 classifier control exercised 4,608 generated descriptor cases.
 
-[Previous-build comparison](../../evidence/audit/stage13usbv/usb-vendor-before.json)
-[Installed QEMU baseline](../../evidence/audit/stage13usbv/qemu-installed.json)
-[Device-side and guest evidence](../../evidence/audit/stage13usbv/usb-vendor-native.json)
-[Descriptor control](../../evidence/audit/stage13usbv/usb-vendor-host.json)
+[Previous-build comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbv/usb-vendor-before.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbv/qemu-installed.json)
+[Device-side and guest evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbv/usb-vendor-native.json)
+[Descriptor control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbv/usb-vendor-host.json)
 
 ### Exclusive sessions for native vendor USB interfaces
 
@@ -1269,10 +1269,10 @@ caused the second-owner assertion to fail. This exercises private sessions
 against the native USB controller. It does not initialize WinUSB or send
 application data through it.
 
-[Installed QEMU baseline](../../evidence/audit/stage13usbown/qemu-installed.json)
-[Native session and reattachment evidence](../../evidence/audit/stage13usbown/ownership-native.json)
-[Host session control](../../evidence/audit/stage13usbown/ownership-host.json)
-[Disabled-arbitration mutation](../../evidence/audit/stage13usbown/ownership-mutation.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbown/qemu-installed.json)
+[Native session and reattachment evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbown/ownership-native.json)
+[Host session control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbown/ownership-host.json)
+[Disabled-arbitration mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbown/ownership-mutation.json)
 
 ### Native USB bulk data through the owned interface
 
@@ -1298,11 +1298,11 @@ The reference winusb.sys still stops before DriverEntry at
 same binary establishes a KMDF 1.15 bind record with 444 table slots.
 The native bulk test does not execute that framework or the original driver.
 
-[Installed QEMU baseline](../../evidence/audit/stage13usbbulk/qemu-installed.json)
-[Native bidirectional payload](../../evidence/audit/stage13usbbulk/bulk-native.json)
-[Suppressed copy mutation](../../evidence/audit/stage13usbbulk/bulk-mutation.json)
-[Original WinUSB retest](../../evidence/audit/stage13usbbulk/original-winusb.json)
-[WinUSB bind record](../../evidence/audit/stage13usbbulk/winusb-wdf-bind-reference.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbbulk/qemu-installed.json)
+[Native bidirectional payload](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbbulk/bulk-native.json)
+[Suppressed copy mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbbulk/bulk-mutation.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbbulk/original-winusb.json)
+[WinUSB bind record](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbbulk/winusb-wdf-bind-reference.json)
 [WDF loader contract](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/framework/shared/inc/private/common/fxldr.h)
 
 ### Native root USB 2.0 link power transitions
@@ -1329,10 +1329,10 @@ The original winusb.sys still stops before DriverEntry at
 mask 0x2 in this build. The mask's DFx meaning and its WDF device policy
 lifetime are separate from the verified native USB link transitions.
 
-[Installed QEMU baseline](../../evidence/audit/stage13usbpm/qemu-installed.json)
-[MMIO and socket evidence](../../evidence/audit/stage13usbpm/power-native.json)
-[PORTSC mutation](../../evidence/audit/stage13usbpm/power-port-mask.json)
-[Original WinUSB retest](../../evidence/audit/stage13usbpm/original-winusb.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbpm/qemu-installed.json)
+[MMIO and socket evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbpm/power-native.json)
+[PORTSC mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbpm/power-port-mask.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbpm/original-winusb.json)
 [KMDF 1.15 table](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/publicinc/wdf/kmdf/1.15/wdffuncenum.h)
 
 ### Private KMDF 1.15 driver and USB device lifecycle
@@ -1347,10 +1347,10 @@ AddDevice failed the host test. The exact build installed and booted twice
 from disk. The original WinUSB still stops before DriverEntry at
 PoDirectedDripsSetDeviceFlags.
 
-[Installed QEMU baseline](../../evidence/audit/stage13kmdf/qemu-installed.json)
-[Native lifecycle](../../evidence/audit/stage13kmdf/kmdf-native.json)
-[Mutation and validation controls](../../evidence/audit/stage13kmdf/kmdf-host.json)
-[Original WinUSB retest](../../evidence/audit/stage13kmdf/original-winusb.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kmdf/qemu-installed.json)
+[Native lifecycle](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kmdf/kmdf-native.json)
+[Mutation and validation controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kmdf/kmdf-host.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kmdf/original-winusb.json)
 
 ### KMDF S0 idle deadline backed by the native USB controller
 
@@ -1368,9 +1368,9 @@ verified argument rejection, propagation of a disconnected session and
 the unload request. This does not establish support for system-managed
 idle policy, remote wake, or PoDirectedDripsSetDeviceFlags.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfidle/qemu-installed.json)
-[Slot 46 and controller-register evidence](../../evidence/audit/stage13wdfidle/idle-native.json)
-[Host policy controls](../../evidence/audit/stage13wdfidle/idle-host.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfidle/qemu-installed.json)
+[Slot 46 and controller-register evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfidle/idle-native.json)
+[Host policy controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfidle/idle-host.json)
 
 ### Directed power exclusion for the owned USB device
 
@@ -1398,12 +1398,12 @@ byte for byte. The accepted candidate's live image ends at 0x7fc1b0,
 leaving 15,952 bytes below the unchanged firmware reservation. This exact
 ISO installed in QEMU and booted twice from disk without the ISO.
 
-[Windows symbol and comparison provenance](../../evidence/audit/stage13dripsp/drips-windows-reference.json)
-[Native directed power and register evidence](../../evidence/audit/stage13dripsp/drips-native.json)
-[Exclusion test mutation](../../evidence/audit/stage13dripsp/drips-mutation.json)
-[Lossless page verification and live limit](../../evidence/audit/stage13dripsp/pack-regression.json)
-[Installed QEMU baseline](../../evidence/audit/stage13dripsp/qemu-installed.json)
-[Original WinUSB retest](../../evidence/audit/stage13dripsp/original-winusb.json)
+[Windows symbol and comparison provenance](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dripsp/drips-windows-reference.json)
+[Native directed power and register evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dripsp/drips-native.json)
+[Exclusion test mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dripsp/drips-mutation.json)
+[Lossless page verification and live limit](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dripsp/pack-regression.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dripsp/qemu-installed.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dripsp/original-winusb.json)
 
 ### Private DbgPrintEx output
 
@@ -1424,10 +1424,10 @@ digits to zero was detected. The unmodified winusb.sys advanced to
 WppRecorder.sys!imp_WppRecorderConfigure and still stops before DriverEntry.
 
 [WDK contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-dbgprintex)
-[Installed QEMU baseline](../../evidence/audit/stage13dbg/qemu-installed.json)
-[Native logging control](../../evidence/audit/stage13dbg/dbg-native.json)
-[Host formatting and mutation control](../../evidence/audit/stage13dbg/dbg-host.json)
-[Original WinUSB retest](../../evidence/audit/stage13dbg/original-winusb.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dbg/qemu-installed.json)
+[Native logging control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dbg/dbg-native.json)
+[Host formatting and mutation control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dbg/dbg-host.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13dbg/original-winusb.json)
 
 ### Private WPP default recorder
 
@@ -1451,11 +1451,11 @@ The unmodified WinUSB reached WDFLDR.SYS!WdfLdrQueryInterface in the import
 resolver. It still stopped before DriverEntry and performed no USB I/O.
 
 [Recorder configuration contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wpprecorder/ns-wpprecorder-_recorder_configure_params)
-[Windows ABI observations](../../evidence/audit/stage13wpp/wpp-reference.json)
-[Installed QEMU baseline](../../evidence/audit/stage13wpp/qemu-installed.json)
-[Native recorder test](../../evidence/audit/stage13wpp/wpp-native.json)
-[Host and mutation test](../../evidence/audit/stage13wpp/wpp-host.json)
-[Original WinUSB retest](../../evidence/audit/stage13wpp/original-winusb.json)
+[Windows ABI observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wpp/wpp-reference.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wpp/qemu-installed.json)
+[Native recorder test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wpp/wpp-native.json)
+[Host and mutation test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wpp/wpp-host.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wpp/original-winusb.json)
 
 ### WDF loader driver-entry failure interface
 
@@ -1476,12 +1476,12 @@ DriverEntry. The reference image's class descriptor interval contains only
 padding and requests no live class binding. This import result supplies no
 evidence of original-driver initialization or USB I/O.
 
-[Windows reference provenance](../../evidence/audit/stage13wdfq/wdf-query-reference.json)
-[Installed QEMU baseline](../../evidence/audit/stage13wdfq/qemu-installed.json)
-[Native failure and unbind](../../evidence/audit/stage13wdfq/wdf-query-native.json)
-[Host cleanup mutation](../../evidence/audit/stage13wdfq/wdf-query-host.json)
-[Original WinUSB retest](../../evidence/audit/stage13wdfq/original-winusb.json)
-[Fixture source](../../evidence/audit/stage13wdfq/repro/)
+[Windows reference provenance](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfq/wdf-query-reference.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfq/qemu-installed.json)
+[Native failure and unbind](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfq/wdf-query-native.json)
+[Host cleanup mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfq/wdf-query-host.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfq/original-winusb.json)
+[Fixture source](https://github.com/enginsoysal/engacer-os/tree/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfq/repro)
 
 ### Private WDF class provider and client binding
 
@@ -1508,11 +1508,11 @@ startup cookie check. The original-run harness failed because it expected
 an unresolved import. WinUSB initialization and actual USB I/O remain open.
 
 [Windows class ABI reference](https://doxygen.reactos.org/d1/d05/wdfldr_8h_source.html)
-[Installed QEMU baseline](../../evidence/audit/stage13wdfc/qemu-installed.json)
-[Native class provider lifecycle](../../evidence/audit/stage13wdfc/wdf-class-native.json)
-[Host mutation test](../../evidence/audit/stage13wdfc/wdf-class-host.json)
-[Original WinUSB guest fault](../../evidence/audit/stage13wdfc/original-winusb-serial.log)
-[Fixture source](../../evidence/audit/stage13wdfc/repro/)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfc/qemu-installed.json)
+[Native class provider lifecycle](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfc/wdf-class-native.json)
+[Host mutation test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfc/wdf-class-host.json)
+[Original WinUSB guest fault](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfc/original-winusb-serial.log)
+[Fixture source](https://github.com/enginsoysal/engacer-os/tree/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfc/repro)
 
 ### Hardware-random PE stack cookies for private x64 drivers
 
@@ -1539,11 +1539,11 @@ does not yet instrument the binding rejection, so that diagnosis still
 requires confirmation in the guest. No original USB transfer is proven.
 
 [PE load configuration](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-image_load_config_directory64)
-[Installed QEMU baseline](../../evidence/audit/stage13cookie/qemu-installed.json)
-[Native cookie tests](../../evidence/audit/stage13cookie/pe-cookie-native.json)
-[Host bounds and mutation test](../../evidence/audit/stage13cookie/pe-cookie-host.json)
-[Original WinUSB retest](../../evidence/audit/stage13cookie/winusb-entry.json)
-[Compiler-protected test fixture](../../evidence/audit/stage13cookie/cookie-native/)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cookie/qemu-installed.json)
+[Native cookie tests](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cookie/pe-cookie-native.json)
+[Host bounds and mutation test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cookie/pe-cookie-host.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cookie/winusb-entry.json)
+[Compiler-protected test fixture](https://github.com/enginsoysal/engacer-os/tree/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cookie/cookie-native)
 
 ### Ownership checks for copied WDF registry paths
 
@@ -1568,11 +1568,11 @@ proves entry into AddDevice with an owned USB session. It does not prove a
 created WDF device or original USB I/O.
 
 [KMDF callback registration contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdfdevice/nf-wdfdevice-wdfdeviceinitsetpnppowereventcallbacks)
-[Installed QEMU baseline](../../evidence/audit/stage13wdfpath/qemu-installed.json)
-[Native copied-path check](../../evidence/audit/stage13wdfpath/wdf-path-native.json)
-[Host content mutation](../../evidence/audit/stage13wdfpath/wdf-path-host.json)
-[Original WinUSB retest](../../evidence/audit/stage13wdfpath/winusb-entry.json)
-[Original AddDevice instruction trace](../../evidence/audit/stage13wdfpath/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpath/qemu-installed.json)
+[Native copied-path check](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpath/wdf-path-native.json)
+[Host content mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpath/wdf-path-host.json)
+[Original WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpath/winusb-entry.json)
+[Original AddDevice instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpath/driver-execution.log)
 
 ### Owned USB PnP callback lifecycle
 
@@ -1597,10 +1597,10 @@ WdfDeviceInitSetFileObjectConfig. The unpopulated slot faults at zero.
 Original device creation, file-object callbacks and USB transfers remain open.
 
 [WDF callback ordering](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/pnp-and-power-management-callback-sequences)
-[Installed QEMU baseline](../../evidence/audit/stage13pnp/qemu-installed.json)
-[Native PnP tests](../../evidence/audit/stage13pnp/pnp-native.json)
-[Host cleanup mutation](../../evidence/audit/stage13pnp/pnp-host.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13pnp/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pnp/qemu-installed.json)
+[Native PnP tests](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pnp/pnp-native.json)
+[Host cleanup mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pnp/pnp-host.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pnp/driver-execution.log)
 
 ### Private WDF file object lifecycle
 
@@ -1625,10 +1625,10 @@ the original faults at zero before device creation or USB transfer.
 
 [WDF file configuration](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdfdevice/ns-wdfdevice-_wdf_fileobject_config)
 [KMDF 1.15 table](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/publicinc/wdf/kmdf/1.15/wdffuncenum.h)
-[Installed QEMU baseline](../../evidence/audit/stage13wdffile/qemu-installed.json)
-[Native file callbacks](../../evidence/audit/stage13wdffile/file-native.json)
-[Host completion mutation](../../evidence/audit/stage13wdffile/file-host.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdffile/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdffile/qemu-installed.json)
+[Native file callbacks](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdffile/file-native.json)
+[Host completion mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdffile/file-host.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdffile/driver-execution.log)
 
 ### Typed private WDF device and request contexts
 
@@ -1652,10 +1652,10 @@ The call faults at zero before the device is created. Original USB I/O
 has not yet occurred.
 
 [Typed context ABI](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdfobject/ns-wdfobject-_wdf_object_context_type_info)
-[Installed QEMU baseline](../../evidence/audit/stage13wdfctx/qemu-installed.json)
-[Native context lifecycle](../../evidence/audit/stage13wdfctx/context-native.json)
-[Host context leak mutation](../../evidence/audit/stage13wdfctx/context-host.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfctx/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfctx/qemu-installed.json)
+[Native context lifecycle](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfctx/context-native.json)
+[Host context leak mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfctx/context-host.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfctx/driver-execution.log)
 
 ### App-private WDF hardware registry
 
@@ -1680,10 +1680,10 @@ WdfCollectionCreate, at guest 0x11003947f (image RVA 0x1947f), and faults
 at zero. AddDevice has not completed and original USB I/O remains open.
 
 [WDF hardware registry contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdffdo/nf-wdffdo-wdffdoinitopenregistrykey)
-[Installed QEMU baseline](../../evidence/audit/stage13wdfreg/qemu-installed.json)
-[Native persistence and negative tests](../../evidence/audit/stage13wdfreg/registry-native.json)
-[Host type-check mutation](../../evidence/audit/stage13wdfreg/registry-host.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfreg/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfreg/qemu-installed.json)
+[Native persistence and negative tests](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfreg/registry-native.json)
+[Host type-check mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfreg/registry-host.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfreg/driver-execution.log)
 
 ### Private WDF collection and object ownership
 
@@ -1707,10 +1707,10 @@ guest address 0x11003aaf2 (image RVA 0x1aaf2), in its device interface
 registry helper. Original USB I/O remains unverified.
 
 [Framework collection semantics](https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/framework-object-collections)
-[Installed QEMU baseline](../../evidence/audit/stage13wdfobj/qemu-installed.json)
-[Native collection lifecycle](../../evidence/audit/stage13wdfobj/collection-native.json)
-[Host reference-retention mutation](../../evidence/audit/stage13wdfobj/collection-host.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfobj/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfobj/qemu-installed.json)
+[Native collection lifecycle](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfobj/collection-native.json)
+[Host reference-retention mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfobj/collection-host.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfobj/driver-execution.log)
 
 ### WDF context owner and persistent registry strings
 
@@ -1735,10 +1735,10 @@ slot 229, WdfRegistryOpenKey, at guest 0x11003b0b9 (image RVA 0x1b0b9).
 No original USB transfer has been verified.
 
 [WDF multi-string behavior](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdfregistry/nf-wdfregistry-wdfregistryquerymultistring)
-[Installed QEMU baseline](../../evidence/audit/stage13wdfstr/qemu-installed.json)
-[Native registry strings and reboot](../../evidence/audit/stage13wdfstr/string-native.json)
-[Host rollback mutation](../../evidence/audit/stage13wdfstr/string-host.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfstr/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfstr/qemu-installed.json)
+[Native registry strings and reboot](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfstr/string-native.json)
+[Host rollback mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfstr/string-host.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfstr/driver-execution.log)
 
 ### Existing relative registry subkeys
 
@@ -1754,10 +1754,10 @@ faulted when it called unpopulated slot 152, WdfIoQueueCreate. The
 instruction trace shows the call through offset 0x4c0 at guest
 0x110039d97. Original-driver USB transfers remain unverified.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfkey/qemu-installed.json)
-[Native subkey and reboot test](../../evidence/audit/stage13wdfkey/subkey-native.json)
-[Host parent-capability mutation](../../evidence/audit/stage13wdfkey/subkey-host.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfkey/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfkey/qemu-installed.json)
+[Native subkey and reboot test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfkey/subkey-native.json)
+[Host parent-capability mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfkey/subkey-host.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfkey/driver-execution.log)
 
 ### Buffered default queue controls
 
@@ -1781,10 +1781,10 @@ only the former. The cleanup path faulted at unpopulated slot 118,
 WdfDriverWdmGetDriverObject, through offset 0x3b0 at guest 0x11003b356.
 Original USB transfers remain unverified.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfqueue/qemu-installed.json)
-[Native queue controls](../../evidence/audit/stage13wdfqueue/queue-native.json)
-[Native WPP regression](../../evidence/audit/stage13wdfqueue/wpp-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfqueue/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfqueue/qemu-installed.json)
+[Native queue controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfqueue/queue-native.json)
+[Native WPP regression](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfqueue/wpp-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfqueue/driver-execution.log)
 
 ### WDM driver-object identity
 
@@ -1799,10 +1799,10 @@ guest exception and exposes its earlier queue-create failure as
 STATUS_NOT_SUPPORTED. Its device-control and internal-device-control
 callback offsets are recorded with the executed failure branch.
 
-[QEMU installation and boot](../../evidence/audit/stage13wdfdrv/qemu-installed.json)
-[Native driver identity](../../evidence/audit/stage13wdfdrv/driverobj-native.json)
-[Original WinUSB outcome](../../evidence/audit/stage13wdfdrv/winusb-trace.json)
-[Queue return analysis](../../evidence/audit/stage13wdfdrv/queue-return-analysis.txt)
+[QEMU installation and boot](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfdrv/qemu-installed.json)
+[Native driver identity](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfdrv/driverobj-native.json)
+[Original WinUSB outcome](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfdrv/winusb-trace.json)
+[Queue return analysis](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfdrv/queue-return-analysis.txt)
 
 ### Device-owned queue routing
 
@@ -1819,9 +1819,9 @@ configuration and client contract 0x602. The guest instruction at
 0x11003c8af loads table offset 0xd28. Original-driver transfers are
 still unverified.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfroute/qemu-installed.json)
-[Native queue forwarding](../../evidence/audit/stage13wdfroute/routed-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfroute/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfroute/qemu-installed.json)
+[Native queue forwarding](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfroute/routed-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfroute/driver-execution.log)
 
 ### Native USB target and descriptors
 
@@ -1836,9 +1836,9 @@ calls, then faults at WdfUsbTargetDeviceSelectConfig. The trace shows
 slot 330 through offset 0xa50 at guest 0x11003eac7, with a default
 multi-interface configuration request. Original transfers remain open.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfusb/qemu-installed.json)
-[Native target and descriptors](../../evidence/audit/stage13wdfusb/usbtarget-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfusb/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfusb/qemu-installed.json)
+[Native target and descriptors](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfusb/usbtarget-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfusb/driver-execution.log)
 
 ### Native USB configuration and pipes
 
@@ -1855,10 +1855,10 @@ The reproduction script exited with an assertion because the run ended
 before a normal NTSTATUS or a guest processor fault. USB transfer
 acceptance remains open.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfpipe/qemu-installed.json)
-[Native interface and pipe handles](../../evidence/audit/stage13wdfpipe/usbpipes-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfpipe/driver-execution.log)
-[Original WinUSB serial diagnostic](../../evidence/audit/stage13wdfpipe/winusb-trace-serial.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpipe/qemu-installed.json)
+[Native interface and pipe handles](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpipe/usbpipes-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpipe/driver-execution.log)
+[Original WinUSB serial diagnostic](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpipe/winusb-trace-serial.log)
 
 ### Private pool release and original pipe metadata
 
@@ -1877,10 +1877,10 @@ required a preset Size even though the Microsoft implementation
 writes the fields without reading Size. The earlier fixture had
 preinitialized Size and missed this calling pattern.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfpool/qemu-installed.json)
-[Native pool release and reuse](../../evidence/audit/stage13wdfpool/pool-native.json)
-[Host guard and mutation test](../../evidence/audit/stage13wdfpool/pool-host.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfpool/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpool/qemu-installed.json)
+[Native pool release and reuse](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpool/pool-native.json)
+[Host guard and mutation test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpool/pool-host.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfpool/driver-execution.log)
 [Microsoft WDF pipe information implementation](https://github.com/microsoft/Windows-Driver-Frameworks/blob/main/src/framework/shared/targets/usb/fxusbpipe.cpp#L1771)
 
 ### Pipe information without an initialized Size
@@ -1895,9 +1895,9 @@ WdfMemoryCreate at slot 192 through offset 0x600. The indirect call
 at guest 0x110028110 reached the absent slot and the private process
 faulted. Original USB transfer qualification remains open.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfinfo/qemu-installed.json)
-[Native pipe information](../../evidence/audit/stage13wdfinfo/pipeinfo-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfinfo/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfinfo/qemu-installed.json)
+[Native pipe information](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfinfo/pipeinfo-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfinfo/driver-execution.log)
 
 ### WDF memory lifetime
 
@@ -1913,9 +1913,9 @@ creating the next queue with a stop callback. This is the slot 152
 call at guest 0x11002827d, followed by the failure branch at
 0x110028286. Original USB transfers remain unverified.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfmem/qemu-installed.json)
-[Native WDF memory](../../evidence/audit/stage13wdfmem/memory-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfmem/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfmem/qemu-installed.json)
+[Native WDF memory](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfmem/memory-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfmem/driver-execution.log)
 
 ### Queue stop on synchronous teardown
 
@@ -1929,9 +1929,9 @@ Original WinUSB passed the per-pipe queue creation and faulted at
 WdfRequestCreate, slot 247. The trace shows the call through offset
 0x7b8 at guest 0x1100282e0. Original USB transfer qualification is open.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfstop/qemu-installed.json)
-[Native queue stop](../../evidence/audit/stage13wdfstop/stop-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfstop/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfstop/qemu-installed.json)
+[Native queue stop](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfstop/stop-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfstop/driver-execution.log)
 
 ### Driver-created WDF requests
 
@@ -1944,9 +1944,9 @@ Original WinUSB passed WdfRequestCreate and then faulted at
 WdfWorkItemCreate, slot 379. The trace shows table offset 0xbd8 at
 guest 0x110028474. No original USB transfer has been verified.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfreq/qemu-installed.json)
-[Native WDF requests](../../evidence/audit/stage13wdfreq/request-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfreq/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfreq/qemu-installed.json)
+[Native WDF requests](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfreq/request-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfreq/driver-execution.log)
 
 ### Work items on a private passive thread
 
@@ -1961,9 +1961,9 @@ well as a stop callback. The call at 0x1100283a7 enters slot 152 and
 the branch at 0x1100283b2 handles its failure. The original process
 returned STATUS_NOT_SUPPORTED. Original USB transfers remain open.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfwork/qemu-installed.json)
-[Native WDF worker](../../evidence/audit/stage13wdfwork/work-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfwork/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfwork/qemu-installed.json)
+[Native WDF worker](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfwork/work-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfwork/driver-execution.log)
 
 ### Native USB link resume during a request
 
@@ -1979,10 +1979,10 @@ and returned STATUS_INSUFFICIENT_RESOURCES at the second work item
 creation. The trace shows slot 379 at guest 0x11002847b and its failure
 branch at 0x11002848a. Original bulk transfers remain open.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfwake/qemu-installed.json)
-[Initial fixture failure](../../evidence/audit/stage13wdfwake/initial-fixture-failure-serial.log)
-[Native xHCI link resume](../../evidence/audit/stage13wdfwake/resume-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfwake/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfwake/qemu-installed.json)
+[Initial fixture failure](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfwake/initial-fixture-failure-serial.log)
+[Native xHCI link resume](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfwake/resume-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfwake/driver-execution.log)
 
 ### Private WDF object quota
 
@@ -1996,9 +1996,9 @@ setup. It faults at WdfUsbTargetDeviceRetrieveInformation, slot 323,
 through table offset 0xa18 at guest 0x11003ca1c. Original USB
 transfers remain open.
 
-[Installed QEMU baseline](../../evidence/audit/stage13wdfquota/qemu-installed.json)
-[Native quota test](../../evidence/audit/stage13wdfquota/quota-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13wdfquota/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfquota/qemu-installed.json)
+[Native quota test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfquota/quota-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdfquota/driver-execution.log)
 
 ### Native USB device information
 
@@ -2012,9 +2012,9 @@ The original WinUSB passes the USB information call and reaches
 WdfDeviceStopIdleActual, slot 438. The trace shows table offset 0xdb0
 at guest 0x11003c020. Original bulk transfers remain unverified.
 
-[Installed QEMU baseline](../../evidence/audit/stage13usbi/qemu-installed.json)
-[Native USB information](../../evidence/audit/stage13usbi/usbinfo-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13usbi/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbi/qemu-installed.json)
+[Native USB information](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbi/usbinfo-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbi/driver-execution.log)
 
 ### Native USB idle references
 
@@ -2028,9 +2028,9 @@ Original WinUSB acquired the idle reference and faulted at
 WdfIoTargetStart. The trace shows slot 171 through offset 0x558 at
 guest 0x11003c1b9. Original bulk transfers remain open.
 
-[Installed QEMU baseline](../../evidence/audit/stage13hold/qemu-installed.json)
-[Native USB idle reference test](../../evidence/audit/stage13hold/idlehold-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13hold/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hold/qemu-installed.json)
+[Native USB idle reference test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hold/idlehold-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hold/driver-execution.log)
 
 ### Native synchronous WDF bulk transfers
 
@@ -2048,9 +2048,9 @@ shows slot 42 through offset 0x150 at guest 0x11003a717. The socket
 evidence applies to the test driver. Original-driver transfers
 remain unverified.
 
-[Installed QEMU baseline](../../evidence/audit/stage13tio/qemu-installed.json)
-[Native WDF bulk with independent socket peer](../../evidence/audit/stage13tio/targetio-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13tio/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13tio/qemu-installed.json)
+[Native WDF bulk with independent socket peer](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13tio/targetio-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13tio/driver-execution.log)
 
 ### Device-owned local I/O target
 
@@ -2065,9 +2065,9 @@ WdfIoQueuePurgeSynchronously while cleaning up the file object. The
 trace shows slot 164 through offset 0x520 at guest 0x11003a091.
 Original bulk transfer verification remains open.
 
-[Installed QEMU baseline](../../evidence/audit/stage13local/qemu-installed.json)
-[Native local target and bulk regression](../../evidence/audit/stage13local/localtarget-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13local/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13local/qemu-installed.json)
+[Native local target and bulk regression](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13local/localtarget-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13local/driver-execution.log)
 
 ### Synchronous queue purge and restart
 
@@ -2082,9 +2082,9 @@ calls WdfIoTargetPurge during device shutdown, slot 420. The trace
 loads offset 0xd20 at guest 0x11003c462 and calls through it at
 0x11003c4c4. Original USB transfers remain unverified.
 
-[Installed QEMU baseline](../../evidence/audit/stage13purge/qemu-installed.json)
-[Native queue purge, restart and bulk regression](../../evidence/audit/stage13purge/purge-native.json)
-[Original WinUSB instruction trace](../../evidence/audit/stage13purge/driver-execution.log)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13purge/qemu-installed.json)
+[Native queue purge, restart and bulk regression](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13purge/purge-native.json)
+[Original WinUSB instruction trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13purge/driver-execution.log)
 
 ### Original WinUSB bulk I/O on QEMU
 
@@ -2098,14 +2098,14 @@ The interface query within a session still returned no payload. This is
 one diagnostic boot through the private driver-control API. Original
 WinUSB DLL application entry points, repeated or varied traffic, error
 paths, and other emulators and devices require separate qualification.
-[Exact build and byte evidence](../../evidence/audit/stage13copy/winusb-trace.json)
+[Exact build and byte evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13copy/winusb-trace.json)
 
 The `stage13getqueue` run from `b575db62` exercised the original WinUSB
 cancellation callback through `CancelSynchronousIo`. The pending read
 completed with `STATUS_CANCELLED`, returned zero bytes and left its
 sentinel unchanged. The next read returned the exact independent peer
 payload on the same USB session. This cancellation happens before xHCI
-submission. [Cancellation and recovery evidence](../../evidence/audit/stage13getqueue/winusb-trace.json)
+submission. [Cancellation and recovery evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13getqueue/winusb-trace.json)
 
 
 ### Original HID class loading and remaining I/O work
@@ -2118,8 +2118,8 @@ returning success. The caller's historical `HIDCLASS_ENTRY_STATUS` label is
 misleading: it records the later `EngacerDriverControlExW` result for an
 arbitrary test IOCTL, which is `STATUS_NOT_SUPPORTED` because this path does
 not create a HID PnP device or an IOCTL queue. It is not a failed DriverEntry
-result and it is not HID report I/O evidence. See the [status correction](../../evidence/audit/stage13hidwpp/hidclass-status-correction.md)
-and [original-driver trace](../../evidence/audit/stage13hidwpp/hidclass-trace.json).
+result and it is not HID report I/O evidence. See the [status correction](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hidwpp/hidclass-status-correction.md)
+and [original-driver trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hidwpp/hidclass-trace.json).
 
 The debugger status query reports that the private driver environment lacks
 a Windows debugger transport. The keep-alive contract concerns the lifetime
@@ -2127,11 +2127,11 @@ of an owning application with a device file open. The WDF USB idle hold
 controls a device power state and cannot establish the process-lifetime
 contract.
 
-[Original driver load](../../evidence/audit/stage13hidkd/original/hidclass-trace.json)
-· [Debugger query](../../evidence/audit/stage13hidkd/fixture/wdm-debugger-trace.json)
-· [IRP allocation](../../evidence/audit/stage13hidirp/fixture/wdm-irp-trace.json)
-· [Persistent USB device properties](../../evidence/audit/stage13hidpset/fixture/wdm-device-property-trace.json)
-· [Activity ID exchange](../../evidence/audit/stage13hidact/fixture/wdm-activity-trace.json)
+[Original driver load](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hidkd/original/hidclass-trace.json)
+· [Debugger query](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hidkd/fixture/wdm-debugger-trace.json)
+· [IRP allocation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hidirp/fixture/wdm-irp-trace.json)
+· [Persistent USB device properties](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hidpset/fixture/wdm-device-property-trace.json)
+· [Activity ID exchange](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hidact/fixture/wdm-activity-trace.json)
 
 HID profile acceptance remains open. It requires successful initialization
 and report parsing, delivery to the owning client and resolution of queued
@@ -2149,15 +2149,15 @@ inbound bytes. The DLL reports cancellation with Win32 error 995 after xHCI
 has accepted and then retired the transfer. The cancelled read writes no
 bytes, and a subsequent transfer succeeds on the same handle.
 
-[Controller events](../../evidence/audit/stage13usbstat/serial-events.txt)
-· [Original DLL and driver traces](../../evidence/audit/stage13usbstat/winusb-trace.json)
-· [Independently varied payloads](../../evidence/audit/stage13qstate/varied/winusb-trace.json)
+[Controller events](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbstat/serial-events.txt)
+· [Original DLL and driver traces](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbstat/winusb-trace.json)
+· [Independently varied payloads](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13qstate/varied/winusb-trace.json)
 
 The MSI reinstall test removes and reinstalls the product at the same path,
 then restarts the guest. The former handle is rejected by DeviceIoControl and
 CloseHandle, its former link cannot be opened, and the original DLL reads the
 descriptor with the newly issued handle.
-[Reinstall and disk-only start evidence](../../evidence/audit/stage13usbstat/reinstall/generation.json)
+[Reinstall and disk-only start evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbstat/reinstall/generation.json)
 
 Automatic device-interface discovery and binding for unmodified
 third-party Windows callers are open. This evidence uses one virtual
@@ -2168,11 +2168,11 @@ qualification remain open.
 Subsequent testing verified discovery by a Windows caller through
 CfgMgr32 using app-scoped registration written by a reviewed MSI.
 Standard INF installation and SetupAPI discovery remain open.
-[WinUSB evidence](../../evidence/audit/stage13usbprop/)
+[WinUSB evidence](https://github.com/enginsoysal/engacer-os/tree/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbprop)
 
 The private WDM power-setting callbacks observed actual VGA scanout
 changes on the installed QEMU candidate. The fixture observed two
 transitions and verified that an unsubscribed callback stayed inactive.
 On the same image, original HIDCLASS image mapping still stopped before
 DriverEntry on the unresolved ExUnsubscribeWnfStateChange import.
-[HID candidate evidence](../../evidence/audit/stage13hidpow/)
+[HID candidate evidence](https://github.com/enginsoysal/engacer-os/tree/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13hidpow)

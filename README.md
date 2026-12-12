@@ -16,7 +16,7 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Native qualification
 
-[Native acceptance](evidence/M14/12/development/qemu-private-x86-candidate-boot.json), [interrupted two-app lifecycle](evidence/M14/12/development/qemu-private-x86-candidate-x64-lifecycle.json) and [independent public artifact readback](evidence/M14/12/development/public-r3-independent-identity-audit.json) record the tested build and scope. Physical USB boot and Secure Boot have no qualification for this release.
+[Native acceptance](evidence/M14/12/development/qemu-private-x86-candidate-boot.json), [interrupted two-app lifecycle](evidence/M14/12/development/qemu-private-x86-candidate-x64-lifecycle.json) and [independent public artifact readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/M14/12/development/public-r3-independent-identity-audit.json) record the tested build and scope. Physical USB boot and Secure Boot have no qualification for this release.
 
 The [M14.12 milestone](docs/milestones/m14-12.md) tracks remaining work. See the [app environment architecture](docs/architecture/windows-app-environments.md) and [ordered M14 program](docs/milestones/m14-consolidated.md) for the broader Windows compatibility scope.
 

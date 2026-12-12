@@ -88,7 +88,7 @@ passed. It observed the missing DLL before repair and measured SHA-256
 500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e after
 repair, matching the original payload. App B retained its own VirGL
 context after app A was removed. Evidence is recorded in
-[qemu-repair-optimized-audit.json](../../evidence/M14/13/development/qemu-repair-optimized-audit.json).
+[qemu-repair-optimized-audit.json](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/M14/13/development/qemu-repair-optimized-audit.json).
 
 ## Round 3 — Remaining optimized release entry points
 
@@ -122,7 +122,7 @@ a direct revision 3 release link. The static homepage response contained
 release data, but its final rendered download controls were outside
 this readback. The run did not independently repeat all six guest tests.
 
-[Independent artifact readback](../../evidence/M14/12/development/public-r3-independent-identity-audit.json)
+[Independent artifact readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/M14/12/development/public-r3-independent-identity-audit.json)
 
 End-to-end audit coverage remains 0 of 8 areas. M14 roadmap progress
 remains 10 of 17 stages marked complete (59%).
@@ -143,8 +143,8 @@ gates unconditional. Under optimization the newer observers refused
 altered ISO and ZIP bytes before starting a VM. The hardened QEMU
 observer also completed the positive run under optimization.
 
-- [QEMU boot report](../../evidence/M14/12/development/qemu-public-r3-independent-boot.json)
-- [VMware boot and original 7-Zip report](../../evidence/M14/12/development/vmware-public-r3-independent-boot.json)
+- [QEMU boot report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/M14/12/development/qemu-public-r3-independent-boot.json)
+- [VMware boot and original 7-Zip report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/M14/12/development/vmware-public-r3-independent-boot.json)
 
 These tests qualify the specified public artifact and virtual profiles.
 Physical boot and other build editions remain open. End-to-end audit
@@ -190,8 +190,8 @@ It verified the no-repaint and immediate repaint observations, two live
 resizes, 12 swaps, 87,162 matching visible pixels and zero retained pages.
 The negative run and successful result are recorded below.
 
-- [Old build rejection](../../evidence/M14/13/development/qemu-move-window-repaint-before.log)
-- [Corrected build](../../evidence/M14/13/development/qemu-move-window-repaint.json)
+- [Old build rejection](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/M14/13/development/qemu-move-window-repaint-before.log)
+- [Corrected build](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/M14/13/development/qemu-move-window-repaint.json)
 
 ## Round 8 — Calculator used a stale value after invalid input
 
@@ -205,7 +205,7 @@ The repaired implementation passed 17 established cases and 512 seeded
 comparisons against Python Decimal. Four invalid operation cases
 preserved the error and two corrected entries recovered exact results.
 The host test ran with Python optimization and uses unconditional gates.
-[Host evidence](../../evidence/audit/calculator-host-error-recovery.json)
+[Host evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/calculator-host-error-recovery.json)
 
 The installed QEMU test for the published and corrected builds is
 running. It drives Calculator by normal guest input and checks the
@@ -222,7 +222,7 @@ starts. On the installed guest, the same probe observed `2.1234567` with
 the error set both before and after equals. Backspace followed by equals
 produced `3.123456` and cleared the error. This verifies the Calculator
 repair on native QEMU. The broader desktop audit remains open.
-[Native evidence](../../evidence/audit/calculator-native-error-recovery.json)
+[Native evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/calculator-native-error-recovery.json)
 
 The next desktop check covers failed Calendar note loads. Calendar launches
 a new window from the tray, so the tray date selection does not replace an
@@ -261,7 +261,7 @@ the System Monitor diagnostic at `kernel/desktop/session.c:1201`
 accepted any nonzero request result for each probe. The unmodified
 installed QEMU candidate produced the real expected exceptions and
 timeout, as shown in the recorded serial trace.
-[Unmodified baseline](../../evidence/audit/isolation-diagnostic-before.json)
+[Unmodified baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/isolation-diagnostic-before.json)
 
 The fix records the CPU exit reason in `kernel/desktop/app.c` and
 requires the expected exception vector, timeout, or validated completion
@@ -282,7 +282,7 @@ The guest actually reported vector 13 in place of vector 6 for the first
 probe, then System Monitor still reported success. The test stopped with
 exit 1. Reproduce with `py -3.10 tests/m14/isolation_diagnostic_native.py
 --revision stage13calc --mutate-probe`.
-[Negative QEMU evidence](../../evidence/audit/isolation-diagnostic-mutated-before.json)
+[Negative QEMU evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/isolation-diagnostic-mutated-before.json)
 
 ## Round 11 — Disk-format write verification
 
@@ -303,7 +303,7 @@ production source was untouched. The test covers visibility through
 the block interface, while power-loss and native adapter cases are
 still part of the wider storage audit.
 
-[Disk-format audit evidence](../../evidence/audit/disk-format-write-readback.json)
+[Disk-format audit evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/disk-format-write-readback.json)
 
 Coverage remains 0 of 8 areas signed off, and M14 roadmap progress
 remains 10 of 17 (59%).
@@ -315,16 +315,16 @@ an installation and two disk-only boots under QEMU. The Calendar retest
 confirmed an empty editor and a read-error notice after the malformed
 load. Editing and attempting to save preserved the original bytes, as
 verified by direct readback from the stopped test disk.
-[Verified Calendar repair](../../evidence/audit/calendar-invalid-note-after.json)
+[Verified Calendar repair](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/calendar-invalid-note-after.json)
 
 System Monitor passed with the expected event sequence in the unmodified
 guest. On a separate disposable fixture the same substituted processor
 exception previously accepted was contained and rejected as the wrong
 result. This verifies the diagnostic repair on this build.
-[Corrected normal trace](../../evidence/audit/isolation-diagnostic-after.json)
-[Corrected negative trace](../../evidence/audit/isolation-diagnostic-mutated-after.json)
+[Corrected normal trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/isolation-diagnostic-after.json)
+[Corrected negative trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/isolation-diagnostic-mutated-after.json)
 
-[Installed candidate and disk-only boots](../../evidence/audit/stage13iso-qemu-install.json)
+[Installed candidate and disk-only boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13iso-qemu-install.json)
 
 ## Round 12 — Activation-context compatibility reference
 
@@ -353,7 +353,7 @@ slot in a disposable test install. Its runtime log names `7z.exe`,
 but the file in that slot was the owned audit fixture, whose SHA-256
 is in the report. This evidence does not qualify the original 7-Zip
 application.
-[Matched Windows and native QEMU evidence](../../evidence/audit/activation-context-reference.json)
+[Matched Windows and native QEMU evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/activation-context-reference.json)
 
 ## Round 13 — System message results
 
@@ -383,7 +383,7 @@ the old image. The ANSI control also found six specific English message
 mismatches. An independent host comparison checked all 23 replacement
 table entries against Windows with no mismatches. The rebuilt native
 candidate still needs its same-executable retest.
-[Negative Windows and QEMU differential evidence](../../evidence/audit/format-message-native-before.json)
+[Negative Windows and QEMU differential evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/format-message-native-before.json)
 
 ## Round 14 — M14.13 development evidence identities
 
@@ -405,7 +405,7 @@ the milestone across the declared device profiles.
 
 Audit coverage remains 0 of 8 areas signed off. M14 roadmap progress
 remains 10 of 17 (59%).
-[Development evidence inventory](../../evidence/audit/m1413-local-evidence-inventory.json)
+[Development evidence inventory](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/m1413-local-evidence-inventory.json)
 
 All 64 relative local links in the M14.13 milestone resolve to tracked
 files in this checkout.
@@ -427,7 +427,7 @@ stage13iso`. The UAS run with `--uas` is in progress. This round
 covers the declared virtual xHCI storage path. Physical devices,
 other controllers and full M14.13 acceptance remain open.
 
-[Native BOT audit evidence](../../evidence/audit/usb-bot-random-readback.json)
+[Native BOT audit evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/usb-bot-random-readback.json)
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
@@ -442,7 +442,7 @@ unknown-ID requests with error 317 and left the caller buffers
 intact. The bounded English system-message repair is verified.
 Other languages and message resources outside this profile remain
 outside the tested implementation.
-[Corrected native formatter evidence](../../evidence/audit/format-message-native-after.json)
+[Corrected native formatter evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/format-message-native-after.json)
 
 The initial UAS fixture attempted to reuse a QEMU block node still
 held by the throttled disk. That run stopped with a QMP permission
@@ -453,8 +453,8 @@ DMA pages reclaimed, respectively. Both backing-file hashes matched
 their initial values, and all 3072 bytes imported into the guest came
 from the replacement. Neither test establishes physical hardware
 acceptance.
-[UAS evidence](../../evidence/audit/usb-uas-independent-replacement.json)
-[BOT evidence](../../evidence/audit/usb-bot-independent-replacement.json)
+[UAS evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/usb-uas-independent-replacement.json)
+[BOT evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/usb-bot-independent-replacement.json)
 
 ## Round 16 — Current release claims and original SQLite startup
 
@@ -494,8 +494,8 @@ databases. Its 23-line SQL output, replayed against the first database
 using the host Python SQLite engine, reconstructed the second
 database's rows. This establishes the reference for a native positive
 test. Native comparison and stderr fidelity remain open.
-[Original x64 startup](../../evidence/audit/original-sqldiff-amd64-startup.json)
-[Windows database comparison reference](../../evidence/audit/original-sqldiff-windows-random-reference.json)
+[Original x64 startup](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-amd64-startup.json)
+[Windows database comparison reference](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-windows-random-reference.json)
 
 ## Round 17 — Refusal-key verification and SQLite data comparison
 
@@ -512,7 +512,7 @@ The compiled C host test completed 1502 checks under optimization.
 Two temporary input mutations altered a refusal key and a provider
 name, respectively. Both failed under optimization, without a PASS
 marker. This verifies diagnostic data, not API behavior.
-[Optimized and negative check evidence](../../evidence/audit/target-refusal-generation.json)
+[Optimized and negative check evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/target-refusal-generation.json)
 
 The original SQLite database comparison reached the protected child
 process and returned exit code 0. The ordinary guest console showed
@@ -521,7 +521,7 @@ on Windows, and independent replay could not pass. This remains
 partial implementation. The next controlled comparison redirects the
 original child's output through the implemented inherited pipe so
 the test can distinguish console handling from missing SQL output.
-[Original SQLite console comparison](../../evidence/audit/original-sqldiff-native-compare-before.json)
+[Original SQLite console comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-native-compare-before.json)
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
@@ -532,7 +532,7 @@ exited with code 0. The independent output oracle correctly failed the
 test and recorded the discrepancy. Redirecting the output alone does
 not resolve the compatibility gap. The next check isolates file reads
 and standard-stream writes around the original process.
-[Original SQLite inherited-pipe comparison](../../evidence/audit/original-sqldiff-native-pipe.json)
+[Original SQLite inherited-pipe comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-native-pipe.json)
 
 ### SQLite I/O control
 
@@ -551,7 +551,7 @@ control with `py -3.10 tests/m14/original_sqldiff_audit.py --compare
 --capture-pipe --io-control`. The control is an owned fixture. The
 original vendor comparison remains separately recorded.
 
-[Native I/O control result](../../evidence/audit/original-sqldiff-native-io-control.json)
+[Native I/O control result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-native-io-control.json)
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
@@ -575,8 +575,8 @@ Reproduce with `py -3.10 tests/m14/original_sqldiff_audit.py
 database comparison in the tested file-output mode. The console SQL
 mode and missing-argument diagnostic still need correction.
 
-[Native changeset result](../../evidence/audit/original-sqldiff-native-changeset.json)
-[Protected output-path attempt](../../evidence/audit/original-sqldiff-native-changeset-protected-path.json)
+[Native changeset result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-native-changeset.json)
+[Protected output-path attempt](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-native-changeset-protected-path.json)
 [Vendor implementation and options](https://raw.githubusercontent.com/sqlite/sqlite/version-3.54.1/tool/sqldiff.c)
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
@@ -601,7 +601,7 @@ existing console writer and supports independent closure. The
 plain-console native comparison and stale-handle control are
 pending on the repaired ISO.
 
-[Verified inherited-pipe result](../../evidence/audit/original-sqldiff-native-pipe-verified.json)
+[Verified inherited-pipe result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-native-pipe-verified.json)
 [CreateFileW console-device contract](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew#consoles)
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
@@ -611,14 +611,14 @@ The console trace report is intentionally identified as an
 instrumented-runtime diagnostic. The standard-image positive and
 negative results remain separate. The trace's runtime SHA-256
 identifies the substituted observer build.
-[Console diagnostic trace](../../evidence/audit/original-sqldiff-console-diagnostic.json)
+[Console diagnostic trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-console-diagnostic.json)
 
 The direct console control failed on the previous standard runtime.
 Its first `CreateFileW("CONOUT$", GENERIC_WRITE, ..., OPEN_EXISTING)`
 operation returned error 50. It never reached the writes or original
 application. This isolates the console-device refusal from SQLite's
 database operations.
-[Old standard-runtime console control](../../evidence/audit/console-output-handle-before.json)
+[Old standard-runtime console control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/console-output-handle-before.json)
 
 ## Round 18 — IPP host validation under optimization
 
@@ -637,7 +637,7 @@ tests/m14/ipp1413_host.py`. The transport host fixture uses controlled
 I/O. The independent native two-AppId loopback IPPS replay on the
 recorded development ISO is a separate check.
 
-[Host mutation evidence](../../evidence/audit/ipp-host-optimized-checks.json)
+[Host mutation evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/ipp-host-optimized-checks.json)
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
@@ -656,8 +656,8 @@ SQL statements matched Windows after line-ending normalization.
 Applying that SQL independently reproduced the target rows.
 The no-argument diagnostic remains a separate regression test.
 
-[Console and original binary retest](../../evidence/audit/console-output-handle-after.json)
-[Exact native installation and disk boots](../../evidence/audit/stage13con-qemu-install.json)
+[Console and original binary retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/console-output-handle-after.json)
+[Exact native installation and disk boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13con-qemu-install.json)
 
 The separate no-argument regression on build
 `71b73c66cad5cf7dfe7e5be8cd9584be` also passed. The original process
@@ -666,7 +666,7 @@ as Windows. Both the positive SQL output and the negative console
 message are now verified for the pinned original binary. This closes
 the tested console finding. It qualifies neither every Windows
 console API nor the wider application matrix.
-[Native error-path regression](../../evidence/audit/original-sqldiff-console-error-after.json)
+[Native error-path regression](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-console-error-after.json)
 
 ### IPPS end-to-end replay
 
@@ -691,7 +691,7 @@ is in progress. This is a controlled virtual printer test with
 owned probes under the two installed AppIds, with physical
 printer output still unverified.
 
-[Native two-owner IPPS replay](../../evidence/audit/ipps-two-owners-baseline-replay.json)
+[Native two-owner IPPS replay](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/ipps-two-owners-baseline-replay.json)
 
 The native print test previously left the previous `results.json`
 success in place when a new invocation failed before reaching its
@@ -701,14 +701,14 @@ exception. An isolated optimized host check preloaded an old
 success, then injected an endpoint-startup error. The current report
 was unpassed both during setup and after failure. The original
 historical evidence remains separate from the per-run report.
-[Stale success regression](../../evidence/audit/ipps-stale-report-rejection.json)
+[Stale success regression](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/ipps-stale-report-rejection.json)
 
 A separate integrity readback grouped the audit's ISO-bound reports
 by build and independently hashed all five corresponding local ISO
 files. Every recorded build-and-digest pair matched its local
 manifest and ISO bytes. This check also includes negative results;
 an artifact identity link does not change a failed test's outcome.
-[Audit artifact readback](../../evidence/audit/local-audit-iso-readback.json)
+[Audit artifact readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/local-audit-iso-readback.json)
 
 The optimized native replay passed on the same verified historical
 ISO. App A and B received separately randomized 627-byte PDFs.
@@ -726,7 +726,7 @@ PDF hashes and both capture digests are recorded. The result
 qualifies the declared loopback TLS profile, with physical
 printing and integrated candidate acceptance still open.
 
-[Randomized two-owner native print evidence](../../evidence/audit/ipps-two-owners-random-optimized.json)
+[Randomized two-owner native print evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/ipps-two-owners-random-optimized.json)
 
 ## Round 19 — Native IPPS rejects an untrusted certificate
 
@@ -751,7 +751,7 @@ Reproduce with `py -3.10 -O tests/m14/print1413_native.py --submit
 trust profile. A physical printer and the overall release acceptance
 remain open.
 
-[Native negative and trusted recovery evidence](../../evidence/audit/ipps-untrusted-certificate-native.json)
+[Native negative and trusted recovery evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/ipps-untrusted-certificate-native.json)
 
 Audit coverage remains 0 of 8 areas signed off, and M14 roadmap
 progress remains 10 of 17 (59%).
@@ -783,8 +783,8 @@ readback. The journal ran 543 checks against production C; changing the
 foreign-file patch outcome expected by the oracle to success caused it
 to fail and remove a seeded stale success report.
 
-[Volume run](../../evidence/audit/volume6-host-optimized.json) ·
-[MSI journal run](../../evidence/audit/msi-journal-optimized.json)
+[Volume run](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/volume6-host-optimized.json) ·
+[MSI journal run](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/msi-journal-optimized.json)
 
 These tests qualify host execution with adapter faults. Guest power-loss
 recovery and physical storage qualification remain open. Audit coverage
@@ -805,7 +805,7 @@ Restored the original release report by exact hash and independently
 checked all 106 evidence hashes in the [M6 acceptance record](../../evidence/M6/acceptance-results.json).
 All matched. The volume runner now writes fresh reports under
 `build/m6/volume`. A new optimized run passed, and the separately archived
-[audit result](../../evidence/audit/volume6-host-optimized.json) matches the
+[audit result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/volume6-host-optimized.json) matches the
 current runner's SHA-256. Reproduce with `py -3.10 -O tests/m6/volume.py`.
 
 This checks the archived evidence bytes and current host behavior.
@@ -847,7 +847,7 @@ native handling of that state. Exact interruption during a live
 migration, interrupted EXE migration and physical storage remain
 unverified by this run.
 
-[Native readback report](../../evidence/audit/migration1412-optimized-native.json)
+[Native readback report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/migration1412-optimized-native.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -876,7 +876,7 @@ Reproduce with `py -3.10 -O tests/m8/rename.py`. For publication, compile
 `-O2 -DNDEBUG -DENGINE_M7 -DENGINE_M8 -DENGINE_M11 -DENGINE_M14 -Iinclude`,
 then execute the result.
 
-[Run counts, mutations and hashes](../../evidence/audit/storage-publication-optimized.json)
+[Run counts, mutations and hashes](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/storage-publication-optimized.json)
 
 These storage-callback tests leave live guest and physical power-loss
 recovery open. Audit coverage remains 0 of 8 areas signed off, and the M14
@@ -903,7 +903,7 @@ readback mismatch despite the original successful exit.
 Reproduce with `py -3.10 -O tests/m14/original_sqldiff_audit.py
 --revision stage13con --compare --capture-pipe --seed 1962276700`.
 
-[Native output and replay evidence](../../evidence/audit/original-sqldiff-randomized-native.json)
+[Native output and replay evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqldiff-randomized-native.json)
 
 This is genuine execution of one vendor tool on the recorded development
 image. The wider original-application matrix remains open. Audit coverage
@@ -951,7 +951,7 @@ being structurally valid.
 Reproduce with `py -3.10 -O tests/m14/original_sqldiff_audit.py
 --revision stage13con --compare --capture-pipe --sqlite-shell
 --sqlite-write --seed 1091730739`.
-[Native transaction and readback](../../evidence/audit/original-sqlite-write-native.json)
+[Native transaction and readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/original-sqlite-write-native.json)
 
 This establishes genuine commit and rollback for one application on the
 recorded development build. Abrupt interruption during commit,
@@ -1009,7 +1009,7 @@ disconnect released all seven DMA pages assigned to the first device.
 Classify this specific import and persistence path as genuine.
 
 Reproduce with `py -3.10 -O tests/m14/usb_transfer_detach1413_native.py
---image-revision stage13iso`. [Native Files and restart evidence](../../evidence/audit/files-usb-import-restart-native.json)
+--image-revision stage13iso`. [Native Files and restart evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/files-usb-import-restart-native.json)
 
 Physical USB and broader Files workflows remain open. Audit coverage
 remains 0 of 8 areas signed off, and the M14 roadmap remains 10 of 17 (59%).
@@ -1036,7 +1036,7 @@ existing disposable test app slot.
 
 Reproduce with `py -3.10 -O tests/m14/thread_native2.py
 --image-revision stage13con --preemption --cycles 1`.
-[Native thread and assembly evidence](../../evidence/audit/windows-thread-preemption-native.json)
+[Native thread and assembly evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-thread-preemption-native.json)
 
 This establishes native noncooperative thread progress on the recorded
 development build. Scheduler fairness across priorities, multiprocess
@@ -1062,7 +1062,7 @@ effect under these two ready-thread conditions.
 
 Reproduce with `py -3.10 -O tests/m14/thread_native2.py
 --image-revision stage13con --preemption --cycles 1`.
-[Native thread priority report](../../evidence/audit/windows-thread-priority-native.json)
+[Native thread priority report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-thread-priority-native.json)
 
 This does not qualify every priority band, starvation behavior, or
 scheduling across competing processes. Audit coverage remains 0 of 8
@@ -1122,7 +1122,7 @@ timeout, and Calculator opened afterward.
 
 Reproduce with `py -3.10 -O tests/m14/svga1413_vmware.py
 --image-revision stage13signal --windows`.
-[VMware RGB and fence evidence](../../evidence/audit/vmware-svga-exact-rgb-native.json)
+[VMware RGB and fence evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/vmware-svga-exact-rgb-native.json)
 
 Physical GPU qualification and spontaneous timeout recovery stay open.
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
@@ -1149,7 +1149,7 @@ Build via `tools/build/m6.py` using revision `stage13audit` and profile
 --image-revision stage13audit`. Run `tests/m14/native1.py --stage 13
 --image-revision stage13audit --profile compact` and
 `tests/m14/vmware4.py --stage 13 --image-revision stage13audit --boot-only`.
-[Same-media install and disk boot evidence](../../evidence/audit/stage13audit-exact-qemu-vmware-boot.json)
+[Same-media install and disk boot evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13audit-exact-qemu-vmware-boot.json)
 
 Full feature acceptance on this exact build, Secure Boot and physical
 hardware still need separate runs. Audit coverage remains 0 of 8 areas
@@ -1179,7 +1179,7 @@ Run `py -3.10 -O tests/m14/usb_transfer_detach1413_native.py
 --image-revision stage13audit` with and without `--uas`. Run
 `py -3.10 -O tests/m14/audio1413_native.py --image-revision stage13audit`
 with `--seed 1096745261` for playback and `--without-controller` for
-the failure case. [Same-ISO USB and HDA evidence](../../evidence/audit/stage13audit-exact-usb-hda.json)
+the failure case. [Same-ISO USB and HDA evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13audit-exact-usb-hda.json)
 
 The audio caller is synthetic. Original multimedia callers, the rest
 of the device matrix and physical hardware remain open. Audit coverage
@@ -1237,7 +1237,7 @@ Reproduce with `py -3.10 -O tests/m14/svga1413_vmware.py
 --image-revision stage13audit --windows` and
 `py -3.10 -O tests/m14/file_control1413_native.py
 --image-revision stage13audit --file-size 5327`.
-[Same-ISO SVGA and file controls](../../evidence/audit/stage13audit-exact-svga-file-control.json)
+[Same-ISO SVGA and file controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13audit-exact-svga-file-control.json)
 
 The file-control evidence covers tested operations on regular files.
 Physical GPU, general device IOCTL support and the full release matrix
@@ -1307,7 +1307,7 @@ Reproduce with `py -3.10 -O tests/m14/file_control1413_native.py
 --image-revision stage13audit --gpu --wgl` and
 `py -3.10 -O tests/m14/private_services1412_native.py
 --image-revision stage13audit --gpu`.
-[Same-ISO WGL and GPU ownership evidence](../../evidence/audit/stage13audit-exact-wgl-gpu-owners.json)
+[Same-ISO WGL and GPU ownership evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13audit-exact-wgl-gpu-owners.json)
 
 These tests qualify the reported virtual rendering paths. Original
 OpenGL callers, wider compute and physical GPUs remain open. Audit
@@ -1370,7 +1370,7 @@ Reproduce with `py -3.10 -O tests/m14/print1413_native.py
 --image-revision stage13audit` and
 `py -3.10 -O tests/m14/original_sqldiff_audit.py --revision stage13audit
 --compare --capture-pipe --sqlite-shell --sqlite-write --seed 1987064429`.
-[Same-ISO spool and SQLite evidence](../../evidence/audit/stage13audit-exact-spool-sqlite.json)
+[Same-ISO spool and SQLite evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13audit-exact-spool-sqlite.json)
 
 End-to-end IPPS remains independently qualified only on the separately
 configured development trust profile. Physical printing and broad
@@ -1397,8 +1397,8 @@ To reproduce, extract two disposable copies of the Round 33 VMware
 starter and set `uefi.secureBoot.enabled` to `FALSE` and `TRUE`
 respectively in their VMX files. Use the same verified ISO bytes and
 new blank disks. Compare the firmware `vmware.log` and guest serial
-output. [Firmware and EFI inspection](../../evidence/audit/stage13audit-secure-boot-refusal.json) ·
-[Firmware screen](../../evidence/audit/stage13audit-secure-boot-refused.png)
+output. [Firmware and EFI inspection](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13audit-secure-boot-refusal.json) ·
+[Firmware screen](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13audit-secure-boot-refused.png)
 
 The historical owner-enrolled M4.5 Secure Boot qualification applies
 to its own signed artifacts. The current VMware result does not
@@ -1462,7 +1462,7 @@ pinned build toolchain and Python dependencies. Build `stage13repro`
 with `tools/build/m6.py` and `distros/engacer-desktop-m14-stage13.json`,
 then run `py -3.10 -O tests/m14/native1.py --stage 13
 --image-revision stage13repro --profile compact`.
-[Clean build and native boot evidence](../../evidence/audit/stage13repro-clean-build-and-boot.json)
+[Clean build and native boot evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13repro-clean-build-and-boot.json)
 
 The fixed build is a new revision. Full feature and hardware
 acceptance, and byte-identical repeat builds of that revision, remain
@@ -1479,7 +1479,7 @@ pinned PyCdlib dependency also supplies the modification date while
 serializing the volume descriptor. This is a medium-severity
 reproducibility defect. The remediation must control timestamps at
 write time and verify repeated hashes and boot behavior.
-[Repeat packaging evidence](../../evidence/audit/stage13repro-media-repeat.json)
+[Repeat packaging evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13repro-media-repeat.json)
 
 This check covers packaging only. Audit coverage remains 0 of 8 areas
 signed off. The M14 roadmap remains 10 of 17 (59%).
@@ -1494,7 +1494,7 @@ parsed BIOS and UEFI boot members matched the pre-fix payload hashes.
 Boot verification of the corrected ISO and a second independent full
 build remain open. Audit coverage remains 0 of 8 areas signed off, and
 the M14 roadmap remains 10 of 17 (59%).
-[Corrected packaging evidence](../../evidence/audit/stage13repro-media-repeat-fixed.json)
+[Corrected packaging evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13repro-media-repeat-fixed.json)
 
 ### Round 46 - live boot of the corrected ISO
 
@@ -1503,7 +1503,7 @@ SeaBIOS. Both runs reported preemption and balanced page accounting.
 The test booted the live CD without a disk and stopped shortly after
 kernel entry. Installer and full feature acceptance for this ISO
 remain open, as does a two-build clean reproducibility test.
-[QEMU serial evidence and reproduction instructions](../../evidence/audit/stage13repro-media-fixed-qemu.json)
+[QEMU serial evidence and reproduction instructions](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13repro-media-fixed-qemu.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1516,7 +1516,7 @@ installed that exact ISO and booted the resulting disk twice with
 installer media removed. Reproduce with the round 43 commands and
 replace stage13repro with stage13stable in the build and test commands.
 A repeat build and full feature and physical acceptance remain open.
-[Build hashes and QEMU results](../../evidence/audit/stage13stable-clean-build-and-boot.json)
+[Build hashes and QEMU results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13stable-clean-build-and-boot.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1529,7 +1529,7 @@ The VMware starter bundled the same ISO. VMware installed onto a
 blank disk, then booted the installed disk twice with the ISO
 disconnected. Secure Boot was off and the test was run in boot-only
 mode. Physical and full application acceptance remain open.
-[Image comparison and VMware results](../../evidence/audit/stage13stable-repeat-build-and-vmware.json)
+[Image comparison and VMware results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13stable-repeat-build-and-vmware.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1543,7 +1543,7 @@ the exact round 48 starter. Guest input installed the bundled MSI and
 launched, moved and closed the application window. This checks one
 known bundled application and its window lifecycle. Previously unseen
 applications and broader GUI behavior remain open.
-[VMware original MSI evidence](../../evidence/audit/stage13stable-vmware-original-msi.json)
+[VMware original MSI evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13stable-vmware-original-msi.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1568,7 +1568,7 @@ unsupported-import path and user/windows8/providers145.inc:2 for the
 provider table. Implement and independently test the missing CRT
 semantics through the shared provider, then run a functional bzip2recover
 case with a generated input. This round covers startup only.
-[Native and Windows observations](../../evidence/audit/stage13stable-original-bzip2recover.json)
+[Native and Windows observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13stable-original-bzip2recover.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1615,7 +1615,7 @@ from the import errors and further unsupported exports reached the
 24-error reporting cap. A controlled host test passed seven checks of
 the exact stream adapter. Actual redirected CRT I/O in the guest
 remains unverified.
-[Build, boot and application retest](../../evidence/audit/stage13crt-build-boot-and-retest.json)
+[Build, boot and application retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt-build-boot-and-retest.json)
 
 ### Round 53 - original SQLite regression after CRT changes
 
@@ -1628,7 +1628,7 @@ round 40 command with stage13crt and the new seed, allowing the new
 revision in memory. This verifies the known SQLite transaction and
 process-output journey on the new candidate. It does not exercise the
 new msvcrt fgetc adapter directly.
-[SQLite regression report](../../evidence/audit/stage13crt-original-sqlite-regression.json)
+[SQLite regression report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt-original-sqlite-regression.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1650,7 +1650,7 @@ initialization. Test inherited redirection with a separately launched
 child to compare equivalent startup conditions. The guest result
 establishes direct adapter behavior only. Interactive console input,
 full stdio semantics and the original bzip2recover case remain open.
-[Native CRT pipe result](../../evidence/audit/stage13crt-native-pipe.json)
+[Native CRT pipe result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt-native-pipe.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1669,7 +1669,7 @@ the first expected byte in the child from 00 to 01 while leaving the
 pipe data untouched resulted in exit 20 and no success marker in both.
 
 The post-start SetStdHandle difference from round 54 remains open.
-[Positive and negative observations](../../evidence/audit/stage13crt-native-inherited-pipe.json)
+[Positive and negative observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt-native-inherited-pipe.json)
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
 
@@ -1684,7 +1684,7 @@ startup did not redirect the established CRT stream (exit 20), whereas
 the inherited pipe case read all five bytes and got EOF twice (exit 0).
 Broader descriptor and CRT APIs, interactive console input, and the
 original bzip2recover case remain open.
-[QEMU and Windows results](../../evidence/audit/stage13crt2-standard-handle-parity.json)
+[QEMU and Windows results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt2-standard-handle-parity.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1701,7 +1701,7 @@ stage13crt2 --seed 918273645, then repeat with --without-controller.
 For this audit the revision was added to the harness allowlist in
 memory. This is a virtual HDA test using the development x64 caller.
 Original media app and physical audio acceptance remain open.
-[Audio results](../../evidence/audit/stage13crt2-hda.json)
+[Audio results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt2-hda.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1715,7 +1715,7 @@ respectively, were reclaimed. The replacement device supplied a new
 The source backings were unchanged. This establishes virtual
 transport teardown and resumed storage access. Physical controllers,
 and native execution of original Windows USB drivers, remain open.
-[USB test results](../../evidence/audit/stage13crt2-usb-transfer-detach.json)
+[USB test results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt2-usb-transfer-detach.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1734,7 +1734,7 @@ stale generation assertion fail in the compiled test executable.
 The test mocks the generation store and device backends, so an actual
 reinstallation with a live old device client remains open. See
 kernel/windows8/process.c:1483 for the guard.
-[Native spool and host mutation results](../../evidence/audit/stage13crt2-spool-and-generation-mutation.json)
+[Native spool and host mutation results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt2-spool-and-generation-mutation.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1756,7 +1756,7 @@ retained the personal document. Reproduce with generation1410_native.py
 --private-registry without -O, substituting stage13crt2 for stage10
 (and STAGE13CRT2 for STAGE10) in the harness for this candidate.
 A device client held alive across reinstallation remains unverified.
-[Native lifecycle and disk readback](../../evidence/audit/stage13crt2-native-generation-registry.json)
+[Native lifecycle and disk readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt2-native-generation-registry.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1773,7 +1773,7 @@ contexts. Reproduce with private_services1412_native.py --gpu
 in the harness. The fixture executes real VirGL work within each
 AppId. Original render applications and physical graphics acceptance
 remain open.
-[Two-owner VirGL and service evidence](../../evidence/audit/stage13crt2-two-gpu-owners.json)
+[Two-owner VirGL and service evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt2-two-gpu-owners.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1788,7 +1788,7 @@ readback preserved the output buffer, and zero pages remained.
 Run file_control1413_native.py --image-revision stage13crt2 --gpu
 --wgl after allowing the new revision in that test harness.
 This is a synthetic caller on QEMU virtio-gpu-gl-pci.
-[WGL and compositor results](../../evidence/audit/stage13crt2-wgl-readback.json)
+[WGL and compositor results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt2-wgl-readback.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1801,7 +1801,7 @@ The host test reported failure and returned exit 1. The original
 ISO and the initial positive report were retained. This validates
 the readback assertion for this pixel, including propagation of a
 failure from the guest to the test process.
-[Mutation and observed exits](../../evidence/audit/stage13crt2-wgl-negative-oracle.json)
+[Mutation and observed exits](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt2-wgl-negative-oracle.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1819,7 +1819,7 @@ Reproduce with thread_native2.py --image-revision stage13crt2
 using the matching ISO name. Both ran with optimization enabled.
 This does not cover every priority class, memory pressure condition
 or cross-process scheduling workload.
-[Scheduler and isolation observations](../../evidence/audit/stage13crt2-scheduler-isolation.json)
+[Scheduler and isolation observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crt2-scheduler-isolation.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1909,7 +1909,7 @@ test distro, then run native1.py --stage 13 --image-revision
 stage13jobmeta --profile compact and print1413_native.py
 --image-revision stage13jobmeta --submit --job-control. The harness
 uses the existing loopback certificate fixture.
-[Exact build, boot and printer results](../../evidence/audit/stage13jobmeta-ipps-titles.json)
+[Exact build, boot and printer results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13jobmeta-ipps-titles.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1923,7 +1923,7 @@ the native caller exited 107, and the host test recorded failure
 and exited 1. The accepted PDF was byte-identical to the positive
 round's fixture. This establishes that the endpoint checks the title
 in addition to the PDF body.
-[Wrong-title control](../../evidence/audit/stage13jobmeta-ipps-negative-title.json)
+[Wrong-title control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13jobmeta-ipps-negative-title.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1940,7 +1940,7 @@ traffic but accepted zero jobs. Reproduce with print1413_native.py
 --image-revision stage13jobmeta --submit --job-control --two-apps
 --untrusted-first and the round 68 test distro and certificate fixture.
 Original print clients and physical printers remain unverified.
-[Two-owner print and certificate evidence](../../evidence/audit/stage13jobmeta-ipps-two-owners.json)
+[Two-owner print and certificate evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13jobmeta-ipps-two-owners.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1956,7 +1956,7 @@ Secure Boot was disabled in the VMware starter. Physical device
 and complete original application acceptance remain open.
 Reproduce with the round 47 and 48 commands substituting
 stage13checked and omitting --boot-only from vmware4.py.
-[Standard distro observations](../../evidence/audit/stage13checked-standard-media.json)
+[Standard distro observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13checked-standard-media.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1969,7 +1969,7 @@ booted from disk twice with its installation medium disconnected.
 Reproduce with native1.py --stage 13 --image-revision stage13checked
 --profile compact using --media usb and then --firmware bios in
 separate runs. Physical USB boot and Secure Boot remain open.
-[USB and SeaBIOS reports](../../evidence/audit/stage13checked-usb-bios.json)
+[USB and SeaBIOS reports](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13checked-usb-bios.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -1986,7 +1986,7 @@ a zero PE certificate table. This is a confirmed qualification
 failure for stock VMware Secure Boot. The USB media was inspected
 but the VMware refusal was observed from ISO. A Dell Precision
 7520 boot, especially with Secure Boot disabled, remains unverified.
-[Current ISO and USB inspection](../../evidence/audit/stage13checked-secure-boot-refusal.json)
+[Current ISO and USB inspection](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13checked-secure-boot-refusal.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2007,8 +2007,8 @@ failure screen. Both the serial output and the observed screen
 showed the loader start and the file-open failure. This does not
 identify the cause on the physical Dell or cover failure after
 firmware handoff.
-[QEMU USB report](../../evidence/audit/stage13bootdiag-usb.json)
-[Observed firmware screen](../../evidence/audit/stage13bootdiag-missing-init.png)
+[QEMU USB report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13bootdiag-usb.json)
+[Observed firmware screen](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13bootdiag-missing-init.png)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2089,7 +2089,7 @@ individually. Use pinned secure OVMF code, disposable Setup Mode
 variables and QEMU xHCI. Require kernel entry only for the original
 bytes. Enrollment, verified signed installation and physical Secure
 Boot remain open.
-[Observed digests and traces](../../evidence/audit/stage13bootdiag-streaming-digests.json)
+[Observed digests and traces](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13bootdiag-streaming-digests.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2112,7 +2112,7 @@ Give only disposable QEMU instances copies of the enrolled vars.
 The certificate is test-specific. This proves an authenticated
 live boot with enrolled virtual firmware. Installed-disk signing
 and boot, stock OEM trust and the physical Dell remain open.
-[Owner-enrolled boot observations](../../evidence/audit/stage13bootdiag-enrolled-secure-boot.json)
+[Owner-enrolled boot observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13bootdiag-enrolled-secure-boot.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2136,7 +2136,7 @@ from that disk twice using the same disposable enrolled OVMF variables.
 The installer did not write the signed loader in this test. Building
 installation media that deploy it automatically, OEM trust and the
 physical Dell remain open.
-[Installed-disk observations](../../evidence/audit/stage13bootdiag-enrolled-installed-disk.json)
+[Installed-disk observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13bootdiag-enrolled-installed-disk.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2159,7 +2159,7 @@ The direct boot used the enrolled policy template without the
 installer boot entry and normal disk discovery. The retained-USB
 restart is a confirmed open failure, so this is not full installation
 acceptance. Stock OEM trust and the physical Dell remain open.
-[Signed installation and disk-only traces](../../evidence/audit/stage13enrolled-signed-install.json)
+[Signed installation and disk-only traces](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13enrolled-signed-install.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2180,7 +2180,7 @@ With matching USB attached, firmware can select the live loader
 before chain-starting the disk loader. Investigate using the real
 installed ESP device path or inspecting the pre-chain memory map.
 Direct disk boot after disconnecting USB remains verified in round 80.
-[Failed guarded-restart evidence](../../evidence/audit/stage13chainfix-retained-usb-retest.json)
+[Failed guarded-restart evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13chainfix-retained-usb-retest.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2201,7 +2201,7 @@ only when it creates a direct entry, so the same entry cannot cause
 another automatic reset on later boots. The host test passed again.
 A new signed installation run is required to verify the one-shot
 restart with USB retained.
-[Observed restart failure](../../evidence/audit/stage13direct-retained-usb-restart.json)
+[Observed restart failure](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13direct-retained-usb-restart.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2221,7 +2221,7 @@ Reproduce with b8c036cf using the round 80 owner-signed build and
 enrolled QEMU setup with revision stage13bootnext. Leave USB
 attached during the installer restart. Future diagnosis should
 inspect the firmware variable store and memory map across a reset.
-[BootNext failure evidence](../../evidence/audit/stage13bootnext-retained-usb-retest.json)
+[BootNext failure evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13bootnext-retained-usb-retest.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2244,7 +2244,7 @@ and compare it with the target GPT entry. This establishes that the
 write persisted and that a wrong partition GUID or range did not
 cause the observed failure. Why firmware continued to select E000
 remains open. No reset logic was changed in this round.
-[NVRAM and GPT readback](../../evidence/audit/stage13bootnext-nvram-readback.json)
+[NVRAM and GPT readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13bootnext-nvram-readback.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2269,7 +2269,7 @@ twice with USB detached. Each successful boot trace reports
 SecureBoot=1 and SetupMode=0. This verifies the default signed
 installation path on this virtual profile. Lower-memory support and
 physical device qualification remain open.
-[Corrected Secure Boot installation evidence](../../evidence/audit/stage13enrolled-verified-install-512.json)
+[Corrected Secure Boot installation evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13enrolled-verified-install-512.json)
 
 Audit coverage remains 0 of 8 areas signed off, and the M14 roadmap
 remains 10 of 17 (59%).
@@ -2291,7 +2291,7 @@ the current resolver. No driver binary was loaded in this check.
 | hidclass.sys | 12 | 149 |
 | stornvme.sys | 0 | 25 |
 
-[Per-symbol results and original file hashes](../../evidence/audit/m14-13-original-driver-import-coverage.json)
+[Per-symbol results and original file hashes](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/m14-13-original-driver-import-coverage.json)
 
 | Current acceptance criterion | Established evidence | Open work |
 | --- | --- | --- |
@@ -2321,7 +2321,7 @@ Reproduce with file_control1413_native.py --image-revision
 stage13checked --driver --reference-driver winusb. The audit applied
 the equivalent driver and revision substitution to that harness in
 memory and ran under Python optimization.
-[Original WinUSB refusal report](../../evidence/audit/stage13checked-winusb-native-refusal.json)
+[Original WinUSB refusal report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13checked-winusb-native-refusal.json)
 
 ### Round 88 - close WDM removal admission atomically
 
@@ -2357,7 +2357,7 @@ Reproduce with native1.py on stage13wdm, then file_control1413_native.py
 (admit the new revision in that test), and usb_transfer_detach1413_native.py
 with and without --uas. This records the lifecycle correction and
 leaves original driver support open.
-[WDM and USB results](../../evidence/audit/stage13wdm-removal-and-usb.json)
+[WDM and USB results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wdm-removal-and-usb.json)
 
 ### Round 90 - private driver fast mutex synchronization
 
@@ -2393,7 +2393,7 @@ operation remain unverified.
 Reproduce with native1.py --stage 13 --image-revision stage13mutex
 --profile compact, followed by file_control1413_native.py
 --image-revision stage13mutex --driver --reference-driver winusb.
-[QEMU boot and WDM results](../../evidence/audit/stage13mutex-native-wdm.json)
+[QEMU boot and WDM results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13mutex-native-wdm.json)
 
 
 ### Round 92 - negative guest test for driver synchronization
@@ -2466,7 +2466,7 @@ The runner clears its previous WDM logs and import sidecar before
 building the fixture. A controlled early build failure left neither
 a stale WDM log nor a previous passing report and preserved an
 unrelated file. The M14 roadmap remains 10 of 17 stages closed (59%).
-[QEMU results](../../evidence/audit/stage13mutex-random-wdm.json)
+[QEMU results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13mutex-random-wdm.json)
 
 
 ### Round 96 - the device generation host test now exercises GPU dispatch
@@ -2515,7 +2515,7 @@ stage13retire --profile compact. This covers boot and installation
 of the revised kernel. Removal of an active service's own bundle
 and its device reclamation still require direct guest evidence.
 M14 roadmap progress remains 10 of 17 (59%).
-[Clean-build boot results](../../evidence/audit/stage13retire-qemu-boot.json)
+[Clean-build boot results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13retire-qemu-boot.json)
 
 
 ### Round 99 - QEMU VirGL A/B regression on stage13retire
@@ -2530,7 +2530,7 @@ private_services1412_native.py --gpu --image-revision stage13retire.
 This run kept B active during A's removal. Retiring an active A
 and reinstalling A with its old service still present remain open.
 M14 roadmap progress remains 10 of 17 (59%).
-[VirGL A/B results](../../evidence/audit/stage13retire-virgl-two-apps.json)
+[VirGL A/B results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13retire-virgl-two-apps.json)
 
 
 ### Round 100 - maintenance refuses a live same-app service
@@ -2553,7 +2553,7 @@ private_services1412_native.py --gpu --image-revision stage13retire
 --remove-active-gpu-service. Old-generation device handles forced
 past maintenance admission and original WinUSB remain open.
 M14 roadmap progress remains 10 of 17 (59%).
-[Active service removal results](../../evidence/audit/stage13retire-active-service-removal.json)
+[Active service removal results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13retire-active-service-removal.json)
 
 
 ### Round 101 - live-peer reinstall acceptance remains open
@@ -2596,7 +2596,7 @@ out before maintenance. App B's first service child exited zero and
 its next child was created in the same foreground task, which never
 completed within 300 seconds. A full reinstall with B live remains
 unverified. M14 roadmap progress remains 10 of 17 (59%).
-[Original console output and status](../../evidence/audit/stage13retire-original-7zip-console.json)
+[Original console output and status](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13retire-original-7zip-console.json)
 
 
 ### Round 103 - live reinstall separated from service-start diagnosis
@@ -2634,7 +2634,7 @@ original DLL digest. A continuous run from initial installation
 through both removal and reinstall remains pending. In this run B
 was restarted between removal and reinstall. M14 roadmap progress
 remains 10 of 17 (59%).
-[Live-peer reinstall checkpoint results](../../evidence/audit/stage13retire-live-reinstall-checkpoint.json)
+[Live-peer reinstall checkpoint results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13retire-live-reinstall-checkpoint.json)
 
 
 ### Round 105 - continuous GPU peer across removal and reinstall
@@ -2660,7 +2660,7 @@ This is a continuous remove/reinstall check from an installed
 checkpoint. A full cold-start observer using the chooser remains
 unverified, as does original privileged driver execution.
 M14 roadmap progress remains 10 of 17 (59%).
-[Continuous peer results](../../evidence/audit/stage13retire-continuous-peer-reinstall.json)
+[Continuous peer results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13retire-continuous-peer-reinstall.json)
 
 
 ### Round 106 - full installed VirGL lifecycle
@@ -2682,7 +2682,7 @@ private_services1412_native.py --gpu --image-revision stage13retire
 report hashes the exact observer. The separate chooser issue, original
 privileged drivers, physical qualification and release closure remain
 open. M14 roadmap progress remains 10 of 17 (59%).
-[Full VirGL lifecycle results](../../evidence/audit/stage13retire-full-virgl-lifecycle.json)
+[Full VirGL lifecycle results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13retire-full-virgl-lifecycle.json)
 
 
 ### Round 107 - original driver memory comparison contract
@@ -2719,7 +2719,7 @@ Reproduce with native1.py --stage 13 --image-revision stage13compare
 --profile compact, then file_control1413_native.py --image-revision
 stage13compare --driver --reference-driver winusb. M14 roadmap
 progress remains 10 of 17 (59%).
-[Installed QEMU and WDM results](../../evidence/audit/stage13compare-wdm-native.json)
+[Installed QEMU and WDM results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13compare-wdm-native.json)
 
 
 ### Round 109 - shared USB descriptor bounds and USBD lookups
@@ -2768,7 +2768,7 @@ usb_transfer_detach1413_native.py --image-revision stage13usbd both
 with and without --uas. This records the descriptor and native USB
 paths. Original WinUSB transfers and physical-device qualification
 remain unverified. M14 roadmap progress remains 10 of 17 (59%).
-[Installed USBD and USB results](../../evidence/audit/stage13usbd-native-usb.json)
+[Installed USBD and USB results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbd-native-usb.json)
 
 
 ### Round 111 - same stage13usbd ISO in VMware
@@ -2786,7 +2786,7 @@ stage13usbd and vmware4.py --stage 13 --image-revision stage13usbd.
 This was the standard UEFI starter with Secure Boot disabled.
 Physical qualification and original privileged driver operation
 remain open. M14 roadmap progress remains 10 of 17 (59%).
-[VMware results](../../evidence/audit/stage13usbd-native-vmware.json)
+[VMware results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbd-native-vmware.json)
 
 
 ### Round 112 - xHCI short control replies
@@ -2812,7 +2812,7 @@ Reproduce with native1.py --stage 13 --image-revision stage13usbctl
 events were simulated separately; no physical short-reply trace
 was collected. M14 roadmap progress remains 10 of 17 (59%).
 [Intel xHCI specification](https://www.intel.com/content/dam/www/public/us/en/documents/technical-specifications/extensible-host-controler-interface-usb-xhci.pdf#page=471)
-[QEMU USB results](../../evidence/audit/stage13usbctl-native-usb.json)
+[QEMU USB results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13usbctl-native-usb.json)
 
 
 ### Round 113 - counted GUID conversion for private drivers
@@ -2859,7 +2859,7 @@ stage13guid --driver --reference-driver winusb, and
 private_services1412_native.py --image-revision stage13guid.
 Original WinUSB still fails at KeLeaveCriticalRegion. M14
 roadmap progress remains 10 of 17 (59%).
-[Installed driver and COM results](../../evidence/audit/stage13guid-native-driver-and-com.json)
+[Installed driver and COM results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13guid-native-driver-and-com.json)
 
 
 ### Round 115 - exact accepted media at the publication boundary
@@ -2920,7 +2920,7 @@ Reproduce with native1.py --stage 13 --image-revision stage13status
 stage13status --driver --reference-driver winusb. Original WinUSB
 still stopped before DriverEntry at KeLeaveCriticalRegion. M14
 roadmap progress remains 10 of 17 (59%).
-[Installed status translation results](../../evidence/audit/stage13status-native-wdm.json)
+[Installed status translation results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13status-native-wdm.json)
 
 
 ### Round 118 - recoverable missing driver image
@@ -2944,7 +2944,7 @@ Reproduce with native1.py --stage 13 --image-revision stage13missing
 --profile compact, then file_control1413_native.py --image-revision
 stage13missing --driver --reference-driver winusb.
 M14 roadmap progress remains 10 of 17 (59%).
-[Installed missing-driver test](../../evidence/audit/stage13missing-native-wdm.json)
+[Installed missing-driver test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13missing-native-wdm.json)
 
 
 ### Round 119 - recoverable malformed driver headers
@@ -2968,7 +2968,7 @@ Reproduce with native1.py --stage 13 --image-revision stage13badpe
 --profile compact, then file_control1413_native.py --image-revision
 stage13badpe --driver --reference-driver winusb.
 M14 roadmap progress remains 10 of 17 (59%).
-[Installed invalid-image regression](../../evidence/audit/stage13badpe-native-wdm.json)
+[Installed invalid-image regression](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13badpe-native-wdm.json)
 
 
 ### Round 120 - recoverable unmapped driver section rejection
@@ -2989,7 +2989,7 @@ stage13sections --driver --reference-driver winusb. These cases stop
 before mapping. Post-mapping relocation and import table failures
 still need separate lifecycle work. Original WinUSB remains blocked
 at KeLeaveCriticalRegion. M14 roadmap progress remains 10 of 17 (59%).
-[Installed invalid section results](../../evidence/audit/stage13sections-native-wdm.json)
+[Installed invalid section results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13sections-native-wdm.json)
 
 
 ### Round 121 - relocation failure after driver mapping
@@ -3013,7 +3013,7 @@ Reproduce with native1.py --stage 13 --image-revision stage13reloc
 stage13reloc --driver --reference-driver winusb, and
 vmware_starter14.py / vmware4.py --stage 13 --image-revision
 stage13reloc. M14 roadmap progress remains 10 of 17 (59%).
-[Installed QEMU and VMware results](../../evidence/audit/stage13reloc-native.json)
+[Installed QEMU and VMware results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13reloc-native.json)
 
 
 ### Round 122 - native event signaling with prior state
@@ -3038,7 +3038,7 @@ KEVENT pointers, dispatcher-object type errors outside the tested
 profile, and original WinUSB remain open.
 M14 roadmap progress remains 10 of 17 (59%).
 [Windows native event contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-zwsetevent)
-[Installed event and WDM check](../../evidence/audit/stage13event-native.json)
+[Installed event and WDM check](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13event-native.json)
 
 ### Round 123 - WDM buffered-response mutation
 
@@ -3068,8 +3068,8 @@ completion evidence from an unmodified driver and a real device before
 closing the hardware-driver gate. M14 roadmap progress remains 10 of 17
 (59%). This round verifies one callback and does not close an audit area.
 
-[Mutation serial log](../../evidence/audit/stage13event-wdm-mutation.log)
-[Restored fixture result](../../evidence/audit/stage13event-wdm-recheck.json)
+[Mutation serial log](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13event-wdm-mutation.log)
+[Restored fixture result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13event-wdm-recheck.json)
 
 ### Round 124 - measured WDM result in the report
 
@@ -3088,7 +3088,7 @@ file_control1413_native.py --image-revision stage13event --driver
 again stopped at KeLeaveCriticalRegion. No additional closure gate is
 satisfied. M14 roadmap progress remains 10 of 17 (59%).
 
-[Measured report](../../evidence/audit/stage13event-wdm-measured.json)
+[Measured report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13event-wdm-measured.json)
 
 ### Round 125 - measured pending and removal-drain responses
 
@@ -3107,7 +3107,7 @@ WinUSB was still rejected before DriverEntry. Cancellation remains a
 separate guest check, and hardware-driver completion remains open.
 M14 roadmap progress remains 10 of 17 (59%).
 
-[Measured report](../../evidence/audit/stage13event-wdm-pending-measured.json)
+[Measured report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13event-wdm-pending-measured.json)
 
 ### Round 126 - reject success without exactly one WDM completion
 
@@ -3126,7 +3126,7 @@ retained zero app pages. Original WinUSB stopped before DriverEntry.
 Keep the negative cases in the software suite. Privileged driver
 completion remains open. M14 roadmap progress is 10 of 17 (59%).
 
-[Completion-count report](../../evidence/audit/stage13event-wdm-completion-count.json)
+[Completion-count report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13event-wdm-completion-count.json)
 
 ### Round 127 - ReleaseDC window argument on Windows
 
@@ -3169,9 +3169,9 @@ on VirGL. Original rendering callers and physical GPUs still require
 acceptance. M14 roadmap progress is 10 of 17 (59%).
 
 [Windows SetPixelFormat contract](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setpixelformat)
-[Before-fix serial evidence](../../evidence/audit/stage13event-wgl-format-before.log)
-[Installed compact baseline](../../evidence/audit/stage13pixfmt-compact.json)
-[WGL result](../../evidence/audit/stage13pixfmt-wgl.json)
+[Before-fix serial evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13event-wgl-format-before.log)
+[Installed compact baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pixfmt-compact.json)
+[WGL result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pixfmt-wgl.json)
 
 ### Round 129 - exact WGL candidate media on VMware
 
@@ -3188,7 +3188,7 @@ stage13pixfmt and tests/m14/vmware4.py with the same arguments.
 Physical hardware, signed release boot and original hardware-driver
 completion remain open. M14 roadmap progress is 10 of 17 (59%).
 
-[Exact VMware report](../../evidence/audit/stage13pixfmt-vmware.json)
+[Exact VMware report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pixfmt-vmware.json)
 
 ### Round 130 - original SQLite transaction on the WGL candidate
 
@@ -3209,7 +3209,7 @@ dataset for an already-tested application. Compatibility with
 additional vendor apps and device drivers remains open. M14 roadmap
 progress is 10 of 17 (59%).
 
-[Original SQLite transaction evidence](../../evidence/audit/stage13pixfmt-original-sqlite-write.json)
+[Original SQLite transaction evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pixfmt-original-sqlite-write.json)
 
 ### Round 131 - original pdftotext fixed-address image rejected
 
@@ -3238,7 +3238,7 @@ A separate Git LFS attempt hit the harness's 8 MiB disk-readback cap
 before guest launch. It produced no app-compatibility result.
 M14 roadmap progress is 10 of 17 (59%).
 
-[Original pdftotext startup evidence](../../evidence/audit/stage13pixfmt-original-pdftotext-before.json)
+[Original pdftotext startup evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pixfmt-original-pdftotext-before.json)
 
 ### Round 132 - fixed PE expansion intersects the BIOS disk layout
 
@@ -3282,9 +3282,9 @@ functions. Classification: genuine fixed mapping and partial
 application compatibility. Actual PDF conversion remains open.
 M14 roadmap progress is 10 of 17 (59%).
 
-[UEFI result](../../evidence/audit/stage13fixedpe-uefi.json)
-[SeaBIOS result](../../evidence/audit/stage13fixedpe-bios.json)
-[Original pdftotext result](../../evidence/audit/stage13fixedpe-pdftotext-imports.json)
+[UEFI result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fixedpe-uefi.json)
+[SeaBIOS result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fixedpe-bios.json)
+[Original pdftotext result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fixedpe-pdftotext-imports.json)
 
 ### Round 134 - ANSI directory imports use live path state
 
@@ -3310,9 +3310,9 @@ Other Win32 and CRT imports still prevent entry. Classification:
 genuine directory APIs within the tested profile, partial application
 compatibility. M14 roadmap progress is 10 of 17 (59%).
 
-[QEMU compact](../../evidence/audit/stage13ansipath-compact.json)
-[Directory probe](../../evidence/audit/stage13ansipath-directory-probe.json)
-[Original pdftotext](../../evidence/audit/stage13ansipath-pdftotext-imports.json)
+[QEMU compact](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13ansipath-compact.json)
+[Directory probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13ansipath-directory-probe.json)
+[Original pdftotext](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13ansipath-pdftotext-imports.json)
 
 ### Round 135 - same-media firmware and original application regression
 
@@ -3329,8 +3329,8 @@ for a valid image revision and profile. The runner now shortens
 only oversized suite names and preserves the report directory.
 The same invocation then passed. M14 roadmap progress is 10 of 17 (59%).
 
-[QEMU SeaBIOS](../../evidence/audit/stage13ansipath-bios.json)
-[VMware UEFI and original 7-Zip](../../evidence/audit/stage13ansipath-vmware.json)
+[QEMU SeaBIOS](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13ansipath-bios.json)
+[VMware UEFI and original 7-Zip](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13ansipath-vmware.json)
 
 ### Round 136 - exact USB image installs on virtual xHCI
 
@@ -3344,7 +3344,7 @@ The virtual route is verified. Physical USB boot on the Dell
 Precision 7520 and OEM Secure Boot remain open. M14 roadmap
 progress is 10 of 17 (59%).
 
-[Exact USB IMG report](../../evidence/audit/stage13ansipath-usb.json)
+[Exact USB IMG report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13ansipath-usb.json)
 
 ### Round 137 - WinUSB direct import gap by provider
 
@@ -3369,7 +3369,7 @@ driver runtime and WDF request/device lifecycle plus independently
 observed hardware I/O and cancellation. M14 roadmap progress is
 10 of 17 (59%).
 
-[Exact static gap](../../evidence/audit/winusb-private-resolver-gap.json)
+[Exact static gap](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/winusb-private-resolver-gap.json)
 [Critical region semantics](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/critical-regions-and-guarded-regions)
 
 ### Round 138 - native performance counter for HAL and Win32
@@ -3395,8 +3395,8 @@ hardware transfer or physical-device qualification follows.
 M14 roadmap progress is 10 of 17 (59%).
 
 [Microsoft HAL counter contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-kequeryperformancecounter)
-[Installed compact baseline](../../evidence/audit/stage13counter-compact.json)
-[HAL and Win32 guest check](../../evidence/audit/stage13counter-wdm.json)
+[Installed compact baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13counter-compact.json)
+[HAL and Win32 guest check](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13counter-wdm.json)
 
 ### Round 139 - missing HAL counter negative control
 
@@ -3412,8 +3412,8 @@ Classification: the native regression detects this absent HAL contract.
 Original WinUSB still requires the other contracts in round 137.
 M14 roadmap progress is 10 of 17 (59%).
 
-[Before-fix serial evidence](../../evidence/audit/stage13ansipath-hal-counter-before.log)
-[After-fix report](../../evidence/audit/stage13counter-wdm.json)
+[Before-fix serial evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13ansipath-hal-counter-before.log)
+[After-fix report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13counter-wdm.json)
 
 ### Round 140 - scheduler-backed driver events and VMware startup race
 
@@ -3445,9 +3445,9 @@ A fresh image must verify the fix. Original WinUSB still stops at
 KeLeaveCriticalRegion. M14 roadmap progress is 10 of 17 (59%).
 
 [Driver event semantics](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-keinitializeevent)
-[QEMU compact](../../evidence/audit/stage13kevent-compact.json)
-[Driver event check](../../evidence/audit/stage13kevent-wdm.json)
-[VMware failure report](../../evidence/audit/stage13kevent-vmware-first.json)
+[QEMU compact](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kevent-compact.json)
+[Driver event check](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kevent-wdm.json)
+[VMware failure report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13kevent-vmware-first.json)
 
 ### Round 141 - fresh image verifies the AP acknowledgement repair
 
@@ -3465,8 +3465,8 @@ SMP acknowledgement ordering race. This regression run does not
 qualify every SMP profile or physical hardware. M14 roadmap progress
 remains 10 of 17 (59%).
 
-[QEMU compact](../../evidence/audit/stage13quiesce-compact.json)
-[VMware install and disk boot](../../evidence/audit/stage13quiesce-vmware.json)
+[QEMU compact](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13quiesce-compact.json)
+[VMware install and disk boot](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13quiesce-vmware.json)
 
 ### Round 142 - cumulative WDM regression on the SMP repair image
 
@@ -3482,7 +3482,7 @@ baseline. Earlier feature selections remain available for reproducing
 the historic tests. Original WinUSB stops at KeLeaveCriticalRegion.
 M14 roadmap progress remains 10 of 17 (59%).
 
-[Cumulative WDM report](../../evidence/audit/stage13quiesce-wdm.json)
+[Cumulative WDM report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13quiesce-wdm.json)
 
 ### Round 143 - false success from inconsistent synchronous IRP status
 
@@ -3509,9 +3509,9 @@ baseline. Original WinUSB still stops at KeLeaveCriticalRegion.
 M14 roadmap progress is 10 of 17 (59%).
 
 [Microsoft WDM completion guidance](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/different-ways-of-handling-irps-cheat-sheet)
-[Before-fix serial evidence](../../evidence/audit/stage13quiesce-irp-status-before.log)
-[Installed compact baseline](../../evidence/audit/stage13irp-compact.json)
-[After-fix WDM result](../../evidence/audit/stage13irp-wdm.json)
+[Before-fix serial evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13quiesce-irp-status-before.log)
+[Installed compact baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13irp-compact.json)
+[After-fix WDM result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13irp-wdm.json)
 
 ### Round 144 - private driver pool backed by resident pages
 
@@ -3538,8 +3538,8 @@ within the supported driver runtime. Original WinUSB is still
 rejected before DriverEntry. M14 roadmap progress is 10 of 17 (59%).
 
 [Microsoft pool contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-exallocatepool2)
-[Installed compact baseline](../../evidence/audit/stage13pool-compact.json)
-[Private pool result](../../evidence/audit/stage13pool-wdm.json)
+[Installed compact baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pool-compact.json)
+[Private pool result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13pool-wdm.json)
 
 ### Round 145 - signed installation with disposable Secure Boot enrollment
 
@@ -3565,7 +3565,7 @@ after the UI fixture is constructed, run the native1 xHCI test with
 512 MiB, and require the enabled-policy marker for every loader
 entry. M14 roadmap progress is 10 of 17 (59%).
 
-[Signed media and firmware-policy evidence](../../evidence/audit/stage13poolsec-enrolled-boot.json)
+[Signed media and firmware-policy evidence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13poolsec-enrolled-boot.json)
 
 ### Round 146 - release source-digest check survives Python optimization
 
@@ -3614,10 +3614,10 @@ Both profiles retained zero DMA or mapping pages. App-submitted
 Windows compute and physical GPUs still require separate acceptance.
 M14 roadmap progress is 10 of 17 (59%).
 
-[Before-fix teardown](../../evidence/audit/stage13gpuword-teardown-before.log)
-[Installed compact baseline](../../evidence/audit/stage13gpuword-compact.json)
-[Seed 53968](../../evidence/audit/stage13gpuword-seed53968.json)
-[Seed 65535](../../evidence/audit/stage13gpuword-seed65535.json)
+[Before-fix teardown](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuword-teardown-before.log)
+[Installed compact baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuword-compact.json)
+[Seed 53968](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuword-seed53968.json)
+[Seed 65535](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuword-seed65535.json)
 
 ### Round 148 - same-media VirGL lifecycle and WGL presentation
 
@@ -3643,9 +3643,9 @@ and file_control1413_native.py --image-revision stage13gpuword --gpu
 with vmware_starter14.py and vmware4.py --stage 13 --image-revision
 stage13gpuword. M14 roadmap progress is 10 of 17 (59%).
 
-[Two-owner VirGL lifecycle](../../evidence/audit/stage13gpuword-virgl-lifecycle.json)
-[WGL presentation](../../evidence/audit/stage13gpuword-wgl.json)
-[VMware and original 7-Zip](../../evidence/audit/stage13gpuword-vmware.json)
+[Two-owner VirGL lifecycle](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuword-virgl-lifecycle.json)
+[WGL presentation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuword-wgl.json)
+[VMware and original 7-Zip](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuword-vmware.json)
 
 ### Round 149 - original Microsoft graphics caller rejected before entry
 
@@ -3672,7 +3672,7 @@ if the WGL fixture is presented as proof of general GPU app support.
 A functional Direct3D device and rendering path are still required
 for this caller. M14 roadmap progress remains 10 of 17 (59%).
 
-[Original binary load result](../../evidence/audit/stage13gpuword-original-bubbles-refusal.json)
+[Original binary load result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuword-original-bubbles-refusal.json)
 
 ### Round 150 - rectangle operations exercised by a native caller
 
@@ -3695,9 +3695,9 @@ graphics application compatibility. M14 roadmap progress is
 10 of 17 (59%).
 
 [Win32 UnionRect contract](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-unionrect)
-[Before-fix probe](../../evidence/audit/stage13gpuword-rect-api-before.json)
-[Windows and Engacer results](../../evidence/audit/stage13rectapi-probe.json)
-[Original Bubbles on the new image](../../evidence/audit/stage13rectapi-bubbles-refusal.json)
+[Before-fix probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuword-rect-api-before.json)
+[Windows and Engacer results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rectapi-probe.json)
+[Original Bubbles on the new image](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rectapi-bubbles-refusal.json)
 
 ### Round 151 - live physical display mode through Win32
 
@@ -3722,9 +3722,9 @@ display enumeration and application compatibility. M14 roadmap
 progress is 10 of 17 (59%).
 
 [Win32 display mode contract](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumdisplaysettingsw)
-[Installed framebuffer baseline](../../evidence/audit/stage13display-compact.json)
-[Windows and Engacer measurements](../../evidence/audit/stage13display-mode-probe.json)
-[Original Bubbles on the new image](../../evidence/audit/stage13display-bubbles-refusal.json)
+[Installed framebuffer baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13display-compact.json)
+[Windows and Engacer measurements](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13display-mode-probe.json)
+[Original Bubbles on the new image](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13display-bubbles-refusal.json)
 
 ### Round 152 - extended mutex handles backed by kernel ownership
 
@@ -3751,8 +3751,8 @@ partial application compatibility. M14 roadmap progress is
 10 of 17 (59%).
 
 [Win32 mutex contract](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createmutexexw)
-[Windows and Engacer mutex test](../../evidence/audit/stage13mutexex-probe.json)
-[Original Bubbles recheck](../../evidence/audit/stage13mutexex-bubbles-refusal.json)
+[Windows and Engacer mutex test](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13mutexex-probe.json)
+[Original Bubbles recheck](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13mutexex-bubbles-refusal.json)
 
 ### Round 153 - signed M14.13 loader rejects modified payload copies
 
@@ -3774,7 +3774,7 @@ owner-enrolled virtual profile. Factory OEM trust, physical Dell boot
 and release acceptance remain open. M14 roadmap progress is
 10 of 17 (59%).
 
-[Exact tamper offsets, digests and firmware observations](../../evidence/audit/stage13poolsec-tamper-rejection.json)
+[Exact tamper offsets, digests and firmware observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13poolsec-tamper-rejection.json)
 
 ### Round 154 - installed Secure Boot payload enforcement
 
@@ -3799,7 +3799,7 @@ Classification: genuine installed-loader payload enforcement in the
 tested virtual trust profile. Physical boot and factory trust remain
 open. M14 roadmap progress is 10 of 17 (59%).
 
-[Installed-disk exact offsets and outcomes](../../evidence/audit/stage13poolsec-installed-tamper-rejection.json)
+[Installed-disk exact offsets and outcomes](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13poolsec-installed-tamper-rejection.json)
 
 ### Round 155 - UEFI graphics diagnostics before kernel entry
 
@@ -3822,8 +3822,8 @@ Classification: genuine loader diagnostic and kernel entry without a VGA
 device on the tested profile. M14 roadmap progress is 10 of 17 (59%).
 Full audit signoff remains 0 of 8 areas.
 
-[Installed QEMU baseline](../../evidence/audit/stage13gopdiag-compact.json)
-[No-VGA marker sequence](../../evidence/audit/stage13gopdiag-absent.json)
+[Installed QEMU baseline](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gopdiag-compact.json)
+[No-VGA marker sequence](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gopdiag-absent.json)
 
 ### Round 156 - VMware recheck of the same UEFI diagnostic build
 
@@ -3843,7 +3843,7 @@ profile. Physical Dell boot, exact final media and full driver and
 application acceptance remain open. M14 roadmap progress is 10 of 17
 (59%). Full audit signoff remains 0 of 8 areas.
 
-[Exact-media VMware report](../../evidence/audit/stage13gopdiag-vmware.json)
+[Exact-media VMware report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gopdiag-vmware.json)
 
 ### Round 157 - verify VMware file-manager movement from captured pixels
 
@@ -3872,8 +3872,8 @@ launch, movement and close are now independently measured on the
 recorded VMware profile. Round checks complete: 5 of 5. Whole-audit
 signoff remains 0 of 8 areas. M14.13 remains in development.
 
-[Fresh VMware report](../../evidence/audit/stage13gopdiag-vmware-frames.json)
-[Deliberately missing window actions](../../evidence/audit/stage13gopdiag-vmware-frame-negative.json)
+[Fresh VMware report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gopdiag-vmware-frames.json)
+[Deliberately missing window actions](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gopdiag-vmware-frame-negative.json)
 
 ### Round 158 - original file manager on the installed VMware disk
 
@@ -3898,7 +3898,7 @@ previously verified visible window behavior in the named VMware
 profile. The direct readback check passed (1/1). Whole-audit signoff
 remains 0 of 8 areas and M14.13 remains open.
 
-[Independent VMware disk readback](../../evidence/audit/stage13gopdiag-vmware-readback.json)
+[Independent VMware disk readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gopdiag-vmware-readback.json)
 
 ### Round 159 - integrated original-code VMware verification
 
@@ -3917,7 +3917,7 @@ in this VMware UEFI development profile. Integrated rerun passed
 open. Other callers, privileged drivers and physical hardware
 require their own evidence.
 
-[Integrated VMware report](../../evidence/audit/stage13gopdiag-vmware-verified.json)
+[Integrated VMware report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gopdiag-vmware-verified.json)
 
 ### Round 160 - Windows COM API set routing and apartment lifetime
 
@@ -3951,10 +3951,10 @@ this profile, partial application compatibility. Installed build,
 differential probe and original-binary refusal checks completed
 (3/3). Whole-audit signoff remains 0 of 8 areas. M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13comset-compact.json)
-[Windows and Engacer COM probe](../../evidence/audit/stage13comset-probe.json)
-[Initial fixed-base probe refusal](../../evidence/audit/stage13comset-fixed-probe-refusal.json)
-[Original Bubbles refusal](../../evidence/audit/stage13comset-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13comset-compact.json)
+[Windows and Engacer COM probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13comset-probe.json)
+[Initial fixed-base probe refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13comset-fixed-probe-refusal.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13comset-bubbles-refusal.json)
 
 ### Round 161 - Windows registry and PE resource API set routing
 
@@ -3987,9 +3987,9 @@ tested profile, partial original application compatibility.
 Completed this round: 3 of 3 checks. Whole-audit signoff remains
 0 of 8 areas and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13coresets-compact.json)
-[Windows and Engacer registry/resource probe](../../evidence/audit/stage13coresets-probe.json)
-[Original Bubbles refusal](../../evidence/audit/stage13coresets-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13coresets-compact.json)
+[Windows and Engacer registry/resource probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13coresets-probe.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13coresets-bubbles-refusal.json)
 
 ### Round 162 - distinguish the diagnostic limit from renderer support
 
@@ -4016,7 +4016,7 @@ verification are complete. Runtime cap notice and older alias
 integration remain under test in stage13importcap. Whole-audit
 signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Original binary import inventory](../../evidence/audit/bubbles-windows-import-inventory.json)
+[Original binary import inventory](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/bubbles-windows-import-inventory.json)
 
 ### Round 163 - validate image revision names before compiling
 
@@ -4055,8 +4055,8 @@ Direct3D9 import rejection. Installed and original-image diagnostic
 checks completed (2/2). Whole-audit signoff remains 0 of 8 areas
 and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13impcap-compact.json)
-[Original Bubbles refusal and cap marker](../../evidence/audit/stage13impcap-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13impcap-compact.json)
+[Original Bubbles refusal and cap marker](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13impcap-bubbles-refusal.json)
 
 ### Round 165 - timer callback completion waits use real events
 
@@ -4088,9 +4088,9 @@ installation, Windows/Engacer differential, Windows negative control
 and Bubbles import recheck. Whole-audit signoff remains 0 of 8 areas
 and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13timer-compact.json)
-[Windows and Engacer timer wait](../../evidence/audit/stage13timer-probe.json)
-[Original Bubbles refusal](../../evidence/audit/stage13timer-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13timer-compact.json)
+[Windows and Engacer timer wait](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13timer-probe.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13timer-bubbles-refusal.json)
 
 ### Round 166 - Windows multimedia and CRT clocks
 
@@ -4123,9 +4123,9 @@ differential clock probe and original application recheck passed
 (3/3 scoped checks). Whole-audit signoff remains 0 of 8 areas
 and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13clocks-compact.json)
-[Windows and Engacer clock readings](../../evidence/audit/stage13clocks-probe.json)
-[Original Bubbles refusal](../../evidence/audit/stage13clocks-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13clocks-compact.json)
+[Windows and Engacer clock readings](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13clocks-probe.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13clocks-bubbles-refusal.json)
 
 ### Round 167 - checked CRT memory operations and thread-local errno
 
@@ -4155,10 +4155,10 @@ Classification: genuine bounded copy and move operations with
 thread-local errno. Four scoped checks completed (4/4).
 Whole-audit signoff remains 0 of 8 areas. M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13crtmem-compact.json)
-[Windows and Engacer memory probe](../../evidence/audit/stage13crtmem-probe.json)
-[Success-without-copying negative control](../../evidence/audit/stage13crtmem-negative.json)
-[Original Bubbles refusal](../../evidence/audit/stage13crtmem-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmem-compact.json)
+[Windows and Engacer memory probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmem-probe.json)
+[Success-without-copying negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmem-negative.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmem-bubbles-refusal.json)
 
 ### Round 168 - legacy CRT sort, conversion and scalar arithmetic
 
@@ -4186,10 +4186,10 @@ operations in the tested profile, partial original app compatibility.
 Four scoped checks completed (4/4). Whole-audit signoff remains
 0 of 8 areas and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13numbers-compact.json)
-[Windows and Engacer numeric probe](../../evidence/audit/stage13numbers-probe.json)
-[Missing-sort negative control](../../evidence/audit/stage13numbers-negative.json)
-[Original Bubbles refusal](../../evidence/audit/stage13numbers-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13numbers-compact.json)
+[Windows and Engacer numeric probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13numbers-probe.json)
+[Missing-sort negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13numbers-negative.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13numbers-bubbles-refusal.json)
 
 ### Round 169 - thread-local Windows activity identifiers
 
@@ -4219,10 +4219,10 @@ Classification: genuine thread-local ID control, partial original
 application compatibility. Four scoped checks completed (4/4).
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13activity-compact.json)
-[Windows and Engacer activity probe](../../evidence/audit/stage13activity-probe.json)
-[Missing SET_ID negative control](../../evidence/audit/stage13activity-negative.json)
-[Original Bubbles refusal](../../evidence/audit/stage13activity-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13activity-compact.json)
+[Windows and Engacer activity probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13activity-probe.json)
+[Missing SET_ID negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13activity-negative.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13activity-bubbles-refusal.json)
 
 ### Round 170 - initialize VirGL resize targets before committing dimensions
 
@@ -4253,8 +4253,8 @@ the tested QEMU profile. Installed and graphics regression checks
 completed (2/2). No backend fault was injected in this run.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13gpurz-compact.json)
-[Installed WGL resize and presentation](../../evidence/audit/stage13gpurz-wgl.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpurz-compact.json)
+[Installed WGL resize and presentation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpurz-wgl.json)
 
 ### Round 171 - GPU resize test rejects a corrupted initial pixel
 
@@ -4281,8 +4281,8 @@ and recovery after transport faults are still unverified in this
 round. Whole-audit signoff remains 0 of 8 areas and M14.13 remains
 open.
 
-[Modified image install and disk boot](../../evidence/audit/stage13gpubad-compact.json)
-[Exact mutation and intended guest failure](../../evidence/audit/stage13gpubad-negative.json)
+[Modified image install and disk boot](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpubad-compact.json)
+[Exact mutation and intended guest failure](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpubad-negative.json)
 
 ### Round 172 - WGL recovery after loss of the native GPU context
 
@@ -4312,9 +4312,9 @@ Transport fault recovery, original renderer compatibility and
 physical GPU qualification remain open. Whole-audit signoff
 remains 0 of 8 areas and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13gpulos-compact.json)
-[WGL recovery and real pixel readback](../../evidence/audit/stage13gpulos-wgl.json)
-[Regression reproduced on the earlier ISO](../../evidence/audit/stage13gpulos-old-image-negative.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpulos-compact.json)
+[WGL recovery and real pixel readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpulos-wgl.json)
+[Regression reproduced on the earlier ISO](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpulos-old-image-negative.json)
 
 ### Round 173 - identify the original renderer ordinal import
 
@@ -4331,7 +4331,7 @@ Manifest and provider checks completed (2/2). Implementation
 and runtime verification remain open. Whole-audit signoff remains
 0 of 8 areas and M14.13 remains open.
 
-[Manifest identity and ordinal inventory](../../evidence/audit/bubbles-comctl32-ordinal.json)
+[Manifest identity and ordinal inventory](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/bubbles-comctl32-ordinal.json)
 
 ### Round 174 - actual VirtIO GPU error response and app recovery
 
@@ -4360,8 +4360,8 @@ disconnect, command timeouts, preservation across a shared-device
 reset and original renderer support remain open. Whole-audit
 signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Modified ISO install and disk boot](../../evidence/audit/stage13gpuerr-compact.json)
-[Real device error, recovery and exact test patch](../../evidence/audit/stage13gpuerr-recovery.json)
+[Modified ISO install and disk boot](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuerr-compact.json)
+[Real device error, recovery and exact test patch](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gpuerr-recovery.json)
 
 ### Round 175 - native modal TaskDialog and real common-button selection
 
@@ -4393,10 +4393,10 @@ exercised cases, partial TaskDialog and app compatibility.
 Three scoped checks completed (3/3). Whole-audit signoff remains
 0 of 8 areas and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13taskdlg-compact.json)
-[Initial guest automation failure](../../evidence/audit/stage13taskdlg-first-run.json)
-[Windows and actual QEMU button selections](../../evidence/audit/stage13taskdlg-probe.json)
-[Original Bubbles refusal](../../evidence/audit/stage13taskdlg-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13taskdlg-compact.json)
+[Initial guest automation failure](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13taskdlg-first-run.json)
+[Windows and actual QEMU button selections](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13taskdlg-probe.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13taskdlg-bubbles-refusal.json)
 
 ### Round 176 - CRT lock recursion and ANSI version layout
 
@@ -4430,10 +4430,10 @@ handling, partial application compatibility. Four scoped checks
 completed (4/4). Whole-audit signoff remains 0 of 8 areas and
 M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13rtcore-compact.json)
-[Windows and Engacer lock and version probe](../../evidence/audit/stage13rtcore-probe.json)
-[TaskDialog regression](../../evidence/audit/stage13rtcore-dialog.json)
-[Original Bubbles refusal](../../evidence/audit/stage13rtcore-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rtcore-compact.json)
+[Windows and Engacer lock and version probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rtcore-probe.json)
+[TaskDialog regression](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rtcore-dialog.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13rtcore-bubbles-refusal.json)
 
 ### Round 177 - native float trigonometry and MSI memory regression
 
@@ -4478,10 +4478,10 @@ MSI allocation in the tested cases. The five scoped checks
 passed. Broader MSI host test remains unavailable. Whole-audit
 signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13trig-compact.json)
-[Windows and Engacer float comparison](../../evidence/audit/stage13trig-probe.json)
-[Constant sine negative control](../../evidence/audit/stage13trig-negative.json)
-[Original Bubbles refusal](../../evidence/audit/stage13trig-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13trig-compact.json)
+[Windows and Engacer float comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13trig-probe.json)
+[Constant sine negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13trig-negative.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13trig-bubbles-refusal.json)
 
 ### Round 178 - legacy CRT classes, allocation callbacks and fatal exit
 
@@ -4514,9 +4514,9 @@ before entry on __CxxFrameHandler3, _vsnwprintf and Direct3DCreate9.
 The refusal report records observed_import_refusal=true and
 passed=false because the app itself did not run.
 
-[Compact QEMU report](../../evidence/audit/stage13crtold-compact.json)
-[Windows and Engacer CRT comparison](../../evidence/audit/stage13crtold-regular.json)
-[Original Bubbles refusal](../../evidence/audit/stage13crtold-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtold-compact.json)
+[Windows and Engacer CRT comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtold-regular.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtold-bubbles-refusal.json)
 
 The fatal fixture exited with 255 and emitted the same R6008 diagnostic
 on Windows and Engacer. This verifies stderr and termination on that
@@ -4528,7 +4528,7 @@ partial C runtime and original application compatibility. All eight
 scoped controls completed, including the expected Bubbles refusal.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Fatal CRT comparison](../../evidence/audit/stage13crtold-fatal.json)
+[Fatal CRT comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtold-fatal.json)
 
 ### Round 179 - distinguish loader refusal from application failure
 
@@ -4547,8 +4547,8 @@ Classification: genuine loader refusal and genuine post-dispatch failure
 in the two observed cases. Both scoped checks completed. Whole-audit
 signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Original Bubbles refusal](../../evidence/audit/stage13crtold-bubbles-refusal.json)
-[Post-dispatch negative control](../../evidence/audit/stage13crtold-refusal-negative.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtold-bubbles-refusal.json)
+[Post-dispatch negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtold-refusal-negative.json)
 
 ### Round 180 - independent Windows wide formatter reference
 
@@ -4570,7 +4570,7 @@ Engacer import. Both scoped reference controls completed. No native
 Engacer formatting result is claimed. Whole-audit signoff remains
 0 of 8 areas and M14.13 remains open.
 
-[Windows runtime reference](../../evidence/audit/windows-wide-format-reference.json)
+[Windows runtime reference](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-wide-format-reference.json)
 
 ### Round 181 - integer and text formatter core with host comparison
 
@@ -4617,7 +4617,7 @@ QEMU build and installed comparison are pending at this checkpoint.
 This establishes two host checks, with two guest checks pending.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Windows host comparison](../../evidence/audit/windows-wide-format-host.json)
+[Windows host comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-wide-format-host.json)
 
 ### Round 182 final guest results
 
@@ -4641,11 +4641,11 @@ genuine native formatting for the exercised ABI and format cases,
 partial overall Windows formatter and PE layout compatibility.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Compact QEMU report](../../evidence/audit/stage13wide-compact.json)
-[Initial fixed-base refusal](../../evidence/audit/stage13wide-probe-fixed-base-refusal.json)
-[Same fixture refused by the old ISO](../../evidence/audit/stage13wide-old-import-refusal.json)
-[Windows and installed Engacer passing result](../../evidence/audit/stage13wide-probe.json)
-[Original Bubbles refusal](../../evidence/audit/stage13wide-bubbles-refusal.json)
+[Compact QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wide-compact.json)
+[Initial fixed-base refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wide-probe-fixed-base-refusal.json)
+[Same fixture refused by the old ISO](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wide-old-import-refusal.json)
+[Windows and installed Engacer passing result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wide-probe.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wide-bubbles-refusal.json)
 
 ### Round 183 - standard fixed PE32+ base and large VM coexistence
 
@@ -4669,7 +4669,7 @@ writes at the edges and release. It passes on Windows. The clean M14
 build and both installed guest tests are pending at this checkpoint.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Previous ISO rejection](../../evidence/audit/stage13wide-probe-fixed-base-refusal.json)
+[Previous ISO rejection](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13wide-probe-fixed-base-refusal.json)
 
 The revision label stage13fixedpe already had development artifacts
 from dfeb0c2b in the validation checkout. The first asynchronous VM
@@ -4701,9 +4701,9 @@ All five scoped controls completed, including the stale-source
 negative control. These results cover the standard base and two
 fixtures. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 
-[Compact installation and boot](../../evidence/audit/stage13fixedpe-current-compact.json)
-[Previously refused PE at its original fixed address](../../evidence/audit/stage13fixedpe-default-address.json)
-[Fixed image and 384 MiB reservation](../../evidence/audit/stage13fixedpe-large-vm.json)
+[Compact installation and boot](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fixedpe-current-compact.json)
+[Previously refused PE at its original fixed address](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fixedpe-default-address.json)
+[Fixed image and 384 MiB reservation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fixedpe-large-vm.json)
 
 ### Round 184 - legacy x64 C++ exception reference and native refusal
 
@@ -4734,8 +4734,8 @@ Classification: genuine native Windows execution of the reference,
 unimplemented Engacer EH3 behavior. Three scoped checks completed.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Windows positive and mutation](../../evidence/audit/windows-cxx-eh3-reference.json)
-[Exact-byte Engacer refusal](../../evidence/audit/stage13fixedpe-cxx-eh3-refusal.json)
+[Windows positive and mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-cxx-eh3-reference.json)
+[Exact-byte Engacer refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13fixedpe-cxx-eh3-refusal.json)
 
 ### Round 185 - compiler-produced EH3 metadata parser
 
@@ -4758,7 +4758,7 @@ implementation of the overall C++ runtime. Both scoped parser controls
 completed. The PE export and native callback execution are still absent.
 Whole-audit signoff remains 0 of 8 areas and M14.13 remains open.
 
-[Parser results](../../evidence/audit/windows-cxx-eh3-table-host.json)
+[Parser results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-cxx-eh3-table-host.json)
 
 ### Round 186 - EH3 thrown-type selection
 
@@ -4783,7 +4783,7 @@ under the host adapter, partial EH3 implementation. Seven of seven
 new scoped controls completed. Whole-audit signoff remains 0 of 8
 areas and M14.13 remains open.
 
-[Host type-matching result](../../evidence/audit/windows-cxx-eh3-type-host.json)
+[Host type-matching result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-cxx-eh3-type-host.json)
 
 ### Round 187 - connect EH3 dispatch to the AMD64 runtime
 
@@ -4828,10 +4828,10 @@ Classification: genuine native EH3 behavior for the tested typed
 catch, cleanup and rethrow path. Other C++ exception paths remain
 unqualified. Whole-audit signoff is 0 of 8 areas and M14.13 is open.
 
-[Compact installation and boot](../../evidence/audit/stage13cxxeh-compact.json)
-[Exact-byte Windows and Engacer EH3 comparison](../../evidence/audit/stage13cxxeh-probe.json)
-[Reversed cleanup-order expectation](../../evidence/audit/stage13cxxeh-negative-order.json)
-[Original Bubbles refusal](../../evidence/audit/stage13cxxeh-bubbles-refusal.json)
+[Compact installation and boot](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cxxeh-compact.json)
+[Exact-byte Windows and Engacer EH3 comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cxxeh-probe.json)
+[Reversed cleanup-order expectation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cxxeh-negative-order.json)
+[Original Bubbles refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cxxeh-bubbles-refusal.json)
 
 ### Round 188 - Direct3D 9 Windows reference and software triangle coverage
 
@@ -4860,8 +4860,8 @@ have a Direct3D device, surface or presentation path in Engacer.
 Hardware acceleration is unverified. Four scoped checks completed.
 Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 
-[Windows readback and host raster comparison](../../evidence/audit/windows-d3d9-raster-host.json)
-[Exact-byte Engacer refusal](../../evidence/audit/stage13cxxeh-d3d9-refusal.json)
+[Windows readback and host raster comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-d3d9-raster-host.json)
+[Exact-byte Engacer refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cxxeh-d3d9-refusal.json)
 
 ### Round 189 - connect the software renderer to the Direct3D 9 ABI
 
@@ -4915,9 +4915,9 @@ compact guest installation passed and the Direct3D probe failed.
 Both added Bubbles observation controls completed without granting an
 application pass. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 
-[Compact installation](../../evidence/audit/stage13d3d9-compact.json)
-[Exact-byte window creation failure](../../evidence/audit/stage13d3d9-window-failure.json)
-[Original Bubbles entry observation](../../evidence/audit/stage13d3d9-bubbles-observation.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3d9-compact.json)
+[Exact-byte window creation failure](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3d9-window-failure.json)
+[Original Bubbles entry observation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3d9-bubbles-observation.json)
 
 ### Round 190 - native Direct3D software readback and run-once reference
 
@@ -4942,9 +4942,9 @@ The three scoped checks completed here are compact installation,
 Direct3D guest compatibility and the Windows run-once reference.
 Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 
-[Compact installation](../../evidence/audit/stage13d3dui-compact.json)
-[Exact-byte Direct3D result](../../evidence/audit/stage13d3dui-probe.json)
-[Windows run-once reference](../../evidence/audit/windows-init-once-reference.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dui-compact.json)
+[Exact-byte Direct3D result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dui-probe.json)
+[Windows run-once reference](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-init-once-reference.json)
 
 ### Round 191 - visible Direct3D 9 software composition
 
@@ -4968,10 +4968,10 @@ D3D9 profile. Three scoped controls completed, including the capture
 mutation. This does not establish hardware or original-app rendering.
 Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 
-[Presented-frame startup report](../../evidence/audit/stage13d3dui-visible-startup.json)
-[Pixel comparison](../../evidence/audit/stage13d3dui-screen-pixels.json)
-[Frame one](../../evidence/audit/windows-d3d9-visible-probe-captures/frame-1.png)
-[Frame two](../../evidence/audit/windows-d3d9-visible-probe-captures/frame-2.png)
+[Presented-frame startup report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dui-visible-startup.json)
+[Pixel comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dui-screen-pixels.json)
+[Frame one](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-d3d9-visible-probe-captures/frame-1.png)
+[Frame two](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/windows-d3d9-visible-probe-captures/frame-2.png)
 
 ### Round 192 - native run-once concurrency and original entry recheck
 
@@ -4997,9 +4997,9 @@ Classification: genuine native run-once behavior in the tested cases,
 partial original Bubbles compatibility. The three scoped controls
 completed. Whole-audit signoff remains 0 of 8 areas and M14.13 is open.
 
-[Compact installation](../../evidence/audit/stage13initonce-compact.json)
-[Exact-byte InitOnce comparison](../../evidence/audit/stage13initonce-probe.json)
-[Original Bubbles entry observation](../../evidence/audit/stage13initonce-bubbles-observation.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13initonce-compact.json)
+[Exact-byte InitOnce comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13initonce-probe.json)
+[Original Bubbles entry observation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13initonce-bubbles-observation.json)
 
 ### Round 193 - native RECT behavior and monitor enumeration boundary
 
@@ -5034,9 +5034,9 @@ Bubbles startup. Four scoped controls completed, including the
 Windows extended reference. Whole-audit signoff remains 0 of 8
 areas and M14.13 is open.
 
-[Compact installation](../../evidence/audit/stage13d3drect-compact.json)
-[Exact-byte RECT comparison](../../evidence/audit/stage13d3drect-probe.json)
-[Original Bubbles startup observation](../../evidence/audit/stage13d3drect-bubbles-observation.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3drect-compact.json)
+[Exact-byte RECT comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3drect-probe.json)
+[Original Bubbles startup observation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3drect-bubbles-observation.json)
 
 ### Round 194 - monitor callbacks and the original GDI memory boundary
 
@@ -5070,9 +5070,9 @@ partial Bubbles compatibility. Four scoped controls completed,
 including the Windows GDI reference. Full audit signoff is 0 of 8
 areas and M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13monitor-compact.json)
-[Exact-byte monitor comparison](../../evidence/audit/stage13monitor-probe.json)
-[Original Bubbles monitor callback observation](../../evidence/audit/stage13monitor-bubbles-observation.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13monitor-compact.json)
+[Exact-byte monitor comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13monitor-probe.json)
+[Original Bubbles monitor callback observation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13monitor-bubbles-observation.json)
 
 ### Round 195 - native GDI memory pixels and the first Bubbles dialog
 
@@ -5105,9 +5105,9 @@ the compact boot, GDI guest comparison, original Bubbles startup
 observation and two Windows reference fixtures. Whole-audit signoff
 remains 0 of 8 areas and M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13gdimem-compact.json)
-[Exact-byte GDI memory probe](../../evidence/audit/stage13gdimem-probe.json)
-[Original Bubbles dialog observation](../../evidence/audit/stage13gdimem-bubbles-observation.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gdimem-compact.json)
+[Exact-byte GDI memory probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gdimem-probe.json)
+[Original Bubbles dialog observation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13gdimem-bubbles-observation.json)
 
 ### Round 196 - display and font verification, original Bubbles /s
 
@@ -5145,12 +5145,12 @@ the checked profile, partial original Bubbles execution. Seven
 scoped controls completed. Whole-audit signoff remains 0 of 8 areas
 and M14.13 is open.
 
-[Compact installation](../../evidence/audit/stage13display-compact.json)
-[Display and current mode](../../evidence/audit/stage13display-probe.json)
-[Font and GDI comparison](../../evidence/audit/stage13display-font.json)
-[Exact child arguments](../../evidence/audit/stage13display-startup-args.json)
-[Original no-argument mode](../../evidence/audit/stage13display-bubbles-observation.json)
-[Original screen saver mode](../../evidence/audit/stage13display-bubbles-saver.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13display-compact.json)
+[Display and current mode](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13display-probe.json)
+[Font and GDI comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13display-font.json)
+[Exact child arguments](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13display-startup-args.json)
+[Original no-argument mode](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13display-bubbles-observation.json)
+[Original screen saver mode](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13display-bubbles-saver.json)
 
 ### Round 197 — native clipping and original screen saver frames
 
@@ -5174,9 +5174,9 @@ Classification: genuine GDI clipping in the exercised path, partial
 original Bubbles execution. Full audit signoff remains 0 of 8 areas
 (0% formally signed off). M14.13 is open.
 
-[Compact installation](../../evidence/audit/stage13clip/compact.json)
-[GDI clipping probe](../../evidence/audit/stage13clip/original-windows-gdi-clip-probe-startup.json)
-[Original screen saver observation](../../evidence/audit/stage13clip/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13clip/compact.json)
+[GDI clipping probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13clip/original-windows-gdi-clip-probe-startup.json)
+[Original screen saver observation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13clip/original-Bubbles-observation-args-window.json)
 
 ### Round 198 — original Direct3D adapter queries
 
@@ -5197,8 +5197,8 @@ discovery must describe actual renderer support before retesting
 device creation and pixels. Full audit signoff is 0 of 8 areas (0%).
 M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dtrace/compact.json)
-[Original call trace and captures](../../evidence/audit/stage13d3dtrace/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtrace/compact.json)
+[Original call trace and captures](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtrace/original-Bubbles-observation-args-window.json)
 
 ### Round 199 — Direct3D software adapter and capability discovery
 
@@ -5220,9 +5220,9 @@ Classification: genuine adapter query and rendering behavior within
 the exercised software profile, partial original Bubbles execution.
 Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dcaps/compact.json)
-[Windows SDK probe](../../evidence/audit/stage13d3dcaps/original-windows-d3d9-caps-startup.json)
-[Original screen saver trace and captures](../../evidence/audit/stage13d3dcaps/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dcaps/compact.json)
+[Windows SDK probe](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dcaps/original-windows-d3d9-caps-startup.json)
+[Original screen saver trace and captures](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dcaps/original-Bubbles-observation-args-window.json)
 
 ### Round 200 — original screen saver fullscreen device check
 
@@ -5242,8 +5242,8 @@ Fullscreen requires an actual owned presentation path and a full-size
 pixel test with teardown before the API can advertise support. Whole
 audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dtype/compact.json)
-[Fullscreen query trace and captures](../../evidence/audit/stage13d3dtype/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtype/compact.json)
+[Fullscreen query trace and captures](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtype/original-Bubbles-observation-args-window.json)
 
 ### Round 201 — fullscreen presentation contract audit
 
@@ -5310,11 +5310,11 @@ Classification: genuine fullscreen output and ordinary desktop restore
 in the checked profile, partial original application execution. Full
 audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dfull/compact.json)
-[Fullscreen probe and captures](../../evidence/audit/stage13d3dfull/original-windows-d3d9-fullscreen-observation.json)
-[Independent pixel comparison](../../evidence/audit/stage13d3dfull/pixels.json)
-[Rejected edge mutation](../../evidence/audit/stage13d3dfull/negative-edge.json)
-[Original Bubbles trace and captures](../../evidence/audit/stage13d3dfull/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dfull/compact.json)
+[Fullscreen probe and captures](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dfull/original-windows-d3d9-fullscreen-observation.json)
+[Independent pixel comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dfull/pixels.json)
+[Rejected edge mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dfull/negative-edge.json)
+[Original Bubbles trace and captures](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dfull/original-Bubbles-observation-args-window.json)
 
 ### Round 203 — fullscreen cleanup on process exit
 
@@ -5335,8 +5335,8 @@ Classification: genuine cleanup of the copied fullscreen frame on
 process exit in the tested software profile. Full audit signoff remains
 0 of 8 areas (0%). M14.13 remains open.
 
-[Exit observation with page counters](../../evidence/audit/stage13d3dfull/original-windows-d3d9-fullscreen-exit-observation.json)
-[Exit pixel verification](../../evidence/audit/stage13d3dfull/exit-pixels.json)
+[Exit observation with page counters](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dfull/original-windows-d3d9-fullscreen-exit-observation.json)
+[Exit pixel verification](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dfull/exit-pixels.json)
 
 ### Round 204 — real D16 comparison and original device creation
 
@@ -5363,10 +5363,10 @@ software path, partial original Bubbles execution. Other depth and
 stencil formats remain unsupported. Full audit signoff is 0 of 8 areas
 (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3ddepth/compact.json)
-[Exact-byte Windows and Engacer D16 comparison](../../evidence/audit/stage13d3ddepth/original-windows-d3d9-depth-startup.json)
-[Depth mutation results](../../evidence/audit/stage13d3ddepth/raster-depth-mutation.json)
-[Original device creation attempt](../../evidence/audit/stage13d3ddepth/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3ddepth/compact.json)
+[Exact-byte Windows and Engacer D16 comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3ddepth/original-windows-d3d9-depth-startup.json)
+[Depth mutation results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3ddepth/raster-depth-mutation.json)
+[Original device creation attempt](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3ddepth/original-Bubbles-observation-args-window.json)
 
 ### Round 205 — original swap-effect rejection
 
@@ -5388,8 +5388,8 @@ and the original Bubbles retest are pending.
 Classification: partial original application execution. Full audit
 signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dparam/compact.json)
-[Original presentation parameters](../../evidence/audit/stage13d3dparam/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dparam/compact.json)
+[Original presentation parameters](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dparam/original-Bubbles-observation-args-window.json)
 
 ### Round 206 — windowed COPY confirmed and an ANSI registry guard reached
 
@@ -5413,9 +5413,9 @@ Classification: genuine COPY backbuffer preservation in the measured
 software path, partial original Bubbles execution. Full audit signoff
 remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dcopy/compact.json)
-[Exact-byte Windows and Engacer COPY comparison](../../evidence/audit/stage13d3dcopy/original-windows-d3d9-copy-startup.json)
-[Original ANSI registry guard](../../evidence/audit/stage13d3dcopy/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dcopy/compact.json)
+[Exact-byte Windows and Engacer COPY comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dcopy/original-windows-d3d9-copy-startup.json)
+[Original ANSI registry guard](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dcopy/original-Bubbles-observation-args-window.json)
 
 ### Round 207 — ANSI registry comparison and original rendering prerequisites
 
@@ -5440,9 +5440,9 @@ Classification: genuine ANSI registry reads in the exercised path,
 partial original Bubbles execution. Full audit signoff remains 0 of
 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13regansi/compact.json)
-[Exact-byte ANSI registry comparison](../../evidence/audit/stage13regansi/original-windows-registry-ansi-startup.json)
-[Original Direct3D device calls](../../evidence/audit/stage13regansi/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13regansi/compact.json)
+[Exact-byte ANSI registry comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13regansi/original-windows-registry-ansi-startup.json)
+[Original Direct3D device calls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13regansi/original-Bubbles-observation-args-window.json)
 
 ### Round 208 — transform rendering first comparison fails
 
@@ -5469,10 +5469,10 @@ remain identical. Classification: partial transform implementation
 and partial original application execution. Full audit signoff
 remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Failed exact-byte comparison](../../evidence/audit/stage13d3dxform/original-windows-d3d9-transform-startup.json)
-[Pixel diagnostic](../../evidence/audit/stage13d3dxform/original-windows-d3d9-transform-diagnostic-observation.json)
-[Bounds diagnostic](../../evidence/audit/stage13d3dxform/original-windows-d3d9-transform-bounds-observation.json)
-[Original Bubbles trace and captures](../../evidence/audit/stage13d3dxform/original-Bubbles-observation-args-window.json)
+[Failed exact-byte comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dxform/original-windows-d3d9-transform-startup.json)
+[Pixel diagnostic](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dxform/original-windows-d3d9-transform-diagnostic-observation.json)
+[Bounds diagnostic](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dxform/original-windows-d3d9-transform-bounds-observation.json)
+[Original Bubbles trace and captures](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dxform/original-Bubbles-observation-args-window.json)
 
 ### Round 209 — exact transform comparison after SIMD ABI fix
 
@@ -5491,9 +5491,9 @@ tested view translation. Broader clipping, projection and texture
 coverage remain open. Full audit signoff remains 0 of 8 areas (0%).
 M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dxabi/compact.json)
-[Exact-byte transform comparison](../../evidence/audit/stage13d3dxabi/original-windows-d3d9-transform-startup.json)
-[Compiled register save and restore](../../evidence/audit/stage13d3dxabi/draw-up-xmm.txt)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dxabi/compact.json)
+[Exact-byte transform comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dxabi/original-windows-d3d9-transform-startup.json)
+[Compiled register save and restore](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dxabi/draw-up-xmm.txt)
 
 ### Round 210 — texture upload and generated mip storage
 
@@ -5520,10 +5520,10 @@ mip filter behavior, partial texture rendering and original
 application execution. Full audit signoff remains 0 of 8 areas
 (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dtex/compact.json)
-[Exact-byte texture upload comparison](../../evidence/audit/stage13d3dtex/original-windows-d3d9-texture-startup.json)
-[Mip filter mutation](../../evidence/audit/stage13d3dtex/mip-filter-mutation.json)
-[Original missing surface accessor](../../evidence/audit/stage13d3dtex/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtex/compact.json)
+[Exact-byte texture upload comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtex/original-windows-d3d9-texture-startup.json)
+[Mip filter mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtex/mip-filter-mutation.json)
+[Original missing surface accessor](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtex/original-Bubbles-observation-args-window.json)
 [Direct3D 9 automatic mipmap semantics](https://learn.microsoft.com/en-us/windows/desktop/direct3d9/automatic-generation-of-mipmaps)
 
 ### Round 211 — shared texture surfaces and original frame clear
@@ -5551,9 +5551,9 @@ Classification: genuine surface aliasing and reference lifetime in
 the measured software profile, partial original Bubbles execution.
 Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dsub/compact.json)
-[Exact-byte surface comparison](../../evidence/audit/stage13d3dsub/original-windows-d3d9-subresource-startup.json)
-[Original sampler and stage trace](../../evidence/audit/stage13d3dsub/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dsub/compact.json)
+[Exact-byte surface comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dsub/original-windows-d3d9-subresource-startup.json)
+[Original sampler and stage trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dsub/original-Bubbles-observation-args-window.json)
 
 ### Round 212 — sampled mip pixels and original viewport requirement
 
@@ -5577,9 +5577,9 @@ Classification: genuine generated mip sampling in the tested software
 path, partial original Bubbles execution. Full audit signoff remains
 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dsamp/compact.json)
-[Exact-byte generated mip pixel comparison](../../evidence/audit/stage13d3dsamp/original-windows-d3d9-sample-startup.json)
-[Original viewport trace and captures](../../evidence/audit/stage13d3dsamp/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dsamp/compact.json)
+[Exact-byte generated mip pixel comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dsamp/original-windows-d3d9-sample-startup.json)
+[Original viewport trace and captures](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dsamp/original-Bubbles-observation-args-window.json)
 
 ### Round 213 — viewport transformation and clipping
 
@@ -5608,9 +5608,9 @@ Classification: genuine viewport output in the measured software
 profile, partial original Bubbles execution. Full audit signoff
 remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dview/compact.json)
-[Exact-byte viewport comparison](../../evidence/audit/stage13d3dview/original-windows-d3d9-viewport-startup.json)
-[Original screen saver trace and captures](../../evidence/audit/stage13d3dview/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dview/compact.json)
+[Exact-byte viewport comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dview/original-windows-d3d9-viewport-startup.json)
+[Original screen saver trace and captures](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dview/original-Bubbles-observation-args-window.json)
 [Direct3D 9 viewport reference](https://learn.microsoft.com/en-us/windows/desktop/direct3d9/viewports-and-clipping)
 
 ### Round 214 — viewport beyond the backbuffer and original draw topology
@@ -5635,9 +5635,9 @@ Classification: genuine bounded extended viewport output in the
 measured software profile, partial original Bubbles execution.
 Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dedge/compact.json)
-[Exact-byte edge viewport comparison](../../evidence/audit/stage13d3dedge/original-windows-d3d9-viewport-extent-startup.json)
-[Original screen saver observation](../../evidence/audit/stage13d3dedge/original-Bubbles-observation-args-window.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dedge/compact.json)
+[Exact-byte edge viewport comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dedge/original-windows-d3d9-viewport-extent-startup.json)
+[Original screen saver observation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dedge/original-Bubbles-observation-args-window.json)
 
 ### Round 215 — original Bubbles draws a textured shape
 
@@ -5661,10 +5661,10 @@ Classification: genuine original rendered output in the measured
 software profile, partial original application qualification. Full
 audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dtris/compact.json)
-[Exact-byte topology comparison](../../evidence/audit/stage13d3dtris/original-windows-d3d9-topology-startup.json)
-[Original screen saver observation](../../evidence/audit/stage13d3dtris/original-Bubbles-observation-args-window.json)
-[Original rendered bubble](../../evidence/audit/stage13d3dtris/Bubbles-captures/observe-2.png)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/compact.json)
+[Exact-byte topology comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/original-windows-d3d9-topology-startup.json)
+[Original screen saver observation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/original-Bubbles-observation-args-window.json)
+[Original rendered bubble](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/Bubbles-captures/observe-2.png)
 
 ### Round 216 — rendered bubble changes between initialized frames
 
@@ -5685,9 +5685,9 @@ Classification: genuine changing output of the unmodified Bubbles
 binary in the observed QEMU software profile. Full audit signoff
 remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Original delayed observation](../../evidence/audit/stage13d3dtris/original-Bubbles-observation-args-window-delayed.json)
-[First initialized frame](../../evidence/audit/stage13d3dtris/Bubbles-captures-delayed/observe-1.png)
-[Second initialized frame](../../evidence/audit/stage13d3dtris/Bubbles-captures-delayed/observe-2.png)
+[Original delayed observation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/original-Bubbles-observation-args-window-delayed.json)
+[First initialized frame](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/Bubbles-captures-delayed/observe-1.png)
+[Second initialized frame](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/Bubbles-captures-delayed/observe-2.png)
 
 ### Round 217 — measured alpha output and VMware close-gate failure
 
@@ -5711,10 +5711,10 @@ Classification: genuine software alpha blend and alpha discard in the
 checked path. VMware close behavior remains unverified on this image.
 Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
-[Compact installation](../../evidence/audit/stage13d3dalpha/compact.json)
-[Exact-byte alpha comparison](../../evidence/audit/stage13d3dalpha/original-windows-d3d9-alpha-startup.json)
-[Original alpha-build trace](../../evidence/audit/stage13d3dalpha/original-Bubbles-observation-args-window.json)
-[Failed VMware report](../../evidence/audit/stage13d3dtris/vmware-first-run/results.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/compact.json)
+[Exact-byte alpha comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/original-windows-d3d9-alpha-startup.json)
+[Original alpha-build trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/original-Bubbles-observation-args-window.json)
+[Failed VMware report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/vmware-first-run/results.json)
 
 ### Round 218 — VMware repeat and original WinUSB boundary
 
@@ -5742,9 +5742,9 @@ Classification: demonstrated VMware install, boot and measured original
 failure. Genuine private fixture behavior and partial privileged driver
 coverage. Full audit signoff remains 0 of 8 areas (0%). M14.13 remains open.
 
-[VMware repeat](../../evidence/audit/stage13d3dtris/vmware-retest/results.json)
-[First VMware result](../../evidence/audit/stage13d3dtris/vmware-first-run/results.json)
-[Private WDM and original WinUSB results](../../evidence/audit/stage13d3dalpha/wdm-winusb.json)
+[VMware repeat](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/vmware-retest/results.json)
+[First VMware result](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/vmware-first-run/results.json)
+[Private WDM and original WinUSB results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/wdm-winusb.json)
 
 ### Round 219 — registry evidence gate skipped by optimized Python
 
@@ -5772,7 +5772,7 @@ wrong commit was rejected before guest execution. The valid A/B
 lifecycle is in progress. Full audit signoff remains 0 of 8 areas
 (0%). M14.13 remains open.
 
-[Registry optimization negative control](../../evidence/audit/registry143-check-optimization.json)
+[Registry optimization negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/registry143-check-optimization.json)
 
 ### Round 220 - Exact-image QEMU ownership and vCPU retests
 
@@ -5795,8 +5795,8 @@ hardware, original WinUSB initialization and general WHP application
 compatibility remain unverified by these two runs. Full audit signoff
 remains 0 of 8 areas, with individual checks passing.
 
-[Two-app QEMU report](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
-[WHP QEMU report](../../evidence/audit/stage13d3dalpha/whp.json)
+[Two-app QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
+[WHP QEMU report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/whp.json)
 
 ### Round 221 - Historical publication readback can skip checks
 
@@ -5817,7 +5817,7 @@ The complete live historical readback was not rerun.
 
 Full audit signoff remains 0 of 8 areas. M14.13 remains open.
 
-[Publication readback negative control](../../evidence/audit/final-readback5-optimization.json)
+[Publication readback negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/final-readback5-optimization.json)
 
 ### Round 222 - SVM observer could skip all guest checks
 
@@ -5836,7 +5836,7 @@ current-image WHP execution in round 220 is a separate observer.
 
 Full audit signoff remains 0 of 8 areas. M14.13 remains open.
 
-[SVM observer negative controls](../../evidence/audit/svm1413-check-optimization.json)
+[SVM observer negative controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/svm1413-check-optimization.json)
 
 ### Round 223 - Historical SVM image rerun with optimized Python
 
@@ -5861,8 +5861,8 @@ results.json remained on disk after that failed invocation and was
 replaced by the subsequent successful run. Consume the exit status
 and the fresh report together. Full audit signoff remains 0 of 8.
 
-[Successful native rerun](../../evidence/audit/svm1413-fault-results.json)
-[Rejected invocation guest log](../../evidence/audit/svm1413-fault-preemption-rejected.log)
+[Successful native rerun](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/svm1413-fault-results.json)
+[Rejected invocation guest log](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/svm1413-fault-preemption-rejected.log)
 
 ### Round 224 - Failed SVM reruns left stale success receipts
 
@@ -5899,8 +5899,8 @@ Classification: genuine implementation for this fixed nested QEMU
 fixture. The physical AMD path and broader guest compatibility
 remain unverified. Full audit signoff remains 0 of 8 areas.
 
-[WHP image SVM report](../../evidence/audit/svm1413-whp-results.json)
-[Nested SVM serial output](../../evidence/audit/svm1413-whp-nested.log)
+[WHP image SVM report](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/svm1413-whp-results.json)
+[Nested SVM serial output](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/svm1413-whp-nested.log)
 
 ### Round 226 - M14.13 acceptance reconciliation
 
@@ -5923,10 +5923,10 @@ evidence for the fixed QEMU payload. It does not resolve any
 physical qualification row. M14.13 remains open and full audit
 signoff remains 0 of 8 areas.
 
-[Original WinUSB refusal](../../evidence/audit/stage13d3dalpha/wdm-winusb.json)
-[A/B VirGL retest](../../evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
-[Current-image WHP fixture](../../evidence/audit/stage13d3dalpha/whp.json)
-[Same-image VMware retest](../../evidence/audit/stage13d3dtris/vmware-retest/results.json)
+[Original WinUSB refusal](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/wdm-winusb.json)
+[A/B VirGL retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/private-services-gpu-reinstall.json)
+[Current-image WHP fixture](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/whp.json)
+[Same-image VMware retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dtris/vmware-retest/results.json)
 
 ### Round 227 - Explicit WinUSB verdict in the WDM receipt
 
@@ -5945,7 +5945,7 @@ return code is 0 because the expected refusal was observed.
 No physical transfer was exercised. M14.13 remains open and
 full audit signoff remains 0 of 8 areas.
 
-[Scope-explicit WinUSB retest](../../evidence/audit/stage13d3dalpha/wdm-winusb-scope-retest.json)
+[Scope-explicit WinUSB retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/wdm-winusb-scope-retest.json)
 
 ### Round 228 - Original HID class driver refusal on the same candidate
 
@@ -5967,7 +5967,7 @@ descriptor parsing, delivery to the owner, and queued read completion
 on disconnect. The first unresolved import is only the first observed
 blocker. Full audit signoff remains 0 of 8 areas.
 
-[Original HID refusal and WDM fixture results](../../evidence/audit/stage13d3dalpha/wdm-hid-scope-retest.json)
+[Original HID refusal and WDM fixture results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/wdm-hid-scope-retest.json)
 
 ### Round 229 - Exclusive HDA arbitration on the current audit image
 
@@ -5987,7 +5987,7 @@ round 226 matrix. Original audio callers, physical audio and other
 exclusive device classes remain unverified. Full audit signoff
 remains 0 of 8 areas.
 
-[Two-owner audio retest](../../evidence/audit/stage13d3dalpha/private-services-audio-contention.json)
+[Two-owner audio retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/private-services-audio-contention.json)
 
 ### Round 230 - In-flight USB removal on the current audit image
 
@@ -6071,7 +6071,7 @@ A separate clean checkout of 3aa061c2 is building stage13texmem
 for the positive guest test. The negative control alone does not
 qualify the replacement. Full audit signoff remains 0 of 8 areas.
 
-[Historical guest negative control](../../evidence/audit/stage13d3dalpha/texture-memory-negative-control.json)
+[Historical guest negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13d3dalpha/texture-memory-negative-control.json)
 
 ### Round 234 - Clean build and native texture memory positive control
 
@@ -6093,8 +6093,8 @@ the COFF timestamp. Classification: genuine query for the tested
 software process heap. Cursor composition remains open.
 Full audit signoff remains 0 of 8 areas.
 
-[Clean installation](../../evidence/audit/stage13texmem/compact.json)
-[Native positive control](../../evidence/audit/stage13texmem/texture-memory-positive.json)
+[Clean installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13texmem/compact.json)
+[Native positive control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13texmem/texture-memory-positive.json)
 
 ### Round 235 - Native cursor negative control
 
@@ -6118,7 +6118,7 @@ The guest test confirms the earlier incomplete-API finding.
 No cursor production change was made. Full audit signoff remains
 0 of 8 areas.
 
-[Native cursor negative control](../../evidence/audit/stage13texmem/cursor-negative-control.json)
+[Native cursor negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13texmem/cursor-negative-control.json)
 
 ### Round 236 - Native Direct3D software cursor composition
 
@@ -6144,8 +6144,8 @@ Classification: genuine cursor composition for this fullscreen
 original application cursor use remain unverified. Full audit
 signoff remains 0 of 8 areas.
 
-[Compact installation](../../evidence/audit/stage13cursor/compact.json)
-[Cursor test and capture hashes](../../evidence/audit/stage13cursor/cursor-observation.json)
+[Compact installation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/compact.json)
+[Cursor test and capture hashes](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/cursor-observation.json)
 
 ### Round 237 - Same-image VMware installation and QEMU regression
 
@@ -6170,9 +6170,9 @@ window operations. Direct3D cursor pixels were checked in QEMU.
 Physical hardware and Secure Boot remain unverified. Full audit
 signoff remains 0 of 8 areas.
 
-[VMware installation and application receipt](../../evidence/audit/stage13cursor/vmware.json)
-[VMware close timing samples](../../evidence/audit/stage13cursor/vmware-close-observations.json)
-[QEMU texture query regression](../../evidence/audit/stage13cursor/texture-memory-regression.json)
+[VMware installation and application receipt](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/vmware.json)
+[VMware close timing samples](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/vmware-close-observations.json)
+[QEMU texture query regression](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/texture-memory-regression.json)
 
 ### Round 238 - Secure Boot refusal on the exact current unsigned media
 
@@ -6198,7 +6198,7 @@ carry over to this candidate. No physical Dell test took place,
 and no claim is made about the cause of the earlier black screen.
 Full audit signoff remains 0 of 8 areas.
 
-[Exact-media security policy observations](../../evidence/audit/stage13cursor/secure-boot-rejection.json)
+[Exact-media security policy observations](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/secure-boot-rejection.json)
 
 ### Round 239 - Current source boots with Secure Boot under enrolled OVMF
 
@@ -6222,7 +6222,7 @@ Classification: genuine Secure Boot for the owner-enrolled virtual
 profile. Dell hardware and factory OEM trust remain unverified.
 Full audit signoff remains 0 of 8 areas.
 
-[Signed installation and verified boot markers](../../evidence/audit/stage13cursec-enrolled-install.json)
+[Signed installation and verified boot markers](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursec-enrolled-install.json)
 
 ### Round 240 - Exact signed ISO and live integrity negative controls
 
@@ -6244,7 +6244,7 @@ Classification: genuine signed live payload enforcement in the
 owner-enrolled virtual profile. Factory trust and physical boot
 are still unverified. Full audit signoff remains 0 of 8 areas.
 
-[Signed ISO and payload corruption controls](../../evidence/audit/stage13cursec-payload-controls.json)
+[Signed ISO and payload corruption controls](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursec-payload-controls.json)
 
 ### Round 241 - Native isolation and scheduler controls on one image
 
@@ -6273,9 +6273,9 @@ This leaves cross-process fairness, sustained memory pressure
 and broader isolation profiles open. Full audit signoff remains
 0 of 8 areas.
 
-[Isolation diagnostic](../../evidence/audit/stage13cursor/isolation-diagnostic.json)
-[Fault mutation](../../evidence/audit/stage13cursor/isolation-diagnostic-mutation.json)
-[Scheduler and thread teardown](../../evidence/audit/stage13cursor/thread-preemption.json)
+[Isolation diagnostic](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/isolation-diagnostic.json)
+[Fault mutation](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/isolation-diagnostic-mutation.json)
+[Scheduler and thread teardown](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/thread-preemption.json)
 
 ### Round 242 - Native Windows memory-pressure probe
 
@@ -6304,7 +6304,7 @@ the cause or lifetime of the remaining 24 pages. Classification:
 genuine bounded allocation, refusal and reuse in this profile.
 Full audit signoff remains 0 of 8 areas.
 
-[Memory allocation and reuse guest receipt](../../evidence/audit/stage13cursor/memory-pressure.json)
+[Memory allocation and reuse guest receipt](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/memory-pressure.json)
 
 ### Round 243 - External page counts through pressure and process teardown
 
@@ -6328,7 +6328,7 @@ Classification: genuine bounded memory pressure and process cleanup
 with a four-page first-use residual of unresolved origin. Full audit
 signoff remains 0 of 8 areas.
 
-[Independent managed page measurements](../../evidence/audit/stage13cursor/memory-pressure-teardown.json)
+[Independent managed page measurements](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/memory-pressure-teardown.json)
 
 ### Round 244 - Attribute the four cold-start pages to the transition stack
 
@@ -6353,8 +6353,8 @@ This does not independently attribute the smaller in-process
 allocator baseline difference from round 242. Full audit signoff
 remains 0 of 8 areas.
 
-[Pressure probe PTE readback](../../evidence/audit/stage13cursor/memory-pressure-transition-pages.json)
-[Minimal process control](../../evidence/audit/stage13cursor/transition-allocation-control.json)
+[Pressure probe PTE readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/memory-pressure-transition-pages.json)
+[Minimal process control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/transition-allocation-control.json)
 
 ### Round 245 - Previously unseen original Windows findstr with random input
 
@@ -6381,7 +6381,7 @@ and a seeded no-match control. The observed refusal is explicit.
 The application did not perform the requested search in Engacer.
 Full audit signoff remains 0 of 8 areas.
 
-[Original findstr comparison and import trace](../../evidence/audit/stage13cursor/original-findstr-comparison.json)
+[Original findstr comparison and import trace](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/original-findstr-comparison.json)
 
 ### Round 246 - Generic bounded CRT strings for original binaries
 
@@ -6402,7 +6402,7 @@ freestanding x64 compile check. Native guest coverage and the
 remaining findstr imports are open. Full audit signoff remains
 0 of 8 areas.
 
-[Windows differential results](../../evidence/audit/stage13cursor/crt-secure-strings-differential.json)
+[Windows differential results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/crt-secure-strings-differential.json)
 
 ### Round 247 - Exact ABI comparison and original findstr retest
 
@@ -6424,9 +6424,9 @@ now also reaches fgets, isalnum and isxdigit before hitting
 the diagnostics cap. Actual original application search remains
 unverified. Full audit signoff remains 0 of 8 areas.
 
-[Old-image negative control](../../evidence/audit/stage13cursor/crt-secure-strings-negative.json)
-[Native ABI comparison](../../evidence/audit/stage13crtstr/crt-secure-strings-positive.json)
-[Original findstr retest](../../evidence/audit/stage13crtstr/findstr-import-retest.json)
+[Old-image negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13cursor/crt-secure-strings-negative.json)
+[Native ABI comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtstr/crt-secure-strings-positive.json)
+[Original findstr retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtstr/findstr-import-retest.json)
 
 ### Round 248 - Generic narrow CRT path splitting
 
@@ -6447,7 +6447,7 @@ x64 syntax check. Multibyte locale behavior and native ABI execution
 for this export are still unverified. Full audit signoff remains 0
 of 8 areas.
 
-[Windows path split differential](../../evidence/audit/stage13crtstr/crt-splitpath-differential.json)
+[Windows path split differential](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtstr/crt-splitpath-differential.json)
 
 ### Round 249 - Installed CRT path ABI control
 
@@ -6467,9 +6467,9 @@ match the previous observations. This verifies the path export
 in the declared narrow locale and does not qualify original
 findstr execution. Full audit signoff remains 0 of 8 areas.
 
-[Old-image negative control](../../evidence/audit/stage13crtstr/crt-splitpath-negative.json)
-[Native path ABI comparison](../../evidence/audit/stage13split/crt-splitpath-positive.json)
-[Original findstr retest](../../evidence/audit/stage13split/findstr-import-retest.json)
+[Old-image negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtstr/crt-splitpath-negative.json)
+[Native path ABI comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13split/crt-splitpath-positive.json)
+[Original findstr retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13split/findstr-import-retest.json)
 
 ### Round 250 - CRT clock and core narrow text operations
 
@@ -6490,7 +6490,7 @@ M14 API unit passed its syntax check. Native timer execution and
 the remaining original findstr stream/locale surface stay open.
 Full audit signoff remains 0 of 8 areas.
 
-[Differential cases and clock limits](../../evidence/audit/stage13split/crt-text-clock-differential.json)
+[Differential cases and clock limits](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13split/crt-text-clock-differential.json)
 [Microsoft CRT clock contract](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/clock?view=msvc-170)
 
 ### Round 251 - Native elapsed-time and CRT text comparison
@@ -6518,9 +6518,9 @@ and Windows API-set exports. The diagnostic remains capped at
 verified calls, partial original application compatibility.
 Full audit signoff remains 0 of 8 areas.
 
-[Previous-image negative control](../../evidence/audit/stage13split/crt-text-clock-negative.json)
-[Native time and text comparison](../../evidence/audit/stage13crttext/crt-text-clock-positive.json)
-[Original findstr retest](../../evidence/audit/stage13crttext/findstr-import-retest.json)
+[Previous-image negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13split/crt-text-clock-negative.json)
+[Native time and text comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crttext/crt-text-clock-positive.json)
+[Original findstr retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crttext/findstr-import-retest.json)
 
 ### Round 252 - Real CRT file streams and byte-exact persisted output
 
@@ -6548,9 +6548,9 @@ Ctrl-Z handling remain open. The original findstr now reaches
 _setmode as its first unresolved import and still stops before entry.
 Full audit signoff remains 0 of 8 areas.
 
-[Previous-image negative control](../../evidence/audit/stage13crttext/crt-streams-negative.json)
-[Native file stream and persisted-byte comparison](../../evidence/audit/stage13crtfile/crt-streams-positive.json)
-[Original findstr retest](../../evidence/audit/stage13crtfile/findstr-import-retest.json)
+[Previous-image negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crttext/crt-streams-negative.json)
+[Native file stream and persisted-byte comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtfile/crt-streams-positive.json)
+[Original findstr retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtfile/findstr-import-retest.json)
 
 ### Round 253 - Verify native file and mapping exports through API sets
 
@@ -6579,9 +6579,9 @@ Console, localization, delay-load and CRT requirements remain
 open. Full audit signoff remains 0 of 8 areas.
 
 [Microsoft API-set loader model](https://learn.microsoft.com/en-us/windows/win32/apiindex/api-set-loader-operation)
-[Previous-image negative control](../../evidence/audit/stage13crtfile/ansi-apiset-negative.json)
-[Native API-set comparison](../../evidence/audit/stage13apiset/ansi-apiset-positive.json)
-[Original findstr retest](../../evidence/audit/stage13apiset/findstr-import-retest.json)
+[Previous-image negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtfile/ansi-apiset-negative.json)
+[Native API-set comparison](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13apiset/ansi-apiset-positive.json)
+[Original findstr retest](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13apiset/findstr-import-retest.json)
 
 ### Round 254 - Real descriptor translation mode and numeric CRT exports
 
@@ -6602,7 +6602,7 @@ translation unit passed a freestanding x64 warning-clean syntax
 check. Native _setmode and original application retests remain
 open. Full audit signoff remains 0 of 8 areas.
 
-[Windows numeric and collation differential](../../evidence/audit/stage13apiset/crt-number-collation-differential.json)
+[Windows numeric and collation differential](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13apiset/crt-number-collation-differential.json)
 [Microsoft CRT translation mode contract](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/setmode?view=msvc-160)
 
 ### Round 255 - Descriptor-mode executable and negative control
@@ -6627,7 +6627,7 @@ returned exit 1 before dispatching its entry point. The new image must
 still pass the exact same executable and stopped-disk comparison.
 Full audit signoff remains 0 of 8 areas.
 
-[Prior-image negative control](../../evidence/audit/stage13apiset/original-windows-crt-mode-observation.json)
+[Prior-image negative control](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13apiset/original-windows-crt-mode-observation.json)
 
 The clean stage13crtmode ISO from 46ca19fd installed in QEMU and
 started twice with no installer medium. The same probe exited zero
@@ -6636,15 +6636,15 @@ read all 19 bytes from the installed disk and matched the Windows file.
 This qualifies ANSI mode switching on owned descriptors and return
 values on stdout. Stdout bytes themselves were not compared.
 
-[Clean QEMU installation and boots](../../evidence/audit/stage13crtmode/qemu-compact.json)
-[Windows comparison and disk readback](../../evidence/audit/stage13crtmode/original-windows-crt-mode-startup.json)
+[Clean QEMU installation and boots](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/qemu-compact.json)
+[Windows comparison and disk readback](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/original-windows-crt-mode-startup.json)
 
 The unchanged Microsoft findstr.exe and seeded input were retested on
 the same ISO. Unresolved imports fell from 17 to 13. The program still
 stops before dispatching its entry point, with sprintf_s the first
 unresolved import. This remains a partial compatibility implementation.
 
-[Retest of unmodified Microsoft findstr](../../evidence/audit/stage13crtmode/findstr-import-retest.json)
+[Retest of unmodified Microsoft findstr](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/findstr-import-retest.json)
 
 ### Round 256 - Historical acceptance evidence under Python optimization
 
@@ -6763,8 +6763,8 @@ allocated after exit. The probe is purpose-built and this run covers
 one QEMU USB profile. Physical input, VMware and broader original-app
 qualification remain separate. Full audit signoff is 0 of 8 areas.
 
-[Native input summary](../../evidence/audit/stage13crtmode/keyboard-isolation.json)
-[Native caller transcript](../../evidence/audit/stage13crtmode/keyboard-caller-output.txt)
+[Native input summary](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/keyboard-isolation.json)
+[Native caller transcript](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/keyboard-caller-output.txt)
 
 ### Round 262 - Native capture ownership across processes
 
@@ -6783,8 +6783,8 @@ original 7-Zip application qualification. The two-AppId input
 lifecycle and non-QEMU profiles are separate checks. Full audit
 signoff remains 0 of 8 areas.
 
-[Native capture summary](../../evidence/audit/stage13crtmode/pointer-capture.json)
-[Native capture caller transcript](../../evidence/audit/stage13crtmode/pointer-capture-caller.txt)
+[Native capture summary](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/pointer-capture.json)
+[Native capture caller transcript](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/pointer-capture-caller.txt)
 
 ### Round 263 - Native input after USB mouse removal and reattachment
 
@@ -6800,8 +6800,8 @@ to make the provenance clear even when read outside this audit.
 The run covers an emulated USB mouse and one app environment.
 Full audit signoff remains 0 of 8 areas.
 
-[USB hotplug summary](../../evidence/audit/stage13crtmode/keyboard-hotplug.json)
-[USB hotplug caller transcript](../../evidence/audit/stage13crtmode/keyboard-hotplug-caller.txt)
+[USB hotplug summary](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/keyboard-hotplug.json)
+[USB hotplug caller transcript](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/keyboard-hotplug-caller.txt)
 
 ### Round 264 - Two-AppId input test interrupted before app removal
 
@@ -6866,7 +6866,7 @@ separately. This qualifies the stated paired QEMU input sequence
 with probe binaries, and does not qualify the original applications
 as input callers. Full audit signoff remains 0 of 8 areas.
 
-[Two-AppId input lifecycle results](../../evidence/audit/stage13crtmode/keyboard-pair.json)
+[Two-AppId input lifecycle results](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/keyboard-pair.json)
 
 ### Round 267 - Independent unmodified Windows sort executable
 
@@ -6890,5 +6890,5 @@ Resolve the missing contracts generically and repeat full-output
 and error-path comparisons before qualifying the application.
 Full audit signoff remains 0 of 8 areas.
 
-[Independent Windows output verification](../../evidence/audit/stage13crtmode/sort-windows-reference.json)
-[Guest startup and import diagnostics](../../evidence/audit/stage13crtmode/sort-guest-observation.json)
+[Independent Windows output verification](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/sort-windows-reference.json)
+[Guest startup and import diagnostics](https://github.com/enginsoysal/engacer-os/blob/63f1a6f5719d4954269ba6ab63325d4d9b1c6a35/evidence/audit/stage13crtmode/sort-guest-observation.json)
