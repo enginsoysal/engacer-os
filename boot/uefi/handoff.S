@@ -1,5 +1,6 @@
 .text
 .globl kernel_handoff
+.globl kernel_handoff_end
 kernel_handoff:
     cli
     cld
@@ -8,7 +9,12 @@ kernel_handoff:
     movq %r8,%rsp
     andq $-16,%rsp
     movq %r9,%cr3
-    lgdt transition_gdtr(%rip)
+    subq $16,%rsp
+    movw $23,(%rsp)
+    leaq transition_gdt(%rip),%rdx
+    movq %rdx,2(%rsp)
+    lgdt (%rsp)
+    addq $16,%rsp
     pushq $8
     leaq transition_ready(%rip),%rdx
     pushq %rdx
@@ -32,6 +38,4 @@ transition_gdt:
     .quad 0
     .quad 0x00af9a000000ffff
     .quad 0x00cf92000000ffff
-transition_gdtr:
-    .word 23
-    .quad transition_gdt
+kernel_handoff_end:

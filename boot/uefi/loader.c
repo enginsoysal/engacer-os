@@ -37,6 +37,12 @@ static void console_text(const char *text) {
     }
 }
 
+static void console_hex(uint64_t value) {
+    char text[19]="0x0000000000000000";
+    for(unsigned i=18;i>2;value>>=4)text[--i]="0123456789abcdef"[value&15];
+    console_text(text);
+}
+
 static NORETURN void fail(const char *reason) {
     serial_text("LOADER_REJECT: ");serial_text(reason);serial_text("\n");
     console_text("\r\n" ENGINE_PRODUCT_NAME " boot stopped: ");
@@ -76,7 +82,8 @@ static void *read_file(efi_file *root,uint16_t *path,uint64_t maximum,uint64_t *
 #ifdef ENGINE_SETUP_MEDIA75
 #include "chain75.inc"
 #endif
-extern NORETURN void kernel_handoff(os_boot_info_v0*,uint64_t,uint64_t,uint64_t);
+extern const uint8_t kernel_handoff[],kernel_handoff_end[];
+typedef void (*kernel_transition)(os_boot_info_v0*,uint64_t,uint64_t,uint64_t);
 #ifdef ENGINE_M73
 #include "display73.inc"
 #endif
@@ -91,12 +98,12 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
     uint64_t cr4;__asm__ volatile("movq %%cr4,%0":"=r"(cr4));if(cr4&(1u<<12))fail("LA57 not supported by M1");
     efi_loaded_image *loaded=0;efi_filesystem *fs=0;efi_file *root=0;
     if(EFI_ERROR(bs->handle_protocol(image,&loaded_guid,(void**)&loaded))||!loaded)fail("loaded image protocol");
-    if(!loaded->base || (uint64_t)(uintptr_t)loaded->base>=UINT64_C(0x100000000) ||
-       loaded->size>UINT64_C(0x100000000)-(uint64_t)(uintptr_t)loaded->base)fail("loader image size");
-    uint64_t loader_start=(uint64_t)(uintptr_t)loaded->base&~UINT64_C(4095);
-    uint64_t loader_end=((uint64_t)(uintptr_t)loaded->base+loaded->size+4095)&~UINT64_C(4095);
-    if(loader_end>UINT64_C(0x100000000)||loader_end<=loader_start)fail("loader identity range");
-    reserve(loader_start,loader_end-loader_start);
+    uint64_t loader_base=(uint64_t)(uintptr_t)loaded->base,loader_size=loaded->size;
+    serial_text("UEFI_LOADED_IMAGE base=");serial_hex(loader_base);
+    serial_text(" size=");serial_hex(loader_size);serial_text("\n");
+    console_text("UEFI loader base ");console_hex(loader_base);
+    console_text(", size ");console_hex(loader_size);console_text("\r\n");
+    if(!loader_base||!loader_size||loader_size>UINT64_MAX-loader_base)fail("loader image range");
     if(EFI_ERROR(bs->handle_protocol(loaded->device,&fs_guid,(void**)&fs))||!fs ||
        EFI_ERROR(fs->open_volume(fs,&root))||!root)fail("boot filesystem");
 #ifdef ENGINE_SETUP_MEDIA75
@@ -242,6 +249,14 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
         for(unsigned j=0;j<512;++j)tables[1024+i*512+j]=((uint64_t)i*512+j)*0x200000|0x83;
     }
     uint8_t *stack=allocate(8,2);
+    /* Only the copied transition code and its GDT are used after switching
+       to the kernel's low identity map. The firmware image can be anywhere. */
+    uint8_t *transition=allocate(1,1);
+    uintptr_t transition_size=(uintptr_t)kernel_handoff_end-(uintptr_t)kernel_handoff;
+    if(!transition_size||transition_size>4096)fail("handoff code size");
+    memcpy(transition,kernel_handoff,transition_size);
+    serial_text("UEFI_LOW_HANDOFF base=");serial_hex((uint64_t)(uintptr_t)transition);
+    serial_text(" size=");serial_hex(transition_size);serial_text("\n");
     uint64_t map_pages=64;
 #ifdef ENGINE_M2
     uint64_t needed=0,key_probe=0,stride_probe=0;uint32_t version_probe=0;
@@ -268,7 +283,8 @@ efi_status efi_main(efi_handle image,efi_system_table *system) {
             __asm__ volatile("cli; cld":::"memory");
             serial_text("EXIT_BOOT_SERVICES_OK\n");
             if(os_read32(init+12)==3)boot->crc32^=1;
-            kernel_handoff(boot,plan.entry,(uint64_t)(uintptr_t)(stack+8*4096),(uint64_t)(uintptr_t)tables);
+            ((kernel_transition)(uintptr_t)transition)(boot,plan.entry,(uint64_t)(uintptr_t)(stack+8*4096),(uint64_t)(uintptr_t)tables);
+            __builtin_unreachable();
         }
         if(status!=EFI_INVALID_PARAMETER)fail("ExitBootServices");
         serial_text("EXIT_BOOT_SERVICES_RETRY\n");
