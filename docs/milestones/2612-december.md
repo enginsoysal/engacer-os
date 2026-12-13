@@ -31,7 +31,7 @@ selected app profile.
 | [2612.07](2612-07.md) | Dec 14 | **Passed in QEMU on Dec 12:** separate Program Files, System32, AppData and Temp backing survived disk-only boot. Foreign file opens were denied; hard-link creation is unsupported. |
 | [2612.08](2612-08.md) | Dec 15 | **Passed in QEMU on Dec 13:** removal of A preserved the user document and B’s document, DLL and registry value after cold boot. |
 | [2612.09](2612-09.md) | Dec 16 | **Passed in QEMU on Dec 13:** repair restored A's original DLL and export. B retained its DLL hash, registry value and behavior after a cold start. |
-| 2612.10 | Dec 17 | Update A's private component and reboot; prove B retains its old independent component and still runs. |
+| [2612.10](2612-10.md) | Dec 17 | **Passed in QEMU on Dec 13:** A loaded the updated DLL after a cold start. B retained its own DLL, private registry value and native probe behavior. |
 | 2612.11 | Dec 18 | Uninstall A and cold-start B; check no foreign backing is removed and old A handles are refused. |
 | 2612.12 | Dec 19 | Interrupt one app-owned install transaction at a durable boundary; recover it without changing B. |
 | 2612.13 | Dec 20 | Install one selected original x64 MSI profile; verify its real payload and registry effects belong only to its AppId. |

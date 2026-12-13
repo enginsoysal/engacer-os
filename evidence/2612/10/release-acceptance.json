@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "source_commit": "345ffcc5305b4865d98d3ffed1d2aaaacc9c9c3f",
+  "build_id": "942510fc500f545d14642b69a28352b9",
+  "iso_sha256": "e92c994f906b079a5cee0fa852f900ac3096ad3d2cfd8942c07921bb49a95e03",
+  "expected_peer_export": 762475659,
+  "expected_peer_registry": 642839029,
+  "probes": {
+    "update-check-a.exe": "f884cccc718de8326308a5b5347b3aa7c4be73fe3bb3de2539769c083e4c5670",
+    "update-peer-write.exe": "cd91649091bccc9222b8d72c524c5eece635bf639102d34778f8a77b28f79b59",
+    "update-peer-read.exe": "df2e3f90e2e6579a9a3a72580bf34d554facd98f9fb352223a34aa3f4e223cab",
+    "update-peer-wrong.exe": "6742aa06d5e2532c9dbd3e6c8689e5b89a358478f39f3f123c08b617709fe20b"
+  },
+  "observations": [
+    {
+      "phase": "baseline",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "update-check-a.exe",
+      "output": "Mapped PE image: update-check-a.exe bytes=12288 source-fnv32=241166864\nRunning the Windows executable in a protected process.\n\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nM261209_7ZIP_FORMATS_VERIFIED\n"
+    },
+    {
+      "phase": "baseline",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "update-peer-write.exe",
+      "output": "Mapped PE image: update-peer-write.exe bytes=12288 source-fnv32=1344231327\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=2736144553\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "baseline",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "update-peer-read.exe",
+      "output": "Mapped PE image: update-peer-read.exe bytes=12288 source-fnv32=1360698134\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=2736144553\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "updated",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "update-check-a.exe",
+      "output": "Mapped PE image: update-check-a.exe bytes=12288 source-fnv32=241166864\nRunning the Windows executable in a protected process.\n\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=971671044\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nM261209_7ZIP_FORMATS_VERIFIED\n"
+    },
+    {
+      "phase": "updated",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "update-peer-read.exe",
+      "output": "Mapped PE image: update-peer-read.exe bytes=12288 source-fnv32=1360698134\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=2736144553\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "cold-boot",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "update-check-a.exe",
+      "output": "Mapped PE image: update-check-a.exe bytes=12288 source-fnv32=241166864\nRunning the Windows executable in a protected process.\n\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=971671044\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nM261209_7ZIP_FORMATS_VERIFIED\n"
+    },
+    {
+      "phase": "cold-boot",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "update-peer-read.exe",
+      "output": "Mapped PE image: update-peer-read.exe bytes=12288 source-fnv32=1360698134\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=2736144553\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "wrong-registry",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "update-peer-wrong.exe",
+      "output": "M142_ROOT_EXIT pid=0x000000000000000a code=0x0000000000000046"
+    }
+  ],
+  "snapshots": {
+    "baseline": {
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "c22f5b2804429f89ef3b2895fcb718b9d6f0aa81b5f73f5787a237b2d87c0786",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/product.bin": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/.EngacerMSI/source.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f"
+    },
+    "updated": {
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "0cf469fd35038a441d4dd8920d46199478353ccf2cd7da2d5ed1a73241661534",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "c22f5b2804429f89ef3b2895fcb718b9d6f0aa81b5f73f5787a237b2d87c0786",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/product.bin": "b9d5eab876a3c070a51b544d34d745826a925b4c26a05fca15274337f57c890c",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/.EngacerMSI/source.msi": "71a854097d8109269758633c0ec752c22b936582b11fef6535f55db5dbc3e81f"
+    },
+    "cold-boot": {
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "0cf469fd35038a441d4dd8920d46199478353ccf2cd7da2d5ed1a73241661534",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "c22f5b2804429f89ef3b2895fcb718b9d6f0aa81b5f73f5787a237b2d87c0786",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/product.bin": "b9d5eab876a3c070a51b544d34d745826a925b4c26a05fca15274337f57c890c",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/.EngacerMSI/source.msi": "71a854097d8109269758633c0ec752c22b936582b11fef6535f55db5dbc3e81f"
+    }
+  },
+  "update_msi_sha256": "71a854097d8109269758633c0ec752c22b936582b11fef6535f55db5dbc3e81f",
+  "expected_app_dll": {
+    "original_sha256": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e",
+    "updated_sha256": "0cf469fd35038a441d4dd8920d46199478353ccf2cd7da2d5ed1a73241661534",
+    "original_mapping": 3718685405,
+    "updated_mapping": 971671044
+  },
+  "negative_old_mapping": "7z.dll mapped fingerprints [3718685405], expected [971671044]",
+  "update_output": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\n"
+}

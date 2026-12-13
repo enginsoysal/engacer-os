@@ -1,6 +1,6 @@
 # Engacer OS architecture
 
-The latest daily x64 release is [2612.09](../milestones/2612-09.md). The earlier [M14.12 revision 3](../releases/m1412-v0.14.12-r3.md) has its own setup and recovery qualification. Engacer OS has its own loaders, kernel, installed desktop, Files, Settings, installer and bounded Windows x64 compatibility runtime. Selected original Windows programs execute through Engacer OS APIs. M14.12 qualifies named installation, patching and recovery paths under explicit app ownership. See [current status](../roadmap/status.md), the [Windows dependency guide](../handbook/windows-dependencies-m1412.md) and [release evidence](../milestones/m14-12.md).
+The latest daily x64 release is [2612.10](../milestones/2612-10.md). The earlier [M14.12 revision 3](../releases/m1412-v0.14.12-r3.md) has its own setup and recovery qualification. Engacer OS has its own loaders, kernel, installed desktop, Files, Settings, installer and bounded Windows x64 compatibility runtime. Selected original Windows programs execute through Engacer OS APIs. M14.12 qualifies named installation, patching and recovery paths under explicit app ownership. See [current status](../roadmap/status.md), the [Windows dependency guide](../handbook/windows-dependencies-m1412.md) and [release evidence](../milestones/m14-12.md).
 
 Each release binds its own source, media and named native scenarios. General Windows GUI compatibility, arbitrary EXE installers, modern browsers and standalone Windows x86 or Win16/DOS applications remain outside the qualified scope.
 

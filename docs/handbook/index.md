@@ -3,13 +3,13 @@
 
 ## Start here
 
-**Latest daily x64 release [2612.09](../milestones/2612-09.md).** The exact ISO passed installation and a cold boot after repairing one x64 app while preserving the other app's DLL and registry value.
+**Latest daily x64 release [2612.10](../milestones/2612-10.md).** The exact ISO passed installation and a cold boot after updating one x64 app while preserving the other app's DLL and registry value.
 
 - [Download, verify and install in QEMU](install-2612.md)
 - [Original MSI and EXE installer walkthrough](windows-m148.md)
 - [First day with historical M14.11 screenshots](use-m1411.md)
 - [Current supported behavior and limits](../roadmap/status.md)
-- [Release scope and reproduction](../milestones/2612-09.md)
+- [Release scope and reproduction](../milestones/2612-10.md)
 - [Build your distribution](distributions.md)
 
 Arbitrary EXE/MSI installers, the PDF reader, Notepad++ editor, full graphical archive tasks and Firefox execution remain unqualified. The fixtures are not the full product scope. The M14.11 release guide lists the tested private runtime and service workflows. Broader compatibility remains in the M14.12-M14.16 roadmap. Integrated optimization is M14.16.
