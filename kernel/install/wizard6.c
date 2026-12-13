@@ -379,7 +379,7 @@ NORETURN void m6_start(const os_boot_info_v0*boot){
 #endif
  body=left+220;bottom=top+height-70;
 #ifdef ENGINE_M13
- ui13_startup(1,"Finding your disks");
+ ui13_checkpoint(1,"09 - Finding your disks");
 #endif
 serial_text("M6_STORAGE_BEGIN\n");usb_mouse_limits(
 #ifdef ENGINE_M73
@@ -393,11 +393,11 @@ serial_text("M6_STORAGE_BEGIN\n");usb_mouse_limits(
 #endif
 (void)virtio_discover();
 #ifdef ENGINE_M13
- ui13_startup(2,"Connecting keyboard, mouse and USB");
+ ui13_checkpoint(2,"10 - Connecting keyboard, mouse and USB");
 #endif
 (void)usb_init();input_init();
 #ifdef ENGINE_M13
- ui13_startup(3,m6_live()?"Opening setup":"Opening your installed system");
+ ui13_checkpoint(3,m6_live()?"11 - Opening setup":"11 - Opening your installed system");
 #endif
  if(!m6_live()){unsigned s=m6_open();if(s)failure="Installed data volume could not be opened. Boot the ISO for recovery.";else{installed=1;if(m6_settings(&preferences))failure="Saved user settings failed integrity validation.";else accent=preferences.accent;}}
 #ifdef ENGINE_M7

@@ -4,6 +4,7 @@
 const os_boot_info_v0 *ui73_begin(const os_boot_info_v0 *);
 #ifdef ENGINE_M13
 void ui13_startup(unsigned phase,const char *message);
+void ui13_checkpoint(unsigned phase,const char *message);
 #endif
 unsigned ui73_scale(void);
 unsigned ui73_scale_choice(void);

@@ -1,3 +1,6 @@
+#ifdef ENGINE_M13
+#include <engine/ui/graphics73.h>
+#endif
 #ifdef ENGINE_M7
 #include <engine/desktop/app.h>
 #endif
@@ -143,6 +146,10 @@ trap_frame *process_first_context(void);
 static NORETURN void finish(void) {
 #ifdef ENGINE_M3
     if(!preemption_phase) {
+
+#ifdef ENGINE_M13
+    ui13_checkpoint(0,"04 - Check preemptive scheduling");
+#endif
         preemption_phase=1;coordination_page=need();
         create(&processes[0],14);create(&processes[1],15);
         for(unsigned i=0;i<2;++i)((uint64_t*)(uintptr_t)processes[i].pt)[(USER_SHARED>>12)&511]=coordination_page|7|NX;
@@ -319,7 +326,19 @@ NORETURN void process_start(const os_boot_info_v0 *boot,unsigned test_mode) {
 #ifdef ENGINE_M3
     m3_boot=boot;
 #endif
-    mode=test_mode;pages_init(boot);kernel_cr3=kernel_space_init(boot);base_pages=pages_stats().current_pages;
+    mode=test_mode;
+#ifdef ENGINE_M13
+    ui13_checkpoint(0,"01 - Initialize physical memory");
+#endif
+    pages_init(boot);
+#ifdef ENGINE_M13
+    ui13_checkpoint(0,"02 - Build kernel page tables");
+#endif
+    kernel_cr3=kernel_space_init(boot);base_pages=pages_stats().current_pages;
+#ifdef ENGINE_M13
+    ui13_checkpoint(0,"03 - Start native process checks");
+#endif
+
     load_program();for(unsigned i=0;i<MAX_PROCESSES;++i)create(&processes[i],i+1);
     serial_text("M2_ENTER_RING3 native64 processes=13\n");current=MAX_PROCESSES-1;arch_schedule_first();
 }

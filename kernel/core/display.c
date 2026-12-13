@@ -116,6 +116,10 @@ void ui13_startup(unsigned phase,const char *message){
  unsigned current=phase>2?2:phase?phase-1:0;for(unsigned i=0;i<3;++i)ui73_round(mid-104+i*72,y+92,64,4,2,i==current?p.accent:p.line);
  startup_phase13=phase;graphics9_flush();serial_text("M13_STARTUP_PHASE value=");serial_hex(phase);serial_text("\n");
 }
+void ui13_checkpoint(unsigned phase,const char *message){
+ serial_text("UEFI_BOOT_STEP ");serial_text(message);serial_text("\n");
+ ui13_startup(phase,message);
+}
 #endif
 void display_boot(const os_boot_info_v0 *boot) {
     screen=boot;if(!boot->framebuffer.byte_length)return;

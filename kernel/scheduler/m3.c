@@ -1,3 +1,6 @@
+#ifdef ENGINE_M13
+#include <engine/ui/graphics73.h>
+#endif
 #include <engine/m3.h>
 #include <engine/user.h>
 #define NX (UINT64_C(1)<<63)
@@ -287,6 +290,10 @@ trap_frame *m3_trap(trap_frame *f){
 NORETURN void m3_start(const m3_image *program,void (*callback)(void)){
     image=*program;done=callback;cr3(image.kernel_cr3);
     cpu_count=m3_smp_start(image.boot,image.kernel_cr3);check(cpu_count>=1,"CPU startup");for(unsigned i=0;i<M3_CPUS;++i)current[i]=M3_THREADS-1;baseline=pages_stats().current_pages;ticks=m3_clock_ticks();(void)pages_window_peak(1);
+
+#ifdef ENGINE_M13
+    ui13_checkpoint(0,"08 - Check multicore scheduling");
+#endif
     for(unsigned i=0;i<4;++i)emergency[i]=allocate();
     cpu_state_init();
     address_space *initial=new_space();check(initial!=0,"initial address space");thread *root=spawn(initial,16);check(root!=0,"initial thread");root->test_admin=1;m3_active=1;timer_start();lock();arch_enter_user(select_thread());

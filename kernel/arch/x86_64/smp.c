@@ -1,3 +1,6 @@
+#ifdef ENGINE_M13
+#include <engine/ui/graphics73.h>
+#endif
 #include <engine/m3.h>
 #include <engine/user.h>
 #include <engine/boot/validate_v0.h>
@@ -107,14 +110,26 @@ static void discover(const os_boot_info_v0 *boot){
         off+=madt[off+1];}
 }
 unsigned m3_smp_start(const os_boot_info_v0 *boot,uint64_t kernel_cr3){
+
+#ifdef ENGINE_M13
+    ui13_checkpoint(0,"05 - Initialize the local APIC");
+#endif
     uint32_t lo,hi;__asm__ volatile("rdmsr":"=a"(lo),"=d"(hi):"c"(0x1bu));if(hi||(lo&0x400)||!(lo&0x800))bad("xAPIC required");
     apic=(volatile uint32_t*)(uintptr_t)(lo&0xfffff000u);bsp_id=reg(0x20)>>24;ids[0]=bsp_id;cpu_count=1;
     ((uint64_t*)(uintptr_t)kernel_pd(3))[((lo&0xfffff000u)>>21)&511]|=0x18;__asm__ volatile("movq %0,%%cr3"::"r"(kernel_cr3):"memory");
     uint32_t a,b,c,d;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(0x80000001u),"c"(0));use_rdtscp=(d>>27)&1;cpu_aux(0);
+
+#ifdef ENGINE_M13
+    ui13_checkpoint(0,"06 - Discover CPUs and calibrate timer");
+#endif
     discover(boot);set(0xf0,0x1ff);set(0x3e0,3);set(0x320,0x10000|241);set(0x380,0xffffffff);delay(11932);period=0xffffffffu-reg(0x390);set(0x380,0);if(!period)bad("APIC calibration");
     if((uint64_t)(ap_trampoline_end-ap_trampoline)>0xf00)bad("trampoline size");
     uint64_t *low=(uint64_t*)(uintptr_t)kernel_low_pt();low[8]=0x8003;__asm__ volatile("invlpg (%0)"::"r"(UINT64_C(0x8000)):"memory");
     memcpy((void*)(uintptr_t)0x8000,ap_trampoline,(size_t)(ap_trampoline_end-ap_trampoline));
+
+#ifdef ENGINE_M13
+    ui13_checkpoint(0,"07 - Start secondary processors");
+#endif
     for(unsigned i=1;i<cpu_count;++i){uint64_t top=kernel_cpu_stack(i);retained+=8;
         volatile uint64_t *p=(volatile uint64_t*)(uintptr_t)0x8f00;p[0]=kernel_cr3;p[1]=top;p[2]=i;p[3]=(uint64_t)(uintptr_t)ap_main;
         __atomic_thread_fence(__ATOMIC_SEQ_CST);ipi(ids[i],0xc500);delay(11932);ipi(ids[i],0x8500);delay(239);ipi(ids[i],0x608);delay(239);if(!load(&cpus[i].ready))ipi(ids[i],0x608);
