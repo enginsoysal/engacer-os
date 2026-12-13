@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "source_commit": "9ab5d43dfc1060179257f202f3c39914176745cd",
+  "build_id": "9d33007b938c872a73881f60304e11ec",
+  "media_sha256": "2a762cd90517ac3adac8c22ef50ecbec1586532e567a5e277148b014cfed2372",
+  "image_base": 5368709120,
+  "image_size": 32768,
+  "handoff_base": 508203008,
+  "handoff_size": 120,
+  "image_above_4g": true
+}

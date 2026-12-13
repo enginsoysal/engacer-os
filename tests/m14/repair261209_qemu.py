@@ -22,7 +22,7 @@ def select(guest, pointer, root):
     front(guest, pointer)
     pointer.desktop(12208, True)
     entries = files.entries(guest)
-    roots = sorted((A, B), key=lambda path: entries[path]["index"])
+    roots = sorted((path for path in (A, B) if path in entries), key=lambda path: entries[path]["index"])
     pointer.desktop(12200 + roots.index(root), True)
 
 

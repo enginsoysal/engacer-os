@@ -15,7 +15,7 @@ from m1 import command, pinned_tools
 LEAF = "/System/System32/revision-dll.dll"
 
 
-def install_pair(work, disk, out, build_id, initialize_a=None):
+def install_system(work, disk, out):
     with ui.guest(work / "install", disk, media="iso", ready="M6_WIZARD_READY",
                   ram=128, resolution=(1280, 800)) as guest:
         pointer = ui.Pointer(guest)
@@ -31,6 +31,8 @@ def install_pair(work, disk, out, build_id, initialize_a=None):
             guest.wait("M7_DESKTOP_READY", start, 180)
         (out / "install.log").write_text(guest.log(), encoding="utf-8")
 
+def install_pair(work, disk, out, build_id, initialize_a=None, *, include_a=True):
+    install_system(work, disk, out)
     package = Path(os.environ["LOCALAPPDATA"]) / "EngacerOS/Research/M14/0/npp.8.9.9.1.Installer.x64.msi"
     download = "/Users/Owner/Downloads/" + package.name
     volume = StoppedDisk(disk, library())
@@ -43,13 +45,14 @@ def install_pair(work, disk, out, build_id, initialize_a=None):
     with boot as guest:
         assert "M7_DESKTOP_READY build=" + build_id in guest.log()
         pointer = ui.Pointer(guest)
-        if initialize_a is None:
-            front(guest, pointer)
-            pointer.desktop(12001, True)
-            task(guest, pointer, 12003, timeout=600)
-        else:
-            initialize_a(guest, pointer)
-        assert A + "/product.bin" in files.entries(guest)
+        if include_a:
+            if initialize_a is None:
+                front(guest, pointer)
+                pointer.desktop(12001, True)
+                task(guest, pointer, 12003, timeout=600)
+            else:
+                initialize_a(guest, pointer)
+            assert A + "/product.bin" in files.entries(guest)
         front(guest, pointer)
         pointer.desktop(12013, True)
         assert desktop.c.flag(guest, "picker12") == 9

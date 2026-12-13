@@ -1,0 +1,8 @@
+BdsDxe: loading Boot0001 "UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:01.0-3" from PciRoot(0x0)/Pci(0x1,0x0)/USB(0x2,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:01.0-3" from PciRoot(0x0)/Pci(0x1,0x0)/USB(0x2,0x0)
+ENGINE_OS_LOADER build=92a7f6069802be955d028b047ae2e5db
+
+Engacer OS UEFI loader started.
+LOADER_REJECT: loader image size
+
+Engacer OS boot stopped: loader image size
