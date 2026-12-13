@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "source_commit": "4eb0a1193e7fae6aa49cb1eb35c68a661f26bfc5",
+  "build_id": "92a7f6069802be955d028b047ae2e5db",
+  "usb_sha256": "80908abbe60e20a45a04b74e273bf56fc34b36ddf32e454f3203aaa0bc8d3307",
+  "rejected": true,
+  "loader_error": "LOADER_REJECT: loader image size"
+}

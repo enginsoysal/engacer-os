@@ -33,7 +33,7 @@ selected app profile.
 | [2612.09](2612-09.md) | Dec 16 | **Passed in QEMU on Dec 13:** repair restored A's original DLL and export. B retained its DLL hash, registry value and behavior after a cold start. |
 | [2612.10](2612-10.md) | Dec 17 | **Passed in QEMU on Dec 13:** A loaded the updated DLL after a cold start. B retained its own DLL, private registry value and native probe behavior. |
 | [2612.11](2612-11.md) | Dec 18 | **Passed in QEMU on Dec 13:** removal was unavailable while A had live handles. Both closed handles were rejected, removal then succeeded, and B retained its private state after cold start. |
-| 2612.12 | Dec 19 | Interrupt one app-owned install transaction at a durable boundary; recover it without changing B. |
+| [2612.12](2612-12.md) | Dec 19 | **Passed in QEMU on Dec 13:** interrupted MSI recovery preserved B. The ISO and USB image reached Setup with the UEFI loader above 4 GiB. Physical USB retest pending. |
 | 2612.13 | Dec 20 | Install one selected original x64 MSI profile; verify its real payload and registry effects belong only to its AppId. |
 | 2612.14 | Dec 21 | Run one real x64 7-Zip task in its app environment; independently verify output bytes and app-private DLL resolution. |
 | 2612.15 | Dec 22 | Resolve a two-DLL dependency chain in A; place a conflicting same-name DLL in B and prove A never binds to B. |
@@ -51,6 +51,18 @@ The .NET, service, installer and WinUSB items are acceptance targets, not claims
 that the current implementation already supports them. If a day exposes a
 missing kernel/API contract, the first deliverable is the smallest reproduced
 failure and the next `.XX` revision narrows the fix and retest.
+
+## 2612.12 physical UEFI follow-up
+
+A physical USB boot with Secure Boot disabled reached the Engacer OS UEFI
+loader and stopped at `loader image size`. Record the machine model, firmware
+version, USB creation method and exact media hash. Capture the firmware-reported
+loader base and size before changing the loader's 4 GiB range check. Verify the
+correction in QEMU and retest the same physical machine using the exact candidate
+media. Keep physical boot status pending until that retest reaches Setup.
+Secure Boot and Legacy/CSM outcomes are separate from this UEFI test.
+
+The app-owned installation interruption and recovery test remains required.
 
 ## Daily completion record
 

@@ -75,10 +75,11 @@ export function build(output){
  add('richtext',{html:generationSource,size:14});
  const dailyTag=/^\d{4}\.\d{2}$/.test(latest.tag_name)&&!latest.draft&&!latest.prerelease?latest.tag_name:null;
  const dailyIso=dailyTag&&latest.assets.find(asset=>asset.name===`EngacerOS-M14R${dailyTag.replace('.','')}.iso`&&asset.digest?.startsWith('sha256:'));
+ const dailyUsb=dailyTag&&latest.assets.find(asset=>asset.name===`EngacerOS-M14R${dailyTag.replace(".","")}-usb.img`&&asset.digest?.startsWith("sha256:"));
  const dailyGuide=dailyTag&&`docs/milestones/${dailyTag.replace('.','-')}.md`;
  const daily=dailyIso&&pathsSet.has(dailyGuide);
  if(daily){
-   add('richtext',{html:`<p><strong>Current release: Engacer OS ${escape(dailyTag)}</strong> · <a href="${escape(dailyIso.browser_download_url)}">Download the official ISO</a></p><p><a href="${SITE}/blog/${slugFor(dailyGuide)}">Read the matching test scope and reproduction instructions</a>. Use a disposable test VM and verify the SHA-256 below.</p>`,size:17});
+   add('richtext',{html:`<p><strong>Current release: Engacer OS ${escape(dailyTag)}</strong> · <a href="${escape(dailyIso.browser_download_url)}">Download the official ISO</a>${dailyUsb?` · <a href="${escape(dailyUsb.browser_download_url)}">Download the raw USB image</a>`:""}</p><p><a href="${SITE}/blog/${slugFor(dailyGuide)}">Read the matching test scope and reproduction instructions</a>. Use a disposable test VM and verify the SHA-256 below.</p>`,size:17});
  }
  const stage=stageRelease14(releases)||stageRelease13(releases)||stageRelease12(releases)||stageRelease11(releases);
  if(!daily&&stage?.id.startsWith('M13')){

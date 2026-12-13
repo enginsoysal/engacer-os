@@ -1,0 +1,32 @@
+{
+  "passed": false,
+  "source_commit": "9ab5d43dfc1060179257f202f3c39914176745cd",
+  "build_id": "9d33007b938c872a73881f60304e11ec",
+  "iso_sha256": "2a762cd90517ac3adac8c22ef50ecbec1586532e567a5e277148b014cfed2372",
+  "usb_sha256": "100e4e104d0971c7865cf50415e5fbed620619583a94b5b2e1eb847e92cce60d",
+  "boot": {
+    "usb": {
+      "image_base": 99627008,
+      "image_size": 32768,
+      "handoff_base": 105549824,
+      "handoff_size": 120,
+      "image_above_4g": false
+    },
+    "iso": {
+      "image_base": 98209792,
+      "image_size": 32768,
+      "handoff_base": 105549824,
+      "handoff_size": 120,
+      "image_above_4g": false
+    },
+    "baseline": {
+      "image_base": 98435072,
+      "image_size": 32768,
+      "handoff_base": 105512960,
+      "handoff_size": 120,
+      "image_above_4g": false
+    }
+  },
+  "observations": [],
+  "snapshots": {}
+}
