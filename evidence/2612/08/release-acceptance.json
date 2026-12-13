@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "source_commit": "a903a642b84a2c0835b4d7e0374a3cd681876a96",
+  "build_id": "ef2653ac1cca9de1d7d5f6ea9b23b05f",
+  "iso_sha256": "170a349e107b172908aa1fef308dd1f7ed1f521474367bfd9d8eb55148fcdd9a",
+  "expected_export": 4196971080,
+  "expected_registry": 1665569648,
+  "observations": [
+    {
+      "phase": "baseline",
+      "mode": "write",
+      "output": "Mapped PE image: survival-write.exe bytes=12288 source-fnv32=431770869\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=2957542271\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "baseline",
+      "mode": "read",
+      "output": "Mapped PE image: survival-read.exe bytes=12288 source-fnv32=4020114950\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=2957542271\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "after-removal",
+      "mode": "read",
+      "output": "Mapped PE image: survival-read.exe bytes=12288 source-fnv32=4020114950\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=2957542271\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "cold-boot",
+      "mode": "read",
+      "output": "Mapped PE image: survival-read.exe bytes=12288 source-fnv32=4020114950\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=2957542271\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "cold-boot",
+      "mode": "wrong",
+      "output": "M142_ROOT_EXIT pid=0x0000000000000009 code=0x0000000000000046"
+    }
+  ],
+  "before_removal": {
+    "/Users/Owner/Documents/removal-keep.txt": "8df4995b7a0ab29acca567f11d48cba79730ecb185213433a19a090e76179257",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/removal-keep.txt": "664d663a3805efa14aa2655b3c7775cdd22f84e62f9348e012de653dafc1eaf3",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "cb32e9bae3e14b3afb59420b1da28f4d0fc4f35375288e3a7d659549a50bf008",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+  },
+  "after_removal": {
+    "/Users/Owner/Documents/removal-keep.txt": "8df4995b7a0ab29acca567f11d48cba79730ecb185213433a19a090e76179257",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/removal-keep.txt": "664d663a3805efa14aa2655b3c7775cdd22f84e62f9348e012de653dafc1eaf3",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "cb32e9bae3e14b3afb59420b1da28f4d0fc4f35375288e3a7d659549a50bf008",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+  },
+  "after_cold_boot": {
+    "/Users/Owner/Documents/removal-keep.txt": "8df4995b7a0ab29acca567f11d48cba79730ecb185213433a19a090e76179257",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/removal-keep.txt": "664d663a3805efa14aa2655b3c7775cdd22f84e62f9348e012de653dafc1eaf3",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "cb32e9bae3e14b3afb59420b1da28f4d0fc4f35375288e3a7d659549a50bf008",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+  },
+  "negative_document_control": "Unexpected digest for /Users/Owner/Documents/removal-keep.txt"
+}
