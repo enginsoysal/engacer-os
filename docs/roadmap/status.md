@@ -1,6 +1,6 @@
 # Current status
 
-**Latest daily x64 release [2612.08](https://github.com/enginsoysal/engacer-os/releases/tag/2612.08).** QEMU verified ordinary removal of one installed x64 app. The other app retained its private DLL, registry value and document after cold boot. The user document retained its checksum. The [acceptance report](../../evidence/2612/08/release-acceptance.json) identifies the exact ISO. See the [December plan](../milestones/2612-december.md).
+**Latest daily x64 release [2612.09](https://github.com/enginsoysal/engacer-os/releases/tag/2612.09).** QEMU verified that Windows Apps Repair restored the original 7-Zip DLL and that the other app retained its private DLL, registry value and probe behavior after a cold start. The [acceptance report](../../evidence/2612/09/release-acceptance.json) identifies the exact ISO and records both negative controls. See the [December plan](../milestones/2612-december.md).
 
 **Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The standard ISO passed installation and two disk-only starts in QEMU and VMware. The qualified Windows x64 scope includes standalone EXE setup and recovery, private storage, and migration and repair under an explicit app owner. [Native acceptance](../../evidence/M14/12/development/qemu-private-x86-candidate-x64-lifecycle.json) and [Windows app guide](../handbook/windows-dependencies-m1412.md).
 

@@ -1,0 +1,103 @@
+{
+  "passed": true,
+  "source_commit": "c18b10b8f72057d7d9933dbcfa20228b881aceec",
+  "build_id": "df56bbf460af8f6123f12603d2cfe0f4",
+  "iso_sha256": "4f8f982babaa3841db1b271f9a10a76f6aae7355b9a132b1c0aebd53561f8f07",
+  "expected_peer_export": 1784528656,
+  "expected_peer_registry": 38318003,
+  "probes": {
+    "repair-check-a.exe": "f884cccc718de8326308a5b5347b3aa7c4be73fe3bb3de2539769c083e4c5670",
+    "repair-peer-write.exe": "a58d9ff25b911d55a4ae2de52345a9858f1069ba964afe1b1f862e73e3f336cf",
+    "repair-peer-read.exe": "502dc9d448b1ccab615094c25f43f4271135c796c1715d60469a3c5c81bf765a",
+    "repair-peer-wrong.exe": "ac81d49d585a404216bfaa67ab71a8d8d451de80b4241fbec1e4304c9d535974"
+  },
+  "observations": [
+    {
+      "phase": "baseline",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "repair-check-a.exe",
+      "output": "Mapped PE image: repair-check-a.exe bytes=12288 source-fnv32=241166864\nRunning the Windows executable in a protected process.\n\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nM261209_7ZIP_FORMATS_VERIFIED\n"
+    },
+    {
+      "phase": "baseline",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "repair-peer-write.exe",
+      "output": "Mapped PE image: repair-peer-write.exe bytes=12288 source-fnv32=1216564763\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=3885476849\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "baseline",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "repair-peer-read.exe",
+      "output": "Mapped PE image: repair-peer-read.exe bytes=12288 source-fnv32=366655302\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=3885476849\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "damaged",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "repair-check-a.exe",
+      "output": "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000049"
+    },
+    {
+      "phase": "damaged",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "repair-peer-read.exe",
+      "output": "Mapped PE image: repair-peer-read.exe bytes=12288 source-fnv32=366655302\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=3885476849\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "repaired",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "repair-check-a.exe",
+      "output": "Mapped PE image: repair-check-a.exe bytes=12288 source-fnv32=241166864\nRunning the Windows executable in a protected process.\n\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nM261209_7ZIP_FORMATS_VERIFIED\n"
+    },
+    {
+      "phase": "repaired",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "repair-peer-read.exe",
+      "output": "Mapped PE image: repair-peer-read.exe bytes=12288 source-fnv32=366655302\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=3885476849\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "cold-boot",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "repair-check-a.exe",
+      "output": "Mapped PE image: repair-check-a.exe bytes=12288 source-fnv32=241166864\nRunning the Windows executable in a protected process.\n\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nM261209_7ZIP_FORMATS_VERIFIED\n"
+    },
+    {
+      "phase": "cold-boot",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "repair-peer-read.exe",
+      "output": "Mapped PE image: repair-peer-read.exe bytes=12288 source-fnv32=366655302\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=3885476849\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "wrong-registry",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "repair-peer-wrong.exe",
+      "output": "M142_ROOT_EXIT pid=0x000000000000000a code=0x0000000000000046"
+    }
+  ],
+  "snapshots": {
+    "baseline": {
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "e796d50966d844838e2d664ef105fff7a4bb1ae8c5396edf6b60c5f3eced5f1e",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/product.bin": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+    },
+    "damaged": {
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "916540d39dc4d01c9ba16267d726a77a4eeff8cf3801583f32a7491fc63ccba6",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "e796d50966d844838e2d664ef105fff7a4bb1ae8c5396edf6b60c5f3eced5f1e",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/product.bin": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+    },
+    "repaired": {
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "e796d50966d844838e2d664ef105fff7a4bb1ae8c5396edf6b60c5f3eced5f1e",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/product.bin": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+    },
+    "cold-boot": {
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "e796d50966d844838e2d664ef105fff7a4bb1ae8c5396edf6b60c5f3eced5f1e",
+      "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/product.bin": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+      "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+    }
+  },
+  "repair_output": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\n"
+}
