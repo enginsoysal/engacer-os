@@ -1,7 +1,8 @@
 param(
  [Parameter(Mandatory=$true)][string]$Original,
  [Parameter(Mandatory=$true)][string]$Work,
- [ValidateSet('7z.exe','7z.dll')][string]$Payload='7z.exe'
+ [ValidateSet('7z.exe','7z.dll')][string]$Payload='7z.exe',
+ [switch]$ChangeMappedTimestamp
 )
 $ErrorActionPreference='Stop'
 $Original=(Resolve-Path -LiteralPath $Original).Path
@@ -34,6 +35,17 @@ $files.Close()
 
 if(!$payloadId){throw 'Selected original payload is missing'}
 $changed=Join-Path $payloads $payloadId
+if($ChangeMappedTimestamp){
+ $image=[IO.File]::ReadAllBytes($changed)
+ $header=[BitConverter]::ToInt32($image,60)
+ if($header -lt 64 -or $header -gt $image.Length-24 -or
+    [BitConverter]::ToUInt32($image,$header) -ne 0x4550){
+  throw 'Selected update payload is not a PE image'
+ }
+ # Change the COFF timestamp so the native loader observes different mapped bytes.
+ $image[$header+8]=$image[$header+8] -bxor 1
+ [IO.File]::WriteAllBytes($changed,$image)
+}
 $marker=[Text.Encoding]::ASCII.GetBytes("Engacer OS native update fixture 26.07.00.0"+[char]10)
 $append=[IO.File]::Open($changed,[IO.FileMode]::Append,[IO.FileAccess]::Write)
 try{$append.Write($marker,0,$marker.Length)}finally{$append.Dispose()}
