@@ -3,13 +3,13 @@
 
 ## Start here
 
-**Latest daily x64 release [2612.12](../milestones/2612-12.md).** The exact ISO passed installed-disk startup, and the USB image reached Setup in QEMU. Recovery rolled back an interrupted MSI install while preserving the other app.
+**Latest daily x64 release [2612.13](../milestones/2612-13.md).** The exact ISO passed installation and cold boot in QEMU. The raw USB image reached Setup in QEMU and displays numbered checkpoints for the pending physical Dell retest.
 
 - [Download, verify and install in QEMU](install-2612.md)
 - [Original MSI and EXE installer walkthrough](windows-m148.md)
 - [First day with historical M14.11 screenshots](use-m1411.md)
 - [Current supported behavior and limits](../roadmap/status.md)
-- [Release scope and reproduction](../milestones/2612-12.md)
+- [Release scope and reproduction](../milestones/2612-13.md)
 - [Build your distribution](distributions.md)
 
 Arbitrary EXE/MSI installers, the PDF reader, Notepad++ editor, full graphical archive tasks and Firefox execution remain unqualified. The fixtures are not the full product scope. The M14.11 release guide lists the tested private runtime and service workflows. Broader compatibility remains in the M14.12-M14.16 roadmap. Integrated optimization is M14.16.

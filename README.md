@@ -5,7 +5,7 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
-**Latest daily x64 release [2612.12](https://github.com/enginsoysal/engacer-os/releases/tag/2612.12).** QEMU verified UEFI boot from the ISO and USB image with the loader above 4 GiB, and recovery of an interrupted MSI install without changing the other app's private data. The physical USB retest is pending. See the [milestone](docs/milestones/2612-12.md) and [December plan](docs/milestones/2612-december.md).
+**Latest daily x64 release [2612.13](https://github.com/enginsoysal/engacer-os/releases/tag/2612.13).** QEMU verified the exact ISO and diagnostic USB, and verified the files and app-private registry of an original 7-Zip MSI installation after a cold boot. The Dell USB retest is pending. See the [milestone](docs/milestones/2612-13.md) and [December plan](docs/milestones/2612-december.md).
 
 **Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 app bundles keep their own DLLs, registry and setup sources. The QEMU lifecycle test interrupted an update of app A and verified that a migrated app B still ran after the update, repair and removal of A.
 
