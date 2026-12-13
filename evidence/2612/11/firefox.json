@@ -1,0 +1,18 @@
+{
+  "iso_sha256": "52afa1647944a504a1630c7f29fc23a42ec31ac98cab2ae9d5db030b179418b3",
+  "build_id": "92a7f6069802be955d028b047ae2e5db",
+  "download_verified": true,
+  "install_verified": false,
+  "browser_engine_verified": false,
+  "download": {
+    "state": 4,
+    "error": 0,
+    "bytes": 95924224,
+    "message": "Download complete. The file is saved in your Downloads folder."
+  },
+  "download_path": "/Users/Owner/Downloads/Firefox-160.0.1-x641.msi",
+  "review_error": "The original installer is missing or exceeds its input bound. No installation or removal was started. OUTPUT Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\n\nEngine OS: The original installer is missing or exceeds its input bound. No installation or removal was started.\n",
+  "review_worker_output": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\n\nEngine OS: The original installer is missing or exceeds its input bound. No installation or removal was started.\n",
+  "notice": "The installer could not be reviewed, or changed during review. No installation was started.",
+  "download_sha256": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681"
+}
