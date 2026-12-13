@@ -19,6 +19,7 @@ __declspec(dllimport) BOOL GetExitCodeProcess(HANDLE,unsigned*);
 __declspec(dllimport) void Sleep(unsigned);
 __declspec(dllimport) void ExitProcess(unsigned);
 __declspec(dllimport) long RegCreateKeyExW(HKEY,const WCHAR*,DWORD,WCHAR*,DWORD,DWORD,void*,HKEY*,DWORD*);
+__declspec(dllimport) long RegCloseKey(HKEY);
 __declspec(dllimport) long RegQueryValueExW(HKEY,const WCHAR*,DWORD*,DWORD*,void*,DWORD*);
 
 static void require(int ok,unsigned code){if(!ok)ExitProcess(code);}
@@ -65,7 +66,19 @@ void entry(void){
     require(ReadFile(file,&first,1,&bytes,0)&&bytes==1&&first=='h',80);
     HANDLE output=GetStdHandle((DWORD)-11);
     require(WriteFile(output,ready,sizeof(ready)-1,&written,0)&&written==sizeof(ready)-1,76);
-#ifdef GENERATION_UNCHANGED_CONTROL
+#ifdef REMOVAL_HANDLE_CONTROL
+    Sleep(60000);
+    DWORD live=0,live_type=0,live_size=sizeof(live);
+    require(!RegQueryValueExW(key,value_name,0,&live_type,&live,&live_size) &&
+            live_type==4 && live_size==sizeof(live) && live==initial,85);
+    require(ReadFile(file,&first,1,&bytes,0)&&bytes==1&&first=='e',86);
+    require(CloseHandle(file)&&!RegCloseKey(key),87);
+    require(!ReadFile(file,&first,1,&bytes,0)&&GetLastError()==6,88);
+    require(RegQueryValueExW(key,value_name,0,&live_type,&live,&live_size)==6,89);
+    static const char closed[]="M261211_CLOSED_HANDLES_INVALID_HANDLE\n";
+    require(WriteFile(output,closed,sizeof(closed)-1,&written,0)&&written==sizeof(closed)-1,90);
+    ExitProcess(0);
+#elif defined(GENERATION_UNCHANGED_CONTROL)
     Sleep(1000);
 #else
     Sleep(180000);

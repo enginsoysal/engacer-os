@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "source_commit": "841f36a5de1bf5f0c9b102fe275ca20329a83f18",
+  "build_id": "cc6ac31433b7dc52b94932deee02328b",
+  "iso_sha256": "817751699be6a55670b1baba0113ba64c6ec3dbb10616eb73032472f2a5b421c",
+  "expected_export": 3867265932,
+  "expected_registry": 3886993537,
+  "observations": [
+    {
+      "phase": "baseline",
+      "mode": "write",
+      "output": "Mapped PE image: survival-write.exe bytes=12288 source-fnv32=2630290987\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=3180726361\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "baseline",
+      "mode": "read",
+      "output": "Mapped PE image: survival-read.exe bytes=12288 source-fnv32=3957326820\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=3180726361\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    }
+  ],
+  "downloads_review": {
+    "passed": false,
+    "error": "Native exception dispatcher registration failed. OUTPUT \nEngacer OS: Native exception dispatcher registration failed.\n",
+    "notice": "The installer could not be reviewed, or changed during review. No installation was started."
+  },
+  "console_archive": {
+    "create": "Mapped PE image: 7z.exe bytes=598016 source-fnv32=3630620550\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtSetInformationFile\n\r\n7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\r\n\r\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nScanning the drive:\r\n  0M Scan \r          \r1 file, 78 bytes (1 KiB)\r\n\r\nCreating archive: EngineOS-Windows.zip\r\n\r\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nAdd new data to archive: 1 file, 78 bytes (1 KiB)\r\n\r\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\n  0%Unavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\n\r    \r\r\nFiles read from disk: 1\r\nArchive size: 252 bytes (1 KiB)\r\nEverything is Ok\r\n",
+    "extract": "Mapped PE image: 7z.exe bytes=598016 source-fnv32=3630620550\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtSetInformationFile\n\r\n7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\r\n\r\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nScanning the drive for archives:\r\n  0M Scan\r         \r1 file, 252 bytes (1 KiB)\r\n\r\nExtracting archive: EngineOS-Windows.zip\r\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\n--\r\nPath = EngineOS-Windows.zip\r\nType = zip\r\nPhysical Size = 252\r\n\r\n  0%\r    \r100% 1\r      \rEverything is Ok\r\n\r\nSize:       78\r\nCompressed: 252\r\n",
+    "passed": true,
+    "extracted_sha256": "8b9c40272de59dca70dbcf70784f25b6d196ec293d816173217ca4d336ef6a35"
+  },
+  "live_probe_sha256": "1682398100eb444f11856a4fedd2f2f828b5d0f7cd6c9da92c02e27b1a6120f2",
+  "before_removal": {
+    "/Users/Owner/Documents/removal-keep.txt": "34c54510e58fb0f5755520d816d7a0e11e4cc058fd174a018a524e717e2a492f",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/removal-keep.txt": "d08f84fd74241f18a75f16d129891cae8a434f849293775a04a0f4c38c5f72e5",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "b761d67e0c30191d28be8642084821d0ff7ae6cdff8f32623cd6210b000d1a3e",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+  },
+  "open_handles": "Mapped PE image: removal-live.exe bytes=12288 source-fnv32=2493820704\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-live.exe bytes=12288 source-fnv32=2493820704\nRunning the Windows executable in a protected process.\n\nM2612_03_BASELINE_HANDLES_VERIFIED\n"
+}

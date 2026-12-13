@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "source_commit": "4eb0a1193e7fae6aa49cb1eb35c68a661f26bfc5",
+  "build_id": "92a7f6069802be955d028b047ae2e5db",
+  "iso_sha256": "52afa1647944a504a1630c7f29fc23a42ec31ac98cab2ae9d5db030b179418b3",
+  "expected_export": 2875913740,
+  "expected_registry": 2299439230,
+  "observations": [
+    {
+      "phase": "baseline",
+      "mode": "write",
+      "output": "Mapped PE image: survival-write.exe bytes=12288 source-fnv32=203506050\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=3545916394\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    },
+    {
+      "phase": "baseline",
+      "mode": "read",
+      "output": "Mapped PE image: survival-read.exe bytes=12288 source-fnv32=2714257954\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-peer.dll bytes=20480 source-fnv32=3545916394\nM261208_PEER_DLL_AND_REGISTRY_VERIFIED\n"
+    }
+  ],
+  "downloads_review": {
+    "passed": true,
+    "output": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nMapped Engacer service image: msi.dll bytes=618496 source-fnv32=3010697510\nRunning the native Engacer MSI service in a protected process.\n\nMSI original product: 7-Zip 26.06 (x64 edition)\nSelected original files: 106 bytes: 5882028\nAuthored registry entries: 16 shortcuts: 2\nMSI execute actions: 23 custom-action metadata: 0\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+    "notice": "Installer reviewed. You can now confirm installation."
+  },
+  "console_archive": {
+    "create": "Mapped PE image: 7z.exe bytes=598016 source-fnv32=3630620550\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtSetInformationFile\n\r\n7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\r\n\r\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nScanning the drive:\r\n  0M Scan \r          \r1 file, 78 bytes (1 KiB)\r\n\r\nCreating archive: EngineOS-Windows.zip\r\n\r\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nAdd new data to archive: 1 file, 78 bytes (1 KiB)\r\n\r\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\n  0%Unavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\n\r    \r\r\nFiles read from disk: 1\r\nArchive size: 252 bytes (1 KiB)\r\nEverything is Ok\r\n",
+    "extract": "Mapped PE image: 7z.exe bytes=598016 source-fnv32=3630620550\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtSetInformationFile\n\r\n7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\r\n\r\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nScanning the drive for archives:\r\n  0M Scan\r         \r1 file, 252 bytes (1 KiB)\r\n\r\nExtracting archive: EngineOS-Windows.zip\r\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\n--\r\nPath = EngineOS-Windows.zip\r\nType = zip\r\nPhysical Size = 252\r\n\r\n  0%\r    \r  0% - EngineOS-Windows.txt\r                           \r100% 1\r      \rEverything is Ok\r\n\r\nSize:       78\r\nCompressed: 252\r\n",
+    "passed": true,
+    "extracted_sha256": "8b9c40272de59dca70dbcf70784f25b6d196ec293d816173217ca4d336ef6a35"
+  },
+  "live_probe_sha256": "1682398100eb444f11856a4fedd2f2f828b5d0f7cd6c9da92c02e27b1a6120f2",
+  "before_removal": {
+    "/Users/Owner/Documents/removal-keep.txt": "b92035adde038a1678095dcc93ea3e9586a7c0494a98c6c6d14d9371c345dd99",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/removal-keep.txt": "6b2cd71e4c6b24c467d1dea62715d97de565661621d6f0c99f0357d5f2c7d1aa",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/removal-peer.dll": "d79412308a2d504295220adab2df4f608b2f4a94ac055f400f836b9869342133",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/product.bin": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+  },
+  "open_handles": "Mapped PE image: removal-live.exe bytes=12288 source-fnv32=2493820704\nRunning the Windows executable in a protected process.\n\nMapped PE image: removal-live.exe bytes=12288 source-fnv32=2493820704\nRunning the Windows executable in a protected process.\n\nM2612_03_BASELINE_HANDLES_VERIFIED\n"
+}

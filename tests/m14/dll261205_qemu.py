@@ -15,7 +15,7 @@ from m1 import command, pinned_tools
 LEAF = "/System/System32/revision-dll.dll"
 
 
-def install_pair(work, disk, out, build_id):
+def install_pair(work, disk, out, build_id, initialize_a=None):
     with ui.guest(work / "install", disk, media="iso", ready="M6_WIZARD_READY",
                   ram=128, resolution=(1280, 800)) as guest:
         pointer = ui.Pointer(guest)
@@ -43,9 +43,12 @@ def install_pair(work, disk, out, build_id):
     with boot as guest:
         assert "M7_DESKTOP_READY build=" + build_id in guest.log()
         pointer = ui.Pointer(guest)
-        front(guest, pointer)
-        pointer.desktop(12001, True)
-        task(guest, pointer, 12003, timeout=600)
+        if initialize_a is None:
+            front(guest, pointer)
+            pointer.desktop(12001, True)
+            task(guest, pointer, 12003, timeout=600)
+        else:
+            initialize_a(guest, pointer)
         assert A + "/product.bin" in files.entries(guest)
         front(guest, pointer)
         pointer.desktop(12013, True)
