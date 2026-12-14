@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "source_commit": "49cd470f408be447678f3ef5401c699e30d1863c",
+  "build_id": "ef4da8784aaf95fd07037b537f1ae0f3",
+  "iso_sha256": "d339f6d62bb86f8b40fbd6c6e2547a8f0aff94ed10eb8523d4563fd2e6904898",
+  "seed": 6699431800624438800,
+  "bytes": 500000000,
+  "sha256": "8712acc9b967f8eedfc823b4e9194daf7ada62c22acd527627b5ba11eb1056df",
+  "input_buffer_bytes": 4096,
+  "readback_buffer_bytes": 4096,
+  "host_peak_working_set_before": 151044096,
+  "host_peak_working_set_after": 151044096,
+  "negative_controls": [
+    "capacity refused",
+    "second stream refused",
+    "aborted file absent"
+  ],
+  "scope": "QEMU ISO install and desktop boot. Production V6 C stream compiled and exercised on the stopped guest disk from the host."
+}

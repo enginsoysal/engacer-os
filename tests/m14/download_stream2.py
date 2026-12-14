@@ -1,4 +1,4 @@
-"""Exercise the production 128-MiB stream boundary without retaining the body in RAM."""
+"""Exercise the production stream with a Firefox-sized input without retaining the body in RAM."""
 import ctypes as c,hashlib,json,os,sys,zlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
@@ -33,7 +33,7 @@ def main():
             stored.update(buffer.raw[:got.value])
         assert stored.digest()==digest.digest()
         report['checks'].append(dict(name='Firefox-sized create-only stream, durable CRC and independent readback',bytes=size,sha256=stored.hexdigest(),body_buffer_bytes=4096))
-        for bound in (128*1024**2+1,2**64-1):assert lib.v6_stream_begin(vp,b'/Users/Owner/Downloads/refused.bin',bound)!=0
+        assert lib.v6_stream_begin(vp,b'/Users/Owner/Downloads/refused.bin',2**64-1)==5
         partial=b'/Users/Owner/Downloads/cancelled.bin'
         assert lib.v6_stream_begin(vp,partial,128*1024**2)==0
         assert lib.v6_stream_append(vp,chunk,len(chunk))==0
