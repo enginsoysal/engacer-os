@@ -2310,19 +2310,6 @@ static int64_t dispatch8(trap_frame*f){
     grant->inherit=(unsigned)c;return 0;
    case W8_FILE_COPY148:return d||e?-87:file_copy148((unsigned)slot,c);
    case W8_FILE_QUERY_MODE1413:return c||d||e?-87:(int64_t)grant->mode;
-   case W8_FILE_SET_BASIC_INFORMATION:{
-    if(d||e)return -87;
-    if(!(grant->access&16)||!path8(grant->path,1))return -5;
-    w8_file_info info;
-    if(user8(c,&info,sizeof(info),0))return -998;
-    for(unsigned i=0;i<3;++i){
-     if(info.time[i]>INT64_MAX)return -50;
-     if(!info.time[i])info.time[i]=object->metadata.times[i];
-    }
-    if(!info.attributes)info.attributes=object->metadata.attributes;
-    if(info.attributes&~128u)info.attributes&=~128u;
-    return -(int64_t)file_set_metadata143(object,&info);
-   }
    case W8_FILE_CONTROL1413:
     if(d||e)return -87;
     if(!device_installation_current1413())return -5;
