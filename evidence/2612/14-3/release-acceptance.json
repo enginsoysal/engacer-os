@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "source_commit": "0dad15e9888264c561ac1ac2efd595842b5842e2",
+  "build_id": "d08111c3aaae719b56440aa38d64313b",
+  "iso_sha256": "31f4eb8399127b15ae5918aa04dc11262b323901c3f80bdc05899cc0f90f053c",
+  "seed": 14890428341438093146,
+  "bytes": 500000000,
+  "usb_fixture_sha256": "64c164071587aa634d7f7eb25792b2bca56d23bc430aed4d3290143fea117f09",
+  "input_sha256": "4111e19d2a0f7a4eba173b800df481a0a87e8814bc229bd69b60fb4bf06f1129",
+  "work": "3e9212c71cd543919613c0c34caccd09",
+  "cancelled_at": {
+    "active": 1,
+    "waiting": 0,
+    "bytes_done": 720896,
+    "bytes_total": 1000000000
+  },
+  "started": {
+    "active": 1,
+    "waiting": 0,
+    "bytes_done": 528384,
+    "bytes_total": 1000000000
+  },
+  "finished": {
+    "active": 0,
+    "waiting": 0,
+    "bytes_done": 1000000000,
+    "bytes_total": 1000000000
+  },
+  "import_seconds": 195.22,
+  "import_sha256": "4111e19d2a0f7a4eba173b800df481a0a87e8814bc229bd69b60fb4bf06f1129",
+  "usb_fixture_unchanged": true
+}
