@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "build_id": "cdd928415f170edf8074916293b7f421",
+  "source_commit": "a47bee5f74059ec971f3c950050c7eeba09f45f6",
+  "iso_sha256": "ddcbf491c5c7d396b8eddf3d00789aabc333136d942af24673f658300ffd7c14",
+  "profiles": [],
+  "mutation_detected": true,
+  "observed_failure": "A click one logical pixel outside the Display tab activated it"
+}

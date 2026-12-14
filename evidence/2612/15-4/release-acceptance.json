@@ -1,0 +1,145 @@
+{
+  "passed": true,
+  "build_id": "225b809c9578d248139ab29aa0c44848",
+  "source_commit": "3eaecc4ac531440e4aa7ce7cfa575e2212a51025",
+  "iso_sha256": "70df0a2674fb49ed3e5064c95402e9fc05635bcf64f39b0eb66ce19a969baf9f",
+  "profiles": [
+    {
+      "scale": "100",
+      "resolution": [
+        1280,
+        800
+      ],
+      "hit": {
+        "outside_kept": "Appearance",
+        "first_inside_activated": "Display"
+      },
+      "light": {
+        "cursor_rect": [
+          900,
+          65,
+          15,
+          24
+        ],
+        "changed_pixels": 187,
+        "tip_rendered": true,
+        "fill_rendered": true,
+        "outline_rendered": true
+      },
+      "old_region_restored": true,
+      "dark": {
+        "cursor_rect": [
+          10,
+          10,
+          15,
+          24
+        ],
+        "changed_pixels": 189,
+        "tip_rendered": true,
+        "fill_rendered": true,
+        "outline_rendered": true
+      },
+      "text_and_resize_preserved": true
+    },
+    {
+      "scale": "150",
+      "resolution": [
+        1920,
+        1200
+      ],
+      "hit": {
+        "outside_kept": "Appearance",
+        "first_inside_activated": "Display"
+      },
+      "light": {
+        "cursor_rect": [
+          1710,
+          165,
+          22,
+          36
+        ],
+        "changed_pixels": 398,
+        "tip_rendered": true,
+        "fill_rendered": true,
+        "outline_rendered": true
+      },
+      "old_region_restored": true,
+      "dark": {
+        "cursor_rect": [
+          10,
+          10,
+          22,
+          36
+        ],
+        "changed_pixels": 399,
+        "tip_rendered": true,
+        "fill_rendered": true,
+        "outline_rendered": true
+      },
+      "text_and_resize_preserved": true
+    },
+    {
+      "scale": "200",
+      "resolution": [
+        3840,
+        2160
+      ],
+      "hit": {
+        "outside_kept": "Appearance",
+        "first_inside_activated": "Display"
+      },
+      "light": {
+        "cursor_rect": [
+          3560,
+          780,
+          30,
+          48
+        ],
+        "changed_pixels": 698,
+        "tip_rendered": true,
+        "fill_rendered": true,
+        "outline_rendered": true
+      },
+      "old_region_restored": true,
+      "dark": {
+        "cursor_rect": [
+          10,
+          10,
+          30,
+          48
+        ],
+        "changed_pixels": 698,
+        "tip_rendered": true,
+        "fill_rendered": true,
+        "outline_rendered": true
+      },
+      "text_and_resize_preserved": true
+    }
+  ],
+  "session_surfaces": {
+    "locked": {
+      "cursor_rect": [
+        500,
+        300,
+        15,
+        24
+      ],
+      "changed_pixels": 178,
+      "tip_rendered": true,
+      "fill_rendered": true,
+      "outline_rendered": true
+    },
+    "sign_in": {
+      "cursor_rect": [
+        500,
+        300,
+        15,
+        24
+      ],
+      "changed_pixels": 175,
+      "tip_rendered": true,
+      "fill_rendered": true,
+      "outline_rendered": true
+    }
+  }
+}
