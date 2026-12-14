@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "build_id": "438c7314aa402105306da3155251f035",
+  "source_commit": "ef00692f7f4ea0501b685584e6b7176eff365ea0",
+  "iso_sha256": "91cba5610fc466eb61ffa903840f1861da7586e6fb8503759841354ae254fd18",
+  "checks": [
+    "Mismatched confirmation was rejected; first save independently matched PBKDF2",
+    "After reboot the wrong current password was rejected and change used a fresh salt",
+    "After reboot the old password failed, the new one reached the faulted write, and the old record bytes stayed intact",
+    "A corrupt record with a valid filesystem CRC disabled editing on a disposable clone",
+    "Serial logs contain none of the random test passwords"
+  ]
+}
