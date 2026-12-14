@@ -8,8 +8,13 @@ import time
 
 parser = argparse.ArgumentParser(description="Exercise the real ACPI power action on owned disks.")
 parser.add_argument("--baseline-disk", type=Path, help="Reuse an owned 2612.15 chain-test disk.")
+parser.add_argument("--diagnostic", action="store_true", help="Qualify the 2612.16.1 diagnostic candidate.")
 args = parser.parse_args()
-os.environ["ENGACER12_IMAGE"] = "EngacerOS-M14R261215" if args.baseline_disk else "EngacerOS-M14R2612151"
+if args.diagnostic:
+    assert not args.baseline_disk
+    os.environ["ENGACER12_IMAGE"] = "EngacerOS-M14R2612161DIAG"
+else:
+    os.environ["ENGACER12_IMAGE"] = "EngacerOS-M14R261215" if args.baseline_disk else "EngacerOS-M14R2612151"
 
 from dll261205_qemu import ROOT, install_system, ui
 
@@ -102,7 +107,7 @@ def main():
     iso_sha = hashlib.sha256(ui.iso_path12().read_bytes()).hexdigest()
     assert manifest["artifacts"][ui.IMAGE12 + ".iso"]["sha256"] == iso_sha
     work = ui.q.new_work("m2612-15-1-shutdown")
-    out = ROOT / "build/m14-native/2612-15-1" / ui.IMAGE12
+    out = ROOT / "build/m14-native" / ("2612-16-1" if args.diagnostic else "2612-15-1") / ui.IMAGE12
     out.mkdir(parents=True, exist_ok=True)
     report = dict(passed=False, build_id=manifest["build_id"], source_commit=manifest["source_commit"],
                   iso_sha256=iso_sha, phases=[])
@@ -116,7 +121,7 @@ def main():
             report["phases"].append(exercise(work, disk, out, manifest["build_id"],
                                              "old-masked", masked=True, supported=False))
         else:
-            assert manifest["build_revision"] == "r2612151"
+            assert manifest["build_revision"] == ("r2612161diag" if args.diagnostic else "r2612151")
             disk = ui.q.sparse_disk(work / "owned.img", 2 * 1024**3)
             install_system(work, disk, out)
             assert "M7_DESKTOP_READY build=" + manifest["build_id"] in (out / "install.log").read_text()

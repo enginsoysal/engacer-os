@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "scope": "Production detector with synthetic ACPI tables",
+  "cases": {
+    "missing-root-pointer": "ACPI root pointer missing or invalid.",
+    "missing-root-table": "ACPI root table invalid or outside the mapped range.",
+    "missing-fadt": "ACPI fixed power table missing or invalid.",
+    "hardware-reduced": "ACPI hardware-reduced sleep is unsupported.",
+    "wrong-pm1-width": "ACPI PM1 control register size is unsupported.",
+    "missing-pm1-port": "ACPI PM1 control register address is unsupported.",
+    "missing-dsdt": "ACPI DSDT missing, invalid or larger than 64 KiB.",
+    "missing-static-s5": "ACPI DSDT has no supported static S5 package.",
+    "valid-s5": null
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "passed": true,
+  "mutation_detected": "Hardware-reduced ACPI was incorrectly accepted"
+}
