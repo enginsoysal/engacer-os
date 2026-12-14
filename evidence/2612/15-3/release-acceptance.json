@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "build_id": "a6c6304d1e677080aeb0982bdba8ee0c",
+  "source_commit": "49e071ae91b3a081e79b0c274010bb2cc777e9d3",
+  "iso_sha256": "e7ba3fc52ac7ce920f3f6bf4d83ef34a02aa7edb92ef2945b904b05122272046",
+  "checks": [
+    "Fresh install boots directly and exposes no Lock action without a password",
+    "Imported an unchanged verifier generated through Accounts on the exact 2612.15.2 ISO",
+    "Sign-in hid all apps, blocked shortcuts and clicks, rejected a wrong password, throttled retry, and accepted the original password",
+    "Lock blocked shortcuts, click and typing; wrong unlock failed; correct unlock restored the same unsaved editor",
+    "After changing the password and rebooting, the previous password failed and the new one signed in",
+    "A corrupt versioned verifier with a valid filesystem checksum kept startup locked"
+  ],
+  "compatibility_source": {
+    "source_iso_sha256": "91cba5610fc466eb61ffa903840f1861da7586e6fb8503759841354ae254fd18",
+    "build_id": "438c7314aa402105306da3155251f035",
+    "generated_in_accounts": true
+  }
+}

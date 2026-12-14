@@ -1,0 +1,16 @@
+{
+  "passed": false,
+  "build_id": "354b89dd4b7ed4143c8dba8879c2a6ed",
+  "source_commit": "c8e576820a5ab95b727b4a51a0928754f639e57e",
+  "iso_sha256": "b18311444888e19f75589fd9530611f4492b52687e09a72a83fd90f7828f21c2",
+  "checks": [
+    "Fresh install boots directly and exposes no Lock action without a password",
+    "Imported an unchanged verifier generated through Accounts on the exact 2612.15.2 ISO",
+    "Sign-in hid all apps, blocked shortcuts and clicks, rejected a wrong password, throttled retry, and accepted the original password"
+  ],
+  "compatibility_source": {
+    "source_iso_sha256": "91cba5610fc466eb61ffa903840f1861da7586e6fb8503759841354ae254fd18",
+    "build_id": "438c7314aa402105306da3155251f035",
+    "generated_in_accounts": true
+  }
+}
