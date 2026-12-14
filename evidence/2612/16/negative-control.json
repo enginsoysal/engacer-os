@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "build_id": "f9caa24e76fecd5e3226c46ae5b2e5ea",
+  "source_commit": "ae6a2561dc6f7b62df3869a57ea6771c8a1d6d37",
+  "iso_sha256": "7a48b2a8a73d0e1cad8480bb0429a9191ce828e480cd1110c6853e5a7180f27d",
+  "component": "required-b13feb5e74.dll",
+  "app_a_output": "Mapped PE image: late-probe.exe bytes=12288 source-fnv32=395201425\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/late-probe.exe\nRunning the Windows executable in a protected process.\n\nM261216_BEFORE_LATE_LOAD\nApp dependency request: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000} image=revision-late.dll component=required-b13feb5e74.dll architecture=x64 version=1.2.3.4 error=126\nApp dependency verification failed: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000} image=revision-late.dll error=126\n",
+  "peer_active_through_failure": true,
+  "peer_loaded_late_dll": true,
+  "app_tree_additions": [
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/.Engacer/DependencyRequest.bin"
+  ],
+  "dependency_request": {
+    "app_id": "{23170F69-40C1-2702-2606-000001000000}",
+    "generation": 1,
+    "owner": "044fbb6aec99dc3c0b41872cdd125f7caad5f7984a9db415e888dd59af3d33f7",
+    "component": "required-b13feb5e74.dll",
+    "machine": 34404,
+    "version": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "error": 0,
+    "record_sha256": "96766f2b90b193889e08b4518834e5d19c3f375ac907c358ddc015075577964e"
+  },
+  "install_records_unchanged": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c"
+  },
+  "mutation_detected": "Live error 126 was replaced by zero in the durable record"
+}
