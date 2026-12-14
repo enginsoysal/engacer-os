@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "build_id": "a924b9a2886771dad1b91a0b2e0fd706",
+  "source_commit": "8840f394d1b13af2be992e081e71caeed9105be7",
+  "iso_sha256": "cd43a1fb0a8694ce7189973ce1d0a2f344c2d71b123a8e2f06277a5fc08f74f2",
+  "observations": [
+    {
+      "phase": "both-present",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "verify-chain",
+      "output": "Mapped PE image: verify-chain.exe bytes=12288 source-fnv32=965722336\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/verify-chain.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: revision-bridge.dll bytes=20480 source-fnv32=2935315630\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/System/System32/revision-bridge.dll\nMapped PE image: revision-leaf.dll bytes=20480 source-fnv32=2548676533\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/System/System32/revision-leaf.dll\nM261215_TRANSITIVE_VALUE_AND_PATHS_VERIFIED\n"
+    },
+    {
+      "phase": "both-present",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "verify-chain",
+      "output": "Mapped PE image: verify-chain.exe bytes=12288 source-fnv32=417319520\nPE source path: /Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/verify-chain.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: revision-bridge.dll bytes=20480 source-fnv32=2935315630\nPE source path: /Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/revision-bridge.dll\nMapped PE image: revision-leaf.dll bytes=20480 source-fnv32=1762786869\nPE source path: /Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/revision-leaf.dll\nM261215_TRANSITIVE_VALUE_AND_PATHS_VERIFIED\n"
+    },
+    {
+      "phase": "substituted-a",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "verify-chain",
+      "output": "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000042\nMapped PE image: verify-chain.exe bytes=12288 source-fnv32=965722336\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/verify-chain.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: revision-bridge.dll bytes=20480 source-fnv32=2935315630\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/System/System32/revision-bridge.dll\nMapped PE image: revision-leaf.dll bytes=20480 source-fnv32=1762786869\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/System/System32/revision-leaf.dll\n"
+    },
+    {
+      "phase": "missing-a",
+      "app": "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}",
+      "probe": "verify-chain",
+      "output": "Mapped PE image: verify-chain.exe bytes=12288 source-fnv32=417319520\nPE source path: /Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/verify-chain.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: revision-bridge.dll bytes=20480 source-fnv32=2935315630\nPE source path: /Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/revision-bridge.dll\nMapped PE image: revision-leaf.dll bytes=20480 source-fnv32=1762786869\nPE source path: /Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}/System/System32/revision-leaf.dll\nM261215_TRANSITIVE_VALUE_AND_PATHS_VERIFIED\n"
+    },
+    {
+      "phase": "missing-a",
+      "app": "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",
+      "probe": "verify-chain",
+      "output": "A required Windows function is not available yet. OUTPUT Mapped PE image: verify-chain.exe bytes=12288 source-fnv32=965722336\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/verify-chain.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: revision-bridge.dll bytes=20480 source-fnv32=2935315630\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/System/System32/revision-bridge.dll\nUnsupported import: revision-leaf.dll!BundleIdentity\n\nEngacer OS: A required Windows function is not available yet.\n"
+    }
+  ],
+  "bridge_sha256": "6a0969b15f249123880d207f07e4c16c71d55a243b79e3dbd0d7c89231f9baa9",
+  "leaf_dlls": {
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}": {
+      "value": 963042959,
+      "sha256": "f0772ebb40da8bcc129f4045ad49fc3b7e243beb91dd61c8b22a24a78b82071c"
+    },
+    "/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}": {
+      "value": 3110526607,
+      "sha256": "ec199421682425e811c6b811ee6fb624e81c331699b8cce115fb9f0bc5c42f3b"
+    }
+  }
+}

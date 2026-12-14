@@ -36,7 +36,7 @@ selected app profile.
 | 2612.12 | Dec 19 | Interrupt one app-owned install transaction at a durable boundary; recover it without changing B. |
 | 2612.13 | Dec 20 | Install one selected original x64 MSI profile; verify its real payload and registry effects belong only to its AppId. |
 | 2612.14 | Dec 21 | Run one real x64 7-Zip task in its app environment; independently verify output bytes and app-private DLL resolution. |
-| 2612.15 | Dec 22 | Resolve a two-DLL dependency chain in A; place a conflicting same-name DLL in B and prove A never binds to B. |
+| [2612.15](2612-15.md) | Dec 22 | Resolve a two-DLL dependency chain in A; place a conflicting same-name DLL in B and prove A never binds to B. |
 | 2612.16 | Dec 23 | Trigger one required late dependency request from A while B is active; verify correct owner, original error and no false installed state. |
 | 2612.17 | Dec 24 | Exercise explicit “Add dependency” targeting for A; test stale/removed target refusal. |
 | 2612.18 | Dec 25 | Open a separate installer normally; prove standalone install remains default and dependency targeting is explicit under Advanced. |
