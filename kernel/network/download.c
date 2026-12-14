@@ -13,7 +13,7 @@ static char request[3072];
 _Static_assert(sizeof(request)>=sizeof(net7_url)+128,"bounded URL and HTTP headers must fit the request");
 static uint64_t started,last_paint;
 static uint64_t body_limit=HTTP7_LIMIT;
-static unsigned limit_refused;
+static unsigned limit_refused,space_refused;
 static void state(unsigned value,const char *message){info.state=value;info.message=message;++info.revision;}
 static unsigned active(void){return info.state>=DOWNLOAD7_RESOLVING&&info.state<=DOWNLOAD7_RECEIVING;}
 static void close_transfer(void){tls7_abort();net7_transfer_release(NET7_TRANSFER_DOWNLOAD);}
@@ -29,7 +29,12 @@ static void make_request(void){
 }
 unsigned download7_start(v6_volume *v,const char *source,const char *path){
  if(active()||net7_transfer_acquire(NET7_TRANSFER_DOWNLOAD))return 1;tls7_abort();memset(&info,0,sizeof(info));volume=v;reserved=redirects=0;
- body_limit=HTTP7_LIMIT;limit_refused=0;
+#ifdef ENGINE_M14
+ body_limit=UINT64_MAX;
+#else
+ body_limit=HTTP7_LIMIT;
+#endif
+ limit_refused=space_refused=0;
  if(!v||!path||!copy(info.path,path,sizeof(info.path))||net7_parse_url(source,&url)){fail("Use a valid https:// address and a new Downloads filename.");return 1;}
  clock7_time now;if(clock7_read(&now)){fail("The UTC hardware clock is invalid. Correct the VM clock and retry.");return 1;}
  if(net7_resolve(url.host)){fail("Cannot resolve this address. Check the network and hardware entropy.");return 1;}
@@ -47,16 +52,24 @@ unsigned download74_url(char *out,unsigned capacity){
     i=0;while(url.path[i])full[n++]=url.path[i++];full[n]=0;return copy(out,full,capacity)?0:1;
 }
 #endif
+static uint64_t payload_limit(void){
+ /* With no Content-Length, keep the existing bounded advance reservation. */
+ return !response.seen_length&&body_limit>HTTP7_LIMIT?HTTP7_LIMIT:body_limit;
+}
 static unsigned reserve(void){
  if(reserved)return 0;
- uint64_t limit=response.seen_length?response.length:body_limit;if(limit>body_limit){limit_refused=1;return 1;}if(!limit)limit=1;
- unsigned result=v6_stream_begin(volume,info.path,limit);if(result){serial_text("M7_DOWNLOAD_RESERVE_FAILED status=");serial_hex(result);serial_text("\n");return result;}reserved=1;return 0;
+ uint64_t limit=response.seen_length?response.length:payload_limit();if(limit>body_limit){limit_refused=1;return 1;}if(!limit)limit=1;
+ unsigned result=v6_stream_begin(volume,info.path,limit);if(result){space_refused=result==V6_FULL;serial_text("M7_DOWNLOAD_RESERVE_FAILED status=");serial_hex(result);serial_text("\n");return result;}reserved=1;return 0;
 }
 static unsigned body(void *context,const void *input,unsigned bytes){
- (void)context;if(info.bytes>body_limit||bytes>body_limit-info.bytes){limit_refused=1;return 1;}if(reserve())return 1;const uint8_t *data=input;
+ (void)context;uint64_t limit=payload_limit();if(info.bytes>limit||bytes>limit-info.bytes){limit_refused=1;return 1;}if(reserve())return 1;const uint8_t *data=input;
  while(bytes){unsigned count=4096-(unsigned)(info.bytes%4096);if(count>bytes)count=bytes;
   unsigned result=v6_stream_append(volume,data,count);if(result){serial_text("M7_DOWNLOAD_WRITE_FAILED status=");serial_hex(result);serial_text("\n");return 1;}info.bytes+=count;data+=count;bytes-=count;
- }return 0;
+ }
+#ifdef ENGINE_M14
+ started=m3_clock_ticks();
+#endif
+ return 0;
 }
 static unsigned redirect(void){
  if(++redirects>4)return 1;net7_url next;
@@ -91,9 +104,9 @@ void download7_pump(void){
  uint8_t data[2048];
  for(unsigned budget=0;budget<2;++budget){
   unsigned count=tls7_read(data,sizeof(data));if(!count)break;
-  if(http7_feed(&response,data,count,body,0)){
+  if(http7_feed_capped(&response,data,count,body,0,body_limit)){
    serial_text("M7_HTTP_REFUSED status=");serial_hex(response.status);serial_text(" bytes=");serial_hex(response.received);serial_text("\n");
-   fail(limit_refused?"The response exceeds the requested size limit.":response.status&&response.status!=200?"The server did not provide this file. Check its HTTPS address and retry.":"Download response or disk write failed. No partial file was added.");return;
+   fail(space_refused?"Not enough free space to reserve the download. No partial file was added.":limit_refused?"The response exceeds the requested size limit.":response.status&&response.status!=200?"The server did not provide this file. Check its HTTPS address and retry.":"Download response or disk write failed. No partial file was added.");return;
   }
   if(response.state==HTTP7_REDIRECT){if(redirect())fail("This redirect is unsupported or unsafe. Use the final HTTPS address.");return;}
   if(response.state==HTTP7_DONE)break;

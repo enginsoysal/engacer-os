@@ -4,7 +4,7 @@ static unsigned lower(unsigned c){return c>='A'&&c<='Z'?c+32:c;}
 static unsigned equal(const char *a,const char *b){while(*a&&lower((uint8_t)*a)==lower((uint8_t)*b)){++a;++b;}return !*a&&!*b;}
 static unsigned token(unsigned c){return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='!'||c=='#'||c=='$'||c=='%'||c=='&'||c=='\''||c=='*'||c=='+'||c=='-'||c=='.'||c=='^'||c=='_'||c=='`'||c=='|'||c=='~';}
 void http7_init(http7_response *r){memset(r,0,sizeof(*r));}
-static unsigned line(http7_response *r){
+static unsigned line(http7_response *r,uint64_t limit){
  char *p=r->line;
  if(r->state==HTTP7_STATUS){
   if(r->line_size<12||memcmp(p,"HTTP/1.",7)||(p[7]!='0'&&p[7]!='1')||p[8]!=' '||p[9]<'1'||p[9]>'5'||p[10]<'0'||p[10]>'9'||p[11]<'0'||p[11]>'9'||(p[12]&&p[12]!=' '))return 1;
@@ -14,9 +14,9 @@ static unsigned line(http7_response *r){
   uint64_t size=0;unsigned n=0;
   while(p[n]&&p[n]!=';'){
    unsigned c=lower((uint8_t)p[n++]),digit=c>='0'&&c<='9'?c-'0':c>='a'&&c<='f'?c-'a'+10:16;
-   if(digit==16||size>(HTTP7_LIMIT-digit)/16)return 1;size=size*16+digit;
+   if(digit==16||digit>limit||size>(limit-digit)/16)return 1;size=size*16+digit;
   }
-  if(!n||size>HTTP7_LIMIT-r->received)return 1;
+  if(!n||r->received>limit||size>limit-r->received)return 1;
   r->remaining=size;r->state=size?HTTP7_CHUNK_BODY:HTTP7_TRAILERS;return 0;
  }
  if(!r->line_size){
@@ -44,7 +44,7 @@ static unsigned line(http7_response *r){
  if(r->state==HTTP7_TRAILERS){if(equal(p,"content-length")||equal(p,"transfer-encoding")||equal(p,"content-encoding"))return 1;return 0;}
  if(equal(p,"content-length")){
   if(r->seen_length++||!*value)return 1;uint64_t length=0;
-  for(unsigned n=0;value[n];++n){unsigned digit=(uint8_t)value[n]-'0';if(digit>9||length>(HTTP7_LIMIT-digit)/10)return 1;length=length*10+digit;}r->length=length;
+  for(unsigned n=0;value[n];++n){unsigned digit=(uint8_t)value[n]-'0';if(digit>9||digit>limit||length>(limit-digit)/10)return 1;length=length*10+digit;}r->length=length;
  }else if(equal(p,"transfer-encoding")){if(r->chunked||!equal(value,"chunked"))return 1;r->chunked=1;}
  else if(equal(p,"content-encoding")){if(r->encoding++||!equal(value,"identity"))return 1;}
 #ifdef ENGINE_M74
@@ -65,7 +65,7 @@ static unsigned ignorable_header(http7_response *r){
  return !equal(name,"content-length")&&!equal(name,"transfer-encoding")&&
         !equal(name,"content-encoding")&&!equal(name,"content-type")&&!equal(name,"location");
 }
-unsigned http7_feed(http7_response *r,const void *input,unsigned bytes,http7_sink sink,void *context){
+unsigned http7_feed_capped(http7_response *r,const void *input,unsigned bytes,http7_sink sink,void *context,uint64_t limit){
  if(!r||(!input&&bytes))return 1;const uint8_t *data=input;
  while(bytes){
   if(r->state==HTTP7_FAILED)return 1;
@@ -73,7 +73,7 @@ unsigned http7_feed(http7_response *r,const void *input,unsigned bytes,http7_sin
   if(r->state==HTTP7_DONE)goto fail;
   if(r->state==HTTP7_FIXED||r->state==HTTP7_CHUNK_BODY||r->state==HTTP7_UNTIL_CLOSE){
    unsigned count=bytes;if(r->state!=HTTP7_UNTIL_CLOSE&&count>r->remaining)count=(unsigned)r->remaining;
-   if(count>HTTP7_LIMIT-r->received||!sink||sink(context,data,count))goto fail;
+   if(r->received>limit||count>limit-r->received||!sink||sink(context,data,count))goto fail;
    r->received+=count;data+=count;bytes-=count;
    if(r->state!=HTTP7_UNTIL_CLOSE){r->remaining-=count;if(!r->remaining)r->state=r->state==HTTP7_FIXED?HTTP7_DONE:HTTP7_CHUNK_CR;}
    continue;
@@ -84,7 +84,7 @@ unsigned http7_feed(http7_response *r,const void *input,unsigned bytes,http7_sin
   if(r->state!=HTTP7_CHUNK_SIZE&&++r->header_bytes>16384)goto fail;
   if(r->cr){
    if(c!='\n')goto fail;r->cr=0;r->line[r->line_size]=0;
-   if(!r->ignored_header&&line(r))goto fail;r->ignored_header=0;r->line_size=0;continue;
+   if(!r->ignored_header&&line(r,limit))goto fail;r->ignored_header=0;r->line_size=0;continue;
   }
   if(c=='\r'){r->cr=1;continue;}
   if(c=='\n'||(!c)||(c<32&&c!='\t')||c==127)goto fail;
@@ -97,6 +97,9 @@ unsigned http7_feed(http7_response *r,const void *input,unsigned bytes,http7_sin
  }
  return 0;
 fail:r->state=HTTP7_FAILED;return 1;
+}
+unsigned http7_feed(http7_response *r,const void *input,unsigned bytes,http7_sink sink,void *context){
+ return http7_feed_capped(r,input,bytes,sink,context,HTTP7_LIMIT);
 }
 unsigned http7_finish(http7_response *r){
  if(r->state==HTTP7_UNTIL_CLOSE)r->state=HTTP7_DONE;

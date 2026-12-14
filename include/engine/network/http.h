@@ -18,5 +18,6 @@ typedef struct {
 } http7_response;
 void http7_init(http7_response *);
 unsigned http7_feed(http7_response *,const void *,unsigned,http7_sink,void *);
+unsigned http7_feed_capped(http7_response *,const void *,unsigned,http7_sink,void *,uint64_t);
 unsigned http7_finish(http7_response *);
 #endif
