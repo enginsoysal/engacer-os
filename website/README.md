@@ -1,6 +1,6 @@
 # Engacer OS website
 
-**Latest daily x64 release [2612.13](../docs/milestones/2612-13.md).** See the [current status](../docs/roadmap/status.md) and [public downloads](https://engaceros.brixcanvas.com/blog/downloads). Earlier publication records retain their original scope.
+**Latest daily x64 release [2612.14](../docs/milestones/2612-14.md).** See the [current status](../docs/roadmap/status.md) and [public downloads](https://engaceros.brixcanvas.com/blog/downloads). Earlier publication records retain their original scope.
 
 
 M14.8 native/source/media qualification passes: 105 native and 41 supporting host groups across 147 campaign tasks, including actual VMware installation and two independent starts. Original SumatraPDF 3.6.1 x64 EXE GUI installation, cold removal and cold reinstall pass. Both installation cycles verify four original payloads and two actual shortcuts. The PDF reader itself remains unqualified. Previous 7-Zip and Notepad++ MSI scopes are retained.

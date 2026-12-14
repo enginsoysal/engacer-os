@@ -1,6 +1,6 @@
 # Current status
 
-**Latest daily x64 release [2612.13](https://github.com/enginsoysal/engacer-os/releases/tag/2612.13).** QEMU verified numbered boot checkpoints, the original 7-Zip x64 MSI installation and persistent AppId ownership. See the [acceptance report](../../evidence/2612/13/release-acceptance.json) and [December plan](../milestones/2612-december.md). The physical Dell retest is pending. The [2612.11 Firefox receipt](../../evidence/2612/11/firefox.json) records the download-only result.
+**Latest daily x64 release [2612.14](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14).** QEMU verified one original 7-Zip x64 GUI ZIP extraction and its AppId-private DLL. See the [acceptance report](../../evidence/2612/14/release-acceptance.json) and [December plan](../milestones/2612-december.md). The physical Dell retest is pending.
 
 **Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The standard ISO passed installation and two disk-only starts in QEMU and VMware. The qualified Windows x64 scope includes standalone EXE setup and recovery, private storage, and migration and repair under an explicit app owner. [Native acceptance](../../evidence/M14/12/development/qemu-private-x86-candidate-x64-lifecycle.json) and [Windows app guide](../handbook/windows-dependencies-m1412.md).
 

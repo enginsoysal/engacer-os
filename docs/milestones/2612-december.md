@@ -35,7 +35,7 @@ selected app profile.
 | [2612.11](2612-11.md) | Dec 18 | **Passed in QEMU on Dec 13:** removal was unavailable while A had live handles. Both closed handles were rejected, removal then succeeded, and B retained its private state after cold start. |
 | [2612.12](2612-12.md) | Dec 19 | **Passed in QEMU on Dec 13:** interrupted MSI recovery preserved B. The ISO and USB image reached Setup with the UEFI loader above 4 GiB. Physical USB retest pending. |
 | [2612.13](2612-13.md) | Dec 20 | **Passed in QEMU on Dec 13:** original x64 MSI files and registry values stayed with their AppId after cold boot. The diagnostic USB is ready for the physical Dell retest. |
-| 2612.14 | Dec 21 | Run one real x64 7-Zip task in its app environment; independently verify output bytes and app-private DLL resolution. |
+| [2612.14](2612-14.md) | Dec 21 | **Passed in QEMU on Dec 14:** the original 7-Zip GUI extracted a Windows-attribute ZIP, preserved its bytes and write timestamps, and used its own DLL. |
 | 2612.15 | Dec 22 | Resolve a two-DLL dependency chain in A; place a conflicting same-name DLL in B and prove A never binds to B. |
 | 2612.16 | Dec 23 | Trigger one required late dependency request from A while B is active; verify correct owner, original error and no false installed state. |
 | 2612.17 | Dec 24 | Exercise explicit “Add dependency” targeting for A; test stale/removed target refusal. |
