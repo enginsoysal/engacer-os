@@ -61,7 +61,7 @@ static unsigned file_job_nodes11(void){file_job11*j=&file_job_state11;v6_volume*
   if(j->mode!=F11_JOB_COPY)continue;
   for(unsigned index=0;index<V6_ENTRIES;++index){const v6_entry*e=&v->entries[index];if(!e->kind||!file_within11(e->path,r->source))continue;if(j->node_count==V6_ENTRIES)return V6_LIMIT;
    char target[256];copy(target,r->target,256);if(length(target)+length(e->path)-length(r->source)>=256)return V6_LIMIT;append(target,e->path+length(r->source),256);
-   if(e->kind==1&&e->size>64u*1024*1024)return V6_LIMIT;unsigned depth=0;for(unsigned n=length(r->source);e->path[n];++n)depth+=e->path[n]=='/';
+   unsigned depth=0;for(unsigned n=length(r->source);e->path[n];++n)depth+=e->path[n]=='/';
    j->nodes[j->node_count++]=(file_node11){e->first,e->size,file_path_hash11(e->path),e->crc,(uint16_t)index,(uint16_t)root,(uint16_t)depth,(uint16_t)e->kind};if(e->kind==1)j->total_bytes+=e->size*2;
   }
  }
