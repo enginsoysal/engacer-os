@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "source_commit": "0dad15e9888264c561ac1ac2efd595842b5842e2",
+  "build_id": "d08111c3aaae719b56440aa38d64313b",
+  "iso_sha256": "31f4eb8399127b15ae5918aa04dc11262b323901c3f80bdc05899cc0f90f053c",
+  "url": "https://cdn.truefilesize.com/test/test-500mb.bin",
+  "expected_bytes": 524288000,
+  "expected_sha256": "19a1b842611bcc8ccf4dc2ae057dc0119d946684a6b8ce9566f288ff841380c6",
+  "work": "b9ee9b03f7d94e758a6c6d984ca9d0dd",
+  "old_limit_refusal": {
+    "state": 5,
+    "bytes": 0,
+    "tls_error": 0,
+    "message": "Download response or disk write failed. No partial file was added.",
+    "path": "/Users/Owner/Downloads/Download1.bin"
+  }
+}
