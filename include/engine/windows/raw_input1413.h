@@ -24,6 +24,7 @@ _Static_assert(sizeof(raw1413_mouse)==48,"Win32 x64 raw mouse packet");
 void w8_raw_mouse1413(unsigned,unsigned,int,int,unsigned,unsigned,int);
 void w8_raw_keyboard1413(unsigned,unsigned,unsigned,unsigned);
 void w8_raw_pump1413(void);
+void w8_raw_suspend1413(unsigned);
 #endif
 enum { RAW1413_MOUSE, RAW1413_KEYBOARD, RAW1413_SLOTS=8 };
 enum { RAW1413_DEVICEINFO=0x2000000bu };

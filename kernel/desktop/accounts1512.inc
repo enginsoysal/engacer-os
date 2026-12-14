@@ -61,7 +61,7 @@ static void account_draw(desktop_window *w,application *app,uint64_t token,int x
         settings_button13(token,x+202,y+194,120,"Clear",ACCOUNT_CANCEL,0,1);
     }
     const char *message=app->notice[0]?app->notice:
-        valid?"Use 15 to 128 printable ASCII characters. This release boots directly to the desktop.":
+        valid?"Use 15 to 128 printable ASCII characters. This password also unlocks your session.":
               "The saved password record is unreadable. Password changes are disabled.";
     ui73_paragraph(x,w->bounds.y+w->bounds.height-76,width,3,message,palette.ink);
 }

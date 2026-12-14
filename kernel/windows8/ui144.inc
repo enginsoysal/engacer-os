@@ -69,8 +69,15 @@ enum { RAW1413_PACKETS=24 };
 typedef struct {uint64_t window,token;unsigned slot,generation,type,usage,released,buttons;int x,y,wheel;} raw1413_event;
 static raw1413_event raw_events1413[RAW1413_PACKETS];
 static uint64_t raw_serial1413;
+static unsigned raw_suspended1413;
+
+void w8_raw_suspend1413(unsigned suspend){
+ __atomic_store_n(&raw_suspended1413,suspend,__ATOMIC_RELEASE);
+ if(suspend)memset(raw_events1413,0,sizeof(raw_events1413));
+}
 
 static void raw_capture1413(raw1413_event event){
+ if(__atomic_load_n(&raw_suspended1413,__ATOMIC_ACQUIRE))return;
  event.window=ui_foreground148;
  if(!event.window||event.generation>0xffffffu)return;
  /* The desktop consumes these events on the same CPU with IRQs off. */
@@ -102,6 +109,7 @@ static unsigned raw_vk1413(unsigned usage){
 }
 
 void w8_raw_pump1413(void){
+ if(__atomic_load_n(&raw_suspended1413,__ATOMIC_ACQUIRE))return;
  for(unsigned i=0;i<RAW1413_PACKETS;++i){
   raw1413_event *event=raw_events1413+i;
   if(!event->window||event->token)continue;

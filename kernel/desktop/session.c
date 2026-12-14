@@ -699,6 +699,10 @@ static void draw_terminal(desktop_window *w,application *app,uint64_t token){
 #endif
 #include "start11-ui.inc"
 #include "power11.inc"
+#ifdef ENGINE_M14
+static void session_lock(void);
+static unsigned session_lock_available(void);
+#endif
 #include "start11-actions.inc"
 #include "start11-keys.inc"
 #ifdef ENGINE_M13
@@ -724,6 +728,9 @@ static void snap_outline15(desktop_rect r);
 #include "guide11.inc"
 #ifdef ENGINE_M12
 #include "accessibility16.inc"
+#endif
+#ifdef ENGINE_M14
+#include "session-lock1513.inc"
 #endif
 #endif
 unsigned desktop74_in_use(unsigned kind){
@@ -860,12 +867,12 @@ static void render(void) {
     static uint64_t last_fullscreen;
     static unsigned fullscreen_revision;
     wui_image_view148 fullscreen_image;
-    uint64_t fullscreen=foreign_fullscreen1413(&fullscreen_image);
+    uint64_t fullscreen=session_mode?0:foreign_fullscreen1413(&fullscreen_image);
     unsigned revision=w8_ui_revision144();
     if(fullscreen!=last_fullscreen||(fullscreen&&revision!=fullscreen_revision))whole();
     last_fullscreen=fullscreen;
     fullscreen_revision=revision;
-    unsigned cursor_changed=foreign_device_cursor1413(fullscreen,pointer_x,pointer_y);
+    unsigned cursor_changed=session_mode?0:foreign_device_cursor1413(fullscreen,pointer_x,pointer_y);
     if(cursor_changed&&!model.damaged)usb_mouse_draw();
 #endif
     if(!model.damaged)return;
@@ -878,6 +885,17 @@ static void render(void) {
     if(!desktop_take_damage(&model,&dirty))return;
     gui7_clip((unsigned)dirty.x,(unsigned)dirty.y,(unsigned)dirty.width,(unsigned)dirty.height);
     control_count=0;
+#ifdef ENGINE_M14
+    if(session_mode){
+        session_draw();
+        gui7_clip_reset();
+        graphics9_cursor_kind(0);
+        usb_mouse_draw();
+        ++paints;
+        painted_pixels+=(uint64_t)dirty.width*dirty.height;
+        return;
+    }
+#endif
 #ifdef ENGINE_M13
     if(saver_phase21==2){saver_draw21();gui7_clip_reset();graphics9_flush();++paints;painted_pixels+=(uint64_t)dirty.width*dirty.height;return;}
 #endif
@@ -1607,6 +1625,14 @@ static void keyboard(int key) {
     invalidate(w->bounds);
 }
 
+static void session_first_desktop(void) {
+    launch(FILES,0);
+#ifdef ENGINE_M11
+    guide_load11();
+#endif
+    render();resource_log();serial_text("M7_DESKTOP_READY build=" BUILD_ID "\n");
+}
+
 NORETURN void desktop_start(const os_boot_info_v0 *boot,const m6_preferences *profile) {
 #if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
     w8_recover_framework_chains1412();
@@ -1653,11 +1679,16 @@ NORETURN void desktop_start(const os_boot_info_v0 *boot,const m6_preferences *pr
     desktop_load12();access_load16();
 #endif
 #endif
-    launch(FILES,0);
-#ifdef ENGINE_M11
-    guide_load11();
+#ifdef ENGINE_M14
+    account_password_record saved_password;
+    unsigned password_state=account_read(&saved_password);
+    account_password_wipe(&saved_password,sizeof(saved_password));
+    if(password_state!=ACCOUNT_UNSET){
+        session_begin(SESSION_SIGN_IN,password_state);
+        render();
+    }else
 #endif
-    render();resource_log();serial_text("M7_DESKTOP_READY build=" BUILD_ID "\n");
+    session_first_desktop();
 #ifdef ENGINE_M74
     clock74_start();
 #endif
@@ -1705,7 +1736,11 @@ unsigned windows_work=w8_runnable();
         unsigned windows_work=0;
 #endif
 #ifdef ENGINE_M13
-        unsigned saver_work=saver_work21(key);
+        unsigned saver_work=
+#ifdef ENGINE_M14
+            session_mode?(session_accepted&&!input13_held()):
+#endif
+            saver_work21(key);
 #else
         unsigned saver_work=0;
 #endif
@@ -1761,6 +1796,9 @@ unsigned revision=w8_current()->revision,running=w8_pending();uint64_t now=m3_cl
         }
 #endif
 #ifdef ENGINE_M13
+#ifdef ENGINE_M14
+        if(session_capture(key)){files_pump11();files_poll11();render();continue;}
+#endif
         if(saver_capture21(key)){files_pump11();files_poll11();render();continue;}
 #endif
         if(key<0){
