@@ -1,0 +1,23 @@
+{
+  "checkpoints": [
+    "01 - Initialize physical memory",
+    "02 - Build kernel page tables",
+    "03 - Start native process checks",
+    "04 - Check preemptive scheduling",
+    "05 - Initialize the local APIC",
+    "06 - Discover CPUs and calibrate timer",
+    "07 - Start secondary processors",
+    "08 - Check multicore scheduling",
+    "09 - Finding your disks",
+    "10 - Connecting keyboard, mouse and USB",
+    "11 - Opening setup"
+  ],
+  "handoff": {
+    "image_base": 5368709120,
+    "image_size": 32768,
+    "handoff_base": 499081216,
+    "handoff_size": 120,
+    "image_above_4g": true
+  },
+  "usb_sha256": "37db7717177f21e051ec2a98ff12b3b1c36b3c98a939a11c0048365c6496926e"
+}
