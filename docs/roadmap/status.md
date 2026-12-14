@@ -1,6 +1,6 @@
 # Current status
 
-**Latest x64 release [2612.14.1](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.1).** The production V6 code verified a 500 MB write on a stopped QEMU disk. See the [acceptance report](../../evidence/2612/14-1/release-acceptance.json). Original 7-Zip GUI extraction has its own [2612.14 scope](../milestones/2612-14.md). The physical Dell retest is pending.
+**Latest x64 release [2612.14.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.2).** QEMU verified a cancelled and a completed 500 MB native Files copy. See the [acceptance report](../../evidence/2612/14-2/release-acceptance.json). Original 7-Zip GUI extraction has its own [2612.14 scope](../milestones/2612-14.md). The physical Dell retest is pending.
 
 **Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The standard ISO passed installation and two disk-only starts in QEMU and VMware. The qualified Windows x64 scope includes standalone EXE setup and recovery, private storage, and migration and repair under an explicit app owner. [Native acceptance](../../evidence/M14/12/development/qemu-private-x86-candidate-x64-lifecycle.json) and [Windows app guide](../handbook/windows-dependencies-m1412.md).
 
