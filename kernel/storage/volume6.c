@@ -209,7 +209,7 @@ unsigned v6_read_scratch(v6_volume *v,const char *p,uint64_t off,void *data,unsi
 void v6_stream_abort(v6_volume*v){if(stream7.volume==v)zero(&stream7,sizeof(stream7));}
 unsigned v6_stream_begin(v6_volume*v,const char*p,uint64_t limit){
 #ifdef ENGINE_M14
- if(stream7.volume||!limit||limit>128u*1024*1024)return V6_LIMIT;
+ if(stream7.volume||!limit)return V6_LIMIT;
 #else
  if(stream7.volume||!limit||limit>64u*1024*1024)return V6_LIMIT;
 #endif
