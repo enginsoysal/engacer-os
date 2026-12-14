@@ -1,0 +1,7 @@
+{
+  "build_id": "80b4d9b7fd0e1c2caadb6d811d491dc7",
+  "source_commit": "7f41753f720f4fb9d7ddf058dca0bbea8f1b88e6",
+  "disk_only_cold_boot_passed": true,
+  "file_corruption_rejected_status": 2,
+  "restored_file_verifies": true
+}
