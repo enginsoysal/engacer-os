@@ -1,0 +1,1039 @@
+{
+  "passed": false,
+  "source_commit": "f9d4674f5656b695f2c6e4935f6130775186aec5",
+  "build_id": "421326233aa13247d949129436930eea",
+  "iso_sha256": "67c6c0cc913e549655bcd7370003a11aad6e291bcfb48223cf652a5f20eea525",
+  "seed": 13887600717387718264,
+  "fixture": "14d1807b27234d228b73a28222f02aae",
+  "archives": {
+    "good": {
+      "sha256": "64f71622052d6f68073318ef0b8b19004f412f244efd661c19afc4db55423a27",
+      "expected": {
+        "good-c0baab45d65ade78-a.txt": "d7d31e48068d35477c61fe1ede078691592d58dab41dddf05ff74fdb66069133",
+        "good-c0baab45d65ade78-b.bin": "3bffd8e2f053d10d812c052404c9438ecb7518f557918d6ea1523d292d952c17"
+      }
+    },
+    "corrupt": {
+      "sha256": "3d2cf2492a6475c87dbec5dd2ba8bdb2670350e80a5f7047d9e32007691079aa",
+      "expected": {
+        "corrupt-c0baab45d65ade78-a.txt": "7c477a2927f9dd0321344a52544be6c0b920829ecaeb3b03f58b5a4a1f3a9102",
+        "corrupt-c0baab45d65ade78-b.bin": "8ad7c9d669b5495d24b02c56cde26e0224bcf296cdf9392b0abccc2b82dc8857"
+      }
+    },
+    "missing": {
+      "sha256": "6ca3ca392717dc3a2bed8ea37477d079fde8004ac32d131f64956957204878ac",
+      "expected": {
+        "missing-c0baab45d65ade78-a.txt": "6c03883266c8fe1c0bf4cb6268bc32fe58c4d27c2f7e840558ed3434c6f669c0",
+        "missing-c0baab45d65ade78-b.bin": "49f21d8923a301a61dec618c87593b8086b58abb7eb3829ae2ba0f41adc70755"
+      }
+    }
+  },
+  "checks": {
+    "good": {
+      "initial_dialog": {
+        "handle": 6288150979716057866,
+        "parent": 0,
+        "owner": 0,
+        "bounds": [
+          199,
+          165,
+          882,
+          409
+        ],
+        "style": 2429028544,
+        "visible": 1,
+        "enabled": 1,
+        "title": "Extract : C:\\Users\\Owner\\Documents\\good-c0baab45d65ade78.zip",
+        "class_name": "#32770"
+      },
+      "initial_controls": [
+        {
+          "handle": 6288150979716055296,
+          "parent": 0,
+          "owner": 0,
+          "bounds": [
+            80,
+            70,
+            760,
+            500
+          ],
+          "style": 282001408,
+          "visible": 1,
+          "enabled": 1,
+          "title": "C:\\Users\\Owner\\Documents\\",
+          "class_name": "7-Zip::FM"
+        },
+        {
+          "handle": 6288150979716055553,
+          "parent": 6288150979716055296,
+          "owner": 0,
+          "bounds": [
+            0,
+            0,
+            758,
+            52
+          ],
+          "style": 1342180096,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ToolbarWindow32"
+        },
+        {
+          "handle": 6288150979716055810,
+          "parent": 6288150979716055296,
+          "owner": 0,
+          "bounds": [
+            0,
+            52,
+            758,
+            383
+          ],
+          "style": 1342177280,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "7-Zip::Panel"
+        },
+        {
+          "handle": 6288150979716056067,
+          "parent": 6288150979716055810,
+          "owner": 0,
+          "bounds": [
+            0,
+            50,
+            758,
+            309
+          ],
+          "style": 1442906689,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "SysListView32"
+        },
+        {
+          "handle": 6288150979716056324,
+          "parent": 6288150979716055810,
+          "owner": 0,
+          "bounds": [
+            0,
+            0,
+            758,
+            50
+          ],
+          "style": 1451230793,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ReBarWindow32"
+        },
+        {
+          "handle": 6288150979716056581,
+          "parent": 6288150979716056324,
+          "owner": 0,
+          "bounds": [
+            0,
+            0,
+            30,
+            24
+          ],
+          "style": 1342179652,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ToolbarWindow32"
+        },
+        {
+          "handle": 6288150979716056838,
+          "parent": 6288150979716056324,
+          "owner": 0,
+          "bounds": [
+            0,
+            24,
+            756,
+            24
+          ],
+          "style": 1350565954,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ComboBoxEx32"
+        },
+        {
+          "handle": 6288150979716057095,
+          "parent": 6288150979716056838,
+          "owner": 0,
+          "bounds": [
+            0,
+            0,
+            756,
+            24
+          ],
+          "style": 1342177282,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ComboBox"
+        },
+        {
+          "handle": 6288150979716057352,
+          "parent": 6288150979716057095,
+          "owner": 0,
+          "bounds": [
+            2,
+            2,
+            734,
+            20
+          ],
+          "style": 1342177408,
+          "visible": 1,
+          "enabled": 1,
+          "title": "C:\\Users\\Owner\\Documents\\",
+          "class_name": "Edit"
+        },
+        {
+          "handle": 6288150979716057609,
+          "parent": 6288150979716055810,
+          "owner": 0,
+          "bounds": [
+            0,
+            359,
+            758,
+            24
+          ],
+          "style": 1342177280,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Status",
+          "class_name": "msctls_statusbar32"
+        },
+        {
+          "handle": 6288150979716057866,
+          "parent": 0,
+          "owner": 0,
+          "bounds": [
+            199,
+            165,
+            882,
+            409
+          ],
+          "style": 2429028544,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Extract : C:\\Users\\Owner\\Documents\\good-c0baab45d65ade78.zip",
+          "class_name": "#32770"
+        },
+        {
+          "handle": 6288150979716058123,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            20,
+            16,
+            840,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "E&xtract to:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716058380,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            20,
+            40,
+            760,
+            24
+          ],
+          "style": 1344340034,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ComboBox"
+        },
+        {
+          "handle": 6288150979716058637,
+          "parent": 6288150979716058380,
+          "owner": 0,
+          "bounds": [
+            2,
+            2,
+            738,
+            20
+          ],
+          "style": 1342177408,
+          "visible": 1,
+          "enabled": 1,
+          "title": "C:\\Users\\Owner\\Documents\\",
+          "class_name": "Edit"
+        },
+        {
+          "handle": 6288150979716058894,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            810,
+            36,
+            50,
+            32
+          ],
+          "style": 1342373888,
+          "visible": 1,
+          "enabled": 1,
+          "title": "...",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716059151,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            20,
+            84,
+            30,
+            20
+          ],
+          "style": 1342242819,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716059408,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            55,
+            80,
+            365,
+            28
+          ],
+          "style": 1350631552,
+          "visible": 1,
+          "enabled": 1,
+          "title": "good-c0baab45d65ade78\\",
+          "class_name": "Edit"
+        },
+        {
+          "handle": 6288150979716059665,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            20,
+            120,
+            400,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Path mode:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716059922,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            20,
+            144,
+            400,
+            24
+          ],
+          "style": 1344339971,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ComboBox"
+        },
+        {
+          "handle": 6288150979716060179,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            20,
+            184,
+            400,
+            20
+          ],
+          "style": 1342242819,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Eliminate duplication of root folder",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716060436,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            20,
+            224,
+            400,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Overwrite mode:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716060693,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            20,
+            248,
+            400,
+            24
+          ],
+          "style": 1344339971,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ComboBox"
+        },
+        {
+          "handle": 6288150979716060950,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            470,
+            88,
+            390,
+            112
+          ],
+          "style": 1342177287,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Password",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716061207,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            490,
+            116,
+            350,
+            28
+          ],
+          "style": 1350631584,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "Edit"
+        },
+        {
+          "handle": 6288150979716061464,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            490,
+            160,
+            350,
+            20
+          ],
+          "style": 1342242819,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Show Password",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716061721,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            470,
+            224,
+            390,
+            20
+          ],
+          "style": 1342242819,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Restore file security",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716061978,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            340,
+            320,
+            160,
+            32
+          ],
+          "style": 1342373889,
+          "visible": 1,
+          "enabled": 1,
+          "title": "OK",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716062235,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            520,
+            320,
+            160,
+            32
+          ],
+          "style": 1342242816,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Cancel",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716062492,
+          "parent": 6288150979716057866,
+          "owner": 0,
+          "bounds": [
+            700,
+            320,
+            160,
+            32
+          ],
+          "style": 1342242816,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Help",
+          "class_name": "Button"
+        }
+      ],
+      "timed_out": true,
+      "output": "Mapped PE image: 7zFM.exe bytes=1019904 source-fnv32=3830248125\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nMapped PE image: 7zG.exe bytes=753664 source-fnv32=377068830\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zG.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\nUnavailable provider export: kernel32.dll!GetActiveProcessorCount\n",
+      "windows": [
+        {
+          "handle": 6288150979716055296,
+          "parent": 0,
+          "owner": 0,
+          "bounds": [
+            80,
+            70,
+            760,
+            500
+          ],
+          "style": 282001408,
+          "visible": 1,
+          "enabled": 1,
+          "title": "C:\\Users\\Owner\\Documents\\",
+          "class_name": "7-Zip::FM"
+        },
+        {
+          "handle": 6288150979716055553,
+          "parent": 6288150979716055296,
+          "owner": 0,
+          "bounds": [
+            0,
+            0,
+            758,
+            52
+          ],
+          "style": 1342180096,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ToolbarWindow32"
+        },
+        {
+          "handle": 6288150979716055810,
+          "parent": 6288150979716055296,
+          "owner": 0,
+          "bounds": [
+            0,
+            52,
+            758,
+            383
+          ],
+          "style": 1342177280,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "7-Zip::Panel"
+        },
+        {
+          "handle": 6288150979716056067,
+          "parent": 6288150979716055810,
+          "owner": 0,
+          "bounds": [
+            0,
+            50,
+            758,
+            309
+          ],
+          "style": 1442906689,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "SysListView32"
+        },
+        {
+          "handle": 6288150979716056324,
+          "parent": 6288150979716055810,
+          "owner": 0,
+          "bounds": [
+            0,
+            0,
+            758,
+            50
+          ],
+          "style": 1451230793,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ReBarWindow32"
+        },
+        {
+          "handle": 6288150979716056581,
+          "parent": 6288150979716056324,
+          "owner": 0,
+          "bounds": [
+            0,
+            0,
+            30,
+            24
+          ],
+          "style": 1342179652,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ToolbarWindow32"
+        },
+        {
+          "handle": 6288150979716056838,
+          "parent": 6288150979716056324,
+          "owner": 0,
+          "bounds": [
+            0,
+            24,
+            756,
+            24
+          ],
+          "style": 1350565954,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ComboBoxEx32"
+        },
+        {
+          "handle": 6288150979716057095,
+          "parent": 6288150979716056838,
+          "owner": 0,
+          "bounds": [
+            0,
+            0,
+            756,
+            24
+          ],
+          "style": 1342177282,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "ComboBox"
+        },
+        {
+          "handle": 6288150979716057352,
+          "parent": 6288150979716057095,
+          "owner": 0,
+          "bounds": [
+            2,
+            2,
+            734,
+            20
+          ],
+          "style": 1342177408,
+          "visible": 1,
+          "enabled": 1,
+          "title": "C:\\Users\\Owner\\Documents\\",
+          "class_name": "Edit"
+        },
+        {
+          "handle": 6288150979716057609,
+          "parent": 6288150979716055810,
+          "owner": 0,
+          "bounds": [
+            0,
+            359,
+            758,
+            24
+          ],
+          "style": 1342177280,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Status",
+          "class_name": "msctls_statusbar32"
+        },
+        {
+          "handle": 6288150979716062730,
+          "parent": 0,
+          "owner": 0,
+          "bounds": [
+            169,
+            145,
+            942,
+            449
+          ],
+          "style": 2429487296,
+          "visible": 1,
+          "enabled": 1,
+          "title": "100% Extracting C:\\Users\\Owner\\Doc ... baab45d65ade78.zip",
+          "class_name": "#32770"
+        },
+        {
+          "handle": 6288150979716062987,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            280,
+            360,
+            200,
+            32
+          ],
+          "style": 1073807361,
+          "visible": 0,
+          "enabled": 1,
+          "title": "&Background",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716063244,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            500,
+            360,
+            200,
+            32
+          ],
+          "style": 1073807360,
+          "visible": 0,
+          "enabled": 1,
+          "title": "&Pause",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716063501,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            720,
+            360,
+            200,
+            32
+          ],
+          "style": 1342242816,
+          "visible": 1,
+          "enabled": 1,
+          "title": "&Close",
+          "class_name": "Button"
+        },
+        {
+          "handle": 6288150979716063758,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            20,
+            16,
+            225,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Elapsed time:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716064015,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            20,
+            38,
+            225,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Remaining time:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716064272,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            20,
+            60,
+            225,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Files:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716064529,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            20,
+            104,
+            225,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Errors:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716064786,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            515,
+            16,
+            225,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Total size:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716065043,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            515,
+            38,
+            225,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Speed:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716065300,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            515,
+            60,
+            225,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Processed:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716065557,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            515,
+            82,
+            225,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Compressed size:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716065814,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            515,
+            104,
+            225,
+            16
+          ],
+          "style": 1342308352,
+          "visible": 1,
+          "enabled": 1,
+          "title": "Compression ratio:",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716066071,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            245,
+            16,
+            180,
+            16
+          ],
+          "style": 1342308482,
+          "visible": 1,
+          "enabled": 1,
+          "title": "00:00:04",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716066328,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            245,
+            38,
+            180,
+            16
+          ],
+          "style": 1342308482,
+          "visible": 1,
+          "enabled": 1,
+          "title": "00:00:00",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716066585,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            245,
+            60,
+            180,
+            16
+          ],
+          "style": 1342308482,
+          "visible": 1,
+          "enabled": 1,
+          "title": "2",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716066842,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            245,
+            82,
+            180,
+            16
+          ],
+          "style": 1342308482,
+          "visible": 1,
+          "enabled": 1,
+          "title": "",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716067099,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            245,
+            104,
+            180,
+            16
+          ],
+          "style": 1342308482,
+          "visible": 1,
+          "enabled": 1,
+          "title": "2",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716067356,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            740,
+            16,
+            180,
+            16
+          ],
+          "style": 1342308482,
+          "visible": 1,
+          "enabled": 1,
+          "title": "2330",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716067613,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            740,
+            38,
+            180,
+            16
+          ],
+          "style": 1342308482,
+          "visible": 1,
+          "enabled": 1,
+          "title": "483 B/s",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716067870,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            740,
+            60,
+            180,
+            16
+          ],
+          "style": 1342308482,
+          "visible": 1,
+          "enabled": 1,
+          "title": "2330",
+          "class_name": "Static"
+        },
+        {
+          "handle": 6288150979716068127,
+          "parent": 6288150979716062730,
+          "owner": 0,
+          "bounds": [
+            740,
+            82,
+            180,
+            16
+          ],
+          "style": 1342308482,
+          "visible": 1,
+          "enabled": 1,
+          "title": "2340",
+          "class_name": "Static"
+        }
+      ],
+      "actual": {
+        "/Users/Owner/Documents/good-c0baab45d65ade78/good-c0baab45d65ade78-a.txt": "d7d31e48068d35477c61fe1ede078691592d58dab41dddf05ff74fdb66069133",
+        "/Users/Owner/Documents/good-c0baab45d65ade78/good-c0baab45d65ade78-b.bin": "3bffd8e2f053d10d812c052404c9438ecb7518f557918d6ea1523d292d952c17"
+      }
+    }
+  },
+  "dll_sha256": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e",
+  "dll_fingerprint": 3718685405
+}
