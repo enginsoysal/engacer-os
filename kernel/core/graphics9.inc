@@ -280,6 +280,30 @@ static void graphics9_draw_device_cursor(unsigned mouse_x,unsigned mouse_y)
 }
 #endif
 
+#ifdef ENGINE_M14
+/* The arrow's upper-left tip is the input origin. Coordinates are eighths
+   of a logical pixel, with an inset fill and a short, rounded heel. */
+typedef struct {int16_t x,y;} cursor_vertex1514;
+static const cursor_vertex1514 cursor_outline1514[]={
+ {0,0},{4,0},{116,96},{114,106},{76,108},{98,156},
+ {93,166},{77,172},{69,168},{47,119},{10,146},{0,141}
+};
+static const cursor_vertex1514 cursor_fill1514[]={
+ {9,17},{98,97},{62,97},{88,157},{78,162},{51,105},{9,133}
+};
+static unsigned cursor_contains1514(const cursor_vertex1514*polygon,unsigned count,int x,int y){
+ unsigned inside=0;
+ for(unsigned i=0,previous=count-1;i<count;previous=i++){
+  int ax=polygon[previous].x,ay=polygon[previous].y;
+  int bx=polygon[i].x,by=polygon[i].y;
+  if((ay>y)==(by>y))continue;
+  int cross=(bx-ax)*(y-ay)-(by-ay)*(x-ax);
+  if(by>ay?cross>0:cross<0)inside^=1;
+ }
+ return inside;
+}
+#endif
+
 static void graphics9_cursor(unsigned x,unsigned y,unsigned scale){
 #ifdef ENGINE_M14
  if(device_cursor9.pixels){if(!batch9)graphics9_draw_device_cursor(x,y);return;}
@@ -295,11 +319,30 @@ static void graphics9_cursor(unsigned x,unsigned y,unsigned scale){
 #else
  if(x+w>screen->framebuffer_width)x=screen->framebuffer_width-w;if(y+h>screen->framebuffer_height)y=screen->framebuffer_height-h;
 #endif
+#ifdef ENGINE_M14
+ uint32_t outline=color(0xf4f8fc),fill=color(0x111923);
+#endif
  for(unsigned j=0;j<h;++j)for(unsigned i=0;i<w;++i){unsigned covered=0,edge=0;
   for(unsigned sy=0;sy<4;++sy)for(unsigned sx=0;sx<4;++sx){int lx=(int)(i*8+sx*2+1)*2/(int)scale,ly=(int)(j*8+sy*2+1)*2/(int)scale;
-   if(lx>=8&&ly>=8&&lx<=ly/2+8&&ly<152){++covered;if(lx<16||lx>ly/2||ly>136)++edge;}}
-  if(covered){unsigned alpha=covered*255/16;uint32_t fg=color(edge*2>=covered?0x173442:0xffffff),bg=*pixel9(x+i,y+j),value=0;
+#ifdef ENGINE_M14
+   if(cursor_contains1514(cursor_outline1514,sizeof(cursor_outline1514)/sizeof(*cursor_outline1514),lx,ly)){
+    ++covered;
+    if(!cursor_contains1514(cursor_fill1514,sizeof(cursor_fill1514)/sizeof(*cursor_fill1514),lx,ly))++edge;
+   }
+#else
+   if(lx>=8&&ly>=8&&lx<=ly/2+8&&ly<152){++covered;if(lx<16||lx>ly/2||ly>136)++edge;}
+#endif
+  }
+  if(covered){uint32_t bg=*pixel9(x+i,y+j),value=0;
+#ifdef ENGINE_M14
+   for(unsigned shift=0;shift<24;shift+=8){
+    unsigned component=((outline>>shift)&255)*edge+((fill>>shift)&255)*(covered-edge)+((bg>>shift)&255)*(16-covered);
+    value|=((component+8)/16)<<shift;
+   }
+#else
+   unsigned alpha=covered*255/16;uint32_t fg=color(edge*2>=covered?0x173442:0xffffff);
    for(unsigned shift=0;shift<24;shift+=8)value|=(((((fg>>shift)&255)*alpha+((bg>>shift)&255)*(255-alpha)+127)/255)<<shift);
+#endif
    *(volatile uint32_t*)(uintptr_t)(screen->framebuffer.physical_address+(uint64_t)(y+j)*screen->framebuffer_stride_bytes+(x+i)*4)=value;
   }
  }
