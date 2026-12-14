@@ -70,7 +70,9 @@ static unsigned start_action11(uint64_t token,unsigned command){s11_preferences*
 #ifdef ENGINE_M14
  if(session_lock_available())file_menu_add11("Lock",S11_LOCK,1);
 #endif
- file_menu_add11("Restart...",S11_RESTART,1);file_menu_add11("Shut down...",S11_SHUTDOWN,start_power_shutdown11);copy(file_menu_reason11,start_power_shutdown11?"Save work first. Power actions need a separate confirmation.":"Firmware did not provide a supported ACPI shutdown mode. Restart is available.",128);file_menu_fit11();return 1;}
+ file_menu_add11("Restart...",S11_RESTART,1);file_menu_add11("Shut down...",S11_SHUTDOWN,start_power_shutdown11);
+ copy(file_menu_reason11,start_power_shutdown11?"Save work first. Power actions need a separate confirmation.":power_issue11,128);
+ file_menu_fit11();return 1;}
  if(command==S11_RESTART||command==S11_SHUTDOWN){if(command==S11_SHUTDOWN&&!start_power_shutdown11){start_message11("Shutdown is unavailable on this firmware profile.");return 1;}launcher=1;start_confirm11=command==S11_RESTART?1:2;start_name_focus11=1;control_active=1;focused_control_window=0;focused_action=S11_CONFIRM_CANCEL;whole();return 1;}
  return 0;
 }
