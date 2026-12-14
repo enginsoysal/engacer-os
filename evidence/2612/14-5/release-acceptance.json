@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "bytes": 15000000000,
+  "iso_sha256": "bbeffc3339723abd632fa8366c67c36a834a2670e0bc31b60097dbe52ee59a17",
+  "build_id": "ad460d8205f8d5fbcc1b0c5e8e85b5bb",
+  "source_commit": "11829cf9fe28c1e96b02b34bca4525326868e4d4",
+  "seed": 931758137668528829,
+  "sha256": "452d28db1a1e7e20a9d4c7af912896df7f09d3e18593da2acc116942b6f89a24",
+  "stopped_process_after_bytes": 67108864,
+  "interrupted_destination_absent": true,
+  "original_document_unchanged": true,
+  "host_peak_before": 149491712,
+  "host_peak_after": 149491712,
+  "scope": "Exact ISO installed in QEMU. Production V6 C exercised on the stopped guest disk from the host."
+}
