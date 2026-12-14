@@ -1,0 +1,123 @@
+{
+  "passed": true,
+  "build_id": "74c123a89c68738ee71901e550a0fc64",
+  "source_commit": "eb97408bab519066156db2abf3b706cd9e86c485",
+  "iso_sha256": "8fee0a78073913054ed5037cf83476b2e6b9356e6842d8016fbddde6c30f188b",
+  "checks": {
+    "default": {
+      "outbound": [
+        64,
+        -32
+      ],
+      "inbound": [
+        -64,
+        32
+      ]
+    },
+    "found_via_search": true,
+    "slow": {
+      "outbound": [
+        32,
+        -16
+      ],
+      "inbound": [
+        -32,
+        16
+      ]
+    },
+    "normal": {
+      "outbound": [
+        64,
+        -32
+      ],
+      "inbound": [
+        -64,
+        32
+      ]
+    },
+    "click_edge": true,
+    "fast": {
+      "outbound": [
+        96,
+        -48
+      ],
+      "inbound": [
+        -96,
+        48
+      ]
+    },
+    "saved_record": "4550523103000000",
+    "cold_boot": {
+      "outbound": [
+        96,
+        -48
+      ],
+      "inbound": [
+        -96,
+        48
+      ]
+    },
+    "failed_save": {
+      "outbound": [
+        64,
+        -32
+      ],
+      "inbound": [
+        -64,
+        32
+      ]
+    }
+  },
+  "outbound_input": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      20,
+      -12
+    ],
+    [
+      40,
+      -24
+    ]
+  ],
+  "inbound_input": [
+    [
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1
+    ],
+    [
+      -20,
+      12
+    ],
+    [
+      -40,
+      24
+    ]
+  ]
+}
