@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "source_commit": "9dccb6dfbd0707676e71b7eaece33d92819b2fb7",
+  "build_id": "37cb5efe37e9ed09826abd35de0df3b1",
+  "iso_sha256": "5efcf65aaa70a7a081bd9732bb9920bbfea250f965795046b01ed36d78d31bf7",
+  "seed": 14907722479091612913,
+  "bytes": 500000000,
+  "work": "f3e264d35cab4b6e9c61ade10a6b0e01",
+  "cancelled_at": {
+    "active": 1,
+    "waiting": 0,
+    "bytes_done": 155648,
+    "bytes_total": 1000000000
+  },
+  "started": {
+    "active": 1,
+    "waiting": 0,
+    "bytes_done": 81920,
+    "bytes_total": 1000000000
+  },
+  "finished": {
+    "active": 0,
+    "waiting": 0,
+    "bytes_done": 1000000000,
+    "bytes_total": 1000000000
+  },
+  "copy_seconds": 153.89,
+  "source_sha256": "74e67ccaea957e1667f32e18373c8e2fe0ef52bac5c8b4082f63a218f2d603dd",
+  "copy_sha256": "74e67ccaea957e1667f32e18373c8e2fe0ef52bac5c8b4082f63a218f2d603dd"
+}
