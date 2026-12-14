@@ -10,7 +10,13 @@ static unsigned settings_scale13(application*a,unsigned choice){if(picker_live12
 #endif
  const os_boot_info_v0*changed=ui73_set_scale(choice);if(!changed){notice(a,"That size leaves too little room. Choose a smaller size.");return 0;}display=changed;model.width=changed->framebuffer_width;model.height=changed->framebuffer_height;for(unsigned i=0;i<DESKTOP_WINDOWS;++i)if(model.windows[i].live)desktop_place(&model,desktop_token(&model,i),model.windows[i].bounds);window_reflow11();usb_mouse_state(&pointer_x,&pointer_y,&previous_buttons);whole();return 1;}
 static unsigned settings_cancel13(uint64_t token){desktop_window*w=desktop_lookup(&model,token);if(!w||settings_preview13.owner!=token)return 1;application*a=&apps[w-model.windows];if(ui73_scale_choice()!=settings_preview13.scale&&!settings_scale13(a,settings_preview13.scale)){whole();return 0;}preferences.accent=settings_preview13.accent;preferences.dark=settings_preview13.dark;appearance11.accent=preferences.accent;appearance11.dark=preferences.dark;appearance11.scale=settings_preview13.scale;appearance11.wallpaper=settings_preview13.wallpaper;appearance11.pattern=settings_preview13.pattern;settings_preview13.owner=0;notice(a,"Preview cancelled. Your previous session appearance is restored; no settings were written.");whole();return 1;}
+#ifdef ENGINE_M14
+static void account_clear(uint64_t token);
+#endif
 static unsigned settings_close13(uint64_t token){
+#ifdef ENGINE_M14
+ account_clear(token);
+#endif
 #ifdef ENGINE_M13
  saver_cancel21(token);
 #endif
@@ -19,9 +25,15 @@ static void settings_button13(uint64_t token,int x,int y,int width,const char*la
 #ifdef ENGINE_M13
 #include "settings18-model.inc"
 #endif
+#ifdef ENGINE_M14
+#include "accounts1512.inc"
+#endif
 static void settings_draw13(desktop_window*w,application*a,uint64_t token){int x=w->bounds.x+24,y=w->bounds.y+56,width=w->bounds.width-48;unsigned page=settings_page13[w-model.windows],other=settings_other13(token);ui12_palette p=desktop_palette16();const char*titles13[]={"Appearance","Display","Mouse and keyboard","System","Accessibility"
 #ifdef ENGINE_M13
  ,"Interface preview","Screensaver"
+#endif
+#ifdef ENGINE_M14
+ ,"Accounts"
 #endif
  };
 #ifdef ENGINE_M13
@@ -44,6 +56,9 @@ static void settings_draw13(desktop_window*w,application*a,uint64_t token){int x
 #ifdef ENGINE_M13
  if(page==6&&!search->query[0]){saver_settings21(w,a,token,x,top,width);return;}
  if(search->query[0]){settings_search_results18(token,x,top,width);ui73_paragraph(x,w->bounds.y+w->bounds.height-64,width,2,settings_dirty13()?"Your appearance preview is not saved. Clear search to apply or cancel it.":"Search covers supported settings. Clear search returns to browsing categories.",p.muted);return;}
+#endif
+#ifdef ENGINE_M14
+ if(page==ACCOUNT_PAGE){account_draw(w,a,token,x,top,width);return;}
 #endif
  if(page==0){ui73_fit(x,top,width,"Accent color",UI12_BODY,p.ink);const char*colors[]={"Mint","Lavender","Amber","Default"};const unsigned values[]={0x62e5bd,0x9caeff,0xf4c47c,DISTRO_ACCENT};for(unsigned i=0;i<4;++i)settings_button13(token,x+(int)i*112,top+26,104,colors[i],i==3?S13_ACCENT_DEFAULT:STYLE_MINT+i,preferences.accent==values[i],!other);
   ui73_fit(x,top+82,width,"Windows",UI12_BODY,p.ink);settings_button13(token,x,top+108,148,"Light",STYLE_PAPER,!preferences.dark,!other);settings_button13(token,x+160,top+108,148,"Dark",STYLE_DARK,preferences.dark,!other);
@@ -73,6 +88,9 @@ static void settings_draw13(desktop_window*w,application*a,uint64_t token){int x
 #ifdef ENGINE_M13
  settings_button13(token,x,top+176,224,"Interface preview",59007,0,1);
 #endif
+#ifdef ENGINE_M14
+ settings_button13(token,x+240,top+176,width-240,"Accounts",ACCOUNT_OPEN,0,1);
+#endif
  ui73_paragraph(x,top+224,width,2,"Removing an optional app does not remove the desktop, tray or your personal files.",p.muted);}
  int footer=w->bounds.y+w->bounds.height-116;if(page<2){settings_button13(token,x,footer,164,"Apply and save",PREFERENCES_SAVE,0,!other);settings_button13(token,x+176,footer,164,"Cancel preview",S13_CANCEL,0,settings_preview13.owner==token);settings_button13(token,x+352,footer,width-352,"Restore defaults",S13_DEFAULTS,0,!other);}
  const char*message=other?"Apply or cancel the preview in the other Settings window first.":a->notice[0]?a->notice:settings_dirty13()?"Appearance preview is not saved. Apply keeps it; Cancel or closing restores it.":page<2?"Preview changes before saving. Restore defaults previews this distribution's appearance.":page==2?"Input choices save immediately. Appearance previews keep their separate Apply / Cancel controls.":page==4?(access_invalid16?"Saved accessibility choices were invalid. Safe defaults are active; choose a setting to save a valid record.":"Choices save independently. High contrast overrides your theme; switching it off restores it. Reduced motion removes shadows and decorative control movement."):"Choose Devices, installed apps or Start preferences to manage your system.";unsigned review=file_dialog_state11.mode&&desktop_lookup(&model,file_dialog_state11.owner)&&file_dialog_state11.owner!=token&&a->notice[0];if(review)button(token,x+width-172,w->bounds.y+w->bounds.height-64,172,"Show current dialog",60003,0);ui73_paragraph(x,w->bounds.y+w->bounds.height-64,width-(review?184:0),2,message,p.ink);
@@ -81,6 +99,10 @@ static unsigned settings_action13(uint64_t token,unsigned command){desktop_windo
 #ifdef ENGINE_M13
  if(saver_action21(token,command))return 1;
  if(settings_search_action18(token,command))return 1;
+#endif
+#ifdef ENGINE_M14
+ if(account_action(token,command,a,slot))return 1;
+ if(command>=S13_APPEARANCE&&command<=S13_ACCESS)account_clear(token);
 #endif
  if(command>=S13_APPEARANCE&&command<=S13_ACCESS){
 #ifdef ENGINE_M13
@@ -117,6 +139,9 @@ static unsigned settings_action13(uint64_t token,unsigned command){desktop_windo
  if(!settings_dirty13())settings_preview13.owner=0;whole();return 1;
 }
 static unsigned settings_key13(int key){
+#ifdef ENGINE_M14
+ if(account_key(key))return 1;
+#endif
 #ifdef ENGINE_M13
  if(key==27&&!launcher&&!context11&&!guide_open11&&!file_dialog_state11.mode&&model.focused<DESKTOP_WINDOWS&&settings_page13[model.focused]==6&&saver_owner21==desktop_token(&model,model.focused)){saver_action21(saver_owner21,S21_CANCEL);return 1;}
  if(settings_search_key18(key))return 1;
