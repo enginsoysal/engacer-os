@@ -41,6 +41,11 @@ NORETURN void m6_start(const os_boot_info_v0*);
 void gui6_rect(unsigned,unsigned,unsigned,unsigned,uint32_t);
 void gui6_text(unsigned,unsigned,const char*,unsigned,uint32_t);
 void m6_pointer_report(int,int,unsigned);
+#ifdef ENGINE_M14
+enum { POINTER_SLOW = 1, POINTER_NORMAL, POINTER_FAST };
+unsigned usb_pointer_speed(void);
+void usb_pointer_set_speed(unsigned);
+#endif
 void usb_mouse_limits(unsigned,unsigned);
 void usb_mouse_state(unsigned*,unsigned*,unsigned*);
 void usb_mouse_peek145(unsigned*,unsigned*,unsigned*);

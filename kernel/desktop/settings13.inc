@@ -2,6 +2,18 @@
 static unsigned settings_dirty13(void){return settings_preview13.owner&&(preferences.accent!=settings_preview13.accent||preferences.dark!=settings_preview13.dark||ui73_scale_choice()!=settings_preview13.scale||appearance11.wallpaper!=settings_preview13.wallpaper||appearance11.pattern!=settings_preview13.pattern);}
 static unsigned settings_other13(uint64_t token){return settings_preview13.owner&&settings_preview13.owner!=token;}
 static unsigned settings_busy13(void){return files_busy12()||file_dialog_state11.mode||w8_pending();}
+#ifdef ENGINE_M14
+static const char pointer_preference_path[]="/System/Settings/pointer-speed.bin";
+enum { POINTER_PREFERENCE_MAGIC = 0x31525045 };
+
+static void settings_load_pointer_speed(void){
+ unsigned record[2],bytes=0;
+ if(!v6_verify(m6_volume(),pointer_preference_path)&&
+    !v6_read(m6_volume(),pointer_preference_path,0,record,sizeof(record),&bytes)&&
+    bytes==sizeof(record)&&record[0]==POINTER_PREFERENCE_MAGIC)
+  usb_pointer_set_speed(record[1]);
+}
+#endif
 static void settings_open13(uint64_t token){desktop_window*w=desktop_lookup(&model,token);if(!w)return;settings_page13[w-model.windows]=0;if(settings_invalid13==2)notice(&apps[w-model.windows],"Your saved size needs more room. Automatic size is active for this session. Apply keeps it.");else if(settings_invalid13)notice(&apps[w-model.windows],"Saved appearance could not be read. Safe defaults are active. Apply saves your new choices.");}
 static unsigned settings_begin13(uint64_t token){desktop_window*w=desktop_lookup(&model,token);if(!w||w->app!=SETTINGS)return 0;if(settings_other13(token)){notice(&apps[w-model.windows],"Apply or cancel the preview in the other Settings window first.");whole();return 0;}if(!settings_preview13.owner)settings_preview13=(settings_preview_record13){token,preferences.accent,preferences.dark,ui73_scale_choice(),appearance11.wallpaper,appearance11.pattern};return 1;}
 static unsigned settings_scale13(application*a,unsigned choice){if(picker_live12()){notice(a,"Finish or cancel the file dialog before changing display size.");return 0;}
@@ -65,6 +77,13 @@ static void settings_draw13(desktop_window*w,application*a,uint64_t token){int x
   ui73_fit(x,top+164,width,"Wallpaper",UI12_BODY,p.ink);const char*papers[]={"Ocean","Night","Paper"};const unsigned paper_colors[]={0x142c35,0x182039,0xd7e4e9};for(unsigned i=0;i<3;++i)settings_button13(token,x+(int)i*112,top+190,104,papers[i],45000+i,appearance11.wallpaper==paper_colors[i],!other);settings_button13(token,x+336,top+190,width-336,appearance11.pattern==0?"Gradient":appearance11.pattern==1?"Solid":"Horizon",45003,0,!other);
  }else if(page==1){ui73_paragraph(x,top,width,2,"Preview a comfortable size. Apply saves it; Cancel restores your previous choice.",p.ink);const char*sizes[]={"Automatic","100%","150%","200%"};for(unsigned i=0;i<4;++i)settings_button13(token,x+(int)i*112,top+62,104,sizes[i],SCALE_AUTO+i,ui73_scale_choice()==(i?i+1:0),!other);char info[128],value[24];copy(info,"Current desktop: ",128);decimal(value,model.width);append(info,value,128);append(info," x ",128);decimal(value,model.height);append(info,value,128);append(info," logical pixels",128);ui73_fit(x,top+124,width,info,UI12_BODY,p.ink);ui73_paragraph(x,top+162,width,3,"Unsupported sizes are refused. Windows reflow to remain reachable. File dialogs must finish before changing display size.",p.muted);
  }else if(page==2){ui73_fit(x,top,width,"Double-click interval",UI12_BODY,p.ink);unsigned speed=interaction11.double_ms?interaction11.double_ms:500;const char*speeds[]={"Fast - 200 ms","Normal - 500 ms","Slow - 900 ms"};const unsigned ms[]={200,500,900};for(unsigned i=0;i<3;++i)settings_button13(token,x+(int)i*194,top+30,186,speeds[i],S13_CLICK_FAST+i,speed==ms[i],1);ui73_paragraph(x,top+82,width,2,"A click selects an item; double-click opens it. Input choices save when clicked.",p.muted);ui73_fit(x,top+142,width,"Keyboard layout",UI12_BODY,p.ink);settings_button13(token,x,top+172,164,"US QWERTY",LAYOUT_US10,!input10_layout(),1);settings_button13(token,x+176,top+172,164,"US Dvorak",LAYOUT_DVORAK10,input10_layout()==1,1);
+#ifdef ENGINE_M14
+  ui73_fit(x,top+230,width,"Pointer speed",UI12_BODY,p.ink);
+  const char*pointer_labels[]={"Slow","Normal","Fast"};
+  unsigned pointer_speed=usb_pointer_speed();
+  for(unsigned i=0;i<3;++i)
+   settings_button13(token,x+(int)i*194,top+258,186,pointer_labels[i],S13_POINTER_SLOW+i,pointer_speed==POINTER_SLOW+i,1);
+#endif
  }else if(page==4){ui73_paragraph(x,top,width,2,"Readable controls and keyboard navigation belong to the base desktop.",p.ink);
  settings_button13(token,x,top+58,width,(access_flags16&1)?"[x] High contrast":"[ ] High contrast",ACCESS_CONTRAST16,!!(access_flags16&1),1);
  settings_button13(token,x,top+106,width,(access_flags16&2)?"[x] Reduced motion":"[ ] Reduced motion",ACCESS_MOTION16,!!(access_flags16&2),1);
@@ -119,6 +138,20 @@ static unsigned settings_action13(uint64_t token,unsigned command){desktop_windo
   if(command==60100)notice(a,"Button activated. No files or preferences were changed.");
   if(command==60101){a->year74^=1;notice(a,a->year74&1?"Selected. Click again to clear.":"Selection cleared.");}
   if(command==60102){control_active=1;focused_control_window=token;focused_action=60102;}
+  whole();return 1;
+ }
+#endif
+#ifdef ENGINE_M14
+ if(command>=S13_POINTER_SLOW&&command<=S13_POINTER_FAST){
+  if(settings_busy13()){
+   notice(a,"Finish or cancel the file operation before saving input preferences.");
+  }else{
+   unsigned speed=POINTER_SLOW+command-S13_POINTER_SLOW;
+   unsigned record[2]={POINTER_PREFERENCE_MAGIC,speed};
+   unsigned status=v6_put(m6_volume(),pointer_preference_path,sizeof(record),memory_source,record);
+   if(!status)usb_pointer_set_speed(speed);
+   notice(a,status?"Pointer speed could not be saved. The previous setting is kept.":"Pointer speed saved.");
+  }
   whole();return 1;
  }
 #endif

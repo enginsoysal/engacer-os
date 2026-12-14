@@ -10,12 +10,20 @@ static void settings_restore_scale18(void){
  if(!settings_invalid13)settings_invalid13=2;
 }
 static const char*settings_names18[]={"Appearance","Display","Mouse and keyboard","System","Accessibility"};
-static const char*settings_details18[]={"Accent, theme, wallpaper, screensaver and defaults","Display size, scale, automatic scaling, 100%, 150% and 200%","Double-click speed and keyboard layout",("Devices, apps, applications, Start, taskbar and quick settings"
+static const char*settings_details18[]={"Accent, theme, wallpaper, screensaver and defaults","Display size, scale, automatic scaling, 100%, 150% and 200%","Double-click speed and keyboard layout"
+#ifdef ENGINE_M14
+ ", pointer speed"
+#endif
+ ,("Devices, apps, applications, Start, taskbar and quick settings"
 #ifdef ENGINE_M14
  ", Accounts and passwords"
 #endif
  ),"High contrast, reduced motion and keyboard navigation"};
-static const char*settings_keywords18[]={"color colour theme dark mode light mode background reset restore defaults screensaver screen saver idle blank clock","scale scaling display size zoom text size automatic","mouse keyboard typing double click double-click speed input layout dvorak qwerty",("devices hardware network status sound audio volume apps applications software installed start menu taskbar quick settings"
+static const char*settings_keywords18[]={"color colour theme dark mode light mode background reset restore defaults screensaver screen saver idle blank clock","scale scaling display size zoom text size automatic","mouse keyboard typing double click double-click speed input layout dvorak qwerty"
+#ifdef ENGINE_M14
+ " pointer speed cursor speed mouse speed"
+#endif
+ ,("devices hardware network status sound audio volume apps applications software installed start menu taskbar quick settings"
 #ifdef ENGINE_M14
  " accounts account password"
 #endif

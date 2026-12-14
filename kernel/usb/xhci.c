@@ -1,6 +1,9 @@
 #include <engine/storage.h>
 #include <engine/usb_descriptor.h>
 #include <engine/windows/wdm1413.h>
+#ifdef ENGINE_M14
+#include <engine/install/m6.h>
+#endif
 #ifdef ENGINE_M10
 #include <engine/hardware10.h>
 #include <engine/hid10.h>
@@ -94,10 +97,49 @@ static char key(unsigned code,unsigned shifted){
 }
 static void submit_input(device *d){push(&d->interrupt,d->buffer+512,d->packet,(1u<<10)|(1u<<5)|(1u<<2));__asm__ volatile("mfence":::"memory");doorbell[d->slot]=d->endpoint;}
 #ifdef ENGINE_M6
-void m6_pointer_report(int dx,int dy,unsigned buttons){
+#ifdef ENGINE_M14
+static unsigned pointer_speed = POINTER_NORMAL;
+static unsigned previous_pointer_speed = POINTER_NORMAL;
+static int pointer_fraction_x, pointer_fraction_y;
+
+unsigned usb_pointer_speed(void){
+    return __atomic_load_n(&pointer_speed,__ATOMIC_RELAXED);
+}
+
+void usb_pointer_set_speed(unsigned speed){
+    if(speed>=POINTER_SLOW&&speed<=POINTER_FAST)
+        __atomic_store_n(&pointer_speed,speed,__ATOMIC_RELAXED);
+}
+
+/* Retain half-pixel motion across reports, including one-count deltas. */
+static int relative_axis(int delta,int *fraction,int position,int limit,unsigned speed){
+    int64_t scaled=(int64_t)delta*speed+*fraction;
+    int64_t step=scaled/2;
+    *fraction=(int)(scaled%2);
+    if(step<=-position&&scaled<0)*fraction=0;
+    if(step>=limit-position&&scaled>0)*fraction=0;
+    if(step<-position)return -position;
+    if(step>limit-position)return limit-position;
+    return (int)step;
+}
+#endif
+
+static void pointer_report(int dx,int dy,unsigned buttons,unsigned relative){
+    (void)relative;
 #ifdef ENGINE_M13
     mouse_received_us13=m3_clock_microseconds();
     input13_pointer(dx,dy,buttons);
+#endif
+#ifdef ENGINE_M14
+    unsigned speed=usb_pointer_speed();
+    if(!relative||speed!=previous_pointer_speed){
+        pointer_fraction_x=pointer_fraction_y=0;
+        previous_pointer_speed=speed;
+    }
+    if(relative){
+        dx=relative_axis(dx,&pointer_fraction_x,mouse_x,mouse_limit_x,speed);
+        dy=relative_axis(dy,&pointer_fraction_y,mouse_y,mouse_limit_y,speed);
+    }
 #endif
     mouse_x+=dx;mouse_y+=dy;if(mouse_x<0)mouse_x=0;if(mouse_y<0)mouse_y=0;if(mouse_x>mouse_limit_x)mouse_x=mouse_limit_x;if(mouse_y>mouse_limit_y)mouse_y=mouse_limit_y;
     unsigned old_buttons=mouse_buttons;mouse_buttons=buttons&7;
@@ -111,10 +153,13 @@ void m6_pointer_report(int dx,int dy,unsigned buttons){
 #endif
     ++mouse_events;__atomic_store_n(&mouse_dirty,1,__ATOMIC_RELEASE);
 }
+void m6_pointer_report(int dx,int dy,unsigned buttons){
+    pointer_report(dx,dy,buttons,1);
+}
 #ifdef ENGINE_M9
 void m9_pointer_absolute(unsigned x,unsigned y,unsigned buttons){
  int target_x=(int)((uint64_t)x*(mouse_width9-1)/65535),target_y=(int)((uint64_t)y*(mouse_height9-1)/65535);
- m6_pointer_report(target_x-mouse_x,target_y-mouse_y,buttons);
+ pointer_report(target_x-mouse_x,target_y-mouse_y,buttons,0);
 }
 #endif
 #endif

@@ -1664,6 +1664,9 @@ NORETURN void desktop_start(const os_boot_info_v0 *boot,const m6_preferences *pr
     unsigned input_settings11[2],input_bytes11=0;
     if(!v6_verify(m6_volume(),"/System/Settings/input11.bin")&&!v6_read(m6_volume(),"/System/Settings/input11.bin",0,input_settings11,sizeof(input_settings11),&input_bytes11)&&input_bytes11==sizeof(input_settings11)&&input_settings11[0]==0x31314955&&input_settings11[1]>=200&&input_settings11[1]<=900)interaction11.double_ms=input_settings11[1];
 #endif
+#ifdef ENGINE_M14
+    settings_load_pointer_speed();
+#endif
     desktop_init(&model,display->framebuffer_width,display->framebuffer_height);
     usb_mouse_state(&pointer_x,&pointer_y,&previous_buttons);
 #ifdef ENGINE_M11
