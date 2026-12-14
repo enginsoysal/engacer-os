@@ -1210,6 +1210,28 @@ static int32_t MS f_NtQueryInformationFile(HANDLE handle,io_status_block1413 *io
  *ios=(io_status_block1413){0,sizeof(*mode)};
  return 0;
 }
+typedef struct {uint64_t time[3],change_time;uint32_t attributes,reserved;} file_basic_information;
+_Static_assert(sizeof(file_basic_information)==40,"x64 FILE_BASIC_INFORMATION layout");
+static int32_t MS f_NtSetInformationFile(HANDLE handle,io_status_block1413 *ios,
+                                          const file_basic_information *basic,unsigned bytes,unsigned info_class){
+ if(info_class!=4)return (int32_t)0xc0000003u; /* FileBasicInformation */
+ if(bytes<sizeof(*basic))return (int32_t)0xc0000004u;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)ios,sizeof(*ios),2,0,0)||
+    sys8(W8_SYS_ACCESS,(uintptr_t)basic,sizeof(*basic),1,0,0))
+  return (int32_t)0xc0000005u;
+ int64_t result=-50;
+ if(!basic->change_time){
+  w8_file_info info={.attributes=basic->attributes};
+  memcpy(info.time,basic->time,sizeof(info.time));
+  result=(int64_t)sys8(W8_SYS_FILE_OP143,handle,W8_FILE_SET_BASIC_INFORMATION,(uintptr_t)&info,0,0);
+ }
+ uint32_t status=0;
+ if(result==-5)status=0xc0000022u;
+ else if(result==-6)status=0xc0000008u;
+ else if(result<0)status=0xc0070000u|(uint32_t)-result;
+ *ios=(io_status_block1413){status,status?0:sizeof(*basic)};
+ return (int32_t)status;
+}
 static unsigned MS f_RtlNtStatusToDosError(uint32_t status){
  if((status>>16)==0xc007u||(status>>16)==0x8007u)return status&0xffffu;
  if((status>>28)==0xdu)status&=~0x10000000u;
@@ -2522,7 +2544,7 @@ static const api8 api8_table[]={
  API8(RtlVirtualUnwind,30),API8(RtlLookupFunctionEntry,30),API8(RtlVirtualUnwind,1),API8(RtlLookupFunctionEntry,1),
  API8(VerSetConditionMask,30),
  API8(CreateEventA,1),
- API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),API8(NtQueryInformationFile,30),
+ API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),API8(NtQueryInformationFile,30),API8(NtSetInformationFile,30),
  API8(RtlInstallFunctionTableCallback,30),API8(RtlDeleteFunctionTable,30),
  API8(RtlCaptureContext,30),API8(RtlCaptureContext,1),
  API8(RtlRestoreContext,30),API8(RtlRestoreContext,1),
