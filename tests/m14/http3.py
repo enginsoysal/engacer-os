@@ -24,8 +24,20 @@ def main():
     run([tools['clang'],'--target=x86_64-unknown-none-elf',*flags,'-c',sources[0],'-o',work/'http.o'])
     for n,path in enumerate(sources):
         obj=work/(str(n)+'.obj');run([tools['clang'],'--target=x86_64-pc-windows-msvc',*flags,'-c',path,'-o',obj]);objs.append(obj)
-    run([tools['lld-link'],'/dll','/noentry','/nodefaultlib',*['/export:http7_'+n for n in ['init','feed','finish']],*objs,'/out:'+str(work/'http.dll')])
+    run([tools['lld-link'],'/dll','/noentry','/nodefaultlib',*['/export:http7_'+n for n in ['init','feed','feed_capped','finish']],*objs,'/out:'+str(work/'http.dll')])
     lib=c.CDLL(str(work/'http.dll'));lib.http7_init.argtypes=[c.POINTER(Response)];lib.http7_feed.argtypes=[c.POINTER(Response),c.c_void_p,c.c_uint,Sink,c.c_void_p];lib.http7_finish.argtypes=[c.POINTER(Response)]
+    lib.http7_feed_capped.argtypes = lib.http7_feed.argtypes + [c.c_uint64]
+    for length, limit, fails in ((524288000, (1 << 64) - 1, False),
+                                 (524288000, 128 * 1024**2, True),
+                                 (1 << 64, (1 << 64) - 1, True),
+                                 (1, 0, True)):
+        response = Response()
+        lib.http7_init(c.byref(response))
+        header = f"HTTP/1.1 200 OK\r\nContent-Length: {length}\r\n\r\n".encode()
+        rejected = lib.http7_feed_capped(c.byref(response), header, len(header), Sink(), None, limit)
+        assert bool(rejected) == fails
+        if not fails:
+            assert response.state == 2 and response.length == length
     def parse(raw,step=1,finish=True):
         r=Response();lib.http7_init(c.byref(r));body=bytearray()
         @Sink
@@ -76,7 +88,7 @@ def main():
         raw=bytearray(base)
         for __ in range(rng.randrange(1,5)):raw[rng.randrange(len(raw))]=rng.randrange(256)
         parse(bytes(raw),rng.randrange(1,40))
-    report={'passed':True,'stage':'M14.3','source_sha256':{str(p.relative_to(ROOT)).replace('\\','/'):__import__('hashlib').sha256(p.read_bytes()).hexdigest() for p in [ROOT/'kernel/network/http.c',ROOT/'include/engine/network/http.h']},'mutation_cases':5000,'scope':'actual HTTP parser C with host sinks; no native HTTPS task qualification',
+    report={'passed':True,'stage':'M14.3','source_sha256':{str(p.relative_to(ROOT)).replace('\\','/'):__import__('hashlib').sha256(p.read_bytes()).hexdigest() for p in [ROOT/'kernel/network/http.c',ROOT/'include/engine/network/http.h']},'mutation_cases':5000,'configured_limit_cases':4,'scope':'actual HTTP parser C with host sinks; no native HTTPS task qualification',
             'checks':['fragmented fixed/chunked/close-delimited bodies','interim response','HTTPS redirect metadata','ambiguous framing/oversized/encoded/truncated refusal','bounded header/trailer/body sizes']}
     (work/'results.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print('HTTP parser PASS: fragmented fixtures and 5000 mutations')

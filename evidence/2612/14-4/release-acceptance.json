@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "source_commit": "11829cf9fe28c1e96b02b34bca4525326868e4d4",
+  "build_id": "ad460d8205f8d5fbcc1b0c5e8e85b5bb",
+  "iso_sha256": "bbeffc3339723abd632fa8366c67c36a834a2670e0bc31b60097dbe52ee59a17",
+  "url": "https://cdn.truefilesize.com/test/test-500mb.bin",
+  "expected_bytes": 524288000,
+  "expected_sha256": "19a1b842611bcc8ccf4dc2ae057dc0119d946684a6b8ce9566f288ff841380c6",
+  "work": "873b0ead10784348adf32d674d638352",
+  "before_cancel": {
+    "state": 3,
+    "bytes": 446144,
+    "tls_error": 0,
+    "message": "Downloading securely to your Downloads folder...",
+    "path": "/Users/Owner/Downloads/Download1.bin"
+  },
+  "cancelled": {
+    "state": 6,
+    "bytes": 2383008,
+    "tls_error": 0,
+    "message": "Download cancelled. No partial file was added.",
+    "path": "/Users/Owner/Downloads/Download1.bin"
+  },
+  "saved": {
+    "state": 4,
+    "bytes": 524288000,
+    "tls_error": 0,
+    "message": "Download complete. The file is saved in your Downloads folder.",
+    "path": "/Users/Owner/Downloads/Download1.bin"
+  },
+  "download_seconds": 330.95,
+  "actual_sha256": "19a1b842611bcc8ccf4dc2ae057dc0119d946684a6b8ce9566f288ff841380c6"
+}
