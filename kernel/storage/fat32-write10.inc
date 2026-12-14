@@ -119,7 +119,7 @@ unsigned rem12_read_begin(unsigned disk,unsigned token,unsigned part,const char*
  if(reader_active12||!bytes)return B_DENIED;if(!lease10(disk,token))return B_ABSENT;
  stream10 next={0};unsigned size,attr,status=mount(disk,part,&next.v);if(status)return status;
  if((status=resolve10(&next.v,path,&next.cluster,&size,&attr)))return status;
- if((attr&16)||size>64u*1024*1024)return B_UNSUPPORTED;
+ if(attr&16)return B_UNSUPPORTED;
  next.size=size;next.slow=next.fast=next.cluster;reader12=next;reader_fat_mask12=reader_fat_next12=0;reader_token12=token;reader_active12=1;*bytes=size;return B_OK;
 }
 unsigned rem12_read_next(void*out,unsigned bytes){

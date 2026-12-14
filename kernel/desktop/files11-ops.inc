@@ -57,7 +57,7 @@ static unsigned file_unique11(char*out,const char*requested,unsigned root){char 
  for(unsigned candidate=2;candidate<10000;++candidate){char number[16],suffix[24],changed[64];decimal(number,candidate);copy(suffix," (",24);append(suffix,number,24);append(suffix,")",24);unsigned available=63-length(extension)-length(suffix);copy(changed,stem,available+1);append(changed,suffix,64);append(changed,extension,64);if(file_join11(out,folder,changed))return V6_LIMIT;if(file_case_entry11(out))continue;unsigned used=0;for(unsigned i=0;i<file_job_state11.count;++i)if(i!=root&&!file_job_state11.roots[i].skip&&!file_compare_text11(out,file_job_state11.roots[i].target))used=1;if(!used)return V6_OK;}return V6_FULL;
 }
 static unsigned file_job_nodes11(void){file_job11*j=&file_job_state11;v6_volume*v=m6_volume();j->node_count=0;j->total_bytes=0;
- for(unsigned root=0;root<j->count;++root){file_root11*r=&j->roots[root];if(r->skip)continue;if(r->provider==F11_USB){if(r->kind!=1||r->size>64u*1024*1024)return V6_LIMIT;j->total_bytes+=r->size*2;continue;}
+ for(unsigned root=0;root<j->count;++root){file_root11*r=&j->roots[root];if(r->skip)continue;if(r->provider==F11_USB){if(r->kind!=1)return V6_LIMIT;j->total_bytes+=r->size*2;continue;}
   if(j->mode!=F11_JOB_COPY)continue;
   for(unsigned index=0;index<V6_ENTRIES;++index){const v6_entry*e=&v->entries[index];if(!e->kind||!file_within11(e->path,r->source))continue;if(j->node_count==V6_ENTRIES)return V6_LIMIT;
    char target[256];copy(target,r->target,256);if(length(target)+length(e->path)-length(r->source)>=256)return V6_LIMIT;append(target,e->path+length(r->source),256);
