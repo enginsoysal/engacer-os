@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "build_id": "21ecb241de85a02b4546fbe9189be367",
+  "source_commit": "edf340c0020b91841d1545d5c5d49b43fd3a272f",
+  "iso_sha256": "06eb4e0f3561ba53d7c8aede3d4fab25131fac7f6740b4f338ac532ee4611950",
+  "phases": [
+    {
+      "phase": "normal",
+      "masked_cpuid": false,
+      "cancel_kept_session_alive": true,
+      "qemu_exit_code": 0,
+      "power_off_before_harness_teardown": true
+    },
+    {
+      "phase": "masked",
+      "masked_cpuid": true,
+      "cpu_properties": {
+        "hypervisor": false,
+        "tcg-cpuid": false
+      },
+      "cancel_kept_session_alive": true,
+      "qemu_exit_code": 0,
+      "power_off_before_harness_teardown": true
+    }
+  ],
+  "disk_start_after_power_off": true,
+  "usb_image_sha256": "c8b210c79e3f0cbc367d6e6e5791bacf16093b960249953ed3babbbc66d2c340",
+  "usb_installer_booted": true
+}
