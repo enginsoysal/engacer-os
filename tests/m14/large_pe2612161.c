@@ -37,6 +37,15 @@ void entry(void){
  unsigned range[2];
  if(!begin||!end||!caps||caps(range,8)||range[0]!=10||range[1]!=10)ExitProcess(42);
  if(begin(1)!=97||end(10)!=97||begin(10)||begin(10)||end(10)||end(10)||end(10)!=97)ExitProcess(43);
+ lib=LoadLibraryExW(L"ntdll.dll",0,0x800);
+ H (*peb)(void)=GetProcAddress(lib,"RtlGetCurrentPeb");
+ int (*version)(void *)=GetProcAddress(lib,"RtlGetVersion");
+ H actual;
+ __asm__ volatile("movq %%gs:0x60,%0":"=r"(actual));
+ unsigned info[71]={284};
+ if(!peb||!version||!actual||peb()!=actual||version(info)||!info[1])ExitProcess(44);
+ info[0]=4;
+ if((unsigned)version(info)!=0xc000000d)ExitProcess(45);
  int disabled=-1;
  unsigned flags=99;
  if(!GetProcessPriorityBoost(UINT64_MAX,&disabled)||disabled)ExitProcess(30);

@@ -512,6 +512,12 @@ static int version_info8(void *data,unsigned base_size,unsigned extended_size){
 }
 static int MS f_GetVersionExA(void *data){return version_info8(data,148,156);}
 static int MS f_GetVersionExW(void *data){return version_info8(data,276,284);}
+#ifdef ENGINE_M14
+static void *MS f_RtlGetCurrentPeb(void){return (void *)(uintptr_t)W8_PEB;}
+static int32_t MS f_RtlGetVersion(void *info){
+ return f_GetVersionExW(info)?0:(int32_t)0xc000000d;
+}
+#endif
 #include "version-compare148.h"
 static int MS f_VerifyVersionInfoW(const void*data,unsigned types,uint64_t mask){
  if(!data||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)data,284,1,0,0)||*(const uint32_t*)data!=284){last8(87);return 0;}
@@ -2529,7 +2535,7 @@ static const api8 api8_table[]={
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
  API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),API8(SetDefaultDllDirectories,1),
- API8(ProcessPrng,36),
+ API8(RtlGetCurrentPeb,30),API8(RtlGetVersion,30),API8(ProcessPrng,36),
  API8(WerGetFlags,1),API8(WerSetFlags,1),API8(SetProcessPriorityBoost,1),API8(GetProcessPriorityBoost,1),
  API8(WerRegisterRuntimeExceptionModule,1),API8(WerUnregisterRuntimeExceptionModule,1),
  API8(GetLogicalProcessorInformation,1),
