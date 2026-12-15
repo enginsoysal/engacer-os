@@ -1,3 +1,18 @@
+#include <engine/product.h>
+#ifdef ENGINE_M14
+static int MS f_GetComputerNameExW(unsigned kind,WCHAR *buffer,unsigned *size){
+ static const WCHAR host[]=ENGINE_HOST_LABEL;
+ _Static_assert(sizeof(host)>2&&sizeof(host)<=32,"Invalid host label length");
+ if(kind>7||!size||sys8(W8_SYS_ACCESS,(uintptr_t)size,4,3,0,0)){last8(87);return 0;}
+ const WCHAR *text=(kind&3)==2?u"":host;
+ unsigned needed=wlen8(text)+1;
+ if(*size<needed){*size=needed;last8(234);return 0;}
+ if(!buffer||sys8(W8_SYS_ACCESS,(uintptr_t)buffer,needed*2,2,0,0)){last8(87);return 0;}
+ memcpy(buffer,text,needed*2);
+ *size=needed-1;
+ return 1;
+}
+#endif
 /* Lazy process-local Unicode environment. Kernel roots never come from these values. */
 #define ENV_UNITS143 (W8_ENVIRONMENT_LIMIT143/2)
 static lock142 environment_lock143;
@@ -89,9 +104,9 @@ static unsigned environment_ensure143(void){
 #endif
   if(utf8_to16(win,temporary,512)<0){error=1113;goto fail;}
   winpath8(job8->product_root,win,512);if(utf8_to16(win,path,512)<0){error=1113;goto fail;}const char*leaf=job8->user_root;for(unsigned i=0;job8->user_root[i];++i)if(job8->user_root[i]=='/')leaf=job8->user_root+i+1;if(utf8_to16(leaf,username,256)<0){error=1113;goto fail;}
-  const WCHAR*names[]={u"USERPROFILE",u"USERNAME",u"TEMP",u"TMP",u"Path",u"PROCESSOR_ARCHITECTURE",u"NUMBER_OF_PROCESSORS"};
-  const WCHAR*values[]={profile,username,temporary,temporary,path,u"AMD64",u"1"};
-  for(unsigned i=0;i<7;++i)if((error=environment_set_locked143(names[i],values[i])))goto fail;
+  const WCHAR*names[]={u"USERPROFILE",u"USERNAME",u"TEMP",u"TMP",u"Path",u"PROCESSOR_ARCHITECTURE",u"NUMBER_OF_PROCESSORS",u"COMPUTERNAME"};
+  const WCHAR*values[]={profile,username,temporary,temporary,path,u"AMD64",u"1",ENGINE_HOST_LABEL};
+  for(unsigned i=0;i<sizeof(names)/sizeof(*names);++i)if((error=environment_set_locked143(names[i],values[i])))goto fail;
  }
 #ifdef ENGINE_M14
  if(job8->command==W8_RUN){

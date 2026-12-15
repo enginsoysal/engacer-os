@@ -25,7 +25,7 @@ try:
     from generation1410_probe_build import build
     import secrets
     key=secrets.randbits(60)+2**61
-    probe=build(out,source=ROOT/'tests/m14/large_pe2612161.c',extra_flags=['-DKEY='+str(key)+'ULL'],kernel_exports='CreateThread SuspendThread ResumeThread DuplicateHandle GetThreadId VirtualAlloc VirtualFree LoadLibraryExW GetProcAddress GetProcessPriorityBoost SetProcessPriorityBoost WerGetFlags WerSetFlags CreateWaitableTimerA CreateWaitableTimerExW SetWaitableTimer CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatusEx GetQueuedCompletionStatus'.split())
+    probe=build(out,source=ROOT/'tests/m14/large_pe2612161.c',extra_flags=['-DKEY='+str(key)+'ULL'],kernel_exports='GetComputerNameExW CreateThread SuspendThread ResumeThread DuplicateHandle GetThreadId VirtualAlloc VirtualFree LoadLibraryExW GetProcAddress GetProcessPriorityBoost SetProcessPriorityBoost WerGetFlags WerSetFlags CreateWaitableTimerA CreateWaitableTimerExW SetWaitableTimer CreateIoCompletionPort PostQueuedCompletionStatus GetQueuedCompletionStatusEx GetQueuedCompletionStatus'.split())
     report['random_key']=key
     report['probe_sha256']=hashlib.sha256(probe.read_bytes()).hexdigest()
     install_system(work,disk,out)

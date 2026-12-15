@@ -2540,6 +2540,7 @@ static const api8 api8_table[]={
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
  API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),API8(SetDefaultDllDirectories,1),
+ API8(GetComputerNameExW,1),
  API8(RtlGetCurrentPeb,30),API8(RtlGetVersion,30),API8(ProcessPrng,36),
  API8(WerGetFlags,1),API8(WerSetFlags,1),API8(SetProcessPriorityBoost,1),API8(GetProcessPriorityBoost,1),
  API8(WerRegisterRuntimeExceptionModule,1),API8(WerUnregisterRuntimeExceptionModule,1),

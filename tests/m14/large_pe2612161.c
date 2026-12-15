@@ -33,7 +33,16 @@ API unsigned SuspendThread(H);
 API unsigned ResumeThread(H);
 static volatile unsigned ran;
 static unsigned worker(void *arg){(void)arg;ran=1;return 0;}
+API int GetComputerNameExW(unsigned,unsigned short *,unsigned *);
+API unsigned GetEnvironmentVariableW(const unsigned short *,unsigned short *,unsigned);
 void entry(void){
+ unsigned short host[16],env[16];
+ unsigned length=1;
+ host[0]=42;
+ if(GetComputerNameExW(5,host,&length)||GetLastError()!=234||length>16||length<2||host[0]!=42)ExitProcess(59);
+ if(!GetComputerNameExW(5,host,&length)||GetEnvironmentVariableW(L"COMPUTERNAME",env,16)!=length)ExitProcess(60);
+ for(unsigned i=0;i<=length;i++)if(host[i]!=env[i])ExitProcess(61);
+ if(GetComputerNameExW(8,host,&length)||GetLastError()!=87)ExitProcess(62);
  H worker_handle=CreateThread(0,0,worker,0,4,0);
  if(!worker_handle||SuspendThread(worker_handle)!=1||ResumeThread(worker_handle)!=2)ExitProcess(56);
  if(WaitForSingleObject(worker_handle,30)!=258||ran)ExitProcess(57);
