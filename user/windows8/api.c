@@ -668,6 +668,19 @@ static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d,ext
 #else
 static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));if(feature==6)return !!(d&(1u<<25));if(feature==10)return !!(d&(1u<<26));if(feature==13)return !!(d&(1u<<0));if(feature==17)return !!(c&(1u<<0));if(feature==23)return !!(c&(1u<<23));return 0;}
 #endif
+#ifdef ENGINE_M14
+static int MS f_ProcessPrng(void *output,uint64_t bytes){
+ if(!bytes)return 1;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)output,bytes,2,0,0))return 0;
+ while(bytes){
+  unsigned n=bytes>65536?65536:(unsigned)bytes;
+  if(!hardware_random8(output,n))return 0;
+  output=(unsigned char*)output+n;
+  bytes-=n;
+ }
+ return 1;
+}
+#endif
 static int MS f_SystemFunction036(void *out,unsigned bytes){return hardware_random8(out,bytes);}
 static uint64_t pointer_cookie1411;
 static uint64_t process_pointer_cookie1411(void){
@@ -2494,6 +2507,7 @@ static const api8 api8_table[]={
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
  API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),API8(SetDefaultDllDirectories,1),
+ API8(ProcessPrng,36),
  API8(WerGetFlags,1),API8(WerSetFlags,1),API8(SetProcessPriorityBoost,1),API8(GetProcessPriorityBoost,1),
  API8(WerRegisterRuntimeExceptionModule,1),API8(WerUnregisterRuntimeExceptionModule,1),
  API8(GetLogicalProcessorInformation,1),

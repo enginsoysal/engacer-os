@@ -22,7 +22,14 @@ API int WriteFile(H,const void *,unsigned,unsigned *,void *);
 API void ExitProcess(unsigned);
 static const char marker[]="x64 timer and completion checks passed\n";
 static const char *volatile message=marker;
+API H LoadLibraryExW(const unsigned short *,H,unsigned);
+API void *GetProcAddress(H,const char *);
 void entry(void){
+ H lib=LoadLibraryExW(L"bcryptprimitives.dll",0,0x800);
+ if(!lib)ExitProcess(40);
+ int (*rng)(void *,H)=(int (*)(void *,H))GetProcAddress(lib,"ProcessPrng");
+ H samples[2]={0};
+ if(!rng||rng(0,8)||!rng(samples,sizeof(samples))||samples[0]==samples[1])ExitProcess(41);
  int disabled=-1;
  unsigned flags=99;
  if(!GetProcessPriorityBoost(UINT64_MAX,&disabled)||disabled)ExitProcess(30);
