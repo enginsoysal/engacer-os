@@ -59,7 +59,7 @@ def main():
     alloc.argtypes = [c.c_void_p, c.c_size_t, c.c_uint32, c.c_uint32]
     alloc.restype = c.c_void_p
     base = next((address for address in range(0x20000000, 0x70000000, 0x1000000)
-                 if alloc(address, 0x4000, 0x3000, 4) == address), None)
+                 if alloc(address, 0x14000, 0x3000, 4) == address), None)
     assert base is not None
     boot = bytearray(160)
     root_address, fadt_address, dsdt_address = (base + i * 0x1000 for i in (1, 2, 3))
@@ -103,7 +103,7 @@ def main():
     struct.pack_into("<I", fadt, 64, 0x604)
     struct.pack_into("<I", fadt, 40, dsdt_address)
     write_table(fadt_address, fadt)
-    check("missing-dsdt", "ACPI DSDT missing, invalid or larger than 64 KiB.")
+    check("missing-dsdt", "ACPI DSDT missing, invalid or larger than 1 MiB.")
     dsdt = table(b"DSDT", 49)
     write_table(dsdt_address, dsdt)
     check("missing-static-s5", "ACPI DSDT has no supported static S5 package.")
@@ -111,6 +111,16 @@ def main():
     dsdt[36:] = payload
     write_table(dsdt_address, dsdt)
     check("valid-s5", None)
+    large_dsdt = table(b"DSDT", 65907)
+    large_dsdt[-len(payload):] = payload
+    write_table(dsdt_address, large_dsdt)
+    check("valid-vmware-sized-dsdt", None)
+    c.c_uint8.from_address(dsdt_address + 9).value ^= 1
+    check("invalid-vmware-sized-checksum", "ACPI DSDT missing, invalid or larger than 1 MiB.")
+    oversized_header = table(b"DSDT", 36)
+    struct.pack_into("<I", oversized_header, 4, 1024 * 1024 + 1)
+    write_table(dsdt_address, oversized_header)
+    check("oversized-dsdt", "ACPI DSDT missing, invalid or larger than 1 MiB.")
     release = kernel32.VirtualFree
     release.argtypes = [c.c_void_p, c.c_size_t, c.c_uint32]
     assert release(base, 0, 0x8000)
