@@ -46,7 +46,7 @@ static unsigned file_source143(void*context,uint64_t offset,void*out,unsigned by
  while(bytes){unsigned part=4096-(unsigned)(offset&4095);if(part>bytes)part=bytes;
   uint64_t page=file_dirty143(object,(unsigned)(offset/4096),0);
   if(page)memcpy(destination,(void*)(uintptr_t)(page+(offset&4095)),part);
-  else{memset(destination,0,part);if(offset<object->backing_size){unsigned got=0,read=(unsigned)(object->backing_size-offset);if(read>part)read=part;
+  else{memset(destination,0,part);if(offset<object->backing_size){uint64_t remaining=object->backing_size-offset;unsigned got=0,read=remaining<part?(unsigned)remaining:part;
     if(v6_read(m6_volume(),object->path,offset,destination,read,&got)||got!=read)return 1;}}
   offset+=part;destination+=part;bytes-=part;
  }return 0;
@@ -260,7 +260,7 @@ static int64_t file_write143(unsigned slot,uint64_t input,unsigned bytes){
 static int64_t file_seek143(unsigned slot,int64_t offset,unsigned method){
  if(slot>=32||!files8[slot].live)return -6;if(method>2)return -87;file8*grant=files8+slot;file_object143*value=file_objects143[grant->object];
  int64_t base=method==0?0:method==1?(int64_t)(*file_position143(grant)):(int64_t)value->size,position;
- if(__builtin_add_overflow(base,offset,&position)||position<0||position>64*1024*1024)return -87;(*file_position143(grant))=(uint64_t)position;return position;
+ if(__builtin_add_overflow(base,offset,&position)||position<0||(position>64*1024*1024&&(uint64_t)position>value->size))return -87;(*file_position143(grant))=(uint64_t)position;return position;
 }
 static unsigned file_try_lock143(unsigned slot,uint64_t offset,uint64_t length,unsigned exclusive){
  file8*grant=files8+slot;if(!(grant->access&3))return 5;file_object143*object=file_objects143[grant->object];unsigned empty=16;

@@ -22,7 +22,7 @@ unsigned cab147_open_read(msi8_read_source read,void *source,unsigned size,cab14
  if(!out)return CAB147_FORMAT;
  *out=0;
  uint8_t header[44];
- if(!read||size<sizeof(header)||size>8u*1024u*1024u||!read(source,0,header,sizeof(header))||
+ if(!read||size<sizeof(header)||!read(source,0,header,sizeof(header))||
     u32cab147(header)!=0x4643534d||u32cab147(header+8)!=size||header[24]!=3||header[25]!=1||
     u16cab147(header+26)!=1||u16cab147(header+30))return CAB147_FORMAT;
  unsigned count=u16cab147(header+28),file_at=u32cab147(header+16),data_at=u32cab147(header+36);

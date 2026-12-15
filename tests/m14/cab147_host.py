@@ -16,6 +16,7 @@ def mszip_fixture():
     rng = random.Random(1412)
     history = rng.randbytes(32768)
     parts = [history, history[16384:] + history[:16384], history[:313]]
+    parts.extend(rng.randbytes(32000) for _ in range(530))
     blocks = []
     dictionary = b''
     for data in parts:
@@ -102,6 +103,7 @@ def main():
             return 1
         decoded.extend(ctypes.string_at(data, size))
         return 0
+    check(len(raw)>16*1024**2)
     check(lib.open147(buffer,len(raw))==0)
     check(lib.walk147(mszip_sink,None)==0 and decoded==expected)
     lib.close147()
@@ -116,7 +118,7 @@ def main():
     for _ in range(2000):
         data=bytes(rng.randrange(256) for _ in range(rng.randrange(128)));buffer=ctypes.create_string_buffer(data);check(lib.open147(buffer,len(data))==1 and not live)
     sources=['user/windows8/cab147.c','user/windows8/cab147.h','tests/m14/cab147_host.c','tests/m14/cab147_host.py','tools/m14/cab_extract147.ps1','third_party/libmspack/lzxd.c','third_party/miniz/miniz_tinfl.c']
-    report=dict(passed=True,checks=checks,scope='Original streaming LZX file hashes vs data-only expand and generated MSZIP history replay; no installer/application or native guest execution',decoder_reference_sha256=hashlib.sha256(expand.read_bytes()).hexdigest(),originals=reports,limits=['Self-contained single-folder LZX or MSZIP, 8-MiB cabinet input, 256 files, 1024 blocks, 32-MiB expanded data','Peak excludes caller-owned original MSI/CAB bytes and caller transaction state; it is not total process or OS RAM'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources})
+    report=dict(passed=True,checks=checks,scope='Original streaming LZX file hashes vs data-only expand and generated MSZIP history replay; no installer/application or native guest execution',decoder_reference_sha256=hashlib.sha256(expand.read_bytes()).hexdigest(),originals=reports,limits=['Self-contained single-folder LZX or MSZIP, 256 files, 1024 blocks, 32-MiB expanded data','Peak excludes caller-owned original MSI/CAB bytes and caller transaction state; it is not total process or OS RAM'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources})
     (out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS streaming original CAB checks',checks)
 
 if __name__=='__main__':main()

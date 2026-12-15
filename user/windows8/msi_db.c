@@ -76,22 +76,32 @@ static void stream_name8(const uint8_t*entry,char*out,unsigned cap,unsigned*tabl
 static unsigned indexed_entry8(const uint8_t *index,unsigned id){
  return index[id/8]&(1u<<(id%8));
 }
-static void index_entry8(uint8_t *index,unsigned id,unsigned depth){
- if(id==FREE8)return;
- require8(id&&id<directory_size8/128&&depth<32&&!indexed_entry8(index,id),
-          "MSI storage directory tree is invalid.");
- const uint8_t *entry=directory8+128*id;
- require8(entry[66]==1||entry[66]==2,"MSI storage directory entry is invalid.");
- index[id/8]|=(uint8_t)(1u<<(id%8));
- index_entry8(index,u32db8(entry+68),depth+1);
- index_entry8(index,u32db8(entry+72),depth+1);
-}
 static uint8_t *storage_index8(const uint8_t *storage){
  unsigned bytes=(directory_size8/128+7)/8;
  uint8_t *index=alloc8(bytes);
  require8(index!=0,"Not enough memory for the MSI storage directory index.");
  memset(index,0,bytes);
- index_entry8(index,u32db8(storage+76),0);
+ /* Sibling chains may be linear. Mark on enqueue to reject cycles and
+    shared children without consuming the call stack. */
+ unsigned count=directory_size8/128,used=0;
+ uint32_t *pending=alloc8((size_t)count*sizeof(*pending));
+ require8(pending!=0,"Not enough memory to walk the MSI directory.");
+ const uint8_t *links=storage+76;
+ unsigned children=1;
+ for(;;){
+  for(unsigned i=0;i<children;++i){
+   unsigned id=u32db8(links+i*4);
+   if(id==FREE8)continue;
+   require8(id&&id<count&&!indexed_entry8(index,id),"MSI storage directory tree is invalid.");
+   index[id/8]|=(uint8_t)(1u<<(id%8));
+   pending[used++]=id;
+  }
+  if(!used)break;
+  const uint8_t *entry=directory8+128*pending[--used];
+  require8(entry[66]==1||entry[66]==2,"MSI storage directory entry is invalid.");
+  links=entry+68;children=2;
+ }
+ free8(pending);
  return index;
 }
 static const uint8_t *storage_entry8(const uint8_t *index,const char *name,unsigned type,unsigned table){
