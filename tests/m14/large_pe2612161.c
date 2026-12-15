@@ -30,6 +30,13 @@ void entry(void){
  int (*rng)(void *,H)=(int (*)(void *,H))GetProcAddress(lib,"ProcessPrng");
  H samples[2]={0};
  if(!rng||rng(0,8)||!rng(samples,sizeof(samples))||samples[0]==samples[1])ExitProcess(41);
+ lib=LoadLibraryExW(L"winmm.dll",0,0x800);
+ unsigned (*begin)(unsigned)=GetProcAddress(lib,"timeBeginPeriod");
+ unsigned (*end)(unsigned)=GetProcAddress(lib,"timeEndPeriod");
+ unsigned (*caps)(unsigned *,unsigned)=GetProcAddress(lib,"timeGetDevCaps");
+ unsigned range[2];
+ if(!begin||!end||!caps||caps(range,8)||range[0]!=10||range[1]!=10)ExitProcess(42);
+ if(begin(1)!=97||end(10)!=97||begin(10)||begin(10)||end(10)||end(10)||end(10)!=97)ExitProcess(43);
  int disabled=-1;
  unsigned flags=99;
  if(!GetProcessPriorityBoost(UINT64_MAX,&disabled)||disabled)ExitProcess(30);

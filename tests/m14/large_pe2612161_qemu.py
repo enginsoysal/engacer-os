@@ -69,6 +69,8 @@ try:
         v.put(A+'/otelcol.exe',data)
     finally:v.close()
     second=ui.guest(work/'launch',disk,media='installed',ready='M7_DESKTOP_READY',ram=512)
+    report['launch_cpu']='max,x2apic=off,rdrand=on'
+    second.args.extend(['-cpu',report['launch_cpu']])
     ui.s.normal_boot(second)
     with second as g:
         assert 'M7_DESKTOP_READY build='+manifest['build_id'] in g.log()

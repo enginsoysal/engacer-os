@@ -669,6 +669,28 @@ static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d,ext
 static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));if(feature==6)return !!(d&(1u<<25));if(feature==10)return !!(d&(1u<<26));if(feature==13)return !!(d&(1u<<0));if(feature==17)return !!(c&(1u<<0));if(feature==23)return !!(c&(1u<<23));return 0;}
 #endif
 #ifdef ENGINE_M14
+/* The scheduler already provides a fixed quantum. Only accept that
+ * resolution, and require matching releases within this process. */
+static unsigned period_requests8;
+static unsigned MS f_timeBeginPeriod(unsigned ms){
+ if(ms!=W8_CLOCK_QUANTUM_MS)return 97;
+ unsigned n=__atomic_load_n(&period_requests8,__ATOMIC_RELAXED);
+ while(n!=UINT32_MAX)
+  if(__atomic_compare_exchange_n(&period_requests8,&n,n+1,0,__ATOMIC_RELAXED,__ATOMIC_RELAXED))return 0;
+ return 97;
+}
+static unsigned MS f_timeEndPeriod(unsigned ms){
+ if(ms!=W8_CLOCK_QUANTUM_MS)return 97;
+ unsigned n=__atomic_load_n(&period_requests8,__ATOMIC_RELAXED);
+ while(n)
+  if(__atomic_compare_exchange_n(&period_requests8,&n,n-1,0,__ATOMIC_RELAXED,__ATOMIC_RELAXED))return 0;
+ return 97;
+}
+static unsigned MS f_timeGetDevCaps(unsigned *caps,unsigned size){
+ if(size<8||sys8(W8_SYS_ACCESS,(uintptr_t)caps,8,2,0,0))return 97;
+ caps[0]=caps[1]=W8_CLOCK_QUANTUM_MS;
+ return 0;
+}
 static int MS f_ProcessPrng(void *output,uint64_t bytes){
  if(!bytes)return 1;
  if(sys8(W8_SYS_ACCESS,(uintptr_t)output,bytes,2,0,0))return 0;
@@ -2866,6 +2888,9 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(!case8(dll,"winmm.dll")&&name){
   if(equal8(name,"PlaySoundW"))return f_PlaySoundW;
+  if(equal8(name,"timeBeginPeriod"))return f_timeBeginPeriod;
+  if(equal8(name,"timeEndPeriod"))return f_timeEndPeriod;
+  if(equal8(name,"timeGetDevCaps"))return f_timeGetDevCaps;
   if(equal8(name,"timeGetTime"))return f_GetTickCount;
  }
  if(!case8(dll,"winhvplatform.dll")&&name){
