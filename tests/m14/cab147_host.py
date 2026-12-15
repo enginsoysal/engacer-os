@@ -94,6 +94,30 @@ def main():
         for at,value in mutations:
             changed=bytearray(raw);changed[at:at+len(value)]=value;bad=ctypes.create_string_buffer(bytes(changed));check(lib.open147(bad,len(changed))==1 and not live)
         reports.append(dict(package=item['package'],package_sha256=item['package_sha256'],cabinet_sha256=item['cabinet_sha256'],files=count,expanded_bytes=total,decoder_and_metadata_peak_bytes=peak,all_file_sha256=expected,retained_allocations=len(live)))
+    if len(sys.argv)>1:
+        reference=Path(sys.argv[2])
+        raw=Path(sys.argv[1]).read_bytes()
+        buffer=ctypes.create_string_buffer(raw)
+        check(lib.open147(buffer,len(raw))==0)
+        expected={}
+        observed={}
+        errors=[]
+        for i in range(lib.count147()):
+            f=lib.file147(i).contents
+            name=f.name.decode()
+            check(Path(name).name==name and name not in ('.','..'))
+            data=(reference/name).read_bytes()
+            check(len(data)==f.size)
+            expected[name]=hashlib.sha256(data).hexdigest()
+            observed[name]={'offset':0,'hash':hashlib.sha256()}
+        check(set(expected)=={file.name for file in reference.iterdir()})
+        check(lib.walk147(sink,None)==0 and not errors)
+        for name,value in observed.items():
+            check(value['hash'].hexdigest()==expected[name])
+        lib.close147()
+        check(not live)
+        print(json.dumps(dict(cab_sha256=hashlib.sha256(raw).hexdigest(), files=expected,
+                              decoded=sum(v['offset'] for v in observed.values()))))
     raw, expected, data_offset = mszip_fixture()
     buffer = ctypes.create_string_buffer(raw)
     decoded = bytearray()
@@ -118,7 +142,7 @@ def main():
     for _ in range(2000):
         data=bytes(rng.randrange(256) for _ in range(rng.randrange(128)));buffer=ctypes.create_string_buffer(data);check(lib.open147(buffer,len(data))==1 and not live)
     sources=['user/windows8/cab147.c','user/windows8/cab147.h','tests/m14/cab147_host.c','tests/m14/cab147_host.py','tools/m14/cab_extract147.ps1','third_party/libmspack/lzxd.c','third_party/miniz/miniz_tinfl.c']
-    report=dict(passed=True,checks=checks,scope='Original streaming LZX file hashes vs data-only expand and generated MSZIP history replay; no installer/application or native guest execution',decoder_reference_sha256=hashlib.sha256(expand.read_bytes()).hexdigest(),originals=reports,limits=['Self-contained single-folder LZX or MSZIP, 256 files, 1024 blocks, 32-MiB expanded data','Peak excludes caller-owned original MSI/CAB bytes and caller transaction state; it is not total process or OS RAM'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources})
+    report=dict(passed=True,checks=checks,scope='Original streaming LZX file hashes vs data-only expand and generated MSZIP history replay; no installer/application or native guest execution',decoder_reference_sha256=hashlib.sha256(expand.read_bytes()).hexdigest(),originals=reports,limits=['Self-contained single-folder LZX or MSZIP, 256 files, expanded size bounded by the declared block count and 32 KiB per block','Peak excludes caller-owned original MSI/CAB bytes and caller transaction state; it is not total process or OS RAM'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources})
     (out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS streaming original CAB checks',checks)
 
 if __name__=='__main__':main()

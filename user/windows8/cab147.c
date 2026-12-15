@@ -29,7 +29,7 @@ unsigned cab147_open_read(msi8_read_source read,void *source,unsigned size,cab14
  unsigned blocks=u16cab147(header+40),compression=u16cab147(header+42),window=(compression>>8)&31;
  unsigned lzx=(compression&15)==3&&!(compression&0xe0f0)&&window>=15&&window<=21;
  if(!count||count>256||file_at<sizeof(header)||file_at>=size||data_at<file_at||data_at>=size||
-    !blocks||blocks>1024||(compression!=1&&!lzx))return CAB147_FORMAT;
+    !blocks||(compression!=1&&!lzx))return CAB147_FORMAT;
  cab147_archive *a=alloc8(sizeof(*a)+count*(sizeof(cab147_file)+128u));
  if(!a)return CAB147_MEMORY;
  char *names=(char *)(a->files+count);
@@ -45,7 +45,7 @@ unsigned cab147_open_read(msi8_read_source read,void *source,unsigned size,cab14
   f->size=u32cab147(record);f->offset=u32cab147(record+4);
   f->date=(uint16_t)u16cab147(record+10);f->time=(uint16_t)u16cab147(record+12);
   f->attributes=(uint16_t)u16cab147(record+14);
-  if(u16cab147(record+8)||f->offset!=a->bytes||f->size>32u*1024u*1024u-a->bytes)goto done;
+  if(u16cab147(record+8)||f->offset!=a->bytes||f->size>blocks*32768u-a->bytes)goto done;
   a->bytes+=f->size;at+=sizeof(record);
   unsigned available=data_at-at;
   if(available>128)available=128;

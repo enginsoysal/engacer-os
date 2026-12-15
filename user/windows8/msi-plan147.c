@@ -48,7 +48,12 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
   if(!standard147(action.name)){
    unsigned index=0;
    while(index<custom.rows&&!equal8(action.name,msi8_text(&custom,index,0)))++index;
-   require147(index<custom.rows,"MSI requires an unknown standard/custom action.");
+   if(index==custom.rows){
+    char reason[160]="Unsupported MSI action: ";
+    append8(reason,action.name,sizeof(reason));
+    append8(reason,". No installation was started.",sizeof(reason));
+    fail8(reason);
+   }
    /* The native installer runs InstallExecuteSequence. UI-only rows do not run. */
    action.kind=(unsigned)msi8_integer(&custom,index,1);
    action.source=msi8_text(&custom,index,2);action.target=msi8_text(&custom,index,3);

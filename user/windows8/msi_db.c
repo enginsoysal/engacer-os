@@ -28,7 +28,9 @@ static compound_storage1412 *current_storage1412=&base_storage1412;
 #define mini_stream8 (current_storage1412->mini_stream)
 #define mini_size8 (current_storage1412->mini_size)
 #define root_entries8 (current_storage1412->root_entries)
-static char *strings8[8192];
+static char **strings8;
+static char *string_data8;
+static unsigned base_strings8,string_capacity8;
 static unsigned string_count8;
 static uint16_t u16db8(const void*p){const uint8_t*b=p;return b[0]|(uint16_t)b[1]<<8;}
 static uint32_t u32db8(const void*p){const uint8_t*b=p;return b[0]|(uint32_t)b[1]<<8|(uint32_t)b[2]<<16|(uint32_t)b[3]<<24;}
@@ -793,7 +795,14 @@ static unsigned intern_transform_text1412(msi8_transform_text1412 text,unsigned 
   for(unsigned i=1;i<string_count8;++i){
    if(strings8[i]&&equal8(strings8[i],decoded)){*id=i;free8(decoded);return 0;}
   }
-  if(string_count8<sizeof(strings8)/sizeof(*strings8)){
+  if(string_count8==string_capacity8&&string_capacity8<65536u){
+   unsigned capacity=string_capacity8>32768u?65536u:string_capacity8*2;
+   char **grown=alloc8(capacity*sizeof(*grown));
+   if(!grown){free8(decoded);return 8;}
+   memcpy(grown,strings8,string_count8*sizeof(*grown));
+   free8(strings8);strings8=grown;string_capacity8=capacity;
+  }
+  if(string_count8<string_capacity8){
    *id=string_count8;
    strings8[string_count8++]=decoded;
    return 0;
@@ -856,8 +865,13 @@ static void close_compound1412(void){
  current_storage1412->read=0;current_storage1412->source=0;current_storage1412->input_bytes=0;sectors8=sector_size8=0;
 }
 void msi8_database_close(void){
- for(unsigned i=1;i<string_count8;++i){if(strings8[i])free8(strings8[i]);strings8[i]=0;}
- strings8[0]=0;string_count8=0;
+ /* Patch strings are individual allocations after the original string pool. */
+ if(strings8){
+  for(unsigned i=base_strings8;i<string_count8;++i)free8(strings8[i]);
+  free8(strings8);
+ }
+ if(string_data8)free8(string_data8);
+ strings8=0;string_data8=0;string_count8=base_strings8=string_capacity8=0;
  if(columns_table8.data.data)free8(columns_table8.data.data);
  memset(&columns_table8,0,sizeof(columns_table8));
  close_compound1412();
@@ -963,9 +977,16 @@ void msi8_database_read(msi8_read_source read,void *source,unsigned bytes){
  open_compound1412(read,source,bytes);
  msi8_blob pool=msi8_stream("_StringPool",1),text=msi8_stream("_StringData",1);require8(pool.data&&text.data&&pool.size>=4&&!(pool.size%4),"MSI string pool is missing.");
  unsigned codepage=u32db8(pool.data);require8(codepage==1252||codepage==65001||codepage==0,"MSI code page is unsupported.");
- string_count8=pool.size/4;require8(string_count8<=8192,"MSI has too many strings.");strings8[0]="";unsigned offset=0;
- for(unsigned i=1;i<string_count8;++i){unsigned length=u16db8(pool.data+i*4);require8(length||!u16db8(pool.data+i*4+2),"MSI long string encoding is unsupported.");require8(offset<=text.size&&length<=text.size-offset,"MSI string data is truncated.");char*out=alloc8(length*3+1);require8(out!=0,"Not enough memory for MSI strings.");unsigned used=0;
-  for(unsigned j=0;j<length;++j){unsigned c=text.data[offset+j];require8(c!=0,"MSI string contains an embedded terminator.");if(codepage!=65001&&c>=128){require8(c>=160,"MSI CP1252 control-range characters are unsupported.");out[used++]=(char)(0xc0|(c>>6));out[used++]=(char)(0x80|(c&63));}else out[used++]=(char)c;}out[used]=0;strings8[i]=out;offset+=length;
+ require8(pool.size/4<=65536u,"MSI requires wider string references.");
+ string_count8=base_strings8=string_capacity8=pool.size/4;
+ strings8=alloc8(string_count8*sizeof(*strings8));
+ /* Each CP1252 input byte admitted below expands to at most two UTF-8 bytes. */
+ string_data8=alloc8((size_t)text.size*2+string_count8);
+ require8(strings8&&string_data8,"Not enough memory for the MSI string pool.");
+ strings8[0]="";unsigned offset=0;
+ char *cursor=string_data8;
+ for(unsigned i=1;i<string_count8;++i){unsigned length=u16db8(pool.data+i*4);require8(length||!u16db8(pool.data+i*4+2),"MSI long string encoding is unsupported.");require8(offset<=text.size&&length<=text.size-offset,"MSI string data is truncated.");char*out=cursor;unsigned used=0;
+  for(unsigned j=0;j<length;++j){unsigned c=text.data[offset+j];require8(c!=0,"MSI string contains an embedded terminator.");if(codepage!=65001&&c>=128){require8(c>=160,"MSI CP1252 control-range characters are unsupported.");out[used++]=(char)(0xc0|(c>>6));out[used++]=(char)(0x80|(c&63));}else out[used++]=(char)c;}out[used]=0;strings8[i]=out;cursor+=used+1;offset+=length;
  }require8(offset==text.size,"MSI string data contains trailing bytes.");free8(pool.data);free8(text.data);
  columns_table8=(msi8_table){.columns=4,.column={{"Table",0x800},{"Number",2},{"Name",0x800},{"Type",2}},.data=msi8_stream("_Columns",1)};
  require8(columns_table8.data.data&&!(columns_table8.data.size%8)&&columns_table8.data.size/8<=4096,"MSI column catalog is invalid.");columns_table8.rows=columns_table8.data.size/8;

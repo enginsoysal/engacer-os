@@ -231,7 +231,10 @@ static int64_t stream_call147(uint64_t operation,uint64_t address,uint64_t bytes
   if(stream_owner147)return -170;if(bytes>WIN_MSI_FILE_MAX147)return -1816;char path[256];if(string8(address,path,sizeof(path))||!path8(path,1))return -5;
   unsigned root=length8(input8.product_root);if(memcmp(path,input8.product_root,root)||path[root]!='/')return -5;
   const char*relative=path+root+1;unsigned prefix=sizeof(".EngacerMSI/stage/")-1;
-  if(bytes>32u*1024u*1024u&&(repairing||!equal8(relative,".EngacerMSI/source.msi")))return -1816;
+  if(bytes>32u*1024u*1024u){
+   unsigned payload=!repairing&&bytes<=INT32_MAX&&length8(relative)>prefix&&!memcmp(relative,".EngacerMSI/stage/",prefix);
+   if(!payload&&(repairing||!equal8(relative,".EngacerMSI/source.msi")))return -1816;
+  }
   if(repairing){char stage[256];maintenance_stage1410(stage);if(!prefix8(path,stage)||equal8(path,stage))return -5;}
   else if((length8(relative)<=prefix||memcmp(relative,".EngacerMSI/stage/",prefix))&&!equal8(relative,".EngacerMSI/source.msi")&&!equal8(relative,WIN_TX_MSIX_CACHE1412))return -5;
   if(find8(path)||file_object_slot143(path)<FILE_OBJECTS143)return -80;
