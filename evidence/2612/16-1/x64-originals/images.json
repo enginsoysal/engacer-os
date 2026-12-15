@@ -1,0 +1,82 @@
+[
+  {
+    "name": "otelcol_0.167.0_windows_x64.msi",
+    "sha256": "47ab5f495f4f0523673282cc1263a1b9d7ed877a941ef78a7220c78d6da1cded",
+    "bytes": 47947776,
+    "platform": "x64;1033",
+    "file_rows": 2,
+    "expanded_bytes": 180291593,
+    "cabinets": [
+      {
+        "file": "otelcol_0.167.0_windows_x642.cab",
+        "sha256": "d2ad440f2d83bdebdd7a9f45ebf128ce54d2425698834e18f4c9dfe1d534d8b9"
+      }
+    ],
+    "pe_images": [
+      {
+        "name": "otelcol.exe",
+        "machine": "0x8664",
+        "bytes": 180290048,
+        "sha256": "baa96b250f835dccca8a156298efc1d74f715ba385ecaffeb02491def196f552"
+      }
+    ]
+  },
+  {
+    "name": "cmake-4.5.1-windows-x86_64.msi",
+    "sha256": "0041a25845bc8c399b42d20f836616cb0b7020a8605348c089563bbc0c023356",
+    "bytes": 40579072,
+    "platform": "x64;1033",
+    "file_rows": 9115,
+    "expanded_bytes": 149795868,
+    "cabinets": [
+      {
+        "file": "cmake-4.5.1-windows-x86_644.cab",
+        "sha256": "d4d05141aab9a99ab5c1fc63e2a10364c6e117d41fe808eb6c50b9ecd797c262"
+      }
+    ],
+    "pe_images": [
+      {
+        "name": "stream-5",
+        "machine": "0x8664",
+        "bytes": 120320,
+        "sha256": "cb790a2b443d61da93aeaaa39287feccbc37a06358ffd81dc2884d839bc5807b"
+      },
+      {
+        "name": "stream-12",
+        "machine": "0x8664",
+        "bytes": 179984,
+        "sha256": "51549b28e249e2864f993f3adc02b3f0a1a3fb1be29bdbf48499635003e0f0c1"
+      },
+      {
+        "name": "cmake.exe",
+        "machine": "0x8664",
+        "bytes": 14344776,
+        "sha256": "0c723a8c556113b61cc6b764cfce999783c6a9e4e6f2fd91e45576c58429d392"
+      },
+      {
+        "name": "cmake-gui.exe",
+        "machine": "0x8664",
+        "bytes": 34675792,
+        "sha256": "9ced7d069fa678553b5cc5e03090112b640b07bcb17d443897e7ae2a6acb3e6f"
+      },
+      {
+        "name": "cmcldeps.exe",
+        "machine": "0x8664",
+        "bytes": 1918024,
+        "sha256": "7bb858982adb9aa4f488ae28ea042b60ecfa4125a493ef72a96d3002ef8d41ee"
+      },
+      {
+        "name": "cpack.exe",
+        "machine": "0x8664",
+        "bytes": 14353480,
+        "sha256": "b20624499533c6b81426d628b976de8129fd1c3ca9f68d09f98d4fdd402da876"
+      },
+      {
+        "name": "ctest.exe",
+        "machine": "0x8664",
+        "bytes": 15082064,
+        "sha256": "11fa11f2c7331c323a5189e35acfa52139b9ee096cd8706d01c538ebfe6d7cd9"
+      }
+    ]
+  }
+]
