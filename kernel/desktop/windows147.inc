@@ -225,7 +225,7 @@ static unsigned windows_appx_extension1412(const char*extension){
 static unsigned windows_choose_source147(application*a,const char*path){
  char owner[256];root_path(owner,"");unsigned n=length(owner);const v6_entry*e=entry(path);
  const char*extension=ui12_file_extension(file_basename11(path));unsigned is_msi=!ui12_file_natural(extension,"msi"),is_exe=!ui12_file_natural(extension,"exe");
- if(!n||memcmp(path,owner,n)||!e||e->kind!=1||!e->size||(!is_msi&&!is_exe&&!windows_appx_extension1412(extension))||e->size>(is_exe?64u*1024u*1024u:WIN_MSI_SOURCE_MAX1412))return 0;
+ if(!n||memcmp(path,owner,n)||!e||e->kind!=1||!e->size||(!is_msi&&!is_exe&&!windows_appx_extension1412(extension))||e->size>(is_msi?WIN_MSI_FILE_MAX147:is_exe?64u*1024u*1024u:WIN_MSI_SOURCE_MAX1412))return 0;
  if(a->maintenance_target1412.command==W8_INSTALL&&a->maintenance_target1412.setup_id[0]){
   if(!is_exe)return 0;
   a->calc_error=0;

@@ -6,7 +6,7 @@
 #define FREE8 0xffffffffu
 #define FAT8 0xfffffffdu
 #define DIFAT8 0xfffffffcu
-#define FAT_ENTRIES8 (WIN_MSI_SOURCE_MAX1412/512u)
+
 typedef struct {
  msi8_read_source read;
  void *source;
@@ -122,7 +122,7 @@ unsigned msi8_open_stream(const char *name,msi8_stream_reader *reader){
  const uint8_t *entry=storage_entry8(root_entries8,name,2,0);
  if(!entry||u32db8(entry+124))return 0;
  unsigned bytes=u32db8(entry+120);
- if(!bytes||bytes>WIN_MSI_SOURCE_MAX1412)return 0;
+ if(!bytes||bytes>current_storage1412->input_bytes)return 0;
  unsigned mini=bytes<4096,unit=mini?64:sector_size8,limit=mini?mini_count8:sectors8;
  unsigned count=(bytes-1)/unit+1,sector=u32db8(entry+116);
  if(count>limit)return 0;
@@ -855,10 +855,12 @@ void msi8_database_close(void){
 static void read_fat8(const uint8_t *header){
  unsigned entries=sector_size8/4,fat_sectors=u32db8(header+44);
  unsigned difat_count=u32db8(header+72),next=u32db8(header+68);
- const unsigned ids_max=FAT_ENTRIES8/128u;
- uint32_t ids[FAT_ENTRIES8/128u], difat[2];
+ const unsigned ids_max=(sectors8+entries-1)/entries;
  require8(fat_sectors&&fat_sectors<=ids_max&&fat_sectors*entries>=sectors8&&
-          difat_count<=sizeof(difat)/sizeof(*difat),"MSI FAT exceeds its supported bounds.");
+          difat_count<=(ids_max+entries-2)/(entries-1),"MSI FAT exceeds its supported bounds.");
+ uint32_t *ids=alloc8((size_t)(fat_sectors+difat_count)*sizeof(*ids));
+ require8(ids!=0,"Not enough memory for the MSI sector index.");
+ uint32_t *difat=ids+fat_sectors;
  unsigned found=0;
  for(unsigned i=0;i<109;++i){
   uint32_t id=u32db8(header+76+i*4);
@@ -882,8 +884,13 @@ static void read_fat8(const uint8_t *header){
  fat8=alloc8((size_t)sectors8*sizeof(*fat8));
  require8(fat8!=0,"Not enough memory for the MSI FAT.");
  unsigned count=0;
+ uint8_t *seen=alloc8((sectors8+7)/8);
+ require8(seen!=0,"Not enough memory to validate MSI sectors.");
+ memset(seen,0,(sectors8+7)/8);
  for(unsigned i=0;i<found;++i){
-  for(unsigned j=0;j<i;++j)require8(ids[j]!=ids[i],"MSI FAT sector is repeated.");
+  unsigned id=ids[i],bit=1u<<(id&7);
+  require8(!(seen[id/8]&bit),"MSI FAT sector is repeated.");
+  seen[id/8]|=bit;
   const uint8_t *sector=sector8(ids[i]);
   for(unsigned j=0;j<entries&&count<sectors8;++j)fat8[count++]=u32db8(sector+j*4);
  }
@@ -892,11 +899,12 @@ static void read_fat8(const uint8_t *header){
   for(unsigned j=0;j<i;++j)require8(difat[i]!=difat[j],"MSI extended FAT sector is repeated.");
   require8(fat8[difat[i]]==DIFAT8,"MSI extended FAT sector ownership is invalid.");
  }
+ free8(seen);free8(ids);
 }
 static void open_compound1412(msi8_read_source read,void *source,unsigned bytes){
  static const uint8_t magic[]={0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1};
  uint8_t header[512];
- require8(read&&bytes>=sizeof(header)&&bytes<=WIN_MSI_SOURCE_MAX1412,"This is not a supported MSI compound file.");
+ require8(read&&bytes>=sizeof(header),"This is not a supported MSI compound file.");
  current_storage1412->read=read;
  current_storage1412->source=source;
  current_storage1412->input_bytes=bytes;
@@ -905,7 +913,7 @@ static void open_compound1412(msi8_read_source read,void *source,unsigned bytes)
  unsigned version=u16db8(header+26),shift=u16db8(header+30);
  require8(((version==3&&shift==9)||(version==4&&shift==12))&&u16db8(header+28)==0xfffe&&u16db8(header+32)==6&&u32db8(header+56)==4096,"MSI compound-file geometry is unsupported.");
  sector_size8=1u<<shift;require8(bytes>=sector_size8&&!(bytes%sector_size8),"MSI compound-file sector length is invalid.");
- sectors8=bytes/sector_size8-1;require8(sectors8<=FAT_ENTRIES8,"MSI FAT exceeds its sector bound.");
+ sectors8=bytes/sector_size8-1;
  read_fat8(header);
  unsigned at=u32db8(header+48),dir_sectors=0;
  for(;at!=END8;at=fat8[at]){require8(at<sectors8&&++dir_sectors<=1024,"MSI directory chain is invalid.");}

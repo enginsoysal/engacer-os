@@ -174,7 +174,7 @@ static void picker_accept12(unsigned decision){
    copy(a->path,path,sizeof(a->path));
    picker_close12(a,"Checking the patch for this application.",0);invalidate(w->bounds);return;
   }
-  if(!windows_choose_source147(a,path)){picker_error12("Choose MSI, MSIX or AppX up to 16 MiB, or EXE up to 64 MiB. Copy USB files to Downloads first.");return;}
+  if(!windows_choose_source147(a,path)){picker_error12("Choose a local MSI under 4 GiB, MSIX or AppX up to 16 MiB, or EXE up to 64 MiB.");return;}
   picker_close12(a,"Installer selected. Choose Review installer before installing.",1);invalidate(w->bounds);return;
 #else
   picker_error12("This installer picker requires the M14 compatibility runtime.");return;

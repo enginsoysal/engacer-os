@@ -1,6 +1,8 @@
 #ifndef ENGINE_WINPRODUCT147_H
 #define ENGINE_WINPRODUCT147_H
 /* A Windows product grant names exactly one canonical GUID directory. */
+/* File-backed MSI uses 32-bit package offsets. Buffered formats retain their own bound. */
+#define WIN_MSI_FILE_MAX147 0xffffffffu
 #define WIN_MSI_SOURCE_MAX1412 (16u*1024u*1024u)
 #define WIN_PRODUCT_BASE147 "/Applications/Windows/"
 static inline int win_product_guid147(const char*s,unsigned canonical){

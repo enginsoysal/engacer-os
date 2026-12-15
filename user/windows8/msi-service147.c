@@ -1168,7 +1168,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  unsigned bytes;
  if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL){
   w8_file_info info;
-  if(stat8(source_path,&info)||info.kind!=1||!info.size||info.size>WIN_MSI_SOURCE_MAX1412||
+  if(stat8(source_path,&info)||info.kind!=1||!info.size||info.size>WIN_MSI_FILE_MAX147||
      (source_handle=open8(source_path,0))<0)
    fail8("The original installer is missing or exceeds its input bound.");
   bytes=(unsigned)info.size;
