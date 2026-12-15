@@ -326,7 +326,7 @@ static int64_t terminate_process142(uint64_t handle,unsigned code){
  unsigned caller=active_space142,target=o->slot;active_space142=target;info8.status=code;info8.state=code?3:2;copy8(info8.message,"The Windows process was terminated without application cleanup.",sizeof(info8.message));end_space142(target,code);active_space142=caller;return 0;
 }
 static unsigned child_image142(const char*source){
- const v6_entry*e=find8(source);if(!e||e->kind!=1)return 2;if(e->size<256||e->size>32*1024*1024)return 193;
+ const v6_entry*e=find8(source);if(!e||e->kind!=1)return 2;if(e->size<256||e->size>W8_PE_IMAGE_MAX)return 193;
  uint8_t dos[64],pe[24],optional[72];if(exact8(source,0,dos,64)||memcmp(dos,"MZ",2))return 193;uint32_t at;memcpy(&at,dos+60,4);
  if(at>e->size-96||exact8(source,at,pe,24)||memcmp(pe,"PE\0\0",4))return 193;uint16_t machine,flags,magic,subsystem,bytes;memcpy(&machine,pe+4,2);memcpy(&bytes,pe+20,2);memcpy(&flags,pe+22,2);
  if((flags&0x2000)||bytes<sizeof(optional)||bytes>e->size-at-sizeof(pe)||exact8(source,(uint64_t)at+sizeof(pe),optional,sizeof(optional)))return 193;

@@ -1,6 +1,6 @@
 #include <engine/process.h>
 #include <engine/boot/validate_v0.h>
-#define WORDS 4096u /* Manage at most 1 GiB: two 32 KiB bitmaps, no per-page heap objects. */
+#define WORDS ENGINE_PHYSICAL_PAGE_WORDS /* Manage at most 1 GiB: two 32 KiB bitmaps, no per-page heap objects. */
 static uint64_t free_bits[WORDS],managed[WORDS];
 static unsigned cursor;
 #ifdef ENGINE_M3

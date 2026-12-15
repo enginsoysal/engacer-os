@@ -2178,8 +2178,8 @@ static void *driver_import1413(const char *dll,const char *name,unsigned ordinal
 }
 #endif
 #define MODULES141 32u
-#define IMAGE141_LIMIT (32u*1024*1024)
-#define ARENA141 UINT64_C(0x110000000)
+#define IMAGE141_LIMIT W8_PE_IMAGE_MAX
+#define ARENA141 W8_PE_ARENA_BASE
 static module141 modules141[MODULES141];
 static lock142 loader_lock142;
 #ifdef ENGINE_M14

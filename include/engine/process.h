@@ -2,6 +2,7 @@
 #define ENGINE_PROCESS_H
 #include <engine/base.h>
 #include <engine/boot/boot_v0.h>
+#define ENGINE_PHYSICAL_PAGE_WORDS 4096u
 #define USER_BASE UINT64_C(0x100000000)
 #define USER_DATA (USER_BASE+0x8000)
 #define USER_STACK (USER_BASE+0x10000)

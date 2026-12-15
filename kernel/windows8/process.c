@@ -29,7 +29,7 @@ extern void *memmove(void*,const void*,size_t);
 #define PAGE_LOCKED1411 (UINT64_C(1)<<52)
 #define PAGE_UNCOMMITTED1411 (UINT64_C(1)<<53)
 #define VIRTUAL141_PAGES (32768u+W8_LARGE_VM_MAX1411/4096u)
-#define OWN8 10000u
+#define OWN8 (ENGINE_PHYSICAL_PAGE_WORDS*64u)
 #define WRITE8_PAGES 2048u
 #define TRAP8 (KERNEL_STACK+0x80000)
 typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy,inherit,shared,mode;} file8;
@@ -76,7 +76,7 @@ typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code
 enum {DEPENDENCY_UNCHECKED1412, DEPENDENCY_ABSENT1412, DEPENDENCY_MATCHED1412};
 #endif
 typedef struct {
- uint64_t owned[OWN8],cr3,pd,entry,virtual_pages,lazy_faults;
+ uint64_t owned[ENGINE_PHYSICAL_PAGE_WORDS],cr3,pd,entry,virtual_pages,lazy_faults;
  unsigned resident_pages,peak_resident_pages,commit_pages,peak_commit_pages;
  unsigned count,cancel,created_root,current,cursor,object;
 #ifdef ENGINE_M14
@@ -359,7 +359,15 @@ static void copy8(char*out,const char*in,unsigned cap){unsigned n=0;while(n+1<ca
 static int prefix8(const char*p,const char*root){unsigned n=length8(root);return n&&(!memcmp(p,root,n))&&(p[n]=='/'||!p[n]);}
 static void group_peak142(void){uint64_t total=sync_resident142+file_resident143+registry_resident143+ui_resident144+clipboard_resident144+mapping_resident146+pipe_resident147+exe_resident148;for(unsigned i=0;i<SPACES142;++i){total+=metadata_pages142[i];if(spaces142[i])total+=spaces142[i]->count;}if(total>root_info142->peak_pages)root_info142->peak_pages=total;}
 static void peak8(void){if((uint64_t)count8+metadata_pages142[active_space142]>info8.peak_pages)info8.peak_pages=(uint64_t)count8+metadata_pages142[active_space142];group_peak142();}
-static uint64_t allocate8(void){if(count8==OWN8)return 0;uint64_t p=page_alloc();if(p)owned8[count8++]=p;peak8();return p;}
+/* Indexed by physical frame. Each private space tracks its own allocations
+ * in the same geometry as the kernel page allocator. */
+static uint64_t allocate8(void){
+ uint64_t p=page_alloc();
+ if(!p)return 0;
+ unsigned frame=(unsigned)(p>>12);
+ owned8[frame/64]|=UINT64_C(1)<<(frame%64);
+ ++count8;peak8();return p;
+}
 static unsigned user_range8(uint64_t address,uint64_t bytes){
 #ifdef ENGINE_M14
  return w8_user_range1410(spaces142[active_space142]->compat_x86,address,bytes);
@@ -434,9 +442,14 @@ static unsigned mdl_view_range1413(uint64_t address,uint64_t bytes){
         bytes>MDL_VIEW_BASE1413-(address<MDL_VIEW_BASE1413?address:MDL_VIEW_BASE1413);
 }
 #endif
+static uint64_t mapping_limit141(uint64_t start,uint64_t bytes){
+ if(start>=W8_PE_ARENA_BASE&&start<W8_HEAP&&bytes<=W8_HEAP-start)
+  return W8_PE_ARENA_BYTES;
+ return 32u*1024u*1024u;
+}
 static unsigned reserve141(uint64_t va,uint64_t bytes,unsigned permissions,unsigned lazy){
  if(!bytes||(va&4095)||(bytes&4095)||!user_range8(va,bytes)||
-    bytes>(lazy==2?W8_LARGE_VM_MAX1411:32u*1024u*1024u)||
+    bytes>(lazy==2?W8_LARGE_VM_MAX1411:mapping_limit141(va,bytes))||
     (permissions!=1&&permissions!=3&&permissions!=5&&permissions!=7))return 1;
 #ifdef ENGINE_M14
  if(mdl_view_range1413(va,bytes))return 1;
@@ -613,7 +626,18 @@ static void release8(void){if(!spaces142[active_space142])return;
  if(maintenance_authority1410())(void)maintain_call1410(1);
  mapping_release146();pipe_release147();
 #endif
- while(count8)page_free(owned8[--count8]);free_space142(active_space142);}
+ for(unsigned i=0;i<ENGINE_PHYSICAL_PAGE_WORDS&&count8;++i){
+  uint64_t bits=owned8[i];
+  while(bits){
+   unsigned bit=(unsigned)__builtin_ctzll(bits);
+   bits&=bits-1;
+   page_free(((uint64_t)i*64+bit)*4096);
+   --count8;
+  }
+  owned8[i]=0;
+ }
+ free_space142(active_space142);
+}
 
 static void reap_threads142(void){
  for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if(t->state!=T142_EXITED)continue;ui_thread_release144(active_space142,i);
@@ -1509,7 +1533,14 @@ static void free_owned8(uint64_t page){
 #ifdef ENGINE_M14
  whp1413_release_page(page);
 #endif
- for(unsigned i=0;i<count8;++i)if(owned8[i]==page){owned8[i]=owned8[--count8];page_free(page);return;}}
+ if((page&4095)||(page>>12)>=OWN8)return;
+ unsigned frame=(unsigned)(page>>12);
+ uint64_t mask=UINT64_C(1)<<(frame%64);
+ if(owned8[frame/64]&mask){
+  owned8[frame/64]&=~mask;
+  --count8;page_free(page);
+ }
+}
 #include "exception142.inc"
 #ifdef ENGINE_M14
 #include "thread-context1411.inc"
@@ -2246,7 +2277,7 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_UNMAP:case W8_SYS_PROTECT:{
   if(!b||(a&4095)||(b&4095)||!user_range8(a,b)||
-     b>((f->rax==W8_SYS_UNMAP&&a>=W8_LARGE_VM_BASE1411)?W8_LARGE_VM_MAX1411:32u*1024u*1024u))return -1;
+     b>((f->rax==W8_SYS_UNMAP&&a>=W8_LARGE_VM_BASE1411)?W8_LARGE_VM_MAX1411:mapping_limit141(a,b)))return -1;
   if(f->rax==W8_SYS_PROTECT&&c!=1&&c!=3&&c!=5)return -1;
 #ifdef ENGINE_M14
   if(mdl_range_pinned1413(a,b)||mdl_view_range1413(a,b))return -5;
