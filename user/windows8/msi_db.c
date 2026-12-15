@@ -38,9 +38,12 @@ static unsigned memory_read8(void *source,uint64_t offset,void *out,unsigned byt
  return 1;
 }
 static void source_read8(uint64_t offset,void *out,unsigned bytes){
+ require8(msi8_read_package(offset,out,bytes),"MSI package bytes could not be read.");
+}
+unsigned msi8_read_package(uint64_t offset,void *output,unsigned bytes){
  compound_storage1412 *storage=current_storage1412;
- require8(offset<=storage->input_bytes&&bytes<=storage->input_bytes-offset&&
-          storage->read(storage->source,offset,out,bytes),"MSI package bytes could not be read.");
+ return storage->read&&offset<=storage->input_bytes&&bytes<=storage->input_bytes-offset&&
+        storage->read(storage->source,offset,output,bytes);
 }
 static const uint8_t *sector8(unsigned sector){
  require8(sector<sectors8,"MSI sector is outside the package.");
@@ -113,6 +116,50 @@ static msi8_blob storage_stream8(const uint8_t *index,const char *name,unsigned 
 }
 msi8_blob msi8_stream(const char *name,unsigned table){
  return storage_stream8(root_entries8,name,table);
+}
+unsigned msi8_open_stream(const char *name,msi8_stream_reader *reader){
+ memset(reader,0,sizeof(*reader));
+ const uint8_t *entry=storage_entry8(root_entries8,name,2,0);
+ if(!entry||u32db8(entry+124))return 0;
+ unsigned bytes=u32db8(entry+120);
+ if(!bytes||bytes>WIN_MSI_SOURCE_MAX1412)return 0;
+ unsigned mini=bytes<4096,unit=mini?64:sector_size8,limit=mini?mini_count8:sectors8;
+ unsigned count=(bytes-1)/unit+1,sector=u32db8(entry+116);
+ if(count>limit)return 0;
+ unsigned *index=alloc8((size_t)count*sizeof(*index));
+ if(!index)return 0;
+ for(unsigned i=0;i<count;++i){
+  if(sector>=limit||(mini&&(uint64_t)sector*64+64>mini_size8)){
+   free8(index);return 0;
+  }
+  index[i]=sector;
+  sector=mini?mini_fat8[sector]:fat8[sector];
+ }
+ if(sector!=END8){free8(index);return 0;}
+ *reader=(msi8_stream_reader){index,count,unit,bytes,mini};
+ return 1;
+}
+
+unsigned msi8_read_stream(void *context,uint64_t offset,void *output,unsigned bytes){
+ const msi8_stream_reader *reader=context;
+ if(offset>reader->bytes||bytes>reader->bytes-offset)return 0;
+ uint8_t *out=output;
+ while(bytes){
+  unsigned entry=(unsigned)offset/reader->sector_bytes;
+  unsigned within=(unsigned)offset%reader->sector_bytes;
+  unsigned count=reader->sector_bytes-within;
+  if(count>bytes)count=bytes;
+  unsigned sector=reader->sectors[entry];
+  if(reader->mini)memcpy(out,mini_stream8+sector*64+within,count);
+  else if(!msi8_read_package((uint64_t)(sector+1)*reader->sector_bytes+within,out,count))return 0;
+  offset+=count;out+=count;bytes-=count;
+ }
+ return 1;
+}
+
+void msi8_close_stream(msi8_stream_reader *reader){
+ free8(reader->sectors);
+ memset(reader,0,sizeof(*reader));
 }
 #ifdef ENGINE_MSI_PATCH1412
 msi8_blob msi8_substorage_stream1412(const char *storage,const char *name,unsigned table){

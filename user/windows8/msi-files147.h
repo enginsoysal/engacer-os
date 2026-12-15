@@ -10,7 +10,7 @@ unsigned msif_repair_appx1412(const appx_install_plan1412*,const msij147*,const 
 unsigned msif_update_appx1412(const appx_install_plan1412*,const msij147*,msij147*,const void*,
                               unsigned,void*,size_t,const uint8_t[32]);
 unsigned msif_promote_appx1412(const msij147*);
-unsigned msif_stage147(msia_plan147*,msij147*,const void*,unsigned);
+unsigned msif_stage147(msia_plan147*,msij147*);
 unsigned msif_check_patch_base1412(const msia_plan147*,const msij147*,const char*,char[256]);
 unsigned msif_stage_patch1412(const cab147_archive*,const win_tx_file147*,uint8_t *const[256],const void*,
                               unsigned,const msij147*,msij147*);

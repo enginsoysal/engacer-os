@@ -10,8 +10,17 @@ unsigned msi8_read_patch1412(const void*,unsigned,msi8_patch_read1412,void*);
 typedef unsigned (*msi8_read_source)(void *source,uint64_t offset,void *out,unsigned bytes);
 void msi8_database_read(msi8_read_source,void *,unsigned);
 void msi8_database(const void*,unsigned);
+unsigned msi8_read_package(uint64_t offset,void *output,unsigned bytes);
 /* Close caller-owned table blobs first; this invalidates borrowed strings. */
 void msi8_database_close(void);
+typedef struct {
+ unsigned *sectors;
+ unsigned count,sector_bytes,bytes;
+ unsigned mini;
+} msi8_stream_reader;
+unsigned msi8_open_stream(const char *name,msi8_stream_reader *);
+unsigned msi8_read_stream(void *,uint64_t offset,void *,unsigned bytes);
+void msi8_close_stream(msi8_stream_reader *);
 msi8_blob msi8_stream(const char*,unsigned);
 msi8_blob msi8_base_stream1412(const char*);
 msi8_blob msi8_substorage_stream1412(const char*,const char*,unsigned);

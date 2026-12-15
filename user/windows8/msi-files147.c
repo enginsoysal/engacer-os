@@ -257,8 +257,25 @@ static unsigned check_required_image1412(const stage147 *stage,unsigned index){
  free8(image.image);
  return status;
 }
-unsigned msif_stage147(msia_plan147*p,msij147*j,const void*source,unsigned bytes){
- if(!p||!p->costed||!j||!source||bytes!=p->source_bytes||!p->selected_files||job8->command!=W8_INSTALL||!equal8(p->product_root,job8->product_root)||memcmp(p->source_sha256,job8->source_sha147,32))return 87;
+static unsigned stage_source147(const char *path,unsigned bytes,const uint8_t expected[32]){
+ unsigned status=stream_status147(1,path,bytes);
+ engine_sha256_context hash;
+ uint8_t buffer[4096],digest[32];
+ engine_sha256_init(&hash);
+ for(unsigned at=0;!status&&at<bytes;){
+  unsigned count=bytes-at;
+  if(count>sizeof(buffer))count=sizeof(buffer);
+  if(!msi8_read_package(at,buffer,count)||!engine_sha256_update(&hash,buffer,count))return 13;
+  status=stream_status147(2,buffer,count);
+  at+=count;
+ }
+ if(status)return status;
+ if(!engine_sha256_final(&hash,digest)||memcmp(digest,expected,32))return 13;
+ return stream_finish147();
+}
+unsigned msif_stage147(msia_plan147*p,msij147*j){
+ if(!p||!p->costed||!j||!p->source_bytes||!p->selected_files||job8->command!=W8_INSTALL||!equal8(p->product_root,job8->product_root)||memcmp(p->source_sha256,job8->source_sha147,32))return 87;
+ unsigned bytes=p->source_bytes;
  w8_file_info existing;if(!stat8(p->product_root,&existing))return 183;
  uint64_t free_entries=sys8(W8_SYS_INFO,5,0,0,0,0);if(free_entries<p->selected_files+p->directory_count+8)return 1816;
  if(sys8(W8_SYS_INFO,3,0,0,0,0)<(uint64_t)bytes+p->selected_bytes+2u*WIN_TX_LIMIT147+1024u*1024u)return 112;
@@ -273,18 +290,22 @@ unsigned msif_stage147(msia_plan147*p,msij147*j,const void*source,unsigned bytes
    if(status)return status;
   }
  }
- msi8_blob blob=msi8_stream(p->cabinet,0);cab147_archive*archive=0;unsigned status=cab147_open(blob,&archive);if(status){if(blob.data)free8(blob.data);return 13;}
- stage147*s=calloc8(1,sizeof(*s));if(!s){cab147_close(archive);free8(blob.data);return 8;}s->plan=p;s->journal=j;s->archive=archive;
+ msi8_stream_reader cabinet;
+ if(!msi8_open_stream(p->cabinet,&cabinet))return 13;
+ cab147_archive *archive=0;
+ unsigned status=cab147_open_read(msi8_read_stream,&cabinet,cabinet.bytes,&archive);
+ if(status){msi8_close_stream(&cabinet);return status==CAB147_MEMORY?8:13;}
+ stage147*s=calloc8(1,sizeof(*s));if(!s){cab147_close(archive);msi8_close_stream(&cabinet);return 8;}s->plan=p;s->journal=j;s->archive=archive;
  status=stage_map147(s);
  if(!status&&p->required_file1412)status=check_required_image1412(s,p->required_file1412-1);
  if(!status)status=create_install_root1412(p->product_root);
  char path[256];if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI");if(!status&&mkdir8(path))status=1117;
  if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI/stage");if(!status&&mkdir8(path))status=1117;
- if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI/source.msi");if(!status)status=stream_status147(1,path,bytes);if(!status)status=stream_write147(source,bytes);if(!status)status=stream_finish147();
+ if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI/source.msi");if(!status)status=stage_source147(path,bytes,p->source_sha256);
  if(!status)status=msij_file147(j,WIN_TX_FILE147,".EngacerMSI/source.msi",bytes,p->source_sha256,WIN_TX_CACHE147);
  if(!status){unsigned walk=cab147_walk(archive,stage_sink147,s);status=s->status?s->status:walk?13:finish_file147(s);}
  if(!status&&s->completed!=p->selected_files)status=13;
- if(status)(void)stream_status147(6,0,0);free8(s);cab147_close(archive);free8(blob.data);return status;
+ if(status)(void)stream_status147(6,0,0);free8(s);cab147_close(archive);msi8_close_stream(&cabinet);return status;
 }
 static const win_tx_file147 *repair_record1410(const msij147 *journal,const char *relative){
  for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){
