@@ -53,7 +53,7 @@ typedef struct {
  uint64_t deadline,address,teb,low,top,committed_stack_low;
  unsigned state,generation,code,closed,exiting,exception_depth;
  int priority;
- unsigned wake_boost;
+ unsigned wake_boost,suspend_extra;
  uint64_t created_time,exit_time,scheduled_ticks,scheduled_cycles;
  uint64_t apcs[THREAD_APCS1411][2];
  unsigned apc_head,apc_count,alertable;
@@ -2638,7 +2638,22 @@ static int64_t dispatch8(trap_frame*f){
   else threads142[slot].closed=1;
   return 0;
  }
- case W8_SYS_THREAD_RESUME:{if((a&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG)return resume_process_thread142(a);int slot=thread_slot142(a);if(slot<0||threads142[slot].state==T142_EXITED)return -1;unsigned suspended=threads142[slot].state==T142_SUSPENDED;if(suspended)threads142[slot].state=T142_READY;return suspended;}
+ case W8_SYS_THREAD_RESUME:{
+  if(c||d||e||b>1)return -87;
+  if((a&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG)return b?-50:resume_process_thread142(a);
+  int slot=thread_slot142(a);
+  if(slot<0||threads142[slot].state==T142_EXITED)return -6;
+  thread142 *t=threads142+slot;
+  unsigned prior=t->state==T142_SUSPENDED?1+t->suspend_extra:0;
+  if(b){
+   if((unsigned)slot==current142||(!prior&&t->state!=T142_READY))return -50;
+   if(prior>=127)return -87;
+   t->suspend_extra=prior;
+   t->state=T142_SUSPENDED;
+  }else if(prior>1)--t->suspend_extra;
+  else if(prior)t->state=T142_READY;
+  return prior;
+ }
  case W8_SYS_THREAD_STATUS:{if((a&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG)return process_status142(a,b,2);int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);if(slot<0)return -1;thread142*t=threads142+slot;if(b&&user8(b,&t->code,4,1))return -1;return t->state==T142_EXITED?0:259;}
  case W8_SYS_THREAD_BEGIN_EXIT:{
   thread142*t=threads142+current142;if(t->exiting)return 0;unsigned live=0;

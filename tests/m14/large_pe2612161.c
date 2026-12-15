@@ -28,7 +28,16 @@ API void *VirtualAlloc(void *,H,unsigned,unsigned);
 API int VirtualFree(void *,H,unsigned);
 API int DuplicateHandle(H,H,H,H *,unsigned,int,unsigned);
 API unsigned GetThreadId(H);
+API H CreateThread(void *,H,unsigned (*)(void *),void *,unsigned,unsigned *);
+API unsigned SuspendThread(H);
+API unsigned ResumeThread(H);
+static volatile unsigned ran;
+static unsigned worker(void *arg){(void)arg;ran=1;return 0;}
 void entry(void){
+ H worker_handle=CreateThread(0,0,worker,0,4,0);
+ if(!worker_handle||SuspendThread(worker_handle)!=1||ResumeThread(worker_handle)!=2)ExitProcess(56);
+ if(WaitForSingleObject(worker_handle,30)!=258||ran)ExitProcess(57);
+ if(ResumeThread(worker_handle)!=1||WaitForSingleObject(worker_handle,2000)||!ran||!CloseHandle(worker_handle))ExitProcess(58);
  H first=0,second=0,invalid=0;
  if(!DuplicateHandle(-1,-2,-1,&first,0,0,2)||!DuplicateHandle(-1,first,-1,&second,0,0,2))ExitProcess(53);
  unsigned tid=GetThreadId(first);
