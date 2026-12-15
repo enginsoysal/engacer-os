@@ -1,0 +1,32 @@
+[
+  {
+    "package": "firefox-x64.msi",
+    "sha256": "33c00ea437bf102883e9d0eb199e203cbe44641fc2624da92353e8dca60a2f68",
+    "pe_streams": [
+      {
+        "name": "Binary.WrappedExe",
+        "bytes": 97481160,
+        "sha256": "35dac3d73927de6b99a6723f2b2c00baea81ec53d98c0ab675cbc053083b65be",
+        "machine": "0x14c"
+      }
+    ]
+  },
+  {
+    "package": "vlc-3.0.23-win64.msi",
+    "sha256": "bc4b902a480b98a4a5479327a7f210f06369a59bf727649e320faba5b4ef1f5e",
+    "pe_streams": [
+      {
+        "name": "Binary.WixCA",
+        "bytes": 159232,
+        "sha256": "e8be4bebbec150dea0fffe4ad32dd4b7f2a2cee317efb3fe8f127e49e64794e7",
+        "machine": "0x14c"
+      },
+      {
+        "name": "Binary.WixUIWixca",
+        "bytes": 68608,
+        "sha256": "3b727a1a70641abae30bf2d0b3ba1edfcc44b2873364942b9ecd69bf57defb40",
+        "machine": "0x14c"
+      }
+    ]
+  }
+]

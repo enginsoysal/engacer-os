@@ -1,0 +1,12 @@
+{
+  "scope": "Exercise package-length handling only. The generated fixture is not a second application.",
+  "iso_sha256": "c8b431c2c799a1f981a5f4683f220faef87e4d6f229f5f8f93ab78d62b79df0e",
+  "build_id": "2b2632a66e613477b569876ccf3d72ff",
+  "fixture_sha256": "9db126f8b09c6670b6c19bc778d29c2bac52cc7bb407af1a8881c9521d80c89a",
+  "bytes": 17826304,
+  "passed": true,
+  "review": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=626688 source-fnv32=445149251\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI original product: 7-Zip 26.06 (x64 edition)\nSelected original files: 106 bytes: 5882028\nAuthored registry entries: 16 shortcuts: 2\nMSI execute actions: 23 custom-action metadata: 0\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+  "install": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=626688 source-fnv32=445149251\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI verification thread cycles: 31829477337\n",
+  "cache_matches": true,
+  "remove": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=626688 source-fnv32=445149251\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\n"
+}
