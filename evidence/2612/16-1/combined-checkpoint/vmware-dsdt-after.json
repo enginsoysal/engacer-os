@@ -1,0 +1,23 @@
+{
+  "iso_sha256": "1fb35fd3349e510b40dadc24bed2fb274f52f9b789c6268be40984f99eb71f54",
+  "build_id": "473adae835f60667479bc2d502a734d3",
+  "verified": true,
+  "observation_port_policy": {
+    "outbound_start": 49152,
+    "outbound_count": 16384,
+    "listener_outside_outbound_range": true,
+    "loopback_only": true
+  },
+  "provider_ready": true,
+  "firmware_readback": {
+    "dsdt_bytes": 65907,
+    "sha256": "2a91bb66a6dfea569c6494cb19f3df0dba8f6738577764359f3a14a414738134",
+    "exceeds_old_cap": true
+  },
+  "framebuffer": [
+    1280,
+    1024
+  ],
+  "powered_off_before_teardown": true,
+  "disk_only_restart_after_prior_shutdown": true
+}
