@@ -10,7 +10,8 @@ typedef struct {
  completion_packet1411 *head,*tail;
 } completion_port1411;
 
-#define IOCP_TAG1411 UINT64_C(0x494f000000000000)
+#define IOCP_TAG1411 UINT64_C(0x894f000000000000)
+_Static_assert((IOCP_TAG1411>>62)!=1,"Completion ports must not enter USB dispatch");
 static lock142 iocp_lock1411;
 static completion_port1411 iocp_ports1411[32];
 static unsigned iocp_generation1411;

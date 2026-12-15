@@ -53,6 +53,7 @@ typedef struct {
  uint64_t deadline,address,teb,low,top,committed_stack_low;
  unsigned state,generation,code,closed,exiting,exception_depth;
  int priority;
+ unsigned wake_boost;
  uint64_t created_time,exit_time,scheduled_ticks,scheduled_cycles;
  uint64_t apcs[THREAD_APCS1411][2];
  unsigned apc_head,apc_count,alertable;
@@ -79,6 +80,7 @@ typedef struct {
  uint64_t owned[ENGINE_PHYSICAL_PAGE_WORDS],cr3,pd,entry,virtual_pages,lazy_faults;
  unsigned resident_pages,peak_resident_pages,commit_pages,peak_commit_pages;
  unsigned count,cancel,created_root,current,cursor,object;
+ unsigned disable_priority_boost,report_flags;
 #ifdef ENGINE_M14
  uint64_t app_generation1410;
  uint64_t usb_interface_device1413;
@@ -302,6 +304,9 @@ static void dispatch_waiting_kernel_apc1413(void){
 }
 #endif
 static void save_thread142(void){threads142[current142].frame=context8;memcpy(threads142[current142].fx,fx8,512);}
+static int scheduling_priority142(const thread142 *thread){
+ return thread->priority+(thread->wake_boost&&thread->priority> -15&&thread->priority<15);
+}
 static int choose_thread142(void){
  uint64_t now=m3_clock_ticks()*10;
  for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if((t->state==T142_SLEEP||t->state==T142_PARK||t->state==T144_GUI)&&t->deadline!=UINT64_MAX&&now>=t->deadline){t->frame.rax=t->state==T142_PARK?258:0;t->state=T142_READY;}}
@@ -309,10 +314,11 @@ static int choose_thread142(void){
  for(unsigned n=0;n<THREADS142;++n){
   unsigned i=(cursor142+n)%THREADS142;
   if(threads142[i].state==T142_READY&&
-     (selected==THREADS142||threads142[i].priority>threads142[selected].priority))
+     (selected==THREADS142||scheduling_priority142(threads142+i)>scheduling_priority142(threads142+selected)))
    selected=i;
  }
  if(selected==THREADS142)return 0;
+ threads142[selected].wake_boost=0;
  current142=selected;cursor142=(selected+1)%THREADS142;
  context8=threads142[selected].frame;
  memcpy(fx8,threads142[selected].fx,512);
@@ -2467,6 +2473,23 @@ static int64_t dispatch8(trap_frame*f){
   /* All Windows processes run in the interactive desktop session. */
   const uint32_t interactive_session=1;
 #ifdef ENGINE_M14
+  if(b==W8_PROCESS_PRIORITY_BOOST||b==W8_PROCESS_REPORT_FLAGS){
+   if(e||d>1||(!d&&c))return -87;
+   int64_t error=process_self_access1411(a,d?0x200u:0x400u);
+   if(error)return error;
+   private_space142 *space=spaces142[active_space142];
+   if(b==W8_PROCESS_REPORT_FLAGS){
+    if(c&~UINT64_C(0x20))return -50;
+    if(d)space->report_flags=(unsigned)c;
+    return space->report_flags;
+   }
+   if(c>1)return -87;
+   if(d){
+    space->disable_priority_boost=(unsigned)c;
+    if(c)for(unsigned i=0;i<THREADS142;++i)threads142[i].wake_boost=0;
+   }
+   return space->disable_priority_boost;
+  }
   if(b==17)return d||e?-87:process_wow64_status1411(a,c);
   if(b==18)return c||d||e?-87:process_self_access1411(a,8);
   if(b==19)return d||e?-87:process_memory_counters1411(a,c);

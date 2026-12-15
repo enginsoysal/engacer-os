@@ -115,7 +115,12 @@ static int64_t evaluate_wait142(thread142*t,unsigned consume){
  }
  return -1;
 }
-static void refresh_sync_waits142(void){unsigned saved=active_space142;uint64_t now=m3_clock_ticks()*10;for(unsigned p=0;p<SPACES142;++p)if(spaces142[p]){active_space142=p;for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if(t->state!=T142_OBJECT)continue;int64_t result=evaluate_wait142(t,1);if(result==-1&&t->deadline!=UINT64_MAX&&now>=t->deadline)result=258;if(result!=-1){t->state=T142_READY;t->frame.rax=(uint64_t)result;}}}active_space142=saved;}
+static void refresh_sync_waits142(void){unsigned saved=active_space142;uint64_t now=m3_clock_ticks()*10;for(unsigned p=0;p<SPACES142;++p)if(spaces142[p]){active_space142=p;for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if(t->state!=T142_OBJECT)continue;int64_t result=evaluate_wait142(t,1);if(result==-1&&t->deadline!=UINT64_MAX&&now>=t->deadline)result=258;if(result!=-1){
+#ifdef ENGINE_M14
+  /* A successful object wait gets one scheduling turn of temporary priority. */
+  t->wake_boost=result>=0&&result<64&&!spaces142[p]->disable_priority_boost;
+#endif
+  t->state=T142_READY;t->frame.rax=(uint64_t)result;}}}active_space142=saved;}
 static unsigned sync_deadline_needed142(void){unsigned saved=active_space142,needed=0;for(unsigned p=0;p<SPACES142&&!needed;++p)if(spaces142[p]){active_space142=p;for(unsigned i=0;i<THREADS142&&!needed;++i){thread142*t=threads142+i;if(t->state!=T142_OBJECT)continue;if(t->deadline!=UINT64_MAX){needed=1;break;}
 #ifdef ENGINE_M14
  if((t->wait_all&2)&&ui_message_timer_deadline148(i,t->message_wait_mask)!=UINT64_MAX){needed=1;break;}

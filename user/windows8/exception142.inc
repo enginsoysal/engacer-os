@@ -34,6 +34,31 @@ static unsigned snapshot_exception_handlers142(unsigned kind,exception_handler14
  for(unsigned i=1;i<count;++i){exception_handler142 value=out[i];unsigned j=i;while(j){exception_handler142 previous=out[j-1];unsigned before=(value.kind&4)?(!(previous.kind&4)||value.generation>previous.generation):(!(previous.kind&4)&&value.generation<previous.generation);if(!before)break;out[j]=previous;--j;}out[j]=value;}return count;
 }
 #ifdef ENGINE_M14
+/* Only the local error report UI policy is supported. Preserve exit codes
+ * for the loader and never imply support for upload or cloud reporting. */
+static int MS f_WerGetFlags(HANDLE process,unsigned *flags){
+ if(!flags||sys8(W8_SYS_ACCESS,(uintptr_t)flags,sizeof(*flags),2,0,0))return (int)0x80070057u;
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,process,W8_PROCESS_REPORT_FLAGS,0,0,0);
+ if(result<0)return (int)(0x80070000u|(unsigned)-result);
+ *flags=(unsigned)result;
+ return 0;
+}
+static int MS f_WerSetFlags(unsigned flags){
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,UINT64_MAX,W8_PROCESS_REPORT_FLAGS,flags,1,0);
+ return result<0?(int)(0x80070000u|(unsigned)-result):0;
+}
+static int MS f_SetProcessPriorityBoost(HANDLE process,int disabled){
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,process,W8_PROCESS_PRIORITY_BOOST,disabled!=0,1,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}
+static int MS f_GetProcessPriorityBoost(HANDLE process,int *disabled){
+ if(!disabled||sys8(W8_SYS_ACCESS,(uintptr_t)disabled,sizeof(*disabled),2,0,0)){last8(998);return 0;}
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,process,W8_PROCESS_PRIORITY_BOOST,0,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ *disabled=(int)result;
+ return 1;
+}
 static lock142 crash_modules_lock1411;
 static struct {char path[256];const void *context;} crash_modules1411[8];
 static int crash_module_path1411(const WCHAR *name,char path[256]){
@@ -110,7 +135,8 @@ static NORETURN void exception_entry142(w8_exception_packet142*packet){
  if(!handled){lock_enter142(&exception_lock142);uint64_t filter=unhandled_filter142;lock_leave142(&exception_lock142);if(filter&&((int(MS*)(w8_exception_pointers142*))(uintptr_t)filter)(&packet->pointers)==-1)handled=1;}
  if(handled==2||(handled&&!(packet->record.flags&1))){count=snapshot_exception_handlers142(2,handlers);for(unsigned i=0;i<count;++i)((int(MS*)(w8_exception_pointers142*))(uintptr_t)handlers[i].callback)(&packet->pointers);sys8(W8_SYS_EXCEPTION_RETURN,(uint64_t)(uintptr_t)packet,0,0,0,0);exit8(0xc0000028u);}
 #ifdef ENGINE_M14
- exception_diagnostic148(&packet->record);
+ unsigned report_flags=0;
+ if(f_WerGetFlags(UINT64_MAX,&report_flags)||!(report_flags&0x20u))exception_diagnostic148(&packet->record);
 #endif
  print8("The Windows process ended after an unhandled native exception.\n");exit8(packet->record.code);
 }
