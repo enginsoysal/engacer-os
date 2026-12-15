@@ -423,10 +423,10 @@ static uint64_t *pte8(uint64_t va,unsigned create){
  if(va>=W8_UPPER_PD_BASE){
   const uint64_t *top=(const void *)(uintptr_t)cr3_8;
   uint64_t *branch=(void *)(uintptr_t)(top[0]&UINT64_C(0x000ffffffffff000));
-  directory=branch[5]&UINT64_C(0x000ffffffffff000);
+  directory=branch[va>>30]&UINT64_C(0x000ffffffffff000);
   if(!directory&&create){
    directory=allocate8();
-   if(directory)branch[5]=directory|7;
+   if(directory)branch[va>>30]=directory|7;
   }
   if(!directory)return 0;
  }

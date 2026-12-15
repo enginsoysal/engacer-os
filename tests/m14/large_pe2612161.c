@@ -24,7 +24,17 @@ static const char marker[]="x64 timer and completion checks passed\n";
 static const char *volatile message=marker;
 API H LoadLibraryExW(const unsigned short *,H,unsigned);
 API void *GetProcAddress(H,const char *);
+API void *VirtualAlloc(void *,H,unsigned,unsigned);
+API int VirtualFree(void *,H,unsigned);
 void entry(void){
+ unsigned char *a=VirtualAlloc(0,1ULL<<29,8192,4);
+ unsigned char *b=VirtualAlloc(0,1ULL<<29,8192,4);
+ if(!a||!b||a==b)ExitProcess(50);
+ unsigned char *x=a+(1ULL<<29)-4096,*y=b+(1ULL<<29)-4096;
+ if(VirtualAlloc(x,4096,4096,4)!=x||VirtualAlloc(y,4096,4096,4)!=y)ExitProcess(51);
+ *(volatile unsigned char *)x=31;
+ *(volatile unsigned char *)y=73;
+ if(*(volatile unsigned char *)x!=31||!VirtualFree(a,0,32768)||*(volatile unsigned char *)y!=73||!VirtualFree(b,0,32768))ExitProcess(52);
  H lib=LoadLibraryExW(L"bcryptprimitives.dll",0,0x800);
  if(!lib)ExitProcess(40);
  int (*rng)(void *,H)=(int (*)(void *,H))GetProcAddress(lib,"ProcessPrng");
