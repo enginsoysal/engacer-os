@@ -77,6 +77,7 @@ typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code
 enum {DEPENDENCY_UNCHECKED1412, DEPENDENCY_ABSENT1412, DEPENDENCY_MATCHED1412};
 #endif
 typedef struct {
+ uint64_t shared_clock_page;
  uint64_t owned[ENGINE_PHYSICAL_PAGE_WORDS],cr3,pd,entry,virtual_pages,lazy_faults;
  unsigned resident_pages,peak_resident_pages,commit_pages,peak_commit_pages;
  unsigned count,cancel,created_root,current,cursor,object;
@@ -1197,6 +1198,24 @@ static unsigned prepare_space_tables1410(void){
   branches[index]=pd8|7;
   return 0;
  }
+#ifndef ENGINE_SETUP_MEDIA75
+ /* Private KUSER_SHARED_DATA time fields. Keep adjacent identity mappings
+  * supervisor-only. No writable or executable user alias of the clock. */
+ const uint64_t *identity=(const void *)(uintptr_t)kernel_pd(1);
+ if((identity[511]&~UINT64_C(0x60))!=(UINT64_C(0x7fe00000)|0x83|NX))return 1;
+ uint64_t dir=allocate8(),tab=allocate8(),page=allocate8();
+ if(!dir||!tab||!page)return 1;
+ uint64_t *directory=(void *)(uintptr_t)dir,*table=(void *)(uintptr_t)tab;
+ for(unsigned i=0;i<512;++i){
+  directory[i]=identity[i]&~UINT64_C(4);
+  table[i]=(UINT64_C(0x7fe00000)+4096u*i)|3|NX;
+ }
+ memset((void *)(uintptr_t)page,0,4096);
+ table[480]=page|5|NX;
+ directory[511]=tab|7;
+ branches[1]=dir|7;
+ spaces142[active_space142]->shared_clock_page=page;
+#endif
 #endif
  branches[4]=pd8|7;
  return 0;
@@ -1461,6 +1480,17 @@ void w8_pump(void){
 #endif
  uint32_t lo,hi;__asm__ volatile("rdmsr":"=a"(lo),"=d"(hi):"c"(0xc0000101u));old_gs8=((uint64_t)hi<<32)|lo;__asm__ volatile("wrmsr"::"a"((uint32_t)threads142[current142].teb),"d"((uint32_t)(threads142[current142].teb>>32)),"c"(0xc0000101u));
  pic8=in8(0x21);out8(0x21,pic8&~1u);interrupts_set_kernel_stack(TRAP8+16384);quantum8=0;w8_active=1;
+#if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
+ uint32_t *clock_page=(void *)(uintptr_t)spaces142[active_space142]->shared_clock_page;
+ if(clock_page){
+  /* Refresh before every dispatch while all threads in this space are stopped. */
+  uint64_t elapsed=m3_clock_microseconds()*10,utc=now8();
+  clock_page[2]=(uint32_t)elapsed;
+  clock_page[3]=clock_page[4]=(uint32_t)(elapsed>>32);
+  clock_page[5]=(uint32_t)utc;
+  clock_page[6]=clock_page[7]=(uint32_t)(utc>>32);
+ }
+#endif
  uint64_t started=m3_clock_ticks();
  thread_enter_cycles1411=thread_cycles1411();
  __asm__ volatile("fxrstor64 %0"::"m"(fx8):"memory");w8_enter(&context8,cr3_8);__asm__ volatile("fxsave64 %0":"=m"(fx8)::"memory");save_thread142();

@@ -42,10 +42,13 @@ void entry(void){
  int (*version)(void *)=GetProcAddress(lib,"RtlGetVersion");
  H actual;
  __asm__ volatile("movq %%gs:0x60,%0":"=r"(actual));
- unsigned info[71]={284};
+ unsigned info[71];info[0]=284;
  if(!peb||!version||!actual||peb()!=actual||version(info)||!info[1])ExitProcess(44);
  info[0]=4;
  if((unsigned)version(info)!=0xc000000d)ExitProcess(45);
+ volatile unsigned *clock=(volatile unsigned *)0x7ffe0008ULL;
+ H before=clock[0]|((H)clock[1]<<32);
+ if(!before||clock[1]!=clock[2]||!clock[4]||clock[4]!=clock[5])ExitProcess(46);
  int disabled=-1;
  unsigned flags=99;
  if(!GetProcessPriorityBoost(UINT64_MAX,&disabled)||disabled)ExitProcess(30);
@@ -80,6 +83,7 @@ void entry(void){
  if(!CloseHandle(port))ExitProcess(2600+GetLastError());
  if(GetQueuedCompletionStatusEx(port,out,2,&n,0,0))ExitProcess(2700);
  if(GetLastError()!=6)ExitProcess(2800+GetLastError());
+ if((clock[0]|((H)clock[1]<<32))<=before)ExitProcess(47);
  unsigned sent;
  if(!WriteFile(GetStdHandle((unsigned)-11),message,sizeof(marker)-1,&sent,0)||sent!=sizeof(marker)-1)ExitProcess(27);
  ExitProcess(0);
