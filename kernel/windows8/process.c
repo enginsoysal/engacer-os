@@ -140,7 +140,8 @@ static unsigned app_context_matches1410(const private_space142 *space,unsigned a
  return space&&space->app_admission1410&&space->named_owner1410[0]&&
         win_product_make147(root,sizeof(root),space->app_id1410)&&
         !app_generation1410(root,0,&generation)&&generation==space->app_generation1410&&
-        (generation||(allow_uninstalled_preview&&space->app_admission1410==W8_PREVIEW));
+        (generation||(allow_uninstalled_preview&&(space->app_admission1410==W8_PREVIEW||
+                                                  space->app_admission1410==W8_INSPECT)));
 }
 static unsigned app_context_current1410(const private_space142 *space){
  return app_context_matches1410(space,0);
@@ -2100,7 +2101,7 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
 #endif
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
- /* A review reads package metadata before an installation generation exists.
+ /* Review and file inspection read metadata before an installation generation exists.
     Installer authority and child admission still require an installed generation. */
  if(!app_context_matches1410(spaces142[active_space142],1)&&
     f->rax!=W8_SYS_EXIT&&f->rax!=W8_SYS_THREAD_EXIT&&f->rax!=W8_SYS_OUTPUT)return -5;

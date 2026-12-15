@@ -67,6 +67,29 @@ static HANDLE MS f_CreateMutexW(void *security,int initial,const WCHAR *name){
  if(security){last8(50);return 0;}
  return sync_create_api142(4,initial!=0,1,0,name,0,0);
 }
+#ifdef ENGINE_M14
+static HANDLE MS f_CreateWaitableTimerExW(const void *security,const WCHAR *name,unsigned flags,unsigned access){
+ if((flags&~3u)||(access&~0x1f0003u)){last8(87);return 0;}
+ /* This clock cannot deliver high resolution waits. */
+ if(flags&2u){last8(50);return 0;}
+ unsigned inherit;
+ if(!sync_security_attributes1411(security,&inherit))return 0;
+ return sync_create_with_inheritance1411(3,0,1,flags&1u,name,access,0,inherit,1);
+}
+static HANDLE MS f_CreateWaitableTimerA(const void *security,int manual,const char *name){
+ WCHAR wide[96];
+ if(name){
+  unsigned n=0;
+  while(n<96){
+   if(sys8(W8_SYS_ACCESS,(uintptr_t)(name+n),1,1,0,0)){last8(998);return 0;}
+   if(!name[n++])break;
+  }
+  if(name[n-1]){last8(206);return 0;}
+  if(!f_MultiByteToWideChar(0,0,name,(int)n,wide,96))return 0;
+ }
+ return f_CreateWaitableTimerExW(security,name?wide:0,manual!=0,0x1f0003u);
+}
+#endif
 static HANDLE MS f_CreateWaitableTimerW(void*security,int manual,const WCHAR*name){if(security){last8(50);return 0;}return sync_create_api142(3,0,1,manual!=0,name,0,0);}
 static HANDLE MS f_CreateMemoryResourceNotification(unsigned type){
  if(type>1){last8(87);return 0;}
