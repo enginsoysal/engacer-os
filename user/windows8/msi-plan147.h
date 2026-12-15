@@ -1,5 +1,6 @@
 #ifndef ENGINE_MSI_PLAN147_H
 #define ENGINE_MSI_PLAN147_H
+#include "msi_db.h"
 #include "runtime.h"
 #include "msi-properties147.h"
 enum {MSIA_STANDARD147=0,MSIA_PROPERTY147=51,MSIA_DEFERRED_CHECKED147=3073,MSIA_DEFERRED_DLL147=3137};
@@ -22,6 +23,7 @@ typedef struct {
 /* Read-only preparation. No target file/registry mutation occurs here.
  * Database strings remain borrowed until close; close caller tables first. */
 msia_plan147 *msia_prepare147(const void *,unsigned);
+msia_plan147 *msia_prepare_read147(msi8_read_source,void *,unsigned,const uint8_t digest[32]);
 void msia_close147(msia_plan147 *);
 int msia_condition147(msia_plan147 *,const char *);
 unsigned msia_property_action147(msia_plan147 *,unsigned);

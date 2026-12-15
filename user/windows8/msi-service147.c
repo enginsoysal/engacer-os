@@ -440,6 +440,24 @@ static unsigned repair_patch_cache1412(const msia_plan147 *installed,const msij1
  }
  return 0;
 }
+static unsigned read_review_source147(void *context,uint64_t offset,void *out,unsigned bytes){
+ int handle=*(const int *)context;
+ return offset<=INT64_MAX&&bytes<=4096&&
+        seek8(handle,(int64_t)offset,0)==(int64_t)offset&&read8(handle,out,bytes)==(int)bytes;
+}
+
+static unsigned digest_review_source147(int handle,unsigned bytes,uint8_t digest[32]){
+ engine_sha256_context hash;
+ uint8_t buffer[4096];
+ if(seek8(handle,0,0)!=0)return 0;
+ engine_sha256_init(&hash);
+ while(bytes){
+  unsigned count=bytes>sizeof(buffer)?sizeof(buffer):bytes;
+  if(read8(handle,buffer,count)!=(int)count||!engine_sha256_update(&hash,buffer,count))return 0;
+  bytes-=count;
+ }
+ return read8(handle,buffer,1)==0&&engine_sha256_final(&hash,digest);
+}
 static void metadata_service147(msia_plan147*p,unsigned database){
  static const uint8_t legacy[32]={0x6d,0xc8,0x22,0x56,0x9e,0x77,0x7d,0x9a,0x3e,0xcd,0x5f,0xfc,0xbc,0x22,0xb5,0x56,0x00,0xaf,0x87,0xe6,0xc5,0xd9,0x81,0x0a,0x64,0xe8,0x56,0x6c,0xf5,0xa4,0xaf,0x9f};
  if(job8->command!=W8_INSTALL&&job8->command!=W8_UPDATE1410)memcpy(job8->source_sha147,p->source_sha256,32);job8->profile147=0;if(job8->command==W8_PREVIEW){unsigned admission=msia_admit147(p);if(!admission)job8->profile147=W8_PROFILE_GENERIC147|(!memcmp(legacy,p->source_sha256,32)?W8_PROFILE_LEGACY147:0);else{print8("MSI read-only admission status: ");number8(admission);print8("\n");}}
@@ -1143,7 +1161,23 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   unsigned status=previous_package1410(recovery,user,old_shape,&old_properties,&old_machine);
   if(status)return status;
  }
- progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");void*source=0;unsigned bytes=load8(source_path,&source,WIN_MSI_SOURCE_MAX1412);if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");
+ progress8(2,recovery&&!updating?"Reading the application's saved original installer.":"Reading the selected original MSI package.");
+ void *source=0;
+ int review_handle=-1;
+ uint8_t review_digest[32];
+ unsigned bytes;
+ if(job8->command==W8_PREVIEW){
+  w8_file_info info;
+  if(stat8(source_path,&info)||info.kind!=1||!info.size||info.size>WIN_MSI_SOURCE_MAX1412||
+     (review_handle=open8(source_path,0))<0)
+   fail8("The original installer is missing or exceeds its input bound.");
+  bytes=(unsigned)info.size;
+  if(!digest_review_source147(review_handle,bytes,review_digest))
+   fail8("The installer could not be read completely during review.");
+ }else{
+  bytes=load8(source_path,&source,WIN_MSI_SOURCE_MAX1412);
+  if(!bytes)fail8("The original installer is missing or exceeds its input bound. No installation or removal was started.");
+ }
  if(patch){
   unsigned status=patch_review_installed1412(source,bytes,recovery,user);
   unsigned apply=equal8(job8->arguments,W8_PATCH_APPLY_ARGUMENT1412);
@@ -1159,7 +1193,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   copy8(job8->message,message,sizeof(job8->message));
   return status?status:50;
  }
- msia_plan147*p=msia_prepare147(source,bytes);
+ msia_plan147*p=review_handle>=0?msia_prepare_read147(read_review_source147,&review_handle,bytes,review_digest):msia_prepare147(source,bytes);
  if(job8->command!=W8_PREVIEW&&service_component_plan1412(p))
   fail8("The selected dependency does not match the reviewed package.");
  if((job8->command==W8_INSTALL||updating)&&memcmp(job8->source_sha147,p->source_sha256,32))fail8("The reviewed MSI source changed. No installation was started.");
@@ -1201,6 +1235,11 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
    fail8("This installer changes the application's authored layout or registration. The current version was kept.");
  }
  if(recovery&&!equal8(((const win_tx_header147*)(const void*)recovery->data)->alias,p->program_alias))fail8("The saved program location no longer matches the original installer. No files were removed.");
+ if(review_handle>=0){
+  uint8_t final_digest[32];
+  if(!digest_review_source147(review_handle,bytes,final_digest)||memcmp(final_digest,review_digest,sizeof(final_digest)))
+   fail8("The installer changed during review. Review it again.");
+ }
  unsigned install=msi_bind147(p);if(!install)fail8("The native MSI session could not be bound.");unsigned database=MsiGetActiveDatabase(install);if(!database)fail8("The active MSI database could not be acquired.");metadata_service147(p,database);if(MsiCloseHandle(database))fail8("The active MSI database could not be closed.");database=0;
  unsigned status=0,kept=0;
  if(job8->command==W8_INSTALL)status=msia_install147(p,source,bytes);
@@ -1224,7 +1263,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   }
   print8("MSI original product: ");print8(p->product);print8("\nSelected original files: ");number8(p->selected_files);print8(" bytes: ");number8(p->selected_bytes);print8("\nAuthored registry entries: ");number8(job8->registry);print8(" shortcuts: ");number8(job8->shortcuts);print8("\nMSI execute actions: ");number8(p->action_count);print8(" custom-action metadata: ");number8(p->custom_count);print8("\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n");
  }
- if(database&&MsiCloseHandle(database))fail8("The active MSI database could not be closed.");msi_unbind147();msia_close147(p);msij_close147(recovery);free8(source);
+ if(database&&MsiCloseHandle(database))fail8("The active MSI database could not be closed.");msi_unbind147();msia_close147(p);if(review_handle>=0)close8(review_handle);msij_close147(recovery);free8(source);
  if(status==1306){copy8(job8->message,"An installed file has changed or is missing. Repair the application before updating.",sizeof(job8->message));return status;}
  if(status==1618){copy8(job8->message,"Finish the previous removal with Recover / remove before installing.",sizeof(job8->message));return status;}
  if(status){print8("MSI operation status: ");number8(status);print8("\n");copy8(job8->message,"The operation could not finish. Recovery records and your files were kept; inspect Details before retrying.",sizeof(job8->message));return status;}

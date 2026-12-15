@@ -8,14 +8,16 @@
 #define DIFAT8 0xfffffffcu
 #define FAT_ENTRIES8 (WIN_MSI_SOURCE_MAX1412/512u)
 typedef struct {
- const uint8_t *input;
+ msi8_read_source read;
+ void *source;
+ unsigned input_bytes;
+ uint8_t sector_buffer[4096];
  unsigned sectors,sector_size,*fat,mini_fat[16384],mini_count;
  uint8_t *directory,*mini_stream,*root_entries;
  unsigned directory_size,mini_size;
 } compound_storage1412;
 static compound_storage1412 base_storage1412;
 static compound_storage1412 *current_storage1412=&base_storage1412;
-#define compound8 (current_storage1412->input)
 #define sectors8 (current_storage1412->sectors)
 #define sector_size8 (current_storage1412->sector_size)
 #define fat8 (current_storage1412->fat)
@@ -31,7 +33,21 @@ static unsigned string_count8;
 static uint16_t u16db8(const void*p){const uint8_t*b=p;return b[0]|(uint16_t)b[1]<<8;}
 static uint32_t u32db8(const void*p){const uint8_t*b=p;return b[0]|(uint32_t)b[1]<<8|(uint32_t)b[2]<<16|(uint32_t)b[3]<<24;}
 static void require8(int condition,const char*message){if(!condition)fail8(message);}
-static const uint8_t *sector8(unsigned sector){require8(sector<sectors8,"MSI sector is outside the package.");return compound8+sector_size8+(uint64_t)sector*sector_size8;}
+static unsigned memory_read8(void *source,uint64_t offset,void *out,unsigned bytes){
+ memcpy(out,(const uint8_t *)source+offset,bytes);
+ return 1;
+}
+static void source_read8(uint64_t offset,void *out,unsigned bytes){
+ compound_storage1412 *storage=current_storage1412;
+ require8(offset<=storage->input_bytes&&bytes<=storage->input_bytes-offset&&
+          storage->read(storage->source,offset,out,bytes),"MSI package bytes could not be read.");
+}
+static const uint8_t *sector8(unsigned sector){
+ require8(sector<sectors8,"MSI sector is outside the package.");
+ uint8_t *out=current_storage1412->sector_buffer;
+ source_read8((uint64_t)(sector+1)*sector_size8,out,sector_size8);
+ return out;
+}
 static msi8_blob chain8(unsigned start,unsigned bytes,unsigned mini){
  require8(bytes<=WIN_MSI_SOURCE_MAX1412,"MSI stream exceeds the supported size.");
  msi8_blob result={alloc8(bytes?bytes:1),bytes};require8(result.data!=0,"Not enough memory for the MSI stream.");
@@ -780,7 +796,7 @@ static void close_compound1412(void){
  directory8=mini_stream8=root_entries8=0;
  fat8=0;
  directory_size8=mini_size8=mini_count8=0;
- compound8=0;sectors8=sector_size8=0;
+ current_storage1412->read=0;current_storage1412->source=0;current_storage1412->input_bytes=0;sectors8=sector_size8=0;
 }
 void msi8_database_close(void){
  for(unsigned i=1;i<string_count8;++i){if(strings8[i])free8(strings8[i]);strings8[i]=0;}
@@ -789,16 +805,16 @@ void msi8_database_close(void){
  memset(&columns_table8,0,sizeof(columns_table8));
  close_compound1412();
 }
-static void read_fat8(void){
- unsigned entries=sector_size8/4,fat_sectors=u32db8(compound8+44);
- unsigned difat_count=u32db8(compound8+72),next=u32db8(compound8+68);
+static void read_fat8(const uint8_t *header){
+ unsigned entries=sector_size8/4,fat_sectors=u32db8(header+44);
+ unsigned difat_count=u32db8(header+72),next=u32db8(header+68);
  const unsigned ids_max=FAT_ENTRIES8/128u;
  uint32_t ids[FAT_ENTRIES8/128u], difat[2];
  require8(fat_sectors&&fat_sectors<=ids_max&&fat_sectors*entries>=sectors8&&
           difat_count<=sizeof(difat)/sizeof(*difat),"MSI FAT exceeds its supported bounds.");
  unsigned found=0;
  for(unsigned i=0;i<109;++i){
-  uint32_t id=u32db8(compound8+76+i*4);
+  uint32_t id=u32db8(header+76+i*4);
   if(id==FREE8)continue;
   require8(found<fat_sectors&&id<sectors8,"MSI header FAT sector is invalid.");
   ids[found++]=id;
@@ -830,23 +846,29 @@ static void read_fat8(void){
   require8(fat8[difat[i]]==DIFAT8,"MSI extended FAT sector ownership is invalid.");
  }
 }
-static void open_compound1412(const void*data,unsigned bytes){
- static const uint8_t magic[]={0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1};compound8=data;
- require8(data&&bytes>=512&&bytes<=WIN_MSI_SOURCE_MAX1412&&!memcmp(data,magic,8),"This is not a supported MSI compound file.");
- unsigned version=u16db8(compound8+26),shift=u16db8(compound8+30);
- require8(((version==3&&shift==9)||(version==4&&shift==12))&&u16db8(compound8+28)==0xfffe&&u16db8(compound8+32)==6&&u32db8(compound8+56)==4096,"MSI compound-file geometry is unsupported.");
+static void open_compound1412(msi8_read_source read,void *source,unsigned bytes){
+ static const uint8_t magic[]={0xd0,0xcf,0x11,0xe0,0xa1,0xb1,0x1a,0xe1};
+ uint8_t header[512];
+ require8(read&&bytes>=sizeof(header)&&bytes<=WIN_MSI_SOURCE_MAX1412,"This is not a supported MSI compound file.");
+ current_storage1412->read=read;
+ current_storage1412->source=source;
+ current_storage1412->input_bytes=bytes;
+ source_read8(0,header,sizeof(header));
+ require8(!memcmp(header,magic,sizeof(magic)),"This is not a supported MSI compound file.");
+ unsigned version=u16db8(header+26),shift=u16db8(header+30);
+ require8(((version==3&&shift==9)||(version==4&&shift==12))&&u16db8(header+28)==0xfffe&&u16db8(header+32)==6&&u32db8(header+56)==4096,"MSI compound-file geometry is unsupported.");
  sector_size8=1u<<shift;require8(bytes>=sector_size8&&!(bytes%sector_size8),"MSI compound-file sector length is invalid.");
  sectors8=bytes/sector_size8-1;require8(sectors8<=FAT_ENTRIES8,"MSI FAT exceeds its sector bound.");
- read_fat8();
- unsigned at=u32db8(compound8+48),dir_sectors=0;
+ read_fat8(header);
+ unsigned at=u32db8(header+48),dir_sectors=0;
  for(;at!=END8;at=fat8[at]){require8(at<sectors8&&++dir_sectors<=1024,"MSI directory chain is invalid.");}
- require8(version==3?u32db8(compound8+40)==0:u32db8(compound8+40)==dir_sectors,"MSI directory-sector count is invalid.");
- msi8_blob dir=chain8(u32db8(compound8+48),dir_sectors*sector_size8,0);directory8=dir.data;directory_size8=dir.size;
+ require8(version==3?u32db8(header+40)==0:u32db8(header+40)==dir_sectors,"MSI directory-sector count is invalid.");
+ msi8_blob dir=chain8(u32db8(header+48),dir_sectors*sector_size8,0);directory8=dir.data;directory_size8=dir.size;
  const uint8_t*root=directory8;require8(directory_size8>=128&&root[66]==5&&!u32db8(root+124),"MSI root storage is invalid.");
  root_entries8=storage_index8(root);
  msi8_blob mini=chain8(u32db8(root+116),u32db8(root+120),0);mini_stream8=mini.data;mini_size8=mini.size;
- unsigned mini_sectors=u32db8(compound8+64);require8(mini_sectors<=sizeof(mini_fat8)/sector_size8,"MSI mini FAT exceeds its bound.");
- msi8_blob mini_fat=chain8(u32db8(compound8+60),mini_sectors*sector_size8,0);mini_count8=mini_fat.size/4;for(unsigned i=0;i<mini_count8;++i)mini_fat8[i]=u32db8(mini_fat.data+i*4);free8(mini_fat.data);
+ unsigned mini_sectors=u32db8(header+64);require8(mini_sectors<=sizeof(mini_fat8)/sector_size8,"MSI mini FAT exceeds its bound.");
+ msi8_blob mini_fat=chain8(u32db8(header+60),mini_sectors*sector_size8,0);mini_count8=mini_fat.size/4;for(unsigned i=0;i<mini_count8;++i)mini_fat8[i]=u32db8(mini_fat.data+i*4);free8(mini_fat.data);
 }
 #ifdef ENGINE_MSI_PATCH1412
 msi8_blob msi8_base_stream1412(const char *name){
@@ -863,7 +885,7 @@ unsigned msi8_read_patch1412(const void *data,unsigned bytes,
  if(!patch)return 8;
  memset(patch,0,sizeof(*patch));
  current_storage1412=patch;
- open_compound1412(data,bytes);
+ open_compound1412(memory_read8,(void *)data,bytes);
  unsigned status=read(context);
  close_compound1412();
  current_storage1412=&base_storage1412;
@@ -871,9 +893,9 @@ unsigned msi8_read_patch1412(const void *data,unsigned bytes,
  return status;
 }
 #endif
-void msi8_database(const void*data,unsigned bytes){
+void msi8_database_read(msi8_read_source read,void *source,unsigned bytes){
  msi8_database_close();
- open_compound1412(data,bytes);
+ open_compound1412(read,source,bytes);
  msi8_blob pool=msi8_stream("_StringPool",1),text=msi8_stream("_StringData",1);require8(pool.data&&text.data&&pool.size>=4&&!(pool.size%4),"MSI string pool is missing.");
  unsigned codepage=u32db8(pool.data);require8(codepage==1252||codepage==65001||codepage==0,"MSI code page is unsupported.");
  string_count8=pool.size/4;require8(string_count8<=8192,"MSI has too many strings.");strings8[0]="";unsigned offset=0;
@@ -884,6 +906,10 @@ void msi8_database(const void*data,unsigned bytes){
  require8(columns_table8.data.data&&!(columns_table8.data.size%8)&&columns_table8.data.size/8<=4096,"MSI column catalog is invalid.");columns_table8.rows=columns_table8.data.size/8;
 }
 
+void msi8_database(const void *data,unsigned bytes){
+ require8(data!=0,"This is not a supported MSI compound file.");
+ msi8_database_read(memory_read8,(void *)data,bytes);
+}
 static int stream_order1410(const char *left,const char *right){
  while(*left&&*left==*right){++left;++right;}
  return (unsigned char)*left-(unsigned char)*right;

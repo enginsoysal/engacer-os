@@ -22,9 +22,13 @@ void msia_close147(msia_plan147 *plan){
  if(!plan)return;require147(plan==active_plan147,"MSI session ownership is invalid.");
  if(plan->actions)free8(plan->actions);if(plan->launches)free8(plan->launches);if(plan->directories)free8(plan->directories);if(plan->features)free8(plan->features);if(plan->components)free8(plan->components);if(plan->files)free8(plan->files);msip_destroy147(&plan->properties);msi8_database_close();active_plan147=0;free8(plan);
 }
-msia_plan147 *msia_prepare147(const void *source,unsigned bytes){
- require147(!active_plan147,"Only one MSI database session may be active in this worker.");
- msi8_database(source,bytes);msia_plan147 *plan=calloc8(1,sizeof(*plan));require147(plan!=0,"Not enough memory for the MSI session.");active_plan147=plan;plan->properties=(msip_session147){.alloc=allocate_plan147,.release=release_plan147};plan->source_bytes=bytes;engine_sha256(source,bytes,plan->source_sha256);
+static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]){
+ msia_plan147 *plan=calloc8(1,sizeof(*plan));
+ require147(plan!=0,"Not enough memory for the MSI session.");
+ active_plan147=plan;
+ plan->properties=(msip_session147){.alloc=allocate_plan147,.release=release_plan147};
+ plan->source_bytes=bytes;
+ memcpy(plan->source_sha256,digest,32);
  msi8_table properties=msi8_table_open("Property");require147(properties.columns==2&&properties.rows<=256,"MSI Property layout exceeds the supported profile.");
  for(unsigned row=0;row<properties.rows;++row){const char *name=msi8_text(&properties,row,0),*value=msi8_text(&properties,row,1);for(unsigned prior=0;prior<row;++prior)require147(!equal8(name,msi8_text(&properties,prior,0)),"MSI Property keys are duplicated.");require147(msip_set147(&plan->properties,name,value)==0,"MSI Property name/value or allocation exceeds its bound.");}free8(properties.data.data);
  metadata147(plan->product,sizeof(plan->product),msip_get147(&plan->properties,"ProductName"));metadata147(plan->version,sizeof(plan->version),msip_get147(&plan->properties,"ProductVersion"));metadata147(plan->publisher,sizeof(plan->publisher),msip_get147(&plan->properties,"Manufacturer"));
@@ -72,4 +76,18 @@ unsigned msia_property_action147(msia_plan147 *plan,unsigned index){
  if(!plan||plan!=active_plan147||index>=plan->action_count||plan->actions[index].kind!=MSIA_PROPERTY147)return MSIP_PARAMETER147;
  msia_action147 *action=plan->actions+index;int condition=msia_condition147(plan,action->condition);if(condition==MSIC_ERROR147)return MSIP_PARAMETER147;if(condition==MSIC_FALSE147)return MSIP_OK147;
  char formatted[4097];unsigned status=msia_format147(plan,action->target,formatted,sizeof(formatted));return status?status:msip_set147(&plan->properties,action->source,formatted);
+}
+
+msia_plan147 *msia_prepare147(const void *source,unsigned bytes){
+ require147(!active_plan147,"Only one MSI database session may be active in this worker.");
+ msi8_database(source,bytes);
+ uint8_t digest[32];
+ engine_sha256(source,bytes,digest);
+ return prepare_database147(bytes,digest);
+}
+
+msia_plan147 *msia_prepare_read147(msi8_read_source read,void *source,unsigned bytes,const uint8_t digest[32]){
+ require147(!active_plan147,"Only one MSI database session may be active in this worker.");
+ msi8_database_read(read,source,bytes);
+ return prepare_database147(bytes,digest);
 }
