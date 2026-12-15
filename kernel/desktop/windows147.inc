@@ -276,7 +276,14 @@ static void review_capture147(application*a,const w8_info*i){
   }
   notice(a,i->message);return;
  }
- if(i->state!=2||i->status||!review_source147(a)||!win_product_make147(r->root,sizeof(r->root),i->code)){notice(a,"The installer could not be reviewed, or changed during review. No installation was started.");return;}
+ if(!review_source147(a)){notice(a,"The package changed during review. Review it again.");return;}
+ if(i->state!=2||i->status){
+  notice(a,i->message[0]?i->message:"Review failed. No installation was started.");
+  return;
+ }
+ if(!win_product_make147(r->root,sizeof(r->root),i->code)){
+  notice(a,"The installer does not identify a valid product. No installation was started.");return;
+ }
  if(a->maintenance_target1412.bootstrap&&memcmp(i->source_sha147,a->maintenance_target1412.source_digest,32)){
   notice(a,"The saved setup MSI changed during review.");return;
  }

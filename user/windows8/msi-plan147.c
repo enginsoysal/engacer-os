@@ -52,8 +52,15 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
    /* The native installer runs InstallExecuteSequence. UI-only rows do not run. */
    action.kind=(unsigned)msi8_integer(&custom,index,1);
    action.source=msi8_text(&custom,index,2);action.target=msi8_text(&custom,index,3);
-   require147(action.kind==MSIA_PROPERTY147||msia_dll_type147(action.kind),
-              "MSI requires an execute-sequence custom action that is not implemented.");
+   if(action.kind!=MSIA_PROPERTY147&&!msia_dll_type147(action.kind)){
+    char reason[160]="Unsupported MSI action type ",digits[12];
+    unsigned value=action.kind,count=0,at=len8(reason);
+    do{digits[count++]=(char)('0'+value%10);value/=10;}while(value);
+    while(count)reason[at++]=digits[--count];
+    reason[at]=0;
+    append8(reason,". No installation was started.",sizeof(reason));
+    fail8(reason);
+   }
    unsigned n=0;
    require147(msip_name147(action.source,&n)&&len8(action.target)<=4096,
               "MSI custom-action source or target is invalid.");

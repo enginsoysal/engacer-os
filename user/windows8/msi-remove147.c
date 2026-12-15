@@ -120,6 +120,12 @@ static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica14
  if(required_effects&MSIREG_ENVIRONMENT1412){status=msireg_undo_effects1412(j,0,1);if(status)return status;}
  status=link_parents_remove147(j);if(status)return status;status=tree_remove147(p,j,p->product_root,0,kept);if(status)return status;
  if(stat8(cache,&info)||info.kind!=1)return 2;status=msif_hash147(cache,info.size,source_sha);if(status||memcmp(source_sha,p->source_sha256,32))return status?status:23;
+ /* The last action has consumed its database streams. Release the read
+  * handle before final cleanup deletes the verified source cache. */
+ if(p->removal_source_handle&&*p->removal_source_handle>=0){
+  if(close8(*p->removal_source_handle))return 1117;
+  *p->removal_source_handle=-1;
+ }
  status=completion_remove147(p,j);if(status)return status;
  return msir_finish147(kept);
 }

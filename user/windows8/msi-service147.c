@@ -1166,7 +1166,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  int source_handle=-1;
  uint8_t input_digest[32];
  unsigned bytes;
- if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL){
+ if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||job8->command==W8_REMOVE){
   w8_file_info info;
   if(stat8(source_path,&info)||info.kind!=1||!info.size||info.size>WIN_MSI_FILE_MAX147||
      (source_handle=open8(source_path,0))<0)
@@ -1251,6 +1251,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  else if(recovery){
   int64_t alias=(int64_t)sys8(W8_SYS_ALIAS147,(uint64_t)(uintptr_t)p->program_alias,0,0,0,0);
   int64_t clean=alias<0?alias:(int64_t)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+  p->removal_source_handle=&source_handle;
   status=clean<0?(unsigned)-clean:msir_remove147(p,recovery,&kept);
  }
  else{

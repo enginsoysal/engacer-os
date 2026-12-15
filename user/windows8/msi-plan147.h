@@ -14,6 +14,7 @@ typedef struct {const char *id,*name,*version;unsigned component,size,sequence,a
 typedef struct {
  msip_session147 properties;
  msia_action147 *actions;msia_launch147 *launches;
+ int *removal_source_handle;
  unsigned action_count,launch_count,custom_count,source_bytes,condition_unsupported;
  uint8_t source_sha256[32];char product_root[256],product[96],version[32],publisher[96],code[40];
  msia_directory147 *directories;msia_feature147 *features;msia_component147 *components;msia_file147 *files;
