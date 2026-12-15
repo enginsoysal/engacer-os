@@ -2464,14 +2464,16 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_PROCESS_CLOSE:return close_process_handle142(a);
  case W8_SYS_PROCESS_ID:{if(a==UINT64_MAX)return input8.process_id;int h=process_handle_slot142(a);if(h<0||spaces142[active_space142]->handles[h].kind!=1)return -1;return spaces142[active_space142]->handles[h].access&0x1400u?(int64_t)process_objects142[spaces142[active_space142]->handles[h].object].pid:-5;}
  case W8_SYS_THREAD_ID:{
-  if(b==1&&a==UINT64_MAX-1&&!c&&!d&&!e){
+  if(b==1&&!c&&!d&&!e){
+   int target=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
+   if(target<0)return -6;
    private_space142 *space=spaces142[active_space142];
    unsigned i=0;
    while(i<16&&space->thread_duplicates1411[i])++i;
    if(i==16||space->thread_duplicate_serial1411==UINT32_MAX)return -8;
    uint64_t handle=W8_THREAD_DUP_TAG1411|((uint64_t)++space->thread_duplicate_serial1411<<4)|i;
    space->thread_duplicates1411[i]=handle;
-   space->thread_duplicate_targets1411[i]=(uint32_t)thread_token142(current142);
+   space->thread_duplicate_targets1411[i]=(uint32_t)thread_token142((unsigned)target);
    return (int64_t)handle;
   }
   if(b==2&&!c&&!d&&!e){

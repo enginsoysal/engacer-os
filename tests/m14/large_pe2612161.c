@@ -26,7 +26,15 @@ API H LoadLibraryExW(const unsigned short *,H,unsigned);
 API void *GetProcAddress(H,const char *);
 API void *VirtualAlloc(void *,H,unsigned,unsigned);
 API int VirtualFree(void *,H,unsigned);
+API int DuplicateHandle(H,H,H,H *,unsigned,int,unsigned);
+API unsigned GetThreadId(H);
 void entry(void){
+ H first=0,second=0,invalid=0;
+ if(!DuplicateHandle(-1,-2,-1,&first,0,0,2)||!DuplicateHandle(-1,first,-1,&second,0,0,2))ExitProcess(53);
+ unsigned tid=GetThreadId(first);
+ if(!tid||first==second||!CloseHandle(first)||GetThreadId(second)!=tid)ExitProcess(54);
+ if(DuplicateHandle(-1,first,-1,&invalid,0,0,2)||GetLastError()!=6||!CloseHandle(second))ExitProcess(55);
+ {
  unsigned char *a=VirtualAlloc(0,1ULL<<29,8192,4);
  unsigned char *b=VirtualAlloc(0,1ULL<<29,8192,4);
  if(!a||!b||a==b)ExitProcess(50);
@@ -35,6 +43,7 @@ void entry(void){
  *(volatile unsigned char *)x=31;
  *(volatile unsigned char *)y=73;
  if(*(volatile unsigned char *)x!=31||!VirtualFree(a,0,32768)||*(volatile unsigned char *)y!=73||!VirtualFree(b,0,32768))ExitProcess(52);
+ }
  H lib=LoadLibraryExW(L"bcryptprimitives.dll",0,0x800);
  if(!lib)ExitProcess(40);
  int (*rng)(void *,H)=(int (*)(void *,H))GetProcAddress(lib,"ProcessPrng");
