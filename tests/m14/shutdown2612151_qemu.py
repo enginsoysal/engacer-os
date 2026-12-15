@@ -9,10 +9,12 @@ import time
 parser = argparse.ArgumentParser(description="Exercise the real ACPI power action on owned disks.")
 parser.add_argument("--baseline-disk", type=Path, help="Reuse an owned 2612.15 chain-test disk.")
 parser.add_argument("--diagnostic", action="store_true", help="Qualify the 2612.16.1 diagnostic candidate.")
+parser.add_argument("--revision", default="diag", help="2612.16.1 diagnostic build suffix")
 args = parser.parse_args()
+assert args.revision.isascii() and args.revision.isalnum()
 if args.diagnostic:
     assert not args.baseline_disk
-    os.environ["ENGACER12_IMAGE"] = "EngacerOS-M14R2612161DIAG"
+    os.environ["ENGACER12_IMAGE"] = "EngacerOS-M14R2612161" + args.revision.upper()
 else:
     os.environ["ENGACER12_IMAGE"] = "EngacerOS-M14R261215" if args.baseline_disk else "EngacerOS-M14R2612151"
 
@@ -121,7 +123,7 @@ def main():
             report["phases"].append(exercise(work, disk, out, manifest["build_id"],
                                              "old-masked", masked=True, supported=False))
         else:
-            assert manifest["build_revision"] == ("r2612161diag" if args.diagnostic else "r2612151")
+            assert manifest["build_revision"] == ("r2612161" + args.revision.lower() if args.diagnostic else "r2612151")
             disk = ui.q.sparse_disk(work / "owned.img", 2 * 1024**3)
             install_system(work, disk, out)
             assert "M7_DESKTOP_READY build=" + manifest["build_id"] in (out / "install.log").read_text()
