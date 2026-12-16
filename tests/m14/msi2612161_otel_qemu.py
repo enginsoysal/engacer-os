@@ -85,9 +85,12 @@ try:
         try:
             report["install"]=task(g,p,12003,timeout=1200)
         finally:
-            report["trace"]=g.log()[mark:][-4000:]
+            report["trace"]="\n".join(line for line in g.log()[mark:].splitlines() if not line.startswith("M8_PROGRESS"))
             report["worker"]=worker_output(g)[-3000:]
         assert "M142_CHILD_CREATED" in report["trace"]
+        assert "state=0x0000000000000004 error=0x0000000000000000" in report["trace"]
+        assert "M142_CHILD_EXIT" not in report["trace"]
+        assert "panic:" not in report["install"]
         assert A+"/product.bin" in files.entries(g)
     assert ui.s.s.document(disk,A+'/.EngacerMSI/source.msi',len(source))==source
     report["values"]=service_registry()

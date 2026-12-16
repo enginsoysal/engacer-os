@@ -2589,7 +2589,7 @@ static const api8 api8_table[]={
  API8(GetAdaptersAddresses,41),API8(GetAddrInfoW,37),API8(FreeAddrInfoW,37),
  API8(EnumProcesses,40),{"K32EnumProcesses",(void*)(uintptr_t)&f_EnumProcesses,1},
  {"GetProcessMemoryInfo",(void*)(uintptr_t)&f_K32GetProcessMemoryInfo,40},
- API8(getsockopt,37),API8(setsockopt,37),API8(WSARecv,37),API8(WSASend,37),API8(WSAGetOverlappedResult,37),
+ API8(WSAIoctl,37),API8(ConnectEx,39),API8(getsockopt,37),API8(setsockopt,37),API8(WSARecv,37),API8(WSASend,37),API8(WSAGetOverlappedResult,37),
  API8(WSASocketW,37),API8(listen,37),API8(accept,37),API8(connect,37),
  API8(getpeername,37),API8(send,37),API8(recv,37),
  API8(socket,37),API8(closesocket,37),API8(bind,37),API8(getsockname,37),

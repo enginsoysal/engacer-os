@@ -55,6 +55,7 @@ static pending_io147 *pending_head147;
 static lock142 pending_lock147;
 static int try_io147(pending_io147 *p){
  if(p->canceled)return -995;
+ if(p->op==LOOP_CONNECT147)return loop147(LOOP_CONNECT147,p->h,p->length,0,0);
  if(p->op!=LOOP_ACCEPT147)return loop147(p->op,p->h,(uintptr_t)p->data,p->length,0);
  int result=loop147(LOOP_ACCEPT147,p->h,p->accepted,0,0);
  if(result<0)return result;
@@ -140,6 +141,26 @@ static int submit_io147(pending_io147 *p,unsigned *sent){
  lock_leave142(&pending_lock147);
  return loop_result_unlocked147(result);
 }
+static int MS f_ConnectEx(HANDLE h,const endpoint147 *addr,int size,void *data,unsigned length,unsigned *sent,overlapped143 *ov){
+ (void)data;
+ if(length){last8(10045);return 0;}
+ if(size<16||!access_wsa147(addr,16,1)){last8(10014);return 0;}
+ if(addr->family!=2){last8(10047);return 0;}
+ if(addr->address&&addr->address!=0x0100007f){last8(10051);return 0;}
+ pending_io147 p={.h=h,.op=LOOP_CONNECT147,.overlap=ov,.length=addr->port};
+ return !submit_io147(&p,sent);
+}
+static int MS f_WSAIoctl(HANDLE h,unsigned op,const void *input,unsigned in_size,void *output,unsigned out_size,
+ unsigned *done,overlapped143 *ov,void *callback){
+ static const uint8_t connect_id[16]={0xb9,0x07,0xa2,0x25,0xf3,0xdd,0x60,0x46,0x8e,0xe9,0x76,0xe5,0x8c,0x74,0x06,0x3e};
+ udp147 *s=acquire_udp147(h);if(!s)return -1;
+ if(op!=0xc8000006u||!s->stream||ov||callback)return finish_udp147(10045,0);
+ if(in_size!=16||out_size<8||!access_wsa147(input,16,1)||!access_wsa147(output,8,2)||!access_wsa147(done,4,2))
+  return finish_udp147(10014,0);
+ if(memcmp(input,connect_id,16))return finish_udp147(10045,0);
+ *(uintptr_t *)output=(uintptr_t)&f_ConnectEx;*done=8;
+ return finish_udp147(0,0);
+}
 static int MS f_AcceptEx(HANDLE listener,HANDLE connection,void *buffer,unsigned read,
  unsigned local,unsigned remote,unsigned *received,overlapped143 *ov){
  if(read||local<32||remote<32||local>65536||remote>65536||!access_wsa147(buffer,local+remote,2)){
@@ -157,6 +178,10 @@ static void MS f_GetAcceptExSockaddrs(void *buffer,unsigned read,unsigned local,
  *a=(void*)((uint8_t*)buffer+16);*b=(void*)((uint8_t*)buffer+local+16);*alen=*blen=16;
 }
 static int MS f_setsockopt(HANDLE h,int level,int name,const void *data,int n){
+ if(level==65535&&name==0x7010&&!n){
+  if(loop147(LOOP_LOCAL147,h,0,0,0)>0&&loop147(LOOP_PEER147,h,0,0,0)>0)return 0;
+  return loop_result_unlocked147(-10057);
+ }
  if(level!=65535||name!=0x700b||n!=8)return loop_result_unlocked147(-10042);
  if(!access_wsa147(data,8,1))return loop_result_unlocked147(-10014);
  int port=loop147(LOOP_LOCAL147,h,0,0,0);
