@@ -65,7 +65,7 @@ static void service_boot162(const char *root,const char *user,void *boot_tx162){
  }
  if(seen!=7||!name[0])return;
  unsigned n=length8(h->alias);
- if(!n||!prefix8(image,h->alias)||image[n]!='\\'||!win_tx_relative147(image+n+1,'\\'))return;
+ if(!n||length8(image)<=n||memcmp(image,h->alias,n)||image[n]!='\\'||!win_tx_relative147(image+n+1,'\\'))return;
  char relative[256];copy8(relative,image+n+1,256);
  for(unsigned i=0;relative[i];i++)if(relative[i]=='\\')relative[i]='/';
  const win_tx_file147 *file=0;

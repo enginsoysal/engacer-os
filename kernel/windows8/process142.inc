@@ -470,10 +470,11 @@ unsigned w8_shutdown_services147(void){
  }
  wake_process_waiters142();
  uint64_t start=m3_clock_ticks();
- while(w8_tasks_alive()&&m3_clock_ticks()-start<500){
+ while(w8_tasks_alive()&&m3_clock_ticks()-start<3000){
   if(w8_runnable())w8_pump();
   else __asm__ volatile("pause");
  }
+ if(w8_tasks_alive())serial_text("W8_SERVICE_STOP_TIMEOUT\n");
  return !w8_tasks_alive();
 }
 static int64_t process_service_take_control1411(void){
