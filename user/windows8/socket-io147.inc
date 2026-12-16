@@ -55,7 +55,7 @@ static pending_io147 *pending_head147;
 static lock142 pending_lock147;
 static int try_io147(pending_io147 *p){
  if(p->canceled)return -995;
- if(p->op==LOOP_CONNECT147)return loop147(LOOP_CONNECT147,p->h,p->length,0,0);
+ if(p->op==LOOP_CONNECT147)return loop147(LOOP_CONNECT147,p->h,p->length,p->remote,0);
  if(p->op!=LOOP_ACCEPT147)return loop147(p->op,p->h,(uintptr_t)p->data,p->length,0);
  int result=loop147(LOOP_ACCEPT147,p->h,p->accepted,0,0);
  if(result<0)return result;
@@ -146,8 +146,7 @@ static int MS f_ConnectEx(HANDLE h,const endpoint147 *addr,int size,void *data,u
  if(length){last8(10045);return 0;}
  if(size<16||!access_wsa147(addr,16,1)){last8(10014);return 0;}
  if(addr->family!=2){last8(10047);return 0;}
- if(addr->address&&addr->address!=0x0100007f){last8(10051);return 0;}
- pending_io147 p={.h=h,.op=LOOP_CONNECT147,.overlap=ov,.length=addr->port};
+ pending_io147 p={.h=h,.op=LOOP_CONNECT147,.overlap=ov,.length=addr->port,.remote=addr->address};
  return !submit_io147(&p,sent);
 }
 static int MS f_WSAIoctl(HANDLE h,unsigned op,const void *input,unsigned in_size,void *output,unsigned out_size,

@@ -1,5 +1,4 @@
-/* Winsock 2.2 subset. The loopback namespace is process-private.
- * External endpoints and unsupported protocols fail explicitly. */
+/* Winsock subset with local UDP, local streams and outbound IPv4 TCP. */
 typedef struct {
  uint16_t version,high,max_sockets,max_datagram;
  uint64_t vendor;
@@ -37,8 +36,8 @@ static int MS f_WSAStartup(uint16_t version,wsa_info147 *out){
  ++startup_count147;
  lock_leave142(&network_lock147);
  memset(out,0,sizeof(*out));out->version=out->high=0x202;
- copy8(out->description,"Engacer process-local IPv4 UDP",sizeof(out->description));
- copy8(out->status,"Loopback only",sizeof(out->status));
+ copy8(out->description,"Engacer IPv4 TCP and local UDP",sizeof(out->description));
+ copy8(out->status,"Outbound TCP and loopback",sizeof(out->status));
  return 0;
 }
 static int finish_udp147(unsigned,int);
@@ -112,7 +111,7 @@ static int MS f_bind(HANDLE h,const endpoint147 *addr,int size){
  if(addr->family!=2)return finish_udp147(10047,0);
  if(s->stream){
   if(addr->address&&addr->address!=0x0100007f)return finish_udp147(10049,0);
-  return loop_result147(loop147(LOOP_BIND147,h,addr->port,0,0));
+  return loop_result147(loop147(LOOP_BIND147,h,addr->port,addr->address,0));
  }
  if(addr->address!=0x0100007f)return finish_udp147(10049,0);
  if(addr->port&&find_udp147(addr->port))return finish_udp147(10048,0);
@@ -125,6 +124,7 @@ static int MS f_getsockname(HANDLE h,endpoint147 *addr,int *size){
  if(port<=0)return finish_udp147(10022,0);
  if(!access_wsa147(size,4,3)||*size<16||!access_wsa147(addr,16,2))return finish_udp147(10014,0);
  *addr=(endpoint147){.family=2,.port=(uint16_t)port,.address=0x0100007f};*size=16;
+ if(s->stream)return loop_result147(loop147(LOOP_ADDRESS147,h,(uintptr_t)&addr->address,0,0));
  return finish_udp147(0,0);
 }
 static int MS f_ioctlsocket(HANDLE h,unsigned op,unsigned *value){

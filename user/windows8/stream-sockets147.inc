@@ -16,14 +16,23 @@ static int MS f_listen(HANDLE h,int backlog){
 static int MS f_connect(HANDLE h,const endpoint147 *addr,int size){
  if(size<16||!access_wsa147(addr,16,1))return loop_result_unlocked147(-10014);
  if(addr->family!=2)return loop_result_unlocked147(-10047);
- if(addr->address!=0x0100007f&&addr->address)return loop_result_unlocked147(-10051);
- return loop_result_unlocked147(loop147(LOOP_CONNECT147,h,addr->port,0,0));
+ uint32_t address=addr->address;
+ uint16_t port=addr->port;
+ for(;;){
+  int result=loop147(LOOP_CONNECT147,h,port,address,0);
+  if(result!=-10035)return loop_result_unlocked147(result);
+  udp147 *s=acquire_udp147(h);if(!s)return -1;
+  if(s->nonblocking)return loop_result147(result);
+  lock_leave142(&network_lock147);
+  sys8(W8_SYS_SLEEP,10,0,0,0,0);
+ }
 }
 static int MS f_getpeername(HANDLE h,endpoint147 *addr,int *size){
  if(!access_wsa147(size,4,3)||*size<16||!access_wsa147(addr,16,2))return loop_result_unlocked147(-10014);
  int port=loop147(LOOP_PEER147,h,0,0,0);
  if(port<0)return loop_result_unlocked147(port);
- *addr=(endpoint147){.family=2,.port=(uint16_t)port,.address=0x0100007f};*size=16;return 0;
+ *addr=(endpoint147){.family=2,.port=(uint16_t)port,.address=0x0100007f};*size=16;
+ return loop_result_unlocked147(loop147(LOOP_ADDRESS147,h,(uintptr_t)&addr->address,1,0));
 }
 static int stream_operation147(HANDLE h,unsigned op,uint64_t arg,unsigned n,unsigned peek){
  for(;;){

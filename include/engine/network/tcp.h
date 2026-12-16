@@ -11,4 +11,14 @@ void tcp7_abort(void);
 void tcp7_receive(const net7_ipv4 *);
 void tcp7_pump(void);
 unsigned tcp7_active(void);
+#ifdef ENGINE_M14
+unsigned tcp7_app_connect(uint32_t,unsigned);
+unsigned tcp7_app_status(void);
+unsigned tcp7_app_write(const void *,unsigned);
+unsigned tcp7_app_read(void *,unsigned,unsigned);
+void tcp7_app_close(void);
+void tcp7_app_abort(void);
+unsigned tcp7_app_port(void);
+uint32_t tcp7_app_address(void);
+#endif
 #endif
