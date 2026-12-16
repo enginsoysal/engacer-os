@@ -1,0 +1,17 @@
+{
+  "sqlite3.exe": [
+    "stale reference rejected",
+    "empty output rejected",
+    "failed exit rejected"
+  ],
+  "7z.exe": [
+    "stale reference rejected",
+    "empty output rejected",
+    "failed exit rejected"
+  ],
+  "gofmt.exe": [
+    "stale reference rejected",
+    "empty output rejected",
+    "failed exit rejected"
+  ]
+}

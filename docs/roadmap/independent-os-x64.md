@@ -14,8 +14,8 @@ Work in order. Budget at most four hours per iteration including documentation a
 | B04 | [Lumen distribution](b04.md). Complete for QEMU UEFI installation, two disk-only starts, profile defaults and Calendar persistence. Stock control rejected. |
 | B05 | [Source and license review](b05.md). B03 and B04 source kits, notices, external inputs and rebuild comparisons. Keep the companion with each image. |
 | B06 | [Automated build checks](b06.md). Host, source and profile checks rejected nine deliberate regressions before compilation. |
-| X01 | Baseline two known apps and an unseen x64 command-line app against real outputs and cold boot. |
-| X02 | Remove app-name defaults. Build without bundled 7-Zip and launch a different MSI product. |
+| X01 | [Three x64 command-line tasks](x01.md). Verified 7-Zip, SQLite and gofmt outputs after cold boot and with new inputs. Only 7-Zip used the guest installer. |
+| X02 | Remove app-name defaults. Build without bundled 7-Zip and launch a different MSI product. On double-click, automatically review the selected MSI and show one install confirmation or a specific blocking reason. |
 | X03 | Measure process slots, file counts, memory and disk per task, including precise failure reasons. |
 | X04 | 2612.16.3a. Exchange changing data with a separate TCP server using a stock x64 client. |
 | X05 | 2612.16.3b. DNS, unknown names, refusal, cancellation and timeout. |

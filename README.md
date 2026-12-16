@@ -5,6 +5,8 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
+[X01 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x01-x64-preview) · [Three x64 command-line tasks and limitations](docs/roadmap/x01.md). X01 reproduces the B06 ISO. Only 7-Zip was installed through Windows Apps. The test staged SQLite and gofmt separately.
+
 [B06 desktop preview](https://github.com/enginsoysal/engacer-os/releases/tag/b06-desktop-preview) · [Check a build and reproduce the tests](docs/roadmap/b06.md). This separate preview exercises the build process. The regular desktop release remains 2612.16.2.
 
 [Build the Lumen example distribution](docs/roadmap/b04.md) with its own setup, welcome file, appearance and initial app selection. [B04 preview media](https://github.com/enginsoysal/engacer-os/releases/tag/b04-lumen-preview) are separate from regular desktop releases. See the [component licenses and corresponding sources](docs/roadmap/b05.md) before redistributing either build.

@@ -1,0 +1,39 @@
+{
+  "seed": "10312614d3a5b2aa",
+  "files": {
+    "sample.go": "5f0b394682c6cfe4bac835d4547a3004cd2980386c7fe1da20337def6fc0d4de",
+    "sample.db": "454097dc4dbf9c14490cef4d06e747ae13f097ffcbb0dd33bd553157c0a8476d",
+    "gofmt.exe": "5258ef06520097f8ec3642de634d3b9a747af0c2d726bbb284a3667b191b756d",
+    "sqlite3.exe": "3627c4ce2632949ee6d795c92e0a33f68fb30235f0a55a7719f0636414d8e1d3",
+    "xrun0.exe": "a379d8465c686cffb2af324476cd6fe439051fa53f3b8a1991231d18d6946211",
+    "xrun1.exe": "0358a5bf1ce0e676fee1fa83359279983614b9e67b4016baa80e690837d10577",
+    "xrun2.exe": "d9b7cdb36ebb528e02d23b070359e0bc3e24146a12180c796bdddd4fbf4e5744"
+  },
+  "cases": {
+    "sqlite3.exe": {
+      "state": 3,
+      "code": 393222,
+      "message": "The main program and its child processes have finished.",
+      "output": "Mapped PE image: xrun1.exe bytes=20480 source-fnv32=3395409870\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/xrun1.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: sqlite3.exe bytes=4329472 source-fnv32=1608353912\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/sqlite3.exe\nRunning the Windows executable in a protected process.\n\n",
+      "log": [
+        "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+        "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000",
+        "M8_JOB_FAILED code=0x0000000000060006"
+      ],
+      "sha256": "3627c4ce2632949ee6d795c92e0a33f68fb30235f0a55a7719f0636414d8e1d3",
+      "args": [
+        "-batch",
+        "-bail",
+        "C:\\Program Files\\7-Zip\\sample.db",
+        "SELECT count(*),sum(value),min(value),max(value) FROM sample;"
+      ],
+      "expected": "4|113812|4145|54181",
+      "marker": "Mapped PE image: sqlite3.exe bytes=4329472 source-fnv32=1608353912",
+      "matched": false
+    }
+  },
+  "boot": [
+    "M6_INSTALLED_VOLUME",
+    "M7_DESKTOP_READY build=8b0a5b43cff2b8744b0e8c842217e519"
+  ]
+}

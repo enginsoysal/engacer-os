@@ -1,0 +1,103 @@
+{
+  "seed": "8623374e787b8d5d",
+  "staged": false,
+  "media": {
+    "commit": "fa7ce0ad0e9651c114145ca8c28e9c848299d017",
+    "build_id": "8b0a5b43cff2b8744b0e8c842217e519",
+    "sources_checked": 970,
+    "artifacts_checked": 13,
+    "efi_bytes": 67108864,
+    "media": {
+      "EngacerOS-M14LOCAL.iso": {
+        "sha256": "c4206d0673a049411173091df7096946b82f23cce329e3c3312bc622d807042a",
+        "size": 76699648
+      },
+      "EngacerOS-M14LOCAL-usb.img": {
+        "sha256": "261b57cf11e056e46bec46ce995485286096e97c00710a5f7954114b55f32314",
+        "size": 84934656
+      },
+      "EngacerOS-M14LOCAL-kernel.elf": {
+        "sha256": "493f5b75ca4c34d149cbd5f581ab16f86d529285faad34d6846ff81e72ecb812",
+        "size": 4563376
+      },
+      "EngacerOS-M14LOCAL-installed-kernel.elf": {
+        "sha256": "b8583e7dd4d804ed43573e5cf9157733b6047458a31e4b1fd1e2199ecb83f539",
+        "size": 1941936
+      }
+    }
+  },
+  "files": {
+    "sample.go": "567ca5a286d45ed908ca6aa7f1c56c149c70dcdd517d30fda415489ffc82b575",
+    "sample.db": "b696b99a67e7dc56590b6c587fabd9dabd64da7af0afa4dfc170d117917e7aab",
+    "gofmt.exe": "5258ef06520097f8ec3642de634d3b9a747af0c2d726bbb284a3667b191b756d",
+    "sqlite3.exe": "3627c4ce2632949ee6d795c92e0a33f68fb30235f0a55a7719f0636414d8e1d3",
+    "xrun0.exe": "a379d8465c686cffb2af324476cd6fe439051fa53f3b8a1991231d18d6946211",
+    "xrun1.exe": "0022510dcaf2177fb72154c056cee3f1b5c7f5efcf65ceb042c9a918d10dba80",
+    "xrun2.exe": "b9db0304801510241e80318b212b09a16f70cff9ec85f1162aa1226bff24fbb1"
+  },
+  "cases": {
+    "sqlite3.exe": {
+      "state": 2,
+      "code": 0,
+      "message": "",
+      "output": "Mapped PE image: xrun1.exe bytes=20480 source-fnv32=1605866614\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/xrun1.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: sqlite3.exe bytes=4329472 source-fnv32=1608353912\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/sqlite3.exe\nRunning the Windows executable in a protected process.\n\n4|115529|14158|36189\n\r",
+      "log": [
+        "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+        "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000",
+        "M8_JOB_DONE code=0x0000000000000000"
+      ],
+      "sha256": "3627c4ce2632949ee6d795c92e0a33f68fb30235f0a55a7719f0636414d8e1d3",
+      "args": [
+        "-batch",
+        "-bail",
+        "C:\\Program Files\\7-Zip\\sample.db",
+        "SELECT count(*),sum(value),min(value),max(value) FROM sample;"
+      ],
+      "expected": "4|115529|14158|36189",
+      "marker": "Mapped PE image: sqlite3.exe bytes=4329472 source-fnv32=1608353912",
+      "matched": true
+    },
+    "7z.exe": {
+      "state": 2,
+      "code": 0,
+      "message": "",
+      "output": "Mapped PE image: xrun2.exe bytes=20480 source-fnv32=565924344\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/xrun2.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: 7z.exe bytes=598016 source-fnv32=3630620550\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtSetInformationFile\n\r\n7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\r\n\r\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll\nUnavailable provider export: ntdll.dll!NtSetInformationFile\nScanning\r\n  0M Scan C:\\Program Files\\7-Zip\\\r                                 \r1 file, 64 bytes (1 KiB)\r\n\r\n  0%\r    \rSHA256                                                                    Size  Name\r\n---------------------------------------------------------------- -------------  ------------\r\n  0% sample.go\r              \r567ca5a286d45ed908ca6aa7f1c56c149c70dcdd517d30fda415489ffc82b575            64  sample.go\r\n  0% 1 sample.go\r                \r---------------------------------------------------------------- -------------  ------------\r\n567ca5a286d45ed908ca6aa7f1c56c149c70dcdd517d30fda415489ffc82b575            64  \r\n\r\nSize: 64\r\n\r\nSHA256 for data:              567ca5a286d45ed908ca6aa7f1c56c149c70dcdd517d30fda415489ffc82b575\r\n\r\nEverything is Ok\r\n",
+      "log": [
+        "M8_CPL3_CREATED command=0x0000000000000003 pid=0x000000000000000a",
+        "M142_CHILD_EXIT pid=0x000000000000000b code=0x0000000000000000",
+        "M8_JOB_DONE code=0x0000000000000000"
+      ],
+      "sha256": "dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76",
+      "args": [
+        "h",
+        "-scrcSHA256",
+        "C:\\Program Files\\7-Zip\\sample.go"
+      ],
+      "expected": "567ca5a286d45ed908ca6aa7f1c56c149c70dcdd517d30fda415489ffc82b575",
+      "marker": "Mapped PE image: 7z.exe bytes=598016 source-fnv32=3630620550",
+      "matched": true
+    },
+    "gofmt.exe": {
+      "state": 2,
+      "code": 0,
+      "message": "",
+      "output": "Mapped PE image: xrun0.exe bytes=20480 source-fnv32=1403041946\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/xrun0.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: gofmt.exe bytes=3727360 source-fnv32=219695842\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/gofmt.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtCreateWaitCompletionPacket\nVirtualAlloc failed: base=36176417259520 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=37275928887296 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=37275928887296 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=37275928887296 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=37275928887296 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=38375440515072 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=38375440515072 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=38375440515072 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=38375440515072 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=39474952142848 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=39474952142848 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=39474952142848 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=39474952142848 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=40574463770624 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=40574463770624 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=40574463770624 bytes=4194304 flags=8192 protect=4 error=487\npackage sample\n\nfunc sum8623374e787b8d5d(a, b int) int { return a + b }\n",
+      "log": [
+        "M8_CPL3_CREATED command=0x0000000000000003 pid=0x000000000000000c",
+        "M142_CHILD_EXIT pid=0x000000000000000d code=0x0000000000000000",
+        "M8_JOB_DONE code=0x0000000000000000"
+      ],
+      "sha256": "5258ef06520097f8ec3642de634d3b9a747af0c2d726bbb284a3667b191b756d",
+      "args": [
+        "C:\\Program Files\\7-Zip\\sample.go"
+      ],
+      "expected": "package sample\n\nfunc sum8623374e787b8d5d(a, b int) int { return a + b }",
+      "marker": "Mapped PE image: gofmt.exe bytes=3727360 source-fnv32=219695842",
+      "matched": true
+    }
+  },
+  "boot": [
+    "M6_INSTALLED_VOLUME",
+    "M7_DESKTOP_READY build=8b0a5b43cff2b8744b0e8c842217e519"
+  ]
+}
