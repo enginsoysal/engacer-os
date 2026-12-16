@@ -431,7 +431,7 @@ static int64_t process_service_set_status1411(uint64_t address){
  if(!space->service_name1411[0]||!process_objects142[space->object].service_connected1411)return -1063;
  w8_service_status1411 status;
  if(user8(address,&status,sizeof(status),0))return -998;
- if(status.type!=16||status.state<1||status.state>4||(status.accepted&~1u)||
+ if(status.type!=16||status.state<1||status.state>4||(status.accepted&~5u)||
     (status.state!=4&&status.accepted))return -87;
  unsigned previous=space->service_status1411.state;
  if((previous==1&&status.state!=1)||(previous==3&&status.state!=3&&status.state!=1)||
@@ -454,6 +454,27 @@ static int64_t process_service_stop1411(uint64_t address,uint64_t output){
  target->service_stop_pending1411=1;
  wake_process_waiters142();
  return 0;
+}
+unsigned w8_shutdown_services147(void){
+ if(w8_pending())return 0;
+ for(unsigned i=0;i<SPACES142;++i){
+  private_space142 *space=spaces142[i];
+  if(!space||!space->service_name1411[0]||space->service_stop_requested1411)continue;
+  if(space->service_status1411.state!=4||!(space->service_status1411.accepted&5))return 0;
+ }
+ for(unsigned i=0;i<SPACES142;++i){
+  private_space142 *space=spaces142[i];
+  if(!space||!space->service_name1411[0]||space->service_stop_requested1411)continue;
+  space->service_stop_requested1411=1;
+  space->service_stop_pending1411=(space->service_status1411.accepted&4)?5:1;
+ }
+ wake_process_waiters142();
+ uint64_t start=m3_clock_ticks();
+ while(w8_tasks_alive()&&m3_clock_ticks()-start<500){
+  if(w8_runnable())w8_pump();
+  else __asm__ volatile("pause");
+ }
+ return !w8_tasks_alive();
 }
 static int64_t process_service_take_control1411(void){
  private_space142 *space=spaces142[active_space142];

@@ -57,9 +57,16 @@ static uint16_t power_read16_11(uint16_t port){uint16_t value;__asm__ volatile("
 static void power_write16_11(uint16_t port,uint16_t value){__asm__ volatile("outw %0,%1"::"a"(value),"Nd"(port));}
 static unsigned power_request11(unsigned shutdown){
  if(m6_volume()->readonly){start_message11("The system volume needs recovery. A safe power operation could not be confirmed.");return 0;}
- if(file_job_state11.active||file_job_state11.waiting||w8_tasks_alive()||transfer_owner74){start_message11("Finish or cancel the active transfer/installer before using power controls.");return 0;}
+ if(file_job_state11.active||file_job_state11.waiting||w8_pending()||transfer_owner74){start_message11("Finish or cancel the active transfer/installer before using power controls.");return 0;}
  for(unsigned i=0;i<DESKTOP_WINDOWS;++i)if(model.windows[i].live&&apps[i].dirty){start_message11("Save your unsaved work and try again. Power controls keep the system running.");return 0;}
  if(shutdown&&!start_power_shutdown11){start_message11("Shutdown is not available for this firmware profile. Your session is still running.");return 0;}
+#ifdef ENGINE_M14
+ if(w8_tasks_alive()&&!w8_shutdown_services147()){
+  start_message11("Waiting for application services to stop. Please try again.");return 0;
+ }
+#else
+ if(w8_tasks_alive())return 0;
+#endif
  for(unsigned i=0;i<storage_count();++i)if(storage_writable(storage_get(i))&&storage_flush(i)){start_message11("A disk did not confirm its cache flush. Power operation stopped; check recovery.");return 0;}
  audio74_stop();serial_text(shutdown?"M11_USER_SHUTDOWN_CONFIRMED\n":"M11_USER_RESTART_CONFIRMED\n");
  if(!shutdown){if(power_reset_port11)out8(power_reset_port11,power_reset_value11);out8(0xcf9,6);for(unsigned i=0;i<100000;++i)if(!(in8(0x64)&2)){out8(0x64,0xfe);break;}start_message11("Restart did not complete. Your session is still running.");return 0;}

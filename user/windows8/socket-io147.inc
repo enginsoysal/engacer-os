@@ -99,15 +99,27 @@ static int cancel_socket147(HANDLE h,const overlapped143 *ov){
  if(!canceled)last8(1168);
  return canceled;
 }
+static int MS f_SetFileCompletionNotificationModes(HANDLE h,unsigned char flags){
+ if(flags&~3u){last8(87);return 0;}
+ udp147 *s=acquire_udp147(h);
+ if(!s){last8(6);return 0;}
+ if(!s->stream||!s->overlapped||!s->completion){finish_udp147(50,0);return 0;}
+ /* Sockets have no implicit file event. The low bit suppresses completion
+  * packets for synchronous success only. Pending I/O always posts. */
+ s->completion_modes|=flags;
+ lock_leave142(&network_lock147);return 1;
+}
 static int submit_io147(pending_io147 *p,unsigned *sent){
  if(!access_wsa147(p->overlap,sizeof(*p->overlap),3)||(sent&&!access_wsa147(sent,4,2)))return loop_result_unlocked147(-10014);
  udp147 *s=acquire_udp147(p->h);if(!s)return -1;
  if(!s->stream||!s->overlapped)return finish_udp147(10045,0);
+ unsigned modes=s->completion_modes;
  p->port=s->completion;p->key=s->key;
  lock_leave142(&network_lock147);
  lock_enter142(&pending_lock147);
  int result=try_io147(p);
  if(result>=0){
+  if(modes&1)p->port=0;
   if(sent)*sent=(unsigned)result;
   finish_io147(p,result);result=0;
  }else if(result==-10035){

@@ -16,7 +16,7 @@ typedef struct datagram147 {
 typedef struct {
  HANDLE handle;
  uint16_t port;
- unsigned nonblocking,queued,stream,overlapped;
+ unsigned nonblocking,queued,stream,overlapped,completion_modes;
  HANDLE completion,key;
  datagram147 *head,*tail;
 } udp147;
