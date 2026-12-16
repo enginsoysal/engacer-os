@@ -34,7 +34,7 @@ void msica_close147(msica147*actions){if(actions){for(unsigned i=0;i<actions->co
 unsigned msica_prepare147(msia_plan147*p,msica147**out){
  if(!p||!p->costed||!out)return 87;*out=0;msica147*actions=0;unsigned status=0;
  for(unsigned i=0;i<p->action_count&&!status;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_ERROR147){status=87;break;}if(condition==MSIC_FALSE147)continue;
-  if(a->kind==MSIA_PROPERTY147){unsigned captures=0;for(unsigned k=i+1;k<p->action_count;++k)if(msia_dll_type147(p->actions[k].kind)&&equal8(a->source,p->actions[k].name))captures=1;if(!captures){status=50;break;}status=msia_property_action147(p,i);continue;}if(!a->kind)continue;
+  if(a->kind==MSIA_PROPERTY147){unsigned captures=p->service_property[0]&&equal8(a->source,p->service_property);for(unsigned k=i+1;k<p->action_count;++k)if(msia_dll_type147(p->actions[k].kind)&&equal8(a->source,p->actions[k].name))captures=1;if(!captures){status=50;break;}status=msia_property_action147(p,i);continue;}if(!a->kind)continue;
   unsigned lower=0,upper=0;for(unsigned k=0;k<p->action_count;++k){msia_action147*b=p->actions+k;if(job8->command==W8_REMOVE){if(equal8(b->name,"RemoveRegistryValues")||equal8(b->name,"RemoveShortcuts")){if(b->sequence>lower)lower=b->sequence;}if(equal8(b->name,"RemoveFiles"))upper=b->sequence;}else{if(equal8(b->name,"InstallFiles"))lower=b->sequence;if(equal8(b->name,"InstallFinalize"))upper=b->sequence;}}if(!lower||!upper||a->sequence<=lower||a->sequence>=upper){status=50;break;}
   msi8_blob blob=binary_actions147(a);if(!blob.data){status=50;break;}free8(blob.data);
   if(!actions){actions=calloc8(1,sizeof(*actions));if(!actions){status=8;break;}}if(actions->count==16){status=1816;break;}

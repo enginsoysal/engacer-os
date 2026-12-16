@@ -508,7 +508,10 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
 #ifdef ENGINE_M14
  char service_name[256]={0};
  if(service){
-  if(spaces142[active_space142]->app_admission1410!=W8_RUN)return -5;
+  if(spaces142[active_space142]->app_admission1410!=W8_RUN){
+   if(active_space142||input8.command!=W8_INSTALL||!installer_authority147()||
+      request.inherit147||request.flags||request.startup_flags147)return -5;
+  }
   unsigned root=length8(input8.product_root);
   if(compat_x86||!root||!prefix8(request.source,input8.product_root)||request.source[root]!='/')return -5;
   error=process_service_name1411(service,service_name);
@@ -527,6 +530,9 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  process_objects142[object].parent_pid=spaces142[caller]->input.process_id;
 #ifdef ENGINE_M14
  if(service){
+  /* A service always runs as an ordinary private app, even during MSI setup. */
+  spaces142[target]->install_authority147=0;
+  spaces142[target]->app_admission1410=W8_RUN;
   copy8(spaces142[target]->service_name1411,service_name,256);
   spaces142[target]->service_status1411=(w8_service_status1411){.type=16,.state=2};
  }

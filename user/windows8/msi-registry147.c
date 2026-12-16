@@ -193,10 +193,30 @@ static unsigned service_rows147(msia_plan147 *p,msij147 *j,msi8_table *t,msi8_ta
     msia_format147(p,msi8_text(t,0,2),display,sizeof(display))||
     msia_format147(p,msi8_text(t,0,12),description,sizeof(description)))return 87;
  if(!msia_leaf147(name,len8(name))||!equal8(other,name)||!ascii_reg147(name))return 87;
- if(msi8_integer(t,0,3)!=16||msi8_integer(t,0,4)!=3||
-    (msi8_integer(t,0,5)&~32768)!=1||msi8_integer(ctl,0,2)!=128||
+ unsigned start=msi8_integer(t,0,4),events=msi8_integer(ctl,0,2);
+ if(msi8_integer(t,0,3)!=16||(start!=3&&start!=2)||
+    (msi8_integer(t,0,5)&~32768)!=1||(events!=128&&events!=163)||
     *msi8_text(ctl,0,3))return 50;
- for(unsigned i=6;i<=10;i++)if(*msi8_text(t,0,i))return 50;
+ if((events==163)!=(p->service_actions==15)||(start==2&&events!=163))return 50;
+ if(events==163&&msi8_integer(ctl,0,4)!=1)return 50;
+ if(*msi8_text(t,0,6)||*msi8_text(t,0,7)||*msi8_text(t,0,9))return 50;
+ const char *account=msi8_text(t,0,8);
+ if(*account&&!equal8(account,"LocalSystem"))return 50;
+ const char *args=msi8_text(t,0,10);
+ unsigned n=len8(args);
+ if(n>=3&&n<sizeof(p->service_property)+2&&args[0]=='['&&args[n-1]==']'){
+  memcpy(p->service_property,args+1,n-2);p->service_property[n-2]=0;
+ }
+ char expanded[1024];
+ if(msia_format147(p,args,expanded,sizeof(expanded))||
+    len8(image)+len8(expanded)+4>sizeof(p->service_command))return 206;
+ if(msia_file_path147(p,f,p->service_source))return 87;
+ p->service_events=events;
+ copy8(p->service_name,name,sizeof(p->service_name));
+ copy8(p->service_command,"\"",sizeof(p->service_command));
+ append8(p->service_command,image,sizeof(p->service_command));
+ append8(p->service_command,expanded[0]?"\" ":"\"",sizeof(p->service_command));
+ append8(p->service_command,expanded,sizeof(p->service_command));
  if(!j)return 0;
  char key[256]="System\\CurrentControlSet\\Services\\";
  append8(key,name,sizeof(key));
@@ -207,14 +227,16 @@ static unsigned service_rows147(msia_plan147 *p,msij147 *j,msi8_table *t,msi8_ta
  status=snapshot_keys147(j,1,64,key);
  if(!status)status=service_value147(j,key,"ImagePath",image,0);
  if(!status)status=service_value147(j,key,"Type",0,16);
- if(!status)status=service_value147(j,key,"Start",0,3);
+ if(!status)status=service_value147(j,key,"Start",0,start);
  if(!status)status=service_value147(j,key,"ErrorControl",0,1);
+ if(!status&&expanded[0])status=service_value147(j,key,"Arguments",expanded,0);
  if(!status&&display[0])status=service_value147(j,key,"DisplayName",display,0);
  if(!status&&description[0])status=service_value147(j,key,"Description",description,0);
  return status;
 }
 unsigned msireg_services147(msia_plan147 *p,msij147 *j){
- if(p->service_actions!=6)return 50;
+ if(p->service_actions!=6&&p->service_actions!=15)return 50;
+ unsigned stop=0,launch=0;
  unsigned remove=0,files=0,install=0,final=0,del=0,init=0;
  for(unsigned i=0;i<p->action_count;i++){
   msia_action147 *a=p->actions+i;
@@ -222,15 +244,59 @@ unsigned msireg_services147(msia_plan147 *p,msij147 *j){
   if(equal8(a->name,"RemoveFiles"))remove=a->sequence;
   if(equal8(a->name,"InstallFiles"))files=a->sequence;
   if(equal8(a->name,"InstallFinalize"))final=a->sequence;
-  if(equal8(a->name,"DeleteServices")&&!a->condition[0])del=a->sequence;
-  if(equal8(a->name,"InstallServices")&&!a->condition[0])install=a->sequence;
+  if(!a->condition[0]||equal8(a->condition,"VersionNT")){
+   if(equal8(a->name,"DeleteServices"))del=a->sequence;
+   if(equal8(a->name,"InstallServices"))install=a->sequence;
+   if(equal8(a->name,"StopServices"))stop=a->sequence;
+   if(equal8(a->name,"StartServices"))launch=a->sequence;
+  }
  }
+ if(p->service_actions==15&&(stop<=init||stop>=del||launch<=install||launch>=final))return 50;
  if(!init||init>=del||del>=remove||remove>=files||files>=install||install>=final)return 50;
  msi8_table t=msi8_table_open("ServiceInstall"),ctl=msi8_table_open("ServiceControl");
  unsigned status=service_rows147(p,j,&t,&ctl);
  if(t.data.data)free8(t.data.data);
  if(ctl.data.data)free8(ctl.data.data);
  return status;
+}
+unsigned msireg_control147(msia_plan147 *p,unsigned start){
+ if(!(p->service_events&(start?1:job8->command==W8_REMOVE?32:2)))return 0;
+ uint16_t name[128];
+ if(reg_wide147(p->service_name,name,128))return 87;
+ w8_service_status1411 state={0};
+ w8_process_result child={0};
+ int64_t result;
+ if(start){
+  w8_process_request request={0};
+  copy8(request.source,p->service_source,sizeof(request.source));
+  copy8(request.command,p->service_command,sizeof(request.command));
+  copy8(request.directory,p->product_root,sizeof(request.directory));
+  result=(int64_t)sys8(W8_SYS_PROCESS_CREATE,(uintptr_t)&request,(uintptr_t)&child,(uintptr_t)name,0,0);
+  if(result<0)return (unsigned)-result;
+  sys8(W8_SYS_PROCESS_CLOSE,child.thread,0,0,0,0);
+ }else{
+  result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)name,25,(uintptr_t)&state,0,0);
+  if(result==-1062)return 0;
+  if(result<0)return (unsigned)-result;
+ }
+ uint64_t began=sys8(W8_SYS_TIME,0,0,0,0,0);
+ unsigned error=1053;
+ do{
+  result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)name,22,(uintptr_t)&state,0,0);
+  if(result<0){error=(unsigned)-result;break;}
+  if(!start&&state.state==1){error=0;break;}
+  if(start){
+   result=(int64_t)sys8(W8_SYS_PROCESSES148,child.process,21,0,0,0);
+   if(result<0||state.state==1){error=1067;break;}
+   if(result==1&&state.state==4){error=0;break;}
+  }
+  sys8(W8_SYS_SLEEP,10,0,0,0,0);
+ }while(sys8(W8_SYS_TIME,0,0,0,0,0)-began<30000);
+ if(start){
+  if(error)sys8(W8_SYS_PROCESS_TERMINATE,child.process,error,0,0,0);
+  sys8(W8_SYS_PROCESS_CLOSE,child.process,0,0,0,0);
+ }
+ return error;
 }
 unsigned msireg_snapshot147(msia_plan147*p,msij147*j){
  if(!p||!p->costed||!j)return 87;msi8_table table=msi8_table_open("Registry");if(table.rows>128||(table.rows&&table.columns!=6)){if(table.data.data)free8(table.data.data);return 50;}

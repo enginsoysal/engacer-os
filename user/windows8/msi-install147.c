@@ -84,7 +84,7 @@ static unsigned install_shape147(msia_plan147*p){
  if(msip_get147(&p->properties,"Installed")[0]||msip_get147(&p->properties,"REMOVE")[0]||msip_get147(&p->properties,"REINSTALL")[0]||msip_get147(&p->properties,"_EngacerRemove147")[0]||msip_get147(&p->properties,"_EngacerRemoveDone147")[0])return 50;
  unsigned cost=0;for(unsigned i=0;i<p->action_count;++i)if(equal8(p->actions[i].name,"CostFinalize"))cost=p->actions[i].sequence;
  for(unsigned i=0;i<p->action_count;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_ERROR147)return 87;
-  if(a->kind==MSIA_PROPERTY147){if(a->sequence<=cost)return 50;unsigned captured=0;for(unsigned k=0;k<p->action_count;++k)if(msia_dll_type147(p->actions[k].kind)&&equal8(a->source,p->actions[k].name))captured=1;if(!captured)return 50;unsigned status=msia_property_action147(p,i);if(status)return status;}
+  if(a->kind==MSIA_PROPERTY147){if(a->sequence<=cost)return 50;unsigned captured=p->service_property[0]&&equal8(a->source,p->service_property);for(unsigned k=0;k<p->action_count;++k)if(msia_dll_type147(p->actions[k].kind)&&equal8(a->source,p->actions[k].name))captured=1;if(!captured)return 50;unsigned status=msia_property_action147(p,i);if(status)return status;}
   else if(a->kind&&!msia_dll_type147(a->kind)&&condition!=MSIC_FALSE147)return 50;
  }
  static const char*const required[]={"InstallInitialize","InstallFiles","InstallFinalize"};
@@ -146,6 +146,15 @@ unsigned msia_install147(msia_plan147*p){
   else if(a->kind){if(!files)status=50;else{msia_custom_result147 result;status=msica_run147(actions,p,i,&result);}}
   else if(equal8(a->name,"CreateFolders"))status=msif_directories1412(j,1);
   else if(equal8(a->name,"InstallFiles")){status=msif_promote147(p);files=!status;}
+  else if(equal8(a->name,"StopServices"))status=msireg_control147(p,0);
+  else if(equal8(a->name,"StartServices")){
+   if(!(applied_effects&MSIREG_SERVICE147))status=50;
+   else{
+    progress8(85,"Waiting for the application service to report running.");
+    status=msireg_control147(p,1);
+    if(status)print8("MSI service did not reach running state. Installation was not published.\n");
+   }
+  }
   else if(equal8(a->name,"InstallServices")){
    if(!files)status=50;
    else if(required_effects&MSIREG_SERVICE147){
@@ -173,6 +182,7 @@ unsigned msia_install147(msia_plan147*p){
   }
   sys8(W8_SYS_YIELD,0,0,0,0,0);
  }
+ if(status&&p->service_events==163&&(applied_effects&MSIREG_SERVICE147))msireg_control147(p,0);
  if(!status&&!final)status=50;msil_close147(links);msij_close147(j);msica_close147(actions);return status;
 }
 /* The original effects have finished. Resume only their checked publication. */

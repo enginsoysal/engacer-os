@@ -32,7 +32,8 @@ def grow(b):
     return bytes(data)
 
 interrupt="--interrupt" in sys.argv
-registration="--registration" in sys.argv
+failure="--failed-service" in sys.argv
+registration="--registration" in sys.argv or failure
 fixture=ROOT/"build/2612161-combined/registration-control.msi"
 source=fixture.read_bytes() if registration else grow((ROOT/'third_party/7zip/7z2606-x64.msi').read_bytes())
 path='/Users/Owner/Downloads/cache-control.msi'
@@ -93,7 +94,16 @@ try:
         report['review']=task(g,p,12000)
         desktop.c.shot(g,'review')
         p.desktop(12001,True)
-        if interrupt:
+        if failure:
+            mark=len(g.log())
+            p.desktop(12003,True,settle=False)
+            g.wait("M8_JOB_FAILED",mark,timeout=600)
+            trace=g.log()[mark:]
+            assert "M142_CHILD_CREATED" in trace and "M8_JOB_DONE" not in trace,trace[-1300:]
+            assert A+"/product.bin" not in files.entries(g)
+            report["failed_start_trace"]=trace[-1600:]
+            report["scope"]="Non-service executable must fail activation before publication"
+        elif interrupt:
             mark=len(g.log())
             p.desktop(12003,True,settle=False)
             g.wait('Verifying installed application ownership.',mark,timeout=600)
