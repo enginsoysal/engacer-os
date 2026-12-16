@@ -1309,6 +1309,16 @@ static int token_close1411(HANDLE handle);
 static HANDLE associate_socket147(HANDLE,HANDLE,uintptr_t);
 #include "completion-port1411.inc"
 #include "winsock147.inc"
+static int MS f_EnumProcesses(unsigned *out,unsigned bytes,unsigned *used){
+ w8_process_snapshot148 view;
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)&view,0,0,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ unsigned n=bytes/sizeof(*out);
+ if(n>view.count)n=view.count;
+ if(!access_wsa147(used,sizeof(*used),2)||!access_wsa147(out,n*sizeof(*out),2)){last8(998);return 0;}
+ for(unsigned i=0;i<n;i++)out[i]=view.records[i].pid;
+ *used=n*sizeof(*out);return 1;
+}
 #include "stream-sockets147.inc"
 #include "pdh147.inc"
 static int MS f_GetSystemTimes(void *idle,void *kernel,void *user){
@@ -2575,6 +2585,8 @@ static const api8 api8_table[]={
  API8(PdhGetRawCounterValue,38),API8(PdhGetRawCounterArrayW,38),
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
  API8(SetFileCompletionNotificationModes,1),API8(WSAEnumProtocolsW,37),API8(AcceptEx,39),API8(GetAcceptExSockaddrs,39),
+ API8(EnumProcesses,40),{"K32EnumProcesses",(void*)(uintptr_t)&f_EnumProcesses,1},
+ {"GetProcessMemoryInfo",(void*)(uintptr_t)&f_K32GetProcessMemoryInfo,40},
  API8(getsockopt,37),API8(setsockopt,37),API8(WSARecv,37),API8(WSASend,37),API8(WSAGetOverlappedResult,37),
  API8(WSASocketW,37),API8(listen,37),API8(accept,37),API8(connect,37),
  API8(getpeername,37),API8(send,37),API8(recv,37),
