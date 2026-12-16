@@ -26,8 +26,8 @@ static void hint15(unsigned x,unsigned y,unsigned w,unsigned lines,const char*s)
 #ifdef ENGINE_M13
 static void welcome13(unsigned x,unsigned y,unsigned w,unsigned h){
  ui12_palette p=ui12_theme(0,accent);unsigned small=compact15(h);
- label(x,y,"Welcome to " ENGINE_PRODUCT_NAME,UI12_HEADING,p.ink);
- ui73_paragraph(x,y+48,w,2,"A personal desktop. A few guided choices. Start with the recommended settings, or make it your own.",p.muted);
+ ui73_fit(x,y,w,"Welcome to " DISTRO_NAME,UI12_HEADING,p.ink);
+ ui73_paragraph(x,y+48,w,2,DISTRO_WELCOME,p.muted);
  if(!small){
   ui73_round(x,y+108,w,124,UI12_RADIUS,p.selection);unsigned mid=x+w/2;
   ui73_round(mid-120,y+124,240,88,10,p.ink);ui73_round(mid-114,y+130,228,72,6,UI13_SETUP_BACKDROP);
@@ -46,7 +46,7 @@ static void welcome15(unsigned x,unsigned y,unsigned w,unsigned h){
 #ifdef ENGINE_M13
  welcome13(x,y,w,h);return;
 #endif
- ui12_palette p=ui12_theme(0,accent);unsigned small=compact15(h);label(x,y,"Let's set up " ENGINE_PRODUCT_NAME ".",UI12_HEADING,p.ink);
+ ui12_palette p=ui12_theme(0,accent);unsigned small=compact15(h);ui73_fit(x,y,w,"Let's set up " DISTRO_NAME ".",UI12_HEADING,p.ink);
  ui73_paragraph(x,y+48,w,2,"Your own desktop. A few clear choices. Everything works offline.",p.muted);
  if(!small)art75(x,y+108,w);
  unsigned first=small?116:256;const char*steps15[]={"1. Choose an installation disk","2. Choose your apps and appearance","3. Review, install and restart"};
@@ -135,12 +135,12 @@ static void render72(void){
 #else
  0x173340
 #endif
- );ui73_shadow(left,top,width,height);ui73_round(left,top,width,height,16,p.paper);ui73_round(left,top,196,height,16,0x102c3b);gui6_rect(left+180,top,16,height,0x102c3b);ui73_fit(left+24,top+28,152,DISTRO_NAME,UI12_SECTION,0xffffff);label(left+24,top+height-52,"Your space.",UI12_BODY,0xb4ced8);label(left+24,top+height-32,"Your system.",UI12_BODY,0xb4ced8);framed75=1;++full_frames75;}
+ );ui73_shadow(left,top,width,height);ui73_round(left,top,width,height,16,p.paper);ui73_round(left,top,196,height,16,0x102c3b);gui6_rect(left+180,top,16,height,0x102c3b);ui73_fit(left+24,top+28,152,DISTRO_NAME,UI12_SECTION,0xffffff);ui73_paragraph(left+24,top+height-56,152,2,DISTRO_DESKTOP_TAGLINE,0xb4ced8);framed75=1;++full_frames75;}
  ++content_frames75;gui6_rect(left+196,top+16,width-212,height-16,p.paper);gui6_rect(left+12,top+70,172,height-130,0x102c3b);label(left+24,top+73,maintenance?"RECOVERY":"SETUP",UI12_SECONDARY,0xa9c7d4);
  unsigned visual=maintenance?(step==1?0:step==4?1:step==5?2:3):setup_visual11(),total=maintenance?4:8;const char*names[]={"Welcome","Keyboard / size","Choose a disk","Your apps","Your style","Review","Installing","Ready"};const char*repair[]={"Choose a disk","Review","Applying","Ready"};unsigned spacing=(height-184)/total;if(spacing>47)spacing=47;for(unsigned i=0;i<total;++i){unsigned yy=top+125+i*spacing;ui73_round(left+12,yy-8,172,38,8,i==visual?0x264e5d:0x102c3b);char n[2]={(char)('1'+i),0};label(left+25,yy,n,UI12_BODY,i<=visual?0x62e5bd:0x7394a5);ui73_fit(left+52,yy,124,maintenance?repair[i]:names[i],UI12_BODY,i==visual?0xffffff:0xb4ced8);}
  char heading[32]="STEP ";decimal(visual+1,heading+5);unsigned n=0;while(heading[n])++n;heading[n++]=' ';heading[n++]='O';heading[n++]='F';heading[n++]=' ';heading[n++]=(char)('0'+total);heading[n]=0;label(x,top+29,heading,UI12_SECONDARY,p.muted);gui6_rect(x,top+65,cw,4,p.line);gui6_rect(x,top+65,cw*(visual+1)/total,4,p.accent);
  controls=0;gui7_clip(x,y,cw,ch);if(step==0){if(keyboard_page11)keyboard15(x,y,cw,ch);else welcome15(x,y,cw,ch);}else if(step==1)disk15(x,y,cw,ch);else if(step==2)apps15(x,y,cw,ch);else if(step==3)style15(x,y,cw,ch);else if(step==4)review15(x,y,cw,ch);else if(step==5){label(x,y,maintenance?"Applying recovery":"Installing your system",UI12_HEADING,p.ink);ui73_paragraph(x,y+56,cw,2,"Keep the VM powered on and the disk connected. Each completed phase is checked.",p.muted);progress15(x,y,cw,ch);}else finish15(x,y,cw,ch);gui7_clip_reset();
- gui6_rect(left+196,bottom-8,width-214,1,p.line);if(step<5){if(step||keyboard_page11)tap75(x,bottom+8,120,48,"Back",1,0);unsigned disabled=step==1&&(chosen>=storage_count()||(!maintenance&&(chosen_state75==3||chosen_state75==4||(chosen_state75==2&&!replace_selected))));if(step==4&&!maintenance&&replace_selected&&!replace_consent)disabled=1;tap75(left+width-242,bottom+8,214,48,step==4?(maintenance?"Apply repair":"Install " ENGINE_PRODUCT_NAME):"Next",2,disabled?2:1);}if(step==6)tap75(left+width-298,bottom+8,270,48,"Restart to " ENGINE_PRODUCT_NAME,84,1);
+ gui6_rect(left+196,bottom-8,width-214,1,p.line);if(step<5){if(step||keyboard_page11)tap75(x,bottom+8,120,48,"Back",1,0);unsigned disabled=step==1&&(chosen>=storage_count()||(!maintenance&&(chosen_state75==3||chosen_state75==4||(chosen_state75==2&&!replace_selected))));if(step==4&&!maintenance&&replace_selected&&!replace_consent)disabled=1;tap75(left+width-242,bottom+8,214,48,step==4?(maintenance?"Apply repair":"Install " DISTRO_NAME):"Next",2,disabled?2:1);}if(step==6)tap75(left+width-298,bottom+8,270,48,"Restart to " DISTRO_NAME,84,1);
  static unsigned previous_visual15=UINT32_MAX;if(previous_visual15!=visual+(maintenance?16u:0u)){previous_visual15=visual+(maintenance?16u:0u);focus=0;for(unsigned i=0;i<controls;++i)if(kind75[i]==1)focus=i;}else focus=oldfocus<controls?oldfocus:0;
 #ifdef ENGINE_M13
  if(oldfocus<controls&&oldfocus!=focus)outline75(buttons[oldfocus],border15(p,oldfocus));

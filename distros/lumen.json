@@ -1,0 +1,39 @@
+{
+  "schema": 3,
+  "id": "lumen",
+  "name": "Lumen OS",
+  "version": "0.14.14",
+  "welcome": "Welcome to your night desk. Open Documents for the Lumen field guide.",
+  "accent": "#9caeff",
+  "packages": [],
+  "files": [
+    {
+      "source": "lumen/Welcome.txt",
+      "target": "/Users/test/Documents/Welcome.txt"
+    }
+  ],
+  "desktop": {
+    "dark": true,
+    "calculator": false,
+    "wallpaper": "#182039",
+    "tagline": "A desk for quiet nights.",
+    "applications": [
+      "editor",
+      "downloads",
+      "monitor",
+      "terminal",
+      "clock",
+      "calendar",
+      "disks",
+      "software",
+      "recovery",
+      "archives",
+      "images",
+      "screenshot",
+      "media",
+      "browser",
+      "help",
+      "windows"
+    ]
+  }
+}

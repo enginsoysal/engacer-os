@@ -16,8 +16,8 @@ static unsigned guide_key11(int key){if(!guide_open11||launcher||context11||file
 }
 static void guide_draw11(void){if(!guide_open11)return;
 #ifdef ENGINE_M12
- int w=680,h=400,x=((int)model.width-w)/2,y=((int)model.height-60-h)/2;guide_bounds11=(desktop_rect){x,y,w,h};ui12_palette p=desktop_palette16();desktop_shadow16(x,y,w,h);ui73_round(x,y,w,h,12,p.control_border);ui73_round(x+2,y+2,w-4,h-4,10,p.paper);ui73_fit(x+28,y+26,w-56,"Welcome to Engacer OS",UI12_HEADING,p.ink);
- ui73_paragraph(x+28,y+82,w-56,2,"Your installed desktop is ready. Click a file once to select it; double-click or press Enter to open. Right-click for its actions.",p.ink);
+ int w=680,h=400,x=((int)model.width-w)/2,y=((int)model.height-60-h)/2;guide_bounds11=(desktop_rect){x,y,w,h};ui12_palette p=desktop_palette16();desktop_shadow16(x,y,w,h);ui73_round(x,y,w,h,12,p.control_border);ui73_round(x+2,y+2,w-4,h-4,10,p.paper);ui73_fit(x+28,y+26,w-56,"Welcome to " DISTRO_NAME,UI12_HEADING,p.ink);
+ ui73_paragraph(x+28,y+82,w-56,2,DISTRO_WELCOME,p.ink);
  ui73_paragraph(x+28,y+148,w-56,2,"Start finds apps and pinned folders. Files keeps Back, Up and Places visible, including USB. No terminal command is needed.",p.muted);
  ui73_paragraph(x+28,y+214,w-56,2,"Preview your appearance in Settings. Apply and save keeps it; Cancel preview restores it. Optional apps stay independent of your files.",p.muted);
  button(0,x+28,y+288,200,"Explore Files",46001,0);button(0,x+240,y+288,200,"Open Start",46002,0);button(0,x+452,y+288,200,"Appearance",46003,0);button(0,x+432,y+344,220,"Go to my desktop",46000,1);
