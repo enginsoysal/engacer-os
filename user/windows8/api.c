@@ -2562,6 +2562,7 @@ static const api8 api8_table[]={
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
  API8(socket,37),API8(closesocket,37),API8(bind,37),API8(getsockname,37),
  API8(sendto,37),API8(recvfrom,37),API8(ioctlsocket,37),
+ {"GetNativeSystemInfo",(void*)(uintptr_t)&f_GetSystemInfo,1},
  API8(GetSystemTimes,1),API8(GetComputerNameExW,1),
  API8(RtlGetCurrentPeb,30),API8(RtlGetVersion,30),API8(ProcessPrng,36),
  API8(WerGetFlags,1),API8(WerSetFlags,1),API8(SetProcessPriorityBoost,1),API8(GetProcessPriorityBoost,1),

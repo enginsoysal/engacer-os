@@ -84,7 +84,11 @@ static void check_pdh(void){
  if(!VirtualFree((void *)block,0,32768)||close(query)||read(counter,0x400,0,data)!=0xc0000bbc)ExitProcess(79);
 }
 API int GetSystemTimes(H *,H *,H *);
+API void GetNativeSystemInfo(void *);
 void entry(void){
+ unsigned native[12];
+ GetNativeSystemInfo(native);
+ if((native[0]&65535)!=9||native[1]!=4096||!native[8]||native[10]!=65536)ExitProcess(82);
  H idle,kernel,user,later,system,busy;
  if(!GetSystemTimes(&idle,&kernel,&user)||idle>kernel)ExitProcess(80);
  volatile unsigned *ticks=(volatile unsigned *)0x7ffe0008ULL;
