@@ -1,0 +1,240 @@
+{
+  "scope": "Independent original MSI install check. Exits nonzero on any failure.",
+  "iso_sha256": "331d8b5408ba6d112f0b85908aa0d7a23bd889525503958ac5e11ed187118c34",
+  "build_id": "be04397a3877c846e8730c9fa93dbe08",
+  "fixture_sha256": "47ab5f495f4f0523673282cc1263a1b9d7ed877a941ef78a7220c78d6da1cded",
+  "bytes": 47947776,
+  "passed": false,
+  "review": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3350293602\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI service request: otelcol\nImage: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/otelcol.exe\nArguments: --config \"C:\\Program Files\\OpenTelemetry Collector\\config.yaml\"\nMSI service control: otelcol\nMSI original product: OpenTelemetry Collector (0.167.0) - otelcol distribution\nSelected original files: 2 bytes: 180291593\nAuthored registry entries: 1 shortcuts: 0\nMSI execute actions: 26 custom-action metadata: 1\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+  "install": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3350293602\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMapped PE image: otelcol.exe bytes=214454272 source-fnv32=3584256784\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/otelcol.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtCreateWaitCompletionPacket\nVirtualAlloc failed: base=23175878410240 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=23450756317184 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=23725634224128 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=24000512131072 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=24275390038016 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=24550267944960 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=24825145851904 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=25100023758848 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=25374901665792 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=25649779572736 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=25924657479680 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=26199535386624 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=26474413293568 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=26749291200512 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=27024169107456 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=27299047014400 bytes=4194304 flags=8192 protect=4 error=487\nUnavailable provider export: kernel32.dll!GetFileInformationByHandleEx\nUnavailable provider export: ntdll.dll!NtQueryObject\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\n2026-12-16 10:58:36.910029 +0000 UTC m=+36.061431001 write error: winapi error #32\n2026-12-16 10:58:36.910029 +0000 UTC m=+36.061431001 write error: winapi error #32\nUnavailable provider export: ws2_32.dll!WSAIoctl\npanic: Failed to find WSAIoctl procedure in ws2_32.dll: winapi error #127\n\ngoroutine 162 [running]:\nsyscall.(*LazyProc).mustFind(...)\n\tsyscall/dll_windows.go:359\nsyscall.(*LazyProc).Addr(...)\n\tsyscall/dll_windows.go:366\nsyscall.WSAIoctl(0x935700000000038c, 0x98000011, 0x128c0ad88?, 0x4, 0x1100a2659?, 0x0, 0x12b76e22c?, 0x128c0ae18?, 0x0)\n\tsyscall/zsyscall_windows.go:1296 +0x187\ninternal/poll.(*FD).WSAIoctl(0x935700000000038c?, 0x1a612ac0?, 0x12b76e220?, 0x0?, 0x0?, 0x2941d680?, 0x129a3c008?, 0x12941d680?, 0x0?)\n\tinternal/poll/sockopt_windows.go:15 +0xe5\nnet.(*netFD).connect(0x128dea620, {0x11a663308, 0x12b1e12c0}, {0x0, 0x0?}, {0x11a612ac0, 0x12b76e200})\n\tnet/fd_windows.go:164 +0x493\nnet.(*netFD).dial(0x128dea620, {0x11a663308, 0x12b1e12c0}, {0x11a66b290?, 0x0?}, {0x11a66b290, 0x128c86630}, 0x128000108?)\n\tnet/sock_posix.go:121 +0x3db\nnet.socket({0x11a663308, 0x12b1e12c0}, {0x11518693f, 0x3}, 0x2, 0x1, 0xc?, 0x0, {0x11a66b290, 0x0}, ...)\n\tnet/sock_posix.go:67 +0x29b\nnet.internetSocket({0x11a663308, 0x12b1e12c0}, {0x11518693f, 0x3}, {0x11a66b290, 0x0}, {0x11a66b290?, 0x128c86600?}, 0x1, 0x0, ...)\n\tnet/ipsock_posix.go:173 +0x1e5\nnet.(*sysDialer).doDialTCPProto(0x12b0ea900, {0x11a663308, 0x12b1e12c0}, 0x0, 0x128c86600, 0x0)\n\tnet/tcpsock_posix.go:85 +0xe7\nnet.(*sysDialer).doDialTCP(...)\n\tnet/tcpsock_posix.go:75\nnet.(*sysDialer).dialTCP(0x11518693f?, {0x11a663308?, 0x12b1e12c0?}, 0x1196b5158?, 0x128c0b2e8?)\n\tnet/tcpsock_posix.go:71 +0x69\nnet.(*sysDialer).dialSingle(0x12b0ea900, {0x11a663308, 0x12b1e12c0}, {0x11a62e668, 0x128c86600})\n\tnet/dial.go:816 +0x38d\nnet.(*sysDialer).dialSerial(0x12b0ea900, {0x11a663308, 0x12b1e12c0}, {0x12b171de0?, 0x1, 0x12932a4c0?})\n\tnet/dial.go:781 +0x23b\nnet.(*sysDialer).dialParallel(0x0?, {0x11a663308?, 0x12b1e12c0?}, {0x12b171de0?, 0x119dd6600?, 0x115188c8c?}, {0x0?, 0x11518693f?, 0x11008c6cf?})\n\tnet/dial.go:682 +0x311\nnet.(*Dialer).DialContext(0x12b0f8ea0, {0x11a663308?, 0x12b1e12c0?}, {0x11518693f, 0x3}, {0x12932a4c0, 0xc})\n\tnet/dial.go:560 +0x490\ngithub.com/mwitkow/go-conntrack.dialClientConnTracker({0x11a663308, 0x12b1e12c0}, {0x11518693f, 0x3}, {0x12932a4c0, 0xc}, {0x1292a4d90, 0xe}, 0x12b198980)\n\tgithub.com/mwitkow/go-conntrack@v0.0.0-20190716064945-2f068394615f/dialer_wrapper.go:123 +0x1e9\ngithub.com/mwitkow/go-conntrack.NewDialContextFunc.func1({0x11a663308, 0x12b1e12c0}, {0x11518693f, 0x3}, {0x12932a4c0, 0xc})\n\tgithub.com/mwitkow/go-conntrack@v0.0.0-20190716064945-2f068394615f/dialer_wrapper.go:94 +0xec\nnet/http.(*Transport).dial(0x11a6632d0?, {0x11a663308?, 0x12b1e12c0?}, {0x11518693f?, 0x12b77e210?}, {0x12932a4c0?, 0x12932a4c0?})\n\tnet/http/transport.go:1374 +0xdc\nnet/http.(*Transport).dialConn(0x128f6c8c0, {0x11a663308, 0x12b1e12c0}, {{}, 0x0, {0x12b77e210, 0x4}, {0x12932a4c0, 0xc}, 0x0}, ...)\n\tnet/http/transport.go:1920 +0x9b9\nnet/http.(*Transport).dialConnFor(0x128f6c8c0, 0x12b638000)\n\tnet/http/transport.go:1715 +0x8e\nnet/http.(*Transport).startDialConnForLocked.func1()\n\tnet/http/transport.go:1696 +0x35\ncreated by net/http.(*Transport).startDialConnForLocked in goroutine 161\n\tnet/http/transport.go:1695 +0x11c\nMSI verification thread cycles: 245905412339\n",
+  "trace": "000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005b Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005f Verifying installed application ownership.\nM8_PROGRESS percent=0x000000000000005f Verifying installed application ownership.\nM8_PROGRESS percent=0x0000000000000064 Application files, registry values and shortcuts were installed and verified.\nM8_PROGRESS percent=0x0000000000000064 Application files, registry values and shortcuts were installed and verified.\nM142_ROOT_EXIT pid=0x0000000000000009 code=0x0000000000000000\nM8_JOB_DONE code=0x0000000000000000\n",
+  "worker": "windows.go:359\nsyscall.(*LazyProc).Addr(...)\n\tsyscall/dll_windows.go:366\nsyscall.WSAIoctl(0x935700000000038c, 0x98000011, 0x128c0ad88?, 0x4, 0x1100a2659?, 0x0, 0x12b76e22c?, 0x128c0ae18?, 0x0)\n\tsyscall/zsyscall_windows.go:1296 +0x187\ninternal/poll.(*FD).WSAIoctl(0x935700000000038c?, 0x1a612ac0?, 0x12b76e220?, 0x0?, 0x0?, 0x2941d680?, 0x129a3c008?, 0x12941d680?, 0x0?)\n\tinternal/poll/sockopt_windows.go:15 +0xe5\nnet.(*netFD).connect(0x128dea620, {0x11a663308, 0x12b1e12c0}, {0x0, 0x0?}, {0x11a612ac0, 0x12b76e200})\n\tnet/fd_windows.go:164 +0x493\nnet.(*netFD).dial(0x128dea620, {0x11a663308, 0x12b1e12c0}, {0x11a66b290?, 0x0?}, {0x11a66b290, 0x128c86630}, 0x128000108?)\n\tnet/sock_posix.go:121 +0x3db\nnet.socket({0x11a663308, 0x12b1e12c0}, {0x11518693f, 0x3}, 0x2, 0x1, 0xc?, 0x0, {0x11a66b290, 0x0}, ...)\n\tnet/sock_posix.go:67 +0x29b\nnet.internetSocket({0x11a663308, 0x12b1e12c0}, {0x11518693f, 0x3}, {0x11a66b290, 0x0}, {0x11a66b290?, 0x128c86600?}, 0x1, 0x0, ...)\n\tnet/ipsock_posix.go:173 +0x1e5\nnet.(*sysDialer).doDialTCPProto(0x12b0ea900, {0x11a663308, 0x12b1e12c0}, 0x0, 0x128c86600, 0x0)\n\tnet/tcpsock_posix.go:85 +0xe7\nnet.(*sysDialer).doDialTCP(...)\n\tnet/tcpsock_posix.go:75\nnet.(*sysDialer).dialTCP(0x11518693f?, {0x11a663308?, 0x12b1e12c0?}, 0x1196b5158?, 0x128c0b2e8?)\n\tnet/tcpsock_posix.go:71 +0x69\nnet.(*sysDialer).dialSingle(0x12b0ea900, {0x11a663308, 0x12b1e12c0}, {0x11a62e668, 0x128c86600})\n\tnet/dial.go:816 +0x38d\nnet.(*sysDialer).dialSerial(0x12b0ea900, {0x11a663308, 0x12b1e12c0}, {0x12b171de0?, 0x1, 0x12932a4c0?})\n\tnet/dial.go:781 +0x23b\nnet.(*sysDialer).dialParallel(0x0?, {0x11a663308?, 0x12b1e12c0?}, {0x12b171de0?, 0x119dd6600?, 0x115188c8c?}, {0x0?, 0x11518693f?, 0x11008c6cf?})\n\tnet/dial.go:682 +0x311\nnet.(*Dialer).DialContext(0x12b0f8ea0, {0x11a663308?, 0x12b1e12c0?}, {0x11518693f, 0x3}, {0x12932a4c0, 0xc})\n\tnet/dial.go:560 +0x490\ngithub.com/mwitkow/go-conntrack.dialClientConnTracker({0x11a663308, 0x12b1e12c0}, {0x11518693f, 0x3}, {0x12932a4c0, 0xc}, {0x1292a4d90, 0xe}, 0x12b198980)\n\tgithub.com/mwitkow/go-conntrack@v0.0.0-20190716064945-2f068394615f/dialer_wrapper.go:123 +0x1e9\ngithub.com/mwitkow/go-conntrack.NewDialContextFunc.func1({0x11a663308, 0x12b1e12c0}, {0x11518693f, 0x3}, {0x12932a4c0, 0xc})\n\tgithub.com/mwitkow/go-conntrack@v0.0.0-20190716064945-2f068394615f/dialer_wrapper.go:94 +0xec\nnet/http.(*Transport).dial(0x11a6632d0?, {0x11a663308?, 0x12b1e12c0?}, {0x11518693f?, 0x12b77e210?}, {0x12932a4c0?, 0x12932a4c0?})\n\tnet/http/transport.go:1374 +0xdc\nnet/http.(*Transport).dialConn(0x128f6c8c0, {0x11a663308, 0x12b1e12c0}, {{}, 0x0, {0x12b77e210, 0x4}, {0x12932a4c0, 0xc}, 0x0}, ...)\n\tnet/http/transport.go:1920 +0x9b9\nnet/http.(*Transport).dialConnFor(0x128f6c8c0, 0x12b638000)\n\tnet/http/transport.go:1715 +0x8e\nnet/http.(*Transport).startDialConnForLocked.func1()\n\tnet/http/transport.go:1696 +0x35\ncreated by net/http.(*Transport).startDialConnForLocked in goroutine 161\n\tnet/http/transport.go:1695 +0x11c\nMSI verification thread cycles: 245905412339\n",
+  "error": "Traceback (most recent call last):\n  File \"<checkout>\\tests\\m14\\msi2612161_otel_qemu.py\", line 90, in <module>\n    assert \"M142_CHILD_CREATED\" in report[\"trace\"]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "events": [
+    {
+      "stamp": 134418922990739630,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:18.614Z\tinfo\totelconftelemetry/tracer.go:47\tInternal trace telemetry disabled\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923000785980,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:20.062Z\tinfo\tbuilders/builders.go:28\tDeprecated component. Will be removed in future releases.\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"logs\", \"otelcol.signal\": \"logs\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923006032850,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:20.527Z\tinfo\tbuilders/builders.go:28\tDeprecated component. Will be removed in future releases.\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"metrics\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923015455140,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:21.511Z\tinfo\tbuilders/builders.go:28\tDeprecated component. Will be removed in future releases.\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"traces\", \"otelcol.signal\": \"traces\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923022171020,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:22.200Z\tinfo\tservice@v0.167.0/service.go:234\tStarting otelcol...\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"Version\": \"0.167.0\", \"NumCPU\": 1, \"FIPS140\": false}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923025369300,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:22.200Z\tinfo\textensions/extensions.go:43\tStarting extensions...\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923029239470,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:22.907Z\tinfo\textensions/extensions.go:47\tExtension is starting...\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923036134830,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:23.553Z\twarn\tzpagesextension@v0.167.0/zpagesextension.go:74\tzPages span processor registration is not available\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923045239980,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:24.135Z\tinfo\tzpagesextension@v0.167.0/zpagesextension.go:92\tRegistered Host's zPages\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923055909590,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:25.512Z\tinfo\tzpagesextension@v0.167.0/zpagesextension.go:104\tStarting zPages extension\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\", \"config\": {\"ServerConfig\":{\"NetAddr\":{\"DialerConfig\":{\"Timeout\":0},\"Endpoint\":\"0.0.0.0:55679\",\"Transport\":\"tcp\"},\"TLS\":{},\"CORS\":{},\"Auth\":{},\"ListenerMiddleware\":{},\"MaxRequestBodySize\":0,\"IncludeMetadata\":false,\"ResponseHeaders\":null,\"CompressionAlgorithms\":null,\"ReadTimeout\":0,\"ReadHeaderTimeout\":60000000000,\"WriteTimeout\":30000000000,\"Middlewares\":null,\"Keepalive\":{}},\"Expvar\":{\"Enabled\":false},\"SupportBundle\":{}}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923065792530,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:26.548Z\tinfo\textensions/extensions.go:65\tExtension started.\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923069903480,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:26.548Z\tinfo\textensions/extensions.go:47\tExtension is starting...\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"pprof\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923076758270,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:27.638Z\tinfo\tpprofextension@v0.167.0/pprofextension.go:61\tStarting net/http/pprof server\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"pprof\", \"otelcol.component.kind\": \"extension\", \"config\": {\"TCPAddr\":{\"DialerConfig\":{\"Timeout\":0},\"Endpoint\":\"0.0.0.0:1777\"},\"BlockProfileFraction\":0,\"MutexProfileFraction\":0,\"SaveToFile\":\"\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923088272480,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:28.749Z\tinfo\textensions/extensions.go:65\tExtension started.\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"pprof\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923096893680,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:29.673Z\tinfo\textensions/extensions.go:47\tExtension is starting...\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923103939080,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:30.359Z\tinfo\thealthcheckextension@v0.167.0/healthcheckextension.go:32\tStarting health_check extension\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\", \"config\": {\"Config\":{\"ServerConfig\":{\"NetAddr\":{\"DialerConfig\":{\"Timeout\":0},\"Endpoint\":\"localhost:13133\",\"Transport\":\"tcp\"},\"TLS\":{},\"CORS\":{},\"Auth\":{},\"ListenerMiddleware\":{},\"MaxRequestBodySize\":0,\"IncludeMetadata\":false,\"ResponseHeaders\":null,\"CompressionAlgorithms\":null,\"ReadTimeout\":0,\"ReadHeaderTimeout\":60000000000,\"WriteTimeout\":30000000000,\"Middlewares\":null,\"Keepalive\":{}},\"Path\":\"/\",\"ResponseBody\":null,\"CheckCollectorPipeline\":{\"Enabled\":false,\"Interval\":\"5m\",\"ExporterFailureThreshold\":5},\"UseV2\":false,\"GRPCConfig\":null,\"HTTPConfig\":null,\"ComponentHealthConfig\":null}}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923118986650,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:31.819Z\tinfo\textensions/extensions.go:65\tExtension started.\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923123892430,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:32.374Z\twarn\tbatchprocessor@v0.167.0/batch_processor.go:172\tThe batch processor is deprecated. Use exporter-level batching or the queue_batch processor. See https://opentelemetry.io/blog/2026/collector-batching-migration/\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"logs\", \"otelcol.signal\": \"logs\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923131978370,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:33.178Z\twarn\tbatchprocessor@v0.167.0/batch_processor.go:172\tThe batch processor is deprecated. Use exporter-level batching or the queue_batch processor. See https://opentelemetry.io/blog/2026/collector-batching-migration/\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"metrics\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923138016830,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:33.787Z\twarn\tbatchprocessor@v0.167.0/batch_processor.go:172\tThe batch processor is deprecated. Use exporter-level batching or the queue_batch processor. See https://opentelemetry.io/blog/2026/collector-batching-migration/\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"traces\", \"otelcol.signal\": \"traces\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923150555720,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:35.038Z\tinfo\tprometheusreceiver@v0.167.0/metrics_receiver.go:162\tStarting discovery manager\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923156617590,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:35.601Z\tinfo\ttargetallocator/manager.go:232\tScrape job added\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\", \"jobName\": \"otel-collector\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923164664450,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:36.453Z\tinfo\tprometheusreceiver@v0.167.0/metrics_receiver.go:209\tStarting scrape manager\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923173652780,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:37.350Z\tinfo\thealthcheck/handler.go:131\tHealth Check state change\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\", \"status\": \"ready\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418923176815530,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:58:37.350Z\tinfo\tservice@v0.167.0/service.go:258\tEverything is ready. Begin running and processing data.\t{\"resource\": {\"service.instance.id\": \"123de054-15be-443c-927a-efe99bdaa395\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    }
+  ]
+}

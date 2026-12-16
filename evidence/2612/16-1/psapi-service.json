@@ -1,0 +1,158 @@
+{
+  "scope": "Independent original MSI install check. Exits nonzero on any failure.",
+  "iso_sha256": "a5ad9c8d64e55c97c27d8897c245d31df37c9f6f7c5894060f6ea7bec4f3d387",
+  "build_id": "63af57e2ae1d986ae09cd77d5649bbce",
+  "fixture_sha256": "47ab5f495f4f0523673282cc1263a1b9d7ed877a941ef78a7220c78d6da1cded",
+  "bytes": 47947776,
+  "passed": false,
+  "review": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3350293602\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI service request: otelcol\nImage: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/otelcol.exe\nArguments: --config \"C:\\Program Files\\OpenTelemetry Collector\\config.yaml\"\nMSI service control: otelcol\nMSI original product: OpenTelemetry Collector (0.167.0) - otelcol distribution\nSelected original files: 2 bytes: 180291593\nAuthored registry entries: 1 shortcuts: 0\nMSI execute actions: 26 custom-action metadata: 1\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+  "trace": "ging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000028 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000055 Waiting for the application service to report running.\nM142_CHILD_CREATED command=0x0000000000000003 pid=0x000000000000000a\nW8_SERVICE_STATUS pid=0x000000000000000a state=0x0000000000000002 error=0x0000000000000000\nM8_PROGRESS percent=0x0000000000000000 \nM142_CHILD_EXIT pid=0x000000000000000a code=0x0000000000000002\nM8_PROGRESS percent=0x0000000000000055 Waiting for the application service to report running.\nM8_PROGRESS percent=0x0000000000000055 The operation could not finish. Recovery records and your files were kept; inspect Details before retrying.\nM142_ROOT_EXIT pid=0x0000000000000009 code=0x000000000000042b\nM8_JOB_FAILED code=0x000000000000042b\n",
+  "worker": "\n\nUnavailable provider export: ntdll.dll!NtCreateWaitCompletionPacket\nVirtualAlloc failed: base=145949196288 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=420827103232 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=695705010176 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=970582917120 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=1245460824064 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=1520338731008 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=1795216637952 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=2070094544896 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=2344972451840 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=2619850358784 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=2894728265728 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3169606172672 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3444484079616 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3719361986560 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3994239893504 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=4269117800448 bytes=4194304 flags=8192 protect=4 error=487\nUnavailable provider export: kernel32.dll!GetFileInformationByHandleEx\nUnavailable provider export: ntdll.dll!NtQueryObject\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\npanic: Failed to load iphlpapi.dll: winapi error #126\n\ngoroutine 38 [running]:\nsyscall.(*LazyProc).mustFind(...)\n\tsyscall/dll_windows.go:359\nsyscall.(*LazyProc).Addr(...)\n\tsyscall/dll_windows.go:366\ninternal/syscall/windows.GetAdaptersAddresses(0x0, 0x90, 0xc000000000000?, 0x12ae6d440?, 0x128000108?)\n\tinternal/syscall/windows/zsyscall_windows.go:288 +0xd5\nnet.adapterAddresses()\n\tnet/interface_windows.go:24 +0x68\nnet.dnsReadConfig({0x0?, 0x1?})\n\tnet/dnsconfig_windows.go:24 +0xa5\nnet.(*resolverConfig).init(0x11a8b3ae0)\n\tnet/dnsclient_unix.go:381 +0x28\nsync.(*Once).doSlow(0x12b66bd20?, 0x9?)\n\tsync/once.go:78 +0xab\nsync.(*Once).Do(...)\n\tsync/once.go:69\nnet.(*resolverConfig).tryUpdate(0x11a8b3ae0, {0x1151cb778, 0x10})\n\tnet/dnsclient_unix.go:397 +0x5e\nnet.getSystemDNSConfigNamed(...)\n\tnet/dnsclient_unix.go:373\nnet.getSystemDNSConfig(...)\n\tnet/dnsclient_unix.go:369\nnet.(*Resolver).lookupIP.func1()\n\tnet/lookup_windows.go:124 +0x116\nnet.(*Resolver).lookupIP.func2()\n\tnet/lookup_windows.go:165 +0x22\ncreated by net.(*Resolver).lookupIP in goroutine 37\n\tnet/lookup_windows.go:164 +0x225\nMSI service did not reach running state. Installation was not published.\nMSI operation status: 1067\n",
+  "error": "Traceback (most recent call last):\n  File \"<checkout>\\tests\\m14\\msi2612161_otel_qemu.py\", line 86, in <module>\n    report[\"install\"]=task(g,p,12003,timeout=1200)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\tests\\m14\\apps_native4.py\", line 22, in task\n    raise AssertionError(raw[304:].split(b'\\0',1)[0].decode(errors='replace')+' OUTPUT '+raw[496:].split(b'\\0',1)[0].decode(errors='replace'))\nAssertionError: Installation stopped. Its transaction was kept; choose Recover / remove. OUTPUT Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3350293602\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMapped PE image: otelcol.exe bytes=214454272 source-fnv32=3584256784\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/otelcol.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtCreateWaitCompletionPacket\nVirtualAlloc failed: base=145949196288 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=420827103232 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=695705010176 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=970582917120 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=1245460824064 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=1520338731008 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=1795216637952 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=2070094544896 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=2344972451840 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=2619850358784 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=2894728265728 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3169606172672 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3444484079616 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3719361986560 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3994239893504 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=4269117800448 bytes=4194304 flags=8192 protect=4 error=487\nUnavailable provider export: kernel32.dll!GetFileInformationByHandleEx\nUnavailable provider export: ntdll.dll!NtQueryObject\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\npanic: Failed to load iphlpapi.dll: winapi error #126\n\ngoroutine 38 [running]:\nsyscall.(*LazyProc).mustFind(...)\n\tsyscall/dll_windows.go:359\nsyscall.(*LazyProc).Addr(...)\n\tsyscall/dll_windows.go:366\ninternal/syscall/windows.GetAdaptersAddresses(0x0, 0x90, 0xc000000000000?, 0x12ae6d440?, 0x128000108?)\n\tinternal/syscall/windows/zsyscall_windows.go:288 +0xd5\nnet.adapterAddresses()\n\tnet/interface_windows.go:24 +0x68\nnet.dnsReadConfig({0x0?, 0x1?})\n\tnet/dnsconfig_windows.go:24 +0xa5\nnet.(*resolverConfig).init(0x11a8b3ae0)\n\tnet/dnsclient_unix.go:381 +0x28\nsync.(*Once).doSlow(0x12b66bd20?, 0x9?)\n\tsync/once.go:78 +0xab\nsync.(*Once).Do(...)\n\tsync/once.go:69\nnet.(*resolverConfig).tryUpdate(0x11a8b3ae0, {0x1151cb778, 0x10})\n\tnet/dnsclient_unix.go:397 +0x5e\nnet.getSystemDNSConfigNamed(...)\n\tnet/dnsclient_unix.go:373\nnet.getSystemDNSConfig(...)\n\tnet/dnsclient_unix.go:369\nnet.(*Resolver).lookupIP.func1()\n\tnet/lookup_windows.go:124 +0x116\nnet.(*Resolver).lookupIP.func2()\n\tnet/lookup_windows.go:165 +0x22\ncreated by net.(*Resolver).lookupIP in goroutine 37\n\tnet/lookup_windows.go:164 +0x225\nMSI service did not reach running state. Installation was not published.\nMSI operation status: 1067\n\n",
+  "events": [
+    {
+      "stamp": 134418913901915340,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:09.800Z\tinfo\totelconftelemetry/tracer.go:47\tInternal trace telemetry disabled\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913910414590,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:10.992Z\tinfo\tbuilders/builders.go:28\tDeprecated component. Will be removed in future releases.\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"logs\", \"otelcol.signal\": \"logs\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913915060170,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:11.438Z\tinfo\tbuilders/builders.go:28\tDeprecated component. Will be removed in future releases.\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"traces\", \"otelcol.signal\": \"traces\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913919466300,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:11.930Z\tinfo\tbuilders/builders.go:28\tDeprecated component. Will be removed in future releases.\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"metrics\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913924434480,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:12.419Z\tinfo\tservice@v0.167.0/service.go:234\tStarting otelcol...\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"Version\": \"0.167.0\", \"NumCPU\": 1, \"FIPS140\": false}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913928258730,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:12.419Z\tinfo\textensions/extensions.go:43\tStarting extensions...\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913931847200,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:13.172Z\tinfo\textensions/extensions.go:47\tExtension is starting...\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913935969260,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:13.584Z\twarn\tzpagesextension@v0.167.0/zpagesextension.go:74\tzPages span processor registration is not available\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913939057230,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:13.584Z\tinfo\tzpagesextension@v0.167.0/zpagesextension.go:92\tRegistered Host's zPages\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913944346070,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:14.329Z\tinfo\tzpagesextension@v0.167.0/zpagesextension.go:104\tStarting zPages extension\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\", \"config\": {\"ServerConfig\":{\"NetAddr\":{\"DialerConfig\":{\"Timeout\":0},\"Endpoint\":\"0.0.0.0:55679\",\"Transport\":\"tcp\"},\"TLS\":{},\"CORS\":{},\"Auth\":{},\"ListenerMiddleware\":{},\"MaxRequestBodySize\":0,\"IncludeMetadata\":false,\"ResponseHeaders\":null,\"CompressionAlgorithms\":null,\"ReadTimeout\":0,\"ReadHeaderTimeout\":60000000000,\"WriteTimeout\":30000000000,\"Middlewares\":null,\"Keepalive\":{}},\"Expvar\":{\"Enabled\":false},\"SupportBundle\":{}}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913956036100,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:15.064Z\tinfo\textensions/extensions.go:65\tExtension started.\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913959550130,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:15.946Z\tinfo\textensions/extensions.go:47\tExtension is starting...\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"pprof\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913962518540,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:16.232Z\tinfo\tpprofextension@v0.167.0/pprofextension.go:61\tStarting net/http/pprof server\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"pprof\", \"otelcol.component.kind\": \"extension\", \"config\": {\"TCPAddr\":{\"DialerConfig\":{\"Timeout\":0},\"Endpoint\":\"0.0.0.0:1777\"},\"BlockProfileFraction\":0,\"MutexProfileFraction\":0,\"SaveToFile\":\"\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913965149050,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:16.232Z\tinfo\textensions/extensions.go:65\tExtension started.\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"pprof\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913967466210,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:16.232Z\tinfo\textensions/extensions.go:47\tExtension is starting...\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134418913970535020,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T10:43:17.042Z\tinfo\thealthcheckextension@v0.167.0/healthcheckextension.go:32\tStarting health_check extension\t{\"resource\": {\"service.instance.id\": \"cc7df690-5123-44d7-beb4-74dfc4117bee\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\", \"config\": {\"Config\":{\"ServerConfig\":{\"NetAddr\":{\"DialerConfig\":{\"Timeout\":0},\"Endpoint\":\"localhost:13133\",\"Transport\":\"tcp\"},\"TLS\":{},\"CORS\":{},\"Auth\":{},\"ListenerMiddleware\":{},\"MaxRequestBodySize\":0,\"IncludeMetadata\":false,\"ResponseHeaders\":null,\"CompressionAlgorithms\":null,\"ReadTimeout\":0,\"ReadHeaderTimeout\":60000000000,\"WriteTimeout\":30000000000,\"Middlewares\":null,\"Keepalive\":{}},\"Path\":\"/\",\"ResponseBody\":null,\"CheckCollectorPipeline\":{\"Enabled\":false,\"Interval\":\"5m\",\"ExporterFailureThreshold\":5},\"UseV2\":false,\"GRPCConfig\":null,\"HTTPConfig\":null,\"ComponentHealthConfig\":null}}}\r\n"
+      ]
+    }
+  ]
+}
