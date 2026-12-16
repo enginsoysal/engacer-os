@@ -35,7 +35,35 @@ static volatile unsigned ran;
 static unsigned worker(void *arg){(void)arg;ran=1;return 0;}
 API int GetComputerNameExW(unsigned,unsigned short *,unsigned *);
 API unsigned GetEnvironmentVariableW(const unsigned short *,unsigned short *,unsigned);
+typedef struct {unsigned short family,port;unsigned address;H pad;} Addr;
+static void check_udp(void){
+ H lib=LoadLibraryExW(L"ws2_32.dll",0,0x800);
+ if(!lib)ExitProcess(63);
+ int (*startup)(unsigned short,void*)=GetProcAddress(lib,"WSAStartup");
+ int (*cleanup)(void)=GetProcAddress(lib,"WSACleanup");
+ H (*open_socket)(int,int,int)=GetProcAddress(lib,"socket");
+ int (*close_socket)(H)=GetProcAddress(lib,"closesocket");
+ int (*bind_local)(H,Addr*,int)=GetProcAddress(lib,"bind");
+ int (*local)(H,Addr*,int*)=GetProcAddress(lib,"getsockname");
+ int (*send)(H,void*,int,int,Addr*,int)=GetProcAddress(lib,"sendto");
+ int (*receive)(H,void*,int,int,Addr*,int*)=GetProcAddress(lib,"recvfrom");
+ int (*io)(H,unsigned,unsigned*)=GetProcAddress(lib,"ioctlsocket");
+ if(!startup||!cleanup||!open_socket||!close_socket||!bind_local||!local||!send||!receive||!io)ExitProcess(64);
+ H info[51],random=KEY,received=0;
+ if(cleanup()!=-1||GetLastError()!=10093||startup(0,info)!=10092||startup(0x202,info)||startup(0x202,info)||cleanup())ExitProcess(65);
+ H a=open_socket(2,2,17),b=open_socket(2,2,17);
+ Addr to={2,0,0x0100007f,0},from;
+ int size=16;unsigned on=1;
+ if(a==UINT64_MAX||b==UINT64_MAX||bind_local(a,&to,16)||local(a,&to,&size)||!to.port)ExitProcess(66);
+ if(bind_local(b,&to,16)!=-1||GetLastError()!=10048||io(a,0x8004667e,&on))ExitProcess(67);
+ if(receive(a,&received,8,0,&from,&size)!=-1||GetLastError()!=10035)ExitProcess(68);
+ if(send(b,&random,8,0,&to,16)!=8||receive(a,&received,8,0,&from,&size)!=8||received!=random||!from.port)ExitProcess(69);
+ if(receive(a,&received,8,0,&from,&size)!=-1||GetLastError()!=10035)ExitProcess(70);
+ if(close_socket(a)||close_socket(a)!=-1||GetLastError()!=10038||cleanup())ExitProcess(71);
+ if(close_socket(b)!=-1||GetLastError()!=10093)ExitProcess(72);
+}
 void entry(void){
+ check_udp();
  unsigned short host[16],env[16];
  unsigned length=1;
  host[0]=42;

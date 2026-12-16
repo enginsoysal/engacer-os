@@ -1302,6 +1302,7 @@ static int token_close1411(HANDLE handle);
 #endif
 #ifdef ENGINE_M14
 #include "completion-port1411.inc"
+#include "winsock147.inc"
 #endif
 static unsigned MS f_SuspendThread(HANDLE h){
  int64_t result=(int64_t)sys8(W8_SYS_THREAD_RESUME,h,1,0,0,0);
@@ -2540,6 +2541,9 @@ static const api8 api8_table[]={
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
  API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),API8(SetDefaultDllDirectories,1),
+ API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
+ API8(socket,37),API8(closesocket,37),API8(bind,37),API8(getsockname,37),
+ API8(sendto,37),API8(recvfrom,37),API8(ioctlsocket,37),
  API8(GetComputerNameExW,1),
  API8(RtlGetCurrentPeb,30),API8(RtlGetVersion,30),API8(ProcessPrng,36),
  API8(WerGetFlags,1),API8(WerSetFlags,1),API8(SetProcessPriorityBoost,1),API8(GetProcessPriorityBoost,1),
