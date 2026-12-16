@@ -604,6 +604,27 @@ static unsigned w8_start_root142(unsigned command,const char*source,const char*r
   if(find8(root)||
      (win_product_completion147(completion,sizeof(completion),root)&&find8(completion)))return V6_EXISTS;
  }
+ /* Quiesce only the selected installation before maintenance can take ownership. */
+ if(command==W8_REMOVE){
+  for(unsigned i=1;i<SPACES142;i++){
+   private_space142 *service=spaces142[i];
+   if(!service||!equal8(service->input.product_root,root))continue;
+   if(!service->background_service1411||!service->service_name1411[0]||
+      !equal8(service->input.user_root,user)||!device_space_installation_current1413(service)||
+      service->service_status1411.state!=4||!(service->service_status1411.accepted&1))return V6_BUSY;
+   if(!service->service_stop_requested1411){
+    service->service_stop_requested1411=1;
+    service->service_stop_pending1411=1;
+    wake_process_waiters142();
+   }
+   uint64_t start=m3_clock_ticks();
+   while(spaces142[i]&&m3_clock_ticks()-start<3000){
+    if(w8_runnable())w8_pump();
+    else __asm__ volatile("pause");
+   }
+   if(spaces142[i])return V6_BUSY;
+  }
+ }
  if(command!=W8_RUN&&command!=W8_INSPECT&&command!=W8_PREVIEW)
   for(unsigned i=1;i<SPACES142;++i)
    if(spaces142[i]&&equal8(root,spaces142[i]->input.product_root))return V6_BUSY;

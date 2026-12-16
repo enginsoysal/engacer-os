@@ -90,18 +90,27 @@ def probe_http(g,p,label,absent=False):
             raise AssertionError("Unexpected HTTP success after removal")
         report[label]=task(g,p,54011,timeout=180)
         assert "HTTP/1.1 200" in report[label] and "Server available" in report[label]
-        desktop.c.shot(g,label)
+        p.drain()
+        g.qmp("stop")
+        try:ui.raw_shot(g,out,label,True)
+        finally:g.qmp("cont")
 
 def power_off(g,p):
     import struct
-    desktop.close_all(g,p)
     p.desktop(0,True)
     p.desktop(42019,True)
+    p.drain()
     count=ui.integer(g,"file_menu_count11",True)
     menu=ui.memory(g,ui.symbol("file_menu_items11",installed=True)[0],count*16)
     row,=[i for i in range(count) if struct.unpack_from("<II",menu,i*16+8)==(42021,1)]
     p.desktop(32000+row,True)
-    x,y,w,h,_,_=next(c for c in files.controls(g) if c[5]==42023)
+    import time
+    until=time.monotonic()+15
+    while time.monotonic()<until:
+        matches=[c for c in files.controls(g) if c[5]==42023]
+        if matches:break
+        time.sleep(.1)
+    x,y,w,h,_,_=matches[0]
     scale=ui.integer(g,"scale73",True)
     p.move((x+w//2)*scale//2,(y+h//2)*scale//2)
     p.drain()
@@ -154,6 +163,7 @@ try:
         desktop.c.shot(g,'review')
         p.desktop(12001,True)
         mark=len(g.log())
+        p.background_service=True
         try:
             report["install"]=task(g,p,12003,timeout=1200)
         finally:
@@ -190,7 +200,8 @@ try:
         p.desktop(12200+pair.index(A),True)
         p.desktop(12002,True)
         start=len(g.log())
-        report["remove"]=task(g,p,12003,timeout=600)
+        try:report["remove"]=task(g,p,12003,timeout=600)
+        finally:report["remove_trace"]=[l for l in g.log()[start:].splitlines() if not l.startswith("M8_PROGRESS")]
         if lifecycle:
             report["stop"]=g.log()[start:][-3200:]
             assert "M142_CHILD_EXIT" in g.log()[start:] and "state=0x0000000000000001" in g.log()[start:]
