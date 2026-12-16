@@ -74,7 +74,17 @@ static void check_udp(void){
  received=0;
  if(peer==UINT64_MAX||write_stream(client,&random,8,0)!=8||read_stream(peer,&received,3,0)!=3||
     read_stream(peer,((char*)&received)+3,5,0)!=5||received!=random)ExitProcess(86);
- if(close_socket(client)||read_stream(peer,&received,8,0)||close_socket(peer)||close_socket(listener)||cleanup())ExitProcess(87);
+ if(close_socket(client)||read_stream(peer,&received,8,0)||close_socket(peer))ExitProcess(87);
+ H ms=LoadLibraryExW(L"mswsock.dll",0,0x800);
+ int (*accept_ex)(H,H,void*,unsigned,unsigned,unsigned,unsigned*,void*)=GetProcAddress(ms,"AcceptEx");
+ H port=CreateIoCompletionPort(UINT64_MAX,0,0,0);
+ if(!accept_ex||!port||CreateIoCompletionPort(listener,port,KEY,0)!=port)ExitProcess(88);
+ peer=open_socket(2,1,6);client=open_socket(2,1,6);
+ H ov[4]={0},buf[8],key,which;unsigned count;
+ if(accept_ex(listener,peer,buf,0,32,32,&count,ov)||GetLastError()!=997)ExitProcess(89);
+ if(connect(client,&to,16)||!GetQueuedCompletionStatus(port,&count,&key,&which,2000)||count||key!=KEY||which!=(H)ov)ExitProcess(90);
+ if(write_stream(peer,&random,8,0)!=8||read_stream(client,&received,8,0)!=8||received!=random)ExitProcess(91);
+ if(close_socket(peer)||close_socket(client)||close_socket(listener)||!CloseHandle(port)||cleanup())ExitProcess(92);
  if(close_socket(b)!=-1||GetLastError()!=10093)ExitProcess(72);
 }
 static void check_pdh(void){

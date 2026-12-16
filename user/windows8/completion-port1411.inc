@@ -1,6 +1,6 @@
 typedef struct completion_packet1411 {
  struct completion_packet1411 *next;
- uintptr_t key,overlapped;
+ uintptr_t key,overlapped,status;
  unsigned bytes;
 } completion_packet1411;
 
@@ -72,10 +72,10 @@ static HANDLE MS f_CreateIoCompletionPort(HANDLE file,HANDLE existing,uintptr_t 
  return handle;
 }
 
-static int MS f_PostQueuedCompletionStatus(HANDLE handle,unsigned bytes,uintptr_t key,uintptr_t overlapped){
+static int queue_io147(HANDLE handle,unsigned bytes,uintptr_t key,uintptr_t overlapped,uintptr_t status){
  completion_packet1411 *packet=alloc8(sizeof(*packet));
  if(!packet){last8(8);return 0;}
- *packet=(completion_packet1411){.key=key,.overlapped=overlapped,.bytes=bytes};
+ *packet=(completion_packet1411){.key=key,.overlapped=overlapped,.bytes=bytes,.status=status};
  lock_enter142(&iocp_lock1411);
  completion_port1411 *port=iocp_find1411(handle);
  if(!port){lock_leave142(&iocp_lock1411);free8(packet);last8(6);return 0;}
@@ -87,6 +87,9 @@ static int MS f_PostQueuedCompletionStatus(HANDLE handle,unsigned bytes,uintptr_
  return 1;
 }
 
+static int MS f_PostQueuedCompletionStatus(HANDLE handle,unsigned bytes,uintptr_t key,uintptr_t overlapped){
+ return queue_io147(handle,bytes,key,overlapped,0);
+}
 typedef struct {
  uintptr_t key,overlapped,internal;
  unsigned bytes;
@@ -128,7 +131,7 @@ static int iocp_take1411(HANDLE handle,completion_entry1411 *out,unsigned capaci
  for(unsigned i=0;i<count;++i){
   completion_packet1411 *packet=first;
   first=first->next;
-  out[i]=(completion_entry1411){packet->key,packet->overlapped,0,packet->bytes};
+  out[i]=(completion_entry1411){packet->key,packet->overlapped,packet->status,packet->bytes};
   free8(packet);
  }
  *removed=count;
@@ -161,5 +164,6 @@ static int MS f_GetQueuedCompletionStatus(HANDLE handle,unsigned *bytes,uintptr_
  *bytes=entry.bytes;
  *key=entry.key;
  *overlapped=entry.overlapped;
+ if(entry.internal){last8(995);return 0;}
  return 1;
 }
