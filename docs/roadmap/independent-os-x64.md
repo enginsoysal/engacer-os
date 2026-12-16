@@ -16,7 +16,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | B06 | [Automated build checks](b06.md). Host, source and profile checks rejected nine deliberate regressions before compilation. |
 | X01 | [Three x64 command-line tasks](x01.md). Verified 7-Zip, SQLite and gofmt outputs after cold boot and with new inputs. Only 7-Zip used the guest installer. |
 | X02 | [Open an MSI from Files](x02.md). Without a bundled installer or a preselected app, a double-click on the supplied Collector MSI opens one confirmation. Verified rejection, cancellation, installation and the service response after cold boot. |
-| X03 | Measure process slots, file counts, memory and disk per task, including precise failure reasons. |
+| X03 | [Measured slot use, private page peaks and volume changes](x03.md). Verified address rejections, slot exhaustion and distinct storage failures. |
 | X04 | 2612.16.3a. Exchange changing data with a separate TCP server using a stock x64 client. |
 | X05 | 2612.16.3b. DNS, unknown names, refusal, cancellation and timeout. |
 | X06 | 2612.16.3c. Live HTTPS response and certificate error checks. |

@@ -1,0 +1,348 @@
+{
+  "commit": "8ff596abda52cdb9f4487a8719ab7d65526f4bf7",
+  "build_id": "77852c4fe51917ec50977bbf1b8cca25",
+  "sources_checked": 970,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "9596af4fedb4c0a186a5efec38191d9b9b6c050de891311ae8828000594db268",
+      "size": 74700800
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "df5c111142d659088f1c164c8c1d0898567fd5faa9b78dd1277af27f95bffe4e",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "9987905857d9e999d7a9b1d934fc0403807d12ddb599a43a5d82432e902531f2",
+      "size": 4567472
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "977f14455d9c56e771f5461161ff9834e25da599d1ef5cad0eb62736a0c18957",
+      "size": 1946032
+    }
+  },
+  "cases": {
+    "small": {
+      "flags": [
+        "-DHINTS=1",
+        "-DTOUCH=1"
+      ],
+      "sha256": "23e308a5d4dbbd447ba434df6d9812172eaee431f953648efaa3771576e0271e",
+      "before": {
+        "slots": 1,
+        "entries": 145,
+        "files": 82,
+        "bytes": 277833237,
+        "blocks": 67890
+      },
+      "output": "Mapped PE image: small.exe bytes=12288 source-fnv32=2261536740\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/small.exe\nRunning the Windows executable in a protected process.\n\nVirtualAlloc failed: base=8589934592 bytes=4194304 flags=8192 protect=4 error=487\nverified reserve, commit, write, read and release\n",
+      "records": [
+        {
+          "event": "created",
+          "pid": 9,
+          "command": 3,
+          "slot": 0,
+          "slots": 2,
+          "slots_peak": 2,
+          "slots_max": 4,
+          "pages": 298,
+          "peak": 298,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277833237,
+          "blocks": 67890,
+          "data_blocks": 227680,
+          "high_hints": 0,
+          "ceiling": 8589934592,
+          "first_hint": 0,
+          "last_hint": 0,
+          "reserves": 0,
+          "next_base": 0,
+          "next_size": 0
+        },
+        {
+          "event": "exit",
+          "pid": 9,
+          "command": 3,
+          "slot": 0,
+          "slots": 2,
+          "slots_peak": 2,
+          "slots_max": 4,
+          "pages": 305,
+          "peak": 306,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277833237,
+          "blocks": 67890,
+          "data_blocks": 227680,
+          "high_hints": 1,
+          "ceiling": 8589934592,
+          "first_hint": 8589934592,
+          "last_hint": 8589934592,
+          "reserves": 1,
+          "next_base": 4966055936,
+          "next_size": 4194304
+        }
+      ],
+      "failures": [],
+      "after": {
+        "slots": 1,
+        "entries": 145,
+        "files": 82,
+        "bytes": 277833237,
+        "blocks": 67890
+      }
+    },
+    "large": {
+      "flags": [
+        "-DHINTS=23",
+        "-DTOUCH=1024"
+      ],
+      "sha256": "93d0672b554e28b7abfd81c72bcaf4d177c6041fd9b0107aaf9480b4c0fc2262",
+      "before": {
+        "slots": 1,
+        "entries": 145,
+        "files": 82,
+        "bytes": 277845225,
+        "blocks": 67893
+      },
+      "output": "Mapped PE image: large.exe bytes=12288 source-fnv32=1484663841\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/large.exe\nRunning the Windows executable in a protected process.\n\nVirtualAlloc failed: base=8589934592 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8594128896 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8598323200 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8602517504 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8606711808 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8610906112 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8615100416 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8619294720 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8623489024 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8627683328 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8631877632 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8636071936 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8640266240 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8644460544 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8648654848 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8652849152 bytes=4194304 flags=8192 protect=4 error=487\nverified reserve, commit, write, read and release\n",
+      "records": [
+        {
+          "event": "created",
+          "pid": 10,
+          "command": 3,
+          "slot": 0,
+          "slots": 2,
+          "slots_peak": 2,
+          "slots_max": 4,
+          "pages": 298,
+          "peak": 298,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277845225,
+          "blocks": 67893,
+          "data_blocks": 227680,
+          "high_hints": 0,
+          "ceiling": 8589934592,
+          "first_hint": 0,
+          "last_hint": 0,
+          "reserves": 0,
+          "next_base": 0,
+          "next_size": 0
+        },
+        {
+          "event": "exit",
+          "pid": 10,
+          "command": 3,
+          "slot": 0,
+          "slots": 2,
+          "slots_peak": 2,
+          "slots_max": 4,
+          "pages": 305,
+          "peak": 1329,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277847111,
+          "blocks": 67894,
+          "data_blocks": 227680,
+          "high_hints": 23,
+          "ceiling": 8589934592,
+          "first_hint": 8589934592,
+          "last_hint": 8682209280,
+          "reserves": 1,
+          "next_base": 4966055936,
+          "next_size": 4194304
+        }
+      ],
+      "failures": [],
+      "after": {
+        "slots": 1,
+        "entries": 145,
+        "files": 82,
+        "bytes": 277847111,
+        "blocks": 67894
+      }
+    },
+    "slots": {
+      "flags": [
+        "-DCHILDREN"
+      ],
+      "sha256": "3b3e8cf8bacc69de77a53337befd4485c8de25203126e4626686a3e138e78bb2",
+      "before": {
+        "slots": 1,
+        "entries": 145,
+        "files": 82,
+        "bytes": 277851891,
+        "blocks": 67895
+      },
+      "output": "Mapped PE image: slots.exe bytes=12288 source-fnv32=850214940\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/slots.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: slots.exe bytes=12288 source-fnv32=850214940\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/slots.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: slots.exe bytes=12288 source-fnv32=850214940\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/slots.exe\nRunning the Windows executable in a protected process.\n\nthird child denied with error 8 while service, parent and two children occupied slots\n",
+      "records": [
+        {
+          "event": "created",
+          "pid": 11,
+          "command": 3,
+          "slot": 0,
+          "slots": 2,
+          "slots_peak": 2,
+          "slots_max": 4,
+          "pages": 298,
+          "peak": 298,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277851891,
+          "blocks": 67895,
+          "data_blocks": 227680,
+          "high_hints": 0,
+          "ceiling": 8589934592,
+          "first_hint": 0,
+          "last_hint": 0,
+          "reserves": 0,
+          "next_base": 0,
+          "next_size": 0
+        },
+        {
+          "event": "created",
+          "pid": 12,
+          "command": 3,
+          "slot": 2,
+          "slots": 3,
+          "slots_peak": 3,
+          "slots_max": 4,
+          "pages": 302,
+          "peak": 302,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277853777,
+          "blocks": 67895,
+          "data_blocks": 227680,
+          "high_hints": 0,
+          "ceiling": 8589934592,
+          "first_hint": 0,
+          "last_hint": 0,
+          "reserves": 0,
+          "next_base": 0,
+          "next_size": 0
+        },
+        {
+          "event": "created",
+          "pid": 13,
+          "command": 3,
+          "slot": 3,
+          "slots": 4,
+          "slots_peak": 4,
+          "slots_max": 4,
+          "pages": 302,
+          "peak": 302,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277853777,
+          "blocks": 67895,
+          "data_blocks": 227680,
+          "high_hints": 0,
+          "ceiling": 8589934592,
+          "first_hint": 0,
+          "last_hint": 0,
+          "reserves": 0,
+          "next_base": 0,
+          "next_size": 0
+        },
+        {
+          "event": "exit",
+          "pid": 12,
+          "command": 3,
+          "slot": 2,
+          "slots": 4,
+          "slots_peak": 4,
+          "slots_max": 4,
+          "pages": 308,
+          "peak": 308,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277858557,
+          "blocks": 67897,
+          "data_blocks": 227680,
+          "high_hints": 0,
+          "ceiling": 8589934592,
+          "first_hint": 0,
+          "last_hint": 0,
+          "reserves": 0,
+          "next_base": 0,
+          "next_size": 0
+        },
+        {
+          "event": "exit",
+          "pid": 13,
+          "command": 3,
+          "slot": 3,
+          "slots": 3,
+          "slots_peak": 4,
+          "slots_max": 4,
+          "pages": 308,
+          "peak": 308,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277858557,
+          "blocks": 67897,
+          "data_blocks": 227680,
+          "high_hints": 0,
+          "ceiling": 8589934592,
+          "first_hint": 0,
+          "last_hint": 0,
+          "reserves": 0,
+          "next_base": 0,
+          "next_size": 0
+        },
+        {
+          "event": "exit",
+          "pid": 11,
+          "command": 3,
+          "slot": 0,
+          "slots": 2,
+          "slots_peak": 4,
+          "slots_max": 4,
+          "pages": 306,
+          "peak": 306,
+          "entries": 145,
+          "entries_max": 1024,
+          "files": 82,
+          "bytes": 277858557,
+          "blocks": 67897,
+          "data_blocks": 227680,
+          "high_hints": 0,
+          "ceiling": 8589934592,
+          "first_hint": 0,
+          "last_hint": 0,
+          "reserves": 0,
+          "next_base": 0,
+          "next_size": 0
+        }
+      ],
+      "failures": [
+        "W8_RESOURCE_FAILURE reason=process_slots_full slot=0x0000000000000000"
+      ],
+      "after": {
+        "slots": 1,
+        "entries": 145,
+        "files": 82,
+        "bytes": 277858557,
+        "blocks": 67897
+      }
+    }
+  },
+  "boot": [
+    "M6_INSTALLED_VOLUME",
+    "M7_DESKTOP_READY build=77852c4fe51917ec50977bbf1b8cca25"
+  ],
+  "peak_difference_pages": 1023
+}

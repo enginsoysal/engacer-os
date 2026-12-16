@@ -201,15 +201,21 @@ def cold():
     save("acceptance.json")
 
 
-if sys.argv[1] == "setup":
-    work = ui.q.new_work("x02")
-    disk = ui.q.sparse_disk(work / "owned.img", 2 * 1024**3)
-    report = dict(media, fixture_sha256=sha, fixture_bytes=len(source))
-    setup()
-else:
-    work = Path((out / "work").read_text())
-    disk = work / "owned.img"
-    name = {"install": "setup.json", "cold": "installed.json"}[sys.argv[1]]
-    report = json.loads((out / name).read_text())
-    require(all(report[k] == v for k, v in media.items()), "Wrong disk metadata")
-    (exercise if name == "setup.json" else cold)()
+def run(phase, suite="x02"):
+    global report, work, disk
+    if phase == "setup":
+        work = ui.q.new_work(suite)
+        disk = ui.q.sparse_disk(work / "owned.img", 2 * 1024**3)
+        report = dict(media, fixture_sha256=sha, fixture_bytes=len(source))
+        setup()
+    else:
+        work = Path((out / "work").read_text())
+        disk = work / "owned.img"
+        name = {"install": "setup.json", "cold": "installed.json"}[phase]
+        report = json.loads((out / name).read_text())
+        require(all(report[k] == v for k, v in media.items()), "Wrong disk metadata")
+        (exercise if name == "setup.json" else cold)()
+
+
+if __name__ == "__main__":
+    run(sys.argv[1])
