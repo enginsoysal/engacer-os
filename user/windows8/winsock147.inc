@@ -16,7 +16,8 @@ typedef struct datagram147 {
 typedef struct {
  HANDLE handle;
  uint16_t port;
- unsigned nonblocking,queued;
+ unsigned nonblocking,queued,stream,overlapped;
+ HANDLE completion,key;
  datagram147 *head,*tail;
 } udp147;
 static udp147 sockets147[64];
@@ -40,7 +41,15 @@ static int MS f_WSAStartup(uint16_t version,wsa_info147 *out){
  copy8(out->status,"Loopback only",sizeof(out->status));
  return 0;
 }
+static int finish_udp147(unsigned,int);
+static int loop147(unsigned op,HANDLE handle,uint64_t arg,uint64_t n,unsigned peek){
+ return (int)(int64_t)sys8(W8_SYS_LOOP_STREAM147,op,handle,arg,n,peek);
+}
+static int loop_result147(int result){
+ return finish_udp147(result<0?(unsigned)-result:0,result);
+}
 static void release_udp147(udp147 *s){
+ if(s->stream)loop147(LOOP_CLOSE147,s->handle,0,0,0);
  while(s->head){datagram147 *packet=s->head;s->head=packet->next;free8(packet);}
  memset(s,0,sizeof(*s));
 }
@@ -55,17 +64,27 @@ static int MS f_WSACleanup(void){
  if(!--startup_count147)for(unsigned i=0;i<64;i++)release_udp147(sockets147+i);
  return finish_udp147(0,0);
 }
-static HANDLE MS f_socket(int family,int type,int protocol){
+static HANDLE MS f_WSASocketW(int family,int type,int protocol,void *info,unsigned group,unsigned flags){
+ if(group||info||(flags&~129u)){last8(10045);return UINT64_MAX;}
  lock_enter142(&network_lock147);
- unsigned error=!startup_count147?10093:family!=2?10047:type!=2?10044:protocol&&protocol!=17?10043:0;
+ unsigned error=!startup_count147?10093:family!=2?10047:(type!=1&&type!=2)?10044:protocol&&protocol!=(type==1?6:17)?10043:0;
  if(!error&&socket_generation147!=UINT32_MAX){
   for(unsigned i=0;i<64;i++)if(!sockets147[i].handle){
    HANDLE h=UINT64_C(0x9357000000000000)|((uint64_t)++socket_generation147<<6)|i;
+   if(type==1){
+    int result=loop147(LOOP_NEW147,h,0,0,0);
+    if(result<0){loop_result147(result);return UINT64_MAX;}
+    sockets147[i].stream=1;
+   }
+   sockets147[i].overlapped=flags&1;
    sockets147[i].handle=h;
    lock_leave142(&network_lock147);return h;
   }
  }
  finish_udp147(error?error:10055,0);return UINT64_MAX;
+}
+static HANDLE MS f_socket(int family,int type,int protocol){
+ return f_WSASocketW(family,type,protocol,0,0,1);
 }
 static udp147 *acquire_udp147(HANDLE handle){
  lock_enter142(&network_lock147);
@@ -91,6 +110,10 @@ static int MS f_bind(HANDLE h,const endpoint147 *addr,int size){
  if(s->port)return finish_udp147(10022,0);
  if(size<16||!access_wsa147(addr,16,1))return finish_udp147(10014,0);
  if(addr->family!=2)return finish_udp147(10047,0);
+ if(s->stream){
+  if(addr->address&&addr->address!=0x0100007f)return finish_udp147(10049,0);
+  return loop_result147(loop147(LOOP_BIND147,h,addr->port,0,0));
+ }
  if(addr->address!=0x0100007f)return finish_udp147(10049,0);
  if(addr->port&&find_udp147(addr->port))return finish_udp147(10048,0);
  s->port=addr->port?addr->port:ephemeral147();
@@ -98,9 +121,10 @@ static int MS f_bind(HANDLE h,const endpoint147 *addr,int size){
 }
 static int MS f_getsockname(HANDLE h,endpoint147 *addr,int *size){
  udp147 *s=acquire_udp147(h);if(!s)return -1;
- if(!s->port)return finish_udp147(10022,0);
+ int port=s->stream?loop147(LOOP_LOCAL147,h,0,0,0):(int)s->port;
+ if(port<=0)return finish_udp147(10022,0);
  if(!access_wsa147(size,4,3)||*size<16||!access_wsa147(addr,16,2))return finish_udp147(10014,0);
- *addr=(endpoint147){.family=2,.port=s->port,.address=0x0100007f};*size=16;
+ *addr=(endpoint147){.family=2,.port=(uint16_t)port,.address=0x0100007f};*size=16;
  return finish_udp147(0,0);
 }
 static int MS f_ioctlsocket(HANDLE h,unsigned op,unsigned *value){
@@ -111,7 +135,7 @@ static int MS f_ioctlsocket(HANDLE h,unsigned op,unsigned *value){
 }
 static int MS f_sendto(HANDLE h,const void *data,int n,int flags,const endpoint147 *addr,int size){
  udp147 *s=acquire_udp147(h);if(!s)return -1;
- if(flags)return finish_udp147(10045,0);
+ if(flags||s->stream)return finish_udp147(10045,0);
  if(n<0||n>65507)return finish_udp147(10040,0);
  if(size<16||!access_wsa147(addr,16,1)||!access_wsa147(data,(unsigned)n,1))return finish_udp147(10014,0);
  if(addr->family!=2)return finish_udp147(10047,0);
@@ -133,7 +157,7 @@ static int MS f_sendto(HANDLE h,const void *data,int n,int flags,const endpoint1
 static int MS f_recvfrom(HANDLE h,void *data,int n,int flags,endpoint147 *addr,int *size){
  for(;;){
   udp147 *s=acquire_udp147(h);if(!s)return -1;
-  if(flags&~2)return finish_udp147(10045,0);
+  if(s->stream||(flags&~2))return finish_udp147(10045,0);
   if(!s->port||n<0)return finish_udp147(10022,0);
   if(!access_wsa147(data,(unsigned)n,2)||(addr&&(!access_wsa147(size,4,3)||*size<16||!access_wsa147(addr,16,2))))
    return finish_udp147(10014,0);

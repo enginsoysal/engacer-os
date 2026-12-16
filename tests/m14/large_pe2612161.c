@@ -59,7 +59,22 @@ static void check_udp(void){
  if(receive(a,&received,8,0,&from,&size)!=-1||GetLastError()!=10035)ExitProcess(68);
  if(send(b,&random,8,0,&to,16)!=8||receive(a,&received,8,0,&from,&size)!=8||received!=random||!from.port)ExitProcess(69);
  if(receive(a,&received,8,0,&from,&size)!=-1||GetLastError()!=10035)ExitProcess(70);
- if(close_socket(a)||close_socket(a)!=-1||GetLastError()!=10038||cleanup())ExitProcess(71);
+ if(close_socket(a)||close_socket(a)!=-1||GetLastError()!=10038)ExitProcess(71);
+ int (*listen)(H,int)=GetProcAddress(lib,"listen");
+ int (*connect)(H,Addr*,int)=GetProcAddress(lib,"connect");
+ H (*accept)(H,Addr*,int*)=GetProcAddress(lib,"accept");
+ int (*write_stream)(H,void*,int,int)=GetProcAddress(lib,"send");
+ int (*read_stream)(H,void*,int,int)=GetProcAddress(lib,"recv");
+ H listener=open_socket(2,1,6),client=open_socket(2,1,0);
+ if(!listen||!connect||!accept||!write_stream||!read_stream)ExitProcess(83);
+ to.port=0;
+ if(bind_local(listener,&to,16)||local(listener,&to,&size)||listen(listener,1))ExitProcess(84);
+ if(bind_local(client,&to,16)!=-1||GetLastError()!=10048||connect(client,&to,16))ExitProcess(85);
+ H peer=accept(listener,&from,&size);
+ received=0;
+ if(peer==UINT64_MAX||write_stream(client,&random,8,0)!=8||read_stream(peer,&received,3,0)!=3||
+    read_stream(peer,((char*)&received)+3,5,0)!=5||received!=random)ExitProcess(86);
+ if(close_socket(client)||read_stream(peer,&received,8,0)||close_socket(peer)||close_socket(listener)||cleanup())ExitProcess(87);
  if(close_socket(b)!=-1||GetLastError()!=10093)ExitProcess(72);
 }
 static void check_pdh(void){

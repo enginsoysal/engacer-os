@@ -1304,8 +1304,10 @@ static int token_close1411(HANDLE handle);
 #include "crt-streams1413.inc"
 #endif
 #ifdef ENGINE_M14
+static HANDLE associate_socket147(HANDLE,HANDLE,uintptr_t);
 #include "completion-port1411.inc"
 #include "winsock147.inc"
+#include "stream-sockets147.inc"
 #include "pdh147.inc"
 static int MS f_GetSystemTimes(void *idle,void *kernel,void *user){
  uint64_t times[3];
@@ -2567,6 +2569,8 @@ static const api8 api8_table[]={
  API8(PdhValidatePathW,38),API8(PdhExpandWildCardPathW,38),API8(PdhGetCounterInfoW,38),
  API8(PdhGetRawCounterValue,38),API8(PdhGetRawCounterArrayW,38),
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
+ API8(WSASocketW,37),API8(listen,37),API8(accept,37),API8(connect,37),
+ API8(getpeername,37),API8(send,37),API8(recv,37),
  API8(socket,37),API8(closesocket,37),API8(bind,37),API8(getsockname,37),
  API8(sendto,37),API8(recvfrom,37),API8(ioctlsocket,37),
  {"GetNativeSystemInfo",(void*)(uintptr_t)&f_GetSystemInfo,1},

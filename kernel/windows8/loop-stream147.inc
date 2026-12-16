@@ -1,0 +1,128 @@
+/* Local stream transport. The Windows scheduler serializes these operations.
+ * One page per connected endpoint. A pending accept belongs to the listener.
+ * No packet is forwarded to the external network. */
+typedef struct loop_endpoint147 {
+ uint64_t owner,handle,ordinal;
+ struct loop_endpoint147 *peer,*listener;
+ uint8_t *buffer;
+ unsigned used,head,backlog;
+ uint16_t port,remote;
+} loop_endpoint147;
+static loop_endpoint147 *loops147;
+static uint64_t loop_sequence147;
+static unsigned loop_port147;
+#define LOOP_COUNT147 (4096/sizeof(loop_endpoint147))
+static loop_endpoint147 *loop_new147(uint64_t owner,uint64_t handle){
+ for(unsigned i=0;i<LOOP_COUNT147;i++)if(!loops147[i].owner){
+  loops147[i]=(loop_endpoint147){.owner=owner,.handle=handle,.ordinal=++loop_sequence147};
+  return loops147+i;
+ }
+ return 0;
+}
+static void loop_close147(loop_endpoint147 *s){
+ if(s->backlog)for(unsigned i=0;i<LOOP_COUNT147;i++)if(loops147[i].listener==s)loop_close147(loops147+i);
+ if(s->peer)s->peer->peer=0;
+ if(s->buffer)page_free((uintptr_t)s->buffer);
+ *s=(loop_endpoint147){0};
+}
+static void loop_release147(void){
+ if(!loops147)return;
+ unsigned live=0;
+ for(unsigned i=0;i<LOOP_COUNT147;i++){
+  if(loops147[i].owner&&loops147[i].owner==input8.process_id)loop_close147(loops147+i);
+  if(loops147[i].owner)live++;
+ }
+ if(!live){page_free((uintptr_t)loops147);loops147=0;}
+}
+static loop_endpoint147 *loop_find147(uint64_t handle){
+ if(handle&&loops147)for(unsigned i=0;i<LOOP_COUNT147;i++)
+  if(loops147[i].owner==input8.process_id&&loops147[i].handle==handle)return loops147+i;
+ return 0;
+}
+static loop_endpoint147 *loop_bound147(uint16_t port){
+ for(unsigned i=0;i<LOOP_COUNT147;i++)
+  if(loops147[i].port==port&&!loops147[i].remote)return loops147+i;
+ return 0;
+}
+static uint16_t loop_ephemeral147(void){
+ for(unsigned n=0;n<16384;n++){
+  uint16_t port=__builtin_bswap16((uint16_t)(49152+(loop_port147++&16383)));
+  unsigned i=0;while(i<LOOP_COUNT147&&loops147[i].port!=port)i++;
+  if(i==LOOP_COUNT147)return port;
+ }
+ return 0;
+}
+static int64_t loop_call147(uint64_t op,uint64_t handle,uint64_t arg,uint64_t length,uint64_t peek){
+ if(!input8.process_id||!handle||input8.command!=W8_RUN||installer_authority147())return -10013;
+ loop_endpoint147 *s=loop_find147(handle);
+ if(op==LOOP_NEW147){
+  if(s)return -10022;
+  if(!loops147){
+   loops147=(void*)(uintptr_t)page_alloc();
+   if(!loops147)return -10055;
+   memset(loops147,0,4096);
+  }
+  return loop_new147(input8.process_id,handle)?0:-10055;
+ }
+ if(!s)return -10038;
+ if(op==LOOP_CLOSE147){loop_close147(s);return 0;}
+ if(op==LOOP_LOCAL147)return s->port?s->port:-10022;
+ if(op==LOOP_PEER147)return s->remote?s->remote:-10057;
+ if(op==LOOP_BIND147){
+  if(s->port||arg>65535)return -10022;
+  if(arg&&loop_bound147((uint16_t)arg))return -10048;
+  s->port=arg?(uint16_t)arg:loop_ephemeral147();
+  return s->port?0:-10055;
+ }
+ if(op==LOOP_LISTEN147){
+  if(!s->port||s->remote)return -10022;
+  s->backlog=!arg?1:arg>LOOP_COUNT147?LOOP_COUNT147:(unsigned)arg;
+  return 0;
+ }
+ if(op==LOOP_CONNECT147){
+  if(!arg||arg>65535||s->remote||s->backlog)return -10022;
+  loop_endpoint147 *listener=loop_bound147((uint16_t)arg);
+  if(!listener||!listener->backlog)return -10061;
+  unsigned waiting=0;
+  for(unsigned i=0;i<LOOP_COUNT147;i++)waiting+=loops147[i].listener==listener;
+  if(waiting>=listener->backlog)return -10061;
+  if(!s->port)s->port=loop_ephemeral147();
+  if(!s->port)return -10055;
+  loop_endpoint147 *incoming=loop_new147(listener->owner,0);
+  if(!incoming)return -10055;
+  incoming->buffer=(void*)(uintptr_t)page_alloc();
+  if(!incoming->buffer){loop_close147(incoming);return -10055;}
+  s->buffer=(void*)(uintptr_t)page_alloc();
+  if(!s->buffer){loop_close147(incoming);return -10055;}
+  incoming->listener=listener;incoming->peer=s;s->peer=incoming;
+  s->remote=incoming->port=listener->port;incoming->remote=s->port;
+  return 0;
+ }
+ if(op==LOOP_ACCEPT147){
+  loop_endpoint147 *target=loop_find147(arg),*pending=0;
+  if(!s->backlog||!target||target->port)return -10022;
+  for(unsigned i=0;i<LOOP_COUNT147;i++)
+   if(loops147[i].listener==s&&(!pending||loops147[i].ordinal<pending->ordinal))pending=loops147+i;
+  if(!pending)return -10035;
+  *target=*pending;target->handle=arg;target->listener=0;
+  if(target->peer)target->peer->peer=target;
+  *pending=(loop_endpoint147){0};return 0;
+ }
+ if(op!=LOOP_SEND147&&op!=LOOP_READ147)return -10045;
+ if(!s->remote)return -10057;
+ unsigned send=op==LOOP_SEND147;
+ loop_endpoint147 *dest=send?s->peer:s;
+ if(!dest)return -10054;
+ unsigned available=send?4096-dest->used:dest->used;
+ if(!available)return !send&&!s->peer?0:-10035;
+ unsigned bytes=length<available?(unsigned)length:available;
+ if(!bytes)return 0;
+ if(!user_access142(arg,bytes,send?1:2))return -10014;
+ unsigned pos=(dest->head+(send?dest->used:0))&4095;
+ unsigned first=bytes<4096-pos?bytes:4096-pos;
+ if(user8(arg,dest->buffer+pos,first,!send)||
+    (bytes>first&&user8(arg+first,dest->buffer,bytes-first,!send)))return -10014;
+ if(send)dest->used+=bytes;
+ else if(!peek){dest->used-=bytes;dest->head=(dest->head+bytes)&4095;}
+ return bytes;
+}

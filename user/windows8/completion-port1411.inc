@@ -53,6 +53,7 @@ static int iocp_close1411(HANDLE handle){
 static HANDLE MS f_CreateIoCompletionPort(HANDLE file,HANDLE existing,uintptr_t key,unsigned concurrency){
  (void)key;
  (void)concurrency;
+ if(file!=UINT64_MAX&&existing)return associate_socket147(file,existing,key);
  if(file!=UINT64_MAX||existing){last8(file==UINT64_MAX?87:50);return 0;}
  HANDLE event=f_CreateEventW(0,1,0,0);
  if(!event)return 0;

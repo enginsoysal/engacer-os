@@ -615,10 +615,12 @@ static int64_t raw_input1413(unsigned operation,uint64_t data,uint64_t size,
 
 #endif
 #ifdef ENGINE_M14
+#include "loop-stream147.inc"
 static void usb_abandon1413(uint64_t device);
 #endif
 static void release8(void){if(!spaces142[active_space142])return;
 #ifdef ENGINE_M14
+ loop_release147();
  if(spaces142[active_space142]->usb_transfer_pending1413)
   usb_abandon1413(spaces142[active_space142]->usb_interface_device1413);
  audio74_release(input8.process_id);
@@ -2153,6 +2155,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_UI144:return ui_syscall144(a,b,c,d,e,f);
 #ifdef ENGINE_M14
  case W8_SYS_WDM_SPIN1413:return d||e?-87:driver_spin_call1413(a,b,c);
+ case W8_SYS_LOOP_STREAM147:return loop_call147(a,b,c,d,e);
  case W8_SYS_WDM_MDL1413:
   if(a==W8_MDL_MAP1413)return mdl_view_map1413(b,c,d,e);
   if(a==W8_MDL_UNMAP1413)return c||d||e?-87:mdl_view_unmap1413(b);
