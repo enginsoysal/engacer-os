@@ -291,7 +291,7 @@ unsigned msireg_control147(msia_plan147 *p,unsigned start){
    if(result==1&&state.state==4){error=0;break;}
   }
   sys8(W8_SYS_SLEEP,10,0,0,0,0);
- }while(sys8(W8_SYS_TIME,0,0,0,0,0)-began<30000);
+ }while(sys8(W8_SYS_TIME,0,0,0,0,0)-began<120000);
  if(start){
   if(error)sys8(W8_SYS_PROCESS_TERMINATE,child.process,error,0,0,0);
   sys8(W8_SYS_PROCESS_CLOSE,child.process,0,0,0,0);

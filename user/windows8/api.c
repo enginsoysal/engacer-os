@@ -1303,6 +1303,7 @@ static int token_close1411(HANDLE handle);
 #ifdef ENGINE_M14
 #include "completion-port1411.inc"
 #include "winsock147.inc"
+#include "pdh147.inc"
 #endif
 static unsigned MS f_SuspendThread(HANDLE h){
  int64_t result=(int64_t)sys8(W8_SYS_THREAD_RESUME,h,1,0,0,0);
@@ -2541,6 +2542,12 @@ static const api8 api8_table[]={
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
  API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),API8(SetDefaultDllDirectories,1),
+ API8(PdhOpenQuery,38),API8(PdhOpenQueryW,38),API8(PdhOpenQueryA,38),
+ API8(PdhCloseQuery,38),API8(PdhAddCounterW,38),API8(PdhAddEnglishCounterW,38),
+ API8(PdhCollectQueryData,38),API8(PdhCollectQueryDataWithTime,38),
+ API8(PdhGetFormattedCounterValue,38),API8(PdhGetFormattedCounterArrayW,38),
+ API8(PdhValidatePathW,38),API8(PdhExpandWildCardPathW,38),API8(PdhGetCounterInfoW,38),
+ API8(PdhGetRawCounterValue,38),API8(PdhGetRawCounterArrayW,38),
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
  API8(socket,37),API8(closesocket,37),API8(bind,37),API8(getsockname,37),
  API8(sendto,37),API8(recvfrom,37),API8(ioctlsocket,37),

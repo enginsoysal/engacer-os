@@ -62,7 +62,29 @@ static void check_udp(void){
  if(close_socket(a)||close_socket(a)!=-1||GetLastError()!=10038||cleanup())ExitProcess(71);
  if(close_socket(b)!=-1||GetLastError()!=10093)ExitProcess(72);
 }
+static void check_pdh(void){
+ H lib=LoadLibraryExW(L"pdh.dll",0,0x800);
+ unsigned (*open)(void *,H,H *)=GetProcAddress(lib,"PdhOpenQueryW");
+ unsigned (*add)(H,const unsigned short *,H,H *)=GetProcAddress(lib,"PdhAddCounterW");
+ unsigned (*collect)(H)=GetProcAddress(lib,"PdhCollectQueryData");
+ unsigned (*read)(H,unsigned,unsigned *,H *)=GetProcAddress(lib,"PdhGetFormattedCounterValue");
+ unsigned (*close)(H)=GetProcAddress(lib,"PdhCloseQuery");
+ unsigned (*memory)(H *)=GetProcAddress(LoadLibraryExW(L"kernel32.dll",0,0x800),"GlobalMemoryStatusEx");
+ if(!open||!add||!collect||!read||!close||!memory)ExitProcess(73);
+ H query,counter,data[2],mem[8];
+ mem[0]=64;
+ if(open(0,0,&query)||collect(query)!=0x800007d5||!memory(mem))ExitProcess(74);
+ if(add(query,L"\\Memory\\Missing",0,&counter)!=0xc0000bb9||add(query,L"\\Memory\\Available Bytes",0,&counter))ExitProcess(75);
+ if(read(counter,0x400,0,data)!=0x800007d5||collect(query)||read(counter,0x400,0,data)||!data[1]||data[1]>mem[1])ExitProcess(76);
+ H before=data[1];
+ volatile unsigned char *block=VirtualAlloc(0,4194304,0x3000,4);
+ if(!block)ExitProcess(77);
+ for(unsigned i=0;i<4194304;i+=4096)block[i]=23;
+ if(collect(query)||read(counter,0x400,0,data)||data[1]+4194304>before)ExitProcess(78);
+ if(!VirtualFree((void *)block,0,32768)||close(query)||read(counter,0x400,0,data)!=0xc0000bbc)ExitProcess(79);
+}
 void entry(void){
+ check_pdh();
  check_udp();
  unsigned short host[16],env[16];
  unsigned length=1;
