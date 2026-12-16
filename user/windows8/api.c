@@ -2575,7 +2575,7 @@ static const api8 api8_table[]={
  API8(PdhGetRawCounterValue,38),API8(PdhGetRawCounterArrayW,38),
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
  API8(WSAEnumProtocolsW,37),API8(AcceptEx,39),API8(GetAcceptExSockaddrs,39),
- API8(setsockopt,37),API8(WSARecv,37),API8(WSASend,37),API8(WSAGetOverlappedResult,37),
+ API8(getsockopt,37),API8(setsockopt,37),API8(WSARecv,37),API8(WSASend,37),API8(WSAGetOverlappedResult,37),
  API8(WSASocketW,37),API8(listen,37),API8(accept,37),API8(connect,37),
  API8(getpeername,37),API8(send,37),API8(recv,37),
  API8(socket,37),API8(closesocket,37),API8(bind,37),API8(getsockname,37),

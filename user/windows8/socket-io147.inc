@@ -27,6 +27,22 @@ static int MS f_WSAEnumProtocolsW(const int *filter,socket_info147 *out,unsigned
  }
  return (int)count;
 }
+static int MS f_getsockopt(HANDLE h,int level,int name,void *out,int *bytes){
+ if(level!=65535||(name!=0x2005&&name!=0x1008))return loop_result_unlocked147(-10042);
+ udp147 *s=acquire_udp147(h);if(!s)return -1;
+ unsigned stream=s->stream;
+ lock_leave142(&network_lock147);
+ int required=name==0x1008?4:(int)sizeof(socket_info147);
+ if(!access_wsa147(bytes,4,3)||*bytes<required||!access_wsa147(out,required,2))return loop_result_unlocked147(-10014);
+ if(name==0x1008)*(int*)out=stream?1:2;
+ else{
+  int filter[2]={stream?6:17,0};
+  unsigned n=sizeof(socket_info147);
+  if(f_WSAEnumProtocolsW(filter,out,&n)!=1)return -1;
+ }
+ *bytes=required;
+ return 0;
+}
 typedef struct {unsigned size;void *data;} wsa_buf147;
 typedef struct pending_io147 {
  struct pending_io147 *next;
