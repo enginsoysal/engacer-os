@@ -353,12 +353,61 @@ static void free_space142(unsigned slot){
  uint64_t base=META_BASE142(slot),*pt=(void*)(uintptr_t)kernel_entry_pt();spaces142[slot]=0;
  while(metadata_pages142[slot]){unsigned i=--metadata_pages142[slot];uint64_t va=base+(uint64_t)i*4096;pt[((va>>12)&511)]=0;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");page_free(metadata_backing142[slot][i]);metadata_backing142[slot][i]=0;}
 }
+#ifdef ENGINE_M14
+/* Per-space counters are separate from the shared job output buffer. */
+typedef struct {
+ uint64_t peak,slots,high_hints,first_hint,last_hint,reserves,after_hint,after_size;
+} task_usage;
+static task_usage task_usage_by_slot[SPACES142];
+static void usage_value(const char *label,uint64_t value){serial_text(label);serial_hex(value);}
+static void usage_failure(const char *reason){
+ serial_text("W8_RESOURCE_FAILURE reason=");serial_text(reason);
+ usage_value(" slot=",active_space142);serial_text("\n");
+}
+static void usage_snapshot(const char *event){
+ v6_volume *v=m6_volume();
+ if(!v||!spaces142[active_space142])return;
+ task_usage *u=task_usage_by_slot+active_space142;
+ uint64_t entries=0,files=0,bytes=0,blocks=0,slots=0;
+ for(unsigned i=0;i<SPACES142;++i)slots+=spaces142[i]!=0;
+ for(unsigned i=0;i<V6_ENTRIES;++i){
+  const v6_entry *e=v->entries+i;
+  if(!e->kind)continue;
+  ++entries;
+  if(e->kind!=1)continue;
+  ++files;bytes+=e->size;blocks+=e->size/V6_PAGE+(e->size%V6_PAGE!=0);
+ }
+ serial_text("W8_RESOURCES event=");serial_text(event);
+ usage_value(" pid=",input8.process_id);usage_value(" command=",input8.command);
+ usage_value(" slot=",active_space142);usage_value(" slots=",slots);
+ usage_value(" slots_peak=",u->slots);usage_value(" slots_max=",SPACES142);
+ usage_value(" pages=",count8+metadata_pages142[active_space142]);usage_value(" peak=",u->peak);
+ usage_value(" entries=",entries);usage_value(" entries_max=",V6_ENTRIES);
+ usage_value(" files=",files);usage_value(" bytes=",bytes);usage_value(" blocks=",blocks);
+ usage_value(" data_blocks=",v->blocks-V6_DATA_START);
+ usage_value(" high_hints=",u->high_hints);usage_value(" ceiling=",W8_LIMIT);
+ usage_value(" first_hint=",u->first_hint);usage_value(" last_hint=",u->last_hint);
+ usage_value(" reserves=",u->reserves);usage_value(" next_base=",u->after_hint);
+ usage_value(" next_size=",u->after_size);serial_text("\n");
+}
+#else
+#define usage_failure(reason) ((void)0)
+#define usage_snapshot(event) ((void)0)
+#endif
 static unsigned allocate_space142(unsigned slot){
  if(slot>=SPACES142||spaces142[slot])return 1;unsigned bytes=slot?sizeof(private_space142):offsetof(private_space142,child_info);unsigned pages=(bytes+4095)/4096;
  uint64_t base=META_BASE142(slot),*pt=(void*)(uintptr_t)kernel_entry_pt();
  for(unsigned i=0;i<pages;++i)if(pt[(((base>>12)+i)&511)])return 1;
  for(unsigned i=0;i<pages;++i){uint64_t physical=page_alloc();if(!physical){free_space142(slot);return 1;}metadata_backing142[slot][i]=physical;++metadata_pages142[slot];group_peak142();uint64_t va=base+(uint64_t)i*4096;pt[((va>>12)&511)]=physical|3|NX;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");}
- spaces142[slot]=(void*)(uintptr_t)base;active_space142=slot;return 0;
+ spaces142[slot]=(void*)(uintptr_t)base;active_space142=slot;
+#ifdef ENGINE_M14
+ task_usage_by_slot[slot]=(task_usage){.peak=pages};
+ unsigned live=0;
+ for(unsigned i=0;i<SPACES142;++i)live+=spaces142[i]!=0;
+ for(unsigned i=0;i<SPACES142;++i)
+  if(spaces142[i]&&task_usage_by_slot[i].slots<live)task_usage_by_slot[i].slots=live;
+#endif
+ return 0;
 }
 static unsigned terminated142(const char*s,unsigned cap){for(unsigned i=0;i<cap;++i)if(!s[i])return 1;return 0;}
 static unsigned length8(const char*s){unsigned n=0;while(s[n])++n;return n;}
@@ -366,12 +415,17 @@ static int equal8(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return *
 static void copy8(char*out,const char*in,unsigned cap){unsigned n=0;while(n+1<cap&&in[n]){out[n]=in[n];++n;}out[n]=0;}
 static int prefix8(const char*p,const char*root){unsigned n=length8(root);return n&&(!memcmp(p,root,n))&&(p[n]=='/'||!p[n]);}
 static void group_peak142(void){uint64_t total=sync_resident142+file_resident143+registry_resident143+ui_resident144+clipboard_resident144+mapping_resident146+pipe_resident147+exe_resident148;for(unsigned i=0;i<SPACES142;++i){total+=metadata_pages142[i];if(spaces142[i])total+=spaces142[i]->count;}if(total>root_info142->peak_pages)root_info142->peak_pages=total;}
-static void peak8(void){if((uint64_t)count8+metadata_pages142[active_space142]>info8.peak_pages)info8.peak_pages=(uint64_t)count8+metadata_pages142[active_space142];group_peak142();}
+static void peak8(void){
+#ifdef ENGINE_M14
+ uint64_t pages=(uint64_t)count8+metadata_pages142[active_space142];
+ if(task_usage_by_slot[active_space142].peak<pages)task_usage_by_slot[active_space142].peak=pages;
+#endif
+ if((uint64_t)count8+metadata_pages142[active_space142]>info8.peak_pages)info8.peak_pages=(uint64_t)count8+metadata_pages142[active_space142];group_peak142();}
 /* Indexed by physical frame. Each private space tracks its own allocations
  * in the same geometry as the kernel page allocator. */
 static uint64_t allocate8(void){
  uint64_t p=page_alloc();
- if(!p)return 0;
+ if(!p){usage_failure("physical_page_unavailable");return 0;}
  unsigned frame=(unsigned)(p>>12);
  owned8[frame/64]|=UINT64_C(1)<<(frame%64);
  ++count8;peak8();return p;
@@ -460,10 +514,13 @@ static unsigned reserve141(uint64_t va,uint64_t bytes,unsigned permissions,unsig
     bytes>(lazy==2?W8_LARGE_VM_MAX1411:mapping_limit141(va,bytes))||
     (permissions!=1&&permissions!=3&&permissions!=5&&permissions!=7))return 1;
 #ifdef ENGINE_M14
- if(mdl_view_range1413(va,bytes))return 1;
+ if(mdl_view_range1413(va,bytes)){usage_failure("mdl_view_overlap");return 1;}
 #endif
- if(bytes/4096>VIRTUAL141_PAGES-virtual_pages141)return 1;
- for(uint64_t at=va;at<va+bytes;at+=4096){uint64_t*p=pte8(at,1);if(!p||*p)return 1;}
+ if(bytes/4096>VIRTUAL141_PAGES-virtual_pages141){usage_failure("virtual_page_budget");return 1;}
+ for(uint64_t at=va;at<va+bytes;at+=4096){
+  uint64_t*p=pte8(at,1);
+  if(!p||*p){usage_failure(p?"address_in_use":"page_table_unavailable");return 1;}
+ }
  uint64_t end=va;for(;end<va+bytes;end+=4096){uint64_t*p=pte8(end,0),physical=lazy?0:allocate8();if(!lazy&&!physical)break;*p=physical|(lazy?RESERVED141|4|(lazy==2?PAGE_UNCOMMITTED1411:0):5)|((permissions&2)?2:0)|((permissions&4)?0:NX);}
  if(end<va+bytes){for(uint64_t at=va;at<end;at+=4096){uint64_t*p=pte8(at,0);if(*p&1)free_owned8(*p&UINT64_C(0x000ffffffffff000));*p=0;}return 1;}
  virtual_pages141+=bytes/4096;
@@ -1314,6 +1371,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  }
 #endif
  process_objects142[object].live=1;process_objects142[object].slot=slot;process_objects142[object].primary_id=(unsigned)thread_token142(0);
+ usage_snapshot("created");
  serial_text(slot?"M142_CHILD_CREATED command=":"M8_CPL3_CREATED command=");serial_hex(command);serial_text(" pid=");serial_hex(input8.process_id);serial_text("\n");return 0;
  failure:release8();if(!slot){root_info142->state=3;root_info142->status=1;copy8(root_info142->message,"The protected Windows runtime could not be loaded.",sizeof(root_info142->message));++root_info142->revision;}return V6_INVALID;
 }
@@ -2100,6 +2158,14 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_UI144:return ui_syscall144(a,b,c,d,e,f);
 #ifdef ENGINE_M14
  case W8_SYS_WDM_SPIN1413:return d||e?-87:driver_spin_call1413(a,b,c);
+ case W8_SYS_VM_REJECTED:{
+  /* Advisory count from the runtime, never an allocation or a policy decision. */
+  if(a<W8_LIMIT||!b||(a&4095)||(b&4095)||c||d||e)return -87;
+  task_usage *u=task_usage_by_slot+active_space142;
+  if(!u->high_hints)u->first_hint=a;
+  ++u->high_hints;u->last_hint=a;
+  return 0;
+ }
  case W8_SYS_LOOP_STREAM147:return loop_call147(a,b,c,d,e);
  case W8_SYS_WDM_MDL1413:
   if(a==W8_MDL_MAP1413)return mdl_view_map1413(b,c,d,e);
@@ -2213,6 +2279,11 @@ static int64_t dispatch8(trap_frame*f){
      a>=end||b>end-a||(c!=1&&c!=3&&c!=7))return -87;
   if(d==1){
    if(reserve141(a,b,(unsigned)c,2))return -8;
+#ifdef ENGINE_M14
+   task_usage *u=task_usage_by_slot+active_space142;
+   ++u->reserves;
+   if(u->high_hints&&!u->after_hint){u->after_hint=a;u->after_size=b;}
+#endif
    for(uint64_t at=a;at<a+b;at+=4096)
     *pte8(at,0)|=PAGE_UNCOMMITTED1411|(e?WRITE_WATCH1411:0);
    return 0;

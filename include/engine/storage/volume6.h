@@ -28,6 +28,7 @@ typedef struct {
  * mutation; pending validates a complete candidate table; two NULLs mean format. */
 typedef unsigned (*v6_guard148)(v6_volume*,const char*,const v6_entry*);
 void v6_set_guard148(v6_guard148);
+void v6_set_capacity_report(void (*report)(const char*));
 #endif
 unsigned v6_format(v6_volume*);
 unsigned v6_mount(v6_volume*);

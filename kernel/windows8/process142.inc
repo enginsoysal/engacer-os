@@ -308,6 +308,7 @@ static void end_space142(unsigned slot,unsigned code){
   setup_capture1412.child_status=code;
  if(slot&&code&&foreground_space1411(slot)&&spaces142[0]&&spaces142[0]->exe_context148)spaces142[0]->exe_child_error148=code;
 #endif
+ usage_snapshot("exit");
  release8();drop_process_object142(object);wake_process_waiters142();
  serial_text(slot?"M142_CHILD_EXIT pid=":"M142_ROOT_EXIT pid=");serial_hex(pid);serial_text(" code=");serial_hex(code);serial_text("\n");
  if(!slot&&w8_pending()){root_waiting142=1;root_info142->state=1;copy8(root_info142->message,"The main program ended; waiting for child processes.",sizeof(root_info142->message));++root_info142->revision;}
@@ -438,6 +439,7 @@ static int64_t process_service_set_status1411(uint64_t address){
     (previous==4&&status.state==2))return -87;
  serial_text("W8_SERVICE_STATUS pid=");serial_hex(space->input.process_id);
  serial_text(" state=");serial_hex(status.state);serial_text(" error=");serial_hex(status.exit_code);serial_text("\n");
+ if(status.state==4&&previous!=4)usage_snapshot("running");
  space->service_status1411=status;
  return 0;
 }
@@ -547,7 +549,8 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
 #ifndef ENGINE_M14
  if(service)return -50;
 #endif
- unsigned caller=active_space142,target=1,free_handles=0;while(target<SPACES142&&spaces142[target])++target;for(unsigned i=0;i<32;++i)if(!spaces142[caller]->handles[i].live)++free_handles;if(target==SPACES142||free_handles<2)return -8;
+ unsigned caller=active_space142,target=1,free_handles=0;while(target<SPACES142&&spaces142[target])++target;for(unsigned i=0;i<32;++i)if(!spaces142[caller]->handles[i].live)++free_handles;if(target==SPACES142){usage_failure("process_slots_full");return -8;}
+ if(free_handles<2){usage_failure("process_handles_full");return -8;}
  int object=new_process_object142();if(object<0)return -8;
  unsigned status=start_space142(W8_RUN,request.source,0,0,"",target,(unsigned)object,&request,spaces142[caller],compat_x86);active_space142=caller;
  if(status){drop_process_object142((unsigned)object);return -8;}
@@ -637,6 +640,7 @@ static unsigned w8_start_root142(unsigned command,const char*source,const char*r
   if(!source||!equal8(source,cached)||!find8(cached))return V6_INVALID;
  }
  v6_set_guard148(exe_volume_guard148);
+ v6_set_capacity_report(usage_failure);
 #else
  (void)component;
 #endif

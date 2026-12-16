@@ -54,6 +54,11 @@ static void *virtual_allocate145(void*requested,size_t size,unsigned flags,unsig
  uint64_t limit=large?W8_LIMIT:UINT64_C(0x138000000);
  if(base<UINT64_C(0x128000000)||base>=limit||bytes>limit-base||(base&4095)||
     (large&&!reserve_only&&(!requested||(flags&0x2000u)))){
+#ifdef ENGINE_M14
+  /* Count high address hints independently of the bounded text log. */
+  if(requested&&reserve_only&&base>=W8_LIMIT)
+   (void)sys8(W8_SYS_VM_REJECTED,base,bytes,0,0,0);
+#endif
   lock_leave142(&virtual_lock145);return virtual_alloc_error145(requested,size,flags,protect,487);
  }
  if(requested&&!(flags&0x2000u)){

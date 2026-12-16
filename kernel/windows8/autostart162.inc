@@ -109,6 +109,7 @@ void w8_session_services162(const char *user){
  uint64_t scratch=pages_alloc_run(pages);
  if(!scratch){serial_text("W8_AUTO_SERVICE out of memory\n");return;}
  v6_set_guard148(exe_volume_guard148);
+ v6_set_capacity_report(usage_failure);
  for(unsigned i=0;i<V6_ENTRIES;i++){
   const v6_entry *e=volume->entries+i;
   if(e->kind==2&&win_product_root147(e->path))service_boot162(e->path,user,(void*)(uintptr_t)scratch);

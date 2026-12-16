@@ -103,6 +103,8 @@ unsigned v6_mount(v6_volume*v){
  v->mounted=1;v->readonly=0;return V6_OK;
 }
 #ifdef ENGINE_M14
+static void (*capacity_report)(const char*);
+void v6_set_capacity_report(void (*report)(const char*)){capacity_report=report;}
 static v6_guard148 mutation_guard148;
 void v6_set_guard148(v6_guard148 guard){mutation_guard148=guard;}
 #endif
@@ -141,7 +143,12 @@ static unsigned prepare(v6_volume*v,const char*p,int*index){
  if(mutation_guard148){unsigned denied=mutation_guard148(v,p,0);if(denied)return denied;}
 #endif
  *index=find(v->entries,p);if(*index<0)for(unsigned i=0;i<V6_ENTRIES;++i)if(!v->entries[i].kind){*index=(int)i;break;}
- if(*index<0)return V6_FULL;copy(v->pending,v->entries,TABLE_BYTES);return V6_OK;
+ if(*index<0){
+#ifdef ENGINE_M14
+  if(capacity_report)capacity_report("volume_catalog_full");
+#endif
+  return V6_FULL;
+ }copy(v->pending,v->entries,TABLE_BYTES);return V6_OK;
 }
 unsigned v6_mkdir(v6_volume*v,const char*p){int n;unsigned s=prepare(v,p,&n);if(s)return s;if(v->entries[n].kind)return V6_EXISTS;v6_entry *e=v->pending+n;zero(e,sizeof(*e));unsigned i=0;do{e->path[i]=p[i];}while(p[i++]);e->kind=2;return commit(v);}
 static uint64_t allocate(v6_volume*v,uint64_t n){
@@ -155,9 +162,17 @@ static uint64_t allocate(v6_volume*v,uint64_t n){
   if(next==first)return first;first=next;
  }return 0;
 }
+static unsigned no_extent(uint64_t pages,const v6_volume*v){
+#ifdef ENGINE_M14
+ if(capacity_report)capacity_report(pages>v->blocks-V6_DATA_START?"file_exceeds_volume":"no_contiguous_extent");
+#else
+ (void)pages;(void)v;
+#endif
+ return V6_FULL;
+}
 unsigned v6_put(v6_volume*v,const char*p,uint64_t size,v6_source source,void*ctx){
  int n;unsigned s=prepare(v,p,&n);if(s)return s;if(v->entries[n].kind==2||(!source&&size))return V6_INVALID;
- uint64_t pages=count(size);if(pages>v->blocks-V6_DATA_START)return V6_FULL;uint64_t first=pages?allocate(v,pages):0;if(pages&&!first)return V6_FULL;
+ uint64_t pages=count(size);if(pages>v->blocks-V6_DATA_START)return no_extent(pages,v);uint64_t first=pages?allocate(v,pages):0;if(pages&&!first)return no_extent(pages,v);
  uint32_t sum=~0u;for(uint64_t i=0;i<pages;++i){
 #ifdef ENGINE_M74
  audio74_pump();
@@ -214,7 +229,7 @@ unsigned v6_stream_begin(v6_volume*v,const char*p,uint64_t limit){
  if(stream7.volume||!limit||limit>64u*1024*1024)return V6_LIMIT;
 #endif
  int n;unsigned s=prepare(v,p,&n);if(s)return s;if(v->entries[n].kind)return V6_EXISTS;
- uint64_t pages=count(limit),first=allocate(v,pages);if(!first)return V6_FULL;
+ uint64_t pages=count(limit),first=allocate(v,pages);if(!first)return no_extent(pages,v);
  zero(&stream7,sizeof(stream7));stream7.volume=v;stream7.first=first;stream7.pages=pages;stream7.limit=limit;stream7.sum=~0u;
  unsigned i=0;do{stream7.path[i]=p[i];}while(p[i++]);return V6_OK;
 }
