@@ -1,0 +1,1 @@
+Accepted runtime-only and legacy MSI framing. Rejected 249 truncations, a trailing byte, 36 header changes and a short legacy MSI.

@@ -1,5 +1,7 @@
 # Engacer OS website
 
+[X02 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x02-generic-msi-preview) · [Double-click an MSI in Files](../docs/roadmap/x02.md). No MSI is bundled. The QEMU test installs the separately supplied OpenTelemetry Collector x64 MSI and checks the service after a cold boot.
+
 [X01 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x01-x64-preview) · [Three x64 command-line tasks and limitations](../docs/roadmap/x01.md). X01 reproduces the B06 ISO. Only 7-Zip was installed through Windows Apps. The test staged SQLite and gofmt separately.
 
 [B06 desktop preview](https://github.com/enginsoysal/engacer-os/releases/tag/b06-desktop-preview) · [Build checks and evidence](../docs/roadmap/b06.md) · [Regular desktop 2612.16.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.2)

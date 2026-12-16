@@ -1,0 +1,108 @@
+{
+  "commit": "35ff424cafc38389477af6579f42199c037de71b",
+  "build_id": "b6f395a973e9a583140137105653b236",
+  "sources_checked": 970,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "9b3cd0f1c51125b8aa847b03be6463c661085d0436e763cc526b194dd34d24c7",
+      "size": 74700800
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "2155516b414f0693bb8b80effc81e628e1daa1b49c6461d39dbe94ff46c59088",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "ec38875bce888eae8a5fe290e09caff1401ea9f1b99a920b6da735e90e8d6a82",
+      "size": 4563376
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "ee6a66fea54d22b370dda8b1ec2963740c7fa9db1b378320cf14294f3dd4fa1e",
+      "size": 1941936
+    }
+  },
+  "fixture_sha256": "47ab5f495f4f0523673282cc1263a1b9d7ed877a941ef78a7220c78d6da1cded",
+  "fixture_bytes": 47947776,
+  "excluded_msi_sha256": [
+    "47ab5f495f4f0523673282cc1263a1b9d7ed877a941ef78a7220c78d6da1cded",
+    "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f"
+  ],
+  "install": [
+    "ENGINE_OS_KERNEL_ENTRY build=b6f395a973e9a583140137105653b236",
+    "M6_INSTALL_PASS"
+  ],
+  "first_boot": [
+    "M6_INSTALLED_VOLUME",
+    "M7_DESKTOP_READY build=b6f395a973e9a583140137105653b236"
+  ],
+  "fresh_controls": [
+    12013,
+    12011,
+    12014,
+    12012,
+    12208
+  ],
+  "preloaded_msi": [],
+  "negative": {
+    "file": "broken.msi",
+    "controls": [
+      12013,
+      12000,
+      12011,
+      12014,
+      12012,
+      12208
+    ],
+    "trace": [
+      "M8_CPL3_CREATED command=0x0000000000000001 pid=0x0000000000000008",
+      "M8_JOB_FAILED code=0x0000000000000001"
+    ]
+  },
+  "cancel": {
+    "file": "collector.MsI",
+    "controls": [
+      12004,
+      12003,
+      12011
+    ],
+    "trace": [
+      "M8_CPL3_CREATED command=0x0000000000000001 pid=0x0000000000000009",
+      "M8_JOB_DONE code=0x0000000000000000"
+    ]
+  },
+  "review": {
+    "file": "collector.MsI",
+    "controls": [
+      12004,
+      12003,
+      12011
+    ],
+    "trace": [
+      "M8_CPL3_CREATED command=0x0000000000000001 pid=0x000000000000000a",
+      "M8_JOB_DONE code=0x0000000000000000"
+    ]
+  },
+  "install_output": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3350293602\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMapped PE image: otelcol.exe bytes=214454272 source-fnv32=3584256784\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/otelcol.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtCreateWaitCompletionPacket\nVirtualAlloc failed: base=65718770991104 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=66818282618880 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=66818282618880 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=66818282618880 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=66818282618880 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=67917794246656 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=67917794246656 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=67917794246656 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=67917794246656 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=69017305874432 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=69017305874432 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=69017305874432 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=69017305874432 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=70116817502208 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=70116817502208 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=70116817502208 bytes=4194304 flags=8192 protect=4 error=487\nUnavailable provider export: kernel32.dll!GetFileInformationByHandleEx\nUnavailable provider export: ntdll.dll!NtQueryObject\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\nMSI verification thread cycles: 146485162508\n",
+  "service": [
+    "M142_CHILD_CREATED command=0x0000000000000003 pid=0x000000000000000c",
+    "W8_SERVICE_STATUS pid=0x000000000000000c state=0x0000000000000002 error=0x0000000000000000",
+    "W8_SERVICE_STATUS pid=0x000000000000000c state=0x0000000000000004 error=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "executable_sha256": "baa96b250f835dccca8a156298efc1d74f715ba385ecaffeb02491def196f552",
+  "client_sha256": "94e0f77f50c5771ec3071a9d2facb071154cd906860b6ec8c9a069fae13a3e78",
+  "control_sha256": "68dcfd367bf8fc7a642c9c12ff85ab2e27f5f923efadd692b6bd62074827373e",
+  "cold_boot": [
+    "M6_INSTALLED_VOLUME",
+    "M7_DESKTOP_READY build=b6f395a973e9a583140137105653b236"
+  ],
+  "startup": [
+    "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "W8_AUTO_SERVICE pid=0x0000000000000008",
+    "W8_SERVICE_STATUS pid=0x0000000000000008 state=0x0000000000000002 error=0x0000000000000000",
+    "W8_SERVICE_STATUS pid=0x0000000000000008 state=0x0000000000000004 error=0x0000000000000000"
+  ],
+  "cold_http": "Mapped PE image: health.exe bytes=24576 source-fnv32=397080935\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/health.exe\nRunning the Windows executable in a protected process.\n\nHTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Wed, 16 Dec 2026 21:39:02 GMT\r\nContent-Length: 90\r\nConnection: close\r\n\r\n{\"status\":\"Server available\",\"upSince\":\"2026-12-16T21:38:50.106278Z\",\"uptime\":\"11.91384s\"}",
+  "unused_port": " OUTPUT Mapped PE image: unused.exe bytes=24576 source-fnv32=1814126301\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/unused.exe\nRunning the Windows executable in a protected process.\n\n"
+}

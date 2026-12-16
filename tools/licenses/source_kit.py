@@ -10,6 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILDS = {
+    'x02': ('35ff424cafc38389477af6579f42199c037de71b', 'engacer-desktop-m14-stage14'),
     'x01': ('fa7ce0ad0e9651c114145ca8c28e9c848299d017', 'engacer-desktop-m14-stage14'),
     'b06': ('86ca474fd2833e037ad16bda3774a2ad09341ebd', 'engacer-desktop-m14-stage14'),
     'b03': ('1f5e1d1bd03a31f97d87f77d6ea77d022d34cc8c', 'engacer-desktop-m14-stage14'),
@@ -86,7 +87,7 @@ to the original only for unchanged inputs. Check the original media digests belo
 
 Read THIRD-PARTY-NOTICES.txt before redistribution. The included 7-Zip MSI is an
 upstream application. Its original source archive contains DOC/readme.txt,
-DOC/7zip.wxs and licensing details. The OS build embeds the MSI as supplied.
+DOC/7zip.wxs and licensing details. {"X02 keeps the pinned MSI as a historical build input only. It is absent from both boot images." if key == "x02" else "The OS build embeds the MSI as supplied."}
 """
     sections = ['Engacer OS. Original contributions are MIT licensed. Each component retains its terms.',
                 'BearSSL is linked. Mozilla CA data is converted to trust anchors. See third_party/mozilla-ca.',
