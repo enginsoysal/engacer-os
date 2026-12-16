@@ -3,13 +3,18 @@ import ctypes as c,hashlib,importlib.util,json,os,re,struct,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT/'tools/build'),str(ROOT/'tests/m6')]
 from m1 import command,pinned_tools
+from bearssl import DEFINES, RSA_VERIFY_SOURCES
 spec=importlib.util.spec_from_file_location('files147_disk',ROOT/'tests/m11/volume_host.py');storage=importlib.util.module_from_spec(spec);spec.loader.exec_module(storage);Volume=storage.Volume
 
 def main():
- out=ROOT/'build/m14-native/stage7/install-host';out.mkdir(parents=True,exist_ok=True);tools=pinned_tools();objects=[]
- sources=['user/windows8/msi-actions147.c','user/windows8/msi-remove147.c','user/windows8/msi-install147.c','user/windows8/msi-registry147.c','user/windows8/msi-files147.c','user/windows8/msi-shortcuts147.c','user/windows8/msi-journal147.c','user/windows8/msi-plan147.c','user/windows8/msi-cost147.c','user/windows8/msi_db.c','user/windows8/cab147.c','third_party/libmspack/lzxd.c','third_party/miniz/miniz_tinfl.c','runtime/sha256.c','kernel/storage/volume6.c','tests/m14/files147_host.c']
+ if not __debug__:raise RuntimeError("Run with assertions enabled")
+ out=ROOT/'build/m14-native/stage7/install-host'
+ out.mkdir(parents=True,exist_ok=True)
+ (out/'results.json').unlink(missing_ok=True)
+ tools=pinned_tools();objects=[]
+ sources=['user/windows8/msi-actions147.c','user/windows8/msi-remove147.c','user/windows8/msi-install147.c','user/windows8/msi-registry147.c','user/windows8/msi-files147.c','user/windows8/msi-shortcuts147.c','user/windows8/msi-journal147.c','user/windows8/msi-plan147.c','user/windows8/msi-cost147.c','user/windows8/msi_db.c','user/windows8/cab147.c','user/windows8/appx-archive1412.c','third_party/libmspack/lzxd.c','third_party/miniz/miniz_tinfl.c','runtime/sha256.c','kernel/storage/volume6.c','tests/m14/files147_host.c',*RSA_VERIFY_SOURCES]
  for source in sources:
-  obj=out/(Path(source).stem+'.obj');command([tools['clang'],'--target=x86_64-pc-windows-msvc','-O2','-Wall','-Wextra','-Werror','-ffreestanding','-fno-builtin','-fno-stack-protector','-mno-stack-arg-probe','-DENGINE_M7','-DENGINE_M8','-DENGINE_M11','-DENGINE_M14','-DMSPACK_NO_DEFAULT_SYSTEM','-DSIZEOF_OFF_T=8','-DDEBUG=0','-I',ROOT/'include','-I',ROOT/'third_party/libmspack-port','-I',ROOT/'third_party/libmspack','-I',ROOT/'third_party/miniz-port','-I',ROOT/'third_party/miniz','-include',ROOT/'third_party/miniz-port/config74.h','-c',ROOT/source,'-o',obj]);objects.append(obj)
+  obj=out/(Path(source).stem+'.obj');command([tools['clang'],'--target=x86_64-pc-windows-msvc','-O2','-Wall','-Wextra','-Werror','-ffreestanding','-fno-builtin','-fno-stack-protector','-mno-stack-arg-probe','-DENGINE_M7','-DENGINE_M8','-DENGINE_M11','-DENGINE_M14','-DMSPACK_NO_DEFAULT_SYSTEM','-DSIZEOF_OFF_T=8','-DDEBUG=0','-I',ROOT/'include','-I',ROOT/'third_party/bearssl-port','-I',ROOT/'third_party/bearssl/inc','-I',ROOT/'third_party/bearssl/src',*[f'-D{k}={v}' for k,v in DEFINES.items()],'-I',ROOT/'third_party/libmspack-port','-I',ROOT/'third_party/libmspack','-I',ROOT/'third_party/miniz-port','-I',ROOT/'third_party/miniz','-include',ROOT/'third_party/miniz-port/config74.h','-c',ROOT/source,'-o',obj]);objects.append(obj)
  dll=out/'files.dll';command([tools['lld-link'],'/dll','/noentry','/nodefaultlib','/timestamp:0','/out:'+str(dll),'/export:v6_format','/export:v6_mkdir','/export:v6_mount',*objects]);lib=c.CDLL(str(dll));Alloc=c.CFUNCTYPE(c.c_void_p,c.c_void_p,c.c_size_t);Free=c.CFUNCTYPE(None,c.c_void_p,c.c_void_p);Failure=c.CFUNCTYPE(None,c.c_char_p);Size=c.CFUNCTYPE(c.c_size_t,c.c_void_p);live={};state=dict(bytes=0,peak=0,bad=False)
  @Alloc
  def allocate(context,n):
@@ -30,6 +35,31 @@ def main():
  packages=[ROOT/'third_party/7zip/7z2606-x64.msi',Path(os.environ['LOCALAPPDATA'])/'EngacerOS/Research/M14/0/npp.8.9.9.1.Installer.x64.msi']
  packages.append(packages[1])
  try:
+  controls={}
+  damaged=bytearray(packages[0].read_bytes())
+  assert damaged.count(b'MSCF')==1
+  offset=damaged.index(b'MSCF')
+  damaged[offset]^=1
+  data=c.create_string_buffer(bytes(damaged))
+  lib.open147(data,len(damaged))
+  assert lib.set147(b'ALLUSERS',b'1')==0 and lib.set147(b'Privileged',b'1')==0
+  lib.cost147(b'C:\\Users\\Owner')
+  disk=storage.Disk(bytearray(64*1024*1024))
+  v=disk.volume()
+  assert lib.v6_format(c.byref(v))==0
+  for path in (b'/Applications',b'/Applications/Windows'):
+   assert lib.v6_mkdir(c.byref(v),path)==0
+  lib.files_init147(c.byref(v),size,data,len(damaged))
+  refusal=lib.install_controller147()
+  assert refusal==13,refusal
+  lib.files_close147();lib.close147()
+  v=disk.volume()
+  assert lib.v6_mount(c.byref(v))==0
+  residual=[e.path for e in v.entries if e.kind==1]
+  assert not residual,residual[:5]
+  assert not live and not state['bad']
+  controls['damaged_cab']=dict(offset=offset,sha256=hashlib.sha256(damaged).hexdigest(),
+                               status=refusal,files_after_remount=residual)
   for index,package in enumerate(packages):
    raw=package.read_bytes();data=c.create_string_buffer(raw);lib.open147(data,len(raw));assert lib.set147(b'ALLUSERS',b'1')==0 and lib.set147(b'Privileged',b'1')==0;
    if index==2:assert lib.set147(b'NPP_LANG',b'french')==0
@@ -51,13 +81,24 @@ def main():
     assert lib.set147(b'Installed',b'')==0 and lib.set147(b'REMOVE',b'')==0;assert lib.actions_probe147(1)==0;checks+=2
     assert status==50 and hashlib.sha256(disk.data).digest()==before;(samples.append(dict(package=package.name,qualified_copy_command_admission=True,unknown_body_refused_before_effects=True)));checks+=3;lib.files_close147();lib.close147();continue
    if index==0:
-    assert status==1117 and lib.keep147()==2
+    interrupted=status
+    assert interrupted==1117 and lib.keep147()==2
+    lib.files_close147()
+    v=disk.volume()
+    assert lib.v6_mount(c.byref(v))==0
+    lib.files_init147(c.byref(v),size,data,len(raw))
+    paths=[e.path for e in v.entries if e.kind==1]
+    assert sum(p.endswith(b'/.EngacerMSI/finalize.bin') for p in paths)==1
+    assert not any(p.endswith((b'/product.bin',b'/transaction.bin')) for p in paths)
     unchanged=hashlib.sha256(disk.data).digest()
     lib.set_install_generation1412(2)
-    assert lib.finish_publication1412()==13 and hashlib.sha256(disk.data).digest()==unchanged
+    wrong_generation=lib.finish_publication1412()
+    assert wrong_generation==13 and hashlib.sha256(disk.data).digest()==unchanged
     lib.set_install_generation1412(1)
     status=lib.finish_publication1412()
     assert lib.finish_publication1412()==2
+    controls['publication']=dict(interrupted=interrupted,ready_after_remount=True,
+                                 wrong_generation=wrong_generation,resume=status)
     checks+=5
    assert status==0,(status,registry_state)
    lib.set_install_generation1412(2)
@@ -80,7 +121,7 @@ def main():
    # Existing product refuses before any filesystem or registry publication.
    disk_before=hashlib.sha256(disk.data).digest();allocated=state['bytes'];assert lib.install_controller147()==1638;assert hashlib.sha256(disk.data).digest()==disk_before and state['bytes']==allocated;checks+=3
    assert lib.installed_undo_registry147()==0;checks+=1
-   samples.append(dict(package=package.name,payloads=files,shortcuts=links,registry_rows=registry_rows,journal_bytes=n,journal_sha256=hashlib.sha256(journal).hexdigest(),registered_after_verification=True,duplicate_refused=True));lib.files_close147();lib.close147();assert not live and state['bytes']==0 and not state['bad'];checks+=1
+   samples.append(dict(package=package.name,sha256=hashlib.sha256(raw).hexdigest(),payloads=files,shortcuts=links,registry_rows=registry_rows,journal_bytes=n,journal_sha256=hashlib.sha256(journal).hexdigest(),registered_after_verification=True,duplicate_refused=True));lib.files_close147();lib.close147();assert not live and state['bytes']==0 and not state['bad'];checks+=1
   from msi_environment1412_fixture import build
   dependency = build(out/'owner-component.msi', dependency=True)
   for component_package in (packages[0], dependency):
@@ -114,6 +155,13 @@ def main():
    links={path for path in entries if path.endswith(b'.lnk')}
    assert len(links)==(2 if component_package==packages[0] else 0)
    assert all(path.startswith(root+b'/') for path in links)
+   if component_package==packages[0]:
+    lib.sibling_conflict147.argtypes=[c.c_char_p,c.c_char_p]
+    assert root+b'/7z.dll' in entries
+    conflict=lib.sibling_conflict147(neighbor,b'7z.dll')
+    missing=lib.sibling_conflict147(neighbor,b'absent.dll')
+    assert (conflict,missing)==(-183,0),(conflict,missing)
+    controls['sibling_dll']=dict(existing=conflict,missing=missing)
    assert lib.remove_controller147()==0
    entries={entry.path for entry in v.entries if entry.kind}
    assert root not in entries and root+b'.done' not in entries and not links.intersection(entries)
@@ -123,6 +171,6 @@ def main():
    samples.append(dict(package=component_package.name,app_local_payloads=True,owner_bound_journal=True,
                        neighbor_untouched=True,private_shortcuts=len(links),scoped_removal=True))
    checks+=14
-  assert not registry_state['error'];report=dict(passed=True,checks=checks,scope='Production fresh-install controller, MSI/CAB, V6 and kernel stream/rename routines with confined real Windows registry adapter; host supporting test only, native follow-up for authored false-condition Notepad++ actions, removal and selected original custom-action command admission passes; original body execution remains native-only and separately unqualified',packages=samples,peak_host_tracked_bytes=state['peak'],retained_host_tracked_bytes=state['bytes'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources+['kernel/windows8/path-access147.inc','include/engine/winproduct147.h','tests/m14/install147_host.py','tests/m14/registry147_adapter.py','user/windows8/msi-install147.h','user/windows8/msi-condition147.h','kernel/windows8/transaction147.inc']});(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS original MSI fresh-install controller',checks)
+  assert not registry_state['error'];report=dict(passed=True,legacy_check_counter=checks,scope='Production fresh-install controller, MSI/CAB, V6 and kernel stream/rename routines with confined real Windows registry adapter; host supporting test only, native follow-up for authored false-condition Notepad++ actions, removal and selected original custom-action command admission passes; original body execution remains native-only and separately unqualified',controls=controls,packages=samples,peak_host_tracked_bytes=state['peak'],retained_host_tracked_bytes=state['bytes'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources+['kernel/windows8/'+f+'.inc' for f in ('stream147','hash-file8','patch-source1412','dependency-library1412','path-core143')]+['kernel/windows8/path-access147.inc','include/engine/winproduct147.h','tests/m14/install147_host.py','tests/m14/plan147_host.c','tests/m14/registry147_adapter.py','tests/m14/msi_environment1412_fixture.py','tools/build/bearssl.py','user/windows8/msi-install147.h','user/windows8/msi-condition147.h','kernel/windows8/transaction147.inc']});(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS original MSI fresh-install controller',controls)
  finally:cleanup()
 if __name__=='__main__':main()

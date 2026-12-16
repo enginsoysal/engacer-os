@@ -21,11 +21,7 @@ static unsigned exe_record_load148(const char*owner,exe_record148*r){
 }
 unsigned w8_exe_record148(const char*owner,exe_record148*out){if(!owner||!out||!prefix8(owner,"/Users"))return 0;return !exe_record_load148(owner,out);}
 static unsigned exe_record_save148(exe_record148*r){char path[256],directory[256];exe_record_path148(r->user,path);copy8(directory,path,256);unsigned n=length8(directory);while(n&&directory[n-1]!='/')--n;directory[n-1]=0;unsigned error=protected_prepare143(directory);if(error)return error;memset(r->checksum,0,32);engine_sha256(r,sizeof(*r),r->checksum);return v6_put(m6_volume(),path,sizeof(*r),memory_source8,r)?1117:0;}
-static unsigned hash_file8(const char*path,uint64_t bytes,uint8_t digest[32]){
- const v6_entry*e=find8(path);if(!e||e->kind!=1||e->size!=bytes)return 13;engine_sha256_context hash;engine_sha256_init(&hash);
- for(uint64_t at=0;at<bytes;){unsigned count=bytes-at>sizeof(io8)?sizeof(io8):(unsigned)(bytes-at);if(exact8(path,at,io8,count)||!engine_sha256_update(&hash,io8,count))return 23;at+=count;}
- return engine_sha256_final(&hash,digest)?0:23;
-}
+#include "hash-file8.inc"
 static unsigned exe_hash_file148(const char*path,uint64_t bytes,const char*expected){
  uint8_t digest[32];
  unsigned status=hash_file8(path,bytes,digest);

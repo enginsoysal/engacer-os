@@ -581,13 +581,7 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
 static unsigned migrate_registry1410(const char*,const char*);
 #endif
 #ifdef ENGINE_M14
-static unsigned patch_source1412(const char *source){
- if(!source)return 0;
- unsigned length=length8(source);
- if(length<4)return 0;
- const char *suffix=source+length-4;
- return suffix[0]=='.'&&(suffix[1]|32)=='m'&&(suffix[2]|32)=='s'&&(suffix[3]|32)=='p';
-}
+#include "patch-source1412.inc"
 #endif
 static unsigned w8_start_root142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned component){
 #ifdef ENGINE_M14

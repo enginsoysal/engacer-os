@@ -9,7 +9,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | ID | Deliverable and exit criterion |
 |---|---|
 | B01 | [Verified source baseline and reconciliation proposal](b01.md). Complete for the pinned snapshots. Integration is a separate review decision. |
-| B02 | Next. Restore the MSI host harness using real shared implementations. Verify successful install, corrupt input and interruption. |
+| B02 | [MSI host verification](b02.md). Complete for two original packages, corrupt input, interrupted publication and DLL conflict controls. |
 | B03 | One documented local build command without prior publication receipts. Retain official release validation. |
 | B04 | Build a second branded distribution, install and cold boot it. Verify identity, theme, welcome and optional app. |
 | B05 | Map shipped components to provenance, licenses and rebuild instructions. Separate non-redistributable inputs. |

@@ -1,5 +1,6 @@
 /* Real file engine, journal, stream gateway and V6; host syscall/handle adapter. */
 #include "plan147_host.c"
+size_t strlen(const char *s){return len8(s);}
 #include "../../user/windows8/msi-files147.h"
 #include "../../user/windows8/msi-shortcuts147.h"
 #include "../../user/windows8/msi-install147.h"
@@ -34,7 +35,8 @@ static v6_volume*m6_volume(void){return volume147;}
 static unsigned file_object_slot143(const char*p){(void)p;return FILE_OBJECTS143;}
 static void metadata_path143(const char*p,char*out){(void)p;copy_kernel147(out,"/not-a-host-adapter-metadata-record",256);}
 static unsigned active_space142;
-static struct host_worker147 {unsigned exe_context148;uint64_t app_generation1410;} worker147={.app_generation1410=1};
+typedef struct host_worker147 {char app_id1410[39];unsigned exe_context148;uint64_t app_generation1410;} private_space142;
+static private_space142 worker147={.app_generation1410=1};
 static const struct host_worker147 *spaces142[]={&worker147};
 static unsigned bundle_control_path1410(const char*);
 static unsigned path_append143(char*,const char*,unsigned);
@@ -54,8 +56,14 @@ static void setup_stage_root1412(char out[256]){out[0]=0;}
 static unsigned bootstrap_file_grant1412(const char *path){(void)path;return 0;}
 #endif
 #include "../../kernel/windows8/path-access147.inc"
+#include "../../kernel/windows8/hash-file8.inc"
+#include "../../kernel/windows8/patch-source1412.inc"
 #include "../../kernel/windows8/stream147.inc"
 #include "../../kernel/windows8/path-core143.inc"
+static unsigned app_owner_root1412(const private_space142 *space,char root[256]){
+ return win_product_make147(root,256,space->app_id1410);
+}
+#include "../../kernel/windows8/dependency-library1412.inc"
 int stat8(const char*p,w8_file_info*out){if(!path8(p,0))return -1;const v6_entry*e=find8(p);if(!e)return -1;memset(out,0,sizeof(*out));out->kind=e->kind;out->size=e->size;return 0;}
 int mkdir8(const char*p){unsigned status=v6_mkdir(volume147,p);return status&&status!=V6_EXISTS?-1:0;}
 int open8(const char*p,unsigned flags){if((flags!=0&&flags!=2)||(!flags&&!path_content1410(p)))return -1;const v6_entry*e=find8(p);if((flags==0&&(!e||e->kind!=1))||(flags==2&&e))return -1;unsigned i=0;while(i<8&&handles147[i].live)++i;if(i==8)return -1;memset(handles147+i,0,sizeof(handles147[i]));handles147[i].live=1;handles147[i].write=flags!=0;copy8(handles147[i].path,p,256);return (int)i;}
@@ -67,6 +75,8 @@ int close8(int h){return close_handle147((unsigned)h,1);}
 unsigned load8(const char*p,void**out,unsigned cap){const v6_entry*e=find8(p);if(!e||e->kind!=1||e->size>cap)return 0;void*data=alloc8((size_t)e->size+1);if(!data)return 0;unsigned got=0;if(v6_read(volume147,p,0,data,(unsigned)e->size,&got)||got!=e->size){free8(data);return 0;}((uint8_t*)data)[got]=0;*out=data;return got;}
 void progress8(unsigned percent,const char*text){input8.percent=percent;copy8(input8.message,text,sizeof(input8.message));}
 uint64_t sys8(uint64_t call,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e){
+ if(call==W8_SYS_DEPENDENCY1412&&b==W8_DEPENDENCY_CONFLICT1412)
+  return c>1||d||e?-87:dependency_library1412(a,0,1+(unsigned)c);
  if(call==W8_SYS_REGISTRY143)return registry_host147?(uint64_t)registry_host147((unsigned)a,b):UINT64_MAX;
  if(call==W8_SYS_FILE_OP143&&!a&&b==15&&!e){
   const char *path=(const void *)(uintptr_t)c;
@@ -92,7 +102,9 @@ uint64_t sys8(uint64_t call,uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t
  if(call==W8_SYS_CLOSE)return (uint64_t)close_handle147((unsigned)a,!b);
  return UINT64_MAX;
 }
-__declspec(dllexport) void files_init147(v6_volume*v,size_callback147 size,const void*data,unsigned bytes){volume147=v;size_host147=size;source147=data;source_bytes147=bytes;memset(&input8,0,sizeof(input8));input8.command=W8_INSTALL;input8.process_id=147;copy8(input8.product_root,plan147->product_root,256);copy8(input8.windows_root,plan147->program_alias,256);copy8(input8.user_root,"/Users/Owner",256);memcpy(input8.source_sha147,plan147->source_sha256,32);}
+__declspec(dllexport) void files_init147(v6_volume*v,size_callback147 size,const void*data,unsigned bytes){if(!win_component_owner1412(plan147->product_root,worker147.app_id1410,0))
+  copy8(worker147.app_id1410,plan147->code,sizeof(worker147.app_id1410));
+ volume147=v;size_host147=size;source147=data;source_bytes147=bytes;memset(&input8,0,sizeof(input8));input8.command=W8_INSTALL;input8.process_id=147;copy8(input8.product_root,plan147->product_root,256);copy8(input8.windows_root,plan147->program_alias,256);copy8(input8.user_root,"/Users/Owner",256);memcpy(input8.source_sha147,plan147->source_sha256,32);}
 __declspec(dllexport) unsigned stage147(void){journal147=msij_create147(plan147);if(!journal147)return 8;unsigned status=msij_properties147(journal147,&plan147->properties);if(!status)status=msil_prepare147(plan147,journal147,&links147);if(!status)status=msif_stage147(plan147,journal147);if(!status)status=msil_stage147(plan147,links147);return status;}
 __declspec(dllexport) unsigned pending147(void){char path[256];copy8(path,plan147->product_root,256);append8(path,"/.EngacerMSI/transaction.bin",256);return msij_write147(journal147,path);}
 __declspec(dllexport) unsigned promote147(void){unsigned status=msif_promote147(plan147);return status?status:msil_apply147(plan147,links147);}
@@ -107,6 +119,15 @@ __declspec(dllexport) unsigned links_collision147(void){msij147*j=msij_create147
 __declspec(dllexport) void files_registry147(registry_callback147 callback){registry_host147=callback;}
 __declspec(dllexport) unsigned files_component1412(const char *owner){
  return win_component_make1412(plan147->product_root,sizeof(plan147->product_root),owner,plan147->code);
+}
+/* The caller represents a second component of the same bundle. */
+__declspec(dllexport) int sibling_conflict147(const char *code,const char *name){
+ char saved[256];
+ copy8(saved,input8.product_root,sizeof(saved));
+ if(!win_component_make1412(input8.product_root,256,worker147.app_id1410,code))return -87;
+ int result=(int)sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)name,W8_DEPENDENCY_CONFLICT1412,0,0,0);
+ copy8(input8.product_root,saved,sizeof(saved));
+ return result;
 }
 __declspec(dllexport) unsigned install_controller147(void){return msia_install147(plan147);}
 __declspec(dllexport) void set_install_generation1412(unsigned generation){worker147.app_generation1410=generation;}

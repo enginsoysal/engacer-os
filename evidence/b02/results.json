@@ -1,0 +1,121 @@
+{
+  "passed": true,
+  "legacy_check_counter": 1078,
+  "scope": "Production fresh-install controller, MSI/CAB, V6 and kernel stream/rename routines with confined real Windows registry adapter; host supporting test only, native follow-up for authored false-condition Notepad++ actions, removal and selected original custom-action command admission passes; original body execution remains native-only and separately unqualified",
+  "controls": {
+    "damaged_cab": {
+      "offset": 29184,
+      "sha256": "f3260a91b2e2189930cbbcba4efe50c9318d897f6f491e429747d2a4d235dcb4",
+      "status": 13,
+      "files_after_remount": []
+    },
+    "publication": {
+      "interrupted": 1117,
+      "ready_after_remount": true,
+      "wrong_generation": 13,
+      "resume": 0
+    },
+    "sibling_dll": {
+      "existing": -183,
+      "missing": 0
+    }
+  },
+  "packages": [
+    {
+      "package": "7z2606-x64.msi",
+      "sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+      "payloads": 106,
+      "shortcuts": 2,
+      "registry_rows": 16,
+      "journal_bytes": 42976,
+      "journal_sha256": "49f27110d7e1d8961cc32542ed5fb350c45dcb0f1540c0688fb97ff980c77918",
+      "registered_after_verification": true,
+      "duplicate_refused": true
+    },
+    {
+      "package": "npp.8.9.9.1.Installer.x64.msi",
+      "sha256": "e3b0607a092ce2604fbdac027db2c94915995e8e568ebd226f8c5493c2f61a80",
+      "payloads": 217,
+      "shortcuts": 1,
+      "registry_rows": 9,
+      "journal_bytes": 74744,
+      "journal_sha256": "2662021db1f8b79cbbeda093ff38de43f79e41fb3ff2ef453e4b73f6dd95d39c",
+      "registered_after_verification": true,
+      "duplicate_refused": true
+    },
+    {
+      "package": "npp.8.9.9.1.Installer.x64.msi",
+      "qualified_copy_command_admission": true,
+      "unknown_body_refused_before_effects": true
+    },
+    {
+      "package": "7z2606-x64.msi",
+      "app_local_payloads": true,
+      "owner_bound_journal": true,
+      "neighbor_untouched": true,
+      "private_shortcuts": 2,
+      "scoped_removal": true
+    },
+    {
+      "package": "owner-component.msi",
+      "app_local_payloads": true,
+      "owner_bound_journal": true,
+      "neighbor_untouched": true,
+      "private_shortcuts": 0,
+      "scoped_removal": true
+    }
+  ],
+  "peak_host_tracked_bytes": 2431534,
+  "retained_host_tracked_bytes": 0,
+  "sources": {
+    "user/windows8/msi-actions147.c": "7ab8117bb6bcc5a4cc40218c8453d79246c56f451ce977c0a429db731d4e85ca",
+    "user/windows8/msi-remove147.c": "bf28a209d904d71e9088fddffb323c41fa1e906e421fa4d22792f3eac2da3992",
+    "user/windows8/msi-install147.c": "ddcd951807d3e4f99ff3560a7f586c5ddd098e6b8eb6f7168f6503bd5fc250b2",
+    "user/windows8/msi-registry147.c": "f9ade2feb83a1e970f392081a3f4bf7c9c082c2cdf78e690a69cfce479c1cffd",
+    "user/windows8/msi-files147.c": "9d90c492eced751830a8602e83cabf8e2fcb091aeb3edc06c4baf22b71e9c2dd",
+    "user/windows8/msi-shortcuts147.c": "9a91c73dd11c6fbf59bb2128556f4b190c5595c4e0191466959d09a1237e2b52",
+    "user/windows8/msi-journal147.c": "da8c8ffb2d7a3446dbb188d7cc2ffc5dd42e02d221d774b3800f0351f8988854",
+    "user/windows8/msi-plan147.c": "d5231089bcae9fb93c5204d9f720fa7a316f8aac3909efb6c640fb19863e8ebd",
+    "user/windows8/msi-cost147.c": "ad86a4a1403bd0986b271c309c1c211bb7755eb969192e781e167c9c095c49c6",
+    "user/windows8/msi_db.c": "ad03cce6e25b04de6fc98f7b22cc35391458c9731a07c18f6774656c5559c3c5",
+    "user/windows8/cab147.c": "1ea1a641a61e02d467412c523d3c3e3d90e8d6c13f3c8a15fed678b51c4c24a4",
+    "user/windows8/appx-archive1412.c": "a7e383187b73bd2c2c0905382cd71f6d98ff897d9eaa51def08fac34265ea2a0",
+    "third_party/libmspack/lzxd.c": "bc4a14a5938d99cb1e2521a0fcc16fa44e8ea262ab0bc072e3f9003e19c816da",
+    "third_party/miniz/miniz_tinfl.c": "2296ebd21ef9af5ebbefd5b454d4bb67d8fb4af2d24945e7fb32114374f75a76",
+    "runtime/sha256.c": "7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432",
+    "kernel/storage/volume6.c": "1a191918531cc873d847f5ba6940035841c516b9b45432ce94c3d016e7158d25",
+    "tests/m14/files147_host.c": "84d575ae33fc0218636f34bba21ae631594f483df6c949e84bce7ca135da92e9",
+    "third_party/bearssl/src/rsa/rsa_i31_pkcs1_vrfy.c": "aafe58a796d9388652b7d86aa09453b789f98c7d5a1e0ebb0b2a18677ccd8677",
+    "third_party/bearssl/src/rsa/rsa_i31_pub.c": "e6514c5c4eba7068a7e6655717d18a20ac8f19524501120ac117d8a859542631",
+    "third_party/bearssl/src/rsa/rsa_pkcs1_sig_unpad.c": "405dbf4ddc2ee3d91d370634be0a860f25b8c468069a9770b0acfd1d80d6d0a3",
+    "third_party/bearssl/src/int/i31_add.c": "d8b364d686757e2ea87e900930f84cc1ed6991e67ee454c3c4edbede745762dc",
+    "third_party/bearssl/src/int/i31_bitlen.c": "c0bb679941783edf36ef941e11258ffa9261255ec1095e916f3b43c87b28a044",
+    "third_party/bearssl/src/int/i31_decmod.c": "654e982c3fefbd874effb816646159f08340291c4805df9a28aba29f1c8eb12c",
+    "third_party/bearssl/src/int/i31_decode.c": "93690aeb61b5986c2bed451e6fb9dadd893b7caf132d21dd10d980ae6c47eb92",
+    "third_party/bearssl/src/int/i31_encode.c": "4235d5bb38695e8296603682c84a1b1959fd3e6a44fe9d26f6c1e320c110f923",
+    "third_party/bearssl/src/int/i31_fmont.c": "2d327ab832882c41ebd7be305883e48d7b7c1ddc25a84ae1894914ec7429201d",
+    "third_party/bearssl/src/int/i31_modpow2.c": "9f1996dc8e0fbeee66d9535a44d4f89836848206cac44cee01db52191e79c008",
+    "third_party/bearssl/src/int/i31_montmul.c": "c2a8a366679fc13ce77e207f11f627d3f1e6cae2b57610215774eb5c5058064e",
+    "third_party/bearssl/src/int/i31_muladd.c": "243f4587f7eb443e2844d7e3ccd7b5177187a7c4d1707344d085599ba28fe192",
+    "third_party/bearssl/src/int/i31_ninv31.c": "6e8cb090af5052252253597338b7b1c3b5f1c34a31b7b9668cfb512b9c5854eb",
+    "third_party/bearssl/src/int/i31_sub.c": "08e82e7fbb042081b6b37e882f05e4611e8c9502f0acb19234520a6f8b8e22c8",
+    "third_party/bearssl/src/int/i31_tmont.c": "a16cd1f0b8a1658b6db2b4ea3d6423dab0da9294ce2a146fa7bc46de5dd84798",
+    "third_party/bearssl/src/codec/ccopy.c": "5163871149faa35a4ba026a915743065238fc94cc4312f02867a4f50ff2631f8",
+    "third_party/bearssl/src/int/i32_div32.c": "f0ade1999953e879c5cdb2ae66fd00438d09cab3099ed1143288cbeaaad40295",
+    "kernel/windows8/stream147.inc": "85267203c9aa04e4c1c1cde125ec81552c6850bbc8233563aabe717a2a034ebd",
+    "kernel/windows8/hash-file8.inc": "acccebdd5a024c1f8c095c2e89d7de2bb0b30f4887503105e76c925a7892592e",
+    "kernel/windows8/patch-source1412.inc": "e9bf34630b34c700e291adad3c2bad61f211d0331f086daec3a6e0d7620cf6a5",
+    "kernel/windows8/dependency-library1412.inc": "f339bdf3e14c8ffc46ef32fcef54315c16a580439b9acfc04b02e5ba5fdbe4eb",
+    "kernel/windows8/path-core143.inc": "4a4f9894ec60747e02203f0f08d7c16d8c38b9b8dc5015a09365e4f199dad3d2",
+    "kernel/windows8/path-access147.inc": "458acfbf5217537ce0569d373c482594a473398e9bbe8d4169db1e2be3da6ee7",
+    "include/engine/winproduct147.h": "1edfd69c16fef3f34b5146518a3ee6d6077b0081599ccde3cc69d1206d47c24c",
+    "tests/m14/install147_host.py": "7949d1971fa36e641e75ac9e5b0e535b099db35b7da4e0fdeb7771fc9fd1411f",
+    "tests/m14/plan147_host.c": "dbe20edfcd67a58ad0702b86ac8ec84200c580cdd6ab8b40c307978b05a70074",
+    "tests/m14/registry147_adapter.py": "267bcfb56370506a00b42fc460c7c13ce1b45550055eb35347c417c72de79b35",
+    "tests/m14/msi_environment1412_fixture.py": "a547813f7107aa10163624ce66864a781d5ec5a061bf0de5a4f62bac2c89b193",
+    "tools/build/bearssl.py": "1906d28247bffa0c12fe867532fdfb7a3eb61b6984251ba2dab5b64fff052395",
+    "user/windows8/msi-install147.h": "a30f1013c8339615966d2e61fb01c501a5951463e61d5a6150b1ad4a7182d4e9",
+    "user/windows8/msi-condition147.h": "b2f899a5f43a07ce8fe611a65d1d4f28d96333b3eab13f90679927bd325938c6",
+    "kernel/windows8/transaction147.inc": "cdf5a8b08721d0dc204ec33e9b4c6ee1341902588811778e916ae0696ef02532"
+  }
+}
