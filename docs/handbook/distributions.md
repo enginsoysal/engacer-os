@@ -1,7 +1,11 @@
 # Build your own Engacer OS distribution
 
 
-## Current M14 desktop edition
+## Local desktop build
+
+Start with the [B03 clean checkout guide](../roadmap/b03.md). Build the stock desktop and check the media before changing the profile. The historical examples below use older versions and tooling.
+
+## Historical M14.11 desktop edition
 
 Start from **M14.11** to build an edition with your own name, welcome text,
 colors and optional native applications. Start with one visible change, such as

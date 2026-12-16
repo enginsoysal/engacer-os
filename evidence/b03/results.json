@@ -1,0 +1,46 @@
+{
+  "commit": "1f5e1d1bd03a31f97d87f77d6ea77d022d34cc8c",
+  "build_id": "6025eb4cd5b6273b0ac3fc829ab3bc0d",
+  "sources_checked": 970,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "6dca4d93d955c12989df4de22a3b5b4ed2b6fe76d92548edbcf3a0184194d95e",
+      "size": 76699648
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "a39b2cab06c6dbeb2086564cd14f592a387327d2ae5427980a999ae04f20dfcf",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "7926c563d0268effcddb15fb2a46b21cf22947c9b39369c248363706b61f16ab",
+      "size": 4563376
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "4d6e5eca36c5c8587429579ee071ae6df8d64f1951c4f71dc53d15f6c2104c1b",
+      "size": 1941936
+    }
+  },
+  "host": "Windows x64, CPython 3.12.10, pinned LLVM",
+  "fresh_build_seconds": 371.262,
+  "checkout": "git clone --no-local --depth 1 from local Git repository, no build or dist, fresh venv",
+  "comparison": "First checkout after dependency correction vs clean second checkout on the same host",
+  "qemu": "UEFI, q35, TCG, 512 MiB, 2 CPUs, RDRAND, ISO to wizard only",
+  "screenshot_sha256": "73c32edfc4dbe939c964c04a3d764d84da74b1661e90497f96ef3bd70de8a473",
+  "identical_artifacts": [
+    "EngacerOS-M14LOCAL-archives.elf",
+    "EngacerOS-M14LOCAL-browser.elf",
+    "EngacerOS-M14LOCAL-calculator.elf",
+    "EngacerOS-M14LOCAL-calendar.elf",
+    "EngacerOS-M14LOCAL-editor.elf",
+    "EngacerOS-M14LOCAL-help.elf",
+    "EngacerOS-M14LOCAL-installed-kernel.elf",
+    "EngacerOS-M14LOCAL-installed-kernel.map",
+    "EngacerOS-M14LOCAL-kernel.elf",
+    "EngacerOS-M14LOCAL-kernel.map",
+    "EngacerOS-M14LOCAL-usb.img",
+    "EngacerOS-M14LOCAL-user.elf",
+    "EngacerOS-M14LOCAL.iso"
+  ]
+}

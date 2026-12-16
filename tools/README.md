@@ -1,8 +1,12 @@
 # Host tools and entry points
 
-## Current M14 development and qualified media
+## Local desktop builds
 
-The current qualified stage is M14.3; its twenty GitHub assets and [complete actual website delivery](../evidence/M14/3/publication-results.json) are independently verified. Read the [stage scope](../docs/milestones/m14-3.md), [exact native acceptance](../evidence/M14/3/acceptance-results.json) and [current distribution recipe](../docs/handbook/distributions.md) before building. Accepted outputs must not be rebuilt in place. Use a separate checkout and distinct custom revision for a personal edition; future stage work uses its own unaccepted output prefix and complete qualification.
+Follow the [B03 clean checkout instructions](../docs/roadmap/b03.md) for the current desktop build. Use tools/build/m14_local.py after installing the desktop requirements. The separate stage publication workflow remains in tools/build/m14.py.
+
+## Historical M14.3 development and qualified media
+
+M14.3 was a qualified stage; its twenty GitHub assets and [complete actual website delivery](../evidence/M14/3/publication-results.json) are independently verified. Read the [stage scope](../docs/milestones/m14-3.md), [exact native acceptance](../evidence/M14/3/acceptance-results.json) and [current distribution recipe](../docs/handbook/distributions.md) before building. Accepted outputs must not be rebuilt in place. Use a separate checkout and distinct custom revision for a personal edition; future stage work uses its own unaccepted output prefix and complete qualification.
 
 The M14 entry points are `tools/build/m14.py`, `tools/release/vmware_starter14.py` and the stage-specific tests under `tests/m14/`. The M14.3 final verifier is `tests/m14/verify3.py`; it requires every matching native report, canonical Git input bytes and exact artifacts. A successful build or an isolated host/parser test is insufficient. Keep large owned VM fixtures and build scratch outside OneDrive. The pinned tool acquisition instructions below remain applicable.
 
