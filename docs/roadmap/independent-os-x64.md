@@ -11,7 +11,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | B01 | [Verified source baseline and reconciliation proposal](b01.md). Complete for the pinned snapshots. Integration is a separate review decision. |
 | B02 | [MSI host verification](b02.md). Complete for two original packages, corrupt input, interrupted publication and DLL conflict controls. |
 | B03 | [Local desktop build](b03.md). Complete on Windows x64 with an isolated Python environment and unchanged official release gates. |
-| B04 | Build a second branded distribution, install and cold boot it. Verify identity, theme, welcome and optional app. |
+| B04 | [Lumen distribution](b04.md). Complete for QEMU UEFI installation, two disk-only starts, profile defaults and Calendar persistence. Stock control rejected. |
 | B05 | Map shipped components to provenance, licenses and rebuild instructions. Separate non-redistributable inputs. |
 | B06 | Automate host, source and profile checks. A deliberate regression must fail. |
 | X01 | Baseline two known apps and an unseen x64 command-line app against real outputs and cold boot. |

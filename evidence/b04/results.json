@@ -1,0 +1,65 @@
+{
+  "commit": "e2507bb8968fbac320f948931958f12465b5e9bb",
+  "build_id": "de583c37faae57feb03cc477ea56479d",
+  "sources_checked": 966,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "f9b626b02ea2e701461a81723047915968d7973cff9803ca1f9d7a942cc78c08",
+      "size": 76634112
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "1ecab723bb6c00dececf63b67fa4672caeb130812ffc289344b0f8524aa950d8",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "f06414307dca39b1f3bf5122e354d383ab239d26a6615a7abf1bcdc263945ce1",
+      "size": 4485536
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "db99fa1e54197b9fe09b7b8fced29ea0638c8754960065e6381518bb02d01885",
+      "size": 1941936
+    }
+  },
+  "profile": "lumen",
+  "boots": [
+    [
+      "M6_INSTALLED_VOLUME",
+      "M115_FIRST_START_GUIDE",
+      "M7_DESKTOP_READY build=de583c37faae57feb03cc477ea56479d"
+    ],
+    [
+      "M6_INSTALLED_VOLUME",
+      "M7_DESKTOP_READY build=de583c37faae57feb03cc477ea56479d"
+    ]
+  ],
+  "install": [
+    "ENGINE_OS_KERNEL_ENTRY build=de583c37faae57feb03cc477ea56479d",
+    "M6_INSTALL_PASS"
+  ],
+  "disk": {
+    "accent": "0x9caeff",
+    "dark": 1,
+    "wallpaper": "0x182039",
+    "scale": 2,
+    "welcome_sha256": "753c117fe2d27df3e4232d85645d17c7990896e33e557813b0d535d6911797e2",
+    "calendar_sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+    "calculator_absent": "/Applications/Calculator/program.elf"
+  },
+  "calculator_search": [],
+  "note": "lumen ggdxfklrmp",
+  "note_path": "/Users/Owner/AppData/Calendar/2026-12-16.txt",
+  "screenshots": {
+    "01-setup.png": "1c59f67f7082291940d4bff0b5e643630ed619a34be152365eeb17348ab69ce0",
+    "02-apps.png": "260ef2051b45fc06aff171d253020f5d4160706407f2231c1149e026eebcbda8",
+    "03-style.png": "c2c851de964bd2d9c0959c83b18640440af803ec4a9f45d9b6fc246a9b61990a",
+    "04-review.png": "d9e2a55254381df5aed5b7087f2e06e556653c7d30341c363634610f1289de6d",
+    "05-installed.png": "0fd126637106c8a875fd4ed4741d346227a990bd16089682b16f89ec60569ff8",
+    "06-welcome.png": "cd79089bddd863126e4022a05fabab12ff4725d94b5cc997e86da1d397605cf1",
+    "07-desktop.png": "0c13ff85dfb3dd5eddc27caf3d49ed3c67347eeb9d1ffe4c32d09bde7116f094",
+    "08-no-calculator.png": "f95a659d84fef7d903f8076aea45dd11e0880044b3e180cbf9131a8a57884d24",
+    "09-saved.png": "25bba36accce5330556ede721cbf40219e7026d1e85f40a73dadb42269b6ad1f",
+    "10-reopened.png": "1a8a64b3943c1cb4542081b8a7da48dc64679f0fcfd115c2be3369d8d1e04976"
+  }
+}

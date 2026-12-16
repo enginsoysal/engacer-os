@@ -1,6 +1,6 @@
 # Current status
 
-[Independent OS and x64 plan](independent-os-x64.md) · [B01 baseline](b01.md) · [B02 MSI host verification](b02.md) · [B03 local desktop build](b03.md) · Next gate B04, second distribution.
+[Independent OS and x64 plan](independent-os-x64.md) · [B01 baseline](b01.md) · [B02 MSI host verification](b02.md) · [B03 local desktop build](b03.md) · [B04 Lumen distribution](b04.md) · Next gate B05, provenance and licenses.
 
 **Latest desktop release [2612.16.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.2).** QEMU verified automatic service startup at the owner desktop, HTTP health after cold boot, shutdown and removal. [Evidence and limitations](../milestones/2612-16-2.md).
 
