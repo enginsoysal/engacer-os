@@ -1,0 +1,22 @@
+{
+  "interrupted": true,
+  "scope": "Synthetic service registration and removal only",
+  "iso_sha256": "69d8e3fb2482f3e028d2844596b57062b1afa4cf5759bcd531851998b41ba0e0",
+  "build_id": "754a72392d04edc62838cfe77eded606",
+  "fixture_sha256": "deeff31031e01afe7ed951b7e8276e52785c5d888dcfd2d4c894adb774ee8560",
+  "bytes": 2004480,
+  "passed": true,
+  "service": "Testc79cb69380",
+  "review": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=565248 source-fnv32=165567048\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI service request: Testc79cb69380\nImage: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.exe\nArguments: \nMSI service control: Testc79cb69380\nMSI original product: 7-Zip 26.06 (x64 edition)\nSelected original files: 106 bytes: 5882028\nAuthored registry entries: 16 shortcuts: 2\nMSI execute actions: 25 custom-action metadata: 0\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+  "journal_sha256": "bc05358220322a1500ced34f85c5e3f4b6d05fcf45fabfc17a5f2a464903a773",
+  "cache_matches": true,
+  "values": {
+    "imagepath": "C:\\Program Files\\7-Zip\\7z.exe",
+    "type": 16,
+    "start": 3,
+    "errorcontrol": 1,
+    "displayname": "Registration control",
+    "description": "Demand-start test"
+  },
+  "remove": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=565248 source-fnv32=165567048\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\n"
+}

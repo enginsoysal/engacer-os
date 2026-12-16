@@ -1,0 +1,22 @@
+{
+  "interrupted": false,
+  "scope": "Non-service executable must fail activation before publication",
+  "iso_sha256": "7d21b03a23116d62373856d3ac803e85c04e2fb49746a07ffd54c37bfcf4d3b3",
+  "build_id": "0e8e08523de4aaad6942fa11f73cb639",
+  "fixture_sha256": "3a968c89593561a9a6a168bd66657647dc1ec949b51491663d47e93b857e4f28",
+  "bytes": 2004480,
+  "passed": true,
+  "service": "Testbfc56337c3",
+  "review": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3191867225\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI service request: Testbfc56337c3\nImage: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.exe\nArguments: \nMSI service control: Testbfc56337c3\nMSI original product: 7-Zip 26.06 (x64 edition)\nSelected original files: 106 bytes: 5882028\nAuthored registry entries: 16 shortcuts: 2\nMSI execute actions: 27 custom-action metadata: 0\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+  "failed_start_trace": "ginal application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000041 Staging and checking original application files.\nM8_PROGRESS percent=0x0000000000000055 Waiting for the application service to report running.\nM142_CHILD_CREATED command=0x0000000000000003 pid=0x000000000000000a\nM8_PROGRESS percent=0x0000000000000000 \nM142_CHILD_EXIT pid=0x000000000000000a code=0x0000000000000000\nM8_PROGRESS percent=0x0000000000000055 Waiting for the application service to report running.\nM8_PROGRESS percent=0x0000000000000055 The operation could not finish. Recovery records and your files were kept; inspect Details before retrying.\nM142_ROOT_EXIT pid=0x0000000000000009 code=0x000000000000042b\nM8_JOB_FAILED code=0x000000000000042b\n",
+  "cache_matches": true,
+  "values": {
+    "imagepath": "C:\\Program Files\\7-Zip\\7z.exe",
+    "type": 16,
+    "start": 3,
+    "errorcontrol": 1,
+    "displayname": "Registration control",
+    "description": "Demand-start test"
+  },
+  "remove": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3191867225\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\n"
+}
