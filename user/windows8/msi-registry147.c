@@ -287,7 +287,7 @@ unsigned msireg_control147(msia_plan147 *p,unsigned start){
   if(!start&&state.state==1){error=0;break;}
   if(start){
    result=(int64_t)sys8(W8_SYS_PROCESSES148,child.process,21,0,0,0);
-   if(result<0||state.state==1){error=1067;break;}
+   if(result<0||state.state==1){error=state.exit_code?state.exit_code:1067;break;}
    if(result==1&&state.state==4){error=0;break;}
   }
   sys8(W8_SYS_SLEEP,10,0,0,0,0);

@@ -2432,6 +2432,9 @@ static int MS f_SaferCloseLevel(HANDLE level){
   last8(6);
   return 0;
 }
+#ifdef ENGINE_M14
+#include "eventlog147.inc"
+#else
 static HANDLE MS f_RegisterEventSourceW(const WCHAR *server,const WCHAR *source){
  /* No Windows Event Log session is available. */
  (void)server;(void)source;
@@ -2451,6 +2454,7 @@ static int MS f_ReportEventW(HANDLE source,uint16_t type,uint16_t category,
  last8(6);
  return 0;
 }
+#endif
 static int MS f_SaferCreateLevel(unsigned scope,unsigned level,unsigned flags,
                                  HANDLE *out,void *reserved){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){

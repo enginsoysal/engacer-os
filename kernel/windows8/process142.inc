@@ -436,6 +436,8 @@ static int64_t process_service_set_status1411(uint64_t address){
  unsigned previous=space->service_status1411.state;
  if((previous==1&&status.state!=1)||(previous==3&&status.state!=3&&status.state!=1)||
     (previous==4&&status.state==2))return -87;
+ serial_text("W8_SERVICE_STATUS pid=");serial_hex(space->input.process_id);
+ serial_text(" state=");serial_hex(status.state);serial_text(" error=");serial_hex(status.exit_code);serial_text("\n");
  space->service_status1411=status;
  return 0;
 }
