@@ -28,7 +28,7 @@ def flatten32(path):
     return bytes(out)
 
 def stages(work,kernel,init,sector_bytes=512,stage_lba=64,kernel_lba=128,video_mode=0x144,bad_boot=False,kernel_limit=0x400000,chain_live=None,stored_limit=None):
-    if sector_bytes not in (512,2048) or (len(init)!=48 and (len(init)>4*1024*1024 or init[48:56]!=b'ENGMSI81')):raise ValueError('BIOS profile')
+    if sector_bytes not in (512,2048) or (len(init)!=48 and (len(init)>4*1024*1024 or init[48:56] not in (b'ENGMSI81',b'ENGMS147'))):raise ValueError('BIOS profile')
     work=Path(work);work.mkdir(parents=True,exist_ok=True);raw,entry=flatten64(kernel,kernel_limit);tools=pinned_tools();blocks=32768//sector_bytes
     memory_bytes=len(raw);memory_crc=zlib.crc32(raw)
     if stored_limit is not None:

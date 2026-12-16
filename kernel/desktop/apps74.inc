@@ -116,8 +116,8 @@ static void init74(unsigned kind,application *app){
             "Browser is a bounded HTML/text browser with checked HTTPS and Links. JavaScript, CSS layout, forms and embedded pictures are not supported.\n\n"
             "Media Player accepts 16-bit PCM WAV at 44.1/48 kHz, mono or stereo, using a supported analog HDA output. Other codecs and video are not implemented.\n\n"
 #ifdef ENGINE_M14
-            "Windows Apps installs selected Windows x64 applications. To try the included original 7-Zip, "
-            "choose Install 7-Zip, confirm, then Open 7-Zip. Create and extract a test archive in Documents. "
+            "Windows Apps installs selected Windows x64 applications. Double-click an MSI in Files to review it. "
+            "Check the product details and confirm installation for a supported new app. "
             "Supported installations keep private application files and settings. Remove app keeps personal documents. "
             "Installer and GUI support depends on the application and version. Standalone Windows x86 and MS-DOS apps "
             "are outside the supported profile. Licenses are available inside Windows Apps. "

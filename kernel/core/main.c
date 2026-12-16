@@ -68,7 +68,7 @@ NORETURN void kernel_main(const os_boot_info_v0 *boot) {
     extern unsigned w8_boot_package(const void*,unsigned);
 #ifdef ENGINE_M14
     if(boot->initimage.byte_length>48){winbundle147 bundle;extern unsigned w8_boot_services147(const winbundle147*);
-     if(!winbundle_parse147(init,boot->initimage.byte_length,&bundle)||w8_boot_package(bundle.msi,bundle.msi_size)||w8_boot_services147(&bundle))reject("M14 MSI boot module digest");}
+     if(!winbundle_parse147(init,boot->initimage.byte_length,&bundle)||(bundle.msi_size&&w8_boot_package(bundle.msi,bundle.msi_size))||w8_boot_services147(&bundle))reject("M14 MSI boot module digest");}
 #else
     if(boot->initimage.byte_length>48&&w8_boot_package(init+96,(unsigned)boot->initimage.byte_length-96))reject("M8 original MSI boot module digest");
 #endif

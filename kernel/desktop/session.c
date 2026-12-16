@@ -549,7 +549,7 @@ static void open_file74(const char *path){
     if(n>=4&&(equal(path+n-4,".wav")||equal(path+n-4,".WAV")))kind=MEDIA74;
     if((n>=5&&equal(path+n-5,".html"))||(n>=4&&equal(path+n-4,".htm")))kind=BROWSER74;
     #ifdef ENGINE_M8
-    if(n>=4&&(equal(path+n-4,".msi")||equal(path+n-4,".MSI")))kind=WINDOWS8;
+    if(n>=4&&!ui12_file_natural(path+n-4,".msi"))kind=WINDOWS8;
     #endif
     launch(kind,path);
 }

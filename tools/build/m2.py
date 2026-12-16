@@ -237,7 +237,7 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         shutil.copyfile(BUILD/'KERNEL.ELF',BUILD/'KERNEL-debug.ELF')
         (BUILD/'KERNEL.ELF').write_bytes(compact_elf((BUILD/'KERNEL.ELF').read_bytes()))
     init=struct.pack('<8sII32s',b'ENGINIT1',48,0,build_id.encode())
-    if m8 and m5_live:
+    if m8 and m5_live and not m14:
         payload=(ROOT/'third_party/7zip/7z2606-x64.msi').read_bytes()
         init+=struct.pack('<8sQ32s',b'ENGMSI81',len(payload),hashlib.sha256(payload).digest())+payload
     if m14 and m5_live:
