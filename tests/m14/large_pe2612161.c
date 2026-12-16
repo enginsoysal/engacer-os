@@ -83,7 +83,14 @@ static void check_pdh(void){
  if(collect(query)||read(counter,0x400,0,data)||data[1]+4194304>before)ExitProcess(78);
  if(!VirtualFree((void *)block,0,32768)||close(query)||read(counter,0x400,0,data)!=0xc0000bbc)ExitProcess(79);
 }
+API int GetSystemTimes(H *,H *,H *);
 void entry(void){
+ H idle,kernel,user,later,system,busy;
+ if(!GetSystemTimes(&idle,&kernel,&user)||idle>kernel)ExitProcess(80);
+ volatile unsigned *ticks=(volatile unsigned *)0x7ffe0008ULL;
+ unsigned start=*ticks;
+ while((unsigned)(*ticks-start)<500000)__asm__ volatile("pause");
+ if(!GetSystemTimes(&later,&system,&busy)||busy<=user||system<kernel||later<idle||later>system)ExitProcess(81);
  check_pdh();
  check_udp();
  unsigned short host[16],env[16];

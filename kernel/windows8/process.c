@@ -2712,6 +2712,10 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_INFO:if(a==0)return 1;else if(a==1)return (int64_t)(pages_stats().total_pages*4096);else if(a==2)return (int64_t)((pages_stats().total_pages-pages_stats().current_pages)*4096);else if(a==3)return (int64_t)(v6_capacity(m6_volume())-v6_used(m6_volume()));else if(a==4)return (int64_t)v6_capacity(m6_volume());else if(a==5){v6_volume*v=m6_volume();unsigned free=0;if(v)for(unsigned i=0;i<V6_ENTRIES;++i)if(!v->entries[i].kind)++free;return free;}
 #ifdef ENGINE_M14
+  else if(a==W8_INFO_SYSTEM_TIMES147&&!c&&!d&&!e){
+   uint64_t values[3];m3_system_times(values);
+   return user8(b,values,sizeof(values),1)?-998:0;
+  }
   else if(a==W8_INFO_CONSOLE_SCANOUT1413&&!b&&!c&&!d&&!e){
 #ifdef ENGINE_M9
    extern int graphics9_console_scanout1413(void);

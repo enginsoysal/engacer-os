@@ -1751,7 +1751,14 @@ unsigned windows_work=w8_runnable();
 #ifdef ENGINE_M11
         &&!file_work11
 #endif
-        ){__asm__ volatile("sti; hlt":::"memory");continue;}
+        ){
+#ifdef ENGINE_M14
+            m3_idle_wait();
+#else
+            __asm__ volatile("sti; hlt":::"memory");
+#endif
+            continue;
+        }
         __asm__ volatile("sti");
 #ifdef ENGINE_M74
         if(time_work)tick74();

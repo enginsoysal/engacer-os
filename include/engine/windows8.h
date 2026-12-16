@@ -79,6 +79,7 @@ typedef struct {
 } w8_framework_review1412;
 #define W8_INFO_INSTALL_GENERATION1412 6u
 #define W8_INFO_CONSOLE_SCANOUT1413 7u
+#define W8_INFO_SYSTEM_TIMES147 8u
 #define W8_BOOTSTRAP_ARGS1412 "EngacerBootstrapMSI"
 #define W8_BOOTSTRAP_RECORD1412 "/.Engacer/BootstrapMsi.bin"
 #define W8_DEPENDENCY_RECORD1412 "/.Engacer/DependencyRequest.bin"

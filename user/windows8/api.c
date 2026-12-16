@@ -1304,6 +1304,17 @@ static int token_close1411(HANDLE handle);
 #include "completion-port1411.inc"
 #include "winsock147.inc"
 #include "pdh147.inc"
+static int MS f_GetSystemTimes(void *idle,void *kernel,void *user){
+ uint64_t times[3];
+ if((idle&&!access_wsa147(idle,8,2))||(kernel&&!access_wsa147(kernel,8,2))||
+    (user&&!access_wsa147(user,8,2))||sys8(W8_SYS_INFO,W8_INFO_SYSTEM_TIMES147,(uintptr_t)times,0,0,0)){
+  last8(998);return 0;
+ }
+ if(idle)memcpy(idle,times,8);
+ if(kernel)memcpy(kernel,times+1,8);
+ if(user)memcpy(user,times+2,8);
+ return 1;
+}
 #endif
 static unsigned MS f_SuspendThread(HANDLE h){
  int64_t result=(int64_t)sys8(W8_SYS_THREAD_RESUME,h,1,0,0,0);
@@ -2551,7 +2562,7 @@ static const api8 api8_table[]={
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
  API8(socket,37),API8(closesocket,37),API8(bind,37),API8(getsockname,37),
  API8(sendto,37),API8(recvfrom,37),API8(ioctlsocket,37),
- API8(GetComputerNameExW,1),
+ API8(GetSystemTimes,1),API8(GetComputerNameExW,1),
  API8(RtlGetCurrentPeb,30),API8(RtlGetVersion,30),API8(ProcessPrng,36),
  API8(WerGetFlags,1),API8(WerSetFlags,1),API8(SetProcessPriorityBoost,1),API8(GetProcessPriorityBoost,1),
  API8(WerRegisterRuntimeExceptionModule,1),API8(WerUnregisterRuntimeExceptionModule,1),

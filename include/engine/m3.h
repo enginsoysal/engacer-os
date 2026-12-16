@@ -18,6 +18,11 @@ void m3_smp_stop(void);
 unsigned m3_cpu(void);
 uint64_t m3_performance_counter(void);
 uint64_t m3_performance_frequency(void);
+#ifdef ENGINE_M14
+void m3_idle_wait(void);
+void m3_sample_time(unsigned,unsigned);
+void m3_system_times(uint64_t [3]);
+#endif
 uint64_t m3_clock_ticks(void);
 uint64_t m3_clock_microseconds(void);
 void m3_clock_probe(void);

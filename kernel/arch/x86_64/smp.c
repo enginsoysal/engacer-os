@@ -38,11 +38,46 @@ unsigned m3_cpu(void){
     if(use_rdtscp){uint32_t a,d,index;__asm__ volatile("rdtscp":"=a"(a),"=d"(d),"=c"(index)::"memory");if(index>=cpu_count)bad("TSC_AUX CPU index");return index;}
     unsigned id=reg(0x20)>>24;for(unsigned i=0;i<cpu_count;++i)if(ids[i]==id)return i;bad("APIC CPU index");
 }
+#ifdef ENGINE_M14
+/* Attribute each measured HPET interval to the mode sampled at its end.
+ * Kernel time includes idle intervals as required by GetSystemTimes. */
+static struct {uint64_t last,idle,kernel,user;unsigned halted;} time_sample[M3_CPUS];
+void m3_idle_wait(void){
+ unsigned i=m3_cpu();
+ __atomic_store_n(&time_sample[i].halted,1,__ATOMIC_RELAXED);
+ __asm__ volatile("sti; hlt":::"memory");
+ __atomic_store_n(&time_sample[i].halted,0,__ATOMIC_RELAXED);
+}
+void m3_sample_time(unsigned i,unsigned user){
+ if(!hpet||!clock_divisor||i>=cpu_count)return;
+ uint64_t now=m3_clock_microseconds(),last=time_sample[i].last;
+ time_sample[i].last=now;
+ if(!last||now<=last)return;
+ uint64_t elapsed=(now-last)*10;
+ if(user)__atomic_fetch_add(&time_sample[i].user,elapsed,__ATOMIC_RELAXED);
+ else{
+  __atomic_fetch_add(&time_sample[i].kernel,elapsed,__ATOMIC_RELAXED);
+  if(__atomic_load_n(&time_sample[i].halted,__ATOMIC_RELAXED))
+   __atomic_fetch_add(&time_sample[i].idle,elapsed,__ATOMIC_RELAXED);
+ }
+}
+void m3_system_times(uint64_t out[3]){
+ out[0]=out[1]=out[2]=0;
+ for(unsigned i=0;i<cpu_count;i++){
+  out[0]+=__atomic_load_n(&time_sample[i].idle,__ATOMIC_RELAXED);
+  out[1]+=__atomic_load_n(&time_sample[i].kernel,__ATOMIC_RELAXED);
+  out[2]+=__atomic_load_n(&time_sample[i].user,__ATOMIC_RELAXED);
+ }
+}
+#endif
 unsigned m3_cpu_interrupt(uint64_t *frame){
     if(!apic)return 0;unsigned vector=(unsigned)frame[15];
     if(vector==255)return 1;
     if(vector!=240&&vector!=241)return 0;
     unsigned i=m3_cpu();if(i>=cpu_count)bad("unknown interrupt CPU");
+#ifdef ENGINE_M14
+    if(vector==241)m3_sample_time(i,frame[18]&3);
+#endif
     if(vector==241){__atomic_fetch_add(&cpus[i].ticks,1,__ATOMIC_RELAXED);if(m3_active&&!(frame[18]&3))m3_tick();}
     else __asm__ volatile("invlpg (%0)"::"r"(UINT64_C(0x8000)):"memory");
     set(0xb0,0);return !(vector==241&&m3_active&&(frame[18]&3)==3);
@@ -62,7 +97,14 @@ NORETURN void m3_ap_return(unsigned index){
     cpu_state *s=&cpus[index];
     for(;;){
         __asm__ volatile("cli":::"memory");unsigned request=load(&s->request);
-        if(request==load(&s->done)){__asm__ volatile("sti; hlt":::"memory");continue;}
+        if(request==load(&s->done)){
+#ifdef ENGINE_M14
+            m3_idle_wait();
+#else
+            __asm__ volatile("sti; hlt":::"memory");
+#endif
+            continue;
+        }
         __asm__ volatile("sti":::"memory");unsigned command=s->command;
         if(command==4){store(&s->done,request);m3_ap_enter();}
         if(command==1)exercise(s);
