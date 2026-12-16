@@ -1,0 +1,36 @@
+# Independent OS and Windows x64 roadmap
+
+Owner direction, 16 December 2026. Preserve Engacer's own boot, kernel and native API. Keep application identity, user and installation generation under kernel ownership. Use shared versioned compatibility code with private app data, registry, DLL resolution and temporary storage. Keep shared documents explicit. Do not require another operating system inside the guest. Keep example packages optional and separate from the free base.
+
+## Execution rules
+
+Work in order. Budget at most four hours per iteration including documentation and checks. Split an oversized package into smaller verified outcomes. Record a failed check before changing the implementation. Do not move on with an unexplained failure. For media changes use one immutable ISO, independent observations and a broken control. Keep the release and test commits explicit. Count working scenarios by version rather than counting API names.
+
+| ID | Deliverable and exit criterion |
+|---|---|
+| B01 | [Verified source baseline and reconciliation proposal](b01.md). Complete for the pinned snapshots. Integration is a separate review decision. |
+| B02 | Next. Restore the MSI host harness using real shared implementations. Verify successful install, corrupt input and interruption. |
+| B03 | One documented local build command without prior publication receipts. Retain official release validation. |
+| B04 | Build a second branded distribution, install and cold boot it. Verify identity, theme, welcome and optional app. |
+| B05 | Map shipped components to provenance, licenses and rebuild instructions. Separate non-redistributable inputs. |
+| B06 | Automate host, source and profile checks. A deliberate regression must fail. |
+| X01 | Baseline two known apps and an unseen x64 command-line app against real outputs and cold boot. |
+| X02 | Remove app-name defaults. Build without bundled 7-Zip and launch a different MSI product. |
+| X03 | Measure process slots, file counts, memory and disk per task, including precise failure reasons. |
+| X04 | 2612.16.3a. Exchange changing data with a separate TCP server using a stock x64 client. |
+| X05 | 2612.16.3b. DNS, unknown names, refusal, cancellation and timeout. |
+| X06 | 2612.16.3c. Live HTTPS response and certificate error checks. |
+| X07 | Prototype more than 1,024 volume entries and interrupted writes. |
+| X08 | Migrate an existing volume and prove recovery with original data. |
+| X09 | 2612.16.4. Identify CMake action 307 requirements. Address one missing behavior per iteration. |
+| X10 | Install CMake and independently check generated project files after restart. |
+| X11 | Run more than four useful concurrent Windows processes and measure reclamation. |
+| X12 | 2612.17–18. Explicit dependency scope, stale target refusal and standalone default. |
+| X13 | 2612.19. Assist only on verified required dependencies. |
+| X14 | Real editor document round trip, extraction and drag-and-drop as separate cases. |
+| X15 | 2612.16.5. Inventory original Firefox package, architecture, helpers and first missing behavior. |
+| X16 | Separate browser installation, process tree, GUI, local content and live HTTPS gates. |
+| X17 | Separate Framework, modern .NET and same-name private services tests. |
+| X18 | Frozen ISO regression including unseen software, negative control and separately documented hardware coverage. |
+
+Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Defer other application architectures. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.

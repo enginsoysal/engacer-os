@@ -1,5 +1,7 @@
 # Current status
 
+[Independent OS and x64 plan](independent-os-x64.md) · [B01 baseline](b01.md) · Next gate B02, MSI host harness.
+
 **Latest desktop release [2612.16.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.2).** QEMU verified automatic service startup at the owner desktop, HTTP health after cold boot, shutdown and removal. [Evidence and limitations](../milestones/2612-16-2.md).
 
 **Latest daily x64 release [2612.06](https://github.com/enginsoysal/engacer-os/releases/tag/2612.06).** Two apps wrote different DWORDs under the same HKCU key and value names and read them after a cold boot in QEMU. The [acceptance report](../../evidence/2612/06/release-acceptance.json) identifies the exact ISO. See the [December plan](../milestones/2612-december.md).
