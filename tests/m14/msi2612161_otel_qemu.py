@@ -54,6 +54,65 @@ def service_registry():
         assert name not in records and kind in (1,4)
         records[name]=struct.unpack("<I",raw[1552:])[0] if kind==4 else raw[1552:].decode("utf-16le").rstrip("\0")
     return records
+lifecycle="--lifecycle" in sys.argv
+def probe_http(g,p,label,absent=False):
+        mark=len(g.log())
+        # A running background service need not halt every virtual CPU.
+        from functools import partial
+        p.background_service=True
+        p.desktop=partial(p.desktop,settle=False)
+        front(g,p)
+        p.desktop(12208,True)
+        entries=files.entries(g)
+        pair=sorted((root for root in (other,A) if root in entries),key=lambda path:entries[path]["index"])
+        p.desktop(12200+pair.index(other),True)
+        p.desktop(12301,True)
+        import time
+        until=time.monotonic()+60
+        row=55000+entries[other+"/health.exe"]["index"]
+        while time.monotonic()<until:
+            buttons=[ctrl[5] for ctrl in files.controls(g)]
+            if row in buttons:
+                p.desktop(row,True)
+                break
+            if 54023 in buttons:p.desktop(54023,True)
+            time.sleep(.15)
+        else:
+            desktop.c.shot(g,"missing-client")
+            raise AssertionError((buttons,row,files.app(g)))
+        time.sleep(.3)
+        if absent:
+            try:task(g,p,54011,timeout=180)
+            except AssertionError as error:
+                report[label]=str(error)
+                assert "health.exe" in str(error) and "code=0x000000000000000c" in g.log()[mark:]
+                return
+            raise AssertionError("Unexpected HTTP success after removal")
+        report[label]=task(g,p,54011,timeout=180)
+        assert "HTTP/1.1 200" in report[label] and "Server available" in report[label]
+        desktop.c.shot(g,label)
+
+def power_off(g,p):
+    import struct
+    desktop.close_all(g,p)
+    p.desktop(0,True)
+    p.desktop(42019,True)
+    count=ui.integer(g,"file_menu_count11",True)
+    menu=ui.memory(g,ui.symbol("file_menu_items11",installed=True)[0],count*16)
+    row,=[i for i in range(count) if struct.unpack_from("<II",menu,i*16+8)==(42021,1)]
+    p.desktop(32000+row,True)
+    x,y,w,h,_,_=next(c for c in files.controls(g) if c[5]==42023)
+    scale=ui.integer(g,"scale73",True)
+    p.move((x+w//2)*scale//2,(y+h//2)*scale//2)
+    p.drain()
+    mark=len(g.log())
+    p.down(True)
+    p.drain()
+    p.down(False)
+    try:report["power_exit"]=g.process.wait(timeout=120)
+    finally:report["power_trace"]=g.log()[mark:][-2400:]
+    assert report["power_exit"]==0 and "M11_USER_SHUTDOWN_CONFIRMED" in report["power_trace"]
+    assert "M142_CHILD_EXIT" in report["power_trace"] and "state=0x0000000000000001" in report["power_trace"]
 print(work,out,flush=True)
 def boot(name):
     guest=ui.guest(work/name,disk,media='installed',ready='M7_DESKTOP_READY',ram=512)
@@ -105,33 +164,8 @@ try:
         assert "M142_CHILD_EXIT" not in report["trace"]
         assert "panic:" not in report["install"]
         assert A+"/product.bin" in files.entries(g)
-        # A running background service need not halt every virtual CPU.
-        from functools import partial
-        p.background_service=True
-        p.desktop=partial(p.desktop,settle=False)
-        front(g,p)
-        p.desktop(12208,True)
-        entries=files.entries(g)
-        pair=sorted((other,A),key=lambda path:entries[path]["index"])
-        p.desktop(12200+pair.index(other),True)
-        p.desktop(12301,True)
-        import time
-        until=time.monotonic()+60
-        row=55000+entries[other+"/health.exe"]["index"]
-        while time.monotonic()<until:
-            buttons=[ctrl[5] for ctrl in files.controls(g)]
-            if row in buttons:
-                p.desktop(row,True)
-                break
-            if 54023 in buttons:p.desktop(54023,True)
-            time.sleep(.15)
-        else:
-            desktop.c.shot(g,"missing-client")
-            raise AssertionError((buttons,row,files.app(g)))
-        time.sleep(.3)
-        report["http"]=task(g,p,54011,timeout=180)
-        assert "HTTP/1.1 200" in report["http"] and "Server available" in report["http"]
-        desktop.c.shot(g,"health")
+        probe_http(g,p,"http")
+        if lifecycle:power_off(g,p)
     assert ui.s.s.document(disk,A+'/.EngacerMSI/source.msi',len(source))==source
     report["values"]=service_registry()
     assert report["values"]["start"]==2
@@ -143,13 +177,23 @@ try:
     report["events"]=event_log()
     with boot("cold-remove") as g:
         p=ui.Pointer(g)
+        if lifecycle:
+            report["startup"]=g.log()[-1200:]
+            assert g.log().count("W8_AUTO_SERVICE pid=")==1
+            g.wait("state=0x0000000000000004 error=0x0000000000000000",0,300)
+            report["startup"]=[l for l in g.log().splitlines() if l.startswith(("W8_AUTO","W8_SERVICE","M142_CHILD"))]
+            probe_http(g,p,"cold_http")
         front(g,p)
         p.desktop(12208,True)
         entries=files.entries(g)
         pair=sorted((other,A),key=lambda path:entries[path]["index"])
         p.desktop(12200+pair.index(A),True)
         p.desktop(12002,True)
+        start=len(g.log())
         report["remove"]=task(g,p,12003,timeout=600)
+        if lifecycle:
+            report["stop"]=g.log()[start:][-3200:]
+            assert "M142_CHILD_EXIT" in g.log()[start:] and "state=0x0000000000000001" in g.log()[start:]
         assert not any(x==A or x.startswith(A+"/") for x in files.entries(g))
     assert not service_registry()
     with boot("control") as g:
@@ -160,6 +204,9 @@ try:
         report["after"]=task(g,p,12005)
         assert "7-Zip" in report["after"]
         assert not any(x==A or x.startswith(A+"/") for x in files.entries(g))
+        if lifecycle:
+            assert "W8_AUTO_SERVICE" not in g.log()
+            probe_http(g,p,"after_removal",True)
     report["passed"]=True
 except Exception:
     report['error']=traceback.format_exc()

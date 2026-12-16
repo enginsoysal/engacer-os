@@ -1,5 +1,5 @@
 /* Session startup reads only committed own-process MSI services. */
-static uint64_t boot_tx162[WIN_TX_LIMIT147/8];
+
 static int service_value162(const char *root,const char *user,const char *key,const char *name,
  const win_tx_reg147 *v,const uint8_t *expected){
  char path[256],hash[33],canonical[768],field[256],file[256];
@@ -24,7 +24,7 @@ static int service_text162(char *out,unsigned cap,const uint8_t *p,unsigned n){
  }
  out[n/2-1]=0;return 1;
 }
-static void service_boot162(const char *root,const char *user){
+static void service_boot162(const char *root,const char *user,void *boot_tx162){
  char path[256],name[256]={0},image[256]={0},args[1024]={0};
  copy8(path,root,256);path_append143(path,"/.EngacerMSI/transaction.bin",256);
  if(find8(path))return;
@@ -34,7 +34,7 @@ static void service_boot162(const char *root,const char *user){
  const v6_entry *e=find8(path);
  const win_tx_header147 *h=(const void*)boot_tx162;
  uint64_t gen=0;
- if(!e||e->kind!=1||e->size>sizeof(boot_tx162)||exact8(path,0,boot_tx162,(unsigned)e->size)||
+ if(!e||e->kind!=1||e->size>WIN_TX_LIMIT147||exact8(path,0,boot_tx162,(unsigned)e->size)||
     !win_tx_validate147(h,(unsigned)e->size)||!win_tx_bound147(h,root,user,0)||
     app_generation1410(root,0,&gen)||!gen||gen!=h->install_generation)return;
  const uint8_t *base=(const void*)h;
@@ -105,10 +105,13 @@ static void service_boot162(const char *root,const char *user){
 void w8_session_services162(const char *user){
  v6_volume *volume=m6_volume();
  if(!volume||w8_pending())return;
+ unsigned pages=WIN_TX_LIMIT147/4096;
+ uint64_t scratch=pages_alloc_run(pages);
+ if(!scratch){serial_text("W8_AUTO_SERVICE out of memory\n");return;}
  v6_set_guard148(exe_volume_guard148);
  for(unsigned i=0;i<V6_ENTRIES;i++){
   const v6_entry *e=volume->entries+i;
-  if(e->kind==2&&win_product_root147(e->path))service_boot162(e->path,user);
+  if(e->kind==2&&win_product_root147(e->path))service_boot162(e->path,user,(void*)(uintptr_t)scratch);
  }
- memset(boot_tx162,0,sizeof(boot_tx162));
+ while(pages)page_free(scratch+4096*--pages);
 }
