@@ -1,6 +1,6 @@
 # Current status
 
-[Independent OS and x64 plan](independent-os-x64.md) · [B01 baseline](b01.md) · [B02 MSI host verification](b02.md) · [B03 local desktop build](b03.md) · [B04 Lumen distribution](b04.md) · [B05 sources and license review](b05.md) · [B06 build checks and desktop preview](b06.md) · [X01 x64 baseline](x01.md) · [X02 MSI double-click and service test](x02.md) · [X03 task resources](x03.md) · Next gate X04, exchange changing data with a separate TCP server.
+[Independent OS and x64 plan](independent-os-x64.md) · [B01 baseline](b01.md) · [B02 MSI host verification](b02.md) · [B03 local desktop build](b03.md) · [B04 Lumen distribution](b04.md) · [B05 sources and license review](b05.md) · [B06 build checks and desktop preview](b06.md) · [X01 x64 baseline](x01.md) · [X02 MSI double-click and service test](x02.md) · [X03 task resources](x03.md) · [X04 outbound TCP](x04.md) · Next gate X05, DNS and connection failures.
 
 **Latest desktop release [2612.16.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.2).** QEMU verified automatic service startup at the owner desktop, HTTP health after cold boot, shutdown and removal. [Evidence and limitations](../milestones/2612-16-2.md).
 

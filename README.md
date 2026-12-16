@@ -5,6 +5,8 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
+[X04 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x04-native-tcp-preview) · [Outbound Windows x64 TCP](docs/roadmap/x04.md). A stock client fetched changing data from a separate server and rejected a malformed response. One outbound Windows stream at a time.
+
 [X03 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x03-task-resources-preview) · [Windows x64 resource measurements](docs/roadmap/x03.md). QEMU recorded 64 above-range address requests while the Collector started. The next 4 MiB reservation succeeded within the supported window.
 
 [X02 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x02-generic-msi-preview) · [Double-click an MSI in Files](docs/roadmap/x02.md). No MSI is bundled. The QEMU test installs the separately supplied OpenTelemetry Collector x64 MSI and checks the service after a cold boot.

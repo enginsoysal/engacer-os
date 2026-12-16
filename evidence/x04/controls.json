@@ -1,0 +1,8 @@
+{
+  "replayed output": "wrong metric",
+  "altered request": "request mismatch",
+  "changed ISO": "media mismatch",
+  "missing server": "missing exchange",
+  "invalid accepted": "child status mismatch",
+  "invented value": "sample differs from wire"
+}

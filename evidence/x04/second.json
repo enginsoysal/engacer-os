@@ -1,0 +1,67 @@
+{
+  "commit": "eff9779442c0e9e0158173902942013e19cc598b",
+  "build_id": "9eeadaace1174c669792ef44e3ec5013",
+  "sources_checked": 970,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "c2d79e0cbcb79f28fa47cf01b66b67a3e9cb6e733c13570d72fcac4597f062d6",
+      "size": 74733568
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "fb8866a6a08f493c0c60895533f32195bd634efc65be3f5c5224d918d3eb4475",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "11ffe1b85695f07db4062a5876491fdc06b0f9fcd61c2effb6441c786666fc42",
+      "size": 4571568
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "3012a8e848bf75ce543b40bb8073cc10ccac52991748a6c05e3d662b2783a237",
+      "size": 1946032
+    }
+  },
+  "client_sha256": "ab665efdf37f199eeabd00a698cf9f3cb3d474e4f2d954bcedc33014e743ebe7",
+  "marker": "pprof.exe bytes=13111296 source-fnv32=1180512232",
+  "args": [
+    "-raw",
+    "-symbolize=none",
+    "http://10.0.2.2:64581/b606af2e55916c2065137ab6"
+  ],
+  "launcher_sha256": "c139bcf9fab4e832447076a9fa9469fce7c9a0d46f6e5c0cdb0e84660c17fd6d",
+  "server": [
+    {
+      "request": "GET /b606af2e55916c2065137ab6 HTTP/1.1",
+      "headers": {
+        "Host": "10.0.2.2:64581",
+        "User-Agent": "Go-http-client/1.1",
+        "Accept-Encoding": "gzip"
+      },
+      "label": "metric_3556e0dd5eeeb464",
+      "value": 2595062,
+      "body_hex": "0a04080110021207080110f6b19e012205080118b424320032176d65747269635f333535366530646435656565623436343205636f756e74",
+      "sha256": "766a964bda6e17037e742947c95d6536c2c3fa09620fdbfdd3f50cc513165475"
+    }
+  ],
+  "state": 2,
+  "code": 0,
+  "output": "Mapped PE image: fetch.exe bytes=20480 source-fnv32=1030328900\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/fetch.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: pprof.exe bytes=13111296 source-fnv32=1180512232\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/pprof.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtCreateWaitCompletionPacket\nVirtualAlloc failed: base=824633720832 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=1924145348608 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3023656976384 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=4123168604160 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=5222680231936 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=6322191859712 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=7421703487488 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8521215115264 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=9620726743040 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=10720238370816 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=11819749998592 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=12919261626368 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=14018773254144 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=15118284881920 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=16217796509696 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=17317308137472 bytes=4194304 flags=8192 protect=4 error=487\nFetching profile over HTTP from http://10.0.2.2:64581/b606af2e55916c2065137ab6\nCould not save profile: open C:\\Users\\Owner\\pprof\\pprof.metric_3556e0dd5eeeb464.001.pb.gz: winapi error #50\nPeriodType:  \nPeriod: 0\nSamples:\nmetric_3556e0dd5eeeb464/count\n    2595062: 1 \nLocations\n     1: 0x1234 M=1 \nMappings\n1: 0x0/0x0/0x0   \n",
+  "message": "",
+  "log": [
+    "M8_ORIGINAL_WINDOWS_CONSOLE_PROFILE_SEPARATE_FROM_GENERATION_QUALIFICATION",
+    "M7_DESKTOP_READY build=9eeadaace1174c669792ef44e3ec5013",
+    "M7_DHCP_CONFIGURED address=0x000000000a00020f dns=0x000000000a000203",
+    "W8_RESOURCES event=created pid=0x0000000000000008 command=0x0000000000000003 slot=0x0000000000000000 slots=0x0000000000000001 slots_peak=0x0000000000000001 slots_max=0x0000000000000004 pages=0x000000000000012a peak=0x000000000000012a entries=0x0000000000000118 entries_max=0x0000000000000400 files=0x00000000000000da bytes=0x0000000001722bb5 blocks=0x00000000000017ac data_blocks=0x0000000000037960 high_hints=0x0000000000000000 ceiling=0x0000000200000000 first_hint=0x0000000000000000 last_hint=0x0000000000000000 reserves=0x0000000000000000 next_base=0x0000000000000000 next_size=0x0000000000000000",
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "W8_RESOURCES event=created pid=0x0000000000000009 command=0x0000000000000003 slot=0x0000000000000001 slots=0x0000000000000002 slots_peak=0x0000000000000002 slots_max=0x0000000000000004 pages=0x000000000000012e peak=0x000000000000012e entries=0x0000000000000118 entries_max=0x0000000000000400 files=0x00000000000000da bytes=0x0000000001722bb5 blocks=0x00000000000017ac data_blocks=0x0000000000037960 high_hints=0x0000000000000000 ceiling=0x0000000200000000 first_hint=0x0000000000000000 last_hint=0x0000000000000000 reserves=0x0000000000000000 next_base=0x0000000000000000 next_size=0x0000000000000000",
+    "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "W8_RESOURCES event=exit pid=0x0000000000000009 command=0x0000000000000003 slot=0x0000000000000001 slots=0x0000000000000002 slots_peak=0x0000000000000002 slots_max=0x0000000000000004 pages=0x0000000000001ab4 peak=0x0000000000001ab6 entries=0x0000000000000118 entries_max=0x0000000000000400 files=0x00000000000000da bytes=0x0000000001722bb5 blocks=0x00000000000017ac data_blocks=0x0000000000037960 high_hints=0x0000000000000040 ceiling=0x0000000200000000 first_hint=0x000000c000000000 last_hint=0x00003fc000000000 reserves=0x0000000000000048 next_base=0x0000000128960000 next_size=0x0000000000400000",
+    "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000000",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "W8_RESOURCES event=exit pid=0x0000000000000008 command=0x0000000000000003 slot=0x0000000000000000 slots=0x0000000000000001 slots_peak=0x0000000000000002 slots_max=0x0000000000000004 pages=0x0000000000000132 peak=0x0000000000000132 entries=0x0000000000000118 entries_max=0x0000000000000400 files=0x00000000000000da bytes=0x0000000001722bb5 blocks=0x00000000000017ac data_blocks=0x0000000000037960 high_hints=0x0000000000000000 ceiling=0x0000000200000000 first_hint=0x0000000000000000 last_hint=0x0000000000000000 reserves=0x0000000000000000 next_base=0x0000000000000000 next_size=0x0000000000000000",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000000",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ]
+}
