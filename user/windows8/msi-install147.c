@@ -78,7 +78,7 @@ static unsigned install_folders1412(msia_plan147 *plan,msij147 *journal){
  return status;
 }
 static unsigned install_shape147(msia_plan147*p){
- if(p->service_actions)return 50;
+ if(p->service_actions){unsigned error=msireg_services147(p,0);if(error)return error;}
  /* An authored false condition means no body is scheduled. Continue never
   * authorizes skipping a body whose condition actually selects execution. */
  if(msip_get147(&p->properties,"Installed")[0]||msip_get147(&p->properties,"REMOVE")[0]||msip_get147(&p->properties,"REINSTALL")[0]||msip_get147(&p->properties,"_EngacerRemove147")[0]||msip_get147(&p->properties,"_EngacerRemoveDone147")[0])return 50;
@@ -146,6 +146,13 @@ unsigned msia_install147(msia_plan147*p){
   else if(a->kind){if(!files)status=50;else{msia_custom_result147 result;status=msica_run147(actions,p,i,&result);}}
   else if(equal8(a->name,"CreateFolders"))status=msif_directories1412(j,1);
   else if(equal8(a->name,"InstallFiles")){status=msif_promote147(p);files=!status;}
+  else if(equal8(a->name,"InstallServices")){
+   if(!files)status=50;
+   else if(required_effects&MSIREG_SERVICE147){
+    status=msireg_apply_effects1412(j,MSIREG_SERVICE147);
+    if(!status)applied_effects|=MSIREG_SERVICE147;
+   }
+  }
   else if(equal8(a->name,"CreateShortcuts")){if(!files)status=50;else{status=msil_apply147(p,links);shortcuts=!status;}}
   else if(equal8(a->name,"WriteRegistryValues")||equal8(a->name,"WriteEnvironmentStrings")){
    unsigned effect=equal8(a->name,"WriteRegistryValues")?MSIREG_VALUES1412:MSIREG_ENVIRONMENT1412;

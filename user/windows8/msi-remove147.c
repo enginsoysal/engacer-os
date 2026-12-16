@@ -95,7 +95,7 @@ static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica14
  if(has_pending&&!stat8(product,&info)){msij147*registered=msij_read147(product,p->product_root,job8->user_root);if(!registered)return 13;const win_tx_header147*header=(const void*)registered->data;unsigned valid=win_tx_bound147(header,p->product_root,job8->user_root,p->source_sha256)&&equal8(header->alias,p->program_alias);msij_close147(registered);if(!valid)return 13;}
  uint8_t source_sha[32];if(stat8(cache,&info)||info.kind!=1)return 2;status=msif_hash147(cache,info.size,source_sha);if(status||memcmp(source_sha,p->source_sha256,32))return status?status:23;
  if(installed)status=msip_set147(&p->properties,"Installed","1");if(!status)status=msip_set147(&p->properties,"REMOVE","ALL");if(status)return status;
- unsigned file_action=0,link_action=0,registry_actions=0;for(unsigned i=0;i<p->action_count;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_ERROR147)return 87;if(installed&&a->kind==MSIA_PROPERTY147){status=msia_property_action147(p,i);if(status)return status;}else if(installed&&a->kind&&!msia_dll_type147(a->kind)&&condition!=MSIC_FALSE147)return 50;if(condition==MSIC_FALSE147)continue;if(equal8(a->name,"RemoveFiles"))file_action=1;if(equal8(a->name,"RemoveShortcuts"))link_action=1;if(equal8(a->name,"RemoveRegistryValues"))registry_actions|=MSIREG_VALUES1412;if(equal8(a->name,"RemoveEnvironmentStrings"))registry_actions|=MSIREG_ENVIRONMENT1412;}
+ unsigned file_action=0,link_action=0,registry_actions=0;for(unsigned i=0;i<p->action_count;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_ERROR147)return 87;if(installed&&a->kind==MSIA_PROPERTY147){status=msia_property_action147(p,i);if(status)return status;}else if(installed&&a->kind&&!msia_dll_type147(a->kind)&&condition!=MSIC_FALSE147)return 50;if(condition==MSIC_FALSE147)continue;if(equal8(a->name,"RemoveFiles"))file_action=1;if(equal8(a->name,"RemoveShortcuts"))link_action=1;if(equal8(a->name,"DeleteServices"))registry_actions|=MSIREG_SERVICE147;if(equal8(a->name,"RemoveRegistryValues"))registry_actions|=MSIREG_VALUES1412;if(equal8(a->name,"RemoveEnvironmentStrings"))registry_actions|=MSIREG_ENVIRONMENT1412;}
  const win_tx_header147*h=(const void*)j->data;unsigned required_effects=msireg_effects1412(j);if(!file_action||(h->links&&!link_action)||(required_effects&~registry_actions))return 50;
  if(installed){status=msica_prepare147(p,actions);if(status)return status;}
  if(!has_pending){if(installed&&!flag_remove147(j)){status=append_flag_remove147(j,"_EngacerRemove147");if(status)return status;}status=msij_write147(j,pending);if(status)return status;}
@@ -106,9 +106,13 @@ static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica14
    status=generated_before_body147(p,j,kept);
    if(!status){msia_custom_result147 result;status=msica_run147(*actions,p,i,&result);}
   }
+  else if(equal8(a->name,"DeleteServices")&&(required_effects&MSIREG_SERVICE147)){
+   status=msireg_undo_effects1412(j,MSIREG_SERVICE147,0);
+   if(!status)registry_done|=MSIREG_SERVICE147;
+  }
   else if(equal8(a->name,"RemoveRegistryValues")||equal8(a->name,"RemoveEnvironmentStrings")){
    unsigned effect=equal8(a->name,"RemoveRegistryValues")?MSIREG_VALUES1412:MSIREG_ENVIRONMENT1412;
-   if(required_effects&MSIREG_ENVIRONMENT1412){
+   if(required_effects&(MSIREG_ENVIRONMENT1412|MSIREG_SERVICE147)){
     if(required_effects&effect)status=msireg_undo_effects1412(j,effect,0);
    }else if(effect==MSIREG_VALUES1412)status=msireg_undo147(j);
    if(!status)registry_done|=effect;
@@ -117,7 +121,7 @@ static unsigned execute_remove147(msia_plan147*p,msij147*j,unsigned*kept,msica14
   sys8(W8_SYS_YIELD,0,0,0,0,0);
  }
  h=(const void*)j->data;if(status)return status;if(!files_done||(h->links&&!links_done)||(required_effects&~registry_done))return 50;
- if(required_effects&MSIREG_ENVIRONMENT1412){status=msireg_undo_effects1412(j,0,1);if(status)return status;}
+ if(required_effects&(MSIREG_ENVIRONMENT1412|MSIREG_SERVICE147)){status=msireg_undo_effects1412(j,0,1);if(status)return status;}
  status=link_parents_remove147(j);if(status)return status;status=tree_remove147(p,j,p->product_root,0,kept);if(status)return status;
  if(stat8(cache,&info)||info.kind!=1)return 2;status=msif_hash147(cache,info.size,source_sha);if(status||memcmp(source_sha,p->source_sha256,32))return status?status:23;
  /* The last action has consumed its database streams. Release the read

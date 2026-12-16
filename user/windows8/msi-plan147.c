@@ -86,7 +86,7 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
   unsigned at=plan->action_count;for(unsigned i=0;i<plan->action_count;++i)require147(plan->actions[i].sequence!=action.sequence&&!equal8(plan->actions[i].name,action.name),"MSI action names or sequence positions are duplicated.");
   while(at&&plan->actions[at-1].sequence>action.sequence){plan->actions[at]=plan->actions[at-1];--at;}plan->actions[at]=action;++plan->action_count;
  }
- if(plan->service_actions&&job8->command!=W8_PREVIEW)
+ if(plan->service_actions&&job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE)
   fail8("MSI service execution is unavailable. No changes were made.");
  free8(sequence.data.data);if(custom.data.data)free8(custom.data.data);
  msi8_table launch=msi8_table_open("LaunchCondition");require147(launch.rows<=32&&(!launch.rows||launch.columns==2),"MSI launch conditions exceed their supported bound.");
@@ -135,7 +135,7 @@ void msia_service_review147(msia_plan147 *p){
  }
  if(install.data.data)free8(install.data.data);
  if(control.data.data)free8(control.data.data);
- print8("Review only. Service execution is unavailable.\n");
+
 }
 
 msia_plan147 *msia_prepare147(const void *source,unsigned bytes){

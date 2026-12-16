@@ -32,7 +32,9 @@ def grow(b):
     return bytes(data)
 
 interrupt="--interrupt" in sys.argv
-source=grow((ROOT/'third_party/7zip/7z2606-x64.msi').read_bytes())
+registration="--registration" in sys.argv
+fixture=ROOT/"build/2612161-combined/registration-control.msi"
+source=fixture.read_bytes() if registration else grow((ROOT/'third_party/7zip/7z2606-x64.msi').read_bytes())
 path='/Users/Owner/Downloads/cache-control.msi'
 manifest=json.loads(ui.manifest_path12().read_text())
 digest=hashlib.sha256(ui.iso_path12().read_bytes()).hexdigest()
@@ -43,6 +45,28 @@ out.mkdir(parents=True)
 desktop.c.OUT=out
 disk=ui.q.sparse_disk(work/'owned.img',2*1024**3)
 report=dict(interrupted=interrupt,scope=__doc__,iso_sha256=digest,build_id=manifest['build_id'],fixture_sha256=hashlib.sha256(source).hexdigest(),bytes=len(source),passed=False)
+if registration:
+    report["scope"]="Synthetic service registration and removal only"
+    service=fixture.with_suffix(".txt").read_text(encoding="ascii")
+    report["service"]=service
+def service_registry():
+    records={}
+    prefix=(A+'/.Engacer/Registry/').encode()
+    vol=StoppedDisk(disk,library())
+    try:
+        paths=[e.path.decode() for e in vol.volume.entries if e.kind==1 and e.path.startswith(prefix)]
+    finally:vol.close()
+    for entry in paths:
+        raw=ui.s.s.document(disk,entry,4096)
+        if raw[:8]!=struct.pack("<Q",0x315652454734314d):continue
+        key=raw[272:1040].split(b"\0")[0].decode()
+        if key.lower()!="system\\currentcontrolset\\services\\"+service.lower():continue
+        kind,n=struct.unpack_from("<II",raw,8)
+        assert len(raw)==1552+n
+        name=raw[1040:1296].split(b"\0")[0].decode().lower()
+        assert name not in records and kind in (1,4)
+        records[name]=struct.unpack("<I",raw[1552:])[0] if kind==4 else raw[1552:].decode("utf-16le").rstrip("\0")
+    return records
 print(work,out,flush=True)
 def boot(name):
     guest=ui.guest(work/name,disk,media='installed',ready='M7_DESKTOP_READY',ram=128)
@@ -88,6 +112,9 @@ try:
         report['journal_sha256']=hashlib.sha256(data).hexdigest()
     assert ui.s.s.document(disk,A+'/.EngacerMSI/source.msi',len(source))==source
     report['cache_matches']=True
+    if registration:
+        report["values"]=service_registry()
+        assert report["values"]==dict(imagepath=r"C:\Program Files\7-Zip\7z.exe",type=16,start=3,errorcontrol=1,displayname="Registration control",description="Demand-start test")
     with boot('remove-msi') as g:
         assert 'M7_DESKTOP_READY build='+manifest['build_id'] in g.log()
         if interrupt:assert journal in files.entries(g) and A+'/product.bin' not in files.entries(g)
@@ -102,6 +129,7 @@ try:
         with boot('cold-check') as g:
             assert 'M7_DESKTOP_READY build='+manifest['build_id'] in g.log()
             assert not any(x==A or x.startswith(A+'/') for x in files.entries(g))
+    if registration:assert not service_registry()
     report['passed']=True
 except Exception:
     report['error']=traceback.format_exc()
