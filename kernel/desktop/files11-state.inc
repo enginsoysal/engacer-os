@@ -67,7 +67,7 @@ static file_window11 file_windows11[DESKTOP_WINDOWS];
 static file_listing11 file_lists11[DESKTOP_WINDOWS+1];
 static file_views11 file_views_state11;
 static associations11 file_associations11;
-static char trash_names11[V6_ENTRIES][64];static uint64_t trash_names_generation11;
+static char (*trash_names11)[64];static uint64_t trash_names_generation11;
 static file_clipboard11 file_clip11;static file_job11 file_job_state11;static file_dialog11 file_dialog_state11;static file_undo11 file_undo_state11;
 static uint8_t file_buffer11[4096],desktop_files_selected11[V6_ENTRIES/8],marquee_desktop_files_saved11[V6_ENTRIES/8];
 static unsigned desktop_page11,desktop_sort11,desktop_descending11,clipboard_kind11;
