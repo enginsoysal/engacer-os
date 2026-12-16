@@ -148,7 +148,24 @@ static int MS f_StartServiceW(HANDLE handle,unsigned count,const WCHAR *const *a
 }
 
 static void (MS *service_handler1411)(unsigned);
+typedef unsigned (MS *extended_handler147)(unsigned,unsigned,void*,void*);
+static extended_handler147 extended_service147;
+static void *service_data147;
 static unsigned service_dispatch_done1411;
+static int dispatcher_name147(const WCHAR *source,WCHAR *out){
+ if(!source||!shell_access148(source,2,0)){last8(87);return 0;}
+ if(*source){
+  if(scm_read_text1411(source,out,128))return 1;
+  last8(87);return 0;
+ }
+ /* An own-process service can pass an empty name. Use the actual registered
+  * name from the kernel grant and reject ordinary interactive processes. */
+ char registered[256];
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)registered,W8_PROCESS_SERVICE_NAME147,0,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ if(utf8_to16(registered,out,128)<0){last8(87);return 0;}
+ return 1;
+}
 static unsigned MS service_control_worker1411(void *unused){
  (void)unused;
  while(!__atomic_load_n(&service_dispatch_done1411,__ATOMIC_ACQUIRE)){
@@ -157,7 +174,9 @@ static unsigned MS service_control_worker1411(void *unused){
   if(control<0)return (unsigned)-control;
   if(control){
    void (MS *handler)(unsigned)=__atomic_load_n(&service_handler1411,__ATOMIC_ACQUIRE);
-   if(handler)handler((unsigned)control);
+   extended_handler147 extended=__atomic_load_n(&extended_service147,__ATOMIC_ACQUIRE);
+   if(extended)extended((unsigned)control,0,0,service_data147);
+   else if(handler)handler((unsigned)control);
   }else sys8(W8_SYS_PARK,(uintptr_t)&service_dispatch_done1411,0,UINT32_MAX,epoch,1);
  }
  return 0;
@@ -170,7 +189,7 @@ static int MS f_StartServiceCtrlDispatcherW(const service_table1411 *table){
  }
  service_table1411 service=table[0];
  WCHAR name[128];
- if(!scm_read_text1411(service.name,name,128)){last8(87);return 0;}
+ if(!dispatcher_name147(service.name,name))return 0;
  int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)name,24,0,0,0);
  if(status<0){last8((unsigned)-status);return 0;}
  HANDLE worker=f_CreateThread(0,0,(uintptr_t)service_control_worker1411,0,0,0);
@@ -205,15 +224,28 @@ static int MS f_QueryServiceStatus(HANDLE handle,w8_service_status1411 *output){
 #define SERVICE_STATUS_HANDLE1411 UINT64_C(0x5356435354415401)
 static HANDLE MS f_RegisterServiceCtrlHandlerW(const WCHAR *name,void (MS *handler)(unsigned)){
  WCHAR copy[128];
- if(!handler||!scm_read_text1411(name,copy,128)){last8(87);return 0;}
+ if(!handler){last8(87);return 0;}
+ if(!dispatcher_name147(name,copy))return 0;
  int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)copy,24,0,0,0);
  if(result<0){last8((unsigned)-result);return 0;}
+ __atomic_store_n(&extended_service147,0,__ATOMIC_RELEASE);
  __atomic_store_n(&service_handler1411,handler,__ATOMIC_RELEASE);
  return SERVICE_STATUS_HANDLE1411;
 }
 
+static HANDLE MS f_RegisterServiceCtrlHandlerExW(const WCHAR *name,extended_handler147 handler,void *context){
+ WCHAR copy[128];
+ if(!handler){last8(87);return 0;}
+ if(!dispatcher_name147(name,copy))return 0;
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)copy,24,0,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ service_data147=context;
+ __atomic_store_n(&service_handler1411,0,__ATOMIC_RELEASE);
+ __atomic_store_n(&extended_service147,handler,__ATOMIC_RELEASE);
+ return SERVICE_STATUS_HANDLE1411;
+}
 static int MS f_SetServiceStatus(HANDLE handle,const w8_service_status1411 *status){
- if(handle!=SERVICE_STATUS_HANDLE1411||!__atomic_load_n(&service_handler1411,__ATOMIC_ACQUIRE)){
+ if(handle!=SERVICE_STATUS_HANDLE1411||(!__atomic_load_n(&service_handler1411,__ATOMIC_ACQUIRE)&&!__atomic_load_n(&extended_service147,__ATOMIC_ACQUIRE))){
   last8(6);return 0;
  }
  int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)status,23,0,0,0);

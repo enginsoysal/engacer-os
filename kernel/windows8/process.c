@@ -2525,6 +2525,12 @@ static int64_t dispatch8(trap_frame*f){
   if(b==17)return d||e?-87:process_wow64_status1411(a,c);
   if(b==18)return c||d||e?-87:process_self_access1411(a,8);
   if(b==19)return d||e?-87:process_memory_counters1411(a,c);
+  if(b==W8_PROCESS_SERVICE_NAME147){
+   const char *service=spaces142[active_space142]->service_name1411;
+   if(c||d||e)return -87;
+   if(!*service)return -1063;
+   return user8(a,(void*)service,length8(service)+1,1)?-998:0;
+  }
   if(b==20)return c||d||e?-87:process_service_connect1411(a);
   if(b==21)return c||d||e?-87:process_service_connection1411(a);
   if(b==22)return d||e?-87:process_service_status1411(a,c);
