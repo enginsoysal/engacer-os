@@ -1,0 +1,62 @@
+{
+  "7z2606-src.tar.xz": {
+    "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-src.tar.xz",
+    "sha256": "a4e374c8f864f51df48c2cfd0e1413ec3b2ea030deae852d6a655402ebb61ac4"
+  },
+  "7z2606-x64.msi": {
+    "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+    "sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f"
+  },
+  "bearssl": {
+    "url": "https://www.bearssl.org/bearssl-0.6.tar.gz",
+    "sha256": "6705bba1714961b41a728dfc5debbe348d2966c117649392f8c8139efc83ff14"
+  },
+  "dompurify-3.4.17.tgz": {
+    "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.4.17.tgz",
+    "sha256": "056cbdae276897208b88c21d1d779adfa09ad7be488a2f510a28e900d3bbffe7"
+  },
+  "inter": {
+    "url": "https://raw.githubusercontent.com/google/fonts/e1d6480102fed30739fead0faee463101f892c8f/ofl/inter/Inter%5Bopsz,wght%5D.ttf",
+    "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+  },
+  "inter-METADATA": {
+    "url": "https://raw.githubusercontent.com/google/fonts/e1d6480102fed30739fead0faee463101f892c8f/ofl/inter/METADATA.pb",
+    "sha256": "79e4721ef4f72251c6080a40dfd9efb6728b4df1fc690f0c70eb4b1b5303a5b0"
+  },
+  "inter-OFL": {
+    "url": "https://raw.githubusercontent.com/google/fonts/e1d6480102fed30739fead0faee463101f892c8f/ofl/inter/OFL.txt",
+    "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+  },
+  "libmspack": {
+    "url": "https://codeload.github.com/kyz/libmspack/tar.gz/55d501976171397ccd5d5a7a1ca7da065b1d9a06",
+    "sha256": "6268bcb52c1a54052766641bd4a64fa953bf1cd78d2535965d67d349dbaa49a0"
+  },
+  "marked-18.1.3.tgz": {
+    "url": "https://registry.npmjs.org/marked/-/marked-18.1.3.tgz",
+    "sha256": "5ca94887c584f7a67b27acd6b08e0a19da651418b627295d82d57fe63a56c82b"
+  },
+  "miniz": {
+    "url": "https://codeload.github.com/richgel999/miniz/tar.gz/77d0dce8627735138c51770d1799a1ef48f2117d",
+    "sha256": "baa14349e7c5efb4a493a03af7d2f29d0ef45d87d488567fe5360edb33f8b7ba"
+  },
+  "mozilla-ca": {
+    "url": "https://curl.se/ca/cacert-2026-11-05.pem",
+    "sha256": "427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285"
+  },
+  "mpl": {
+    "url": "https://www.mozilla.org/media/MPL/2.0/index.815ca599c9df.txt",
+    "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+  },
+  "musl-math": {
+    "url": "https://codeload.github.com/ifduyue/musl/tar.gz/refs/tags/v1.2.5",
+    "sha256": "83ff394502d1c334b040ea9bc66ec48bba453585e25b05f4bde3741d8245d883"
+  },
+  "unicode": {
+    "url": "https://www.unicode.org/Public/17.0.0/ucd/CaseFolding.txt",
+    "sha256": "ff8d8fefbf123574205085d6714c36149eb946d717a0c585c27f0f4ef58c4183"
+  },
+  "unicode-license": {
+    "url": "https://www.unicode.org/license.txt",
+    "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+  }
+}

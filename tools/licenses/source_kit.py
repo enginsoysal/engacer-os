@@ -1,0 +1,122 @@
+"""Recreate corresponding-source companions for the two reviewed desktop builds."""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import tarfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+BUILDS = {
+    'b03': ('1f5e1d1bd03a31f97d87f77d6ea77d022d34cc8c', 'engacer-desktop-m14-stage14'),
+    'b04': ('e2507bb8968fbac320f948931958f12465b5e9bb', 'lumen'),
+}
+EXTRA = ['LICENSE', '.gitattributes', 'tools/toolchain-lock.json', 'tools/requirements.txt',
+         'tools/requirements-desktop.txt', 'third_party/unicode/README.md']
+NOTICES = ['LICENSE', 'third_party/bearssl/LICENSE.txt', 'third_party/mozilla-ca/LICENSE.txt',
+           'third_party/inter/OFL.txt', 'third_party/miniz/LICENSE', 'third_party/7zip/LICENSE.txt',
+           'third_party/libmspack/AUTHORS', 'third_party/libmspack/COPYING.LIB',
+           'third_party/unicode/LICENSE.txt', 'third_party/musl-math/COPYRIGHT']
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def sources(commit, paths):
+    # Use only the historical Git blobs. Never collect a user's untracked files.
+    data = subprocess.check_output(['git', 'cat-file', '--batch'], cwd=ROOT,
+                                   input=''.join(commit + ':' + p + '\n' for p in paths).encode())
+    at = 0
+    for name in paths:
+        end = data.index(b'\n', at)
+        _, kind, size = data[at:end].split()
+        require(kind == b'blob', name)
+        at = end + 1
+        yield name, data[at:at+int(size)]
+        at += int(size) + 1
+
+
+def create(key, manifest_path, out):
+    commit, profile = BUILDS[key]
+    meta = json.loads(manifest_path.read_bytes())
+    original = json.loads((ROOT / 'evidence' / key / 'results.json').read_bytes())
+    require(meta['source_commit'] == original['commit'] == commit, 'Wrong source commit')
+    require(meta['build_id'] == original['build_id'], 'Wrong build identity')
+    for file, record in original['media'].items():
+        require(meta['artifacts'][file] == record, file)
+    pins = meta['source_sha256']
+    require(len(pins) == original['sources_checked'], 'Input count')
+    require(sha(json.dumps(pins, sort_keys=True).encode()) ==
+            json.loads((Path(__file__).with_name('input-sets.json')).read_bytes())[key], 'Unreviewed source set')
+    files = dict(sources(commit, sorted(set(pins) | set(EXTRA))))
+    for name, expected in pins.items():
+        require(sha(files[name]) == expected, name)
+    readme = f"""Engacer OS {key.upper()} source kit
+Source commit {commit}
+Build ID {meta['build_id']}
+
+Use Windows x64, CPython 3.12 x64 and the Clang and LLD executables pinned in
+tools/toolchain-lock.json on PATH. Extract to an empty folder outside another
+repository. Run in PowerShell with a configured Git identity.
+
+git init
+git config core.autocrlf false
+git add .
+git commit -m "Import Engacer sources"
+py -3.12 -m venv .venv
+.\\.venv\\Scripts\\python.exe -m pip install --only-binary=:all: --require-hashes -r tools/requirements-desktop.txt
+.\\.venv\\Scripts\\python.exe tools/build/m14_local.py --profile distros/{profile}.json
+
+For a relink with changed libmspack, replace the decoder sources, retain notices,
+review changes, update the matching files_sha256 entries in its provenance file,
+commit and rebuild. The local Git commit changes. Compare the output media hashes
+to the original only for unchanged inputs. Check the original media digests below.
+
+{json.dumps(original['media'], indent=2)}
+
+Read THIRD-PARTY-NOTICES.txt before redistribution. The included 7-Zip MSI is an
+upstream application. Its original source archive contains DOC/readme.txt,
+DOC/7zip.wxs and licensing details. The OS build embeds the MSI as supplied.
+"""
+    sections = ['Engacer OS. Original contributions are MIT licensed. Each component retains its terms.',
+                'BearSSL is linked. Mozilla CA data is converted to trust anchors. See third_party/mozilla-ca.',
+                'Inter raster masks, miniz, Unicode tables and musl math are used by the desktop or runtime.',
+                'The runtime includes the libmspack LZX decoder under GNU LGPL 2.1. Rebuild steps are in REBUILD.txt.',
+                'The separate 7-Zip application includes BSD terms and the unRAR restriction. Do not treat it as MIT.']
+    for path in NOTICES:
+        sections.extend([path, files[path].decode('utf-8-sig')])
+    for name, body in files.items():
+        if name.startswith('third_party/musl-math/') and name.endswith('.c') and b'Sun Microsystems' in body:
+            sections.extend([name, body[:body.index(b'*/', body.index(b'Sun Microsystems'))+2].decode()])
+    with tarfile.open(fileobj=io.BytesIO(files['third_party/7zip/7z2606-src.tar.xz'])) as archive:
+        for path in ['DOC/License.txt', 'DOC/unRarLicense.txt']:
+            sections.extend([path, archive.extractfile(path).read().decode('utf-8-sig')])
+    files['THIRD-PARTY-NOTICES.txt'] = '\n\n'.join(sections).replace('\r\n', '\n').encode()
+    files['REBUILD.txt'] = readme.encode()
+    out.mkdir(parents=True, exist_ok=True)
+    dest = out / (key + '-source.zip')
+    with zipfile.ZipFile(dest, 'w') as archive:
+        for name, body in sorted(files.items()):
+            archive.writestr(zipfile.ZipInfo(name), body, compress_type=zipfile.ZIP_DEFLATED)
+    with zipfile.ZipFile(dest) as archive:
+        require(set(archive.namelist()) == set(files), 'Unexpected package content')
+        for path, data in files.items():
+            require(archive.read(path) == data, path)
+    (out / (key + '-notices.txt')).write_bytes(files['THIRD-PARTY-NOTICES.txt'])
+    print(dest.name, len(files), sha(dest.read_bytes()))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('build', choices=BUILDS)
+    parser.add_argument('manifest', type=Path)
+    args = parser.parse_args()
+    create(args.build, args.manifest, ROOT / 'build/b05')

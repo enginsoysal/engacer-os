@@ -5,6 +5,10 @@
 
 Follow the [Lumen example](../roadmap/b04.md) to build your own profile, install it and check the result after two disk-only starts. See the [recipe](../../distros/lumen.json) and [installed desktop](../../evidence/b04/06-welcome.png).
 
+## Redistributing a build
+
+Read the [component review](../roadmap/b05.md) and distribute the matching source and notices with the media. The B03 and B04 examples include a separate 7-Zip MSI with additional terms. Regenerate the inventory for a modified build.
+
 ## Local desktop build
 
 Start with the [B03 clean checkout guide](../roadmap/b03.md). Build the stock desktop and check the media before changing the profile. The historical examples below use older versions and tooling.

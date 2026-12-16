@@ -1,0 +1,10 @@
+test_added_package (__main__.Inventory.test_added_package) ... ok
+test_missing_license (__main__.Inventory.test_missing_license) ... ok
+test_modified_bearssl_source (__main__.Inventory.test_modified_bearssl_source) ... ok
+test_spoofed_source_set (__main__.Inventory.test_spoofed_source_set) ... ok
+test_swapped_website_license (__main__.Inventory.test_swapped_website_license) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.938s
+
+OK

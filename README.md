@@ -5,7 +5,7 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
-[Build the Lumen example distribution](docs/roadmap/b04.md) with its own setup, welcome file, appearance and initial app selection. [B04 preview media](https://github.com/enginsoysal/engacer-os/releases/tag/b04-lumen-preview) are separate from regular desktop releases.
+[Build the Lumen example distribution](docs/roadmap/b04.md) with its own setup, welcome file, appearance and initial app selection. [B04 preview media](https://github.com/enginsoysal/engacer-os/releases/tag/b04-lumen-preview) are separate from regular desktop releases. See the [component licenses and corresponding sources](docs/roadmap/b05.md) before redistributing either build.
 
 [Build the desktop locally from a clean checkout](docs/roadmap/b03.md) with one build command after Windows toolchain setup. Local media use the M14LOCAL filename prefix after the OS name.
 

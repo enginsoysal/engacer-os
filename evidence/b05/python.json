@@ -1,0 +1,72 @@
+{
+  "pycdlib": {
+    "version": "1.22.0",
+    "source": "https://pypi.org/pypi/pycdlib/1.22.0/json",
+    "metadata": "LGPL-2.1-only",
+    "scope": "tools/requirements.txt",
+    "pinned_file": "pycdlib-1.22.0-py3-none-any.whl",
+    "sha256": "bfa0b3631345a14b2741fe088398b6b8dc2838442ea607fd07d027dcc67b9e94"
+  },
+  "Pillow": {
+    "version": "12.3.0",
+    "source": "https://pypi.org/pypi/Pillow/12.3.0/json",
+    "metadata": "MIT-CMU",
+    "scope": "tools/requirements-desktop.txt",
+    "pinned_file": "pillow-12.3.0-cp312-cp312-win_amd64.whl",
+    "sha256": "a2b55dd6b2a4c4b7d87ffa56bdb33fdc5fdb9a462173861a7bc097f17d91cb09"
+  },
+  "cffi": {
+    "version": "2.0.0",
+    "source": "https://pypi.org/pypi/cffi/2.0.0/json",
+    "metadata": "MIT",
+    "scope": "tools/requirements-desktop.txt",
+    "pinned_file": "cffi-2.0.0-cp312-cp312-win_amd64.whl",
+    "sha256": "da68248800ad6320861f129cd9c1bf96ca849a2771a59e0344e88681905916f5"
+  },
+  "cryptography": {
+    "version": "50.0.2",
+    "source": "https://pypi.org/pypi/cryptography/50.0.2/json",
+    "metadata": "Apache-2.0 OR BSD-3-Clause",
+    "scope": "tools/requirements-desktop.txt",
+    "pinned_file": "cryptography-50.0.2-cp311-abi3-win_amd64.whl",
+    "sha256": "7afa5a6602a9f29af1f3a2965f831bae7c9d5d597b7cbb716d41ab3b7d89879c"
+  },
+  "pycparser": {
+    "version": "3.0",
+    "source": "https://pypi.org/pypi/pycparser/3.0/json",
+    "metadata": "BSD-3-Clause",
+    "scope": "tools/requirements-desktop.txt",
+    "pinned_file": "pycparser-3.0-py3-none-any.whl",
+    "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+  },
+  "pyfatfs": {
+    "version": "1.1.0",
+    "source": "https://pypi.org/pypi/pyfatfs/1.1.0/json",
+    "metadata": "MIT License  Copyright (c) 2018-2024 pyfatfs contributors  Permission is hereby granted, free of charge, to any person obtaining a",
+    "scope": "tests/m10/requirements.txt"
+  },
+  "fs": {
+    "version": "2.4.16",
+    "source": "https://pypi.org/pypi/fs/2.4.16/json",
+    "metadata": "MIT",
+    "scope": "tests/m10/requirements.txt"
+  },
+  "appdirs": {
+    "version": "1.4.4",
+    "source": "https://pypi.org/pypi/appdirs/1.4.4/json",
+    "metadata": "MIT",
+    "scope": "tests/m10/requirements.txt"
+  },
+  "six": {
+    "version": "1.17.0",
+    "source": "https://pypi.org/pypi/six/1.17.0/json",
+    "metadata": "MIT",
+    "scope": "tests/m10/requirements.txt"
+  },
+  "setuptools": {
+    "version": "84.2.1",
+    "source": "https://pypi.org/pypi/setuptools/84.2.1/json",
+    "metadata": "MIT",
+    "scope": "tests/m10/requirements.txt"
+  }
+}

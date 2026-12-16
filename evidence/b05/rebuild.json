@@ -1,0 +1,154 @@
+{
+  "b03": {
+    "original_commit": "1f5e1d1bd03a31f97d87f77d6ea77d022d34cc8c",
+    "import_commit": "482b655116f9e6658c04b30f561abc66bc86e46b",
+    "build_id": "6025eb4cd5b6273b0ac3fc829ab3bc0d",
+    "inputs": 970,
+    "kit_sha256": "97339380b2f0a251e1f49b1de3bf09a58a12c3e52aa097a32fe81fa67565f7aa",
+    "literal_occurrences": {
+      "EngacerOS-M14LOCAL.iso": {
+        "7z2606-src.tar.xz": 0,
+        "7z2606-x64.msi": 2
+      },
+      "EngacerOS-M14LOCAL-usb.img": {
+        "7z2606-src.tar.xz": 0,
+        "7z2606-x64.msi": 2
+      }
+    },
+    "identical_files": {
+      "EngacerOS-M14LOCAL.iso": {
+        "sha256": "6dca4d93d955c12989df4de22a3b5b4ed2b6fe76d92548edbcf3a0184194d95e",
+        "size": 76699648
+      },
+      "EngacerOS-M14LOCAL-usb.img": {
+        "sha256": "a39b2cab06c6dbeb2086564cd14f592a387327d2ae5427980a999ae04f20dfcf",
+        "size": 84934656
+      },
+      "EngacerOS-M14LOCAL-kernel.elf": {
+        "sha256": "7926c563d0268effcddb15fb2a46b21cf22947c9b39369c248363706b61f16ab",
+        "size": 4563376
+      },
+      "EngacerOS-M14LOCAL-kernel.map": {
+        "sha256": "cd7fce1a5527f17ed6de3970b27d64c9d2c22d2c958b618068cdf0f9ae709c23",
+        "size": 480413
+      },
+      "EngacerOS-M14LOCAL-user.elf": {
+        "sha256": "c82c7f44394c65fbd9295a1b30d32e1684a243932ba7ffc9aa098c9b87de963f",
+        "size": 68064
+      },
+      "EngacerOS-M14LOCAL-installed-kernel.elf": {
+        "sha256": "4d6e5eca36c5c8587429579ee071ae6df8d64f1951c4f71dc53d15f6c2104c1b",
+        "size": 1941936
+      },
+      "EngacerOS-M14LOCAL-installed-kernel.map": {
+        "sha256": "c345c18abad1a7051d6edad2b6d20783d63a3e1bcd6b70319648490fd5aa3a7b",
+        "size": 478214
+      },
+      "EngacerOS-M14LOCAL-editor.elf": {
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+        "size": 8232
+      },
+      "EngacerOS-M14LOCAL-calculator.elf": {
+        "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473",
+        "size": 12976
+      },
+      "EngacerOS-M14LOCAL-calendar.elf": {
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+        "size": 8232
+      },
+      "EngacerOS-M14LOCAL-archives.elf": {
+        "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84",
+        "size": 17068
+      },
+      "EngacerOS-M14LOCAL-browser.elf": {
+        "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0",
+        "size": 12639
+      },
+      "EngacerOS-M14LOCAL-help.elf": {
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+        "size": 8232
+      }
+    }
+  },
+  "b04": {
+    "original_commit": "e2507bb8968fbac320f948931958f12465b5e9bb",
+    "import_commit": "6813bf65784c553aafba5f0ab9b46ab47bb99a6e",
+    "build_id": "de583c37faae57feb03cc477ea56479d",
+    "inputs": 966,
+    "kit_sha256": "6cf7bf3e262e032212a6e4f67a4509888f7010baf391b385b60a8b09edb06f47",
+    "literal_occurrences": {
+      "EngacerOS-M14LOCAL.iso": {
+        "7z2606-src.tar.xz": 0,
+        "7z2606-x64.msi": 2
+      },
+      "EngacerOS-M14LOCAL-usb.img": {
+        "7z2606-src.tar.xz": 0,
+        "7z2606-x64.msi": 2
+      }
+    },
+    "identical_files": {
+      "EngacerOS-M14LOCAL.iso": {
+        "sha256": "f9b626b02ea2e701461a81723047915968d7973cff9803ca1f9d7a942cc78c08",
+        "size": 76634112
+      },
+      "EngacerOS-M14LOCAL-usb.img": {
+        "sha256": "1ecab723bb6c00dececf63b67fa4672caeb130812ffc289344b0f8524aa950d8",
+        "size": 84934656
+      },
+      "EngacerOS-M14LOCAL-kernel.elf": {
+        "sha256": "f06414307dca39b1f3bf5122e354d383ab239d26a6615a7abf1bcdc263945ce1",
+        "size": 4485536
+      },
+      "EngacerOS-M14LOCAL-kernel.map": {
+        "sha256": "afbc3edf3ba72fc2bba310c4437308b39d0bcf091e292bf87cd372b55010658a",
+        "size": 480194
+      },
+      "EngacerOS-M14LOCAL-user.elf": {
+        "sha256": "c82c7f44394c65fbd9295a1b30d32e1684a243932ba7ffc9aa098c9b87de963f",
+        "size": 68064
+      },
+      "EngacerOS-M14LOCAL-installed-kernel.elf": {
+        "sha256": "db99fa1e54197b9fe09b7b8fced29ea0638c8754960065e6381518bb02d01885",
+        "size": 1941936
+      },
+      "EngacerOS-M14LOCAL-installed-kernel.map": {
+        "sha256": "147e0198a206a6ccbb496999eb73c85fcf03d50e5d4ac5dc155df0d49f7bb8bc",
+        "size": 478214
+      },
+      "EngacerOS-M14LOCAL-editor.elf": {
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+        "size": 8232
+      },
+      "EngacerOS-M14LOCAL-calculator.elf": {
+        "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473",
+        "size": 12976
+      },
+      "EngacerOS-M14LOCAL-calendar.elf": {
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+        "size": 8232
+      },
+      "EngacerOS-M14LOCAL-archives.elf": {
+        "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84",
+        "size": 17068
+      },
+      "EngacerOS-M14LOCAL-browser.elf": {
+        "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0",
+        "size": 12639
+      },
+      "EngacerOS-M14LOCAL-help.elf": {
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399",
+        "size": 8232
+      }
+    }
+  },
+  "negative_control": {
+    "build": "b04",
+    "file": "EngacerOS-M14LOCAL.iso",
+    "offset": 32768,
+    "original": 1,
+    "altered": 0,
+    "manifest": "unchanged",
+    "error": "EngacerOS-M14LOCAL.iso",
+    "exception": "ValueError"
+  }
+}
