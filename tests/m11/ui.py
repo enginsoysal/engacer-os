@@ -68,7 +68,7 @@ class Pointer(_BasePointer):
             pending=integer(self.guest,'mouse_head11',installed)!=integer(self.guest,'mouse_tail11',installed)
             halted=self.guest.qmp('human-monitor-command',{'command-line':'info registers -a'}).count('HLT=1')==len(self.guest.qmp('query-cpus-fast'))
             queued=integer(self.guest,'head',installed)!=integer(self.guest,'tail',installed)
-            if not dirty and not pending and not queued and (halted or getattr(self,'background_service',False)):
+            if not dirty and not pending and not queued and (halted or getattr(self,'background_service',False) or getattr(self.guest,'background_service',False)):
                 # Regression tasks deliberately dismiss the optional first-start card
                 # through ordinary keyboard input; setup qualification leaves it visible.
                 if installed and os.environ.get('ENGACER11_DISMISS_GUIDE')=='1':

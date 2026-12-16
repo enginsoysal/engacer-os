@@ -36,7 +36,7 @@ def event_log():
             records.append(dict(stamp=stamp,id=event,kind=kind,source=fields[0],messages=fields[1:-1]))
             data=data[length:]
     return records
-def service_registry():
+def service_registry(locations=None):
     records={}
     prefix=(A+'/.Engacer/Registry/').encode()
     vol=StoppedDisk(disk,library())
@@ -51,12 +51,14 @@ def service_registry():
         kind,n=struct.unpack_from("<II",raw,8)
         assert len(raw)==1552+n
         name=raw[1040:1296].split(b"\0")[0].decode().lower()
+        if locations is not None:locations[name]=entry
         assert name not in records and kind in (1,4)
         records[name]=struct.unpack("<I",raw[1552:])[0] if kind==4 else raw[1552:].decode("utf-16le").rstrip("\0")
     return records
 lifecycle="--lifecycle" in sys.argv
 def probe_http(g,p,label,absent=False):
         mark=len(g.log())
+        g.background_service=not absent
         # A running background service need not halt every virtual CPU.
         from functools import partial
         p.background_service=True
@@ -185,6 +187,26 @@ try:
         assert data==original
         report[name]=hashlib.sha256(data).hexdigest()
     report["events"]=event_log()
+    if "--controls" in sys.argv:
+        assert lifecycle
+        locations={}
+        assert service_registry(locations)["start"]==2
+        generation="/Data/Windows/InstallGenerations/"+A.rsplit("/",1)[1]
+        for label,target,value in [("manual",locations["start"],3),("disabled",locations["start"],4),("stale",generation,None)]:
+            original=ui.s.s.document(disk,target,4096)
+            changed=original[:-4]+struct.pack("<I",value) if value else struct.pack("<Q",struct.unpack("<Q",original)[0]+1)
+            def replace(data):
+                vol=StoppedDisk(disk,library())
+                try:vol.put(target,data)
+                finally:vol.close()
+                assert ui.s.s.document(disk,target,4096)==data
+            replace(changed)
+            try:
+                with boot(label) as g:
+                    assert "W8_AUTO_SERVICE" not in g.log() and "W8_SERVICE_STATUS" not in g.log()
+                    probe_http(g,ui.Pointer(g),label,True)
+                    report[label+"_log"]=g.log()[-1200:]
+            finally:replace(original)
     with boot("cold-remove") as g:
         p=ui.Pointer(g)
         if lifecycle:

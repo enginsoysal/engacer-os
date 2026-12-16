@@ -1,6 +1,6 @@
 # Current status
 
-**Latest desktop release [2612.16.1](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.1).** QEMU verified the original 7-Zip and OpenTelemetry x64 MSIs, local HTTP health, removal and shutdown. CMake action 307 remains unsupported. Physical shutdown awaits retest. [Evidence and limitations](../milestones/2612-16-1.md).
+**Latest desktop release [2612.16.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.2).** QEMU verified automatic service startup at the owner desktop, HTTP health after cold boot, shutdown and removal. [Evidence and limitations](../milestones/2612-16-2.md).
 
 **Latest daily x64 release [2612.06](https://github.com/enginsoysal/engacer-os/releases/tag/2612.06).** Two apps wrote different DWORDs under the same HKCU key and value names and read them after a cold boot in QEMU. The [acceptance report](../../evidence/2612/06/release-acceptance.json) identifies the exact ISO. See the [December plan](../milestones/2612-december.md).
 

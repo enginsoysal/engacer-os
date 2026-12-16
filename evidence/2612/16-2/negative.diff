@@ -1,0 +1,13 @@
+diff --git a/kernel/desktop/session.c b/kernel/desktop/session.c
+index 29444c44..8ad47eb0 100644
+--- a/kernel/desktop/session.c
++++ b/kernel/desktop/session.c
+@@ -1630,7 +1630,7 @@ static void session_first_desktop(void) {
+     char profile_root[256];root_path(profile_root,"");
+     unsigned size=length(profile_root);
+     if(size&&profile_root[size-1]=='/')profile_root[size-1]=0;
+-    w8_session_services162(profile_root);
++    /* Negative control: omit automatic startup. */
+ #endif
+     launch(FILES,0);
+ #ifdef ENGINE_M11

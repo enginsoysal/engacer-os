@@ -1,0 +1,482 @@
+{
+  "scope": "Independent original MSI install check. Exits nonzero on any failure.",
+  "iso_sha256": "81a322eb867618346f36a8535aba4eab82da75a4851840ca34eef778d0b3536e",
+  "build_id": "7d5d3e39e58274931d89e02c73c798df",
+  "fixture_sha256": "47ab5f495f4f0523673282cc1263a1b9d7ed877a941ef78a7220c78d6da1cded",
+  "bytes": 47947776,
+  "passed": false,
+  "client_sha256": "94e0f77f50c5771ec3071a9d2facb071154cd906860b6ec8c9a069fae13a3e78",
+  "before": "Mapped PE image: 7z.exe bytes=598016 source-fnv32=3630620550\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtSetInformationFile\n\r\n7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06\r\n\r\nMapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll\nUnavailable provider export: ntdll.dll!NtSetInformationFile\n\r\nLibs:\r\n 0 : 26.06 : C:\\Program Files\\7-Zip\\7z.dll\r\n\r\nFormats:\r\n 0 C...F..........c.a.m+.. w...0  7z       7z            7 z BC AF ' 1C\r\n 0  ......................  APFS     apfs img      offset=32 N X S B 00\r\n 0  ......................  APM      apm           E R\r\n 0  ......................  Ar       ar a deb udeb lib ! < a r c h > 0A\r\n 0  ......................  Arj      arj           ` EA\r\n 0  K.....O.....X.........  Base64   b64           \r\n 0  ......O...............  COFF     obj           \r\n 0  ......................  Cab      cab           M S C F 00 00 00 00\r\n 0  ......................  Chm      chm chi chq chw I T S F 03 00 00 00 ` 00 00 00\r\n 0  ......................  Compound msi msp msm doc xls ppt aaf D0 CF 11 E0 A1 B1 1A E1\r\n 0  ....M.................  Cpio     cpio          0 7 0 7 0  ||  C7 q  ||  q C7\r\n 0  ......................  CramFS   cramfs        offset=16 C o m p r e s s e d 20 R O M F S\r\n 0  .....G..B.............  Dmg      dmg           k o l y 00 00 00 04 00 00 02 00\r\n 0  .........E............  ELF      elf           \u007f E L F\r\n 0  ......................  Ext      ext ext2 ext3 ext4 img offset=1080 S EF\r\n 0  ......................  FAT      fat img       offset=510 U AA\r\n 0  ......................  FLV      flv           F L V 01\r\n 0  ......................  GPT      gpt mbr       offset=512 E F I 20 P A R T 00 00 01 00\r\n 0  ....M.................  HFS      hfs hfsx      offset=1024 B D  ||  H + 00 04  ||  H X 00 05\r\n 0  ...F..................  Hxs      hxs hxi hxr hxq hxw lit I T O L I T L S 01 00 00 00 ( 00 00 00\r\n 0  ......O...............  IHex     ihex          \r\n 0  ......................  Iso      iso img       offset=32769 C D 0 0 1\r\n 0  ......................  LP       lpimg img     offset=4096 g D l a 4 00 00 00\r\n 0  ......................  Lzh      lzh lha       offset=2 - l h\r\n 0  .......P..............  MBR      mbr           \r\n 0  ....M....E............  MachO    macho         CE FA ED FE  ||  CF FA ED FE  ||  FE ED FA CE  ||  FE ED FA CF\r\n 0  ......................  MsLZ     mslz          S Z D D 88 F0 ' 3 A\r\n 0  ....M....E............  Mub      mub           CA FE BA BE 00 00 00  ||  B9 FA F1 0E\r\n 0  ......................  NTFS     ntfs img      offset=3 N T F S 20 20 20 20 00\r\n 0  ...F.G................  Nsis     nsis          offset=4 EF BE AD DE N u l l s o f t I n s t\r\n 0  .........E............  PE       exe dll sys   M Z\r\n 0  ......................  Ppmd     pmd           8F AF AC 84\r\n 0  ......................  QCOW     qcow qcow2 qcow2c Q F I FB 00 00 00\r\n 0  ...F..................  Rar      rar r00       R a r ! 1A 07 00\r\n 0  ...F..................  Rar5     rar r00       R a r ! 1A 07 01 00\r\n 0  ......................  Rpm      rpm           ED AB EE DB\r\n 0  K.....................  SWF      swf           F W S\r\n 0  ....M.................  SWFc     swf (~.swf)   C W S  ||  Z W S\r\n 0  ......................  Sparse   simg img      : FF & ED 01 00\r\n 0  ......................  Split    001           \r\n 0  ....M.................  SquashFS squashfs      h s q s  ||  s q s h  ||  s h s q  ||  q s h s\r\n 0  .........E............  TE       te            V Z\r\n 0  ...FM.................  UEFIc    scap          BD 86 f ; v 0D 0 @ B7 0E B5 Q 9E / C5 A0  ||  8B A6 < J # w FB H 80 = W 8C C1 FE C4 M  ||  B9 82 91 S B5 AB 91 C B6 9A E3 A9 C F7 / CC\r\n 0  ...FM.................  UEFIf    uefif         offset=16 D9 T 93 z h 04 J D 81 CE 0B F6 17 D8 90 DF  ||  x E5 8C 8C = 8A 1C O 99 5 89 a 85 C3 - D3\r\n 0  ....M.O...............  Udf      udf iso img   offset=32768 00 B E A 0 1 01 00  ||  01 C D 0 0 1\r\n 0  ......................  VDI      vdi           offset=64 \u007f 10 DA BE\r\n 0  .....G................  VHD      vhd           c o n e c t i x 00 00 00\r\n 0  ......................  VHDX     vhdx avhdx    v h d x f i l e\r\n 0  ......................  VMDK     vmdk          K D M V\r\n 0  ......................  Xar      xar pkg xip   x a r ! 00\r\n 0  ......................  Z        z taz (.tar)  1F 9D\r\n 0 CK.....................  bzip2    bz2 bzip2 tbz2 (.tar) tbz (.tar) B Z h\r\n 0 CK.................m+.. .u..1  gzip     gz gzip tgz (.tar) tpz (.tar) apk (.tar) 1F 8B 08\r\n 0  K.....O...............  lzma     lzma          \r\n 0  K.....................  lzma86   lzma86        \r\n 0 C......O...LH......m+.. wu.n1  tar      tar ova       offset=257 u s t a r\r\n 0 C.SN.......LH..c.a.m+.. w...0  wim      wim swm esd ppkg M S W I M 00 00 00\r\n 0 CK.....................  xz       xz txz (.tar) FD 7 z X Z 00\r\n 0 C...FMG........c.a.m+.. wud.0  zip      zip z01 zipx jar xpi odt ods docx xlsx epub ipa apk appx P K 03 04  ||  P K 05 06  ||  P K 06 06  ||  P K 07 08 P K  ||  P K 0 0 P K\r\n 0  K.....................  zstd     zst tzst (.tar) ( B5 / FD\r\n   CK.....O.....XC........  Hash     sha256 sha512 sha384 sha224 sha512-224 sha512-256 sha3-224 sha3-256 sha3-384 sha3-512 sha1 sha2 sha3 sha md5 blake2s blake2b blake2sp xxh64 crc32 crc64 cksum asc \r\n\r\nCodecs:\r\n 0 4ED   303011B BCJ2\r\n 0  EDF  3030103 BCJ\r\n 0  EDF  3030205 PPC\r\n 0  EDF  3030401 IA64\r\n 0  EDF  3030501 ARM\r\n 0  EDF  3030701 ARMT\r\n 0  EDF  3030805 SPARC\r\n 0  EDF        A ARM64\r\n 0  EDF        B RISCV\r\n 0  EDF    20302 Swap2\r\n 0  EDF    20304 Swap4\r\n 0  ED     40202 BZip2\r\n 0  ED         0 Copy\r\n 0  ED     40109 Deflate64\r\n 0  ED     40108 Deflate\r\n 0  EDF        3 Delta\r\n 0  ED        21 LZMA2\r\n 0  ED     30101 LZMA\r\n 0  ED     30401 PPMD\r\n 0   D     40301 Rar1\r\n 0   D     40302 Rar2\r\n 0   D     40303 Rar3\r\n 0   D     40305 Rar5\r\n 0  EDF  6F10701 7zAES\r\n 0  EDF  6F00181 AES256CBC\r\n\r\nHashers:\r\n 0    4        1 CRC32\r\n 0   16      208 MD5\r\n 0   20      201 SHA1\r\n 0   32        A SHA256\r\n 0   32      231 SHA3-256\r\n 0   48      222 SHA384\r\n 0   64      223 SHA512\r\n 0    8      211 XXH64\r\n 0    8        4 CRC64\r\n 0   32      202 BLAKE2sp\r\n",
+  "review": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3350293602\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI service request: otelcol\nImage: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/otelcol.exe\nArguments: --config \"C:\\Program Files\\OpenTelemetry Collector\\config.yaml\"\nMSI service control: otelcol\nMSI original product: OpenTelemetry Collector (0.167.0) - otelcol distribution\nSelected original files: 2 bytes: 180291593\nAuthored registry entries: 1 shortcuts: 0\nMSI execute actions: 26 custom-action metadata: 1\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+  "install": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3350293602\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMapped PE image: otelcol.exe bytes=214454272 source-fnv32=3584256784\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/otelcol.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtCreateWaitCompletionPacket\nVirtualAlloc failed: base=51304349040640 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=51579226947584 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=52403860668416 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=52678738575360 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=52403860668416 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=52678738575360 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=53503372296192 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=53778250203136 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=53503372296192 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=53778250203136 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=54602883923968 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=54877761830912 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=54602883923968 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=54877761830912 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=55702395551744 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=55977273458688 bytes=4194304 flags=8192 protect=4 error=487\nUnavailable provider export: kernel32.dll!GetFileInformationByHandleEx\nUnavailable provider export: ntdll.dll!NtQueryObject\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\n2026-12-16 15:03:10.993054 +0000 UTC m=+21.871095001 write error: winapi error #32\nMSI verification thread cycles: 111550428269\n",
+  "trace": "M8_CPL3_CREATED command=0x0000000000000002 pid=0x0000000000000009\nM142_CHILD_CREATED command=0x0000000000000003 pid=0x000000000000000a\nW8_SERVICE_STATUS pid=0x000000000000000a state=0x0000000000000002 error=0x0000000000000000\nW8_SERVICE_STATUS pid=0x000000000000000a state=0x0000000000000004 error=0x0000000000000000\nM142_ROOT_EXIT pid=0x0000000000000009 code=0x0000000000000000\nM8_JOB_DONE code=0x0000000000000000",
+  "worker": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=3350293602\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMapped PE image: otelcol.exe bytes=214454272 source-fnv32=3584256784\nPE source path: /Applications/Windows/{F80619D6-BF85-4A25-A7F3-E5EC229125DB}/otelcol.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtCreateWaitCompletionPacket\nVirtualAlloc failed: base=51304349040640 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=51579226947584 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=52403860668416 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=52678738575360 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=52403860668416 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=52678738575360 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=53503372296192 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=53778250203136 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=53503372296192 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=53778250203136 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=54602883923968 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=54877761830912 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=54602883923968 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=54877761830912 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=55702395551744 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=55977273458688 bytes=4194304 flags=8192 protect=4 error=487\nUnavailable provider export: kernel32.dll!GetFileInformationByHandleEx\nUnavailable provider export: ntdll.dll!NtQueryObject\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\nUnavailable provider export: ntdll.dll!NtQuerySystemInformationEx\nUnavailable provider export: ntdll.dll!NtQuerySystemInformation\n2026-12-16 15:03:10.993054 +0000 UTC m=+21.871095001 write error: winapi error #32\nMSI verification thread cycles: 111550428269\n",
+  "http": "Mapped PE image: health.exe bytes=24576 source-fnv32=397080935\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/health.exe\nRunning the Windows executable in a protected process.\n\nHTTP/1.1 200 OK\r\nContent-Type: application/json\r\nDate: Wed, 16 Dec 2026 15:04:08 GMT\r\nContent-Length: 91\r\nConnection: close\r\n\r\n{\"status\":\"Server available\",\"upSince\":\"2026-12-16T15:03:11.476591Z\",\"uptime\":\"57.181552s\"}",
+  "power_exit": 0,
+  "power_trace": "W8_SERVICE_STATUS pid=0x000000000000000a state=0x0000000000000003 error=0x0000000000000000\nW8_SERVICE_STATUS pid=0x000000000000000a state=0x0000000000000001 error=0x0000000000000000\nW8_SERVICE_STATUS pid=0x000000000000000a state=0x0000000000000001 error=0x0000000000000000\nM8_PROGRESS percent=0x0000000000000000 \nM142_CHILD_EXIT pid=0x000000000000000a code=0x0000000000000000\nM11_USER_SHUTDOWN_CONFIRMED\n",
+  "values": {
+    "imagepath": "C:\\Program Files\\OpenTelemetry Collector\\otelcol.exe",
+    "type": 16,
+    "start": 2,
+    "errorcontrol": 1,
+    "arguments": "--config \"C:\\Program Files\\OpenTelemetry Collector\\config.yaml\"",
+    "displayname": "OpenTelemetry Collector",
+    "description": "Collects, processes, and exports telemetry from various configurable sources."
+  },
+  "config.yaml": "561ce3c68f247eb65ef8f1e79b7fd017e3580bbf4c771aa57da052b0d85b9dc2",
+  "otelcol.exe": "baa96b250f835dccca8a156298efc1d74f715ba385ecaffeb02491def196f552",
+  "events": [
+    {
+      "stamp": 134419069824456370,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:02.066Z\tinfo\totelconftelemetry/tracer.go:47\tInternal trace telemetry disabled\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069832576660,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:03.224Z\tinfo\tbuilders/builders.go:28\tDeprecated component. Will be removed in future releases.\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"metrics\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069836414810,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:03.619Z\tinfo\tbuilders/builders.go:28\tDeprecated component. Will be removed in future releases.\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"traces\", \"otelcol.signal\": \"traces\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069839429350,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:03.927Z\tinfo\tbuilders/builders.go:28\tDeprecated component. Will be removed in future releases.\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"logs\", \"otelcol.signal\": \"logs\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069843037220,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:04.273Z\tinfo\tservice@v0.167.0/service.go:234\tStarting otelcol...\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"Version\": \"0.167.0\", \"NumCPU\": 1, \"FIPS140\": false}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069845744630,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:04.568Z\tinfo\textensions/extensions.go:43\tStarting extensions...\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069848437110,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:04.834Z\tinfo\textensions/extensions.go:47\tExtension is starting...\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"pprof\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069851125400,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:05.083Z\tinfo\tpprofextension@v0.167.0/pprofextension.go:61\tStarting net/http/pprof server\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"pprof\", \"otelcol.component.kind\": \"extension\", \"config\": {\"TCPAddr\":{\"DialerConfig\":{\"Timeout\":0},\"Endpoint\":\"0.0.0.0:1777\"},\"BlockProfileFraction\":0,\"MutexProfileFraction\":0,\"SaveToFile\":\"\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069854382890,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:05.426Z\tinfo\textensions/extensions.go:65\tExtension started.\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"pprof\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069857253160,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:05.719Z\tinfo\textensions/extensions.go:47\tExtension is starting...\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069860330020,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:05.998Z\tinfo\thealthcheckextension@v0.167.0/healthcheckextension.go:32\tStarting health_check extension\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\", \"config\": {\"Config\":{\"ServerConfig\":{\"NetAddr\":{\"DialerConfig\":{\"Timeout\":0},\"Endpoint\":\"localhost:13133\",\"Transport\":\"tcp\"},\"TLS\":{},\"CORS\":{},\"Auth\":{},\"ListenerMiddleware\":{},\"MaxRequestBodySize\":0,\"IncludeMetadata\":false,\"ResponseHeaders\":null,\"CompressionAlgorithms\":null,\"ReadTimeout\":0,\"ReadHeaderTimeout\":60000000000,\"WriteTimeout\":30000000000,\"Middlewares\":null,\"Keepalive\":{}},\"Path\":\"/\",\"ResponseBody\":null,\"CheckCollectorPipeline\":{\"Enabled\":false,\"Interval\":\"5m\",\"ExporterFailureThreshold\":5},\"UseV2\":false,\"GRPCConfig\":null,\"HTTPConfig\":null,\"ComponentHealthConfig\":null}}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069866450110,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:06.638Z\tinfo\textensions/extensions.go:65\tExtension started.\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069869759430,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:06.969Z\tinfo\textensions/extensions.go:47\tExtension is starting...\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069873820800,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:07.371Z\twarn\tzpagesextension@v0.167.0/zpagesextension.go:74\tzPages span processor registration is not available\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069877217320,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:07.713Z\tinfo\tzpagesextension@v0.167.0/zpagesextension.go:92\tRegistered Host's zPages\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069880415750,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:08.025Z\tinfo\tzpagesextension@v0.167.0/zpagesextension.go:104\tStarting zPages extension\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\", \"config\": {\"ServerConfig\":{\"NetAddr\":{\"DialerConfig\":{\"Timeout\":0},\"Endpoint\":\"0.0.0.0:55679\",\"Transport\":\"tcp\"},\"TLS\":{},\"CORS\":{},\"Auth\":{},\"ListenerMiddleware\":{},\"MaxRequestBodySize\":0,\"IncludeMetadata\":false,\"ResponseHeaders\":null,\"CompressionAlgorithms\":null,\"ReadTimeout\":0,\"ReadHeaderTimeout\":60000000000,\"WriteTimeout\":30000000000,\"Middlewares\":null,\"Keepalive\":{}},\"Expvar\":{\"Enabled\":false},\"SupportBundle\":{}}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069884644350,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:08.455Z\tinfo\textensions/extensions.go:65\tExtension started.\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069887637780,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:08.752Z\twarn\tbatchprocessor@v0.167.0/batch_processor.go:172\tThe batch processor is deprecated. Use exporter-level batching or the queue_batch processor. See https://opentelemetry.io/blog/2026/collector-batching-migration/\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"logs\", \"otelcol.signal\": \"logs\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069890940270,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:09.086Z\twarn\tbatchprocessor@v0.167.0/batch_processor.go:172\tThe batch processor is deprecated. Use exporter-level batching or the queue_batch processor. See https://opentelemetry.io/blog/2026/collector-batching-migration/\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"metrics\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069894918740,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:09.484Z\twarn\tbatchprocessor@v0.167.0/batch_processor.go:172\tThe batch processor is deprecated. Use exporter-level batching or the queue_batch processor. See https://opentelemetry.io/blog/2026/collector-batching-migration/\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"batch\", \"otelcol.component.kind\": \"processor\", \"otelcol.pipeline.id\": \"traces\", \"otelcol.signal\": \"traces\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069899513490,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:09.937Z\tinfo\tprometheusreceiver@v0.167.0/metrics_receiver.go:162\tStarting discovery manager\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069902938890,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:10.265Z\tinfo\ttargetallocator/manager.go:232\tScrape job added\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\", \"jobName\": \"otel-collector\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069906676280,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:10.662Z\tinfo\tprometheusreceiver@v0.167.0/metrics_receiver.go:209\tStarting scrape manager\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069911518020,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:11.136Z\tinfo\totlpreceiver@v1.73.0/otlp.go:205\tStarting HTTP server\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"otlp\", \"otelcol.component.kind\": \"receiver\", \"endpoint\": \"127.0.0.1:4318\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069914822590,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:11.476Z\tinfo\thealthcheck/handler.go:131\tHealth Check state change\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\", \"status\": \"ready\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419069917953440,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:11.789Z\tinfo\tservice@v0.167.0/service.go:258\tEverything is ready. Begin running and processing data.\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070054759390,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:25.463Z\twarn\tinternal/transaction.go:130\tFailed to scrape Prometheus endpoint\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\", \"error\": \"Get \\\"http://0.0.0.0:8888/metrics\\\": dial tcp 0.0.0.0:8888: setsockopt: winapi error #10042\", \"scrape_timestamp\": 1797433399116, \"target_labels\": \"{__name__=\\\"up\\\", instance=\\\"0.0.0.0:8888\\\", job=\\\"otel-collector\\\"}\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070062605230,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:26.251Z\tinfo\tMetrics\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\", \"resource metrics\": 1, \"metrics\": 5, \"data points\": 5}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070066486450,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:26.637Z\tinfo\tResourceMetrics #0\nResource SchemaURL: \nResource attributes:\n     -> service.name: Str(otel-collector)\n     -> service.instance.id: Str(0.0.0.0:8888)\n     -> server.port: Str(8888)\n     -> url.scheme: Str(http)\nScopeMetrics #0\nScopeMetrics SchemaURL: \nInstrumentationScope github.com/open-telemetry/opentelemetry-collector-contrib/receiver/prometheusreceiver 0.167.0\nMetric #0\nDescriptor:\n     -> Name: scrape_series_added\n     -> Description: The approximate number of new series in this scrape\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:19.116 +0000 UTC\nValue: 0.000000\nMetric #1\nDescriptor:\n     -> Name: up\n     -> Description: The scraping was successful\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:19.116 +0000 UTC\nValue: 0.000000\nMetric #2\nDescriptor:\n     -> Name: scrape_duration_seconds\n     -> Description: Duration of the scrape\n     -> Unit: s\n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:19.116 +0000 UTC\nValue: 6.346970\nMetric #3\nDescriptor:\n     -> Name: scrape_samples_scraped\n     -> Description: The number of samples the target exposed\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:19.116 +0000 UTC\nValue: 0.000000\nMetric #4\nDescriptor:\n     -> Name: scrape_samples_post_metric_relabeling\n     -> Description: The number of samples remaining after metric relabeling was applied\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:19.116 +0000 UTC\nValue: 0.000000\n\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070091962830,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:29.173Z\twarn\tinternal/transaction.go:130\tFailed to scrape Prometheus endpoint\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\", \"error\": \"Get \\\"http://0.0.0.0:8888/metrics\\\": dial tcp 0.0.0.0:8888: setsockopt: winapi error #10042\", \"scrape_timestamp\": 1797433409173, \"target_labels\": \"{__name__=\\\"up\\\", instance=\\\"0.0.0.0:8888\\\", job=\\\"otel-collector\\\"}\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070096334600,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:29.624Z\tinfo\tMetrics\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\", \"resource metrics\": 1, \"metrics\": 5, \"data points\": 5}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070101092340,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:30.103Z\tinfo\tResourceMetrics #0\nResource SchemaURL: \nResource attributes:\n     -> service.name: Str(otel-collector)\n     -> service.instance.id: Str(0.0.0.0:8888)\n     -> server.port: Str(8888)\n     -> url.scheme: Str(http)\nScopeMetrics #0\nScopeMetrics SchemaURL: \nInstrumentationScope github.com/open-telemetry/opentelemetry-collector-contrib/receiver/prometheusreceiver 0.167.0\nMetric #0\nDescriptor:\n     -> Name: up\n     -> Description: The scraping was successful\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:29.173 +0000 UTC\nValue: 0.000000\nMetric #1\nDescriptor:\n     -> Name: scrape_duration_seconds\n     -> Description: Duration of the scrape\n     -> Unit: s\n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:29.173 +0000 UTC\nValue: 0.000000\nMetric #2\nDescriptor:\n     -> Name: scrape_samples_scraped\n     -> Description: The number of samples the target exposed\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:29.173 +0000 UTC\nValue: 0.000000\nMetric #3\nDescriptor:\n     -> Name: scrape_samples_post_metric_relabeling\n     -> Description: The number of samples remaining after metric relabeling was applied\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:29.173 +0000 UTC\nValue: 0.000000\nMetric #4\nDescriptor:\n     -> Name: scrape_series_added\n     -> Description: The approximate number of new series in this scrape\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:29.173 +0000 UTC\nValue: 0.000000\n\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070192897720,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:39.267Z\twarn\tinternal/transaction.go:130\tFailed to scrape Prometheus endpoint\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\", \"error\": \"Get \\\"http://0.0.0.0:8888/metrics\\\": dial tcp 0.0.0.0:8888: setsockopt: winapi error #10042\", \"scrape_timestamp\": 1797433419267, \"target_labels\": \"{__name__=\\\"up\\\", instance=\\\"0.0.0.0:8888\\\", job=\\\"otel-collector\\\"}\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070198309530,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:39.822Z\tinfo\tMetrics\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\", \"resource metrics\": 1, \"metrics\": 5, \"data points\": 5}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070202201720,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:40.212Z\tinfo\tResourceMetrics #0\nResource SchemaURL: \nResource attributes:\n     -> service.name: Str(otel-collector)\n     -> service.instance.id: Str(0.0.0.0:8888)\n     -> server.port: Str(8888)\n     -> url.scheme: Str(http)\nScopeMetrics #0\nScopeMetrics SchemaURL: \nInstrumentationScope github.com/open-telemetry/opentelemetry-collector-contrib/receiver/prometheusreceiver 0.167.0\nMetric #0\nDescriptor:\n     -> Name: up\n     -> Description: The scraping was successful\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:39.267 +0000 UTC\nValue: 0.000000\nMetric #1\nDescriptor:\n     -> Name: scrape_duration_seconds\n     -> Description: Duration of the scrape\n     -> Unit: s\n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:39.267 +0000 UTC\nValue: 0.000000\nMetric #2\nDescriptor:\n     -> Name: scrape_samples_scraped\n     -> Description: The number of samples the target exposed\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:39.267 +0000 UTC\nValue: 0.000000\nMetric #3\nDescriptor:\n     -> Name: scrape_samples_post_metric_relabeling\n     -> Description: The number of samples remaining after metric relabeling was applied\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:39.267 +0000 UTC\nValue: 0.000000\nMetric #4\nDescriptor:\n     -> Name: scrape_series_added\n     -> Description: The approximate number of new series in this scrape\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:39.267 +0000 UTC\nValue: 0.000000\n\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070291857200,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:49.163Z\twarn\tinternal/transaction.go:130\tFailed to scrape Prometheus endpoint\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\", \"error\": \"Get \\\"http://0.0.0.0:8888/metrics\\\": dial tcp 0.0.0.0:8888: setsockopt: winapi error #10042\", \"scrape_timestamp\": 1797433429163, \"target_labels\": \"{__name__=\\\"up\\\", instance=\\\"0.0.0.0:8888\\\", job=\\\"otel-collector\\\"}\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070295899160,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:49.583Z\tinfo\tMetrics\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\", \"resource metrics\": 1, \"metrics\": 5, \"data points\": 5}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070299911620,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:03:49.985Z\tinfo\tResourceMetrics #0\nResource SchemaURL: \nResource attributes:\n     -> service.name: Str(otel-collector)\n     -> service.instance.id: Str(0.0.0.0:8888)\n     -> server.port: Str(8888)\n     -> url.scheme: Str(http)\nScopeMetrics #0\nScopeMetrics SchemaURL: \nInstrumentationScope github.com/open-telemetry/opentelemetry-collector-contrib/receiver/prometheusreceiver 0.167.0\nMetric #0\nDescriptor:\n     -> Name: up\n     -> Description: The scraping was successful\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:49.163 +0000 UTC\nValue: 0.000000\nMetric #1\nDescriptor:\n     -> Name: scrape_duration_seconds\n     -> Description: Duration of the scrape\n     -> Unit: s\n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:49.163 +0000 UTC\nValue: 0.000000\nMetric #2\nDescriptor:\n     -> Name: scrape_samples_scraped\n     -> Description: The number of samples the target exposed\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:49.163 +0000 UTC\nValue: 0.000000\nMetric #3\nDescriptor:\n     -> Name: scrape_samples_post_metric_relabeling\n     -> Description: The number of samples remaining after metric relabeling was applied\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:49.163 +0000 UTC\nValue: 0.000000\nMetric #4\nDescriptor:\n     -> Name: scrape_series_added\n     -> Description: The approximate number of new series in this scrape\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:03:49.163 +0000 UTC\nValue: 0.000000\n\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070441259940,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:04.110Z\twarn\tinternal/transaction.go:130\tFailed to scrape Prometheus endpoint\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\", \"error\": \"Get \\\"http://0.0.0.0:8888/metrics\\\": dial tcp 0.0.0.0:8888: setsockopt: winapi error #10042\", \"scrape_timestamp\": 1797433444110, \"target_labels\": \"{__name__=\\\"up\\\", instance=\\\"0.0.0.0:8888\\\", job=\\\"otel-collector\\\"}\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070448661200,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:04.857Z\tinfo\tMetrics\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\", \"resource metrics\": 1, \"metrics\": 5, \"data points\": 5}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070452018880,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:05.194Z\tinfo\tResourceMetrics #0\nResource SchemaURL: \nResource attributes:\n     -> service.name: Str(otel-collector)\n     -> service.instance.id: Str(0.0.0.0:8888)\n     -> server.port: Str(8888)\n     -> url.scheme: Str(http)\nScopeMetrics #0\nScopeMetrics SchemaURL: \nInstrumentationScope github.com/open-telemetry/opentelemetry-collector-contrib/receiver/prometheusreceiver 0.167.0\nMetric #0\nDescriptor:\n     -> Name: up\n     -> Description: The scraping was successful\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:04.11 +0000 UTC\nValue: 0.000000\nMetric #1\nDescriptor:\n     -> Name: scrape_duration_seconds\n     -> Description: Duration of the scrape\n     -> Unit: s\n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:04.11 +0000 UTC\nValue: 0.000000\nMetric #2\nDescriptor:\n     -> Name: scrape_samples_scraped\n     -> Description: The number of samples the target exposed\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:04.11 +0000 UTC\nValue: 0.000000\nMetric #3\nDescriptor:\n     -> Name: scrape_samples_post_metric_relabeling\n     -> Description: The number of samples remaining after metric relabeling was applied\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:04.11 +0000 UTC\nValue: 0.000000\nMetric #4\nDescriptor:\n     -> Name: scrape_series_added\n     -> Description: The approximate number of new series in this scrape\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:04.11 +0000 UTC\nValue: 0.000000\n\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070491657870,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:09.145Z\twarn\tinternal/transaction.go:130\tFailed to scrape Prometheus endpoint\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"prometheus\", \"otelcol.component.kind\": \"receiver\", \"otelcol.signal\": \"metrics\", \"error\": \"Get \\\"http://0.0.0.0:8888/metrics\\\": dial tcp 0.0.0.0:8888: setsockopt: winapi error #10042\", \"scrape_timestamp\": 1797433449145, \"target_labels\": \"{__name__=\\\"up\\\", instance=\\\"0.0.0.0:8888\\\", job=\\\"otel-collector\\\"}\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070546983220,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:14.692Z\tinfo\tMetrics\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\", \"resource metrics\": 1, \"metrics\": 5, \"data points\": 5}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070549054550,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:14.894Z\tinfo\tResourceMetrics #0\nResource SchemaURL: \nResource attributes:\n     -> service.name: Str(otel-collector)\n     -> service.instance.id: Str(0.0.0.0:8888)\n     -> server.port: Str(8888)\n     -> url.scheme: Str(http)\nScopeMetrics #0\nScopeMetrics SchemaURL: \nInstrumentationScope github.com/open-telemetry/opentelemetry-collector-contrib/receiver/prometheusreceiver 0.167.0\nMetric #0\nDescriptor:\n     -> Name: up\n     -> Description: The scraping was successful\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:09.145 +0000 UTC\nValue: 0.000000\nMetric #1\nDescriptor:\n     -> Name: scrape_duration_seconds\n     -> Description: Duration of the scrape\n     -> Unit: s\n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:09.145 +0000 UTC\nValue: 0.000000\nMetric #2\nDescriptor:\n     -> Name: scrape_samples_scraped\n     -> Description: The number of samples the target exposed\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:09.145 +0000 UTC\nValue: 0.000000\nMetric #3\nDescriptor:\n     -> Name: scrape_samples_post_metric_relabeling\n     -> Description: The number of samples remaining after metric relabeling was applied\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:09.145 +0000 UTC\nValue: 0.000000\nMetric #4\nDescriptor:\n     -> Name: scrape_series_added\n     -> Description: The approximate number of new series in this scrape\n     -> Unit: \n     -> DataType: Gauge\n     -> Metadata:\n          -> prometheus.type: Str(gauge)\nNumberDataPoints #0\nStartTimestamp: 1970-01-01 00:00:00 +0000 UTC\nTimestamp: 2026-12-16 15:04:09.145 +0000 UTC\nValue: 0.000000\n\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"debug\", \"otelcol.component.kind\": \"exporter\", \"otelcol.signal\": \"metrics\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070555019110,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:15.497Z\tinfo\totelcol@v0.167.0/collector.go:498\tReceived shutdown request\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070557012260,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:15.691Z\tinfo\tservice@v0.167.0/service.go:313\tStarting shutdown...\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070559445470,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:15.936Z\tinfo\thealthcheck/handler.go:131\tHealth Check state change\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"health_check\", \"otelcol.component.kind\": \"extension\", \"status\": \"unavailable\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070562829010,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:16.276Z\tinfo\textensions/extensions.go:72\tStopping extensions...\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070564996540,
+      "id": 2,
+      "kind": 2,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:16.491Z\twarn\tzpagesextension@v0.167.0/zpagesextension.go:135\tzPages span processor registration is not available\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}, \"otelcol.component.id\": \"zpages\", \"otelcol.component.kind\": \"extension\"}\r\n"
+      ]
+    },
+    {
+      "stamp": 134419070567846270,
+      "id": 1,
+      "kind": 4,
+      "source": "otelcol",
+      "messages": [
+        "2026-12-16T15:04:16.771Z\tinfo\tservice@v0.167.0/service.go:327\tShutdown complete.\t{\"resource\": {\"service.instance.id\": \"aefd6eb4-cc7d-49bb-aee0-ab24e4a5c188\", \"service.name\": \"otelcol\", \"service.version\": \"0.167.0\"}}\r\n"
+      ]
+    }
+  ],
+  "startup": "RTUP_PHASE value=0x0000000000000001\nM6_STORAGE_BEGIN\nUEFI_BOOT_STEP 10 - Connecting keyboard, mouse and USB\nM13_STARTUP_PHASE value=0x0000000000000002\nM4_XHCI_BAR=0x000000c000000000\nM4_XHCI_MSI=0x0000000000000000 msix=0x0000000000000090\nM4_XHCI_MSIX_TABLE=0x0000000000003000\nM1413_USB_HID_REPORT usage_page=0x0000000000000001 usage=0x0000000000000006 input=0x0000000000000008 output=0x0000000000000001\nM4_USB_KEYBOARD_ONLINE\nM1413_USB_HID_REPORT usage_page=0x0000000000000001 usage=0x0000000000000002 input=0x0000000000000004 output=0x0000000000000000\nM10_USB_WHEEL_DESCRIPTOR_VERIFIED\nM4_USB_MOUSE_ONLINE\nM6_PS2_MOUSE_ONLINE\nUEFI_BOOT_STEP 11 - Opening your installed system\nM13_STARTUP_PHASE value=0x0000000000000003\nM6_INSTALLED_VOLUME\nM73_SCALE_APPLIED choice=0x0000000000000002 actual=0x0000000000000002\nM11_POWER_S5_PROVIDER_READY\nM125_LOCATION native /Users/Owner\nM7_WINDOW_OPEN app=0x0000000000000001\nM7_DESKTOP_STATS current=0x0000000000418000 peak=0x0000000000418000 allocation_failures=0x0000000000000005 paints=0x0000000000000001 pixels=0x00000000000fa000 visible_framebuffer=0x00000000003e8000 framebuffer_range=0x00000000003e8000\nM7_DESKTOP_READY build=7d5d3e39e58274931d89e02c73c798df\n",
+  "error": "Traceback (most recent call last):\n  File \"<checkout>\\tests\\m14\\msi2612161_otel_qemu.py\", line 192, in <module>\n    assert g.log().count(\"W8_AUTO_SERVICE pid=\")==1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+}

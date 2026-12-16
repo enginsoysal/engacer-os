@@ -5,7 +5,7 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
-**Latest desktop release [2612.16.1](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.1).** QEMU verified the original 7-Zip and OpenTelemetry x64 MSIs, local HTTP health, removal and shutdown. CMake action 307 remains unsupported. Physical shutdown awaits retest. [Evidence and limitations](docs/milestones/2612-16-1.md).
+**Latest desktop release [2612.16.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.2).** QEMU verified automatic service startup at the owner desktop, HTTP health after cold boot, shutdown and removal. [Evidence and limitations](docs/milestones/2612-16-2.md).
 
 **Latest daily x64 release [2612.06](https://github.com/enginsoysal/engacer-os/releases/tag/2612.06).** QEMU verified private HKCU DWORDs for two native x64 app identities after a cold boot. See the [milestone](docs/milestones/2612-06.md) and [December plan](docs/milestones/2612-december.md).
 
