@@ -62,8 +62,21 @@ def boot(name):
     return guest
 try:
     install_system(work,disk,out)
+    from generation1410_probe_build import build
+    from helper261204_baseline_qemu import A as other
+    client=build(out,source=ROOT/"tests/m14/http2612161.c",kernel_exports=["LoadLibraryExW","GetProcAddress"]).read_bytes()
+    report["client_sha256"]=hashlib.sha256(client).hexdigest()
+    with boot("companion") as g:
+        p=ui.Pointer(g)
+        front(g,p)
+        p.desktop(12001,True)
+        task(g,p,12003,timeout=600)
+        report["before"]=task(g,p,12005)
+        assert "7-Zip" in report["before"]
     v=StoppedDisk(disk,library())
-    try:v.put(path,source)
+    try:
+        v.put(path,source)
+        v.put(other+"/health.exe",client)
     finally:v.close()
     with boot('install-msi') as g:
         assert 'M7_DESKTOP_READY build='+manifest['build_id'] in g.log()
@@ -92,6 +105,33 @@ try:
         assert "M142_CHILD_EXIT" not in report["trace"]
         assert "panic:" not in report["install"]
         assert A+"/product.bin" in files.entries(g)
+        # A running background service need not halt every virtual CPU.
+        from functools import partial
+        p.background_service=True
+        p.desktop=partial(p.desktop,settle=False)
+        front(g,p)
+        p.desktop(12208,True)
+        entries=files.entries(g)
+        pair=sorted((other,A),key=lambda path:entries[path]["index"])
+        p.desktop(12200+pair.index(other),True)
+        p.desktop(12301,True)
+        import time
+        until=time.monotonic()+60
+        row=55000+entries[other+"/health.exe"]["index"]
+        while time.monotonic()<until:
+            buttons=[ctrl[5] for ctrl in files.controls(g)]
+            if row in buttons:
+                p.desktop(row,True)
+                break
+            if 54023 in buttons:p.desktop(54023,True)
+            time.sleep(.15)
+        else:
+            desktop.c.shot(g,"missing-client")
+            raise AssertionError((buttons,row,files.app(g)))
+        time.sleep(.3)
+        report["http"]=task(g,p,54011,timeout=180)
+        assert "HTTP/1.1 200" in report["http"] and "Server available" in report["http"]
+        desktop.c.shot(g,"health")
     assert ui.s.s.document(disk,A+'/.EngacerMSI/source.msi',len(source))==source
     report["values"]=service_registry()
     assert report["values"]["start"]==2
@@ -100,6 +140,26 @@ try:
         data=ui.s.s.document(disk,A+"/"+name,len(original))
         assert data==original
         report[name]=hashlib.sha256(data).hexdigest()
+    report["events"]=event_log()
+    with boot("cold-remove") as g:
+        p=ui.Pointer(g)
+        front(g,p)
+        p.desktop(12208,True)
+        entries=files.entries(g)
+        pair=sorted((other,A),key=lambda path:entries[path]["index"])
+        p.desktop(12200+pair.index(A),True)
+        p.desktop(12002,True)
+        report["remove"]=task(g,p,12003,timeout=600)
+        assert not any(x==A or x.startswith(A+"/") for x in files.entries(g))
+    assert not service_registry()
+    with boot("control") as g:
+        p=ui.Pointer(g)
+        front(g,p)
+        p.desktop(12208,True)
+        p.desktop(12200,True)
+        report["after"]=task(g,p,12005)
+        assert "7-Zip" in report["after"]
+        assert not any(x==A or x.startswith(A+"/") for x in files.entries(g))
     report["passed"]=True
 except Exception:
     report['error']=traceback.format_exc()
