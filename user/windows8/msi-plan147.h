@@ -15,6 +15,7 @@ typedef struct {
  msip_session147 properties;
  msia_action147 *actions;msia_launch147 *launches;
  int *removal_source_handle;
+ unsigned service_actions;
  unsigned action_count,launch_count,custom_count,source_bytes,condition_unsupported;
  uint8_t source_sha256[32];char product_root[256],product[96],version[32],publisher[96],code[40];
  msia_directory147 *directories;msia_feature147 *features;msia_component147 *components;msia_file147 *files;
@@ -25,6 +26,7 @@ typedef struct {
  * Database strings remain borrowed until close; close caller tables first. */
 msia_plan147 *msia_prepare147(const void *,unsigned);
 msia_plan147 *msia_prepare_read147(msi8_read_source,void *,unsigned,const uint8_t digest[32]);
+void msia_service_review147(msia_plan147 *);
 void msia_close147(msia_plan147 *);
 int msia_condition147(msia_plan147 *,const char *);
 unsigned msia_property_action147(msia_plan147 *,unsigned);

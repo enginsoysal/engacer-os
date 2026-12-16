@@ -1227,6 +1227,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   if(msireg_appsearch147(p,search_registry,!component))fail8("The MSI registry search is outside the supported profile. No installation was started.");
  }
  msia_cost147(p,user);
+ if(job8->command==W8_PREVIEW)msia_service_review147(p);
  if(job8->command==W8_INSTALL&&component&&!service_requirement1412(p,machine))
   fail8("This MSI does not select exactly one file matching the requested dependency and version.");
  if(updating){

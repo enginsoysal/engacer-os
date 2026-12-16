@@ -12,7 +12,13 @@ static const char *lookup_plan147(void *opaque,unsigned prefix,const char *name)
  msia_plan147 *plan=opaque;if(prefix){plan->condition_unsupported=1;return "";}return msip_get147(&plan->properties,name);
 }
 int msia_condition147(msia_plan147 *plan,const char *condition){plan->condition_unsupported=0;int result=msic_evaluate147(condition,lookup_plan147,plan);return plan->condition_unsupported?MSIC_ERROR147:result;}
+static unsigned service_action147(const char *name){
+ static const char *const operations[]={"StopServices","DeleteServices","InstallServices","StartServices"};
+ for(unsigned i=0;i<4;i++)if(equal8(name,operations[i]))return 1u<<i;
+ return 0;
+}
 static int standard147(const char *name){
+ if(service_action147(name))return 1;
  static const char *const names[]={"AppSearch","FindRelatedProducts","LaunchConditions","ValidateProductID","CostInitialize","FileCost","CostFinalize","MigrateFeatureStates","InstallValidate","RemoveExistingProducts","InstallInitialize","ProcessComponents","UnpublishFeatures","RemoveRegistryValues","RemoveEnvironmentStrings","RemoveShortcuts","RemoveFiles","RemoveFolders","CreateFolders","InstallFiles","CreateShortcuts","WriteRegistryValues","WriteEnvironmentStrings","RegisterUser","RegisterProduct","PublishFeatures","PublishProduct","InstallFinalize"};
  for(unsigned i=0;i<sizeof(names)/sizeof(names[0]);++i)if(equal8(name,names[i]))return 1;return 0;
 }
@@ -45,6 +51,7 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
  for(unsigned row=0;row<sequence.rows;++row){
   msia_action147 action={.name=msi8_text(&sequence,row,0),.condition=msi8_text(&sequence,row,1)};int32_t order=msi8_integer(&sequence,row,2);require147(order>0&&order<=32767,"MSI execution sequence number is unsupported.");action.sequence=(unsigned)order;
   require147(action.name[0]&&len8(action.name)<=72&&msia_condition147(plan,action.condition)!=MSIC_ERROR147,"MSI action name or condition is invalid/unsupported.");
+  plan->service_actions|=service_action147(action.name);
   if(!standard147(action.name)){
    unsigned index=0;
    while(index<custom.rows&&!equal8(action.name,msi8_text(&custom,index,0)))++index;
@@ -79,6 +86,8 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
   unsigned at=plan->action_count;for(unsigned i=0;i<plan->action_count;++i)require147(plan->actions[i].sequence!=action.sequence&&!equal8(plan->actions[i].name,action.name),"MSI action names or sequence positions are duplicated.");
   while(at&&plan->actions[at-1].sequence>action.sequence){plan->actions[at]=plan->actions[at-1];--at;}plan->actions[at]=action;++plan->action_count;
  }
+ if(plan->service_actions&&job8->command!=W8_PREVIEW)
+  fail8("MSI service execution is unavailable. No changes were made.");
  free8(sequence.data.data);if(custom.data.data)free8(custom.data.data);
  msi8_table launch=msi8_table_open("LaunchCondition");require147(launch.rows<=32&&(!launch.rows||launch.columns==2),"MSI launch conditions exceed their supported bound.");
  if(launch.rows){plan->launches=calloc8(launch.rows,sizeof(*plan->launches));require147(plan->launches!=0,"Not enough memory for MSI launch conditions.");for(unsigned row=0;row<launch.rows;++row){const char *condition=msi8_text(&launch,row,0),*message=msi8_text(&launch,row,1);require147(msia_condition147(plan,condition)!=MSIC_ERROR147&&len8(message)<=4096,"MSI launch condition/message is unsupported.");plan->launches[plan->launch_count++]=(msia_launch147){condition,message};}}
@@ -88,6 +97,45 @@ unsigned msia_property_action147(msia_plan147 *plan,unsigned index){
  if(!plan||plan!=active_plan147||index>=plan->action_count||plan->actions[index].kind!=MSIA_PROPERTY147)return MSIP_PARAMETER147;
  msia_action147 *action=plan->actions+index;int condition=msia_condition147(plan,action->condition);if(condition==MSIC_ERROR147)return MSIP_PARAMETER147;if(condition==MSIC_FALSE147)return MSIP_OK147;
  char formatted[4097];unsigned status=msia_format147(plan,action->target,formatted,sizeof(formatted));return status?status:msip_set147(&plan->properties,action->source,formatted);
+}
+
+/* Read-only interpretation of the service rows. Admission stays separate. */
+void msia_service_review147(msia_plan147 *p){
+ if(!p->service_actions)return;
+ msi8_table install=msi8_table_open("ServiceInstall"),control=msi8_table_open("ServiceControl");
+ require147((!install.rows||install.columns==13)&&(!control.rows||control.columns==6),
+            "Invalid MSI service table layout.");
+ for(unsigned i=0;i<p->action_count;i++){
+  msia_action147 *a=p->actions+i;
+  if(equal8(a->name,"InstallServices"))break;
+  if(a->kind==MSIA_PROPERTY147)
+   require147(!msia_property_action147(p,i),"Invalid MSI service property.");
+ }
+ for(unsigned i=0;i<install.rows;i++){
+  const char *component=msi8_text(&install,i,11);
+  unsigned c=0;
+  while(c<p->component_count&&!equal8(component,p->components[c].id))c++;
+  require147(c<p->component_count,"Unknown MSI service component.");
+  if(!p->components[c].selected)continue;
+  unsigned f=0;
+  while(f<p->file_count&&(p->files[f].component!=c||!equal8(p->files[f].id,p->components[c].key)))f++;
+  char path[256],args[4097],name[256];
+  require147(f<p->file_count&&p->files[f].selected&&!msia_file_path147(p,f,path),
+             "MSI service has no selected executable key path.");
+  require147(!msia_format147(p,msi8_text(&install,i,1),name,sizeof(name))&&name[0]&&
+             !msia_format147(p,msi8_text(&install,i,10),args,sizeof(args)),
+             "Invalid MSI service name or arguments.");
+  print8("MSI service request: ");print8(name);print8("\nImage: ");print8(path);
+  print8("\nArguments: ");print8(args);print8("\n");
+ }
+ for(unsigned i=0;i<control.rows;i++){
+  int events=msi8_integer(&control,i,2);
+  require147(events>0&&!(events&~0xbb),"Invalid MSI service control events.");
+  print8("MSI service control: ");print8(msi8_text(&control,i,1));print8("\n");
+ }
+ if(install.data.data)free8(install.data.data);
+ if(control.data.data)free8(control.data.data);
+ print8("Review only. Service execution is unavailable.\n");
 }
 
 msia_plan147 *msia_prepare147(const void *source,unsigned bytes){

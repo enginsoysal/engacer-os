@@ -78,6 +78,7 @@ static unsigned install_folders1412(msia_plan147 *plan,msij147 *journal){
  return status;
 }
 static unsigned install_shape147(msia_plan147*p){
+ if(p->service_actions)return 50;
  /* An authored false condition means no body is scheduled. Continue never
   * authorizes skipping a body whose condition actually selects execution. */
  if(msip_get147(&p->properties,"Installed")[0]||msip_get147(&p->properties,"REMOVE")[0]||msip_get147(&p->properties,"REINSTALL")[0]||msip_get147(&p->properties,"_EngacerRemove147")[0]||msip_get147(&p->properties,"_EngacerRemoveDone147")[0])return 50;
