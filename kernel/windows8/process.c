@@ -1559,6 +1559,9 @@ static void profile_sid1411(uint8_t sid[W8_PROFILE_SID_BYTES1411]){
 #endif
 #include "registry143.inc"
 #ifdef ENGINE_M14
+#include "autostart162.inc"
+#endif
+#ifdef ENGINE_M14
 static void registry_bundle_removed1410(const char *path){
  for(unsigned i=0;i<REGISTRY_KEYS143;++i){
   registry_object143 *object=registry_objects143[i];

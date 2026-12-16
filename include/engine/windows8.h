@@ -253,6 +253,7 @@ int w8_queue_kernel_apc1413(uint32_t process_id,uint64_t thread_id,
 #endif
 unsigned w8_tasks_alive(void);
 unsigned w8_shutdown_services147(void);
+void w8_session_services162(const char *user);
 unsigned w8_runnable(void);
 void w8_pump(void);
 void w8_cancel(void);

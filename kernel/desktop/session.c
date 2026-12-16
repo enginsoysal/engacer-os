@@ -1626,6 +1626,12 @@ static void keyboard(int key) {
 }
 
 static void session_first_desktop(void) {
+#ifdef ENGINE_M14
+    char profile_root[256];root_path(profile_root,"");
+    unsigned size=length(profile_root);
+    if(size&&profile_root[size-1]=='/')profile_root[size-1]=0;
+    w8_session_services162(profile_root);
+#endif
     launch(FILES,0);
 #ifdef ENGINE_M11
     guide_load11();
