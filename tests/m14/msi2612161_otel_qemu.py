@@ -21,6 +21,21 @@ out.mkdir(parents=True)
 desktop.c.OUT=out
 disk=ui.q.sparse_disk(work/'owned.img',2*1024**3)
 report=dict(scope=__doc__,iso_sha256=digest,build_id=manifest['build_id'],fixture_sha256=hashlib.sha256(source).hexdigest(),bytes=len(source),passed=False)
+def event_log():
+    v=StoppedDisk(disk,library())
+    try: paths=[e.path.decode() for e in v.volume.entries if e.kind==1 and e.path.startswith((A+"/.Engacer/AppData/").encode()) and e.path.endswith(b"/Application.events")]
+    finally:v.close()
+    records=[]
+    for path in paths:
+        data=ui.s.s.document(disk,path,16*1024*1024)
+        while data:
+            magic,length,stamp,event,payload,kind,category,count,units=struct.unpack_from("<IIQIIHHHH",data)
+            assert magic==0x31545645 and 32+2*units+payload<=length<=len(data)
+            fields=data[32:length-payload].decode("utf-16le").split("\0")
+            assert len(fields)==count+2 and fields[-1]=="" and len(fields[0])+1==units
+            records.append(dict(stamp=stamp,id=event,kind=kind,source=fields[0],messages=fields[1:-1]))
+            data=data[length:]
+    return records
 def service_registry():
     records={}
     prefix=(A+'/.Engacer/Registry/').encode()
@@ -85,6 +100,7 @@ try:
     report["passed"]=True
 except Exception:
     report['error']=traceback.format_exc()
+    report['events']=event_log()
     raise
 finally:
     (out/'results.json').write_text(json.dumps(report,indent=2))

@@ -900,6 +900,9 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  unsigned allowed_flags=0x1c0001a7u;
 #ifdef ENGINE_M14
  allowed_flags|=0x40000000u;
+ /* FILE_FLAG_BACKUP_SEMANTICS is also used when opening ordinary files.
+  * The caller retains its usual access checks. No backup privilege is granted. */
+ if(creation==3)allowed_flags|=0x02000000u;
 #endif
  if(flags&~allowed_flags){last8(50);return UINT64_MAX;}
  /* READ_CONTROL grants no data I/O. Sequential and random access are cache hints. */
