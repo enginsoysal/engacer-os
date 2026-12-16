@@ -177,7 +177,13 @@ static void MS f_GetAcceptExSockaddrs(void *buffer,unsigned read,unsigned local,
  *a=(void*)((uint8_t*)buffer+16);*b=(void*)((uint8_t*)buffer+local+16);*alen=*blen=16;
 }
 static int MS f_setsockopt(HANDLE h,int level,int name,const void *data,int n){
- if(level==65535&&name==0x7010&&!n){
+ if(level==65535&&name==0x7010){
+  /* ConnectEx already associates both endpoints. Accept empty context or the socket itself. */
+  if(n){
+   if(n!=(int)sizeof(HANDLE))return loop_result_unlocked147(-10022);
+   if(!access_wsa147(data,sizeof(HANDLE),1))return loop_result_unlocked147(-10014);
+   if(*(const HANDLE*)data!=h)return loop_result_unlocked147(-10022);
+  }
   if(loop147(LOOP_LOCAL147,h,0,0,0)>0&&loop147(LOOP_PEER147,h,0,0,0)>0)return 0;
   return loop_result_unlocked147(-10057);
  }
