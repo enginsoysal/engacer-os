@@ -1,0 +1,31 @@
+{
+  "host": {
+    "python": "3.12.10",
+    "packages": {
+      "pycdlib": "1.22.0",
+      "Pillow": "12.3.0",
+      "cffi": "2.0.0",
+      "cryptography": "50.0.2",
+      "pycparser": "3.0"
+    },
+    "freetype": "2.14.3",
+    "tools": {
+      "clang": "34c455992de3cb64aa41750d974b5934b1dd9934252846532c314d5dc9197725",
+      "lld-link": "957998a249887d20a786775a8cdebb39a52fd0079da3fd4e18d3414ad5d5c260",
+      "ld.lld": "957998a249887d20a786775a8cdebb39a52fd0079da3fd4e18d3414ad5d5c260"
+    }
+  },
+  "source": {
+    "commit": "86ca474fd2833e037ad16bda3774a2ad09341ebd",
+    "files": 974
+  },
+  "profile": "engacer",
+  "profile_inputs": {
+    "distros/engacer-desktop-m14-stage14.json": "c99732693fac63863ce67221b6f14effab38e79afc270a11f11ff0d2ac12fb78",
+    "distros/packages/m12-desktop-guide/package.json": "03eccf5ccf1caf15c27d6776f0e591239b114b995fa34357a617ee89a5fb3607",
+    "distros/packages/m12-desktop-guide/content.txt": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4",
+    "distros/packages/apps-guide/ArchiveSample.zip": "d9901670502a168d99e282769cc767901a58ed2890c4a2b4c5ba46054426e859",
+    "distros/packages/apps-guide/ColorStudy.bmp": "13743257b3389ea8e83202e82864369228b2092dc27dc396741081aa5cd6bfe3",
+    "distros/packages/apps-guide/Chime.wav": "5cb76cbf638407893f5b18353e82aedc4c82e10b7e55fd0f515e9aa54085646f"
+  }
+}

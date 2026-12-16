@@ -1,0 +1,27 @@
+{
+  "host": {
+    "python": "3.12.10",
+    "packages": {
+      "pycdlib": "1.22.0",
+      "Pillow": "12.3.0",
+      "cffi": "2.0.0",
+      "cryptography": "50.0.2",
+      "pycparser": "3.0"
+    },
+    "freetype": "2.14.3",
+    "tools": {
+      "clang": "34c455992de3cb64aa41750d974b5934b1dd9934252846532c314d5dc9197725",
+      "lld-link": "957998a249887d20a786775a8cdebb39a52fd0079da3fd4e18d3414ad5d5c260",
+      "ld.lld": "957998a249887d20a786775a8cdebb39a52fd0079da3fd4e18d3414ad5d5c260"
+    }
+  },
+  "source": {
+    "commit": "86ca474fd2833e037ad16bda3774a2ad09341ebd",
+    "files": 970
+  },
+  "profile": "lumen",
+  "profile_inputs": {
+    "distros/lumen.json": "8a85fe01bf262db90c52c7a74c32029b36c87f8d43b57611e36016b91677c667",
+    "distros/lumen/Welcome.txt": "753c117fe2d27df3e4232d85645d17c7990896e33e557813b0d535d6911797e2"
+  }
+}

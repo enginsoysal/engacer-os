@@ -1,0 +1,67 @@
+[
+  {
+    "test": "stock",
+    "exit_code": 0,
+    "observation": "engacer"
+  },
+  {
+    "test": "second distribution",
+    "exit_code": 0,
+    "observation": "lumen"
+  },
+  {
+    "test": "wrong compiler bytes",
+    "exit_code": 1,
+    "observation": "host check failed: Pinned clang missing or changed"
+  },
+  {
+    "test": "incorrect version pin",
+    "exit_code": 1,
+    "observation": "host check failed: Expected Pillow 0.0.0, found 12.3.0"
+  },
+  {
+    "test": "changed kernel with Python optimizations",
+    "exit_code": 1,
+    "observation": "source check failed: Build bytes differ from commit (including line endings): kernel/windows8/process.c"
+  },
+  {
+    "test": "deleted kernel",
+    "exit_code": 1,
+    "observation": "source check failed: Missing or nonregular input kernel/windows8/process.c"
+  },
+  {
+    "test": "untracked source",
+    "exit_code": 1,
+    "observation": "source check failed: Uncommitted build input: kernel/extra.c"
+  },
+  {
+    "test": "modified distribution payload",
+    "exit_code": 1,
+    "observation": "source check failed: Build bytes differ from commit (including line endings): distros/lumen/Welcome.txt"
+  },
+  {
+    "test": "invalid color",
+    "exit_code": 1,
+    "observation": "profile check failed: Invalid distribution ID or colour"
+  },
+  {
+    "test": "duplicate target",
+    "exit_code": 1,
+    "observation": "profile check failed: Duplicate file target"
+  },
+  {
+    "test": "unknown app",
+    "exit_code": 1,
+    "observation": "profile check failed: Invalid native application selection"
+  },
+  {
+    "test": "restored stock",
+    "exit_code": 0,
+    "observation": "engacer"
+  },
+  {
+    "test": "restored Lumen",
+    "exit_code": 0,
+    "observation": "lumen"
+  }
+]

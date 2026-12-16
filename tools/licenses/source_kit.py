@@ -1,4 +1,4 @@
-"""Recreate corresponding-source companions for the two reviewed desktop builds."""
+"""Recreate corresponding-source companions for reviewed desktop builds."""
 import argparse
 import hashlib
 import io
@@ -10,6 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILDS = {
+    'b06': ('86ca474fd2833e037ad16bda3774a2ad09341ebd', 'engacer-desktop-m14-stage14'),
     'b03': ('1f5e1d1bd03a31f97d87f77d6ea77d022d34cc8c', 'engacer-desktop-m14-stage14'),
     'b04': ('e2507bb8968fbac320f948931958f12465b5e9bb', 'lumen'),
 }

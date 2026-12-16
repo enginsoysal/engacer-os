@@ -369,7 +369,7 @@
   "third_party/unicode/README.md": "35d5b2f0f9f5700ac4ca1fbfad11b992145db712ffe10100715b5dae39acf506",
   "third_party/unicode/case-map143.json": "67f5e4fb651b1937006feb63575bfc4d092ee5e23c51c5520a45ead226828d1b",
   "third_party/unicode/provenance.json": "b3b778262c6cdceefcaad2c30da475cfa26529dbc0d7d94446b857e7d2f263ef",
-  "tools/requirements-desktop.txt": "3f6f057c75fa51882f11b3e5d03583326f76e5fdf3a8deb22548ceca4e97733c",
+  "tools/requirements-desktop.txt": "7b6a51d589bd7ccdac33383058614125a262d0c41fa56bb4948a54bce9eda8b7",
   "tools/requirements.txt": "ec08b5c6c13ed318edabbfd0109badbf1a140fbcc19c48da05618d47d0c4813f",
   "tools/security-toolchain.json": "e4bc4ba9c293c84f32490ed9d56e8ec89f05af3a43a8988e10b2beebb0d302c2",
   "tools/toolchain-lock.json": "211012fe7407068ee2cde76af21fbf6a13ff5c513fd6b0d18ddb318e03a8f907",

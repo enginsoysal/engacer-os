@@ -55,6 +55,17 @@ class Inventory(unittest.TestCase):
         finally:
             path.unlink()
 
+    def test_mixed_requirement_line_endings(self):
+        path = self.root / 'tools/requirements-desktop.txt'
+        before = path.read_bytes()
+        try:
+            lines = before.splitlines(keepends=True)
+            path.write_bytes(b''.join(lines[:3]) + b''.join(lines[3:]).replace(b'\n', b'\r\n'))
+            with self.assertRaisesRegex(ValueError, 'Changed file tools/requirements-desktop'):
+                check.inventory(self.root)
+        finally:
+            path.write_bytes(before)
+
     def test_swapped_website_license(self):
         path = self.root / 'website/public/vendor/marked-LICENSE.txt'
         before = path.read_bytes()

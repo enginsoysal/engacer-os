@@ -1,6 +1,10 @@
 # Engacer OS website
 
-**Current native release: [M14.10 / 0.14.10](https://github.com/enginsoysal/engacer-os/releases/tag/m1410-v0.14.10).** Native app bundles have private DLLs, registry and temporary storage, with generation-checked ownership and tested i386 helpers. The two-app test verifies a migrated bundle after its neighbor is updated, repaired and removed. The same ISO was installed and cold-started in QEMU and VMware.
+[B06 desktop preview](https://github.com/enginsoysal/engacer-os/releases/tag/b06-desktop-preview) · [Build checks and evidence](../docs/roadmap/b06.md) · [Regular desktop 2612.16.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.2)
+
+## Previous publication history
+
+**Historical native release [M14.10 / 0.14.10](https://github.com/enginsoysal/engacer-os/releases/tag/m1410-v0.14.10).** Native app bundles have private DLLs, registry and temporary storage, with generation-checked ownership and tested i386 helpers. The two-app test verifies a migrated bundle after its neighbor is updated, repaired and removed. The same ISO was installed and cold-started in QEMU and VMware.
 
 
 M14.8 native/source/media qualification passes: 105 native and 41 supporting host groups across 147 campaign tasks, including actual VMware installation and two independent starts. Original SumatraPDF 3.6.1 x64 EXE GUI installation, cold removal and cold reinstall pass. Both installation cycles verify four original payloads and two actual shortcuts. The PDF reader itself remains unqualified. Previous 7-Zip and Notepad++ MSI scopes are retained.

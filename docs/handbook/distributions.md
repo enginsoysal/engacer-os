@@ -1,6 +1,10 @@
 # Build your own Engacer OS distribution
 
 
+## Check a distribution before compiling
+
+Use the [B06 desktop preview and build checks](../roadmap/b06.md). In the activated B03 Python environment run `python tools/build/m14_local.py --check --profile distros/lumen.json`. This checks the selected recipe, its data files, the host and committed sources without creating media. Remove `--check` to compile the distribution. Use separate checkouts for different profiles because the local output names are shared.
+
 ## A complete second distribution
 
 Follow the [Lumen example](../roadmap/b04.md) to build your own profile, install it and check the result after two disk-only starts. See the [recipe](../../distros/lumen.json) and [installed desktop](../../evidence/b04/06-welcome.png).
