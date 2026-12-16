@@ -29,7 +29,7 @@ static unsigned MS f_GetAdaptersAddresses(unsigned family,unsigned flags,void *r
  if(!access_wsa147(out,sizeof(*out),2))return 998;
  memset(out,0,sizeof(*out));
  memcpy(out->name,"loopback",9);
- widecopy8(out->label,L"Loopback",16);
+ for(unsigned i=0;i<8;i++)out->label[i]=(WCHAR)"Loopback"[i];
  out->adapter=(adapter_xp147){.length=sizeof(adapter_xp147),.index=1,.name=out->name,
   .description=out->label,.friendly=(flags&32)?0:out->label,.suffix=out->suffix,
   .flags=128,.mtu=65535,.type=24,.state=1};
