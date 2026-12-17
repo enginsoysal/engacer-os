@@ -30,9 +30,9 @@ static void clear_replacement(void){
 #endif
 static engine_install_layout layout;static storage_disk target;static unsigned selected=UINT32_MAX,persistent;
 static unsigned restarting,maintenance_mode,active_slot;
-#if defined(ENGINE_M14) && defined(ENGINE_SETUP_MEDIA75)
-/* The live image also carries the installer payload. Keep the workspace
- * outside firmware-reserved low memory and reserve it before disk changes. */
+#ifdef ENGINE_M14
+/* Both desktop images keep volume tables out of firmware-reserved low
+ * memory. Reserve the workspace before touching the target disk. */
 static v6_volume *live_volume;
 static unsigned reserve_volume(void){
  if(!live_volume)live_volume=(void*)(uintptr_t)pages_alloc_run((sizeof(v6_volume)+4095)/4096);

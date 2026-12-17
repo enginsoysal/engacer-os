@@ -19,3 +19,6 @@ __declspec(dllexport) void close147(void){cab147_close(archive147);archive147=0;
 __declspec(dllexport) unsigned count147(void){return archive147?archive147->count:0;}
 __declspec(dllexport) unsigned bytes147(void){return archive147?archive147->bytes:0;}
 __declspec(dllexport) const cab147_file *file147(unsigned i){return archive147&&i<archive147->count?archive147->files+i:0;}
+
+static unsigned memory(void *d,uint64_t at,void *b,unsigned n){memcpy(b,(char*)d+at,n);return 1;}
+__declspec(dllexport) unsigned open_stream147(void *data,unsigned size){cab147_close(archive147);archive147=0;return cab147_open_read(memory,data,size,&archive147);}

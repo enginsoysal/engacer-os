@@ -52,7 +52,7 @@ def document(path,wanted,limit=1024*1024):
             raise AssertionError('Primary GPT entry array CRC mismatch')
         start=struct.unpack_from('<Q',table,4*128+32)[0]*512
         banks=[]
-        for version,slots,bank in ((v,n,b) for v,n in ((1,1024),(2,1536)) for b in range(2)):
+        for version,slots,bank in ((v,n,b) for v,n in ((1,1024),(2,1536),(3,12288)) for b in range(2)):
             disk.seek(start+bank*(1+(slots*280+4095)//4096)*4096);head=disk.read(4096)
             if len(head)!=4096 or struct.unpack_from('<II',head,8)!=(version,280) or struct.unpack_from('<I',head,32)[0]!=slots:continue
             if len(head)!=4096 or head[:8]!=b'ENGINEV6' or zlib.crc32(head[:4092])!=struct.unpack_from('<I',head,4092)[0]:continue

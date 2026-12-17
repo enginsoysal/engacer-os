@@ -13,7 +13,7 @@ from m1 import pinned_tools, command
 spec = importlib.util.spec_from_file_location('volume_types141', ROOT/'tests/m6/volume.py')
 types = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(types)
-types.Volume=types.volume_type(1536)
+types.Volume=types.volume_type(12288)
 
 def library(extra=()):
     assert all(name in ['remove']for name in extra)

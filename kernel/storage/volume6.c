@@ -245,6 +245,20 @@ static unsigned prepare(v6_volume*v,const char*p,int*index){
 unsigned v6_mkdir(v6_volume*v,const char*p){int n;unsigned s=prepare(v,p,&n);if(s)return s;if(v->entries[n].kind)return V6_EXISTS;v6_entry *e=v->pending+n;zero(e,sizeof(*e));unsigned i=0;do{e->path[i]=p[i];}while(p[i++]);e->kind=2;return commit(v);}
 static uint64_t allocate(v6_volume*v,uint64_t n){
  uint64_t first=V6_DATA_START;
+#if defined(ENGINE_M14) && defined(ENGINE_M7)
+ /* Prefer unused tail space in one pass. Retain the gap search for nearly
+  * full disks and never reuse an extent still covered by the older bank. */
+ uint64_t tail=first;
+ for(unsigned bank=0;bank<1+v->previous_valid;++bank){
+  const v6_entry *table=bank?v->previous:v->entries;
+  for(unsigned i=0;i<V6_ENTRIES;++i)if(table[i].size){
+   uint64_t end=table[i].first+count(table[i].size);
+   if(end>tail)tail=end;
+  }
+ }
+ if(stream7.volume==v&&stream7.first+stream7.pages>tail)tail=stream7.first+stream7.pages;
+ if(tail<=v->blocks&&n<=v->blocks-tail)return tail;
+#endif
  /* Each conflict advances past an extent; at most two tables of extents. */
  for(unsigned attempts=0;attempts<=V6_ENTRIES*2;++attempts){if(first>v->blocks||n>v->blocks-first)return 0;uint64_t next=first;
 #ifdef ENGINE_M7

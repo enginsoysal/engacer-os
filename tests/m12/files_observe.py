@@ -59,11 +59,18 @@ def sha_file(path):
 
 def entries(g):
     try:
-        addr,size=ui.symbol('volume',64+3*280*1536+4096,installed=True)
+        pointer,_=ui.symbol('live_volume',8,installed=True)
     except AssertionError:
-        addr,size=ui.symbol('volume',64+3*280*1024+4096,installed=True)
-    capacity=(size-64-4096)//(3*280)
-    assert capacity in (1024,1536) and size==64+3*280*capacity+4096
+        try:
+            addr,size=ui.symbol('volume',64+3*280*1536+4096,installed=True)
+            capacity=1536
+        except AssertionError:
+            addr,size=ui.symbol('volume',64+3*280*1024+4096,installed=True)
+            capacity=1024
+    else:
+        addr=int.from_bytes(ui.memory(g,pointer,8),'little')
+        if not addr or addr%4096:raise AssertionError(('invalid volume pointer',addr))
+        capacity=12288
     raw=ui.memory(g,addr+64,capacity*280);result={}
     for index in range(capacity):
         value=raw[index*280:(index+1)*280];first,size,crc,kind=struct.unpack_from('<QQII',value,256)
@@ -71,7 +78,7 @@ def entries(g):
     return result
 
 def listing(g):
-    address,size=ui.symbol('file_lists11',installed=True);stride=size//9;assert stride in (2328,3352)
+    address,size=ui.symbol('file_lists11',installed=True);stride=size//9;assert stride in (2328,3352,24856)
     raw=ui.memory(g,address+model(g)[0]*stride,stride);count=struct.unpack_from('<I',raw,264)[0]
     order=struct.unpack_from('<%dH'%((stride-280)//2),raw,276)[:count];table={e['index']:(path,e) for path,e in entries(g).items()}
     return [dict(path=table[i][0],**table[i][1]) for i in order]
