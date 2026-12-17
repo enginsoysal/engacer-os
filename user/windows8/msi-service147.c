@@ -458,6 +458,40 @@ static unsigned digest_msi_source147(int handle,unsigned bytes,uint8_t digest[32
  }
  return read8(handle,buffer,1)==0&&engine_sha256_final(&hash,digest);
 }
+/* This worker runs InstallExecuteSequence only. The desktop review is not an
+ * MSI UI sequence. Consume first-sequence assignments once per fresh session,
+ * after AppSearch and before costing, so later passes cannot replay them. */
+static void first_properties147(msia_plan147*p){
+ unsigned search=0,cost=0,kept=0,applied=0,skipped=0;
+ for(unsigned i=0;i<p->action_count;i++){
+  msia_action147*a=p->actions+i;
+  if(equal8(a->name,"AppSearch"))search=a->sequence;
+  if(equal8(a->name,"CostInitialize"))cost=a->sequence;
+ }
+ for(unsigned i=0;i<p->action_count;i++){
+  msia_action147 a=p->actions[i];
+  if(a.kind!=MSIA_FIRST_PROPERTY147){p->actions[kept++]=a;continue;}
+  if(a.sequence<=search||!cost||a.sequence>=cost)
+   fail8("First-sequence MSI properties require the interval after search and before costing.");
+  for(unsigned j=0;j<kept;j++)if(p->actions[j].kind)
+   fail8("Unsupported custom action before a first-sequence property.");
+  int condition=msia_condition147(p,a.condition);
+  if(condition==MSIC_ERROR147)fail8("Invalid first-sequence MSI condition.");
+  if(condition==MSIC_FALSE147){skipped++;continue;}
+  char value[4097];
+  /* No file, component or environment resolution in the pre-cost phase. */
+  if(msip_format147(&p->properties,equal8(a.target,"{}")?"":a.target,value,sizeof(value),0,0)||
+     msip_set147(&p->properties,a.source,value))
+   fail8("Invalid first-sequence MSI property assignment.");
+  applied++;
+ }
+ p->action_count=kept;
+ if(applied||skipped){
+  print8("MSI first-sequence properties applied: ");number8(applied);
+  print8(" skipped: ");number8(skipped);print8("\n");
+ }
+}
+
 static void metadata_service147(msia_plan147*p,unsigned database){
  static const uint8_t legacy[32]={0x6d,0xc8,0x22,0x56,0x9e,0x77,0x7d,0x9a,0x3e,0xcd,0x5f,0xfc,0xbc,0x22,0xb5,0x56,0x00,0xaf,0x87,0xe6,0xc5,0xd9,0x81,0x0a,0x64,0xe8,0x56,0x6c,0xf5,0xa4,0xaf,0x9f};
  if(job8->command!=W8_INSTALL&&job8->command!=W8_UPDATE1410)memcpy(job8->source_sha147,p->source_sha256,32);job8->profile147=0;if(job8->command==W8_PREVIEW){unsigned admission=msia_admit147(p);if(!admission)job8->profile147=W8_PROFILE_GENERIC147|(!memcmp(legacy,p->source_sha256,32)?W8_PROFILE_LEGACY147:0);else{print8("MSI read-only admission status: ");number8(admission);print8("\n");}}
@@ -1225,6 +1259,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   /* Unbound previews use a placeholder app grant. Its hive is not the package's. */
   unsigned search_registry=job8->command!=W8_PREVIEW||equal8(job8->product_root,p->product_root);
   if(msireg_appsearch147(p,search_registry,!component))fail8("The MSI registry search is outside the supported profile. No installation was started.");
+  first_properties147(p);
  }
  msia_cost147(p,user);
  if(job8->command==W8_PREVIEW)msia_service_review147(p);

@@ -64,7 +64,7 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
    /* The native installer runs InstallExecuteSequence. UI-only rows do not run. */
    action.kind=(unsigned)msi8_integer(&custom,index,1);
    action.source=msi8_text(&custom,index,2);action.target=msi8_text(&custom,index,3);
-   if(action.kind!=MSIA_PROPERTY147&&!msia_dll_type147(action.kind)){
+   if(action.kind!=MSIA_PROPERTY147&&action.kind!=MSIA_FIRST_PROPERTY147&&!msia_dll_type147(action.kind)){
     char reason[160]="Unsupported MSI action type ",digits[12];
     unsigned value=action.kind,count=0,at=len8(reason);
     do{digits[count++]=(char)('0'+value%10);value/=10;}while(value);
