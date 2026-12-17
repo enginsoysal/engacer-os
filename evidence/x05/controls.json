@@ -1,0 +1,12 @@
+{
+  "wrong ISO": "different build",
+  "DNS removed": "DNS missing",
+  "changed answer": "DNS answer mismatch",
+  "altered output": "metric",
+  "NXDOMAIN accepted": "client accepted unknown host",
+  "refusal": "wrong refusal",
+  "cancel": "wrong cancel",
+  "timeout": "wrong timeout",
+  "missing reset": "cancel wire",
+  "missing retries": "timeout wire"
+}
