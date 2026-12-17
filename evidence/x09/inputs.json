@@ -1,0 +1,416 @@
+{
+  "cmake_sha256": "0041a25845bc8c399b42d20f836616cb0b7020a8605348c089563bbc0c023356",
+  "CustomAction": [
+    [
+      "SetARPINSTALLLOCATION",
+      "51",
+      "ARPINSTALLLOCATION",
+      "[INSTALL_ROOT]"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_Init",
+      "307",
+      "CMAKE_IN_PATH",
+      "1"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_REG_0",
+      "307",
+      "CMAKE_IN_PATH",
+      "{}"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_REG_1",
+      "307",
+      "CMAKE_IN_PATH",
+      "1"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_0",
+      "307",
+      "CMAKE_IN_PATH",
+      "{}"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_1",
+      "307",
+      "CMAKE_IN_PATH",
+      "1"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_None",
+      "307",
+      "CMAKE_IN_PATH",
+      "{}"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_System",
+      "307",
+      "CMAKE_IN_PATH",
+      "1"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_User",
+      "307",
+      "CMAKE_IN_PATH",
+      "1"
+    ],
+    [
+      "WixUIPrintEula_X64",
+      "65",
+      "WixUiCa_X64",
+      "PrintEula"
+    ],
+    [
+      "WixUIValidatePath_X64",
+      "65",
+      "WixUiCa_X64",
+      "ValidatePath"
+    ],
+    [
+      "CMakeDetectNsisOverwrite",
+      "1",
+      "CMakeCustomActionsDll",
+      "DetectNsisOverwrite"
+    ]
+  ],
+  "InstallExecuteSequence": [
+    [
+      "AppSearch",
+      "",
+      "50"
+    ],
+    [
+      "SetARPINSTALLLOCATION",
+      "",
+      "1001"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_Init",
+      "",
+      "51"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_REG_0",
+      "_CMAKE_IN_PATH_REG = \"#0\"",
+      "52"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_REG_1",
+      "_CMAKE_IN_PATH_REG = \"#1\"",
+      "53"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_0",
+      "ADD_CMAKE_TO_PATH = \"0\"",
+      "54"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_1",
+      "ADD_CMAKE_TO_PATH = \"1\"",
+      "55"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_None",
+      "ADD_CMAKE_TO_PATH = \"None\"",
+      "56"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_System",
+      "ADD_CMAKE_TO_PATH = \"System\" AND ALLUSERS",
+      "57"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_User",
+      "ADD_CMAKE_TO_PATH = \"User\" AND NOT ALLUSERS",
+      "58"
+    ],
+    [
+      "InstallValidate",
+      "",
+      "1400"
+    ],
+    [
+      "InstallFiles",
+      "",
+      "4000"
+    ],
+    [
+      "FileCost",
+      "",
+      "900"
+    ],
+    [
+      "CostInitialize",
+      "",
+      "800"
+    ],
+    [
+      "CostFinalize",
+      "",
+      "1000"
+    ],
+    [
+      "CreateShortcuts",
+      "",
+      "4500"
+    ],
+    [
+      "PublishFeatures",
+      "",
+      "6300"
+    ],
+    [
+      "PublishProduct",
+      "",
+      "6400"
+    ],
+    [
+      "CreateFolders",
+      "",
+      "3700"
+    ],
+    [
+      "FindRelatedProducts",
+      "",
+      "25"
+    ],
+    [
+      "MigrateFeatureStates",
+      "",
+      "1200"
+    ],
+    [
+      "ProcessComponents",
+      "",
+      "1600"
+    ],
+    [
+      "RegisterProduct",
+      "",
+      "6100"
+    ],
+    [
+      "RegisterUser",
+      "",
+      "6000"
+    ],
+    [
+      "RemoveEnvironmentStrings",
+      "",
+      "3300"
+    ],
+    [
+      "RemoveExistingProducts",
+      "",
+      "1501"
+    ],
+    [
+      "RemoveFiles",
+      "",
+      "3500"
+    ],
+    [
+      "RemoveFolders",
+      "",
+      "3600"
+    ],
+    [
+      "RemoveRegistryValues",
+      "",
+      "2600"
+    ],
+    [
+      "RemoveShortcuts",
+      "",
+      "3200"
+    ],
+    [
+      "UnpublishFeatures",
+      "",
+      "1800"
+    ],
+    [
+      "WriteEnvironmentStrings",
+      "",
+      "5200"
+    ],
+    [
+      "WriteRegistryValues",
+      "",
+      "5000"
+    ],
+    [
+      "InstallInitialize",
+      "",
+      "1500"
+    ],
+    [
+      "InstallFinalize",
+      "",
+      "6600"
+    ],
+    [
+      "ValidateProductID",
+      "",
+      "700"
+    ]
+  ],
+  "InstallUISequence": [
+    [
+      "AppSearch",
+      "",
+      "50"
+    ],
+    [
+      "SetARPINSTALLLOCATION",
+      "",
+      "1001"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_Init",
+      "",
+      "51"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_REG_0",
+      "_CMAKE_IN_PATH_REG = \"#0\"",
+      "52"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_REG_1",
+      "_CMAKE_IN_PATH_REG = \"#1\"",
+      "53"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_0",
+      "ADD_CMAKE_TO_PATH = \"0\"",
+      "54"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_1",
+      "ADD_CMAKE_TO_PATH = \"1\"",
+      "55"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_None",
+      "ADD_CMAKE_TO_PATH = \"None\"",
+      "56"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_System",
+      "ADD_CMAKE_TO_PATH = \"System\" AND ALLUSERS",
+      "57"
+    ],
+    [
+      "Set_CMAKE_IN_PATH_CMD_User",
+      "ADD_CMAKE_TO_PATH = \"User\" AND NOT ALLUSERS",
+      "58"
+    ],
+    [
+      "ExitDialog",
+      "",
+      "-1"
+    ],
+    [
+      "WelcomeDlg",
+      "NOT Installed OR PATCH",
+      "1297"
+    ],
+    [
+      "MaintenanceWelcomeDlg",
+      "Installed AND NOT RESUME AND NOT Preselected AND NOT PATCH",
+      "1298"
+    ],
+    [
+      "FatalError",
+      "",
+      "-3"
+    ],
+    [
+      "PrepareDlg",
+      "",
+      "49"
+    ],
+    [
+      "ProgressDlg",
+      "",
+      "1299"
+    ],
+    [
+      "ResumeDlg",
+      "Installed AND (RESUME OR Preselected)",
+      "1296"
+    ],
+    [
+      "UserExit",
+      "",
+      "-2"
+    ],
+    [
+      "FileCost",
+      "",
+      "900"
+    ],
+    [
+      "CostInitialize",
+      "",
+      "800"
+    ],
+    [
+      "CostFinalize",
+      "",
+      "1000"
+    ],
+    [
+      "FindRelatedProducts",
+      "",
+      "25"
+    ],
+    [
+      "MigrateFeatureStates",
+      "",
+      "1200"
+    ],
+    [
+      "ExecuteAction",
+      "",
+      "1300"
+    ],
+    [
+      "ValidateProductID",
+      "",
+      "700"
+    ]
+  ],
+  "Directory": 173,
+  "Component": 9121,
+  "File": 9115,
+  "seed": "Pe0d52fe6ac01",
+  "packages": {
+    "exclude": {
+      "sha256": "fc423f118c0e8ed632f8c0962c8e20676523205a15aa287c52bfed7c4e6a5600",
+      "expected": "Pe0d52fe6ac01xx",
+      "position": 61,
+      "kind": 307
+    },
+    "unknown": {
+      "sha256": "b61d7dada525c894d5c255c1850fb692976a321492ffbbec69b4ade6a133d530",
+      "expected": "Pe0d52fe6ac01x",
+      "position": 61,
+      "kind": 563
+    },
+    "late": {
+      "sha256": "76ef8c1447127edddcfb2ebeddf8c75a5f1a99745987865681d0fce59089527f",
+      "expected": "Pe0d52fe6ac01x",
+      "position": 810,
+      "kind": 307
+    },
+    "include": {
+      "sha256": "06c84c65da155dadcddc09ede0aae2539047eda217fac578d15a9685ae7da9ba",
+      "expected": "Pe0d52fe6ac01x",
+      "position": 61,
+      "kind": 307
+    }
+  }
+}

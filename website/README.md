@@ -1,5 +1,7 @@
 # Engacer OS website
 
+[X09 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x09-first-sequence-preview) · [MSI property scheduling and file selection](../docs/roadmap/x09.md). The original CMake MSI advances past type 307 and stops at the directory table. CMake installation remains open.
+
 [X08 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x08-migration-preview) · [Offline VM migration and recovery](../docs/roadmap/x08.md). Keep backups. Stage a copy of a version 1 volume with a fresh X08 installation, then boot the separate output alone.
 
 [X07 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x07-volume-preview) · [Storage and interrupted writes](../docs/roadmap/x07.md). Fresh disposable disks only. The new catalog has 1,536 slots shared by files and directories. Existing volumes require future migration work.

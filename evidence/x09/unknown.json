@@ -1,0 +1,47 @@
+{
+  "commit": "1bbf7db101200d89b878cb32d0fa6488261d9c28",
+  "build_id": "8bad888ee0bf51ea5fa5b7c58ff16fc7",
+  "sources_checked": 970,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "ac76d366fe8fe0c4c70056b5740982d4e627acd6878d27ce220978f81d435530",
+      "size": 73914368
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "cd2406dd46d06c8b49a3c74edb98b0f3a022ae6114e1e800134675ead5370d7a",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "d812339c14d563b7662a1bc1ffd81b392e0e9e8d8759705e7292af6facb82c77",
+      "size": 4579760
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "63f6cf6860d1fc4bdac591790d55578507ce89d3eeb8e5cd56a248cfcc75f2d1",
+      "size": 1950128
+    }
+  },
+  "sha256": "b61d7dada525c894d5c255c1850fb692976a321492ffbbec69b4ade6a133d530",
+  "clone": {
+    "source_sha256": "4d753d75db8b3e142bea674790bb0a68f41d44ab239f0ef57870ed254a0c3b67",
+    "clone_sha256": "4d753d75db8b3e142bea674790bb0a68f41d44ab239f0ef57870ed254a0c3b67",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 12517376
+  },
+  "message": "Unsupported MSI action type 563. No installation was started.",
+  "output": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=569344 source-fnv32=835199637\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\n\nEngine OS: Unsupported MSI action type 563. No installation was started.\n",
+  "buttons": [
+    12013,
+    12000,
+    12011,
+    12014,
+    12012,
+    12208
+  ],
+  "review": [
+    "M7_DESKTOP_READY build=8bad888ee0bf51ea5fa5b7c58ff16fc7",
+    "M8_CPL3_CREATED command=0x0000000000000001 pid=0x0000000000000008",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ]
+}
