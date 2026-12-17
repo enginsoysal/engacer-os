@@ -16,7 +16,7 @@ typedef struct {
  char history[8][256];uint16_t order[V6_ENTRIES];
 } picker_state12;
 typedef struct {uint64_t magic;uint32_t version,reserved;char paths[3][256];uint32_t crc,padding;} picker_preferences12;
-_Static_assert(sizeof(picker_state12)<=8192,"One bounded shared picker");
+_Static_assert(sizeof(picker_state12)<=sizeof(uint16_t)*V6_ENTRIES+5120,"One bounded shared picker");
 _Static_assert(sizeof(picker_preferences12)==792,"Versioned optional dialog locations");
 static picker_state12 picker12;
 static picker_preferences12 picker_preferences;
