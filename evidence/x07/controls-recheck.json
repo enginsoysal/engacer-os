@@ -1,0 +1,30 @@
+{
+  "commit": "3bf3ae1683917d7956d2cda578f0d8280dc3d825",
+  "iso": {
+    "sha256": "106ae663a0caf21f81e42b00191ab286d4b1e69bc18d47446bd5a2c5a773def8",
+    "size": 73914368
+  },
+  "replacement_sha256": "68637ba18a4edc49e196b7f554c9a78c50c6827a83287f24415cd618dc450234",
+  "rejected_evidence_mutations": {
+    "different ISO": "wrong build",
+    "no install": "install",
+    "missing fixture": "count",
+    "duplicate entry": "duplicate",
+    "corrupt original": "catalog changed during interrupted data write",
+    "no pause": "interruption",
+    "already closed": "interruption",
+    "no partial write": "partial extent",
+    "failed client": "exit",
+    "stale after retry": "bytes",
+    "cold loss": "count",
+    "no guest readback": "client",
+    "stale generation on create": "no create commit",
+    "changed catalog during interruption": "catalog changed during interrupted data write",
+    "false completed process": "process ended",
+    "wrong failed block": "unexpected failed block",
+    "wrong installation build": "install",
+    "contradictory serial exit": "process trace",
+    "extent past high water mark": "extent beyond volume high water mark",
+    "wrong bank after failure": "catalog changed during interrupted data write"
+  }
+}
