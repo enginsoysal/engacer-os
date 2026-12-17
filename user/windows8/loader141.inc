@@ -2481,6 +2481,16 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
     }else
 #endif
      fn=resolve8(dll,symbol,ordinal);
+#ifdef ENGINE_M14
+    if(!fn&&!driver_image1413){
+     fn=static_refusal8(dll,symbol,ordinal);
+     if(fn){
+      print8("Unavailable on call: ");print8(dll);print8("!");
+      if(symbol)print8(symbol);else number8(ordinal);
+      print8("\n");
+     }
+    }
+#endif
     if(!fn){
      print8("Unsupported import: ");print8(dll);print8("!");
      if(symbol)print8(symbol);else number8(ordinal);print8("\n");

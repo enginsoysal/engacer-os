@@ -62,6 +62,14 @@ static unsigned MS f_LocaleNameToLCID(const WCHAR *name,unsigned flags){
  last8(87);
  return 0;
 }
+/* Only advertise the concrete locale profiles backed by our NLS data. */
+static int MS f_IsValidLocale(unsigned locale,unsigned flags){
+ if(flags!=1 && flags!=2){last8(1004);return 0;}
+ return locale==0x409 || locale==0x7f;
+}
+static int MS f_IsValidLocaleName(const WCHAR *name){
+ return f_IsValidLocale(f_LocaleNameToLCID(name,0),2);
+}
 static int locale_copy1411(const void *value,unsigned units,WCHAR *out,int capacity){
  if(capacity<0||(!out&&capacity)){last8(87);return 0;}
  if(!capacity)return (int)units;

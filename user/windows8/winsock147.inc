@@ -1,3 +1,9 @@
+/* Network order is big-endian. The Win64 target is little-endian. */
+static uint16_t MS f_htons(uint16_t value){return __builtin_bswap16(value);}
+static uint32_t MS f_htonl(uint32_t value){return __builtin_bswap32(value);}
+static uint16_t MS f_ntohs(uint16_t value){return __builtin_bswap16(value);}
+static uint32_t MS f_ntohl(uint32_t value){return __builtin_bswap32(value);}
+
 /* Winsock subset with local UDP, local streams and outbound IPv4 TCP. */
 typedef struct {
  uint16_t version,high,max_sockets,max_datagram;

@@ -76,6 +76,7 @@ int mkdir8(const char*);
 int remove8(const char*);
 void progress8(unsigned,const char*);
 void init_win8(void);
+void *static_refusal8(const char*,const char*,unsigned);
 void *resolve8(const char*,const char*,unsigned);
 uint64_t pe8_load(const char*,unsigned*);
 uint64_t pe8_load_search1411(const char*,unsigned*,unsigned);

@@ -1242,6 +1242,48 @@ static unsigned MS f_vDbgPrintExWithPrefix(const char *prefix,unsigned component
  return 0;
 }
 typedef struct { uint64_t status, information; } io_status_block1413;
+static unsigned MS f_GetMaximumProcessorCount(uint16_t group){
+ if(group!=0&&group!=0xffff){last8(87);return 0;}
+ uint32_t info[12];f_GetSystemInfo(info);
+ return info[8];
+}
+/* The kernel does not expose power telemetry to user processes. Do not
+ * invent CPU frequencies or battery state. Let callers take their fallback. */
+static int32_t MS f_CallNtPowerInformation(unsigned level,const void *in,unsigned in_size,
+ void *out,unsigned out_size){
+ if(level==11){
+  if(in||in_size)return (int32_t)0xc000000du;
+  if(out_size<24*f_GetMaximumProcessorCount(0xffff))return (int32_t)0xc0000023u;
+  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,out_size,2,0,0))return (int32_t)0xc0000005u;
+ }
+ return (int32_t)0xc00000bbu;
+}
+/* Synchronous device control uses the same kernel grants as DeviceIoControl.
+ * No completion APC may be requested until we can deliver one. */
+static int32_t MS f_NtDeviceIoControlFile(HANDLE file,HANDLE event,void *apc,void *context,
+ io_status_block1413 *ios,unsigned code,void *input,unsigned in_size,void *output,unsigned out_size){
+ if(apc||context)return (int32_t)0xc00000bbu;
+ if(!ios||sys8(W8_SYS_ACCESS,(uintptr_t)ios,sizeof(*ios),2,0,0))return (int32_t)0xc0000005u;
+ if(event&&!f_ResetEvent(event))return (int32_t)0xc0000008u;
+ unsigned transferred=0;
+ uint32_t status=0;
+ if(!f_DeviceIoControl(file,code,input,in_size,output,out_size,&transferred,0)){
+  unsigned error=f_GetLastError();
+  switch(error){
+   case 1:status=0xc0000010u;break;
+   case 5:status=0xc0000022u;break;
+   case 6:status=0xc0000008u;break;
+   case 87:status=0xc000000du;break;
+   case 122:status=0xc0000023u;break;
+   case 998:status=0xc0000005u;break;
+   default:status=0xc0070000u|(error&65535u);
+  }
+ }
+ ios->information=status?0:transferred;
+ ios->status=status;
+ if(event&&!f_SetEvent(event))return (int32_t)0xc0000008u;
+ return (int32_t)status;
+}
 static int32_t MS f_NtQueryInformationFile(HANDLE handle,io_status_block1413 *ios,
                                           unsigned *mode,unsigned bytes,unsigned info_class){
  if(info_class!=16)return (int32_t)0xc0000003u; /* FileModeInformation */
@@ -2357,6 +2399,7 @@ static void MS f_type_info_destructor(void*p){(void)p; /* type_info carries no c
 #include "process142.inc"
 #include "exception142.inc"
 #ifdef ENGINE_M14
+#include "nt-queries.inc"
 #include "software-exception148.inc"
 #include "init-once148.inc"
 #include "shell-notify148.inc"
@@ -2594,6 +2637,7 @@ static const api8 api8_table[]={
  API8(PdhGetFormattedCounterValue,38),API8(PdhGetFormattedCounterArrayW,38),
  API8(PdhValidatePathW,38),API8(PdhExpandWildCardPathW,38),API8(PdhGetCounterInfoW,38),
  API8(PdhGetRawCounterValue,38),API8(PdhGetRawCounterArrayW,38),
+ API8(htons,37),API8(htonl,37),API8(ntohs,37),API8(ntohl,37),
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
  API8(SetFileCompletionNotificationModes,1),API8(WSAEnumProtocolsW,37),API8(AcceptEx,39),API8(GetAcceptExSockaddrs,39),
  API8(GetAdaptersAddresses,41),API8(GetAddrInfoW,37),API8(FreeAddrInfoW,37),
@@ -2617,6 +2661,10 @@ static const api8 api8_table[]={
  API8(SwitchToThread,1),
  API8(EnumTimeFormatsW,1),
  API8(EnumCalendarInfoExW,1),API8(GetCalendarInfoW,1),API8(GetNLSVersionEx,1),
+ API8(CallNtPowerInformation,42),API8(GetMaximumProcessorCount,1),
+ API8(NtSetInformationFile,30),API8(NtQueryVolumeInformationFile,30),
+ API8(NtQueryDirectoryFile,30),API8(NtQuerySystemInformation,30),API8(NtQueryInformationProcess,30),
+ API8(IsValidLocale,1),API8(IsValidLocaleName,1),
  API8(LCIDToLocaleName,1),API8(LocaleNameToLCID,1),API8(GetLocaleInfoEx,1),API8(GetLocaleInfoW,1),API8(ResolveLocaleName,1),API8(GetUserDefaultLocaleName,1),API8(GetUserPreferredUILanguages,1),
  API8(GetThreadLocale,1),API8(SetThreadLocale,1),
  API8(FlushProcessWriteBuffers,1),API8(ProcessIdToSessionId,1),
@@ -2636,7 +2684,7 @@ static const api8 api8_table[]={
  API8(RtlVirtualUnwind,30),API8(RtlLookupFunctionEntry,30),API8(RtlVirtualUnwind,1),API8(RtlLookupFunctionEntry,1),
  API8(VerSetConditionMask,30),
  API8(CreateEventA,1),
- API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),API8(NtQueryInformationFile,30),
+ API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),API8(NtDeviceIoControlFile,30),API8(NtQueryInformationFile,30),
  API8(RtlInstallFunctionTableCallback,30),API8(RtlDeleteFunctionTable,30),
  API8(RtlCaptureContext,30),API8(RtlCaptureContext,1),
  API8(RtlRestoreContext,30),API8(RtlRestoreContext,1),
@@ -2688,7 +2736,7 @@ static const api8 api8_table[]={
  API8(CoWaitForMultipleHandles,9),API8(CoRegisterInitializeSpy,9),API8(CoRevokeInitializeSpy,9),API8(CoCreateGuid,9),API8(CoGetObjectContext,9),API8(CoGetContextToken,9),API8(CoGetMarshalSizeMax,9),API8(CoMarshalInterface,9),API8(CoUnmarshalInterface,9),API8(CoReleaseMarshalData,9),API8(CoCreateFreeThreadedMarshaler,9),
  API8(VirtualAllocExNuma,1),API8(K32GetProcessMemoryInfo,1),
  API8(GetLogicalProcessorInformationEx,1),API8(GetThreadGroupAffinity,1),API8(GetProcessGroupAffinity,1),
- API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateMutexExW,1),API8(CreateFileMappingA,1),API8(CancelIoEx,1),API8(CancelSynchronousIo,1),
+ API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateSemaphoreA,1),API8(CreateMutexExW,1),API8(CreateFileMappingA,1),API8(CancelIoEx,1),API8(CancelSynchronousIo,1),
  API8(RtlInstallFunctionTableCallback,1),API8(RtlDeleteFunctionTable,1),
  API8(RtlAddFunctionTable,1),API8(RtlAddFunctionTable,30),
  API8(FlsGetValue2,1),API8(GetTempPath2W,1),API8(GetSystemTimePreciseAsFileTime,1),
@@ -2706,7 +2754,7 @@ static const api8 api8_table[]={
  API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),API8(HeapQueryInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),
- API8(SHGetFolderPathW,10),API8(SHFileOperationW,10),
+ API8(SHGetKnownFolderPath,10),API8(SHGetFolderPathW,10),API8(SHFileOperationW,10),
  API8(CreateToolhelp32Snapshot,1),API8(Process32FirstW,1),API8(Process32NextW,1),
  API8(WTSEnumerateProcessesW,31),API8(WTSFreeMemory,31),
  API8(GdiplusStartup,16),API8(GdiplusShutdown,16),API8(GdipAlloc,16),API8(GdipFree,16),
@@ -2938,9 +2986,48 @@ static int MS f_PlaySoundW(const WCHAR *sound,uintptr_t module,unsigned flags){
 #ifdef ENGINE_M14
 #include "usb-discovery1413.inc"
 #endif
+#ifdef ENGINE_M14
+/* Only statically imported OS calls may terminate on first use. Never
+ * advertise this as an export through GetProcAddress, or substitute it
+ * for an application DLL, a driver or an unknown provider. */
+void *static_refusal8(const char *dll,const char *name,unsigned ordinal){
+ unsigned provider=provider8(api_set_target1411(dll,name));
+ if(!provider)return 0;
+ if(!name&&(provider!=37||!ordinal||ordinal>151))return 0;
+ return (void *)(uintptr_t)target_guard145;
+}
+#endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  dll=api_set_target1411(dll,name);
+ /* Legacy Winsock ordinals share the named implementations and their state. */
+ if(!name&&!case8(dll,"ws2_32.dll")){
+  switch(ordinal){
+   case 1:return f_accept;
+   case 2:return f_bind;
+   case 3:return f_closesocket;
+   case 4:return f_connect;
+   case 5:return f_getpeername;
+   case 6:return f_getsockname;
+   case 7:return f_getsockopt;
+   case 8:return f_htonl;
+   case 9:return f_htons;
+   case 10:return f_ioctlsocket;
+   case 13:return f_listen;
+   case 14:return f_ntohl;
+   case 15:return f_ntohs;
+   case 16:return f_recv;
+   case 17:return f_recvfrom;
+   case 19:return f_send;
+   case 20:return f_sendto;
+   case 21:return f_setsockopt;
+   case 23:return f_socket;
+   case 111:return f_WSAGetLastError;
+   case 112:return f_WSASetLastError;
+   case 115:return f_WSAStartup;
+   case 116:return f_WSACleanup;
+  }
+ }
  if(!case8(dll,"cfgmgr32.dll")&&name){
   if(equal8(name,"CM_Get_Device_Interface_List_SizeW"))return f_CM_Get_Device_Interface_List_SizeW;
   if(equal8(name,"CM_Get_Device_Interface_ListW"))return f_CM_Get_Device_Interface_ListW;

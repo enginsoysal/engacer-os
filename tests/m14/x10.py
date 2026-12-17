@@ -86,40 +86,49 @@ def exercise():
             row["install_log"]=trace(g,phase+"-install")
             save(phase,row)
             shot(g,out,"install-result")
-def compile_driver():
+def compile_driver(probe=False):
     tools=pinned_tools()
     with TemporaryDirectory() as tmp:
         d=Path(tmp)
         imports="ExitProcess GetLastError CreateProcessW WaitForSingleObject GetExitCodeProcess CloseHandle"
+        if probe:imports="ExitProcess LoadLibraryW GetProcAddress CreateFileW CloseHandle IsValidLocale IsValidLocaleName CreateSemaphoreA WaitForSingleObject ReleaseSemaphore"
+        if probe=="refusal":imports="ExitProcess GetModuleHandleW GetProcAddress UnavailableProbeOperation"
         (d/"k.def").write_text("LIBRARY kernel32.dll\nEXPORTS\n"+imports.replace(" ","\n")+"\n")
         command([tools["lld-link"],"/lib","/machine:x64","/def:"+str(d/"k.def"),"/out:"+str(d/"k.lib")])
         command([tools["clang"],"--target=x86_64-pc-windows-msvc","-O2","-ffreestanding","-fno-builtin",
                  "-fno-stack-protector","-mno-stack-arg-probe","-I",d,"-c",
-                 Path(__file__).with_name("x10_driver.c"),"-o",d/"run.obj"])
+                 Path(__file__).with_name("x10_refusal.c" if probe=="refusal" else "x10_api.c" if probe else "x10_driver.c"),"-o",d/"run.obj"])
         command([tools["lld-link"],"/nodefaultlib","/timestamp:0","/subsystem:console","/manifest:no",
                  "/entry:entry","/dynamicbase","/fixed:no","/out:"+str(d/"run.exe"),d/"run.obj",d/"k.lib"])
         return (d/"run.exe").read_bytes()
 
 
-def generate():
+def generate(probe=False):
     identity=verify_install(disk)
     root=identity["root"]
+    docs="/Users/Owner/Documents"
     token="Probe"+secrets.token_hex(8)
     project=("cmake_minimum_required(VERSION 3.20)\nproject("+token+" LANGUAGES NONE)\n"
              "add_custom_target("+token+"Target ALL COMMAND \"${CMAKE_COMMAND}\" -E echo "+token+")\n")
-    binary=compile_driver()
+    binary=compile_driver(probe)
     with disk.open("rb") as f:
         _,entries=catalog(f)
-        require(not any(k.startswith(root+"/result") for k in entries),"existing output")
+        require(not any(k.startswith(docs+"/result") for k in entries),"existing output")
     vol=StoppedDisk(disk,library())
     try:
+        if not probe:
+            make_binary=Path(os.environ["MAKE_EXE"]).read_bytes()
+            require(digest(make_binary)=="871a26336889f43cb0b980a2d175f029e2e49958870976f7fd262218673c99d2","original GNU Make required")
+            vol.put(root+"/mingw32-make.exe",make_binary)
         vol.put(root+"/driver.exe",binary)
-        vol.mkdir(root+"/fixture")
-        vol.put(root+"/fixture/CMakeLists.txt",project.encode())
+        vol.mkdir(docs+"/fixture")
+        vol.put(docs+"/fixture/CMakeLists.txt",project.encode())
     finally:vol.close()
     row=dict(media,installed=identity,project=project,caller=digest(binary))
-    save("generate",row)
-    with boot("cold") as g:
+    label="refusal" if probe=="refusal" else "api" if probe else "cold"
+    key=label if probe else "generate"
+    save(key,row)
+    with boot(label) as g:
         p=ui.Pointer(g)
         front(g,p)
         p.desktop(12208,True)
@@ -128,18 +137,28 @@ def generate():
         choose_file(g,p,root+"/driver.exe")
         try:
             row["output"]=task(g,p,54011,timeout=600)
+        except AssertionError as error:
+            row["error"]=str(error)
+            if probe!="refusal":raise
+            require("Unavailable on call: kernel32.dll!UnavailableProbeOperation" in str(error)
+                    and "Required Windows API is unavailable" in str(error),"unexpected refusal")
+        else:
+            require(probe!="refusal","unavailable API returned")
         finally:
-            row["trace"]=trace(g,"cold")
-            shot(g,out,"cold")
-            save("generate",row)
+            row["trace"]=trace(g,label)
+            shot(g,out,label)
+            save(key,row)
+    if probe:return
+    require("M142_CHILD_EXIT" in (out/"cold.txt").read_text(),"no child exit")
+    row["make_tool"]=digest(make_binary)
     with disk.open("rb") as f:
         _,entries=catalog(f)
-        for name,expected in [("Makefile",token+"Target"),("CMakeCache.txt","CMAKE_PROJECT_NAME:STATIC="+token)]:
-            data=read(f,entries[root+"/result/"+name])
+        for name,expected in [("Makefile",token+"Target:"),("CMakeCache.txt","CMAKE_PROJECT_NAME:STATIC="+token)]:
+            data=read(f,entries[docs+"/result/"+name])
             require(expected.encode() in data,name)
             row[name]=digest(data)
             (out/name).write_bytes(data)
-    save("generate",row)
+    save(key,row)
 
 if phase=="setup":
     work=ui.q.new_work("x10")
@@ -152,10 +171,17 @@ else:
     require(json.loads((out/"results.json").read_bytes())["media"]==media["media"],"wrong media")
     work=Path((out/"work").read_text())
     disk=work/"owned.img"
+    if phase in ("api","refusal","generate"):
+        # Keep the original install untouched. Each trial starts from the same
+        # stopped guest image, with independently compared full-disk hashes.
+        from x10_clone import copy_sparse
+        work,disk,proof=copy_sparse(disk,"x10")
+        save(phase+"-clone",proof)
     if phase=="cmake":
         exercise()
         save("installed",verify_install(disk))
     elif phase=="generate":generate()
+    elif phase in ("api","refusal"):generate(phase)
     else:raise ValueError(phase)
 require(verify()==media,"media changed")
 print(phase,"complete")

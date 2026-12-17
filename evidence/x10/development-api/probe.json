@@ -1,0 +1,12 @@
+{
+  "qualification": false,
+  "base_install": "3e9e02083f6ca44138f201998acd193fc30e28c6",
+  "runtime_sha256": "dbd09db05b44822c89096895fcbe7ae4203c9f6d5bda61316e01e725281c8072",
+  "probe_sha256": "47611b29191df4e22c01443d4e3bda2e49840dd398e503a44f748543cfebcd67",
+  "output": "Mapped PE image: driver.exe bytes=16384 source-fnv32=2038671111\nPE source path: /Applications/Windows/{2F8454E1-E89E-4EBD-AC0F-71BDF7D1BEA5}/driver.exe\nRunning the Windows executable in a protected process.\n\n",
+  "trace": [
+    "M7_DESKTOP_READY build=b332b508cdfbae334b76d62292805ba5",
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ]
+}

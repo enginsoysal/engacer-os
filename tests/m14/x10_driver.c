@@ -11,13 +11,13 @@ API int GetExitCodeProcess(H,unsigned*);
 API int CloseHandle(H);
 API unsigned GetLastError(void);
 API __declspec(noreturn) void ExitProcess(unsigned);
-static W command[]=L"\"C:\\Program Files\\CMake\\bin\\cmake.exe\" -S \"C:\\Program Files\\CMake\\fixture\" -B \"C:\\Program Files\\CMake\\result\" -G \"NMake Makefiles\" -DCMAKE_MAKE_PROGRAM=nmake";
+static W command[]=L"\"C:\\Program Files\\CMake\\bin\\cmake.exe\" -S \"C:\\Users\\Owner\\Documents\\fixture\" -B \"C:\\Users\\Owner\\Documents\\result\" -G \"MinGW Makefiles\" -DCMAKE_MAKE_PROGRAM=\"C:/Program Files/CMake/mingw32-make.exe\"";
 static uint64_t startup[13]={104};
 void entry(void){
  info child;
  if(!CreateProcessW(0,command,0,0,0,0x08000000,0,0,startup,&child))
   ExitProcess(0x10000|GetLastError());
- if(WaitForSingleObject(child.process,180000)!=0)ExitProcess(0x20000);
+ if(WaitForSingleObject(child.process,480000)!=0)ExitProcess(0x20000);
  unsigned code;
  if(!GetExitCodeProcess(child.process,&code))ExitProcess(0x30000|GetLastError());
  if(!CloseHandle(child.process)||!CloseHandle(child.thread))ExitProcess(0x40000);
