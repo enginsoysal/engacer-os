@@ -58,7 +58,10 @@ def sha_file(path):
     return digest.hexdigest()
 
 def entries(g):
-    addr,size=ui.symbol('volume',installed=True)
+    try:
+        addr,size=ui.symbol('volume',64+3*280*1536+4096,installed=True)
+    except AssertionError:
+        addr,size=ui.symbol('volume',64+3*280*1024+4096,installed=True)
     capacity=(size-64-4096)//(3*280)
     assert capacity in (1024,1536) and size==64+3*280*capacity+4096
     raw=ui.memory(g,addr+64,capacity*280);result={}
