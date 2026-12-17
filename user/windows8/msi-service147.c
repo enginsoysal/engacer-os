@@ -1,5 +1,6 @@
 /* Lazy native MSI entry: preview, fresh install, or cached-source ownership undo. */
 #include "msi-plan147.h"
+#include "msi-condition147.h"
 #include "msi_db.h"
 #include "cab147.h"
 #include "appx-archive1412.h"
