@@ -61,7 +61,7 @@ static unsigned installer_user_grant147(const char*path,unsigned ancestor){
  if(prefix8(path,recovery)||(!component&&prefix8(path,programs)))return 1;
  return ancestor&&(prefix8(recovery,path)||(!component&&prefix8(programs,path)));
 }
-static int64_t staging_move147(const char*source,const char*target){
+static int64_t staging_check147(const char*source,const char*target){
  if(!installer_authority147())return -5;
  if(input8.command==W8_REMOVE){
   char ready[256],product[256];
@@ -76,5 +76,10 @@ static int64_t staging_move147(const char*source,const char*target){
  if(file_object_slot143(source)<FILE_OBJECTS143||file_object_slot143(target)<FILE_OBJECTS143)return -32;
  /* This path is for untouched native staging files, never Windows file objects. */
  char record[256];metadata_path143(source,record);if(find8(record))return -50;metadata_path143(target,record);if(find8(record))return -50;
+ return 0;
+}
+static int64_t staging_move147(const char*source,const char*target){
+ int64_t check=staging_check147(source,target);
+ if(check)return check;
  return v6_rename(m6_volume(),source,target,0)?-1117:0;
 }

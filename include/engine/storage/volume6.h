@@ -42,6 +42,12 @@ unsigned v6_format(v6_volume*);
 unsigned v6_mount(v6_volume*);
 #ifdef ENGINE_M14
 unsigned v6_import_staged(v6_volume*);
+#define V6_GROUP 128u
+typedef struct {char from[256],to[256];} v6_move;
+unsigned v6_collect(v6_volume*);
+unsigned v6_publish(v6_volume*);
+void v6_discard(v6_volume*);
+unsigned v6_move_files(v6_volume*,const v6_move*,unsigned);
 #endif
 unsigned v6_mkdir(v6_volume*,const char*);
 unsigned v6_put(v6_volume*,const char*,uint64_t,v6_source,void*);

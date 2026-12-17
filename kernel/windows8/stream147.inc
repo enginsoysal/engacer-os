@@ -1,7 +1,12 @@
 /* One owner of the existing V6 staged extent; no whole-file dirty allocation. */
 static uint32_t stream_owner147,stream_phase147;
 static uint64_t stream_expected147,stream_received147;
-static void stream_release147(void){if(stream_owner147&&stream_owner147==input8.process_id){v6_stream_abort(m6_volume());stream_owner147=stream_phase147=0;stream_expected147=stream_received147=0;}}
+static uint32_t collection_owner147;
+static void stream_release147(void){
+ if(collection_owner147&&collection_owner147==input8.process_id){
+  v6_discard(m6_volume());collection_owner147=0;
+ }
+ if(stream_owner147&&stream_owner147==input8.process_id){v6_stream_abort(m6_volume());stream_owner147=stream_phase147=0;stream_expected147=stream_received147=0;}}
 static void maintenance_stage1410(char path[256]){
  copy8(path,input8.product_root,256);
  path_append143(path,W8_MAINTAIN_STAGE1410,256);
@@ -227,6 +232,17 @@ static int64_t maintain_call1410(uint64_t operation){
 static int64_t stream_call147(uint64_t operation,uint64_t address,uint64_t bytes,uint64_t d,uint64_t e){
  unsigned repairing=maintenance_authority1410();
  if(d||e||(!repairing&&(input8.command!=W8_INSTALL||!installer_authority147())))return -5;
+ if(operation==8){
+  if(address||bytes||repairing||stream_owner147)return -87;
+  if(!collection_owner147)return 0;
+  if(collection_owner147!=input8.process_id)return -5;
+  unsigned status=v6_publish(m6_volume());
+  if(status)stream_release147();else collection_owner147=0;
+  return status?-1117:0;
+ }
+ if(operation==6&&collection_owner147==input8.process_id&&!stream_owner147){
+  stream_release147();return 0;
+ }
  if(operation==1){
   if(stream_owner147)return -170;if(bytes>WIN_MSI_FILE_MAX147)return -1816;char path[256];if(string8(address,path,sizeof(path))||!path8(path,1))return -5;
   unsigned root=length8(input8.product_root);if(memcmp(path,input8.product_root,root)||path[root]!='/')return -5;
@@ -254,6 +270,13 @@ static int64_t stream_call147(uint64_t operation,uint64_t address,uint64_t bytes
  if(stream_received147!=stream_expected147)return -87;
  if(operation==3){if(stream_phase147)return -87;if(v6_stream_seal11(m6_volume())){stream_release147();return -1117;}stream_phase147=1;return 0;}
  if(operation==4){if(stream_phase147!=1)return -87;unsigned done=0;for(unsigned i=0;i<128&&!done;++i)if(v6_stream_check11(m6_volume(),&done)){stream_release147();return -1117;}if(done)stream_phase147=2;return done;}
+ if(operation==7){
+  if(stream_phase147!=2||repairing||(collection_owner147&&collection_owner147!=input8.process_id))return -87;
+  collection_owner147=input8.process_id;
+  if(v6_collect(m6_volume())){stream_release147();return -1117;}
+  stream_owner147=stream_phase147=0;stream_expected147=stream_received147=0;
+  return 0;
+ }
  if(operation==5){if(stream_phase147!=2)return -87;unsigned status=v6_stream_finish(m6_volume());stream_owner147=stream_phase147=0;stream_expected147=stream_received147=0;return status?-1117:0;}
  return -87;
 }

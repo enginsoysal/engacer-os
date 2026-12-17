@@ -229,7 +229,7 @@ unsigned v6_format(v6_volume*v){
  zero(v->entries,TABLE_BYTES);zero(v->previous,TABLE_BYTES);zero(v->pending,TABLE_BYTES);v->generation=0;v->active=1;v->previous_valid=0;
  unsigned s=commit(v);if(s)return s;v->mounted=1;v->readonly=0;return V6_OK;
 }
-static unsigned prepare(v6_volume*v,const char*p,int*index){
+static unsigned slot_for(v6_volume*v,const char*p,int*index){
  if(!v->mounted||v->readonly)return V6_RO;if(!valid_path(p)||!parent_exists(v,p))return V6_INVALID;
 #ifdef ENGINE_M14
  if(mutation_guard148){unsigned denied=mutation_guard148(v,p,0);if(denied)return denied;}
@@ -240,9 +240,68 @@ static unsigned prepare(v6_volume*v,const char*p,int*index){
   if(capacity_report)capacity_report("volume_catalog_full");
 #endif
   return V6_FULL;
- }copy(v->pending,v->entries,TABLE_BYTES);return V6_OK;
+ }return V6_OK;
+}
+static unsigned prepare(v6_volume*v,const char*p,int*index){
+ unsigned result=slot_for(v,p,index);
+ if(!result)copy(v->pending,v->entries,TABLE_BYTES);
+ return result;
 }
 unsigned v6_mkdir(v6_volume*v,const char*p){int n;unsigned s=prepare(v,p,&n);if(s)return s;if(v->entries[n].kind)return V6_EXISTS;v6_entry *e=v->pending+n;zero(e,sizeof(*e));unsigned i=0;do{e->path[i]=p[i];}while(p[i++]);e->kind=2;return commit(v);}
+#if defined(ENGINE_M14) && defined(ENGINE_M7)
+/* Sealed writes reserve extents but are not names in the mounted catalog
+ * until the whole group passes the usual bank commit and readback. */
+static struct {v6_volume *volume;unsigned used;v6_entry files[V6_GROUP];} staged;
+void v6_discard(v6_volume *v){
+ if(staged.volume==v)zero(&staged,sizeof(staged));
+}
+unsigned v6_publish(v6_volume *v){
+ if(!staged.used)return V6_OK;
+ if(staged.volume!=v||!v->mounted||v->readonly)return V6_INVALID;
+ copy(v->pending,v->entries,TABLE_BYTES);
+ unsigned at=0;
+ for(unsigned i=0;i<staged.used;i++){
+  const v6_entry *file=staged.files+i;
+  if(find(v->entries,file->path)>=0||!parent_exists(v,file->path))return V6_INVALID;
+  while(at<V6_ENTRIES&&v->pending[at].kind)++at;
+  if(at==V6_ENTRIES)return V6_FULL;
+  copy(v->pending+at++,file,sizeof(*file));
+ }
+ unsigned result=commit(v);
+ if(!result)v6_discard(v);
+ return result;
+}
+unsigned v6_collect(v6_volume *v){
+ if(stream7.volume!=v||!stream7.verified_done||!stream7.sealed||v->readonly||
+    (staged.volume&&staged.volume!=v)||staged.used>=V6_GROUP)return V6_INVALID;
+ for(unsigned i=0;i<staged.used;i++)if(equal(staged.files[i].path,stream7.path))return V6_EXISTS;
+ staged.volume=v;
+ v6_entry *e=staged.files+staged.used++;
+ copy(e->path,stream7.path,256);
+ e->kind=1;e->first=stream7.size?stream7.first:0;e->size=stream7.size;e->crc=~stream7.sum;
+ v6_stream_abort(v);
+ return staged.used==V6_GROUP?v6_publish(v):V6_OK;
+}
+unsigned v6_move_files(v6_volume *v,const v6_move *moves,unsigned n){
+ if(!v->mounted||v->readonly||!moves||!n||n>V6_GROUP)return V6_INVALID;
+ copy(v->pending,v->entries,TABLE_BYTES);
+ for(unsigned i=0;i<n;++i){
+  const char *from=moves[i].from,*to=moves[i].to;
+  if(!valid_path(from)||!valid_path(to)||!parent_exists(v,to))return V6_INVALID;
+  int index=find(v->entries,from);
+  if(index<0||v->entries[index].kind!=1||!equal(v->pending[index].path,from))return V6_INVALID;
+  if(find(v->entries,to)>=0)return V6_EXISTS;
+  for(unsigned j=0;j<i;++j)if(equal(moves[j].to,to))return V6_EXISTS;
+  if(mutation_guard148){
+   unsigned denied=mutation_guard148(v,from,0);
+   if(denied)return denied;
+  }
+  zero(v->pending[index].path,256);
+  for(unsigned j=0;to[j];++j)v->pending[index].path[j]=to[j];
+ }
+ return commit(v);
+}
+#endif
 static uint64_t allocate(v6_volume*v,uint64_t n){
  uint64_t first=V6_DATA_START;
 #if defined(ENGINE_M14) && defined(ENGINE_M7)
@@ -257,14 +316,24 @@ static uint64_t allocate(v6_volume*v,uint64_t n){
   }
  }
  if(stream7.volume==v&&stream7.first+stream7.pages>tail)tail=stream7.first+stream7.pages;
+ if(staged.volume==v)for(unsigned i=0;i<staged.used;i++){
+  uint64_t end=staged.files[i].first+count(staged.files[i].size);
+  if(end>tail)tail=end;
+ }
  if(tail<=v->blocks&&n<=v->blocks-tail)return tail;
 #endif
  /* Each conflict advances past an extent; at most two tables of extents. */
- for(unsigned attempts=0;attempts<=V6_ENTRIES*2;++attempts){if(first>v->blocks||n>v->blocks-first)return 0;uint64_t next=first;
+ for(unsigned attempts=0;attempts<=V6_ENTRIES*2+128;++attempts){if(first>v->blocks||n>v->blocks-first)return 0;uint64_t next=first;
 #ifdef ENGINE_M7
   if(stream7.volume==v&&first<stream7.first+stream7.pages&&stream7.first<first+n)next=stream7.first+stream7.pages;
 #endif
   for(unsigned bank=0;bank<1+v->previous_valid;++bank){const v6_entry*t=bank?v->previous:v->entries;for(unsigned i=0;i<V6_ENTRIES;++i){uint64_t m=count(t[i].size);if(m&&first<t[i].first+m&&t[i].first<first+n&&next<t[i].first+m)next=t[i].first+m;}}
+#if defined(ENGINE_M14) && defined(ENGINE_M7)
+  if(staged.volume==v)for(unsigned i=0;i<staged.used;i++){
+   uint64_t start=staged.files[i].first,end=start+count(staged.files[i].size);
+   if(first<end&&start<first+n&&end>next)next=end;
+  }
+#endif
   if(next==first)return first;first=next;
  }return 0;
 }
@@ -334,7 +403,7 @@ unsigned v6_stream_begin(v6_volume*v,const char*p,uint64_t limit){
 #else
  if(stream7.volume||!limit||limit>64u*1024*1024)return V6_LIMIT;
 #endif
- int n;unsigned s=prepare(v,p,&n);if(s)return s;if(v->entries[n].kind)return V6_EXISTS;
+ int n;unsigned s=slot_for(v,p,&n);if(s)return s;if(v->entries[n].kind)return V6_EXISTS;
  uint64_t pages=count(limit),first=allocate(v,pages);if(!first)return no_extent(pages,v);
  zero(&stream7,sizeof(stream7));stream7.volume=v;stream7.first=first;stream7.pages=pages;stream7.limit=limit;stream7.sum=~0u;
  unsigned i=0;do{stream7.path[i]=p[i];}while(p[i++]);return V6_OK;

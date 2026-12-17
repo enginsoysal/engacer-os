@@ -2445,7 +2445,22 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  ){return -1;}
  unsigned s=f->rax==W8_SYS_MKDIR?v6_mkdir(m6_volume(),path):file_delete143(path);if(b&&s==V6_EXISTS)return -80;if(!s&&f->rax==W8_SYS_MKDIR&&input8.command==W8_INSTALL&&equal8(path,input8.product_root))created_root8=1;return !s||s==V6_EXISTS?0:-1;}
- case W8_SYS_MOVE:{char destination[256];if(string8(a,path,256)||string8(b,destination,256)||!path8(path,1)||!path8(destination,1)||d||e)return -1;
+ case W8_SYS_MOVE:{
+#ifdef ENGINE_M14
+ if(c==3){
+  static v6_move moves[V6_GROUP];
+  if(input8.command!=W8_INSTALL||!installer_authority147()||!b||b>V6_GROUP||d||e)return -87;
+  if(user8(a,moves,b*sizeof(*moves),0))return -998;
+  for(unsigned i=0;i<b;++i){
+   const char *from=moves[i].from,*to=moves[i].to;
+   if(from[255]||to[255]||!path8(from,1)||!path8(to,1))return -5;
+   int64_t check=staging_check147(from,to);
+   if(check)return check;
+  }
+  return v6_move_files(m6_volume(),moves,(unsigned)b)?-1117:0;
+ }
+#endif
+ char destination[256];if(string8(a,path,256)||string8(b,destination,256)||!path8(path,1)||!path8(destination,1)||d||e)return -1;
 #ifdef ENGINE_M14
  if(c==2)return staging_move147(path,destination);
 #endif

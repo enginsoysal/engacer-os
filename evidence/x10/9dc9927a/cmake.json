@@ -1,0 +1,45 @@
+{
+  "commit": "9dc9927a363fdfa46fe39faf6725c49a5fc983fa",
+  "build_id": "bdc70fd00a9160ad8dd09ada02cf8f20",
+  "sources_checked": 970,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "a7c66d962f4fdb1bd9f0fda767331c10295598f2651189d4a990cce0a4bc8ee2",
+      "size": 74569728
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "399516c3cda267e640fe5af337fde1d67b1247eba679b5affb92f381c0d27b8e",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "e524b59e7aa76b06ae25b049316352804819eddaab7bb2fd1900ccc747ff559f",
+      "size": 4579760
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "d47c8a2fac6aafc958033ec592b5823aa879ff2c1eae2cce22644c9e74a5e65c",
+      "size": 1950128
+    }
+  },
+  "sha256": "0041a25845bc8c399b42d20f836616cb0b7020a8605348c089563bbc0c023356",
+  "message": "Read-only MSI preview complete. No installation was performed.",
+  "output": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=573440 source-fnv32=942446129\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI first-sequence properties applied: 1 skipped: 7\nMSI original product: CMake\nSelected original files: 9115 bytes: 149795868\nAuthored registry entries: 4 shortcuts: 4\nMSI execute actions: 27 custom-action metadata: 12\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+  "buttons": [
+    12004,
+    12003,
+    12011
+  ],
+  "review": [
+    "M7_DESKTOP_READY build=bdc70fd00a9160ad8dd09ada02cf8f20",
+    "M8_CPL3_CREATED command=0x0000000000000001 pid=0x0000000000000008",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "install_log": [
+    "M7_DESKTOP_READY build=bdc70fd00a9160ad8dd09ada02cf8f20",
+    "M8_CPL3_CREATED command=0x0000000000000001 pid=0x0000000000000008",
+    "M8_JOB_DONE code=0x0000000000000000",
+    "M8_CPL3_CREATED command=0x0000000000000002 pid=0x0000000000000009",
+    "M8_JOB_FAILED code=0x000000000000045d"
+  ]
+}

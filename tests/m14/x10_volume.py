@@ -6,7 +6,7 @@ import struct
 import zlib
 from fixture1 import library, types
 
-lib=library()
+lib=library(['stream_seal11','stream_check11','collect','publish','discard','move_files'])
 blocks=4096
 disk=bytearray(blocks*4096)
 base=c.addressof((c.c_char*len(disk)).from_buffer(disk))
@@ -72,3 +72,45 @@ disk[4096+count*280]^=1
 check(fetch(mount())==original,'failed CRC fallback')
 print(json.dumps(dict(scope='host volume with synthetic initial table',initial=count,inserted_slot=count,
                       failed_blocks=failures,remount=True,corruption_fallback=True)))
+
+class Move(c.Structure):
+    _fields_=[('source',c.c_char*256),('target',c.c_char*256)]
+def stage(v,i):
+    data=bytes([i])*65
+    check(not lib.v6_stream_begin(c.byref(v),('/stage%d'%i).encode(),len(data)),'begin')
+    check(not lib.v6_stream_append(c.byref(v),data,len(data)),'append')
+    check(not lib.v6_stream_seal11(c.byref(v)),'seal')
+    done=c.c_uint()
+    while not done.value:
+        check(not lib.v6_stream_check11(c.byref(v),c.byref(done)),'verify')
+    return lib.v6_collect(c.byref(v))
+
+v=mount()
+for i in range(127):check(not stage(v,i),'collect')
+check(not mount().entries[count+1].kind,'early publication')
+check(not stage(v,127),'publish full group')
+v=mount()
+moves=(Move*128)()
+for i,m in enumerate(moves):
+    m.source=('/stage%d'%i).encode()
+    m.target=('/target%d'%i).encode()
+moves[127].target=moves[0].target
+check(lib.v6_move_files(c.byref(v),moves,128)==4,'duplicate destination accepted')
+check(mount().entries[count+1].path==b'/stage0','partial rename')
+moves[127].target=b'/target127'
+check(not lib.v6_move_files(c.byref(v),moves,128),'rename')
+v=mount()
+for i,m in enumerate(moves):
+    key=m.target
+    check(fetch(v)==bytes([i])*65,'group contents')
+check(not stage(v,0),'last group')
+fault=(1-v.active)*841
+check(lib.v6_publish(c.byref(v))==1,'failed header')
+lib.v6_discard(c.byref(v))
+fault=None
+v=mount()
+check(not v.entries[count+129].kind,'failed group appeared')
+check(not stage(v,1) and not lib.v6_publish(c.byref(v)),'last group publish')
+key=b'/stage1'
+check(fetch(mount())==bytes([1])*65,'last group bytes')
+print('128 staged and promoted, duplicate and failed header refused, final partial group persisted')

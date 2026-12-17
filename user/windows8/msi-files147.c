@@ -4,11 +4,12 @@
 #include "cab147.h"
 static unsigned stream_status147(unsigned op,const void*data,uint64_t bytes){int64_t status=(int64_t)sys8(W8_SYS_STREAM147,op,(uint64_t)(uintptr_t)data,bytes,0,0);return status<0?(unsigned)-status:0;}
 static unsigned stream_write147(const void*data,unsigned bytes){const uint8_t*p=data;while(bytes){unsigned n=bytes>4096?4096:bytes;unsigned status=stream_status147(2,p,n);if(status)return status;p+=n;bytes-=n;}return 0;}
-static unsigned stream_finish147(void){
+static unsigned stream_end147(unsigned operation){
  unsigned status=stream_status147(3,0,0);if(status)return status;
  for(;;){int64_t done=(int64_t)sys8(W8_SYS_STREAM147,4,0,0,0,0);if(done<0)return (unsigned)-done;if(done)break;sys8(W8_SYS_YIELD,0,0,0,0,0);}
- return stream_status147(5,0,0);
+ return stream_status147(operation,0,0);
 }
+static unsigned stream_finish147(void){return stream_end147(5);}
 static unsigned write_staged1412(const char *path,const void *data,unsigned bytes){
  unsigned status=stream_status147(1,path,bytes);
  if(!status)status=stream_write147(data,bytes);
@@ -162,7 +163,7 @@ unsigned msif_hash147(const char*path,uint64_t bytes,uint8_t hash[32]){
 typedef struct {msia_plan147*plan;msij147*journal;const cab147_archive*archive;uint16_t *map;const win_tx_file147 *repair[256];unsigned maintenance,active,current,offset,completed,status;engine_sha256_context hash;} stage147;
 static unsigned finish_file147(stage147*s){
  if(!s->active)return 0;msia_file147*f=s->plan->files+s->current;if(s->offset!=f->size)return 23;
- unsigned status=stream_finish147();if(status)return status;if(!engine_sha256_final(&s->hash,f->sha256))return 87;
+ unsigned status=stream_end147(!s->maintenance&&s->plan->selected_files>256?7:5);if(status)return status;if(!engine_sha256_final(&s->hash,f->sha256))return 87;
  char path[256];status=msia_file_path147(s->plan,s->current,path);if(status)return status;
  if(s->maintenance==1){
   if(memcmp(f->sha256,s->repair[s->current]->sha,32))return 23;
@@ -328,6 +329,7 @@ unsigned msif_stage147(msia_plan147*p,msij147*j){
  if(!status)status=msij_file147(j,WIN_TX_FILE147,".EngacerMSI/source.msi",bytes,p->source_sha256,WIN_TX_CACHE147);
  if(!status){unsigned walk=cab147_walk(archive,stage_sink147,s);status=s->status?s->status:walk?13:finish_file147(s);}
  if(!status&&s->completed!=p->selected_files)status=13;
+ if(!status&&p->selected_files>256)status=stream_status147(8,0,0);
  if(status)(void)stream_status147(6,0,0);free8(s->map);free8(s);cab147_close(archive);msi8_close_stream(&cabinet);return status;
 }
 static const win_tx_file147 *repair_record1410(const msij147 *journal,const char *relative){
@@ -767,10 +769,30 @@ unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void 
 }
 unsigned msif_promote147(const msia_plan147*p){
  if(!p||!p->costed)return 87;
- for(unsigned i=0;i<p->file_count;++i)if(p->files[i].selected){char from[256],to[256],parent[256];unsigned status=stage_path147(p,i,from);if(!status)status=msia_file_path147(p,i,to);if(status)return status;copy8(parent,to,sizeof(parent));unsigned n=len8(parent);while(n&&parent[n-1]!='/')--n;if(!n)return 87;parent[n-1]=0;status=msif_directory147(parent);if(status)return status;
-  int64_t moved=(int64_t)sys8(W8_SYS_MOVE,(uint64_t)(uintptr_t)from,(uint64_t)(uintptr_t)to,2,0,0);if(moved<0)return (unsigned)-moved;
+ typedef struct {char from[256],to[256];} move147;
+ unsigned capacity=p->selected_files>256?128:1;
+ move147 *moves=calloc8(capacity,sizeof(*moves));
+ if(!moves)return 8;
+ unsigned used=0,done=0,status=0;
+ for(unsigned i=0;!status&&i<p->file_count;++i)if(p->files[i].selected){
+  move147 *move=moves+used;
+  status=stage_path147(p,i,move->from);
+  if(!status)status=msia_file_path147(p,i,move->to);
+  if(status)break;
+  char parent[256];copy8(parent,move->to,sizeof(parent));
+  unsigned n=len8(parent);while(n&&parent[n-1]!='/')--n;
+  if(!n){status=87;break;}
+  parent[n-1]=0;status=msif_directory147(parent);if(status)break;
+  ++used;++done;
+  if(used==capacity||done==p->selected_files){
+   int64_t result=capacity==1?sys8(W8_SYS_MOVE,(uintptr_t)move->from,(uintptr_t)move->to,2,0,0):
+                              sys8(W8_SYS_MOVE,(uintptr_t)moves,used,3,0,0);
+   if(result<0)status=(unsigned)-result;
+   used=0;
+  }
  }
- return 0;
+ free8(moves);
+ return status?status:(used||done!=p->selected_files?13:0);
 }
 unsigned msif_directories1412(const msij147 *journal,unsigned create){
  for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){

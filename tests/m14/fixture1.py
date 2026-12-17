@@ -16,7 +16,7 @@ spec.loader.exec_module(types)
 types.Volume=types.volume_type(12288)
 
 def library(extra=()):
-    assert all(name in ['remove']for name in extra)
+    assert all(name in ['remove','stream_seal11','stream_check11','collect','publish','discard','move_files']for name in extra)
     work = ROOT/'build/m14-native/host-volume'/uuid.uuid4().hex
     work.mkdir(parents=True, exist_ok=True)
     tools = pinned_tools()
