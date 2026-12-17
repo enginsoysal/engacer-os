@@ -52,16 +52,17 @@ def document(path,wanted,limit=1024*1024):
             raise AssertionError('Primary GPT entry array CRC mismatch')
         start=struct.unpack_from('<Q',table,4*128+32)[0]*512
         banks=[]
-        for bank in range(2):
-            disk.seek(start+bank*71*4096);head=disk.read(4096)
+        for version,slots,bank in ((v,n,b) for v,n in ((1,1024),(2,1536)) for b in range(2)):
+            disk.seek(start+bank*(1+(slots*280+4095)//4096)*4096);head=disk.read(4096)
+            if len(head)!=4096 or struct.unpack_from('<II',head,8)!=(version,280) or struct.unpack_from('<I',head,32)[0]!=slots:continue
             if len(head)!=4096 or head[:8]!=b'ENGINEV6' or zlib.crc32(head[:4092])!=struct.unpack_from('<I',head,4092)[0]:continue
-            raw=disk.read(1024*280)
-            if len(raw)!=1024*280 or zlib.crc32(raw)!=struct.unpack_from('<I',head,36)[0]:continue
+            raw=disk.read(slots*280)
+            if len(raw)!=slots*280 or zlib.crc32(raw)!=struct.unpack_from('<I',head,36)[0]:continue
             banks.append((struct.unpack_from('<Q',head,24)[0],raw))
         if not banks:
             raise AssertionError('No valid Engine volume metadata bank')
         raw=max(banks)[1]
-        for i in range(1024):
+        for i in range(len(raw)//280):
             record=raw[i*280:(i+1)*280]
             if record[:256].split(b'\0')[0].decode()!=wanted:continue
             first,size,crc,kind=struct.unpack_from('<QQII',record,256)

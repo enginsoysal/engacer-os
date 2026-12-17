@@ -9,7 +9,10 @@ IO=c.CFUNCTYPE(c.c_uint,c.c_void_p,c.c_uint64,c.c_void_p,c.c_uint)
 FLUSH=c.CFUNCTYPE(c.c_uint,c.c_void_p)
 SOURCE=c.CFUNCTYPE(c.c_uint,c.c_void_p,c.c_uint64,c.c_void_p,c.c_uint)
 class Entry(c.Structure):_fields_=[('path',c.c_char*256),('first',c.c_uint64),('size',c.c_uint64),('crc',c.c_uint32),('kind',c.c_uint32)]
-class Volume(c.Structure):_fields_=[('context',c.c_void_p),('read',IO),('write',IO),('flush',FLUSH),('blocks',c.c_uint64),('generation',c.c_uint64),('active',c.c_uint),('mounted',c.c_uint),('readonly',c.c_uint),('previous_valid',c.c_uint),('entries',Entry*1024),('previous',Entry*1024),('pending',Entry*1024),('page',c.c_ubyte*4096)]
+def volume_type(capacity):
+    class Volume(c.Structure):_fields_=[('context',c.c_void_p),('read',IO),('write',IO),('flush',FLUSH),('blocks',c.c_uint64),('generation',c.c_uint64),('active',c.c_uint),('mounted',c.c_uint),('readonly',c.c_uint),('previous_valid',c.c_uint),('entries',Entry*capacity),('previous',Entry*capacity),('pending',Entry*capacity),('page',c.c_ubyte*4096)]
+    return Volume
+Volume=volume_type(1024)
 def require(condition, detail):
     if not condition:
         raise AssertionError(detail)

@@ -3,7 +3,7 @@ import ctypes as c,hashlib,importlib.util,json,struct,sys,zlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path[:0]=[str(ROOT/'tools/build'),str(ROOT/'tests/m6')]
 from m1 import command,pinned_tools
-spec=importlib.util.spec_from_file_location('stream147_volume_types',ROOT/'tests/m6/volume.py');types=importlib.util.module_from_spec(spec);spec.loader.exec_module(types);Volume,IO,FLUSH=types.Volume,types.IO,types.FLUSH
+spec=importlib.util.spec_from_file_location('stream147_volume_types',ROOT/'tests/m6/volume.py');types=importlib.util.module_from_spec(spec);spec.loader.exec_module(types);Volume,IO,FLUSH=types.volume_type(1536),types.IO,types.FLUSH
 
 def main():
  out=ROOT/'build/m14-native/stage7/stream-host';out.mkdir(parents=True,exist_ok=True);tools=pinned_tools();objects=[]

@@ -2,7 +2,7 @@
 #ifdef ENGINE_M74
 #include <engine/audio74.h>
 #endif
-/* Copy-on-write extent volume. Native little-endian x64 format, version 1. */
+/* Copy-on-write extent volume. Native little-endian x64 format. Reject unknown layouts before reading their tables. */
 _Static_assert(sizeof(v6_entry)==280,"disk entry layout");
 #define TABLE_BYTES (V6_ENTRIES*sizeof(v6_entry))
 #define TABLE_PAGES ((TABLE_BYTES+V6_PAGE-1)/V6_PAGE)
@@ -74,20 +74,68 @@ static unsigned valid_path(const char*p){
 }
 static int find(const v6_entry*t,const char*p){for(unsigned i=0;i<V6_ENTRIES;++i)if(t[i].kind&&equal(t[i].path,p))return (int)i;return -1;}
 static unsigned parent_exists(v6_volume*v,const char*p){char b[256];unsigned last=0,i=0;for(;p[i];++i){b[i]=p[i];if(p[i]=='/')last=i;}if(!last)return 1;b[last]=0;int n=find(v->entries,b);return n>=0&&v->entries[n].kind==2;}
+/* Validation may reuse the I/O page after the table CRC has been checked.
+ * Sort indices only. Disk order and open file indices stay stable. */
+_Static_assert(V6_ENTRIES<=V6_PAGE/sizeof(uint16_t),"validation workspace");
+static int path_order(const char*a,const char*b){
+ while(*a&&*a==*b){++a;++b;}
+ return (unsigned char)*a-(unsigned char)*b;
+}
+static unsigned later(const v6_entry*t,unsigned a,unsigned b,unsigned by_path){
+ return by_path?path_order(t[a].path,t[b].path)>0:t[a].first>t[b].first;
+}
+static void sift(const v6_entry*t,uint16_t*order,unsigned n,unsigned i,unsigned by_path){
+ for(unsigned child=i*2+1;child<n;child=i*2+1){
+  if(child+1<n&&later(t,order[child+1],order[child],by_path))++child;
+  if(!later(t,order[child],order[i],by_path))break;
+  uint16_t tmp=order[i];order[i]=order[child];order[child]=tmp;i=child;
+ }
+}
+static void sort_indices(const v6_entry*t,uint16_t*order,unsigned n,unsigned by_path){
+ for(unsigned i=n/2;i;--i)sift(t,order,n,i-1,by_path);
+ while(n>1){
+  uint16_t tmp=order[0];order[0]=order[--n];order[n]=tmp;
+  sift(t,order,n,0,by_path);
+ }
+}
 static unsigned validate(v6_volume*v,const v6_entry*t){
+ uint16_t *order=v->order;
+ unsigned used=0;
  for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry *e=t+i;if(!e->kind){const uint8_t *b=(const uint8_t*)e;for(unsigned k=0;k<sizeof(*e);++k)if(b[k])return V6_INVALID;continue;}
   if((e->kind!=1&&e->kind!=2)||!valid_path(e->path))return V6_INVALID;
   uint64_t n=count(e->size);if(e->kind==2&&(e->first||e->size||e->crc))return V6_INVALID;
   if(e->kind==1&&((!n&&(e->first||e->crc))||(n&&(e->first<V6_DATA_START||e->first>=v->blocks||n>v->blocks-e->first))))return V6_INVALID;
-  for(unsigned j=0;j<i;++j){const v6_entry *b=t+j;if(!b->kind)continue;if(equal(e->path,b->path))return V6_INVALID;uint64_t m=count(b->size);if(n&&m&&e->first<b->first+m&&b->first<e->first+n)return V6_INVALID;}
-  char p[256];unsigned last=0;for(unsigned j=0;e->path[j];++j){p[j]=e->path[j];if(e->path[j]=='/')last=j;}
-  if(last){p[last]=0;int parent=find(t,p);if(parent<0||t[parent].kind!=2)return V6_INVALID;}
- }return V6_OK;
+  order[used++]=(uint16_t)i;
+ }
+ sort_indices(t,order,used,0);
+ uint64_t end=V6_DATA_START;
+ for(unsigned i=0;i<used;++i){
+  const v6_entry *e=t+order[i];
+  if(!e->size)continue;
+  if(e->first<end)return V6_INVALID;
+  end=e->first+count(e->size);
+ }
+ sort_indices(t,order,used,1);
+ for(unsigned i=0;i<used;++i){
+  const char *path=t[order[i]].path;
+  if(i&&equal(path,t[order[i-1]].path))return V6_INVALID;
+  char parent[256];unsigned last=0;
+  for(unsigned j=0;path[j];++j){parent[j]=path[j];if(path[j]=='/')last=j;}
+  if(!last)continue;
+  parent[last]=0;
+  unsigned lo=0,hi=used;
+  while(lo<hi){
+   unsigned mid=lo+(hi-lo)/2;
+   if(path_order(t[order[mid]].path,parent)<0)lo=mid+1;else hi=mid;
+  }
+  if(lo==used||t[order[lo]].kind!=2||!equal(parent,t[order[lo]].path))return V6_INVALID;
+ }
+ return V6_OK;
 }
 static unsigned read_bank(v6_volume*v,unsigned bank,v6_entry*t,uint64_t*gen){
  if(v->read(v->context,bank*BANK_PAGES,v->page,V6_PAGE))return V6_IO;
  const char *magic="ENGINEV6";for(unsigned i=0;i<8;++i)if(v->page[i]!=(uint8_t)magic[i])return V6_INVALID;
- if(r32(v->page+8)!=1||r32(v->page+12)!=sizeof(v6_entry)||r64(v->page+16)!=v->blocks||!r64(v->page+24)||r32(v->page+32)!=V6_ENTRIES||r32(v->page+4092)!=crc(v->page,4092))return V6_INVALID;
+ if(r32(v->page+8)!=V6_VERSION||r32(v->page+12)!=sizeof(v6_entry)||r64(v->page+16)!=v->blocks||!r64(v->page+24)||r32(v->page+32)!=V6_ENTRIES||r32(v->page+4092)!=crc(v->page,4092))return V6_INVALID;
  *gen=r64(v->page+24);uint32_t expected=r32(v->page+36);unsigned offset=0;
  for(unsigned i=0;i<TABLE_PAGES;++i){if(v->read(v->context,bank*BANK_PAGES+1+i,v->page,V6_PAGE))return V6_IO;unsigned bytes=TABLE_BYTES-offset;if(bytes>V6_PAGE)bytes=V6_PAGE;copy((uint8_t*)t+offset,v->page,bytes);offset+=bytes;}
  if(crc(t,TABLE_BYTES)!=expected)return V6_INVALID;return validate(v,t);
@@ -118,7 +166,7 @@ static unsigned commit(v6_volume*v){
  if(v->generation==UINT64_MAX)return V6_LIMIT;unsigned bank=v->active^1,offset=0;
  for(unsigned i=0;i<TABLE_PAGES;++i){zero(v->page,V6_PAGE);unsigned bytes=TABLE_BYTES-offset;if(bytes>V6_PAGE)bytes=V6_PAGE;copy(v->page,(uint8_t*)v->pending+offset,bytes);offset+=bytes;if(v->write(v->context,bank*BANK_PAGES+1+i,v->page,V6_PAGE)){v->readonly=1;return V6_IO;}}
  if(v->flush(v->context)){v->readonly=1;return V6_IO;}
- zero(v->page,V6_PAGE);copy(v->page,"ENGINEV6",8);w32(v->page+8,1);w32(v->page+12,sizeof(v6_entry));w64(v->page+16,v->blocks);w64(v->page+24,v->generation+1);w32(v->page+32,V6_ENTRIES);w32(v->page+36,crc(v->pending,TABLE_BYTES));w32(v->page+4092,crc(v->page,4092));
+ zero(v->page,V6_PAGE);copy(v->page,"ENGINEV6",8);w32(v->page+8,V6_VERSION);w32(v->page+12,sizeof(v6_entry));w64(v->page+16,v->blocks);w64(v->page+24,v->generation+1);w32(v->page+32,V6_ENTRIES);w32(v->page+36,crc(v->pending,TABLE_BYTES));w32(v->page+4092,crc(v->page,4092));
  if(v->write(v->context,bank*BANK_PAGES,v->page,V6_PAGE)||v->flush(v->context)){v->readonly=1;return V6_IO;}
 #ifdef ENGINE_M11
  uint64_t confirmed_generation11=0;

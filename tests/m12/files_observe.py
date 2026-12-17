@@ -58,16 +58,19 @@ def sha_file(path):
     return digest.hexdigest()
 
 def entries(g):
-    raw=ui.memory(g,ui.symbol('volume',0xd3040,True)[0]+64,1024*280);result={}
-    for index in range(1024):
+    addr,size=ui.symbol('volume',installed=True)
+    capacity=(size-64-4096)//(3*280)
+    assert capacity in (1024,1536) and size==64+3*280*capacity+4096
+    raw=ui.memory(g,addr+64,capacity*280);result={}
+    for index in range(capacity):
         value=raw[index*280:(index+1)*280];first,size,crc,kind=struct.unpack_from('<QQII',value,256)
         if kind:result[value[:256].split(b'\0')[0].decode()]=dict(index=index,kind=kind,size=size,crc=crc)
     return result
 
 def listing(g):
-    address,size=ui.symbol('file_lists11',installed=True);stride=size//9;assert stride==2328
+    address,size=ui.symbol('file_lists11',installed=True);stride=size//9;assert stride in (2328,3352)
     raw=ui.memory(g,address+model(g)[0]*stride,stride);count=struct.unpack_from('<I',raw,264)[0]
-    order=struct.unpack_from('<1024H',raw,276)[:count];table={e['index']:(path,e) for path,e in entries(g).items()}
+    order=struct.unpack_from('<%dH'%((stride-280)//2),raw,276)[:count];table={e['index']:(path,e) for path,e in entries(g).items()}
     return [dict(path=table[i][0],**table[i][1]) for i in order]
 
 def names(g):return [e['path'].rsplit('/',1)[-1] for e in listing(g)]

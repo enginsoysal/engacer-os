@@ -1,9 +1,17 @@
 #ifndef ENGINE_VOLUME6_H
 #define ENGINE_VOLUME6_H
 #include <stdint.h>
-#define V6_ENTRIES 1024u
 #define V6_PAGE 4096u
+#ifdef ENGINE_M14
+/* Fresh desktop volumes. Two 106-page metadata banks plus reserved space. */
+#define V6_VERSION 2u
+#define V6_ENTRIES 1536u
+#define V6_DATA_START 224u
+#else
+#define V6_VERSION 1u
+#define V6_ENTRIES 1024u
 #define V6_DATA_START 160u
+#endif
 #define V6_OK 0u
 #define V6_IO 1u
 #define V6_INVALID 2u
@@ -21,7 +29,7 @@ typedef struct {
  void *context;v6_transfer read,write;v6_flush flush;uint64_t blocks,generation;
  unsigned active,mounted,readonly,previous_valid;
  v6_entry entries[V6_ENTRIES],previous[V6_ENTRIES],pending[V6_ENTRIES];
- uint8_t page[V6_PAGE];
+ union {uint8_t page[V6_PAGE];uint16_t order[V6_PAGE/2];};
 } v6_volume;
 #ifdef ENGINE_M14
 /* Optional kernel policy, outside the durable format. A path preflights a direct
