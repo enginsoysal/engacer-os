@@ -100,7 +100,7 @@ static int outbound_io147(unsigned op,uint64_t ptr,uint64_t length,unsigned peek
  return user8(ptr,io8,got,1)?-10014:(int)got;
 }
 static int64_t loop_call147(uint64_t op,uint64_t handle,uint64_t arg,uint64_t length,uint64_t peek){
- if(!input8.process_id||!handle||input8.command!=W8_RUN||installer_authority147())return -10013;
+ if(!input8.process_id||(!handle&&op!=LOOP_DNS147)||input8.command!=W8_RUN||installer_authority147())return -10013;
  if(op==LOOP_DNS147){
   char name[254];
   if(!length||length>=sizeof(name))return -11001;
