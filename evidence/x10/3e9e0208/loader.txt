@@ -1,0 +1,34 @@
+AssertionError:  OUTPUT Mapped PE image: driver.exe bytes=16384 source-fnv32=1512802190
+PE source path: /Applications/Windows/{2F8454E1-E89E-4EBD-AC0F-71BDF7D1BEA5}/driver.exe
+Running the Windows executable in a protected process.
+
+Mapped PE image: cmake.exe bytes=14614528 source-fnv32=1875131372
+PE source path: /Applications/Windows/{2F8454E1-E89E-4EBD-AC0F-71BDF7D1BEA5}/bin/cmake.exe
+Unsupported import: POWRPROF.dll!CallNtPowerInformation
+Unsupported import: Secur32.dll!InitSecurityInterfaceW
+Unsupported import: bcrypt.dll!BCryptGenRandom
+Unsupported import: bcrypt.dll!BCryptSetProperty
+Unsupported import: bcrypt.dll!BCryptGenerateSymmetricKey
+Unsupported import: bcrypt.dll!BCryptEncrypt
+Unsupported import: bcrypt.dll!BCryptDestroyKey
+Unsupported import: bcrypt.dll!BCryptDeriveKeyPBKDF2
+Unsupported import: dbghelp.dll!SymGetOptions
+Unsupported import: dbghelp.dll!SymCleanup
+Unsupported import: dbghelp.dll!SymGetModuleInfo64
+Unsupported import: dbghelp.dll!SymGetModuleBase64
+Unsupported import: dbghelp.dll!SymGetLineFromAddr64
+Unsupported import: dbghelp.dll!SymInitialize
+Unsupported import: dbghelp.dll!SymSetOptions
+Unsupported import: dbghelp.dll!SymFromAddr
+Unsupported import: IPHLPAPI.DLL!if_nametoindex
+Unsupported import: ole32.dll!CreateBindCtx
+Unsupported import: ole32.dll!GetRunningObjectTable
+Unsupported import: SHELL32.dll!ShellExecuteA
+Unsupported import: SHELL32.dll!SHGetKnownFolderPath
+Unsupported import: USER32.dll!GetMessageA
+Unsupported import: USER32.dll!DispatchMessageA
+Unsupported import: api-ms-win-core-synch-l1-2-0.dll!WaitOnAddress
+Import diagnostics stopped after 24 unresolved entries; subsequent imports were not checked.
+
+Engacer OS: A required Windows function is not available yet.
+

@@ -1,0 +1,7 @@
+{
+  "output_files": 0,
+  "control": "flip last bit of installed cmake.exe on discarded clone, recompute volume CRC",
+  "before": "0c723a8c556113b61cc6b764cfce999783c6a9e4e6f2fd91e45576c58429d392",
+  "after": "091c90514c4f4802218fe790e5f378085d09618d2b400f0ced12f02ca1b584ab",
+  "rejection": "wrong cmake executable"
+}
