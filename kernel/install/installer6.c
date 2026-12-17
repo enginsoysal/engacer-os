@@ -29,7 +29,21 @@ static void clear_replacement(void){
 }
 #endif
 static engine_install_layout layout;static storage_disk target;static unsigned selected=UINT32_MAX,persistent;
-static unsigned restarting,maintenance_mode,active_slot;static v6_volume volume;static uint8_t page[4096],check[4096],identity[512],record[512];
+static unsigned restarting,maintenance_mode,active_slot;
+#if defined(ENGINE_M14) && defined(ENGINE_SETUP_MEDIA75)
+/* The live image also carries the installer payload. Keep the workspace
+ * outside firmware-reserved low memory and reserve it before disk changes. */
+static v6_volume *live_volume;
+static unsigned reserve_volume(void){
+ if(!live_volume)live_volume=(void*)(uintptr_t)pages_alloc_run((sizeof(v6_volume)+4095)/4096);
+ return live_volume!=0;
+}
+#define volume (*live_volume)
+#else
+static v6_volume volume;
+static unsigned reserve_volume(void){return 1;}
+#endif
+static uint8_t page[4096],check[4096],identity[512],record[512];
 static int equals(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return *a==*b;}
 static uint32_t r32(const void*p){uint32_t v;memcpy(&v,p,4);return v;}
 static uint64_t r64(const void*p){uint64_t v;memcpy(&v,p,8);return v;}
@@ -56,7 +70,7 @@ static unsigned utility_read(void*c,uint64_t l,void*p,unsigned n){return io((uns
 static unsigned utility_write(void*c,uint64_t l,void*p,unsigned n){return io((unsigned)(uintptr_t)c,l,p,n,1);}
 static unsigned utility_flush(void*c){return flush((unsigned)(uintptr_t)c);}
 static d71_device utility(unsigned disk){const storage_disk*d=storage_get(disk);return (d71_device){(void*)(uintptr_t)disk,utility_read,utility_write,utility_flush,d?d->sectors:0,d?d->sector_bytes:0};}
-v6_volume*m71_workspace(void){return !persistent?&volume:0;}
+v6_volume*m71_workspace(void){return !persistent&&reserve_volume()?&volume:0;}
 unsigned m71_prepare_replace(unsigned disk){m6_cancel();const storage_disk*d=storage_get(disk);if(!m6_live()||!d||!d->readable||!m6_target_writable(d)||engine_install_plan(d->sectors,d->sector_bytes,&layout))return B_DENIED;
  replacement=(void *)(uintptr_t)pages_alloc_run(M71_REPLACEMENT_PAGES);
  if(!replacement)return B_IO;
@@ -119,6 +133,7 @@ static unsigned bundle_valid(void){if(m6_bundle_size<4||m4_crc(m6_bundle,m6_bund
  if(lba&&!(lba>=layout.bios.first&&end<=layout.bios.last+1)&&!(lba>=layout.esp.first&&end<=layout.esp.last+1))return 0;off+=bytes;}return off==m6_bundle_size;
 }
 unsigned m6_install(const m6_preferences*p){
+ if(!reserve_volume())return B_IO;
 #ifdef ENGINE_M11
  if(!setup_valid11(setup_choices11(),DISTRO_APPS74_MASK))return B_DENIED;
 #endif
@@ -196,6 +211,7 @@ static unsigned valid_layout(void){
  return ~crc==expected?B_OK:B_IO;
 }
 unsigned m6_open(void){
+ if(!reserve_volume())return B_IO;
 #ifndef ENGINE_M72
  if(m6_live())return B_ABSENT;
 #endif
