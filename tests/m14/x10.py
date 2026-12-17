@@ -4,14 +4,17 @@ import os
 from pathlib import Path
 import struct
 import sys
-import time
+import time, secrets
+from tempfile import TemporaryDirectory
+from x10_disk import verify_install, catalog, read
 
 if not __debug__:raise RuntimeError("Enable VM assertions")
 os.environ["ENGACER12_IMAGE"]="EngacerOS-M14LOCAL"
 sys.path.insert(0,str(Path.cwd()/"tests/m14"))
 from local_build import verify, require, digest
-from helper261204_baseline_qemu import A, StoppedDisk, library, front, task, ui, files, desktop
+from helper261204_baseline_qemu import choose_file, StoppedDisk, library, front, task, ui, files, desktop
 from lumen_qemu import install, shot
+from m1 import command,pinned_tools
 
 out=Path(os.environ["X10"]).resolve()
 desktop.c.OUT=out
@@ -83,6 +86,61 @@ def exercise():
             row["install_log"]=trace(g,phase+"-install")
             save(phase,row)
             shot(g,out,"install-result")
+def compile_driver():
+    tools=pinned_tools()
+    with TemporaryDirectory() as tmp:
+        d=Path(tmp)
+        imports="ExitProcess GetLastError CreateProcessW WaitForSingleObject GetExitCodeProcess CloseHandle"
+        (d/"k.def").write_text("LIBRARY kernel32.dll\nEXPORTS\n"+imports.replace(" ","\n")+"\n")
+        command([tools["lld-link"],"/lib","/machine:x64","/def:"+str(d/"k.def"),"/out:"+str(d/"k.lib")])
+        command([tools["clang"],"--target=x86_64-pc-windows-msvc","-O2","-ffreestanding","-fno-builtin",
+                 "-fno-stack-protector","-mno-stack-arg-probe","-I",d,"-c",
+                 Path(__file__).with_name("x10_driver.c"),"-o",d/"run.obj"])
+        command([tools["lld-link"],"/nodefaultlib","/timestamp:0","/subsystem:console","/manifest:no",
+                 "/entry:entry","/dynamicbase","/fixed:no","/out:"+str(d/"run.exe"),d/"run.obj",d/"k.lib"])
+        return (d/"run.exe").read_bytes()
+
+
+def generate():
+    identity=verify_install(disk)
+    root=identity["root"]
+    token="Probe"+secrets.token_hex(8)
+    project=("cmake_minimum_required(VERSION 3.20)\nproject("+token+" LANGUAGES NONE)\n"
+             "add_custom_target("+token+"Target ALL COMMAND \"${CMAKE_COMMAND}\" -E echo "+token+")\n")
+    binary=compile_driver()
+    with disk.open("rb") as f:
+        _,entries=catalog(f)
+        require(not any(k.startswith(root+"/result") for k in entries),"existing output")
+    vol=StoppedDisk(disk,library())
+    try:
+        vol.put(root+"/driver.exe",binary)
+        vol.mkdir(root+"/fixture")
+        vol.put(root+"/fixture/CMakeLists.txt",project.encode())
+    finally:vol.close()
+    row=dict(media,installed=identity,project=project,caller=digest(binary))
+    save("generate",row)
+    with boot("cold") as g:
+        p=ui.Pointer(g)
+        front(g,p)
+        p.desktop(12208,True)
+        p.desktop(12200,True)
+        p.desktop(12301,True)
+        choose_file(g,p,root+"/driver.exe")
+        try:
+            row["output"]=task(g,p,54011,timeout=600)
+        finally:
+            row["trace"]=trace(g,"cold")
+            shot(g,out,"cold")
+            save("generate",row)
+    with disk.open("rb") as f:
+        _,entries=catalog(f)
+        for name,expected in [("Makefile",token+"Target"),("CMakeCache.txt","CMAKE_PROJECT_NAME:STATIC="+token)]:
+            data=read(f,entries[root+"/result/"+name])
+            require(expected.encode() in data,name)
+            row[name]=digest(data)
+            (out/name).write_bytes(data)
+    save("generate",row)
+
 if phase=="setup":
     work=ui.q.new_work("x10")
     disk=ui.q.sparse_disk(work/"owned.img",2*1024**3)
@@ -94,7 +152,10 @@ else:
     require(json.loads((out/"results.json").read_bytes())["media"]==media["media"],"wrong media")
     work=Path((out/"work").read_text())
     disk=work/"owned.img"
-    require(phase=="cmake","phase")
-    exercise()
+    if phase=="cmake":
+        exercise()
+        save("installed",verify_install(disk))
+    elif phase=="generate":generate()
+    else:raise ValueError(phase)
 require(verify()==media,"media changed")
 print(phase,"complete")

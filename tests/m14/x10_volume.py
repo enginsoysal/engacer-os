@@ -1,0 +1,74 @@
+"""Host fault injection on an independently encoded, populated v3 catalog."""
+import ctypes as c
+import json
+import secrets
+import struct
+import zlib
+from fixture1 import library, types
+
+lib=library()
+blocks=4096
+disk=bytearray(blocks*4096)
+base=c.addressof((c.c_char*len(disk)).from_buffer(disk))
+fault=None
+
+def check(ok,what):
+    if not ok: raise AssertionError(what)
+
+@types.IO
+def read(_,block,buf,n):
+    if block>=blocks or n!=4096:return 1
+    c.memmove(buf,base+block*4096,n)
+    return 0
+
+@types.IO
+def write(_,block,buf,n):
+    if block>=blocks or n!=4096 or block==fault:return 1
+    c.memmove(base+block*4096,buf,n)
+    return 0
+
+@types.FLUSH
+def flush(_):return 0
+
+@types.SOURCE
+def source(_,off,buf,n):
+    if off+n>len(payload):return 1
+    c.memmove(buf,payload[off:off+n],n)
+    return 0
+
+def mount():
+    v=types.Volume(read=read,write=write,flush=flush,blocks=blocks)
+    check(lib.v6_mount(c.byref(v))==0,'mount')
+    return v
+
+def fetch(v):
+    buf=c.create_string_buffer(256)
+    n=c.c_uint()
+    check(lib.v6_read(c.byref(v),key,0,buf,len(buf),c.byref(n))==0,'read')
+    return buf.raw[:n.value]
+
+slots=12288
+count=9115
+for i in range(count):
+    struct.pack_into('<256sQQII',disk,4096+i*280,('/file%d'%i).encode(),0,0,0,1)
+struct.pack_into('<8sIIQQII',disk,0,b'ENGINEV6',3,280,blocks,1,slots,zlib.crc32(disk[4096:4096+slots*280]))
+struct.pack_into('<I',disk,4092,zlib.crc32(disk[:4092]))
+v=mount()
+key=b'/new'
+original=payload=secrets.token_bytes(128)
+check(lib.v6_put(c.byref(v),key,len(payload),source,None)==0,'insert')
+check(v.entries[count].path==key,'slot')
+payload=secrets.token_bytes(128)
+failures=[1,420,840,0]
+for fault in failures:
+    v=mount()
+    check(lib.v6_put(c.byref(v),key,len(payload),source,None)==1,'injected error')
+    check(fetch(mount())==original,'lost original')
+fault=None
+v=mount()
+check(lib.v6_put(c.byref(v),key,len(payload),source,None)==0,'replacement')
+check(fetch(mount())==payload,'lost replacement')
+disk[4096+count*280]^=1
+check(fetch(mount())==original,'failed CRC fallback')
+print(json.dumps(dict(scope='host volume with synthetic initial table',initial=count,inserted_slot=count,
+                      failed_blocks=failures,remount=True,corruption_fallback=True)))

@@ -45,7 +45,18 @@ unsigned msil_prepare147(msia_plan147*p,msij147*j,msil_plan147**out){
    if(plan->entries[i]->flags==flags&&!case8(plan->entries[i]->relative,relative)){status=183;break;}
   if(status)break;
   const char*raw_target=msi8_text(&table,row,4);unsigned formatted=0;for(unsigned i=0;raw_target[i];++i)if(raw_target[i]=='[')formatted=1;if(!formatted){status=50;break;}
-  status=msia_format147(p,raw_target,target,sizeof(target));if(!status)status=msia_format147(p,msi8_text(&table,row,5),arguments,sizeof(arguments));unsigned file_bytes=0;if(!status)status=link_target147(p,target,&file_bytes);if(status)break;
+  status=msia_format147(p,raw_target,target,sizeof(target));if(!status)status=msia_format147(p,msi8_text(&table,row,5),arguments,sizeof(arguments));unsigned file_bytes=0;if(status)break;
+  if(win_tx_equal147(target,"C:\\Windows\\SysWOW64\\msiexec.exe")||win_tx_equal147(target,"C:\\Windows\\System32\\msiexec.exe")){
+   /* Only a self-removal shortcut may target the native installer service. */
+   char expected[48]="/x ";append8(expected,p->code,sizeof(expected));
+   if(!win_tx_equal147(arguments,expected)){status=50;break;}
+   copy8(target,"C:\\Windows\\System32\\msiexec.exe",sizeof(target));
+   w8_file_info info;
+   status=stat8(W8_MSIEXEC1412,&info);
+   if(status||info.kind!=1||!info.size||info.size>UINT32_MAX){status=50;break;}
+   file_bytes=(unsigned)info.size;
+  }else status=link_target147(p,target,&file_bytes);
+  if(status)break;
   const char*work=msi8_text(&table,row,11);if(work[0]){unsigned id=link_directory147(p,work);if(id==UINT32_MAX){status=87;break;}copy8(working,p->directories[id].windows,sizeof(working));}
   int show=msi8_integer(&table,row,10);if(show==INT32_MIN)show=1;unsigned bytes=0;status=msil_encode147(target,working,arguments,msi8_text(&table,row,6),(unsigned)show,file_bytes,binary,4096,&bytes);if(status)break;
   msil_entry147*entry=alloc8(sizeof(*entry)+bytes);if(!entry){status=8;break;}entry->flags=flags;entry->bytes=bytes;copy8(entry->relative,relative,sizeof(entry->relative));memcpy(entry->data,binary,bytes);plan->entries[plan->count++]=entry;uint8_t hash[32];engine_sha256(binary,bytes,hash);status=msij_file147(j,WIN_TX_LINK147,relative,bytes,hash,flags);

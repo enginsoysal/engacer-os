@@ -97,7 +97,7 @@ static unsigned install_shape147(msia_plan147*p){
  for(unsigned i=0;!status&&i<removal.rows;++i){if(msi8_text(&removal,i,2)[0]||msi8_integer(&removal,i,4)!=2){status=50;break;}unsigned component=0,directory=0;for(unsigned k=0;k<p->component_count;++k)if(equal8(msi8_text(&removal,i,1),p->components[k].id))component=1;for(unsigned k=0;k<p->directory_count;++k)if(equal8(msi8_text(&removal,i,3),p->directories[k].id))directory=1;if(!component||!directory)status=87;}
  if(removal.data.data)free8(removal.data.data);if(!status&&p->properties.count>254)status=1816;if(!status&&(msip_get147(&p->properties,"_EngacerRemove147")[0]||msip_get147(&p->properties,"_EngacerRemoveDone147")[0]))status=50;return status;
 }
-unsigned msia_admit147(msia_plan147*p){if(!p||!p->costed)return 87;unsigned status=install_shape147(p);if(!status)status=msireg_environment1412(p,0);msica147*actions=0;if(!status)status=msica_prepare147(p,&actions);msica_close147(actions);if(!status)for(unsigned i=0;i<p->launch_count;++i)if(msia_condition147(p,p->launches[i].condition)!=MSIC_TRUE147)return 1603;return status;}
+unsigned msia_admit147(msia_plan147*p){if(!p||!p->costed)return 87;unsigned status=install_shape147(p);if(status)print8("MSI phase failed: install_shape147\n");if(!status)status=msireg_environment1412(p,0);msica147*actions=0;if(!status)status=msica_prepare147(p,&actions);msica_close147(actions);if(!status)for(unsigned i=0;i<p->launch_count;++i)if(msia_condition147(p,p->launches[i].condition)!=MSIC_TRUE147)return 1603;return status;}
 static unsigned install_related147(msia_plan147*p){
  char completion[256];if(!win_product_completion147(completion,sizeof(completion),p->product_root))return 87;w8_file_info pending_done;if(!stat8(completion,&pending_done))return 1618;
  const char*base="/Applications/Windows";w8_file_info info;uint64_t cursor=0;const char*upgrade=msip_get147(&p->properties,"UpgradeCode");
@@ -123,19 +123,19 @@ unsigned msia_install147(msia_plan147*p){
  char owner[39];const char *component=0;
  unsigned dependency=win_component_owner1412(p->product_root,owner,&component);
  if(dependency&&!equal8(component,p->code))return 87;
- unsigned status=install_shape147(p);
+ unsigned status=install_shape147(p);if(status)print8("MSI phase failed: install_shape147\n");
  if(!status&&!dependency)status=install_related147(p);
  if(status)return status;
  for(unsigned i=0;i<p->launch_count;++i)if(msia_condition147(p,p->launches[i].condition)!=MSIC_TRUE147)return 1603;
  msica147*actions=0;status=msica_prepare147(p,&actions);if(status)return status;
  msij147*j=msij_create147(p);if(!j){msica_close147(actions);return 8;}msil_plan147*links=0;
- status=msireg_snapshot147(p,j);
- if(!status)status=install_folders1412(p,j);
- if(!status)status=msil_prepare147(p,j,&links);
+ status=msireg_snapshot147(p,j);if(status)print8("MSI phase failed: msireg_snapshot147\n");
+ if(!status){status=install_folders1412(p,j);if(status)print8("MSI phase failed: install_folders1412\n");}
+ if(!status){status=msil_prepare147(p,j,&links);if(status)print8("MSI phase failed: msil_prepare147\n");}
  if(!status&&dependency)status=msireg_check_conflicts1412(j);
- if(!status)status=msij_properties147(j,&p->properties);
+ if(!status){status=msij_properties147(j,&p->properties);if(status)print8("MSI phase failed: msij_properties147\n");}
  if(!status){int64_t alias=(int64_t)sys8(W8_SYS_ALIAS147,(uint64_t)(uintptr_t)p->program_alias,0,0,0,0);if(alias<0)status=(unsigned)-alias;}
- if(!status)status=msif_stage147(p,j);if(!status)status=msil_stage147(p,links);if(!status)status=msica_records147(actions,p,j);
+ if(!status){status=msif_stage147(p,j);if(status)print8("MSI phase failed: msif_stage147\n");}if(!status)status=msil_stage147(p,links);if(!status)status=msica_records147(actions,p,j);
  char pending[256],ready[256],product[256];if(!status)status=install_path147(pending,p->product_root,"/.EngacerMSI/transaction.bin");if(!status)status=install_path147(ready,p->product_root,WIN_TX_READY1412);if(!status)status=install_path147(product,p->product_root,"/product.bin");
  if(!status&&j->bytes>WIN_TX_LIMIT147-128)status=1816;
  if(!status)status=msij_write147(j,pending);

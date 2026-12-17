@@ -1277,7 +1277,11 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   if(bootstrap_properties1412(&p->properties))fail8("A setup MSI property is unsupported or invalid.");
   /* Unbound previews use a placeholder app grant. Its hive is not the package's. */
   unsigned search_registry=job8->command!=W8_PREVIEW||equal8(job8->product_root,p->product_root);
-  if(msireg_appsearch147(p,search_registry,!component))fail8("The MSI registry search is outside the supported profile. No installation was started.");
+  unsigned search_error=msireg_appsearch147(p,search_registry,!component);
+  if(search_error){
+   print8("MSI AppSearch error: ");number8(search_error);print8("\n");
+   fail8("The MSI registry search is outside the supported profile. No installation was started.");
+  }
   first_properties147(p);
  }
  msia_cost147(p,user);

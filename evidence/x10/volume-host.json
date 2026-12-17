@@ -1,0 +1,1 @@
+{"scope": "host volume with synthetic initial table", "initial": 9115, "inserted_slot": 9115, "failed_blocks": [1, 420, 840, 0], "remount": true, "corruption_fallback": true}

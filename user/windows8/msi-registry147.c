@@ -399,11 +399,27 @@ unsigned msireg_appsearch147(msia_plan147*p,unsigned read_registry,unsigned read
  if(search.rows>64||locator.rows>64||(search.rows&&search.columns!=2)||(locator.rows&&locator.columns!=5)||signatures.rows)status=50;
  msi8_table directories={0};
  if(!read_directory_properties)directories=msi8_table_open("Directory");
- if(!read_directory_properties&&(directories.columns!=3||directories.rows>128))status=50;
+ if(!read_directory_properties&&(directories.columns!=3))status=50;
  for(unsigned row=0;row<search.rows&&!status;++row){const char*property=msi8_text(&search,row,0),*signature=msi8_text(&search,row,1);unsigned found=0,read_property=read_registry;
   for(unsigned i=0;i<directories.rows;++i)
    if(equal8(property,msi8_text(&directories,i,0)))read_property=0;
-  for(unsigned i=0;i<locator.rows&&!status;++i)if(equal8(signature,msi8_text(&locator,i,0))){found=1;int root=msi8_integer(&locator,i,1),kind=msi8_integer(&locator,i,4);if((root!=1&&root!=2)||(kind!=2&&kind!=18)){status=50;break;}char key[256],name[256];status=msia_format147(p,msi8_text(&locator,i,2),key,sizeof(key));if(!status)status=msia_format147(p,msi8_text(&locator,i,3),name,sizeof(name));if(status)break;if(!read_property)continue;uint8_t data[2048];unsigned type=0,bytes=0;status=reg_query147((unsigned)root,kind&16?64:32,key,name,&type,data,&bytes);if(status==2){status=0;continue;}if(status)break;
+  for(unsigned i=0;i<locator.rows&&!status;++i)if(equal8(signature,msi8_text(&locator,i,0))){found=1;int root=msi8_integer(&locator,i,1),kind=msi8_integer(&locator,i,4);if((root!=1&&root!=2)||(kind!=2&&kind!=18)){status=50;break;}char key[256],name[256];status=msia_format147(p,msi8_text(&locator,i,2),key,sizeof(key));if(!status)status=msia_format147(p,msi8_text(&locator,i,3),name,sizeof(name));if(status)break;if(!read_property)continue;
+   /* A final property such as an upgrade code can be absent on a clean
+    * machine. Never substitute the parent key for an empty child name. */
+   const char *authored=msi8_text(&locator,i,2);
+   unsigned length=len8(key),raw=len8(authored);
+   if(length&&key[length-1]==92&&raw&&authored[raw-1]==']'){
+    unsigned start=raw-1;
+    while(start&&authored[start]!='[')--start;
+    if(start&&authored[start-1]==92&&start==length&&!memcmp(authored,key,length)){
+     char namebuf[73];unsigned size=raw-start-2,valid=0;
+     if(size&&size<sizeof(namebuf)){
+      memcpy(namebuf,authored+start+1,size);namebuf[size]=0;
+      if(msip_name147(namebuf,&valid)&&!msip_get147(&p->properties,namebuf)[0])continue;
+     }
+    }
+   }
+   uint8_t data[2048];unsigned type=0,bytes=0;status=reg_query147((unsigned)root,kind&16?64:32,key,name,&type,data,&bytes);if(status==2){status=0;continue;}if(status)break;
    char text[4097];if(type==1){if(bytes<2||(bytes&1)||data[bytes-1]||data[bytes-2]){status=13;break;}status=msit_fromwide147((const uint16_t*)(const void*)data,text+1,sizeof(text)-1);if(status)break;if(text[1]=='#')text[0]='#';else memmove(text,text+1,len8(text+1)+1);}
    else if(type==4&&bytes==4){uint32_t n;memcpy(&n,data,4);char reversed[16];unsigned digits=0,at=1;do{reversed[digits++]=(char)('0'+n%10);n/=10;}while(n);text[0]='#';while(digits)text[at++]=reversed[--digits];text[at]=0;}
    else if(type==3){if(bytes>2047){status=1816;break;}text[0]='#';text[1]='x';const char*hex="0123456789ABCDEF";for(unsigned k=0;k<bytes;++k){text[2+k*2]=hex[data[k]>>4];text[3+k*2]=hex[data[k]&15];}text[2+bytes*2]=0;}
