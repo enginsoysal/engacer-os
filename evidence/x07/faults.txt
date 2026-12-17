@@ -1,0 +1,2 @@
+remounted original after each of 106 interrupted metadata writes
+rejected overlap, duplicate name, absent parent and file as parent

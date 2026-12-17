@@ -5,6 +5,8 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
+[X07 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x07-volume-preview) · [Storage and interrupted writes](docs/roadmap/x07.md). Fresh disposable disks only. The new catalog has 1,536 slots shared by files and directories. Existing volumes require future migration work.
+
 [X06 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x06-https-preview) · [Windows x64 live HTTPS](docs/roadmap/x06.md). Google pprof fetched two changing profiles over TLS with an explicit application CA and rejected three certificate errors in QEMU.
 
 [X05 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x05-dns-preview) · [Windows x64 DNS and connection errors](docs/roadmap/x05.md). QEMU verified hostname resolution, an unknown name, refusal, cancellation and timeout on an isolated network.

@@ -1,0 +1,25 @@
+{
+  "commit": "3bf3ae1683917d7956d2cda578f0d8280dc3d825",
+  "build_id": "23047dea1210b30560ce68b0db206c15",
+  "sources_checked": 970,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "106ae663a0caf21f81e42b00191ab286d4b1e69bc18d47446bd5a2c5a773def8",
+      "size": 73914368
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "8191cf342958e593b72449269888078973610733efd6b52fd46dab474ff2dfe2",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "4bed756562425c22d21a42fd5756eca427156bd10915fe43c652d91767eaa8b8",
+      "size": 4579760
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "7918c9a67bb8623c1852948243ea363ed5633c949c0dae94ec438fdf911b896f",
+      "size": 1950128
+    }
+  }
+}
