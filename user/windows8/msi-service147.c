@@ -89,6 +89,7 @@ static unsigned previous_package1410(const msij147 *journal,const char *user,
  if(!status)status=msij_restore147(journal,old);
  if(!status){
   msia_cost147(old,user);
+ if(old->file_count>256)fail8("Large MSI maintenance is unavailable.");
   status=msi8_update_shape1410(old->cabinet,shape);
  }
  if(!status){*properties=old->properties;old->properties=(msip_session147){0};}
@@ -415,6 +416,7 @@ static unsigned patch_review_installed1412(const void *source,unsigned bytes,con
  if(!status)status=msij_restore147(journal,installed);
  if(!status){
   msia_cost147(installed,user);
+ if(installed->file_count>256)fail8("Large MSI maintenance is unavailable.");
   status=patch_review1412(source,bytes,installed,journal,0,0);
  }
  msia_close147(installed);
@@ -462,6 +464,22 @@ static unsigned digest_msi_source147(int handle,unsigned bytes,uint8_t digest[32
 /* This worker runs InstallExecuteSequence only. The desktop review is not an
  * MSI UI sequence. Consume first-sequence assignments once per fresh session,
  * after AppSearch and before costing, so later passes cannot replay them. */
+/* Apply immediate properties in the interval following CostFinalize once,
+ * before dependent registry/shortcut planning. Leave other schedules alone. */
+static void cost_properties147(msia_plan147 *p){
+ unsigned after=0,kept=0;
+ for(unsigned i=0;i<p->action_count;++i){
+  msia_action147 a=p->actions[i];
+  if(after&&a.kind==MSIA_PROPERTY147&&a.sequence>after){
+   if(msia_property_action147(p,i))fail8("Invalid MSI property following directory costing.");
+   continue;
+  }
+  after=equal8(a.name,"CostFinalize")?a.sequence:0;
+  p->actions[kept++]=a;
+ }
+ p->action_count=kept;
+}
+
 static void first_properties147(msia_plan147*p){
  unsigned search=0,cost=0,kept=0,applied=0,skipped=0;
  for(unsigned i=0;i<p->action_count;i++){
@@ -1263,6 +1281,11 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   first_properties147(p);
  }
  msia_cost147(p,user);
+ if(!recovery&&!updating)cost_properties147(p);
+ if((repairing||updating)&&p->file_count>256)fail8("Large MSI maintenance is unavailable.");
+ if(p->selected_files+2>WIN_TX_FILES147)fail8("MSI file records exceed journal capacity.");
+ if(!recovery&&sys8(W8_SYS_INFO,5,0,0,0,0)<p->selected_files+p->directory_count+8)
+  fail8("Insufficient free filesystem entries for the selected MSI files and directories.");
  if(job8->command==W8_PREVIEW)msia_service_review147(p);
  if(job8->command==W8_INSTALL&&component&&!service_requirement1412(p,machine))
   fail8("This MSI does not select exactly one file matching the requested dependency and version.");

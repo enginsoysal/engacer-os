@@ -7,7 +7,9 @@
 #define WIN_TX_MAGIC147 UINT64_C(0x314e58544d474e45)
 #define WIN_TX_MSIX_CACHE1412 ".EngacerMSI/source.msix"
 #define WIN_TX_READY1412 "/.EngacerMSI/finalize.bin"
-#define WIN_TX_LIMIT147 (512u*1024u)
+#define WIN_TX_LIMIT147 (4u*1024u*1024u)
+#define WIN_TX_FILES147 12288u
+#define WIN_TX_RECORDS147 (WIN_TX_FILES147+544u)
 #define WIN_TX_PRIVATE_SHORTCUTS1412 "PrivateShortcuts/"
 enum {WIN_TX_LINK_USER147=0,WIN_TX_LINK_COMMON147=1,WIN_TX_LINK_PRIVATE1412=2};
 enum {WIN_TX_FILE147=1,WIN_TX_REG147=2,WIN_TX_LINK147=3,WIN_TX_KEY147=4,WIN_TX_PROPERTY147=5};
@@ -50,7 +52,7 @@ static inline int win_tx_alias147(const char*s){
  if(n>bn&&!memcmp(s,b,bn))return win_tx_relative147(s+bn,'\\');return 0;
 }
 static inline int win_tx_header_shape147(const win_tx_header147*h,unsigned bytes){
- if(!h||bytes<sizeof(*h)||bytes>WIN_TX_LIMIT147||h->magic!=WIN_TX_MAGIC147||h->schema!=1||h->bytes!=bytes||h->records>1024||h->files>258||h->registry>128||h->links>32||h->keys>128||h->properties>256||h->records!=h->files+h->registry+h->links+h->keys+h->properties)return 0;
+ if(!h||bytes<sizeof(*h)||bytes>WIN_TX_LIMIT147||h->magic!=WIN_TX_MAGIC147||h->schema!=1||h->bytes!=bytes||h->records>WIN_TX_RECORDS147||h->files>WIN_TX_FILES147||h->registry>128||h->links>32||h->keys>128||h->properties>256||h->records!=h->files+h->registry+h->links+h->keys+h->properties)return 0;
  if(!win_product_guid147(h->code,1)||!win_tx_alias147(h->alias)||!win_tx_text147(h->user,256,0)||!win_tx_text147(h->product,96,0)||!win_tx_text147(h->version,32,0)||!win_tx_text147(h->publisher,96,0)||!win_tx_zero147(h->reserved,sizeof(h->reserved))||win_tx_zero147(h->source_sha,32))return 0;
  if(h->dependency_owner[39]||
     (h->dependency_owner[0]?(!h->install_generation||!win_product_guid147(h->dependency_owner,1)):

@@ -852,7 +852,7 @@ msi8_table msi8_table_open(const char*name){
  for(unsigned i=0;i<t.columns;++i){require8(t.column[i].type!=0,"MSI column sequence has a gap.");width+=column_width8(t.column[i].type);}
  /* Authored empty tables may retain columns without a row-data stream. */
  t.data=msi8_stream(name,1);if(!t.data.data)return t;
- require8(width&&!(t.data.size%width)&&t.data.size/width<=4096,"MSI table row layout is unsupported.");t.rows=t.data.size/width;return t;
+ require8(width&&!(t.data.size%width)&&t.data.size/width<=((equal8(name,"Component")||equal8(name,"File")||equal8(name,"FeatureComponents"))?65535u:4096u),"MSI table row layout is unsupported.");t.rows=t.data.size/width;return t;
 }
 static void close_compound1412(void){
  if(fat8)free8(fat8);

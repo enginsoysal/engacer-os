@@ -35,7 +35,7 @@ unsigned msij_append147(msij147*j,unsigned kind,const void*value,unsigned bytes)
  if(!j||!j->data||kind<1||kind>5||(!value&&bytes)||bytes>WIN_TX_LIMIT147-8)return 87;
  unsigned total=(bytes+15)&~7u;if(j->bytes>WIN_TX_LIMIT147-total)return 1816;
  const win_tx_header147*old=(const void*)j->data;unsigned count=kind==1?old->files:kind==2?old->registry:kind==3?old->links:kind==4?old->keys:old->properties;
- unsigned limit=kind==1?258:kind==2?128:kind==3?32:kind==4?128:256;if(count==limit||old->records==1024)return 1816;
+ unsigned limit=kind==1?WIN_TX_FILES147:kind==2?128:kind==3?32:kind==4?128:256;if(count==limit||old->records==WIN_TX_RECORDS147)return 1816;
  unsigned result=reserve_journal147(j,j->bytes+total);if(result)return result;
  win_tx_record147*r=(void*)(j->data+j->bytes);memset(r,0,total);r->type=kind;r->bytes=total;if(bytes)memcpy(r+1,value,bytes);j->bytes+=total;
  win_tx_header147*h=(void*)j->data;h->bytes=j->bytes;++h->records;

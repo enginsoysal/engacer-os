@@ -1,8 +1,9 @@
 #ifndef ENGINE_CAB147_H
 #define ENGINE_CAB147_H
 #include "msi_db.h"
-typedef struct {const char *name;uint32_t offset,size;uint16_t date,time,attributes;} cab147_file;
-typedef struct {msi8_read_source read;void *source;unsigned source_bytes,count,bytes,blocks,window,data_at;cab147_file files[];} cab147_archive;
+typedef struct {const char *name;uint32_t offset,size;uint16_t date,time,attributes,folder;} cab147_file;
+typedef struct {unsigned blocks,window,data_at,bytes;} cab147_folder;
+typedef struct {msi8_read_source read;void *source;unsigned source_bytes,count,bytes,folders,replay;cab147_folder *group;cab147_file files[];} cab147_archive;
 enum {CAB147_OK=0,CAB147_FORMAT=1,CAB147_MEMORY=2,CAB147_SINK=3,CAB147_DECODE=4};
 /* A validated archive borrows an immutable source; close never releases it.
  * Sink receives ordered per-file byte offsets, including one zero-byte call

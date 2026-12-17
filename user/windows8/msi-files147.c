@@ -17,7 +17,13 @@ static unsigned write_staged1412(const char *path,const void *data,unsigned byte
 }
 static unsigned make_path147(char out[256],const char*root,const char*tail){unsigned a=len8(root),b=len8(tail);if(a+b>=256)return 206;memcpy(out,root,a);memcpy(out+a,tail,b+1);return 0;}
 static unsigned stage_path147(const msia_plan147*p,unsigned index,char out[256]){
- if(index>=256)return 87;char tail[]="/.EngacerMSI/stage/f000";unsigned n=sizeof(tail)-2;tail[n]=(char)('0'+index%10);tail[n-1]=(char)('0'+index/10%10);tail[n-2]=(char)('0'+index/100);return make_path147(out,p->product_root,tail);
+ if(index>=p->file_count||index>=65535u)return 87;
+ char tail[]="/.EngacerMSI/stage/f00000";
+ unsigned digits=index<1000?3:index<10000?4:5;
+ unsigned end=sizeof(tail)-6+digits;
+ tail[end]=0;
+ while(digits--){tail[--end]=(char)('0'+index%10);index/=10;}
+ return make_path147(out,p->product_root,tail);
 }
 unsigned msif_directory147(const char*path){
  if(!path||path[0]!='/'||len8(path)>=256)return 87;char part[256];copy8(part,path,sizeof(part));
@@ -153,7 +159,7 @@ unsigned msif_hash147(const char*path,uint64_t bytes,uint8_t hash[32]){
  while(bytes){unsigned n=bytes>chunk?chunk:(unsigned)bytes;if(read8(handle,buffer,n)!=(int)n||!engine_sha256_update(&context,buffer,n)){status=23;break;}bytes-=n;if(!(++blocks&127))sys8(W8_SYS_YIELD,0,0,0,0,0);}
  if(close8(handle))status=1117;free8(buffer);if(!status&&!engine_sha256_final(&context,hash))status=87;return status;
 }
-typedef struct {msia_plan147*plan;msij147*journal;const cab147_archive*archive;uint16_t map[256];const win_tx_file147 *repair[256];unsigned maintenance,active,current,offset,completed,status;engine_sha256_context hash;} stage147;
+typedef struct {msia_plan147*plan;msij147*journal;const cab147_archive*archive;uint16_t *map;const win_tx_file147 *repair[256];unsigned maintenance,active,current,offset,completed,status;engine_sha256_context hash;} stage147;
 static unsigned finish_file147(stage147*s){
  if(!s->active)return 0;msia_file147*f=s->plan->files+s->current;if(s->offset!=f->size)return 23;
  unsigned status=stream_finish147();if(status)return status;if(!engine_sha256_final(&s->hash,f->sha256))return 87;
@@ -197,15 +203,32 @@ static int stage_sink147(void*opaque,const cab147_file*file,unsigned offset,cons
 static unsigned stage_map147(stage147 *s){
  const cab147_archive *archive=s->archive;
  const msia_plan147 *plan=s->plan;
- if(archive->count!=plan->file_count)return 13;
- for(unsigned i=0;i<archive->count;++i){
-  unsigned match=0;
-  while(match<plan->file_count&&!equal8(archive->files[i].name,plan->files[match].id))++match;
-  if(match==plan->file_count||archive->files[i].size!=plan->files[match].size)return 13;
-  for(unsigned k=0;k<i;++k)if(s->map[k]==match)return 13;
-  s->map[i]=(uint16_t)match;
+ if(archive->count!=plan->file_count||archive->count>65535)return 13;
+ unsigned capacity=2;
+ while(capacity<2*plan->file_count)capacity*=2;
+ unsigned *keys=calloc8(capacity,sizeof(unsigned));
+ s->map=calloc8(archive->count,sizeof(*s->map));
+ if(!keys||!s->map){free8(keys);return 8;}
+ unsigned status=0;
+ for(unsigned pass=0;pass<2&&!status;++pass){
+  for(unsigned i=0;i<plan->file_count;++i){
+   const char *name=pass?archive->files[i].name:plan->files[i].id;
+   unsigned hash=2166136261u;
+   for(unsigned k=0;name[k];++k)hash=(hash^(uint8_t)name[k])*16777619u;
+   unsigned slot=hash&(capacity-1);
+   while(keys[slot]&&!equal8(name,plan->files[keys[slot]-1].id))slot=(slot+1)&(capacity-1);
+   if(!pass){
+    if(keys[slot]){status=13;break;}
+    keys[slot]=i+1;
+   }else{
+    /* Cabinet open has already checked unique member names. */
+    if(!keys[slot]||archive->files[i].size!=plan->files[keys[slot]-1].size){status=13;break;}
+    s->map[i]=(uint16_t)(keys[slot]-1);
+   }
+  }
  }
- return 0;
+ free8(keys);
+ return status;
 }
 typedef struct {
  const cab147_file *target;
@@ -305,7 +328,7 @@ unsigned msif_stage147(msia_plan147*p,msij147*j){
  if(!status)status=msij_file147(j,WIN_TX_FILE147,".EngacerMSI/source.msi",bytes,p->source_sha256,WIN_TX_CACHE147);
  if(!status){unsigned walk=cab147_walk(archive,stage_sink147,s);status=s->status?s->status:walk?13:finish_file147(s);}
  if(!status&&s->completed!=p->selected_files)status=13;
- if(status)(void)stream_status147(6,0,0);free8(s);cab147_close(archive);msi8_close_stream(&cabinet);return status;
+ if(status)(void)stream_status147(6,0,0);free8(s->map);free8(s);cab147_close(archive);msi8_close_stream(&cabinet);return status;
 }
 static const win_tx_file147 *repair_record1410(const msij147 *journal,const char *relative){
  for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){
@@ -676,6 +699,7 @@ unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void 
  if(!plan||!plan->costed||!journal||!win_tx_validate147(journal->data,journal->bytes)||
     (!update&&job8->command!=W8_REPAIR1410)||!equal8(plan->product_root,job8->product_root)||
     (update&&(!source||plan->source_bytes!=bytes||memcmp(job8->source_sha147,plan->source_sha256,32))))return 87;
+ if(plan->file_count>256)return 50;
  stage147 *stage=calloc8(1,sizeof(*stage));
  if(!stage)return 8;
  stage->plan=plan;stage->maintenance=update?2:1;
@@ -738,7 +762,7 @@ unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void 
   if(published<0)status=(unsigned)-published;
  }
  if(status){(void)stream_status147(6,0,0);(void)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);}
- msij_close147(stage->journal);free8(stage);
+ msij_close147(stage->journal);free8(stage->map);free8(stage);
  return status;
 }
 unsigned msif_promote147(const msia_plan147*p){

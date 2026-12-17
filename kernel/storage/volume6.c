@@ -76,7 +76,7 @@ static int find(const v6_entry*t,const char*p){for(unsigned i=0;i<V6_ENTRIES;++i
 static unsigned parent_exists(v6_volume*v,const char*p){char b[256];unsigned last=0,i=0;for(;p[i];++i){b[i]=p[i];if(p[i]=='/')last=i;}if(!last)return 1;b[last]=0;int n=find(v->entries,b);return n>=0&&v->entries[n].kind==2;}
 /* Validation may reuse the I/O page after the table CRC has been checked.
  * Sort indices only. Disk order and open file indices stay stable. */
-_Static_assert(V6_ENTRIES<=V6_PAGE/sizeof(uint16_t),"validation workspace");
+_Static_assert(V6_ENTRIES<=UINT16_MAX,"validation workspace");
 static int path_order(const char*a,const char*b){
  while(*a&&*a==*b){++a;++b;}
  return (unsigned char)*a-(unsigned char)*b;

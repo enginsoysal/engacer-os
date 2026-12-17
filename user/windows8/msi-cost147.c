@@ -20,7 +20,52 @@ static void target147(const char *field,char out[128],unsigned directory){
 }
 static unsigned directory147(const msia_plan147 *p,const char *id){for(unsigned i=0;i<p->directory_count;++i)if(equal8(p->directories[i].id,id))return i;fail8("MSI references a missing directory.");}
 static unsigned feature147(const msia_plan147 *p,const char *id){for(unsigned i=0;i<p->feature_count;++i)if(equal8(p->features[i].id,id))return i;fail8("MSI references a missing feature.");}
-static unsigned component147(const msia_plan147 *p,const char *id){for(unsigned i=0;i<p->component_count;++i)if(equal8(p->components[i].id,id))return i;fail8("MSI references a missing component.");}
+/* Keep row order for cabinet references. Slots store row+1, with zero empty.
+ * Only File, Component and FeatureComponents use the wider database profile. */
+typedef struct {unsigned *slot,mask;} row_index147;
+static row_index147 rows147(unsigned count){
+ cost_require147(count<=65535,"MSI index exceeds database capacity.");
+ unsigned size=2;
+ while(size<count*2)size*=2;
+ row_index147 result={calloc8(size,sizeof(unsigned)),size-1};
+ cost_require147(result.slot!=0,"Not enough memory for MSI row index.");
+ return result;
+}
+static unsigned hash_key147(const char *text,unsigned fold){
+ unsigned hash=2166136261u;
+ while(*text){
+  unsigned c=(uint8_t)*text++;
+  if(fold&&c>='a'&&c<='z')c-=32;
+  hash=(hash^c)*16777619u;
+ }
+ return hash;
+}
+static unsigned component147(const msia_plan147 *p,row_index147 rows,const char *id,unsigned add){
+ unsigned slot=hash_key147(id,0)&rows.mask;
+ while(rows.slot[slot]){
+  unsigned i=rows.slot[slot]-1;
+  if(equal8(p->components[i].id,id)){
+   cost_require147(!add,"MSI component keys are duplicated.");
+   return i;
+  }
+  slot=(slot+1)&rows.mask;
+ }
+ cost_require147(add,"MSI references a missing component.");
+ rows.slot[slot]=add;
+ return add-1;
+}
+static void file_key147(msia_plan147 *p,row_index147 rows,unsigned index,const char *key,unsigned path){
+ unsigned slot=hash_key147(key,path)&rows.mask;
+ while(rows.slot[slot]){
+  unsigned prior=rows.slot[slot]-1;
+  if(path){
+   char dest[256];
+   cost_require147(!msia_file_path147(p,prior,dest)&&!case_equal147(key,dest),"MSI file destinations collide.");
+  }else cost_require147(!equal8(key,p->files[prior].id),"MSI file keys are duplicated.");
+  slot=(slot+1)&rows.mask;
+ }
+ rows.slot[slot]=index+1;
+}
 static void resolve_directory147(msia_plan147 *p,unsigned index,unsigned depth){
  msia_directory147 *d=p->directories+index;if(d->state==2)return;cost_require147(depth<=32&&d->state!=1,"MSI directory graph contains a cycle or exceeds its depth bound.");d->state=1;d->windows[0]=d->relative[0]=0;
  if(equal8(d->id,"TARGETDIR")){cost_require147(!d->parent[0],"MSI target directory must be the root.");copy8(d->windows,"C:\\",256);}
@@ -53,8 +98,30 @@ unsigned msia_format147(msia_plan147 *p,const char *text,char *out,unsigned capa
 }
 void msia_cost147(msia_plan147 *p,const char *user_windows){
  cost_require147(p&&!p->costed&&user_windows&&len8(user_windows)<128,"MSI costing session/user is invalid or already costed.");copy8(p->user_windows,user_windows,256);
- msi8_table dirs=msi8_table_open("Directory");cost_require147(dirs.columns==3&&dirs.rows&&dirs.rows<=128,"MSI directory table exceeds its bound.");p->directories=calloc8(dirs.rows,sizeof(*p->directories));cost_require147(p->directories!=0,"Not enough memory for MSI directories.");p->directory_count=dirs.rows;p->primary_directory=UINT32_MAX;
- for(unsigned i=0;i<dirs.rows;++i){msia_directory147 *d=p->directories+i;d->id=msi8_text(&dirs,i,0);d->parent=msi8_text(&dirs,i,1);d->target=msi8_text(&dirs,i,2);unsigned n=0;cost_require147(msip_name147(d->id,&n),"MSI directory identifier is invalid.");for(unsigned j=0;j<i;++j)cost_require147(!equal8(d->id,p->directories[j].id),"MSI directory keys are duplicated.");if(equal8(d->parent,"ProgramFiles64Folder")||equal8(d->parent,"ProgramFilesFolder")){cost_require147(p->primary_directory==UINT32_MAX,"Multiple MSI program roots require a separate installation profile.");p->primary_directory=i;}}
+ msi8_table dirs=msi8_table_open("Directory");cost_require147(dirs.columns==3&&dirs.rows,"MSI directory table exceeds its bound.");p->directories=calloc8(dirs.rows,sizeof(*p->directories));cost_require147(p->directories!=0,"Not enough memory for MSI directories.");p->directory_count=dirs.rows;p->primary_directory=UINT32_MAX;
+ for(unsigned i=0;i<dirs.rows;++i){msia_directory147 *d=p->directories+i;d->id=msi8_text(&dirs,i,0);d->parent=msi8_text(&dirs,i,1);d->target=msi8_text(&dirs,i,2);unsigned n=0;cost_require147(msip_name147(d->id,&n),"MSI directory identifier is invalid.");for(unsigned j=0;j<i;++j)cost_require147(!equal8(d->id,p->directories[j].id),"MSI directory keys are duplicated.");}
+ /* A dot in DefaultDir aliases its parent. Follow aliases before choosing
+  * the unique named program root, regardless of authored table order. */
+ for(unsigned i=0;i<dirs.rows;++i){
+  const msia_directory147 *d=p->directories+i;
+  const char *parent=d->parent;
+  unsigned depth=0;
+  while(parent[0]&&!equal8(parent,"TARGETDIR")){
+   if(equal8(parent,"ProgramFiles64Folder")||equal8(parent,"ProgramFilesFolder")){
+    char leaf[128];target147(d->target,leaf,1);
+    if(!equal8(leaf,".")){
+     cost_require147(p->primary_directory==UINT32_MAX,"Multiple MSI program roots require a separate installation profile.");
+     p->primary_directory=i;
+    }
+    break;
+   }
+   cost_require147(++depth<=32,"MSI directory alias cycle or excessive depth.");
+   const msia_directory147 *alias=p->directories+directory147(p,parent);
+   char leaf[128];target147(alias->target,leaf,1);
+   if(!equal8(leaf,"."))break;
+   parent=alias->parent;
+  }
+ }
  cost_require147(p->primary_directory!=UINT32_MAX,"MSI has no supported isolated program root.");free8(dirs.data.data);for(unsigned i=0;i<p->directory_count;++i)resolve_directory147(p,i,0);copy8(p->program_alias,p->directories[p->primary_directory].windows,256);unsigned length=len8(p->program_alias);if(length&&p->program_alias[length-1]=='\\')p->program_alias[length-1]=0;
  cost_require147(!msip_set147(&p->properties,"SystemFolder","C:\\Windows\\SysWOW64\\")&&!msip_set147(&p->properties,"System64Folder","C:\\Windows\\System32\\")&&!msip_set147(&p->properties,"WindowsFolder","C:\\Windows\\"),"MSI system-folder property allocation failed.");
  msi8_table features=msi8_table_open("Feature");cost_require147(features.columns==8&&features.rows&&features.rows<=64,"MSI feature table exceeds its bound.");p->features=calloc8(features.rows,sizeof(*p->features));cost_require147(p->features!=0,"Not enough memory for MSI features.");p->feature_count=features.rows;
@@ -64,15 +131,36 @@ void msia_cost147(msia_plan147 *p,const char *user_windows){
  int32_t install_level=1;const char *requested=msip_get147(&p->properties,"INSTALLLEVEL");if(requested[0]){unsigned n=len8(requested);cost_require147(n<=5,"MSI INSTALLLEVEL exceeds its bound.");install_level=0;for(unsigned i=0;i<n;++i){cost_require147(requested[i]>='0'&&requested[i]<='9',"MSI INSTALLLEVEL is invalid.");install_level=install_level*10+requested[i]-'0';}cost_require147(install_level<=32767,"MSI INSTALLLEVEL exceeds its bound.");}
  for(unsigned i=0;i<p->feature_count;++i)p->features[i].selected=p->features[i].level>0&&p->features[i].level<=install_level;
  for(unsigned i=0;i<p->feature_count;++i){unsigned at=i,depth=0;while(p->features[at].parent[0]){cost_require147(++depth<=32,"MSI feature graph contains a cycle or exceeds its depth bound.");at=feature147(p,p->features[at].parent);cost_require147(!p->features[i].selected||p->features[at].selected,"Selecting a child of an absent MSI feature is unsupported.");}}
- msi8_table components=msi8_table_open("Component");cost_require147(components.columns==6&&components.rows&&components.rows<=512,"MSI component table exceeds its bound.");p->components=calloc8(components.rows,sizeof(*p->components));cost_require147(p->components!=0,"Not enough memory for MSI components.");p->component_count=components.rows;
- for(unsigned i=0;i<components.rows;++i){msia_component147 *c=p->components+i;c->id=msi8_text(&components,i,0);c->directory=directory147(p,msi8_text(&components,i,2));int attributes=msi8_integer(&components,i,3);cost_require147(attributes>=0&&!(attributes&~(4|256)),"MSI component attributes are unsupported.");c->attributes=(unsigned)attributes;c->condition=msi8_text(&components,i,4);c->key=msi8_text(&components,i,5);cost_require147(c->id[0]&&msia_condition147(p,c->condition)!=3,"MSI component identity/condition is invalid.");for(unsigned j=0;j<i;++j)cost_require147(!equal8(c->id,p->components[j].id),"MSI component keys are duplicated.");}free8(components.data.data);
- msi8_table links=msi8_table_open("FeatureComponents");cost_require147(links.columns==2&&links.rows<=4096,"MSI feature/component relationships exceed their bound.");for(unsigned i=0;i<links.rows;++i){const char *feature=msi8_text(&links,i,0),*component=msi8_text(&links,i,1);unsigned fi=feature147(p,feature),ci=component147(p,component);for(unsigned j=0;j<i;++j)cost_require147(!equal8(feature,msi8_text(&links,j,0))||!equal8(component,msi8_text(&links,j,1)),"MSI feature/component relationships are duplicated.");if(p->features[fi].selected)p->components[ci].selected=1;}free8(links.data.data);
+ msi8_table components=msi8_table_open("Component");cost_require147(components.columns==6&&components.rows,"MSI component table exceeds its bound.");p->components=calloc8(components.rows,sizeof(*p->components));cost_require147(p->components!=0,"Not enough memory for MSI components.");p->component_count=components.rows;
+ row_index147 ids=rows147(components.rows);
+ for(unsigned i=0;i<components.rows;++i){msia_component147 *c=p->components+i;c->id=msi8_text(&components,i,0);c->directory=directory147(p,msi8_text(&components,i,2));int attributes=msi8_integer(&components,i,3);cost_require147(attributes>=0&&!(attributes&~(4|256)),"MSI component attributes are unsupported.");c->attributes=(unsigned)attributes;c->condition=msi8_text(&components,i,4);c->key=msi8_text(&components,i,5);cost_require147(c->id[0]&&msia_condition147(p,c->condition)!=3,"MSI component identity/condition is invalid.");component147(p,ids,c->id,i+1);}free8(components.data.data);
+ msi8_table links=msi8_table_open("FeatureComponents");cost_require147(links.columns==2,"Invalid MSI feature/component layout.");
+ uint64_t *linked=calloc8(components.rows,sizeof(*linked));
+ cost_require147(linked!=0,"Not enough memory for MSI feature relationships.");
+ for(unsigned i=0;i<links.rows;++i){
+  unsigned fi=feature147(p,msi8_text(&links,i,0));
+  unsigned ci=component147(p,ids,msi8_text(&links,i,1),0);
+  uint64_t bit=UINT64_C(1)<<fi; /* Feature table checked at 64 rows above. */
+  cost_require147(!(linked[ci]&bit),"MSI feature/component relationships are duplicated.");
+  linked[ci]|=bit;
+  if(p->features[fi].selected)p->components[ci].selected=1;
+ }
+ free8(linked);
+ free8(links.data.data);
  for(unsigned i=0;i<p->component_count;++i)if(msia_condition147(p,p->components[i].condition)==0)p->components[i].selected=0;
- msi8_table files=msi8_table_open("File");cost_require147(files.columns==8&&files.rows&&files.rows<=256,"MSI file table exceeds its bound.");p->files=calloc8(files.rows,sizeof(*p->files));cost_require147(p->files!=0,"Not enough memory for MSI files.");p->file_count=files.rows;unsigned last_sequence=0;
- for(unsigned i=0;i<files.rows;++i){msia_file147 *file=p->files+i;file->id=msi8_text(&files,i,0);file->component=component147(p,msi8_text(&files,i,1));file->name=msi8_text(&files,i,2);file->version=msi8_text(&files,i,4);int size=msi8_integer(&files,i,3),attributes=msi8_integer(&files,i,6),sequence=msi8_integer(&files,i,7);cost_require147(file->id[0]&&size>=0&&(attributes==0||attributes==512)&&sequence>0&&sequence<=32767,"MSI file size/attributes/sequence is unsupported.");file->size=(unsigned)size;file->attributes=(unsigned)attributes;file->sequence=(unsigned)sequence;file->selected=p->components[file->component].selected;if(file->sequence>last_sequence)last_sequence=file->sequence;
+ msi8_table files=msi8_table_open("File");cost_require147(files.columns==8&&files.rows,"MSI file table exceeds its bound.");p->files=calloc8(files.rows,sizeof(*p->files));cost_require147(p->files!=0,"Not enough memory for MSI files.");p->file_count=files.rows;unsigned last_sequence=0;
+ row_index147 keys=rows147(files.rows),paths=rows147(files.rows);
+ uint8_t *seen=calloc8(4096,1);
+ cost_require147(seen!=0,"Not enough memory for MSI sequence numbers.");
+ for(unsigned i=0;i<files.rows;++i){msia_file147 *file=p->files+i;file->id=msi8_text(&files,i,0);file->component=component147(p,ids,msi8_text(&files,i,1),0);file->name=msi8_text(&files,i,2);file->version=msi8_text(&files,i,4);int size=msi8_integer(&files,i,3),attributes=msi8_integer(&files,i,6),sequence=msi8_integer(&files,i,7);cost_require147(file->id[0]&&size>=0&&(attributes==0||attributes==512)&&sequence>0&&sequence<=32767,"MSI file size/attributes/sequence is unsupported.");file->size=(unsigned)size;file->attributes=(unsigned)attributes;file->sequence=(unsigned)sequence;file->selected=p->components[file->component].selected;if(file->sequence>last_sequence)last_sequence=file->sequence;
   char path[256];cost_require147(!msia_file_path147(p,i,path),"MSI file target is outside its isolated program root.");
-  for(unsigned j=0;j<i;++j){cost_require147(!equal8(file->id,p->files[j].id)&&file->sequence!=p->files[j].sequence,"MSI file keys/sequences are duplicated.");char prior[256];cost_require147(!msia_file_path147(p,j,prior)&&!case_equal147(path,prior),"MSI file destinations collide.");}
+  unsigned byte=file->sequence/8,bit=1u<<(file->sequence%8);
+  cost_require147(!(seen[byte]&bit),"MSI file sequences are duplicated.");
+  seen[byte]|=bit;
+  file_key147(p,keys,i,file->id,0);
+  file_key147(p,paths,i,path,1);
   if(file->selected){cost_require147(file->size<=UINT32_MAX-p->selected_bytes,"Selected MSI file sizes overflow the installation plan.");++p->selected_files;p->selected_bytes+=file->size;}
- }free8(files.data.data);
+ }
+ free8(seen);free8(keys.slot);free8(paths.slot);free8(ids.slot);free8(files.data.data);
  msi8_table media=msi8_table_open("Media");cost_require147(media.columns==6&&media.rows==1&&msi8_integer(&media,0,0)==1&&msi8_integer(&media,0,1)==(int32_t)last_sequence,"MSI requires unsupported media layout.");const char *cabinet=msi8_text(&media,0,3);unsigned n=0;cost_require147(cabinet[0]=='#'&&msip_name147(cabinet+1,&n),"MSI requires an unsupported external cabinet.");p->cabinet=cabinet+1;free8(media.data.data);p->costed=1;
 }

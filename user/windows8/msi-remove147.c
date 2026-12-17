@@ -47,7 +47,16 @@ static const win_tx_file147*stage_remove147(const msia_plan147*p,const msij147*j
   const win_tx_file147 *file=record_file_remove147(j,relative+n);
   return file&&file->flags==WIN_TX_PAYLOAD147?file:0;
  }
- if(len8(relative)!=n+4||memcmp(relative,prefix,n))return 0;const char*name=relative+n;if((name[0]!='f'&&name[0]!='s')||name[1]<'0'||name[1]>'9'||name[2]<'0'||name[2]>'9'||name[3]<'0'||name[3]>'9')return 0;unsigned index=(name[1]-'0')*100+(name[2]-'0')*10+name[3]-'0';
+ unsigned length=len8(relative);
+ if(length<n+4||length>n+6||memcmp(relative,prefix,n))return 0;
+ const char*name=relative+n;
+ if(name[0]!='f'&&(name[0]!='s'||length!=n+4))return 0;
+ if(length>n+4&&name[1]=='0')return 0;
+ unsigned index=0;
+ for(unsigned i=1;i<length-n;++i){
+  if(name[i]<'0'||name[i]>'9')return 0;
+  index=index*10+name[i]-'0';
+ }
  if(name[0]=='f'){if(index>=p->file_count||!p->files[index].selected)return 0;char path[256];if(msia_file_path147(p,index,path))return 0;return record_file_remove147(j,path+len8(p->product_root)+1);}
  for(unsigned at=1024;at<j->bytes;){const win_tx_record147*r=(const void*)(j->data+at);if(r->type==WIN_TX_LINK147){if(!index)return(const void*)(r+1);--index;}at+=r->bytes;}return 0;
 }
