@@ -1,0 +1,39 @@
+{
+  "commit": "d955f7f28f34e591a9ea4c960c3b5119eb846857",
+  "build_id": "bce91154683776a47000a65e6231605c",
+  "sources_checked": 971,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "6cb0daf72802204b7c4645ac38a4b5ea45ab0536749f051b6011ca60fa9713ff",
+      "size": 74668032
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "8e90cc4ab1a43078de56da89650afc8571c8f8fbe61d2fc76d167f69fad59390",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "6ff3f188d72cd0f7b4c404d7aab3dbd4cb713ee4adab1c75b8306c563e2d882c",
+      "size": 4587952
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "ed507c0352a89e116db6fb330a9beb726fd3718f35ef7f3b1c8b306df5ba3969",
+      "size": 1954224
+    }
+  },
+  "installed": {
+    "root": "/Applications/Windows/{2F8454E1-E89E-4EBD-AC0F-71BDF7D1BEA5}",
+    "generation": 449,
+    "matched": 9115,
+    "executable": "0c723a8c556113b61cc6b764cfce999783c6a9e4e6f2fd91e45576c58429d392"
+  },
+  "project": "cmake_minimum_required(VERSION 3.20)\nproject(Probea0f503c04a93eb09 LANGUAGES NONE)\nadd_custom_target(Probea0f503c04a93eb09Target ALL COMMAND \"${CMAKE_COMMAND}\" -E echo Probea0f503c04a93eb09)\n",
+  "caller": "5aa5adbed21817bae0cb1289e18ab3b022cbf822a960d3bc200e58506319a8d0",
+  "error": "Required Windows API is unavailable; see the call-site diagnostic. OUTPUT Mapped PE image: driver.exe bytes=12288 source-fnv32=1309562269\nPE source path: /Applications/Windows/{2F8454E1-E89E-4EBD-AC0F-71BDF7D1BEA5}/driver.exe\nUnavailable on call: kernel32.dll!UnavailableProbeOperation\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: kernel32.dll!UnavailableProbeOperation\nUnavailable Win32 API caller=0x0000000140001031 main=0x0000000140000000\nABI GPR arguments: 0x00000000ffffff81 0x0000000000000000 0x0000000000000000 0x0000000000000000\n\nEngacer OS: Required Windows API is unavailable; see the call-site diagnostic.\n",
+  "trace": [
+    "M7_DESKTOP_READY build=bce91154683776a47000a65e6231605c",
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_JOB_FAILED code=0x0000000000000001"
+  ]
+}

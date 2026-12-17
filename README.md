@@ -5,6 +5,10 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 ## Download and get started
 
+**[X10 desktop release](https://github.com/enginsoysal/engacer-os/releases/tag/x10-cmake-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL-usb.img) · [Report and limits](docs/roadmap/x10.md)
+
+Use a fresh disposable disk. Layout 3 cannot mount layout 2. QEMU installed Kitware CMake 4.5.1 x64 and generated a MinGW Makefile and cache after a cold start using a separate test caller. Compilation and general Windows compatibility are unverified. Firefox MSI action 3074 remains unsupported. CMake and Make are separate inputs.
+
 [X09 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x09-first-sequence-preview) · [MSI property scheduling and file selection](docs/roadmap/x09.md). The original CMake MSI advances past type 307 and stops at the directory table. CMake installation remains open.
 
 [X08 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x08-migration-preview) · [Offline VM migration and recovery](docs/roadmap/x08.md). Keep backups. Stage a copy of a version 1 volume with a fresh X08 installation, then boot the separate output alone.
@@ -29,9 +33,9 @@ An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear 
 
 [Build the desktop locally from a clean checkout](docs/roadmap/b03.md) with one build command after Windows toolchain setup. Local media use the M14LOCAL filename prefix after the OS name.
 
-**Latest desktop release [2612.16.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.2).** QEMU verified automatic service startup at the owner desktop, HTTP health after cold boot, shutdown and removal. [Evidence and limitations](docs/milestones/2612-16-2.md).
+**Earlier desktop release [2612.16.2](https://github.com/enginsoysal/engacer-os/releases/tag/2612.16.2).** QEMU verified automatic service startup at the owner desktop, HTTP health after cold boot, shutdown and removal. [Evidence and limitations](docs/milestones/2612-16-2.md).
 
-**Latest daily x64 release [2612.06](https://github.com/enginsoysal/engacer-os/releases/tag/2612.06).** QEMU verified private HKCU DWORDs for two native x64 app identities after a cold boot. See the [milestone](docs/milestones/2612-06.md) and [December plan](docs/milestones/2612-december.md).
+**Earlier daily x64 release [2612.06](https://github.com/enginsoysal/engacer-os/releases/tag/2612.06).** QEMU verified private HKCU DWORDs for two native x64 app identities after a cold boot. See the [milestone](docs/milestones/2612-06.md) and [December plan](docs/milestones/2612-december.md).
 
 **Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 app bundles keep their own DLLs, registry and setup sources. The QEMU lifecycle test interrupted an update of app A and verified that a migrated app B still ran after the update, repair and removal of A.
 

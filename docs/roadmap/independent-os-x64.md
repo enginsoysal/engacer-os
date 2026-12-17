@@ -23,9 +23,9 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X07 | [Storage prototype](x07.md) with 1,032 verified files and interrupted replacement on a fresh volume. |
 | X08 | [Recovered an existing X06 volume after an interrupted migration](x08.md) using an independent raw VM disk. |
 | X09 | 2612.16.4. [First-sequence MSI properties](x09.md) verified before costing. CMake reaches directory capacity. |
-| X10 | Install CMake and independently check generated project files after restart. |
+| X10 | [CMake 4.5.1 x64](x10.md). Passed fresh install, disk-only restart and independent MinGW Makefile and cache checks. |
 | X11 | Run more than four useful concurrent Windows processes and measure reclamation. |
-| X12 | 2612.17–18. Explicit dependency scope, stale target refusal and standalone default. |
+| X12 | 2612.17â€“18. Explicit dependency scope, stale target refusal and standalone default. |
 | X13 | 2612.19. Assist only on verified required dependencies. |
 | X14 | Real editor document round trip, extraction and drag-and-drop as separate cases. |
 | X15 | 2612.16.5. Inventory original Firefox package, architecture, helpers and first missing behavior. |

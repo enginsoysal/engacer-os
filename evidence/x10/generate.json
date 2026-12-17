@@ -1,0 +1,42 @@
+{
+  "commit": "d955f7f28f34e591a9ea4c960c3b5119eb846857",
+  "build_id": "bce91154683776a47000a65e6231605c",
+  "sources_checked": 971,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "6cb0daf72802204b7c4645ac38a4b5ea45ab0536749f051b6011ca60fa9713ff",
+      "size": 74668032
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "8e90cc4ab1a43078de56da89650afc8571c8f8fbe61d2fc76d167f69fad59390",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "6ff3f188d72cd0f7b4c404d7aab3dbd4cb713ee4adab1c75b8306c563e2d882c",
+      "size": 4587952
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "ed507c0352a89e116db6fb330a9beb726fd3718f35ef7f3b1c8b306df5ba3969",
+      "size": 1954224
+    }
+  },
+  "installed": {
+    "root": "/Applications/Windows/{2F8454E1-E89E-4EBD-AC0F-71BDF7D1BEA5}",
+    "generation": 449,
+    "matched": 9115,
+    "executable": "0c723a8c556113b61cc6b764cfce999783c6a9e4e6f2fd91e45576c58429d392"
+  },
+  "project": "cmake_minimum_required(VERSION 3.20)\nproject(Probeca517dedcb9e1284 LANGUAGES NONE)\nadd_custom_target(Probeca517dedcb9e1284Target ALL COMMAND \"${CMAKE_COMMAND}\" -E echo Probeca517dedcb9e1284)\n",
+  "caller": "06c565ae3006bdd929d3bccf510537fd07ca5037514a0b715f753d6b8de24429",
+  "output": "Mapped PE image: driver.exe bytes=16384 source-fnv32=2930950153\nPE source path: /Applications/Windows/{2F8454E1-E89E-4EBD-AC0F-71BDF7D1BEA5}/driver.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: cmake.exe bytes=14614528 source-fnv32=1875131372\nPE source path: /Applications/Windows/{2F8454E1-E89E-4EBD-AC0F-71BDF7D1BEA5}/bin/cmake.exe\nUnavailable on call: Secur32.dll!InitSecurityInterfaceW\nUnavailable on call: bcrypt.dll!BCryptGenRandom\nUnavailable on call: bcrypt.dll!BCryptSetProperty\nUnavailable on call: bcrypt.dll!BCryptGenerateSymmetricKey\nUnavailable on call: bcrypt.dll!BCryptEncrypt\nUnavailable on call: bcrypt.dll!BCryptDestroyKey\nUnavailable on call: bcrypt.dll!BCryptDeriveKeyPBKDF2\nUnavailable on call: dbghelp.dll!SymGetOptions\nUnavailable on call: dbghelp.dll!SymCleanup\nUnavailable on call: dbghelp.dll!SymGetModuleInfo64\nUnavailable on call: dbghelp.dll!SymGetModuleBase64\nUnavailable on call: dbghelp.dll!SymGetLineFromAddr64\nUnavailable on call: dbghelp.dll!SymInitialize\nUnavailable on call: dbghelp.dll!SymSetOptions\nUnavailable on call: dbghelp.dll!SymFromAddr\nUnavailable on call: IPHLPAPI.DLL!if_nametoindex\nUnavailable on call: ole32.dll!CreateBindCtx\nUnavailable on call: ole32.dll!GetRunningObjectTable\nUnavailable on call: SHELL32.dll!ShellExecuteA\nUnavailable on call: USER32.dll!GetMessageA\nUnavailable on call: USER32.dll!DispatchMessageA\nUnavailable on call: api-ms-win-core-synch-l1-2-0.dll!WaitOnAddress\nUnavailable on call: api-ms-win-core-synch-l1-2-0.dll!WakeByAddressSingle\nUnavailable on call: WS2_32.dll!WSAWaitForMultipleEvents\nUnavailable on call: WS2_32.dll!WSASetEvent\nUnavailable on call: WS2_32.dll!WSAResetEvent\nUnavailable on call: WS2_32.dll!WSAEventSelect\nUnavailable on call: WS2_32.dll!WSAEnumNetworkEvents\nUnavailable on call: WS2_32.dll!WSACreateEvent\nUnavailable on call: WS2_32.dll!WSACloseEvent\nUnavailable on call: WS2_32.dll!57\nUnavailable on call: WS2_32.dll!52\nUnavailable on call: WS2_32.dll!151\nUnavailable on call: WS2_32.dll!18\nUnavailable on call: WS2_32.dll!getaddrinfo\nUnavailable on call: WS2_32.dll!freeaddrinfo\nUnavailable on call: WS2_32.dll!22\nUnavailable on call: WS2_32.dll!WSARecvFrom\nUnavailable on call: CRYPT32.dll!CertGetCertificateChain\nUnavailable on call: CRYPT32.dll!CertEnumCertificatesInStore\nUnavailable on call: CRYPT32.dll!PFXImportCertStore\nUnavailable on call: CRYPT32.dll!PFXIsPFXBlob\nUnavailable on call: CRYPT32.dll!CertOpenStore\nUnavailable on call: CRYPT32.dll!CryptStringToBinaryW\nUnavailable on call: CRYPT32.dll!CryptDecodeObjectEx\nUnavailable on call: CRYPT32.dll!CertAddCertificateContextToStore\nUnavailable on call: CRYPT32.dll!CertFindExtension\nUnavailable on call: CRYPT32.dll!CertCreateCertificateChainEngine\nUnavailable on call: CRYPT32.dll!CertFreeCertificateChainEngine\nUnavailable on call: CRYPT32.dll!CertFreeCertificateChain\nUnavailable on call: KERNEL32.dll!WriteConsoleInputW\nUnavailable on call: KERNEL32.dll!SetConsoleCursorPosition\nUnavailable on call: KERNEL32.dll!GetNamedPipeServerProcessId\nUnavailable on call: KERNEL32.dll!GetNamedPipeClientProcessId\nUnavailable on call: KERNEL32.dll!GetNamedPipeHandleStateA\nUnavailable on call: KERNEL32.dll!QueueUserWorkItem\nUnavailable on call: KERNEL32.dll!GetCPInfoExW\nUnavailable on call: KERNEL32.dll!GetVolumeInformationA\nUnavailable on call: KERNEL32.dll!RtlCaptureStackBackTrace\nUnavailable on call: KERNEL32.dll!CreateFile2\nUnavailable on call: KERNEL32.dll!CreateSymbolicLinkW\nUnavailable on call: KERNEL32.dll!GetActiveProcessorCount\nUnavailable on call: KERNEL32.dll!SearchPathA\nUnavailable on call: KERNEL32.dll!ReOpenFile\nUnavailable on call: KERNEL32.dll!NeedCurrentDirectoryForExePathW\nUnavailable on call: KERNEL32.dll!InitializeProcThreadAttributeList\nUnavailable on call: KERNEL32.dll!DeleteProcThreadAttributeList\nUnavailable on call: KERNEL32.dll!UpdateProcThreadAttribute\nUnavailable on call: KERNEL32.dll!UnregisterWaitEx\nUnavailable on call: KERNEL32.dll!CreateJobObjectW\nUnavailable on call: KERNEL32.dll!AssignProcessToJobObject\nUnavailable on call: KERNEL32.dll!SetInformationJobObject\nUnavailable on call: KERNEL32.dll!RegisterWaitForSingleObject\nUnavailable on call: KERNEL32.dll!UnregisterWait\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: kernel32.dll!CompareStringEx\nUnavailable provider export: kernel32.dll!EnumSystemLocalesEx\nUnavailable provider export: kernel32.dll!GetDateFormatEx\nUnavailable provider export: kernel32.dll!GetTimeFormatEx\nUnavailable provider export: kernel32.dll!LCMapStringEx\nUnavailable provider export: powrprof.dll!PowerRegisterSuspendResumeNotification\nUnavailable provider export: user32.dll!SetWinEventHook\nUnavailable provider export: ws2_32.dll!GetHostNameW\n-- Configuring done (14.8s)\n-- Generating done (109.2s)\n-- Build files have been written to: C:/Users/Owner/Documents/result\n",
+  "trace": [
+    "M7_DESKTOP_READY build=bce91154683776a47000a65e6231605c",
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "make_tool": "871a26336889f43cb0b980a2d175f029e2e49958870976f7fd262218673c99d2",
+  "Makefile": "83bb8ed0f0d9a3ab18a134107f5f83becd7ee6ad4cc75ab6b7c6a979d5e46ef0",
+  "CMakeCache.txt": "181b82e8d2e10860339f5268f4dd7349274e0e600115175df8222bb10c6e2557"
+}

@@ -1,0 +1,46 @@
+{
+  "commit": "d955f7f28f34e591a9ea4c960c3b5119eb846857",
+  "build_id": "bce91154683776a47000a65e6231605c",
+  "sources_checked": 971,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "6cb0daf72802204b7c4645ac38a4b5ea45ab0536749f051b6011ca60fa9713ff",
+      "size": 74668032
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "8e90cc4ab1a43078de56da89650afc8571c8f8fbe61d2fc76d167f69fad59390",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "6ff3f188d72cd0f7b4c404d7aab3dbd4cb713ee4adab1c75b8306c563e2d882c",
+      "size": 4587952
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "ed507c0352a89e116db6fb330a9beb726fd3718f35ef7f3b1c8b306df5ba3969",
+      "size": 1954224
+    }
+  },
+  "sha256": "0041a25845bc8c399b42d20f836616cb0b7020a8605348c089563bbc0c023356",
+  "message": "Read-only MSI preview complete. No installation was performed.",
+  "output": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=573440 source-fnv32=2345745508\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI first-sequence properties applied: 1 skipped: 7\nMSI original product: CMake\nSelected original files: 9115 bytes: 149795868\nAuthored registry entries: 4 shortcuts: 4\nMSI execute actions: 27 custom-action metadata: 12\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+  "buttons": [
+    12004,
+    12003,
+    12011
+  ],
+  "review": [
+    "M7_DESKTOP_READY build=bce91154683776a47000a65e6231605c",
+    "M8_CPL3_CREATED command=0x0000000000000001 pid=0x0000000000000008",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ],
+  "install_output": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=573440 source-fnv32=2345745508\nPE source path: /System/Windows/Installer/msi.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI first-sequence properties applied: 1 skipped: 7\nMSI verification thread cycles: 942452196153\n",
+  "install_log": [
+    "M7_DESKTOP_READY build=bce91154683776a47000a65e6231605c",
+    "M8_CPL3_CREATED command=0x0000000000000001 pid=0x0000000000000008",
+    "M8_JOB_DONE code=0x0000000000000000",
+    "M8_CPL3_CREATED command=0x0000000000000002 pid=0x0000000000000009",
+    "M8_JOB_DONE code=0x0000000000000000"
+  ]
+}

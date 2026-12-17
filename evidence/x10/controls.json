@@ -1,0 +1,13 @@
+{
+  "commit": "d955f7f28f34e591a9ea4c960c3b5119eb846857",
+  "build_id": "bce91154683776a47000a65e6231605c",
+  "token": "Probeca517dedcb9e1284",
+  "disk_sha256": "18ce9196260d49af9d2905fee7edd8ed4ae5bed522df85e441c38f40fa71244d",
+  "child": "0x0000000000000009",
+  "mutations_rejected": {
+    "missing rule": "target rule",
+    "stale project": "CMAKE_PROJECT_NAME:STATIC=Probeca517dedcb9e1284",
+    "wrong generator": "CMAKE_GENERATOR:INTERNAL=MinGW Makefiles",
+    "empty output": "generator"
+  }
+}

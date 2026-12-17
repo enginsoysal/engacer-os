@@ -1,0 +1,3 @@
+Makefile -text
+CMakeCache.txt -text
+*.txt -whitespace
