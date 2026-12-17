@@ -1,5 +1,7 @@
 # Engacer OS website
 
+[X08 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x08-migration-preview) · [Offline VM migration and recovery](../docs/roadmap/x08.md). Keep backups. Stage a copy of a version 1 volume with a fresh X08 installation, then boot the separate output alone.
+
 [X07 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x07-volume-preview) · [Storage and interrupted writes](../docs/roadmap/x07.md). Fresh disposable disks only. The new catalog has 1,536 slots shared by files and directories. Existing volumes require future migration work.
 
 [X06 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x06-https-preview) · [Windows x64 live HTTPS](../docs/roadmap/x06.md). Google pprof fetched two changing profiles over TLS with an explicit application CA and rejected three certificate errors in QEMU.

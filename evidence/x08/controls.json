@@ -1,0 +1,26 @@
+{
+  "iso": {
+    "sha256": "693c4216ed35d2fc549704c28a158e82b8f868015a80cdae9ad276300434a8ba",
+    "size": 73914368
+  },
+  "files": 219,
+  "folders": 62,
+  "bytes": 26415534,
+  "rejected": {
+    "wrong build": "install",
+    "no install": "install",
+    "no damaged byte": "corruption",
+    "corruption accepted": "corruption",
+    "no stop": "interruption",
+    "wrong sector": "interruption",
+    "no partial table": "partial",
+    "source changed": "modified input",
+    "template changed": "modified input",
+    "lost file": "original file",
+    "altered content": "original file",
+    "missing second bank": "catalog",
+    "no migration": "boot",
+    "migration repeated": "boot",
+    "stale table": "catalog"
+  }
+}

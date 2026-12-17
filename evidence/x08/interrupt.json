@@ -1,0 +1,9 @@
+{
+  "log": [
+    "M6_VOLUME_IMPORT_CHECK"
+  ],
+  "status": "io-error",
+  "sector": 2370456,
+  "staged_sha256": "d72d66dade6e7341ca18c315ccabed79fdde352123abd705d550a8a9998f7f01",
+  "partial_sha256": "84723bd0abcd81d67380fa7125addfae73a3a06425593644f9e06ec8d90a5132"
+}

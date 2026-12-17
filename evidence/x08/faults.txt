@@ -1,0 +1,2 @@
+212/212 interrupted writes recovered the original bytes after restart
+Invalid header, table and payload refused without writes
