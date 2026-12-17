@@ -19,7 +19,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X03 | [Measured slot use, private page peaks and volume changes](x03.md). Verified address rejections, slot exhaustion and distinct storage failures. |
 | X04 | 2612.16.3a. [Stock x64 client exchanged changing data with a separate TCP server](x04.md). One external Windows stream at a time. |
 | X05 | 2612.16.3b. [Verified DNS, unknown names, refusal, cancellation and timeout in QEMU](x05.md). |
-| X06 | 2612.16.3c. Live HTTPS response and certificate error checks. |
+| X06 | 2612.16.3c. [Live HTTPS and three rejected certificate errors](x06.md) with an application-supplied CA. |
 | X07 | Prototype more than 1,024 volume entries and interrupted writes. |
 | X08 | Migrate an existing volume and prove recovery with original data. |
 | X09 | 2612.16.4. Identify CMake action 307 requirements. Address one missing behavior per iteration. |

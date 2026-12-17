@@ -1,0 +1,12 @@
+{
+  "wrong ISO": "media",
+  "plain HTTP": "HTTPS parameters",
+  "no handshake": "handshake missing or repeated",
+  "replayed output": "metric",
+  "altered sample": "sample",
+  "HTTP after rejection": "HTTP after rejection",
+  "wrong CA": "issuer",
+  "wrong endpoint": "SAN",
+  "wrong date": "validity",
+  "success on expiry": "accepted bad certificate"
+}

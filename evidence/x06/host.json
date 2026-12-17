@@ -1,0 +1,39 @@
+{
+  "first": {
+    "code": 0,
+    "handshakes": [
+      {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    ],
+    "requests": 1
+  },
+  "wrongip": {
+    "code": 2,
+    "handshakes": [
+      {
+        "error": "[WinError 10054] An existing connection was forcibly closed by the remote host"
+      }
+    ],
+    "requests": 0
+  },
+  "expired": {
+    "code": 2,
+    "handshakes": [
+      {
+        "error": "[SSL: SSLV3_ALERT_BAD_CERTIFICATE] sslv3 alert bad certificate (_ssl.c:1010)"
+      }
+    ],
+    "requests": 0
+  },
+  "untrusted": {
+    "code": 2,
+    "handshakes": [
+      {
+        "error": "[SSL: SSLV3_ALERT_BAD_CERTIFICATE] sslv3 alert bad certificate (_ssl.c:1010)"
+      }
+    ],
+    "requests": 0
+  }
+}

@@ -1,5 +1,7 @@
 # Engacer OS website
 
+[X06 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x06-https-preview) · [Windows x64 live HTTPS](../docs/roadmap/x06.md). Google pprof fetched two changing profiles over TLS with an explicit application CA and rejected three certificate errors in QEMU.
+
 [X05 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x05-dns-preview) · [Windows x64 DNS and connection errors](../docs/roadmap/x05.md). QEMU verified hostname resolution, an unknown name, refusal, cancellation and timeout on an isolated network.
 
 [X04 preview](https://github.com/enginsoysal/engacer-os/releases/tag/x04-native-tcp-preview) · [Outbound Windows x64 TCP](../docs/roadmap/x04.md). A stock client fetched changing data from a separate server and rejected a malformed response. One outbound Windows stream at a time.

@@ -1,0 +1,80 @@
+{
+  "commit": "6a3aaa9d6e98110c7b63ef49c0829bc8bb097dc9",
+  "build_id": "402efa854e758de5312ad7f93ea41d69",
+  "sources_checked": 970,
+  "artifacts_checked": 13,
+  "efi_bytes": 67108864,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "b0d4439e953d3a4c0ae23e26cd89974fd0812c120698042a18d6d3f7196e854d",
+      "size": 74733568
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "fb2cef99e1eeb4b06126b683722382c1b801c0a994d966bb214dcced05d4051c",
+      "size": 84934656
+    },
+    "EngacerOS-M14LOCAL-kernel.elf": {
+      "sha256": "184f92b218e6b2952677788f11dd9d0d964b55dd864beca82e3b6bb5734151ee",
+      "size": 4575664
+    },
+    "EngacerOS-M14LOCAL-installed-kernel.elf": {
+      "sha256": "ac9439f5b33b0af3f14bf2486248199fffce30584729f58f41e412a44f24e290",
+      "size": 1950128
+    }
+  },
+  "tls": {
+    "at": "2026-12-17T05:19:04.986914+00:00",
+    "trusted": "-----BEGIN CERTIFICATE-----\nMIIBSTCB76ADAgECAhQprmOlK838WzzNxfg/wcTCKpgHpTAKBggqhkjOPQQDAjAa\nMRgwFgYDVQQDDA9Mb2NhbCB0ZXN0IHJvb3QwHhcNMjYxMjA3MDUxOTA0WhcNMjYx\nMjI3MDUxOTA0WjAaMRgwFgYDVQQDDA9Mb2NhbCB0ZXN0IHJvb3QwWTATBgcqhkjO\nPQIBBggqhkjOPQMBBwNCAASaZgbm8XUV2OsOf66ehWbZVse4arWHxJ+QRH7GkcNq\n2Rs3cLgJduM6ttWRkvL90L4A9fX3QpVS141KCRmLL17aoxMwETAPBgNVHRMBAf8E\nBTADAQH/MAoGCCqGSM49BAMCA0kAMEYCIQCsxf1wKyEeZrkKP7GwcX7K2IdJ5VdF\nOUgGnlE3XJeAWQIhAIajZ4Q92YZi+S4BleaS6+SzQaFVpIKCBUhDwR2mabnc\n-----END CERTIFICATE-----\n",
+    "issuer": "-----BEGIN CERTIFICATE-----\nMIIBSTCB76ADAgECAhQprmOlK838WzzNxfg/wcTCKpgHpTAKBggqhkjOPQQDAjAa\nMRgwFgYDVQQDDA9Mb2NhbCB0ZXN0IHJvb3QwHhcNMjYxMjA3MDUxOTA0WhcNMjYx\nMjI3MDUxOTA0WjAaMRgwFgYDVQQDDA9Mb2NhbCB0ZXN0IHJvb3QwWTATBgcqhkjO\nPQIBBggqhkjOPQMBBwNCAASaZgbm8XUV2OsOf66ehWbZVse4arWHxJ+QRH7GkcNq\n2Rs3cLgJduM6ttWRkvL90L4A9fX3QpVS141KCRmLL17aoxMwETAPBgNVHRMBAf8E\nBTADAQH/MAoGCCqGSM49BAMCA0kAMEYCIQCsxf1wKyEeZrkKP7GwcX7K2IdJ5VdF\nOUgGnlE3XJeAWQIhAIajZ4Q92YZi+S4BleaS6+SzQaFVpIKCBUhDwR2mabnc\n-----END CERTIFICATE-----\n",
+    "leaf": "-----BEGIN CERTIFICATE-----\nMIIBbDCCARGgAwIBAgIUIfedquvZFErTJmnNupEqDcu3R0cwCgYIKoZIzj0EAwIw\nGjEYMBYGA1UEAwwPTG9jYWwgdGVzdCByb290MB4XDTI2MTIxMjA1MTkwNFoXDTI2\nMTIxOTA1MTkwNFowGTEXMBUGA1UEAwwOSFRUUFMgZW5kcG9pbnQwWTATBgcqhkjO\nPQIBBggqhkjOPQMBBwNCAARH+dCm9VWueGlLbbrFMDKTS0U8/yIU0PRhQHm/1Qp2\nUKc3LU7m6rXZbxpyC8PAntttnLN7+3fAGYM2JSpMr++kozYwNDAMBgNVHRMBAf8E\nAjAAMA8GA1UdEQQIMAaHBAoAAgIwEwYDVR0lBAwwCgYIKwYBBQUHAwEwCgYIKoZI\nzj0EAwIDSQAwRgIhAMfilxA3TqWIC15YiOeNRK+e3QTzxdSdfjd5QtsVRrp4AiEA\nx5GFppH/we0cbVF6f3FqYljvz+qzryJspGxK3tYgZQc=\n-----END CERTIFICATE-----\n",
+    "handshakes": [
+      {
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      }
+    ]
+  },
+  "client_sha256": "79120d65f4519e3f5b62c3215eb2a7e5f8347c892f45fec8c449cefa7c3a1c8e",
+  "marker": "pprof.exe bytes=15273984 source-fnv32=3015954328",
+  "args": [
+    "-raw",
+    "-symbolize=none",
+    "-tls_ca=C:\\Program Files\\7-Zip\\anchor.pem",
+    "https://10.0.2.2:53622/0daf27654f2ac25266e497e7"
+  ],
+  "launcher_sha256": "cac6f6ce6cd3595569718c0b07021be3e7804f872355c965ab63d87d8a11714f",
+  "server": [
+    {
+      "request": "GET /0daf27654f2ac25266e497e7 HTTP/1.1",
+      "headers": {
+        "Host": "10.0.2.2:53622",
+        "User-Agent": "Go-http-client/1.1",
+        "Accept-Encoding": "gzip"
+      },
+      "label": "metric_a0f5d26c6d975bcf",
+      "value": 1631653,
+      "body_hex": "0a04080110021206080110a5cb632205080118b424320032176d65747269635f613066356432366336643937356263663205636f756e74",
+      "sha256": "efdaa9cdd07d7d9b9e692d7674152d827e36c27b471158602c0bb1eaa66158d7"
+    }
+  ],
+  "state": 3,
+  "code": 2,
+  "output": "Mapped PE image: fetch.exe bytes=20480 source-fnv32=2834932968\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/fetch.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: pprof.exe bytes=15273984 source-fnv32=3015954328\nPE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/pprof.exe\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: ntdll.dll!NtCreateWaitCompletionPacket\nVirtualAlloc failed: base=824633720832 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=1924145348608 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=3023656976384 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=4123168604160 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=5222680231936 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=6322191859712 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=7421703487488 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=8521215115264 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=9620726743040 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=10720238370816 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=11819749998592 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=12919261626368 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=14018773254144 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=15118284881920 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=16217796509696 bytes=4194304 flags=8192 protect=4 error=487\nVirtualAlloc failed: base=17317308137472 bytes=4194304 flags=8192 protect=4 error=487\nFetching profile over HTTP from https://10.0.2.2:53622/0daf27654f2ac25266e497e7\nUnavailable provider export: kernel32.dll!SetConsoleTextAttribute\npanic: Failed to find SetConsoleTextAttribute procedure in kernel32.dll: winapi error #127\n\ngoroutine 1 [running]:\nsyscall.(*LazyProc).mustFind(...)\n\tsyscall/dll_windows.go:270\nsyscall.(*LazyProc).Addr(0x129823e60)\n\tsyscall/dll_windows.go:277 +0x3c\ngithub.com/chzyer/readline.NewKernel.(*Kernel).Wrap.func1({0x129968190?, 0x2, 0x1298244e0?})\n\tgithub.com/chzyer/readline@v1.5.1/windows_api.go:113 +0x7a\ngithub.com/chzyer/readline.(*ANSIWriterCtx).ioloopEscSeq(0x11010d106?, 0x12985ad00, 0x6d, 0x1298f4098)\n\tgithub.com/chzyer/readline@v1.5.1/ansi_windows.go:176 +0x616\ngithub.com/chzyer/readline.(*ANSIWriterCtx).process(0x1298f4090, 0x1b?)\n\tgithub.com/chzyer/readline@v1.5.1/ansi_windows.go:99 +0xb8\ngithub.com/chzyer/readline.(*ANSIWriter).Write(0x1298f40c0, {0x129862a00, 0x77, 0xa0})\n\tgithub.com/chzyer/readline@v1.5.1/ansi_windows.go:207 +0xd3\ngithub.com/chzyer/readline.(*wrapWriter).Write(0x1298244e0?, {0x129862a00?, 0x1?, 0x1298f38d0?})\n\tgithub.com/chzyer/readline@v1.5.1/operation.go:49 +0x102\nfmt.Fprint({0x1106718e0, 0x1299622e0}, {0x1298f3930, 0x1, 0x1})\n\tfmt/print.go:263 +0x6f\nmain.(*readlineUI).PrintErr(0x129832228, {0x129962280?, 0x12981fd60?, 0x1e?})\n\tgithub.com/google/pprof@v0.0.0-20240528025155-186aa0362fba/pprof.go:83 +0x19c\ngithub.com/google/pprof/internal/driver.fetchProfiles(0x1299188c0, 0x129934180)\n\tgithub.com/google/pprof@v0.0.0-20240528025155-186aa0362fba/internal/driver/fetch.go:113 +0x93f\ngithub.com/google/pprof/internal/driver.PProf(0x129934080?)\n\tgithub.com/google/pprof@v0.0.0-20240528025155-186aa0362fba/internal/driver/driver.go:48 +0x9b\ngithub.com/google/pprof/driver.PProf(0x1298f3f40?)\n\tgithub.com/google/pprof@v0.0.0-20240528025155-186aa0362fba/driver/driver.go:33 +0x18\nmain.main()\n\tgithub.com/google/pprof@v0.0.0-20240528025155-186aa0362fba/pprof.go:30 +0x5c\n",
+  "message": "",
+  "log": [
+    "M8_ORIGINAL_WINDOWS_CONSOLE_PROFILE_SEPARATE_FROM_GENERATION_QUALIFICATION",
+    "M7_DESKTOP_READY build=402efa854e758de5312ad7f93ea41d69",
+    "M7_DHCP_CONFIGURED address=0x000000000a00020f dns=0x000000000a000203",
+    "W8_RESOURCES event=created pid=0x0000000000000008 command=0x0000000000000003 slot=0x0000000000000000 slots=0x0000000000000001 slots_peak=0x0000000000000001 slots_max=0x0000000000000004 pages=0x000000000000012a peak=0x000000000000012a entries=0x0000000000000118 entries_max=0x0000000000000400 files=0x00000000000000db bytes=0x00000000019301ae blocks=0x00000000000019ba data_blocks=0x0000000000037960 high_hints=0x0000000000000000 ceiling=0x0000000200000000 first_hint=0x0000000000000000 last_hint=0x0000000000000000 reserves=0x0000000000000000 next_base=0x0000000000000000 next_size=0x0000000000000000",
+    "M8_CPL3_CREATED command=0x0000000000000003 pid=0x0000000000000008",
+    "W8_RESOURCES event=created pid=0x0000000000000009 command=0x0000000000000003 slot=0x0000000000000001 slots=0x0000000000000002 slots_peak=0x0000000000000002 slots_max=0x0000000000000004 pages=0x000000000000012e peak=0x000000000000012e entries=0x0000000000000118 entries_max=0x0000000000000400 files=0x00000000000000db bytes=0x00000000019301ae blocks=0x00000000000019ba data_blocks=0x0000000000037960 high_hints=0x0000000000000000 ceiling=0x0000000200000000 first_hint=0x0000000000000000 last_hint=0x0000000000000000 reserves=0x0000000000000000 next_base=0x0000000000000000 next_size=0x0000000000000000",
+    "M142_CHILD_CREATED command=0x0000000000000003 pid=0x0000000000000009",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "W8_RESOURCES event=exit pid=0x0000000000000009 command=0x0000000000000003 slot=0x0000000000000001 slots=0x0000000000000002 slots_peak=0x0000000000000002 slots_max=0x0000000000000004 pages=0x0000000000001ce1 peak=0x0000000000001ce1 entries=0x0000000000000119 entries_max=0x0000000000000400 files=0x00000000000000db bytes=0x00000000019301ae blocks=0x00000000000019ba data_blocks=0x0000000000037960 high_hints=0x0000000000000040 ceiling=0x0000000200000000 first_hint=0x000000c000000000 last_hint=0x00003fc000000000 reserves=0x0000000000000048 next_base=0x0000000128960000 next_size=0x0000000000400000",
+    "M142_CHILD_EXIT pid=0x0000000000000009 code=0x0000000000000002",
+    "M8_PROGRESS percent=0x0000000000000000 ",
+    "W8_RESOURCES event=exit pid=0x0000000000000008 command=0x0000000000000003 slot=0x0000000000000000 slots=0x0000000000000001 slots_peak=0x0000000000000002 slots_max=0x0000000000000004 pages=0x0000000000000132 peak=0x0000000000000132 entries=0x0000000000000119 entries_max=0x0000000000000400 files=0x00000000000000db bytes=0x00000000019301ae blocks=0x00000000000019ba data_blocks=0x0000000000037960 high_hints=0x0000000000000000 ceiling=0x0000000200000000 first_hint=0x0000000000000000 last_hint=0x0000000000000000 reserves=0x0000000000000000 next_base=0x0000000000000000 next_size=0x0000000000000000",
+    "M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000002",
+    "M8_JOB_FAILED code=0x0000000000000002"
+  ]
+}
