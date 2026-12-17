@@ -1,0 +1,36 @@
+# Independent OS and Windows x64 roadmap
+
+Owner direction, 16 December 2026. Preserve Engacer's own boot, kernel and native API. Keep application identity, user and installation generation under kernel ownership. Use shared versioned compatibility code with private app data, registry, DLL resolution and temporary storage. Keep shared documents explicit. Do not require another operating system inside the guest. Keep example packages optional and separate from the free base.
+
+## Execution rules
+
+Work in order. Budget at most four hours per iteration including documentation and checks. Split an oversized package into smaller verified outcomes. Record a failed check before changing the implementation. Do not move on with an unexplained failure. For media changes use one immutable ISO, independent observations and a broken control. Keep the release and test commits explicit. Count working scenarios by version rather than counting API names.
+
+| ID | Deliverable and exit criterion |
+|---|---|
+| B01 | [Verified source baseline and reconciliation proposal](b01.md). Complete for the pinned snapshots. Integration is a separate review decision. |
+| B02 | [MSI host verification](b02.md). Complete for two original packages, corrupt input, interrupted publication and DLL conflict controls. |
+| B03 | [Local desktop build](b03.md). Complete on Windows x64 with an isolated Python environment and unchanged official release gates. |
+| B04 | [Lumen distribution](b04.md). Complete for QEMU UEFI installation, two disk-only starts, profile defaults and Calendar persistence. Stock control rejected. |
+| B05 | [Source and license review](b05.md). B03 and B04 source kits, notices, external inputs and rebuild comparisons. Keep the companion with each image. |
+| B06 | [Automated build checks](b06.md). Host, source and profile checks rejected nine deliberate regressions before compilation. |
+| X01 | [Three x64 command-line tasks](x01.md). Verified 7-Zip, SQLite and gofmt outputs after cold boot and with new inputs. Only 7-Zip used the guest installer. |
+| X02 | [Open an MSI from Files](x02.md). Without a bundled installer or a preselected app, a double-click on the supplied Collector MSI opens one confirmation. Verified rejection, cancellation, installation and the service response after cold boot. |
+| X03 | [Measured slot use, private page peaks and volume changes](x03.md). Verified address rejections, slot exhaustion and distinct storage failures. |
+| X04 | 2612.16.3a. [Stock x64 client exchanged changing data with a separate TCP server](x04.md). One external Windows stream at a time. |
+| X05 | 2612.16.3b. [Verified DNS, unknown names, refusal, cancellation and timeout in QEMU](x05.md). |
+| X06 | 2612.16.3c. [Live HTTPS and three rejected certificate errors](x06.md) with an application-supplied CA. |
+| X07 | [Storage prototype](x07.md) with 1,032 verified files and interrupted replacement on a fresh volume. |
+| X08 | [Recovered an existing X06 volume after an interrupted migration](x08.md) using an independent raw VM disk. |
+| X09 | 2612.16.4. [First-sequence MSI properties](x09.md) verified before costing. CMake reaches directory capacity. |
+| X10 | [CMake 4.5.1 x64](x10.md). Passed fresh install, disk-only restart and independent MinGW Makefile and cache checks. |
+| X11 | Run more than four useful concurrent Windows processes and measure reclamation. |
+| X12 | 2612.17â€“18. Explicit dependency scope, stale target refusal and standalone default. |
+| X13 | 2612.19. Assist only on verified required dependencies. |
+| X14 | Real editor document round trip, extraction and drag-and-drop as separate cases. |
+| X15 | 2612.16.5. Inventory original Firefox package, architecture, helpers and first missing behavior. |
+| X16 | Separate browser installation, process tree, GUI, local content and live HTTPS gates. |
+| X17 | Separate Framework, modern .NET and same-name private services tests. |
+| X18 | Frozen ISO regression including unseen software, negative control and separately documented hardware coverage. |
+
+Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Defer other application architectures. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.

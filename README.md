@@ -1,11 +1,17 @@
 # Engacer OS
 
+**[Engacer OS X10 · CMake x64](https://github.com/enginsoysal/engacer-os/releases/tag/x10-cmake-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/SHA256SUMS.txt)
+
+Use a fresh disposable disk. Layout 3 cannot mount layout 2. QEMU installed the original CMake 4.5.1 x64 MSI. After a disk-only restart, a test caller launched cmake.exe and generated a MinGW Makefile and cache. No compilation or Firefox installation was demonstrated. Firefox MSI action 3074 remains unsupported. CMake and Make are separate inputs.
+
+[Report and limits](docs/roadmap/x10.md) · [B01–B06 and X01–X18 roadmap](docs/roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/d955f7f28f34e591a9ea4c960c3b5119eb846857) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/9f9ad216fb772c247a3455a1a9de56a0336a7e84/evidence/x10)
+
 An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear installation, customization and bounded CPU/RAM/storage use are core requirements. Windows applications are the first foreign ecosystem; Linux, macOS and ARM remain later extensions.
 
 
-## Download and get started
+## Earlier releases and guides
 
-**Latest x64 release [2612.14.4](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.4).** QEMU verified the installation of the exact ISO, cancellation of a 500 MiB HTTPS download and a completed download with the expected SHA-256. See the [milestone](docs/milestones/2612-14-4.md) and [December plan](docs/milestones/2612-december.md).
+**Earlier x64 release [2612.14.4](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.4).** QEMU verified the installation of the exact ISO, cancellation of a 500 MiB HTTPS download and a completed download with the expected SHA-256. See the [milestone](docs/milestones/2612-14-4.md) and [December plan](docs/milestones/2612-december.md).
 
 **Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The ISO passed installation and two disk-only starts in QEMU and VMware. Native x64 app bundles keep their own DLLs, registry and setup sources. The QEMU lifecycle test interrupted an update of app A and verified that a migrated app B still ran after the update, repair and removal of A.
 

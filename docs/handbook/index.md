@@ -1,9 +1,15 @@
 # Engacer OS user handbook
 
+**[Engacer OS X10 · CMake x64](https://github.com/enginsoysal/engacer-os/releases/tag/x10-cmake-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/SHA256SUMS.txt)
+
+Use a fresh disposable disk. Layout 3 cannot mount layout 2. QEMU installed the original CMake 4.5.1 x64 MSI. After a disk-only restart, a test caller launched cmake.exe and generated a MinGW Makefile and cache. No compilation or Firefox installation was demonstrated. Firefox MSI action 3074 remains unsupported. CMake and Make are separate inputs.
+
+[Report and limits](../roadmap/x10.md) · [B01–B06 and X01–X18 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/d955f7f28f34e591a9ea4c960c3b5119eb846857) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/9f9ad216fb772c247a3455a1a9de56a0336a7e84/evidence/x10)
+
 
 ## Start here
 
-**Latest x64 release [2612.14.4](../milestones/2612-14-4.md).** The exact ISO installed and started in QEMU and the raw USB image reached Setup. The [2612.14 milestone](../milestones/2612-14.md) records the original 7-Zip GUI extraction test.
+**Earlier x64 release [2612.14.4](../milestones/2612-14-4.md).** The exact ISO installed and started in QEMU and the raw USB image reached Setup. The [2612.14 milestone](../milestones/2612-14.md) records the original 7-Zip GUI extraction test.
 
 - [Download, verify and install in QEMU](install-2612.md)
 - [Original MSI and EXE installer walkthrough](windows-m148.md)

@@ -1,6 +1,12 @@
 # Milestones and acceptance contract
 
-## Current owner priority - 19 November 2026
+**[Engacer OS X10 · CMake x64](https://github.com/enginsoysal/engacer-os/releases/tag/x10-cmake-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/SHA256SUMS.txt)
+
+Use a fresh disposable disk. Layout 3 cannot mount layout 2. QEMU installed the original CMake 4.5.1 x64 MSI. After a disk-only restart, a test caller launched cmake.exe and generated a MinGW Makefile and cache. No compilation or Firefox installation was demonstrated. Firefox MSI action 3074 remains unsupported. CMake and Make are separate inputs.
+
+[Report and limits](x10.md) · [B01–B06 and X01–X18 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/d955f7f28f34e591a9ea4c960c3b5119eb846857) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/9f9ad216fb772c247a3455a1a9de56a0336a7e84/evidence/x10)
+
+## Historical owner priority - 19 November 2026
 
 Finish [M14.0-M14.15](../milestones/m14.md) in order for original Windows x64 applications, with complete native tests, English docs, GitHub and actual website delivery after every stage. Continue through M15 for Windows x86; M16 covers Win16/DOS. Native instructions run through Engacer OS APIs/kernel, without an embedded Windows guest. Whole-system CPU/RAM/storage efficiency is core, and M14.15 blocks final release on optimization. Current scoped native media are [M14.4](../releases/m144-v0.14.4.md), with native qualification complete and actual website closure pending; general Windows GUI/browser compatibility remains unavailable.
 
