@@ -54,7 +54,10 @@ typedef struct pending_io147 {
 static pending_io147 *pending_head147;
 static lock142 pending_lock147;
 static int try_io147(pending_io147 *p){
- if(p->canceled)return -995;
+ if(p->canceled){
+  if(p->op==LOOP_CONNECT147)loop147(LOOP_CANCEL_CONNECT147,p->h,0,0,0);
+  return -995;
+ }
  if(p->op==LOOP_CONNECT147)return loop147(LOOP_CONNECT147,p->h,p->length,p->remote,0);
  if(p->op!=LOOP_ACCEPT147)return loop147(p->op,p->h,(uintptr_t)p->data,p->length,0);
  int result=loop147(LOOP_ACCEPT147,p->h,p->accepted,0,0);
@@ -68,7 +71,15 @@ static int try_io147(pending_io147 *p){
 }
 static void finish_io147(pending_io147 *p,int result){
  unsigned n=result<0?0:(unsigned)result;
- uintptr_t status=result<0?0xc0000120u:0;
+ uintptr_t status=0;
+ if(result<0)switch(-result){
+  case 995:status=0xc0000120u;break;
+  case 10061:status=0xc0000236u;break;
+  case 10060:status=0xc00000b5u;break;
+  case 10054:status=0xc000020du;break;
+  case 10051:status=0xc000023cu;break;
+  default:status=0xc0000001u;break;
+ }
  p->overlap->high=n;
  __atomic_store_n(&p->overlap->internal,status,__ATOMIC_RELEASE);
  if(p->overlap->event)f_SetEvent(p->overlap->event&~UINT64_C(1));
@@ -225,6 +236,6 @@ static int MS f_WSAGetOverlappedResult(HANDLE h,overlapped143 *ov,unsigned *done
   if(!wait){last8(996);return 0;}
   sys8(W8_SYS_SLEEP,10,0,0,0,0);
  }
- if(ov->internal){last8(995);return 0;}
+ if(ov->internal){last8(completion_error147(ov->internal));return 0;}
  *done=(unsigned)ov->high;*flags=0;return 1;
 }

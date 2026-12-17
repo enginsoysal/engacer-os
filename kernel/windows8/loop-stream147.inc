@@ -2,6 +2,9 @@
  * One page per connected endpoint. A pending accept belongs to the listener.
  * Outbound IPv4 uses a separate TCP channel leased to one endpoint. */
 #include <engine/network/tcp.h>
+#include <engine/network/network.h>
+static uint64_t dns_owner147;
+static unsigned dns_ticket147;
 typedef struct loop_endpoint147 {
  uint64_t owner,handle,ordinal;
  struct loop_endpoint147 *peer,*listener;
@@ -67,7 +70,8 @@ static int outbound_connect147(loop_endpoint147 *s,uint32_t address,uint16_t por
   if(!s->connecting||s->destination!=address||s->remote!=port)return -10056;
   unsigned status=tcp7_app_status();
   if(status==TCP7_CONNECTING)return -10035;
-  if(status!=TCP7_OPEN&&status!=TCP7_PEER_CLOSED)return -10061;
+  if(status==TCP7_FAILED)return -(int)tcp7_app_error();
+  if(status!=TCP7_OPEN&&status!=TCP7_PEER_CLOSED)return -10057;
   s->connecting=0;
   return 0;
  }
@@ -81,7 +85,7 @@ static int outbound_connect147(loop_endpoint147 *s,uint32_t address,uint16_t por
 }
 static int outbound_io147(unsigned op,uint64_t ptr,uint64_t length,unsigned peek){
  unsigned status=tcp7_app_status(),send=op==LOOP_SEND147;
- if(status==TCP7_FAILED)return -10054;
+ if(status==TCP7_FAILED)return -(int)tcp7_app_error();
  if(status!=TCP7_OPEN&&status!=TCP7_PEER_CLOSED)return -10057;
  unsigned n=length>sizeof(io8)?sizeof(io8):(unsigned)length;
  if(!n)return 0;
@@ -97,6 +101,31 @@ static int outbound_io147(unsigned op,uint64_t ptr,uint64_t length,unsigned peek
 }
 static int64_t loop_call147(uint64_t op,uint64_t handle,uint64_t arg,uint64_t length,uint64_t peek){
  if(!input8.process_id||!handle||input8.command!=W8_RUN||installer_authority147())return -10013;
+ if(op==LOOP_DNS147){
+  char name[254];
+  if(!length||length>=sizeof(name))return -11001;
+  if(user8(arg,name,length,0))return -10014;
+  unsigned label=0;
+  for(unsigned i=0;i<length;i++){
+   char c=name[i];
+   if(c=='.'){if(!label)return -11001;label=0;continue;}
+   if(!((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='-'||c=='_')||++label>63)return -11001;
+  }
+  if(!label)return -11001;
+  name[length]=0;
+  if(net7_app_resolve(name))return -11002;
+  dns_owner147=input8.process_id;
+  if(++dns_ticket147>0x7fffffff)dns_ticket147=1;
+  return dns_ticket147;
+ }
+ if(op==LOOP_ANSWER147){
+  if(!handle||handle!=dns_ticket147||input8.process_id!=dns_owner147)return -11002;
+  uint32_t ip;
+  unsigned error=net7_app_answer(&ip);
+  if(error)return -(int)error;
+  ip=__builtin_bswap32(ip);
+  return user8(arg,&ip,4,1)?-10014:0;
+ }
  loop_endpoint147 *s=loop_find147(handle);
  if(op==LOOP_NEW147){
   if(s)return -10022;
@@ -108,6 +137,12 @@ static int64_t loop_call147(uint64_t op,uint64_t handle,uint64_t arg,uint64_t le
   return loop_new147(input8.process_id,handle)?0:-10055;
  }
  if(!s)return -10038;
+ if(op==LOOP_CANCEL_CONNECT147){
+  if(s!=outbound147||!s->connecting)return -10022;
+  tcp7_app_abort();outbound147=0;
+  s->connecting=s->destination=s->remote=s->port=0;
+  return 0;
+ }
  if(op==LOOP_CLOSE147){loop_close147(s);return 0;}
  if(op==LOOP_ADDRESS147){
   uint32_t ip=s==outbound147?(length?s->destination:__builtin_bswap32(tcp7_app_address())):0x0100007f;

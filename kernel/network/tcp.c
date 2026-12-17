@@ -5,7 +5,7 @@
 /* Separate bounded client streams for native TLS and the Windows scheduler. */
 enum { FIN=1,SYN=2,RST=4,ACK=16,RX_CAPACITY=16384,MSS=1460 };
 typedef struct {
-    unsigned state,queued,sent,retries,ack_pending,closing,peer_fin;
+    unsigned state,queued,sent,retries,ack_pending,closing,peer_fin,error;
     uint32_t remote,local,una,next,receive;
     uint16_t port,source,peer_window,mss;
     uint8_t outgoing[MSS],incoming[RX_CAPACITY];
@@ -29,7 +29,7 @@ static unsigned emit(tcp_channel *ch,unsigned flags,uint32_t sequence,const void
     net7_put16(packet+16,net7_checksum(packet,header+bytes,net7_pseudo(ch->local,ch->remote,6,header+bytes)));
     return net7_send_ipv4(ch->remote,6,packet,header+bytes);
 }
-static void fail(tcp_channel *ch){ch->state=TCP7_FAILED;ch->queued=ch->ack_pending=0;}
+static void fail(tcp_channel *ch,unsigned error){ch->error=error;ch->state=TCP7_FAILED;ch->queued=ch->ack_pending=0;}
 unsigned tcp7_status(void){return native.state;}
 static unsigned active(tcp_channel *ch){return ch->state>=TCP7_CONNECTING&&ch->state<=TCP7_CLOSING;}
 static void channel_abort(tcp_channel *ch){
@@ -83,14 +83,14 @@ static void channel_receive(tcp_channel *ch,const net7_ipv4 *ip){
        packet.source!=ch->port||packet.destination!=ch->source)return;
     uint64_t now=m3_clock_ticks();
     if(ch->state==TCP7_CONNECTING){
-        if((packet.flags&(RST|ACK))==(RST|ACK)&&packet.acknowledgement==ch->next){fail(ch);return;}
+        if((packet.flags&(RST|ACK))==(RST|ACK)&&packet.acknowledgement==ch->next){fail(ch,10061);return;}
         unsigned mss;
         if((packet.flags&(SYN|ACK|RST|FIN))!=(SYN|ACK)||packet.acknowledgement!=ch->next||packet.bytes||!peer_mss(ip,&mss))return;
         ch->receive=packet.sequence+1;ch->una=ch->next;ch->queued=ch->sent=0;
         ch->mss=(uint16_t)mss;ch->peer_window=packet.window;ch->state=TCP7_OPEN;
         ch->ack_pending=1;ch->progress=now;net7_schedule();return;
     }
-    if(packet.flags&RST){if(packet.sequence==ch->receive)fail(ch);else ch->ack_pending=1;net7_schedule();return;}
+    if(packet.flags&RST){if(packet.sequence==ch->receive)fail(ch,10054);else ch->ack_pending=1;net7_schedule();return;}
     if(packet.flags&SYN){ch->ack_pending=1;net7_schedule();return;}
     /* Out-of-window segments cannot change send state or the advertised window. */
     uint32_t end=packet.sequence+packet.bytes+!!(packet.flags&FIN);
@@ -123,14 +123,15 @@ static void channel_receive(tcp_channel *ch,const net7_ipv4 *ip){
 static void channel_pump(tcp_channel *ch){
     if(!active(ch))return;uint64_t now=m3_clock_ticks();
     net7_configuration config=net7_current();
-    if(config.state!=NET7_CONNECTED||config.address!=ch->local||now-ch->progress>=3000){fail(ch);return;}
+    if(config.state!=NET7_CONNECTED||config.address!=ch->local){fail(ch,10051);return;}
+    if(now-ch->progress>=3000){fail(ch,10060);return;}
     if(ch->ack_pending&&!emit(ch,ACK,ch->next,0,0))ch->ack_pending=0;
     if(ch->closing&&!ch->queued&&ch->state!=TCP7_CLOSING){
         ch->state=TCP7_CLOSING;ch->out_flags=FIN|ACK;ch->out_bytes=0;
         ch->next=ch->una+1;ch->queued=1;ch->sent=ch->retries=0;
     }
     if(ch->queued&&(!ch->sent||now>=ch->deadline)){
-        if(ch->sent&&ch->retries>=4){fail(ch);return;}
+        if(ch->sent&&ch->retries>=4){fail(ch,10060);return;}
         if(!emit(ch,ch->out_flags,ch->una,ch->outgoing,ch->out_bytes)){
             if(ch->sent)++ch->retries;ch->sent=1;ch->deadline=now+(100u<<(ch->retries<3?ch->retries:3));
         }
@@ -162,6 +163,7 @@ unsigned tcp7_active(void){
 }
 #ifdef ENGINE_M14
 unsigned tcp7_app_connect(uint32_t ip,unsigned port){return channel_connect(&external,ip,port);}
+unsigned tcp7_app_error(void){return external.error;}
 unsigned tcp7_app_status(void){return external.state;}
 unsigned tcp7_app_write(const void *p,unsigned n){return channel_write(&external,p,n);}
 unsigned tcp7_app_read(void *p,unsigned n,unsigned peek){return channel_read(&external,p,n,peek);}

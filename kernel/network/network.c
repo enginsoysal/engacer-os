@@ -16,11 +16,16 @@ static unsigned work;
 static uint32_t transaction;
 static uint64_t deadline,lease_expires,arp_deadline;
 static uint32_t arp_target;
-static unsigned dns_state,dns_retries,dns_sent;
-static uint16_t dns_id,dns_port,packet_id;
-static uint32_t dns_address;
-static uint64_t dns_deadline;
-static char dns_host[254];
+static uint16_t packet_id;
+typedef struct {
+    unsigned state,retries,sent,missing;
+    uint16_t id,port;
+    uint32_t address;
+    uint64_t deadline;
+    char host[254];
+} dns_query7;
+static dns_query7 native_dns,app_dns;
+
 
 static void state(unsigned value,const char *message) {
     configuration.state=value;configuration.message=message;++configuration.revision;
@@ -98,7 +103,7 @@ static void receive_arp(const uint8_t *packet,unsigned bytes) {
     uint32_t sender=net7_get32(packet+28),target=net7_get32(packet+38);
     if(packet[22]&1||memcmp(packet+6,packet+22,6))return;
     if(sender&&sender==configuration.address&&memcmp(packet+22,mac,6)){
-        configuration.address=0;dhcp_state=0;dns_state=NET7_DNS_FAILED;state(NET7_FAILED,"Address conflict detected. Retry network setup.");return;
+        configuration.address=0;dhcp_state=0;native_dns.state=app_dns.state=NET7_DNS_FAILED;state(NET7_FAILED,"Address conflict detected. Retry network setup.");return;
     }
     if(sender&&target==configuration.address&&(type==1||sender==arp_target)){
         unsigned slot=0;for(unsigned i=0;i<4;++i){if(arp[i].ip==sender){slot=i;break;}if(arp[i].expires<arp[slot].expires)slot=i;}
@@ -119,7 +124,7 @@ static unsigned dhcp_send(unsigned type) {
     return send_udp(0,UINT32_MAX,68,67,broadcast,data,pos);
 }
 void net7_retry(void) {
-    net7_nic_info nic=net7_nic_status();dns_state=NET7_DNS_IDLE;configuration.address=0;
+    net7_nic_info nic=net7_nic_status();native_dns.state=app_dns.state=NET7_DNS_IDLE;configuration.address=0;
     memset(arp,0,sizeof(arp));arp_target=0;
     if(!nic.present){state(NET7_NO_INTERFACE,"No supported Ethernet interface was found.");dhcp_state=0;timer(0);return;}
     if(nic.status){state(NET7_FAILED,nic.status==7?"Ethernet interrupt routing is unsupported. Check the supported VM adapter guide.":"Ethernet initialization failed. Open System details for its status.");dhcp_state=0;timer(0);return;}
@@ -140,26 +145,41 @@ static void receive_dhcp(const net7_udp *udp) {
     state(NET7_CONNECTED,"Ethernet connected. Address and DNS were configured automatically.");
     serial_text("M7_DHCP_CONFIGURED address=");serial_hex(configuration.address);serial_text(" dns=");serial_hex(configuration.dns);serial_text("\n");
 }
-static unsigned dns_send(void) {
+static unsigned dns_send(dns_query7 *q) {
     uint8_t destination[6];if(!resolve_mac(configuration.dns,destination))return 1;
-    uint8_t query[512]={0};net7_put16(query,dns_id);net7_put16(query+2,0x0100);net7_put16(query+4,1);
+    uint8_t query[512]={0};net7_put16(query,q->id);net7_put16(query+2,0x0100);net7_put16(query+4,1);
     unsigned offset=12,pos=0;
-    while(dns_host[pos]){
-        unsigned begin=pos;while(dns_host[pos]&&dns_host[pos]!='.')++pos;
+    while(q->host[pos]){
+        unsigned begin=pos;while(q->host[pos]&&q->host[pos]!='.')++pos;
         unsigned count=pos-begin;if(!count||count>63||offset+count+1>sizeof(query)-5)return 3;
-        query[offset++]=(uint8_t)count;memcpy(query+offset,dns_host+begin,count);offset+=count;if(dns_host[pos])++pos;
+        query[offset++]=(uint8_t)count;memcpy(query+offset,q->host+begin,count);offset+=count;if(q->host[pos])++pos;
     }
     query[offset++]=0;net7_put16(query+offset,1);net7_put16(query+offset+2,1);offset+=4;
-    unsigned status=send_udp(configuration.address,configuration.dns,dns_port,53,destination,query,offset);if(!status)dns_sent=1;return status;
+    unsigned status=send_udp(configuration.address,configuration.dns,q->port,53,destination,query,offset);if(!status)q->sent=1;return status;
 }
-unsigned net7_resolve(const char *host) {
+static unsigned start_dns(dns_query7 *q,const char *host) {
     if(configuration.state!=NET7_CONNECTED||m3_clock_ticks()>=lease_expires)return 1;
-    if(!host)return 1;unsigned n=0;while(n<253&&host[n]){dns_host[n]=host[n];++n;}if(!n||host[n])return 1;dns_host[n]=0;
-    uint32_t random;if(!net7_random(&random,sizeof(random))){dns_state=NET7_DNS_FAILED;return 1;}
-    dns_id=(uint16_t)random;dns_port=(uint16_t)(49152+(random>>16)%16384);dns_state=NET7_DNS_PENDING;dns_retries=0;dns_sent=0;dns_address=0;dns_deadline=m3_clock_ticks()+100;
-    timer(1);(void)dns_send();__atomic_store_n(&work,1,__ATOMIC_RELEASE);return 0;
+    if(!host)return 1;unsigned n=0;while(n<253&&host[n]){q->host[n]=host[n];++n;}if(!n||host[n])return 1;q->host[n]=0;
+    uint32_t random;if(!net7_random(&random,sizeof(random))){q->state=NET7_DNS_FAILED;return 1;}
+    q->id=(uint16_t)random;q->port=(uint16_t)(49152+(random>>16)%16384);
+    if(q->port==(q==&native_dns?app_dns.port:native_dns.port))q->port^=1;
+    q->missing=0;q->state=NET7_DNS_PENDING;q->retries=0;q->sent=0;q->address=0;q->deadline=m3_clock_ticks()+100;
+    timer(1);(void)dns_send(q);__atomic_store_n(&work,1,__ATOMIC_RELEASE);return 0;
 }
-unsigned net7_dns_status(uint32_t *address) {if(address&&dns_state==NET7_DNS_READY)*address=dns_address;return dns_state;}
+unsigned net7_dns_status(uint32_t *address) {dns_query7 *q=&native_dns;if(address&&q->state==NET7_DNS_READY)*address=q->address;return q->state;}
+unsigned net7_resolve(const char *host){return start_dns(&native_dns,host);}
+#ifdef ENGINE_M14
+unsigned net7_app_resolve(const char *host){
+    if(app_dns.state==NET7_DNS_PENDING)return 1;
+    return start_dns(&app_dns,host);
+}
+unsigned net7_app_answer(uint32_t *address){
+    if(app_dns.state==NET7_DNS_PENDING)return 10035;
+    if(app_dns.state!=NET7_DNS_READY)return app_dns.missing?11001:11002;
+    *address=app_dns.address;
+    return 0;
+}
+#endif
 static void receive(const void *frame,unsigned bytes) {
     const uint8_t *packet=frame;
     if(net7_get16(packet+12)==0x0806){receive_arp(packet,bytes);return;}
@@ -168,10 +188,11 @@ static void receive(const void *frame,unsigned bytes) {
     net7_udp udp;if(net7_read_udp(&ip,&udp))return;
     if(udp.source==67&&udp.destination==68){receive_dhcp(&udp);return;}
     if(ip.destination!=configuration.address&&ip.destination!=UINT32_MAX)return;
-    if(dns_state==NET7_DNS_PENDING&&ip.source==configuration.dns&&udp.source==53&&udp.destination==dns_port){
-        uint32_t address=0;unsigned status=net7_dns_answer(udp.data,udp.bytes,dns_id,dns_host,&address);
-        if(status==NET7_OK){dns_address=address;dns_state=NET7_DNS_READY;serial_text("M7_DNS_RESOLVED address=");serial_hex(address);serial_text("\n");++configuration.revision;}
-        else if(status==NET7_NOT_FOUND||status==NET7_SERVER_ERROR){dns_state=NET7_DNS_FAILED;++configuration.revision;}
+    dns_query7 *q=udp.destination==app_dns.port?&app_dns:&native_dns;
+    if(q->state==NET7_DNS_PENDING&&ip.source==configuration.dns&&udp.source==53&&udp.destination==q->port){
+        uint32_t address=0;unsigned status=net7_dns_answer(udp.data,udp.bytes,q->id,q->host,&address);
+        if(status==NET7_OK){q->address=address;q->state=NET7_DNS_READY;serial_text("M7_DNS_RESOLVED address=");serial_hex(address);serial_text("\n");++configuration.revision;}
+        else if(status==NET7_NOT_FOUND||status==NET7_SERVER_ERROR){q->missing=status==NET7_NOT_FOUND;q->state=NET7_DNS_FAILED;++configuration.revision;}
     }
 }
 void net7_init(void) {
@@ -202,12 +223,12 @@ void net7_pump(void) {
     __atomic_exchange_n(&work,0,__ATOMIC_ACQ_REL);
     uint64_t now=m3_clock_ticks();net7_nic_info nic=net7_nic_status();
     if(nic.present&&nic.status){
-        if(configuration.state!=NET7_FAILED){dhcp_state=0;dns_state=NET7_DNS_FAILED;configuration.address=0;
+        if(configuration.state!=NET7_FAILED){dhcp_state=0;native_dns.state=app_dns.state=NET7_DNS_FAILED;configuration.address=0;
             state(NET7_FAILED,"Ethernet initialization failed. Open System details for its status.");}
         (void)net7_nic_poll(receive);transfer_pump();timer(0);return;
     }
     if(!nic.online||nic.status){
-        if(configuration.state!=NET7_DISCONNECTED&&configuration.state!=NET7_NO_INTERFACE){dhcp_state=0;dns_state=NET7_DNS_FAILED;configuration.address=0;state(NET7_DISCONNECTED,"Ethernet disconnected. Your files are unchanged.");}
+        if(configuration.state!=NET7_DISCONNECTED&&configuration.state!=NET7_NO_INTERFACE){dhcp_state=0;native_dns.state=app_dns.state=NET7_DNS_FAILED;configuration.address=0;state(NET7_DISCONNECTED,"Ethernet disconnected. Your files are unchanged.");}
         (void)net7_nic_poll(receive);transfer_pump();timer(0);return;
     }
     if(configuration.state==NET7_DISCONNECTED||configuration.state==NET7_NO_INTERFACE||
@@ -217,13 +238,16 @@ void net7_pump(void) {
         if(++retries>4){dhcp_state=0;state(NET7_FAILED,"Automatic address setup timed out. Retry or check the network.");}
         else {deadline=now+(100u<<(retries<3?retries:3));(void)dhcp_send(dhcp_state==1?1:3);}
     }
-    if(dns_state==NET7_DNS_PENDING){
-        if(!dns_sent)(void)dns_send();
-        if(now>=dns_deadline){
-            if(++dns_retries>4){dns_state=NET7_DNS_FAILED;++configuration.revision;}
-            else {dns_deadline=now+200;dns_sent=0;(void)dns_send();}
+    for(unsigned i=0;i<2;i++){
+        dns_query7 *q=i?&app_dns:&native_dns;
+        if(q->state==NET7_DNS_PENDING){
+            if(!q->sent)(void)dns_send(q);
+            if(now>=q->deadline){
+                if(++q->retries>4){q->state=NET7_DNS_FAILED;++configuration.revision;}
+                else {q->deadline=now+200;q->sent=0;(void)dns_send(q);}
+            }
         }
     }
-    transfer_pump();timer(dhcp_state||dns_state==NET7_DNS_PENDING||tcp7_active());
+    transfer_pump();timer(dhcp_state||app_dns.state==NET7_DNS_PENDING||native_dns.state==NET7_DNS_PENDING||tcp7_active());
 }
 net7_configuration net7_current(void) {return configuration;}

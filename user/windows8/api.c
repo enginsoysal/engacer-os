@@ -1288,6 +1288,9 @@ static unsigned MS f_RtlNtStatusToDosError(uint32_t status){
   case 0xc00000b5:return 121;
   case 0xc0000185:return 1117;
   case 0xc00000bb:return 50;
+  case 0xc0000236:return 1225;
+  case 0xc000020d:return 64;
+  case 0xc000023c:return 1231;
   case 0xc0000120:return 995;
   case 0xc0000135:return 126;
   case 0xc0000139:return 127;

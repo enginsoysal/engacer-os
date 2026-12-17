@@ -14,6 +14,7 @@ unsigned tcp7_active(void);
 #ifdef ENGINE_M14
 unsigned tcp7_app_connect(uint32_t,unsigned);
 unsigned tcp7_app_status(void);
+unsigned tcp7_app_error(void);
 unsigned tcp7_app_write(const void *,unsigned);
 unsigned tcp7_app_read(void *,unsigned,unsigned);
 void tcp7_app_close(void);

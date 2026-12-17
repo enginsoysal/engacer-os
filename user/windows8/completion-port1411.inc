@@ -148,6 +148,15 @@ static int MS f_GetQueuedCompletionStatusEx(HANDLE handle,completion_entry1411 *
  return iocp_take1411(handle,out,capacity,removed,timeout,alertable);
 }
 
+static unsigned completion_error147(uintptr_t status){
+ switch((uint32_t)status){
+  case 0xc0000236u:return 10061;
+  case 0xc00000b5u:return 10060;
+  case 0xc000020du:return 10054;
+  case 0xc000023cu:return 10051;
+  default:return f_RtlNtStatusToDosError((uint32_t)status);
+ }
+}
 static int MS f_GetQueuedCompletionStatus(HANDLE handle,unsigned *bytes,uintptr_t *key,
                                            uintptr_t *overlapped,unsigned timeout){
  if(!bytes||!key||!overlapped){last8(87);return 0;}
@@ -164,6 +173,6 @@ static int MS f_GetQueuedCompletionStatus(HANDLE handle,unsigned *bytes,uintptr_
  *bytes=entry.bytes;
  *key=entry.key;
  *overlapped=entry.overlapped;
- if(entry.internal){last8(995);return 0;}
+ if(entry.internal){last8(completion_error147(entry.internal));return 0;}
  return 1;
 }
