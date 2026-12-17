@@ -40,6 +40,9 @@ void v6_set_capacity_report(void (*report)(const char*));
 #endif
 unsigned v6_format(v6_volume*);
 unsigned v6_mount(v6_volume*);
+#ifdef ENGINE_M14
+unsigned v6_import_staged(v6_volume*);
+#endif
 unsigned v6_mkdir(v6_volume*,const char*);
 unsigned v6_put(v6_volume*,const char*,uint64_t,v6_source,void*);
 unsigned v6_read(v6_volume*,const char*,uint64_t,void*,unsigned,unsigned*);

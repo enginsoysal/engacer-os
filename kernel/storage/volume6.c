@@ -174,6 +174,50 @@ static unsigned commit(v6_volume*v){
 #endif
  copy(v->previous,v->entries,TABLE_BYTES);copy(v->entries,v->pending,TABLE_BYTES);v->previous_valid=1;v->active=bank;++v->generation;return V6_OK;
 }
+#ifdef ENGINE_M14
+/* Only for explicitly staged copies. The original 70-page table stays
+ * readable until the independent second bank has been flushed and checked. */
+unsigned v6_import_staged(v6_volume*v){
+ enum { legacy_slots=1024, legacy_pages=70, shift=V6_DATA_START-160 };
+ _Static_assert(legacy_slots*sizeof(v6_entry)==legacy_pages*V6_PAGE,"legacy table");
+ _Static_assert(legacy_pages<BANK_PAGES,"staging overlaps first commit");
+ if(v->mounted||!v->read||!v->write||!v->flush||v->blocks<=V6_DATA_START)return V6_INVALID;
+ if(v->read(v->context,0,v->page,V6_PAGE))return V6_IO;
+ for(unsigned i=0;i<8;i++)if(v->page[i]!="ENGIMP01"[i])return V6_INVALID;
+ uint64_t gen=r64(v->page+24);
+ if(r32(v->page+8)!=1||r32(v->page+12)!=sizeof(v6_entry)||r64(v->page+16)!=v->blocks||
+    !gen||gen>UINT64_MAX-2||r32(v->page+32)!=legacy_slots||
+    r32(v->page+4092)!=crc(v->page,4092))return V6_INVALID;
+ uint32_t expected=r32(v->page+36);
+ zero(v->entries,TABLE_BYTES);
+ for(unsigned i=0;i<legacy_pages;i++)
+  if(v->read(v->context,1+i,(uint8_t*)v->entries+i*V6_PAGE,V6_PAGE))return V6_IO;
+ if(crc(v->entries,legacy_pages*V6_PAGE)!=expected)return V6_INVALID;
+ for(unsigned i=0;i<legacy_slots;i++){
+  v6_entry*e=v->entries+i;
+  if(e->kind==1&&e->size){
+   if(e->first<160||e->first>=v->blocks-shift)return V6_INVALID;
+   e->first+=shift;
+  }
+ }
+ if(validate(v,v->entries))return V6_INVALID;
+ v->mounted=1;
+ v->readonly=1;
+ for(unsigned i=0;i<legacy_slots;i++)if(v->entries[i].kind==1){
+  unsigned s=v6_verify(v,v->entries[i].path);
+  if(s){v->mounted=0;return s;}
+ }
+ v->mounted=0;
+ v->active=0;
+ v->generation=gen;
+ for(unsigned i=0;i<2;i++){
+  copy(v->pending,v->entries,TABLE_BYTES);
+  unsigned s=commit(v);
+  if(s)return s;
+ }
+ return v6_mount(v);
+}
+#endif
 unsigned v6_format(v6_volume*v){
 #ifdef ENGINE_M14
  if(mutation_guard148){unsigned denied=mutation_guard148(v,0,0);if(denied)return denied;}

@@ -218,7 +218,16 @@ unsigned m6_open(void){
  unsigned found=UINT32_MAX,matches=0;
  for(unsigned i=0;i<storage_count();++i){const storage_disk*d=storage_get(i);engine_install_layout plan;if(!d||engine_install_plan(d->sectors,d->sector_bytes,&plan)||!m6_target_writable(d))continue;
  if(!activation(i)){found=i;++matches;}}
- if(matches!=1)return B_DENIED;selected=found;target=*storage_get(found);if(activation(found))return B_IO;if(memcmp(record+24,BUILD_ID,32)){serial_text("M6_BOOT_VERSION_MISMATCH\n");return B_IO;}if(engine_install_plan(target.sectors,target.sector_bytes,&layout))return B_DENIED;if(valid_layout())return B_IO;configure_volume();unsigned s=v6_mount(&volume);if(s)return s;persistent=1;serial_text("M6_INSTALLED_VOLUME\n");return B_OK;
+ if(matches!=1)return B_DENIED;selected=found;target=*storage_get(found);if(activation(found))return B_IO;if(memcmp(record+24,BUILD_ID,32)){serial_text("M6_BOOT_VERSION_MISMATCH\n");return B_IO;}if(engine_install_plan(target.sectors,target.sector_bytes,&layout))return B_DENIED;if(valid_layout())return B_IO;configure_volume();unsigned s=v6_mount(&volume);
+#ifdef ENGINE_M14
+ if(s==V6_INVALID&&!m6_live()){
+  serial_text("M6_VOLUME_IMPORT_CHECK\n");
+  s=v6_import_staged(&volume);
+  if(!s)serial_text("M6_VOLUME_IMPORT_COMMITTED\n");
+  else serial_text("M6_VOLUME_IMPORT_REFUSED\n");
+ }
+#endif
+ if(s)return s;persistent=1;serial_text("M6_INSTALLED_VOLUME\n");return B_OK;
 }
 /* Legacy marked-volume entry points are unavailable in the M6 storage path. */
 unsigned m5_read(uint64_t l,void*p){(void)l;(void)p;return B_DENIED;}
