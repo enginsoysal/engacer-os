@@ -1,8 +1,6 @@
 """Read version 3 bytes without mounting them through Engacer code."""
-from collections import Counter
 import hashlib
-import json
-from pathlib import Path
+import os
 import struct
 import zlib
 
@@ -43,18 +41,31 @@ def read(stream,entry):
     require(len(data)==n and zlib.crc32(data)==crc,'bad file checksum')
     return data
 
-def verify_install(disk):
-    expected=json.loads((Path(__file__).resolve().parents[2]/'evidence/x10/cab-host.json').read_bytes())['sha256']
+def verify_payload(stream, entries, ref):
+    root = ref['root']
+    errors = []
+    for relative, expected in sorted(ref['files'].items()):
+        path = root + '/' + relative
+        entry = entries.get(path)
+        if not entry or entry[3] != 1:
+            errors.append('missing file ' + path)
+            continue
+        data = read(stream, entry)
+        if len(data) != expected['size'] or hashlib.sha256(data).hexdigest() != expected['sha256']:
+            errors.append('wrong content ' + path)
+    require(not errors, '\n'.join(errors))
+
+
+def verify_install(disk, ref=None):
+    if ref is None:
+        from x10_msi_reference import reference, CMAKE_SHA
+        ref = reference(os.environ['CMAKE_MSI'], CMAKE_SHA)
+    root = ref['root']
     with disk.open('rb') as f:
         generation,entries=catalog(f)
-        exe,=[k for k in entries if k.startswith('/Applications/Windows/') and k.endswith('/bin/cmake.exe')]
-        root=exe[:-len('/bin/cmake.exe')]
+        verify_payload(f, entries, ref)
         require(root+'/product.bin' in entries,'no product record')
-        hashes={}
-        for path,entry in entries.items():
-            if entry[3]==1 and path.startswith(root+'/'):
-                hashes[path]=hashlib.sha256(read(f,entry)).hexdigest()
-        require(hashes[exe]==expected['CM_FP_bin.cmake.exe'],'wrong cmake executable')
-        missing=Counter(expected.values())-Counter(hashes.values())
-        require(not missing,('missing payloads',sum(missing.values())))
-        return dict(root=root,generation=generation,matched=len(expected),executable=hashes[exe])
+        result = dict(root=root, generation=generation, matched=len(ref['files']))
+        if 'bin/cmake.exe' in ref['files']:
+            result['executable'] = hashlib.sha256(read(f, entries[root+'/bin/cmake.exe'])).hexdigest()
+        return result
