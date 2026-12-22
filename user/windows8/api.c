@@ -1040,7 +1040,46 @@ static int MS f_SetCurrentDirectoryW(const WCHAR*name){
  lock_enter142(&cwd_lock143);widecopy8(cwd8,directory,512);lock_leave142(&cwd_lock143);return 1;
 }
 #include "temporary143.inc"
-static int MS f_GetDiskFreeSpaceExW(const WCHAR*root,uint64_t*available,uint64_t*total,uint64_t*free){if(root&&((root[0]!='C'&&root[0]!='c')||root[1]!=':')){last8(3);return 0;}uint64_t space=sys8(W8_SYS_INFO,3,0,0,0,0);if(available)*available=space;if(free)*free=space;if(total)*total=sys8(W8_SYS_INFO,4,0,0,0,0);return 1;}
+/* The virtual C: root denotes the current volume, not a native directory.
+ * Resolve all other paths under the caller's normal directory grants. */
+static int disk_directory8(const WCHAR *name,int extended){
+ if(!name)return 1;
+ if(!*name){last8(3);return 0;}
+ WCHAR full[512];
+ if(!f_GetFullPathNameW(name,512,full,0)){
+  if(f_GetLastError()==15)last8(3);
+  return 0;
+ }
+ if(full[0]=='C'&&full[1]==':'&&full[2]=='\\'&&!full[3])return 1;
+ char path[256];
+ if(!nativepath8(full,path))return 0;
+ w8_file_info info;
+ int64_t status=(int64_t)sys8(W8_SYS_FILE_OP143,0,15,(uintptr_t)path,(uintptr_t)&info,0);
+ if(status==-2){
+  /* The classic API distinguishes a missing leaf from a missing parent. */
+  unsigned error=3;
+  if(!extended){
+   unsigned end=len8(path);
+   while(end&&path[end-1]!='/')--end;
+   if(end>1){
+    path[end-1]=0;
+    if(!stat8(path,&info)&&info.kind==2)error=2;
+   }
+  }
+  last8(error);return 0;
+ }
+ if(status<0){last8((unsigned)-status);return 0;}
+ if(info.kind!=2){last8(267);return 0;}
+ return 1;
+}
+static int MS f_GetDiskFreeSpaceExW(const WCHAR*root,uint64_t*available,uint64_t*total,uint64_t*free){
+ if(!disk_directory8(root,1))return 0;
+ uint64_t space=sys8(W8_SYS_INFO,3,0,0,0,0);
+ if(available)*available=space;
+ if(free)*free=space;
+ if(total)*total=sys8(W8_SYS_INFO,4,0,0,0,0);
+ return 1;
+}
 static unsigned file_oem8;
 static unsigned MS f_GetFileAttributesA(const char *name){
  WCHAR wide[512];
@@ -1072,7 +1111,14 @@ static int MS f_GetDiskFreeSpaceExA(const char *root,uint64_t *available,uint64_
  if(root&&!f_MultiByteToWideChar(file_oem8?1:0,0,root,-1,wide,512))return 0;
  return f_GetDiskFreeSpaceExW(root?wide:0,available,total,free);
 }
-static int MS f_GetDiskFreeSpaceW(const WCHAR*root,unsigned*sectors,unsigned*bytes,unsigned*free,unsigned*total){uint64_t a=0,b=0;if(!f_GetDiskFreeSpaceExW(root,&a,&b,0))return 0;if(sectors)*sectors=8;if(bytes)*bytes=512;if(free)*free=(unsigned)(a/4096);if(total)*total=(unsigned)(b/4096);return 1;}
+static int MS f_GetDiskFreeSpaceW(const WCHAR*root,unsigned*sectors,unsigned*bytes,unsigned*free,unsigned*total){
+ if(!disk_directory8(root,0))return 0;
+ if(sectors)*sectors=8;
+ if(bytes)*bytes=512;
+ if(free)*free=(unsigned)(sys8(W8_SYS_INFO,3,0,0,0,0)/4096);
+ if(total)*total=(unsigned)(sys8(W8_SYS_INFO,4,0,0,0,0)/4096);
+ return 1;
+}
 static int MS f_GetDiskFreeSpaceA(const char *root,unsigned *sectors,unsigned *bytes,
                                  unsigned *free,unsigned *total){
  WCHAR wide[512];
