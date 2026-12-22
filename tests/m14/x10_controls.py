@@ -11,6 +11,31 @@ def require(value, message):
         raise ValueError(message)
 
 
+def check_install(folder, original, row):
+    require(original.get('install') == ['ENGINE_OS_KERNEL_ENTRY build=' + original['build_id'],
+                                        'M6_INSTALL_PASS'], 'OS installation')
+    require('error' not in row and row.get('install_output'), 'installation missing or failed')
+    require(row.get('sha256') == '0041a25845bc8c399b42d20f836616cb0b7020a8605348c089563bbc0c023356',
+            'wrong CMake MSI')
+    require(12003 in row.get('buttons', []) and
+            'Selected original files: 9115 ' in row.get('output', ''), 'MSI review')
+    require(re.search(r'^MSI verification thread cycles: [1-9]\d*$', row['install_output'], re.M),
+            'installation verification')
+    review = (folder / 'cmake.txt').read_text().splitlines()
+    full = (folder / 'cmake-install.txt').read_text().splitlines()
+    require(full[:len(review)] == review, 'installation review continuity')
+    suffix = full[len(review):]
+    require(any(s.startswith('M8_CPL3_CREATED command=0x0000000000000002 pid=') for s in suffix)
+            and 'M8_PROGRESS percent=0x0000000000000064 Application files, registry values and shortcuts were installed and verified.' in suffix,
+            'installation incomplete')
+    for field, lines in [('review', review), ('install_log', full)]:
+        require(row.get(field) == [s for s in lines if s.startswith(
+            ('M8_CPL3_CREATED', 'M8_JOB_', 'M7_DESKTOP_READY'))], 'installation ' + field)
+        require([s for s in lines if s.startswith('M8_JOB_')] ==
+                ['M8_JOB_DONE code=0x0000000000000000'] * (1 if field == 'review' else 2),
+                'installation status')
+
+
 def project_files(token, make, cache):
     require(re.fullmatch(r'Probe[0-9a-f]{16}', token), 'project identity')
     lines = make.decode().splitlines()
@@ -34,6 +59,7 @@ def check(folder):
         row = load(phase)
         for key in ('commit', 'media', 'build_id'):
             require(row[key] == original[key], phase + ' identity')
+    check_install(folder, original, load('cmake'))
     installed = load('installed')
     require(installed['matched'] == 9115, 'payload count')
     require(installed['executable'] == '0c723a8c556113b61cc6b764cfce999783c6a9e4e6f2fd91e45576c58429d392', 'original exe')
