@@ -29,6 +29,56 @@ class Evidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, reason):
             check(self.folder)
 
+    def mutate_log(self, name, event, change):
+        path = self.folder / (name + '.txt')
+        lines = path.read_text().splitlines()
+        i = next(i for i,s in enumerate(lines) if s.startswith(event))
+        lines[i:i+1] = change(lines[i])
+        path.write_bytes(('\n'.join(lines)+'\n').encode())
+
+    def test_false_api(self):
+        self.put('api.json', self.get('api.json') |
+                 {'trace': ['M8_JOB_FAILED code=1','M8_JOB_DONE code=0x0000000000000000']})
+        self.reject('api trace')
+
+    def test_conflicting_exit(self):
+        self.mutate_log('cold','M142_CHILD_EXIT',lambda s:[s,s[:-1]+'1'])
+        self.reject('process order')
+
+    def test_wrong_exit(self):
+        self.mutate_log('cold','M142_CHILD_EXIT',lambda s:[s[:-1]+'1'])
+        self.reject('child exit')
+
+    def test_missing_root_exit(self):
+        self.mutate_log('cold','M142_ROOT_EXIT',lambda s:[])
+        self.reject('process order')
+
+    def test_duplicate_success(self):
+        self.mutate_log('api','M8_JOB_DONE',lambda s:[s,s])
+        self.reject('process order')
+
+    def test_wrong_pid(self):
+        self.mutate_log('cmake-install','M142_ROOT_EXIT',lambda s:[s.replace('8 code','7 code')])
+        self.reject('review continuity|root exit')
+
+    def test_refusal_also_success(self):
+        self.mutate_log('refusal','M8_JOB_FAILED',lambda s:[s,'M8_JOB_DONE code=0x0000000000000000'])
+        self.reject('process order')
+
+    def test_wrong_build(self):
+        self.mutate_log('cold','M7_DESKTOP_READY',lambda s:[s+'0'])
+        self.reject('build')
+
+    def test_root_child_same_pid(self):
+        p = self.folder/'cold.txt'
+        p.write_bytes(p.read_bytes().replace(b'pid=0x0000000000000009', b'pid=0x0000000000000008'))
+        self.reject('child pid')
+
+    def test_renumbered_child(self):
+        path = self.folder / 'cold.txt'
+        path.write_bytes(path.read_bytes().replace(b'pid=0x0000000000000009', b'pid=0x00000000000000fa'))
+        self.assertEqual(check(self.folder)['child'], '0x00000000000000fa')
+
     def test_reference(self):
         self.assertEqual(check(self.folder)['commit'], self.get('results.json')['commit'])
 

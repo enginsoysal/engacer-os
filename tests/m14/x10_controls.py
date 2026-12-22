@@ -11,6 +11,37 @@ def require(value, message):
         raise ValueError(message)
 
 
+def check_trace(name, lines, summary, build, commands, *, child=False, failed=False):
+    prefixes = ('M7_DESKTOP_READY', 'M8_CPL3_CREATED', 'M8_JOB_')
+    events = [s for s in lines if s.startswith(prefixes + ('M142_CHILD_', 'M142_ROOT_EXIT'))]
+    job = 'M8_JOB_FAILED' if failed else 'M8_JOB_DONE'
+    sequence = ['M8_CPL3_CREATED']
+    if child:
+        sequence += ['M142_CHILD_CREATED', 'M142_CHILD_EXIT']
+    sequence += ['M142_ROOT_EXIT', job]
+    require([s.split()[0] for s in events] == ['M7_DESKTOP_READY'] + sequence * len(commands),
+            name + ' process order')
+    require(events.pop(0) == 'M7_DESKTOP_READY build=' + build, name + ' build')
+
+    def created(kind):
+        match = re.fullmatch(kind + f' command={command:#018x} pid=(0x[0-9a-f]{{16}})', events.pop(0))
+        require(match and int(match[1], 16), name + ' invalid pid or command')
+        return match[1]
+
+    code = f' code={int(failed):#018x}'
+    pid = None
+    for command in commands:
+        root = created('M8_CPL3_CREATED')
+        if child:
+            pid = created('M142_CHILD_CREATED')
+            require(pid != root, name + ' child pid')
+            require(events.pop(0) == 'M142_CHILD_EXIT pid=' + pid + code, name + ' child exit')
+        require(events.pop(0) == 'M142_ROOT_EXIT pid=' + root + code, name + ' root exit')
+        require(events.pop(0) == job + code, name + ' status')
+    require(summary == [s for s in lines if s.startswith(prefixes)], name + ' trace')
+    return pid
+
+
 def check_install(folder, original, row):
     require(original.get('install') == ['ENGINE_OS_KERNEL_ENTRY build=' + original['build_id'],
                                         'M6_INSTALL_PASS'], 'OS installation')
@@ -28,12 +59,8 @@ def check_install(folder, original, row):
     require(any(s.startswith('M8_CPL3_CREATED command=0x0000000000000002 pid=') for s in suffix)
             and 'M8_PROGRESS percent=0x0000000000000064 Application files, registry values and shortcuts were installed and verified.' in suffix,
             'installation incomplete')
-    for field, lines in [('review', review), ('install_log', full)]:
-        require(row.get(field) == [s for s in lines if s.startswith(
-            ('M8_CPL3_CREATED', 'M8_JOB_', 'M7_DESKTOP_READY'))], 'installation ' + field)
-        require([s for s in lines if s.startswith('M8_JOB_')] ==
-                ['M8_JOB_DONE code=0x0000000000000000'] * (1 if field == 'review' else 2),
-                'installation status')
+    check_trace('review', review, row.get('review'), row['build_id'], [1])
+    check_trace('installation', full, row.get('install_log'), row['build_id'], [1, 2])
 
 
 def project_files(token, make, cache):
@@ -74,12 +101,16 @@ def check(folder):
     require('Unavailable on call: kernel32.dll!UnavailableProbeOperation' in failure['error']
             and 'Required Windows API is unavailable' in failure['error']
             and any(line.startswith('M8_JOB_FAILED') for line in failure['trace']), 'refusal')
-    require('M8_JOB_DONE code=0x0000000000000000' in load('api')['trace'], 'API probe')
+    for phase in ('api', 'refusal', 'generate'):
+        receipt = load(phase)
+        require(phase == 'refusal' or 'error' not in receipt, phase + ' error')
+        path = folder / ('cold.txt' if phase == 'generate' else phase + '.txt')
+        pid = check_trace(phase, path.read_text().splitlines(), receipt.get('trace'),
+                          original['build_id'], [3], child=phase == 'generate',
+                          failed=phase == 'refusal')
+        if phase == 'generate':
+            child_pid = pid
     row = load('generate')
-    log = (folder / 'cold.txt').read_text()
-    created = re.findall(r'M142_CHILD_CREATED .*?pid=(0x[0-9a-f]+)', log)
-    require(len(created) == 1 and 'M142_CHILD_EXIT pid=' + created[0] + ' code=0x0000000000000000' in log, 'child')
-    require('M8_JOB_DONE code=0x0000000000000000' in row['trace'], 'caller')
     require('Mapped PE image: cmake.exe' in row['output'], 'original image')
     token = re.search(r'project\((\w+) LANGUAGES NONE\)', row['project'])[1]
     make, cache = [(folder / name).read_bytes() for name in ('Makefile', 'CMakeCache.txt')]
@@ -99,7 +130,7 @@ def check(folder):
         else:
             raise ValueError('mutation accepted: ' + case)
     return dict(commit=original['commit'], build_id=original['build_id'], token=token,
-                disk_sha256=hashes.pop(), child=created[0], mutations_rejected=rejected)
+                disk_sha256=hashes.pop(), child=child_pid, mutations_rejected=rejected)
 
 
 if __name__ == '__main__':
