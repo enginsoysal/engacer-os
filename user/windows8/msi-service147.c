@@ -1149,6 +1149,22 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
    return status;
   }
  }
+ if(job8->command==W8_REMOVE&&win_product_root147(job8->product_root)){
+  char path[256];w8_file_info file;
+  service_path147(path,"/product.bin");
+  if(stat8(path,&file)){
+   service_path147(path,"/.EngacerMSI/transaction.bin");
+   if(stat8(path,&file)){
+    int64_t result=(int64_t)sys8(W8_SYS_MAINTAIN1410,4,0,0,0,0);
+    if(result){
+     copy8(job8->message,"Recovery could not verify or preserve the interrupted installation. Files were kept.",sizeof(job8->message));
+     return (unsigned)-result;
+    }
+    progress8(100,"Interrupted installation moved to Documents > Recovered applications. Open the installer again.");
+    return 0;
+   }
+  }
+ }
  unsigned cascade=job8->command==W8_REMOVE&&app_has_component_directories1412();
  char source_path[256];copy8(source_path,job8->source,256);msij147*recovery=job8->command==W8_REMOVE?removal_journal147(source_path):0;
  if(cascade){

@@ -176,7 +176,65 @@ static unsigned appx_stage_verify1412(const char *stage,unsigned staged_files,ui
   if((remove[i/8]&(1u<<(i%8)))&&file_object_slot143(volume->entries[i].path)<FILE_OBJECTS143)return 32;
  return caches==1?0:13;
 }
+/* Before publication there are no installed effects to undo. Preserve the
+ * complete private staging tree in a single non-replacing catalog commit. */
+static int64_t archive_staging147(void){
+ const char *root=input8.product_root;
+ uint64_t generation=spaces142[0]->app_generation1410,current=0;
+ if(!win_product_root147(root)||!generation||app_generation1410(root,0,&current)||
+    current!=generation||collection_owner147)return -5;
+ char marker[256],cache[256],target[256];
+ copy8(marker,root,256);copy8(cache,root,256);
+ if(path_append143(marker,"/.EngacerMSI/staging.bin",256)||
+    path_append143(cache,"/.EngacerMSI/source.msi",256))return -206;
+ unsigned recorded=find8(marker)!=0;
+ if(recorded){
+  win_tx_header147 header;
+  if(patch_journal_header1412(marker,&header)||header.bytes!=sizeof(header)||header.records||
+     (!win_tx_zero147(input8.source_sha147,32)&&memcmp(header.source_sha,input8.source_sha147,32)))return -13;
+ }
+ v6_volume *volume=m6_volume();
+ for(unsigned i=0;i<V6_ENTRIES;++i){
+  const v6_entry *e=volume->entries+i;
+  if(!e->kind||!prefix8(e->path,root)||equal8(e->path,root))continue;
+  const char *tail=e->path+length8(root);
+  if(e->kind==2&&(equal8(tail,"/.EngacerMSI")||equal8(tail,"/.EngacerMSI/stage")))continue;
+  if(e->kind==1&&equal8(e->path,cache))continue;
+  if(recorded&&(equal8(e->path,marker)||prefix8(tail,"/.EngacerMSI/stage")))continue;
+  return -13;
+ }
+ if(!recorded){
+  /* Legacy disks have no owner record. Only accept an otherwise empty
+   * staging layout with a byte-identical copy of the user's reviewed MSI. */
+  const v6_entry *file=find8(cache);
+  if(!file||file->kind!=1||!file->size||file->size>WIN_MSI_FILE_MAX147||
+     win_tx_zero147(input8.source_sha147,32))return -13;
+  engine_sha256_context hash;engine_sha256_init(&hash);
+  for(uint64_t at=0;at<file->size;){
+   unsigned n=file->size-at>sizeof(io8)?sizeof(io8):(unsigned)(file->size-at);
+   if(exact8(cache,at,io8,n)||!engine_sha256_update(&hash,io8,n))return -1117;
+   at+=n;
+  }
+  uint8_t digest[32];
+  if(!engine_sha256_final(&hash,digest)||memcmp(digest,input8.source_sha147,32))return -23;
+ }
+ copy8(target,input8.user_root,256);
+ if(path_append143(target,"/Documents/Recovered applications",256))return -206;
+ unsigned status=v6_mkdir(volume,target);
+ if(status&&status!=V6_EXISTS)return -1117;
+ char suffix[18]="-";
+ for(unsigned i=0;i<16;++i)suffix[i+1]="0123456789abcdef"[(generation>>(60-i*4))&15];
+ if(path_append143(target,"/",256)||path_append143(target,root+sizeof(WIN_PRODUCT_BASE147)-1,256)||
+    path_append143(target,suffix,256))return -206;
+ if(find8(target))return -183;
+ return v6_move_tree11(volume,root,target,0)?-1117:0;
+}
 static int64_t maintain_call1410(uint64_t operation){
+ if(operation==4){
+  if(active_space142||input8.command!=W8_REMOVE||!installer_authority147()||
+     spaces142[0]->exe_context148||stream_owner147)return -5;
+  return archive_staging147();
+ }
  unsigned removing=operation==1&&active_space142==0&&input8.command==W8_REMOVE&&
                    installer_authority147()&&!spaces142[0]->exe_context148;
  if((!maintenance_authority1410()&&!removing)||stream_owner147)return -5;

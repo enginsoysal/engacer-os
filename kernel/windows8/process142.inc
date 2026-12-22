@@ -678,7 +678,7 @@ unsigned w8_start_app1410(const char *source,const char *root,const char *user,c
 }
 #endif
 static unsigned w8_start_reviewed_root147(unsigned command,const char*source,const char*root,const char*user,const char*arguments,const uint8_t digest[32],unsigned component){
- if((command!=W8_INSTALL&&command!=W8_UPDATE1410)||!digest)return V6_INVALID;unsigned nonzero=0;for(unsigned i=0;i<32;++i)nonzero|=digest[i];if(!nonzero)return V6_INVALID;
+ if((command!=W8_INSTALL&&command!=W8_UPDATE1410&&command!=W8_REMOVE)||!digest)return V6_INVALID;unsigned nonzero=0;for(unsigned i=0;i<32;++i)nonzero|=digest[i];if(!nonzero)return V6_INVALID;
  unsigned status=w8_start_root142(command,source,root,user,arguments,component);if(status)return status;
  memcpy(input8.source_sha147,digest,32);
 #ifdef ENGINE_M14
@@ -951,6 +951,8 @@ unsigned w8_start_maintenance1412(unsigned command,const char *source,const char
  if(!w8_install_target_current1412(command,root,user,target))return V6_NOTFOUND;
  if(command==W8_REMOVE&&standalone_setup_product1412(root,user,target->generation))
   return remove_standalone_setup1412(root);
+ if(command==W8_REMOVE&&digest&&win_product_root147(root)&&!equal8(root,EXE148_ROOT))
+  return w8_start_reviewed_root147(command,source,root,user,"",digest,0);
  char parent[256];
  if(component_target_parent1412(root,parent)){
   for(unsigned i=1;i<SPACES142;++i)

@@ -139,6 +139,11 @@ unsigned msia_install147(msia_plan147*p){
  char pending[256],ready[256],product[256];if(!status)status=install_path147(pending,p->product_root,"/.EngacerMSI/transaction.bin");if(!status)status=install_path147(ready,p->product_root,WIN_TX_READY1412);if(!status)status=install_path147(product,p->product_root,"/product.bin");
  if(!status&&j->bytes>WIN_TX_LIMIT147-128)status=1816;
  if(!status)status=msij_write147(j,pending);
+ if(!status&&win_product_root147(p->product_root)){
+  char intent[256];
+  status=install_path147(intent,p->product_root,"/.EngacerMSI/staging.bin");
+  if(!status&&remove8(intent))status=1117;
+ }
  unsigned required_effects=msireg_effects1412(j);
  unsigned files=0,applied_effects=0,shortcuts=0,final=0;
  for(unsigned i=0;!status&&i<p->action_count;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_ERROR147){status=87;break;}if(condition==MSIC_FALSE147)continue;

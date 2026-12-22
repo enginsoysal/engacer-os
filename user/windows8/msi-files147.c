@@ -324,6 +324,15 @@ unsigned msif_stage147(msia_plan147*p,msij147*j){
  if(!status&&p->required_file1412)status=check_required_image1412(s,p->required_file1412-1);
  if(!status)status=create_install_root1412(p->product_root);
  char path[256];if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI");if(!status&&mkdir8(path))status=1117;
+ /* A separate, sealed intent covers staging until the complete undo journal
+  * is durable. Never replay a partial set of registry or file actions. */
+ if(!status&&win_product_root147(p->product_root)){
+  msij147 *intent=msij_create147(p);
+  if(!intent)status=8;
+  if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI/staging.bin");
+  if(!status)status=msij_write147(intent,path);
+  msij_close147(intent);
+ }
  if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI/stage");if(!status&&mkdir8(path))status=1117;
  if(!status)status=make_path147(path,p->product_root,"/.EngacerMSI/source.msi");if(!status)status=stage_source147(path,bytes,p->source_sha256);
  if(!status)status=msij_file147(j,WIN_TX_FILE147,".EngacerMSI/source.msi",bytes,p->source_sha256,WIN_TX_CACHE147);

@@ -67,7 +67,7 @@ static unsigned product_state147(const application*a,unsigned completion){if(!a-
  * and immutable source before obtaining an effect; a header grants no authority. */
 static unsigned product_header147(const char*root,win_tx_header147*h,unsigned verify){
  char path[256],owner[256];root_path(owner,"");unsigned n=length(owner);if(n&&owner[n-1]=='/')owner[n-1]=0;
- const char*tail[]={"/.EngacerMSI/transaction.bin",WIN_TX_READY1412,"/product.bin",0};for(unsigned i=0;i<4;++i){if(i==3){if(!win_product_completion147(path,256,root))return 0;}else{copy(path,root,256);append(path,tail[i],256);}const v6_entry*e=entry(path);if(!e)continue;unsigned got=0;if(e->kind!=1||e->size>WIN_TX_LIMIT147||v6_read(m6_volume(),path,0,h,sizeof(*h),&got)||got!=sizeof(*h)||!win_tx_header_shape147(h,(unsigned)e->size)||!win_tx_bound147(h,root,owner,0)||(verify&&v6_verify(m6_volume(),path)))return 0;return 1;}return 0;
+ const char*tail[]={"/.EngacerMSI/transaction.bin",WIN_TX_READY1412,"/product.bin","/.EngacerMSI/staging.bin",0};for(unsigned i=0;i<5;++i){if(i==4){if(!win_product_completion147(path,256,root))return 0;}else{copy(path,root,256);append(path,tail[i],256);}const v6_entry*e=entry(path);if(!e)continue;unsigned got=0;if(e->kind!=1||e->size>WIN_TX_LIMIT147||v6_read(m6_volume(),path,0,h,sizeof(*h),&got)||got!=sizeof(*h)||!win_tx_header_shape147(h,(unsigned)e->size)||!win_tx_bound147(h,root,owner,0)||(verify&&v6_verify(m6_volume(),path)))return 0;return 1;}return 0;
 }
 static unsigned inventory_product147(unsigned requested,char root[256],win_tx_header147*h){
  v6_volume*v=m6_volume();unsigned found=0;for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*e=v->entries+i;if(!e->kind)continue;char candidate[256];candidate[0]=0;
@@ -758,7 +758,9 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
    result=w8_start_maintenance1412(job,cached,root,user,0,&app->maintenance_target1412);
   }else if(job==W8_REMOVE){
    if(app->msi147.profile&W8_PROFILE_EXE148)source=EXE148_ROOT "/SumatraPDF.exe";
-   result=w8_start_maintenance1412(job,source,selected_root147(app),user,0,&app->maintenance_target1412);
+   const uint8_t *reviewed=app->msi147.selected==1&&app->msi147.ready&&
+       (app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_LEGACY147))?app->msi147.digest:0;
+   result=w8_start_maintenance1412(job,source,selected_root147(app),user,reviewed,&app->maintenance_target1412);
   }else result=w8_start(job,source,PRODUCT_ROOT8,user,arguments);
   if(app->calc_error==5){app->calc_error=0;app->maintenance_target1412.command=0;}
   unsigned maintenance=job==W8_REMOVE||job==W8_REPAIR1410||job==W8_UPDATE1410;
