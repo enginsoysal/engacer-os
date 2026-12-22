@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = [
 ('write_readback_audit','"ordinary_format_passed": true','trial.lost != 1','trial.lost != 2',"AssertionError: ('primary boot sector', 1, 1)"),
 ('x10_volume','final partial group persisted',"fetch(mount())==original,'lost original'","fetch(mount())!=original,'lost original'",'AssertionError: lost original'),
-('argv148_host','"difference_count": 0','if actual!=expected:', 'if actual==expected:', 'AssertionError'),
+('argv148_host','"difference_count": 0','if actual!=expected:', 'if actual==expected:', '"difference_count": 10472,'),
 ('condition147_host','PASS MSI condition', "('2>1',1)", "('2>1',0)", "AssertionError: ('2>1', 0, 1)"),
 ('shutdown2612161_detector_host','"valid-vmware-sized-dsdt": null','check("valid-s5", None)','check("valid-s5", "invalid")',"AssertionError: ('valid-s5', None, 'invalid')"),
 ('atom147_host','PASS global atom','check(own>=0xc000)','check(own<0xc000)','AssertionError'),
@@ -98,10 +98,15 @@ def run_case(root, out, case, mutate):
         text = result.stdout.decode('utf8',errors='replace')
         native = [s for s in text.splitlines() if s.startswith('H07_NATIVE ')]
         row.update(log_sha256=digest(log), native=native)
-        if not native:
+        if not native and result.returncode == 0:
+            row['status'] = 'skipped'
+        elif not native:
             row['status'] = 'no native evidence'
         elif result.returncode:
-            row['status'] = 'rejected' if mutate and reason in text else 'failed'
+            hit = reason in text
+            if reason == 'AssertionError':
+                hit = text.rstrip().endswith(reason) and new in text
+            row['status'] = 'rejected' if mutate and hit and result.returncode == 1 else 'failed'
         elif 'H07_RETURNED '+name not in text or marker not in text:
             row['status'] = 'incomplete'
         else:
@@ -141,6 +146,8 @@ def main():
             rows.append(row)
             print(case[0],row['status'],flush=True)
             (out/'suite.json').write_text(json.dumps(summary,indent=2))
+    summary['missing']=[r['name'] for r in rows if r['status']=='missing']
+    summary['skipped']=[r['name'] for r in rows if r['status']=='skipped']
     summary['passed']=len(rows)==22 and all(r['status']=='passed' for r in rows)
     (out/'suite.json').write_text(json.dumps(summary,indent=2))
     return 0 if summary['passed'] else 1
