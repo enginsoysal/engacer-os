@@ -4,6 +4,7 @@ import sys
 from h10_guest import (load, save, PIN, MAKE, EXE, media, disk, digest, require, fresh,
                        catalog, project_files, CMAKE_SHA, check_trace)
 from h10_use import verify
+from h08_trial import terminal
 
 
 def reject(func,reason):
@@ -45,12 +46,37 @@ def check(folder,source,number):
                 generation=number,source=obs['disk_sha256'],final=row['final_sha256'])
 
 
+def check_receipt(source, base_folder):
+    """Tie the stopped installer to its pre-boot disk and its observed exit."""
+    receipt = load(source / 'result.json')
+    require(isinstance(receipt, dict) and 'error' not in receipt and
+            all(isinstance(receipt.get(k), str) and receipt[k].strip()
+                for k in ('finish', 'closed')), 'installation missing or failed')
+    base = load(base_folder / 'base.json')
+    require(receipt.get('inputs') == base and base['msi'] == CMAKE_SHA and
+            base['iso'] == PIN['iso'] and base['disk'] == digest(disk(base_folder)), 'base')
+    clone = receipt.get('clone')
+    require(isinstance(clone, dict) and
+            clone.get('source_sha256') == clone.get('clone_sha256') == base['disk'],
+            'installation clone')
+
+    raw = (source / 'serial.log').read_bytes()
+    offset = receipt.get('install_offset')
+    require(type(offset) is int and 0 <= offset < len(raw), 'installation offset')
+    actual = terminal(raw[offset:].decode(errors='replace'))
+    require(actual and actual['pid'] > 0 and actual['code'] == 0, 'installation terminal')
+    obs = load(source / 'observation.json')
+    for recorded in (receipt.get('result'), obs.get('reported'), obs.get('serial_terminal')):
+        # JSON booleans and floats compare equal to integer process codes in Python.
+        require(recorded == actual and all(type(v) is int for v in recorded.values()),
+                'installation process mismatch')
+
+
 def compare(root,recovered_install):
     media()
     require(load(root/'pin.json')==PIN,'pin')
-    base=load(root/'base/base.json')
-    require(base==load(root/'install/result.json')['inputs'] and base['disk']==digest(disk(root/'base'))
-            and base['msi']==CMAKE_SHA and base['iso']==PIN['iso'],'base')
+    check_receipt(root/'install', root/'base')
+    check_receipt(recovered_install, recovered_install.parent/'recovered')
     install=(root/'base/install.log').read_text(encoding='utf8')
     require('ENGINE_OS_KERNEL_ENTRY build='+PIN['build'] in install and 'M6_INSTALL_PASS' in install,
             'OS install')
