@@ -1052,7 +1052,10 @@ static int disk_directory8(const WCHAR *name,int extended){
  }
  if(full[0]=='C'&&full[1]==':'&&full[2]=='\\'&&!full[3])return 1;
  char path[256];
- if(!nativepath8(full,path))return 0;
+ /* Keep the extended prefix: normalizing a literal component twice would
+  * trim its trailing dots and spaces and could select another directory. */
+ int literal=name[0]=='\\'&&name[1]=='\\'&&name[2]=='?'&&name[3]=='\\';
+ if(!nativepath8(literal?name:full,path))return 0;
  w8_file_info info;
  int64_t status=(int64_t)sys8(W8_SYS_FILE_OP143,0,15,(uintptr_t)path,(uintptr_t)&info,0);
  if(status==-2){
