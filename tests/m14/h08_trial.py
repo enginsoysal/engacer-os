@@ -69,7 +69,7 @@ def monitor(g,out,at,report,sample=None):
                 raise ValueError('inconsistent guest job trace')
             time.sleep(1)
 
-def run(base,out,peers,diagnostic=None):
+def run(base,out,peers,diagnostic=None,build=BUILD):
     out.mkdir(parents=True,exist_ok=False)
     desktop.c.OUT=out
     info=json.loads((base/'base.json').read_bytes())
@@ -94,7 +94,7 @@ def run(base,out,peers,diagnostic=None):
     try:
         with vm as g:
             g.sock.settimeout(45)
-            require('M7_DESKTOP_READY build='+BUILD in g.log(),'wrong boot')
+            require('M7_DESKTOP_READY build='+build in g.log(),'wrong boot')
             p=ui.Pointer(g)
             front(g,p)
             desktop.close_all(g,p)

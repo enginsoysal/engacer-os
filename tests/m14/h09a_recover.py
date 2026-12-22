@@ -7,10 +7,12 @@ from h08_trial import BUILD, MSI, require, save, copy_sparse, ui, front, desktop
 from h09_reboot import state
 
 
-def recover(source,out,retry=False):
+def recover(source,out,retry=False,build=BUILD,expected_disk=None):
     out.mkdir()
     desktop.c.OUT=out
-    if retry:
+    if expected_disk:
+        expected=expected_disk
+    elif retry:
         expected=json.loads((source/'post.json').read_bytes())['disk']
     else:
         obs=json.loads((source/'observation.json').read_bytes())
@@ -32,7 +34,7 @@ def recover(source,out,retry=False):
             g.sock.settimeout(45)
             p=ui.Pointer(g)
             front(g,p)
-            require('M7_DESKTOP_READY build='+BUILD in g.log(),'boot')
+            require('M7_DESKTOP_READY build='+build in g.log(),'boot')
             def inspect(name):
                 p.drain()
                 actions=sorted(r[5] for r in files.controls(g) if 12000<=r[5]<12400)

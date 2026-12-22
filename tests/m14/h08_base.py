@@ -16,11 +16,11 @@ from x10_msi_reference import CMAKE_SHA, sha
 MSI='/Users/Owner/Downloads/cmake-4.5.1-windows-x86_64.msi'
 BUILD='bce91154683776a47000a65e6231605c'
 
-def main(out,package):
+def main(out,package,build=BUILD,expected_iso='6cb0daf72802204b7c4645ac38a4b5ea45ab0536749f051b6011ca60fa9713ff'):
     require(__debug__, 'VM assertions required')
     iso = Path('dist/EngacerOS-M14LOCAL.iso')
     digest = hashlib.sha256(iso.read_bytes()).hexdigest()
-    require(digest == '6cb0daf72802204b7c4645ac38a4b5ea45ab0536749f051b6011ca60fa9713ff', 'X10 ISO')
+    require(digest == expected_iso, 'unexpected ISO')
     out.mkdir(parents=True, exist_ok=False)
     desktop.c.OUT = out
     work = ui.q.new_work('x10-qa02')
@@ -43,10 +43,10 @@ def main(out,package):
         p.drain()
         (out/'install.log').write_text(g.log(),encoding='utf-8')
         shot(g,out,'installed-os')
-    application(out, work, disk, report, package)
+    application(out, work, disk, report, package,build)
 
 
-def application(out, work, disk, report, package):
+def application(out, work, disk, report, package,build=BUILD):
     desktop.c.OUT = out
     with disk.open('rb') as f:
         generation, entries = catalog(f)
@@ -66,7 +66,7 @@ def application(out, work, disk, report, package):
         report.update(before=generation, msi=hashlib.sha256(data).hexdigest())
         f.seek(0)
         report['disk']=hashlib.file_digest(f,'sha256').hexdigest()
-    require('ENGINE_OS_KERNEL_ENTRY build='+BUILD in (out/'install.log').read_text(encoding='utf-8'),'build')
+    require('ENGINE_OS_KERNEL_ENTRY build='+build in (out/'install.log').read_text(encoding='utf-8'),'build')
     (out/'base.json').write_text(json.dumps(report,indent=2))
 
 

@@ -10,7 +10,7 @@ from x10_disk import catalog, read, verify_install
 from x10_msi_reference import reference
 
 
-def inspect(out,ref):
+def inspect(out,ref,build=BUILD):
     row=json.loads((out/'result.json').read_bytes())
     require('closed' in row,'wait for stopped guest')
     disk=Path((out/'disk').read_text())
@@ -21,7 +21,7 @@ def inspect(out,ref):
     result=terminal(log)
     status=re.findall('M45_AHCI_CONTROLLER_QUARANTINED status=(0x[0-9a-f]+)',text)
     report=dict(log_sha256=sha(raw),reported=row.get('result'),serial_terminal=result,
-                build_seen='M7_DESKTOP_READY build='+BUILD in text,
+                build_seen='M7_DESKTOP_READY build='+build in text,
                 quarantine=[int(s,16) for s in status],staging_messages=log.count(
                     'Staging and checking original application files.'),lines=[
                     [i,s] for i,s in enumerate(text.splitlines(),1)
