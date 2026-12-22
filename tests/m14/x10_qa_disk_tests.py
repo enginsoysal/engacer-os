@@ -46,7 +46,31 @@ def run(folder):
         x,y = original(a), original(b)
         require(x != y, 'identical swap inputs')
         exe = original('7z.exe')
+        product = original('product.bin')
+        cache = original('.EngacerMSI/source.msi')
+
+    def altered(offset):
+        # Preserve envelope integrity to exercise semantic checks.
+        data = bytearray(product)
+        data[offset] ^= 1
+        data[72:104] = bytes(32)
+        data[72:104] = hashlib.sha256(data).digest()
+        return bytes(data)
+
+    def registration(label, data, expected):
+        return (label, {'product.bin':data}, ['product.bin: '+expected])
+
     cases = [
+        registration('product', b'INVALID', 'header'),
+        registration('owner', altered(151), 'owner'),
+        registration('code', altered(105), 'ProductCode'),
+        registration('generation', altered(921), 'generation'),
+        registration('checksum', product[:-1]+bytes([product[-1]^1]), 'checksum'),
+        registration('source', altered(40), 'source'),
+        registration('payload_digest', altered(product.index(bytes.fromhex(sha(exe)))), 'payload 7z.exe'),
+        ('cache', {'.EngacerMSI/source.msi':cache[:-1]+bytes([cache[-1]^1])}, ['cached MSI']),
+        ('pending', {'.EngacerMSI/transaction.bin':product}, ['temporary .EngacerMSI/transaction.bin']),
+        ('staging', {'.EngacerMSI/stage/left.tmp':b'left'}, ['temporary .EngacerMSI/stage/left.tmp']),
         ('swap', {a:y,b:x}, ['wrong content '+root+p for p in (a,b)]),
         ('changed_exe', {'7z.exe':exe[:-1]+bytes([exe[-1]^1])}, ['wrong content '+root+'7z.exe']),
     ]
@@ -80,7 +104,7 @@ def run(folder):
     require(verify_install(source, ref) == baseline, 'source changed')
     with source.open('rb') as f:
         require(hashlib.file_digest(f, 'sha256').hexdigest() == before, 'source disk changed')
-    save(folder/'checks.json', report)
+    save(folder/'checks-h05.json', report)
 
 
 if __name__ == '__main__':

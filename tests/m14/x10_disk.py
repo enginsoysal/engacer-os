@@ -64,8 +64,9 @@ def verify_install(disk, ref=None):
     with disk.open('rb') as f:
         generation,entries=catalog(f)
         verify_payload(f, entries, ref)
-        require(root+'/product.bin' in entries,'no product record')
-        result = dict(root=root, generation=generation, matched=len(ref['files']))
+        from x10_registration import registration
+        product = registration(f, entries, ref)
+        result = dict(root=root, generation=generation, matched=len(ref['files']), product=product)
         if 'bin/cmake.exe' in ref['files']:
             result['executable'] = hashlib.sha256(read(f, entries[root+'/bin/cmake.exe'])).hexdigest()
         return result

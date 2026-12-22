@@ -87,5 +87,6 @@ def reference(msi, pinned):
             files[path] = dict(key=key, size=size, sha256=sha(data))
         require(offset == len(raw_files), 'extra CAB data')
         return dict(root=root, features=sorted(features), files=files, sha256=pinned,
+                    alias='C:\\Program Files\\'+leaf(dirs[anchor][1]), anchor=anchor,
                     properties={k:props[k] for k in ('ProductCode','ProductName','ProductVersion',
                                                     'UpgradeCode','Manufacturer')})
