@@ -2,6 +2,8 @@
 #define W8_USER
 #include <engine/windows8.h>
 #include <engine/storage/volume6.h>
+#include <engine/wintxn147.h>
+static unsigned active_space142;
 static v6_volume*volume_host147;
 static w8_mailbox input8;
 static unsigned authority147;
@@ -18,7 +20,9 @@ static unsigned path8(const char*p,unsigned write){(void)write;unsigned n=length
 #define FILE_OBJECTS143 64u
 static unsigned file_object_slot143(const char*p){(void)p;return FILE_OBJECTS143;}
 static const v6_entry*find8(const char*p){for(unsigned i=0;i<V6_ENTRIES;++i)if(volume_host147->entries[i].kind&&equal8(p,volume_host147->entries[i].path))return volume_host147->entries+i;return 0;}
-#include "../../kernel/windows8/stream147.inc"
+#include "stream_host_slice.inc"
+__declspec(dllexport) unsigned volume_size147(void){return sizeof(v6_volume);}
+__declspec(dllexport) unsigned data_start147(void){return V6_DATA_START;}
 __declspec(dllexport) void init147(v6_volume*v,unsigned command,unsigned pid,unsigned authority){volume_host147=v;input8.command=command;input8.process_id=pid;authority147=authority;const char*root="/Applications/Windows/{A23B657D-838B-4C9B-8F9D-386E50C1A76B}";memcpy(input8.product_root,root,length8(root)+1);}
 __declspec(dllexport) int64_t call147(uint64_t op,uint64_t address,uint64_t bytes){return stream_call147(op,address,bytes,0,0);}
 __declspec(dllexport) void release147(void){stream_release147();}
