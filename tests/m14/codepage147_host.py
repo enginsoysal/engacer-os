@@ -5,13 +5,29 @@ ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools/build
 from m1 import command,pinned_tools
 
 def main():
- out=ROOT/'build/m14-native/stage7/codepage-host';out.mkdir(parents=True,exist_ok=True);t=pinned_tools()
+ out=ROOT/'build/m14-native/stage7/codepage-host';out.mkdir(parents=True,exist_ok=True)
+ (out/'results.json').write_text(json.dumps(dict(passed=False,status='incomplete')))
+ t=pinned_tools()
  command([t['clang'],'--target=x86_64-pc-windows-msvc','-O2','-Wall','-Wextra','-Werror','-DENGINE_M14','-ffreestanding','-fno-builtin','-fno-stack-protector','-mno-stack-arg-probe','-I',ROOT/'include','-c',ROOT/'tests/m14/codepage147_host.c','-o',out/'codec.obj'])
  command([t['lld-link'],'/dll','/noentry','/nodefaultlib','/timestamp:0','/out:'+str(out/'codec.dll'),out/'codec.obj']);lib=c.CDLL(str(out/'codec.dll'));U=c.c_uint;P=c.c_void_p;I=c.c_int
  lib.mb147.argtypes=[U,U,P,I,P,I];lib.wc147.argtypes=[U,U,P,I,P,I,P,P];lib.info147.argtypes=[U,P];checks=0
  def check(value):
   nonlocal checks
-  assert value;checks+=1
+  if not value:raise AssertionError(f'codec check {checks+1} failed')
+  checks+=1
+ lib.lead147.argtypes=[c.c_ubyte]
+ lib.lead_ex147.argtypes=[U,c.c_ubyte]
+ lib.error_set147.argtypes=[U];lib.error_set147.restype=None
+ for byte in range(256):
+  lib.error_set147(1234)
+  check(lib.lead147(byte)==0 and lib.error_get147()==1234)
+  for cp in (0,1,3,65001,1252):
+   check(lib.lead_ex147(cp,byte)==0 and lib.error_get147()==1234)
+  check(lib.lead_ex147(932,byte)==0 and lib.error_get147()==87)
+ euro=c.create_string_buffer(2)
+ check(lib.mb147(1252,0,b'\x80',1,euro,1)==1)
+ print('CP1252 0x80 -> UTF-16LE',euro.raw.hex(),flush=True)
+ check(euro.raw=='€'.encode('utf-16-le'))
  check(lib.acp147()==65001 and lib.oem147()==65001)
  for cp in [65001,1252,0,1,65000,42,932,0xffffffff]:
   check(lib.valid147(cp)==(cp in [65001,1252]));buf=(c.c_ubyte*36)(*([0x9b]*36));status=lib.info147(cp,buf)
