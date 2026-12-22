@@ -78,7 +78,11 @@ def registration(stream, entries, ref):
             else:
                 check(name not in files, 'duplicate file')
                 files.add(name)
-                if name == cache:
+                if flags == 8:
+                    entry = entries.get(root+name)
+                    check(name in ref['folders'] and entry and entry[3] == 2 and entry[1] == n == 0
+                          and digest == hashlib.sha256(b'').hexdigest(), 'directory '+name)
+                elif name == cache:
                     check(flags == 4 and digest == ref['sha256'] and n == len(cached), 'cache record')
                 else:
                     expected = ref['files'].get(name)
@@ -109,7 +113,7 @@ def registration(stream, entries, ref):
             check(used <= len(v) and text(v[header:header+a]), 'registry key')
         check(len(v)-used < 8 and not any(v[used:]), 'padding')
     check(offset == size and seen == counts, 'record totals')
-    check(files == set(ref['files']) | {cache}, 'ownership')
+    check(files == set(ref['files']) | set(ref['folders']) | {cache}, 'ownership')
     check(props.items() <= properties.items(), 'product properties')
     check(properties.get(ref['anchor'], '').rstrip('\\') == ref['alias'], 'install directory')
     return dict(identity=props, owner=user, alias=ref['alias'], install_generation=generation,

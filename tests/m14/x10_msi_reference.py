@@ -50,13 +50,8 @@ def reference(msi, pinned):
             require(name not in ('', '.', '..') and '/' not in name and '\\' not in name, 'invalid leaf')
             return name
 
-        targets = {}
-        for key, comp, filename, size, version, lang, flags, seq in table('File'):
-            if comp not in selected:
-                continue
-            directory, condition = components[comp]
-            require(not condition, 'conditional payload unsupported')
-            parts = [leaf(filename)]
+        def relative(directory):
+            parts = []
             seen = set()
             while directory != anchor:
                 require(directory not in seen and directory in dirs, 'unresolved directory')
@@ -64,8 +59,30 @@ def reference(msi, pinned):
                 directory, name = dirs[directory]
                 if name != '.':
                     parts.append(leaf(name))
+            return list(reversed(parts))
+
+        folders = set()
+        if any(row[0]=='CreateFolder' for row in table('_Tables')):
+            for directory, comp in table('CreateFolder'):
+                if comp not in selected:
+                    continue
+                condition = components[comp][1]
+                # The pinned profiles only use conjunctions of property-presence tests here.
+                enabled = True
+                for term in condition.split(' AND ') if condition else ():
+                    match = re.fullmatch(r'(NOT )?([A-Za-z_][A-Za-z_0-9.]*)', term)
+                    require(match, 'unsupported directory condition')
+                    enabled &= bool(props.get(match[2])) != bool(match[1])
+                if enabled and directory != anchor:
+                    folders.add('/'.join(relative(directory)))
+        targets = {}
+        for key, comp, filename, size, version, lang, flags, seq in table('File'):
+            if comp not in selected:
+                continue
+            directory, condition = components[comp]
+            require(not condition, 'conditional payload unsupported')
             require(re.fullmatch(r'[\w.]+',key), 'unsafe CAB key')
-            targets[key] = ('/'.join(reversed(parts)), int(size))
+            targets[key] = ('/'.join(relative(directory)+[leaf(filename)]), int(size))
         require(targets and len({p.casefold() for p,n in targets.values()}) == len(targets),
                 'missing or ambiguous targets')
         del db
@@ -86,7 +103,7 @@ def reference(msi, pinned):
             require(len(data) == size == int(length), 'MSI size ' + path)
             files[path] = dict(key=key, size=size, sha256=sha(data))
         require(offset == len(raw_files), 'extra CAB data')
-        return dict(root=root, features=sorted(features), files=files, sha256=pinned,
+        return dict(root=root, features=sorted(features), files=files, sha256=pinned, folders=sorted(folders),
                     alias='C:\\Program Files\\'+leaf(dirs[anchor][1]), anchor=anchor,
                     properties={k:props[k] for k in ('ProductCode','ProductName','ProductVersion',
                                                     'UpgradeCode','Manufacturer')})
