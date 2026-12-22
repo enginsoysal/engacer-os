@@ -16,7 +16,7 @@ owner_start = process.index("static void hash_app_owner1412(")
 owner = process[owner_start:process.index("typedef struct", owner_start)]
 root_start = process.index("static unsigned app_owner_root1412(")
 root_lookup = process[root_start:process.index("\nstatic ", root_start + 1)]
-authority_start = process.index("static unsigned app_context_current1410(")
+authority_start = process.index("static unsigned app_context_matches1410(")
 authority = process[authority_start:process.index("static int equal8", authority_start)]
 backing = source[source.index("static void registry_root143("):
                  source.index("static unsigned registry_flat143(")]
@@ -30,9 +30,7 @@ fixture = """
 #include "engine/sha256.h"
 #include "engine/winproduct147.h"
 #define ENGINE_M14
-#define W8_REMOVE 4
-#define W8_REGISTRY_TAG143 UINT64_C(0x80000000)
-#define W8_HANDLE_TAG_MASK UINT64_C(0xe0000000)
+#include "engine/windows8.h"
 #define REGISTRY_KEYS143 64
 typedef struct { char user[256],canonical[768]; } record;
 typedef struct { record record; char app_owner[65],directory[256]; unsigned deleted; } registry_object143;
@@ -42,8 +40,10 @@ static private_space142 a={.app_generation1410=1}, b={.app_generation1410=2};
 static private_space142 *spaces142[]={&a,&b};
 static unsigned length8(const char *s){return (unsigned)strlen(s);}
 static unsigned active_space142;
+static uint64_t stored_generation=1;
 static unsigned app_generation1410(const char *root,unsigned reserve,uint64_t *generation){
- (void)root;(void)reserve;*generation=spaces142[active_space142]->app_generation1410;return 0;
+ if(reserve||strcmp(root,WIN_PRODUCT_BASE147 "{A23B657D-838B-4C9B-8F9D-386E50C1A76B}"))return 1;
+ *generation=stored_generation;return 0;
 }
 static unsigned setup_scope;
 static unsigned setup_scope_active1412(void){return setup_scope;}
@@ -86,26 +86,36 @@ int main(void){
  memcpy(first.app_owner,a.named_owner1410,sizeof(first.app_owner));
  memcpy(second.app_owner,b.named_owner1410,sizeof(second.app_owner));
  a.install_authority147=1;
- a.app_admission1410=1;
- b.app_admission1410=1;
+ a.app_admission1410=W8_INSTALL;
+ b.app_admission1410=W8_INSTALL;
  if(!installer_authority147()||installer_remove_authority1410())return 7;
  active_space142=1;
  if(installer_authority147())return 8;
  b.install_authority147=1;
  b.app_admission1410=W8_REMOVE;
+ if(installer_remove_authority1410())return 14;
+ stored_generation=2;
  if(!installer_remove_authority1410())return 11;
  active_space142=0;
- if(installer_remove_authority1410())return 12;
+ if(installer_authority147())return 12;
  uint64_t h=W8_REGISTRY_TAG143|(7u<<5);
  a.registry_handles[0]=(registry_cap143){1,7,0,1};
- if(registry_slot143(h)!=0)return 1;
+ int own=registry_slot143(h);
+ if(own!=0)return 1;
+ init_app_owner1410(&a,other,"/Users/Owner");
+ int foreign=registry_slot143(h);
+ printf("registry own=%d foreign=%d\\n",own,foreign);
+ if(foreign!=-1)return 15;
+ init_app_owner1410(&a,root,"/Users/Owner");
  active_space142=1;
  b.registry_handles[0]=a.registry_handles[0];
  if(registry_slot143(h)!=-1)return 2;
  b.registry_handles[0].object=1;
  if(registry_slot143(h)!=0)return 3;
  ++b.registry_handles[0].generation;
- if(registry_slot143(h)!=-1)return 4;
+ int stale=registry_slot143(h);
+ printf("registry stale=%d\\n",stale);
+ if(stale!=-1)return 4;
  invalidate_key("/shared");
  if(!first.deleted||!second.deleted)return 5;
  first.deleted=second.deleted=0;
