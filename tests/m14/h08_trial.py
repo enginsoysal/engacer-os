@@ -33,7 +33,7 @@ def terminal(log):
         return None
     return dict(pid=int(created[1],16),code=code)
 
-def monitor(g,out,at,report):
+def monitor(g,out,at,report,sample=None):
     start=time.monotonic()
     report.update(start=now(),host_pid=g.process.pid)
     previous=None
@@ -55,6 +55,8 @@ def monitor(g,out,at,report):
                     'Staging and checking original application files.'),quarantine=quarantine,
                     host_io=io,terminal=result)
                 print(json.dumps(entry),file=fp,flush=True)
+                if sample:
+                    sample(g,out,elapsed)
                 previous,last=percent,elapsed
             if result:
                 report.update(result=result,finish=now(),elapsed=elapsed,quarantine=quarantine)
@@ -85,6 +87,8 @@ def run(base,out,peers,diagnostic=None):
                 extra=['-cpu','max,x2apic=off,rdrand=on'],
                 **(diagnostic.options if diagnostic else {}))
     ui.s.normal_boot(vm)
+    if hasattr(diagnostic,'configure'):
+        diagnostic.configure(vm)
     require(not any('.iso' in s.lower() for s in vm.args),'unexpected ISO')
     save(out/'args.json',vm.args)
     try:
@@ -119,7 +123,7 @@ def run(base,out,peers,diagnostic=None):
             except TimeoutError:
                 require(b'M8_CPL3_CREATED' in g.serial.read_bytes()[at:],'click timeout')
                 report['pointer_timeout']=True
-            monitor(g,out,at,report)
+            monitor(g,out,at,report,getattr(diagnostic,'sample',None))
             if diagnostic:
                 diagnostic.capture(g,out,'after')
             raw=ui.memory(g,ui.symbol('info8',installed=True)[0],496+16384)
