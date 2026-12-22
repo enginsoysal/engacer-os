@@ -67,7 +67,7 @@ def monitor(g,out,at,report):
                 raise ValueError('inconsistent guest job trace')
             time.sleep(1)
 
-def run(base,out,peers):
+def run(base,out,peers,diagnostic=None):
     out.mkdir(parents=True,exist_ok=False)
     desktop.c.OUT=out
     info=json.loads((base/'base.json').read_bytes())
@@ -82,7 +82,8 @@ def run(base,out,peers):
         _,entries=catalog(f)
         require(sha(read(f,entries[MSI]))==CMAKE_SHA,'MSI changed')
     vm=ui.guest(work/'app',disk,media='installed',ready='M7_DESKTOP_READY',ram=512,
-                extra=['-cpu','max,x2apic=off,rdrand=on'])
+                extra=['-cpu','max,x2apic=off,rdrand=on'],
+                **(diagnostic.options if diagnostic else {}))
     ui.s.normal_boot(vm)
     require(not any('.iso' in s.lower() for s in vm.args),'unexpected ISO')
     save(out/'args.json',vm.args)
@@ -107,6 +108,8 @@ def run(base,out,peers):
                 if time.monotonic()>deadline:
                     raise TimeoutError('peer not ready')
                 time.sleep(.25)
+            if diagnostic:
+                diagnostic.capture(g,out,'before')
             at=g.serial.stat().st_size
             report['install_offset']=at
             report['clicked']=now()
@@ -117,6 +120,8 @@ def run(base,out,peers):
                 require(b'M8_CPL3_CREATED' in g.serial.read_bytes()[at:],'click timeout')
                 report['pointer_timeout']=True
             monitor(g,out,at,report)
+            if diagnostic:
+                diagnostic.capture(g,out,'after')
             raw=ui.memory(g,ui.symbol('info8',installed=True)[0],496+16384)
             report['message']=raw[304:496].split(b'\0')[0].decode(errors='replace')
             report['output']=raw[496:].split(b'\0')[0].decode(errors='replace')
