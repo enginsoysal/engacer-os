@@ -35,8 +35,9 @@ static void media_draw74(desktop_window *w,application *app,uint64_t token){
     button(token,x+150,y+352,100,"Quieter",MEDIA_QUIETER74,0);button(token,x+260,y+352,100,"Louder",MEDIA_LOUDER74,0);button(token,x+370,y+352,110,audio.volume?"Mute":"Unmute",MEDIA_MUTE74,0);
     ui73_paragraph(x,w->bounds.y+w->bounds.height-95,width,3,app->notice[0]?app->notice:audio.message,ink());
 }
-static void media_save_volume74(void){
-    unsigned values[2]={0x41443734,audio74_current().volume};(void)v6_put(m6_volume(),"/System/Settings/audio74.bin",sizeof(values),memory_source,values);
+static unsigned media_save_volume74(void){
+    unsigned values[2]={0x41443734,audio74_current().volume};
+    return v6_put(m6_volume(),"/System/Settings/audio74.bin",sizeof(values),memory_source,values);
 }
 static unsigned media_action74(desktop_window *w,application *app,unsigned command){
     if(w->app!=MEDIA74)return 0;
@@ -48,7 +49,8 @@ static unsigned media_action74(desktop_window *w,application *app,unsigned comma
         if(command==MEDIA_QUIETER74)volume=volume>=10?volume-10:0;
         if(command==MEDIA_LOUDER74)volume=volume<=90?volume+10:100;
         if(command==MEDIA_MUTE74){if(volume){previous_volume74=volume;volume=0;}else volume=previous_volume74?previous_volume74:100;}
-        audio74_volume(volume);media_save_volume74();notice(app,"");
+        audio74_volume(volume);
+        notice(app,media_save_volume74()?"Volume changed for this session only. Saving failed.":"");
     }else if(!app->entered&&command==PICK_UP74){char home[256];home72(home);if(!equal(home,app->path)){unsigned n=length(app->path);while(n&&app->path[n]!='/')--n;if(n)app->path[n]=0;}app->offset=0;}
     else if(!app->entered&&(command==IMAGE_PREV74||command==IMAGE_NEXT74)){unsigned rows=(unsigned)(w->bounds.height-210)/44;
         if(command==IMAGE_PREV74)app->offset=app->offset>=rows?app->offset-rows:0;else if(pick_child74(app,app->offset+rows))app->offset+=rows;}
