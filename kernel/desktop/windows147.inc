@@ -114,10 +114,15 @@ static unsigned dependency_row147(const char *owner,unsigned index,char path[256
  while(components<index&&inventory_component1412(owner,components,path,header))++components;
  return inventory_setup147(owner,index-components,path)?2:0;
 }
+/* Desktop examples only. This never grants MSI admission. */
+static unsigned archive_examples147(const char *root,const uint8_t *digest){
+ static const uint8_t legacy[32]={0x6d,0xc8,0x22,0x56,0x9e,0x77,0x7d,0x9a,0x3e,0xcd,0x5f,0xfc,0xbc,0x22,0xb5,0x56,0x00,0xaf,0x87,0xe6,0xc5,0xd9,0x81,0x0a,0x64,0xe8,0x56,0x6c,0xf5,0xa4,0xaf,0x9f};
+ return equal(root,PRODUCT_ROOT8)&&!memcmp(legacy,digest,32);
+}
 static unsigned select_product_root147(application *a,const char *root){
  win_tx_header147 h;
  if(!product_header147(root,&h,1))return 0;
- win_review147*r=&a->msi147;memset(r,0,sizeof(*r));r->selected=2;r->ready=1;r->profile=W8_PROFILE_GENERIC147;if(equal(root,PRODUCT_ROOT8))r->profile|=W8_PROFILE_LEGACY147;r->files=h.files;r->registry=h.registry;r->shortcuts=h.links;copy(r->root,root,256);copy(r->product,h.product,96);copy(r->version,h.version,32);copy(r->publisher,h.publisher,96);copy(r->code,h.code,40);memcpy(r->digest,h.source_sha,32);a->calc_error=0;a->offset=0;a->number=0;a->notice[0]=0;show_saved_dependency1412(a);return 1;}
+ win_review147*r=&a->msi147;memset(r,0,sizeof(*r));r->selected=2;r->ready=1;r->profile=W8_PROFILE_GENERIC147;if(archive_examples147(root,h.source_sha))r->profile|=W8_PROFILE_LEGACY147;r->files=h.files;r->registry=h.registry;r->shortcuts=h.links;copy(r->root,root,256);copy(r->product,h.product,96);copy(r->version,h.version,32);copy(r->publisher,h.publisher,96);copy(r->code,h.code,40);memcpy(r->digest,h.source_sha,32);a->calc_error=0;a->offset=0;a->number=0;a->notice[0]=0;show_saved_dependency1412(a);return 1;}
 static unsigned select_product147(application *a,unsigned index){
  char root[256];win_tx_header147 h;
  unsigned found=a->calc_error==3?inventory_component1412(selected_root147(a),index,root,&h):
@@ -289,7 +294,9 @@ static void review_capture147(application*a,const w8_info*i){
   notice(a,"The saved setup MSI changed during review.");return;
  }
  unsigned nonzero=0;for(unsigned k=0;k<32;++k)nonzero|=i->source_sha147[k];if(!nonzero){notice(a,"The review did not return a verified source digest. No installation was started.");return;}
- memcpy(r->digest,i->source_sha147,32);r->profile=i->profile147;r->files=i->files;r->total_bytes=i->total_bytes;
+ memcpy(r->digest,i->source_sha147,32);r->profile=i->profile147&~W8_PROFILE_LEGACY147;
+ if((r->profile&W8_PROFILE_GENERIC147)&&archive_examples147(r->root,r->digest))r->profile|=W8_PROFILE_LEGACY147;
+ r->files=i->files;r->total_bytes=i->total_bytes;
  r->registry=i->registry147;r->shortcuts=i->shortcuts147;r->features=i->features147;
  copy(r->product,i->product,sizeof(r->product));copy(r->version,i->version,sizeof(r->version));copy(r->publisher,i->publisher,sizeof(r->publisher));copy(r->code,i->code,sizeof(r->code));r->ready=1;
  if(r->profile&W8_PROFILE_FRAMEWORK1412){notice(a,"Framework reviewed. In Advanced options, choose its owning app.");return;}
@@ -372,6 +379,10 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  unsigned legacy=app->msi147.ready&&(app->msi147.profile&W8_PROFILE_LEGACY147);unsigned pending_framework=app->msi147.ready&&w8_pending_framework_app1412(selected_root147(app));
  unsigned resume_framework=pending_framework&&app->msi147.selected==1&&app->msi147.ready&&w8_has_framework_review1412(app->msi147.job);
  unsigned installed=product_state147(app,0)&&!resume_framework,completion=product_state147(app,1),recovering=app->msi147.ready&&!installed&&!resume_framework&&!(app->msi147.selected==1&&!app->msi147.ready)&&(entry(selected_root147(app))||completion);
+ if(installed&&legacy){
+  win_tx_header147 current;
+  legacy=product_header147(PRODUCT_ROOT8,&current,0)&&archive_examples147(PRODUCT_ROOT8,current.source_sha);
+ }
  if(selecting_dependency)installed=legacy=recovering=completion=0;
  ui73_round(x,y,64,64,12,preferences.accent);text(x+13,y+18,legacy?"7z":!ui12_file_natural(ui12_file_extension(file_basename11(app->path)),"exe")?"EXE":"MSI",2,0x102d29);
  ui73_fit(x+84,y+4,width-250,app->msi147.ready?app->msi147.product:"Windows installer",2,ink());
@@ -475,7 +486,6 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   const w8_dependency_request1412 *request=&info->dependency1412;
   const char *owner=info->dependency_app1412;
   if(app->msi147.ready&&app->msi147.product[0])owner=app->msi147.product;
-  else if(equal(root,PRODUCT_ROOT8))owner="7-Zip";
   copy(dependency,owner,sizeof(dependency));
   append(dependency," requires ",sizeof(dependency));
   append_dependency1412(dependency,sizeof(dependency),request);
@@ -501,7 +511,8 @@ static void sample_name8(char*out,const char*base,unsigned number,const char*ext
 static unsigned run_archive_shortcut147(desktop_window*w,application*app,unsigned command){
  win_tx_header147 header;
  if(!app->msi147.ready||!(app->msi147.profile&W8_PROFILE_LEGACY147)||
-    !equal(selected_root147(app),PRODUCT_ROOT8)||!product_header147(PRODUCT_ROOT8,&header,1))
+    !equal(selected_root147(app),PRODUCT_ROOT8)||!installed8()||
+    !product_header147(PRODUCT_ROOT8,&header,1)||!archive_examples147(PRODUCT_ROOT8,header.source_sha))
   return V6_INVALID;
  const char *source="",*arguments="";char sample_arguments[512],user[256];
  root_path(user,"");unsigned n=length(user);if(n&&user[n-1]=='/')user[n-1]=0;

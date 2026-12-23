@@ -25,6 +25,7 @@ typedef struct {
 } msia_plan147;
 /* Read-only preparation. No target file/registry mutation occurs here.
  * Database strings remain borrowed until close; close caller tables first. */
+void msia_validate_inputs147(msia_plan147 *);
 msia_plan147 *msia_prepare147(const void *,unsigned);
 msia_plan147 *msia_prepare_read147(msi8_read_source,void *,unsigned,const uint8_t digest[32]);
 void msia_service_review147(msia_plan147 *);

@@ -512,8 +512,7 @@ static void first_properties147(msia_plan147*p){
 }
 
 static void metadata_service147(msia_plan147*p,unsigned database){
- static const uint8_t legacy[32]={0x6d,0xc8,0x22,0x56,0x9e,0x77,0x7d,0x9a,0x3e,0xcd,0x5f,0xfc,0xbc,0x22,0xb5,0x56,0x00,0xaf,0x87,0xe6,0xc5,0xd9,0x81,0x0a,0x64,0xe8,0x56,0x6c,0xf5,0xa4,0xaf,0x9f};
- if(job8->command!=W8_INSTALL&&job8->command!=W8_UPDATE1410)memcpy(job8->source_sha147,p->source_sha256,32);job8->profile147=0;if(job8->command==W8_PREVIEW){unsigned admission=msia_admit147(p);if(!admission)job8->profile147=W8_PROFILE_GENERIC147|(!memcmp(legacy,p->source_sha256,32)?W8_PROFILE_LEGACY147:0);else{print8("MSI read-only admission status: ");number8(admission);print8("\n");}}
+ if(job8->command!=W8_INSTALL&&job8->command!=W8_UPDATE1410)memcpy(job8->source_sha147,p->source_sha256,32);job8->profile147=0;if(job8->command==W8_PREVIEW){unsigned admission=msia_admit147(p);if(!admission)job8->profile147=W8_PROFILE_GENERIC147;else{print8("MSI read-only admission status: ");number8(admission);print8("\n");}}
  copy8(job8->product,p->product,sizeof(job8->product));copy8(job8->version,p->version,sizeof(job8->version));copy8(job8->publisher,p->publisher,sizeof(job8->publisher));copy8(job8->code,p->code,sizeof(job8->code));job8->files=p->selected_files;job8->total_bytes=p->selected_bytes;job8->features=p->feature_count;job8->registry=table_count147(database,"Registry");job8->shortcuts=table_count147(database,"Shortcut");
 }
 #ifndef ENGINE_MSIX_PUBLISHERS
@@ -1302,6 +1301,9 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
  }
  msia_cost147(p,user);
  if(!recovery&&!updating)cost_properties147(p);
+ /* Bootstrap, AppSearch and costing may supply a previously absent key. */
+ if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||updating)
+  msia_validate_inputs147(p);
  if((repairing||updating)&&p->file_count>256)fail8("Large MSI maintenance is unavailable.");
  if(p->selected_files+2>WIN_TX_FILES147)fail8("MSI file records exceed journal capacity.");
  if(!recovery&&sys8(W8_SYS_INFO,5,0,0,0,0)<p->selected_files+p->directory_count+8)

@@ -40,7 +40,7 @@ static int assigned147(msia_plan147 *p,const char *name){
 static int supplied147(msia_plan147 *p,const char *name){
  return msip_get147(&p->properties,name)[0]||assigned147(p,name);
 }
-static void validate_inputs147(msia_plan147 *plan){
+void msia_validate_inputs147(msia_plan147 *plan){
  for(unsigned i=0;i<plan->action_count;i++){
   msia_action147 *a=plan->actions+i;
   if(equal8(a->condition,"0"))continue;
@@ -133,7 +133,7 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
   fail8("MSI service execution is unavailable. No changes were made.");
  free8(sequence.data.data);if(custom.data.data)free8(custom.data.data);
  if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||job8->command==W8_UPDATE1410)
-  validate_inputs147(plan);
+  msia_validate_inputs147(plan);
  msi8_table launch=msi8_table_open("LaunchCondition");require147(launch.rows<=32&&(!launch.rows||launch.columns==2),"MSI launch conditions exceed their supported bound.");
  if(launch.rows){plan->launches=calloc8(launch.rows,sizeof(*plan->launches));require147(plan->launches!=0,"Not enough memory for MSI launch conditions.");for(unsigned row=0;row<launch.rows;++row){const char *condition=msi8_text(&launch,row,0),*message=msi8_text(&launch,row,1);require147(msia_condition147(plan,condition)!=MSIC_ERROR147&&len8(message)<=4096,"MSI launch condition/message is unsupported.");plan->launches[plan->launch_count++]=(msia_launch147){condition,message};}}
  if(launch.data.data)free8(launch.data.data);return plan;
