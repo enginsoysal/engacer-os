@@ -32,11 +32,45 @@ static unsigned command(uint8_t opcode,uint64_t lba,unsigned bytes){
     if(opcode==0x25||opcode==0x35){fis[7]=0x40;fis[4]=(uint8_t)lba;fis[5]=(uint8_t)(lba>>8);fis[6]=(uint8_t)(lba>>16);fis[8]=(uint8_t)(lba>>24);fis[9]=(uint8_t)(lba>>32);fis[10]=(uint8_t)(lba>>40);fis[12]=(uint8_t)(bytes/d->disk.sector_bytes);}
     if(bytes){uint32_t *prdt=(uint32_t*)(uintptr_t)(c->table+128);prdt[0]=(uint32_t)c->bounce;prdt[3]=bytes-1;}
     uint64_t flags;__asm__ volatile("pushfq;popq %0;cli":"=r"(flags)::"memory");irq_error=0;p[4]=UINT32_MAX;p[12]=UINT32_MAX;__asm__ volatile("mfence":::"memory");p[14]=1;++info.commands;
-    uint8_t mask=in8(0x21);if(c->irq)out8(0x21,mask&~1u);uint64_t end=m3_clock_ticks()+100;unsigned spins=0,status=B_OK;
-    while(p[14]&1){if(irq_error||(p[4]&(1u<<30))){status=B_IO;break;}if(m3_clock_ticks()>=end||(!c->irq&&++spins==10000000)){status=B_TIMEOUT;break;}
-        if(c->irq){++info.wait_halts;__asm__ volatile("sti;hlt;cli":::"memory");}else __asm__ volatile("pause");}
-    __asm__ volatile("mfence":::"memory");if(!status&&(irq_error||(p[4]&(1u<<30))||(p[8]&1)||(bytes&&h[1]!=bytes)))status=B_IO;if(c->irq)out8(0x21,mask);if(flags&512)__asm__ volatile("sti":::"memory");
-    if(status){++info.errors;c->dead=1;(void)stop_active();serial_text("M45_AHCI_CONTROLLER_QUARANTINED status=");serial_hex(status);serial_text("\n");}return status;
+    uint8_t mask=in8(0x21);
+    if(c->irq)out8(0x21,mask&~1u);
+    uint64_t start=m3_clock_ticks(),initial_irqs=info.irqs;
+    unsigned spins=0,status=B_OK,draining=0;
+    while(p[14]&1){
+        if(irq_error||(p[4]&(1u<<30))){status=B_IO;break;}
+        uint64_t elapsed=m3_clock_ticks()-start;
+        if(!c->irq&&++spins==10000000){status=B_TIMEOUT;break;}
+        if(elapsed>=100){
+            /* Allow one bounded drain of the original request on a running
+             * link. Never clear CI, resubmit or reuse its DMA buffer here. */
+            if(!(p[14]&1))break;
+            if(elapsed>=200||!c->irq||(p[6]&0x8001)!=0x8001||
+               (p[10]&15)!=3||(p[8]&0x21)||p[12]){
+                status=B_TIMEOUT;break;
+            }
+            draining=1;
+        }
+        if(c->irq){++info.wait_halts;__asm__ volatile("sti;hlt;cli":::"memory");}
+        else __asm__ volatile("pause");
+    }
+    __asm__ volatile("mfence":::"memory");
+    if(!status&&(irq_error||(p[4]&(1u<<30))||(p[8]&1)||(bytes&&h[1]!=bytes)))status=B_IO;
+    uint64_t elapsed=m3_clock_ticks()-start,interrupts=info.irqs-initial_irqs;
+    unsigned pending=p[14];
+    if(status){++info.errors;c->dead=1;}
+    if(c->irq)out8(0x21,mask);
+    if(flags&512)__asm__ volatile("sti":::"memory");
+    if(status)(void)stop_active();
+    if(status||elapsed>=50){
+        serial_text("AHCI_COMPLETION opcode=");serial_hex(opcode);
+        serial_text(" lba=");serial_hex(lba);serial_text(" bytes=");serial_hex(bytes);
+        serial_text(" ticks=");serial_hex(elapsed);serial_text(" irq=");serial_hex(c->irq);
+        serial_text(" interrupts=");serial_hex(interrupts);
+        serial_text(" draining=");serial_hex(draining);serial_text(" ci=");serial_hex(pending);
+        serial_text(" status=");serial_hex(status);serial_text("\n");
+    }
+    if(status){serial_text("M45_AHCI_CONTROLLER_QUARANTINED status=");serial_hex(status);serial_text("\n");}
+    return status;
 }
 static unsigned read_disk(unsigned n,uint64_t lba,void *data){
     if(n>=disk_count||lba>=devices[n].disk.sectors)return B_DENIED;unsigned bytes=devices[n].disk.sector_bytes;if(!devices[n].disk.readable)return B_UNSUPPORTED;
