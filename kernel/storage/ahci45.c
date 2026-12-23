@@ -25,6 +25,10 @@ unsigned block_irq(uint64_t *frame){
     for(unsigned i=0;i<controller_count;++i){controller *c=&controllers[i];unsigned pending=c->hba[2];for(unsigned p=0;p<32;++p)if(pending&(1u<<p)){volatile uint32_t *r=c->hba+64+p*32;unsigned status=r[4];if(active!=UINT32_MAX&&devices[active].controller==i&&devices[active].port==p&&(status&(1u<<30)))irq_error=1;r[4]=status;}c->hba[2]=pending;}
     *(volatile uint32_t*)(uintptr_t)0xfee000b0=0;return 1;
 }
+static int port_healthy(volatile uint32_t *p){
+    /* PxCMD.ST/CR, PxSSTS.DET/IPM, PxTFD.ERR/DF and PxSERR. */
+    return (p[6]&0x8001)==0x8001&&(p[10]&0xf0f)==0x103&&!(p[8]&0x21)&&!p[12];
+}
 static unsigned command(uint8_t opcode,uint64_t lba,unsigned bytes){
     if(active==UINT32_MAX)return B_ABSENT;sata_disk *d=&devices[active];controller *c=&controllers[d->controller];volatile uint32_t *p=port_of(active);if(c->dead)return B_IO;
     if(!clear(p+8,0x88)||p[14]||p[13])return B_TIMEOUT;memset((void*)(uintptr_t)c->list,0,1024);memset((void*)(uintptr_t)c->table,0,256);
@@ -44,8 +48,7 @@ static unsigned command(uint8_t opcode,uint64_t lba,unsigned bytes){
             /* Allow one bounded drain of the original request on a running
              * link. Never clear CI, resubmit or reuse its DMA buffer here. */
             if(!(p[14]&1))break;
-            if(elapsed>=200||!c->irq||(p[6]&0x8001)!=0x8001||
-               (p[10]&15)!=3||(p[8]&0x21)||p[12]){
+            if(elapsed>=200||!c->irq||!port_healthy(p)){
                 status=B_TIMEOUT;break;
             }
             draining=1;
@@ -54,7 +57,7 @@ static unsigned command(uint8_t opcode,uint64_t lba,unsigned bytes){
         else __asm__ volatile("pause");
     }
     __asm__ volatile("mfence":::"memory");
-    if(!status&&(irq_error||(p[4]&(1u<<30))||(p[8]&1)||(bytes&&h[1]!=bytes)))status=B_IO;
+    if(!status&&(irq_error||(p[4]&(1u<<30))||!port_healthy(p)||(bytes&&h[1]!=bytes)))status=B_IO;
     uint64_t elapsed=m3_clock_ticks()-start,interrupts=info.irqs-initial_irqs;
     unsigned pending=p[14];
     if(status){++info.errors;c->dead=1;}
