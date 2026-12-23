@@ -31,7 +31,7 @@ export function retryDelay(method,status,attempt,retryAfter,now=Date.now()){
    }
    // Respect a short server cooldown without exceeding the bounded workflow.
    // Longer waits stop with the advertised header, rather than retrying early.
-   if(delay>180000)return null;
+   if(delay>600000)return null;
    return Math.max(2100,delay);
  }
  return [502,503,504,'timeout'].includes(status)?2000*2**attempt:null;
@@ -88,11 +88,21 @@ async function publish(){
        await new Promise(resolve=>setTimeout(resolve,delay));continue;
      }
      if(response.ok)return response.json();
-     const delay=retryDelay(method,response.status,attempt,response.headers.get('retry-after'));
+     const limitedCreate=method==='POST'&&route==='/posts'&&response.status===429;
+     const delay=retryDelay(limitedCreate?'GET':method,response.status,attempt,response.headers.get('retry-after'));
      if(delay===null)throw Error(`BrixCanvas ${method} ${route.split('?')[0]} returned ${response.status}${response.status===429?` (Retry-After: ${(response.headers.get('retry-after')||'not provided').replace(/[^a-zA-Z0-9, :.-]/g,'').slice(0,80)})`:''}; publication stopped.`);
      await response.body?.cancel();
      console.warn(`BrixCanvas ${method} ${route.split('?')[0]} returned ${response.status}; bounded retry ${attempt+1}/3 after ${delay} ms.`);
      await new Promise(resolve=>setTimeout(resolve,delay));
+     if(limitedCreate){
+       const existing=(await inventory()).find(p=>p.slug===body.slug);
+       if(existing){
+         assert(existing.status==='draft'&&existing.excerpt===body.excerpt&&
+           existing.author===body.author&&!existing.content&&!existing.blocks?.length,
+           'Conflicting article after cooldown');
+         return {data:existing};
+       }
+     }
    }
  }
  async function inventory(){

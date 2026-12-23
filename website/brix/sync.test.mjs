@@ -13,7 +13,9 @@ test('publication retries only repeatable operations and obeys bounded server de
   assert.equal(retryDelay(method,429,0,'30'),30000);
   assert.equal(retryDelay(method,429,0,'120'),120000);
   assert.equal(retryDelay(method,429,0,'180'),180000);
-  assert.equal(retryDelay(method,429,0,'181'),null);
+  assert.equal(retryDelay(method,429,0,'300'),300000);
+  assert.equal(retryDelay(method,429,0,'600'),600000);
+  assert.equal(retryDelay(method,429,0,'601'),null);
   assert.equal(retryDelay(method,429,3,'120'),null);
   assert.equal(retryDelay(method,429,0,'Mon, 16 Nov 2026 14:00:30 GMT',Date.parse('2026-11-16T14:00:00Z')),30000);
   assert.equal(retryDelay(method,502,2,null),8000);
