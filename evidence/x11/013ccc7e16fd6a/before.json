@@ -1,0 +1,97 @@
+{
+  "stats": [
+    3592,
+    4616,
+    117540,
+    5
+  ],
+  "meta": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "live": [],
+  "slots": {},
+  "resident": {
+    "sync_resident142": 0,
+    "file_resident143": 0,
+    "registry_resident143": 0,
+    "ui_resident144": 0,
+    "clipboard_resident144": 0,
+    "mapping_resident146": 0,
+    "pipe_resident147": 0,
+    "exe_resident148": 0
+  },
+  "history_address": 1245184,
+  "history_pages": 17,
+  "groups": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "leaders": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "selected": 0,
+  "jobs": [
+    {
+      "pid": 0,
+      "state": 0,
+      "command": 0,
+      "status": 0,
+      "peak": 0,
+      "quanta": 0,
+      "output": ""
+    },
+    {
+      "pid": 0,
+      "state": 0,
+      "command": 0,
+      "status": 0,
+      "peak": 0,
+      "quanta": 0,
+      "output": ""
+    },
+    {
+      "pid": 0,
+      "state": 0,
+      "command": 0,
+      "status": 0,
+      "peak": 0,
+      "quanta": 0,
+      "output": ""
+    },
+    {
+      "pid": 0,
+      "state": 0,
+      "command": 0,
+      "status": 0,
+      "peak": 0,
+      "quanta": 0,
+      "output": ""
+    },
+    {
+      "pid": 0,
+      "state": 0,
+      "command": 0,
+      "status": 0,
+      "peak": 0,
+      "quanta": 0,
+      "output": ""
+    }
+  ]
+}

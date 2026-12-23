@@ -1,0 +1,65 @@
+{
+  "jobs": [
+    {
+      "pid": 9,
+      "pages": 306,
+      "status": 1223
+    },
+    {
+      "pid": 10,
+      "pages": 310,
+      "status": 0
+    },
+    {
+      "pid": 11,
+      "pages": 310,
+      "status": 0
+    },
+    {
+      "pid": 12,
+      "pages": 310,
+      "status": 0
+    },
+    {
+      "pid": 13,
+      "pages": 310,
+      "status": 0
+    }
+  ],
+  "service": "/Applications/Windows/{10100110-0020-4030-8040-000000000000}",
+  "managed": [
+    3914,
+    5465,
+    3914
+  ],
+  "peak": 5465,
+  "windows_peak": 1869,
+  "retained": 0,
+  "idle": {
+    "seconds": 5.046999999998661,
+    "host_qemu_one_core_percent": 0.9287695660791051,
+    "cpus": 2,
+    "halted": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  }
+}

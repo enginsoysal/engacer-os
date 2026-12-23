@@ -1,0 +1,17 @@
+{
+  "parent": 8,
+  "children": [
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "worker_count": 4,
+  "terminated": 11,
+  "reuse": 13,
+  "outputs": 4,
+  "quarantine": false,
+  "mutated_inputs_rejected": 4,
+  "judge": "d9b3cbd13cca46575a880e76c2f49bbb7e41b0ae1730e5e4ae2f15856580afc0"
+}

@@ -1,0 +1,309 @@
+{
+  "stats": [
+    5465,
+    5465,
+    117540,
+    5
+  ],
+  "meta": [
+    19,
+    23,
+    23,
+    23,
+    23,
+    23,
+    0
+  ],
+  "live": [
+    [
+      1,
+      8,
+      1,
+      0,
+      1073742080,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      9,
+      1,
+      0,
+      1073742592,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      10,
+      1,
+      0,
+      1073742848,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      11,
+      1,
+      0,
+      1073743104,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      12,
+      1,
+      0,
+      1073743360,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      13,
+      1,
+      0,
+      1073743616,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0
+    ]
+  ],
+  "slots": {
+    "0": {
+      "pid": 9,
+      "parent": 0,
+      "pages": 306,
+      "service": 0,
+      "service_state": 0,
+      "app": "{10100110-0020-4030-8040-000000000001}",
+      "owner": "d0b49406c7e24f69bbb9e76ae2c12c799f7d0d487a92c4d2644b3c247aeaf410",
+      "generation": 1,
+      "source": "/Applications/Windows/{10100110-0020-4030-8040-000000000001}/a05eedee734efc10.exe",
+      "image": "a05eedee734efc10.exe",
+      "mail_pid": 9,
+      "handles": {
+        "handles": [],
+        "sync_handles": [],
+        "registry_handles": [],
+        "files": [
+          "/Users/Owner/Documents/05eedee734efc1i0"
+        ]
+      }
+    },
+    "1": {
+      "pid": 8,
+      "parent": 0,
+      "pages": 317,
+      "service": 1,
+      "service_state": 4,
+      "app": "{10100110-0020-4030-8040-000000000000}",
+      "owner": "225ef9dbd9fdf9d5b09a57223b960cb17db393ee7f33a8d8987c2c916969f488",
+      "generation": 1,
+      "source": "/Applications/Windows/{10100110-0020-4030-8040-000000000000}/worker.exe",
+      "image": "worker.exe",
+      "mail_pid": 8,
+      "handles": {
+        "handles": [],
+        "sync_handles": [
+          0
+        ],
+        "registry_handles": [],
+        "files": []
+      }
+    },
+    "2": {
+      "pid": 10,
+      "parent": 0,
+      "pages": 310,
+      "service": 0,
+      "service_state": 0,
+      "app": "{10100110-0020-4030-8040-000000000001}",
+      "owner": "d0b49406c7e24f69bbb9e76ae2c12c799f7d0d487a92c4d2644b3c247aeaf410",
+      "generation": 1,
+      "source": "/Applications/Windows/{10100110-0020-4030-8040-000000000001}/a05eedee734efc11.exe",
+      "image": "a05eedee734efc11.exe",
+      "mail_pid": 10,
+      "handles": {
+        "handles": [],
+        "sync_handles": [],
+        "registry_handles": [],
+        "files": [
+          "/Users/Owner/Documents/05eedee734efc1i1"
+        ]
+      }
+    },
+    "3": {
+      "pid": 11,
+      "parent": 0,
+      "pages": 310,
+      "service": 0,
+      "service_state": 0,
+      "app": "{10100110-0020-4030-8040-000000000000}",
+      "owner": "225ef9dbd9fdf9d5b09a57223b960cb17db393ee7f33a8d8987c2c916969f488",
+      "generation": 1,
+      "source": "/Applications/Windows/{10100110-0020-4030-8040-000000000000}/a05eedee734efc12.exe",
+      "image": "a05eedee734efc12.exe",
+      "mail_pid": 11,
+      "handles": {
+        "handles": [],
+        "sync_handles": [],
+        "registry_handles": [],
+        "files": [
+          "/Users/Owner/Documents/05eedee734efc1i2"
+        ]
+      }
+    },
+    "4": {
+      "pid": 12,
+      "parent": 0,
+      "pages": 310,
+      "service": 0,
+      "service_state": 0,
+      "app": "{10100110-0020-4030-8040-000000000000}",
+      "owner": "225ef9dbd9fdf9d5b09a57223b960cb17db393ee7f33a8d8987c2c916969f488",
+      "generation": 1,
+      "source": "/Applications/Windows/{10100110-0020-4030-8040-000000000000}/a05eedee734efc13.exe",
+      "image": "a05eedee734efc13.exe",
+      "mail_pid": 12,
+      "handles": {
+        "handles": [],
+        "sync_handles": [],
+        "registry_handles": [],
+        "files": [
+          "/Users/Owner/Documents/05eedee734efc1i3"
+        ]
+      }
+    },
+    "5": {
+      "pid": 13,
+      "parent": 0,
+      "pages": 310,
+      "service": 0,
+      "service_state": 0,
+      "app": "{10100110-0020-4030-8040-000000000000}",
+      "owner": "225ef9dbd9fdf9d5b09a57223b960cb17db393ee7f33a8d8987c2c916969f488",
+      "generation": 1,
+      "source": "/Applications/Windows/{10100110-0020-4030-8040-000000000000}/a05eedee734efc14.exe",
+      "image": "a05eedee734efc14.exe",
+      "mail_pid": 13,
+      "handles": {
+        "handles": [],
+        "sync_handles": [],
+        "registry_handles": [],
+        "files": [
+          "/Users/Owner/Documents/05eedee734efc1i4"
+        ]
+      }
+    }
+  },
+  "resident": {
+    "sync_resident142": 1,
+    "file_resident143": 5,
+    "registry_resident143": 0,
+    "ui_resident144": 0,
+    "clipboard_resident144": 0,
+    "mapping_resident146": 0,
+    "pipe_resident147": 0,
+    "exe_resident148": 0
+  },
+  "history_address": 1245184,
+  "history_pages": 17,
+  "groups": [
+    0,
+    5,
+    1,
+    2,
+    3,
+    4,
+    0
+  ],
+  "leaders": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0
+  ],
+  "selected": 0,
+  "jobs": [
+    {
+      "pid": 9,
+      "state": 1,
+      "command": 3,
+      "status": 0,
+      "peak": 1869,
+      "quanta": 57,
+      "output": "Mapped PE image: a05eedee734efc10.exe bytes=20480 source-fnv32=2153112999\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000001}/a05eedee734efc10.exe\nRunning the Windows executable in a protected process.\n\nTASK-62c6a2f2ad0cb4"
+    },
+    {
+      "pid": 10,
+      "state": 1,
+      "command": 3,
+      "status": 0,
+      "peak": 310,
+      "quanta": 44,
+      "output": "Mapped PE image: a05eedee734efc11.exe bytes=20480 source-fnv32=1410703298\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000001}/a05eedee734efc11.exe\nRunning the Windows executable in a protected process.\n\nTASK-a5f89c70837246"
+    },
+    {
+      "pid": 11,
+      "state": 1,
+      "command": 3,
+      "status": 0,
+      "peak": 310,
+      "quanta": 31,
+      "output": "Mapped PE image: a05eedee734efc12.exe bytes=20480 source-fnv32=2380187176\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000000}/a05eedee734efc12.exe\nRunning the Windows executable in a protected process.\n\nTASK-513d815796502c"
+    },
+    {
+      "pid": 12,
+      "state": 1,
+      "command": 3,
+      "status": 0,
+      "peak": 310,
+      "quanta": 18,
+      "output": "Mapped PE image: a05eedee734efc13.exe bytes=20480 source-fnv32=2848832354\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000000}/a05eedee734efc13.exe\nRunning the Windows executable in a protected process.\n\nTASK-92f804f1710605"
+    },
+    {
+      "pid": 13,
+      "state": 1,
+      "command": 3,
+      "status": 0,
+      "peak": 310,
+      "quanta": 9,
+      "output": "Mapped PE image: a05eedee734efc14.exe bytes=20480 source-fnv32=286641200\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000000}/a05eedee734efc14.exe\nRunning the Windows executable in a protected process.\n\nTASK-fe180981a3e697"
+    }
+  ]
+}

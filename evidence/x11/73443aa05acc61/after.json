@@ -1,0 +1,97 @@
+{
+  "stats": [
+    3596,
+    5147,
+    117540,
+    5
+  ],
+  "meta": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "live": [],
+  "slots": {},
+  "resident": {
+    "sync_resident142": 0,
+    "file_resident143": 0,
+    "registry_resident143": 0,
+    "ui_resident144": 0,
+    "clipboard_resident144": 0,
+    "mapping_resident146": 0,
+    "pipe_resident147": 0,
+    "exe_resident148": 0
+  },
+  "history_address": 1245184,
+  "history_pages": 17,
+  "groups": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    0,
+    0
+  ],
+  "leaders": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "selected": 0,
+  "jobs": [
+    {
+      "pid": 8,
+      "state": 3,
+      "command": 3,
+      "status": 1223,
+      "peak": 1551,
+      "quanta": 63,
+      "output": "Mapped PE image: a73443aa05acc610.exe bytes=20480 source-fnv32=2052379070\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000001}/a73443aa05acc610.exe\nRunning the Windows executable in a protected process.\n\nTASK-93fd3e4a404a7f"
+    },
+    {
+      "pid": 9,
+      "state": 2,
+      "command": 3,
+      "status": 0,
+      "peak": 311,
+      "quanta": 54,
+      "output": "Mapped PE image: a73443aa05acc611.exe bytes=20480 source-fnv32=1004572790\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000001}/a73443aa05acc611.exe\nRunning the Windows executable in a protected process.\n\nTASK-e239c3cb7d4bce"
+    },
+    {
+      "pid": 10,
+      "state": 2,
+      "command": 3,
+      "status": 0,
+      "peak": 311,
+      "quanta": 40,
+      "output": "Mapped PE image: a73443aa05acc612.exe bytes=20480 source-fnv32=1073794840\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000001}/a73443aa05acc612.exe\nRunning the Windows executable in a protected process.\n\nTASK-8b25f6ead40662"
+    },
+    {
+      "pid": 11,
+      "state": 2,
+      "command": 3,
+      "status": 0,
+      "peak": 311,
+      "quanta": 24,
+      "output": "Mapped PE image: a73443aa05acc613.exe bytes=20480 source-fnv32=481969881\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000001}/a73443aa05acc613.exe\nRunning the Windows executable in a protected process.\n\nTASK-4cf830d4360a8f"
+    },
+    {
+      "pid": 12,
+      "state": 2,
+      "command": 3,
+      "status": 0,
+      "peak": 311,
+      "quanta": 12,
+      "output": "Mapped PE image: a73443aa05acc614.exe bytes=20480 source-fnv32=2407551802\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000001}/a73443aa05acc614.exe\nRunning the Windows executable in a protected process.\n\nTASK-2f590da3820999"
+    }
+  ]
+}

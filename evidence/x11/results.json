@@ -1,0 +1,220 @@
+{
+  "commit": "cca45e6ba0a00b79a19fe884b345b5324eb950fb",
+  "pin": {
+    "build": "039d2e34614dfe6480883f7d544d37ed",
+    "iso": "4d5aca8f5ba0b1523e5128934c5903ed72bb8278a91a6971717469fa112f5158"
+  },
+  "desktop": {
+    "013ccc7e16fd6a": {
+      "peer": false,
+      "bad": [
+        [
+          3,
+          148
+        ]
+      ],
+      "pids": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "pages": [
+        3592,
+        5147,
+        3596
+      ],
+      "peak": 5147,
+      "cpu": 2.1607072303445576,
+      "halted": 20,
+      "samples": 20
+    },
+    "04b87578cbf6b2": {
+      "peer": true,
+      "bad": [],
+      "pids": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "pages": [
+        3914,
+        5465,
+        3914
+      ],
+      "peak": 5465,
+      "cpu": 35.293243511006,
+      "halted": 20,
+      "samples": 20
+    },
+    "05eedee734efc1": {
+      "peer": true,
+      "bad": [],
+      "pids": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "pages": [
+        3914,
+        5465,
+        3914
+      ],
+      "peak": 5465,
+      "cpu": 0.9287695660791051,
+      "halted": 20,
+      "samples": 20
+    },
+    "5ba977b57b255c": {
+      "peer": false,
+      "bad": [],
+      "pids": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "pages": [
+        3592,
+        5147,
+        3596
+      ],
+      "peak": 5147,
+      "cpu": 1.2344459806443058,
+      "halted": 20,
+      "samples": 20
+    },
+    "73443aa05acc61": {
+      "peer": false,
+      "bad": [],
+      "pids": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "pages": [
+        3592,
+        5147,
+        3596
+      ],
+      "peak": 5147,
+      "cpu": 1.2344459806434187,
+      "halted": 20,
+      "samples": 20
+    }
+  },
+  "children": {
+    "02c11ac5e7c0ce": {
+      "parent": 8,
+      "children": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "worker_count": 4,
+      "terminated": 11,
+      "reuse": 13,
+      "outputs": 4,
+      "quarantine": false,
+      "mutated_inputs_rejected": 4,
+      "judge": "d9b3cbd13cca46575a880e76c2f49bbb7e41b0ae1730e5e4ae2f15856580afc0"
+    },
+    "07aeef4b99a481": {
+      "parent": 8,
+      "children": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "worker_count": 4,
+      "terminated": 11,
+      "reuse": 13,
+      "outputs": 4,
+      "quarantine": false,
+      "mutated_inputs_rejected": 4,
+      "judge": "d9b3cbd13cca46575a880e76c2f49bbb7e41b0ae1730e5e4ae2f15856580afc0"
+    },
+    "237faea27c891c": {
+      "parent": 8,
+      "children": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "worker_count": 6,
+      "terminated": 11,
+      "reuse": 15,
+      "outputs": 6,
+      "quarantine": false,
+      "mutated_inputs_rejected": 6,
+      "judge": "d9b3cbd13cca46575a880e76c2f49bbb7e41b0ae1730e5e4ae2f15856580afc0"
+    },
+    "7a14093cc66a10": {
+      "parent": 8,
+      "children": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "worker_count": 5,
+      "terminated": 11,
+      "reuse": 14,
+      "outputs": 5,
+      "quarantine": false,
+      "mutated_inputs_rejected": 5,
+      "judge": "d9b3cbd13cca46575a880e76c2f49bbb7e41b0ae1730e5e4ae2f15856580afc0"
+    },
+    "d9d13889e4ddef": {
+      "parent": 8,
+      "children": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "worker_count": 6,
+      "terminated": 11,
+      "reuse": 15,
+      "outputs": 6,
+      "quarantine": false,
+      "mutated_inputs_rejected": 6,
+      "judge": "d9b3cbd13cca46575a880e76c2f49bbb7e41b0ae1730e5e4ae2f15856580afc0"
+    }
+  },
+  "vcca": true,
+  "concca": true,
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "4d5aca8f5ba0b1523e5128934c5903ed72bb8278a91a6971717469fa112f5158",
+      "size": 74733568
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "8d5a18880b1208e4913c2e37ab15018f8fbf1548557e30f3e675e8f197dbe573",
+      "size": 84934656
+    }
+  },
+  "build_id": "039d2e34614dfe6480883f7d544d37ed",
+  "sources_checked": 971
+}

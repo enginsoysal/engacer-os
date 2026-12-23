@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "steps": {
+    "0": {
+      "exe": "stop",
+      "slots": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "output": "Mapped PE image: stop.exe bytes=12288 source-fnv32=3856471491\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000000}/stop.exe\nRunning the Windows executable in a protected process.\n\n",
+      "trace": [
+        "W8_SERVICE_STATUS pid=0x0000000000000008 state=0x0000000000000001 error=0x0000000000000000",
+        "M8_JOB_DONE code=0x0000000000000000",
+        "M142_CHILD_EXIT pid=0x0000000000000008 code=0x0000000000000000"
+      ]
+    },
+    "1": {
+      "exe": "restart",
+      "slots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "output": "Mapped PE image: restart.exe bytes=12288 source-fnv32=621081712\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000000}/restart.exe\nRunning the Windows executable in a protected process.\n\nMapped PE image: worker.exe bytes=20480 source-fnv32=4173857088\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000000}/worker.exe\nRunning the Windows executable in a protected process.\n\n",
+      "trace": [
+        "W8_SERVICE_STATUS pid=0x0000000000000010 state=0x0000000000000004 error=0x0000000000000000",
+        "M8_JOB_DONE code=0x0000000000000000"
+      ]
+    },
+    "2": {
+      "exe": "stop",
+      "slots": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "output": "Mapped PE image: stop.exe bytes=12288 source-fnv32=3856471491\nPE source path: /Applications/Windows/{10100110-0020-4030-8040-000000000000}/stop.exe\nRunning the Windows executable in a protected process.\n\n",
+      "trace": [
+        "W8_SERVICE_STATUS pid=0x0000000000000010 state=0x0000000000000001 error=0x0000000000000000",
+        "M8_JOB_DONE code=0x0000000000000000",
+        "M142_CHILD_EXIT pid=0x0000000000000010 code=0x0000000000000000"
+      ]
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "jobs": [
+    {
+      "pid": 8,
+      "pages": 306,
+      "status": 1223
+    },
+    {
+      "pid": 9,
+      "pages": 310,
+      "status": 0
+    },
+    {
+      "pid": 10,
+      "pages": 310,
+      "status": 0
+    },
+    {
+      "pid": 11,
+      "pages": 310,
+      "status": 0
+    },
+    {
+      "pid": 12,
+      "pages": 310,
+      "status": 0
+    }
+  ],
+  "service": null,
+  "managed": [
+    3592,
+    5147,
+    3596
+  ],
+  "peak": 5147,
+  "windows_peak": 1551,
+  "retained": 4,
+  "idle": {
+    "seconds": 5.062999999998283,
+    "host_qemu_one_core_percent": 1.2344459806443058,
+    "cpus": 2,
+    "halted": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  }
+}
