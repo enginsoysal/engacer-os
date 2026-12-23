@@ -260,6 +260,9 @@ unsigned w8_runnable(void);
 void w8_pump(void);
 void w8_cancel(void);
 const w8_info *w8_current(void);
+unsigned w8_parallel_apps(void);
+void w8_next_task(void);
+void w8_cancel_task(void);
 trap_frame *w8_trap(trap_frame*);
 unsigned w8_install_runtime(void*);
 #endif

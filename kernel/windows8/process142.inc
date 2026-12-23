@@ -600,9 +600,12 @@ static unsigned migrate_registry1410(const char*,const char*);
 #ifdef ENGINE_M14
 #include "patch-source1412.inc"
 #endif
-static unsigned w8_start_root142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned component){
+static unsigned apps_only142;
+unsigned w8_parallel_apps(void){return apps_only142;}
+static unsigned launch142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned component,unsigned app){
+ unsigned concurrent=w8_pending();
+ if(concurrent&&(!app||!apps_only142||command!=W8_RUN))return V6_BUSY;
 #ifdef ENGINE_M14
- if(w8_pending())return V6_BUSY;
  if((!component&&!win_product_root147(root))||!user||!prefix8(user,"/Users"))return V6_INVALID;
  if(command==W8_RUN){
   char pending[256];
@@ -658,12 +661,35 @@ static unsigned w8_start_root142(unsigned command,const char*source,const char*r
 #else
  (void)component;
 #endif
- if(w8_pending())return V6_INVALID;active_space142=0;group142[0]=selected142=0;leader142[0]=1;root_terminal142=root_waiting142=0;root_end_message142[0]=0;space_cursor142=0;memset(root_info142,0,sizeof(*root_info142));int object=new_process_object142();if(object<0)return V6_INVALID;
+ if(concurrent){
+  unsigned g=0,slot=0;
+  while(g<JOBS142&&group_live142(g))++g;
+  if(g==JOBS142){usage_failure("foreground_jobs_full");return V6_BUSY;}
+  if(g)for(slot=1;slot<SPACES142&&spaces142[slot];++slot){}
+  if(slot==SPACES142||spaces142[slot]){usage_failure("process_slots_full");return V6_BUSY;}
+  int object=new_process_object142();
+  if(object<0)return V6_BUSY;
+  group142[slot]=g;leader142[slot]=1;terminal142[g]=0;
+  if(!g){root_terminal142=root_waiting142=0;root_end_message142[0]=0;}
+  unsigned status=start_space142(command,source,root,user,arguments,slot,(unsigned)object,0,0,0);
+  active_space142=0;
+  if(status){
+   drop_process_object142((unsigned)object);
+   leader142[slot]=0;job142(g)->state=3;job142(g)->status=status;
+  }else selected142=g;
+  return status;
+ }
+ apps_only142=app;
+ for(unsigned i=1;i<JOBS142;++i)job142(i)->job_id147=0;
+ active_space142=0;group142[0]=selected142=0;leader142[0]=1;root_terminal142=root_waiting142=0;root_end_message142[0]=0;space_cursor142=0;memset(root_info142,0,sizeof(*root_info142));int object=new_process_object142();if(object<0)return V6_INVALID;
  unsigned status=start_space142(command,source,root,user,arguments,0,(unsigned)object,0,0,0);active_space142=0;if(status)drop_process_object142((unsigned)object);
 #ifdef ENGINE_M14
  if(!status&&command==W8_REMOVE&&equal8(root,EXE148_ROOT)){status=exe_admit148(command,0);if(status)w8_cancel();}
 #endif
  return status;
+}
+static unsigned w8_start_root142(unsigned command,const char *source,const char *root,const char *user,const char *arguments,unsigned component){
+ return launch142(command,source,root,user,arguments,component,0);
 }
 unsigned w8_start(unsigned command,const char *source,const char *root,const char *user,const char *arguments){
  return w8_start_root142(command,source,root,user,arguments,0);
@@ -680,17 +706,25 @@ unsigned w8_start_app_args147(const char *source,const char *root,const char *us
  setup_receipt1412 receipt;
  if(published&&(!published_setup_path1412(source,root,user,key,&receipt)||
     length8(source)<=length8(root)+sizeof("/.Engacer/Setup/")-1+32+sizeof("/Drive/")-1))return V6_INVALID;
- unsigned status=w8_start(W8_RUN,source,root,user,arguments);
+ unsigned status=launch142(W8_RUN,source,root,user,arguments,0,1);
  if(status)return status;
+ unsigned slot=0;
+ while(slot<SPACES142&&(!leader142[slot]||group142[slot]!=selected142))++slot;
+ if(slot==SPACES142)return V6_INVALID;
+ active_space142=slot;
  if(published){
-  copy8(spaces142[0]->setup_id1412,key,sizeof(key));
-  spaces142[0]->setup_published1412=1;
+  copy8(spaces142[slot]->setup_id1412,key,sizeof(key));
+  spaces142[slot]->setup_published1412=1;
  }
  copy8(input8.windows_root,alias,sizeof(input8.windows_root));
  if(user8(W8_MAILBOX+offsetof(w8_mailbox,windows_root),
           input8.windows_root,sizeof(input8.windows_root),1)){
-  w8_cancel();return V6_INVALID;
+  active_space142=0;w8_cancel_task();return V6_INVALID;
  }
+ serial_text("W8_TASK pid=");serial_hex(input8.process_id);
+ serial_text(" owner=");serial_text(spaces142[slot]->app_id1410);
+ serial_text(" generation=");serial_hex(spaces142[slot]->app_generation1410);serial_text("\n");
+ active_space142=0;
  return 0;
 }
 #endif
@@ -1028,7 +1062,7 @@ void w8_next_task(void){
 void w8_cancel_task(void){
  unsigned g=selected142;
  if(!group_live142(g))return;
- if(job142(g)->command!=W8_RUN){w8_cancel();return;}
+ if(!apps_only142||job142(g)->command!=W8_RUN){w8_cancel();return;}
  for(unsigned i=0;i<SPACES142;++i)if(foreground_space1411(i)&&group142[i]==g){
   active_space142=i;cancel8=1;info8.state=3;info8.status=1223;end_space142(i,1223);
  }
