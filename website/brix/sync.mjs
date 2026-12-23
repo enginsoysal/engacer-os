@@ -82,9 +82,11 @@ async function publish(){
      try{
        response=await fetch(apiBase+route,{method,redirect:'error',signal:AbortSignal.timeout(30000),headers:{Authorization:`Bearer ${key}`,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
      }catch(error){
-       const delay=['AbortError','TimeoutError'].includes(error.name)?retryDelay(method,'timeout',attempt):null;
+       const transient=['AbortError','TimeoutError'].includes(error.name)||
+         (error instanceof TypeError&&error.message==='fetch failed');
+       const delay=transient?retryDelay(method,'timeout',attempt):null;
        if(delay===null)throw error;
-       console.warn(`BrixCanvas ${method} ${route.split('?')[0]} timed out; bounded retry ${attempt+1}/3 after ${delay} ms.`);
+       console.warn(`BrixCanvas ${method} ${route.split('?')[0]} transport failure, retry ${attempt+1}/3 after ${delay} ms.`);
        await new Promise(resolve=>setTimeout(resolve,delay));continue;
      }
      if(response.ok)return response.json();
