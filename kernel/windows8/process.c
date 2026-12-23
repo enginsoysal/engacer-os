@@ -2387,6 +2387,11 @@ static int64_t dispatch8(trap_frame*f){
    case 5:return !(grant->access&2)?-5:-(int64_t)file_resize143(object,(*file_position143(grant)));
    case 6:return !(grant->access&2)?-5:-(int64_t)file_flush143(object);
    case 7:return -(int64_t)close8((unsigned)slot,1);
+   case W8_FILE_GET_TIMES:
+    if(d||e)return -87;
+    /* FILE_READ_ATTRIBUTES is part of the generic read grant. */
+    if(!(grant->access&8u))return -5;
+    return user8(c,object->metadata.times,sizeof(object->metadata.times),1)?-998:0;
    case 8:case 9:{w8_file_info info;memset(&info,0,sizeof(info));
     if(b==9){if(!(grant->access&18)||!path8(grant->path,1))return -5;if(user8(c,&info,sizeof(info),0))return -998;return -(int64_t)file_set_metadata143(object,&info);}
     info.size=object->size;info.kind=1;info.attributes=object->metadata.attributes;memcpy(info.time,object->metadata.times,sizeof(info.time));const v6_entry*entry=find8(object->path);info.identity=entry?(uint64_t)(entry-m6_volume()->entries)+1:0;return user8(c,&info,sizeof(info),1)?-998:0;}
