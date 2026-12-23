@@ -130,7 +130,16 @@ static uint64_t old_gs8;static w8_info info8;static w8_info*const root_info142=&
  * remains the exclusive maintenance / primary launcher. */
 #define JOBS142 5u
 static unsigned group142[SPACES142],leader142[SPACES142],selected142;
-static w8_info extra_jobs142[JOBS142-1];
+/* The desktop retains bounded output history after the last worker exits.
+ * Allocate once outside the boot image, never per launch or per service. */
+static w8_info *extra_jobs142;
+#ifdef ENGINE_M14
+static unsigned ensure_history142(void){
+ if(!extra_jobs142)extra_jobs142=(void*)(uintptr_t)pages_alloc_run(
+    ((JOBS142-1)*sizeof(w8_info)+4095)/4096);
+ return extra_jobs142!=0;
+}
+#endif
 static unsigned terminal142[JOBS142];
 static w8_info *job142(unsigned g){return g?&extra_jobs142[g-1]:root_info142;}
 static w8_info *current_info142(void){

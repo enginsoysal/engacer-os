@@ -106,6 +106,7 @@ static void service_boot162(const char *root,const char *user,void *boot_tx162){
 void w8_session_services162(const char *user){
  v6_volume *volume=m6_volume();
  if(!volume||w8_pending())return;
+ if(!ensure_history142())usage_failure("task_history_memory");
  unsigned pages=WIN_TX_LIMIT147/4096;
  uint64_t scratch=pages_alloc_run(pages);
  if(!scratch){serial_text("W8_AUTO_SERVICE out of memory\n");return;}

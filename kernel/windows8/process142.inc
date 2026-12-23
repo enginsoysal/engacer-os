@@ -662,6 +662,9 @@ static unsigned launch142(unsigned command,const char*source,const char*root,con
  (void)component;
 #endif
  if(concurrent){
+#ifdef ENGINE_M14
+  if(!ensure_history142()){usage_failure("task_history_memory");return V6_BUSY;}
+#endif
   unsigned g=0,slot=0;
   while(g<JOBS142&&group_live142(g))++g;
   if(g==JOBS142){usage_failure("foreground_jobs_full");return V6_BUSY;}
@@ -680,7 +683,7 @@ static unsigned launch142(unsigned command,const char*source,const char*root,con
   return status;
  }
  apps_only142=app;
- for(unsigned i=1;i<JOBS142;++i)job142(i)->job_id147=0;
+ if(extra_jobs142)memset(extra_jobs142,0,(JOBS142-1)*sizeof(w8_info));
  active_space142=0;group142[0]=selected142=0;leader142[0]=1;root_terminal142=root_waiting142=0;root_end_message142[0]=0;space_cursor142=0;memset(root_info142,0,sizeof(*root_info142));int object=new_process_object142();if(object<0)return V6_INVALID;
  unsigned status=start_space142(command,source,root,user,arguments,0,(unsigned)object,0,0,0);active_space142=0;if(status)drop_process_object142((unsigned)object);
 #ifdef ENGINE_M14
@@ -1054,6 +1057,7 @@ unsigned w8_start_patch_apply1412(const char *source,const w8_install_target1412
 }
 #endif
 void w8_next_task(void){
+ if(!extra_jobs142)return;
  for(unsigned i=1;i<=JOBS142;++i){
   unsigned g=(selected142+i)%JOBS142;
   if(job142(g)->job_id147){selected142=g;return;}
