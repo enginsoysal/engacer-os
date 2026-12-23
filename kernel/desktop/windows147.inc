@@ -434,8 +434,8 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  if(installed&&!legacy&&app->msi147.ready&&info->state!=1)
   button(token,x,y+194,220,"Check a Windows file",INSPECT141,0);
  if(installed&&legacy&&info->state!=1){
-  button(token,x,y+194,195,"Create test archive",ZIP8,0);button(token,x+209,y+194,195,"Extract test archive",EXTRACT8,0);
-  button(token,x+418,y+194,210,"Open file manager",GUI144,0);button(token,x+642,y+194,190,"Choose installer...",CHOOSE_MSI147,0);
+  button(token,x,y+194,195,"7-Zip: test ZIP",ZIP8,0);button(token,x+209,y+194,195,"7-Zip: extract test",EXTRACT8,0);
+  button(token,x+418,y+194,210,"7-Zip: file manager",GUI144,0);button(token,x+642,y+194,190,"Choose installer...",CHOOSE_MSI147,0);
   if(app->msi147.ready)button(token,x+174,y+246,220,"Open app executable",RUN_PRODUCT1410,0);
   else ui73_fit(x+174,y+255,width-174,"The test uses a separate sample document in your Documents folder.",1,ink());
  }
@@ -497,6 +497,32 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
 }
 static void sample_name8(char*out,const char*base,unsigned number,const char*extension){
  copy(out,base,256);if(number){char suffix[24];decimal(suffix,number+1);append(out,"-",256);append(out,suffix,256);}append(out,extension,256);
+}
+static unsigned run_archive_shortcut147(desktop_window*w,application*app,unsigned command){
+ win_tx_header147 header;
+ if(!app->msi147.ready||!(app->msi147.profile&W8_PROFILE_LEGACY147)||
+    !equal(selected_root147(app),PRODUCT_ROOT8)||!product_header147(PRODUCT_ROOT8,&header,1))
+  return V6_INVALID;
+ const char *source="",*arguments="";char sample_arguments[512],user[256];
+ root_path(user,"");unsigned n=length(user);if(n&&user[n-1]=='/')user[n-1]=0;
+ if(command==GUI144){source=PRODUCT_ROOT8 "/7zFM.exe";arguments="";}
+ if(command==INFO8||command==ZIP8||command==EXTRACT8){source=PRODUCT_ROOT8 "/7z.exe";arguments=command==INFO8?"i":command==ZIP8?"a -tzip -mx=1 -mmt=off -y EngineOS-Windows.zip EngineOS-Windows.txt":"x -mmt=off -y -oEngineOS-Windows-Extracted EngineOS-Windows.zip";}
+ if(command==ZIP8||command==EXTRACT8){
+  char path[256],name[256],archive[256];unsigned chosen=100,latest=100;
+  for(unsigned i=0;i<100;++i){sample_name8(name,"EngineOS-Windows",i,".zip");root_path(path,"Documents/");append(path,name,256);if(entry(path))latest=i;}chosen=latest==100?0:latest+1;
+  if(command==ZIP8){
+   if(chosen==100){notice(app,"The sample archive limit was reached. Move or remove old sample archives in Documents, then try again.");invalidate(w->bounds);return V6_INVALID;}
+   sample_name8(archive,"EngineOS-Windows",chosen,".zip");copy(sample_arguments,"a -tzip -mx=1 -mmt=off -y ",512);append(sample_arguments,archive,512);append(sample_arguments," EngineOS-Windows.txt",512);
+  }else{
+   if(latest==100){notice(app,"Create a test archive first, then choose Extract test archive.");invalidate(w->bounds);return V6_INVALID;}
+   sample_name8(archive,"EngineOS-Windows",latest,".zip");chosen=100;
+   for(unsigned i=0;i<100;++i){sample_name8(name,"EngineOS-Windows-Extracted",i,"");root_path(path,"Documents/");append(path,name,256);if(!entry(path)){chosen=i;break;}}
+   if(chosen==100){notice(app,"The sample folder limit was reached. Move or remove old extraction folders in Documents, then try again.");invalidate(w->bounds);return V6_INVALID;}
+   sample_name8(name,"EngineOS-Windows-Extracted",chosen,"");copy(sample_arguments,"x -mmt=off -y -o",512);append(sample_arguments,name,512);append(sample_arguments," ",512);append(sample_arguments,archive,512);
+  }arguments=sample_arguments;
+ }
+  if(command==ZIP8){char path[256];root_path(path,"Documents/EngineOS-Windows.txt");if(!entry(path)){static const char sample[]="Created in " ENGINE_PRODUCT_NAME " and archived by the original Windows 7-Zip application.\n";if(v6_put(m6_volume(),path,sizeof(sample)-1,memory_source,(void*)sample)){notice(app,"The sample document could not be created.");invalidate(w->bounds);return V6_INVALID;}}}
+ return w8_start_app_args147(source,PRODUCT_ROOT8,user,header.alias,arguments);
 }
 static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,unsigned command){
  (void)token;if(w->app!=WINDOWS8||command<PREVIEW8||(command>DETAILS_MSI147&&command!=GUI144&&command!=12300&&command!=RUN_PRODUCT1410&&command!=REPAIR_PRODUCT1410&&command!=UPDATE_PRODUCT1410&&command!=ADD_DEPENDENCY1412&&command!=VIEW_DEPENDENCIES1412&&command!=ADVANCED_INSTALL1412&&command!=CONTEXT_DEPENDENCY1412&&command!=RESOLVE_DEPENDENCY1412&&command!=DOWNLOAD_DEPENDENCY1412&&command!=EXE_FINISH_REMOVE1412&&command!=APPLY_MSP1412&&command!=REVIEW_BOOTSTRAP1412&&(command<PRODUCT_ROW147||command>PRODUCT_MORE147)&&(command<UPDATE_SETUP_ROW1412||command>=UPDATE_SETUP_ROW1412+8)))return 0;
@@ -692,28 +718,12 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   else if(app->msi147.ready&&product_state147(app,0))picker_begin12(token,P12_WINDOWS_RUN1410);
   return 1;
  }
- unsigned job=0;const char*source=app->path,*arguments="";char sample_arguments[512];
+ unsigned job=0;const char*source=app->path,*arguments="";
  if(command==CONFIRM8){job=app->number==1?W8_INSTALL:app->number==2?W8_REMOVE:app->number==3?W8_REPAIR1410:app->number==4?W8_UPDATE1410:0;app->number=0;}
  if(command==PREVIEW8)job=W8_PREVIEW;
- if(command==GUI144){job=W8_RUN;source=PRODUCT_ROOT8 "/7zFM.exe";arguments="";}
- if(command==INFO8||command==ZIP8||command==EXTRACT8){job=W8_RUN;source=PRODUCT_ROOT8 "/7z.exe";arguments=command==INFO8?"i":command==ZIP8?"a -tzip -mx=1 -mmt=off -y EngineOS-Windows.zip EngineOS-Windows.txt":"x -mmt=off -y -oEngineOS-Windows-Extracted EngineOS-Windows.zip";}
- if(command==ZIP8||command==EXTRACT8){
-  char path[256],name[256],archive[256];unsigned chosen=100,latest=100;
-  for(unsigned i=0;i<100;++i){sample_name8(name,"EngineOS-Windows",i,".zip");root_path(path,"Documents/");append(path,name,256);if(entry(path))latest=i;}chosen=latest==100?0:latest+1;
-  if(command==ZIP8){
-   if(chosen==100){notice(app,"The sample archive limit was reached. Move or remove old sample archives in Documents, then try again.");invalidate(w->bounds);return 1;}
-   sample_name8(archive,"EngineOS-Windows",chosen,".zip");copy(sample_arguments,"a -tzip -mx=1 -mmt=off -y ",512);append(sample_arguments,archive,512);append(sample_arguments," EngineOS-Windows.txt",512);
-  }else{
-   if(latest==100){notice(app,"Create a test archive first, then choose Extract test archive.");invalidate(w->bounds);return 1;}
-   sample_name8(archive,"EngineOS-Windows",latest,".zip");chosen=100;
-   for(unsigned i=0;i<100;++i){sample_name8(name,"EngineOS-Windows-Extracted",i,"");root_path(path,"Documents/");append(path,name,256);if(!entry(path)){chosen=i;break;}}
-   if(chosen==100){notice(app,"The sample folder limit was reached. Move or remove old extraction folders in Documents, then try again.");invalidate(w->bounds);return 1;}
-   sample_name8(name,"EngineOS-Windows-Extracted",chosen,"");copy(sample_arguments,"x -mmt=off -y -o",512);append(sample_arguments,name,512);append(sample_arguments," ",512);append(sample_arguments,archive,512);
-  }arguments=sample_arguments;
- }
+ if(command==GUI144||command==INFO8||command==ZIP8||command==EXTRACT8)job=W8_RUN;
  if(job){
   char user[256];root_path(user,"");unsigned n=length(user);if(n&&user[n-1]=='/')user[n-1]=0;
-  if(command==ZIP8){char path[256];root_path(path,"Documents/EngineOS-Windows.txt");if(!entry(path)){static const char sample[]="Created in " ENGINE_PRODUCT_NAME " and archived by the original Windows 7-Zip application.\n";if(v6_put(m6_volume(),path,sizeof(sample)-1,memory_source,(void*)sample)){notice(app,"The sample document could not be created.");invalidate(w->bounds);return 1;}}}
   unsigned result;
   if(job==W8_PREVIEW){win_review147*r=&app->msi147;const v6_entry*e=entry(source);r->ready=r->waiting=0;
    if(!e||e->kind!=1){notice(app,"Choose an available installer file first.");invalidate(w->bounds);return 1;}
@@ -761,7 +771,11 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
    const uint8_t *reviewed=app->msi147.selected==1&&app->msi147.ready&&
        (app->msi147.profile&(W8_PROFILE_GENERIC147|W8_PROFILE_LEGACY147))?app->msi147.digest:0;
    result=w8_start_maintenance1412(job,source,selected_root147(app),user,reviewed,&app->maintenance_target1412);
-  }else result=w8_start(job,source,PRODUCT_ROOT8,user,arguments);
+  }else if(job==W8_RUN){
+   notice(app,"");result=run_archive_shortcut147(w,app,command);
+   if(result&&app->notice[0])return 1;
+  }
+  else result=V6_INVALID;
   if(app->calc_error==5){app->calc_error=0;app->maintenance_target1412.command=0;}
   unsigned maintenance=job==W8_REMOVE||job==W8_REPAIR1410||job==W8_UPDATE1410;
   notice(app,(maintenance||command==CONFIRM8)&&result==V6_NOTFOUND?"The installation changed. Select it again before continuing.":

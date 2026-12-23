@@ -656,6 +656,9 @@ unsigned w8_start(unsigned command,const char *source,const char *root,const cha
 }
 #ifdef ENGINE_M14
 unsigned w8_start_app1410(const char *source,const char *root,const char *user,const char *alias){
+ return w8_start_app_args147(source,root,user,alias,"");
+}
+unsigned w8_start_app_args147(const char *source,const char *root,const char *user,const char *alias,const char *arguments){
  if(!win_product_root147(root)||!source||!prefix8(source,root)||
     equal8(source,root)||bundle_installer_path1412(source)||!win_tx_alias147(alias))return V6_INVALID;
  char key[33];
@@ -663,7 +666,7 @@ unsigned w8_start_app1410(const char *source,const char *root,const char *user,c
  setup_receipt1412 receipt;
  if(published&&(!published_setup_path1412(source,root,user,key,&receipt)||
     length8(source)<=length8(root)+sizeof("/.Engacer/Setup/")-1+32+sizeof("/Drive/")-1))return V6_INVALID;
- unsigned status=w8_start(W8_RUN,source,root,user,"");
+ unsigned status=w8_start(W8_RUN,source,root,user,arguments);
  if(status)return status;
  if(published){
   copy8(spaces142[0]->setup_id1412,key,sizeof(key));
