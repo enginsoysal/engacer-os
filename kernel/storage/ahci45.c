@@ -60,10 +60,19 @@ static unsigned command(uint8_t opcode,uint64_t lba,unsigned bytes){
     if(!status&&(irq_error||(p[4]&(1u<<30))||!port_healthy(p)||(bytes&&h[1]!=bytes)))status=B_IO;
     uint64_t elapsed=m3_clock_ticks()-start,interrupts=info.irqs-initial_irqs;
     unsigned pending=p[14];
-    if(status){++info.errors;c->dead=1;}
+    if(status){
+        ++info.errors;c->dead=1;
+        if(pending){
+            /* Port stop can itself wait for the in-flight transfer. Retire
+             * the controller without stopping that engine. Its DMA pages
+             * remain dedicated for the rest of the session. */
+            p[5]=0;
+            active=UINT32_MAX;
+        }
+    }
     if(c->irq)out8(0x21,mask);
     if(flags&512)__asm__ volatile("sti":::"memory");
-    if(status)(void)stop_active();
+    if(status&&!pending)(void)stop_active();
     if(status||elapsed>=50){
         serial_text("AHCI_COMPLETION opcode=");serial_hex(opcode);
         serial_text(" lba=");serial_hex(lba);serial_text(" bytes=");serial_hex(bytes);
