@@ -38,15 +38,15 @@
         ],
         [
           "docs/handbook/install-2612.md",
-          "Install the daily release in QEMU"
+          "Install X11 in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
         ],
         [
-          "docs/milestones/2612-14-4.md",
-          "Check the daily release scope and acceptance evidence"
+          "docs/roadmap/x11.md",
+          "Check X11 results and limitations"
         ]
       ]
     },

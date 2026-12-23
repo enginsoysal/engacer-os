@@ -73,13 +73,15 @@ export function build(output){
  const downloads=[];const add=(type,props)=>downloads.push({id:`engine-downloads-${downloads.length+1}`,type,props});
  const generationSource=`<p>Generated from <a href="${GH}/tree/${ref}">canonical source commit ${ref.slice(0,7)}</a> and official GitHub release metadata.</p>`;
  add('richtext',{html:generationSource,size:14});
- const dailyTag=/^\d{4}\.\d{2}(?:\.\d+)?$/.test(latest.tag_name)&&!latest.draft&&!latest.prerelease?latest.tag_name:null;
- const dailyIso=dailyTag&&latest.assets.find(asset=>asset.name===`EngacerOS-M14R${dailyTag.replaceAll('.','')}.iso`&&asset.digest?.startsWith('sha256:'));
- const dailyUsb=dailyTag&&latest.assets.find(asset=>asset.name===`EngacerOS-M14R${dailyTag.replaceAll(".","")}-usb.img`&&asset.digest?.startsWith("sha256:"));
- const dailyGuide=dailyTag&&`docs/milestones/${dailyTag.replaceAll('.','-')}.md`;
+ const x11=latest.tag_name==='x11-tasks-preview'&&!latest.draft&&!latest.prerelease;
+ const dailyTag=x11?latest.tag_name:/^\d{4}\.\d{2}(?:\.\d+)?$/.test(latest.tag_name)&&!latest.draft&&!latest.prerelease?latest.tag_name:null;
+ const dailyIso=dailyTag&&latest.assets.find(asset=>asset.name===(x11?"EngacerOS-M14LOCAL.iso":`EngacerOS-M14R${dailyTag.replaceAll('.','')}.iso`)&&asset.digest?.startsWith('sha256:'));
+ const dailyUsb=dailyTag&&latest.assets.find(asset=>asset.name===(x11?"EngacerOS-M14LOCAL-usb.img":`EngacerOS-M14R${dailyTag.replaceAll(".","")}-usb.img`)&&asset.digest?.startsWith("sha256:"));
+ const dailyGuide=x11?"docs/roadmap/x11.md":dailyTag&&`docs/milestones/${dailyTag.replaceAll('.','-')}.md`;
  const daily=dailyIso&&pathsSet.has(dailyGuide);
+ if(x11&&(!daily||dailyIso.digest!=='sha256:4d5aca8f5ba0b1523e5128934c5903ed72bb8278a91a6971717469fa112f5158'))throw Error('Missing X11 guide or different ISO');
  if(daily){
-   add('richtext',{html:`<p><strong>Current release: Engacer OS ${escape(dailyTag)}</strong> · <a href="${escape(dailyIso.browser_download_url)}">Download the official ISO</a>${dailyUsb?` · <a href="${escape(dailyUsb.browser_download_url)}">Download the raw USB image</a>`:""}</p><p><a href="${SITE}/blog/${slugFor(dailyGuide)}">Read the matching test scope and reproduction instructions</a>. Use a disposable test VM and verify the SHA-256 below.</p>`,size:17});
+   add('richtext',{html:`<p><strong>Current release: Engacer OS ${escape(x11?"X11":dailyTag)}</strong> · <a href="${escape(dailyIso.browser_download_url)}">Download the official ISO</a>${dailyUsb?` · <a href="${escape(dailyUsb.browser_download_url)}">Download the raw USB image</a>`:""}</p><p><a href="${SITE}/blog/${slugFor(dailyGuide)}">Read the matching test scope and reproduction instructions</a>. Use a disposable test VM and verify the SHA-256 below.</p>`,size:17});
  }
  const stage=stageRelease14(releases)||stageRelease13(releases)||stageRelease12(releases)||stageRelease11(releases);
  if(!daily&&stage?.id.startsWith('M13')){
@@ -92,7 +94,7 @@ export function build(output){
    const progress12=JSON.parse(git('show',`${ref}:docs/milestones/m12-progress.json`));
    for(const issue of progress12.known_issues||[])if(issue.status==='open')add('richtext',{html:`<p><strong>Retained observation (${escape(issue.observed_in)}):</strong> ${escape(issue.observation)} Read the matching release scope before testing.</p>`,size:16});
  }
- const currentLabel=daily?dailyTag:stage?stage.label:current==='M92'?'M9.2':current==='M91'?'M9.1':current==='M75'?'M7.5':current==='M74'?'M7.4':current==='M73'?'M7.3':current==='M72'?'M7.2':current==='M71'?'M7.1':current;
+ const currentLabel=x11?"X11":daily?dailyTag:stage?stage.label:current==='M92'?'M9.2':current==='M91'?'M9.1':current==='M75'?'M7.5':current==='M74'?'M7.4':current==='M73'?'M7.3':current==='M72'?'M7.2':current==='M71'?'M7.1':current;
  const tag=daily?dailyTag:stage?stage.tag:current==='M10'?'m10-v0.10.0':current==='M92'?'m92-v0.9.2':current==='M91'?'m91-v0.9.1':current==='M9'?'m9-v0.9.0':current==='M8'?'m8-v0.8.0':current==='M75'?'m75-v0.7.5':current==='M74'?'m74-v0.7.4':current==='M73'?'m73-v0.7.3':current==='M72'?'m72-v0.7.2':current==='M71'?'m71-v0.7.1':current==='M7'?'m7-v0.7.0':'m6-v0.6.0';
  const guide=stage?stage.guide:current==='M10'?'install-m10':current==='M92'?'install-m92':current==='M91'?'install-m91':current==='M9'?'install-m9':current==='M8'?'install-m8':current==='M75'?'install-m75':current==='M74'?'install-m74':current==='M73'?'install-m73':current==='M72'?'install-m72':current==='M71'?'install-m71':current==='M7'?'install-m7':'install-m6';
  const stem=stage||current==='M10'?'EngacerOS':'EngineOS',product=stage||current==='M10'?'Engacer OS':'Engine OS';
@@ -111,7 +113,7 @@ if(['M9','M91','M92','M10'].includes(current))add('richtext',{html:`<p>M9 adds a
  let stable=false;const labels=new Map();for(const r of releases){labels.set(r.tag_name,releaseLabel(r,stable,stage?.tag));if(!r.prerelease)stable=true;}
  const groups=releaseGroups(releases,tag);
  const renderRelease=(add,r)=>{
-   const label=groups.current.includes(r)?(daily?'Current daily x64 release':labels.get(r.tag_name)):r.prerelease?'Design only — no ISO':'Earlier release';
+   const label=groups.current.includes(r)?(daily?'Current x64 release':labels.get(r.tag_name)):r.prerelease?'Design only — no ISO':'Earlier release';
    const displayName=(r.name||r.tag_name).replace(/\b(?:Codename:\s*)?Engine OS\b/gi,'Engacer OS');
    add('heading',{text:`${displayName} — ${label}`,level:2,size:27,color:'#152434'});
    add('richtext',{html:`<p>Published ${escape(r.published_at?.slice(0,10)||'unknown')} · <a href="${escape(r.html_url)}">Official release notes</a></p>`,size:15});
@@ -151,6 +153,11 @@ if(['M9','M91','M92','M10'].includes(current))add('richtext',{html:`<p>M9 adds a
  for(const [title,predicate] of partitions){const rows=[...left.values()].filter(predicate);if(!rows.length)continue;rows.forEach(p=>left.delete(p.slug));archive.push({id:`engine-archive-${archive.length}`,type:'richtext',props:{html:`<h2>${escape(title)}</h2><ul>`+rows.map(p=>`<li><a href="${SITE}/blog/${p.slug}">${escape(p.title)}</a></li>`).join('')+'</ul>',size:16}});}
  posts.push({id:'engine-docarchive',slug:portal.archiveSlug,title:'Project history and full reference',excerpt:'Naturally ordered milestone history, earlier releases and complete technical reference. Current task guides are separate.',status:'published',bodyFormat:'brix',blocks:archive,category:'handbook',tags:['Archive','Reference'],author:'Engacer OS project',date:new Date().toISOString().slice(0,10),featured:false,meta:[{key:'engine_source_path',value:'@documentation-archive'},{key:'engine_source_commit',value:ref}]});
  posts.push({id:'engine-documentation',slug:'documentation',title:'Documentation — choose your task',excerpt:'Start here, install, use Engacer OS, customize, or explore project development. Current task guides first; milestone history separately archived.',status:'published',bodyFormat:'brix',blocks:index,category:'handbook',tags:['Handbook','Index'],author:'Engacer OS project',date:new Date().toISOString().slice(0,10),featured:true,meta:[{key:'engine_source_path',value:'@index'},{key:'engine_source_commit',value:ref}]});
+ if(x11)for(const p of posts){
+   const links='<p><strong>Engacer OS X11</strong> · <a href="'+SITE+'/blog/downloads">Downloads and SHA-256</a> · <a href="'+SITE+'/blog/docs-roadmap-x11">Five concurrent x64 tasks and test results</a></p>';
+   const summary=['downloads','documentation','guide-start'].includes(p.slug)?'<p>Use a fresh virtual disk. X11 ran five independent x64 test programs in QEMU. Cancelling one left four correct results. Physical USB boot remains unverified.</p>':'';
+   p.blocks.unshift({id:'release-x11',type:'richtext',props:{html:links+summary,size:17}});
+ }
  assertPostBounds(posts);
  const result={version:1,source_commit:ref,publisher_commit:publisherRef,generated:new Date().toISOString(),site_id:'b66d0e83-7987-4856-b702-e8d93234b6cd',site_slug:'codename-engine-os-ltvck',page:{blog:{posts,categories:Object.entries(categoryNames).map(([handle,title])=>({handle,title}))}}};
  const out=output||path.join(root,'build/brix/site-content.json');fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(result));

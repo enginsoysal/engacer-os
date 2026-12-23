@@ -1,15 +1,15 @@
-# Install Engacer OS X10 in QEMU
+# Install Engacer OS X11 in QEMU
 
-**[Engacer OS X10 · CMake x64](https://github.com/enginsoysal/engacer-os/releases/tag/x10-cmake-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/SHA256SUMS.txt)
+**[Engacer OS X11 · Concurrent Windows x64 tasks](https://github.com/enginsoysal/engacer-os/releases/tag/x11-tasks-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x11-tasks-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x11-tasks-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x11-tasks-preview/SHA256SUMS.txt)
 
-Use a fresh disposable disk. Layout 3 cannot mount layout 2. QEMU installed the original CMake 4.5.1 x64 MSI. After a disk-only restart, a test caller launched cmake.exe and generated a MinGW Makefile and cache. No compilation or Firefox installation was demonstrated. Firefox MSI action 3074 remains unsupported. CMake and Make are separate inputs.
+Use a fresh disposable disk. QEMU ran five independent x64 probes at once. Cancelling one left four correct results, including with a private service active. There are seven process slots in total. The USB image is untested on physical hardware. Firefox MSI action 3074 remains unsupported.
 
-[Report and limits](../roadmap/x10.md) · [B01–B06 and X01–X18 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/d955f7f28f34e591a9ea4c960c3b5119eb846857) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/9f9ad216fb772c247a3455a1a9de56a0336a7e84/evidence/x10)
+[Report and limits](../roadmap/x11.md) · [B01–B06 and X01–X18 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/cca45e6ba0a00b79a19fe884b345b5324eb950fb) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/7ea8a32fbc8820ac39c7b4ce5c063c85fd7a05fe/evidence/x11)
 
 1. Download the ISO and SHA256SUMS.txt. Run Get-FileHash .\EngacerOS-M14LOCAL.iso -Algorithm SHA256 and compare the entire hash with the ISO entry.
 2. Use a disposable UEFI QEMU VM with 512 MiB RAM and an empty SATA disk of at least 2 GiB. Keep personal disks disconnected.
 3. Start from the ISO, select the blank disk and confirm Setup. Remove the ISO and boot the installed disk.
-4. To reproduce the CMake test use the linked report and the original MSI. The launcher and project are test inputs, not preinstalled desktop apps.
+4. Open Windows Apps, select Installed apps and choose an executable. Use Next task to check its PID and output before cancelling. See the X11 report for the separate test inputs.
 
 ## Historical 2612.14.4 instructions
 

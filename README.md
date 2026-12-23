@@ -1,10 +1,10 @@
 # Engacer OS
 
-**[Engacer OS X10 · CMake x64](https://github.com/enginsoysal/engacer-os/releases/tag/x10-cmake-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x10-cmake-preview/SHA256SUMS.txt)
+**[Engacer OS X11 · Concurrent Windows x64 tasks](https://github.com/enginsoysal/engacer-os/releases/tag/x11-tasks-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x11-tasks-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x11-tasks-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x11-tasks-preview/SHA256SUMS.txt)
 
-Use a fresh disposable disk. Layout 3 cannot mount layout 2. QEMU installed the original CMake 4.5.1 x64 MSI. After a disk-only restart, a test caller launched cmake.exe and generated a MinGW Makefile and cache. No compilation or Firefox installation was demonstrated. Firefox MSI action 3074 remains unsupported. CMake and Make are separate inputs.
+Use a fresh disposable disk. QEMU ran five independent x64 probes at once. Cancelling one left four correct results, including with a private service active. There are seven process slots in total. The USB image is untested on physical hardware. Firefox MSI action 3074 remains unsupported.
 
-[Report and limits](docs/roadmap/x10.md) · [B01–B06 and X01–X18 roadmap](docs/roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/d955f7f28f34e591a9ea4c960c3b5119eb846857) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/9f9ad216fb772c247a3455a1a9de56a0336a7e84/evidence/x10)
+[Report and limits](docs/roadmap/x11.md) · [B01–B06 and X01–X18 roadmap](docs/roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/cca45e6ba0a00b79a19fe884b345b5324eb950fb) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/7ea8a32fbc8820ac39c7b4ce5c063c85fd7a05fe/evidence/x11)
 
 An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear installation, customization and bounded CPU/RAM/storage use are core requirements. Windows applications are the first foreign ecosystem; Linux, macOS and ARM remain later extensions.
 
