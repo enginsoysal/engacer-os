@@ -1,4 +1,9 @@
 import test from 'node:test';
+import {slugFor} from './build.mjs';
+test('storage reference preserves the existing editorial address',()=>{
+ assert.equal(slugFor('docs/milestones/2612-14-5.md'),'docs-milestones-2612-14-5-reference');
+ assert.equal(slugFor('docs/roadmap/x11.md'),'docs-roadmap-x11');
+});
 import assert from 'node:assert/strict';
 import {assertSite,planSync,retryDelay} from './sync.mjs';
 const post={slug:'docs-handbook-index',title:'Handbook',status:'published',bodyFormat:'brix',blocks:[{id:'a',type:'text',props:{text:'Guide'}}],meta:[{key:'engine_source_path',value:'docs/handbook/index.md'}]};

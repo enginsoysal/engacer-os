@@ -12,7 +12,9 @@ import {releaseGroups,documentationRef,assertPostBounds,stabilityWarning13} from
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});
-export const slugFor=p=>'docs-'+p.replace(/\.md$/i,'').replace(/^docs\//,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// The original storage article is independently edited. Keep its URL intact.
+export const slugFor=p=>p==='docs/milestones/2612-14-5.md'?'docs-milestones-2612-14-5-reference':
+ 'docs-'+p.replace(/\.md$/i,'').replace(/^docs\//,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const GH='https://github.com/enginsoysal/engacer-os';
 const SITE='https://engaceros.brixcanvas.com';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

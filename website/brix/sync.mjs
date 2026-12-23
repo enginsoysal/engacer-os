@@ -101,8 +101,13 @@ async function publish(){
  assertSite((await api('/settings')).data);
  const initial=await inventory();
  const operations=planSync(desired,initial); // Validate all collisions before the first write.
+ const first=['docs-roadmap-x11','downloads','docs-handbook-install-2612','documentation','guide-start'];
+ const priority=o=>first.includes(o.post.slug)?first.indexOf(o.post.slug):first.length;
+ operations.sort((a,b)=>priority(a)-priority(b));
+ console.log('Planned operations',operations.length);
  const result={created:0,updated:0,archived:0};
  for(const operation of operations){
+   if((result.created+result.updated+result.archived)%25===0)console.log('Completed',result);
    const p=operation.post,route=`/posts/${p.slug}`;
    if(operation.kind==='create'){
      await api('/posts','POST',{title:p.title,slug:p.slug,status:'draft',excerpt:pending(p),author:'Engacer OS project',content:''});
