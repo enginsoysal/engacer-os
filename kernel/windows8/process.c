@@ -122,7 +122,19 @@ static char root_end_message142[192];
 static unsigned ready8,quantum8;
 static trap_frame context8;static _Alignas(16) uint8_t fx8[512];static uint8_t pic8;
 static uint64_t old_gs8;static w8_info info8;static w8_info*const root_info142=&info8;static uint8_t io8[4096];
-#define info8 (*(active_space142?&spaces142[active_space142]->child_info:root_info142))
+/* Job indices outlive a root process while its children run. Slot zero
+ * remains the exclusive maintenance / primary launcher. */
+#define JOBS142 5u
+static unsigned group142[SPACES142],leader142[SPACES142],selected142;
+static w8_info extra_jobs142[JOBS142-1];
+static unsigned terminal142[JOBS142];
+static w8_info *job142(unsigned g){return g?&extra_jobs142[g-1]:root_info142;}
+static w8_info *current_info142(void){
+ if(!active_space142)return root_info142;
+ if(leader142[active_space142])return job142(group142[active_space142]);
+ return &spaces142[active_space142]->child_info;
+}
+#define info8 (*current_info142())
 extern void timer_claim142(unsigned,unsigned);
 static unsigned timer_needed142,sync_resident142,file_resident143,registry_resident143,ui_resident144,clipboard_resident144,mapping_resident146,pipe_resident147,exe_resident148;
 static void refresh_sync_waits142(void);
@@ -613,7 +625,12 @@ unsigned w8_install_runtime(void*opaque){
  return 0;
 }
 static void output_record142(w8_info*record,const char*s,unsigned n){unsigned old=length8(record->output);if(n>W8_TEXT-1){s+=n-(W8_TEXT-1);n=W8_TEXT-1;}if(n>W8_TEXT-1-old){unsigned drop=n-(W8_TEXT-1-old);memmove(record->output,record->output+drop,old-drop);old-=drop;}memcpy(record->output+old,s,n);record->output[old+n]=0;++record->revision;}
-static void output8(const char*s,unsigned n){output_record142(&info8,s,n);if(active_space142)output_record142(root_info142,s,n);}
+static void output8(const char*s,unsigned n){output_record142(&info8,s,n);if(active_space142&&!leader142[active_space142]){
+#ifdef ENGINE_M14
+ if(spaces142[active_space142]->background_service1411)return;
+#endif
+ if(group142[active_space142]<JOBS142)output_record142(job142(group142[active_space142]),s,n);
+}}
 #include "files143.inc"
 static void snapshot8(void){w8_mailbox value;if(user8(W8_MAILBOX,&value,sizeof(value),0))return;
  info8.percent=value.percent<=100?value.percent:0;copy8(info8.product,value.product,sizeof(info8.product));copy8(info8.version,value.version,sizeof(info8.version));copy8(info8.publisher,value.publisher,sizeof(info8.publisher));copy8(info8.code,value.code,sizeof(info8.code));copy8(info8.message,value.message,sizeof(info8.message));info8.files=value.files;info8.total_bytes=value.total_bytes;
@@ -1191,9 +1208,9 @@ static void dependency_record_path1412(char path[256],const char *root){
 }
 
 static unsigned save_dependency_request1412(const private_space142 *space){
- if(!root_info142->dependency1412.error||!space->app_generation1410||
-    space->app_generation1410!=root_info142->dependency_generation1412||
-    !equal8(space->named_owner1410,root_info142->dependency_owner1412))return V6_OK;
+ if(!job142(group142[active_space142])->dependency1412.error||!space->app_generation1410||
+    space->app_generation1410!=job142(group142[active_space142])->dependency_generation1412||
+    !equal8(space->named_owner1410,job142(group142[active_space142])->dependency_owner1412))return V6_OK;
  char root[256];if(!app_owner_root1412(space,root))return V6_INVALID;
  const v6_entry *bundle=find8(root);
  if(!bundle||bundle->kind!=2)return V6_NOTFOUND;
@@ -1202,7 +1219,7 @@ static unsigned save_dependency_request1412(const private_space142 *space){
  dependency_record1412 record={0};
  record.generation=space->app_generation1410;
  copy8(record.owner,space->named_owner1410,sizeof(record.owner));
- const w8_dependency_request1412 *requirement=&root_info142->dependency1412;
+ const w8_dependency_request1412 *requirement=&job142(group142[active_space142])->dependency1412;
  copy8(record.requirement.component,requirement->component,sizeof(record.requirement.component));
  record.requirement.machine=requirement->machine;
  record.requirement.error=requirement->error;
@@ -1403,6 +1420,10 @@ unsigned w8_tasks_alive(void){
 static unsigned advance_framework_chain1412(unsigned);
 static void cancel_framework_chain1412(void);
 #endif
+static unsigned group_live142(unsigned g){
+ for(unsigned i=0;i<SPACES142;++i)if(foreground_space1411(i)&&group142[i]==g)return 1;
+ return 0;
+}
 #include "process142.inc"
 #ifdef ENGINE_M14
 #define W8_NAMED_OWNER (spaces142[active_space142]->named_owner1410)
@@ -1517,7 +1538,7 @@ unsigned w8_runnable(void){
  timer_needed142=needed;timer_claim142(1,needed);return runnable;
 }
 unsigned w8_clock_event142(void){return timer_needed142;}
-const w8_info *w8_current(void){return root_info142;}
+const w8_info *w8_current(void){return job142(selected142);}
 static uint64_t thread_cycles1411(void){
  uint32_t high,low;
  __asm__ volatile("lfence; rdtsc":"=a"(low),"=d"(high)::"memory");
@@ -1567,15 +1588,18 @@ void w8_pump(void){
  threads142[current142].scheduled_cycles+=thread_cycles1411()-thread_enter_cycles1411;
  threads142[current142].scheduled_ticks+=m3_clock_ticks()-started;
  __asm__ volatile("wrmsr"::"a"((uint32_t)old_gs8),"d"((uint32_t)(old_gs8>>32)),"c"(0xc0000101u));out8(0x21,pic8);interrupts_set_kernel_stack(KERNEL_STACK_TOP);if(flags&512)__asm__ volatile("sti":::"memory");
- if(active_space142)++info8.quanta;if(foreground_space1411(active_space142))++root_info142->quanta;peak8();
+ ++info8.quanta;
+ if(active_space142&&!leader142[active_space142]&&foreground_space1411(active_space142)&&group142[active_space142]<JOBS142)
+  ++job142(group142[active_space142])->quanta;
+ peak8();
  if(info8.state!=1){
   unsigned code=info8.status,slot=active_space142;
 #ifdef ENGINE_M14
-  if(code&&!slot&&input8.command==W8_RUN&&save_dependency_request1412(spaces142[slot]))
+  if(code&&leader142[slot]&&input8.command==W8_RUN&&save_dependency_request1412(spaces142[slot]))
    output8("Could not save the dependency request.\n",sizeof("Could not save the dependency request.\n")-1);
-  if(!code&&!slot&&input8.command==W8_RUN&&
+  if(!code&&leader142[slot]&&input8.command==W8_RUN&&
      spaces142[slot]->dependency_resolution1412==DEPENDENCY_MATCHED1412&&
-     !root_info142->dependency1412.error){
+     !job142(group142[active_space142])->dependency1412.error){
    char root[256],path[256];
    if(app_owner_root1412(spaces142[slot],root)){
     dependency_record_path1412(path,root);
@@ -2120,13 +2144,13 @@ static int64_t framework_graph_review1412(uint64_t address){
  return 0;
 }
 static int64_t dependency_request1412(uint64_t address,unsigned resolved){
- if(!foreground_space1411(active_space142)||input8.command!=W8_RUN||
+ if(group142[active_space142]>=JOBS142||!foreground_space1411(active_space142)||input8.command!=W8_RUN||
     installer_authority147())return -5;
  w8_dependency_request1412 request;
  if(user8(address,&request,sizeof(request),0))return -998;
  private_space142 *space=spaces142[active_space142];
  if(resolved){
-  if(active_space142||request.error||!valid_dependency_component1412(&request))return -87;
+  if(!leader142[active_space142]||request.error||!valid_dependency_component1412(&request))return -87;
   if(space->dependency_resolution1412!=DEPENDENCY_UNCHECKED1412)return 0;
   w8_dependency_request1412 saved;
   char root[256];if(!app_owner_root1412(space,root))return -87;
@@ -2138,11 +2162,11 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
   return 0;
  }
  if(!valid_dependency_request1412(&request))return -87;
- root_info142->dependency1412=request;
- copy8(root_info142->dependency_app1412,space->app_id1410,sizeof(root_info142->dependency_app1412));
- copy8(root_info142->dependency_owner1412,space->named_owner1410,sizeof(root_info142->dependency_owner1412));
- root_info142->dependency_generation1412=space->app_generation1410;
- ++root_info142->revision;
+ job142(group142[active_space142])->dependency1412=request;
+ copy8(job142(group142[active_space142])->dependency_app1412,space->app_id1410,sizeof(job142(group142[active_space142])->dependency_app1412));
+ copy8(job142(group142[active_space142])->dependency_owner1412,space->named_owner1410,sizeof(job142(group142[active_space142])->dependency_owner1412));
+ job142(group142[active_space142])->dependency_generation1412=space->app_generation1410;
+ ++job142(group142[active_space142])->revision;
  return 0;
 }
 #endif

@@ -92,6 +92,7 @@ static void service_boot162(const char *root,const char *user,void *boot_tx162){
  while(slot<SPACES142&&spaces142[slot])slot++;
  if(slot==SPACES142)return;
  int object=new_process_object142();if(object<0)return;
+ group142[slot]=JOBS142;leader142[slot]=0;
  if(start_space142(W8_RUN,req.source,root,user,"",slot,(unsigned)object,&req,0,0)){
   drop_process_object142((unsigned)object);active_space142=0;return;
  }

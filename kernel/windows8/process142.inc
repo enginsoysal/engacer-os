@@ -277,7 +277,7 @@ static unsigned finish_setup_capture1412(void){
 }
 #endif
 static void finalize_group142(void){
- if(w8_pending())return;active_space142=0;if(!w8_tasks_alive()){timer_needed142=0;timer_claim142(1,0);}
+ if(group_live142(0))return;active_space142=0;if(!w8_tasks_alive()){timer_needed142=0;timer_claim142(1,0);}
 #ifdef ENGINE_M14
  if(root_terminal142&&advance_framework_chain1412(root_info142->status))return;
  if(root_terminal142){
@@ -300,6 +300,8 @@ static void finalize_group142(void){
 }
 static void end_space142(unsigned slot,unsigned code){
  active_space142=slot;unsigned object=spaces142[slot]->object;process_object142*o=process_objects142+object;unsigned pid=o->pid;
+ unsigned g=group142[slot];
+ if(g&&g<JOBS142&&leader142[slot])terminal142[g]=info8.state;
  if(!slot){root_terminal142=info8.state;copy8(root_end_message142,root_info142->message,sizeof(root_end_message142));}
  o->code=code;o->live=0;o->slot=UINT32_MAX;if(!o->primary_done){o->primary_done=1;o->primary_code=code;}
 #ifdef ENGINE_M14
@@ -311,7 +313,18 @@ static void end_space142(unsigned slot,unsigned code){
  usage_snapshot("exit");
  release8();drop_process_object142(object);wake_process_waiters142();
  serial_text(slot?"M142_CHILD_EXIT pid=":"M142_ROOT_EXIT pid=");serial_hex(pid);serial_text(" code=");serial_hex(code);serial_text("\n");
- if(!slot&&w8_pending()){root_waiting142=1;root_info142->state=1;copy8(root_info142->message,"The main program ended; waiting for child processes.",sizeof(root_info142->message));++root_info142->revision;}
+ leader142[slot]=0;
+ if(g&&g<JOBS142&&terminal142[g]){
+  w8_info *job=job142(g);
+  if(group_live142(g))job->state=1;
+  else{
+   job->state=terminal142[g];terminal142[g]=0;
+   serial_text("W8_TASK_EXIT pid=");serial_hex(job->job_id147);
+   serial_text(" code=");serial_hex(job->status);serial_text("\n");
+  }
+  ++job->revision;
+ }
+ if(!slot&&group_live142(0)){root_waiting142=1;root_info142->state=1;copy8(root_info142->message,"The main program ended; waiting for child processes.",sizeof(root_info142->message));++root_info142->revision;}
  active_space142=0;finalize_group142();
 }
 static int64_t resume_process_thread142(uint64_t handle){
@@ -552,6 +565,7 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  unsigned caller=active_space142,target=1,free_handles=0;while(target<SPACES142&&spaces142[target])++target;for(unsigned i=0;i<32;++i)if(!spaces142[caller]->handles[i].live)++free_handles;if(target==SPACES142){usage_failure("process_slots_full");return -8;}
  if(free_handles<2){usage_failure("process_handles_full");return -8;}
  int object=new_process_object142();if(object<0)return -8;
+ group142[target]=group142[caller];leader142[target]=0;
  unsigned status=start_space142(W8_RUN,request.source,0,0,"",target,(unsigned)object,&request,spaces142[caller],compat_x86);active_space142=caller;
  if(status){drop_process_object142((unsigned)object);return -8;}
  process_objects142[object].parent_pid=spaces142[caller]->input.process_id;
@@ -644,7 +658,7 @@ static unsigned w8_start_root142(unsigned command,const char*source,const char*r
 #else
  (void)component;
 #endif
- if(w8_pending())return V6_INVALID;active_space142=0;root_terminal142=root_waiting142=0;root_end_message142[0]=0;space_cursor142=0;memset(root_info142,0,sizeof(*root_info142));int object=new_process_object142();if(object<0)return V6_INVALID;
+ if(w8_pending())return V6_INVALID;active_space142=0;group142[0]=selected142=0;leader142[0]=1;root_terminal142=root_waiting142=0;root_end_message142[0]=0;space_cursor142=0;memset(root_info142,0,sizeof(*root_info142));int object=new_process_object142();if(object<0)return V6_INVALID;
  unsigned status=start_space142(command,source,root,user,arguments,0,(unsigned)object,0,0,0);active_space142=0;if(status)drop_process_object142((unsigned)object);
 #ifdef ENGINE_M14
  if(!status&&command==W8_REMOVE&&equal8(root,EXE148_ROOT)){status=exe_admit148(command,0);if(status)w8_cancel();}
@@ -1005,6 +1019,24 @@ unsigned w8_start_patch_apply1412(const char *source,const w8_install_target1412
                                   W8_PATCH_APPLY_ARGUMENT1412,digest,component);
 }
 #endif
+void w8_next_task(void){
+ for(unsigned i=1;i<=JOBS142;++i){
+  unsigned g=(selected142+i)%JOBS142;
+  if(job142(g)->job_id147){selected142=g;return;}
+ }
+}
+void w8_cancel_task(void){
+ unsigned g=selected142;
+ if(!group_live142(g))return;
+ if(job142(g)->command!=W8_RUN){w8_cancel();return;}
+ for(unsigned i=0;i<SPACES142;++i)if(foreground_space1411(i)&&group142[i]==g){
+  active_space142=i;cancel8=1;info8.state=3;info8.status=1223;end_space142(i,1223);
+ }
+ w8_info *job=job142(g);
+ job->state=3;job->status=1223;
+ copy8(job->message,"Task cancelled.",sizeof(job->message));++job->revision;
+ active_space142=0;
+}
 void w8_cancel(void){
  if(!w8_pending())return;unsigned cleanup_failed=0,kept=0,damaged=0;
  /* Finalization discards setup files and rolls back a framework chain
