@@ -137,6 +137,7 @@ static unsigned files_busy12(void);
 static i11_target feedback_target14(int,int);
 #endif
 #include "start11-state.inc"
+_Static_assert((unsigned)F11_DESKTOP_ITEM>=(unsigned)S11_END,"Desktop rows must not consume Start commands");
 #include "window11-state.inc"
 #ifdef ENGINE_M12
 #include "tray12-state.inc"
@@ -1794,17 +1795,25 @@ unsigned windows_work=w8_runnable();
         }
 #ifdef ENGINE_M8
         if(windows_work){
-            static unsigned seen_revision8;static uint64_t next_paint8;
+            static unsigned seen_revision8,seen_job8,seen_state8,seen_running8;
+            static uint64_t next_paint8;
             w8_pump();foreign_sync144();
 #ifdef ENGINE_M14
         picker_foreign_sync146();
 #endif
-unsigned revision=w8_current()->revision,running=w8_pending();uint64_t now=m3_clock_ticks();
-            if((revision!=seen_revision8||!running)&&(!running||now>=next_paint8)){
+            const w8_info *shown=w8_current();
+            unsigned revision=shown->revision,running=w8_pending();
+            uint64_t now=m3_clock_ticks();
+            /* Background service quanta must not force a full redraw while
+             * the selected application is idle or already finished. */
+            unsigned changed=shown->job_id147!=seen_job8||shown->state!=seen_state8||running!=seen_running8;
+            if(changed||(revision!=seen_revision8&&(!running||now>=next_paint8))){
+                seen_running8=running;seen_job8=shown->job_id147;seen_state8=shown->state;
                 seen_revision8=revision;next_paint8=now+10;
                 for(unsigned i=0;i<DESKTOP_WINDOWS;++i)if(model.windows[i].live&&model.windows[i].app==WINDOWS8){
                     desktop_rect r=model.windows[i].bounds;const w8_info*job=w8_current();
-                    if(job->state==1&&job->command==W8_RUN)invalidate((desktop_rect){r.x+20,r.y+350,r.width-40,r.height-370});
+                    if(changed)invalidate(r);
+                    else if(job->state==1&&job->command==W8_RUN)invalidate((desktop_rect){r.x+20,r.y+350,r.width-40,r.height-370});
                     else if(job->state==1&&job->percent<95)invalidate((desktop_rect){r.x+20,r.y+350,r.width-40,135});
                     else invalidate(r);
                 }
