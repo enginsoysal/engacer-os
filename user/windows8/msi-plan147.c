@@ -28,6 +28,47 @@ void msia_close147(msia_plan147 *plan){
  if(!plan)return;require147(plan==active_plan147,"MSI session ownership is invalid.");
  if(plan->actions)free8(plan->actions);if(plan->launches)free8(plan->launches);if(plan->directories)free8(plan->directories);if(plan->features)free8(plan->features);if(plan->components)free8(plan->components);if(plan->files)free8(plan->files);msip_destroy147(&plan->properties);msi8_database_close();active_plan147=0;free8(plan);
 }
+/* Even a property set later in the sequence can turn an optional standard
+ * action into a required one. Reject ambiguous inputs before staging. */
+static int assigned147(msia_plan147 *p,const char *name){
+ for(unsigned i=0;i<p->action_count;i++){
+  msia_action147 *a=p->actions+i;
+  if((a->kind==MSIA_PROPERTY147||a->kind==MSIA_FIRST_PROPERTY147)&&equal8(a->source,name))return 1;
+ }
+ return 0;
+}
+static int supplied147(msia_plan147 *p,const char *name){
+ return msip_get147(&p->properties,name)[0]||assigned147(p,name);
+}
+static void validate_inputs147(msia_plan147 *plan){
+ for(unsigned i=0;i<plan->action_count;i++){
+  msia_action147 *a=plan->actions+i;
+  if(equal8(a->condition,"0"))continue;
+  if(equal8(a->name,"ValidateProductID")){
+   if(!msip_get147(&plan->properties,"ProductID")[0]||assigned147(plan,"ProductID")){
+    require147(!supplied147(plan,"PIDKEY")&&!supplied147(plan,"PIDTemplate"),
+               "ValidateProductID requires unsupported key validation. No installation was started.");
+   }
+  }
+  if(!equal8(a->name,"MigrateFeatureStates"))continue;
+  msi8_table t=msi8_table_open("Upgrade");
+  require147(!t.rows||t.columns==7,"MigrateFeatureStates requires a valid Upgrade table.");
+  for(unsigned r=0;r<t.rows;r++){
+   int32_t flags=msi8_integer(&t,r,4);
+   require147(flags>=0,"MigrateFeatureStates has invalid Upgrade attributes.");
+   if(!(flags&1))continue;
+   const char *code=msi8_text(&t,r,0),*property=msi8_text(&t,r,6);
+   /* Only a fresh install in the same family can prove absence through
+    * install_related147. Do not silently drop requested feature state. */
+   char owner[39];
+   require147(guid147(code)&&!case8(code,msip_get147(&plan->properties,"UpgradeCode"))&&
+              !assigned147(plan,"UpgradeCode")&&property[0]&&!supplied147(plan,property)&&job8->command!=W8_UPDATE1410&&
+              !(job8->command==W8_INSTALL&&win_component_owner1412(job8->product_root,owner,0)),
+              "MigrateFeatureStates needs unsupported feature migration. No installation was started.");
+  }
+  if(t.data.data)free8(t.data.data);
+ }
+}
 static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]){
  msia_plan147 *plan=calloc8(1,sizeof(*plan));
  require147(plan!=0,"Not enough memory for the MSI session.");
@@ -91,6 +132,8 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
  if(plan->service_actions&&job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE)
   fail8("MSI service execution is unavailable. No changes were made.");
  free8(sequence.data.data);if(custom.data.data)free8(custom.data.data);
+ if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||job8->command==W8_UPDATE1410)
+  validate_inputs147(plan);
  msi8_table launch=msi8_table_open("LaunchCondition");require147(launch.rows<=32&&(!launch.rows||launch.columns==2),"MSI launch conditions exceed their supported bound.");
  if(launch.rows){plan->launches=calloc8(launch.rows,sizeof(*plan->launches));require147(plan->launches!=0,"Not enough memory for MSI launch conditions.");for(unsigned row=0;row<launch.rows;++row){const char *condition=msi8_text(&launch,row,0),*message=msi8_text(&launch,row,1);require147(msia_condition147(plan,condition)!=MSIC_ERROR147&&len8(message)<=4096,"MSI launch condition/message is unsupported.");plan->launches[plan->launch_count++]=(msia_launch147){condition,message};}}
  if(launch.data.data)free8(launch.data.data);return plan;
