@@ -428,8 +428,8 @@ static int64_t process_service_connection1411(uint64_t handle){
  const process_handle142 *grant=spaces142[active_space142]->handles+slot;
  if(grant->kind!=1||!(grant->access&0x1400u))return -5;
  const process_object142 *object=process_objects142+grant->object;
- if(object->service_connected1411)return 1;
- return object->live?0:-1067;
+ if(!object->live)return -1067;
+ return object->service_connected1411?1:0;
 }
 static int64_t process_service_status1411(uint64_t address,uint64_t output){
  char name[256];

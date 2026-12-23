@@ -108,9 +108,13 @@ typedef struct {
  uint64_t exception_entry,wait_epoch;file8 files[32];thread142 threads[THREADS142];w8_mailbox input;char image_name148[64];
  _Alignas(16) w8_info child_info;
 } private_space142;
+#ifdef ENGINE_M14
+#define SPACES142 7u
+#else
 #define SPACES142 4u
+#endif
 #define META_PAGES142 48u
-#define META_BASE142(i) (KERNEL_STACK+0x100000+(uint64_t)(i)*0x30000)
+#define META_BASE142(i) (KERNEL_STACK+0x90000+(uint64_t)(i)*META_PAGES142*4096)
 _Static_assert(offsetof(private_space142,child_info)+sizeof(w8_info)==sizeof(private_space142),"Child output must remain the optional metadata tail");
 _Static_assert(sizeof(private_space142)<=META_PAGES142*4096,"Windows metadata exceeds its bounded kernel slab");
 static private_space142 *spaces142[SPACES142];

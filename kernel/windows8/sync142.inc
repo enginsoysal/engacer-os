@@ -4,6 +4,10 @@
 #endif
 #define SYNC_BASE142 META_BASE142(SPACES142)
 #define SYNC_OBJECTS142 128u
+/* One kernel entry PT covers the trap stack, lazy process slabs and sync pool. */
+_Static_assert(META_BASE142(0)>=TRAP8+16384,"metadata overlaps trap stack");
+_Static_assert((SYNC_BASE142+SYNC_OBJECTS142*512-1)>>21 == (KERNEL_STACK>>21),
+               "Windows slabs would wrap the entry page table");
 #define SYNC_SEPARATOR142 0x5cu
 #define SYNC_TAG142 UINT64_C(0x20000000)
 /* Win32 reserves the bottom two bits for caller-defined handle flags. */

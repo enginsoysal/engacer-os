@@ -388,7 +388,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  ui73_fit(x+84,y+4,width-250,app->msi147.ready?app->msi147.product:"Windows installer",2,ink());
  char identity[160];identity[0]=0;if(app->msi147.ready){copy(identity,app->msi147.version,sizeof(identity));append(identity,"  /  ",sizeof(identity));append(identity,app->msi147.publisher,sizeof(identity));}ui73_fit(x+84,y+38,width-100,app->msi147.ready?identity:"Choose an installer or double-click an MSI in Files.",1,ink());
  ui73_fit(x+width-150,y+9,150,info->state==1?"Working...":pending_framework?"Needs frameworks":installed?"Installed":recovering?"Recovery needed":"Not installed",1,ink());
- ui73_paragraph(x,y+84,width-190,2,"Native Windows application support is being expanded. Review shows package metadata without running custom actions.",ink());
+ if(!w8_parallel_apps()||!info->job_id147)ui73_paragraph(x,y+84,width-190,2,"Native Windows application support is being expanded. Review shows package metadata without running custom actions.",ink());
  if(app->number==5){
   text(x,y+145,"Apply patch file replacements?",2,ink());
   ui73_paragraph(x,y+194,width,4,"Engacer OS will recheck the selected patch and replace its verified files for this application.",ink());
@@ -444,19 +444,19 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   if(installed&&!legacy&&!component&&app->msi147.ready)button(token,x+502,actions,220,"Open app executable",RUN_PRODUCT1410,1);
   else if(installed||(!entry(selected_root147(app))&&!completion))button(token,x+502,actions,220,"Check a Windows file",INSPECT141,0);
  }
- if(installed&&!legacy&&app->msi147.ready&&info->state!=1)
+ if(installed&&!legacy&&app->msi147.ready&&!w8_pending())
   button(token,x,y+194,220,"Check a Windows file",INSPECT141,0);
- if(installed&&legacy&&info->state!=1){
+ if(installed&&legacy&&!w8_pending()){
   button(token,x,y+194,195,"7-Zip: test ZIP",ZIP8,0);button(token,x+209,y+194,195,"7-Zip: extract test",EXTRACT8,0);
   button(token,x+418,y+194,210,"7-Zip: file manager",GUI144,0);button(token,x+642,y+194,190,"Choose installer...",CHOOSE_MSI147,0);
   if(app->msi147.ready)button(token,x+174,y+246,220,"Open app executable",RUN_PRODUCT1410,0);
   else ui73_fit(x+174,y+255,width-174,"The test uses a separate sample document in your Documents folder.",1,ink());
  }
- if(installed&&info->state!=1&&!(app->msi147.profile&W8_PROFILE_EXE148)){
+ if(installed&&!w8_pending()&&!(app->msi147.profile&W8_PROFILE_EXE148)){
   char cached[256];repair_source1412(cached,selected_root147(app));
   if(entry(cached))button(token,x,y+246,190,component?"Repair dependency":"Repair app",REPAIR_PRODUCT1410,0);
  }
- if(info->state!=1&&installed&&!component&&app->msi147.selected==2){
+ if(!w8_pending()&&installed&&!component&&app->msi147.selected==2){
   char bootstrap_record[256];
   copy(bootstrap_record,selected_root147(app),sizeof(bootstrap_record));
   append(bootstrap_record,W8_BOOTSTRAP_RECORD1412,sizeof(bootstrap_record));
@@ -472,13 +472,13 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  }
  if(!selecting_dependency&&patch_ready1412(app))
   button(token,x+174,y+246,220,"Apply verified patch...",APPLY_MSP1412,1);
- else if(!selecting_dependency&&info->state!=1&&update_ready1410(app))button(token,x+174,y+246,190,component?"Update dependency":"Update app",UPDATE_PRODUCT1410,1);
+ else if(!selecting_dependency&&!w8_pending()&&update_ready1410(app))button(token,x+174,y+246,190,component?"Update dependency":"Update app",UPDATE_PRODUCT1410,1);
  if(w8_parallel_apps()&&info->job_id147){
   char label[48]="Next task    PID ",id[24];decimal(id,info->job_id147);append(label,id,sizeof(label));
-  button(token,x+174,w8_pending()?actions:y+194,260,label,NEXT_TASK142,0);
+  button(token,x,y+82,260,label,NEXT_TASK142,0);
  }
  if(!w8_pending()||w8_parallel_apps())button(token,x+width-174,y+82,174,"Installed apps",PRODUCTS147,0);
- if(info->state!=1&&advanced_install1412(app))
+ if(!w8_pending()&&advanced_install1412(app))
   button(token,x+width-174,y+246,174,app->msi147.profile&W8_PROFILE_SETUP1412?"Choose target app":"Advanced options",ADVANCED_INSTALL1412,0);
  const char *root=selected_root147(app);
  unsigned dependency_failed=info->command==W8_RUN&&info->state==3&&info->dependency1412.error;
