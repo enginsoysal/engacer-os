@@ -1,10 +1,10 @@
 # Current status
 
-**[Engacer OS X11 · Concurrent Windows x64 tasks](https://github.com/enginsoysal/engacer-os/releases/tag/x11-tasks-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x11-tasks-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x11-tasks-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x11-tasks-preview/SHA256SUMS.txt)
+**[Engacer OS X12 · Private Windows x64 dependencies](https://github.com/enginsoysal/engacer-os/releases/tag/x12-dependencies-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x12-dependencies-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x12-dependencies-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x12-dependencies-preview/SHA256SUMS.txt)
 
-Use a fresh disposable disk. QEMU ran five independent x64 probes at once. Cancelling one left four correct results, including with a private service active. There are seven process slots in total. The USB image is untested on physical hardware. Firefox MSI action 3074 remains unsupported.
+Use a fresh disposable disk. X12 keeps a normal MSI installation separate. Add dependency targets one installed app. See the report for the QEMU tests and their limits. Physical USB boot and general Windows compatibility are unverified. Firefox MSI action 3074 remains unsupported.
 
-[Report and limits](x11.md) · [B01–B06 and X01–X18 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/cca45e6ba0a00b79a19fe884b345b5324eb950fb) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/7ea8a32fbc8820ac39c7b4ce5c063c85fd7a05fe/evidence/x11)
+[Report and limits](x12.md) · [B01–B06 and X01–X18 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/c70a5e6ff771e5c46b12209103704e2ddb22db00) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x12-dependencies-preview/evidence/x12)
 
 **Earlier x64 release [2612.14.4](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.4).** QEMU verified a cancelled and a completed 500 MiB HTTPS transfer through Downloads. See the [acceptance report](../../evidence/2612/14-4/release-acceptance.json). Original 7-Zip GUI extraction has its own [2612.14 scope](../milestones/2612-14.md). The physical Dell retest is pending.
 
