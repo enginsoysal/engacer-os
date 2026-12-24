@@ -1,0 +1,21 @@
+{
+  "commit": "01adc4b116d6942a8bf559853d8b221732aa06ff",
+  "build_id": "a2de5c35f392d920c8ae91e644978e2e",
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "a13f225b515b93b827b8236e66b70945f9996074a0719e50f024c407a759f194",
+      "size": 74733568
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "a66ca3ea36b22b38c76e1f0b08635c89163d42fd0cff8cc64202752a7b44be5f",
+      "size": 84934656
+    }
+  },
+  "sources_checked": 971,
+  "observations": [
+    "qa/fixtures.json",
+    "qa/verify.py"
+  ],
+  "verification": "check.py",
+  "physical_usb_tested": false
+}

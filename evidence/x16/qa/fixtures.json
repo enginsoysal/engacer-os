@@ -1,0 +1,161 @@
+{
+  "firefox": {
+    "bytes": 95924224,
+    "sha256": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+    "actions": [
+      [
+        "RunExtractOnly",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirName",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirPath",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallNoDir",
+        "3074",
+        "WrappedExe"
+      ]
+    ],
+    "stream": {
+      "bytes": 95785328,
+      "sha256": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816",
+      "sig": "50450000",
+      "offset": 240,
+      "llvm": "i386"
+    }
+  },
+  "thunderbird": {
+    "bytes": 74743808,
+    "sha256": "c65166a95d33b6e8b677f15ab94aebe4c57e50ef3c87ae200e3833a74a33d7fb",
+    "actions": [
+      [
+        "RunExtractOnly",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirName",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirPath",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallNoDir",
+        "3074",
+        "WrappedExe"
+      ]
+    ],
+    "stream": {
+      "bytes": 74626048,
+      "sha256": "63a7035b1d1114791055ae0d138cd34411650383bb72766b6ce4d846fc66cae2",
+      "sig": "50450000",
+      "offset": 240,
+      "llvm": "i386"
+    }
+  },
+  "x64": {
+    "bytes": 95924224,
+    "sha256": "46776b24d7fc619a94bdbefd9104cec55f20076a674b5ab18d25da06b16f0319",
+    "actions": [
+      [
+        "RunExtractOnly",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirName",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirPath",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallNoDir",
+        "3074",
+        "WrappedExe"
+      ]
+    ],
+    "stream": {
+      "bytes": 44160,
+      "sha256": "bc54277dab652c157caa9e3d24de9b1742d5e912473fd1b056ba139fe0bde342",
+      "sig": "50450000",
+      "offset": 120,
+      "llvm": "x86_64"
+    }
+  },
+  "invalid": {
+    "bytes": 95924224,
+    "sha256": "bfe2746a65f889a9454b6bce4367e3decb1404a4d60d051ccea57757c082c491",
+    "actions": [
+      [
+        "RunExtractOnly",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirName",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirPath",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallNoDir",
+        "3074",
+        "WrappedExe"
+      ]
+    ],
+    "stream": {
+      "bytes": 44160,
+      "sha256": "e3085e63f65f55d51850abc0ad7ed2abe2726983d7b7da43de2c88f2cc303588",
+      "sig": "58580000",
+      "offset": 120,
+      "llvm": null
+    }
+  },
+  "missing": {
+    "bytes": 95924224,
+    "sha256": "dbd4c5c92adc99de0e10a2cb221f5c59c6a57efca1d15ce32a7c57b0e5fbbb63",
+    "actions": [
+      [
+        "RunExtractOnly",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirName",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallDirPath",
+        "3074",
+        "WrappedExe"
+      ],
+      [
+        "RunInstallNoDir",
+        "3074",
+        "WrappedExe"
+      ]
+    ],
+    "stream": null
+  }
+}

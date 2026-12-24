@@ -1,0 +1,6 @@
+original 0
+false x86 4
+ignore signature 7
+allow DLL 5
+ignore magic 3
+ignore short sections 2
