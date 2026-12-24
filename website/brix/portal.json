@@ -47,6 +47,10 @@
         [
           "docs/roadmap/x14.md",
           "Check X14 results and limitations"
+        ],
+        [
+          "docs/roadmap/x15.md",
+          "Why Firefox and Thunderbird stop before installation"
         ]
       ]
     },

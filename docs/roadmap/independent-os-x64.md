@@ -28,7 +28,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X12 | 2612.17â€“18. [Standalone MSI installations, explicit private components and stale selection tests](x12.md). |
 | X13 | [Required DLL assistance, optional probes and cancellation](x13.md). |
 | X14 | [Editor, archive and drag-and-drop tests](x14.md). |
-| X15 | 2612.16.5. Inventory original Firefox package, architecture, helpers and first missing behavior. |
+| X15 | [Firefox and Thunderbird MSI inventories and first failure](x15.md). Both installations stopped at action 3074 on X14. |
 | X16 | Separate browser installation, process tree, GUI, local content and live HTTPS gates. |
 | X17 | Separate Framework, modern .NET and same-name private services tests. |
 | X18 | Frozen ISO regression including unseen software, negative control and separately documented hardware coverage. |
