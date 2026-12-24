@@ -26,7 +26,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X10 | [CMake 4.5.1 x64](x10.md). Passed fresh install, disk-only restart and independent MinGW Makefile and cache checks. |
 | X11 | [Five independent x64 tasks](x11.md). Passed cancellation, output and resource checks with and without a private service. Four residual pages and a host CPU spike remain unexplained. |
 | X12 | 2612.17â€“18. [Standalone MSI installations, explicit private components and stale selection tests](x12.md). |
-| X13 | 2612.19. Assist only on verified required dependencies. |
+| X13 | [Required DLL assistance, optional probes and cancellation](x13.md). |
 | X14 | Real editor document round trip, extraction and drag-and-drop as separate cases. |
 | X15 | 2612.16.5. Inventory original Firefox package, architecture, helpers and first missing behavior. |
 | X16 | Separate browser installation, process tree, GUI, local content and live HTTPS gates. |

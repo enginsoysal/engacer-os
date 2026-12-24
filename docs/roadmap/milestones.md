@@ -1,10 +1,10 @@
 # Milestones and acceptance contract
 
-**[Engacer OS X12 · Private Windows x64 dependencies](https://github.com/enginsoysal/engacer-os/releases/tag/x12-dependencies-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x12-dependencies-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x12-dependencies-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x12-dependencies-preview/SHA256SUMS.txt)
+**[Engacer OS X13 · Help for missing x64 DLLs](https://github.com/enginsoysal/engacer-os/releases/tag/x13-assistance-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x13-assistance-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x13-assistance-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x13-assistance-preview/SHA256SUMS.txt)
 
-Use a fresh disposable disk. X12 keeps a normal MSI installation separate. Add dependency targets one installed app. See the report for the QEMU tests and their limits. Physical USB boot and general Windows compatibility are unverified. Firefox MSI action 3074 remains unsupported.
+Use a fresh disposable disk. For a missing required x64 DLL, use Resolve dependency to review a local MSI for the affected app. You can cancel before installation. See the report for the QEMU tests and their limits. Physical USB boot and general Windows compatibility are unverified. Firefox MSI action 3074 remains unsupported.
 
-[Report and limits](x12.md) · [B01–B06 and X01–X18 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/c70a5e6ff771e5c46b12209103704e2ddb22db00) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x12-dependencies-preview/evidence/x12)
+[Report and limits](x13.md) · [B01–B06 and X01–X18 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/e1c0340a22a3a0683cae9977a7cb65816e48c1a3) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x13-assistance-preview/evidence/x13)
 
 ## Historical owner priority - 19 November 2026
 
