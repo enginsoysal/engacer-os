@@ -21,7 +21,19 @@ static int64_t list_input145(ui_window_runtime144*w,control_state144*c,unsigned 
  *handled=1;list_model144*m=c->model;HANDLE h=w->handle;if(!m){*handled=0;return 0;}
  if(message==7||message==8){list_send145(h,message==7?(unsigned)-7:(unsigned)-8,-1,0,0,0,0,0);return 0;}
  if(message==0x215){m->pressed=-1;return 0;}
- if(message==0x201){if(!w->description.enabled)return 0;f_SetFocus(h);if(!list_live145(h,c,m))return 0;int x=(int16_t)(lp&65535),y=(int16_t)((uint64_t)lp>>16),row=list_hit145(w,c,m,x,y);int result=list_select145(h,c,m,row);if(result<0||!list_live145(h,c,m))return 0;m->pressed=row;m->press_revision=m->revision;f_SetCapture(h);return 0;}
+ if(message==0x201){if(!w->description.enabled)return 0;f_SetFocus(h);if(!list_live145(h,c,m))return 0;int x=(int16_t)(lp&65535),y=(int16_t)((uint64_t)lp>>16),row=list_hit145(w,c,m,x,y);int result=list_select145(h,c,m,row);if(result<0||!list_live145(h,c,m))return 0;m->pressed=row;m->press_x=x;m->press_y=y;m->press_revision=m->revision;f_SetCapture(h);return 0;}
+#ifdef ENGINE_M14
+ if(message==0x200&&(wp&1)&&m->pressed>=0&&f_GetCapture()==h){
+  int dx=(int16_t)lp-m->press_x,dy=(int16_t)((uint64_t)lp>>16)-m->press_y;
+  if(dx>=4||dx<=-4||dy>=4||dy<=-4){
+   int row=m->pressed;m->pressed=-1;
+   if(m->revision==m->press_revision&&(unsigned)row<c->count)
+    list_send145(h,(unsigned)-109,row,0,0,m->rows[row].parameter,m->press_x,m->press_y);
+   if(f_GetCapture()==h)f_ReleaseCapture();
+  }
+  return 0;
+ }
+#endif
  if(message==0x202){int row=m->pressed;m->pressed=-1;uint64_t revision=m->press_revision;int x=(int16_t)(lp&65535),y=(int16_t)((uint64_t)lp>>16);if(f_GetCapture()==h)f_ReleaseCapture();if(!list_live145(h,c,m)||m->revision!=revision||row<0||row!=list_hit145(w,c,m,x,y))return 0;
   int64_t parameter=m->rows[row].parameter;list_send145(h,(unsigned)-2,row,0,0,parameter,x,y);if(!list_live145(h,c,m)||m->revision!=revision)return 0;
   unsigned now=f_GetTickCount();int dx=x-m->last_x,dy=y-m->last_y;unsigned double_=m->last_tick&&m->last_item==row&&(unsigned)(now-m->last_tick)<=500&&dx>=-4&&dx<=4&&dy>=-4&&dy<=4;

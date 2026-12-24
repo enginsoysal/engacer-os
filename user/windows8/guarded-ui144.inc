@@ -4,7 +4,6 @@
 static NORETURN void MS ui_guard144_3(void){fail8("Not implemented: comctl32.dll!#17");}
 static NORETURN void MS ui_guard144_4(void){fail8("Not implemented: comctl32.dll!PropertySheetW");}
 static NORETURN void MS ui_guard144_9(void){fail8("Not implemented: ole32.dll!ReleaseStgMedium");}
-static NORETURN void MS ui_guard144_16(void){fail8("Not implemented: ole32.dll!DoDragDrop");}
 static NORETURN void MS ui_guard144_40(void){fail8("Not implemented: user32.dll!ChildWindowFromPointEx");}
 static NORETURN void MS ui_guard144_41(void){fail8("Not implemented: user32.dll!WindowFromPoint");}
 static NORETURN void MS ui_guard144_52(void){fail8("Not implemented: user32.dll!CheckMenuRadioItem");}
@@ -76,7 +75,6 @@ static const guard_export144 guards144[]={
 {6,17,0,ui_guard144_3},
 {6,0,"PropertySheetW",ui_guard144_4},
 {9,0,"ReleaseStgMedium",ui_guard144_9},
-{9,0,"DoDragDrop",ui_guard144_16},
 {4,0,"ChildWindowFromPointEx",ui_guard144_40},
 {4,0,"WindowFromPoint",ui_guard144_41},
 {4,0,"CheckMenuRadioItem",ui_guard144_52},

@@ -290,6 +290,14 @@ unsigned w8_ui_device_cursor1413(uint64_t handle,wui_device_cursor_view1413 *out
 static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64_t argument,uint64_t extra,trap_frame*f){
  if(extra)return -87;
 #ifdef ENGINE_M14
+ if(op==WUI_DROP_FOLDER14){
+  extern unsigned w8_desktop_drop_folder14(char out[256]);
+  char folder[256]={0};
+  if(argument||!handle||input8.command!=W8_RUN||ui_capture_owner144!=handle||
+     ui_focus_call144(WUI_CAPTURE144,0,1)!=(int64_t)handle)return -5;
+  if(!w8_desktop_drop_folder14(folder)||!prefix8(folder,input8.user_root))return -2;
+  return user8(pointer,folder,sizeof(folder),1)?-998:0;
+ }
  if(op==WUI_ATOM147)return atom_call147(handle,pointer,argument);
  if(op==WUI_MESSAGE148)return handle||argument?-87:message_call148(pointer);
  if(op==WUI_DEVICE_CURSOR1413)return ui_device_cursor1413(handle,pointer,argument);

@@ -79,6 +79,18 @@ static __attribute__((noinline)) void foreign_sync144(void){
 #endif
 }
 #ifdef ENGINE_M14
+/* Derive the target from the compositor, never from a guest path. */
+unsigned w8_desktop_drop_folder14(char out[256]){
+ if(launcher||context11||picker_live12()||dragging||file_dialog_state11.mode||
+    pointer_y+60>=model.height)return 0;
+ uint64_t token=desktop_hit(&model,(int)pointer_x,(int)pointer_y);
+ if(token){
+  desktop_window *window=desktop_lookup(&model,token);
+  if(!window||window->app!=FILES||apps[window-model.windows].closing||
+     (int)pointer_y<window->bounds.y+100)return 0;
+ }else if(target11((int)pointer_x,(int)pointer_y).kind!=I11_BACKGROUND)return 0;
+ return file_destination11(token,out)==V6_OK;
+}
 static uint64_t shell_association_revision148;
 uint64_t w8_desktop_association148(unsigned refresh){
  if(!refresh)return shell_association_revision148;if(shell_association_revision148==INT64_MAX)return 0;

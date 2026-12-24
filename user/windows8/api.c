@@ -2626,9 +2626,99 @@ static int MS f_SetTokenInformation(HANDLE token,unsigned kind,const void *data,
 #include "change-notify145.inc"
 #include "clipboard146.inc"
 #include "picker146.inc"
+#ifdef ENGINE_M14
+/* CF_HDROP to native folders. The source retains control of materialization
+ * until QueryContinueDrag accepts the drop. Never pass COM pointers to the OS. */
+typedef struct {uint16_t format;void *device;unsigned aspect;int index;unsigned medium;} drop_format14;
+typedef struct {unsigned type;HANDLE memory;void *owner;} drop_medium14;
+_Static_assert(sizeof(drop_format14)==32&&sizeof(drop_medium14)==24,"Win64 OLE transfer structures");
+static int drop_copy14(void *object,const char *folder){
+ void **ops=*(void***)object;
+ drop_format14 format={15,0,1,-1,1};
+ drop_medium14 medium={0};
+ int status=((int(MS*)(void*,drop_format14*,drop_medium14*))ops[3])(object,&format,&medium);
+ if(status)return status<0?status:(int)0x80040064;
+ status=(int)0x80040064;
+ if(medium.type==1){
+  size_t size=f_GlobalSize(medium.memory);
+  const uint8_t *data=f_GlobalLock(medium.memory);
+  if(data&&size>=24){
+   uint32_t offset,wide;
+   memcpy(&offset,data,4);memcpy(&wide,data+16,4);
+   if(wide&&offset>=20&&!(offset&1)&&offset<=size-4){
+    const WCHAR *source=(const WCHAR*)(data+offset);
+    size_t units=(size-offset)/2,n=0,leaf=0;
+    while(n<units&&n<512&&source[n]){
+     if(source[n]=='\\'||source[n]=='/')leaf=n+1;
+     ++n;
+    }
+    /* Reject multiple items before writing anything. This target offers
+       single-file copy only. Never replace an existing destination. */
+    if(n<512&&n>leaf&&n+1<units&&!source[n]&&!source[n+1]){
+     char win[512];WCHAR target[512];winpath8(folder,win,sizeof(win));
+     int prefix=utf8_to16(win,target,512);
+     if(prefix>0&&(unsigned)prefix+n-leaf+2<=512){
+      target[prefix]='\\';
+      memcpy(target+prefix+1,source+leaf,(n-leaf+1)*sizeof(*target));
+      if(f_CopyFileW(source,target,1))status=0;
+      else{unsigned error=f_GetLastError();status=(int)(0x80070000u|(error?error&65535:31));}
+     }
+    }
+   }
+  }
+  if(data)f_GlobalUnlock(medium.memory);
+  if(!medium.owner)f_GlobalFree(medium.memory);
+ }
+ if(medium.owner){
+  void **owner=*(void***)medium.owner;
+  ((unsigned(MS*)(void*))owner[2])(medium.owner);
+ }
+ return status;
+}
+static int MS f_DoDragDrop(void *object,void *source,unsigned allowed,unsigned *effect){
+ if(!effect||!object||!source)return (int)0x80070057;
+ *effect=0;
+ if(!(allowed&1))return 0x40101;
+ void **ops=*(void***)source;
+ int(MS *query)(void*,int,unsigned)=(int(MS*)(void*,int,unsigned))ops[3];
+ int(MS *feedback)(void*,unsigned)=(int(MS*)(void*,unsigned))ops[4];
+ HANDLE window=f_GetCapture();
+ if(!window){window=f_GetFocus();if(!window)return 0x40101;f_SetCapture(window);}
+ int result=0x40101;
+ while(f_GetCapture()==window){
+  ui_msg144 msg;
+  int state=f_GetMessageW(&msg,0,0,0);
+  if(state<=0){if(!state)f_PostQuitMessage((int)msg.wp);break;}
+  if(msg.message==0x100&&msg.wp==27){query(source,1,1);break;}
+  if(msg.message<0x200||msg.message>0x209){
+   f_TranslateMessage(&msg);f_DispatchMessageW(&msg);continue;
+  }
+  char folder[256]={0};
+  int valid=ui_call144(WUI_DROP_FOLDER14,window,folder,0)==0&&folder[0];
+  unsigned keys=(unsigned)msg.wp&0x7f;
+  int response=feedback(source,valid?1:0);
+  if(response<0){result=response;break;}
+  response=query(source,0,keys);
+  if(response==0)continue;
+  if(response==0x40100&&valid&&!(keys&3)){
+   if(f_GetCapture()==window)f_ReleaseCapture();
+   int error=drop_copy14(object,folder);
+   if(error)result=error;
+   else{*effect=1;result=0x40100;}
+  }else if(response<0)result=response;
+  break;
+ }
+ if(f_GetCapture()==window)f_ReleaseCapture();
+ return result;
+}
+
+#endif
 typedef struct {const char*name;void*address;unsigned provider;} api8;
 #define API8(name,provider) {#name,(void*)(uintptr_t)&f_##name,provider}
 static const api8 api8_table[]={
+#ifdef ENGINE_M14
+ API8(DoDragDrop,9),
+#endif
  API8(VerSetConditionMask,1),API8(CoCreateInstance,9),API8(CoGetClassObject,9),API8(CoRegisterClassObject,9),API8(CoRevokeClassObject,9),API8(CLSIDFromProgID,9),
  API8(VerifyVersionInfoW,1),
  API8(GetOpenFileNameW,7),API8(GetSaveFileNameW,7),API8(CommDlgExtendedError,7),
