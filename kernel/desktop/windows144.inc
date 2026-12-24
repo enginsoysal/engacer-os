@@ -79,6 +79,7 @@ static __attribute__((noinline)) void foreign_sync144(void){
 #endif
 }
 #ifdef ENGINE_M14
+static i11_target target11(int,int);
 /* Derive the target from the compositor, never from a guest path. */
 unsigned w8_desktop_drop_folder14(char out[256]){
  if(launcher||context11||picker_live12()||dragging||file_dialog_state11.mode||

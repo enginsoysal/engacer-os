@@ -49,11 +49,23 @@ static HANDLE MS f_LoadIconW(HANDLE module,const WCHAR*name){return icon_load144
 static HANDLE MS f_LoadBitmapW(HANDLE module,const WCHAR*name){unsigned error;HANDLE resource=pe8_find_resource(module,(const WCHAR*)(uintptr_t)2,name,0x409,0,&error);if(error){last8(error);return 0;}const void*data;unsigned bytes;error=pe8_resource_data(module,resource,&data,&bytes);if(error){last8(error);return 0;}return image_load_dib144(resource,data,bytes,2,0,0,0);}
 static HANDLE MS f_LoadImageW(HANDLE module,const WCHAR*name,unsigned type,int width,int height,unsigned flags){if(width<0||height<0||(flags&~0x8040u)){last8(50);return 0;}if(type==1){if(flags&0x40){if(!width)width=32;if(!height)height=32;}return icon_load144(module,name,(unsigned)width,(unsigned)height,(flags&0x8000)!=0);}if(!type&&!width&&!height&&!flags)return f_LoadBitmapW(module,name);last8(50);return 0;}
 static int MS f_DestroyIcon(HANDLE handle){lock_enter142(&image_lock144);image_object144*p=image_find144(handle,1);if(!p||p->shared){lock_leave142(&image_lock144);if(p)last8(87);return 0;}image_destroy144(p);lock_leave142(&image_lock144);return 1;}
+/* Solid RGB brushes have the same lifetime and per-process handle
+ * namespace as other GDI objects. They do not own a bitmap. */
+static HANDLE MS f_CreateSolidBrush(uint32_t color){
+ if(color&0xff000000u){last8(50);return 0;}
+ lock_enter142(&image_lock144);
+ image_object144 *brush=image_new144(4,0,0);
+ if(brush)brush->background=color;
+ HANDLE result=brush?brush->handle:0;
+ lock_leave142(&image_lock144);
+ return result;
+}
 static int MS f_DeleteObject(HANDLE handle){
 #ifdef ENGINE_M14
  if(font_handle148(handle))return font_delete148(handle);
 #endif
-lock_enter142(&image_lock144);image_object144*p=image_find144(handle,2);if(!p){lock_leave142(&image_lock144);return 0;}
+lock_enter142(&image_lock144);image_object144*p=image_find144(handle,0);
+if(!p||(p->kind!=2&&p->kind!=4)){lock_leave142(&image_lock144);last8(6);return 0;}
 #ifdef ENGINE_M14
 if(p->selected_dc){p->delete_pending=1;lock_leave142(&image_lock144);return 1;}
 #endif

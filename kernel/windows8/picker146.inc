@@ -89,6 +89,15 @@ static int64_t picker_begin146(uint64_t address,uint64_t directory,unsigned save
  if(!cwd[0]){if(path_user_alias143(&context,cwd,sizeof(cwd))||path_append143(cwd,"\\Documents",sizeof(cwd))){error=2;goto fail;}}
  unsigned full=0;for(unsigned i=0;file[i];++i)if(file[i]=='/'||file[i]=='\\'||file[i]==':')full=1;
  const char*selected=full?file:initial[0]?initial:cwd;
+ /* A drive root is a virtual shell location, not a grant. For an empty
+    file selection use Documents without weakening explicit path checks. */
+ char documents[1024];
+ if(!file[0]&&(initial[0]=='C'||initial[0]=='c')&&initial[1]==':'&&
+    (initial[2]=='\\'||initial[2]=='/')&&!initial[3]){
+  if(path_user_alias143(&context,documents,sizeof(documents))||
+     path_append143(documents,"\\Documents",sizeof(documents))){error=2;goto fail;}
+  selected=documents;
+ }
  if(path_policy143(&context,selected,cwd,0,&resolved)||!path8(resolved.native,0)){error=2;goto fail;}
  memcpy(r->view.directory,resolved.native,256);
  if(full){unsigned end=length8(r->view.directory),begin=end;while(begin&&r->view.directory[begin-1]!='/')--begin;

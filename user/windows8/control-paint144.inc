@@ -15,8 +15,8 @@ static void control_paint144(HANDLE h,control_state144*c){native_paint144 paint;
  ui_window_runtime144*w=ui_window_lookup144(h);if(!w||!d){f_EndPaint(h,&paint);return;}win_rect144 client=d->clip;HANDLE brush=6;f_SetBkMode(dc,1);
  ui_window_runtime144*parent=ui_window_lookup144(w->description.parent);if(c->kind==C144_STATIC&&parent&&!f_wcscmp(parent->class_->name,u"#32770"))brush=16;
  unsigned color_message=c->kind==C144_STATIC?0x138:c->kind==C144_EDIT?0x133:c->kind==C144_BUTTON?0x135:c->kind==C144_LISTBOX?0x134:0;
- if(parent&&color_message){HANDLE requested=(HANDLE)f_SendMessageW(parent->handle,color_message,dc,(int64_t)h);w=ui_window_lookup144(h);d=dc_lookup144(dc);if(!w||!d||!w->control){f_EndPaint(h,&paint);return;}c=w->control;if(requested>=1&&requested<=31)brush=requested;}
- f_FillRect(dc,&client,brush);
+ if(parent&&color_message){HANDLE requested=(HANDLE)f_SendMessageW(parent->handle,color_message,dc,(int64_t)h);w=ui_window_lookup144(h);d=dc_lookup144(dc);if(!w||!d||!w->control){f_EndPaint(h,&paint);return;}c=w->control;if(requested)brush=requested;}
+ if(!f_FillRect(dc,&client,brush)&&brush>31)f_FillRect(dc,&client,6);
 #ifdef ENGINE_M14
  if(c->kind==C144_PROGRESS){progress_paint148(d,c,&client,w->description.style);f_EndPaint(h,&paint);return;}
 #endif

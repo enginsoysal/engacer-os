@@ -143,7 +143,17 @@ static uint32_t MS f_SetBkColor(HANDLE dc,uint32_t color){native_dc144*d=dc_look
 static int MS f_SetBkMode(HANDLE dc,int mode){native_dc144*d=dc_lookup144(dc);if(!d||mode<1||mode>2){last8(87);return 0;}int old=d->background_mode;d->background_mode=mode;return old;}
 static unsigned MS f_GetSysColor(int index){switch(index){case 5:case 14:return 0xffffff;case 8:case 18:return 0;case 15:return 0xf0f0f0;case 13:return 0xc77800;case 16:return 0xa0a0a0;default:last8(50);return 0;}}
 static HANDLE MS f_GetSysColorBrush(int index){if(index<0||index>30){last8(87);return 0;}return(HANDLE)(unsigned)index+1;}
-static int MS f_FillRect(HANDLE dc,const win_rect144*r,HANDLE brush){native_dc144*d=dc_lookup144(dc);if(!d||!r||brush<1||brush>31){last8(50);return 0;}if(r->left>=r->right||r->top>=r->bottom)return 1;int64_t width=(int64_t)r->right-r->left,height=(int64_t)r->bottom-r->top;if(width>16384||height>16384){last8(87);return 0;}wui_draw144 draw={.kind=1,.color=color_native144(f_GetSysColor((int)brush-1)),.bounds={r->left,r->top,(int)width,(int)height}};return draw_call144(d,&draw);}
+static int MS f_FillRect(HANDLE dc,const win_rect144*r,HANDLE brush){native_dc144*d=dc_lookup144(dc);if(!d||!r||!brush){last8(87);return 0;}
+ uint32_t color;
+ if(brush<=31)color=f_GetSysColor((int)brush-1);
+ else{
+  lock_enter142(&image_lock144);
+  image_object144 *solid=image_find144(brush,4);
+  if(!solid){lock_leave142(&image_lock144);return 0;}
+  color=solid->background;
+  lock_leave142(&image_lock144);
+ }
+ if(r->left>=r->right||r->top>=r->bottom)return 1;int64_t width=(int64_t)r->right-r->left,height=(int64_t)r->bottom-r->top;if(width>16384||height>16384){last8(87);return 0;}wui_draw144 draw={.kind=1,.color=color_native144(color),.bounds={r->left,r->top,(int)width,(int)height}};return draw_call144(d,&draw);}
 static int text_command144(const WCHAR*text,int count,wui_draw144*draw){if(count<0||count>159||(!text&&count)){last8(87);return 0;}WCHAR copy[160];if(count)memcpy(copy,text,(unsigned)count*2);copy[count]=0;if(utf16_to8(copy,draw->text,sizeof(draw->text))<0){last8(1113);return 0;}return 1;}
 static int MS f_GetTextExtentPoint32W(HANDLE dc,const WCHAR*text,int count,void*out){native_dc144*d=dc_lookup144(dc);if(!d||!out){last8(87);return 0;}wui_draw144 draw={0};
 #ifdef ENGINE_M14

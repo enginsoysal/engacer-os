@@ -2715,7 +2715,15 @@ static int MS f_DoDragDrop(void *object,void *source,unsigned allowed,unsigned *
 #endif
 typedef struct {const char*name;void*address;unsigned provider;} api8;
 #define API8(name,provider) {#name,(void*)(uintptr_t)&f_##name,provider}
+/* Case-sensitive UTF-16 ordering. Locale-specific collation remains
+ * outside this runtime's invariant string subset. */
+static int MS f_lstrcmpW(const WCHAR *left,const WCHAR *right){
+ if(!left||!right){last8(87);return left?1:right?-1:0;}
+ while(*left&&*left==*right){++left;++right;}
+ return (*left>*right)-(*left<*right);
+}
 static const api8 api8_table[]={
+ API8(CreateSolidBrush,8),API8(lstrcmpW,1),
 #ifdef ENGINE_M14
  API8(DoDragDrop,9),
 #endif
