@@ -1,0 +1,18 @@
+{
+  "pin": {
+    "build": "d6ac478fdf8359cc4ea5a985292c812b",
+    "iso": "56b2476b02d3b66efd5b5b415758d184a050df9602dbfafcde879340bf7923c9"
+  },
+  "old": 1,
+  "new": 2,
+  "peer": {
+    "/Data/Windows/InstallGenerations/{00631DB6-C3D0-4234-8D88-C7E36A67F5E4}": "7c9fa136d4413fa6173637e883b6998d32e1d675f88cddff9dcbcf331820f4b8",
+    "/Applications/Windows/{00631DB6-C3D0-4234-8D88-C7E36A67F5E4}/.EngacerMSI/source.msi": "4baa317889907169e7c950a1baf6b1102848ea090a16454003b8d63b8f2b474e",
+    "/Applications/Windows/{00631DB6-C3D0-4234-8D88-C7E36A67F5E4}/probe.exe": "54d121f1422fa67cf35d156d04ea0c136763f364928bc7e9ee5d8ce215cad233",
+    "/Applications/Windows/{00631DB6-C3D0-4234-8D88-C7E36A67F5E4}/token.dll": "4855f2e94b748edfc5fb7dc9f95c88c7e00556ac9e067da3a0812f7ea3030866",
+    "/Applications/Windows/{00631DB6-C3D0-4234-8D88-C7E36A67F5E4}/choice.dll": "b7d745b7d2ad4c9aae580bca9962d9402c12a8e6315473b1506a7f13031192ba",
+    "/Applications/Windows/{00631DB6-C3D0-4234-8D88-C7E36A67F5E4}/product.bin": "0c82730b29e24d8de93338cbdf1eae3ea770458199f92ab987d11e2cc8e71ba4"
+  },
+  "notice": "The installation changed. Select the app and its dependency again.",
+  "disk": "174936813ee3eb024851a7939017044663072e8483f4d46371e3b4d4a6383b22"
+}

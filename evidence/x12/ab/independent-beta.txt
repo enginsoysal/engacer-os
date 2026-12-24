@@ -1,0 +1,10 @@
+Mapped PE image: probe.exe bytes=12288 source-fnv32=1564985154
+PE source path: /Applications/Windows/{F9FB4D50-53FA-458A-ABD8-C986C0D29A0D}/probe.exe
+Running the Windows executable in a protected process.
+
+Mapped PE image: token.dll bytes=20480 source-fnv32=3799012768
+PE source path: /Applications/Windows/{F9FB4D50-53FA-458A-ABD8-C986C0D29A0D}/token.dll
+READ T V 3d8d2c5f
+Mapped PE image: choice.dll bytes=20480 source-fnv32=908071260
+PE source path: /Applications/Windows/{F9FB4D50-53FA-458A-ABD8-C986C0D29A0D}/choice.dll
+READ C V 60d3ca49

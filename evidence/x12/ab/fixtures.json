@@ -1,0 +1,32 @@
+{
+  "values": {
+    "at": 1715438495,
+    "bt": 1032662111,
+    "bc": 1624492617,
+    "gc": 900168083
+  },
+  "alpha": {
+    "guid": "{925D71DB-011E-4789-918C-E1D7E9D6C423}",
+    "msi": "a6a420ff91dcb62774acc501ea5cfac3ddd4c2c2923853f5776a0ad4a0c7758a",
+    "files": {
+      "probe.exe": "54d121f1422fa67cf35d156d04ea0c136763f364928bc7e9ee5d8ce215cad233",
+      "token.dll": "f63fe97a50aa46643f5d38e91a247ac0833ceca872171f4f1b9d6aa9cbf144ee"
+    }
+  },
+  "beta": {
+    "guid": "{F9FB4D50-53FA-458A-ABD8-C986C0D29A0D}",
+    "msi": "bb90bdbeb8fbe46149eeff66ba4f0cd8e02cdd7eb6b44628b7b94b5bd8f5be7b",
+    "files": {
+      "probe.exe": "54d121f1422fa67cf35d156d04ea0c136763f364928bc7e9ee5d8ce215cad233",
+      "token.dll": "41b6091bb1cd73df676f7d8a06f0bb29a78df59c7b803c6e0f13e027d925357e",
+      "choice.dll": "7e3db5e5971ebdcf8feb4b12448fd2a3e856903b212765e0b4b6d4ec076be2d7"
+    }
+  },
+  "gamma": {
+    "guid": "{8CAE93EA-ED50-482B-A784-73415FF622CB}",
+    "msi": "b05d7caa3aed785c64cae22617f44df7b97530f90dda84aa37045a631ff1e6db",
+    "files": {
+      "choice.dll": "ca4f62f7a7740885a44483c0efd180ec092634a9ee6563733ac5316c6ca834c6"
+    }
+  }
+}

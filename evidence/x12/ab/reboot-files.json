@@ -1,0 +1,17 @@
+{
+  "/Applications/Windows/{925D71DB-011E-4789-918C-E1D7E9D6C423}/.EngacerMSI/source.msi": "a6a420ff91dcb62774acc501ea5cfac3ddd4c2c2923853f5776a0ad4a0c7758a",
+  "/Applications/Windows/{925D71DB-011E-4789-918C-E1D7E9D6C423}/probe.exe": "54d121f1422fa67cf35d156d04ea0c136763f364928bc7e9ee5d8ce215cad233",
+  "/Applications/Windows/{925D71DB-011E-4789-918C-E1D7E9D6C423}/token.dll": "f63fe97a50aa46643f5d38e91a247ac0833ceca872171f4f1b9d6aa9cbf144ee",
+  "/Applications/Windows/{925D71DB-011E-4789-918C-E1D7E9D6C423}/product.bin": "ff6cc063f278c062df003d6f5ce71cd1e2e356c551e28bad1114b74186ebc76b",
+  "/Applications/Windows/{F9FB4D50-53FA-458A-ABD8-C986C0D29A0D}/.EngacerMSI/source.msi": "bb90bdbeb8fbe46149eeff66ba4f0cd8e02cdd7eb6b44628b7b94b5bd8f5be7b",
+  "/Applications/Windows/{F9FB4D50-53FA-458A-ABD8-C986C0D29A0D}/probe.exe": "54d121f1422fa67cf35d156d04ea0c136763f364928bc7e9ee5d8ce215cad233",
+  "/Applications/Windows/{F9FB4D50-53FA-458A-ABD8-C986C0D29A0D}/token.dll": "41b6091bb1cd73df676f7d8a06f0bb29a78df59c7b803c6e0f13e027d925357e",
+  "/Applications/Windows/{F9FB4D50-53FA-458A-ABD8-C986C0D29A0D}/choice.dll": "7e3db5e5971ebdcf8feb4b12448fd2a3e856903b212765e0b4b6d4ec076be2d7",
+  "/Applications/Windows/{F9FB4D50-53FA-458A-ABD8-C986C0D29A0D}/product.bin": "d8f1ff064b5ffae38aaa0a6832b5679b5dab3b710f5e96e5714893e09adf0c90",
+  "/Applications/Windows/{8CAE93EA-ED50-482B-A784-73415FF622CB}/.EngacerMSI/source.msi": "b05d7caa3aed785c64cae22617f44df7b97530f90dda84aa37045a631ff1e6db",
+  "/Applications/Windows/{8CAE93EA-ED50-482B-A784-73415FF622CB}/choice.dll": "ca4f62f7a7740885a44483c0efd180ec092634a9ee6563733ac5316c6ca834c6",
+  "/Applications/Windows/{8CAE93EA-ED50-482B-A784-73415FF622CB}/product.bin": "6362a9802b837649ab027b2605adedcf1771a6ba3486b09d701d18f3088b6629",
+  "/Applications/Windows/{925D71DB-011E-4789-918C-E1D7E9D6C423}/Dependencies/{8CAE93EA-ED50-482B-A784-73415FF622CB}/.EngacerMSI/source.msi": "b05d7caa3aed785c64cae22617f44df7b97530f90dda84aa37045a631ff1e6db",
+  "/Applications/Windows/{925D71DB-011E-4789-918C-E1D7E9D6C423}/Dependencies/{8CAE93EA-ED50-482B-A784-73415FF622CB}/choice.dll": "ca4f62f7a7740885a44483c0efd180ec092634a9ee6563733ac5316c6ca834c6",
+  "/Applications/Windows/{925D71DB-011E-4789-918C-E1D7E9D6C423}/Dependencies/{8CAE93EA-ED50-482B-A784-73415FF622CB}/product.bin": "19cd638cbb17eca5dfd1f8ae1bed83abcfcd883045ca37ec0165d6f396b22d89"
+}

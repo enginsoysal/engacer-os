@@ -1,0 +1,5 @@
+unaltered 0
+skip_digest 10
+skip_checksum 9
+ignore_flags 4
+allow_duplicate 3

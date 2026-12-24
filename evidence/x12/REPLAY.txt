@@ -1,0 +1,42 @@
+X12 | Replaying the two QEMU experiments
+
+The offline checks inspect saved observations, not a running machine.
+From this directory with Python 3.12:
+
+python check.py --iso PATH_TO_DOWNLOADED_ISO
+python verify_ab.py ab
+
+For live tests use a clean Windows x64 checkout of x12-dependencies-preview,
+CPython 3.12 with the locked desktop requirements, the project LLVM tools,
+QEMU with OVMF, and the original CMake MSI pinned by tests/m14/h08_base.py.
+Use disposable disks only. The shared install helper stages that CMake MSI
+in Downloads on a stopped disk. It is not installed or used as an X12 app.
+These are new randomized probes and not third-party compatibility tests.
+
+Copy the runners directory outside the checkout, to ../runners relative to
+the repository root. Place the original CMake MSI as the only MSI in ../h04.
+Build from a clean checkout of the exact source commit named in the guide.
+The test tools need the dist manifest, maps and ELF files from the build.
+Compare the ISO to pin.json before running. A different digest tests a
+different build. Run the following from the source checkout (PowerShell).
+Use fresh output paths. Do not use Python -O.
+
+python -B tools/build/m14_local.py
+python -B ../runners/base_only.py
+python -B ../runners/qa12/test.py ../runners/final/base runAB
+python -B ../runners/qa12/verify_ab.py ../runners/qa12/runAB
+python -B ../runners/qa12/fixtures.py ../runners/gen12/inputs
+python -B ../runners/gen12/run.py ../runners/final/base runC ../runners/gen12/inputs --release
+
+The base and C scripts read the guest display/control model and symbols.
+The two tests issue desktop input. They stage files on stopped clones.
+The B negative case deliberately writes a valid different DLL on a stopped
+copy without updating the MSI journal. C reads the original ticket in
+memory and reuses the actual open dialog after reinstalling in a second
+window. No guest code or decision is replaced. Test data and GUI controls
+are build-specific. Host paths, full disks, raw framebuffers and emulator
+argument files are omitted from this public evidence package.
+
+The tagged tree includes tests/m14/x12_payload.py for host mutation tests.
+The candidate source commit predates that test and the public evidence.
+
