@@ -5,6 +5,46 @@
 #include <engine/sha256.h>
 #include <engine/winproduct147.h>
 static msia_plan147 *active_plan147;
+static unsigned exe_word147(const uint8_t *p){
+ return p[0]|((unsigned)p[1]<<8);
+}
+static uint32_t exe_dword147(const uint8_t *p){
+ return exe_word147(p)|((uint32_t)exe_word147(p+2)<<16);
+}
+/* Identify an EXE header for diagnostics only. A matching machine does not
+   establish loadability or grant authority to run the deferred action. */
+static const char *exe_header147(msi8_stream_reader *reader){
+ uint8_t dos[64],pe[26];
+ const char *invalid="invalid EXE header",*unavailable="source unavailable";
+ if(reader->bytes<sizeof(dos))return invalid;
+ if(!msi8_read_stream(reader,0,dos,sizeof(dos)))return unavailable;
+ uint64_t at=exe_dword147(dos+60);
+ if(dos[0]!='M'||dos[1]!='Z'||at<sizeof(dos)||at+sizeof(pe)>reader->bytes)return invalid;
+ if(!msi8_read_stream(reader,at,pe,sizeof(pe)))return unavailable;
+ unsigned machine=exe_word147(pe+4),sections=exe_word147(pe+6);
+ unsigned optional=exe_word147(pe+20),flags=exe_word147(pe+22),magic=exe_word147(pe+24);
+ if(exe_dword147(pe)!=0x4550||!(flags&2)||(flags&0x2000)||!sections||
+    at+24+optional+40ull*sections>reader->bytes)return invalid;
+ if(machine==0x14c)return magic==0x10b&&optional>=96?"x86 EXE":invalid;
+ if(machine==0x8664)return magic==0x20b&&optional>=112?"x64 EXE":invalid;
+ return "unrecognized EXE machine";
+}
+static const char *exe_source147(const char *source){
+ char name[128]="Binary.";
+ if(!source||!source[0]||len8(source)>=sizeof(name)-7)return "source unavailable";
+ msi8_table table=msi8_table_open("Binary");
+ unsigned matches=0;
+ if(table.columns==2)for(unsigned row=0;row<table.rows;++row)
+  if(equal8(msi8_text(&table,row,0),source))++matches;
+ if(table.data.data)free8(table.data.data);
+ if(matches!=1)return "source unavailable";
+ append8(name,source,sizeof(name));
+ msi8_stream_reader reader;
+ if(!msi8_open_stream(name,&reader))return "source unavailable";
+ const char *result=exe_header147(&reader);
+ msi8_close_stream(&reader);
+ return result;
+}
 static void require147(int condition,const char *message){if(!condition)fail8(message);}
 static void *allocate_plan147(void *context,size_t bytes){(void)context;return alloc8(bytes);}
 static void release_plan147(void *context,void *p){(void)context;free8(p);}
@@ -111,6 +151,13 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
     do{digits[count++]=(char)('0'+value%10);value/=10;}while(value);
     while(count)reason[at++]=digits[--count];
     reason[at]=0;
+    /* Low six bits select the action and its source. Preserve all option
+       bits in the reported type and leave the admission decision unchanged. */
+    if((action.kind&0x3f)==2){
+     append8(reason," (",sizeof(reason));
+     append8(reason,exe_source147(action.source),sizeof(reason));
+     append8(reason,")",sizeof(reason));
+    }
     append8(reason,". No installation was started.",sizeof(reason));
     fail8(reason);
    }
