@@ -130,14 +130,17 @@ static unsigned capture_exes147(msia_plan147 *plan,exe_step147 *steps){
    ++phase;
    continue;
   }
+  require147(a->kind==MSIA_DEFERRED_EXE147||a->kind==MSIA_PROPERTY147,"Unsupported action in MSI executable sequence.");
+  /* Costing has not run. Passing no resolver rejects file and component
+     references instead of treating an unresolved path as an empty value. */
+  char formatted[4097];
+  require147(!msip_format147(&plan->properties,a->target,formatted,sizeof(formatted),0,0),
+             "Cannot format MSI executable arguments.");
   if(a->kind==MSIA_PROPERTY147){
-   require147(!msia_property_action147(plan,i),"MSI property assignment failed during EXE planning.");
+   require147(!msip_set147(&plan->properties,a->source,formatted),"MSI property assignment failed during EXE planning.");
    continue;
   }
-  require147(a->kind==MSIA_DEFERRED_EXE147,"Unsupported action in MSI executable sequence.");
   require147(phase==1,"Deferred MSI executable outside installation transaction.");
-  char formatted[4097];
-  require147(!msia_format147(plan,a->target,formatted,sizeof(formatted)),"Cannot format MSI executable arguments.");
   unsigned bytes=len8(formatted)+1;
   char *copy=alloc8(bytes);
   require147(copy!=0,"Not enough memory for MSI executable arguments.");
