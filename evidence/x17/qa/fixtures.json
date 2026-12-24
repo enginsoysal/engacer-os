@@ -1,0 +1,730 @@
+{
+  "firefox": {
+    "sha256": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+    "bytes": 95924224,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+      "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "PRIVATE_BROWSING_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "REGISTER_DEFAULT_AGENT": "true",
+      "EXTRACT_DIR": "__DEFAULT__",
+      "Manufacturer": "Mozilla",
+      "ProductCode": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Firefox 160.0.1 x64 en-US",
+      "ProductVersion": "160.0.1.0",
+      "UpgradeCode": "{3118AB4C-B433-4FBB-B9FA-8F9CA4B5C103}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "EXTRACT_DIR <> \"__DEFAULT__\"",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1604"
+      ]
+    ],
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816"
+  },
+  "thunderbird": {
+    "sha256": "c65166a95d33b6e8b677f15ab94aebe4c57e50ef3c87ae200e3833a74a33d7fb",
+    "bytes": 74743808,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+      "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "EXTRACT_DIR": "__DEFAULT__",
+      "Manufacturer": "*",
+      "ProductCode": "{18D4D2F4-B394-48A2-8886-9C68180CEAD5}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Thunderbird 140.6.0esr x64 en-US",
+      "ProductVersion": "140.6.0.0",
+      "UpgradeCode": "{53BA97BB-F0FB-476D-BAF5-E2D649F39A31}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /LaunchedFromMSI"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "EXTRACT_DIR <> \"__DEFAULT__\"",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1604"
+      ]
+    ],
+    "stream": "63a7035b1d1114791055ae0d138cd34411650383bb72766b6ce4d846fc66cae2"
+  },
+  "path": {
+    "sha256": "1bfb7b680f1abcf2928c1c81afaf859ed669f3b63963818e573b6c4ddd838cbe",
+    "bytes": 95924224,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "C:\\Program Files\\Test 725ecb4be5eb9cd0",
+      "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "PRIVATE_BROWSING_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "REGISTER_DEFAULT_AGENT": "true",
+      "EXTRACT_DIR": "__DEFAULT__",
+      "Manufacturer": "Mozilla",
+      "ProductCode": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Firefox 160.0.1 x64 en-US",
+      "ProductVersion": "160.0.1.0",
+      "UpgradeCode": "{3118AB4C-B433-4FBB-B9FA-8F9CA4B5C103}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "EXTRACT_DIR <> \"__DEFAULT__\"",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1604"
+      ]
+    ],
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816"
+  },
+  "name": {
+    "sha256": "2d4f6eeb4793178f5c5ed042fc1da35c2ffcb20b6e6522728bbb31216820e292",
+    "bytes": 95924224,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+      "INSTALL_DIRECTORY_NAME": "App Name 0e11c7930e",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "PRIVATE_BROWSING_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "REGISTER_DEFAULT_AGENT": "true",
+      "EXTRACT_DIR": "__DEFAULT__",
+      "Manufacturer": "Mozilla",
+      "ProductCode": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Firefox 160.0.1 x64 en-US",
+      "ProductVersion": "160.0.1.0",
+      "UpgradeCode": "{3118AB4C-B433-4FBB-B9FA-8F9CA4B5C103}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "EXTRACT_DIR <> \"__DEFAULT__\"",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1604"
+      ]
+    ],
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816"
+  },
+  "extract": {
+    "sha256": "57b1db077a62a84845b10ef5497dae4fa305975643290f41fb9ad1df166a3221",
+    "bytes": 95924224,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+      "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "PRIVATE_BROWSING_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "REGISTER_DEFAULT_AGENT": "true",
+      "EXTRACT_DIR": "C:\\Temporary Files\\Extract a0fae6cfb1",
+      "Manufacturer": "Mozilla",
+      "ProductCode": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Firefox 160.0.1 x64 en-US",
+      "ProductVersion": "160.0.1.0",
+      "UpgradeCode": "{3118AB4C-B433-4FBB-B9FA-8F9CA4B5C103}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "EXTRACT_DIR <> \"__DEFAULT__\"",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1604"
+      ]
+    ],
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816"
+  },
+  "late": {
+    "sha256": "92de833a5c4db51d06e089aec7b68b26c2098ff2af59c0613b04aecc2305c233",
+    "bytes": 95924224,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+      "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "PRIVATE_BROWSING_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "REGISTER_DEFAULT_AGENT": "true",
+      "EXTRACT_DIR": "C:\\Temporary Files\\Extract 8483c06bacf96d",
+      "Manufacturer": "Mozilla",
+      "ProductCode": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Firefox 160.0.1 x64 en-US",
+      "ProductVersion": "160.0.1.0",
+      "UpgradeCode": "{3118AB4C-B433-4FBB-B9FA-8F9CA4B5C103}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ],
+      "SetAfterCapture": [
+        "51",
+        "EXTRACT_DIR",
+        "__DEFAULT__"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "EXTRACT_DIR <> \"__DEFAULT__\"",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1604"
+      ],
+      [
+        "SetAfterCapture",
+        "1",
+        "1605"
+      ]
+    ],
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816"
+  },
+  "ordered": {
+    "sha256": "cc786015c31677d57013c34513e76877f4cf551b2536b908ead5a9e267a900f4",
+    "bytes": 95924224,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+      "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "PRIVATE_BROWSING_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "REGISTER_DEFAULT_AGENT": "true",
+      "EXTRACT_DIR": "C:\\Temporary Files\\Extract 59fcb2846c463f",
+      "Manufacturer": "Mozilla",
+      "ProductCode": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Firefox 160.0.1 x64 en-US",
+      "ProductVersion": "160.0.1.0",
+      "UpgradeCode": "{3118AB4C-B433-4FBB-B9FA-8F9CA4B5C103}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ],
+      "SetAfterCapture": [
+        "51",
+        "EXTRACT_DIR",
+        "__DEFAULT__"
+      ],
+      "CheckAfterCapture": [
+        "3074",
+        "WrappedExe",
+        "/check=[EXTRACT_DIR]"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "EXTRACT_DIR <> \"__DEFAULT__\"",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1604"
+      ],
+      [
+        "SetAfterCapture",
+        "1",
+        "1605"
+      ],
+      [
+        "CheckAfterCapture",
+        "EXTRACT_DIR = \"__DEFAULT__\"",
+        "1606"
+      ]
+    ],
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816"
+  },
+  "none": {
+    "sha256": "2ac699632f5a46b8155ab6d3e5d713f6de8901c3b53923bce058499acf9f212a",
+    "bytes": 95924224,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+      "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "PRIVATE_BROWSING_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "REGISTER_DEFAULT_AGENT": "true",
+      "EXTRACT_DIR": "__DEFAULT__",
+      "Manufacturer": "Mozilla",
+      "ProductCode": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Firefox 160.0.1 x64 en-US",
+      "ProductVersion": "160.0.1.0",
+      "UpgradeCode": "{3118AB4C-B433-4FBB-B9FA-8F9CA4B5C103}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "0",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "0",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "0",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "0",
+        "1604"
+      ]
+    ],
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816"
+  },
+  "invalid": {
+    "sha256": "71e62e9d61d810cac9f6a1947ec0ac566084ee0c20e11ba2beaf7f837fb52284",
+    "bytes": 95924224,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+      "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "PRIVATE_BROWSING_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "REGISTER_DEFAULT_AGENT": "true",
+      "EXTRACT_DIR": "__DEFAULT__",
+      "Manufacturer": "Mozilla",
+      "ProductCode": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Firefox 160.0.1 x64 en-US",
+      "ProductVersion": "160.0.1.0",
+      "UpgradeCode": "{3118AB4C-B433-4FBB-B9FA-8F9CA4B5C103}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "EXTRACT_DIR = (",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1604"
+      ]
+    ],
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816"
+  },
+  "unresolved": {
+    "sha256": "b5025763d1b02582e7936359f3d48f7f680c89e6001aebe1ac2208e52562c9e2",
+    "bytes": 95924224,
+    "properties": {
+      "ALLUSERS": "1",
+      "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+      "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+      "TASKBAR_SHORTCUT": "true",
+      "DESKTOP_SHORTCUT": "true",
+      "START_MENU_SHORTCUT": "true",
+      "PRIVATE_BROWSING_SHORTCUT": "true",
+      "INSTALL_MAINTENANCE_SERVICE": "true",
+      "REMOVE_DISTRIBUTION_DIR": "true",
+      "PREVENT_REBOOT_REQUIRED": "false",
+      "OPTIONAL_EXTENSIONS": "true",
+      "REGISTER_DEFAULT_AGENT": "true",
+      "EXTRACT_DIR": "__DEFAULT__",
+      "Manufacturer": "Mozilla",
+      "ProductCode": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+      "ProductLanguage": "0",
+      "ProductName": "Mozilla Firefox 160.0.1 x64 en-US",
+      "ProductVersion": "160.0.1.0",
+      "UpgradeCode": "{3118AB4C-B433-4FBB-B9FA-8F9CA4B5C103}"
+    },
+    "actions": {
+      "RunInstallNoDir": [
+        "3074",
+        "WrappedExe",
+        "/target=[#MissingFile]"
+      ],
+      "RunInstallDirPath": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunInstallDirName": [
+        "3074",
+        "WrappedExe",
+        "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /PrivateBrowsingShortcut=[PRIVATE_BROWSING_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /RegisterDefaultAgent=[REGISTER_DEFAULT_AGENT] /LaunchedFromMSI"
+      ],
+      "RunExtractOnly": [
+        "3074",
+        "WrappedExe",
+        "/ExtractDir=[EXTRACT_DIR]"
+      ]
+    },
+    "sequence": [
+      [
+        "RunExtractOnly",
+        "EXTRACT_DIR <> \"__DEFAULT__\"",
+        "1601"
+      ],
+      [
+        "RunInstallDirName",
+        "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1602"
+      ],
+      [
+        "RunInstallDirPath",
+        "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1603"
+      ],
+      [
+        "RunInstallNoDir",
+        "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+        "1604"
+      ]
+    ],
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816"
+  }
+}
