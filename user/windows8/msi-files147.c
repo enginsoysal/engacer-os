@@ -268,7 +268,20 @@ static unsigned check_required_image1412(const stage147 *stage,unsigned index){
   const w8_dependency_request1412 *required=&job8->dependency_requirement1412;
   const uint8_t *pe=image.image;
   unsigned magic=required->machine==0x8664?0x020b:required->machine==0x014c?0x010b:0;
-  if(magic&&!ver_open147(&file,required_image_read1412,&image,image.length,&version)&&
+  if(w8_direct_import13(required)){
+   /* The import does not specify a VERSIONINFO resource. Validate the
+      candidate as an x64 DLL. Only actual runtime binding resolves it. */
+   if(image.length>=64&&ver_u16_147(pe)==0x5a4d){
+    uint32_t at=ver_u32_147(pe+60);
+    if(ver_span147(at,26,image.length)&&ver_u32_147(pe+at)==0x4550&&
+       ver_u16_147(pe+at+4)==required->machine&&(ver_u16_147(pe+at+22)&0x2002)==0x2002&&
+       ver_u16_147(pe+at+24)==magic){
+     unsigned sections=ver_u16_147(pe+at+6),options=ver_u16_147(pe+at+20);
+     if(sections&&options>=112&&ver_span147((uint64_t)at+24,options+40u*sections,image.length))
+      status=0;
+    }
+   }
+  }else if(magic&&!ver_open147(&file,required_image_read1412,&image,image.length,&version)&&
      ver_u16_147(pe+ver_u32_147(pe+60)+4)==required->machine&&
      ver_u16_147(pe+ver_u32_147(pe+60)+24)==magic&&
      ver_root147(pe+version.offset,version.bytes,&root)&&root.value_bytes==52){

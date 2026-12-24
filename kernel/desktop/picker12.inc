@@ -158,11 +158,15 @@ static void picker_accept12(unsigned decision){
   if(!windows_run_installed1410(a,path)){
    picker_error12("The selected executable could not start in this installed app.");return;
   }
-  picker_close12(a,"Starting the selected executable.",0);invalidate(w->bounds);return;
+  picker_close12(a,"",0);invalidate(w->bounds);return;
  }
 #endif
  if(picker12.purpose==P12_WINDOWS_MSI147){
 #ifdef ENGINE_M14
+  if(dependency_review1412(a)&&a->maintenance_target1412.requirement.error&&
+     ui12_file_natural(ui12_file_extension(file_basename11(path)),"msi")){
+   picker_error12("Choose an MSI for this required dependency.");return;
+  }
   if(!ui12_file_natural(ui12_file_extension(file_basename11(path)),"msp")){
    if(a->msi147.selected!=2||(a->msi147.profile&W8_PROFILE_EXE148)||!product_state147(a,0)){
     picker_error12("Open an installed MSI application before checking a patch.");return;
@@ -203,7 +207,11 @@ static unsigned picker_action12(uint64_t token,unsigned command){
  }
  if(!picker_owner12(token)||command<P12_CANCEL||command>P12_DISCARD_OPEN)return 0;
  picker12.error[0]=0;
- if(command==P12_CANCEL){picker_close12(0,"",0);serial_text("M128_PICKER_CANCELLED\n");return 1;}
+ if(command==P12_CANCEL){
+#ifdef ENGINE_M14
+  if(w&&picker12.purpose==P12_WINDOWS_MSI147)cancel_assistance13(&apps[w-model.windows]);
+#endif
+  picker_close12(0,"",0);serial_text("M128_PICKER_CANCELLED\n");return 1;}
  if(command==P12_REVIEW_BACK){picker12.phase=0;file_dialog_state11.focus=picker_saving12()?2:1;whole();return 1;}
  if(command==P12_REPLACE||command==P12_SAVE_OPEN||command==P12_DISCARD_OPEN||command==P12_ACCEPT){picker_accept12(command==P12_SAVE_OPEN?1:command==P12_DISCARD_OPEN?2:0);return 1;}
  if(picker12.phase){if(command==P12_NAME&&picker12.phase==P12_FOLDER_REVIEW){file_dialog_state11.focus=2;file_dialog_state11.cursor=length(file_dialog_state11.input);file_dialog_state11.anchor=0;whole();}return 1;}

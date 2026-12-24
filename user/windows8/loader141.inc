@@ -2384,6 +2384,12 @@ static unsigned candidate_in_module_directory141(unsigned index,const char *name
  folder[n-1]=0;
  return candidate141(folder,name,path);
 }
+#ifdef ENGINE_M14
+/* Set only by a failed module search during direct executable binding.
+   A failed symbol lookup in a present DLL must not suggest a new package. */
+static const char *absent_import13;
+static const unsigned import_version13[4]={W8_IMPORT_MAJOR13,0,0,0};
+#endif
 static uint64_t dependency141(int owner,const char*name){
  if(owner<0||!leaf141(name))return 0;uint64_t found=pe8_module(name);
  if(!found){
@@ -2396,7 +2402,12 @@ static uint64_t dependency141(int owner,const char*name){
     if(dll_directories1411[i].cookie)located=candidate141(dll_directories1411[i].path,name,path);
   if(!located&&(!flags||(flags&0x800u)))located=system_candidate141(name,path);
 #endif
-  if(!located)return 0;
+  if(!located){
+#ifdef ENGINE_M14
+   if(!owner&&!forwarding141&&loading141==1)absent_import13=name;
+#endif
+   return 0;
+  }
   found=load141_with_search(path,0,0,flags);
  }
  int child=slot141(found);if(child>=0)modules141[owner].dependencies|=UINT32_C(1)<<(unsigned)child;return found;
@@ -2456,17 +2467,27 @@ static void *driver_export_import1413(module141 *owner,const char *dll,const cha
 static const uintptr_t driver_bad_pointer1413=UINT64_C(0x8000000000000000);
 #endif
 static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned delay,unsigned bind){
+#ifdef ENGINE_M14
+ unsigned reported13=0;
+#endif
  if(!address){if(bytes)fail8("The Windows import directory has no address.");return 0;}unsigned stride=delay?32:20,terminated=0,count=0,missing=0;
  rva141(m,address,bytes);
  for(uint64_t off=0;off+stride<=bytes;off+=stride){uint8_t*d=rva141(m,(uint64_t)address+off,stride);unsigned any=0;for(unsigned i=0;i<stride;i+=4)any|=u32(d+i);if(!any){terminated=1;break;}
   uint32_t name=delay?u32(d+4):u32(d+12),iat=delay?u32(d+12):u32(d+16),lookup=delay?u32(d+16):u32(d);if(delay&&u32(d)!=1)fail8("Unsupported Windows delay-import address format.");if(!lookup&&!delay)lookup=iat;if(!lookup||!iat)fail8("The Windows import arrays are missing.");const char*dll=name141(m,name);if(!leaf141(dll))fail8("The Windows import DLL name is invalid.");
   if(delay){if(u32(d+8))rva141(m,u32(d+8),8);if(u32(d+20))rva141(m,u32(d+20),8);if(u32(d+24))rva141(m,u32(d+24),8);}
+#ifdef ENGINE_M14
+  unsigned n13=len8(dll),required13=bind&&!delay&&!driver_image1413&&m==modules141&&
+   !m->dll&&job8->command==W8_RUN&&dependency_path_owned141(m->path)&&
+   n13>4&&!case8(dll+n13-4,".dll");
+  unsigned missing_before13=missing;
+#endif
   unsigned ended=0;for(unsigned i=0;i<4096;++i){uint64_t thunk=u64(rva141(m,(uint64_t)lookup+(uint64_t)i*8,8));rva141(m,(uint64_t)iat+(uint64_t)i*8,8);if(!thunk){ended=1;break;}
    unsigned ordinal=0;const char*symbol=0;if(thunk>>63){if(thunk&UINT64_C(0x7fffffffffff0000))fail8("The Windows ordinal import is invalid.");ordinal=(unsigned)(thunk&65535);if(!ordinal)fail8("The Windows ordinal import is zero.");}else{if(thunk>UINT32_MAX-2)fail8("The Windows name import is invalid.");rva141(m,thunk,2);symbol=name141(m,thunk+2);}
    ++count;
    if(bind&&!delay){
     void *fn;
 #ifdef ENGINE_M14
+    absent_import13=0;
     if(driver_image1413){
      if(symbol&&!case8(dll,"ntoskrnl.exe")&&equal8(symbol,"MmBadPointer"))
       fn=(void *)&driver_bad_pointer1413;
@@ -2496,6 +2517,10 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
      if(symbol)print8(symbol);else number8(ordinal);print8("\n");
 #ifdef ENGINE_M14
      if(driver_image1413)return UINT32_MAX;
+     if(required13&&!reported13&&absent_import13==dll){
+      dependency_failure1412(m->path,dll,0x8664,import_version13,126);
+      reported13=1;
+     }
 #endif
      if(++missing==24){
       print8("Import diagnostics stopped after 24 unresolved entries; subsequent imports were not checked.\n");
@@ -2504,6 +2529,10 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
     }else *(uint64_t*)rva141(m,(uint64_t)iat+(uint64_t)i*8,8)=(uint64_t)(uintptr_t)fn;
    }
   }if(!ended)fail8("The Windows import array is not terminated.");
+#ifdef ENGINE_M14
+  if(required13&&missing==missing_before13&&u64(rva141(m,lookup,8))&&pe8_module(dll))
+   dependency_resolution1412(dll,0x8664,import_version13);
+#endif
  }
  if(!terminated)fail8("The Windows import directory is not terminated.");
  if(missing)fail8("A required Windows function is not available yet.");

@@ -77,6 +77,10 @@ static void dependency_failure1412(const char *image,const char *leaf,unsigned m
  print8("App dependency request: ");print8(job8->product_root);
  print8(" image=");print8(basename141(image));
  print8(" component=");print8(leaf);
+ if(version[0]==W8_IMPORT_MAJOR13){
+  print8(" architecture=x64 required PE import, version unspecified error=");number8(error);print8("\n");
+  return;
+ }
  print8(machine==0x8664?" architecture=x64 version=":" architecture=x86 version=");
  for(unsigned i=0;i<4;++i){if(i)print8(".");number8(version[i]);}
  print8(" error=");number8(error);print8("\n");

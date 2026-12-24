@@ -167,6 +167,13 @@ typedef struct {
  char component[96];
  uint32_t machine,version[4],error;
 } w8_dependency_request1412;
+/* A normal PE import names a module, not a four-part file version.
+   Reserve an out-of-range major number without changing saved record layout. */
+#define W8_IMPORT_MAJOR13 UINT32_MAX
+static inline unsigned w8_direct_import13(const w8_dependency_request1412 *r){
+ return r->machine==0x8664&&r->version[0]==W8_IMPORT_MAJOR13&&
+        !r->version[1]&&!r->version[2]&&!r->version[3];
+}
 typedef struct {
  uint32_t magic,command,status,percent;
  char source[256],product_root[256],user_root[256],windows_root[256];

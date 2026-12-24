@@ -874,6 +874,8 @@ static unsigned valid_dependency_component1412(const w8_dependency_request1412 *
   if(c<32||c=='/'||c==92||c==':')return 0;
  }
  if(i==sizeof(request->component))return 0;
+ if(w8_direct_import13(request))
+  return (!request->error||request->error==126)&&i>4&&win_tx_equal147(request->component+i-4,".dll");
  for(i=0;i<4;++i)if(request->version[i]>65535)return 0;
  return 1;
 }
@@ -2169,7 +2171,7 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
   char root[256];if(!app_owner_root1412(space,root))return -87;
   unsigned status=w8_saved_dependency1412(root,input8.user_root,&saved);
   if(status==V6_NOTFOUND)space->dependency_resolution1412=DEPENDENCY_ABSENT1412;
-  else if(!status&&request.machine==saved.machine&&equal8(request.component,saved.component)&&
+  else if(!status&&request.machine==saved.machine&&win_tx_equal147(request.component,saved.component)&&
           !memcmp(request.version,saved.version,sizeof(request.version)))
    space->dependency_resolution1412=DEPENDENCY_MATCHED1412;
   return 0;

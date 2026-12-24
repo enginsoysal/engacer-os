@@ -20,7 +20,8 @@ static const char* selected_root147(const application*a){
 static void append_dependency1412(char *out,unsigned capacity,const w8_dependency_request1412 *request){
  char suffix[40];
  copy(suffix,request->machine==0x8664?" (x64 ":" (x86 ",sizeof(suffix));
- for(unsigned i=0;i<4;++i){
+ if(w8_direct_import13(request))copy(suffix," (x64, required import",sizeof(suffix));
+ else for(unsigned i=0;i<4;++i){
   char number[24];decimal(number,request->version[i]);
   if(i)append(suffix,".",sizeof(suffix));
   append(suffix,number,sizeof(suffix));
@@ -187,6 +188,17 @@ static void confirm_maintenance1412(application *app,unsigned command,unsigned p
 }
 static unsigned dependency_review1412(const application *app){
  return app->maintenance_target1412.command==W8_INSTALL;
+}
+static void cancel_assistance13(application *app){
+ if(!dependency_review1412(app)||!app->maintenance_target1412.requirement.error)return;
+ char root[256];copy(root,app->maintenance_target1412.root,sizeof(root));
+ memset(&app->maintenance_target1412,0,sizeof(app->maintenance_target1412));
+ memset(&app->msi147,0,sizeof(app->msi147));
+ app->number=app->calc_error=app->offset=app->entered=0;
+ app->path[0]=0;
+ if(equal(root,EXE148_ROOT))exe_front_select148(app);
+ else select_product_root147(app,root);
+ notice(app,"Cancelled. Nothing was installed.");
 }
 static unsigned review_source147(application*a){
  const v6_entry*e=entry(a->path);win_review147*r=&a->msi147;
@@ -404,7 +416,13 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  if(app->number){
   unsigned setup=app->msi147.profile&W8_PROFILE_SETUP1412;
   text(x,y+145,setup?(app->maintenance_target1412.setup_id[0]?"Update this EXE dependency?":selecting_dependency?"Run the reviewed setup?":"Install this EXE as a new app?"):app->number==1?(selecting_dependency?"Install this dependency?":"Install as a separate application?"):app->number==3?"Repair this application?":app->number==4?(component?"Update this dependency?":"Update this application?"):recovering?"Finish recovery?":component?"Remove this dependency?":"Remove this application?",2,ink());
-  ui73_paragraph(x,y+194,width,5,setup?"The setup can read this app and write to its private temporary folder. MSI requests require separate confirmation.":app->number==1&&selecting_dependency?(app->msi147.profile&W8_PROFILE_FRAMEWORK1412?
+  if(app->number==1&&selecting_dependency&&app->maintenance_target1412.requirement.error){
+   char size[96],number[24];decimal(number,app->msi147.total_bytes);
+   copy(size,"Payload in bytes: ",sizeof(size));append(size,number,sizeof(size));
+   ui73_fit(x,y+194,width,app->path,1,ink());
+   ui73_fit(x,y+220,width,size,1,ink());
+   ui73_fit(x,y+248,width,"Install privately for this application only",1,ink());
+  }else ui73_paragraph(x,y+194,width,5,setup?"The setup can read this app and write to its private temporary folder. MSI requests require separate confirmation.":app->number==1&&selecting_dependency?(app->msi147.profile&W8_PROFILE_FRAMEWORK1412?
    (w8_has_framework_review1412(app->msi147.job)?"The reviewed framework chain will install in the displayed order for the selected app.":"The reviewed framework will install inside the selected app."):
    "The reviewed MSI will install inside the selected app. Its registry effects are private to that app."):app->number==1?"" ENGINE_PRODUCT_NAME " will verify the reviewed source. An EXE opens its original setup window with access to its application folder, two approved shortcuts and a private temporary folder. MSI installation uses its authored package actions. Your documents stay separate.":app->number==3?"Engacer OS checks the original application files and replaces missing or damaged files using the saved installer. Application settings and personal documents are kept.":app->number==4?"Engacer OS checks this newer installer against the installed application before replacing the original files. The current installation is kept if the package changes its layout or registration.":recovering?"Engacer OS will finish the interrupted operation using its recovery records. Saved application files stay in Documents > Recovered applications. Your other files will not be removed.":"Unchanged application files and product registrations will be removed. Your documents and modified application files will be kept. You can install the application again later.",ink());
   if(app->number==1&&(app->msi147.profile&W8_PROFILE_APPX1412)&&w8_has_framework_review1412(app->msi147.job))
@@ -486,14 +504,16 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   button(token,x+width-174,y+246,174,app->msi147.profile&W8_PROFILE_SETUP1412?"Choose target app":"Advanced options",ADVANCED_INSTALL1412,0);
  const char *root=selected_root147(app);
  unsigned dependency_failed=info->command==W8_RUN&&info->state==3&&info->dependency1412.error;
+ w8_dependency_request1412 current13;
  unsigned dependency_selected=dependency_failed&&win_product_root147(root)&&
+                              saved_dependency1412(app,&current13)&&
                               equal(root+sizeof(WIN_PRODUCT_BASE147)-1,info->dependency_app1412);
  const char*message=app->notice[0]?app->notice:
   info->message[0]&&(!dependency_failed||dependency_selected)?info->message:
   info->state==1?"A Windows task is running...":info->state==2&&info->command==W8_RUN?"Finished successfully.":installed?(legacy?"Ready. Run the 7-Zip console or try creating and extracting a test archive.":"Installed. Choose an executable in this app’s folder to open it."):recovering?(app->msi147.profile&W8_PROFILE_EXE148?"An EXE operation was interrupted. Keep its files and protected record for inspection. Automatic EXE recovery is not supported yet.":"A previous operation needs recovery. Choose Recover app to finish it. The original download is not needed."):"Review checks the selected package. Installation requires your confirmation.";
  char dependency[240];
  if(!app->notice[0]&&dependency_selected){
-  const w8_dependency_request1412 *request=&info->dependency1412;
+  const w8_dependency_request1412 *request=&current13;
   const char *owner=info->dependency_app1412;
   if(app->msi147.ready&&app->msi147.product[0])owner=app->msi147.product;
   copy(dependency,owner,sizeof(dependency));
@@ -594,7 +614,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
  }
  if(command>=PRODUCT_ROW147&&command<PRODUCTS147){memset(&app->maintenance_target1412,0,sizeof(app->maintenance_target1412));if(!select_product147(app,app->offset+command-PRODUCT_ROW147))notice(app,"This application record needs inspection; no task was started.");invalidate(w->bounds);return 1;}
  if(command==PRODUCT_MORE147){app->offset+=8;invalidate(w->bounds);return 1;}
- if(command==BACK8){if(app->calc_error==5)memset(&app->maintenance_target1412,0,sizeof(app->maintenance_target1412));app->number=0;app->calc_error=0;app->offset=0;invalidate(w->bounds);return 1;}
+ if(command==BACK8){cancel_assistance13(app);if(app->calc_error==5)memset(&app->maintenance_target1412,0,sizeof(app->maintenance_target1412));app->number=0;app->calc_error=0;app->offset=0;invalidate(w->bounds);return 1;}
  if(command==OUTPUT_PREV8){app->offset=0;invalidate(w->bounds);return 1;}
  if(command==OUTPUT_NEXT8){const char*source=app->calc_error==1?windows8_licenses:w8_current()->output;if(source[app->source_crc])app->offset=app->source_crc;invalidate(w->bounds);return 1;}
  if(command==NEXT_TASK142){w8_next_task();app->offset=0;app->notice[0]=0;invalidate(w->bounds);return 1;}

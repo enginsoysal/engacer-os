@@ -65,7 +65,9 @@ static unsigned service_requirement1412(msia_plan147 *plan,unsigned machine){
   for(const char *scan=path;*scan;++scan)if(*scan=='/')leaf=scan+1;
   if(case8(leaf,request->component))continue;
   unsigned version[4]={0};
-  if(!version1410(file->version,version)||memcmp(version,request->version,sizeof(version)))return 0;
+  if(w8_direct_import13(request)){
+   if(leaf!=path)return 0; /* The component resolver searches the package root. */
+  }else if(!version1410(file->version,version)||memcmp(version,request->version,sizeof(version)))return 0;
   ++matches;
   plan->required_file1412=i+1;
  }
