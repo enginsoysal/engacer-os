@@ -16,6 +16,34 @@ static unsigned framework_library1412(const char *journal,const win_tx_header147
  uint8_t actual[32];
  return !hash_file8(entry->path,entry->size,actual)&&!memcmp(expected,actual,32);
 }
+/* MSI journals interleave files and variable length registry/link records.
+   A loose DLL in a component directory is not an installed payload. */
+static unsigned msi_library1412(const char *journal,const win_tx_header147 *header,
+                                 const v6_entry *entry,const char *relative){
+ if(journal_checksum1412(journal,header))return 0;
+ unsigned at=sizeof(*header),files=0,owned=0;
+ uint8_t expected[32]={0};
+ for(unsigned i=0;i<header->records;++i){
+  win_tx_record147 record;
+  if(header->bytes-at<sizeof(record)||exact8(journal,at,&record,sizeof(record))||
+     record.bytes<sizeof(record)||(record.bytes&7)||record.bytes>header->bytes-at||
+     record.type<WIN_TX_FILE147||record.type>WIN_TX_PROPERTY147)return 0;
+  if(record.type==WIN_TX_FILE147){
+   win_tx_file147 file;
+   if(record.bytes!=sizeof(record)+sizeof(file)||exact8(journal,at+sizeof(record),&file,sizeof(file))||
+      !win_tx_relative147(file.path,'/'))return 0;
+   ++files;
+   if(win_tx_equal147(file.path,relative)){
+    if(file.flags!=WIN_TX_PAYLOAD147||file.bytes!=entry->size||owned)return 0;
+    owned=1;memcpy(expected,file.sha,sizeof(expected));
+   }
+  }
+  at+=record.bytes;
+ }
+ if(at!=header->bytes||files!=header->files||!owned)return 0;
+ uint8_t actual[32];
+ return !hash_file8(entry->path,entry->size,actual)&&!memcmp(expected,actual,32);
+}
 /* Resolve a DLL only from a published package inside this app's bundle. */
 static int64_t dependency_library1412(uint64_t address,uint64_t output,unsigned checking_conflict){
  const private_space142 *space=spaces142[active_space142];
@@ -46,6 +74,10 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output,unsigned 
   char root[256],journal[256],app[39];
   memcpy(root,entry->path,root_bytes);root[root_bytes]=0;
   if(!win_component_owner1412(root,app,0)||(checking_conflict&&equal8(root,input8.product_root)))continue;
+  copy8(journal,root,sizeof(journal));path_append143(journal,"/.EngacerMSI/transaction.bin",sizeof(journal));
+  if(find8(journal))continue;
+  copy8(journal,root,sizeof(journal));path_append143(journal,WIN_TX_READY1412,sizeof(journal));
+  if(find8(journal))continue;
   copy8(journal,root,sizeof(journal));path_append143(journal,"/product.bin",sizeof(journal));
   const v6_entry *record=find8(journal);
   win_tx_header147 header;
@@ -53,7 +85,9 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output,unsigned 
      exact8(journal,0,&header,sizeof(header))||!win_tx_header_shape147(&header,(unsigned)record->size)||
      !win_tx_bound147(&header,root,input8.user_root,0)||
      !win_tx_generation147(&header,space->app_generation1410)||v6_verify(m6_volume(),journal))continue;
-  if(framework&&!framework_library1412(journal,&header,entry,relative))continue;
+  if(framework){
+   if(!framework_library1412(journal,&header,entry,relative))continue;
+  }else if(!msi_library1412(journal,&header,entry,relative))continue;
   if(checking_conflict||selected)return -183;
   selected=entry->path;
  }

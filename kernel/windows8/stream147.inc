@@ -21,12 +21,7 @@ static unsigned maintenance_discard1412(void){
  if(directory->kind!=2)return V6_INVALID;
  return v6_remove_tree11(m6_volume(),stage);
 }
-static unsigned patch_journal_header1412(const char *path,win_tx_header147 *header){
- const v6_entry *file=find8(path);
- if(!file||file->kind!=1||file->size<sizeof(*header)||file->size>WIN_TX_LIMIT147||
-    exact8(path,0,header,sizeof(*header))||!win_tx_header_shape147(header,(unsigned)file->size)||
-    !win_tx_bound147(header,input8.product_root,input8.user_root,0)||
-    !header->install_generation||header->install_generation!=spaces142[0]->app_generation1410)return 13;
+static unsigned journal_checksum1412(const char *path,const win_tx_header147 *header){
  engine_sha256_context hash;
  engine_sha256_init(&hash);
  for(unsigned at=0;at<header->bytes;){
@@ -39,6 +34,14 @@ static unsigned patch_journal_header1412(const char *path,win_tx_header147 *head
  }
  uint8_t digest[32];
  return !engine_sha256_final(&hash,digest)||memcmp(digest,header->checksum,32)?23:0;
+}
+static unsigned patch_journal_header1412(const char *path,win_tx_header147 *header){
+ const v6_entry *file=find8(path);
+ if(!file||file->kind!=1||file->size<sizeof(*header)||file->size>WIN_TX_LIMIT147||
+    exact8(path,0,header,sizeof(*header))||!win_tx_header_shape147(header,(unsigned)file->size)||
+    !win_tx_bound147(header,input8.product_root,input8.user_root,0)||
+    !header->install_generation||header->install_generation!=spaces142[0]->app_generation1410)return 13;
+ return journal_checksum1412(path,header);
 }
 static unsigned patch_file_path1412(char out[256],const char *base,const char *relative){
  copy8(out,base,256);
