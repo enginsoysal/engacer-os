@@ -2282,13 +2282,15 @@ static unsigned dependency_path_owned141(const char *path){
  return equal8(path,"/System/Windows/Installer/msi.dll")&&
         equal8(modules141[0].path,"/System/Windows/Installer/msiexec.exe");
 }
-static unsigned system_candidate141(const char *name,char *path){
+static unsigned system_candidate141(const char *name,char *path,unsigned *missing){
  char directory[256];
  copy8(directory,job8->product_root,sizeof(directory));
  if(len8(directory)+sizeof("/System/System32")>sizeof(directory))return 0;
  append8(directory,"/System/System32",sizeof(directory));
  if(candidate141(directory,name,path))return 1;
- return sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)name,W8_DEPENDENCY_LIBRARY1412,(uintptr_t)path,0,0)==0;
+ int64_t result=(int64_t)sys8(W8_SYS_DEPENDENCY1412,(uintptr_t)name,W8_DEPENDENCY_LIBRARY1412,(uintptr_t)path,0,0);
+ if(missing)*missing=result==-2;
+ return result==0;
 }
 static struct {uint64_t cookie;char path[256];} dll_directories1411[8];
 static uint64_t dll_directory_sequence1411;
@@ -2400,11 +2402,12 @@ static uint64_t dependency141(int owner,const char*name){
   if(!located&&(flags&0x400u))
    for(unsigned i=0;i<8&&!located;++i)
     if(dll_directories1411[i].cookie)located=candidate141(dll_directories1411[i].path,name,path);
-  if(!located&&(!flags||(flags&0x800u)))located=system_candidate141(name,path);
+  unsigned missing13=0;
+  if(!located&&(!flags||(flags&0x800u)))located=system_candidate141(name,path,&missing13);
 #endif
   if(!located){
 #ifdef ENGINE_M14
-   if(!owner&&!forwarding141&&loading141==1)absent_import13=name;
+   if(missing13&&!owner&&!forwarding141&&loading141==1)absent_import13=name;
 #endif
    return 0;
   }
@@ -2842,7 +2845,7 @@ static uint64_t pe8_named_impl142(const char*name,unsigned*error,unsigned flags)
    if(dll_directories1411[i].cookie&&candidate141(dll_directories1411[i].path,name,path))
     return load141_with_search(path,1,error,flags);
  }
- if((!flags||(flags&0x800u))&&system_candidate141(name,path))return load141_with_search(path,1,error,flags);
+ if((!flags||(flags&0x800u))&&system_candidate141(name,path,0))return load141_with_search(path,1,error,flags);
 #endif
  return 0;
 }
