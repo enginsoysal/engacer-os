@@ -1,0 +1,165 @@
+[
+  {
+    "handle": 6288150979716055296,
+    "parent": 0,
+    "owner": 0,
+    "bounds": [
+      80,
+      70,
+      760,
+      500
+    ],
+    "style": 415891456,
+    "visible": 1,
+    "enabled": 0,
+    "title": "Text editor",
+    "class_name": "MainWndClass",
+    "surface": [],
+    "menu": [
+      {
+        "bounds": [
+          12,
+          4,
+          0,
+          16
+        ],
+        "text": "File"
+      },
+      {
+        "bounds": [
+          61,
+          4,
+          0,
+          16
+        ],
+        "text": "About"
+      }
+    ]
+  },
+  {
+    "handle": 6288150979716055553,
+    "parent": 6288150979716055296,
+    "owner": 0,
+    "bounds": [
+      -2,
+      -2,
+      786,
+      518
+    ],
+    "style": 1345323268,
+    "visible": 1,
+    "enabled": 1,
+    "title": "test78edf6feadda2313f71",
+    "class_name": "Edit",
+    "surface": [
+      {
+        "bounds": [
+          4,
+          4,
+          0,
+          16
+        ],
+        "text": "test78edf6feadda2313f71"
+      }
+    ]
+  },
+  {
+    "handle": 6288150979716055810,
+    "parent": 6288150979716055296,
+    "owner": 0,
+    "bounds": [
+      0,
+      520,
+      800,
+      80
+    ],
+    "style": 1342177280,
+    "visible": 1,
+    "enabled": 1,
+    "title": "C:\\Users\\Owner\\Documents\\sample.txt",
+    "class_name": "Static",
+    "surface": [
+      {
+        "bounds": [
+          0,
+          0,
+          0,
+          16
+        ],
+        "text": "C:\\Users\\Owner\\Documents\\sample.txt"
+      }
+    ]
+  },
+  {
+    "handle": 6288150979716056835,
+    "parent": 0,
+    "owner": 6288150979716055296,
+    "bounds": [
+      159,
+      209,
+      602,
+      221
+    ],
+    "style": 2429028352,
+    "visible": 1,
+    "enabled": 1,
+    "title": "Information",
+    "class_name": "#32770",
+    "surface": [],
+    "menu": []
+  },
+  {
+    "handle": 6288150979716057092,
+    "parent": 6288150979716056835,
+    "owner": 0,
+    "bounds": [
+      30,
+      20,
+      540,
+      98
+    ],
+    "style": 1342177280,
+    "visible": 1,
+    "enabled": 1,
+    "title": "File saved",
+    "class_name": "Static",
+    "surface": [
+      {
+        "bounds": [
+          0,
+          0,
+          0,
+          16
+        ],
+        "text": "File saved"
+      }
+    ]
+  },
+  {
+    "handle": 6288150979716057349,
+    "parent": 6288150979716056835,
+    "owner": 0,
+    "bounds": [
+      425,
+      134,
+      147,
+      28
+    ],
+    "style": 1342242817,
+    "visible": 1,
+    "enabled": 1,
+    "title": "OK",
+    "class_name": "Button",
+    "surface": [
+      {
+        "bounds": [
+          62,
+          4,
+          0,
+          16
+        ],
+        "text": "OK"
+      }
+    ]
+  }
+]

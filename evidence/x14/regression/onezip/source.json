@@ -1,0 +1,14 @@
+{
+  "pin": {
+    "build": "f53c4dd205ea2a1858e287e184369f46",
+    "iso": "3d32665bdea894135beefa603f0d4743cf989265c7a60dadeb45da27528e2ba9"
+  },
+  "proof": {
+    "source_sha256": "a543fd97ce1929128508e9d4b68b7c531849acf6611d62e861daf569cd2e781f",
+    "clone_sha256": "a543fd97ce1929128508e9d4b68b7c531849acf6611d62e861daf569cd2e781f",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 69664768
+  },
+  "mode": "archive",
+  "action": "drop"
+}

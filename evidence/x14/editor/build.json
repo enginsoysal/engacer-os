@@ -1,0 +1,10 @@
+{
+  "tool": "clang version 21.1.6",
+  "original": "https://github.com/svedev0/win32-text-editor/tree/33e3029980b5c22101ba512dc03680487b14596b",
+  "sha256": "67b4c1d4366892a73461d3a4e06cd48ca8786790a14755badc8682f645e84095",
+  "source": {
+    "main.c": "51282d40dfc3813d38bde4cfc90ece0e5dc73680",
+    "main.h": "ce7847e4ff36a49a2da813c94b23bd9e3a9066a4",
+    "LICENSE": "5a4d3967568048d1cc0d4f0608e6bc2bb706040d"
+  }
+}

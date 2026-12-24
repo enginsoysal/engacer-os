@@ -1,0 +1,12 @@
+{
+  "pin": {
+    "build": "f53c4dd205ea2a1858e287e184369f46",
+    "iso": "3d32665bdea894135beefa603f0d4743cf989265c7a60dadeb45da27528e2ba9"
+  },
+  "disk": "a543fd97ce1929128508e9d4b68b7c531849acf6611d62e861daf569cd2e781f",
+  "hashes": {
+    "/Users/Owner/Downloads/7z2606-x64.msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe": "a12710799d5cb9b3076b86dd0f92d4a503b7062bc3efac62b7f4cb8a74e05931",
+    "/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll": "500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e"
+  }
+}

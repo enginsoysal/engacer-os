@@ -1,0 +1,16 @@
+{
+  "pin": {
+    "build": "2c94723400b26a0818af0527bde5ff0d",
+    "iso": "8e7d1fac05fc799cee33e61e9562aa65ffac2f5f0d88c8e54675b62fd278f548"
+  },
+  "editor": "/Applications/Windows/{D3D66EA1-84D2-4B8B-AA50-8801912920FE}/editor.exe",
+  "input": "09fef7d89c5af0f8f82ba62c15d9929865c4a50a09dc48895e4485ba2f1d9e57",
+  "edited": "b48376c0f6b9a8a6ffbd41dd96df74696965ab533a442797624991da6514a609",
+  "rejected": {
+    "wrong output": "saved disk",
+    "unexpected write": "cold disk",
+    "wrong reopened text": "reopened drawn string",
+    "unrelated process": "restart executable path",
+    "storage error": "reopen storage"
+  }
+}

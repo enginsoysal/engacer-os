@@ -1,0 +1,21 @@
+{
+  "Welcome.txt": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4",
+  "store-45c70ec6.zip": "20eadf02a444083ae745c657cf0aee0b9c9d491caa432d818d82879506d5239c",
+  "deflate-d2601d9b.zip": "010afc29bf1b0b75e95ef7c5273692aa147f9e78509e08208aaf3a7e2908d976",
+  "crc-b25c7a9e.zip": "3625252114b3d4c71f0d684c9dceb1abd20ba7ececf6895825de053132b78709",
+  "broken-a9f05349.zip": "3d2cf2492a6475c87dbec5dd2ba8bdb2670350e80a5f7047d9e32007691079aa",
+  "store-45c70ec6": null,
+  "store-45c70ec6/readme.txt": "c9af159a1f4e004cec0690cd9950562098e6c3bbe67cec17b703f1210799814f",
+  "store-45c70ec6/block.bin": "9966c340ec2f888ac37d35869c5c17dea1c95c859b87e54b9fae01b16c6bd0be",
+  "store-45c70ec6/folder": null,
+  "store-45c70ec6/folder/value.dat": "bbe3ea27b2c58d217375c7e09ce75933fa16384d4d60701049c35243cfbb77c3",
+  "store-45c70ec6/folder/same.txt": "337edeb29f493d36802190810d802bdda78e16a0d0136427753d31df5cde202a",
+  "store-45c70ec6/same.txt": "ee3f4db6d7c305680581614c79567299e67a1f2e473ea8c8ee15c9c7aef1cfdd",
+  "deflate-d2601d9b": null,
+  "deflate-d2601d9b/readme.txt": "e0913a5038d4c30c7f46e00b48d12105931a13c263938b902711871e7df14901",
+  "deflate-d2601d9b/block.bin": "626aa1bed5032a621adb702df67261a2e88d1fbcfb55bb634d36b4c50992d890",
+  "deflate-d2601d9b/folder": null,
+  "deflate-d2601d9b/folder/value.dat": "a0f04e422d833437207f73bbbf90c69a0c2135e14986a301b7756f4e1e6e54bf",
+  "deflate-d2601d9b/folder/same.txt": "c805669bb7ae23ebb2c5e6786d6b6f5829c8d07b3b80b6bc8a989885928339b3",
+  "deflate-d2601d9b/same.txt": "fb4c4528e7c313af44cfb9ca55b84b94adac97e96716ab8369caf326ef600254"
+}

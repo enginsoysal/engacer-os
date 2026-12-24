@@ -1,0 +1,3 @@
+# X14C pre-release failure
+
+Use only for the historical failure. This is a different build from the final acceptance media. On 0f5b2144 the unmodified 7-Zip 26.06 x64 file manager copied each file to the desktop and then exited with code 1 on unsupported SysListView32 message 4117 (LVM_REDRAWITEMS). The copied bytes match the source hashes, so checking destination existence or even content alone would have given a false positive. Both runs started from separate verified copies of the same installed disk. The successful destination files are included for comparison. No matching storage error 1117 was found. These logs are archived as serial.txt to keep pre-release data separate from the final guest logs.

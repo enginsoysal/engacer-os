@@ -1,0 +1,7 @@
+Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515
+PE source path: /System/Windows/Installer/msiexec.exe
+Mapped Engacer service image: msi.dll bytes=577536 source-fnv32=2428774556
+PE source path: /System/Windows/Installer/msi.dll
+Running the native Engacer MSI service in a protected process.
+
+MSI verification thread cycles: 8518209921

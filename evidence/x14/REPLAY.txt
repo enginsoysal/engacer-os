@@ -1,0 +1,30 @@
+X14 | Verification
+
+Extract x14-evidence.zip. The root check reads the ISO and the retained
+observations with Python 3.12. It does not boot QEMU or run guest executables.
+Inspect the scripts before running them.
+
+python -B check.py --iso PATH_TO_DOWNLOADED_ISO
+
+For a live rerun, use the unmodified source commit in results.json, Windows
+x64, CPython 3.12, the desktop build requirements, LLVM and QEMU with OVMF.
+Keep the extracted evidence in ../runners relative to the source root.
+Place the original CMake MSI pinned by tests/m14/h08_base.py as the only MSI
+in ../h04. The setup helper stages it in Downloads on a stopped disposable
+guest disk. It is not an application under test. Run from the source checkout.
+
+python -B tools/build/m14_local.py
+python -B ../runners/host.py
+python -B ../runners/redraw.py
+python -B ../runners/base_only.py
+
+Compare ../runners/final/pin.json and ../runners/pin.json. A different hash
+tests different media. Keep the matching maps and ELF files. Never use -O.
+Use the base folder ../runners/final/base and follow each subdirectory's
+README.md for its workflow. Use separate, new output directories. Test
+packages and documents are staged on cloned disks, not bundled into the ISO.
+The host test compiles production functions with controlled interfaces.
+It is separate from the independent guest runs. Inspect the failed archive
+test separately before interpreting the valid-archive results.
+The regression directory contains pre-fix observations from a different
+ISO. These files are excluded from the final ISO's logs and success checks.

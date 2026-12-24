@@ -1,0 +1,10 @@
+{
+  "msi": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+  "plain": "plain-1f3fa4f5.txt",
+  "inner": "arch-1f3fa4f5.txt",
+  "zip": "demo-1f3fa4f5.zip",
+  "hashes": {
+    "plain-1f3fa4f5.txt": "b2c3309a629ddddb4e1a68965dd39f2d78693dfefa563e2f6822b7fca19c30dc",
+    "arch-1f3fa4f5.txt": "9a898b435bcd596083e2fb596002fdb2236ba7bae0d76ce92acbf66dc7dbb139"
+  }
+}

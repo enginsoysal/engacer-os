@@ -1,0 +1,98 @@
+{
+  "pin": {
+    "build": "2c94723400b26a0818af0527bde5ff0d",
+    "iso": "8e7d1fac05fc799cee33e61e9562aa65ffac2f5f0d88c8e54675b62fd278f548"
+  },
+  "cases": [
+    [
+      "archive",
+      "cancel"
+    ],
+    [
+      "archive",
+      "drop"
+    ],
+    [
+      "plain",
+      "cancel"
+    ],
+    [
+      "plain",
+      "drop"
+    ]
+  ],
+  "rejected": [
+    [
+      "archive",
+      "cancel",
+      "missing source",
+      "changed user files"
+    ],
+    [
+      "archive",
+      "cancel",
+      "escape ignored",
+      "escape"
+    ],
+    [
+      "archive",
+      "cancel",
+      "unwanted copy",
+      "changed user files"
+    ],
+    [
+      "plain",
+      "drop",
+      "missing source",
+      "changed user files"
+    ],
+    [
+      "plain",
+      "drop",
+      "target absent",
+      "changed user files"
+    ],
+    [
+      "plain",
+      "drop",
+      "corrupt contents",
+      "content"
+    ],
+    [
+      "plain",
+      "cancel",
+      "missing source",
+      "changed user files"
+    ],
+    [
+      "plain",
+      "cancel",
+      "escape ignored",
+      "escape"
+    ],
+    [
+      "plain",
+      "cancel",
+      "unwanted copy",
+      "changed user files"
+    ],
+    [
+      "archive",
+      "drop",
+      "missing source",
+      "changed user files"
+    ],
+    [
+      "archive",
+      "drop",
+      "target absent",
+      "changed user files"
+    ],
+    [
+      "archive",
+      "drop",
+      "corrupt contents",
+      "content"
+    ]
+  ]
+}

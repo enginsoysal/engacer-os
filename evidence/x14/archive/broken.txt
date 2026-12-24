@@ -1,0 +1,16 @@
+Mapped PE image: 7zFM.exe bytes=1019904 source-fnv32=3830248125
+PE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zFM.exe
+Running the Windows executable in a protected process.
+
+Mapped PE image: 7zG.exe bytes=753664 source-fnv32=377068830
+PE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7zG.exe
+Running the Windows executable in a protected process.
+
+Mapped PE image: 7z.dll bytes=1966080 source-fnv32=3718685405
+PE source path: /Applications/Windows/{23170F69-40C1-2702-2606-000001000000}/7z.dll
+Unavailable provider export: kernel32.dll!GetActiveProcessorCount
+Unavailable provider export: kernel32.dll!GetActiveProcessorCount
+C++ exception image offsets: 7z.dll+914261 7z.dll+922277 7z.dll+926325 7z.dll+932601 7z.dll+899025 7zG.exe+270871 7zG.exe+287453 7zG.exe+288450 7zG.exe+290810 7zG.exe+293308 7zG.exe+293754 7zG.exe+205033 7zG.exe+444076 7zG.exe+378150 7zG.exe+382302
+Unsupported C++ language handler: exception=3765269347 address=4565168982 instruction=4565168982 main=4563402752
+
+Engacer OS: C++ language-handler dispatch is not implemented in this Windows profile.

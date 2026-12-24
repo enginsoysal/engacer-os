@@ -1,0 +1,93 @@
+[
+  {
+    "handle": 6288150979716055296,
+    "parent": 0,
+    "owner": 0,
+    "bounds": [
+      80,
+      70,
+      760,
+      500
+    ],
+    "style": 281673728,
+    "visible": 1,
+    "enabled": 1,
+    "title": "Text editor",
+    "class_name": "MainWndClass",
+    "surface": [],
+    "menu": [
+      {
+        "bounds": [
+          12,
+          4,
+          0,
+          16
+        ],
+        "text": "File"
+      },
+      {
+        "bounds": [
+          61,
+          4,
+          0,
+          16
+        ],
+        "text": "About"
+      }
+    ]
+  },
+  {
+    "handle": 6288150979716055553,
+    "parent": 6288150979716055296,
+    "owner": 0,
+    "bounds": [
+      -2,
+      -2,
+      786,
+      518
+    ],
+    "style": 1345323268,
+    "visible": 1,
+    "enabled": 1,
+    "title": "test78edf6feadda2313f71",
+    "class_name": "Edit",
+    "surface": [
+      {
+        "bounds": [
+          4,
+          4,
+          0,
+          16
+        ],
+        "text": "test78edf6feadda2313f71"
+      }
+    ]
+  },
+  {
+    "handle": 6288150979716055810,
+    "parent": 6288150979716055296,
+    "owner": 0,
+    "bounds": [
+      0,
+      520,
+      800,
+      80
+    ],
+    "style": 1342177280,
+    "visible": 1,
+    "enabled": 1,
+    "title": "C:\\Users\\Owner\\Documents\\result.txt",
+    "class_name": "Static",
+    "surface": [
+      {
+        "bounds": [
+          0,
+          0,
+          0,
+          16
+        ],
+        "text": "C:\\Users\\Owner\\Documents\\result.txt"
+      }
+    ]
+  }
+]

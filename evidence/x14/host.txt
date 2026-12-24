@@ -1,0 +1,6 @@
+original 0
+ignore_escape 2
+allow_multi 5
+overwrite 1
+invent_success 6
+leak_memory 1

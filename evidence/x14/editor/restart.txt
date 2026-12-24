@@ -1,0 +1,4 @@
+Mapped PE image: editor.exe bytes=131072 source-fnv32=3248706486
+PE source path: /Applications/Windows/{D3D66EA1-84D2-4B8B-AA50-8801912920FE}/editor.exe
+Running the Windows executable in a protected process.
+

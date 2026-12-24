@@ -1,0 +1,11 @@
+{
+  "guid": "{D3D66EA1-84D2-4B8B-AA50-8801912920FE}",
+  "msi": "88b0ab5ed542334aa9326170f4d2c04575d08c3eeb89934087de2e11da106248",
+  "files": {
+    "editor.exe": "67b4c1d4366892a73461d3a4e06cd48ca8786790a14755badc8682f645e84095"
+  },
+  "mapped_fnv32": 3248706486,
+  "exe": "editor.exe",
+  "prefix": "test78edf6fe",
+  "addition": "adda2313f71"
+}

@@ -1,0 +1,14 @@
+{
+  "pin": {
+    "build": "2c94723400b26a0818af0527bde5ff0d",
+    "iso": "8e7d1fac05fc799cee33e61e9562aa65ffac2f5f0d88c8e54675b62fd278f548"
+  },
+  "proof": {
+    "source_sha256": "462b6e48ea685f178818a98ce92093d764472889721743dd6869c48ed338e90a",
+    "clone_sha256": "462b6e48ea685f178818a98ce92093d764472889721743dd6869c48ed338e90a",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 7929856
+  },
+  "mode": "plain",
+  "action": "cancel"
+}

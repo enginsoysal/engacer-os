@@ -1,0 +1,14 @@
+{
+  "seed": 10046728029324355112,
+  "inputs": {
+    "store": "store-45c70ec6.zip",
+    "deflate": "deflate-d2601d9b.zip",
+    "crc": "crc-b25c7a9e.zip",
+    "broken": "broken-a9f05349.zip"
+  },
+  "pin": {
+    "build": "2c94723400b26a0818af0527bde5ff0d",
+    "iso": "8e7d1fac05fc799cee33e61e9562aa65ffac2f5f0d88c8e54675b62fd278f548"
+  },
+  "msi_sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f"
+}

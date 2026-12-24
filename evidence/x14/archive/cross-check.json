@@ -1,0 +1,37 @@
+{
+  "pin": {
+    "build": "2c94723400b26a0818af0527bde5ff0d",
+    "iso": "8e7d1fac05fc799cee33e61e9562aa65ffac2f5f0d88c8e54675b62fd278f548"
+  },
+  "cases": {
+    "store": {
+      "exit": 0,
+      "files": 5,
+      "bytes": 23349
+    },
+    "deflate": {
+      "exit": 0,
+      "files": 5,
+      "bytes": 23455
+    },
+    "crc": {
+      "exit": 2,
+      "retained": 5,
+      "changed": [
+        "crc-b25c7a9e/readme.txt"
+      ],
+      "unexpected": []
+    },
+    "broken": {
+      "exit": 1,
+      "handler_failure": true
+    }
+  },
+  "rejected": {
+    "wrong byte": "byte comparison",
+    "fabricated storage success": "store storage",
+    "extra output": "deflate digests",
+    "different mapped DLL": "store paths",
+    "missing child exit": "store child"
+  }
+}

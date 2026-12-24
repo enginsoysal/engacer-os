@@ -1,0 +1,34 @@
+{
+  "dialog": {
+    "handle": 6288150979716057866,
+    "parent": 0,
+    "owner": 0,
+    "bounds": [
+      199,
+      165,
+      882,
+      409
+    ],
+    "style": 2429028544,
+    "visible": 1,
+    "enabled": 1,
+    "title": "Extract : C:\\Users\\Owner\\Documents\\store-45c70ec6.zip",
+    "class_name": "#32770"
+  },
+  "ok": {
+    "handle": 6288150979716061978,
+    "parent": 6288150979716057866,
+    "owner": 0,
+    "bounds": [
+      340,
+      320,
+      160,
+      32
+    ],
+    "style": 1342373889,
+    "visible": 1,
+    "enabled": 1,
+    "title": "OK",
+    "class_name": "Button"
+  }
+}
