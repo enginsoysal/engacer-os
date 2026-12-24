@@ -1,10 +1,10 @@
 # Engacer OS
 
-**[Engacer OS X13 · Help for missing x64 DLLs](https://github.com/enginsoysal/engacer-os/releases/tag/x13-assistance-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x13-assistance-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x13-assistance-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x13-assistance-preview/SHA256SUMS.txt)
+**[Engacer OS X14 · Editing, extraction and file drag-and-drop](https://github.com/enginsoysal/engacer-os/releases/tag/x14-desktop-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x14-desktop-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x14-desktop-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x14-desktop-preview/SHA256SUMS.txt)
 
-Use a fresh disposable disk. For a missing required x64 DLL, use Resolve dependency to review a local MSI for the affected app. You can cancel before installation. See the report for the QEMU tests and their limits. Physical USB boot and general Windows compatibility are unverified. Firefox MSI action 3074 remains unsupported.
+Use a fresh disposable disk. X14 tests a Windows x64 text editor, archive extraction and dragging a file out of a window. See the report for the QEMU tests and their limits. Physical USB boot and general Windows compatibility are unverified. Firefox MSI action 3074 remains unsupported.
 
-[Report and limits](docs/roadmap/x13.md) · [B01–B06 and X01–X18 roadmap](docs/roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/e1c0340a22a3a0683cae9977a7cb65816e48c1a3) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x13-assistance-preview/evidence/x13)
+[Report and limits](docs/roadmap/x14.md) · [B01–B06 and X01–X18 roadmap](docs/roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/d88402feb989cf0fbcac873b95b41ecedbd9da47) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x14-desktop-preview/evidence/x14)
 
 An independent, MIT-licensed OS with its own loaders, kernel and desktop. Clear installation, customization and bounded CPU/RAM/storage use are core requirements. Windows applications are the first foreign ecosystem; Linux, macOS and ARM remain later extensions.
 

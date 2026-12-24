@@ -1,10 +1,10 @@
 # Current status
 
-**[Engacer OS X13 · Help for missing x64 DLLs](https://github.com/enginsoysal/engacer-os/releases/tag/x13-assistance-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x13-assistance-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x13-assistance-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x13-assistance-preview/SHA256SUMS.txt)
+**[Engacer OS X14 · Editing, extraction and file drag-and-drop](https://github.com/enginsoysal/engacer-os/releases/tag/x14-desktop-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x14-desktop-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x14-desktop-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x14-desktop-preview/SHA256SUMS.txt)
 
-Use a fresh disposable disk. For a missing required x64 DLL, use Resolve dependency to review a local MSI for the affected app. You can cancel before installation. See the report for the QEMU tests and their limits. Physical USB boot and general Windows compatibility are unverified. Firefox MSI action 3074 remains unsupported.
+Use a fresh disposable disk. X14 tests a Windows x64 text editor, archive extraction and dragging a file out of a window. See the report for the QEMU tests and their limits. Physical USB boot and general Windows compatibility are unverified. Firefox MSI action 3074 remains unsupported.
 
-[Report and limits](x13.md) · [B01–B06 and X01–X18 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/e1c0340a22a3a0683cae9977a7cb65816e48c1a3) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x13-assistance-preview/evidence/x13)
+[Report and limits](x14.md) · [B01–B06 and X01–X18 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/d88402feb989cf0fbcac873b95b41ecedbd9da47) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x14-desktop-preview/evidence/x14)
 
 **Earlier x64 release [2612.14.4](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.4).** QEMU verified a cancelled and a completed 500 MiB HTTPS transfer through Downloads. See the [acceptance report](../../evidence/2612/14-4/release-acceptance.json). Original 7-Zip GUI extraction has its own [2612.14 scope](../milestones/2612-14.md). The physical Dell retest is pending.
 

@@ -27,7 +27,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X11 | [Five independent x64 tasks](x11.md). Passed cancellation, output and resource checks with and without a private service. Four residual pages and a host CPU spike remain unexplained. |
 | X12 | 2612.17â€“18. [Standalone MSI installations, explicit private components and stale selection tests](x12.md). |
 | X13 | [Required DLL assistance, optional probes and cancellation](x13.md). |
-| X14 | Real editor document round trip, extraction and drag-and-drop as separate cases. |
+| X14 | [Editor, archive and drag-and-drop tests](x14.md). |
 | X15 | 2612.16.5. Inventory original Firefox package, architecture, helpers and first missing behavior. |
 | X16 | Separate browser installation, process tree, GUI, local content and live HTTPS gates. |
 | X17 | Separate Framework, modern .NET and same-name private services tests. |
