@@ -485,9 +485,9 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   if(entry(bootstrap_record))button(token,x+625,y+246,190,"Review setup MSI",REVIEW_BOOTSTRAP1412,0);
   w8_dependency_request1412 request;
   unsigned assistance=saved_dependency1412(app,&request)&&(request.machine==0x8664||request.machine==0x014c);
-  button(token,x+416,y+246,170,assistance?"Resolve dependency":"Add dependency",
+  button(token,x+400,y+246,190,assistance?"Resolve dependency":"Add dependency",
          assistance?RESOLVE_DEPENDENCY1412:ADD_DEPENDENCY1412,0);
-  if(assistance)button(token,x+416,y+202,170,"Download MSI",DOWNLOAD_DEPENDENCY1412,0);
+  if(assistance)button(token,x+400,y+202,190,"Download MSI",DOWNLOAD_DEPENDENCY1412,0);
   char root[256];win_tx_header147 header;
   if(dependency_row147(selected_root147(app),0,root,&header))
    button(token,x+600,y+246,180,"Dependencies",VIEW_DEPENDENCIES1412,0);
@@ -527,8 +527,16 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   if(filled)ui73_round(x,y+374,(int)filled,8,4,preferences.accent);
   char progress[40];decimal(progress,info->percent);append(progress,"% complete",40);text(x,y+390,progress,1,ink());
  }
- if(app->msi147.ready&&info->state!=1&&info->command!=W8_RUN&&info->command!=W8_INSPECT){char summary[128],number[32];decimal(number,app->msi147.files);copy(summary,number,sizeof(summary));append(summary," files  /  ",sizeof(summary));decimal(number,(app->msi147.total_bytes+1023)/1024);append(summary,number,sizeof(summary));append(summary," KiB installed size",sizeof(summary));ui73_fit(x,y+374,width,summary,1,ink());}
- if(w->bounds.height>600&&info->output[0]&&(app->entered||info->command==W8_RUN||info->command==W8_INSPECT)){
+ if(app->msi147.ready&&info->state!=1&&info->command!=W8_RUN&&info->command!=W8_INSPECT){char summary[128],number[32];decimal(number,app->msi147.files);copy(summary,number,sizeof(summary));
+  /* Installed records carry the file count, not the reviewed payload size. */
+  append(summary,app->msi147.selected==2?" registered files":" files",sizeof(summary));
+  if(app->msi147.selected!=2){
+   append(summary,"  /  ",sizeof(summary));decimal(number,(app->msi147.total_bytes+1023)/1024);
+   append(summary,number,sizeof(summary));append(summary," KiB payload",sizeof(summary));
+  }
+  ui73_fit(x,y+374,width,summary,1,ink());}
+ if((!dependency_failed||dependency_selected)&&w->bounds.height>600&&info->output[0]&&
+    (app->entered||info->command==W8_RUN||info->command==W8_INSPECT)){
   int top=y+(info->command==W8_RUN||info->command==W8_INSPECT?382:442);unsigned rows=(unsigned)(w->bounds.y+w->bounds.height-80-top)/24;
   text(x,top-28,app->maintenance_target1412.bootstrap&&info->command==W8_PREVIEW?"Setup MSI options and installer details":info->command==W8_INSPECT?"File check details - application not started":info->command==W8_RUN?"Output from the original Windows program":"Installer details",1,ink());
   app->source_crc=page74(x,top,(unsigned)width,rows,info->output,app->offset);
