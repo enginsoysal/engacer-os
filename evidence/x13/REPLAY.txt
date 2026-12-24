@@ -1,0 +1,37 @@
+X13 | Independent verification
+
+Offline, from the extracted evidence directory with Python 3.12:
+
+python -B check.py --iso PATH_TO_DOWNLOADED_ISO
+
+This checks saved observations and runs the QA verifier including its negative
+controls. It does not execute the OS. host.py compiles production functions
+with controlled inputs in a temporary directory. Run it from a source checkout.
+
+For live execution use Windows x64, CPython 3.12 with the locked desktop
+requirements, LLVM, QEMU, OVMF and the pinned original CMake MSI used by
+tests/m14/h08_base.py. Use disposable disks. The base helper copies that MSI
+to Downloads on a stopped disk. CMake does not take part in the X13 tests.
+Keep the extracted evidence outside the checkout in ../runners. Place that
+CMake installer as the only MSI in ../h04. Use a clean checkout of the exact
+build source in results.json. From that checkout run the following without -O.
+
+python -B tools/build/m14_local.py
+python -B ../runners/host.py
+python -B ../runners/base_only.py
+
+Compare ../runners/final/pin.json with ../runners/pin.json. A different hash
+tests a different ISO. Preserve the matching manifest, ELF files and maps.
+
+python -B ../runners/qa/run.py ../runners/final/base rerun --inputs ../runners/qa/main/inputs
+python -B ../runners/qa/verify.py ../runners/qa/rerun ../runners/qa/baseline
+python -B ../runners/cancel/scripts/cancel.py ../runners/final/base trial
+
+Use fresh output names on subsequent runs. For new generated packages omit
+--inputs and the comparison against the archived baseline. To repeat the
+comparison live use X12 build source c70a5e6ff771e5c46b12209103704e2ddb22db00
+and a separate base in another directory. Run the same QA script from that
+checkout with --baseline and the identical inputs. See both QA directories for
+details. The generated unsigned test binaries are for disposable guests only.
+The source kit and the evidence bundle serve different purposes. No disk
+images containing test state are included.

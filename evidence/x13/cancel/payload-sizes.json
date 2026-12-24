@@ -1,0 +1,30 @@
+{
+  "/Applications/Windows/{C69DA76A-215F-435C-8680-4DA1325C29AE}/probe.exe": {
+    "sha256": "c6fffaf017a5e7e246a55d3971010da8b041c87e050c69a4cbd67c738707f236",
+    "bytes": 2048
+  },
+  "/Applications/Windows/{C69DA76A-215F-435C-8680-4DA1325C29AE}/required.exe": {
+    "sha256": "719a4459939be3cfb1715e9d01801a2a6cdf5b2c1695658a16a8edece187dfdb",
+    "bytes": 2048
+  },
+  "/Applications/Windows/{C69DA76A-215F-435C-8680-4DA1325C29AE}/bad.exe": {
+    "sha256": "76db6d3399cc48b45a291e4c5936882bb24c46574d51a4168d08436e53c850b7",
+    "bytes": 2048
+  },
+  "/Applications/Windows/{4C7AEF1F-EBDE-43EC-8126-3EC7F8015846}/probe.exe": {
+    "sha256": "c6fffaf017a5e7e246a55d3971010da8b041c87e050c69a4cbd67c738707f236",
+    "bytes": 2048
+  },
+  "/Applications/Windows/{4C7AEF1F-EBDE-43EC-8126-3EC7F8015846}/required.exe": {
+    "sha256": "719a4459939be3cfb1715e9d01801a2a6cdf5b2c1695658a16a8edece187dfdb",
+    "bytes": 2048
+  },
+  "/Applications/Windows/{4C7AEF1F-EBDE-43EC-8126-3EC7F8015846}/bad.exe": {
+    "sha256": "76db6d3399cc48b45a291e4c5936882bb24c46574d51a4168d08436e53c850b7",
+    "bytes": 2048
+  },
+  "/Applications/Windows/{4C7AEF1F-EBDE-43EC-8126-3EC7F8015846}/plug2e8445eb.dll": {
+    "sha256": "d92b9792e996f2b4917dcb4775c5fa82d9e9d16458803491a55b8598f6c78a4c",
+    "bytes": 3584
+  }
+}

@@ -1,0 +1,6 @@
+Mapped PE image: probe.exe bytes=12288 source-fnv32=2437959576
+PE source path: /Applications/Windows/{3329D903-E79D-40D9-A4C2-86370A83DCEF}/probe.exe
+Running the Windows executable in a protected process.
+
+READ E 0000007e
+ENTERED AND COMPLETED

@@ -1,0 +1,11 @@
+Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515
+PE source path: /System/Windows/Installer/msiexec.exe
+Mapped Engacer service image: msi.dll bytes=577536 source-fnv32=2428774556
+PE source path: /System/Windows/Installer/msi.dll
+Running the native Engacer MSI service in a protected process.
+
+MSI original product: gamma
+Selected original files: 1 bytes: 3584
+Authored registry entries: 0 shortcuts: 0
+MSI execute actions: 12 custom-action metadata: 0
+M147_NATIVE_MSI_READ_ONLY_PLAN_PASS

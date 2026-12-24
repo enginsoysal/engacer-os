@@ -1,0 +1,7 @@
+Mapped PE image: bad.exe bytes=12288 source-fnv32=4183694181
+PE source path: /Applications/Windows/{9E800951-14E8-408C-BC46-F176A6793CF1}/bad.exe
+Mapped PE image: plug0e0e23dc.dll bytes=24576 source-fnv32=2019033874
+PE source path: /Applications/Windows/{9E800951-14E8-408C-BC46-F176A6793CF1}/plug0e0e23dc.dll
+Unsupported import: plug0e0e23dc.dll!NoSuchExport
+
+Engacer OS: A required Windows function is not available yet.

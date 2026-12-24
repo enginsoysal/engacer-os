@@ -1,0 +1,8 @@
+Mapped PE image: required.exe bytes=12288 source-fnv32=2275569043
+PE source path: /Applications/Windows/{9E800951-14E8-408C-BC46-F176A6793CF1}/required.exe
+Mapped PE image: plug0e0e23dc.dll bytes=24576 source-fnv32=2019033874
+PE source path: /Applications/Windows/{9E800951-14E8-408C-BC46-F176A6793CF1}/plug0e0e23dc.dll
+Running the Windows executable in a protected process.
+
+READ S 5d32360a
+ENTERED AND COMPLETED

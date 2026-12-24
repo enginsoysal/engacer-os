@@ -69,8 +69,10 @@ static unsigned candidate141(const char *directory, const char *leaf, char out[2
     snprintf(out, 256, "%s/%s", directory, leaf);
     return 1;
 }
-static unsigned system_candidate141(const char *leaf, char out[256]) {
-    return split_folders && !strcmp(leaf, "b.dll") && candidate141(APP "/System/System32", leaf, out);
+static unsigned system_candidate141(const char *leaf, char out[256], unsigned *missing) {
+    unsigned found = split_folders && !strcmp(leaf, "b.dll") && candidate141(APP "/System/System32", leaf, out);
+    if (missing) *missing = !found;
+    return found;
 }
 static unsigned dependency_path_owned141(const char *path) { return !strncmp(path, APP "/", sizeof(APP)); }
 static unsigned dependency_version1411(const char *path, unsigned machine, const unsigned expected[4]) {

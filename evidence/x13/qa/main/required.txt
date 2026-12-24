@@ -1,0 +1,6 @@
+Mapped PE image: required.exe bytes=12288 source-fnv32=2275569043
+PE source path: /Applications/Windows/{3329D903-E79D-40D9-A4C2-86370A83DCEF}/required.exe
+Unsupported import: plug0e0e23dc.dll!BundleIdentity
+App dependency request: /Applications/Windows/{3329D903-E79D-40D9-A4C2-86370A83DCEF} image=required.exe component=plug0e0e23dc.dll architecture=x64 required PE import, version unspecified error=126
+
+Engacer OS: A required Windows function is not available yet.

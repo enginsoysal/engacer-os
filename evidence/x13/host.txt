@@ -1,0 +1,6 @@
+unaltered 0
+wrong_root 1
+skip_machine 2
+nested 3
+duplicate 5
+misclassify 8

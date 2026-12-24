@@ -1,0 +1,7 @@
+Mapped PE image: bad.exe bytes=12288 source-fnv32=3191979896
+PE source path: /Applications/Windows/{4C7AEF1F-EBDE-43EC-8126-3EC7F8015846}/bad.exe
+Mapped PE image: plug2e8445eb.dll bytes=24576 source-fnv32=962543123
+PE source path: /Applications/Windows/{4C7AEF1F-EBDE-43EC-8126-3EC7F8015846}/plug2e8445eb.dll
+Unsupported import: plug2e8445eb.dll!NoSuchExport
+
+Engacer OS: A required Windows function is not available yet.

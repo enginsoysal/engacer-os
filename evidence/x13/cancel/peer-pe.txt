@@ -1,0 +1,10 @@
+
+File: OUTPUT\inputs\peer\plug2e8445eb.dll
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+Export {
+  Ordinal: 1
+  Name: BundleIdentity
+  RVA: 0x1000
+}

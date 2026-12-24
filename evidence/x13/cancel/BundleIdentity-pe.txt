@@ -1,0 +1,19 @@
+
+File: OUTPUT\inputs\BundleIdentity.exe
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+Import {
+  Name: kernel32.dll
+  ImportLookupTableRVA: 0x2088
+  ImportAddressTableRVA: 0x20B8
+  Symbol: ExitProcess (0)
+  Symbol: GetStdHandle (0)
+  Symbol: WriteFile (0)
+}
+Import {
+  Name: plug2e8445eb.dll
+  ImportLookupTableRVA: 0x20A8
+  ImportAddressTableRVA: 0x20D8
+  Symbol: BundleIdentity (0)
+}

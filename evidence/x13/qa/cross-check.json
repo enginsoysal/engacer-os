@@ -1,0 +1,14 @@
+{
+  "pin": {
+    "build": "bbe6313eade0d4e235e442dc562398e7",
+    "iso": "8b0b6eefba833d450648fcbc601321b8b49d135e0f9c849ddfbe0b30f3d974fb"
+  },
+  "mutationsRejected": {
+    "optional erroneously succeeds": "optional observed result",
+    "peer assistance": "peer-owner unexpected help",
+    "wrong owner": "ticket",
+    "cancelled request lost": "cancel changed files",
+    "wrong DLL": "bound mapped paths",
+    "storage error": "cold storage"
+  }
+}

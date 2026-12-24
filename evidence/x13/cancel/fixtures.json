@@ -1,0 +1,33 @@
+{
+  "values": {
+    "own": 1458810444,
+    "peer": 445528143
+  },
+  "name": "plug2e8445eb.dll",
+  "alpha": {
+    "guid": "{C69DA76A-215F-435C-8680-4DA1325C29AE}",
+    "msi": "c6ae04018e04394c9f1e0f855b45598d416dfcc3d851d576ed33b8d2401424c6",
+    "files": {
+      "probe.exe": "c6fffaf017a5e7e246a55d3971010da8b041c87e050c69a4cbd67c738707f236",
+      "required.exe": "719a4459939be3cfb1715e9d01801a2a6cdf5b2c1695658a16a8edece187dfdb",
+      "bad.exe": "76db6d3399cc48b45a291e4c5936882bb24c46574d51a4168d08436e53c850b7"
+    }
+  },
+  "beta": {
+    "guid": "{4C7AEF1F-EBDE-43EC-8126-3EC7F8015846}",
+    "msi": "4a09e3c01bde17799633318d195c2e20c2d59ef9d5199482f3dc999dc170974a",
+    "files": {
+      "probe.exe": "c6fffaf017a5e7e246a55d3971010da8b041c87e050c69a4cbd67c738707f236",
+      "required.exe": "719a4459939be3cfb1715e9d01801a2a6cdf5b2c1695658a16a8edece187dfdb",
+      "bad.exe": "76db6d3399cc48b45a291e4c5936882bb24c46574d51a4168d08436e53c850b7",
+      "plug2e8445eb.dll": "d92b9792e996f2b4917dcb4775c5fa82d9e9d16458803491a55b8598f6c78a4c"
+    }
+  },
+  "gamma": {
+    "guid": "{AB6F7D5D-526A-4DCC-943A-88A0BDA0B91B}",
+    "msi": "0b6cdafe7a4b22b46802f4de36c37e4eb877f5c6b3256270192148c3b0cf672c",
+    "files": {
+      "plug2e8445eb.dll": "f013eb341b8ba607de6baf88851cb7127c7b09d3ab70bc41f68e434a7a49dac5"
+    }
+  }
+}

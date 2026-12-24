@@ -1,0 +1,33 @@
+{
+  "values": {
+    "own": 1043366110,
+    "peer": 1563571722
+  },
+  "name": "plug0e0e23dc.dll",
+  "alpha": {
+    "guid": "{3329D903-E79D-40D9-A4C2-86370A83DCEF}",
+    "msi": "bdd8f13d080225adc5cecac65617b9c062cccbf52f8bdd521d7e5c504190dfbf",
+    "files": {
+      "probe.exe": "94676d3942287f33c71ba5696a1b026f4b96d023cafe9ec2e038d40b4a721b11",
+      "required.exe": "270fc51467f7ca41cb9f65cc637ff3cc2d5c936f04176d99cb7c2d860230e804",
+      "bad.exe": "8a59323d94562138417bb1562d743d7cc42ecebab840596358cd37c8475fbbf1"
+    }
+  },
+  "beta": {
+    "guid": "{9E800951-14E8-408C-BC46-F176A6793CF1}",
+    "msi": "bbc910ce96e070218458002d4a7ce81cf3c5198486245b21d8a4bab9ba2c860b",
+    "files": {
+      "probe.exe": "94676d3942287f33c71ba5696a1b026f4b96d023cafe9ec2e038d40b4a721b11",
+      "required.exe": "270fc51467f7ca41cb9f65cc637ff3cc2d5c936f04176d99cb7c2d860230e804",
+      "bad.exe": "8a59323d94562138417bb1562d743d7cc42ecebab840596358cd37c8475fbbf1",
+      "plug0e0e23dc.dll": "f921e48af721b444cd081130999afe1be23d884825ba49c75bfe84b3ebbc42d6"
+    }
+  },
+  "gamma": {
+    "guid": "{BDACF9B0-9B18-4D4E-8E2B-64E22C3F871A}",
+    "msi": "5fe57b8fcf8b96ea4691b31fa5bb85a4dc90fa3e9c5ccc70cc96e66583afe9c1",
+    "files": {
+      "plug0e0e23dc.dll": "8815d1e22a87390af61db162060d12acb3bfabab9e5de27cbc00faaead4d64bf"
+    }
+  }
+}
