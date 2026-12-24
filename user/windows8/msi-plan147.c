@@ -109,6 +109,90 @@ void msia_validate_inputs147(msia_plan147 *plan){
   if(t.data.data)free8(t.data.data);
  }
 }
+/* The sequence owns the borrowed strings. Each selected EXE gets an owned
+   copy of its formatted arguments before any later property assignment. */
+typedef struct {
+ const msia_action147 *action;
+ char *arguments;
+} exe_step147;
+
+static unsigned capture_exes147(msia_plan147 *plan,exe_step147 *steps){
+ unsigned count=0,phase=0;
+ for(unsigned i=0;i<plan->action_count;i++){
+  const msia_action147 *a=plan->actions+i;
+  if(a->kind==MSIA_STANDARD147&&!equal8(a->name,"InstallInitialize")&&!equal8(a->name,"InstallFinalize"))continue;
+  int condition=msia_condition147(plan,a->condition);
+  require147(condition!=MSIC_ERROR147,"MSI action condition could not be evaluated.");
+  if(condition==MSIC_FALSE147)continue;
+  if(a->kind==MSIA_STANDARD147){
+   require147((phase==0&&equal8(a->name,"InstallInitialize"))||
+              (phase==1&&equal8(a->name,"InstallFinalize")),"Invalid MSI transaction order.");
+   ++phase;
+   continue;
+  }
+  if(a->kind==MSIA_PROPERTY147){
+   require147(!msia_property_action147(plan,i),"MSI property assignment failed during EXE planning.");
+   continue;
+  }
+  require147(a->kind==MSIA_DEFERRED_EXE147,"Unsupported action in MSI executable sequence.");
+  require147(phase==1,"Deferred MSI executable outside installation transaction.");
+  char formatted[4097];
+  require147(!msia_format147(plan,a->target,formatted,sizeof(formatted)),"Cannot format MSI executable arguments.");
+  unsigned bytes=len8(formatted)+1;
+  char *copy=alloc8(bytes);
+  require147(copy!=0,"Not enough memory for MSI executable arguments.");
+  memcpy(copy,formatted,bytes);
+  steps[count++]=(exe_step147){a,copy};
+ }
+ require147(!count||phase==2,"MSI executable sequence lacks InstallFinalize.");
+ return count;
+}
+
+static void print_unsigned147(unsigned n){
+ char digits[12];unsigned at=sizeof(digits)-1;
+ digits[at]=0;
+ do{digits[--at]=(char)('0'+n%10);n/=10;}while(n);
+ print8(digits+at);
+}
+
+/* Read-only plan. No executable or privilege request is admitted here.
+   Never write the actual argument strings to the guest log. */
+static void review_exes147(msia_plan147 *plan){
+ exe_step147 *steps=calloc8(plan->action_count,sizeof(*steps));
+ require147(steps!=0,"Not enough memory for MSI executable planning.");
+ unsigned count=capture_exes147(plan,steps);
+ if(!count){
+  free8(steps);
+  fail8("No embedded EXE action selected. No installation was started.");
+ }
+ char reason[192]="MSI 3074 (";
+ for(unsigned i=0;i<count;i++){
+  const msia_action147 *a=steps[i].action;
+  const char *image=exe_source147(a->source);
+  if(!equal8(image,"x86 EXE")&&!equal8(image,"x64 EXE")){
+   copy8(reason,"MSI 3074 (",sizeof(reason));
+   append8(reason,image,sizeof(reason));
+   append8(reason,"). No installation was started.",sizeof(reason));
+   fail8(reason);
+  }
+  if(i==0){
+   append8(reason,image,sizeof(reason));
+   append8(reason,") planned ",sizeof(reason));
+   append8(reason,a->name,sizeof(reason));
+   append8(reason,". Execution unsupported.",sizeof(reason));
+  }
+ }
+ for(unsigned i=0;i<count;i++){
+  const msia_action147 *a=steps[i].action;
+  print8("MSI planned EXE sequence=");print_unsigned147(a->sequence);
+  print8(" action=");print8(a->name);
+  print8(" argument-bytes=");print_unsigned147(len8(steps[i].arguments));print8("\n");
+  free8(steps[i].arguments);
+ }
+ free8(steps);
+ fail8(reason);
+}
+
 static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]){
  msia_plan147 *plan=calloc8(1,sizeof(*plan));
  require147(plan!=0,"Not enough memory for the MSI session.");
@@ -129,6 +213,7 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
    require147(!equal8(name,msi8_text(&custom,prior,0)),"MSI custom-action keys are duplicated.");
  }
  plan->custom_count=custom.rows;msi8_table sequence=msi8_table_open("InstallExecuteSequence");require147(sequence.columns==3&&sequence.rows&&sequence.rows<=128,"MSI execution sequence exceeds its supported bound.");plan->actions=calloc8(sequence.rows,sizeof(*plan->actions));require147(plan->actions!=0,"Not enough memory for the MSI action plan.");
+ unsigned has_exe=0;
  for(unsigned row=0;row<sequence.rows;++row){
   msia_action147 action={.name=msi8_text(&sequence,row,0),.condition=msi8_text(&sequence,row,1)};int32_t order=msi8_integer(&sequence,row,2);require147(order>0&&order<=32767,"MSI execution sequence number is unsupported.");action.sequence=(unsigned)order;
   require147(action.name[0]&&len8(action.name)<=72&&msia_condition147(plan,action.condition)!=MSIC_ERROR147,"MSI action name or condition is invalid/unsupported.");
@@ -145,7 +230,11 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
    /* The native installer runs InstallExecuteSequence. UI-only rows do not run. */
    action.kind=(unsigned)msi8_integer(&custom,index,1);
    action.source=msi8_text(&custom,index,2);action.target=msi8_text(&custom,index,3);
-   if(action.kind!=MSIA_PROPERTY147&&action.kind!=MSIA_FIRST_PROPERTY147&&!msia_dll_type147(action.kind)){
+   if(action.kind==MSIA_DEFERRED_EXE147){
+    unsigned length=0;
+    require147(msip_name147(action.name,&length),"Invalid MSI executable action name.");
+    has_exe=1;
+   }else if(action.kind!=MSIA_PROPERTY147&&action.kind!=MSIA_FIRST_PROPERTY147&&!msia_dll_type147(action.kind)){
     char reason[160]="Unsupported MSI action type ",digits[12];
     unsigned value=action.kind,count=0,at=len8(reason);
     do{digits[count++]=(char)('0'+value%10);value/=10;}while(value);
@@ -179,6 +268,7 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
  if(plan->service_actions&&job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE)
   fail8("MSI service execution is unavailable. No changes were made.");
  free8(sequence.data.data);if(custom.data.data)free8(custom.data.data);
+ if(has_exe)review_exes147(plan);
  if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||job8->command==W8_UPDATE1410)
   msia_validate_inputs147(plan);
  msi8_table launch=msi8_table_open("LaunchCondition");require147(launch.rows<=32&&(!launch.rows||launch.columns==2),"MSI launch conditions exceed their supported bound.");
