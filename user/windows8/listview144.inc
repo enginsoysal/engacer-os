@@ -37,6 +37,16 @@ static int64_t list_message144(ui_window_runtime144*w,control_state144*c,unsigne
  if(msg==0x1037)return m->extended;
  if(msg==0x1036){unsigned old=m->extended;if(wp)m->extended=(old&~(unsigned)wp)|((unsigned)lp&(unsigned)wp);else m->extended=(unsigned)lp;return old;}
  if(msg==0x1004)return c->count;
+ if(msg==0x1015){ /* LVM_REDRAWITEMS, inclusive row indices */
+  if(wp>=c->count||lp<0||(uint64_t)lp<wp){last8(87);return 0;}
+  /* A retained paint replaces the control's draw list. Repaint the full
+     client for an intersecting range so adjacent rows remain visible. */
+  win_rect144 client;
+  if(!f_GetClientRect(w->handle,&client))return 0;
+  int first=(m->columns?28:4)+((int)wp-m->top)*24;
+  if(lp<m->top||first-2>=client.bottom)return 1;
+  return f_InvalidateRect(w->handle,0,0);
+ }
  if(msg==0x102f){if(w->description.style&0x1000){last8(50);return 0;}if(wp>2048||((uint64_t)lp&~3u)){last8(87);return 0;}return list_reserve144(m,(unsigned)wp); }
  if(msg==0x104d){const list_item144*in=(void*)(uintptr_t)lp;if(!in||in->subitem||in->item<0||!list_reserve144(m,c->count+1))return -1;unsigned at=(unsigned)in->item;if(at>c->count)at=c->count;list_row144 row={0};if(!list_assign144(&row,in)){list_row_release144(&row);return -1;}memmove(m->rows+at+1,m->rows+at,(c->count-at)*sizeof(row));m->rows[at]=row;++c->count;return at;}
  if(msg==0x1008){if(wp>=c->count)return 0;list_row_release144(m->rows+wp);memmove(m->rows+wp,m->rows+wp+1,(c->count-(unsigned)wp-1)*sizeof(*m->rows));--c->count;memset(m->rows+c->count,0,sizeof(*m->rows));return 1;}
