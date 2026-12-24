@@ -38,11 +38,15 @@
         ],
         [
           "docs/handbook/install-2612.md",
-          "Install X16 in QEMU"
+          "Install X17 in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
+        ],
+        [
+          "docs/roadmap/x17.md",
+          "Review X17 action planning and limitations"
         ],
         [
           "docs/roadmap/x16.md",

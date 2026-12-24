@@ -1,10 +1,10 @@
 # Windows installers
 
-**[Engacer OS X16 · Installer diagnostics](https://github.com/enginsoysal/engacer-os/releases/tag/x16-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x16-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x16-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x16-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X17 · MSI action planning](https://github.com/enginsoysal/engacer-os/releases/tag/x17-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x17-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x17-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x17-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X16 identifies the embedded installer architecture when it rejects an unsupported MSI executable action. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X17 selects deferred executable actions using MSI conditions and captures their arguments in sequence. Execution remains disabled. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x16.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/01adc4b116d6942a8bf559853d8b221732aa06ff) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x16-installer-preview/evidence/x16)
+[Report and limits](../roadmap/x17.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/7207810cebe398d9559d0be4ef60143e70697e7f) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x17-installer-preview/evidence/x17)
 
 ## Historical M14.8 walkthrough
 
