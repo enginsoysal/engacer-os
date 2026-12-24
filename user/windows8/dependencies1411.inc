@@ -151,7 +151,7 @@ static unsigned dependency_graph1411(const char *path,unsigned machine,const cha
   directory[slash-1]=0;
   unsigned located=candidate141(directory,leaf,candidate);
   if(!located&&machine==0x8664&&(!visited->search_flags||(visited->search_flags&0x800u)))
-   located=system_candidate141(leaf,candidate);
+   located=system_candidate141(leaf,candidate,0);
   if(!located||!dependency_path_owned141(candidate)){
    if(!optional){
     dependency_failure1412(path,leaf,machine,version,126);

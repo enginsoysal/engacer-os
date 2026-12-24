@@ -190,7 +190,7 @@ static unsigned dependency_review1412(const application *app){
  return app->maintenance_target1412.command==W8_INSTALL;
 }
 static void cancel_assistance13(application *app){
- if(!dependency_review1412(app)||!app->maintenance_target1412.requirement.error)return;
+ if(!dependency_review1412(app))return;
  char root[256];copy(root,app->maintenance_target1412.root,sizeof(root));
  memset(&app->maintenance_target1412,0,sizeof(app->maintenance_target1412));
  memset(&app->msi147,0,sizeof(app->msi147));
