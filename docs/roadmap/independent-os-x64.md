@@ -1,4 +1,4 @@
-# Independent OS and Windows x64 roadmap
+# Independent OS and Windows x86 and x64 roadmap
 
 Owner direction, 16 December 2026. Preserve Engacer's own boot, kernel and native API. Keep application identity, user and installation generation under kernel ownership. Use shared versioned compatibility code with private app data, registry, DLL resolution and temporary storage. Keep shared documents explicit. Do not require another operating system inside the guest. Keep example packages optional and separate from the free base.
 
@@ -29,8 +29,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X13 | [Required DLL assistance, optional probes and cancellation](x13.md). |
 | X14 | [Editor, archive and drag-and-drop tests](x14.md). |
 | X15 | [Firefox and Thunderbird MSI inventories and first failure](x15.md). Both installations stopped at action 3074 on X14. |
-| X16 | Separate browser installation, process tree, GUI, local content and live HTTPS gates. |
-| X17 | Separate Framework, modern .NET and same-name private services tests. |
-| X18 | Frozen ISO regression including unseen software, negative control and separately documented hardware coverage. |
+| X16 | [Identify the embedded MSI executable architecture](x16.md). Execution remains unsupported. |
+| X17–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
 
-Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Defer other application architectures. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.
+Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Win16 and DOS remain separate projects. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.

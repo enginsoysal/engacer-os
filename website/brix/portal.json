@@ -38,11 +38,19 @@
         ],
         [
           "docs/handbook/install-2612.md",
-          "Install X14 in QEMU"
+          "Install X16 in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
+        ],
+        [
+          "docs/roadmap/x16.md",
+          "Check X16 installer diagnostics"
+        ],
+        [
+          "docs/roadmap/x16-x45.md",
+          "Explore the x86 and x64 roadmap"
         ],
         [
           "docs/roadmap/x14.md",
