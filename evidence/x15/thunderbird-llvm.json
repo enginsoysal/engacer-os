@@ -1,0 +1,629 @@
+{
+  "actions": {
+    "RunExtractOnly": [
+      "3074",
+      "WrappedExe",
+      "/ExtractDir=[EXTRACT_DIR]",
+      ""
+    ],
+    "RunInstallDirName": [
+      "3074",
+      "WrappedExe",
+      "/S /InstallDirectoryName=[INSTALL_DIRECTORY_NAME] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /LaunchedFromMSI",
+      ""
+    ],
+    "RunInstallDirPath": [
+      "3074",
+      "WrappedExe",
+      "/S /InstallDirectoryPath=[INSTALL_DIRECTORY_PATH] /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /LaunchedFromMSI",
+      ""
+    ],
+    "RunInstallNoDir": [
+      "3074",
+      "WrappedExe",
+      "/S /TaskbarShortcut=[TASKBAR_SHORTCUT] /DesktopShortcut=[DESKTOP_SHORTCUT] /StartMenuShortcut=[START_MENU_SHORTCUT] /MaintenanceService=[INSTALL_MAINTENANCE_SERVICE] /RemoveDistributionDir=[REMOVE_DISTRIBUTION_DIR] /PreventRebootRequired=[PREVENT_REBOOT_REQUIRED] /OptionalExtensions=[OPTIONAL_EXTENSIONS] /LaunchedFromMSI",
+      ""
+    ]
+  },
+  "bytes": 74743808,
+  "images": {
+    "Binary.WrappedExe": {
+      "architecture": "x86",
+      "bytes": 74626048,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "63a7035b1d1114791055ae0d138cd34411650383bb72766b6ce4d846fc66cae2"
+    },
+    "nsis/core/maintenanceservice_installer.exe/$PLUGINSDIR/System.dll": {
+      "architecture": "x86",
+      "bytes": 22976,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "b711c4f17690421c9dc8ddb9ed5a9ddc539b3a28f11e19c851e25dcfc7701c04"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/AppAssocReg.dll": {
+      "architecture": "x86",
+      "bytes": 15296,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "eeed86addbf5989fe54e862e68e9a287eeaad11b209c26de67ab660b21445e15"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/ApplicationID.dll": {
+      "architecture": "x86",
+      "bytes": 56768,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "a9dad9fdaae93d10dc2ee346b231913445e731049554b8bb1506827e46f8a44e"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/CityHash.dll": {
+      "architecture": "x86",
+      "bytes": 55232,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "c299a0a71bf57eb241868158b4fcfe839d15d5ba607e1bdc5499fdf67b334a14"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/InvokeShellVerb.dll": {
+      "architecture": "x86",
+      "bytes": 14784,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "2bcab0487134238f5109d1f4364b99b6d03941c2c091fba6d660eb2b92f65adb"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/PinToTaskbar.dll": {
+      "architecture": "x86",
+      "bytes": 3584,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "6bec8a69845fe9012a0622e79b63328fb611151fd24f198a779d781a36dce5a3"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/ServicesHelper.dll": {
+      "architecture": "x86",
+      "bytes": 15296,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "d6f6758adac2c073bec481e8de762af3a5574789bce3f43de02356afc9911e0f"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/ShellLink.dll": {
+      "architecture": "x86",
+      "bytes": 15296,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "5f6f414b412c72b10f49eb92af1d368ede531b58fb200d539fd2b45e371612db"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/System.dll": {
+      "architecture": "x86",
+      "bytes": 22976,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "b711c4f17690421c9dc8ddb9ed5a9ddc539b3a28f11e19c851e25dcfc7701c04"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/UAC.dll": {
+      "architecture": "x86",
+      "bytes": 29120,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "ec6a56d981892bf251df1439bea425a5f6c7e1c7312d44bedd5e2957f270338c"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/UserInfo.dll": {
+      "architecture": "x86",
+      "bytes": 14784,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "c6c413108539f141bea3f679e0e2ef705898c51ec7c2607f478a865fc5e2e2df"
+    },
+    "nsis/core/uninstall/helper.exe/$PLUGINSDIR/nsExec.dll": {
+      "architecture": "x86",
+      "bytes": 17856,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "7fb626aa05bee1095633a75aeb7895ebd816a98e0aa1581a0154e4c196de5391"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/ApplicationID.dll": {
+      "architecture": "x86",
+      "bytes": 56768,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "a9dad9fdaae93d10dc2ee346b231913445e731049554b8bb1506827e46f8a44e"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/Banner.dll": {
+      "architecture": "x86",
+      "bytes": 14784,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "2393ee61dff10c520fea62b5d6dc1c3a559fcad55f5cf15b22e1f408692a35f8"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/CityHash.dll": {
+      "architecture": "x86",
+      "bytes": 55232,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "c299a0a71bf57eb241868158b4fcfe839d15d5ba607e1bdc5499fdf67b334a14"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/InstallOptions.dll": {
+      "architecture": "x86",
+      "bytes": 26560,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "c34f095e200db420ce9af5489c3e392be285e43c3f4c9fbe34686b1f0a1531ad"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/InvokeShellVerb.dll": {
+      "architecture": "x86",
+      "bytes": 14784,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "2bcab0487134238f5109d1f4364b99b6d03941c2c091fba6d660eb2b92f65adb"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/PinToTaskbar.dll": {
+      "architecture": "x86",
+      "bytes": 3584,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "6bec8a69845fe9012a0622e79b63328fb611151fd24f198a779d781a36dce5a3"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/ServicesHelper.dll": {
+      "architecture": "x86",
+      "bytes": 15296,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "d6f6758adac2c073bec481e8de762af3a5574789bce3f43de02356afc9911e0f"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/ShellLink.dll": {
+      "architecture": "x86",
+      "bytes": 15296,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "5f6f414b412c72b10f49eb92af1d368ede531b58fb200d539fd2b45e371612db"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/System.dll": {
+      "architecture": "x86",
+      "bytes": 22976,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "b711c4f17690421c9dc8ddb9ed5a9ddc539b3a28f11e19c851e25dcfc7701c04"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/UAC.dll": {
+      "architecture": "x86",
+      "bytes": 29120,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "ec6a56d981892bf251df1439bea425a5f6c7e1c7312d44bedd5e2957f270338c"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/UserInfo.dll": {
+      "architecture": "x86",
+      "bytes": 14784,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "c6c413108539f141bea3f679e0e2ef705898c51ec7c2607f478a865fc5e2e2df"
+    },
+    "nsis/setup.exe/$PLUGINSDIR/nsExec.dll": {
+      "architecture": "x86",
+      "bytes": 17856,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "7fb626aa05bee1095633a75aeb7895ebd816a98e0aa1581a0154e4c196de5391"
+    },
+    "payload/core/AccessibleMarshal.dll": {
+      "architecture": "x64",
+      "bytes": 32384,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "b9dc2a18442c2119500d1d928db444b3b84772ea5cc3d1079634b2b42f81d3c8"
+    },
+    "payload/core/MapiProxy.dll": {
+      "architecture": "x64",
+      "bytes": 25728,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "3fce83ede952cd85818e1e6a21be2a4fa9a2ca69d68047c9e8f13ba12232a98d"
+    },
+    "payload/core/WSEnable.exe": {
+      "architecture": "x64",
+      "bytes": 31360,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "7663bd1c76f892f40b98a01207ffb5cd329ff9ba4872913ef3f9515a229221b9"
+    },
+    "payload/core/crashhelper.exe": {
+      "architecture": "x64",
+      "bytes": 321664,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "32b6e3b1716f5765c397399ef32620ddbdbe59d597cc83d3394ba79f8c3a53ae"
+    },
+    "payload/core/crashreporter.exe": {
+      "architecture": "x64",
+      "bytes": 3819648,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "b459bbc31efb9321fd3615b758a14f1a71bc6ff48cfc4262431899c410c0d961"
+    },
+    "payload/core/freebl3.dll": {
+      "architecture": "x64",
+      "bytes": 987264,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "8debab9f909c6c82ea182126a56594179aaa9f5d839d1fa93448d7c961b28732"
+    },
+    "payload/core/gkcodecs.dll": {
+      "architecture": "x64",
+      "bytes": 11160192,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "54ff64fae25fc13c73f98f5aedbc2ba1721b284eb799ca4f5d051fc99a587d38"
+    },
+    "payload/core/lgpllibs.dll": {
+      "architecture": "x64",
+      "bytes": 172160,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "2cec6547e753f012b3367385e0b69e1a827ca1a67d0f99bbaa5add027c25a929"
+    },
+    "payload/core/libEGL.dll": {
+      "architecture": "x64",
+      "bytes": 50304,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "52a85b4b3051693ca724b92211bae831226c3f2c01e6b174f30823a9a01ceaae"
+    },
+    "payload/core/libGLESv2.dll": {
+      "architecture": "x64",
+      "bytes": 5113984,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "41a64a7cc1e3587ed8f024c922c8be12040c505638a8d1ed1750e2081b9c3b94"
+    },
+    "payload/core/libotr.dll": {
+      "architecture": "x64",
+      "bytes": 1472640,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "2b6018f2340af9b7a4177345be2089ae3996c57be01e8970dfa9782b7bfea3b9"
+    },
+    "payload/core/libssp-0.dll": {
+      "architecture": "x64",
+      "bytes": 141200,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "b8ed7914675b211ff86018d8a084b49843babf4c9f3c30315ff6fe0ff6499337"
+    },
+    "payload/core/maintenanceservice.exe": {
+      "architecture": "x64",
+      "bytes": 284800,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "bca7f23b262138a614ae88f5ec98d2963620d7c94ffe016c974d0dd52a3ea307"
+    },
+    "payload/core/maintenanceservice_installer.exe": {
+      "architecture": "x86",
+      "bytes": 189480,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "04c9b5c2cd05e9a684626ff830fa2d8930e4e853944f9a644a906ab96cac977f"
+    },
+    "payload/core/mozMapi32.dll": {
+      "architecture": "x64",
+      "bytes": 132736,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "6a795d18d33e64ca6a020b052ebabd47cbc9087338e6e54414e692681466e094"
+    },
+    "payload/core/mozavcodec.dll": {
+      "architecture": "x64",
+      "bytes": 4486272,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "fd5246d40ce6a6d63922473cb73d06cafdc761fab80f601ba1aeaeab1b8a8838"
+    },
+    "payload/core/mozavutil.dll": {
+      "architecture": "x64",
+      "bytes": 654464,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "2e8b6c1575585b0cdb06d4cee9dc51fe73555591bd539efef6187cde798b5447"
+    },
+    "payload/core/mozglue.dll": {
+      "architecture": "x64",
+      "bytes": 653440,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "f10a2b1724ce42d1cf425dcc43b7e222c33b629a673f0b7b099d86afb278bf6f"
+    },
+    "payload/core/mozwer.dll": {
+      "architecture": "x64",
+      "bytes": 324736,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "8b8fd6da879947a479cf64fb4e928b64d619c199c847d8f9c41517fbec417561"
+    },
+    "payload/core/msvcp140.dll": {
+      "architecture": "x64",
+      "bytes": 573008,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "1e57a6df9e3742e31a1c6d9bff81ebeeae8a7de3b45a26e5079d5e1cce54cd98"
+    },
+    "payload/core/notificationserver.dll": {
+      "architecture": "x64",
+      "bytes": 66688,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "9b7ec51e280895c31b72d165619920949d4f54bc3704f1d98b4d8a75c33abe71"
+    },
+    "payload/core/nss3.dll": {
+      "architecture": "x64",
+      "bytes": 3119232,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "d8390391ea4e1bb97f7c91e0a7b1a8a73f36ab7c1e20fa6d0faa1af6a80aa5c0"
+    },
+    "payload/core/pingsender.exe": {
+      "architecture": "x64",
+      "bytes": 85632,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "090d4231b490aeaf9572cf913eb4a4b637d02775fe0ac5648a84266192934970"
+    },
+    "payload/core/plugin-container.exe": {
+      "architecture": "x64",
+      "bytes": 148608,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "0c8c1ca66cce21d4ea71b91e7861755c79b9ab4f2041e126e86f994b2a699c39"
+    },
+    "payload/core/rnp-cli.exe": {
+      "architecture": "x64",
+      "bytes": 805504,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "54a67e47aab0465313fce1dfa62b2bb913441dca29f013eee8fe8016893b2678"
+    },
+    "payload/core/rnp.dll": {
+      "architecture": "x64",
+      "bytes": 3829888,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "bc08bcf49bda8fc6c4bf807538ceacf8dac2a842acecd2623a6905db073bc4bd"
+    },
+    "payload/core/rnpkeys.exe": {
+      "architecture": "x64",
+      "bytes": 821888,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "302f8849b7fe9ebf46973739f41fd8a38e95acbc926b32806066b4c00724fb2f"
+    },
+    "payload/core/softokn3.dll": {
+      "architecture": "x64",
+      "bytes": 302720,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "447558cdc2167190dd9dd0c46a447930b0d5982f0da98f8f2f44fba7d481d39f"
+    },
+    "payload/core/thunderbird.exe": {
+      "architecture": "x64",
+      "bytes": 480896,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "6120826a30e36f1d4293dc8df3d02a5ccaf5dc3f98eff71ae48b14573692c096"
+    },
+    "payload/core/uninstall/helper.exe": {
+      "architecture": "x86",
+      "bytes": 1133592,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "0e0621a7c47a738558170aa073938a17d5400b47934d45fb7df5cbce0afdfb0e"
+    },
+    "payload/core/updater.exe": {
+      "architecture": "x64",
+      "bytes": 745088,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "7f76bb5fb2a4110bc89bb3c13b793335db43c8b606c62738d70d18fb7a6da353"
+    },
+    "payload/core/vcruntime140.dll": {
+      "architecture": "x64",
+      "bytes": 119376,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "a06c9ea4f815dac75d2c99684d433fbfc782010fae887837a03f085a29a217e8"
+    },
+    "payload/core/vcruntime140_1.dll": {
+      "architecture": "x64",
+      "bytes": 49744,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "6d3a6cde6fc4d3c79aabf785c04d2736a3e2fd9b0366c9b741f054a13ecd939e"
+    },
+    "payload/core/xul.dll": {
+      "architecture": "x64",
+      "bytes": 177954432,
+      "llvm": "x86_64",
+      "machine": "0x8664",
+      "magic": "0x20b",
+      "sha256": "5cf8c3c086c1470576ab2df970022b9a62f89e8a4ec427cc7f7d400ca5eb9db6"
+    },
+    "payload/setup.exe": {
+      "architecture": "x86",
+      "bytes": 806144,
+      "llvm": "i386",
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "sha256": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    }
+  },
+  "properties": {
+    "ALLUSERS": "1",
+    "DESKTOP_SHORTCUT": "true",
+    "EXTRACT_DIR": "__DEFAULT__",
+    "INSTALL_DIRECTORY_NAME": "__DEFAULT__",
+    "INSTALL_DIRECTORY_PATH": "__DEFAULT__",
+    "INSTALL_MAINTENANCE_SERVICE": "true",
+    "Manufacturer": "*",
+    "OPTIONAL_EXTENSIONS": "true",
+    "PREVENT_REBOOT_REQUIRED": "false",
+    "ProductCode": "{18D4D2F4-B394-48A2-8886-9C68180CEAD5}",
+    "ProductLanguage": "0",
+    "ProductName": "Mozilla Thunderbird 140.6.0esr x64 en-US",
+    "ProductVersion": "140.6.0.0",
+    "REMOVE_DISTRIBUTION_DIR": "true",
+    "START_MENU_SHORTCUT": "true",
+    "TASKBAR_SHORTCUT": "true",
+    "UpgradeCode": "{53BA97BB-F0FB-476D-BAF5-E2D649F39A31}"
+  },
+  "sequence": [
+    [
+      "ValidateProductID",
+      "",
+      "700"
+    ],
+    [
+      "CostInitialize",
+      "",
+      "800"
+    ],
+    [
+      "FileCost",
+      "",
+      "900"
+    ],
+    [
+      "CostFinalize",
+      "",
+      "1000"
+    ],
+    [
+      "InstallValidate",
+      "",
+      "1400"
+    ],
+    [
+      "InstallInitialize",
+      "",
+      "1500"
+    ],
+    [
+      "ProcessComponents",
+      "",
+      "1600"
+    ],
+    [
+      "RunExtractOnly",
+      "EXTRACT_DIR <> \"__DEFAULT__\"",
+      "1601"
+    ],
+    [
+      "RunInstallDirName",
+      "(INSTALL_DIRECTORY_NAME <> \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+      "1602"
+    ],
+    [
+      "RunInstallDirPath",
+      "(INSTALL_DIRECTORY_PATH <> \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+      "1603"
+    ],
+    [
+      "RunInstallNoDir",
+      "(INSTALL_DIRECTORY_PATH = \"__DEFAULT__\") AND        (INSTALL_DIRECTORY_NAME = \"__DEFAULT__\") AND        (EXTRACT_DIR = \"__DEFAULT__\")",
+      "1604"
+    ],
+    [
+      "UnpublishFeatures",
+      "",
+      "1800"
+    ],
+    [
+      "RemoveFolders",
+      "",
+      "3600"
+    ],
+    [
+      "CreateFolders",
+      "",
+      "3700"
+    ],
+    [
+      "RegisterUser",
+      "",
+      "6000"
+    ],
+    [
+      "RegisterProduct",
+      "",
+      "6100"
+    ],
+    [
+      "PublishFeatures",
+      "",
+      "6300"
+    ],
+    [
+      "PublishProduct",
+      "",
+      "6400"
+    ],
+    [
+      "InstallFinalize",
+      "",
+      "6600"
+    ]
+  ],
+  "sha256": "c65166a95d33b6e8b677f15ab94aebe4c57e50ef3c87ae200e3833a74a33d7fb",
+  "template": "x64;0"
+}
