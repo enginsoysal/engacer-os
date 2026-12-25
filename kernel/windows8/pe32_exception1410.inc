@@ -46,15 +46,20 @@ static unsigned pe32_deliver_exception1410(trap_frame *frame,uint64_t address){
   packet.exception.arguments[1]=(uint32_t)address;
  }
  packet.context=(win_context321410){.flags=WIN32_FULL_CONTEXT1410,
-  .ds=0x23,.es=0x23,.cs=0x3b,.ss=0x23,
+  .ds=0x23,.es=0x23,.fs=0x43,.cs=0x3b,.ss=0x23,
   .edi=(uint32_t)frame->rdi,.esi=(uint32_t)frame->rsi,.ebx=(uint32_t)frame->rbx,
   .edx=(uint32_t)frame->rdx,.ecx=(uint32_t)frame->rcx,.eax=(uint32_t)frame->rax,
   .ebp=(uint32_t)frame->rbp,.eip=(uint32_t)frame->rip,
   .eflags=(uint32_t)frame->rflags,.esp=(uint32_t)frame->rsp};
- uint32_t stack=PE32_EXCEPTION1410+8192-8;
+ /* The handler receives a stdcall return PC and one pointer. Keep ESP+4
+  * 16-byte aligned, independent of the interrupted stack alignment. */
+ uint32_t stack=PE32_EXCEPTION1410+8192-20;
  uint32_t arguments[]={PE32_EXCEPTION_RETURN1410,PE32_EXCEPTION1410};
  if(user8(PE32_EXCEPTION1410,&packet,sizeof(packet),1)||user8(stack,arguments,sizeof(arguments),1))return 0;
  space->compat_exception=status;
+ serial_text("PE32_FILTER pid=");serial_hex(input8.process_id);
+ serial_text(" code=");serial_hex(status);serial_text(" eip=");serial_hex(frame->rip);
+ serial_text(" handler=");serial_hex(space->compat_filter);serial_text("\n");
  frame->rip=space->compat_filter;frame->rsp=stack;
  frame->rflags=(frame->rflags&~UINT64_C(0x500))|UINT64_C(0x202);
  return 1;
@@ -64,14 +69,18 @@ static uint32_t pe32_finish_filter1410(trap_frame *frame,uint32_t disposition){
  unsigned status=space->compat_exception;
  if(!status){finish8(0xc000001du);return 0;}
  if(disposition!=UINT32_MAX){finish8(status);return 0;}
+ const thread142 *thread=threads142+current142;
  win_context321410 saved;
  if(user8(PE32_EXCEPTION1410+offsetof(pe32_exception1410,context),&saved,sizeof(saved),0)||
     saved.flags!=WIN32_FULL_CONTEXT1410||saved.cs!=0x3b||saved.ss!=0x23||
-    !pe32_executable1410(saved.eip)||saved.esp<=PE32_STACK1410-PE32_STACK_BYTES1410||
-    saved.esp>PE32_STACK1410){
+    saved.fs!=0x43||saved.es!=0x23||saved.ds!=0x23||saved.gs||
+    !pe32_executable1410(saved.eip)||saved.esp<thread->committed_stack_low||
+    saved.esp>=thread->top||!user_access142(saved.esp,1,2)){
   finish8(status);return 0;
  }
  space->compat_exception=0;
+ serial_text("PE32_RESUME pid=");serial_hex(input8.process_id);
+ serial_text(" eip=");serial_hex(saved.eip);serial_text(" esp=");serial_hex(saved.esp);serial_text("\n");
  frame->rdi=saved.edi;frame->rsi=saved.esi;frame->rbx=saved.ebx;
  frame->rdx=saved.edx;frame->rcx=saved.ecx;frame->rbp=saved.ebp;
  frame->rip=saved.eip;frame->rsp=saved.esp;
