@@ -37,6 +37,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X21 | [Native x86 helper startup](x21.md). Starts supported x86 helpers from a Windows x64 process with a private stack and thread environment. |
 | X22 | [x86 file and memory calls](x22.md). Supports x86 helpers that allocate private memory and read and write files through Windows imports. |
 | X23 | [x86 exception handling](x23.md). Checks the x86 thread context before resuming after a handled exception. |
-| X24–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
+| X24 | [x86 threads and local storage](x24.md). Runs x86 worker threads with separate local values, event signalling and timed waits. |
+| X25–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
 
 Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Win16 and DOS remain separate projects. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.

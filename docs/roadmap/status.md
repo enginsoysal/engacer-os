@@ -1,10 +1,10 @@
 # Current status
 
-**[Engacer OS X23 · x86 exception handling](https://github.com/enginsoysal/engacer-os/releases/tag/x23-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x23-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x23-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x23-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X24 · x86 threads and local storage](https://github.com/enginsoysal/engacer-os/releases/tag/x24-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x24-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x24-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x24-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X23 checks the x86 thread context before resuming after a handled exception. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X24 runs x86 worker threads with separate local values, event signalling and timed waits. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](x23.md) · [B01–B06 and X01–X45 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/22ad2c4a4fc4db7a0052cb509006234d3a5f4210) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x23-installer-preview/evidence/x23)
+[Report and limits](x24.md) · [B01–B06 and X01–X45 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/c2b737582871f3c6d0cbf6324a74aeed662951c2) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x24-installer-preview/evidence/x24)
 
 **Earlier x64 release [2612.14.4](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.4).** QEMU verified a cancelled and a completed 500 MiB HTTPS transfer through Downloads. See the [acceptance report](../../evidence/2612/14-4/release-acceptance.json). Original 7-Zip GUI extraction has its own [2612.14 scope](../milestones/2612-14.md). The physical Dell retest is pending.
 
