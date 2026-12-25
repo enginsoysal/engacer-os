@@ -8,6 +8,7 @@ static unsigned pe32_error1410(unsigned error,uint32_t result){
 static uint32_t pe32_write1410(const uint32_t *args){
  uint32_t output=args[3],done=0;
  if(!output||args[4])return pe32_error1410(87,0);
+ if(!user_access142(output,sizeof(done),2))return pe32_error1410(998,0);
  if(user8(output,&done,sizeof(done),1))return pe32_error1410(998,0);
  if(args[2]&&!user_access142(args[1],args[2],1))return pe32_error1410(998,0);
  unsigned console=args[0]==2||args[0]==3;
@@ -49,6 +50,7 @@ static uint32_t pe32_create_file1410(const uint32_t *args){
 static uint32_t pe32_read1410(const uint32_t *args){
  uint32_t output=args[3],done=0;
  if(!output||args[4])return pe32_error1410(87,0);
+ if(!user_access142(output,sizeof(done),2))return pe32_error1410(998,0);
  if(user8(output,&done,sizeof(done),1))return pe32_error1410(998,0);
  if(args[2]&&!user_access142(args[1],args[2],2))return pe32_error1410(998,0);
  int file=file_handle143(args[0]);
