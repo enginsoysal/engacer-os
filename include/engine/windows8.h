@@ -101,6 +101,8 @@ unsigned w8_stage_state18(unsigned,const char*);
 unsigned w8_stage18(unsigned,const char*,const char*);
 unsigned w8_drop18(unsigned);
 void w8_recover18(void);
+void w8_watch18(unsigned,uint64_t);
+unsigned w8_leave18(uint64_t,unsigned);
 enum {LOOP_NEW147,LOOP_CLOSE147,LOOP_BIND147,LOOP_LISTEN147,LOOP_CONNECT147,
       LOOP_ACCEPT147,LOOP_SEND147,LOOP_READ147,LOOP_LOCAL147,LOOP_PEER147,LOOP_ADDRESS147,LOOP_DNS147,LOOP_ANSWER147,LOOP_CANCEL_CONNECT147};
 #define W8_PROCESS_CRITICAL_REGION1413 27u

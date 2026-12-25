@@ -341,6 +341,7 @@ static void init_windows8(application*app,uint64_t token){
  }
 }
 static void draw_windows8(desktop_window*w,application*app,uint64_t token){
+ if(w8_leave18(token,app->msi147.job))notice(app,"Stage cleanup failed (1117). Retry before closing.");
  int x=w->bounds.x+24,y=w->bounds.y+62,width=w->bounds.width-48;const w8_info*info=w8_current();
  if(app->calc_error==1){
   text(x,y,"Software licenses",2,ink());
@@ -589,7 +590,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
    if(review_source147(app))status=w8_stage18(job,app->path,user);
    else w8_drop18(job);
   }
-  notice(app,status==V6_IO?"Storage error 1117. Check the stage before retrying.":status?
+  notice(app,status==V6_FULL?"Insufficient space for temporary storage.":status==V6_IO?"Storage error 1117. Check the stage before retrying.":status?
    "Permission expired or source changed. Review again.":command==DROP18?
    "Temporary helper removed.":"Temporary helper verified. Nothing executed or installed.");
   invalidate(w->bounds);return 1;
@@ -806,7 +807,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
     const char*review=WIN_PRODUCT_BASE147 "{00000000-0000-0000-0000-000000000000}";
     result=entry(review)?V6_EXISTS:w8_start(job,source,review,user,arguments);
    }
-   if(!result){r->waiting=1;r->job=w8_current()->job_id147;}
+   if(!result){r->waiting=1;r->job=w8_current()->job_id147;if(!app->maintenance_target1412.bootstrap)w8_watch18(r->job,token);}
   }else if(job==W8_INSTALL&&app->msi147.selected){
    if(!app->msi147.ready||!review_source147(app)||!(app->msi147.profile&(W8_PROFILE_LEGACY147|W8_PROFILE_GENERIC147|W8_PROFILE_EXE148|W8_PROFILE_APPX1412|W8_PROFILE_SETUP1412|W8_PROFILE_FRAMEWORK1412))){notice(app,"The reviewed installer is unavailable or changed. Review it again.");invalidate(w->bounds);return 1;}
    if(app->msi147.profile&W8_PROFILE_SETUP1412)

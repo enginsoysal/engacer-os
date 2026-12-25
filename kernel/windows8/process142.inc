@@ -300,6 +300,9 @@ static void finalize_group142(void){
 }
 static void end_space142(unsigned slot,unsigned code){
  active_space142=slot;unsigned object=spaces142[slot]->object;process_object142*o=process_objects142+object;unsigned pid=o->pid;
+#ifdef ENGINE_M14
+ if(!slot)finish_offer18(pid,code);
+#endif
  unsigned g=group142[slot];
  if(g&&g<JOBS142&&leader142[slot])terminal142[g]=info8.state;
  if(!slot){root_terminal142=info8.state;copy8(root_end_message142,root_info142->message,sizeof(root_end_message142));}
@@ -1077,6 +1080,9 @@ void w8_cancel_task(void){
  active_space142=0;
 }
 void w8_cancel(void){
+#ifdef ENGINE_M14
+ if(w8_pending())w8_drop18(0);
+#endif
  if(!w8_pending())return;unsigned cleanup_failed=0,kept=0,damaged=0;
  /* Finalization discards setup files and rolls back a framework chain
   * after its cancelled foreground processes have all exited. */

@@ -213,7 +213,12 @@ static void review_exes147(msia_plan147 *plan){
   free8(steps[i].arguments);
  }
  if(count==1&&job8->command==W8_PREVIEW&&offer_exe18(plan,steps[0].action->source))
-  copy8(reason,"Stage only copies the helper temporarily. No execution or system rights.",sizeof(reason));
+ {
+  copy8(job8->message,"Stage only copies the helper temporarily. No execution or system rights.",sizeof(job8->message));
+  print8(job8->message);
+  free8(steps);
+  exit8(50); /* ERROR_NOT_SUPPORTED: execution is still unavailable. */
+ }
  free8(steps);
  fail8(reason);
 }

@@ -200,6 +200,12 @@ static void root_path(char *out,const char *folder) {
     copy(out,"/Users/",256);append(out,owner.user,256);append(out,"/",256);append(out,folder,256);
 }
 static const v6_entry *entry(const char *path) {
+#ifdef ENGINE_M14
+    const char *private_dir="/Data/Windows/InstallerStage";
+    unsigned k=0;
+    while(private_dir[k]&&path[k]==private_dir[k])++k;
+    if(!private_dir[k]&&(!path[k]||path[k]=='/'))return 0;
+#endif
     v6_volume *v=m6_volume();for(unsigned i=0;i<V6_ENTRIES;++i)
         if(v->entries[i].kind&&equal(v->entries[i].path,path))return &v->entries[i];
     return 0;
@@ -1064,7 +1070,7 @@ static void close_window(uint64_t token,int discard) {
     #endif
 #ifdef ENGINE_M8
 #ifdef ENGINE_M14
-    if(w->app==WINDOWS8&&app->msi147.job&&w8_drop18(app->msi147.job)==V6_IO){
+    if(w->app==WINDOWS8&&w8_leave18(token,0)==V6_IO){
         notice(app,"Stage cleanup failed (1117). Retry before closing.");invalidate(w->bounds);return;
     }
 #endif
