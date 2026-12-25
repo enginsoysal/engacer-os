@@ -1,10 +1,10 @@
 # Windows installers
 
-**[Engacer OS X22 · x86 file and memory calls](https://github.com/enginsoysal/engacer-os/releases/tag/x22-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x22-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x22-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x22-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X23 · x86 exception handling](https://github.com/enginsoysal/engacer-os/releases/tag/x23-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x23-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x23-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x23-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X22 supports x86 helpers that allocate private memory and read and write files through Windows imports. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X23 checks the x86 thread context before resuming after a handled exception. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x22.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/7ecb57470b13c7f7c9e0b8e6efaf090c7ba0b3b6) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x22-installer-preview/evidence/x22)
+[Report and limits](../roadmap/x23.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/22ad2c4a4fc4db7a0052cb509006234d3a5f4210) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x23-installer-preview/evidence/x23)
 
 ## Historical M14.8 walkthrough
 
