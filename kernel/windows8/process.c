@@ -2417,7 +2417,17 @@ static int64_t dispatch8(trap_frame*f){
 #endif
    w8_file_info information;unsigned error=information8(entry,&information);if(error)return -(int64_t)error;if(user8(d,&information,sizeof(information),1))return -998;return i+1;}return 0;}
   if(b==10)return -(int64_t)file_delete143(path);if(b==14)return -(int64_t)file_attributes143(path,(unsigned)d);
-  if(b==15){if(!path8(path,0))return -5;const v6_entry*entry=find8(path);if(!entry)return -2;w8_file_info information;unsigned error=information8(entry,&information);if(error)return -(int64_t)error;return user8(d,&information,sizeof(information),1)?-998:0;}
+  if(b==15){
+#ifdef ENGINE_M14
+   /* A single embedded EXE cannot supply a sidecar. Check for absence
+      without granting access to the staging directory or undeclared data. */
+   if(child19->msi_child19){
+    unsigned n=length8(input8.source);
+    if(length8(path)==n+5&&!memcmp(path,input8.source,n)&&equal8(path+n,".deps"))
+     return find8(path)?-5:-2;
+   }
+#endif
+   if(!path8(path,0))return -5;const v6_entry*entry=find8(path);if(!entry)return -2;w8_file_info information;unsigned error=information8(entry,&information);if(error)return -(int64_t)error;return user8(d,&information,sizeof(information),1)?-998:0;}
   if(b==16||b==17){if(!path8(path,1))return -5;const v6_entry*entry=find8(path);if(b==17){if(!entry)return -3;if(entry->kind!=2)return -267;for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*child=m6_volume()->entries+i;if(child->kind&&!equal8(child->path,path)&&prefix8(child->path,path)){
 #ifdef ENGINE_M14
     if(removable_bundle_tree1410(path))break;

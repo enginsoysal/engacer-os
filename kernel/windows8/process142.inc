@@ -536,6 +536,7 @@ static unsigned bootstrap_msi_scope1412(const w8_process_request *process){
 static unsigned helper_call19(uint64_t op,uint64_t a,uint64_t b){
  (void)a;
  switch(op){
+ case W8_SYS_FILE_OP143:return !a&&b==15; /* read-only metadata, checked by path */
  case W8_SYS_OPEN:return !b;
  case W8_SYS_PROCESSES148:return b==1;
  case W8_SYS_READ:case W8_SYS_CLOSE:case W8_SYS_SEEK:case W8_SYS_STAT:
