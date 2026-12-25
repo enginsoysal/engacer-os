@@ -1,0 +1,20 @@
+{
+  "a": {
+    "product": "{A5A02F57-F18D-4B83-B4D3-924AE98DB883}",
+    "seed": 1380268618,
+    "files": {
+      "parent.exe": "d31f9218987b7743e893738e1ca4765670ebd485f0e5aae978b66506ddb5d942",
+      "worker.exe": "f94c7281a54fefc029f0c24b5212ebf958ebe2b07b6c131ecdb982a7f994f29c"
+    },
+    "sha256": "8af7f394f72d60d5c7304a6494ef3ce4a9d0ae70509ca53074fc02609d23489e"
+  },
+  "b": {
+    "product": "{63ED2AC9-E03F-4FBE-973A-A23C66E81AA1}",
+    "seed": 1706707852,
+    "files": {
+      "parent.exe": "9d831c6d6ed5b50286cb9012b6391da7982c60a45d4bf314abe9df9fe4b9531d",
+      "worker.exe": "f94c7281a54fefc029f0c24b5212ebf958ebe2b07b6c131ecdb982a7f994f29c"
+    },
+    "sha256": "831643355a0e46fbc1b16408ad63c3cdb95f9d4c898058841e886cee343e8043"
+  }
+}
