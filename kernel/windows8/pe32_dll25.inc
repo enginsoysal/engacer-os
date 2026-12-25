@@ -172,8 +172,9 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
   }
   module25 *m=l->modules+l->callback;
   if(l->loading&&!l->error){
+   /* Even an unsuccessful process attach requires a matching detach. */
+   m->attached=1;
    if(!a[0])l->error=1114;
-   else m->attached=1;
   }else m->attached=0;
   return advance25(l,frame);
  }

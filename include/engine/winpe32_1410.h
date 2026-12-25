@@ -31,8 +31,8 @@ static inline unsigned win_pe32_mapped1410(const win_pe32_image1410 *image,uint3
  }
  return 0;
 }
-static inline unsigned win_pe32_parse1410(win_pe32_read1410 read,void *context,
-                                         uint32_t length,win_pe32_image1410 *image){
+static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *context,
+                                         uint32_t length,win_pe32_image1410 *image,unsigned dll){
  uint8_t dos[64],coff[24],optional[224];
  if(length<sizeof(dos)||length>WIN_PE32_FILE_LIMIT1410||
     read(context,0,dos,sizeof(dos))||memcmp(dos,"MZ",2))return 0;
@@ -44,7 +44,7 @@ static inline unsigned win_pe32_parse1410(win_pe32_read1410 read,void *context,
  unsigned flags=win_pe32_u161410(coff+22);
  offset+=sizeof(coff);
  if(!sections||sections>WIN_PE32_SECTIONS1410||opts<96||opts>sizeof(optional)||
-    !(flags&2)||(flags&0x2000)||!win_pe32_range1410(offset,opts+sections*40u,length)||
+    !(flags&2)||(!!(flags&0x2000)!=dll)||!win_pe32_range1410(offset,opts+sections*40u,length)||
     read(context,offset,optional,opts)||win_pe32_u161410(optional)!=0x010b)return 0;
  unsigned file_alignment=win_pe32_u321410(optional+36);
  unsigned subsystem=win_pe32_u161410(optional+68),directories=win_pe32_u321410(optional+92);
@@ -57,7 +57,7 @@ static inline unsigned win_pe32_parse1410(win_pe32_read1410 read,void *context,
  image->sections=sections;offset+=opts;
  if(!image->bytes||(image->bytes&4095)||image->bytes>WIN_PE32_FILE_LIMIT1410||
     image->headers<offset+sections*40u||image->headers>length||image->headers>image->bytes||
-    (image->headers&(file_alignment-1))||!image->entry||image->entry>=image->bytes||
+    (image->headers&(file_alignment-1))||(!dll&&!image->entry)||image->entry>=image->bytes||
     (image->preferred&65535))return 0;
  unsigned previous=(image->headers+4095u)&~4095u,entry=0;
  for(unsigned i=0;i<sections;++i){
@@ -83,7 +83,7 @@ static inline unsigned win_pe32_parse1410(win_pe32_read1410 read,void *context,
   if((target->flags&0x20000000u)&&image->entry>=target->rva&&
      image->entry-target->rva<target->bytes)entry=1;
  }
- if(!entry)return 0;
+ if(!entry&&image->entry)return 0;
  for(unsigned i=0;i<directories;++i){
   uint32_t rva=win_pe32_u321410(optional+96+i*8u),bytes=win_pe32_u321410(optional+100+i*8u);
   if((!rva)!=(!bytes))return 0;
@@ -91,5 +91,9 @@ static inline unsigned win_pe32_parse1410(win_pe32_read1410 read,void *context,
   image->directories[i]=(win_pe32_directory1410){rva,bytes};
  }
  return 1;
+}
+static inline unsigned win_pe32_parse1410(win_pe32_read1410 read,void *context,
+                                         uint32_t length,win_pe32_image1410 *image){
+ return win_pe32_parse_kind25(read,context,length,image,0);
 }
 #endif
