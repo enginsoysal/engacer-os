@@ -1,0 +1,18 @@
+windows8/pe32_apis1410.inc 1b0cc3ed9c0560d6c1ed6b7db2126727ee08a01759b231d22fc2fac087db5a63
+windows8/pe32_thread21.inc 08495b9957d2be34447f3c79716d86f1ceb385d347e8781daa2876df4fd3f6e1
+windows8/process.c 4b86473d56b0a229936a8ab3de1e5f253a9b9bc6301bcf9e3aaab6ca6cf2deb8
+arch/x86_64/interrupts.c 52eeca808565cf55bd9e60cff19dfd4080bc699f0c4cd369838deffa2c535a87
+entry, stack, command, identity, missing parent, two map and four write errors checked
+128 simulated i386 and 128 x64 dispatches matched
+detected 1 backing PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3
+detected 2 committed threads142[0].committed_stack_low=stack_low;
+detected 3 thread ID teb_address+0x24
+detected 4 stack bounds teb[2]=PE32_STACK1410-PE32_STACK_BYTES1410
+detected 5 entry code_selector=0x3b
+detected 6 dispatch FS (teb>>24)
+detected 7 dispatch FS threads142[current142].teb
+detected 8 descriptor *saved->entry=UINT64_C(0x0040f30000000fff)
+detected 9 slot cleanup *saved->entry=0;
+detected 10 FS restore (uint64_t)saved->high<<32
+detected 11 failed write return user8(*stack,&returning,sizeof(returning),1);
+CPU, OS mappings, PE preflight, ASCII conversion and scheduling simulated. No guest executed.

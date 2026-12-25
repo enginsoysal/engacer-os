@@ -1,0 +1,13 @@
+{
+  "a": {
+    "product": "{C651278B-CA5B-4D6E-8D8C-1806FAFD9D6E}",
+    "seed": 980104930,
+    "files": {
+      "parent.exe": "5eeffe6640b6cd8489f1e987aea244157779cd0df8029055c98c28fb00c4e535",
+      "alpha.exe": "5abcc48762e08c1646b6daf766827ebb17fe109755ba670e1e2148f59aad048a",
+      "beta.exe": "3610c5238d0f19fc7cca8842bc9fb5f5587f66688b2f8040e2ec981d82407230",
+      "stack.exe": "62a50ba2b32d5db222cdd762a1efefb2bc476bb59ecdf6578bb8a654c30b7581"
+    },
+    "sha256": "5f85779f1058cdc28bff5df5b2bca7f341508755c46cb225516b8e08013b7c97"
+  }
+}

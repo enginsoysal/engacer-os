@@ -1,0 +1,22 @@
+{
+  "a": {
+    "product": "{600C9C16-F0FF-48E5-91B5-12087BA9207C}",
+    "seed": 1148071067,
+    "files": {
+      "parent.exe": "394de011470db7034ac45ca44736fb810953cf49e6592df95580284431bfe2b1",
+      "alpha.exe": "5abcc48762e08c1646b6daf766827ebb17fe109755ba670e1e2148f59aad048a",
+      "beta.exe": "3610c5238d0f19fc7cca8842bc9fb5f5587f66688b2f8040e2ec981d82407230"
+    },
+    "sha256": "e9b2575ec6ebba2f1dbe3a2af68121016c98f6c99de8ffa73900e13aa83e4dd6"
+  },
+  "b": {
+    "product": "{551B3969-E51E-4621-8239-78EA2D368508}",
+    "seed": 1383030216,
+    "files": {
+      "parent.exe": "43cdb8ab6b7bb094f7a47e9d9640195c67697c9b748001b597ddfbb63c11c7f1",
+      "alpha.exe": "5abcc48762e08c1646b6daf766827ebb17fe109755ba670e1e2148f59aad048a",
+      "beta.exe": "3610c5238d0f19fc7cca8842bc9fb5f5587f66688b2f8040e2ec981d82407230"
+    },
+    "sha256": "c19dda46eec548cc89de457faea7366d0a9465c480a7260cf363ece1c96888bc"
+  }
+}
