@@ -30,14 +30,14 @@ static uint32_t create24(const uint32_t *a){
  uint32_t teb[10]={UINT32_MAX,top,low,0,0,0,top,0,input8.process_id,tid};
  uint32_t args[2]={PE32_THREAD_RETURN24,a[3]};
  t->low=t->committed_stack_low=low;t->teb=t->top=top;
- if(user8(top,teb,sizeof(teb),1)||user8(top-8,args,8,1)||(a[5]&&user8(a[5],&tid,4,1))){
+ if(user8(top,teb,sizeof(teb),1)||user8(top-20,args,8,1)||(a[5]&&user8(a[5],&tid,4,1))){
   t->state=T142_EXITED;t->closed=1;
   return pe32_error1410(998,0);
  }
  spaces142[active_space142]->compat_error[slot]=0;
  spaces142[active_space142]->compat_exception[slot]=0;
  t->frame.cs=0x3b;t->frame.ss=0x23;t->frame.rflags=0x202;
- t->frame.rip=a[2];t->frame.rsp=top-8;
+ t->frame.rip=a[2];t->frame.rsp=top-20;
  *(uint16_t*)t->fx=0x37f;*(uint32_t*)(t->fx+24)=0x1f80;
  t->created_time=now8();t->state=T142_READY;
  return tid;
@@ -107,6 +107,7 @@ static uint32_t pe32_thread24(trap_frame *frame,unsigned api,const uint32_t *a){
  }
  if(api==X86_STATUS24){
   if(slot<0)return pe32_error1410(6,0);
+  if(!user_access142(a[1],4,2))return pe32_error1410(998,0);
   uint32_t status=threads142[slot].state==T142_EXITED?threads142[slot].code:259;
   return user8(a[1],&status,4,1)?pe32_error1410(998,0):1;
  }
