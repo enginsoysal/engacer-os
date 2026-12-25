@@ -1,0 +1,29 @@
+kernel/windows8/process.c e7a9d9a0be59c44f0bbcc4cf519b102e26c2079d20e0e6b12b27b7fe88dcaed4
+kernel/windows8/pe32_apis1410.inc 006187eb5bc956c3cafa21b6800aa0a175d1432793ef017c0bfb6205b4b6be24
+kernel/windows8/pe32_calls1410.inc bce47df8f2cf2fe78e1399db560a5b92e75605bc0ac7345a355ba2a2aa4ac21d
+kernel/windows8/pe32_dll25.inc 5a60184839d2c7cc2ad7028ca64fd1df960501ffe7c8c95924d08acb584d6b55
+include/engine/process.h e77a0cd59a9804e0b283f71a5289dba447aec4a2f5f34d1769643dbcf2f991f3
+kernel/windows8/pe32_1410.inc e61f32fc8f28f938ae62bb551243cf834503e93b8faf69a5cbe39e56829eedb7
+include/engine/winpe32_1410.h f28e8287c87bfd01651fb0bf78bc799b38147800ca68c1a12f352848005ddb75
+kernel/windows8/pe32_exception1410.inc 8992b6f48c20b7bc3a96a87321b3c7e1e84eb676893b1395ca465fea84bcfba0
+birch.dll d7094c649e15c00458b93261b016b6244140b0ff8ca0d39af4a2a07a10679e3a
+maple.dll aabd86cf8a094e3f159b4b12a9705bdd42e712a03e8584d2a74be331a998c018
+production 0 matched None
+detected 1 serialized 'if(l&&l->busy)return pe32_error1410(170,0);'
+detected 2 missing export 'return *target?0:127;'
+detected 3 verify 'if(v6_verify(m6_volume(),path))return 1117;'
+detected 4 leaf relocation 'value+=delta;'
+detected 5 IAT 'if(user8(base+iat,&target,sizeof(target),1))'
+detected 6 protection 'section->flags&0x20000000u?0:'
+detected 7 leaf attach 'PE32_DLL_RETURN25,m->base,attach,0'
+detected 8 leaf attach 'stack-=4;'
+detected 9 root attach 'if(!l->modules[i].attached)'
+detected 10 return 'l->loading?l->modules[l->root].base:1'
+detected 11 unknown export 'if(!equal8(symbol,name))'
+detected 12 reference '++l->modules[l->root].refs'
+detected 13 missing dependency 'virtual_pages141-=pages;'
+detected 14 failed leaf detach 'm->attached=1;'
+detected 15 failed leaf 'l->error=1114;'
+detected 16 case 'pe32_name_equal1410(e->path+len,name)'
+Validated DLL kind, sibling lookup, integrity errors, dependency binding, relocations, callbacks, rollback, reference accounting and cleanup.
+Pages, volume, path policy, thread identity, V6 verification response and DllMain returns simulated. No guest executed.
