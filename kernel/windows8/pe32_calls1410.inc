@@ -108,6 +108,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 
 #include "pe32_exception1410.inc"
 #include "pe32_threads24.inc"
+#include "pe32_dll25.inc"
 static uint32_t dispatch_pe321410(trap_frame *frame){
  if(frame->cs!=0x3b||!app_context_current1410(spaces142[active_space142])){
   finish8(0xc0000005u);return 0;
@@ -119,6 +120,11 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
    finish8(0xc0000005u);return 0;
   }
   return pe32_finish_filter1410(frame,disposition);
+ }
+ if((uint32_t)frame->rax==X86_RESUME25&&frame->rip==PE32_DLL_RETURN25+10u){
+  uint32_t result;
+  if(frame->rsp>UINT32_MAX-4||user8(frame->rsp+4,&result,4,0)){finish8(0xc0000005u);return 0;}
+  return pe32_dll25(frame,X86_RESUME25,&result);
  }
  uint32_t api=(uint32_t)frame->rax-PE32_GATE_FIRST1410;
  if(api>=sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410)||
@@ -133,6 +139,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
     (count&&user8(frame->rsp+4,args,count*sizeof(*args),0)))return pe32_error1410(998,0);
  if(api>=X86_THREAD24&&api<=X86_TLS_FREE24)return pe32_thread24(frame,api,args);
  switch(api){
+ case X86_LOAD25:case X86_PROC25:case X86_FREE25:return pe32_dll25(frame,api,args);
  case X86_TICKS24:return (uint32_t)(m3_clock_ticks()*10);
  case X86_ALLOC22:return pe32_alloc22(args);
  case X86_FREE22:return pe32_free22(args);

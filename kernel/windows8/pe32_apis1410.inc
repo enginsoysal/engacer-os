@@ -7,6 +7,8 @@
 #define PE32_COMMAND1410 (PE32_TEB1410+0x400u)
 #define PE32_EXCEPTION_RETURN1410 UINT32_C(0x40000fe0)
 #define PE32_EXCEPTION_RESUME1410 UINT32_C(0x141000ff)
+#define PE32_DLL_RETURN25 UINT32_C(0x40000fb0)
+#define X86_RESUME25 UINT32_C(0x141000fe)
 #define PE32_THREAD_RETURN24 UINT32_C(0x40000fc0)
 #define PE32_EXIT_RETURN1410 UINT32_C(0x40000ff0)
 #define PE32_GATE_FIRST1410 UINT32_C(0x14100000)
@@ -17,7 +19,7 @@ enum {
  X86_CLOSE_HANDLE1410,X86_COMMAND1410,
  X86_REG_OPEN1410,X86_REG_CREATE1410,X86_REG_QUERY1410,X86_REG_SET1410,X86_REG_CLOSE1410,X86_FILTER1410,X86_ALLOC22,X86_FREE22,
  X86_THREAD24,X86_EXIT_THREAD24,X86_TID24,X86_STATUS24,X86_WAIT24,X86_EVENT24,
- X86_SET24,X86_RESET24,X86_TLS_ALLOC24,X86_TLS_GET24,X86_TLS_SET24,X86_TLS_FREE24,X86_TICKS24,
+ X86_SET24,X86_RESET24,X86_TLS_ALLOC24,X86_TLS_GET24,X86_TLS_SET24,X86_TLS_FREE24,X86_TICKS24,X86_LOAD25,X86_PROC25,X86_FREE25,
 };
 typedef struct {const char *name;uint8_t arguments,registry;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -30,11 +32,12 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"CreateThread",6,0},{"ExitThread",1,0},{"GetCurrentThreadId",0,0},{"GetExitCodeThread",2,0},
  {"WaitForSingleObject",2,0},{"CreateEventW",4,0},{"SetEvent",1,0},{"ResetEvent",1,0},
  {"TlsAlloc",0,0},{"TlsGetValue",1,0},{"TlsSetValue",2,0},{"TlsFree",1,0},{"GetTickCount",0,0},
+ {"LoadLibraryW",1,0},{"GetProcAddress",2,0},{"FreeLibrary",1,0},
 };
-static unsigned pe32_string1410(const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
+static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
   if(rva>=image->bytes||!win_pe32_mapped1410(image,rva,1)||
-     user8(W8_PE32_IMAGE1410+rva,out+i,1,0))return 1;
+     user8(base+rva,out+i,1,0))return 1;
   ++rva;
   if(!out[i])return !i;
   if((uint8_t)out[i]<32||(uint8_t)out[i]>126)return 1;
@@ -53,22 +56,23 @@ static uint32_t pe32_find_api1410(const char *library,const char *name){
    return PE32_THUNKS1410+i*16u;
  return 0;
 }
-static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
+typedef unsigned (*resolve25)(void *,const char *,const char *,uint32_t *);
+static unsigned pe32_bind_at25(uint32_t base,const win_pe32_image1410 *image,resolve25 resolve,void *owner){
  win_pe32_directory1410 directory=image->directories[1];
  if(!directory.bytes)return 0;
  unsigned logged=0;
  for(unsigned at=0;at+20<=directory.bytes;at+=20){
   uint32_t descriptor[5];
-  if(user8(W8_PE32_IMAGE1410+directory.rva+at,descriptor,sizeof(descriptor),0))return 1;
+  if(user8(base+directory.rva+at,descriptor,sizeof(descriptor),0))return 1;
   if(!(descriptor[0]|descriptor[1]|descriptor[2]|descriptor[3]|descriptor[4]))return 0;
   char library[128];
-  if(!descriptor[3]||!descriptor[4]||pe32_string1410(image,descriptor[3],library,sizeof(library)))return 1;
+  if(!descriptor[3]||!descriptor[4]||pe32_string25(base,image,descriptor[3],library,sizeof(library)))return 1;
   uint32_t lookup=descriptor[0]?descriptor[0]:descriptor[4],iat=descriptor[4];
   unsigned end=0;
   for(unsigned slot=0;slot<4096;++slot){
    uint32_t entry;
    if(!win_pe32_mapped1410(image,lookup,4)||!win_pe32_mapped1410(image,iat,4)||
-      user8(W8_PE32_IMAGE1410+lookup,&entry,sizeof(entry),0))return 1;
+      user8(base+lookup,&entry,sizeof(entry),0))return 1;
    if(!entry){end=1;break;}
    if(entry&0x80000000u){
     if(entry&0x7fff0000u)return 1;
@@ -78,17 +82,21 @@ static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
    }
    if(entry>image->bytes-2)return 1;
    char name[160];
-   if(pe32_string1410(image,entry+2,name,sizeof(name)))return 1;
+   if(pe32_string25(base,image,entry+2,name,sizeof(name)))return 1;
    uint32_t target=pe32_find_api1410(library,name);
+   if(!target&&resolve){
+    unsigned error=resolve(owner,library,name,&target);
+    if(error)return error;
+   }
    if(!target){
     serial_text("M1410_PE32_UNSUPPORTED_IMPORT library=");serial_text(library);
     serial_text(" symbol=");serial_text(name);serial_text("\n");
     return 1;
    }
-   if(user8(W8_PE32_IMAGE1410+iat,&target,sizeof(target),1))return 1;
+   if(user8(base+iat,&target,sizeof(target),1))return 1;
    if(pe32_trace20()&&logged++<128){
     uint32_t actual;
-    if(user8(W8_PE32_IMAGE1410+iat,&actual,4,0)||actual!=target)return 1;
+    if(user8(base+iat,&actual,4,0)||actual!=target)return 1;
     serial_text("PE32_IMPORT ");serial_text(library);serial_text(" ");serial_text(name);
     pe32_field20(iat);pe32_field20(actual);serial_text("\n");
    }
@@ -97,6 +105,9 @@ static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
   if(!end)return 1;
  }
  return 1;
+}
+static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
+ return pe32_bind_at25(W8_PE32_IMAGE1410,image,0,0);
 }
 static unsigned pe32_install_thunks1410(void){
  if(map8(PE32_THUNKS1410,4096,3))return 1;
@@ -113,6 +124,9 @@ static unsigned pe32_install_thunks1410(void){
  exit_call=PE32_GATE_FIRST1410+X86_EXIT_THREAD24;
  memcpy(exit_return+4,&exit_call,4);
  if(user8(PE32_THREAD_RETURN24,exit_return,sizeof(exit_return),1))return 1;
+ exit_call=X86_RESUME25;
+ memcpy(exit_return+4,&exit_call,4);
+ if(user8(PE32_DLL_RETURN25,exit_return,sizeof(exit_return),1))return 1;
  uint32_t filter_return=PE32_EXCEPTION_RESUME1410;
  memcpy(exit_return+4,&filter_return,4);
  if(user8(PE32_EXCEPTION_RETURN1410,exit_return,sizeof(exit_return),1))return 1;

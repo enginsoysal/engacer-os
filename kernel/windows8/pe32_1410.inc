@@ -79,13 +79,15 @@ static inline unsigned pe32_protect1410(uint32_t base,const win_pe32_image1410 *
  }
  return 0;
 }
-static inline unsigned pe32_map1410(const char *source,const win_pe32_image1410 *image){
- uint32_t base=W8_PE32_IMAGE1410;
- if(!w8_user_range1410(1,base,image->bytes)||map8(base,image->bytes,3)||
-    pe32_copy1410(source,0,base,image->headers))return 1;
+static inline unsigned pe32_fill25(const char *source,const win_pe32_image1410 *image,uint32_t base){
+ if(pe32_copy1410(source,0,base,image->headers))return 1;
  for(unsigned i=0;i<image->sections;++i){
   const win_pe32_section1410 *section=image->section+i;
   if(pe32_copy1410(source,section->raw,base+section->rva,section->bytes))return 1;
  }
  return pe32_relocate1410(image,base);
+}
+static inline unsigned pe32_map1410(const char *source,const win_pe32_image1410 *image){
+ uint32_t base=W8_PE32_IMAGE1410;
+ return !w8_user_range1410(1,base,image->bytes)||map8(base,image->bytes,3)||pe32_fill25(source,image,base);
 }
