@@ -34,6 +34,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X18 | [Temporary MSI helper storage with explicit permission](x18.md). Execution remains disabled. |
 | X19 | [Verified x64 installer helpers](x19.md). Limited to the documented type 1026 profile. |
 | X20 | [PE32 mapping and inspection](x20.md). Execution remains outside this milestone. |
-| X21–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
+| X21 | [Native x86 helper startup](x21.md). Starts supported x86 helpers from a Windows x64 process with a private stack and thread environment. |
+| X22–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
 
 Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Win16 and DOS remain separate projects. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.

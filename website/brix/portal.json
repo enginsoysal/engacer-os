@@ -38,11 +38,15 @@
         ],
         [
           "docs/handbook/install-2612.md",
-          "Install X20 in QEMU"
+          "Install X21 in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
+        ],
+        [
+          "docs/roadmap/x21.md",
+          "Review X21 Native x86 helper startup and limitations"
         ],
         [
           "docs/roadmap/x20.md",

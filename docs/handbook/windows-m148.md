@@ -1,10 +1,10 @@
 # Windows installers
 
-**[Engacer OS X20 · PE32 mapping and inspection](https://github.com/enginsoysal/engacer-os/releases/tag/x20-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x20-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x20-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x20-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X21 · Native x86 helper startup](https://github.com/enginsoysal/engacer-os/releases/tag/x21-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x21-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x21-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x21-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X20 maps supported PE32 files below 4 GiB for inspection without starting the program. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X21 starts supported x86 helpers from a Windows x64 process with a private stack and thread environment. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x20.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/1c67d8a86d6c740bd2e1af39c4060641cd113264) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x20-installer-preview/evidence/x20)
+[Report and limits](../roadmap/x21.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/6c9e10083cfbb262cf85231ab074477eb570fa71) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x21-installer-preview/evidence/x21)
 
 ## Historical M14.8 walkthrough
 
