@@ -24,6 +24,9 @@ static unsigned pe32_relocate1410(const win_pe32_image1410 *image,uint32_t base)
  if(!delta)return 0;
  win_pe32_directory1410 directory=image->directories[5];
  if(!directory.bytes)return 1;
+#ifdef PE32_TRACE20
+ unsigned logged=0;
+#endif
  for(unsigned at=0;at<directory.bytes;){
   uint32_t header[2];
   if(directory.bytes-at<sizeof(header)||
@@ -45,6 +48,15 @@ static unsigned pe32_relocate1410(const win_pe32_image1410 *image,uint32_t base)
    if(user8(base+rva,&value,sizeof(value),0))return 1;
    value+=delta;
    if(user8(base+rva,&value,sizeof(value),1))return 1;
+#ifdef PE32_TRACE20
+   if(pe32_trace20()&&logged++<128){
+    uint32_t actual,target=0;
+    if(user8(base+rva,&actual,4,0)||actual!=value)return 1;
+    if(actual>=base&&win_pe32_mapped1410(image,actual-base,4)&&user8(actual,&target,4,0))return 1;
+    serial_text("PE32_FIXUP");pe32_field20(rva);pe32_field20(value-delta);
+    pe32_field20(actual);pe32_field20(target);serial_text("\n");
+   }
+#endif
   }
   at+=size;
  }

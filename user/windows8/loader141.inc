@@ -3407,7 +3407,23 @@ int32_t pe8_driver_control1413(const char *path,uint32_t code,void *buffer,void 
 }
 #endif
 
-void pe8_inspect(const char*path){inspect141=1;pe8_load(path,0);uint64_t values[4];if(sys8(W8_SYS_VMINFO,(uint64_t)values,0,0,0,0))fail8("The Windows memory observation could not be read.");print8("Memory pages: reserved=");number8(values[0]);print8(" owned=");number8(values[1]);print8(" demand-commits=");number8(values[2]);print8(" physical-quota=");number8(values[3]);print8("\nMapping inspection completed. Running this app is a separate compatibility test.\n");exit8(0);}
+void pe8_inspect(const char*path){
+#ifdef ENGINE_M14
+ uint32_t map[4];
+ int64_t status=(int64_t)sys8(W8_SYS_PE32_INSPECT20,(uintptr_t)map,0,0,0,0);
+ if(status<0){
+  if(status==-8)fail8("Insufficient resources for an isolated PE32 inspection.");
+  if(status==-127)fail8("PE32 import table invalid or unsupported.");
+  fail8("PE32 image layout or relocation invalid or unsupported. No program started.");
+ }
+ if(status==1){
+  print8("PE32 mapped in an isolated address space. No program started.\n");
+  print8("Base: ");number8(map[0]);print8("  Image bytes: ");number8(map[1]);
+  print8("  Sections: ");number8(map[2]);print8("  Entry RVA: ");number8(map[3]);print8("\n");
+  exit8(0);
+ }
+#endif
+ inspect141=1;pe8_load(path,0);uint64_t values[4];if(sys8(W8_SYS_VMINFO,(uint64_t)values,0,0,0,0))fail8("The Windows memory observation could not be read.");print8("Memory pages: reserved=");number8(values[0]);print8(" owned=");number8(values[1]);print8(" demand-commits=");number8(values[2]);print8(" physical-quota=");number8(values[3]);print8("\nMapping inspection completed. Running this app is a separate compatibility test.\n");exit8(0);}
 static void process_image_register148(const char*path){
 #ifdef ENGINE_M14
  if((int64_t)sys8(W8_SYS_PROCESSES148,(uint64_t)(uintptr_t)path,1,0,0,0)<0)fail8("The executable process identity could not be registered.");

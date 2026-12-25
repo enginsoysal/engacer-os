@@ -49,6 +49,7 @@ static uint32_t pe32_find_api1410(const char *library,const char *name){
 static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
  win_pe32_directory1410 directory=image->directories[1];
  if(!directory.bytes)return 0;
+ unsigned logged=0;
  for(unsigned at=0;at+20<=directory.bytes;at+=20){
   uint32_t descriptor[5];
   if(user8(W8_PE32_IMAGE1410+directory.rva+at,descriptor,sizeof(descriptor),0))return 1;
@@ -78,6 +79,12 @@ static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
     return 1;
    }
    if(user8(W8_PE32_IMAGE1410+iat,&target,sizeof(target),1))return 1;
+   if(pe32_trace20()&&logged++<128){
+    uint32_t actual;
+    if(user8(W8_PE32_IMAGE1410+iat,&actual,4,0)||actual!=target)return 1;
+    serial_text("PE32_IMPORT ");serial_text(library);serial_text(" ");serial_text(name);
+    pe32_field20(iat);pe32_field20(actual);serial_text("\n");
+   }
    lookup+=4;iat+=4;
   }
   if(!end)return 1;

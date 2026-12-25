@@ -1323,6 +1323,12 @@ static unsigned prepare_space_tables1410(void){
  return 0;
 }
 #ifdef ENGINE_M14
+/* Only a file inspection has a diagnostic trace. Normal child loading stays silent. */
+#define PE32_TRACE20
+static void pe32_field20(uint64_t n){serial_text(" ");serial_hex(n);}
+static unsigned pe32_trace20(void){
+ return input8.command==W8_INSPECT&&spaces142[active_space142]->compat_x86;
+}
 #include "pe32_1410.inc"
 #include "pe32_apis1410.inc"
 #endif
@@ -1448,6 +1454,7 @@ static unsigned group_live142(unsigned g){
 }
 #include "process142.inc"
 #ifdef ENGINE_M14
+#include "pe32_inspect20.inc"
 #define W8_NAMED_OWNER (spaces142[active_space142]->named_owner1410)
 #endif
 /* User APCs remain queued while the scheduler thread is in a critical region. */
@@ -2215,6 +2222,7 @@ static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  case W8_SYS_WDM_SPIN1413:return d||e?-87:driver_spin_call1413(a,b,c);
  case W8_SYS_MSI_CHILD19:return c||d||e?-87:create_process142(a,b,0,1);
+ case W8_SYS_PE32_INSPECT20:return b||c||d||e?-87:pe32_inspect20(a);
  case W8_SYS_MSI_OUTPUT19:return c||d||e?-87:helper_output19(a,b);
  case W8_SYS_OFFER18:return d||e?-87:offer18(a,b,c);
  case W8_SYS_VM_REJECTED:{
