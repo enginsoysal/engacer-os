@@ -1,0 +1,27 @@
+kernel/windows8/process.c 9d0f26dd6cd6ee593cdd5b6b4b7fe5511733913575db15c7a7b7ad7546f1f4f7
+kernel/windows8/pe32_apis1410.inc 86c5159f59224015655bd1e512e30d9583b9d3c9ef91efb84290e5c7dd4a3c55
+kernel/windows8/pe32_calls1410.inc 04d2fb70c8d98971f92f1126f978febb02a4172460e9f6a82a59514fae41fb1f
+kernel/windows8/pe32_threads24.inc 44d2bfaaba69938f308a0a7846954ca94a694ecbcef4198bdd5d8ef229dd0682
+include/engine/process.h e77a0cd59a9804e0b283f71a5289dba447aec4a2f5f34d1769643dbcf2f991f3
+kernel/windows8/pe32_exception1410.inc 8992b6f48c20b7bc3a96a87321b3c7e1e84eb676893b1395ca465fea84bcfba0
+production 0 matched None
+detected 1 split status 'if(!user_access142(a[1],4,2))return pe32_error1410(998,0);'
+detected 2 arguments 't->frame.rsp=top-20;'
+detected 3 return gate 'exit_call=PE32_GATE_FIRST1410+X86_EXIT_THREAD24'
+detected 4 arguments 'PE32_THREAD_RETURN24,a[3]'
+detected 5 TEB 'top,0,input8.process_id,tid'
+detected 6 worker 't->frame.cs=0x3b'
+detected 7 fresh TLS 'self->teb+0x100+h*4'
+detected 8 worker clear 'j<THREADS142;++j'
+detected 9 free TLS 'space->tls24&='
+detected 10 auto 'if(!manual)*event'
+detected 11 manual 'a[1]?0x10000000u:0'
+detected 12 timeout 'T24_WAIT)?258:0'
+detected 13 different event '||t->address!=handle'
+detected 14 result 'threads142[slot].code:259'
+detected 15 broadcast 'wake24(h,manual)'
+detected 16 one waiter 'if(!all)break;'
+detected 17 late event 'now>=t->deadline){t->frame.rax=258'
+detected 18 stale event '(*event&0x8fffffffu)==h'
+Validated worker TEB, stack and alignment, status, join, cleanup, dynamic TLS, events, stale handles, scheduler and deadlines.
+Mappings, ticks, trap transitions, serial and UI simulated. No guest or real preemption exercised.
