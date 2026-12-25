@@ -804,6 +804,7 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
  ++*generation;
  return v6_put(m6_volume(),path,sizeof(*generation),memory_source8,generation);
 }
+#include "stage18.inc"
 static unsigned component_target_parent1412(const char *root,char parent[256]){
  char owner[39];
  return win_component_owner1412(root,owner,0)&&win_product_make147(parent,256,owner);
@@ -2203,6 +2204,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_UI144:return ui_syscall144(a,b,c,d,e,f);
 #ifdef ENGINE_M14
  case W8_SYS_WDM_SPIN1413:return d||e?-87:driver_spin_call1413(a,b,c);
+ case W8_SYS_OFFER18:return d||e?-87:offer18(a,b,c);
  case W8_SYS_VM_REJECTED:{
   /* Advisory count from the runtime, never an allocation or a policy decision. */
   if(a<W8_LIMIT||!b||(a&4095)||(b&4095)||c||d||e)return -87;

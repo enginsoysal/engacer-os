@@ -1063,6 +1063,11 @@ static void close_window(uint64_t token,int discard) {
     if(w->app==SETTINGS&&!settings_close13(token))return;
     #endif
 #ifdef ENGINE_M8
+#ifdef ENGINE_M14
+    if(w->app==WINDOWS8&&app->msi147.job&&w8_drop18(app->msi147.job)==V6_IO){
+        notice(app,"Stage cleanup failed (1117). Retry before closing.");invalidate(w->bounds);return;
+    }
+#endif
     if(app->foreign144){w8_ui_input144(app->foreign144,0x10,0,0);return;}
 #endif
     if((w->app==EDITOR
@@ -1642,6 +1647,7 @@ static void session_first_desktop(void) {
 
 NORETURN void desktop_start(const os_boot_info_v0 *boot,const m6_preferences *profile) {
 #if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
+    w8_recover18();
     w8_recover_framework_chains1412();
 #endif
 #ifdef ENGINE_M73

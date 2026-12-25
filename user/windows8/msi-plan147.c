@@ -160,6 +160,26 @@ static void print_unsigned147(unsigned n){
 
 /* Read-only plan. No executable or privilege request is admitted here.
    Never write the actual argument strings to the guest log. */
+static unsigned offer_exe18(msia_plan147 *plan,const char *source){
+ char name[128]="Binary.";
+ append8(name,source,sizeof(name));
+ msi8_stream_reader r;
+ if(!msi8_open_stream(name,&r))return 0;
+ w8_offer18 o={0};
+ copy8(o.code,plan->code,sizeof(o.code));
+ memcpy(o.package,plan->source_sha256,32);
+ o.bytes=(unsigned)r.bytes;
+ unsigned ok=o.bytes&&o.bytes==r.bytes&&!sys8(W8_SYS_OFFER18,(uintptr_t)&o,0,0,0,0);
+ uint8_t block[4088];
+ for(unsigned at=0;ok&&at<o.bytes;){
+  unsigned n=o.bytes-at;
+  if(n>sizeof(block))n=sizeof(block);
+  ok=msi8_read_stream(&r,at,block,n)&&!sys8(W8_SYS_OFFER18,0,(uintptr_t)block,n,0,0);
+  at+=n;
+ }
+ msi8_close_stream(&r);
+ return ok;
+}
 static void review_exes147(msia_plan147 *plan){
  exe_step147 *steps=calloc8(plan->action_count,sizeof(*steps));
  require147(steps!=0,"Not enough memory for MSI executable planning.");
@@ -192,6 +212,8 @@ static void review_exes147(msia_plan147 *plan){
   print8(" argument-bytes=");print_unsigned147(len8(steps[i].arguments));print8("\n");
   free8(steps[i].arguments);
  }
+ if(count==1&&job8->command==W8_PREVIEW&&offer_exe18(plan,steps[0].action->source))
+  copy8(reason,"Stage only copies the helper temporarily. No execution or system rights.",sizeof(reason));
  free8(steps);
  fail8(reason);
 }

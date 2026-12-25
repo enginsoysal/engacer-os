@@ -606,6 +606,7 @@ static unsigned launch142(unsigned command,const char*source,const char*root,con
  unsigned concurrent=w8_pending();
  if(concurrent&&(!app||!apps_only142||command!=W8_RUN))return V6_BUSY;
 #ifdef ENGINE_M14
+ if(!concurrent&&w8_drop18(0))return V6_IO;
  if((!component&&!win_product_root147(root))||!user||!prefix8(user,"/Users"))return V6_INVALID;
  if(command==W8_RUN){
   char pending[256];
