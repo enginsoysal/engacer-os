@@ -1,0 +1,28 @@
+winpe32_1410.h 364656a3f531e18714174eb5fe5f70ffa5cd49b58f568f3e958c849116ce8214
+pe32_1410.inc 79ecadaa9c24fac0b9055c599d714f512f28685905255f408608cbe203adc3e9
+image 6fe0cb2daa695aea9377605755ce3c4154c7316361f178e722dbbbb9069e355b base 0x600000 to 0x41000000 HIGHLOW 9 sample ('0x1002', '0x602164', '0x41002164') mapped de0ac3c58f90e9012ebca66afa2f4ba34cba293f40e06d9b0f3f030703212722
+image 886d84a262a47eba51b4759605b0ee501e65b0562bc59d85fa48dc88916d1fa6 base 0x53000000 to 0x41000000 HIGHLOW 637 sample ('0x1002', '0x53003504', '0x41003504') mapped 3fca14d6cfb89b9b8d4cd6a7fbf7029829ef788160a982e50f7652b863e56af0
+two images matched in full, including page permissions
+both rejected at parser truncated DOS
+both rejected at parser truncated section table
+both rejected at parser truncated data
+both rejected at parser bad machine
+both rejected at parser raw overlap
+both rejected at parser virtual overlap
+both rejected at parser writable code
+both rejected at parser data entry
+both rejected at mapper missing fixups
+both rejected at mapper odd block
+both rejected at mapper bad relocation type
+both rejected at mapper unaligned page
+both rejected at mapper self relocation
+detected 1 bad machine win_pe32_u161410(coff+4)!=0x014c
+detected 2 raw overlap prior->bytes&&target->raw
+detected 3 virtual overlap target->rva<previous
+detected 4 writable code (target->flags&0xa0000000u)==0xa0000000u
+detected 5 mapped value+=delta;
+detected 6 mapped ?NX|2:NX;
+detected 7 missing fixups if(!directory.bytes)return 1;
+detected 8 bad relocation type type!=3||
+detected 9 self relocation if(rva<directory.rva+directory.bytes
+File and page operations simulated. No guest or entry point executed here.
