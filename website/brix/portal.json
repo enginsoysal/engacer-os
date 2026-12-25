@@ -38,11 +38,15 @@
         ],
         [
           "docs/handbook/install-2612.md",
-          "Install X17 in QEMU"
+          "Install X18 in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
+        ],
+        [
+          "docs/roadmap/x18.md",
+          "Review X18 temporary storage and limitations"
         ],
         [
           "docs/roadmap/x17.md",

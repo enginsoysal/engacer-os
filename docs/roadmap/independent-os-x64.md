@@ -31,6 +31,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X15 | [Firefox and Thunderbird MSI inventories and first failure](x15.md). Both installations stopped at action 3074 on X14. |
 | X16 | [Identify the embedded MSI executable architecture](x16.md). Execution remains unsupported. |
 | X17 | [Conditional MSI planning and argument capture](x17.md). Execution remains disabled. |
-| X18–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
+| X18 | [Temporary MSI helper storage with explicit permission](x18.md). Execution remains disabled. |
+| X19–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
 
 Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Win16 and DOS remain separate projects. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.

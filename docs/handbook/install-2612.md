@@ -1,10 +1,10 @@
-# Install Engacer OS X17 in QEMU
+# Install Engacer OS X18 in QEMU
 
-**[Engacer OS X17 · MSI action planning](https://github.com/enginsoysal/engacer-os/releases/tag/x17-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x17-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x17-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x17-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X18 · Temporary MSI storage](https://github.com/enginsoysal/engacer-os/releases/tag/x18-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x18-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x18-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x18-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X17 selects deferred executable actions using MSI conditions and captures their arguments in sequence. Execution remains disabled. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X18 lets you temporarily store a reviewed MSI helper with explicit permission. Execution remains disabled. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x17.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/7207810cebe398d9559d0be4ef60143e70697e7f) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x17-installer-preview/evidence/x17)
+[Report and limits](../roadmap/x18.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/051c1e2beed28d38a24976b1d0a84a1f467805d4) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x18-installer-preview/evidence/x18)
 
 1. Download the ISO and SHA256SUMS.txt. Run Get-FileHash .\EngacerOS-M14LOCAL.iso -Algorithm SHA256 and compare the entire hash with the ISO entry.
 2. Use a disposable UEFI QEMU VM with 512 MiB RAM and an empty SATA disk of at least 2 GiB. Keep personal disks disconnected.
