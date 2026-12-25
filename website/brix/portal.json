@@ -38,11 +38,15 @@
         ],
         [
           "docs/handbook/install-2612.md",
-          "Install X18 in QEMU"
+          "Install X19 in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
+        ],
+        [
+          "docs/roadmap/x19.md",
+          "Review X19 helper execution and limitations"
         ],
         [
           "docs/roadmap/x18.md",

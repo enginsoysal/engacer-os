@@ -1,10 +1,10 @@
 # December 2026 daily x64 app milestones
 
-**[Engacer OS X18 · Temporary MSI storage](https://github.com/enginsoysal/engacer-os/releases/tag/x18-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x18-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x18-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x18-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X19 · Verified x64 installer helpers](https://github.com/enginsoysal/engacer-os/releases/tag/x19-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x19-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x19-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x19-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X18 lets you temporarily store a reviewed MSI helper with explicit permission. Execution remains disabled. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X19 runs one supported x64 MSI helper and checks its exit code and output before publishing the installation. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x18.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/051c1e2beed28d38a24976b1d0a84a1f467805d4) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x18-installer-preview/evidence/x18)
+[Report and limits](../roadmap/x19.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/9bdd8cd4e113fa15548f68520fb4578ea3b53c86) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x19-installer-preview/evidence/x19)
 
 ## December schedule and historical results
 
