@@ -38,11 +38,15 @@
         ],
         [
           "docs/handbook/install-2612.md",
-          "Install X19 in QEMU"
+          "Install X20 in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
+        ],
+        [
+          "docs/roadmap/x20.md",
+          "Review X20 PE32 inspection and limitations"
         ],
         [
           "docs/roadmap/x19.md",

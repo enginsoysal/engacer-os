@@ -1,10 +1,10 @@
-# Install Engacer OS X19 in QEMU
+# Install Engacer OS X20 in QEMU
 
-**[Engacer OS X19 · Verified x64 installer helpers](https://github.com/enginsoysal/engacer-os/releases/tag/x19-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x19-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x19-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x19-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X20 · PE32 mapping and inspection](https://github.com/enginsoysal/engacer-os/releases/tag/x20-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x20-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x20-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x20-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X19 runs one supported x64 MSI helper and checks its exit code and output before publishing the installation. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X20 maps supported PE32 files below 4 GiB for inspection without starting the program. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x19.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/9bdd8cd4e113fa15548f68520fb4578ea3b53c86) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x19-installer-preview/evidence/x19)
+[Report and limits](../roadmap/x20.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/1c67d8a86d6c740bd2e1af39c4060641cd113264) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x20-installer-preview/evidence/x20)
 
 1. Download the ISO and SHA256SUMS.txt. Run Get-FileHash .\EngacerOS-M14LOCAL.iso -Algorithm SHA256 and compare the entire hash with the ISO entry.
 2. Use a disposable UEFI QEMU VM with 512 MiB RAM and an empty SATA disk of at least 2 GiB. Keep personal disks disconnected.
