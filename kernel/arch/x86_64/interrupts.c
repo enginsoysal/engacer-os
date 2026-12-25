@@ -18,7 +18,7 @@ typedef struct __attribute__((packed)) {uint32_t reserved0;uint64_t rsp[3],reser
 _Static_assert(sizeof(tss_type)==104 && sizeof(gate)==16,"x64 CPU layouts");
 static _Alignas(16) gate idt[256];
 #ifdef ENGINE_M14
-#define CPU_GDT_SLOTS 8
+#define CPU_GDT_SLOTS 9 /* slot 8 is the running i386 thread environment */
 #define USER_COMPAT_CODE32 UINT64_C(0x00cffa000000ffff)
 #else
 #define CPU_GDT_SLOTS 7

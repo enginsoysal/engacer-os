@@ -116,7 +116,7 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
     image.directories[9].bytes||image.directories[13].bytes||image.directories[14].bytes||
     pe32_map1410(source,&image)||pe32_install_thunks1410()||
     pe32_bind_imports1410(&image)||pe32_protect1410(W8_PE32_IMAGE1410,&image)||
-    map8(PE32_STACK1410-16384u,16384,3)||map8(PE32_TEB1410,4096,3))return 1;
+    map8(PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3)||map8(PE32_TEB1410,4096,3))return 1;
  uint32_t teb[16]={0};
  teb[0]=UINT32_MAX;teb[1]=PE32_STACK1410;teb[2]=PE32_STACK1410-PE32_STACK_BYTES1410;
  teb[6]=PE32_TEB1410;teb[8]=input8.process_id;

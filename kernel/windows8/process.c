@@ -1331,6 +1331,7 @@ static unsigned pe32_trace20(void){
 }
 #include "pe32_1410.inc"
 #include "pe32_apis1410.inc"
+#include "pe32_thread21.inc"
 #endif
 static unsigned start_space142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned slot,unsigned object,const w8_process_request*request,const private_space142*parent,unsigned compat_x86){
  if(parent){root=parent->input.product_root;user=parent->input.user_root;}
@@ -1406,6 +1407,13 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  threads142[0].created_time=now8();
  threads142[0].teb=teb_address;threads142[0].low=stack_low;threads142[0].top=stack_top;threads142[0].committed_stack_low=stack_top-16384;
  current142=cursor142=0;save_thread142();
+#ifdef ENGINE_M14
+ if(compat_x86){
+  uint32_t tid=(uint32_t)thread_token142(0);
+  threads142[0].committed_stack_low=stack_low;
+  if(user8(teb_address+0x24,&tid,4,1))goto failure;
+ }
+#endif
  if(!compat_x86){uint64_t id=thread_token142(0);if(user8(W8_TEB+0x48,&id,8,1))goto failure;}
 #ifdef ENGINE_M14
  if(!parent){
@@ -1612,8 +1620,16 @@ void w8_pump(void){
  }
 #endif
  uint64_t started=m3_clock_ticks();
+#ifdef ENGINE_M14
+ fs_state21 saved_fs={0};
+ unsigned i386=spaces142[active_space142]->compat_x86;
+ if(i386)enter_fs21(&saved_fs,(uint32_t)threads142[current142].teb);
+#endif
  thread_enter_cycles1411=thread_cycles1411();
  __asm__ volatile("fxrstor64 %0"::"m"(fx8):"memory");w8_enter(&context8,cr3_8);__asm__ volatile("fxsave64 %0":"=m"(fx8)::"memory");save_thread142();
+#ifdef ENGINE_M14
+ if(i386)leave_fs21(&saved_fs);
+#endif
  threads142[current142].scheduled_cycles+=thread_cycles1411()-thread_enter_cycles1411;
  threads142[current142].scheduled_ticks+=m3_clock_ticks()-started;
  __asm__ volatile("wrmsr"::"a"((uint32_t)old_gs8),"d"((uint32_t)(old_gs8>>32)),"c"(0xc0000101u));out8(0x21,pic8);interrupts_set_kernel_stack(KERNEL_STACK_TOP);if(flags&512)__asm__ volatile("sti":::"memory");
