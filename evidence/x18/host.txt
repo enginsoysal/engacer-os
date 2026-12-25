@@ -1,0 +1,29 @@
+Production broker SHA-256 0cec59029feed0a65eaefe38575a3097482442083219cbda1e36906194cc8c80
+Dispatcher arm case W8_SYS_OFFER18:return d||e?-87:offer18(a,b,c);
+Host adapter only. Injected I/O failures count separately from QEMU.
+accepted 1 bytes c4694f2e93d5c4e7d51f9c5deb75e6cc8be5e1114178c6a45b6fc2c566a0aa8c
+accepted 4087 bytes 71080a032276aecd63413d5d804fb208c4e55fdfbd79bdf1a1a29b8bb8b460fa
+accepted 4088 bytes c236a881bd6bde7315bb7fdcc8edc0dcca6d3b0fd59e3ca6711a3fb506f7bd81
+accepted 4089 bytes c52167924044b17a1e7e507dac3abd4eff4bcd48aaa14956758e18f9e9406f0c
+accepted 4096 bytes 39313d8f481bc19a7158fbdcf2a039a576f7ac059554a6c5410abcc494fc20f8
+accepted 8176 bytes 4c2144b26108087ba8f374a21749867c56c2c70a87c01f2b7c1b3b41f4290945
+accepted 8193 bytes 7f633b26cc0b5ce58ed164cceb5a3e05ab9f08592378cc962771f4b1fac40ddb
+accepted 70962 bytes ee5b19248a411e7a5ab982ed1b99f4d78c526498354da080496d7fb78895cf31
+accepted 41850 bytes f0b637043ecafdb24078c2b7c5fe599d6e005215063d9017307e32608ddd0ac7
+accepted 12567 bytes 65548433876b9a617e18cac3be749a978c599f26581322b94ae4a142ae868772
+accepted 42693 bytes 76e4c3077504a91406e3d7a197c94a75e3cdb1f8fa7fd1e6b32a9c1b4ba0aa8d
+accepted 48968 bytes d53fdc90d7ca752239057c7c8e983b717da0f7311682236e790b5a08c8602b8c
+accepted 60006 bytes 52fcb33b84008cc532fb92701b90b37ab4b00a434b0957db3cda2c0f98e7885b
+accepted 14778 bytes 38a12f3ad0fc24951de759695397eb35e749d777408ae457071f0df86c13e3ca
+accepted 12741 bytes 7c02196391bdfb72f7f06d495d17974f799a1eaf0e9c3c74f79dfbc3c175918e
+rejected mutation NoImpersonate flag
+rejected mutation unwatched
+rejected mutation cancelled review
+rejected mutation child
+rejected mutation wrong user
+rejected mutation replaced job
+rejected mutation same size source
+rejected mutation stale generation
+rejected mutation corrupt readback
+Checked cancelled, crashed and incomplete reviews, unwatched offers, extra 0x800 argument, job ownership, source/generation changes and window lifecycle.
+Checked byte identity, generation-specific path, replay, memory pressure, injected source read, reservation and write failures, cleanup retry, corrupted output and reboot recovery.
