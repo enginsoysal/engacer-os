@@ -1,6 +1,6 @@
-/* One outstanding top-level filter frame per native i386 process. */
+/* One outstanding top-level filter frame per native i386 thread. */
 #include <engine/winexception32_1410.h>
-#define PE32_EXCEPTION1410 UINT32_C(0x5fd00000)
+#define PE32_EXCEPTION1410 (UINT32_C(0x5fd00000)+current142*8192u)
 
 typedef struct {
  win_exception_pointers321410 pointers;
@@ -33,10 +33,12 @@ static unsigned pe32_fault_status1410(const trap_frame *frame){
 static unsigned pe32_deliver_exception1410(trap_frame *frame,uint64_t address){
  private_space142 *space=spaces142[active_space142];
  unsigned status=pe32_fault_status1410(frame);
- if(!status||space->compat_exception||!space->compat_filter||
+ if(!status||space->compat_exception[current142]||!space->compat_filter||
     !pe32_executable1410(space->compat_filter))return 0;
  pe32_exception1410 packet;
  memset(&packet,0,sizeof(packet));
+ uint64_t *mapped=pte8(PE32_EXCEPTION1410,0);
+ if((!mapped||!(*mapped&1))&&map8(PE32_EXCEPTION1410,8192,3))return 0;
  packet.pointers.record=PE32_EXCEPTION1410+offsetof(pe32_exception1410,exception);
  packet.pointers.context=PE32_EXCEPTION1410+offsetof(pe32_exception1410,context);
  packet.exception.code=status;packet.exception.address=(uint32_t)frame->rip;
@@ -56,7 +58,7 @@ static unsigned pe32_deliver_exception1410(trap_frame *frame,uint64_t address){
  uint32_t stack=PE32_EXCEPTION1410+8192-20;
  uint32_t arguments[]={PE32_EXCEPTION_RETURN1410,PE32_EXCEPTION1410};
  if(user8(PE32_EXCEPTION1410,&packet,sizeof(packet),1)||user8(stack,arguments,sizeof(arguments),1))return 0;
- space->compat_exception=status;
+ space->compat_exception[current142]=status;
  serial_text("PE32_FILTER pid=");serial_hex(input8.process_id);
  serial_text(" code=");serial_hex(status);serial_text(" eip=");serial_hex(frame->rip);
  serial_text(" handler=");serial_hex(space->compat_filter);serial_text("\n");
@@ -66,7 +68,7 @@ static unsigned pe32_deliver_exception1410(trap_frame *frame,uint64_t address){
 }
 static uint32_t pe32_finish_filter1410(trap_frame *frame,uint32_t disposition){
  private_space142 *space=spaces142[active_space142];
- unsigned status=space->compat_exception;
+ unsigned status=space->compat_exception[current142];
  if(!status){finish8(0xc000001du);return 0;}
  if(disposition!=UINT32_MAX){finish8(status);return 0;}
  const thread142 *thread=threads142+current142;
@@ -78,7 +80,7 @@ static uint32_t pe32_finish_filter1410(trap_frame *frame,uint32_t disposition){
     saved.esp>=thread->top||!user_access142(saved.esp,1,2)){
   finish8(status);return 0;
  }
- space->compat_exception=0;
+ space->compat_exception[current142]=0;
  serial_text("PE32_RESUME pid=");serial_hex(input8.process_id);
  serial_text(" eip=");serial_hex(saved.eip);serial_text(" esp=");serial_hex(saved.esp);serial_text("\n");
  frame->rdi=saved.edi;frame->rsi=saved.esi;frame->rbx=saved.ebx;

@@ -7,6 +7,7 @@
 #define PE32_COMMAND1410 (PE32_TEB1410+0x400u)
 #define PE32_EXCEPTION_RETURN1410 UINT32_C(0x40000fe0)
 #define PE32_EXCEPTION_RESUME1410 UINT32_C(0x141000ff)
+#define PE32_THREAD_RETURN24 UINT32_C(0x40000fc0)
 #define PE32_EXIT_RETURN1410 UINT32_C(0x40000ff0)
 #define PE32_GATE_FIRST1410 UINT32_C(0x14100000)
 
@@ -15,6 +16,8 @@ enum {
  X86_STD_HANDLE1410,X86_WRITE1410,X86_CREATE_FILE1410,X86_READ1410,
  X86_CLOSE_HANDLE1410,X86_COMMAND1410,
  X86_REG_OPEN1410,X86_REG_CREATE1410,X86_REG_QUERY1410,X86_REG_SET1410,X86_REG_CLOSE1410,X86_FILTER1410,X86_ALLOC22,X86_FREE22,
+ X86_THREAD24,X86_EXIT_THREAD24,X86_TID24,X86_STATUS24,X86_WAIT24,X86_EVENT24,
+ X86_SET24,X86_RESET24,X86_TLS_ALLOC24,X86_TLS_GET24,X86_TLS_SET24,X86_TLS_FREE24,X86_TICKS24,
 };
 typedef struct {const char *name;uint8_t arguments,registry;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -24,6 +27,9 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"RegOpenKeyExW",5,1},{"RegCreateKeyExW",9,1},{"RegQueryValueExW",6,1},
  {"RegSetValueExW",6,1},{"RegCloseKey",1,1},{"SetUnhandledExceptionFilter",1,0},
  {"VirtualAlloc",4,0},{"VirtualFree",3,0},
+ {"CreateThread",6,0},{"ExitThread",1,0},{"GetCurrentThreadId",0,0},{"GetExitCodeThread",2,0},
+ {"WaitForSingleObject",2,0},{"CreateEventW",4,0},{"SetEvent",1,0},{"ResetEvent",1,0},
+ {"TlsAlloc",0,0},{"TlsGetValue",1,0},{"TlsSetValue",2,0},{"TlsFree",1,0},{"GetTickCount",0,0},
 };
 static unsigned pe32_string1410(const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
@@ -104,6 +110,9 @@ static unsigned pe32_install_thunks1410(void){
  uint32_t exit_call=PE32_GATE_FIRST1410+X86_EXIT1410;
  memcpy(exit_return+4,&exit_call,4);
  if(user8(PE32_EXIT_RETURN1410,exit_return,sizeof(exit_return),1))return 1;
+ exit_call=PE32_GATE_FIRST1410+X86_EXIT_THREAD24;
+ memcpy(exit_return+4,&exit_call,4);
+ if(user8(PE32_THREAD_RETURN24,exit_return,sizeof(exit_return),1))return 1;
  uint32_t filter_return=PE32_EXCEPTION_RESUME1410;
  memcpy(exit_return+4,&filter_return,4);
  if(user8(PE32_EXCEPTION_RETURN1410,exit_return,sizeof(exit_return),1))return 1;

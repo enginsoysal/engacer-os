@@ -47,7 +47,7 @@ typedef struct {
 #define THREAD_STACK142(i) (UINT64_C(0x104000000)+(uint64_t)(i)*0x200000)
 #define EXCEPTION_TOP142(i) (UINT64_C(0x108000000)+((uint64_t)(i)+1)*0x200000)
 #define THREAD_TEB142(i) (W8_TEB+(uint64_t)(i)*0x10000)
-enum {T142_FREE,T142_READY,T142_SLEEP,T142_PARK,T142_SUSPENDED,T142_EXITED,T142_OBJECT,T143_FILELOCK,T144_GUI,T147_PIPE};
+enum {T142_FREE,T142_READY,T142_SLEEP,T142_PARK,T142_SUSPENDED,T142_EXITED,T142_OBJECT,T143_FILELOCK,T144_GUI,T147_PIPE,T24_WAIT};
 typedef struct {
  trap_frame frame;_Alignas(16) uint8_t fx[512];
  uint64_t deadline,address,teb,low,top,committed_stack_low;
@@ -99,7 +99,9 @@ typedef struct {
  unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412;
  char setup_id1412[33];
  unsigned setup_published1412;
- unsigned compat_x86,compat_error,compat_filter,compat_exception;
+ unsigned compat_x86,compat_error[THREADS142],compat_filter,compat_exception[THREADS142];
+ uint64_t tls24;
+ unsigned event_generation24,events24[32];
  uint16_t *compat_regions22;
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
@@ -341,7 +343,7 @@ static int scheduling_priority142(const thread142 *thread){
 }
 static int choose_thread142(void){
  uint64_t now=m3_clock_ticks()*10;
- for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if((t->state==T142_SLEEP||t->state==T142_PARK||t->state==T144_GUI)&&t->deadline!=UINT64_MAX&&now>=t->deadline){t->frame.rax=t->state==T142_PARK?258:0;t->state=T142_READY;}}
+ for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if((t->state==T142_SLEEP||t->state==T142_PARK||t->state==T24_WAIT||t->state==T144_GUI)&&t->deadline!=UINT64_MAX&&now>=t->deadline){t->frame.rax=(t->state==T142_PARK||t->state==T24_WAIT)?258:0;t->state=T142_READY;}}
  unsigned selected=THREADS142;
  for(unsigned n=0;n<THREADS142;++n){
   unsigned i=(cursor142+n)%THREADS142;
@@ -1572,7 +1574,7 @@ unsigned w8_runnable(void){
 #ifdef ENGINE_M14
   if(waiting_kernel_apc1413(t))runnable=1;
 #endif
-  if((t->state==T142_SLEEP||t->state==T142_PARK||t->state==T144_GUI)&&t->deadline!=UINT64_MAX){needed=1;if(now>=t->deadline)runnable=1;}}
+  if((t->state==T142_SLEEP||t->state==T142_PARK||t->state==T24_WAIT||t->state==T144_GUI)&&t->deadline!=UINT64_MAX){needed=1;if(now>=t->deadline)runnable=1;}}
  timer_needed142=needed;timer_claim142(1,needed);return runnable;
 }
 unsigned w8_clock_event142(void){return timer_needed142;}
