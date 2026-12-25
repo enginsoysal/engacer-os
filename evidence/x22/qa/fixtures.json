@@ -1,0 +1,28 @@
+{
+  "a": {
+    "product": "{21F91537-3546-4C74-A5CF-B945575B12D6}",
+    "seed": 8193,
+    "data": {
+      "input.bin": "40f0085f310e26b1287b1818d2320a57d8585b45020fe0c3a913ad73a479e940",
+      "guard.bin": "32359defb5c5d06d456cf56536535dae3efbc15fa753896687b54c82b082ab34"
+    },
+    "files": {
+      "parent.exe": "0193a2bddd39ee24dcf61cfe56a9b184dff86deab32c82e8c47c0c3914454952",
+      "worker.exe": "796960dd4466d105b0179c81880252c7c4622eea86d132fb42f24ff7e7c34247"
+    },
+    "sha256": "9dd37d7fc137635b5d7683b8052b8eca15f78f7640aba7626dac2869e755cfb3"
+  },
+  "b": {
+    "product": "{FA10C12C-5B80-4B29-94FF-E3C5E260AE3B}",
+    "seed": 12317,
+    "data": {
+      "input.bin": "82a91b377140aaefe810178f6b7e12b5edfa8fd8dd8e70a18af2f5f3a37bc4bc",
+      "guard.bin": "04351fc2850668b5136b73d56446a73d79102b37f203156a6d3d03c0b784e9b7"
+    },
+    "files": {
+      "parent.exe": "4a412a47839394e60eaa1d1296b951e4c1c7501f5d7e719b4ba1c2c3506fd461",
+      "worker.exe": "796960dd4466d105b0179c81880252c7c4622eea86d132fb42f24ff7e7c34247"
+    },
+    "sha256": "268770977d446f44a9674036a18eb95af34c9d7b7c4709bdbd77cfbe89042c26"
+  }
+}

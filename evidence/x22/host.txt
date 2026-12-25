@@ -1,0 +1,21 @@
+kernel/windows8/process.c 38061bc96a2a1720badcc7433044ceed2bcd6ec5931b07e6e0dd1e6bdf70fc02
+kernel/windows8/pe32_apis1410.inc 5e83252cc249b024f49cc52d99dcd6c00ed7e29e0cd48207de1c8f455d17f527
+kernel/windows8/pe32_calls1410.inc 3f89752814aa5de57d530d65f5dc64fa007b962fdcfcbea56704e354e173a78d
+kernel/windows8/pe32_memory22.inc 42992bfaeddc3d15c1c19839d580026aa280e1e20fce5ea6ca51778d7ef56743
+include/engine/windows8.h fa8ced893f55d7fbd9b63de1b5e764e1117ed8ea4ee8f228a9ab060c350a6e49
+production 0 matched 
+detected 1 overflow '((uint64_t)args[1]+4095)'
+detected 2 readonly 'args[3]==4?3:1'
+detected 3 alignment '(base&65535)'
+detected 4 size 'if(args[1]||args[2]!=0x8000)'
+detected 5 mode 'args[2]!=0x8000'
+detected 6 invalid write 'user_access142(args[1],args[2],1)'
+detected 7 invalid read 'user_access142(args[1],args[2],2)'
+detected 8 destination 'user_access142(args[1],args[2],2)'
+detected 9 reuse 'regions[slot]=0;'
+detected 10 accounting 'virtual_pages141-=pages;'
+detected 11 release '  free_owned8(physical);'
+detected 12 split read count ' if(!user_access142(output,sizeof(done),2))return pe32_error1410(998,0);'
+detected 13 split write count ' if(!user_access142(output,sizeof(done),2))return pe32_error1410(998,0);'
+128 reuse rounds; checked page rights, accounting, allocation failure, file bytes, counts and zero I/O on invalid ranges.
+Physical pages, page tables, files and console simulated. No guest or real TLB exercised.
