@@ -3,6 +3,8 @@
 #include "msi-files147.h"
 #include "msi_db.h"
 #include "msi-condition147.h"
+#include <engine/sha256.h>
+#include "msi-exe19.inc"
 static const uint8_t helper_sha147[32]={0x54,0xfe,0xbb,0xd1,0xf0,0xa3,0x87,0x5d,0xf1,0x6a,0x4b,0x88,0x62,0x1c,0xc0,0xa1,0x07,0x29,0xb3,0xc9,0x4b,0x9a,0x68,0x63,0x9a,0xab,0x27,0xd3,0x6f,0xe3,0x93,0x81};
 static msi8_blob binary_actions147(const msia_action147*a){
  msi8_blob none={0};if(!msia_dll_type147(a->kind)||!equal8(a->target,"WixQuietExec")||len8(a->source)>63)return none;
@@ -36,6 +38,16 @@ unsigned msica_prepare147(msia_plan147*p,msica147**out){
  for(unsigned i=0;i<p->action_count&&!status;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_ERROR147){status=87;break;}if(condition==MSIC_FALSE147)continue;
   if(a->kind==MSIA_PROPERTY147){unsigned captures=p->service_property[0]&&equal8(a->source,p->service_property);for(unsigned k=i+1;k<p->action_count;++k)if(msia_dll_type147(p->actions[k].kind)&&equal8(a->source,p->actions[k].name))captures=1;if(!captures){status=50;break;}status=msia_property_action147(p,i);continue;}if(!a->kind)continue;
   unsigned lower=0,upper=0;for(unsigned k=0;k<p->action_count;++k){msia_action147*b=p->actions+k;if(job8->command==W8_REMOVE){if(equal8(b->name,"RemoveRegistryValues")||equal8(b->name,"RemoveShortcuts")){if(b->sequence>lower)lower=b->sequence;}if(equal8(b->name,"RemoveFiles"))upper=b->sequence;}else{if(equal8(b->name,"InstallFiles"))lower=b->sequence;if(equal8(b->name,"InstallFinalize"))upper=b->sequence;}}if(!lower||!upper||a->sequence<=lower||a->sequence>=upper){status=50;break;}
+  if(a->kind==MSIA_USER_EXE19){
+   if(actions||job8->command==W8_REMOVE){status=50;break;}
+   actions=calloc8(1,sizeof(*actions));if(!actions){status=8;break;}
+   msica_item147 *item=calloc8(1,sizeof(*item));if(!item){status=8;break;}
+   actions->items[actions->count++]=item;
+   item->index=i;item->operation=19;
+   status=command19(p,a,item->data);
+   if(status)print8("MSI deferred EXE needs bounded arguments and ENGACER_STDOUT_SHA256.\n");
+   continue;
+  }
   msi8_blob blob=binary_actions147(a);if(!blob.data){status=50;break;}free8(blob.data);
   if(!actions){actions=calloc8(1,sizeof(*actions));if(!actions){status=8;break;}}if(actions->count==16){status=1816;break;}
   msica_item147*item=calloc8(1,sizeof(*item));if(!item){status=8;break;}actions->items[actions->count++]=item;item->index=i;copy8(item->data,msip_get147(&p->properties,a->name),sizeof(item->data));status=command_actions147(p,item);
@@ -48,11 +60,21 @@ unsigned msica_records147(const msica147*actions,const msia_plan147*p,msij147*j)
 }
 unsigned msi_current147(void);
 unsigned msica_clean147(const msia_plan147*p,const char*path){
- if(!p||!p->file_count)return 2;unsigned known=0;for(unsigned i=0;i<p->action_count;++i)if(msia_dll_type147(p->actions[i].kind)){msi8_blob blob=binary_actions147(p->actions+i);if(blob.data){known=1;free8(blob.data);break;}}if(!known)return 2;
+ if(!p||!p->file_count)return 2;
+ const char *relative=path+len8(p->product_root);
+ if(equal8(relative,MSI_EXE_PATH19)){
+  for(unsigned i=0;i<p->action_count;++i)if(p->actions[i].kind==MSIA_USER_EXE19){
+   unsigned status=stream19(p->actions+i,path,0);
+   return status?status:remove8(path)?1117:0;
+  }
+  return 2;
+ }
+ unsigned known=0;for(unsigned i=0;i<p->action_count;++i)if(msia_dll_type147(p->actions[i].kind)){msi8_blob blob=binary_actions147(p->actions+i);if(blob.data){known=1;free8(blob.data);break;}}if(!known)return 2;
  w8_file_info info;uint8_t sha[32];if(stat8(path,&info)||info.kind!=1||info.size!=423704)return 2;unsigned status=msif_hash147(path,info.size,sha);if(status)return status;if(memcmp(sha,helper_sha147,32))return 2;return remove8(path)?1117:0;
 }
 unsigned msica_run147(const msica147*actions,msia_plan147*p,unsigned index,msia_custom_result147*out){
  if(!out)return 87;*out=(msia_custom_result147){0};if(!actions)return 50;const msica_item147*item=0;for(unsigned i=0;i<actions->count;++i)if(actions->items[i]->index==index)item=actions->items[i];if(!item)return 50;
+ if(p->actions[index].kind==MSIA_USER_EXE19)return run19(p,index,item);
  msi8_blob blob=binary_actions147(p->actions+index);if(!blob.data)return 23;char native[256],logical[256];copy8(native,p->product_root,256);append8(native,"/.EngacerMSI/stage/action.dll",256);copy8(logical,p->program_alias,256);if(len8(logical)+sizeof("\\.EngacerMSI\\stage\\action.dll")>256){free8(blob.data);return 206;}append8(logical,"\\.EngacerMSI\\stage\\action.dll",256);
  w8_file_info info;unsigned status=0;if(!stat8(native,&info)){uint8_t actual[32];status=msif_hash147(native,blob.size,actual);if(!status&&memcmp(actual,helper_sha147,32))status=23;}
  else{char directory[256];copy8(directory,p->product_root,256);append8(directory,"/.EngacerMSI/stage",256);status=msif_directory147(directory);int h=status?-1:open8(native,2);if(h<0){if(!status)status=5;}else{for(unsigned at=0;!status&&at<blob.size;){unsigned n=blob.size-at;if(n>4096)n=4096;if(write8(h,blob.data+at,n)!=(int)n)status=29;at+=n;sys8(W8_SYS_YIELD,0,0,0,0,0);}if(status)(void)sys8(W8_SYS_CLOSE,(unsigned)h,1,0,0,0);else if(close8(h))status=1117;}}

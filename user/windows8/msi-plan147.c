@@ -243,7 +243,7 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
    require147(!equal8(name,msi8_text(&custom,prior,0)),"MSI custom-action keys are duplicated.");
  }
  plan->custom_count=custom.rows;msi8_table sequence=msi8_table_open("InstallExecuteSequence");require147(sequence.columns==3&&sequence.rows&&sequence.rows<=128,"MSI execution sequence exceeds its supported bound.");plan->actions=calloc8(sequence.rows,sizeof(*plan->actions));require147(plan->actions!=0,"Not enough memory for the MSI action plan.");
- unsigned has_exe=0;
+ unsigned has_exe=0,user_exe=0;
  for(unsigned row=0;row<sequence.rows;++row){
   msia_action147 action={.name=msi8_text(&sequence,row,0),.condition=msi8_text(&sequence,row,1)};int32_t order=msi8_integer(&sequence,row,2);require147(order>0&&order<=32767,"MSI execution sequence number is unsupported.");action.sequence=(unsigned)order;
   require147(action.name[0]&&len8(action.name)<=72&&msia_condition147(plan,action.condition)!=MSIC_ERROR147,"MSI action name or condition is invalid/unsupported.");
@@ -264,6 +264,13 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
     unsigned length=0;
     require147(msip_name147(action.name,&length),"Invalid MSI executable action name.");
     has_exe=1;
+   }else if(action.kind==MSIA_USER_EXE19){
+    unsigned length=0;
+    require147(!user_exe++&&msip_name147(action.name,&length)&&
+               equal8(exe_source147(action.source),"x64 EXE"),
+               "Expected one embedded x64 executable for this action.");
+    require147(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||job8->command==W8_REMOVE,
+               "Maintenance of executable actions is unsupported.");
    }else if(action.kind!=MSIA_PROPERTY147&&action.kind!=MSIA_FIRST_PROPERTY147&&!msia_dll_type147(action.kind)){
     char reason[160]="Unsupported MSI action type ",digits[12];
     unsigned value=action.kind,count=0,at=len8(reason);
@@ -298,6 +305,12 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
  if(plan->service_actions&&job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL&&job8->command!=W8_REMOVE)
   fail8("MSI service execution is unavailable. No changes were made.");
  free8(sequence.data.data);if(custom.data.data)free8(custom.data.data);
+ if(user_exe){
+  require147(!has_exe&&!plan->service_actions,"Mixed executable actions are unsupported.");
+  for(unsigned i=0;i<plan->action_count;++i)
+   require147(!plan->actions[i].kind||plan->actions[i].kind==MSIA_USER_EXE19,
+              "Mixed custom actions are unsupported.");
+ }
  if(has_exe)review_exes147(plan);
  if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||job8->command==W8_UPDATE1410)
   msia_validate_inputs147(plan);

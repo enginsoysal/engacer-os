@@ -3,7 +3,7 @@
 #include "msi_db.h"
 #include "runtime.h"
 #include "msi-properties147.h"
-enum {MSIA_STANDARD147=0,MSIA_PROPERTY147=51,MSIA_FIRST_PROPERTY147=51|0x100,MSIA_DEFERRED_CHECKED147=3073,MSIA_DEFERRED_DLL147=3137,MSIA_DEFERRED_EXE147=3074};
+enum {MSIA_STANDARD147=0,MSIA_PROPERTY147=51,MSIA_FIRST_PROPERTY147=51|0x100,MSIA_DEFERRED_CHECKED147=3073,MSIA_DEFERRED_DLL147=3137,MSIA_USER_EXE19=1026,MSIA_DEFERRED_EXE147=3074};
 static inline int msia_dll_type147(unsigned type){return type==MSIA_DEFERRED_CHECKED147||type==MSIA_DEFERRED_DLL147;}
 typedef struct {const char *name,*condition,*source,*target;unsigned kind,sequence;} msia_action147;
 typedef struct {const char *condition,*message;} msia_launch147;

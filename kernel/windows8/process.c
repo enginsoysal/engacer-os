@@ -72,7 +72,12 @@ typedef struct {
 typedef struct {unsigned live,generation,object,kind,access;} process_handle142;
 typedef struct {unsigned live,generation,object,access;} sync_cap142;
 typedef struct {unsigned live,generation,object,access;} registry_cap143;
-typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86,service_connected1411;} process_object142;
+typedef struct {unsigned used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86,service_connected1411;
+#ifdef ENGINE_M14
+ unsigned msi_child19,output_error19;
+ engine_sha256_context stdout19;
+#endif
+} process_object142;
 #ifdef ENGINE_M14
 enum {DEPENDENCY_UNCHECKED1412, DEPENDENCY_ABSENT1412, DEPENDENCY_MATCHED1412};
 #endif
@@ -578,7 +583,8 @@ static unsigned protected_prepare143(const char*);
 #endif
 #ifdef ENGINE_M14
 static unsigned bootstrap_file_grant1412(const char *path){
- return spaces142[active_space142]->bootstrap_source1412&&equal8(path,input8.source);
+ const private_space142 *space=spaces142[active_space142];
+ return (space->bootstrap_source1412||process_objects142[space->object].msi_child19)&&equal8(path,input8.source);
 }
 #endif
 #ifdef ENGINE_M14
@@ -2200,10 +2206,16 @@ static int64_t dispatch8(trap_frame*f){
     f->rax!=W8_SYS_WDM_SPIN1413&&f->rax!=W8_SYS_EXIT&&f->rax!=W8_SYS_OUTPUT)return -87;
 #endif
  uint64_t a=f->rdi,b=f->rsi,c=f->rdx,d=f->r10,e=f->r8;char path[256];
+#ifdef ENGINE_M14
+ process_object142 *child19=&process_objects142[spaces142[active_space142]->object];
+ if(child19->msi_child19&&!helper_call19(f->rax,a,b))return -5;
+#endif
  switch(f->rax){
  case W8_SYS_UI144:return ui_syscall144(a,b,c,d,e,f);
 #ifdef ENGINE_M14
  case W8_SYS_WDM_SPIN1413:return d||e?-87:driver_spin_call1413(a,b,c);
+ case W8_SYS_MSI_CHILD19:return c||d||e?-87:create_process142(a,b,0,1);
+ case W8_SYS_MSI_OUTPUT19:return c||d||e?-87:helper_output19(a,b);
  case W8_SYS_OFFER18:return d||e?-87:offer18(a,b,c);
  case W8_SYS_VM_REJECTED:{
   /* Advisory count from the runtime, never an allocation or a policy decision. */
@@ -2518,7 +2530,14 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  if(c>1)return -1;return file_move143(path,destination,(unsigned)c)?-1:0;}
  case W8_SYS_TRUNCATE:{if(a>=32||!files8[a].live||!files8[a].write)return -1;return file_resize143(file_objects143[files8[a].object],files8[a].position)?-1:0;}
- case W8_SYS_OUTPUT:{if(b>4096||user8(a,io8,(unsigned)b,0))return -1;output8((char*)io8,(unsigned)b);return (int64_t)b;}
+ case W8_SYS_OUTPUT:{if(b>4096||user8(a,io8,(unsigned)b,0))return -1;
+#ifdef ENGINE_M14
+  /* Console slot 1 is stdout. Runtime diagnostics and stderr are separate. */
+  if(child19->msi_child19&&c==1&&!engine_sha256_update(&child19->stdout19,io8,(unsigned)b)){
+   child19->output_error19=1;return -1;
+  }
+#endif
+  output8((char*)io8,(unsigned)b);return (int64_t)b;}
  case W8_SYS_THREAD_CREATE:{
   /* Runtime trampoline is required to lie in an executable user mapping. */
   uint64_t*entry=pte8(a,0);if(!entry||!(*entry&1)||(*entry&NX)||d>3||e>0x100000)return -1;
@@ -2545,7 +2564,7 @@ static int64_t dispatch8(trap_frame*f){
   t->frame.cs=0x1b;t->frame.ss=0x23;t->frame.rflags=0x202;t->frame.rip=a;t->frame.rsp=top-8;t->frame.rdi=b;t->frame.rsi=c;
   *(uint16_t*)t->fx=0x37f;*(uint32_t*)(t->fx+24)=0x1f80;return (int64_t)id;
  }
- case W8_SYS_PROCESS_CREATE:return d||e?-87:create_process142(a,b,c);
+ case W8_SYS_PROCESS_CREATE:return d||e?-87:create_process142(a,b,c,0);
  case W8_SYS_PROCESS_STATUS:return process_status142(a,b,(unsigned)c);
  case W8_SYS_PROCESS_CLOSE:return close_process_handle142(a);
  case W8_SYS_PROCESS_ID:{if(a==UINT64_MAX)return input8.process_id;int h=process_handle_slot142(a);if(h<0||spaces142[active_space142]->handles[h].kind!=1)return -1;return spaces142[active_space142]->handles[h].access&0x1400u?(int64_t)process_objects142[spaces142[active_space142]->handles[h].object].pid:-5;}

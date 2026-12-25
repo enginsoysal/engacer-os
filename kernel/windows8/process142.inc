@@ -530,17 +530,76 @@ static unsigned bootstrap_msi_scope1412(const w8_process_request *process){
  return save_bootstrap_msi1412(space,path.native,(unsigned)package->size,&command);
 }
 #endif
-static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service){
+#ifdef ENGINE_M14
+/* Embedded EXEs use the ordinary PE loader in a read-only console process.
+ * No object handles, environment or installer privilege cross this boundary. */
+static unsigned helper_call19(uint64_t op,uint64_t a,uint64_t b){
+ (void)a;
+ switch(op){
+ case W8_SYS_OPEN:return !b;
+ case W8_SYS_PROCESSES148:return b==1;
+ case W8_SYS_READ:case W8_SYS_CLOSE:case W8_SYS_SEEK:case W8_SYS_STAT:
+ case W8_SYS_MAP:case W8_SYS_UNMAP:case W8_SYS_PROTECT:case W8_SYS_RESERVE:
+ case W8_SYS_ACCESS:case W8_SYS_VMINFO:case W8_SYS_VM_QUERY1411:case W8_SYS_VM_REJECTED:
+ case W8_SYS_STACK_GUARANTEE1411:case W8_SYS_EXCEPTION_REGISTER:case W8_SYS_EXCEPTION_RETURN:
+ case W8_SYS_PROCESS_ID:case W8_SYS_THREAD_ID:case W8_SYS_PROCESS_EPOCH:
+ case W8_SYS_TIME:case W8_SYS_INFO:case W8_SYS_YIELD:case W8_SYS_PARK:case W8_SYS_WAKE:
+ case W8_SYS_SLEEP:case W8_SYS_OUTPUT:case W8_SYS_EXIT:case W8_SYS_QUIESCE:
+ case W8_SYS_THREAD_BEGIN_EXIT:case W8_SYS_THREAD_EXIT:case W8_SYS_TEXT143:
+ case W8_SYS_PAGE145:case W8_SYS_PATH143:return 1;
+ default:return 0;
+ }
+}
+static unsigned helper_owner19(void){
+ return !active_space142&&input8.command==W8_INSTALL&&installer_authority147()&&
+        win_product_root147(input8.product_root)&&!win_tx_zero147(input8.source_sha147,32)&&
+        !spaces142[0]->exe_context148;
+}
+static unsigned helper_admit19(const w8_process_request *r){
+ if(!helper_owner19()||!equal8(r->directory,input8.product_root)||!r->command[0]||
+    r->flags||r->inherit147||r->startup_flags147||r->environment||r->environment_bytes||
+    r->std_handles147[0]||r->std_handles147[1]||r->std_handles147[2])return 0;
+ char path[256];
+ copy8(path,input8.product_root,256);
+ if(path_append143(path,"/.EngacerMSI/stage/action.exe",256)||!equal8(path,r->source))return 0;
+ copy8(path,input8.product_root,256);
+ win_tx_header147 journal;
+ if(path_append143(path,"/.EngacerMSI/transaction.bin",256)||
+    exact8(path,0,&journal,sizeof(journal))||
+    !win_tx_bound147(&journal,input8.product_root,input8.user_root,input8.source_sha147)||
+    !win_tx_generation147(&journal,spaces142[0]->app_generation1410)||
+    transaction_keep147()!=2)return 0;
+ return 1;
+}
+static int64_t helper_output19(uint64_t handle,uint64_t address){
+ if(!helper_owner19())return -5;
+ int slot=process_handle_slot142(handle);
+ if(slot<0)return -6;
+ process_handle142 *h=&spaces142[0]->handles[slot];
+ process_object142 *o=process_objects142+h->object;
+ if(h->kind!=1||!(h->access&0x1400u)||!o->msi_child19||o->live||
+    o->parent_pid!=input8.process_id||o->output_error19)return -5;
+ engine_sha256_context hash=o->stdout19;
+ uint8_t digest[32];
+ if(!engine_sha256_final(&hash,digest)||user8(address,digest,32,1))return -998;
+ serial_text("MSI_CHILD_FINISHED code=");serial_hex(o->code);serial_text("\n");
+ return 0;
+}
+#endif
+static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service,unsigned helper){
  w8_process_request request;w8_process_result result={0};if(user8(request_address,&request,sizeof(request),0)||user8(result_address,&result,sizeof(result),1))return -87;
  if(!terminated142(request.source,sizeof(request.source))||!terminated142(request.command,sizeof(request.command))||!terminated142(request.directory,sizeof(request.directory))||(request.flags&~W8_CREATE_FLAGS147))return -87;
 #ifdef ENGINE_M14
+ if(helper){
+  if(service||!helper_admit19(&request))return -5;
+ }else if(bundle_installer_path1412(request.source))return -5;
  if(equal8(request.source,W8_MSIEXEC1412))
   return -(int64_t)(service?5:bootstrap_msi_scope1412(&request));
 #endif
  if(!path_content1410(request.source)||!path8(request.directory,0))return -5;const v6_entry*directory=find8(request.directory);if(!directory||directory->kind!=2)return -3;unsigned error=environment_validate143(&request);if(error)return -(int64_t)error;error=child_image142(request.source);
  unsigned compat_x86=0;
 #ifdef ENGINE_M14
- if(error==216){
+ if(error==216&&!helper){
   win_pe32_image1410 image;
   if(!prefix8(request.source,input8.product_root)||!pe32_parse_file1410(request.source,&image))return -193;
   compat_x86=1;error=0;
@@ -563,7 +622,7 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  if(spaces142[active_space142]->exe_context148&&!equal8(request.source,"/System/Windows/Tools/cmd.exe")&&!equal8(request.source,"/System/Windows/Tools/xcopy.exe")){error=exe_hash_file148(request.source,EXE148_SOURCE_BYTES,EXE148_SOURCE_SHA);if(error)return -(int64_t)error;}
 #endif
 #ifndef ENGINE_M14
- if(service)return -50;
+ if(service||helper)return -50;
 #endif
  unsigned caller=active_space142,target=1,free_handles=0;while(target<SPACES142&&spaces142[target])++target;for(unsigned i=0;i<32;++i)if(!spaces142[caller]->handles[i].live)++free_handles;if(target==SPACES142){usage_failure("process_slots_full");return -8;}
  if(free_handles<2){usage_failure("process_handles_full");return -8;}
@@ -573,6 +632,12 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  if(status){drop_process_object142((unsigned)object);return -8;}
  process_objects142[object].parent_pid=spaces142[caller]->input.process_id;
 #ifdef ENGINE_M14
+ if(helper){
+  spaces142[target]->install_authority147=0;
+  spaces142[target]->app_admission1410=W8_RUN;
+  process_objects142[object].msi_child19=1;
+  engine_sha256_init(&process_objects142[object].stdout19);
+ }
  if(service){
   /* A service always runs as an ordinary private app, even during MSI setup. */
   spaces142[target]->install_authority147=0;
@@ -595,7 +660,9 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  result.process=new_process_handle142((unsigned)object,1);result.thread=new_process_handle142((unsigned)object,2);
  if(!result.process||!result.thread){if(result.process)close_process_handle142(result.process);if(result.thread)close_process_handle142(result.thread);active_space142=target;info8.status=8;info8.state=3;end_space142(target,8);active_space142=caller;return -8;}
  result.process_id=process_objects142[object].pid;result.thread_id=process_objects142[object].primary_id;
- if(user8(result_address,&result,sizeof(result),1))return -87;return 0;
+ if(user8(result_address,&result,sizeof(result),1))return -87;
+ if(helper){serial_text("MSI_CHILD_STARTED pid=");serial_hex(result.process_id);serial_text("\n");}
+ return 0;
 }
 #ifdef ENGINE_M14
 static unsigned migrate_registry1410(const char*,const char*);

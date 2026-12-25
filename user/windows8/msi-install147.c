@@ -85,7 +85,7 @@ static unsigned install_shape147(msia_plan147*p){
  unsigned cost=0;for(unsigned i=0;i<p->action_count;++i)if(equal8(p->actions[i].name,"CostFinalize"))cost=p->actions[i].sequence;
  for(unsigned i=0;i<p->action_count;++i){msia_action147*a=p->actions+i;int condition=msia_condition147(p,a->condition);if(condition==MSIC_ERROR147)return 87;
   if(a->kind==MSIA_PROPERTY147){if(a->sequence<=cost)return 50;unsigned captured=p->service_property[0]&&equal8(a->source,p->service_property);for(unsigned k=0;k<p->action_count;++k)if(msia_dll_type147(p->actions[k].kind)&&equal8(a->source,p->actions[k].name))captured=1;if(!captured)return 50;unsigned status=msia_property_action147(p,i);if(status)return status;}
-  else if(a->kind&&!msia_dll_type147(a->kind)&&condition!=MSIC_FALSE147)return 50;
+  else if(a->kind&&a->kind!=MSIA_USER_EXE19&&!msia_dll_type147(a->kind)&&condition!=MSIC_FALSE147)return 50;
  }
  static const char*const required[]={"InstallInitialize","InstallFiles","InstallFinalize"};
  unsigned order=0;for(unsigned k=0;k<3;++k){unsigned found=0;for(unsigned i=0;i<p->action_count;++i)if(equal8(p->actions[i].name,required[k])){if(p->actions[i].sequence<=order||msia_condition147(p,p->actions[i].condition)==MSIC_FALSE147||msia_condition147(p,p->actions[i].condition)==MSIC_ERROR147)return 87;order=p->actions[i].sequence;found=1;}if(!found)return 50;}

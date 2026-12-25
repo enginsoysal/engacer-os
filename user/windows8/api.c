@@ -938,7 +938,7 @@ static int MS f_WriteFile(HANDLE h,const void*in,unsigned size,unsigned*written,
 #ifdef ENGINE_M14
  if(pipe_handle147(h))return pipe_write147(h,in,size,written);
 #endif
- if(console_slot1411(h)>0){const uint8_t*p=in;unsigned remain=size;while(remain){unsigned n=remain>4096?4096:remain;if((int64_t)sys8(W8_SYS_OUTPUT,(uint64_t)p,n,0,0,0)<0){last8(29);return 0;}p+=n;remain-=n;}*written=size;return 1;}
+ if(console_slot1411(h)>0){const uint8_t*p=in;unsigned remain=size;while(remain){unsigned n=remain>4096?4096:remain;if((int64_t)sys8(W8_SYS_OUTPUT,(uint64_t)p,n,(uint64_t)console_slot1411(h),0,0)<0){last8(29);return 0;}p+=n;remain-=n;}*written=size;return 1;}
 #ifdef ENGINE_M14
  if(size>65536){int64_t result=file_api143(h,W8_FILE_WRITE148,(uint64_t)(uintptr_t)in,size);if(result!=-50){if(result<0)return 0;*written=(unsigned)result;return 1;}}
 #endif
