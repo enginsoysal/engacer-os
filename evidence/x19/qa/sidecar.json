@@ -1,0 +1,55 @@
+{
+  "commit": "9bdd8cd4e113fa15548f68520fb4578ea3b53c86",
+  "sources": {
+    "kernel/windows8/process.c": "0de2d81976d38c6090b14ce59e70d2c41480cb6495789d7149e14eb1b9d00da3",
+    "include/engine/storage/volume6.h": "83945957ba422fa77158ab59230fdb9c1ad54bb9f6990eb9ed5d8346dd670841"
+  },
+  "cases": [
+    "absent",
+    "exact entry",
+    "different entry",
+    "longer request",
+    "ordinary child",
+    "uppercase suffix",
+    "only exe present"
+  ],
+  "fallthrough": 999,
+  "expected": [
+    -2,
+    -5,
+    -2,
+    999,
+    999,
+    999,
+    -2
+  ],
+  "observed": {
+    "repo": [
+      -2,
+      -5,
+      -2,
+      999,
+      999,
+      999,
+      -2
+    ],
+    "always_missing": [
+      -2,
+      -2,
+      -2,
+      999,
+      999,
+      999,
+      -2
+    ],
+    "always_denied": [
+      -5,
+      -5,
+      -5,
+      999,
+      999,
+      999,
+      -5
+    ]
+  }
+}
