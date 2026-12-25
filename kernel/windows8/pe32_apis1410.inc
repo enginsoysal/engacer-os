@@ -14,7 +14,7 @@ enum {
  X86_EXIT1410,X86_GET_ERROR1410,X86_SET_ERROR1410,X86_PID1410,
  X86_STD_HANDLE1410,X86_WRITE1410,X86_CREATE_FILE1410,X86_READ1410,
  X86_CLOSE_HANDLE1410,X86_COMMAND1410,
- X86_REG_OPEN1410,X86_REG_CREATE1410,X86_REG_QUERY1410,X86_REG_SET1410,X86_REG_CLOSE1410,X86_FILTER1410,
+ X86_REG_OPEN1410,X86_REG_CREATE1410,X86_REG_QUERY1410,X86_REG_SET1410,X86_REG_CLOSE1410,X86_FILTER1410,X86_ALLOC22,X86_FREE22,
 };
 typedef struct {const char *name;uint8_t arguments,registry;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -23,6 +23,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"CloseHandle",1,0},{"GetCommandLineW",0,0},
  {"RegOpenKeyExW",5,1},{"RegCreateKeyExW",9,1},{"RegQueryValueExW",6,1},
  {"RegSetValueExW",6,1},{"RegCloseKey",1,1},{"SetUnhandledExceptionFilter",1,0},
+ {"VirtualAlloc",4,0},{"VirtualFree",3,0},
 };
 static unsigned pe32_string1410(const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

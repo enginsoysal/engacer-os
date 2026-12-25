@@ -100,6 +100,7 @@ typedef struct {
  char setup_id1412[33];
  unsigned setup_published1412;
  unsigned compat_x86,compat_error,compat_filter,compat_exception;
+ uint16_t *compat_regions22;
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
  char named_owner1410[256];
