@@ -1,0 +1,6 @@
+a [(2, 'Software\\Field\\Branch', 'Target', '#x14052c6196563e60c3de6d2aba842c38', 'Wide'), (2, 'Software\\Field\\Branch', 'Target', '#x51659a52b5decace3c911348e691822b', 'Narrow')]
+a reader64.exe 323407c470f41f75199ee4de8ac3f6504dabb097811251c548c115b391068c11
+a reader32.exe c0eadf27fb745c2ba56ea642ece4ef1117be80d931d58592b61ec4b01f4d097b
+b [(2, 'Software\\Field\\Branch', 'Control', '#xb416fec0cb013c532b4f08bf74a70d8f', 'Wide'), (2, 'Software\\Field\\Branch', 'Control', '#x53389b4d7b7bc3dea9d974fff1537bb5', 'Narrow')]
+b reader64.exe 6a840a36f71d7b03ce8b3a104334949c5a74795711a6d70ca7b88974b1d50312
+b reader32.exe 0789338790c78a00e693eab0d4cf2424530876308c43dd6fed2671e14276b583

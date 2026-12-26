@@ -1,0 +1,32 @@
+{
+  "a": {
+    "values": {
+      "32": "51659a52b5decace3c911348e691822b",
+      "64": "14052c6196563e60c3de6d2aba842c38"
+    },
+    "key": "Software\\Field\\Branch",
+    "valueName": "Target",
+    "product": "{E11A2D27-E8FC-487D-8C1A-4010F0C5559E}",
+    "arch": "x64;1033",
+    "files": {
+      "reader64.exe": "323407c470f41f75199ee4de8ac3f6504dabb097811251c548c115b391068c11",
+      "reader32.exe": "c0eadf27fb745c2ba56ea642ece4ef1117be80d931d58592b61ec4b01f4d097b"
+    },
+    "sha256": "cd33ccbbf0fb0e7af16551c12ed234f590a3c535866a94f6fd38426371b3fae4"
+  },
+  "b": {
+    "values": {
+      "32": "53389b4d7b7bc3dea9d974fff1537bb5",
+      "64": "b416fec0cb013c532b4f08bf74a70d8f"
+    },
+    "key": "Software\\Field\\Branch",
+    "valueName": "Control",
+    "product": "{C9F17588-707E-4CC2-A63B-AABCF22D16F5}",
+    "arch": "x64;1033",
+    "files": {
+      "reader64.exe": "6a840a36f71d7b03ce8b3a104334949c5a74795711a6d70ca7b88974b1d50312",
+      "reader32.exe": "0789338790c78a00e693eab0d4cf2424530876308c43dd6fed2671e14276b583"
+    },
+    "sha256": "ef1a4dc24e0d4829f238bc689462f9eb4b0579c4656d3d93ad3ecb5d856bb785"
+  }
+}

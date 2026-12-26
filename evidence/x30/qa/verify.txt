@@ -1,0 +1,177 @@
+{
+  "a64": {
+    "bits": 64,
+    "pid": 8,
+    "views": [
+      "64",
+      "32",
+      "64",
+      "32",
+      "64",
+      "64",
+      "32"
+    ],
+    "reported": [
+      "14052c6196563e60c3de6d2aba842c38",
+      "51659a52b5decace3c911348e691822b",
+      "14052c6196563e60c3de6d2aba842c38",
+      "51659a52b5decace3c911348e691822b",
+      "14052c6196563e60c3de6d2aba842c38",
+      "14052c6196563e60c3de6d2aba842c38",
+      "51659a52b5decace3c911348e691822b"
+    ],
+    "console": "Target 14 51 14 51 14 14 51 Control 00 00 00 00 00 00 00",
+    "foreign": 2,
+    "invalid": 87,
+    "permissions": [
+      5,
+      5,
+      5,
+      5
+    ]
+  },
+  "a32": {
+    "bits": 32,
+    "pid": 9,
+    "views": [
+      "32",
+      "32",
+      "64",
+      "32",
+      "64",
+      "64",
+      "32"
+    ],
+    "reported": [
+      "51659a52b5decace3c911348e691822b",
+      "51659a52b5decace3c911348e691822b",
+      "14052c6196563e60c3de6d2aba842c38",
+      "51659a52b5decace3c911348e691822b",
+      "14052c6196563e60c3de6d2aba842c38",
+      "14052c6196563e60c3de6d2aba842c38",
+      "51659a52b5decace3c911348e691822b"
+    ],
+    "console": "Target 51 51 14 51 14 14 51 Control 00 00 00 00 00 00 00",
+    "foreign": 2,
+    "invalid": 87,
+    "permissions": [
+      5,
+      5,
+      5,
+      5
+    ]
+  },
+  "b32": {
+    "bits": 32,
+    "pid": 8,
+    "views": [
+      "32",
+      "32",
+      "64",
+      "32",
+      "64",
+      "64",
+      "32"
+    ],
+    "reported": [
+      "53389b4d7b7bc3dea9d974fff1537bb5",
+      "53389b4d7b7bc3dea9d974fff1537bb5",
+      "b416fec0cb013c532b4f08bf74a70d8f",
+      "53389b4d7b7bc3dea9d974fff1537bb5",
+      "b416fec0cb013c532b4f08bf74a70d8f",
+      "b416fec0cb013c532b4f08bf74a70d8f",
+      "53389b4d7b7bc3dea9d974fff1537bb5"
+    ],
+    "console": "Target 00 00 00 00 00 00 00 Control 53 53 b4 53 b4 b4 53",
+    "foreign": 2,
+    "invalid": 87,
+    "permissions": [
+      5,
+      5,
+      5,
+      5
+    ]
+  },
+  "b64": {
+    "bits": 64,
+    "pid": 9,
+    "views": [
+      "64",
+      "32",
+      "64",
+      "32",
+      "64",
+      "64",
+      "32"
+    ],
+    "reported": [
+      "b416fec0cb013c532b4f08bf74a70d8f",
+      "53389b4d7b7bc3dea9d974fff1537bb5",
+      "b416fec0cb013c532b4f08bf74a70d8f",
+      "53389b4d7b7bc3dea9d974fff1537bb5",
+      "b416fec0cb013c532b4f08bf74a70d8f",
+      "b416fec0cb013c532b4f08bf74a70d8f",
+      "53389b4d7b7bc3dea9d974fff1537bb5"
+    ],
+    "console": "Target 00 00 00 00 00 00 00 Control b4 53 b4 53 b4 b4 53",
+    "foreign": 2,
+    "invalid": 87,
+    "permissions": [
+      5,
+      5,
+      5,
+      5
+    ]
+  },
+  "storage": {
+    "a32": {
+      "path": "/Applications/Windows/{E11A2D27-E8FC-487D-8C1A-4010F0C5559E}/.Engacer/Registry/de30495bd70032fcc29d4a68d3c2fe83/kd316042f31557722a7441b53f81c4781.34a04005bcaf206eec990bd9637d9",
+      "name": "Target",
+      "value": "51659a52b5decace3c911348e691822b",
+      "sha256": "85ffeb49a75b2dbff1ef4e1bedaf467a93d00d63a4fdef693557748e56896f45"
+    },
+    "a64": {
+      "path": "/Applications/Windows/{E11A2D27-E8FC-487D-8C1A-4010F0C5559E}/.Engacer/Registry/71a789cc765814bb5f5d216552fb3bfd/kd316042f31557722a7441b53f81c4781.34a04005bcaf206eec990bd9637d9",
+      "name": "Target",
+      "value": "14052c6196563e60c3de6d2aba842c38",
+      "sha256": "dac9ce28a8e312571368e3074920456f2a244a7a86a76f67403ff714cf6f83df"
+    },
+    "b32": {
+      "path": "/Applications/Windows/{C9F17588-707E-4CC2-A63B-AABCF22D16F5}/.Engacer/Registry/de30495bd70032fcc29d4a68d3c2fe83/kd316042f31557722a7441b53f81c4781.0fcd568a5cb9bdb4677b69354b11e",
+      "name": "Control",
+      "value": "53389b4d7b7bc3dea9d974fff1537bb5",
+      "sha256": "ac337d308217e2ccd3497a42939e5081e00a5ad3a10c854e1a12e7720e046abe"
+    },
+    "b64": {
+      "path": "/Applications/Windows/{C9F17588-707E-4CC2-A63B-AABCF22D16F5}/.Engacer/Registry/71a789cc765814bb5f5d216552fb3bfd/kd316042f31557722a7441b53f81c4781.0fcd568a5cb9bdb4677b69354b11e",
+      "name": "Control",
+      "value": "b416fec0cb013c532b4f08bf74a70d8f",
+      "sha256": "e1185c3b47257f0cb03a4977819259b11586c3d476f429c3909086f2b260a22e"
+    }
+  }
+}
+Rejected 24 changes
+recorda64 invalid invalid combination
+recorda64 write write/create
+recorda64 default chosen view
+recorda64 foreign foreign value
+recorda64 opposite chosen view
+recorda32 invalid invalid combination
+recorda32 write write/create
+recorda32 default chosen view
+recorda32 foreign foreign value
+recorda32 opposite chosen view
+recordb32 invalid invalid combination
+recordb32 write write/create
+recordb32 default chosen view
+recordb32 foreign foreign value
+recordb32 opposite chosen view
+recordb64 invalid invalid combination
+recordb64 write write/create
+recordb64 default chosen view
+recordb64 foreign foreign value
+recordb64 opposite chosen view
+1117 health
+persisted value persisted value
+cold-boot persistence missing/changed /Users/Owner/Documents/recordb64.bin
+ISO media
