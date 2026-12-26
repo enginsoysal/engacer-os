@@ -588,8 +588,8 @@ static int64_t helper_output19(uint64_t handle,uint64_t address){
  return 0;
 }
 #endif
-static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service,unsigned helper){
- w8_process_request request;w8_process_result result={0};if(user8(request_address,&request,sizeof(request),0)||user8(result_address,&result,sizeof(result),1))return -87;
+/* Both ABIs submit a kernel-owned snapshot to the same admission path. */
+static int64_t launch_process27(w8_process_request request,w8_process_result *out,uint64_t service,unsigned helper){
  if(!terminated142(request.source,sizeof(request.source))||!terminated142(request.command,sizeof(request.command))||!terminated142(request.directory,sizeof(request.directory))||(request.flags&~W8_CREATE_FLAGS147))return -87;
 #ifdef ENGINE_M14
  if(helper){
@@ -659,12 +659,22 @@ static int64_t create_process142(uint64_t request_address,uint64_t result_addres
  active_space142=target;error=!compat_x86&&user8(W8_MAILBOX,&input8,sizeof(input8),1)?998:0;active_space142=caller;if(error){active_space142=target;info8.status=error;info8.state=3;end_space142(target,error);active_space142=caller;return -(int64_t)error;}
 #endif
  error=environment_copy143(&request,caller,target);if(error){active_space142=target;info8.status=error;info8.state=3;end_space142(target,error);active_space142=caller;return -(int64_t)error;}
+ w8_process_result result={0};
  result.process=new_process_handle142((unsigned)object,1);result.thread=new_process_handle142((unsigned)object,2);
  if(!result.process||!result.thread){if(result.process)close_process_handle142(result.process);if(result.thread)close_process_handle142(result.thread);active_space142=target;info8.status=8;info8.state=3;end_space142(target,8);active_space142=caller;return -8;}
  result.process_id=process_objects142[object].pid;result.thread_id=process_objects142[object].primary_id;
- if(user8(result_address,&result,sizeof(result),1))return -87;
+ *out=result;
+ serial_text("W8_PROCESS_CREATE parent=");serial_hex(input8.process_id);
+ serial_text(" child=");serial_hex(result.process_id);
+ serial_text(compat_x86?" machine=i386\n":" machine=amd64\n");
  if(helper){serial_text("MSI_CHILD_STARTED pid=");serial_hex(result.process_id);serial_text("\n");}
  return 0;
+}
+static int64_t create_process142(uint64_t request_address,uint64_t result_address,uint64_t service,unsigned helper){
+ w8_process_request request;w8_process_result result={0};if(user8(request_address,&request,sizeof(request),0)||user8(result_address,&result,sizeof(result),1))return -87;
+ int64_t status=launch_process27(request,&result,service,helper);
+ if(status)return status;
+ return user8(result_address,&result,sizeof(result),1)?-87:0;
 }
 #ifdef ENGINE_M14
 static unsigned migrate_registry1410(const char*,const char*);

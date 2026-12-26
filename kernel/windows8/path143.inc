@@ -10,12 +10,29 @@ static unsigned path_user_string143(uint64_t source,char*out,unsigned cap){
   if(!encode_utf8_143(cp,out,cap-1,&at))return 206;
  }return 206;
 }
+/* Reconstruct the Windows view of a native startup directory. The kernel
+ * checks its native location when admitting a child. */
+static unsigned startup_path27(const path_context143 *ctx,char *cwd,unsigned cap){
+ const char *path=input8.startup_directory;
+ unsigned error;
+ if(!*path||prefix8(path,ctx->user)){
+  error=path_user_alias143(ctx,cwd,cap);
+  path=*path?path+length8(ctx->user):"\\Documents";
+ }else if(*ctx->product&&prefix8(path,ctx->product)){
+  error=path_copy143(cwd,ctx->windows,cap);
+  path+=length8(ctx->product);
+ }else return 5;
+ if(error)return error;
+ error=path_append143(cwd,path,cap);
+ if(!error)for(unsigned i=0;cwd[i];++i)if(cwd[i]=='/')cwd[i]='\\';
+ return error;
+}
 static int64_t path_text26(const char *text,uint64_t directory,w8_path_result143 *result,uint64_t flags){
  char cwd[1024];
  unsigned error;
  path_context143 context={input8.user_root,input8.product_root,input8.windows_root,m6_volume()->entries,V6_ENTRIES};
  if(directory)error=path_user_string143(directory,cwd,sizeof(cwd));
- else{error=path_user_alias143(&context,cwd,sizeof(cwd));if(!error)error=path_append143(cwd,"\\Documents",sizeof(cwd));}
+ else error=startup_path27(&context,cwd,sizeof(cwd));
  if(error)return -(int64_t)error;
 #ifdef ENGINE_M14
  unsigned compat=spaces142[active_space142]->compat_x86;

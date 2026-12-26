@@ -1,0 +1,92 @@
+/* i386 PROCESS_INFORMATION uses four DWORDs. Keep all generation bits
+ * but move the tag outside the i386 event and local thread namespaces. */
+#define PROCESS_TAG27 UINT32_C(0x20000000)
+static uint32_t pe32_process_handle27(trap_frame *frame,unsigned api,const uint32_t *args){
+ uint32_t token=args[0];
+ uint64_t handle=W8_PROCESS_TAG|(token&(PROCESS_TAG27-1));
+ if(api==X86_EXIT_CODE27&&token==UINT32_MAX)handle=UINT64_MAX;
+ else if((token>>29)!=1||process_handle_slot142(handle)<0)
+  return pe32_error1410(6,api==X86_WAIT24?UINT32_MAX:0);
+ if(api==X86_CLOSE_HANDLE1410)
+  return close_process_handle142(handle)?pe32_error1410(6,0):1;
+ if(api==X86_WAIT24){
+  thread142 *t=threads142+current142;
+  t->wait_count=1;t->wait_all=0;t->alertable=0;t->wait_handles[0]=handle;
+  int64_t status=finish_wait142(frame,t,args[1]);
+  return status<0?pe32_error1410((unsigned)-status,UINT32_MAX):(uint32_t)status;
+ }
+ if(!args[1]||!user_access142(args[1],4,2))return pe32_error1410(998,0);
+ int64_t status=process_status142(handle,args[1],api==X86_EXIT_CODE27?1:2);
+ if(status<0)return pe32_error1410(status==-5?5:6,0);
+ if(status==259){
+  uint32_t active=259;
+  if(user8(args[1],&active,4,1))return pe32_error1410(998,0);
+ }
+ return 1;
+}
+
+static uint32_t pe32_directory27(const uint32_t *args){
+ path_context143 ctx={input8.user_root,input8.product_root,input8.windows_root,m6_volume()->entries,V6_ENTRIES};
+ char path[1024];uint16_t out[1024];
+ unsigned error=startup_path27(&ctx,path,sizeof(path));
+ if(error)return pe32_error1410(error,0);
+ unsigned at=0,n=0,bytes=length8(path);
+ while(at<bytes){
+  uint32_t cp;
+  if(!decode_utf8_143(path,bytes,&at,&cp)||!encode_utf16_143(cp,out,1023,&n))
+   return pe32_error1410(1113,0);
+ }
+ if(args[0]<=n)return n+1;
+ out[n]=0;
+ return user8(args[1],out,2*(n+1),1)?pe32_error1410(998,0):n;
+}
+
+/* Extract only the image name. Pass the original argument string intact. */
+static unsigned image_name27(const char *line,char *name,unsigned capacity){
+ while(*line==' '||*line=='\t')++line;
+ unsigned quoted=*line=='"',n=0;
+ line+=quoted;
+ while(*line&&(quoted?*line!='"':(*line!=' '&&*line!='\t'))){
+  if(n+1>=capacity)return 206;
+  name[n++]=*line++;
+ }
+ if(!n||(quoted&&!*line))return 87;
+ name[n]=0;return 0;
+}
+
+static uint32_t pe32_spawn27(const uint32_t *a){
+ uint32_t result[4]={0},startup[17];
+ if(!a[9]||!a[8]||(!a[0]&&!a[1]))return pe32_error1410(87,0);
+ if(user8(a[9],result,sizeof(result),1)||user8(a[8],startup,sizeof(startup),0))
+  return pe32_error1410(998,0);
+ if(startup[0]!=sizeof(startup))return pe32_error1410(87,0);
+ if(a[2]||a[3]||a[4]||a[5]||a[6]||startup[11])return pe32_error1410(50,0);
+ w8_process_request request={0};
+ unsigned error=path_user_string143(a[1]?a[1]:a[0],request.command,sizeof(request.command));
+ if(error)return pe32_error1410(error,0);
+ char image[1024];
+ error=a[0]?path_user_string143(a[0],image,sizeof(image)):
+            image_name27(request.command,image,sizeof(image));
+ if(error||!*image)return pe32_error1410(error?error:2,0);
+ w8_path_result143 path;
+ int64_t status=path_text26(image,0,&path,0);
+ if(status)return pe32_error1410((unsigned)-status,0);
+ copy8(request.source,path.native,sizeof(request.source));
+ if(a[7])status=path_user_resolve1410(a[7],0,&path,0);
+ else status=path_text26(".",0,&path,0);
+ if(status)return pe32_error1410((unsigned)-status,0);
+ copy8(request.directory,path.native,sizeof(request.directory));
+ request.environment=input8.environment;
+ request.environment_bytes=input8.environment_bytes;
+ w8_process_result child={0};
+ status=launch_process27(request,&child,0,0);
+ if(status)return pe32_error1410((unsigned)-status,0);
+ result[0]=PROCESS_TAG27|((uint32_t)child.process&(PROCESS_TAG27-1));
+ result[1]=PROCESS_TAG27|((uint32_t)child.thread&(PROCESS_TAG27-1));
+ result[2]=child.process_id;result[3]=child.thread_id;
+ if(user8(a[9],result,sizeof(result),1)){
+  close_process_handle142(child.process);close_process_handle142(child.thread);
+  return pe32_error1410(998,0);
+ }
+ return 1;
+}
