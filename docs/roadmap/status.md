@@ -1,10 +1,10 @@
 # Current status
 
-**[Engacer OS X27 · Mixed x86 and x64 process launches](https://github.com/enginsoysal/engacer-os/releases/tag/x27-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x27-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x27-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x27-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X28 · Inherited pipes between x86 and x64 processes](https://github.com/enginsoysal/engacer-os/releases/tag/x28-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x28-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x28-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x28-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X27 starts x86 children from x64 parents and x64 children from x86 parents in the same installed application. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X28 transfers data through inherited pipes between 32-bit and 64-bit Windows processes. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](x27.md) · [B01–B06 and X01–X45 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/bfb1dabbf2b41c384a317c7283ef404e0ca42d32) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x27-installer-preview/evidence/x27)
+[Report and limits](x28.md) · [B01–B06 and X01–X45 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/200c27753c0122f3eaff8ea1bde5f0f3af75ed4e) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x28-installer-preview/evidence/x28)
 
 **Earlier x64 release [2612.14.4](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.4).** QEMU verified a cancelled and a completed 500 MiB HTTPS transfer through Downloads. See the [acceptance report](../../evidence/2612/14-4/release-acceptance.json). Original 7-Zip GUI extraction has its own [2612.14 scope](../milestones/2612-14.md). The physical Dell retest is pending.
 
