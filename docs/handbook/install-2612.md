@@ -1,10 +1,10 @@
-# Install Engacer OS X29 in QEMU
+# Install Engacer OS X30 in QEMU
 
-**[Engacer OS X29 · Private DLLs and shared documents across architectures](https://github.com/enginsoysal/engacer-os/releases/tag/x29-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x29-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x29-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x29-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X30 · Private x86 and x64 registry views](https://github.com/enginsoysal/engacer-os/releases/tag/x30-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x30-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x30-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x30-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X29 loads the app’s own x86 and x64 DLLs from separate system folders while sharing user documents. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X30 keeps separate 32-bit and 64-bit machine registry values for each Windows application. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x29.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/fc50a3736b67807e637d780be4ab0626340ba344) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x29-installer-preview/evidence/x29)
+[Report and limits](../roadmap/x30.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/0cd231e789f3ba4bed87a26f765da68a7b649857) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x30-installer-preview/evidence/x30)
 
 1. Download the ISO and SHA256SUMS.txt. Run Get-FileHash .\EngacerOS-M14LOCAL.iso -Algorithm SHA256 and compare the entire hash with the ISO entry.
 2. Use a disposable UEFI QEMU VM with 512 MiB RAM and an empty SATA disk of at least 2 GiB. Keep personal disks disconnected.
