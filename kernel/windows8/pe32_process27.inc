@@ -69,7 +69,24 @@ static uint32_t pe32_spawn27(const uint32_t *a){
             image_name27(request.command,image,sizeof(image));
  if(error||!*image)return pe32_error1410(error?error:2,0);
  w8_path_result143 path;
- int64_t status=path_text26(image,0,&path,0);
+ unsigned leaf=!a[0],dot=0;
+ for(unsigned i=0;image[i];++i){
+  if(image[i]=='/'||image[i]=='\\'||image[i]==':')leaf=0;
+  if(image[i]=='.')dot=1;
+ }
+ if(leaf&&!dot&&path_append143(image,".exe",sizeof(image)))return pe32_error1410(206,0);
+ int64_t status;
+ if(leaf&&prefix8(input8.source,input8.product_root)){
+  char sibling[1024];
+  if(path_copy143(sibling,input8.windows_root,sizeof(sibling))||
+     path_append143(sibling,input8.source+length8(input8.product_root),sizeof(sibling)))
+   return pe32_error1410(206,0);
+  unsigned end=length8(sibling);
+  while(end&&sibling[end-1]!='/')--end;
+  if(!end||path_copy143(sibling+end,image,sizeof(sibling)-end))return pe32_error1410(206,0);
+  status=path_text26(sibling,0,&path,0);
+  if(!status&&!find8(path.native))status=path_text26(image,0,&path,0);
+ }else status=path_text26(image,0,&path,0);
  if(status)return pe32_error1410((unsigned)-status,0);
  copy8(request.source,path.native,sizeof(request.source));
  if(a[7])status=path_user_resolve1410(a[7],0,&path,0);
