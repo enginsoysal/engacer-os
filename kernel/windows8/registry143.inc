@@ -340,13 +340,29 @@ static unsigned registry_profile_value1411(unsigned operation,const w8_registry_
 static int64_t registry_request1410(uint64_t operation,w8_registry_request143 request,w8_registry_result143 *native_result){
  w8_registry_result143 result={0};
 #ifdef ENGINE_M14
- registry_machine147=0;unsigned view=request.access&0x300u;if(view==0x300u)return -87;request.access&=~0x300u;
- if(registry_hklm147(request.root))registry_machine147=view?view==0x200u?2:1:
-    spaces142[active_space142]->compat_x86?2:1;
- else if(registry_hkcu143(request.root)){if(view)return -50;}
- else {int selected=registry_slot143(request.root);if(selected<0)return -6;const char*owner=registry_objects143[spaces142[active_space142]->registry_handles[selected].object]->record.user;
-  if(equal8(owner,"/Machine/64"))registry_machine147=1;else if(equal8(owner,"/Machine/32"))registry_machine147=2;
-  if(view&&registry_machine147&&registry_machine147!=(view==0x200u?2u:1u))return -50;
+ registry_machine147=0;
+ unsigned flags=request.access&0x300u;
+ if(flags==0x300u)return -87;
+ request.access&=~0x300u;
+ unsigned requested=flags==0x200u?2:flags==0x100u?1:0;
+ if(registry_hklm147(request.root)){
+  registry_machine147=requested?requested:(spaces142[active_space142]->compat_x86?2:1);
+ }else if(registry_hkcu143(request.root)){
+  if(requested)return -50;
+ }else{
+  int selected=registry_slot143(request.root);
+  if(selected<0)return -6;
+  registry_cap143 *parent=spaces142[active_space142]->registry_handles+selected;
+  const char *owner=registry_objects143[parent->object]->record.user;
+  if(equal8(owner,"/Machine/64"))registry_machine147=1;
+  else if(equal8(owner,"/Machine/32"))registry_machine147=2;
+  /* A relative open may select the other machine namespace. The parent
+   * stays bound to its original view and still limits granted access in
+   * registry_full_key143. Value operations always follow their handle. */
+  if(requested){
+   if(!registry_machine147||(operation!=1&&operation!=2&&operation!=10))return -50;
+   registry_machine147=requested;
+  }
  }
  /* Machine writes require the owner-confirmed install/remove worker context.
   * Ordinary applications can read both views but cannot obtain write grants. */
