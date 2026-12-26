@@ -378,7 +378,8 @@ static unsigned environment_copy143(const w8_process_request*request,unsigned ca
  if(!request->environment_bytes)return 0;unsigned bytes=request->environment_bytes;active_space142=target;
  uint64_t destination=W8_ENVIRONMENT143;
 #ifdef ENGINE_M14
- if(spaces142[target]->compat_x86)destination=PE32_TEB1410+4096u;
+ /* The process environment outlives the primary thread and both TEB pages. */
+ if(spaces142[target]->compat_x86)destination=UINT32_C(0x5fb00000);
 #endif
  if(map8(destination,(bytes+4095u)&~UINT64_C(4095),3)){active_space142=caller;return 8;}
  for(unsigned offset=0;offset<bytes;){unsigned count=bytes-offset;if(count>4096)count=4096;active_space142=caller;

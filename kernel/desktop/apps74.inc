@@ -18,7 +18,7 @@ static uint64_t task_minute74=UINT64_MAX;
 
 static unsigned line74(const char *s,unsigned at,unsigned width,char *out){
     unsigned start=at,n=0,space=0;out[0]=0;
-    while(s[at]&&s[at]!='\n'&&n<252){out[n++]=s[at++];out[n]=0;if(out[n-1]==' ')space=n;
+    while(s[at]&&s[at]!='\n'&&n<252){if(s[at]=='\r'&&s[at+1]=='\n'){++at;break;}out[n++]=s[at++];out[n]=0;if(out[n-1]==' ')space=n;
         if(ui73_measure(out,1)>width){if(space){at=start+space;n=space-1;}else if(n>1){--at;--n;}break;}}
     out[n]=0;if(s[at]=='\n')++at;while(s[at]==' ')++at;return at;
 }

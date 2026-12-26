@@ -513,9 +513,16 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
  unsigned dependency_selected=dependency_failed&&win_product_root147(root)&&
                               saved_dependency1412(app,&current13)&&
                               equal(root+sizeof(WIN_PRODUCT_BASE147)-1,info->dependency_app1412);
+ char exit_message26[72]="Program exited with code ";
+ if(info->state==3&&info->command==W8_RUN){
+  char code[32];decimal(code,info->status);
+  append(exit_message26,code,sizeof(exit_message26));
+  append(exit_message26,".",sizeof(exit_message26));
+ }
  const char*message=app->notice[0]?app->notice:
   info->message[0]&&(!dependency_failed||dependency_selected)?info->message:
-  info->state==1?"A Windows task is running...":info->state==2&&info->command==W8_RUN?"Finished successfully.":installed?(legacy?"Ready. Run the 7-Zip console or try creating and extracting a test archive.":"Installed. Choose an executable in this app’s folder to open it."):recovering?(app->msi147.profile&W8_PROFILE_EXE148?"An EXE operation was interrupted. Keep its files and protected record for inspection. Automatic EXE recovery is not supported yet.":"A previous operation needs recovery. Choose Recover app to finish it. The original download is not needed."):"Review checks the selected package. Installation requires your confirmation.";
+  info->state==3&&info->command==W8_RUN&&!dependency_failed?exit_message26:
+  info->state==1?"A Windows task is running...":info->state==2&&info->command==W8_RUN?"Finished successfully.":installed?(legacy?"Ready. Run the 7-Zip console or try creating and extracting a test archive.":"Installed. Choose an executable in the app folder to open it."):recovering?(app->msi147.profile&W8_PROFILE_EXE148?"An EXE operation was interrupted. Keep its files and protected record for inspection. Automatic EXE recovery is not supported yet.":"A previous operation needs recovery. Choose Recover app to finish it. The original download is not needed."):"Review checks the selected package. Installation requires your confirmation.";
  char dependency[240];
  if(!app->notice[0]&&dependency_selected){
   const w8_dependency_request1412 *request=&current13;
