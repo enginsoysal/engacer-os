@@ -1,0 +1,36 @@
+{
+  "tool": {
+    "product": "{E0CA3D0A-ABD7-4D41-9D3A-9D9AFBFE679B}",
+    "arch": "Intel;1033",
+    "files": {
+      "FASM.EXE": "7a67c0d0beebe8cc399166faf2269b94e58eb2b99574afee0dc82e845b5eb509",
+      "LICENSE.TXT": "ac5c8720abafc1dd3b17f8108decddacd6de7d127c1c647ecefb2c837145b13f"
+    },
+    "sha256": "300804748a341f6e93d0a712bc557dc649388161f7c94e0144e0e68fa4193e97"
+  },
+  "peer": {
+    "product": "{CCFCC7E0-E091-4368-92AD-511AB3707E22}",
+    "arch": "x64;1033",
+    "files": {
+      "peer.exe": "f28019e2b0e314b6f99926e6a77541b2303242ebb9b3bf60af20077c4bb73b5c"
+    },
+    "sha256": "d55830147a534eef7b8b1b8ab41aa88373fae3ba83a49538690e9b1d73e38031"
+  },
+  "source": "https://flatassembler.net/fasmw17335.zip",
+  "archive": "8ef871b369638f63d2df475a64e9f574da06b601db5a3fcb8c12654b7bcf5e81",
+  "seed": "0xb54744",
+  "inputs": {
+    "alpha": {
+      "n": 19071,
+      "source": "format binary\r\ndb 19071 mod 241\r\ndw 19071 * 2 + 3\r\ndd 19071 * 19071 - 4\r\n"
+    },
+    "beta": {
+      "n": 28576,
+      "source": "format binary\r\ndb 28576 mod 241\r\ndw 28576 * 2 + 3\r\ndd 28576 * 28576 - 4\r\n"
+    },
+    "broken": {
+      "n": 15920,
+      "source": "format binary\r\ndb (1 +\r\n"
+    }
+  }
+}
