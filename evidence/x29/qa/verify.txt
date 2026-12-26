@@ -1,0 +1,83 @@
+{
+  "a64": {
+    "bits": 64,
+    "pid": 12,
+    "input": 2374391965,
+    "absolute": 2302379558,
+    "bare": 2302379558,
+    "errors": [
+      126,
+      126,
+      2
+    ],
+    "requested": "C:\\Windows\\System32\\meter.dll",
+    "path": "/Applications/Windows/{2A14E335-522B-4317-80CB-69243A9043BD}/System/System32/meter.dll",
+    "sha256": "0537c74b23449f69d5572dca0063bdf20421012423744b64f6ff77a1576db7b3"
+  },
+  "a32": {
+    "bits": 32,
+    "pid": 13,
+    "input": 2302379558,
+    "absolute": 2872011675,
+    "bare": 2872011675,
+    "errors": [
+      126,
+      126,
+      2
+    ],
+    "requested": "C:\\Windows\\System32\\meter.dll",
+    "path": "/Applications/Windows/{2A14E335-522B-4317-80CB-69243A9043BD}/System/SysWOW64/meter.dll",
+    "sha256": "1a8c982339f237698b803c5667327a742a161111c98a7a37c7309f5e13df7cac"
+  },
+  "b32": {
+    "bits": 32,
+    "pid": 8,
+    "input": 2872011675,
+    "absolute": 3717828687,
+    "bare": 3717828687,
+    "errors": [
+      126,
+      126,
+      2
+    ],
+    "requested": "C:\\Windows\\System32\\remote.dll",
+    "path": "/Applications/Windows/{5ACB3632-CF66-4DCF-8C3C-DD5E1081BA01}/System/SysWOW64/remote.dll",
+    "sha256": "9d1363f1b52ebbfe7dd5ebd9816c83b0bd2be26f2602a4376cbb69ed4d433095"
+  },
+  "b64": {
+    "bits": 64,
+    "pid": 9,
+    "input": 3717828687,
+    "absolute": 2783008945,
+    "bare": 2783008945,
+    "errors": [
+      126,
+      126,
+      2
+    ],
+    "requested": "C:\\Windows\\System32\\remote.dll",
+    "path": "/Applications/Windows/{5ACB3632-CF66-4DCF-8C3C-DD5E1081BA01}/System/System32/remote.dll",
+    "sha256": "597bff21b41ad2dad26e171fd709b844128961e5118c5283810f9f0b4dc9c663"
+  }
+}
+Rejected 20 changes
+recorda64 absolute absolute result
+recorda64 leaf bare result
+recorda64 foreign remote library
+recorda64 file remote read
+recorda32 absolute absolute result
+recorda32 leaf bare result
+recorda32 foreign remote library
+recorda32 file remote read
+recordb32 absolute absolute result
+recordb32 leaf bare result
+recordb32 foreign remote library
+recordb32 file remote read
+recordb64 absolute absolute result
+recordb64 leaf bare result
+recordb64 foreign remote library
+recordb64 file remote read
+1117 health
+serial process mapping
+cold-boot persistence missing/changed /Users/Owner/Documents/shared.dat
+ISO media
