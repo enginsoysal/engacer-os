@@ -42,6 +42,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X26 | [Standalone x86 console applications](x26.md). Runs an installed, unmodified 32-bit Windows console application on two data files before and after a cold boot. |
 | X27 | [Mixed x86 and x64 process launches](x27.md). Starts x86 children from x64 parents and x64 children from x86 parents in the same installed application. |
 | X28 | [Inherited pipes between x86 and x64 processes](x28.md). Transfers data through inherited pipes between 32-bit and 64-bit Windows processes. |
-| X29–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
+| X29 | [Private DLLs and shared documents across architectures](x29.md). Loads the app’s own x86 and x64 DLLs from separate system folders while sharing user documents. |
+| X30–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
 
 Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Win16 and DOS remain separate projects. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.
