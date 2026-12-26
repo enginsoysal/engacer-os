@@ -1,10 +1,10 @@
 # Windows installers
 
-**[Engacer OS X25 · private x86 DLL dependencies](https://github.com/enginsoysal/engacer-os/releases/tag/x25-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x25-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x25-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x25-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X26 · Standalone x86 console applications](https://github.com/enginsoysal/engacer-os/releases/tag/x26-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x26-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x26-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x26-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X25 loads private x86 libraries beside the executable and releases dependencies after their final use. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X26 runs an installed, unmodified 32-bit Windows console application on two data files before and after a cold boot. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x25.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/2824d3160ea8bac8b453594d8ad64ad769cbb279) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x25-installer-preview/evidence/x25)
+[Report and limits](../roadmap/x26.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/02063d77567bf67a1d33ad22e2634dbd11db9d7f) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x26-installer-preview/evidence/x26)
 
 ## Historical M14.8 walkthrough
 
