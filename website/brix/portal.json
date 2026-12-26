@@ -38,11 +38,15 @@
         ],
         [
           "docs/handbook/install-2612.md",
-          "Install X26 in QEMU"
+          "Install X27 in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
+        ],
+        [
+          "docs/roadmap/x27.md",
+          "Review X27 Mixed x86 and x64 process launches and limitations"
         ],
         [
           "docs/roadmap/x26.md",

@@ -40,6 +40,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X24 | [x86 threads and local storage](x24.md). Runs x86 worker threads with separate local values, event signalling and timed waits. |
 | X25 | [private x86 DLL dependencies](x25.md). Loads private x86 libraries beside the executable and releases dependencies after their final use. |
 | X26 | [Standalone x86 console applications](x26.md). Runs an installed, unmodified 32-bit Windows console application on two data files before and after a cold boot. |
-| X27–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
+| X27 | [Mixed x86 and x64 process launches](x27.md). Starts x86 children from x64 parents and x64 children from x86 parents in the same installed application. |
+| X28–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
 
 Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Win16 and DOS remain separate projects. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.
