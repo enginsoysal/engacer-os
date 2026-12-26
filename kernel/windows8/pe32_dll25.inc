@@ -1,10 +1,10 @@
-/* Private sibling DLLs. A page of kernel metadata per address space holds
+/* Private sibling and architecture-specific system DLLs. A page of kernel metadata per address space holds
  * the dependency graph and the original caller across user-mode DllMain.
  * Direct references and dependency edges have distinct lifetimes. */
 #define DLL_COUNT25 3u
 typedef struct {
  win_pe32_image1410 image;
- char name[64];
+ char path[256];
  uint32_t base,refs,deps,binding,attached;
 } module25;
 typedef struct {
@@ -49,6 +49,33 @@ static void unmap25(module25 *m){
  account_memory1411(-(int)pages,-(int)pages);
  memset(m,0,sizeof(*m));
 }
+static unsigned module_path29(const char *name,unsigned qualified,char path[256]){
+ if(!input8.product_root[0]||!prefix8(input8.source,input8.product_root))return 5;
+ if(!qualified){
+  /* A bare import prefers its own executable directory. Only an absent
+   * sibling permits a second lookup in the private system view. */
+  unsigned len=length8(input8.source);
+  while(len&&input8.source[len-1]!='/')--len;
+  if(!len||len+length8(name)>=256)return 126;
+  char directory[256],tail[256]="\\";
+  memcpy(directory,input8.source,len-1);directory[len-1]=0;
+  if(path_append143(tail,name,sizeof(tail)))return 126;
+  v6_volume *v=m6_volume();
+  if(!v)return 1117;
+  path_context143 ctx={input8.user_root,input8.product_root,input8.windows_root,v->entries,V6_ENTRIES};
+  unsigned err=path_resolve143(&ctx,directory,tail,0,path);
+  if(err)return err;
+  if(!prefix8(path,input8.product_root)||!path8(path,0))return 5;
+  if(find8(path))return 0;
+ }
+ char system[288]="C:\\Windows\\System32\\";
+ if(!qualified&&path_append143(system,name,sizeof(system)))return 126;
+ w8_path_result143 resolved;
+ int64_t status=path_text26(qualified?name:system,0,&resolved,0);
+ if(status)return status==-2||status==-3?126:(unsigned)-status;
+ if(!prefix8(resolved.native,input8.product_root))return 5;
+ return path_copy143(path,resolved.native,256);
+}
 static unsigned load25(loader25 *l,const char *name,unsigned *slot);
 static unsigned resolve_import25(void *owner,const char *library,const char *name,uint32_t *target){
  if(pe32_name_equal1410(library,"kernel32.dll")||pe32_name_equal1410(library,"kernelbase.dll")||
@@ -61,40 +88,29 @@ static unsigned resolve_import25(void *owner,const char *library,const char *nam
  return *target?0:127;
 }
 static unsigned load25(loader25 *l,const char *name,unsigned *slot){
- unsigned n=length8(name);
- if(n<5||n>=64||!pe32_name_equal1410(name+n-4,".dll"))return 126;
- for(unsigned i=0;i<n;++i)
-  if((uint8_t)name[i]<32||name[i]=='/'||name[i]=='\\'||name[i]==':')return 126;
+ unsigned n=length8(name),qualified=0;
+ if(n<5||n>=256||!pe32_name_equal1410(name+n-4,".dll"))return 126;
+ for(unsigned i=0;i<n;++i){
+  if((uint8_t)name[i]<32)return 126;
+  if(name[i]=='/'||name[i]=='\\'||name[i]==':')qualified=1;
+ }
+ /* Always resolve before consulting the cache. An explicit path must
+  * never acquire a loaded DLL merely by matching its base name. */
+ char path[256];
+ unsigned lookup=module_path29(name,qualified,path);
+ if(lookup)return lookup;
  unsigned free_slot=DLL_COUNT25;
  for(unsigned i=0;i<DLL_COUNT25;++i){
   module25 *m=l->modules+i;
   if(!m->base){if(free_slot==DLL_COUNT25)free_slot=i;continue;}
-  if(pe32_name_equal1410(m->name,name)){
+  if(equal8(m->path,path)){
    if(m->binding)return 193;
    *slot=i;return 0;
   }
  }
  if(free_slot==DLL_COUNT25)return 8;
- unsigned len=length8(input8.source);
- while(len&&input8.source[len-1]!='/')--len;
- char path[256]={0};
- if(!len||len+n>=sizeof(path))return 126;
- memcpy(path,input8.source,len);memcpy(path+len,name,n+1);
- if(!prefix8(path,input8.product_root)||!path8(path,0))return 5;
  const v6_entry *file=find8(path);
- if(!file){
-  v6_volume *v=m6_volume();
-  if(!v)return 1117;
-  for(unsigned j=0;j<V6_ENTRIES;++j){
-   const v6_entry *e=v->entries+j;
-   if(e->kind&&length8(e->path)==len+n&&!memcmp(e->path,path,len)&&pe32_name_equal1410(e->path+len,name)){
-    if(file)return 126;
-    file=e;
-   }
-  }
-  if(!file||!path8(file->path,0))return 126;
-  copy8(path,file->path,sizeof(path));
- }
+ if(!file)return 126;
  if(file->kind!=1||file->size>WIN_PE32_FILE_LIMIT1410)return 193;
  if(v6_verify(m6_volume(),path))return 1117;
  module25 *m=l->modules+free_slot;
@@ -104,7 +120,7 @@ static unsigned load25(loader25 *l,const char *name,unsigned *slot){
     im->directories[9].bytes||im->directories[13].bytes||im->directories[14].bytes)return 193;
  uint32_t base=0x50000000u+free_slot*0x2000000u;
  if(map8(base,im->bytes,3))return 8;
- m->base=base;m->binding=1;copy8(m->name,name,sizeof(m->name));
+ m->base=base;m->binding=1;copy8(m->path,path,sizeof(m->path));
  serial_text("PE32_DLL_MAP path=");serial_text(path);serial_text(" base=");serial_hex(base);serial_text("\n");
  unsigned error=pe32_fill25(path,im,base)?193:pe32_bind_at25(base,im,resolve_import25,m);
  if(error||pe32_protect1410(base,im)){unmap25(m);return error>1?error:193;}
@@ -180,15 +196,9 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
  }
  if(l&&l->busy)return pe32_error1410(170,0);
  if(api==X86_LOAD25){
-  char name[64];
-  for(unsigned i=0;;++i){
-   uint16_t c;
-   if(i>=sizeof(name))return pe32_error1410(126,0);
-   if(user8((uint64_t)a[0]+2*i,&c,2,0))return pe32_error1410(998,0);
-   if(c>127)return pe32_error1410(50,0);
-   name[i]=(char)c;
-   if(!c)break;
-  }
+  char name[256];
+  unsigned error=path_user_string143(a[0],name,sizeof(name));
+  if(error)return pe32_error1410(error,0);
   if(!l){
    l=(loader25*)(uintptr_t)allocate8();
    if(!l)return pe32_error1410(8,0);
