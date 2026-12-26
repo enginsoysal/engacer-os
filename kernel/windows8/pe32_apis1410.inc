@@ -20,6 +20,7 @@ enum {
  X86_REG_OPEN1410,X86_REG_CREATE1410,X86_REG_QUERY1410,X86_REG_SET1410,X86_REG_CLOSE1410,X86_FILTER1410,X86_ALLOC22,X86_FREE22,
  X86_THREAD24,X86_EXIT_THREAD24,X86_TID24,X86_STATUS24,X86_WAIT24,X86_EVENT24,
  X86_SET24,X86_RESET24,X86_TLS_ALLOC24,X86_TLS_GET24,X86_TLS_SET24,X86_TLS_FREE24,X86_TICKS24,X86_LOAD25,X86_PROC25,X86_FREE25,
+ X86_CREATE_A26,X86_COMMAND_A26,X86_ENV26,X86_SEEK26,X86_TIME26,X86_MEMORY26,
 };
 typedef struct {const char *name;uint8_t arguments,registry;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -33,6 +34,8 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"WaitForSingleObject",2,0},{"CreateEventW",4,0},{"SetEvent",1,0},{"ResetEvent",1,0},
  {"TlsAlloc",0,0},{"TlsGetValue",1,0},{"TlsSetValue",2,0},{"TlsFree",1,0},{"GetTickCount",0,0},
  {"LoadLibraryW",1,0},{"GetProcAddress",2,0},{"FreeLibrary",1,0},
+ {"CreateFileA",7,0},{"GetCommandLineA",0,0},{"GetEnvironmentVariableA",3,0},
+ {"SetFilePointer",4,0},{"GetSystemTime",1,0},{"GlobalMemoryStatus",1,0},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

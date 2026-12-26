@@ -1274,8 +1274,7 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   unsigned architecture=msi8_package_machine1412(&machine);
   if(architecture==1633)fail8("Choose a Windows x64 or x86 MSI installer.");
   if(architecture)fail8("The MSI platform declaration is missing or invalid.");
-  if(machine==0x014c&&job8->command!=W8_PREVIEW&&!component)
-   fail8("An x86 MSI requires an explicitly selected installed app.");
+  /* Standalone Intel packages follow the same transaction plan and action checks. */
   if(updating&&machine!=old_machine)
    fail8("Choose an MSI with the same platform as the installed package.");
  }

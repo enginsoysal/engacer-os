@@ -10,10 +10,9 @@ static unsigned path_user_string143(uint64_t source,char*out,unsigned cap){
   if(!encode_utf8_143(cp,out,cap-1,&at))return 206;
  }return 206;
 }
-static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_result143 *result,uint64_t flags){
- if(flags&~UINT64_C(7))return -87;
- char text[2048],cwd[1024];
- unsigned error=path_user_string143(name,text,sizeof(text));if(error)return -(int64_t)error;
+static int64_t path_text26(const char *text,uint64_t directory,w8_path_result143 *result,uint64_t flags){
+ char cwd[1024];
+ unsigned error;
  path_context143 context={input8.user_root,input8.product_root,input8.windows_root,m6_volume()->entries,V6_ENTRIES};
  if(directory)error=path_user_string143(directory,cwd,sizeof(cwd));
  else{error=path_user_alias143(&context,cwd,sizeof(cwd));if(!error)error=path_append143(cwd,"\\Documents",sizeof(cwd));}
@@ -73,6 +72,20 @@ static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_re
  if(!(flags&2)&&!path8(result->native,0))return -5;
  return 0;
 }
+static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_result143 *result,uint64_t flags){
+ if(flags&~UINT64_C(7))return -87;
+ char text[2048];
+ unsigned error=path_user_string143(name,text,sizeof(text));if(error)return -(int64_t)error;
+ return path_text26(text,directory,result,flags);
+}
+#ifdef ENGINE_M14
+static int64_t path_ansi26(uint32_t name,w8_path_result143 *result){
+ char text[1024];
+ if(string8(name,text,sizeof(text)))return -998;
+ for(unsigned i=0;text[i];++i)if((uint8_t)text[i]>=128)return -1113;
+ return path_text26(text,0,result,0);
+}
+#endif
 static int64_t path_syscall143(uint64_t name,uint64_t directory,uint64_t output,uint64_t flags){
  w8_path_result143 result;
  int64_t status=path_user_resolve1410(name,directory,&result,flags);

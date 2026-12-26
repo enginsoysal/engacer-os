@@ -93,7 +93,7 @@ static void service_boot162(const char *root,const char *user,void *boot_tx162){
  if(slot==SPACES142){usage_failure("autostart_slots_full");return;}
  int object=new_process_object142();if(object<0){usage_failure("autostart_objects_full");return;}
  group142[slot]=JOBS142;leader142[slot]=0;
- if(start_space142(W8_RUN,req.source,root,user,"",slot,(unsigned)object,&req,0,0)){
+ if(start_space142(W8_RUN,req.source,root,user,"",slot,(unsigned)object,&req,0,0,0)){
   usage_failure("autostart_load_failed");drop_process_object142((unsigned)object);active_space142=0;return;
  }
  copy8(spaces142[slot]->service_name1411,name,256);

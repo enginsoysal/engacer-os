@@ -31,14 +31,14 @@ static uint32_t pe32_write1410(const uint32_t *args){
  }
  return 1;
 }
-static uint32_t pe32_create_file1410(const uint32_t *args){
+static uint32_t pe32_create_file1410(const uint32_t *args,unsigned ansi){
  unsigned access=args[1],share=args[2],creation=args[4],flags=args[5];
  if(args[3]||args[6]||(flags&~0x1c0001a7u))return pe32_error1410(50,UINT32_MAX);
  if(access&~0xc0010180u||share&~7u)return pe32_error1410(87,UINT32_MAX);
  unsigned grant=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|
                 ((access&0x10000u)||(flags&0x04000000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u);
  w8_path_result143 path;
- int64_t status=path_user_resolve1410(args[0],0,&path,0);
+ int64_t status=ansi?path_ansi26(args[0],&path):path_user_resolve1410(args[0],0,&path,0);
  if(status)return pe32_error1410((unsigned)-status,UINT32_MAX);
  unsigned existed=find8(path.native)!=0;
  status=file_open143(path.native,grant,share,creation,flags&0x040001a7u,0);
@@ -109,6 +109,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_exception1410.inc"
 #include "pe32_threads24.inc"
 #include "pe32_dll25.inc"
+#include "pe32_console26.inc"
 static uint32_t dispatch_pe321410(trap_frame *frame){
  if(frame->cs!=0x3b||!app_context_current1410(spaces142[active_space142])){
   finish8(0xc0000005u);return 0;
@@ -153,7 +154,9 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return input8.startup_flags147&0x100?(uint32_t)input8.std_handles147[index]:index+1;
  }
  case X86_WRITE1410:return pe32_write1410(args);
- case X86_CREATE_FILE1410:return pe32_create_file1410(args);
+ case X86_CREATE_FILE1410:case X86_CREATE_A26:return pe32_create_file1410(args,api==X86_CREATE_A26);
+ case X86_COMMAND_A26:case X86_ENV26:case X86_SEEK26:case X86_TIME26:case X86_MEMORY26:
+  return pe32_console26(api,args);
  case X86_READ1410:return pe32_read1410(args);
  case X86_CLOSE_HANDLE1410:{
   if((args[0]>>30)==1||(args[0]>>28)==8)return pe32_thread24(frame,api,args);

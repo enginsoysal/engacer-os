@@ -160,7 +160,7 @@ static unsigned windows_run_path1410(const application *app,const char *path){
  }
  return 1;
 }
-static unsigned windows_run_installed1410(application *app,const char *path){
+static unsigned windows_run_installed1410(application *app,const char *path,const char *args){
  if(!windows_run_path1410(app,path)||!product_state147(app,0)||
     ui12_file_natural(ui12_file_extension(file_basename11(path)),"exe"))return 0;
  const v6_entry *image=entry(path);
@@ -172,7 +172,7 @@ static unsigned windows_run_installed1410(application *app,const char *path){
   alias=header.alias;
  }
  char user[256];root_path(user,"");unsigned n=length(user);if(n&&user[n-1]=='/')user[n-1]=0;
- if(w8_start_app1410(path,selected_root147(app),user,alias))return 0;
+ if(w8_start_app_args147(path,selected_root147(app),user,alias,args))return 0;
  app->offset=0;return 1;
 }
 static void confirm_maintenance1412(application *app,unsigned command,unsigned page){

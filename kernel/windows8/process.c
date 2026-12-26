@@ -1337,7 +1337,7 @@ static unsigned pe32_trace20(void){
 #include "pe32_apis1410.inc"
 #include "pe32_thread21.inc"
 #endif
-static unsigned start_space142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned slot,unsigned object,const w8_process_request*request,const private_space142*parent,unsigned compat_x86){
+static unsigned start_space142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned slot,unsigned object,const w8_process_request*request,const private_space142*parent,unsigned compat_x86,const char *alias){
  if(parent){root=parent->input.product_root;user=parent->input.user_root;}
  if(slot>=SPACES142||spaces142[slot]||generation142>=0x3fffffu||command<1||command>W8_UPDATE1410||!source||!user||length8(source)>255||length8(user)>223||!prefix8(user,"/Users"))return V6_INVALID;
  active_space142=slot;if(allocate_space142(slot))goto failure;spaces142[slot]->object=object;memset(&info8,0,sizeof(info8));info8.peak_pages=metadata_pages142[slot];created_root8=0;memset(&input8,0,sizeof(input8));info8.state=1;info8.command=command;input8.magic=W8_MAGIC;input8.command=command;
@@ -1346,7 +1346,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
 #ifndef ENGINE_M14
  if(command!=W8_PREVIEW)initial_root="C:\\Program Files\\7-Zip";
 #endif
- copy8(input8.windows_root,initial_root,256);
+ copy8(input8.windows_root,alias?alias:initial_root,256);
  input8.process_id=process_objects142[object].pid;info8.job_id147=input8.process_id;if(request){copy8(input8.startup_command,request->command,1200);copy8(input8.startup_directory,request->directory,256);input8.startup_flags=request->flags;}
 #ifdef ENGINE_M14
  spaces142[slot]->compat_x86=compat_x86;
@@ -1375,7 +1375,20 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  unsigned code_selector=0x1b;
 #ifdef ENGINE_M14
  if(compat_x86){
-  if(!parent||pe32_start1410(source,&start_ip,&start_sp))goto failure;
+  if(!parent){
+   if(!alias||command!=W8_RUN||!prefix8(source,root)||!arguments)goto failure;
+   const char *relative=source+length8(root);
+   unsigned n=length8(alias),tail=length8(relative);
+   if(n+tail+length8(arguments)+4>sizeof(input8.startup_command))goto failure;
+   char *line=input8.startup_command;
+   line[0]='"';memcpy(line+1,alias,n);++n;
+   for(unsigned j=0;j<tail;++j)line[n++]=relative[j]=='/'?'\\':relative[j];
+   line[n++]='"';
+   if(*arguments)line[n++]=' ';
+   copy8(line+n,arguments,sizeof(input8.startup_command)-n);
+  }
+  if(pe32_start1410(source,&start_ip,&start_sp))goto failure;
+  if(!parent){serial_text("PE32_APP path=");serial_text(source);serial_text(" pid=");serial_hex(input8.process_id);serial_text("\n");}
   teb_address=PE32_TEB1410;stack_top=PE32_STACK1410;
   stack_low=PE32_STACK1410-PE32_STACK_BYTES1410;code_selector=0x3b;
  }else

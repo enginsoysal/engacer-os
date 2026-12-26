@@ -14,6 +14,13 @@ static void picker_load12(void){
  for(unsigned i=0;i<3;++i)if(record.paths[i][0]&&!picker_string12(record.paths[i]))return;
  picker_preferences=record;
 }
+static unsigned picker_arguments26(void){
+#ifdef ENGINE_M14
+ return picker12.purpose==P12_WINDOWS_RUN1410;
+#else
+ return 0;
+#endif
+}
 static unsigned picker_category12(void){return picker_saving12()?1:picker12.purpose==P12_ZIP_FOLDER?2:0;}
 static unsigned picker_remember12(void){
  unsigned category=picker_category12();copy(picker_preferences.paths[category],picker12.path,256);
@@ -155,7 +162,7 @@ static void picker_accept12(unsigned decision){
  char path[256];copy(path,e->path,256);
 #ifdef ENGINE_M14
  if(picker12.purpose==P12_WINDOWS_RUN1410){
-  if(!windows_run_installed1410(a,path)){
+  if(!windows_run_installed1410(a,path,picker12.name)){
    picker_error12("The selected executable could not start in this installed app.");return;
   }
   picker_close12(a,"",0);invalidate(w->bounds);return;
@@ -242,7 +249,7 @@ static unsigned picker_dispatch12(i11_target target,unsigned event){
  if(event&I11_ACTIVATE){if(e->kind==2){char path[256];copy(path,e->path,256);picker_visit12(path,1);}else picker_accept12(0);}return 1;
 }
 static unsigned picker_focus_enabled12(unsigned i){
- if(i==2)return picker_saving12();if(i==3)return picker12.purpose!=P12_ZIP_FOLDER;
+ if(i==2)return picker_saving12()||picker_arguments26();if(i==3)return picker12.purpose!=P12_ZIP_FOLDER;
  if(i==6)return picker12.history_position>0;if(i==7)return picker12.history_position+1<picker12.history_count;
  if(i==8)return !equal(picker12.path,"/");if(i==13)return picker_writable12(picker12.path)&&!picker_busy12();if(i==14)return picker12.offset>0;if(i==15)return picker12.offset+picker12.rows<picker12.count;return 1;
 }
@@ -264,7 +271,7 @@ static unsigned picker_key12(int key){
    picker_visit12(path,1);d->focus=1;return 1;}
   if(file_text_key11(picker12.address,&picker12.address_cursor,&picker12.address_anchor,key)){picker12.error[0]=0;whole();}return 1;
  }
- if(d->focus==2){if(key==10)picker_accept12(0);else if(file_text_key11(picker12.name,&picker12.name_cursor,&picker12.name_anchor,key)){picker12.selected=UINT32_MAX;picker12.error[0]=0;whole();}return 1;}
+ if(d->focus==2){if(key==10)picker_accept12(0);else if(file_text_key11(picker12.name,&picker12.name_cursor,&picker12.name_anchor,key)){if(!picker_arguments26())picker12.selected=UINT32_MAX;picker12.error[0]=0;whole();}return 1;}
  if(d->focus==1){picker_list12();unsigned n=0;while(n<picker12.count&&picker12.order[n]!=picker12.selected)++n;
   if(key==133||key==134||key==130||key==131){if(!picker12.count)return 1;if(n==picker12.count)n=0;else if(key==133&&n)--n;else if(key==134&&n+1<picker12.count)++n;else if(key==130)n=0;else if(key==131)n=picker12.count-1;
    picker_select12(picker12.order[n]);if(picker12.rows)picker12.offset=n/picker12.rows*picker12.rows;whole();return 1;}
@@ -316,9 +323,9 @@ static unsigned picker_draw12(void){
  if(!picker12.count)ui73_fit(x+32,top+12,width-64,"No matching items. Choose another folder or file type.",1,ink());
  int controls_y=y+height-164;picker_button12(x+24,controls_y,64,"Prev",P12_PREVIOUS,picker12.offset>0,0,14);picker_button12(x+96,controls_y,64,"Next",P12_NEXT,picker12.offset+picker12.rows<picker12.count,0,15);
  picker_button12(x+168,controls_y,108,"New folder",P12_NEW_FOLDER,picker_writable12(picker12.path)&&!picker_busy12(),0,13);
- if(picker_saving12()){text(x+24,y+height-116,"Name",UI12_SECONDARY,ink());desktop_rect field={x+84,y+height-122,width-108,36};file_text_field11(field,picker12.name,picker12.name_cursor,picker12.name_anchor,d->focus==2,0);file_control11(d->owner,field,P12_NAME);}
+ if(picker_saving12()||picker_arguments26()){text(x+24,y+height-116,picker_arguments26()?"Args":"Name",UI12_SECONDARY,ink());desktop_rect field={x+84,y+height-122,width-108,36};file_text_field11(field,picker12.name,picker12.name_cursor,picker12.name_anchor,d->focus==2,0);file_control11(d->owner,field,P12_NAME);}
  if(picker12.purpose!=P12_ZIP_FOLDER)picker_button12(x+width-228,controls_y,204,picker_foreign12()?picker_foreign_filter146("All files"):picker12.filter?"All files":picker12.purpose==P12_WINDOWS_MSI147?"MSI, MSP and EXE":picker12.purpose==P12_WINDOWS_RUN1410?"Executables":picker12.purpose==P12_WINDOWS_INSPECT?"Windows files":picker12.purpose==P12_IMAGE_OPEN?"BMP images":picker12.purpose==P12_ZIP_OPEN?"ZIP archives":picker_saving12()?"Text (.txt)":"Text files",P12_FILTER,1,0,3);
- ui73_fit(x+24,y+height-76,width-48,picker12.error[0]?picker12.error:picker_foreign12()?(picker_saving12()?"Choose a destination. Your app writes the file after this dialog closes.":"Choose a file. Your app opens it after this dialog closes."):picker_saving12()?"Text type adds .txt when no extension is supplied. The original is kept.":"Click selects. Double-click or Enter opens. Escape cancels.",UI12_SECONDARY,ink());
+ ui73_fit(x+24,y+height-76,width-48,picker12.error[0]?picker12.error:picker_arguments26()?"Select an EXE. Tab to enter optional arguments. Enter runs it.":picker_foreign12()?(picker_saving12()?"Choose a destination. Your app writes the file after this dialog closes.":"Choose a file. Your app opens it after this dialog closes."):picker_saving12()?"Text type adds .txt when no extension is supplied. The original is kept.":"Click selects. Double-click or Enter opens. Escape cancels.",UI12_SECONDARY,ink());
  picker_button12(x+24,y+height-46,120,"Cancel",P12_CANCEL,1,0,5);picker_button12(x+width-190,y+height-46,166,picker_saving12()?"Save":picker12.purpose==P12_ZIP_FOLDER?"Choose folder":"Open",P12_ACCEPT,1,1,4);
  return 1;
 }
