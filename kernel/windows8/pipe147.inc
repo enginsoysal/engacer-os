@@ -22,9 +22,12 @@ static uint64_t pipe_page147(void){uint64_t p=page_alloc();if(p){memset((void*)(
 static void pipe_free147(void*p){page_free((uint64_t)(uintptr_t)p);--pipe_resident147;}
 static pipe_cap147*pipe_find147(unsigned process,uint64_t handle){if(process>=SPACES142||!pipe_processes147[process]||(handle&WPIPE_TAG_MASK147)!=WPIPE_TAG147)return 0;unsigned slot=(unsigned)(handle&31);pipe_cap147*c=pipe_processes147[process]->caps+slot;return c->handle==handle&&c->object<PIPE_OBJECTS147&&(c->kind>=3?named_pipes1411[c->object]!=0:pipe_objects147[c->object]!=0)?c:0;}
 static void pipe_trim147(unsigned process){pipe_process147*p=pipe_processes147[process];if(p&&!p->count){pipe_processes147[process]=0;pipe_free147(p);}}
+/* Reserve a disjoint 32-bit pipe namespace. Preserve slot and generation
+ * across inheritance without truncation. Never wrap an issued token. */
+#define PIPE_TAG28 UINT32_C(0xc0000000)
 static uint64_t pipe_reference147(unsigned process,unsigned object,unsigned kind,unsigned access,unsigned inherit){
- if(process>=SPACES142||!spaces142[process]||pipe_generation147==UINT32_MAX)return 0;pipe_process147*p=pipe_processes147[process];if(!p){p=(void*)(uintptr_t)pipe_page147();if(!p)return 0;pipe_processes147[process]=p;}
- unsigned slot=0;while(slot<32&&p->caps[slot].handle)++slot;if(slot==32)return 0;uint64_t handle=WPIPE_TAG147|((uint64_t)++pipe_generation147<<8)|slot;p->caps[slot]=(pipe_cap147){handle,object,kind,access,inherit,0};++p->count;if(kind==1)++pipe_objects147[object]->readers;else if(kind==2)++pipe_objects147[object]->writers;else if(kind==3)++named_pipes1411[object]->server;else ++named_pipes1411[object]->client;return handle;
+ if(process>=SPACES142||!spaces142[process]||pipe_generation147==0x1ffffffu)return 0;pipe_process147*p=pipe_processes147[process];if(!p){p=(void*)(uintptr_t)pipe_page147();if(!p)return 0;pipe_processes147[process]=p;}
+ unsigned slot=0;while(slot<32&&p->caps[slot].handle)++slot;if(slot==32)return 0;uint64_t handle=WPIPE_TAG147|PIPE_TAG28|((uint64_t)++pipe_generation147<<5)|slot;p->caps[slot]=(pipe_cap147){handle,object,kind,access,inherit,0};++p->count;if(kind==1)++pipe_objects147[object]->readers;else if(kind==2)++pipe_objects147[object]->writers;else if(kind==3)++named_pipes1411[object]->server;else ++named_pipes1411[object]->client;return handle;
 }
 static int64_t operate_sync142(uint64_t handle,uint64_t operation,uint64_t value,uint64_t argument);
 static void pipe_complete_connect1411(named_pipe1411 *pipe,unsigned error){
@@ -85,15 +88,24 @@ static unsigned pipe_inherit147(unsigned caller,unsigned target,const w8_process
  return 0;
 }
 #include "named-pipe1411.inc"
+static int64_t pipe_pair28(unsigned process,wpipe_pair147 *request){
+ if(request->hint>65536||request->inherit>1)return -87;
+ unsigned object=0;while(object<PIPE_OBJECTS147&&pipe_objects147[object])++object;if(object==PIPE_OBJECTS147)return -8;
+  pipe_object147*o=(void*)(uintptr_t)pipe_page147();if(!o)return -8;pipe_objects147[object]=o;request->read=pipe_reference147(process,object,1,1,request->inherit);
+  if(!request->read){pipe_objects147[object]=0;pipe_free147(o);pipe_trim147(process);return -8;}
+  request->write=pipe_reference147(process,object,2,2,request->inherit);if(!request->write){pipe_close147(process,request->read);return -8;}
+ return 0;
+}
 static int64_t pipe_call147(uint64_t operation,uint64_t a,uint64_t b,uint64_t c,trap_frame*f){
  unsigned process=active_space142;
  if(operation>=WPIPE_NAMED_CREATE1411&&operation<=WPIPE_NAMED_WAIT1411)
   return b||c?-87:named_pipe_open1411((unsigned)operation,a);
  if(operation==WPIPE_CREATE147){
-  if(b||c)return -87;wpipe_pair147 request;if(user8(a,&request,sizeof(request),0)||request.hint>65536||request.inherit>1)return -87;unsigned object=0;while(object<PIPE_OBJECTS147&&pipe_objects147[object])++object;if(object==PIPE_OBJECTS147)return -8;
-  pipe_object147*o=(void*)(uintptr_t)pipe_page147();if(!o)return -8;pipe_objects147[object]=o;request.read=pipe_reference147(process,object,1,1,request.inherit);
-  if(!request.read){pipe_objects147[object]=0;pipe_free147(o);pipe_trim147(process);return -8;}
-  request.write=pipe_reference147(process,object,2,2,request.inherit);if(!request.write){pipe_close147(process,request.read);return -8;}
+  if(b||c)return -87;
+  wpipe_pair147 request;
+  if(user8(a,&request,sizeof(request),0))return -87;
+  int64_t status=pipe_pair28(process,&request);
+  if(status)return status;
   if(user8(a,&request,sizeof(request),1)){pipe_close147(process,request.read);pipe_close147(process,request.write);return -998;}return 0;
  }
  if(operation==WPIPE_DUPLICATE147){

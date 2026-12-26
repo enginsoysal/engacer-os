@@ -111,6 +111,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_dll25.inc"
 #include "pe32_console26.inc"
 #include "pe32_process27.inc"
+#include "pe32_pipe28.inc"
 static uint32_t dispatch_pe321410(trap_frame *frame){
  if(frame->cs!=0x3b||!app_context_current1410(spaces142[active_space142])){
   finish8(0xc0000005u);return 0;
@@ -139,6 +140,9 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  unsigned count=pe32_kernel1410[api].arguments;
  if(frame->rsp>UINT32_MAX-4||count>sizeof(args)/sizeof(*args)||
     (count&&user8(frame->rsp+4,args,count*sizeof(*args),0)))return pe32_error1410(998,0);
+ if(api==X86_PIPE28||api==X86_GET_FLAGS28||api==X86_SET_FLAGS28||
+    ((api==X86_READ1410||api==X86_WRITE1410||api==X86_CLOSE_HANDLE1410)&&
+     (args[0]>>30)==3))return pe32_pipe28(frame,api,args);
  if(api==X86_CREATE_PROCESS27)return pe32_spawn27(args);
  if(api==X86_DIRECTORY27)return pe32_directory27(args);
  if(api==X86_EXIT_CODE27||((api==X86_WAIT24||api==X86_CLOSE_HANDLE1410||api==X86_STATUS24)&&

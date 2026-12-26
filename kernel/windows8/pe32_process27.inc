@@ -60,8 +60,17 @@ static uint32_t pe32_spawn27(const uint32_t *a){
  if(user8(a[9],result,sizeof(result),1)||user8(a[8],startup,sizeof(startup),0))
   return pe32_error1410(998,0);
  if(startup[0]!=sizeof(startup))return pe32_error1410(87,0);
- if(a[2]||a[3]||a[4]||a[5]||a[6]||startup[11])return pe32_error1410(50,0);
+ if(a[2]||a[3]||a[5]||a[6]||(startup[11]&~0x100u))return pe32_error1410(50,0);
  w8_process_request request={0};
+ request.inherit147=!!a[4];
+ request.startup_flags147=startup[11];
+ if(startup[11])for(unsigned i=0;i<3;++i){
+  uint32_t token=startup[14+i];
+  if(token==UINT32_MAX)request.std_handles147[i]=UINT64_MAX;
+  else if(token<=3)request.std_handles147[i]=token;
+  else if((token>>30)==3)request.std_handles147[i]=WPIPE_TAG147|token;
+  else return pe32_error1410(6,0);
+ }
  unsigned error=path_user_string143(a[1]?a[1]:a[0],request.command,sizeof(request.command));
  if(error)return pe32_error1410(error,0);
  char image[1024];
