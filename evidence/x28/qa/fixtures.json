@@ -1,0 +1,19 @@
+{
+  "product": "{1C9960BB-21AA-47B2-8084-3213AABB0A0F}",
+  "arch": "x64;1033",
+  "files": {
+    "parent32.exe": "2129a32c932dd525b7b2ec050cb93d7ade6372b252586b5703f8c6b0e9bdfc32",
+    "child 32.exe": "7807ee7c8bdb2560157dc5ca02a9135815390fb01adba420f291c6895cbe4f88",
+    "parent64.exe": "bca37a04c042209dc7c4c528a6fb833d1d88600d710e771bd8aaeb6a00afb896",
+    "child 64.exe": "ee202c11edf9e2ea542cca26dc40be45d6edef73ce7d934a8dcc22e7d40c2fb7"
+  },
+  "sha256": "cbb833f079946241ced2700d837459466d937ae74d10f11962968ae853e76379",
+  "cases": {
+    "32": {
+      "sha256": "884c5e3bf59174a0d02ce040f003f921ee24ff6c2e13995274519b2796a7a7a5"
+    },
+    "64": {
+      "sha256": "d303ae96258e046b746384da854e684cb7c1caae772e193de34afc2c5446efe0"
+    }
+  }
+}

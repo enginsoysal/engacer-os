@@ -1,0 +1,123 @@
+{
+  "parent64": {
+    "parent": {
+      "bits": 64,
+      "pid": 10,
+      "input": 3221225504,
+      "writer": 3221225537,
+      "reader": 3221225570,
+      "output": 3221225603,
+      "private": 3221225636,
+      "end": 3221225669,
+      "flag0": 1,
+      "flag1": 0,
+      "flag2": 0,
+      "flag3": 1,
+      "flag4": 0,
+      "flag5": 0,
+      "child": 11,
+      "tx": 1,
+      "rx": 3,
+      "broken": 0,
+      "reason": 109,
+      "got": 0,
+      "elapsed": 860,
+      "wait": 0,
+      "code": 61,
+      "sentinel": 213
+    },
+    "child": {
+      "bits": 32,
+      "pid": 11,
+      "input": 3221225504,
+      "output": 3221225603,
+      "error": 3221225603,
+      "private": 3221225636,
+      "readFlags": 1,
+      "writeFlags": 1,
+      "rx": 3,
+      "tx": 3,
+      "denied": 0,
+      "error1": 6,
+      "n1": 0,
+      "value1": 108,
+      "stale": 0,
+      "error2": 6,
+      "n2": 0,
+      "value2": 108
+    },
+    "sha256": "d303ae96258e046b746384da854e684cb7c1caae772e193de34afc2c5446efe0",
+    "size": 8327
+  },
+  "parent32": {
+    "parent": {
+      "bits": 32,
+      "pid": 8,
+      "input": 3221225504,
+      "writer": 3221225537,
+      "reader": 3221225570,
+      "output": 3221225603,
+      "private": 3221225636,
+      "end": 3221225669,
+      "flag0": 1,
+      "flag1": 0,
+      "flag2": 0,
+      "flag3": 1,
+      "flag4": 0,
+      "flag5": 0,
+      "child": 9,
+      "tx": 3,
+      "rx": 3,
+      "broken": 0,
+      "reason": 109,
+      "got": 0,
+      "elapsed": 970,
+      "wait": 0,
+      "code": 61,
+      "sentinel": 213
+    },
+    "child": {
+      "bits": 64,
+      "pid": 9,
+      "input": 3221225504,
+      "output": 3221225603,
+      "error": 3221225603,
+      "private": 3221225636,
+      "readFlags": 1,
+      "writeFlags": 1,
+      "rx": 3,
+      "tx": 1,
+      "denied": 0,
+      "error1": 6,
+      "n1": 0,
+      "value1": 108,
+      "stale": 0,
+      "error2": 6,
+      "n2": 0,
+      "value2": 108
+    },
+    "sha256": "884c5e3bf59174a0d02ce040f003f921ee24ff6c2e13995274519b2796a7a7a5",
+    "size": 8327
+  }
+}
+Rejected 20 changes
+parent32 flags inheritance list
+parent32 broken pipe EOF
+parent32 timing wake delay
+child32 handle shared values
+child32 unshared non-inherited read
+child32 closed count closed read
+arrival32 input round trip
+reply32 output round trip
+parent64 flags inheritance list
+parent64 broken pipe EOF
+parent64 timing wake delay
+child64 handle shared values
+child64 unshared non-inherited read
+child64 closed count closed read
+arrival64 input round trip
+reply64 output round trip
+1117 health
+serial process child count
+cold-boot persistence missing/changed /Users/Owner/Documents/parent32.bin
+ISO media

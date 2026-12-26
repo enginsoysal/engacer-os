@@ -1,0 +1,36 @@
+include/engine/winpipe147.h cd2decb8f72e72202ac5e74457fcdd4abd9dbb59b94a3a568b6d09a3b8cd14ea
+kernel/windows8/pe32_apis1410.inc 05577fd230a2a9a229194299ec13fd1c7f5943f102e5c1e34be30a04436ddd5f
+user/windows8/pipe147.inc 653b2a256a890fd04c3e7dbd5e8c8fec3ec3795f67134db8178f71e9209bba30
+user/windows8/api.c 9bf157f2cd93deefc3027cab9ee21be974fdab2345f8f77f8c3fef4c01deb70c
+kernel/windows8/pipe147.inc 84462f0793d00f81677444b8c2961911c283ade9fa1aa0e84322a63c6dc05529
+kernel/windows8/pe32_calls1410.inc 5cb4642e3ce2c2e288b0bcb72f1ef7c79fb6fb8c70566b1a0b634608e2521a09
+kernel/windows8/pe32_pipe28.inc 9eed8c7e9bd2f6033bc8c61f77ba3cf50abf259af063caf62dfa4b10bdbc8edb
+kernel/windows8/pe32_process27.inc 0ae652ba052f96b1cb8fb7280034237aa3d20c2b0c9851216d33d7db495c4ffc
+production 0 matched None
+detected 1 ABI '{"CreatePipe",4'
+detected 2 other handles '(args[0]>>30)==3'
+detected 3 usb overlap '0x1049000000000000'
+detected 4 tag '0xc0000000'
+detected 5 flags 'cap->inherit=(cap->inherit'
+detected 6 read inheritable 'flags=(uint32_t)r'
+detected 7 no inheritance 'if(request->inherit147&&pipe_processes147[caller])'
+detected 8 ungranted stdout '&&parent->caps[i].inherit&&'
+detected 9 inherit 'child->caps[i]=*c;'
+detected 10 direction 'if(cap->kind!=required||!(cap->access&required))return -5;'
+detected 11 denied writer 'if(!cap)return -6;'
+detected 12 buffer 'write?1:2))return pe32_error1410(998,0);'
+detected 13 bytes 'o->data+at,io8,first'
+detected 14 closed 'if(!cap)return -6;'
+detected 15 broken write 'if(!o->readers)return -109;'
+detected 16 free '--pipe_resident147;'
+detected 17 creator 'if(security[0]!=12'
+detected 18 old generation 'c->handle==handle&&c->object'
+detected 19 reverse startup 'request.inherit147=!!a[4]'
+detected 20 park 'context8.rip-=2'
+detected 21 closed 'if(user8(a[3],&done,4,1))'
+detected 22 read 'done=(uint32_t)r;'
+detected 23 data wake 't->state=T142_READY;'
+detected 24 wake on exit 'o->count||!o->writers'
+detected 25 eof 'if(!o->writers)return -109;'
+detected 26 no wrap 'pipe_generation147==0x1ffffffu'
+Compiled production anonymous-pipe operations and i386 adapter. Simulated pages, thread storage, user transfers, context switch and memory. No named-pipe operations, hardware, process launch or guest execution.
