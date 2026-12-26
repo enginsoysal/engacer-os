@@ -1,0 +1,75 @@
+{
+  "parent64": {
+    "parent": {
+      "bits": 64,
+      "pid": 10,
+      "created": 1,
+      "error": 0,
+      "handles": 3,
+      "child": 11,
+      "tid": 1073742848,
+      "wait": 0,
+      "got": 1,
+      "code": 103,
+      "closed": 3,
+      "missing": 0,
+      "reason": 2,
+      "stale": 0,
+      "cwd": "C:\\Users\\Owner\\Documents"
+    },
+    "child": {
+      "bits": 32,
+      "pid": 11,
+      "challenge": "679b9eb13bc7e47902a2382bdc6199b7",
+      "cwd": "C:\\Users\\Owner\\Documents\\Run bf1445de66",
+      "cmd": "\"child 32.exe\" \"two words bf1445de66\" \"\" end"
+    }
+  },
+  "parent32": {
+    "parent": {
+      "bits": 32,
+      "pid": 8,
+      "created": 1,
+      "error": 0,
+      "handles": 3,
+      "child": 9,
+      "tid": 1073742336,
+      "wait": 0,
+      "got": 1,
+      "code": 66,
+      "closed": 3,
+      "missing": 0,
+      "reason": 2,
+      "stale": 0,
+      "cwd": "C:\\Users\\Owner\\Documents"
+    },
+    "child": {
+      "bits": 64,
+      "pid": 9,
+      "challenge": "42e1184ea5b21a24727f5ed42e9f4d34",
+      "cwd": "C:\\Users\\Owner\\Documents\\Run dcde48ab01",
+      "cmd": "\"child 64.exe\" \"two words dcde48ab01\" \"\" end"
+    }
+  }
+}
+Rejected 20 changes
+parent32 bitness wrong direction
+parent32 error missing child
+parent32 stale handles missing child
+parent32 exit output/status
+child32 pid PID
+child32 challenge output/status
+child32 cwd working directory
+child32 quotes command line
+parent64 bitness wrong direction
+parent64 error missing child
+parent64 stale handles missing child
+parent64 exit output/status
+child64 pid PID
+child64 challenge output/status
+child64 cwd working directory
+child64 quotes command line
+1117 health
+serial process child count
+cold-boot persistence missing/changed /Users/Owner/Documents/parent32.bin
+ISO media

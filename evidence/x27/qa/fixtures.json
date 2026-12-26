@@ -1,0 +1,27 @@
+{
+  "product": "{B43A625E-D339-41C1-9A14-F08851E62EB3}",
+  "arch": "x64;1033",
+  "files": {
+    "parent32.exe": "f6624dc4c1e13fef6a56ef33dc772df369962b4e3656672278f670c4f21f7654",
+    "child 32.exe": "c0d841e74df23852ffcd0e5d5a134f6d2fe0438ba3c61c6a24c8b5656f8438bc",
+    "parent64.exe": "7d77a752b7a4e456d424de4fab474313158d31866c4a6627e7631a2979de0185",
+    "child 64.exe": "b73f20fd8dcd5d8edb4d3fe5d110c4e2cd660b41210d1f5a7c90ed8d2682cb12"
+  },
+  "sha256": "db52ab5f1233d924ba304a3dd82865b1a91debf14d2b60385d7b410b1dad2924",
+  "cases": {
+    "32": {
+      "cmd": "\"child 64.exe\" \"two words dcde48ab01\" \"\" end",
+      "missing": "\"absent dcde48ab01.exe\" \"two words\"",
+      "cwd": "C:\\Users\\Owner\\Documents\\Run dcde48ab01",
+      "report": "parent32.bin",
+      "challenge": "42e1184ea5b21a24727f5ed42e9f4d34"
+    },
+    "64": {
+      "cmd": "\"child 32.exe\" \"two words bf1445de66\" \"\" end",
+      "missing": "\"absent bf1445de66.exe\" \"two words\"",
+      "cwd": "C:\\Users\\Owner\\Documents\\Run bf1445de66",
+      "report": "parent64.bin",
+      "challenge": "679b9eb13bc7e47902a2382bdc6199b7"
+    }
+  }
+}

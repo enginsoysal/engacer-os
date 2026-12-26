@@ -1,0 +1,33 @@
+kernel/windows8/process.c 82b97d4863737f1d5b629191380179c2ca911406aead5d4e3e3557961ed74cbb
+kernel/windows8/process142.inc b09900d16472a5dd04cb2cc5ed6ce78c8c3c301b3ae284de1ed25872f471202b
+kernel/windows8/path143.inc 09067f59eca606fa03775b1482b986e3e760442095a37dc9ec2872d2e30afe18
+kernel/windows8/pe32_apis1410.inc 4cd9e87523d6d0da8ccc618fd93b50d60f39c05ede3afae155f3cf67ee67ef8f
+include/engine/windows8.h fa8ced893f55d7fbd9b63de1b5e764e1117ed8ea4ee8f228a9ab060c350a6e49
+kernel/windows8/unicode143.inc 7e53b8018d924aa80cfa9a75d28da68aa6a3ccf4fb27138b8e06be7109a082f5
+kernel/windows8/unicode-table143.inc d3c4ff60ac7ea152682746efc92deb4d00216547dd580abec9ca534c03271171
+kernel/windows8/path-core143.inc 4a4f9894ec60747e02203f0f08d7c16d8c38b9b8dc5015a09365e4f199dad3d2
+kernel/windows8/pe32_process27.inc 14db71032c410c244a0d657b2c968c3cf3d934540ffda317987c6e9c17393901
+production 0 matched None
+detected 1 stdcall '{"CreateProcessW",10'
+detected 2 quoted command 'status=launch_process27(request,&child'
+detected 3 explicit directory 'copy8(request.directory,path.native'
+detected 4 x86 to amd64 'spaces142[caller],compat_x86,0'
+detected 5 process tree 'parent_pid=spaces142[caller]->input.process_id'
+detected 6 distinct handles 'child.thread&'
+detected 7 wait pending 't->wait_count=1'
+detected 8 still active 'uint32_t active=259'
+detected 9 wrong kind 'if(required&&kind!=required)'
+detected 10 thread code 'o->code:o->primary_code'
+detected 11 exit code 'o->code:o->primary_code'
+detected 12 directory size 'if(args[0]<=n)return n+1;'
+detected 13 directory view 'out[n]=0;\n return user8(args[1]'
+detected 14 relative output 'else error=startup_path27(&context,cwd,sizeof(cwd));'
+detected 15 missing child 'if(!e||e->kind!=1)return 2;'
+detected 16 clear handles 'uint32_t result[4]={0}'
+detected 17 unclosed quote 'if(!n||(quoted&&!*line))'
+detected 18 missing directory 'if(!directory||directory->kind!=2)return -3;'
+detected 19 inherit rejected 'a[3]||a[4]||a[5]'
+detected 20 old generation 'h->live&&h->generation==((handle&UINT64_C(0x1fffffff))>>6)'
+detected 21 amd64 to x86 'compat_x86=1;error=0;'
+detected 22 amd64 missing 'if(status)return status;\n return user8(result_address'
+Compiled production paths, launch dispatch and handle logic. RAM fixture simulates user memory, volume, child startup, permission checks, environment, secondary PE validation and wait completion. No guest execution.
