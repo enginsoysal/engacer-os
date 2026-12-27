@@ -1,0 +1,2 @@
+Interpreter subset from https://github.com/wfeldt/libx86emu at ce81129c57fdfbf690bebc210a8db97d926cc5e7. See LICENSE and LICENSE_INFO. The platform selection in include/x86emu_int.h disables host port I/O and native timestamps. This copy contains the decoder, operations and headers. All guest access is through the process-local memory adapter. Native PE mappings are separate.
+The segment-name array in decode.c includes its terminating NUL for the pinned compiler.
