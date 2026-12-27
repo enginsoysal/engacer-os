@@ -41,7 +41,8 @@ static int64_t pe32_inspect20(uint64_t result){
  child->live=1;child->slot=target;child->compat_x86=1;
  input8.command=W8_INSPECT;input8.process_id=child->pid;
  copy8(input8.source,path,sizeof(input8.source));
- const uint32_t base=W8_PE32_IMAGE1410;
+ const uint32_t base=pe32_base36(&image);
+ space->compat_image36=base;space->compat_size36=image.bytes;
  int64_t status=-8;
  if(prepare_space_tables1410())goto done;
  serial_text("PE32_MAP");pe32_field20(child->pid);pe32_field20(base);pe32_field20(image.preferred);

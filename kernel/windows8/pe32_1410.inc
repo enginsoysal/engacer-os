@@ -87,7 +87,19 @@ static inline unsigned pe32_fill25(const char *source,const win_pe32_image1410 *
  }
  return pe32_relocate1410(image,base);
 }
+/* Use the installed kernel's reserved PE window only for images
+ * without base relocations. All other images retain their normal slot. */
+static inline uint32_t pe32_base36(const win_pe32_image1410 *image){
+#if defined(ENGINE_M14) && !defined(ENGINE_SETUP_MEDIA75)
+ if(!image->directories[5].bytes&&image->bytes&&
+    w8_fixed_pe_range1412(image->preferred,image->bytes))return image->preferred;
+#else
+ (void)image;
+#endif
+ return W8_PE32_IMAGE1410;
+}
 static inline unsigned pe32_map1410(const char *source,const win_pe32_image1410 *image){
- uint32_t base=W8_PE32_IMAGE1410;
- return !w8_user_range1410(1,base,image->bytes)||map8(base,image->bytes,3)||pe32_fill25(source,image,base);
+ uint32_t base=pe32_base36(image);
+ if(base==W8_PE32_IMAGE1410&&!w8_user_range1410(1,base,image->bytes))return 1;
+ return map8(base,image->bytes,3)||pe32_fill25(source,image,base);
 }

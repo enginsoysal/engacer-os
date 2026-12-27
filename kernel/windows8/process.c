@@ -104,6 +104,7 @@ typedef struct {
  uint64_t tls24;
  unsigned event_generation24,events24[32];
  uint16_t *compat_regions22;
+ uint32_t compat_image36,compat_size36;
  struct {uint32_t start,end;} compat_data36[32];
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
@@ -467,7 +468,14 @@ static uint64_t allocate8(void){
 }
 static unsigned user_range8(uint64_t address,uint64_t bytes){
 #ifdef ENGINE_M14
- return w8_user_range1410(spaces142[active_space142]->compat_x86,address,bytes);
+ const private_space142 *space=spaces142[active_space142];
+#ifndef ENGINE_SETUP_MEDIA75
+ if(space->compat_x86&&space->compat_size36&&w8_fixed_pe_range1412(address,bytes)){
+  uint64_t delta=address-space->compat_image36;
+  return delta<space->compat_size36&&bytes<=space->compat_size36-delta;
+ }
+#endif
+ return w8_user_range1410(space->compat_x86,address,bytes);
 #else
  return w8_user_range1410(0,address,bytes);
 #endif

@@ -114,7 +114,7 @@ static unsigned pe32_bind_at25(uint32_t base,const win_pe32_image1410 *image,res
  return 1;
 }
 static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
- return pe32_bind_at25(W8_PE32_IMAGE1410,image,0,0);
+ return pe32_bind_at25(pe32_base36(image),image,0,0);
 }
 static unsigned pe32_install_thunks1410(void){
  if(map8(PE32_THUNKS1410,4096,3))return 1;
@@ -144,9 +144,12 @@ static unsigned pe32_install_thunks1410(void){
 static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_t *stack){
  win_pe32_image1410 image;
  if(!pe32_parse_file1410(source,&image)||
-    image.directories[9].bytes||image.directories[13].bytes||image.directories[14].bytes||
-    pe32_map1410(source,&image)||pe32_install_thunks1410()||
-    pe32_bind_imports1410(&image)||pe32_protect1410(W8_PE32_IMAGE1410,&image)||
+    image.directories[9].bytes||image.directories[13].bytes||image.directories[14].bytes)return 1;
+ const uint32_t base=pe32_base36(&image);
+ spaces142[active_space142]->compat_image36=base;
+ spaces142[active_space142]->compat_size36=image.bytes;
+ if(pe32_map1410(source,&image)||pe32_install_thunks1410()||
+    pe32_bind_imports1410(&image)||pe32_protect1410(base,&image)||
     map8(PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3)||map8(PE32_TEB1410,4096,3))return 1;
  /* Record data extents from the checked image, never from mutable guest headers. */
  private_space142 *space36=spaces142[active_space142];
@@ -155,7 +158,7 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
  for(unsigned i=0;i<image.sections;++i){
   const win_pe32_section1410 *s=image.section+i;
   if((s->flags&0xa0000000u)!=0x80000000u)continue;
-  uint32_t start=W8_PE32_IMAGE1410+s->rva;
+  uint32_t start=base+s->rva;
   space36->compat_data36[used36].start=start;
   space36->compat_data36[used36++].end=start+((s->size+4095u)&~4095u);
  }
@@ -173,6 +176,6 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
  command[used]=0;
  if(user8(PE32_COMMAND1410,command,(used+1)*sizeof(*command),1))return 1;
  uint32_t returning=PE32_EXIT_RETURN1410;
- *entry=W8_PE32_IMAGE1410+image.entry;*stack=PE32_STACK1410-4;
+ *entry=base+image.entry;*stack=PE32_STACK1410-4;
  return user8(*stack,&returning,sizeof(returning),1);
 }
