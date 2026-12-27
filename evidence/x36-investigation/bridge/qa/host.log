@@ -1,0 +1,51 @@
+commit 3a217b9f3b5772cd6f1b6f2289fe9a08f24289f4
+bf1e4a5a6c1b3668478eb1ce226eb5e48a726de56332ade4575bc27374eade8a include/engine/windows8.h
+71ddbd4bb53a65a2935a7e9f7266d1cfbda4753ea694c92da0326e34c422924b include/engine/winmap146.h
+a6fd2bfa27ac444492ed16f6d46102acfa021ab15fcab8c883d6130179bdbd38 include/engine/winpe32_1410.h
+8725f14c8b1136cb0f0becd790285668dc5b5caf83d8fd118e9e017a784b15f1 third_party/libx86emu/decode.c
+319492eceedf5976faca04db6adbae768e720d4430440c600e776308e7681ad2 third_party/libx86emu/include/decode.h
+32b7fd1bf90a6544abd44d25d31ada87f0177ba9a654de446017d48fc007fd55 third_party/libx86emu/include/mem.h
+35cc118db25f5ec6a209db91c8efb8af2886ef1cec4ed99fc21a11e85057d1ef third_party/libx86emu/include/ops.h
+817f383d227a9dbea0415a0ba704410ab12b3a31bab0eb525e2cb9e3b5ef1161 third_party/libx86emu/include/prim_ops.h
+98f148f53b151e63938d97b5b62c851d07bea32b6ca394c38a7b33ad7fb79eec third_party/libx86emu/include/x86emu.h
+6d74bf9035aa59fb444940452fb2be93d1e2bd7d6df99d3f869778e41a2d0446 third_party/libx86emu/include/x86emu_int.h
+2554b5035c71b0bf9beb25342ce47ab152827a7d216879a657085bd88df9b864 third_party/libx86emu/ops.c
+398e963ce062bcd9f6091de1f5b7a938534415a95b84d037351ddcee3a290cf9 third_party/libx86emu/ops2.c
+c5aa6b49c2da8d636f794951e3d9bd9aa71835b3ceaf5234632eb3558e03f11f third_party/libx86emu/prim_ops.c
+d7c38a3ca306f37b7c57b61fcabfc572aaa4fa944efe9eae1311d4df82d435d5 user/windows8/bridge-files36.inc
+b7f82f1461071e5827db73acfd313172f58801ce73018f9a9536d2994f47f080 user/windows8/bridge36.c
+21fd76cdd83b82053d024cc7f3b2c993209a45b274611e57d9369b2aa9244e4d user/windows8/interpret36.c
+6c13f95d8d9edc7200b9748272bc1606843b40f2639beedd528002ad43cdf385 user/windows8/interpret36.h
+be9b785330d8fd2f02238cc575f4862a891b93ac3b7c5301e651eeb217c5df5d user/windows8/providers145.inc
+1.exe 93bcedcbcd0a57c5d6157b2a974ae745289de18ff05d8b924cae67e7ad913562 seed 8405
+1 {'status': 0, 'exit': 8460, 'live': 0, 'vm': 0, 'views': 0, 'wrongProviderCalls': 3, 'closed': 1, 'last': 487, 'checks': 16, 'imports': 16, 'steps': 152, 'openHandles': 0, 'translatedHandles': 0, 'lastImport': 'VirtualFree'}
+2.exe c2622fc98db3fd3d9d0321bf6a1470601ee3b4cd45552116ca573acaf7d16be0 seed 30889
+2 {'status': 0, 'exit': 30931, 'live': 0, 'vm': 0, 'views': 0, 'wrongProviderCalls': 0, 'closed': 0, 'last': 0, 'checks': 16, 'imports': 18, 'steps': 160, 'openHandles': 0, 'translatedHandles': 0, 'lastImport': 'LocalFree'}
+3.exe 97156474a54d549f927e1f02b27d7e04b8dcc35c8e90f3a73c6256deef762484 seed 25094
+3 {'status': 0, 'exit': 25149, 'live': 0, 'vm': 0, 'views': 0, 'wrongProviderCalls': 3, 'closed': 1, 'last': 487, 'checks': 16, 'imports': 17, 'steps': 159, 'openHandles': 0, 'translatedHandles': 0, 'lastImport': 'VirtualFree'}
+4.exe ff7f00c756497caf0fa27d6a412b9a5904e47330330f39a6773e55c1d19b2c45 seed 31450
+4 {'status': 0, 'exit': 31450, 'live': 0, 'vm': 0, 'views': 0, 'wrongProviderCalls': 0, 'closed': 1, 'last': 8, 'checks': 16, 'imports': 3, 'steps': 29, 'openHandles': 0, 'translatedHandles': 0, 'lastImport': 'CloseHandle'}
+5.exe c0c748cff164ce6671f115a66c51226eb406491514d23f3efc2acb566f54aa1f seed 13932
+5 {'status': 0, 'exit': 13932, 'live': 0, 'vm': 0, 'views': 0, 'wrongProviderCalls': 0, 'closed': 0, 'last': 8, 'checks': 16, 'imports': 1, 'steps': 10, 'openHandles': 0, 'translatedHandles': 0, 'lastImport': 'VirtualAlloc'}
+6.exe fb845f224c8107380b2489f7ae7ad468f5274c76d582dbeeac32d4592fc5360d seed 16334
+6 {'status': 50, 'exit': 0, 'live': 0, 'vm': 0, 'views': 0, 'wrongProviderCalls': 0, 'closed': 0, 'last': 0, 'checks': 16, 'imports': 1, 'steps': 3, 'openHandles': 0, 'translatedHandles': 0, 'lastImport': 'LocalAlloc'}
+7.exe 6ec350b65cd89b45092fbd8ad99370817d25dbdba323bc353f57febddde8a09c seed 58132
+7 {'status': 0, 'exit': 58132, 'live': 1, 'vm': 0, 'views': 0, 'wrongProviderCalls': 0, 'closed': 0, 'last': 0, 'checks': 16, 'imports': 1, 'steps': 12, 'openHandles': 1, 'translatedHandles': 1, 'lastImport': 'CreateFileMappingA'}
+OBSERVATION 7 open RAM handles 1 translation nodes 1
+8.exe a35e14565deb0138c07c15a5dd55fb74fd31e3e91184460619e55c93a25b2202 seed 46975
+8 {'status': 6, 'exit': 0, 'live': 0, 'vm': 0, 'views': 0, 'wrongProviderCalls': 0, 'closed': 0, 'last': 0, 'checks': 16, 'imports': 1, 'steps': 4, 'openHandles': 0, 'translatedHandles': 0, 'lastImport': 'HeapAlloc'}
+9.exe 6a0c2f141f6ed4f8946e0dea7a23f2d506a3f9e94f9531daccf262f861014280 seed 40278
+9 {'status': 8, 'exit': 0, 'live': 0, 'vm': 0, 'views': 0, 'wrongProviderCalls': 0, 'closed': 0, 'last': 0, 'checks': 16, 'imports': 1, 'steps': 7, 'openHandles': 1, 'translatedHandles': 0, 'lastImport': 'CreateFileMappingA'}
+OBSERVATION 9 open RAM handles 1 translation nodes 0
+10.exe b6aea280fe93eb7846de8ab5eca810cb5b881cca758a30428994fa9df899f100 seed 15311
+10 {'status': 0, 'exit': 15405, 'live': 0, 'vm': 0, 'views': 0, 'wrongProviderCalls': 0, 'closed': 0, 'last': 0, 'checks': 16, 'imports': 5, 'steps': 48, 'openHandles': 0, 'translatedHandles': 0, 'lastImport': 'HeapFree'}
+Rejected compiled mutation 2 'if(b->start==address&&b->owner==owner){' failed release36(p,a,1)&&release36(p,b,2)
+Rejected compiled mutation 2 'if(take)memcpy(span36' ('exit', 30931, 205)
+Rejected compiled mutation 2 'return return36(p,3,old?old:UINT32_MAX);' ('exit', 30931, 202)
+Rejected compiled mutation 1 'return base+(address-b->start);' failed span36(p,rw+18,1,1)==backing+18&&!span36(p,rw+18,2,0)
+Rejected compiled mutation 3 'if(r&&!release36(p,a[1],0))return 998;\n  break;\n case C36(VirtualAlloc):' ('status', 0, 998)
+Rejected compiled mutation 4 'if(!r){f_UnmapViewOfFile((void*)(uintptr_t)result.handle);last8(8);}' ('views', 0, 1)
+Rejected compiled mutation 5 'if(!r){f_VirtualFree(memory,0,0x8000);last8(8);}' ('vm', 0, 1)
+Rejected compiled mutation 10 'if(block){' ('exit', 15405, 225)
+Rejected compiled mutation 8 'if(arg!=HEAP)return 6;' ('status', 6, 87)
+Host probes finished. Modes 7 and 9 observe lifetime only. No ISO or QEMU.
