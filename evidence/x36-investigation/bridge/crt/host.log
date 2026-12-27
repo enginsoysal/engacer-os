@@ -1,0 +1,48 @@
+commit b6bd80f1b6341169b518027f083a7e147e4e8383
+088f92eb39e4616348b3d8bdb6f62d43d4a875a93054ad1fad9dfe3350837149 include/engine/base.h
+a6fd2bfa27ac444492ed16f6d46102acfa021ab15fcab8c883d6130179bdbd38 include/engine/winpe32_1410.h
+8725f14c8b1136cb0f0becd790285668dc5b5caf83d8fd118e9e017a784b15f1 third_party/libx86emu/decode.c
+319492eceedf5976faca04db6adbae768e720d4430440c600e776308e7681ad2 third_party/libx86emu/include/decode.h
+32b7fd1bf90a6544abd44d25d31ada87f0177ba9a654de446017d48fc007fd55 third_party/libx86emu/include/mem.h
+35cc118db25f5ec6a209db91c8efb8af2886ef1cec4ed99fc21a11e85057d1ef third_party/libx86emu/include/ops.h
+817f383d227a9dbea0415a0ba704410ab12b3a31bab0eb525e2cb9e3b5ef1161 third_party/libx86emu/include/prim_ops.h
+98f148f53b151e63938d97b5b62c851d07bea32b6ca394c38a7b33ad7fb79eec third_party/libx86emu/include/x86emu.h
+6d74bf9035aa59fb444940452fb2be93d1e2bd7d6df99d3f869778e41a2d0446 third_party/libx86emu/include/x86emu_int.h
+2554b5035c71b0bf9beb25342ce47ab152827a7d216879a657085bd88df9b864 third_party/libx86emu/ops.c
+398e963ce062bcd9f6091de1f5b7a938534415a95b84d037351ddcee3a290cf9 third_party/libx86emu/ops2.c
+c5aa6b49c2da8d636f794951e3d9bd9aa71835b3ceaf5234632eb3558e03f11f third_party/libx86emu/prim_ops.c
+a1ab2d5c87c06e37e1d1f7649fe86aad48ae2f5bc4d6119ebc2ab81fc093df52 user/windows8/bridge-crt36.inc
+624429b19abfc8b5d2d3b37cca7283aebab08f034414b19ddbec20a009d6a46e user/windows8/bridge36.c
+21fd76cdd83b82053d024cc7f3b2c993209a45b274611e57d9369b2aa9244e4d user/windows8/interpret36.c
+6c13f95d8d9edc7200b9748272bc1606843b40f2639beedd528002ad43cdf385 user/windows8/interpret36.h
+be9b785330d8fd2f02238cc575f4862a891b93ac3b7c5301e651eeb217c5df5d user/windows8/providers145.inc
+1.exe 56b3312df4f1b37b4a7f9e79fdad492d7bd5dac0c56a4110d8c3f8b1af938154 seed 50754
+1 {'status': 0, 'exit': 50827, 'live': 0, 'printed': 0, 'calls': 17, 'cdecl': 17, 'wrongStack': 0, 'steps': 532, 'lastImport': 'free'}
+2.exe 517b35a7c15539041728cc41ae4e368980f46335d2ed9bf17dc532d04d166d70 seed 52805
+2 {'status': 0, 'exit': 52935, 'live': 0, 'printed': 0, 'calls': 20, 'cdecl': 20, 'wrongStack': 0, 'steps': 286, 'lastImport': 'wcslen'}
+3.exe 3c7bb6635c362e2d4446e6acf609b4369fafe61e722c541fc99a2b1c418dd0d5 seed 6174
+3 {'status': 87, 'exit': 0, 'live': 0, 'printed': 0, 'calls': 2, 'cdecl': 1, 'wrongStack': 0, 'steps': 9, 'lastImport': 'memcpy'}
+4.exe 3c1cca20ac9dcb3b5f6b1d67b859304dd8df6d2bd65d7701ab3934de606bb88d seed 36003
+4 {'status': 87, 'exit': 0, 'live': 0, 'printed': 0, 'calls': 3, 'cdecl': 2, 'wrongStack': 0, 'steps': 13, 'lastImport': 'free'}
+5.exe 76f5f65b44b6a0f9c11a6c330e7c4019e6378f4f7441dea1b8cb94193566bf17 seed 18695
+5 {'status': 0, 'exit': 18695, 'live': 0, 'printed': 0, 'calls': 3, 'cdecl': 3, 'wrongStack': 0, 'steps': 26, 'lastImport': 'realloc'}
+6.exe cdded433c0bacfeb3251c739940e2fa650fff45420e7710ac8f6f38438c4e5d6 seed 43745
+6 {'status': 0, 'exit': 43745, 'live': 0, 'printed': 0, 'calls': 1, 'cdecl': 0, 'wrongStack': 0, 'steps': 3, 'lastImport': '_exit'}
+7.exe 0733eb42ed618112dca2744485cbf84df9dc17a793510ecf45e8858cb70a3b70 seed 12670
+7 {'status': 0, 'exit': 3, 'live': 0, 'printed': 1, 'calls': 1, 'cdecl': 0, 'wrongStack': 0, 'steps': 2, 'lastImport': 'abort'}
+8.exe 73f1d1447e430fd2b02b7d82039bd2c1832cb8efc4ed510ca9052e217bd68b2b seed 57922
+8 {'status': 0, 'exit': 3, 'live': 0, 'printed': 1, 'calls': 1, 'cdecl': 0, 'wrongStack': 0, 'steps': 2, 'lastImport': '_purecall'}
+9.exe 90aa8970061d37524a3d3f2539be6f8bcf7a26ea56c92c51286cd4706dfebfaa seed 18420
+9 {'status': 50, 'exit': 0, 'live': 0, 'printed': 0, 'calls': 1, 'cdecl': 0, 'wrongStack': 0, 'steps': 4, 'lastImport': 'stricmp'}
+10.exe ef3c5207671352bfbcfaf099cfb7684a978ae3a8329c6c7f36abe5d80083529a seed 55810
+10 {'status': 0, 'exit': 55945, 'live': 0, 'printed': 0, 'calls': 3, 'cdecl': 3, 'wrongStack': 0, 'steps': 28, 'lastImport': 'free'}
+11.exe 7e884a4cf63ba7baa16643d759a05f3295833e759e582e15aaf9e743a76defc2 seed 51231
+11 {'status': 87, 'exit': 0, 'live': 0, 'printed': 0, 'calls': 2, 'cdecl': 1, 'wrongStack': 0, 'steps': 13, 'lastImport': 'strncpy'}
+OBSERVED adjacent padded copy refused 11
+12.exe 84dc7464050ac8649fad4065ebff8a2b2cb360a569b2eb41cbfbc1216488e886 seed 2626
+12 {'status': 998, 'exit': 0, 'live': 0, 'printed': 0, 'calls': 2, 'cdecl': 1, 'wrongStack': 0, 'steps': 7, 'lastImport': 'strlen'}
+13.exe 252b2f4bb48ddf10b966f5496a86be92a5780bc57bdbe6047cc1c2bfc2a0b86e seed 21623
+13 {'status': 87, 'exit': 0, 'live': 0, 'printed': 0, 'calls': 2, 'cdecl': 1, 'wrongStack': 0, 'steps': 13, 'lastImport': 'wcsncpy'}
+OBSERVED adjacent padded copy refused 13
+14.exe 1ae6e06e3488e8114788f0f063c7f8291e518c8794b6bcb2d1431bd3e6af7cc5 seed 14479
+14 {'status': 87, 'exit': 0, 'live': 0, 'printed': 0, 'calls': 2, 'cdecl': 1, 'wrongStack': 0, 'steps': 8, 'lastImport': 'realloc'}
