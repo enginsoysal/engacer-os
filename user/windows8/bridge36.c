@@ -138,8 +138,10 @@ static unsigned memory36(interp36 *p,unsigned op,unsigned arg){
  }
  return return36(p,4,block);
 }
+#include "bridge-crt36.inc"
 static unsigned call36(interp36 *p,const char *module,const char *symbol){
  unsigned id=library36(module),op=shape36(id,symbol);
+ if(id==2)return crt36(p,crt_id36(symbol));
  if(!op){
   unsigned sig=id==1?signature36(symbol):0;
   if(!sig)return 50;
@@ -217,7 +219,7 @@ static unsigned call36(interp36 *p,const char *module,const char *symbol){
  if(address<65536)return 50;
  unsigned status=string36(p,address,0,text,sizeof(text));
  if(status)return status;
- unsigned shared=index==1&&signature36(text);
+ unsigned shared=(index==1&&signature36(text))||(index==2&&crt_id36(text));
  if(!shared&&!shape36(index,text)){
   /* Dynamic lookup can be optional. Report ERROR_PROC_NOT_FOUND and
    * no address. A direct call to an unimplemented import still stops. */
