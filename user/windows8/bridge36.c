@@ -33,7 +33,7 @@ static unsigned shape36(unsigned lib,const char *s){
   "InitializeCriticalSection","EnterCriticalSection","TryEnterCriticalSection",
   "LeaveCriticalSection","DeleteCriticalSection","MultiByteToWideChar","WideCharToMultiByte","GetModuleFileNameW","GetModuleFileNameA",
   "LocalAlloc","LocalFree","LocalSize","GetProcessHeap","HeapAlloc","HeapFree","HeapSize",
-  "HeapReAlloc","GetModuleHandleA","GetModuleHandleW","lstrlenA","lstrlenW"};
+  "HeapReAlloc","GetModuleHandleA","GetModuleHandleW","lstrlenA","lstrlenW","RaiseException"};
  for(unsigned i=0;i<sizeof(names)/sizeof(*names);i++)if(equal8(names[i],s))return i+1;
  return 0;
 }
@@ -140,7 +140,13 @@ static unsigned memory36(interp36 *p,unsigned op,unsigned arg){
 }
 static unsigned call36(interp36 *p,const char *module,const char *symbol){
  unsigned id=library36(module),op=shape36(id,symbol);
- if(!op)return id==1?files36(p,signature36(symbol)):50;
+ if(!op){
+  unsigned sig=id==1?signature36(symbol):0;
+  if(!sig)return 50;
+  unsigned rc=files36(p,sig);
+  if(rc){print8("x86 call failed: ");print8(symbol);print8("\n");}
+  return rc;
+ }
  if(op<=7||op==14){
   void *fn=resolve8(module,symbol,0);
   if(!fn)return 127;
@@ -150,6 +156,17 @@ static unsigned call36(interp36 *p,const char *module,const char *symbol){
  if(op==27)return return36(p,0,0x62000000u);
  unsigned arg;
  if(load_word36(p,1,&arg))return 998;
+ if(op==36){
+  /* The interpreter has no SEH chain. A software exception is therefore
+   * unhandled. Never enter AMD64 unwinding with a PE32 stack or return
+   * to the faulting program as if a handler had run. */
+  unsigned flags,count,args;
+  if(load_word36(p,2,&flags)||load_word36(p,3,&count)||load_word36(p,4,&args))return 998;
+  if(count>15||(flags&~1u))return 87;
+  if(count&&!span36(p,args,count*4,0))return 998;
+  print8("Unhandled x86 software exception ");number8(arg);print8("\n");
+  return arg?arg:574;
+ }
  if(op>=24)return memory36(p,op,arg);
  if(op>=15){
   void *fn=resolve8(module,symbol,0);
@@ -210,7 +227,7 @@ static unsigned call36(interp36 *p,const char *module,const char *symbol){
   ((void (MS *)(unsigned))set)(127);
   return return36(p,2,0);
  }
- if(!shared&&!procedure36(libraries36[index].module,text))return return36(p,2,0);
+ if(!shared&&shape36(index,text)!=36&&!procedure36(libraries36[index].module,text))return return36(p,2,0);
  unsigned gate=gate36(p,provider_names145[index],text);
  return gate?return36(p,2,gate):8;
 }
@@ -227,6 +244,9 @@ NORETURN void run_interpreted36(void){
    if(!unload_module36(libraries36[i].module)){if(!status)status=6;break;}
    --libraries36[i].refs;
   }
+ print8("x86 setup instructions=");number8(result.steps);
+ print8(" last call=");print8(result.module);print8("!");print8(result.symbol);
+ print8(" exit=");number8(status?status:result.exit_code);print8("\n");
  if(status){
   print8("x86 installer stopped. Last import: ");print8(result.module);print8("!");print8(result.symbol);print8("\n");
   exit8(status);
