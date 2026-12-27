@@ -1,0 +1,20 @@
+emulator ce81129c57fdfbf690bebc210a8db97d926cc5e7
+trial.py 3a5d16c378f506d3c07117ac830257621346791dd152769a5ff77e5c1dd44e73
+probe.c af4af030849ae4c6f88f4b0bfb0d82876ca8e79eb47c80852872ce908a6e887e
+MSI 6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681
+Binary.WrappedExe 95785328 a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816
+rejected unrelated fixture
+rejected truncated fixture
+image 286720 imports 5 payload 565ece9a3c17d359099aa1150df2f631ca9154745e986c38a9eeac411b64395c
+first import EIP 0x70000000 index 0 {"engine": 8, "first_import": "KERNEL32.DLL!LoadLibraryA", "reads": 4621367, "steps": 2238625, "stop": 1, "writes": 135256}
+rejected short header 10
+rejected invalid size 11
+rejected missing permissions 12
+rejected sha256
+rejected first_import
+rejected engine
+rejected stop
+rejected steps
+rejected reads
+rejected writes
+Matched supplied evidence. 12 negative controls. First import reached only. No API execution, guest boot or installation.

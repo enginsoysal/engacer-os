@@ -1,0 +1,51 @@
+{
+  "media": {
+    "iso": "094d2827d9e2c3f53cf40e832f94bcda8201a1a128ca66b000d889f9e82e5928",
+    "build": "1882a2ed05b8f27211d8ab9bdc65c82e",
+    "commit": "e54a5e430a047311fd659231b88c86632b0bee1c",
+    "checkoutHead": "484fefa26a6d6f48a5f8c7e52c61f0fd0ac48cc9"
+  },
+  "results": {
+    "valid": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 1,
+        "reason": 1,
+        "steps": 2238625,
+        "reads": 4621367,
+        "writes": 135256,
+        "length": 95785328,
+        "image": 286720,
+        "entry": 216992,
+        "dll": "KERNEL32.DLL",
+        "name": "LoadLibraryA",
+        "sha256": "a8ff9b45c5bc8c3f1bcbbffb1c29f487e2eba0d01cf5fa414e617e6dfb1af304"
+      }
+    },
+    "invalid": {
+      "pid": 10,
+      "code": 13,
+      "report": null
+    },
+    "repeat": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 1,
+        "reason": 1,
+        "steps": 2238625,
+        "reads": 4621367,
+        "writes": 135256,
+        "length": 95785328,
+        "image": 286720,
+        "entry": 216992,
+        "dll": "KERNEL32.DLL",
+        "name": "LoadLibraryA",
+        "sha256": "a8ff9b45c5bc8c3f1bcbbffb1c29f487e2eba0d01cf5fa414e617e6dfb1af304"
+      }
+    }
+  },
+  "io1117": 0
+}
+Rejected 81 alterations, including one modified DWORD per report field position and storage error 1117.

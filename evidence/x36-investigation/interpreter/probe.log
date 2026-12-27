@@ -1,0 +1,1 @@
+{"sha256": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816", "observation": {"stop": 1, "first_import": "KERNEL32.DLL!LoadLibraryA", "engine": 8, "steps": 2238625, "reads": 4621367, "writes": 135256}}
