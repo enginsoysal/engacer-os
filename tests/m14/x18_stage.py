@@ -114,8 +114,13 @@ static int64_t offer_dispatch(uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64
  default:return -87;
  }
 }
+static char supplied[]="--name 123";
+static w8_offer18 action_offer(unsigned bytes){
+ return (w8_offer18){.code=CODE,.bytes=bytes,.action={.name="Helper",.binary="Payload",.sequence=1543,
+ .argument_bytes=sizeof(supplied)-1},.arguments=(uintptr_t)supplied};
+}
 static unsigned send_offer(const uint8_t *payload,unsigned bytes){
- w8_offer18 o={.code=CODE,.bytes=bytes};
+ w8_offer18 o=action_offer(bytes);
  engine_sha256(package,sizeof(package),o.package);
  if(offer_dispatch((uintptr_t)&o,0,0,0,0))return 1;
  for(unsigned at=0;at<bytes;){
@@ -140,7 +145,7 @@ API const char *trial(const uint8_t *payload,unsigned bytes){
  generation=99;logged=puts=0;
  CHECK("unwatched",send_offer(payload,bytes)&&CLEAN&&!puts);
  w8_watch18(31,1);
- w8_offer18 o={.code=CODE,.bytes=bytes};
+ w8_offer18 o=action_offer(bytes);
  engine_sha256(package,sizeof(package),o.package);
  CHECK("NoImpersonate flag",offer_dispatch((uintptr_t)&o,0,0,0x800,0)==-87&&CLEAN&&!puts);
  CHECK("extra argument",offer_dispatch((uintptr_t)&o,0,0,0,1)==-87&&CLEAN&&!puts);
@@ -166,6 +171,15 @@ API const char *trial(const uint8_t *payload,unsigned bytes){
  root_info142->job_id147=32;CHECK("replaced job",GRANT&&!puts);root_info142->job_id147=31;
  CHECK("cancel",!w8_drop18(31)&&CLEAN&&GRANT&&!puts&&generation==99);
  w8_watch18(31,1);
+ o.action.argument_bytes=4097;
+ CHECK("oversize arguments",offer18((uintptr_t)&o,0,0)==-87);
+ o=action_offer(bytes);o.action.argument_bytes--;
+ CHECK("short arguments",offer18((uintptr_t)&o,0,0)==-87);
+ o=action_offer(bytes);o.action.binary[1]='/';
+ CHECK("binary identifier",offer18((uintptr_t)&o,0,0)==-87);
+ o=action_offer(bytes);o.action.sequence=0;
+ CHECK("invalid sequence",offer18((uintptr_t)&o,0,0)==-87);
+ o=action_offer(bytes);
  CHECK("partial offer",!offer_dispatch((uintptr_t)&o,0,0,0,0)&&!puts);
  finish_offer18(31,50);
  CHECK("partial finished",GRANT&&CLEAN&&!puts);
@@ -175,6 +189,17 @@ API const char *trial(const uint8_t *payload,unsigned bytes){
  CHECK("different window",w8_stage_state18(31,SOURCE)==1);
  w8_leave18(1,0);
  CHECK("leave",CLEAN&&GRANT&&!puts&&send_offer(payload,bytes));
+ CHECK("snapshot",!start(payload,bytes));
+ supplied[0]='?';
+ CHECK("owned arguments",equal8(stage18.arguments,"--name 123")&&equal8(stage18.action.name,"Helper")&&
+       equal8(stage18.action.binary,"Payload")&&stage18.action.sequence==1543);
+ supplied[0]='-';
+ stage18.arguments[2]^=1;
+ CHECK("argument changed",GRANT&&CLEAN&&!puts&&generation==99);
+ CHECK("argument cleanup",!stage18.arguments[0]&&!stage18.action.name[0]);
+ CHECK("second snapshot",!start(payload,bytes));
+ stage18.action.sequence++;
+ CHECK("order changed",GRANT&&CLEAN&&!puts&&generation==99);
  CHECK("review source",!start(payload,bytes));
  package[50]^=1;
  CHECK("same size source",GRANT&&!puts&&CLEAN&&generation==99);
@@ -216,6 +241,11 @@ API const char *trial(const uint8_t *payload,unsigned bytes){
 """
 adapter=adapter.replace('@DISPATCH@',dispatch[0])
 changes = [
+    ('argument changed','memcmp(hash,stage18.seal,32)','0'),
+    ('order changed','engine_sha256_update(&h,&stage18.action,sizeof(stage18.action));',''),
+    ('invalid sequence','!o.action.sequence||',''),
+    ('binary identifier','!action_name36(o.action.binary)||',''),
+    ('short arguments','stage18.arguments[n]||length8(stage18.arguments)!=n','0'),
     ('NoImpersonate flag','d||e?-87:offer18','e?-87:offer18'),
     ('unwatched','stage18.watched!=input8.process_id||',''),
     ('cancelled review','status==50&&',''),

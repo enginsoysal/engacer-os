@@ -179,7 +179,8 @@ static unsigned writable_code36(msi8_stream_reader *r){
  }
  return 0;
 }
-static unsigned offer_exe18(msia_plan147 *plan,const char *source,unsigned *wx){
+static unsigned offer_exe18(msia_plan147 *plan,const exe_step147 *step,unsigned *wx){
+ const char *source=step->action->source;
  char name[128]="Binary.";
  append8(name,source,sizeof(name));
  msi8_stream_reader r;
@@ -188,6 +189,11 @@ static unsigned offer_exe18(msia_plan147 *plan,const char *source,unsigned *wx){
  w8_offer18 o={0};
  copy8(o.code,plan->code,sizeof(o.code));
  memcpy(o.package,plan->source_sha256,32);
+ copy8(o.action.name,step->action->name,sizeof(o.action.name));
+ copy8(o.action.binary,source,sizeof(o.action.binary));
+ o.action.sequence=step->action->sequence;
+ o.action.argument_bytes=len8(step->arguments);
+ o.arguments=(uintptr_t)step->arguments;
  o.bytes=(unsigned)r.bytes;
  unsigned ok=o.bytes&&o.bytes==r.bytes&&!sys8(W8_SYS_OFFER18,(uintptr_t)&o,0,0,0,0);
  uint8_t block[4088];
@@ -236,10 +242,11 @@ static void review_exes147(msia_plan147 *plan){
   print8("MSI planned EXE sequence=");print_unsigned147(a->sequence);
   print8(" action=");print8(a->name);
   print8(" argument-bytes=");print_unsigned147(len8(steps[i].arguments));print8("\n");
-  free8(steps[i].arguments);
  }
  unsigned wx=0;
- if(count==1&&job8->command==W8_PREVIEW&&offer_exe18(plan,steps[0].action->source,&wx))
+ unsigned offered=count==1&&job8->command==W8_PREVIEW&&offer_exe18(plan,steps,&wx);
+ for(unsigned i=0;i<count;i++)free8(steps[i].arguments);
+ if(offered)
  {
   copy8(job8->message,wx?"Cannot install. The x86 helper requests writable executable code. Stage only copies it.":
          "Stage only copies the helper temporarily. No execution or system rights.",sizeof(job8->message));

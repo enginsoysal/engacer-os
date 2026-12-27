@@ -10,7 +10,9 @@ static struct {
  unsigned watched,job,bytes,received,ready;
  uint64_t generation;
  char source[256],user[256],root[256],file[256];
- uint8_t package[32],payload[32];
+ uint8_t package[32],payload[32],seal[32];
+ w8_action36 action;
+ char arguments[4097];
  stage_page18 *first,*last;
  engine_sha256_context hash;
 } stage18;
@@ -54,6 +56,30 @@ void w8_recover18(void){
  if(v6_remove_trees1412(m6_volume(),(const char*[]){STAGE_DIR18},1)&&find8(STAGE_DIR18))
   serial_text("MSI stage recovery failed 1117\n");
 }
+static unsigned action_name36(const char name[73]){
+ if(!name[0])return 0;
+ for(unsigned i=0;i<73;i++){
+  unsigned c=(uint8_t)name[i];
+  if(!c)return 1;
+  if((c>='a'&&c<='z')||(c>='A'&&c<='Z')||c=='_'||
+     (i&&(c=='.'||(c>='0'&&c<='9'))))continue;
+  return 0;
+ }
+ return 0;
+}
+/* Detect changes between review and the desktop decision. The hash is
+ * internal consistency data, never proof that an installer is trusted. */
+static void seal_action36(uint8_t out[32]){
+ engine_sha256_context h;
+ engine_sha256_init(&h);
+ engine_sha256_update(&h,stage18.root,sizeof(stage18.root));
+ engine_sha256_update(&h,&stage18.generation,sizeof(stage18.generation));
+ engine_sha256_update(&h,stage18.package,sizeof(stage18.package));
+ engine_sha256_update(&h,stage18.payload,sizeof(stage18.payload));
+ engine_sha256_update(&h,&stage18.action,sizeof(stage18.action));
+ engine_sha256_update(&h,stage18.arguments,sizeof(stage18.arguments));
+ engine_sha256_final(&h,out);
+}
 static int offer18(uint64_t request,uint64_t data,uint64_t bytes){
  if(stage18.watched!=input8.process_id||active_space142||input8.command!=W8_PREVIEW||!input8.process_id||
     !prefix8(input8.source,input8.user_root)||stage18.file[0])return -5;
@@ -62,6 +88,15 @@ static int offer18(uint64_t request,uint64_t data,uint64_t bytes){
   if(stage18.job||data||bytes||user8(request,&o,sizeof(o),0)||!o.bytes||
      o.code[38]||!win_product_make147(stage18.root,256,o.code)||
      find8(stage18.root)||app_generation1410(stage18.root,0,&stage18.generation))return -5;
+  unsigned n=o.action.argument_bytes;
+  if(!o.action.sequence||o.action.sequence>32767||
+     !action_name36(o.action.name)||!action_name36(o.action.binary)||
+     n>=sizeof(stage18.arguments)||!o.arguments)return -87;
+  if(user8(o.arguments,stage18.arguments,n+1,0)||
+     stage18.arguments[n]||length8(stage18.arguments)!=n){
+   memset(stage18.arguments,0,sizeof(stage18.arguments));return -87;
+  }
+  stage18.action=o.action;
   stage18.job=input8.process_id;
   copy8(stage18.source,input8.source,256);
   copy8(stage18.user,input8.user_root,256);
@@ -85,7 +120,10 @@ static int offer18(uint64_t request,uint64_t data,uint64_t bytes){
   w8_drop18(stage18.job);return -5;
  }
  stage18.received+=(unsigned)bytes;
- if(stage18.received==stage18.bytes)stage18.ready=engine_sha256_final(&stage18.hash,stage18.payload);
+ if(stage18.received==stage18.bytes){
+  stage18.ready=engine_sha256_final(&stage18.hash,stage18.payload);
+  if(stage18.ready)seal_action36(stage18.seal);
+ }
  return 0;
 }
 unsigned w8_stage_state18(unsigned job,const char *path){
@@ -113,6 +151,8 @@ unsigned w8_stage18(unsigned job,const char *path,const char *user){
  const v6_entry *e=find8(path);
  uint64_t gen;
  uint8_t hash[32];
+ seal_action36(hash);
+ if(memcmp(hash,stage18.seal,32)){w8_drop18(job);return V6_INVALID;}
  unsigned read_error=e&&e->kind==1?hash_file8(path,e->size,hash):13;
  if(read_error==23){serial_text("MSI source read failed 1117\n");w8_drop18(job);return V6_IO;}
  if(read_error||memcmp(hash,stage18.package,32)||
