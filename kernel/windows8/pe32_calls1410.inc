@@ -144,6 +144,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
     ((api==X86_READ1410||api==X86_WRITE1410||api==X86_CLOSE_HANDLE1410)&&
      (args[0]>>30)==3))return pe32_pipe28(frame,api,args);
  if(api==X86_CREATE_PROCESS27)return pe32_spawn27(args);
+ if(api==X86_TEMP32)return pe32_temp32(args);
  if(api==X86_DIRECTORY27)return pe32_directory27(args);
  if(api==X86_EXIT_CODE27||((api==X86_WAIT24||api==X86_CLOSE_HANDLE1410||api==X86_STATUS24)&&
     (args[0]>>29)==1))return pe32_process_handle27(frame,api,args);
