@@ -201,7 +201,15 @@ static unsigned call36(interp36 *p,const char *module,const char *symbol){
  unsigned status=string36(p,address,0,text,sizeof(text));
  if(status)return status;
  unsigned shared=index==1&&signature36(text);
- if(!shared&&!shape36(index,text)){print8("Missing x86 adapter: ");print8(text);print8("\n");return 50;}
+ if(!shared&&!shape36(index,text)){
+  /* Dynamic lookup can be optional. Report ERROR_PROC_NOT_FOUND and
+   * no address. A direct call to an unimplemented import still stops. */
+  print8("Missing x86 adapter: ");print8(text);print8("\n");
+  void *set=resolve8("kernel32.dll","SetLastError",0);
+  if(!set)return 127;
+  ((void (MS *)(unsigned))set)(127);
+  return return36(p,2,0);
+ }
  if(!shared&&!procedure36(libraries36[index].module,text))return return36(p,2,0);
  unsigned gate=gate36(p,provider_names145[index],text);
  return gate?return36(p,2,gate):8;

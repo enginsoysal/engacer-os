@@ -216,6 +216,7 @@ unsigned files36(interp36 *p,unsigned op){
   startup142 start={0};f_GetStartupInfoA(&start);
   unsigned v[17]={68};v[11]=start.flags;v[12]=start.show;
   v[14]=shrink36(start.input);v[15]=shrink36(start.output);v[16]=shrink36(start.error);
+  if((start.input&&!v[14])||(start.output&&!v[15])||(start.error&&!v[16]))return 8;
   memcpy(buf,v,68);break;
  }
  case C36(CreateProcessA):case C36(CreateProcessW):{
@@ -232,7 +233,10 @@ unsigned files36(interp36 *p,unsigned op){
          f_CreateProcessA(app,cmd,0,0,a[5],a[6],0,dir,&startup,&child);
   if(r){
    unsigned ids[4]={shrink36(child.process),shrink36(child.thread),child.process_id,child.thread_id};
-   if(!ids[0]||!ids[1])return 8;
+   if(!ids[0]||!ids[1]){
+    forget36(ids[0]);forget36(ids[1]);f_CloseHandle(child.thread);f_CloseHandle(child.process);
+    return 8;
+   }
    memcpy(pi,ids,sizeof(ids));
   }
   break;
@@ -275,7 +279,14 @@ unsigned files36(interp36 *p,unsigned op){
   break;
  default:return 50;
  }
- if(out){r=shrink36(out);if(!r)return 8;}
+ if(out){
+  r=shrink36(out);
+  if(!r){
+   if(op==C36(FindFirstFileW)||op==C36(FindFirstFileA))f_FindClose(out);
+   else if(op!=C36(GetStdHandle)&&op!=C36(GetCurrentProcess))f_CloseHandle(out);
+   return 8;
+  }
+ }
  return return36(p,n,r);
 }
 #undef C36
