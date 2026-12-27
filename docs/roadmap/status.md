@@ -8,9 +8,11 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.2 laboratory results.** Four standalone readers were tested on the X36.1 development ISO. The latest one interprets the 32-bit helper from the signed Firefox MSI and stops at the request for WideCharToMultiByte with error 50. Only separate test programs exercised recursive locking and UTF-8 conversion. An extra release was refused and a short conversion buffer produced error 122. The recorded logs showed no storage error 1117. The readers are outside the normal installer. There is no X36 release.
+**X36 development build · text conversion.** A new 64-bit Windows test program was installed from its own MSI in QEMU. All 22 UTF-16 to UTF-8 conversion cases matched expectations. The Firefox MSI on a separate clean guest still stopped in review. The development ISO is not a release. X35 remains the download.
 
-[Independent QEMU results, source, limitations and negative tests](https://github.com/enginsoysal/engacer-os/tree/3dc039367a70109a3465591f798cd7ca65666fdc/evidence/x36-investigation/interpreter)
+A separate 32-bit interpreter experiment stopped at the request for LoadLibraryW. Test programs compiled without SSE exercised conversion via static and dynamic calls. Earlier builds with XMM instructions stopped with interpreter exceptions. The recorded logs showed no storage error 1117. None of these tests demonstrates installation of Firefox.
+
+[Independent guest records and limitations](https://github.com/enginsoysal/engacer-os/tree/c1f289d5fe4581bc4f6fb613de566f234c0a8b2e/evidence/x36-investigation/runtime) · [Earlier interpreter trials](https://github.com/enginsoysal/engacer-os/tree/3dc039367a70109a3465591f798cd7ca65666fdc/evidence/x36-investigation/interpreter)
 
 Double-clicking the signed Firefox 160.0.1 x64 MSI in a fresh X35 guest opens Windows Apps. The selected installer action uses a 32-bit helper. **Stage only** copies the helper temporarily. Windows Apps returns error 50 and Firefox remains uninstalled.
 
