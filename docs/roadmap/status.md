@@ -8,9 +8,11 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
+**X36 development · Native i386 memory allocation.** Two QEMU test applications used Engacer's own implementation of the C functions malloc and free. The first completed 4,097 allocation cycles with 8,205 stack checks. The second detected a deliberately changed byte and stopped with exit code 74. Neither log showed error 1117. All five direct import names of the original Firefox helper now resolve in a host inventory. These tests do not demonstrate Firefox installation. [Test results and limits](https://github.com/enginsoysal/engacer-os/tree/62220a4811e11efc8272e9acdf703e07de81e71d/evidence/x36-investigation/crt-native)
+
 **X36.10 · Native 32-bit startup at a fixed address.** In QEMU, Engacer started a test program that requires address 0x400000 and has no relocation table. A second build at 0x580000 installed but failed to start, as expected. These tests used development kernels on cloned disks. X35 remains the download.
 
-**Firefox remains blocked.** Opening the original Firefox 160.0.1 x64 MSI in Files reaches review. The 32-bit helper requests writable executable sections. Engacer offers temporary staging only. Removing the staged file does not install Firefox. The native loader still lacks support for this layout, delayed imports and a required C runtime function. The earlier interpreter experiment has been removed. There is no X36 release ISO.
+**Firefox remains blocked.** Opening the original Firefox 160.0.1 x64 MSI in Files reaches review. The 32-bit helper requests writable executable sections. Engacer offers temporary staging only. Removing the staged file does not install Firefox. The native loader still lacks support for this layout and delayed imports. The earlier interpreter experiment has been removed. There is no X36 release ISO.
 
 [Native loader tests and limitations](https://github.com/enginsoysal/engacer-os/tree/d72df1da2a720a659394492c6eec36c7df8a1a96/evidence/x36-investigation/fixed-native) · [Independent guest evidence](https://github.com/enginsoysal/engacer-os/tree/d72df1da2a720a659394492c6eec36c7df8a1a96/evidence/x36-investigation/fixed-native/qemu) · [MSI action review](https://github.com/enginsoysal/engacer-os/tree/39595f2b63b649777894a268c67e4bdbea2af072/evidence/x36-investigation/action)
 
