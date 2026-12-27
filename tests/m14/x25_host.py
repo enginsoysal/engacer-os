@@ -294,10 +294,26 @@ int main(void){
  CHECK(callback(root,maple_entry,0)&&resume(0)==1&&caller(X86_FREE25)&&!*pte8(root,0)&&symbol(leaf,"AddLeaf")==leaf+birch_symbol,"retained");
  start(X86_FREE25,leaf,0);
  CHECK(callback(leaf,birch_entry,0)&&resume(0)==1&&virtual_pages141==baseline,"unpin");
+ wide("MsVcRt.DlL");
+ uint32_t crt=start(X86_LOAD25,TEXT,0);
+ CHECK(crt&&caller(X86_LOAD25),"system wide");
+ CHECK(!user8(TEXT,"msvcrt.dll",11,1)&&start(X86_LOAD_A36,TEXT,0)==crt,"system ansi");
+ CHECK(symbol(crt,"malloc")==PE32_THUNKS1410+16*X86_MALLOC36,"delay malloc");
+ CHECK(!symbol(crt,"Malloc")&&ERR==127&&!symbol(crt,"ExitProcess")&&ERR==127,"delay missing");
+ CHECK(start(X86_FREE25,crt,0)==1&&symbol(crt,"free")==PE32_THUNKS1410+16*X86_CFREE36,"delay retain");
+ CHECK(start(X86_FREE25,crt,0)==1&&!symbol(crt,"free")&&ERR==126,"delay release");
+ CHECK(!start(X86_FREE25,crt,0)&&ERR==126,"delay stale");
+ wide("KERNEL32.dll");
+ uint32_t core=start(X86_LOAD25,TEXT,0);
+ CHECK(core&&core!=crt&&symbol(core,"GetProcAddress")==PE32_THUNKS1410+16*X86_PROC25,"system core");
+ CHECK(!symbol(core,"free")&&ERR==127&&start(X86_FREE25,core,0)==1,"system scope");
  puts("matched");return 0;
 }
 """
 mutants=[
+ ("delay retain","++l->builtin_refs36[i];","l->builtin_refs36[i]=1;"),
+ ("delay release","--l->builtin_refs36[k];",""),
+ ("delay missing","return address?address:pe32_error1410(127,0);","return address?address:pe32_error1410(126,0);"),
  ("ANSI binding",'"LoadLibraryA"','"LoadLibraryZ"'),
  ("ANSI encoding","if((uint8_t)name[j]>=128)","if((uint8_t)name[j]==128)"),
  ("serialized","if(l&&l->busy)return pe32_error1410(170,0);","if(l&&l->busy)return pe32_error1410(87,0);"),

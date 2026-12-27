@@ -111,6 +111,10 @@ def cases(buf, preferred):
     yield "raw overlap",edit(buf,table+40+20,read32(buf,table+20)),10,None
     yield "virtual overlap",edit(buf,table+40+12,read32(buf,table+12)),10,None
     yield "writable code",edit(buf,table+36,read32(buf,table+36)|0x80000000),10,None
+    delay=opt+96+13*8
+    first=read32(buf,table+12)
+    yield "partial delay descriptor",edit(edit(buf,delay,first),delay+4,33),10,None
+    yield "unmapped delay directory",edit(edit(buf,delay,size_image),delay+4,64),10,None
     yield "data entry",edit(buf,opt+16,read32(buf,table+40+12)),10,None
     yield "missing fixups",edit(buf,opt+136,0,"<Q"),11,None
     yield "odd block",edit(buf,raw_reloc+4,9),11,None
@@ -119,6 +123,7 @@ def cases(buf, preferred):
     yield "self relocation",edit(edit(buf,raw_reloc,reloc),raw_reloc+8,0x3000,"<H"),11,None
 
 mutants = [
+    (parser,"partial delay descriptor","bytes<32u||bytes%32u","bytes<32u"),
     (parser,"bad machine","win_pe32_u161410(coff+4)!=0x014c","0"),
     (parser,"raw overlap","prior->bytes&&target->raw","0&&prior->bytes&&target->raw"),
     (parser,"virtual overlap","target->rva<previous","((void)previous,0)"),
@@ -139,6 +144,7 @@ with TemporaryDirectory() as tmp:
         print(p.name,sha256(p.read_bytes()).hexdigest())
     inputs = [list(cases(fixture(d,b,n),b)) for b,n in [(0x600000,7),(0x53000000,635)]]
     for index,(path,tag,old,new) in enumerate([(None,None,None,None)]+mutants):
+        native = d/f"runner{index}.exe"
         current = originals.copy()
         if path:
             if current[path].count(old)!=1:

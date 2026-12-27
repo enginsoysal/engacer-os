@@ -172,6 +172,7 @@ static unsigned app_work_grant1411(const char *p){__builtin_trap();}
 source+=read('kernel/windows8/unicode143.inc').replace('#include "unicode-table143.inc"',read('kernel/windows8/unicode-table143.inc'))
 source+=read('kernel/windows8/path-core143.inc').replace('#include "unicode143.inc"','')
 source+=portion(read('kernel/windows8/path143.inc'),'static unsigned path_user_string143','static int64_t path_user_resolve1410')
+source+=portion(read('include/engine/windows8.h'),'#define W8_FIXED_PE_BASE1412','static inline unsigned w8_user_range1410(')
 mapper=read('kernel/windows8/pe32_1410.inc')
 header=read('include/engine/winpe32_1410.h')
 source+=header.replace('#include <engine/base.h>','#include <stddef.h>')
