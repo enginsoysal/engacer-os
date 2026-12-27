@@ -1,0 +1,16 @@
+{
+  "utf": {
+    "binary": "de34a558f653d7555ffc80ddfe80b3897c17c6d9f992b27b3b3399dc61d055b9",
+    "exit": 30,
+    "length": 3072,
+    "image": 20480,
+    "entry": 4096,
+    "imports": [
+      "ExitProcess",
+      "GetProcAddress",
+      "LoadLibraryA"
+    ],
+    "msi": "a818cde618096bb3d27ec527b72948689d2974f0f6b29f0dbda5c8e456914964",
+    "bytes": 69632
+  }
+}

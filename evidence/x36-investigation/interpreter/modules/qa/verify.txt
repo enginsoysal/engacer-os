@@ -1,0 +1,61 @@
+{
+  "media": {
+    "iso": "094d2827d9e2c3f53cf40e832f94bcda8201a1a128ca66b000d889f9e82e5928",
+    "build": "1882a2ed05b8f27211d8ab9bdc65c82e",
+    "commit": "e54a5e430a047311fd659231b88c86632b0bee1c",
+    "checkoutHead": "6ef41b0eff6980ba8ea41b43057c280756677bf8"
+  },
+  "results": {
+    "valid": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 2,
+        "reason": 1,
+        "steps": 2238636,
+        "reads": 4621442,
+        "writes": 135259,
+        "length": 95785328,
+        "image": 286720,
+        "entry": 216992,
+        "dll": "KERNEL32.DLL",
+        "name": "GetProcAddress",
+        "module": "KERNEL32.DLL",
+        "request": "LeaveCriticalSection",
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "sha256": "88c5b53f732b45b444129ff5f4a33df2791b3e1eedc214a3ac22d5d365b6d077"
+      }
+    },
+    "invalid": {
+      "pid": 10,
+      "code": 13,
+      "report": null
+    },
+    "repeat": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 2,
+        "reason": 1,
+        "steps": 2238636,
+        "reads": 4621442,
+        "writes": 135259,
+        "length": 95785328,
+        "image": 286720,
+        "entry": 216992,
+        "dll": "KERNEL32.DLL",
+        "name": "GetProcAddress",
+        "module": "KERNEL32.DLL",
+        "request": "LeaveCriticalSection",
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "sha256": "88c5b53f732b45b444129ff5f4a33df2791b3e1eedc214a3ac22d5d365b6d077"
+      }
+    }
+  },
+  "io1117": 0
+}
+Rejected 148 alterations, including one modified DWORD per report field position and storage error 1117.

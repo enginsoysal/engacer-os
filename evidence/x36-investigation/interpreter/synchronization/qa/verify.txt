@@ -1,0 +1,120 @@
+{
+  "media": {
+    "iso": "094d2827d9e2c3f53cf40e832f94bcda8201a1a128ca66b000d889f9e82e5928",
+    "build": "1882a2ed05b8f27211d8ab9bdc65c82e",
+    "commit": "e54a5e430a047311fd659231b88c86632b0bee1c",
+    "checkoutHead": "6ef41b0eff6980ba8ea41b43057c280756677bf8"
+  },
+  "results": {
+    "valid": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 3,
+        "reason": 1,
+        "steps": 2238681,
+        "reads": 4621658,
+        "writes": 135271,
+        "length": 95785328,
+        "image": 286720,
+        "entry": 216992,
+        "dll": "KERNEL32.DLL",
+        "name": "GetProcAddress",
+        "module": "KERNEL32.DLL",
+        "request": "MultiByteToWideChar",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          "6e"
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 0,
+        "sha256": "7671b165c6734fe424cf4bbf80cea2de577f171d6cb51dd8c722b9b2ba788fc5"
+      }
+    },
+    "lock": {
+      "pid": 10,
+      "code": 142,
+      "report": {
+        "version": 3,
+        "reason": 7,
+        "steps": 100,
+        "reads": 355,
+        "writes": 73,
+        "length": 3072,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "KERNEL32.DLL",
+        "request": "DeleteCriticalSection",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          "6e006e"
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        "exit": 142,
+        "sha256": "8916c3075eb9354779647baa7a06b8c46594a990a0b313b66900de4bbfa82240"
+      }
+    },
+    "unowned": {
+      "pid": 10,
+      "code": 13,
+      "report": {
+        "version": 3,
+        "reason": 8,
+        "steps": 87,
+        "reads": 331,
+        "writes": 65,
+        "length": 3072,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "kernel32.dll",
+        "name": "LeaveCriticalSection",
+        "module": "KERNEL32.DLL",
+        "request": "DeleteCriticalSection",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          "6e006e"
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          1,
+          1,
+          1,
+          2,
+          0
+        ],
+        "exit": 0,
+        "sha256": "5974d765c6437ea1b1da182c1dacdc5c08fe16caabf4428ed041675819de7805"
+      }
+    }
+  },
+  "io1117": 0
+}
+Rejected 456 alterations, including one modified DWORD per report field position and storage error 1117.

@@ -1,4 +1,21 @@
-# X36.2 · First imported function, installation still blocked
+# X36.2 · Standalone PE32 reader experiments
+
+**Firefox installation is still blocked.** Four independently rebuilt tools were installed separately from the same X36.1 diagnostic image. The original signed MSI was data for the tools. The normal double-click installer did not run that package in these experiments. X35 remains the download.
+
+| Reader | Last observation with vendor input | Separate checks |
+|---|---|---|
+| [1](qa/README.md) | Stops before LoadLibraryA | Repeat and invalid input |
+| [2](modules/qa/README.md) | Engacer loads its kernel32 provider, resolves LeaveCriticalSection and releases the provider | Repeat and invalid input |
+| [3](synchronization/qa/README.md) | Requests MultiByteToWideChar | Independent i386 fixture enters recursively, checks owner and depth, releases twice and exits with chosen status 142. Extra release refused with 13. |
+| [4](conversion/qa/README.md) | Requests WideCharToMultiByte at 2,238,696 instructions | Same lock input again exits 142. A separate UTF-8 test checks sizing, short buffer error 122, guards and seven UTF-16 units including the surrogate pair. Its chosen exit is 30. |
+
+In every vendor case the reader terminates with 50. The final request resolves in the native provider but has no callable adapter in reader 4. The vendor run made zero lock and conversion calls. The deliberate fixture exits are nonzero and appear as failed jobs in the raw logs. They match independently selected values after the fixture checks. No storage error 1117 was observed. The report mutation counts (81, 148, 456, 462) measure sensitivity to altered evidence, not application coverage.
+
+Run **python -B evidence/x36-investigation/interpreter/compare.py** from the checkout to check the four sets offline. For later builds append /modules, /synchronization or /conversion to the reader directory in the build example below. Follow each linked protocol separately. The earlier reader 3 retained trailing bytes after the string terminator. All three raw reports are preserved. Reader 4 clears the field before reuse.
+
+The adapters support one interpreted thread, a bounded table of private locks and selected conversions via Engacer's providers. They do not model general Windows thread state, concurrent lock contention, arbitrary DLLs, or interpreter isolation for untrusted input. None of the four tools is shipped in the OS. Future work requires shared, typed argument and error handling across providers, actual action execution with MSI identity and rollback, and a fresh guest installation and cold boot before release.
+
+## Original reader 1
 
 Standalone diagnostic for trusted lab inputs only. No ISO or installer workflow change. A separate reader opens Documents/input.msi as data, selects a unique Binary stream referenced by type 3074 actions without evaluating conditions or arguments, and interprets a PE32 image in user-space buffers. It never gives that buffer native execute permission. It stops before the first Windows API and exits with ERROR_NOT_SUPPORTED. There is no x64 Firefox run, installation, registry persistence or rollback test here.
 

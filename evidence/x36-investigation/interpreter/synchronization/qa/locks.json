@@ -1,0 +1,30 @@
+{
+  "lock": {
+    "binary": "c13ed5436f7cfcd673e6795dfa85c139f559066077a51ca0624ab9af54692967",
+    "exit": 142,
+    "length": 3072,
+    "image": 20480,
+    "entry": 4096,
+    "imports": [
+      "ExitProcess",
+      "GetProcAddress",
+      "LoadLibraryA"
+    ],
+    "msi": "4de180eaf16519f6262ece4d2f45b6160f6f767be391ddffb1f090fb10270782",
+    "bytes": 69632
+  },
+  "unowned": {
+    "binary": "5506371cc07d0953e965639721f0f811b93f8408a2337a2cc04bb4b61b2cdbd0",
+    "exit": 209,
+    "length": 3072,
+    "image": 20480,
+    "entry": 4096,
+    "imports": [
+      "ExitProcess",
+      "GetProcAddress",
+      "LoadLibraryA"
+    ],
+    "msi": "3424c8611344472ef0674b6f28d4d55c7c76541d4f85f6fad4026196f4b556a0",
+    "bytes": 69632
+  }
+}

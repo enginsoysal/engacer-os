@@ -1,0 +1,126 @@
+{
+  "media": {
+    "iso": "094d2827d9e2c3f53cf40e832f94bcda8201a1a128ca66b000d889f9e82e5928",
+    "build": "1882a2ed05b8f27211d8ab9bdc65c82e",
+    "commit": "e54a5e430a047311fd659231b88c86632b0bee1c",
+    "checkoutHead": "6ef41b0eff6980ba8ea41b43057c280756677bf8"
+  },
+  "results": {
+    "valid": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 4,
+        "reason": 1,
+        "steps": 2238696,
+        "reads": 4621728,
+        "writes": 135275,
+        "length": 95785328,
+        "image": 286720,
+        "entry": 216992,
+        "dll": "KERNEL32.DLL",
+        "name": "GetProcAddress",
+        "module": "KERNEL32.DLL",
+        "request": "WideCharToMultiByte",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 0,
+        "conversions": 0,
+        "errorQueries": 0,
+        "sha256": "4a5b8e14aad4cda59f8886e886c9cc5c1e6cb692df61a43d0891954c226b8b3a"
+      }
+    },
+    "lock": {
+      "pid": 10,
+      "code": 142,
+      "report": {
+        "version": 4,
+        "reason": 7,
+        "steps": 100,
+        "reads": 355,
+        "writes": 73,
+        "length": 3072,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "KERNEL32.DLL",
+        "request": "DeleteCriticalSection",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        "exit": 142,
+        "conversions": 0,
+        "errorQueries": 0,
+        "sha256": "3350100413b2138c6a1cd12971782b3e3fb3bf50c9e149077225dbbd0ef78064"
+      }
+    },
+    "utf": {
+      "pid": 10,
+      "code": 30,
+      "report": {
+        "version": 4,
+        "reason": 7,
+        "steps": 85,
+        "reads": 350,
+        "writes": 42,
+        "length": 3072,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "KERNEL32.DLL",
+        "request": "GetLastError",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 30,
+        "conversions": 3,
+        "errorQueries": 1,
+        "sha256": "8d780d0114e71703d3f98628f19f797b57256cbf514be2f9abbf3cf7a13e84dd"
+      }
+    }
+  },
+  "io1117": 0
+}
+Rejected 462 alterations, including one modified DWORD per report field position and storage error 1117.
