@@ -61,7 +61,8 @@ static unsigned crt36(interp36 *p,unsigned op){
    uint8_t *dst=span36(p,a,n*width,1);
    void *src=span36(p,b,y*width,0);
    if(!dst||(y&&!src))return 998;
-   if((a>b?a-b:b-a)<n*width)return 87;
+   unsigned read_units=y<n?y+1:n;
+   if(a>b?a-b<read_units*width:b-a<n*width)return 87;
    if(y)memcpy(dst,src,y*width);
    if(n>y)memset(dst+y*width,0,(n-y)*width);
    res=a;
