@@ -1,0 +1,127 @@
+{
+  "original": {
+    "phase": "original",
+    "version": 1,
+    "pid": 14,
+    "service": 13,
+    "serial": 1,
+    "seed": 173217875,
+    "error": 0,
+    "value": 3862806929,
+    "answer": 630542865,
+    "sha256": "e43e56f9a733e366e3fabc386477397505ee6770507921ff1c5fa348439e2480"
+  },
+  "updated": {
+    "phase": "updated",
+    "version": 2,
+    "pid": 17,
+    "service": 13,
+    "serial": 2,
+    "seed": 3329720617,
+    "error": 0,
+    "value": 4044937580,
+    "answer": 496585008,
+    "sha256": "969d887eeb5c860676a0ea01ea9913a583cc70b0573b9365e7a768d6bb6facdd"
+  },
+  "damaged": {
+    "phase": "damaged",
+    "version": 2,
+    "pid": 10,
+    "service": 9,
+    "serial": 1,
+    "seed": 2656657825,
+    "error": 126,
+    "value": 0,
+    "answer": 1305988142,
+    "sha256": "36cb206f6ab51b2d5984164de0f58c4075958122553df1b7262d2839bb508a29"
+  },
+  "repaired": {
+    "phase": "repaired",
+    "version": 2,
+    "pid": 12,
+    "service": 9,
+    "serial": 2,
+    "seed": 2775937787,
+    "error": 0,
+    "value": 3021559226,
+    "answer": 910303509,
+    "sha256": "a7e2d07efe70beff91715d564256c91e9f6a5937d7476510a167576787729146"
+  },
+  "preserved": {
+    "phase": "preserved",
+    "version": 2,
+    "pid": 15,
+    "service": 9,
+    "serial": 3,
+    "seed": 2105742925,
+    "error": 0,
+    "value": 1054123784,
+    "answer": 2705888755,
+    "sha256": "60ab7d2d80a80e8fe07d8d12c608cd82a01ecf732717e9b8d48c93f233af2dac"
+  },
+  "cold": {
+    "phase": "cold",
+    "version": 2,
+    "pid": 10,
+    "service": 9,
+    "serial": 1,
+    "seed": 3206288569,
+    "error": 0,
+    "value": 983020508,
+    "answer": 3700584204,
+    "sha256": "075f491b9c71c0bcd8b0631ae7a24924aa76f9958bc19cb28117f4c9851dcccf"
+  },
+  "headers": {
+    "a1": [
+      1,
+      "54a371f23d965656002f085710006f756474cfe8a1d9cda05d55efed54dd0b65"
+    ],
+    "b": [
+      1,
+      "4c40c546c45039c9f12abd2c6859497e1c017320ab6eb38d6de4d9b68c77ff84"
+    ],
+    "a2": [
+      1,
+      "56664eec243ea42d8120d8c373cfe1879b2031782d26b418712fac85d5ab550d"
+    ]
+  },
+  "staged": "2aae302d38191c47353a5b69b205067a68c07a71561e2278f57d0f65e3e3a1ed"
+}
+Rejected 37 changes
+original DLL DLL result
+original version reader version
+original service service continuity
+original serial service continuity
+original answer peer computation
+updated DLL DLL result
+updated version reader version
+updated service service continuity
+updated serial service continuity
+updated answer peer computation
+damaged DLL DLL result
+damaged version reader version
+damaged service service continuity
+damaged serial service continuity
+damaged answer peer computation
+repaired DLL DLL result
+repaired version reader version
+repaired service service continuity
+repaired serial service continuity
+repaired answer peer computation
+preserved DLL DLL result
+preserved version reader version
+preserved service service continuity
+preserved serial service continuity
+preserved answer peer computation
+cold DLL DLL result
+cold version reader version
+cold service service continuity
+cold serial service continuity
+cold answer peer computation
+1117 health
+staged payload missing/changed /Applications/Windows/{679A3750-5C33-40F7-A213-9FAEC0261922}/.EngacerMSI/maintenance/sample.dll
+failed repair missing/changed /Applications/Windows/{679A3750-5C33-40F7-A213-9FAEC0261922}/sample.dll
+wrong cached package missing/changed /Applications/Windows/{679A3750-5C33-40F7-A213-9FAEC0261922}/.EngacerMSI/source.msi
+service lost service after
+cold-boot persistence missing/changed /Users/Owner/Documents/mydata.bin
+ISO media

@@ -1,0 +1,61 @@
+{
+  "a1": {
+    "product": "{679A3750-5C33-40F7-A213-9FAEC0261922}",
+    "component": "{9FC88B93-D347-4969-868C-2AB988D589A9}",
+    "version": "1.0.0",
+    "salt": 1005964789,
+    "files": {
+      "measure.exe": "0c8472b8e27a191a61f683cca2815b80ab3afb901a5d281462d45f5756a04fb9",
+      "sample.dll": "65438d556f7cdb8756f516c1ecfbe1e32a85e619b21f11568f58a874372fbf54",
+      "tail.dat": "bc378dc4bd8ff30add6ca66ef07f417cd058d6a54ef92c27a8496ad4bb7e8189"
+    },
+    "sha256": "0f1c457baffcd7324ebee0845beb956aa6d19ac32e11d65dd638d9ad554dc220",
+    "cabinet": "a85eaf520be3a8eee6c87575ca99673699a20bd11a6ceb0a6394d82d1f90cf81",
+    "defect": null
+  },
+  "b": {
+    "product": "{FAE67872-C29B-4BAC-956A-8CB9CFE312B8}",
+    "component": "{75880499-0591-4CC5-8D36-78F0C5837A21}",
+    "version": "1.0.0",
+    "salt": 880827357,
+    "files": {
+      "worker.exe": "78a77f9cc215417e596306fae931b8f75eedf638d9b82449f6ae0044815f8270",
+      "start.exe": "a1c6d009764b23162d6f4294c2c3ceb0156c201d786f82bc78e6dea4e7d3948d",
+      "stop.exe": "ff9a304f0cff61c8b78b9765411f73856d0f6b62d39eed07999c9733f11d756f"
+    },
+    "sha256": "405235375639825a7c29ea366bd01310544c311e2a6ff6bf2b5dc18f5d3bd68d",
+    "cabinet": "0e7e8756388939823b9e2afdbf41491fc863038a5ca883b2478e21452c882d68",
+    "defect": null
+  },
+  "a2": {
+    "product": "{679A3750-5C33-40F7-A213-9FAEC0261922}",
+    "component": "{9FC88B93-D347-4969-868C-2AB988D589A9}",
+    "version": "2.0.0",
+    "salt": 862156598,
+    "files": {
+      "measure.exe": "442131795d857de7aab733cca552e4bbcd558de4a612dd8b3a683387d82e968b",
+      "sample.dll": "02f28c67b3416b61e2fd842b5935e34a7dc281e96f4a01de4b713e50429284c1",
+      "tail.dat": "1f5c01b92f14ef6c19a80a9aa90dc18640058c3417ea72195183088661b93cda"
+    },
+    "sha256": "243a33e3ddf1e2463e7e91ae69f9527b226be780e742a4c5c16016d80edfdf94",
+    "cabinet": "8a0c1ec42be23b9bb3754e79198638a40ddeb1197844817403330a6e2b5628c3",
+    "defect": null
+  },
+  "a3": {
+    "product": "{679A3750-5C33-40F7-A213-9FAEC0261922}",
+    "component": "{9FC88B93-D347-4969-868C-2AB988D589A9}",
+    "version": "3.0.0",
+    "salt": 1392758396,
+    "files": {
+      "measure.exe": "bef35c2a5b6694e9c8ceb0a9d351ff137073eccb535ec8813902ad7ce23a1da3",
+      "sample.dll": "2aae302d38191c47353a5b69b205067a68c07a71561e2278f57d0f65e3e3a1ed",
+      "tail.dat": "d2d1d8ca5e725f09f19ebf82d3beabdf67aff3d2bffce771ccb3addf2d80e8ee"
+    },
+    "sha256": "733e92cf33133b668c1071ea50a0369c08d522830f6fbea416d0ed345a40ab63",
+    "cabinet": "127abf783d47cb7d534d2800a0c0d0d77957835dadf3d7b8a531add7e06c7214",
+    "defect": {
+      "offset": 2092510,
+      "delta": 6
+    }
+  }
+}

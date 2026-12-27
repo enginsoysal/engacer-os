@@ -1,0 +1,28 @@
+user/windows8/msi-files147.c 00a51c217359a0f0d285ca1d93f28b59e148f8fa87f26d0e9b973ea34debf74a
+user/windows8/msi-journal147.c 15198e2e720415e9c390e5a41c3bef2c6593af6132b400eb0dbd715ed468b514
+kernel/windows8/stream147.inc 45ffabb5109984eb4eedfec15d341410b59123df6c9859c78f42d12d9b46d3f4
+kernel/windows8/process.c 5e74893ab5441b8d8bcf11a882057bf859d6230c0bdd57659858559416bd638e
+include/engine/storage/volume6.h 83945957ba422fa77158ab59230fdb9c1ad54bb9f6990eb9ed5d8346dd670841
+include/engine/wintxn147.h a372f5958fd92b9fe725f602941af69708e8248eba1ec0ed3adc31c3db2f59e4
+include/engine/winproduct147.h 1edfd69c16fef3f34b5146518a3ee6d6077b0081599ccde3cc69d1206d47c24c
+include/engine/windows8.h fa8ced893f55d7fbd9b63de1b5e764e1117ed8ea4ee8f228a9ab060c350a6e49
+runtime/sha256.c 7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432
+kernel/storage/volume6.c f149760329d61efce1fccf0716ac431dfa78376bf68170dca0c148ebf2d7595b
+production 0 matched None
+detected 1 no-op 'if(!status&&staged){'
+detected 2 directory only 'if(!status&&create==2)*staged=1;'
+detected 3 repair 'unsigned staged=pending;'
+detected 4 missing overlay 'if(published<0)status=(unsigned)-published;'
+detected 5 locked rollback '(void)stream_status147(6,0,0);'
+detected 6 locked rollback 'int64_t cleanup=(int64_t)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);'
+detected 7 failed write 'v6_overlay_tree1410(m6_volume(),stage,input8.product_root)?-1117:0'
+detected 8 bad payload 'if(memcmp(f->sha256,s->repair[s->current]->sha,32))return 23;'
+detected 9 preserve 1117 'if(close8(handle))status=1117;'
+detected 10 preserve 1117 'if(cleanup<0&&status!=1117)'
+detected 11 update 'if(!status&&update)status=update_cache1410(plan,stage->journal,source,bytes);'
+detected 12 incomplete update 'update&&msif_directories1412(journal,0)?1306:0'
+detected 13 update rollback 'if(file_object_slot143(target)<FILE_OBJECTS143)return -32;'
+detected 14 wrong update '||memcmp(job8->source_sha147,plan->source_sha256,32)'
+detected 15 missing directory stage 'status=maintain_finish33(status,staged);'
+detected 16 space '<staged_bytes)status=112;'
+14 cases on real V6 with remount. Controlled CAB payloads, syscall adapters, permission, capacity and fault inputs. Single failed overlay metadata write. No guest or physical disk.
