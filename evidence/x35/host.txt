@@ -1,0 +1,35 @@
+kernel/windows8/process.c 38f9cecc30b5ae0bf93ce224640a3550a1e5518a41ba7bd668c7e6dfcbaae936
+kernel/windows8/registry143.inc 7df8ab3ca6ba3db3dd576ef54e78eddc34a06d71125dd6c30df2a85f658a3d54
+kernel/windows8/files143.inc 3b1a3e1d10a0c33e072e49d592118b0900c0fa4d772172d07cf1ea081420fed4
+include/engine/storage/volume6.h 83945957ba422fa77158ab59230fdb9c1ad54bb9f6990eb9ed5d8346dd670841
+kernel/storage/volume6.c f149760329d61efce1fccf0716ac431dfa78376bf68170dca0c148ebf2d7595b
+include/engine/sha256.h f0782b06f745be9a3d0bf8d160c1f13a0b5dd1b28719a1e889e9fe47e9f826eb
+include/engine/winproduct147.h 1edfd69c16fef3f34b5146518a3ee6d6077b0081599ccde3cc69d1206d47c24c
+include/engine/windows8.h fa8ced893f55d7fbd9b63de1b5e764e1117ed8ea4ee8f228a9ab060c350a6e49
+runtime/sha256.c 7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432
+kernel/windows8/unicode143.inc 7e53b8018d924aa80cfa9a75d28da68aa6a3ccf4fb27138b8e06be7109a082f5
+kernel/windows8/unicode-table143.inc d3c4ff60ac7ea152682746efc92deb4d00216547dd580abec9ca534c03271171
+kernel/windows8/path-core143.inc 4a4f9894ec60747e02203f0f08d7c16d8c38b9b8dc5015a09365e4f199dad3d2
+kernel/windows8/path143.inc 6d9f39deac6fe4871493f4587232606c062b86e2696daafb1158b734fffc8efc
+kernel/windows8/protected143.inc e053283827e187c1a6d5ab50864b4f2029ffd909fa22454b143348cf760d4fbb
+production 0 -1 matched None
+production 0 8 matched None
+production 0 9 matched None
+detected 1 1 mismatch 'stored!=next'
+detected 2 2 checksum 'v6_verify(m6_volume(),path)||exact8(path,0,&stored,sizeof(stored))'
+detected 3 3 missing 'if(!entry||entry->kind!=1||entry->size!=sizeof(stored)||'
+detected 4 4 record size 'entry->size!=sizeof(stored)||'
+detected 5 5 write failure '&next);\n if(status)return status;'
+detected 6 6 overflow 'if(*generation==UINT64_MAX)return V6_FULL;'
+detected 7 7 zero '!*generation))return V6_INVALID;'
+detected 8 0 install '*generation=stored;'
+detected 9 0 owner generation 'engine_sha256_update(&hash,&generation,sizeof(generation));'
+detected 10 0 stale file 'generation==space->app_generation1410&&'
+detected 11 0 stale registry 'f->rax!=W8_SYS_EXIT&&f->rax!=W8_SYS_THREAD_EXIT'
+detected 12 0 old numeric handles '&&files8[slot].generation==((handle&0x0fffffffu)>>5)'
+detected 13 8 larger replacement '(!installation||installation==object->installation)'
+detected 14 9 stale close 'value->installation=file_installation35(path);'
+detected 15 9 stale deletion 'if(!stale&&value->delete_pending&&value->existed)'
+detected 16 9 stale close '||!app_context_current1410(spaces142[active_space142]);'
+detected 17 9 current deletion 'if(!stale&&value->delete_pending&&value->existed)'
+Ten cases on real V6 with simulated processes. Same ID, same path, same and larger replacement, stale vs current deferred deletion. Stale file and registry denied (-5), fresh handles read new data, B preserved. Replaced on-disk generation, corrupted, absent and short records, failed write, overflow and zero covered. No guest or installer execution.

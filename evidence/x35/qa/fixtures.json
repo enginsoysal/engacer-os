@@ -1,0 +1,44 @@
+{
+  "a1": {
+    "value": "2ce98a26",
+    "product": "{DD61C421-8533-4345-9357-CB7AD2E7FA10}",
+    "component": "{CED57D54-38C9-4BB3-956A-13F1CDAB9AA1}",
+    "version": "1.0.0",
+    "salt": "fad3f57857ef6246",
+    "files": {
+      "read.exe": "fd659c037269e9b3657d75029c404dc3f6801f4af77785b7c4d09aa5c241e0a2",
+      "hold.exe": "4bc5bb1bc6c00c044a0ce26fa119dfd3966de384d32fd1b54485e689ae275c02",
+      "data.bin": "a33c8593ab2ea713ad3393f42b65bdc512115f9c77a265da195d276cb07dce2e"
+    },
+    "sha256": "ea5627fbb5e27174cc4be29ddcc1fb8185c68532d874e371e4f3f7b9395cae6e",
+    "cabinet": "861d8a302eea0e34282877cf09737e456c382b134601247ce0800ba9222aa3d4"
+  },
+  "b": {
+    "value": "0800984a",
+    "product": "{60BF96C3-7794-4CC7-9ED8-E4E37931E1F0}",
+    "component": "{22B3EF8F-2D0D-4219-8633-B243984E6117}",
+    "version": "1.0.0",
+    "salt": "5fad7e5f1d0f30e8",
+    "files": {
+      "read.exe": "fd659c037269e9b3657d75029c404dc3f6801f4af77785b7c4d09aa5c241e0a2",
+      "hold.exe": "4bc5bb1bc6c00c044a0ce26fa119dfd3966de384d32fd1b54485e689ae275c02",
+      "data.bin": "cd86f64d54178eb7b2c675aa8b277e1d9eb4d639cc0f49008b670b9bab9a70aa"
+    },
+    "sha256": "2d898909ccdb416d5bfc52e9950e20b46a4929ed1a5942a59149d4590e676f27",
+    "cabinet": "1938351259c93e49bce2d6ec50befce7f7ad22527e2aea7b56341c5fab86373a"
+  },
+  "a2": {
+    "value": "cbce6919",
+    "product": "{DD61C421-8533-4345-9357-CB7AD2E7FA10}",
+    "component": "{CED57D54-38C9-4BB3-956A-13F1CDAB9AA1}",
+    "version": "1.0.0",
+    "salt": "dbd12832cd9c4099",
+    "files": {
+      "read.exe": "fd659c037269e9b3657d75029c404dc3f6801f4af77785b7c4d09aa5c241e0a2",
+      "hold.exe": "4bc5bb1bc6c00c044a0ce26fa119dfd3966de384d32fd1b54485e689ae275c02",
+      "data.bin": "9c795f045ed14f5e495b00681ee97acd080332a4b044ac77d705b7a8ba5a19fd"
+    },
+    "sha256": "bcbeffcf5c5811bb19d5e919b65a39d0ebcdf89b809c6c1943505978a89bfdbd",
+    "cabinet": "d9aee275b9235138c225373f855067bfd18c467b1b760c59d14dd7e5138dc674"
+  }
+}
