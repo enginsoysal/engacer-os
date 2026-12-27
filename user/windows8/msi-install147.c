@@ -118,6 +118,17 @@ static unsigned install_related147(msia_plan147*p){
   free8(raw);if(conflict)return conflict;
  }
 }
+/* Confirm that the durable commit record still matches the verified
+ * effects. Leave a failed record in place for recovery and inspection. */
+static unsigned publish_install34(const msij147 *expected,const char *ready,const char *product){
+ msij147 *saved=msij_read147(ready,job8->product_root,job8->user_root);
+ if(!saved)return 1117;
+ unsigned changed=saved->bytes!=expected->bytes||memcmp(saved->data,expected->data,expected->bytes);
+ msij_close147(saved);
+ if(changed)return 1117;
+ int64_t result=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)ready,(uintptr_t)product,2,0,0);
+ return result<0?(unsigned)-result:0;
+}
 unsigned msia_install147(msia_plan147*p){
  if(!p||!p->costed||!p->source_bytes||job8->command!=W8_INSTALL||!equal8(p->product_root,job8->product_root)||memcmp(p->source_sha256,job8->source_sha147,32))return 87;
  char owner[39];const char *component=0;
@@ -181,8 +192,8 @@ unsigned msia_install147(msia_plan147*p){
     if(result<0)status=(unsigned)-result;
    }
    if(!status){
-    int64_t result=(int64_t)sys8(W8_SYS_MOVE,(uintptr_t)ready,(uintptr_t)product,2,0,0);
-    if(result<0)status=(unsigned)-result;else final=1;
+    status=publish_install34(j,ready,product);
+    final=!status;
    }
   }
   sys8(W8_SYS_YIELD,0,0,0,0,0);

@@ -81,5 +81,10 @@ static int64_t staging_check147(const char*source,const char*target){
 static int64_t staging_move147(const char*source,const char*target){
  int64_t check=staging_check147(source,target);
  if(check)return check;
- return v6_rename(m6_volume(),source,target,0)?-1117:0;
+ if(v6_rename(m6_volume(),source,target,0))return -1117;
+ if(prefix8(target,input8.product_root)&&equal8(target+length8(input8.product_root),WIN_TX_READY1412)){
+  serial_text("MSI_COMMIT_READY pid=");serial_hex(input8.process_id);
+  serial_text(" generation=");serial_hex(spaces142[active_space142]->app_generation1410);serial_text("\n");
+ }
+ return 0;
 }
