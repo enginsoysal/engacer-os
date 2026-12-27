@@ -6,6 +6,14 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 [Report and limits](x35.md) · [B01–B06 and X01–X45 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/5b70f45a0159e3f1208f789cf75afa96d77a4ddf) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x35-installer-preview/evidence/x35)
 
+## X36 in progress · Firefox installation is blocked
+
+Double-clicking the signed Firefox 160.0.1 x64 MSI in a fresh X35 guest opens Windows Apps. The selected installer action uses a 32-bit helper. **Stage only** copies the helper temporarily. Windows Apps returns error 50 and Firefox remains uninstalled.
+
+The development branch separates PE file length from mapped memory and adds ASCII DLL loading. The first helper still needs incompatible memory permissions and two missing system imports. The next installer has 144 unresolved static imports out of 165 in the current x86 system table. This count measures missing bindings, not runtime calls. X35 remains the current download.
+
+[QEMU screenshots, guest logs and the import inventory](https://github.com/enginsoysal/engacer-os/tree/codex/x36/evidence/x36-investigation)
+
 **Earlier x64 release [2612.14.4](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.4).** QEMU verified a cancelled and a completed 500 MiB HTTPS transfer through Downloads. See the [acceptance report](../../evidence/2612/14-4/release-acceptance.json). Original 7-Zip GUI extraction has its own [2612.14 scope](../milestones/2612-14.md). The physical Dell retest is pending.
 
 **Earlier native release [M14.12 revision 3](https://github.com/enginsoysal/engacer-os/releases/tag/m1412-v0.14.12-r3).** The standard ISO passed installation and two disk-only starts in QEMU and VMware. The qualified Windows x64 scope includes standalone EXE setup and recovery, private storage, and migration and repair under an explicit app owner. [Native acceptance](../../evidence/M14/12/development/qemu-private-x86-candidate-x64-lifecycle.json) and [Windows app guide](../handbook/windows-dependencies-m1412.md).
