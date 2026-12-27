@@ -1,0 +1,11 @@
+{
+  "crtprobe": {
+    "product": "{51BF19AC-2509-4B27-BB12-CAF076B7FF3B}",
+    "arch": "Intel;1033",
+    "files": {
+      "crtprobe.exe": "9975dfd80dcfea4f81485937de2819cd619e2f805c8fb2247295131967a4c3ad"
+    },
+    "sha256": "fed44cd62c84bd8793df881fd3a93d4032123ea82477619b23e0f52e1ffb168c"
+  },
+  "challenge": "2ce5903fe30be1701317a6a4ed342a5de3428bc52d4baa0baffe0c4d258e31fa"
+}
