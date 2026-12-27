@@ -1,7 +1,9 @@
 """Static PE32 import inventory only. No execution, decompression or admission."""
 from pathlib import Path
 import tempfile,hashlib,subprocess,sys,struct
-if len(sys.argv)<2:raise SystemExit('Pass original PE32 files')
+inventory=sys.argv[1:2]==['--inventory']
+inputs=sys.argv[2:] if inventory else sys.argv[1:]
+if not inputs:raise SystemExit('Pass original PE32 files')
 api=Path('kernel/windows8/pe32_apis1410.inc').read_text()
 def part(start,end):return api[api.index(start):api.index(end,api.index(start))]
 src=r'''
@@ -24,7 +26,7 @@ with tempfile.TemporaryDirectory() as work:
     d=Path(work)
     (d/'check.c').write_text(src)
     subprocess.run(['clang','check.c','-o','check.exe'],cwd=d,check=True)
-    for path in sys.argv[1:]:
+    for path in inputs:
         data=Path(path).read_bytes()
         print(hashlib.sha256(data).hexdigest(),flush=True)
         def u32(off):return struct.unpack_from('<I',data,off)[0]
@@ -39,17 +41,24 @@ with tempfile.TemporaryDirectory() as work:
             pos=offset(rva)
             return data[pos:data.index(0,pos,pos+512)].decode('ascii')
         imports=u32(opt+104)
-        count=0
+        count=missing=0
         for descriptor in range(imports,imports+u32(opt+108),20):
             pos=offset(descriptor)
             if not u32(pos+12):break
             dll=name(u32(pos+12))
             entry=offset(u32(pos) or u32(pos+16))
             while u32(entry):
-                symbol=name(u32(entry)+2)
-                subprocess.run([d/'check.exe',dll,symbol],check=True)
+                value=u32(entry)
+                symbol='#'+str(value&65535) if value&0x80000000 else name(value+2)
+                result=subprocess.run([d/'check.exe',dll,symbol])
+                if result.returncode==2 and inventory:
+                    missing+=1
+                    print('unresolved',dll,symbol,flush=True)
+                else:
+                    result.check_returncode()
                 entry+=4
                 count+=1
         if not count:raise ValueError('empty inventory')
-        print(count,'static bindings. ASCII module comparison simulated. Delay imports excluded.',flush=True)
+        if inventory:print('total',count,'unresolved',missing,flush=True)
+        print(count-missing,'static bindings. ASCII module comparison simulated. Delay imports excluded.',flush=True)
 
