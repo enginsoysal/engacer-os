@@ -1,0 +1,95 @@
+"""Run in the source root. Real shared algorithms and x86 adapter.
+Guest page transfers, a file with a synthetic size, and a file handle are simulated.
+"""
+from pathlib import Path
+import tempfile,subprocess
+root=Path('kernel/windows8')
+api=(root/'pe32_apis1410.inc').read_text()
+shared=Path('include/engine/winshared36.h').read_text()
+bridge=(root/'pe32_shared36.inc').read_text()
+code=r'''
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#define BASE 0x48000000u
+static uint8_t mem[8192];
+static unsigned error,limit=sizeof(mem);
+static int user_access142(uint64_t a,unsigned n,unsigned perm){
+ (void)perm;
+ return a>=BASE&&a-BASE<limit&&n<=limit-(a-BASE);
+}
+static unsigned user8(uint64_t a,void *buf,unsigned n,unsigned write){
+ if(!user_access142(a,n,write))return 1;
+ if(write)memcpy(mem+(a-BASE),buf,n);else memcpy(buf,mem+(a-BASE),n);
+ return 0;
+}
+static uint32_t pe32_error1410(unsigned e,uint32_t result){error=e;return result;}
+static int file_handle143(unsigned h){return h==121?0:-1;}
+static struct {unsigned object;} files8[1];
+static struct {uint64_t size;} obj,*file_objects143[]={&obj};
+''' + api[api.index('enum {'):api.index('typedef struct {const char *name;')] + bridge.replace('#include <engine/winshared36.h>',shared)
+checks=r'''
+#define CHECK(x,id) do{if(!(x)){puts(id);return 1;}}while(0)
+#define call(id,x,y,z) pe32_shared36(id,(uint32_t[]){x,y,z})
+int main(void){
+ CHECK(call(X86_SCALE36,-7,3,2)==(uint32_t)-11&&call(X86_SCALE36,7,3,-2)==(uint32_t)-11,"round");
+ CHECK(call(X86_SCALE36,2,INT32_MAX,1)==UINT32_MAX&&call(X86_SCALE36,8,1,0)==UINT32_MAX,"overflow");
+ CHECK(call(X86_VERSION36,0,0,0)==((7601u<<16)|0x0106),"profile");
+ for(unsigned i=0;i<6;i++){
+  unsigned wide=i<3,unit=wide?2:1,api=X86_SYSW36+i;
+  const char *path=i%3?"C:\\Windows":"C:\\Windows\\System32";
+  unsigned n=(unsigned)strlen(path);
+  for(unsigned cap=0;cap<32;cap++){
+   memset(mem,0xa5,sizeof(mem));error=201;
+   unsigned got=call(api,BASE+41,cap,0);
+   CHECK(got==(cap<=n?n+1:n)&&error==201,"capacity");
+   for(unsigned j=0;j<sizeof(mem);++j){
+    uint8_t value=0xa5;
+    if(cap>n&&j>=41&&j<41+(n+1)*unit)value=(j-41)%unit?0:(uint8_t)path[(j-41)/unit];
+    CHECK(mem[j]==value,"guard");
+   }
+  }
+  memset(mem,0xcd,sizeof(mem));error=0;
+  CHECK(!call(api,BASE+8190,100,0)&&error==998&&mem[8190]==0xcd,"split output");
+  CHECK(!call(api,0,100,0)&&error==87,"null output");
+ }
+ memset(mem,1,sizeof(mem));
+ mem[4095]=0;mem[4096]=0;mem[4097]=0;
+ CHECK(call(X86_LENW36,BASE+4091,0,0)==2,"split unit");
+ mem[4095]=65;mem[4098]=0;
+ CHECK(call(X86_LENW36,BASE+4091,0,0)==3,"split unit");
+ memset(mem,1,sizeof(mem));mem[4095]=0;mem[4097]=mem[4098]=0;
+ CHECK(call(X86_LENW36,BASE+4095,0,0)==1,"nonascii");
+ limit=4096;error=0;
+ CHECK(!call(X86_LENW36,BASE+4095,0,0)&&error==998,"unmapped");
+ CHECK(call(X86_LENA36,BASE+4091,0,0)==4,"last byte");
+ error=0;CHECK(!call(X86_LENA36,UINT32_MAX,0,0)&&error==998,"bad address");
+ obj.size=UINT64_C(0x103ffffffff);
+ uint32_t high=0;error=123;
+ CHECK(call(X86_FILESIZE36,121,BASE,0)==UINT32_MAX&&error==0,"low word");
+ memcpy(&high,mem,4);CHECK(high==0x103,"high word");
+ CHECK(call(X86_FILESIZE36,122,0,0)==UINT32_MAX&&error==6,"invalid handle");
+ CHECK(call(X86_FILESIZE36,121,BASE+4095,0)==UINT32_MAX&&error==998,"high output");
+ puts("matched");return 0;
+}
+'''
+mutants=[
+ ('round','magnitude+divisor/2','magnitude'),
+ ('profile','windows_minor148<<8','windows_minor148<<9'),
+ ('capacity','capacity<units','capacity+1<units'),
+ ('guard','result->bytes=units*','result->bytes=(units-1)*'),
+ ('split unit','if(width==2)take=take==1?2:take&~1u;', 'if(width==2)take=take==1?2:take;'),
+ ('nonascii','width==2&&p[1]','0'),
+ ('high word','bytes>>32','bytes>>31'),
+ ('invalid handle','pe32_error1410(6,UINT32_MAX)','pe32_error1410(5,UINT32_MAX)'),
+]
+with tempfile.TemporaryDirectory() as work:
+    for i,(wanted,old,new) in enumerate([('matched',None,None)]+mutants):
+        if old and code.count(old)!=1:raise RuntimeError(old)
+        trial=Path(work)/f't{i}.exe'
+        (Path(work)/'trial.c').write_text((code.replace(old,new) if old else code)+checks)
+        subprocess.run(['clang','-O2','-Wall','-Wextra','-Werror','trial.c','-o',trial],cwd=work,check=True)
+        r=subprocess.run([trial],capture_output=True,text=True,timeout=10)
+        if r.returncode!=int(bool(i)) or r.stdout.strip()!=wanted:raise RuntimeError((i,wanted,r))
+        print(i,'rejected' if i else 'original',wanted)
+

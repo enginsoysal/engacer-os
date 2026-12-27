@@ -13,6 +13,6 @@ def main():
  for args in cases:
   actual=own(*args);expected=reference(*args)
   if actual!=expected:differences.append(dict(args=args,actual=actual,expected=expected))
- report=dict(passed=not differences,scope=__doc__,checks=len(cases),differences=differences,sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in ['user/windows8/muldiv148.inc','tests/m14/muldiv148_host.c','tests/m14/muldiv148_host.py']})
+ report=dict(passed=not differences,scope=__doc__,checks=len(cases),differences=differences,sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in ['include/engine/winshared36.h','user/windows8/muldiv148.inc','tests/m14/muldiv148_host.c','tests/m14/muldiv148_host.py']})
  (out/'results.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8');print(json.dumps(dict(checks=len(cases),difference_count=len(differences),first=differences[:12]),indent=2));assert not differences
 if __name__=='__main__':main()
