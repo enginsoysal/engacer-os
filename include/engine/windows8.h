@@ -209,7 +209,7 @@ typedef struct {
  char message[192];
  char startup_command[1200],startup_directory[256];
  uint32_t process_id,startup_flags;
- uint64_t environment;uint32_t environment_bytes,reserved143;
+ uint64_t environment;uint32_t environment_bytes,interpret36;
  uint64_t std_handles147[3];uint32_t startup_flags147,reserved147;
  uint8_t source_sha147[32];uint32_t profile147,error_mode148;
 } w8_mailbox;

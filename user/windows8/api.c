@@ -2285,7 +2285,7 @@ static NORETURN void MS f_FreeLibraryAndExitThread(HANDLE module,unsigned code){
  f_ExitThread(code);
 }
 #endif
-static unsigned MS f_GetModuleFileNameW(HANDLE module,WCHAR*out,unsigned cap){if(!cap||!out){last8(87);return 0;}const char*path=pe8_path(module?module:pe8_main());if(!path){last8(126);return 0;}char win[512];winpath8(path,win,512);WCHAR wide[512];int n=utf8_to16(win,wide,512);if(n<0){last8(206);return 0;}if((unsigned)n>=cap){widecopy8(out,wide,cap);last8(122);return cap;}widecopy8(out,wide,cap);return (unsigned)n;}
+static unsigned MS f_GetModuleFileNameW(HANDLE module,WCHAR*out,unsigned cap){if(!cap||!out){last8(87);return 0;}const char*path=job8->interpret36&&!module?job8->source:pe8_path(module?module:pe8_main());if(!path){last8(126);return 0;}char win[512];winpath8(path,win,512);WCHAR wide[512];int n=utf8_to16(win,wide,512);if(n<0){last8(206);return 0;}if((unsigned)n>=cap){widecopy8(out,wide,cap);last8(122);return cap;}widecopy8(out,wide,cap);return (unsigned)n;}
 static unsigned MS f_GetModuleFileNameA(HANDLE module,char*out,unsigned cap){WCHAR wide[512];unsigned n=f_GetModuleFileNameW(module,wide,512);if(!n)return 0;char value[1024];if(utf16_to8(wide,value,1024)<0)return 0;unsigned bytes=len8(value);if(cap<=bytes){copy8(out,value,cap);last8(122);return cap;}copy8(out,value,cap);return bytes;}
 #ifdef ENGINE_M14
 #include "search-path1411.inc"
@@ -3307,3 +3307,10 @@ void init_win8(void){
 #endif
  process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)app_type8;(void)error8;(void)file_oem8;
 }
+
+#ifdef ENGINE_M14
+#include "bridge-files36.inc"
+HANDLE load_module36(const char *name){return f_LoadLibraryA(name);}
+unsigned unload_module36(HANDLE handle){return f_FreeLibrary(handle);}
+void *procedure36(HANDLE handle,const char *name){return f_GetProcAddress(handle,name);}
+#endif

@@ -6,7 +6,17 @@ extern void *calloc8(size_t,size_t);
 extern void free8(void *);
 extern NORETURN void exit8(unsigned);
 enum {STACK36=0x60000000,STACK_SIZE36=1048576,GATE36=0x70000000,RETURN36=0x71000000};
+/* Guest heap is disjoint from the PE, stack and callback namespace.
+ * Ownership tags distinguish fixed local blocks from process-heap blocks. */
+typedef struct block36 {
+ struct block36 *next;
+ unsigned start,bytes,owner;
+ void *backing;
+ unsigned writable;
+ uint8_t data[];
+} block36;
 struct interp36 {
+ block36 *blocks;
  x86emu_t cpu;
  uint64_t msr[X86EMU_MSRS];
  uint8_t perm[X86EMU_MSRS];
@@ -16,6 +26,71 @@ struct interp36 {
  unsigned count,capacity,err,finished,gate;
  result36 *result;
 };
+unsigned image36(interp36 *p){return p->layout.preferred;}
+unsigned allocate36(interp36 *p,unsigned n,unsigned owner){
+ if(!owner)return 0;
+ if(!n)n=1;
+ unsigned at=0x80000000u;
+ block36 **slot=&p->blocks;
+ while(*slot){
+  if(n<=(*slot)->start-at)break;
+  at=((*slot)->start+(*slot)->bytes+15)&~15u;
+  slot=&(*slot)->next;
+ }
+ if(n>0xfffe0000u-at)return 0;
+ block36 *b=calloc8(1,sizeof(*b)+n);
+ if(!b)return 0;
+ b->start=at;b->bytes=n;b->owner=owner;b->next=*slot;*slot=b;
+ return at;
+}
+unsigned capacity36(interp36 *p,unsigned address,unsigned owner){
+ for(block36 *b=p->blocks;b;b=b->next)
+  if(b->start==address&&b->owner==owner)return b->bytes;
+ return 0;
+}
+unsigned release36(interp36 *p,unsigned address,unsigned owner){
+ block36 **slot=&p->blocks;
+ while(*slot){
+  block36 *b=*slot;
+  if(b->start==address&&b->owner==owner){
+   *slot=b->next;free8(b);return 1;
+  }
+  slot=&b->next;
+ }
+ return 0;
+}
+unsigned view36(interp36 *p,void *base,unsigned bytes,unsigned write){
+ if(!base||!bytes)return 0;
+ unsigned at=0x80000000u;
+ block36 **slot=&p->blocks;
+ while(*slot){
+  if(at<=(*slot)->start&&bytes<=(*slot)->start-at)break;
+  at=((*slot)->start+(*slot)->bytes+65535u)&~65535u;
+  slot=&(*slot)->next;
+ }
+ if(at>0xfffe0000u||bytes>0xfffe0000u-at)return 0;
+ block36 *b=calloc8(1,sizeof(*b));if(!b)return 0;
+ b->backing=base;b->bytes=bytes;b->writable=write;b->start=at;
+ b->next=*slot;*slot=b;return at;
+}
+void *unview36(interp36 *p,unsigned address){
+ block36 **slot=&p->blocks;
+ while(*slot){
+  block36 *b=*slot;
+  if(b->start==address&&b->backing)return b->backing;
+  slot=&b->next;
+ }
+ return 0;
+}
+static void *heap_span36(interp36 *p,unsigned address,unsigned n,unsigned write){
+ for(block36 *b=p->blocks;b&&b->start<=address;b=b->next)
+  if(n<=b->bytes&&address-b->start<=b->bytes-n){
+   if(b->backing&&write&&!b->writable)return 0;
+   uint8_t *base=b->backing?b->backing:b->data;
+   return base+(address-b->start);
+  }
+ return 0;
+}
 static unsigned fault36(x86emu_t *cpu,unsigned addr){
  interp36 *p=cpu->_private;
  if(!p->err){p->err=998;p->result->fault=addr;}
@@ -37,7 +112,7 @@ static unsigned access36(x86emu_t *cpu,unsigned addr,unsigned *value,unsigned ty
   if(!(p->rights[off>>12]&p->rights[(off+n-1)>>12]&bit))return fault36(cpu,addr);
   ptr=p->image+off;
  }else if(addr-STACK36<=STACK_SIZE36-n&&mode!=X86EMU_MEMIO_X)ptr=p->stack+(addr-STACK36);
- else return fault36(cpu,addr);
+ else if(mode==X86EMU_MEMIO_X||!(ptr=heap_span36(p,addr,n,mode==X86EMU_MEMIO_W)))return fault36(cpu,addr);
  if(mode==X86EMU_MEMIO_W)memcpy(ptr,value,n);
  else{*value=0;memcpy(value,ptr,n);}
  return 0;
@@ -92,7 +167,7 @@ void *span36(interp36 *p,unsigned address,unsigned n,unsigned write){
   return p->image+off;
  }
  if(n<=STACK_SIZE36&&address-STACK36<=STACK_SIZE36-n)return p->stack+(address-STACK36);
- return 0;
+ return heap_span36(p,address,n,write);
 }
 unsigned string36(interp36 *p,unsigned address,unsigned wide,char *out,unsigned cap){
  if(!address||wide>1)return 998;
@@ -198,6 +273,7 @@ unsigned interpret36(win_pe32_read1410 reader,void *ctx,unsigned bytes,bridge36 
  if(p->image)free8(p->image);
  if(p->stack)free8(p->stack);
  if(p->imports)free8(p->imports);
+ while(p->blocks){block36 *b=p->blocks;p->blocks=b->next;free8(b);}
  free8(p);
  return status;
 }

@@ -687,7 +687,7 @@ static unsigned apps_only142;
 unsigned w8_parallel_apps(void){return apps_only142;}
 static unsigned launch142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned component,const char *alias,unsigned reviewed_i386){
  unsigned app=alias!=0&&!reviewed_i386;
- unsigned x86=reviewed_i386;
+ unsigned x86=reviewed_i386==1;
 #ifdef ENGINE_M14
  if(app&&command==W8_RUN&&child_image142(source)==216)x86=1;
 #endif
@@ -852,13 +852,26 @@ static unsigned setup_image31(const char *source,unsigned *i386){
  win_pe32_image1410 image;
  return pe32_parse_file1410(source,&image)?0:193;
 }
+static unsigned setup_format36(const char *source,unsigned *i386,const char *arguments){
+ unsigned status=setup_image31(source,i386);
+ if(status!=193||!*i386||!arguments)return status;
+ const v6_entry *file=find8(source);
+ win_pe32_image1410 layout;
+ if(!file||file->kind!=1||file->size>UINT32_MAX||v6_verify(m6_volume(),source)||
+    !win_pe32_layout36(pe32_file_read1410,(void*)source,(uint32_t)file->size,&layout,0,1))return 193;
+ /* Only mixed-permission images get the software CPU. Never grant a
+  * writable native mapping execute permission. */
+ for(unsigned i=0;i<layout.sections;++i)
+  if((layout.section[i].flags&0xa0000000u)==0xa0000000u){*i386=2;return 0;}
+ return 193;
+}
 static unsigned start_setup_args36(const char *source,const uint8_t digest[32],
                                const uint8_t identity_digest[32],const w8_install_target1412 *ticket,unsigned standalone,const char *arguments){
  if(!w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
  if(w8_pending())return V6_BUSY;
  const v6_entry *image=find8(source);
  unsigned i386;
- if(!image||image->kind!=1||!image->size||(!arguments&&image->size>64u*1024u*1024u)||setup_image31(source,&i386))
+ if(!image||image->kind!=1||!image->size||(!arguments&&image->size>64u*1024u*1024u)||setup_format36(source,&i386,arguments))
   return V6_INVALID;
  uint8_t actual[32];
  if(hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_NOTFOUND;
@@ -896,7 +909,12 @@ static unsigned start_setup_args36(const char *source,const uint8_t digest[32],
  spaces142[0]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;
  copy8(input8.windows_root,header.alias,sizeof(input8.windows_root));
  copy8(input8.startup_directory,ticket->root,sizeof(input8.startup_directory));
- if(i386)return V6_OK; /* PE32 runs directly and has no runtime mailbox. */
+ if(i386==2){
+  input8.interpret36=1;
+  if(user8(W8_MAILBOX+offsetof(w8_mailbox,interpret36),&input8.interpret36,sizeof(input8.interpret36),1)){
+   setup_capture1412.stage[0]=0;w8_cancel();return V6_INVALID;
+  }
+ }else if(i386)return V6_OK; /* Native PE32 has no runtime mailbox. */
  if(user8(W8_MAILBOX+offsetof(w8_mailbox,windows_root),input8.windows_root,sizeof(input8.windows_root),1)||
     user8(W8_MAILBOX+offsetof(w8_mailbox,startup_directory),input8.startup_directory,sizeof(input8.startup_directory),1)){
   setup_capture1412.stage[0]=0;w8_cancel();return V6_INVALID;
@@ -992,7 +1010,7 @@ unsigned w8_execute36(unsigned job,const char *path,const char *user){
  if(hash_file8(path,msi->size,package)||hash_file8(stage18.file,exe->size,digest))return V6_IO;
  if(memcmp(package,stage18.package,32)||memcmp(digest,stage18.payload,32))return V6_NOTFOUND;
  unsigned i386;
- if(setup_image31(stage18.file,&i386))return V6_INVALID;
+ if(setup_format36(stage18.file,&i386,stage18.arguments))return V6_INVALID;
  /* launch142 drops the old review. Keep owned copies across that boundary. */
  char root[256],marker[256],directory[256],source[256],arguments[sizeof(input8.arguments)];
  copy8(root,stage18.root,sizeof(root));copy8(marker,root,sizeof(marker));

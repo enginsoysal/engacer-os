@@ -19,7 +19,7 @@ def runtime(work, tools, common, msix_publishers=()):
         build_tools147(work, tools)
     sources = ['runtime', 'pe', 'api', 'msi_db', 'cab', 'msi']
     if '-DENGINE_M14' in common:
-        sources.append('exe148')
+        sources.extend(('exe148', 'interpret36', 'bridge36'))
     objects = []
     dependencies = ['runtime/sha256.c', 'third_party/libmspack/lzxd.c']
     if '-DENGINE_M14' in common:
@@ -41,6 +41,9 @@ def runtime(work, tools, common, msix_publishers=()):
         dependencies.extend('third_party/musl-math/' + name + '.c' for name in (
             'sinf', 'cosf', 'acosf', 'atan2f', 'atanf', '__sindf', '__cosdf',
             '__rem_pio2f', '__rem_pio2_large', 'floor', 'scalbn'))
+    if '-DENGINE_M14' in common:
+        dependencies.extend('third_party/libx86emu/' + name + '.c'
+                            for name in ('decode', 'ops', 'ops2', 'prim_ops'))
     compact_sections = '-DENGINE_M14' in common
     if compact_sections:
         common = [*common, '-ffunction-sections', '-fdata-sections']
@@ -54,12 +57,16 @@ def runtime(work, tools, common, msix_publishers=()):
                  '-mcmodel=large', '-fno-pic', '-fno-pie', '-fno-asynchronous-unwind-tables',
                  '-DMSPACK_NO_DEFAULT_SYSTEM', '-DSIZEOF_OFF_T=8', '-DDEBUG=0',
                  '-I', ROOT / 'third_party/libmspack-port', '-I', ROOT / 'third_party/libmspack',
-                 '-I', ROOT / 'user/windows8', '-c', source, '-o', obj],
+                 '-I', ROOT / 'user/windows8', '-I', ROOT / 'third_party/libx86emu', '-c', source, '-o', obj],
                 timeout=180 if name == 'api' else None)
         objects.append(obj)
     for source in dependencies:
         obj = work / ('windows8-' + Path(source).stem + '.o')
         flags = common
+        if source.startswith('third_party/libx86emu/'):
+            flags = [*common, '-Oz', '-Wno-unused-parameter', '-Wno-sign-compare',
+                     '-I', ROOT / 'third_party/libx86emu-port',
+                     '-Dtime=emu_time36', '-Dstrlen=emu_strlen36', '-Dabort=emu_abort36']
         if source.startswith('third_party/musl-math/'):
             flags = [option for option in common if option != '-mgeneral-regs-only']
             flags += ['-I', ROOT / 'third_party/musl-math/engacer-include']
