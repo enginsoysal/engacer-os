@@ -1,0 +1,45 @@
+826baca4b13284b72f429724f5c20b4811c8a70c44012425f6c29e6a67345ce5 kernel/windows8/process.c
+228b746def37430e80eee84bc87f099cbc392c0248a77e58616f5f61346f21dc kernel/windows8/process142.inc
+da3af5b90ad0344e2a5c4ccb79a920dd34743f62a610d3af29f0492db2ce8707 kernel/windows8/stage18.inc
+b0d6b976a1eae67e9dcda538cd9e5bae7388ef6bfd96ddb33b16ba633e34e916 include/engine/windows8.h
+a372f5958fd92b9fe725f602941af69708e8248eba1ec0ed3adc31c3db2f59e4 include/engine/wintxn147.h
+1edfd69c16fef3f34b5146518a3ee6d6077b0081599ccde3cc69d1206d47c24c include/engine/winproduct147.h
+d81b07fc352a3afc5b2402da62ab84c9058e902f8022c550ce42dfe0c489dafb include/engine/winpe32_1410.h
+83945957ba422fa77158ab59230fdb9c1ad54bb9f6990eb9ed5d8346dd670841 include/engine/storage/volume6.h
+f0782b06f745be9a3d0bf8d160c1f13a0b5dd1b28719a1e889e9fe47e9f826eb include/engine/sha256.h
+7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432 runtime/sha256.c
+f149760329d61efce1fccf0716ac431dfa78376bf68170dca0c148ebf2d7595b kernel/storage/volume6.c
+4a4f9894ec60747e02203f0f08d7c16d8c38b9b8dc5015a09365e4f199dad3d2 kernel/windows8/path-core143.inc
+e053283827e187c1a6d5ab50864b4f2029ffd909fa22454b143348cf760d4fbb kernel/windows8/protected143.inc
+acccebdd5a024c1f8c095c2e89d7de2bb0b30f4887503105e76c925a7892592e kernel/windows8/hash-file8.inc
+9e04d8b86fcf805e86b52b47618ae9948da362da89ab910be47b0fdd8818084b kernel/windows8/pe32_1410.inc
+package 2ba7f558f35e29601a30029bd2228619dfba15b521fe88804220466fadda83ba owner 581aff874660ffa3c31c9694aba7824b3421490a6e8034ec9552bdeb7b1ca7a4 setup directory ID 453793f6aa95a62b603885fa75841ec8
+x86 5d1d5f34f0f9885ef1871add449bc03d698efe5d5abc8dd8af9338dcea0833e8
+x64 dd2ba52671e10187c561c60ef420c69f939fe23cade967e0e1eca809104fd5cc
+PE32 plus inert overlay 67108865 cbd85069c92a93bdad59847c56e0719685b34f04df1dd77c6aadf82b4ba231cc
+Cached PE32 overlay bytes=67108865 sha256=cbd85069c92a93bdad59847c56e0719685b34f04df1dd77c6aadf82b4ba231cc Installer.exe absent
+x86 arguments=36 owner=581aff874660ffa3c31c9694aba7824b3421490a6e8034ec9552bdeb7b1ca7a4 generation=84 finish=0 mode=0 remounted
+x86 arguments=36 owner=581aff874660ffa3c31c9694aba7824b3421490a6e8034ec9552bdeb7b1ca7a4 generation=84 finish=0 mode=0 remounted
+x64 arguments=1023 owner=581aff874660ffa3c31c9694aba7824b3421490a6e8034ec9552bdeb7b1ca7a4 generation=84 finish=0 mode=0 remounted
+x86 arguments=0 owner=581aff874660ffa3c31c9694aba7824b3421490a6e8034ec9552bdeb7b1ca7a4 generation=84 finish=0 mode=1 remounted
+x64 arguments=36 owner=581aff874660ffa3c31c9694aba7824b3421490a6e8034ec9552bdeb7b1ca7a4 generation=84 finish=17 mode=2 remounted
+x86 arguments=36 owner=581aff874660ffa3c31c9694aba7824b3421490a6e8034ec9552bdeb7b1ca7a4 generation=84 finish=2 mode=3 remounted
+Denied wrong job, source, user, busy, replaced job, changed arguments/version/sequence/binary, same-size input and payload edits, short payload, existing root and stale generation
+Rejected malformed PE, overlong arguments and simulated dispatcher failure without publication
+ALL HOST CASES VERIFIED
+
+Rejected temporary mutation 1 wrong user '!equal8(stage18.user,user))return V6_INVALID;\n uint8_t seal'
+Rejected temporary mutation 2 replaced job 'root_info142->job_id147!=job||'
+Rejected temporary mutation 3 changed arguments 'memcmp(seal,stage18.seal,32)'
+Rejected temporary mutation 4 changed package 'memcmp(package,stage18.package,32)'
+Rejected temporary mutation 5 changed payload 'memcmp(digest,stage18.payload,32)'
+Rejected temporary mutation 6 stale generation 'gen-1!=stage18.generation'
+Rejected temporary mutation 7 existing root 'memcmp(seal,stage18.seal,32)||find8(stage18.root)||'
+Rejected temporary mutation 8 arguments 'start_setup_args36(source,digest,package,&ticket,1,arguments)'
+Rejected temporary mutation 9 architecture '0,arguments&&i386?header.alias:0,i386'
+Rejected temporary mutation 10 alias '0,arguments&&i386?header.alias:0,i386'
+Rejected temporary mutation 11 digest 'start_setup_args36(source,digest,package,&ticket,1,arguments)'
+Rejected temporary mutation 12 stage cleanup 'stage18.file[0]=0;\n  w8_drop18(job);'
+Rejected temporary mutation 13 installer cleanup 'if(!status&&setup_capture1412.wrapper36)status=v6_remove(m6_volume(),setup_capture1412.source);'
+Rejected temporary mutation 14 rollback 'memcmp(digest,receipt->source_digest,sizeof(digest))'
+Host-only. Production V6 with RAM block adapter. No guest program executed.
