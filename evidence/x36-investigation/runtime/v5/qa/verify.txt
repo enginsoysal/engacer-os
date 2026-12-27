@@ -1,0 +1,278 @@
+{
+  "media": {
+    "iso": "094d2827d9e2c3f53cf40e832f94bcda8201a1a128ca66b000d889f9e82e5928",
+    "build": "1882a2ed05b8f27211d8ab9bdc65c82e",
+    "commit": "e54a5e430a047311fd659231b88c86632b0bee1c",
+    "checkoutHead": "3dc039367a70109a3465591f798cd7ca65666fdc"
+  },
+  "results": {
+    "valid": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 5,
+        "reason": 1,
+        "steps": 2238726,
+        "reads": 4621846,
+        "writes": 135283,
+        "length": 95785328,
+        "image": 286720,
+        "entry": 216992,
+        "dll": "KERNEL32.DLL",
+        "name": "GetProcAddress",
+        "module": "KERNEL32.DLL",
+        "request": "AreFileApisANSI",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 0,
+        "conversions": 0,
+        "errorQueries": 0,
+        "sha256": "14fbf60c6cdd16489c11a7cdf6faf0f8ba48881570b17432e4c99d4425fdc552"
+      }
+    },
+    "lock": {
+      "pid": 10,
+      "code": 142,
+      "report": {
+        "version": 5,
+        "reason": 7,
+        "steps": 100,
+        "reads": 355,
+        "writes": 73,
+        "length": 3072,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "KERNEL32.DLL",
+        "request": "DeleteCriticalSection",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        "exit": 142,
+        "conversions": 0,
+        "errorQueries": 0,
+        "sha256": "56873b3f1d5f98ed85a6eabe3c68468ff6d9efc66ef61c92f5f6f4c80f5b8efa"
+      }
+    },
+    "utf": {
+      "pid": 10,
+      "code": 30,
+      "report": {
+        "version": 5,
+        "reason": 7,
+        "steps": 85,
+        "reads": 350,
+        "writes": 42,
+        "length": 3072,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "KERNEL32.DLL",
+        "request": "GetLastError",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 30,
+        "conversions": 3,
+        "errorQueries": 1,
+        "sha256": "8a70a2deda0f92dc9cb47378cc5953e02fde7827ba7f7e181a4b85e19640eb70"
+      }
+    },
+    "dynamic": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 5,
+        "reason": 3,
+        "steps": 25,
+        "reads": 118,
+        "writes": 11,
+        "length": 3584,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "KERNEL32.DLL",
+        "request": "GetLastError",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 0,
+        "conversions": 0,
+        "errorQueries": 0,
+        "sha256": "bb8a941537ba4f91da2ef23b402e457c6c6441eed3c86dc1410a71702366975f"
+      }
+    },
+    "static": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 5,
+        "reason": 3,
+        "steps": 2,
+        "reads": 24,
+        "writes": 0,
+        "length": 3584,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "",
+        "request": "",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 0,
+        "found": 0,
+        "released": 0,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 0,
+        "conversions": 0,
+        "errorQueries": 0,
+        "sha256": "1b77a4aacb0cec02e8e9abe031ff5bbdafd65fb6648a7a1c9594a15d9f0acd88"
+      }
+    },
+    "scalar-static": {
+      "pid": 10,
+      "code": 85,
+      "report": {
+        "version": 5,
+        "reason": 7,
+        "steps": 118,
+        "reads": 418,
+        "writes": 67,
+        "length": 3584,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "",
+        "request": "",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 0,
+        "found": 0,
+        "released": 0,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 85,
+        "conversions": 5,
+        "errorQueries": 2,
+        "sha256": "cd021983fe66cfa8eb73533abc68626ba6004404236b21103e5bc1ad11cc90b0"
+      }
+    },
+    "scalar-dynamic": {
+      "pid": 10,
+      "code": 111,
+      "report": {
+        "version": 5,
+        "reason": 7,
+        "steps": 141,
+        "reads": 498,
+        "writes": 78,
+        "length": 3584,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "KERNEL32.DLL",
+        "request": "GetLastError",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 111,
+        "conversions": 5,
+        "errorQueries": 2,
+        "sha256": "6c8e1a10eb4bec93bce76ba06af5f11d3928b90440dd7db521ef8d3e08bf001d"
+      }
+    }
+  },
+  "io1117": 0
+}
+Rejected 1218 alterations, including one modified DWORD per report field position and storage error 1117.

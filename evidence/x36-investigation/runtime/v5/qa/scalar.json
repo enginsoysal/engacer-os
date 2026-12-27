@@ -1,0 +1,30 @@
+{
+  "scalar-static": {
+    "binary": "83012cee1e57e3a971a2a71ea166b8d7d72b651dbc103e85de5d998500dcd120",
+    "exit": 85,
+    "length": 3584,
+    "image": 20480,
+    "entry": 4096,
+    "imports": [
+      "ExitProcess",
+      "GetLastError",
+      "WideCharToMultiByte"
+    ],
+    "msi": "00f17f6b92bb31052fed11a1d4ac604d8448782d1d693b393cdf1920e2e7eb03",
+    "bytes": 69632
+  },
+  "scalar-dynamic": {
+    "binary": "160e5ba6517bd42fea6d6e809d0d8df05f3366eff8e0d81a574c081408acc58d",
+    "exit": 111,
+    "length": 3584,
+    "image": 20480,
+    "entry": 4096,
+    "imports": [
+      "ExitProcess",
+      "GetProcAddress",
+      "LoadLibraryA"
+    ],
+    "msi": "0cf6fdff75c69028530c962d67f84f813ad6d84eddb46896386521069b04a114",
+    "bytes": 69632
+  }
+}

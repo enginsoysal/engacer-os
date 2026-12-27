@@ -1,0 +1,50 @@
+{
+  "0": {
+    "count": 12,
+    "error": null,
+    "usedDefault": null,
+    "output": null
+  },
+  "11": {
+    "count": 0,
+    "error": 122,
+    "usedDefault": null,
+    "output": null
+  },
+  "12": {
+    "count": 12,
+    "error": null,
+    "usedDefault": null,
+    "output": "41c3a9e282acf09f9a802100"
+  },
+  "legacy": {
+    "count": 4,
+    "error": null,
+    "usedDefault": 1,
+    "output": "80e92100"
+  },
+  "malformed_flags_0": {
+    "count": 4,
+    "error": null,
+    "usedDefault": null,
+    "output": "efbfbd41"
+  },
+  "malformed_flags_128": {
+    "count": 0,
+    "error": 1113,
+    "usedDefault": null,
+    "output": null
+  },
+  "malformed_size_flags_0": {
+    "count": 4,
+    "error": null,
+    "usedDefault": null,
+    "output": null
+  },
+  "malformed_size_flags_128": {
+    "count": 0,
+    "error": 1113,
+    "usedDefault": null,
+    "output": null
+  }
+}

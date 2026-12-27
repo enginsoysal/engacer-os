@@ -1,0 +1,15 @@
+ISO 1f9bb269692de54b7127227e147e0e7aedf5c9e04d63218922f18a30f182b3e8 report 6bceaf145a7750692b1458d919207d135a9ecf6aec8d681065c13282d0b0c313 cases 22
+Rejected native evidence changes 95
+{
+  "media": {
+    "iso": "1f9bb269692de54b7127227e147e0e7aedf5c9e04d63218922f18a30f182b3e8",
+    "build": "fce17bf5220f2ea196c578bbc9e78daa",
+    "commit": "6048c26bece594e7d8686350b4f6c0975f64a560"
+  },
+  "sha256": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "outcome": "Cannot install. The x86 helper requests writable executable code. Stage only copies it.",
+  "added": [],
+  "removed": [],
+  "io1117": 0
+}
+Rejected 7 Firefox changes ['tampered installer', 'incorrect ISO', 'false success', 'hidden product', 'unexpected install button', 'wrong selection', 'IO failure']

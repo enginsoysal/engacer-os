@@ -1,0 +1,10 @@
+{
+  "sha256": "a1e1f0afe84dde020cca92dfd2e972f3e882478a470892e6ee9ab5f312d0556b",
+  "bytes": 142336,
+  "sources": {
+    "build.py": "d2781e5c63a6269aed2a5e82c6a7e54926cbbd14114227ed4285de30aea7a88c",
+    "reader.c": "3be90eeb51ec20e6e290a4bb8f8fc87d33704005790eb30a9f9e41e1f383e82f",
+    "access.inc": "ceb16d74d897a91a48cd591e74709b27123e417bd27168c57d2744e3338093f9"
+  },
+  "libx86emu": "ce81129c57fdfbf690bebc210a8db97d926cc5e7"
+}

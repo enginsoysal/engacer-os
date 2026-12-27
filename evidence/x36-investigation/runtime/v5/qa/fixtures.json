@@ -1,0 +1,10 @@
+{
+  "reader": {
+    "product": "{C356B20B-4379-423B-A86D-258D190DCD19}",
+    "arch": "x64;1033",
+    "files": {
+      "reader.exe": "a1e1f0afe84dde020cca92dfd2e972f3e882478a470892e6ee9ab5f312d0556b"
+    },
+    "sha256": "7e82eb1582966da6feec1ed8cc2e5ddef74aa432e7352dc3cc746d030f29c1ee"
+  }
+}

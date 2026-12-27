@@ -1,0 +1,18 @@
+{
+  "module": {
+    "binary": "8767e9ea1da9437e19f8f528828d619acc88fcda6a162aa058f5b80874634ce4",
+    "seed": 31,
+    "length": 2560,
+    "image": 16384,
+    "entry": 4096,
+    "imports": [
+      "ExitProcess",
+      "FreeLibrary",
+      "GetLastError",
+      "GetProcAddress",
+      "LoadLibraryA"
+    ],
+    "msi": "40a95b8c9962433d566b65353fc03175a9ef40363e494303943024b5b610ff0f",
+    "bytes": 69632
+  }
+}

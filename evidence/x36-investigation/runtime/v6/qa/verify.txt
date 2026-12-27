@@ -1,0 +1,202 @@
+{
+  "media": {
+    "iso": "094d2827d9e2c3f53cf40e832f94bcda8201a1a128ca66b000d889f9e82e5928",
+    "build": "1882a2ed05b8f27211d8ab9bdc65c82e",
+    "commit": "e54a5e430a047311fd659231b88c86632b0bee1c",
+    "checkoutHead": "3dc039367a70109a3465591f798cd7ca65666fdc"
+  },
+  "results": {
+    "valid": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 6,
+        "reason": 1,
+        "steps": 2238741,
+        "reads": 4621900,
+        "writes": 135287,
+        "length": 95785328,
+        "image": 286720,
+        "entry": 216992,
+        "dll": "KERNEL32.DLL",
+        "name": "GetProcAddress",
+        "module": "KERNEL32.DLL",
+        "request": "FreeLibrary",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 0,
+        "conversions": 0,
+        "errorQueries": 0,
+        "sha256": "8301ed0d9d1da30f80032023aa04ee268b890b14b87ccc3b6f2e2b92dd2ee684"
+      }
+    },
+    "dynamic": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 6,
+        "reason": 3,
+        "steps": 118,
+        "reads": 482,
+        "writes": 59,
+        "length": 4608,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "KERNEL32.DLL",
+        "request": "GetTickCount",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 0,
+        "conversions": 0,
+        "errorQueries": 2,
+        "sha256": "e2ff3938be536761e8447587f2536eaecd702af8713095afd2cae161c50a0c48"
+      }
+    },
+    "static": {
+      "pid": 10,
+      "code": 50,
+      "report": {
+        "version": 6,
+        "reason": 3,
+        "steps": 48,
+        "reads": 146,
+        "writes": 18,
+        "length": 4096,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "",
+        "request": "",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 0,
+        "found": 0,
+        "released": 0,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 0,
+        "conversions": 0,
+        "errorQueries": 2,
+        "sha256": "26ee384fc50a9535511c4379b3e333bd55401567d6f6fc1b054d2bcb818dbad7"
+      }
+    },
+    "scalar-static": {
+      "pid": 10,
+      "code": 107,
+      "report": {
+        "version": 6,
+        "reason": 7,
+        "steps": 220,
+        "reads": 703,
+        "writes": 111,
+        "length": 4096,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "",
+        "request": "",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 0,
+        "found": 0,
+        "released": 0,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 107,
+        "conversions": 7,
+        "errorQueries": 4,
+        "sha256": "9a2f137592793f8d60fac99c0a79ba64f8fa205658ac15b2bfcdd329ccda5ab6"
+      }
+    },
+    "scalar-dynamic": {
+      "pid": 10,
+      "code": 122,
+      "report": {
+        "version": 6,
+        "reason": 7,
+        "steps": 291,
+        "reads": 1057,
+        "writes": 152,
+        "length": 4096,
+        "image": 20480,
+        "entry": 4096,
+        "dll": "",
+        "name": "",
+        "module": "KERNEL32.DLL",
+        "request": "GetTickCount",
+        "postNulTailsHex": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "loads": 1,
+        "found": 1,
+        "released": 1,
+        "calls": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exit": 122,
+        "conversions": 7,
+        "errorQueries": 4,
+        "sha256": "877913ed70a315f82da8263393bfeda552dbca0fdac05178cdb4f4347cf45e44"
+      }
+    }
+  },
+  "io1117": 0
+}
+Rejected 870 alterations, including one modified DWORD per report field position and storage error 1117.

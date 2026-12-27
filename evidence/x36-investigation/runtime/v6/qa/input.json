@@ -1,0 +1,27 @@
+{
+  "msi": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "stream": "Binary.WrappedExe",
+  "sha256": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816",
+  "length": 95785328,
+  "machine": 332,
+  "magic": 267,
+  "image": 286720,
+  "entry": 216992,
+  "imports": [
+    {
+      "dll": "KERNEL32.DLL",
+      "names": [
+        "LoadLibraryA",
+        "ExitProcess",
+        "GetProcAddress",
+        "VirtualProtect"
+      ]
+    },
+    {
+      "dll": "MSVCRT.dll",
+      "names": [
+        "free"
+      ]
+    }
+  ]
+}

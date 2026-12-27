@@ -1,0 +1,28 @@
+{
+  "static": {
+    "binary": "f0f845b32a1d0e2dd6e5900323204e179908795e01d6fea661be683503ff7825",
+    "xmmInstructions": 4,
+    "first": [
+      "401003: f3 0f 10 05 1c 20 40 00      \tmovss\t0x40201c, %xmm0",
+      "40100b: 0f 11 44 24 0c               \tmovups\t%xmm0, 0xc(%esp)"
+    ]
+  },
+  "dynamic": {
+    "binary": "e06b68e97b092aad6cb6c749e018cbb9ebad9a575eb9783a62d2976e16e75c30",
+    "xmmInstructions": 4,
+    "first": [
+      "40104e: f3 0f 10 05 1c 20 40 00      \tmovss\t0x40201c, %xmm0",
+      "401056: 0f 11 44 24 0c               \tmovups\t%xmm0, 0xc(%esp)"
+    ]
+  },
+  "scalar-static": {
+    "binary": "83012cee1e57e3a971a2a71ea166b8d7d72b651dbc103e85de5d998500dcd120",
+    "xmmInstructions": 0,
+    "first": []
+  },
+  "scalar-dynamic": {
+    "binary": "160e5ba6517bd42fea6d6e809d0d8df05f3366eff8e0d81a574c081408acc58d",
+    "xmmInstructions": 0,
+    "first": []
+  }
+}

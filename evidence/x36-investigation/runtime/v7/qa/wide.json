@@ -1,0 +1,38 @@
+{
+  "static": {
+    "binary": "fbb903e9cc49453fbd7527e97ecd286fdce7ea89d6de3cf4216696042e133740",
+    "seed": 97,
+    "length": 4096,
+    "image": 20480,
+    "entry": 4096,
+    "imports": [
+      "AreFileApisANSI",
+      "ExitProcess",
+      "GetACP",
+      "GetCurrentProcessId",
+      "GetCurrentThreadId",
+      "GetLastError",
+      "GetOEMCP",
+      "GetTickCount",
+      "SetFileApisToOEM",
+      "SetLastError",
+      "WideCharToMultiByte"
+    ],
+    "msi": "ad8f227b5c93f053ea1fbc52f44f0e4899643fcffe69e8e464f058d482ad0126",
+    "bytes": 69632
+  },
+  "dynamic": {
+    "binary": "0cc799f60cf3424cc52271a5ddd9ef6356715f33a7bf92040f5e7269080ca324",
+    "seed": 112,
+    "length": 4608,
+    "image": 20480,
+    "entry": 4096,
+    "imports": [
+      "ExitProcess",
+      "GetProcAddress",
+      "LoadLibraryA"
+    ],
+    "msi": "20cba217fe1489a60b870c5b5acaccdf205fd977575e118b86b92f4a8bd21090",
+    "bytes": 73728
+  }
+}

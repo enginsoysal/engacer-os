@@ -1,0 +1,4 @@
+unchanged matched Windows
+replace detected ValueError: ([55296], 0, 0, (1, 0, b''), (3, 0, b''))
+strict detected ValueError: ([55296], 128, 0, (3, 0, b''), (0, 1113, b''))
+length detected ValueError: ([55296], 0, 3, (0, 122, b''), (3, 0, b'\xef\xbf\xbd'))

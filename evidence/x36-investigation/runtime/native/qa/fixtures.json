@@ -1,0 +1,10 @@
+{
+  "reader": {
+    "product": "{7BA6A350-A921-4228-8E97-D14AE5F318AC}",
+    "arch": "x64;1033",
+    "files": {
+      "reader.exe": "33b6f3b9aee3e987376035218229f82660d07873b9ae8c8bbfd75662e8465aa1"
+    },
+    "sha256": "bcfdbed7fb5bef57e9581efb0001347a66cab0c1f22f1b330854e2ba1092378f"
+  }
+}

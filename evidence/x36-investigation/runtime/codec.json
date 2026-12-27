@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": 22224,
+  "scope": "Own selected codecs vs Python data references; no host execution of original app, CRT or custom action",
+  "limits": [
+    "UTF-8 ACP/OEM and explicit Windows-1252 only",
+    "UTF-16 to explicit UTF-8 supports replacement and strict checking; not all Windows replacement, best-fit, normalization or flag semantics"
+  ],
+  "sources": {
+    "user/windows8/codepage147.inc": "1aba28c2e044296e4cae67e7ef801759cf29a2ed552e01d8d4f25c2081872b0a",
+    "tests/m14/codepage147_host.c": "345ee6af2043fdaa53be1500de4089fefdeba25a48e2a52c3abfcf0e797e91e6",
+    "tests/m14/codepage147_host.py": "2778e7e3cb738b2cd05327567831a5ca0695366e75657b32908cc98b87a463d0"
+  }
+}
