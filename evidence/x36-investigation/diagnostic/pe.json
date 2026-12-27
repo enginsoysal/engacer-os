@@ -1,0 +1,50 @@
+{
+  "msi": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "action": "RunInstallNoDir",
+  "kind": 3074,
+  "source": "WrappedExe",
+  "sha256": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816",
+  "length": 95785328,
+  "machine": 332,
+  "magic": 267,
+  "firstSection": 488,
+  "headers": 1024,
+  "imageBytes": 286720,
+  "sections": [
+    {
+      "name": "UPX0",
+      "size": 147456,
+      "rva": 4096,
+      "rawSize": 0,
+      "offset": 1024,
+      "flags": 3758096512
+    },
+    {
+      "name": "UPX1",
+      "size": 69632,
+      "rva": 151552,
+      "rawSize": 66048,
+      "offset": 1024,
+      "flags": 3758096448
+    },
+    {
+      "name": ".rsrc",
+      "size": 65536,
+      "rva": 221184,
+      "rawSize": 64512,
+      "offset": 67072,
+      "flags": 3221225536
+    }
+  ],
+  "candidateHeader": "d81b07fc352a3afc5b2402da62ab84c9058e902f8022c550ce42dfe0c489dafb",
+  "parser": {
+    "accepted": 0,
+    "length": 95785328,
+    "reads": 4,
+    "lastRead": 488,
+    "lastSize": 40,
+    "imageBytes": 286720,
+    "sections": 3,
+    "firstFlags": 3758096512
+  }
+}

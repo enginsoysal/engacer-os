@@ -1,0 +1,58 @@
+Format: COFF-i386
+Arch: i386
+AddressSize: 32bit
+Sections [
+  Section {
+    Number: 1
+    Name: UPX0 (55 50 58 30 00 00 00 00)
+    VirtualSize: 0x24000
+    VirtualAddress: 0x1000
+    RawDataSize: 0
+    PointerToRawData: 0x400
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xE0000080)
+      IMAGE_SCN_CNT_UNINITIALIZED_DATA (0x80)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 2
+    Name: UPX1 (55 50 58 31 00 00 00 00)
+    VirtualSize: 0x11000
+    VirtualAddress: 0x25000
+    RawDataSize: 66048
+    PointerToRawData: 0x400
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xE0000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Number: 3
+    Name: .rsrc (2E 72 73 72 63 00 00 00)
+    VirtualSize: 0x10000
+    VirtualAddress: 0x36000
+    RawDataSize: 64512
+    PointerToRawData: 0x10600
+    PointerToRelocations: 0x0
+    PointerToLineNumbers: 0x0
+    RelocationCount: 0
+    LineNumberCount: 0
+    Characteristics [ (0xC0000040)
+      IMAGE_SCN_CNT_INITIALIZED_DATA (0x40)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+]

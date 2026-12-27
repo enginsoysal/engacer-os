@@ -25,3 +25,9 @@ overlay.exe
 ~~~
 
 The first helper requests writable and executable sections and lacks two system imports. The nested installer lacks 144 of 165 static system bindings. Preserve process isolation, memory protections, cancellation and rollback. Staging, inspecting an archive or displaying a browser imitation cannot qualify X36–X40.
+
+## Diagnostic guest run
+
+[Independent QA](diagnostic/README.md) · [Screenshot](diagnostic/trial/outcome.png) · [Serial log](diagnostic/trial/guest.log)
+
+The experimental ISO SHA-256 was 62107a747bc7752a832fb63968c07e334ba92c0b0192bcd62071f89ac99cee69. This ISO is not a release. On a clean guest, the original MSI triggered twenty progress updates while the helper was being read. Reading ended at 100%. Installation did not start. The preview identified writable executable sections and returned error 50. Both UPX0 and UPX1 carry these flags in the original binary. No files appeared in the product tree. No spontaneous 1117 was observed. The verifier rejected 12 changes to the observations. The X35 baseline verifier rejected seven. These tests establish a reproducible blocker only.

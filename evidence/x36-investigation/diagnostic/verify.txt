@@ -1,0 +1,14 @@
+{
+  "media": {
+    "iso": "62107a747bc7752a832fb63968c07e334ba92c0b0192bcd62071f89ac99cee69",
+    "build": "58cf67e6502d5f79ad884096cd988aa3",
+    "commit": "bfd207bbe3f8fb0406843f0f12dfda5c479d490d"
+  },
+  "sha256": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "outcome": "Cannot install. The x86 helper requests writable executable code. Stage only copies it.",
+  "added": [],
+  "removed": [],
+  "io1117": 0
+}
+Sections with both flags ['UPX0', 'UPX1']
+Rejected 12 changes ['tampered installer', 'incorrect ISO', 'false success', 'hidden product', 'unexpected install button', 'wrong selection', 'IO failure', 'other action', 'substitute helper', 'hide write', 'incorrect extent', 'parser acceptance']
