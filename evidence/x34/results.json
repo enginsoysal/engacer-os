@@ -1,0 +1,25 @@
+{
+  "host": {
+    "host.py": "5217a690ba30ff6b2f9fd4c0a8c992f8067c2e97ca471c7ad3728fb869e4d2b7",
+    "host.txt": "daa60da5b68cd16f058d08d310b795c34d27470af013ca564cae21e1fb6ebf5f"
+  },
+  "commit": "4b6e7d7eaa8aeb7dce3dc37044002a61b93d1c50",
+  "build_id": "8dd547cbb0e1f79c3c2353096028f31f",
+  "media": {
+    "EngacerOS-M14LOCAL.iso": {
+      "sha256": "39c9257f2700fc41f23dce6488a1b335074a0ca810627ed998be7d64137c67c8",
+      "size": 74766336
+    },
+    "EngacerOS-M14LOCAL-usb.img": {
+      "sha256": "df3e1eb33c86d58fdcd3128bf373c542ce241dcdc42120032f33d841d9a33cf4",
+      "size": 84934656
+    }
+  },
+  "sources_checked": 981,
+  "observations": [
+    "qa/fixtures.json",
+    "qa/verify.py"
+  ],
+  "verification": "check.py",
+  "physical_usb_tested": false
+}

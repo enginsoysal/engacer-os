@@ -1,0 +1,34 @@
+user/windows8/msi-files147.c 00a51c217359a0f0d285ca1d93f28b59e148f8fa87f26d0e9b973ea34debf74a
+user/windows8/msi-journal147.c 15198e2e720415e9c390e5a41c3bef2c6593af6132b400eb0dbd715ed468b514
+kernel/windows8/transaction147.inc 12aec512620f7d387ba04d3ec3ea6c1a14467af8b02988277cc17163211a119f
+user/windows8/msi-install147.c 6fade439a95e65da53cb6f7b5455bb44556393c4f898ae463ba427755281a345
+kernel/windows8/path-access147.inc 458acfbf5217537ce0569d373c482594a473398e9bbe8d4169db1e2be3da6ee7
+kernel/windows8/process.c 5e74893ab5441b8d8bcf11a882057bf859d6230c0bdd57659858559416bd638e
+include/engine/storage/volume6.h 83945957ba422fa77158ab59230fdb9c1ad54bb9f6990eb9ed5d8346dd670841
+include/engine/wintxn147.h a372f5958fd92b9fe725f602941af69708e8248eba1ec0ed3adc31c3db2f59e4
+include/engine/winproduct147.h 1edfd69c16fef3f34b5146518a3ee6d6077b0081599ccde3cc69d1206d47c24c
+include/engine/windows8.h fa8ced893f55d7fbd9b63de1b5e764e1117ed8ea4ee8f228a9ab060c350a6e49
+runtime/sha256.c 7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432
+kernel/storage/volume6.c f149760329d61efce1fccf0716ac431dfa78376bf68170dca0c148ebf2d7595b
+production 0 matched None
+detected 1 published 'serial_text("MSI_COMMIT_READY pid=");'
+detected 2 verify payload 'status=verify_installation1412(j);'
+detected 3 verify effects 'if(!status)status=msireg_verify1412(journal);'
+detected 4 locked 'if(check)return check;'
+detected 5 authority 'if(!installer_authority147())return -5;'
+detected 6 file IO 'if(close8(handle))status=1117;'
+detected 7 bad checksum 'if(!saved)return 1117;'
+detected 8 changed record 'if(changed)return 1117;'
+detected 9 stale generation '!win_tx_generation147(data,sys8(W8_SYS_INFO,W8_INFO_INSTALL_GENERATION1412,0,0,0,0))'
+detected 10 foreign owner '!win_tx_bound147(data,root,user,0)'
+detected 11 first write failure 'if(v6_rename(m6_volume(),source,target,0))return -1117;'
+detected 12 second write failure 'return result<0?(unsigned)-result:0;'
+detected 13 resume once 'return status==2?13:status;'
+detected 14 recovery verification 'header->install_generation?verify_installation1412(journal):13'
+detected 15 recovery corruption 'if(!journal)return 13;'
+detected 16 recovery generation '!win_tx_generation147(&header,spaces142[active_space142]->app_generation1410)'
+detected 17 zero generation 'header->install_generation?verify_installation1412(journal):13'
+detected 18 dual journal 'if(!stat8(product,&info)||!stat8(pending,&info))'
+detected 19 missing promotion 'if(!files||(required_effects&~applied_effects)'
+detected 20 missing effects 'if(!files||(required_effects&~applied_effects)'
+29 cases on real V6 with remount. RAM disk, cuts after writes 1, 419 and 841 of each rename and immediately after readiness. Includes failed writes, retained journals, verified recovery. No guest or physical disk.

@@ -1,0 +1,69 @@
+{
+  "writing": {
+    "marker": "staging.bin",
+    "staged": 4,
+    "promoted": 0,
+    "journal": "d6b93a922919efa0841e1ff9d90f53b3f3871dbb277c1c89328d7931b52b03ed",
+    "cut": "b120b7af22493893900c0ec4d39237ca904b60cc2f8337263906467533993188",
+    "generation": 2,
+    "published": "be7f1f3cd5d2b8aa0fde43c17fd753a5e2a43b85181a68c519d43141b027a324",
+    "result": 1503882908,
+    "writeBytes": 41795584
+  },
+  "promoting": {
+    "marker": "transaction.bin",
+    "staged": 17,
+    "promoted": 4,
+    "journal": "c60a9f5610a2f461142f9c59eda4836d82388b6f6a2ef20ff39568fca8b46cf7",
+    "cut": "fd78793e6381883d4410334653ef3a8ed033e593c933d8f2b56d48f6aaae8a11",
+    "generation": 2,
+    "published": "be7f1f3cd5d2b8aa0fde43c17fd753a5e2a43b85181a68c519d43141b027a324",
+    "result": 1503882908,
+    "writeBytes": 121315328
+  },
+  "ready": {
+    "marker": "finalize.bin",
+    "staged": 0,
+    "promoted": 21,
+    "journal": "c60a9f5610a2f461142f9c59eda4836d82388b6f6a2ef20ff39568fca8b46cf7",
+    "cut": "33f8263eec8d2d47c9896b5cc2d97edb7735e1b7dfbd8a726891d046f3582a76",
+    "generation": 1,
+    "published": "c60a9f5610a2f461142f9c59eda4836d82388b6f6a2ef20ff39568fca8b46cf7",
+    "result": 1503882908,
+    "writeBytes": 183320576
+  }
+}
+Rejected 33 changes
+writing ISO media
+writing 1117 health
+writing published before cut review count
+writing no kill hard cut
+writing wrong reboot disk same reboot disk
+writing journal byte journal bytes
+writing phase count catalog
+writing failed write device error
+writing payload missing/changed /Applications/Windows/{71738D9A-96F5-456A-B365-BD950B87AB2C}/measure.exe
+writing user document missing/changed /Users/Owner/Documents/seed.bin
+writing computed response runtime result
+promoting ISO media
+promoting 1117 health
+promoting published before cut review count
+promoting no kill hard cut
+promoting wrong reboot disk same reboot disk
+promoting journal byte journal bytes
+promoting phase count catalog
+promoting failed write device error
+promoting payload missing/changed /Applications/Windows/{71738D9A-96F5-456A-B365-BD950B87AB2C}/measure.exe
+promoting user document missing/changed /Users/Owner/Documents/seed.bin
+promoting computed response runtime result
+ready ISO media
+ready 1117 health
+ready published before cut review count
+ready no kill hard cut
+ready wrong reboot disk same reboot disk
+ready journal byte journal bytes
+ready phase count catalog
+ready failed write device error
+ready payload missing/changed /Applications/Windows/{71738D9A-96F5-456A-B365-BD950B87AB2C}/measure.exe
+ready user document missing/changed /Users/Owner/Documents/seed.bin
+ready computed response runtime result
