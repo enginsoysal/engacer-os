@@ -24,6 +24,7 @@ enum {
  X86_CREATE_PROCESS27,X86_EXIT_CODE27,X86_DIRECTORY27,
  X86_PIPE28,X86_GET_FLAGS28,X86_SET_FLAGS28,X86_TEMP32,X86_LOAD_A36,X86_PROTECT36,X86_MALLOC36,X86_CFREE36,
  X86_SCALE36,X86_VERSION36,X86_FILESIZE36,X86_LENA36,X86_LENW36,X86_SYSW36,X86_WINW36,X86_SYSWINW36,X86_SYSA36,X86_WINA36,X86_SYSWINA36,
+ X86_MKDIR36,X86_RMDIR36,X86_DELETE36,X86_GETATTR36,X86_SETATTR36,X86_MOVE36,X86_MOVEEX36,X86_SELF36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -53,6 +54,14 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"GetSystemDirectoryA",2,0},
  {"GetWindowsDirectoryA",2,0},
  {"GetSystemWindowsDirectoryA",2,0},
+ {"CreateDirectoryW",2,0},
+ {"RemoveDirectoryW",1,0},
+ {"DeleteFileW",1,0},
+ {"GetFileAttributesW",1,0},
+ {"SetFileAttributesW",2,0},
+ {"MoveFileW",2,0},
+ {"MoveFileExW",3,0},
+ {"GetCurrentProcess",0,0},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

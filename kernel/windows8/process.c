@@ -2262,6 +2262,33 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
  return 0;
 }
 #endif
+/* Both ABIs reach this operation only after path resolution. Recheck
+ * the write grant and the directory contents at mutation time. */
+static int64_t directory_change36(const char *path,unsigned b){
+ if(b!=16&&b!=17)return -87;
+ if(!path8(path,1))return -5;const v6_entry*entry=find8(path);if(b==17){if(!entry)return -3;if(entry->kind!=2)return -267;for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*child=m6_volume()->entries+i;if(child->kind&&!equal8(child->path,path)&&prefix8(child->path,path)){
+#ifdef ENGINE_M14
+    if(removable_bundle_tree1410(path))break;
+#endif
+    return -145;
+   }}return -(int64_t)file_delete143(path);}
+   if(entry)return -183;
+   char parent[256];copy8(parent,path,256);unsigned n=length8(parent);
+   while(n&&parent[n-1]!='/')--n;
+   if(!n)return -3;
+   parent[n-1]=0;
+   const v6_entry*directory=find8(parent);
+#ifdef ENGINE_M14
+   /* Fusion provides its randomized download-cache path before populating it. */
+   if(!directory&&assembly_download_parent1411(parent)){
+    unsigned error=protected_prepare143(parent);
+    if(error)return -(int64_t)error;
+    directory=find8(parent);
+   }
+#endif
+   if(!directory||directory->kind!=2)return -3;
+   return v6_mkdir(m6_volume(),path)?-1117:0;
+}
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  /* Review and file inspection read metadata before an installation generation exists.
@@ -2499,28 +2526,7 @@ static int64_t dispatch8(trap_frame*f){
    }
 #endif
    if(!path8(path,0))return -5;const v6_entry*entry=find8(path);if(!entry)return -2;w8_file_info information;unsigned error=information8(entry,&information);if(error)return -(int64_t)error;return user8(d,&information,sizeof(information),1)?-998:0;}
-  if(b==16||b==17){if(!path8(path,1))return -5;const v6_entry*entry=find8(path);if(b==17){if(!entry)return -3;if(entry->kind!=2)return -267;for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*child=m6_volume()->entries+i;if(child->kind&&!equal8(child->path,path)&&prefix8(child->path,path)){
-#ifdef ENGINE_M14
-    if(removable_bundle_tree1410(path))break;
-#endif
-    return -145;
-   }}return -(int64_t)file_delete143(path);}
-   if(entry)return -183;
-   char parent[256];copy8(parent,path,256);unsigned n=length8(parent);
-   while(n&&parent[n-1]!='/')--n;
-   if(!n)return -3;
-   parent[n-1]=0;
-   const v6_entry*directory=find8(parent);
-#ifdef ENGINE_M14
-   /* Fusion provides its randomized download-cache path before populating it. */
-   if(!directory&&assembly_download_parent1411(parent)){
-    unsigned error=protected_prepare143(parent);
-    if(error)return -(int64_t)error;
-    directory=find8(parent);
-   }
-#endif
-   if(!directory||directory->kind!=2)return -3;
-   return v6_mkdir(m6_volume(),path)?-1117:0;}
+  if(b==16||b==17)return directory_change36(path,(unsigned)b);
   if(string8(d,target,256))return -998;return -(int64_t)file_move143(path,target,(unsigned)e);}int slot=file_handle143(a);if(slot<0)return -6;file8*grant=files8+slot;file_object143*object=file_objects143[grant->object];
   switch(b){case 1:return d>4096?-87:file_read143((unsigned)slot,c,(unsigned)d);case 2:return d>4096?-87:file_write143((unsigned)slot,c,(unsigned)d);
    case 3:return file_seek143((unsigned)slot,(int64_t)c,(unsigned)d);case 4:return (int64_t)object->size;
