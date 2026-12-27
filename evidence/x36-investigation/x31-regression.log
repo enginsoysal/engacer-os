@@ -1,0 +1,31 @@
+kernel/windows8/process.c 38f9cecc30b5ae0bf93ce224640a3550a1e5518a41ba7bd668c7e6dfcbaae936
+kernel/windows8/process142.inc 6aac6e91a9933986e687db124cf49ebca368360aa2ba84247c29ef5f0297360a
+kernel/windows8/pe32_1410.inc 9e04d8b86fcf805e86b52b47618ae9948da362da89ab910be47b0fdd8818084b
+user/windows8/exe148.c 2ed37bd717b20084f84a864518309823f67fefb9bdb877fcc43d4507167c2557
+include/engine/wintxn147.h a372f5958fd92b9fe725f602941af69708e8248eba1ec0ed3adc31c3db2f59e4
+include/engine/winproduct147.h 1edfd69c16fef3f34b5146518a3ee6d6077b0081599ccde3cc69d1206d47c24c
+include/engine/winpe32_1410.h d81b07fc352a3afc5b2402da62ab84c9058e902f8022c550ce42dfe0c489dafb
+include/engine/windows8.h fa8ced893f55d7fbd9b63de1b5e764e1117ed8ea4ee8f228a9ab060c350a6e49
+include/engine/winexe148.h e3774182bff1d9f27f0cdad12b9ca99907f42472a9195c3db6862b29a039d1c3
+runtime/sha256.c 7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432
+x86 c307609c90817ef6faad0b4829e8b961474f134c87c0bbdececafcbe11ccf48b
+x64 17996ceee0a0500d333b279119d4b704ae0f5e63a39f1e3d23d7f42c1155181f
+production 0 matched None
+detected 1 review 'job8->profile147=W8_PROFILE_SETUP1412;'
+detected 2 malformed PE32 'pe32_parse_file1410(source,&image)?0:193'
+detected 3 modified source 'setup_image31(source,&i386)||hash_file8(source,image->size,actual)||memcmp(actual,digest,32)'
+detected 4 profile binding 'engine_sha256_update(&hash,user,length8(user)+1);'
+detected 5 source binding 'engine_sha256_update(&hash,digest,32);\n engine_sha256_final(&hash,actual);'
+detected 6 stale generation 'header.install_generation!=ticket->generation'
+detected 7 architecture 'ticket->user,"",0,0,i386'
+detected 8 mailbox 'if(i386)return V6_OK;'
+detected 9 private root and pin '->image_pin148=(unsigned)(image-m6_volume()->entries)+1'
+detected 10 pending stage 'copy8(root+length,".pending",256-length);'
+detected 11 owner binding 'engine_sha256_update(&hash,owner,64);'
+detected 12 cancel cleanup '!status&&!root_info142->status&&find8(drive)'
+detected 13 child failure 'root_info142->status?V6_OK:setup_capture1412.child_status'
+detected 14 source recheck 'memcmp(digest,receipt->source_digest,sizeof(digest))'
+detected 15 stage cleanup 'if(find8(stage)){'
+detected 16 published payload 'if(!status&&receipt->drive_files){'
+detected 17 existing product 'else status=v6_rename(m6_volume(),marker,product,0);'
+Compiled review, PE recognition, private setup admission, receipt creation, cancellation and staged publication. In-memory volume, controlled dispatcher, generation and mailbox. No guest execution or disk persistence tested here.

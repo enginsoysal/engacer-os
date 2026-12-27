@@ -1,0 +1,7 @@
+ordinary accepted=1 header_bytes=352
+truncated accepted=0 header_bytes=352
+large overlay accepted=1 header_bytes=352
+truncated certificate accepted=0 header_bytes=352
+overflow accepted=0 header_bytes=352
+oversized image accepted=0 header_bytes=312
+writable executable accepted=0 header_bytes=352

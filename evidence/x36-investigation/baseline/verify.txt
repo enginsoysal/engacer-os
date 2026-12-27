@@ -1,0 +1,13 @@
+{
+  "media": {
+    "iso": "54f0274d54ae6159295758e8bc41541a100435703d215dfffda46ac77037322d",
+    "build": "c430a8a32a66d04cf89420e20f628d96",
+    "commit": "5b70f45a0159e3f1208f789cf75afa96d77a4ddf"
+  },
+  "sha256": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "outcome": "Stage only copies the helper temporarily. No execution or system rights.",
+  "added": [],
+  "removed": [],
+  "io1117": 0
+}
+Rejected 7 changes ['tampered installer', 'incorrect ISO', 'false success', 'hidden product', 'unexpected install button', 'wrong selection', 'IO failure']
