@@ -2584,16 +2584,22 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_MOVE:{
 #ifdef ENGINE_M14
  if(c==3){
-  static v6_move moves[V6_GROUP];
   if(input8.command!=W8_INSTALL||!installer_authority147()||!b||b>V6_GROUP||d||e)return -87;
-  if(user8(a,moves,b*sizeof(*moves),0))return -998;
-  for(unsigned i=0;i<b;++i){
+  /* The installer needs this snapshot only during one atomic move.
+   * Keep the 64 KiB maximum out of the low-memory boot image. */
+  unsigned pages=(unsigned)((b*sizeof(v6_move)+4095)/4096);
+  uint64_t base=pages_alloc_run(pages);
+  if(!base)return -8;
+  v6_move *moves=(void*)(uintptr_t)base;
+  int64_t status=user8(a,moves,b*sizeof(*moves),0)?-998:0;
+  for(unsigned i=0;!status&&i<b;++i){
    const char *from=moves[i].from,*to=moves[i].to;
-   if(from[255]||to[255]||!path8(from,1)||!path8(to,1))return -5;
-   int64_t check=staging_check147(from,to);
-   if(check)return check;
+   if(from[255]||to[255]||!path8(from,1)||!path8(to,1))status=-5;
+   else status=staging_check147(from,to);
   }
-  return v6_move_files(m6_volume(),moves,(unsigned)b)?-1117:0;
+  if(!status&&v6_move_files(m6_volume(),moves,(unsigned)b))status=-1117;
+  while(pages)page_free(base+(--pages)*4096u);
+  return status;
  }
 #endif
  char destination[256];if(string8(a,path,256)||string8(b,destination,256)||!path8(path,1)||!path8(destination,1)||d||e)return -1;
