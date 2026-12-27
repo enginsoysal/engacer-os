@@ -1,0 +1,11 @@
+{
+  "pages": {
+    "product": "{40723DD3-6489-4246-B145-5A40543D90A5}",
+    "arch": "Intel;1033",
+    "files": {
+      "pages.exe": "b820f7beeaf0cb8ce64ae8836699b7694b9b6fced84f8adf45e7873738918679"
+    },
+    "sha256": "9ba48e5516f7674888443ced4520138729f0830eabc3855d50b19b66c9198f34"
+  },
+  "challenge": "440e284f1fba1a6b3287075d62aa6c79e4d21e0cb44d796c4289b1878a8c54cf"
+}

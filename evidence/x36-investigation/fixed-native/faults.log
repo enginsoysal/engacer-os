@@ -1,0 +1,17 @@
+baseline original accepted
+baseline nativefirefox/guest.log 0 ValueError: health
+baseline nativefirefox/guest.log 1 ValueError: health
+baseline nativepages/boot1.log 0 ValueError: health
+baseline nativepages/boot1.log 1 ValueError: health
+baseline nativepages/report.bin 0 ValueError: missing/changed /Users/Owner/Documents/report.bin
+qemu original accepted
+qemu fixedpages/boot1.log 0 ValueError: health
+qemu fixedpages/boot1.log 1 ValueError: health
+qemu fixedpages/report.bin 0 ValueError: missing/changed /Users/Owner/Documents/report.bin
+qemu nativefirefox/guest.log 0 ValueError: health
+qemu nativefirefox/guest.log 1 ValueError: health
+qemu outsidepages/boot1.log 0 ValueError: health
+qemu outsidepages/boot1.log 1 ValueError: health
+qemu repeatpages/boot1.log 0 ValueError: health
+qemu repeatpages/boot1.log 1 ValueError: health
+qemu repeatpages/report.bin 0 ValueError: missing/changed /Users/Owner/Documents/report.bin

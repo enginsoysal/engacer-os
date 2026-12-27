@@ -17,3 +17,9 @@ Read the corresponding logs. The new host test exercises installed and setup pol
 ## Remaining blocks
 
 Firefox and Thunderbird helpers both prefer 0x400000 and have no base relocations. Both still fail format admission. Their first two sections request writable executable memory. The native loader also rejects delay imports (directory 13), and the native i386 import table lacks MSVCRT.dll free. This change does not add a runtime, interpreter, vendor exception or writable executable mapping. No X36 ISO or Firefox installation claim.
+
+## Independent QEMU runs
+
+See [original baseline](baseline/README.md) for two boots and [changed kernel](qemu/README.md) for four boots. These used cloned installations, not installation media. The fixed-address probe produced 39 matching records twice. The first run missed one user mapping. The repeat captured all four. The out-of-window control installed but did not launch. Firefox review returned 50. Only staging and cleanup were observed. No 1117 signature appeared in the six captured boot logs.
+
+Run python -B faults36.py in this folder to check both manifests, replay the original verifiers and challenge them with temporary copies. Each log was independently injected with decimal and hexadecimal I/O error markers. Each binary result was corrupted by one bit. All 15 altered copies were rejected. See faults.log. These are evidence controls, not injected physical disk failures.

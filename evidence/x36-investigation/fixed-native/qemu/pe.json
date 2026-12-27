@@ -1,0 +1,28 @@
+{
+  "msi": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "payload": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816",
+  "machine": "i386",
+  "sections": [
+    {
+      "name": "UPX0",
+      "size": 147456,
+      "rva": "0x1000",
+      "flags": "0xe0000080",
+      "WX": true
+    },
+    {
+      "name": "UPX1",
+      "size": 69632,
+      "rva": "0x25000",
+      "flags": "0xe0000040",
+      "WX": true
+    },
+    {
+      "name": ".rsrc",
+      "size": 65536,
+      "rva": "0x36000",
+      "flags": "0xc0000040",
+      "WX": false
+    }
+  ]
+}
