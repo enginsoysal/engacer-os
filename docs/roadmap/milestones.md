@@ -1,10 +1,10 @@
 # Milestones and acceptance contract
 
-**[Engacer OS X31 · Reviewed x86 setup with an x64 child](https://github.com/enginsoysal/engacer-os/releases/tag/x31-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x31-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x31-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x31-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X32 · Concurrent app isolation across x86 and x64](https://github.com/enginsoysal/engacer-os/releases/tag/x32-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x32-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x32-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x32-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X31 runs supported 32-bit Windows setup programs in a private installation area and can launch their installed x64 programs after reboot. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X32 adds GetTempPathW for 32-bit programs and tests two running applications with matching DLL, registry and temporary file names. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](x31.md) · [B01–B06 and X01–X45 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/8c6ad44b0e318524c3335c69c19080ce486c721c) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x31-installer-preview/evidence/x31)
+[Report and limits](x32.md) · [B01–B06 and X01–X45 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/d83e221c9e87a41fe4c167e381cbe0dc8abd7566) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x32-installer-preview/evidence/x32)
 
 ## Historical owner priority - 19 November 2026
 

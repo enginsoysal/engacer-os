@@ -45,6 +45,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X29 | [Private DLLs and shared documents across architectures](x29.md). Loads the app’s own x86 and x64 DLLs from separate system folders while sharing user documents. |
 | X30 | [Private x86 and x64 registry views](x30.md). Keeps separate 32-bit and 64-bit machine registry values for each Windows application. |
 | X31 | [Reviewed x86 setup with an x64 child](x31.md). Runs supported 32-bit Windows setup programs in a private installation area and can launch their installed x64 programs after reboot. |
-| X32–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
+| X32 | [Concurrent app isolation across x86 and x64](x32.md). Adds GetTempPathW for 32-bit programs and tests two running applications with matching DLL, registry and temporary file names. |
+| X33–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
 
 Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Win16 and DOS remain separate projects. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.
