@@ -1,0 +1,53 @@
+{
+  "media": {
+    "iso": "094d2827d9e2c3f53cf40e832f94bcda8201a1a128ca66b000d889f9e82e5928",
+    "build": "1882a2ed05b8f27211d8ab9bdc65c82e",
+    "commit": "e54a5e430a047311fd659231b88c86632b0bee1c"
+  },
+  "details": {
+    "pid": 10,
+    "arena": [
+      "0x48000000",
+      "0x48010000"
+    ],
+    "private": "0x41004000",
+    "records": 39,
+    "protectionChanges": 8,
+    "deniedChanges": 9,
+    "transfers": 14,
+    "deniedTransfers": 5,
+    "freed": 2,
+    "memory": {
+      "00000001": [
+        "0000000048000000-0000000048001000 0000000000001000 ur-",
+        "0000000048001000-0000000048012000 0000000000011000 urw"
+      ],
+      "00000002": [
+        "0000000048000000-0000000048001000 0000000000001000 ur-",
+        "0000000048001000-0000000048012000 0000000000011000 urw"
+      ],
+      "00000003": [
+        "0000000041004000-0000000041005000 0000000000001000 ur-",
+        "0000000041005000-0000000041006000 0000000000001000 urw"
+      ],
+      "00000004": [
+        "0000000048000000-0000000048012000 0000000000012000 urw"
+      ]
+    }
+  },
+  "io1117": 0
+}
+Rejected 244 changes including one alteration per observed DWORD and 1117.
+{
+  "media": {
+    "iso": "094d2827d9e2c3f53cf40e832f94bcda8201a1a128ca66b000d889f9e82e5928",
+    "build": "1882a2ed05b8f27211d8ab9bdc65c82e",
+    "commit": "e54a5e430a047311fd659231b88c86632b0bee1c"
+  },
+  "sha256": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "outcome": "Cannot install. The x86 helper requests writable executable code. Stage only copies it.",
+  "added": [],
+  "removed": [],
+  "io1117": 0
+}
+Rejected 7 Firefox changes ['tampered installer', 'incorrect ISO', 'false success', 'hidden product', 'unexpected install button', 'wrong selection', 'IO failure']

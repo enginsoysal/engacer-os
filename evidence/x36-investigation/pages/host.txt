@@ -1,0 +1,23 @@
+kernel/windows8/process.c 826baca4b13284b72f429724f5c20b4811c8a70c44012425f6c29e6a67345ce5
+kernel/windows8/pe32_calls1410.inc 8f46616bde466956c5f57eab8a16c98c5ae7783088b1b1400477f755b9a288af
+kernel/windows8/pe32_apis1410.inc 4a9765a8ca601687110f424f6d4e48b16fc4888d91c3ea26bf811e313f0b5b96
+kernel/windows8/pe32_memory22.inc 42992bfaeddc3d15c1c19839d580026aa280e1e20fce5ea6ca51778d7ef56743
+kernel/windows8/pe32_protect36.inc 3ca9409a02c7638a9b4f41d7d485419d0c8b74323e1be35edac7aa225b4d0b7a
+include/engine/windows8.h fa8ced893f55d7fbd9b63de1b5e764e1117ed8ea4ee8f228a9ab060c350a6e49
+include/engine/winmap146.h 71ddbd4bb53a65a2935a7e9f7266d1cfbda4753ea694c92da0326e34c422924b
+production 0 matched None
+detected 1 RW to RO '*entry=(*entry&~(NX|UINT64_C(2)))|bits;'
+detected 2 first page and rounding 'if(va==first)old='
+detected 3 RX to RW 'mode==4?2:0'
+detected 4 last byte 'while(slot&&!regions[slot])--slot;'
+detected 5 zero length '!bytes||bytes-1>UINT32_MAX-address'
+detected 6 wrap 'bytes-1>UINT32_MAX-address||'
+detected 7 RWX 'mode!=2&&mode!=4&&mode!=0x20'
+detected 8 reservation edge 'owned=end<=base+'
+detected 9 split output '!user_access142(output,sizeof(old),2)||'
+detected 10 missing middle 'if(!entry||(*entry&5)!=5)'
+detected 11 second data section 'i<32&&space->compat_data36'
+detected 12 image executable 'if(mode==0x20)return pe32_error1410(5,0);'
+detected 13 cross-section 'end<=space->compat_data36[i].end'
+detected 14 RW to RO '|bits;\n  invalidate(va);'
+96 mixed transitions plus targeted checks. Simulated page tables and physical memory. Synthetic writable image ranges. No guest or real TLB execution.

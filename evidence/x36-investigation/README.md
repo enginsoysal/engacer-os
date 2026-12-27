@@ -1,5 +1,7 @@
 # X36 investigation · Firefox installation remains blocked
 
+[X36.1 memory test and updated Firefox result](pages/README.md) — one system import remains unresolved in the first helper. The inventory below describes the earlier build.
+
 X35 remains the latest release. This development branch records a failed installation on a blank QEMU guest. The release acceptance requires actual execution, installed files, private registration after a cold boot and failure cleanup. None of those claims follows from reading the MSI.
 
 ## Reproduce the baseline

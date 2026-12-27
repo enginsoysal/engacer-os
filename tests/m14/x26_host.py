@@ -54,7 +54,7 @@ source+=r"""
 typedef struct {unsigned shared,generation,live,legacy,object;uint64_t position;} file8;
 typedef struct {uint64_t size;} file_object143;
 static file_object143 object={123456},*file_objects143[]={&object};
-typedef struct {unsigned compat_error[16];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
+typedef struct {unsigned compat_error[16];struct {uint32_t start,end;} compat_data36[32];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
 #define files8 (space.files)
 
 static private_space142 space,parent,*spaces142[]={&space,&parent};
@@ -171,7 +171,10 @@ source+='unsigned clock7_read(clock7_time *out){return clock_failed||clock7_cale
 source+=portion(read("kernel/windows8/path143.inc"),"static int64_t path_ansi26(","#endif")
 source+=portion(calls,"static uint32_t pe32_create_file1410(","static uint32_t pe32_read1410(")
 source+=portion(read("kernel/windows8/pe32_memory22.inc"),"#define PE32_BLOCKS22","static uint32_t pe32_alloc22(")
-source+=read("kernel/windows8/pe32_console26.inc")
+# GetTempPathW has its own X32 path-policy tests. This harness only
+# supplies the path model used by the X26 console calls.
+console=read("kernel/windows8/pe32_console26.inc")
+source+=console[:console.index("static uint32_t pe32_temp32(")]+console[console.index("static uint32_t environment26("):]
 source+=r"""
 """
 process=read('kernel/windows8/process142.inc')
@@ -192,6 +195,9 @@ int main(void){
  CHECK(pe32_start1410(input8.source,&ip,&sp)&&!virtual_pages141,"verification");
  damaged=0;
  CHECK(!pe32_start1410(input8.source,&ip,&sp),"map");
+ CHECK(space.compat_data36[0].start==0x4101c000&&space.compat_data36[0].end==0x41024000&&
+       space.compat_data36[1].start==0x41024000&&space.compat_data36[1].end==0x41025000&&
+       !space.compat_data36[2].start,"data extents");
  CHECK(ip==0x41001000&&sp==0x5feffffc&&word(sp)==0x40000ff0,"entry");
  CHECK(!user_access142(ip,1,2)&&user_access142(ip,1,4)&&!user_access142(sp,1,4),"permissions");
  const char *names[]={"ExitProcess","CreateFileA","ReadFile","WriteFile","CloseHandle","SetFilePointer","GetCommandLineA","GetEnvironmentVariableA","GetStdHandle","VirtualAlloc","VirtualFree","GetTickCount","GetSystemTime","GlobalMemoryStatus"};
@@ -268,6 +274,7 @@ tests+=r"""
 }
 """
 mutants=[
+ ("data extents","space36->compat_data36[used36].start=start;","space36->compat_data36[used36].start=start+4096;"),
  ("environment lifetime","destination=UINT32_C(0x5fb00000);","destination=PE32_TEB1410+4096u;"),
  ("seek end","int64_t distance=(int32_t)a[1]","int64_t distance=(uint32_t)a[1]"),
  ("seek range","user8(a[2],&high,4,0))return pe32_error1410(998","user8(a[2],&high,4,0))return pe32_error1410(87"),
@@ -278,7 +285,7 @@ mutants=[
  ("virtual memory","regions[i]+15u","regions[i]+14u"),
  ("env size","if(a[2]<size)return size;","if(a[2]<size)return size-1;"),
  ("env size","if(c>='a'&&c<='z')c-=32;",""),
- ("env missing","pe32_error1410(203,0)","pe32_error1410(87,0)"),
+ ("env missing","return 203;","return 87;"),
  ("ANSI open","ansi?path_ansi26","!ansi?path_ansi26"),
  ("ANSI refusal","if((uint8_t)text[i]>=128)return -1113;","if((uint8_t)text[i]>=128)return -87;"),
  ("verification","!v6_verify(m6_volume(),source)&&",""),

@@ -1,0 +1,25 @@
+kernel/memory/pages.c 35e2e355f77a6e393e3fbef7f41f47ad877d1d701ade110ebe1d87324aa0c414
+include/engine/process.h e77a0cd59a9804e0b283f71a5289dba447aec4a2f5f34d1769643dbcf2f991f3
+kernel/windows8/transaction147.inc 12aec512620f7d387ba04d3ec3ea6c1a14467af8b02988277cc17163211a119f
+kernel/windows8/path-access147.inc 458acfbf5217537ce0569d373c482594a473398e9bbe8d4169db1e2be3da6ee7
+kernel/windows8/process.c 826baca4b13284b72f429724f5c20b4811c8a70c44012425f6c29e6a67345ce5
+include/engine/storage/volume6.h 83945957ba422fa77158ab59230fdb9c1ad54bb9f6990eb9ed5d8346dd670841
+include/engine/wintxn147.h a372f5958fd92b9fe725f602941af69708e8248eba1ec0ed3adc31c3db2f59e4
+include/engine/winproduct147.h 1edfd69c16fef3f34b5146518a3ee6d6077b0081599ccde3cc69d1206d47c24c
+include/engine/windows8.h fa8ced893f55d7fbd9b63de1b5e764e1117ed8ea4ee8f228a9ab060c350a6e49
+runtime/sha256.c 7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432
+kernel/storage/volume6.c f149760329d61efce1fccf0716ac431dfa78376bf68170dca0c148ebf2d7595b
+production 0 matched None
+detected 1 release 'while(pages)page_free'
+detected 2 release 'while(pages)page_free'
+detected 3 lock 'else status=staging_check147(from,to);'
+detected 4 write failure '(unsigned)b))status=-1117;'
+detected 5 allocation 'if(!base)return -8;'
+detected 6 late path '||!path8(to,1)'
+detected 7 partial input '?-998:0;'
+detected 8 rounded 'b*sizeof(v6_move)+4095'
+detected 9 full 'v6_move_files(m6_volume(),moves,(unsigned)b)'
+detected 10 source end 'from[255]||to[255]'
+detected 11 target end 'from[255]||to[255]'
+detected 12 reserved d 'b>V6_GROUP||d||e'
+18 cases. Real run allocator and V6 remount. Controlled low-memory pool, user copy and path grants, no guest execution.
