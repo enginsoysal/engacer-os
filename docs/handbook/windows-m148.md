@@ -1,10 +1,10 @@
 # Windows installers
 
-**[Engacer OS X34 · Recovery after interrupted MSI installation](https://github.com/enginsoysal/engacer-os/releases/tag/x34-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x34-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x34-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x34-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X35 · Installation generations and stale handles](https://github.com/enginsoysal/engacer-os/releases/tag/x35-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x35-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x35-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x35-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X34 checks the saved transaction record again before publishing a Windows MSI installation. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X35 checks the stored installation generation before admitting a replacement and tests access after a same-path reinstall. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x34.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/4b6e7d7eaa8aeb7dce3dc37044002a61b93d1c50) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x34-installer-preview/evidence/x34)
+[Report and limits](../roadmap/x35.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/5b70f45a0159e3f1208f789cf75afa96d77a4ddf) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x35-installer-preview/evidence/x35)
 
 ## Historical M14.8 walkthrough
 

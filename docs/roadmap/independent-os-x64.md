@@ -48,6 +48,7 @@ Work in order. Budget at most four hours per iteration including documentation a
 | X32 | [Concurrent app isolation across x86 and x64](x32.md). Adds GetTempPathW for 32-bit programs and tests two running applications with matching DLL, registry and temporary file names. |
 | X33 | [Updating and repairing an app alongside a running service](x33.md). Requires a successful commit for staged MSI updates and repairs and checks that another app’s service stays usable. |
 | X34 | [Recovery after interrupted MSI installation](x34.md). Checks the saved transaction record again before publishing a Windows MSI installation. |
-| X35–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
+| X35 | [Installation generations and stale handles](x35.md). Checks the stored installation generation before admitting a replacement and tests access after a same-path reinstall. |
+| X36–X45 | [Installer, x86 runtime, mixed applications and independent acceptance](x16-x45.md). |
 
 Proposed distro commands are doctor, init, validate, build, test and package. Start on the tested Windows build host. A second host is a separate qualification. Retain existing hardware and WinUSB commitments separately. Win16 and DOS remain separate projects. Re-estimate after B04 and X01. This plan does not promise universal application compatibility.
