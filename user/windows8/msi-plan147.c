@@ -160,22 +160,48 @@ static void print_unsigned147(unsigned n){
 
 /* Read-only plan. No executable or privilege request is admitted here.
    Never write the actual argument strings to the guest log. */
-static unsigned offer_exe18(msia_plan147 *plan,const char *source){
+/* Explain a loader rejection from the actual PE section flags. This
+ * diagnostic grants no execution rights and does not change the stream. */
+static unsigned writable_code36(msi8_stream_reader *r){
+ uint8_t dos[64],pe[26],section[40];
+ if(r->bytes<sizeof(dos)||!msi8_read_stream(r,0,dos,sizeof(dos))||
+    exe_word147(dos)!=0x5a4d)return 0;
+ uint64_t off=exe_dword147(dos+60);
+ if(off<64||off+sizeof(pe)>r->bytes||!msi8_read_stream(r,off,pe,sizeof(pe))||
+    exe_dword147(pe)!=0x4550||exe_word147(pe+4)!=0x14c||
+    exe_word147(pe+24)!=0x10b||exe_word147(pe+20)<96)return 0;
+ unsigned n=exe_word147(pe+6);
+ off+=24+exe_word147(pe+20);
+ if(n>32||off+n*sizeof(section)>r->bytes)return 0;
+ for(unsigned i=0;i<n;++i,off+=sizeof(section)){
+  if(!msi8_read_stream(r,off,section,sizeof(section)))return 0;
+  if((exe_dword147(section+36)&0xa0000000u)==0xa0000000u)return 1;
+ }
+ return 0;
+}
+static unsigned offer_exe18(msia_plan147 *plan,const char *source,unsigned *wx){
  char name[128]="Binary.";
  append8(name,source,sizeof(name));
  msi8_stream_reader r;
  if(!msi8_open_stream(name,&r))return 0;
+ *wx=writable_code36(&r);
  w8_offer18 o={0};
  copy8(o.code,plan->code,sizeof(o.code));
  memcpy(o.package,plan->source_sha256,32);
  o.bytes=(unsigned)r.bytes;
  unsigned ok=o.bytes&&o.bytes==r.bytes&&!sys8(W8_SYS_OFFER18,(uintptr_t)&o,0,0,0,0);
  uint8_t block[4088];
+ unsigned reported=0;
  for(unsigned at=0;ok&&at<o.bytes;){
   unsigned n=o.bytes-at;
   if(n>sizeof(block))n=sizeof(block);
   ok=msi8_read_stream(&r,at,block,n)&&!sys8(W8_SYS_OFFER18,0,(uintptr_t)block,n,0,0);
   at+=n;
+  unsigned percent=(unsigned)((uint64_t)at*100/o.bytes);
+  if(ok&&percent>=reported+5){
+   reported=percent;
+   progress8(percent,"Reading embedded EXE for review only. No installation has started.");
+  }
  }
  msi8_close_stream(&r);
  return ok;
@@ -212,9 +238,11 @@ static void review_exes147(msia_plan147 *plan){
   print8(" argument-bytes=");print_unsigned147(len8(steps[i].arguments));print8("\n");
   free8(steps[i].arguments);
  }
- if(count==1&&job8->command==W8_PREVIEW&&offer_exe18(plan,steps[0].action->source))
+ unsigned wx=0;
+ if(count==1&&job8->command==W8_PREVIEW&&offer_exe18(plan,steps[0].action->source,&wx))
  {
-  copy8(job8->message,"Stage only copies the helper temporarily. No execution or system rights.",sizeof(job8->message));
+  copy8(job8->message,wx?"Cannot install. The x86 helper requests writable executable code. Stage only copies it.":
+         "Stage only copies the helper temporarily. No execution or system rights.",sizeof(job8->message));
   print8(job8->message);
   free8(steps);
   exit8(50); /* ERROR_NOT_SUPPORTED: execution is still unavailable. */

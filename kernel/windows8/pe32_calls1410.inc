@@ -150,7 +150,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
     (args[0]>>29)==1))return pe32_process_handle27(frame,api,args);
  if(api>=X86_THREAD24&&api<=X86_TLS_FREE24)return pe32_thread24(frame,api,args);
  switch(api){
- case X86_LOAD25:case X86_PROC25:case X86_FREE25:return pe32_dll25(frame,api,args);
+ case X86_LOAD_A36:case X86_LOAD25:case X86_PROC25:case X86_FREE25:return pe32_dll25(frame,api,args);
  case X86_TICKS24:return (uint32_t)(m3_clock_ticks()*10);
  case X86_ALLOC22:return pe32_alloc22(args);
  case X86_FREE22:return pe32_free22(args);

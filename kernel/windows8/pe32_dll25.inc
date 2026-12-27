@@ -111,7 +111,7 @@ static unsigned load25(loader25 *l,const char *name,unsigned *slot){
  if(free_slot==DLL_COUNT25)return 8;
  const v6_entry *file=find8(path);
  if(!file)return 126;
- if(file->kind!=1||file->size>WIN_PE32_FILE_LIMIT1410)return 193;
+ if(file->kind!=1||file->size>UINT32_MAX)return 193;
  if(v6_verify(m6_volume(),path))return 1117;
  module25 *m=l->modules+free_slot;
  memset(m,0,sizeof(*m));
@@ -195,9 +195,15 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
   return advance25(l,frame);
  }
  if(l&&l->busy)return pe32_error1410(170,0);
- if(api==X86_LOAD25){
+ if(api==X86_LOAD25||api==X86_LOAD_A36){
   char name[256];
-  unsigned error=path_user_string143(a[0],name,sizeof(name));
+  unsigned error=0;
+  if(api==X86_LOAD_A36){
+   /* Same ASCII subset as CreateFileA. Do not guess the code page. */
+   if(string8(a[0],name,sizeof(name)))return pe32_error1410(998,0);
+   for(unsigned j=0;name[j];++j)
+    if((uint8_t)name[j]>=128)return pe32_error1410(1113,0);
+  }else error=path_user_string143(a[0],name,sizeof(name));
   if(error)return pe32_error1410(error,0);
   if(!l){
    l=(loader25*)(uintptr_t)allocate8();

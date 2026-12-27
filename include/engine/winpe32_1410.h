@@ -3,7 +3,10 @@
 #include <engine/base.h>
 
 #define WIN_PE32_SECTIONS1410 32u
-#define WIN_PE32_FILE_LIMIT1410 (32u*1024u*1024u)
+/* The slot bounds mapped pages. An installer may carry an unmapped
+ * archive and a certificate beyond the sections. The reader uses 32-bit
+ * offsets, so check the on-disk length before narrowing it at each caller. */
+#define WIN_PE32_IMAGE_LIMIT1410 (32u*1024u*1024u)
 
 typedef unsigned (*win_pe32_read1410)(void*,unsigned,void*,unsigned);
 typedef struct {uint32_t rva,size,raw,bytes,flags;} win_pe32_section1410;
@@ -34,7 +37,7 @@ static inline unsigned win_pe32_mapped1410(const win_pe32_image1410 *image,uint3
 static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *context,
                                          uint32_t length,win_pe32_image1410 *image,unsigned dll){
  uint8_t dos[64],coff[24],optional[224];
- if(length<sizeof(dos)||length>WIN_PE32_FILE_LIMIT1410||
+ if(length<sizeof(dos)||
     read(context,0,dos,sizeof(dos))||memcmp(dos,"MZ",2))return 0;
  uint32_t offset=win_pe32_u321410(dos+60);
  if(offset<sizeof(dos)||!win_pe32_range1410(offset,sizeof(coff),length)||
@@ -55,7 +58,7 @@ static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *contex
  image->preferred=win_pe32_u321410(optional+28);image->entry=win_pe32_u321410(optional+16);
  image->bytes=win_pe32_u321410(optional+56);image->headers=win_pe32_u321410(optional+60);
  image->sections=sections;offset+=opts;
- if(!image->bytes||(image->bytes&4095)||image->bytes>WIN_PE32_FILE_LIMIT1410||
+ if(!image->bytes||(image->bytes&4095)||image->bytes>WIN_PE32_IMAGE_LIMIT1410||
     image->headers<offset+sections*40u||image->headers>length||image->headers>image->bytes||
     (image->headers&(file_alignment-1))||(!dll&&!image->entry)||image->entry>=image->bytes||
     (image->preferred&65535))return 0;

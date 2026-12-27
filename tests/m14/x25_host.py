@@ -69,10 +69,10 @@ source+=portion(trap,'typedef struct {','_Static_assert')
 source+=portion(api,'#define PE32_THUNKS1410','typedef struct {const char *name;')
 
 source+=r"""
-typedef struct {unsigned compat_error[16];void *dll25;} private_space142;
-static private_space142 space,*spaces142[]={&space};
+typedef struct {unsigned compat_x86,compat_error[16];void *dll25;} private_space142;
+static private_space142 space={.compat_x86=1},*spaces142[]={&space};
 static unsigned current142,active_space142; static unsigned thread_token142(unsigned i){return 0x40000100+i;} static void finish8(unsigned);
-static struct {unsigned process_id; char product_root[256],source[256];} input8={63,"/Applications/Windows/sample","/Applications/Windows/sample/bin/tool.exe"};
+static struct {unsigned process_id; char product_root[256],source[256],user_root[256],windows_root[256],startup_directory[256];} input8={63,"/Applications/Windows/sample","/Applications/Windows/sample/bin/tool.exe","/Users/Guest","C:\\Program Files\\Sample",""};
 static unsigned virtual_pages141,failmap;
 static void serial_text(const char *text){(void)text;}
 static void serial_hex(uint64_t u){(void)u;}
@@ -122,12 +122,12 @@ static uint64_t allocate8(void){
  return 0;
 }
 static unsigned w8_user_range1410(unsigned x,uint64_t a,uint64_t n){return x&&user_range8(a,n);}
-static unsigned equal_utf8_143(const char *a,unsigned na,const char *b,unsigned nb){return na==nb&&!_strnicmp(a,b,na);}
+
 static uint8_t io8[4096];
 typedef struct {unsigned kind,size;char path[256];uint8_t data[65536];} v6_entry;
-#define V6_ENTRIES 2
+#define V6_ENTRIES 3
 typedef struct {v6_entry entries[V6_ENTRIES];} v6_volume;
-static v6_volume volume;
+static v6_volume volume={.entries={[2]={2,0,"/Applications/Windows/sample/bin"}}};
 #define maple volume.entries[0]
 #define birch volume.entries[1]
 static unsigned missing,damaged,outside;
@@ -150,7 +150,20 @@ static int init(v6_entry *f,const char *name){
  snprintf(f->path,256,"/Applications/Windows/sample/bin/%s",name);f->kind=1;f->size=(unsigned)fread(f->data,1,sizeof(f->data),fp);
  fclose(fp);return !f->size;
 }
+#define ENGINE_M14
+#define W8_MSIEXEC1412 "/Tools/msiexec.exe"
+typedef struct {char native[256];uint16_t windows[512];} w8_path_result143;
+static int app_temp_enabled1410(void){return 0;}
+static void app_work_root1411(const char *s,char *d){__builtin_trap();}
+static unsigned app_data_enabled261207(void){__builtin_trap();}
+static unsigned setup_scope_active1412(void){__builtin_trap();}
+static void setup_stage_root1412(char *p){__builtin_trap();}
+static unsigned protected_prepare143(const char *p){__builtin_trap();}
+static unsigned app_work_grant1411(const char *p){__builtin_trap();}
 """
+source+=read('kernel/windows8/unicode143.inc').replace('#include "unicode-table143.inc"',read('kernel/windows8/unicode-table143.inc'))
+source+=read('kernel/windows8/path-core143.inc').replace('#include "unicode143.inc"','')
+source+=portion(read('kernel/windows8/path143.inc'),'static unsigned path_user_string143','static int64_t path_user_resolve1410')
 mapper=read('kernel/windows8/pe32_1410.inc')
 header=read('include/engine/winpe32_1410.h')
 source+=header.replace('#include <engine/base.h>','#include <stddef.h>')
@@ -244,6 +257,13 @@ int main(void){
  CHECK(resume(1)==root&&caller(X86_LOAD25),"return");
  CHECK(symbol(root,"Blend")==root+maple_symbol,"export");
  CHECK(!symbol(root,"blend")&&!symbol(root,"Missing"),"unknown export");
+ outside=0;
+ CHECK(pe32_find_api1410("KERNEL32.dll","LoadLibraryA")==PE32_THUNKS1410+16*X86_LOAD_A36,"ANSI binding");
+ CHECK(!start(X86_LOAD_A36,0,0)&&ERR==998,"ANSI address");
+ CHECK(!user8(TEXT+512,"\xff.dll",6,1)&&!start(X86_LOAD_A36,TEXT+512,0)&&ERR==1113&&!outside,"ANSI encoding");
+ CHECK(!user8(TEXT+512,"../maple.dll",13,1)&&!start(X86_LOAD_A36,TEXT+512,0)&&!outside,"ANSI basename");
+ CHECK(!user8(TEXT+512,"maple.dll",10,1)&&start(X86_LOAD_A36,TEXT+512,0)==root&&caller(X86_LOAD_A36),"ANSI reference");
+ CHECK(start(X86_FREE25,root,0)==1&&caller(X86_FREE25)&&symbol(root,"Blend")==root+maple_symbol,"ANSI release");
  CHECK(start(X86_LOAD25,TEXT,0)==root&&caller(X86_LOAD25),"second load");
  CHECK(start(X86_FREE25,root,0)==1&&caller(X86_FREE25)&&symbol(root,"Blend")==root+maple_symbol,"reference");
  start(X86_FREE25,root,0);
@@ -277,6 +297,8 @@ int main(void){
 }
 """
 mutants=[
+ ("ANSI binding",'"LoadLibraryA"','"LoadLibraryZ"'),
+ ("ANSI encoding","if((uint8_t)name[j]>=128)","if((uint8_t)name[j]==128)"),
  ("serialized","if(l&&l->busy)return pe32_error1410(170,0);","if(l&&l->busy)return pe32_error1410(87,0);"),
  ("missing export","return *target?0:127;","return *target?0:126;"),
  ("verify","if(v6_verify(m6_volume(),path))return 1117;",""),
@@ -288,11 +310,11 @@ mutants=[
  ("root attach","if(!l->modules[i].attached)","if(!l->modules[i].attached&&j==0)"),
  ("return","l->loading?l->modules[l->root].base:1","l->loading?1:1"),
  ("unknown export","if(!equal8(symbol,name))","if(!pe32_name_equal1410(symbol,name))"),
- ("reference","++l->modules[l->root].refs","l->modules[l->root].refs=1"),
+ ("ANSI release","++l->modules[l->root].refs","l->modules[l->root].refs=1"),
  ("missing dependency","virtual_pages141-=pages;",""),
  ("failed leaf detach","m->attached=1;","m->attached=a[0]!=0;"),
  ("failed leaf","l->error=1114;","l->error=193;"),
- ("case","pe32_name_equal1410(e->path+len,name)","equal8(e->path+len,name)"),
+ ("case","equal_utf8_143(name,len,tail+first,n)==1","len==n&&!memcmp(name,tail+first,n)"),
 ]
 with tempfile.TemporaryDirectory() as tmp:
     d=Path(tmp)
@@ -300,7 +322,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for i,(wanted,old,new) in enumerate([("matched",None,None)]+mutants):
         (d/"host.c").write_text(oracle+(replace(source,old,new) if old else source)+tests)
         exe=f"trial{i}.exe"
-        subprocess.run(["clang","-D_CRT_SECURE_NO_WARNINGS","-Wall","-Wextra","-Werror","-Wno-unused-function","-O2","host.c","-o",exe],cwd=d,check=True)
+        subprocess.run(["clang","-D_CRT_SECURE_NO_WARNINGS","-Wall","-Wextra","-Werror","-Wno-unused-function","-Wno-unused-parameter","-Wno-missing-field-initializers","-O2","host.c","-o",exe],cwd=d,check=True)
         result=subprocess.run([str(d/exe)],cwd=d,text=True,capture_output=True,timeout=10)
         if result.returncode!=int(bool(i)) or result.stdout.strip()!=wanted:
             raise RuntimeError((i,wanted,result))

@@ -7,7 +7,7 @@ static unsigned pe32_file_read1410(void *path,unsigned offset,void *out,unsigned
 }
 static inline unsigned pe32_parse_file1410(const char *source,win_pe32_image1410 *image){
  const v6_entry *file=find8(source);
- return file&&file->kind==1&&file->size<=WIN_PE32_FILE_LIMIT1410&&
+ return file&&file->kind==1&&file->size<=UINT32_MAX&&
         !v6_verify(m6_volume(),source)&&
         win_pe32_parse1410(pe32_file_read1410,(void*)source,(uint32_t)file->size,image);
 }
