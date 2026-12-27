@@ -6,7 +6,7 @@ import subprocess
 root = Path(__file__).resolve().parents[2]
 source = (root / "kernel/windows8/process.c").read_text(encoding="utf-8")
 allocator_start = source.index("static unsigned app_generation1410(", source.index("static unsigned app_generation1410(") + 1)
-allocator_end = source.index("static unsigned component_target_parent1412", allocator_start)
+allocator_end = source.index('#include "stage18.inc"', allocator_start)
 context_start = source.index("static unsigned app_context_matches1410(")
 context_end = source.index("static unsigned installer_authority147(", context_start)
 context = source[context_start:context_end]
@@ -40,7 +40,7 @@ static unsigned v6_verify(void *volume,const char *path){assert(volume==&generat
 static unsigned exact8(const char *path,unsigned offset,void *out,unsigned size){assert(!strcmp(path,generation_path)&&!offset&&size==8);memcpy(out,&stored_generation,8);return 0;}
 static unsigned protected_prepare143(const char *path){assert(!strcmp(path,"/Data/Windows/InstallGenerations"));return 0;}
 static void memory_source8(void){}
-static unsigned v6_put(void *volume,const char *path,unsigned size,void(*source)(void),void *value){assert(volume==&generation_entry&&!strcmp(path,generation_path)&&size==8&&source==memory_source8);if(fail_write)return V6_IO;memcpy(&stored_generation,value,8);generation_entry=(v6_entry){1,8};return 0;}
+static unsigned v6_put(void *volume,const char *path,unsigned size,void(*source)(void),void *value){assert(volume==&generation_entry&&!strcmp(path,generation_path)&&size==8&&source==memory_source8);if(fail_write==1)return V6_IO;if(fail_write==2)return V6_OK;memcpy(&stored_generation,value,8);generation_entry=(v6_entry){1,8};return 0;}
 ''' + source[allocator_start:allocator_end] + context + r'''
 int main(void){
  private_space142 old={.app_id1410="{23170F69-40C1-2702-2606-000001000000}",.app_admission1410=W8_PREVIEW,.named_owner1410="old-owner"};
@@ -63,6 +63,10 @@ int main(void){
  fail_write=1;
  assert(app_generation1410("/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",1,&replacement)==V6_IO);
  assert(stored_generation==2);
+ /* A reported success with no durable change cannot grant generation 3. */
+ fail_write=2;
+ assert(app_generation1410("/Applications/Windows/{23170F69-40C1-2702-2606-000001000000}",1,&replacement)==V6_IO);
+ assert(stored_generation==2&&replacement==2&&app_context_current1410(&current));
  return 0;
 }
 '''

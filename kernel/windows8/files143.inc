@@ -6,7 +6,7 @@ typedef struct {uint32_t index,pad;uint64_t page;} file_dirty_entry143;
 typedef struct file_dirty_chunk143 {uint64_t next;unsigned count,pad;file_dirty_entry143 entries[255];} file_dirty_chunk143;
 _Static_assert(sizeof(file_dirty_chunk143)==4096,"Dirty directory must occupy one page");
 typedef struct {uint64_t offset,length;unsigned owner,exclusive,live,reserved;} file_lock143;
-typedef struct {char path[256];uint64_t size,backing_size,chunks;unsigned refs,dirty,existed,crc,delete_pending,staged,metadata_dirty;file_metadata143 metadata;file_lock143 locks[16];} file_object143;
+typedef struct {char path[256];uint64_t size,backing_size,chunks,installation;unsigned refs,dirty,existed,crc,delete_pending,staged,metadata_dirty;file_metadata143 metadata;file_lock143 locks[16];} file_object143;
 _Static_assert(sizeof(file_object143)<=4096,"File identity exceeds one owned page");
 static file_object143 *file_objects143[FILE_OBJECTS143];
 static unsigned file_generation143,file_dirty_pages143;
@@ -66,7 +66,26 @@ static unsigned file_flush143(file_object143*object){
  if(status)return status==V6_FULL?112:1117;
  entry=find8(object->path);if(!entry)return 1117;object->existed=1;object->crc=entry->crc;object->backing_size=object->size;object->dirty=0;object->staged=0;file_clear_dirty143(object);return file_flush_metadata143(object);
 }
-static unsigned file_object_slot143(const char*path){for(unsigned i=0;i<FILE_OBJECTS143;++i)if(file_objects143[i]&&equal8(file_objects143[i]->path,path))return i;return FILE_OBJECTS143;}
+/* Keep shared document locks global. A replacement installation owns
+ * a distinct cache even while the old process still holds a grant. */
+static uint64_t file_installation35(const char *path){
+#ifdef ENGINE_M14
+ if(active_space142<SPACES142&&spaces142[active_space142]&&
+    input8.product_root[0]&&prefix8(path,input8.product_root))
+  return spaces142[active_space142]->app_generation1410;
+#else
+ (void)path;
+#endif
+ return 0;
+}
+static unsigned file_object_slot143(const char*path){
+ uint64_t installation=file_installation35(path);
+ for(unsigned i=0;i<FILE_OBJECTS143;++i){
+  file_object143 *object=file_objects143[i];
+  if(object&&equal8(object->path,path)&&(!installation||installation==object->installation))return i;
+ }
+ return FILE_OBJECTS143;
+}
 static unsigned file_share_access143(unsigned access){
  return (access&7)|((access&W8_FILE_EXECUTE1411)?1u:0u);
 }
@@ -115,7 +134,7 @@ static int64_t file_open143(const char*path,unsigned access,unsigned share,unsig
  unsigned slot=0;while(slot<32&&files8[slot].live)++slot;if(slot==32||file_generation143==0x7fffffu)return -4;
  unsigned allocated=0;if(!value){object=0;while(object<FILE_OBJECTS143&&file_objects143[object])++object;if(object==FILE_OBJECTS143)return -4;
   if(entry&&v6_verify(m6_volume(),path))return -23;
-  uint64_t page=file_page143();if(!page)return -8;value=(void*)(uintptr_t)page;copy8(value->path,path,256);
+  uint64_t page=file_page143();if(!page)return -8;value=(void*)(uintptr_t)page;copy8(value->path,path,256);value->installation=file_installation35(path);
   value->size=value->backing_size=entry?entry->size:0;value->existed=entry!=0;value->crc=entry?entry->crc:0;
   unsigned error=metadata_load143(path,1,&value->metadata);if(error&&entry){file_free_page143(page);return -(int64_t)error;}
   if(!entry){metadata_default143(path,1,&value->metadata);for(unsigned i=0;i<3;++i)value->metadata.times[i]=now8();unsigned attributes=flags&0x1a7u;if(attributes&256u)attributes|=32u;value->metadata.attributes=(attributes&~128u)?attributes&~128u:32;value->metadata_dirty=metadata_scope148(path);}
@@ -161,7 +180,12 @@ static void file_inherit1411(unsigned caller,unsigned target){
 #endif
 static unsigned close8(unsigned slot,unsigned commit){
  if(slot>=32||!files8[slot].live)return 6;file8*grant=files8+slot;unsigned object=grant->object;file_object143*value=file_objects143[object];
- unsigned error=commit&&grant->write?file_flush143(value):0;if(error)return error;
+ unsigned stale=0;
+#ifdef ENGINE_M14
+ if(value->installation&&(grant->write||value->delete_pending))
+  stale=value->installation!=file_installation35(value->path)||!app_context_current1410(spaces142[active_space142]);
+#endif
+ unsigned error=!stale&&commit&&grant->write?file_flush143(value):0;if(error)return error;
  unsigned remaining=0;
  if(grant->shared){
   uint64_t position=*file_position143(grant);
@@ -176,8 +200,8 @@ static unsigned close8(unsigned slot,unsigned commit){
  }
  if(!remaining)for(unsigned i=0;i<16;++i)if(value->locks[i].live&&value->locks[i].owner==grant->generation)memset(value->locks+i,0,sizeof(file_lock143));
  memset(grant,0,sizeof(*grant));if(--value->refs){file_refresh_waits143();return 0;}
- if(value->delete_pending&&value->existed){if(v6_remove(m6_volume(),value->path))error=1117;else error=metadata_remove143(value->path);}
- file_clear_dirty143(value);file_objects143[object]=0;file_free_page143((uint64_t)(uintptr_t)value);file_refresh_waits143();return error;
+ if(!stale&&value->delete_pending&&value->existed){if(v6_remove(m6_volume(),value->path))error=1117;else error=metadata_remove143(value->path);}
+ file_clear_dirty143(value);file_objects143[object]=0;file_free_page143((uint64_t)(uintptr_t)value);file_refresh_waits143();return stale?5:error;
 }
 static void file_release143(void){for(unsigned i=0;i<32;++i)if(files8[i].live)(void)close8(i,0);}
 #ifdef ENGINE_M14
