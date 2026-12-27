@@ -1,0 +1,11 @@
+{
+  "pathprobe": {
+    "product": "{2CB4949D-23B3-4C57-9A97-C41C498E17CC}",
+    "arch": "x64;1033",
+    "files": {
+      "pathprobe.exe": "2f861b77ac80a51f8c3693e473686efdc971792cc6f739da1e84bc3eac821408"
+    },
+    "sha256": "29d403883114249c380bb57199da210ccf752291a003bf87a0b434d4d10decd1"
+  },
+  "challenge": "da2a3a2e003d6e766ca99f6898e54d807e54f0ef46ebd2a11806c534d85f6749"
+}

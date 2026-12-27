@@ -1,0 +1,7 @@
+installed passed 
+setup passed 
+wrong slot detected slot==0x400000
+ignore relocation detected pe32_base36(&im)==0x41000000
+cross boundary detected pe32_base36(&im)==0x41000000
+excess access detected !user_range8(slot+im.bytes-1,2)&&!user_range8(slot+im.bytes,1)
+wrong owner detected !user_range8(slot,1)

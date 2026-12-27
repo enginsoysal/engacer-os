@@ -1,0 +1,11 @@
+{
+  "sharedprobe": {
+    "product": "{05F7F26E-075E-4C4F-B748-4B4AFE6B9DFE}",
+    "arch": "x64;1033",
+    "files": {
+      "sharedprobe.exe": "8e93802ac3ce3a23932e5257bfa08556d8c5b7f3b03a48d555b6967dae583109"
+    },
+    "sha256": "39d46163d87b545c61c4e981e3a6a43607e2ad1e3aa798e3faebd0335344dabd"
+  },
+  "challenge": "b33afe6e29cc0ee69efd21c40d4d949d12489d4e3316b203332ba569c21a350b"
+}

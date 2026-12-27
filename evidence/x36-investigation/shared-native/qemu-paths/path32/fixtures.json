@@ -1,0 +1,11 @@
+{
+  "pathprobe": {
+    "product": "{0DA572AB-5EFF-47ED-8C54-2F9E4D595E51}",
+    "arch": "Intel;1033",
+    "files": {
+      "pathprobe.exe": "1c86110d29f351c9b7937823e8300c5e6e24bb02a7d46383330e2f199fdd34af"
+    },
+    "sha256": "0de77e4e6d8f87e94326c4d79c8ace35d9789b0f9281dd9857b4f408837dbb57"
+  },
+  "challenge": "da2a3a2e003d6e766ca99f6898e54d807e54f0ef46ebd2a11806c534d85f6749"
+}

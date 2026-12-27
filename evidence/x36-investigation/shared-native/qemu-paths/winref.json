@@ -1,0 +1,41 @@
+{
+  "system": "10.0.26300",
+  "results": [
+    {
+      "bits": 32,
+      "mode": "current",
+      "child_status": "0x103",
+      "sha256": "146b8f88a8d4d224a6bda49ac8d2bae8b3f7be3b3f4d2c000a15743559c5e861"
+    },
+    {
+      "bits": 32,
+      "mode": "null-output",
+      "child_status": "0xc0000005",
+      "sha256": "d658814bd4af98f80ad957ae46060fcdf0b3297c65127dc2b6453ccaae00e96a"
+    },
+    {
+      "bits": 32,
+      "mode": "null-handle",
+      "child_status": "0x6",
+      "sha256": "2075d8889802ec936e34cbbbcd767d1ad487f641b03322715c80d5c5585383af"
+    },
+    {
+      "bits": 64,
+      "mode": "current",
+      "child_status": "0x103",
+      "sha256": "9f33c802038ed99087a9ac7668fac026e73d839b14f7966d409245f4834f9f74"
+    },
+    {
+      "bits": 64,
+      "mode": "null-output",
+      "child_status": "0xc0000005",
+      "sha256": "0d7183f78b237b70d3f12ac3a8efa8d30b68f9374a9c8e25780ac6b0d1e83d70"
+    },
+    {
+      "bits": 64,
+      "mode": "null-handle",
+      "child_status": "0x6",
+      "sha256": "aa308450f4d0c9dd40be33e46f3189f1c6325d1c85e24449d1b18fbb1584102b"
+    }
+  ]
+}

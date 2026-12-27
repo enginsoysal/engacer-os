@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "scope": "Production signed scaling versus Windows; supporting reference, not guest proof.",
+  "checks": 14913,
+  "differences": [],
+  "sources": {
+    "include/engine/winshared36.h": "d02afe2cda4f8b8e46eb4909ab69cb12e0c0e2f9aed619f4aeaad0528b1a368e",
+    "user/windows8/muldiv148.inc": "22a51e09f3aec3bf9af0f347c0d9fac0dcc077233c8e6aca5d5efb8d5acd3f19",
+    "tests/m14/muldiv148_host.c": "676e9fbda433f8885bf660f56b41c10ce23c3a80d5c59a6ae9fdc2b0d77cb528",
+    "tests/m14/muldiv148_host.py": "51ef00b69d6ccda5a7d7f94e059be00936f12b693b47c1ab5eb9f12a543f238c"
+  }
+}

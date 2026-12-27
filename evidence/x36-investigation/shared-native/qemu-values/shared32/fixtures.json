@@ -1,0 +1,11 @@
+{
+  "sharedprobe": {
+    "product": "{50D5AE61-A8E6-46F9-81AF-24097CC2B3F2}",
+    "arch": "Intel;1033",
+    "files": {
+      "sharedprobe.exe": "b6bdbb90ed1dac1b0b2ffab87e43a58e8766e829b32f814435268ab2d144c37c"
+    },
+    "sha256": "dc62506695f4599f66e7a356b9ca61ce76b732ff2379298de72399c83fda5867"
+  },
+  "challenge": "b33afe6e29cc0ee69efd21c40d4d949d12489d4e3316b203332ba569c21a350b"
+}
