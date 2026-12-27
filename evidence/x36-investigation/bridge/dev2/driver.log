@@ -1,0 +1,27 @@
+developer boot without ISO 0dddd70b8bc099927ed1e4d990174cac
+Boot dev2
+downloads
+Opened dev2
+{'slot': 1, 'path': '/Users/Owner/Downloads/Firefox Setup 160.0.1.msi', 'notice': 'Cannot install. The x86 helper requests writable executable code. Stage only copies it.', 'offset': 0, 'mode': 0, 'disk': 0, 'part': 0, 'context': 0, 'selected': 0, 'usb_path': ''} rvice image: msi.dll bytes=589824 source-fnv32=186524831
+PE source path: /System/Windows/Installer/msi.dll
+Running the native Engacer MSI service in a protected process.
+
+MSI planned EXE sequence=1604 action=RunInstallNoDir argument-bytes=251
+Cannot install. The x86 helper requests writable executable code. Stage only copies it.
+review
+review {'slot': 1, 'path': '/Users/Owner/Downloads/Firefox Setup 160.0.1.msi', 'notice': 'Cannot install. The x86 helper requests writable executable code. Stage only copies it.', 'offset': 0, 'mode': 0, 'disk': 0, 'part': 0, 'context': 0, 'selected': 0, 'usb_path': ''} [12013, 12015, 12000, 12011, 12014, 12012, 12208]
+stage
+stage {'slot': 1, 'path': '/Users/Owner/Downloads/Firefox Setup 160.0.1.msi', 'notice': 'Temporary helper verified. Nothing executed or installed.', 'offset': 0, 'mode': 0, 'disk': 0, 'part': 0, 'context': 0, 'selected': 0, 'usb_path': ''} [12013, 12016, 12000, 12011, 12014, 12017, 12208]
+clicked Run staged installer
+0x0000000000000003 pid=0x0000000000000009
+M8_PROGRESS percent=0x0000000000000000 
+W8_RESOURCES event=exit pid=0x0000000000000009 command=0x0000000000000003 slot=0x0000000000000000 slots=0x0000000000000001 slots_peak=0x0000000000000001 slots_max=0x0000000000000007 pages=0x00000000000002ae peak=0x00000000000002ae entries=0x000000000000006a entries_max=0x0000000000003000 files=0x0000000000000036 bytes=0x000000000b866dca blocks=0x000000000000b894 data_blocks=0x0000000000037360 high_hints=0x0000000000000000 ceiling=0x0000000200000000 first_hint=0x0000000000000000 last_hint=0x0000000000000000 reserves=0x0000000000000000 next_base=0x0000000000000000 next_size=0x0000000000000000
+M142_ROOT_EXIT pid=0x0000000000000009 code=0x0000000000000032
+M8_JOB_FAILED code=0x0000000000000032
+
+launch
+launch {'slot': 1, 'path': '/Users/Owner/Downloads/Firefox Setup 160.0.1.msi', 'notice': '', 'offset': 0, 'mode': 0, 'disk': 0, 'part': 0, 'context': 0, 'selected': 0, 'usb_path': ''} [12013, 12000, 12011, 12014, 12012, 12208, 12009, 12010]
+Missing x86 adapter: RaiseException
+x86 installer stopped. Last import: KERNEL32.DLL!GetProcAddress
+
+['/Data/Windows', '/Data/Windows/InstallGenerations', '/Data/Windows/InstallGenerations/{1294A4C5-9977-480F-9497-C0EA1E630130}', '/Data/Windows/InstallerStage'] []
