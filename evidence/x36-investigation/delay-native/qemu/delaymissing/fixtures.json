@@ -1,0 +1,11 @@
+{
+  "delayprobe": {
+    "product": "{F2A4CB25-6A55-448C-BC6B-A6D94EB5CE29}",
+    "arch": "Intel;1033",
+    "files": {
+      "delayprobe.exe": "6cb4b9cc7a51969e26792ac282d18fe437f55935942a45310fb1d5a17b1166cb"
+    },
+    "sha256": "6fd7281ebd390e8852b12e5fb991f1b0468833b03afccd9eaa8761a40f1d7245"
+  },
+  "challenge": "08538400db9af2593f2671c1be4b951d860ef443ed4ebe66ad410287fd962f7f"
+}
