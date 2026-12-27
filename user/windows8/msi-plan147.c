@@ -195,6 +195,7 @@ static unsigned offer_exe18(msia_plan147 *plan,const exe_step147 *step,unsigned 
  copy8(o.action.product,plan->product,sizeof(o.action.product));
  copy8(o.action.version,plan->version,sizeof(o.action.version));
  copy8(o.action.publisher,plan->publisher,sizeof(o.action.publisher));
+ o.action.writable_code=*wx;
  o.action.sequence=step->action->sequence;
  o.action.argument_bytes=len8(step->arguments);
  o.arguments=(uintptr_t)step->arguments;
@@ -271,7 +272,7 @@ unsigned msia_review_wrapper36(msia_plan147 *plan){
  print8(" argument-bytes=");print_unsigned147(len8(step.arguments));print8("\n");
  unsigned wx=0;
  if(!offer_exe18(plan,&step,&wx))return 13;
- copy8(job8->message,wx?"This installer requires x86 interpretation. Stage it first, then choose Run staged installer.":
+ copy8(job8->message,wx?"The native x86 loader cannot run this helper. It requests writable executable code. Staging only copies it.":
         "Stage only copies the helper. Starting it requires a separate choice.",sizeof(job8->message));
  print8(job8->message);
  return 50;

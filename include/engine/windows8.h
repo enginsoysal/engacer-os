@@ -100,7 +100,7 @@ enum {W8_SYS_MAP=0x800,W8_SYS_UNMAP,W8_SYS_PROTECT,W8_SYS_OPEN,W8_SYS_READ,
  * argument address is only valid for the duration of the first offer. */
 typedef struct {
  char name[73],binary[73],product[96],version[32],publisher[96];
- unsigned sequence,argument_bytes;
+ unsigned sequence,argument_bytes,writable_code;
 } w8_action36;
 typedef struct {
  char code[39];uint8_t package[32];unsigned bytes;
@@ -109,6 +109,7 @@ typedef struct {
 } w8_offer18;
 unsigned w8_stage_state18(unsigned,const char*);
 unsigned w8_stage18(unsigned,const char*,const char*);
+unsigned w8_stage_blocked36(unsigned,const char*);
 unsigned w8_execute36(unsigned,const char*,const char*);
 unsigned w8_drop18(unsigned);
 void w8_recover18(void);
@@ -209,7 +210,7 @@ typedef struct {
  char message[192];
  char startup_command[1200],startup_directory[256];
  uint32_t process_id,startup_flags;
- uint64_t environment;uint32_t environment_bytes,interpret36;
+ uint64_t environment;uint32_t environment_bytes,reserved143;
  uint64_t std_handles147[3];uint32_t startup_flags147,reserved147;
  uint8_t source_sha147[32];uint32_t profile147,error_mode148;
 } w8_mailbox;

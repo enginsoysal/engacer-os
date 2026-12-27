@@ -34,10 +34,8 @@ static inline unsigned win_pe32_mapped1410(const win_pe32_image1410 *image,uint3
  }
  return 0;
 }
-/* Only the data interpreter may read an image with mixed section flags.
- * No native page permissions are derived from that layout. */
-static inline unsigned win_pe32_layout36(win_pe32_read1410 read,void *context,
-                                         uint32_t length,win_pe32_image1410 *image,unsigned dll,unsigned data_only){
+static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *context,
+                                         uint32_t length,win_pe32_image1410 *image,unsigned dll){
  uint8_t dos[64],coff[24],optional[224];
  if(length<sizeof(dos)||
     read(context,0,dos,sizeof(dos))||memcmp(dos,"MZ",2))return 0;
@@ -64,10 +62,6 @@ static inline unsigned win_pe32_layout36(win_pe32_read1410 read,void *context,
     image->headers<offset+sections*40u||image->headers>length||image->headers>image->bytes||
     (image->headers&(file_alignment-1))||(!dll&&!image->entry)||image->entry>=image->bytes||
     (image->preferred&65535))return 0;
- /* Some images declare a page of headers but start the first raw
-  * section immediately after the aligned section table. Do not copy
-  * raw bytes over the virtual headers in the data interpreter. */
- if(data_only)image->headers=(offset+sections*40u+file_alignment-1)&~(file_alignment-1);
  unsigned previous=(image->headers+4095u)&~4095u,entry=0;
  for(unsigned i=0;i<sections;++i){
   uint8_t table[40];
@@ -79,7 +73,7 @@ static inline unsigned win_pe32_layout36(win_pe32_read1410 read,void *context,
   target->flags=win_pe32_u321410(table+36);
   if(!target->size||(target->rva&4095)||target->rva<previous||
      !win_pe32_range1410(target->rva,target->size,image->bytes)||
-     (!data_only&&(target->flags&0xa0000000u)==0xa0000000u))return 0;
+     (target->flags&0xa0000000u)==0xa0000000u)return 0;
   if(target->bytes){
    if(target->raw<image->headers||(target->raw&(file_alignment-1))||
       !win_pe32_range1410(target->raw,target->bytes,length))return 0;
@@ -100,10 +94,6 @@ static inline unsigned win_pe32_layout36(win_pe32_read1410 read,void *context,
   image->directories[i]=(win_pe32_directory1410){rva,bytes};
  }
  return 1;
-}
-static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *context,
-                                         uint32_t length,win_pe32_image1410 *image,unsigned dll){
- return win_pe32_layout36(read,context,length,image,dll,0);
 }
 static inline unsigned win_pe32_parse1410(win_pe32_read1410 read,void *context,
                                          uint32_t length,win_pe32_image1410 *image){

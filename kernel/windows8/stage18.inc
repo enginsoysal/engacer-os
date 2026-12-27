@@ -89,7 +89,7 @@ static int offer18(uint64_t request,uint64_t data,uint64_t bytes){
      o.code[38]||!win_product_make147(stage18.root,256,o.code)||
      find8(stage18.root)||app_generation1410(stage18.root,0,&stage18.generation))return -5;
   unsigned n=o.action.argument_bytes;
-  if(o.action.product[95]||o.action.publisher[95]||o.action.version[31]||
+  if(o.action.writable_code>1||o.action.product[95]||o.action.publisher[95]||o.action.version[31]||
      !o.action.product[0]||!o.action.version[0]||!o.action.publisher[0]||
      !o.action.sequence||o.action.sequence>32767||
      !action_name36(o.action.name)||!action_name36(o.action.binary)||
@@ -131,6 +131,11 @@ static int offer18(uint64_t request,uint64_t data,uint64_t bytes){
 unsigned w8_stage_state18(unsigned job,const char *path){
  if(!job||job!=stage18.job||!equal8(path,stage18.source))return 0;
  return stage18.file[0]?2:stage18.ready==2&&root_info142->job_id147==job&&!w8_pending();
+}
+/* A review can suppress Run. A clear flag does not grant execution.
+ * The native loader still validates the staged bytes independently. */
+unsigned w8_stage_blocked36(unsigned job,const char *path){
+ return w8_stage_state18(job,path)==2&&stage18.action.writable_code;
 }
 typedef struct {stage_page18 *page;uint64_t at;} cursor18;
 static unsigned copy_stage18(void *ctx,uint64_t off,void *out,unsigned n){

@@ -115,8 +115,9 @@ static int64_t offer_dispatch(uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64
  }
 }
 static char supplied[]="--name 123";
+static unsigned writable_hint;
 static w8_offer18 action_offer(unsigned bytes){
- return (w8_offer18){.code=CODE,.bytes=bytes,.action={.name="Helper",.binary="Payload",.product="Tool",.publisher="Vendor",.version="1",.sequence=1543,
+ return (w8_offer18){.code=CODE,.bytes=bytes,.action={.writable_code=writable_hint,.name="Helper",.binary="Payload",.product="Tool",.publisher="Vendor",.version="1",.sequence=1543,
  .argument_bytes=sizeof(supplied)-1},.arguments=(uintptr_t)supplied};
 }
 static unsigned send_offer(const uint8_t *payload,unsigned bytes){
@@ -200,6 +201,13 @@ API const char *trial(const uint8_t *payload,unsigned bytes){
  CHECK("second snapshot",!start(payload,bytes));
  stage18.action.sequence++;
  CHECK("order changed",GRANT&&CLEAN&&!puts&&generation==99);
+ writable_hint=2;
+ CHECK("reject invalid code flags",start(payload,bytes)&&CLEAN);
+ writable_hint=1;
+ CHECK("block hint is sealed",!start(payload,bytes)&&stage18.action.writable_code);
+ stage18.action.writable_code=0;
+ CHECK("tampered code flags",GRANT&&CLEAN&&!puts&&generation==99);
+ writable_hint=0;
  CHECK("review source",!start(payload,bytes));
  package[50]^=1;
  CHECK("same size source",GRANT&&!puts&&CLEAN&&generation==99);
