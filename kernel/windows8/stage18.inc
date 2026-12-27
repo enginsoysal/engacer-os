@@ -89,7 +89,9 @@ static int offer18(uint64_t request,uint64_t data,uint64_t bytes){
      o.code[38]||!win_product_make147(stage18.root,256,o.code)||
      find8(stage18.root)||app_generation1410(stage18.root,0,&stage18.generation))return -5;
   unsigned n=o.action.argument_bytes;
-  if(!o.action.sequence||o.action.sequence>32767||
+  if(o.action.product[95]||o.action.publisher[95]||o.action.version[31]||
+     !o.action.product[0]||!o.action.version[0]||!o.action.publisher[0]||
+     !o.action.sequence||o.action.sequence>32767||
      !action_name36(o.action.name)||!action_name36(o.action.binary)||
      n>=sizeof(stage18.arguments)||!o.arguments)return -87;
   if(user8(o.arguments,stage18.arguments,n+1,0)||

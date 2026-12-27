@@ -99,7 +99,7 @@ enum {W8_SYS_MAP=0x800,W8_SYS_UNMAP,W8_SYS_PROTECT,W8_SYS_OPEN,W8_SYS_READ,
 /* A selected deferred Binary action, not an elevation request. The
  * argument address is only valid for the duration of the first offer. */
 typedef struct {
- char name[73],binary[73];
+ char name[73],binary[73],product[96],version[32],publisher[96];
  unsigned sequence,argument_bytes;
 } w8_action36;
 typedef struct {
@@ -109,6 +109,7 @@ typedef struct {
 } w8_offer18;
 unsigned w8_stage_state18(unsigned,const char*);
 unsigned w8_stage18(unsigned,const char*,const char*);
+unsigned w8_execute36(unsigned,const char*,const char*);
 unsigned w8_drop18(unsigned);
 void w8_recover18(void);
 void w8_watch18(unsigned,uint64_t);

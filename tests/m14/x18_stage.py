@@ -116,7 +116,7 @@ static int64_t offer_dispatch(uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64
 }
 static char supplied[]="--name 123";
 static w8_offer18 action_offer(unsigned bytes){
- return (w8_offer18){.code=CODE,.bytes=bytes,.action={.name="Helper",.binary="Payload",.sequence=1543,
+ return (w8_offer18){.code=CODE,.bytes=bytes,.action={.name="Helper",.binary="Payload",.product="Tool",.publisher="Vendor",.version="1",.sequence=1543,
  .argument_bytes=sizeof(supplied)-1},.arguments=(uintptr_t)supplied};
 }
 static unsigned send_offer(const uint8_t *payload,unsigned bytes){

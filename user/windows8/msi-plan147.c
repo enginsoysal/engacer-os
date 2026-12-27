@@ -192,6 +192,9 @@ static unsigned offer_exe18(msia_plan147 *plan,const exe_step147 *step,unsigned 
  memcpy(o.package,plan->source_sha256,32);
  copy8(o.action.name,step->action->name,sizeof(o.action.name));
  copy8(o.action.binary,source,sizeof(o.action.binary));
+ copy8(o.action.product,plan->product,sizeof(o.action.product));
+ copy8(o.action.version,plan->version,sizeof(o.action.version));
+ copy8(o.action.publisher,plan->publisher,sizeof(o.action.publisher));
  o.action.sequence=step->action->sequence;
  o.action.argument_bytes=len8(step->arguments);
  o.arguments=(uintptr_t)step->arguments;
@@ -269,7 +272,7 @@ unsigned msia_review_wrapper36(msia_plan147 *plan){
  unsigned wx=0;
  if(!offer_exe18(plan,&step,&wx))return 13;
  copy8(job8->message,wx?"Cannot install. The x86 helper requests writable executable code. Stage only copies it.":
-        "Stage only copies the helper temporarily. No execution or system rights.",sizeof(job8->message));
+        "Stage only copies the helper. Starting it requires a separate choice.",sizeof(job8->message));
  print8(job8->message);
  return 50;
 }

@@ -75,6 +75,10 @@ static int v6_remove_tree11(v6_volume*v,const char*s){
  for(unsigned i=0;i<V6_ENTRIES;i++)if(v->entries[i].kind&&prefix8(v->entries[i].path,s))v->entries[i].kind=0;
  return 0;
 }
+static int v6_remove(v6_volume*v,const char*s){
+ if(!find8(s)||find8(s)->kind!=1)return V6_INVALID;
+ find8(s)->kind=0;return 0;
+}
 static int v6_rename(v6_volume*v,const char*a,const char*b,int flags){
  if(!find8(a)||find8(b))return V6_INVALID;
  strcpy(find8(a)->path,b);return 0;
@@ -129,7 +133,7 @@ src+=part(proc,'static unsigned setup_scope_active1412(void){','#endif')
 src+=part(ops,'typedef struct {\n uint64_t magic,generation,drive_bytes;', 'static unsigned published_setup_path1412')
 src+=part(ops,'static unsigned setup_source_read1412','#endif')
 src+=part(ops,'static unsigned child_image142','static unsigned environment_validate143')
-src+=part(ops,'static unsigned setup_image31','unsigned w8_capture_setup_update1412')
+src+=part(ops,'static unsigned setup_image31','/* Only the desktop can consume')
 tests=r"""
 #define CHECK(x,msg) do{if(!(x)){puts(msg);return 1;}}while(0)
 static unsigned start(const char*s,const uint8_t*d){
@@ -212,7 +216,7 @@ mutations=[
  ("profile binding","engine_sha256_update(&hash,user,length8(user)+1);",""),
  ("source binding","engine_sha256_update(&hash,digest,32);\n engine_sha256_final(&hash,actual);","engine_sha256_final(&hash,actual);"),
  ("stale generation","header.install_generation!=ticket->generation","0"),
- ("architecture",'ticket->user,"",0,0,i386','ticket->user,"",0,0,0'),
+ ("architecture",'arguments&&i386?header.alias:0,i386','arguments&&i386?header.alias:0,0'),
  ("mailbox","if(i386)return V6_OK;",""),
  ("private root and pin","->image_pin148=(unsigned)(image-m6_volume()->entries)+1","->image_pin148=0"),
  ("pending stage",'copy8(root+length,".pending",256-length);',''),

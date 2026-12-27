@@ -147,7 +147,7 @@ typedef struct {
 } setup_receipt1412;
 static struct {
  char stage[256],source[256],standalone[256];
- unsigned child_status;
+ unsigned child_status,wrapper36;
  setup_receipt1412 receipt;
 } setup_capture1412;
 
@@ -242,6 +242,7 @@ static unsigned finish_setup_capture1412(void){
    uint8_t digest[32];
    if(!status)status=hash_file8(cache,bytes,digest);
    if(!status&&memcmp(digest,receipt->source_digest,sizeof(digest)))status=V6_INVALID;
+   if(!status&&setup_capture1412.wrapper36)status=v6_remove(m6_volume(),setup_capture1412.source);
    unsigned record_bytes=memcmp(receipt->identity_digest,receipt->source_digest,32)?
                          sizeof(*receipt):offsetof(setup_receipt1412,identity_digest);
    if(!status)status=v6_put(m6_volume(),path,record_bytes,memory_source8,receipt);
@@ -685,7 +686,7 @@ static unsigned migrate_registry1410(const char*,const char*);
 static unsigned apps_only142;
 unsigned w8_parallel_apps(void){return apps_only142;}
 static unsigned launch142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned component,const char *alias,unsigned reviewed_i386){
- unsigned app=alias!=0;
+ unsigned app=alias!=0&&!reviewed_i386;
  unsigned x86=reviewed_i386;
 #ifdef ENGINE_M14
  if(app&&command==W8_RUN&&child_image142(source)==216)x86=1;
@@ -851,13 +852,13 @@ static unsigned setup_image31(const char *source,unsigned *i386){
  win_pe32_image1410 image;
  return pe32_parse_file1410(source,&image)?0:193;
 }
-static unsigned start_setup1412(const char *source,const uint8_t digest[32],
-                               const uint8_t identity_digest[32],const w8_install_target1412 *ticket,unsigned standalone){
+static unsigned start_setup_args36(const char *source,const uint8_t digest[32],
+                               const uint8_t identity_digest[32],const w8_install_target1412 *ticket,unsigned standalone,const char *arguments){
  if(!w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
  if(w8_pending())return V6_BUSY;
  const v6_entry *image=find8(source);
  unsigned i386;
- if(!image||image->kind!=1||!image->size||image->size>64u*1024u*1024u||setup_image31(source,&i386))
+ if(!image||image->kind!=1||!image->size||(!arguments&&image->size>64u*1024u*1024u)||setup_image31(source,&i386))
   return V6_INVALID;
  uint8_t actual[32];
  if(hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_NOTFOUND;
@@ -870,7 +871,9 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
     exact8(path,0,&header,sizeof(header))||!win_tx_header_shape147(&header,(unsigned)product->size)||
     !win_tx_bound147(&header,ticket->root,ticket->user,0)||v6_verify(m6_volume(),path)||
     header.install_generation!=ticket->generation)return V6_INVALID;
- unsigned status=launch142(W8_RUN,source,ticket->root,ticket->user,"",0,0,i386);
+ if(arguments&&length8(arguments)>=sizeof(input8.arguments))return V6_INVALID;
+ unsigned status=launch142(W8_RUN,source,ticket->root,ticket->user,arguments?arguments:"",
+                           0,arguments&&i386?header.alias:0,i386);
  if(status)return status;
  /* Scope the persisted staging area to the reviewed bytes and the app's
   * owning profile and installation generation. */
@@ -883,6 +886,7 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
    setup_capture1412.stage[0]=0;w8_cancel();return status;
   }
  }
+ setup_capture1412.wrapper36=arguments!=0;
  copy8(setup_capture1412.source,source,sizeof(setup_capture1412.source));
  setup_capture1412.child_status=0;
  setup_capture1412.standalone[0]=0;
@@ -898,6 +902,10 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
   setup_capture1412.stage[0]=0;w8_cancel();return V6_INVALID;
  }
  return V6_OK;
+}
+static unsigned start_setup1412(const char *source,const uint8_t digest[32],
+                               const uint8_t identity_digest[32],const w8_install_target1412 *ticket,unsigned standalone){
+ return start_setup_args36(source,digest,identity_digest,ticket,standalone,0);
 }
 static unsigned standalone_setup_root1412(const char *user,const uint8_t digest[32],char root[256]){
  /* The identity is independent of the display name and bound to this profile. */
@@ -965,6 +973,59 @@ unsigned w8_start_standalone_setup1412(const char *source,const uint8_t digest[3
  if(!status)status=start_setup1412(source,digest,digest,&ticket,1);
  if(status){
   if(find8(root))v6_remove_tree11(m6_volume(),root);
+ }else copy8(setup_capture1412.standalone,root,sizeof(setup_capture1412.standalone));
+ return status;
+}
+/* Only the desktop can consume this sealed, user-approved stage. No
+ * user-mode syscall grants an MSI executable installer authority. */
+unsigned w8_execute36(unsigned job,const char *path,const char *user){
+ if(!job||!path||!user||w8_pending()||root_info142->job_id147!=job||
+    w8_stage_state18(job,path)!=2||!equal8(stage18.user,user))return V6_INVALID;
+ uint8_t seal[32],digest[32],package[32];
+ uint64_t gen=0;
+ seal_action36(seal);
+ if(memcmp(seal,stage18.seal,32)||find8(stage18.root)||
+    app_generation1410(stage18.root,0,&gen)||!gen||gen-1!=stage18.generation||
+    stage18.action.argument_bytes>=sizeof(input8.arguments))return V6_INVALID;
+ const v6_entry *msi=find8(path),*exe=find8(stage18.file);
+ if(!msi||msi->kind!=1||!exe||exe->kind!=1||exe->size!=stage18.bytes)return V6_NOTFOUND;
+ if(hash_file8(path,msi->size,package)||hash_file8(stage18.file,exe->size,digest))return V6_IO;
+ if(memcmp(package,stage18.package,32)||memcmp(digest,stage18.payload,32))return V6_NOTFOUND;
+ unsigned i386;
+ if(setup_image31(stage18.file,&i386))return V6_INVALID;
+ /* launch142 drops the old review. Keep owned copies across that boundary. */
+ char root[256],marker[256],directory[256],source[256],arguments[sizeof(input8.arguments)];
+ copy8(root,stage18.root,sizeof(root));copy8(marker,root,sizeof(marker));
+ copy8(directory,root,sizeof(directory));copy8(source,root,sizeof(source));
+ copy8(arguments,stage18.arguments,sizeof(arguments));
+ if(path_append143(marker,setup_standalone_marker1412,sizeof(marker))||
+    path_append143(directory,"/.Engacer",sizeof(directory))||
+    path_append143(source,"/.Engacer/Installer.exe",sizeof(source)))return V6_INVALID;
+ win_tx_header147 header={0};
+ header.magic=WIN_TX_MAGIC147;header.schema=1;header.bytes=sizeof(header);
+ header.install_generation=gen;
+ copy8(header.code,root+sizeof(WIN_PRODUCT_BASE147)-1,sizeof(header.code));
+ copy8(header.user,user,sizeof(header.user));
+ copy8(header.alias,"C:\\Program Files\\Engacer Application",sizeof(header.alias));
+ copy8(header.product,stage18.action.product,sizeof(header.product));
+ copy8(header.version,stage18.action.version,sizeof(header.version));
+ copy8(header.publisher,stage18.action.publisher,sizeof(header.publisher));
+ memcpy(header.source_sha,package,32);
+ if(!win_tx_digest147(&header,sizeof(header),header.checksum)||
+    !win_tx_validate147(&header,sizeof(header)))return V6_INVALID;
+ unsigned status=protected_prepare143(directory);
+ if(!status)status=v6_put(m6_volume(),marker,sizeof(header),memory_source8,&header);
+ w8_install_target1412 ticket;
+ if(!status)status=w8_capture_install_target1412(W8_INSTALL,root,user,&ticket);
+ if(!status&&ticket.generation!=gen)status=V6_NOTFOUND;
+ if(!status)status=v6_rename(m6_volume(),stage18.file,source,0);
+ if(!status){
+  stage18.file[0]=0;
+  w8_drop18(job);
+  status=start_setup_args36(source,digest,package,&ticket,1,arguments);
+ }
+ if(status){
+  if(find8(root)&&v6_remove_tree11(m6_volume(),root))return V6_IO;
  }else copy8(setup_capture1412.standalone,root,sizeof(setup_capture1412.standalone));
  return status;
 }
