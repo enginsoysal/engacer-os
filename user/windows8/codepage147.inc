@@ -15,8 +15,29 @@ static int MS f_MultiByteToWideChar(unsigned cp,unsigned flags,const char*src,in
  }return (int)used;
 }
 int MS f_WideCharToMultiByte(unsigned cp,unsigned flags,const WCHAR*src,int count,char*out,int capacity,const char*default_char,int*used_default){
- if(!src||count==0||count< -1||capacity<0||(capacity&&!out)||(flags&~0x400u)||(cp!=0&&cp!=1&&cp!=65001&&cp!=1252)){last8(87);return 0;}unsigned n=count<0?wlen8(src)+1:(unsigned)count,used=0;if(used_default)*used_default=0;
- for(unsigned i=0;i<n;++i){unsigned v=src[i];if(v>=0xd800&&v<=0xdbff){if(i+1>=n||src[i+1]<0xdc00||src[i+1]>0xdfff){last8(1113);return 0;}v=0x10000+((v-0xd800)<<10)+(src[++i]-0xdc00);}else if(v>=0xdc00&&v<=0xdfff){last8(1113);return 0;}
+ if(!src||!count||count< -1||capacity<0||(capacity&&!out)||
+    (cp!=0&&cp!=1&&cp!=65001&&cp!=1252)||
+    (cp==65001&&(default_char||used_default))){
+  last8(87);return 0;
+ }
+ if(cp==65001){
+  if(flags&~0x80u){last8(1004);return 0;}
+ }else if(flags&~0x400u){last8(87);return 0;}
+ unsigned n=count<0?wlen8(src)+1:(unsigned)count,used=0;
+ if(used_default)*used_default=0;
+ for(unsigned i=0;i<n;++i){
+  unsigned v=src[i];
+  if(v>=0xd800&&v<=0xdfff){
+   if(v<=0xdbff&&i+1<n&&src[i+1]>=0xdc00&&src[i+1]<=0xdfff){
+    v=0x10000+((v-0xd800)<<10)+(src[++i]-0xdc00);
+   }else if(cp==65001&&!(flags&0x80u)){
+    /* Consume just the unpaired unit. A following high surrogate can
+       still begin a valid pair, even during a size-only conversion. */
+    v=0xfffd;
+   }else{
+    last8(1113);return 0;
+   }
+  }
   unsigned encoded147=UINT32_MAX;if(cp==1252){if(v<128||(v>=160&&v<=255))encoded147=v;else for(unsigned k=0;k<32;++k)if(v==cp1252_high147[k]){encoded147=k+128;break;}if(encoded147>255){encoded147=(uint8_t)(default_char?*default_char:'?');if(used_default)*used_default=1;}}
   unsigned bytes=cp==1252?1:v<128?1:v<2048?2:v<65536?3:4;if(capacity&&used+bytes>(unsigned)capacity){last8(122);return 0;}if(out&&capacity){if(cp==1252){out[used]=(char)encoded147;}else if(bytes==1)out[used]=(char)v;else{out[used]=(char)((bytes==2?0xc0:bytes==3?0xe0:0xf0)|(v>>(6*(bytes-1))));for(unsigned j=1;j<bytes;++j)out[used+j]=(char)(0x80|((v>>(6*(bytes-j-1)))&63));}}used+=bytes;
  }return (int)used;
