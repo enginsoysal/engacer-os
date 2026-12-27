@@ -8,13 +8,15 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36 · Windows installer review.** On the latest diagnostic build, Windows Apps retains the selected executable action and its expanded arguments during review. In QEMU, opening the original Firefox MSI from Files selected RunInstallNoDir at position 1604. The 251 argument bytes matched an independent reading of the MSI. Stage only copies the helper temporarily. Windows Apps still cannot execute that installer. No X36 ISO has been released.
+**X36.10 · Native 32-bit startup at a fixed address.** In QEMU, Engacer started a test program that requires address 0x400000 and has no relocation table. A second build at 0x580000 installed but failed to start, as expected. These tests used development kernels on cloned disks. X35 remains the download.
 
-[Original MSI observations, limitations and source](https://github.com/enginsoysal/engacer-os/tree/39595f2b63b649777894a268c67e4bdbea2af072/evidence/x36-investigation/action)
+**Firefox remains blocked.** Opening the original Firefox 160.0.1 x64 MSI in Files reaches review. The 32-bit helper requests writable executable sections. Engacer offers temporary staging only. Removing the staged file does not install Firefox. The native loader still lacks support for this layout, delayed imports and a required C runtime function. The earlier interpreter experiment has been removed. There is no X36 release ISO.
+
+[Native loader tests and limitations](https://github.com/enginsoysal/engacer-os/tree/d72df1da2a720a659394492c6eec36c7df8a1a96/evidence/x36-investigation/fixed-native) · [Independent guest evidence](https://github.com/enginsoysal/engacer-os/tree/d72df1da2a720a659394492c6eec36c7df8a1a96/evidence/x36-investigation/fixed-native/qemu) · [MSI action review](https://github.com/enginsoysal/engacer-os/tree/39595f2b63b649777894a268c67e4bdbea2af072/evidence/x36-investigation/action)
 
 **Earlier X36 development build · text conversion.** A new 64-bit Windows test program was installed from its own MSI in QEMU. All 22 UTF-16 to UTF-8 conversion cases matched expectations. The Firefox MSI on a separate clean guest still stopped in review. The development ISO is not a release. X35 remains the download.
 
-A separate 32-bit interpreter experiment stopped at the request for LoadLibraryW. Test programs compiled without SSE exercised conversion via static and dynamic calls. Earlier builds with XMM instructions stopped with interpreter exceptions. The recorded logs showed no storage error 1117. None of these tests demonstrates installation of Firefox.
+A historical 32-bit interpreter experiment stopped at the request for LoadLibraryW. Test programs compiled without SSE exercised conversion via static and dynamic calls. Earlier builds with XMM instructions stopped with interpreter exceptions. The recorded logs showed no storage error 1117. None of these tests demonstrates installation of Firefox.
 
 [Independent guest records and limitations](https://github.com/enginsoysal/engacer-os/tree/c1f289d5fe4581bc4f6fb613de566f234c0a8b2e/evidence/x36-investigation/runtime) · [Earlier interpreter trials](https://github.com/enginsoysal/engacer-os/tree/3dc039367a70109a3465591f798cd7ca65666fdc/evidence/x36-investigation/interpreter)
 
