@@ -66,6 +66,7 @@ static int guid147(const char *text){return win_product_guid147(text,0);}
 static void metadata147(char *out,unsigned capacity,const char *value){require147(value[0]&&len8(value)<capacity,"MSI product metadata is missing or exceeds the supported bound.");copy8(out,value,capacity);}
 void msia_close147(msia_plan147 *plan){
  if(!plan)return;require147(plan==active_plan147,"MSI session ownership is invalid.");
+ if(plan->exe_arguments36)free8(plan->exe_arguments36);
  if(plan->actions)free8(plan->actions);if(plan->launches)free8(plan->launches);if(plan->directories)free8(plan->directories);if(plan->features)free8(plan->features);if(plan->components)free8(plan->components);if(plan->files)free8(plan->files);msip_destroy147(&plan->properties);msi8_database_close();active_plan147=0;free8(plan);
 }
 /* Even a property set later in the sequence can turn an optional standard
@@ -212,50 +213,65 @@ static unsigned offer_exe18(msia_plan147 *plan,const exe_step147 *step,unsigned 
  msi8_close_stream(&r);
  return ok;
 }
-static void review_exes147(msia_plan147 *plan){
+/* Select an executable-only transaction after session properties have
+ * been applied. Do not manufacture a File row or an InstallFiles step. */
+unsigned msia_wrapper36(msia_plan147 *plan){
+ if(!plan||plan!=active_plan147||!plan->wrapper36||plan->exe_arguments36)return 87;
+ if(plan->service_actions||supplied147(plan,"Installed")||supplied147(plan,"REMOVE")||
+    supplied147(plan,"REINSTALL")||supplied147(plan,"_EngacerRemove147")||
+    supplied147(plan,"_EngacerRemoveDone147"))return 50;
+ for(unsigned i=0;i<plan->launch_count;i++){
+  int result=msia_condition147(plan,plan->launches[i].condition);
+  if(result==MSIC_ERROR147)return 87;
+  if(result==MSIC_FALSE147)return 1603;
+ }
+ /* Mixed packages require the regular file and registration transaction.
+    Never silently discard a second payload or another custom action. */
+ for(unsigned i=0;i<plan->action_count;i++){
+  const msia_action147 *a=plan->actions+i;
+  if(equal8(a->name,"InstallFiles")||
+     (a->kind&&a->kind!=MSIA_DEFERRED_EXE147&&a->kind!=MSIA_PROPERTY147))return 50;
+ }
+ static const char *const excluded[]={"File","Registry","RemoveRegistry","Shortcut","ServiceInstall","ServiceControl","RemoveFile","MoveFiles","DuplicateFile","Environment"};
+ for(unsigned i=0;i<sizeof(excluded)/sizeof(excluded[0]);i++){
+  msi8_table t=msi8_table_open(excluded[i]);
+  if(t.data.data)free8(t.data.data);
+  if(t.rows)return 50;
+ }
  exe_step147 *steps=calloc8(plan->action_count,sizeof(*steps));
- require147(steps!=0,"Not enough memory for MSI executable planning.");
+ if(!steps)return 8;
  unsigned count=capture_exes147(plan,steps);
- if(!count){
-  free8(steps);
-  fail8("No embedded EXE action selected. No installation was started.");
- }
- char reason[192]="MSI 3074 (";
- for(unsigned i=0;i<count;i++){
-  const msia_action147 *a=steps[i].action;
+ unsigned result=50;
+ if(count==1){
+  const msia_action147 *a=steps[0].action;
   const char *image=exe_source147(a->source);
-  if(!equal8(image,"x86 EXE")&&!equal8(image,"x64 EXE")){
-   copy8(reason,"MSI 3074 (",sizeof(reason));
-   append8(reason,image,sizeof(reason));
-   append8(reason,"). No installation was started.",sizeof(reason));
-   fail8(reason);
-  }
-  if(i==0){
-   append8(reason,image,sizeof(reason));
-   append8(reason,") planned ",sizeof(reason));
-   append8(reason,a->name,sizeof(reason));
-   append8(reason,". Execution unsupported.",sizeof(reason));
-  }
+  unsigned machine=equal8(image,"x86 EXE")?0x14c:equal8(image,"x64 EXE")?0x8664:0;
+  if(machine){
+   plan->exe_index36=(unsigned)(a-plan->actions);
+   plan->exe_arguments36=steps[0].arguments;
+   plan->exe_machine36=machine;
+   steps[0].arguments=0;
+   result=0;
+  }else result=193;
  }
- for(unsigned i=0;i<count;i++){
-  const msia_action147 *a=steps[i].action;
-  print8("MSI planned EXE sequence=");print_unsigned147(a->sequence);
-  print8(" action=");print8(a->name);
-  print8(" argument-bytes=");print_unsigned147(len8(steps[i].arguments));print8("\n");
- }
- unsigned wx=0;
- unsigned offered=count==1&&job8->command==W8_PREVIEW&&offer_exe18(plan,steps,&wx);
- for(unsigned i=0;i<count;i++)free8(steps[i].arguments);
- if(offered)
- {
-  copy8(job8->message,wx?"Cannot install. The x86 helper requests writable executable code. Stage only copies it.":
-         "Stage only copies the helper temporarily. No execution or system rights.",sizeof(job8->message));
-  print8(job8->message);
-  free8(steps);
-  exit8(50); /* ERROR_NOT_SUPPORTED: execution is still unavailable. */
- }
+ for(unsigned i=0;i<count;i++)if(steps[i].arguments)free8(steps[i].arguments);
  free8(steps);
- fail8(reason);
+ return result;
+}
+
+unsigned msia_review_wrapper36(msia_plan147 *plan){
+ if(!plan||plan!=active_plan147||!plan->exe_arguments36||
+    job8->command!=W8_PREVIEW||plan->exe_index36>=plan->action_count)return 87;
+ exe_step147 step={plan->actions+plan->exe_index36,plan->exe_arguments36};
+ print8("MSI planned EXE sequence=");print_unsigned147(step.action->sequence);
+ print8(" action=");print8(step.action->name);
+ print8(" argument-bytes=");print_unsigned147(len8(step.arguments));print8("\n");
+ unsigned wx=0;
+ if(!offer_exe18(plan,&step,&wx))return 13;
+ copy8(job8->message,wx?"Cannot install. The x86 helper requests writable executable code. Stage only copies it.":
+        "Stage only copies the helper temporarily. No execution or system rights.",sizeof(job8->message));
+ print8(job8->message);
+ return 50;
 }
 
 static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]){
@@ -346,7 +362,7 @@ static msia_plan147 *prepare_database147(unsigned bytes,const uint8_t digest[32]
    require147(!plan->actions[i].kind||plan->actions[i].kind==MSIA_USER_EXE19,
               "Mixed custom actions are unsupported.");
  }
- if(has_exe)review_exes147(plan);
+ plan->wrapper36=has_exe;
  if(job8->command==W8_PREVIEW||job8->command==W8_INSTALL||job8->command==W8_UPDATE1410)
   msia_validate_inputs147(plan);
  msi8_table launch=msi8_table_open("LaunchCondition");require147(launch.rows<=32&&(!launch.rows||launch.columns==2),"MSI launch conditions exceed their supported bound.");

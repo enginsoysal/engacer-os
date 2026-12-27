@@ -13,6 +13,8 @@ typedef struct {const char *id,*condition,*key;unsigned directory,attributes,sel
 typedef struct {const char *id,*name,*version;unsigned component,size,sequence,attributes,selected;uint8_t sha256[32];} msia_file147;
 typedef struct {
  msip_session147 properties;
+ unsigned wrapper36,exe_index36,exe_machine36;
+ char *exe_arguments36;
  msia_action147 *actions;msia_launch147 *launches;
  int *removal_source_handle;
  unsigned service_actions,service_events;
@@ -25,6 +27,8 @@ typedef struct {
 } msia_plan147;
 /* Read-only preparation. No target file/registry mutation occurs here.
  * Database strings remain borrowed until close; close caller tables first. */
+unsigned msia_wrapper36(msia_plan147 *);
+unsigned msia_review_wrapper36(msia_plan147 *);
 void msia_validate_inputs147(msia_plan147 *);
 msia_plan147 *msia_prepare147(const void *,unsigned);
 msia_plan147 *msia_prepare_read147(msi8_read_source,void *,unsigned,const uint8_t digest[32]);

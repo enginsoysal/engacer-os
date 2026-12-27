@@ -1300,6 +1300,28 @@ __declspec(dllexport) unsigned EngacerMsiRun147(void){
   }
   first_properties147(p);
  }
+ if(p->wrapper36){
+  if(component||recovery||updating||(job8->command!=W8_PREVIEW&&job8->command!=W8_INSTALL))
+   fail8("This executable package requires a fresh installation.");
+  msia_validate_inputs147(p);
+  unsigned result=msia_wrapper36(p);
+  if(!result&&source_handle>=0){
+   uint8_t actual[32];
+   if(!digest_msi_source147(source_handle,bytes,actual)||memcmp(actual,input_digest,32))
+    fail8("The installer changed while being read. Review it again.");
+  }
+  if(!result){
+   if(job8->command==W8_PREVIEW)result=msia_review_wrapper36(p);
+   else result=50;
+  }
+  if(!job8->message[0]||result!=50)
+   copy8(job8->message,result==193?"Invalid embedded executable. No installation was started.":
+         "Executable package is unsupported. No installation was started.",sizeof(job8->message));
+  msia_close147(p);
+  if(source_handle>=0)close8(source_handle);
+  free8(source);
+  return result;
+ }
  msia_cost147(p,user);
  if(!recovery&&!updating)cost_properties147(p);
  /* Bootstrap, AppSearch and costing may supply a previously absent key. */
