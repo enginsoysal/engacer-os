@@ -1,0 +1,54 @@
+clang version 21.1.6
+6ef868b6a541106c42f6113fb7e171d8f14f2753aab8f6756de3ba8d6aab4cc3 user/windows8/interpret36.c
+64e8c13e1d3af6b8ee5f187d16a349c5d5b242d7afe37bf0ce47cfe387bd6b75 user/windows8/interpret36.h
+a6fd2bfa27ac444492ed16f6d46102acfa021ab15fcab8c883d6130179bdbd38 include/engine/winpe32_1410.h
+088f92eb39e4616348b3d8bdb6f62d43d4a875a93054ad1fad9dfe3350837149 include/engine/base.h
+8725f14c8b1136cb0f0becd790285668dc5b5caf83d8fd118e9e017a784b15f1 third_party/libx86emu/decode.c
+2554b5035c71b0bf9beb25342ce47ab152827a7d216879a657085bd88df9b864 third_party/libx86emu/ops.c
+398e963ce062bcd9f6091de1f5b7a938534415a95b84d037351ddcee3a290cf9 third_party/libx86emu/ops2.c
+c5aa6b49c2da8d636f794951e3d9bd9aa71835b3ceaf5234632eb3558e03f11f third_party/libx86emu/prim_ops.c
+319492eceedf5976faca04db6adbae768e720d4430440c600e776308e7681ad2 third_party/libx86emu/include/decode.h
+32b7fd1bf90a6544abd44d25d31ada87f0177ba9a654de446017d48fc007fd55 third_party/libx86emu/include/mem.h
+35cc118db25f5ec6a209db91c8efb8af2886ef1cec4ed99fc21a11e85057d1ef third_party/libx86emu/include/ops.h
+817f383d227a9dbea0415a0ba704410ab12b3a31bab0eb525e2cb9e3b5ef1161 third_party/libx86emu/include/prim_ops.h
+98f148f53b151e63938d97b5b62c851d07bea32b6ca394c38a7b33ad7fb79eec third_party/libx86emu/include/x86emu.h
+6d74bf9035aa59fb444940452fb2be93d1e2bd7d6df99d3f869778e41a2d0446 third_party/libx86emu/include/x86emu_int.h
+firefox a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816 95785328
+thunderbird 63a7035b1d1114791055ae0d138cd34411650383bb72766b6ce4d846fc66cae2 74626048
+firefox {'native': 0, 'data': 1, 'mixed': 2, 'status': 50, 'steps': 2238625, 'exit': 0, 'module': 'KERNEL32.DLL', 'symbol': 'LoadLibraryA', 'fault': 0, 'calls': 1, 'trace': 'LoadLibraryA', 'short': 0, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+thunderbird {'native': 0, 'data': 1, 'mixed': 2, 'status': 50, 'steps': 2609864, 'exit': 0, 'module': 'KERNEL32.DLL', 'symbol': 'LoadLibraryA', 'fault': 0, 'calls': 1, 'trace': 'LoadLibraryA', 'short': 0, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+probe0.exe 4a14d4e6a9c9049b9e7b78b93f071e1312c60cf7a398a2a9bd42db368a9df5df seed 39353 lengths 90 14 expected 50613
+plain.dll fd8cdc6f8b468b552d318321e4f8e4343f42d78e8662ebb56577dff150dbeb61 {'nativeDll': 1, 'nativeExe': 0}
+text.dll 6e28ac9a9df8443d0b61f62a494d91ed0fc43ce5c66fd5f30fb77e5ed5b7f11a {'nativeDll': 0, 'nativeExe': 0}
+data.dll ec07c39ccfaed494272371b70b3f1f384a4d1ee3fc6124a8997e784e83ec5852 {'nativeDll': 0, 'nativeExe': 0}
+probe1.exe c29e046b306219f63f382bd94aa456241264a63377a0c9b80a0d4318ab64791e seed 48854 lengths 44 5 expected 37393
+probe2.exe d374aa9055e055cd5a9a5aae39e5bfe3abfb25c449a6dc4d6ac3cb9a05675685 seed 21041 lengths 17 103 expected 20411
+probe3.exe 529b89ed50e660f819c5caba2c744e11a9f9f027b3b7a069e5b78b746eec299d seed 41247 lengths 24 27 expected 47682
+mixed native mixed.exe {'native': 0, 'data': 1, 'mixed': 1, 'status': 0, 'steps': 21, 'exit': 50613, 'module': 'KERNEL32.dll', 'symbol': 'ExitProcess', 'fault': 0, 'calls': 4, 'trace': 'lstrlenA,GetProcAddress,lstrlenW,ExitProcess', 'short': 2, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+mixed native mixeddata.exe {'native': 0, 'data': 1, 'mixed': 1, 'status': 0, 'steps': 21, 'exit': 50613, 'module': 'KERNEL32.dll', 'symbol': 'ExitProcess', 'fault': 0, 'calls': 4, 'trace': 'lstrlenA,GetProcAddress,lstrlenW,ExitProcess', 'short': 2, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+direct {'native': 1, 'data': 1, 'mixed': 0, 'status': 0, 'steps': 2, 'exit': 669104, 'module': '', 'symbol': '', 'fault': 0, 'calls': 0, 'trace': '', 'short': 0, 'injectedRead': 0, 'allocs': 3, 'live': 0}
+probe0.exe {'native': 1, 'data': 1, 'mixed': 0, 'status': 0, 'steps': 21, 'exit': 50613, 'module': 'KERNEL32.dll', 'symbol': 'ExitProcess', 'fault': 0, 'calls': 4, 'trace': 'lstrlenA,GetProcAddress,lstrlenW,ExitProcess', 'short': 2, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+probe1.exe {'native': 1, 'data': 1, 'mixed': 0, 'status': 0, 'steps': 21, 'exit': 37393, 'module': 'KERNEL32.dll', 'symbol': 'ExitProcess', 'fault': 0, 'calls': 4, 'trace': 'lstrlenA,GetProcAddress,lstrlenW,ExitProcess', 'short': 2, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+probe2.exe {'native': 1, 'data': 1, 'mixed': 0, 'status': 0, 'steps': 21, 'exit': 20411, 'module': 'KERNEL32.dll', 'symbol': 'ExitProcess', 'fault': 0, 'calls': 4, 'trace': 'lstrlenA,GetProcAddress,lstrlenW,ExitProcess', 'short': 2, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+probe3.exe {'native': 1, 'data': 1, 'mixed': 0, 'status': 0, 'steps': 21, 'exit': 47682, 'module': 'KERNEL32.dll', 'symbol': 'ExitProcess', 'fault': 0, 'calls': 4, 'trace': 'lstrlenA,GetProcAddress,lstrlenW,ExitProcess', 'short': 2, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+short image {'native': 0, 'data': 0, 'mixed': 0, 'status': 193, 'steps': 0, 'exit': 0, 'module': '', 'symbol': '', 'fault': 0, 'calls': 0, 'trace': '', 'short': 0, 'injectedRead': 0, 'allocs': 1, 'live': 0}
+bridge refusal {'native': 1, 'data': 1, 'mixed': 0, 'status': 50, 'steps': 2, 'exit': 0, 'module': 'KERNEL32.dll', 'symbol': 'lstrlenA', 'fault': 0, 'calls': 1, 'trace': 'lstrlenA', 'short': 0, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+nonadvancing callback {'native': 1, 'data': 1, 'mixed': 0, 'status': 50, 'steps': 2, 'exit': 0, 'module': 'KERNEL32.dll', 'symbol': 'lstrlenA', 'fault': 0, 'calls': 1, 'trace': 'lstrlenA', 'short': 0, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+injected read {'native': 1, 'data': 1, 'mixed': 0, 'status': 1117, 'steps': 0, 'exit': 0, 'module': '', 'symbol': '', 'fault': 0, 'calls': 0, 'trace': '', 'short': 0, 'injectedRead': 1, 'allocs': 3, 'live': 0}
+invalid bridge {'native': 1, 'data': 1, 'mixed': 0, 'status': 87, 'steps': 0, 'exit': 0, 'module': '', 'symbol': '', 'fault': 0, 'calls': 0, 'trace': '', 'short': 0, 'injectedRead': 0, 'allocs': 0, 'live': 0}
+out of memory 1 {'native': 1, 'data': 1, 'mixed': 0, 'status': 8, 'steps': 0, 'exit': 0, 'module': '', 'symbol': '', 'fault': 0, 'calls': 0, 'trace': '', 'short': 0, 'injectedRead': 0, 'allocs': 1, 'live': 0}
+out of memory 2 {'native': 1, 'data': 1, 'mixed': 0, 'status': 8, 'steps': 0, 'exit': 0, 'module': '', 'symbol': '', 'fault': 0, 'calls': 0, 'trace': '', 'short': 0, 'injectedRead': 0, 'allocs': 3, 'live': 0}
+out of memory 3 {'native': 1, 'data': 1, 'mixed': 0, 'status': 8, 'steps': 0, 'exit': 0, 'module': '', 'symbol': '', 'fault': 0, 'calls': 0, 'trace': '', 'short': 0, 'injectedRead': 0, 'allocs': 3, 'live': 0}
+out of memory 4 {'native': 1, 'data': 1, 'mixed': 0, 'status': 8, 'steps': 0, 'exit': 0, 'module': '', 'symbol': '', 'fault': 0, 'calls': 0, 'trace': '', 'short': 0, 'injectedRead': 0, 'allocs': 4, 'live': 0}
+Host cases completed
+rejected mutation interpret36.c return p->image+off; => return 0; at mixed native mixed.exe
+rejected mutation interpret36.c h,0,1)||h->preferred => h,0,0)||h->preferred at mixed native mixed.exe
+rejected mutation interpret36.c result->exit_code=code; => result->exit_code=0; at mixed native mixed.exe
+rejected mutation interpret36.c terminate36(p,cpu->x86.R_EAX); => terminate36(p,0); at direct
+rejected mutation interpret36.c if(p->imports)free8(p->imports); =>  at mixed native mixed.exe
+rejected mutation interpret36.c c->x86.R_EIP==p->result->pc)return 50; => c->x86.R_EIP==p->result->pc)return 0; at nonadvancing callback
+rejected mutation interpret36.c p->image,h->headers))return 1117; => p->image,h->headers))return 50; at injected read
+rejected mutation interpret36.c if(!p)return 8; => if(!p)return 50; at out of memory 1
+rejected mutation interpret36.c !bridge||!result)return 87; => !bridge||!result)return 50; at invalid bridge
+rejected mutation engine/winpe32_1410.h return win_pe32_parse_kind25(read,context,length,image,0); => return 0; at direct
+Rejected 10 temporary mutations. Host callbacks only. No ISO or QEMU.
