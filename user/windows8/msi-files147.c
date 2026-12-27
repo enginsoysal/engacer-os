@@ -717,6 +717,21 @@ static unsigned update_cache1410(const msia_plan147 *plan,msij147 *journal,const
  if(!status)status=msij_write147(journal,path);
  return status;
 }
+static unsigned maintain_directories33(const msij147 *journal,unsigned create,unsigned *staged);
+/* Once a file or directory was staged, require the kernel overlay to
+ * succeed. A missing stage must never turn a failed repair into success. */
+static unsigned maintain_finish33(unsigned status,unsigned staged){
+ if(!status&&staged){
+  int64_t published=(int64_t)sys8(W8_SYS_MAINTAIN1410,2,0,0,0,0);
+  if(published<0)status=(unsigned)-published;
+ }
+ if(status){
+  (void)stream_status147(6,0,0);
+  int64_t cleanup=(int64_t)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);
+  if(cleanup<0&&status!=1117)status=(unsigned)-cleanup;
+ }
+ return status;
+}
 unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void *source,unsigned bytes,
                            const uint8_t patched[256]){
  unsigned update=job8->command==W8_UPDATE1410;
@@ -779,13 +794,9 @@ unsigned msif_maintain1410(msia_plan147 *plan,const msij147 *journal,const void 
   if(archive)cab147_close(archive);
   if(blob.data)free8(blob.data);
  }else if(!status&&update)status=13;
- if(!status&&!update)status=msif_directories1412(journal,2);
- char staged[256];w8_file_info staging;
- if(!status&&!make_path147(staged,job8->product_root,W8_MAINTAIN_STAGE1410)&&!stat8(staged,&staging)){
-  int64_t published=(int64_t)sys8(W8_SYS_MAINTAIN1410,2,0,0,0,0);
-  if(published<0)status=(unsigned)-published;
- }
- if(status){(void)stream_status147(6,0,0);(void)sys8(W8_SYS_MAINTAIN1410,1,0,0,0,0);}
+ unsigned staged=pending;
+ if(!status&&!update)status=maintain_directories33(journal,2,&staged);
+ status=maintain_finish33(status,staged);
  msij_close147(stage->journal);free8(stage->map);free8(stage);
  return status;
 }
@@ -816,7 +827,7 @@ unsigned msif_promote147(const msia_plan147*p){
  free8(moves);
  return status?status:(used||done!=p->selected_files?13:0);
 }
-unsigned msif_directories1412(const msij147 *journal,unsigned create){
+static unsigned maintain_directories33(const msij147 *journal,unsigned create,unsigned *staged){
  for(unsigned at=sizeof(win_tx_header147);at<journal->bytes;){
   const win_tx_record147 *record=(const void*)(journal->data+at);
   const win_tx_file147 *file=(const void*)(record+1);
@@ -835,12 +846,17 @@ unsigned msif_directories1412(const msij147 *journal,unsigned create){
      if(status)return status;
     }
     status=msif_directory147(path);
+    if(!status&&create==2)*staged=1;
     if(status)return status;
    }
   }
   at+=record->bytes;
  }
  return 0;
+}
+unsigned msif_directories1412(const msij147 *journal,unsigned create){
+ unsigned staged=0;
+ return maintain_directories33(journal,create,&staged);
 }
 unsigned msif_verify147(const msij147*j){
  if(!j||!win_tx_validate147(j->data,j->bytes))return 87;const win_tx_header147*h=(const void*)j->data;char root[256];if(!win_tx_root1412(h,root,sizeof(root)))return 87;
