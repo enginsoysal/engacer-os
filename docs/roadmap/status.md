@@ -8,7 +8,11 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36 development build · text conversion.** A new 64-bit Windows test program was installed from its own MSI in QEMU. All 22 UTF-16 to UTF-8 conversion cases matched expectations. The Firefox MSI on a separate clean guest still stopped in review. The development ISO is not a release. X35 remains the download.
+**X36 · Windows installer review.** On the latest diagnostic build, Windows Apps retains the selected executable action and its expanded arguments during review. In QEMU, opening the original Firefox MSI from Files selected RunInstallNoDir at position 1604. The 251 argument bytes matched an independent reading of the MSI. Stage only copies the helper temporarily. Windows Apps still cannot execute that installer. No X36 ISO has been released.
+
+[Original MSI observations, limitations and source](https://github.com/enginsoysal/engacer-os/tree/39595f2b63b649777894a268c67e4bdbea2af072/evidence/x36-investigation/action)
+
+**Earlier X36 development build · text conversion.** A new 64-bit Windows test program was installed from its own MSI in QEMU. All 22 UTF-16 to UTF-8 conversion cases matched expectations. The Firefox MSI on a separate clean guest still stopped in review. The development ISO is not a release. X35 remains the download.
 
 A separate 32-bit interpreter experiment stopped at the request for LoadLibraryW. Test programs compiled without SSE exercised conversion via static and dynamic calls. Earlier builds with XMM instructions stopped with interpreter exceptions. The recorded logs showed no storage error 1117. None of these tests demonstrates installation of Firefox.
 
