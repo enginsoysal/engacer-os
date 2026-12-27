@@ -71,9 +71,10 @@ static int64_t file_read143(unsigned file,uint32_t va,unsigned n){return io(file
 """
 prefix+=r"""
 typedef struct {
- unsigned compat_error,compat_x86,resident_pages,commit_pages,peak_resident_pages,peak_commit_pages;
+ unsigned compat_error[1],compat_x86,resident_pages,commit_pages,peak_resident_pages,peak_commit_pages;
  uint16_t *compat_regions22;
 } private_space142;
+static unsigned current142;
 static private_space142 space={.compat_x86=1},*spaces142[]={&space};
 """
 source=(prefix+portion(proc,'static unsigned user_range8(','static void free_owned8(')+
@@ -87,21 +88,21 @@ tests=r"""
 #define alloc(n,p) pe32_alloc22((uint32_t[]){0,n,0x3000,p})
 #define release(p) pe32_free22((uint32_t[]){p,0,0x8000})
 int main(void){
- CHECK(!alloc(0,4)&&space.compat_error==87,"zero size");
- CHECK(!alloc(1,64)&&space.compat_error==87,"protection");
- CHECK(!alloc(UINT32_MAX,4)&&space.compat_error==8,"overflow");
- CHECK(!release(PE32_STACK1410)&&space.compat_error==487,"foreign");
+ CHECK(!alloc(0,4)&&space.compat_error[0]==87,"zero size");
+ CHECK(!alloc(1,64)&&space.compat_error[0]==87,"protection");
+ CHECK(!alloc(UINT32_MAX,4)&&space.compat_error[0]==8,"overflow");
+ CHECK(!release(PE32_STACK1410)&&space.compat_error[0]==487,"foreign");
  CHECK(!map8(PE32_TEB1410,4096,3),"fixture");
  uint32_t output=PE32_TEB1410;
  uint32_t a=alloc(65537,4),b=alloc(4097,2);
  CHECK(a&&!(a&65535)&&b>=a+131072&&b<0x60000000,"placement");
  CHECK(user_access142(a,69632,3)&&!user_access142(a,69633,1)&&!user_access142(a,1,4),"rounding");
  CHECK(user_access142(b,8192,1)&&!user_access142(b,1,2),"readonly");
- CHECK(!release(a+1)&&space.compat_error==487,"alignment");
- CHECK(!release(a+65536)&&space.compat_error==487,"interior");
- CHECK(!pe32_free22((uint32_t[]){a,1,0x8000})&&space.compat_error==87,"size");
- CHECK(!pe32_free22((uint32_t[]){a,0,0x4000})&&space.compat_error==87,"mode");
- CHECK(!alloc(64*4096,4)&&space.compat_error==8&&virtual_pages141==20,"oom");
+ CHECK(!release(a+1)&&space.compat_error[0]==487,"alignment");
+ CHECK(!release(a+65536)&&space.compat_error[0]==487,"interior");
+ CHECK(!pe32_free22((uint32_t[]){a,1,0x8000})&&space.compat_error[0]==87,"size");
+ CHECK(!pe32_free22((uint32_t[]){a,0,0x4000})&&space.compat_error[0]==87,"mode");
+ CHECK(!alloc(64*4096,4)&&space.compat_error[0]==8&&virtual_pages141==20,"oom");
  uint8_t bytes[8192],out[8192]={0};
  for(unsigned i=0;i<8192;i++)bytes[i]=(i*199+127)>>3;
  CHECK(!user8(a+19,bytes,8192,1),"seed");
@@ -111,22 +112,22 @@ int main(void){
  CHECK(pe32_read1410(args)&&position==8192&&!user8(args[1],out,8192,0)&&!memcmp(bytes,out,8192)&&!user8(output,&done,4,0)&&done==8192,"read");
  position=file_calls=0;
  args[1]=a+69632-8191;
- CHECK(!pe32_write1410(args)&&space.compat_error==998&&!file_calls&&!position&&!user8(output,&done,4,0)&&!done,"invalid write");
- CHECK(!pe32_read1410(args)&&space.compat_error==998&&!file_calls&&!position,"invalid read");
+ CHECK(!pe32_write1410(args)&&space.compat_error[0]==998&&!file_calls&&!position&&!user8(output,&done,4,0)&&!done,"invalid write");
+ CHECK(!pe32_read1410(args)&&space.compat_error[0]==998&&!file_calls&&!position,"invalid read");
  args[0]=2;
- CHECK(!pe32_write1410(args)&&space.compat_error==998&&!printed,"console");
+ CHECK(!pe32_write1410(args)&&space.compat_error[0]==998&&!printed,"console");
  args[0]=9;args[1]=b;
- CHECK(!pe32_read1410(args)&&space.compat_error==998&&!file_calls,"destination");
+ CHECK(!pe32_read1410(args)&&space.compat_error[0]==998&&!file_calls,"destination");
  CHECK(pe32_write1410(args)&&position==8192,"source");
  position=file_calls=0;args[1]=a;args[3]=b;
- CHECK(!pe32_read1410(args)&&space.compat_error==998&&!file_calls,"count");
+ CHECK(!pe32_read1410(args)&&space.compat_error[0]==998&&!file_calls,"count");
  uint16_t sentinel=0xd123,observed=0;
  args[3]=output+4094;
  CHECK(!user8(args[3],&sentinel,2,1),"seed count");
- CHECK(!pe32_read1410(args)&&space.compat_error==998&&!file_calls&&!user8(args[3],&observed,2,0)&&observed==sentinel,"split read count");
- CHECK(!pe32_write1410(args)&&space.compat_error==998&&!file_calls&&!user8(args[3],&observed,2,0)&&observed==sentinel,"split write count");
+ CHECK(!pe32_read1410(args)&&space.compat_error[0]==998&&!file_calls&&!user8(args[3],&observed,2,0)&&observed==sentinel,"split read count");
+ CHECK(!pe32_write1410(args)&&space.compat_error[0]==998&&!file_calls&&!user8(args[3],&observed,2,0)&&observed==sentinel,"split write count");
  CHECK(release(a)&&!user_access142(a,1,1)&&!user_access142(a+69631,1,1)&&user_access142(b,1,1),"release");
- CHECK(!release(a)&&space.compat_error==487,"twice");
+ CHECK(!release(a)&&space.compat_error[0]==487,"twice");
  CHECK(virtual_pages141==3&&space.resident_pages==3&&space.commit_pages==3,"accounting");
  CHECK(release(b),"release neighbor");
  for(unsigned i=1;i<=128;i++){

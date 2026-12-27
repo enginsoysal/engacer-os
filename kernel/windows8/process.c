@@ -104,6 +104,7 @@ typedef struct {
  uint64_t tls24;
  unsigned event_generation24,events24[32];
  uint16_t *compat_regions22;
+ struct {uint32_t start,end;} compat_data36[32];
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
  char named_owner1410[256];

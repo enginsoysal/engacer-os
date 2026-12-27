@@ -5,6 +5,7 @@ static unsigned pe32_error1410(unsigned error,uint32_t result){
  return result;
 }
 #include "pe32_memory22.inc"
+#include "pe32_protect36.inc"
 static uint32_t pe32_write1410(const uint32_t *args){
  uint32_t output=args[3],done=0;
  if(!output||args[4])return pe32_error1410(87,0);
@@ -152,6 +153,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  switch(api){
  case X86_LOAD_A36:case X86_LOAD25:case X86_PROC25:case X86_FREE25:return pe32_dll25(frame,api,args);
  case X86_TICKS24:return (uint32_t)(m3_clock_ticks()*10);
+ case X86_PROTECT36:return pe32_protect36(args);
  case X86_ALLOC22:return pe32_alloc22(args);
  case X86_FREE22:return pe32_free22(args);
  case X86_EXIT1410:finish8(args[0]);return 0;

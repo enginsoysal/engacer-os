@@ -22,7 +22,7 @@ enum {
  X86_SET24,X86_RESET24,X86_TLS_ALLOC24,X86_TLS_GET24,X86_TLS_SET24,X86_TLS_FREE24,X86_TICKS24,X86_LOAD25,X86_PROC25,X86_FREE25,
  X86_CREATE_A26,X86_COMMAND_A26,X86_ENV26,X86_SEEK26,X86_TIME26,X86_MEMORY26,
  X86_CREATE_PROCESS27,X86_EXIT_CODE27,X86_DIRECTORY27,
- X86_PIPE28,X86_GET_FLAGS28,X86_SET_FLAGS28,X86_TEMP32,X86_LOAD_A36,
+ X86_PIPE28,X86_GET_FLAGS28,X86_SET_FLAGS28,X86_TEMP32,X86_LOAD_A36,X86_PROTECT36,
 };
 typedef struct {const char *name;uint8_t arguments,registry;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -39,7 +39,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"CreateFileA",7,0},{"GetCommandLineA",0,0},{"GetEnvironmentVariableA",3,0},
  {"SetFilePointer",4,0},{"GetSystemTime",1,0},{"GlobalMemoryStatus",1,0},
  {"CreateProcessW",10,0},{"GetExitCodeProcess",2,0},{"GetCurrentDirectoryW",2,0},
- {"CreatePipe",4,0},{"GetHandleInformation",2,0},{"SetHandleInformation",3,0},{"GetTempPathW",2,0},{"LoadLibraryA",1,0},
+ {"CreatePipe",4,0},{"GetHandleInformation",2,0},{"SetHandleInformation",3,0},{"GetTempPathW",2,0},{"LoadLibraryA",1,0},{"VirtualProtect",4,0},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
@@ -148,6 +148,17 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
     pe32_map1410(source,&image)||pe32_install_thunks1410()||
     pe32_bind_imports1410(&image)||pe32_protect1410(W8_PE32_IMAGE1410,&image)||
     map8(PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3)||map8(PE32_TEB1410,4096,3))return 1;
+ /* Record data extents from the checked image, never from mutable guest headers. */
+ private_space142 *space36=spaces142[active_space142];
+ _Static_assert(sizeof(space36->compat_data36)/sizeof(space36->compat_data36[0])>=WIN_PE32_SECTIONS1410,"PE32 data extents");
+ unsigned used36=0;
+ for(unsigned i=0;i<image.sections;++i){
+  const win_pe32_section1410 *s=image.section+i;
+  if((s->flags&0xa0000000u)!=0x80000000u)continue;
+  uint32_t start=W8_PE32_IMAGE1410+s->rva;
+  space36->compat_data36[used36].start=start;
+  space36->compat_data36[used36++].end=start+((s->size+4095u)&~4095u);
+ }
  uint32_t teb[16]={0};
  teb[0]=UINT32_MAX;teb[1]=PE32_STACK1410;teb[2]=PE32_STACK1410-PE32_STACK_BYTES1410;
  teb[6]=PE32_TEB1410;teb[8]=input8.process_id;
