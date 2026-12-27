@@ -1,0 +1,113 @@
+{
+  "package": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "bytes": 95924224,
+  "actions": {
+    "RunInstallNoDir": {
+      "type": 3074,
+      "source": "WrappedExe",
+      "deferred": true,
+      "no_impersonate": true,
+      "unformatted_target_characters": 422
+    },
+    "RunInstallDirPath": {
+      "type": 3074,
+      "source": "WrappedExe",
+      "deferred": true,
+      "no_impersonate": true,
+      "unformatted_target_characters": 469
+    },
+    "RunInstallDirName": {
+      "type": 3074,
+      "source": "WrappedExe",
+      "deferred": true,
+      "no_impersonate": true,
+      "unformatted_target_characters": 469
+    },
+    "RunExtractOnly": {
+      "type": 3074,
+      "source": "WrappedExe",
+      "deferred": true,
+      "no_impersonate": true,
+      "unformatted_target_characters": 25
+    }
+  },
+  "sequence": [
+    {
+      "name": "ValidateProductID",
+      "order": 700
+    },
+    {
+      "name": "CostInitialize",
+      "order": 800
+    },
+    {
+      "name": "FileCost",
+      "order": 900
+    },
+    {
+      "name": "CostFinalize",
+      "order": 1000
+    },
+    {
+      "name": "InstallValidate",
+      "order": 1400
+    },
+    {
+      "name": "InstallInitialize",
+      "order": 1500
+    },
+    {
+      "name": "ProcessComponents",
+      "order": 1600
+    },
+    {
+      "name": "RunExtractOnly",
+      "order": 1601
+    },
+    {
+      "name": "RunInstallDirName",
+      "order": 1602
+    },
+    {
+      "name": "RunInstallDirPath",
+      "order": 1603
+    },
+    {
+      "name": "RunInstallNoDir",
+      "order": 1604
+    },
+    {
+      "name": "UnpublishFeatures",
+      "order": 1800
+    },
+    {
+      "name": "RemoveFolders",
+      "order": 3600
+    },
+    {
+      "name": "CreateFolders",
+      "order": 3700
+    },
+    {
+      "name": "RegisterUser",
+      "order": 6000
+    },
+    {
+      "name": "RegisterProduct",
+      "order": 6100
+    },
+    {
+      "name": "PublishFeatures",
+      "order": 6300
+    },
+    {
+      "name": "PublishProduct",
+      "order": 6400
+    },
+    {
+      "name": "InstallFinalize",
+      "order": 6600
+    }
+  ],
+  "has_install_files": false
+}

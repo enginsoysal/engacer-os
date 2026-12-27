@@ -1,0 +1,20 @@
+{
+  "media": {
+    "iso": "12b61e1050da752d45e7e0b3297f7414a6d7a0bd32098b8b63cab83818ff601e",
+    "build": "26bb6d201730f5540e1e487af7613f2f",
+    "commit": "6046193f117346fd83f69ed40dd2b1815c40c733"
+  },
+  "sha256": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "outcome": "Cannot install. The x86 helper requests writable executable code. Stage only copies it.",
+  "expandedBytes": 251,
+  "verifiedPayloadBytes": 95785328,
+  "removedHelper": "/Data/Windows/InstallerStage/{1294A4C5-9977-480F-9497-C0EA1E630130}-1.tmp",
+  "retained": [
+    "/Data/Windows",
+    "/Data/Windows/InstallGenerations",
+    "/Data/Windows/InstallGenerations/{1294A4C5-9977-480F-9497-C0EA1E630130}",
+    "/Data/Windows/InstallerStage"
+  ],
+  "io1117": 0
+}
+Rejected 20 Firefox changes ['tampered installer', 'incorrect ISO', 'false success', 'hidden product', 'unexpected install button', 'wrong selection', 'wrong action', 'wrong Binary', 'wrong sequence', 'improper expansion', 'metadata not cleared', 'payload before permission', 'payload changed', 'payload truncated', 'payload mismatch', 'counter changed', 'stale remove', 'file remains', 'unexpected PE execution', 'IO failure']
