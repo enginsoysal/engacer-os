@@ -73,6 +73,8 @@ prefix+=r"""
 typedef struct {
  unsigned compat_error[1],compat_x86,resident_pages,commit_pages,peak_resident_pages,peak_commit_pages;
  uint16_t *compat_regions22;
+ unsigned compat_image36,compat_size36;
+ struct crt_slab36 *crt36[32];
 } private_space142;
 static unsigned current142;
 static private_space142 space={.compat_x86=1},*spaces142[]={&space};
@@ -83,6 +85,7 @@ source=(prefix+portion(proc,'static unsigned user_range8(','static void free_own
         portion(calls,'static uint32_t pe32_write1410(', 'static uint32_t pe32_create_file1410(')+
         portion(calls,'static uint32_t pe32_read1410(', 'static uint32_t pe32_registry1410('))
 source=source.replace('__asm__ volatile("invlpg (%0)"::"r"(va):"memory");','')
+source+=read('kernel/windows8/pe32_heap36.inc')
 tests=r"""
 #define CHECK(x,msg) do { if(!(x)){puts(msg);return 1;} } while(0)
 #define alloc(n,p) pe32_alloc22((uint32_t[]){0,n,0x3000,p})
@@ -136,10 +139,45 @@ int main(void){
   CHECK(p==a&&user_access142(p,n,3)&&!user_access142(p,((n+4095)&~4095u)+1,1),"reuse");
   CHECK(release(p)&&virtual_pages141==1,"repeat");
  }
+ uint32_t small[257];
+ unsigned start=virtual_pages141;
+ crt_free36(0);
+ CHECK(!crt_malloc36(UINT32_MAX)&&virtual_pages141==start,"CRT overflow");
+ for(unsigned i=0;i<257;++i){
+  small[i]=crt_malloc36(i%17);
+  CHECK(small[i]&&!(small[i]&15)&&(!i||small[i]!=small[i-1]),"CRT allocation");
+  CHECK(!user8(small[i],&i,4,1),"CRT backing");
+ }
+ CHECK(virtual_pages141==start+2,"CRT packing");
+ for(unsigned i=0;i<257;++i){
+  unsigned got=0;
+  CHECK(!user8(small[i],&got,4,0)&&got==i,"CRT contents");
+ }
+ space.compat_error[0]=0;
+ crt_free36(small[4]+1);
+ CHECK(space.compat_error[0]==487&&crt_owner36(small[4])->live==256,"CRT interior");
+ crt_free36(small[4]);
+ space.compat_error[0]=0;crt_free36(small[4]);
+ CHECK(space.compat_error[0]==487&&crt_owner36(small[4])->live==255,"CRT double release");
+ small[4]=crt_malloc36(16);
+ CHECK(small[4]==small[0]+64,"CRT hole");
+ for(unsigned i=0;i<257;++i)crt_free36(small[(i*71)%257]);
+ CHECK(virtual_pages141==start&&!crt_owner36(small[0]),"CRT reclaim");
+ uint32_t direct=alloc(4096,4);
+ space.compat_error[0]=0;crt_free36(direct);
+ CHECK(space.compat_error[0]==487&&release(direct),"CRT foreign");
+ uint32_t big=crt_malloc36(69633);
+ CHECK(big&&user_access142(big,69633,3),"CRT multi");
+ crt_free36(big);
+ CHECK(!user_access142(big,1,1)&&virtual_pages141==start,"CRT multi release");
  puts("matched");return 0;
 }
 """
 mutants=[
+ ("CRT interior","||offset%s->stride",""),
+ ("CRT double release","if(!(s->used[n/64]&bit))","if(0)"),
+ ("CRT reclaim","if(s->live==1){","if(0){"),
+
  ("overflow","((uint64_t)args[1]+4095)","(args[1]+4095)"),
  ("readonly","args[3]==4?3:1","3"),
  ("alignment","(base&65535)","0"),
@@ -167,7 +205,7 @@ with tempfile.TemporaryDirectory() as tmp:
         if result.returncode!=int(bool(i)) or result.stdout.strip()!=wanted:
             raise RuntimeError((i,wanted,result))
         print("detected" if i else "production",i,wanted,repr(old.splitlines()[-1]) if old else "")
-if len(mutants)!=13: raise ValueError("Missing output check")
+if len(mutants)!=16: raise ValueError("Missing output check")
 print("128 reuse rounds; checked page rights, accounting, allocation failure, file bytes, counts and zero I/O on invalid ranges.")
 print("Physical pages, page tables, files and console simulated. No guest or real TLB exercised.")
 

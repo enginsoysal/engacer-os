@@ -54,7 +54,7 @@ source+=r"""
 typedef struct {unsigned shared,generation,live,legacy,object;uint64_t position;} file8;
 typedef struct {uint64_t size;} file_object143;
 static file_object143 object={123456},*file_objects143[]={&object};
-typedef struct {unsigned compat_error[16];struct {uint32_t start,end;} compat_data36[32];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
+typedef struct {unsigned compat_error[16],compat_image36,compat_size36;struct {uint32_t start,end;} compat_data36[32];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
 #define files8 (space.files)
 
 static private_space142 space,parent,*spaces142[]={&space,&parent};
@@ -210,6 +210,15 @@ int main(void){
  }
 """
 tests+=r"""
+ CHECK(!pe32_find_api1410("KERNEL32.dll","free")&&!pe32_find_api1410("MSVCRT.dll","ExitProcess")&&
+       !pe32_find_api1410("other.dll","malloc")&&!pe32_find_api1410("msvcrt.dll","Free"),"CRT namespace");
+ for(unsigned i=0;i<2;++i){
+  uint32_t gate=pe32_find_api1410("MSVCRT.dll",i?"free":"malloc");
+  uint32_t index=i?X86_CFREE36:X86_MALLOC36;
+  CHECK(gate==PE32_THUNKS1410+16*index&&word(gate+1)==PE32_GATE_FIRST1410+index&&
+        pe32_kernel1410[index].arguments==1,"CRT binding");
+  CHECK(user_access142(gate,8,4)&&!user_access142(gate,8,2)&&(word(gate+5)&0xffffff)==0xc380cd,"cdecl");
+ }
  CHECK(word(0x41001002)==0x4101c6c7&&word(0x41001035)==0x4101c1ac,"relocation");
 """
 tests+=r"""
@@ -274,6 +283,8 @@ tests+=r"""
 }
 """
 mutants=[
+ ("CRT namespace",'library,"msvcrt.dll")?2:', 'library,"other.dll")?2:'),
+ ("cdecl","stub[7]=0xc3","stub[7]=0xc2"),
  ("data extents","space36->compat_data36[used36].start=start;","space36->compat_data36[used36].start=start+4096;"),
  ("environment lifetime","destination=UINT32_C(0x5fb00000);","destination=PE32_TEB1410+4096u;"),
  ("seek end","int64_t distance=(int32_t)a[1]","int64_t distance=(uint32_t)a[1]"),
@@ -289,7 +300,7 @@ mutants=[
  ("ANSI open","ansi?path_ansi26","!ansi?path_ansi26"),
  ("ANSI refusal","if((uint8_t)text[i]>=128)return -1113;","if((uint8_t)text[i]>=128)return -87;"),
  ("verification","!v6_verify(m6_volume(),source)&&",""),
- ("entry","*entry=W8_PE32_IMAGE1410+image.entry","*entry=W8_PE32_IMAGE1410+image.entry+1"),
+ ("entry","*entry=base+image.entry","*entry=base+image.entry+1"),
  ("permissions","section->flags&0x20000000u?0:","section->flags&0x20000000u?NX:"),
  ("IAT","if(user8(base+iat,&target,sizeof(target),1))","if(user8(base+iat,&target,sizeof(target),0))"),
  ("gate","uint32_t call=PE32_GATE_FIRST1410+i","uint32_t call=PE32_GATE_FIRST1410+i+1"),
