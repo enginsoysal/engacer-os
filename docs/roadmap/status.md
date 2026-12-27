@@ -1,10 +1,10 @@
 # Current status
 
-**[Engacer OS X33 · Updating and repairing an app alongside a running service](https://github.com/enginsoysal/engacer-os/releases/tag/x33-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x33-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x33-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x33-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X34 · Recovery after interrupted MSI installation](https://github.com/enginsoysal/engacer-os/releases/tag/x34-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x34-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x34-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x34-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X33 requires a successful commit for staged MSI updates and repairs and checks that another app’s service stays usable. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X34 checks the saved transaction record again before publishing a Windows MSI installation. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](x33.md) · [B01–B06 and X01–X45 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/916085136c7cc2be29e79cf515703459bcc20930) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x33-installer-preview/evidence/x33)
+[Report and limits](x34.md) · [B01–B06 and X01–X45 roadmap](independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/4b6e7d7eaa8aeb7dce3dc37044002a61b93d1c50) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x34-installer-preview/evidence/x34)
 
 **Earlier x64 release [2612.14.4](https://github.com/enginsoysal/engacer-os/releases/tag/2612.14.4).** QEMU verified a cancelled and a completed 500 MiB HTTPS transfer through Downloads. See the [acceptance report](../../evidence/2612/14-4/release-acceptance.json). Original 7-Zip GUI extraction has its own [2612.14 scope](../milestones/2612-14.md). The physical Dell retest is pending.
 
