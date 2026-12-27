@@ -822,7 +822,7 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
       w8_start_setup1412(source,app->msi147.digest,&app->maintenance_target1412):
       w8_start_standalone_setup1412(source,app->msi147.digest,user,file_basename11(source));
    else if(dependency_review1412(app)){
-    if(app->maintenance_target1412.setup_id[0]){notice(app,"Choose a reviewed x64 setup EXE for this update.");invalidate(w->bounds);return 1;}
+    if(app->maintenance_target1412.setup_id[0]){notice(app,"Choose a reviewed setup EXE for this update.");invalidate(w->bounds);return 1;}
     if((app->msi147.profile&W8_PROFILE_FRAMEWORK1412)&&!app->maintenance_target1412.requirement.error&&
        w8_has_framework_review1412(app->msi147.job))
      result=w8_start_framework_chain1412(app->msi147.job,source,app->msi147.code,app->msi147.digest,&app->maintenance_target1412);

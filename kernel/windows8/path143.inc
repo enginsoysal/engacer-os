@@ -43,7 +43,7 @@ static int64_t path_text26(const char *text,uint64_t directory,w8_path_result143
   app_work_root1411("AppData/",appdata);
   error=path_policy_with_temp1410(&context,text,cwd,(unsigned)flags,result,temporary,assembly,
                                  app_data_enabled261207()?appdata:0,compat);
-  if(error==5&&setup_scope_active1412()&&!compat){
+  if(error==5&&setup_scope_active1412()){
    char drive[256];
    setup_stage_root1412(drive);
    error=path_append143(drive,"/Drive",sizeof(drive));
@@ -53,7 +53,7 @@ static int64_t path_text26(const char *text,uint64_t directory,w8_path_result143
    path_context143 staging=context;
    staging.product=drive;
    staging.windows="C:";
-   error=path_policy143(&staging,text,cwd,(unsigned)flags,result);
+   error=path_policy_with_temp1410(&staging,text,cwd,(unsigned)flags,result,0,0,0,compat);
    if(error)return -(int64_t)error;
    if(!prefix8(result->native,drive))return -5;
    if(!find8(drive)){

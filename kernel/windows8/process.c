@@ -1376,8 +1376,19 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
 #ifdef ENGINE_M14
  if(compat_x86){
   if(!parent){
-   if(!alias||command!=W8_RUN||!prefix8(source,root)||!arguments)goto failure;
-   const char *relative=source+length8(root);
+   if(command!=W8_RUN||!arguments)goto failure;
+   /* A reviewed setup has a source in the caller's profile. Never grant
+    * its source directory as the product root. */
+   char profile[512];
+   const char *base=root;
+   if(!alias){
+    path_context143 ctx={.user=user};
+    if(path_user_alias143(&ctx,profile,sizeof(profile)))goto failure;
+    alias=profile;
+    base=user;
+   }
+   if(!prefix8(source,base)||source[length8(base)]!='/')goto failure;
+   const char *relative=source+length8(base);
    unsigned n=length8(alias),tail=length8(relative);
    if(n+tail+length8(arguments)+4>sizeof(input8.startup_command))goto failure;
    char *line=input8.startup_command;

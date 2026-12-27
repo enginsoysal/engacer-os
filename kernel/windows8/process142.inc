@@ -684,9 +684,9 @@ static unsigned migrate_registry1410(const char*,const char*);
 #endif
 static unsigned apps_only142;
 unsigned w8_parallel_apps(void){return apps_only142;}
-static unsigned launch142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned component,const char *alias){
+static unsigned launch142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned component,const char *alias,unsigned reviewed_i386){
  unsigned app=alias!=0;
- unsigned x86=0;
+ unsigned x86=reviewed_i386;
 #ifdef ENGINE_M14
  if(app&&command==W8_RUN&&child_image142(source)==216)x86=1;
 #endif
@@ -780,7 +780,7 @@ static unsigned launch142(unsigned command,const char*source,const char*root,con
  return status;
 }
 static unsigned w8_start_root142(unsigned command,const char *source,const char *root,const char *user,const char *arguments,unsigned component){
- return launch142(command,source,root,user,arguments,component,0);
+ return launch142(command,source,root,user,arguments,component,0,0);
 }
 unsigned w8_start(unsigned command,const char *source,const char *root,const char *user,const char *arguments){
  return w8_start_root142(command,source,root,user,arguments,0);
@@ -797,7 +797,7 @@ unsigned w8_start_app_args147(const char *source,const char *root,const char *us
  setup_receipt1412 receipt;
  if(published&&(!published_setup_path1412(source,root,user,key,&receipt)||
     length8(source)<=length8(root)+sizeof("/.Engacer/Setup/")-1+32+sizeof("/Drive/")-1))return V6_INVALID;
- unsigned status=launch142(W8_RUN,source,root,user,arguments,0,alias);
+ unsigned status=launch142(W8_RUN,source,root,user,arguments,0,alias,0);
  if(status)return status;
  unsigned slot=0;
  while(slot<SPACES142&&(!leader142[slot]||group142[slot]!=selected142))++slot;
@@ -842,12 +842,22 @@ static unsigned bootstrap_job1412(const w8_bootstrap_msi1412 *record){
  }
  return V6_OK;
 }
+/* Only accept a supported PE type here. The loader still checks the full
+ * image and imports before it admits a reviewed installer. */
+static unsigned setup_image31(const char *source,unsigned *i386){
+ unsigned status=child_image142(source);
+ *i386=status==216;
+ if(!*i386)return status;
+ win_pe32_image1410 image;
+ return pe32_parse_file1410(source,&image)?0:193;
+}
 static unsigned start_setup1412(const char *source,const uint8_t digest[32],
                                const uint8_t identity_digest[32],const w8_install_target1412 *ticket,unsigned standalone){
  if(!w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
  if(w8_pending())return V6_BUSY;
  const v6_entry *image=find8(source);
- if(!image||image->kind!=1||!image->size||image->size>64u*1024u*1024u||child_image142(source))
+ unsigned i386;
+ if(!image||image->kind!=1||!image->size||image->size>64u*1024u*1024u||setup_image31(source,&i386))
   return V6_INVALID;
  uint8_t actual[32];
  if(hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_NOTFOUND;
@@ -860,7 +870,7 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
     exact8(path,0,&header,sizeof(header))||!win_tx_header_shape147(&header,(unsigned)product->size)||
     !win_tx_bound147(&header,ticket->root,ticket->user,0)||v6_verify(m6_volume(),path)||
     header.install_generation!=ticket->generation)return V6_INVALID;
- unsigned status=w8_start(W8_RUN,source,ticket->root,ticket->user,"");
+ unsigned status=launch142(W8_RUN,source,ticket->root,ticket->user,"",0,0,i386);
  if(status)return status;
  /* Scope the persisted staging area to the reviewed bytes and the app's
   * owning profile and installation generation. */
@@ -882,6 +892,7 @@ static unsigned start_setup1412(const char *source,const uint8_t digest[32],
  spaces142[0]->image_pin148=(unsigned)(image-m6_volume()->entries)+1;
  copy8(input8.windows_root,header.alias,sizeof(input8.windows_root));
  copy8(input8.startup_directory,ticket->root,sizeof(input8.startup_directory));
+ if(i386)return V6_OK; /* PE32 runs directly and has no runtime mailbox. */
  if(user8(W8_MAILBOX+offsetof(w8_mailbox,windows_root),input8.windows_root,sizeof(input8.windows_root),1)||
     user8(W8_MAILBOX+offsetof(w8_mailbox,startup_directory),input8.startup_directory,sizeof(input8.startup_directory),1)){
   setup_capture1412.stage[0]=0;w8_cancel();return V6_INVALID;
@@ -915,9 +926,9 @@ unsigned w8_start_standalone_setup1412(const char *source,const uint8_t digest[3
  if(!source||!digest||!user||!label||!prefix8(user,"/Users")||!prefix8(source,user)||
     !win_tx_text147(label,96,0)||win_tx_zero147(digest,32))return V6_INVALID;
  const v6_entry *image=find8(source);
- uint8_t actual[32];
+ uint8_t actual[32];unsigned i386;
  if(!image||image->kind!=1||!image->size||image->size>64u*1024u*1024u||
-    child_image142(source)||hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_INVALID;
+    setup_image31(source,&i386)||hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_INVALID;
  char root[256],marker[256],directory[256];
  if(!standalone_setup_root1412(user,digest,root))return V6_INVALID;
  copy8(marker,root,sizeof(marker));
