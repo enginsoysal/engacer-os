@@ -1,4 +1,4 @@
-/* i386 imports point at per-process stdcall adapters. The adapter page is
+/* i386 imports point at per-process stdcall and cdecl adapters. The adapter page is
  * immutable in ring 3 and carries no readable kernel pointers. */
 #define PE32_THUNKS1410 ((uint32_t)W8_X86_BASE)
 #define PE32_STACK1410 UINT32_C(0x5ff00000)
@@ -22,9 +22,9 @@ enum {
  X86_SET24,X86_RESET24,X86_TLS_ALLOC24,X86_TLS_GET24,X86_TLS_SET24,X86_TLS_FREE24,X86_TICKS24,X86_LOAD25,X86_PROC25,X86_FREE25,
  X86_CREATE_A26,X86_COMMAND_A26,X86_ENV26,X86_SEEK26,X86_TIME26,X86_MEMORY26,
  X86_CREATE_PROCESS27,X86_EXIT_CODE27,X86_DIRECTORY27,
- X86_PIPE28,X86_GET_FLAGS28,X86_SET_FLAGS28,X86_TEMP32,X86_LOAD_A36,X86_PROTECT36,
+ X86_PIPE28,X86_GET_FLAGS28,X86_SET_FLAGS28,X86_TEMP32,X86_LOAD_A36,X86_PROTECT36,X86_MALLOC36,X86_CFREE36,
 };
-typedef struct {const char *name;uint8_t arguments,registry;} pe32_api1410;
+typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
  {"ExitProcess",1,0},{"GetLastError",0,0},{"SetLastError",1,0},{"GetCurrentProcessId",0,0},
  {"GetStdHandle",1,0},{"WriteFile",5,0},{"CreateFileW",7,0},{"ReadFile",5,0},
@@ -40,6 +40,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"SetFilePointer",4,0},{"GetSystemTime",1,0},{"GlobalMemoryStatus",1,0},
  {"CreateProcessW",10,0},{"GetExitCodeProcess",2,0},{"GetCurrentDirectoryW",2,0},
  {"CreatePipe",4,0},{"GetHandleInformation",2,0},{"SetHandleInformation",3,0},{"GetTempPathW",2,0},{"LoadLibraryA",1,0},{"VirtualProtect",4,0},
+ {"malloc",1,2},{"free",1,2},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
@@ -55,11 +56,11 @@ static unsigned pe32_name_equal1410(const char *a,const char *b){
  return equal_utf8_143(a,length8(a),b,length8(b))==1;
 }
 static uint32_t pe32_find_api1410(const char *library,const char *name){
- unsigned registry=pe32_name_equal1410(library,"advapi32.dll");
+ unsigned registry=pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
  if(!registry&&!pe32_name_equal1410(library,"kernel32.dll")&&
     !pe32_name_equal1410(library,"kernelbase.dll"))return 0;
  for(unsigned i=0;i<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410);++i)
-  if(registry==pe32_kernel1410[i].registry&&equal8(name,pe32_kernel1410[i].name))
+  if(registry==pe32_kernel1410[i].library&&equal8(name,pe32_kernel1410[i].name))
    return PE32_THUNKS1410+i*16u;
  return 0;
 }
@@ -121,7 +122,9 @@ static unsigned pe32_install_thunks1410(void){
  for(unsigned i=0;i<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410);++i){
   uint8_t stub[16]={0xb8,0,0,0,0,0xcd,0x80,0xc2,0,0,0xcc,0xcc,0xcc,0xcc,0xcc,0xcc};
   uint32_t call=PE32_GATE_FIRST1410+i;
-  memcpy(stub+1,&call,4);stub[8]=(uint8_t)(pe32_kernel1410[i].arguments*4);
+  memcpy(stub+1,&call,4);/* i386 CRT callers remove their own arguments. */
+  if(pe32_kernel1410[i].library==2)stub[7]=0xc3;
+  else stub[8]=(uint8_t)(pe32_kernel1410[i].arguments*4);
   if(user8(PE32_THUNKS1410+i*16u,stub,sizeof(stub),1))return 1;
  }
  uint8_t exit_return[]={0x50,0x6a,0,0xb8,0,0,0,0,0xcd,0x80,0xcc};

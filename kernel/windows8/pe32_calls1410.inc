@@ -1,4 +1,4 @@
-/* The i386 gate uses the actual stdcall argument block, not the Win64
+/* The i386 gate uses the actual i386 stack argument block, not the Win64
  * syscall register convention. Only known immutable stub return PCs enter. */
 static unsigned pe32_error1410(unsigned error,uint32_t result){
  spaces142[active_space142]->compat_error[current142]=error;
@@ -6,6 +6,7 @@ static unsigned pe32_error1410(unsigned error,uint32_t result){
 }
 #include "pe32_memory22.inc"
 #include "pe32_protect36.inc"
+#include "pe32_heap36.inc"
 static uint32_t pe32_write1410(const uint32_t *args){
  uint32_t output=args[3],done=0;
  if(!output||args[4])return pe32_error1410(87,0);
@@ -155,7 +156,11 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  case X86_TICKS24:return (uint32_t)(m3_clock_ticks()*10);
  case X86_PROTECT36:return pe32_protect36(args);
  case X86_ALLOC22:return pe32_alloc22(args);
- case X86_FREE22:return pe32_free22(args);
+ case X86_FREE22:
+  if(crt_owner36(args[0]))return pe32_error1410(487,0);
+  return pe32_free22(args);
+ case X86_MALLOC36:return crt_malloc36(args[0]);
+ case X86_CFREE36:return crt_free36(args[0]);
  case X86_EXIT1410:finish8(args[0]);return 0;
  case X86_GET_ERROR1410:return spaces142[active_space142]->compat_error[current142];
  case X86_SET_ERROR1410:return pe32_error1410(args[0],0);
