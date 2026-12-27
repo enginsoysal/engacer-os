@@ -8,6 +8,10 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
+**X36.2 laboratory result.** A separate diagnostic reader on the X36.1 development ISO interpreted the 32-bit helper from the original Firefox MSI. Two fresh QEMU clones stopped before the first Windows API call, LoadLibraryA, with identical reports. Invalid input returned error 13 without a report. No storage error 1117 appeared in the four logs. This experiment runs outside the normal installer. Firefox still cannot install. There is no X36 release.
+
+[Independent test results, controls and source](https://github.com/enginsoysal/engacer-os/tree/6ef41b0eff6980ba8ea41b43057c280756677bf8/evidence/x36-investigation/interpreter)
+
 Double-clicking the signed Firefox 160.0.1 x64 MSI in a fresh X35 guest opens Windows Apps. The selected installer action uses a 32-bit helper. **Stage only** copies the helper temporarily. Windows Apps returns error 50 and Firefox remains uninstalled.
 
 The X36.1 development build passed a private x86 page-protection trial in QEMU. The original Mozilla MSI still stopped in preview on a separate clean copy of the same installation. Its first helper requests writable executable sections before it can call VirtualProtect. Engacer refuses those sections. One static system import remains unresolved in this helper and 144 of 165 in the nested installer. These are binding counts, not runtime calls. X35 remains the current download.
