@@ -1,10 +1,10 @@
-# Install Engacer OS X32 in QEMU
+# Install Engacer OS X33 in QEMU
 
-**[Engacer OS X32 · Concurrent app isolation across x86 and x64](https://github.com/enginsoysal/engacer-os/releases/tag/x32-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x32-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x32-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x32-installer-preview/SHA256SUMS.txt)
+**[Engacer OS X33 · Updating and repairing an app alongside a running service](https://github.com/enginsoysal/engacer-os/releases/tag/x33-installer-preview)** · [ISO](https://github.com/enginsoysal/engacer-os/releases/download/x33-installer-preview/EngacerOS-M14LOCAL.iso) · [USB image](https://github.com/enginsoysal/engacer-os/releases/download/x33-installer-preview/EngacerOS-M14LOCAL-usb.img) · [SHA-256](https://github.com/enginsoysal/engacer-os/releases/download/x33-installer-preview/SHA256SUMS.txt)
 
-Use a disposable VM. X32 adds GetTempPathW for 32-bit programs and tests two running applications with matching DLL, registry and temporary file names. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
+Use a disposable VM. X33 requires a successful commit for staged MSI updates and repairs and checks that another app’s service stays usable. Firefox and Thunderbird still cannot install. Physical USB boot remains unverified.
 
-[Report and limits](../roadmap/x32.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/d83e221c9e87a41fe4c167e381cbe0dc8abd7566) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x32-installer-preview/evidence/x32)
+[Report and limits](../roadmap/x33.md) · [B01–B06 and X01–X45 roadmap](../roadmap/independent-os-x64.md) · [Exact build source](https://github.com/enginsoysal/engacer-os/tree/916085136c7cc2be29e79cf515703459bcc20930) · [Test evidence](https://github.com/enginsoysal/engacer-os/tree/x33-installer-preview/evidence/x33)
 
 1. Download the ISO and SHA256SUMS.txt. Run Get-FileHash .\EngacerOS-M14LOCAL.iso -Algorithm SHA256 and compare the entire hash with the ISO entry.
 2. Use a disposable UEFI QEMU VM with 512 MiB RAM and an empty SATA disk of at least 2 GiB. Keep personal disks disconnected.

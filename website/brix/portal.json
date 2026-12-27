@@ -38,11 +38,15 @@
         ],
         [
           "docs/handbook/install-2612.md",
-          "Install X32 in QEMU"
+          "Install X33 in QEMU"
         ],
         [
           "docs/handbook/setup-m1215.md",
           "Understand setup, disk review and the first-start guide"
+        ],
+        [
+          "docs/roadmap/x33.md",
+          "Review X33 Updating and repairing an app alongside a running service and limitations"
         ],
         [
           "docs/roadmap/x32.md",
