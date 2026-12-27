@@ -19,3 +19,11 @@ Use a separate disposable working directory with a copy of the reproduce scripts
 ### Additional development run
 
 [dev4](dev4/driver.log) pairs the same 3a217b9f kernel with the db3a894c runtime. Repeat step 3 with those revisions and dev4 as the label. The interpreter supports terminating an unhandled software exception, without claiming dispatch to a registered x86 handler. The guest requested memcpy, received no address and called ExitProcess(0) after 2,239,808 guest instructions. The transaction still failed with 2. This observation does not demonstrate a successful call to RaiseException.
+
+### Current blocker
+
+[dev5](dev5/driver.log) ran the same development kernel with runtime b6bd80f1. Repeat step 3 with those revisions and dev5 as the label. The original helper found memcpy and requested _CxxThrowException. The x86 runtime could not provide that export. After 2,239,823 interpreted instructions the helper called ExitProcess(0). Engacer rejected the empty result with job status 2. There was no installed program, child installation or browser launch. This run does not show that the helper threw an exception. It shows a failed lookup. The next requirement is genuine 32-bit exception handling and CRT startup support, including callbacks, thread-local state and unwind behavior. The [Microsoft runtime contract](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/cxxthrowexception?view=msvc-170) requires initiating exception processing. A dummy return or an address pointing at the AMD64 handler would be incorrect.
+
+The [independent CRT tests](crt/README.md) found an overstrict overlap check in b6bd80f1. The repair in eefbff9f passed 19 cases including 61 cdecl returns and rejected all eight compiled fault variants. These are host observations. No claim is made that the repaired revision was part of dev5.
+
+Run python -B evidence/x36-investigation/bridge/check.py to verify recorded negative results against their checksums, disk records, worker output and serial job statuses. The check is not an install acceptance gate. None of the four logs shows a spontaneous 1117. Only the exact eventual release ISO can supply release evidence.
