@@ -1,12 +1,7 @@
 #ifndef ENGINE_WINDOWS_VERSION_PROFILE148_H
 #define ENGINE_WINDOWS_VERSION_PROFILE148_H
 
-/* The Windows compatibility profile exposed to foreign applications and drivers. */
-enum {
- windows_major148=6,windows_minor148=1,windows_build148=7601,
- windows_platform148=2,windows_product148=1
-};
-
+#include "../../include/engine/winshared36.h"
 static void version_profile148(void *data,unsigned bytes,unsigned extended_size){
  uint32_t *fields=data;
  memset((uint8_t*)data+4,0,bytes-4);

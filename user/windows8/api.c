@@ -1,4 +1,6 @@
 #include "runtime.h"
+#include "../../include/engine/winshared36.h"
+
 #include <engine/winmap146.h>
 static uint32_t error8;
 static unsigned global_contains146(const void*);
@@ -73,7 +75,7 @@ static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()
 #ifdef ENGINE_M14
 #include "pipe147.inc"
 #endif
-static unsigned MS f_lstrlenA(const char*text){return len8(text);}
+static unsigned MS f_lstrlenA(const char*text){return text?win_units36(text,1,UINT32_MAX):0;}
 static unsigned lower8(unsigned c){return c>='A'&&c<='Z'?c+32:c;}
 #ifdef ENGINE_M14
 static unsigned named_pipe_name1411(const WCHAR *name,wpipe_named1411 *request){
@@ -496,7 +498,7 @@ static int64_t MS f_time(int64_t *out){
 #include "version-mask148.h"
 #include "version-profile148.h"
 static uint64_t MS f_VerSetConditionMask(uint64_t mask,uint32_t type,uint8_t condition){return version_mask148(mask,type,condition);}
-static uint32_t MS f_GetVersion(void){return windows_build148<<16|windows_minor148<<8|windows_major148;}
+static uint32_t MS f_GetVersion(void){return win_version36();}
 static int version_info8(void *data,unsigned base_size,unsigned extended_size){
  if(!data||sys8(W8_SYS_ACCESS,(uintptr_t)data,sizeof(uint32_t),1,0,0)){
   last8(87);return 0;
@@ -971,7 +973,9 @@ static unsigned MS f_SetFilePointer(HANDLE h,int32_t low,int32_t*high,unsigned m
  int64_t result=file_api143(h,3,(uint64_t)offset,method);if(result<0)return UINT32_MAX;if(high)*high=(int32_t)((uint64_t)result>>32);last8(0);return (unsigned)result;
 }
 static int MS f_SetFilePointerEx(HANDLE h,int64_t distance,int64_t*position,unsigned method){int64_t result=file_api143(h,3,(uint64_t)distance,method);if(result<0)return 0;if(position)*position=result;return 1;}
-static unsigned MS f_GetFileSize(HANDLE h,unsigned*high){int64_t result=file_api143(h,4,0,0);if(result<0)return UINT32_MAX;if(high)*high=(unsigned)((uint64_t)result>>32);last8(0);return (unsigned)result;}
+static unsigned MS f_GetFileSize(HANDLE h,unsigned*high){int64_t result=file_api143(h,4,0,0);if(result<0)return UINT32_MAX;uint32_t upper,low=win_size36((uint64_t)result,&upper);
+ if(high){if(sys8(W8_SYS_ACCESS,(uintptr_t)high,4,2,0,0)){last8(998);return UINT32_MAX;}memcpy(high,&upper,4);}
+ last8(0);return low;}
 static int MS f_GetFileSizeEx(HANDLE h,uint64_t*out){if(!out){last8(87);return 0;}int64_t result=file_api143(h,4,0,0);if(result<0)return 0;*out=(uint64_t)result;return 1;}
 static int MS f_SetEndOfFile(HANDLE h){return file_api143(h,5,0,0)>=0;}
 static int MS f_FlushFileBuffers(HANDLE h){return file_api143(h,6,0,0)>=0;}

@@ -16,7 +16,7 @@ static size_t MS f_wcslen(const WCHAR*text){return wlen8(text);}
 static unsigned random144=1;static lock142 random_lock144;
 static void MS f_srand(unsigned seed){lock_enter142(&random_lock144);random144=seed;lock_leave142(&random_lock144);}
 static int MS f_rand(void){lock_enter142(&random_lock144);random144=random144*214013u+2531011u;unsigned result=(random144>>16)&32767;lock_leave142(&random_lock144);return(int)result;}
-static unsigned MS f_lstrlenW(const WCHAR*text){return wlen8(text);}
+static unsigned MS f_lstrlenW(const WCHAR*text){return text?win_units36(text,2,UINT32_MAX):0;}
 static unsigned MS f_GetUserDefaultLangID(void){return 0x409;}
 static unsigned MS f_GetSystemDefaultLangID(void){return 0x409;}
 static unsigned MS f_GetSystemDefaultLCID(void){return f_GetSystemDefaultLangID();}

@@ -23,6 +23,7 @@ enum {
  X86_CREATE_A26,X86_COMMAND_A26,X86_ENV26,X86_SEEK26,X86_TIME26,X86_MEMORY26,
  X86_CREATE_PROCESS27,X86_EXIT_CODE27,X86_DIRECTORY27,
  X86_PIPE28,X86_GET_FLAGS28,X86_SET_FLAGS28,X86_TEMP32,X86_LOAD_A36,X86_PROTECT36,X86_MALLOC36,X86_CFREE36,
+ X86_SCALE36,X86_VERSION36,X86_FILESIZE36,X86_LENA36,X86_LENW36,X86_SYSW36,X86_WINW36,X86_SYSWINW36,X86_SYSA36,X86_WINA36,X86_SYSWINA36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -41,6 +42,17 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"CreateProcessW",10,0},{"GetExitCodeProcess",2,0},{"GetCurrentDirectoryW",2,0},
  {"CreatePipe",4,0},{"GetHandleInformation",2,0},{"SetHandleInformation",3,0},{"GetTempPathW",2,0},{"LoadLibraryA",1,0},{"VirtualProtect",4,0},
  {"malloc",1,2},{"free",1,2},
+ {"MulDiv",3,0},
+ {"GetVersion",0,0},
+ {"GetFileSize",2,0},
+ {"lstrlenA",1,0},
+ {"lstrlenW",1,0},
+ {"GetSystemDirectoryW",2,0},
+ {"GetWindowsDirectoryW",2,0},
+ {"GetSystemWindowsDirectoryW",2,0},
+ {"GetSystemDirectoryA",2,0},
+ {"GetWindowsDirectoryA",2,0},
+ {"GetSystemWindowsDirectoryA",2,0},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
