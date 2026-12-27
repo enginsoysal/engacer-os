@@ -147,7 +147,7 @@ static unsigned pe32_install_thunks1410(void){
 static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_t *stack){
  win_pe32_image1410 image;
  if(!pe32_parse_file1410(source,&image)||
-    image.directories[9].bytes||image.directories[13].bytes||image.directories[14].bytes)return 1;
+    image.directories[9].bytes||image.directories[14].bytes)return 1;
  const uint32_t base=pe32_base36(&image);
  spaces142[active_space142]->compat_image36=base;
  spaces142[active_space142]->compat_size36=image.bytes;

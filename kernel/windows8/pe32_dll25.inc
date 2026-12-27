@@ -2,6 +2,16 @@
  * the dependency graph and the original caller across user-mode DllMain.
  * Direct references and dependency edges have distinct lifetimes. */
 #define DLL_COUNT25 3u
+/* Opaque per-loader references to the system API groups. No file
+ * is opened for these bare module names. Qualified paths retain the
+ * normal private DLL lookup. Only actual registered exports resolve. */
+static const char *const builtin_names36[]={
+ "kernel32.dll","kernelbase.dll","advapi32.dll","msvcrt.dll"
+};
+#define BUILTIN_COUNT36 (sizeof(builtin_names36)/sizeof(builtin_names36[0]))
+static uint32_t builtin_handle36(unsigned i){
+ return PE32_THUNKS1410+0x10000u*(i+1);
+}
 typedef struct {
  win_pe32_image1410 image;
  char path[256];
@@ -11,6 +21,7 @@ typedef struct {
  module25 modules[DLL_COUNT25];
  unsigned order[DLL_COUNT25],count;
  unsigned busy,owner,loading,root,error,callback,expected;
+ uint32_t builtin_refs36[BUILTIN_COUNT36];
  trap_frame caller;
 } loader25;
 _Static_assert(sizeof(loader25)<=4096,"DLL metadata must fit in an owned page");
@@ -117,7 +128,7 @@ static unsigned load25(loader25 *l,const char *name,unsigned *slot){
  memset(m,0,sizeof(*m));
  win_pe32_image1410 *im=&m->image;
  if(!win_pe32_parse_kind25(pe32_file_read1410,path,(uint32_t)file->size,im,1)||
-    im->directories[9].bytes||im->directories[13].bytes||im->directories[14].bytes)return 193;
+    im->directories[9].bytes||im->directories[14].bytes)return 193;
  uint32_t base=0x50000000u+free_slot*0x2000000u;
  if(map8(base,im->bytes,3))return 8;
  m->base=base;m->binding=1;copy8(m->path,path,sizeof(m->path));
@@ -210,11 +221,28 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
    if(!l)return pe32_error1410(8,0);
    memset(l,0,sizeof(*l));space->dll25=l;
   }
+  for(unsigned i=0;i<BUILTIN_COUNT36;++i){
+   if(!pe32_name_equal1410(name,builtin_names36[i]))continue;
+   if(l->builtin_refs36[i]==UINT32_MAX)return pe32_error1410(8,0);
+   ++l->builtin_refs36[i];
+   return builtin_handle36(i);
+  }
   l->loading=1;l->error=load25(l,name,&l->root);
   if(!l->error&&l->modules[l->root].refs==UINT32_MAX)l->error=8;
  }else{
   unsigned i=0;
   if(!l||!a[0])return pe32_error1410(126,0);
+  for(unsigned k=0;k<BUILTIN_COUNT36;++k){
+   if(a[0]!=builtin_handle36(k))continue;
+   if(!l->builtin_refs36[k])return pe32_error1410(126,0);
+   if(api==X86_FREE25){--l->builtin_refs36[k];return 1;}
+   if(api!=X86_PROC25)return pe32_error1410(6,0);
+   if(a[1]<=65535)return pe32_error1410(50,0);
+   char symbol[160];
+   if(string8(a[1],symbol,sizeof(symbol)))return pe32_error1410(998,0);
+   uint32_t address=pe32_find_api1410(builtin_names36[k],symbol);
+   return address?address:pe32_error1410(127,0);
+  }
   while(i<DLL_COUNT25&&l->modules[i].base!=a[0])++i;
   if(i==DLL_COUNT25)return pe32_error1410(126,0);
   module25 *m=l->modules+i;

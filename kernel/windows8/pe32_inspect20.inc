@@ -23,7 +23,7 @@ static int64_t pe32_inspect20(uint64_t result){
     memcmp(coff,"PE\0\0",4)||win_pe32_u161410(coff+4)!=0x14c)return 0;
  win_pe32_image1410 image;
  if(!pe32_parse_file1410(path,&image)||image.directories[9].bytes||
-    image.directories[13].bytes||image.directories[14].bytes){
+    image.directories[14].bytes){
   serial_text("PE32_REJECT headers\n");return -193;
  }
  unsigned caller=active_space142,target=1;

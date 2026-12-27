@@ -91,6 +91,10 @@ static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *contex
   uint32_t rva=win_pe32_u321410(optional+96+i*8u),bytes=win_pe32_u321410(optional+100+i*8u);
   if((!rva)!=(!bytes))return 0;
   if(bytes&&(i==4?!win_pe32_range1410(rva,bytes,length):!win_pe32_mapped1410(image,rva,bytes)))return 0;
+  /* Delay descriptors are data for the linker's user-mode helper.
+   * Check the mapped envelope and record size. Leave the initial IAT
+   * intact so optional DLLs are requested only on first use. */
+  if(i==13&&bytes&&(bytes<32u||bytes%32u))return 0;
   image->directories[i]=(win_pe32_directory1410){rva,bytes};
  }
  return 1;
