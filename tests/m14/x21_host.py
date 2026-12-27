@@ -36,7 +36,11 @@ prefix = r"""
 #include <stdio.h>
 #include <string.h>
 #define ENGINE_M14
+#include <engine/windows8.h>
+#include <engine/winpe32_1410.h>
 #define W8_PE32_IMAGE1410 0x41000000u
+#define serial_text(x) ((void)(x))
+#define serial_hex(x) ((void)(x))
 #define CHECK(c,label) do { if(!(c)){puts(label);return 1;} } while(0)
 static uint64_t gdt[CPU_GDT_SLOTS],fsbase;
 static uint16_t selector;
@@ -44,7 +48,8 @@ static uint32_t decode(uint64_t e){
  return ((e>>16)&65535u)|(((e>>32)&255)<<16)|((e>>56)<<24);
 }
 static struct {unsigned generation;uint64_t teb,low,top,committed_stack_low;} threads142[3];
-static struct space {unsigned compat_x86;} space,*spaces142[]={&space};
+static struct space {unsigned compat_x86,compat_image36,compat_size36;struct {unsigned start,end;} compat_data36[32];} space,*spaces142[]={&space};
+typedef struct space private_space142;
 static unsigned current142,active_space142;
 static struct {unsigned process_id;char startup_command[64];} input8;
 static uint8_t stackbytes[65536],tebbytes[4096];
@@ -64,9 +69,9 @@ static unsigned user8(uint64_t va,void *src,unsigned n,unsigned write){
  return 0;
 }
 static uint32_t word(uint8_t *p){uint32_t x;memcpy(&x,p,4);return x;}
-typedef struct {struct {unsigned bytes;} directories[16];uint32_t entry;} win_pe32_image1410;
+""" + portion(read("windows8/pe32_1410.inc"),"static inline uint32_t pe32_base36","static inline unsigned pe32_map1410") + r"""
 static unsigned pe32_parse_file1410(const char*s,win_pe32_image1410*i){
- memset(i,0,sizeof(*i));i->entry=0x1234;return *s=='x';
+ memset(i,0,sizeof(*i));i->entry=0x1234;i->bytes=0x3000;i->preferred=0x400000;i->directories[5].bytes=12;return *s=='x';
 }
 #define pe32_map1410(s,i) 0
 #define pe32_install_thunks1410() 0
@@ -89,7 +94,7 @@ static unsigned start(int parent){
  int compat_x86=1;const char *source="x";
  maps=writes=0;
  memset(stackbytes,0,sizeof(stackbytes));memset(tebbytes,0,sizeof(tebbytes));
-""" + portion(proc," if(!parent||pe32_start1410"," }else") + portion(proc," threads142[0].teb=teb_address"," current142=cursor142=0;") + portion(proc," if(compat_x86){\n  uint32_t tid=","#endif") + """
+""" + portion(proc," if(pe32_start1410"," }else") + portion(proc," threads142[0].teb=teb_address"," current142=cursor142=0;") + portion(proc," if(compat_x86){\n  uint32_t tid=","#endif") + """
  return 0;
 failure:return 1;
 }
@@ -112,7 +117,7 @@ int main(void){
  input8.process_id=517;
  strcpy(input8.startup_command,"demo 739");
  threads142[0].generation=87;
- CHECK(start(0)!=0,"no parent");
+ CHECK(!start(0)&&writes==4&&start_ip==0x41001234,"standalone");
  for(failmap=1;failmap<=2;failmap++)CHECK(start(1)!=0,"failed mapping");
  failmap=0;
  for(failwrite=1;failwrite<=4;failwrite++)CHECK(start(1)!=0,"failed write");
@@ -156,16 +161,13 @@ with tempfile.TemporaryDirectory() as tmp:
     d=Path(tmp)
     for i,(wanted,old,new) in enumerate([("matched",None,None)]+mutants):
         (d/"host.c").write_text(replace(source[:-len(trials)],old,new)+trials if old else source)
-        subprocess.run(["clang","-Wall","-Wextra","-Werror","-O2","-D_CRT_SECURE_NO_WARNINGS","host.c","-o","trial.exe"],cwd=d,check=True)
-        result=subprocess.run([str(d/"trial.exe")],cwd=d,text=True,capture_output=True)
+        subprocess.run(["clang","-I",str(Path("include").resolve()),"-Wall","-Wextra","-Werror","-O2","-D_CRT_SECURE_NO_WARNINGS","host.c","-o",f"trial{i}.exe"],cwd=d,check=True)
+        result=subprocess.run([str(d/f"trial{i}.exe")],cwd=d,text=True,capture_output=True)
         if result.returncode!=int(bool(i)) or result.stdout.strip()!=wanted:
             raise RuntimeError((i,wanted,result))
         if i:
             print("detected",i,wanted,old)
         else:
-            print("entry, stack, command, identity, missing parent, two map and four write errors checked")
+            print("entry, stack, command, identity, standalone launch, two map and four write errors checked")
             print("128 simulated i386 and 128 x64 dispatches matched")
 print("CPU, OS mappings, PE preflight, ASCII conversion and scheduling simulated. No guest executed.")
-
-
-
