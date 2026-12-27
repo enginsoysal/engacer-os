@@ -1,0 +1,143 @@
+{
+  "a32": {
+    "bits": 32,
+    "pid": 8,
+    "peer": 9,
+    "input": 1523912149,
+    "ready": 2140104192,
+    "received": 3524540498,
+    "results": [
+      512636042,
+      922226698,
+      626682845
+    ],
+    "path": "/Applications/Windows/{FC3E3304-DD12-42FC-BD71-D9D2F8B8F5B5}/System/SysWOW64/sample.dll",
+    "sha256": "ab58522fbb19c96722b800fd1caabc772cb87a2f3641a843802424227ada2ab2",
+    "temp": "/Applications/Windows/{FC3E3304-DD12-42FC-BD71-D9D2F8B8F5B5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/common.dat",
+    "virtual": "C:\\Users\\Owner\\AppData\\Temp\\",
+    "registry": "/Applications/Windows/{FC3E3304-DD12-42FC-BD71-D9D2F8B8F5B5}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/",
+    "tempValue": 1443873431,
+    "registryValue": 1523912149,
+    "foreign": [
+      126,
+      2,
+      2
+    ]
+  },
+  "b64": {
+    "bits": 64,
+    "pid": 9,
+    "peer": 8,
+    "input": 3144397723,
+    "ready": 3524540498,
+    "received": 2140104192,
+    "results": [
+      2790334766,
+      1402350591,
+      1769966528
+    ],
+    "path": "/Applications/Windows/{6DC8ACA5-84F4-4DF9-8FBC-B73C4D1EDA60}/System/System32/sample.dll",
+    "sha256": "c2857ed875c42c661a54b822a6c2f8040a409197bdf6757729f404f70fa2f172",
+    "temp": "/Applications/Windows/{6DC8ACA5-84F4-4DF9-8FBC-B73C4D1EDA60}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/common.dat",
+    "virtual": "C:\\Users\\Owner\\AppData\\Temp\\",
+    "registry": "/Applications/Windows/{6DC8ACA5-84F4-4DF9-8FBC-B73C4D1EDA60}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/",
+    "tempValue": 438968970,
+    "registryValue": 3144397723,
+    "foreign": [
+      126,
+      2,
+      2
+    ]
+  },
+  "a64": {
+    "bits": 64,
+    "pid": 8,
+    "peer": 9,
+    "input": 3799183256,
+    "ready": 1951088836,
+    "received": 1734442550,
+    "results": [
+      2245869564,
+      864487428,
+      2520362836
+    ],
+    "path": "/Applications/Windows/{FC3E3304-DD12-42FC-BD71-D9D2F8B8F5B5}/System/System32/sample.dll",
+    "sha256": "add02e40369722d7a116d7443ef6f081041a7a21d11eb3d7db4a0def27c8b804",
+    "temp": "/Applications/Windows/{FC3E3304-DD12-42FC-BD71-D9D2F8B8F5B5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/common.dat",
+    "virtual": "C:\\Users\\Owner\\AppData\\Temp\\",
+    "registry": "/Applications/Windows/{FC3E3304-DD12-42FC-BD71-D9D2F8B8F5B5}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/",
+    "tempValue": 3849061918,
+    "registryValue": 3799183256,
+    "foreign": [
+      126,
+      2,
+      2
+    ]
+  },
+  "b32": {
+    "bits": 32,
+    "pid": 9,
+    "peer": 8,
+    "input": 1730329618,
+    "ready": 1734442550,
+    "received": 1951088836,
+    "results": [
+      3866411580,
+      404582118,
+      4440621
+    ],
+    "path": "/Applications/Windows/{6DC8ACA5-84F4-4DF9-8FBC-B73C4D1EDA60}/System/SysWOW64/sample.dll",
+    "sha256": "07e2efaa4ad65035c0bee5a0b4729879fb3df8e6cd5f7ef514ba9d7b0367523d",
+    "temp": "/Applications/Windows/{6DC8ACA5-84F4-4DF9-8FBC-B73C4D1EDA60}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/common.dat",
+    "virtual": "C:\\Users\\Owner\\AppData\\Temp\\",
+    "registry": "/Applications/Windows/{6DC8ACA5-84F4-4DF9-8FBC-B73C4D1EDA60}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/",
+    "tempValue": 1930849127,
+    "registryValue": 1730329618,
+    "foreign": [
+      126,
+      2,
+      2
+    ]
+  }
+}
+Rejected 40 changes
+recorda32 required temp path bounds
+recorda32 common DLL common dll
+recorda32 private DLL unique dll
+recorda32 handshake peer
+recorda32 temp read after peer
+recorda32 registry read after peer
+recorda32 foreign DLL foreign object
+recorda32 foreign temp foreign object
+recorda32 foreign registry foreign object
+recordb64 required temp path bounds
+recordb64 common DLL common dll
+recordb64 private DLL unique dll
+recordb64 handshake peer
+recordb64 temp read after peer
+recordb64 registry read after peer
+recordb64 foreign DLL foreign object
+recordb64 foreign temp foreign object
+recordb64 foreign registry foreign object
+recorda64 required temp path bounds
+recorda64 common DLL common dll
+recorda64 private DLL unique dll
+recorda64 handshake peer
+recorda64 temp read after peer
+recorda64 registry read after peer
+recorda64 foreign DLL foreign object
+recorda64 foreign temp foreign object
+recorda64 foreign registry foreign object
+recordb32 required temp path bounds
+recordb32 common DLL common dll
+recordb32 private DLL unique dll
+recordb32 handshake peer
+recordb32 temp read after peer
+recordb32 registry read after peer
+recordb32 foreign DLL foreign object
+recordb32 foreign temp foreign object
+recordb32 foreign registry foreign object
+1117 health
+overlap overlap
+cold-boot persistence missing/changed /Users/Owner/Documents/recordb32.bin
+ISO media
