@@ -1,0 +1,54 @@
+{
+  "a": {
+    "path": "/Applications/Windows/{4E55B4EC-D0B6-8A1D-AE0B-2BDE02C9B15D}/.Engacer/Setup/dc04a7f879e4b0be09bb12a1d42419ac",
+    "generation": 1,
+    "header": "7951c0e25f8d97565847c68e57a790110c028f2b31a7dc129a6f30d17e6c5c00",
+    "stage": "16b861b84303c9afe6786fa88d4f33afa8e231757a48b723d296a9cda5901663",
+    "drive": 3160,
+    "pid": 9,
+    "child": 10,
+    "code": 0,
+    "output": "38a6552b71fa49408c7430016b9f2ace",
+    "value": "00eb2bcc9bbdf4ff2610b64e1970be33"
+  },
+  "b": {
+    "path": "/Applications/Windows/{7A37CEAB-1F35-8592-8F17-2D186F188597}/.Engacer/Setup/5ebd04bd63be2733c378213c4d230623",
+    "generation": 1,
+    "header": "219940c2cfa3faaaa53183d7b51e849ba14a6176bd0a0471c42e32812219ffcd",
+    "stage": "343f295fd5eba8ce34b02dbb90fb3c113d3d5c08a0dbdfadccffc396a1c51766",
+    "drive": 3160,
+    "pid": 12,
+    "child": 13,
+    "code": 0,
+    "output": "f7781eaa6dc6998fee3ee4e6b4f4406a",
+    "value": "bb84431e7b74bd98e6c5892f9f3663f9"
+  },
+  "launch": {
+    "pid": 8,
+    "output": "3bab523672ff46458f89370c689a55cb",
+    "sha256": "2ce48c5d4de5e6eb7b503400193133ed4c801210066453ce6410ee8401b682a4"
+  }
+}
+Rejected 22 changes
+a Standalone.bin 920 header checksum
+a parent.bin 20 process
+a parent.bin 36 child status
+a response.bin 12 challenge
+a response.bin 28 response
+a Demo.exe 24 PE64 bytes
+b Standalone.bin 920 header checksum
+b parent.bin 20 process
+b parent.bin 36 child status
+b response.bin 12 challenge
+b response.bin 28 response
+b Demo.exe 24 PE64 bytes
+a review.bin 8 receipt counts
+a review.bin 56 receipt digests
+a source.exe 32 installer cached bytes
+a product.bin 104 header checksum
+1117 health
+serial process children
+cancel status missing or unordered M142_ROOT_EXIT pid=0x000000000000000c code=0x00000000000004c7
+returned canceled product unexpected /Applications/Windows/{7A37CEAB-1F35-8592-8F17-2D186F188597}
+cold-boot persistence missing/changed /Users/Owner/Documents/result.bin
+ISO media

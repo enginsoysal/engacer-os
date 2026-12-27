@@ -1,0 +1,14 @@
+{
+  "a": {
+    "product": "{4E55B4EC-D0B6-8A1D-AE0B-2BDE02C9B15D}",
+    "value": "00eb2bcc9bbdf4ff2610b64e1970be33",
+    "demo": "3c34ec7d38c95000617f81660d7a28faa65ed4e9d0ae752ee9973f258cbbfa90",
+    "sha256": "bae9e259d26c0e46fc99735aa2ee1ab0490ccb44d17c161ed7098b03f775e851"
+  },
+  "b": {
+    "product": "{7A37CEAB-1F35-8592-8F17-2D186F188597}",
+    "value": "bb84431e7b74bd98e6c5892f9f3663f9",
+    "demo": "3c34ec7d38c95000617f81660d7a28faa65ed4e9d0ae752ee9973f258cbbfa90",
+    "sha256": "ac587251426b21eba8e840077e51ac6fe490a9e899e51b49e60d89a52e3baab6"
+  }
+}
