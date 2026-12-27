@@ -811,8 +811,17 @@ static unsigned app_generation1410(const char *root, unsigned reserve, uint64_t 
  if(!reserve)return V6_OK;
  if(*generation==UINT64_MAX)return V6_FULL;
  if(protected_prepare143(directory))return V6_IO;
- ++*generation;
- return v6_put(m6_volume(),path,sizeof(*generation),memory_source8,generation);
+ /* Do not admit a replacement process under a generation that was
+  * only computed in memory. Confirm the new record through V6 first. */
+ uint64_t next=*generation+1,stored=0;
+ unsigned status=v6_put(m6_volume(),path,sizeof(next),memory_source8,&next);
+ if(status)return status;
+ entry=find8(path);
+ if(!entry||entry->kind!=1||entry->size!=sizeof(stored)||
+    v6_verify(m6_volume(),path)||exact8(path,0,&stored,sizeof(stored))||
+    stored!=next)return V6_IO;
+ *generation=stored;
+ return V6_OK;
 }
 #include "stage18.inc"
 static unsigned component_target_parent1412(const char *root,char parent[256]){
