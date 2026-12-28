@@ -4,6 +4,7 @@ static unsigned pe32_error1410(unsigned error,uint32_t result){
  spaces142[active_space142]->compat_error[current142]=error;
  return result;
 }
+#include "pe32_profile36.inc"
 #include "pe32_memory22.inc"
 #include "pe32_protect36.inc"
 #include "pe32_heap36.inc"
@@ -423,6 +424,8 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
      user8(args[1],&argv,4,1)||user8(args[2],&env,4,1))return pe32_error1410(998,UINT32_MAX);
   return 0;
  }
+ if((api>=X86_OPEN_TOKEN36&&api<=X86_ADJUST36)||
+    (api==X86_CLOSE_HANDLE1410&&(args[0]>>28)==3))return pe32_profile36(api,args);
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);

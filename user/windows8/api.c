@@ -2535,7 +2535,23 @@ static uint16_t MS f_GetUserDefaultUILanguage(void){return 0x0409;}
 static uint16_t MS f_GetSystemDefaultUILanguage(void){return 0x0409;}
 #endif
 static int MS f_IsDebuggerPresent(void){return 0;}
-static int MS f_LookupPrivilegeValueW(const WCHAR*system,const WCHAR*name,void*luid){(void)system;(void)name;(void)luid;last8(1313);return 0;}
+#include <engine/profile36.h>
+static int MS f_LookupPrivilegeValueW(const WCHAR*system,const WCHAR*name,void*luid){
+ if(!name||!luid){last8(87);return 0;}
+ if(system&&sys8(W8_SYS_ACCESS,(uintptr_t)system,2,1,0,0)){last8(998);return 0;}
+ if(system&&*system){last8(50);return 0;}
+ uint16_t text[64];
+ for(unsigned j=0;j<64;++j){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)name+2*j,2,1,0,0)){last8(998);return 0;}
+  text[j]=name[j];
+  if(!text[j])break;
+  if(j==63){last8(1313);return 0;}
+ }
+ uint64_t id=profile_luid36(text);
+ if(!id){last8(1313);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)luid,8,2,0,0)){last8(998);return 0;}
+ memcpy(luid,&id,8);return 1;
+}
 #ifdef ENGINE_M14
 static lock142 token_lock1411;
 static struct {HANDLE handle;unsigned access,type,level;} tokens1411[32];
@@ -2566,7 +2582,7 @@ static int MS f_OpenProcessToken(HANDLE process,unsigned access,HANDLE *out){
  }
  *out=0;
  if(process!=UINT64_MAX){last8(6);return 0;}
- if(access&~0x2000au){last8(5);return 0;}
+ if(access&~0x2002au){last8(5);return 0;}
  int64_t profile=(int64_t)sys8(W8_SYS_SECURITY148,0,0,0,0,0);
  if(profile<0){last8((unsigned)-profile);return 0;}
  lock_enter142(&token_lock1411);
@@ -2598,6 +2614,7 @@ static int MS f_GetTokenInformation(HANDLE token,unsigned kind,void *out,
  lock_enter142(&token_lock1411);
  if(!token||tokens1411[i].handle!=token)error=6;
  else if(!(tokens1411[i].access&8))error=5;
+ else if(kind==3)value=0; /* TokenPrivileges count for this profile */
  else if(kind==8)value=tokens1411[i].type;
  else if(kind==9&&tokens1411[i].type==2)value=tokens1411[i].level;
  else if(kind!=1)error=kind==9?1349:50;
@@ -2649,7 +2666,35 @@ static int MS f_OpenThreadToken(HANDLE thread,unsigned access,int as_self,HANDLE
 #else
 static int MS f_OpenProcessToken(HANDLE process,unsigned access,HANDLE*out){(void)process;(void)access;if(out)*out=0;last8(50);return 0;}
 #endif
-static int MS f_AdjustTokenPrivileges(HANDLE token,int disable,void*new_state,unsigned size,void*previous,unsigned*needed){(void)token;(void)disable;(void)new_state;(void)size;(void)previous;if(needed)*needed=0;last8(50);return 0;}
+static int MS f_AdjustTokenPrivileges(HANDLE token,int disable,void*new_state,unsigned size,void*previous,unsigned*needed){
+#ifdef ENGINE_M14
+ unsigned i=token&31,count=0,changed=0;
+ lock_enter142(&token_lock1411);
+ unsigned valid=token&&tokens1411[i].handle==token,access=tokens1411[i].access;
+ lock_leave142(&token_lock1411);
+ if(!valid){last8(6);return 0;}
+ if(!disable){
+  if(!new_state){last8(87);return 0;}
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)new_state,4,1,0,0)){last8(998);return 0;}
+  memcpy(&count,new_state,4);
+  if(count>(UINT32_MAX-4)/12||sys8(W8_SYS_ACCESS,(uintptr_t)new_state,4u+12u*count,1,0,0)){
+   last8(998);return 0;
+  }
+ }
+ unsigned status=profile_adjust36(access,previous!=0,disable,count,size,&changed);
+ if(status==5){last8(5);return 0;}
+ if(previous){
+  if(!needed||sys8(W8_SYS_ACCESS,(uintptr_t)needed,4,2,0,0)){last8(998);return 0;}
+  *needed=4;
+  if(status==122){last8(122);return 0;}
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)previous,4,2,0,0)){last8(998);return 0;}
+  memcpy(previous,&changed,4);
+ }
+ last8(status);return 1;
+#else
+ (void)token;(void)disable;(void)new_state;(void)size;(void)previous;(void)needed;last8(50);return 0;
+#endif
+}
 static int MS f_GetFileSecurityW(const WCHAR*file,unsigned info,void*out,unsigned length,unsigned*needed){(void)file;(void)info;(void)out;(void)length;if(needed)*needed=0;last8(50);return 0;}
 static int MS f_SetFileSecurityW(const WCHAR*file,unsigned info,const void*data){(void)file;(void)info;(void)data;last8(50);return 0;}
 typedef struct {unsigned live;char key[256];} reg_handle8;

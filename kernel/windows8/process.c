@@ -131,6 +131,8 @@ typedef struct {
  uint32_t thread_duplicate_targets1411[16],thread_duplicate_serial1411;
 #endif
  process_handle142 handles[32];sync_cap142 sync_handles[64];registry_cap143 registry_handles[32];
+ struct {uint32_t handle,access;} profile_tokens36[32];
+ uint32_t profile_generation36;
  uint64_t exception_entry,wait_epoch;file8 files[32];thread142 threads[THREADS142];w8_mailbox input;char image_name148[64];
  _Alignas(16) w8_info child_info;
 } private_space142;
