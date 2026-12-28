@@ -9,7 +9,7 @@
 
 /* i386 CRT data, private to each image. Measure the Pentium division
  * residual in extended precision without changing the caller's FP state. */
-static uint32_t pe32_fdiv36(void){
+static __attribute__((noinline)) uint32_t pe32_fdiv36(void){
  _Alignas(16) uint8_t saved[512];
  const int32_t n=4195835,d=3145727;
  int32_t residual;
@@ -242,6 +242,28 @@ static unsigned pe32_install_thunks1410(void){
  *pte=(*pte&UINT64_C(0x000ffffffffff000))|5;
  return 0;
 }
+/* Keep command conversion and FP scratch space off the stack while
+ * PE mapping can trigger nested storage interrupts. */
+static __attribute__((noinline)) unsigned pe32_command36(void){
+ uint16_t command[1200];
+ unsigned at=0,used=0,length=length8(input8.startup_command);
+ while(at<length){
+  uint32_t code;
+  if(!decode_utf8_143(input8.startup_command,length,&at,&code)||
+     !encode_utf16_143(code,command,1199,&used))return 1;
+ }
+ command[used]=0;
+ /* Initialise writable CRT data exports before any user entry point.
+  * The pointers and both argument buffers are private to this process. */
+ uint32_t slots[2]={COMMAND_A26,PE32_COMMAND1410};
+ uint32_t adjust=pe32_fdiv36();
+ if(length>=PE32_FDIV36-COMMAND_A26||map8(COMMAND_A26,4096,3)||
+    user8(PE32_FDIV36,&adjust,sizeof(adjust),1)||
+    user8(COMMAND_A26,input8.startup_command,length+1,1)||
+    user8(PE32_CRT_COMMAND36,slots,sizeof(slots),1))return 1;
+ if(user8(PE32_COMMAND1410,command,(used+1)*sizeof(*command),1))return 1;
+ return 0;
+}
 static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_t *stack,unsigned reviewed){
  win_pe32_image1410 image;
  if(!(reviewed?pe32_reviewed36(source,&image):pe32_parse_file1410(source,&image))||
@@ -268,23 +290,7 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
  teb[0]=UINT32_MAX;teb[1]=PE32_STACK1410;teb[2]=PE32_STACK1410-PE32_STACK_BYTES1410;
  teb[6]=PE32_TEB1410;teb[8]=input8.process_id;
  if(user8(PE32_TEB1410,teb,sizeof(teb),1))return 1;
- uint16_t command[1200];
- unsigned at=0,used=0,length=length8(input8.startup_command);
- while(at<length){
-  uint32_t code;
-  if(!decode_utf8_143(input8.startup_command,length,&at,&code)||
-     !encode_utf16_143(code,command,1199,&used))return 1;
- }
- command[used]=0;
- /* Initialise writable CRT data exports before any user entry point.
-  * The pointers and both argument buffers are private to this process. */
- uint32_t slots[2]={COMMAND_A26,PE32_COMMAND1410};
- uint32_t adjust=pe32_fdiv36();
- if(length>=PE32_FDIV36-COMMAND_A26||map8(COMMAND_A26,4096,3)||
-    user8(PE32_FDIV36,&adjust,sizeof(adjust),1)||
-    user8(COMMAND_A26,input8.startup_command,length+1,1)||
-    user8(PE32_CRT_COMMAND36,slots,sizeof(slots),1))return 1;
- if(user8(PE32_COMMAND1410,command,(used+1)*sizeof(*command),1))return 1;
+ if(pe32_command36())return 1;
  uint32_t returning=PE32_EXIT_RETURN1410;
  *entry=base+image.entry;*stack=PE32_STACK1410-4;
  return user8(*stack,&returning,sizeof(returning),1);
