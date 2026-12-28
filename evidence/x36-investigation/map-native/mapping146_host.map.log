@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "scope": "Supporting hosted production metadata and deterministic allocator rollback; no native PTE/shared-process claim",
+  "allocation_failure_positions": 5,
+  "zero_initialization": true,
+  "private_grants_and_source_lifetime": true,
+  "stale_handles": true,
+  "handle_and_object_quotas": true,
+  "output_copy_rollback": true,
+  "generation_exhaustion": true,
+  "retained_pages": 0,
+  "source_sha256": {
+    "include/engine/winmap146.h": "71ddbd4bb53a65a2935a7e9f7266d1cfbda4753ea694c92da0326e34c422924b",
+    "kernel/windows8/mapping146.inc": "b633679bc8fe9579426b63f5d4bdeed326bdf3b0d0d83c97e454cfe1f77dff26",
+    "tests/m14/mapping146_host.c": "4fedbadff23deecd52a3d52d0899672398112f0a9fce07cfa3879e94b8b2e799",
+    "tests/m14/mapping146_host.py": "2c855b62879cc6147cb44dc44211f21bd7c6120929f97d4494b06f133624052a"
+  }
+}

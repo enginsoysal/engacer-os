@@ -1,0 +1,11 @@
+{
+  "mapprobe": {
+    "product": "{3108C194-C442-4DC2-A894-33F65AFBAF62}",
+    "arch": "x64;1033",
+    "files": {
+      "mapprobe.exe": "8ea22a1ca9569d3371ad0c7a57bbe62ca694c488a65e51da2ee0018c250cd22f"
+    },
+    "sha256": "08b41afbf9142b0d1bcf63cebc6ae8e71a295ea1c43a236bf42ee4813edb0c84"
+  },
+  "challenge": "4af17cf27cc159661328122e53a76c34da9e438b9a1478a81739be7b41ee5503"
+}

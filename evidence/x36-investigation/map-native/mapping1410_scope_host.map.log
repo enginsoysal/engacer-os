@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "scope": "Supporting hosted production metadata and deterministic allocator rollback; no native PTE/shared-process claim",
+  "allocation_failure_positions": 5,
+  "zero_initialization": true,
+  "private_grants_and_source_lifetime": true,
+  "stale_handles": true,
+  "handle_and_object_quotas": true,
+  "output_copy_rollback": true,
+  "generation_exhaustion": true,
+  "retained_pages": 0,
+  "app_scope_lookup": "same-name new backing, foreign open refusal, independent cleanup"
+}

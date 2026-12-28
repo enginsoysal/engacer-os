@@ -1,0 +1,11 @@
+{
+  "mapprobe": {
+    "product": "{2F75E26C-E284-4181-9E6D-EADAC5C20D61}",
+    "arch": "Intel;1033",
+    "files": {
+      "mapprobe.exe": "a867913504ae08c892c6fccb39fd32667fd2108211f56d37f09503713a97bc23"
+    },
+    "sha256": "a67dc8591ad71b080316c1741b7fa2dee328a653b58db3d12a3d1ef957bfbe49"
+  },
+  "challenge": "4af17cf27cc159661328122e53a76c34da9e438b9a1478a81739be7b41ee5503"
+}
