@@ -1,0 +1,12 @@
+{
+  "modprobe": {
+    "product": "{7A73E29E-DBCC-437C-9098-7B242FB6A70F}",
+    "arch": "x64;1033",
+    "files": {
+      "modprobe.exe": "d3018aac55f8c861e7148d626b033488114989066dcaa170be98ec24f804372c",
+      "marker.dll": "f4ed5b93a49dd1919d4d09416dd0216706f51b136248bc63e9b2695945a0026e"
+    },
+    "sha256": "cc7783e5127b9fbce70c810e2add1f3d304fcea26a2729bdb760ea986f2bb6c5"
+  },
+  "challenge": "c63695ed22e1cd33970252e1a764f355c1d2e6b354e394aa017f837a2061519a"
+}

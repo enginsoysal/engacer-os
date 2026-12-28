@@ -1,0 +1,8 @@
+original reference 7154
+rejected truncate result mismatch
+rejected zero length mismatch
+rejected wide stride mismatch
+rejected byte stride mismatch
+rejected missing NUL mismatch
+rejected wide overwrite mismatch
+rejected narrow overwrite mismatch

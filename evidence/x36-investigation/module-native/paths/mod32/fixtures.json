@@ -1,0 +1,12 @@
+{
+  "modprobe": {
+    "product": "{37ACF12F-A817-460A-9E6B-40C316100678}",
+    "arch": "Intel;1033",
+    "files": {
+      "modprobe.exe": "fc1f64eafabebf249d66890ef4b26a3b5d46025376e1f4f29cfb962f2874aab0",
+      "marker.dll": "69ac47f54918b85e70763c7105a0db8720e671eadacd5bf6954c5d17118f2ce2"
+    },
+    "sha256": "149afcecb00e525fb6e241be16b1b4bb42050a58a556326d362b0303f00374cf"
+  },
+  "challenge": "c63695ed22e1cd33970252e1a764f355c1d2e6b354e394aa017f837a2061519a"
+}
