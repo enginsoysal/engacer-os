@@ -332,6 +332,40 @@ static int MS f_strncmp(const char *a,const char *b,size_t count){
 }
 static int MS f_wcscmp(const WCHAR*a,const WCHAR*b){while(*a&&*a==*b){++a;++b;}return (int)*a-(int)*b;}
 static char *MS f_strchr(const char*s,int c){do{if((uint8_t)*s==(uint8_t)c)return (char*)s;}while(*s++);return 0;}
+static char *MS f_strcpy(char *dst,const char *src){
+ char *p=dst;
+ do{*p++=*src;}while(*src++);
+ return dst;
+}
+static char *MS f_strncpy(char *dst,const char *src,size_t count){
+ size_t i=0;
+ while(i<count&&src[i]){dst[i]=src[i];++i;}
+ while(i<count)dst[i++]=0;
+ return dst;
+}
+static char *MS f_strcat(char *dst,const char *src){
+ char *p=dst;
+ while(*p)++p;
+ do{*p++=*src;}while(*src++);
+ return dst;
+}
+static WCHAR *MS f_wcscpy(WCHAR *dst,const WCHAR *src){
+ WCHAR *p=dst;
+ do{*p++=*src;}while(*src++);
+ return dst;
+}
+static WCHAR *MS f_wcsncpy(WCHAR *dst,const WCHAR *src,size_t count){
+ size_t i=0;
+ while(i<count&&src[i]){dst[i]=src[i];++i;}
+ while(i<count)dst[i++]=0;
+ return dst;
+}
+static WCHAR *MS f_wcscat(WCHAR *dst,const WCHAR *src){
+ WCHAR *p=dst;
+ while(*p)++p;
+ do{*p++=*src;}while(*src++);
+ return dst;
+}
 static char *MS f_strrchr(const char*s,int c){
  const char *last=0;
  do{if((uint8_t)*s==(uint8_t)c)last=s;}while(*s++);
@@ -3080,7 +3114,9 @@ static const api8 api8_table[]={
  {"?_query_new_handler@@YAP6AH_K@ZXZ",(void*)(uintptr_t)&f__query_new_handler,2},
 #endif
  API8(_lock,2),API8(_unlock,2),API8(GetVersionExA,1),
- API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strrchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
+ API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strrchr,2),API8(strstr,2),API8(wcsstr,2),
+ API8(strcpy,2),API8(strncpy,2),API8(strcat,2),API8(wcscpy,2),API8(wcsncpy,2),API8(wcscat,2),
+ API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
  {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
 #ifdef ENGINE_M14
  API8(_CxxThrowException,2),API8(__CxxFrameHandler3,2),

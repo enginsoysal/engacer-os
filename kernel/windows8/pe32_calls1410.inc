@@ -121,6 +121,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_bytes36.inc"
 #include "pe32_strings36.inc"
 #include "pe32_wide36.inc"
+#include "pe32_copystr36.inc"
 #include "pe32_event36.inc"
 #include "pe32_mapping36.inc"
 #include "pe32_pipe28.inc"
@@ -251,6 +252,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_THROW36)return pe32_throw36(frame,args);
  if(api>=X86_STRLEN36&&api<=X86_STRSTR36)return pe32_strings36(api,args);
  if(api>=X86_CRT_WCSLEN36&&api<=X86_CRT_WCSSTR36)return pe32_wide36(api,args);
+ if(api>=X86_CRT_STRCPY36&&api<=X86_CRT_WCSCAT36)return pe32_copystr36(api,args);
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);
