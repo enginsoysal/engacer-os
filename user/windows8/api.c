@@ -2615,7 +2615,15 @@ static NORETURN void MS guard_frame146(w8_exception_record142*record,uint64_t fr
 GUARD8(guard_seh8,"Legacy Windows exception filtering")
 static int MS f___C_specific_handler(w8_exception_record142*r,uint64_t frame,w8_context142*c,void*d){return seh_c_specific142(r,frame,c,d);}
 GUARD8(guard_pure8,"A pure virtual C++ call")
-static void MS f_type_info_destructor(void*p){(void)p; /* type_info carries no cached name in this CRT profile. */}
+static void MS f_type_info_destructor(void *descriptor){
+ /* The optional human-readable name belongs to the CRT heap. Metadata
+  * with an empty cache may live in a read-only image section. */
+ void **cache=(void**)descriptor+1;
+ if(__atomic_load_n(cache,__ATOMIC_ACQUIRE)){
+  void *name=__atomic_exchange_n(cache,(void*)0,__ATOMIC_ACQ_REL);
+  if(name)f_free(name);
+ }
+}
 
 #include "mapping146.inc"
 #include "process142.inc"

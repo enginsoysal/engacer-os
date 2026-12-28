@@ -39,7 +39,7 @@ enum {
  X86_STRLEN36,X86_CRT_STRCMP36,X86_STRNCMP36,X86_STRCHR36,X86_STRRCHR36,X86_STRSTR36,
  X86_CRT_WCSLEN36,X86_CRT_WCSCMP36,X86_CRT_WCSSTR36,X86_CRT_BEGIN36,X86_CRT_END36,
  X86_CRT_STRCPY36,X86_CRT_STRNCPY36,X86_CRT_STRCAT36,X86_CRT_WCSCPY36,X86_CRT_WCSNCPY36,X86_CRT_WCSCAT36,
- X86_CRT_TERMINATE36,X86_CRT_ABORT36,X86_CRT_EXIT36,
+ X86_CRT_TERMINATE36,X86_CRT_ABORT36,X86_CRT_EXIT36,X86_TYPE_DTOR36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -105,7 +105,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"wcslen",1,2},{"wcscmp",2,2},{"wcsstr",2,2},
  {"_beginthreadex",6,2},{"_endthreadex",1,2},
  {"strcpy",2,2},{"strncpy",3,2},{"strcat",2,2},{"wcscpy",2,2},{"wcsncpy",3,2},{"wcscat",2,2},
- {"?terminate@@YAXXZ",0,2},{"abort",0,2},{"_exit",1,2},
+ {"?terminate@@YAXXZ",0,2},{"abort",0,2},{"_exit",1,2},{"??1type_info@@UAE@XZ",0,2},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
