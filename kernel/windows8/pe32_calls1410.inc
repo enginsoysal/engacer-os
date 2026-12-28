@@ -4,8 +4,8 @@ static unsigned pe32_error1410(unsigned error,uint32_t result){
  spaces142[active_space142]->compat_error[current142]=error;
  return result;
 }
-#include "pe32_profile36.inc"
 #include "pe32_memory22.inc"
+#include "pe32_profile36.inc"
 #include "pe32_protect36.inc"
 #include "pe32_heap36.inc"
 #include "pe32_bstr36.inc"
