@@ -1,0 +1,11 @@
+{
+  "sysprobe": {
+    "product": "{F8807E07-9D02-44FC-A0A3-0159726371F7}",
+    "arch": "x64;1033",
+    "files": {
+      "sysprobe.exe": "9a075a96a716484713b9dd68f119f7119cad6a06b274b8c49499816711ff9082"
+    },
+    "sha256": "be4199ff370ba50d6372adf2e0c37025191e330a0a6905e925856edd08798fd5"
+  },
+  "challenge": "1918c7a8a0954f8cea640eb34c6ae519cc8b2a94b1e27f98d727748d2b5bd914"
+}

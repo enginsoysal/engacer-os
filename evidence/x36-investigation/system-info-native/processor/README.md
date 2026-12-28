@@ -1,0 +1,15 @@
+# X36.11 · System information and memory geometry
+
+Two Windows ABI probes dynamically resolve GetSystemInfo and GetNativeSystemInfo. The verifier parses each structure using the caller's pointer width and checks both surrounding guards. It compares the emulated architecture and native architecture, CPU family and revision derived independently from CPUID leaf 1, the initial APIC identifier against QEMU and the available mask against GetProcessAffinityMask. These profile tests cover a single Windows worker.
+
+The programs request 4097 bytes and one byte through VirtualAlloc and record both live addresses. They touch all bytes on both pages in the first allocation and all bytes on the page in the second. They change read/write protection on the second page independently, verify both prior protections, restore it, check the contents, and release the two allocations. The verifier checks 64 KiB alignment and the reported address range against those actual allocations. It checks the fixed low-image boundary, the build-specific upper bound, and inclusion of the actual traced entry. This checks sampled allocations, not every possible address or mapping.
+
+QEMU also records each fixed-base PE entry via an instruction-address filter computed from the independently built image. cpu.json contains the code segment and address in user mode. Full register state stays local. Run summarize.py ../dev36 --save after a new local trial to prepare these filtered records. The verifier rejects changed reports and an altered CPU topology. Process exit only establishes that the report was written.
+
+## Procedure
+
+These are installed donor clones, with the development ESP, three runtime files and paired build identifiers updated on the stopped guest disks. No release ISO is built or tested here. Each QEMU boot receives the package and challenge as user files. The harness opens the MSI from Files, clicks install, selects the app and runs it twice. It checks the raw files in the V6 volume during pauses and after QEMU exits. See native.json for hashes, base.json for the clean disk and pin.json for the donor build only.
+
+Run python -B verify.py for replay. To rebuild both executables use python -B rebuild.py sys32 and python -B rebuild.py sys64 in a scratch directory with Windows CPython 3.12 AMD64, Clang, LLD and llvm-dlltool. To generate new MSIs use fixtures.py sys32 and fixtures.py sys64 with the same tools and 7-Zip. MSI identifiers will be different.
+
+For new QEMU measurements use the source in native.json with its build dependencies, test tools and donor disk. Set PYTHONPATH to tools/build and run devkernel-long.py from the repository root with output in ../sys36build.log. This development build stops before ISO packaging. Run watch.py from the same repository root with ../dev36/esp.bin and ../../x367/qa/base containing the donor disk locator and hash. Developer clone locations must be unused. Disk images, generated MSI files and local build tools are not in the public kit.

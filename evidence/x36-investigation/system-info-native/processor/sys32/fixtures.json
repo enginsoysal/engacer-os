@@ -1,0 +1,11 @@
+{
+  "sysprobe": {
+    "product": "{25788126-FDEC-492D-9795-83313D66AB2F}",
+    "arch": "Intel;1033",
+    "files": {
+      "sysprobe.exe": "54121dedb46217b55a884d2b32d4d8e8fda641cdfc01d4c6e33fbc780e4890df"
+    },
+    "sha256": "2999c6d94a275a77f8817f7caa20e88636575df87832eb0163b177cd1201cc26"
+  },
+  "challenge": "1918c7a8a0954f8cea640eb34c6ae519cc8b2a94b1e27f98d727748d2b5bd914"
+}
