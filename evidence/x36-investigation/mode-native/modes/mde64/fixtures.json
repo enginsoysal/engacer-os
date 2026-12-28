@@ -1,0 +1,11 @@
+{
+  "mdeprobe": {
+    "product": "{6DB02A84-F25D-4BB3-9449-18F0E6ACF5F3}",
+    "arch": "x64;1033",
+    "files": {
+      "mdeprobe.exe": "6f85337bd340e5fd8420546899221d963081eaa1a4ce28cba82c55fe6a5909dd"
+    },
+    "sha256": "6c17ce38ee9380fe85c480daaf2c0be4896546d50c64e9661616ae0a18c38dd6"
+  },
+  "challenge": "9bccefed8df2244254c57fe3ef00db4bed9a2ddd8d4de95897bfe14813d344b7"
+}

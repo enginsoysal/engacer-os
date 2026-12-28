@@ -1,0 +1,11 @@
+{
+  "mdeprobe": {
+    "product": "{3C0DBFCA-8C62-48A3-94E2-AF47CA64C88F}",
+    "arch": "Intel;1033",
+    "files": {
+      "mdeprobe.exe": "f5df359a120f4b21dafd461697ac090280a244175cb0b4649fd0d7a5737a5de9"
+    },
+    "sha256": "254ccb8efc47ffae9da4fa317a1ceff9ef50b7deb63ee372d93aee6141f4f10e"
+  },
+  "challenge": "9bccefed8df2244254c57fe3ef00db4bed9a2ddd8d4de95897bfe14813d344b7"
+}
