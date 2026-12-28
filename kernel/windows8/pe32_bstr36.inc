@@ -44,3 +44,35 @@ fault:
  slab_release36(base,2);
  return pe32_error1410(998,0);
 }
+
+#include <engine/winvariant36.h>
+static uint32_t pe32_variant36(unsigned api,const uint32_t *a){
+ uint32_t next[4]={0},old[4],allocated=0;
+ const uint32_t invalid=0x80070057u;
+ if(!a[0]||!user_access142(a[0],16,2))return invalid;
+ if(api==X86_VINIT36)return user8(a[0],next,16,1)?invalid:0;
+ if(user8(a[0],old,16,0))return invalid;
+ if(api==X86_VCOPY36){
+  if(!a[1]||user8(a[1],next,16,0))return invalid;
+  unsigned status=variant_check36(next[0]&65535);
+  if(status||a[0]==a[1])return status;
+ }
+ unsigned status=variant_check36(old[0]&65535);
+ if(status)return status;
+ if((next[0]&65535)==8&&next[2]){
+  uint32_t bytes;
+  if(next[2]<4||user8(next[2]-4,&bytes,4,0))return invalid;
+  allocated=pe32_bstr36(X86_BSTR_BYTES36,(uint32_t[]){next[2],bytes});
+  if(!allocated)return 0x8007000eu;
+  next[2]=allocated;
+ }
+ if((old[0]&65535)==8&&old[2]&&(old[2]<4||!slab_release36(old[2]-4,2))){
+  if(allocated)slab_release36(allocated-4,2);
+  return invalid;
+ }
+ if(user8(a[0],next,api==X86_VCOPY36?16:2,1)){
+  if(allocated)slab_release36(allocated-4,2);
+  return invalid;
+ }
+ return 0;
+}

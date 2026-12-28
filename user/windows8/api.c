@@ -859,8 +859,32 @@ static WCHAR *MS f_SysAllocString(const WCHAR*s){return s?f_SysAllocStringLen(s,
 static void MS f_SysFreeString(void*s){if(s)free8((uint8_t*)s-4);}
 static unsigned MS f_SysStringLen(const void*s){return s?(*(const uint32_t*)((const uint8_t*)s-4))/2:0;}
 static unsigned MS f_SysStringByteLen(const void*s){return s?*(const uint32_t*)((const uint8_t*)s-4):0;}
-static int MS f_VariantClear(void*v){if(!v)return (int)0x80070057u;if(*(uint16_t*)v==8)f_SysFreeString(*(void**)((uint8_t*)v+8));memset(v,0,16);return 0;}
-static int MS f_VariantCopy(void*out,const void*in){if(!out||!in)return (int)0x80070057u;if(out==in)return 0;f_VariantClear(out);memcpy(out,in,16);if(*(const uint16_t*)in==8){void*s=*(void*const*)((const uint8_t*)in+8);void*copy=f_SysAllocStringByteLen(s,f_SysStringByteLen(s));if(s&&!copy){memset(out,0,16);return (int)0x8007000eu;}*(void**)((uint8_t*)out+8)=copy;}return 0;}
+#include <engine/winvariant36.h>
+static int MS f_VariantClear(void *v){
+ if(!v)return (int)0x80070057u;
+ uint16_t type=*(uint16_t*)v;
+ unsigned error=variant_check36(type);
+ if(error)return (int)error;
+ if(type==8)f_SysFreeString(*(void**)((uint8_t*)v+8));
+ *(uint16_t*)v=0;
+ return 0;
+}
+static int MS f_VariantCopy(void *out,const void *in){
+ if(!out||!in)return (int)0x80070057u;
+ uint16_t type=*(const uint16_t*)in;
+ unsigned error=variant_check36(type);
+ if(error||out==in)return (int)error;
+ void *copy=0;
+ if(type==8){
+  const void *s=*(void*const*)((const uint8_t*)in+8);
+  if(s&&!(copy=f_SysAllocStringByteLen(s,f_SysStringByteLen(s))))return (int)0x8007000eu;
+ }
+ int status=f_VariantClear(out);
+ if(status){f_SysFreeString(copy);return status;}
+ memcpy(out,in,24);
+ if(type==8)*(void**)((uint8_t*)out+8)=copy;
+ return 0;
+}
 
 #ifdef ENGINE_M14
 #include "ole-error1411.inc"
