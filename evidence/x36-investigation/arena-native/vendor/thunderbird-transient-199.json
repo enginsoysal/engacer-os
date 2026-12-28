@@ -1,0 +1,73 @@
+{
+  "generation": 199,
+  "files": {
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/AccessibleMarshal.dll": [
+      32384,
+      "b9dc2a18442c2119500d1d928db444b3b84772ea5cc3d1079634b2b42f81d3c8"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/MapiProxy.dll": [
+      25728,
+      "3fce83ede952cd85818e1e6a21be2a4fa9a2ca69d68047c9e8f13ba12232a98d"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/VisualElements/VisualElements_150.png": [
+      34117,
+      "4bfce94abde5cada128bd03c732ade586fbcffc857f7cbf821335c0fe89bb061"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/VisualElements/VisualElements_70.png": [
+      10134,
+      "a74e3e4057c9baaacaa5d7930620b16295735d596d774eec60f11ca368b689ba"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/WSEnable.exe": [
+      31360,
+      "7663bd1c76f892f40b98a01207ffb5cd329ff9ba4872913ef3f9515a229221b9"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/application.ini": [
+      878,
+      "634e4fc1cd1783ba094099741efe12ce59b95b7f5f41f74517c5906ce0adb938"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/chrome/icons/default/calendar-alarm-dialog.ico": [
+      17542,
+      "c60f08d1674f0a64fc6253373c4bd326da4e71c9b106715f5d0dfd0e6e6536a4"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/chrome/icons/default/calendar-general-dialog.ico": [
+      17542,
+      "bed420e7a15e17bf532971f285983b96c9e02ae09ac06190e997dbcc2b288e7f"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/chrome/icons/default/messengerWindow.ico": [
+      118835,
+      "0ab51c4c151ab23601d714040c819fe9b17414a1e11c18373ac532cd904b1211"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/chrome/icons/default/msgcomposeWindow.ico": [
+      17542,
+      "442804fad7711ecfaf3a179dd50ae82c357c29b127aac3f90628cc51d0f0df9e"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/crashhelper.exe": [
+      321664,
+      "32b6e3b1716f5765c397399ef32620ddbdbe59d597cc83d3394ba79f8c3a53ae"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/crashreporter.exe": [
+      3819648,
+      "b459bbc31efb9321fd3615b758a14f1a71bc6ff48cfc4262431899c410c0d961"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/defaults/messenger/mailViews.dat": [
+      472,
+      "8da2d2aac2d975367c0ea68affde719d9e7eac1f65e31314deaa38b04b0b8a87"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/defaults/pref/channel-prefs.js": [
+      241,
+      "7ed0b1329cc69a8e844cbd43e614572b4cf48a28a8e164dde1392583932866f7"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/dependentlibs.list": [
+      55,
+      "612e53338b53449be39f2e9086e15edc7bb3e7aa56c9d65a9d53b9eb3c3cc77d"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/fonts/TwemojiMozilla.ttf": [
+      1474284,
+      "6d90152ee0d29e82fe2a87793af5aa4b7ad13e6538360889e141e81ed299ee8e"
+    ],
+    "/Applications/Windows/{18D4D2F4-B394-48A2-8886-9C68180CEAD5}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/7zS90043EF2/core/freebl3.dll": [
+      987264,
+      "8debab9f909c6c82ea182126a56594179aaa9f5d839d1fa93448d7c961b28732"
+    ]
+  }
+}

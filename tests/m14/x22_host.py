@@ -95,9 +95,11 @@ int main(void){
  CHECK(!alloc(1,64)&&space.compat_error[0]==87,"protection");
  CHECK(!alloc(UINT32_MAX,4)&&space.compat_error[0]==8,"overflow");
  CHECK(!release(PE32_STACK1410)&&space.compat_error[0]==487,"foreign");
+ CHECK(pe32_fdiv36()==0,"host FDIV");
  CHECK(mapping_limit141(PE32_ARENA22,1)==134217728&&
        mapping_limit141(PE32_END36-65536,1)==65536,"arena bounds");
  space.compat_x86=0;
+ CHECK(pe32_fdiv36()==0,"host FDIV");
  CHECK(mapping_limit141(PE32_ARENA22,1)==33554432,"ABI scope");
  space.compat_x86=1;
  CHECK(!map8(PE32_TEB1410,4096,3),"fixture");
@@ -194,6 +196,8 @@ int main(void){
 }
 """
 mutants=[
+ ("arena bounds","return PE32_END36-start;","return 32u*1024u*1024u;"),
+ ("ABI scope","spaces142[active_space142]->compat_x86)return PE32_END36-start;","1)return PE32_END36-start;"),
  ("Local flags","if(flags&~0x40u)","if(flags&~0x42u)"),
  ("Local classes","s->local!=local||s->stride","s->stride"),
  ("Local foreign","!s||s->local!=local||offset","!s||local>1||offset"),
@@ -230,7 +234,7 @@ with tempfile.TemporaryDirectory() as tmp:
         if result.returncode!=int(bool(i)) or result.stdout.strip()!=wanted:
             raise RuntimeError((i,wanted,result))
         print("detected" if i else "production",i,wanted,repr(old.splitlines()[-1]) if old else "")
-if len(mutants)!=21: raise ValueError("Missing output check")
+if len(mutants)!=23: raise ValueError("Missing output check")
 print("128 reuse rounds; checked page rights, accounting, allocation failure, file bytes, counts and zero I/O on invalid ranges.")
 print("Physical pages, page tables, files and console simulated. No guest or real TLB exercised.")
 

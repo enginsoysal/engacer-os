@@ -1,0 +1,11 @@
+{
+  "arqprobe": {
+    "product": "{A5E2AACC-EB45-453B-BB6F-74A96EC64768}",
+    "arch": "Intel;1033",
+    "files": {
+      "arqprobe.exe": "645ab3c26502f51f2738c928a216eb918886fb172ebe12beca820fba992f95fe"
+    },
+    "sha256": "e4a396801551b7737d866b97a3a9aafa45c3ecf0c8aa9b89f6875b8f45949556"
+  },
+  "challenge": "557627eef5711e9bdf8d19f031554dd79cc2a88a21f3425ba1729f152c4d6103"
+}

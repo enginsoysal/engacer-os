@@ -1,0 +1,96 @@
+{
+  "sealfirefox": {
+    "msi": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+    "bytes": 95924224,
+    "filename": "Firefox Setup 160.0.1.msi",
+    "product": "{1294A4C5-9977-480F-9497-C0EA1E630130}",
+    "name": "RunInstallNoDir",
+    "kind": 3074,
+    "key": "WrappedExe",
+    "sequence": 1604,
+    "streamBytes": 95785328,
+    "stream": "a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816",
+    "machine": "i386",
+    "image": 286720,
+    "base": 4194304,
+    "entry": 216992,
+    "headers": 1024,
+    "tableEnd": 608,
+    "sections": [
+      {
+        "name": "UPX0",
+        "size": 147456,
+        "rva": "0x1000",
+        "rawOffset": 1024,
+        "rawBytes": 0,
+        "flags": "0xe0000080",
+        "WX": true
+      },
+      {
+        "name": "UPX1",
+        "size": 69632,
+        "rva": "0x25000",
+        "rawOffset": 1024,
+        "rawBytes": 66048,
+        "flags": "0xe0000040",
+        "WX": true
+      },
+      {
+        "name": ".rsrc",
+        "size": 65536,
+        "rva": "0x36000",
+        "rawOffset": 67072,
+        "rawBytes": 64512,
+        "flags": "0xc0000040",
+        "WX": false
+      }
+    ]
+  },
+  "sealthunderbird": {
+    "msi": "c65166a95d33b6e8b677f15ab94aebe4c57e50ef3c87ae200e3833a74a33d7fb",
+    "bytes": 74743808,
+    "filename": "Thunderbird Setup 140.6.0esr.msi",
+    "product": "{18D4D2F4-B394-48A2-8886-9C68180CEAD5}",
+    "name": "RunInstallNoDir",
+    "kind": 3074,
+    "key": "WrappedExe",
+    "sequence": 1604,
+    "streamBytes": 74626048,
+    "stream": "63a7035b1d1114791055ae0d138cd34411650383bb72766b6ce4d846fc66cae2",
+    "machine": "i386",
+    "image": 405504,
+    "base": 4194304,
+    "entry": 274448,
+    "headers": 4096,
+    "tableEnd": 608,
+    "sections": [
+      {
+        "name": "UPX0",
+        "size": 204800,
+        "rva": "0x1000",
+        "rawOffset": 1024,
+        "rawBytes": 0,
+        "flags": "0xe0000080",
+        "WX": true
+      },
+      {
+        "name": "UPX1",
+        "size": 69632,
+        "rva": "0x33000",
+        "rawOffset": 1024,
+        "rawBytes": 66048,
+        "flags": "0xe0000040",
+        "WX": true
+      },
+      {
+        "name": ".rsrc",
+        "size": 126976,
+        "rva": "0x44000",
+        "rawOffset": 67072,
+        "rawBytes": 123904,
+        "flags": "0xc0000040",
+        "WX": false
+      }
+    ]
+  }
+}

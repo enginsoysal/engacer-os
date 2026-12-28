@@ -1,0 +1,32 @@
+kernel/windows8/process.c 035eba88e9c14d50d9b84cff443f36c70dbe6bd19f12a1b78d74d1bc33af59e3
+kernel/windows8/pe32_apis1410.inc 2765e25edbfb58d24ada09c10789b53d66558b628f86df7ad36beb86778e3767
+kernel/windows8/pe32_calls1410.inc e407ab8ac8df6c908fd618b907e89b3cfd6d0e65449498921ea76ebdea925652
+kernel/windows8/pe32_memory22.inc a48b790c8314ebd68e95f0996e615c7d024980a268cf0fee2682d5670854c30a
+include/engine/windows8.h 1dfdba6cab968a029fe1a559f3a2971452c39dc25a3a39648e85aa635e3404f6
+kernel/windows8/pe32_heap36.inc 26efec136f011e402c4131dd0034cfb2d2f425bf68c04b3f19ba49bc0cb2f2c1
+production 0 matched 
+detected 1 arena bounds 'return PE32_END36-start;'
+detected 2 ABI scope 'spaces142[active_space142]->compat_x86)return PE32_END36-start;'
+detected 3 Local flags 'if(flags&~0x40u)'
+detected 4 Local classes 's->local!=local||s->stride'
+detected 5 Local foreign '!s||s->local!=local||offset'
+detected 6 Local zeros 'if(flags&0x40u){'
+detected 7 Local foreign 'pe32_error1410(6,address)'
+detected 8 CRT interior '||offset%s->stride'
+detected 9 CRT double release 'if(!(s->used[n/64]&bit))'
+detected 10 CRT reclaim 'if(s->live==1){'
+detected 11 overflow '((uint64_t)args[1]+4095)'
+detected 12 readonly 'args[3]==4?3:1'
+detected 13 alignment '(base&65535)'
+detected 14 size 'if(args[1]||args[2]!=0x8000)'
+detected 15 mode 'args[2]!=0x8000'
+detected 16 invalid write 'user_access142(args[1],args[2],1)'
+detected 17 invalid read 'user_access142(args[1],args[2],2)'
+detected 18 destination 'user_access142(args[1],args[2],2)'
+detected 19 reuse 'regions[slot]=0;'
+detected 20 accounting 'virtual_pages141-=pages;'
+detected 21 release '  free_owned8(physical);'
+detected 22 split read count ' if(!user_access142(output,sizeof(done),2))return pe32_error1410(998,0);'
+detected 23 split write count ' if(!user_access142(output,sizeof(done),2))return pe32_error1410(998,0);'
+128 reuse rounds; checked page rights, accounting, allocation failure, file bytes, counts and zero I/O on invalid ranges.
+Physical pages, page tables, files and console simulated. No guest or real TLB exercised.
