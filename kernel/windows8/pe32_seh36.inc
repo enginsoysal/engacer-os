@@ -4,7 +4,7 @@
  * Each scope is {enclosing level, filter or NULL, handler}. The compiler
  * expects EBP = registration + 16 in filter, finally and except funclets.
  * The first gate ends dispatch when a handler takes over its own stack. */
-extern const unsigned char crt36_eh_prolog[],seh36_begin[],seh36_end[],seh36_handler[],seh36_signal_return[],crt36_callback_return[];
+extern const unsigned char crt36_cpp[],crt36_eh_prolog[],seh36_begin[],seh36_end[],seh36_handler[],seh36_signal_return[],crt36_callback_return[];
 extern const unsigned char crt36_init[],crt36_init_e[];
 /* Private data immediately before the two command-line pointers holds
  * the math handler. Per-thread errno follows the 64 dynamic TLS slots. */
@@ -241,6 +241,7 @@ __asm__(
  ".Lroot36:\n"
  " fsqrt\n"
  " ret\n"
+#include "pe32_cpp36.inc"
  "seh36_end:\n"
  ".code64\n"
  ".popsection\n"

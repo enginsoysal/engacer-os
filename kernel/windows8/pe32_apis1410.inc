@@ -160,6 +160,8 @@ static uint32_t pe32_find_api1410(const char *library,const char *name){
   return PE32_SEH36+(uint32_t)((uintptr_t)crt36_init-(uintptr_t)seh36_begin);
  if(registry==2&&equal8(name,"_initterm_e"))
   return PE32_SEH36+(uint32_t)((uintptr_t)crt36_init_e-(uintptr_t)seh36_begin);
+ if(registry==2&&(equal8(name,"__CxxFrameHandler")||equal8(name,"__CxxFrameHandler3")))
+  return PE32_SEH36+(uint32_t)((uintptr_t)crt36_cpp-(uintptr_t)seh36_begin);
  if(registry==2&&equal8(name,"_EH_prolog"))
   return PE32_SEH36+(uint32_t)((uintptr_t)crt36_eh_prolog-(uintptr_t)seh36_begin);
  if(registry==2&&equal8(name,"_except_handler3"))
