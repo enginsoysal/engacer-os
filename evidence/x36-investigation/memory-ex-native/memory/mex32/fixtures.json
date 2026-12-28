@@ -1,0 +1,11 @@
+{
+  "mexprobe": {
+    "product": "{4A5D1511-2E8D-4148-9DD8-E5055D2FB56C}",
+    "arch": "Intel;1033",
+    "files": {
+      "mexprobe.exe": "e7d069360405fdb9d2925c6ff40fe4f695b33cf229e058f67b8748a5fb25c4b4"
+    },
+    "sha256": "ee463a2a567fd3c31a2e52991b71a9995d1905ef89d1cd0937e76d90465f4217"
+  },
+  "challenge": "c57ff85db4ca4a911a132ab6f24a95f8c4a0a2d798741246748a51f8f0d348e9"
+}

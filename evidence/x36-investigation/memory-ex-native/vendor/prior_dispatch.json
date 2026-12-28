@@ -1,0 +1,46 @@
+{
+  "firefox": {
+    "full_sha256": "0adeb5867e1ad6e6b9bfe11ab0641784d55531f6232ba6d3a1230340f5cc83dd",
+    "raw_sha256": "49d79de8cd06cee15ee88a42a11007221fdaa5c31fcfc8fa3312d1be44e0763f",
+    "prefix_count": 132072,
+    "prefix_sha256": "112c0deae9942b8051ab20813dc2591259d8c02738215067b2e0a159782058fe",
+    "before": [
+      "SetFilePointer",
+      "malloc",
+      "GetCurrentProcess",
+      "GetProcessAffinityMask",
+      "GetModuleHandleA",
+      "GetProcAddress",
+      "GlobalMemoryStatus",
+      "free",
+      "free",
+      "free"
+    ],
+    "total": 132534,
+    "memcmp": 131663,
+    "read": 41,
+    "proc": 112
+  },
+  "thunderbird": {
+    "full_sha256": "efbf9205cefab7c14a289c3ce99ea9cac140442aaa536ccde2d75669a35e0862",
+    "raw_sha256": "b03ebaa4e88c6858958ba8fe9e8afe06aec25767b7e13f557c517707405a9ece",
+    "prefix_count": 191499,
+    "prefix_sha256": "3f247e076a98ca7e3a08658f08ba673300b7fe91b95fa526b61639d8dd2f1730",
+    "before": [
+      "SetFilePointer",
+      "malloc",
+      "GetCurrentProcess",
+      "GetProcessAffinityMask",
+      "GetModuleHandleA",
+      "GetProcAddress",
+      "GlobalMemoryStatus",
+      "free",
+      "free",
+      "free"
+    ],
+    "total": 191957,
+    "memcmp": 191059,
+    "read": 56,
+    "proc": 112
+  }
+}

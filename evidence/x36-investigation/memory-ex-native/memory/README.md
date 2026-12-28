@@ -1,0 +1,5 @@
+# Reporting available memory
+
+Two independent processes per architecture call GlobalMemoryStatusEx in a 512 MiB QEMU guest before, between and after VirtualAlloc and VirtualFree. The 1 MiB and 8193 byte allocations are both written and read on each page. The trace must show the expected virtual deltas including different rounding of the latter allocation and full recovery on release. The checks cover memory-load consistency and the physical and commit fields under the current no-pagefile model. Other guest activity can also affect physical availability. NULL and sizes 63 and 65 must fail with error 87 and leave guards and output untouched.
+
+Run python -B verify.py for replay against V6 snapshots, CPU entry samples and negative controls. Rebuild with fixtures.py and rebuild.py for mex32 and mex64 using Windows Python 3.12 with msilib and the repository build dependencies. watch.py expects ../memex36build.log, ../dev36, the donor snapshot and repository tools. There is no ISO. The donor disk and full CPU logs are excluded.

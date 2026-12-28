@@ -1,0 +1,11 @@
+{
+  "mexprobe": {
+    "product": "{4BA18F83-19F1-430D-A188-314FB7E5333E}",
+    "arch": "x64;1033",
+    "files": {
+      "mexprobe.exe": "f52da97ddb8f22b35cafa0031021a7a4ba5d0a1d4e8c9a42b0247d6d23570b11"
+    },
+    "sha256": "f04f1d9f270cc331c6228b5fc5b45e423f2fbf5936cf26437c30b9685f8ac3f6"
+  },
+  "challenge": "c57ff85db4ca4a911a132ab6f24a95f8c4a0a2d798741246748a51f8f0d348e9"
+}
