@@ -133,6 +133,10 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(frame->cs!=0x3b||!app_context_current1410(spaces142[active_space142])){
   finish8(0xc0000005u);return 0;
  }
+ if((uint32_t)frame->rax==0x14100100u&&frame->rip==PE32_SEH36+7){
+  spaces142[active_space142]->compat_exception[current142]=0;
+  return 0;
+ }
  if((uint32_t)frame->rax==PE32_EXCEPTION_RESUME1410&&
     frame->rip==PE32_EXCEPTION_RETURN1410+10u){
   uint32_t disposition;

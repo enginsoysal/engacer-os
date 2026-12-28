@@ -11,6 +11,7 @@
 #define X86_RESUME25 UINT32_C(0x141000fe)
 #define PE32_THREAD_RETURN24 UINT32_C(0x40000fc0)
 #define PE32_EXIT_RETURN1410 UINT32_C(0x40000ff0)
+#define PE32_SEH36 UINT32_C(0x40001000)
 #define PE32_GATE_FIRST1410 UINT32_C(0x14100000)
 
 enum {
@@ -115,8 +116,11 @@ static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint
 static unsigned pe32_name_equal1410(const char *a,const char *b){
  return equal_utf8_143(a,length8(a),b,length8(b))==1;
 }
+#include "pe32_seh36.inc"
 static uint32_t pe32_find_api1410(const char *library,const char *name){
  unsigned registry=pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
+ if(registry==2&&equal8(name,"_except_handler3"))
+  return PE32_SEH36+(uint32_t)((uintptr_t)seh36_handler-(uintptr_t)seh36_begin);
  if(!registry&&!pe32_name_equal1410(library,"kernel32.dll")&&
     !pe32_name_equal1410(library,"kernelbase.dll"))return 0;
  for(unsigned i=0;i<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410);++i)
@@ -211,7 +215,7 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
  const uint32_t base=pe32_base36(&image);
  spaces142[active_space142]->compat_image36=base;
  spaces142[active_space142]->compat_size36=image.bytes;
- if(pe32_map1410(source,&image)||pe32_install_thunks1410()||
+ if(pe32_map1410(source,&image)||pe32_install_thunks1410()||install_seh36()||
     pe32_bind_imports1410(&image)||pe32_protect1410(base,&image)||
     map8(PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3)||map8(PE32_TEB1410,4096,3))return 1;
  /* Record data extents from the checked image, never from mutable guest headers. */

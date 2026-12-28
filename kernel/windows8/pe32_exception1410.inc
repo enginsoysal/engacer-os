@@ -34,8 +34,13 @@ static unsigned pe32_dispatch_record36(trap_frame *frame,uint64_t address,
                                         const win_exception_record321410 *record){
  private_space142 *space=spaces142[active_space142];
  unsigned status=record?record->code:pe32_fault_status1410(frame);
- if((!record&&!status)||space->compat_exception[current142]||!space->compat_filter||
-    !pe32_executable1410(space->compat_filter))return 0;
+ if((!record&&!status)||space->compat_exception[current142])return 0;
+ uint32_t head=UINT32_MAX;
+ uint64_t teb=threads142[current142].teb;
+ if(teb&&user8(teb,&head,4,0))return 0;
+ unsigned chain=head!=UINT32_MAX&&head!=0;
+ uint32_t target=chain?PE32_SEH36+16:space->compat_filter;
+ if(!target||!pe32_executable1410(target))return 0;
  pe32_exception1410 packet;
  memset(&packet,0,sizeof(packet));
  uint64_t *mapped=pte8(PE32_EXCEPTION1410,0);
@@ -58,15 +63,15 @@ static unsigned pe32_dispatch_record36(trap_frame *frame,uint64_t address,
  /* The handler receives a stdcall return PC and one pointer. Keep ESP+4
   * 16-byte aligned, independent of the interrupted stack alignment. */
  uint32_t stack=PE32_EXCEPTION1410+8192-20;
- uint32_t arguments[]={PE32_EXCEPTION_RETURN1410,PE32_EXCEPTION1410};
+ uint32_t arguments[]={PE32_EXCEPTION_RETURN1410,PE32_EXCEPTION1410,space->compat_filter};
  if(user8(PE32_EXCEPTION1410,&packet,sizeof(packet),1)||user8(stack,arguments,sizeof(arguments),1))return 0;
  /* Record presence and noncontinuable status outside the user packet.
   * A software exception can legitimately carry code zero. */
  space->compat_exception[current142]=status|((uint64_t)(1u+packet.exception.flags)<<32);
  serial_text("PE32_FILTER pid=");serial_hex(input8.process_id);
  serial_text(" code=");serial_hex(status);serial_text(" eip=");serial_hex(frame->rip);
- serial_text(" handler=");serial_hex(space->compat_filter);serial_text("\n");
- frame->rip=space->compat_filter;frame->rsp=stack;
+ serial_text(" handler=");serial_hex(target);serial_text("\n");
+ frame->rip=target;frame->rsp=stack;
  frame->rflags=(frame->rflags&~UINT64_C(0x500))|UINT64_C(0x202);
  return 1;
 }
