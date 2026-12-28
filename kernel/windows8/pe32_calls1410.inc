@@ -158,7 +158,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
      (args[0]>>30)==3))return pe32_pipe28(frame,api,args);
  if(api==X86_CREATE_PROCESS27)return pe32_spawn27(args);
  if(api>=X86_SCALE36&&api<=X86_SYSWINA36)return pe32_shared36(api,args);
- if((api>=X86_MKDIR36&&api<=X86_MOVEEX36)||api==X86_GETATTR_A36||api==X86_SETATTR_A36)return pe32_path_op36(api,args);
+ if((api>=X86_MKDIR36&&api<=X86_MOVEEX36)||(api>=X86_GETATTR_A36&&api<=X86_MOVEEX_A36))return pe32_path_op36(api,args);
  if(api==X86_MODNAME_W36||api==X86_MODNAME_A36)return pe32_modname36(args,api==X86_MODNAME_W36);
  if(api==X86_LOCAL_ALLOC36)return local_alloc36(args[0],args[1]);
  if(api==X86_LOCAL_FREE36)return local_free36(args[0]);

@@ -97,7 +97,7 @@ static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_re
  return path_text26(text,directory,result,flags);
 }
 #ifdef ENGINE_M14
-static int64_t path_ansi26(uint32_t name,w8_path_result143 *result){
+static int64_t path_ansi_mode36(uint32_t name,w8_path_result143 *result,uint64_t flags){
  char text[1024];
  if(string8(name,text,sizeof(text)))return -998;
  /* The V6 path resolver consumes UTF-8. Validate the entire input
@@ -106,7 +106,10 @@ static int64_t path_ansi26(uint32_t name,w8_path_result143 *result){
  unsigned bytes=0,at=0,scalar;
  while(text[bytes])++bytes;
  while(at<bytes)if(!decode_utf8_143(text,bytes,&at,&scalar))return -1113;
- return path_text26(text,0,result,0);
+ return path_text26(text,0,result,flags);
+}
+static int64_t path_ansi26(uint32_t name,w8_path_result143 *result){
+ return path_ansi_mode36(name,result,0);
 }
 #endif
 static int64_t path_syscall143(uint64_t name,uint64_t directory,uint64_t output,uint64_t flags){

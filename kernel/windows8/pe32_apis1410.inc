@@ -29,6 +29,7 @@ enum {
  X86_CS_INIT36,X86_CS_SPIN36,X86_CS_EX36,X86_CS_ENTER36,X86_CS_TRY36,X86_CS_LEAVE36,X86_CS_DELETE36,
  X86_FILE_ANSI36,X86_SET_ANSI36,X86_SET_OEM36,X86_GET_ACP36,X86_GET_OEM36,
  X86_MODNAME_W36,X86_MODNAME_A36,X86_LOCAL_ALLOC36,X86_LOCAL_FREE36,X86_FORMAT_W36,X86_FORMAT_A36,X86_GETATTR_A36,X86_SETATTR_A36,
+ X86_MKDIR_A36,X86_RMDIR_A36,X86_DELETE_A36,X86_MOVE_A36,X86_MOVEEX_A36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -81,6 +82,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"LocalAlloc",2,0},{"LocalFree",1,0},
  {"FormatMessageW",7,0},{"FormatMessageA",7,0},
  {"GetFileAttributesA",1,0},{"SetFileAttributesA",2,0},
+ {"CreateDirectoryA",2,0},{"RemoveDirectoryA",1,0},{"DeleteFileA",1,0},{"MoveFileA",2,0},{"MoveFileExA",3,0},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

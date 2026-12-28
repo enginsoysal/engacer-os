@@ -1,8 +1,17 @@
 /* Translate only the i386 call frame. Keep the existing file grants,
  * generation checks, sharing rules, metadata and V6 operations. */
 static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
- unsigned narrow=api==X86_GETATTR_A36||api==X86_SETATTR_A36;
- if(narrow)api=api==X86_GETATTR_A36?X86_GETATTR36:X86_SETATTR36;
+ unsigned narrow=1;
+ switch(api){
+ case X86_GETATTR_A36:api=X86_GETATTR36;break;
+ case X86_SETATTR_A36:api=X86_SETATTR36;break;
+ case X86_MKDIR_A36:api=X86_MKDIR36;break;
+ case X86_RMDIR_A36:api=X86_RMDIR36;break;
+ case X86_DELETE_A36:api=X86_DELETE36;break;
+ case X86_MOVE_A36:api=X86_MOVE36;break;
+ case X86_MOVEEX_A36:api=X86_MOVEEX36;break;
+ default:narrow=0;break;
+ }
  uint32_t failure=api==X86_GETATTR36?UINT32_MAX:0;
  if((api==X86_MKDIR36&&args[1])||(api==X86_MOVEEX36&&(args[2]&~1u)))
   return pe32_error1410(50,failure);
@@ -19,7 +28,8 @@ static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
   break;
  case X86_MOVE36:case X86_MOVEEX36:{
   w8_path_result143 destination;
-  status=path_user_resolve1410(args[1],0,&destination,4);
+  if(narrow&&!args[1])return pe32_error1410(87,0);
+  status=narrow?path_ansi_mode36(args[1],&destination,4):path_user_resolve1410(args[1],0,&destination,4);
   if(status)return pe32_error1410((unsigned)-status,0);
   error=file_move143(path,destination.native,api==X86_MOVE36?0:args[2]);
   break;
