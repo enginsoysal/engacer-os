@@ -562,7 +562,15 @@ static unsigned mdl_view_range1413(uint64_t address,uint64_t bytes){
         bytes>MDL_VIEW_BASE1413-(address<MDL_VIEW_BASE1413?address:MDL_VIEW_BASE1413);
 }
 #endif
+#define PE32_ARENA22 UINT32_C(0x48000000)
+#define PE32_BLOCKS22 2048u
+#define PE32_END36 (PE32_ARENA22+UINT64_C(65536)*PE32_BLOCKS22)
+_Static_assert(PE32_BLOCKS22*16u<=65535u,"PE32 allocation lengths fit page counts");
 static uint64_t mapping_limit141(uint64_t start,uint64_t bytes){
+ /* A private i386 allocation is bounded by the actual arena, page budget
+  * and free contiguous blocks. Keep all other mappings on their own policy. */
+ if(start>=PE32_ARENA22&&start<PE32_END36&&spaces142[active_space142]&&
+    spaces142[active_space142]->compat_x86)return PE32_END36-start;
  if(start>=W8_PE_ARENA_BASE&&start<W8_HEAP&&bytes<=W8_HEAP-start)
   return W8_PE_ARENA_BYTES;
  return 32u*1024u*1024u;

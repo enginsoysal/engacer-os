@@ -1,8 +1,6 @@
 /* Per-process 64 KiB allocation granularity. One kernel-owned page records
  * lengths in pages at allocation bases. Only complete owned regions can
  * be released, never a stack, image or caller-supplied interior address. */
-#define PE32_ARENA22 UINT32_C(0x48000000)
-#define PE32_BLOCKS22 2048u
 static uint32_t pe32_alloc22(const uint32_t *args){
  uint64_t size=((uint64_t)args[1]+4095)&~UINT64_C(4095);
  if(!size||args[0]||(args[2]!=0x3000&&args[2]!=0x1000)||

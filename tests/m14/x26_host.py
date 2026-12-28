@@ -171,7 +171,7 @@ source+='unsigned clock7_read(clock7_time *out){return clock_failed||clock7_cale
 source+=read("include/engine/winfilecp36.h")
 source+=portion(read("kernel/windows8/path143.inc"),"static int64_t path_ansi_mode36(","#endif")
 source+=portion(calls,"static uint32_t pe32_create_file1410(","static uint32_t pe32_read1410(")
-source+=portion(read("kernel/windows8/pe32_memory22.inc"),"#define PE32_BLOCKS22","static uint32_t pe32_alloc22(")
+source+=portion(proc,"#define PE32_BLOCKS22","#define PE32_END36")
 # GetTempPathW has its own X32 path-policy tests. This harness only
 # supplies the path model used by the X26 console calls.
 console=read("kernel/windows8/pe32_console26.inc")

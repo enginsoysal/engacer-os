@@ -95,6 +95,11 @@ int main(void){
  CHECK(!alloc(1,64)&&space.compat_error[0]==87,"protection");
  CHECK(!alloc(UINT32_MAX,4)&&space.compat_error[0]==8,"overflow");
  CHECK(!release(PE32_STACK1410)&&space.compat_error[0]==487,"foreign");
+ CHECK(mapping_limit141(PE32_ARENA22,1)==134217728&&
+       mapping_limit141(PE32_END36-65536,1)==65536,"arena bounds");
+ space.compat_x86=0;
+ CHECK(mapping_limit141(PE32_ARENA22,1)==33554432,"ABI scope");
+ space.compat_x86=1;
  CHECK(!map8(PE32_TEB1410,4096,3),"fixture");
  uint32_t output=PE32_TEB1410;
  uint32_t a=alloc(65537,4),b=alloc(4097,2);
