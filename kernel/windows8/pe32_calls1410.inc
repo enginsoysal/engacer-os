@@ -117,6 +117,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_process27.inc"
 #include "pe32_cwd36.inc"
 #include "pe32_find36.inc"
+#include <engine/winsignal36.h>
 #include <engine/winatomic36.h>
 #include "pe32_bytes36.inc"
 #include "pe32_strings36.inc"
@@ -262,6 +263,25 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   if(!cached)return 0;
   if(user8(slot,&empty,4,1)){finish8(0xc0000005u);return 0;}
   return crt_free36(cached);
+ }
+ if(api==X86_SIGNAL36||api==X86_XCPT36){
+  uint32_t *actions=spaces142[active_space142]->compat_signals36[current142];
+  unsigned subtype=0,sig=api==X86_SIGNAL36?args[0]:signal_class36(args[0],&subtype);
+  unsigned slot=signal_slot36(sig);
+  if(api==X86_SIGNAL36){
+   if(slot>=3||(args[1]>1&&!pe32_executable1410(args[1])))return pe32_error1410(87,UINT32_MAX);
+   uint32_t old=actions[slot];actions[slot]=args[1];return old;
+  }
+  if(slot>=3||!actions[slot])return 0;
+  if(actions[slot]==1)return UINT32_MAX;
+  uint32_t handler=actions[slot];
+  actions[slot]=0;
+  uint32_t back=PE32_SEH36+(uint32_t)((uintptr_t)seh36_signal_return-(uintptr_t)seh36_begin);
+  uint32_t call[4]={back,sig,subtype,0};
+  if(frame->rsp<16||!pe32_executable1410(handler)||user8(frame->rsp-16,call,sizeof(call),1)){
+   finish8(0xc0000005u);return 0;
+  }
+  frame->rsp-=16;frame->rip=handler;return 0;
  }
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);

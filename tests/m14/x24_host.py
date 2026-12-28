@@ -41,7 +41,7 @@ source+=portion(proc,'#define THREADS142 ','#ifdef ENGINE_M14')
 source+=portion(proc,'#define THREAD_STACK142','} thread142;')+'} thread142;\n'
 source+=r"""
 typedef struct {
- unsigned object,compat_exception[THREADS142];unsigned compat_error[THREADS142];uint64_t tls24;
+ unsigned object,compat_exception[THREADS142],compat_signals36[THREADS142][3];unsigned compat_error[THREADS142];uint64_t tls24;
  unsigned event_generation24,events24[32];
  uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];
  thread142 threads[THREADS142];
