@@ -6,7 +6,7 @@
  * is opened for these bare module names. Qualified paths retain the
  * normal private DLL lookup. Only actual registered exports resolve. */
 static const char *const builtin_names36[]={
- "kernel32.dll","kernelbase.dll","advapi32.dll","msvcrt.dll"
+ "kernel32.dll","kernelbase.dll","advapi32.dll","msvcrt.dll","oleaut32.dll"
 };
 #define BUILTIN_COUNT36 (sizeof(builtin_names36)/sizeof(builtin_names36[0]))
 static uint32_t builtin_handle36(unsigned i){
@@ -264,9 +264,11 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
    if(api==X86_FREE25){--l->builtin_refs36[k];return 1;}
    if(api!=X86_PROC25)return pe32_error1410(6,0);
    if(a[1]<=65535){
+    const char *symbol=pe32_ordinal36(builtin_names36[k],a[1]);
+    if(symbol)return pe32_find_api1410(builtin_names36[k],symbol);
     serial_text("PE32_EXPORT_ORDINAL library=");serial_text(builtin_names36[k]);
     serial_text(" ordinal=");serial_hex(a[1]);serial_text("\n");
-    return pe32_error1410(50,0);
+    return pe32_error1410(k==4?127:50,0);
    }
    char symbol[160];
    if(string8(a[1],symbol,sizeof(symbol))){

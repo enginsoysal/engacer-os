@@ -7,6 +7,7 @@ static unsigned pe32_error1410(unsigned error,uint32_t result){
 #include "pe32_memory22.inc"
 #include "pe32_protect36.inc"
 #include "pe32_heap36.inc"
+#include "pe32_bstr36.inc"
 static uint32_t pe32_write1410(const uint32_t *args){
  uint32_t output=args[3],done=0;
  if(!output||args[4])return pe32_error1410(87,0);
@@ -193,6 +194,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_LOCAL_FREE36)return local_free36(args[0]);
  if(api==X86_FORMAT_W36||api==X86_FORMAT_A36)return pe32_message36(args,api==X86_FORMAT_W36);
  if(api==X86_MODULE_W36||api==X86_MODULE_A36)return pe32_module_handle36(args[0],api==X86_MODULE_W36);
+ if(api>=X86_BSTR36&&api<=X86_BSTR_BSIZE36)return pe32_bstr36(api,args);
  if(api==X86_DEFAULT_DIRS36){
   uint32_t flags=args[0];
   if(!flags||(flags&~0x1e00u))return pe32_error1410(87,0);
