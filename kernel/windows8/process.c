@@ -102,6 +102,8 @@ typedef struct {
  unsigned compat_x86,compat_error[THREADS142],compat_filter,compat_exception[THREADS142];
  void *dll25;
  char *cwd36;
+ struct search36 *searches36;
+ unsigned search_generation36;
  uint64_t tls24;
  unsigned event_generation24,events24[32];
  uint16_t *compat_regions22;
@@ -2270,6 +2272,30 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
 #endif
 /* Both ABIs reach this operation only after path resolution. Recheck
  * the write grant and the directory contents at mutation time. */
+/* Shared V6 cursor for Win64 and i386. The cursor is the next volume
+ * index, zero denotes exhaustion and negative values carry OS errors. */
+static int64_t directory_next36(const char *path,uint64_t cursor,w8_file_info *info){
+ if(!path8(path,0))return -5;
+ const v6_entry *directory=find8(path);
+ if(!directory)return -3;
+ if(directory->kind!=2)return -267;
+ if(cursor>=V6_ENTRIES)return 0;
+ unsigned prefix=length8(path);
+ for(unsigned i=(unsigned)cursor;i<V6_ENTRIES;++i){
+  const v6_entry *entry=m6_volume()->entries+i;
+  if(!entry->kind||memcmp(entry->path,path,prefix)||entry->path[prefix]!='/')continue;
+  const char *name=entry->path+prefix+1;
+  unsigned nested=0;
+  while(*name)if(*name++=='/')nested=1;
+  if(nested)continue;
+#ifdef ENGINE_M14
+  if(bundle_control_path1410(entry->path)&&!app_work_grant1411(entry->path))continue;
+#endif
+  unsigned error=information8(entry,info);
+  return error?-(int64_t)error:(int64_t)i+1;
+ }
+ return 0;
+}
 static int64_t directory_change36(const char *path,unsigned b){
  if(b!=16&&b!=17)return -87;
  if(!path8(path,1))return -5;const v6_entry*entry=find8(path);if(b==17){if(!entry)return -3;if(entry->kind!=2)return -267;for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*child=m6_volume()->entries+i;if(child->kind&&!equal8(child->path,path)&&prefix8(child->path,path)){
@@ -2515,11 +2541,12 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_FILE_OPEN143:{w8_file_request143 request;if(b||c||d||e||user8(a,&request,sizeof(request),0)||!terminated142(request.path,256))return -87;int64_t slot=file_open143(request.path,request.access,request.share,request.creation,request.flags,0);return slot<0?slot:(int64_t)file_token143((unsigned)slot);}
  case W8_SYS_FILE_OP143:{if(!a&&b>=10&&b<=18&&b!=12&&b!=13){char target[256];if(string8(c,path,256))return -998;
-  if(b==18){if(!path8(path,0))return -5;const v6_entry*directory=find8(path);if(!directory)return -3;if(directory->kind!=2)return -267;if(e>=V6_ENTRIES)return 0;unsigned prefix=length8(path);for(unsigned i=(unsigned)e;i<V6_ENTRIES;++i){const v6_entry*entry=m6_volume()->entries+i;if(!entry->kind||memcmp(entry->path,path,prefix)||entry->path[prefix]!='/')continue;const char*name=entry->path+prefix+1;unsigned nested=0;while(*name)if(*name++=='/')nested=1;if(nested)continue;
-#ifdef ENGINE_M14
-   if(bundle_control_path1410(entry->path)&&!app_work_grant1411(entry->path))continue;
-#endif
-   w8_file_info information;unsigned error=information8(entry,&information);if(error)return -(int64_t)error;if(user8(d,&information,sizeof(information),1))return -998;return i+1;}return 0;}
+  if(b==18){
+   w8_file_info information;
+   int64_t next=directory_next36(path,e,&information);
+   if(next>0&&user8(d,&information,sizeof(information),1))return -998;
+   return next;
+  }
   if(b==10)return -(int64_t)file_delete143(path);if(b==14)return -(int64_t)file_attributes143(path,(unsigned)d);
   if(b==15){
 #ifdef ENGINE_M14
