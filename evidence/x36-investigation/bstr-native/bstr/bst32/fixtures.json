@@ -1,0 +1,11 @@
+{
+  "bstprobe": {
+    "product": "{F90CD96E-31E0-4ACB-8CE8-CAB36366EF48}",
+    "arch": "Intel;1033",
+    "files": {
+      "bstprobe.exe": "fa1d176c1d7ffd45059dd1495ff720d2610fdf3dfdc9956d864ec4c18f25e106"
+    },
+    "sha256": "61baa351ab2a0bd4c5a67a0c7920f16049156cc638ba62b530938784b0e10ad3"
+  },
+  "challenge": "4e29a20e91aa38b123be3091837e485c1aacabee35b02bcf366b78a1a1de4e33"
+}

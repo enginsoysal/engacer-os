@@ -1,0 +1,11 @@
+{
+  "bstprobe": {
+    "product": "{55FE11A7-7915-40AE-8ADF-EAA4E0B694DF}",
+    "arch": "x64;1033",
+    "files": {
+      "bstprobe.exe": "4df347bf4b9df4837a14019b8afc3af3ab1fa01e88022bac9bd6d54acce09cec"
+    },
+    "sha256": "84eb78e96063a9fd085eb2dde03c662ede87a7047cc65ba1a703f86454484414"
+  },
+  "challenge": "4e29a20e91aa38b123be3091837e485c1aacabee35b02bcf366b78a1a1de4e33"
+}
