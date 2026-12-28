@@ -211,6 +211,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  }
  if((api>=X86_SECTION_A36&&api<=X86_UNVIEW36)||
     (api==X86_CLOSE_HANDLE1410&&(args[0]>>28)==9))return section36(api,args);
+ if(api==X86_RAISE36)return pe32_raise36(frame,args);
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);

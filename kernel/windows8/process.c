@@ -102,7 +102,8 @@ typedef struct {
  unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412;
  char setup_id1412[33];
  unsigned setup_published1412;
- unsigned compat_x86,compat_error[THREADS142],compat_filter,compat_exception[THREADS142];
+ unsigned compat_x86,compat_error[THREADS142],compat_filter;
+ uint64_t compat_exception[THREADS142];
  void *dll25;
  char *cwd36;
  struct search36 *searches36;
