@@ -1,0 +1,11 @@
+{
+  "sehprobe": {
+    "product": "{1783A9D3-F7E0-4D1C-B4E0-D0F09D62681D}",
+    "arch": "x64;1033",
+    "files": {
+      "sehprobe.exe": "531b6f2ddc4514014d7f45ce8c23e72e4abb83dbbf0d81646a1710730ea275b2"
+    },
+    "sha256": "359602934c0bfd91904ed24fa24979ccc78e96892d833830e44961429a84ce82"
+  },
+  "challenge": "74a36eb1fbb00c88e4e7e8174c81f6c16bf772fda13aacb638e480e3d837b9be"
+}

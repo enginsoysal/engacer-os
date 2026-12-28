@@ -1,0 +1,34 @@
+kernel/windows8/pe32_exception1410.inc fb373b68d59bd589414516b6c165bdf6207a866458aff3a4d5e80bedb2ab81dd
+kernel/windows8/pe32_apis1410.inc 5b5c4bb65065112c4c4a2e8ac9ca10c79e6ef111e9924b4ac1543f26bacd1af7
+kernel/windows8/pe32_calls1410.inc f03fa1291b67d0f2816906aa346c03a253f8eb9ba9e62469dfbd7b7791349980
+kernel/windows8/exception142.inc 0f51892f3dc99d50ff246beed2eadca2bdd6390557c89eb7073e53d47204aee7
+include/engine/process.h e77a0cd59a9804e0b283f71a5289dba447aec4a2f5f34d1769643dbcf2f991f3
+include/engine/winexception32_1410.h 12faa410f114bf49b8b8b95090d3b6e42b2da293d4fc56db40850f8ea4ca1069
+production 0 matched None
+detected 1 registered 'chain?PE32_SEH36+16'
+detected 2 empty chain 'head!=UINT32_MAX&&head!=0'
+detected 3 throw '0x19930520u,args[0],args[1]'
+detected 4 throw 'frame->rsp+=12'
+detected 5 missing metadata '!user_access142(args[1],16,1)'
+detected 6 no catch 'if(!args[0]&&!args[1])'
+detected 7 caller 'frame->rsp+=20'
+detected 8 software record 'record.count*4'
+detected 9 software disposition '(pending>>32)>1||'
+detected 10 unhandled 'frame->vector==0?0xc0000094u'
+detected 11 delivery 'case 0:return 0xc0000094u'
+detected 12 segments '.fs=0x43'
+detected 13 callback '8192-20'
+detected 14 capture '.edi=(uint32_t)frame->rdi'
+detected 15 nested '||space->compat_exception[current142]'
+detected 16 resume 'frame->rip=saved.eip'
+detected 17 registers 'return saved.eax;'
+detected 18 flags 'saved.eflags&0x8d5u'
+detected 19 refusal 'saved.fs!=0x43||'
+detected 20 refusal 'saved.esp<thread->committed_stack_low'
+detected 21 refusal 'saved.esp>=thread->top'
+detected 22 refusal '!user_access142(saved.esp,1,2)'
+detected 23 refusal 'disposition!=UINT32_MAX'
+detected 24 refusal '!pe32_executable1410(saved.eip)||'
+detected 25 resume 'const thread142 *thread=threads142+current142;\n win_context'
+Checked no filter, divide status, callback stack and record, nested refusal, modified resume, 18 refusals and missing frame.
+Traps, process state, callback, mappings, exit and log sink simulated. No guest executed.

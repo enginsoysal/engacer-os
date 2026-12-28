@@ -1,0 +1,11 @@
+{
+  "sehprobe": {
+    "product": "{AC7B6D12-73BF-452E-8041-55DA577B276F}",
+    "arch": "Intel;1033",
+    "files": {
+      "sehprobe.exe": "eaa48a2dd9ceb01555639900a0cd3ba9646b58aaaba8b07ba694dacf3693c7ed"
+    },
+    "sha256": "1f3e6859d6dc15ee222437bd38e30be4bc673e241beebf536e8d3b7dd2a0895b"
+  },
+  "challenge": "74a36eb1fbb00c88e4e7e8174c81f6c16bf772fda13aacb638e480e3d837b9be"
+}

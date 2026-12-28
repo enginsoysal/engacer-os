@@ -35,7 +35,7 @@ source+=portion(trap,'typedef struct {','_Static_assert')
 source+=portion(api,'#define PE32_THUNKS1410','enum {')
 source+=r"""
 typedef struct { unsigned compat_error[2],compat_filter;uint64_t compat_exception[2]; } private_space142;
-typedef struct {uint64_t low,top,committed_stack_low,stack_guarantee;} thread142;
+typedef struct {uint64_t low,top,committed_stack_low,stack_guarantee,teb;} thread142;
 static thread142 threads142[2];
 static unsigned current142=1,active_space142=1;
 static private_space142 space,other,*spaces142[]={&other,&space};
@@ -51,6 +51,7 @@ static uint8_t memory[8192];
 static uint64_t executable=5,noncode=7|NX;
 static uint64_t *pte8(uint64_t a,unsigned create){
  (void)create;
+ if(a==0x40001010)return &executable;
  if(a>=0x41000000&&a<0x41001000)return &executable;
  if(a>=0x5fd02000&&a<0x5fd04000&&mapped)return &noncode;
  return NULL;
@@ -169,12 +170,20 @@ int main(void){
  terminated=0;exit_code=0;f=initial;
  pe32_throw36(&f,(uint32_t[]){0,0});
  CHECK(terminated&&exit_code==0xc0000026,"no catch");
+ threads142[1].teb=0x5fd02400;
+ put(1024,0x5000ff80);
+ f=initial;
+ CHECK(pe32_deliver_exception1410(&f,0)&&f.rip==0x40001010&&get(8180)==0x41000020,"registered");
+ space.compat_exception[1]=0;f=initial;put(1024,UINT32_MAX);
+ CHECK(pe32_deliver_exception1410(&f,0)&&f.rip==0x41000020,"empty chain");
  CHECK(pe32_set_filter1410(0)==0x41000020&&!space.compat_filter&&!other.compat_filter,"remove");
  puts("matched");return 0;
 }
 """
 
 mutants=[
+ ("registered","chain?PE32_SEH36+16","chain?PE32_SEH36+8"),
+ ("empty chain","head!=UINT32_MAX&&head!=0","teb&&head!=0"),
  ("throw","0x19930520u,args[0],args[1]","0x19930520u,args[1],args[0]"),
  ("throw","frame->rsp+=12","frame->rsp+=8"),
  ("missing metadata","!user_access142(args[1],16,1)","0"),
@@ -185,9 +194,9 @@ mutants=[
  ("unhandled","frame->vector==0?0xc0000094u","frame->vector==0?0xc0000001u"),
  ("delivery","case 0:return 0xc0000094u","case 0:return 0xc0000001u"),
  ("segments",".fs=0x43",".fs=0"),
- ("callback","8192-20","8192-8"),
+ ("callback","8192-20","8192-16"),
  ("capture",".edi=(uint32_t)frame->rdi",".edi=(uint32_t)frame->rsi"),
- ("nested","||space->compat_exception[current142]||","||"),
+ ("nested","||space->compat_exception[current142]",""),
  ("resume","frame->rip=saved.eip","frame->rip=saved.eip+1"),
  ("registers","return saved.eax;","return saved.ebx;"),
  ("flags","saved.eflags&0x8d5u","saved.eflags"),

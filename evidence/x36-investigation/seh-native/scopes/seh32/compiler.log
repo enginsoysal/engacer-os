@@ -1,0 +1,631 @@
+
+seh.obj:	file format coff-i386
+
+Disassembly of section .text:
+
+00000000 <_trigger>:
+       0: 55                           	pushl	%ebp
+       1: 89 e5                        	movl	%esp, %ebp
+       3: 53                           	pushl	%ebx
+       4: 57                           	pushl	%edi
+       5: 56                           	pushl	%esi
+       6: 83 ec 20                     	subl	$0x20, %esp
+       9: 8b 45 08                     	movl	0x8(%ebp), %eax
+       c: 89 65 dc                     	movl	%esp, -0x24(%ebp)
+       f: c7 45 f0 ff ff ff ff         	movl	$0xffffffff, -0x10(%ebp) # imm = 0xFFFFFFFF
+      16: c7 45 ec 00 00 00 00         	movl	$0x0, -0x14(%ebp)
+			00000019:  IMAGE_REL_I386_DIR32	.xdata
+      1d: 8d 4d e4                     	leal	-0x1c(%ebp), %ecx
+      20: c7 45 e8 00 00 00 00         	movl	$0x0, -0x18(%ebp)
+			00000023:  IMAGE_REL_I386_DIR32	__except_handler3
+      27: 64 8b 15 00 00 00 00         	movl	%fs:0x0, %edx
+      2e: 89 55 e4                     	movl	%edx, -0x1c(%ebp)
+      31: 64 89 0d 00 00 00 00         	movl	%ecx, %fs:0x0
+      38: 89 45 d8                     	movl	%eax, -0x28(%ebp)
+      3b: c7 45 f0 01 00 00 00         	movl	$0x1, -0x10(%ebp)
+      42: 50                           	pushl	%eax
+      43: e8 00 00 00 00               	calll	0x48 <_trigger+0x48>
+			00000044:  IMAGE_REL_I386_REL32	_fail
+      48: 83 c4 04                     	addl	$0x4, %esp
+      4b: 6a 01                        	pushl	$0x1
+      4d: e8 00 00 00 00               	calll	0x52 <_trigger+0x52>
+			0000004e:  IMAGE_REL_I386_REL32	_marker
+      52: 83 c4 04                     	addl	$0x4, %esp
+      55: c7 45 f0 00 00 00 00         	movl	$0x0, -0x10(%ebp)
+      5c: e8 00 00 00 00               	calll	0x61 <_trigger+0x61>
+			0000005d:  IMAGE_REL_I386_REL32	?fin$0@0@trigger@@
+      61: 8b 45 e4                     	movl	-0x1c(%ebp), %eax
+      64: 64 a3 00 00 00 00            	movl	%eax, %fs:0x0
+      6a: 83 c4 20                     	addl	$0x20, %esp
+      6d: 5e                           	popl	%esi
+      6e: 5f                           	popl	%edi
+      6f: 5b                           	popl	%ebx
+      70: 5d                           	popl	%ebp
+      71: c3                           	retl
+
+00000072 <$ehgcr_0_5>:
+      72: 8b 65 e8                     	movl	-0x18(%ebp), %esp
+      75: 83 c5 0c                     	addl	$0xc, %ebp
+      78: c7 45 f0 ff ff ff ff         	movl	$0xffffffff, -0x10(%ebp) # imm = 0xFFFFFFFF
+      7f: 6a 03                        	pushl	$0x3
+      81: e8 00 00 00 00               	calll	0x86 <$ehgcr_0_5+0x14>
+			00000082:  IMAGE_REL_I386_REL32	_marker
+      86: 83 c4 04                     	addl	$0x4, %esp
+      89: eb d6                        	jmp	0x61 <_trigger+0x61>
+      8b: 0f 1f 44 00 00               	nopl	(%eax,%eax)
+
+00000090 <?dtor$3@?0?trigger@4HA>:
+      90: 55                           	pushl	%ebp
+      91: 50                           	pushl	%eax
+      92: 83 c5 0c                     	addl	$0xc, %ebp
+      95: e8 00 00 00 00               	calll	0x9a <?dtor$3@?0?trigger@4HA+0xa>
+			00000096:  IMAGE_REL_I386_REL32	?fin$0@0@trigger@@
+      9a: 83 c4 04                     	addl	$0x4, %esp
+      9d: 5d                           	popl	%ebp
+      9e: c3                           	retl
+      9f: 90                           	nop
+
+000000a0 <?filt$0@0@trigger@@>:
+      a0: 55                           	pushl	%ebp
+      a1: 89 e5                        	movl	%esp, %ebp
+      a3: 56                           	pushl	%esi
+      a4: 8b 45 00                     	movl	(%ebp), %eax
+      a7: 8b 48 ec                     	movl	-0x14(%eax), %ecx
+      aa: 8b 11                        	movl	(%ecx), %edx
+      ac: 8b 12                        	movl	(%edx), %edx
+      ae: be dc ff ff ff               	movl	$0xffffffdc, %esi       # imm = 0xFFFFFFDC
+      b3: 29 f0                        	subl	%esi, %eax
+      b5: be e8 ff ff ff               	movl	$0xffffffe8, %esi       # imm = 0xFFFFFFE8
+      ba: 89 54 06 d4                  	movl	%edx, -0x2c(%esi,%eax)
+      be: 51                           	pushl	%ecx
+      bf: ff 74 06 d8                  	pushl	-0x28(%esi,%eax)
+      c3: e8 00 00 00 00               	calll	0xc8 <?filt$0@0@trigger@@+0x28>
+			000000c4:  IMAGE_REL_I386_REL32	_accept
+      c8: 83 c4 08                     	addl	$0x8, %esp
+      cb: 5e                           	popl	%esi
+      cc: 5d                           	popl	%ebp
+      cd: c3                           	retl
+      ce: 66 90                        	nop
+
+000000d0 <?fin$0@0@trigger@@>:
+      d0: 6a 02                        	pushl	$0x2
+      d2: e8 00 00 00 00               	calll	0xd7 <?fin$0@0@trigger@@+0x7>
+			000000d3:  IMAGE_REL_I386_REL32	_marker
+      d7: 83 c4 04                     	addl	$0x4, %esp
+      da: c3                           	retl
+
+peer.obj:	file format coff-i386
+
+Disassembly of section .text:
+
+00000000 <_marker>:
+       0: a1 00 00 00 00               	movl	0x0, %eax
+			00000001:  IMAGE_REL_I386_DIR32	_test
+       5: c1 e0 07                     	shll	$0x7, %eax
+       8: 8b 88 00 01 00 00            	movl	0x100(%eax), %ecx
+			0000000a:  IMAGE_REL_I386_DIR32	_out
+       e: 8d 0c 89                     	leal	(%ecx,%ecx,4), %ecx
+      11: 01 c9                        	addl	%ecx, %ecx
+      13: 03 4c 24 04                  	addl	0x4(%esp), %ecx
+      17: 89 88 00 01 00 00            	movl	%ecx, 0x100(%eax)
+			00000019:  IMAGE_REL_I386_DIR32	_out
+      1d: c3                           	retl
+      1e: 66 90                        	nop
+
+00000020 <__except_handler3>:
+      20: ff 25 00 00 00 00            	jmpl	*0x0
+			00000022:  IMAGE_REL_I386_DIR32	_handler
+      26: 66 2e 0f 1f 84 00 00 00 00 00	nopw	%cs:(%eax,%eax)
+
+00000030 <_fail>:
+      30: 53                           	pushl	%ebx
+      31: 56                           	pushl	%esi
+      32: 8b 44 24 0c                  	movl	0xc(%esp), %eax
+      36: 64 8b 15 00 00 00 00         	movl	%fs:0x0, %edx
+      3d: 8b 0d 00 00 00 00            	movl	0x0, %ecx
+			0000003f:  IMAGE_REL_I386_DIR32	_test
+      43: 31 db                        	xorl	%ebx, %ebx
+      45: 85 d2                        	testl	%edx, %edx
+      47: 74 0a                        	je	0x53 <_fail+0x23>
+      49: 81 7a 04 00 00 00 00         	cmpl	$0x0, 0x4(%edx)
+			0000004c:  IMAGE_REL_I386_DIR32	__except_handler3
+      50: 0f 94 c3                     	sete	%bl
+      53: c1 e1 07                     	shll	$0x7, %ecx
+      56: 89 99 04 01 00 00            	movl	%ebx, 0x104(%ecx)
+			00000058:  IMAGE_REL_I386_DIR32	_out
+      5c: 8b 72 0c                     	movl	0xc(%edx), %esi
+      5f: 89 b1 08 01 00 00            	movl	%esi, 0x108(%ecx)
+			00000061:  IMAGE_REL_I386_DIR32	_out
+      65: 31 db                        	xorl	%ebx, %ebx
+      67: 83 7a 08 00                  	cmpl	$0x0, 0x8(%edx)
+      6b: 0f 95 c3                     	setne	%bl
+      6e: 89 99 0c 01 00 00            	movl	%ebx, 0x10c(%ecx)
+			00000070:  IMAGE_REL_I386_DIR32	_out
+      74: 68 00 00 00 00               	pushl	$0x0
+			00000075:  IMAGE_REL_I386_DIR32	_args
+      79: 6a 02                        	pushl	$0x2
+      7b: 6a 00                        	pushl	$0x0
+      7d: 50                           	pushl	%eax
+      7e: ff 15 00 00 00 00            	calll	*0x0
+			00000080:  IMAGE_REL_I386_DIR32	_raise
+      84: 5e                           	popl	%esi
+      85: 5b                           	popl	%ebx
+      86: c3                           	retl
+      87: 66 0f 1f 84 00 00 00 00 00   	nopw	(%eax,%eax)
+
+00000090 <_accept>:
+      90: 53                           	pushl	%ebx
+      91: 57                           	pushl	%edi
+      92: 56                           	pushl	%esi
+      93: 8b 5c 24 14                  	movl	0x14(%esp), %ebx
+      97: 8b 44 24 10                  	movl	0x10(%esp), %eax
+      9b: 8b 0d 00 00 00 00            	movl	0x0, %ecx
+			0000009d:  IMAGE_REL_I386_DIR32	_test
+      a1: 89 ce                        	movl	%ecx, %esi
+      a3: c1 e6 07                     	shll	$0x7, %esi
+      a6: 8b 96 00 01 00 00            	movl	0x100(%esi), %edx
+			000000a8:  IMAGE_REL_I386_DIR32	_out
+      ac: 8d 14 92                     	leal	(%edx,%edx,4), %edx
+      af: 8d 14 55 04 00 00 00         	leal	0x4(,%edx,2), %edx
+      b6: 89 96 00 01 00 00            	movl	%edx, 0x100(%esi)
+			000000b8:  IMAGE_REL_I386_DIR32	_out
+      bc: 89 86 10 01 00 00            	movl	%eax, 0x110(%esi)
+			000000be:  IMAGE_REL_I386_DIR32	_out
+      c2: 85 db                        	testl	%ebx, %ebx
+      c4: 74 0c                        	je	0xd2 <_accept+0x42>
+      c6: 8b 3b                        	movl	(%ebx), %edi
+      c8: 85 ff                        	testl	%edi, %edi
+      ca: 74 06                        	je	0xd2 <_accept+0x42>
+      cc: 83 7b 04 00                  	cmpl	$0x0, 0x4(%ebx)
+      d0: 75 10                        	jne	0xe2 <_accept+0x52>
+      d2: 6a 22                        	pushl	$0x22
+      d4: ff 15 00 00 00 00            	calll	*0x0
+			000000d6:  IMAGE_REL_I386_DIR32	__imp__ExitProcess@4
+      da: 8b 3b                        	movl	(%ebx), %edi
+      dc: 8b 0d 00 00 00 00            	movl	0x0, %ecx
+			000000de:  IMAGE_REL_I386_DIR32	_test
+      e2: 8b 07                        	movl	(%edi), %eax
+      e4: 89 86 20 01 00 00            	movl	%eax, 0x120(%esi)
+			000000e6:  IMAGE_REL_I386_DIR32	_out
+      ea: 8b 47 04                     	movl	0x4(%edi), %eax
+      ed: 89 86 24 01 00 00            	movl	%eax, 0x124(%esi)
+			000000ef:  IMAGE_REL_I386_DIR32	_out
+      f3: 31 c0                        	xorl	%eax, %eax
+      f5: 83 7f 08 00                  	cmpl	$0x0, 0x8(%edi)
+      f9: 0f 95 c0                     	setne	%al
+      fc: 89 86 28 01 00 00            	movl	%eax, 0x128(%esi)
+			000000fe:  IMAGE_REL_I386_DIR32	_out
+     102: 31 c0                        	xorl	%eax, %eax
+     104: 83 7f 0c 00                  	cmpl	$0x0, 0xc(%edi)
+     108: 0f 95 c0                     	setne	%al
+     10b: 89 86 2c 01 00 00            	movl	%eax, 0x12c(%esi)
+			0000010d:  IMAGE_REL_I386_DIR32	_out
+     111: 8b 47 10                     	movl	0x10(%edi), %eax
+     114: 89 86 30 01 00 00            	movl	%eax, 0x130(%esi)
+			00000116:  IMAGE_REL_I386_DIR32	_out
+     11a: 8b 47 14                     	movl	0x14(%edi), %eax
+     11d: 89 86 34 01 00 00            	movl	%eax, 0x134(%esi)
+			0000011f:  IMAGE_REL_I386_DIR32	_out
+     123: ba ab aa aa aa               	movl	$0xaaaaaaab, %edx       # imm = 0xAAAAAAAB
+     128: 89 c8                        	movl	%ecx, %eax
+     12a: f7 e2                        	mull	%edx
+     12c: 8b 47 18                     	movl	0x18(%edi), %eax
+     12f: 89 86 38 01 00 00            	movl	%eax, 0x138(%esi)
+			00000131:  IMAGE_REL_I386_DIR32	_out
+     135: d1 ea                        	shrl	%edx
+     137: 8d 04 52                     	leal	(%edx,%edx,2), %eax
+     13a: f7 d0                        	notl	%eax
+     13c: 01 c8                        	addl	%ecx, %eax
+     13e: 5e                           	popl	%esi
+     13f: 5f                           	popl	%edi
+     140: 5b                           	popl	%ebx
+     141: c3                           	retl
+     142: 66 66 66 66 66 2e 0f 1f 84 00 00 00 00 00    	nopw	%cs:(%eax,%eax)
+
+00000150 <_entry>:
+     150: 55                           	pushl	%ebp
+     151: 53                           	pushl	%ebx
+     152: 57                           	pushl	%edi
+     153: 56                           	pushl	%esi
+     154: 83 ec 14                     	subl	$0x14, %esp
+     157: a1 00 00 00 00               	movl	0x0, %eax
+			00000158:  IMAGE_REL_I386_DIR32	_anchor
+     15c: c7 00 20 00 00 00            	movl	$0x20, (%eax)
+     162: ff 15 00 00 00 00            	calll	*0x0
+			00000164:  IMAGE_REL_I386_DIR32	__imp__GetCurrentProcessId@0
+     168: a3 04 00 00 00               	movl	%eax, 0x4
+			00000169:  IMAGE_REL_I386_DIR32	_out
+     16d: 83 ec 1c                     	subl	$0x1c, %esp
+     170: 0f 28 05 00 00 00 00         	movaps	0x0, %xmm0
+			00000173:  IMAGE_REL_I386_DIR32	__xmm@00000003000000000000000180000000
+     177: 0f 11 44 24 04               	movups	%xmm0, 0x4(%esp)
+     17c: c7 44 24 18 00 00 00 00      	movl	$0x0, 0x18(%esp)
+     184: c7 44 24 14 00 00 00 00      	movl	$0x0, 0x14(%esp)
+     18c: c7 04 24 00 00 00 00         	movl	$0x0, (%esp)
+			0000018f:  IMAGE_REL_I386_DIR32	??_C@_1EI@FGAEBABJ@?$AAC?$AA?3?$AA?2?$AAU?$AAs?$AAe?$AAr?$AAs?$AA?2?$AAO?$AAw?$AAn?$AAe?$AAr?$AA?2?$AAD?$AAo?$AAc?$AAu?$AAm?$AAe?$AAn?$AAt?$AAs?$AA?2?$AAr?$AAe?$AAp?$AAo?$AAr?$AAt?$AA?4@
+     193: ff 15 00 00 00 00            	calll	*0x0
+			00000195:  IMAGE_REL_I386_DIR32	__imp__CreateFileW@28
+     199: 89 c6                        	movl	%eax, %esi
+     19b: 31 c0                        	xorl	%eax, %eax
+     19d: 83 fe ff                     	cmpl	$-0x1, %esi
+     1a0: 0f 95 c3                     	setne	%bl
+     1a3: 74 09                        	je	0x1ae <_entry+0x5e>
+     1a5: 56                           	pushl	%esi
+     1a6: ff 15 00 00 00 00            	calll	*0x0
+			000001a8:  IMAGE_REL_I386_DIR32	__imp__CloseHandle@4
+     1ac: 31 c0                        	xorl	%eax, %eax
+     1ae: 89 74 24 0c                  	movl	%esi, 0xc(%esp)
+     1b2: 88 d8                        	movb	%bl, %al
+     1b4: 89 44 24 08                  	movl	%eax, 0x8(%esp)
+     1b8: 83 ec 1c                     	subl	$0x1c, %esp
+     1bb: 0f 28 05 00 00 00 00         	movaps	0x0, %xmm0
+			000001be:  IMAGE_REL_I386_DIR32	__xmm@00000003000000000000000180000000
+     1c2: 0f 11 44 24 04               	movups	%xmm0, 0x4(%esp)
+     1c7: c7 44 24 18 00 00 00 00      	movl	$0x0, 0x18(%esp)
+     1cf: c7 44 24 14 00 00 00 00      	movl	$0x0, 0x14(%esp)
+     1d7: c7 04 24 00 00 00 00         	movl	$0x0, (%esp)
+			000001da:  IMAGE_REL_I386_DIR32	??_C@_1EO@IJHICGIP@?$AAC?$AA?3?$AA?2?$AAU?$AAs?$AAe?$AAr?$AAs?$AA?2?$AAO?$AAw?$AAn?$AAe?$AAr?$AA?2?$AAD?$AAo?$AAc?$AAu?$AAm?$AAe?$AAn?$AAt?$AAs?$AA?2?$AAc?$AAh?$AAa?$AAl?$AAl?$AAe?$AAn@
+     1de: ff 15 00 00 00 00            	calll	*0x0
+			000001e0:  IMAGE_REL_I386_DIR32	__imp__CreateFileW@28
+     1e4: 89 c6                        	movl	%eax, %esi
+     1e6: c7 04 24 00 00 00 00         	movl	$0x0, (%esp)
+     1ed: 89 e0                        	movl	%esp, %eax
+     1ef: 6a 00                        	pushl	$0x0
+     1f1: 50                           	pushl	%eax
+     1f2: 68 80 00 00 00               	pushl	$0x80
+     1f7: 68 00 00 00 00               	pushl	$0x0
+			000001f8:  IMAGE_REL_I386_DIR32	_input
+     1fc: 56                           	pushl	%esi
+     1fd: ff 15 00 00 00 00            	calll	*0x0
+			000001ff:  IMAGE_REL_I386_DIR32	__imp__ReadFile@20
+     203: 85 c0                        	testl	%eax, %eax
+     205: 74 14                        	je	0x21b <_entry+0xcb>
+     207: 81 3c 24 80 00 00 00         	cmpl	$0x80, (%esp)
+     20e: 75 0b                        	jne	0x21b <_entry+0xcb>
+     210: 56                           	pushl	%esi
+     211: ff 15 00 00 00 00            	calll	*0x0
+			00000213:  IMAGE_REL_I386_DIR32	__imp__CloseHandle@4
+     217: 85 c0                        	testl	%eax, %eax
+     219: 75 08                        	jne	0x223 <_entry+0xd3>
+     21b: 6a 39                        	pushl	$0x39
+     21d: ff 15 00 00 00 00            	calll	*0x0
+			0000021f:  IMAGE_REL_I386_DIR32	__imp__ExitProcess@4
+     223: 8b 1d 00 00 00 00            	movl	0x0, %ebx
+			00000225:  IMAGE_REL_I386_DIR32	__imp__LoadLibraryA@4
+     229: 68 00 00 00 00               	pushl	$0x0
+			0000022a:  IMAGE_REL_I386_DIR32	??_C@_0N@NHGLKGEC@KERNEL32?4DLL?$AA@
+     22e: ff d3                        	calll	*%ebx
+     230: 89 c7                        	movl	%eax, %edi
+     232: 31 c0                        	xorl	%eax, %eax
+     234: 85 ff                        	testl	%edi, %edi
+     236: 0f 95 c0                     	setne	%al
+     239: a3 08 00 00 00               	movl	%eax, 0x8
+			0000023a:  IMAGE_REL_I386_DIR32	_out
+     23e: 8b 35 00 00 00 00            	movl	0x0, %esi
+			00000240:  IMAGE_REL_I386_DIR32	__imp__GetProcAddress@8
+     244: 68 00 00 00 00               	pushl	$0x0
+			00000245:  IMAGE_REL_I386_DIR32	??_C@_0P@KJHJCOGM@RaiseException?$AA@
+     249: 57                           	pushl	%edi
+     24a: ff d6                        	calll	*%esi
+     24c: a3 00 00 00 00               	movl	%eax, 0x0
+			0000024d:  IMAGE_REL_I386_DIR32	_raise
+     251: 68 00 00 00 00               	pushl	$0x0
+			00000252:  IMAGE_REL_I386_DIR32	??_C@_0BM@EBDAABIF@SetUnhandledExceptionFilter?$AA@
+     256: 57                           	pushl	%edi
+     257: ff d6                        	calll	*%esi
+     259: 89 c5                        	movl	%eax, %ebp
+     25b: 68 00 00 00 00               	pushl	$0x0
+			0000025c:  IMAGE_REL_I386_DIR32	??_C@_0L@GGOPNPLL@msvcrt?4dll?$AA@
+     260: ff d3                        	calll	*%ebx
+     262: 89 c3                        	movl	%eax, %ebx
+     264: 83 3d 00 00 00 00 00         	cmpl	$0x0, 0x0
+			00000266:  IMAGE_REL_I386_DIR32	_raise
+     26b: 0f 95 c0                     	setne	%al
+     26e: 89 6c 24 04                  	movl	%ebp, 0x4(%esp)
+     272: 85 ed                        	testl	%ebp, %ebp
+     274: 0f 95 c1                     	setne	%cl
+     277: 20 c1                        	andb	%al, %cl
+     279: 85 db                        	testl	%ebx, %ebx
+     27b: 0f 95 c0                     	setne	%al
+     27e: 20 c8                        	andb	%cl, %al
+     280: 0f b6 c0                     	movzbl	%al, %eax
+     283: a3 0c 00 00 00               	movl	%eax, 0xc
+			00000284:  IMAGE_REL_I386_DIR32	_out
+     288: 8b 44 24 08                  	movl	0x8(%esp), %eax
+     28c: a3 14 00 00 00               	movl	%eax, 0x14
+			0000028d:  IMAGE_REL_I386_DIR32	_out
+     291: 6a 00                        	pushl	$0x0
+     293: ff 15 00 00 00 00            	calll	*0x0
+			00000295:  IMAGE_REL_I386_DIR32	__imp__SetLastError@4
+     299: 68 00 00 00 00               	pushl	$0x0
+			0000029a:  IMAGE_REL_I386_DIR32	??_C@_0O@BNMKEEPD@MissingSeh296?$AA@
+     29e: 53                           	pushl	%ebx
+     29f: ff d6                        	calll	*%esi
+     2a1: 31 c9                        	xorl	%ecx, %ecx
+     2a3: 85 c0                        	testl	%eax, %eax
+     2a5: 0f 95 c1                     	setne	%cl
+     2a8: 89 0d 18 00 00 00            	movl	%ecx, 0x18
+			000002aa:  IMAGE_REL_I386_DIR32	_out
+     2ae: ff 15 00 00 00 00            	calll	*0x0
+			000002b0:  IMAGE_REL_I386_DIR32	__imp__GetLastError@0
+     2b4: a3 1c 00 00 00               	movl	%eax, 0x1c
+			000002b5:  IMAGE_REL_I386_DIR32	_out
+     2b9: 83 3d 0c 00 00 00 00         	cmpl	$0x0, 0xc
+			000002bb:  IMAGE_REL_I386_DIR32	_out
+     2c0: 0f 84 d8 01 00 00            	je	0x49e <_entry+0x34e>
+     2c6: 0f 28 05 00 00 00 00         	movaps	0x0, %xmm0
+			000002c9:  IMAGE_REL_I386_DIR32	_input
+     2cd: 0f 28 0d 10 00 00 00         	movaps	0x10, %xmm1
+			000002d0:  IMAGE_REL_I386_DIR32	_input
+     2d4: 0f 11 05 40 00 00 00         	movups	%xmm0, 0x40
+			000002d7:  IMAGE_REL_I386_DIR32	_out
+     2db: 0f 11 0d 50 00 00 00         	movups	%xmm1, 0x50
+			000002de:  IMAGE_REL_I386_DIR32	_out
+     2e2: 0f 28 05 20 00 00 00         	movaps	0x20, %xmm0
+			000002e5:  IMAGE_REL_I386_DIR32	_input
+     2e9: 0f 28 0d 30 00 00 00         	movaps	0x30, %xmm1
+			000002ec:  IMAGE_REL_I386_DIR32	_input
+     2f0: 0f 11 05 60 00 00 00         	movups	%xmm0, 0x60
+			000002f3:  IMAGE_REL_I386_DIR32	_out
+     2f7: 0f 11 0d 70 00 00 00         	movups	%xmm1, 0x70
+			000002fa:  IMAGE_REL_I386_DIR32	_out
+     2fe: 0f 28 05 40 00 00 00         	movaps	0x40, %xmm0
+			00000301:  IMAGE_REL_I386_DIR32	_input
+     305: 0f 28 0d 50 00 00 00         	movaps	0x50, %xmm1
+			00000308:  IMAGE_REL_I386_DIR32	_input
+     30c: 0f 11 05 80 00 00 00         	movups	%xmm0, 0x80
+			0000030f:  IMAGE_REL_I386_DIR32	_out
+     313: 0f 11 0d 90 00 00 00         	movups	%xmm1, 0x90
+			00000316:  IMAGE_REL_I386_DIR32	_out
+     31a: 0f 28 05 60 00 00 00         	movaps	0x60, %xmm0
+			0000031d:  IMAGE_REL_I386_DIR32	_input
+     321: 0f 28 0d 70 00 00 00         	movaps	0x70, %xmm1
+			00000324:  IMAGE_REL_I386_DIR32	_input
+     328: 0f 11 05 a0 00 00 00         	movups	%xmm0, 0xa0
+			0000032b:  IMAGE_REL_I386_DIR32	_out
+     32f: 0f 11 0d b0 00 00 00         	movups	%xmm1, 0xb0
+			00000332:  IMAGE_REL_I386_DIR32	_out
+     336: 6a 00                        	pushl	$0x0
+     338: ff 15 00 00 00 00            	calll	*0x0
+			0000033a:  IMAGE_REL_I386_DIR32	__imp__SetLastError@4
+     33e: 68 00 00 00 00               	pushl	$0x0
+			0000033f:  IMAGE_REL_I386_DIR32	??_C@_0BB@LBLEIEEF@_except_handler3?$AA@
+     343: 53                           	pushl	%ebx
+     344: ff 15 00 00 00 00            	calll	*0x0
+			00000346:  IMAGE_REL_I386_DIR32	__imp__GetProcAddress@8
+     34a: 89 c6                        	movl	%eax, %esi
+     34c: 31 c0                        	xorl	%eax, %eax
+     34e: 85 f6                        	testl	%esi, %esi
+     350: 0f 95 c0                     	setne	%al
+     353: a3 20 00 00 00               	movl	%eax, 0x20
+			00000354:  IMAGE_REL_I386_DIR32	_out
+     358: 0f 84 1f 01 00 00            	je	0x47d <_entry+0x32d>
+     35e: 89 dd                        	movl	%ebx, %ebp
+     360: 89 7c 24 10                  	movl	%edi, 0x10(%esp)
+     364: 31 db                        	xorl	%ebx, %ebx
+     366: 83 7c 24 0c ff               	cmpl	$-0x1, 0xc(%esp)
+     36b: 0f 95 c3                     	setne	%bl
+     36e: 68 00 00 00 00               	pushl	$0x0
+			0000036f:  IMAGE_REL_I386_DIR32	_filter@4
+     373: ff 54 24 08                  	calll	*0x8(%esp)
+     377: 31 c9                        	xorl	%ecx, %ecx
+     379: 85 c0                        	testl	%eax, %eax
+     37b: 0f 94 c1                     	sete	%cl
+     37e: 89 0d 28 00 00 00            	movl	%ecx, 0x28
+			00000380:  IMAGE_REL_I386_DIR32	_out
+     384: 89 35 00 00 00 00            	movl	%esi, 0x0
+			00000386:  IMAGE_REL_I386_DIR32	_handler
+     38a: c7 05 14 00 00 00 ff ff ff ff	movl	$0xffffffff, 0x14       # imm = 0xFFFFFFFF
+			0000038c:  IMAGE_REL_I386_DIR32	_entry.storage
+     394: 89 35 0c 00 00 00            	movl	%esi, 0xc
+			00000396:  IMAGE_REL_I386_DIR32	_entry.storage
+     39a: c7 05 00 00 00 00 00 01 41 e0	movl	$0xe0410100, 0x0        # imm = 0xE0410100
+			0000039c:  IMAGE_REL_I386_DIR32	_entry.record
+     3a4: 68 00 00 00 00               	pushl	$0x0
+			000003a5:  IMAGE_REL_I386_DIR32	_entry.aux
+     3a9: 68 00 00 00 00               	pushl	$0x0
+			000003aa:  IMAGE_REL_I386_DIR32	_entry.ctx
+     3ae: 68 08 00 00 00               	pushl	$0x8
+			000003af:  IMAGE_REL_I386_DIR32	_entry.storage
+     3b3: 68 00 00 00 00               	pushl	$0x0
+			000003b4:  IMAGE_REL_I386_DIR32	_entry.record
+     3b8: ff d6                        	calll	*%esi
+     3ba: 83 c4 10                     	addl	$0x10, %esp
+     3bd: a3 2c 00 00 00               	movl	%eax, 0x2c
+			000003be:  IMAGE_REL_I386_DIR32	_out
+     3c2: 64 8b 35 00 00 00 00         	movl	%fs:0x0, %esi
+     3c9: c1 e3 04                     	shll	$0x4, %ebx
+     3cc: 81 cb 00 32 41 e0            	orl	$0xe0413200, %ebx       # imm = 0xE0413200
+     3d2: c7 05 00 00 00 00 00 00 00 00	movl	$0x0, 0x0
+			000003d4:  IMAGE_REL_I386_DIR32	_test
+     3dc: 31 c0                        	xorl	%eax, %eax
+     3de: 8b 7c 24 08                  	movl	0x8(%esp), %edi
+     3e2: 66 66 66 66 66 2e 0f 1f 84 00 00 00 00 00    	nopw	%cs:(%eax,%eax)
+     3f0: 8b 0c 85 40 00 00 00         	movl	0x40(,%eax,4), %ecx
+			000003f3:  IMAGE_REL_I386_DIR32	_out
+     3f7: 31 f9                        	xorl	%edi, %ecx
+     3f9: 89 0d 00 00 00 00            	movl	%ecx, 0x0
+			000003fb:  IMAGE_REL_I386_DIR32	_args
+     3ff: 8b 0c 85 78 00 00 00         	movl	0x78(,%eax,4), %ecx
+			00000402:  IMAGE_REL_I386_DIR32	_out
+     406: 89 0d 04 00 00 00            	movl	%ecx, 0x4
+			00000408:  IMAGE_REL_I386_DIR32	_args
+     40c: 09 d8                        	orl	%ebx, %eax
+     40e: 50                           	pushl	%eax
+     40f: e8 00 00 00 00               	calll	0x414 <_entry+0x2c4>
+			00000410:  IMAGE_REL_I386_REL32	_trigger
+     414: 83 c4 04                     	addl	$0x4, %esp
+     417: 64 a1 00 00 00 00            	movl	%fs:0x0, %eax
+     41d: 31 c9                        	xorl	%ecx, %ecx
+     41f: 39 f0                        	cmpl	%esi, %eax
+     421: 0f 94 c1                     	sete	%cl
+     424: a1 00 00 00 00               	movl	0x0, %eax
+			00000425:  IMAGE_REL_I386_DIR32	_test
+     429: 89 c2                        	movl	%eax, %edx
+     42b: c1 e2 07                     	shll	$0x7, %edx
+     42e: 89 8a 14 01 00 00            	movl	%ecx, 0x114(%edx)
+			00000430:  IMAGE_REL_I386_DIR32	_out
+     434: 8b 8a 00 01 00 00            	movl	0x100(%edx), %ecx
+			00000436:  IMAGE_REL_I386_DIR32	_out
+     43a: 8d 0c 89                     	leal	(%ecx,%ecx,4), %ecx
+     43d: 8d 0c 4d 06 00 00 00         	leal	0x6(,%ecx,2), %ecx
+     444: 89 8a 00 01 00 00            	movl	%ecx, 0x100(%edx)
+			00000446:  IMAGE_REL_I386_DIR32	_out
+     44a: 40                           	incl	%eax
+     44b: a3 00 00 00 00               	movl	%eax, 0x0
+			0000044c:  IMAGE_REL_I386_DIR32	_test
+     450: 83 f8 04                     	cmpl	$0x4, %eax
+     453: 72 9b                        	jb	0x3f0 <_entry+0x2a0>
+     455: 6a 00                        	pushl	$0x0
+     457: ff 54 24 08                  	calll	*0x8(%esp)
+     45b: 31 c9                        	xorl	%ecx, %ecx
+     45d: 3d 00 00 00 00               	cmpl	$0x0, %eax
+			0000045e:  IMAGE_REL_I386_DIR32	_filter@4
+     462: 0f 94 c1                     	sete	%cl
+     465: 89 0d 30 00 00 00            	movl	%ecx, 0x30
+			00000467:  IMAGE_REL_I386_DIR32	_out
+     46b: 55                           	pushl	%ebp
+     46c: ff 15 00 00 00 00            	calll	*0x0
+			0000046e:  IMAGE_REL_I386_DIR32	__imp__FreeLibrary@4
+     472: a3 34 00 00 00               	movl	%eax, 0x34
+			00000473:  IMAGE_REL_I386_DIR32	_out
+     477: 8b 7c 24 10                  	movl	0x10(%esp), %edi
+     47b: eb 21                        	jmp	0x49e <_entry+0x34e>
+     47d: ff 15 00 00 00 00            	calll	*0x0
+			0000047f:  IMAGE_REL_I386_DIR32	__imp__GetLastError@0
+     483: a3 24 00 00 00               	movl	%eax, 0x24
+			00000484:  IMAGE_REL_I386_DIR32	_out
+     488: 68 00 00 00 00               	pushl	$0x0
+			00000489:  IMAGE_REL_I386_DIR32	_filter@4
+     48d: ff 54 24 08                  	calll	*0x8(%esp)
+     491: 31 c9                        	xorl	%ecx, %ecx
+     493: 85 c0                        	testl	%eax, %eax
+     495: 0f 94 c1                     	sete	%cl
+     498: 89 0d 28 00 00 00            	movl	%ecx, 0x28
+			0000049a:  IMAGE_REL_I386_DIR32	_out
+     49e: 57                           	pushl	%edi
+     49f: ff 15 00 00 00 00            	calll	*0x0
+			000004a1:  IMAGE_REL_I386_DIR32	__imp__FreeLibrary@4
+     4a5: 8b 7c 24 0c                  	movl	0xc(%esp), %edi
+     4a9: 83 ff ff                     	cmpl	$-0x1, %edi
+     4ac: a3 e0 00 00 00               	movl	%eax, 0xe0
+			000004ad:  IMAGE_REL_I386_DIR32	_out
+     4b1: b8 00 00 00 00               	movl	$0x0, %eax
+			000004b2:  IMAGE_REL_I386_DIR32	??_C@_1EK@EBLLFID@?$AAC?$AA?3?$AA?2?$AAU?$AAs?$AAe?$AAr?$AAs?$AA?2?$AAO?$AAw?$AAn?$AAe?$AAr?$AA?2?$AAD?$AAo?$AAc?$AAu?$AAm?$AAe?$AAn?$AAt?$AAs?$AA?2?$AAr?$AAe?$AAs?$AAt?$AAa?$AAr?$AAt@
+     4b6: b9 00 00 00 00               	movl	$0x0, %ecx
+			000004b7:  IMAGE_REL_I386_DIR32	??_C@_1EI@FGAEBABJ@?$AAC?$AA?3?$AA?2?$AAU?$AAs?$AAe?$AAr?$AAs?$AA?2?$AAO?$AAw?$AAn?$AAe?$AAr?$AA?2?$AAD?$AAo?$AAc?$AAu?$AAm?$AAe?$AAn?$AAt?$AAs?$AA?2?$AAr?$AAe?$AAp?$AAo?$AAr?$AAt?$AA?4@
+     4bb: 0f 45 c8                     	cmovnel	%eax, %ecx
+     4be: 83 ec 1c                     	subl	$0x1c, %esp
+     4c1: 0f 28 05 00 00 00 00         	movaps	0x0, %xmm0
+			000004c4:  IMAGE_REL_I386_DIR32	__xmm@00000001000000000000000040000000
+     4c8: 0f 11 44 24 04               	movups	%xmm0, 0x4(%esp)
+     4cd: 89 0c 24                     	movl	%ecx, (%esp)
+     4d0: c7 44 24 18 00 00 00 00      	movl	$0x0, 0x18(%esp)
+     4d8: c7 44 24 14 00 00 00 00      	movl	$0x0, 0x14(%esp)
+     4e0: ff 15 00 00 00 00            	calll	*0x0
+			000004e2:  IMAGE_REL_I386_DIR32	__imp__CreateFileW@28
+     4e6: 89 c6                        	movl	%eax, %esi
+     4e8: 6a 00                        	pushl	$0x0
+     4ea: 8d 6c 24 04                  	leal	0x4(%esp), %ebp
+     4ee: 55                           	pushl	%ebp
+     4ef: 68 00 03 00 00               	pushl	$0x300                  # imm = 0x300
+     4f4: 68 00 00 00 00               	pushl	$0x0
+			000004f5:  IMAGE_REL_I386_DIR32	_out
+     4f9: 50                           	pushl	%eax
+     4fa: ff 15 00 00 00 00            	calll	*0x0
+			000004fc:  IMAGE_REL_I386_DIR32	__imp__WriteFile@20
+     500: 85 c0                        	testl	%eax, %eax
+     502: 74 14                        	je	0x518 <_entry+0x3c8>
+     504: 81 3c 24 00 03 00 00         	cmpl	$0x300, (%esp)          # imm = 0x300
+     50b: 75 0b                        	jne	0x518 <_entry+0x3c8>
+     50d: 56                           	pushl	%esi
+     50e: ff 15 00 00 00 00            	calll	*0x0
+			00000510:  IMAGE_REL_I386_DIR32	__imp__CloseHandle@4
+     514: 85 c0                        	testl	%eax, %eax
+     516: 75 08                        	jne	0x520 <_entry+0x3d0>
+     518: 6a 53                        	pushl	$0x53
+     51a: ff 15 00 00 00 00            	calll	*0x0
+			0000051c:  IMAGE_REL_I386_DIR32	__imp__ExitProcess@4
+     520: 31 db                        	xorl	%ebx, %ebx
+     522: 83 ff ff                     	cmpl	$-0x1, %edi
+     525: 0f 95 c3                     	setne	%bl
+     528: b8 00 00 00 00               	movl	$0x0, %eax
+			00000529:  IMAGE_REL_I386_DIR32	??_C@_0P@MJEJCLBE@second?5report?6?$AA@
+     52d: be 00 00 00 00               	movl	$0x0, %esi
+			0000052e:  IMAGE_REL_I386_DIR32	??_C@_0O@EOEFEGCK@first?5report?6?$AA@
+     532: 0f 45 f0                     	cmovnel	%eax, %esi
+     535: 83 c3 0d                     	addl	$0xd, %ebx
+     538: 6a f5                        	pushl	$-0xb
+     53a: ff 15 00 00 00 00            	calll	*0x0
+			0000053c:  IMAGE_REL_I386_DIR32	__imp__GetStdHandle@4
+     540: 6a 00                        	pushl	$0x0
+     542: 55                           	pushl	%ebp
+     543: 53                           	pushl	%ebx
+     544: 56                           	pushl	%esi
+     545: 50                           	pushl	%eax
+     546: ff 15 00 00 00 00            	calll	*0x0
+			00000548:  IMAGE_REL_I386_DIR32	__imp__WriteFile@20
+     54c: 6a 00                        	pushl	$0x0
+     54e: ff 15 00 00 00 00            	calll	*0x0
+			00000550:  IMAGE_REL_I386_DIR32	__imp__ExitProcess@4
+     554: 83 c4 14                     	addl	$0x14, %esp
+     557: 5e                           	popl	%esi
+     558: 5f                           	popl	%edi
+     559: 5b                           	popl	%ebx
+     55a: 5d                           	popl	%ebp
+     55b: c3                           	retl
+     55c: 0f 1f 40 00                  	nopl	(%eax)
+
+00000560 <_filter@4>:
+     560: 57                           	pushl	%edi
+     561: 56                           	pushl	%esi
+     562: 8b 7c 24 0c                  	movl	0xc(%esp), %edi
+     566: 8b 35 00 00 00 00            	movl	0x0, %esi
+			00000568:  IMAGE_REL_I386_DIR32	_test
+     56c: c1 e6 07                     	shll	$0x7, %esi
+     56f: 8b 86 00 01 00 00            	movl	0x100(%esi), %eax
+			00000571:  IMAGE_REL_I386_DIR32	_out
+     575: 8d 04 80                     	leal	(%eax,%eax,4), %eax
+     578: 8d 04 45 05 00 00 00         	leal	0x5(,%eax,2), %eax
+     57f: 89 86 00 01 00 00            	movl	%eax, 0x100(%esi)
+			00000581:  IMAGE_REL_I386_DIR32	_out
+     585: 85 ff                        	testl	%edi, %edi
+     587: 74 0c                        	je	0x595 <_filter@4+0x35>
+     589: 8b 07                        	movl	(%edi), %eax
+     58b: 85 c0                        	testl	%eax, %eax
+     58d: 74 06                        	je	0x595 <_filter@4+0x35>
+     58f: 83 7f 04 00                  	cmpl	$0x0, 0x4(%edi)
+     593: 75 0a                        	jne	0x59f <_filter@4+0x3f>
+     595: 6a 22                        	pushl	$0x22
+     597: ff 15 00 00 00 00            	calll	*0x0
+			00000599:  IMAGE_REL_I386_DIR32	__imp__ExitProcess@4
+     59d: 8b 07                        	movl	(%edi), %eax
+     59f: 8b 08                        	movl	(%eax), %ecx
+     5a1: 89 8e 40 01 00 00            	movl	%ecx, 0x140(%esi)
+			000005a3:  IMAGE_REL_I386_DIR32	_out
+     5a7: 8b 48 04                     	movl	0x4(%eax), %ecx
+     5aa: 89 8e 44 01 00 00            	movl	%ecx, 0x144(%esi)
+			000005ac:  IMAGE_REL_I386_DIR32	_out
+     5b0: 31 c9                        	xorl	%ecx, %ecx
+     5b2: 83 78 08 00                  	cmpl	$0x0, 0x8(%eax)
+     5b6: 0f 95 c1                     	setne	%cl
+     5b9: 89 8e 48 01 00 00            	movl	%ecx, 0x148(%esi)
+			000005bb:  IMAGE_REL_I386_DIR32	_out
+     5bf: 31 c9                        	xorl	%ecx, %ecx
+     5c1: 83 78 0c 00                  	cmpl	$0x0, 0xc(%eax)
+     5c5: 0f 95 c1                     	setne	%cl
+     5c8: 89 8e 4c 01 00 00            	movl	%ecx, 0x14c(%esi)
+			000005ca:  IMAGE_REL_I386_DIR32	_out
+     5ce: 8b 48 10                     	movl	0x10(%eax), %ecx
+     5d1: 89 8e 50 01 00 00            	movl	%ecx, 0x150(%esi)
+			000005d3:  IMAGE_REL_I386_DIR32	_out
+     5d7: 8b 48 14                     	movl	0x14(%eax), %ecx
+     5da: 89 8e 54 01 00 00            	movl	%ecx, 0x154(%esi)
+			000005dc:  IMAGE_REL_I386_DIR32	_out
+     5e0: 8b 40 18                     	movl	0x18(%eax), %eax
+     5e3: 89 86 58 01 00 00            	movl	%eax, 0x158(%esi)
+			000005e5:  IMAGE_REL_I386_DIR32	_out
+     5e9: b8 ff ff ff ff               	movl	$0xffffffff, %eax       # imm = 0xFFFFFFFF
+     5ee: 5e                           	popl	%esi
+     5ef: 5f                           	popl	%edi
+     5f0: c2 04 00                     	retl	$0x4
