@@ -320,6 +320,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   if(args[0]!=3)space->crt_error_mode36=args[0];
   return old;
  }
+ if(api==X86_PURE36)return pe32_amsg36(frame,25);
  if(api==X86_AMSG36)return pe32_amsg36(frame,args[0]);
  if(api==X86_COMMODE36)return PE32_COMMODE36;
  if(api==X86_FMODE36)return PE32_FMODE36;

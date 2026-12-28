@@ -2687,7 +2687,13 @@ static int MS f__XcptFilter(unsigned code,void *pointers){
  return -1;
 }
 static int MS f___C_specific_handler(w8_exception_record142*r,uint64_t frame,w8_context142*c,void*d){return seh_c_specific142(r,frame,c,d);}
-GUARD8(guard_pure8,"A pure virtual C++ call")
+#ifdef ENGINE_M14
+/* Use the CRT fatal-error route for an abstract virtual dispatch.
+ * Legacy system msvcrt may instead raise STATUS_NOT_IMPLEMENTED. */
+static NORETURN void MS f__purecall(void){f__amsg_exit(25);}
+#else
+GUARD8(f__purecall,"A pure virtual C++ call")
+#endif
 static void MS f_type_info_destructor(void *descriptor){
  /* The optional human-readable name belongs to the CRT heap. Metadata
   * with an empty cache may live in a read-only image section. */
@@ -3212,7 +3218,7 @@ static const api8 api8_table[]={
 #else
  {"__CxxFrameHandler",guard_frame146,2},
 #endif
- {"?terminate@@YAXXZ",crt_terminate36,2},API8(abort,2),{"__C_specific_handler",f___C_specific_handler,2},API8(_XcptFilter,2),API8(signal,2),{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
+ {"?terminate@@YAXXZ",crt_terminate36,2},API8(abort,2),{"__C_specific_handler",f___C_specific_handler,2},API8(_XcptFilter,2),API8(signal,2),API8(_purecall,2),{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
  API8(GetEnvironmentVariableW,1),API8(GetEnvironmentVariableA,1),API8(SetEnvironmentVariableW,1),API8(SetEnvironmentVariableA,1),API8(GetEnvironmentStringsW,1),API8(GetEnvironmentStringsA,1),API8(FreeEnvironmentStringsW,1),API8(FreeEnvironmentStringsA,1),API8(ExpandEnvironmentStringsW,1),API8(ExpandEnvironmentStringsA,1),API8(OpenProcess,1),API8(ReadProcessMemory,1),API8(FlushInstructionCache,1),API8(QueryFullProcessImageNameW,1),API8(CreateProcessW,1),API8(CreateProcessA,1),API8(GetExitCodeProcess,1),API8(GetProcessId,1),API8(TerminateProcess,1),API8(GetStartupInfoW,1),API8(GetStartupInfoA,1),API8(ExitProcess,1),API8(GetCommandLineW,1),API8(GetCommandLineA,1),API8(GetLastError,1),API8(SetLastError,1),API8(GetCurrentProcessId,1),API8(GetCurrentThreadId,1),API8(GetCurrentProcess,1),API8(GetCurrentThread,1),API8(GetStdHandle,1),API8(GetTickCount,1),API8(QueryPerformanceCounter,1),API8(QueryPerformanceFrequency,1),API8(GetSystemTimeAsFileTime,1),API8(GetVersion,1),API8(GetVersionExW,1),API8(GetSystemInfo,1),API8(GetProcessAffinityMask,1),API8(SetProcessAffinityMask,1),API8(SetThreadAffinityMask,1),API8(GlobalMemoryStatusEx,1),API8(GetLargePageMinimum,1),API8(VirtualAlloc,1),API8(VirtualFree,1),API8(VirtualProtect,1),API8(VirtualQuery,1),API8(TlsAlloc,1),API8(TlsFree,1),API8(TlsGetValue,1),API8(TlsSetValue,1),API8(IsProcessorFeaturePresent,1),
  API8(CreateFileW,1),API8(CreateFileA,1),API8(ReadFile,1),API8(WriteFile,1),API8(SetFilePointer,1),API8(SetFilePointerEx,1),API8(GetFileSize,1),API8(GetFileSizeEx,1),API8(SetEndOfFile,1),API8(FlushFileBuffers,1),API8(LockFileEx,1),API8(UnlockFileEx,1),API8(LockFile,1),API8(UnlockFile,1),API8(GetFileInformationByHandle,1),API8(GetFileTime,1),API8(SetFileTime,1),API8(GetFileAttributesW,1),API8(GetFileAttributesA,1),API8(SetFileAttributesW,1),API8(SetFileAttributesA,1),API8(CreateDirectoryA,1),API8(RemoveDirectoryA,1),API8(DeleteFileA,1),API8(MoveFileA,1),API8(MoveFileExA,1),
  API8(CreateDirectoryW,1),API8(DeleteFileW,1),API8(RemoveDirectoryW,1),API8(MoveFileW,1),API8(MoveFileExW,1),API8(MoveFileWithProgressW,1),API8(CreateHardLinkW,1),API8(GetFullPathNameW,1),API8(GetFullPathNameA,1),API8(GetCurrentDirectoryW,1),API8(GetCurrentDirectoryA,1),API8(SetCurrentDirectoryW,1),API8(SetCurrentDirectoryA,1),API8(GetTempPathW,1),API8(GetTempPathA,1),API8(GetTempFileNameW,1),API8(GetTempFileNameA,1),API8(GetDiskFreeSpaceExW,1),API8(GetDiskFreeSpaceW,1),API8(GetLogicalDriveStringsW,1),API8(FindFirstFileW,1),API8(FindFirstFileA,1),API8(FindNextFileW,1),API8(FindClose,1),API8(FindFirstStreamW,1),API8(FindNextStreamW,1),API8(DeviceIoControl,1),
