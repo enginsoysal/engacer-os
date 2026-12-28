@@ -1,0 +1,21 @@
+a33f62ee551ff8308edee0eb4078a14e3190d6da230c735317b1f390662c1816
+63a7035b1d1114791055ae0d138cd34411650383bb72766b6ce4d846fc66cae2
+ordinary.exe 1 1 0 8192
+padded 1 1 0 8192
+mixed.exe 0 1 1 8192
+signature 0 0 0 0
+raw 0 0 0 0
+entry 0 0 0 0
+short 0 0 0 0
+directory 0 0 0 0
+table-overlap 0 0 0 0
+virtual-overlap 0 0 0 0
+excess-headers 0 0 0 0
+Binary.WrappedExe 0 3 2 286720
+Binary.WrappedExe 0 3 2 405504
+detected header copied twice
+detected missing mixed detection
+detected first mixed only
+detected stale executable layout
+detected ignored directory range
+Host admission tests only. No application execution or installation tested.

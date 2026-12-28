@@ -216,7 +216,7 @@ mutations=[
  ("profile binding","engine_sha256_update(&hash,user,length8(user)+1);",""),
  ("source binding","engine_sha256_update(&hash,digest,32);\n engine_sha256_final(&hash,actual);","engine_sha256_final(&hash,actual);"),
  ("stale generation","header.install_generation!=ticket->generation","0"),
- ("architecture",'arguments&&i386?header.alias:0,i386','arguments&&i386?header.alias:0,0'),
+ ("architecture",'arguments&&i386?header.alias:0,arguments&&i386?2u:i386','arguments&&i386?header.alias:0,0'),
  ("mailbox","if(i386)return V6_OK;",""),
  ("private root and pin","->image_pin148=(unsigned)(image-m6_volume()->entries)+1","->image_pin148=0"),
  ("pending stage",'copy8(root+length,".pending",256-length);',''),

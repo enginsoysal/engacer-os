@@ -1,0 +1,39 @@
+{
+  "source": "ce560cac76f710c854f711fe1a4afea5a738d6bb",
+  "auxiliary_diff": [
+    "tests/m14/x20_mapping.py",
+    "tests/m14/x21_host.py",
+    "tests/m14/x26_host.py",
+    "tests/m14/x31_host.py",
+    "evidence/x36-investigation/native-seal/.gitattributes",
+    "evidence/x36-investigation/native-seal/extent/README.md",
+    "evidence/x36-investigation/native-seal/extent/SHA256SUMS",
+    "evidence/x36-investigation/native-seal/extent/exercise.c",
+    "evidence/x36-investigation/native-seal/extent/host.py",
+    "evidence/x36-investigation/native-seal/extent/measurements.json",
+    "evidence/x36-investigation/native-seal/extent/reference.json",
+    "evidence/x36-investigation/native-seal/x18_stage.log",
+    "evidence/x36-investigation/native-seal/x20_mapping.log",
+    "evidence/x36-investigation/native-seal/x21_host.log",
+    "evidence/x36-investigation/native-seal/x26_host.log",
+    "evidence/x36-investigation/native-seal/x31_host.log",
+    "evidence/x36-investigation/native-seal/x36_fixed_native.log",
+    "evidence/x36-investigation/native-seal/x36_native_layout.log",
+    "evidence/x36-investigation/native-seal/x36_seal_mapping.log",
+    "tests/m14/x36_seal_mapping.py"
+  ],
+  "build": "126c7f3b79a2396aae25e66d03248fad",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "131bd1415714cbac278cc40f57ec8fae68bccab97e71316dbe5e1d75efaead5e",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "fecf92f1b3631169994c2ee2ef800a5f388a4854d94f1ab3c2cabda691c8e8f2",
+    "INIT.BIN": "aba1b4a8067cb527cb0fe55a96b4fc1993732b1292fb4e367d438cddce92f89d",
+    "KERNEL.ELF": "0516e2ad10fe091b4287ac8fa560f1f72d95788dd90f30a819607c0602505163",
+    "kernel.map": "ef1d4d080972ba12986a35a007e1c46e0368de035e0f17f11fecdebc0ed19c28"
+  },
+  "esp_trimmed": "d2b6a56410fee565270631270fe38671bdb225d6d89731a7c81d7c992ab1560a",
+  "build_confirmation": "Development ESP b'126c7f3b79a2396aae25e66d03248fad' 10240 0594afa375ca7878355be03cc50a572c38afc0e17b921713180f5c22fd9189eb"
+}

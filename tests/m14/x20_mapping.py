@@ -129,7 +129,7 @@ mutants = [
     (parser,"virtual overlap","target->rva<previous","((void)previous,0)"),
     (parser,"writable code","(target->flags&0xa0000000u)==0xa0000000u","0"),
     (mapper,"mapped","value+=delta;","value+=delta+1;"),
-    (mapper,"mapped","?NX|2:NX;","?NX:NX;"),
+    (mapper,"mapped","0x80000000u?NX|2:", "0x80000000u?NX:"),
     (mapper,"missing fixups","if(!directory.bytes)return 1;","if(!directory.bytes)return 0;"),
     (mapper,"bad relocation type","type!=3||",""),
     (mapper,"self relocation","if(rva<directory.rva+directory.bytes","if(0&&rva<directory.rva+directory.bytes"),

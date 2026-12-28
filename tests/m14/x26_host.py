@@ -54,7 +54,7 @@ source+=r"""
 typedef struct {unsigned shared,generation,live,legacy,object;uint64_t position;} file8;
 typedef struct {uint64_t size;} file_object143;
 static file_object143 object={123456},*file_objects143[]={&object};
-typedef struct {unsigned compat_error[16],compat_image36,compat_size36;struct {uint32_t start,end;} compat_data36[32];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
+typedef struct {unsigned compat_error[16],compat_image36,compat_size36,seal_mask36;struct {uint32_t start,end;} compat_data36[32];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
 #define files8 (space.files)
 
 static private_space142 space,parent,*spaces142[]={&space,&parent};
@@ -192,9 +192,9 @@ int main(void){
  CHECK(!init(&image_file,"FASM.EXE"),"input");
  uint64_t ip=0,sp=0;
  damaged=1;
- CHECK(pe32_start1410(input8.source,&ip,&sp)&&!virtual_pages141,"verification");
+ CHECK(pe32_start1410(input8.source,&ip,&sp,0)&&!virtual_pages141,"verification");
  damaged=0;
- CHECK(!pe32_start1410(input8.source,&ip,&sp),"map");
+ CHECK(!pe32_start1410(input8.source,&ip,&sp,0),"map");
  CHECK(space.compat_data36[0].start==0x4101c000&&space.compat_data36[0].end==0x41024000&&
        space.compat_data36[1].start==0x41024000&&space.compat_data36[1].end==0x41025000&&
        !space.compat_data36[2].start,"data extents");
@@ -299,7 +299,7 @@ mutants=[
  ("env missing","return 203;","return 87;"),
  ("ANSI open","ansi?path_ansi26","!ansi?path_ansi26"),
  ("ANSI refusal","if((uint8_t)text[i]>=128)return -1113;","if((uint8_t)text[i]>=128)return -87;"),
- ("verification","!v6_verify(m6_volume(),source)&&",""),
+ ("verification","!v6_verify(m6_volume(),source)&&\n        win_pe32_parse1410(","win_pe32_parse1410("),
  ("entry","*entry=base+image.entry","*entry=base+image.entry+1"),
  ("permissions","section->flags&0x20000000u?0:","section->flags&0x20000000u?NX:"),
  ("IAT","if(user8(base+iat,&target,sizeof(target),1))","if(user8(base+iat,&target,sizeof(target),0))"),

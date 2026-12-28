@@ -48,7 +48,7 @@ static uint32_t decode(uint64_t e){
  return ((e>>16)&65535u)|(((e>>32)&255)<<16)|((e>>56)<<24);
 }
 static struct {unsigned generation;uint64_t teb,low,top,committed_stack_low;} threads142[3];
-static struct space {unsigned compat_x86,compat_image36,compat_size36;struct {unsigned start,end;} compat_data36[32];} space,*spaces142[]={&space};
+static struct space {unsigned compat_x86,compat_image36,compat_size36,seal_mask36;struct {unsigned start,end;} compat_data36[32];} space,*spaces142[]={&space};
 typedef struct space private_space142;
 static unsigned current142,active_space142;
 static struct {unsigned process_id;char startup_command[64];} input8;
@@ -70,6 +70,7 @@ static unsigned user8(uint64_t va,void *src,unsigned n,unsigned write){
 }
 static uint32_t word(uint8_t *p){uint32_t x;memcpy(&x,p,4);return x;}
 """ + portion(read("windows8/pe32_1410.inc"),"static inline uint32_t pe32_base36","static inline unsigned pe32_map1410") + r"""
+static unsigned pe32_reviewed36(const char*s,win_pe32_image1410*i){(void)s;(void)i;return 0;}
 static unsigned pe32_parse_file1410(const char*s,win_pe32_image1410*i){
  memset(i,0,sizeof(*i));i->entry=0x1234;i->bytes=0x3000;i->preferred=0x400000;i->directories[5].bytes=12;return *s=='x';
 }
@@ -91,7 +92,7 @@ setup = """
 static uint64_t start_ip,start_sp,teb_address,stack_top,stack_low;
 static unsigned code_selector;
 static unsigned start(int parent){
- int compat_x86=1;const char *source="x";
+ int compat_x86=1;unsigned reviewed36=0;const char *source="x";
  maps=writes=0;
  memset(stackbytes,0,sizeof(stackbytes));memset(tebbytes,0,sizeof(tebbytes));
 """ + portion(proc," if(pe32_start1410"," }else") + portion(proc," threads142[0].teb=teb_address"," current142=cursor142=0;") + portion(proc," if(compat_x86){\n  uint32_t tid=","#endif") + """
