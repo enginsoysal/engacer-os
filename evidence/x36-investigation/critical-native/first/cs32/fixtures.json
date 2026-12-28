@@ -1,0 +1,11 @@
+{
+  "csprobe": {
+    "product": "{7F5AE86F-A6DC-46E0-A4F8-0BB41E124063}",
+    "arch": "Intel;1033",
+    "files": {
+      "csprobe.exe": "02b3a20d9f7c9e5719b6369cc35c0adb9d157676243f65cc5b0eaed54ceb85eb"
+    },
+    "sha256": "a7f4f2d8d47cd1d112a8113bce3084ed3a9e949d1ea5f016e306f413c40e932a"
+  },
+  "challenge": "2c7bdeddb191228396ce770f7b3eecce7b8fc0bf97a80ef92338f1d3bf7a3925"
+}

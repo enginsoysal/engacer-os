@@ -1,0 +1,12 @@
+0 original matched
+1 rejected guard
+2 rejected invalid flags
+3 rejected recursive
+4 rejected try
+5 rejected blocked
+6 rejected replay
+7 rejected not owner
+8 rejected busy
+9 rejected still owned
+10 rejected targeted wake
+11 rejected bad address

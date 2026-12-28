@@ -1,0 +1,13 @@
+{
+  "thread": {
+    "size": 1584,
+    "state": 736,
+    "generation": 740
+  },
+  "space": {
+    "size": 94064,
+    "threads": 47360
+  },
+  "park": 3,
+  "objectSHA": "f92a9388d03c42bf07e16c8b49ecbacc0ea48977e9befeccc3670431744aba13"
+}

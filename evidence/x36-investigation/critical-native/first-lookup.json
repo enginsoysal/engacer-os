@@ -1,0 +1,15 @@
+{
+  "source": "ce560cac76f710c854f711fe1a4afea5a738d6bb",
+  "build": "126c7f3b79a2396aae25e66d03248fad",
+  "msi_sha256": "6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681",
+  "source_method": "Separate local QEMU Firefox trial. LLDB hardware breakpoints at the LoadLibraryA and GetProcAddress adapter entries. No captured argument or memory dumps. Earlier simultaneous QMP attempt inconclusive.",
+  "observed": {
+    "LoadLibraryA": "KERNEL32.DLL",
+    "GetProcAddress": "LeaveCriticalSection"
+  },
+  "debugger_exit": 0,
+  "install_job_result": 2,
+  "registered_products": [],
+  "observed_1117": false,
+  "scope": "Firefox only. The zero return value is independently evidenced in the matching CPU-trace trial, not measured by this name-only diagnostic."
+}

@@ -1,0 +1,11 @@
+{
+  "csprobe": {
+    "product": "{E7021FFC-E264-45D4-B705-DF2261CBFD40}",
+    "arch": "x64;1033",
+    "files": {
+      "csprobe.exe": "1a15451c3bdc1b8b5f78b0c775fc0dc9c913167765260ef4feff0d7975ef4237"
+    },
+    "sha256": "87e46fd6e25793ffe8dab7a2667a486cf965545bb9098b53c580792aabbd48ed"
+  },
+  "challenge": "2c7bdeddb191228396ce770f7b3eecce7b8fc0bf97a80ef92338f1d3bf7a3925"
+}

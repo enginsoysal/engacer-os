@@ -102,13 +102,16 @@ source+=portion(proc,'static uint64_t thread_token142(','#ifdef ENGINE_M14')
 source+=portion(proc,'static void save_thread142(','extern void w8_enter')
 source+=portion(proc,'static void reap_threads142(void){','#ifdef ENGINE_M14')
 source+=portion(calls,'static unsigned pe32_error1410(', '#include "pe32_memory22.inc"')
-source+=portion(api,'typedef struct {const char *name;','static unsigned pe32_string1410(')
+source+=portion(api,'typedef struct {const char *name;','static unsigned pe32_string25(')
 source+=portion(api,'static unsigned pe32_install_thunks1410(','static inline unsigned pe32_start1410(')
 ex=read('kernel/windows8/pe32_exception1410.inc')
 source+=portion(ex,'static unsigned pe32_executable1410(', 'static unsigned pe32_set_filter1410(')
 source+=thr
 source+='static uint32_t gate(trap_frame *frame){\n'
-source+=portion(calls,' uint32_t api=(uint32_t)frame->rax-', ' switch(api){')
+# This harness covers adapter validation and thread/event dispatch. Omit
+# unrelated file, process, pipe and path handlers from the simulated kernel.
+source+=portion(calls,' uint32_t api=(uint32_t)frame->rax-', ' if(spaces142[active_space142]->seal_mask36)')
+source+=portion(calls,' if(api>=X86_THREAD24&&api<=X86_TLS_FREE24)', ' switch(api){')
 source+=' switch(api){\n'+portion(calls,' case X86_CLOSE_HANDLE1410:{','  int file=file_handle143(args[0]);')+'break;} default:break;}return UINT32_MAX;}\n'
 tests=r"""
 #define CHECK(x,msg) do { if(!(x)){puts(msg);return 1;} } while(0)
