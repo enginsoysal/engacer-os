@@ -1,0 +1,13 @@
+# X36.11 · File attributes and persisted metadata
+
+The Windows ABI probes dynamically resolve GetFileAttributesA/W and SetFileAttributesA/W. Both programs create a file through a wide path containing a Turkish dotted capital I, a CJK character and a supplementary character. They change attributes via narrow and wide paths, reading back through the other interface. The first process ends with ARCHIVE, HIDDEN and SYSTEM. The second process reads those values before setting anything and finishes with NORMAL. This measures persistence across two process starts, not a cold reboot.
+
+For each pause and the final stopped disk, the harness extracts document bytes and metadata records from the actual V6 volume. The verifier locates the record by the stored native pathname and validates its magic, owner, attributes and hash. It checks creation timing and exact matches against the random challenge in both the user document and process readback. It also checks unsupported flag 0x4000, malformed UTF-8, missing files, unchanged attributes after rejected writes and the absence of spurious paths. The verifier rejects changed reports and an independently rehashed metadata record with one bit changed. The caller returning zero only confirms it wrote a report.
+
+## Procedure
+
+These are installed donor clones, with the development ESP, three runtime files and paired build identifiers updated on the stopped guest disks. No release ISO is built or tested here. Each QEMU boot receives the package and challenge as user files. The harness opens the MSI from Files, clicks install, selects the app and runs it twice. It checks the raw files in the V6 volume during pauses and after QEMU exits. See native.json for hashes, base.json for the clean disk and pin.json for the donor build only.
+
+Run python -B verify.py for replay. To rebuild both executables use python -B rebuild.py atr32 and python -B rebuild.py atr64 in a scratch directory with Windows CPython 3.12 AMD64, Clang, LLD and llvm-dlltool. To generate new MSIs use fixtures.py atr32 and fixtures.py atr64 with the same tools and 7-Zip. MSI identifiers will be different.
+
+For new QEMU measurements use the source in native.json with its build dependencies, test tools and donor disk. Set PYTHONPATH to tools/build and run devkernel-long.py from the repository root with output in ../attr36build.log. This development build stops before ISO packaging. Run watch.py from the same repository root with ../dev36/esp.bin and ../../x367/qa/base containing the donor disk locator and hash. Developer clone locations must be unused. Disk images, generated MSI files and local build tools are not in the public kit.

@@ -1,0 +1,12 @@
+0 original matched
+1 detected narrow get
+2 detected narrow set
+3 detected narrow null
+4 detected narrow I/O
+5 detected grant
+6 detected create failure
+7 detected child
+8 detected replace
+9 detected wrong kind
+10 detected destination
+11 detected delete failure

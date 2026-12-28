@@ -47,11 +47,16 @@ static int64_t path_user_resolve1410(unsigned arg,unsigned dir,w8_path_result143
  else return -5;
  return 0;
 }
+/* Synthetic narrow argument, distinct from the wide handle above. */
+static int64_t path_ansi26(unsigned arg,w8_path_result143 *out){
+ if(arg!=9)return -1113;
+ strcpy(out->native,"/root/dir");return 0;
+}
 static unsigned file_move143(const char *from,const char *to,unsigned replace){
  if(strcmp(from,"/root/dir")||strcmp(to,"/root/new"))return 87;
  return replace?0:183;
 }
-static unsigned file_attributes143(const char *p,unsigned a){return *p&&a==32?0:87;}
+static unsigned file_attributes143(const char *p,unsigned a){return fail?1117:*p&&a==32?0:87;}
 static unsigned information8(const v6_entry *e,w8_file_info *r){r->kind=e->kind;r->attributes=16;return 0;}
 static uint32_t pe32_error1410(unsigned e,uint32_t r){last=e;return r;}
 '''+api[api.index('enum {'):api.index('typedef struct {const char *name;')]+proc[proc.index('static int64_t directory_change36'):proc.index('static int64_t dispatch8(trap_frame*f){')]+(root/'pe32_paths36.inc').read_text()
@@ -71,6 +76,13 @@ int main(void){
  C(CALL(X86_MKDIR36,0,0)&&created==1&&find8(path),"create");
  C(directory_change36(path,16)==-183&&created==1,"exists");
  C(CALL(X86_GETATTR36,0,0)==16&&CALL(X86_SETATTR36,32,0),"attributes");
+ C(pe32_path_op36(X86_GETATTR_A36,(uint32_t[]){9})==16,"narrow get");
+ C(pe32_path_op36(X86_SETATTR_A36,(uint32_t[]){9,32})==1,"narrow set");
+ C(CALL(X86_GETATTR_A36,0,0)==UINT32_MAX&&last==1113,"narrow invalid");
+ C(!pe32_path_op36(X86_SETATTR_A36,(uint32_t[]){0,32})&&last==87,"narrow null");
+ fail=1;
+ C(!pe32_path_op36(X86_SETATTR_A36,(uint32_t[]){9,32})&&last==1117,"narrow I/O");
+ fail=0;
  C(!CALL(X86_DELETE36,0,0)&&last==5&&!removed,"wrong kind");
  strcpy(v.entries[2].path,"/root/dir/child");v.entries[2].kind=1;
  C(!CALL(X86_RMDIR36,0,0)&&last==145&&!removed,"child");
@@ -86,6 +98,10 @@ int main(void){
 }
 '''
 mutations=[
+ ('narrow get','path_ansi26(args[0],&source)','path_ansi26(1,&source)'),
+ ('narrow set','?X86_GETATTR36:X86_SETATTR36','?X86_GETATTR36:X86_GETATTR36'),
+ ('narrow null','if(narrow&&!args[0])','if(0)'),
+ ('narrow I/O','error=file_attributes143(path,args[1]);','file_attributes143(path,args[1]);'),
  ('grant','if(!path8(path,1))return -5;',''),
  ('create failure','? -1117:0'.replace(' ',''),'?0:0'),
  ('child','return -145;','return -3;'),

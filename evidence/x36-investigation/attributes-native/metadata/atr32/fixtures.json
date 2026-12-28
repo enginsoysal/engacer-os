@@ -1,0 +1,11 @@
+{
+  "atrprobe": {
+    "product": "{B5243183-19EB-49B4-B2F4-0404CF83AF9B}",
+    "arch": "Intel;1033",
+    "files": {
+      "atrprobe.exe": "091ba2c459dbe5b6fa4d5af1ee3e3fadc2a774a921c59899a39bff5a97d63d92"
+    },
+    "sha256": "d68e99948e9e6f4ddada52089db8c6334ce1bc12bc4fcea765b435d1fb89376c"
+  },
+  "challenge": "8c6b202724f8dc444ac0aaa04f0b381c25b12fe3c89ff978885e0695daff7e82"
+}

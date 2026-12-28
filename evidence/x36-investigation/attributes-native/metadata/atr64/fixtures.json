@@ -1,0 +1,11 @@
+{
+  "atrprobe": {
+    "product": "{F0E748B6-BC98-4B3D-A17E-5E47DFE3A4B7}",
+    "arch": "x64;1033",
+    "files": {
+      "atrprobe.exe": "9cc802c9959e2f35ae8b3f539acfc92a7f4ec8bed4cc396fc4b458a14f420c30"
+    },
+    "sha256": "d0ab9d4ea39561333b6f4ceb6acc68989eb3588c184119c1e7addeeeba09b090"
+  },
+  "challenge": "8c6b202724f8dc444ac0aaa04f0b381c25b12fe3c89ff978885e0695daff7e82"
+}
