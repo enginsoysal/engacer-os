@@ -1,0 +1,11 @@
+{
+  "exqprobe": {
+    "product": "{984C76D2-C12E-421B-B9B9-0164BF6CC957}",
+    "arch": "x64;1033",
+    "files": {
+      "exqprobe.exe": "45b1dea4809cad98d39d0d7efd42cc3ea3c0dc194fd2c3c2c4a0bd979d4903fe"
+    },
+    "sha256": "aa39768c9f4de225dd88982d3a2a407adb2d9231e603f6c6398512497b089132"
+  },
+  "challenge": "ec390c77c5ce509f31be9e022fe80227ac08a28ba6e2c941bd211ab1d9285bc2"
+}

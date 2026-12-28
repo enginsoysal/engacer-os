@@ -1,0 +1,44 @@
+{
+  "firefox": {
+    "raw_sha256": "7cce19a28fa7f4bc4441e25a0af34cc643a9d474a7c19539518d861e7d8062ac",
+    "prefix_count": 133756,
+    "prefix_sha256": "9f7f8cb25b4c4a7a005473a0aeb4c92defd0b68e429fc61991d46c1ee036f7cf",
+    "before": [
+      "memcmp",
+      "CreateEventA",
+      "CreateEventA",
+      "ResetEvent",
+      "ResetEvent",
+      "_beginthreadex",
+      "CreateEventA",
+      "CreateEventA",
+      "ResetEvent",
+      "ResetEvent"
+    ],
+    "total": 144561,
+    "memcmp": 131807,
+    "read": 135,
+    "proc": 115
+  },
+  "thunderbird": {
+    "raw_sha256": "822eaecece522c8b12a457e3894eb6b3cab21fd2fb37193d98b8c9f393adbe7a",
+    "prefix_count": 192933,
+    "prefix_sha256": "59ed3544dbe1b3d6126507805af2a73f694c17ced5e5e57212f97365cea648ee",
+    "before": [
+      "memcmp",
+      "CreateEventA",
+      "CreateEventA",
+      "ResetEvent",
+      "ResetEvent",
+      "_beginthreadex",
+      "CreateEventA",
+      "CreateEventA",
+      "ResetEvent",
+      "ResetEvent"
+    ],
+    "total": 201836,
+    "memcmp": 191203,
+    "read": 130,
+    "proc": 115
+  }
+}
