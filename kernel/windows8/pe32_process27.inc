@@ -54,7 +54,24 @@ static unsigned image_name27(const char *line,char *name,unsigned capacity){
  name[n]=0;return 0;
 }
 
-static uint32_t pe32_spawn27(const uint32_t *a){
+/* Only the text representation differs. Keep the same application
+ * admission, ownership checks, start request and real process handles. */
+static unsigned process_text36(unsigned narrow,uint32_t address,char *text,unsigned cap){
+ if(!narrow)return path_user_string143(address,text,cap);
+ unsigned n=0,pos=0;
+ while(n<cap){
+  if(user8((uint64_t)address+n,text+n,1,0))return 998;
+  if(!text[n])break;
+  ++n;
+ }
+ if(n==cap)return 206;
+ while(pos<n){
+  uint32_t cp;
+  if(!decode_utf8_143(text,n,&pos,&cp))return 1113;
+ }
+ return 0;
+}
+static uint32_t pe32_spawn27(const uint32_t *a,unsigned narrow){
  uint32_t result[4]={0},startup[17];
  if(!a[9]||!a[8]||(!a[0]&&!a[1]))return pe32_error1410(87,0);
  if(user8(a[9],result,sizeof(result),1)||user8(a[8],startup,sizeof(startup),0))
@@ -71,10 +88,10 @@ static uint32_t pe32_spawn27(const uint32_t *a){
   else if((token>>30)==3)request.std_handles147[i]=WPIPE_TAG147|token;
   else return pe32_error1410(6,0);
  }
- unsigned error=path_user_string143(a[1]?a[1]:a[0],request.command,sizeof(request.command));
+ unsigned error=process_text36(narrow,a[1]?a[1]:a[0],request.command,sizeof(request.command));
  if(error)return pe32_error1410(error,0);
  char image[1024];
- error=a[0]?path_user_string143(a[0],image,sizeof(image)):
+ error=a[0]?process_text36(narrow,a[0],image,sizeof(image)):
             image_name27(request.command,image,sizeof(image));
  if(error||!*image)return pe32_error1410(error?error:2,0);
  w8_path_result143 path;
@@ -98,7 +115,11 @@ static uint32_t pe32_spawn27(const uint32_t *a){
  }else status=path_text26(image,0,&path,0);
  if(status)return pe32_error1410((unsigned)-status,0);
  copy8(request.source,path.native,sizeof(request.source));
- if(a[7])status=path_user_resolve1410(a[7],0,&path,0);
+ if(a[7]&&narrow){
+  error=process_text36(1,a[7],image,sizeof(image));
+  if(error)return pe32_error1410(error,0);
+  status=path_text26(image,0,&path,0);
+ }else if(a[7])status=path_user_resolve1410(a[7],0,&path,0);
  else status=path_text26(".",0,&path,0);
  if(status)return pe32_error1410((unsigned)-status,0);
  copy8(request.directory,path.native,sizeof(request.directory));

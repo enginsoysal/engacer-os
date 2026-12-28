@@ -162,7 +162,7 @@ int main(void){
  CHECK(pe32_kernel1410[X86_CREATE_PROCESS27].arguments==10,"stdcall");
  wide(100,line); wide(1000,"C:\\Users\\Guest\\Documents\\Work space");
  ram[2000]=68;
- CHECK(pe32_spawn27(args)==1,"spawn");
+ CHECK(pe32_spawn27(args,0)==1,"spawn");
  CHECK(!strcmp(seen.command,line),"quoted command");
  CHECK(!strcmp(seen.directory,"/Users/Guest/Documents/Work space"),"explicit directory");
  CHECK(!strcmp(seen.source,"/Apps/Fixture/bin/test child.exe"),"sibling lookup");
@@ -199,15 +199,15 @@ int main(void){
  child.cwd36=NULL;
  active_space142=0;spaces142[1]=NULL;
  memset(ram+3000,0xff,16);wide(100,"absent.exe");
- CHECK(!pe32_spawn27(args)&&error_code==2&&starts==1,"missing child");
+ CHECK(!pe32_spawn27(args,0)&&error_code==2&&starts==1,"missing child");
  CHECK(!word(3000)&&!word(3004)&&!word(3008)&&!word(3012),"clear handles");
- wide(100,"\"unterminated");CHECK(!pe32_spawn27(args)&&error_code==87,"unclosed quote");
+ wide(100,"\"unterminated");CHECK(!pe32_spawn27(args,0)&&error_code==87,"unclosed quote");
  wide(100,"other");wide(1000,"C:\\Users\\Guest\\Documents\\absent");
- CHECK(!pe32_spawn27(args)&&error_code==3&&starts==1,"missing directory");
+ CHECK(!pe32_spawn27(args,0)&&error_code==3&&starts==1,"missing directory");
  args[7]=0;args[5]=1;
- CHECK(!pe32_spawn27(args)&&error_code==50,"flags rejected");
+ CHECK(!pe32_spawn27(args,0)&&error_code==50,"flags rejected");
  args[5]=0;args[4]=1; strcpy(parent.input.startup_directory,"/Apps/Fixture/bin");
- CHECK(pe32_spawn27(args)==1&&seen.inherit147&&!strcmp(seen.source,"/Apps/Fixture/bin/other.exe")&&!strcmp(seen.directory,"/Apps/Fixture/bin"),"inherited directory");
+ CHECK(pe32_spawn27(args,0)==1&&seen.inherit147&&!strcmp(seen.source,"/Apps/Fixture/bin/other.exe")&&!strcmp(seen.directory,"/Apps/Fixture/bin"),"inherited directory");
  CHECK(!pe32_process_handle27(NULL,X86_EXIT_CODE27,call)&&error_code==6,"old generation");
  parent.compat_x86=0;pe(1);
  w8_process_request req={.source="/Apps/Fixture/bin/small.exe",.command="small.exe \"example arg\"",.directory="/Users/Guest/Documents"};
@@ -217,10 +217,17 @@ int main(void){
  CHECK(word(9016)==503&&word(9020)==811&&word(9000)&&word(9008),"amd64 result");
  strcpy(req.source,"/Apps/Fixture/bin/missing.exe");memcpy(ram+6000,&req,sizeof(req));
  CHECK(create_process142(6000,9000,0,0)==-2&&!word(9000)&&!word(9008)&&starts==3,"amd64 missing");
+ char text36[16];memcpy(ram+100,"A\xc3\xa9",4);
+ CHECK(!process_text36(1,100,text36,sizeof(text36))&&!strcmp(text36,"A\xc3\xa9"),"narrow text");
+ CHECK(process_text36(1,100,text36,3)==206,"narrow overflow");
+ ram[101]=0xff;
+ CHECK(process_text36(1,100,text36,sizeof(text36))==1113,"narrow malformed");
  puts("matched");return 0;
 }
 '''
 mutations=[
+ ("narrow malformed","if(!decode_utf8_143(text,n,&pos,&cp))return 1113;","if(!decode_utf8_143(text,n,&pos,&cp))return 0;"),
+ ("narrow overflow","if(n==cap)return 206;","if(n==cap)return 0;"),
  ("stdcall",'{"CreateProcessW",10','{"CreateProcessW",9'),
  ("quoted command",'status=launch_process27(request,&child','request.command[0]=0;status=launch_process27(request,&child'),
  ("explicit directory",'copy8(request.directory,path.native','copy8(request.directory,"/Users/Guest/Documents"'),
