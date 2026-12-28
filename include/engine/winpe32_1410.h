@@ -69,6 +69,13 @@ static inline unsigned win_pe32_check36(win_pe32_read1410 read,void *context,
     image->headers<offset+sections*40u||image->headers>length||image->headers>image->bytes||
     (image->headers&(file_alignment-1))||(!dll&&!image->entry)||image->entry>=image->bytes||
     (image->preferred&65535))return 0;
+ /* The declared virtual header span may include the rest of the
+  * first page. Never copy a section's raw bytes into that padding.
+  * The complete aligned section table remains mandatory, as does
+  * separation from the declared header range in virtual memory. */
+ unsigned table_end=offset+sections*40u;
+ unsigned required=(table_end+file_alignment-1u)&~(file_alignment-1u);
+ if(required<table_end||required>image->headers)return 0;
  unsigned previous=(image->headers+4095u)&~4095u,entry=0;
  for(unsigned i=0;i<sections;++i){
   uint8_t table[40];
@@ -82,8 +89,12 @@ static inline unsigned win_pe32_check36(win_pe32_read1410 read,void *context,
      !win_pe32_range1410(target->rva,target->size,image->bytes))return 0;
   if((target->flags&0xa0000000u)==0xa0000000u)++mixed;
   if(target->bytes){
-   if(target->raw<image->headers||(target->raw&(file_alignment-1))||
+   if(target->raw<required||(target->raw&(file_alignment-1))||
       !win_pe32_range1410(target->raw,target->bytes,length))return 0;
+   if(target->raw<image->headers){
+    if(dll||image->headers!=4096||target->raw!=required)return 0;
+    image->headers=required;
+   }
    for(unsigned j=0;j<i;++j){
     const win_pe32_section1410 *prior=image->section+j;
     if(prior->bytes&&target->raw<prior->raw+prior->bytes&&prior->raw<target->raw+target->bytes)return 0;
