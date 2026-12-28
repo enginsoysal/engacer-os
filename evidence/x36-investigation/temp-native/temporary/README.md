@@ -1,0 +1,13 @@
+# X36.11 · Temporary directory A/W
+
+The Windows ABI probes dynamically resolve GetTempPathA/W. Two successive processes measure each function with large, zero, short, one-unit-short and exact capacities. The verifier checks the actual bytes, including the final separator, NUL and surrounding canaries, and distinguishes returned lengths from required capacity. The probe also checks null output with a nonzero capacity and an inaccessible narrow output.
+
+Each first process appends two randomized names to the paths it received, creates a file through each interface with CREATE_NEW, checks that duplicate creation fails with 80, and reads both through the opposite interface. The second process reads both and repeats the duplicate check. The V6 checks derive the expected directory from the package ProductCode and the first 16 bytes of SHA-256 of the owner root. Both exact files must exist under that directory alone. The verifier rejects changed reports and an injected copy in the shared user directory. The two apps run on different clones, so this measures path scoping and persistence across process restarts, not concurrent cross-app isolation, a custom TMP environment or a cold reboot.
+
+## Procedure
+
+These are installed donor clones, with the development ESP, three runtime files and paired build identifiers updated on the stopped guest disks. No release ISO is built or tested here. Each QEMU boot receives the package and challenge as user files. The harness opens the MSI from Files, clicks install, selects the app and runs it twice. It checks the raw files in the V6 volume during pauses and after QEMU exits. See native.json for hashes, base.json for the clean disk and pin.json for the donor build only.
+
+Run python -B verify.py for replay. To rebuild both executables use python -B rebuild.py tmp32 and python -B rebuild.py tmp64 in a scratch directory with Windows CPython 3.12 AMD64, Clang, LLD and llvm-dlltool. To generate new MSIs use fixtures.py tmp32 and fixtures.py tmp64 with the same tools and 7-Zip. MSI identifiers will be different.
+
+For new QEMU measurements use the source in native.json with its build dependencies, test tools and donor disk. Set PYTHONPATH to tools/build and run devkernel-long.py from the repository root with output in ../temp36build.log. This development build stops before ISO packaging. Run watch.py from the same repository root with ../dev36/esp.bin and ../../x367/qa/base containing the donor disk locator and hash. Developer clone locations must be unused. Disk images, generated MSI files and local build tools are not in the public kit.

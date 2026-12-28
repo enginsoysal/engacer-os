@@ -1,0 +1,11 @@
+{
+  "tmpprobe": {
+    "product": "{E76AAB0A-85D6-4E5D-8C39-B923A1D2BC88}",
+    "arch": "x64;1033",
+    "files": {
+      "tmpprobe.exe": "adbb36b105377153fa75cae486ad826e9ec509394dd09a3ca8e59bd80694d131"
+    },
+    "sha256": "372a70803bb9bb0a0b79044533b1a029b5f59b8b1d7e1572a7e1f9dc4db7a333"
+  },
+  "challenge": "ed66d5c542c54d50e46a515937e3e305c005762c3f76a9b95bcc4277e3289ae3"
+}

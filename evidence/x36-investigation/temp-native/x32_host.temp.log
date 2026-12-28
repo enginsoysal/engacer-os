@@ -1,0 +1,38 @@
+kernel/windows8/process.c e464ae4e19d82c2982f0e337a3c69270b07e9aca547abaf99a38f4319f843adf
+kernel/windows8/pe32_calls1410.inc a9a3bb75c8c07c4beea709f8cf099fadf19892aa7d6cbebee8c7e01888683e27
+kernel/windows8/pe32_apis1410.inc 4506e38a96289e1ffc738c5a6fb12203f7304322e8032591eb0d528192ec9066
+kernel/windows8/pe32_console26.inc 521d233e2474e275eaa98523acd6b7aabd3ad5fc7f455e953bad0a36693e3c55
+kernel/windows8/path-access147.inc 458acfbf5217537ce0569d373c482594a473398e9bbe8d4169db1e2be3da6ee7
+kernel/windows8/path143.inc 1414e44180d6627b9cf243057a264c97cdee504d3dd5a12014e5cf3eca79c673
+kernel/windows8/protected143.inc e053283827e187c1a6d5ab50864b4f2029ffd909fa22454b143348cf760d4fbb
+kernel/windows8/path-core143.inc 4a4f9894ec60747e02203f0f08d7c16d8c38b9b8dc5015a09365e4f199dad3d2
+kernel/windows8/unicode143.inc 7e53b8018d924aa80cfa9a75d28da68aa6a3ccf4fb27138b8e06be7109a082f5
+kernel/windows8/unicode-table143.inc d3c4ff60ac7ea152682746efc92deb4d00216547dd580abec9ca534c03271171
+include/engine/wintxn147.h a372f5958fd92b9fe725f602941af69708e8248eba1ec0ed3adc31c3db2f59e4
+include/engine/winproduct147.h 1edfd69c16fef3f34b5146518a3ee6d6077b0081599ccde3cc69d1206d47c24c
+include/engine/windows8.h fdddbc14d9ca1950852d5113f2f83aba998b3b5a1b929b0421911d01216f1d56
+runtime/sha256.c 7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432
+production 0 matched None
+detected 1 import '"GetTempPathW",2'
+detected 2 stale identity 'generation==space->app_generation1410'
+detected 3 missing owner 'space->named_owner1410[0]&&'
+detected 4 wrong app 'root,sizeof(root),space->app_id1410'
+detected 5 default 'if(api==X86_TEMP32||api==X86_TEMP_A36)return pe32_temp32(args,api==X86_TEMP_A36);'
+detected 6 size query 'if(args[0]<=n)return n+1;'
+detected 7 short buffer 'if(args[0]<=n)return n+1;'
+detected 8 null buffer 'if(args[0]&&!args[1])'
+detected 9 inaccessible output '2*(n+1),1)?pe32_error1410(998,0):n'
+detected 10 narrow bytes 'if(args[0]<=bytes)return bytes+1;'
+detected 11 narrow short 'if(args[0]<=bytes)return bytes+1;'
+detected 12 narrow written 'user8(args[1],path,bytes+1,1)'
+detected 13 TMP priority '"TMP","TEMP"'
+detected 14 TEMP normalization '(!error&&size==1)'
+detected 15 profile fallback '"USERPROFILE"'
+detected 16 ANSI size 'if(a[2]<size)return size;'
+detected 17 ANSI value 'pe32_error1410(0,size-1)'
+detected 18 ANSI missing 'if(error)return pe32_error1410(error,0);\n uint16_t c;'
+detected 19 unterminated 'if(off>=units||user8'
+detected 20 private root 'app_work_root1411("Temp/",temporary)'
+detected 21 foreign denied 'if(!app_temp_enabled1410()||!prefix8(path,input8.product_root))return 0;'
+detected 22 other user 'return prefix8(path,directory);'
+Compiled i386 gate and import entry, TEMP and ANSI lookups, path policy, grants and identity checks. Simulated user memory, generation store and V6 volume. No guest or disk execution.

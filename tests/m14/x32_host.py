@@ -92,7 +92,7 @@ src+=part(calls,'static unsigned pe32_error1410','#include')
 src+=part(console,'static unsigned pe32_env_lookup32','static uint32_t clamp26')
 # Execute the actual dispatch checks and TempPath branch. Unexpected calls abort.
 src+=part(calls,'static uint32_t dispatch_pe321410',' if(api>=X86_SCALE36')
-src+=part(calls,' if(api==X86_TEMP32)',' if(api==X86_SETDIR_W36')+' abort();}\n'
+src+=part(calls,' if(api==X86_TEMP32||',' if(api==X86_SETDIR_W36')+' abort();}\n'
 tests=r"""
 #define CHECK(x,msg) do{if(!(x)){puts(msg);return 1;}}while(0)
 #define ENV(s) do{input8.environment=4096;input8.environment_bytes=sizeof(u##s);memcpy(ram+4096,u##s,sizeof(u##s));}while(0)
