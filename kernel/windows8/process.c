@@ -2270,8 +2270,12 @@ static int64_t dependency_request1412(uint64_t address,unsigned resolved){
  return 0;
 }
 #endif
-/* Both ABIs reach this operation only after path resolution. Recheck
- * the write grant and the directory contents at mutation time. */
+/* Resize at the shared file position. Both entry points resolve a live
+ * handle before this check. Do not silently extend a read-only grant. */
+static unsigned file_end36(file8 *grant){
+ if(!(grant->access&2))return 5;
+ return file_resize143(file_objects143[grant->object],*file_position143(grant));
+}
 /* Shared V6 cursor for Win64 and i386. The cursor is the next volume
  * index, zero denotes exhaustion and negative values carry OS errors. */
 static int64_t directory_next36(const char *path,uint64_t cursor,w8_file_info *info){
@@ -2296,6 +2300,8 @@ static int64_t directory_next36(const char *path,uint64_t cursor,w8_file_info *i
  }
  return 0;
 }
+/* Both ABIs reach this operation only after path resolution. Recheck
+ * the write grant and the directory contents at mutation time. */
 static int64_t directory_change36(const char *path,unsigned b){
  if(b!=16&&b!=17)return -87;
  if(!path8(path,1))return -5;const v6_entry*entry=find8(path);if(b==17){if(!entry)return -3;if(entry->kind!=2)return -267;for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*child=m6_volume()->entries+i;if(child->kind&&!equal8(child->path,path)&&prefix8(child->path,path)){
@@ -2563,7 +2569,7 @@ static int64_t dispatch8(trap_frame*f){
   if(string8(d,target,256))return -998;return -(int64_t)file_move143(path,target,(unsigned)e);}int slot=file_handle143(a);if(slot<0)return -6;file8*grant=files8+slot;file_object143*object=file_objects143[grant->object];
   switch(b){case 1:return d>4096?-87:file_read143((unsigned)slot,c,(unsigned)d);case 2:return d>4096?-87:file_write143((unsigned)slot,c,(unsigned)d);
    case 3:return file_seek143((unsigned)slot,(int64_t)c,(unsigned)d);case 4:return (int64_t)object->size;
-   case 5:return !(grant->access&2)?-5:-(int64_t)file_resize143(object,(*file_position143(grant)));
+   case 5:return -(int64_t)file_end36(grant);
    case 6:return !(grant->access&2)?-5:-(int64_t)file_flush143(object);
    case 7:return -(int64_t)close8((unsigned)slot,1);
    case W8_FILE_GET_TIMES:

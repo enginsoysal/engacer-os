@@ -167,6 +167,12 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_FORMAT_W36||api==X86_FORMAT_A36)return pe32_message36(args,api==X86_FORMAT_W36);
  if(api==X86_MODULE_W36||api==X86_MODULE_A36)return pe32_module_handle36(args[0],api==X86_MODULE_W36);
  if(api>=X86_FIND_A36&&api<=X86_FIND_CLOSE36)return pe32_find36(api,args);
+ if(api==X86_EOF36){
+  int slot=file_handle143(args[0]);
+  if(slot<0)return pe32_error1410(6,0);
+  unsigned error=file_end36(files8+slot);
+  return error?pe32_error1410(error,0):1;
+ }
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);
