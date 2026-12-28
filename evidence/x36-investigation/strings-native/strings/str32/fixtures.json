@@ -1,0 +1,11 @@
+{
+  "strprobe": {
+    "product": "{FDBC3C2E-F83E-4767-A70F-2FA7562098A6}",
+    "arch": "Intel;1033",
+    "files": {
+      "strprobe.exe": "9c719a77a75a011d8a98fb54905291f14551543aa12730c4d2c55d5ffd687ef2"
+    },
+    "sha256": "c4afd65b62e5c66d759de3e9397de9ece1b52a8df6013dd3f955ade4410441be"
+  },
+  "challenge": "a8250b8879aac3acdd9c1fd5cc289e9769432233cb4a8264882561d8d5f772eb"
+}

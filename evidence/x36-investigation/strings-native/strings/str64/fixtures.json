@@ -1,0 +1,11 @@
+{
+  "strprobe": {
+    "product": "{A8F4C135-3C26-4E2A-97DC-3F3A9D1865E4}",
+    "arch": "x64;1033",
+    "files": {
+      "strprobe.exe": "d371bce68a6698d8340559ef5b78e76a72cf994dc121062266680ce37351dd15"
+    },
+    "sha256": "ab8932bd1e33cc8ab37453a49716041f3ba859cef3104d50fcd1879986f80030"
+  },
+  "challenge": "a8250b8879aac3acdd9c1fd5cc289e9769432233cb4a8264882561d8d5f772eb"
+}

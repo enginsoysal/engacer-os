@@ -1,0 +1,7 @@
+pe32_strings36.inc 2a47d0d3ac93f5a6ed3a117d4ed276d9c388c6eb284f01bf20b1513b351f673c
+matched 4096 pairs  0
+detected return (uint32_t)i; 1
+detected if(!first)return (uint32_t)a; 4
+detected (x-y) 5
+detected i==args[2] 6
+Hosted RAM only. No guest or real page tables.
