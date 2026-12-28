@@ -429,6 +429,15 @@ static HANDLE MS f_GetStdHandle(int32_t kind);
 static int MS f_ReadFile(HANDLE h,void *out,unsigned size,unsigned *got,void *overlapped);
 static int MS f_WriteFile(HANDLE h,const void *in,unsigned size,unsigned *written,void *overlapped);
 #ifdef ENGINE_M14
+#include <engine/crterror36.h>
+static int MS f_MessageBoxW(HANDLE,const WCHAR*,const WCHAR*,unsigned);
+static int error_mode36;
+static int MS f__set_error_mode(int mode){
+ int old=error_mode36;
+ if((unsigned)mode>3){*f__errno()=22;return -1;}
+ if(mode!=3)error_mode36=mode;
+ return old;
+}
 #include "crt-legacy1413.inc"
 #endif
 static uint32_t MS f_GetLastError(void);
@@ -3178,7 +3187,7 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
  API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),
- API8(_callnewh,2),API8(_amsg_exit,2),
+ API8(_callnewh,2),API8(_amsg_exit,2),API8(_set_error_mode,2),
  API8(_vsnwprintf,2),API8(fopen,2),API8(fclose,2),API8(fgets,2),API8(_fileno,2),API8(_setmode,2),
  API8(InitOnceInitialize,1),API8(InitOnceBeginInitialize,1),API8(InitOnceComplete,1),API8(InitOnceExecuteOnce,1),
  {"?_set_new_handler@@YAP6AH_K@ZP6AH0@Z@Z",(void*)(uintptr_t)&f__set_new_handler,2},
@@ -3542,5 +3551,5 @@ void init_win8(void){
 #ifdef ENGINE_M14
  crt_initialize_standard1413();
 #endif
- process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)app_type8;(void)error8;(void)file_oem8;
+ process_started8=sys8(W8_SYS_TIME,0,0,0,0,0);(void)error8;(void)file_oem8;
 }

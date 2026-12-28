@@ -126,6 +126,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_event36.inc"
 #include "pe32_mapping36.inc"
 #include "pe32_pipe28.inc"
+#include "pe32_error36.inc"
 #include "pe32_shared36.inc"
 #include "pe32_paths36.inc"
 #include "pe32_text36.inc"
@@ -305,6 +306,19 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   if(api==X86_NORMAL_EXIT36)finish8(args[0]);
   return 0;
  }
+ if(api==X86_APP_TYPE36){spaces142[active_space142]->crt_type36=args[0];return 0;}
+ if(api==X86_ERROR_MODE36){
+  private_space142 *space=spaces142[active_space142];
+  unsigned old=space->crt_error_mode36;
+  if(args[0]>3){
+   uint32_t invalid=22;
+   user8(threads142[current142].teb+512,&invalid,4,1);
+   return UINT32_MAX;
+  }
+  if(args[0]!=3)space->crt_error_mode36=args[0];
+  return old;
+ }
+ if(api==X86_AMSG36)return pe32_amsg36(frame,args[0]);
  if(api==X86_COMMODE36)return PE32_COMMODE36;
  if(api==X86_FMODE36)return PE32_FMODE36;
  if(api==X86_ENV_PTR36)return ARGS_PAGE36;

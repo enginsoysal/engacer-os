@@ -65,34 +65,14 @@ static int MS f__callnewh(size_t bytes)
 
 static NORETURN void MS f__amsg_exit(unsigned error)
 {
- static const char *const details[]={
-  [2]="floating point support not loaded",
-  [8]="not enough space for arguments",
-  [9]="not enough space for environment",
-  [16]="not enough space for thread data",
-  [17]="unexpected multithread lock error",
-  [18]="unexpected heap error",
-  [19]="unable to open console device",
-  [24]="not enough space for the exit table",
-  [25]="pure virtual function call",
-  [26]="not enough space for stdio initialization",
-  [27]="not enough space for lowio initialization",
-  [28]="unable to initialize heap",
-  [30]="CRT not initialized",
-  [31]="CRT initialized more than once",
-  [32]="not enough space for locale information",
-  [33]="managed code called from native initialization",
-  [34]="incorrect CRT loading"
- };
- const char *detail=error<sizeof(details)/sizeof(*details)?details[error]:0;
- char message[128]="\r\nruntime error";
- if(detail){
-  char code[]={' ','R','6','0',(char)('0'+error/10),(char)('0'+error%10),0};
-  append8(message,code,sizeof(message));
-  append8(message,"\r\n- ",sizeof(message));
-  append8(message,detail,sizeof(message));
+ char message[128];
+ crt_message36(error,message);
+ if(error_mode36==2||(!error_mode36&&app_type8==2)){
+  WCHAR text[128];
+  unsigned i=0;
+  do{text[i]=(unsigned char)message[i];}while(message[i++]);
+  if(f_MessageBoxW(0,text,u"Runtime Error",0x10))exit8(255);
  }
- append8(message,"\r\n",sizeof(message));
  unsigned written;
  if(!f_WriteFile(f_GetStdHandle(-12),message,len8(message),&written,0))print8(message);
  exit8(255);
