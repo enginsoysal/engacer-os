@@ -28,6 +28,7 @@ enum {
  X86_MB36,X86_WC36,X86_STRCPY36,X86_STRCAT36,X86_STRCMP36,X86_CMPTIME36,X86_GETTIME36,X86_SETTIME36,
  X86_CS_INIT36,X86_CS_SPIN36,X86_CS_EX36,X86_CS_ENTER36,X86_CS_TRY36,X86_CS_LEAVE36,X86_CS_DELETE36,
  X86_FILE_ANSI36,X86_SET_ANSI36,X86_SET_OEM36,X86_GET_ACP36,X86_GET_OEM36,
+ X86_MODNAME_W36,X86_MODNAME_A36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -76,6 +77,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"TryEnterCriticalSection",1,0},{"LeaveCriticalSection",1,0},{"DeleteCriticalSection",1,0},
  {"AreFileApisANSI",0,0},{"SetFileApisToANSI",0,0},{"SetFileApisToOEM",0,0},
  {"GetACP",0,0},{"GetOEMCP",0,0},
+ {"GetModuleFileNameW",3,0},{"GetModuleFileNameA",3,0},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

@@ -2294,8 +2294,31 @@ static NORETURN void MS f_FreeLibraryAndExitThread(HANDLE module,unsigned code){
  f_ExitThread(code);
 }
 #endif
-static unsigned MS f_GetModuleFileNameW(HANDLE module,WCHAR*out,unsigned cap){if(!cap||!out){last8(87);return 0;}const char*path=pe8_path(module?module:pe8_main());if(!path){last8(126);return 0;}char win[512];winpath8(path,win,512);WCHAR wide[512];int n=utf8_to16(win,wide,512);if(n<0){last8(206);return 0;}if((unsigned)n>=cap){widecopy8(out,wide,cap);last8(122);return cap;}widecopy8(out,wide,cap);return (unsigned)n;}
-static unsigned MS f_GetModuleFileNameA(HANDLE module,char*out,unsigned cap){WCHAR wide[512];unsigned n=f_GetModuleFileNameW(module,wide,512);if(!n)return 0;char value[1024];if(utf16_to8(wide,value,1024)<0)return 0;unsigned bytes=len8(value);if(cap<=bytes){copy8(out,value,cap);last8(122);return cap;}copy8(out,value,cap);return bytes;}
+#include <engine/winmodule36.h>
+static unsigned module_name36(HANDLE module,void *out,unsigned cap,unsigned wide){
+ if(!cap){last8(122);return 0;}
+ if(!out){last8(998);return 0;}
+ char win[512];WCHAR units[512];
+ const char *path=pe8_path(module?module:pe8_main());
+ if(path)winpath8(path,win,sizeof(win));
+ else if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){
+  copy8(win,"C:\\Windows\\System32\\",sizeof(win));
+  append8(win,provider_names145[(module-0x70000000)/65536],sizeof(win));
+ }else{last8(126);return 0;}
+ int n=utf8_to16(win,units,512);
+ if(n<0){last8(1113);return 0;}
+ void *text=wide?(void*)units:(void*)win;
+ unsigned bytes,result=module_result36(text,wide,wide?(unsigned)n:len8(win),cap,&bytes);
+ memcpy(out,text,bytes);
+ if(result==cap)last8(122);
+ return result;
+}
+static unsigned MS f_GetModuleFileNameW(HANDLE module,WCHAR*out,unsigned cap){
+ return module_name36(module,out,cap,1);
+}
+static unsigned MS f_GetModuleFileNameA(HANDLE module,char*out,unsigned cap){
+ return module_name36(module,out,cap,0);
+}
 #ifdef ENGINE_M14
 #include "search-path1411.inc"
 #endif
