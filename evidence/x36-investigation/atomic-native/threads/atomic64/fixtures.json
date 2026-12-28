@@ -1,0 +1,11 @@
+{
+  "atomicprobe": {
+    "product": "{BF8E18AB-A538-4CC7-8B96-B222374DBDCB}",
+    "arch": "x64;1033",
+    "files": {
+      "atomicprobe.exe": "19432b9bfc0aa077a0bb99b7093be75046c53981635b87c70a1c1f9c8b35a01a"
+    },
+    "sha256": "2cbe7c45962386f141074cc9339cf0af071e5f47661ae156171f56fbf445b180"
+  },
+  "challenge": "63d10a8b537b961d94e9052af365719884f55c6e2e0689e3d485ecbfbd7f6d18"
+}

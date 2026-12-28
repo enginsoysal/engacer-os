@@ -1,0 +1,11 @@
+{
+  "atomicprobe": {
+    "product": "{E49CB021-1B8B-459E-BBD2-2C1C6C080FC6}",
+    "arch": "Intel;1033",
+    "files": {
+      "atomicprobe.exe": "166d03201ef9ae7b5ec944b8ca442e0ca4f7aeca23f5e38e6393b5abc603d949"
+    },
+    "sha256": "e56cff02c7cff478ad181c7890cd6850cda9b647f9ada0d96abf55d30b0b105b"
+  },
+  "challenge": "63d10a8b537b961d94e9052af365719884f55c6e2e0689e3d485ecbfbd7f6d18"
+}

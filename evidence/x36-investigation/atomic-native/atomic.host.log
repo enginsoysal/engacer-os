@@ -1,0 +1,10 @@
+winatomic36.h 1147cb6fb21ca79737650ea41092a6e7b86397a2b4b65c49aa803dbd075e0057
+production 0  
+detected 1 __atomic_exchange_n(p,value, __atomic_exchange_n(p,0,
+detected 2 return expected; return value;
+detected 3 &expected,value,0 &expected,10,0
+detected 4 __atomic_fetch_add __atomic_add_fetch
+detected 5 __atomic_sub_fetch __atomic_fetch_sub
+detected 6 __atomic_add_fetch __atomic_fetch_add
+detected 7 return __atomic_exchange_n p[1]=0;return __atomic_exchange_n
+Single-thread host arithmetic only. Guest dispatch and thread observations are separate.

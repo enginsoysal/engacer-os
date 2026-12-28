@@ -1,0 +1,10 @@
+{
+  "sha256": "b9a521259603087aee2affe4bfec2bab7f3f2395aa4e619b726481f407395f9b",
+  "offsets": {
+    "InterlockedExchange": 635024,
+    "InterlockedCompareExchange": 627713,
+    "InterlockedIncrement": 637265,
+    "InterlockedDecrement": 656497,
+    "InterlockedExchangeAdd": 631313
+  }
+}
