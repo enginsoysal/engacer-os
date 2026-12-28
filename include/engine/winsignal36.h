@@ -6,7 +6,7 @@ static inline unsigned signal_slot36(unsigned sig){
  return sig==4?0:sig==8?1:sig==11?2:3;
 }
 static inline unsigned signal_class36(unsigned code,unsigned *subtype){
- static const unsigned fp[]={0x82,0x83,0x86,0x81,0x84,0x8c,0x85};
+ static const unsigned fp[]={0x82,0x83,0x86,0x81,0x84,0x8a,0x85};
  *subtype=0;
  if(code==0xc0000005u)return 11;
  if(code==0xc000001du||code==0xc0000096u)return 4;
