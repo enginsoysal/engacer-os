@@ -50,6 +50,7 @@ def fixtures(d):
 
 proc=read('kernel/windows8/process.c')
 api=read('kernel/windows8/pe32_apis1410.inc')
+api=api.replace('#include "pe32_seh36.inc"',read('kernel/windows8/pe32_seh36.inc')).replace('#include "pe32_cpp36.inc"',read('kernel/windows8/pe32_cpp36.inc'))
 calls=read('kernel/windows8/pe32_calls1410.inc')
 dll=read('kernel/windows8/pe32_dll25.inc')
 trap=read('include/engine/process.h')
@@ -180,7 +181,7 @@ source+=mapper.replace('#include <engine/winpe32_1410.h>','')
 source+=portion(calls,'static unsigned pe32_error1410(', '#include "pe32_memory22.inc"')
 source+='static int pe32_trace20(void){return 0;} static void pe32_field20(unsigned n){(void)n;}\n'
 source+=portion(api,'typedef struct {const char *name;', 'static unsigned pe32_bind_imports1410(')
-source+=portion(api,'static unsigned pe32_install_thunks1410(','static inline unsigned pe32_start1410(')
+source+=portion(api,'static unsigned pe32_install_thunks1410(','static __attribute__((noinline)) unsigned pe32_command36(')
 ex=read('kernel/windows8/pe32_exception1410.inc')
 source+=portion(ex,'static unsigned pe32_executable1410(', 'static unsigned pe32_set_filter1410(')
 
@@ -265,15 +266,15 @@ mutations=[
  ("document grant",'if(!(flags&2)&&!path8(result->native,0))return -5;',''),
  ("missing",'if(!file)return 126;', 'if(!file)return 0;'),
  ("document is not a private DLL",'if(!prefix8(resolved.native,input8.product_root))return 5;', ''),
- ("malformed sibling",'if(find8(path))return 0;', 'if(find8(path)&&find8(path)->size)return 0;'),
+ ("malformed sibling",'if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)', 'if(find8(path)&&find8(path)->size)return 0;\n }\n if(!qualified&&(search&0x400)'),
  ("storage failure",'if(v6_verify(m6_volume(),path))return 1117;', ''),
- ("malformed sibling",'if(find8(path))return 0;', 'if(0)return 0;'),
+ ("malformed sibling",'if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)', 'if(0)return 0;\n }\n if(!qualified&&(search&0x400)'),
  ("qualified system",'if(equal8(m->path,path)){','if(1){'),
  ("system cache",'if(equal8(m->path,path)){','if(0){'),
- ("cache respects grants",'||!path8(path,0))return 5;',')return 5;'),
+ ("cache respects grants",'||!path8(path,0))return 5;\n  if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)',')return 5;\n  if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)'),
  ("pending binding",'if(m->binding)return 193;', ''),
  ("ambiguous sibling",'if(matches>1)return 123;',''),
- ("fallback",'if(find8(path))return 0;','return 0;'),
+ ("fallback",'if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)','return 0;\n }\n if(!qualified&&(search&0x400)'),
  ("full cache",'if(equal8(m->path,path)){','if(l->count<3&&equal8(m->path,path)){'),
  ("source scope",'||!prefix8(input8.source,input8.product_root))return 5;',')return 5;'),
  ("unmap",'virtual_pages141-=pages;', '')

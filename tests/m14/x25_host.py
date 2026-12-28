@@ -51,6 +51,7 @@ def fixtures(d):
 
 proc=read('kernel/windows8/process.c')
 api=read('kernel/windows8/pe32_apis1410.inc')
+api=api.replace('#include "pe32_seh36.inc"',read('kernel/windows8/pe32_seh36.inc')).replace('#include "pe32_cpp36.inc"',read('kernel/windows8/pe32_cpp36.inc'))
 calls=read('kernel/windows8/pe32_calls1410.inc')
 dll=read('kernel/windows8/pe32_dll25.inc')
 trap=read('include/engine/process.h')
@@ -69,7 +70,7 @@ source+=portion(trap,'typedef struct {','_Static_assert')
 source+=portion(api,'#define PE32_THUNKS1410','typedef struct {const char *name;')
 
 source+=r"""
-typedef struct {unsigned compat_x86,compat_error[16],seal_mask36,search_flags36;char *search_dir36;void *dll25;} private_space142;
+typedef struct {unsigned compat_x86,compat_error[16],seal_mask36,search_flags36;char *search_dir36;void *dll25;char *cwd36;} private_space142;
 static private_space142 space={.compat_x86=1},*spaces142[]={&space};
 static unsigned current142,active_space142; static unsigned thread_token142(unsigned i){return 0x40000100+i;} static void finish8(unsigned);
 static struct {unsigned process_id; char product_root[256],source[256],user_root[256],windows_root[256],startup_directory[256];} input8={63,"/Applications/Windows/sample","/Applications/Windows/sample/bin/tool.exe","/Users/Guest","C:\\Program Files\\Sample",""};
@@ -172,7 +173,7 @@ source+=mapper.replace('#include <engine/winpe32_1410.h>','')
 source+=portion(calls,'static unsigned pe32_error1410(', '#include "pe32_memory22.inc"')
 source+='static int pe32_trace20(void){return 0;} static void pe32_field20(unsigned n){(void)n;}\n'
 source+=portion(api,'typedef struct {const char *name;', 'static unsigned pe32_bind_imports1410(')
-source+=portion(api,'static unsigned pe32_install_thunks1410(','static inline unsigned pe32_start1410(')
+source+=portion(api,'static unsigned pe32_install_thunks1410(','static __attribute__((noinline)) unsigned pe32_command36(')
 ex=read('kernel/windows8/pe32_exception1410.inc')
 source+=portion(ex,'static unsigned pe32_executable1410(', 'static unsigned pe32_set_filter1410(')
 source+=dll.replace('__asm__ volatile("invlpg (%0)"::"r"(va):"memory");','')

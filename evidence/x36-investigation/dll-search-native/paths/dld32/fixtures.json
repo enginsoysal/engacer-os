@@ -1,0 +1,13 @@
+{
+  "dldprobe": {
+    "product": "{FF44FD73-3035-49F3-945D-3497A155121C}",
+    "arch": "Intel;1033",
+    "files": {
+      "dldprobe.exe": "78f007cff742081836d6d0086f8ee39701c6c348dab7997b11e18403ebf36040",
+      "peer.dll": "e80c147e591ea9ba3d520f830a6b5c3db33bb1ea258ba899459397f81c4ae22c",
+      "marker.dll": "b7a5454e65f9c5985de9685b5561abdd24083877c1416228b2449db8ab230544"
+    },
+    "sha256": "862510a3765ae66c157f7fbab687a488ccbe81aba9fa7e4c8693643ff9afbd26"
+  },
+  "challenge": "06645b2801d58afb7c662c0708c09d5d83ad0e3b97c04c6714e46ab91ea87039"
+}

@@ -1,0 +1,13 @@
+{
+  "dldprobe": {
+    "product": "{5625B417-7021-4801-83E8-8569635EFD97}",
+    "arch": "x64;1033",
+    "files": {
+      "dldprobe.exe": "fa27068edbb98262fb1b89f75da55a9dd9723860956f2b41b76d8906d2c5004d",
+      "peer.dll": "a35ffb1b1ca5e15c8f1267c816a29b0ae8f872053ed17adf33dd03ccf8373f15",
+      "marker.dll": "9e678687f26f88874694c6724c1f701dc25d71f356976bdd6474d068966dd82f"
+    },
+    "sha256": "2cce568b234f8b7d6e32876451332a9af0b69ca6d9ebad6eb78aa89ee2135b75"
+  },
+  "challenge": "06645b2801d58afb7c662c0708c09d5d83ad0e3b97c04c6714e46ab91ea87039"
+}

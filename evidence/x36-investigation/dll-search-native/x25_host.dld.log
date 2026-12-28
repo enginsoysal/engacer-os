@@ -1,0 +1,41 @@
+kernel/windows8/process.c 3523b1c458bb0b65ab858317f58f883462ba873d8bfd3bb0535877c5eff87c00
+kernel/windows8/pe32_apis1410.inc e1882f1e67c0cb3e1c26c66e0ebe138adc325b1753669e248af5cf197fd9294d
+kernel/windows8/pe32_seh36.inc 684b9880b93c7d095f57086e68bd8bf55fb0d1c2a2d43290808a781fe3b5b765
+kernel/windows8/pe32_cpp36.inc aee0cf4c0cc0ab53b1dd429db6147f44fe2df95cfd5cd7c88067390482725b37
+kernel/windows8/pe32_calls1410.inc 6ac94b58ff85fd9271c45503358d91456f4f26bc161686e3cb45265dc8f5688e
+kernel/windows8/pe32_dll25.inc 92c8c9eed71af1a0f9cb6d096fceed9383513d52113b6dde6d16410edd7ef9dd
+include/engine/process.h e77a0cd59a9804e0b283f71a5289dba447aec4a2f5f34d1769643dbcf2f991f3
+kernel/windows8/unicode143.inc 7e53b8018d924aa80cfa9a75d28da68aa6a3ccf4fb27138b8e06be7109a082f5
+kernel/windows8/unicode-table143.inc d3c4ff60ac7ea152682746efc92deb4d00216547dd580abec9ca534c03271171
+kernel/windows8/path-core143.inc 4a4f9894ec60747e02203f0f08d7c16d8c38b9b8dc5015a09365e4f199dad3d2
+kernel/windows8/path143.inc 1414e44180d6627b9cf243057a264c97cdee504d3dd5a12014e5cf3eca79c673
+include/engine/windows8.h 1dfdba6cab968a029fe1a559f3a2971452c39dc25a3a39648e85aa635e3404f6
+kernel/windows8/pe32_1410.inc 252a5be1befb6196eba5a1d4d715e4b9245769b488a5d7604f70112af7c5868a
+include/engine/winpe32_1410.h 1b21fb543fc2746e96f79b101f6f91509d6676979ac751068d6873937a43177e
+kernel/windows8/pe32_exception1410.inc fb373b68d59bd589414516b6c165bdf6207a866458aff3a4d5e80bedb2ab81dd
+birch.dll d7094c649e15c00458b93261b016b6244140b0ff8ca0d39af4a2a07a10679e3a
+maple.dll aabd86cf8a094e3f159b4b12a9705bdd42e712a03e8584d2a74be331a998c018
+production 0 matched None
+detected 1 delay retain '++l->builtin_refs36[i];'
+detected 2 delay release '--l->builtin_refs36[k];'
+detected 3 delay missing 'return address?address:pe32_error1410(127,0);'
+detected 4 ANSI binding '"LoadLibraryA"'
+detected 5 ANSI encoding 'if((uint8_t)name[j]>=128)'
+detected 6 serialized 'if(l&&l->busy)return pe32_error1410(170,0);'
+detected 7 missing export 'return *target?0:127;'
+detected 8 verify 'if(v6_verify(m6_volume(),path))return 1117;'
+detected 9 leaf relocation 'value+=delta;'
+detected 10 IAT 'if(user8(base+iat,&target,sizeof(target),1))'
+detected 11 protection 'section->flags&0x20000000u?0:'
+detected 12 leaf attach 'PE32_DLL_RETURN25,m->base,attach,0'
+detected 13 leaf attach 'stack-=4;'
+detected 14 root attach 'if(!l->modules[i].attached)'
+detected 15 return 'l->loading?l->modules[l->root].base:1'
+detected 16 unknown export 'if(!equal8(symbol,name))'
+detected 17 ANSI release '++l->modules[l->root].refs'
+detected 18 missing dependency 'virtual_pages141-=pages;'
+detected 19 failed leaf detach 'm->attached=1;'
+detected 20 failed leaf 'l->error=1114;'
+detected 21 case 'equal_utf8_143(name,len,tail+first,n)==1'
+Validated DLL kind, sibling lookup, integrity errors, dependency binding, relocations, callbacks, rollback, reference accounting and cleanup.
+Pages, volume, path policy, thread identity, V6 verification response and DllMain returns simulated. No guest executed.
