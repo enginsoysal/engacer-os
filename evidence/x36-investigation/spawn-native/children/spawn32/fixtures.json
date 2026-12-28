@@ -1,0 +1,13 @@
+{
+  "spawnprobe": {
+    "product": "{8FE03281-9A02-4CAC-B80D-A40D8FB048B9}",
+    "arch": "Intel;1033",
+    "files": {
+      "spawnprobe.exe": "d3ff1b8c1e35cc7a814aa27071b530c4dcfb4c44117550734f74171f11b6d4ff",
+      "same.exe": "96c3b084bb1e29b41ebc23870b82f566901c6db555a29e58e9b2b1df63a2feb1",
+      "other.exe": "220a6b33cde16d31b0d9e8362189f77dc50b2489ba1ac47e375243eb564cc7cf"
+    },
+    "sha256": "99945399012fed34098ba8ee213faaf040dde43f111858d62ae738ca1ae422a6"
+  },
+  "challenge": "19d057397826cf689e98c56528ed96566dec203d54c7f5a70e0c4806dc2422af"
+}

@@ -1,0 +1,13 @@
+{
+  "spawnprobe": {
+    "product": "{F3A3C6E4-975F-4BBD-B0C9-5D2B237AC340}",
+    "arch": "x64;1033",
+    "files": {
+      "spawnprobe.exe": "f1d61a8ffaa76983940a23b5cdd636d1d165789cbfc7881ff93e715362f7cfb0",
+      "same.exe": "220a6b33cde16d31b0d9e8362189f77dc50b2489ba1ac47e375243eb564cc7cf",
+      "other.exe": "96c3b084bb1e29b41ebc23870b82f566901c6db555a29e58e9b2b1df63a2feb1"
+    },
+    "sha256": "0ae6c989703d496f3b1f3e16cf9b2cb658ee7cd95f0e9b5b0bd6e45b04319176"
+  },
+  "challenge": "19d057397826cf689e98c56528ed96566dec203d54c7f5a70e0c4806dc2422af"
+}

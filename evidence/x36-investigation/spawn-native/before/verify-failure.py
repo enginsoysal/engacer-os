@@ -1,0 +1,138 @@
+from pathlib import Path
+import struct,json,re,hashlib
+w=Path(__file__).parent
+def read(n):return json.loads((w/n).read_bytes())
+def sha(b):return hashlib.sha256(b).hexdigest()
+def need(cond,msg):
+    if not cond:raise ValueError(msg)
+stamp=read('native.json')
+need(stamp['source']=='3054a602234ef0f95e46b2b0e9a2e5d18deb0818','source')
+challenge=(w/'challenge.bin').read_bytes()
+
+need(len(challenge)==128,'challenge')
+def one(bits,raw,fresh):
+    need(len(raw)==640,'size')
+    h=struct.unpack_from('<160I',raw)
+    pid=h[1]
+    need(pid and h[:8]==(bits,pid,1,1,0,fresh,0,127) and h[56]==1,'headers '+str(h[:12]))
+    need(raw[64:192]==challenge,'challenge')
+    need(h[8:11]==(0,2,0),'missing child '+str(h[8:11]))
+    for k,i in enumerate((64,80)):
+        width=bits if not k else 96-bits
+        if bits==32:
+            expected=134 if fresh and not k else 259
+            need(h[i+5:i+10]==(0xffffffff,1,expected,1,1),'recorded wait failure')
+            need(h[i:i+3]==(1,0,1) and h[i+3] and h[i+3]!=pid and h[i+4],'child process')
+            continue
+        need(h[i:i+3]==(1,0,1) and h[i+3] and h[i+3]!=pid and h[i+4] and h[i+5:i+10]==(0,1,100+width+fresh*2+k,1,1),'process '+str(h[i:i+10]))
+    return pid
+def cpu(key,x):
+    bits=int(key[-2:])
+    cpus=x['cpus']
+    need(sorted((v['cpu-index'],v['apic']) for v in cpus)==[(0,0),(1,1)],'vCPU topology')
+    code=(w/Path(key).name/'headers.log').read_text()
+    ip=sum(int(re.search(k+r': (0x[0-9A-Fa-f]+)',code)[1],16) for k in ('AddressOfEntryPoint','ImageBase'))
+    rows=read(key+'/cpu.json')['records']
+    for abi,addr in [(32,0x401000),(64,0x140001000)]:
+        subset=[r for r in rows if int(r['ip'],16)==addr]
+        need(len(subset)>=(4 if bits==abi else 2) and all(r['cpl']==3 and 'DPL=3 CS'+str(abi) in r['cs'] for r in subset),'guest entry mode '+str(rows))
+    need(ip==(0x401000 if bits==32 else 0x140001000),'entry')
+def report(bits,raw,fresh):
+    a=one(bits,raw,0)
+    b=one(bits,fresh,1)
+    need(a!=b,'PID reuse')
+    return a,b
+def validate(key):
+    bits=int(key[-2:])
+    x=read(key+'/observation.json')
+    fixtures=read(Path(key).name+'/fixtures.json')
+    case=fixtures['spawnprobe']
+    docs='/Users/Owner/Documents/'
+    msi='/Users/Owner/Downloads/spawnprobe.msi'
+    target='/Applications/Windows/'+case['product']
+    path=docs+'report.bin'
+    log=(w/key/'boot1.log').read_text()
+    need(x['build']==stamp['build'] and 'ENGINE_OS_KERNEL_ENTRY build='+stamp['build'] in log,'build')
+    need(x['runtime']==stamp['runtime'] and len(x['runtime'])==3,'runtime')
+    need(x['proof']['source_sha256']==x['proof']['clone_sha256']==read('base.json')['disk'],'clone')
+    need(not re.search(r'M8_JOB_FAILED|M8_PROCESS_FAULT|KERNEL_PANIC|QUARANTIN|0x0*45d\b|ERROR_IO_DEVICE|\b1117\b',log,re.I),'guest health')
+    need(case['arch']==('Intel;1033' if bits==32 else 'x64;1033'),'installer architecture')
+    need(target not in x['before']['files'],'clean')
+    need(sha(challenge)==fixtures['challenge'],'seed')
+    raw=(w/key/'report.bin').read_bytes()
+    fresh=(w/key/'restart.bin').read_bytes()
+    pids=report(bits,raw,fresh)
+    children={}
+    root='C:\\Program Files'+(' (x86)' if bits==32 else '')+'\\SpawnProbe\\'
+    ids=set(pids)
+    for i in range(4):
+        k=i%2
+        h=struct.unpack('<160I',fresh if i>=2 else raw)
+        pid=h[67+16*k]
+        need(pid not in ids,'duplicate PID')
+        ids.add(pid)
+        image=root+('other.exe' if k else 'same.exe')
+        directory='C:\\Users\\Owner\\Documents'
+        arg=''.join(chr(65+(b&15)) for b in challenge[k*16:k*16+16])
+        command=f'"{image}" "two words" {arg} {i}'
+        children[docs+f'child{i}.bin']=struct.pack('<4I128s128s256s',96-bits if k else bits,pid,len(directory),len(image),directory.encode(),image.encode(),command.encode())
+    actual={}
+    for index,disk in enumerate([x['before'],x['boot1-begin'],x['install-spawnprobe']['disk'],x['run']['disk'],x['fresh']['disk'],x['boot1-end']]):
+        hashes=disk['hashes']
+
+        for k,v in x['runtime'].items():need(hashes[k]['sha256']==v,'runtime bytes')
+        need(hashes[msi]['sha256']==case['sha256'] and hashes[docs+'challenge.bin']['sha256']==sha(challenge),'inputs')
+        for i,(name,record) in enumerate(children.items()):
+            need((name in hashes)==(index>=3+i//2),'child delivery '+name)
+            if name in hashes:actual[name]=record
+        if index>=2:
+            for leaf in ['same.exe','other.exe']:need(hashes[target+'/'+leaf]['sha256']==case['files'][leaf],'child PE')
+            need(hashes[target+'/spawnprobe.exe']['sha256']==case['files']['spawnprobe.exe'],'actual PE')
+        need((path in hashes)==(index>=3) and (docs+'restart.bin' in hashes)==(index>=4),'report timing')
+        if index>=3:
+            for n,b in {**actual,path:raw,**({docs+'restart.bin':fresh} if index>=4 else {})}.items():
+                need(hashes[n]['sha256']==sha(b) and bytes.fromhex(hashes[n]['hex'])==b,'V6 bytes')
+    need(target+'/product.bin' in x['boot1-end']['files'],'installed')
+    need('first report' in x['run']['worker'] and 'second report' in x['fresh']['worker'],'worker')
+    for pid in pids:need(f'M142_ROOT_EXIT pid=0x{pid:016x} code=0x0000000000000000' in log,'process exit')
+    for stage in ['review-spawnprobe','install-spawnprobe','run','fresh']:
+        need('1117' not in x[stage]['worker']+x[stage]['app']['notice'],'1117')
+
+    spots=[4*i for i in [0,*range(2,11),16,56,*range(64,67),*range(69,74),*range(80,83),*range(85,90)]]
+    for spot in spots:
+        altered=bytearray(raw)
+        altered[spot]^=1
+        try:report(bits,altered,fresh)
+        except ValueError:pass
+        else:raise ValueError('accepted changed byte '+str(spot))
+    cpu(key,x)
+    import copy
+    fake=copy.deepcopy(x)
+    fake['cpus'][0]['apic']=1
+    try:cpu(key,fake)
+    except ValueError:pass
+    else:raise ValueError('accepted false APIC')
+    print(key,'false topology rejected')
+    if bits==32:print('X86 WAIT FAILED 4/4, NOT ACCEPTED')
+    print(key,'processes',pids,'same-width and cross-width child',len(spots),'altered reports rejected, no 1117 indication')
+for k in ['spawn32','spawn64']:
+    validate(k)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

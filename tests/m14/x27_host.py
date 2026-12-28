@@ -67,7 +67,7 @@ typedef int engine_sha256_context;
 '''
 source+=part(proc,'static unsigned terminated142','static void group_peak142')
 source+=part(proc,'typedef struct {unsigned live,generation,object,kind,access;','} process_object142;')+'} process_object142;\n'
-source+=part(header,'#define W8_PROCESS_TAG','} w8_process_request;')+'} w8_process_request;\n'
+source+=part(header,'#define W8_WAIT_PROCESS32','} w8_process_request;')+'} w8_process_request;\n'
 source+='\n'.join(l for l in header.splitlines() if l.endswith(('} w8_process_result;','} w8_path_result143;')))+'\n'
 source+=part(api,'#define PE32_GATE_FIRST1410','static unsigned pe32_string25')
 source+=r'''
@@ -147,7 +147,9 @@ static unsigned current142,error_code;
 static unsigned pe32_error1410(unsigned e,unsigned value){error_code=e;return value;}
 static int64_t finish_wait142(trap_frame*f,thread142*t,unsigned timeout){
  if(timeout||t->wait_count!=1||t->alertable||t->wait_all)return -87;
- return process_status142(t->wait_handles[0],0,0)==259?258:0;
+ uint64_t token=t->wait_handles[0];
+ if((token>>29)!=12)return -6;
+ return process_status142(token&0xffffffffu,0,0)==259?258:0;
 }
 '''
 source+=read(k/'pe32_process27.inc')
@@ -234,6 +236,8 @@ mutations=[
  ("x86 to amd64",'spaces142[caller],compat_x86,0','spaces142[caller],1,0'),
  ("process tree",'parent_pid=spaces142[caller]->input.process_id','parent_pid=0'),
  ("distinct handles",'child.thread&','child.process&'),
+ ("wait pending",'t->wait_handles[0]=W8_WAIT_PROCESS32|handle','t->wait_handles[0]=handle'),
+ ("wait pending",'t->wait_handles[0]=W8_WAIT_PROCESS32|handle','t->wait_handles[0]=token'),
  ("wait pending",'t->wait_count=1','t->wait_count=0'),
  ("still active",'uint32_t active=259','uint32_t active=0'),
  ("wrong kind",'if(required&&kind!=required)','if(0)'),
