@@ -11,7 +11,7 @@ static int byte_at36(string_window36 *w,uint64_t address){
 }
 static uint32_t pe32_strings36(unsigned api,const uint32_t *args){
  string_window36 lhs={0},rhs={0};
- uint64_t a=args[0],b=args[1],last=0;
+ uint64_t a=args[0],b=api==X86_STRLEN36?0:args[1],last=0;
  if(api==X86_STRSTR36){
   int first=byte_at36(&rhs,b);
   if(first<0)goto fault;

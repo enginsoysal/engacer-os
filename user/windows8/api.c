@@ -347,7 +347,16 @@ static char *MS f_strstr(const char*a,const char*b){
  }
  return 0;
 }
-static WCHAR *MS f_wcsstr(const WCHAR*a,const WCHAR*b){unsigned n=wlen8(b);if(!n)return (WCHAR*)a;for(;*a;++a)if(wlen8(a)>=n&&!memcmp(a,b,n*2))return (WCHAR*)a;return 0;}
+static WCHAR *MS f_wcsstr(const WCHAR*a,const WCHAR*b){
+ if(!*b)return (WCHAR*)a;
+ for(;*a;++a){
+  size_t i=0;
+  while(b[i]&&a[i]==b[i])++i;
+  if(!b[i])return (WCHAR*)a;
+  if(!a[i])break;
+ }
+ return 0;
+}
 static crt_file8 *MS f___iob_func(void){return iob8;}
 static HANDLE MS f_GetStdHandle(int32_t kind);
 static int MS f_ReadFile(HANDLE h,void *out,unsigned size,unsigned *got,void *overlapped);
