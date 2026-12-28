@@ -3,21 +3,18 @@
 static uint64_t named_token36(uint32_t token){
  return SYNC_TAG142|(token&0x1fffffffu);
 }
-static uint32_t named_event36(const uint32_t *args,unsigned wide){
- if(args[0])return pe32_error1410(50,0);
- w8_sync_request142 r={.kind=1,.manual=!!args[1],.count=!!args[2],.maximum=1};
- w8_sync_result142 result={0};
+static unsigned object_name36(uint32_t address,unsigned wide,uint16_t *name_out){
  if(wide){
   unsigned i=0;
   for(;i<96;++i){
-   if(user8((uint64_t)args[3]+2*i,r.name+i,2,0))return pe32_error1410(998,0);
-   if(!r.name[i])break;
+   if(user8((uint64_t)address+2*i,name_out+i,2,0))return pe32_error1410(998,0);
+   if(!name_out[i])break;
   }
   if(i==96)return pe32_error1410(206,0);
  }else{
   char name[96];unsigned bytes=0;
   while(bytes<sizeof(name)){
-   if(user8((uint64_t)args[3]+bytes,name+bytes,1,0))return pe32_error1410(998,0);
+   if(user8((uint64_t)address+bytes,name+bytes,1,0))return pe32_error1410(998,0);
    if(!name[bytes])break;
    ++bytes;
   }
@@ -25,10 +22,17 @@ static uint32_t named_event36(const uint32_t *args,unsigned wide){
   unsigned at=0,n=0;
   while(at<bytes){
    uint32_t cp;
-   if(!decode_utf8_143(name,bytes,&at,&cp)||!encode_utf16_143(cp,r.name,95,&n))
+   if(!decode_utf8_143(name,bytes,&at,&cp)||!encode_utf16_143(cp,name_out,95,&n))
     return pe32_error1410(1113,0);
   }
  }
+ return 1;
+}
+static uint32_t named_event36(const uint32_t *args,unsigned wide){
+ if(args[0])return pe32_error1410(50,0);
+ w8_sync_request142 r={.kind=1,.manual=!!args[1],.count=!!args[2],.maximum=1};
+ w8_sync_result142 result={0};
+ if(!object_name36(args[3],wide,r.name))return 0;
  int64_t status=create_sync_core36(r,&result,0,0,0);
  if(status<0)return pe32_error1410((unsigned)-status,0);
  return pe32_error1410(result.existed?183:0,0xa0000000u|(result.handle&0x1fffffffu));

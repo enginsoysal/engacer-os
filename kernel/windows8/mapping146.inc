@@ -130,8 +130,8 @@ static uint64_t mapping_image_permissions1411(const mapping_object146 *object,ui
  }
  return NX;
 }
-static int64_t mapping_create146(uint64_t input,uint64_t output,unsigned open){
- wmap_create146 r;wmap_result146 result={0};if(user8(input,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1))return -998;
+static int64_t mapping_create_core36(wmap_create146 r,wmap_result146 *out,unsigned open){
+ wmap_result146 result={0};
  if(r.reserved[0]||r.reserved[1])return -87;unsigned error=sync_name142(r.name);if(error)return -(int64_t)error;
  if(open){if(!r.name[0]||r.file||r.bytes||r.protection||!mapping_access146(r.access))return -87;}
  unsigned image=!open&&r.protection==0x01000002u;
@@ -168,12 +168,19 @@ static int64_t mapping_create146(uint64_t input,uint64_t output,unsigned open){
  if(open&&(access&2)&&o->protection!=4)return -5;
  result.handle=mapping_reference146(index,access);result.bytes=o->bytes;
  if(!result.handle){if(created)mapping_drop146(index);mapping_process_trim146();return -8;}
+ *out=result;return 0;
+}
+static int64_t mapping_create146(uint64_t input,uint64_t output,unsigned open){
+ wmap_create146 r;wmap_result146 result={0};if(user8(input,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1))return -998;
+ int64_t status=mapping_create_core36(r,&result,open);
+ if(status)return status;
  if(user8(output,&result,sizeof(result),1)){mapping_close146(result.handle);return -998;}return 0;
 }
 static int64_t mapping_unmap146(uint64_t);
 static unsigned mapping_free_range146(uint64_t base,uint64_t bytes){for(uint64_t at=base;at<base+bytes;at+=4096){uint64_t*p=pte8(at,0);if(p&&*p)return 0;}return 1;}
-static int64_t mapping_view146_call(uint64_t input,uint64_t output){
- wmap_view146 r;wmap_result146 result={0};if(user8(input,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1))return -998;if(r.reserved)return -87;
+static int64_t mapping_view_core36(wmap_view146 r,wmap_result146 *out,unsigned narrow){
+ wmap_result146 result={0};
+ if(r.reserved)return -87;
  int slot=mapping_slot146(r.handle);if(slot<0)return -6;mapping_process146*p=mapping_process_get146(0);mapping_cap146*c=p->handles+slot;mapping_object146*o=mapping_objects146[c->object];unsigned writable=(r.access&2)!=0,executable=0;
  if(o->image){
   if(r.offset||r.bytes||(!mapping_access146(r.access)&&r.access!=0&&r.access!=0x20u))return -50;
@@ -187,7 +194,14 @@ static int64_t mapping_view146_call(uint64_t input,uint64_t output){
  }if(r.offset&65535)return -1132;if(r.offset>=o->bytes)return -87;
  uint64_t bytes=r.bytes?r.bytes:o->bytes-r.offset;if(bytes>o->bytes-r.offset)return -87;bytes=(bytes+4095)&~UINT64_C(4095);if(bytes/4096>VIRTUAL141_PAGES-virtual_pages141)return -8;
  unsigned view=0;while(view<MAP_VIEWS146&&p->views[view].live)++view;if(view==MAP_VIEWS146)return -1816;
- uint64_t base=r.base;if(base){if((base&65535)||base<W8_BASE||base>=W8_LIMIT||bytes>W8_LIMIT-base)return -487;if(!mapping_free_range146(base,bytes))return -487;}
+ uint64_t base=r.base;
+ if(narrow){
+  /* Above the relocated image and below the PE32 allocation arena. */
+  const uint64_t first=0x44000000u,limit=0x48000000u;
+  if(base)return -50;
+  for(base=first;base+bytes<=limit;base+=65536)if(mapping_free_range146(base,bytes))break;
+  if(base+bytes>limit)return -8;
+ }else if(base){if((base&65535)||base<W8_BASE||base>=W8_LIMIT||bytes>W8_LIMIT-base)return -487;if(!mapping_free_range146(base,bytes))return -487;}
  else{for(base=UINT64_C(0x130000000);base+bytes<=UINT64_C(0x138000000);base+=65536)if(mapping_free_range146(base,bytes))break;if(base+bytes>UINT64_C(0x138000000))return -8;}
  for(uint64_t at=base;at<base+bytes;at+=4096)if(!pte8(at,1))return -8;
  for(uint64_t at=0;at<bytes;at+=4096){
@@ -199,7 +213,13 @@ static int64_t mapping_view146_call(uint64_t input,uint64_t output){
   __asm__ volatile("invlpg (%0)"::"r"(base+at):"memory");
  }
  p->views[view]=(mapping_view146){base,bytes,r.offset,1,c->object,writable,0};++o->refs;virtual_pages141+=bytes/4096;account_memory1411((int)(bytes/4096),0);result.handle=base;result.bytes=bytes;
- if(user8(output,&result,sizeof(result),1)){mapping_unmap146(base);return -998;}return 0;
+ *out=result;return 0;
+}
+static int64_t mapping_view146_call(uint64_t input,uint64_t output){
+ wmap_view146 r;wmap_result146 result={0};if(user8(input,&r,sizeof(r),0)||user8(output,&result,sizeof(result),1))return -998;
+ int64_t status=mapping_view_core36(r,&result,0);
+ if(status)return status;
+ if(user8(output,&result,sizeof(result),1)){mapping_unmap146(result.handle);return -998;}return 0;
 }
 static int64_t mapping_unmap146(uint64_t base){
  mapping_process146*p=mapping_process_get146(0);if(!p)return -487;unsigned index=0;while(index<MAP_VIEWS146&&(!p->views[index].live||p->views[index].base!=base))++index;if(index==MAP_VIEWS146)return -487;

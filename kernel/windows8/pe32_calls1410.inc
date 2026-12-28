@@ -118,6 +118,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_cwd36.inc"
 #include "pe32_find36.inc"
 #include "pe32_event36.inc"
+#include "pe32_mapping36.inc"
 #include "pe32_pipe28.inc"
 #include "pe32_shared36.inc"
 #include "pe32_paths36.inc"
@@ -208,6 +209,8 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   version_profile148(fields,bytes,size+8);
   return user8(args[0],fields,bytes,1)?pe32_error1410(87,0):1;
  }
+ if((api>=X86_SECTION_A36&&api<=X86_UNVIEW36)||
+    (api==X86_CLOSE_HANDLE1410&&(args[0]>>28)==9))return section36(api,args);
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);
