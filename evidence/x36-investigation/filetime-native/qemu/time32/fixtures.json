@@ -1,0 +1,11 @@
+{
+  "timeprobe": {
+    "product": "{AF40CAFC-846E-413A-A6C3-0A4624C70983}",
+    "arch": "Intel;1033",
+    "files": {
+      "timeprobe.exe": "843da9265b0a048f0a71f3e4562e3a2f5c76f0ca198ed7dc7a160a0a106d4639"
+    },
+    "sha256": "1ece1f69595354132ebe5f530e6979a04724ba579c888abeccc657d802403b55"
+  },
+  "challenge": "3ffcf0dae7c2bf3f7543d360277afb7bfa6f6fa9a21e36e94cf7f295c1a04b37"
+}

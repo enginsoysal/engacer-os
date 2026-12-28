@@ -1,0 +1,11 @@
+{
+  "timeprobe": {
+    "product": "{4DABEFAB-2755-4A6E-9CBE-3075752DB514}",
+    "arch": "x64;1033",
+    "files": {
+      "timeprobe.exe": "04f3a6e61871b7086e89d32318cf7950fccd896147766b1ffcdd63ac620759a9"
+    },
+    "sha256": "a7583c639bb3d422df577e83a87698f1b6fa92bd03e514996950d8129b6ccb5a"
+  },
+  "challenge": "3ffcf0dae7c2bf3f7543d360277afb7bfa6f6fa9a21e36e94cf7f295c1a04b37"
+}

@@ -1,0 +1,9 @@
+0 original matched
+1 rejected preflight
+2 rejected read only
+3 rejected write only
+4 rejected policy
+5 rejected storage
+6 rejected partial
+7 rejected partial
+8 rejected bad handle

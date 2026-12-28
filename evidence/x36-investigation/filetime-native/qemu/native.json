@@ -1,0 +1,28 @@
+{
+  "source": "83bdec1e73aaf6e816b14830d51ee935f35dacd7",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/filetime-native/.gitattributes",
+    "evidence/x36-investigation/filetime-native/coverage.md",
+    "evidence/x36-investigation/filetime-native/filetime.host.log",
+    "evidence/x36-investigation/filetime-native/inventory.time.log",
+    "evidence/x36-investigation/filetime-native/x36_directory.time.log",
+    "evidence/x36-investigation/filetime-native/x36_fixed_native.time.log",
+    "evidence/x36-investigation/filetime-native/x36_native_layout.time.log",
+    "evidence/x36-investigation/filetime-native/x36_shared.time.log",
+    "tests/m14/x36_filetime.py"
+  ],
+  "build": "1902e6be0333c49bc5c5feabc19e8f0d",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "131bd1415714cbac278cc40f57ec8fae68bccab97e71316dbe5e1d75efaead5e",
+    "/System/Windows/Installer/msi.dll": "0e22b0ef9c4fa9aef57456dec7b018734de3e41755084479a9fa57dab32d417a",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "af5c4a9d9f4536a5f54f963abde14702f2ed545a66211180d45816efa9def2f7",
+    "INIT.BIN": "fe6a63b1ae5d3d6c61265aa4daab914b248a47d8fb58de180775624c3009bbbd",
+    "KERNEL.ELF": "c84359dd8aba3c215e35ecb89638f798eb39a72e1304de82d74cdc3b790bd4a8",
+    "kernel.map": "531016784862b5a78f44c84a3c98bcd8fefd2456f0789bd38c042d314a112574"
+  },
+  "esp_trimmed": "09c9510eb357e025e2ca36802fcbecac778a7d2ba3b44892ffc88373f5fbe587",
+  "build_confirmation": "Development ESP b'1902e6be0333c49bc5c5feabc19e8f0d' 10240 2b6be50bbd38333fc00697ed38c98fe3f366329ce2a0ec831e48ce31a7824555"
+}
