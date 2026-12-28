@@ -229,6 +229,17 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   case X86_DECREMENT36:return decrement36(p);
   }
  }
+ if(api==X86_START_A36||api==X86_START_W36){
+  /* Both STARTUPINFO layouts use 17 DWORDs on i386. The supported
+   * launch policy has no desktop, title or reserved string pointers. */
+  uint32_t startup[17]={sizeof(startup)};
+  startup[11]=input8.startup_flags147;
+  for(unsigned i=0;i<3;++i)
+   startup[14+i]=(startup[11]&0x100u)?(uint32_t)input8.std_handles147[i]:i+1;
+  if(!user_access142(args[0],sizeof(startup),2)||user8(args[0],startup,sizeof(startup),1))
+   return pe32_error1410(998,0);
+  return 0;
+ }
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);
