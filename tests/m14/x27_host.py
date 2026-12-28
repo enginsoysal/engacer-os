@@ -120,6 +120,7 @@ typedef struct {unsigned type,state;} w8_service_status1411;
 #define sync_inherit1411(...) ((void)0)
 #define file_inherit1411(...) ((void)0)
 #define environment_copy143(...) 0
+#define args_environment36() 0 /* guest vectors checked in QEMU */
 #define end_space142(...) ((void)0)
 #define serial_text(...) ((void)0)
 #define serial_hex(...) ((void)0)

@@ -1,0 +1,5 @@
+# Narrow CRT startup arguments on both ABIs
+
+Each installed development guest starts a parent twice. The parent starts one same-width and one cross-width helper per attempt. The x64 parent uses CreateProcessW with an explicit Unicode environment block containing two entries. The x86 parent uses CreateProcessA with inherited defaults. The verifier derives the expected launch string and all eight decoded arguments from independent challenge bytes and the target installation path. It checks every child record against V6, including the empty argument, escaped quote, doubled trailing backslash, argc, terminal null pointers, data and accessor identity, and unsupported wildcard expansion. The environment probe reports only the two designated test entries and presence of a terminator. It does not publish unrelated guest environment variables.
+
+Run python -B verify.py for replay. Use Windows Python 3.12 with msilib, fixtures.py and rebuild.py for arg32 and arg64 with the repository build dependencies. watch.py expects ../args36build.log, ../dev36, the donor snapshot and repository tools. There is no ISO. The donor disk and full CPU logs are excluded.

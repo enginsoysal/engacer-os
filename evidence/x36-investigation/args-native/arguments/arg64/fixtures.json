@@ -1,0 +1,13 @@
+{
+  "argprobe": {
+    "product": "{1F80FBD0-77CE-4FC6-8E50-4A4953E2D658}",
+    "arch": "x64;1033",
+    "files": {
+      "argprobe.exe": "07bb82c96a0aeec23ac8bba39b61e5c93290a355ed62c3d44ce94d2efcb827dd",
+      "same.exe": "0c7c2f48f5cd807a8aa65d73558b49198385421a1867020485ec4eff98bec268",
+      "other.exe": "9f006feb987d57c20b5c13397a808944cad61a2c30aeba6e4d677e803eb88ae2"
+    },
+    "sha256": "11724f313e49f70fd10ba543f00a667e5be871b1d9cef2ab55464d7917ab4c8f"
+  },
+  "challenge": "2a655da9e22848e62a969f5faf1b063521e95d0a20aafa99fa6f5cfb2ccccc50"
+}

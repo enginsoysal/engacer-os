@@ -1,0 +1,40 @@
+kernel/windows8/process.c 35ad68af1fffcaa5fe7ddb98e7dce0efdc8eddc5d2d1b2ce8011e9a015c54a84
+kernel/windows8/process142.inc 92d5d1751283dfe1c22e163f5039f44f3b38ccac8660bbce581f6c2c995967a8
+kernel/windows8/path143.inc 1414e44180d6627b9cf243057a264c97cdee504d3dd5a12014e5cf3eca79c673
+kernel/windows8/pe32_apis1410.inc 9e3a4ffc61d8d0df622906728203f7a6f204b22caca6a4f48aa7af375f3fe45b
+include/engine/windows8.h 1dfdba6cab968a029fe1a559f3a2971452c39dc25a3a39648e85aa635e3404f6
+kernel/windows8/unicode143.inc 7e53b8018d924aa80cfa9a75d28da68aa6a3ccf4fb27138b8e06be7109a082f5
+kernel/windows8/unicode-table143.inc d3c4ff60ac7ea152682746efc92deb4d00216547dd580abec9ca534c03271171
+kernel/windows8/path-core143.inc 4a4f9894ec60747e02203f0f08d7c16d8c38b9b8dc5015a09365e4f199dad3d2
+include/engine/winpipe147.h cd2decb8f72e72202ac5e74457fcdd4abd9dbb59b94a3a568b6d09a3b8cd14ea
+kernel/windows8/pe32_process27.inc 2f02131d88e04b8253e105fcd35ce8b1330840a18614d6716bd8f992030a90c6
+production 0 matched None
+detected 1 narrow malformed 'if(!decode_utf8_143(text,n,&pos,&cp))return 1113;'
+detected 2 narrow overflow 'if(n==cap)return 206;'
+detected 3 stdcall '{"CreateProcessW",10'
+detected 4 quoted command 'status=launch_process27(request,&child'
+detected 5 explicit directory 'copy8(request.directory,path.native'
+detected 6 x86 to amd64 'spaces142[caller],compat_x86,0'
+detected 7 process tree 'parent_pid=spaces142[caller]->input.process_id'
+detected 8 distinct handles 'child.thread&'
+detected 9 wait pending 't->wait_handles[0]=W8_WAIT_PROCESS32|handle'
+detected 10 wait pending 't->wait_handles[0]=W8_WAIT_PROCESS32|handle'
+detected 11 wait pending 't->wait_count=1'
+detected 12 still active 'uint32_t active=259'
+detected 13 wrong kind 'if(required&&kind!=required)'
+detected 14 thread code 'o->code:o->primary_code'
+detected 15 exit code 'o->code:o->primary_code'
+detected 16 directory size 'if(args[0]<=n)return n+1;'
+detected 17 directory view 'out[n]=0;\n return user8(args[1]'
+detected 18 changed directory 'if(current)return path_copy143'
+detected 19 relative output 'else error=startup_path27(&context,cwd,sizeof(cwd));'
+detected 20 missing child 'if(!e||e->kind!=1)return 2;'
+detected 21 clear handles 'uint32_t result[4]={0}'
+detected 22 unclosed quote 'if(!n||(quoted&&!*line))'
+detected 23 missing directory 'if(!directory||directory->kind!=2)return -3;'
+detected 24 flags rejected 'a[3]||a[5]||a[6]'
+detected 25 inherited directory 'request.inherit147=!!a[4]'
+detected 26 old generation 'h->live&&h->generation==((handle&UINT64_C(0x1fffffff))>>6)'
+detected 27 amd64 to x86 'compat_x86=1;error=0;'
+detected 28 amd64 missing 'if(status)return status;\n return user8(result_address'
+Compiled production paths, launch dispatch and handle logic. RAM fixture simulates user memory, volume, child startup, permission checks, environment, secondary PE validation and wait completion. No guest execution.
