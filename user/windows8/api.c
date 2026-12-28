@@ -1,5 +1,6 @@
 #include "runtime.h"
 #include "../../include/engine/winshared36.h"
+#include "../../include/engine/wintext36.h"
 
 #include <engine/winmap146.h>
 static uint32_t error8;
@@ -2113,7 +2114,7 @@ static int MS f_FileTimeToDosDateTime(const uint64_t*time,uint16_t*date,uint16_t
 static int MS f_DosDateTimeToFileTime(unsigned date,unsigned time,uint64_t*out){unsigned year=1980+(date>>9),month=(date>>5)&15,day=date&31,hour=time>>11,minute=(time>>5)&63,second=(time&31)*2;static const unsigned lengths[]={31,28,31,30,31,30,31,31,30,31,30,31};if(!out||month<1||month>12||!day||day>lengths[month-1]+(month==2&&leap8(year))||hour>23||minute>59||second>59){last8(87);return 0;}uint64_t days=0;for(unsigned y=1601;y<year;++y)days+=365+(unsigned)leap8(y);for(unsigned m=1;m<month;++m)days+=lengths[m-1]+(m==2&&leap8(year));days+=day-1;*out=(days*86400+hour*3600+minute*60+second)*10000000;return 1;}
 static int MS f_FileTimeToLocalFileTime(const uint64_t*in,uint64_t*out){if(!in||!out)return 0;*out=*in;return 1;}
 static int MS f_LocalFileTimeToFileTime(const uint64_t*in,uint64_t*out){return f_FileTimeToLocalFileTime(in,out);}
-static int MS f_CompareFileTime(const uint64_t*a,const uint64_t*b){return *a<*b?-1:*a>*b?1:0;}
+static int MS f_CompareFileTime(const uint64_t*a,const uint64_t*b){return win_compare36(*a,*b);}
 
 #include "providers145.inc"
 static unsigned provider8(const char*name){
@@ -2724,7 +2725,7 @@ typedef struct {const char*name;void*address;unsigned provider;} api8;
 static int MS f_lstrcmpW(const WCHAR *left,const WCHAR *right){
  if(!left||!right){last8(87);return left?1:right?-1:0;}
  while(*left&&*left==*right){++left;++right;}
- return (*left>*right)-(*left<*right);
+ return win_compare36(*left,*right);
 }
 static const api8 api8_table[]={
  API8(CreateSolidBrush,8),API8(lstrcmpW,1),

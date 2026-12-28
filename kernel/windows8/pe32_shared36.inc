@@ -1,7 +1,7 @@
 #include <engine/winshared36.h>
 /* An i386 address is never a kernel pointer. Copy from validated pages,
  * including the split code unit at an odd address on a page boundary. */
-static uint32_t pe32_length36(uint32_t address,unsigned width){
+static uint32_t pe32_measure36(uint32_t address,unsigned width){
  if(!address)return 0;
  uint8_t bytes[128];
  uint64_t cursor=address;
@@ -10,11 +10,15 @@ static uint32_t pe32_length36(uint32_t address,unsigned width){
   if(take>sizeof(bytes))take=sizeof(bytes);
   if(width==2)take=take==1?2:take&~1u;
   if(cursor+take>UINT64_C(0x100000000)||user8(cursor,bytes,take,0))
-   return pe32_error1410(998,0);
+   return UINT32_MAX;
   unsigned count=win_units36(bytes,width,take/width);
   if(count<take/width)return (uint32_t)((cursor-address)/width)+count;
   cursor+=take;
  }
+}
+static uint32_t pe32_length36(uint32_t address,unsigned width){
+ uint32_t count=pe32_measure36(address,width);
+ return count==UINT32_MAX?pe32_error1410(998,0):count;
 }
 static uint32_t pe32_shared36(unsigned api,const uint32_t *a){
  switch(api){
