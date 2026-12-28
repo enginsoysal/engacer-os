@@ -87,6 +87,25 @@ static uint32_t pe32_raise36(trap_frame *frame,const uint32_t *args){
  if(!pe32_dispatch_record36(frame,0,&record))finish8(record.code);
  return 0;
 }
+/* i386 C++ throws carry absolute object and ThrowInfo pointers. Unlike
+ * Win64 no image-base parameter is present. The top-level filter gets
+ * the caller context, with both pointers still referencing its own space. */
+static uint32_t pe32_throw36(trap_frame *frame,const uint32_t *args){
+ win_exception_record321410 record={.code=0xe06d7363u,.flags=1,.count=3,
+                                    .arguments={0x19930520u,args[0],args[1]}};
+ if(!args[0]&&!args[1]){
+  /* There is no active i386 catch context to rethrow. */
+  finish8(0xc0000026u);return 0;
+ }
+ if(frame->rsp>UINT32_MAX-12||user8(frame->rsp,&record.address,4,0)||
+    !pe32_executable1410(record.address)||!user_access142(args[0],1,1)||
+    !user_access142(args[1],16,1)){
+  finish8(0xc0000005u);return 0;
+ }
+ frame->rip=record.address;frame->rsp+=12;
+ if(!pe32_dispatch_record36(frame,0,&record))finish8(record.code);
+ return 0;
+}
 static uint32_t pe32_finish_filter1410(trap_frame *frame,uint32_t disposition){
  private_space142 *space=spaces142[active_space142];
  uint64_t pending=space->compat_exception[current142];
