@@ -1,0 +1,11 @@
+{
+  "textprobe": {
+    "product": "{7D9364FA-4C7E-49DD-A91D-4513BDD37DBF}",
+    "arch": "x64;1033",
+    "files": {
+      "textprobe.exe": "534be7a91479485851393d1aa2bb76dd93e46fdbd55e8b4c430ba103d180d0a5"
+    },
+    "sha256": "42b088d13471feeae56d6f95f1173335c178628ec67731cc4c1b441cd7bea7fa"
+  },
+  "challenge": "0a7c3455fbee02e44adb149fd7ef7300d74db3a5aa299ec3945714f5dc7f3a3b"
+}

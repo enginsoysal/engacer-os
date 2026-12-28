@@ -1,0 +1,15 @@
+0 original matched
+1 rejected cp flag
+2 rejected mb data
+3 rejected replace
+4 rejected strict
+5 rejected append
+6 rejected unsigned time
+7 rejected round
+8 rejected profile
+9 rejected capacity
+10 rejected guard
+11 rejected split unit
+12 rejected nonascii
+13 rejected high word
+14 rejected invalid handle

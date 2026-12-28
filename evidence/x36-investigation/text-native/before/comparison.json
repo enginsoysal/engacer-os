@@ -1,0 +1,655 @@
+{
+  "x86_x64": [
+    {
+      "name": "wc-cp1252-nul-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        0
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "wc-cp1252-explicit-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        0
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "wc-cp1252-inner-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        0
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "wc-cp1252-substitute-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        1
+      ],
+      "different_bytes": []
+    }
+  ],
+  "x86_python": [
+    {
+      "name": "wc-cp1252-nul-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        0
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "wc-cp1252-explicit-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        0
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "wc-cp1252-inner-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        0
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "wc-cp1252-substitute-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        1
+      ],
+      "different_bytes": []
+    }
+  ],
+  "x64_python": [],
+  "x86_windows": [
+    {
+      "name": "wc-cp1252-nul-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        0
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "wc-cp1252-explicit-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        0
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "wc-cp1252-inner-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        0
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "bad-mb-0-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "name": "bad-mb-1-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5
+      ]
+    },
+    {
+      "name": "bad-mb-2-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "name": "bad-mb-3-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5
+      ]
+    },
+    {
+      "name": "bad-mb-4-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "bad-mb-5-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        6,
+        7
+      ]
+    },
+    {
+      "name": "bad-mb-6-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "bad-wc-0-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "bad-wc-1-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "bad-wc-2-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "name": "bad-wc-3-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "name": "wc-cp1252-substitute-short",
+      "actual": [
+        0,
+        122,
+        1549152787
+      ],
+      "reference": [
+        0,
+        122,
+        1
+      ],
+      "different_bytes": []
+    },
+    {
+      "name": "invalid-default-utf8",
+      "actual": [
+        0,
+        87,
+        1549152787
+      ],
+      "reference": [
+        1,
+        0,
+        0
+      ],
+      "different_bytes": [
+        4
+      ]
+    },
+    {
+      "name": "string-98",
+      "actual": [
+        -1,
+        0,
+        1549152787
+      ],
+      "reference": [
+        1,
+        0,
+        1549152787
+      ],
+      "different_bytes": []
+    }
+  ],
+  "x64_windows": [
+    {
+      "name": "bad-mb-0-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "name": "bad-mb-1-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5
+      ]
+    },
+    {
+      "name": "bad-mb-2-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "name": "bad-mb-3-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5
+      ]
+    },
+    {
+      "name": "bad-mb-4-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "bad-mb-5-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        6,
+        7
+      ]
+    },
+    {
+      "name": "bad-mb-6-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "bad-wc-0-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "bad-wc-1-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "bad-wc-2-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "name": "bad-wc-3-32",
+      "actual": [
+        0,
+        1113,
+        1549152787
+      ],
+      "reference": [
+        0,
+        1113,
+        1549152787
+      ],
+      "different_bytes": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "name": "invalid-default-utf8",
+      "actual": [
+        0,
+        87,
+        1549152787
+      ],
+      "reference": [
+        1,
+        0,
+        0
+      ],
+      "different_bytes": [
+        4
+      ]
+    },
+    {
+      "name": "string-98",
+      "actual": [
+        -1,
+        0,
+        1549152787
+      ],
+      "reference": [
+        1,
+        0,
+        1549152787
+      ],
+      "different_bytes": []
+    }
+  ]
+}

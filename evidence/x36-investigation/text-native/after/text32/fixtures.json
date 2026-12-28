@@ -1,0 +1,11 @@
+{
+  "textprobe": {
+    "product": "{02D287D0-79C7-4382-A8F4-F7CD16495C2B}",
+    "arch": "Intel;1033",
+    "files": {
+      "textprobe.exe": "387552185b01938a7854deb65acc0c064681cf621bb7749ef258e3d0b8a99532"
+    },
+    "sha256": "027708b5c888c424eeeea197efa26311614ceb8a07d0be52077c9b92665fdd4b"
+  },
+  "challenge": "0a7c3455fbee02e44adb149fd7ef7300d74db3a5aa299ec3945714f5dc7f3a3b"
+}
